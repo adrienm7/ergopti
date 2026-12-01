@@ -1514,6 +1514,14 @@ input_probe_step_ms = 10
 input_probe_settle_ms = 40
 # Windows: an updater completion run off the current thread.
 updater_callback_defer_ms = 50
+# Linux: how often the size of the AppImage being downloaded is read for the
+# progress shown (curl exposes no byte count). LX: modules/updater/appimage_update.lua.
+appimage_update_progress_poll_ms = 500
+# Linux: the gap between two reads of the screenshot portal's answer, and how
+# long the step waits for it in all (the user may take as long to draw a region
+# as the cascade's other interactive tools allow). LX: platform/system/portal_screenshot.lua.
+portal_screenshot_poll_ms = 200
+portal_screenshot_wait_ms = 120000
 # Windows: how long the installed Ergopti layout's lookup is trusted before the
 # game keys read the registry again; installing the layout is rare. macOS and
 # Linux ask no registry. AHK: modules/keymap/keylayout/game_keys.ahk.
@@ -1726,6 +1734,10 @@ ollama_install_errors_file_bytes = 65536
 # Largest release asset the Linux updater downloads (the AppImage or archive and
 # its signature) before it refuses the transfer. LX: modules/updater/manager.lua.
 update_asset_download_bytes = 268435456
+
+# Bytes read at the start of a file to tell it is an AppImage: the ELF magic and
+# the type 2 marker at offset 8 (11 bytes in all). LX: modules/updater/appimage_update.lua.
+appimage_header_bytes = 11
 
 # Largest managed Ollama runtime seal the Linux driver reads (one SHA-256 per
 # runtime file, about 100 bytes each: a few hundred files fit in 128 KiB);

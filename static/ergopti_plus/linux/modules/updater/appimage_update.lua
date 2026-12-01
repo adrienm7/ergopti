@@ -36,6 +36,8 @@
 --- ==============================================================================
 
 local NativePath = require("core.fs.engine.native_path")
+local Timings = require("core.timing.engine.timings")
+local Identifiers = require("core.text.engine.identifiers")
 
 local M = {}
 
@@ -47,13 +49,13 @@ local OWNER_EXECUTE = 64              -- 0100
 local ELF_MAGIC = "\127ELF"
 local APPIMAGE_MARKER = "AI\2"
 local APPIMAGE_MARKER_OFFSET = 8
-local APPIMAGE_HEADER_BYTES = 11
+local APPIMAGE_HEADER_BYTES = Timings.count("limits", "appimage_header_bytes")
 
 -- How often the staged file's size is read while it downloads.
-M.PROGRESS_INTERVAL_SEC = 0.5
+M.PROGRESS_INTERVAL_SEC = Timings.sec("adapters", "appimage_update_progress_poll_ms")
 
 M.STAGE_PREFIX = "."
-M.STAGE_SUFFIX = ".ergopti-update.part"
+M.STAGE_SUFFIX = "." .. Identifiers.linux_stage.appimage_update_suffix
 M.BACKUP_SUFFIX = ".old"
 
 --- Why an AppImage installation cannot replace itself, as a locale key.

@@ -63,6 +63,7 @@ return {
 	},
 	linux_stage = {
 		infix = "ergopti",
+		appimage_update_suffix = "ergopti-update.part",
 	},
 	linux_launchers = {
 		package = "/usr/bin/ergopti",

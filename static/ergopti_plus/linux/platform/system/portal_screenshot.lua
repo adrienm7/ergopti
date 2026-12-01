@@ -32,13 +32,15 @@
 --- ==============================================================================
 
 local TextUtils = require("core.text.engine.utils_core")
+local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
 -- How long the step waits for the portal's Response signal: the user may take
 -- as long to draw a region as the cascade's other interactive tools allow.
-M.POLL_SECONDS = "0.2"
-M.WAIT_STEPS = 600
+M.POLL_SECONDS = string.format("%g", Timings.sec("adapters", "portal_screenshot_poll_ms"))
+M.WAIT_STEPS = math.floor(
+	Timings.ms("adapters", "portal_screenshot_wait_ms") / Timings.ms("adapters", "portal_screenshot_poll_ms"))
 
 --- The portal's Response codes.
 M.RESPONSE_OK = 0
