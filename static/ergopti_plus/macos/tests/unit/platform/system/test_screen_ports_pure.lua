@@ -165,12 +165,15 @@ helpers.describe("screen ports hold no OS API", function()
 		helpers.it(module_name .. " calls no hs.* function", function()
 			local source = helpers.read_module_source(module_name)
 			helpers.assert_true(type(source) == "string", "readable source")
+			local scanned = 0
 			for line in source:gmatch("[^\n]+") do
 				if not line:match("^%s*%-%-") then
+					scanned = scanned + 1
 					helpers.assert_true(not line:find("%f[%w]hs%."), "no hs.* call in code: " .. line)
 					helpers.assert_true(not line:find("io%.open") and not line:find("os%.execute"), "no io or os call: " .. line)
 				end
 			end
+			helpers.assert_true(scanned > 0, "the scan read code lines of " .. module_name)
 		end)
 	end
 end)

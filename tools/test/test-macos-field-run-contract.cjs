@@ -656,9 +656,13 @@ function reportFolder(paths) {
 			// A company proxy shares one address, whose anonymous REST API quota runs out
 			assert.doesNotMatch(installer, /HOST_GITHUB_API/, 'the installer must not need the REST API');
 			assert.match(installer, /git ls-remote --tags --refs "\$REMOTE\.git" 'v\*-dev\.\*'/);
-			// The dev counter runs across the v0.0.0 and release cores, so the newest
-			// tag is the highest counter, never the highest core or the text order.
-			assert.match(installer, /awk -F'-dev\[\.\]' '\{ print \$2, \$0 \}' \| sort -n \| tail -n 1/);
+			// The dev counter restarts with each core, so the newest tag is the highest
+			// core and then the highest counter, never the text order.
+			assert.match(
+				installer,
+				/sort -n -k1,1 -k2,2 -k3,3 -k4,4 \| tail -n 1 \| cut -d' ' -f5/,
+				'the newest dev tag is picked by core then counter (the counter restarts with each core)'
+			);
 			assert.match(installer, /"\$REMOTE\/releases\/download\/\$tag\/\$ARCHIVE"/);
 			// A 504 during a GitHub outage was reported as a release without the file.
 			assert.match(

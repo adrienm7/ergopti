@@ -177,10 +177,15 @@ _KeyboardHookGuardTick(Guard) {
 ; suppression, or a suppressing input hook (_EmitReachedScreen). Every name is
 ; guarded: the headless harness loads a subset of the driver.
 _KeyboardHookGuardInputBusy() {
-	for Ledger in ["_TH_SyntheticHeldKeys", "_TH_SyntheticReleasePendingKeys", "_GK_Held"] {
-		if IsSet(%Ledger%) && (%Ledger%.Count > 0)
-			return true
-	}
+	; Declared global one by one: a dynamic %Name% reference inside a function
+	; looks for a local first and throws on an unassigned one.
+	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _GK_Held
+	if IsSet(_TH_SyntheticHeldKeys) && (_TH_SyntheticHeldKeys.Count > 0)
+		return true
+	if IsSet(_TH_SyntheticReleasePendingKeys) && (_TH_SyntheticReleasePendingKeys.Count > 0)
+		return true
+	if IsSet(_GK_Held) && (_GK_Held.Count > 0)
+		return true
 	if IsSet(InDeadKeySequence) && InDeadKeySequence
 		return true
 	if IsSet(HSE_Suppressed) && (HSE_Suppressed > 0)

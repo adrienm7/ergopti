@@ -2615,7 +2615,7 @@ for (const tool of [
 	}
 	const run = (tags) =>
 		require('node:child_process')
-			.execFileSync('sh', ['-c', pipeline[0].replace(/\\\n\s*/g, ' ')], {
+			.execFileSync(BASH, ['-c', pipeline[0].replace(/\\\n\s*/g, ' ')], {
 				input: tags.join('\n') + '\n'
 			})
 			.toString()
