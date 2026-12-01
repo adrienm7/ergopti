@@ -1150,6 +1150,13 @@ _PersonalTomlModelFieldsAreValid(Data, CanonicalOrder, &Detail) {
 					return false
 				}
 			}
+			if Entry.Has("template")
+					and (!(Entry["template"] is Integer)
+						or (Entry["template"] != 0 && Entry["template"] != 1)) {
+				Detail := "section '" . SectionName . "' entry " . EntryIndex
+					. " has a non-Boolean template"
+				return false
+			}
 			if Entry.Has("is_case_sensitive_strict")
 					and (!(Entry["is_case_sensitive_strict"] is Integer)
 						or (Entry["is_case_sensitive_strict"] != 0
@@ -2508,6 +2515,13 @@ ReloadPersonalSection(Data, SectionName, FeatureConfig) {
 			try LoggerDebug("PersonalToml", "ReloadPersonalSection: '{1}' is disabled — old registrations were removed and no live registration was published.", SectionName)
 		} else {
 			for E in Data["sections"][SectionName]["entries"] {
+				; A template entry has no Windows executor yet: refused, never
+				; typed with its braces (HS_EntryApplyAction does the same at boot).
+				if E.Get("template", false) {
+					try LoggerWarn("PersonalToml", "Section [{1}]: a template entry is skipped ({2}); it is never typed with its braces.",
+						SectionName, HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING)
+					continue
+				}
 				Trigger := StrReplace(E["trigger"], "★", ScriptInformation["MagicKey"])
 				Output := E["output"]
 				Flags := ""

@@ -538,6 +538,8 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 			; file, never to a bundled one this cache serves.
 			if IsObject(HS_EntryLineAction(Line, &ActionRefusal)) || ActionRefusal != ""
 				throw ValueError("A bundled hotstring entry carries action fields: " . Line)
+			if HS_EntryLineTemplate(Line)
+				throw ValueError("A bundled hotstring entry is a template: " . Line)
 
 			Trigger := UnescapeTomlString(Match[1])
 			Output := UnescapeTomlString(Match[2])

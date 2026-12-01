@@ -302,6 +302,10 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 		IsStrict := false
 		Individual := ""
 		if RegExMatch(Line, HS_PREFIX_ENTRY_PATTERN, &Match) {
+			; A template entry is refused by the loader (executor_missing), so it
+			; is never previewed either.
+			if HS_EntryLineTemplate(Line)
+				continue
 			Trigger := UnescapeTomlString(Match[1])
 			Output := UnescapeTomlString(Match[2])
 			IsCaseSensitive := (Match[3] == "true")
