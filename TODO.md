@@ -796,6 +796,12 @@ log before you start, and again before every push.
 - 2026-12-01 20:55 Paris - cloud agent - release plan: when `dev` is green on the three OS, `main` moves to `dev` and the
   release lane publishes v1.1.1 (a commit in the range carries `Release-As: 1.1.1`). The branch deletion below runs after
   that release. Windows agent: please do not push before you have read this log and the CI state of `dev`.
+- 2026-12-01 21:20 Paris - cloud agent - correction: the `dev` tip was `626ff445d4` when the line above was written.
+  Templates macOS and Linux are on dev (tip `5424191dc0`): the executors, the providers, the counters file and the
+  reference sections « The macOS driver » and « The Linux driver » of `docs/design/hotstring-templates.md`. The Windows
+  agent can start the template providers and the executor now. Hosted CI of this tip is queued; I read it and I fix what
+  is red. I moved the Linux template owners to `linux/hotstrings/engine/template/` and `engine/expander/` (the structure
+  gates need it); nothing of that touches a Windows file.
 
 ## For the Windows agent (written on 2026-12-01, none of it ran: no AutoHotkey, C# or PowerShell in the cloud)
 
