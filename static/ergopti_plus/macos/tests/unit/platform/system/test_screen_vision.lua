@@ -107,14 +107,14 @@ helpers.describe("screen vision service (macOS)", function()
 			return file ~= nil
 		end
 		for index = 1, 3 do
-			helpers.assert_false(exists(images[index].source), "capture " .. index .. " is past the window")
+			helpers.assert_eq(exists(images[index].source), false, "capture " .. index .. " is past the window")
 		end
 		for index = 4, keep + 3 do
-			helpers.assert_true(exists(images[index].source), "capture " .. index .. " is within the window")
+			helpers.assert_eq(exists(images[index].source), true, "capture " .. index .. " is within the window")
 		end
 		Service.stop()
 		for index = 4, keep + 3 do
-			helpers.assert_false(exists(images[index].source), "a stop leaves no capture behind")
+			helpers.assert_eq(exists(images[index].source), false, "a stop leaves no capture behind")
 		end
 	end)
 
