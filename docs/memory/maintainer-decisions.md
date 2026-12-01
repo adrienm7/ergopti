@@ -1651,8 +1651,7 @@ available and nothing that acts on typing is active.
 
 macOS and Linux follow it through `edd1-paused-writes` regressions (the
 LMH-003 layout manager gate reverted, the prompt editor's create and clone
-saves, the physical shortcuts editor and capture, every scope owner's restore
-and clear). Windows follows since 2026-11-17: its editors, model page, AI
+saves, every scope owner's restore and clear). Windows follows since 2026-11-17: its editors, model page, AI
 scope restore and hotstring order run while paused, and
 `test_paused_handlers_never_silent.ahk` fails on a new silent pause gate in
 the configuration surfaces, the AI menu's local server rows included (their
@@ -1894,27 +1893,18 @@ the squashed steps back; the next squash raises the floor only to the schema
 of a public release that climbs every older public schema, and moves the
 bridge and the compiled-upgrade pin with it.
 
-## The Windows physical shortcut host is built, delivery refused (2026-11-11)
+## The Windows physical shortcut delivery stays refused (2026-11-11)
 
-Decided by the maintainer on 2026-11-11: Windows gets the host and the editor
-of the physical shortcuts, as macOS and Linux have them, while delivery stays
-refused. The production getter `PhysicalShortcutDeliveryAvailable`
-(`windows/ui/physical_shortcuts/host.ahk`, the Windows
-`physical_delivery_available`) answers false until the maintainer qualifies
-it on real hardware; only the maintainer turns it true.
-
-- Chain: the shared page `_shared/ui/physical_shortcuts/` in a WebView2 host
-  (WebView only, no native form), the menu port `PhysicalEditorMenu` and the
-  scope `PhysicalShortcutsScope`. While the getter answers false the editor
-  stays closed with no scope captured, the refusal is told once and the shared
-  row greys with `physical_shortcuts.delivery_unqualified`; the row no longer
-  carries a Windows platform restriction.
-- Even with the getter true, `PhysicalShortcutsScope.Edit` refuses every
-  mapping until a Windows collision owner exists. Key capture is
-  `KHCapturePosition` (`platform/input/keyboard_hook.ahk`).
-- Pinned by `tests/unit/ui/physical_shortcuts/test_physical_shortcut_host.ahk`
-  on the real chain. Do not turn the getter true, or drop the collision
-  refusal, without the maintainer's hardware qualification (TODO.md).
+Decided by the maintainer on 2026-11-11: the production getter
+`PhysicalShortcutDeliveryAvailable` (`windows/modules/shortcuts/physical_delivery.ahk`,
+the Windows `physical_delivery_available`) answers false until the maintainer
+qualifies physical delivery on real hardware; only the maintainer turns it true.
+The editor window and its WebView2 host this decision first built were removed
+on 2026-12-01 (see "The physical shortcuts editor is removed"); only the delivery
+and its collision owner stay, and they bind nothing while the getter is false.
+Do not turn the getter true without the maintainer's hardware qualification
+(TODO.md); `tests/unit/modules/shortcuts/test_physical_shortcut_delivery.ahk`
+pins the refusal.
 
 ## A Windows layout registry change is captured at once (2026-11-11)
 
@@ -2212,14 +2202,41 @@ every Keychain call async with a deadline; Windows DPAPI has no prompt.
 
 Decided by the maintainer on 2026-11-11 (LIN-004): the production getter
 `keyboard_shortcuts.physical_delivery_available` answers true on Linux and
-macOS (both Lua drivers). Every safety refusal stays: each dispatch and each
-editor save still passes the source, collision and output-custody checks
+macOS (both Lua drivers). Every safety refusal stays: each dispatch still
+passes the source, collision and output-custody checks
 (`physical_match`/`physical_admitted` on Linux, `physical_admission` on macOS,
-`shortcuts.physical_availability`), and a getter answering false greys the
-editor row with `physical_shortcuts.delivery_unqualified`. Tests pin the true
-answer and drive each refusal under an explicit false answer. Windows has its
-host since the decision above, its delivery refused. The Mac field report
-validates the macOS side.
+`shortcuts.physical_availability`). Tests pin the true answer and drive each
+refusal under an explicit false answer. Windows keeps its delivery refused
+(decision above). The Mac field report validates the macOS side. The editor row
+this decision also unlocked no longer exists (decision below).
+
+## The physical shortcuts editor is removed (2026-12-01)
+
+Decided by the maintainer on 2026-12-01 (final): the « Raccourcis physiques »
+menu row and its window are removed on the three drivers: a shortcut with a
+letter follows the keyboard layout. Gone: the menu row `physical_shortcuts_editor`
+and its getters, the shared page `_shared/ui/physical_shortcuts/`, the shared
+editor modules (`physical_editor`, `physical_editor_window`, `physical_editor_menu`,
+`physical_editor_inventory`, `physical_entries`), the three drivers' window hosts
+and the macOS/Linux scope `edit` pipeline that only the window called, the
+`physical_shortcuts.*` strings in all 21 locales, the guided field-report steps
+that told a tester to bind a slot in the window, and the macOS close diagnostic.
+Kept, by the same decision: the physical remapping engine and every positional
+feature (the number-row tap keys, the keys left of 1 and right of 0, two-modifier
+shortcuts, tap-hold modifiers, space, enter, game keys).
+
+Existing users keep their saved slots. A `physical_<mods>_<W3C code>` key already
+in `[shortcuts.keyboard]` of `config.toml` (with its `gestures.action_parameters`)
+is still read, delivered (macOS, Linux; Windows stays refused) and carried through
+the shortcut scope's restore and clear. Nothing writes one any more: it is edited or
+removed in `config.toml` by hand, and a malformed one is still reported by the
+existing `ConfigOutdated` notice. Do not rebuild the window, and do not delete the engine
+(`physical_slots`, `physical_availability`, `physical_conflicts`, the hooks and the
+delivery owners) without a migration of the saved slots decided by the maintainer.
+Left dead on purpose, to remove in a separate change: the position-capture ports
+(`keyboard_hook.capture_position` on Linux, `KHCapturePosition` on Windows,
+`physical_capture` on macOS) and macOS `platform.remap.capture_configured_navigation_inventory`,
+whose only consumer was the window.
 
 ## A superseded site deployment stays red (2026-11-11)
 

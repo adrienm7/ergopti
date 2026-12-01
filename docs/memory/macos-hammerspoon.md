@@ -2312,8 +2312,8 @@ baseline` line (item 38).
   `metrics_not_started` with Metrics off. The guided steps read it before and
   after their gesture.
 - `field_physical_shortcuts` reads the counts `adapters/physical_shortcut_hook.lua`
-  keeps (`M.counts`): `physical_suppressed` and `physical_delivered`, which
-  `guided_physical_shortcut` watches rise around one press, and
+  keeps (`M.counts`): `physical_suppressed` and `physical_delivered` (the editor
+  window and its guided steps are removed; a slot is saved in `config.toml` by hand), and
   `physical_delivery_balance`, which fails as `unacknowledged:<n>+dropped:<n>`
   (each suppressed key has exactly one outcome; a stop inside the running action
   leaves its outcome to the action). Delivery unavailable, no slot bound or no
@@ -2431,7 +2431,7 @@ scanner. A macOS build of a changed layout always gets a new name and id
 
 The macOS consumers of physical key positions and media events exist
 (`keystats/media_store` replays through `aggregator/core.media_policy`; the
-shortcut editor reads `physical_capture.position_available`), but their only
+shortcut editor, removed on 2026-12-01, read `physical_capture.position_available`), but their only
 producer is `modules/keystats/physical_capture.lua`, which only the owned
 Karabiner runtime starts (`diagnostics/adapters/runtime_capture_port.lua`, dormant behind
 `[karabiner] runtime = "owned"`; checked 2026-10-31). Action: native position
