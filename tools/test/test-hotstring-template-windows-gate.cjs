@@ -247,7 +247,12 @@ assert.match(
 	/priority\\s\*=\\s\*\[0-9\]\+\|template\\s\*=\\s\*\(\?:true\|false\)/,
 	'the entry pattern knows template'
 );
-assert.match(loader, /global HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING := "executor_missing"/);
+assert.doesNotMatch(
+	loader,
+	/HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING/,
+	'the reason is typed where it is logged'
+);
+assert.match(loader, /Where, "executor_missing"\)/);
 const apply = loader.slice(loader.indexOf('HS_EntryApplyAction(Line, Options, Where) {'));
 assert.ok(
 	apply.indexOf('HS_EntryLineTemplate(Line)') > 0 &&
@@ -266,7 +271,7 @@ assert.match(ahk('hotstrings/ui/personal_toml_editor_webview.ahk'), /entry \.= "
 assert.match(ahk('hotstrings/engine/catalogue/personal_toml_io.ahk'), /non-Boolean template/);
 assert.match(
 	ahk('hotstrings/engine/catalogue/personal_toml_io.ahk'),
-	/E\.Get\("template", false\)[\s\S]{0,400}HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING/,
+	/E\.Get\("template", false\)[\s\S]{0,400}"executor_missing"/,
 	'the live reload skips a template entry'
 );
 assert.match(

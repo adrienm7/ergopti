@@ -2519,7 +2519,7 @@ ReloadPersonalSection(Data, SectionName, FeatureConfig) {
 				; typed with its braces (HS_EntryApplyAction does the same at boot).
 				if E.Get("template", false) {
 					try LoggerWarn("PersonalToml", "Section [{1}]: a template entry is skipped ({2}); it is never typed with its braces.",
-						SectionName, HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING)
+						SectionName, "executor_missing")
 					continue
 				}
 				Trigger := StrReplace(E["trigger"], "★", ScriptInformation["MagicKey"])

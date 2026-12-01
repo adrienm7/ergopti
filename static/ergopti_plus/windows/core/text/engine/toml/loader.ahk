@@ -68,8 +68,9 @@ global HS_TOML_SECTION_HEADER_PATTERN := "^\[+([^\[\]]+)\]+$"
 ; Why a `template = true` entry is not registered on Windows: the template
 ; executor is not ported yet (docs/design/hotstring-templates.md, Windows
 ; follow-up). The reason is the shared loader vocabulary of
-; hotstrings/engine/template/entry.lua, so every driver says the same word.
-global HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING := "executor_missing"
+; hotstrings/engine/template/entry.lua, so every driver says the same word
+; ("executor_missing", typed where it is logged: it is a word of that vocabulary,
+; not a Windows constant).
 
 
 
@@ -195,7 +196,7 @@ HS_EntryApplyAction(Line, Options, Where) {
 	Refusal := ""
 	if HS_EntryLineTemplate(Line) {
 		try LoggerWarn("TomlLoader", "Section [{1}]: a template entry is skipped ({2}); it is never typed with its braces.",
-			Where, HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING)
+			Where, "executor_missing")
 		return false
 	}
 	try Fields := HS_EntryLineAction(Line, &Refusal)

@@ -36,8 +36,8 @@ _PTT_Line(Extra) {
 }
 
 _PTT_LoaderRefusesTemplate() {
-	global _HOTSTRING_ENTRY_PATTERN, HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING
-	AssertEqual("executor_missing", HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING, "the shared loader reason")
+	global _HOTSTRING_ENTRY_PATTERN
+	AssertTrue(InStr(_DriverFuncBody("HS_EntryApplyAction"), '"executor_missing"') > 0, "the shared loader reason")
 	Template := _PTT_Line(", template = true")
 	AssertTrue(RegExMatch(Template, _HOTSTRING_ENTRY_PATTERN) > 0, "the entry pattern recognises the key")
 	AssertTrue(HS_EntryLineTemplate(Template), "a template = true entry is a template")
@@ -67,7 +67,7 @@ Test("personal-template: the loader recognises template = true and refuses the e
 
 _PTT_ReloadAndPreviewSkip() {
 	Reload := _DriverFuncBody("ReloadPersonalSection")
-	AssertTrue(InStr(Reload, "HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING") > 0,
+	AssertTrue(InStr(Reload, '"executor_missing"') > 0,
 		"the live reload of a personal section skips a template entry like the boot loader")
 	AssertTrue(InStr(Reload, 'E.Get("template", false)') > 0, "and reads the flag from the model")
 }
