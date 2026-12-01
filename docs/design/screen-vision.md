@@ -16,14 +16,24 @@ shared code pinned by shared corpora, so a hit means the same thing on every OS.
   and GDI). `frame` is `{ x, y, width, height }`, the captured area in screen
   coordinates, so a hit at `(hx, hy)` is clicked at
   `auto_click_matcher.click_point(frame, scale, hit)`.
-- **Template**: `{ id, image, threshold }`, a library image already in gray.
+  An image also carries `display_scale`, the display scale factor of the
+  screen it was captured on (the monitor's DPI over 96 on Windows, 2 on
+  Retina, the session's scale on X11; nil when unknown). It is not the click
+  `scale`: Windows and X11 coordinates are physical pixels, so their `scale`
+  stays 1 at 125 %.
+- **Template**: `{ id, image, threshold, capture_scale }`, a library image
+  already in gray. `capture_scale` is the display scale in effect when the
+  image was captured (1, 1.25, 1.5, 1.75, 2, 2.5, 3), nil when unknown.
 - **Image hit**: `{ id, x, y, width, height, score, scale }` in image pixels.
-  `scale` is the factor the template was tried at: 0.5, 1, 2, 1.25 or 1.5
-  (`scales` of `auto_click_defaults.json`). A factor p/q resizes to
+  `scale` is the factor the template was tried at. A factor p/q resizes to
   `floor(w*p/q)` by `floor(h*p/q)`, each pixel the integer mean of the q × q
   cells of the p-times pixel-copy enlargement (sum plus `floor(q²/2)`,
-  floor-divided by `q²`), which gives the halving and doubling byte for byte;
-  1.25 is 5/4, 1.5 is 3/2, any other factor is refused.
+  floor-divided by `q²`), which gives the halving and doubling byte for byte.
+  The allowed factors are the powers of two, 1.25 (5/4), 1.5 (3/2) and every
+  ratio between two of the known display scales (`display_scales` of
+  `auto_click_defaults.json`, the one registry: 1, 1.25, 1.5, 1.75, 2, 2.5,
+  3), as a reduced fraction: 125 % to 150 % is 6/5, 125 % to 200 % is 8/5,
+  150 % to 125 % is 5/6. Any other factor is refused.
 - **Word**: `{ text, x, y, width, height, confidence, line }` in image pixels;
   `confidence` is 0 to 1 and `line` groups the words of one line, in reading
   order.
@@ -35,6 +45,39 @@ shared code pinned by shared corpora, so a hit means the same thing on every OS.
   `capture_empty`, `no_foreground_window`, `ocr_engine_missing`,
   `ocr_language_missing`, `ocr_timeout`, `ocr_failed`, `template_uniform`).
   A caller shows it translated and never fails silently.
+
+## Capture scale and matching ratio
+
+A preset's image entry may carry `capture_scale` (validated by
+`presets.lua`, carried by the plan's templates and by the export and import of
+a preset file). The drawn button records the display scale at capture time; an
+imported image file never does (its origin is unknown), nor does an image saved
+before the field existed.
+
+The matcher computes one ratio per image, `display_scale / capture_scale` as a
+reduced fraction (`auto_click_matcher.ratio`), and resizes the template by it
+alone: most ticks find nothing, so the five fixed factors would cost five passes
+on every miss. Measured on the Lua replay (480 × 320 capture, 24 × 12 template,
+a miss): 1 600 ms on Lua 5.4 and 157 ms on LuaJIT for the fixed list against
+292 / 29 ms at ratio 1, 374 / 33 ms at 6/5, 534 / 45 ms at 8/5 and 647 / 60 ms
+at 5/6, that is 2.5 to 5.5 times faster, and nothing is resized when both
+scales are equal. The fixed `scales` list (1, 0.5, 2, 1.25, 1.5, best score
+wins) is the fallback only for an image of unknown capture scale, a capture of
+unknown display scale, or a scale outside the registry (a 135 % custom scale).
+
+Where each driver reads the display scale:
+
+- **macOS**: the worker's capture `scale` (Retina is 2). The scan halves a
+  Retina capture, so its images are matched at 1 pixel per point and the ratio
+  of a template captured at 2 is 1/2. A drawn button records the backing scale
+  of the screen under the pointer (`platform/system/display_scale.lua`).
+- **Linux** (`platform/system/vision/display_scale.lua`): `GDK_SCALE`,
+  `QT_SCALE_FACTOR`, `gsettings … scaling-factor` (2 and above), then
+  `Xft.dpi` from `xrdb -query` over 96 (no `Xft.dpi` is the X default, 1);
+  nothing answering is unknown, never a guess. Read at service start and at
+  each drawn button.
+- **Windows**: the monitor's effective DPI over 96 under the middle of the
+  capture (`GetDpiForMonitor`), answered by the worker as `display_scale`.
 
 ## Interface
 
@@ -114,11 +157,13 @@ Windows, whose rectangle `ScreenVisionCaptureRegion` captures. Pinned by
   by 1.25 (5/4) and 1.5 (3/2) beside the powers of two is one integer rule
   (output floor(w * p / q), each pixel the rounded mean of q x q cells of the
   p-times pixel copy), pinned by the corpus' `resize_vectors` and
-  `fractional_vectors` and replayed by the Windows AHK suite and, from the
-  Windows CI, through the C# assembly
-  (`tools/test/run-windows-screen-vision-matcher-corpus.ps1`). The Lua and Swift
-  matchers still refuse these factors until they implement the same rule; the
-  defaults `scales` list gains them once all three do.
+  `fractional_vectors` (the ratio of any two known display scales, the early
+  exit at the one exact ratio and its fallbacks, a `null` expect for no match)
+  and `ratio_vectors` (every pair of the registry as a reduced fraction, the
+  refusals as null), replayed by the Lua suites on Lua 5.4 and LuaJIT, the Swift
+  tests, the Windows AHK suite, from the Windows CI through the C# assembly
+  (`tools/test/test_screen_vision_matcher_replay.ps1`) and by the Node reference
+  `tools/test/test-auto-click-resize-vectors.cjs`.
 - `_shared/shortcuts/engine/keep_awake/text_target.lua` and
   `_shared/core/text/data/text_fold.json`, pinned by
   `_shared/tests/corpus/keep_awake/text_target_vectors.json`.

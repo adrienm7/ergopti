@@ -159,9 +159,16 @@ auto-click (off by default), persisted through the single defaults source
   bounds; never when the screen is locked, Ergopti is paused or a secure field
   has the focus (`_shared/shortcuts/engine/keep_awake/auto_click_policy.lua`).
 - Matching: deterministic normalised cross-correlation on grayscale with a
-  tolerance per image (default 0.92), tried at half, single and double size
-  for 1x/2x screens (`_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua`), the
-  same corpus replayed by every driver
+  tolerance per image (default 0.92), resized by the exact ratio of the
+  screen's display scale to the one the image was captured at (the image entry's
+  `capture_scale`, recorded when a button is drawn, maintainer "oui, fais-le",
+  2026-12-01), the fixed factors 1, 0.5, 2, 1.25 and 1.5 only for an image of
+  unknown capture scale (an imported file, an older image) or a scale outside
+  `display_scales` of `auto_click_defaults.json`
+  (`_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua`; Windows defaults
+  to 125 %, also 150 %, so ratios such as 6/5 and 5/6 are not in the fixed list).
+  Do not add the fixed list back after a miss at the known ratio: it costs five
+  passes on every tick that finds nothing. The same corpus is replayed by every driver
   (`_shared/tests/corpus/keep_awake/`). Do not replace it by a learned or
   OCR-based detector: the maintainer chose a predictable tolerance.
 - Text targets too (2026-11-25, later the same day): a target may be a
