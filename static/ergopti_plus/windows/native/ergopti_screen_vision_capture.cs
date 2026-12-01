@@ -53,10 +53,19 @@ namespace Ergopti.ScreenVision
 		}
 
 		private const int DwmExtendedFrameBounds = 9;
+		private const uint MonitorDefaultToNearest = 2;
+		private const int MonitorEffectiveDpi = 0;
+		private const double BaseDpi = 96.0;
 		private static readonly IntPtr PerMonitorAwareV2 = new IntPtr(-4);
 
 		[DllImport("user32.dll")]
 		private static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+		[DllImport("user32.dll")]
+		private static extern IntPtr MonitorFromPoint(System.Drawing.Point point, uint flags);
+
+		[DllImport("shcore.dll")]
+		private static extern int GetDpiForMonitor(IntPtr monitor, int kind, out uint dpiX, out uint dpiY);
 
 		[DllImport("user32.dll")]
 		private static extern bool GetWindowRect(IntPtr window, out Rect rect);
@@ -71,6 +80,21 @@ namespace Ergopti.ScreenVision
 		public static bool DeclareDpiAware()
 		{
 			return SetProcessDpiAwarenessContext(PerMonitorAwareV2);
+		}
+
+		/// <summary>
+		/// The display scale of the monitor under a screen point: its effective DPI over 96 (1.25 at
+		/// 125 %); 0 when Windows does not say. The capture is in physical pixels, so this is how many
+		/// of them one logical pixel of an application takes.
+		/// </summary>
+		public static double DisplayScaleAt(int x, int y)
+		{
+			IntPtr monitor = MonitorFromPoint(new System.Drawing.Point(x, y), MonitorDefaultToNearest);
+			if (monitor == IntPtr.Zero) return 0;
+			uint dpiX;
+			uint dpiY;
+			if (GetDpiForMonitor(monitor, MonitorEffectiveDpi, out dpiX, out dpiY) != 0 || dpiX == 0) return 0;
+			return dpiX / BaseDpi;
 		}
 
 		/// <summary>The on-screen frame of a window, or null when it is gone.</summary>

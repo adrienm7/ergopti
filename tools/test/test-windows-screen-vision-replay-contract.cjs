@@ -48,11 +48,26 @@ assert.ok(
 // 2/ The script reads what exists.
 assert.match(script, /vendor\\ergopti_screen_vision\.dll/);
 assert.match(script, /keep_awake\\auto_click_match_vectors\.json/);
-for (const key of ['palette', 'templates', 'options', 'vectors']) {
+for (const key of [
+	'palette',
+	'templates',
+	'options',
+	'vectors',
+	'fractional_vectors',
+	'resize_vectors',
+	'ratio_vectors'
+]) {
 	assert.ok(key in corpus, `the corpus defines ${key}`);
 	assert.match(script, new RegExp(`\\$Corpus\\.${key}\\b`), `the script reads ${key}`);
 }
-for (const key of ['threshold', 'scales', 'coarse_min_px', 'coarse_margin', 'coarse_candidates']) {
+for (const key of [
+	'threshold',
+	'scales',
+	'display_scales',
+	'coarse_min_px',
+	'coarse_margin',
+	'coarse_candidates'
+]) {
 	assert.ok(key in corpus.options, `the corpus options define ${key}`);
 	assert.match(script, new RegExp(`options\\.${key}\\b`), `the script reads options.${key}`);
 }
@@ -64,6 +79,18 @@ for (const key of ['template_scale', 'threshold', 'reason', 'score_near', 'expec
 	assert.ok(used.has(key), `a corpus vector uses ${key}`);
 	assert.ok(script.includes(key), `the script handles ${key}`);
 }
+for (const key of ['capture_scale', 'display_scale', 'scales']) {
+	assert.ok(
+		corpus.fractional_vectors.some((vector) => vector.options && key in vector.options),
+		`a fractional vector overrides ${key}`
+	);
+	assert.ok(script.includes(`'${key}'`), `the script applies the override ${key}`);
+}
+for (const key of ['factor', 'rows', 'expect']) assert.match(script, new RegExp(`\\.${key}\\b`), `the script reads ${key}`);
+for (const key of ['capture_scale', 'display_scale']) {
+	assert.match(script, new RegExp(`\\.${key}\\b`), `the script reads the ratio vector's ${key}`);
+}
+assert.match(script, /Matcher\]::Ratio\(/, 'the script replays the ratio');
 const sceneKeys = new Set();
 for (const vector of corpus.vectors) {
 	for (const key of Object.keys(vector.scene)) sceneKeys.add(key);

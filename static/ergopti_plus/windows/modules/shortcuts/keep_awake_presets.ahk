@@ -93,6 +93,7 @@ KeepAwakePresetInvalid(Preset) {
 		if !_KeepAwakeValidId(Id) || Seen.Has(Id) || !(ImageFile is String) || !RegExMatch(ImageFile, "^[A-Za-z0-9_\-]+\.png$")
 			|| !_KeepAwakeIsBool(_KeepAwakeField(Image, "enabled"))
 			|| (Image.Has("threshold") && (!IsNumber(Threshold) || Threshold <= 0 || Threshold > 1))
+			|| (Image.Has("capture_scale") && !_KeepAwakeValidCaptureScale(Image["capture_scale"]))
 			return "preset_invalid_targets"
 		Seen[Id] := true
 	}
@@ -304,16 +305,26 @@ KeepAwakePresetsRemoveTarget(Doc, Id, TargetId, &Reason := "") {
 	return (Reason := "target_unknown") && false
 }
 
+; Whether a value is a display scale factor an image can record: a number above 0.
+_KeepAwakeValidCaptureScale(Scale) {
+	return Scale is Number && Scale > 0 && Scale < 1.0e308
+}
+
 ; What Windows runs for a preset: Map keep_awake, auto_click, allowed_apps,
-; templates (id, path, threshold) and text_targets (id, variants, max_distance).
+; templates (id, path, threshold, capture_scale when the image recorded one) and
+; text_targets (id, variants, max_distance).
 KeepAwakePresetsPlan(Preset, OsName, ImagesDir, Separator, Defaults) {
 	if KeepAwakePresetInvalid(Preset) != ""
 		throw ValueError("A plan needs a valid preset.")
 	Templates := [], TextTargets := []
 	for Image in Preset["images"] {
-		if Image["enabled"]
-			Templates.Push(Map("id", Image["id"], "path", ImagesDir . Separator . Image["file"],
-				"threshold", Image.Has("threshold") ? Image["threshold"] : Defaults["threshold"]))
+		if Image["enabled"] {
+			Template := Map("id", Image["id"], "path", ImagesDir . Separator . Image["file"],
+				"threshold", Image.Has("threshold") ? Image["threshold"] : Defaults["threshold"])
+			if Image.Has("capture_scale")
+				Template["capture_scale"] := Image["capture_scale"]
+			Templates.Push(Template)
+		}
 	}
 	for Text in Preset["texts"] {
 		if Text["enabled"]

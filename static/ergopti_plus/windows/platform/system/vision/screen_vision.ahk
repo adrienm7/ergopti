@@ -371,7 +371,9 @@ _ScreenVisionImageAnswer(Callback, Answer, Reason) {
 	if !IsObject(Answer)
 		return Callback.Call(0, Reason)
 	_ScreenVisionPruneCaptures(Answer["source"])
+	; display_scale: the monitor's DPI over 96 at the capture, 0 when Windows did not say.
 	Callback.Call(Map("width", Answer["width"], "height", Answer["height"], "scale", Answer["scale"],
+		"display_scale", Answer.Has("display_scale") ? Answer["display_scale"] : 0,
 		"frame", Answer["frame"], "source", Answer["source"]), "")
 }
 
