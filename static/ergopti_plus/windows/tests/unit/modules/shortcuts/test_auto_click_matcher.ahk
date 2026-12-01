@@ -183,7 +183,7 @@ _TACM_ResizeVectors() {
 	AssertThrows(() => AutoClickScale(Probe, 1.3), "a factor that is no supported scale")
 	AssertThrows(() => AutoClickScale(Probe, 1.2), "1.2 without the registry")
 	for Refused in [1.1, 1.3, 0.55, 5, 0.9, 1.9]
-		AssertThrows(() => AutoClickScale(Probe, Refused, Known), "factor " . Refused . " with the registry")
+		AssertThrows(AutoClickScale.Bind(Probe, Refused, Known), "factor " . Refused . " with the registry")
 }
 Test("auto-click matcher: the resize reproduces the corpus' integer rule (auto-click-fractional-scales)",
 	_TACM_ResizeVectors)

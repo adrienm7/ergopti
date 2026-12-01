@@ -170,9 +170,9 @@ _AutoClickPercent(Scale) {
 
 _AutoClickGcd(A, B) {
 	while B != 0 {
-		T := Mod(A, B)
+		Remainder := Mod(A, B)
 		A := B
-		B := T
+		B := Remainder
 	}
 	return A
 }
