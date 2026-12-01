@@ -690,6 +690,10 @@ function M.new()
 				action        = source.action,
 				workflow      = source.workflow,
 				erase_trigger = ActionEntry.erase_of(source),
+				-- The compiled output template of a `template = true` entry
+				-- (hotstrings/engine/template): its `replacement` is the output as
+				-- written, never typed; the driver renders and executes the template.
+				template      = source.template,
 				-- Registration order, the FINAL tiebreak. Lua's table.sort is not
 				-- stable, so two entries equal on every other key came out in an order
 				-- that depended on the sort's internals — a collision could elect a
@@ -968,7 +972,7 @@ function M.new()
 				M.CASCADE_MIN_ARROWS, M.CASCADE_MAX_ARROWS, tostring(max_arrows))
 			return first
 		end
-		if first.final_result or first.is_private or first.has_key_tokens or first.action then return first end
+		if first.final_result or first.is_private or first.has_key_tokens or first.action or first.template then return first end
 
 		local gate = options.cascade_gate
 		local consumed = options.terminator_consumed == true
@@ -993,8 +997,8 @@ function M.new()
 				return nil
 			end
 			-- Only plain text is a link: what a pressed key leaves behind the caret
-			-- is not known.
-			if mapping.has_key_tokens then
+			-- is not known, and a template types what its providers return.
+			if mapping.has_key_tokens or mapping.template then
 				Logger.debug(LOG, "Cascade stopped: a mapping that presses a key takes no part.")
 				return nil
 			end
@@ -1168,6 +1172,7 @@ function M.new()
 			action             = mapping.action,
 			workflow           = mapping.workflow,
 			erase_trigger      = mapping.erase_trigger,
+			template           = mapping.template,
 			-- The expansion delay's interval: last input letter to expander. An
 			-- earlier pause in the trigger does not count (the delay measures how
 			-- long the user waited before giving the expander); other shared-engine
