@@ -91,7 +91,7 @@ function M.scene(corpus, scene)
 	local image = { width = scene.width, height = scene.height, pixels = pixels }
 	add_noise(image, scene.noise)
 	for _, paste in ipairs(scene.pastes) do
-		local t = Matcher.scale(M.template(corpus, paste.template), paste.scale)
+		local t = Matcher.scale(M.template(corpus, paste.template), paste.scale, corpus.options.display_scales)
 		for y = 0, t.height - 1 do
 			for x = 0, t.width - 1 do
 				image.pixels[(paste.y + y) * scene.width + paste.x + x + 1] =
@@ -158,6 +158,10 @@ function M.register(helpers, options)
 				local image = M.scene(match_corpus, vector.scene)
 				local template = M.template(match_corpus, vector.template)
 				local match = Matcher.find(image, template, options_for(match_corpus, vector))
+				if Json.is_null(vector.expect) then
+					helpers.assert_nil(match, vector.id .. " must not match")
+					return
+				end
 				helpers.assert_not_nil(match, vector.id .. " must match")
 				for _, key in ipairs({ "x", "y", "width", "height", "scale" }) do
 					helpers.assert_eq(match[key], vector.expect[key], vector.id .. " " .. key)
@@ -165,9 +169,63 @@ function M.register(helpers, options)
 			end)
 		end
 
+		for _, vector in ipairs(match_corpus.ratio_vectors) do
+			helpers.it("ratio " .. vector.id, function()
+				local p, q = Matcher.ratio(vector.capture_scale, vector.display_scale, match_corpus.options.display_scales)
+				if Json.is_null(vector.expect) then
+					helpers.assert_nil(p, vector.id .. " is refused")
+					helpers.assert_eq(q, "scale_unknown", vector.id .. " reason")
+				else
+					helpers.assert_eq(p, vector.expect[1], vector.id .. " p")
+					helpers.assert_eq(q, vector.expect[2], vector.id .. " q")
+				end
+			end)
+		end
+
+		helpers.it("the corpus registry is the shipped one", function()
+			helpers.assert_eq(table.concat(match_corpus.options.display_scales, ","),
+				table.concat(defaults.display_scales, ","), "display_scales")
+		end)
+
+		helpers.it("a template of known capture scale is searched at its one ratio, an unknown one at every factor", function()
+			local vector = match_corpus.vectors[1]
+			local image = M.scene(match_corpus, vector.scene)
+			local template = M.template(match_corpus, vector.template)
+			local calls, original = 0, Matcher.find_at_scale
+			Matcher.find_at_scale = function(...) calls = calls + 1; return original(...) end
+			local function search(extra)
+				local opts = options_for(match_corpus, { threshold = 0.92 })
+				opts.scales = { 1, 0.5, 2, 1.25, 1.5 }
+				for key, value in pairs(extra) do opts[key] = value end
+				calls = 0
+				local ok, match = pcall(Matcher.find, image, template, opts)
+				Matcher.find_at_scale = original
+				assert(ok, match)
+				Matcher.find_at_scale = function(...) calls = calls + 1; return original(...) end
+				return match
+			end
+			local known = search({ capture_scale = 1.5, display_scale = 1.5 })
+			helpers.assert_eq(calls, 1, "one pass for a known capture scale")
+			helpers.assert_eq(known.scale, 1, "at ratio 1, the template as it is")
+			local unknown = search({ display_scale = 1.5 })
+			helpers.assert_true(calls > 1, "every factor for an unknown capture scale")
+			helpers.assert_eq(unknown.x, known.x, "both find the button")
+			local unregistered = search({ capture_scale = 1.5, display_scale = 1.33 })
+			helpers.assert_true(calls > 1, "a scale outside the registry is searched at every factor")
+			helpers.assert_eq(unregistered.x, known.x, "and still found")
+			Matcher.find_at_scale = original
+		end)
+
+		helpers.it("every fallback factor is a known ratio", function()
+			local image = Matcher.from_rows({ { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 10, 11, 12 }, { 13, 14, 15, 16 } })
+			for _, factor in ipairs(defaults.scales) do
+				helpers.assert_eq(pcall(Matcher.scale, image, factor, defaults.display_scales), true, "factor " .. factor)
+			end
+		end)
+
 		for _, vector in ipairs(match_corpus.resize_vectors) do
 			helpers.it("resize " .. vector.id, function()
-				local out = Matcher.scale(Matcher.from_rows(vector.rows), vector.factor)
+				local out = Matcher.scale(Matcher.from_rows(vector.rows), vector.factor, match_corpus.options.display_scales)
 				helpers.assert_eq(out.height, #vector.expect, vector.id .. " height")
 				helpers.assert_eq(out.width, #vector.expect[1], vector.id .. " width")
 				for y, row in ipairs(vector.expect) do
@@ -178,10 +236,16 @@ function M.register(helpers, options)
 			end)
 		end
 
-		helpers.it("refuses a factor that is neither a power of two, 1.25 nor 1.5", function()
+		helpers.it("refuses a factor that is no power of two nor a ratio of two known display scales", function()
 			local image = Matcher.from_rows({ { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 10, 11, 12 }, { 13, 14, 15, 16 } })
-			for _, factor in ipairs({ 1.75, 3, 0.75, 1.1 }) do
-				helpers.assert_eq(pcall(Matcher.scale, image, factor), false, "factor " .. factor)
+			local known = match_corpus.options.display_scales
+			for _, factor in ipairs({ 1.1, 1.3, 0.55, 5, 0.9, 1.9 }) do
+				helpers.assert_eq(pcall(Matcher.scale, image, factor, known), false, "factor " .. factor)
+			end
+			-- Without the registry only the powers of two, 1.25 and 1.5 are known.
+			for _, factor in ipairs({ 1.2, 1.75, 3, 0.75 }) do
+				helpers.assert_eq(pcall(Matcher.scale, image, factor), false, "factor " .. factor .. " without registry")
+				helpers.assert_eq(pcall(Matcher.scale, image, factor, known), true, "factor " .. factor .. " with registry")
 			end
 		end)
 
@@ -282,6 +346,20 @@ function M.register(helpers, options)
 				helpers.assert_eq(table.concat(plan.allowed_apps, "|"), table.concat(vector.expect.allowed_apps, "|"), "apps")
 				helpers.assert_eq(#plan.templates, vector.expect.templates, "templates")
 				helpers.assert_eq(#plan.text_targets, vector.expect.text_targets, "text targets")
+			end)
+		end
+		for _, vector in ipairs(presets_corpus.plan_images) do
+			helpers.it("plan images " .. vector.id, function()
+				local doc = assert(Presets.load(starters, nil))
+				local preset = Presets.get(doc, vector.preset)
+				preset.images = vector.images
+				local plan = Presets.plan(preset, vector.os, vector.images_dir, vector.separator, defaults)
+				helpers.assert_eq(#plan.templates, #vector.expect, vector.id .. " templates")
+				for index, expected in ipairs(vector.expect) do
+					helpers.assert_eq(plan.templates[index].id, expected.id, vector.id .. " id " .. index)
+					helpers.assert_eq(plan.templates[index].capture_scale, expected.capture_scale,
+						vector.id .. " capture scale " .. expected.id)
+				end
 			end)
 		end
 		helpers.it("presets refuse a broken saved document", function()

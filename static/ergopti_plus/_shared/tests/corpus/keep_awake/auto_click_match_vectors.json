@@ -1,5 +1,5 @@
 {
-	"_comment": "Synthetic scenes for the anti-sleep auto-clicker matcher (_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua and its Windows twin). A template is rows of characters mapped through palette to gray values. A scene is a width x height image filled with background, plus noise drawn from the Park-Miller generator (state = state * 16807 mod 2147483647, starting at seed; each pixel in row-major order adds state mod (2 * amplitude + 1) - amplitude, then clamps to 0..255), then each paste writes the template at its top-left x, y, enlarged or reduced by its power-of-two scale, with delta added to every pixel and clamped. overlay_noise, when present, is drawn the same way after the pastes, so a pasted button no longer matches exactly. A vector's template may itself be scaled (template_scale) to stand for a capture made at another density. expect is the match (top-left x, y, width, height in scene pixels and the scale factor tried on the template) or null; reason is the refusal reason when there is one. A vector with score_near also pins the best score to within 1e-6, and its threshold sits just under or over it. resize_vectors pin the resize of a gray image by a factor: output floor(width*p/q) by floor(height*p/q) for a factor p/q, each pixel the rounded mean (integer sum plus floor(q*q/2), floor-divided by q*q) of the q*q cells (x*q+i, y*q+j) of the source enlarged p times by pixel copy; the powers of two (a pixel copy doubles, a 2x2 box average halves) and 1.25 = 5/4 and 1.5 = 3/2 are the supported factors, any other is refused. fractional_vectors are match vectors of the same shape whose own options replace the corpus options (here the 1.25 and 1.5 scales), replayed by a driver once it resizes by those factors; tools/test/test-auto-click-resize-vectors.cjs replays resize_vectors through the reference arithmetic.",
+	"_comment": "Synthetic scenes for the anti-sleep auto-clicker matcher (_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua and its Windows twin). A template is rows of characters mapped through palette to gray values. A scene is a width x height image filled with background, plus noise drawn from the Park-Miller generator (state = state * 16807 mod 2147483647, starting at seed; each pixel in row-major order adds state mod (2 * amplitude + 1) - amplitude, then clamps to 0..255), then each paste writes the template at its top-left x, y, enlarged or reduced by its power-of-two scale, with delta added to every pixel and clamped. overlay_noise, when present, is drawn the same way after the pastes, so a pasted button no longer matches exactly. A vector's template may itself be scaled (template_scale) to stand for a capture made at another density. expect is the match (top-left x, y, width, height in scene pixels and the scale factor tried on the template) or null; reason is the refusal reason when there is one. A vector with score_near also pins the best score to within 1e-6, and its threshold sits just under or over it. resize_vectors pin the resize of a gray image by a factor: output floor(width*p/q) by floor(height*p/q) for a factor p/q, each pixel the rounded mean (integer sum plus floor(q*q/2), floor-divided by q*q) of the q*q cells (x*q+i, y*q+j) of the source enlarged p times by pixel copy; the powers of two (a pixel copy doubles, a 2x2 box average halves), 1.25 = 5/4, 1.5 = 3/2 and every ratio between two of the known display scales (options.display_scales: 1, 1.25, 1.5, 1.75, 2, 2.5, 3, so 1.2 = 6/5, 1.6 = 8/5, 5/6, 7/4, 12/7...) are the supported factors, any other is refused. fractional_vectors are match vectors of the same shape whose own options replace the corpus options (the fallback scales, or a capture_scale and a display_scale: a template captured at one display scale and matched on a screen at another is tried at their one exact ratio and at no other factor, a scale outside the registry falls back to the scales list); an expect of null pins that no match is found. ratio_vectors pin the exact ratio display/capture as the reduced fraction [p, q] (null when a scale is not a known display scale, a whole percent of the registry); tools/test/test-auto-click-resize-vectors.cjs replays resize_vectors through the reference arithmetic.",
 	"palette": {
 		".": 230,
 		"x": 40,
@@ -25,6 +25,7 @@
 	},
 	"options": {
 		"threshold": 0.92,
+		"display_scales": [1, 1.25, 1.5, 1.75, 2, 2.5, 3],
 		"scales": [1, 0.5, 2],
 		"coarse_min_px": 6,
 		"coarse_margin": 0.15,
@@ -377,6 +378,207 @@
 				[7, 8, 8, 251, 126, 1, 2],
 				[10, 15, 20, 30, 35, 40, 51]
 			]
+		},
+		{
+			"id": "six_fifths_of_5x5",
+			"factor": 1.2,
+			"rows": [
+				[245, 211, 141, 127, 135],
+				[88, 136, 252, 203, 233],
+				[201, 0, 166, 166, 25],
+				[214, 71, 51, 201, 252],
+				[142, 53, 136, 17, 10]
+			],
+			"expect": [
+				[245, 218, 169, 135, 129, 135],
+				[119, 145, 198, 213, 193, 213],
+				[156, 75, 142, 193, 166, 108],
+				[206, 64, 83, 144, 167, 116],
+				[200, 94, 68, 106, 172, 204],
+				[142, 71, 103, 88, 16, 10]
+			]
+		},
+		{
+			"id": "eight_fifths_of_5x4",
+			"factor": 1.6,
+			"rows": [
+				[67, 181, 64, 212, 140],
+				[233, 56, 249, 82, 133],
+				[249, 171, 192, 106, 127],
+				[101, 118, 85, 249, 164]
+			],
+			"expect": [
+				[67, 113, 181, 87, 94, 212, 169, 140],
+				[133, 132, 131, 137, 142, 160, 146, 137],
+				[233, 162, 56, 210, 216, 82, 113, 133],
+				[246, 207, 148, 192, 183, 101, 117, 128],
+				[219, 196, 160, 169, 163, 135, 134, 134],
+				[101, 108, 118, 92, 118, 249, 198, 164]
+			]
+		},
+		{
+			"id": "five_sixths_of_6x6",
+			"factor": 0.8333333333333334,
+			"rows": [
+				[145, 151, 244, 41, 145, 121],
+				[232, 246, 217, 33, 42, 86],
+				[217, 46, 229, 244, 165, 119],
+				[42, 76, 75, 123, 63, 41],
+				[109, 182, 237, 222, 186, 53],
+				[53, 3, 249, 101, 179, 201]
+			],
+			"expect": [
+				[161, 191, 140, 98, 117],
+				[219, 193, 162, 90, 95],
+				[118, 91, 168, 137, 86],
+				[97, 159, 186, 160, 65],
+				[57, 104, 184, 161, 177]
+			]
+		},
+		{
+			"id": "seven_quarters_of_4x4",
+			"factor": 1.75,
+			"rows": [
+				[45, 92, 91, 211],
+				[155, 154, 72, 241],
+				[232, 89, 140, 172],
+				[13, 182, 177, 18]
+			],
+			"expect": [
+				[45, 57, 92, 92, 91, 181, 211],
+				[73, 81, 108, 97, 86, 185, 219],
+				[155, 155, 154, 113, 72, 199, 241],
+				[194, 176, 122, 114, 106, 181, 207],
+				[232, 196, 89, 115, 140, 164, 172],
+				[68, 91, 159, 163, 168, 84, 57],
+				[13, 55, 182, 180, 177, 58, 18]
+			]
+		},
+		{
+			"id": "five_halves_of_4x2",
+			"factor": 2.5,
+			"rows": [
+				[123, 62, 14, 39],
+				[160, 42, 248, 238]
+			],
+			"expect": [
+				[123, 123, 93, 62, 62, 14, 14, 27, 39, 39],
+				[123, 123, 93, 62, 62, 14, 14, 27, 39, 39],
+				[142, 142, 97, 52, 52, 131, 131, 135, 139, 139],
+				[160, 160, 101, 42, 42, 248, 248, 243, 238, 238],
+				[160, 160, 101, 42, 42, 248, 248, 243, 238, 238]
+			]
+		},
+		{
+			"id": "triple_of_3x2",
+			"factor": 3,
+			"rows": [
+				[23, 3, 117],
+				[209, 171, 75]
+			],
+			"expect": [
+				[23, 23, 23, 3, 3, 3, 117, 117, 117],
+				[23, 23, 23, 3, 3, 3, 117, 117, 117],
+				[23, 23, 23, 3, 3, 3, 117, 117, 117],
+				[209, 209, 209, 171, 171, 171, 75, 75, 75],
+				[209, 209, 209, 171, 171, 171, 75, 75, 75],
+				[209, 209, 209, 171, 171, 171, 75, 75, 75]
+			]
+		},
+		{
+			"id": "two_fifths_of_5x5",
+			"factor": 0.4,
+			"rows": [
+				[101, 229, 41, 38, 176],
+				[220, 8, 230, 5, 200],
+				[79, 88, 115, 198, 74],
+				[79, 193, 67, 79, 61],
+				[132, 80, 98, 112, 152]
+			],
+			"expect": [
+				[129, 115],
+				[109, 104]
+			]
+		},
+		{
+			"id": "one_third_of_6x3",
+			"factor": 0.3333333333333333,
+			"rows": [
+				[1, 170, 144, 208, 186, 253],
+				[105, 225, 20, 0, 176, 174],
+				[167, 78, 22, 109, 32, 135]
+			],
+			"expect": [
+				[104, 141]
+			]
+		},
+		{
+			"id": "seven_sixths_of_6x6",
+			"factor": 1.1666666666666667,
+			"rows": [
+				[235, 80, 170, 207, 201, 174],
+				[121, 217, 170, 212, 67, 176],
+				[244, 155, 72, 26, 174, 237],
+				[67, 133, 95, 0, 42, 171],
+				[16, 208, 33, 80, 116, 223],
+				[111, 160, 47, 200, 47, 102]
+			],
+			"expect": [
+				[235, 106, 140, 189, 205, 197, 174],
+				[140, 185, 178, 191, 171, 104, 176],
+				[203, 180, 128, 96, 105, 151, 217],
+				[156, 146, 104, 48, 45, 124, 204],
+				[50, 140, 102, 51, 40, 87, 188],
+				[32, 172, 90, 68, 102, 121, 203],
+				[111, 152, 85, 124, 149, 56, 102]
+			]
+		},
+		{
+			"id": "twelve_sevenths_of_7x7",
+			"factor": 1.7142857142857142,
+			"rows": [
+				[57, 51, 94, 36, 206, 62, 41],
+				[215, 50, 111, 115, 91, 13, 95],
+				[174, 169, 221, 15, 115, 46, 189],
+				[36, 133, 183, 194, 187, 247, 254],
+				[132, 238, 163, 197, 192, 46, 244],
+				[233, 128, 170, 91, 198, 136, 238],
+				[101, 79, 199, 193, 135, 48, 70]
+			],
+			"expect": [
+				[57, 55, 51, 76, 94, 44, 60, 206, 144, 62, 47, 41],
+				[102, 87, 51, 78, 99, 64, 75, 173, 120, 48, 54, 56],
+				[215, 168, 50, 85, 111, 114, 112, 91, 58, 13, 72, 95],
+				[192, 171, 118, 150, 174, 74, 65, 105, 73, 32, 115, 149],
+				[174, 173, 169, 199, 221, 44, 29, 115, 85, 46, 148, 189],
+				[56, 79, 138, 167, 188, 171, 170, 177, 195, 218, 237, 245],
+				[50, 78, 148, 166, 180, 192, 193, 188, 201, 218, 243, 253],
+				[132, 162, 238, 195, 163, 192, 196, 192, 129, 46, 187, 244],
+				[175, 180, 191, 177, 166, 154, 158, 195, 147, 85, 197, 241],
+				[233, 203, 128, 152, 170, 102, 106, 198, 171, 136, 209, 238],
+				[139, 126, 93, 149, 191, 168, 162, 153, 119, 73, 105, 118],
+				[101, 95, 79, 148, 199, 194, 185, 135, 98, 48, 64, 70]
+			]
+		},
+		{
+			"id": "five_sevenths_of_7x7",
+			"factor": 0.7142857142857143,
+			"rows": [
+				[35, 217, 120, 34, 221, 240, 57],
+				[207, 200, 67, 6, 92, 90, 171],
+				[224, 86, 107, 117, 6, 38, 218],
+				[142, 150, 219, 215, 124, 122, 6],
+				[183, 28, 62, 54, 113, 96, 69],
+				[113, 54, 252, 51, 38, 196, 20],
+				[79, 3, 89, 7, 211, 247, 84]
+			],
+			"expect": [
+				[121, 151, 60, 190, 120],
+				[193, 109, 69, 50, 159],
+				[149, 156, 168, 106, 63],
+				[120, 99, 70, 106, 74],
+				[68, 85, 56, 192, 113]
+			]
 		}
 	],
 	"fractional_vectors": [
@@ -443,6 +645,592 @@
 				"height": 18,
 				"scale": 1.5
 			}
+		},
+		{
+			"id": "scene_at_125_to_150_percent",
+			"scene": {
+				"width": 96,
+				"height": 64,
+				"background": 200,
+				"noise": {
+					"seed": 41,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 31,
+						"y": 19,
+						"scale": 1.2,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"capture_scale": 1.25,
+				"display_scale": 1.5
+			},
+			"expect": {
+				"x": 31,
+				"y": 19,
+				"width": 28,
+				"height": 14,
+				"scale": 1.2
+			}
+		},
+		{
+			"id": "scene_at_150_to_125_percent",
+			"scene": {
+				"width": 96,
+				"height": 64,
+				"background": 200,
+				"noise": {
+					"seed": 43,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 37,
+						"y": 23,
+						"scale": 0.8333333333333334,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"capture_scale": 1.5,
+				"display_scale": 1.25
+			},
+			"expect": {
+				"x": 37,
+				"y": 23,
+				"width": 20,
+				"height": 10,
+				"scale": 0.8333333333333334
+			}
+		},
+		{
+			"id": "scene_at_125_to_200_percent",
+			"scene": {
+				"width": 128,
+				"height": 80,
+				"background": 200,
+				"noise": {
+					"seed": 47,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 45,
+						"y": 29,
+						"scale": 1.6,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"capture_scale": 1.25,
+				"display_scale": 2
+			},
+			"expect": {
+				"x": 45,
+				"y": 29,
+				"width": 38,
+				"height": 19,
+				"scale": 1.6
+			}
+		},
+		{
+			"id": "scene_at_100_to_175_percent",
+			"scene": {
+				"width": 128,
+				"height": 80,
+				"background": 200,
+				"noise": {
+					"seed": 53,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 39,
+						"y": 21,
+						"scale": 1.75,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"capture_scale": 1,
+				"display_scale": 1.75
+			},
+			"expect": {
+				"x": 39,
+				"y": 21,
+				"width": 42,
+				"height": 21,
+				"scale": 1.75
+			}
+		},
+		{
+			"id": "same_scale_is_not_resized",
+			"scene": {
+				"width": 96,
+				"height": 64,
+				"background": 200,
+				"noise": {
+					"seed": 59,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 35,
+						"y": 17,
+						"scale": 1,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"capture_scale": 2,
+				"display_scale": 2
+			},
+			"expect": {
+				"x": 35,
+				"y": 17,
+				"width": 24,
+				"height": 12,
+				"scale": 1
+			}
+		},
+		{
+			"id": "known_capture_scale_tries_only_its_ratio",
+			"scene": {
+				"width": 128,
+				"height": 80,
+				"background": 200,
+				"noise": {
+					"seed": 61,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 33,
+						"y": 25,
+						"scale": 2,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"capture_scale": 1.5,
+				"display_scale": 1.5,
+				"scales": [1, 0.5, 2]
+			},
+			"expect": null
+		},
+		{
+			"id": "unregistered_display_scale_falls_back_to_the_list",
+			"scene": {
+				"width": 96,
+				"height": 64,
+				"background": 200,
+				"noise": {
+					"seed": 67,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 33,
+						"y": 20,
+						"scale": 1.25,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"capture_scale": 1,
+				"display_scale": 1.33,
+				"scales": [1, 0.5, 2, 1.25, 1.5]
+			},
+			"expect": {
+				"x": 33,
+				"y": 20,
+				"width": 30,
+				"height": 15,
+				"scale": 1.25
+			}
+		},
+		{
+			"id": "unknown_capture_scale_falls_back_to_the_list",
+			"scene": {
+				"width": 96,
+				"height": 64,
+				"background": 200,
+				"noise": {
+					"seed": 71,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 41,
+						"y": 22,
+						"scale": 1.5,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"display_scale": 1.5,
+				"scales": [1, 0.5, 2, 1.25, 1.5]
+			},
+			"expect": {
+				"x": 41,
+				"y": 22,
+				"width": 36,
+				"height": 18,
+				"scale": 1.5
+			}
+		}
+	],
+	"ratio_vectors": [
+		{
+			"id": "c100_d100",
+			"capture_scale": 1,
+			"display_scale": 1,
+			"expect": [1, 1]
+		},
+		{
+			"id": "c100_d125",
+			"capture_scale": 1,
+			"display_scale": 1.25,
+			"expect": [5, 4]
+		},
+		{
+			"id": "c100_d150",
+			"capture_scale": 1,
+			"display_scale": 1.5,
+			"expect": [3, 2]
+		},
+		{
+			"id": "c100_d175",
+			"capture_scale": 1,
+			"display_scale": 1.75,
+			"expect": [7, 4]
+		},
+		{
+			"id": "c100_d200",
+			"capture_scale": 1,
+			"display_scale": 2,
+			"expect": [2, 1]
+		},
+		{
+			"id": "c100_d250",
+			"capture_scale": 1,
+			"display_scale": 2.5,
+			"expect": [5, 2]
+		},
+		{
+			"id": "c100_d300",
+			"capture_scale": 1,
+			"display_scale": 3,
+			"expect": [3, 1]
+		},
+		{
+			"id": "c125_d100",
+			"capture_scale": 1.25,
+			"display_scale": 1,
+			"expect": [4, 5]
+		},
+		{
+			"id": "c125_d125",
+			"capture_scale": 1.25,
+			"display_scale": 1.25,
+			"expect": [1, 1]
+		},
+		{
+			"id": "c125_d150",
+			"capture_scale": 1.25,
+			"display_scale": 1.5,
+			"expect": [6, 5]
+		},
+		{
+			"id": "c125_d175",
+			"capture_scale": 1.25,
+			"display_scale": 1.75,
+			"expect": [7, 5]
+		},
+		{
+			"id": "c125_d200",
+			"capture_scale": 1.25,
+			"display_scale": 2,
+			"expect": [8, 5]
+		},
+		{
+			"id": "c125_d250",
+			"capture_scale": 1.25,
+			"display_scale": 2.5,
+			"expect": [2, 1]
+		},
+		{
+			"id": "c125_d300",
+			"capture_scale": 1.25,
+			"display_scale": 3,
+			"expect": [12, 5]
+		},
+		{
+			"id": "c150_d100",
+			"capture_scale": 1.5,
+			"display_scale": 1,
+			"expect": [2, 3]
+		},
+		{
+			"id": "c150_d125",
+			"capture_scale": 1.5,
+			"display_scale": 1.25,
+			"expect": [5, 6]
+		},
+		{
+			"id": "c150_d150",
+			"capture_scale": 1.5,
+			"display_scale": 1.5,
+			"expect": [1, 1]
+		},
+		{
+			"id": "c150_d175",
+			"capture_scale": 1.5,
+			"display_scale": 1.75,
+			"expect": [7, 6]
+		},
+		{
+			"id": "c150_d200",
+			"capture_scale": 1.5,
+			"display_scale": 2,
+			"expect": [4, 3]
+		},
+		{
+			"id": "c150_d250",
+			"capture_scale": 1.5,
+			"display_scale": 2.5,
+			"expect": [5, 3]
+		},
+		{
+			"id": "c150_d300",
+			"capture_scale": 1.5,
+			"display_scale": 3,
+			"expect": [2, 1]
+		},
+		{
+			"id": "c175_d100",
+			"capture_scale": 1.75,
+			"display_scale": 1,
+			"expect": [4, 7]
+		},
+		{
+			"id": "c175_d125",
+			"capture_scale": 1.75,
+			"display_scale": 1.25,
+			"expect": [5, 7]
+		},
+		{
+			"id": "c175_d150",
+			"capture_scale": 1.75,
+			"display_scale": 1.5,
+			"expect": [6, 7]
+		},
+		{
+			"id": "c175_d175",
+			"capture_scale": 1.75,
+			"display_scale": 1.75,
+			"expect": [1, 1]
+		},
+		{
+			"id": "c175_d200",
+			"capture_scale": 1.75,
+			"display_scale": 2,
+			"expect": [8, 7]
+		},
+		{
+			"id": "c175_d250",
+			"capture_scale": 1.75,
+			"display_scale": 2.5,
+			"expect": [10, 7]
+		},
+		{
+			"id": "c175_d300",
+			"capture_scale": 1.75,
+			"display_scale": 3,
+			"expect": [12, 7]
+		},
+		{
+			"id": "c200_d100",
+			"capture_scale": 2,
+			"display_scale": 1,
+			"expect": [1, 2]
+		},
+		{
+			"id": "c200_d125",
+			"capture_scale": 2,
+			"display_scale": 1.25,
+			"expect": [5, 8]
+		},
+		{
+			"id": "c200_d150",
+			"capture_scale": 2,
+			"display_scale": 1.5,
+			"expect": [3, 4]
+		},
+		{
+			"id": "c200_d175",
+			"capture_scale": 2,
+			"display_scale": 1.75,
+			"expect": [7, 8]
+		},
+		{
+			"id": "c200_d200",
+			"capture_scale": 2,
+			"display_scale": 2,
+			"expect": [1, 1]
+		},
+		{
+			"id": "c200_d250",
+			"capture_scale": 2,
+			"display_scale": 2.5,
+			"expect": [5, 4]
+		},
+		{
+			"id": "c200_d300",
+			"capture_scale": 2,
+			"display_scale": 3,
+			"expect": [3, 2]
+		},
+		{
+			"id": "c250_d100",
+			"capture_scale": 2.5,
+			"display_scale": 1,
+			"expect": [2, 5]
+		},
+		{
+			"id": "c250_d125",
+			"capture_scale": 2.5,
+			"display_scale": 1.25,
+			"expect": [1, 2]
+		},
+		{
+			"id": "c250_d150",
+			"capture_scale": 2.5,
+			"display_scale": 1.5,
+			"expect": [3, 5]
+		},
+		{
+			"id": "c250_d175",
+			"capture_scale": 2.5,
+			"display_scale": 1.75,
+			"expect": [7, 10]
+		},
+		{
+			"id": "c250_d200",
+			"capture_scale": 2.5,
+			"display_scale": 2,
+			"expect": [4, 5]
+		},
+		{
+			"id": "c250_d250",
+			"capture_scale": 2.5,
+			"display_scale": 2.5,
+			"expect": [1, 1]
+		},
+		{
+			"id": "c250_d300",
+			"capture_scale": 2.5,
+			"display_scale": 3,
+			"expect": [6, 5]
+		},
+		{
+			"id": "c300_d100",
+			"capture_scale": 3,
+			"display_scale": 1,
+			"expect": [1, 3]
+		},
+		{
+			"id": "c300_d125",
+			"capture_scale": 3,
+			"display_scale": 1.25,
+			"expect": [5, 12]
+		},
+		{
+			"id": "c300_d150",
+			"capture_scale": 3,
+			"display_scale": 1.5,
+			"expect": [1, 2]
+		},
+		{
+			"id": "c300_d175",
+			"capture_scale": 3,
+			"display_scale": 1.75,
+			"expect": [7, 12]
+		},
+		{
+			"id": "c300_d200",
+			"capture_scale": 3,
+			"display_scale": 2,
+			"expect": [2, 3]
+		},
+		{
+			"id": "c300_d250",
+			"capture_scale": 3,
+			"display_scale": 2.5,
+			"expect": [5, 6]
+		},
+		{
+			"id": "c300_d300",
+			"capture_scale": 3,
+			"display_scale": 3,
+			"expect": [1, 1]
+		},
+		{
+			"id": "refused_unregistered_capture",
+			"capture_scale": 1.33,
+			"display_scale": 1.5,
+			"expect": null
+		},
+		{
+			"id": "refused_unregistered_display",
+			"capture_scale": 1.5,
+			"display_scale": 1.33,
+			"expect": null
+		},
+		{
+			"id": "refused_not_a_whole_percent",
+			"capture_scale": 1.255,
+			"display_scale": 1.5,
+			"expect": null
+		},
+		{
+			"id": "refused_above_the_registry",
+			"capture_scale": 4,
+			"display_scale": 1,
+			"expect": null
+		},
+		{
+			"id": "refused_below_the_registry",
+			"capture_scale": 1,
+			"display_scale": 0.5,
+			"expect": null
 		}
 	]
 }

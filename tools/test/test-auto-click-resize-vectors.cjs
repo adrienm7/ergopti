@@ -5,9 +5,12 @@
  * MODULE: Auto-Click Rational Resize Vectors
  * DESCRIPTION:
  * The anti-sleep auto-clicker matches a library button at the scales of
- * _shared/shortcuts/data/auto_click_defaults.json. Besides the powers of two (a
- * pixel copy doubles, a 2x2 box average halves) it tries 1.25 and 1.5, for a
- * button captured at 125 % or 150 % display scaling. This gate replays the
+ * _shared/shortcuts/data/auto_click_defaults.json. A library image that records
+ * the display scale it was captured at is resized by the exact ratio display /
+ * capture of two known display scales (`display_scales`: 1, 1.25, 1.5, 1.75, 2,
+ * 2.5, 3), so 125 % to 150 % is 6/5 and 150 % to 125 % is 5/6; an image of
+ * unknown capture scale is tried at the fixed factors (powers of two, 1.25, 1.5).
+ * This gate replays the
  * `resize_vectors` of _shared/tests/corpus/keep_awake/auto_click_match_vectors.json
  * through the reference arithmetic below, the one every driver must reproduce
  * (Windows AutoHotkey and C# here, Lua and Swift on macOS and Linux), and
@@ -21,8 +24,12 @@
  *   floor(q*q / 2), divided by q*q with a floor. Integers only, so every driver
  *   gets the same bytes. q = 1 is the pixel copy (2 gives the doubling), p = 1
  *   the box average (1/2 gives the halving, rounded as it is).
- * - Supported: the powers of two, 1.25 = 5/4 and 1.5 = 3/2; any other factor is
- *   refused (the drivers keep their refusal of 3, 0.3 and so on).
+ * - Supported: the powers of two, 1.25 = 5/4, 1.5 = 3/2 and every ratio of two
+ *   known display scales as a reduced fraction (percent / percent); any other
+ *   factor is refused (the drivers keep their refusal of 1.1, 0.55 and so on).
+ * - The ratio of a capture scale to a display scale is the reduced fraction
+ *   displayPercent / capturePercent, refused when a scale is not a registered
+ *   whole percent (`ratio_vectors` of the corpus).
  *
  * FEATURES & RATIONALE:
  * 1. The reference reproduces halve and double bit for bit, so the powers of
@@ -41,19 +48,56 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'static', 'ergopti_plus');
 const CORPUS = path.join(SP, '_shared/tests/corpus/keep_awake/auto_click_match_vectors.json');
 
-// Factor -> [p, q] of the fractional scales; the powers of two are p/1 and 1/q.
+// Factor -> [p, q] of the legacy fractional scales; the powers of two are p/1 and 1/q.
 const FRACTIONAL = new Map([
 	[1.25, [5, 4]],
 	[1.5, [3, 2]]
 ]);
 
+const DEFAULTS = path.join(SP, '_shared/shortcuts/data/auto_click_defaults.json');
+
+/**
+ * The reduced fraction of a display scale to another, or null when either is not
+ * a registered whole percent.
+ * @param {number} capture Display scale of the capture.
+ * @param {number} display Display scale of the screen.
+ * @param {number[]} known The registry.
+ * @returns {[number, number]|null} [p, q] or null.
+ */
+function ratio(capture, display, known) {
+	const percent = (scale) => {
+		const n = Math.round(scale * 100);
+		return typeof scale === 'number' && scale > 0 && Math.abs(scale * 100 - n) <= 1e-6 ? n : null;
+	};
+	const c = percent(capture);
+	const d = percent(display);
+	const registry = known.map(percent);
+	if (c === null || d === null || !registry.includes(c) || !registry.includes(d)) return null;
+	const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+	const g = gcd(d, c);
+	return [d / g, c / g];
+}
+
+/** Every [p, q] with p != q that the registry allows, for the factor lookup. */
+function registryFractions(known) {
+	const out = [];
+	for (const c of known) {
+		for (const d of known) {
+			const r = ratio(c, d, known);
+			if (r && r[0] !== r[1]) out.push(r);
+		}
+	}
+	return out;
+}
+
 /**
  * Resizes a grayscale image by a supported factor.
  * @param {{width: number, height: number, pixels: number[]}} image Source.
- * @param {number} factor A power of two, 1.25 or 1.5.
+ * @param {number} factor A power of two, 1.25, 1.5 or a ratio of two known display scales.
+ * @param {number[]} [known] The known display scales (auto_click_defaults.json display_scales).
  * @returns {{width: number, height: number, pixels: number[]}} The result.
  */
-function resize(image, factor) {
+function resize(image, factor, known = []) {
 	let p;
 	let q;
 	if (FRACTIONAL.has(factor)) {
@@ -61,7 +105,9 @@ function resize(image, factor) {
 	} else if (Number.isInteger(Math.log2(factor))) {
 		[p, q] = factor >= 1 ? [factor, 1] : [1, 1 / factor];
 	} else {
-		throw new Error(`unsupported scale ${factor}`);
+		const found = registryFractions(known).find(([a, b]) => Math.abs(factor * b - a) < 1e-9);
+		if (!found) throw new Error(`unsupported scale ${factor}`);
+		[p, q] = found;
 	}
 	const width = Math.floor((image.width * p) / q);
 	const height = Math.floor((image.height * p) / q);
@@ -95,7 +141,7 @@ function toRows(image) {
 	return rows;
 }
 
-module.exports = { resize, fromRows, toRows };
+module.exports = { resize, ratio, fromRows, toRows };
 
 if (require.main === module) {
 	const errors = [];
@@ -103,21 +149,36 @@ if (require.main === module) {
 		if (!condition) errors.push(message);
 	};
 	const corpus = JSON.parse(fs.readFileSync(CORPUS, 'utf8'));
+	const defaults = JSON.parse(fs.readFileSync(DEFAULTS, 'utf8'));
+	const known = corpus.options.display_scales;
+	check(
+		JSON.stringify(known) === JSON.stringify(defaults.display_scales),
+		'the corpus registry of display scales must be the shipped one'
+	);
+	for (const factor of defaults.scales) {
+		let allowed = true;
+		try {
+			resize(fromRows([[1, 2], [3, 4]]), factor, known);
+		} catch (error) {
+			allowed = false;
+		}
+		check(allowed, `the fallback factor ${factor} must be an allowed resize`);
+	}
 
 	check(
-		Array.isArray(corpus.resize_vectors) && corpus.resize_vectors.length >= 6,
-		'the corpus must hold at least six resize_vectors'
+		Array.isArray(corpus.resize_vectors) && corpus.resize_vectors.length >= 17,
+		'the corpus must hold at least seventeen resize_vectors'
 	);
 	const factors = new Set();
 	for (const vector of corpus.resize_vectors || []) {
 		factors.add(vector.factor);
-		const got = toRows(resize(fromRows(vector.rows), vector.factor));
+		const got = toRows(resize(fromRows(vector.rows), vector.factor, known));
 		check(
 			JSON.stringify(got) === JSON.stringify(vector.expect),
 			`${vector.id}: the reference gives ${JSON.stringify(got)}`
 		);
 	}
-	for (const needed of [1.25, 1.5, 0.5, 2]) {
+	for (const needed of [1.25, 1.5, 0.5, 2, 1.2, 1.6, 1.75, 2.5, 3]) {
 		check(factors.has(needed), `the resize vectors must cover the factor ${needed}`);
 	}
 
@@ -144,15 +205,30 @@ if (require.main === module) {
 
 	// The fractional match vectors carry their own scales and expect a scale the matcher tries.
 	check(
-		Array.isArray(corpus.fractional_vectors) && corpus.fractional_vectors.length >= 2,
+		Array.isArray(corpus.fractional_vectors) && corpus.fractional_vectors.length >= 10,
 		'the corpus must hold the fractional_vectors'
 	);
 	for (const vector of corpus.fractional_vectors || []) {
-		const scales = vector.options && vector.options.scales;
-		check(Array.isArray(scales) && scales.includes(vector.expect.scale), `${vector.id}: expect.scale must be tried`);
-		const template = corpus.templates[vector.template];
+		const options = vector.options || {};
 		const pasted = vector.scene.pastes[0];
-		const size = resize(fromRows(template.map((row) => [...row].map((c) => corpus.palette[c]))), pasted.scale);
+		if (vector.expect === null) continue;
+		// The scale a vector expects is the exact ratio of its capture and display scales when both are
+		// registered, else one of the fallback scales it lists.
+		const exact = ratio(options.capture_scale, options.display_scale, known);
+		if (exact) {
+			check(vector.expect.scale === exact[0] / exact[1], `${vector.id}: expect.scale must be the exact ratio`);
+		} else {
+			check(
+				Array.isArray(options.scales) && options.scales.includes(vector.expect.scale),
+				`${vector.id}: expect.scale must be tried`
+			);
+		}
+		const template = corpus.templates[vector.template];
+		const size = resize(
+			fromRows(template.map((row) => [...row].map((c) => corpus.palette[c]))),
+			pasted.scale,
+			known
+		);
 		check(
 			vector.expect.width === size.width && vector.expect.height === size.height,
 			`${vector.id}: the expected size is the resized template's`
@@ -160,6 +236,34 @@ if (require.main === module) {
 		check(
 			vector.expect.x === pasted.x && vector.expect.y === pasted.y,
 			`${vector.id}: the match sits at the paste`
+		);
+	}
+
+	// Every ordered pair of the registry has one reduced ratio; anything else is refused.
+	check(
+		Array.isArray(corpus.ratio_vectors) && corpus.ratio_vectors.length >= known.length * known.length + 5,
+		'the corpus must hold every pair of the registry and the refusals'
+	);
+	const pairs = new Set();
+	for (const vector of corpus.ratio_vectors || []) {
+		const got = ratio(vector.capture_scale, vector.display_scale, known);
+		check(
+			JSON.stringify(got) === JSON.stringify(vector.expect),
+			`${vector.id}: the reference ratio is ${JSON.stringify(got)}`
+		);
+		if (vector.expect) pairs.add(`${vector.capture_scale}:${vector.display_scale}`);
+	}
+	check(pairs.size === known.length * known.length, 'every pair of known display scales must have a ratio vector');
+	for (const [capture, display, expected] of [
+		[1.25, 1.5, [6, 5]],
+		[1.5, 1.25, [5, 6]],
+		[1.25, 2, [8, 5]],
+		[1, 1.75, [7, 4]],
+		[1.75, 3, [12, 7]]
+	]) {
+		check(
+			JSON.stringify(ratio(capture, display, known)) === JSON.stringify(expected),
+			`the ratio of ${capture} to ${display} must be ${expected.join('/')}`
 		);
 	}
 
