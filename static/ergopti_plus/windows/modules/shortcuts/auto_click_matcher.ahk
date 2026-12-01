@@ -14,8 +14,10 @@
 ;    product of the two variances, so a tolerance means the same on each OS.
 ;    AHK ImageSearch is not used: its *n variation counts colour shades per
 ;    pixel and has no mapping to a correlation tolerance.
-; 2. Power-of-two scales (a box average halves, a pixel copy doubles), and a
-;    coarse pass at every pixel phase, as in the shared module.
+; 2. Power-of-two scales (a box average halves, a pixel copy doubles) and the
+;    fractional 1.25 and 1.5 (AutoClickResizeRational, one integer rule pinned by
+;    the corpus' resize_vectors), and a coarse pass at every pixel phase, as in
+;    the shared module.
 ; 3. The coarse candidates are kept as a bounded best-first list rather than
 ;    fully sorted: the order (score, then y, then x) is total, so the kept
 ;    candidates are the ones the shared full sort keeps.
@@ -115,11 +117,56 @@ AutoClickDouble(Image) {
 	return { Width: Sw * 2, Height: Image.Height * 2, Pixels: Pixels }
 }
 
-; Resizes an image by a power-of-two factor.
+; The fractional factors besides the powers of two, as [p, q]: a pixel copy
+; enlarges p times, then a q x q box average reduces (docs: the corpus' resize_vectors).
+global AUTO_CLICK_FRACTIONAL_SCALES := Map(1.25, [5, 4], 1.5, [3, 2])
+
+; Resizes an image by a rational factor p/q: floor(Width * p / q) by
+; floor(Height * p / q), each pixel the rounded mean of the q x q cells of the
+; source enlarged p times by pixel copy. Integers only, so every driver gets the
+; same bytes (the corpus' resize_vectors).
+; @returns {Object} The image.
+AutoClickResizeRational(Image, P, Q) {
+	W := (Image.Width * P) // Q
+	H := (Image.Height * P) // Q
+	if W < 1 || H < 1
+		throw ValueError("An image this small cannot be resized.")
+	Sw := Image.Width, Src := Image.Pixels
+	Area := Q * Q, Half := Area // 2
+	Pixels := []
+	Pixels.Capacity := W * H
+	Y := 0
+	while Y < H {
+		X := 0
+		while X < W {
+			Sum := 0
+			J := 0
+			while J < Q {
+				Row := ((Y * Q + J) // P) * Sw + 1
+				I := 0
+				while I < Q {
+					Sum += Src[Row + (X * Q + I) // P]
+					I += 1
+				}
+				J += 1
+			}
+			Pixels.Push((Sum + Half) // Area)
+			X += 1
+		}
+		Y += 1
+	}
+	return { Width: W, Height: H, Pixels: Pixels }
+}
+
+; Resizes an image by a power of two, or by 1.25 or 1.5.
 ; @returns {Object} The image.
 AutoClickScale(Image, Factor) {
+	global AUTO_CLICK_FRACTIONAL_SCALES
 	if !IsNumber(Factor) || Factor <= 0
 		throw ValueError("A scale factor must be a positive number.")
+	if AUTO_CLICK_FRACTIONAL_SCALES.Has(Float(Factor))
+		return AutoClickResizeRational(Image, AUTO_CLICK_FRACTIONAL_SCALES[Float(Factor)][1],
+			AUTO_CLICK_FRACTIONAL_SCALES[Float(Factor)][2])
 	Out := Image, F := Factor
 	while F > 1 {
 		Out := AutoClickDouble(Out)
@@ -130,7 +177,7 @@ AutoClickScale(Image, Factor) {
 		F := F * 2
 	}
 	if F != 1
-		throw ValueError("A scale factor must be a power of two.")
+		throw ValueError("A scale factor must be a power of two, 1.25 or 1.5.")
 	return Out
 }
 

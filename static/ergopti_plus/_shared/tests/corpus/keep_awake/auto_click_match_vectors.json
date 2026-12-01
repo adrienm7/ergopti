@@ -1,5 +1,5 @@
 {
-	"_comment": "Synthetic scenes for the anti-sleep auto-clicker matcher (_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua and its Windows twin). A template is rows of characters mapped through palette to gray values. A scene is a width x height image filled with background, plus noise drawn from the Park-Miller generator (state = state * 16807 mod 2147483647, starting at seed; each pixel in row-major order adds state mod (2 * amplitude + 1) - amplitude, then clamps to 0..255), then each paste writes the template at its top-left x, y, enlarged or reduced by its power-of-two scale, with delta added to every pixel and clamped. overlay_noise, when present, is drawn the same way after the pastes, so a pasted button no longer matches exactly. A vector's template may itself be scaled (template_scale) to stand for a capture made at another density. expect is the match (top-left x, y, width, height in scene pixels and the scale factor tried on the template) or null; reason is the refusal reason when there is one. A vector with score_near also pins the best score to within 1e-6, and its threshold sits just under or over it.",
+	"_comment": "Synthetic scenes for the anti-sleep auto-clicker matcher (_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua and its Windows twin). A template is rows of characters mapped through palette to gray values. A scene is a width x height image filled with background, plus noise drawn from the Park-Miller generator (state = state * 16807 mod 2147483647, starting at seed; each pixel in row-major order adds state mod (2 * amplitude + 1) - amplitude, then clamps to 0..255), then each paste writes the template at its top-left x, y, enlarged or reduced by its power-of-two scale, with delta added to every pixel and clamped. overlay_noise, when present, is drawn the same way after the pastes, so a pasted button no longer matches exactly. A vector's template may itself be scaled (template_scale) to stand for a capture made at another density. expect is the match (top-left x, y, width, height in scene pixels and the scale factor tried on the template) or null; reason is the refusal reason when there is one. A vector with score_near also pins the best score to within 1e-6, and its threshold sits just under or over it. resize_vectors pin the resize of a gray image by a factor: output floor(width*p/q) by floor(height*p/q) for a factor p/q, each pixel the rounded mean (integer sum plus floor(q*q/2), floor-divided by q*q) of the q*q cells (x*q+i, y*q+j) of the source enlarged p times by pixel copy; the powers of two (a pixel copy doubles, a 2x2 box average halves) and 1.25 = 5/4 and 1.5 = 3/2 are the supported factors, any other is refused. fractional_vectors are match vectors of the same shape whose own options replace the corpus options (here the 1.25 and 1.5 scales), replayed by a driver once it resizes by those factors; tools/test/test-auto-click-resize-vectors.cjs replays resize_vectors through the reference arithmetic.",
 	"palette": {
 		".": 230,
 		"x": 40,
@@ -278,6 +278,171 @@
 			"template": "flat",
 			"expect": null,
 			"reason": "template_uniform"
+		}
+	],
+	"resize_vectors": [
+		{
+			"id": "double_of_3x2",
+			"factor": 2,
+			"rows": [
+				[10, 200, 31],
+				[255, 0, 128]
+			],
+			"expect": [
+				[10, 10, 200, 200, 31, 31],
+				[10, 10, 200, 200, 31, 31],
+				[255, 255, 0, 0, 128, 128],
+				[255, 255, 0, 0, 128, 128]
+			]
+		},
+		{
+			"id": "half_of_4x4",
+			"factor": 0.5,
+			"rows": [
+				[10, 20, 30, 41],
+				[50, 60, 70, 81],
+				[255, 0, 1, 2],
+				[3, 254, 5, 6]
+			],
+			"expect": [
+				[35, 56],
+				[128, 4]
+			]
+		},
+		{
+			"id": "five_quarters_of_8x4",
+			"factor": 1.25,
+			"rows": [
+				[0, 255, 10, 200, 31, 77, 128, 5],
+				[255, 0, 90, 3, 250, 12, 66, 140],
+				[17, 34, 51, 68, 85, 102, 119, 136],
+				[250, 1, 249, 2, 248, 3, 247, 4]
+			],
+			"expect": [
+				[0, 191, 133, 58, 200, 31, 66, 103, 97, 5],
+				[191, 96, 67, 66, 52, 195, 70, 55, 88, 106],
+				[136, 47, 44, 62, 36, 168, 85, 75, 104, 138],
+				[75, 38, 63, 88, 52, 126, 89, 114, 139, 103],
+				[250, 63, 125, 187, 2, 248, 64, 125, 186, 4]
+			]
+		},
+		{
+			"id": "five_quarters_of_7x5_floors_to_8x6",
+			"factor": 1.25,
+			"rows": [
+				[9, 250, 3, 100, 200, 50, 25],
+				[7, 8, 251, 1, 2, 3, 4],
+				[10, 20, 30, 40, 50, 60, 70],
+				[255, 255, 0, 1, 2, 128, 129],
+				[64, 32, 16, 8, 4, 2, 1]
+			],
+			"expect": [
+				[9, 190, 127, 27, 100, 200, 88, 38],
+				[8, 53, 129, 148, 26, 52, 24, 12],
+				[9, 13, 77, 111, 21, 26, 30, 34],
+				[71, 77, 51, 24, 30, 38, 67, 81],
+				[255, 255, 128, 0, 1, 2, 97, 129],
+				[64, 40, 24, 14, 8, 4, 3, 2]
+			]
+		},
+		{
+			"id": "three_halves_of_6x4",
+			"factor": 1.5,
+			"rows": [
+				[0, 255, 10, 200, 31, 77],
+				[255, 0, 90, 3, 250, 12],
+				[17, 34, 51, 68, 85, 102],
+				[250, 1, 249, 2, 248, 3]
+			],
+			"expect": [
+				[0, 128, 255, 10, 105, 200, 31, 54, 77],
+				[128, 128, 128, 50, 76, 102, 141, 93, 45],
+				[255, 128, 0, 90, 47, 3, 250, 131, 12],
+				[17, 26, 34, 51, 60, 68, 85, 94, 102],
+				[134, 76, 18, 150, 93, 35, 167, 110, 53],
+				[250, 126, 1, 249, 126, 2, 248, 126, 3]
+			]
+		},
+		{
+			"id": "three_halves_of_5x3_floors_to_7x4",
+			"factor": 1.5,
+			"rows": [
+				[9, 250, 3, 100, 200],
+				[7, 8, 251, 1, 2],
+				[10, 20, 30, 40, 51]
+			],
+			"expect": [
+				[9, 130, 250, 3, 52, 100, 200],
+				[8, 69, 129, 127, 89, 51, 101],
+				[7, 8, 8, 251, 126, 1, 2],
+				[10, 15, 20, 30, 35, 40, 51]
+			]
+		}
+	],
+	"fractional_vectors": [
+		{
+			"id": "scene_at_125_percent",
+			"scene": {
+				"width": 96,
+				"height": 64,
+				"background": 200,
+				"noise": {
+					"seed": 11,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 33,
+						"y": 20,
+						"scale": 1.25,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"scales": [1, 0.5, 2, 1.25, 1.5]
+			},
+			"expect": {
+				"x": 33,
+				"y": 20,
+				"width": 30,
+				"height": 15,
+				"scale": 1.25
+			}
+		},
+		{
+			"id": "scene_at_150_percent",
+			"scene": {
+				"width": 128,
+				"height": 80,
+				"background": 200,
+				"noise": {
+					"seed": 13,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "button",
+						"x": 41,
+						"y": 27,
+						"scale": 1.5,
+						"delta": 0
+					}
+				]
+			},
+			"template": "button",
+			"options": {
+				"scales": [1, 0.5, 2, 1.25, 1.5]
+			},
+			"expect": {
+				"x": 41,
+				"y": 27,
+				"width": 36,
+				"height": 18,
+				"scale": 1.5
+			}
 		}
 	]
 }

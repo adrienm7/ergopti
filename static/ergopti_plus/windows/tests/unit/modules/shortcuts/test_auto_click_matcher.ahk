@@ -86,10 +86,15 @@ _TACM_Scene(Corpus, Scene) {
 	return Image
 }
 
-_TACM_Options(Corpus, Threshold := "") {
+_TACM_Options(Corpus, Threshold := "", Overrides := 0) {
 	Options := Map()
 	for Key, Value in Corpus["options"]
 		Options[Key] := Value
+	; A vector's own options replace the corpus' (the fractional vectors' scales).
+	if (Overrides is Map) {
+		for Key, Value in Overrides
+			Options[Key] := Value
+	}
 	if Threshold != ""
 		Options["threshold"] := Threshold
 	return Options
@@ -109,8 +114,8 @@ _TACM_MatchVector(Corpus, Vector) {
 	Image := _TACM_Scene(Corpus, Vector["scene"])
 	Template := AutoClickScale(_TACM_Template(Corpus, Vector["template"]),
 		Vector.Has("template_scale") ? Vector["template_scale"] : 1)
-	Match := AutoClickFind(Image, Template, _TACM_Options(Corpus, Vector.Has("threshold") ? Vector["threshold"] : ""),
-		&Reason)
+	Match := AutoClickFind(Image, Template, _TACM_Options(Corpus, Vector.Has("threshold") ? Vector["threshold"] : "",
+		Vector.Has("options") ? Vector["options"] : 0), &Reason)
 	Expect := Vector["expect"]
 	if Expect == JSON_NULL {
 		AssertFalse(IsObject(Match), Vector["id"] . " must not match")
@@ -140,6 +145,42 @@ _TACM_MatchVectors() {
 	AssertTrue(Checked >= 9, "expected the matcher vectors, found " . Checked)
 }
 Test("auto-click matcher: the port replays every corpus scene (auto-click-vectors)", _TACM_MatchVectors)
+
+; The 1.25 and 1.5 scales: a button captured at 125 % or 150 % display scaling is
+; found at the scale it was captured at, at its pasted place and resized size.
+_TACM_FractionalVectors() {
+	Corpus := _TACM_Corpus("auto_click_match_vectors.json")
+	Checked := 0
+	for Vector in Corpus["fractional_vectors"] {
+		_TACM_MatchVector(Corpus, Vector)
+		Checked += 1
+	}
+	AssertTrue(Checked >= 2, "expected the fractional matcher vectors, found " . Checked)
+}
+Test("auto-click matcher: a button at 125 % and 150 % is found at its scale (auto-click-fractional-scales)",
+	_TACM_FractionalVectors)
+
+; The rational resize is the corpus' integer rule, byte for byte, for every factor.
+_TACM_ResizeVectors() {
+	Corpus := _TACM_Corpus("auto_click_match_vectors.json")
+	Checked := 0
+	for Vector in Corpus["resize_vectors"] {
+		Got := AutoClickScale(AutoClickFromRows(Vector["rows"]), Vector["factor"])
+		Expect := AutoClickFromRows(Vector["expect"])
+		AssertEqual(Expect.Width, Got.Width, Vector["id"] . " width")
+		AssertEqual(Expect.Height, Got.Height, Vector["id"] . " height")
+		Index := 1
+		while Index <= Expect.Pixels.Length {
+			AssertEqual(Expect.Pixels[Index], Got.Pixels[Index], Vector["id"] . " pixel " . Index)
+			Index += 1
+		}
+		Checked += 1
+	}
+	AssertTrue(Checked >= 6, "expected the resize vectors, found " . Checked)
+	AssertThrows(() => AutoClickScale(AutoClickFromRows([[1, 2], [3, 4]]), 1.3), "a factor that is no supported scale")
+}
+Test("auto-click matcher: the resize reproduces the corpus' integer rule (auto-click-fractional-scales)",
+	_TACM_ResizeVectors)
 
 _TACM_TemplateAndClickPoint() {
 	Corpus := _TACM_Corpus("auto_click_match_vectors.json")

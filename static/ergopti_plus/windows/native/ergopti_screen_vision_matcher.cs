@@ -15,7 +15,8 @@
 // 1. Same arithmetic as the shared module: integer sums (long), one double
 //    product of the two variances before the square root, the same rounding
 //    of gray and of a 2 x 2 box average.
-// 2. Same search: power-of-two scales, a coarse pass at every pixel phase,
+// 2. Same search: power-of-two scales and 1.25 and 1.5 (one integer resize rule,
+//    the corpus' resize_vectors), a coarse pass at every pixel phase,
 //    the strongest coarse candidates (score, then y, then x) refined at full
 //    size, ties kept in row-major order.
 // 3. C# 5 only: the builder uses the .NET Framework compiler every Windows
@@ -113,10 +114,54 @@ namespace Ergopti.ScreenVision
 			return new GrayImage(w, image.Height * 2, outPixels);
 		}
 
-		/// <summary>Resizes by a power-of-two factor; null for another factor or an image too small.</summary>
+		// The fractional factors besides the powers of two, as p / q (the corpus' resize_vectors):
+		// a pixel copy enlarges p times, then a q x q box average reduces.
+		private static readonly double[] FractionalFactors = { 1.25, 1.5 };
+		private static readonly int[][] FractionalRatios = { new int[] { 5, 4 }, new int[] { 3, 2 } };
+
+		/// <summary>
+		/// Resizes by p / q: floor(width * p / q) by floor(height * p / q), each pixel the rounded mean
+		/// of the q x q cells of the source enlarged p times by pixel copy. Null for an image too small.
+		/// </summary>
+		public static GrayImage ResizeRational(GrayImage image, int p, int q)
+		{
+			int w = image.Width * p / q;
+			int h = image.Height * p / q;
+			if (w < 1 || h < 1) return null;
+			int area = q * q;
+			int half = area / 2;
+			int[] src = image.Pixels;
+			int[] outPixels = new int[w * h];
+			for (int y = 0; y < h; y++)
+			{
+				for (int x = 0; x < w; x++)
+				{
+					int sum = 0;
+					for (int j = 0; j < q; j++)
+					{
+						int row = ((y * q + j) / p) * image.Width;
+						for (int i = 0; i < q; i++)
+						{
+							sum += src[row + (x * q + i) / p];
+						}
+					}
+					outPixels[y * w + x] = (sum + half) / area;
+				}
+			}
+			return new GrayImage(w, h, outPixels);
+		}
+
+		/// <summary>Resizes by a power of two, 1.25 or 1.5; null for another factor or an image too small.</summary>
 		public static GrayImage Scale(GrayImage image, double factor)
 		{
 			if (factor <= 0) return null;
+			for (int k = 0; k < FractionalFactors.Length; k++)
+			{
+				if (factor == FractionalFactors[k])
+				{
+					return ResizeRational(image, FractionalRatios[k][0], FractionalRatios[k][1]);
+				}
+			}
 			GrayImage result = image;
 			double f = factor;
 			while (f > 1)
