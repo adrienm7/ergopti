@@ -137,7 +137,7 @@
 	"tree:gestures/engine": "linux+macos+windows",
 	"tree:gestures/ui": "linux+macos+windows",
 	"tree:hotstrings": "linux+macos+windows",
-	"tree:hotstrings/adapters": "linux+windows",
+	"tree:hotstrings/adapters": "linux+macos+windows",
 	"tree:hotstrings/engine": "linux+macos+windows",
 	"tree:hotstrings/ui": "linux+macos+windows",
 	"tree:infra": "linux+macos+windows",
