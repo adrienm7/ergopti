@@ -1977,11 +1977,20 @@ format `text` or `tsv`, whose catalogue entry carries `text` (its path under
 `sourceText`, the rule the codegen counts the tables with (byte order marks,
 dead-key pairs, sentence numbers, the TSV column), one source for both. The
 app ships the tables only, so there a built-in corpus is refused as
-`corpus_text_unavailable`; a count table or a word list has no text
-(`corpus_has_no_text`); « My typing » already holds the keys typed
+`corpus_text_unavailable`; a count table has no text (`corpus_has_no_text`).
+A word list (`word_frequencies`, « word count » lines, read by
+`parseWordList`, the rule the codegen counts with) types each word alone,
+followed by the space that ends it in running text, as often as the list says
+(`toTypedWords`): its n-grams stay inside the word as the list's own tables
+do, and the report is every word's, weighted (a word whose expansion carries
+the space, « où » typed « ,x », types none). « My typing » already holds the keys typed
 (`corpus_already_typed`). Each refusal is worded beside the option. A
-transform takes about 1 s per 300,000 characters (Swann, every section): the
-last one is kept for the same text and hotstrings.
+transform takes about 1.5 to 2 s per 300,000 characters (Swann, every section),
+so it runs in a Web Worker (`shortcut_typing_worker.js`, the job
+`LAYOUT_SHORTCUT_TYPING.run`, which also counts the n-grams there), as the
+Optimiser's search does, and on the page itself where no worker can start (a
+page a host inlines has no URL to load one from); the last one is kept for the
+same text and hotstrings.
 
 Gates: `npm run test:shortcut-typing` replays
 `_shared/tests/corpus/layout_analysis/shortcut_typing_vectors.json` (accents,

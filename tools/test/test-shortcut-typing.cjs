@@ -225,6 +225,111 @@ check('a personal hotstring outranks a bundled one of the same length, its own p
 	assert.strictEqual(own.priority, 7);
 });
 
+// 8/ A word list: each word typed alone with the space that ends it, weighted.
+check('parseWordList reads « word count » lines and refuses the others', () => {
+	same(
+		T.parseWordList('de 5\n\nc’est 2\n').map((e) => [e.word, e.count, e.line]),
+		[
+			['de', 5, 1],
+			['c’est', 2, 3]
+		]
+	);
+	for (const bad of ['de', 'de 0', 'de 5 6', 'de  5'])
+		assert.throws(() => T.parseWordList(bad), /word_list_line/, bad);
+});
+
+check('toTypedWords weights each word typed alone and sums the report', () => {
+	const reg = registry(['french_magickey.text_expansion'], []);
+	const entries = T.parseWordList('mais 10\nbonjour 3\ncôté 1');
+	const out = T.toTypedWords(entries, reg);
+	// « mais » typed alone ends with its space: m★ then the space.
+	const word = T.toTyped('mais ', reg);
+	assert.strictEqual(word.typed, 'm★ ');
+	assert.strictEqual(out.ngrams.bigrams['m★'], 10);
+	assert.strictEqual(out.ngrams.bigrams[' m'], 10);
+	assert.strictEqual(out.ngrams.chars['★'], 13, 'mais and bonjour take the magic key');
+	assert.strictEqual(out.ngrams.chars[' '], 14, 'one space per occurrence');
+	let saved = 0;
+	let characters = 0;
+	for (const e of entries) {
+		const r = T.toTyped(e.word + ' ', reg).report;
+		saved += r.saved * e.count;
+		characters += r.characters * e.count;
+	}
+	assert.strictEqual(out.report.saved, saved);
+	assert.strictEqual(out.report.characters, characters);
+	assert(out.report.saved > 0);
+	const used = {};
+	for (const t of out.report.triggers) used[t.trigger] = t.count;
+	assert.strictEqual(used['m★'], 10);
+});
+
+check('a built-in word list types every word to its text back', () => {
+	const spec = JSON.parse(fs.readFileSync(CORPORA, 'utf8')).corpora.find(
+		(c) => c.id === 'fr_subtitles_words'
+	);
+	const entries = T.parseWordList(
+		T.sourceText(fs.readFileSync(path.join(ROOT, spec.file), 'utf8'), spec)
+	).slice(0, 3000);
+	const reg = registry(
+		C.sections.map((s) => s.id),
+		[]
+	);
+	for (const { word } of entries) {
+		const out = T.toTyped(word + ' ', reg);
+		assert.strictEqual(T.expand(out.typed, reg, out.undos), word + ' ', word);
+	}
+	const words = T.toTypedWords(entries, reg);
+	assert(words.report.saved > 0, 'nothing saved on the most frequent words');
+});
+
+// 9/ The job the Studio runs in a worker (shortcut_typing_worker.js) or on the page.
+check('run types a text or a word list as toTyped and toTypedWords do', () => {
+	const sections = ['french_magickey.text_expansion'];
+	const mappings = T.catalogueMappings(C, sections);
+	const options = { terminators: C.terminators, cascadeMaxArrows: C.cascade_max_arrows };
+	const count = (typed) => ({ typed });
+	const text = 'Mais c’est vrai. Mais non !';
+	const reg = registry(sections, []);
+	const direct = T.toTyped(text, reg);
+	const job = T.run({ text, wordList: false, mappings, options }, count);
+	assert.strictEqual(job.ngrams.typed, direct.typed);
+	same(job.report, direct.report);
+	const list = 'mais 4\nc’est 2';
+	same(
+		T.run({ text: list, wordList: true, mappings, options }, count),
+		T.toTypedWords(T.parseWordList(list), reg)
+	);
+});
+
+check('the worker answers a job and reports a refusal with its code', () => {
+	const dir = path.join(SHARED, 'ui/layout_analysis');
+	const scope = { posted: [] };
+	scope.self = scope;
+	scope.postMessage = (message) => scope.posted.push(message);
+	scope.importScripts = (...files) => {
+		for (const file of files)
+			vm.runInContext(fs.readFileSync(path.join(dir, file), 'utf8'), scope, { filename: file });
+	};
+	vm.createContext(scope);
+	vm.runInContext(fs.readFileSync(path.join(dir, 'shortcut_typing_worker.js'), 'utf8'), scope);
+	const mappings = T.catalogueMappings(C, ['french_magickey.text_expansion']);
+	const options = { terminators: C.terminators, cascadeMaxArrows: C.cascade_max_arrows };
+	scope.onmessage({ data: { id: 7, job: { text: 'Mais oui', wordList: false, mappings, options } } });
+	assert.strictEqual(scope.posted[0].id, 7);
+	assert.strictEqual(scope.posted[0].result.report.saved, 2);
+	assert.strictEqual(
+		scope.posted[0].result.ngrams.chars['★'],
+		1,
+		'the engine counts the keys typed'
+	);
+	scope.onmessage({
+		data: { id: 8, job: { text: 'de', wordList: true, mappings, options } }
+	});
+	assert.strictEqual(scope.posted[1].id, 8);
+	assert.strictEqual(scope.posted[1].error.code, 'word_list_line');
+});
+
 check('undo without a fire is refused', () => {
 	assert.throws(() => T.expand('ab', registry([], []), [0]), /undo_without_fire/);
 });

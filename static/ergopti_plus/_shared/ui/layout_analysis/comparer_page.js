@@ -2030,16 +2030,50 @@
 				active.cascadeMaxArrows
 			]);
 			if (shortcutCache && shortcutCache.key === key) return shortcutCache.value;
-			const registry = SHORTCUT_TYPING.compile(
-				SHORTCUT_TYPING.catalogueMappings(HOTSTRINGS, active.sections).concat(
+			const value = await typeOffThread({
+				text,
+				wordList: Boolean(corpus.builtin && corpus.builtin.format === 'word_frequencies'),
+				mappings: SHORTCUT_TYPING.catalogueMappings(HOTSTRINGS, active.sections).concat(
 					SHORTCUT_TYPING.personalMappings(active.personal, HOTSTRINGS.priority_tiers)
 				),
-				{ terminators: active.terminators, cascadeMaxArrows: active.cascadeMaxArrows }
-			);
-			const out = SHORTCUT_TYPING.toTyped(text, registry);
-			const value = { ngrams: E.ngramsFromText(out.typed), report: out.report };
+				options: { terminators: active.terminators, cascadeMaxArrows: active.cascadeMaxArrows }
+			});
 			shortcutCache = { key, value };
 			return value;
+		}
+
+		/**
+		 * Types a corpus with the shortcuts (LAYOUT_SHORTCUT_TYPING.run) in a Web
+		 * Worker, so a corpus of millions of characters leaves the page
+		 * responsive; on the page itself where no worker can start (a page a host
+		 * inlines has no URL to load one from, as the Optimiser's).
+		 * @param {object} job - run's job.
+		 * @returns {Promise<{ngrams: object, report: object}>}
+		 * @throws {Error} The transform's refusal (its code), or a worker that failed.
+		 */
+		function typeOffThread(job) {
+			const url = window.LAYOUT_ANALYSIS_FILES.siblingUrl('shortcut_typing_worker.js');
+			let worker = null;
+			try {
+				if (url === null || typeof Worker !== 'function') throw new Error('no worker');
+				worker = new Worker(url);
+			} catch {
+				return Promise.resolve(SHORTCUT_TYPING.run(job, E.ngramsFromText));
+			}
+			return new Promise((resolve, reject) => {
+				worker.onmessage = (event) => {
+					worker.terminate();
+					const { result, error } = event.data;
+					if (error) reject(Object.assign(new Error(error.message), { code: error.code }));
+					else resolve(result);
+				};
+				worker.onerror = (event) => {
+					event.preventDefault();
+					worker.terminate();
+					reject(new Error(event.message || 'shortcut typing worker failed'));
+				};
+				worker.postMessage({ id: 1, job });
+			});
 		}
 
 		/** A layout's base character on a key, or null. */

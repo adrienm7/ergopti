@@ -698,19 +698,32 @@ function wordListCounts(text, id) {
 	const add = (table, key, n) => {
 		table[key] = (table[key] || 0) + n;
 	};
-	text.split('\n').forEach((line, index) => {
-		if (line.trim() === '') return;
-		const match = /^(\S+) ([1-9][0-9]*)$/.exec(line);
-		if (!match) throw new Error(`corpora.json: ${id} line ${index + 1} is not « word count »`);
-		const n = Number(match[2]);
-		const cells = Array.from(` ${match[1]} `);
+	for (const { word, count: n } of parseWordList(text, id)) {
+		const cells = Array.from(` ${word} `);
 		// The leading space stands for the one the previous word ended with.
 		for (let i = 1; i < cells.length; i++) add(chars, cells[i], n);
 		for (let i = 0; i + 1 < cells.length; i++) add(bigrams, cells[i] + cells[i + 1], n);
 		for (let i = 0; i + 2 < cells.length; i++)
 			add(trigrams, cells[i] + cells[i + 1] + cells[i + 2], n);
-	});
+	}
 	return { chars, bigrams, trigrams };
+}
+
+/**
+ * The entries of a word-frequency list, by the rule the Studio types it with
+ * (LAYOUT_SHORTCUT_TYPING.parseWordList).
+ * @param {string} text - The list.
+ * @param {string} id - The corpus id, for errors.
+ * @returns {Array<{word: string, count: number}>} Its words.
+ * @throws {Error} On a line that is not a word and a positive count.
+ */
+function parseWordList(text, id) {
+	try {
+		return loadShortcutTyping().parseWordList(text);
+	} catch (error) {
+		if (error.code !== 'word_list_line') throw error;
+		throw new Error(`corpora.json: ${id} ${error.message.replace(/^.*: /, '')} is not « word count »`);
+	}
 }
 
 /**
@@ -724,10 +737,8 @@ function wordListCounts(text, id) {
  */
 function wordListWords(engine, text, into) {
 	const counts = into || {};
-	for (const line of text.split('\n')) {
-		const match = /^(\S+) ([1-9][0-9]*)$/.exec(line);
-		if (match) engine.countWords(match[1], Number(match[2]), counts);
-	}
+	for (const { word, count } of parseWordList(text, 'word list'))
+		engine.countWords(word, count, counts);
 	return counts;
 }
 
@@ -949,7 +960,7 @@ function buildCorpora(engine, scores) {
 			words: words ? Object.keys(words).length : 0,
 			// Where the site serves its text and how it is read (sourceText), for
 			// typing it with the user's Ergopti+ shortcuts; only a text has one.
-			...(format === 'text' || format === 'tsv'
+			...(format === 'text' || format === 'tsv' || format === 'word_frequencies'
 				? {
 						text: {
 							path: path.posix.relative('static', corpus.file),

@@ -465,7 +465,9 @@ async function exercisePlusTyping(browser, origin) {
 	const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 	const page = await context.newPage();
 	const errors = [];
+	const workers = [];
 	page.on('pageerror', (error) => errors.push(error.message));
+	page.on('worker', (worker) => workers.push(worker.url()));
 	const idle = () =>
 		page.waitForFunction(
 			() => document.getElementById('la-results').getAttribute('aria-busy') === 'false',
@@ -499,6 +501,11 @@ async function exercisePlusTyping(browser, origin) {
 	const top = await page.textContent('#la-shortcuts-top-list');
 	assert.ok(top.includes('Qqch★ → Quelque chose'), top);
 	assert.ok(!/\bqe\b|\bqi\b/.test(top), `an unticked section's trigger: ${top}`);
+	// The transform ran off the page's thread.
+	assert.ok(
+		workers.some((url) => url.endsWith('/ui/layout_analysis/shortcut_typing_worker.js')),
+		`the transform ran in its worker (${workers.join(', ')})`
+	);
 	assert.deepEqual(errors, [], 'page errors');
 	await context.close();
 }

@@ -787,6 +787,101 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 
 	// ====================================
 	// ====================================
+	// ======= 5b/ Word lists =============
+	// ====================================
+	// ====================================
+
+	// A line of a word-frequency list: « word count » (the codegen counts the
+	// tables with this very rule).
+	const WORD_LINE = /^(\S+) ([1-9][0-9]*)$/;
+
+	/**
+	 * The entries of a word-frequency list.
+	 * @param {string} text - The list (sourceText's), one « word count » per line.
+	 * @returns {Array<{word: string, count: number, line: number}>} Its words,
+	 *   in order; blank lines are skipped.
+	 * @throws {ShortcutTypingError} word_list_line on a line that is not « word count ».
+	 */
+	function parseWordList(text) {
+		const entries = [];
+		text.split('\n').forEach((line, index) => {
+			if (line.trim() === '') return;
+			const match = WORD_LINE.exec(line);
+			if (!match) throw new ShortcutTypingError('word_list_line', `line ${index + 1}`);
+			entries.push({ word: match[1], count: Number(match[2]), line: index + 1 });
+		});
+		return entries;
+	}
+
+	/**
+	 * A word list typed with the shortcuts: each word is typed alone, followed
+	 * by the space that ends it in running text (a trigger that waits for an
+	 * end character gets it), as often as the list says. Its n-grams stay
+	 * inside the word, as the list's own tables do (the space at its ends is
+	 * the neighbour's), and the report is the sum of every word's, weighted.
+	 * @param {Array<{word: string, count: number}>} entries - parseWordList's.
+	 * @param {object} registry - From compile.
+	 * @returns {{ngrams: {chars: object, bigrams: object, trigrams: object},
+	 *   report: object}} The counts of the keys typed (the stream writing the
+	 *   magic key ★) and the report, as toTyped's. A word whose expansion
+	 *   carries the space itself (« où » typed « ,x ») types none after it.
+	 */
+	function toTypedWords(entries, registry) {
+		const chars = {};
+		const bigrams = {};
+		const trigrams = {};
+		const add = (table, key, n) => {
+			table[key] = (table[key] || 0) + n;
+		};
+		const total = { characters: 0, keystrokes: 0, saved: 0, undos: 0, replaced: 0 };
+		const uses = new Map();
+		for (const { word, count } of entries) {
+			const out = toTyped(word + ' ', registry);
+			const cells = Array.from(' ' + out.typed);
+			for (let i = 1; i < cells.length; i++) add(chars, cells[i], count);
+			for (let i = 0; i + 1 < cells.length; i++) add(bigrams, cells[i] + cells[i + 1], count);
+			for (let i = 0; i + 2 < cells.length; i++)
+				add(trigrams, cells[i] + cells[i + 1] + cells[i + 2], count);
+			const r = out.report;
+			for (const key of Object.keys(total)) total[key] += r[key] * count;
+			for (const t of r.triggers) {
+				const id = `${t.source}\u0000${t.trigger}\u0000${t.output}`;
+				const use = uses.get(id) || Object.assign({}, t, { count: 0, saved: 0 });
+				use.count += t.count * count;
+				use.saved += t.saved * count;
+				uses.set(id, use);
+			}
+		}
+		const triggers = Array.from(uses.values()).sort(
+			(a, b) => b.saved - a.saved || b.count - a.count || (a.trigger < b.trigger ? -1 : 1)
+		);
+		return {
+			ngrams: { chars, bigrams, trigrams },
+			report: Object.assign(total, { triggers, skipped: registry.skipped.length })
+		};
+	}
+
+	/**
+	 * One transform job, the unit the Studio runs off the page's thread
+	 * (shortcut_typing_worker.js) or on it where workers cannot start: a text
+	 * or a word list typed with the given hotstrings.
+	 * @param {{text: string, wordList: boolean, mappings: object[], options:
+	 *   {terminators: object[], cascadeMaxArrows: number}}} job - What to type
+	 *   and with which hotstrings (the mappings catalogueMappings and
+	 *   personalMappings gave, structured-clone safe).
+	 * @param {function(string): object} countNgrams - The engine's
+	 *   ngramsFromText (the module has no engine of its own).
+	 * @returns {{ngrams: object, report: object}} As toTyped and toTypedWords.
+	 */
+	function run(job, countNgrams) {
+		const registry = compile(job.mappings, job.options);
+		if (job.wordList) return toTypedWords(parseWordList(job.text), registry);
+		const out = toTyped(job.text, registry);
+		return { ngrams: countNgrams(out.typed), report: out.report };
+	}
+
+	// ====================================
+	// ====================================
 	// ======= 6/ Magic key per layout ====
 	// ====================================
 	// ====================================
@@ -895,6 +990,9 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		compile,
 		expand,
 		toTyped,
+		parseWordList,
+		toTypedWords,
+		run,
 		layoutMagicChar,
 		withMagicChar,
 		restoreDeadKeyPairs,
