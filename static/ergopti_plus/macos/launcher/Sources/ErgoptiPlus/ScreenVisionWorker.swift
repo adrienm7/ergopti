@@ -17,7 +17,8 @@
 //    about 0.4 s, and a Retina capture is halved first, so a tick stays inside
 //    its 700 ms.
 // 2. Permission first: without Screen Recording, CGWindowListCreateImage
-//    returns the desktop wallpaper rather than failing, so every capture asks
+//    returns the desktop wallpaper rather than failing (ScreenCaptureKit, used
+//    from macOS 14, refuses), so every capture asks
 //    CGPreflightScreenCaptureAccess and answers "capture_permission_missing".
 // 3. Vision OCR: accurate recognition with language correction, the
 //    languages the caller asks for, and automatic language detection from
@@ -123,6 +124,20 @@ enum ScreenVisionWorker {
 		return CGRect(dictionaryRepresentation: raw as CFDictionary)
 	}
 
+	/// One window or rectangle as an image: ScreenCaptureKit from macOS 14 (the
+	/// CoreGraphics call is obsoleted from macOS 15, and a ScreenCaptureKit
+	/// failure is not retried on it), CoreGraphics below.
+	private static func captureImage(windowID: CGWindowID?, rect: CGRect?) -> CGImage? {
+		if ScreenVisionCaptureKit.isAvailable {
+			return ScreenVisionCaptureKit.capture(windowID: windowID, rect: rect)
+		}
+		if let id = windowID {
+			return CGWindowListCreateImage(.null, .optionIncludingWindow, id, [.boundsIgnoreFraming, .bestResolution])
+		}
+		guard let rect = rect else { return nil }
+		return CGWindowListCreateImage(rect, .optionOnScreenOnly, kCGNullWindowID, .bestResolution)
+	}
+
 	/// Captures the window or rectangle a request names.
 	static func captureTarget(_ request: [String: Any]) -> (ScreenVisionCapture?, String?) {
 		guard hasCapturePermission() else { return (nil, "capture_permission_missing") }
@@ -131,13 +146,12 @@ enum ScreenVisionWorker {
 		if let id = (request["window_id"] as? NSNumber)?.uint32Value {
 			guard let bounds = windowBounds(CGWindowID(id)) else { return (nil, "no_foreground_window") }
 			frame = bounds
-			image = CGWindowListCreateImage(.null, .optionIncludingWindow, CGWindowID(id),
-				[.boundsIgnoreFraming, .bestResolution])
+			image = captureImage(windowID: CGWindowID(id), rect: nil)
 		} else if let rect = request["rect"] as? [String: Any],
 			let x = (rect["x"] as? NSNumber)?.doubleValue, let y = (rect["y"] as? NSNumber)?.doubleValue,
 			let w = (rect["width"] as? NSNumber)?.doubleValue, let h = (rect["height"] as? NSNumber)?.doubleValue {
 			frame = CGRect(x: x, y: y, width: w, height: h)
-			image = CGWindowListCreateImage(frame, .optionOnScreenOnly, kCGNullWindowID, .bestResolution)
+			image = captureImage(windowID: nil, rect: frame)
 		} else {
 			return (nil, "invalid_request")
 		}

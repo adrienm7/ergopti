@@ -117,6 +117,9 @@ let package = Package(
 			],
 			linkerSettings: [
 				.linkedFramework("Security"),
+				// ScreenCaptureKit only exists from macOS 12.3 and is used from 14
+				// (ScreenVisionCaptureKit.swift): weak, so the launcher still loads on 11.
+				.unsafeFlags(["-Xlinker", "-weak_framework", "-Xlinker", "ScreenCaptureKit"]),
 				// dyld resolves @rpath by walking each entry in LC_RPATH; without
 				// this entry the loader cannot find Sparkle.framework at runtime
 				// because SPM does not inject this path automatically for dynamic
