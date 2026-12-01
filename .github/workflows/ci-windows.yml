@@ -1027,6 +1027,13 @@ jobs:
         shell: pwsh
         run: ./tools/build/build_windows_screen_vision.ps1
 
+      # The Lua and AutoHotkey ports replay the shared auto-click corpus in their
+      # suites; this replays it through the compiled C# matcher the worker
+      # loads, in Windows PowerShell 5.1, the worker's own host.
+      - name: Replay the auto-click corpus through the C# matcher
+        shell: powershell
+        run: ./tools/test/test_screen_vision_matcher_replay.ps1
+
       # The stand-alone layout package every release publishes (release_asset
       # of _shared/layouts/data/windows_system_layout.json), uploaded with
       # assets-windows below. The DLLs land in vendor/keyboard_layout, which

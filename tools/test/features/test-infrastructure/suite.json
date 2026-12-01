@@ -571,6 +571,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-native-settle-bound.cjs"],
 			"repro": "node tools/test/test-ahk-native-settle-bound.cjs"
+		},
+		{
+			"id": "js-0552",
+			"ordinal": 745,
+			"name": "The Windows C# matcher corpus replay stays wired after the assembly build",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-screen-vision-replay-contract.cjs"],
+			"repro": "node tools/test/test-windows-screen-vision-replay-contract.cjs"
 		}
 	]
 }
