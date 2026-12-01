@@ -116,6 +116,23 @@ way; a new shown-only metric « repeat and magic uses » gives their share.
   separate key, and the two must not share a character unless the maintainer
   decides they should.
 
+## The ★ key: a hotstring trigger that is a magic key
+
+Ergopti+'s ★ is a hotstring trigger (a configured character, `hotstrings.trigger_char`)
+typed by a layout key; a layout's own magic key may be that same key. A `magic`
+mapping with a `text` (`{magic = "id", text = "★"}`) types the text where no rule
+of its table applies and the rule's text where one does ([layout-source-format.md](layout-source-format.md)).
+Precedence: the layout's emulation decides first, the hotstring engine reads what
+was typed. A rule answers the press: its text is typed, no ★ is, so no hotstring
+fires on this press (a rule's text is typed text the hotstring engine reads next
+as any other). No rule answers: ★ is typed and the hotstring engine reads it as
+its trigger, exactly as for a plain ★ key. The analysis carries both roles on the one key
+(`contextOutput` of such an action gives the text where no rule applies, so every
+★ of the corpus is typed through the key and the rules' texts too;
+`tools/test/test-layout-context-keys.cjs`, « star key »): a ★ right after a rule's
+context cannot be typed by that key, as on the keyboard, and shows as unsupported
+unless another key types it.
+
 ## Importers
 
 Each analyser's licence was checked on 2026-11-25 (Paris time) before reading

@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "Son yazılan karakter",
 	"layout_editor.context.repeat_2": "Sondan bir önceki karakter (atlamalı tekrar)",
 	"layout_editor.magic.table_label": "Kural tablosu",
+	"layout_editor.magic.own_text": "Hiçbir kural geçerli değilken yazılan kendi karakteri (★ tuşu)",
 	"layout_editor.magic.note": "Yazılan metinden sonra sihirli tuş, eşleşen kuralın metnini yazar. Tuşsuz bir tablo olabilir: burada oluşturun ya da bir tuşta adlandırın.",
 	"layout_editor.magic.title": "{id} tablosunun kuralları",
 	"layout_editor.magic.after": "Sonra",

@@ -149,7 +149,7 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	assert.equal(await page.locator('#le-magic-skipped li').count(), 7);
 	assert.equal(
 		await page.textContent('#le-magic-skipped li:nth-child(7)'),
-		`${'z'.repeat(301)} (z#): the magic key would type more than a rule can hold`
+		`${'z'.repeat(301)} (z#): the magic key would type a text longer than a rule can hold`
 	);
 	// Undo takes the whole import back in one step.
 	await page.keyboard.press('Control+z');
@@ -195,8 +195,11 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.selectOption('#le-kind', 'magic');
 	assert.equal(await page.locator('#le-magic-tables-list li').count(), 1);
 	await page.fill('#le-magic-table', 'sfb');
+	// The key also types a character of its own where no rule applies (the ★ key).
+	await page.fill('#le-magic-own-text', '\u2605');
 	await page.click('#le-apply');
 	await page.waitForSelector('#le-magic');
+	assert.equal(await page.inputValue('#le-magic-own-text'), '\u2605', 'the panel shows its own character');
 	assert.deepEqual((await rules(page)).length, 5, 'the key names the table with its rules again');
 
 	// Every control of a repeat or magic key is a 44 px target.
@@ -220,7 +223,7 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	// smol-toml gives null-prototype tables: compared as plain JSON.
 	const source = JSON.parse(JSON.stringify(parseToml(saved.text)));
 	const base = source.layers.find((layer) => layer.id === 'base');
-	assert.deepEqual(base.keys.KeyL, { magic: 'sfb' });
+	assert.deepEqual(base.keys.KeyL, { magic: 'sfb', text: '\u2605' });
 	assert.deepEqual(base.keys.IntlBackslash, { repeat: 2 });
 	assert.deepEqual(source.magic, [
 		{

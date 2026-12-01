@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "Poslední napsaný znak",
 	"layout_editor.context.repeat_2": "Znak před posledním (opakování s přeskokem)",
 	"layout_editor.magic.table_label": "Tabulka pravidel",
+	"layout_editor.magic.own_text": "Vlastní znak, který se napíše, když žádné pravidlo neplatí (klávesa ★)",
 	"layout_editor.magic.note": "Po napsaném textu magická klávesa napíše text pravidla, které odpovídá. Tabulka existuje bez klávesy: vytvořte ji zde nebo ji pojmenujte u klávesy.",
 	"layout_editor.magic.title": "Pravidla tabulky {id}",
 	"layout_editor.magic.after": "Po",

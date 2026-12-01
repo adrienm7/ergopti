@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "Останній надрукований символ",
 	"layout_editor.context.repeat_2": "Символ перед останнім (повтор із пропуском)",
 	"layout_editor.magic.table_label": "Таблиця правил",
+	"layout_editor.magic.own_text": "Власний символ, що набирається, коли жодне правило не підходить (клавіша ★)",
 	"layout_editor.magic.note": "Після набраного тексту чарівна клавіша набирає текст правила, що підходить. Таблиця може існувати без клавіші: створіть її тут або назвіть на клавіші.",
 	"layout_editor.magic.title": "Правила таблиці {id}",
 	"layout_editor.magic.after": "Після",

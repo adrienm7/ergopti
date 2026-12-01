@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "最后输入的字符",
 	"layout_editor.context.repeat_2": "倒数第二个字符（跳跃重复）",
 	"layout_editor.magic.table_label": "规则表",
+	"layout_editor.magic.own_text": "没有规则适用时输入的自有字符（★ 键）",
 	"layout_editor.magic.note": "在输入的文本之后，魔法键会输入匹配规则的文本。表可以不依赖按键而存在：在此创建，或在按键上为它命名。",
 	"layout_editor.magic.title": "表 {id} 的规则",
 	"layout_editor.magic.after": "之后",

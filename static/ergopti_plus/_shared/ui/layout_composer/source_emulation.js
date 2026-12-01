@@ -91,7 +91,13 @@ var LayoutSourceEmulation = (function () {
 		// A repeat key types the character typed `repeat` places back; a magic key
 		// what its table gives after the text typed before it (contextText).
 		if (value.repeat === 1 || value.repeat === 2) return { repeat: value.repeat };
-		if (typeof value.magic === 'string' && magic.has(value.magic)) return { magic: value.magic };
+		if (typeof value.magic === 'string' && magic.has(value.magic)) {
+			// With a text of its own, the key types it where no rule applies.
+			if (value.text === undefined) return { magic: value.magic };
+			if (typeof value.text !== 'string' || value.text === '')
+				fail(`The emulation table holds a malformed mapping at ${where}.`);
+			return { magic: value.magic, text: value.text };
+		}
 		if (typeof value.text === 'string') {
 			if (value.compose === undefined) return { text: value.text };
 			if (typeof value.compose !== 'string')
@@ -161,7 +167,9 @@ var LayoutSourceEmulation = (function () {
 		for (const rule of table.rules)
 			if (before.endsWith(rule.after) && (best === null || rule.after.length > best.after.length))
 				best = rule;
-		return best !== null ? best.types : table.fallback;
+		if (best !== null) return best.types;
+		// A magic key with a text of its own types it, not the table's fallback.
+		return mapping.text !== undefined ? mapping.text : table.fallback;
 	}
 
 	/** Check the table's dead keys: each rule types a text, leads to a dead key, or both. */

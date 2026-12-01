@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "آخر حرف مكتوب",
 	"layout_editor.context.repeat_2": "الحرف الذي قبل الأخير (تكرار مع تخطٍّ)",
 	"layout_editor.magic.table_label": "جدول القواعد",
+	"layout_editor.magic.own_text": "حرفه الخاص، يُكتب عندما لا تنطبق أي قاعدة (مفتاح ★)",
 	"layout_editor.magic.note": "بعد النص المكتوب، يكتب المفتاح السحري نص القاعدة المطابقة. يمكن أن يوجد جدول دون مفتاح: أنشئه هنا أو سمِّه على مفتاح.",
 	"layout_editor.magic.title": "قواعد الجدول {id}",
 	"layout_editor.magic.after": "بعد",

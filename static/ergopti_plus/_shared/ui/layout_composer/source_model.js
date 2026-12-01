@@ -189,7 +189,8 @@ var LayoutSource = (function () {
 
 	/**
 	 * Validate a text, dead-state, action, physical chord, disabled, repeat or
-	 * magic mapping, which names a table the layout holds.
+	 * magic mapping, which names a table the layout holds; a magic mapping may
+	 * carry a `text` too: the key types it where no rule of the table applies.
 	 */
 	function mapping(value, path, deadKeys, modifiers, magicTables) {
 		record(
@@ -212,7 +213,11 @@ var LayoutSource = (function () {
 		const kinds = ['text', 'dead_key', 'action', 'key', 'disabled', 'repeat', 'magic'].filter(
 			(kind) => own(value, kind)
 		);
-		requireValue(kinds.length === 1, path);
+		// A magic key may also type a character of its own, where no rule applies
+		// (the ★ key of Ergopti+, a hotstring trigger): `magic` with `text`.
+		const magicOverText = kinds.length === 2 && kinds.includes('magic') && kinds.includes('text');
+		requireValue(kinds.length === 1 || magicOverText, path);
+		if (magicOverText) requireValue(value.text !== '', `${path}.text`);
 		// A repeat key types the character typed `repeat` places back.
 		if (own(value, 'repeat'))
 			requireValue(CONTEXT_KEYS.repeat_depths.includes(value.repeat), `${path}.repeat`);

@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "अंतिम लिखा गया वर्ण",
 	"layout_editor.context.repeat_2": "अंतिम से पहले का वर्ण (छोड़कर दोहराना)",
 	"layout_editor.magic.table_label": "नियमों की तालिका",
+	"layout_editor.magic.own_text": "कोई नियम लागू न होने पर टाइप होने वाला अपना वर्ण (★ कुंजी)",
 	"layout_editor.magic.note": "टाइप किए गए पाठ के बाद जादुई कुंजी मेल खाने वाले नियम का पाठ टाइप करती है। तालिका बिना कुंजी के भी हो सकती है: उसे यहाँ बनाएँ या किसी कुंजी पर नाम दें।",
 	"layout_editor.magic.title": "तालिका {id} के नियम",
 	"layout_editor.magic.after": "के बाद",

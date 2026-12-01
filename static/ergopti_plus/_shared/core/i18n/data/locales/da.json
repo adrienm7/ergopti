@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "Det sidst skrevne tegn",
 	"layout_editor.context.repeat_2": "Tegnet før det sidste (spring-gentag)",
 	"layout_editor.magic.table_label": "Regeltabel",
+	"layout_editor.magic.own_text": "Eget tegn, skrives når ingen regel gælder (★-tasten)",
 	"layout_editor.magic.note": "Efter den skrevne tekst skriver den magiske tast teksten i den regel, der passer. En tabel findes uden tast: opret den her, eller navngiv den på en tast.",
 	"layout_editor.magic.title": "Regler i tabellen {id}",
 	"layout_editor.magic.after": "Efter",

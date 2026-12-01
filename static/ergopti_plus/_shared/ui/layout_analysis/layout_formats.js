@@ -2548,6 +2548,8 @@ var LAYOUT_FORMATS = (function () {
 				const layer = found.layers.get(`${shift ? 1 : 0}|${set.join('+')}`);
 				const mapping = layer && (layer.keys || {})[code];
 				if (!mapping) return NONE;
+				// A magic key's own text is a context action, not a cell (contextFromSource).
+				if (typeof mapping.magic === 'string') return NONE;
 				if (typeof mapping.text === 'string') return mapping.text === '' ? NONE : mapping.text;
 				if (typeof mapping.dead_key === 'string') return { dead: mapping.dead_key };
 				return NONE;
@@ -2616,7 +2618,9 @@ var LAYOUT_FORMATS = (function () {
 					typeof mapping.repeat === 'number'
 						? { repeat: mapping.repeat }
 						: typeof mapping.magic === 'string'
-							? { magic: mapping.magic }
+							? typeof mapping.text === 'string'
+								? { magic: mapping.magic, text: mapping.text }
+								: { magic: mapping.magic }
 							: null;
 				if (action === null || level < 0) continue;
 				if (!context[code]) context[code] = new Array(width).fill(NONE);
@@ -2662,6 +2666,7 @@ var LAYOUT_FORMATS = (function () {
 			keys.filter((code) => hand(code) === side).concat(keys.filter((code) => hand(code) !== side));
 		const cellOf = (mapping) => {
 			if (!mapping) return NONE;
+			if (typeof mapping.magic === 'string') return NONE;
 			if (typeof mapping.text === 'string') return mapping.text === '' ? NONE : mapping.text;
 			if (typeof mapping.dead_key === 'string') return { dead: mapping.dead_key };
 			return NONE;

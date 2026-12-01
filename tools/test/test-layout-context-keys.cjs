@@ -490,14 +490,14 @@ for (const label of Object.values(
 		JSON.stringify(found.context) ===
 			JSON.stringify({
 				IntlBackslash: [{ repeat: 1 }, { repeat: 2 }, null, null],
-				Quote: [{ magic: 'sfb' }, null, null, null]
+				Quote: [{ magic: 'sfb' }, null, null, null],
+				KeyJ: [{ magic: 'sfb', text: '★' }, null, null, null]
 			}) && found.magic.sfb.rules.length === 4,
 		`source: the context read from context_source.toml is ${JSON.stringify(found)}`
 	);
 	const fromSource = copy(qwerty);
 	fromSource.id = 'qwerty_source';
-	fromSource.rows.IntlBackslash = [null, null, null, null];
-	fromSource.rows.Quote = [null, null, null, null];
+	for (const code of Object.keys(found.context)) fromSource.rows[code] = [null, null, null, null];
 	const sourced = E.measure(Object.assign(fromSource, found), ed, { keyboard: 'iso' });
 	check(
 		near(sourced.metrics.sfb, 0) && near(sourced.metrics.context_key_usage, 50),
@@ -506,6 +506,44 @@ for (const label of Object.values(
 	check(
 		F.contextFromSource(Source.read(fs.readFileSync(NEO_PATH, 'utf8')), { rows: {} }) === null,
 		'source: a source without repeat or magic keys gains a context'
+	);
+}
+
+// The ★ key of Ergopti+ is a hotstring trigger and a magic key at once (maintainer,
+// 2026-11-26): a magic key with a text of its own types it where no rule applies, and
+// the rule's text where one does. Both roles are analysed on the one key: the
+// character ★ is typed by it in every context a rule does not take, and a rule's
+// text after its context; precedence: the layout's rule is decided first, ★ only
+// when none applies, so no ★ reaches the hotstring engine after a rule's context.
+{
+	const star = copy(qwerty);
+	star.id = 'qwerty_star';
+	star.rows.KeyJ = [null, null, null, null];
+	star.context = { KeyJ: [{ magic: 'sfb', text: '\u2605' }, null, null, null] };
+	star.magic = { sfb: copy(SFB_TABLE) };
+	const plain = copy(qwerty);
+	plain.id = 'qwerty_star_plain';
+	plain.rows.KeyJ = ['\u2605', null, null, null];
+	const neutral = 'a\u2605b \u2605a b\u2605c ';
+	const viaKey = E.measure(star, E.ngramsFromText(neutral.repeat(8)), { keyboard: 'iso' });
+	const viaCell = E.measure(plain, E.ngramsFromText(neutral.repeat(8)), { keyboard: 'iso' });
+	for (const metric of ['sfb', 'roll_in', 'roll_out', 'hand_change', 'home_row', 'distance', 'unsupported'])
+		check(
+			near(viaKey.metrics[metric], viaCell.metrics[metric]),
+			`star key: ${metric} is ${viaKey.metrics[metric]} typed by the magic key, ${viaCell.metrics[metric]} by a plain key`
+		);
+	check(near(viaKey.metrics.unsupported, 0), 'star key: the ★ is typed');
+	check(viaKey.metrics.context_key_usage > 0, 'star key: the key is counted as used for the ★');
+	check(
+		E.contextOutput(star.context.KeyJ[0], star.magic, 'ce') === 's' &&
+			E.contextOutput(star.context.KeyJ[0], star.magic, 'ab') === '\u2605',
+		'star key: a rule wins, else the key types ★'
+	);
+	// The rule's text and the ★ share the key: both are typed by it on one corpus.
+	const both = E.measure(star, E.ngramsFromText('ces a\u2605b '.repeat(10)), { keyboard: 'iso' });
+	check(
+		near(both.metrics.unsupported, 0) && both.metrics.context_key_usage > 0,
+		`star key: the rule's text and the ★ are both typed (${both.metrics.unsupported} % unsupported)`
 	);
 }
 

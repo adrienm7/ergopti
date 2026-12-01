@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "마지막으로 입력한 문자",
 	"layout_editor.context.repeat_2": "마지막 바로 앞의 문자(건너뛰기 반복)",
 	"layout_editor.magic.table_label": "규칙 표",
+	"layout_editor.magic.own_text": "적용되는 규칙이 없을 때 입력하는 고유 문자(★ 키)",
 	"layout_editor.magic.note": "입력한 텍스트 뒤에 매직 키는 일치하는 규칙의 텍스트를 입력합니다. 표는 키 없이도 존재할 수 있습니다. 여기서 만들거나 키에서 이름을 지정하세요.",
 	"layout_editor.magic.title": "표 {id}의 규칙",
 	"layout_editor.magic.after": "앞 문자",

@@ -73,7 +73,16 @@ function contextKeys(doc) {
 	for (const layer of doc.layers || [])
 		for (const [code, mapping] of Object.entries(layer.keys || {})) {
 			if (typeof mapping.repeat === 'number') out.push({ layer, code, action: { repeat: mapping.repeat } });
-			if (typeof mapping.magic === 'string') out.push({ layer, code, action: { magic: mapping.magic } });
+			if (typeof mapping.magic === 'string')
+				out.push({
+					layer,
+					code,
+					// A magic key may type a text of its own where no rule applies (the ★ key).
+					action:
+						typeof mapping.text === 'string'
+							? { magic: mapping.magic, text: mapping.text }
+							: { magic: mapping.magic }
+				});
 		}
 	return out;
 }
@@ -159,8 +168,9 @@ for (const entry of sources()) {
 				false,
 				where(`a rule follows ${NEUTRAL}, the neutral context`)
 			);
-			check('', tables[action.magic].fallback);
-			check(NEUTRAL, tables[action.magic].fallback);
+			const elsewhere = action.text !== undefined ? action.text : tables[action.magic].fallback;
+			check('', elsewhere);
+			check(NEUTRAL, elsewhere);
 		}
 	}
 
@@ -189,7 +199,7 @@ for (const entry of sources()) {
 }
 
 assert.ok(required, `the loop found no ${REQUIRED}: it would prove nothing`);
-assert.ok(proven >= 40, `only ${proven} proofs`);
+assert.ok(proven >= 50, `only ${proven} proofs`);
 console.log(
 	`test-layout-context-keys-all-sources: OK (${proven} proofs; sources without such keys: ${listed.length})`
 );

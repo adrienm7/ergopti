@@ -215,8 +215,18 @@ keys pressed: no native layout file holds them, so every export lists them
 (`context_key_not_in_<format>`) and the drivers' emulation types them, on native
 layers too, from the text each driver last typed (a tap-hold's tap cannot be
 one: `context_key_tap_not_emulated`). The emulation table carries the named
-tables under `magic`; `context_source.toml`, its golden `context_emulation.json`
-and `context_vectors.json` pin them. The `key` form may also contain a unique `modifiers` array.
+tables under `magic` and the bound `magic_types_max`; `context_source.toml`, its
+golden `context_emulation.json` and `context_vectors.json` pin them. A `magic`
+mapping may carry a `text` too (`magic = "id"`, `text = "★"`): the key then types
+that text where no rule of its table applies, and the rule's text where one does
+(the table's `fallback` is not used by such a key). That is how Ergopti+'s ★ key
+is both a hotstring trigger and a magic key: the layout's rule is decided first
+(the emulation sits below the hotstring engine), so a press that a rule answers
+types the rule's text and no ★ reaches the hotstring engine, and a press that no
+rule answers types ★ as usual, which the hotstring engine then reads as its
+trigger; what a rule types is typed text like any other, so hotstrings read it
+from the buffer. A key is chosen by its position (the key panel's « Magic key of
+the layout »), and its own character by the panel's « Own character » field. The `key` form may also contain a unique `modifiers` array.
 A `text` mapping takes part in the dead keys through its **compose identity**:
 the text itself, or `compose_as` when the key answers to another rule input (the
 Ergopti+ magic key types `★` and composes as `j`). `compose = false` types the

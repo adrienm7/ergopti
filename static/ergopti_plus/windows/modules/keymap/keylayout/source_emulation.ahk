@@ -158,8 +158,14 @@ _SrcEmu_MappingOf(Value, Where, DeadKeys, MagicTables) {
 		Depth := Value.Get("repeat", 0)
 		if (Depth is Integer) && (Depth == 1 || Depth == 2)
 			return Map("repeat", Depth)
-		if (Value.Get("magic", 0) is String) && MagicTables.Has(Value["magic"])
-			return Map("magic", Value["magic"])
+		if (Value.Get("magic", 0) is String) && MagicTables.Has(Value["magic"]) {
+			; With a text of its own, the key types it where no rule applies.
+			if !Value.Has("text")
+				return Map("magic", Value["magic"])
+			if !(Value["text"] is String) || Value["text"] == ""
+				throw Error("The emulation table holds a malformed mapping at " . Where . ".")
+			return Map("magic", Value["magic"], "text", Value["text"])
+		}
 		if Value.Get("text", 0) is String {
 			if !Value.Has("compose")
 				return Map("text", Value["text"])
@@ -289,7 +295,10 @@ SourceEmulation_ContextText(MagicTables, Mapping, Before) {
 				&& (!(Best is Map) || Length > StrLen(Best["after"]))
 			Best := Rule
 	}
-	return (Best is Map) ? Best["types"] : Table["fallback"]
+	if Best is Map
+		return Best["types"]
+	; A magic key with a text of its own types it, not the table's fallback.
+	return Mapping.Has("text") ? Mapping["text"] : Table["fallback"]
 }
 
 ; Checks the table's dead keys: each rule types a text, leads to a dead key, or both.

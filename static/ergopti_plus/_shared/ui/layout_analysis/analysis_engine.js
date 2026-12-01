@@ -742,8 +742,11 @@ var LAYOUT_ANALYSIS = (function () {
 				fail(`context.${code} is not ${width} cells`);
 			row.forEach((action, level) => {
 				if (action === null) return;
-				if (!isMap(action) || Object.keys(action).length !== 1)
+				// A magic key may carry a text of its own, typed where no rule applies.
+				const own = isMap(action) && typeof action.magic === 'string' && action.text !== undefined;
+				if (!isMap(action) || Object.keys(action).length !== (own ? 2 : 1))
 					fail(`context.${code} has an invalid action`);
+				if (own && !typedText(action.text)) fail(`context.${code} has an invalid text`);
 				if (action.repeat !== undefined) {
 					if (!depths.includes(action.repeat))
 						fail(`context.${code} repeats ${action.repeat} characters back`);
@@ -798,7 +801,9 @@ var LAYOUT_ANALYSIS = (function () {
 		for (const rule of table.rules)
 			if (before.endsWith(rule.after) && (best === null || rule.after.length > best.after.length))
 				best = rule;
-		return best !== null ? best.types : table.fallback || '';
+		if (best !== null) return best.types;
+		// A magic key with a text of its own types it, not the table's fallback.
+		return action.text !== undefined ? action.text : table.fallback || '';
 	}
 
 	/**
@@ -1675,7 +1680,8 @@ var LAYOUT_ANALYSIS = (function () {
 			// types a text is typed by the drivers and left out here (textRules).
 			const table = layout.magic[action.magic];
 			for (const rule of table.rules) if (isOneCodePoint(rule.types)) outputs.add(rule.types);
-			if (table.fallback && isOneCodePoint(table.fallback)) outputs.add(table.fallback);
+			const fallback = action.text !== undefined ? action.text : table.fallback;
+			if (fallback && isOneCodePoint(fallback)) outputs.add(fallback);
 		}
 		const texts = textClasses(keys, layout.magic);
 		const signature = JSON.stringify([keys.map((key) => key.action), layout.magic]);
@@ -1731,7 +1737,8 @@ var LAYOUT_ANALYSIS = (function () {
 				found.get(id).keys.push(i);
 			};
 			for (const rule of table.rules) add(rule.after, rule.types);
-			if (table.fallback) add(null, table.fallback);
+			const fallback = key.action.text !== undefined ? key.action.text : table.fallback;
+			if (fallback) add(null, fallback);
 		});
 		return Array.from(found.values());
 	}

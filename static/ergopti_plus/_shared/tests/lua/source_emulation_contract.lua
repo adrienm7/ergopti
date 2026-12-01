@@ -136,7 +136,8 @@ function M.register(helpers, shared)
 			local magic_vectors = Json.decode(read_all(shared("tests/corpus/layouts/magic_vectors.json")))
 			local checked = 0
 			for _, vector in ipairs(magic_vectors.vectors) do
-				local mapping = vector.action.magic ~= nil and { magic = vector.action.magic }
+				local mapping = vector.action.magic ~= nil
+					and { magic = vector.action.magic, text = vector.action.text }
 					or { ["repeat"] = vector.action["repeat"] }
 				helpers.assert_eq(Engine.context_text(magic_vectors.magic, mapping, vector.before), vector.types,
 					canonical(vector.action) .. " after " .. vector.before)

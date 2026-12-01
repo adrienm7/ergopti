@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "התו האחרון שהוקלד",
 	"layout_editor.context.repeat_2": "התו שלפני האחרון (חזרה בדילוג)",
 	"layout_editor.magic.table_label": "טבלת כללים",
+	"layout_editor.magic.own_text": "תו משלו, שמוקלד כשאף כלל אינו חל (מקש ★)",
 	"layout_editor.magic.note": "אחרי הטקסט שהוקלד, המקש הקסום מקליד את הטקסט של הכלל המתאים. טבלה יכולה להתקיים בלי מקש: צרו אותה כאן או תנו לה שם על מקש.",
 	"layout_editor.magic.title": "כללי הטבלה {id}",
 	"layout_editor.magic.after": "אחרי",

@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "Det sist skrevne tegnet",
 	"layout_editor.context.repeat_2": "Tegnet før det siste (hopp-gjenta)",
 	"layout_editor.magic.table_label": "Regeltabell",
+	"layout_editor.magic.own_text": "Eget tegn, skrives når ingen regel gjelder (★-tasten)",
 	"layout_editor.magic.note": "Etter den skrevne teksten skriver den magiske tasten teksten i regelen som passer. En tabell finnes uten tast: opprett den her, eller gi den navn på en tast.",
 	"layout_editor.magic.title": "Regler i tabellen {id}",
 	"layout_editor.magic.after": "Etter",

@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "Ostatni wpisany znak",
 	"layout_editor.context.repeat_2": "Znak przed ostatnim (powtórzenie z pominięciem)",
 	"layout_editor.magic.table_label": "Tabela reguł",
+	"layout_editor.magic.own_text": "Własny znak, wpisywany gdy żadna reguła nie pasuje (klawisz ★)",
 	"layout_editor.magic.note": "Po wpisanym tekście klawisz magiczny wpisuje tekst pasującej reguły. Tabela istnieje bez klawisza: utwórz ją tutaj lub nazwij ją na klawiszu.",
 	"layout_editor.magic.title": "Reguły tabeli {id}",
 	"layout_editor.magic.after": "Po",

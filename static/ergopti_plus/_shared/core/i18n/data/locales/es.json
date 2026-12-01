@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "El último carácter escrito",
 	"layout_editor.context.repeat_2": "El carácter anterior al último (repetición con salto)",
 	"layout_editor.magic.table_label": "Tabla de reglas",
+	"layout_editor.magic.own_text": "Carácter propio, escrito cuando ninguna regla se aplica (la tecla ★)",
 	"layout_editor.magic.note": "Tras el texto escrito, la tecla mágica escribe el texto de la regla que coincide. Una tabla existe sin tecla: créela aquí o nómbrela en una tecla.",
 	"layout_editor.magic.title": "Reglas de la tabla {id}",
 	"layout_editor.magic.after": "Después de",

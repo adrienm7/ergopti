@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "最後に入力した文字",
 	"layout_editor.context.repeat_2": "最後の一つ前の文字（スキップリピート）",
 	"layout_editor.magic.table_label": "ルール表",
+	"layout_editor.magic.own_text": "どのルールも当てはまらないときに入力する独自の文字（★キー）",
 	"layout_editor.magic.note": "入力した文字のあと、マジックキーは一致するルールの文字列を入力します。表はキーがなくても存在できます。ここで作成するか、キーで名前を指定してください。",
 	"layout_editor.magic.title": "表 {id} のルール",
 	"layout_editor.magic.after": "直前の文字",

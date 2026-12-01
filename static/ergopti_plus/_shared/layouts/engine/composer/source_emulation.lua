@@ -122,7 +122,12 @@ local function mapping_of(value, where, dead_keys, magic)
 	if type(value) ~= "table" then error("The emulation table holds a malformed mapping at " .. where .. ".") end
 	if value["repeat"] == 1 or value["repeat"] == 2 then return { ["repeat"] = value["repeat"] } end
 	if type(value.magic) == "string" and magic ~= nil and magic[value.magic] ~= nil then
-		return { magic = value.magic }
+		-- With a text of its own, the key types it where no rule applies.
+		if value.text == nil then return { magic = value.magic } end
+		if type(value.text) ~= "string" or value.text == "" then
+			error("The emulation table holds a malformed mapping at " .. where .. ".")
+		end
+		return { magic = value.magic, text = value.text }
 	end
 	if type(value.text) == "string" then
 		if value.compose == nil then return { text = value.text } end
@@ -210,6 +215,8 @@ function M.context_text(magic, mapping, before)
 		if before:sub(-#rule.after) == rule.after and (best == nil or #rule.after > #best.after) then best = rule end
 	end
 	if best ~= nil then return best.types end
+	-- A magic key with a text of its own types it, not the table's fallback.
+	if mapping.text ~= nil then return mapping.text end
 	return table_.fallback
 end
 

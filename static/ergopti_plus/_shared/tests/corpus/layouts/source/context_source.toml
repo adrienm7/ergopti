@@ -76,6 +76,12 @@ repeat = 1
 [layers.keys.Quote]
 magic = "sfb"
 
+# The Ergopti+ ★ key: a hotstring trigger that is also a magic key. It types
+# its own ★ where no rule of the table applies, else the rule's text.
+[layers.keys.KeyJ]
+magic = "sfb"
+text = "★"
+
 [[layers]]
 id = "shift"
 required = ["shift"]

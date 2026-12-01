@@ -114,6 +114,35 @@
 			]
 		},
 		{
+			"name": "a magic key with a text of its own types it where no rule applies, else the rule's text",
+			"steps": [
+				{
+					"press": "KeyJ",
+					"held": [],
+					"at": 0,
+					"before": "ax",
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "★" }]
+				},
+				{
+					"press": "KeyJ",
+					"held": [],
+					"at": 10,
+					"before": "the",
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "d" }]
+				},
+				{
+					"press": "KeyJ",
+					"held": [],
+					"at": 20,
+					"before": "",
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "★" }]
+				}
+			]
+		},
+		{
 			"name": "a native letter is left to the layout",
 			"steps": [
 				{ "press": "KeyE", "held": [], "at": 0, "before": "", "consumed": false, "actions": [] },

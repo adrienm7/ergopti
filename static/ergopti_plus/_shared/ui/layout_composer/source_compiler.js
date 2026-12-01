@@ -804,6 +804,9 @@ var LayoutSourceCompiler = (function () {
 
 	/** A mapping the engine can perform, or the reason it cannot. */
 	function emulatedMapping(mapping, sendable) {
+		// A magic key with a text of its own: the rule when one applies, else the text.
+		if (own(mapping, 'magic') && own(mapping, 'text'))
+			return { text: mapping.text, magic: mapping.magic };
 		if (own(mapping, 'text')) return { text: mapping.text };
 		if (own(mapping, 'key')) {
 			if (!sendable(mapping.key)) return 'physical_key_not_emulated';

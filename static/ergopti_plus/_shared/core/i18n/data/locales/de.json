@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "Das zuletzt geschriebene Zeichen",
 	"layout_editor.context.repeat_2": "Das Zeichen vor dem letzten (Überspring-Wiederholung)",
 	"layout_editor.magic.table_label": "Regeltabelle",
+	"layout_editor.magic.own_text": "Eigenes Zeichen, geschrieben wenn keine Regel gilt (die ★-Taste)",
 	"layout_editor.magic.note": "Nach dem geschriebenen Text schreibt die magische Taste den Text der passenden Regel. Eine Tabelle existiert ohne Taste: Legen Sie sie hier an oder nennen Sie sie bei einer Taste.",
 	"layout_editor.magic.title": "Regeln der Tabelle {id}",
 	"layout_editor.magic.after": "Nach",

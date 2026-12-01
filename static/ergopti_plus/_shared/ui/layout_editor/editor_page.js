@@ -3388,6 +3388,16 @@ var LayoutEditorPage = (function () {
 				value:
 					mapping && mapping.magic !== undefined ? mapping.magic : tables[0] || DEFAULT_MAGIC_TABLE
 			});
+			// The key may also type a character of its own where no rule applies: the
+			// ★ key of Ergopti+ is a hotstring trigger and a magic key at once.
+			const magicOwnText = el('input', {
+				type: 'text',
+				id: 'le-magic-own-text',
+				class: 'le-context-target',
+				size: 4,
+				autocomplete: 'off',
+				value: mapping && mapping.magic !== undefined && mapping.text ? mapping.text : ''
+			});
 			const magicTables = el(
 				'datalist',
 				{ id: 'le-magic-tables' },
@@ -3420,6 +3430,7 @@ var LayoutEditorPage = (function () {
 					area.append(
 						labelled('le-magic-table', tl('magic.table_label'), magicTable),
 						magicTables,
+						labelled('le-magic-own-text', tl('magic.own_text'), magicOwnText),
 						// A table is independent of the keys: created here by its name
 						// without a key, removed from its own panel once no key names it.
 						el('button', {
@@ -3456,7 +3467,10 @@ var LayoutEditorPage = (function () {
 				if (kind === 'none') return null;
 				if (kind === 'repeat') return { repeat: Number(fields.repeat.value) };
 				// A new table name creates the table (LayoutEditorModel.setMapping).
-				if (kind === 'magic') return { magic: magicTable.value.trim() };
+				if (kind === 'magic')
+					return magicOwnText.value === ''
+						? { magic: magicTable.value.trim() }
+						: { magic: magicTable.value.trim(), text: magicOwnText.value };
 				if (kind === 'text') return { text: fields.text.value };
 				if (kind === 'dead_key') return { dead_key: fields.dead_key.value };
 				if (kind === 'action') return { action: fields.action.value };

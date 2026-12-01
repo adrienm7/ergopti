@@ -897,6 +897,7 @@
 	"layout_editor.context.repeat_1": "The last character typed",
 	"layout_editor.context.repeat_2": "The character before the last one (skip-repeat)",
 	"layout_editor.magic.table_label": "Table of rules",
+	"layout_editor.magic.own_text": "Own character, typed where no rule applies (the ★ key)",
 	"layout_editor.magic.note": "After the text typed, the magic key types the text of the rule that matches. A table exists without any key: create it here, or name it on a key.",
 	"layout_editor.magic.title": "Rules of the table {id}",
 	"layout_editor.magic.after": "After",
