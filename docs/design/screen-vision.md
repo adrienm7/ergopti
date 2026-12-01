@@ -70,7 +70,7 @@ Where each driver reads the display scale:
 - **macOS**: the worker's capture `scale` (Retina is 2). The scan halves a
   Retina capture, so its images are matched at 1 pixel per point and the ratio
   of a template captured at 2 is 1/2. A drawn button records the backing scale
-  of the screen under the pointer (`platform/system/display_scale.lua`).
+  of the screen under the pointer (`adapters/screen_text_native.lua`, through `platform/system/screen_text_ports.lua`).
 - **Linux** (`platform/system/vision/display_scale.lua`): `GDK_SCALE`,
   `QT_SCALE_FACTOR`, `gsettings … scaling-factor` (2 and above), then
   `Xft.dpi` from `xrdb -query` over 96 (no `Xft.dpi` is the X default, 1);
