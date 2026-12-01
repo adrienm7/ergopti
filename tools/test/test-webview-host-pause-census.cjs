@@ -8,9 +8,8 @@
  * configuration window answers its page while the driver is paused. On
  * Windows, WebViewHost drops every page message, defers the ready and refuses
  * every script while suspended, unless the window opens with
- * `RunsWhilePaused` (LTP-03). The Studio had it; the physical shortcuts editor
- * and the configuration cleanup did not, so they stopped answering under a
- * pause (LTP-10).
+ * `RunsWhilePaused` (LTP-03). The Studio had it; the configuration cleanup
+ * did not, so it stopped answering under a pause (LTP-10).
  * This gate reads the Windows sources, without a driver:
  * 1. every window built on WebViewHost (a `WebViewHost.TryOpen(` call or a
  *    class that extends it) is in PAUSE_POLICY, so a new one must be placed;
@@ -39,8 +38,6 @@ const PAUSE_POLICY = Object.freeze({
 	'windows/ui/layout_manager/editor_window.ahk': { configuration: true },
 	// Picks the emulated layout, a setting chosen while paused as from the tray.
 	'windows/ui/emulation_picker/init.ahk': { configuration: true },
-	// Edits the physical shortcuts (LTP-10).
-	'windows/ui/physical_shortcuts/host.ahk': { configuration: true },
 	// Removes the unused keys of config.toml (LTP-10).
 	'windows/settings/ui/cleanup.ahk': { configuration: true },
 	// Edits the user's workflows, as the menu would while paused (EDD-1).

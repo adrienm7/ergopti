@@ -69,9 +69,8 @@ end
 -- under it too, so a menu that asks for one must use this spelling.
 local BINDING_PREFIX = "keyboard__"
 
-local _physical_model, _physical_owner, _physical_publication = nil, nil, nil
+local _physical_model, _physical_owner = nil, nil
 local _physical_binding_publication = nil
-local _physical_publication_epoch = 0
 local _hotkeys   = {}  -- slot_id → registrar handle
 local _actions   = {}  -- slot_id → action_id
 local _started   = false
@@ -483,27 +482,10 @@ local function refresh_claims(assignments)
 	return Registrar.replace_physical_claims(LOG, rows)
 end
 
---- Fences a scope candidate through native admission and publication.
-function M.acquire_physical_publication(owner)
-	if type(owner) ~= "table" or _physical_publication ~= nil then return false end
-	_physical_publication = owner
-	_physical_publication_epoch = _physical_publication_epoch + 1
-	return true
-end
-
---- Releases only the exact acknowledged publisher or settled inverse.
-function M.release_physical_publication(owner)
-	if type(owner) ~= "table" or _physical_publication ~= owner then return false end
-	_physical_publication = nil
-	_physical_publication_epoch = _physical_publication_epoch + 1
-	return true
-end
-
---- Rechecks private lifecycle/configuration/publication currency after every port.
+--- Rechecks private lifecycle/configuration currency after every port.
 local function physical_receipt_current(receipt)
 	if type(receipt) ~= "table" or not _started or not _delivery_enabled or _editing or _lifecycle_paused
-		or _physical_publication ~= nil or receipt.lifecycle ~= _lifecycle_epoch
-		or receipt.configuration ~= _configuration_generation or receipt.publication ~= _physical_publication_epoch
+		or receipt.lifecycle ~= _lifecycle_epoch or receipt.configuration ~= _configuration_generation
 		or receipt.actions ~= _explicit_actions then return false end
 	if type(receipt.parameters) ~= "function" then return false end
 	if receipt.source_guard ~= nil then
@@ -512,8 +494,7 @@ local function physical_receipt_current(receipt)
 	end
 	local called, current = pcall(receipt.parameters)
 	return called and current == true and _started and _delivery_enabled and not _editing and not _lifecycle_paused
-		and _physical_publication == nil and receipt.lifecycle == _lifecycle_epoch
-		and receipt.configuration == _configuration_generation and receipt.publication == _physical_publication_epoch
+		and receipt.lifecycle == _lifecycle_epoch and receipt.configuration == _configuration_generation
 		and receipt.actions == _explicit_actions
 end
 
@@ -533,7 +514,7 @@ local function physical_admission(previous)
 	local receipt = previous
 	if receipt == nil then
 		receipt = { lifecycle = _lifecycle_epoch, configuration = _configuration_generation,
-			publication = _physical_publication_epoch, actions = _explicit_actions }
+			actions = _explicit_actions }
 		local catalogue = action_catalogue()
 		if type(catalogue.capture_parameter_delivery_guard) ~= "function" then return false end
 		receipt.parameters = catalogue.capture_parameter_delivery_guard()
@@ -562,20 +543,6 @@ local function physical_admission(previous)
 	return physical_receipt_current(receipt), receipt
 end
 
---- Captures private native intent for the detached editor, without publication.
-function M.capture_physical_editor_inventory()
-	if _physical_publication ~= nil or _editing then return nil end
-	local configuration, publication, lifecycle, actual = _configuration_generation,
-		_physical_publication_epoch, _lifecycle_epoch, _explicit_actions
-	local assignments = {}
-	for slot, action in pairs(actual) do if PhysicalSlots.is_namespace(slot) then assignments[slot] = action end end
-	return { assignments = assignments, current = function()
-		return _physical_publication == nil and not _editing and _explicit_actions == actual
-			and _configuration_generation == configuration and _physical_publication_epoch == publication
-			and _lifecycle_epoch == lifecycle
-	end }
-end
-
 --- Checks prior explicit identities independently of conditional recommendations.
 local function physical_conflict(slot, mods, native)
 	-- Existing named assignments, including None, retain their identity.
@@ -589,61 +556,6 @@ local function physical_conflict(slot, mods, native)
 		end
 	end
 	return Registrar.has_physical_conflict(physical_modifiers(mods), native, LOG, BINDING_PREFIX .. slot)
-end
-
---- Checks actual candidate collisions while the editor's exact publisher is held.
---- Both native admission and publication finalization use this same check.
-function M.validate_physical_edits(rows, claim)
-	if type(rows) ~= "table" or type(claim) ~= "table" or _physical_publication ~= claim then return false, "source_changed" end
-	local publication_epoch, lifecycle, config, assignments = _physical_publication_epoch, _lifecycle_epoch,
-		_configuration_generation, _explicit_actions
-	local function current()
-		return _physical_publication == claim and _physical_publication_epoch == publication_epoch
-			and _lifecycle_epoch == lifecycle and _configuration_generation == config and _explicit_actions == assignments
-	end
-	local navigation, remap, navigation_checked = nil, nil, false
-	local function navigation_current()
-		if not navigation_checked or navigation == nil or package.loaded["platform.remap"] ~= remap then return false end
-		local called, accepted = pcall(navigation.current)
-		return called and accepted == true and current()
-	end
-	for _, row in ipairs(rows) do
-		if row.section == ConfigKeys.KEY.SHORTCUTS_KEYBOARD and row.delete ~= true then
-			local descriptor = M.physical_slot_descriptor(row.key)
-			if not current() then return false, "source_changed" end
-			if not descriptor then return false, "unavailable" end
-			local native = physical_model().stable_native_code(row.key, "hs")
-			if not current() then return false, "source_changed" end
-			if not native or physical_model().key_group(row.key) == "media" then return false, "unavailable" end
-			-- A definite current ordinary/native collision remains authoritative
-			-- even when another owner's configured inventory is unavailable.
-			local called, conflict = pcall(physical_conflict, row.key, descriptor.mods, native)
-			if not current() then return false, "source_changed" end
-			if not called or type(conflict) ~= "boolean" then return false, "unavailable" end
-			if conflict then return false, "collision" end
-			if row.value ~= "none" then
-				if not navigation_checked then
-					navigation_checked = true
-					remap = package.loaded["platform.remap"]
-					if type(remap) ~= "table" or getmetatable(remap) ~= nil
-						or type(rawget(remap, "capture_configured_navigation_inventory")) ~= "function" then return false, "unavailable" end
-					local read, captured = pcall(remap.capture_configured_navigation_inventory)
-					if not current() then return false, "source_changed" end
-					if not read or type(captured) ~= "table" or type(captured.codes) ~= "table"
-						or type(captured.current) ~= "function" then return false, "unavailable" end
-					navigation = captured
-				end
-				if not navigation_current() then return false, "source_changed" end
-				for _, reserved in ipairs(navigation.codes) do
-					if type(reserved) ~= "number" then return false, "unavailable" end
-					-- Navigation consumes optional any modifiers, including its None.
-					if reserved == native then return false, "collision" end
-				end
-			end
-		end
-	end
-	if not current() or navigation_checked and not navigation_current() then return false, "source_changed" end
-	return true
 end
 
 --- Acquires a provenance-aware owner while the shared lifecycle remains fenced.

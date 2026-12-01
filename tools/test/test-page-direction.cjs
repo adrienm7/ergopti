@@ -122,7 +122,7 @@ function scan(dir) {
 }
 scan(UI);
 assert.deepEqual(writers, [], 'pck-22: only page_locale.js writes the root lang and dir');
-for (const file of ['i18n.js', 'onboarding/script.js', 'physical_shortcuts/script.js']) {
+for (const file of ['i18n.js', 'onboarding/script.js']) {
 	assert.ok(
 		fs.readFileSync(path.join(UI, file), 'utf8').includes('window.setPageLocale('),
 		`${file} sets its locale through page_locale.js`

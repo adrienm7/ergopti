@@ -1,4 +1,4 @@
-﻿; tests/unit/ui/physical_shortcuts/test_physical_shortcut_delivery.ahk
+﻿; tests/unit/modules/shortcuts/test_physical_shortcut_delivery.ahk
 
 ; ==============================================================================
 ; MODULE: Physical Shortcut Collisions and Delivery Tests (Windows)

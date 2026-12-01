@@ -404,30 +404,6 @@
 			"proves": "A physical Ctrl+Caps Lock reaches the secondary_capslock slot: seen and delivered passes, seen and never delivered fails never_delivered."
 		},
 		{
-			"id": "guided_physical_shortcut",
-			"kind": "guided",
-			"mode": "observe",
-			"check": "physical_shortcuts",
-			"until": {
-				"condition": "rises",
-				"steps": ["physical_suppressed", "physical_delivered"]
-			},
-			"gesture_seconds": 240,
-			"deadline_seconds": 300,
-			"gesture": "In « Raccourcis physiques », bind a physical slot (a key with no modifier) to an action that types text, save it, then press that key once in TextEdit.",
-			"proves": "A press of a bound physical slot is suppressed by the physical hook and delivered to its action exactly once, with nothing unacknowledged or dropped."
-		},
-		{
-			"id": "guided_physical_shortcut_output",
-			"kind": "guided",
-			"mode": "attest",
-			"check": "physical_shortcuts",
-			"gesture_seconds": 180,
-			"deadline_seconds": 240,
-			"gesture": "Did the press type the action's text in TextEdit once, with no character of the key itself, no hotstring, tap-hold, layer or magic-key effect, under Karabiner and the keymap tap, and does the editor still show the slot after you reopen it?",
-			"proves": "The physical slot's output reaches the focused app alone and the editor keeps the saved slot."
-		},
-		{
 			"id": "guided_api_key_reenter",
 			"kind": "guided",
 			"mode": "observe",

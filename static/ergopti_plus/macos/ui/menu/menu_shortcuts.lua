@@ -932,28 +932,9 @@ function M.build(ctx)
 	end
 	sc_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do sc_ctx.state_getters[key] = value end
-	local physical_editor = require("shortcuts.engine.physical_editor_menu").new({
-		scope = function()
-			if type(ctx.physical_shortcuts_scope) == "function" then return ctx.physical_shortcuts_scope() end
-		end,
-		gestures = ctx.gestures,
-		host = function() return require("ui.physical_shortcuts") end,
-		refused = function()
-			dialog.block_alert(i18n.get("physical_shortcuts.window_title"),
-				i18n.get("physical_shortcuts.window_unavailable"), i18n.get("button.ok"))
-		end,
-	})
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.PHYSICAL_SHORTCUTS_EDITOR] = physical_editor.open
 	-- The user's workflows open in their shared window (ui/menu/menu_user_workflows).
 	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("ui.menu.menu_user_workflows").open()
-	end
-	sc_ctx.state_getters["physical_shortcuts_editor_ready"] = physical_editor.ready
-	-- The editor's honest cause while physical delivery is unqualified.
-	sc_ctx.state_getters["physical_shortcuts_delivery_unqualified"] = function()
-		local ok, host = pcall(require, "ui.physical_shortcuts")
-		return not (ok and type(host) == "table" and type(host.physical_delivery_available) == "function"
-			and host.physical_delivery_available() == true)
 	end
 	sc_ctx.state_getters["shortcuts_enabled"] = function() return state.shortcuts and true or false end
 	-- Ticks « Raccourcis de gestion du script » while its switch is on.

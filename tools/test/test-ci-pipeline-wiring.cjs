@@ -3269,7 +3269,6 @@ function commonProblems(files) {
 	for (const [name, command] of [
 		['Install shared UI browsers', 'node tools/ci/install-playwright.cjs chromium webkit'],
 		['Test shared hotstring editor rendering', 'npm run test:browser:hotstring-editor'],
-		['Test shared physical shortcut rendering', 'npm run test:browser:physical-shortcuts'],
 		['Test shared Versions installation rendering', 'npm run test:browser:changelog-install'],
 		['Test shared layout editor page', 'npm run test:browser:layout-editor'],
 		['Test shared layout optimizer page', 'npm run test:browser:layout-optimizer'],
@@ -3574,8 +3573,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common drops browser command',
 		COMMON_BOX,
-		'npm run test:browser:physical-shortcuts',
-		'echo skipped-physical-browser'
+		'npm run test:browser:hotstring-editor',
+		'echo skipped-hotstring-browser'
 	]
 ])
 	mustCatch(what, file, from, to, commonProblems);
@@ -7967,119 +7966,6 @@ try {
 	);
 } finally {
 	fs.rmSync(distroControlRoot, { recursive: true, force: true });
-}
-
-const PHYSICAL_BROWSER_STEP = 'Test shared physical shortcut rendering';
-const PHYSICAL_BROWSER_ALIAS = 'test:browser:physical-shortcuts';
-const PHYSICAL_BROWSER_COMMAND = 'node ./tools/test/browser/physical-shortcuts.playwright.cjs';
-const PHYSICAL_BROWSER_SCRIPTS = require('../../package.json').scripts;
-
-/** Requires the recorded-bridge browser gate after the hotstring editor's rendering. */
-function physicalBrowserProblems(files, scripts = PHYSICAL_BROWSER_SCRIPTS) {
-	const problems = [];
-	const entry = files.find((file) => file.rel === COMMON_BOX);
-	const core =
-		entry && pipeline.jobsOfText(entry.text, COMMON_BOX).find((job) => job.id === 'common-e2e');
-	const steps = core ? pipeline.steps(core.body) : [];
-	const physical = steps.filter((step) => step.name === PHYSICAL_BROWSER_STEP);
-	const at = steps.findIndex((step) => step.name === PHYSICAL_BROWSER_STEP);
-	const layerAt = steps.findIndex((step) => step.name === 'Test shared hotstring editor rendering');
-	const installAt = steps.findIndex((step) => step.name === 'Install shared UI browsers');
-	// Only other unconditional shared rendering gates may sit between the two.
-	const interposed = at > layerAt && layerAt >= 0 ? steps.slice(layerAt + 1, at) : [];
-	const interposedOwned = interposed.every(
-		(step) =>
-			step.name.startsWith('Test shared ') &&
-			step.name !== PHYSICAL_BROWSER_STEP &&
-			pipeline.stepField(step.body, 'if') === null &&
-			/^npm run test:browser:/.test(pipeline.stepField(step.body, 'run') || '')
-	);
-	if (
-		physical.length !== 1 ||
-		at <= layerAt ||
-		!interposedOwned ||
-		layerAt < 0 ||
-		installAt < 0 ||
-		installAt >= layerAt
-	) {
-		problems.push(
-			'physical shortcut renderer needs one gate after hotstring editor rendering and browser installation, with only shared rendering gates between'
-		);
-	} else if (
-		pipeline.stepField(physical[0].body, 'if') !== null ||
-		pipeline.stepField(physical[0].body, 'run') !== `npm run ${PHYSICAL_BROWSER_ALIAS}`
-	) {
-		problems.push('physical shortcut renderer must run its exact command on the shared JS lane');
-	}
-	if (scripts[PHYSICAL_BROWSER_ALIAS] !== PHYSICAL_BROWSER_COMMAND) {
-		problems.push(
-			'physical shortcut browser alias must execute the existing recorded-bridge fixture'
-		);
-	}
-	return problems;
-}
-errors.push(...physicalBrowserProblems(pipeline.files()));
-const physicalBrowserBody = pipeline.step(pipeline.job('common-e2e'), PHYSICAL_BROWSER_STEP);
-for (const [what, changed] of [
-	['missing physical browser step', ''],
-	[
-		'disabled formerly conditional physical browser gate',
-		physicalBrowserBody.replace('        run:', '        if: false\n        run:')
-	],
-	[
-		'disabled physical browser condition',
-		physicalBrowserBody.replace(
-			'        run:',
-			"        if: steps.common-lot.outputs.suite == 'never'\n        run:"
-		)
-	],
-	[
-		'wrong physical browser lane',
-		physicalBrowserBody.replace(
-			'        run:',
-			"        if: steps.common-lot.outputs.suite == 'properties'\n        run:"
-		)
-	],
-	[
-		'wrong physical browser command',
-		physicalBrowserBody.replace(
-			`npm run ${PHYSICAL_BROWSER_ALIAS}`,
-			'npm run test:browser:hotstring-editor'
-		)
-	]
-]) {
-	mustCatch(what, COMMON_BOX, physicalBrowserBody, changed, physicalBrowserProblems);
-}
-const layerBrowserBody = pipeline.step(
-	pipeline.job('common-e2e'),
-	'Test shared hotstring editor rendering'
-);
-const misplacedPhysicalBrowser = pipeline.files().map((entry) =>
-	entry.rel === COMMON_BOX
-		? {
-				...entry,
-				text: entry.text
-					.replace(physicalBrowserBody, '')
-					.replace(layerBrowserBody, physicalBrowserBody + layerBrowserBody)
-			}
-		: entry
-);
-assert.ok(
-	physicalBrowserProblems(misplacedPhysicalBrowser).length > 0,
-	'physical renderer before the hotstring renderer must refuse'
-);
-for (const changed of [
-	undefined,
-	'node ./tools/test/browser/hotstring-editor-whitespace.playwright.cjs'
-]) {
-	const scripts = {
-		...PHYSICAL_BROWSER_SCRIPTS,
-		[PHYSICAL_BROWSER_ALIAS]: changed
-	};
-	assert.ok(
-		physicalBrowserProblems(pipeline.files(), scripts).length > 0,
-		'missing or redirected physical browser alias must refuse'
-	);
 }
 
 // Package downloads have a separate clock from the unchanged native audio gate.

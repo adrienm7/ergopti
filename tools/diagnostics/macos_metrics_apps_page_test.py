@@ -638,7 +638,6 @@ class MetricsAppsPageControls(unittest.TestCase):
             patch.object(supervisor, "owned_observation", return_value={"status": "ok"}),
             patch.object(supervisor, "qualify_script_scope", return_value={}),
             patch.object(supervisor, "qualify_webview_binding", return_value={}),
-            patch.object(supervisor, "qualify_physical_shortcuts_close", return_value={}),
             patch.object(supervisor, "qualify_action_picker_pool", return_value={}),
             patch.object(supervisor, "qualify_layout_manager_pool", return_value={}),
             patch.object(supervisor, "qualify_permission_dialog_pool", return_value={}),

@@ -558,7 +558,6 @@ module.exports = Object.freeze({
 		PERSONAL_HOTSTRING_OPEN_EDITOR: "personal_hotstring_open_editor",
 		PERSONAL_INFO_EDITOR_OPEN: "personal_info_editor_open",
 		PERSONAL_SECTION_TOGGLE: "personal_section_toggle",
-		PHYSICAL_SHORTCUTS_EDITOR: "physical_shortcuts_editor",
 		PREVIEW_AI_ENABLED: "preview_ai_enabled",
 		PREVIEW_ANNOUNCEMENTS: "preview_announcements",
 		PREVIEW_AUTOCORRECT_ENABLED: "preview_autocorrect_enabled",

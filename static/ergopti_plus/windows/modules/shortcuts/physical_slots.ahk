@@ -1,16 +1,16 @@
-﻿; ui/physical_shortcuts/slots.ahk
+﻿; modules/shortcuts/physical_slots.ahk
 
 ; ==============================================================================
 ; MODULE: Physical Shortcut Slots
 ; DESCRIPTION:
-; Port of _shared/shortcuts/engine/physical_slots.lua for the Windows editor:
+; Port of _shared/shortcuts/engine/physical_slots.lua for the Windows delivery:
 ; names a physical key position and an exact modifier set in the existing
 ; shortcuts.keyboard namespace (physical_<mods>_<W3C code>). Native identity is
 ; the registry's ahk field (SCnnn); this owner never resolves logical text.
 ; ==============================================================================
 
 ; The shared identifiers of the feature, read once.
-; @returns {Map} slot_prefix and app_id.
+; @returns {Map} The slot_prefix.
 PhysicalShortcutsShared() {
 	global _SharedDir
 	static Shared := 0

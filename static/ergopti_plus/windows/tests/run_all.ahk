@@ -246,7 +246,8 @@ global _DefaultLogsDir := _LogsDir
 ; The navigation layer's hotkey table, built from layer files; registration is
 ; injectable, so unit/platform/remap/layers/test_nav_layer_table.ahk drives it without a live hook.
 #Include ../platform/remap/nav_layer_table.ahk
-#Include ../ui/physical_shortcuts/init.ahk
+#Include ../modules/shortcuts/physical_slots.ahk
+#Include ../modules/shortcuts/physical_delivery.ahk
 #Include ../ui/menu/menu_taphold.ahk
 ; The hotstring gate and « all sections » rows, built over the live Features.
 #Include ../hotstrings/ui/menu/switches.ahk
@@ -614,8 +615,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_terminator_admission.ahk
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk
 #Include unit/menu/test_helpers.ahk
-#Include unit/ui/physical_shortcuts/test_physical_shortcut_host.ahk
-#Include unit/ui/physical_shortcuts/test_physical_shortcut_delivery.ahk
+#Include unit/modules/shortcuts/test_physical_shortcut_delivery.ahk
 #Include unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk
 #Include unit/menu/test_manifest_menu_declarations_are_read.ahk
 #Include unit/menu/test_manifest_menu_declared_groups.ahk

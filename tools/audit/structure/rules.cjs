@@ -361,7 +361,7 @@ const UI_FEATURES = [
 	['layouts', /^(layer_editor|layout_manager|layout_composer|layout_editor|emulation_picker)$/],
 	[
 		'shortcuts',
-		/^(physical_shortcuts|action_picker(_webview)?|user_action_editor|user_workflows_bridge)$/
+		/^(action_picker(_webview)?|user_action_editor|user_workflows_bridge)$/
 	],
 	[
 		'ai',
@@ -1012,16 +1012,6 @@ const RUNTIME_PREFIXES = [
 		file: 'macos/tests/support/llm_count_menu_fixture.lua',
 		old: 'ui.menu.menu_llm.',
 		names: ['temperature_panel', 'streaming_panel', 'trigger_panel']
-	},
-	{
-		file: 'macos/tests/support/physical_shortcut_registrar_fixture.lua',
-		old: 'modules.shortcuts.actions.',
-		names: ['text', 'apps', 'system']
-	},
-	{
-		file: 'macos/tests/support/physical_shortcut_scope_fixture.lua',
-		old: 'modules.shortcuts.actions.',
-		names: ['text', 'apps', 'system']
 	},
 	{
 		file: 'macos/tests/support/shortcuts_scope_fixture.lua',

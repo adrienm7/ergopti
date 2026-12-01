@@ -22,7 +22,6 @@ import time
 
 import macos_owned_process as owner
 from macos_webview_binding import qualify as qualify_webview_binding
-from macos_physical_shortcuts_close import qualify as qualify_physical_shortcuts_close
 from macos_action_picker_pool import qualify as qualify_action_picker_pool
 from macos_layout_manager_pool import qualify as qualify_layout_manager_pool
 from macos_permission_dialog_pool import qualify as qualify_permission_dialog_pool
@@ -337,8 +336,6 @@ def run(repo, app, output):
             "macos_webview_binding.py",
             "macos_webview_binding.lua",
             "macos_webview_raw_delete.lua",
-            "macos_physical_shortcuts_close.py",
-            "macos_physical_shortcuts_close.lua",
             "macos_action_picker_pool.py",
             "macos_action_picker_pool.lua",
             "macos_action_picker_pool_observer.lua",
@@ -428,16 +425,6 @@ def run(repo, app, output):
             copied_app, source_root, scratch, output, version, report, unchanged
         )
         report["native_webview_binding"] = qualify_webview_binding(
-            repo,
-            executable,
-            scratch,
-            output,
-            version,
-            unchanged,
-            owned_observation,
-            owner.NativeProcessGroups(),
-        )
-        report["native_physical_shortcuts_close"] = qualify_physical_shortcuts_close(
             repo,
             executable,
             scratch,

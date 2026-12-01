@@ -192,7 +192,6 @@ return {
 			["ui/metrics_typing/init.lua"] = 5,
 			["ui/onboarding/init.lua"] = 5,
 			["ui/permission_dialog/init.lua"] = 3,
-			["ui/physical_shortcuts/init.lua"] = 3,
 			["ui/update_check/init.lua"] = 2,
 			["ui/virtual_hid_update.lua"] = 1,
 			["ui/wpm/shared.lua"] = 1,

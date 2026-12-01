@@ -25,6 +25,8 @@ No domain spec directly consumed. The module reads its enabled state from the sh
 | `one_shot_shift.ahk` | One-shot capitalisation on tap, sticky shift on double-tap   |
 | `nav_layer.ahk`      | Full navigation layer hotkeys (included by `tap_holds`)      |
 
+The physical slots a user saved in `config.toml` (`physical_slots.ahk`) and their delivery (`physical_delivery.ahk`) are refused until the maintainer qualifies them on real hardware; the editor window that wrote them was removed.
+
 ## Init pattern
 
 ```ahk

@@ -179,7 +179,6 @@
 	"tree:ui/metrics_typing": "linux+macos",
 	"tree:ui/onboarding": "linux+macos+windows",
 	"tree:ui/permission_dialog": "macos",
-	"tree:ui/physical_shortcuts": "linux+macos+windows",
 	"tree:ui/update_check": "linux+macos+windows",
 	"tree:ui/wpm": "linux+macos+windows",
 	"tree:vendor": "linux+macos+windows",

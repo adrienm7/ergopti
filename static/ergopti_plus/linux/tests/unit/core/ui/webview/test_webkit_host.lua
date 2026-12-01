@@ -4,7 +4,7 @@ local helpers = require("tests.helpers")
 local WH      = helpers.load_module("core.ui.ui.webkit_host")
 
 local EXPECTED_BRIDGES = {
-  "physical_shortcuts_bridge", "action_picker_bridge", "changelog_bridge", "dl_bridge",
+  "action_picker_bridge", "changelog_bridge", "dl_bridge",
   "hsEditor", "hotstrings_config_bridge", "hsOnboarding",
   "hsPaths", "hsPersonalInfo", "metrics_apps_bridge", "metrics_typing_bridge",
   "model_browser_bridge", "numeric_prompt_bridge", "prompt_bridge",
@@ -68,23 +68,23 @@ helpers.describe("core.ui.ui.webkit_host", function()
       end
     end)
 
-    helpers.it("has exactly the expected bridges including the physical editor, the workflows and the anti-sleep library", function()
+    helpers.it("has exactly the expected bridges including the workflows and the anti-sleep library", function()
       helpers.assert_eq(#WH.get_bridge_names(), #EXPECTED_BRIDGES)
       helpers.assert_true(exact_bridge_registry(WH.get_bridge_names()))
     end)
   end)
 
-  helpers.describe("independent physical bridge registry contract", function()
-    helpers.it("owns the explicit physical editor bridge", function()
-      helpers.assert_eq(WH.bridge_for_app("physical_shortcuts"), "physical_shortcuts_bridge")
-      helpers.assert_true(WH.is_valid_bridge("physical_shortcuts_bridge"))
+  helpers.describe("independent bridge registry contract", function()
+    helpers.it("owns the explicit action picker bridge", function()
+      helpers.assert_eq(WH.bridge_for_app("action_picker"), "action_picker_bridge")
+      helpers.assert_true(WH.is_valid_bridge("action_picker_bridge"))
     end)
 
-    helpers.it("refuses a missing physical bridge and a duplicate legacy bridge", function()
+    helpers.it("refuses a missing bridge and a duplicate legacy bridge", function()
       local missing, duplicate = {}, {}
       for _, name in ipairs(EXPECTED_BRIDGES) do
-        if name ~= "physical_shortcuts_bridge" then missing[#missing + 1] = name end
-        duplicate[#duplicate + 1] = name == "physical_shortcuts_bridge" and "healthcheck" or name
+        if name ~= "action_picker_bridge" then missing[#missing + 1] = name end
+        duplicate[#duplicate + 1] = name == "action_picker_bridge" and "healthcheck" or name
       end
       helpers.assert_true(not exact_bridge_registry(missing))
       helpers.assert_eq(#duplicate, #EXPECTED_BRIDGES)

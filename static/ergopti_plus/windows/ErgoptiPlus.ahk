@@ -1425,7 +1425,9 @@ BootProfile_Mark("Metrics/keystats started")
 #Include diagnostics/ui/field_check/field_report.ahk
 #Include core/network/proxy_override.ahk
 #Include hotstrings/ui/personal_info_editor/init.ahk
-#Include ui/physical_shortcuts/init.ahk
+; The physical slots a user saved in config.toml, and their delivery. The editor window is removed.
+#Include modules/shortcuts/physical_slots.ahk
+#Include modules/shortcuts/physical_delivery.ahk
 
 #Include infra/suppressive_inputhook_ownership.ahk
 

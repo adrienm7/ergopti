@@ -2909,7 +2909,7 @@ KeyboardShortcutsBindAll() {
 						continue
 				if Action == "none"
 						continue
-				; A physical slot is the delivery owner's (ui/physical_shortcuts/delivery.ahk).
+				; A physical slot is the delivery owner's (modules/shortcuts/physical_delivery.ahk).
 				if PhysicalSlots.IsNamespace(Slot)
 						continue
 				IsWinSlot := SubStr(Slot, 1, 5) == "meta_"

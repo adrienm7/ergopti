@@ -109,8 +109,8 @@ constant. Lua-only logic is one module in `_shared/<feature>/engine/`.
   `_shared/diagnostics/engine/field_run/`.
 - **Remote LLM API** (`modules/llm/api_remote.lua`): 6. Home:
   `_shared/ai/engine/api/`.
-- **Window bridges** (`ui/healthcheck`, `ui/error_dialog`, `ui/onboarding`,
-  `ui/physical_shortcuts`): identical `init_message`, `failure_contract`,
+- **Window bridges** (`ui/healthcheck`, `ui/error_dialog`, `ui/onboarding`):
+  identical `init_message`, `failure_contract`,
   `retire_observation`. Home: one bridge helper in `_shared/core/ui/engine/`.
 - **Updater boot readiness**, **process lifecycle callbacks** and
   **keyboard shortcut defaults**: 3 to 4 functions each.

@@ -248,7 +248,6 @@ const MACOS_MODULES = {
 	model_browser: 'ai/ui/model_browser/init.lua',
 	hotstring_editor: 'hotstrings/ui/hotstring_editor/init.lua',
 	personal_info_editor: 'hotstrings/ui/personal_info_editor/init.lua',
-	physical_shortcuts: 'ui/physical_shortcuts/init.lua',
 	onboarding: 'ui/onboarding/init.lua',
 	paths_editor: 'settings/ui/menu/paths.lua',
 	layout_manager: 'ui/layout_manager/init.lua',
@@ -283,39 +282,6 @@ const MACOS_EXCLUSIONS = {
 // literal `w<W> h<H>` (Show/placeholder) and `NAME_WIDTH := <W>` globals. The
 // value is always interpolated from the manifest so this cannot pass on drift.
 const WINDOWS_APPS = {
-	physical_shortcuts: {
-		file: 'ui/physical_shortcuts/host.ahk',
-		// The WebViewHost base sizes the window from the manifest entry. The page
-		// id is read from the shared identifier file every driver names, so that
-		// file, and the reader the host calls, must name this manifest entry.
-		checks: () => {
-			const shared = JSON.parse(
-				fs.readFileSync(
-					path.join(ROOT, SP, '_shared/shortcuts/data/physical_shortcuts.json'),
-					'utf8'
-				)
-			);
-			assert.equal(
-				shared.app_id,
-				'physical_shortcuts',
-				'the shared physical shortcut page id names its apps.manifest.json entry'
-			);
-			const reader = fs.readFileSync(
-				path.join(ROOT, SP, 'windows/ui/physical_shortcuts/slots.ahk'),
-				'utf8'
-			);
-			assert.match(
-				reader,
-				/PhysicalShortcutsShared\(\) \{[\s\S]*?"\\shortcuts\\data\\physical_shortcuts\.json"/,
-				'the Windows reader loads the shared physical shortcut identifiers'
-			);
-			return [
-				/class PhysicalShortcutsWindow extends WebViewHost/,
-				/static APP_ID\s*=>\s*PhysicalShortcutsShared\(\)\["app_id"\]/,
-				/Host\.AppId\s*:=\s*PhysicalShortcutsHost\.APP_ID/
-			];
-		}
-	},
 	field_report: {
 		file: 'diagnostics/ui/field_check/field_report.ahk',
 		// The WebViewHost base sizes the window from the manifest entry, as for
@@ -458,61 +424,10 @@ const WINDOWS_EXCLUSIONS = {
 		'token_prompt above. Linux has no equivalent and needs a webview to ask at all'
 };
 
-// Every driver hosts the physical shortcut editor now. Windows refuses the
-// editor through its row, not through a platform restriction: the row is
-// greyed by its ready getter and names the unqualified delivery.
-function sharedPhysicalEditor(row) {
-	return (
-		row?.type === 'command' &&
-		row.id === 'physical_shortcuts_editor' &&
-		row.i18n === 'physical_shortcuts.window_title' &&
-		row.platforms === undefined &&
-		row.reason_key === undefined &&
-		JSON.stringify(row.disabled_when) === JSON.stringify(['physical_shortcuts_editor_ready']) &&
-		row.disabled_reason_key === 'physical_shortcuts.window_unavailable' &&
-		JSON.stringify(row.disabled_reasons) ===
-			JSON.stringify([
-				{
-					when: 'physical_shortcuts_delivery_unqualified',
-					reason_key: 'physical_shortcuts.delivery_unqualified'
-				}
-			])
-	);
-}
-
-const sharedFixture = {
-	type: 'command',
-	id: 'physical_shortcuts_editor',
-	i18n: 'physical_shortcuts.window_title',
-	disabled_when: ['physical_shortcuts_editor_ready'],
-	disabled_reason_key: 'physical_shortcuts.window_unavailable',
-	disabled_reasons: [
-		{
-			when: 'physical_shortcuts_delivery_unqualified',
-			reason_key: 'physical_shortcuts.delivery_unqualified'
-		}
-	]
-};
-assert.equal(sharedPhysicalEditor(sharedFixture), true);
-for (const [field, value] of [
-	['type', 'dynamic'],
-	['id', 'another_editor'],
-	['i18n', 'another.title'],
-	['platforms', ['hs', 'linux']],
-	['reason_key', 'another.reason'],
-	['disabled_when', []],
-	['disabled_reason_key', undefined],
-	['disabled_reasons', undefined]
-]) {
-	assert.equal(
-		sharedPhysicalEditor({ ...sharedFixture, [field]: value }),
-		false,
-		`shared physical editor fixture: ${field}`
-	);
-}
-assert.equal(sharedPhysicalEditor(undefined), false);
-
-// The menu rows live in the tray-menu source, beside the generated manifest.
+// The physical shortcut editor window (« Raccourcis physiques ») was removed on the
+// maintainer's decision: a shortcut with a letter follows the keyboard layout. No
+// menu row, window entry, page or locale string of it may come back by accident.
+// The engine that delivers the physical slots a user already saved stays.
 const canonicalMenu = require('../lib/menu-source.cjs').readMenuTables(parseToml);
 const generatedMenu = JSON.parse(
 	fs.readFileSync(path.join(ROOT, SP, '_shared/menu/data/menu_manifest.json'), 'utf8')
@@ -521,33 +436,36 @@ for (const [name, menu] of [
 	['canonical', canonicalMenu],
 	['generated', generatedMenu]
 ]) {
-	const rows = menu.shortcuts_menu.filter((row) => row.id === 'physical_shortcuts_editor');
-	assert.equal(rows.length, 1, `${name}: exactly one physical shortcut editor row`);
 	assert.equal(
-		sharedPhysicalEditor(rows[0]),
-		true,
-		`${name}: the physical editor row is shared and names its unqualified delivery`
+		menu.shortcuts_menu.filter((row) => row.id === 'physical_shortcuts_editor').length,
+		0,
+		`${name}: the physical shortcut editor row is removed`
 	);
 }
+assert.equal(
+	Object.hasOwn(readManifest(), 'physical_shortcuts'),
+	false,
+	'the physical shortcut editor has no window entry in apps.manifest.json'
+);
+assert.equal(
+	fs.existsSync(path.join(ROOT, SP, '_shared/ui/physical_shortcuts')),
+	false,
+	'the physical shortcut editor page is removed'
+);
 const localeDirectory = path.join(ROOT, SP, '_shared/core/i18n/data/locales');
 const localeFiles = fs.readdirSync(localeDirectory).filter((name) => name.endsWith('.json'));
 assert.equal(
 	localeFiles.length,
 	LOCALE_COUNT,
-	'physical editor reasons must cover every shipped locale'
+	'the removal must cover every shipped locale'
 );
 for (const name of localeFiles) {
 	const locale = JSON.parse(fs.readFileSync(path.join(localeDirectory, name), 'utf8'));
-	for (const key of [
-		sharedFixture.i18n,
-		sharedFixture.disabled_reason_key,
-		sharedFixture.disabled_reasons[0].reason_key
-	]) {
-		assert.ok(
-			typeof locale[key] === 'string' && locale[key].trim().length > 0,
-			`${name}: the physical editor needs a translated ${key}`
-		);
-	}
+	assert.deepEqual(
+		Object.keys(locale).filter((key) => key.startsWith('physical_shortcuts.')),
+		[],
+		`${name}: no physical shortcut editor string remains`
+	);
 }
 
 // ── Linux: the manager must resolve geometry generically, for every app ───────

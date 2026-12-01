@@ -789,22 +789,9 @@ local function _build_shortcuts(ctx)
 	end
 	sc_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do sc_ctx.state_getters[key] = value end
-	local physical_editor = require("shortcuts.engine.physical_editor_menu").new({
-		scope = function() return require("infra.shortcuts_scope").editor_owner() end,
-		host = function() return require("ui.physical_shortcuts.bridge") end,
-		refused = function() show_error(i18n_safe("physical_shortcuts.window_unavailable")) end,
-	})
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.PHYSICAL_SHORTCUTS_EDITOR] = physical_editor.open
-	sc_ctx.state_getters["physical_shortcuts_editor_ready"] = physical_editor.ready
 	-- The user's workflows open in their shared window (ui/user_workflows_bridge).
 	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("ui.user_workflows_bridge").open()
-	end
-	-- The editor's honest cause while physical delivery is unqualified.
-	sc_ctx.state_getters["physical_shortcuts_delivery_unqualified"] = function()
-		local ok, host = pcall(require, "ui.physical_shortcuts.bridge")
-		return not (ok and type(host) == "table" and type(host.physical_delivery_available) == "function"
-			and host.physical_delivery_available() == true)
 	end
 	sc_ctx.state_getters["shortcuts_enabled"] = function() return enabled end
 	sc_ctx.state_getters["key_combinations_enabled"] = function()

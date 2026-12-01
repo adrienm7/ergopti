@@ -445,7 +445,6 @@ const RULES = [
 		match: (f) =>
 			f.startsWith('tools/diagnostics/macos_tooltip_canvas') ||
 			f.startsWith('tools/diagnostics/macos_webview_binding') ||
-			f.startsWith('tools/diagnostics/macos_physical_shortcuts_close') ||
 			f.startsWith('tools/diagnostics/macos_action_picker_pool') ||
 			f.startsWith('tools/diagnostics/macos_layout_manager_pool') ||
 			f.startsWith('tools/diagnostics/macos_permission_dialog_pool') ||

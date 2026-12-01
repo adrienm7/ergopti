@@ -134,23 +134,6 @@ helpers.describe("the real Linux tray reads as text", function()
 		end)
 	end
 
-	--- The editor row of the English tray, and the head of the unqualified cause.
-	--- @return table|nil row, string head
-	local function editor_row()
-		local catalogue = check.catalogue(SHARED_ROOT, "en", require("core.text.engine.json").decode)
-		local label = catalogue["physical_shortcuts.window_title"]
-		local head = catalogue["physical_shortcuts.delivery_unqualified"]:match("^(.-):")
-		local found = nil
-		local function walk(rows)
-			for _, row in ipairs(rows or {}) do
-				if type(row.title) == "string" and row.title:sub(1, #label) == label then found = row end
-				walk(row.menu)
-			end
-		end
-		walk(tray("en"))
-		return found, head
-	end
-
 	-- dbusmenu has no item tooltips: a greyed row showed only the head of its
 	-- reason, « Also reorder the three edge keys — Unavailable », so the Linux
 	-- tray draws the rest of it in inert rows below (greyed-reason-rows).
@@ -282,31 +265,6 @@ helpers.describe("the real Linux tray reads as text", function()
 		helpers.assert_true(checked >= 8, "the walk reached the window rows: " .. checked)
 	end)
 
-	-- Physical delivery answers true since the maintainer's decision of
-	-- 2026-11-11 (LIN-004): the row no longer names an unqualified delivery
-	-- (physical-delivery-available).
-	helpers.it("the physical shortcut editor row no longer names an unqualified delivery", function()
-		local found, head = editor_row()
-		helpers.assert_true(found ~= nil, "the editor row is drawn")
-		helpers.assert_true(found.title:find(head, 1, true) == nil, found.title)
-	end)
-
-	-- Should the getter answer false (the safety refusal is kept), the row says
-	-- so instead of « Try reopening it ».
-	helpers.it("a getter answering false makes the editor row name its real cause", function()
-		local keyboard = require("modules.shortcuts.keyboard_shortcuts")
-		local original = keyboard.physical_delivery_available
-		keyboard.physical_delivery_available = function() return false end
-		local ok, err = pcall(function()
-			local found, head = editor_row()
-			helpers.assert_true(found ~= nil, "the editor row is drawn")
-			helpers.assert_eq(found.disabled, true)
-			helpers.assert_true(found.title:find(head, 1, true) ~= nil, found.title)
-			helpers.assert_true(found.title:find("reopening", 1, true) == nil, found.title)
-		end)
-		keyboard.physical_delivery_available = original
-		if not ok then error(err, 0) end
-	end)
 	-- Arch field report of 2026-11-25: Hotstrings › Français › « ★ key and text
 	-- expansion » listed « text_expansion (530) », « text_expansion_emojis
 	-- (271) »: section ids, where macOS and Windows show the catalogue's own

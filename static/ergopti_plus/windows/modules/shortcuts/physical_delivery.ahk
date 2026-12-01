@@ -1,12 +1,14 @@
-﻿; ui/physical_shortcuts/delivery.ahk
+﻿; modules/shortcuts/physical_delivery.ahk
 
 ; ==============================================================================
 ; MODULE: Physical Shortcut Collisions and Delivery (Windows)
 ; DESCRIPTION:
-; The two owners the Windows editor host still lacked: the collision owner the
-; scope asks before a save, and the delivery owner that registers each bound
-; physical slot's scan code with its exact modifiers and runs its action. Port
-; of linux/modules/shortcuts/physical_collisions.lua over the Windows sources.
+; The collision owner that checks a stored physical slot before it is bound,
+; and the delivery owner that registers each bound physical slot's scan code
+; with its exact modifiers and runs its action. There is no editor window any
+; more (maintainer decision): the slots a user already saved in config.toml
+; ([shortcuts.keyboard] physical_*) are still read and, once delivery is
+; qualified, delivered.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One policy. PhysicalConflictsCheck is the AutoHotkey port of
@@ -16,7 +18,7 @@
 ;    assigned number-row tap keys (plain key only), every live registrar
 ;    binding resolved to its scan code, and any AutoHotkey variant already
 ;    registered on the candidate's scan code (tap-holds, key combinations, the
-;    layout emulation). A source that cannot be resolved refuses the save.
+;    layout emulation). A source that cannot be resolved refuses the slot.
 ; 3. Delivery stays off while PhysicalShortcutDeliveryAvailable answers false
 ;    (maintainer decision of 2026-11-11): nothing is registered until the
 ;    hardware qualification in TODO-tests-windows.md turns it on.
@@ -24,6 +26,43 @@
 ;    is not suspended and AltGr is not held; anything else is refused and
 ;    logged rather than replayed.
 ; ==============================================================================
+
+
+
+
+; =================================================
+; =================================================
+; ======= 0/ Delivery capability ==================
+; =================================================
+; =================================================
+
+/**
+ * The production answer to whether Windows can deliver an action bound to a
+ * physical key. Windows has no qualified physical delivery owner (source,
+ * collision and output custody): it answers false until the maintainer turns
+ * it on after the hardware qualification.
+ * @returns {Integer} 0.
+ */
+PhysicalShortcutDeliveryAvailable() {
+	return false
+}
+
+/**
+ * Accepts only a strict capability acknowledgement. Port of
+ * physical_availability.lua ready.
+ * @param {Func} Query A capability getter; no GUI or configuration work.
+ * @returns {Integer} 1 only when the getter answered exactly true.
+ */
+PhysicalAvailabilityReady(Query) {
+	if !HasMethod(Query, "Call")
+		return false
+	try Answer := Query.Call()
+	catch as Err {
+		LoggerError("PhysicalShortcuts", "The physical delivery getter failed: {1}.", Err.Message)
+		return false
+	}
+	return (Answer is Integer) && Answer == 1
+}
 
 
 
