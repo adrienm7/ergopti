@@ -21,6 +21,10 @@
 ---    mousemove restore`, one child per click.
 --- 4. The document is written only after an edit the shared store accepted,
 ---    to a temporary file then renamed, so a crash never leaves half a library.
+--- 5. A library image is a PNG file named in the plan; each scan decodes it to
+---    the matcher's gray (cached by its bytes, so an edited file is read again)
+---    with the capture scale the plan carries. A file that cannot be read or
+---    decoded is left out of the scan and named in the log once.
 --- ==============================================================================
 
 local M = {}
@@ -47,6 +51,8 @@ local _locked = true
 local _lock_probe = false
 local _clicks_total = 0
 local _ports = nil
+local _decoded = {}
+local _unreadable = {}
 
 
 
@@ -164,6 +170,36 @@ local function probe_lock()
 	if not handle then _lock_probe, _locked = false, true end
 end
 
+--- Decodes the library images of a plan for the vision service.
+--- @param templates table { { id, path, threshold, capture_scale|nil } } as the plan lists them.
+--- @param read function (path) -> bytes|nil, the file reader.
+--- @param decode function (bytes, max_pixels) -> image|nil, reason.
+--- @return table loaded { { id, image, threshold, capture_scale|nil } }, the readable ones in plan order.
+function M.load_templates(templates, read, decode)
+	local limit = read_shared("shortcuts/data/workflows/steps.json").limits.template_pixels_max
+	local loaded = {}
+	for _, template in ipairs(templates) do
+		local bytes = read(template.path)
+		local image, reason = nil, "template_unreadable"
+		if type(bytes) == "string" then
+			image = _decoded[bytes]
+			if not image then
+				image, reason = decode(bytes, limit)
+				if image then _decoded[bytes] = image end
+			end
+		end
+		if image then
+			_unreadable[template.id] = nil
+			loaded[#loaded + 1] = { id = template.id, image = image, threshold = template.threshold,
+				capture_scale = template.capture_scale }
+		elseif not _unreadable[template.id] then
+			_unreadable[template.id] = true
+			Logger.warn(LOG, "The library image %s is not used: reason=%s.", template.id, tostring(reason))
+		end
+	end
+	return loaded
+end
+
 local function default_ports()
 	local Focus = require("platform.focus.x11_focus")
 	local Secure = require("platform.focus.secure_field_detector")
@@ -179,7 +215,11 @@ local function default_ports()
 			local ok, secure = pcall(Secure.isSecureField)
 			return { locked = _locked, paused = false, secure_field = not ok or secure == true }
 		end,
-		scan = function(window, request, callback) Vision.scan_window(window, request, callback) end,
+		scan = function(window, request, callback)
+			local png = require("platform.system.vision.png_codec")
+			request.templates = M.load_templates(request.templates or {}, FileSystem.read, png.decode_gray)
+			Vision.scan_window(window, request, callback)
+		end,
 		click = function(x, y)
 			return ShellRunner.run_async("xdotool", { "mousemove", tostring(x), tostring(y), "click", "1",
 				"mousemove", "restore" }, { timeout_ms = Timings.ms("keep_awake", "auto_click_tick_ms") },
@@ -202,6 +242,7 @@ function M._reset()
 	if _session then M.stop() end
 	if _library then _library.reset() end
 	_library, _ports, _clicks_total, _locked = nil, nil, 0, true
+	_decoded, _unreadable = {}, {}
 end
 
 
