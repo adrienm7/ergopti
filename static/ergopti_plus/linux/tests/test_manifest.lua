@@ -621,6 +621,7 @@ return {
 	"tests.unit.modules.shortcuts.test_auto_click_contract",
 	"tests.unit.modules.shortcuts.test_auto_click_module",
 	"tests.unit.modules.shortcuts.test_ocr_capture_module",
+	"tests.unit.platform.system.vision.test_display_scale",
 	"tests.unit.platform.system.vision.test_screen_vision",
 	"tests.unit.platform.system.vision.test_png_codec",
 	"tests.unit.gestures.engine.actions.test_click_hold_pointer_release",

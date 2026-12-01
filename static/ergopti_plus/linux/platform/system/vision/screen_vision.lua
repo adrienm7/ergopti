@@ -23,6 +23,9 @@
 ---    cascade, whose file recognize_file reads.
 --- 4. Matching and text targets are the shared modules, so a hit means the
 ---    same thing on the three OS.
+--- 5. Every capture carries the display scale of the session (display_scale.lua,
+---    nil when unknown), and a library image that recorded the scale it was
+---    captured at is matched at their one exact ratio.
 --- ==============================================================================
 
 local M = {}
@@ -33,6 +36,7 @@ local Paths = require("core.fs.engine.paths")
 local Matcher = require("shortcuts.engine.keep_awake.auto_click_matcher")
 local TextTarget = require("shortcuts.engine.keep_awake.text_target")
 local Capture = require("platform.system.vision.x11_capture")
+local DisplayScale = require("platform.system.vision.display_scale")
 local Ocr = require("platform.system.vision.tesseract_ocr")
 
 local LOG = "platform.system.vision.screen_vision"
@@ -40,6 +44,8 @@ local LOG = "platform.system.vision.screen_vision"
 local _initialized = false
 local _capture_reason = nil
 local _environment = os.getenv
+local _display_scale_reader = nil
+local _display_scale = nil
 
 
 
@@ -59,12 +65,18 @@ local function is_wayland()
 end
 
 --- Starts the service once.
---- @param options table|nil { transport = test double, getenv = test seam }
+--- @param options table|nil { transport = test double, getenv = test seam,
+---   display_scale = function() -> number|nil (test seam in place of the X session's sources) }
 --- @return boolean ok
 function M.init(options)
 	assert(not _initialized, "the screen vision service is already initialised")
 	options = options or {}
 	if options.getenv then _environment = options.getenv end
+	_display_scale_reader = options.display_scale or function()
+		local ports = DisplayScale.native_ports()
+		ports.getenv = _environment
+		return DisplayScale.read(ports)
+	end
 	Logger.start(LOG, "Starting the screen vision service.")
 	local handle = assert(io.open(Paths.shared("core/text/data/text_fold.json"), "rb"))
 	local text = handle:read("*a")
@@ -81,6 +93,7 @@ function M.init(options)
 		end
 	end
 	_initialized = true
+	M.refresh_display_scale()
 	Logger.success(LOG, "Screen vision service started (capture %s).", _capture_reason or "ready")
 	return true
 end
@@ -90,6 +103,7 @@ function M.stop()
 	if not _initialized then return end
 	Capture.close()
 	_initialized, _capture_reason, _environment = false, nil, os.getenv
+	_display_scale_reader, _display_scale = nil, nil
 	Logger.info(LOG, "Screen vision service stopped.")
 end
 
@@ -118,6 +132,23 @@ function M.availability()
 		region = { ok = region_ok, reason = region_reason },
 		ocr = { ok = ocr_ok, reason = ocr_reason },
 	}
+end
+
+--- Reads the display scale of the session again (service start, each drawn
+--- button) and keeps it for the captures that follow.
+--- @return number|nil scale The display scale factor, nil when no source answers.
+function M.refresh_display_scale()
+	require_init()
+	local scale, source = _display_scale_reader()
+	_display_scale = scale
+	Logger.info(LOG, "Display scale: %s (source %s).", scale and tostring(scale) or "unknown", tostring(source))
+	return scale
+end
+
+--- Tags a capture with the display scale it was taken at.
+local function with_display_scale(image, reason)
+	if image then image.display_scale = _display_scale end
+	return image, reason
 end
 
 -- The component_status code and row label of each service part that can fail.
@@ -152,7 +183,7 @@ end
 function M.capture_window(window, callback)
 	require_init()
 	if _capture_reason then callback(nil, _capture_reason); return end
-	callback(Capture.capture({ window = window }, Matcher.gray))
+	callback(with_display_scale(Capture.capture({ window = window }, Matcher.gray)))
 end
 
 --- Captures a rectangle of the screen, in root coordinates.
@@ -162,7 +193,7 @@ function M.capture_region(rect, callback)
 	require_init()
 	local state = M.availability().region
 	if not state.ok then callback(nil, state.reason); return end
-	callback(Capture.capture({ rect = rect }, Matcher.gray))
+	callback(with_display_scale(Capture.capture({ rect = rect }, Matcher.gray)))
 end
 
 --- Captures the whole screen (the root window), on X11 only as a region is.
@@ -171,7 +202,7 @@ function M.capture_screen(callback)
 	require_init()
 	local state = M.availability().region
 	if not state.ok then callback(nil, state.reason); return end
-	callback(Capture.capture({ root = true }, Matcher.gray))
+	callback(with_display_scale(Capture.capture({ root = true }, Matcher.gray)))
 end
 
 --- Finds library images in a captured image, synchronously.
@@ -182,6 +213,7 @@ local function match_now(image, templates, options)
 		local per = {}
 		for key, value in pairs(options) do per[key] = value end
 		per.threshold = template.threshold or options.threshold
+		per.capture_scale, per.display_scale = template.capture_scale, image.display_scale
 		local hit, reason = Matcher.find(image, template.image, per)
 		if hit then
 			hit.id = template.id
@@ -195,7 +227,7 @@ end
 
 --- Finds library images in a captured image.
 --- @param image table
---- @param templates table { { id, image, threshold } }
+--- @param templates table { { id, image, threshold, capture_scale|nil } }
 --- @param options table The matcher options (auto_click_defaults.json), threshold per template.
 --- @param callback function (hits, refused): hits { id, x, y, width, height, score, scale }
 ---   in template order, refused { [id] = reason } for templates that cannot match.

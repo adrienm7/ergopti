@@ -86,7 +86,10 @@ local function host_for(state)
 		end,
 		translate = function(key) return i18n.get(key) end,
 		capture_region = function(callback)
-			Capture.select_region(require("gestures.engine.manager").region_save_command(), callback)
+			Capture.select_region(require("gestures.engine.manager").region_save_command(), function(path, reason)
+				-- The scale is read after the drawing: the button is shown at the session's scale now.
+				callback(path, reason, path and AutoClick.vision().refresh_display_scale() or nil)
+			end)
 		end,
 		convert_image = function(callback)
 			local source = pick_file(state, false, nil, nil, "keepawake.library.import_image")
