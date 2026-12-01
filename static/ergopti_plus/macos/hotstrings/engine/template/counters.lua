@@ -22,11 +22,12 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local Identifiers = require("core.text.engine.identifiers")
 
 local LOG = "hotstrings.template.counters"
 
 --- The file under the configuration folder.
-M.FILE_NAME = "template_counters.json"
+M.FILE_NAME = Identifiers.hotstring_template.counters_file
 
 --- The layout version of the file; a newer file is refused, never rewritten.
 local FORMAT_VERSION = 1

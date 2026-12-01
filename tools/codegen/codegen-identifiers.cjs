@@ -51,6 +51,7 @@ const GROUPS = [
 	'bytecode_package',
 	'macos_notifications',
 	'linux_stage',
+	'hotstring_template',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -72,10 +73,13 @@ const GROUPS = [
 // shell variables it assigns and expands, not values it could read from a
 // variable: test-linux-appimage-portability.cjs pins the template's names to this file. The uinput device names are the Linux daemon's alone. The launchers the Linux packages and the Flatpak
 // install are the daemon's restart targets; tests/unit/modules/updater/install/
-// test_install_origin.lua holds the packagers to the same paths.
+// test_install_origin.lua holds the packagers to the same paths. The hotstring
+// template names (its counters file and its clipboard borrower family) are
+// read by the macOS and Linux executors only.
 const LUA_ONLY_GROUPS = new Set([
 	'bytecode_package',
 	'linux_stage',
+	'hotstring_template',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',

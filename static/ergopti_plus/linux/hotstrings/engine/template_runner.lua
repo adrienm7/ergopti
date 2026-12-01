@@ -40,9 +40,6 @@ local M = {}
 
 local LOG = "hotstrings.engine.template_runner"
 
--- The refusal the gate reports when the daemon admitted no destination.
-local SECURE_FIELD = "secure_field"
-
 -- Bumped by each expansion and by `cancel_all`: a pending continuation of an
 -- older template compares it with the one it started under.
 local _generation = 0
@@ -164,7 +161,7 @@ function M.fire(result, destination, deps)
 	if notify == nil then
 		notify = function(text) require("platform.system.notifier").send(text, { level = "warning" }) end
 	end
-	if destination == nil then return refuse(SECURE_FIELD, nil, notify) end
+	if destination == nil then return refuse(Template.PROVIDER_REFUSALS.secure_field, nil, notify) end
 
 	local engine = deps.engine or TemplateEntry.shared_engine(Paths.shared)
 	local requirements = engine.requirements(result.template)

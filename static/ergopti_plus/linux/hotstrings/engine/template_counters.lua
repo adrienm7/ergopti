@@ -21,13 +21,14 @@
 local Logger = require("core.logger.engine.shim")
 local Json = require("core.text.engine.json")
 local FileSystem = require("core.fs.adapters.file_system")
+local Identifiers = require("core.text.engine.identifiers")
 
 local M = {}
 
 local LOG = "hotstrings.engine.template_counters"
 
 --- The file name under the configuration folder.
-M.FILE_NAME = "template_counters.json"
+M.FILE_NAME = Identifiers.hotstring_template.counters_file
 
 -- The last value used before a counter is first read.
 local FIRST_VALUE = 0

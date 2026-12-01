@@ -26,11 +26,12 @@ local M = {}
 
 local hs = hs
 local Logger = require("core.logger.engine.logger")
+local Identifiers = require("core.text.engine.identifiers")
 
 local LOG = "hotstrings.adapters.template_desktop"
 
 --- The clipboard family name this feature registers for borrowing checks.
-M.CLIPBOARD_FAMILY = "hotstring_template"
+M.CLIPBOARD_FAMILY = Identifiers.hotstring_template.borrower
 
 --- The system sound a `{beep}` plays.
 local BEEP_SOUND = "Funk"
@@ -39,7 +40,7 @@ local BEEP_SOUND = "Funk"
 local OSASCRIPT_BIN = "/usr/bin/osascript"
 
 --- The stable action parent the copy-and-restore of a selection runs under.
-local SELECTION_PARENT = "hotstring_template"
+local SELECTION_PARENT = Identifiers.hotstring_template.borrower
 
 --- Calls a native probe; an error is an absent answer.
 --- @param fn function

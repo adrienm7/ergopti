@@ -28,6 +28,7 @@
 --- ==============================================================================
 
 local TextUtils = require("core.text.engine.utils")
+local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
@@ -58,8 +59,8 @@ M.ACCESSIBILITY_BROWSERS = { ["org.mozilla.firefox"] = true, ["org.mozilla.firef
 	["org.mozilla.nightly"] = true }
 
 --- What the Accessibility walk of a browser window may visit.
-M.AX_WALK_MAX_NODES = 400
-M.AX_WALK_MAX_DEPTH = 8
+M.AX_WALK_MAX_NODES = Timings.count("hotstrings", "ax_walk_max_nodes")
+M.AX_WALK_MAX_DEPTH = Timings.count("hotstrings", "ax_walk_max_depth")
 
 --- AppleEvent status codes `osascript` prints, as the reason they mean.
 local APPLEEVENT_REASONS = {

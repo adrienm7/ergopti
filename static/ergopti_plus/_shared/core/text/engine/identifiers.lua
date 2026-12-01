@@ -65,6 +65,10 @@ return {
 		infix = "ergopti",
 		appimage_update_suffix = "ergopti-update.part",
 	},
+	hotstring_template = {
+		counters_file = "template_counters.json",
+		borrower = "hotstring_template",
+	},
 	linux_launchers = {
 		package = "/usr/bin/ergopti",
 		flatpak = "/app/bin/ergopti",

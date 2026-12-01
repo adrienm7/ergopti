@@ -28,6 +28,7 @@
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Interpreter = require("core.process.interpreter")
 local Paths = require("core.fs.engine.paths")
+local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
@@ -49,9 +50,12 @@ function M.read(timeout_ms, deps)
 	local run = deps and deps.run or ShellRunner.exec_checked
 	local executable = Interpreter.from_arguments(arg) or "luajit"
 	local seconds = math.max(1, math.ceil(timeout_ms / 1000))
-	local command = string.format("timeout -s KILL %ds %s %s 2>/dev/null", seconds,
+	-- The child requires no driver module, so it takes the walk limits as arguments.
+	local command = string.format("timeout -s KILL %ds %s %s %d %d 2>/dev/null", seconds,
 		ShellRunner.quote(executable),
-		ShellRunner.quote(Paths.driver_root() .. "/platform/focus/browser_url_worker.lua"))
+		ShellRunner.quote(Paths.driver_root() .. "/platform/focus/browser_url_worker.lua"),
+		Timings.count("hotstrings", "atspi_browser_walk_max_depth"),
+		Timings.count("hotstrings", "atspi_browser_walk_max_nodes"))
 	local ok, output = run(command)
 	if ok ~= true or type(output) ~= "string" then return nil, "unavailable" end
 	local address = output:match("^URL:([^\n]+)")

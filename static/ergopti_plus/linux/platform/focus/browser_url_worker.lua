@@ -17,6 +17,9 @@
 --- publishes its page tree only once accessibility is on (a screen reader, or
 --- `--force-renderer-accessibility`), which is why the answer can be "none".
 ---
+--- ARGUMENTS: `<max_depth> <max_nodes>`, the walk limits of the timing registry
+--- (the parent passes them; the child exits 2 on a missing or invalid one).
+---
 --- OUTPUT (one line on stdout):
 ---   URL:<address>        the address of the visible page
 ---   NONE:not_browser     the active window is not a known browser
@@ -31,8 +34,6 @@
 local ROLE_DOCUMENT_WEB = 95
 local STATE_ACTIVE = 1
 local STATE_SHOWING = 25
-local MAX_DEPTH = 14
-local MAX_NODES = 6000
 
 -- Lower-case fragments of the accessible application name of a browser.
 local BROWSER_NAMES = {
@@ -46,6 +47,15 @@ local ADDRESS_ATTRIBUTES = { "DocURL", "URI" }
 local function finish(line)
 	io.write(line, "\n")
 	os.exit(0)
+end
+
+-- The walk limits come from the parent (the timing registry): a missing or
+-- malformed one is a launch bug, never a default.
+local MAX_DEPTH = tonumber(arg and arg[1])
+local MAX_NODES = tonumber(arg and arg[2])
+if not MAX_DEPTH or not MAX_NODES or MAX_DEPTH < 1 or MAX_NODES < 1 then
+	io.stderr:write("browser_url_worker: usage: <max_depth> <max_nodes>\n")
+	os.exit(2)
 end
 
 local ok_ffi, ffi = pcall(require, "ffi")

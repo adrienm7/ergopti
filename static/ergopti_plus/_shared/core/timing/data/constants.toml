@@ -947,6 +947,25 @@ user_code_worker_poll_ms = 25
 # LX: hotstrings/engine/template_runner.lua.
 template_prefetch_deadline_ms = 1500
 
+# Largest hostname or battery capacity file a hotstring output template reads:
+# both are a few bytes, a bigger read is not one.
+# LX: hotstrings/engine/template_providers.lua.
+template_small_file_bytes = 256
+
+# What the Accessibility walk of a browser window may visit to find the address
+# bar of a hotstring template's `{url}`: the bar sits within a few levels of the
+# window, so a deeper or wider tree is not walked further.
+# HS: hotstrings/engine/template/providers.lua.
+ax_walk_max_nodes = 400
+ax_walk_max_depth = 8
+
+# What the one-shot AT-SPI child may visit to find the visible web document of
+# the focused browser (a hotstring template's `{url}`); the parent passes both
+# to the child as arguments. LX: platform/focus/browser_url.lua (parent) and
+# platform/focus/browser_url_worker.lua (child).
+atspi_browser_walk_max_depth = 14
+atspi_browser_walk_max_nodes = 6000
+
 # Period of the watch that repaints the Hotstrings menu title's red dot when a
 # typing event tap stays disabled, or recovers, after the menu was built. It
 # only reads in-memory state, like the Tap-Holds title's watch.

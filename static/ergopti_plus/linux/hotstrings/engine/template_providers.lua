@@ -28,6 +28,7 @@
 
 local Logger = require("core.logger.engine.shim")
 local Template = require("hotstrings.engine.template")
+local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
@@ -37,7 +38,7 @@ local LOG = "hotstrings.engine.template_providers"
 local POWER_SUPPLY_DIRECTORY = "/sys/class/power_supply"
 local HOSTNAME_FILE = "/proc/sys/kernel/hostname"
 -- Hostnames and capacity files are short; a bigger read is not one.
-local SMALL_FILE_MAX_BYTES = 256
+local SMALL_FILE_MAX_BYTES = Timings.count("hotstrings", "template_small_file_bytes")
 
 --- The real sources, built lazily so requiring this module touches nothing.
 --- @return table deps

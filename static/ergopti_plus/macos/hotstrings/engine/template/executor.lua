@@ -51,10 +51,6 @@ local function kind_of(op)
 	error("a rendered template operation has no known kind", 0)
 end
 
---- The Hammerspoon key a `{cursor}` presses once per user-perceived character.
-local CARET_KEY = "left"
-
-
 
 
 
@@ -277,7 +273,7 @@ function M.new(deps)
 					tokens[#tokens + 1] = { kind = "chord", modifiers = resolved.modifiers, value = resolved.key }
 				end
 			else
-				for _ = 1, deps.caret_steps(op.after) do tokens[#tokens + 1] = { kind = "key", value = CARET_KEY } end
+				for _ = 1, deps.caret_steps(op.after) do tokens[#tokens + 1] = { kind = "key", value = "left" } end
 			end
 		end
 		return tokens

@@ -132,6 +132,9 @@ helpers.describe("template providers: the browser address (hotstring-templates)"
 		helpers.assert_eq(url, "https://example.org/a?b=c")
 		helpers.assert_true(command:find("timeout -s KILL 2s", 1, true) ~= nil, "the child is killed at the deadline")
 		helpers.assert_true(command:find("browser_url_worker.lua", 1, true) ~= nil)
+		local Timings = require("core.timing.engine.timings")
+		helpers.assert_true(command:find(string.format("browser_url_worker.lua' %d %d ", Timings.count("hotstrings", "atspi_browser_walk_max_depth"),
+			Timings.count("hotstrings", "atspi_browser_walk_max_nodes")), 1, true) ~= nil, "the child receives the registry walk limits")
 	end)
 
 	helpers.it("gives an honest reason for every way it cannot (hotstring-templates)", function()

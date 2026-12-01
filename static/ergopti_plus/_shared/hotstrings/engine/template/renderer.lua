@@ -40,6 +40,9 @@ local PROVIDER_REFUSALS = {
 	permission_missing = "permission_missing", no_browser_url = "no_browser_url", secure_field = "secure_field",
 	cancelled = "cancelled",
 }
+--- The refusals a provider may report, as the render refusal each becomes: the
+--- vocabulary a driver reads instead of retyping a reason.
+M.PROVIDER_REFUSALS = PROVIDER_REFUSALS
 local SCHEME_PATTERN = "^%a[%w+.-]*://"
 
 

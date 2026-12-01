@@ -31,6 +31,9 @@ local Renderer = require("hotstrings.engine.template.renderer")
 
 local M = {}
 
+--- The reasons a provider may refuse with (`secure_field`, `cancelled`, ...).
+M.PROVIDER_REFUSALS = Renderer.PROVIDER_REFUSALS
+
 --- Builds an engine over a decoded registry.
 --- @param data table The decoded `template_variables.json`.
 --- @return table engine { registry, limits, compile, requirements, render }
