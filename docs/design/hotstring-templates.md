@@ -282,19 +282,64 @@ Ordered, merged where text is consecutive:
 
 ## Windows follow-up
 
-Phase 1 leaves the AutoHotkey side untouched and fail-closed: the entry pattern
-`HS_EntryPattern` (`core/text/engine/toml/loader.ahk`) does not know the
-`template` key, so a template entry does not match and is skipped rather than
-typed with its braces. The Windows work, pinned by the same corpus:
+The shipped Windows state is safe without the executor. A template entry is
+read, kept and shown, never typed:
 
-- Read `template` in `HS_EntryPattern`, `personal_toml_io.ahk`,
-  `personal_toml_preservation.ahk` and the personal editor bridge
-  (`personal_toml_editor_webview.ahk` writes and reads it), so an edit keeps it.
+- The entry pattern `HS_EntryPattern` (`core/text/engine/toml/loader.ahk`)
+  recognises `template = true|false`. `HS_EntryApplyAction` refuses a template
+  entry with the logged reason `executor_missing` (never its output), and so do
+  the live reload of a personal section (`ReloadPersonalSection`), the preview
+  indexer (`hotstrings/engine/matcher/registry.ahk`) and the bundled-cache reader
+  (`hotstrings/engine/catalogue/cache.ahk`, which throws).
+- The personal TOML path keeps the flag byte for byte: `personal_toml_io.ahk`
+  (model validation: a non-boolean flag is refused),
+  `personal_toml_preservation.ahk` (the row projection, the writer's canonical
+  member order, `template` before `priority`, and a row spelled
+  `template = false` keeps its text) and `personal_toml_editor_webview.ahk`
+  (sends `template:true` and `platform:"windows"` to the page).
+- The registry's `pending_executors` lists the systems whose driver has no
+  executor (`{ "windows": "executor_pending" }`). The editor then shows the
+  template box and the « Variables et actions » panel disabled with the reason
+  (« pas encore disponible sur Windows », `hotstring_template.reason.executor_pending`
+  in the 21 locales), lists every variable, filter and example as unavailable,
+  skips the validation and the preview it cannot run, and an entry already
+  flagged stays visible, checked and editable as plain text: its flag is saved
+  back. The engine port itself still compiles for `windows`, so the corpus stays
+  the contract of the port below.
+
+AutoHotkey tests added (written on a host without AutoHotkey, never executed
+there; run them on Windows and fix any slip before the port starts), all in
+`tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk` (included by
+`test_toml_io.ahk`); `--only personal-template` runs them all:
+
+- `personal-template: the loader recognises template = true and refuses the entry (personal-template)`
+- `personal-template: the live personal reload skips a template entry (personal-template)`
+- `personal-template: the writer refuses a template that is not a boolean (personal-template)`
+- `personal-template: a template row round-trips byte for byte and the flag toggles (personal-template)`
+- `personal-template: an untouched template = false row keeps its text (personal-template)`
+- `personal-template: the editor bridge sends the flag back to the page (personal-template)`
+
+Edited AutoHotkey sources, none executed: `core/text/engine/toml/loader.ahk`
+(`HS_EntryPattern`, `HS_EntryLineTemplate`, `HS_EntryApplyAction`,
+`HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING`), `hotstrings/engine/matcher/registry.ahk`,
+`hotstrings/engine/catalogue/cache.ahk`, `personal_toml_io.ahk`,
+`personal_toml_preservation.ahk`, `personal_toml_editor_webview.ahk`. The
+existing `personal-editor-preservation:*`, `hotstring-actions` and
+`Personal editor WebView` tests cover the neighbours and must stay green.
+The displayed entry counts (`CountTomlSection`) still count a template entry
+the loader refuses.
+
+The Windows work that remains, pinned by the same corpus:
+
 - The AutoHotkey port of the engine (parser, filters, regex, calculator, dates),
   replaying `template_vectors.json`, reading the limits from the registry.
 - The providers (UI Automation for the address and title, the clipboard
   history, the battery) and the executor (one `SendInput` transaction, the
-  existing paste path), then the loader hook.
+  existing paste path), then the loader hook: replace the refusal in
+  `HS_EntryApplyAction` and `ReloadPersonalSection` by the admission, delete
+  `pending_executors` from the registry (regenerate the editor script), and update
+  `tools/test/test-hotstring-template-windows-gate.cjs`, which pins the pending
+  state on purpose.
 
 ## Deferred
 

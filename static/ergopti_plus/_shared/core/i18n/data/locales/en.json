@@ -1635,6 +1635,7 @@
 	"hotstring_template.reason.no_history": "this system keeps no clipboard history",
 	"hotstring_template.reason.laptop_only": "only on a computer with a battery",
 	"hotstring_template.reason.deferred": "planned, not available yet",
+	"hotstring_template.reason.executor_pending": "not available on Windows yet",
 	"hotstring_template.chord_legend": "Keyboard shortcut helper",
 	"hotstring_template.chord_hint": "Capture the shortcut you want to type. “mod” means Command on macOS and Ctrl elsewhere.",
 	"hotstring_template.chord_capture": "Capture a shortcut",

@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "questo sistema non conserva la cronologia degli appunti",
 	"hotstring_template.reason.laptop_only": "solo su un computer con batteria",
 	"hotstring_template.reason.deferred": "previsto, non ancora disponibile",
+	"hotstring_template.reason.executor_pending": "non ancora disponibile su Windows",
 	"hotstring_template.chord_legend": "Aiuto per le scorciatoie da tastiera",
 	"hotstring_template.chord_hint": "Cattura la scorciatoia da digitare. «mod» significa Comando su macOS e Ctrl altrove.",
 	"hotstring_template.chord_capture": "Cattura una scorciatoia",

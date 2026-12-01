@@ -179,7 +179,9 @@ var HOTSTRING_TEMPLATE_PICKER = (function () {
 		function item(kind, source, os) {
 			const family =
 				kind === 'filter' ? 'filters' : kind === 'example' ? 'examples' : source.family;
-			const available = kind === 'variable' ? source.os[os] || 'no' : 'yes';
+			// A system whose driver has no executor yet offers nothing of the language.
+			const pending = (registry.pending_executors && registry.pending_executors[os]) || null;
+			const available = pending ? 'no' : kind === 'variable' ? source.os[os] || 'no' : 'yes';
 			const example = kind === 'example' ? source.template : source.example;
 			const insert = kind === 'example' ? source.template : source.insert;
 			const shown = example;
@@ -194,7 +196,7 @@ var HOTSTRING_TEMPLATE_PICKER = (function () {
 				example: shown,
 				preview: rendered.ok ? rendered.text : null,
 				availability: available,
-				reason: kind === 'variable' ? source.reason : null,
+				reason: pending || (kind === 'variable' ? source.reason : null),
 				helpKey:
 					kind === 'variable'
 						? 'hotstring_template.var.' + source.id

@@ -1334,6 +1334,18 @@ details.tpl-panel[open] summary::before {
 	transform: rotate(90deg);
 }
 
+details.tpl-panel.tpl-disabled {
+	opacity: 0.55;
+}
+
+details.tpl-panel.tpl-disabled summary {
+	cursor: not-allowed;
+}
+
+.tpl-pending {
+	margin: 0 0 6px;
+}
+
 .tpl-body {
 	color: var(--text);
 	display: grid;

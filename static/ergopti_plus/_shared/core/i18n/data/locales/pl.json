@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "ten system nie przechowuje historii schowka",
 	"hotstring_template.reason.laptop_only": "tylko na komputerze z baterią",
 	"hotstring_template.reason.deferred": "planowane, jeszcze niedostępne",
+	"hotstring_template.reason.executor_pending": "jeszcze niedostępne w systemie Windows",
 	"hotstring_template.chord_legend": "Pomoc dla skrótów klawiszowych",
 	"hotstring_template.chord_hint": "Przechwyć skrót do wpisania. „mod” oznacza Command w macOS i Ctrl gdzie indziej.",
 	"hotstring_template.chord_capture": "Przechwyć skrót",

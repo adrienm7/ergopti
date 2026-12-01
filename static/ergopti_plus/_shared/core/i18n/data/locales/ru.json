@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "в этой системе нет истории буфера обмена",
 	"hotstring_template.reason.laptop_only": "только на компьютере с батареей",
 	"hotstring_template.reason.deferred": "запланировано, пока недоступно",
+	"hotstring_template.reason.executor_pending": "пока недоступно в Windows",
 	"hotstring_template.chord_legend": "Помощник по сочетаниям клавиш",
 	"hotstring_template.chord_hint": "Запишите нужное сочетание. «mod» — это Command в macOS и Ctrl в остальных системах.",
 	"hotstring_template.chord_capture": "Записать сочетание",

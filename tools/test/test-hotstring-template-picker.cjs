@@ -116,7 +116,8 @@ for (const id of ['windows', 'macos', 'linux']) {
 		.find((entry) => entry.id === variable.id);
 	assert.strictEqual(
 		listed.availability,
-		variable.os[id],
+		// A system whose driver has no executor offers nothing (test-hotstring-template-windows-gate).
+		(registry.pending_executors || {})[id] ? 'no' : variable.os[id],
 		`clipboard_history availability on ${id}`
 	);
 }

@@ -351,10 +351,9 @@ function updateCbDescs() {
 		: _t('editor.hotstrings.desc_case_off') ||
 			'The engine generates lowercase, Titlecase and UPPERCASE variants.';
 
-	document.getElementById('desc-template').textContent = document.getElementById('cb-template')
-		.checked
-		? _t('editor.hotstrings.desc_template_on')
-		: _t('editor.hotstrings.desc_template_off');
+	document.getElementById('desc-template').textContent = templateDescription(
+		document.getElementById('cb-template').checked
+	);
 
 	document.getElementById('desc-final').innerHTML = f
 		? _t('editor.hotstrings.desc_final_on') || 'The result will not be re-parsed as a trigger.'
@@ -1540,7 +1539,7 @@ function saveEntry(andNew) {
 
 	// A template that does not parse is refused here with its reason, as the
 	// loader refuses it: an entry saved invalid would never fire.
-	if (asTemplate) {
+	if (asTemplate && templatePendingReason() === null) {
 		const check = templateModel().validate(out, hostOs());
 		if (!check.ok) {
 			setFieldError('e-out', 'out-err', templateModel().describeRefusal(check, _t));
@@ -1867,6 +1866,48 @@ function templateModel() {
 	}
 	return tplModelCache;
 }
+
+/**
+ * The reason the template language is not offered on this host yet, or null.
+ * The registry's `pending_executors` names the systems whose driver has no
+ * operation executor: their template entries are refused at load, so the page
+ * disables the box and the panel instead of letting a user write one.
+ * @returns {string|null} A `hotstring_template.reason.*` suffix.
+ */
+function templatePendingReason() {
+	const pending = HOTSTRING_TEMPLATE_REGISTRY.pending_executors;
+	return (pending && pending[hostOs()]) || null;
+}
+
+/** The small text under the template box. */
+function templateDescription(on) {
+	const reason = templatePendingReason();
+	if (reason !== null) return _t('hotstring_template.reason.' + reason);
+	return on ? _t('editor.hotstrings.desc_template_on') : _t('editor.hotstrings.desc_template_off');
+}
+
+/**
+ * Shows the template box and the variables panel disabled, with the reason in
+ * plain words, on a host without an executor. An entry already flagged stays
+ * visible and checked: it is edited as plain text and keeps its flag on save.
+ */
+function applyTemplatePlatformGate() {
+	const reason = templatePendingReason();
+	const disabled = reason !== null;
+	const note = document.getElementById('tpl-pending');
+	note.hidden = !disabled;
+	note.textContent = disabled ? _t('hotstring_template.reason.' + reason) : '';
+	document.getElementById('cb-template').disabled = disabled;
+	const panel = document.getElementById('tpl-panel');
+	panel.inert = disabled;
+	if (disabled) {
+		panel.open = false;
+		panel.classList.add('tpl-disabled');
+	} else panel.classList.remove('tpl-disabled');
+	for (const id of ['tpl-search', 'tpl-chord-capture'])
+		document.getElementById(id).disabled = disabled;
+}
+
 let tplQuery = '';
 let tplChord = null;
 let tplCapturing = false;
@@ -1882,11 +1923,11 @@ function refreshTemplateState() {
 	const preview = document.getElementById('tpl-preview');
 	const out = document.getElementById('tpl-preview-text');
 	document.getElementById('cmd-help').hidden = on;
-	document.getElementById('desc-template').textContent = on
-		? _t('editor.hotstrings.desc_template_on')
-		: _t('editor.hotstrings.desc_template_off');
+	document.getElementById('desc-template').textContent = templateDescription(on);
 	const err = document.getElementById('out-err');
-	if (!on) {
+	// A host without a template executor keeps the flag and shows the text as
+	// written: the engine port cannot judge or preview what it cannot run.
+	if (!on || templatePendingReason() !== null) {
 		preview.hidden = true;
 		return;
 	}
@@ -1967,6 +2008,7 @@ function insertTemplateItem(entry) {
 
 /** The variable names that complete what follows a `{` in a template. */
 function templateAcMatches(partial) {
+	if (templatePendingReason() !== null) return [];
 	return HOTSTRING_TEMPLATE_REGISTRY.variables
 		.filter((variable) => variable.os[hostOs()] !== 'no' && variable.id.startsWith(partial))
 		.map((variable) => variable.id)
@@ -2125,7 +2167,12 @@ function initTemplatePanel() {
 	// The host may send its data again: rebuild the lists, wire the controls once.
 	buildTemplatePanel();
 	buildDateTokens();
-	if (tplPanelWired) return;
+	if (!tplPanelWired) wireTemplatePanel();
+	applyTemplatePlatformGate();
+}
+
+/** Wires the panel's controls, once. */
+function wireTemplatePanel() {
 	tplPanelWired = true;
 	const panel = document.getElementById('tpl-panel');
 	try {

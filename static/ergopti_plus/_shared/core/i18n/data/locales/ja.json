@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "このシステムにはクリップボード履歴がない",
 	"hotstring_template.reason.laptop_only": "バッテリー搭載のコンピューターのみ",
 	"hotstring_template.reason.deferred": "予定、まだ利用不可",
+	"hotstring_template.reason.executor_pending": "Windows ではまだ利用できません",
 	"hotstring_template.chord_legend": "キーボードショートカット補助",
 	"hotstring_template.chord_hint": "入力したいショートカットを取り込みます。「mod」は macOS では Command、それ以外では Ctrl です。",
 	"hotstring_template.chord_capture": "ショートカットを取り込む",

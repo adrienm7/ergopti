@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "מערכת זו אינה שומרת היסטוריית לוח",
 	"hotstring_template.reason.laptop_only": "רק במחשב עם סוללה",
 	"hotstring_template.reason.deferred": "מתוכנן, עדיין לא זמין",
+	"hotstring_template.reason.executor_pending": "עדיין לא זמין ב-Windows",
 	"hotstring_template.chord_legend": "עזר לקיצורי מקלדת",
 	"hotstring_template.chord_hint": "לכדו את הקיצור שברצונכם להקליד. «mod» פירושו Command ב-macOS ו-Ctrl במקומות אחרים.",
 	"hotstring_template.chord_capture": "לכידת קיצור",

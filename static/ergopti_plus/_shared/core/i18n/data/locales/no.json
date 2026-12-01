@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "systemet lagrer ingen utklippshistorikk",
 	"hotstring_template.reason.laptop_only": "bare på en datamaskin med batteri",
 	"hotstring_template.reason.deferred": "planlagt, ikke tilgjengelig ennå",
+	"hotstring_template.reason.executor_pending": "ikke tilgjengelig på Windows ennå",
 	"hotstring_template.chord_legend": "Hjelp til hurtigtaster",
 	"hotstring_template.chord_hint": "Fang opp snarveien du vil skrive. «mod» betyr Command på macOS og Ctrl ellers.",
 	"hotstring_template.chord_capture": "Fang opp en snarvei",

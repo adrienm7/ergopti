@@ -157,12 +157,14 @@ module.exports = [
 		source: 'the reasons the registry gives for a variable that is partial or unavailable',
 		keys: () =>
 			ctx.keysOf('hotstring_template.reason.', [
-				...new Set(
-					ctx
+				...new Set([
+					...ctx
 						.json(TEMPLATE_REGISTRY)
 						.variables.map((variable) => variable.reason)
-						.filter(Boolean)
-				)
+						.filter(Boolean),
+					// A system without an operation executor yet (pending_executors).
+					...Object.values(ctx.json(TEMPLATE_REGISTRY).pending_executors)
+				])
 			])
 	},
 	{

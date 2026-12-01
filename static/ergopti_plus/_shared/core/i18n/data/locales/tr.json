@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "bu sistem pano geçmişi tutmaz",
 	"hotstring_template.reason.laptop_only": "yalnızca bataryalı bilgisayarlarda",
 	"hotstring_template.reason.deferred": "planlandı, henüz yok",
+	"hotstring_template.reason.executor_pending": "Windows'ta henüz kullanılamıyor",
 	"hotstring_template.chord_legend": "Klavye kısayolu yardımcısı",
 	"hotstring_template.chord_hint": "Yazmak istediğiniz kısayolu yakalayın. “mod”, macOS'ta Command, diğerlerinde Ctrl demektir.",
 	"hotstring_template.chord_capture": "Kısayol yakala",

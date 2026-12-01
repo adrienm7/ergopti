@@ -882,6 +882,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-template-picker.cjs"],
 			"repro": "npm run test:hotstring-template-picker"
+		},
+		{
+			"id": "hotstring-template-windows-gate",
+			"ordinal": 755,
+			"name": "until Windows has a template executor, the editor disables the template box and panel with a reason, keeps a flagged entry's flag, and the AutoHotkey personal path keeps and refuses it",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-template-windows-gate.cjs"],
+			"repro": "npm run test:hotstring-template-windows-gate"
 		}
 	]
 }

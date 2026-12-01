@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "este sistema não guarda histórico da área de transferência",
 	"hotstring_template.reason.laptop_only": "apenas num computador com bateria",
 	"hotstring_template.reason.deferred": "previsto, ainda indisponível",
+	"hotstring_template.reason.executor_pending": "ainda não disponível no Windows",
 	"hotstring_template.chord_legend": "Ajuda para atalhos de teclado",
 	"hotstring_template.chord_hint": "Capture o atalho a digitar. «mod» significa Comando no macOS e Ctrl nos outros.",
 	"hotstring_template.chord_capture": "Capturar um atalho",

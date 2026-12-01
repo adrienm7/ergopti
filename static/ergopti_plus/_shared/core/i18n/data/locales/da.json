@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "systemet gemmer ingen udklipsholderhistorik",
 	"hotstring_template.reason.laptop_only": "kun på en computer med batteri",
 	"hotstring_template.reason.deferred": "planlagt, endnu ikke tilgængelig",
+	"hotstring_template.reason.executor_pending": "endnu ikke tilgængelig på Windows",
 	"hotstring_template.chord_legend": "Hjælp til tastaturgenveje",
 	"hotstring_template.chord_hint": "Optag den genvej, du vil skrive. “mod” betyder Command på macOS og Ctrl andre steder.",
 	"hotstring_template.chord_capture": "Optag en genvej",

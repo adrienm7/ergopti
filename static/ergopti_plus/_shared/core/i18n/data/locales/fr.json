@@ -1635,6 +1635,7 @@
 	"hotstring_template.reason.no_history": "ce système ne garde pas d'historique du presse-papiers",
 	"hotstring_template.reason.laptop_only": "seulement sur un ordinateur avec batterie",
 	"hotstring_template.reason.deferred": "prévu, pas encore disponible",
+	"hotstring_template.reason.executor_pending": "pas encore disponible sur Windows",
 	"hotstring_template.chord_legend": "Aide pour les raccourcis clavier",
 	"hotstring_template.chord_hint": "Capturez le raccourci à taper. « mod » veut dire Commande sur macOS et Ctrl ailleurs.",
 	"hotstring_template.chord_capture": "Capturer un raccourci",

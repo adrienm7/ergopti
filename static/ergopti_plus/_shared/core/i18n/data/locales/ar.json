@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "لا يحتفظ هذا النظام بسجل الحافظة",
 	"hotstring_template.reason.laptop_only": "فقط على حاسوب بنظام بطارية",
 	"hotstring_template.reason.deferred": "مخطط له، غير متاح بعد",
+	"hotstring_template.reason.executor_pending": "غير متاح على Windows بعد",
 	"hotstring_template.chord_legend": "مساعد اختصارات لوحة المفاتيح",
 	"hotstring_template.chord_hint": "التقط الاختصار الذي تريد كتابته. «mod» تعني Command في macOS وCtrl في غيره.",
 	"hotstring_template.chord_capture": "التقاط اختصار",

@@ -1640,6 +1640,7 @@
 	"hotstring_template.reason.no_history": "यह सिस्टम क्लिपबोर्ड इतिहास नहीं रखता",
 	"hotstring_template.reason.laptop_only": "केवल बैटरी वाले कंप्यूटर पर",
 	"hotstring_template.reason.deferred": "योजना में है, अभी उपलब्ध नहीं",
+	"hotstring_template.reason.executor_pending": "Windows पर अभी उपलब्ध नहीं है",
 	"hotstring_template.chord_legend": "कीबोर्ड शॉर्टकट सहायक",
 	"hotstring_template.chord_hint": "जो शॉर्टकट टाइप करना है उसे कैप्चर करें। “mod” का अर्थ macOS पर Command और अन्यत्र Ctrl है।",
 	"hotstring_template.chord_capture": "शॉर्टकट कैप्चर करें",

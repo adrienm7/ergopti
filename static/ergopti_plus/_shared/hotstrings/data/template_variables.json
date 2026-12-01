@@ -20,6 +20,9 @@
 		"relative_path_max_chars": 120,
 		"workflow_id_max_chars": 64
 	},
+	"pending_executors": {
+		"windows": "executor_pending"
+	},
 	"families": ["text", "time", "generators", "keys", "flow", "filters", "examples"],
 	"variables": [
 		{
