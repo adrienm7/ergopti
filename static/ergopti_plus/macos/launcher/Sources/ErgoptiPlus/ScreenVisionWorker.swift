@@ -227,12 +227,16 @@ enum ScreenVisionWorker {
 			let margin = (raw["coarse_margin"] as? NSNumber)?.doubleValue,
 			let candidates = raw["coarse_candidates"] as? Int
 		else { return nil }
+		let known = (raw["display_scales"] as? [NSNumber])?.map({ $0.doubleValue }) ?? []
 		return ScreenVisionMatchOptions(threshold: threshold, scales: scales, coarseMinPx: minPx,
-			coarseMargin: margin, coarseCandidates: candidates)
+			coarseMargin: margin, coarseCandidates: candidates, displayScales: known)
 	}
 
 	/// Finds every template of a request in a gray image; hits are in that image's pixels.
-	private static func match(_ gray: ScreenVisionGray, _ request: [String: Any]) -> ([[String: Any]], [String: String])? {
+	/// displayScale is the display scale of that image (pixels per point), nil when the caller does not know it;
+	/// a template that recorded its capture scale is then matched at their exact ratio.
+	private static func match(_ gray: ScreenVisionGray, _ request: [String: Any],
+		displayScale: Double?) -> ([[String: Any]], [String: String])? {
 		guard let options = matchOptions(request["options"] as? [String: Any]) else { return nil }
 		var hits: [[String: Any]] = []
 		var refused: [String: String] = [:]
@@ -246,6 +250,8 @@ enum ScreenVisionWorker {
 			}
 			var perTemplate = options
 			if let threshold = (template["threshold"] as? NSNumber)?.doubleValue { perTemplate.threshold = threshold }
+			perTemplate.captureScale = (template["capture_scale"] as? NSNumber)?.doubleValue
+			perTemplate.displayScale = displayScale
 			let result = ScreenVisionMatcher.find(gray, templateGray, perTemplate)
 			if let hit = result.hit {
 				hits.append(["id": id, "x": hit.x, "y": hit.y, "width": hit.width, "height": hit.height,
@@ -269,7 +275,7 @@ enum ScreenVisionWorker {
 		guard let source = request["source"] as? String, let image = readImage(source),
 			let gray = grayImage(image)
 		else { return refusal("capture_refused") }
-		guard let matched = match(gray, request) else { return refusal("invalid_request") }
+		guard let matched = match(gray, request, displayScale: nil) else { return refusal("invalid_request") }
 		return ["ok": true, "hits": matched.0, "refused": matched.1, "scale": 1]
 	}
 
@@ -337,7 +343,7 @@ enum ScreenVisionWorker {
 		let (captured, reason) = captureTarget(request)
 		guard let capture = captured else { return refusal(reason ?? "capture_refused") }
 		let (gray, matchScale) = matchImage(capture)
-		guard let matched = match(gray, request) else { return refusal("invalid_request") }
+		guard let matched = match(gray, request, displayScale: matchScale) else { return refusal("invalid_request") }
 		var answer: [String: Any] = ["ok": true, "frame": frameJSON(capture), "scale": matchScale,
 			"width": gray.width, "height": gray.height, "hits": matched.0, "refused": matched.1]
 		if let ocr = request["ocr"] as? [String: Any] {

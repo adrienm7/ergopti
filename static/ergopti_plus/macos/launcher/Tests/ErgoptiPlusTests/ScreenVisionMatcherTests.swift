@@ -61,7 +61,8 @@ final class ScreenVisionMatcherTests: XCTestCase {
 		for paste in try XCTUnwrap(recipe["pastes"] as? [[String: Any]]) {
 			let name = try XCTUnwrap(paste["template"] as? String)
 			let factor = try XCTUnwrap((paste["scale"] as? NSNumber)?.doubleValue)
-			let t = try XCTUnwrap(ScreenVisionMatcher.scale(try template(corpus, name), by: factor))
+			let t = try XCTUnwrap(ScreenVisionMatcher.scale(try template(corpus, name), by: factor,
+				known: try knownScales(corpus)))
 			let px = try XCTUnwrap(paste["x"] as? Int)
 			let py = try XCTUnwrap(paste["y"] as? Int)
 			let delta = try XCTUnwrap(paste["delta"] as? Int)
@@ -75,6 +76,11 @@ final class ScreenVisionMatcherTests: XCTestCase {
 		return image
 	}
 
+	private func knownScales(_ corpus: [String: Any]) throws -> [Double] {
+		let raw = try XCTUnwrap(corpus["options"] as? [String: Any])
+		return (try XCTUnwrap(raw["display_scales"] as? [NSNumber])).map { $0.doubleValue }
+	}
+
 	private func options(_ corpus: [String: Any], threshold: Double?,
 		overrides: [String: Any] = [:]) throws -> ScreenVisionMatchOptions {
 		var raw = try XCTUnwrap(corpus["options"] as? [String: Any])
@@ -84,7 +90,10 @@ final class ScreenVisionMatcherTests: XCTestCase {
 			scales: (raw["scales"] as! [NSNumber]).map { $0.doubleValue },
 			coarseMinPx: raw["coarse_min_px"] as! Int,
 			coarseMargin: (raw["coarse_margin"] as! NSNumber).doubleValue,
-			coarseCandidates: raw["coarse_candidates"] as! Int)
+			coarseCandidates: raw["coarse_candidates"] as! Int,
+			displayScales: (raw["display_scales"] as! [NSNumber]).map { $0.doubleValue },
+			captureScale: (raw["capture_scale"] as? NSNumber)?.doubleValue,
+			displayScale: (raw["display_scale"] as? NSNumber)?.doubleValue)
 	}
 
 	func testReplaysEveryCorpusScene() throws {
@@ -124,14 +133,17 @@ final class ScreenVisionMatcherTests: XCTestCase {
 	func testReplaysFractionalScenes() throws {
 		let corpus = try corpus()
 		let vectors = try XCTUnwrap(corpus["fractional_vectors"] as? [[String: Any]])
-		XCTAssertGreaterThanOrEqual(vectors.count, 2)
+		XCTAssertGreaterThanOrEqual(vectors.count, 10)
 		for vector in vectors {
 			let id = vector["id"] as! String
 			let image = try scene(corpus, try XCTUnwrap(vector["scene"] as? [String: Any]))
 			let t = try template(corpus, vector["template"] as! String)
 			let overrides = (vector["options"] as? [String: Any]) ?? [:]
 			let result = ScreenVisionMatcher.find(image, t, try options(corpus, threshold: nil, overrides: overrides))
-			let expect = try XCTUnwrap(vector["expect"] as? [String: Any])
+			guard let expect = vector["expect"] as? [String: Any] else {
+				XCTAssertNil(result.hit, "\(id) must not match")
+				continue
+			}
 			let hit = try XCTUnwrap(result.hit, "\(id) must match")
 			XCTAssertEqual(hit.x, expect["x"] as? Int, "\(id) x")
 			XCTAssertEqual(hit.y, expect["y"] as? Int, "\(id) y")
@@ -144,14 +156,15 @@ final class ScreenVisionMatcherTests: XCTestCase {
 	func testResizesByTheCorpusFactors() throws {
 		let corpus = try corpus()
 		let vectors = try XCTUnwrap(corpus["resize_vectors"] as? [[String: Any]])
-		XCTAssertGreaterThanOrEqual(vectors.count, 6)
+		XCTAssertGreaterThanOrEqual(vectors.count, 17)
+		let known = try knownScales(corpus)
 		for vector in vectors {
 			let id = vector["id"] as! String
 			let rows = try XCTUnwrap(vector["rows"] as? [[Int]])
 			let expect = try XCTUnwrap(vector["expect"] as? [[Int]])
 			let factor = try XCTUnwrap((vector["factor"] as? NSNumber)?.doubleValue)
 			let source = ScreenVisionGray(width: rows[0].count, height: rows.count, pixels: rows.flatMap { $0 })
-			let out = try XCTUnwrap(ScreenVisionMatcher.scale(source, by: factor), "\(id) resizes")
+			let out = try XCTUnwrap(ScreenVisionMatcher.scale(source, by: factor, known: known), "\(id) resizes")
 			XCTAssertEqual(out.width, expect[0].count, "\(id) width")
 			XCTAssertEqual(out.height, expect.count, "\(id) height")
 			XCTAssertEqual(out.pixels, expect.flatMap { $0 }, "\(id) pixels")
@@ -163,8 +176,32 @@ final class ScreenVisionMatcherTests: XCTestCase {
 			pixels: [10, 20, 30, 41, 50, 60, 70, 81, 255, 0, 1, 2, 3, 254, 5, 6])
 		XCTAssertEqual(ScreenVisionMatcher.resize(image, p: 1, q: 2), ScreenVisionMatcher.halve(image))
 		XCTAssertEqual(ScreenVisionMatcher.resize(image, p: 2, q: 1), ScreenVisionMatcher.double(image))
-		for factor in [1.1, 1.75, 0.75, 3.0] {
+		// Without the registry only the powers of two, 1.25 and 1.5 are known.
+		for factor in [1.2, 1.75, 0.75, 3.0] {
 			XCTAssertNil(ScreenVisionMatcher.scale(image, by: factor), "factor \(factor)")
+		}
+		let known: [Double] = [1, 1.25, 1.5, 1.75, 2, 2.5, 3]
+		for factor in [1.1, 1.3, 0.55, 5.0, 0.9, 1.9] {
+			XCTAssertNil(ScreenVisionMatcher.scale(image, by: factor, known: known), "factor \(factor)")
+		}
+	}
+
+	func testRatiosBetweenKnownDisplayScales() throws {
+		let corpus = try corpus()
+		let known = try knownScales(corpus)
+		let vectors = try XCTUnwrap(corpus["ratio_vectors"] as? [[String: Any]])
+		XCTAssertGreaterThanOrEqual(vectors.count, known.count * known.count + 5)
+		for vector in vectors {
+			let id = vector["id"] as! String
+			let capture = try XCTUnwrap((vector["capture_scale"] as? NSNumber)?.doubleValue)
+			let display = try XCTUnwrap((vector["display_scale"] as? NSNumber)?.doubleValue)
+			let got = ScreenVisionMatcher.ratio(capture: capture, display: display, known: known)
+			if let expect = vector["expect"] as? [Int] {
+				XCTAssertEqual(got?.p, expect[0], "\(id) p")
+				XCTAssertEqual(got?.q, expect[1], "\(id) q")
+			} else {
+				XCTAssertNil(got, "\(id) is refused")
+			}
 		}
 	}
 
