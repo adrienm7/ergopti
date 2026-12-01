@@ -1,4 +1,5 @@
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -26,7 +27,7 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 // Acquire a finite immutable template; imports below read only owned private copies.
 // These are producer inputs, never reconstructed expected cohort labels/outcomes.
 const selectedInputs = JSON.parse(fs.readFileSync(path.join(repository, inputPath), 'utf8'));
-assert.equal(Object.keys(selectedInputs.source_sha256).length, 21);
+assert.equal(Object.keys(selectedInputs.source_sha256).length, LOCALE_COUNT);
 const templateFiles = new Set([
 	...Object.keys(selectedInputs.source_sha256),
 	collectorPath,

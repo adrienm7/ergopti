@@ -35,6 +35,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -343,7 +344,10 @@ check(
 // 4. Every heading and label key resolves in every locale, and none is French
 //    outside fr.json.
 const localeFiles = fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'));
-check(localeFiles.length === 21, `expected 21 locales, found ${localeFiles.length}`);
+check(
+	localeFiles.length === LOCALE_COUNT,
+	`expected ${LOCALE_COUNT} locales, found ${localeFiles.length}`
+);
 const keys = new Set([CHORD_GROUP_KEY]);
 for (const m of Object.values(models)) {
 	for (const item of m.sgItems) if (item.kind === 'heading') keys.add(item.key);

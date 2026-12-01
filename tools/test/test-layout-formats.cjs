@@ -87,6 +87,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -1477,7 +1478,7 @@ const catalogues = fs
 	.readdirSync(LOCALES)
 	.filter((file) => /^[a-z]{2}\.json$/.test(file))
 	.map((file) => [file, JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'))]);
-check(catalogues.length === 21, `${catalogues.length} locales`);
+check(catalogues.length === LOCALE_COUNT, `${catalogues.length} locales`);
 // The writers' losses, and every kind the module declares, whether or not a file above showed it.
 [
 	'dead_key',

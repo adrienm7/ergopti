@@ -31,6 +31,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -175,7 +176,8 @@ const locales = fs
 	.readdirSync(LOCALES)
 	.filter((file) => file.endsWith('.json'))
 	.map((file) => ({ file, table: JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')) }));
-if (locales.length !== 21) errors.push(`read ${locales.length} locale file(s), expected 21.`);
+if (locales.length !== LOCALE_COUNT)
+	errors.push(`read ${locales.length} locale file(s), expected ${LOCALE_COUNT}.`);
 
 /**
  * Holds a greyed row's reason to a short head in every locale.

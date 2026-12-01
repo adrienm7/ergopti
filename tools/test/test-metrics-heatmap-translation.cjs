@@ -34,6 +34,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const p = require('path');
@@ -430,7 +431,7 @@ mediaTest(
 );
 mediaTest('all 21 existing locale catalogues translate the list without adding locale keys', () => {
 	const files = fs.readdirSync(mediaLocaleRoot).filter((file) => file.endsWith('.json'));
-	assertMedia.equal(files.length, 21);
+	assertMedia.equal(files.length, LOCALE_COUNT);
 	const f = mediaFixture();
 	f.setManifest(fixedMediaManifest());
 	f.render();

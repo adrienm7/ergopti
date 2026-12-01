@@ -30,6 +30,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -2027,7 +2028,7 @@ function assertSeparated(row, where) {
 		.readdirSync(LOCALE_DIR)
 		.filter((n) => n.endsWith('.json'))
 		.map((n) => n.slice(0, -5));
-	assert.equal(codes.length, 21, 'all 21 locales are checked');
+	assert.equal(codes.length, LOCALE_COUNT, 'every shipped locale');
 	for (const code of codes) {
 		const strings = locale(code);
 		const heading = strings['onboarding.welcome.title'];
@@ -2453,7 +2454,7 @@ function advanceToMetrics(page) {
 		locales: codes.map((name) => ({ code: name.slice(0, -5), flag: '', name }))
 	});
 	page.click('btn-next');
-	assert.equal(codes.length, 21, 'the empty-folder hint covers all 21 locales');
+	assert.equal(codes.length, LOCALE_COUNT, 'the empty-folder hint covers every shipped locale');
 	for (const name of codes) {
 		const code = name.slice(0, -5);
 		const strings = locale(code);

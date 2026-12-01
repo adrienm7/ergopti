@@ -17,6 +17,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -80,7 +81,7 @@ function validate(input) {
 		);
 
 	// 1. Unique labels per driver and locale.
-	check(Object.keys(input.locales).length === 21, 'inventory: 21 locales expected');
+	check(Object.keys(input.locales).length === LOCALE_COUNT, 'inventory: every shipped locale');
 	for (const platform of PLATFORMS) {
 		for (const [locale, strings] of Object.entries(input.locales)) {
 			const byLabel = new Map();

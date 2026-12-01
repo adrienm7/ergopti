@@ -24,6 +24,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -58,8 +59,8 @@ const RETIRED_VERBS = {
 };
 
 const files = fs.readdirSync(locales).filter((name) => name.endsWith('.json'));
-assert.equal(files.length, 21, 'the 21 locales are checked');
-assert.equal(Object.keys(RETIRED_VERBS).length, 21, 'every locale has its retired verb');
+assert.equal(files.length, LOCALE_COUNT, 'every shipped locale');
+assert.equal(Object.keys(RETIRED_VERBS).length, LOCALE_COUNT, 'every locale has its retired verb');
 
 /** The label's first word: up to its first space or colon. */
 function firstWord(label) {

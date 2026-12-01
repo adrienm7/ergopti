@@ -16,6 +16,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -88,7 +89,8 @@ const APPROVED = {
 
 const errors = [];
 const files = fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'));
-if (files.length !== 21) errors.push(`read ${files.length} locale file(s), expected 21.`);
+if (files.length !== LOCALE_COUNT)
+	errors.push(`read ${files.length} locale file(s), expected ${LOCALE_COUNT}.`);
 const tables = Object.fromEntries(
 	files.map((f) => [
 		f.replace(/\.json$/, ''),

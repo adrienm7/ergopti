@@ -27,6 +27,7 @@
 
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 const { existsSync, readFileSync, readdirSync } = require('fs');
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { resolve, dirname } = require('path');
@@ -2466,7 +2467,11 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		'the obsolete Boolean native row cannot coexist'
 	);
 	const localeNames = readdirSync(LOCALES_DIR).filter((name) => name.endsWith('.json'));
-	assert.equal(localeNames.length, 21, 'every published locale owns the new captions and refusals');
+	assert.equal(
+		localeNames.length,
+		LOCALE_COUNT,
+		'every published locale owns the new captions and refusals'
+	);
 	for (const name of localeNames) {
 		const locale = JSON.parse(readSourceFile(resolve(LOCALES_DIR, name)).replace(/^\uFEFF/, ''));
 		for (const key of [
@@ -2680,7 +2685,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			resolve(REPO_ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locale_order.json')
 		)
 	).order;
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
 		const strings = JSON.parse(
 			readSourceFile(
@@ -2764,7 +2769,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			resolve(REPO_ROOT, 'static/ergopti_plus/_shared/core/i18n/data/locale_order.json')
 		)
 	).order;
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
 		const strings = JSON.parse(
 			readSourceFile(
@@ -2975,7 +2980,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const locales = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
 		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
 		assert.equal(
@@ -3369,7 +3374,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const locales = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(corpus.caption_snapshots).sort(), [...locales].sort());
 	for (const code of locales) {
 		const actual = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
@@ -3542,7 +3547,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const locales = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	for (const code of locales) {
 		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
 		for (const rows of Object.values(corpus.declarations))
@@ -3575,7 +3580,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		platforms: ['hs'],
 		unavailable: 'hide'
 	});
-	assertAppsEmpty.equal(Object.keys(appsEmptyCorpus.captions).length, 21);
+	assertAppsEmpty.equal(Object.keys(appsEmptyCorpus.captions).length, LOCALE_COUNT);
 	for (const [locale, expected] of Object.entries(appsEmptyCorpus.captions)) {
 		const catalogue = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
 		assertAppsEmpty.equal(
@@ -3661,7 +3666,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const locales = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(corpus.captions).sort(), [...locales].sort());
 	for (const locale of locales) {
 		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
@@ -3839,7 +3844,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const locales = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(corpus.captions).sort(), [...locales].sort());
 	for (const locale of locales) {
 		const actual = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
@@ -4203,7 +4208,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const languages = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
-	assert.equal(languages.length, 21);
+	assert.equal(languages.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(expected.caption_snapshots).sort(), [...languages].sort());
 	for (const code of languages) {
 		const values = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
@@ -4332,7 +4337,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const languages = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
-	assert.equal(languages.length, 21);
+	assert.equal(languages.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(expected.captions).sort(), [...languages].sort());
 	for (const code of languages) {
 		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, code + '.json')));
@@ -4488,7 +4493,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		mutate(wrong);
 		assert.throws(() => declaration(wrong));
 	}
-	assert.equal(Object.keys(expected.captions).length, 21);
+	assert.equal(Object.keys(expected.captions).length, LOCALE_COUNT);
 	for (const [language, captions] of Object.entries(expected.captions)) {
 		const values = JSON.parse(
 			readSourceFile(path.join(shared, 'core/i18n/data/locales', language + '.json'))
@@ -6657,7 +6662,7 @@ console.log(
 	const locales = readdirSync(LOCALES_DIR)
 		.filter((file) => file.endsWith('.json'))
 		.sort();
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(
 		locales.map((file) => file.slice(0, -5)),
 		expected.locales
@@ -6769,7 +6774,7 @@ console.log(
 		return publishesMenuTemplate(nativeBody(source, constructors[section]), '.lua', section);
 	}
 	const locales = readdirSync(LOCALES_DIR).filter((file) => file.endsWith('.json'));
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	for (const [section, rows] of Object.entries(hand.frames)) {
 		assert.deepEqual(menu[section], rows, 'independent complete Agent declaration: ' + section);
 		assert.equal(actualFrame(native, section), true, 'actual Agent frame route: ' + section);
@@ -8928,7 +8933,7 @@ console.log(
 		[hand.row]
 	);
 	assert.deepEqual(hand.platform_presence, { hs: true, ahk: true, linux: true });
-	assert.equal(Object.keys(hand.captions).length, 21);
+	assert.equal(Object.keys(hand.captions).length, LOCALE_COUNT);
 	for (const [code, caption] of Object.entries(hand.captions)) {
 		assert.equal(
 			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))[
@@ -9875,7 +9880,7 @@ console.log(
 	const locales = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
 	).order;
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	assert.deepEqual(Object.keys(corpus.captions).sort(), [...locales].sort());
 	for (const locale of locales) {
 		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
@@ -10470,7 +10475,7 @@ console.log(
 	const vectors = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/layout_switching_captions.json'))
 	);
-	assert.equal(Object.keys(vectors).length, 21);
+	assert.equal(Object.keys(vectors).length, LOCALE_COUNT);
 	for (const [locale, prior] of Object.entries(vectors)) {
 		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
 		assert.equal(
@@ -10550,7 +10555,7 @@ console.log(
 				undefined,
 				name
 			);
-	assert.equal(Object.keys(corpus.expected).length, 21);
+	assert.equal(Object.keys(corpus.expected).length, LOCALE_COUNT);
 	for (const [locale, expected] of Object.entries(corpus.expected)) {
 		const strings = JSON.parse(readSourceFile(resolve(LOCALES_DIR, locale + '.json')));
 		const parts = strings['menu.layout.update_version'].split('%s');
@@ -10753,7 +10758,7 @@ console.log(
 	const frozen = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/startup_bootstrap_captions.json'))
 	);
-	assert.equal(codes.length, 21);
+	assert.equal(codes.length, LOCALE_COUNT);
 	assert.deepEqual(policy.commands.rows, [
 		{ section: 'tray_startup_suspend', id: 'suspend' },
 		{ section: 'top_level', id: 'reload' },
@@ -10960,7 +10965,7 @@ console.log(
 	const corpus = JSON.parse(
 		readSourceFile(resolve(SHARED, 'tests/corpus/menus/windows_llm_profile_parent_captions.json'))
 	);
-	assert.equal(Object.keys(corpus).length, 21);
+	assert.equal(Object.keys(corpus).length, LOCALE_COUNT);
 	for (const [language, subject] of Object.entries(corpus)) {
 		const locale = JSON.parse(
 			readSourceFile(resolve(SHARED, 'core/i18n/data/locales/' + language + '.json'))
@@ -12664,7 +12669,7 @@ console.log(
 	);
 	const nativeSources = [{ src: source }];
 	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
-	assert.equal(Object.keys(corpus.locales).length, 21);
+	assert.equal(Object.keys(corpus.locales).length, LOCALE_COUNT);
 	assert.equal(corpus.backend, 'cerebras');
 	assert.equal(corpus.backend_label, 'Cerebras');
 	assert.deepEqual(corpus.counts, [0, 2, 1234]);

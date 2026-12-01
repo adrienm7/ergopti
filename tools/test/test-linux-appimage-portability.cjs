@@ -26,6 +26,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -961,7 +962,7 @@ assert.ok(
 	'Alpine has no bash'
 );
 const preflightLocales = Preflight.readLocales();
-assert.equal(preflightLocales.length, 21, 'every shipped locale reads the refusal');
+assert.equal(preflightLocales.length, LOCALE_COUNT, 'every shipped locale reads the refusal');
 const preflight = Preflight.render(preflightLocales);
 assert.ok(
 	preflight.includes('\nergopti_glibc_required_major=2\nergopti_glibc_required_minor=35\n')

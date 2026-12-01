@@ -46,6 +46,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -530,7 +531,11 @@ for (const [name, menu] of [
 }
 const localeDirectory = path.join(ROOT, SP, '_shared/core/i18n/data/locales');
 const localeFiles = fs.readdirSync(localeDirectory).filter((name) => name.endsWith('.json'));
-assert.equal(localeFiles.length, 21, 'physical editor reasons must cover all 21 locales');
+assert.equal(
+	localeFiles.length,
+	LOCALE_COUNT,
+	'physical editor reasons must cover every shipped locale'
+);
 for (const name of localeFiles) {
 	const locale = JSON.parse(fs.readFileSync(path.join(localeDirectory, name), 'utf8'));
 	for (const key of [

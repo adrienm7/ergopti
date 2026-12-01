@@ -24,6 +24,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -107,7 +108,8 @@ const locales = fs
 	.filter((name) => name.endsWith('.json'))
 	.map((name) => name.slice(0, -'.json'.length))
 	.sort();
-if (locales.length !== 21) errors.push(`expected 21 locale catalogues, found ${locales.length}`);
+if (locales.length !== LOCALE_COUNT)
+	errors.push(`expected ${LOCALE_COUNT} locale catalogues, found ${locales.length}`);
 const missingPatterns = locales.filter((code) => !(code in READY_BY_LOCALE));
 if (missingPatterns.length > 0)
 	errors.push(`no "ready" pattern for locale(s) ${missingPatterns.join(', ')}`);

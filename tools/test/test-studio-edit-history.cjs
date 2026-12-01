@@ -30,6 +30,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -263,7 +264,7 @@ test('the buttons say what they would take back, in all 21 locales', () => {
 			JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${lang}.json`), 'utf8'))
 		])
 	);
-	assert.equal(order.length, 21);
+	assert.equal(order.length, LOCALE_COUNT);
 	const t = (key, values) =>
 		String(catalogues.en[key]).replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
 	assert.equal(

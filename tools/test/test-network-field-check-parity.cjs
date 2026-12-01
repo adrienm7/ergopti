@@ -20,6 +20,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -75,7 +76,7 @@ check('the Lua chain steps are a suffix of the full list', () => {
 check('every step has a label in every locale', () => {
 	const dir = path.join(sp, '_shared', 'core', 'i18n', 'data', 'locales');
 	const locales = fs.readdirSync(dir).filter((file) => file.endsWith('.json'));
-	assert.equal(locales.length, 21);
+	assert.equal(locales.length, LOCALE_COUNT);
 	for (const file of locales) {
 		const strings = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
 		for (const id of [...luaSteps, ...planSteps, 'internal_error']) {

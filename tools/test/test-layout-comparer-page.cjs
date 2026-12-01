@@ -36,6 +36,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -188,7 +189,7 @@ check(
 );
 check(keys.size >= MIN_KEYS, `only ${keys.size} keys found`);
 const locales = fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json'));
-check(locales.length === 21, `${locales.length} locales`);
+check(locales.length === LOCALE_COUNT, `${locales.length} locales`);
 for (const file of locales) {
 	const strings = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
 	for (const key of keys)

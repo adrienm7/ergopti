@@ -28,6 +28,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
@@ -107,7 +108,8 @@ const locales = fs
 	.readdirSync(LOCALES)
 	.filter((f) => f.endsWith('.json'))
 	.map((f) => ({ name: f, data: JSON.parse(read(path.join(LOCALES, f))) }));
-if (locales.length !== 21) errors.push(`expected 21 locale files, found ${locales.length}`);
+if (locales.length !== LOCALE_COUNT)
+	errors.push(`expected ${LOCALE_COUNT} locale files, found ${locales.length}`);
 
 const columns = { ahk: [], hs: [], linux: [] };
 const seenIds = new Set();

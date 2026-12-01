@@ -27,6 +27,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const assert = require('assert');
 const fs = require('fs');
@@ -156,7 +157,7 @@ check(
 
 check('every reason resolves in all 21 locales', () => {
 	const files = fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'));
-	assert.strictEqual(files.length, 21, `found ${files.length} locale catalogue(s)`);
+	assert.strictEqual(files.length, LOCALE_COUNT, `found ${files.length} locale catalogue(s)`);
 	for (const file of files) {
 		const catalogue = JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8'));
 		for (const d of declared) {

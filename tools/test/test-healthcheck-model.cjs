@@ -24,6 +24,7 @@
  */
 
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -258,7 +259,8 @@ for (const key of [
 // Floor: the label scan must see the whole schema
 if (labelKeys.size < 100)
 	fail(`only ${labelKeys.size} label key(s) derived from the schema, expected at least 100`);
-if (locales.size !== 21) fail(`found ${locales.size} locale catalogue(s), expected 21`);
+if (locales.size !== LOCALE_COUNT)
+	fail(`found ${locales.size} locale catalogue(s), expected ${LOCALE_COUNT}`);
 for (const key of labelKeys) {
 	for (const [code, strings] of locales) {
 		if (typeof strings[key] !== 'string' || strings[key].trim() === '')

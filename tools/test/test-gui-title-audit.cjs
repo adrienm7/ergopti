@@ -5,6 +5,7 @@
  * The mutations cover raw windows, branded wrapper inputs and translated titles.
  */
 'use strict';
+const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -18,7 +19,11 @@ const repository = path.resolve(__dirname, '../..');
 const sharedManifest = JSON.parse(fs.readFileSync(path.join(repository, titles.SOURCE), 'utf8'));
 const localeDirectory = path.join(repository, 'static/ergopti_plus/_shared/core/i18n/data/locales');
 const localeNames = fs.readdirSync(localeDirectory).filter((name) => name.endsWith('.json'));
-assert.equal(localeNames.length, 21, 'every shipped locale participates in the title policy');
+assert.equal(
+	localeNames.length,
+	LOCALE_COUNT,
+	'every shipped locale participates in the title policy'
+);
 /**
  * Lists every locale key that names a native caption: each declared app and
  * presentation title, and every key spelled as a window or dialog title.
@@ -1415,7 +1420,7 @@ try {
 		label_key: corpus.original_label_key,
 		platforms: ['hs']
 	});
-	assert.equal(Object.keys(corpus.locales).length, 21);
+	assert.equal(Object.keys(corpus.locales).length, LOCALE_COUNT);
 	for (const [code, original] of Object.entries(corpus.locales)) {
 		const values = JSON.parse(fs.readFileSync(path.join(localeDirectory, code + '.json'), 'utf8'));
 		assert.equal(values[corpus.original_title_key], original.original_page_title);
@@ -1497,7 +1502,7 @@ try {
 		title_key: 'mlx.hf_login_title',
 		platforms: ['hs']
 	});
-	assert.equal(Object.keys(original.locales).length, 21);
+	assert.equal(Object.keys(original.locales).length, LOCALE_COUNT);
 	for (const [code, expected] of Object.entries(original.locales)) {
 		const strings = JSON.parse(fs.readFileSync(path.join(localeDirectory, code + '.json'), 'utf8'));
 		assert.equal(strings['mlx.hf_login_title'], expected.original_hf_native_label);
@@ -1591,7 +1596,7 @@ try {
 		)
 	);
 	assert.deepEqual(original.suffix_cases, ['K1', 'é', '左 Ctrl']);
-	assert.equal(Object.keys(original.locales).length, 21);
+	assert.equal(Object.keys(original.locales).length, LOCALE_COUNT);
 	const projected = titles.projectPresentations(sharedManifest.apps);
 	const expected = {
 		keyboard_slot_action: {
@@ -1723,7 +1728,7 @@ try {
 		}
 	});
 	assert.equal(titles.validateNativePresentations(declared), declared);
-	assert.equal(Object.keys(original.locales).length, 21);
+	assert.equal(Object.keys(original.locales).length, LOCALE_COUNT);
 	for (const [code, expected] of Object.entries(original.locales)) {
 		const strings = JSON.parse(fs.readFileSync(path.join(localeDirectory, code + '.json'), 'utf8'));
 		for (const [id, port] of Object.entries(original.ports)) {
