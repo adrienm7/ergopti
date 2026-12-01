@@ -20,8 +20,8 @@
 local M = {}
 
 --- The modifiers the renderer can leave on macOS (`mod`, `super` and `cmd` are
---- already `cmd`), as Hammerspoon names them.
-local MODIFIERS = { ctrl = "ctrl", alt = "alt", shift = "shift", cmd = "cmd" }
+--- already `cmd`), as Hammerspoon names them (a set: the names are the values).
+local MODIFIERS = { ctrl = true, alt = true, shift = true, cmd = true }
 
 --- Printable keys the registry names by word, as the character they type.
 local PUNCTUATION = {
@@ -79,7 +79,7 @@ function M.new(vocabulary)
 		local modifiers = {}
 		for _, part in ipairs(parts) do
 			if not MODIFIERS[part] then return nil, "bad_key" end
-			modifiers[#modifiers + 1] = MODIFIERS[part]
+			modifiers[#modifiers + 1] = part
 		end
 		return { modifiers = modifiers, key = name }
 	end
