@@ -145,6 +145,9 @@ module.exports = [
 					auto_close: false,
 					default_priority: 50,
 					open_mode: 'menu',
+					// Every host states its system and the page refuses to guess it; a
+					// system with a template executor keeps the variables panel live.
+					platform: 'linux',
 					// Categories open collapsed; these two carry the fold state a
 					// click leaves, so the audit reaches the rows and their controls.
 					sections: [

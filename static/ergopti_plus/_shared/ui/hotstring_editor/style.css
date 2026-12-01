@@ -1318,7 +1318,7 @@ details.tpl-panel summary {
 	font-weight: 500;
 	gap: 4px;
 	list-style: none;
-	min-height: 24px;
+	min-height: 44px;
 }
 
 details.tpl-panel summary::-webkit-details-marker {
