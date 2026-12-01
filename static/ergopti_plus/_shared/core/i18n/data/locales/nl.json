@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Dode toets {id} verwijderen",
 	"layout_editor.dead.title": "Dode toetsen",
 	"layout_editor.context.repeat_label": "Wat de toets opnieuw typt",
+	"layout_editor.context.repeat_own_text": "Eigen teken, getypt als er niets te herhalen is",
 	"layout_editor.context.repeat_1": "Het laatst getypte teken",
 	"layout_editor.context.repeat_2": "Het teken vóór het laatste (overslaand herhalen)",
 	"layout_editor.magic.table_label": "Regeltabel",

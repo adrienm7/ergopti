@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "{id} ölü tuşunu kaldır",
 	"layout_editor.dead.title": "Ölü tuşlar",
 	"layout_editor.context.repeat_label": "Tuşun yeniden yazdığı",
+	"layout_editor.context.repeat_own_text": "Tekrarlanacak bir şey yokken yazılan kendi karakteri",
 	"layout_editor.context.repeat_1": "Son yazılan karakter",
 	"layout_editor.context.repeat_2": "Sondan bir önceki karakter (atlamalı tekrar)",
 	"layout_editor.magic.table_label": "Kural tablosu",

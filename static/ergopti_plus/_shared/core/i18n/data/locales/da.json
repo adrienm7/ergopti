@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Fjern den døde tast {id}",
 	"layout_editor.dead.title": "Døde taster",
 	"layout_editor.context.repeat_label": "Hvad tasten skriver igen",
+	"layout_editor.context.repeat_own_text": "Eget tegn, skrives når der intet er at gentage",
 	"layout_editor.context.repeat_1": "Det sidst skrevne tegn",
 	"layout_editor.context.repeat_2": "Tegnet før det sidste (spring-gentag)",
 	"layout_editor.magic.table_label": "Regeltabel",

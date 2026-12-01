@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Rimuovi il tasto morto {id}",
 	"layout_editor.dead.title": "Tasti morti",
 	"layout_editor.context.repeat_label": "Cosa riscrive il tasto",
+	"layout_editor.context.repeat_own_text": "Carattere proprio, digitato quando non c’è nulla da ripetere",
 	"layout_editor.context.repeat_1": "L’ultimo carattere digitato",
 	"layout_editor.context.repeat_2": "Il carattere prima dell’ultimo (ripetizione con salto)",
 	"layout_editor.magic.table_label": "Tabella delle regole",

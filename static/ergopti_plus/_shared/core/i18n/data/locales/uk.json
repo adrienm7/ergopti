@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Видалити мертву клавішу {id}",
 	"layout_editor.dead.title": "Мертві клавіші",
 	"layout_editor.context.repeat_label": "Що клавіша друкує знову",
+	"layout_editor.context.repeat_own_text": "Власний символ, що набирається, коли нічого повторювати",
 	"layout_editor.context.repeat_1": "Останній надрукований символ",
 	"layout_editor.context.repeat_2": "Символ перед останнім (повтор із пропуском)",
 	"layout_editor.magic.table_label": "Таблиця правил",

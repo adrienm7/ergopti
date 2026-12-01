@@ -72,7 +72,16 @@ function contextKeys(doc) {
 	const out = [];
 	for (const layer of doc.layers || [])
 		for (const [code, mapping] of Object.entries(layer.keys || {})) {
-			if (typeof mapping.repeat === 'number') out.push({ layer, code, action: { repeat: mapping.repeat } });
+			if (typeof mapping.repeat === 'number')
+				out.push({
+					layer,
+					code,
+					// A repeat key may type a text of its own where there is nothing to repeat.
+					action:
+						typeof mapping.text === 'string'
+							? { repeat: mapping.repeat, text: mapping.text }
+							: { repeat: mapping.repeat }
+				});
 			if (typeof mapping.magic === 'string')
 				out.push({
 					layer,
@@ -145,10 +154,11 @@ for (const entry of sources()) {
 			if (action.repeat !== undefined) {
 				// The last character, the one before it, nothing before any text;
 				// a character outside the basic plane whole.
-				check('', '');
+				const nothing = action.text !== undefined ? action.text : '';
+				check('', nothing);
 				check('xy', action.repeat === 1 ? 'y' : 'x');
 				check('a😀', action.repeat === 1 ? '😀' : 'a');
-				if (action.repeat === 2) check('a', '');
+				if (action.repeat === 2) check('a', nothing);
 				continue;
 			}
 			const rules = tables[action.magic].rules;

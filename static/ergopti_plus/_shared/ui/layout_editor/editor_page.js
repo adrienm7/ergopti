@@ -3377,6 +3377,15 @@ var LayoutEditorPage = (function () {
 					{ id: 'le-repeat', class: 'le-context-target' }
 				)
 			};
+			// A repeat key may also type a character of its own where there is nothing to repeat.
+			const repeatOwnText = el('input', {
+				type: 'text',
+				id: 'le-repeat-own-text',
+				class: 'le-context-target',
+				size: 4,
+				autocomplete: 'off',
+				value: mapping && mapping.repeat !== undefined && mapping.text ? mapping.text : ''
+			});
 			// The magic key's table: one the layout has, or a new one named here.
 			const tables = (doc().magic || []).map((entry) => entry.id);
 			const magicTable = el('input', {
@@ -3425,7 +3434,10 @@ var LayoutEditorPage = (function () {
 				if (kind === 'action') area.append(fields.action);
 				if (kind === 'key') area.append(fields.key, el('p', { class: 'le-checks' }, sendModifiers));
 				if (kind === 'repeat')
-					area.append(labelled('le-repeat', tl('context.repeat_label'), fields.repeat));
+					area.append(
+						labelled('le-repeat', tl('context.repeat_label'), fields.repeat),
+						labelled('le-repeat-own-text', tl('context.repeat_own_text'), repeatOwnText)
+					);
 				if (kind === 'magic') {
 					area.append(
 						labelled('le-magic-table', tl('magic.table_label'), magicTable),
@@ -3465,7 +3477,10 @@ var LayoutEditorPage = (function () {
 			);
 			function built() {
 				if (kind === 'none') return null;
-				if (kind === 'repeat') return { repeat: Number(fields.repeat.value) };
+				if (kind === 'repeat')
+					return repeatOwnText.value === ''
+						? { repeat: Number(fields.repeat.value) }
+						: { repeat: Number(fields.repeat.value), text: repeatOwnText.value };
 				// A new table name creates the table (LayoutEditorModel.setMapping).
 				if (kind === 'magic')
 					return magicOwnText.value === ''

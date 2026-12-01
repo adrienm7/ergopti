@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Tottaste {id} entfernen",
 	"layout_editor.dead.title": "Tottasten",
 	"layout_editor.context.repeat_label": "Was die Taste erneut schreibt",
+	"layout_editor.context.repeat_own_text": "Eigenes Zeichen, geschrieben wenn nichts zu wiederholen ist",
 	"layout_editor.context.repeat_1": "Das zuletzt geschriebene Zeichen",
 	"layout_editor.context.repeat_2": "Das Zeichen vor dem letzten (Überspring-Wiederholung)",
 	"layout_editor.magic.table_label": "Regeltabelle",

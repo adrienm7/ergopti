@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Удалить мёртвую клавишу {id}",
 	"layout_editor.dead.title": "Мёртвые клавиши",
 	"layout_editor.context.repeat_label": "Что клавиша печатает снова",
+	"layout_editor.context.repeat_own_text": "Собственный символ, набираемый, когда нечего повторять",
 	"layout_editor.context.repeat_1": "Последний напечатанный символ",
 	"layout_editor.context.repeat_2": "Символ перед последним (повтор с пропуском)",
 	"layout_editor.magic.table_label": "Таблица правил",

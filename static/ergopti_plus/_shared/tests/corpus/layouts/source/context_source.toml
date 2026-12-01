@@ -76,6 +76,11 @@ repeat = 1
 [layers.keys.Quote]
 magic = "sfb"
 
+# A repeat key with a character of its own: it types it where there is nothing to repeat.
+[layers.keys.KeyH]
+repeat = 1
+text = "·"
+
 # The Ergopti+ ★ key: a hotstring trigger that is also a magic key. It types
 # its own ★ where no rule of the table applies, else the rule's text.
 [layers.keys.KeyJ]

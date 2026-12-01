@@ -226,7 +226,13 @@ types the rule's text and no ★ reaches the hotstring engine, and a press that 
 rule answers types ★ as usual, which the hotstring engine then reads as its
 trigger; what a rule types is typed text like any other, so hotstrings read it
 from the buffer. A key is chosen by its position (the key panel's « Magic key of
-the layout »), and its own character by the panel's « Own character » field. The `key` form may also contain a unique `modifiers` array.
+the layout »), and its own character by the panel's « Own character » field.
+A `repeat` mapping carries a `text` the same way (`repeat = 1`, `text = "·"`):
+the key repeats the character typed `repeat` places back, and types its own text
+where there is nothing to repeat (less than that much text typed since the
+context started); the key panel's « Own character, typed when there is nothing to
+repeat » sets it. The text is typed by the key alone, so a character a repeat key
+types after a letter is the letter, never its text. The `key` form may also contain a unique `modifiers` array.
 A `text` mapping takes part in the dead keys through its **compose identity**:
 the text itself, or `compose_as` when the key answers to another rule input (the
 Ergopti+ magic key types `★` and composes as `j`). `compose = false` types the

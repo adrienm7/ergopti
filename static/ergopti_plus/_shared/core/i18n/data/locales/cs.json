@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Odebrat mrtvou klávesu {id}",
 	"layout_editor.dead.title": "Mrtvé klávesy",
 	"layout_editor.context.repeat_label": "Co klávesa napíše znovu",
+	"layout_editor.context.repeat_own_text": "Vlastní znak, který se napíše, když není co opakovat",
 	"layout_editor.context.repeat_1": "Poslední napsaný znak",
 	"layout_editor.context.repeat_2": "Znak před posledním (opakování s přeskokem)",
 	"layout_editor.magic.table_label": "Tabulka pravidel",

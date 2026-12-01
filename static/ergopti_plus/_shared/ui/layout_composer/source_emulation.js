@@ -90,7 +90,13 @@ var LayoutSourceEmulation = (function () {
 			fail(`The emulation table holds a malformed mapping at ${where}.`);
 		// A repeat key types the character typed `repeat` places back; a magic key
 		// what its table gives after the text typed before it (contextText).
-		if (value.repeat === 1 || value.repeat === 2) return { repeat: value.repeat };
+		if (value.repeat === 1 || value.repeat === 2) {
+			// With a text of its own, the key types it where there is nothing to repeat.
+			if (value.text === undefined) return { repeat: value.repeat };
+			if (typeof value.text !== 'string' || value.text === '')
+				fail(`The emulation table holds a malformed mapping at ${where}.`);
+			return { repeat: value.repeat, text: value.text };
+		}
 		if (typeof value.magic === 'string' && magic.has(value.magic)) {
 			// With a text of its own, the key types it where no rule applies.
 			if (value.text === undefined) return { magic: value.magic };
@@ -160,7 +166,8 @@ var LayoutSourceEmulation = (function () {
 		if (mapping.repeat !== undefined) {
 			const points = Array.from(before.slice(-2 * mapping.repeat));
 			const at = points.length - mapping.repeat;
-			return at >= 0 ? points[at] : '';
+			if (at >= 0) return points[at];
+			return mapping.text !== undefined ? mapping.text : '';
 		}
 		const table = model.magic.get(mapping.magic);
 		let best = null;

@@ -1,5 +1,5 @@
 {
-	"_description": "What a layout's own repeat and magic keys type after a text (docs/design/magic-and-repeat-keys.md): one source for the Studio's analysis (LAYOUT_ANALYSIS.contextOutput, tools/test/test-layout-context-keys.cjs) and the three drivers' emulation. « before » is the output text typed so far, never the keys pressed; « types » is what the key types, the empty string when it types nothing. A repeat key types the character « repeat » places back; a magic key types its table's rule whose « after » is the longest end of the text, else the table's fallback. A magic key may carry a text of its own (« text » of its action: the ★ key of Ergopti+, a hotstring trigger that is a magic key too), typed where no rule applies, instead of the table's fallback. A rule or a fallback types a text of one to context_keys.types_max characters (maintainer, 2026-11-26), the empty fallback nothing. A context holds at most two characters (_shared/layouts/data/analysis/analysis_model.json, context_keys).",
+	"_description": "What a layout's own repeat and magic keys type after a text (docs/design/magic-and-repeat-keys.md): one source for the Studio's analysis (LAYOUT_ANALYSIS.contextOutput, tools/test/test-layout-context-keys.cjs) and the three drivers' emulation. « before » is the output text typed so far, never the keys pressed; « types » is what the key types, the empty string when it types nothing. A repeat key types the character « repeat » places back; a magic key types its table's rule whose « after » is the longest end of the text, else the table's fallback. A repeat key may carry one too, typed where there is nothing to repeat. A magic key may carry a text of its own (« text » of its action: the ★ key of Ergopti+, a hotstring trigger that is a magic key too), typed where no rule applies, instead of the table's fallback. A rule or a fallback types a text of one to context_keys.types_max characters (maintainer, 2026-11-26), the empty fallback nothing. A context holds at most two characters (_shared/layouts/data/analysis/analysis_model.json, context_keys).",
 	"schema_version": 1,
 	"magic": {
 		"sfb": {
@@ -34,6 +34,10 @@
 		{ "action": { "repeat": 1 }, "before": "book", "types": "k" },
 		{ "action": { "repeat": 1 }, "before": "ça é", "types": "é" },
 		{ "action": { "repeat": 1 }, "before": "x😀", "types": "😀" },
+		{ "action": { "repeat": 1, "text": "·" }, "before": "", "types": "·" },
+		{ "action": { "repeat": 1, "text": "·" }, "before": "ab", "types": "b" },
+		{ "action": { "repeat": 2, "text": "·" }, "before": "a", "types": "·" },
+		{ "action": { "repeat": 2, "text": "·" }, "before": "😀😀a", "types": "😀" },
 		{ "action": { "repeat": 2 }, "before": "", "types": "" },
 		{ "action": { "repeat": 2 }, "before": "a", "types": "" },
 		{ "action": { "repeat": 2 }, "before": "ed", "types": "e" },

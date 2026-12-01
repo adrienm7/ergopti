@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "デッドキー {id} を削除",
 	"layout_editor.dead.title": "デッドキー",
 	"layout_editor.context.repeat_label": "キーがもう一度入力するもの",
+	"layout_editor.context.repeat_own_text": "繰り返すものがないときに入力する独自の文字",
 	"layout_editor.context.repeat_1": "最後に入力した文字",
 	"layout_editor.context.repeat_2": "最後の一つ前の文字（スキップリピート）",
 	"layout_editor.magic.table_label": "ルール表",

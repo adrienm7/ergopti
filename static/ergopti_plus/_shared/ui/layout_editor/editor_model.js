@@ -686,6 +686,7 @@ var LayoutEditorModel = (function () {
 	function kindOf(mapping) {
 		// A magic key with a text of its own (the ★ key) is a magic key first.
 		if (own(mapping, 'magic')) return 'magic';
+		if (own(mapping, 'repeat')) return 'repeat';
 		return MAPPING_KINDS.find((kind) => own(mapping, kind));
 	}
 

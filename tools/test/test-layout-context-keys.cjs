@@ -491,6 +491,7 @@ for (const label of Object.values(
 			JSON.stringify({
 				IntlBackslash: [{ repeat: 1 }, { repeat: 2 }, null, null],
 				Quote: [{ magic: 'sfb' }, null, null, null],
+				KeyH: [{ repeat: 1, text: '\u00b7' }, null, null, null],
 				KeyJ: [{ magic: 'sfb', text: '★' }, null, null, null]
 			}) && found.magic.sfb.rules.length === 4,
 		`source: the context read from context_source.toml is ${JSON.stringify(found)}`
@@ -506,6 +507,38 @@ for (const label of Object.values(
 	check(
 		F.contextFromSource(Source.read(fs.readFileSync(NEO_PATH, 'utf8')), { rows: {} }) === null,
 		'source: a source without repeat or magic keys gains a context'
+	);
+}
+
+// A repeat key may type a character of its own where there is nothing to repeat
+// (maintainer, 2026-11-26): the character is typed through the key, the repeat
+// needs no cell, and that character starts nothing but a line (nothing before it).
+{
+	const dot = copy(qwerty);
+	dot.id = 'qwerty_dot';
+	dot.rows.KeyH = [null, null, null, null];
+	dot.context = { KeyH: [{ repeat: 1, text: '\u00b7' }, null, null, null] };
+	check(
+		E.contextOutput(dot.context.KeyH[0], {}, '') === '\u00b7' &&
+			E.contextOutput(dot.context.KeyH[0], {}, 'ab') === 'b',
+		'repeat with a text: the text where there is nothing to repeat, else the last character'
+	);
+	let refused = false;
+	try {
+		const bad = copy(dot);
+		bad.context.KeyH[0] = { repeat: 1, text: '' };
+		E.layoutFromRows(bad);
+	} catch {
+		refused = true;
+	}
+	check(refused, 'repeat with a text: an empty text is accepted');
+	// The dot starts each line, where there is nothing to repeat: typed by the key.
+	const onlyDots = E.measure(dot, E.ngramsFromText('\u00b7ab\n\u00b7cd\n'.repeat(8)), {
+		keyboard: 'iso'
+	});
+	check(
+		near(onlyDots.metrics.unsupported, 0),
+		`repeat with a text: the character is not typed (${onlyDots.metrics.unsupported} % unsupported)`
 	);
 }
 

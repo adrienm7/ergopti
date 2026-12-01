@@ -2549,7 +2549,7 @@ var LAYOUT_FORMATS = (function () {
 				const mapping = layer && (layer.keys || {})[code];
 				if (!mapping) return NONE;
 				// A magic key's own text is a context action, not a cell (contextFromSource).
-				if (typeof mapping.magic === 'string') return NONE;
+				if (typeof mapping.magic === 'string' || typeof mapping.repeat === 'number') return NONE;
 				if (typeof mapping.text === 'string') return mapping.text === '' ? NONE : mapping.text;
 				if (typeof mapping.dead_key === 'string') return { dead: mapping.dead_key };
 				return NONE;
@@ -2616,7 +2616,9 @@ var LAYOUT_FORMATS = (function () {
 			for (const [code, mapping] of Object.entries(layer.keys || {})) {
 				const action =
 					typeof mapping.repeat === 'number'
-						? { repeat: mapping.repeat }
+						? typeof mapping.text === 'string'
+							? { repeat: mapping.repeat, text: mapping.text }
+							: { repeat: mapping.repeat }
 						: typeof mapping.magic === 'string'
 							? typeof mapping.text === 'string'
 								? { magic: mapping.magic, text: mapping.text }
@@ -2666,7 +2668,7 @@ var LAYOUT_FORMATS = (function () {
 			keys.filter((code) => hand(code) === side).concat(keys.filter((code) => hand(code) !== side));
 		const cellOf = (mapping) => {
 			if (!mapping) return NONE;
-			if (typeof mapping.magic === 'string') return NONE;
+			if (typeof mapping.magic === 'string' || typeof mapping.repeat === 'number') return NONE;
 			if (typeof mapping.text === 'string') return mapping.text === '' ? NONE : mapping.text;
 			if (typeof mapping.dead_key === 'string') return { dead: mapping.dead_key };
 			return NONE;

@@ -165,6 +165,8 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.click('#le-board [data-code="IntlBackslash"]');
 	await page.selectOption('#le-kind', 'repeat');
 	await page.selectOption('#le-repeat', '2');
+	// A character of its own, typed where there is nothing to repeat.
+	await page.fill('#le-repeat-own-text', '\u00b7');
 	await page.click('#le-apply');
 	assert.equal(await legend(page, 'IntlBackslash'), labels.repeat_2);
 	assert.equal(await page.inputValue('#le-repeat'), '2', 'the panel shows the key it placed');
@@ -224,7 +226,7 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	const source = JSON.parse(JSON.stringify(parseToml(saved.text)));
 	const base = source.layers.find((layer) => layer.id === 'base');
 	assert.deepEqual(base.keys.KeyL, { magic: 'sfb', text: '\u2605' });
-	assert.deepEqual(base.keys.IntlBackslash, { repeat: 2 });
+	assert.deepEqual(base.keys.IntlBackslash, { repeat: 2, text: '\u00b7' });
 	assert.deepEqual(source.magic, [
 		{
 			id: 'sfb',

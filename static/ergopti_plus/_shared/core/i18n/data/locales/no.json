@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Fjern den døde tasten {id}",
 	"layout_editor.dead.title": "Døde taster",
 	"layout_editor.context.repeat_label": "Hva tasten skriver igjen",
+	"layout_editor.context.repeat_own_text": "Eget tegn, skrives når det ikke er noe å gjenta",
 	"layout_editor.context.repeat_1": "Det sist skrevne tegnet",
 	"layout_editor.context.repeat_2": "Tegnet før det siste (hopp-gjenta)",
 	"layout_editor.magic.table_label": "Regeltabell",

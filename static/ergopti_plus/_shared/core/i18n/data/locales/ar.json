@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "إزالة المفتاح الميت {id}",
 	"layout_editor.dead.title": "المفاتيح الميتة",
 	"layout_editor.context.repeat_label": "ما تكتبه المفتاح مجددًا",
+	"layout_editor.context.repeat_own_text": "حرفه الخاص، يُكتب عندما لا يوجد ما يُكرَّر",
 	"layout_editor.context.repeat_1": "آخر حرف مكتوب",
 	"layout_editor.context.repeat_2": "الحرف الذي قبل الأخير (تكرار مع تخطٍّ)",
 	"layout_editor.magic.table_label": "جدول القواعد",

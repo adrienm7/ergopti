@@ -138,7 +138,7 @@ function M.register(helpers, shared)
 			for _, vector in ipairs(magic_vectors.vectors) do
 				local mapping = vector.action.magic ~= nil
 					and { magic = vector.action.magic, text = vector.action.text }
-					or { ["repeat"] = vector.action["repeat"] }
+					or { ["repeat"] = vector.action["repeat"], text = vector.action.text }
 				helpers.assert_eq(Engine.context_text(magic_vectors.magic, mapping, vector.before), vector.types,
 					canonical(vector.action) .. " after " .. vector.before)
 				checked = checked + 1
@@ -201,6 +201,30 @@ function M.register(helpers, shared)
 			}) do
 				helpers.assert_true(not pcall(Engine.compile, mutated(change)), label .. " is refused")
 			end
+		end)
+
+		helpers.it("holds a magic table to the declared bound on a typed text", function()
+			local context_vectors = Json.decode(read_all(shared(corpus .. "context_vectors.json")))
+			local function table_()
+				return Json.decode(read_all(shared(corpus .. context_vectors.table))).linux
+			end
+			local bound = table_().magic_types_max
+			helpers.assert_true(type(bound) == "number" and bound >= 1, "the table declares its bound")
+			local missing = table_()
+			missing.magic_types_max = nil
+			helpers.assert_true(not pcall(Engine.compile, missing), "a table without its bound is refused")
+			local long = table_()
+			long.magic.sfb.rules[1].types = string.rep("x", bound + 1)
+			helpers.assert_true(not pcall(Engine.compile, long), "a rule over the bound is refused")
+			local long_fallback = table_()
+			long_fallback.magic.sfb.fallback = string.rep("x", bound + 1)
+			helpers.assert_true(not pcall(Engine.compile, long_fallback), "a fallback over the bound is refused")
+			local phrase = table_()
+			phrase.magic.sfb.rules[1].types = string.rep("x", bound)
+			helpers.assert_true(pcall(Engine.compile, phrase), "a rule at the bound is kept")
+			local empty = table_()
+			empty.layers[1].keys.KeyH.text = ""
+			helpers.assert_true(not pcall(Engine.compile, empty), "an own text that is empty is refused")
 		end)
 
 		helpers.it("matches selectors by family, never across sides", function()

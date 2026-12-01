@@ -22,6 +22,10 @@
 					"Quote": {
 						"magic": "sfb"
 					},
+					"KeyH": {
+						"text": "·",
+						"repeat": 1
+					},
 					"KeyJ": {
 						"text": "★",
 						"magic": "sfb"
@@ -98,6 +102,10 @@
 					"Quote": {
 						"magic": "sfb"
 					},
+					"KeyH": {
+						"text": "·",
+						"repeat": 1
+					},
 					"KeyJ": {
 						"text": "★",
 						"magic": "sfb"
@@ -173,6 +181,10 @@
 					},
 					"Quote": {
 						"magic": "sfb"
+					},
+					"KeyH": {
+						"text": "·",
+						"repeat": 1
 					},
 					"KeyJ": {
 						"text": "★",

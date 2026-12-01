@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Remove the dead key {id}",
 	"layout_editor.dead.title": "Dead keys",
 	"layout_editor.context.repeat_label": "What the key types again",
+	"layout_editor.context.repeat_own_text": "Own character, typed when there is nothing to repeat",
 	"layout_editor.context.repeat_1": "The last character typed",
 	"layout_editor.context.repeat_2": "The character before the last one (skip-repeat)",
 	"layout_editor.magic.table_label": "Table of rules",

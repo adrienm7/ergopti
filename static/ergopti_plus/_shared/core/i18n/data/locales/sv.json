@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Ta bort den döda tangenten {id}",
 	"layout_editor.dead.title": "Döda tangenter",
 	"layout_editor.context.repeat_label": "Vad tangenten skriver igen",
+	"layout_editor.context.repeat_own_text": "Eget tecken, skrivs när det inte finns något att upprepa",
 	"layout_editor.context.repeat_1": "Det senast skrivna tecknet",
 	"layout_editor.context.repeat_2": "Tecknet före det sista (hoppa-upprepa)",
 	"layout_editor.magic.table_label": "Regeltabell",

@@ -133,6 +133,15 @@ its trigger, exactly as for a plain ★ key. The analysis carries both roles on 
 context cannot be typed by that key, as on the keyboard, and shows as unsupported
 unless another key types it.
 
+A repeat or skip-repeat key may carry a text of its own in the same way
+(`{repeat = 1, text = "·"}`): it types it where there is nothing to repeat (no
+character that far back), else the character typed `repeat` places back. The
+key is defined by its position or by its character in the key panel, in the source
+(`repeat` or `magic` with a `text`), the three emulation engines (the JS and Lua
+engines run in the tests, the AutoHotkey one is edited and unrun:
+`_SrcEmu_MappingOf` and `SourceEmulation_ContextText`) and the analysis (`contextOutput`
+gives the text where there is nothing to repeat).
+
 ## Importers
 
 Each analyser's licence was checked on 2026-11-25 (Paris time) before reading

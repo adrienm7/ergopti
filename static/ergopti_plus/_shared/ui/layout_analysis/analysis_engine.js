@@ -743,7 +743,10 @@ var LAYOUT_ANALYSIS = (function () {
 			row.forEach((action, level) => {
 				if (action === null) return;
 				// A magic key may carry a text of its own, typed where no rule applies.
-				const own = isMap(action) && typeof action.magic === 'string' && action.text !== undefined;
+				const own =
+					isMap(action) &&
+					(typeof action.magic === 'string' || action.repeat !== undefined) &&
+					action.text !== undefined;
 				if (!isMap(action) || Object.keys(action).length !== (own ? 2 : 1))
 					fail(`context.${code} has an invalid action`);
 				if (own && !typedText(action.text)) fail(`context.${code} has an invalid text`);
@@ -794,7 +797,9 @@ var LAYOUT_ANALYSIS = (function () {
 		if (action.repeat !== undefined) {
 			const points = codePoints(before.slice(-2 * action.repeat));
 			const at = points.length - action.repeat;
-			return at >= 0 ? points[at] : '';
+			if (at >= 0) return points[at];
+			// A repeat key with a text of its own types it where there is nothing to repeat.
+			return action.text !== undefined ? action.text : '';
 		}
 		const table = magic[action.magic];
 		let best = null;

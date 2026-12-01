@@ -156,8 +156,14 @@ SourceEmulation_SelectorMatches(Selector, Pressed) {
 _SrcEmu_MappingOf(Value, Where, DeadKeys, MagicTables) {
 	if Value is Map {
 		Depth := Value.Get("repeat", 0)
-		if (Depth is Integer) && (Depth == 1 || Depth == 2)
-			return Map("repeat", Depth)
+		if (Depth is Integer) && (Depth == 1 || Depth == 2) {
+			; With a text of its own, the key types it where there is nothing to repeat.
+			if !Value.Has("text")
+				return Map("repeat", Depth)
+			if !(Value["text"] is String) || Value["text"] == ""
+				throw Error("The emulation table holds a malformed mapping at " . Where . ".")
+			return Map("repeat", Depth, "text", Value["text"])
+		}
 		if (Value.Get("magic", 0) is String) && MagicTables.Has(Value["magic"]) {
 			; With a text of its own, the key types it where no rule applies.
 			if !Value.Has("text")
@@ -275,7 +281,7 @@ SourceEmulation_ContextText(MagicTables, Mapping, Before) {
 		Loop Mapping["repeat"] {
 			At -= 1
 			if At < 1
-				return ""
+				return Mapping.Has("text") ? Mapping["text"] : ""
 			Width := 1
 			Unit := Ord(SubStr(Before, At, 1))
 			; Ord reads a whole pair at its high half: a low half steps back onto it.

@@ -120,7 +120,14 @@ end
 --- the table's magic tables (none given: no magic key is admitted).
 local function mapping_of(value, where, dead_keys, magic)
 	if type(value) ~= "table" then error("The emulation table holds a malformed mapping at " .. where .. ".") end
-	if value["repeat"] == 1 or value["repeat"] == 2 then return { ["repeat"] = value["repeat"] } end
+	if value["repeat"] == 1 or value["repeat"] == 2 then
+		-- With a text of its own, the key types it where there is nothing to repeat.
+		if value.text == nil then return { ["repeat"] = value["repeat"] } end
+		if type(value.text) ~= "string" or value.text == "" then
+			error("The emulation table holds a malformed mapping at " .. where .. ".")
+		end
+		return { ["repeat"] = value["repeat"], text = value.text }
+	end
 	if type(value.magic) == "string" and magic ~= nil and magic[value.magic] ~= nil then
 		-- With a text of its own, the key types it where no rule applies.
 		if value.text == nil then return { magic = value.magic } end
@@ -207,7 +214,7 @@ function M.context_text(magic, mapping, before)
 	if mapping["repeat"] ~= nil then
 		local points = {}
 		for point in before:sub(-4 * mapping["repeat"]):gmatch(CODE_POINT) do points[#points + 1] = point end
-		return points[#points - mapping["repeat"] + 1] or ""
+		return points[#points - mapping["repeat"] + 1] or mapping.text or ""
 	end
 	local table_ = magic[mapping.magic]
 	local best = nil

@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Retirer la touche morte {id}",
 	"layout_editor.dead.title": "Touches mortes",
 	"layout_editor.context.repeat_label": "Ce que la touche retape",
+	"layout_editor.context.repeat_own_text": "Caractère propre, tapé quand il n’y a rien à répéter",
 	"layout_editor.context.repeat_1": "Le dernier caractère tapé",
 	"layout_editor.context.repeat_2": "Le caractère avant le dernier (répétition avec saut)",
 	"layout_editor.magic.table_label": "Table de règles",

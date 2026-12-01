@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "הסרת המקש המת {id}",
 	"layout_editor.dead.title": "מקשים מתים",
 	"layout_editor.context.repeat_label": "מה המקש מקליד שוב",
+	"layout_editor.context.repeat_own_text": "תו משלו, שמוקלד כשאין מה לחזור עליו",
 	"layout_editor.context.repeat_1": "התו האחרון שהוקלד",
 	"layout_editor.context.repeat_2": "התו שלפני האחרון (חזרה בדילוג)",
 	"layout_editor.magic.table_label": "טבלת כללים",

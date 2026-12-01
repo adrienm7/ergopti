@@ -143,6 +143,27 @@
 			]
 		},
 		{
+			"name": "a repeat key with a text of its own types it where there is nothing to repeat",
+			"steps": [
+				{
+					"press": "KeyH",
+					"held": [],
+					"at": 0,
+					"before": "",
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "·" }]
+				},
+				{
+					"press": "KeyH",
+					"held": [],
+					"at": 10,
+					"before": "ab",
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "b" }]
+				}
+			]
+		},
+		{
 			"name": "a native letter is left to the layout",
 			"steps": [
 				{ "press": "KeyE", "held": [], "at": 0, "before": "", "consumed": false, "actions": [] },

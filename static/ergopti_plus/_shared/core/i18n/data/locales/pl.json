@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Usuń klawisz martwy {id}",
 	"layout_editor.dead.title": "Klawisze martwe",
 	"layout_editor.context.repeat_label": "Co klawisz pisze ponownie",
+	"layout_editor.context.repeat_own_text": "Własny znak, wpisywany gdy nie ma czego powtórzyć",
 	"layout_editor.context.repeat_1": "Ostatni wpisany znak",
 	"layout_editor.context.repeat_2": "Znak przed ostatnim (powtórzenie z pominięciem)",
 	"layout_editor.magic.table_label": "Tabela reguł",

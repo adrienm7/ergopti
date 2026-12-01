@@ -894,6 +894,7 @@
 	"layout_editor.dead.remove": "Quitar la tecla muerta {id}",
 	"layout_editor.dead.title": "Teclas muertas",
 	"layout_editor.context.repeat_label": "Lo que la tecla vuelve a escribir",
+	"layout_editor.context.repeat_own_text": "Carácter propio, escrito cuando no hay nada que repetir",
 	"layout_editor.context.repeat_1": "El último carácter escrito",
 	"layout_editor.context.repeat_2": "El carácter anterior al último (repetición con salto)",
 	"layout_editor.magic.table_label": "Tabla de reglas",

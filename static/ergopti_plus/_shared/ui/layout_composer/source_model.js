@@ -215,9 +215,13 @@ var LayoutSource = (function () {
 		);
 		// A magic key may also type a character of its own, where no rule applies
 		// (the ★ key of Ergopti+, a hotstring trigger): `magic` with `text`.
-		const magicOverText = kinds.length === 2 && kinds.includes('magic') && kinds.includes('text');
-		requireValue(kinds.length === 1 || magicOverText, path);
-		if (magicOverText) requireValue(value.text !== '', `${path}.text`);
+		// A repeat key likewise types its text where there is nothing to repeat.
+		const overText =
+			kinds.length === 2 &&
+			kinds.includes('text') &&
+			(kinds.includes('magic') || kinds.includes('repeat'));
+		requireValue(kinds.length === 1 || overText, path);
+		if (overText) requireValue(value.text !== '', `${path}.text`);
 		// A repeat key types the character typed `repeat` places back.
 		if (own(value, 'repeat'))
 			requireValue(CONTEXT_KEYS.repeat_depths.includes(value.repeat), `${path}.repeat`);
