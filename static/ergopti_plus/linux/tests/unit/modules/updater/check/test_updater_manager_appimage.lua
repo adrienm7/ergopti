@@ -126,7 +126,7 @@ helpers.describe("updater (linux): the AppImage download and install through the
 		with_installation(APPIMAGE, function()
 			helpers.assert_true(M._process_release_response(body("v4.0.0", APPIMAGE_ASSETS), "main"))
 			local release = M.get_cached_release()
-			local staged = { path = "/home/user/Apps/.stage.part", tag = "v4.0.0" }
+			local staged = { path = "/home/user/Apps/.stage.part", tag = "v4.0.0", target = { path = IMAGE } }
 			local flow = fake_flow({ staged = staged })
 			M._appimage_flow = flow
 			local got = {}
@@ -143,7 +143,7 @@ helpers.describe("updater (linux): the AppImage download and install through the
 			helpers.assert_eq(installed.ok, true)
 			helpers.assert_eq(flow.calls[#flow.calls], "commit " .. staged.path)
 			helpers.assert_eq(M.installed_launcher(), IMAGE, "the restart runs the file the user owns")
-			helpers.assert_nil(M.installed_root(), "an AppImage has no tree whose .old a watcher restores")
+			helpers.assert_eq(M.installed_root(), IMAGE, "the restart watcher restores <file>.old on a failed start")
 			helpers.assert_eq(M.get_state(), "idle")
 		end)
 	end)
@@ -152,7 +152,7 @@ helpers.describe("updater (linux): the AppImage download and install through the
 		with_installation(APPIMAGE, function()
 			M._process_release_response(body("v4.0.0", APPIMAGE_ASSETS), "main")
 			local release = M.get_cached_release()
-			local staged = { path = "/home/user/Apps/.stage.part", tag = "v4.0.0" }
+			local staged = { path = "/home/user/Apps/.stage.part", tag = "v4.0.0", target = { path = IMAGE } }
 			M._appimage_flow = fake_flow({ staged = staged, installed = false, detail = "rename refused" })
 			M.download_update(release.download_url, function() end)
 			local installed = {}
@@ -182,7 +182,7 @@ helpers.describe("updater (linux): the AppImage download and install through the
 		with_installation(APPIMAGE, function()
 			M._process_release_response(body("v4.0.0", APPIMAGE_ASSETS), "main")
 			local release = M.get_cached_release()
-			local staged = { path = "/home/user/Apps/.stage.part", tag = "v4.0.0" }
+			local staged = { path = "/home/user/Apps/.stage.part", tag = "v4.0.0", target = { path = IMAGE } }
 			M._appimage_flow = fake_flow({ staged = staged })
 			M.download_update(release.download_url, function() end)
 			helpers.assert_eq(M.install_update_async("/home/user/Apps/other.part", function() end, function() return true end), false)
@@ -195,7 +195,7 @@ helpers.describe("updater (linux): the AppImage download and install through the
 		with_installation(APPIMAGE, function()
 			M._process_release_response(body("v4.0.0", APPIMAGE_ASSETS), "main")
 			local release = M.get_cached_release()
-			local staged = { path = "/home/user/Apps/.stage.part", tag = "v4.0.0" }
+			local staged = { path = "/home/user/Apps/.stage.part", tag = "v4.0.0", target = { path = IMAGE } }
 			local flow = fake_flow({ staged = staged })
 			M._appimage_flow = flow
 			M.download_update(release.download_url, function() end)

@@ -1745,6 +1745,7 @@ local function get_appimage_flow()
 			hash_ms = archive_phase_ms("hash") },
 		max_download_bytes = MAX_DOWNLOAD_BYTES,
 		max_checksum_bytes = MAX_CHECKSUM_BODY_BYTES,
+		timer = Timer and Timer.HAS_ASYNC == true and Timer or nil,
 		pid = require("modules.updater.restarter").own_pid() or 0,
 		logger = Logger,
 		tag = LOG,
@@ -1763,7 +1764,7 @@ end
 
 --- Downloads and verifies the release's AppImage beside the file it replaces.
 --- @return boolean Whether the transfer was dispatched.
-local function start_appimage_download(release, download_url, callback, failure_state)
+local function start_appimage_download(release, download_url, callback, failure_state, on_progress)
 	if _appimage_running or native_transfer or native_install or native_channel_intent then return false end
 	local selected = release_snapshot(release)
 	if not selected or selected.download_url ~= download_url then return false end
@@ -1780,7 +1781,7 @@ local function start_appimage_download(release, download_url, callback, failure_
 		else
 			publish_download(callback, nil, err, stage, selected, failure_state)
 		end
-	end)
+	end, on_progress)
 	return started == true
 end
 
@@ -1800,11 +1801,13 @@ local function install_appimage(path, tag, callback, admission)
 	end
 	_state = "installing"
 	local function swap()
+		Logger.start(LOG, "Replacing the AppImage %s with %s…", staged.target.path, staged.tag)
 		local installed, detail = get_appimage_flow().commit(staged)
 		_appimage_staged = nil
 		if installed then
 			_verified_archive, _verified_release = nil, nil
-			_installed_launcher, _installed_root, _state = context.launcher, nil, "idle"
+			-- The restart watcher puts <file>.old back when the new file never reports a start.
+			_installed_launcher, _installed_root, _state = context.launcher, staged.target.path, "idle"
 		else
 			_verified_archive, _verified_release, _state = nil, nil, _cached_release and "available" or "idle"
 			Logger.error(LOG, "AppImage replacement failed: %s.", tostring(detail))
@@ -2026,7 +2029,7 @@ end
 local function start_download(release, download_url, callback, failure_state, execution, on_progress)
  if on_progress ~= nil and type(on_progress) ~= "function" then return false end
  if M.installation_kind() == "appimage" then
-  return start_appimage_download(release, download_url, callback, failure_state)
+  return start_appimage_download(release, download_url, callback, failure_state, on_progress)
  end
  return start_native_download(release, download_url, callback, failure_state, execution, on_progress)
 end

@@ -162,6 +162,60 @@ helpers.describe("updated daemon start watch (linux-update-successor-ready)", fu
 		cleanup(s)
 	end)
 
+	--- An AppImage scenario: the root is one executable file (the stand-in "AppImage") whose
+	--- previous version is its <file>.old hard link, as appimage_update.commit leaves it.
+	local function image_scenario()
+		local s = scenario({ reporter = false })
+		os.execute("rm -rf " .. quote(s.root) .. " " .. quote(s.root .. ".old"))
+		return s
+	end
+	local function install_image(s, report_new)
+		-- The old image: reports nothing, records a run. The new one: the given behaviour.
+		local old = launcher(s, "self")
+		os.execute("mv " .. quote(old) .. " " .. quote(s.root .. ".old.src") .. " && ln " .. quote(s.root .. ".old.src") .. " " .. quote(s.root .. ".old"))
+		os.execute("rm -f " .. quote(s.root .. ".old.src"))
+		write(s.root, "#!/bin/sh\necho run >> " .. quote(s.runs) .. "\necho new-image > " .. quote(s.dir .. "/which") .. "\n"
+			.. (report_new and 'if [ -n "$ERGOPTI_UPDATER_BOOT_READY" ]; then echo $$ > "$ERGOPTI_UPDATER_BOOT_READY.tmp"; mv "$ERGOPTI_UPDATER_BOOT_READY.tmp" "$ERGOPTI_UPDATER_BOOT_READY"; fi\nexec sleep 3\n' or ""))
+		assert(os.execute("chmod +x " .. quote(s.root)))
+	end
+
+	helpers.it("(appimage-restart-watch) keeps a new AppImage that reports a healthy start", function()
+		local s = image_scenario()
+		install_image(s, true)
+		helpers.assert_true(watch("relay", s, { s.root }), tostring(read(s.log)))
+		helpers.assert_eq(read(s.dir .. "/which"), "new-image\n", "the new file ran")
+		helpers.assert_true((read(s.root) or ""):find("new-image", 1, true) ~= nil, "the new file stays in place")
+		helpers.assert_true(read(s.root .. ".old") ~= nil, "the previous file stays as the backup")
+		helpers.assert_contains(read(s.log) or "", "reported a healthy start")
+		cleanup(s)
+	end)
+
+	helpers.it("(appimage-restart-watch) puts <file>.old back and starts it when the new AppImage never reports", function()
+		local s = image_scenario()
+		install_image(s, false)
+		watch("relay", s, { s.root })
+		helpers.assert_true((read(s.root) or ""):find("new-image", 1, true) == nil, "the previous AppImage is back at the user's path")
+		helpers.assert_nil(read(s.root .. ".old"), "the backup became the file again")
+		local log = read(s.log) or ""
+		local failed = log:match("the new one is at (%S+)%.\n")
+		helpers.assert_true(failed ~= nil, log)
+		helpers.assert_true((read(failed) or ""):find("new-image", 1, true) ~= nil, "the failed file is kept aside")
+		helpers.assert_eq(runs(s), 2, "the new file, then the previous one in its place")
+		cleanup(s)
+	end)
+
+	helpers.it("(appimage-restart-watch) the daemon relaunches $APPIMAGE under the watcher", function()
+		local image = "/home/user/Apps/ErgoptiPlus-x86_64.AppImage"
+		local ran = {}
+		local how = Restarter.restart({ wrapper = image, args = { "--tray" }, cgroup = "0::/user.slice/session-2.scope\n",
+			successor = { root = image, log = "/tmp/watch.log" }, run = function(cmd) ran[#ran + 1] = cmd; return true end })
+		helpers.assert_eq(how, "relay")
+		helpers.assert_eq(#ran, 1, table.concat(ran, "\n"))
+		helpers.assert_contains(ran[1], "update-watch relay", "the relaunch is watched")
+		helpers.assert_contains(ran[1], image, "the relaunched file is the AppImage itself")
+		helpers.assert_contains(ran[1], "ergopti-boot-ready", "the watcher hands the new file its boot token")
+	end)
+
 	helpers.it("(update-successor-watch) under systemd, stops the unit, restores and starts it again", function()
 		local s = scenario({})
 		local calls = s.dir .. "/systemctl.calls"

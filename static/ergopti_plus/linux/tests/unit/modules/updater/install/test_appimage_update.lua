@@ -126,6 +126,9 @@ local function build(opts)
 		if opts.signature_refused then return false, "update signature refused: mismatch" end
 		return true
 	end }
+	state.timer = { ticks = {}, cancelled = {} }
+	function state.timer.every(_, fn) state.timer.ticks[#state.timer.ticks + 1] = fn; return #state.timer.ticks end
+	function state.timer.cancel(handle) state.timer.cancelled[handle] = true end
 	local updater = AppImageUpdate.new({
 		http = http, digest = digest, gate = gate, fs = fs, logger = silent,
 		parse_checksum = function(body)
@@ -134,7 +137,7 @@ local function build(opts)
 		end,
 		asset_name = "ErgoptiPlus-x86_64.AppImage", owner = "updater.appimage", headers = {},
 		timeouts = { checksum_ms = 1, download_ms = 1, hash_ms = 1 }, max_download_bytes = 1048576,
-		pid = 4242,
+		pid = 4242, timer = state.timer,
 	})
 	state.release = { tag = "v9", download_url = DOWNLOAD_URL, checksum_url = CHECKSUM_URL,
 		signature_url = opts.no_signature and nil or SIGNATURE_URL }
@@ -374,5 +377,28 @@ helpers.describe("updater (linux): cancelling an AppImage download", function()
 		helpers.assert_nil(result.called)
 		local again = stage(updater, state)
 		helpers.assert_true(again.started, "a cancelled staging frees the updater")
+	end)
+end)
+
+helpers.describe("updater (linux): the AppImage download progress", function()
+	helpers.it("(appimage-update-progress) reports the bytes written so far and stops its timer when the download ends", function()
+		local updater, state = build({ hold_download = true })
+		local seen = {}
+		updater.stage(state.release, IMAGE, function() end, function(bytes) seen[#seen + 1] = bytes end)
+		helpers.assert_eq(#state.timer.ticks, 1, "one poll timer runs during the download")
+		state.timer.ticks[1]()
+		helpers.assert_eq(seen, { #NEW_IMAGE })
+		state.finish_download()
+		helpers.assert_true(state.timer.cancelled[1], "the timer ends with the download")
+	end)
+
+	helpers.it("(appimage-update-progress) a cancel stops the poll, and no caller asking for progress means no timer", function()
+		local updater, state = build({ hold_download = true })
+		updater.stage(state.release, IMAGE, function() end, function() end)
+		updater.cancel()
+		helpers.assert_true(state.timer.cancelled[1])
+		local quiet, quiet_state = build({ hold_download = true })
+		quiet.stage(quiet_state.release, IMAGE, function() end)
+		helpers.assert_eq(#quiet_state.timer.ticks, 0)
 	end)
 end)

@@ -59,9 +59,14 @@ publication folder, which cannot be renamed into the user's folder. The row
 is greyed, with a reason, only for a refusal of the moment (folder or file not
 writable by the user, or a release older than this decision that publishes no
 AppImage checksum, which is announced with the download page as before). The
-restart runs `$APPIMAGE` with no successor watcher: the watcher restores a
-`<root>.old` tree, and an AppImage has none, so a failed new AppImage is
-reverted by hand from `<file>.old`. Action: keep AppImage asset selection
+restart runs `$APPIMAGE` through the same relay and watcher as a tree
+update, with the replaced file as the watcher's root: the new file must report
+its pid to the boot token (`infra/updater_boot_ready.lua`) and survive 0.75 s,
+or the watcher kills it, moves it to `<file>.failed-<pid>`, moves the
+`<file>.old` hard link back and starts it (a root that is a file skips the
+reporter probe, since a squashfs cannot be read; every AppImage release
+carries the reporter). The download reports progress by polling the stage's
+size, curl exposing no byte count. Action: keep AppImage asset selection
 behind `_select_release_assets`, never test `kind == "standalone"` for an
 update.
 

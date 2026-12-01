@@ -28,7 +28,10 @@
 --- 4. The previous file is kept as a hard link, <file>.old, taken before the
 ---    swap: it costs no space until the swap and gives the user the way back
 ---    that the tarball install keeps with its <root>.old.
---- 5. Every collaborator is injected, so the suite replays each refusal
+--- 5. Progress: curl writes the stage straight to its file and exposes no byte
+---    count, so the size of that file is polled (deps.timer, every
+---    PROGRESS_INTERVAL_SEC) and handed to the caller's on_progress.
+--- 6. Every collaborator is injected, so the suite replays each refusal
 ---    without a network, a curl or a real AppImage.
 --- ==============================================================================
 
@@ -43,6 +46,9 @@ local ELF_MAGIC = "\127ELF"
 local APPIMAGE_MARKER = "AI\2"
 local APPIMAGE_MARKER_OFFSET = 8
 local HEADER_BYTES = 11
+
+-- How often the staged file's size is read while it downloads.
+M.PROGRESS_INTERVAL_SEC = 0.5
 
 M.STAGE_PREFIX = "."
 M.STAGE_SUFFIX = ".ergopti-update.part"
@@ -66,6 +72,7 @@ M.REFUSAL_KEYS = {
 ---   fs = { stat, lstat, realpath, access, open, read, fsync, close, chmod, rename, link, unlink },
 ---   asset_name = string, owner = string, headers = table,
 ---   timeouts = { checksum_ms, download_ms, hash_ms }, max_download_bytes = number,
+---   timer = { every(seconds, fn) -> handle, cancel(handle) } (optional: no progress without it),
 ---   pid = number, logger = { info, warn, error }, tag = string }
 --- @return table updater { refusal, stage, commit, discard, cancel }
 function M.new(deps)
@@ -76,7 +83,12 @@ function M.new(deps)
 		and type(deps.pid) == "number" and type(deps.logger) == "table", "appimage_update: bad dependencies")
 	local fs, Log, tag = deps.fs, deps.logger, deps.tag or "modules.updater.appimage_update"
 	local updater = {}
-	local active -- the one running staging, { cancelled, stage_path }
+	local active -- the one running staging, { cancelled, stage_path, ticker }
+
+	local function stop_ticker(run)
+		if run.ticker ~= nil and deps.timer then deps.timer.cancel(run.ticker) end
+		run.ticker = nil
+	end
 
 	local function dirname(path) return path:match("^(.*)/[^/]+$") or "/" end
 	local function basename(path) return path:match("([^/]+)$") end
@@ -119,6 +131,7 @@ function M.new(deps)
 		local run = active
 		if not run then return false end
 		run.cancelled = true
+		stop_ticker(run)
 		active = nil -- a late transport answer is ignored, and a new staging may start
 		deps.http.cancel(deps.owner)
 		deps.digest.cancel(deps.owner)
@@ -146,8 +159,9 @@ function M.new(deps)
 	--- @param release table { tag, download_url, checksum_url, signature_url?, signature_required? }
 	--- @param image string The $APPIMAGE path.
 	--- @param callback function Receives staged|nil, error|nil, stage|nil ("download", "verify", "signature").
+	--- @param on_progress function|nil Told the bytes of the stage written so far.
 	--- @return boolean started
-	function updater.stage(release, image, callback)
+	function updater.stage(release, image, callback, on_progress)
 		if type(callback) ~= "function" then return false end
 		local function refuse(message, stage)
 			callback(nil, message, stage or "download")
@@ -166,6 +180,7 @@ function M.new(deps)
 		active = run
 		local function finish(staged, message, stage)
 			if active ~= run then return end
+			stop_ticker(run)
 			active = nil
 			if staged == nil then discard_path(run.stage_path) end
 			callback(staged, message, stage)
@@ -214,11 +229,18 @@ function M.new(deps)
 
 		local function download(expected, signature_text, signature_error)
 			if not alive() then return end
+			if type(on_progress) == "function" and deps.timer then
+				run.ticker = deps.timer.every(M.PROGRESS_INTERVAL_SEC, function()
+					local info = alive() and fs.stat(run.stage_path) or nil
+					if info and info.type == "file" then pcall(on_progress, info.size) end
+				end)
+			end
 			local dispatched = deps.http.download(release.download_url, deps.headers, run.stage_path, {
 				timeout_ms = deps.timeouts.download_ms, max_download_bytes = deps.max_download_bytes,
 				owner = deps.owner, https_only = true,
 			}, function(result)
 				if not alive() then return end
+				stop_ticker(run)
 				if type(result) ~= "table" or result.ok ~= true then
 					return fail(type(result) == "table" and result.error or "AppImage request failed", "download")
 				end
