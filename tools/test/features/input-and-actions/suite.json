@@ -7,9 +7,7 @@
 			"ordinal": 4,
 			"name": "Windows navigation portable census retains every native and portable case",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-windows-nav-portable-registration.cjs"
-			],
+			"args": ["tools/test/test-windows-nav-portable-registration.cjs"],
 			"repro": "node tools/test/test-windows-nav-portable-registration.cjs"
 		},
 		{
@@ -17,22 +15,16 @@
 			"ordinal": 5,
 			"name": "Windows navigation executes every portable production C case",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/run-nav-event-owner-portable.cjs"
-			],
+			"args": ["tools/test/run-nav-event-owner-portable.cjs"],
 			"repro": "node tools/test/run-nav-event-owner-portable.cjs",
-			"platforms": [
-				"linux"
-			]
+			"platforms": ["linux"]
 		},
 		{
 			"id": "js-0421",
 			"ordinal": 6,
 			"name": "Windows captured-event route core executes independent event vectors",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/run-windows-replay-route-core.cjs"
-			],
+			"args": ["tools/test/run-windows-replay-route-core.cjs"],
 			"repro": "node tools/test/run-windows-replay-route-core.cjs"
 		},
 		{
@@ -40,9 +32,7 @@
 			"ordinal": 7,
 			"name": "Windows canonical output planner executes independent custody matrices",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/run-windows-terminal-output-plan.cjs"
-			],
+			"args": ["tools/test/run-windows-terminal-output-plan.cjs"],
 			"repro": "node tools/test/run-windows-terminal-output-plan.cjs"
 		},
 		{
@@ -50,9 +40,7 @@
 			"ordinal": 8,
 			"name": "Windows terminal output custody adapter preserves exact native bindings and closed admission",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-windows-terminal-output-custody-adapter.cjs"
-			],
+			"args": ["tools/test/test-windows-terminal-output-custody-adapter.cjs"],
 			"repro": "npm run test:windows-terminal-output-custody-adapter"
 		},
 		{
@@ -60,9 +48,7 @@
 			"ordinal": 13,
 			"name": "Windows ordered-pair cohort receiving retains original publisher and retirement",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-windows-key-combination-cohorts.cjs"
-			],
+			"args": ["tools/test/test-windows-key-combination-cohorts.cjs"],
 			"repro": "node tools/test/test-windows-key-combination-cohorts.cjs"
 		},
 		{
@@ -70,9 +56,7 @@
 			"ordinal": 26,
 			"name": "native typing consumer retains actual selection and KPI dependencies",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-linux-typing-consumer-closure.cjs"
-			],
+			"args": ["tools/test/test-linux-typing-consumer-closure.cjs"],
 			"repro": "node tools/test/test-linux-typing-consumer-closure.cjs"
 		},
 		{
@@ -80,9 +64,7 @@
 			"ordinal": 33,
 			"name": "Windows range stages acknowledge completed reads and failures",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-range-consumption.cjs"
-			],
+			"args": ["tools/test/test-windows-range-consumption.cjs"],
 			"repro": "npm run test:windows-range-consumption"
 		},
 		{
@@ -90,9 +72,7 @@
 			"ordinal": 34,
 			"name": "native WebView receives ranges through a private HTTPS mount",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-range-transport.cjs"
-			],
+			"args": ["tools/test/test-windows-range-transport.cjs"],
 			"repro": "npm run test:windows-range-transport"
 		},
 		{
@@ -100,11 +80,7 @@
 			"ordinal": 44,
 			"name": "hotstring priority parity (shared JSON ↔ AHK + Lua)",
 			"cmd": "npm",
-			"args": [
-				"run",
-				"--silent",
-				"test:priority-parity"
-			],
+			"args": ["run", "--silent", "test:priority-parity"],
 			"repro": "npm run test:priority-parity"
 		},
 		{
@@ -112,9 +88,7 @@
 			"ordinal": 84,
 			"name": "one hold picker: the same options in the same order on every driver, from one shared table",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-tap-hold-hold-options-parity.cjs"
-			],
+			"args": ["tools/test/test-tap-hold-hold-options-parity.cjs"],
 			"repro": "node tools/test/test-tap-hold-hold-options-parity.cjs"
 		},
 		{
@@ -122,9 +96,7 @@
 			"ordinal": 85,
 			"name": "one tap-hold key catalogue: order, hands and labels shared, each column its engine, read by every tray",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-tap-hold-key-catalog-single-source.cjs"
-			],
+			"args": ["tools/test/test-tap-hold-key-catalog-single-source.cjs"],
 			"repro": "node tools/test/test-tap-hold-key-catalog-single-source.cjs"
 		},
 		{
@@ -132,9 +104,7 @@
 			"ordinal": 86,
 			"name": "one table for what the one-shot Shift types, read by Windows and Linux",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-tap-hold-one-shot-results-single-source.cjs"
-			],
+			"args": ["tools/test/test-tap-hold-one-shot-results-single-source.cjs"],
 			"repro": "node tools/test/test-tap-hold-one-shot-results-single-source.cjs"
 		},
 		{
@@ -142,9 +112,7 @@
 			"ordinal": 88,
 			"name": "hotstring language packs are complete data and every section ships disabled",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-language-packs.cjs"
-			],
+			"args": ["tools/test/test-hotstring-language-packs.cjs"],
 			"repro": "node tools/test/test-hotstring-language-packs.cjs"
 		},
 		{
@@ -152,9 +120,7 @@
 			"ordinal": 89,
 			"name": "the hotstrings windows are one shared UI, and every driver bridge answers every action it sends",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstrings-bridge-parity.cjs"
-			],
+			"args": ["tools/test/test-hotstrings-bridge-parity.cjs"],
 			"repro": "node tools/test/test-hotstrings-bridge-parity.cjs"
 		},
 		{
@@ -162,9 +128,7 @@
 			"ordinal": 98,
 			"name": "every declared action chord is well formed (I4 — an unknown modifier fires the wrong shortcut silently)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-action-chord-notation.cjs"
-			],
+			"args": ["tools/test/test-action-chord-notation.cjs"],
 			"repro": "node tools/test/test-action-chord-notation.cjs"
 		},
 		{
@@ -172,9 +136,7 @@
 			"ordinal": 99,
 			"name": "one generated action catalogue per driver (strict schema, pruned headings, localized keys in 21 locales, runtime parity test in every driver suite)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-action-catalogue-codegen.cjs"
-			],
+			"args": ["tools/test/test-action-catalogue-codegen.cjs"],
 			"repro": "npm run test:action-catalogue-codegen"
 		},
 		{
@@ -182,9 +144,7 @@
 			"ordinal": 100,
 			"name": "the Karabiner and gesture action namespaces are one (54 tappable reachable, 19 hold-only out, no doubled keystroke)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-karabiner-namespace-is-merged.cjs"
-			],
+			"args": ["tools/test/test-karabiner-namespace-is-merged.cjs"],
 			"repro": "node tools/test/test-karabiner-namespace-is-merged.cjs"
 		},
 		{
@@ -192,9 +152,7 @@
 			"ordinal": 101,
 			"name": "Karabiner binary paths declared once (a v16-style rename must not reach 3 of 4 copies)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-karabiner-binary-paths-single-source.cjs"
-			],
+			"args": ["tools/test/test-karabiner-binary-paths-single-source.cjs"],
 			"repro": "node tools/test/test-karabiner-binary-paths-single-source.cjs"
 		},
 		{
@@ -202,9 +160,7 @@
 			"ordinal": 110,
 			"name": "every registered action resolves a label in all 21 locales",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-action-labels-have-locale-keys.cjs"
-			],
+			"args": ["tools/test/test-action-labels-have-locale-keys.cjs"],
 			"repro": "node tools/test/test-action-labels-have-locale-keys.cjs"
 		},
 		{
@@ -212,9 +168,7 @@
 			"ordinal": 124,
 			"name": "macOS remap lease survives private-process SIGKILL through an exact-token LaunchAgent",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-macos-remap-launchagent.cjs"
-			],
+			"args": ["tools/test/test-macos-remap-launchagent.cjs"],
 			"repro": "npm run test:macos-remap-launchagent"
 		},
 		{
@@ -222,9 +176,7 @@
 			"ordinal": 165,
 			"name": "hotstring buffer-cap parity (shared BUFFER_MAX_CHARS == both Windows mirrors; P0-F)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-buffer-cap-parity.cjs"
-			],
+			"args": ["tools/test/test-hotstring-buffer-cap-parity.cjs"],
 			"repro": "node tools/test/test-hotstring-buffer-cap-parity.cjs"
 		},
 		{
@@ -232,9 +184,7 @@
 			"ordinal": 168,
 			"name": "showcase page lists each catalogue action on exactly its declared drivers",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-showcase-action-platforms.cjs"
-			],
+			"args": ["tools/test/test-showcase-action-platforms.cjs"],
 			"repro": "npm run test:showcase-action-platforms"
 		},
 		{
@@ -242,9 +192,7 @@
 			"ordinal": 234,
 			"name": "at-rest encryption envelope parity (marker/cipher/PBKDF2 identical across the three drivers)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-text-crypto-envelope-parity.cjs"
-			],
+			"args": ["tools/test/test-text-crypto-envelope-parity.cjs"],
 			"repro": "node tools/test/test-text-crypto-envelope-parity.cjs"
 		},
 		{
@@ -252,9 +200,7 @@
 			"ordinal": 243,
 			"name": "hotstring corpus backspace_count is a logical count, not emitted keystrokes",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-corpus-backspace-count-semantics.cjs"
-			],
+			"args": ["tools/test/test-corpus-backspace-count-semantics.cjs"],
 			"repro": "node tools/test/test-corpus-backspace-count-semantics.cjs"
 		},
 		{
@@ -262,9 +208,7 @@
 			"ordinal": 245,
 			"name": "is_word means the same thing on all three drivers (no trigger asks for a boundary it carries)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-is-word-flag-is-honoured-identically.cjs"
-			],
+			"args": ["tools/test/test-is-word-flag-is-honoured-identically.cjs"],
 			"repro": "node tools/test/test-is-word-flag-is-honoured-identically.cjs"
 		},
 		{
@@ -272,9 +216,7 @@
 			"ordinal": 249,
 			"name": "tap-hold shared defaults lifecycle (docs match what the three loaders do)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-tap-hold-defaults-lifecycle.cjs"
-			],
+			"args": ["tools/test/test-tap-hold-defaults-lifecycle.cjs"],
 			"repro": "node tools/test/test-tap-hold-defaults-lifecycle.cjs"
 		},
 		{
@@ -282,9 +224,7 @@
 			"ordinal": 258,
 			"name": "action emit rows stay per-OS (13 of 24 keystrokes genuinely differ)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-action-emit-is-per-os.cjs"
-			],
+			"args": ["tools/test/test-action-emit-is-per-os.cjs"],
 			"repro": "node tools/test/test-action-emit-is-per-os.cjs"
 		},
 		{
@@ -292,9 +232,7 @@
 			"ordinal": 259,
 			"name": "macOS keyboard-slot config surface is reachable (readers called, writer binds, list entry has a provider)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-keyboard-slot-surface-is-live.cjs"
-			],
+			"args": ["tools/test/test-keyboard-slot-surface-is-live.cjs"],
 			"repro": "node tools/test/test-keyboard-slot-surface-is-live.cjs"
 		},
 		{
@@ -302,9 +240,7 @@
 			"ordinal": 260,
 			"name": "chord native mappings single source (adapter prefixes/key spellings + both slot vocabularies pinned to modifier_chords.json)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-chord-native-mapping-single-source.cjs"
-			],
+			"args": ["tools/test/test-chord-native-mapping-single-source.cjs"],
 			"repro": "node tools/test/test-chord-native-mapping-single-source.cjs"
 		},
 		{
@@ -312,9 +248,7 @@
 			"ordinal": 262,
 			"name": "hotstring priority parity (priority.json honoured identically by the drivers)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-priority-parity.cjs"
-			],
+			"args": ["tools/test/test-priority-parity.cjs"],
 			"repro": "node tools/test/test-priority-parity.cjs"
 		},
 		{
@@ -322,9 +256,7 @@
 			"ordinal": 272,
 			"name": "tap-hold namespace correspondence ([tap_hold.keys.*] vs [hs_tap_hold] paired by position, divergences named)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-tap-hold-namespace-correspondence.cjs"
-			],
+			"args": ["tools/test/test-tap-hold-namespace-correspondence.cjs"],
 			"repro": "node tools/test/test-tap-hold-namespace-correspondence.cjs"
 		},
 		{
@@ -332,9 +264,7 @@
 			"ordinal": 273,
 			"name": "hotstring flag support per driver (every corpus flag honoured by all three)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-flag-support-per-driver.cjs"
-			],
+			"args": ["tools/test/test-hotstring-flag-support-per-driver.cjs"],
 			"repro": "node tools/test/test-hotstring-flag-support-per-driver.cjs"
 		},
 		{
@@ -342,9 +272,7 @@
 			"ordinal": 274,
 			"name": "magic key single source (declared once in the feature manifest, no driver copy)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-magic-key-single-source.cjs"
-			],
+			"args": ["tools/test/test-magic-key-single-source.cjs"],
 			"repro": "node tools/test/test-magic-key-single-source.cjs"
 		},
 		{
@@ -352,9 +280,7 @@
 			"ordinal": 275,
 			"name": "tap-hold threshold parity (macOS global sits inside the per-key range)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-tap-hold-threshold-parity.cjs"
-			],
+			"args": ["tools/test/test-tap-hold-threshold-parity.cjs"],
 			"repro": "node tools/test/test-tap-hold-threshold-parity.cjs"
 		},
 		{
@@ -362,9 +288,7 @@
 			"ordinal": 277,
 			"name": "hotstring telemetry is deferred (no open/write/flush inside the keyDown tap)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-telemetry-is-deferred.cjs"
-			],
+			"args": ["tools/test/test-hotstring-telemetry-is-deferred.cjs"],
 			"repro": "node tools/test/test-hotstring-telemetry-is-deferred.cjs"
 		},
 		{
@@ -372,9 +296,7 @@
 			"ordinal": 284,
 			"name": "keyboard-layout registry (index.json in sync, checksums, schema, vendored digests)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layouts-registry.cjs"
-			],
+			"args": ["tools/test/test-layouts-registry.cjs"],
 			"repro": "npm run test:layouts-registry"
 		},
 		{
@@ -382,9 +304,7 @@
 			"ordinal": 285,
 			"name": "keyboard-layout registry location single source (defaults.json folder; no driver retypes the URL)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layouts-defaults-single-source.cjs"
-			],
+			"args": ["tools/test/test-layouts-defaults-single-source.cjs"],
 			"repro": "npm run test:layouts-defaults-single-source"
 		},
 		{
@@ -392,9 +312,7 @@
 			"ordinal": 286,
 			"name": "layout features an emulated layout supersedes (declared in the manifest, reason translated, read by the gate and the menu)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layout-supersession-declared.cjs"
-			],
+			"args": ["tools/test/test-layout-supersession-declared.cjs"],
 			"repro": "npm run test:layout-supersession-declared"
 		},
 		{
@@ -402,9 +320,7 @@
 			"ordinal": 287,
 			"name": "Linux package ships the .keylayout converter (every data file it reads; packaged and source paths)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-linux-ships-keylayout-converter.cjs"
-			],
+			"args": ["tools/test/test-linux-ships-keylayout-converter.cjs"],
 			"repro": "npm run test:linux-ships-keylayout-converter"
 		},
 		{
@@ -412,9 +328,7 @@
 			"ordinal": 289,
 			"name": "hotstring editor confirm dialog wiring (delete actually fires)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-editor-confirm-wiring.cjs"
-			],
+			"args": ["tools/test/test-hotstring-editor-confirm-wiring.cjs"],
 			"repro": "node tools/test/test-hotstring-editor-confirm-wiring.cjs"
 		},
 		{
@@ -422,9 +336,7 @@
 			"ordinal": 301,
 			"name": "magic key rules: the hotstring editor shows « ★ (char) » from the shared format and vectors",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-magic-key-rules.cjs"
-			],
+			"args": ["tools/test/test-magic-key-rules.cjs"],
 			"repro": "node tools/test/test-magic-key-rules.cjs"
 		},
 		{
@@ -432,9 +344,7 @@
 			"ordinal": 316,
 			"name": "hotstring editor preserves strict-case state across the shared bridge",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-editor-strict-case.cjs"
-			],
+			"args": ["tools/test/test-hotstring-editor-strict-case.cjs"],
 			"repro": "npm run test:hs-editor-strict-case"
 		},
 		{
@@ -442,9 +352,7 @@
 			"ordinal": 318,
 			"name": "input-source Python supervisor enforces one bounded process group",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-input-source-python-supervisor.cjs"
-			],
+			"args": ["tools/test/test-input-source-python-supervisor.cjs"],
 			"repro": "npm run test:input-source-python-supervisor"
 		},
 		{
@@ -452,9 +360,7 @@
 			"ordinal": 319,
 			"name": "input-source list edit adds and removes exactly the named layout",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-input-source-enabled-list-edit.cjs"
-			],
+			"args": ["tools/test/test-input-source-enabled-list-edit.cjs"],
 			"repro": "npm run test:input-source-enabled-list-edit"
 		},
 		{
@@ -462,9 +368,7 @@
 			"ordinal": 320,
 			"name": "layout manager page decides its rows and posts only allowlisted actions",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layout-manager-page.cjs"
-			],
+			"args": ["tools/test/test-layout-manager-page.cjs"],
 			"repro": "npm run test:layout-manager-page"
 		},
 		{
@@ -472,9 +376,7 @@
 			"ordinal": 347,
 			"name": "hotstrings config window bridge (shared frontend ↔ Windows host)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstrings-config-window-bridge.cjs"
-			],
+			"args": ["tools/test/test-hotstrings-config-window-bridge.cjs"],
 			"repro": "node tools/test/test-hotstrings-config-window-bridge.cjs"
 		},
 		{
@@ -482,9 +384,7 @@
 			"ordinal": 350,
 			"name": "hotstrings config window folds (hidden honoured, caret and title, fold kept across a host push)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstrings-config-window-fold.cjs"
-			],
+			"args": ["tools/test/test-hotstrings-config-window-fold.cjs"],
 			"repro": "npm run test:hs-config-fold"
 		},
 		{
@@ -492,9 +392,7 @@
 			"ordinal": 353,
 			"name": "action picker bridge (shared frontend ↔ both hosts)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-action-picker-bridge.cjs"
-			],
+			"args": ["tools/test/test-action-picker-bridge.cjs"],
 			"repro": "node tools/test/test-action-picker-bridge.cjs"
 		},
 		{
@@ -502,9 +400,7 @@
 			"ordinal": 354,
 			"name": "the selection case actions share one text-case corpus that every driver suite replays",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-text-case-vectors-shared.cjs"
-			],
+			"args": ["tools/test/test-text-case-vectors-shared.cjs"],
 			"repro": "npm run test:text-case-vectors-shared"
 		},
 		{
@@ -512,9 +408,7 @@
 			"ordinal": 355,
 			"name": "the previous/next desktop actions share one desktop-navigation corpus that every driver suite replays",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-desktop-navigation-vectors-shared.cjs"
-			],
+			"args": ["tools/test/test-desktop-navigation-vectors-shared.cjs"],
 			"repro": "npm run test:desktop-navigation-vectors-shared"
 		},
 		{
@@ -522,9 +416,7 @@
 			"ordinal": 356,
 			"name": "the wrap_selection parameter rule is one shared corpus every driver suite replays",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-wrap-pair-vectors-shared.cjs"
-			],
+			"args": ["tools/test/test-wrap-pair-vectors-shared.cjs"],
 			"repro": "npm run test:wrap-pair-vectors-shared"
 		},
 		{
@@ -532,9 +424,7 @@
 			"ordinal": 363,
 			"name": "Windows script chords belong to the driver only while their slot runs an action",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-script-chords-follow-their-slot.cjs"
-			],
+			"args": ["tools/test/test-windows-script-chords-follow-their-slot.cjs"],
 			"repro": "npm run test:windows-script-chords-follow-their-slot"
 		},
 		{
@@ -542,9 +432,7 @@
 			"ordinal": 364,
 			"name": "the three drivers share the script chords, their presets, their defaults and their submenu",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-script-chords-three-os.cjs"
-			],
+			"args": ["tools/test/test-script-chords-three-os.cjs"],
 			"repro": "npm run test:script-chords-three-os"
 		},
 		{
@@ -552,9 +440,7 @@
 			"ordinal": 365,
 			"name": "Windows times every observed character, so the hotstring preview bubble and the delayed expansions work without the layout emulation",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-hotstring-preview-shows.cjs"
-			],
+			"args": ["tools/test/test-windows-hotstring-preview-shows.cjs"],
 			"repro": "npm run test:windows-hotstring-preview-shows"
 		},
 		{
@@ -562,9 +448,7 @@
 			"ordinal": 366,
 			"name": "the send_text, send_key and send_shortcut parameter rules are one shared corpus every driver suite replays",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-send-input-vectors-shared.cjs"
-			],
+			"args": ["tools/test/test-send-input-vectors-shared.cjs"],
 			"repro": "npm run test:send-input-vectors-shared"
 		},
 		{
@@ -572,9 +456,7 @@
 			"ordinal": 511,
 			"name": "the {name} tokens of a hotstring output are one shared corpus every driver suite replays",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-output-tokens.cjs"
-			],
+			"args": ["tools/test/test-hotstring-output-tokens.cjs"],
 			"repro": "npm run test:hotstring-output-tokens"
 		},
 		{
@@ -582,9 +464,7 @@
 			"ordinal": 512,
 			"name": "the number-row tap keys are one list, pinned to the manifest defaults and the Windows hotkeys",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-tap-keys-single-source.cjs"
-			],
+			"args": ["tools/test/test-tap-keys-single-source.cjs"],
 			"repro": "npm run test:tap-keys-single-source"
 		},
 		{
@@ -592,9 +472,7 @@
 			"ordinal": 513,
 			"name": "keyboard slots keep neutral defaults and independent manifest recommendations across drivers",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-keyboard-slot-recommended-bindings.cjs"
-			],
+			"args": ["tools/test/test-keyboard-slot-recommended-bindings.cjs"],
 			"repro": "npm run test:keyboard-slot-defaults"
 		},
 		{
@@ -602,9 +480,7 @@
 			"ordinal": 514,
 			"name": "the number-row key left of 1 recommends an instant capture of every screen on every driver",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-number-row-full-capture.cjs"
-			],
+			"args": ["tools/test/test-number-row-full-capture.cjs"],
 			"repro": "npm run test:number-row-full-capture"
 		},
 		{
@@ -612,9 +488,7 @@
 			"ordinal": 515,
 			"name": "action picker greys a host-disabled row with its reason and never confirms it",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-action-picker-disabled-rows.cjs"
-			],
+			"args": ["tools/test/test-action-picker-disabled-rows.cjs"],
 			"repro": "npm run test:action-picker-disabled-rows"
 		},
 		{
@@ -622,9 +496,7 @@
 			"ordinal": 516,
 			"name": "action picker edits a text, a key or a shortcut and validates it as the drivers do",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-action-picker-parameter-editor.cjs"
-			],
+			"args": ["tools/test/test-action-picker-parameter-editor.cjs"],
 			"repro": "npm run test:action-picker-parameter-editor"
 		},
 		{
@@ -632,9 +504,7 @@
 			"ordinal": 517,
 			"name": "Apple Shortcuts cold CLI diagnostic preserves ownership and never admits a provider",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-apple-shortcuts-cold-cli-probe.cjs"
-			],
+			"args": ["tools/test/test-apple-shortcuts-cold-cli-probe.cjs"],
 			"repro": "npm run test:apple-shortcuts-cold-cli"
 		},
 		{
@@ -642,9 +512,7 @@
 			"ordinal": 518,
 			"name": "installed Shortcuts target keeps 34 filesystem controls separate from native admission",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-apple-shortcuts-installed-target.cjs"
-			],
+			"args": ["tools/test/test-apple-shortcuts-installed-target.cjs"],
 			"repro": "npm run test:apple-shortcuts-installed-target"
 		},
 		{
@@ -652,9 +520,7 @@
 			"ordinal": 519,
 			"name": "Windows touchpad registry: one data file, both writers through one backing-up owner, restore row",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-touchpad-registry-single-source.cjs"
-			],
+			"args": ["tools/test/test-touchpad-registry-single-source.cjs"],
 			"repro": "npm run test:touchpad-registry"
 		},
 		{
@@ -662,9 +528,7 @@
 			"ordinal": 520,
 			"name": "keycode data single source (generated JS matches azerty.json, DC-1)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-keycode-data-js-parity.cjs"
-			],
+			"args": ["tools/test/test-keycode-data-js-parity.cjs"],
 			"repro": "node tools/test/test-keycode-data-js-parity.cjs"
 		},
 		{
@@ -672,9 +536,7 @@
 			"ordinal": 521,
 			"name": "physical-key registry is complete, unique per driver and agrees with every hand copy (evdev, kVK, SC, Karabiner, kanata)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-physical-keys-registry.cjs"
-			],
+			"args": ["tools/test/test-physical-keys-registry.cjs"],
 			"repro": "npm run test:physical-keys-registry"
 		},
 		{
@@ -682,9 +544,7 @@
 			"ordinal": 522,
 			"name": "layer-action vocabulary resolves on every OS or says why, and sends what the action catalogue sends",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layer-actions-vocabulary.cjs"
-			],
+			"args": ["tools/test/test-layer-actions-vocabulary.cjs"],
 			"repro": "npm run test:layer-actions-vocabulary"
 		},
 		{
@@ -692,9 +552,7 @@
 			"ordinal": 523,
 			"name": "layer editor data is generated from the registry, the vocabulary and the preset, with every label translated",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layer-editor-data.cjs"
-			],
+			"args": ["tools/test/test-layer-editor-data.cjs"],
 			"repro": "npm run test:layer-editor-data"
 		},
 		{
@@ -702,9 +560,7 @@
 			"ordinal": 524,
 			"name": "layer editor model reads and writes what the loaders read, and an edit on one OS changes no other OS",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layer-editor-model.cjs"
-			],
+			"args": ["tools/test/test-layer-editor-model.cjs"],
 			"repro": "npm run test:layer-editor-model"
 		},
 		{
@@ -712,9 +568,7 @@
 			"ordinal": 525,
 			"name": "navigation layer keys: the three drivers find the layer key by one contract",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-nav-layer-keys.cjs"
-			],
+			"args": ["tools/test/test-nav-layer-keys.cjs"],
 			"repro": "npm run test:nav-layer-keys"
 		},
 		{
@@ -722,9 +576,7 @@
 			"ordinal": 526,
 			"name": "recommended navigation layer reproduces the Windows nav_layer.ahk key for key (golden) and resolves on every OS",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-nav-layer-recommended-golden.cjs"
-			],
+			"args": ["tools/test/test-nav-layer-recommended-golden.cjs"],
 			"repro": "npm run test:nav-layer-recommended-golden"
 		},
 		{
@@ -732,9 +584,7 @@
 			"ordinal": 527,
 			"name": "layer-file schema corpus replays through the JS loader (every error code, OS and binding form)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-keymap-layers-corpus.cjs"
-			],
+			"args": ["tools/test/test-keymap-layers-corpus.cjs"],
 			"repro": "npm run test:keymap-layers-corpus"
 		},
 		{
@@ -742,9 +592,7 @@
 			"ordinal": 528,
 			"name": "gesture slot-space single source (Linux derives from actions.toml [slots]; macOS literals + DEFAULT_GESTURES key-space pinned to it)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-gesture-slots-single-source.cjs"
-			],
+			"args": ["tools/test/test-gesture-slots-single-source.cjs"],
 			"repro": "node tools/test/test-gesture-slots-single-source.cjs"
 		},
 		{
@@ -752,9 +600,7 @@
 			"ordinal": 529,
 			"name": "gesture recommended actions single source (macOS DEFAULT_GESTURES and Windows GESTURE_FACTORY_DEFAULTS built from the manifest)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-gesture-defaults-single-source.cjs"
-			],
+			"args": ["tools/test/test-gesture-defaults-single-source.cjs"],
 			"repro": "node tools/test/test-gesture-defaults-single-source.cjs"
 		},
 		{
@@ -762,9 +608,7 @@
 			"ordinal": 530,
 			"name": "no AHK name or VK hotkey targets a key another hotkey declares by scan code (hardening-c)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hardening-c-ahk-scan-code-precedence.cjs"
-			],
+			"args": ["tools/test/test-hardening-c-ahk-scan-code-precedence.cjs"],
 			"repro": "node tools/test/test-hardening-c-ahk-scan-code-precedence.cjs"
 		},
 		{
@@ -772,9 +616,7 @@
 			"ordinal": 531,
 			"name": "CapsWord auto-off settings are one declaration: delay presets, delimiter catalogue and pointer kinds",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-caps-word-auto-off-single-source.cjs"
-			],
+			"args": ["tools/test/test-caps-word-auto-off-single-source.cjs"],
 			"repro": "npm run test:caps-word-auto-off-single-source"
 		},
 		{
@@ -782,9 +624,7 @@
 			"ordinal": 532,
 			"name": "the copy_selected_path open-target rule is one shared corpus every driver suite replays",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-open-target-vectors-shared.cjs"
-			],
+			"args": ["tools/test/test-open-target-vectors-shared.cjs"],
 			"repro": "npm run test:open-target-vectors-shared"
 		},
 		{
@@ -792,9 +632,7 @@
 			"ordinal": 533,
 			"name": "a fresh installation enables no layout emulation, system layout change or number-row inversion on any driver",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-neutral-installation.cjs"
-			],
+			"args": ["tools/test/test-neutral-installation.cjs"],
 			"repro": "npm run test:neutral-installation"
 		},
 		{
@@ -802,9 +640,7 @@
 			"ordinal": 534,
 			"name": "the owned Karabiner runtime pin is all-or-nothing and its driver pin equals the build tooling's",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-remap-runtime-manifest.cjs"
-			],
+			"args": ["tools/test/test-remap-runtime-manifest.cjs"],
 			"repro": "npm run test:remap-runtime-manifest"
 		},
 		{
@@ -812,9 +648,7 @@
 			"ordinal": 535,
 			"name": "the shared Lua action catalogue loads exactly each Lua driver's own catalogue",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-action-catalogue-shared-projection.cjs"
-			],
+			"args": ["tools/test/test-action-catalogue-shared-projection.cjs"],
 			"repro": "node tools/test/test-action-catalogue-shared-projection.cjs"
 		},
 		{
@@ -822,9 +656,7 @@
 			"ordinal": 536,
 			"name": "recommended defaults avoid system conflicts (Linux swipes, macOS tap), one trigger debounce, MLX reason shown",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-recommended-defaults-rule.cjs"
-			],
+			"args": ["tools/test/test-recommended-defaults-rule.cjs"],
 			"repro": "npm run test:recommended-defaults-rule"
 		},
 		{
@@ -832,9 +664,7 @@
 			"ordinal": 537,
 			"name": "the cascade arrow count has one range across the manifest, schema, both engines and the v14 migration",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-cascade-arrow-bounds.cjs"
-			],
+			"args": ["tools/test/test-cascade-arrow-bounds.cjs"],
 			"repro": "npm run test:cascade-arrow-bounds"
 		},
 		{
@@ -842,9 +672,7 @@
 			"ordinal": 538,
 			"name": "the shared Lua features manifest loads exactly each Lua driver's own manifest",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-lua-features-manifest-projection.cjs"
-			],
+			"args": ["tools/test/test-lua-features-manifest-projection.cjs"],
 			"repro": "npm run test:lua-features-manifest-projection"
 		},
 		{
@@ -852,9 +680,7 @@
 			"ordinal": 539,
 			"name": "the versioned tap_hold.toml registry, its corpus and the retired explicit_delays marker",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-tap-hold-migrations.cjs"
-			],
+			"args": ["tools/test/test-tap-hold-migrations.cjs"],
 			"repro": "npm run test:tap-hold-migrations"
 		},
 		{
@@ -862,9 +688,7 @@
 			"ordinal": 540,
 			"name": "keylayout canonical form: the shared Lua parser and the converter's Python parser read every shipped layout the same, and the converter writes the same XKB from it",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-keylayout-canonical-parity.cjs"
-			],
+			"args": ["tools/test/test-keylayout-canonical-parity.cjs"],
 			"repro": "npm run test:keylayout-canonical-parity"
 		},
 		{
@@ -872,9 +696,7 @@
 			"ordinal": 541,
 			"name": "the number-row options: the Linux converter and the web composer type the same layout, and both match the hand-written Windows outcomes",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-xkb-row-options.cjs"
-			],
+			"args": ["tools/test/test-xkb-row-options.cjs"],
 			"repro": "npm run test:xkb-row-options"
 		},
 		{
@@ -882,9 +704,7 @@
 			"ordinal": 544,
 			"name": "the number-row options: the .keylayout macOS installs types what the Linux converter makes of the same options, Ctrl and Cmd keeping the layout's cells",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-keylayout-row-options.cjs"
-			],
+			"args": ["tools/test/test-keylayout-row-options.cjs"],
 			"repro": "npm run test:keylayout-row-options"
 		},
 		{
@@ -892,9 +712,7 @@
 			"ordinal": 559,
 			"name": "the run_command, open_path and run_apple_shortcut parameter rule is one shared corpus both Lua suites replay",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-user-action-vectors-shared.cjs"
-			],
+			"args": ["tools/test/test-user-action-vectors-shared.cjs"],
 			"repro": "npm run test:user-action-vectors-shared"
 		},
 		{
@@ -902,9 +720,7 @@
 			"ordinal": 566,
 			"name": "n-gram keys read the same on the dashboard, and every driver emits the shared marker list",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-keystats-token-encoding.cjs"
-			],
+			"args": ["tools/test/test-keystats-token-encoding.cjs"],
 			"repro": "npm run test:keystats-token-encoding"
 		},
 		{
@@ -912,9 +728,7 @@
 			"ordinal": 578,
 			"name": "hotstring editor preference updates preserve unsaved drafts",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-editor-preference-update.cjs"
-			],
+			"args": ["tools/test/test-hotstring-editor-preference-update.cjs"],
 			"repro": "node tools/test/test-hotstring-editor-preference-update.cjs"
 		},
 		{
@@ -922,9 +736,7 @@
 			"ordinal": 579,
 			"name": "personal information editor preserves edits across delayed initialization",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-personal-editor-initialization.cjs"
-			],
+			"args": ["tools/test/test-personal-editor-initialization.cjs"],
 			"repro": "node tools/test/test-personal-editor-initialization.cjs"
 		},
 		{
@@ -932,9 +744,7 @@
 			"ordinal": 580,
 			"name": "token prompt focus retries preserve typing and user focus",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-token-prompt-focus.cjs"
-			],
+			"args": ["tools/test/test-token-prompt-focus.cjs"],
 			"repro": "node tools/test/test-token-prompt-focus.cjs"
 		},
 		{
@@ -942,9 +752,7 @@
 			"ordinal": 581,
 			"name": "hotstring editor preserves trailing Enter commands when saving",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-editor-trailing-enter.cjs"
-			],
+			"args": ["tools/test/test-hotstring-editor-trailing-enter.cjs"],
 			"repro": "node tools/test/test-hotstring-editor-trailing-enter.cjs"
 		},
 		{
@@ -952,9 +760,7 @@
 			"ordinal": 582,
 			"name": "hotstring editor preserves literal brace groups and prototype names",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-editor-token-literals.cjs"
-			],
+			"args": ["tools/test/test-hotstring-editor-token-literals.cjs"],
 			"repro": "node tools/test/test-hotstring-editor-token-literals.cjs"
 		},
 		{
@@ -962,9 +768,7 @@
 			"ordinal": 583,
 			"name": "editor keyboard shortcuts preserve input method composition",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-editors-ime-keyboard.cjs"
-			],
+			"args": ["tools/test/test-editors-ime-keyboard.cjs"],
 			"repro": "node tools/test/test-editors-ime-keyboard.cjs"
 		},
 		{
@@ -972,9 +776,7 @@
 			"ordinal": 584,
 			"name": "hotstring settings display zero unlimited delay after saving",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstrings-config-zero-delay.cjs"
-			],
+			"args": ["tools/test/test-hotstrings-config-zero-delay.cjs"],
 			"repro": "node tools/test/test-hotstrings-config-zero-delay.cjs"
 		},
 		{
@@ -982,9 +784,7 @@
 			"ordinal": 585,
 			"name": "hotstring numeric settings retain the entered numeric value",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstrings-config-number-input.cjs"
-			],
+			"args": ["tools/test/test-hotstrings-config-number-input.cjs"],
 			"repro": "node tools/test/test-hotstrings-config-number-input.cjs"
 		},
 		{
@@ -992,9 +792,7 @@
 			"ordinal": 586,
 			"name": "personal information editor preserves multiline fields",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-personal-editor-multiline.cjs"
-			],
+			"args": ["tools/test/test-personal-editor-multiline.cjs"],
 			"repro": "node tools/test/test-personal-editor-multiline.cjs"
 		},
 		{
@@ -1002,9 +800,7 @@
 			"ordinal": 595,
 			"name": "CapsWord fixed exits are one list: the shared policy, the macOS Karabiner anchor, Windows virtual keys and Linux hook names",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-capsword-fixed-exits-single-source.cjs"
-			],
+			"args": ["tools/test/test-capsword-fixed-exits-single-source.cjs"],
 			"repro": "npm run test:capsword-fixed-exits-single-source"
 		},
 		{
@@ -1012,9 +808,7 @@
 			"ordinal": 633,
 			"name": "personal-info named tags are one table: the shared Lua tags and the Windows map and order",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-personal-info-tags-single-source.cjs"
-			],
+			"args": ["tools/test/test-personal-info-tags-single-source.cjs"],
 			"repro": "npm run test:personal-info-tags-single-source"
 		},
 		{
@@ -1022,9 +816,7 @@
 			"ordinal": 712,
 			"name": "a bare colon ends a trigger and no shipped catalogue rule rewrites text a bare colon follows",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-bare-colon-catalogue.cjs"
-			],
+			"args": ["tools/test/test-hotstring-bare-colon-catalogue.cjs"],
 			"repro": "npm run test:hotstring-bare-colon-catalogue"
 		},
 		{
@@ -1032,9 +824,7 @@
 			"ordinal": 713,
 			"name": "key-combination chords refuse one list of actions: the shared one-shot Shift ids and the Windows and Linux copies",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-chord-refused-actions-single-source.cjs"
-			],
+			"args": ["tools/test/test-chord-refused-actions-single-source.cjs"],
 			"repro": "npm run test:chord-refused-actions-single-source"
 		},
 		{
@@ -1042,9 +832,7 @@
 			"ordinal": 732,
 			"name": "a user workflow file is accepted and refused alike by the editor's JS check and the shared Lua model, which both Lua suites replay with its interpreter and runner",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-workflow-model-vectors.cjs"
-			],
+			"args": ["tools/test/test-workflow-model-vectors.cjs"],
 			"repro": "npm run test:workflow-model-vectors"
 		},
 		{
@@ -1052,9 +840,7 @@
 			"ordinal": 733,
 			"name": "hotstring editor stores an entry's action and its erase-trigger option",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-hotstring-editor-action-entry.cjs"
-			],
+			"args": ["tools/test/test-hotstring-editor-action-entry.cjs"],
 			"repro": "npm run test:hs-editor-action-entry"
 		},
 		{
@@ -1062,9 +848,7 @@
 			"ordinal": 734,
 			"name": "hotstring editor: only the trigger field records raw keys; every other Ergopti field keeps the emulation and the hotstrings",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-hotstring-editor-trigger-capture.cjs"
-			],
+			"args": ["tools/test/test-hotstring-editor-trigger-capture.cjs"],
 			"repro": "node tools/test/test-hotstring-editor-trigger-capture.cjs"
 		},
 		{
@@ -1072,9 +856,7 @@
 			"ordinal": 735,
 			"name": "auto-click library images are resized by the exact rational ratio of two display scales, identically in every driver",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-auto-click-resize-vectors.cjs"
-			],
+			"args": ["tools/test/test-auto-click-resize-vectors.cjs"],
 			"repro": "npm run test:auto-click-resize-vectors"
 		},
 		{
@@ -1082,29 +864,23 @@
 			"ordinal": 736,
 			"name": "Windows keyboard hook guard: shared timings, forced reinstall, skipped under a held key or an input transaction, boot and shutdown own the lifecycle",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-keyboard-hook-guard-contract.cjs"
-			],
+			"args": ["tools/test/test-keyboard-hook-guard-contract.cjs"],
 			"repro": "npm run test:keyboard-hook-guard-contract"
 		},
 		{
 			"id": "hotstring-template-vectors",
-			"ordinal": 538,
+			"ordinal": 737,
 			"name": "the hotstring template corpus replays through the JavaScript engine port and covers every registry variable, filter and refusal",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-template-vectors.cjs"
-			],
+			"args": ["tools/test/test-hotstring-template-vectors.cjs"],
 			"repro": "npm run test:hotstring-template-vectors"
 		},
 		{
 			"id": "hotstring-template-picker",
-			"ordinal": 539,
+			"ordinal": 738,
 			"name": "the editor's variables and actions panel lists every registry variable, filter and example, with help, availability and working helpers",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hotstring-template-picker.cjs"
-			],
+			"args": ["tools/test/test-hotstring-template-picker.cjs"],
 			"repro": "npm run test:hotstring-template-picker"
 		}
 	]

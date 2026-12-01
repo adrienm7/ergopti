@@ -7,9 +7,7 @@
 			"ordinal": 1,
 			"name": "native qualification JS controls have one default/full and direct CLI owner",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-js-native-qualification-ownership.cjs"
-			],
+			"args": ["tools/test/test-js-native-qualification-ownership.cjs"],
 			"repro": "node tools/test/test-js-native-qualification-ownership.cjs"
 		},
 		{
@@ -17,9 +15,7 @@
 			"ordinal": 28,
 			"name": "JS suite failures preserve error headlines and process status",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-js-suite-failure-diagnostics.cjs"
-			],
+			"args": ["tools/test/test-js-suite-failure-diagnostics.cjs"],
 			"repro": "node tools/test/test-js-suite-failure-diagnostics.cjs"
 		},
 		{
@@ -27,9 +23,7 @@
 			"ordinal": 29,
 			"name": "Agent Skills canonical tree matches the generated Claude mirror",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-agent-skills-sync.cjs"
-			],
+			"args": ["tools/test/test-agent-skills-sync.cjs"],
 			"repro": "npm run test:agent-skills"
 		},
 		{
@@ -37,9 +31,7 @@
 			"ordinal": 30,
 			"name": "audit manifests and dedicated worktrees obey the portable workflow contract",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-audit-workflow.cjs"
-			],
+			"args": ["tools/test/test-audit-workflow.cjs"],
 			"repro": "npm run test:audit-workflow"
 		},
 		{
@@ -47,9 +39,7 @@
 			"ordinal": 31,
 			"name": "verify-change distinguishes current regressions, historical debt, and environment failures",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-verify-change-red-classification.cjs"
-			],
+			"args": ["tools/test/test-verify-change-red-classification.cjs"],
 			"repro": "npm run test:verify-red-classification"
 		},
 		{
@@ -57,9 +47,7 @@
 			"ordinal": 32,
 			"name": "native AHK gates report parse failures without dialogs",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-verify-change-ahk-launch.cjs"
-			],
+			"args": ["tools/test/test-verify-change-ahk-launch.cjs"],
 			"repro": "npm run test:verify-change-ahk-launch"
 		},
 		{
@@ -67,9 +55,7 @@
 			"ordinal": 35,
 			"name": "AHK E2E admission requires every pure and native Edit corpus result",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-ahk-e2e-manifest.cjs"
-			],
+			"args": ["tools/test/test-ahk-e2e-manifest.cjs"],
 			"repro": "npm run test:ahk-e2e-manifest"
 		},
 		{
@@ -77,9 +63,7 @@
 			"ordinal": 36,
 			"name": "AHK live TAP follower preserves UTF-8 and native receipt authority",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-ahk-tap-follower.cjs"
-			],
+			"args": ["tools/test/test-ahk-tap-follower.cjs"],
 			"repro": "node tools/test/test-ahk-tap-follower.cjs"
 		},
 		{
@@ -87,9 +71,7 @@
 			"ordinal": 37,
 			"name": "AHK suite manifest rejects early completion before the slow tail",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-suite-manifest.cjs"
-			],
+			"args": ["tools/test/test-ahk-suite-manifest.cjs"],
 			"repro": "npm run test:ahk-suite-manifest"
 		},
 		{
@@ -97,9 +79,7 @@
 			"ordinal": 38,
 			"name": "repository text resolves to LF on every platform",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-repository-eol-policy.cjs"
-			],
+			"args": ["tools/test/test-repository-eol-policy.cjs"],
 			"repro": "npm run test:repository-eol-policy"
 		},
 		{
@@ -107,9 +87,7 @@
 			"ordinal": 39,
 			"name": "project RTK bootstrap stays pinned and network-free in CI",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-rtk-project-integration.cjs"
-			],
+			"args": ["tools/test/test-rtk-project-integration.cjs"],
 			"repro": "npm run test:project-rtk"
 		},
 		{
@@ -117,9 +95,7 @@
 			"ordinal": 40,
 			"name": "tools spawn the Git for Windows bash through one resolver, never the WSL launcher",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-bash-resolution.cjs"
-			],
+			"args": ["tools/test/test-bash-resolution.cjs"],
 			"repro": "npm run test:bash-resolution"
 		},
 		{
@@ -127,9 +103,7 @@
 			"ordinal": 41,
 			"name": "Node runtime is exact and single-sourced across CI and Unicode generation",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-node-runtime-single-source.cjs"
-			],
+			"args": ["tools/test/test-node-runtime-single-source.cjs"],
 			"repro": "node tools/test/test-node-runtime-single-source.cjs"
 		},
 		{
@@ -137,9 +111,7 @@
 			"ordinal": 42,
 			"name": "VS Code and Zed format on save with the repository Prettier only",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-editor-format-on-save.cjs"
-			],
+			"args": ["tools/test/test-editor-format-on-save.cjs"],
 			"repro": "npm run test:editor-format-on-save"
 		},
 		{
@@ -147,11 +119,7 @@
 			"ordinal": 46,
 			"name": "convention lint (banners, spacing, section headers — strict)",
 			"cmd": "npm",
-			"args": [
-				"run",
-				"--silent",
-				"lint:conventions:strict"
-			],
+			"args": ["run", "--silent", "lint:conventions:strict"],
 			"repro": "npm run lint:conventions:strict"
 		},
 		{
@@ -159,9 +127,7 @@
 			"ordinal": 47,
 			"name": "lint banner-marker safety (no hardcoded-prefix corruption of \"--\"-marker Lua banners)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-lint-banner-marker-safety.cjs"
-			],
+			"args": ["tools/test/test-lint-banner-marker-safety.cjs"],
 			"repro": "node tools/test/test-lint-banner-marker-safety.cjs"
 		},
 		{
@@ -169,9 +135,7 @@
 			"ordinal": 91,
 			"name": "every skipped conformance case names a ledger row (skips are data, not prose)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-conformance-skips-declared.cjs"
-			],
+			"args": ["tools/test/test-conformance-skips-declared.cjs"],
 			"repro": "node tools/test/test-conformance-skips-declared.cjs"
 		},
 		{
@@ -179,9 +143,7 @@
 			"ordinal": 122,
 			"name": "no new location-pinned source reads in AHK tests (ratchet)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-no-pinned-source-reads.cjs"
-			],
+			"args": ["tools/test/test-no-pinned-source-reads.cjs"],
 			"repro": "node tools/test/test-no-pinned-source-reads.cjs"
 		},
 		{
@@ -189,9 +151,7 @@
 			"ordinal": 123,
 			"name": "no new location-pinned source reads in macOS tests (ratchet)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-no-pinned-source-reads-lua.cjs"
-			],
+			"args": ["tools/test/test-no-pinned-source-reads-lua.cjs"],
 			"repro": "node tools/test/test-no-pinned-source-reads-lua.cjs"
 		},
 		{
@@ -199,9 +159,7 @@
 			"ordinal": 125,
 			"name": "AHK test coverage (every test_*.ahk reachable from run_all)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-test-coverage.cjs"
-			],
+			"args": ["tools/test/test-ahk-test-coverage.cjs"],
 			"repro": "node tools/test/test-ahk-test-coverage.cjs"
 		},
 		{
@@ -209,9 +167,7 @@
 			"ordinal": 126,
 			"name": "AHK changed tests require transitive registration at every depth",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-verify-change-ahk-registration.cjs"
-			],
+			"args": ["tools/test/test-verify-change-ahk-registration.cjs"],
 			"repro": "node tools/test/test-verify-change-ahk-registration.cjs"
 		},
 		{
@@ -219,9 +175,7 @@
 			"ordinal": 127,
 			"name": "e2e gate symmetry (every driver e2e runner is selected by verify-change)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-e2e-gate-symmetry.cjs"
-			],
+			"args": ["tools/test/test-e2e-gate-symmetry.cjs"],
 			"repro": "node tools/test/test-e2e-gate-symmetry.cjs"
 		},
 		{
@@ -229,9 +183,7 @@
 			"ordinal": 128,
 			"name": "verify-change recognizes multiline AHK definitions without accepting call sites",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-verify-change-ahk-function-definitions.cjs"
-			],
+			"args": ["tools/test/test-verify-change-ahk-function-definitions.cjs"],
 			"repro": "node tools/test/test-verify-change-ahk-function-definitions.cjs"
 		},
 		{
@@ -239,9 +191,7 @@
 			"ordinal": 129,
 			"name": "shared-contract gate coverage (_shared + _shared/tests select all three driver suites)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-contract-gate-coverage.cjs"
-			],
+			"args": ["tools/test/test-shared-contract-gate-coverage.cjs"],
 			"repro": "node tools/test/test-shared-contract-gate-coverage.cjs"
 		},
 		{
@@ -249,9 +199,7 @@
 			"ordinal": 130,
 			"name": "shared Lua sources select both consumer unit and E2E gates",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-lua-gate-coverage.cjs"
-			],
+			"args": ["tools/test/test-shared-lua-gate-coverage.cjs"],
 			"repro": "node tools/test/test-shared-lua-gate-coverage.cjs"
 		},
 		{
@@ -259,9 +207,7 @@
 			"ordinal": 131,
 			"name": "Git change paths preserve filenames and both renamed drivers",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-verify-change-git-paths.cjs"
-			],
+			"args": ["tools/test/test-verify-change-git-paths.cjs"],
 			"repro": "npm run test:verify-change-git-paths"
 		},
 		{
@@ -269,9 +215,7 @@
 			"ordinal": 132,
 			"name": "explicit full verification includes every declared gate",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-verify-change-full-plan.cjs"
-			],
+			"args": ["tools/test/test-verify-change-full-plan.cjs"],
 			"repro": "npm run test:verify-change-full-plan"
 		},
 		{
@@ -279,9 +223,7 @@
 			"ordinal": 134,
 			"name": "AHK parse coverage (Ahk2Exe compiles the whole #Include graph — Windows only, self-validating)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-parse-coverage.cjs"
-			],
+			"args": ["tools/test/test-ahk-parse-coverage.cjs"],
 			"repro": "node tools/test/test-ahk-parse-coverage.cjs"
 		},
 		{
@@ -289,9 +231,7 @@
 			"ordinal": 139,
 			"name": "AHK runners are invoked (no run_*/bench_* file referenced by nothing)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-runners-are-invoked.cjs"
-			],
+			"args": ["tools/test/test-ahk-runners-are-invoked.cjs"],
 			"repro": "node tools/test/test-ahk-runners-are-invoked.cjs"
 		},
 		{
@@ -299,9 +239,7 @@
 			"ordinal": 140,
 			"name": "AHK runner references stream without retaining the full text corpus",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-runner-scan-streaming.cjs"
-			],
+			"args": ["tools/test/test-ahk-runner-scan-streaming.cjs"],
 			"repro": "node tools/test/test-ahk-runner-scan-streaming.cjs"
 		},
 		{
@@ -309,9 +247,7 @@
 			"ordinal": 141,
 			"name": "AHK runner rejects malformed filters before loading tests",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-runner-arguments.cjs"
-			],
+			"args": ["tools/test/test-ahk-runner-arguments.cjs"],
 			"repro": "npm run test:ahk-runner-arguments"
 		},
 		{
@@ -319,9 +255,7 @@
 			"ordinal": 142,
 			"name": "AHK loop capture (no closure over a for-loop variable, no looped Test registration closing over the loop)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-loop-capture.cjs"
-			],
+			"args": ["tools/test/test-ahk-loop-capture.cjs"],
 			"repro": "node tools/test/test-ahk-loop-capture.cjs"
 		},
 		{
@@ -329,9 +263,7 @@
 			"ordinal": 146,
 			"name": "source encoding (no double-encoded UTF-8, no repeated BOM, valid UTF-8 — every driver)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-source-encoding.cjs"
-			],
+			"args": ["tools/test/test-source-encoding.cjs"],
 			"repro": "node tools/test/test-source-encoding.cjs"
 		},
 		{
@@ -339,9 +271,7 @@
 			"ordinal": 151,
 			"name": "Lua test fixtures stay out of the repository (no working-directory fallback)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs"
-			],
+			"args": ["tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs"],
 			"repro": "node tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs"
 		},
 		{
@@ -349,9 +279,7 @@
 			"ordinal": 257,
 			"name": "stubs intercept something (no package.loaded key naming a missing module)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-stubs-intercept-something.cjs"
-			],
+			"args": ["tools/test/test-stubs-intercept-something.cjs"],
 			"repro": "node tools/test/test-stubs-intercept-something.cjs"
 		},
 		{
@@ -359,9 +287,7 @@
 			"ordinal": 266,
 			"name": "npm alias ⇄ suite parity (no alias names a gate the suite does not run; the aliasless count only falls)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-npm-aliases-match-the-suite.cjs"
-			],
+			"args": ["tools/test/test-npm-aliases-match-the-suite.cjs"],
 			"repro": "node tools/test/test-npm-aliases-match-the-suite.cjs"
 		},
 		{
@@ -369,9 +295,7 @@
 			"ordinal": 296,
 			"name": "source-tree scan coverage (no scanner list forgets platform/)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-source-trees-are-scanned.cjs"
-			],
+			"args": ["tools/test/test-source-trees-are-scanned.cjs"],
 			"repro": "node tools/test/test-source-trees-are-scanned.cjs"
 		},
 		{
@@ -379,9 +303,7 @@
 			"ordinal": 297,
 			"name": "untracked driver artifacts cannot contaminate commit-candidate gates",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs"
-			],
+			"args": ["tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs"],
 			"repro": "node tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs"
 		},
 		{
@@ -389,9 +311,7 @@
 			"ordinal": 305,
 			"name": "AHK source encoding (UTF-8 BOM + LF)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-encoding.cjs"
-			],
+			"args": ["tools/test/test-ahk-encoding.cjs"],
 			"repro": "npm run test:ahk-encoding"
 		},
 		{
@@ -399,9 +319,7 @@
 			"ordinal": 306,
 			"name": "mutation-test harness passes un-mutated (Stryker precondition)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-mutation-targets.cjs"
-			],
+			"args": ["tools/test/test-mutation-targets.cjs"],
 			"repro": "node tools/test/test-mutation-targets.cjs"
 		},
 		{
@@ -409,9 +327,7 @@
 			"ordinal": 312,
 			"name": "formatting gate (hook formats staged files, CI checks the tree with the pinned Ruff, generated files ignored)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-format-gate.cjs"
-			],
+			"args": ["tools/test/test-format-gate.cjs"],
 			"repro": "npm run test:format-gate"
 		},
 		{
@@ -419,9 +335,7 @@
 			"ordinal": 343,
 			"name": "CPython resolution refuses configured interpreter substitution",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-python-resolution.cjs"
-			],
+			"args": ["tools/test/test-python-resolution.cjs"],
 			"repro": "node tools/test/test-python-resolution.cjs"
 		},
 		{
@@ -429,9 +343,7 @@
 			"ordinal": 346,
 			"name": "every gate script is actually wired into a runner",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-gate-scripts-are-wired.cjs"
-			],
+			"args": ["tools/test/test-gate-scripts-are-wired.cjs"],
 			"repro": "node tools/test/test-gate-scripts-are-wired.cjs"
 		},
 		{
@@ -439,9 +351,7 @@
 			"ordinal": 370,
 			"name": "file-path headers (convention 3, every source file names itself)",
 			"cmd": "node",
-			"args": [
-				"tools/lint/audit-file-headers.cjs"
-			],
+			"args": ["tools/lint/audit-file-headers.cjs"],
 			"repro": "node tools/lint/audit-file-headers.cjs"
 		},
 		{
@@ -449,9 +359,7 @@
 			"ordinal": 375,
 			"name": "git-mv resilience (every path pin in the three suites resolves — macOS + Linux files, AHK dirs)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-git-mv-resilience.cjs"
-			],
+			"args": ["tools/test/test-git-mv-resilience.cjs"],
 			"repro": "node tools/test/test-git-mv-resilience.cjs"
 		},
 		{
@@ -459,9 +367,7 @@
 			"ordinal": 408,
 			"name": "expected pcall rejection stays distinct from weak success assertions",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-false-green-pcall-rejection.cjs"
-			],
+			"args": ["tools/test/test-false-green-pcall-rejection.cjs"],
 			"repro": "node tools/test/test-false-green-pcall-rejection.cjs"
 		},
 		{
@@ -469,9 +375,7 @@
 			"ordinal": 411,
 			"name": "every Windows meta test census the Linux lane can recompute matches the driver source (hardening-f)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hardening-f-ahk-meta-counts.cjs"
-			],
+			"args": ["tools/test/test-hardening-f-ahk-meta-counts.cjs"],
 			"repro": "node tools/test/test-hardening-f-ahk-meta-counts.cjs"
 		},
 		{
@@ -479,9 +383,7 @@
 			"ordinal": 413,
 			"name": "tests that cannot fail (tautologies, vacuous absence assertions, dead tests, pcall-only — ratchet against a growing false green)",
 			"cmd": "node",
-			"args": [
-				"tools/test/find-false-greens.cjs"
-			],
+			"args": ["tools/test/find-false-greens.cjs"],
 			"repro": "node tools/test/find-false-greens.cjs"
 		},
 		{
@@ -489,9 +391,7 @@
 			"ordinal": 414,
 			"name": "literal JS feature inventory preserves ordered default projections and refuses invalid plans",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-js-feature-inventory.cjs"
-			],
+			"args": ["tools/test/test-js-feature-inventory.cjs"],
 			"repro": "node tools/test/test-js-feature-inventory.cjs"
 		},
 		{
@@ -499,9 +399,7 @@
 			"ordinal": 415,
 			"name": "JS feature journals require a complete source-bound successful exact union",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-js-feature-results.cjs"
-			],
+			"args": ["tools/test/test-js-feature-results.cjs"],
 			"repro": "node tools/test/test-js-feature-results.cjs"
 		},
 		{
@@ -509,9 +407,7 @@
 			"ordinal": 416,
 			"name": "Retained publication plans require every selected lane and exact source/run identity",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-publication-plan.cjs"
-			],
+			"args": ["tools/test/test-publication-plan.cjs"],
 			"repro": "node tools/test/test-publication-plan.cjs"
 		},
 		{
@@ -519,9 +415,7 @@
 			"ordinal": 417,
 			"name": "Adjacent OS scheduler custody preserves strict original verdicts",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-ci-stage-status.cjs"
-			],
+			"args": ["tools/test/test-ci-stage-status.cjs"],
 			"repro": "node tools/test/test-ci-stage-status.cjs"
 		},
 		{
@@ -529,9 +423,7 @@
 			"ordinal": 418,
 			"name": "Mac matrix stage roles preserve complete native qualification custody",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-macos-stage-roles.cjs"
-			],
+			"args": ["tools/test/test-macos-stage-roles.cjs"],
 			"repro": "node tools/test/test-macos-stage-roles.cjs"
 		},
 		{
@@ -539,9 +431,7 @@
 			"ordinal": 419,
 			"name": "Current Carbon fixture causal controls preserve historical source and exact native refusal",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-number-row-current-test-causal.cjs"
-			],
+			"args": ["tools/test/test-number-row-current-test-causal.cjs"],
 			"repro": "npm run test:number-row-current-test-causal"
 		},
 		{
@@ -549,9 +439,7 @@
 			"ordinal": 422,
 			"name": "the Windows AHK compiler-warning gate fails on real /ErrorStdOut warnings and load errors",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-warning-gate.cjs"
-			],
+			"args": ["tools/test/test-ahk-warning-gate.cjs"],
 			"repro": "npm run test:ahk-warning-gate"
 		},
 		{
@@ -559,9 +447,7 @@
 			"ordinal": 424,
 			"name": "the Windows unit matrix runs exactly the AHK module groups, once each",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-module-matrix.cjs"
-			],
+			"args": ["tools/test/test-ahk-module-matrix.cjs"],
 			"repro": "npm run test:ahk-module-matrix"
 		},
 		{
@@ -569,9 +455,7 @@
 			"ordinal": 425,
 			"name": "the cached script tokenizer returns fresh, mode-specific scans after eviction",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-script-source.cjs"
-			],
+			"args": ["tools/test/test-script-source.cjs"],
 			"repro": "npm run test:script-source"
 		},
 		{
@@ -579,9 +463,7 @@
 			"ordinal": 432,
 			"name": "AHK cases the host cannot run are reported as not executed, never passed",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-not-executed.cjs"
-			],
+			"args": ["tools/test/test-ahk-not-executed.cjs"],
 			"repro": "npm run test:ahk-not-executed"
 		},
 		{
@@ -589,9 +471,7 @@
 			"ordinal": 438,
 			"name": "Windows native owner hook stays first after the AutoHotkey SendInput rehook",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-native-hook-front.cjs"
-			],
+			"args": ["tools/test/test-windows-native-hook-front.cjs"],
 			"repro": "node tools/test/test-windows-native-hook-front.cjs"
 		},
 		{
@@ -599,9 +479,7 @@
 			"ordinal": 439,
 			"name": "Windows replayed edge: what AutoHotkey consumers make of it",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-replay-consumers.cjs"
-			],
+			"args": ["tools/test/test-windows-replay-consumers.cjs"],
 			"repro": "node tools/test/test-windows-replay-consumers.cjs"
 		},
 		{
@@ -609,9 +487,7 @@
 			"ordinal": 463,
 			"name": "local runners refuse a host whose toolchain differs from CI (pinned Node, Lua 5.4, non-root, pwsh)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-host-toolchain.cjs"
-			],
+			"args": ["tools/test/test-host-toolchain.cjs"],
 			"repro": "npm run test:host-toolchain"
 		},
 		{
@@ -619,35 +495,25 @@
 			"ordinal": 484,
 			"name": "Wine runner preserves process exclusion without forking per unrelated PID",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-wine-runner-process-guard.cjs"
-			],
+			"args": ["tools/test/test-wine-runner-process-guard.cjs"],
 			"repro": "node tools/test/test-wine-runner-process-guard.cjs",
-			"platforms": [
-				"linux"
-			]
+			"platforms": ["linux"]
 		},
 		{
 			"id": "js-linux-private-runner-output",
 			"ordinal": 506,
 			"name": "Linux private helper failures stay private while canonical failures remain reportable",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-linux-runner-private-output.cjs"
-			],
+			"args": ["tools/test/test-linux-runner-private-output.cjs"],
 			"repro": "node tools/test/test-linux-runner-private-output.cjs",
-			"platforms": [
-				"linux"
-			]
+			"platforms": ["linux"]
 		},
 		{
 			"id": "js-windows-sendinput-consumers",
 			"ordinal": 509,
 			"name": "Windows SendInput: every direct call is decided in the input hooks design note",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-sendinput-consumers.cjs"
-			],
+			"args": ["tools/test/test-windows-sendinput-consumers.cjs"],
 			"repro": "node tools/test/test-windows-sendinput-consumers.cjs"
 		},
 		{
@@ -655,9 +521,7 @@
 			"ordinal": 548,
 			"name": "no new location-pinned source reads in Linux tests (ratchet)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-no-pinned-source-reads-linux.cjs"
-			],
+			"args": ["tools/test/test-no-pinned-source-reads-linux.cjs"],
 			"repro": "npm run test:no-pinned-source-reads-linux"
 		},
 		{
@@ -665,9 +529,7 @@
 			"ordinal": 560,
 			"name": "parallel AHK runner reads results by exact test name",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-ahk-parallel.cjs"
-			],
+			"args": ["tools/test/test-ahk-parallel.cjs"],
 			"repro": "npm run test:ahk-parallel-tool"
 		},
 		{
@@ -675,9 +537,7 @@
 			"ordinal": 591,
 			"name": "Git path inventories retain every record beyond the default capture ceiling",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-git-paths.cjs"
-			],
+			"args": ["tools/test/test-git-paths.cjs"],
 			"repro": "npm run test:git-paths"
 		},
 		{
@@ -685,9 +545,7 @@
 			"ordinal": 666,
 			"name": "commit identity gate refuses AI assistant identities and attribution trailers",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-commit-identity.cjs"
-			],
+			"args": ["tools/test/test-commit-identity.cjs"],
 			"repro": "npm run test:commit-identity"
 		},
 		{
@@ -695,9 +553,7 @@
 			"ordinal": 679,
 			"name": "startup benchmark fixture paths follow app_dirs.toml",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-bench-ahk-startup-paths.cjs"
-			],
+			"args": ["tools/test/test-bench-ahk-startup-paths.cjs"],
 			"repro": "npm run test:bench-ahk-startup-paths"
 		},
 		{
@@ -705,9 +561,7 @@
 			"ordinal": 719,
 			"name": "every file-writing codegen script is in the generator registry, and the pre-commit hook regenerates before formatting",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-generators-registered.cjs"
-			],
+			"args": ["tools/test/test-generators-registered.cjs"],
 			"repro": "npm run test:generators-registered"
 		},
 		{
@@ -715,29 +569,23 @@
 			"ordinal": 723,
 			"name": "Windows native test waits read the shared settle bound, children included",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-native-settle-bound.cjs"
-			],
+			"args": ["tools/test/test-ahk-native-settle-bound.cjs"],
 			"repro": "node tools/test/test-ahk-native-settle-bound.cjs"
 		},
 		{
 			"id": "js-0552",
-			"ordinal": 751,
+			"ordinal": 753,
 			"name": "The Windows C# matcher corpus replay stays wired after the assembly build",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-screen-vision-replay-contract.cjs"
-			],
+			"args": ["tools/test/test-windows-screen-vision-replay-contract.cjs"],
 			"repro": "node tools/test/test-windows-screen-vision-replay-contract.cjs"
 		},
 		{
 			"id": "js-0553",
-			"ordinal": 752,
+			"ordinal": 754,
 			"name": "The report-sharing Windows replay selection matches the AutoHotkey test names",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-report-sharing-selection.cjs"
-			],
+			"args": ["tools/test/test-windows-report-sharing-selection.cjs"],
 			"repro": "node tools/test/test-windows-report-sharing-selection.cjs"
 		}
 	]

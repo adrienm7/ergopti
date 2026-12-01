@@ -7,9 +7,7 @@
 			"ordinal": 45,
 			"name": "translation key consistency audit",
 			"cmd": "node",
-			"args": [
-				"tools/lint/audit-translations.cjs"
-			],
+			"args": ["tools/lint/audit-translations.cjs"],
 			"repro": "node tools/lint/audit-translations.cjs"
 		},
 		{
@@ -17,9 +15,7 @@
 			"ordinal": 49,
 			"name": "locale display order single source (locale_order.json ↔ macOS + Windows + Linux + site)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-locale-order-single-source.cjs"
-			],
+			"args": ["tools/test/test-locale-order-single-source.cjs"],
 			"repro": "node tools/test/test-locale-order-single-source.cjs"
 		},
 		{
@@ -27,9 +23,7 @@
 			"ordinal": 50,
 			"name": "no generator stamps the current date into its output (drift must mean drift)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-generated-output-is-time-independent.cjs"
-			],
+			"args": ["tools/test/test-generated-output-is-time-independent.cjs"],
 			"repro": "node tools/test/test-generated-output-is-time-independent.cjs"
 		},
 		{
@@ -37,9 +31,7 @@
 			"ordinal": 51,
 			"name": "architecture diagram (ports resolve + architecture.md in sync)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-architecture-diagram.cjs"
-			],
+			"args": ["tools/test/test-architecture-diagram.cjs"],
 			"repro": "node tools/test/test-architecture-diagram.cjs"
 		},
 		{
@@ -47,9 +39,7 @@
 			"ordinal": 52,
 			"name": "dev-tool paths (private-AHK workflow points at live paths)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-dev-tool-paths.cjs"
-			],
+			"args": ["tools/test/test-dev-tool-paths.cjs"],
 			"repro": "node tools/test/test-dev-tool-paths.cjs"
 		},
 		{
@@ -57,9 +47,7 @@
 			"ordinal": 90,
 			"name": "no Lua 5.2+ constructs where LuaJIT has to load them (the interpreter CI and the daemon actually run)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-luajit-52-isms.cjs"
-			],
+			"args": ["tools/test/test-luajit-52-isms.cjs"],
 			"repro": "node tools/test/test-luajit-52-isms.cjs"
 		},
 		{
@@ -67,9 +55,7 @@
 			"ordinal": 92,
 			"name": "every script a git hook invokes exists (a moved script breaks the next commit that trips it)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hook-scripts-exist.cjs"
-			],
+			"args": ["tools/test/test-hook-scripts-exist.cjs"],
 			"repro": "node tools/test/test-hook-scripts-exist.cjs"
 		},
 		{
@@ -77,9 +63,7 @@
 			"ordinal": 93,
 			"name": "shared .lua/.toml/.json use LF (the AHK half is covered by test:ahk-encoding)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-sources-are-lf.cjs"
-			],
+			"args": ["tools/test/test-shared-sources-are-lf.cjs"],
 			"repro": "node tools/test/test-shared-sources-are-lf.cjs"
 		},
 		{
@@ -87,9 +71,7 @@
 			"ordinal": 94,
 			"name": "no driver-namespaced manifest table (I2 — a feature lives at its semantic path, never under a driver)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-feature-namespace-ratchet.cjs"
-			],
+			"args": ["tools/test/test-feature-namespace-ratchet.cjs"],
 			"repro": "node tools/test/test-feature-namespace-ratchet.cjs"
 		},
 		{
@@ -97,9 +79,7 @@
 			"ordinal": 95,
 			"name": "single-driver features reach only their own driver (platforms inherit from the section — pin them)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-driver-scoped-features-stay-scoped.cjs"
-			],
+			"args": ["tools/test/test-driver-scoped-features-stay-scoped.cjs"],
 			"repro": "node tools/test/test-driver-scoped-features-stay-scoped.cjs"
 		},
 		{
@@ -107,9 +87,7 @@
 			"ordinal": 96,
 			"name": "platform-restriction reasons reach a reader (absences shipped, translated, consumed)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-reason-keys-are-readable.cjs"
-			],
+			"args": ["tools/test/test-reason-keys-are-readable.cjs"],
 			"repro": "node tools/test/test-reason-keys-are-readable.cjs"
 		},
 		{
@@ -117,9 +95,7 @@
 			"ordinal": 97,
 			"name": "no new unexplained platform restriction (I2 ratchet — 138 today; run with --report for the inventory)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-platform-restrictions-explained.cjs"
-			],
+			"args": ["tools/test/test-platform-restrictions-explained.cjs"],
 			"repro": "node tools/test/test-platform-restrictions-explained.cjs --report"
 		},
 		{
@@ -127,9 +103,7 @@
 			"ordinal": 104,
 			"name": "every corpus field is read by a replay or documented as descriptive",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-corpus-fields-are-read.cjs"
-			],
+			"args": ["tools/test/test-corpus-fields-are-read.cjs"],
 			"repro": "node tools/test/test-corpus-fields-are-read.cjs"
 		},
 		{
@@ -137,9 +111,7 @@
 			"ordinal": 121,
 			"name": "driver-doc paths (no stale static/drivers in docs)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-doc-paths.cjs"
-			],
+			"args": ["tools/test/test-doc-paths.cjs"],
 			"repro": "node tools/test/test-doc-paths.cjs"
 		},
 		{
@@ -147,9 +119,7 @@
 			"ordinal": 133,
 			"name": "generated outputs have one execution owner without aggregate duplication",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-generator-output-ownership.cjs"
-			],
+			"args": ["tools/test/test-generator-output-ownership.cjs"],
 			"repro": "npm run test:generator-output-ownership"
 		},
 		{
@@ -157,9 +127,7 @@
 			"ordinal": 143,
 			"name": "Lua closure-binds-nil-global (ratchet against the fourth recurrence of the hs.task GC-pin trap)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-lua-closure-before-local.cjs"
-			],
+			"args": ["tools/test/test-lua-closure-before-local.cjs"],
 			"repro": "node tools/test/test-lua-closure-before-local.cjs"
 		},
 		{
@@ -167,9 +135,7 @@
 			"ordinal": 144,
 			"name": "glossaries match the code (port count + names derived from _shared/core/ports, no retired driver dirs)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-glossary-matches-code.cjs"
-			],
+			"args": ["tools/test/test-glossary-matches-code.cjs"],
 			"repro": "node tools/test/test-glossary-matches-code.cjs"
 		},
 		{
@@ -177,9 +143,7 @@
 			"ordinal": 147,
 			"name": "AHK v2.0 parse-breakers (v1 quotes / block-body arrows that abort the whole suite)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-v2-syntax-antipatterns.cjs"
-			],
+			"args": ["tools/test/test-ahk-v2-syntax-antipatterns.cjs"],
 			"repro": "node tools/test/test-ahk-v2-syntax-antipatterns.cjs"
 		},
 		{
@@ -187,9 +151,7 @@
 			"ordinal": 157,
 			"name": "locale resolution single source (macOS+Linux wrappers delegate to shared locale.core)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-locale-resolution-single-source.cjs"
-			],
+			"args": ["tools/test/test-locale-resolution-single-source.cjs"],
 			"repro": "node tools/test/test-locale-resolution-single-source.cjs"
 		},
 		{
@@ -197,9 +159,7 @@
 			"ordinal": 158,
 			"name": "webview i18n browser-fallback path (bridge-less locale fetch resolves)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-i18n-fallback-path.cjs"
-			],
+			"args": ["tools/test/test-i18n-fallback-path.cjs"],
 			"repro": "node tools/test/test-i18n-fallback-path.cjs"
 		},
 		{
@@ -207,9 +167,7 @@
 			"ordinal": 170,
 			"name": "shared TOML codec purity (no hard driver requires — loads on every Lua runtime)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-toml-codec-purity.cjs"
-			],
+			"args": ["tools/test/test-shared-toml-codec-purity.cjs"],
 			"repro": "node tools/test/test-shared-toml-codec-purity.cjs"
 		},
 		{
@@ -217,9 +175,7 @@
 			"ordinal": 171,
 			"name": "no fallback literals (LLM defaults read from JSON, never a deleted mirror)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-no-fallback-literals.cjs"
-			],
+			"args": ["tools/test/test-no-fallback-literals.cjs"],
 			"repro": "node tools/test/test-no-fallback-literals.cjs"
 		},
 		{
@@ -227,9 +183,7 @@
 			"ordinal": 181,
 			"name": "configuration cleanup page (long lists, literal values, session actions, 21 locales)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-config-cleanup-page.cjs"
-			],
+			"args": ["tools/test/test-config-cleanup-page.cjs"],
 			"repro": "npm run test:config-cleanup-page"
 		},
 		{
@@ -237,9 +191,7 @@
 			"ordinal": 183,
 			"name": "repository URL single source (every GitHub link derives from the updater defaults)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-repo-url-single-source.cjs"
-			],
+			"args": ["tools/test/test-repo-url-single-source.cjs"],
 			"repro": "node tools/test/test-repo-url-single-source.cjs"
 		},
 		{
@@ -247,9 +199,7 @@
 			"ordinal": 250,
 			"name": "locale native names single-source (every ordered locale is named, no driver copy)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-locale-names-single-source.cjs"
-			],
+			"args": ["tools/test/test-locale-names-single-source.cjs"],
 			"repro": "node tools/test/test-locale-names-single-source.cjs"
 		},
 		{
@@ -257,9 +207,7 @@
 			"ordinal": 251,
 			"name": "locale catalogue completeness (all 21 carry en.json key-for-key, nothing renders blank)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-locale-catalogue-complete.cjs"
-			],
+			"args": ["tools/test/test-locale-catalogue-complete.cjs"],
 			"repro": "node tools/test/test-locale-catalogue-complete.cjs"
 		},
 		{
@@ -267,9 +215,7 @@
 			"ordinal": 252,
 			"name": "a hint that names a menu row quotes the label the tray draws, in every locale",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-locale-hints-quote-live-labels.cjs"
-			],
+			"args": ["tools/test/test-locale-hints-quote-live-labels.cjs"],
 			"repro": "node tools/test/test-locale-hints-quote-live-labels.cjs"
 		},
 		{
@@ -277,9 +223,7 @@
 			"ordinal": 254,
 			"name": "new-driver scaffold emits one adapter per port spec (not zero)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-new-driver-scaffold.cjs"
-			],
+			"args": ["tools/test/test-new-driver-scaffold.cjs"],
 			"repro": "node tools/test/test-new-driver-scaffold.cjs"
 		},
 		{
@@ -287,9 +231,7 @@
 			"ordinal": 255,
 			"name": "driver tree parity I1 (every driver directory and its holders, ledgered)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-driver-tree-parity.cjs"
-			],
+			"args": ["tools/test/test-driver-tree-parity.cjs"],
 			"repro": "node tools/test/test-driver-tree-parity.cjs --measure"
 		},
 		{
@@ -297,9 +239,7 @@
 			"ordinal": 256,
 			"name": "driver tree parity ledger (a diverging path is named, never offset by a fixed one)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-driver-tree-parity-ledger.cjs"
-			],
+			"args": ["tools/test/test-driver-tree-parity-ledger.cjs"],
 			"repro": "node tools/test/test-driver-tree-parity-ledger.cjs"
 		},
 		{
@@ -307,9 +247,7 @@
 			"ordinal": 261,
 			"name": "port contract single source (contracts.json fresh from the spec.js files; every AHK ADAPTER_ map matches its contract)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-port-compliance.cjs"
-			],
+			"args": ["tools/test/test-port-compliance.cjs"],
 			"repro": "node tools/test/test-port-compliance.cjs"
 		},
 		{
@@ -317,9 +255,7 @@
 			"ordinal": 264,
 			"name": "neutral defaults and explicit recommended scopes",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-defaults-single-source.cjs"
-			],
+			"args": ["tools/test/test-defaults-single-source.cjs"],
 			"repro": "node tools/test/test-defaults-single-source.cjs"
 		},
 		{
@@ -327,9 +263,7 @@
 			"ordinal": 265,
 			"name": "Linux feature parity status (canonical rows with explicit ownership and proof tiers)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-linux-feature-parity.cjs"
-			],
+			"args": ["tools/test/test-linux-feature-parity.cjs"],
 			"repro": "npm run test:linux-feature-parity"
 		},
 		{
@@ -337,9 +271,7 @@
 			"ordinal": 268,
 			"name": "port × driver adapter matrix (cross-tree presence; every absence declared with a reason)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-port-adapter-matrix.cjs"
-			],
+			"args": ["tools/test/test-port-adapter-matrix.cjs"],
 			"repro": "node tools/test/test-port-adapter-matrix.cjs"
 		},
 		{
@@ -347,9 +279,7 @@
 			"ordinal": 270,
 			"name": "shared JS reachability (every _shared module is runtime-mirrored, an oracle, or declared with a reason)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-js-is-reachable.cjs"
-			],
+			"args": ["tools/test/test-shared-js-is-reachable.cjs"],
 			"repro": "node tools/test/test-shared-js-is-reachable.cjs"
 		},
 		{
@@ -357,9 +287,7 @@
 			"ordinal": 276,
 			"name": "adapter reachability (an adapter nothing requires is a port claimed, not wired)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-adapter-reachability.cjs"
-			],
+			"args": ["tools/test/test-adapter-reachability.cjs"],
 			"repro": "node tools/test/test-adapter-reachability.cjs"
 		},
 		{
@@ -367,9 +295,7 @@
 			"ordinal": 279,
 			"name": "port contract vector traceability (ledger: ids linked to the macOS mirror)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-port-vector-traceability.cjs"
-			],
+			"args": ["tools/test/test-port-vector-traceability.cjs"],
 			"repro": "node tools/test/test-port-vector-traceability.cjs --measure"
 		},
 		{
@@ -377,9 +303,7 @@
 			"ordinal": 280,
 			"name": "port contract vector traceability ledger (a lost vector is named, never offset by a gained one)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-port-vector-traceability-ledger.cjs"
-			],
+			"args": ["tools/test/test-port-vector-traceability-ledger.cjs"],
 			"repro": "node tools/test/test-port-vector-traceability-ledger.cjs"
 		},
 		{
@@ -387,9 +311,7 @@
 			"ordinal": 281,
 			"name": "lua gsub returns one value (bare return leaks the replacement count)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-lua-gsub-single-return.cjs"
-			],
+			"args": ["tools/test/test-lua-gsub-single-return.cjs"],
 			"repro": "node tools/test/test-lua-gsub-single-return.cjs"
 		},
 		{
@@ -397,9 +319,7 @@
 			"ordinal": 288,
 			"name": "shared JS is loadable (module.exports in an ESM package exports nothing)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-js-is-loadable.cjs"
-			],
+			"args": ["tools/test/test-shared-js-is-loadable.cjs"],
 			"repro": "node tools/test/test-shared-js-is-loadable.cjs"
 		},
 		{
@@ -407,9 +327,7 @@
 			"ordinal": 293,
 			"name": "feature read sites resolve against the manifest (UnsetItemError crash class)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-feature-read-sites.js"
-			],
+			"args": ["tools/test/test-feature-read-sites.js"],
 			"repro": "node tools/test/test-feature-read-sites.js"
 		},
 		{
@@ -417,9 +335,7 @@
 			"ordinal": 295,
 			"name": "Convention P (platform/ is the only OS-specific word; symmetrical across drivers)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-convention-p-platform-only.cjs"
-			],
+			"args": ["tools/test/test-convention-p-platform-only.cjs"],
 			"repro": "node tools/test/test-convention-p-platform-only.cjs"
 		},
 		{
@@ -427,9 +343,7 @@
 			"ordinal": 298,
 			"name": "driver config surface is declared in the manifest (ratchet)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-driver-config-surface-is-declared.cjs"
-			],
+			"args": ["tools/test/test-driver-config-surface-is-declared.cjs"],
 			"repro": "node tools/test/test-driver-config-surface-is-declared.cjs"
 		},
 		{
@@ -437,9 +351,7 @@
 			"ordinal": 299,
 			"name": "config schema (v2 TOML shape)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-config-schema.cjs"
-			],
+			"args": ["tools/test/test-config-schema.cjs"],
 			"repro": "node tools/test/test-config-schema.cjs"
 		},
 		{
@@ -447,9 +359,7 @@
 			"ordinal": 300,
 			"name": "config migrations (registry chain, closed op set, corpus replay)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-config-migrations.cjs"
-			],
+			"args": ["tools/test/test-config-migrations.cjs"],
 			"repro": "node tools/test/test-config-migrations.cjs"
 		},
 		{
@@ -457,9 +367,7 @@
 			"ordinal": 315,
 			"name": "Windows Format(t(...)) strings carry numbered placeholders only, in all 21 locales",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-format-placeholders.cjs"
-			],
+			"args": ["tools/test/test-ahk-format-placeholders.cjs"],
 			"repro": "npm run test:ahk-format-placeholders"
 		},
 		{
@@ -467,9 +375,7 @@
 			"ordinal": 373,
 			"name": "name parity (text_utils + action_picker + manifest_menu symmetric across drivers)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-name-parity.cjs"
-			],
+			"args": ["tools/test/test-name-parity.cjs"],
 			"repro": "node tools/test/test-name-parity.cjs"
 		},
 		{
@@ -477,9 +383,7 @@
 			"ordinal": 399,
 			"name": "TOML coercion parity (corpus cross-driver gate)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-toml-coercion-parity.cjs"
-			],
+			"args": ["tools/test/test-toml-coercion-parity.cjs"],
 			"repro": "node tools/test/test-toml-coercion-parity.cjs"
 		},
 		{
@@ -487,9 +391,7 @@
 			"ordinal": 400,
 			"name": "shared test.format single source (inspect/deep_equal/fail_msg_for consumed from _shared, no local copies)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-test-format.cjs"
-			],
+			"args": ["tools/test/test-shared-test-format.cjs"],
 			"repro": "node tools/test/test-shared-test-format.cjs"
 		},
 		{
@@ -497,9 +399,7 @@
 			"ordinal": 401,
 			"name": "file watchers constants single source (SCAN_MAX_DEPTH=16 + debounce=0.5s match across Linux + macOS infra/file_watchers.lua)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-file-watchers-constants-single-source.cjs"
-			],
+			"args": ["tools/test/test-file-watchers-constants-single-source.cjs"],
 			"repro": "node tools/test/test-file-watchers-constants-single-source.cjs"
 		},
 		{
@@ -507,9 +407,7 @@
 			"ordinal": 402,
 			"name": "format_toml CLI behavioral test (bare invocation exits 1 = usage; --preview sorts sections/keys + styles headers, file untouched)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-format-toml-importable.cjs"
-			],
+			"args": ["tools/test/test-format-toml-importable.cjs"],
 			"repro": "node tools/test/test-format-toml-importable.cjs"
 		},
 		{
@@ -517,9 +415,7 @@
 			"ordinal": 405,
 			"name": "no plan-item references in tracked source (refactor/delivery tokens purged; algorithmic Phase-N allowlisted)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-no-plan-refs-in-source.cjs"
-			],
+			"args": ["tools/test/test-no-plan-refs-in-source.cjs"],
 			"repro": "node tools/test/test-no-plan-refs-in-source.cjs"
 		},
 		{
@@ -527,9 +423,7 @@
 			"ordinal": 409,
 			"name": "every Hammerspoon deadline keeps 2 s over the native worker budget it waits for (hardening-d)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hardening-d-native-timeout-contract.cjs"
-			],
+			"args": ["tools/test/test-hardening-d-native-timeout-contract.cjs"],
 			"repro": "node tools/test/test-hardening-d-native-timeout-contract.cjs"
 		},
 		{
@@ -537,9 +431,7 @@
 			"ordinal": 410,
 			"name": "no macOS or Linux module builds a user-data path inside the installed driver folder (hardening-b)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-hardening-b-no-user-data-under-driver-dir.cjs"
-			],
+			"args": ["tools/test/test-hardening-b-no-user-data-under-driver-dir.cjs"],
 			"repro": "node tools/test/test-hardening-b-no-user-data-under-driver-dir.cjs"
 		},
 		{
@@ -547,9 +439,7 @@
 			"ordinal": 420,
 			"name": "word-expander catalogue rows resolve a translated label key on every driver (no French literal)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-terminator-labels-localized.cjs"
-			],
+			"args": ["tools/test/test-terminator-labels-localized.cjs"],
 			"repro": "node tools/test/test-terminator-labels-localized.cjs"
 		},
 		{
@@ -557,9 +447,7 @@
 			"ordinal": 429,
 			"name": "generated config templates carry the 5/3 blank-line header spacing the writers render",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-config-template-spacing.cjs"
-			],
+			"args": ["tools/test/test-config-template-spacing.cjs"],
 			"repro": "node tools/test/test-config-template-spacing.cjs"
 		},
 		{
@@ -567,9 +455,7 @@
 			"ordinal": 440,
 			"name": "translation audit scope (every driver, shared tree, unused-key baseline)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-audit-translations-scope.cjs"
-			],
+			"args": ["tools/test/test-audit-translations-scope.cjs"],
 			"repro": "node tools/test/test-audit-translations-scope.cjs"
 		},
 		{
@@ -577,9 +463,7 @@
 			"ordinal": 441,
 			"name": "every referenced translation key resolves (prefixed accessors and run-time families enumerated from their data)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-i18n-referenced-keys-resolve.cjs"
-			],
+			"args": ["tools/test/test-i18n-referenced-keys-resolve.cjs"],
 			"repro": "node tools/test/test-i18n-referenced-keys-resolve.cjs"
 		},
 		{
@@ -587,9 +471,7 @@
 			"ordinal": 442,
 			"name": "visible text is localized (Windows notices, macOS field labels, Linux key names)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-visible-text-is-localized.cjs"
-			],
+			"args": ["tools/test/test-visible-text-is-localized.cjs"],
 			"repro": "node tools/test/test-visible-text-is-localized.cjs"
 		},
 		{
@@ -597,9 +479,7 @@
 			"ordinal": 450,
 			"name": "key-combination defaults are the same on the three drivers",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-key-combination-defaults-parity.cjs"
-			],
+			"args": ["tools/test/test-key-combination-defaults-parity.cjs"],
 			"repro": "node tools/test/test-key-combination-defaults-parity.cjs"
 		},
 		{
@@ -607,9 +487,7 @@
 			"ordinal": 451,
 			"name": "config-key and menu-command constants are generated from the schema and the menu manifest",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-config-keys-codegen.cjs"
-			],
+			"args": ["tools/test/test-config-keys-codegen.cjs"],
 			"repro": "npm run test:config-keys-codegen"
 		},
 		{
@@ -617,9 +495,7 @@
 			"ordinal": 452,
 			"name": "raw config-key and command-id literals only go down (ratchet against the generated constants)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-config-key-literals.cjs"
-			],
+			"args": ["tools/test/test-config-key-literals.cjs"],
 			"repro": "npm run test:config-key-literals"
 		},
 		{
@@ -627,9 +503,7 @@
 			"ordinal": 453,
 			"name": "log vocabulary scanner matches every reason, phase, tag and evidence-field shape",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-log-vocabulary-scan.cjs"
-			],
+			"args": ["tools/test/test-log-vocabulary-scan.cjs"],
 			"repro": "npm run test:log-vocabulary-scan"
 		},
 		{
@@ -637,9 +511,7 @@
 			"ordinal": 454,
 			"name": "no hard-coded UI strings at display calls on any surface (baseline only shrinks)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-no-hardcoded-ui-strings.cjs"
-			],
+			"args": ["tools/test/test-no-hardcoded-ui-strings.cjs"],
 			"repro": "npm run test:no-hardcoded-ui-strings"
 		},
 		{
@@ -647,9 +519,7 @@
 			"ordinal": 455,
 			"name": "Lua drivers copy, count, trim, shell-quote and percent-encode through the shared owners only",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-lua-helpers-single-use.cjs"
-			],
+			"args": ["tools/test/test-shared-lua-helpers-single-use.cjs"],
 			"repro": "node tools/test/test-shared-lua-helpers-single-use.cjs"
 		},
 		{
@@ -657,9 +527,7 @@
 			"ordinal": 456,
 			"name": "every shared timing registry key is read at runtime or pinned to a driver copy",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-timings-registry-liveness.cjs"
-			],
+			"args": ["tools/test/test-timings-registry-liveness.cjs"],
 			"repro": "npm run test:timings-registry-liveness"
 		},
 		{
@@ -667,9 +535,7 @@
 			"ordinal": 461,
 			"name": "timing and size constant names declared in more than one file only go down (ratchet)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-duplicate-constant-names.cjs"
-			],
+			"args": ["tools/test/test-duplicate-constant-names.cjs"],
 			"repro": "npm run test:duplicate-constant-names"
 		},
 		{
@@ -677,9 +543,7 @@
 			"ordinal": 475,
 			"name": "source-shape gates read a generated config-key constant as the literal it stands for",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-config-key-tokens.cjs"
-			],
+			"args": ["tools/test/test-config-key-tokens.cjs"],
 			"repro": "npm run test:config-key-tokens"
 		},
 		{
@@ -687,9 +551,7 @@
 			"ordinal": 476,
 			"name": "drift guard isolation skips directory links and keeps file links",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-drift-guard-isolation-skips-directory-links.cjs"
-			],
+			"args": ["tools/test/test-drift-guard-isolation-skips-directory-links.cjs"],
 			"repro": "node tools/test/test-drift-guard-isolation-skips-directory-links.cjs"
 		},
 		{
@@ -697,9 +559,7 @@
 			"ordinal": 478,
 			"name": "shortcut inventory matches the manifest, handler chords and slot prefix tables",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shortcut-inventory-matches-sources.cjs"
-			],
+			"args": ["tools/test/test-shortcut-inventory-matches-sources.cjs"],
 			"repro": "npm run test:shortcut-inventory"
 		},
 		{
@@ -707,9 +567,7 @@
 			"ordinal": 480,
 			"name": "slot roles resolve on every driver and the crosswalk equals the inventory",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-slot-roles-single-source.cjs"
-			],
+			"args": ["tools/test/test-slot-roles-single-source.cjs"],
 			"repro": "npm run test:slot-roles-single-source"
 		},
 		{
@@ -717,9 +575,7 @@
 			"ordinal": 482,
 			"name": "Contract vector ledger (every case moved into a JSON vector corpus is accounted for once)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-contract-vector-ledger.cjs"
-			],
+			"args": ["tools/test/test-contract-vector-ledger.cjs"],
 			"repro": "npm run test:contract-vector-ledger"
 		},
 		{
@@ -727,9 +583,7 @@
 			"ordinal": 486,
 			"name": "Menu row order single source (no driver spells a display order of row_order.json)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-menu-row-order-single-source.cjs"
-			],
+			"args": ["tools/test/test-menu-row-order-single-source.cjs"],
 			"repro": "npm run test:menu-row-order-single-source"
 		},
 		{
@@ -737,9 +591,7 @@
 			"ordinal": 488,
 			"name": "FileSystem port spec wiring (both Lua owners check the lease and atomic write spec at load)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-file-system-port-wired.cjs"
-			],
+			"args": ["tools/test/test-file-system-port-wired.cjs"],
 			"repro": "npm run test:file-system-port-wired"
 		},
 		{
@@ -747,9 +599,7 @@
 			"ordinal": 492,
 			"name": "Linux shell messages (catalogue reader contract and every printed key in the generated catalogue)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-linux-shell-messages.cjs"
-			],
+			"args": ["tools/test/test-linux-shell-messages.cjs"],
 			"repro": "npm run test:linux-shell-messages"
 		},
 		{
@@ -757,9 +607,7 @@
 			"ordinal": 500,
 			"name": "AHK #Warn LocalSameAsGlobal replay (no local shadows a global in the library or any #Warn All child)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-ahk-local-same-as-global.cjs"
-			],
+			"args": ["tools/test/test-ahk-local-same-as-global.cjs"],
 			"repro": "npm run test:ahk-local-same-as-global"
 		},
 		{
@@ -767,9 +615,7 @@
 			"ordinal": 501,
 			"name": "Lua undefined global reads (no production Lua of macOS, Linux or _shared reads a global nothing defines)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-lua-undefined-globals.cjs"
-			],
+			"args": ["tools/test/test-lua-undefined-globals.cjs"],
 			"repro": "npm run test:lua-undefined-globals"
 		},
 		{
@@ -777,9 +623,7 @@
 			"ordinal": 546,
 			"name": "Owned runtimes registry lists every program the macOS and Linux drivers start, each with a decision",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-owned-runtimes-inventory.cjs"
-			],
+			"args": ["tools/test/test-owned-runtimes-inventory.cjs"],
 			"repro": "npm run test:owned-runtimes-inventory"
 		},
 		{
@@ -787,9 +631,7 @@
 			"ordinal": 552,
 			"name": "Owned runtimes document tables are generated from _shared/core/network/data/owned_runtimes.json and in sync",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-owned-runtimes-doc.cjs"
-			],
+			"args": ["tools/test/test-owned-runtimes-doc.cjs"],
 			"repro": "npm run test:owned-runtimes-doc"
 		},
 		{
@@ -797,9 +639,7 @@
 			"ordinal": 554,
 			"name": "every Swift launcher sleep takes its duration from the [launcher] timing registry section",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-launcher-sleep-registry.cjs"
-			],
+			"args": ["tools/test/test-launcher-sleep-registry.cjs"],
 			"repro": "npm run test:launcher-sleep-registry"
 		},
 		{
@@ -807,9 +647,7 @@
 			"ordinal": 574,
 			"name": "one shared table names every key in all locales, and every driver id and both projections resolve through it",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-key-names-single-source.cjs"
-			],
+			"args": ["tools/test/test-key-names-single-source.cjs"],
 			"repro": "npm run test:key-names-single-source"
 		},
 		{
@@ -817,9 +655,7 @@
 			"ordinal": 575,
 			"name": "the shared text escapes keep a spliced literal exact in a regular expression and inside one Markdown table cell",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-text-escape.cjs"
-			],
+			"args": ["tools/test/test-text-escape.cjs"],
 			"repro": "npm run test:text-escape"
 		},
 		{
@@ -827,9 +663,7 @@
 			"ordinal": 576,
 			"name": "the harness HTML scan reads tags in any case, every end-tag and comment form, and refuses an unclosed comment",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"tools/test/test-html-scan.cjs"
-			],
+			"args": ["tools/test/test-html-scan.cjs"],
 			"repro": "npm run test:html-scan"
 		},
 		{
@@ -837,9 +671,7 @@
 			"ordinal": 618,
 			"name": "structure folder bounds (Rule B: 2..20 entries per folder, mismatched driver folders, ratcheted)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-folder-bounds.cjs"
-			],
+			"args": ["tools/test/test-structure-folder-bounds.cjs"],
 			"repro": "node tools/audit/structure/census.cjs"
 		},
 		{
@@ -847,9 +679,7 @@
 			"ordinal": 619,
 			"name": "shared literal inventory (Rule A: hand-typed driver values that belong in _shared, ratcheted)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-shared-literal-inventory.cjs"
-			],
+			"args": ["tools/test/test-shared-literal-inventory.cjs"],
 			"repro": "node tools/audit/shared-literal-inventory.cjs"
 		},
 		{
@@ -857,9 +687,7 @@
 			"ordinal": 620,
 			"name": "secure applications single source (macOS, Linux and Windows read _shared/data/secure_apps.json, ADD-1)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-secure-apps-single-source.cjs"
-			],
+			"args": ["tools/test/test-secure-apps-single-source.cjs"],
 			"repro": "node tools/test/test-secure-apps-single-source.cjs"
 		},
 		{
@@ -867,9 +695,7 @@
 			"ordinal": 622,
 			"name": "structure plan runtime edits wait for the step that moves their last module, and a refused step writes nothing",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-runtime-edit-steps.cjs"
-			],
+			"args": ["tools/test/test-structure-runtime-edit-steps.cjs"],
 			"repro": "npm run test:structure-runtime-edit-steps"
 		},
 		{
@@ -877,9 +703,7 @@
 			"ordinal": 623,
 			"name": "structure plan moves a one-word Lua module name only where it is loaded, never a same-spelled word",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-module-load-sites.cjs"
-			],
+			"args": ["tools/test/test-structure-module-load-sites.cjs"],
 			"repro": "npm run test:structure-module-load-sites"
 		},
 		{
@@ -887,9 +711,7 @@
 			"ordinal": 626,
 			"name": "structure plan switches every spelling of the shared Lua root in the step that empties _shared",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-shared-root-switch.cjs"
-			],
+			"args": ["tools/test/test-structure-shared-root-switch.cjs"],
 			"repro": "npm run test:structure-shared-root-switch"
 		},
 		{
@@ -897,9 +719,7 @@
 			"ordinal": 627,
 			"name": "structure plan follows every spelling of a moved Lua module name, and same-spelled words and keys stay",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-lua-name-forms.cjs"
-			],
+			"args": ["tools/test/test-structure-lua-name-forms.cjs"],
 			"repro": "npm run test:structure-lua-name-forms"
 		},
 		{
@@ -907,9 +727,7 @@
 			"ordinal": 628,
 			"name": "structure plan rewrites every form a moved path takes (joins, constants, Paths.shared, self-location, AHK and regex spellings)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-path-forms.cjs"
-			],
+			"args": ["tools/test/test-structure-path-forms.cjs"],
 			"repro": "npm run test:structure-path-forms"
 		},
 		{
@@ -917,9 +735,7 @@
 			"ordinal": 629,
 			"name": "structure plan phase 2 runner refuses without its go and owns the follow-ups of each step",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-run-phase2.cjs"
-			],
+			"args": ["tools/test/test-structure-run-phase2.cjs"],
 			"repro": "npm run test:structure-run-phase2"
 		},
 		{
@@ -927,9 +743,7 @@
 			"ordinal": 630,
 			"name": "the pinned-read fixer leaves a test helper that reads shared data alone instead of blocking its commit",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-pinned-reads-shared-helpers.cjs"
-			],
+			"args": ["tools/test/test-pinned-reads-shared-helpers.cjs"],
 			"repro": "npm run test:pinned-reads-shared-helpers"
 		},
 		{
@@ -937,9 +751,7 @@
 			"ordinal": 631,
 			"name": "a structure step re-pins every hash of a file it changed, follows chains, refuses ambiguity and keeps history",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-repin.cjs"
-			],
+			"args": ["tools/test/test-structure-repin.cjs"],
 			"repro": "npm run test:structure-repin"
 		},
 		{
@@ -947,9 +759,7 @@
 			"ordinal": 632,
 			"name": "user value schema: one declaration per setting, shared check vectors, locales and generated Windows data agree",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-value-schema.cjs"
-			],
+			"args": ["tools/test/test-value-schema.cjs"],
 			"repro": "npm run test:value-schema"
 		},
 		{
@@ -957,23 +767,16 @@
 			"ordinal": 636,
 			"name": "Linux layout workflow refuses a stray UTF-8 BOM and admits the Windows-written tap-hold corpus",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-linux-layout-bom-gate.cjs"
-			],
+			"args": ["tools/test/test-linux-layout-bom-gate.cjs"],
 			"repro": "npm run test:linux-layout-bom-gate",
-			"platforms": [
-				"linux",
-				"darwin"
-			]
+			"platforms": ["linux", "darwin"]
 		},
 		{
 			"id": "js-linux-layout-python-floor",
 			"ordinal": 637,
 			"name": "Linux layout workflow runs its Python 3.8 floor on a runner setup-python serves 3.8 for",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-linux-layout-python-floor.cjs"
-			],
+			"args": ["tools/test/test-linux-layout-python-floor.cjs"],
 			"repro": "npm run test:linux-layout-python-floor"
 		},
 		{
@@ -981,9 +784,7 @@
 			"ordinal": 638,
 			"name": "structure plan follows a Lua module-prefix sweep only when its modules move together, and refuses a scattering step",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-lua-prefix-sweeps.cjs"
-			],
+			"args": ["tools/test/test-structure-lua-prefix-sweeps.cjs"],
 			"repro": "npm run test:structure-lua-prefix-sweeps"
 		},
 		{
@@ -991,9 +792,7 @@
 			"ordinal": 639,
 			"name": "structure plan never widens a live scope to the folder above a scattered one",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-scope-ancestor.cjs"
-			],
+			"args": ["tools/test/test-structure-scope-ancestor.cjs"],
 			"repro": "npm run test:structure-scope-ancestor"
 		},
 		{
@@ -1001,9 +800,7 @@
 			"ordinal": 640,
 			"name": "structure plan follows a shared file's path under a driver root when every driver moves the file alike",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-shared-driver-paths.cjs"
-			],
+			"args": ["tools/test/test-structure-shared-driver-paths.cjs"],
 			"repro": "npm run test:structure-shared-driver-paths"
 		},
 		{
@@ -1011,9 +808,7 @@
 			"ordinal": 641,
 			"name": "structure plan adds the gained folder to a per-line list of a driver's sibling folders",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-folder-gain-lists.cjs"
-			],
+			"args": ["tools/test/test-structure-folder-gain-lists.cjs"],
 			"repro": "npm run test:structure-folder-gain-lists"
 		},
 		{
@@ -1021,9 +816,7 @@
 			"ordinal": 642,
 			"name": "structure plan reads a Lua tool's requires against the driver whose modules only it has",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-tool-lua-roots.cjs"
-			],
+			"args": ["tools/test/test-structure-tool-lua-roots.cjs"],
 			"repro": "npm run test:structure-tool-lua-roots"
 		},
 		{
@@ -1031,9 +824,7 @@
 			"ordinal": 643,
 			"name": "structure plan gives a fixture's mkdir ladder the folders of a path the step respelled under it",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-mkdir-ladder.cjs"
-			],
+			"args": ["tools/test/test-structure-mkdir-ladder.cjs"],
 			"repro": "npm run test:structure-mkdir-ladder"
 		},
 		{
@@ -1041,9 +832,7 @@
 			"ordinal": 644,
 			"name": "structure plan follows an included AutoHotkey test's A_ScriptDir climb from windows/tests",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-ahk-scriptdir.cjs"
-			],
+			"args": ["tools/test/test-structure-ahk-scriptdir.cjs"],
 			"repro": "npm run test:structure-ahk-scriptdir"
 		},
 		{
@@ -1051,9 +840,7 @@
 			"ordinal": 645,
 			"name": "structure plan follows the AutoHotkey paths of a tool naming the Windows driver",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-windows-tool-paths.cjs"
-			],
+			"args": ["tools/test/test-structure-windows-tool-paths.cjs"],
 			"repro": "npm run test:structure-windows-tool-paths"
 		},
 		{
@@ -1061,9 +848,7 @@
 			"ordinal": 646,
 			"name": "structure plan recounts a bare Python climb in a moving file",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-python-anchor.cjs"
-			],
+			"args": ["tools/test/test-structure-python-anchor.cjs"],
 			"repro": "npm run test:structure-python-anchor"
 		},
 		{
@@ -1071,9 +856,7 @@
 			"ordinal": 647,
 			"name": "structure plan follows a regex-escaped tool path by its unique tail",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-regex-tail-paths.cjs"
-			],
+			"args": ["tools/test/test-structure-regex-tail-paths.cjs"],
 			"repro": "npm run test:structure-regex-tail-paths"
 		},
 		{
@@ -1081,9 +864,7 @@
 			"ordinal": 648,
 			"name": "structure plan adds each new scope home once, never under another",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-scope-overlap.cjs"
-			],
+			"args": ["tools/test/test-structure-scope-overlap.cjs"],
 			"repro": "npm run test:structure-scope-overlap"
 		},
 		{
@@ -1091,9 +872,7 @@
 			"ordinal": 649,
 			"name": "structure plan keeps a join onto a scattered folder from widening to the driver root",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-widened-join.cjs"
-			],
+			"args": ["tools/test/test-structure-widened-join.cjs"],
 			"repro": "npm run test:structure-widened-join"
 		},
 		{
@@ -1101,9 +880,7 @@
 			"ordinal": 650,
 			"name": "structure plan folder gains stay in the driver of the file that lists them",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-gain-scope.cjs"
-			],
+			"args": ["tools/test/test-structure-gain-scope.cjs"],
 			"repro": "npm run test:structure-gain-scope"
 		},
 		{
@@ -1111,9 +888,7 @@
 			"ordinal": 651,
 			"name": "structure plan follows a Windows test's base-name lookup of a renamed production file",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-ahk-basename.cjs"
-			],
+			"args": ["tools/test/test-structure-ahk-basename.cjs"],
 			"repro": "npm run test:structure-ahk-basename"
 		},
 		{
@@ -1121,9 +896,7 @@
 			"ordinal": 652,
 			"name": "structure plan keeps a Windows folder scan reading every file it read before the step",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-ahk-dir-scans.cjs"
-			],
+			"args": ["tools/test/test-structure-ahk-dir-scans.cjs"],
 			"repro": "npm run test:structure-ahk-dir-scans"
 		},
 		{
@@ -1131,9 +904,7 @@
 			"ordinal": 653,
 			"name": "structure plan keeps AutoHotkey fixtures' created folders and climbs",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-ahk-fixture-paths.cjs"
-			],
+			"args": ["tools/test/test-structure-ahk-fixture-paths.cjs"],
 			"repro": "npm run test:structure-ahk-fixture-paths"
 		},
 		{
@@ -1141,9 +912,7 @@
 			"ordinal": 654,
 			"name": "structure plan never rewrites a record of a published artifact or a past run",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-published-records.cjs"
-			],
+			"args": ["tools/test/test-structure-published-records.cjs"],
 			"repro": "npm run test:structure-published-records"
 		},
 		{
@@ -1151,9 +920,7 @@
 			"ordinal": 655,
 			"name": "structure plan follows a shell path joined onto an unbraced variable",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-shell-paths.cjs"
-			],
+			"args": ["tools/test/test-structure-shell-paths.cjs"],
 			"repro": "npm run test:structure-shell-paths"
 		},
 		{
@@ -1161,9 +928,7 @@
 			"ordinal": 656,
 			"name": "structure step carries a payload guard's quoted needles to its reader's rewritten lines",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-guard-needles.cjs"
-			],
+			"args": ["tools/test/test-structure-guard-needles.cjs"],
 			"repro": "npm run test:structure-guard-needles"
 		},
 		{
@@ -1171,9 +936,7 @@
 			"ordinal": 657,
 			"name": "structure step keeps a moved file's optional include of a build output on its driver path",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-optional-includes.cjs"
-			],
+			"args": ["tools/test/test-structure-optional-includes.cjs"],
 			"repro": "npm run test:structure-optional-includes"
 		},
 		{
@@ -1181,9 +944,7 @@
 			"ordinal": 658,
 			"name": "Windows acquired-read timer custody retries leave a negligible per-run miss chance for the measured hit rate",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-config-timer-custody-bound.cjs"
-			],
+			"args": ["tools/test/test-windows-config-timer-custody-bound.cjs"],
 			"repro": "npm run test:windows-config-timer-custody-bound"
 		},
 		{
@@ -1191,9 +952,7 @@
 			"ordinal": 667,
 			"name": "Windows OS-purity ratchet exempts the structure plan's platform domains as its adapters",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-ahk-os-purity-platform.cjs"
-			],
+			"args": ["tools/test/test-ahk-os-purity-platform.cjs"],
 			"repro": "npm run test:ahk-os-purity-platform"
 		},
 		{
@@ -1201,9 +960,7 @@
 			"ordinal": 668,
 			"name": "structure plan puts every platform domain on every driver, by moved files or a listed README marker",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-platform-markers.cjs"
-			],
+			"args": ["tools/test/test-structure-platform-markers.cjs"],
 			"repro": "npm run test:structure-platform-markers"
 		},
 		{
@@ -1211,9 +968,7 @@
 			"ordinal": 669,
 			"name": "a key's shortcut key is carried by the .keylayout, XKB, KLC and DLL goldens",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layout-shortcut-keys.cjs"
-			],
+			"args": ["tools/test/test-layout-shortcut-keys.cjs"],
 			"repro": "npm run test:layout-shortcut-keys"
 		},
 		{
@@ -1221,9 +976,7 @@
 			"ordinal": 671,
 			"name": "the committed Windows Lua export host matches its pin, sources and identity, or neither is shipped",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-lua-export-identity.cjs"
-			],
+			"args": ["tools/test/test-windows-lua-export-identity.cjs"],
 			"repro": "npm run test:windows-lua-export-identity"
 		},
 		{
@@ -1231,9 +984,7 @@
 			"ordinal": 672,
 			"name": "structure plan keeps the macOS hotstring registry beside its expander siblings",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-keymap-registry.cjs"
-			],
+			"args": ["tools/test/test-structure-keymap-registry.cjs"],
 			"repro": "npm run test:structure-keymap-registry"
 		},
 		{
@@ -1241,9 +992,7 @@
 			"ordinal": 673,
 			"name": "structure plan keeps the macOS AI installers beside the helpers they source",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-macos-installer-cohort.cjs"
-			],
+			"args": ["tools/test/test-structure-macos-installer-cohort.cjs"],
 			"repro": "npm run test:structure-macos-installer-cohort"
 		},
 		{
@@ -1251,9 +1000,7 @@
 			"ordinal": 674,
 			"name": "structure plan appendices format through Prettier without a shell on every OS",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-structure-plan-prettier.cjs"
-			],
+			"args": ["tools/test/test-structure-plan-prettier.cjs"],
 			"repro": "npm run test:structure-plan-prettier"
 		},
 		{
@@ -1261,9 +1008,7 @@
 			"ordinal": 690,
 			"name": "error messages end with how to recover, translated in every locale with their own labels",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-error-messages-say-how-to-recover.cjs"
-			],
+			"args": ["tools/test/test-error-messages-say-how-to-recover.cjs"],
 			"repro": "node tools/test/test-error-messages-say-how-to-recover.cjs"
 		},
 		{
@@ -1271,9 +1016,7 @@
 			"ordinal": 694,
 			"name": "the Windows Lua export host initializes every out-parameter local, as MSVC C4701 under /WX requires",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-windows-lua-export-out-parameters.cjs"
-			],
+			"args": ["tools/test/test-windows-lua-export-out-parameters.cjs"],
 			"repro": "npm run test:windows-lua-export-out-parameters"
 		},
 		{
@@ -1281,9 +1024,7 @@
 			"ordinal": 698,
 			"name": "the Windows developer reload gate matches gate.lua (Git markers, bulk threshold, bulk settle)",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-reload-gate-single-source.cjs"
-			],
+			"args": ["tools/test/test-reload-gate-single-source.cjs"],
 			"repro": "npm run test:reload-gate-single-source"
 		},
 		{
@@ -1291,9 +1032,7 @@
 			"ordinal": 706,
 			"name": "layout install, removal, switch, emulation and tuning paths on Windows, macOS and Linux, from the menu and Studio",
 			"cmd": "node",
-			"args": [
-				"tools/test/test-layout-capability-contract.cjs"
-			],
+			"args": ["tools/test/test-layout-capability-contract.cjs"],
 			"repro": "npm run test:layout-capability-contract"
 		}
 	]
