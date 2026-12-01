@@ -112,12 +112,12 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.fill('#le-magic-fallback', 'x');
 	await page.click('#le-magic-fallback-apply');
 	assert.equal(await page.inputValue('#le-magic-fallback'), 'x');
-	// A rule types a text (up to eight characters, a longer one is refused);
+	// A rule types a text (up to the registry's types_max, a longer one is refused);
 	// the panel says the analysis does not count it, and the rule is removed.
 	await page.fill('#le-magic-after', 'ti');
-	await page.fill('#le-magic-types', 'x'.repeat(9));
+	await page.fill('#le-magic-types', 'x'.repeat(257));
 	await page.click('#le-magic-add');
-	assert.match(await page.textContent('#le-message'), /one to eight characters/);
+	assert.match(await page.textContent('#le-message'), /too long|longer/);
 	await page.fill('#le-magic-after', 'ti');
 	await page.fill('#le-magic-types', 'ons');
 	await page.click('#le-magic-add');
@@ -135,20 +135,21 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.waitForSelector('#le-magic-imported');
 	assert.equal(
 		await page.textContent('#le-magic-imported p'),
-		'Rules read: 5. Left out: 7.',
+		'Rules read: 6. Left out: 7.',
 		'four rules and the fallback read'
 	);
 	assert.deepEqual(await rules(page), [
 		['é', 'e'],
 		['s', 'c'],
 		['ea', 'u'],
-		['m', 'ent']
+		['m', 'ent'],
+		['c', 'onstitutionnellement']
 	]);
 	assert.equal(await page.inputValue('#le-magic-fallback'), 'à');
 	assert.equal(await page.locator('#le-magic-skipped li').count(), 7);
 	assert.equal(
 		await page.textContent('#le-magic-skipped li:nth-child(7)'),
-		'constitutionnellement (c#): the magic key would type more than eight characters'
+		`${'z'.repeat(301)} (z#): the magic key would type more than a rule can hold`
 	);
 	// Undo takes the whole import back in one step.
 	await page.keyboard.press('Control+z');
@@ -157,7 +158,7 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	);
 	await page.keyboard.press('Control+y');
 	await page.waitForFunction(
-		() => document.querySelectorAll('#le-magic-rules [data-after]').length === 4
+		() => document.querySelectorAll('#le-magic-rules [data-after]').length === 5
 	);
 
 	// A skip-repeat key on the ISO key left of Z.
@@ -196,7 +197,7 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.fill('#le-magic-table', 'sfb');
 	await page.click('#le-apply');
 	await page.waitForSelector('#le-magic');
-	assert.deepEqual((await rules(page)).length, 4, 'the key names the table with its rules again');
+	assert.deepEqual((await rules(page)).length, 5, 'the key names the table with its rules again');
 
 	// Every control of a repeat or magic key is a 44 px target.
 	for (const code of ['IntlBackslash', 'KeyL']) {
@@ -229,7 +230,8 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 				{ after: 'é', types: 'e' },
 				{ after: 's', types: 'c' },
 				{ after: 'ea', types: 'u' },
-				{ after: 'm', types: 'ent' }
+				{ after: 'm', types: 'ent' },
+				{ after: 'c', types: 'onstitutionnellement' }
 			]
 		}
 	]);
@@ -245,7 +247,7 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 		);
 		await reopened.page.click('#le-board [data-code="KeyL"]');
 		assert.equal(await reopened.page.inputValue('#le-kind'), 'magic');
-		assert.equal((await rules(reopened.page)).length, 4);
+		assert.equal((await rules(reopened.page)).length, 5);
 		assert.deepEqual(reopened.errors, [], 'reopened: page errors');
 		await reopened.page.context().close();
 	} finally {

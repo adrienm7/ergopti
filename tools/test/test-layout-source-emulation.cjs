@@ -403,7 +403,7 @@ let contextReplayed = 0;
 	for (const [what, spoil] of [
 		['an unknown magic table', (d) => (d.layers[0].keys.Quote = { magic: 'none' })],
 		['a context of three characters', (d) => (d.magic[0].rules[0].after = 'the')],
-		['an output longer than a text', (d) => (d.magic[0].rules[0].types = 'a'.repeat(9))],
+		['an output longer than a text', (d) => (d.magic[0].rules[0].types = 'a'.repeat(257))],
 		['an output without a character', (d) => (d.magic[0].rules[0].types = '')],
 		['a context twice', (d) => d.magic[0].rules.push({ after: 'e', types: 'f' })],
 		['a repeat three places back', (d) => (d.layers[0].keys.IntlBackslash = { repeat: 3 })]
@@ -415,6 +415,20 @@ let contextReplayed = 0;
 			/source_/,
 			`the source validator accepts ${what}`
 		);
+	}
+	// The engines read the same bound the source validator does (magic_types_max).
+	for (const platform of contextVectors.platforms) {
+		const table = clone(Source.compileEmulation(doc, { platform }));
+		assert.equal(table.magic_types_max, Source.CONTEXT_KEYS.types_max, `${platform}: the bound travels`);
+		const missing = clone(table);
+		delete missing.magic_types_max;
+		assert.throws(() => Engine.compile(missing), /without magic_types_max/, `${platform}: no bound`);
+		const long = clone(table);
+		long.magic.sfb.rules[0].types = 'x'.repeat(table.magic_types_max + 1);
+		assert.throws(() => Engine.compile(long), /malformed rule/, `${platform}: a rule over the bound`);
+		const phrase = clone(table);
+		phrase.magic.sfb.rules[0].types = 'x'.repeat(table.magic_types_max);
+		assert.doesNotThrow(() => Engine.compile(phrase), `${platform}: a rule at the bound`);
 	}
 	// A table is independent of the keys that name it, and a rule types a text.
 	const spare = clone(doc);

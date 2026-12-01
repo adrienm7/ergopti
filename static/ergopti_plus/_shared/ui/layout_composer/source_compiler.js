@@ -1051,6 +1051,8 @@ var LayoutSourceCompiler = (function () {
 				if (own(mapping, 'magic')) magicIds.add(mapping.magic);
 		for (const entry of tapHolds) if (own(entry.tap, 'magic')) magicIds.add(entry.tap.magic);
 		if (magicIds.size > 0) {
+			// The longest text a rule or fallback types: the drivers refuse a longer one.
+			emulation.magic_types_max = LayoutSource.CONTEXT_KEYS.types_max;
 			emulation.magic = {};
 			for (const table of source.magic || [])
 				if (magicIds.has(table.id))

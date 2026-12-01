@@ -207,7 +207,7 @@ test('a repeat or magic key is placed, its table outlives its keys and saves', (
 	doc = M.setMagicFallback(doc, 'sfb', 'x');
 	refuses(() => M.setMagicRule(doc, 'sfb', 'abc', 'd'), 'source_magic_context');
 	refuses(
-		() => M.setMagicRule(doc, 'sfb', 'e', 'x'.repeat(9)),
+		() => M.setMagicRule(doc, 'sfb', 'e', 'x'.repeat(257)),
 		'source_magic_types'
 	);
 	refuses(() => M.setMagicRule(doc, 'sfb', 'e', ''), 'source_invalid');
@@ -287,7 +287,8 @@ test('a Kawalyzer « Clever Keys » file fills a magic table that saves and read
 				{ after: 'é', types: 'e' },
 				{ after: 's', types: 'c' },
 				{ after: 'ea', types: 'u' },
-				{ after: 'm', types: 'ent' }
+				{ after: 'm', types: 'ent' },
+				{ after: 'c', types: 'onstitutionnellement' }
 			]
 		}
 	]);

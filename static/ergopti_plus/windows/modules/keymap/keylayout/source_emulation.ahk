@@ -209,8 +209,21 @@ _SrcEmu_DeadOutcomes(Rules, Where, Source) {
 	return Out
 }
 
+; How many characters (code points, a surrogate pair counting one) a text holds.
+_SrcEmu_CodePoints(Text) {
+	Count := 0
+	Pos := 1
+	while Pos <= StrLen(Text) {
+		Count += 1
+		Pos += (Ord(SubStr(Text, Pos, 2)) > 0xFFFF) ? 2 : 1
+	}
+	return Count
+}
+
 ; Checks the table's magic keys' tables: each rule types one text after its
-; context; the fallback when no rule's context ends the text typed.
+; context; the fallback when no rule's context ends the text typed. A rule or
+; fallback types at most "magic_types_max" characters (the source model's
+; context_keys.types_max).
 _SrcEmu_MagicOf(Table) {
 	Out := Map()
 	if !Table.Has("magic")
@@ -218,13 +231,19 @@ _SrcEmu_MagicOf(Table) {
 	Source := Table["magic"]
 	if !(Source is Map)
 		throw Error("The emulation table holds malformed magic keys.")
+	if Source.Count > 0 && !(Table.Get("magic_types_max", 0) is Integer && Table["magic_types_max"] > 0)
+		throw Error("The emulation table holds magic keys without magic_types_max.")
+	Longest := Source.Count > 0 ? Table["magic_types_max"] : 0
 	for Id, Entry in Source {
 		if !(Entry is Map) || !(Entry.Get("rules", 0) is Array) || !(Entry.Get("fallback", 0) is String)
 			throw Error("The emulation table holds a malformed magic key at magic." . Id . ".")
+		if _SrcEmu_CodePoints(Entry["fallback"]) > Longest
+			throw Error("The emulation table holds a fallback longer than " . Longest . " characters at magic." . Id . ".")
 		Rules := []
 		for Index, Rule in Entry["rules"] {
 			if !(Rule is Map) || !(Rule.Get("after", 0) is String) || Rule["after"] == ""
-					|| !(Rule.Get("types", 0) is String)
+					|| !(Rule.Get("types", 0) is String) || Rule["types"] == ""
+					|| _SrcEmu_CodePoints(Rule["types"]) > Longest
 				throw Error("The emulation table holds a malformed rule at magic." . Id . ".rules[" . Index . "].")
 			Rules.Push(Map("after", Rule["after"], "types", Rule["types"]))
 		}

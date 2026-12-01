@@ -55,13 +55,19 @@ fallback: "<char>"}`. The longest `after` that ends the typed text wins (a
   source validator, the analysis and the importers share); a repeat key types
   one character. The tables belong to the layout, not to its keys: a table no
   key names is kept, and a key names a table the layout has.
-- The analysis moves single characters to keys, so it counts a magic key only
-  where it types one character: a rule or a fallback that types a text is typed
-  by the drivers and left out of the plan (`contextTextRules`; the key panel
-  says how many). The characters such a rule would type are analysed on their
-  own keys, so a layout using them is scored as if typed the long way. Counting
-  them needs a context-dependent chord token (two characters or more taken by
-  one press after a context) in the token table, which waits.
+- A rule or fallback that types a text is counted by the analysis as one
+  press of the key where the text follows the context (a context-dependent
+  token in the token table, [layout-analysis.md](layout-analysis.md), « Repeat and
+  magic keys »; maintainer, 2026-11-26).
+- `types_max` is 256 characters: a rule may type a whole phrase. No driver caps
+  an emulated text's length. On Linux it is typed as key presses in one uinput
+  transaction inside the keyboard hook (`Injector.type_directly`, the clipboard
+  route when the session layout lacks a key), so what bounds it is the time that
+  burst takes in the hook; on macOS the event tap is disabled when a callback
+  overruns its deadline, which this value has not been measured against (a field
+  check); the Windows path was not read for this value. The hotstring buffer
+  keeps the last 256 characters (`BUFFER_MAX_CHARS`), the context the next rule
+  can read. The emulation tables carry the bound (`magic_types_max`) and the three engines refuse a longer text.
 
 The context is the **output** text, never the keys pressed, so a dead key, an
 AltGr level or another magic key all feed it the same way, and the model stays

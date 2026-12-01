@@ -1090,11 +1090,31 @@ records beside the rows (every reader of the rows reads characters only) and
 refuses an unknown table, a rule without context or with a longer
 one, a context twice, an output of no character or of more than `types_max`,
 and a level that also types its cell; a table no key names is kept, inert (a
-table is independent of the keys, maintainer 2026-11-26). A rule that types a
-text of several characters is typed by the drivers and left out of the plan,
-which moves single characters to keys (`contextTextRules` lists them, the key
-panel says so): the characters it would type are analysed on their own keys,
-so such a layout is scored as if the text were typed the long way. `contextWays` makes each such key on each level the board
+table is independent of the keys, maintainer 2026-11-26). A rule or fallback
+that types a text of several characters is **counted** (maintainer, 2026-11-26:
+a press that types N characters is a large saving): `textTokenTable` turns the
+text, after the rule's context, into one token (`text` CONTEXT_SEP `t<index>`)
+that only the magic key types, and the characters, pairs and triples of the
+text leave the counts as the token enters them (`textRuleTable` is the
+inspection door). A context and text of up to three characters are the
+table's own counts; longer ones and the neighbours beside them are estimated as a
+second-order Markov chain (P(c | a, b) = tri(a, b, c) / bi(a, b)), as
+`tokenTable` does for a fourth character, so a corpus where a character does
+not follow its two before it gets an estimate, not a count. A fallback text
+counts where no other rule of its table has its context. The golden tests
+(`test-layout-context-keys.cjs`, « text rules ») compare the table with the
+corpus's own counts after replacing the text by a character, exactly on a
+deterministic corpus, and the metrics of a layout whose key types a text with
+those of a layout whose key types that character. Such a token is taken
+wherever its text follows its context (it saves presses, which the points, shares
+of the corpus's characters with the home row and the rolls rewarded, do not
+weigh), unlike the characters a key types as an alternative, which the best
+plan keeps only when its whole path costs less. Limits: the trace and « typed via »
+show the characters of the text on their own keys; `context_key_usage`
+counts a text's press once; a text a corpus never holds changes nothing; rules
+whose texts overlap in the corpus are counted each, then clamped at zero.
+Measured on 2,000,000 characters of Swann with ten text rules: the first analysis takes about 30 ms more
+(142 ms against 112 ms), and the table is cached per table and rules. `contextWays` makes each such key on each level the board
 presses a one-key way marked `context: 'repeat' | 'magic'`; it is no way of a
 character in `compileWays`, being one only after its context. The best typing
 (never the fixed one) splits the token table (`contextTable`): a character

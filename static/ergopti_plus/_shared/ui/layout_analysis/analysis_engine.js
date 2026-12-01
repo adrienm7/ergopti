@@ -1677,8 +1677,9 @@ var LAYOUT_ANALYSIS = (function () {
 			for (const rule of table.rules) if (isOneCodePoint(rule.types)) outputs.add(rule.types);
 			if (table.fallback && isOneCodePoint(table.fallback)) outputs.add(table.fallback);
 		}
+		const texts = textClasses(keys, layout.magic);
 		const signature = JSON.stringify([keys.map((key) => key.action), layout.magic]);
-		return { keys, magic: layout.magic, outputs, signature };
+		return { keys, magic: layout.magic, outputs, texts, signature };
 	}
 
 	/**
@@ -1700,6 +1701,204 @@ var LAYOUT_ANALYSIS = (function () {
 				out.push({ table, after: '', types: entry.fallback });
 		}
 		return out;
+	}
+
+	/**
+	 * The magic rules that type a text of several characters, merged by their
+	 * context and text, with the keys (indexes into contextWays' keys) that
+	 * type each: a fallback has `after` null.
+	 * @param {Array<{action: object}>} keys - contextWays' keys.
+	 * @param {object} magic - The layout's magic tables.
+	 * @returns {Array<{after: (string|null), text: string, keys: number[], others:
+	 *   string[]}>} `others` are the contexts of the same table's rules, which a
+	 *   fallback does not cover.
+	 */
+	function textClasses(keys, magic) {
+		const found = new Map();
+		keys.forEach((key, i) => {
+			if (key.action.magic === undefined) return;
+			const table = magic[key.action.magic];
+			const add = (after, text) => {
+				if (isOneCodePoint(text)) return;
+				const id = `${after === null ? '' : after}${TOKEN_SEP}${text}`;
+				if (!found.has(id))
+					found.set(id, {
+						after,
+						text,
+						keys: [],
+						others: table.rules.map((rule) => rule.after)
+					});
+				found.get(id).keys.push(i);
+			};
+			for (const rule of table.rules) add(rule.after, rule.types);
+			if (table.fallback) add(null, table.fallback);
+		});
+		return Array.from(found.values());
+	}
+
+	const textTableCache = new WeakMap();
+
+	/**
+	 * A token table where each magic rule that types a text is one token: the
+	 * characters of the text, after the rule's context, become the token
+	 * « text CONTEXT_SEP t<index> » that the magic key types in one press.
+	 * The counts are the table's own for a text of up to three characters with
+	 * its context; longer ones, and the characters beside them, are estimated
+	 * as a second-order Markov chain (P(c | a, b) = tri(a, b, c) / bi(a, b)),
+	 * as tokenTable does for a fourth character. A fallback text counts where
+	 * no other rule of its table has its context. Characters and pairs of
+	 * the text leave the counts, and the token enters them.
+	 * @param {object} table - A prepared or token table.
+	 * @param {object} spec - contextWays().
+	 * @returns {{table: object, tokens: Map<string, {text: string, keys: number[]}>}}
+	 */
+	function textTokenTable(table, spec) {
+		if (spec.texts.length === 0) return { table, tokens: new Map() };
+		let bySignature = textTableCache.get(table);
+		if (!bySignature) textTableCache.set(table, (bySignature = new Map()));
+		let out = bySignature.get(spec.signature);
+		if (!out) bySignature.set(spec.signature, (out = buildTextTokenTable(table, spec.texts)));
+		return out;
+	}
+
+	/** textTokenTable's work, uncached. */
+	function buildTextTokenTable(table, texts) {
+		const maps = ngramMaps(table);
+		const uniMap = new Map(table.uni.map(([t, n]) => [t, n]));
+		const U = (a) => uniMap.get(a) || 0;
+		const B = (a, b) => maps.bi.get(a + TOKEN_SEP + b) || 0;
+		const T3 = (a, b, c) => maps.tri.get(a + TOKEN_SEP + b + TOKEN_SEP + c) || 0;
+		// Who follows a pair, and who precedes a pair or a single character.
+		const after = new Map();
+		const before = new Map();
+		const push = (map, key, entry) => (map.get(key) || map.set(key, []).get(key)).push(entry);
+		for (const [a, b, c, n] of table.tri) {
+			push(after, a + TOKEN_SEP + b, [c, n]);
+			push(before, b + TOKEN_SEP + c, [a, n]);
+		}
+		// The count of a string of characters.
+		const estimate = (s) => {
+			if (s.length === 1) return U(s[0]);
+			if (s.length === 2) return B(s[0], s[1]);
+			let n = T3(s[0], s[1], s[2]);
+			for (let i = 3; i < s.length && n > 0; i++) {
+				const d = B(s[i - 2], s[i - 1]);
+				n = d > 0 ? (n * T3(s[i - 2], s[i - 1], s[i])) / d : 0;
+			}
+			return n;
+		};
+		const dUni = new Map();
+		const dBi = new Map();
+		const dTri = new Map();
+		const bump = (map, key, n) => map.set(key, (map.get(key) || 0) + n);
+		const bi = (a, b, n) => bump(dBi, a + TOKEN_SEP + b, n);
+		const tri = (a, b, c, n) => bump(dTri, a + TOKEN_SEP + b + TOKEN_SEP + c, n);
+		const tokens = new Map();
+		texts.forEach((rule, index) => {
+			const T = codePoints(rule.text);
+			const C = rule.after === null ? [] : codePoints(rule.after);
+			const L = T.length;
+			let m = estimate(C.concat(T));
+			if (rule.after === null)
+				for (const other of rule.others) m -= estimate(codePoints(other).concat(T));
+			if (!(m > 0.5)) return;
+			const S = rule.text + CONTEXT_SEP + 't' + index;
+			tokens.set(S, { text: rule.text, keys: rule.keys });
+			const W = C.concat(T);
+			const last = T[L - 1];
+			const prev = T[L - 2];
+			// The text's characters and the pairs and triples inside the window go.
+			for (const t of T) bump(dUni, t, -m);
+			bump(dUni, S, m);
+			// (a context's own pairs stay: only those that reach the text go.)
+			for (let i = Math.max(0, C.length - 1); i + 1 < W.length; i++) bi(W[i], W[i + 1], -m);
+			for (let i = Math.max(0, C.length - 2); i + 2 < W.length; i++)
+				tri(W[i], W[i + 1], W[i + 2], -m);
+			// Before the window: who precedes the text when no context stays before
+			// it (a fallback), or the text's first character after a one-character
+			// context; a context of two characters keeps its own neighbours.
+			const lefts = [];
+			if (C.length <= 1) {
+				const d = B(W[0], W[1]);
+				for (const [p, n] of before.get(W[0] + TOKEN_SEP + W[1]) || [])
+					if (d > 0) lefts.push([p, (m * n) / d]);
+			}
+			for (const [p, w] of lefts) {
+				if (C.length === 0) {
+					bi(p, T[0], -w);
+					bi(p, S, w);
+					tri(p, T[0], T[1], -w);
+					// And the character before that one, whose triple ends on the text.
+					const dp = B(p, T[0]);
+					for (const [q, nq] of before.get(p + TOKEN_SEP + T[0]) || []) {
+						if (!(dp > 0)) break;
+						tri(q, p, T[0], -(w * nq) / dp);
+						tri(q, p, S, (w * nq) / dp);
+					}
+				} else {
+					tri(p, C[0], T[0], -w);
+					tri(p, C[0], S, w);
+				}
+			}
+			// The token enters its context's last character.
+			if (C.length >= 1) bi(C[C.length - 1], S, m);
+			if (C.length === 2) tri(C[0], C[1], S, m);
+			// After the window: who follows the text's last two characters.
+			const d2 = B(prev, last);
+			for (const [z, n] of after.get(prev + TOKEN_SEP + last) || []) {
+				if (!(d2 > 0)) break;
+				const w = (m * n) / d2;
+				bi(last, z, -w);
+				bi(S, z, w);
+				tri(prev, last, z, -w);
+				if (C.length >= 1) tri(C[C.length - 1], S, z, w);
+				else for (const [p, wp] of lefts) tri(p, S, z, (wp * n) / d2);
+				const dz = B(last, z);
+				for (const [y, ny] of after.get(last + TOKEN_SEP + z) || []) {
+					if (!(dz > 0)) break;
+					const v = (w * ny) / dz;
+					tri(last, z, y, -v);
+					tri(S, z, y, v);
+				}
+			}
+		});
+		if (tokens.size === 0) return { table, tokens };
+		const merged = (entries, deltas, size) => {
+			const counts = new Map();
+			for (const entry of entries) counts.set(entry.slice(0, size).join(TOKEN_SEP), entry[size]);
+			for (const [key, n] of deltas) counts.set(key, (counts.get(key) || 0) + n);
+			const rows = [];
+			for (const [key, n] of counts) if (n > 1e-9) rows.push(key.split(TOKEN_SEP).concat([n]));
+			return rows;
+		};
+		const result = {
+			table: {
+				prepared: true,
+				uni: merged(table.uni, dUni, 1),
+				bi: merged(table.bi, dBi, 2),
+				tri: merged(table.tri, dTri, 3),
+				totalChars: table.totalChars
+			},
+			tokens
+		};
+		return result;
+	}
+
+	/**
+	 * The token table of a layout's magic rules that type a text (what the
+	 * plan builds): its tokens and counts, for tests and tools.
+	 * @param {object} layoutInput - A layout with repeat or magic keys.
+	 * @param {object} ngrams - Counts, as ngramsFromText gives.
+	 * @param {{keyboard?: string}} [options] - As analyse().
+	 * @returns {{table: object, tokens: Map<string, {text: string, keys: number[]}>}|null}
+	 *   null for a layout without such a key.
+	 */
+	function textRuleTable(layoutInput, ngrams, options) {
+		const opts = options || {};
+		const layout = layoutFromRows(layoutInput);
+		const board = boardFor(layout, opts.keyboard || DEFAULT_KEYBOARD, opts.profile);
+		const compiled = compileWays(layout, board, null);
+		return compiled.context ? textTokenTable(prepareNgrams(ngrams), compiled.context) : null;
 	}
 
 	const contextTableCache = new WeakMap();
@@ -7148,8 +7347,19 @@ var LAYOUT_ANALYSIS = (function () {
 		// the plan keeps them only when its whole path costs less than without.
 		const withKeys = planWays(compiled, board, charTable, mode);
 		if (!withKeys.context) return withKeys;
+		// A rule that types a text is taken wherever its text follows its context:
+		// it saves presses, which the points (shares of the corpus's characters,
+		// the home row and the rolls rewarded) do not weigh, and nothing else is
+		// chosen for it. Only the characters a key types as an alternative are
+		// kept when their whole path costs less.
+		if (withKeys.context.tokens.size === 0) return withKeys;
 		const without = planWays(
-			Object.assign({}, compiled, { context: null }),
+			Object.assign({}, compiled, {
+				context:
+					compiled.context.texts.length > 0
+						? Object.assign({}, compiled.context, { skipCharacters: true })
+						: null
+			}),
 			board,
 			charTable,
 			mode
@@ -7263,7 +7473,30 @@ var LAYOUT_ANALYSIS = (function () {
 		// 2. Repeat and magic keys: a character they type after its context is a
 		// token of its own there, with their ways beside the character's.
 		if (compiled.context) {
-			const ctx = contextTable(plan.table, compiled.context);
+			// The rules that type a text: one token each, typed by the magic key alone.
+			const texts = textTokenTable(plan.table, compiled.context);
+			if (texts.tokens.size > 0) {
+				plan.table = texts.table;
+				if (plan.ways === compiled.ways) {
+					plan.ways = new Map(compiled.ways);
+					plan.best = new Map(compiled.best);
+				}
+				for (const [token, { keys }] of texts.tokens) {
+					const lists = new Map();
+					for (const i of keys) offerWay(lists, token, compiled.context.keys[i].way);
+					plan.ways.set(token, lists.get(token));
+					plan.best.set(token, lists.get(token)[0]);
+				}
+				plan.context = {
+					table: plan.table,
+					tokens: new Map(),
+					classify: (t) => t,
+					texts: texts.tokens
+				};
+			}
+			const ctx = compiled.context.skipCharacters
+				? { tokens: new Map() }
+				: contextTable(plan.table, compiled.context);
 			if (ctx.tokens.size > 0) {
 				plan.table = ctx.table;
 				if (plan.ways === compiled.ways) {
@@ -7287,7 +7520,7 @@ var LAYOUT_ANALYSIS = (function () {
 					plan.ways.set(token, list);
 					plan.best.set(token, list[0]);
 				}
-				plan.context = ctx;
+				plan.context = Object.assign(ctx, { texts: texts.tokens });
 			}
 		}
 		// The alternatives: a dead key closed by a thumb key is not one. The
@@ -8438,7 +8671,10 @@ var LAYOUT_ANALYSIS = (function () {
 		const uniOf = new Map(plan.table.uni);
 		let changed = 0;
 		const done = new Set();
+		// A text token (a rule that types a text) is no character: no row.
+		const textTokens = plan.context && plan.context.texts ? plan.context.texts : new Map();
 		for (const token of plan.multi) {
+			if (textTokens.has(token)) continue;
 			const st = plan.ctx;
 			const u = st.model.idOf.get(token);
 			const at = u * MAX_WAYS;
@@ -9377,6 +9613,7 @@ var LAYOUT_ANALYSIS = (function () {
 		layoutFromRows,
 		contextOutput,
 		contextTextRules,
+		textRuleTable,
 		contextLabel,
 		levelsOf,
 		layoutFromComposerSource,

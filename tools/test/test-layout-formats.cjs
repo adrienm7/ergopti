@@ -1929,7 +1929,8 @@ async function checkLinks() {
 				{ after: 'é', types: 'e' },
 				{ after: 's', types: 'c' },
 				{ after: 'ea', types: 'u' },
-				{ after: 'm', types: 'ent' }
+				{ after: 'm', types: 'ent' },
+				{ after: 'c', types: 'onstitutionnellement' }
 			]) && read.fallback === 'à',
 		`kawalyzer: rules ${JSON.stringify(read.rules)}, fallback ${read.fallback}`
 	);
@@ -1942,7 +1943,7 @@ async function checkLinks() {
 				['sh', 'kawalyzer_duplicate'],
 				['tion', 'kawalyzer_long_context'],
 				['ôt', 'kawalyzer_not_magic'],
-				['constitutionnellement', 'kawalyzer_long_output']
+				['z'.repeat(301), 'kawalyzer_long_output']
 			]),
 		`kawalyzer: unmapped ${JSON.stringify(read.unmapped)}`
 	);

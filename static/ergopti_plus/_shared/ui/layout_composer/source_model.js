@@ -105,7 +105,7 @@ var LayoutSource = (function () {
 	const CONTEXT_KEYS = Object.freeze({
 		repeat_depths: Object.freeze([1, 2]),
 		context_max: 2,
-		types_max: 8
+		types_max: 256
 	});
 	// The ISO key left of Z, and where the ANSI derivation moves it by default.
 	const ISO_EXTRA_KEY = 'IntlBackslash';

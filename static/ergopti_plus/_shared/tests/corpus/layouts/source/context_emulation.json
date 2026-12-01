@@ -46,6 +46,7 @@
 		"tap_holds": [],
 		"remaps": [],
 		"not_emulated": [],
+		"magic_types_max": 256,
 		"magic": {
 			"sfb": {
 				"rules": [
@@ -117,6 +118,7 @@
 		"tap_holds": [],
 		"remaps": [],
 		"not_emulated": [],
+		"magic_types_max": 256,
 		"magic": {
 			"sfb": {
 				"rules": [
@@ -188,6 +190,7 @@
 		"tap_holds": [],
 		"remaps": [],
 		"not_emulated": [],
+		"magic_types_max": 256,
 		"magic": {
 			"sfb": {
 				"rules": [

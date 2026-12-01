@@ -93,7 +93,7 @@ var LAYOUT_FORMATS = (function () {
 	const KAWALYZER_LISTS = ['essentialCorrections', 'optionalCorrections'];
 	const KAWALYZER_KEYS = Object.freeze({ magic: '#', repeat: '$', dead: '*' });
 	const KAWALYZER_CONTEXT_MAX = 2;
-	const KAWALYZER_TYPES_MAX = 8;
+	const KAWALYZER_TYPES_MAX = 256;
 	// Why a Kawalyzer rule stays out of a magic table, each worded in every
 	// locale (layout_editor.magic.reason.<reason>).
 	const KAWALYZER_REASONS = [

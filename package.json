@@ -61,6 +61,7 @@
 		"test:layout-composer-model": "node ./tools/test/test-layout-composer-model.cjs",
 		"test:layout-analysis-engine": "node ./tools/test/test-layout-analysis-engine.cjs",
 		"test:layout-context-keys": "node ./tools/test/test-layout-context-keys.cjs",
+		"test:layout-context-keys-all-sources": "node ./tools/test/test-layout-context-keys-all-sources.cjs",
 		"test:layout-analysis-views": "node ./tools/test/test-layout-analysis-views.cjs",
 		"test:shortcut-typing": "node ./tools/test/test-shortcut-typing.cjs",
 		"test:layout-optimizer": "node ./tools/test/test-layout-optimizer.cjs",

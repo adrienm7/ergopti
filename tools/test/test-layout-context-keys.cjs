@@ -200,8 +200,8 @@ check(
 	near(plain.metrics.context_key_usage, 0),
 	'analysis: a layout without repeat or magic keys uses them'
 );
-// A rule that types a text is the drivers' alone: the plan moves single
-// characters to keys, so « ed » stays typed on the letters, and the rule is listed.
+// A rule that types a text is counted (maintainer, 2026-11-26): a text the
+// corpus never holds changes nothing, one it holds is one press of the key.
 {
 	const typed = withMagic('qwerty_text', {
 		rules: [{ after: 'e', types: 'dx' }],
@@ -210,7 +210,7 @@ check(
 	const result = E.measure(typed, ed, { keyboard: 'iso' });
 	check(
 		near(result.metrics.sfb, 100) && near(result.metrics.context_key_usage, 0),
-		`analysis: a rule typing a text changed « ed » (${result.metrics.sfb} % SFB)`
+		`analysis: a rule typing a text the corpus lacks changed « ed » (${result.metrics.sfb} % SFB)`
 	);
 	check(
 		JSON.stringify(E.contextTextRules(typed)) ===
@@ -219,6 +219,100 @@ check(
 				{ table: 'sfb', after: '', types: 'ab' }
 			]) && E.contextTextRules(magicLayout).length === 0,
 		`analysis: the text rules are ${JSON.stringify(E.contextTextRules(typed))}`
+	);
+}
+// The token table of such rules is the corpus's own n-gram counts with the text
+// replaced by one token, exactly where the corpus is deterministic (a character
+// that follows its two before it), as the golden texts below are.
+{
+	const TOKEN = '\u00a7';
+	const corpus = (words) => {
+		let text = '';
+		for (let i = 0; i < 60; i++) text += words[(i * 7) % words.length] + ' ';
+		return text;
+	};
+	const cases = [
+		{
+			name: 'a one-character context',
+			words: ['nation', 'ation', 'station', 'the', 'and'],
+			table: { rules: [{ after: 'a', types: 'tion' }], fallback: '' },
+			replace: 'ation'
+		},
+		{
+			name: 'a two-character context',
+			words: ['nation', 'ation', 'station', 'the', 'and'],
+			table: { rules: [{ after: 'at', types: 'ion' }], fallback: '' },
+			replace: 'ation'
+		},
+		{
+			name: 'a fallback text',
+			words: ['nation', 'ation', 'station', 'the', 'and'],
+			table: { rules: [{ after: 'n', types: 'x' }], fallback: 'tion' },
+			replace: 'ation'
+		}
+	];
+	const counts = (rows, size) => {
+		const out = {};
+		for (const row of rows) {
+			const key = row
+				.slice(0, size)
+				.map((token) => (token.includes('\u0002') ? TOKEN : token))
+				.join('|');
+			out[key] = Math.round(row[size] * 1e6) / 1e6;
+		}
+		return out;
+	};
+	const exactCounts = (table, size) => {
+		const out = {};
+		for (const [key, n] of Object.entries(table)) out[Array.from(key).join('|')] = n;
+		return out;
+	};
+	for (const spec of cases) {
+		const layout = withMagic('qwerty_text', spec.table);
+		layout.context.IntlBackslash = [{ magic: 'sfb' }, null, null, null];
+		const text = corpus(spec.words);
+		const made = E.textRuleTable(layout, E.ngramsFromText(text));
+		check(made && made.tokens.size === 1, `text rules: ${spec.name} makes no token`);
+		if (!made) continue;
+		const exactText = text.split(spec.replace).join(
+			spec.replace.slice(0, spec.replace.length - [...made.tokens.values()][0].text.length) + TOKEN
+		);
+		const exact = E.ngramsFromText(exactText);
+		for (const [name, table, size] of [
+			['unigrams', exact.chars, 1],
+			['bigrams', exact.bigrams, 2],
+			['trigrams', exact.trigrams, 3]
+		]) {
+			const got = counts(made.table[{ unigrams: 'uni', bigrams: 'bi', trigrams: 'tri' }[name]], size);
+			const want = exactCounts(table, size);
+			const keys = new Set([...Object.keys(got), ...Object.keys(want)]);
+			const bad = [...keys].filter((key) => Math.abs((got[key] || 0) - (want[key] || 0)) > 1e-6);
+			check(bad.length === 0, `text rules: ${spec.name}: ${name} differ on ${bad.slice(0, 3)}`);
+		}
+	}
+	// Typed by one press, the analysis reads as if the key were a character of the
+	// text it replaces: the same metrics as a layout with that character there.
+	const text = corpus(['nation', 'ation', 'station', 'the', 'and']);
+	const magic = withMagic('qwerty_text', { rules: [{ after: 'a', types: 'tion' }], fallback: '' });
+	for (const layout of [magic]) {
+		layout.rows.KeyK = [null, null, null, null];
+		layout.context = { KeyK: [{ magic: 'sfb' }, null, null, null] };
+	}
+	const real = copy(qwerty);
+	real.id = 'qwerty_real';
+	real.rows.KeyK = [TOKEN, null, null, null];
+	const viaKey = E.measure(magic, E.ngramsFromText(text), { keyboard: 'iso' });
+	const viaChar = E.measure(real, E.ngramsFromText(text.split('ation').join('a' + TOKEN)), {
+		keyboard: 'iso'
+	});
+	for (const metric of ['sfb', 'roll_in', 'roll_out', 'hand_change', 'redirect', 'home_row', 'distance', 'alternation', 'sfs'])
+		check(
+			near(viaKey.metrics[metric], viaChar.metrics[metric]),
+			`text rules: ${metric} is ${viaKey.metrics[metric]} through the key, ${viaChar.metrics[metric]} through a character`
+		);
+	check(
+		viaKey.metrics.context_key_usage > 0,
+		'text rules: the magic key typing a text is not counted as used'
 	);
 }
 const dWays = best.typing.paths.d || [];

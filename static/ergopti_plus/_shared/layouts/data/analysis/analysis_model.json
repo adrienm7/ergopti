@@ -435,7 +435,7 @@
 	"context_keys": {
 		"repeat_depths": [1, 2],
 		"context_max": 2,
-		"types_max": 8,
+		"types_max": 256,
 		"labels": { "repeat_1": "↻", "repeat_2": "↻²", "magic": "◆" }
 	}
 }

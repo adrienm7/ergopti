@@ -24,8 +24,9 @@ Decided by the maintainer on 2026-11-26, built the same day:
   magic rule or fallback may type a text of one to `context_keys.types_max`
   characters (`analysis_model.json`, the one source of the source validator, the
   analysis and the importers). The three drivers already typed any text; the
-  Studio's analysis counts a magic key only where it types one character and
-  lists the rules that type a text (`contextTextRules`) as not counted.
+  Studio's analysis counts such a rule as one press of the key where its text
+  follows its context (a Markov estimate from the trigram table for longer texts).
+  `types_max` is 256, one registry value (a rule may type a whole phrase).
 
 ## Touches de jeu: held keys, a choice per game (2026-11-26)
 
