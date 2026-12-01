@@ -45,8 +45,9 @@ function M.apply(engine, result, deps)
 		run_action(result)
 		return true
 	end
-	if result.has_key_tokens then
-		-- The caret is somewhere the engine never saw: neither the word buffer
+	if result.has_key_tokens or result.template then
+		-- The caret is somewhere the engine never saw (or a template typed what
+		-- its providers returned): neither the word buffer
 		-- nor the AI context can describe the text behind it.
 		engine:reset(false)
 	elseif result.final_result then

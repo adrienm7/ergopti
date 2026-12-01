@@ -12,9 +12,10 @@ maintainer asked for the whole variable system.
 Status: phase 1 (the shared engine, the registry, the schema, the editor, the
 corpus and the driver interface below) is delivered. Phase 2 (the per-OS
 providers and the operation executors, the Windows port) implements the
-interface of this document: macOS is delivered (see "The macOS driver"), Linux
-and Windows follow. Until a driver sets its executor flag, its loader refuses a
-template entry with `executor_missing` instead of typing its braces.
+interface of this document: macOS and Linux are delivered (see "The macOS driver"
+and "The Linux driver"); Windows follows. Until a driver sets its executor flag,
+its loader refuses a template entry with `executor_missing` instead of typing
+its braces.
 
 ## One source of truth
 
@@ -372,6 +373,91 @@ Load-time refusals specific to macOS (logged once, reason and position only):
 Permissions: `url` on the browsers above needs the Automation permission of
 Ergopti for that browser (macOS asks the first time and remembers); `selection`
 and `title` need Accessibility, which the driver already holds.
+
+## The Linux driver
+
+Owners (`static/ergopti_plus/linux/`): `hotstrings/engine/template_runner.lua`
+(gate, prefetch, render, execute), `template_providers.lua`,
+`template_executor.lua`, `template_chord.lua`, `template_counters.lua`,
+`injector.inject_template` (the output transaction),
+`platform/focus/browser_url.lua` with its AT-SPI child
+`browser_url_worker.lua`. The matcher carries `template` on the result;
+`hotstrings/engine/commit_followup.lua` resets the buffer like an action entry.
+
+### Providers
+
+- `clipboard`: the clipboard adapter (wl-clipboard, xclip or xsel).
+- `selection`: the PRIMARY selection, which an application publishes without a
+  keystroke (wl-clipboard, xclip or xsel). A typed trigger replaces the field's
+  own selection, so this is the text last selected anywhere, as on every Linux
+  desktop. Only a session with no PRIMARY reader at all falls back to
+  copy-and-restore (Ctrl+C then the clipboard put back), and never in a
+  terminal, where Ctrl+C would interrupt the running program (`not_supported`).
+  An empty PRIMARY is an empty value.
+- `url` and `domain`: the address of the visible page of the ACTIVE window of a
+  known browser (Firefox and its forks, Chrome, Chromium, Edge, Brave, Vivaldi,
+  Opera, Epiphany), read as the `DocURL` document attribute through AT-SPI by a
+  child process killed at the prefetch deadline. Reasons: `no_browser_url` (the
+  active window is not a browser, or the browser exposes no page; Chromium
+  publishes its page tree only once accessibility is on, for instance with
+  `--force-renderer-accessibility`), `permission_missing` (no accessibility
+  bus), `not_supported` (no libatspi). It asks the application, not the
+  compositor, so it works the same on X11 and Wayland; it cannot read a
+  browser that hides the bus (some sandboxes) and never reads the address bar
+  text. No address is ever guessed.
+- `title` and `app`: the window-information adapter. Where the compositor
+  answers nothing (a Wayland session without a focus extension) the values are
+  empty and the template refuses with `empty_value`.
+- `user` (`USER` or `LOGNAME`), `host` (`/proc/sys/kernel/hostname`), `locale`
+  (`LC_ALL`, `LC_MESSAGES`, `LANG` as a BCP 47 tag; the C locale is
+  unavailable), `lang` (the Ergopti language), `battery` (the first battery of
+  `/sys/class/power_supply`; unavailable on a desktop machine).
+- `clipboard_history`: `no` in the registry on Linux (no system clipboard keeps
+  a history the driver can read), so a template naming it is refused at load.
+- `pi`: the personal-information table of the @-tags, when the personal
+  information family is on (`unavailable` otherwise, `not_found` for a missing
+  field).
+- `file`: below the configuration folder only, through the real path (a link
+  leading out is refused), UTF-8 only, within `limits.file_max_bytes`.
+- Generators: `uuid` and `random` read `/dev/urandom`; `counter:NAME` is stored
+  in `template_counters.json` of the configuration folder and committed only
+  after the last operation succeeded. A damaged file refuses the counter
+  (`counter_unavailable`) instead of restarting at one. Month and weekday names
+  are English: no shared localized date-name table exists yet.
+
+### Execution
+
+The secure-field gate is the daemon's destination admission (no destination:
+`secure_field`, no provider called). The prefetch is synchronous under
+`[hotstrings] template_prefetch_deadline_ms` of the timing registry (the
+keyboard waits at most that long; the AT-SPI child is killed at it). A refusal
+types nothing, leaves the trigger and the keys typed meanwhile, logs one warning
+with the reason and the variable name, and shows the translated
+`hotstring_template.refusal.*` notice. Then one output transaction per segment:
+the trigger is erased by the first, and text, key chords, pastes, the cursor
+steps and the replayed terminator run inside it; a `notify`, `beep`, `open`,
+`workflow` or `wait` ends the segment before it. A `wait` is a timer (the input
+loop is never blocked) and the resumed segment is held to the destination the
+expansion started in, so a focus change cancels it; a newer template cancels an
+older one still waiting. `key` chords press the key where the live layout types
+the letter (Ctrl+A is the key that types `a`), `paste` uses the existing
+clipboard route with its restore, `open` uses `xdg-open` (http and https
+only), `beep` the desktop sound, `workflow` the existing `run_workflow` path.
+The expansion is not recorded in the typing statistics and leaves no
+Backspace undo (its output is not the stored text).
+
+## Field checks pending (Linux, need a real desktop)
+
+- The AT-SPI address on Firefox, Chrome, Chromium, Edge, Brave and Vivaldi, on
+  GNOME and KDE, under X11 and under Wayland, with and without accessibility
+  switched on for the Chromium family; the reason shown when it is off.
+- The PRIMARY selection under GNOME Wayland, KDE Wayland and X11 (wl-paste
+  `--primary`), and the copy-and-restore fallback on a session without it.
+- The uinput timing of a `key` chord followed by text (the 20 ms settle after a
+  chord, Ctrl+A, Ctrl+X, Ctrl+V in a browser field and in a terminal), and the
+  Left steps of `{cursor}` after an accented or emoji text.
+- `beep` (the desktop sound tools differ), `open` and `workflow` from a real
+  expansion, and a `{wait}` template while the user keeps typing.
 
 ## Windows follow-up
 

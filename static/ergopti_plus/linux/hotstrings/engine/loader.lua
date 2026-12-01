@@ -62,10 +62,11 @@ local LOG = "hotstrings.engine.loader"
 local _source_snapshots = {}
 local _source_receipts = setmetatable({}, { __mode = "k" })
 
---- Whether this driver executes the operation list of a template entry. Phase 2
---- of docs/design/hotstring-templates.md sets it; until then a `template = true`
---- entry is refused at load rather than typed with its braces.
-local LINUX_TEMPLATE_EXECUTOR = false
+--- Whether this driver executes the operation list of a template entry
+--- (hotstrings/engine/template_runner.lua, docs/design/hotstring-templates.md).
+--- Off, a `template = true` entry is refused at load rather than typed with its
+--- braces.
+local LINUX_TEMPLATE_EXECUTOR = true
 
 --- Canonical collision tiers, read once from the shared JSON. Kept as a lazily
 --- resolved local rather than a require-time read so a driver that never loads a
@@ -339,7 +340,12 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 								tostring(sec_name), index, template_refusal.reason, tostring(template_refusal.pos))
 						elseif type(entry.trigger) == "string" and type(entry.output) == "string" then
 							entry_count = entry_count + 1
-							local replacement, has_key_tokens = OutputTokens.resolve(entry.output)
+							-- A template's output is rendered at expansion time: its braces are
+							-- the template's, not output key tokens, and it presses keys.
+							local replacement, has_key_tokens = entry.output, true
+							if not admitted.template then
+								replacement, has_key_tokens = OutputTokens.resolve(entry.output)
+							end
 							registrations[sec_name][index] = {
 								trigger           = configured_magic_trigger(entry.trigger, options),
 								replacement       = replacement,

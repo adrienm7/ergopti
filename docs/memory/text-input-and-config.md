@@ -211,9 +211,16 @@ and read the page's globals lazily; the personal TOML reader returns a FIXED
 field set, so a new entry key must be added to `parse_entry`, the writer and
 `personal_model.lua` (`OWNED`, `OWNED_ORDER`, `REMOVABLE`, `same_entry`) or it is
 silently dropped on the next editor save. Drivers refuse a template entry with
-`executor_missing` until their loader sets `LINUX_TEMPLATE_EXECUTOR` or `MACOS_TEMPLATE_EXECUTOR`;
+`executor_missing` until their loader sets `LINUX_TEMPLATE_EXECUTOR` (Linux: set,
+`hotstrings/engine/template_runner.lua`) or `MACOS_TEMPLATE_EXECUTOR`;
 `docs/design/hotstring-templates.md` holds the provider, env and executor
-contract.
+contract. Linux traps: the daemon's `main()` is at LuaJIT's upvalue budget and
+`tests/support/main_startup_fixture.lua` allows only listed `require`s while
+`main` runs, so the template runner is required inline in the fire branch and
+never from the startup or shutdown path (pending waits die with
+`TimerScheduler.cancelAll`); `behaviors.json` pins `ergopti_hotstrings.lua` by
+hash, so a daemon edit needs the owner receipt reviewed and regenerated
+(`codegen:feature-inventory`).
 
 ### project-final-result-leaves-the-matcher
 

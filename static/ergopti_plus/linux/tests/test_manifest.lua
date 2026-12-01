@@ -79,6 +79,7 @@ return {
 	"tests.unit.hotstrings.engine.template.test_template_runner",
 	"tests.unit.hotstrings.engine.template.test_template_injector",
 	"tests.unit.hotstrings.engine.template.test_template_providers",
+	"tests.unit.hotstrings.engine.template.test_template_loader_admission",
 	"tests.unit.settings.test_shared_manifest_reader",
 	"tests.unit.diagnostics.engine.control.test_driver_control",
 	"tests.unit.diagnostics.engine.control.test_field_run",
