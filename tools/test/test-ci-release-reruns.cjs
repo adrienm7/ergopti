@@ -731,14 +731,25 @@ check('dev: a dev tag is a prerelease of the patch after the last stable tag', (
 		channel: 'dev'
 	});
 	git(next, 'tag', 'v1.0.10-dev.170', 'HEAD');
-	// The newest dev tag is the highest counter, not the highest core or the
-	// latest text order: v0.0.0-dev.99 sorts after v1.0.10-dev.170 as text.
+	// The counter continues within the core, not by the latest text order:
+	// v0.0.0-dev.99 sorts after v1.0.10-dev.170 as text.
 	git(next, 'tag', 'v0.0.0-dev.99', s1);
 	releases(plan(next, commit(next, 'fix: two' + REQUEST), 'refs/heads/dev'), 'v1.0.10-dev.171');
 	git(next, 'tag', 'v1.0.10-dev.171', 'HEAD');
-	// A new stable tag moves the core and never restarts the counter.
+	// A new stable tag moves the core and restarts its counter at 1; the old
+	// core keeps its tags, and 1.0.10 would have continued at 172.
 	git(next, 'tag', 'v1.0.10', 'HEAD');
-	releases(plan(next, commit(next, 'fix: three' + REQUEST), 'refs/heads/dev'), 'v1.0.11-dev.172');
+	const restarted = commit(next, 'fix: three' + REQUEST);
+	releases(plan(next, restarted, 'refs/heads/dev'), 'v1.0.11-dev.1');
+	git(next, 'tag', 'v1.0.11-dev.1', 'HEAD');
+	// The request range starts at the newest tag of the whole series (the
+	// restarted core's), although v1.0.10-dev.171 has the higher counter.
+	const second = plan(next, commit(next, 'fix: four' + REQUEST), 'refs/heads/dev');
+	releases(second, 'v1.0.11-dev.2');
+	// A restarted counter below the bridge number is never read as legacy.
+	assert.equal(second.outputs.version, '1.0.11-dev.2');
+	git(next, 'tag', 'v1.0.11-dev.2', 'HEAD');
+	releases(plan(next, commit(next, 'fix: five' + REQUEST), 'refs/heads/dev'), 'v1.0.11-dev.3');
 });
 
 const main = repository('main', 'main');

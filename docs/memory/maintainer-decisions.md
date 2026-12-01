@@ -3019,15 +3019,16 @@ to do so.
 ## Dev prereleases are named after the next patch (2026-11-08)
 
 A dev prerelease is `vX.Y.Z-dev.N`: `X.Y.Z` is the patch after the last stable
-tag, whatever the subjects since it, and `N` is one counter across the whole
-series, never restarted by a stable release. The patch, not the bump `main`
+tag, whatever the subjects since it, and `N` counts the prereleases of its own
+core: a stable release restarts it at 1 (maintainer, 2026-11-23; the 1.0.10
+tags keep the counter that began under the bridge). The patch, not the bump `main`
 would compute, because semver must order every dev tag after the previous one:
 a predicted major or minor core could not come back down when `main` releases a
 lower version (`Release-As`), and the updaters would keep offering the older
 build. The `v0.0.0-dev.N` tags before 2026-11-08 are the same series; the dev
 channel of `_shared/updater/data/channels.json` matches any core since
 `v0.0.0-dev.169`, the bridge release that installed builds, which only know the
-old rule, still pick up; `ci.yml` keeps the `0.0.0` core for every counter up to 169, so a failed bridge run is
+old rule, still pick up; `ci.yml` keeps the `0.0.0` core for every counter up to 169 while no modern core has a tag, so a failed bridge run is
 published by the next request under the same legacy name. Action: never delete `v0.0.0-dev.169`; compute the dev
 tag in `ci.yml` (pinned by `test-ci-release-reruns.cjs`), and read the series
 with the general `-dev.N` pattern everywhere a dev tag is listed.
