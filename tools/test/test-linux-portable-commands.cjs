@@ -462,7 +462,10 @@ const PROGRAMS = {
 		DRIVER_HOST,
 		{ proof: { file: CI_LINUX, token: 'pulseaudio-utils', scopes: HOST }, probed: DRIVER }
 	),
-	'canberra-gtk-play': optionalTool('the bell of a hotstring template, skipped with a warning when absent', DRIVER),
+	'canberra-gtk-play': optionalTool(
+		'the bell of a hotstring template, skipped with a warning when absent',
+		DRIVER
+	),
 	wpctl: optionalTool('PipeWire mute metric, read when pactl does not answer'),
 	amixer: optionalTool('ALSA mute metric when neither PulseAudio nor PipeWire answers'),
 	nmcli: optionalTool('network metric'),

@@ -59,7 +59,9 @@ function fixture(name) {
 	// The hotstring page loads the generated template registry and the engine and picker
 	// libraries before its own script; load the same files in the same order.
 	const page = fs.readFileSync(path.join(path.dirname(script), 'index.html'), 'utf8');
-	for (const match of page.matchAll(/<script src="\.\.\/((?:_generated\/)?hotstring_template\w*\.js)"/g))
+	for (const match of page.matchAll(
+		/<script src="\.\.\/((?:_generated\/)?hotstring_template\w*\.js)"/g
+	))
 		vm.runInContext(
 			fs.readFileSync(path.join(path.dirname(script), '..', match[1]), 'utf8'),
 			context,
