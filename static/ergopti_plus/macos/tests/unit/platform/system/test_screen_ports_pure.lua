@@ -174,3 +174,18 @@ helpers.describe("screen ports hold no OS API", function()
 		end)
 	end
 end)
+
+helpers.describe("screen text ports: the display scale of a drawn region (macOS, pure)", function()
+	helpers.it("reads the scale of the pointer's screen and answers unknown for what it cannot read", function()
+		helpers.with_fresh_modules({ TEXT_PORTS }, function()
+			local Text = require(TEXT_PORTS)
+			helpers.assert_eq(Text.pointer_screen_scale({ pointer_screen_scale = function() return 2 end }), 2, "Retina")
+			helpers.assert_eq(Text.pointer_screen_scale({ pointer_screen_scale = function() return 1 end }), 1, "external")
+			helpers.assert_nil(Text.pointer_screen_scale({ pointer_screen_scale = function() return nil end }), "no mode")
+			helpers.assert_nil(Text.pointer_screen_scale({ pointer_screen_scale = function() return 0 end }), "zero")
+			helpers.assert_nil(Text.pointer_screen_scale({ pointer_screen_scale = function() return "2" end }), "a string")
+			helpers.assert_nil(Text.pointer_screen_scale({ pointer_screen_scale = function() error("no screen") end }),
+				"a raising native")
+		end)
+	end)
+end)

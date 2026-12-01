@@ -71,7 +71,7 @@ local function host_for(view)
 		translate = function(key) return i18n.get(key) end,
 		capture_region = function(callback)
 			Capture.select_region(function(path, reason)
-				callback(path, reason, path and require("platform.system.display_scale").pointer_screen_scale() or nil)
+				callback(path, reason, path and require("platform.system.screen_text_ports").pointer_screen_scale() or nil)
 			end)
 		end,
 		convert_image = function(callback)

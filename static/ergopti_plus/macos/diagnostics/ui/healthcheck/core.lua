@@ -271,7 +271,7 @@ local ADAPTER_SPECS = {
 	},
 	{
 		id       = "adapters.screen_text_native",
-		contract = { "select_region", "pasteboard_write", "pasteboard_read" },
+		contract = { "select_region", "pointer_screen_scale", "pasteboard_write", "pasteboard_read" },
 		-- The « Capture → texte » action (Ctrl+O), through platform/system/screen_text_ports.lua.
 		wired    = true,
 	},

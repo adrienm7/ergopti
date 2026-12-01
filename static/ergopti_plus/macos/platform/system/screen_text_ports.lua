@@ -33,6 +33,18 @@ function M.select_region(path, on_done, native)
 	return ok and started == true
 end
 
+--- The display scale of the screen a region was just drawn on, recorded with a
+--- library image of the anti-sleep auto-clicker (docs/design/screen-vision.md).
+--- Unknown is an answer: nil when the native cannot say.
+--- @param native table|nil Injected native, the Hammerspoon adapter by default.
+--- @return number|nil scale A positive scale factor, 2 on Retina.
+function M.pointer_screen_scale(native)
+	native = native or default_native()
+	local ok, scale = pcall(native.pointer_screen_scale)
+	if ok and type(scale) == "number" and scale > 0 then return scale end
+	return nil
+end
+
 --- Puts plain text on the clipboard and reads it back.
 --- @param text string
 --- @param native table|nil Injected native, the Hammerspoon adapter by default.
