@@ -789,6 +789,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-macos-permission-dialog-keys.cjs"],
 			"repro": "node tools/test/test-macos-permission-dialog-keys.cjs"
+		},
+		{
+			"id": "heat-key-label-contrast",
+			"ordinal": 745,
+			"name": "each key label of the typing dashboard's two keyboard heat maps reads at 7:1 on its fill, the fill moving out of the band no black or white ink reads on (WCAG 1.4.6)",
+			"cmd": "node",
+			"args": ["tools/test/test-heat-key-label-contrast.cjs"],
+			"repro": "npm run test:heat-key-label-contrast"
 		}
 	]
 }
