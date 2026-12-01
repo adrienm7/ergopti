@@ -813,7 +813,7 @@
 		},
 		{
 			"id": "hotstring-bare-colon-catalogue",
-			"ordinal": 711,
+			"ordinal": 712,
 			"name": "a bare colon ends a trigger and no shipped catalogue rule rewrites text a bare colon follows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-bare-colon-catalogue.cjs"],
@@ -821,7 +821,7 @@
 		},
 		{
 			"id": "chord-refused-actions-single-source",
-			"ordinal": 712,
+			"ordinal": 713,
 			"name": "key-combination chords refuse one list of actions: the shared one-shot Shift ids and the Windows and Linux copies",
 			"cmd": "node",
 			"args": ["tools/test/test-chord-refused-actions-single-source.cjs"],
@@ -829,7 +829,7 @@
 		},
 		{
 			"id": "js-user-workflow-model",
-			"ordinal": 730,
+			"ordinal": 732,
 			"name": "a user workflow file is accepted and refused alike by the editor's JS check and the shared Lua model, which both Lua suites replay with its interpreter and runner",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-workflow-model-vectors.cjs"],
@@ -837,7 +837,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-action-entry",
-			"ordinal": 731,
+			"ordinal": 733,
 			"name": "hotstring editor stores an entry's action and its erase-trigger option",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-action-entry.cjs"],
@@ -845,11 +845,27 @@
 		},
 		{
 			"id": "js-hotstring-editor-trigger-capture",
-			"ordinal": 732,
+			"ordinal": 734,
 			"name": "hotstring editor: only the trigger field records raw keys; every other Ergopti field keeps the emulation and the hotstrings",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-trigger-capture.cjs"],
 			"repro": "node tools/test/test-hotstring-editor-trigger-capture.cjs"
+		},
+		{
+			"id": "auto-click-resize-vectors",
+			"ordinal": 735,
+			"name": "auto-click library images are resized by the exact rational ratio of two display scales, identically in every driver",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-auto-click-resize-vectors.cjs"],
+			"repro": "npm run test:auto-click-resize-vectors"
+		},
+		{
+			"id": "keyboard-hook-guard-contract",
+			"ordinal": 736,
+			"name": "Windows keyboard hook guard: shared timings, forced reinstall, skipped under a held key or an input transaction, boot and shutdown own the lifecycle",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-keyboard-hook-guard-contract.cjs"],
+			"repro": "npm run test:keyboard-hook-guard-contract"
 		}
 	]
 }

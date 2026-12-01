@@ -428,7 +428,7 @@
 		},
 		{
 			"id": "macos-config-folder",
-			"ordinal": 733,
+			"ordinal": 737,
 			"name": "macOS default configuration folder (~/.config/ergopti declared once, generated outputs current, Windows and Linux unchanged)",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-config-folder.cjs"],
@@ -436,7 +436,7 @@
 		},
 		{
 			"id": "js-metrics-app-unicode-search",
-			"ordinal": 734,
+			"ordinal": 738,
 			"name": "application filter matches canonically equivalent Unicode names",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-app-unicode-search.cjs"],
@@ -444,7 +444,7 @@
 		},
 		{
 			"id": "js-metrics-app-fallback-icon-unicode",
-			"ordinal": 735,
+			"ordinal": 739,
 			"name": "typing metrics fallback badges preserve Unicode initials",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-app-fallback-icon-unicode.cjs"],
@@ -452,7 +452,7 @@
 		},
 		{
 			"id": "typing-metrics-partial-live",
-			"ordinal": 736,
+			"ordinal": 740,
 			"name": "typing metrics partial live slots preserve calendar and selected-range ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-partial-live.cjs"],
@@ -460,7 +460,7 @@
 		},
 		{
 			"id": "js-crash-worker-partial-write",
-			"ordinal": 737,
+			"ordinal": 741,
 			"name": "Windows crash workers publish only complete reports after a refused write",
 			"cmd": "node",
 			"args": ["tools/test/test-crash-worker-partial-write.cjs"],
@@ -468,7 +468,7 @@
 		},
 		{
 			"id": "js-metrics-key-names",
-			"ordinal": 738,
+			"ordinal": 742,
 			"name": "metrics heatmap names its special keys from the key name table in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-key-names.cjs"],
@@ -476,7 +476,7 @@
 		},
 		{
 			"id": "js-metrics-maintenance",
-			"ordinal": 739,
+			"ordinal": 743,
 			"name": "dashboard export and purge: a tombstone purges every device in any replay order and the page answers only its own request",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-maintenance.cjs"],
@@ -484,7 +484,7 @@
 		},
 		{
 			"id": "keystats-roi-case-profile",
-			"ordinal": 740,
+			"ordinal": 744,
 			"name": "trigger ROI lowercase projection replays its qualified native Windows profile and rejects changed receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-roi-case.cjs"],
@@ -492,7 +492,7 @@
 		},
 		{
 			"id": "js-windows-diagnostic-progress-reader",
-			"ordinal": 741,
+			"ordinal": 745,
 			"name": "Windows diagnostic worker commits its archive while the host reads its progress",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-diagnostic-progress-reader.cjs"],
@@ -501,7 +501,7 @@
 		},
 		{
 			"id": "js-0546",
-			"ordinal": 742,
+			"ordinal": 746,
 			"name": "typing dashboard cards each say what they count (help text, WCAG 3.3.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-cards-explained.cjs"],
@@ -509,7 +509,7 @@
 		},
 		{
 			"id": "metrics-number-locale",
-			"ordinal": 743,
+			"ordinal": 747,
 			"name": "metrics pages format every number in the interface language (MET-07)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-number-locale.cjs"],
@@ -517,7 +517,7 @@
 		},
 		{
 			"id": "metrics-view-states",
-			"ordinal": 744,
+			"ordinal": 748,
 			"name": "metrics dashboards show their empty, error and value states (MET-13, MET-14, MET-16)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-view-states.cjs"],
@@ -525,7 +525,7 @@
 		},
 		{
 			"id": "log-export-contract",
-			"ordinal": 745,
+			"ordinal": 749,
 			"name": "log export archive: generated data, every scrub rule exercised, field report scrubber agrees",
 			"cmd": "node",
 			"args": ["tools/test/test-log-export-contract.cjs"],

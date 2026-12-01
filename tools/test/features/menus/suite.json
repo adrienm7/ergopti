@@ -300,7 +300,7 @@
 		},
 		{
 			"id": "menu-no-duplicate-actions",
-			"ordinal": 700,
+			"ordinal": 701,
 			"name": "every tray action has one place, and Ergopti Studio precedes the layout menu (menu-no-duplicate-actions)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-no-duplicate-actions.cjs"],
@@ -308,7 +308,7 @@
 		},
 		{
 			"id": "menu-settings-help-review",
-			"ordinal": 727,
+			"ordinal": 728,
 			"name": "every tray setting row is reviewed for help text, self-explained or needing help with its reason (WCAG 3.3.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-settings-help-review.cjs"],

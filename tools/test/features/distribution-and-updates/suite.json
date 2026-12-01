@@ -708,8 +708,16 @@
 			"repro": "npm run test:linux-appimage-container-path"
 		},
 		{
+			"id": "linux-appimage-self-update",
+			"ordinal": 696,
+			"name": "Linux AppImage self-update: one asset name, published checksum and signature, the sha256sum record format, refusal wording in every locale and an AppImage no longer refused as an origin",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-appimage-self-update.cjs"],
+			"repro": "npm run test:linux-appimage-self-update"
+		},
+		{
 			"id": "macos-app-icon-shape",
-			"ordinal": 719,
+			"ordinal": 720,
 			"name": "macOS app icon is built from the shaped master so macOS 26 shows it in its own rounded shape",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-app-icon-shape.cjs"],
@@ -717,7 +725,7 @@
 		},
 		{
 			"id": "app-metadata",
-			"ordinal": 720,
+			"ordinal": 721,
 			"name": "every package shows the LICENSE copyright, the website and the description from one metadata source",
 			"cmd": "node",
 			"args": ["tools/test/test-app-metadata.cjs"],

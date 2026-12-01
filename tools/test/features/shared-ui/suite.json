@@ -600,7 +600,7 @@
 		},
 		{
 			"id": "site-languages",
-			"ordinal": 696,
+			"ordinal": 697,
 			"name": "English passages in the French site say lang=\"en\", the French site chrome says lang=\"fr\" under the English Ergopti+ page, and a new unmarked one is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-site-languages.cjs"],
@@ -608,7 +608,7 @@
 		},
 		{
 			"id": "site-video-captions",
-			"ordinal": 698,
+			"ordinal": 699,
 			"name": "every video and embedded player of the site has a WebVTT captions track whose file exists and a transcript, and the checker refuses each missing part",
 			"cmd": "node",
 			"args": ["tools/test/test-site-video-captions.cjs"],
@@ -616,7 +616,7 @@
 		},
 		{
 			"id": "heading-landmarks",
-			"ordinal": 699,
+			"ordinal": 700,
 			"name": "the Studio and app window outline check refuses no h1 or two, a skipped heading level, no main or two, an unnamed landmark and two landmarks under one name",
 			"cmd": "node",
 			"args": ["tools/test/test-heading-landmarks.cjs"],
@@ -624,7 +624,7 @@
 		},
 		{
 			"id": "site-semantic-html",
-			"ordinal": 701,
+			"ordinal": 702,
 			"name": "every div and span of the site is justified in the reviewed allowlist with its exact count, none is interactive, and no Svelte accessibility warning is left",
 			"cmd": "node",
 			"args": ["tools/test/test-site-semantic-html.cjs"],
@@ -632,7 +632,7 @@
 		},
 		{
 			"id": "site-image-alternatives",
-			"ordinal": 702,
+			"ordinal": 703,
 			"name": "every img of the site has an alt, every inline svg and icon glyph is hidden or a named image, and the checker refuses each missing one",
 			"cmd": "node",
 			"args": ["tools/test/test-site-image-alternatives.cjs"],
@@ -640,7 +640,7 @@
 		},
 		{
 			"id": "keyboard-operability",
-			"ordinal": 703,
+			"ordinal": 704,
 			"name": "the keyboard operability judgement refuses every control only a mouse can use and every disclosure, popup or composite widget the keys do not drive, and the site and app window gates call it",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-operability.cjs"],
@@ -648,7 +648,7 @@
 		},
 		{
 			"id": "studio-semantic-html",
-			"ordinal": 704,
+			"ordinal": 705,
 			"name": "every div and span of the Studio pages, in their HTML and in the DOM their scripts build, is justified in the Studio list, and none has a pointer handler, an interactive or computed role or a tabindex",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-semantic-html.cjs"],
@@ -656,7 +656,7 @@
 		},
 		{
 			"id": "studio-reading-preferences",
-			"ordinal": 706,
+			"ordinal": 707,
 			"name": "every Studio page, on the site and in the app's windows, loads the shared reading preferences right after the theme, and the theme styles each of them",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-reading-preferences.cjs"],
@@ -664,7 +664,7 @@
 		},
 		{
 			"id": "page-images",
-			"ordinal": 707,
+			"ordinal": 708,
 			"name": "the rendered page image check refuses an img without alt, a shown svg neither hidden nor named and a nameless role=img element",
 			"cmd": "node",
 			"args": ["tools/test/test-page-images.cjs"],
@@ -672,7 +672,7 @@
 		},
 		{
 			"id": "app-windows-semantic-markup",
-			"ordinal": 708,
+			"ordinal": 709,
 			"name": "the app windows write no div or span without a listed reason, no div or span acts as a control, and every img and svg has a text alternative or is hidden",
 			"cmd": "node",
 			"args": ["tools/test/test-app-windows-semantic-markup.cjs"],
@@ -680,7 +680,7 @@
 		},
 		{
 			"id": "reading-preferences-seed",
-			"ordinal": 709,
+			"ordinal": 710,
 			"name": "the reader's font and spacing are features with a11y_prefs.js's values, offered in the Configuration menu on the three drivers, and every app window's host seeds them",
 			"cmd": "node",
 			"args": ["tools/test/test-reading-preferences-seed.cjs"],
@@ -688,7 +688,7 @@
 		},
 		{
 			"id": "layout-editor-levels",
-			"ordinal": 710,
+			"ordinal": 711,
 			"name": "Neo 2's Mod3 and Mod4 levels and their held keys go through the layout editor's TOML save and reload, its exports name what they leave out, and the drivers' emulation lists the keys it cannot hold",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-editor-levels.cjs"],
@@ -696,7 +696,7 @@
 		},
 		{
 			"id": "page-direction",
-			"ordinal": 713,
+			"ordinal": 714,
 			"name": "every app window sets its root lang and dir from the locale, so Arabic and Hebrew lay out right to left, and no window rule names a physical left or right",
 			"cmd": "node",
 			"args": ["tools/test/test-page-direction.cjs"],
@@ -704,7 +704,7 @@
 		},
 		{
 			"id": "webview-host-pause-census",
-			"ordinal": 714,
+			"ordinal": 715,
 			"name": "every Windows window built on WebViewHost is placed in the pause census, and each configuration window among them answers its page while the driver is paused",
 			"cmd": "node",
 			"args": ["tools/test/test-webview-host-pause-census.cjs"],
@@ -712,7 +712,7 @@
 		},
 		{
 			"id": "studio-edit-history",
-			"ordinal": 715,
+			"ordinal": 716,
 			"name": "Ergopti Studio's undo history walks its named steps in order, a new edit after an undo clears Redo, it keeps the registry's number of steps, fails fast on an inconsistent use, answers Ctrl or Cmd with Z, Y and Shift+Z outside text fields, and names its steps in all 21 locales",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-edit-history.cjs"],
@@ -720,7 +720,7 @@
 		},
 		{
 			"id": "studio-try",
-			"ordinal": 716,
+			"ordinal": 717,
 			"name": "Ergopti Studio's « Essayer » tab types a library layout's levels and dead keys, takes ?layout= and the former page's anchors, is listed by the Studio and the Disposition Ergopti, receives the redirect of /ergopti/utilisation, and names its strings in all 21 locales",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-try.cjs"],
@@ -728,7 +728,7 @@
 		},
 		{
 			"id": "hotstring-editor-collapsed-sections",
-			"ordinal": 717,
+			"ordinal": 718,
 			"name": "the personal hotstring editor opens every category collapsed, while a fold click, a search, a new entry and a host refresh still show the right rows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-collapsed-sections.cjs"],
@@ -736,7 +736,7 @@
 		},
 		{
 			"id": "menu-font-faces",
-			"ordinal": 721,
+			"ordinal": 722,
 			"name": "every tray-menu reading-font face is an sfnt file whose name table carries the family and PostScript names the drivers select it by, one per non-default reading font",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-font-faces.cjs"],
@@ -744,7 +744,7 @@
 		},
 		{
 			"id": "layout-analysis-views",
-			"ordinal": 723,
+			"ordinal": 724,
 			"name": "layout analysis Pareto layers match a brute-force dominance check and the text trace counts every event exactly as the analysis measures the same text",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-analysis-views.cjs"],
@@ -752,7 +752,7 @@
 		},
 		{
 			"id": "js-shortcut-typing",
-			"ordinal": 724,
+			"ordinal": 725,
 			"name": "a corpus typed with the user's Ergopti+ shortcuts replays its shared vectors, uses only the enabled sections and personal hotstrings, and expands back to the clean text",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-typing.cjs"],
@@ -760,7 +760,7 @@
 		},
 		{
 			"id": "js-emulation-picker-page",
-			"ordinal": 725,
+			"ordinal": 726,
 			"name": "emulation picker page (search, keyboard, choice, refusal, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-emulation-picker-page.cjs"],
@@ -768,7 +768,7 @@
 		},
 		{
 			"id": "studio-plain-language",
-			"ordinal": 726,
+			"ordinal": 727,
 			"name": "no Studio catalogue string gains a sentence of 30 words or more in any spaced locale, and the English and French sources have none (WCAG 3.1.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-studio-plain-language.cjs"],
@@ -776,15 +776,23 @@
 		},
 		{
 			"id": "layout-context-keys",
-			"ordinal": 728,
+			"ordinal": 729,
 			"name": "a layout's own repeat and magic keys type what the shared vectors say, are refused when malformed, and are analysed as context-dependent ways that keep every count and never cost more than the fixed typing",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-context-keys.cjs"],
 			"repro": "npm run test:layout-context-keys"
 		},
 		{
+			"id": "layout-context-keys-all-sources",
+			"ordinal": 730,
+			"name": "repeat, skip-repeat and magic keys of every shipped and corpus layout source type what the shared definition says on all three platforms",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-layout-context-keys-all-sources.cjs"],
+			"repro": "npm run test:layout-context-keys-all-sources"
+		},
+		{
 			"id": "macos-permission-dialog-keys",
-			"ordinal": 729,
+			"ordinal": 731,
 			"name": "the macOS permission dialog answers Enter once, with the focused button, and Escape with later",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-permission-dialog-keys.cjs"],
@@ -792,7 +800,7 @@
 		},
 		{
 			"id": "heat-key-label-contrast",
-			"ordinal": 746,
+			"ordinal": 750,
 			"name": "each key label of the typing dashboard's two keyboard heat maps reads at 7:1 on its fill, the fill moving out of the band no black or white ink reads on (WCAG 1.4.6)",
 			"cmd": "node",
 			"args": ["tools/test/test-heat-key-label-contrast.cjs"],

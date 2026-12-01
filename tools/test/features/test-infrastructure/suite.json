@@ -558,7 +558,7 @@
 		},
 		{
 			"id": "generators-registered",
-			"ordinal": 718,
+			"ordinal": 719,
 			"name": "every file-writing codegen script is in the generator registry, and the pre-commit hook regenerates before formatting",
 			"cmd": "node",
 			"args": ["tools/test/test-generators-registered.cjs"],
@@ -566,7 +566,7 @@
 		},
 		{
 			"id": "js-0548",
-			"ordinal": 722,
+			"ordinal": 723,
 			"name": "Windows native test waits read the shared settle bound, children included",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-native-settle-bound.cjs"],
@@ -574,7 +574,7 @@
 		},
 		{
 			"id": "js-0552",
-			"ordinal": 747,
+			"ordinal": 751,
 			"name": "The Windows C# matcher corpus replay stays wired after the assembly build",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-screen-vision-replay-contract.cjs"],
@@ -582,7 +582,7 @@
 		},
 		{
 			"id": "js-0553",
-			"ordinal": 748,
+			"ordinal": 752,
 			"name": "The report-sharing Windows replay selection matches the AutoHotkey test names",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-report-sharing-selection.cjs"],
