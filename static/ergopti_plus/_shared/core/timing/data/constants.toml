@@ -926,6 +926,13 @@ complex_key_delay_multiplier = 2
 # bonus is dropped so it cannot stretch an expansion on an unrelated key.
 complex_key_carry_ms = 300
 
+# Linux: how long a fired hotstring output template may wait for the sources
+# it reads (clipboard, selection, window title, the browser address through
+# the accessibility bus) before the expansion is cancelled and the trigger is
+# left as typed. The AT-SPI child is killed at it.
+# Lua: hotstrings/engine/template_runner.lua.
+template_prefetch_deadline_ms = 1500
+
 # Windows: the emoji and symbol sections register after ready, at their boot
 # rank, in slices of this length; the keyboard waits at most one slice. A gap
 # between two slices lets the input queued meanwhile run.

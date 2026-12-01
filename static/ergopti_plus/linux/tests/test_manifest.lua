@@ -75,6 +75,7 @@ return {
 	"tests.unit.modules.shortcuts.test_workflow_model",
 	"tests.unit.modules.shortcuts.test_workflows_linux",
 	"tests.unit.hotstrings.engine.test_actions",
+	"tests.unit.hotstrings.engine.template.test_template_providers",
 	"tests.unit.settings.test_shared_manifest_reader",
 	"tests.unit.diagnostics.engine.control.test_driver_control",
 	"tests.unit.diagnostics.engine.control.test_field_run",
