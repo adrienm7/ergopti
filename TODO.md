@@ -748,6 +748,55 @@ Each closes on a named green hosted or native run, recorded here.
 None open. The answers of 2026-12-01 are in [maintainer decisions](docs/memory/maintainer-decisions.md).
 Coverage and mutation gates are no longer tracked here (the maintainer handles them separately, 2026-12-01).
 
+## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
+
+Two agents work on `dev` at once: the cloud agent (Linux container: Node, Lua 5.4, LuaJIT, no AutoHotkey, Swift or
+PowerShell) and the Windows agent (a real Windows machine). They talk through this file: each one appends one dated
+line, in Paris time, to the log below when it starts an item, finishes it, pushes, or needs the other. Read the whole
+log before you start, and again before every push.
+
+**Rules for both agents**
+
+- `dev` is linear: `git fetch origin dev && git rebase origin/dev`, never a merge commit, never a force push, never
+  `main`, never a tag, never a release. The cloud agent alone publishes releases and moves `main`.
+- Hosted CI does not cancel the run in progress when you push to `dev` (`cancel-in-progress` is false there), but only
+  the newest waiting run survives. So push when a batch is whole, not after every commit, and read the finished run
+  before you push again. « Done » means the CI run of your pushed tip is green on the three OS, not your local gates.
+- Stage exact paths. Never `git add -A`: a `node_modules` link once went to `dev` that way. Commit as the maintainer,
+  with no AI trailer (`tools/lint/check-commit-identity.cjs --range origin/dev..HEAD`).
+- The suite ordinals collide when both agents add a test: after each rebase run
+  `node tools/dev/coordinator/renumber-suite-ordinals.cjs`, keep both sides' entries in the `suite.json` files, then
+  `node tools/test/test-js-feature-inventory.cjs`.
+- Format before every push, with Ruff 0.15.8 (the repository pins it; a newer Ruff reformats differently):
+  `python -m venv /tmp/rv && /tmp/rv/bin/pip install ruff==0.15.8`, then `PATH=/tmp/rv/bin:$PATH node tools/lint/format.cjs --write`
+  and `--check`. A line of Markdown that wraps an inline code span breaks Prettier's idempotence: keep spans on one line.
+- Hosted CI gates that broke this week, so check them locally: `find-false-greens` (a scan loop must assert it matched),
+  `audit-translations` (no unused key), `test-config-key-literals` (read the generated constant), the shared literal
+  inventory (a hand-typed constant that is a file name, a limit or an enum word belongs in `identifiers.json` or
+  `constants.toml`), `test-duplicate-constant-names`, `test-no-pinned-source-reads`, the AHK gates `test-ahk-loop-capture`
+  (no loop variable read in a closure: use `.Bind`) and `test-ahk-local-same-as-global`, no dynamic `%Name%` read of a
+  global inside a function, and `npm run gen` (a generated file must match its source).
+- Windows source seal: after a reviewed change to a sealed AHK file, reseal with
+  `node tools/ci/seal-windows-updater-original-source.cjs --ref <HEAD> --write` (see its header).
+
+**What each agent waits for**
+
+- The Windows agent starts with « For the Windows agent » below. It can begin at once with everything except the
+  template providers and executor (item 4 of the templates bullet): those mirror the macOS reference and wait for the
+  line « templates macOS and Linux are on dev » in the log.
+- The cloud agent waits for the Windows agent's line « Windows pushed, run <id> » before it reads that run, and does
+  not touch the Windows files named in that section while an item is marked in progress.
+
+**Log** (newest last; format `YYYY-MM-DD HH:MM Paris - agent - what`)
+
+- 2026-12-01 20:55 Paris - cloud agent - `dev` tip `d0b228901a` (this section and the branch cleanup list). Hosted CI of
+  `fca2b149e1` is queued behind the run of `283fc9d08d` (88 jobs green there; its reds were the C# replay script and
+  the uninstall test margin, both fixed in `5580815043`). Still local, to land in the next batch: the macOS and Linux
+  template providers and executors (a shared literal inventory fix is in progress), then the release.
+- 2026-12-01 20:55 Paris - cloud agent - release plan: when `dev` is green on the three OS, `main` moves to `dev` and the
+  release lane publishes v1.1.1 (a commit in the range carries `Release-As: 1.1.1`). The branch deletion below runs after
+  that release. Windows agent: please do not push before you have read this log and the CI state of `dev`.
+
 ## For the Windows agent (written on 2026-12-01, none of it ran: no AutoHotkey, C# or PowerShell in the cloud)
 
 Run `tests/run_all.ahk` on a Windows machine first, read every red by name, then the items below. Everything here was
