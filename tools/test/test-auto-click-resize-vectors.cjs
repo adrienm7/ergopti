@@ -279,6 +279,28 @@ if (require.main === module) {
 		'the C# matcher must hold the fractions 5/4 and 3/2'
 	);
 
+	// Every driver ports the ratio rule and carries the capture scale of an image through its worker.
+	check(/function M\.ratio\(/.test(read('_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua')), 'the shared matcher must define ratio');
+	check(/func ratio\(capture:/.test(read('macos/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift')), 'the Swift matcher must define ratio');
+	check(/capture_scale/.test(read('macos/launcher/Sources/ErgoptiPlus/ScreenVisionWorker.swift')), 'the macOS worker must read capture_scale');
+	check(/AutoClickRatio\(/.test(read('windows/modules/shortcuts/auto_click_matcher.ahk')), 'the AutoHotkey matcher must define AutoClickRatio');
+	check(/static bool Ratio\(/.test(cs), 'the C# matcher must define Ratio');
+	check(
+		/capture_scale/.test(read('windows/vendor/ergopti_screen_vision_worker.ps1')) &&
+			/display_scale/.test(read('windows/vendor/ergopti_screen_vision_worker.ps1')),
+		'the Windows worker must pass capture_scale and answer display_scale'
+	);
+	check(/GetDpiForMonitor/.test(read('windows/native/ergopti_screen_vision_capture.cs')), 'Windows must read the monitor DPI');
+	check(
+		/display_scale/.test(read('linux/platform/system/vision/screen_vision.lua')),
+		'the Linux service must tag its captures with the display scale'
+	);
+	// The library window edits an image entry whole, so a threshold edit keeps its capture_scale.
+	check(
+		/const next = Object\.assign\(\{\}, image\);/.test(read('_shared/ui/keep_awake_library/script.js')),
+		'the library window must copy the whole image entry when it edits one field'
+	);
+
 	if (errors.length) {
 		console.error(errors.map((e) => `not ok - ${e}`).join('\n'));
 		process.exit(1);
