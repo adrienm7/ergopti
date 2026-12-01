@@ -27,8 +27,16 @@ local Logger = require("core.logger.engine.logger")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PrivateLabel = require("diagnostics.engine.private_label")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local TemplateEntry = require("hotstrings.engine.template.entry")
+local Paths = require("core.fs.engine.paths")
+
 local TableUtil = require("core.text.engine.table_util")
 local LOG = "keymap.registry"
+
+-- Whether this driver executes the operation list of a template entry. Phase 2
+-- of docs/design/hotstring-templates.md sets it; until then a `template = true`
+-- entry is refused at load rather than typed with its braces.
+local MACOS_TEMPLATE_EXECUTOR = false
 
 local _delay_resolver = nil
 local _state     = nil
@@ -786,6 +794,7 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 							-- registry unable to tell the two apart.
 							is_case_sensitive_strict = v.is_case_sensitive_strict,
 							final_result      = v.final_result,
+							template          = v.template,
 							priority          = v.priority,
 						})
 					else
@@ -812,9 +821,18 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 			registrations[sec_name] = {}
 			for index, entry in ipairs(entries) do
 				local action_fields, action_refusal = ActionEntry.fields(entry)
+				local admitted, template_refusal = {}, nil
+				if type(entry.output) == "string" then
+					admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared), entry,
+						{ os = "macos", executor = MACOS_TEMPLATE_EXECUTOR })
+				end
 				if action_refusal then
 					Logger.warn(LOG, "A hotstring of '%s/%s' was skipped: its action fields are invalid (%s).",
 						PrivateLabel.mask(name), sec_name, action_refusal)
+				elseif template_refusal then
+					-- Only the reason and the tag position: the output is the user's text.
+					Logger.warn(LOG, "A template hotstring of '%s/%s' (entry %d) was skipped: %s (tag %s).",
+						PrivateLabel.mask(name), sec_name, index, template_refusal.reason, tostring(template_refusal.pos))
 				else
 				registrations[sec_name][index] = { entry = entry, options = {
 					is_word           = entry.is_word,
@@ -828,6 +846,8 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 					action            = action_fields and action_fields.action or nil,
 					workflow          = action_fields and action_fields.workflow or nil,
 					erase_trigger     = action_fields and action_fields.erase_trigger,
+					-- The compiled output template of a `template = true` entry.
+					template          = admitted.template,
 				} }
 				end
 			end

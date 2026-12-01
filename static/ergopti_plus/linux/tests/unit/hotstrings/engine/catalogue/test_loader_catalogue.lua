@@ -628,3 +628,40 @@ helpers.describe("literal POSIX backslash filenames", function()
 		if not ok then error(err, 0) end
 	end)
 end)
+
+
+
+
+
+-- =================================================================
+-- =================================================================
+-- ======= 99/ A template entry: admitted or refused ===============
+-- =================================================================
+-- =================================================================
+
+helpers.describe("loader: template entries (template-entry-loader)", function()
+
+	helpers.it("(template-entry-loader) keeps a plain output literal and refuses every template entry until an executor exists", function()
+		local path = os.tmpname() .. ".toml"
+		local file = assert(io.open(path, "w"))
+		file:write(table.concat({
+			"[_meta]",
+			"sections_order = [\"words\"]",
+			"",
+			"[[words]]",
+			"\"plain\" = { output = \"{keep} braces\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }",
+			"\"good\" = { output = \"{date}\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, template = true }",
+			"\"bad\" = { output = \"{nope}\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, template = true }",
+			"",
+		}, "\n"))
+		assert(file:close())
+		local ok, err = pcall(function()
+			local loaded = helpers.load_module("hotstrings.engine.loader").load_catalogue({ path })
+			helpers.assert_eq(#loaded.mappings, 1, "only the plain entry loads: the template entries are refused")
+			helpers.assert_eq(loaded.mappings[1].replacement, "{keep} braces", "its braces stay literal")
+			helpers.assert_nil(loaded.mappings[1].template, "a plain entry carries no template")
+		end)
+		os.remove(path)
+		if not ok then error(err, 0) end
+	end)
+end)

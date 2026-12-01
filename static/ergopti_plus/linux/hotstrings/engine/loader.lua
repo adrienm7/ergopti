@@ -51,6 +51,7 @@ local TableUtil = require("core.text.engine.table_util")
 local NativePath = require("core.fs.engine.native_path")
 local OutputTokens = require("hotstrings.engine.output_tokens")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local TemplateEntry = require("hotstrings.engine.template.entry")
 
 local LOG = "hotstrings.engine.loader"
 
@@ -60,6 +61,11 @@ local LOG = "hotstrings.engine.loader"
 -- of turning a transient write into a silently deleted hotstring category.
 local _source_snapshots = {}
 local _source_receipts = setmetatable({}, { __mode = "k" })
+
+--- Whether this driver executes the operation list of a template entry. Phase 2
+--- of docs/design/hotstring-templates.md sets it; until then a `template = true`
+--- entry is refused at load rather than typed with its braces.
+local LINUX_TEMPLATE_EXECUTOR = false
 
 --- Canonical collision tiers, read once from the shared JSON. Kept as a lazily
 --- resolved local rather than a require-time read so a driver that never loads a
@@ -319,9 +325,18 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 					registrations[sec_name] = {}
 					for index, entry in ipairs(section.entries) do
 						local action_fields, action_refusal = ActionEntry.fields(entry)
+						local admitted, template_refusal = {}, nil
+						if type(entry.output) == "string" then
+							admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared), entry,
+								{ os = "linux", executor = LINUX_TEMPLATE_EXECUTOR })
+						end
 						if action_refusal then
 							Logger.warn(LOG, "A hotstring of section '%s' was skipped: its action fields are invalid (%s).",
 								tostring(sec_name), action_refusal)
+						elseif template_refusal then
+							-- Only the reason and the tag position: the output is the user's text.
+							Logger.warn(LOG, "A template hotstring of section '%s' (entry %d) was skipped: %s (tag %s).",
+								tostring(sec_name), index, template_refusal.reason, tostring(template_refusal.pos))
 						elseif type(entry.trigger) == "string" and type(entry.output) == "string" then
 							entry_count = entry_count + 1
 							local replacement, has_key_tokens = OutputTokens.resolve(entry.output)
@@ -367,6 +382,8 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 								action            = action_fields and action_fields.action or nil,
 								workflow          = action_fields and action_fields.workflow or nil,
 								erase_trigger     = action_fields and action_fields.erase_trigger or nil,
+								-- The compiled output template of a `template = true` entry.
+								template          = admitted.template,
 							}
 						end
 					end

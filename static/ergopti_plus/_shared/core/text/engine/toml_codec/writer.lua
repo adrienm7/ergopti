@@ -686,6 +686,9 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 						if e.is_case_sensitive_strict == true then
 							line = line .. ", is_case_sensitive_strict = true"
 						end
+						-- The opt-in output template; written only when set, so every
+						-- entry without it keeps the exact bytes it had before.
+						if e.template == true then line = line .. ", template = true" end
 						-- Individual collision-priority override — written only when
 						-- set so entries that inherit the source default stay free
 						-- of the key (matches the AHK editor's on-disk format).
