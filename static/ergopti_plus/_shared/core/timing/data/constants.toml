@@ -596,6 +596,15 @@ ocr_timeout_ms = 10000
 worker_poll_ms = 25
 worker_start_timeout_ms = 20000
 
+# Windows and macOS: how many kept capture PNGs stay on disk. A capture is read
+# by the few requests that follow it (match, click, text scan), so an older one
+# is deleted when a newer capture arrives; without a bound an anti-sleep
+# workflow filled the cache (issue #112). Windows names a file after its request
+# number and keeps those within this many requests of the newest; macOS keeps
+# this many captures.
+# AHK: platform/system/vision/screen_vision.ahk. HS: platform/system/vision/screen_vision.lua.
+capture_keep_requests = 16
+
 # Longest the « Capture → texte » region selection (Ctrl+O) may stay open
 # before it is closed as cancelled: the user draws at their own pace, but an
 # abandoned selector must not hold the action for the whole session.
