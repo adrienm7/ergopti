@@ -820,6 +820,39 @@ written and reviewed by reading only; each line names the file, so a failure poi
 - [ ] **Not started, needs a design first:** withhold `window_focus` for the hotstring editor's trigger field on Windows
       (no trusted-UI capture gate exists); hotstrings off per application; `SendInput` to 0 after v1.0.10.
 
+## Branch cleanup (maintainer, 2026-12-01: delete all of them but the four below)
+
+The repository had 98 branches besides `dev` and `main` on 2026-12-01. Authorized by the maintainer: delete every one
+of them except the keep list. Do it from the Windows agent's clone once its own work is landed on `dev`, after the first
+green `dev` run that follows the v1.1.1 release.
+
+- **Keep:** `dev`, `main`, `gh-pages` (the site deploys from it), `sparkle-appcasts` (the appcast feeds the updaters read).
+- **Why the rest can go:** `dev` was re-rooted on 2026-11-26 (its first commit is `ddd1cd39ee`, 116 commits today), so
+  every older branch has an unrelated history of about 23,000 commits and can never be merged; whatever landed did so
+  before that date, by cherry-pick or rebase. The branches are stale pushes of earlier agent sessions: 92 of them were
+  last pushed on 2026-11-23 to 2026-11-25, in these families.
+  - `claude/*` (39): a11y, bug-report-links, ci-macos-linux-fixtures, debug-test-all, field-report-window(s), studio-_,
+    todo-_, windows-ahk-test-quality and the others.
+  - `feat/*` (20): the keep-awake auto-clicker v1 to v7 and its rebased copies, field-report-window-hosts 1 to 3,
+    magic-repeat-keys, qwerty-index-mark and the others.
+  - `fix/*` (9): the Linux and the silent component failure fixes.
+  - `a11y*` (7), `studio-*` (8), `logs-single-file-export*` (3), `windows-behaviour-tests*` (3), `integrate-2026-11-25a`,
+    `parity-campaigns-2026-11-25`.
+  - Merged or finished: `ccr-ec7bfa86-27el1a` (0 commits ahead of `dev`), `night/hotstrings-web` (merged into `dev`),
+    `night/hotstrings-web-package` (6 commits whose subjects are on `dev` under other hashes: confirm with
+    `git log origin/dev --oneline --grep=hotstrings-web`, then delete), `ccr-38a8450c-evofar` (2026-11-23).
+  - `ccr-ee1fb381-5tf1ad`: this cloud session's own branch, non-linear; `dev` carries its work as linear commits. Delete
+    it once v1.1.1 is published.
+- **Safety first (AGENTS.md: archive with a recoverable snapshot):** from a clone with all remote branches fetched, run
+  `git fetch origin '+refs/heads/*:refs/remotes/origin/*'`, then
+  `git bundle create ../ergopti-old-branches-2026-12-01.bundle --remotes` and keep the file for a few weeks. Check that
+  `git bundle verify` says it is complete.
+- **Delete:** list them with
+  `git for-each-ref --format='%(refname:short)' refs/remotes/origin | sed 's#^origin/##'`, drop the keep list and `HEAD`,
+  then `git push origin --delete` them in batches of about 20. A branch that cannot be deleted is protected: say which.
+- **After:** `git remote prune origin`, check that the repository page lists only the four branches, and that no workflow
+  triggers on a deleted name (`grep -rn "branches:" .github/workflows`).
+
 ## Field checks of this pass (need a real machine)
 
 - [ ] **[macOS] Config folder** `~/.config/ergopti` and its one-time migration (only for the default path; a custom
