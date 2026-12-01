@@ -155,7 +155,7 @@ Windows, whose rectangle `ScreenVisionCaptureRegion` captures. Pinned by
 - `_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua`, pinned by
   `_shared/tests/corpus/keep_awake/auto_click_match_vectors.json`. The resize
   by 1.25 (5/4) and 1.5 (3/2) beside the powers of two is one integer rule
-  (output floor(w * p / q), each pixel the rounded mean of q x q cells of the
+  (output floor(w \* p / q), each pixel the rounded mean of q x q cells of the
   p-times pixel copy), pinned by the corpus' `resize_vectors` and
   `fractional_vectors` (the ratio of any two known display scales, the early
   exit at the one exact ratio and its fallbacks, a `null` expect for no match)

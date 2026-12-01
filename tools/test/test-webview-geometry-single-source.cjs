@@ -454,11 +454,7 @@ assert.equal(
 );
 const localeDirectory = path.join(ROOT, SP, '_shared/core/i18n/data/locales');
 const localeFiles = fs.readdirSync(localeDirectory).filter((name) => name.endsWith('.json'));
-assert.equal(
-	localeFiles.length,
-	LOCALE_COUNT,
-	'the removal must cover every shipped locale'
-);
+assert.equal(localeFiles.length, LOCALE_COUNT, 'the removal must cover every shipped locale');
 for (const name of localeFiles) {
 	const locale = JSON.parse(fs.readFileSync(path.join(localeDirectory, name), 'utf8'));
 	assert.deepEqual(

@@ -42,7 +42,11 @@ const NAME = defaults.release_assets.linux_appimage;
 check('the AppImage asset name is declared once, in the shared updater defaults', () => {
 	assert.equal(NAME, 'ErgoptiPlus-x86_64.AppImage');
 	const manager = read(LINUX, 'modules', 'updater', 'manager.lua');
-	assert.match(manager, /defs\.release_assets[\s\S]{0,80}assets\.linux_appimage/, 'the manager reads the declaration');
+	assert.match(
+		manager,
+		/defs\.release_assets[\s\S]{0,80}assets\.linux_appimage/,
+		'the manager reads the declaration'
+	);
 	assert.ok(!manager.includes(`"${NAME}"`), 'the manager does not spell the name');
 });
 
@@ -57,23 +61,40 @@ check('ci-linux checksums and signs the AppImage on a release run, and uploads b
 	assert.ok(start > 0, 'the checksum and signing step exists');
 	const step = ci.slice(start, ci.indexOf('\n      - name:', start + 1));
 	assert.match(step, /if: \$\{\{ inputs\.release \}\}/);
-	assert.ok(step.includes(`sha256sum -- ${NAME} > ${NAME}.sha256`), 'the checksum is written beside the asset');
-	assert.ok(step.includes(`update-asset-signature.cjs release-sign build/linux/${NAME}`), 'the signature goes through the one signing owner');
+	assert.ok(
+		step.includes(`sha256sum -- ${NAME} > ${NAME}.sha256`),
+		'the checksum is written beside the asset'
+	);
+	assert.ok(
+		step.includes(`update-asset-signature.cjs release-sign build/linux/${NAME}`),
+		'the signature goes through the one signing owner'
+	);
 	assert.ok(step.includes('UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}'));
 	for (const file of [`${NAME}.sha256`, `${NAME}.sig`]) {
-		assert.ok(ci.includes(`            build/linux/${file}\n`), `${file} is uploaded in assets-linux`);
+		assert.ok(
+			ci.includes(`            build/linux/${file}\n`),
+			`${file} is uploaded in assets-linux`
+		);
 	}
 });
 
-check('the release preflight requires the checksum, and the signature once signing is expected', () => {
-	const release = read(ROOT, '.github', 'workflows', 'ci-release.yml');
-	assert.ok(release.includes(`              ${NAME}.sha256 \\\n`), 'the checksum is a required asset');
-	assert.match(
-		release,
-		new RegExp(`for asset in ErgoptiPlus\\.exe\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${NAME.replace(/\./g, '\\.')}\\.sig; do`),
-		'the signature is required whenever the signing policy expects signatures'
-	);
-});
+check(
+	'the release preflight requires the checksum, and the signature once signing is expected',
+	() => {
+		const release = read(ROOT, '.github', 'workflows', 'ci-release.yml');
+		assert.ok(
+			release.includes(`              ${NAME}.sha256 \\\n`),
+			'the checksum is a required asset'
+		);
+		assert.match(
+			release,
+			new RegExp(
+				`for asset in ErgoptiPlus\\.exe\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${NAME.replace(/\./g, '\\.')}\\.sig; do`
+			),
+			'the signature is required whenever the signing policy expects signatures'
+		);
+	}
+);
 
 check('the checksum record the updater parses is the one sha256sum writes', () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'appimage-record-'));
@@ -100,7 +121,9 @@ check('the installation origin refuses an AppImage only for a reason of the mome
 
 check('every refusal key of the AppImage updater resolves in every locale', () => {
 	const updater = read(LINUX, 'modules', 'updater', 'appimage_update.lua');
-	const keys = [...updater.matchAll(/=\s*"(changelog_window\.install_blocked_appimage[a-z_]*)"/g)].map((m) => m[1]);
+	const keys = [
+		...updater.matchAll(/=\s*"(changelog_window\.install_blocked_appimage[a-z_]*)"/g)
+	].map((m) => m[1]);
 	assert.ok(keys.length >= 2, 'the refusal table names its locale keys');
 	const dir = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 	const locales = fs.readdirSync(dir).filter((file) => file.endsWith('.json'));
@@ -125,4 +148,6 @@ if (failures.length > 0) {
 	console.error(`[FAIL] AppImage self-update contract:\n  - ${failures.join('\n  - ')}`);
 	process.exit(1);
 }
-console.log('[OK] AppImage self-update contract: name, CI checksum and signature, record format, refusal wording, suites.');
+console.log(
+	'[OK] AppImage self-update contract: name, CI checksum and signature, record format, refusal wording, suites.'
+);

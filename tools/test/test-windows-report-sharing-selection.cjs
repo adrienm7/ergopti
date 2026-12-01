@@ -48,7 +48,11 @@ for (const filter of selection.filters) {
 	assert.ok(!seen.has(needle), `duplicate filter ${needle}`);
 	seen.add(needle);
 	const matched = names.filter((name) => name.includes(needle));
-	assert.equal(matched.length, filter.expected_count, `filter ${needle} matches ${matched.length} test(s)`);
+	assert.equal(
+		matched.length,
+		filter.expected_count,
+		`filter ${needle} matches ${matched.length} test(s)`
+	);
 	total += filter.expected_count;
 }
 assert.equal(total, selection.expected_count, 'the filter counts add up to the selection total');

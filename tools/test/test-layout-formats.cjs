@@ -1958,7 +1958,9 @@ async function checkLinks() {
 	);
 	// A « Clever Key » that types a text (ment ← m#) is a rule of the table the source accepts.
 	check(
-		plain(read.rules).every((rule) => Array.from(rule.types).length <= Source.CONTEXT_KEYS.types_max),
+		plain(read.rules).every(
+			(rule) => Array.from(rule.types).length <= Source.CONTEXT_KEYS.types_max
+		),
 		'kawalyzer: a rule types more than the source holds'
 	);
 	const refusal = (input) => {

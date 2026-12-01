@@ -159,10 +159,14 @@ function resolveSegments(table, key, where, osName, separator) {
 	const segments = requireSegments(table, key, where);
 	const named = segments.filter((s) => s === APP_PLACEHOLDER || s === XDG_APP_PLACEHOLDER);
 	if (named.length !== 1) {
-		fail(`${where}.${key} must name "${APP_PLACEHOLDER}" or "${XDG_APP_PLACEHOLDER}" exactly once.`);
+		fail(
+			`${where}.${key} must name "${APP_PLACEHOLDER}" or "${XDG_APP_PLACEHOLDER}" exactly once.`
+		);
 	}
 	return segments
-		.map((s) => (s === APP_PLACEHOLDER ? FOLDER_BY_OS[osName] : s === XDG_APP_PLACEHOLDER ? linuxFolderName : s))
+		.map((s) =>
+			s === APP_PLACEHOLDER ? FOLDER_BY_OS[osName] : s === XDG_APP_PLACEHOLDER ? linuxFolderName : s
+		)
 		.join(separator);
 }
 
@@ -251,7 +255,13 @@ const cache = {
 // it lives in ~/.config/<xdg folder>, named by "{xdg_app}", outside the root.
 for (const [osName, root, configRelative, pathsFile, configOutside] of [
 	['macos', support.macos.relative + '/', config.macosRelative, config.macosPathsFile, true],
-	['windows', support.windows.relative + '\\', config.windowsRelative, config.windowsPathsFile, false]
+	[
+		'windows',
+		support.windows.relative + '\\',
+		config.windowsRelative,
+		config.windowsPathsFile,
+		false
+	]
 ]) {
 	if (!pathsFile.startsWith(root))
 		fail(`config.${osName}.paths_file must live inside support.${osName}: one root folder per OS.`);

@@ -274,16 +274,22 @@ check(
 		const made = E.textRuleTable(layout, E.ngramsFromText(text));
 		check(made && made.tokens.size === 1, `text rules: ${spec.name} makes no token`);
 		if (!made) continue;
-		const exactText = text.split(spec.replace).join(
-			spec.replace.slice(0, spec.replace.length - [...made.tokens.values()][0].text.length) + TOKEN
-		);
+		const exactText = text
+			.split(spec.replace)
+			.join(
+				spec.replace.slice(0, spec.replace.length - [...made.tokens.values()][0].text.length) +
+					TOKEN
+			);
 		const exact = E.ngramsFromText(exactText);
 		for (const [name, table, size] of [
 			['unigrams', exact.chars, 1],
 			['bigrams', exact.bigrams, 2],
 			['trigrams', exact.trigrams, 3]
 		]) {
-			const got = counts(made.table[{ unigrams: 'uni', bigrams: 'bi', trigrams: 'tri' }[name]], size);
+			const got = counts(
+				made.table[{ unigrams: 'uni', bigrams: 'bi', trigrams: 'tri' }[name]],
+				size
+			);
 			const want = exactCounts(table, size);
 			const keys = new Set([...Object.keys(got), ...Object.keys(want)]);
 			const bad = [...keys].filter((key) => Math.abs((got[key] || 0) - (want[key] || 0)) > 1e-6);
@@ -305,7 +311,17 @@ check(
 	const viaChar = E.measure(real, E.ngramsFromText(text.split('ation').join('a' + TOKEN)), {
 		keyboard: 'iso'
 	});
-	for (const metric of ['sfb', 'roll_in', 'roll_out', 'hand_change', 'redirect', 'home_row', 'distance', 'alternation', 'sfs'])
+	for (const metric of [
+		'sfb',
+		'roll_in',
+		'roll_out',
+		'hand_change',
+		'redirect',
+		'home_row',
+		'distance',
+		'alternation',
+		'sfs'
+	])
 		check(
 			near(viaKey.metrics[metric], viaChar.metrics[metric]),
 			`text rules: ${metric} is ${viaKey.metrics[metric]} through the key, ${viaChar.metrics[metric]} through a character`
@@ -560,7 +576,15 @@ for (const label of Object.values(
 	const neutral = 'a\u2605b \u2605a b\u2605c ';
 	const viaKey = E.measure(star, E.ngramsFromText(neutral.repeat(8)), { keyboard: 'iso' });
 	const viaCell = E.measure(plain, E.ngramsFromText(neutral.repeat(8)), { keyboard: 'iso' });
-	for (const metric of ['sfb', 'roll_in', 'roll_out', 'hand_change', 'home_row', 'distance', 'unsupported'])
+	for (const metric of [
+		'sfb',
+		'roll_in',
+		'roll_out',
+		'hand_change',
+		'home_row',
+		'distance',
+		'unsupported'
+	])
 		check(
 			near(viaKey.metrics[metric], viaCell.metrics[metric]),
 			`star key: ${metric} is ${viaKey.metrics[metric]} typed by the magic key, ${viaCell.metrics[metric]} by a plain key`

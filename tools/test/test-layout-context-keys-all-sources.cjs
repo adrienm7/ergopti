@@ -100,7 +100,10 @@ function contextKeys(doc) {
 function tablesOf(doc) {
 	const out = {};
 	for (const table of doc.magic || [])
-		out[table.id] = { rules: table.rules, fallback: typeof table.fallback === 'string' ? table.fallback : '' };
+		out[table.id] = {
+			rules: table.rules,
+			fallback: typeof table.fallback === 'string' ? table.fallback : ''
+		};
 	return out;
 }
 
@@ -135,7 +138,11 @@ for (const entry of sources()) {
 	// shared definition says after each context.
 	for (const platform of PLATFORMS) {
 		const table = JSON.parse(JSON.stringify(Source.compileEmulation(doc, { platform })));
-		assert.deepEqual(table.not_emulated, [], where(`${platform}: every repeat and magic key is emulated`));
+		assert.deepEqual(
+			table.not_emulated,
+			[],
+			where(`${platform}: every repeat and magic key is emulated`)
+		);
 		for (const { layer, code, action } of keys) {
 			const held = layer.required.slice();
 			const check = (before, expected) => {

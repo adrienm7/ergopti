@@ -206,10 +206,7 @@ test('a repeat or magic key is placed, its table outlives its keys and saves', (
 	doc = M.setMagicRule(doc, 'sfb', 'ce', 's');
 	doc = M.setMagicFallback(doc, 'sfb', 'x');
 	refuses(() => M.setMagicRule(doc, 'sfb', 'abc', 'd'), 'source_magic_context');
-	refuses(
-		() => M.setMagicRule(doc, 'sfb', 'e', 'x'.repeat(257)),
-		'source_magic_types'
-	);
+	refuses(() => M.setMagicRule(doc, 'sfb', 'e', 'x'.repeat(257)), 'source_magic_types');
 	refuses(() => M.setMagicRule(doc, 'sfb', 'e', ''), 'source_invalid');
 	// A rule types a text.
 	doc = M.setMagicRule(doc, 'sfb', 'ti', 'ons');

@@ -238,7 +238,11 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		if (!tiers || typeof tiers.personal !== 'number')
 			throw new ShortcutTypingError('tiers_missing', 'personalMappings needs the priority tiers');
 		return list.map((raw) =>
-			mapping(raw, PERSONAL_SOURCE, typeof raw.priority === 'number' ? raw.priority : tiers.personal)
+			mapping(
+				raw,
+				PERSONAL_SOURCE,
+				typeof raw.priority === 'number' ? raw.priority : tiers.personal
+			)
 		);
 	}
 
@@ -282,7 +286,11 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		if (!options || !Array.isArray(options.terminators))
 			throw new ShortcutTypingError('terminators_missing', 'compile needs the end characters');
 		const maxArrows = options.cascadeMaxArrows;
-		if (!Number.isInteger(maxArrows) || maxArrows < CASCADE_MIN_ARROWS || maxArrows > CASCADE_MAX_ARROWS)
+		if (
+			!Number.isInteger(maxArrows) ||
+			maxArrows < CASCADE_MIN_ARROWS ||
+			maxArrows > CASCADE_MAX_ARROWS
+		)
 			throw new ShortcutTypingError(
 				'cascade_invalid',
 				`cascadeMaxArrows must be a whole number from ${CASCADE_MIN_ARROWS} to ${CASCADE_MAX_ARROWS}`
@@ -336,14 +344,27 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			push(byOutput, outputKey(v), v);
 		}
 		for (const list of byTail.values())
-			list.sort((a, b) => b.tcps.length - a.tcps.length || b.priority - a.priority || a.seq - b.seq);
+			list.sort(
+				(a, b) => b.tcps.length - a.tcps.length || b.priority - a.priority || a.seq - b.seq
+			);
 		// The character that completes a trigger without staying in the text: the
 		// magic key when it is one, else the first the user's slots swallow.
 		const consumeChar = consumed.has(MARKER) ? MARKER : (consumed.values().next().value ?? null);
-		const registry = { variants, byTail, byOutput, endChars, consumed, consumeChar, skipped, maxArrows };
+		const registry = {
+			variants,
+			byTail,
+			byOutput,
+			endChars,
+			consumed,
+			consumeChar,
+			skipped,
+			maxArrows
+		};
 		addCascaded(registry, push, outputKey);
 		for (const list of byOutput.values())
-			list.sort((a, b) => b.ocps.length - a.ocps.length || b.priority - a.priority || a.seq - b.seq);
+			list.sort(
+				(a, b) => b.ocps.length - a.ocps.length || b.priority - a.priority || a.seq - b.seq
+			);
 		return registry;
 	}
 

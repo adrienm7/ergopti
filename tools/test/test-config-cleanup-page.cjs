@@ -90,7 +90,11 @@ const keys = Array.from({ length: 80 }, (_, i) => ({
 }));
 const ready = { session: '42', status: 'ready', path: '/config.toml', keys };
 sandbox.receiveConfigCleanup(ready);
-assert.equal(elements.keys.children.length, keys.length, 'every setting is rendered beyond the old limit');
+assert.equal(
+	elements.keys.children.length,
+	keys.length,
+	'every setting is rendered beyond the old limit'
+);
 assert.equal(
 	elements.keys.children[keys.length - 1].children[1].textContent,
 	keys[keys.length - 1].value,

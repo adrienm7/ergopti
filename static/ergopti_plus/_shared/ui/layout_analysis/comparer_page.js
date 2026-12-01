@@ -2052,7 +2052,9 @@
 		 * @throws {Error} The transform's refusal (its code), or a worker that failed.
 		 */
 		function typeOffThread(job) {
-			const url = window.LAYOUT_ANALYSIS_FILES.siblingUrl('shortcut_typing/shortcut_typing_worker.js');
+			const url = window.LAYOUT_ANALYSIS_FILES.siblingUrl(
+				'shortcut_typing/shortcut_typing_worker.js'
+			);
 			let worker = null;
 			try {
 				if (url === null || typeof Worker !== 'function') throw new Error('no worker');

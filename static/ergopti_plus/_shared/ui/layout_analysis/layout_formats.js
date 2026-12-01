@@ -2121,9 +2121,7 @@ var LAYOUT_FORMATS = (function () {
 				if (!valid) fail('format_invalid', `kawalyzer ${name}[${index}]`);
 				const reason = kawalyzerReason(rule, result);
 				const after = Array.from(rule.keys).slice(0, -1).join('');
-				const types = Array.from(rule.text)
-					.slice(Array.from(after).length)
-					.join('');
+				const types = Array.from(rule.text).slice(Array.from(after).length).join('');
 				if (reason) result.unmapped.push({ text: rule.text, keys: rule.keys, reason });
 				else if (after === '') result.fallback = types;
 				else result.rules.push({ after, types });

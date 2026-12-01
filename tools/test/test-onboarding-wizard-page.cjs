@@ -2088,10 +2088,7 @@ function assertSeparated(row, where) {
 	page.click('btn-next');
 	const input = page.el('config-input');
 	assert.equal(input.value, '', 'the field starts empty over the default');
-	assert.equal(
-		input.placeholder,
-		'/Volumes/Fixture/me/.config/ergopti/'
-	);
+	assert.equal(input.placeholder, '/Volumes/Fixture/me/.config/ergopti/');
 	page.messages.splice(0);
 
 	page.click('config-browse');
@@ -2160,10 +2157,7 @@ function advanceToMetrics(page) {
 	page.click('btn-next');
 	advanceToMetrics(page);
 	const warning = page.el('page-consent').textContent;
-	assert.ok(
-		warning.includes('/Volumes/Fixture/me/.config/ergopti/metrics'),
-		warning
-	);
+	assert.ok(warning.includes('/Volumes/Fixture/me/.config/ergopti/metrics'), warning);
 	assert.ok(!warning.includes('{1}'), 'the placeholder is filled');
 })();
 

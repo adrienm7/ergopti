@@ -59,8 +59,14 @@ function check(condition, message) {
 const registry = toml.parse(read(path.join(SP, '_shared/core/timing/data/constants.toml')));
 const interval = registry.adapters.keyboard_hook_reinstall_interval_ms;
 const idle = registry.adapters.keyboard_hook_reinstall_idle_ms;
-check(Number.isInteger(interval) && interval >= 10000, 'interval must be an integer of at least 10 s');
-check(Number.isInteger(idle) && idle >= 1000, 'idle requirement must be an integer of at least 1 s');
+check(
+	Number.isInteger(interval) && interval >= 10000,
+	'interval must be an integer of at least 10 s'
+);
+check(
+	Number.isInteger(idle) && idle >= 1000,
+	'idle requirement must be an integer of at least 1 s'
+);
 check(interval > idle, 'the interval must exceed the idle requirement');
 
 const guardPath = path.join(WIN, 'platform/input/keyboard_hook_guard.ahk');
@@ -91,7 +97,8 @@ check(
 	'a recent physical input or an input transaction must skip the reinstall'
 );
 check(
-	/LoggerStart\("KeyboardHookGuard"/.test(guard) && /LoggerSuccess\("KeyboardHookGuard"/.test(guard),
+	/LoggerStart\("KeyboardHookGuard"/.test(guard) &&
+		/LoggerSuccess\("KeyboardHookGuard"/.test(guard),
 	'the guard must log its lifecycle with the central logger'
 );
 check(/TimerSetCallback/.test(guard), 'the guard must schedule through the owned timer wrapper');

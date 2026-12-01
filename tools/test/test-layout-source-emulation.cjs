@@ -419,13 +419,25 @@ let contextReplayed = 0;
 	// The engines read the same bound the source validator does (magic_types_max).
 	for (const platform of contextVectors.platforms) {
 		const table = clone(Source.compileEmulation(doc, { platform }));
-		assert.equal(table.magic_types_max, Source.CONTEXT_KEYS.types_max, `${platform}: the bound travels`);
+		assert.equal(
+			table.magic_types_max,
+			Source.CONTEXT_KEYS.types_max,
+			`${platform}: the bound travels`
+		);
 		const missing = clone(table);
 		delete missing.magic_types_max;
-		assert.throws(() => Engine.compile(missing), /without magic_types_max/, `${platform}: no bound`);
+		assert.throws(
+			() => Engine.compile(missing),
+			/without magic_types_max/,
+			`${platform}: no bound`
+		);
 		const long = clone(table);
 		long.magic.sfb.rules[0].types = 'x'.repeat(table.magic_types_max + 1);
-		assert.throws(() => Engine.compile(long), /malformed rule/, `${platform}: a rule over the bound`);
+		assert.throws(
+			() => Engine.compile(long),
+			/malformed rule/,
+			`${platform}: a rule over the bound`
+		);
 		const phrase = clone(table);
 		phrase.magic.sfb.rules[0].types = 'x'.repeat(table.magic_types_max);
 		assert.doesNotThrow(() => Engine.compile(phrase), `${platform}: a rule at the bound`);

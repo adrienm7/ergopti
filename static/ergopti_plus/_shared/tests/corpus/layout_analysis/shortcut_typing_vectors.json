@@ -99,7 +99,10 @@
 		{
 			"id": "cascade_chain_net_output",
 			"sections": [],
-			"personal": [{ "trigger": "gm", "output": "gmail", "auto_expand": true }, { "trigger": "gmail", "output": "Gmail.com", "auto_expand": true }],
+			"personal": [
+				{ "trigger": "gm", "output": "gmail", "auto_expand": true },
+				{ "trigger": "gmail", "output": "Gmail.com", "auto_expand": true }
+			],
 			"cascade_max_arrows": 2,
 			"text": "Gmail.com",
 			"typed": "gm",
@@ -110,7 +113,10 @@
 		{
 			"id": "cascade_bound_one_is_no_chain",
 			"sections": [],
-			"personal": [{ "trigger": "gm", "output": "gmail", "auto_expand": true }, { "trigger": "gmail", "output": "Gmail.com", "auto_expand": true }],
+			"personal": [
+				{ "trigger": "gm", "output": "gmail", "auto_expand": true },
+				{ "trigger": "gmail", "output": "Gmail.com", "auto_expand": true }
+			],
 			"cascade_max_arrows": 1,
 			"text": "Gmail.com",
 			"typed": "Gmail.com",
@@ -121,7 +127,11 @@
 		{
 			"id": "cascade_three_arrows",
 			"sections": [],
-			"personal": [{ "trigger": "h1", "output": "h2", "auto_expand": true }, { "trigger": "h2", "output": "h3", "auto_expand": true }, { "trigger": "h3", "output": "Hello world", "auto_expand": true }],
+			"personal": [
+				{ "trigger": "h1", "output": "h2", "auto_expand": true },
+				{ "trigger": "h2", "output": "h3", "auto_expand": true },
+				{ "trigger": "h3", "output": "Hello world", "auto_expand": true }
+			],
 			"cascade_max_arrows": 3,
 			"text": "Hello world",
 			"typed": "h1",
@@ -132,7 +142,11 @@
 		{
 			"id": "cascade_two_arrows_stops_one_short",
 			"sections": [],
-			"personal": [{ "trigger": "h1", "output": "h2", "auto_expand": true }, { "trigger": "h2", "output": "h3", "auto_expand": true }, { "trigger": "h3", "output": "Hello world", "auto_expand": true }],
+			"personal": [
+				{ "trigger": "h1", "output": "h2", "auto_expand": true },
+				{ "trigger": "h2", "output": "h3", "auto_expand": true },
+				{ "trigger": "h3", "output": "Hello world", "auto_expand": true }
+			],
 			"cascade_max_arrows": 2,
 			"text": "Hello world",
 			"typed": "h2",
@@ -154,7 +168,10 @@
 		{
 			"id": "cascade_final_ends_chain",
 			"sections": [],
-			"personal": [{ "trigger": "f1", "output": "abcf2", "auto_expand": true, "final_result": true }, { "trigger": "f2", "output": "Never", "auto_expand": true }],
+			"personal": [
+				{ "trigger": "f1", "output": "abcf2", "auto_expand": true, "final_result": true },
+				{ "trigger": "f2", "output": "Never", "auto_expand": true }
+			],
 			"cascade_max_arrows": 5,
 			"text": "abcf2",
 			"typed": "f1",
@@ -165,7 +182,10 @@
 		{
 			"id": "priority_higher_wins_equal_length",
 			"sections": [],
-			"personal": [{ "trigger": "zq", "output": "Alpha", "auto_expand": true, "priority": 5 }, { "trigger": "zq", "output": "Beta", "auto_expand": true }],
+			"personal": [
+				{ "trigger": "zq", "output": "Alpha", "auto_expand": true, "priority": 5 },
+				{ "trigger": "zq", "output": "Beta", "auto_expand": true }
+			],
 			"cascade_max_arrows": 3,
 			"text": "Beta Alpha",
 			"typed": "zq Alpha",
@@ -176,7 +196,9 @@
 		{
 			"id": "priority_personal_tier_beats_bundled",
 			"sections": ["french_magickey.text_expansion"],
-			"personal": [{ "trigger": "m★", "output": "MON", "auto_expand": true, "is_case_sensitive_strict": true }],
+			"personal": [
+				{ "trigger": "m★", "output": "MON", "auto_expand": true, "is_case_sensitive_strict": true }
+			],
 			"cascade_max_arrows": 3,
 			"text": "mais MON",
 			"typed": "mais m★",
@@ -187,7 +209,10 @@
 		{
 			"id": "final_entry_changing_nothing_blocks_the_ones_below",
 			"sections": [],
-			"personal": [{ "trigger": "xk", "output": "xk", "auto_expand": true, "final_result": true }, { "trigger": "k", "output": "Kilo", "auto_expand": true }],
+			"personal": [
+				{ "trigger": "xk", "output": "xk", "auto_expand": true, "final_result": true },
+				{ "trigger": "k", "output": "Kilo", "auto_expand": true }
+			],
 			"cascade_max_arrows": 3,
 			"text": "xk",
 			"typed": "xk",
@@ -211,7 +236,7 @@
 			"sections": [],
 			"personal": [{ "trigger": "abc", "output": "Alphabet" }],
 			"cascade_max_arrows": 3,
-			"terminators": [{ "chars": ["!"], "consume": false}],
+			"terminators": [{ "chars": ["!"], "consume": false }],
 			"text": "Alphabet! Alphabet ",
 			"typed": "abc! Alphabet ",
 			"undos": [],

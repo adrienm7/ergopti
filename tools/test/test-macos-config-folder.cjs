@@ -114,11 +114,11 @@ assert(
 );
 assert(swift.includes('kMacOSConfigHomeRelativePath = ".config/ergopti"'), 'the zap constant');
 assert(
-	swift.includes('kMacOSPathsFileHomeRelativePath = "Library/Application Support/Ergopti/paths.toml"')
+	swift.includes(
+		'kMacOSPathsFileHomeRelativePath = "Library/Application Support/Ergopti/paths.toml"'
+	)
 );
-assert(
-	swift.includes('kMacOSSupportHomeRelativePath = "Library/Application Support/Ergopti"')
-);
+assert(swift.includes('kMacOSSupportHomeRelativePath = "Library/Application Support/Ergopti"'));
 assert(!fs.readFileSync(GENERATED_AHK, 'utf8').includes('.config/ergopti'), 'Windows is unchanged');
 
 // 5. Generated outputs are current: a regeneration changes nothing.
@@ -132,23 +132,31 @@ execFileSync(process.execPath, [path.join(ROOT, 'tools', 'codegen', 'codegen-app
 const after = [GENERATED_LUA, GENERATED_SWIFT, GENERATED_AHK].map((file) =>
 	fs.readFileSync(file, 'utf8')
 );
-assert.deepEqual(after, before, 'the generated app_dirs files are stale: run npm run codegen:app-dirs');
+assert.deepEqual(
+	after,
+	before,
+	'the generated app_dirs files are stale: run npm run codegen:app-dirs'
+);
 
 // 6. The Python resolvers read "{xdg_app}" like the Node one.
 for (const [script, expression] of [
-	[
-		path.join(ROOT, 'tools', 'diagnostics'),
-		'import macos_app_dirs as d; print(d.CONFIG_RELATIVE)'
-	]
+	[path.join(ROOT, 'tools', 'diagnostics'), 'import macos_app_dirs as d; print(d.CONFIG_RELATIVE)']
 ]) {
-	const out = execFileSync('python3', ['-I', '-c', `import sys; sys.path.insert(0, ${JSON.stringify(script)}); ${expression}`])
+	const out = execFileSync('python3', [
+		'-I',
+		'-c',
+		`import sys; sys.path.insert(0, ${JSON.stringify(script)}); ${expression}`
+	])
 		.toString()
 		.trim();
 	assert.equal(out, '.config/ergopti', 'macos_app_dirs.py resolves the new default');
 }
 
 // 7. The codegen refuses a macOS configuration inside the support root and a Windows one outside it.
-const toml = fs.readFileSync(path.join(SHARED, 'core', 'fs', 'data', 'paths', 'app_dirs.toml'), 'utf8');
+const toml = fs.readFileSync(
+	path.join(SHARED, 'core', 'fs', 'data', 'paths', 'app_dirs.toml'),
+	'utf8'
+);
 function codegenRefuses(mutated, needle) {
 	const scratch = fs.mkdtempSync(path.join(require('os').tmpdir(), 'app-dirs-'));
 	try {
@@ -173,12 +181,19 @@ function codegenRefuses(mutated, needle) {
 			execFileSync(process.execPath, [runner], {
 				cwd: scratch,
 				stdio: 'pipe',
-				env: { ...process.env, NODE_PATH: path.join(ROOT, 'node_modules') + path.delimiter + (process.env.NODE_PATH || '') }
+				env: {
+					...process.env,
+					NODE_PATH:
+						path.join(ROOT, 'node_modules') + path.delimiter + (process.env.NODE_PATH || '')
+				}
 			});
 		} catch (error) {
 			message = String(error.stderr || error.message);
 		}
-		assert(message.includes(needle), `codegen must refuse with "${needle}", got: ${message.slice(0, 300)}`);
+		assert(
+			message.includes(needle),
+			`codegen must refuse with "${needle}", got: ${message.slice(0, 300)}`
+		);
 	} finally {
 		fs.rmSync(scratch, { recursive: true, force: true });
 	}

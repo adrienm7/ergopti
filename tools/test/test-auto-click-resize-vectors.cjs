@@ -158,7 +158,14 @@ if (require.main === module) {
 	for (const factor of defaults.scales) {
 		let allowed = true;
 		try {
-			resize(fromRows([[1, 2], [3, 4]]), factor, known);
+			resize(
+				fromRows([
+					[1, 2],
+					[3, 4]
+				]),
+				factor,
+				known
+			);
 		} catch (error) {
 			allowed = false;
 		}
@@ -198,8 +205,12 @@ if (require.main === module) {
 	);
 	const doubled = resize(probe, 2);
 	check(
-		doubled.width === 10 && doubled.height === 8 && doubled.pixels[0] === 0 && doubled.pixels[1] === 0
-			&& doubled.pixels[2] === 255 && doubled.pixels[10] === 0,
+		doubled.width === 10 &&
+			doubled.height === 8 &&
+			doubled.pixels[0] === 0 &&
+			doubled.pixels[1] === 0 &&
+			doubled.pixels[2] === 255 &&
+			doubled.pixels[10] === 0,
 		'the double copies each pixel into a 2x2 block'
 	);
 
@@ -216,7 +227,10 @@ if (require.main === module) {
 		// registered, else one of the fallback scales it lists.
 		const exact = ratio(options.capture_scale, options.display_scale, known);
 		if (exact) {
-			check(vector.expect.scale === exact[0] / exact[1], `${vector.id}: expect.scale must be the exact ratio`);
+			check(
+				vector.expect.scale === exact[0] / exact[1],
+				`${vector.id}: expect.scale must be the exact ratio`
+			);
 		} else {
 			check(
 				Array.isArray(options.scales) && options.scales.includes(vector.expect.scale),
@@ -241,7 +255,8 @@ if (require.main === module) {
 
 	// Every ordered pair of the registry has one reduced ratio; anything else is refused.
 	check(
-		Array.isArray(corpus.ratio_vectors) && corpus.ratio_vectors.length >= known.length * known.length + 5,
+		Array.isArray(corpus.ratio_vectors) &&
+			corpus.ratio_vectors.length >= known.length * known.length + 5,
 		'the corpus must hold every pair of the registry and the refusals'
 	);
 	const pairs = new Set();
@@ -253,7 +268,10 @@ if (require.main === module) {
 		);
 		if (vector.expect) pairs.add(`${vector.capture_scale}:${vector.display_scale}`);
 	}
-	check(pairs.size === known.length * known.length, 'every pair of known display scales must have a ratio vector');
+	check(
+		pairs.size === known.length * known.length,
+		'every pair of known display scales must have a ratio vector'
+	);
 	for (const [capture, display, expected] of [
 		[1.25, 1.5, [6, 5]],
 		[1.5, 1.25, [5, 6]],
@@ -270,34 +288,58 @@ if (require.main === module) {
 	// The Windows sources hold the same fractions.
 	const read = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
 	check(
-		/Map\(1\.25,\s*\[5,\s*4\],\s*1\.5,\s*\[3,\s*2\]\)/.test(read('windows/modules/shortcuts/auto_click_matcher.ahk')),
+		/Map\(1\.25,\s*\[5,\s*4\],\s*1\.5,\s*\[3,\s*2\]\)/.test(
+			read('windows/modules/shortcuts/auto_click_matcher.ahk')
+		),
 		'the AutoHotkey matcher must hold the fractions 5/4 and 3/2'
 	);
 	const cs = read('windows/native/ergopti_screen_vision_matcher.cs');
 	check(
-		/1\.25/.test(cs) && /\{\s*5,\s*4\s*\}/.test(cs) && /1\.5/.test(cs) && /\{\s*3,\s*2\s*\}/.test(cs),
+		/1\.25/.test(cs) &&
+			/\{\s*5,\s*4\s*\}/.test(cs) &&
+			/1\.5/.test(cs) &&
+			/\{\s*3,\s*2\s*\}/.test(cs),
 		'the C# matcher must hold the fractions 5/4 and 3/2'
 	);
 
 	// Every driver ports the ratio rule and carries the capture scale of an image through its worker.
-	check(/function M\.ratio\(/.test(read('_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua')), 'the shared matcher must define ratio');
-	check(/func ratio\(capture:/.test(read('macos/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift')), 'the Swift matcher must define ratio');
-	check(/capture_scale/.test(read('macos/launcher/Sources/ErgoptiPlus/ScreenVisionWorker.swift')), 'the macOS worker must read capture_scale');
-	check(/AutoClickRatio\(/.test(read('windows/modules/shortcuts/auto_click_matcher.ahk')), 'the AutoHotkey matcher must define AutoClickRatio');
+	check(
+		/function M\.ratio\(/.test(read('_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua')),
+		'the shared matcher must define ratio'
+	);
+	check(
+		/func ratio\(capture:/.test(
+			read('macos/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift')
+		),
+		'the Swift matcher must define ratio'
+	);
+	check(
+		/capture_scale/.test(read('macos/launcher/Sources/ErgoptiPlus/ScreenVisionWorker.swift')),
+		'the macOS worker must read capture_scale'
+	);
+	check(
+		/AutoClickRatio\(/.test(read('windows/modules/shortcuts/auto_click_matcher.ahk')),
+		'the AutoHotkey matcher must define AutoClickRatio'
+	);
 	check(/static bool Ratio\(/.test(cs), 'the C# matcher must define Ratio');
 	check(
 		/capture_scale/.test(read('windows/vendor/ergopti_screen_vision_worker.ps1')) &&
 			/display_scale/.test(read('windows/vendor/ergopti_screen_vision_worker.ps1')),
 		'the Windows worker must pass capture_scale and answer display_scale'
 	);
-	check(/GetDpiForMonitor/.test(read('windows/native/ergopti_screen_vision_capture.cs')), 'Windows must read the monitor DPI');
+	check(
+		/GetDpiForMonitor/.test(read('windows/native/ergopti_screen_vision_capture.cs')),
+		'Windows must read the monitor DPI'
+	);
 	check(
 		/display_scale/.test(read('linux/platform/system/vision/screen_vision.lua')),
 		'the Linux service must tag its captures with the display scale'
 	);
 	// The library window edits an image entry whole, so a threshold edit keeps its capture_scale.
 	check(
-		/const next = Object\.assign\(\{\}, image\);/.test(read('_shared/ui/keep_awake_library/script.js')),
+		/const next = Object\.assign\(\{\}, image\);/.test(
+			read('_shared/ui/keep_awake_library/script.js')
+		),
 		'the library window must copy the whole image entry when it edits one field'
 	);
 

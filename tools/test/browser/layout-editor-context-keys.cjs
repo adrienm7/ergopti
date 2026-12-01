@@ -201,7 +201,11 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.fill('#le-magic-own-text', '\u2605');
 	await page.click('#le-apply');
 	await page.waitForSelector('#le-magic');
-	assert.equal(await page.inputValue('#le-magic-own-text'), '\u2605', 'the panel shows its own character');
+	assert.equal(
+		await page.inputValue('#le-magic-own-text'),
+		'\u2605',
+		'the panel shows its own character'
+	);
 	assert.deepEqual((await rules(page)).length, 5, 'the key names the table with its rules again');
 
 	// Every control of a repeat or magic key is a 44 px target.

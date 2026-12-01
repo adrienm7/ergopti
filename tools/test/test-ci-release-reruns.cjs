@@ -2603,7 +2603,10 @@ check(
 // The dev counter restarts at dev.1 with each new core, so a script that picks
 // "the newest dev tag" by the highest N alone would install v1.0.10-dev.179
 // instead of v1.0.11-dev.1. Both macOS tools must order by core first.
-for (const tool of ['tools/dev/install-macos-dev-prerelease.sh', 'tools/dev/collect-macos-field-report.sh']) {
+for (const tool of [
+	'tools/dev/install-macos-dev-prerelease.sh',
+	'tools/dev/collect-macos-field-report.sh'
+]) {
 	const source = fs.readFileSync(path.join(ROOT, tool), 'utf8');
 	const pipeline = source.match(/awk '\{ t = \$0;[^\n]*\n?[^\n]*cut -d' ' -f5/);
 	if (!pipeline) {
@@ -2612,7 +2615,9 @@ for (const tool of ['tools/dev/install-macos-dev-prerelease.sh', 'tools/dev/coll
 	}
 	const run = (tags) =>
 		require('node:child_process')
-			.execFileSync('sh', ['-c', pipeline[0].replace(/\\\n\s*/g, ' ')], { input: tags.join('\n') + '\n' })
+			.execFileSync('sh', ['-c', pipeline[0].replace(/\\\n\s*/g, ' ')], {
+				input: tags.join('\n') + '\n'
+			})
 			.toString()
 			.trim();
 	assert.equal(
@@ -2621,11 +2626,21 @@ for (const tool of ['tools/dev/install-macos-dev-prerelease.sh', 'tools/dev/coll
 		`${tool}: a restarted counter of a newer core is the newest`
 	);
 	assert.equal(
-		run(['v0.0.0-dev.169', 'v1.0.10-dev.171', 'v1.0.10-dev.179', 'v1.0.11-dev.2', 'v1.0.11-dev.10']),
+		run([
+			'v0.0.0-dev.169',
+			'v1.0.10-dev.171',
+			'v1.0.10-dev.179',
+			'v1.0.11-dev.2',
+			'v1.0.11-dev.10'
+		]),
 		'v1.0.11-dev.10',
 		`${tool}: the counter compares as a number inside one core`
 	);
-	assert.equal(run(['v0.0.0-dev.169', 'v1.0.10-dev.171']), 'v1.0.10-dev.171', `${tool}: legacy tags rank lowest`);
+	assert.equal(
+		run(['v0.0.0-dev.169', 'v1.0.10-dev.171']),
+		'v1.0.10-dev.171',
+		`${tool}: legacy tags rank lowest`
+	);
 }
 
 if (failures.length > 0) {

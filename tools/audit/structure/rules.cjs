@@ -359,10 +359,7 @@ const UI_FEATURES = [
 		/^(hotstring_editor|hotstrings_config_window|personal_info_editor|personal_toml_editor(_webview)?)$/
 	],
 	['layouts', /^(layer_editor|layout_manager|layout_composer|layout_editor|emulation_picker)$/],
-	[
-		'shortcuts',
-		/^(action_picker(_webview)?|user_action_editor|user_workflows_bridge)$/
-	],
+	['shortcuts', /^(action_picker(_webview)?|user_action_editor|user_workflows_bridge)$/],
 	[
 		'ai',
 		/^(model_browser|prompt_editor|llm_enable_refusal|vision_parameter_prompt|owned_runtime_install|python_runtime_offer)$/

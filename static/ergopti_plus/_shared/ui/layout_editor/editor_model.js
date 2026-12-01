@@ -168,7 +168,11 @@ var LayoutEditorModel = (function () {
 		(doc.layers || []).forEach((layer, index) => {
 			if (kind === 'modifier' && [...layer.required, ...layer.optional].includes(id))
 				found.push(`layers[${index}]`);
-			const tables = [layer.keys, layer.ansi_keys || {}, ...Object.values(layer.platform_keys || {})];
+			const tables = [
+				layer.keys,
+				layer.ansi_keys || {},
+				...Object.values(layer.platform_keys || {})
+			];
 			for (const table of tables)
 				for (const [code, mapping] of Object.entries(table)) {
 					if (kind === 'dead_key' && mapping.dead_key === id)
@@ -183,7 +187,8 @@ var LayoutEditorModel = (function () {
 				found.push(`keys.${code}`);
 		(doc.tap_holds || []).forEach((entry, index) => {
 			if (kind === 'layer' && entry.hold_layer === id) found.push(`tap_holds[${index}]`);
-			if (kind === 'magic' && entry.tap && entry.tap.magic === id) found.push(`tap_holds[${index}]`);
+			if (kind === 'magic' && entry.tap && entry.tap.magic === id)
+				found.push(`tap_holds[${index}]`);
 			if (kind === 'modifier' && entry.hold_modifier === id) found.push(`tap_holds[${index}]`);
 		});
 		(doc.shortcuts || []).forEach((entry, index) => {

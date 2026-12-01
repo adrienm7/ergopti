@@ -216,14 +216,20 @@ check('the catalogue carries the tiers, the cascade default and every section pr
 		assert(Number.isFinite(section.priority), `${section.id} has no priority`);
 });
 
-check('a personal hotstring outranks a bundled one of the same length, its own priority aside', () => {
-	const mappings = T.catalogueMappings(C, ['french_magickey.text_expansion']);
-	assert(mappings.every((m) => m.priority === C.priority_tiers.common));
-	const [personal] = T.personalMappings([{ trigger: 'x', output: 'y' }], C.priority_tiers);
-	assert.strictEqual(personal.priority, C.priority_tiers.personal);
-	const [own] = T.personalMappings([{ trigger: 'x', output: 'y', priority: 7 }], C.priority_tiers);
-	assert.strictEqual(own.priority, 7);
-});
+check(
+	'a personal hotstring outranks a bundled one of the same length, its own priority aside',
+	() => {
+		const mappings = T.catalogueMappings(C, ['french_magickey.text_expansion']);
+		assert(mappings.every((m) => m.priority === C.priority_tiers.common));
+		const [personal] = T.personalMappings([{ trigger: 'x', output: 'y' }], C.priority_tiers);
+		assert.strictEqual(personal.priority, C.priority_tiers.personal);
+		const [own] = T.personalMappings(
+			[{ trigger: 'x', output: 'y', priority: 7 }],
+			C.priority_tiers
+		);
+		assert.strictEqual(own.priority, 7);
+	}
+);
 
 // 8/ A word list: each word typed alone with the space that ends it, weighted.
 check('parseWordList reads « word count » lines and refuses the others', () => {
@@ -315,7 +321,9 @@ check('the worker answers a job and reports a refusal with its code', () => {
 	vm.runInContext(fs.readFileSync(path.join(dir, 'shortcut_typing_worker.js'), 'utf8'), scope);
 	const mappings = T.catalogueMappings(C, ['french_magickey.text_expansion']);
 	const options = { terminators: C.terminators, cascadeMaxArrows: C.cascade_max_arrows };
-	scope.onmessage({ data: { id: 7, job: { text: 'Mais oui', wordList: false, mappings, options } } });
+	scope.onmessage({
+		data: { id: 7, job: { text: 'Mais oui', wordList: false, mappings, options } }
+	});
 	assert.strictEqual(scope.posted[0].id, 7);
 	assert.strictEqual(scope.posted[0].result.report.saved, 2);
 	assert.strictEqual(

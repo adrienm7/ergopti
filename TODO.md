@@ -692,7 +692,6 @@ switches, the click counter, the reasons), Ctrl+M running the active preset on t
 
 ## Dev prerelease numbering (maintainer request, 2026-11-23)
 
-
 ## Bug report and feature links (maintainer request, 2026-11-24)
 
 Field report on `dev.178` (macOS, 12:18 Paris): the bug link's Diagnostics field was a Markdown table of
@@ -802,8 +801,8 @@ written and reviewed by reading only; each line names the file, so a failure poi
       Also compile the Swift matcher port (`ScreenVisionMatcher.swift`, exact ratio) and run `swift test`.
 - [ ] **[macOS] Anti-sleep library window:** adding an image or a text target is reported as doing nothing (maintainer,
       2026-12-01). The shared store round-trips in a Lua harness; the fault is in the window, the real file system
-      or the capture. Read the daily log for `Preset edit … refused`, `The presets document is invalid`, `The
-      library image could not be written`, `No library image: reason=` and report them.
+      or the capture. Read the daily log for the lines `Preset edit … refused`, `The presets document is invalid`,
+      `The library image could not be written` and `No library image: reason=…`, and report them.
 - [ ] **[Linux] AppImage self-update** on a real AppImage and a real release (FUSE, `$APPIMAGE`, the new daemon reports
       its pid, rollback to `<file>.old` and `<file>.failed-<pid>`); the Wayland screenshot portal (GNOME and Plasma);
       the display scale read (`GDK_SCALE`, `Xft.dpi`: GNOME text scaling moves `Xft.dpi`, a wrong read means a
@@ -816,4 +815,3 @@ written and reviewed by reading only; each line names the file, so a failure poi
       driver drops input.
 - [ ] **[CI] First dev run after the v1.1.1 release** must tag `v1.1.2-dev.1` (the counter restarts with each new core); the two macOS dev tools now
       pick the newest tag by core then counter (`test-ci-release-reruns.cjs`).
-

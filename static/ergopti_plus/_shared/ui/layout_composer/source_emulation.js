@@ -127,14 +127,19 @@ var LayoutSourceEmulation = (function () {
 		if (source === null || typeof source !== 'object' || Array.isArray(source))
 			fail('The emulation table holds malformed magic keys.');
 		const out = new Map();
-		if (Object.keys(source).length > 0 && !(Number.isInteger(table.magic_types_max) && table.magic_types_max > 0))
+		if (
+			Object.keys(source).length > 0 &&
+			!(Number.isInteger(table.magic_types_max) && table.magic_types_max > 0)
+		)
 			fail('The emulation table holds magic keys without magic_types_max.');
 		const longest = table.magic_types_max;
 		for (const [id, entry] of Object.entries(source)) {
 			if (!entry || !Array.isArray(entry.rules) || typeof entry.fallback !== 'string')
 				fail(`The emulation table holds a malformed magic key at magic.${id}.`);
 			if (Array.from(entry.fallback).length > longest)
-				fail(`The emulation table holds a fallback longer than ${longest} characters at magic.${id}.`);
+				fail(
+					`The emulation table holds a fallback longer than ${longest} characters at magic.${id}.`
+				);
 			const rules = entry.rules.map((rule, index) => {
 				if (
 					!rule ||

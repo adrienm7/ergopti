@@ -32,7 +32,10 @@ const corpus = JSON.parse(
 const replayStep = 'Replay the auto-click corpus through the C# matcher';
 
 // 1/ Workflow wiring.
-const buildAt = workflow.indexOf('./tools/build/build_windows_screen_vision.ps1', workflow.indexOf('package-windows:'));
+const buildAt = workflow.indexOf(
+	'./tools/build/build_windows_screen_vision.ps1',
+	workflow.indexOf('package-windows:')
+);
 const replayAt = workflow.indexOf(`- name: ${replayStep}`);
 assert.ok(buildAt > 0, 'package-windows builds the screen vision assembly');
 assert.ok(replayAt > buildAt, 'the replay runs after the assembly is built');
@@ -86,7 +89,8 @@ for (const key of ['capture_scale', 'display_scale', 'scales']) {
 	);
 	assert.ok(script.includes(`'${key}'`), `the script applies the override ${key}`);
 }
-for (const key of ['factor', 'rows', 'expect']) assert.match(script, new RegExp(`\\.${key}\\b`), `the script reads ${key}`);
+for (const key of ['factor', 'rows', 'expect'])
+	assert.match(script, new RegExp(`\\.${key}\\b`), `the script reads ${key}`);
 for (const key of ['capture_scale', 'display_scale']) {
 	assert.match(script, new RegExp(`\\.${key}\\b`), `the script reads the ratio vector's ${key}`);
 }
@@ -104,4 +108,6 @@ for (const field of ['x', 'y', 'width', 'height', 'scale']) {
 assert.match(script, /\.Score/, 'the script pins the best score');
 assert.match(script, /template_uniform/, 'the script pins the uniform-template refusal');
 
-console.log('[OK] the Windows C# matcher replay is wired after the assembly build and reads only the corpus it has.');
+console.log(
+	'[OK] the Windows C# matcher replay is wired after the assembly build and reads only the corpus it has.'
+);

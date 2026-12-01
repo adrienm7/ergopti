@@ -120,7 +120,12 @@ const FORMATS_PATH = shared('ui', 'layout_analysis', 'layout_formats.js');
 const ANALYSER_SCORES_PATH = shared('ui', 'layout_analysis', 'analyser_scores.js');
 // The text rule of a corpus file, shared with the page that types a built-in
 // corpus with the user's Ergopti+ shortcuts (sourceText).
-const SHORTCUT_TYPING_PATH = shared('ui', 'layout_analysis', 'shortcut_typing', 'shortcut_typing.js');
+const SHORTCUT_TYPING_PATH = shared(
+	'ui',
+	'layout_analysis',
+	'shortcut_typing',
+	'shortcut_typing.js'
+);
 const PHYSICAL_KEYS_PATH = shared('layouts', 'data', 'keycodes', 'physical_keys.json');
 const SOURCES = [
 	'layouts/data/analysis/analysis_model.json',
@@ -722,7 +727,9 @@ function parseWordList(text, id) {
 		return loadShortcutTyping().parseWordList(text);
 	} catch (error) {
 		if (error.code !== 'word_list_line') throw error;
-		throw new Error(`corpora.json: ${id} ${error.message.replace(/^.*: /, '')} is not « word count »`);
+		throw new Error(
+			`corpora.json: ${id} ${error.message.replace(/^.*: /, '')} is not « word count »`
+		);
 	}
 }
 
