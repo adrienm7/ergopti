@@ -105,7 +105,7 @@ function Test-Vector($Vector) {
 	$Image = New-Scene $Vector.scene
 	$Template = New-Template $Vector.template
 	if ($null -ne $Vector.PSObject.Properties['template_scale']) {
-		$Template = [Ergopti.ScreenVision.Matcher]::Scale($Template, [double]$Vector.template_scale)
+		$Template = [Ergopti.ScreenVision.Matcher]::Scale($Template, [double]$Vector.template_scale, $Known)
 	}
 	$Threshold = [double]$Corpus.options.threshold
 	if ($null -ne $Vector.PSObject.Properties['threshold']) { $Threshold = [double]$Vector.threshold }

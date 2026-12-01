@@ -527,12 +527,6 @@ jobs:
         shell: pwsh
         run: ./tools/build/build_windows_screen_vision.ps1
 
-      # The C# matcher the worker runs replays the shared matcher corpus, as the
-      # AHK twin, the Lua module and the Swift port do, so the four stay equal.
-      - name: Replay the matcher corpus through the C# assembly
-        shell: powershell
-        run: ./tools/test/run-windows-screen-vision-matcher-corpus.ps1
-
       - name: Prepare native PAC source generator
         uses: actions/setup-python@v5
         with:

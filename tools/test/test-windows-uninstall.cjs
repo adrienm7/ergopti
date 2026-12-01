@@ -17,6 +17,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+// The AHK suite (test_uninstall.ahk) waits on this process for its own
+// TEST_NATIVE_SETTLE_TIMEOUT_MS (60 s): stay under it so a slow hosted runner
+// ends here with the real error, not as a silent parent timeout. A hosted
+// run of 2026-11-27 timed out at the former 30 s.
+const POLICY_POWERSHELL_TIMEOUT_MS = 55000;
+
 const worker = path.resolve(
 	__dirname,
 	'../../static/ergopti_plus/windows/vendor/ergopti_uninstall.ps1'
@@ -262,7 +268,7 @@ Write-Output '[OK] Windows uninstall requires confirmation, exact process exit a
 	);
 	const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', script], {
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: POLICY_POWERSHELL_TIMEOUT_MS,
 		windowsHide: true
 	});
 	assert.equal(result.status, 0, result.stderr || result.error?.message || result.stdout);

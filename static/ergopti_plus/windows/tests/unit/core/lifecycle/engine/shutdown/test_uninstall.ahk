@@ -219,7 +219,7 @@ Test("Uninstall native policy diagnostics: runtime errors remain visible and bou
 ; The common JavaScript lane is Linux. Register its Windows-only policy CLI in
 ; the native driver suite so an OS skip cannot certify native uninstall policy.
 _R7NB_NativeUninstallPolicy() {
-	global _DriverDir, _SR_TreeOwnedTasks, _SR_TreeCaptureDebts
+	global _DriverDir, _SR_TreeOwnedTasks, _SR_TreeCaptureDebts, TEST_NATIVE_SETTLE_TIMEOUT_MS
 	Repo := FSResolveDirectoryPath(_DriverDir . "\..\..\..")
 	Script := Repo . "\tools\test\test-windows-uninstall.cjs"
 	AssertTrue(FileExist(Script), "the actual native uninstall policy CLI must be present")
@@ -234,7 +234,7 @@ _R7NB_NativeUninstallPolicy() {
 			(Code, Out, Err) => Observed.Push(Map("exit", Code, "output", Out)), , Capture, 16384)
 		AssertTrue(Handle.start(), "the actual Windows Node policy process must start")
 		Started := A_TickCount
-		while !TickExpired64(Started, 45000) {
+		while !TickExpired64(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 			_SR_TreePoll()
 			if Observed.Length == 1 && Control.Has("state") {
 				Claim := Control["state"]["TerminalClaim"]

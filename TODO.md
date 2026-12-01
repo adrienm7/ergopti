@@ -766,10 +766,9 @@ written and reviewed by reading only; each line names the file, so a failure poi
       `FractionOf`, `Scale(image, factor, known)`, `MatchOptions.DisplayScales/CaptureScale/DisplayScale`;
       `native/ergopti_screen_vision_capture.cs`: `DisplayScaleAt` with `MonitorFromPoint` and `GetDpiForMonitor`,
       shcore.dll needs Windows 8.1+; `vendor/ergopti_screen_vision_worker.ps1`: answers `display_scale`). Compile with
-      `tools/build/build_windows_screen_vision.ps1` and run both PowerShell replays in CI:
-      `tools/test/test_screen_vision_matcher_replay.ps1` (ci-windows.yml `package-windows`) and
-      `tools/test/run-windows-screen-vision-matcher-corpus.ps1` (`integration-ahk`). Two agents each added one: keep one,
-      delete the other, and read the first green run. Corpus families to replay: `vectors`, `fractional_vectors`,
+      `tools/build/build_windows_screen_vision.ps1` and read the PowerShell replay in CI,
+      `tools/test/test_screen_vision_matcher_replay.ps1` (ci-windows.yml `package-windows`; the first hosted run showed
+      the replay and the C# build work). Corpus families to replay: `vectors`, `fractional_vectors`,
       `resize_vectors`, `ratio_vectors`. Field check at 125 % and 150 % with a button drawn at the other scale.
 - [ ] **Repeat/magic keys with their own character** (`modules/keymap/keylayout/source_emulation.ahk`:
       `_SrcEmu_MagicOf` with `_SrcEmu_CodePoints`, `_SrcEmu_MappingOf`, `SourceEmulation_ContextText`; test
