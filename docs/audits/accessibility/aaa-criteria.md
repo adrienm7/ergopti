@@ -32,10 +32,15 @@ written `htmlcs:<code>`). HTML_CodeSniffer 2.5.1 reads only `rgb()` and hex
 colours and no alpha below 1: the scan hands it the browser's conversion of
 `color(srgb …)` and `oklab(…)` and composites a translucent colour over what
 is behind it (fifteenth pass). A contrast it still cannot compute (a layer
-over an image or a gradient, SVG text over its shapes) is counted under its
-code suffixed `.Unmeasured`, still gated, so that a measured ratio below 7:1
-keeps a row of its own. An error on an element the page does not render is
-listed in the report only; the state that shows it is scanned.
+over an image or a gradient) is counted under its code suffixed `.Unmeasured`,
+still gated, so that a measured ratio below 7:1 keeps a row of its own. SVG
+text is measured on the pixels instead (seventeenth pass): the page is shot
+with its labels and with them hidden, and each label's colour is compared
+with every pixel its glyphs cover, 7:1 (4.5:1 for large text); a failing label
+counts under `.SvgPixels`. An error on an element the page does not render
+counts under `.Unrendered` unless another state of the same window (same
+scheme) renders that element, so every hidden screen, closed dialog and folded
+panel has a fixture state that shows it.
 The target is an empty baseline, reached on 2026-11-25: the last
 `color-contrast-enhanced` rows went on 2026-11-24 (thirteenth pass), the 44 px
 targets of 2.5.5, which the gates measure themselves (`target-size-enhanced`,

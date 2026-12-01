@@ -305,10 +305,15 @@ async function escapeProblems(page) {
 			const modal = Array.from(document.querySelectorAll('dialog, [aria-modal="true"]')).find(
 				(node) => (node.matches('dialog') ? node.matches(':modal') : exposed(node))
 			);
+			// A dialog without an id is named by the id of the overlay that holds
+			// it: stacked dialogs (a confirmation over a form) share a class, and
+			// the one that shows after Escape closed the other is not the same.
+			const holder = modal ? modal.parentElement?.closest('[id]') : null;
 			return modal
 				? modal.tagName.toLowerCase() +
 						(modal.id ? '#' + modal.id : '') +
-						(modal.className ? '.' + String(modal.className).split(' ')[0] : '')
+						(modal.className ? '.' + String(modal.className).split(' ')[0] : '') +
+						(!modal.id && holder ? ' in #' + holder.id : '')
 				: null;
 		});
 	const before = await openModal();

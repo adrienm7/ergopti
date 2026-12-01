@@ -106,7 +106,34 @@ function checkHtmlcs() {
 		/\}\)\.call\(window, undefined, undefined, undefined\);\n\(function resolveColours\(\)/,
 		'The bundle ignores AMD, and its colours are resolved by the browser once it is installed'
 	);
-	assert.ok(source.endsWith(')();'), 'The colour resolver runs as the bundle loads');
+	assert.ok(
+		source.includes(')();\nwindow.ErgoptiHtmlcs = { elementPath: function elementPath('),
+		'The colour resolver runs as the bundle loads, then the page helper is installed'
+	);
+	// A hidden element's error counts (maintainer decision), settled only by a
+	// scan of the same group that renders the element; SVG labels are measured
+	// on the pixels, so the tool's own verdict on them is dropped.
+	assert.equal(htmlcs.UNRENDERED_SUFFIX, '.Unrendered');
+	assert.equal(htmlcs.SVG_PIXELS_SUFFIX, '.SvgPixels');
+	const hidden = (path) => ({
+		rule: htmlcs.HTMLCS_RULE_PREFIX + 'WCAG2AAA.X' + htmlcs.UNRENDERED_SUFFIX,
+		nodes: 1,
+		targets: ['h2'],
+		elements: [{ path, target: 'h2' }]
+	});
+	const settled = htmlcs.settleUnrendered([
+		{ group: 'w | light', errors: [hidden('#a')], rendered: [] },
+		{ group: 'w | light', errors: [], rendered: ['#a'] },
+		{ group: 'w | dark', errors: [hidden('#a')], rendered: [] },
+		{ group: 'w | light', errors: [hidden('#b')], rendered: [] }
+	]);
+	assert.deepEqual(
+		settled.map((rows) => rows.length),
+		[0, 0, 1, 1],
+		'A state that renders the element settles it in its group only; one no state renders stays counted'
+	);
+	const measured = fs.readFileSync(path.join(__dirname, 'lib', 'htmlcs.cjs'), 'utf8');
+	assert.match(measured, /isContrast && element instanceof SVGElement\) continue/);
 	assert.equal(htmlcs.HTMLCS_STANDARD, 'WCAG2AAA');
 	assert.ok(htmlcs.CONTRAST_CODE.test('WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail'));
 	assert.ok(htmlcs.CONTRAST_CODE.test('WCAG2AAA.Principle1.Guideline1_4.1_4_6.G18.Fail'));

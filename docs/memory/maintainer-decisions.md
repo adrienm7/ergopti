@@ -3459,3 +3459,25 @@ Action: ask testers for that one zip (TODO-tests-\*.md); do not bring back a
 topical file or a second scrub rule set — add a rule and its vector in
 `log_export.toml` and `_shared/tests/corpus/logger/log_export_vectors.json`,
 which `test-log-export-contract.cjs` also runs through the Python scrubber.
+
+## HTML_CodeSniffer counts hidden screens and SVG labels (2026-12-01)
+
+The maintainer chose to count what the HTML_CodeSniffer ratchet had left out
+(TODO « What HTML_CodeSniffer's ratchet counts », option 2). An error on an
+element the page does not render (inside a `hidden` screen, a closed dialog or
+a folded panel) now counts under its code suffixed `.Unrendered`, until
+another state of the same window and colour scheme renders the element
+(`settleUnrendered` in `tools/test/lib/htmlcs.cjs`): the state that shows it
+judges it. A hidden screen therefore needs a fixture state that shows it
+(`tools/test/browser/app-windows-fixtures/`, the hotstring editor's
+« duplicate trigger » shows the confirmation's warning heading); a screen
+no state renders fails the ratchet. SVG text is no longer judged by the tool
+(it compared the CSS colour with the parents' backgrounds, never the sibling
+shapes the glyphs are painted over): every rendered SVG label is measured on
+the pixels (`scanSvgText`: the page shot with and without its labels, 7:1, or
+4.5:1 for large text, against every pixel the glyphs cover) and counts under
+`.SvgPixels`. A label in an `inert` subtree (the page behind a modal dialog)
+is an inactive component and is not measured. Action: a new heat map, chart
+or key board labels its text with a colour that reads at 7:1 on what it is
+drawn over (the typing heat maps pick a black or white ink per key,
+`readable_key_paint`); do not bring the tool's own verdict on SVG text back.

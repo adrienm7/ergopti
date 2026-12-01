@@ -176,6 +176,38 @@ function frameName(frame, page, origin, basePath) {
 	return url.pathname.slice(basePath.length + 1);
 }
 
+/**
+ * The group of scans that settle one another's hidden elements (lib/htmlcs.cjs):
+ * a page is one document per route, while a Studio frame is one app whichever
+ * route embeds it, so its states pool across routes.
+ * @param {string} route - The route the page was opened on.
+ * @param {string} name - The frame's name (frameName).
+ * @returns {string}
+ */
+function scanGroup(route, name) {
+	return name === 'page' ? route + ' | page' : name;
+}
+
+/**
+ * Notes what a frame renders in a state an exercise walks, so it settles the
+ * hidden elements of that route's and frame's scans.
+ * @param {{htmlcsSource: string, scans: object[]}} walked - The collector.
+ * @param {string} route - The route the page was opened on.
+ * @param {object} frame - The frame whose rendered elements are read.
+ * @param {object} page - The page holding the frame.
+ * @param {string} origin - The site's origin.
+ * @param {string} basePath - The site's base path.
+ * @returns {Promise<void>}
+ */
+async function noteRendered(walked, route, frame, page, origin, basePath) {
+	walked.scans.push({
+		group: scanGroup(route, frameName(frame, page, origin, basePath)),
+		where: null,
+		errors: [],
+		rendered: await htmlcs.renderedPaths(frame, walked.htmlcsSource)
+	});
+}
+
 /** Run axe in one frame, or one element of it, and return its violations as counted rows. */
 async function scanFrame(frame, axeSource, selector = null) {
 	await frame.evaluate(axeSource);
@@ -202,9 +234,10 @@ async function scanFrame(frame, axeSource, selector = null) {
  * Load one route in one colour scheme and scan the page and its frames with
  * axe, then with HTML_CodeSniffer in the same documents.
  * @param {{axe: string, htmlcs: string}} sources - The two scanners' bundles.
- * @returns {Promise<{findings: object[], htmlcs: object[], htmlcsOthers: object[]}>}
- *   The axe and target size rows, the HTML_CodeSniffer error rows, and its
- *   warnings and notices (reported, not counted).
+ * @returns {Promise<{findings: object[], htmlcsScans: object[], htmlcsOthers: object[]}>}
+ *   The axe and target size rows, the HTML_CodeSniffer scans (settled by
+ *   scanSite once every state has been walked), and its warnings and
+ *   notices (reported, not counted).
  */
 async function scanRoute(context, origin, basePath, route, scheme, inflight, sources) {
 	const page = await context.newPage();
@@ -216,7 +249,7 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 		await smoke.settleFrames(page);
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 		const findings = [];
-		const htmlcsFindings = [];
+		const htmlcsScans = [];
 		const htmlcsOthers = [];
 		for (const frame of page.frames()) {
 			if (frame !== page.mainFrame() && (frame.url() === '' || frame.url() === 'about:blank'))
@@ -232,8 +265,14 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 				findings.push({ route, scheme, frame: name, ...violation });
 			// Contrast depends on the scheme: both schemes, like axe.
 			const sniffed = await htmlcs.scanHtmlcs(frame, sources.htmlcs);
-			for (const error of sniffed.errors)
-				htmlcsFindings.push({ route, scheme, frame: name, ...error });
+			// Whether an element is rendered does not depend on the scheme: both
+			// schemes of a document settle together (lib/htmlcs.cjs).
+			htmlcsScans.push({
+				group: scanGroup(route, name),
+				where: { route, scheme, frame: name },
+				errors: sniffed.errors,
+				rendered: sniffed.rendered
+			});
 			for (const other of sniffed.others)
 				htmlcsOthers.push({ route, scheme, frame: name, ...other });
 			// The sizes do not depend on the colours: once per page and frame.
@@ -251,7 +290,20 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 					targets: small
 				});
 		}
-		return { findings, htmlcs: htmlcsFindings, htmlcsOthers };
+		// Every page carries the settings dialog, closed on load: its heading is
+		// settled by the dialog shown, in one scheme (the scan above judged it).
+		const settings = page.locator('#a11y-settings-button');
+		if (scheme === 'light' && (await settings.count()) > 0) {
+			await settings.click();
+			await page.locator('#a11y-settings').waitFor({ state: 'visible' });
+			htmlcsScans.push({
+				group: scanGroup(route, 'page'),
+				where: null,
+				errors: [],
+				rendered: await htmlcs.renderedPaths(page.mainFrame(), sources.htmlcs)
+			});
+		}
+		return { findings, htmlcsScans, htmlcsOthers };
 	} finally {
 		await page.close();
 	}
@@ -262,7 +314,7 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
  * the narrow-screen menu, the settings dialog has no violation of its own, and
  * a setting reaches the Studio frame, survives a reload and resets.
  */
-async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource) {
+async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked) {
 	const page = await context.newPage();
 	const root = (target) =>
 		target.evaluate(() => document.documentElement.getAttribute('data-a11y-contrast'));
@@ -281,6 +333,7 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		assert.equal(await page.evaluate(() => document.activeElement.id), 'contenu');
 		await page.click('#a11y-settings-button');
 		await page.locator('#a11y-settings').waitFor({ state: 'visible' });
+		await noteRendered(walked, '/studio', page.mainFrame(), page, origin, basePath);
 		assert.deepEqual(
 			await scanFrame(page.mainFrame(), axeSource, '#a11y-settings'),
 			[],
@@ -307,6 +360,7 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await page.focus('#menu-btn');
 		await page.keyboard.press('Space');
 		await firstLink.waitFor({ state: 'visible' });
+		await noteRendered(walked, '/', page.mainFrame(), page, origin, basePath);
 	} finally {
 		await page.close();
 	}
@@ -476,7 +530,7 @@ async function exerciseStudioBar(browser, origin, basePath) {
  * (every key named with its place and its layers, the layout as a table, a
  * swap without dragging, WCAG 2.5.7).
  */
-async function exerciseStudio(context, origin, basePath, inflight, axeSource) {
+async function exerciseStudio(context, origin, basePath, inflight, axeSource, walked) {
 	const page = await context.newPage();
 	try {
 		await page.setViewportSize(PHONE_VIEWPORT);
@@ -498,6 +552,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource) {
 				node.open = true;
 			})
 		);
+		await noteRendered(walked, '/studio/comparer', comparer, page, origin, basePath);
 		assert.deepEqual(
 			await scanFrame(comparer, axeSource, '#la-panel-home'),
 			[],
@@ -524,6 +579,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource) {
 			await comparer.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
 				timeout: BUSY_TIMEOUT_MS
 			});
+			await noteRendered(walked, '/studio/comparer', comparer, page, origin, basePath);
 			assert.equal(await scrollsSideways(comparer), false, id + ' fits a phone');
 			assert.deepEqual(
 				await scanFrame(comparer, axeSource, '#la-results'),
@@ -554,6 +610,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource) {
 				drawn: box.querySelectorAll('.la-chart-row').length
 			}))
 		}));
+		await noteRendered(walked, '/studio/comparer', comparer, page, origin, basePath);
 		assert.ok(figures.keys > 0 && figures.rows === figures.keys, 'The heatmap has its table');
 		for (const box of figures.bars)
 			assert.ok(box.table && box.rows === box.drawn, 'A figure reads as a table: ' + box.id);
@@ -566,6 +623,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource) {
 		await comparer.locator('#la-tab-home').click();
 		assert.equal(await scrollsSideways(comparer), false, 'The unfolded settings fit a phone');
 		const undoBoth = await exerciseUndo(comparer, page);
+		await noteRendered(walked, '/studio/comparer', comparer, page, origin, basePath);
 		assert.deepEqual(
 			await scanFrame(comparer, axeSource, '#la-settings'),
 			[],
@@ -593,6 +651,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource) {
 		);
 		await editor.locator('#le-board-table > summary').click();
 		await editor.locator('#le-board-table tbody tr').first().waitFor();
+		await noteRendered(walked, '/studio', editor, page, origin, basePath);
 		assert.equal(await editor.locator('#le-board-table tbody tr').count(), names.length);
 		assert.deepEqual(await scanFrame(editor, axeSource, '#le-board-table'), []);
 		const legend = (code) =>
@@ -810,7 +869,7 @@ async function scanSite(site, basePath, chromium, routes = AUDITED_ROUTES, readi
 		const origin = 'http://127.0.0.1:' + server.address().port;
 		return await smoke.withBrowser(chromium, async (browser) => {
 			const findings = [];
-			const htmlcsFindings = [];
+			const htmlcsScans = [];
 			const htmlcsOthers = [];
 			if (!readingOnly)
 				await withContext(browser, origin, {}, async (context, inflight) => {
@@ -826,17 +885,24 @@ async function scanSite(site, basePath, chromium, routes = AUDITED_ROUTES, readi
 								sources
 							);
 							findings.push(...scanned.findings);
-							htmlcsFindings.push(...scanned.htmlcs);
+							htmlcsScans.push(...scanned.htmlcsScans);
 							htmlcsOthers.push(...scanned.htmlcsOthers);
 						}
-					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource);
-					await exerciseStudio(context, origin, basePath, inflight, axeSource);
+					// The states the exercises walk settle the hidden elements of their
+					// frames' scans (lib/htmlcs.cjs).
+					const walked = { htmlcsSource: sources.htmlcs, scans: htmlcsScans };
+					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
+					await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
 					await exerciseHeroPause(context, origin, basePath, inflight);
 				});
 			if (!readingOnly) await exerciseStudioBar(browser, origin, basePath);
 			const readingFindings = [];
 			for (const mode of Object.keys(reading.READING_MODES))
 				readingFindings.push(...(await scanReading(browser, origin, basePath, routes, mode)));
+			const settled = htmlcs.settleUnrendered(htmlcsScans);
+			const htmlcsFindings = htmlcsScans.flatMap((scan, index) =>
+				settled[index].map((error) => ({ ...scan.where, ...error, elements: undefined }))
+			);
 			return { findings, reading: readingFindings, htmlcs: htmlcsFindings, htmlcsOthers };
 		});
 	} finally {

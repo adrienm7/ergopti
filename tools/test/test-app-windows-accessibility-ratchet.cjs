@@ -152,6 +152,14 @@ function checkHtmlcsBaseline() {
 		/htmlcs\.scanHtmlcs\(page, htmlcsSource\)/,
 		'The app windows scan runs HTML_CodeSniffer in each state'
 	);
+	assert.match(
+		fs.readFileSync(
+			path.join(__dirname, 'browser', 'app-windows-accessibility.playwright.cjs'),
+			'utf8'
+		),
+		/htmlcs\.settleUnrendered\(htmlcsScans\)/,
+		"A hidden element is settled across the window's states, and counted otherwise"
+	);
 }
 
 /** Every window page is audited once, or named above with its reason. */

@@ -1568,6 +1568,57 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   given back `min-inline-size: min-content`); the app windows' reading gate
   passes.
 
+## Seventeenth pass, hidden screens and SVG labels counted (2026-12-01, Paris time)
+
+- **The maintainer's choice** (TODO « What HTML_CodeSniffer's ratchet counts »,
+  option 2): the HTML_CodeSniffer ratchet counts what it had left out.
+  `.Unrendered`: an error on an element the page does not render counts unless
+  another state of the same window and scheme renders it (`settleUnrendered`);
+  the app windows' states already showed every hidden screen but one, so the
+  hotstring editor gained « duplicate trigger » (the confirmation's warning
+  heading). `.SvgPixels`: SVG text is measured on the pixels (a shot with the
+  labels and one without, 7:1, 4.5:1 for large text); a label in an `inert`
+  subtree is an inactive component and is not read. The app windows gate's
+  `--self-check` proves each case: a pale label, a grey one on a dark key and a
+  white one over a gradient fail, black on white, white on a dark key, a
+  large 4.5:1 label and an inert one pass, and an empty heading in a hidden
+  section counts until a scan that renders it settles it in its own scheme.
+- **What the pixels found, which the tool never saw** (all fixed): the typing
+  dashboard's heat maps drew grey ink on an empty key (2.2:1) and white ink on
+  the orange and red keys; each key now takes a black or white ink that reads
+  at 7:1, its fill moving out of the band no ink reads on
+  (`readable_key_paint`). The apps dashboard's axis and name labels were fixed
+  greys (3:1 on the light page, 1:1 for the sankey's names): they follow the
+  metrics text tokens. The hotstring editor's confirmation heading was the
+  bright orange (`--warning-text`, deep orange now).
+- **A false positive fixed in the gate:** the Escape check read two stacked
+  dialogs of one class as one dialog that Escape left open; a dialog without an
+  id is now named by the overlay that holds it.
+- **The site follows.** The site gate pools a page's scans with the states its
+  exercises walk (the settings dialog, the narrow menu, the Comparer's tabs
+  and unfolded panels, the editor's board table) and with the settings dialog
+  opened on every page; a Studio frame is one app whichever route embeds it, so
+  its states pool across routes. An option of a closed list is rendered when
+  its select is (it was read as hidden, and so skipped). No SVG label of the
+  site fails on its pixels. What no state shows yet stays counted as
+  `.Unrendered`, the backlog of fixture states: the Comparer's and the
+  Optimiser's text areas, legends and popover close buttons, the editor's
+  file inputs and tap-hold heading, the hotstring editor's confirmation and
+  bulk bar, the changelog's release heading and install button, the
+  hotstrings page's table (4,229 cells) and an FAQ paragraph group.
+- **Counts.** App windows: 1,240 HTML_CodeSniffer errors in 16 rows to 8 in 8
+  rows (4 `G141`, 4 `H43`). Site: 6,396 errors in 76 rows to 15,016 in 120,
+  because the hidden elements and the options now count (8,458 of them are the
+  hotstrings page's hidden table, unmeasured).
+- **Left, each a limit of the tool** (as in the fifteenth pass), and what it
+  would take: `G141` would need the release body's headings built as the tags
+  they are read at (and the look carried by classes); `H43` expects every
+  backend's header on every cell of the model browser's table (the tool lists
+  all the table's headers for each cell), which would misname the rows.
+- **Left, not measured by any tool:** the Chart.js canvases of the apps
+  dashboard draw their ticks and legends with fixed greys (`ThemeTokens`
+  `grey-ccc`, `grey-888`), which no pixel check reads here.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

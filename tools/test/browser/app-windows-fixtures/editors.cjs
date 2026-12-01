@@ -222,6 +222,23 @@ module.exports = [
 				}
 			},
 			{
+				// Saving a trigger that already exists asks first, with a warning
+				// heading that names the dialog: the confirmation's one hidden
+				// heading, which only this state renders.
+				name: 'duplicate trigger',
+				enter: async (page) => {
+					await page.click('.btn-add');
+					await page.locator('#entry-modal.on').waitFor();
+					await page.click('#e-trig');
+					await page.keyboard.type('sig★');
+					await page.click('#e-out');
+					await page.keyboard.type('Bonjour');
+					await page.click('button[onclick="saveEntry(false)"]');
+					await page.locator('#confirm-modal.on').waitFor();
+					await page.locator('#confirm-title').waitFor({ state: 'visible' });
+				}
+			},
+			{
 				// The keyboard alone opens an entry: Enter on its trigger (WCAG 2.1.1).
 				name: 'keyboard edit',
 				enter: async (page) => {

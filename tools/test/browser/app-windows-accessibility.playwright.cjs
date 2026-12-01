@@ -33,7 +33,10 @@
  *    both schemes, right after axe in the same document: its errors are
  *    counted per window, scheme, state and code in a ratchet of their own
  *    (app-windows-htmlcs-baseline.json); its warnings and notices only go to
- *    the report.
+ *    the report. An error on an element a state hides (a hidden screen, a
+ *    closed dialog) counts unless another state of the same window shows
+ *    that element, so every hidden screen has a fixture state; SVG labels
+ *    are measured on the pixels, not by the tool.
  * Every axe rule's node count and every window's walk problems are counted
  * and compared with the committed baseline beside this file: a new row or a
  * higher count fails, so the violations can only go down. The maintainer
@@ -329,7 +332,7 @@ async function auditWindows(chromium, windows, family, port) {
 	const origin = `http://127.0.0.1:${server.address().port}`;
 	const browser = await chromium.launch();
 	const findings = [];
-	const htmlcsFindings = [];
+	const htmlcsScans = [];
 	const htmlcsOthers = [];
 	try {
 		for (const target of windows)
@@ -349,7 +352,13 @@ async function auditWindows(chromium, windows, family, port) {
 						// Contrast depends on the scheme: both schemes, like axe.
 						const where = { window: target.id, scheme, state: state.name };
 						const sniffed = await htmlcs.scanHtmlcs(page, htmlcsSource);
-						for (const error of sniffed.errors) htmlcsFindings.push({ ...where, ...error });
+						// A hidden element is settled across the window's states (below).
+						htmlcsScans.push({
+							group: target.id + ' | ' + scheme,
+							where,
+							errors: sniffed.errors,
+							rendered: sniffed.rendered
+						});
 						for (const other of sniffed.others) htmlcsOthers.push({ ...where, ...other });
 						// The walk and the texts do not depend on the colours: once per state.
 						if (scheme === 'light') {
@@ -458,6 +467,12 @@ async function auditWindows(chromium, windows, family, port) {
 		await browser.close();
 		await new Promise((resolve) => server.close(resolve));
 	}
+	// An error on an element a state hides counts unless another state of the
+	// window renders it: that state judges it (lib/htmlcs.cjs).
+	const settled = htmlcs.settleUnrendered(htmlcsScans);
+	const htmlcsFindings = htmlcsScans.flatMap((scan, index) =>
+		settled[index].map((error) => ({ ...scan.where, ...error, elements: undefined }))
+	);
 	return { findings, htmlcs: htmlcsFindings, htmlcsOthers };
 }
 
@@ -468,8 +483,11 @@ async function auditWindows(chromium, windows, family, port) {
 /**
  * HTML_CodeSniffer's contrast and rendering (lib/htmlcs.cjs): a color-mix()
  * text and a translucent text are measured, black text on a translucent wash
- * passes once composited, SVG text stays unmeasured, and an empty heading in
- * a hidden section only goes to the report.
+ * passes once composited, an SVG label is measured on the pixels it covers
+ * (a failing one counts, a passing one and a large one at 4.5:1 do not, a
+ * label over a gradient is read where it is drawn, one under an inert
+ * subtree is not read), and an empty heading in
+ * a hidden section counts until a scan of the same group renders it.
  * @param {object} browser - A launched Playwright browser.
  * @returns {Promise<void>}
  */
@@ -480,9 +498,21 @@ async function htmlcsSelfCheck(browser) {
 		<p id="mixed" style="color: color-mix(in srgb, #777 50%, #888)">Mixed grey</p>
 		<p id="faint" style="color: rgba(0, 0, 0, 0.3)">Faint text</p>
 		<p id="wash" style="color: #000; background: rgba(255, 0, 0, 0.1)">On a wash</p>
-		<svg role="img" aria-label="Key"><text id="label" x="1" y="12" fill="#000" style="color: #eee">A</text></svg>
+		<svg role="img" aria-label="Keys" width="320" height="60" style="display: block">
+			<defs><linearGradient id="fade"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+			<rect width="320" height="60" fill="#fff"/>
+			<rect x="100" width="60" height="60" fill="#222"/>
+			<rect x="200" width="120" height="60" fill="url(#fade)"/>
+			<text id="weak" x="4" y="30" font-size="16" fill="#ccc">Weak</text>
+			<text id="strong" x="30" y="30" font-size="16" fill="#000">Strong</text>
+			<text id="dark-weak" x="105" y="30" font-size="16" fill="#555">Dim</text>
+			<text id="dark-strong" x="130" y="30" font-size="16" fill="#fff">Lit</text>
+			<text id="large-ok" x="4" y="56" font-size="26" fill="#767676">Big</text>
+			<text id="faded" x="282" y="30" font-size="16" fill="#fff">Over</text>
+		</svg>
+		<div inert><svg width="80" height="30" style="display: block"><text x="2" y="20" font-size="16" fill="#ccc">Behind</text></svg></div>
 		<section hidden><h2 id="later"></h2></section></main></body></html>`);
-	const { errors, others } = await htmlcs.scanHtmlcs(page, htmlcs.htmlcsSource());
+	const { errors, others, rendered } = await htmlcs.scanHtmlcs(page, htmlcs.htmlcsSource());
 	const targetsOf = (rule) => errors.find((row) => row.rule === rule)?.targets ?? [];
 	const measured = htmlcs.HTMLCS_RULE_PREFIX + 'WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail';
 	assert.deepEqual(
@@ -490,18 +520,63 @@ async function htmlcsSelfCheck(browser) {
 		['p#mixed', 'p#faint'],
 		'A color-mix() and a translucent text are measured; black on a wash passes'
 	);
+	const pixels = targetsOf(measured + htmlcs.SVG_PIXELS_SUFFIX);
+	assert.ok(
+		pixels.some((line) => line.startsWith('«Weak»')),
+		'A pale label on white fails'
+	);
+	assert.ok(
+		pixels.some((line) => line.startsWith('«Dim»')),
+		'A grey label on a dark key fails'
+	);
+	assert.ok(
+		pixels.some((line) => line.startsWith('«Over»')),
+		'A white label over a gradient fails where it turns light'
+	);
+	assert.ok(
+		!pixels.some((line) => /«(Strong|Lit|Big)»/.test(line)),
+		'Black on white, white on a dark key and a large 4.5:1 label pass'
+	);
+	assert.ok(
+		!pixels.some((line) => line.startsWith('«Behind»')),
+		'A label in an inert subtree (the page behind a modal dialog) is an inactive component'
+	);
 	assert.deepEqual(
-		targetsOf(measured + htmlcs.UNMEASURED_SUFFIX),
-		['text#label'],
-		'SVG text, painted over sibling shapes, stays unmeasured'
+		errors.filter((row) => row.rule.endsWith(htmlcs.UNMEASURED_SUFFIX)),
+		[],
+		'No SVG label is left unmeasured'
+	);
+	// The empty heading is hidden here: it counts, and a scan that renders it settles it.
+	const hiddenRow = errors.find(
+		(row) => row.rule.endsWith(htmlcs.UNRENDERED_SUFFIX) && row.targets.includes('h2#later')
+	);
+	assert.ok(hiddenRow, 'An empty heading in a hidden section is counted as unrendered');
+	assert.ok(
+		!others.some((row) => row.targets.includes('h2#later')),
+		'It is no longer left out of the count'
+	);
+	const alone = htmlcs.settleUnrendered([{ group: 'w | light', errors, rendered }])[0];
+	assert.ok(
+		alone.some((row) => row.rule === hiddenRow.rule),
+		'Nothing settles it while no state renders it'
+	);
+	await page.evaluate(() => {
+		document.querySelector('section').hidden = false;
+		document.getElementById('later').textContent = 'Later';
+	});
+	const shown = await htmlcs.scanHtmlcs(page, htmlcs.htmlcsSource());
+	const settled = htmlcs.settleUnrendered([
+		{ group: 'w | light', errors, rendered },
+		{ group: 'w | light', errors: shown.errors, rendered: shown.rendered },
+		{ group: 'w | dark', errors, rendered }
+	]);
+	assert.ok(
+		!settled[0].some((row) => row.rule === hiddenRow.rule),
+		'A state that renders the heading settles the hidden state'
 	);
 	assert.ok(
-		!errors.some((row) => row.targets.includes('h2#later')),
-		'An empty heading in a hidden section is not counted'
-	);
-	assert.ok(
-		others.some((row) => row.type === htmlcs.UNRENDERED_TYPE && row.targets.includes('h2#later')),
-		'It is reported as an error on an unrendered element'
+		settled[2].some((row) => row.rule === hiddenRow.rule),
+		'The other colour scheme does not settle it'
 	);
 	await page.close();
 }
@@ -664,6 +739,22 @@ async function selfCheck(chromium) {
 			await sized.evaluate(targetSize.targetSizeProblems, targetSize.MINIMUM_PX),
 			['button#small «S» 30×30', 'button «1» 20×20 (and 1 more alike)'],
 			'Only the small buttons are below 44 px, the alike ones counted once'
+		);
+		// Stacked dialogs: Escape closes the confirmation over a form, and the
+		// form that then shows is another dialog, not one Escape left open.
+		const stacked = await browser.newPage();
+		await stacked.setContent(`<main><h1>Stacked</h1>
+			<div id="form"><section class="modal" role="dialog" aria-modal="true" aria-label="Form" inert><button>Form</button></section></div>
+			<div id="ask"><section class="modal" role="alertdialog" aria-modal="true" aria-label="Ask"><button id="ok">Ok</button></section></div></main>
+			<script>document.getElementById('ask').addEventListener('keydown', (event) => {
+				if (event.key !== 'Escape') return;
+				document.getElementById('ask').hidden = true;
+				document.querySelector('#form section').inert = false;
+			});</script>`);
+		assert.deepEqual(
+			await appChecks.escapeProblems(stacked),
+			[],
+			'Escape that closes the dialog on top of another is no failure'
 		);
 		await htmlcsSelfCheck(browser);
 	} finally {

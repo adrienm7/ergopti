@@ -1,12 +1,4 @@
 {
-	"metrics_typing | light | app-filter | htmlcs:WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail.Unmeasured": 154,
-	"metrics_typing | light | banners | htmlcs:WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail.Unmeasured": 154,
-	"metrics_typing | light | filled | htmlcs:WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail.Unmeasured": 154,
-	"metrics_typing | light | heatmap-key | htmlcs:WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail.Unmeasured": 154,
-	"metrics_typing | light | tab-bg | htmlcs:WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail.Unmeasured": 154,
-	"metrics_typing | light | tab-kc | htmlcs:WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail.Unmeasured": 154,
-	"metrics_typing | light | tab-sc | htmlcs:WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail.Unmeasured": 154,
-	"metrics_typing | light | tab-w | htmlcs:WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail.Unmeasured": 154,
 	"model_browser | dark | filled | htmlcs:WCAG2AAA.Principle1.Guideline1_3.1_3_1.H43.HeadersRequired": 1,
 	"model_browser | dark | unfolded | htmlcs:WCAG2AAA.Principle1.Guideline1_3.1_3_1.H43.HeadersRequired": 1,
 	"model_browser | light | filled | htmlcs:WCAG2AAA.Principle1.Guideline1_3.1_3_1.H43.HeadersRequired": 1,
