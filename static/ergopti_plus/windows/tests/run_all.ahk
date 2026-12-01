@@ -408,6 +408,7 @@ InstallHotstringHooks()
 #Include ../core/fs/adapters/storage.ahk
 #Include ../core/process/adapters/lifecycle.ahk
 #Include ../platform/input/key_state.ahk
+#Include ../platform/input/keyboard_hook_guard.ahk
 #Include ../adapters/keyboard_layout_switch.ahk
 #Include ../apps/adapters/launcher.ahk
 #Include ../core/crypto/crypto.ahk
@@ -2239,6 +2240,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/expander/test_pause_switch_policy.ahk
 #Include unit/modules/keymap/test_pause_layout_switch.ahk
 #Include unit/modules/keymap/test_layout_registry_watch.ahk
+#Include unit/platform/input/test_keyboard_hook_guard.ahk
 #Include unit/modules/keymap/test_system_layout_install.ahk
 #Include unit/modules/keymap/test_number_row_native_hkl.ahk
 #Include meta/platform/remap/altgr/test_altgr_kana_taphold_entry.ahk

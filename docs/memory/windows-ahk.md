@@ -15,6 +15,25 @@ process-context hook installation and receive real start/join through the
 opt-in lifecycle fixture after native loader or build changes; keep the DLL
 pinned until its actual hook thread has joined.
 
+### project-keyboard-hook-silent-removal-guard
+
+Windows 7 and later remove a low-level hook whose callback overruns
+`LowLevelHooksTimeout` and report nothing. `KeyboardHookGuard_Start`
+(`platform/input/keyboard_hook_guard.ahk`) reinstalls AutoHotkey's keyboard hook
+with `InstallKeybdHook(true, true)` every `[adapters]
+keyboard_hook_reinstall_interval_ms`, only when the physical idle time reached
+`keyboard_hook_reinstall_idle_ms` (a held key repeats and resets that clock),
+the driver holds no key synthetically (its tap-hold and game-key ledgers are
+empty) and no dead key, expansion or suppressing input hook is in flight. The
+guard must not poll the key state: one more `GetAsyncKeyState` or `GetKeyState`
+call breaks the compiled script's antivirus ceiling
+(`tools/ci/windows-exe-av-surface.json`, `key_state_polling`). The reinstall
+rebuilds the hook's own key state, so never run it under a held key; a removed
+hook sees no input, so its idle clock grows and the guard repairs it unaided.
+It is unproven on a real Windows desktop (no AutoHotkey in the cloud
+container): confirm that a held modifier survives a tick and that a hook
+removed on purpose comes back.
+
 ### project-ahk-tickcount-is-native64
 
 AutoHotkey v2.0.26 implements `BIV_TickCount` with `GetTickCount64()` in

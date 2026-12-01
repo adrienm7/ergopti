@@ -1624,6 +1624,12 @@ Ergopti_OnShutdown(reason, code) {
 			try LoggerError("Lifecycle", "Keyboard layout registry watch teardown failed: {1}.",
 				Err.Message)
 		}
+		try {
+			if !KeyboardHookGuard_Stop()
+				LoggerError("Lifecycle", "Keyboard hook guard teardown failed.")
+		} catch as Err {
+			try LoggerError("Lifecycle", "Keyboard hook guard teardown failed: {1}.", Err.Message)
+		}
 		try LLM_NavEventOwner_Stop(false, true)
 		try TooltipReleaseRenderResources()
 		try MenuPopulation_Shutdown()

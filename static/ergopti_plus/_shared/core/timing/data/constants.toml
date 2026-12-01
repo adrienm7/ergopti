@@ -1518,6 +1518,16 @@ updater_callback_defer_ms = 50
 # game keys read the registry again; installing the layout is rare. macOS and
 # Linux ask no registry. AHK: modules/keymap/keylayout/game_keys.ahk.
 game_keys_installed_layout_ttl_ms = 30000
+# Windows: how often the keyboard hook is reinstalled (InstallKeybdHook(true,
+# true)) as the guard against a removal Windows does not report. A tick that
+# finds input in flight is skipped, so the reinstall runs at the first pause
+# after this delay. Windows only (macOS reports its tap outage, Linux has no
+# hook timeout). AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_reinstall_interval_ms = 60000
+# Windows: the physical idle time the keyboard hook guard requires before it
+# reinstalls the hook, so no key is held or about to arrive while the hook's
+# key state is rebuilt. AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_reinstall_idle_ms = 3000
 # Windows: the poll of the keyboard-layout registry watch's change events
 # (RegNotifyChangeKeyValue): a change of the installed layouts is captured
 # within this delay rather than at the next one-second layout poll.
