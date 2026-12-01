@@ -31,6 +31,7 @@ const ROOT = 'static/ergopti_plus/';
 const TEMPLATE_REGISTRY = ROOT + '_shared/hotstrings/data/template_variables.json';
 const TEMPLATE_EDITOR = ROOT + '_shared/ui/hotstring_editor/script.js';
 const TEMPLATE_PICKER = ROOT + '_shared/ui/hotstring_template_picker.js';
+const LINUX_TEMPLATE_RUNNER = ROOT + 'linux/hotstrings/engine/template_runner.lua';
 const SCHEMA = ROOT + '_shared/diagnostics/data/schema.json';
 const MODEL = ROOT + '_shared/ui/healthcheck/model.js';
 const CHECKS = ROOT + '_shared/ui/healthcheck/checks.js';
@@ -169,7 +170,7 @@ module.exports = [
 	},
 	{
 		prefix: 'hotstring_template.refusal.',
-		files: [TEMPLATE_PICKER],
+		files: [TEMPLATE_PICKER, LINUX_TEMPLATE_RUNNER],
 		source: 'the closed refusal vocabulary of the hotstring template registry',
 		keys: () => {
 			const registry = ctx.json(TEMPLATE_REGISTRY);
