@@ -31,6 +31,8 @@
 ---    never answers ends the step instead of the shell running forever.
 --- ==============================================================================
 
+local TextUtils = require("core.text.engine.utils_core")
+
 local M = {}
 
 -- How long the step waits for the portal's Response signal: the user may take
@@ -81,14 +83,7 @@ M.SCRIPT = table.concat({
 --- @return string command
 function M.command(interactive)
 	assert(type(interactive) == "boolean", "the portal step is interactive or not")
-	return "sh -c " .. M.shell_literal(M.SCRIPT) .. " ergopti-portal " .. tostring(interactive)
-end
-
---- Quotes a script for sh: a single-quoted word, each embedded quote reopened.
---- @param text string
---- @return string
-function M.shell_literal(text)
-	return "'" .. text:gsub("'", "'\\''") .. "'"
+	return "sh -c " .. TextUtils.shell_quote(M.SCRIPT) .. " ergopti-portal " .. tostring(interactive)
 end
 
 return M

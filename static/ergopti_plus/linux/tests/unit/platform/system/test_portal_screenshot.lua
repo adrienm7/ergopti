@@ -170,7 +170,6 @@ helpers.describe("platform.system.portal_screenshot: the cascade's portal step",
 		local command = Portal.command(true)
 		helpers.assert_true(command:find("^sh %-c '") ~= nil)
 		helpers.assert_true(command:find(" ergopti%-portal true$") ~= nil)
-		helpers.assert_eq(Portal.shell_literal("it's"), "'it'\\''s'")
 		helpers.assert_eq(pcall(Portal.command, "yes"), false, "the mode is a boolean")
 	end)
 
@@ -190,7 +189,7 @@ helpers.describe("platform.system.portal_screenshot: the cascade's portal step",
 		local ok = os.execute("sh -n '" .. file .. "'")
 		os.remove(file)
 		helpers.assert_true(ok == true or ok == 0, "the generated script is valid shell")
-		local gestures = io.open(helpers.driver_root() .. "/gestures/engine/manager.lua", "rb"):read("*a")
+		local gestures = assert(helpers.read_module_source("gestures.engine.manager"))
 		helpers.assert_contains(gestures, 'require("platform.system.portal_screenshot").command(true)')
 	end)
 end)

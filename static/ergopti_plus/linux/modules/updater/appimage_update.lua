@@ -35,6 +35,8 @@
 ---    without a network, a curl or a real AppImage.
 --- ==============================================================================
 
+local NativePath = require("core.fs.engine.native_path")
+
 local M = {}
 
 -- The permission bits of the target are kept; the owner's execute bit is
@@ -45,7 +47,7 @@ local OWNER_EXECUTE = 64              -- 0100
 local ELF_MAGIC = "\127ELF"
 local APPIMAGE_MARKER = "AI\2"
 local APPIMAGE_MARKER_OFFSET = 8
-local HEADER_BYTES = 11
+local APPIMAGE_HEADER_BYTES = 11
 
 -- How often the staged file's size is read while it downloads.
 M.PROGRESS_INTERVAL_SEC = 0.5
@@ -90,8 +92,11 @@ function M.new(deps)
 		run.ticker = nil
 	end
 
-	local function dirname(path) return path:match("^(.*)/[^/]+$") or "/" end
-	local function basename(path) return path:match("([^/]+)$") end
+	-- A file directly under the root has the empty string as its parent.
+	local function dirname(path)
+		local parent = NativePath.dirname(path)
+		return (parent == nil or parent == "") and "/" or parent
+	end
 
 	--- The file the update replaces and why it cannot be, from the live file system.
 	--- @param image string|nil The $APPIMAGE path the resolver named.
@@ -142,9 +147,9 @@ function M.new(deps)
 	local function looks_like_appimage(path)
 		local fd = fs.open(path, "r", 0)
 		if not fd then return false end
-		local header = fs.read(fd, HEADER_BYTES, 0)
+		local header = fs.read(fd, APPIMAGE_HEADER_BYTES, 0)
 		fs.close(fd)
-		return type(header) == "string" and #header == HEADER_BYTES
+		return type(header) == "string" and #header == APPIMAGE_HEADER_BYTES
 			and header:sub(1, #ELF_MAGIC) == ELF_MAGIC
 			and header:sub(APPIMAGE_MARKER_OFFSET + 1, APPIMAGE_MARKER_OFFSET + #APPIMAGE_MARKER) == APPIMAGE_MARKER
 	end
@@ -175,7 +180,7 @@ function M.new(deps)
 		local target, why = updater.refusal(image)
 		if not target then return refuse("the AppImage cannot be replaced: " .. tostring(why)) end
 		local run = { cancelled = false,
-			stage_path = target.directory .. "/" .. M.STAGE_PREFIX .. basename(target.path)
+			stage_path = target.directory .. "/" .. M.STAGE_PREFIX .. NativePath.basename(target.path)
 				.. "." .. string.format("%d", deps.pid) .. M.STAGE_SUFFIX }
 		active = run
 		local function finish(staged, message, stage)
