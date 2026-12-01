@@ -814,6 +814,6 @@ written and reviewed by reading only; each line names the file, so a failure poi
 - [ ] **[All] Repeat/magic key text bound (256):** a long rule text typed through the macOS event tap (disabled when a
       callback overruns its deadline) and the Linux uinput burst; lower `types_max` in `analysis_model.json` if a
       driver drops input.
-- [ ] **[CI] First dev run after the dev counter restart** must tag `dev.1` of the new core; the two macOS dev tools now
+- [ ] **[CI] First dev run after the v1.1.1 release** must tag `v1.1.2-dev.1` (the counter restarts with each new core); the two macOS dev tools now
       pick the newest tag by core then counter (`test-ci-release-reruns.cjs`).
 
