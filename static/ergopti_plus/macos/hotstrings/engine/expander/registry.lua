@@ -682,9 +682,16 @@ function M.add(trigger, replacement, opts)
 	-- are text, resolved once here so the matcher, the case forms and the preview
 	-- see the characters. A key token is always "final": the caret is no longer
 	-- behind this text, so nothing can chain off it.
-	local replacement_has_keys
-	replacement, replacement_has_keys = km_utils.resolve_output(replacement)
-	if replacement_has_keys then is_final = true end
+	-- A template entry (docs/design/hotstring-templates.md) keeps its output as
+	-- written: its braces belong to the template grammar, which the loader already
+	-- compiled onto `opts.template`. It presses keys and reads the desktop, so it
+	-- is final like any output that does.
+	local template = opts.template
+	local replacement_has_keys = false
+	if template == nil then
+		replacement, replacement_has_keys = km_utils.resolve_output(replacement)
+	end
+	if replacement_has_keys or template ~= nil then is_final = true end
 
 	--- Appends or updates a single mapping entry in the database.
 	--- @param t string The trigger.
@@ -747,6 +754,7 @@ function M.add(trigger, replacement, opts)
 			existing.action              = opts.action
 			existing.workflow            = opts.workflow
 			existing.erase_trigger       = ActionEntry.erase_of(opts)
+			existing.template            = template
 			return
 		end
 		_state.seq_counter = _state.seq_counter + 1
@@ -758,6 +766,9 @@ function M.add(trigger, replacement, opts)
 			action        = opts.action,
 			workflow      = opts.workflow,
 			erase_trigger = ActionEntry.erase_of(opts),
+			-- The compiled output template of a `template = true` entry
+			-- (hotstrings/engine/template/executor.lua runs it); nil for text.
+			template      = template,
 			-- Precomputed once at load time; avoids tokens_from_repl() + plain_text()
 			-- being called on every keystroke in update_preview() and the expander
 			plain_repl   = plain_r,
@@ -857,7 +868,7 @@ function M.add(trigger, replacement, opts)
 	local lower_trig       = lower_body .. case_suffix
 	-- A literal replacement is data, never a Send script: its braces are text, so
 	-- the plain form is the replacement itself and the expander types it as text.
-	local is_literal       = opts.literal_output == true
+	local is_literal       = opts.literal_output == true or template ~= nil
 	local function plain_form(text)
 		if is_literal then return text end
 		return km_utils.plain_text(km_utils.tokens_from_repl(text))

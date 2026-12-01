@@ -938,6 +938,13 @@ deferred_registration_gap_ms = 15
 # AHK: hotstrings/engine/dynamic/user_code.ahk UserHotstringWorker.
 user_code_worker_poll_ms = 25
 
+# How long a template hotstring (docs/design/hotstring-templates.md) waits for
+# the values it needs before it gives up: the selected text through a copy, the
+# address of the browser tab, a file. One deadline for the whole prefetch; past
+# it the expansion is refused and the trigger stays as typed.
+# HS: hotstrings/engine/template/executor.lua.
+template_prefetch_deadline_ms = 1500
+
 # Period of the watch that repaints the Hotstrings menu title's red dot when a
 # typing event tap stays disabled, or recovers, after the menu was built. It
 # only reads in-memory state, like the Tap-Holds title's watch.

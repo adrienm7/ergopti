@@ -28,15 +28,16 @@ local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PrivateLabel = require("diagnostics.engine.private_label")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local TemplateEntry = require("hotstrings.engine.template.entry")
+local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local Paths = require("core.fs.engine.paths")
 
 local TableUtil = require("core.text.engine.table_util")
 local LOG = "keymap.registry"
 
--- Whether this driver executes the operation list of a template entry. Phase 2
--- of docs/design/hotstring-templates.md sets it; until then a `template = true`
--- entry is refused at load rather than typed with its braces.
-local MACOS_TEMPLATE_EXECUTOR = false
+-- Whether this driver executes the operation list of a template entry
+-- (hotstrings/engine/template/executor.lua). A driver without an executor refuses
+-- a `template = true` entry at load rather than typing its braces.
+local MACOS_TEMPLATE_EXECUTOR = true
 
 local _delay_resolver = nil
 local _state     = nil
@@ -825,6 +826,10 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 				if type(entry.output) == "string" then
 					admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared), entry,
 						{ os = "macos", executor = MACOS_TEMPLATE_EXECUTOR })
+					if admitted and admitted.template then
+						local keys_ok, key_refusal = TemplateRuntime.admit(admitted.template)
+						if not keys_ok then admitted, template_refusal = nil, key_refusal end
+					end
 				end
 				if action_refusal then
 					Logger.warn(LOG, "A hotstring of '%s/%s' was skipped: its action fields are invalid (%s).",

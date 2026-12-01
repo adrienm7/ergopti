@@ -40,6 +40,7 @@ local TextSender = require("platform.input.text_sender")
 local SyntheticInput = require("platform.input.synthetic_input")
 local TooltipRenderer  = require("core.ui.adapters.tooltip_renderer")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
+local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local Terminators      = require("hotstrings.engine.expander.terminators")
 local CapsWordOutput   = require("infra.capsword_output")
 local ConfigKeys = require("settings.engine.keys")
@@ -1020,7 +1021,7 @@ end
 --- @param m table Registry mapping.
 --- @return boolean
 local function is_cascade_link(m)
-	return m.plain_repl == m.repl and not m.is_private
+	return m.plain_repl == m.repl and not m.is_private and m.template == nil
 end
 
 --- Byte index where the last codepoint of `s` starts.
@@ -1161,10 +1162,118 @@ local function run_entry_action(m)
 	return true
 end
 
+--- Whether a rendered template only types text: its end character may then follow it
+--- as it follows a plain replacement. One that presses a key, moves the caret or waits
+--- consumes the end character, which would land wherever the caret ended.
+--- @param ops table The rendered operation list.
+--- @return boolean
+local function types_text_only(ops)
+	for _, op in ipairs(ops) do
+		if op.text == nil and op.paste == nil then return false end
+	end
+	return true
+end
+
+--- Runs a template entry that matched (docs/design/hotstring-templates.md, "The
+--- operation executor contract"). A template that reads the desktop through a slow
+--- provider (the browser address, the selection, a file) first keeps the trigger as
+--- typed, then fetches its values off the event tap and erases the trigger only once
+--- it can render; any other template resolves in this very callback. A refusal at any
+--- point leaves the trigger as typed and logs one WARNING (names and lengths only).
+--- @param m table The matched mapping; `m.template` is its compiled template.
+--- @param spec table { path, trigger_len, event_len, is_ignored, nbsp_stripped,
+---   event_text, terminator, consume_term }.
+--- @return boolean consumed Whether the key that completed the trigger is consumed.
+local function fire_template(m, spec)
+	local executor = TemplateRuntime.executor()
+	local compiled = m.template
+	local private = executor.is_private(compiled)
+
+	-- Whether the expansion is still wanted: the guard compares the driver's state
+	-- with what it was when the trigger was typed (hotstrings/engine/template/runtime.lua).
+	local current = TemplateRuntime.guard(_state, km_utils)
+
+	--- Wipes the buffer like any output that presses a key: the caret is no longer
+	--- behind the typed text.
+	local function forget_buffer()
+		_state.buffer = ""
+		_state.start_is_word_boundary = false
+		_state.start_is_line_start = false
+		if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
+	end
+
+	--- Erases the trigger and executes the rendered operations as one transaction.
+	local function replace(rendered, event_on_screen)
+		local execution = executor.begin(rendered, { current = current, finished = function() end })
+		local injection = InjectionPlan.build({
+			path = spec.path, trigger_len = spec.trigger_len, event_len = spec.event_len,
+			event_on_screen = event_on_screen, nbsp_stripped = spec.nbsp_stripped, replacement = "",
+			terminator = spec.terminator, consume_terminator = spec.consume_term or not types_text_only(rendered.ops),
+			final_result = true,
+		})
+		local replayed = injection.tail
+		local done = M.perform_text_replacement(
+			injection.erase,
+			function()
+				local count, echo, logical, order_delay = execution.emit()
+				if replayed then
+					count = count + text_utils.utf8_len(replayed)
+					echo, logical = echo .. replayed, logical .. replayed
+				end
+				return count, echo, logical, order_delay
+			end,
+			forget_buffer,
+			true,
+			spec.is_ignored,
+			"hotstring",
+			m.group or nil,
+			private,
+			injection.replay
+		)
+		if not done then
+			execution.abandon()
+			return false
+		end
+		execution.settled()
+		-- The trigger and the text are never persisted: the output may hold a
+		-- password or an address the expansion read from the desktop.
+		if keystats and type(keystats.log_private_hotstring) == "function" then
+			pcall(keystats.log_private_hotstring, m.trigger, "")
+		end
+		return true
+	end
+
+	if not executor.is_deferred(compiled) then
+		local rendered
+		executor.resolve(compiled, function(result) rendered = result end)
+		if not rendered or not rendered.ok then return false end
+		return replace(rendered, spec.is_ignored == true)
+	end
+
+	-- A slow provider: the trigger stays on screen while the values arrive.
+	local kept = ActionEntry.plan({
+		path = spec.path, trigger_len = spec.trigger_len, event_len = spec.event_len,
+		event_on_screen = spec.is_ignored == true, nbsp_stripped = spec.nbsp_stripped, event_text = spec.event_text,
+		terminator = spec.terminator, consume_terminator = spec.consume_term, output = "", erase_trigger = false,
+	})
+	local typed_back = M.perform_text_replacement(0, function() return km_utils.emit_text(kept.text) end,
+		forget_buffer, true, spec.is_ignored, "hotstring", m.group or nil, private)
+	if not typed_back then return false end
+	executor.resolve(compiled, function(result)
+		local wanted, why = current()
+		if not wanted then
+			Logger.warn(LOG, "A template hotstring was cancelled before it ran: %s.", why)
+			return
+		end
+		if result.ok then replace(result, true) end
+	end)
+	return true
+end
+
 local function plan_cascade(buffer, first, start_byte, repl, tail, consume_tail)
 	local max_arrows = _state.CASCADE_MAX_ARROWS
 	if type(max_arrows) ~= "number" or max_arrows < 2 then return nil end
-	if first.final_result or first.action or not is_cascade_link(first) then return nil end
+	if first.final_result or first.action or first.template or not is_cascade_link(first) then return nil end
 
 	-- The loop (virtual buffer, arrow bound, same-spec guard, carried end
 	-- character, untouched prefix, net edit) is the shared Cascade; this file only
@@ -1256,6 +1365,14 @@ function M.try_auto_expand(m, char_len, is_ignored, match_buffer, delay_gate)
 
 	if final_end_outranks(m, active_buffer) then return false end
 	if delay_gate and not delay_gate(m) then return false, "expired" end
+
+	if m.template then
+		local ok_event, event_start = pcall(utf8.offset, active_buffer, -char_len)
+		return fire_template(m, {
+			path = InjectionPlan.PATH_AUTO, trigger_len = m.tlen, event_len = char_len, is_ignored = is_ignored,
+			event_text = ok_event and event_start and active_buffer:sub(event_start) or "",
+		})
+	end
 
 	local repl_text = eff_plain
 	-- 1-based byte index where the matched trigger starts, used below to splice the
@@ -1398,6 +1515,13 @@ function M.try_terminator_expand(m, chars, char_len, is_ignored, explicit_magic,
 		return false
 	end
 	if delay_gate and not delay_gate(m) then return false, "expired" end
+
+	if m.template then
+		return fire_template(m, {
+			path = InjectionPlan.PATH_TERMINATOR, trigger_len = trig_len, event_len = char_len, is_ignored = is_ignored,
+			nbsp_stripped = extra_bs_bytes > 0, event_text = chars, terminator = chars, consume_term = consume_term,
+		})
+	end
 
 	-- No "suggestion shown" event is recorded here. llm_bridge.update_preview
 	-- already calls log_hotstring_suggested(nil, trigger, replacement, type) at
