@@ -177,14 +177,7 @@ _KeyboardHookGuardTick(Guard) {
 ; suppression, or a suppressing input hook (_EmitReachedScreen). Every name is
 ; guarded: the headless harness loads a subset of the driver.
 _KeyboardHookGuardInputBusy() {
-	; Declared global one by one: a dynamic %Name% reference inside a function
-	; looks for a local first and throws on an unassigned one.
-	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _GK_Held
-	if IsSet(_TH_SyntheticHeldKeys) && (_TH_SyntheticHeldKeys.Count > 0)
-		return true
-	if IsSet(_TH_SyntheticReleasePendingKeys) && (_TH_SyntheticReleasePendingKeys.Count > 0)
-		return true
-	if IsSet(_GK_Held) && (_GK_Held.Count > 0)
+	if _KeyboardHookGuardLedgersBusy()
 		return true
 	if IsSet(InDeadKeySequence) && InDeadKeySequence
 		return true
@@ -194,7 +187,26 @@ _KeyboardHookGuardInputBusy() {
 		return true
 	if IsSet(_SpaceHoldInputHook) && IsObject(_SpaceHoldInputHook)
 		return true
-	return !_EmitReachedScreen()
+	; A driver that cannot say whether a suppressing capture is live is not
+	; proven idle: the guard waits for the next tick rather than reinstalling.
+	try return !_EmitReachedScreen()
+	catch as Err {
+		try LoggerDebug("KeyboardHookGuard", "The capture state could not be read ({1}); the guard treats the driver as busy.", Err.Message)
+		return true
+	}
+}
+
+; Whether a synthetic hold is recorded in the driver's ledgers: a held tap-hold
+; modifier, a pending release or a held game key. Declared global one by one:
+; a dynamic %Name% reference inside a function looks for a local first and
+; throws on an unassigned one.
+_KeyboardHookGuardLedgersBusy() {
+	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _GK_Held
+	if IsSet(_TH_SyntheticHeldKeys) && (_TH_SyntheticHeldKeys.Count > 0)
+		return true
+	if IsSet(_TH_SyntheticReleasePendingKeys) && (_TH_SyntheticReleasePendingKeys.Count > 0)
+		return true
+	return IsSet(_GK_Held) && (_GK_Held.Count > 0)
 }
 
 ; The live port: the idle clock, the hook itself and the repeating timer

@@ -77,15 +77,15 @@ _KHGT_SkipsWhileInputIsInFlight() {
 ; pending release and a held game key each keep the hook from being reinstalled.
 _KHGT_LedgersMakeTheDriverBusy() {
 	global _TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _GK_Held
-	AssertFalse(_KeyboardHookGuardInputBusy(), "an idle headless driver is not busy")
+	AssertFalse(_KeyboardHookGuardLedgersBusy(), "empty ledgers are not busy")
 	for Ledger in [_TH_SyntheticHeldKeys, _TH_SyntheticReleasePendingKeys, _GK_Held] {
 		Ledger["probe"] := 1
 		try
-			AssertTrue(_KeyboardHookGuardInputBusy(), "a held ledger entry makes the driver busy")
+			AssertTrue(_KeyboardHookGuardLedgersBusy(), "a held ledger entry makes the driver busy")
 		finally
 			Ledger.Delete("probe")
 	}
-	AssertFalse(_KeyboardHookGuardInputBusy(), "the ledgers are empty again")
+	AssertFalse(_KeyboardHookGuardLedgersBusy(), "the ledgers are empty again")
 }
 
 ; A refused reinstall is not fatal and not counted: the next tick tries again.
