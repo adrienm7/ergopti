@@ -97,12 +97,12 @@ function renderHourWeekdayHeatmap(aggData) {
 	let labels_x = '';
 	for (let wd = 0; wd < W; wd++) {
 		const cx = LABEL_LEFT + wd * (CELL + GAP) + CELL / 2;
-		labels_x += `<text x="${cx}" y="14" text-anchor="middle" fill="${ThemeTokens.color('grey-aaa')}" font-size="11" font-family="system-ui">${escapeHtml(weekdayLabels[wd])}</text>`;
+		labels_x += `<text x="${cx}" y="14" text-anchor="middle" fill="var(--theme-metrics-text-muted)" font-size="11" font-family="system-ui">${escapeHtml(weekdayLabels[wd])}</text>`;
 	}
 	let labels_y = '';
 	HOURS.forEach((hh, h_idx) => {
 		const cy = LABEL_TOP + h_idx * (CELL + GAP) + CELL / 2 + 4;
-		labels_y += `<text x="${LABEL_LEFT - 6}" y="${cy}" text-anchor="end" fill="${ThemeTokens.color('grey-888')}" font-size="10" font-family="system-ui">${hh}h</text>`;
+		labels_y += `<text x="${LABEL_LEFT - 6}" y="${cy}" text-anchor="end" fill="var(--theme-metrics-text-muted)" font-size="10" font-family="system-ui">${hh}h</text>`;
 		for (let wd = 0; wd < W; wd++) {
 			const cx = LABEL_LEFT + wd * (CELL + GAP);
 			const cy2 = LABEL_TOP + h_idx * (CELL + GAP);
@@ -167,7 +167,7 @@ function renderRibbon(aggData) {
 	for (let h = 0; h < 24; h++) {
 		if (h % 3 === 0) {
 			const x = LABEL_LEFT + h * CELL_W + CELL_W / 2;
-			header += `<text x="${x}" y="12" text-anchor="middle" fill="${ThemeTokens.color('grey-888')}" font-size="10" font-family="system-ui">${h}h</text>`;
+			header += `<text x="${x}" y="12" text-anchor="middle" fill="var(--theme-metrics-text-muted)" font-size="10" font-family="system-ui">${h}h</text>`;
 		}
 	}
 
@@ -182,7 +182,7 @@ function renderRibbon(aggData) {
 		const dd = String(new Date(ts).getUTCDate()).padStart(2, '0');
 		const mm = String(new Date(ts).getUTCMonth() + 1).padStart(2, '0');
 		const label = `${weekdayLabels[dow]} ${dd}/${mm}`;
-		rows += `<text x="${LABEL_LEFT - 8}" y="${y + CELL_H / 2 + 4}" text-anchor="end" fill="${ThemeTokens.color('grey-aaa')}" font-size="11" font-family="system-ui">${escapeHtml(label)}</text>`;
+		rows += `<text x="${LABEL_LEFT - 8}" y="${y + CELL_H / 2 + 4}" text-anchor="end" fill="var(--theme-metrics-text-muted)" font-size="11" font-family="system-ui">${escapeHtml(label)}</text>`;
 
 		HOURS.forEach((hh, hi) => {
 			const x = LABEL_LEFT + hi * CELL_W;
@@ -299,7 +299,7 @@ function renderSankey(aggData) {
 		const y = leftY[n];
 		const col = getAppColor(n, 0);
 		svg += `<rect x="${LEFT_X}" y="${y - 10}" width="${NODE_W}" height="20" rx="3" fill="${col}"></rect>`;
-		svg += `<text x="${LEFT_X - 6}" y="${y + 4}" text-anchor="end" fill="${ThemeTokens.color('grey-ddd')}" font-size="11" font-family="system-ui">${escapeHtml(n)}</text>`;
+		svg += `<text x="${LEFT_X - 6}" y="${y + 4}" text-anchor="end" fill="var(--theme-metrics-text)" font-size="11" font-family="system-ui">${escapeHtml(n)}</text>`;
 	});
 
 	// Right nodes + labels
@@ -307,7 +307,7 @@ function renderSankey(aggData) {
 		const y = rightY[n];
 		const col = getAppColor(n, 0);
 		svg += `<rect x="${RIGHT_X - NODE_W}" y="${y - 10}" width="${NODE_W}" height="20" rx="3" fill="${col}"></rect>`;
-		svg += `<text x="${RIGHT_X + 6}" y="${y + 4}" text-anchor="start" fill="${ThemeTokens.color('grey-ddd')}" font-size="11" font-family="system-ui">${escapeHtml(n)}</text>`;
+		svg += `<text x="${RIGHT_X + 6}" y="${y + 4}" text-anchor="start" fill="var(--theme-metrics-text)" font-size="11" font-family="system-ui">${escapeHtml(n)}</text>`;
 	});
 
 	const entries = TOP_EDGES.map((e) => ({
@@ -367,7 +367,7 @@ function renderDayTimeline(aggData) {
 			60 * 60 * 1000
 		);
 		const y = h * (ROW_H + GAP);
-		svg += `<text x="${LABEL_LEFT - 6}" y="${y + ROW_H / 2 + 4}" text-anchor="end" fill="${ThemeTokens.color('grey-888')}" font-size="10" font-family="system-ui">${hh}h</text>`;
+		svg += `<text x="${LABEL_LEFT - 6}" y="${y + ROW_H / 2 + 4}" text-anchor="end" fill="var(--theme-metrics-text-muted)" font-size="10" font-family="system-ui">${hh}h</text>`;
 		// Background
 		svg += `<rect x="${LABEL_LEFT}" y="${y}" width="${HOUR_W}" height="${ROW_H}" rx="2" fill="rgba(255,255,255,0.04)"></rect>`;
 		// Stacked apps
@@ -562,7 +562,7 @@ function renderSessionBoxplots(aggData) {
 	top.forEach((r, idx) => {
 		const y = idx * ROW_H + ROW_H / 2 + 8;
 		// Label
-		svg += `<text x="${LABEL_LEFT - 10}" y="${y + 4}" text-anchor="end" fill="${ThemeTokens.color('grey-ddd')}" font-size="11" font-family="system-ui">${escapeHtml(r.name)}</text>`;
+		svg += `<text x="${LABEL_LEFT - 10}" y="${y + 4}" text-anchor="end" fill="var(--theme-metrics-text)" font-size="11" font-family="system-ui">${escapeHtml(r.name)}</text>`;
 		// Whisker line
 		svg += `<line x1="${xFor(r.min)}" x2="${xFor(r.max)}" y1="${y}" y2="${y}" stroke="${ThemeTokens.color('grey-666')}" stroke-width="1"/>`;
 		// Min / max caps
@@ -1166,7 +1166,7 @@ function renderActivityCalendar() {
 		if (c.date.getUTCDate() <= 7 && c.date.getUTCMonth() !== last_label_month) {
 			last_label_month = c.date.getUTCMonth();
 			const cx = LABEL_W + col * (CELL + GAP);
-			month_labels += `<text x="${cx}" y="12" fill="${ThemeTokens.color('grey-888')}" font-size="10" font-family="system-ui">${escapeHtml(_t(`ui_typing.calendar_month_${c.date.getUTCMonth()}`))}</text>`;
+			month_labels += `<text x="${cx}" y="12" fill="var(--theme-metrics-text-muted)" font-size="10" font-family="system-ui">${escapeHtml(_t(`ui_typing.calendar_month_${c.date.getUTCMonth()}`))}</text>`;
 		}
 	});
 
@@ -1174,7 +1174,7 @@ function renderActivityCalendar() {
 	let wd_labels = '';
 	[1, 3, 5].forEach((wd_i) => {
 		const cy = HEAD_H + wd_i * (CELL + GAP) + 9;
-		wd_labels += `<text x="0" y="${cy}" fill="${ThemeTokens.color('grey-666')}" font-size="9" font-family="system-ui">${escapeHtml(wd_labels_short[wd_i])}</text>`;
+		wd_labels += `<text x="0" y="${cy}" fill="var(--theme-metrics-text-muted)" font-size="9" font-family="system-ui">${escapeHtml(wd_labels_short[wd_i])}</text>`;
 	});
 
 	let rects = '';

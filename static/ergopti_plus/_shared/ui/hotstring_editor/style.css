@@ -49,7 +49,8 @@ body {
 	--cmd-hover-bg: var(--theme-grey-f1f1f1);
 	--chip-bd: rgba(26, 75, 191, 0.22);
 	--row-hover: var(--theme-hue-f5f8ff);
-	--warning: var(--theme-orange);
+	/* Warning text: the bright orange is 2:1 on white; the deep one keeps 7:1 (WCAG 1.4.6). */
+	--warning-text: var(--theme-hue-5c3800);
 	--warning-bg: var(--theme-hue-fff8ee);
 }
 
@@ -68,7 +69,7 @@ body {
 		--cmd-hover-bg: var(--theme-grey-131313);
 		--chip-bd: rgba(147, 184, 248, 0.28);
 		--row-hover: var(--theme-hue-333335);
-		--warning: var(--theme-orange-dark);
+		--warning-text: var(--theme-orange-dark);
 		--warning-bg: var(--theme-hue-2a2000);
 	}
 }
@@ -761,7 +762,7 @@ body {
 /* A warning heads the confirmation and names it. */
 .modal .confirm-title {
 	align-items: center;
-	color: var(--warning);
+	color: var(--warning-text);
 	display: flex;
 	font-size: 15px;
 	gap: 8px;
@@ -962,7 +963,7 @@ body {
 	background: var(--warning-bg);
 	border: 1px solid rgba(255, 149, 0, 0.25);
 	border-radius: 6px;
-	color: var(--warning);
+	color: var(--warning-text);
 	display: none;
 	font-size: 11px;
 	gap: 5px;
