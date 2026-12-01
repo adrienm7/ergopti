@@ -43,6 +43,7 @@ const { data } = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const OWNERS = new Set([
+	'tools/test/test-macos-config-folder.cjs',
 	'static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml',
 	'static/ergopti_plus/_shared/core/fs/engine/app_dirs.lua',
 	'static/ergopti_plus/windows/_generated/app_dirs.ahk',

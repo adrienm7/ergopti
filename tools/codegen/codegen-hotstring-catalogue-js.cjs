@@ -30,6 +30,7 @@ const vm = require('vm');
 const path = require('path');
 const { parse: parseToml } = require('smol-toml');
 const { shared, sharedRel } = require('../lib/paths.cjs');
+const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const CATALOGUE_DIR = shared('hotstrings', 'data', 'catalogue');
@@ -50,7 +51,7 @@ const SEPARATOR = '-';
 // (priority.json; priority.lua source_priority).
 const CATALOGUE_TIER = 'common';
 // The feature manifest row holding the cascade bound.
-const CASCADE_ROW_ID = 'cascade_max_arrows';
+const CASCADE_ROW_ID = LEAF.CASCADE_MAX_ARROWS;
 
 // ==================================================
 // ==================================================
