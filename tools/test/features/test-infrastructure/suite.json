@@ -579,6 +579,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-screen-vision-replay-contract.cjs"],
 			"repro": "node tools/test/test-windows-screen-vision-replay-contract.cjs"
+		},
+		{
+			"id": "js-0553",
+			"ordinal": 746,
+			"name": "The report-sharing Windows replay selection matches the AutoHotkey test names",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-report-sharing-selection.cjs"],
+			"repro": "node tools/test/test-windows-report-sharing-selection.cjs"
 		}
 	]
 }

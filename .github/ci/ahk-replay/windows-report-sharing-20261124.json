@@ -1,0 +1,25 @@
+{
+	"expected_count": 5,
+	"filters": [
+		{
+			"contains": "(report-readable)",
+			"expected_count": 1
+		},
+		{
+			"contains": "(report-budget)",
+			"expected_count": 1
+		},
+		{
+			"contains": "(report-body-budget)",
+			"expected_count": 1
+		},
+		{
+			"contains": "(issue-link-corpus)",
+			"expected_count": 1
+		},
+		{
+			"contains": "healthcheck-configuration-vectors",
+			"expected_count": 1
+		}
+	]
+}
