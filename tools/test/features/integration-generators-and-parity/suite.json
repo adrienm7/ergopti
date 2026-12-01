@@ -7,7 +7,11 @@
 			"ordinal": 43,
 			"name": "domain pipeline (manifest, parity, ports, schema, read-sites, drift)",
 			"cmd": "npm",
-			"args": ["run", "--silent", "build:domain"],
+			"args": [
+				"run",
+				"--silent",
+				"build:domain"
+			],
 			"repro": "npm run build:domain"
 		},
 		{
@@ -15,7 +19,9 @@
 			"ordinal": 172,
 			"name": "cross-driver manifest equivalence (resolved values identical across drivers)",
 			"cmd": "node",
-			"args": ["tools/test/test-manifest-equivalence.cjs"],
+			"args": [
+				"tools/test/test-manifest-equivalence.cjs"
+			],
 			"repro": "node tools/test/test-manifest-equivalence.cjs"
 		},
 		{
@@ -23,7 +29,9 @@
 			"ordinal": 239,
 			"name": "features manifest no-drift (every committed _generated/ file matches the live generator)",
 			"cmd": "node",
-			"args": ["tools/test/test-features-manifest-no-drift.cjs"],
+			"args": [
+				"tools/test/test-features-manifest-no-drift.cjs"
+			],
 			"repro": "node tools/test/test-features-manifest-no-drift.cjs"
 		},
 		{
@@ -31,7 +39,9 @@
 			"ordinal": 240,
 			"name": "drift guard detects targeted output changes and preserves exact edits",
 			"cmd": "node",
-			"args": ["tools/test/test-drift-guard-covers-every-output.cjs"],
+			"args": [
+				"tools/test/test-drift-guard-covers-every-output.cjs"
+			],
 			"repro": "node tools/test/test-drift-guard-covers-every-output.cjs"
 		},
 		{
@@ -39,7 +49,9 @@
 			"ordinal": 241,
 			"name": "drift coverage rejects invalid receipts and restores damaged targets",
 			"cmd": "node",
-			"args": ["tools/test/test-drift-guard-coverage-oracle.cjs"],
+			"args": [
+				"tools/test/test-drift-guard-coverage-oracle.cjs"
+			],
 			"repro": "node tools/test/test-drift-guard-coverage-oracle.cjs"
 		},
 		{
@@ -47,7 +59,9 @@
 			"ordinal": 242,
 			"name": "drift restoration preserves healthy siblings after filesystem refusals",
 			"cmd": "node",
-			"args": ["tools/test/test-drift-restore-refusal.cjs"],
+			"args": [
+				"tools/test/test-drift-restore-refusal.cjs"
+			],
 			"repro": "node tools/test/test-drift-restore-refusal.cjs"
 		},
 		{
@@ -55,7 +69,9 @@
 			"ordinal": 253,
 			"name": "generator registry runs (npm run gen: every declared output is produced)",
 			"cmd": "node",
-			"args": ["tools/build/gen-all.cjs"],
+			"args": [
+				"tools/build/gen-all.cjs"
+			],
 			"repro": "npm run gen"
 		},
 		{
@@ -63,7 +79,9 @@
 			"ordinal": 263,
 			"name": "feature manifest parity (Windows, macOS, and Linux projections agree)",
 			"cmd": "node",
-			"args": ["tools/test/test-manifest-parity.cjs"],
+			"args": [
+				"tools/test/test-manifest-parity.cjs"
+			],
 			"repro": "node tools/test/test-manifest-parity.cjs"
 		},
 		{
@@ -71,7 +89,9 @@
 			"ordinal": 549,
 			"name": "every feature declares per OS what it needs, derived from the Karabiner generator inputs and the driver source signatures, and the generated table is in sync",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-feature-requirements.cjs"],
+			"args": [
+				"tools/test/test-feature-requirements.cjs"
+			],
 			"repro": "npm run test:feature-requirements"
 		},
 		{
@@ -79,7 +99,9 @@
 			"ordinal": 553,
 			"name": "the one shared config template projects to every driver's template byte for byte and decodes to the same defaults in smol-toml and the Lua codec",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-config-template-shared.cjs"],
+			"args": [
+				"tools/test/test-config-template-shared.cjs"
+			],
 			"repro": "npm run test:config-template-shared"
 		},
 		{
@@ -87,7 +109,9 @@
 			"ordinal": 599,
 			"name": "Windows keyboard layout: the tracked keyboard DLL sources are what the generator writes from the registry .keylayout, one virtual key per key, nothing dropped silently",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-keyboard-layout-codegen.cjs"],
+			"args": [
+				"tools/test/test-windows-keyboard-layout-codegen.cjs"
+			],
 			"repro": "npm run test:windows-keyboard-layout-codegen"
 		},
 		{
@@ -95,7 +119,9 @@
 			"ordinal": 680,
 			"name": "Windows keyboard layout builder: MSVC stderr stays output under Windows PowerShell 5.1, a failing step still stops the build",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-keyboard-layout-builder.cjs"],
+			"args": [
+				"tools/test/test-windows-keyboard-layout-builder.cjs"
+			],
 			"repro": "npm run test:windows-keyboard-layout-builder"
 		}
 	]

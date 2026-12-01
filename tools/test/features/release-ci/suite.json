@@ -7,7 +7,9 @@
 			"ordinal": 9,
 			"name": "Windows Group 7 receipt parser refuses incomplete and malformed native evidence",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/diagnostics/test_windows_group7_receipt.cjs"],
+			"args": [
+				"tools/diagnostics/test_windows_group7_receipt.cjs"
+			],
 			"repro": "node tools/diagnostics/test_windows_group7_receipt.cjs"
 		},
 		{
@@ -15,7 +17,9 @@
 			"ordinal": 15,
 			"name": "native XI2 three-cookie CI preserves original family and source receipts",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-xi2-cookie-ci-contract.cjs"],
+			"args": [
+				"tools/test/test-linux-xi2-cookie-ci-contract.cjs"
+			],
 			"repro": "npm run test:linux-xi2-cookie-ci-contract"
 		},
 		{
@@ -23,7 +27,9 @@
 			"ordinal": 16,
 			"name": "macOS native PAC and WPAD qualification requires all twelve original cases",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-native-pac-qualification.cjs"],
+			"args": [
+				"tools/test/test-macos-native-pac-qualification.cjs"
+			],
 			"repro": "npm run test:macos-native-pac-qualification"
 		},
 		{
@@ -31,7 +37,9 @@
 			"ordinal": 17,
 			"name": "macOS archive qualification requires exact native cases and compiler inputs",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-item36-native-qualification.cjs"],
+			"args": [
+				"tools/test/test-item36-native-qualification.cjs"
+			],
 			"repro": "node tools/test/test-item36-native-qualification.cjs"
 		},
 		{
@@ -39,7 +47,9 @@
 			"ordinal": 18,
 			"name": "Signed native query CI publisher retains compiler and nested-signature provenance",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-automation-query-ci-publisher.cjs"],
+			"args": [
+				"tools/test/test-automation-query-ci-publisher.cjs"
+			],
 			"repro": "npm run test:automation-query-ci-publisher"
 		},
 		{
@@ -47,7 +57,9 @@
 			"ordinal": 19,
 			"name": "dev156 qualification deferrals retain full default execution and strict accounting",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-dev-release-qualification.cjs"],
+			"args": [
+				"tools/test/test-dev-release-qualification.cjs"
+			],
 			"repro": "npm run test:dev-release-qualification"
 		},
 		{
@@ -55,7 +67,9 @@
 			"ordinal": 20,
 			"name": "macOS launch qualification retains strict source and lifecycle evidence",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-launch-qualification.cjs"],
+			"args": [
+				"tools/test/test-macos-launch-qualification.cjs"
+			],
 			"repro": "node tools/test/test-macos-launch-qualification.cjs"
 		},
 		{
@@ -63,7 +77,9 @@
 			"ordinal": 21,
 			"name": "macOS launch qualification models restore environment and owned resources",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-launch-qualification-lifetime.cjs"],
+			"args": [
+				"tools/test/test-macos-launch-qualification-lifetime.cjs"
+			],
 			"repro": "node tools/test/test-macos-launch-qualification-lifetime.cjs"
 		},
 		{
@@ -71,7 +87,9 @@
 			"ordinal": 22,
 			"name": "source toolchain admission preserves genuine compiler, headers and checkout",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-source-toolchain.cjs"],
+			"args": [
+				"tools/test/test-linux-source-toolchain.cjs"
+			],
 			"repro": "npm run test:linux-source-toolchain"
 		},
 		{
@@ -79,7 +97,9 @@
 			"ordinal": 23,
 			"name": "openSUSE first-install prep and requested-capability diagnostics retain native refusal",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-opensuse-first-install-tooling.cjs"],
+			"args": [
+				"tools/test/test-opensuse-first-install-tooling.cjs"
+			],
 			"repro": "npm run test:opensuse-first-install-tooling"
 		},
 		{
@@ -87,7 +107,9 @@
 			"ordinal": 24,
 			"name": "Nix runtime receipts and hosted registration preserve native admission",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-nix-native.cjs"],
+			"args": [
+				"tools/test/test-linux-nix-native.cjs"
+			],
 			"repro": "node tools/test/test-linux-nix-native.cjs"
 		},
 		{
@@ -95,7 +117,9 @@
 			"ordinal": 25,
 			"name": "Ubuntu CI dependencies retain signed archive scope and native failure status",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ubuntu-ci-acquisition.cjs"],
+			"args": [
+				"tools/test/test-ubuntu-ci-acquisition.cjs"
+			],
 			"repro": "npm run test:ubuntu-ci-acquisition"
 		},
 		{
@@ -103,7 +127,9 @@
 			"ordinal": 138,
 			"name": "Kana installer refuses local execution and owns its native helper",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-kana-install.cjs"],
+			"args": [
+				"tools/test/test-ci-kana-install.cjs"
+			],
 			"repro": "node tools/test/test-ci-kana-install.cjs"
 		},
 		{
@@ -111,7 +137,9 @@
 			"ordinal": 193,
 			"name": "native Swift XCTest evidence preserves failures and original pipeline statuses",
 			"cmd": "node",
-			"args": ["tools/test/test-swift-xctest-evidence.cjs"],
+			"args": [
+				"tools/test/test-swift-xctest-evidence.cjs"
+			],
 			"repro": "npm run test:swift-xctest-evidence"
 		},
 		{
@@ -119,7 +147,9 @@
 			"ordinal": 199,
 			"name": "Linux native FD digest admission requires completed physical receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-fd-sha256-native-gate.cjs"],
+			"args": [
+				"tools/test/test-linux-fd-sha256-native-gate.cjs"
+			],
 			"repro": "npm run test:linux-fd-sha256-native-gate"
 		},
 		{
@@ -127,7 +157,9 @@
 			"ordinal": 200,
 			"name": "Linux CI requires successful mandatory jobs and assertion evidence",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-ci-evidence.cjs"],
+			"args": [
+				"tools/test/test-linux-ci-evidence.cjs"
+			],
 			"repro": "npm run test:linux-ci-evidence"
 		},
 		{
@@ -135,7 +167,9 @@
 			"ordinal": 201,
 			"name": "Linux native window receipts retain mandatory npm, planner and CI owners",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-window-switch-registration.cjs"],
+			"args": [
+				"tools/test/test-linux-window-switch-registration.cjs"
+			],
 			"repro": "npm run test:linux-window-switch-registration"
 		},
 		{
@@ -143,7 +177,9 @@
 			"ordinal": 202,
 			"name": "Linux native streaming receipts retain mandatory npm, planner and CI owners",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-http-stream-registration.cjs"],
+			"args": [
+				"tools/test/test-linux-http-stream-registration.cjs"
+			],
 			"repro": "npm run test:linux-http-stream-registration"
 		},
 		{
@@ -151,7 +187,9 @@
 			"ordinal": 203,
 			"name": "Linux native runtime prerequisite gate retains both ABIs and mandatory receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-runtime-native-registration.cjs"],
+			"args": [
+				"tools/test/test-linux-runtime-native-registration.cjs"
+			],
 			"repro": "npm run test:linux-runtime-native-registration"
 		},
 		{
@@ -159,7 +197,9 @@
 			"ordinal": 204,
 			"name": "Desktop verdicts and parallel shared-core gates",
 			"cmd": "node",
-			"args": ["tools/test/test-desktop-ci-evidence.cjs"],
+			"args": [
+				"tools/test/test-desktop-ci-evidence.cjs"
+			],
 			"repro": "npm run test:desktop-ci-evidence"
 		},
 		{
@@ -167,7 +207,9 @@
 			"ordinal": 205,
 			"name": "Windows native desktop cohorts require exact native completion and mandatory evidence",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-native-desktop.cjs"],
+			"args": [
+				"tools/test/test-windows-native-desktop.cjs"
+			],
 			"repro": "npm run test:windows-native-desktop"
 		},
 		{
@@ -175,7 +217,9 @@
 			"ordinal": 212,
 			"name": "openSUSE CI package installs use the coherent origin instead of a redirecting mirror",
 			"cmd": "node",
-			"args": ["tools/test/test-opensuse-ci-origin.cjs"],
+			"args": [
+				"tools/test/test-opensuse-ci-origin.cjs"
+			],
 			"repro": "node tools/test/test-opensuse-ci-origin.cjs"
 		},
 		{
@@ -183,7 +227,9 @@
 			"ordinal": 214,
 			"name": "CI pipeline loader refuses every missing lookup and unreadable layout (fixture self-test)",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-pipeline.cjs"],
+			"args": [
+				"tools/test/test-ci-pipeline.cjs"
+			],
 			"repro": "npm run test:ci-pipeline"
 		},
 		{
@@ -191,7 +237,9 @@
 			"ordinal": 215,
 			"name": "Paired lease silence receiving retains exact native case and child statuses",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-lease-silence-xctest-evidence.cjs"],
+			"args": [
+				"tools/test/test-lease-silence-xctest-evidence.cjs"
+			],
 			"repro": "npm run test:lease-silence-xctest-evidence"
 		},
 		{
@@ -199,7 +247,9 @@
 			"ordinal": 216,
 			"name": "Full default CI source admission preserves mandatory gates and bounded diagnostic policy",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-full-default.cjs"],
+			"args": [
+				"tools/test/test-ci-full-default.cjs"
+			],
 			"repro": "node tools/test/test-ci-full-default.cjs"
 		},
 		{
@@ -207,7 +257,9 @@
 			"ordinal": 217,
 			"name": "CI pipeline wiring (one root, plan outputs, lane callers, secrets and permissions, no skippable job or gate step, release preflight before any side effect)",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-pipeline-wiring.cjs"],
+			"args": [
+				"tools/test/test-ci-pipeline-wiring.cjs"
+			],
 			"repro": "npm run test:ci-pipeline-wiring"
 		},
 		{
@@ -215,7 +267,9 @@
 			"ordinal": 218,
 			"name": "CI release re-runs (plan never republishes a tagged commit and bumps from every subject; the preflight resumes a half-published release or stops; the release and its feed publish what was gated)",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-release-reruns.cjs"],
+			"args": [
+				"tools/test/test-ci-release-reruns.cjs"
+			],
 			"repro": "npm run test:ci-release-reruns"
 		},
 		{
@@ -223,7 +277,9 @@
 			"ordinal": 221,
 			"name": "Linux native network runtime is registered and refuses omitted receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-network-runtime-registration.cjs"],
+			"args": [
+				"tools/test/test-linux-network-runtime-registration.cjs"
+			],
 			"repro": "npm run test:linux-network-runtime-registration"
 		},
 		{
@@ -231,7 +287,9 @@
 			"ordinal": 223,
 			"name": "Managed native HTTP CI admits authenticated tools and complete source-bound receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-managed-http-ci-registration.cjs"],
+			"args": [
+				"tools/test/test-linux-managed-http-ci-registration.cjs"
+			],
 			"repro": "npm run test:linux-managed-http-ci-registration"
 		},
 		{
@@ -239,7 +297,9 @@
 			"ordinal": 225,
 			"name": "test:linux-updater-temp-registration",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-updater-temp-registration.cjs"],
+			"args": [
+				"tools/test/test-linux-updater-temp-registration.cjs"
+			],
 			"repro": "npm run test:linux-updater-temp-registration"
 		},
 		{
@@ -247,7 +307,9 @@
 			"ordinal": 227,
 			"name": "test:linux-updater-archive-registration",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-updater-archive-registration.cjs"],
+			"args": [
+				"tools/test/test-linux-updater-archive-registration.cjs"
+			],
 			"repro": "npm run test:linux-updater-archive-registration"
 		},
 		{
@@ -255,7 +317,9 @@
 			"ordinal": 337,
 			"name": "Native HTTP clock evidence retains source and command receiving boundaries",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-native-http-clock-evidence.cjs"],
+			"args": [
+				"tools/test/test-native-http-clock-evidence.cjs"
+			],
 			"repro": "npm run test:native-http-clock-evidence"
 		},
 		{
@@ -263,16 +327,22 @@
 			"ordinal": 344,
 			"name": "Darwin receiver controlled refusal contracts; actual Darwin remains unexecuted",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-release-stage-native-receiving.cjs"],
+			"args": [
+				"tools/test/test-macos-release-stage-native-receiving.cjs"
+			],
 			"repro": "npm run test:macos-release-stage-native-receiving-controls",
-			"platforms": ["linux"]
+			"platforms": [
+				"linux"
+			]
 		},
 		{
 			"id": "js-0438",
 			"ordinal": 421,
 			"name": "Linux E2E matrix rows keep every former harness once and every row required by the verdict",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-e2e-shards.cjs"],
+			"args": [
+				"tools/test/test-linux-e2e-shards.cjs"
+			],
 			"repro": "npm run test:linux-e2e-shards"
 		},
 		{
@@ -280,7 +350,9 @@
 			"ordinal": 423,
 			"name": "Managed Ollama receiving admits only this commit and run clean build from its parallel build cell",
 			"cmd": "node",
-			"args": ["tools/test/test-managed-ollama-handoff.cjs"],
+			"args": [
+				"tools/test/test-managed-ollama-handoff.cjs"
+			],
 			"repro": "npm run test:managed-ollama-handoff"
 		},
 		{
@@ -288,7 +360,9 @@
 			"ordinal": 550,
 			"name": "macOS SwiftPM build cache scope (only the Intel XCTest cell restores a build tree, by an exact key)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-swiftpm-cache-scope.cjs"],
+			"args": [
+				"tools/test/test-macos-swiftpm-cache-scope.cjs"
+			],
 			"repro": "npm run test:macos-swiftpm-cache-scope"
 		},
 		{
@@ -296,7 +370,9 @@
 			"ordinal": 613,
 			"name": "the Linux Build job caches the flatpak-builder state directory the Flatpak packager uses",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-flatpak-module-cache.cjs"],
+			"args": [
+				"tools/test/test-linux-flatpak-module-cache.cjs"
+			],
 			"repro": "npm run test:linux-flatpak-module-cache"
 		},
 		{
@@ -304,7 +380,9 @@
 			"ordinal": 621,
 			"name": "a keyboard-source refusal after an unanswered com.apple.tsm.uiserver message is named tsm_uiserver_unanswered",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-tsm-refusal.cjs"],
+			"args": [
+				"tools/test/test-macos-tsm-refusal.cjs"
+			],
 			"repro": "npm run test:macos-tsm-refusal"
 		},
 		{
@@ -312,7 +390,9 @@
 			"ordinal": 660,
 			"name": "a managed phase worker keeps its published closure status under a late owner TERM",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-managed-phase-late-term.cjs"],
+			"args": [
+				"tools/test/test-linux-managed-phase-late-term.cjs"
+			],
 			"repro": "npm run test:linux-managed-phase-late-term"
 		},
 		{
@@ -320,7 +400,9 @@
 			"ordinal": 678,
 			"name": "the macOS TIS current-source cache probe stays a manual workflow on the hosted images of the refusals, runs every run-loop mode the probe accepts in its own process, uploads its evidence on failure and is run by no other workflow",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-tis-cache-probe.cjs"],
+			"args": [
+				"tools/test/test-macos-tis-cache-probe.cjs"
+			],
 			"repro": "npm run test:macos-tis-cache-probe"
 		},
 		{
@@ -328,7 +410,9 @@
 			"ordinal": 688,
 			"name": "deleting the unsigned stable Windows exception is one step that refuses unsigned stable receipts and still publishes signed releases",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-stable-signing-retirement.cjs"],
+			"args": [
+				"tools/test/test-windows-stable-signing-retirement.cjs"
+			],
 			"repro": "node tools/test/test-windows-stable-signing-retirement.cjs"
 		}
 	]

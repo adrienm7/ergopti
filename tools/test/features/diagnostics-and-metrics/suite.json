@@ -7,7 +7,9 @@
 			"ordinal": 10,
 			"name": "Windows bounded hook trace core retains exact ownership and loss receipts",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/run-windows-hook-trace-core.cjs"],
+			"args": [
+				"tools/test/run-windows-hook-trace-core.cjs"
+			],
 			"repro": "npm run test:windows-hook-trace-core"
 		},
 		{
@@ -15,7 +17,9 @@
 			"ordinal": 11,
 			"name": "Windows native callback trace reader refuses missing or malformed observations",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/diagnostics/test_windows_group7_trace.cjs"],
+			"args": [
+				"tools/diagnostics/test_windows_group7_trace.cjs"
+			],
 			"repro": "npm run test:windows-hook-trace-protocol"
 		},
 		{
@@ -23,7 +27,9 @@
 			"ordinal": 12,
 			"name": "Windows hook tracing remains opt-in, isolated and bound to native source inputs",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-hook-trace-source.cjs"],
+			"args": [
+				"tools/test/test-windows-hook-trace-source.cjs"
+			],
 			"repro": "npm run test:windows-hook-trace-source"
 		},
 		{
@@ -31,7 +37,9 @@
 			"ordinal": 53,
 			"name": "fast repeating timers are inventoried (no silent poller)",
 			"cmd": "node",
-			"args": ["tools/test/test-fast-timer-inventory.cjs"],
+			"args": [
+				"tools/test/test-fast-timer-inventory.cjs"
+			],
 			"repro": "node tools/test/test-fast-timer-inventory.cjs"
 		},
 		{
@@ -39,7 +47,9 @@
 			"ordinal": 54,
 			"name": "metrics categories are id-keyed (colours survive a language switch)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-category-ids.cjs"],
+			"args": [
+				"tools/test/test-metrics-category-ids.cjs"
+			],
 			"repro": "node tools/test/test-metrics-category-ids.cjs"
 		},
 		{
@@ -47,7 +57,9 @@
 			"ordinal": 55,
 			"name": "metrics apps revision-aware publication ordering",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-apps-publication-order.cjs"],
+			"args": [
+				"tools/test/test-metrics-apps-publication-order.cjs"
+			],
 			"repro": "npm run test:metrics-apps-publication-order"
 		},
 		{
@@ -55,7 +67,9 @@
 			"ordinal": 56,
 			"name": "metrics filter projection caches and native invalidation",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-filter-cache.cjs"],
+			"args": [
+				"tools/test/test-metrics-filter-cache.cjs"
+			],
 			"repro": "npm run test:metrics-filter-cache"
 		},
 		{
@@ -63,7 +77,9 @@
 			"ordinal": 58,
 			"name": "typing metrics mailbox ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-mailbox-ownership.cjs"],
+			"args": [
+				"tools/test/test-typing-metrics-mailbox-ownership.cjs"
+			],
 			"repro": "npm run test:typing-metrics-mailbox"
 		},
 		{
@@ -71,7 +87,9 @@
 			"ordinal": 59,
 			"name": "typing metrics revision-aware publication ordering",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-publication-ordering.cjs"],
+			"args": [
+				"tools/test/test-typing-metrics-publication-ordering.cjs"
+			],
 			"repro": "npm run test:typing-metrics-publication-order"
 		},
 		{
@@ -79,7 +97,9 @@
 			"ordinal": 60,
 			"name": "typing metrics range selection supersession",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-range-supersession.cjs"],
+			"args": [
+				"tools/test/test-typing-metrics-range-supersession.cjs"
+			],
 			"repro": "npm run test:typing-metrics-range-supersession"
 		},
 		{
@@ -87,7 +107,9 @@
 			"ordinal": 61,
 			"name": "typing metrics reset transaction ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-reset-transaction.cjs"],
+			"args": [
+				"tools/test/test-typing-metrics-reset-transaction.cjs"
+			],
 			"repro": "npm run test:typing-metrics-reset"
 		},
 		{
@@ -95,7 +117,9 @@
 			"ordinal": 102,
 			"name": "WPM divisor single source (Lua drivers use the shared constant; WebView copies frozen at 5)",
 			"cmd": "node",
-			"args": ["tools/test/test-wpm-chars-per-word-single-source.cjs"],
+			"args": [
+				"tools/test/test-wpm-chars-per-word-single-source.cjs"
+			],
 			"repro": "node tools/test/test-wpm-chars-per-word-single-source.cjs"
 		},
 		{
@@ -103,7 +127,9 @@
 			"ordinal": 117,
 			"name": "the apps metrics window keeps its state across the Linux poll",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-apps-linux-poll.cjs"],
+			"args": [
+				"tools/test/test-metrics-apps-linux-poll.cjs"
+			],
 			"repro": "node tools/test/test-metrics-apps-linux-poll.cjs"
 		},
 		{
@@ -111,7 +137,9 @@
 			"ordinal": 148,
 			"name": "unified reporter parses TAP + Lua output (report.cjs)",
 			"cmd": "node",
-			"args": ["tools/test/test-report.cjs"],
+			"args": [
+				"tools/test/test-report.cjs"
+			],
 			"repro": "node tools/test/test-report.cjs"
 		},
 		{
@@ -119,7 +147,9 @@
 			"ordinal": 163,
 			"name": "diagnostic snapshot fields, vectors and boot emission agree across the three drivers",
 			"cmd": "node",
-			"args": ["tools/test/test-diagnostic-snapshot-parity.cjs"],
+			"args": [
+				"tools/test/test-diagnostic-snapshot-parity.cjs"
+			],
 			"repro": "npm run test:diagnostic-snapshot-parity"
 		},
 		{
@@ -127,7 +157,9 @@
 			"ordinal": 174,
 			"name": "diagnostic UI integrity (macOS + Windows healthcheck render path)",
 			"cmd": "node",
-			"args": ["tools/test/test-diagnostic-ui-integrity.cjs"],
+			"args": [
+				"tools/test/test-diagnostic-ui-integrity.cjs"
+			],
 			"repro": "node tools/test/test-diagnostic-ui-integrity.cjs"
 		},
 		{
@@ -135,7 +167,9 @@
 			"ordinal": 175,
 			"name": "GitHub issue link builder replays its vectors (bounded, UTF-8 percent-encoded prefill)",
 			"cmd": "node",
-			"args": ["tools/test/test-issue-link-vectors.cjs"],
+			"args": [
+				"tools/test/test-issue-link-vectors.cjs"
+			],
 			"repro": "node tools/test/test-issue-link-vectors.cjs"
 		},
 		{
@@ -143,7 +177,9 @@
 			"ordinal": 176,
 			"name": "diagnostics page redactor replays the Lua and AHK redaction vectors",
 			"cmd": "node",
-			"args": ["tools/test/test-diagnostics-redaction-vectors.cjs"],
+			"args": [
+				"tools/test/test-diagnostics-redaction-vectors.cjs"
+			],
 			"repro": "node tools/test/test-diagnostics-redaction-vectors.cjs"
 		},
 		{
@@ -151,7 +187,9 @@
 			"ordinal": 177,
 			"name": "diagnostics page model renders, summarises and exports the v2 schema on every driver, in 21 locales",
 			"cmd": "node",
-			"args": ["tools/test/test-healthcheck-model.cjs"],
+			"args": [
+				"tools/test/test-healthcheck-model.cjs"
+			],
 			"repro": "node tools/test/test-healthcheck-model.cjs"
 		},
 		{
@@ -159,7 +197,9 @@
 			"ordinal": 178,
 			"name": "diagnostics page behaviour (ready, preview of what is shared, buttons by id, details, probes, report mode)",
 			"cmd": "node",
-			"args": ["tools/test/test-healthcheck-page.cjs"],
+			"args": [
+				"tools/test/test-healthcheck-page.cjs"
+			],
 			"repro": "node tools/test/test-healthcheck-page.cjs"
 		},
 		{
@@ -167,7 +207,9 @@
 			"ordinal": 179,
 			"name": "error window page behaviour (ready, report shown as sent, crash notice, buttons by name, folds, results, 21 locales)",
 			"cmd": "node",
-			"args": ["tools/test/test-error-dialog-page.cjs"],
+			"args": [
+				"tools/test/test-error-dialog-page.cjs"
+			],
 			"repro": "npm run test:error-dialog-page"
 		},
 		{
@@ -175,7 +217,9 @@
 			"ordinal": 182,
 			"name": "GitHub issue forms declare every field the app prefills, and a worst-case prefill fits the URL budget",
 			"cmd": "node",
-			"args": ["tools/test/test-issue-templates.cjs"],
+			"args": [
+				"tools/test/test-issue-templates.cjs"
+			],
 			"repro": "node tools/test/test-issue-templates.cjs"
 		},
 		{
@@ -183,7 +227,9 @@
 			"ordinal": 209,
 			"name": "Linux metrics polling follows native and document visibility lifecycles",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-metrics-webview-lifecycle.cjs"],
+			"args": [
+				"tools/test/test-linux-metrics-webview-lifecycle.cjs"
+			],
 			"repro": "npm run test:linux-metrics-webview-lifecycle"
 		},
 		{
@@ -191,7 +237,9 @@
 			"ordinal": 232,
 			"name": "the preview bubble is rendered from the shared masking corpus (ratchet: which drivers carry it)",
 			"cmd": "node",
-			"args": ["tools/test/test-preview-masking-cross-driver.cjs"],
+			"args": [
+				"tools/test/test-preview-masking-cross-driver.cjs"
+			],
 			"repro": "node tools/test/test-preview-masking-cross-driver.cjs"
 		},
 		{
@@ -199,7 +247,9 @@
 			"ordinal": 235,
 			"name": "metrics privacy defaults single-sourced (one id per filter; no driver keeps a hardcoded copy)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-privacy-single-source.cjs"],
+			"args": [
+				"tools/test/test-metrics-privacy-single-source.cjs"
+			],
 			"repro": "node tools/test/test-metrics-privacy-single-source.cjs"
 		},
 		{
@@ -207,7 +257,9 @@
 			"ordinal": 236,
 			"name": "every log/persist sink that can carry a hotstring trigger is redacted or judged (derived list, not a written one)",
 			"cmd": "node",
-			"args": ["tools/test/test-personal-info-log-sinks-are-judged.cjs"],
+			"args": [
+				"tools/test/test-personal-info-log-sinks-are-judged.cjs"
+			],
 			"repro": "node tools/test/test-personal-info-log-sinks-are-judged.cjs"
 		},
 		{
@@ -215,7 +267,9 @@
 			"ordinal": 246,
 			"name": "logger scalars single-source (retention/ring/dedup/flush vs the timing registry) and closed reason/phase/tag/evidence-field enums",
 			"cmd": "node",
-			"args": ["tools/test/test-logger-scalars-single-source.cjs"],
+			"args": [
+				"tools/test/test-logger-scalars-single-source.cjs"
+			],
 			"repro": "node tools/test/test-logger-scalars-single-source.cjs"
 		},
 		{
@@ -223,7 +277,9 @@
 			"ordinal": 247,
 			"name": "logger lifecycle pairing on every driver (per file: a START has a SUCCESS, no TRACE outnumbers its DONE)",
 			"cmd": "node",
-			"args": ["tools/test/test-logger-lifecycle-pairing.cjs"],
+			"args": [
+				"tools/test/test-logger-lifecycle-pairing.cjs"
+			],
 			"repro": "npm run test:logger-lifecycle-pairing"
 		},
 		{
@@ -231,7 +287,9 @@
 			"ordinal": 248,
 			"name": "log file names single-source (only the generated app_dirs data spells a log prefix)",
 			"cmd": "node",
-			"args": ["tools/test/test-log-file-names-single-source.cjs"],
+			"args": [
+				"tools/test/test-log-file-names-single-source.cjs"
+			],
 			"repro": "npm run test:log-file-names-single-source"
 		},
 		{
@@ -239,7 +297,9 @@
 			"ordinal": 267,
 			"name": "keystats walker constants single source (bucket edges and caps: shared helpers vs both walkers)",
 			"cmd": "node",
-			"args": ["tools/test/test-walker-constants-single-source.cjs"],
+			"args": [
+				"tools/test/test-walker-constants-single-source.cjs"
+			],
 			"repro": "node tools/test/test-walker-constants-single-source.cjs"
 		},
 		{
@@ -247,7 +307,9 @@
 			"ordinal": 269,
 			"name": "HotPath segment inventory (every measured hot path declared with what it covers)",
 			"cmd": "node",
-			"args": ["tools/test/test-hotpath-segments-declared.cjs"],
+			"args": [
+				"tools/test/test-hotpath-segments-declared.cjs"
+			],
 			"repro": "node tools/test/test-hotpath-segments-declared.cjs"
 		},
 		{
@@ -255,7 +317,9 @@
 			"ordinal": 302,
 			"name": "metrics heatmap translation coverage",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-heatmap-translation.cjs"],
+			"args": [
+				"tools/test/test-metrics-heatmap-translation.cjs"
+			],
 			"repro": "node tools/test/test-metrics-heatmap-translation.cjs"
 		},
 		{
@@ -263,7 +327,9 @@
 			"ordinal": 303,
 			"name": "metrics rebuild banner (partial snapshots are labelled)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-rebuild-banner.cjs"],
+			"args": [
+				"tools/test/test-metrics-rebuild-banner.cjs"
+			],
 			"repro": "npm run test:metrics-rebuild-banner"
 		},
 		{
@@ -271,7 +337,9 @@
 			"ordinal": 304,
 			"name": "metrics freshness banner (cached snapshots carry their date)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-freshness-banner.cjs"],
+			"args": [
+				"tools/test/test-metrics-freshness-banner.cjs"
+			],
 			"repro": "npm run test:metrics-freshness-banner"
 		},
 		{
@@ -279,7 +347,9 @@
 			"ordinal": 348,
 			"name": "metrics menu: the two dashboard rows start with the same word and carry no verb in the 21 locales",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-open-rows-wording.cjs"],
+			"args": [
+				"tools/test/test-metrics-open-rows-wording.cjs"
+			],
 			"repro": "npm run test:metrics-open-rows-wording"
 		},
 		{
@@ -287,7 +357,9 @@
 			"ordinal": 349,
 			"name": "report button is white on blue with enough contrast in both appearances (diagnostics and error windows)",
 			"cmd": "node",
-			"args": ["tools/test/test-report-button-contrast.cjs"],
+			"args": [
+				"tools/test/test-report-button-contrast.cjs"
+			],
 			"repro": "npm run test:report-button-contrast"
 		},
 		{
@@ -295,7 +367,9 @@
 			"ordinal": 393,
 			"name": "metrics manifest payload contract (reader vocabulary reaches real consumers)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-manifest-contract.cjs"],
+			"args": [
+				"tools/test/test-metrics-manifest-contract.cjs"
+			],
 			"repro": "node tools/test/test-metrics-manifest-contract.cjs"
 		},
 		{
@@ -303,7 +377,9 @@
 			"ordinal": 394,
 			"name": "typing-speed source toggles (net expansion gain and filter semantics)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-speed-source-filters.cjs"],
+			"args": [
+				"tools/test/test-metrics-speed-source-filters.cjs"
+			],
 			"repro": "node tools/test/test-metrics-speed-source-filters.cjs"
 		},
 		{
@@ -311,7 +387,9 @@
 			"ordinal": 395,
 			"name": "Linux metrics SQLite bridge (persistent manifest + selected-range refresh)",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-metrics-sqlite-bridge.cjs"],
+			"args": [
+				"tools/test/test-linux-metrics-sqlite-bridge.cjs"
+			],
 			"repro": "node tools/test/test-linux-metrics-sqlite-bridge.cjs"
 		},
 		{
@@ -319,7 +397,9 @@
 			"ordinal": 396,
 			"name": "Windows metrics range bridge (native selected date/app refresh)",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-metrics-range-bridge.cjs"],
+			"args": [
+				"tools/test/test-windows-metrics-range-bridge.cjs"
+			],
 			"repro": "node tools/test/test-windows-metrics-range-bridge.cjs"
 		},
 		{
@@ -327,7 +407,9 @@
 			"ordinal": 403,
 			"name": "pinned AHK timing copies match the shared timing registry",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-timings-single-source.cjs"],
+			"args": [
+				"tools/test/test-keystats-timings-single-source.cjs"
+			],
 			"repro": "node tools/test/test-keystats-timings-single-source.cjs"
 		},
 		{
@@ -335,7 +417,9 @@
 			"ordinal": 404,
 			"name": "SQLite event cursor numeric policy single source",
 			"cmd": "node",
-			"args": ["tools/test/test-sqlite-event-id-single-source.cjs"],
+			"args": [
+				"tools/test/test-sqlite-event-id-single-source.cjs"
+			],
 			"repro": "node tools/test/test-sqlite-event-id-single-source.cjs"
 		},
 		{
@@ -343,7 +427,9 @@
 			"ordinal": 406,
 			"name": "WPM readout constants single source (every canon key read by a driver, none restated)",
 			"cmd": "node",
-			"args": ["tools/test/test-wpm-constants-single-source.cjs"],
+			"args": [
+				"tools/test/test-wpm-constants-single-source.cjs"
+			],
 			"repro": "node tools/test/test-wpm-constants-single-source.cjs"
 		},
 		{
@@ -351,7 +437,9 @@
 			"ordinal": 407,
 			"name": "WPM strip darkening cross-driver drift (Lua model and AHK round-half-up on the canon factor; golden vectors)",
 			"cmd": "node",
-			"args": ["tools/test/test-wpm-color-normalisation-single-source.cjs"],
+			"args": [
+				"tools/test/test-wpm-color-normalisation-single-source.cjs"
+			],
 			"repro": "node tools/test/test-wpm-color-normalisation-single-source.cjs"
 		},
 		{
@@ -359,7 +447,9 @@
 			"ordinal": 412,
 			"name": "every dialog or notice that reports a fixable state offers its fix as an action (hardening-g)",
 			"cmd": "node",
-			"args": ["tools/test/test-hardening-g-fixable-errors-offer-an-action.cjs"],
+			"args": [
+				"tools/test/test-hardening-g-fixable-errors-offer-an-action.cjs"
+			],
 			"repro": "node tools/test/test-hardening-g-fixable-errors-offer-an-action.cjs"
 		},
 		{
@@ -367,7 +457,9 @@
 			"ordinal": 427,
 			"name": "SQL compaction retains captured markers and refuses partial projections",
 			"cmd": "node",
-			"args": ["tools/test/test-compact-data-sql.cjs"],
+			"args": [
+				"tools/test/test-compact-data-sql.cjs"
+			],
 			"repro": "npm run test:compact-data-sql"
 		},
 		{
@@ -375,7 +467,9 @@
 			"ordinal": 428,
 			"name": "SQL compaction wrapper receives native duration and exact failed-child diagnostics",
 			"cmd": "node",
-			"args": ["tools/test/test-compact-data-sql-protocol.cjs"],
+			"args": [
+				"tools/test/test-compact-data-sql-protocol.cjs"
+			],
 			"repro": "npm run test:compact-data-sql-protocol"
 		},
 		{
@@ -383,7 +477,9 @@
 			"ordinal": 443,
 			"name": "metrics pause and session reset: one declaration, one meaning and one set of sequences on all three drivers",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-collection-controls.cjs"],
+			"args": [
+				"tools/test/test-metrics-collection-controls.cjs"
+			],
 			"repro": "npm run test:metrics-collection-controls"
 		},
 		{
@@ -391,7 +487,9 @@
 			"ordinal": 457,
 			"name": "keystats SQL census extractor counts concatenated statements once and groups CLI and in-process spellings by shape",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-sql-census.cjs"],
+			"args": [
+				"tools/test/test-keystats-sql-census.cjs"
+			],
 			"repro": "node tools/test/test-keystats-sql-census.cjs"
 		},
 		{
@@ -399,7 +497,9 @@
 			"ordinal": 458,
 			"name": "keystats named-query catalogue returns the legacy rows on a realistic fixture in both dialects and its compiled outputs are current",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-query-catalogue.cjs"],
+			"args": [
+				"tools/test/test-keystats-query-catalogue.cjs"
+			],
 			"repro": "node tools/test/test-keystats-query-catalogue.cjs"
 		},
 		{
@@ -407,7 +507,9 @@
 			"ordinal": 477,
 			"name": "no keystats statement is spelled by hand in both Lua drivers",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-sql-shared-spelling.cjs"],
+			"args": [
+				"tools/test/test-keystats-sql-shared-spelling.cjs"
+			],
 			"repro": "npm run test:keystats-sql-shared-spelling"
 		},
 		{
@@ -415,7 +517,9 @@
 			"ordinal": 479,
 			"name": "keystats write statements of the catalogue leave the rows the legacy driver SQL left and render to the shared vectors",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-write-catalogue.cjs"],
+			"args": [
+				"tools/test/test-keystats-write-catalogue.cjs"
+			],
 			"repro": "npm run test:keystats-write-catalogue"
 		},
 		{
@@ -423,7 +527,9 @@
 			"ordinal": 577,
 			"name": "legacy folder names (only the one-time migration spells a data folder of the builds before the single folder name)",
 			"cmd": "node",
-			"args": ["tools/test/test-legacy-folder-names.cjs"],
+			"args": [
+				"tools/test/test-legacy-folder-names.cjs"
+			],
 			"repro": "npm run test:legacy-folder-names"
 		},
 		{
@@ -431,7 +537,9 @@
 			"ordinal": 737,
 			"name": "macOS default configuration folder (~/.config/ergopti declared once, generated outputs current, Windows and Linux unchanged)",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-config-folder.cjs"],
+			"args": [
+				"tools/test/test-macos-config-folder.cjs"
+			],
 			"repro": "npm run test:macos-config-folder"
 		},
 		{
@@ -439,7 +547,9 @@
 			"ordinal": 738,
 			"name": "application filter matches canonically equivalent Unicode names",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-app-unicode-search.cjs"],
+			"args": [
+				"tools/test/test-metrics-app-unicode-search.cjs"
+			],
 			"repro": "node tools/test/test-metrics-app-unicode-search.cjs"
 		},
 		{
@@ -447,7 +557,9 @@
 			"ordinal": 739,
 			"name": "typing metrics fallback badges preserve Unicode initials",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-app-fallback-icon-unicode.cjs"],
+			"args": [
+				"tools/test/test-metrics-app-fallback-icon-unicode.cjs"
+			],
 			"repro": "node tools/test/test-metrics-app-fallback-icon-unicode.cjs"
 		},
 		{
@@ -455,7 +567,9 @@
 			"ordinal": 740,
 			"name": "typing metrics partial live slots preserve calendar and selected-range ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-partial-live.cjs"],
+			"args": [
+				"tools/test/test-typing-metrics-partial-live.cjs"
+			],
 			"repro": "node tools/test/test-typing-metrics-partial-live.cjs"
 		},
 		{
@@ -463,7 +577,9 @@
 			"ordinal": 741,
 			"name": "Windows crash workers publish only complete reports after a refused write",
 			"cmd": "node",
-			"args": ["tools/test/test-crash-worker-partial-write.cjs"],
+			"args": [
+				"tools/test/test-crash-worker-partial-write.cjs"
+			],
 			"repro": "node tools/test/test-crash-worker-partial-write.cjs"
 		},
 		{
@@ -471,7 +587,9 @@
 			"ordinal": 742,
 			"name": "metrics heatmap names its special keys from the key name table in every locale",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-key-names.cjs"],
+			"args": [
+				"tools/test/test-metrics-key-names.cjs"
+			],
 			"repro": "node tools/test/test-metrics-key-names.cjs"
 		},
 		{
@@ -479,7 +597,9 @@
 			"ordinal": 743,
 			"name": "dashboard export and purge: a tombstone purges every device in any replay order and the page answers only its own request",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-maintenance.cjs"],
+			"args": [
+				"tools/test/test-metrics-maintenance.cjs"
+			],
 			"repro": "node tools/test/test-metrics-maintenance.cjs"
 		},
 		{
@@ -487,7 +607,9 @@
 			"ordinal": 744,
 			"name": "trigger ROI lowercase projection replays its qualified native Windows profile and rejects changed receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-roi-case.cjs"],
+			"args": [
+				"tools/test/test-keystats-roi-case.cjs"
+			],
 			"repro": "node tools/test/test-keystats-roi-case.cjs"
 		},
 		{
@@ -495,16 +617,22 @@
 			"ordinal": 745,
 			"name": "Windows diagnostic worker commits its archive while the host reads its progress",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-diagnostic-progress-reader.cjs"],
+			"args": [
+				"tools/test/test-windows-diagnostic-progress-reader.cjs"
+			],
 			"repro": "node tools/test/test-windows-diagnostic-progress-reader.cjs",
-			"platforms": ["win32"]
+			"platforms": [
+				"win32"
+			]
 		},
 		{
 			"id": "js-0546",
 			"ordinal": 746,
 			"name": "typing dashboard cards each say what they count (help text, WCAG 3.3.5)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-cards-explained.cjs"],
+			"args": [
+				"tools/test/test-metrics-cards-explained.cjs"
+			],
 			"repro": "npm run test:metrics-cards-explained"
 		},
 		{
@@ -512,7 +640,9 @@
 			"ordinal": 747,
 			"name": "metrics pages format every number in the interface language (MET-07)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-number-locale.cjs"],
+			"args": [
+				"tools/test/test-metrics-number-locale.cjs"
+			],
 			"repro": "npm run test:metrics-number-locale"
 		},
 		{
@@ -520,7 +650,9 @@
 			"ordinal": 748,
 			"name": "metrics dashboards show their empty, error and value states (MET-13, MET-14, MET-16)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-view-states.cjs"],
+			"args": [
+				"tools/test/test-metrics-view-states.cjs"
+			],
 			"repro": "npm run test:metrics-view-states"
 		},
 		{
@@ -528,7 +660,9 @@
 			"ordinal": 749,
 			"name": "log export archive: generated data, every scrub rule exercised, field report scrubber agrees",
 			"cmd": "node",
-			"args": ["tools/test/test-log-export-contract.cjs"],
+			"args": [
+				"tools/test/test-log-export-contract.cjs"
+			],
 			"repro": "npm run test:log-export-contract"
 		}
 	]

@@ -85,6 +85,7 @@
 		"test:config-template-shared": "node ./tools/test/test-config-template-shared.cjs",
 		"test:magic-key-rules": "node ./tools/test/test-magic-key-rules.cjs",
 		"test:cascade-arrow-bounds": "node ./tools/test/test-cascade-arrow-bounds.cjs",
+		"test:hotstring-template-vectors": "node ./tools/test/test-hotstring-template-vectors.cjs",
 		"test:locale-order": "node ./tools/test/test-locale-order-single-source.cjs",
 		"test:model-hw-calc": "uv run python static/ergopti_plus/macos/ai/data/test_generate_models_calc.py",
 		"test:ahk-native-settle-bound": "node ./tools/test/test-ahk-native-settle-bound.cjs",
