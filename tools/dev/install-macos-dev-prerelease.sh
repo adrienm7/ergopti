@@ -50,11 +50,12 @@ work="$(mktemp -d "${TMPDIR:-/tmp}/ergopti-dev-prerelease.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
 # The newest dev prerelease tag (vX.Y.Z-dev.N, and v0.0.0-dev.N before
-# 2026-11-08), and its two macOS assets. The counter runs across both cores,
-# so the newest tag is the one with the highest N.
+# 2026-11-08), and its two macOS assets. The counter restarts at dev.1 with each
+# new core, so the newest tag is the highest core, then the highest N.
 tags="$(git ls-remote --tags --refs "$REMOTE.git" 'v*-dev.*')" || fail "GitHub's tags could not be read."
 tag="$(printf '%s\n' "$tags" | sed -n 's|.*refs/tags/\(v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*-dev\.[0-9][0-9]*\)$|\1|p' \
-	| awk -F'-dev[.]' '{ print $2, $0 }' | sort -n | tail -n 1 | cut -d' ' -f2)"
+	| awk '{ t = $0; sub(/^v/, "", t); split(t, a, /[.-]/); print a[1], a[2], a[3], a[5], $0 }' \
+		| sort -n -k1,1 -k2,2 -k3,3 -k4,4 | tail -n 1 | cut -d' ' -f5)"
 [ -n "$tag" ] || fail "no dev prerelease is published."
 publication_url="$REMOTE/releases/download/$tag/macos-publication.json"
 archive_url="$REMOTE/releases/download/$tag/$ARCHIVE"

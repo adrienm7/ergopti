@@ -642,7 +642,8 @@ align_field_run_spec_with_prerelease() {
 	remote="$(git -C "${REPO_ROOT}" remote get-url origin 2>/dev/null)" || return 0
 	tag="$(git ls-remote --tags --refs "${remote}" 'v*-dev.*' 2>/dev/null \
 		| sed -n 's|.*refs/tags/\(v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*-dev\.[0-9][0-9]*\)$|\1|p' \
-		| awk -F'-dev[.]' '{ print $2, $0 }' | sort -n | tail -n 1 | cut -d' ' -f2)"
+		| awk '{ t = $0; sub(/^v/, "", t); split(t, a, /[.-]/); print a[1], a[2], a[3], a[5], $0 }' \
+		| sort -n -k1,1 -k2,2 -k3,3 -k4,4 | tail -n 1 | cut -d' ' -f5)"
 	[ -n "${tag}" ] || { log "WARNING: no dev prerelease tag found; the clone's field_run.json is used as is."; return 0; }
 	if ! git -C "${REPO_ROOT}" rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
 		git -C "${REPO_ROOT}" fetch -q --depth 1 origin tag "${tag}" 2>/dev/null \
