@@ -402,9 +402,9 @@ let contextReplayed = 0;
 	);
 	for (const [what, spoil] of [
 		['an unknown magic table', (d) => (d.layers[0].keys.Quote = { magic: 'none' })],
-		['an unused magic table', (d) => d.magic.push({ id: 'other', rules: [] })],
 		['a context of three characters', (d) => (d.magic[0].rules[0].after = 'the')],
-		['an output of two characters', (d) => (d.magic[0].rules[0].types = 'de')],
+		['an output longer than a text', (d) => (d.magic[0].rules[0].types = 'a'.repeat(9))],
+		['an output without a character', (d) => (d.magic[0].rules[0].types = '')],
 		['a context twice', (d) => d.magic[0].rules.push({ after: 'e', types: 'f' })],
 		['a repeat three places back', (d) => (d.layers[0].keys.IntlBackslash = { repeat: 3 })]
 	]) {
@@ -416,6 +416,18 @@ let contextReplayed = 0;
 			`the source validator accepts ${what}`
 		);
 	}
+	// A table is independent of the keys that name it, and a rule types a text.
+	const spare = clone(doc);
+	spare.magic.push({ id: 'spare', rules: [{ after: 'a', types: 'bc' }], fallback: 'de' });
+	assert.doesNotThrow(
+		() => Source.validate(spare),
+		'a table no key names, with rules typing a text, is a valid source'
+	);
+	assert.deepEqual(
+		Object.keys(Source.compileEmulation(Source.validate(spare), { platform: 'linux' }).magic),
+		['sfb'],
+		'only the tables an emulated key names travel to the drivers'
+	);
 	checks++;
 }
 

@@ -88,11 +88,12 @@ var LAYOUT_FORMATS = (function () {
 	];
 	// Kawalyzer's replacement files (fromKawalyzerRules): the two lists of
 	// rules, the characters its key strings write for its special keys, and the
-	// longest context a magic table holds (source_model.js CONTEXT_KEYS, held
-	// equal by tools/test/test-layout-formats.cjs).
+	// longest context and longest typed text a magic table holds
+	// (source_model.js CONTEXT_KEYS, held equal by tools/test/test-layout-formats.cjs).
 	const KAWALYZER_LISTS = ['essentialCorrections', 'optionalCorrections'];
 	const KAWALYZER_KEYS = Object.freeze({ magic: '#', repeat: '$', dead: '*' });
 	const KAWALYZER_CONTEXT_MAX = 2;
+	const KAWALYZER_TYPES_MAX = 8;
 	// Why a Kawalyzer rule stays out of a magic table, each worded in every
 	// locale (layout_editor.magic.reason.<reason>).
 	const KAWALYZER_REASONS = [
@@ -2087,9 +2088,11 @@ var LAYOUT_FORMATS = (function () {
 	 * without copying its code) as the rules of one magic key's table
 	 * (docs/design/magic-and-repeat-keys.md). A rule maps when its keys are
 	 * characters typed as themselves then the magic key, and its text is those
-	 * characters then the one character the magic key types; the magic key
-	 * alone typing one character is the table's fallback. Every other rule is
-	 * returned in `unmapped` with the reason the table cannot hold it.
+	 * characters then the text the magic key types (a text of several
+	 * characters is kept, since a rule may type one; the « Clever Keys » such
+	 * as `ion` ← `i#`); the magic key alone typing a text is the table's
+	 * fallback. Every other rule is returned in `unmapped` with the reason the
+	 * table cannot hold it.
 	 * @param {string|object} input - The file's text, or its parsed JSON.
 	 * @returns {{format: string, rules: Array<{after: string, types: string}>,
 	 *   fallback: string|null, unmapped: Array<{text: string, keys: string, reason: string}>}}
@@ -2118,7 +2121,9 @@ var LAYOUT_FORMATS = (function () {
 				if (!valid) fail('format_invalid', `kawalyzer ${name}[${index}]`);
 				const reason = kawalyzerReason(rule, result);
 				const after = Array.from(rule.keys).slice(0, -1).join('');
-				const types = Array.from(rule.text).slice(-1)[0];
+				const types = Array.from(rule.text)
+					.slice(Array.from(after).length)
+					.join('');
 				if (reason) result.unmapped.push({ text: rule.text, keys: rule.keys, reason });
 				else if (after === '') result.fallback = types;
 				else result.rules.push({ after, types });
@@ -2137,7 +2142,8 @@ var LAYOUT_FORMATS = (function () {
 			before.every((key) => !Object.values(KAWALYZER_KEYS).includes(key)) &&
 			before.join('') === text.slice(0, before.length).join('');
 		if (!literal) return 'kawalyzer_not_magic';
-		if (text.length - before.length !== 1) return 'kawalyzer_long_output';
+		if (text.length === before.length) return 'kawalyzer_not_magic';
+		if (text.length - before.length > KAWALYZER_TYPES_MAX) return 'kawalyzer_long_output';
 		if (before.length > KAWALYZER_CONTEXT_MAX) return 'kawalyzer_long_context';
 		const conditioned =
 			rule.noLetterBefore === true ||
@@ -3324,6 +3330,7 @@ var LAYOUT_FORMATS = (function () {
 		fromKawalyzerRules,
 		KAWALYZER_REASONS,
 		KAWALYZER_CONTEXT_MAX,
+		KAWALYZER_TYPES_MAX,
 		FORMAT_NAMES,
 		formatNameKey,
 		detect,

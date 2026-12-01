@@ -112,6 +112,7 @@ const SFB_TABLE = {
 	fallback: ''
 };
 const magicLayout = withMagic('qwerty_magic', SFB_TABLE);
+const TYPES_MAX = JSON.parse(fs.readFileSync(MODEL_PATH, 'utf8')).context_keys.types_max;
 const read = E.layoutFromRows(magicLayout);
 check(
 	read.context === magicLayout.context && read.magic === magicLayout.magic,
@@ -123,12 +124,12 @@ check(
 );
 const refusals = {
 	'an unknown table': (l) => (l.context.IntlBackslash[0] = { magic: 'none' }),
-	'an unused table': (l) => (l.magic.other = { rules: [] }),
 	'a rule without context': (l) => (l.magic.sfb.rules[0].after = ''),
 	'a context of three characters': (l) => (l.magic.sfb.rules[0].after = 'the'),
 	'a context twice': (l) => l.magic.sfb.rules.push({ after: 'e', types: 'f' }),
-	'an output of two characters': (l) => (l.magic.sfb.rules[0].types = 'de'),
-	'a fallback of two characters': (l) => (l.magic.sfb.fallback = 'de'),
+	'an output without a character': (l) => (l.magic.sfb.rules[0].types = ''),
+	'an output longer than a text': (l) => (l.magic.sfb.rules[0].types = 'x'.repeat(TYPES_MAX + 1)),
+	'a fallback longer than a text': (l) => (l.magic.sfb.fallback = 'x'.repeat(TYPES_MAX + 1)),
 	'a level that also types its cell': (l) => (l.rows.IntlBackslash[0] = 'z'),
 	'a repeat three places back': (l) => (l.context.IntlBackslash[1] = { repeat: 3 }),
 	'an action of two kinds': (l) => (l.context.IntlBackslash[0] = { magic: 'sfb', repeat: 1 }),
@@ -138,6 +139,27 @@ const refusals = {
 		delete l.magic;
 	}
 };
+// A table is independent of the keys, and a rule or a fallback types a text.
+for (const [what, tweak] of Object.entries({
+	'a table no key names': (l) => (l.magic.other = { rules: [{ after: 'a', types: 'bc' }] }),
+	'an output of two characters': (l) => (l.magic.sfb.rules[0].types = 'de'),
+	'an output of the longest text': (l) => (l.magic.sfb.rules[0].types = 'x'.repeat(TYPES_MAX)),
+	'a fallback of two characters': (l) => (l.magic.sfb.fallback = 'de'),
+	'tables and no key': (l) => {
+		delete l.context;
+		l.rows.IntlBackslash = [null, null, null, null];
+	}
+})) {
+	const layout = copy(magicLayout);
+	tweak(layout);
+	let message = null;
+	try {
+		E.layoutFromRows(layout);
+	} catch (error) {
+		message = error.message;
+	}
+	check(message === null, `model: layoutFromRows refuses ${what}: ${message}`);
+}
 for (const [what, spoil] of Object.entries(refusals)) {
 	const layout = copy(magicLayout);
 	spoil(layout);
@@ -178,6 +200,27 @@ check(
 	near(plain.metrics.context_key_usage, 0),
 	'analysis: a layout without repeat or magic keys uses them'
 );
+// A rule that types a text is the drivers' alone: the plan moves single
+// characters to keys, so « ed » stays typed on the letters, and the rule is listed.
+{
+	const typed = withMagic('qwerty_text', {
+		rules: [{ after: 'e', types: 'dx' }],
+		fallback: 'ab'
+	});
+	const result = E.measure(typed, ed, { keyboard: 'iso' });
+	check(
+		near(result.metrics.sfb, 100) && near(result.metrics.context_key_usage, 0),
+		`analysis: a rule typing a text changed « ed » (${result.metrics.sfb} % SFB)`
+	);
+	check(
+		JSON.stringify(E.contextTextRules(typed)) ===
+			JSON.stringify([
+				{ table: 'sfb', after: 'e', types: 'dx' },
+				{ table: 'sfb', after: '', types: 'ab' }
+			]) && E.contextTextRules(magicLayout).length === 0,
+		`analysis: the text rules are ${JSON.stringify(E.contextTextRules(typed))}`
+	);
+}
 const dWays = best.typing.paths.d || [];
 check(
 	dWays.length === 1 &&
@@ -340,7 +383,8 @@ for (const label of Object.values(
 		JSON.stringify(Source.CONTEXT_KEYS) ===
 			JSON.stringify({
 				repeat_depths: model.context_keys.repeat_depths,
-				context_max: model.context_keys.context_max
+				context_max: model.context_keys.context_max,
+				types_max: model.context_keys.types_max
 			}),
 		`source: the validator's bounds ${JSON.stringify(Source.CONTEXT_KEYS)} differ from analysis_model.json's`
 	);
@@ -353,7 +397,7 @@ for (const label of Object.values(
 			JSON.stringify({
 				IntlBackslash: [{ repeat: 1 }, { repeat: 2 }, null, null],
 				Quote: [{ magic: 'sfb' }, null, null, null]
-			}) && found.magic.sfb.rules.length === 3,
+			}) && found.magic.sfb.rules.length === 4,
 		`source: the context read from context_source.toml is ${JSON.stringify(found)}`
 	);
 	const fromSource = copy(qwerty);

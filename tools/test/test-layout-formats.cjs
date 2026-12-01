@@ -1928,7 +1928,8 @@ async function checkLinks() {
 			JSON.stringify([
 				{ after: 'é', types: 'e' },
 				{ after: 's', types: 'c' },
-				{ after: 'ea', types: 'u' }
+				{ after: 'ea', types: 'u' },
+				{ after: 'm', types: 'ent' }
 			]) && read.fallback === 'à',
 		`kawalyzer: rules ${JSON.stringify(read.rules)}, fallback ${read.fallback}`
 	);
@@ -1937,11 +1938,11 @@ async function checkLinks() {
 			JSON.stringify([
 				['qu', 'kawalyzer_not_magic'],
 				["'", 'kawalyzer_not_magic'],
-				['ment', 'kawalyzer_long_output'],
 				['ais', 'kawalyzer_condition'],
 				['sh', 'kawalyzer_duplicate'],
 				['tion', 'kawalyzer_long_context'],
-				['ôt', 'kawalyzer_not_magic']
+				['ôt', 'kawalyzer_not_magic'],
+				['constitutionnellement', 'kawalyzer_long_output']
 			]),
 		`kawalyzer: unmapped ${JSON.stringify(read.unmapped)}`
 	);
@@ -1949,6 +1950,15 @@ async function checkLinks() {
 	check(
 		F.KAWALYZER_CONTEXT_MAX === Source.CONTEXT_KEYS.context_max,
 		`kawalyzer: context bound ${F.KAWALYZER_CONTEXT_MAX} is not the source's`
+	);
+	check(
+		F.KAWALYZER_TYPES_MAX === Source.CONTEXT_KEYS.types_max,
+		`kawalyzer: typed text bound ${F.KAWALYZER_TYPES_MAX} is not the source's`
+	);
+	// A « Clever Key » that types a text (ment ← m#) is a rule of the table the source accepts.
+	check(
+		plain(read.rules).every((rule) => Array.from(rule.types).length <= Source.CONTEXT_KEYS.types_max),
+		'kawalyzer: a rule types more than the source holds'
 	);
 	const refusal = (input) => {
 		try {

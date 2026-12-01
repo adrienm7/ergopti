@@ -701,18 +701,20 @@ var LAYOUT_ANALYSIS = (function () {
 	/**
 	 * Checks a layout's own repeat and magic keys (docs/design/magic-and-repeat-keys.md):
 	 * `context` maps a key to one action per level (null where the key types
-	 * its row's cell), `magic` maps a table id to its rules. A repeat key types
-	 * the character typed `repeat` places back (1: the last one, 2: the one
-	 * before it); a magic key types what its table gives for the text typed
-	 * so far: the rule whose `after` is the longest end of that text, else
-	 * its fallback (nothing when empty). Each `after` holds one to
-	 * context_keys.context_max characters, each `types` and fallback one.
+	 * its row's cell), `magic` maps a table id to its rules, independently of
+	 * the keys: a table no key names is kept, as the layout source keeps it. A
+	 * repeat key types the character typed `repeat` places back (1: the last
+	 * one, 2: the one before it); a magic key types what its table gives for
+	 * the text typed so far: the rule whose `after` is the longest end of that
+	 * text, else its fallback (nothing when empty). Each `after` holds one to
+	 * context_keys.context_max characters, each `types` and fallback a text of
+	 * one to context_keys.types_max characters (the fallback may be empty).
 	 * Kept beside the rows, so every reader of the rows reads characters only.
 	 * @param {object} layout - The layout input.
 	 * @param {number} width - Its levels per key.
 	 * @returns {boolean} Whether the layout has any repeat or magic key.
-	 * @throws {Error} On a malformed action, rule or table, an unknown or
-	 *   unused table, or a level that also types its row's cell.
+	 * @throws {Error} On a malformed action, rule or table, a key naming an
+	 *   unknown table, or a level that also types its row's cell.
 	 */
 	function checkContext(layout, width) {
 		const { context, magic } = layout;
@@ -721,14 +723,21 @@ var LAYOUT_ANALYSIS = (function () {
 			throw new Error(`layout_analysis: ${layout.id} ${what}`);
 		};
 		const isMap = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-		if (!isMap(context)) fail('context must map keys to their levels');
+		if (context !== undefined && !isMap(context)) fail('context must map keys to their levels');
 		const tables = magic === undefined ? {} : magic;
 		if (!isMap(tables)) fail('magic must map table ids to their rules');
-		const { repeat_depths: depths, context_max: longest } = data().model.context_keys;
-		const oneChar = (text) => typeof text === 'string' && isOneCodePoint(text) && !isBreak(text);
-		const used = new Set();
+		const {
+			repeat_depths: depths,
+			context_max: longest,
+			types_max: typedMax
+		} = data().model.context_keys;
+		const typedText = (text) =>
+			typeof text === 'string' &&
+			codeLength(text) >= 1 &&
+			codeLength(text) <= typedMax &&
+			!codePoints(text).some(isBreak);
 		let any = false;
-		for (const [code, row] of Object.entries(context)) {
+		for (const [code, row] of Object.entries(context === undefined ? {} : context)) {
 			if (!Array.isArray(row) || row.length !== width)
 				fail(`context.${code} is not ${width} cells`);
 			row.forEach((action, level) => {
@@ -741,7 +750,6 @@ var LAYOUT_ANALYSIS = (function () {
 				} else if (typeof action.magic === 'string') {
 					if (!Object.prototype.hasOwnProperty.call(tables, action.magic))
 						fail(`context.${code} names the unknown magic table ${action.magic}`);
-					used.add(action.magic);
 				} else fail(`context.${code} has an invalid action`);
 				const cell = layout.rows[code] ? layout.rows[code][level] : null;
 				if (cell !== null && cell !== undefined)
@@ -750,7 +758,6 @@ var LAYOUT_ANALYSIS = (function () {
 			});
 		}
 		for (const [id, table] of Object.entries(tables)) {
-			if (!used.has(id)) fail(`magic table ${id} is on no key`);
 			if (!isMap(table) || !Array.isArray(table.rules)) fail(`magic table ${id} needs its rules`);
 			const seen = new Set();
 			for (const rule of table.rules) {
@@ -760,14 +767,15 @@ var LAYOUT_ANALYSIS = (function () {
 					fail(`magic table ${id}: the context ${rule.after} is longer than ${longest} characters`);
 				if (seen.has(rule.after)) fail(`magic table ${id} has the context ${rule.after} twice`);
 				seen.add(rule.after);
-				if (!oneChar(rule.types))
-					fail(`magic table ${id}: after ${rule.after} types one character`);
+				if (!typedText(rule.types))
+					fail(`magic table ${id}: after ${rule.after} types one to ${typedMax} characters`);
 			}
-			if (table.fallback !== undefined && table.fallback !== '' && !oneChar(table.fallback))
-				fail(`magic table ${id}: its fallback is one character or nothing`);
+			if (table.fallback !== undefined && table.fallback !== '' && !typedText(table.fallback))
+				fail(`magic table ${id}: its fallback is one to ${typedMax} characters or nothing`);
 		}
-		if (!any) fail('context holds no repeat or magic key');
-		return true;
+		if (context !== undefined && !any) fail('context holds no repeat or magic key');
+		// Tables alone are kept by the source and inert here: no key types them.
+		return any;
 	}
 
 	/**
@@ -776,7 +784,8 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @param {{repeat: number}|{magic: string}} action - A context action.
 	 * @param {object} magic - The layout's magic tables.
 	 * @param {string} before - The text typed so far (its end is read).
-	 * @returns {string} One character, or '' when the key types nothing.
+	 * @returns {string} The text typed (one character for a repeat key and for
+	 *   most rules, a text for a rule that types one), or '' when the key types nothing.
 	 */
 	function contextOutput(action, magic, before) {
 		if (action.repeat !== undefined) {
@@ -1662,12 +1671,35 @@ var LAYOUT_ANALYSIS = (function () {
 				outputs = null;
 				break;
 			}
+			// Only a character is a token the plan can move to a key: a rule that
+			// types a text is typed by the drivers and left out here (textRules).
 			const table = layout.magic[action.magic];
-			for (const rule of table.rules) outputs.add(rule.types);
-			if (table.fallback) outputs.add(table.fallback);
+			for (const rule of table.rules) if (isOneCodePoint(rule.types)) outputs.add(rule.types);
+			if (table.fallback && isOneCodePoint(table.fallback)) outputs.add(table.fallback);
 		}
 		const signature = JSON.stringify([keys.map((key) => key.action), layout.magic]);
 		return { keys, magic: layout.magic, outputs, signature };
+	}
+
+	/**
+	 * The rules of a layout's magic tables that type a text of several
+	 * characters (a fallback included, as a rule after nothing). The drivers
+	 * type them; the analysis counts a magic key only where it types one
+	 * character, since a plan moves single characters to keys, so these are
+	 * listed for the editor to say they are not counted.
+	 * @param {object} layout - Library shape, or any layout input with magic.
+	 * @returns {Array<{table: string, after: string, types: string}>} `after` is
+	 *   '' for a table's fallback.
+	 */
+	function contextTextRules(layout) {
+		const out = [];
+		for (const [table, entry] of Object.entries(layout.magic || {})) {
+			for (const rule of entry.rules)
+				if (!isOneCodePoint(rule.types)) out.push({ table, after: rule.after, types: rule.types });
+			if (entry.fallback && !isOneCodePoint(entry.fallback))
+				out.push({ table, after: '', types: entry.fallback });
+		}
+		return out;
 	}
 
 	const contextTableCache = new WeakMap();
@@ -9344,6 +9376,7 @@ var LAYOUT_ANALYSIS = (function () {
 		fingeringProfile,
 		layoutFromRows,
 		contextOutput,
+		contextTextRules,
 		contextLabel,
 		levelsOf,
 		layoutFromComposerSource,

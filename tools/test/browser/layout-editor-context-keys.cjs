@@ -112,6 +112,22 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.fill('#le-magic-fallback', 'x');
 	await page.click('#le-magic-fallback-apply');
 	assert.equal(await page.inputValue('#le-magic-fallback'), 'x');
+	// A rule types a text (up to eight characters, a longer one is refused);
+	// the panel says the analysis does not count it, and the rule is removed.
+	await page.fill('#le-magic-after', 'ti');
+	await page.fill('#le-magic-types', 'x'.repeat(9));
+	await page.click('#le-magic-add');
+	assert.match(await page.textContent('#le-message'), /one to eight characters/);
+	await page.fill('#le-magic-after', 'ti');
+	await page.fill('#le-magic-types', 'ons');
+	await page.click('#le-magic-add');
+	assert.deepEqual(await rules(page), [
+		['e', 'd'],
+		['ti', 'ons']
+	]);
+	assert.match(await page.textContent('#le-magic-text-rules'), /1 rule\(s\)/);
+	await page.click('#le-magic-rules [aria-label="Remove the rule after ti"]');
+	assert.equal(await page.locator('#le-magic-text-rules').count(), 0, 'no text rule, no note');
 
 	// A Kawalyzer « Clever Keys » file replaces the rules; the rules a table
 	// cannot hold are listed with their reason.
@@ -119,19 +135,20 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.waitForSelector('#le-magic-imported');
 	assert.equal(
 		await page.textContent('#le-magic-imported p'),
-		'Rules read: 4. Left out: 7.',
-		'three rules and the fallback read'
+		'Rules read: 5. Left out: 7.',
+		'four rules and the fallback read'
 	);
 	assert.deepEqual(await rules(page), [
 		['é', 'e'],
 		['s', 'c'],
-		['ea', 'u']
+		['ea', 'u'],
+		['m', 'ent']
 	]);
 	assert.equal(await page.inputValue('#le-magic-fallback'), 'à');
 	assert.equal(await page.locator('#le-magic-skipped li').count(), 7);
 	assert.equal(
-		await page.textContent('#le-magic-skipped li:nth-child(3)'),
-		'ment (m#): the magic key would type more than one character'
+		await page.textContent('#le-magic-skipped li:nth-child(7)'),
+		'constitutionnellement (c#): the magic key would type more than eight characters'
 	);
 	// Undo takes the whole import back in one step.
 	await page.keyboard.press('Control+z');
@@ -140,7 +157,7 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	);
 	await page.keyboard.press('Control+y');
 	await page.waitForFunction(
-		() => document.querySelectorAll('#le-magic-rules [data-after]').length === 3
+		() => document.querySelectorAll('#le-magic-rules [data-after]').length === 4
 	);
 
 	// A skip-repeat key on the ISO key left of Z.
@@ -150,6 +167,36 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 	await page.click('#le-apply');
 	assert.equal(await legend(page, 'IntlBackslash'), labels.repeat_2);
 	assert.equal(await page.inputValue('#le-repeat'), '2', 'the panel shows the key it placed');
+
+	// The table is independent of its key: clearing the key leaves it, listed
+	// with its own button to remove it, and a table is created without any key.
+	await page.click('#le-board [data-code="KeyL"]');
+	assert.equal(
+		await page.isDisabled('#le-magic-tables-list [data-table="sfb"]'),
+		true,
+		'a table a key still types cannot be removed'
+	);
+	await page.selectOption('#le-kind', 'none');
+	await page.click('#le-apply');
+	await page.click('#le-board [data-code="KeyL"]');
+	await page.selectOption('#le-kind', 'magic');
+	assert.equal(
+		await page.isDisabled('#le-magic-tables-list [data-table="sfb"]'),
+		false,
+		'the table outlives its key'
+	);
+	await page.fill('#le-magic-table', 'spare');
+	await page.click('#le-magic-table-add');
+	await page.click('#le-board [data-code="KeyL"]');
+	await page.selectOption('#le-kind', 'magic');
+	assert.equal(await page.locator('#le-magic-tables-list li').count(), 2, 'a table without a key');
+	await page.click('#le-magic-tables-list [aria-label="Remove the table spare"]');
+	await page.selectOption('#le-kind', 'magic');
+	assert.equal(await page.locator('#le-magic-tables-list li').count(), 1);
+	await page.fill('#le-magic-table', 'sfb');
+	await page.click('#le-apply');
+	await page.waitForSelector('#le-magic');
+	assert.deepEqual((await rules(page)).length, 4, 'the key names the table with its rules again');
 
 	// Every control of a repeat or magic key is a 44 px target.
 	for (const code of ['IntlBackslash', 'KeyL']) {
@@ -181,7 +228,8 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 			rules: [
 				{ after: 'é', types: 'e' },
 				{ after: 's', types: 'c' },
-				{ after: 'ea', types: 'u' }
+				{ after: 'ea', types: 'u' },
+				{ after: 'm', types: 'ent' }
 			]
 		}
 	]);
@@ -197,7 +245,7 @@ async function exerciseKeyPanel(browser, origin, { open, downloaded }) {
 		);
 		await reopened.page.click('#le-board [data-code="KeyL"]');
 		assert.equal(await reopened.page.inputValue('#le-kind'), 'magic');
-		assert.equal((await rules(reopened.page)).length, 3);
+		assert.equal((await rules(reopened.page)).length, 4);
 		assert.deepEqual(reopened.errors, [], 'reopened: page errors');
 		await reopened.page.context().close();
 	} finally {

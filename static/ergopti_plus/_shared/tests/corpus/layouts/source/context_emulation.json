@@ -60,6 +60,10 @@
 					{
 						"after": "ce",
 						"types": "s"
+					},
+					{
+						"after": "ti",
+						"types": "ons"
 					}
 				],
 				"fallback": ""
@@ -127,6 +131,10 @@
 					{
 						"after": "ce",
 						"types": "s"
+					},
+					{
+						"after": "ti",
+						"types": "ons"
 					}
 				],
 				"fallback": ""
@@ -194,6 +202,10 @@
 					{
 						"after": "ce",
 						"types": "s"
+					},
+					{
+						"after": "ti",
+						"types": "ons"
 					}
 				],
 				"fallback": ""

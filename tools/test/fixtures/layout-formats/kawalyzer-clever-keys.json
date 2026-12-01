@@ -12,6 +12,7 @@
 		{ "text": "ais", "keys": "ai#", "noLetterAfter": true },
 		{ "text": "sh", "keys": "s#" },
 		{ "text": "tion", "keys": "tio#" },
-		{ "text": "ôt", "keys": "*o#" }
+		{ "text": "ôt", "keys": "*o#" },
+		{ "text": "constitutionnellement", "keys": "c#" }
 	]
 }

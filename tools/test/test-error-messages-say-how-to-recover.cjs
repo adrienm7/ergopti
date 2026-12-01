@@ -253,9 +253,17 @@ const CLASSIFIED = {
 		kind: 'rule',
 		reason: 'states the limit a rule breaks; the rule’s field is in parentheses'
 	},
-	source_magic_unused: {
+	source_magic_types: {
 		kind: 'rule',
-		reason: 'a rule table no key uses; the table is in parentheses'
+		reason: 'states the limit a rule or fallback breaks; the field is in parentheses'
+	},
+	magic_in_use: {
+		kind: 'rule',
+		reason: 'a key still types the table; says to change that key first'
+	},
+	magic_exists: {
+		kind: 'rule',
+		reason: 'a table of that name exists; asks for another name'
 	},
 	layer_base_required: { kind: 'rule', reason: 'the base layer is the one layer a layout needs' },
 	nav_action_unknown: {

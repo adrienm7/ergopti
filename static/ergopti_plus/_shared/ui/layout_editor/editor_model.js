@@ -102,7 +102,7 @@ var LayoutEditorModel = (function () {
 	function setMapping(doc, layerId, code, mapping, platform) {
 		const next = editable(doc);
 		place(next, layerId, code, mapping, platform);
-		return commit(withMagicTables(doc, next));
+		return commit(withMagicTables(next));
 	}
 
 	/** Sets or clears one cell of an editable copy, without validating it. */
@@ -124,20 +124,17 @@ var LayoutEditorModel = (function () {
 	}
 
 	/**
-	 * A magic table belongs to the keys that name it: the first magic key
-	 * naming a new table creates it empty, and the edit that changes the last
-	 * key naming a table removes it, as the format refuses a table no key types
-	 * (source_magic_unused) and a key naming a missing one. Undo brings it back.
+	 * A magic table is independent of the keys (maintainer, 2026-11-26): it
+	 * outlives the keys that name it, and is added or removed on its own
+	 * (addMagicTable, removeMagicTable). A key naming a table the layout does
+	 * not have creates it empty, as the format refuses a key naming a missing
+	 * one; nothing is ever removed here.
 	 */
-	function withMagicTables(before, next) {
-		const used = magicUsed(next);
-		const tables = (next.magic || []).filter(
-			(entry) => used.has(entry.id) || !magicUsed(before).has(entry.id)
-		);
-		for (const id of used)
+	function withMagicTables(next) {
+		const tables = (next.magic || []).slice();
+		for (const id of magicUsed(next))
 			if (!tables.some((entry) => entry.id === id)) tables.push({ id, fallback: '', rules: [] });
 		if (tables.length) next.magic = tables;
-		else delete next.magic;
 		return next;
 	}
 
@@ -171,11 +168,12 @@ var LayoutEditorModel = (function () {
 		(doc.layers || []).forEach((layer, index) => {
 			if (kind === 'modifier' && [...layer.required, ...layer.optional].includes(id))
 				found.push(`layers[${index}]`);
-			const tables = [layer.keys, ...Object.values(layer.platform_keys || {})];
+			const tables = [layer.keys, layer.ansi_keys || {}, ...Object.values(layer.platform_keys || {})];
 			for (const table of tables)
 				for (const [code, mapping] of Object.entries(table)) {
 					if (kind === 'dead_key' && mapping.dead_key === id)
 						found.push(`layers.${layer.id}.${code}`);
+					if (kind === 'magic' && mapping.magic === id) found.push(`layers.${layer.id}.${code}`);
 					if (kind === 'modifier' && (mapping.modifiers || []).includes(id))
 						found.push(`layers.${layer.id}.${code}`);
 				}
@@ -185,6 +183,7 @@ var LayoutEditorModel = (function () {
 				found.push(`keys.${code}`);
 		(doc.tap_holds || []).forEach((entry, index) => {
 			if (kind === 'layer' && entry.hold_layer === id) found.push(`tap_holds[${index}]`);
+			if (kind === 'magic' && entry.tap && entry.tap.magic === id) found.push(`tap_holds[${index}]`);
 			if (kind === 'modifier' && entry.hold_modifier === id) found.push(`tap_holds[${index}]`);
 		});
 		(doc.shortcuts || []).forEach((entry, index) => {
@@ -205,7 +204,7 @@ var LayoutEditorModel = (function () {
 		if (used.length) throw new EditError('layer_in_use', used[0]);
 		const next = editable(doc);
 		next.layers.splice(layerIndex(next, id), 1);
-		return commit(withMagicTables(doc, next));
+		return commit(withMagicTables(next));
 	}
 
 	// ============================================
@@ -257,9 +256,10 @@ var LayoutEditorModel = (function () {
 
 	/**
 	 * Sets one rule of a magic key's table: after this context, the key types
-	 * that character.
+	 * that text.
 	 * @param {string} after - One or two characters of text typed before.
-	 * @param {string|null} types - One character; null removes the rule.
+	 * @param {string|null} types - A text of one to context_keys.types_max
+	 *   characters; null removes the rule.
 	 */
 	function setMagicRule(doc, id, after, types) {
 		const next = editable(doc);
@@ -280,6 +280,32 @@ var LayoutEditorModel = (function () {
 	function setMagicFallback(doc, id, fallback) {
 		const next = editable(doc);
 		magicTable(next, id).fallback = fallback;
+		return commit(next);
+	}
+
+	/**
+	 * Adds an empty magic table, which no key need name.
+	 * @throws {EditError} magic_exists for an id the layout already has.
+	 */
+	function addMagicTable(doc, id) {
+		const next = editable(doc);
+		if ((next.magic || []).some((entry) => entry.id === id))
+			throw new EditError('magic_exists', `magic.${id}`);
+		next.magic = (next.magic || []).concat([{ id, fallback: '', rules: [] }]);
+		return commit(next);
+	}
+
+	/**
+	 * Removes a magic table no key names.
+	 * @throws {EditError} magic_in_use naming the first key that types it.
+	 */
+	function removeMagicTable(doc, id) {
+		const used = references(doc, 'magic', id);
+		if (used.length) throw new EditError('magic_in_use', used[0]);
+		const next = editable(doc);
+		magicTable(next, id);
+		next.magic = next.magic.filter((entry) => entry.id !== id);
+		if (next.magic.length === 0) delete next.magic;
 		return commit(next);
 	}
 
@@ -357,14 +383,14 @@ var LayoutEditorModel = (function () {
 		const next = editable(doc);
 		next.tap_holds = (next.tap_holds || []).filter((e) => e.key !== entry.key);
 		next.tap_holds.push(copy(entry));
-		return commit(withMagicTables(doc, next));
+		return commit(withMagicTables(next));
 	}
 
 	function removeTapHold(doc, key) {
 		const next = editable(doc);
 		next.tap_holds = (next.tap_holds || []).filter((e) => e.key !== key);
 		if (next.tap_holds.length === 0) delete next.tap_holds;
-		return commit(withMagicTables(doc, next));
+		return commit(withMagicTables(next));
 	}
 
 	/** Changes the layout metadata (name, description, author). */
@@ -413,7 +439,7 @@ var LayoutEditorModel = (function () {
 		const next = editable(doc);
 		place(next, layerId, to, pick(source), platform);
 		if (!keep) place(next, layerId, from, pick(target), platform);
-		return commit(withMagicTables(doc, next));
+		return commit(withMagicTables(next));
 	}
 
 	/**
@@ -469,7 +495,7 @@ var LayoutEditorModel = (function () {
 		const target = next.layers[layerIndex(next, to)];
 		Object.assign(target.keys, copy(source.keys));
 		if (!keep) source.keys = {};
-		return commit(withMagicTables(doc, next));
+		return commit(withMagicTables(next));
 	}
 
 	/** Replaces the Windows layout flags (KLLF and similar identifiers). */
@@ -740,6 +766,8 @@ var LayoutEditorModel = (function () {
 		setMagicRule,
 		setMagicRules,
 		setMagicFallback,
+		addMagicTable,
+		removeMagicTable,
 		setKeyProperties,
 		setShortcutKey,
 		setRemap,

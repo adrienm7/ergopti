@@ -1081,14 +1081,20 @@ own stream, exactly except for those n-grams.
 puts on a key's level a repeat key (`{repeat: 1}`, the last character typed;
 `{repeat: 2}`, the one before it) or a magic key (`{magic: id}`: the rule of
 `magic[id].rules` whose `after`, one or two characters, is the longest end of
-the text typed, else the table's `fallback`; each output is one character).
+the text typed, else the table's `fallback`; each output is a text of one to
+`context_keys.types_max` characters, maintainer 2026-11-26).
 The context is the output text, never the keys pressed, and
 `contextOutput(action, magic, before)` is its one definition, replayed by
 `_shared/tests/corpus/layouts/magic_vectors.json`. `layoutFromRows` keeps the
 records beside the rows (every reader of the rows reads characters only) and
-refuses an unknown or unused table, a rule without context or with a longer
-one, a context twice, an output of several characters, and a level that also
-types its cell. `contextWays` makes each such key on each level the board
+refuses an unknown table, a rule without context or with a longer
+one, a context twice, an output of no character or of more than `types_max`,
+and a level that also types its cell; a table no key names is kept, inert (a
+table is independent of the keys, maintainer 2026-11-26). A rule that types a
+text of several characters is typed by the drivers and left out of the plan,
+which moves single characters to keys (`contextTextRules` lists them, the key
+panel says so): the characters it would type are analysed on their own keys,
+so such a layout is scored as if the text were typed the long way. `contextWays` makes each such key on each level the board
 presses a one-key way marked `context: 'repeat' | 'magic'`; it is no way of a
 character in `compileWays`, being one only after its context. The best typing
 (never the fixed one) splits the token table (`contextTable`): a character

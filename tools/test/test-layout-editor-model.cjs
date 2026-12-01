@@ -195,18 +195,26 @@ test('modifiers, layers and dead keys still in use cannot be removed', () => {
 	refuses(() => M.setModifier(doc, 'shift', 'held', ['Fn']), 'source_duplicate');
 });
 
-test('a repeat or magic key is placed, its table follows its keys and saves', () => {
+test('a repeat or magic key is placed, its table outlives its keys and saves', () => {
 	let doc = IO.create('a', 'A');
 	doc = M.setMapping(doc, 'base', 'IntlBackslash', { repeat: 2 }, null);
 	refuses(() => M.setMapping(doc, 'base', 'KeyQ', { repeat: 3 }, null), 'source_invalid');
-	// The first magic key creates its table empty, with the empty fallback.
+	// A key naming a table the layout lacks creates it empty, with the empty fallback.
 	doc = M.setMapping(doc, 'base', 'KeyL', { magic: 'sfb' }, null);
 	assert.deepEqual(plain(doc.magic), [{ id: 'sfb', fallback: '', rules: [] }]);
 	doc = M.setMagicRule(doc, 'sfb', 'e', 'd');
 	doc = M.setMagicRule(doc, 'sfb', 'ce', 's');
 	doc = M.setMagicFallback(doc, 'sfb', 'x');
 	refuses(() => M.setMagicRule(doc, 'sfb', 'abc', 'd'), 'source_magic_context');
-	refuses(() => M.setMagicRule(doc, 'sfb', 'e', 'de'), 'source_invalid');
+	refuses(
+		() => M.setMagicRule(doc, 'sfb', 'e', 'x'.repeat(9)),
+		'source_magic_types'
+	);
+	refuses(() => M.setMagicRule(doc, 'sfb', 'e', ''), 'source_invalid');
+	// A rule types a text.
+	doc = M.setMagicRule(doc, 'sfb', 'ti', 'ons');
+	assert.equal(doc.magic[0].rules.find((rule) => rule.after === 'ti').types, 'ons');
+	doc = M.setMagicRule(doc, 'sfb', 'ti', null);
 	refuses(() => M.setMagicRule(doc, 'other', 'e', 'd'), 'magic_unknown');
 	// A second key on the same table, then a swap with a key of another table:
 	// both tables keep their rules.
@@ -226,19 +234,30 @@ test('a repeat or magic key is placed, its table follows its keys and saves', ()
 	// Saved and read back through the source format, as the page saves it.
 	const text = IO.serialize(doc);
 	assert.deepEqual(plain(IO.parse(text).doc), plain(doc));
-	// The swaps left KeyL on « second », KeyK and KeyJ on « sfb ». The last
-	// key of a table changed: the table goes; an earlier snapshot (undo) keeps it.
-	const before = doc;
+	// The swaps left KeyL on « second », KeyK and KeyJ on « sfb ». Clearing
+	// every key of a table leaves the table, with its rules (maintainer, 2026-11-26).
 	doc = M.setMapping(doc, 'base', 'KeyK', null, null);
 	doc = M.setMapping(doc, 'base', 'KeyL', { text: 'l' }, null);
-	assert.deepEqual(
-		plain(doc.magic).map((entry) => entry.id),
-		['sfb'],
-		'the table no key names is removed'
-	);
 	doc = M.setMapping(doc, 'base', 'KeyJ', null, null);
-	assert.equal(doc.magic, undefined);
-	assert.equal(plain(before.magic).length, 2, 'the earlier snapshot keeps both tables');
+	assert.deepEqual(
+		plain(doc.magic).map((entry) => [entry.id, entry.rules.length]),
+		[
+			['sfb', 2],
+			['second', 1]
+		],
+		'a table no key names is kept'
+	);
+	assert.deepEqual(plain(IO.parse(IO.serialize(doc)).doc), plain(doc), 'and saves with them');
+	// Tables are added and removed on their own; a table a key names stays.
+	doc = M.addMagicTable(doc, 'spare');
+	refuses(() => M.addMagicTable(doc, 'spare'), 'magic_exists');
+	doc = M.setMagicRule(doc, 'spare', 'a', 'bc');
+	doc = M.setMapping(doc, 'base', 'KeyJ', { magic: 'spare' }, null);
+	refuses(() => M.removeMagicTable(doc, 'spare'), 'magic_in_use');
+	refuses(() => M.removeMagicTable(doc, 'none'), 'magic_unknown');
+	doc = M.setMapping(doc, 'base', 'KeyJ', null, null);
+	for (const id of ['spare', 'second', 'sfb']) doc = M.removeMagicTable(doc, id);
+	assert.equal(doc.magic, undefined, 'the last table removed leaves no field');
 });
 
 test('a Kawalyzer « Clever Keys » file fills a magic table that saves and reads back', () => {
@@ -267,7 +286,8 @@ test('a Kawalyzer « Clever Keys » file fills a magic table that saves and read
 			rules: [
 				{ after: 'é', types: 'e' },
 				{ after: 's', types: 'c' },
-				{ after: 'ea', types: 'u' }
+				{ after: 'ea', types: 'u' },
+				{ after: 'm', types: 'ent' }
 			]
 		}
 	]);

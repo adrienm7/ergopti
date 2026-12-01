@@ -9,8 +9,11 @@ first. Built: the engine model and the analysis (step 1 below, as
 and the editor's key panel (step 3, [Key panel](#key-panel)), the three
 drivers' emulation and the exports' omissions (step 4,
 [layout-source-format.md](layout-source-format.md), « Document schema »).
-Left, under « Layout repeat and magic keys » in TODO.md: the field checks on
-each OS.
+Changed on 2026-11-26 (maintainer): a layout's magic tables are independent
+of its keys and a magic rule may type a text ([Model](#model), [Key
+panel](#key-panel), [Importers](#importers)). Left, under « Layout repeat and
+magic keys » in TODO.md: the field checks on each OS, and the analysis of a
+rule that types a text (below).
 
 Written on 2026-11-25 for the Layouts Wiki playground follow-up
 ([the comparison](../audits/layout-analysers/layouts-wiki-playground.md),
@@ -47,8 +50,18 @@ one of:
   layout's `magic` maps an id to `{rules: [{after: "<text>", types: "<char>"}],
 fallback: "<char>"}`. The longest `after` that ends the typed text wins (a
   rule list is checked for duplicate contexts); no rule matches: the fallback.
-  Each output is one character (decided by the agent on 2026-11-25, to review
-  by the maintainer: a longer one would be a chord of the context).
+  Each output is a text of one to `types_max` characters (maintainer,
+  2026-11-26; 8, `context_keys` of `analysis_model.json`, the one source the
+  source validator, the analysis and the importers share); a repeat key types
+  one character. The tables belong to the layout, not to its keys: a table no
+  key names is kept, and a key names a table the layout has.
+- The analysis moves single characters to keys, so it counts a magic key only
+  where it types one character: a rule or a fallback that types a text is typed
+  by the drivers and left out of the plan (`contextTextRules`; the key panel
+  says how many). The characters such a rule would type are analysed on their
+  own keys, so a layout using them is scored as if typed the long way. Counting
+  them needs a context-dependent chord token (two characters or more taken by
+  one press after a context) in the token table, which waits.
 
 The context is the **output** text, never the keys pressed, so a dead key, an
 AltGr level or another magic key all feed it the same way, and the model stays
@@ -111,12 +124,12 @@ copied, the reader written from the format's description and its examples:
   `{text, keys}`, the keys writing the magic key `#`, the repeat key `$` and the
   dead key `*`. `LAYOUT_FORMATS.fromKawalyzerRules` reads such a file into one
   magic table: a rule whose keys are characters typed as themselves then `#`,
-  and whose text is those characters then one more, becomes `{after, types}`;
-  `#` alone typing one character becomes the fallback. Every other rule is
-  listed with its reason (`KAWALYZER_REASONS`): typed by other keys (a
-  correction such as `quoi` ← `qh`, or a rule on the repeat key), more than one
-  character typed (most of its « Clever Keys », such as `ion` ← `i#`), more than
-  two characters before the key, a condition on the letters around it, or a
+  and whose text is those characters then the text the key types, becomes
+  `{after, types}` (`ion` ← `i#` types `on` after `i`); `#` alone typing a text
+  becomes the fallback. Every other rule is listed with its reason
+  (`KAWALYZER_REASONS`): typed by other keys (a correction such as `quoi` ←
+  `qh`, or a rule on the repeat key), more than `types_max` characters typed,
+  more than two characters before the key, a condition on the letters around it, or a
   second rule after the same characters. Kawalyzer's repeat key needs no
   import: it types the last key again, which the source's `repeat = 1` does.
 - **chogalyzer** (`Lenchog/chogalyzer`, commit 874b8ba, 2026-06-06) and the
@@ -131,11 +144,11 @@ The editor's key panel (`layout_editor/editor_page.js`, `mappingEditor`) offers
 « Repeat key » (the last character typed, or the one before it) and « Magic key
 of the layout » beside the other kinds. A magic key names a table: one the
 layout has, or a new name, which `LayoutEditorModel.setMapping` creates empty
-with the key (decided by the agent on 2026-11-25, to review by the maintainer:
-a table belongs to the keys that name it, so the edit that changes the last of
-them removes it, since the format refuses a table no key types; undo brings it
-back, and a swap of two magic keys keeps both tables). Under a magic key, the
-table's rules (after, types), each removed by its own button, the fallback and
+with the key (a table is independent of the keys, maintainer 2026-11-26: the
+edit that changes the last key naming it leaves it, with its rules; it is
+created without a key by « Create the table » and removed by its own button
+once no key names it, `addMagicTable` and `removeMagicTable`). Under a magic key, the
+table's rules (after, a text typed), each removed by its own button, the fallback and
 « Import Kawalyzer rules », which replaces the rules in one step of the history
 and lists what it left out. Every control has a visible label and a 44 px
 target; the rules and the fallback save through the source's `magic[]` record

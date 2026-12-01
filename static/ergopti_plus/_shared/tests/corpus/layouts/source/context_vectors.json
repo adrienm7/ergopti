@@ -1,5 +1,5 @@
 {
-	"_comment": "Typing vectors of a layout's own repeat and magic keys in the layout source emulation (docs/design/magic-and-repeat-keys.md). Each case replays steps on a fresh session of context_emulation.json, the table the source compiler writes for context_source.toml per platform, as emulation_vectors.json does; a press carries « before », the text typed so far that the driver passes (its last typed text). The repeat key is on the ISO key left of Z, the skip-repeat key on its Shift level, the magic key (« after e types d », « after d types e », « after ce types s ») on the key right of L; the letters are native. The web emulation (source_emulation.js), the Lua engine of macOS and Linux (layouts/engine/composer/source_emulation.lua) and the AutoHotkey engine of Windows (modules/keymap/keylayout/source_emulation.ahk) replay them.",
+	"_comment": "Typing vectors of a layout's own repeat and magic keys in the layout source emulation (docs/design/magic-and-repeat-keys.md). Each case replays steps on a fresh session of context_emulation.json, the table the source compiler writes for context_source.toml per platform, as emulation_vectors.json does; a press carries « before », the text typed so far that the driver passes (its last typed text). The repeat key is on the ISO key left of Z, the skip-repeat key on its Shift level, the magic key (« after e types d », « after d types e », « after ce types s », « after ti types ons ») on the key right of L; the letters are native. The web emulation (source_emulation.js), the Lua engine of macOS and Linux (layouts/engine/composer/source_emulation.lua) and the AutoHotkey engine of Windows (modules/keymap/keylayout/source_emulation.ahk) replay them.",
 	"source": "context_source.toml",
 	"table": "context_emulation.json",
 	"platforms": ["macos", "linux", "windows"],
@@ -97,6 +97,19 @@
 					"before": "ace",
 					"consumed": true,
 					"actions": [{ "type": "text", "text": "s" }]
+				}
+			]
+		},
+		{
+			"name": "a magic rule may type a text of several characters",
+			"steps": [
+				{
+					"press": "Quote",
+					"held": [],
+					"at": 0,
+					"before": "ac ti",
+					"consumed": true,
+					"actions": [{ "type": "text", "text": "ons" }]
 				}
 			]
 		},
