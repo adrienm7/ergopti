@@ -3481,3 +3481,26 @@ is an inactive component and is not measured. Action: a new heat map, chart
 or key board labels its text with a colour that reads at 7:1 on what it is
 drawn over (the typing heat maps pick a black or white ink per key,
 `readable_key_paint`); do not bring the tool's own verdict on SVG text back.
+
+## Maintainer answers of 2026-12-01
+
+Answers to the decisions the agents had taken and left « to review »; each stands as applied.
+
+- **Hotstring triggers in the analysis** model the cascade and the priority tiers (kept behind a measured cost);
+  « one keystroke is one character » stays.
+- **macOS auto-click and screen-text ports** are a pure port under `platform/system/` plus an `hs.*` adapter.
+- **Auto-click scales** cover every ratio between the display scales 100, 125, 150, 175, 200, 250 and 300 %: a library
+  image records the display scale it was captured at (`capture_scale`) and is matched at the exact ratio with the
+  screen it runs on; an image without it keeps the fixed list. Windows defaults to 125 %, which is why.
+- **HTML_CodeSniffer** counts hidden screens and SVG labels (see its own section).
+- **A layout's magic tables** are independent of keys, and a magic rule may type a text; a repeat or magic key may
+  carry its own character; a typed text is bounded by `types_max` (256), one registry value.
+- **Windows reinstalls the keyboard hooks** while idle, as a guard against Windows removing a slow hook in silence.
+- **The Linux AppImage replaces its own file** from the release asset (verified digest and signature, `<file>.old`
+  kept, rollback if the new file does not report).
+- **macOS configuration folder** is `~/.config/ergopti` by default, moved once from the old default only when the user
+  kept the default path; a custom `ConfigDirPath` is never touched.
+- **The « Raccourcis physiques » editor is removed**; shortcuts with a letter follow the layout.
+- Kept as they were: keycraft's non-ASCII keys typed, every distinct Ergo-L family version, the developer reload with
+  no hold, the bug-link budget (4,000 / 5,000 bytes), the Studio's tabs, AltGr's ErgoDox key read as a mod-tap, the
+  details of « Exporter les logs (zip) », one behaviour test per invariant, the tray help reworded in the labels.

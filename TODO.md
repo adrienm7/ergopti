@@ -664,8 +664,6 @@ switches, the click counter, the reasons), Ctrl+M running the active preset on t
 - [ ] **First hosted runs to read:** the macOS launcher worker (`ScreenVisionWorker.swift`, typechecked only against
       stubs here) and the Windows AHK twins, worker and C# (the C# compiled against .NET Framework 4.8 here; the AHK and
       PowerShell never ran here).
-- [ ] **Windows C# replay in CI:** the C# matcher replayed the corpus here; add a Windows CI step that runs it from
-      the worker so it stays pinned.
 - [ ] **macOS ScreenCaptureKit:** `CGWindowListCreateImage` is obsoleted from macOS 15; move the capture to
       `SCScreenshotManager` (macOS 14+) and keep CoreGraphics below it.
 - [ ] **Linux Wayland region capture:** the xdg-desktop-portal Screenshot for a region; today a region needs X11 and
@@ -694,16 +692,6 @@ switches, the click counter, the reasons), Ctrl+M running the active preset on t
 
 ## Dev prerelease numbering (maintainer request, 2026-11-23)
 
-- [ ] **[CI] Restart the dev counter at each new core, once `v1.0.10` stable is published.** Today `N` in
-      `vX.Y.Z-dev.N` is one counter across the whole series (decision of 2026-11-08 in
-      [maintainer decisions](docs/memory/maintainer-decisions.md)), so the 1.0.10 prereleases read `dev.170`…`dev.177`
-      when the core already says which release they lead to. Wanted: `N` counts the prereleases of its own core,
-      `v1.0.11-dev.1`, `.2`… Not before that stable: semver orders `v1.0.10-dev.1` below the installed
-      `v1.0.10-dev.177`, so the updaters would never offer it; `1.0.10` keeps `dev.178` and up. Change in `ci.yml`: take
-      the highest `N` among tags of the computed core only (`next_n=1` when none), keep the request range from the
-      newest dev tag of the whole series and the `v0.0.0` bridge rule up to 169; pin both cases in
-      `tools/test/test-ci-release-reruns.cjs` and replace the 2026-11-08 decision text. Sparkle is unaffected: its
-      build number is the CI run number (`ci-macos.yml`, `ERGOPTI_BUILD`).
 
 ## Bug report and feature links (maintainer request, 2026-11-24)
 
@@ -758,185 +746,74 @@ Each closes on a named green hosted or native run, recorded here.
 
 ## Maintainer decisions pending
 
-Each question names the default kept meanwhile; an answer moves into the item or into
-[maintainer decisions](docs/memory/maintainer-decisions.md).
+None open. The answers of 2026-12-01 are in [maintainer decisions](docs/memory/maintainer-decisions.md).
+Coverage and mutation gates are no longer tracked here (the maintainer handles them separately, 2026-12-01).
 
-- [ ] **How « Frappe avec les raccourcis Ergopti+ » chooses its triggers (decided by the agent on 2026-11-26, to
-      review by the maintainer).** Kept meanwhile (docs/design/layout-analysis.md, « Typed with the Ergopti+
-      shortcuts »): a keystroke is one character whatever the layout, so a replacement must save at least one (a
-      same-length correction such as « c' » for « c’ » or an accent is not typed); a hotstring that the text typed
-      as written fires is undone by one counted Backspace; equal-length triggers keep the catalogue order instead
-      of the priority tiers; one expansion per step (no cascade). The other choices: count the analysed layout's
-      presses (one transform per layout), or model the cascade and the tiers.
+## For the Windows agent (written on 2026-12-01, none of it ran: no AutoHotkey, C# or PowerShell in the cloud)
 
-- [ ] **Where the macOS auto-click and screen-text ports land in the structure plan (decided by the agent on
-      2026-11-25, to review by the maintainer).** No rule placed `macos/adapters/auto_click_ports.lua` and
-      `screen_text_ports.lua`, so they fell to the `platform/system/` default, outside every `adapters/` folder,
-      where their hs.\* lines would rise in the OS-API purity ledger that only goes down. Kept meanwhile:
-      `tools/audit/structure/rules.cjs` places them in `shortcuts/adapters/`, beside the shortcut actions they serve
-      (auto-click, Ctrl+O capture); they stay in `adapters/` until the shortcuts step moves them. The other choice:
-      split each into a pure port under `platform/system/` and an hs.\* adapter, two files for 130 lines.
-- [ ] **How the Studio's keycraft score reads a layout (decided by the agent on 2026-11-25, to review by the
-      maintainer).** keycraft's grid holds three letter rows of twelve keys and six thumb keys, and its `.klf` reader
-      takes one ASCII byte per key. Kept meanwhile (docs/design/analyser-scores.md, « keycraft »): the base layer of
-      those keys on our board (Tab and Caps Lock columns, the bracket and quote column, the space bar as its fourth
-      thumb key), each character lower-cased and kept on its first key; non-ASCII keys (bépo's « é », AZERTY's « ù »)
-      are typed, as keycraft's analyser does, though no `.klf` file can hold them; under the user's fingering each
-      key takes the user's finger and that finger's hand, against the statistics of keycraft's own fingering. The
-      other choices: drop non-ASCII keys (what a `.klf` file of the layout would give, AZERTY and bépo far worse), or
-      recompute the reference statistics with the user's fingering (a different scale per user). shirolyzer is not
-      reproduced: its score is a fitted model over a per-context fingering search, documented by its configuration
-      only and refitted twice in the week read (same document, « Not covered »); to revisit once a release
-      documents its score.
-- [ ] **Details of « Exporter les logs (zip) » (decided by the agent on 2026-11-25, to review by the maintainer).**
-      The archive holds 3 days (`[archive] days` in `_shared/core/logger/data/log_export.toml`), goes to Downloads
-      (the Desktop when there is none), is named `Ergopti-logs_<date>_<time>.zip`, and withholds every expansion,
-      bundled triggers included (the field report names a bundled trigger; the runtime has no list of public
-      triggers). The errors mirror stays because three readers use it. The macOS boot journal, written stage by
-      stage before the native logger commits and so not a copy of the daily log, was renamed from
-      `ErgoptiPlus_boot.log` (a retired name) to `boot_journal.log` and is archived with the launcher files. Kept
-      meanwhile: all of these. Change a value in `log_export.toml` or answer here.
-- [ ] **Which Ergo-L family versions the library keeps (decided by the agent on 2026-11-25, to review by the
-      maintainer).** Kept: each version an upstream releases, tags or archives itself (the Ergo-L repository's
-      `layouts/ergolv0*.json` and `0_7_0/` of its v0.7 release candidate, cmoinard's `Historique/`, Lysquid's tags,
-      the Ergo-L repository's earlier contrib files Optergol, Ergopti 2.1.2 (1DK) and HyperTexte 1DFH), when its
-      letters and digits differ from a later one; a version with the same letters is listed in `not_imported`. Left
-      out: files of the Ergo-L `dev` branch only (Bépo42, Colemak-Lafayette, OptimoL), drafts superseded before a
-      release (Ergaie 0.1.0) and the repositories' experiments (Ergoléo, Ergolak, Ergaie's `prototypes/`). The
-      newest version keeps the layout's id and name (« Erglace (JF) » is now 0.6.19; 0.6.17 became
-      `erglace_jf_0_6_17`). The Kalamine rules entering another dead key are kept (1DK twice → ë), which moved the
-      golden values of the eight Kalamine layouts held before. The other choice is to keep only the latest version
-      of each layout.
-- [ ] **Auto-clicker details (decided by the agent on 2026-11-25, to review by the maintainer).** Kept meanwhile:
-      (1) physical input still ends the anti-sleep mode on Windows and macOS, auto-click included, as before; the
-      auto-clicker's own pointer move is not taken for the user's. (2) One click per match, then the pointer goes
-      back, and one image is not clicked again for 3 s (its cooldown). (3) Only power-of-two scales (½, 1, 2): a
-      button captured at 150 % matches at 150 %, not at 100 %; capture it again on the other screen. (4) A flat
-      image (a single colour) is refused at import, since it would match anywhere. (5) Linux clicks need an X11
-      session or XWayland's pointer (xdotool); under a Wayland session the auto-click switch is greyed with its
-      reason. (6) An unknown lock state counts as locked. The other choices: keep the auto-clicker running through
-      physical input, or add 1.25 / 1.5 scales at the cost of exact integer resizing.
+Run `tests/run_all.ahk` on a Windows machine first, read every red by name, then the items below. Everything here was
+written and reviewed by reading only; each line names the file, so a failure points at the cause.
 
-- [ ] **What HTML_CodeSniffer's ratchet counts (decided by the agent on 2026-11-25, to review by the maintainer).**
-      Its errors on an element the page does not render (inside a `hidden` screen, a closed dialog, a folded panel)
-      are listed in the gates' reports, not counted: it judges such markup as if shown (an empty heading a script
-      fills when its screen opens), axe skips it, and the state that shows the screen is scanned with it rendered.
-      A contrast error on SVG text is counted as `.Unmeasured`: its glyphs are painted over sibling shapes the tool
-      never sees. Kept meanwhile: both, proved by the app windows gate's self-check. The other choice is to count
-      them and add a fixture state per hidden screen and a pixel check for SVG labels.
-- [ ] **A layout's magic tables in the key panel (decided by the agent on 2026-11-25, to review by the
-      maintainer).** A magic table belongs to the keys that name it: the first magic key naming a new table
-      creates it empty, the edit that changes the last of them removes it (undo restores it), as the format
-      refuses a table no key types. A Kawalyzer « Clever Keys » file replaces a table's rules; its rules typing
-      more than one character (most of them, `ion` ← `i#`), with letter conditions or on the repeat key are left
-      out and listed, since a magic rule types one character after at most two. Choose: keep this, or let a table
-      outlive its keys (then the format must accept an unused table) and let a rule type a text.
-- [ ] **Source reads a behaviour test already covers (decided by the agent on 2026-11-25, to review by the
-      maintainer).** Converting the Windows meta tests, a source read whose invariant an existing behaviour test
-      already fails on (`PLC_Stop`'s three resets, the SHA-256 sentinel's « no DJB2 ») is deleted rather than kept
-      beside it, and a functions-only production file the runner did not load (`infra/script_altgr_hotkeys.ahk`)
-      is now loaded so its functions run instead of being scanned. Kept meanwhile: both. Choose:
-  1. **(recommended) Keep it**: one behaviour test per invariant, a meta test only where no behaviour can fail.
-  2. Keep each source read beside its behaviour test as a second, structural witness.
-- [ ] **Where a tray setting shows its help (decided by the agent on 2026-11-25, to review by the maintainer).** The
-      review of `docs/audits/accessibility/tray-settings-help-review.json` found 17 setting rows whose label does not say their
-      effect (« WPM », « CapsWord », « Copilot-style », « ROI », « Chained hotstrings (a → b → c) »…). A native menu
-      row has no help line on Windows (Win32 menus have no item tooltips) nor Linux (dbusmenu carries none); macOS
-      can show a tooltip. Applied on 2026-11-25: option 1, the 17 labels reworded in the 21 locales
-      (`npm run test:menu-settings-help-review` holds each one). Choose:
-  1. **(recommended) Reword each of the 17 labels** so that it says its effect (« Words per minute in the menu
-     bar »), in the 21 locales: the same on the three OS, nothing to hover.
-  2. A help tooltip per row on macOS and a « What do these settings do? » row opening the configuration page on the
-     three OS.
-- [ ] **No tray row for a keyboard hook Windows removes in silence (decided by the agent on 2026-11-25, to review
-      by the maintainer).** Windows 7 and later remove a low-level hook whose callback overruns
-      `LowLevelHooksTimeout` without telling the process, and Microsoft documents that the process cannot know. The
-      only signal is indirect: `GetLastInputInfo` (`A_TimeIdle`) moving while the hooks' own idle counters
-      (`A_TimeIdleKeyboard`, `A_TimeIdleMouse`) do not, which injected input (Ergopti's own sends, remote desktop,
-      other automation tools) also produces. Kept meanwhile: no detector and no row; the driver keeps its hook
-      callbacks short (`modules/keymap/layout.ahk`, `hotstrings/engine/matcher/engine.ahk`), and a hook refused at
-      start already shows the 🔴 keyboard core row. macOS shows its own tap outage (Hotstrings red dot), Linux has no
-      such timeout in its evdev daemon. Choose:
-  1. **(recommended) Keep it as described**, no row for a removal Windows does not report.
-  2. Add a 🔴 row from the idle-counter comparison, accepting false alarms under remote desktop or other injectors.
-  3. Reinstall the hooks periodically (`InstallKeybdHook(true, true)`), at the cost of a reset of the hook's key state.
-- [ ] **No reload hold for an open window in developer runs (decided by the agent on 2026-11-25, to review by
-      the maintainer).** macOS holds a file-watcher reload while its metrics windows or the hotstring editor are
-      open (`macos/menu/engine/ui_restore.lua`), because `hs.reload` closes every window. In a developer run,
-      Windows (`core/lifecycle/engine/dev_source.ahk`) and Linux (a source edit restarts the daemon) reload as soon
-      as the tree settles, closing an open editor. Users never reach this path (their source does not change and
-      Linux re-reads TOML in place). Kept meanwhile: no hold on Windows and Linux
-      ([report](docs/audits/platform-parity/2026-11-25-menu-engine/report.md)). Choose:
-  1. **(recommended) Keep it as described**, a developer reload is wanted at once.
-  2. Hold the developer reload on Windows and Linux while a window with unsaved edits is open, as macOS does.
-- [ ] **Bug link login-redirect budget (decided by the agent on 2026-11-24, to review by the maintainer).** Measured
-      anonymously on github.com (`tools/dev/measure-issue-url-limits.cjs`): `/issues/new` answers 500 from about
-      6,460 bytes and `/login` from about 6,500, so a 4,000-byte link dense in `%XX` failed after the signed-out
-      redirect encoded it again (6,670 bytes). Kept meanwhile: `max_url_bytes` 4,000 and a second budget,
-      `max_redirect_bytes` 5,000 on the re-encoded redirect, which leaves about 1,500 bytes for a browser's own
-      headers and cookies; a typical report's prefill is now cut a little earlier. Choose another redirect budget
-      after a measurement from a signed-in and a signed-out browser, or raise `max_url_bytes` (letter-dense links
-      reached 6,440 bytes) if a signed-in browser serves it.
-- [ ] **Studio views stay tabs, no dockable panes (decided by the agent on 2026-11-25, to review by the maintainer).**
-      The Layouts Wiki playground docks its views as panes side by side; the Studio keeps its keyboard-simple tabs,
-      whose Principal and Comparison frame and the Principal − Comparison table on every tab give the side-by-side
-      reading. Dockable panes would need a drag-free, keyboard and screen-reader layout manager. Choose: keep the
-      tabs, or ask for panes.
-- [ ] **Repeat and magic keys: what the analysis decided (decided by the agent on 2026-11-25, to review by the
-      maintainer).** Built as the maintainer chose (« build it as designed, the analysis first »,
-      `docs/memory/maintainer-decisions.md`, « Maintainer answers of 2026-11-25 »). Choices made: a layout's keys
-      sit in a `context` record beside its rows (every reader of the rows keeps reading characters), each rule's
-      output and the fallback are one character (Kawalyzer's longer outputs are refused), the fixed typing never
-      takes them, the best typing keeps them only when its whole path costs less than without them (the planner
-      weighs each way with its neighbours typed their own way, so two such ways in a row can meet on one finger),
-      and the boards show ↻ (repeat), ↻² (skip-repeat) and ◆ (magic), never ★ or ✦. Choose otherwise if needed.
-- [ ] **AltGr's ErgoDox key read as a mod-tap (decided by the agent on 2026-11-25, to review by the
-      maintainer).** KLAnext's VCKB and VCKB2 type six right thumb letters, one (d, l) on the ErgoDox's right 2-unit
-      outer key, the board's AltGr, and stayed out. Kept: that letter reads as QMK's mod-tap (`RALT_T`), as the Shift
-      keys' letters do since 2026-11-19, on the board-only thumb key `RightThumbOuter` at AltGr's place, taken only
-      when the right thumb has no code left, so no other layout moved (`docs/design/layout-analysis.md`, « ErgoDox
-      keys »). Both came in complete on the ErgoDox. The other choice is to keep them out.
-- [ ] **Linux AppImage and local installs told of new releases (decided by the agent on 2026-11-25, to review by
-      the maintainer).** Field report: a dev-channel AppImage never checked for updates (« its own updater replaces
-      it »), so its user was never told of a new version. Kept meanwhile (`modules/updater/install_origin.lua`): an
-      AppImage runs its background checks and announces a new release in a notification naming its own way to
-      update and the release page (`…/releases/tag/<tag>`); its « Update now » row stays greyed and installing stays
-      refused, so nothing replaces a file the user owns. A package or a Flatpak still checks nothing (its manager
-      announces). A local version (install.sh from a checkout, version `local`) still checks nothing: it has no
-      version to compare. Choose:
-  1. **(recommended) Keep the announcement only.**
-  2. Let the AppImage replace its own file from the release's AppImage asset (needs a verified digest of that
-     asset and a write to a file outside the daemon's folders).
-  3. Announce nothing, as before.
+- [ ] **Keyboard hook reinstall guard** (`platform/input/keyboard_hook_guard.ahk`, `InstallKeybdHook(true, true)` every
+      `[adapters] keyboard_hook_reinstall_interval_ms` while idle `keyboard_hook_reinstall_idle_ms`). Field check: a
+      held modifier survives a tick; a hook removed on purpose comes back. The hook's key-state reset on reinstall is
+      unproven. The module avoids `GetAsyncKeyState` (the antivirus-surface `key_state_polling` ceiling is 58).
+- [ ] **Auto-click at the exact scale ratio** (matcher `modules/shortcuts/auto_click_matcher.ahk`: `AutoClickRatio`,
+      `AutoClickScale`, `AutoClickFind`; `modules/shortcuts/keep_awake_presets.ahk`: `capture_scale`;
+      `keep_awake_library_window.ahk` and `platform/system/vision/screen_vision.ahk`: `display_scale` stored as
+      `capture_scale`). Run `_TACM_RatioVectors`, `_TKP_PlanImages` and the matcher tests; watch the multi-line
+      `try { if … else … } catch` block and the `Is Number` use.
+- [ ] **C# matcher and capture** (`native/ergopti_screen_vision_matcher.cs`: `Ratio`, `Percent`, `Gcd`,
+      `FractionOf`, `Scale(image, factor, known)`, `MatchOptions.DisplayScales/CaptureScale/DisplayScale`;
+      `native/ergopti_screen_vision_capture.cs`: `DisplayScaleAt` with `MonitorFromPoint` and `GetDpiForMonitor`,
+      shcore.dll needs Windows 8.1+; `vendor/ergopti_screen_vision_worker.ps1`: answers `display_scale`). Compile with
+      `tools/build/build_windows_screen_vision.ps1` and run both PowerShell replays in CI:
+      `tools/test/test_screen_vision_matcher_replay.ps1` (ci-windows.yml `package-windows`) and
+      `tools/test/run-windows-screen-vision-matcher-corpus.ps1` (`integration-ahk`). Two agents each added one: keep one,
+      delete the other, and read the first green run. Corpus families to replay: `vectors`, `fractional_vectors`,
+      `resize_vectors`, `ratio_vectors`. Field check at 125 % and 150 % with a button drawn at the other scale.
+- [ ] **Repeat/magic keys with their own character** (`modules/keymap/keylayout/source_emulation.ahk`:
+      `_SrcEmu_MagicOf` with `_SrcEmu_CodePoints`, `_SrcEmu_MappingOf`, `SourceEmulation_ContextText`; test
+      `tests/unit/modules/keymap/test_layout_source_emulation.ahk`). `magic_types_max` (256) refuses a longer text; a
+      surrogate pair counts as one character. Field check: 256 characters typed by one magic press does not make
+      Windows drop the keyboard hook (`LowLevelHooksTimeout`).
+- [ ] **Physical shortcuts editor removal** (see `docs/memory/maintainer-decisions.md`, « The physical shortcuts editor
+      is removed »): `ui/physical_shortcuts/slots.ahk` and `delivery.ahk` moved to `modules/shortcuts/physical_slots.ahk`
+      and `physical_delivery.ahk` (and the test to `tests/unit/modules/shortcuts/`); `ErgoptiPlus.ahk` and
+      `tests/run_all.ahk` include order; `ui/menu/menu_shortcuts.ahk` getters and scope commands;
+      `tests/meta/menu/test_paused_handlers_never_silent.ahk`. Unreferenced and left in place:
+      `KHCapturePosition`, `KHCancelPosition`, `KHPositionCaptureAvailable`.
+- [ ] **Updater seal.** `tools/ci/windows-updater-original-diagnostic-cohort-inputs.json` and the sealed sources were
+      resealed with `--ref <HEAD> --write`; any later change to a sealed AHK file needs another reseal.
+- [ ] **AHK suite on the change** (`.github/ci/ahk-replay/windows-report-sharing-20261124.json`, 5 tests): dispatch
+      « Windows test replay » with that selection and read it; close the TODO bullet « [CI] Run the AHK suite on the
+      change » only on a green run.
+- [ ] **Not started, needs a design first:** withhold `window_focus` for the hotstring editor's trigger field on Windows
+      (no trusted-UI capture gate exists); hotstrings off per application; `SendInput` to 0 after v1.0.10.
 
-## Backlog, far future: 100 % coverage and mutation gates (maintainer request, 2026-11-23, deferred 2026-11-24)
+## Field checks of this pass (need a real machine)
 
-Not now (maintainer, 2026-11-24): « une todo lointaine, backlog ». A huge piece of work for later: measure line
-coverage everywhere (every language, every driver), then make CI red below 100 % coverage and below 100 % killed
-mutants. The per-file coverage ratchets kept on 2026-11-24 (Lua, JavaScript, Python) only stop a file from dropping;
-no agent starts the items below without a new request.
+- [ ] **[macOS] Config folder** `~/.config/ergopti` and its one-time migration (only for the default path; a custom
+      `ConfigDirPath` must do nothing). The Swift launcher gets only a regenerated constant (`kMacOSConfigHomeRelativePath`):
+      compile it. Boot a Mac with the old folder and read the log lines and the marker
+      `<support>/config-moved-to-dot-config.txt`.
+- [ ] **[macOS] ScreenCaptureKit** capture from macOS 14 (`ScreenVisionCaptureKit.swift`, `-weak_framework` link): the
+      first hosted macOS cell must compile; check the pixel size and `sourceRect` on Retina and mixed-density screens.
+      Also compile the Swift matcher port (`ScreenVisionMatcher.swift`, exact ratio) and run `swift test`.
+- [ ] **[macOS] Anti-sleep library window:** adding an image or a text target is reported as doing nothing (maintainer,
+      2026-12-01). The shared store round-trips in a Lua harness; the fault is in the window, the real file system
+      or the capture. Read the daily log for `Preset edit … refused`, `The presets document is invalid`, `The
+      library image could not be written`, `No library image: reason=` and report them.
+- [ ] **[Linux] AppImage self-update** on a real AppImage and a real release (FUSE, `$APPIMAGE`, the new daemon reports
+      its pid, rollback to `<file>.old` and `<file>.failed-<pid>`); the Wayland screenshot portal (GNOME and Plasma);
+      the display scale read (`GDK_SCALE`, `Xft.dpi`: GNOME text scaling moves `Xft.dpi`, a wrong read means a
+      template that never matches, no fallback after a miss: decide whether to add one).
+- [ ] **[Windows] Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\`
+      kept every `capture-N.png`. Bounded now (`[screen_vision] capture_keep_requests`); confirm with the reporter
+      which subfolder weighed 16 GB, and check no other file in `%LOCALAPPDATA%\Ergopti` grows without bound.
+- [ ] **[All] Repeat/magic key text bound (256):** a long rule text typed through the macOS event tap (disabled when a
+      callback overruns its deadline) and the Linux uinput burst; lower `types_max` in `analysis_model.json` if a
+      driver drops input.
+- [ ] **[CI] First dev run after the dev counter restart** must tag `dev.1` of the new core; the two macOS dev tools now
+      pick the newest tag by core then counter (`test-ci-release-reruns.cjs`).
 
-The suites have unit, integration and end-to-end tests, but nothing measures how much of the code they run or
-whether they catch a change: no line coverage tool and no mutation testing exist (« coverage » in the CI files means
-the list of mandatory jobs, `.github/linux-ci-coverage.json`). Only a few fixes were proved by a hand-made source
-mutation (see « Open since the 2026-11-17 pass »). Target, red in CI otherwise: 100 % of lines covered and 100 % of
-mutants killed, an equivalent mutant being allowed only in a reviewed list that says why.
-
-- [ ] **[CI] Line coverage per language, in CI.** One report per language, merged per driver:
-  - Lua (macOS, Linux, shared): LuaCov under the existing runners (`tests/run.lua`), LuaJIT included;
-  - JavaScript (tools, shared UI pages, site): c8 over the `tools/test/features` suites;
-  - Swift (launcher): `swift test --enable-code-coverage` and `llvm-cov export`;
-  - Python: coverage.py; Go (`native_http`): `go test -coverprofile`;
-  - AutoHotkey: no coverage tool exists; instrument the sources in a copy (a counter call per statement) and
-    run `run_all.ahk` on that copy.
-- [ ] **[CI] Coverage gate.** Fails the lane below 100 %. Since today's figure is unknown, start with a per-file
-      ratchet (a baseline that may only rise, as the existing `*-baseline.json` gates do), then lower nothing and
-      raise each file to 100 %; generated files and vendored code are excluded by the generator registry and the
-      vendor list, never by hand.
-- [ ] **[CI] Mutation testing.** Stryker for JavaScript, mutmut for Python, a Go mutator (gremlins) for
-      `native_http`, Muter for Swift; Lua and AutoHotkey have no mature tool, so a repository mutator (operator,
-      boolean, comparison, return-value and removed-call mutants over a tokenized copy) runs their suites per
-      mutant. Mutants run on the files a change touches in each push and on the whole tree nightly, since a full
-      run is long.
-- [ ] **[CI] Mutation gate.** 100 % of mutants killed, red otherwise, with the same ratchet as coverage until then;
-      every surviving mutant is either killed by a new test or listed as equivalent with its reason.
