@@ -56,6 +56,15 @@ function fixture(name) {
 	context.addEventListener = () => {};
 	context.getSelection = () => null;
 	const script = path.join(__dirname, `../../static/ergopti_plus/_shared/ui/${name}/script.js`);
+	// The hotstring page loads the generated template registry and the engine and picker
+	// libraries before its own script; load the same files in the same order.
+	const page = fs.readFileSync(path.join(path.dirname(script), 'index.html'), 'utf8');
+	for (const match of page.matchAll(/<script src="\.\.\/((?:_generated\/)?hotstring_template\w*\.js)"/g))
+		vm.runInContext(
+			fs.readFileSync(path.join(path.dirname(script), '..', match[1]), 'utf8'),
+			context,
+			{ filename: match[1] }
+		);
 	vm.runInContext(fs.readFileSync(script, 'utf8'), context);
 	return { context, element, document, posts };
 }
@@ -137,6 +146,8 @@ assert.equal(
 	'pck-19: Escape posts the model browser close'
 );
 const hotstring = fixture('hotstring_editor');
+// The host states its platform in the init payload; the template box reads it on every edit.
+vm.runInContext("D = { platform: 'linux' };", hotstring.context);
 hotstring.context.insertBrAtCursor = () => {};
 assert.equal(
 	dispatch(hotstring.element('sec-modal'), 'Enter'),
