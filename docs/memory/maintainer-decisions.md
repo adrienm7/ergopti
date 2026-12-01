@@ -5,6 +5,28 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Studio: shortcut typing models the cascade, magic tables stand alone (2026-11-26)
+
+Decided by the maintainer on 2026-11-26, built the same day:
+
+- « Frappe avec les raccourcis Ergopti+ » models the engine's cascade
+  (`hotstrings.cascade_max_arrows`, one net edit, same-rule guard, `final_result`
+  ends it) and the collision priority tiers (individual > section > file > source
+  tier, `priority.json`), as `matcher/init.lua` does, in
+  `_shared/ui/layout_analysis/shortcut_typing.js`
+  (`docs/design/layout-analysis.md`, « Typed with the Ergopti+ shortcuts »).
+  The user's own end characters and the cascade bound come from the host's
+  `loadHotstrings()` answer, the catalogue's defaults otherwise. It runs in a
+  Web Worker, on the page where none can start. Count the analysed layout's
+  presses instead of characters was not chosen: a keystroke stays one character.
+- A layout's magic tables are independent of its keys (a table no key names is
+  valid and kept; `addMagicTable` and `removeMagicTable` in the editor) and a
+  magic rule or fallback may type a text of one to `context_keys.types_max`
+  characters (`analysis_model.json`, the one source of the source validator, the
+  analysis and the importers). The three drivers already typed any text; the
+  Studio's analysis counts a magic key only where it types one character and
+  lists the rules that type a text (`contextTextRules`) as not counted.
+
 ## Touches de jeu: held keys, a choice per game (2026-11-26)
 
 Decided by the maintainer on 2026-11-26, for v1.0.10. Games read two channels:
