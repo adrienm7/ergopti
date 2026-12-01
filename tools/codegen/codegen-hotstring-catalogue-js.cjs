@@ -36,6 +36,7 @@ const CATALOGUE_DIR = shared('hotstrings', 'data', 'catalogue');
 const EXTENSION_DIR = path.join(REPO_ROOT, 'static', 'layouts', 'registry', 'ergopti');
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 const MAGIC_KEY_PATH = shared('hotstrings', 'data', 'magic_key.json');
+const PRIORITY_PATH = shared('hotstrings', 'data', 'catalogue', 'priority.json');
 const TERMINATORS_PATH = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');
 const MODULE_PATH = shared('ui', 'layout_analysis', 'shortcut_typing.js');
 const EN_LOCALE_PATH = shared('core', 'i18n', 'data', 'locales', 'en.json');
@@ -45,6 +46,11 @@ const OUT_PATH = shared('ui', 'layout_analysis', '_generated', 'hotstring_catalo
 const NON_CATALOGUE_GROUPS = new Set(['dynamic', 'personal']);
 // sections_order writes a menu separator as this.
 const SEPARATOR = '-';
+// The source tier of the files the drivers load as the shared catalogue
+// (priority.json; priority.lua source_priority).
+const CATALOGUE_TIER = 'common';
+// The feature manifest row holding the cascade bound.
+const CASCADE_ROW_ID = 'cascade_max_arrows';
 
 // ==================================================
 // ==================================================
@@ -55,6 +61,31 @@ const SEPARATOR = '-';
 /** Reads a TOML file, without a byte order mark. */
 function readToml(file) {
 	return parseToml(fs.readFileSync(file, 'utf8').replace(/^﻿+/, ''));
+}
+
+/**
+ * The collision priority of a section's entries: the first number of
+ * individual > section > file > source tier (priority.lua resolve).
+ * @param {number|undefined} section - [_meta.section_priorities] of the section.
+ * @param {number|undefined} file - [_meta.priority].
+ * @param {string} tier - The source's tier name.
+ * @param {object} tiers - priority.json.
+ * @returns {number} The priority every entry without its own has.
+ */
+function basePriority(section, file, tier, tiers) {
+	if (typeof section === 'number') return section;
+	if (typeof file === 'number') return file;
+	if (typeof tiers[tier] !== 'number')
+		throw new Error(`hotstring catalogue: no priority tier ${tier}`);
+	return tiers[tier];
+}
+
+/** The cascade bound's default, from the feature manifest. */
+function cascadeDefault() {
+	const row = readToml(MANIFEST_PATH).features.hotstrings.find((r) => r.id === CASCADE_ROW_ID);
+	if (!row || !Number.isInteger(row.default))
+		throw new Error(`hotstring catalogue: no default for ${CASCADE_ROW_ID}`);
+	return row.default;
 }
 
 /** The terminator spec's catalogue (a CommonJS file in an ESM package). */
@@ -124,7 +155,8 @@ function sourceFiles(groupIds) {
 		file: path.join(CATALOGUE_DIR, `${stem}.toml`),
 		group: groupOf('', stem),
 		language: null,
-		sections: null
+		sections: null,
+		tier: CATALOGUE_TIER
 	}));
 	for (const pack of index.languages.order) {
 		const declared = index.languages[pack];
@@ -133,7 +165,8 @@ function sourceFiles(groupIds) {
 				file: path.join(CATALOGUE_DIR, pack, `${stem}.toml`),
 				group: groupOf(`${pack}_`, stem),
 				language: declared.locale,
-				sections: null
+				sections: null,
+				tier: CATALOGUE_TIER
 			});
 	}
 	const bindings = readToml(path.join(EXTENSION_DIR, 'manifest.toml')).extension.hotstring_bindings;
@@ -145,7 +178,8 @@ function sourceFiles(groupIds) {
 			file: path.join(EXTENSION_DIR, 'hotstrings', `${stem}.toml`),
 			group,
 			language: packLocale(index, group),
-			sections: binding.sections || null
+			sections: binding.sections || null,
+			tier: binding.source
 		});
 	}
 	return files;
@@ -165,6 +199,8 @@ function buildCatalogue() {
 	const { FLAGS } = loadModule();
 	const en = JSON.parse(fs.readFileSync(EN_LOCALE_PATH, 'utf8'));
 	const groups = manifestGroups();
+	const tiers = JSON.parse(fs.readFileSync(PRIORITY_PATH, 'utf8'));
+	for (const key of Object.keys(tiers)) if (key.startsWith('_')) delete tiers[key];
 	const found = new Map();
 	// Sections a sections_order lists without any file holding their table.
 	const listedOnly = new Map();
@@ -188,6 +224,12 @@ function buildCatalogue() {
 				continue;
 			}
 			if (found.has(id)) throw new Error(`hotstring catalogue: ${id} is in two files`);
+			const base = basePriority(
+				(meta.section_priorities || {})[name],
+				meta.priority,
+				source.tier,
+				tiers
+			);
 			const entries = doc[name].flatMap((table) =>
 				Object.entries(table).map(([trigger, entry]) => {
 					if (typeof entry.output !== 'string')
@@ -198,7 +240,10 @@ function buildCatalogue() {
 						(entry.is_case_sensitive ? FLAGS.caseSensitive : 0) |
 						(entry.is_case_sensitive_strict ? FLAGS.strict : 0) |
 						(entry.final_result ? FLAGS.final : 0);
-					return [trigger, entry.output, bits];
+					// An entry's own priority is the fourth element; the others take the section's.
+					return typeof entry.priority === 'number'
+						? [trigger, entry.output, bits, entry.priority]
+						: [trigger, entry.output, bits];
 				})
 			);
 			found.set(id, {
@@ -206,6 +251,7 @@ function buildCatalogue() {
 				section: name,
 				language: source.language,
 				label: (meta.sections && meta.sections[name]) || name,
+				priority: base,
 				entries
 			});
 		}
@@ -223,7 +269,7 @@ function buildCatalogue() {
 				Object.assign(
 					{ group, section: row.id, language: null, label: row.id },
 					listedOnly.get(id) || {},
-					{ entries: [], driver_rule: true }
+					{ priority: tiers[CATALOGUE_TIER], entries: [], driver_rule: true }
 				);
 			found.delete(id);
 			sections.push(
@@ -242,6 +288,8 @@ function buildCatalogue() {
 	return {
 		marker: magic.marker,
 		terminators,
+		priority_tiers: tiers,
+		cascade_max_arrows: cascadeDefault(),
 		magic_key: { families: magic.layout_families, fallback: magic.marker },
 		sections
 	};

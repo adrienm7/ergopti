@@ -1882,7 +1882,10 @@ sections enabled in their configuration and their personal hotstrings, never
 the whole catalogue and no « recommended » default. A host that can read them
 defines `LAYOUT_ANALYSIS_HOST.loadHotstrings()`, a promise of `{sections:
 ["group.section", …], personal: [{trigger, output, is_word, auto_expand,
-is_case_sensitive, is_case_sensitive_strict, final_result}, …]}`; the page
+is_case_sensitive, is_case_sensitive_strict, final_result, priority?}, …],
+terminators?: [{chars, consume}, …], cascade_max_arrows?: 1 to 10}` (the last
+two default to the catalogue's: the user's own end characters and cascade
+bound); the page
 then says how many it read. Without one (the site, and the app until its hosts
 answer, below), the page says it cannot read them and lists the sections to
 tick (`plusSections`), none ticked by default; with nothing enabled the text
@@ -1900,13 +1903,36 @@ included); an `auto_expand` trigger fires on its last character, another on
 an end character (kept, or swallowed for the consumed ★), the longer of the
 two paths winning, with the no-break space before « : » and « ; » looked past;
 a `final_result` expansion resets the buffer, which keeps 256 characters.
-`expand(stream, registry, undos)` replays a stream that way. Not modelled
-(decided by the agent on 2026-11-26, to review by the maintainer): the
-cascade of `cascade_max_arrows` (each step is one expansion), the collision
-priority tiers (equal-length triggers keep the catalogue order), the
-expansion delays, the dynamic hotstrings, and outputs that press a key
-(`{Enter}`, a line break or a tab; such a hotstring is left out and counted
-in `skipped`).
+`expand(stream, registry, undos)` replays a stream that way.
+
+**Cascade and priority** (maintainer, 2026-11-26: model them). After an
+expansion the text it produced may complete one more hotstring, until the chain
+holds `cascade_max_arrows` expansions (the manifest's default 3, or the host's
+`cascade_max_arrows`; 1 is no chain): the chain stops at a `final_result` step,
+at a step that matches nothing, when the same rule (trigger and kind) would
+fire a second time (`ab` → `cab` terminates), and when an immediate step would
+swallow the end character the chain carries. The application receives one net
+edit, so a Backspace undoes the whole chain. Equal-length triggers are
+arbitrated by collision priority, `individual > section > file > source tier`
+(`priority.lua`; `priority.json`: bundled 10, package 30, personal 50), which
+the codegen resolves into each section's `priority` (an entry's own priority is
+the fourth element of its row) and a personal hotstring takes its own
+`priority` or the personal tier. A final end-character entry of strictly
+higher priority holds an immediate candidate back (`final_end_outranks`), and a
+final entry whose output is the text it replaces fires nothing and blocks the
+entries below it. `compile` therefore takes the user's own end characters
+(`terminators`, each slot swallowing its character or keeping it) and the
+cascade bound, and registers beside each hotstring what its expansion becomes
+once the chain has run on it alone (`addCascaded`), so the planner can find a
+trigger whose net output is the wanted text (`gm` giving `gmail`, then `Gmail.com`);
+the stream is proven again where it is used. Not modelled (decided by the
+agent on 2026-11-26, to review by the maintainer): the expansion delays, the
+dynamic hotstrings, and outputs that press a key (`{Enter}`, a line break or a
+tab; such a hotstring is left out and counted in `skipped`). Measured on 300,000
+characters of Swann with every section: 1.6 to 2 s (1.3 s without the cascade
+and the tiers), the cascade changing nothing of the shipped catalogue's total
+(its tables hold almost no chain); the golden vectors (`cascade_*`,
+`priority_*`, `own_end_*`) prove each rule.
 
 **Choice.** `toTyped(text, registry)` picks, by a dynamic programme over the
 text, the replacements that save the most keystrokes in all, never

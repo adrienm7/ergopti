@@ -56,11 +56,20 @@ function check(name, fn) {
 	}
 }
 
-/** The registry of these sections and personal hotstrings. */
-function registry(sections, personal) {
-	return T.compile(T.catalogueMappings(C, sections).concat(T.personalMappings(personal || [])), {
-		terminators: C.terminators
-	});
+/**
+ * The registry of these sections and personal hotstrings. `options` may hold
+ * the user's own end characters (`terminators`, slots {chars, consume}) and
+ * `cascade_max_arrows`; the catalogue's defaults otherwise.
+ */
+function registry(sections, personal, options) {
+	const own = options || {};
+	return T.compile(
+		T.catalogueMappings(C, sections).concat(T.personalMappings(personal || [], C.priority_tiers)),
+		{
+			terminators: own.terminators || C.terminators,
+			cascadeMaxArrows: own.cascade_max_arrows || C.cascade_max_arrows
+		}
+	);
 }
 
 // 1/ The generated catalogue is the codegen's output.
@@ -71,7 +80,7 @@ check('generated catalogue is current', () => {
 // 2/ Shared vectors.
 for (const v of JSON.parse(fs.readFileSync(VECTORS, 'utf8')).vectors)
 	check(`vector ${v.id}`, () => {
-		const reg = registry(v.sections, v.personal);
+		const reg = registry(v.sections, v.personal, v);
 		const out = T.toTyped(v.text, reg);
 		assert.strictEqual(out.typed, v.typed);
 		same(out.undos, v.undos);
@@ -181,6 +190,39 @@ check('withMagicChar renames ★ and merges counts', () => {
 	same(renamed.chars, { ù: 3, a: 3 });
 	same(renamed.bigrams, { aù: 2 });
 	same(renamed.trigrams, { aaù: 1 });
+});
+
+// 7/ The cascade bound, the priority tiers and the catalogue's priorities.
+check('compile refuses a cascade bound outside 1 to 10', () => {
+	for (const bad of [0, 11, 2.5, undefined, '3'])
+		assert.throws(
+			() => T.compile([], { terminators: C.terminators, cascadeMaxArrows: bad }),
+			/cascade_invalid/
+		);
+});
+
+check('personalMappings needs the priority tiers', () => {
+	assert.throws(() => T.personalMappings([], undefined), /tiers_missing/);
+});
+
+check('the catalogue carries the tiers, the cascade default and every section priority', () => {
+	const tiers = JSON.parse(
+		fs.readFileSync(path.join(SHARED, 'hotstrings/data/catalogue/priority.json'), 'utf8')
+	);
+	for (const tier of ['common', 'package', 'personal'])
+		assert.strictEqual(C.priority_tiers[tier], tiers[tier], tier);
+	assert.strictEqual(C.cascade_max_arrows, 3);
+	for (const section of C.sections)
+		assert(Number.isFinite(section.priority), `${section.id} has no priority`);
+});
+
+check('a personal hotstring outranks a bundled one of the same length, its own priority aside', () => {
+	const mappings = T.catalogueMappings(C, ['french_magickey.text_expansion']);
+	assert(mappings.every((m) => m.priority === C.priority_tiers.common));
+	const [personal] = T.personalMappings([{ trigger: 'x', output: 'y' }], C.priority_tiers);
+	assert.strictEqual(personal.priority, C.priority_tiers.personal);
+	const [own] = T.personalMappings([{ trigger: 'x', output: 'y', priority: 7 }], C.priority_tiers);
+	assert.strictEqual(own.priority, 7);
 });
 
 check('undo without a fire is refused', () => {

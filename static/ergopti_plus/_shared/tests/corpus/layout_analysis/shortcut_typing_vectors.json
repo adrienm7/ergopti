@@ -1,5 +1,5 @@
 {
-	"description": "Clean text to the keys an Ergopti+ user types for it (LAYOUT_SHORTCUT_TYPING.toTyped, _shared/ui/layout_analysis/shortcut_typing.js), replayed by tools/test/test-shortcut-typing.cjs. Each vector enables the catalogue `sections` (ids of _generated/hotstring_catalogue.js, « group.section ») and the `personal` hotstrings (the host's fields), with the default end characters, then gives `text`; `typed` is the stream, `undos` the indexes of the stream's characters after which one Backspace undoes an expansion that text typed as written fired, `saved` the keystrokes saved (Backspaces counted), `used` the triggers used with their counts, and `absent` triggers that must not appear (a disabled section's). Every vector also checks that expanding `typed` with its undos gives `text` back.",
+	"description": "Clean text to the keys an Ergopti+ user types for it (LAYOUT_SHORTCUT_TYPING.toTyped, _shared/ui/layout_analysis/shortcut_typing.js), replayed by tools/test/test-shortcut-typing.cjs. Each vector enables the catalogue `sections` (ids of _generated/hotstring_catalogue.js, « group.section ») and the `personal` hotstrings (the host's fields), with the default end characters, then gives `text`; `typed` is the stream, `undos` the indexes of the stream's characters after which one Backspace undoes an expansion that text typed as written fired, `saved` the keystrokes saved (Backspaces counted), `used` the triggers used with their counts, and `absent` triggers that must not appear (a disabled section's). A vector may also give `cascade_max_arrows` (the catalogue's default otherwise), `terminators` (the user's own end-character slots, {chars, consume}) and, on a personal hotstring, its own `priority`. Every vector also checks that expanding `typed` with its undos gives `text` back.",
 	"vectors": [
 		{
 			"id": "accents_and_typographic_apostrophe",
@@ -95,6 +95,140 @@
 			"undos": [],
 			"saved": 0,
 			"used": {}
+		},
+		{
+			"id": "cascade_chain_net_output",
+			"sections": [],
+			"personal": [{ "trigger": "gm", "output": "gmail", "auto_expand": true }, { "trigger": "gmail", "output": "Gmail.com", "auto_expand": true }],
+			"cascade_max_arrows": 2,
+			"text": "Gmail.com",
+			"typed": "gm",
+			"undos": [],
+			"saved": 7,
+			"used": { "gm": 1 }
+		},
+		{
+			"id": "cascade_bound_one_is_no_chain",
+			"sections": [],
+			"personal": [{ "trigger": "gm", "output": "gmail", "auto_expand": true }, { "trigger": "gmail", "output": "Gmail.com", "auto_expand": true }],
+			"cascade_max_arrows": 1,
+			"text": "Gmail.com",
+			"typed": "Gmail.com",
+			"undos": [1, 4],
+			"saved": -2,
+			"used": {}
+		},
+		{
+			"id": "cascade_three_arrows",
+			"sections": [],
+			"personal": [{ "trigger": "h1", "output": "h2", "auto_expand": true }, { "trigger": "h2", "output": "h3", "auto_expand": true }, { "trigger": "h3", "output": "Hello world", "auto_expand": true }],
+			"cascade_max_arrows": 3,
+			"text": "Hello world",
+			"typed": "h1",
+			"undos": [],
+			"saved": 9,
+			"used": { "h1": 1 }
+		},
+		{
+			"id": "cascade_two_arrows_stops_one_short",
+			"sections": [],
+			"personal": [{ "trigger": "h1", "output": "h2", "auto_expand": true }, { "trigger": "h2", "output": "h3", "auto_expand": true }, { "trigger": "h3", "output": "Hello world", "auto_expand": true }],
+			"cascade_max_arrows": 2,
+			"text": "Hello world",
+			"typed": "h2",
+			"undos": [],
+			"saved": 9,
+			"used": { "h2": 1 }
+		},
+		{
+			"id": "cascade_same_rule_fires_once",
+			"sections": [],
+			"personal": [{ "trigger": "ab", "output": "cab", "auto_expand": true }],
+			"cascade_max_arrows": 10,
+			"text": "cab",
+			"typed": "ab",
+			"undos": [],
+			"saved": 1,
+			"used": { "ab": 1 }
+		},
+		{
+			"id": "cascade_final_ends_chain",
+			"sections": [],
+			"personal": [{ "trigger": "f1", "output": "abcf2", "auto_expand": true, "final_result": true }, { "trigger": "f2", "output": "Never", "auto_expand": true }],
+			"cascade_max_arrows": 5,
+			"text": "abcf2",
+			"typed": "f1",
+			"undos": [],
+			"saved": 3,
+			"used": { "f1": 1 }
+		},
+		{
+			"id": "priority_higher_wins_equal_length",
+			"sections": [],
+			"personal": [{ "trigger": "zq", "output": "Alpha", "auto_expand": true, "priority": 5 }, { "trigger": "zq", "output": "Beta", "auto_expand": true }],
+			"cascade_max_arrows": 3,
+			"text": "Beta Alpha",
+			"typed": "zq Alpha",
+			"undos": [],
+			"saved": 2,
+			"used": { "zq": 1 }
+		},
+		{
+			"id": "priority_personal_tier_beats_bundled",
+			"sections": ["french_magickey.text_expansion"],
+			"personal": [{ "trigger": "m★", "output": "MON", "auto_expand": true, "is_case_sensitive_strict": true }],
+			"cascade_max_arrows": 3,
+			"text": "mais MON",
+			"typed": "mais m★",
+			"undos": [],
+			"saved": 1,
+			"used": { "m★": 1 }
+		},
+		{
+			"id": "final_entry_changing_nothing_blocks_the_ones_below",
+			"sections": [],
+			"personal": [{ "trigger": "xk", "output": "xk", "auto_expand": true, "final_result": true }, { "trigger": "k", "output": "Kilo", "auto_expand": true }],
+			"cascade_max_arrows": 3,
+			"text": "xk",
+			"typed": "xk",
+			"undos": [],
+			"saved": 0,
+			"used": {}
+		},
+		{
+			"id": "same_text_without_the_blocking_entry",
+			"sections": [],
+			"personal": [{ "trigger": "k", "output": "Kilo", "auto_expand": true }],
+			"cascade_max_arrows": 3,
+			"text": "xk",
+			"typed": "xk",
+			"undos": [1],
+			"saved": -1,
+			"used": {}
+		},
+		{
+			"id": "own_end_characters_kept",
+			"sections": [],
+			"personal": [{ "trigger": "abc", "output": "Alphabet" }],
+			"cascade_max_arrows": 3,
+			"terminators": [{ "chars": ["!"], "consume": false}],
+			"text": "Alphabet! Alphabet ",
+			"typed": "abc! Alphabet ",
+			"undos": [],
+			"saved": 5,
+			"used": { "abc": 1 }
+		},
+		{
+			"id": "own_end_character_swallowed",
+			"sections": [],
+			"personal": [{ "trigger": "abc", "output": "Alphabet" }],
+			"cascade_max_arrows": 3,
+			"terminators": [{ "chars": ["!"], "consume": true }],
+			"text": "Alphabet",
+			"typed": "abc!",
+			"undos": [],
+			"saved": 4,
+			"used": { "abc": 1 }
 		}
 	]
 }
