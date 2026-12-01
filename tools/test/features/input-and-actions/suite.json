@@ -741,7 +741,7 @@
 		},
 		{
 			"id": "js-token-prompt-focus",
-			"ordinal": 581,
+			"ordinal": 580,
 			"name": "token prompt focus retries preserve typing and user focus",
 			"cmd": "node",
 			"args": ["tools/test/test-token-prompt-focus.cjs"],
@@ -749,7 +749,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-trailing-enter",
-			"ordinal": 582,
+			"ordinal": 581,
 			"name": "hotstring editor preserves trailing Enter commands when saving",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-trailing-enter.cjs"],
@@ -757,7 +757,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-token-literals",
-			"ordinal": 583,
+			"ordinal": 582,
 			"name": "hotstring editor preserves literal brace groups and prototype names",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-token-literals.cjs"],
@@ -765,7 +765,7 @@
 		},
 		{
 			"id": "js-editors-ime-keyboard",
-			"ordinal": 584,
+			"ordinal": 583,
 			"name": "editor keyboard shortcuts preserve input method composition",
 			"cmd": "node",
 			"args": ["tools/test/test-editors-ime-keyboard.cjs"],
@@ -773,7 +773,7 @@
 		},
 		{
 			"id": "js-hotstrings-config-zero-delay",
-			"ordinal": 585,
+			"ordinal": 584,
 			"name": "hotstring settings display zero unlimited delay after saving",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-config-zero-delay.cjs"],
@@ -781,7 +781,7 @@
 		},
 		{
 			"id": "js-hotstrings-config-number-input",
-			"ordinal": 586,
+			"ordinal": 585,
 			"name": "hotstring numeric settings retain the entered numeric value",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-config-number-input.cjs"],
@@ -789,7 +789,7 @@
 		},
 		{
 			"id": "js-personal-editor-multiline",
-			"ordinal": 588,
+			"ordinal": 586,
 			"name": "personal information editor preserves multiline fields",
 			"cmd": "node",
 			"args": ["tools/test/test-personal-editor-multiline.cjs"],
@@ -797,7 +797,7 @@
 		},
 		{
 			"id": "capsword-fixed-exits-single-source",
-			"ordinal": 600,
+			"ordinal": 595,
 			"name": "CapsWord fixed exits are one list: the shared policy, the macOS Karabiner anchor, Windows virtual keys and Linux hook names",
 			"cmd": "node",
 			"args": ["tools/test/test-capsword-fixed-exits-single-source.cjs"],
@@ -805,7 +805,7 @@
 		},
 		{
 			"id": "personal-info-tags-single-source",
-			"ordinal": 641,
+			"ordinal": 633,
 			"name": "personal-info named tags are one table: the shared Lua tags and the Windows map and order",
 			"cmd": "node",
 			"args": ["tools/test/test-personal-info-tags-single-source.cjs"],
@@ -813,7 +813,7 @@
 		},
 		{
 			"id": "hotstring-bare-colon-catalogue",
-			"ordinal": 722,
+			"ordinal": 711,
 			"name": "a bare colon ends a trigger and no shipped catalogue rule rewrites text a bare colon follows",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-bare-colon-catalogue.cjs"],
@@ -821,7 +821,7 @@
 		},
 		{
 			"id": "chord-refused-actions-single-source",
-			"ordinal": 723,
+			"ordinal": 712,
 			"name": "key-combination chords refuse one list of actions: the shared one-shot Shift ids and the Windows and Linux copies",
 			"cmd": "node",
 			"args": ["tools/test/test-chord-refused-actions-single-source.cjs"],
@@ -829,7 +829,7 @@
 		},
 		{
 			"id": "js-user-workflow-model",
-			"ordinal": 742,
+			"ordinal": 730,
 			"name": "a user workflow file is accepted and refused alike by the editor's JS check and the shared Lua model, which both Lua suites replay with its interpreter and runner",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-workflow-model-vectors.cjs"],
@@ -837,7 +837,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-action-entry",
-			"ordinal": 743,
+			"ordinal": 731,
 			"name": "hotstring editor stores an entry's action and its erase-trigger option",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-action-entry.cjs"],
@@ -845,7 +845,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-trigger-capture",
-			"ordinal": 744,
+			"ordinal": 732,
 			"name": "hotstring editor: only the trigger field records raw keys; every other Ergopti field keeps the emulation and the hotstrings",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-trigger-capture.cjs"],

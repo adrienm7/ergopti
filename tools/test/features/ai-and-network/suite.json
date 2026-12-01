@@ -535,7 +535,7 @@
 		},
 		{
 			"id": "js-prompt-editor-literal-token",
-			"ordinal": 593,
+			"ordinal": 590,
 			"name": "prompt editor preserves literal brace text through its save bridge",
 			"cmd": "node",
 			"args": ["tools/test/test-prompt-editor-literal-token.cjs"],
@@ -543,7 +543,7 @@
 		},
 		{
 			"id": "js-llm-provider-retirements",
-			"ordinal": 610,
+			"ordinal": 603,
 			"name": "remote providers keep no retired endpoint or model as a default",
 			"cmd": "node",
 			"args": ["tools/test/test-llm-provider-retirements.cjs"],

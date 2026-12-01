@@ -178,7 +178,7 @@
 		},
 		{
 			"id": "js-linux-flatpak-preflight",
-			"ordinal": 590,
+			"ordinal": 588,
 			"name": "Flatpak preflight preserves staging and published artifacts on failure",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-flatpak-preflight.cjs"],
@@ -187,7 +187,7 @@
 		},
 		{
 			"id": "js-linux-bundle-archive-publication",
-			"ordinal": 591,
+			"ordinal": 589,
 			"name": "Linux bundle publication preserves hardlinked user files",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-bundle-archive-publication.cjs"],
@@ -196,7 +196,7 @@
 		},
 		{
 			"id": "js-layout-extension-payload",
-			"ordinal": 617,
+			"ordinal": 610,
 			"name": "macOS and Linux packages carry every hotstring file the shipped layout extensions bind",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-extension-payload.cjs"],
@@ -205,7 +205,7 @@
 		},
 		{
 			"id": "js-linux-legacy-update-probes",
-			"ordinal": 642,
+			"ordinal": 634,
 			"name": "Linux tarball stays installable by updaters released before the structure move",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-legacy-update-probes.cjs"],
@@ -214,7 +214,7 @@
 		},
 		{
 			"id": "js-linux-literal-shared-root",
-			"ordinal": 643,
+			"ordinal": 635,
 			"name": "Linux literal shared roots name the shared module root",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-literal-shared-root.cjs"],

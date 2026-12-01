@@ -644,7 +644,7 @@
 		},
 		{
 			"id": "js-macos-owned-runtime-code-hash-rule",
-			"ordinal": 598,
+			"ordinal": 593,
 			"name": "macOS owned runtime install and report paths admit the helper's code hashes through one rule",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-owned-runtime-code-hash-rule.cjs"],
@@ -652,7 +652,7 @@
 		},
 		{
 			"id": "js-macos-build-scripts-bash32",
-			"ordinal": 606,
+			"ordinal": 600,
 			"name": "the macOS app build and the scripts it starts use only Bash 3.2 cd options",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-build-scripts-bash32.cjs"],
@@ -660,7 +660,7 @@
 		},
 		{
 			"id": "js-field-report-redact",
-			"ordinal": 609,
+			"ordinal": 602,
 			"name": "a field report names neither the user nor the machine: every collector redacts its folder before the commit and the pre-commit hook refuses an added line naming this machine",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-field-report-redact.cjs"],
@@ -668,7 +668,7 @@
 		},
 		{
 			"id": "linux-compositor-focus-install",
-			"ordinal": 611,
+			"ordinal": 604,
 			"name": "Linux installs, enables once and removes the GNOME Shell extension and KWin script that report the focused window",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-compositor-focus-install.cjs"],
@@ -677,7 +677,7 @@
 		},
 		{
 			"id": "js-field-todo-summary",
-			"ordinal": 615,
+			"ordinal": 608,
 			"name": "one macOS field report gives every TODO « To confirm on the Mac » point its verdict, and says why a point cannot be tested",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-field-todo-summary.cjs"],
@@ -685,7 +685,7 @@
 		},
 		{
 			"id": "js-field-guided",
-			"ordinal": 616,
+			"ordinal": 609,
 			"name": "a field report's collector-side probes and guided steps observe counts, name what they could not read and never pass without a gesture",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-field-guided.cjs"],
@@ -693,7 +693,7 @@
 		},
 		{
 			"id": "update-asset-signature",
-			"ordinal": 695,
+			"ordinal": 687,
 			"name": "update asset signatures sign and verify the canonical record, refuse enforcement without a key and reach both release lanes with the signing secret",
 			"cmd": "node",
 			"args": ["tools/test/test-update-asset-signature.cjs"],
@@ -701,7 +701,7 @@
 		},
 		{
 			"id": "linux-appimage-container-path",
-			"ordinal": 703,
+			"ordinal": 695,
 			"name": "the oldest-LTS AppImage container fronts the runner's node executable alone on its PATH, so no runner program is staged",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-appimage-container-path.cjs"],
@@ -709,7 +709,7 @@
 		},
 		{
 			"id": "macos-app-icon-shape",
-			"ordinal": 730,
+			"ordinal": 719,
 			"name": "macOS app icon is built from the shaped master so macOS 26 shows it in its own rounded shape",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-app-icon-shape.cjs"],
@@ -717,7 +717,7 @@
 		},
 		{
 			"id": "app-metadata",
-			"ordinal": 731,
+			"ordinal": 720,
 			"name": "every package shows the LICENSE copyright, the website and the description from one metadata source",
 			"cmd": "node",
 			"args": ["tools/test/test-app-metadata.cjs"],

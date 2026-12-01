@@ -534,7 +534,7 @@
 		},
 		{
 			"id": "js-git-paths",
-			"ordinal": 594,
+			"ordinal": 591,
 			"name": "Git path inventories retain every record beyond the default capture ceiling",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-git-paths.cjs"],
@@ -542,7 +542,7 @@
 		},
 		{
 			"id": "js-0540",
-			"ordinal": 674,
+			"ordinal": 666,
 			"name": "commit identity gate refuses AI assistant identities and attribution trailers",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-commit-identity.cjs"],
@@ -550,7 +550,7 @@
 		},
 		{
 			"id": "js-0543",
-			"ordinal": 687,
+			"ordinal": 679,
 			"name": "startup benchmark fixture paths follow app_dirs.toml",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-bench-ahk-startup-paths.cjs"],
@@ -558,7 +558,7 @@
 		},
 		{
 			"id": "generators-registered",
-			"ordinal": 729,
+			"ordinal": 718,
 			"name": "every file-writing codegen script is in the generator registry, and the pre-commit hook regenerates before formatting",
 			"cmd": "node",
 			"args": ["tools/test/test-generators-registered.cjs"],
@@ -566,7 +566,7 @@
 		},
 		{
 			"id": "js-0548",
-			"ordinal": 733,
+			"ordinal": 722,
 			"name": "Windows native test waits read the shared settle bound, children included",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-native-settle-bound.cjs"],
@@ -574,7 +574,7 @@
 		},
 		{
 			"id": "js-0552",
-			"ordinal": 745,
+			"ordinal": 747,
 			"name": "The Windows C# matcher corpus replay stays wired after the assembly build",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-screen-vision-replay-contract.cjs"],
@@ -582,7 +582,7 @@
 		},
 		{
 			"id": "js-0553",
-			"ordinal": 746,
+			"ordinal": 748,
 			"name": "The report-sharing Windows replay selection matches the AutoHotkey test names",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-report-sharing-selection.cjs"],
