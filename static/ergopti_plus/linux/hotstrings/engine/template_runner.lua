@@ -97,7 +97,14 @@ local function default_sink()
 		beep = function()
 			-- The terminal bell through the controlling terminal-less daemon is
 			-- nothing; the desktop's own sound is the portable beep.
-			require("core.process.adapters.shell_runner").run("canberra-gtk-play -i bell >/dev/null 2>&1 &")
+			local Shell = require("core.process.adapters.shell_runner")
+			-- Optional tool: minimal images lack it, and a missing sound player must not
+			-- break the rest of the template.
+			if not Shell.has_command("canberra-gtk-play") then
+				Logger.warn(LOG, "canberra-gtk-play is unavailable — a template beep is skipped.")
+				return false
+			end
+			return Shell.run("canberra-gtk-play -i bell >/dev/null 2>&1 &") == true
 		end,
 		open = function(url)
 			local Shell = require("core.process.adapters.shell_runner")
