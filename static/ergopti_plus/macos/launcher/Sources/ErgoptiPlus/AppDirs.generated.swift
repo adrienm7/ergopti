@@ -52,6 +52,9 @@ let kFatalReportFileName = "hammerspoon-fatal.txt"
 /// The paths.toml that may move the configuration folder, relative to the home folder.
 let kMacOSPathsFileHomeRelativePath = "Library/Application Support/Ergopti/paths.toml"
 
+/// The default configuration folder, relative to the home folder (the cask zap removes it).
+let kMacOSConfigHomeRelativePath = ".config/ergopti"
+
 /// The Ergopti root (managed runtimes, locks, control), relative to the home folder.
 let kMacOSSupportHomeRelativePath = "Library/Application Support/Ergopti"
 

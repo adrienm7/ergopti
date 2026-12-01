@@ -30,7 +30,7 @@ brew install --cask ergoptiplus@dev   # dev channel: every X.Y.Z-dev.N prereleas
   follows its own channel until another one is picked in the app's About menu.
   The two casks conflict: to switch, `brew uninstall --cask ergoptiplus@dev`
   then `brew install --cask ergoptiplus` (or the reverse); the settings in
-  `~/Library/Application Support/Ergopti/config/` stay. A channel chosen in
+  `~/.config/ergopti/` stay. A channel chosen in
   the About menu is kept in `config.toml` and wins over the installed build's
   channel. The stable cask
   exists once the first stable release is published.

@@ -349,15 +349,15 @@ function openWizard(extra, prepare) {
 			{
 				locale: 'en',
 				strings: locale('en'),
-				default_config_dir: '/Volumes/Fixture/me/Library/Application Support/Ergopti/config/',
-				empty_config_dir: '/Volumes/Fixture/me/Library/Application Support/Ergopti/config/',
+				default_config_dir: '/Volumes/Fixture/me/.config/ergopti/',
+				empty_config_dir: '/Volumes/Fixture/me/.config/ergopti/',
 				locales: [
 					{ code: 'en', flag: '', name: 'English' },
 					{ code: 'fr', flag: '', name: 'Français' }
 				],
 				config_dir: '',
 				current: {},
-				metrics_path: '/Volumes/Fixture/me/Library/Application Support/Ergopti/config/metrics',
+				metrics_path: '/Volumes/Fixture/me/.config/ergopti/metrics',
 				platform: 'macos',
 				capabilities: HOST_CAPABILITIES[(extra && extra.platform) || 'macos']
 			},
@@ -2090,7 +2090,7 @@ function assertSeparated(row, where) {
 	assert.equal(input.value, '', 'the field starts empty over the default');
 	assert.equal(
 		input.placeholder,
-		'/Volumes/Fixture/me/Library/Application Support/Ergopti/config/'
+		'/Volumes/Fixture/me/.config/ergopti/'
 	);
 	page.messages.splice(0);
 
@@ -2161,7 +2161,7 @@ function advanceToMetrics(page) {
 	advanceToMetrics(page);
 	const warning = page.el('page-consent').textContent;
 	assert.ok(
-		warning.includes('/Volumes/Fixture/me/Library/Application Support/Ergopti/config/metrics'),
+		warning.includes('/Volumes/Fixture/me/.config/ergopti/metrics'),
 		warning
 	);
 	assert.ok(!warning.includes('{1}'), 'the placeholder is filled');
@@ -2185,7 +2185,7 @@ function advanceToMetrics(page) {
 	const warning = page.el('page-consent').textContent;
 	assert.ok(warning.includes('/Volumes/Data/Ergopti/metrics'), warning);
 	assert.ok(
-		!warning.includes('/Volumes/Fixture/me/Library/Application Support/Ergopti/config/metrics'),
+		!warning.includes('/Volumes/Fixture/me/.config/ergopti/metrics'),
 		'the default store is no longer named'
 	);
 })();

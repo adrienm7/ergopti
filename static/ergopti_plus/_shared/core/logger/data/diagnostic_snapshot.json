@@ -91,13 +91,13 @@
 				"monitors": "1",
 				"dpi": "2",
 				"display": "quartz",
-				"config_dir": "~/Library/Application\tSupport/Ergopti/config",
+				"config_dir": "~/My\tconfig/Ergopti",
 				"logs_dir": "~/My logs/Ergopti",
 				"log_level": "DEBUG",
 				"features_enabled": "10/12",
 				"boot_ms": "950"
 			},
-			"expected": "Diagnostic snapshot (driver=macos version=3.1.0 commit=abc1234 os=\"macOS 15.5\" os_version=15.5 arch=arm64 runtime=\"Hammerspoon '1.0.0'\" elevated=false locale=fr keyboard_layout=com.apple.keylayout.French monitors=1 dpi=2 display=quartz config_dir=\"~/Library/Application Support/Ergopti/config\" logs_dir=\"~/My logs/Ergopti\" log_level=DEBUG features_enabled=10/12 boot_ms=950)."
+			"expected": "Diagnostic snapshot (driver=macos version=3.1.0 commit=abc1234 os=\"macOS 15.5\" os_version=15.5 arch=arm64 runtime=\"Hammerspoon '1.0.0'\" elevated=false locale=fr keyboard_layout=com.apple.keylayout.French monitors=1 dpi=2 display=quartz config_dir=\"~/My config/Ergopti\" logs_dir=\"~/My logs/Ergopti\" log_level=DEBUG features_enabled=10/12 boot_ms=950)."
 		}
 	]
 }

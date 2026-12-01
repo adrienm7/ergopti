@@ -33,6 +33,9 @@ const SP = path.join(ROOT, 'static', 'ergopti_plus');
 const SOURCE = path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml');
 
 const APP_PLACEHOLDER = '{app}';
+// The lower case folder of the XDG convention: the macOS configuration folder
+// (~/.config/ergopti) is named like the Linux one.
+const XDG_APP_PLACEHOLDER = '{xdg_app}';
 
 /** Stops generation with one exact reason. */
 function fail(message) {
@@ -154,10 +157,13 @@ function requireRetiredTopicalLogs(value) {
  */
 function resolveSegments(table, key, where, osName, separator) {
 	const segments = requireSegments(table, key, where);
-	if (segments.filter((s) => s === APP_PLACEHOLDER).length !== 1) {
-		fail(`${where}.${key} must name "${APP_PLACEHOLDER}" exactly once.`);
+	const named = segments.filter((s) => s === APP_PLACEHOLDER || s === XDG_APP_PLACEHOLDER);
+	if (named.length !== 1) {
+		fail(`${where}.${key} must name "${APP_PLACEHOLDER}" or "${XDG_APP_PLACEHOLDER}" exactly once.`);
 	}
-	return segments.map((s) => (s === APP_PLACEHOLDER ? FOLDER_BY_OS[osName] : s)).join(separator);
+	return segments
+		.map((s) => (s === APP_PLACEHOLDER ? FOLDER_BY_OS[osName] : s === XDG_APP_PLACEHOLDER ? linuxFolderName : s))
+		.join(separator);
 }
 
 /** Resolves an OS logs segment list into its relative path. */
@@ -239,14 +245,22 @@ const cache = {
 	macos: purposeFolder('cache.macos', 'macos', '/'),
 	windows: purposeFolder('cache.windows', 'windows', '\\')
 };
-// One root per OS: the configuration and the paths.toml of macOS and Windows
-// live inside the support root, never in a second folder.
-for (const [osName, root, configRelative, pathsFile] of [
-	['macos', support.macos.relative + '/', config.macosRelative, config.macosPathsFile],
-	['windows', support.windows.relative + '\\', config.windowsRelative, config.windowsPathsFile]
+// One root per OS: the paths.toml of macOS and Windows, and the Windows
+// configuration, live inside the support root, never in a second folder. The
+// macOS configuration is the one exception (maintainer decision, 2026-12-01):
+// it lives in ~/.config/<xdg folder>, named by "{xdg_app}", outside the root.
+for (const [osName, root, configRelative, pathsFile, configOutside] of [
+	['macos', support.macos.relative + '/', config.macosRelative, config.macosPathsFile, true],
+	['windows', support.windows.relative + '\\', config.windowsRelative, config.windowsPathsFile, false]
 ]) {
-	if (!configRelative.startsWith(root) || !pathsFile.startsWith(root))
-		fail(`config.${osName} must live inside support.${osName}: one root folder per OS.`);
+	if (!pathsFile.startsWith(root))
+		fail(`config.${osName}.paths_file must live inside support.${osName}: one root folder per OS.`);
+	if (configOutside === configRelative.startsWith(root))
+		fail(
+			configOutside
+				? `config.${osName} must live outside support.${osName}, in the XDG-named folder.`
+				: `config.${osName} must live inside support.${osName}: one root folder per OS.`
+		);
 }
 const xdgTable = requireTable('xdg.linux');
 const xdg = {
@@ -284,6 +298,14 @@ const migration = {
 		legacyConfigRelative: requireSegments(migrationMacos, 'legacy_config', 'migration.macos').join(
 			'/'
 		),
+		previousConfigRelative: resolveSegments(
+			migrationMacos,
+			'previous_config',
+			'migration.macos',
+			'macos',
+			'/'
+		),
+		configMovedMarker: requireString(migrationMacos, 'config_moved_marker', 'migration.macos'),
 		legacyLogsRelative: requireSegments(migrationMacos, 'legacy_logs', 'migration.macos').join('/'),
 		legacyCacheRelative: requireSegments(migrationMacos, 'legacy_cache', 'migration.macos').join(
 			'/'
@@ -437,6 +459,8 @@ function emitLua() {
 		`\t\t\tlegacy_support_relative = ${luaStr(migration.macos.legacySupportRelative)},\n` +
 		`\t\t\tmoved_support_entries = { ${migration.macos.movedSupportEntries.map(luaStr).join(', ')} },\n` +
 		`\t\t\tlegacy_config_relative = ${luaStr(migration.macos.legacyConfigRelative)},\n` +
+		`\t\t\tprevious_config_relative = ${luaStr(migration.macos.previousConfigRelative)},\n` +
+		`\t\t\tconfig_moved_marker = ${luaStr(migration.macos.configMovedMarker)},\n` +
 		`\t\t\tlegacy_logs_relative = ${luaStr(migration.macos.legacyLogsRelative)},\n` +
 		`\t\t\tlegacy_cache_relative = ${luaStr(migration.macos.legacyCacheRelative)},\n` +
 		`\t\t\tlegacy_control_relative = ${luaStr(migration.macos.legacyControlRelative)},\n` +
@@ -688,6 +712,12 @@ function emitSwift() {
 			'kMacOSPathsFileHomeRelativePath',
 			config.macosPathsFile,
 			'The paths.toml that may move the configuration folder, relative to the home folder.'
+		) +
+		'\n' +
+		constant(
+			'kMacOSConfigHomeRelativePath',
+			config.macosRelative,
+			'The default configuration folder, relative to the home folder (the cask zap removes it).'
 		) +
 		'\n' +
 		constant(

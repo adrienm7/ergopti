@@ -98,10 +98,12 @@ function appDirsConstant(name) {
 	return match[1];
 }
 
-// The Ergopti folders --zap removes: the support root, which holds the
-// configuration, paths.toml and the managed runtimes, then the logs and the cache
+// The Ergopti folders --zap removes: the support root, which holds paths.toml
+// and the managed runtimes, the default configuration folder (outside the root
+// since 2026-12-01), then the logs and the cache
 const ZAP_FOLDERS = [
 	'kMacOSSupportHomeRelativePath',
+	'kMacOSConfigHomeRelativePath',
 	'kMacOSLogsHomeRelativePath',
 	'kMacOSCacheHomeRelativePath'
 ].map((name) => `~/${appDirsConstant(name)}`);

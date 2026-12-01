@@ -22,20 +22,24 @@ with APP_DIRS.open("rb") as _handle:
 
 # The folder named after the application on macOS.
 FOLDER_NAME = DATA["app"]["folder_name"]
+# The lower case folder the macOS configuration shares with the XDG convention.
+XDG_FOLDER_NAME = DATA["app"]["linux_folder_name"]
 
 
 def home_relative(segments):
     """Joins the segments of one app_dirs.toml folder below the home folder.
 
     Args:
-        segments: The path segments, "{app}" standing for the application folder.
+        segments: The path segments, "{app}" standing for the application folder
+            and "{xdg_app}" for its lower case XDG name.
 
     Returns:
         The relative path, with "/" separators.
     """
     if not segments:
         raise ValueError("an app_dirs.toml folder needs at least one segment")
-    return "/".join(FOLDER_NAME if segment == "{app}" else segment for segment in segments)
+    names = {"{app}": FOLDER_NAME, "{xdg_app}": XDG_FOLDER_NAME}
+    return "/".join(names.get(segment, segment) for segment in segments)
 
 
 # The default logs folder: launcher.log, the fallback boot log and, without a

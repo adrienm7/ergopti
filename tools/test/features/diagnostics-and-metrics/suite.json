@@ -427,6 +427,14 @@
 			"repro": "npm run test:legacy-folder-names"
 		},
 		{
+			"id": "macos-config-folder",
+			"ordinal": 745,
+			"name": "macOS default configuration folder (~/.config/ergopti declared once, generated outputs current, Windows and Linux unchanged)",
+			"cmd": "node",
+			"args": ["tools/test/test-macos-config-folder.cjs"],
+			"repro": "npm run test:macos-config-folder"
+		},
+		{
 			"id": "js-metrics-app-unicode-search",
 			"ordinal": 580,
 			"name": "application filter matches canonically equivalent Unicode names",

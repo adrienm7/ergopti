@@ -1007,7 +1007,12 @@ on Linux, never "Plus"), each OS root and its purpose folders, each OS default
 logs folder, the LogsDirPath key, every log file-name prefix and the old
 folder names of the one-time boot migration. One root per OS, named once:
 macOS `~/Library/Application Support/Ergopti/` (beside `~/Library/Logs/Ergopti/`
-and `~/Library/Caches/Ergopti/`), Windows `%LOCALAPPDATA%\Ergopti\` (the managed
+and `~/Library/Caches/Ergopti/`; the default configuration folder is the one
+exception, `~/.config/ergopti` named `{xdg_app}` in the TOML, maintainer decision
+2026-12-01, moved at boot from `Application Support/Ergopti/config` by the macOS
+legacy folder migration only when `ConfigDirPath` is absent or resolves to the
+new default: a custom path sees nothing happen, see
+`docs/tooling/one-folder-name-handoff.md`), Windows `%LOCALAPPDATA%\Ergopti\` (the managed
 Ollama runtime is `ollama\` inside it, with its own protected DACL;
 `Open-OllamaManagedRoot` admits it only below a direct LocalAppData child that
 grants no write, delete or re-permission right to another principal, held open

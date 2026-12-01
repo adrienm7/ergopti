@@ -24,7 +24,9 @@
 # "Plus" in any folder name. Each OS keeps its own convention for the purpose
 # folders:
 #   - macOS    ~/Library/Application Support/Ergopti/ (root: paths.toml,
-#              config/, control/, managed runtimes, locks),
+#              control/, managed runtimes, locks),
+#              ~/.config/ergopti/ (the default configuration folder, lower
+#              case like Linux XDG; maintainer decision, 2026-12-01),
 #              ~/Library/Logs/Ergopti/ (Console.app reads logs there) and
 #              ~/Library/Caches/Ergopti/ (the OS may purge caches).
 #   - Windows  %LOCALAPPDATA%\Ergopti\ (paths.toml, config\, logs\, cache\,
@@ -194,7 +196,11 @@ runtime_base = "XDG_RUNTIME_DIR"
 # The default configuration folder of each driver (a ConfigDirPath set in
 # paths.toml replaces it), inside it where the personal hotstrings live, and
 # where paths.toml itself is kept. Linux keeps its configuration in the XDG
-# configuration folder above.
+# configuration folder above. macOS keeps it in ~/.config/ergopti, named like
+# the Linux one ("{xdg_app}" is the lower case folder name of [app]) and
+# outside the support root, so the root keeps only what the application owns
+# and the configuration is the one folder a user edits, versions or syncs by
+# hand; paths.toml stays in the support root, where the launcher exports it.
 [config]
 override_key = "ConfigDirPath"
 hotstrings_dir = "hotstrings"
@@ -202,7 +208,7 @@ personal_hotstrings_file = "personal_hotstrings.toml"
 
 [config.macos]
 base = "HOME"
-segments = ["Library", "Application Support", "{app}", "config"]
+segments = [".config", "{xdg_app}"]
 paths_file = ["Library", "Application Support", "{app}", "paths.toml"]
 
 [config.windows]
@@ -260,6 +266,14 @@ legacy_support_folder = "ErgoptiPlus"
 moved_support_entries = ["paths.toml", "RemapRuntime"]
 # The old default configuration folder, relative to HOME.
 legacy_config = [".config", "ergopti_plus"]
+# The default configuration folder before 2026-12-01, relative to HOME: it moves
+# to [config.macos] only for a user who kept the default (no ConfigDirPath, or
+# one naming the new default); a custom ConfigDirPath leaves every folder
+# untouched. A move into a taken destination goes to the backup folder like any
+# entry, and a marker file beside paths.toml in the support root says where the
+# configuration went, so the emptied old place explains itself.
+previous_config = ["Library", "Application Support", "{app}", "config"]
+config_moved_marker = "config-moved-to-dot-config.txt"
 # The old default logs folder, relative to HOME: every entry merges into the
 # logs folder, and a paths.toml LogsDirPath that names it is rewritten.
 legacy_logs = ["Library", "Logs", "ergopti_plus"]

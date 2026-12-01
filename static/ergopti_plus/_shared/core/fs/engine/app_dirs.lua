@@ -55,7 +55,7 @@ return {
 		hotstrings_dir = "hotstrings",
 		personal_hotstrings_file = "personal_hotstrings.toml",
 		macos_base_env = "HOME",
-		macos_relative = "Library/Application Support/Ergopti/config",
+		macos_relative = ".config/ergopti",
 		macos_paths_file = "Library/Application Support/Ergopti/paths.toml",
 	},
 	owned_runtime = {
@@ -68,6 +68,8 @@ return {
 			legacy_support_relative = "Library/Application Support/ErgoptiPlus",
 			moved_support_entries = { "paths.toml", "RemapRuntime" },
 			legacy_config_relative = ".config/ergopti_plus",
+			previous_config_relative = "Library/Application Support/Ergopti/config",
+			config_moved_marker = "config-moved-to-dot-config.txt",
 			legacy_logs_relative = "Library/Logs/ergopti_plus",
 			legacy_cache_relative = "Library/Caches/ergopti_plus",
 			legacy_control_relative = "Library/Application Support/ergopti_plus",

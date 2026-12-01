@@ -96,7 +96,7 @@ class LaunchResetControls(unittest.TestCase):
         (self.application / "Contents/MacOS").mkdir(parents=True)
         (self.application / "Contents/MacOS/ErgoptiPlus").write_text("", encoding="utf-8")
         (self.home / "gitcfg/ergopti_plus/hammerspoon").mkdir(parents=True)
-        (self.home / CONFIG).parent.mkdir(parents=True)
+        (self.home / CONFIG).parent.mkdir(parents=True, exist_ok=True)
         (self.home / CONFIG).symlink_to(self.home / "gitcfg/ergopti_plus", target_is_directory=True)
         (self.home / "Documents/GitHub/config").mkdir(parents=True)
         (self.home / LOGS).mkdir()

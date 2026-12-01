@@ -85,6 +85,9 @@ function oldSpellings() {
 	const add = (label, source) => rows.push({ label, pattern: new RegExp(source) });
 	for (const segments of [
 		macos.legacy_config,
+		// The default configuration folder before 2026-12-01 (Application
+		// Support/{app}/config), resolved like the generated tables resolve it.
+		macos.previous_config.map((segment) => segment.replace('{app}', data.app.folder_name)),
 		macos.legacy_logs,
 		macos.legacy_cache,
 		macos.legacy_control
@@ -208,6 +211,9 @@ for (const planted of [
 	'~/Library/Logs/ergopti/launcher.log',
 	'$HOME/Library/Caches/ergopti/dev/db.sqlite',
 	'~/Library/Application Support/ErgoptiPlus/paths.toml',
+	'~/Library/Application Support/Ergopti/config/hotstrings',
+	'$HOME/Library/Application Support/Ergopti/config',
+	'~/.config/Ergopti/hammerspoon',
 	'%LOCALAPPDATA%\\ErgoptiPlus\\logs',
 	'EnvGet("LOCALAPPDATA") . "\\ergopti\\logs"'
 ])
@@ -215,7 +221,9 @@ for (const planted of [
 for (const allowed of [
 	'/Library/Application Support/ErgoptiPlus/Runtime',
 	'~/Library/Application Support/ErgoptiPlus/karabiner/karabiner.json',
-	'~/Library/Application Support/Ergopti/config',
+	'~/.config/ergopti',
+	'~/.config/ergopti/hammerspoon/config.toml',
+	'~/Library/Application Support/Ergopti/paths.toml',
 	'%LOCALAPPDATA%\\Ergopti\\logs',
 	'%LOCALAPPDATA%\\Ergopti\\ollama',
 	'~/.local/state/ergopti/logs',

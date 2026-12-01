@@ -68,7 +68,9 @@ function segments(dotted, osName, key = 'segments') {
 	const list = table[key];
 	if (!Array.isArray(list) || list.length === 0)
 		throw new Error(`app_dirs.toml [${dotted}] ${key} must be a non-empty list`);
-	return list.map((segment) => segment.replace('{app}', folderName(osName)));
+	return list.map((segment) =>
+		segment.replace('{app}', folderName(osName)).replace('{xdg_app}', data.app.linux_folder_name)
+	);
 }
 
 module.exports = { APP_DIRS, data, folderName, loadAppDirs, segments };

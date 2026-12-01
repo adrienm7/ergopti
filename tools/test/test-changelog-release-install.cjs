@@ -211,12 +211,12 @@ function checkProgressFailureAndRetry() {
 		tag: 'v1.4.1-dev.139',
 		phase: 'failed',
 		reason_key: 'changelog_window.install_error_no_asset',
-		backup_path: '~/Library/Application Support/Ergopti/config/backups/pre-install-x'
+		backup_path: '~/.config/ergopti/backups/pre-install-x'
 	});
 	const text = page.el('install-text').textContent;
 	expect(
 		text.includes(fill('changelog_window.install_error_no_asset', { tag: 'v1.4.1-dev.139' })) &&
-			text.includes('~/Library/Application Support/Ergopti/config/backups/pre-install-x'),
+			text.includes('~/.config/ergopti/backups/pre-install-x'),
 		`a refusal must name its reason and the backup it kept (got ${text})`
 	);
 	expect(page.el('install-panel').className === 'failed', 'the failure is styled as one');

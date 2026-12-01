@@ -649,7 +649,7 @@ jobs:
           xattr -dr com.apple.quarantine /Applications/ErgoptiPlus.app
           \`\`\`
           3. Launch the app. On first run, Karabiner-Elements will request a System Extension approval — required for key remapping.
-          4. Your personal configuration is stored in \`~/Library/Application Support/Ergopti/config/\`. If this folder does not exist yet (first launch), the setup wizard will open automatically.
+          4. Your personal configuration is stored in \`~/.config/ergopti/\`. If this folder does not exist yet (first launch), the setup wizard will open automatically.
 
           ---
 

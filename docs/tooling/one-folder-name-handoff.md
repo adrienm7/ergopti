@@ -18,7 +18,7 @@ read the TOML itself.
 
 | OS      | Root and purpose folders                                                                                                                                                                                                                                                                      |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS   | `~/Library/Application Support/Ergopti/` (paths.toml, `config/`, `control/`, managed runtimes, locks, LeaseGuardian, pty-sources, RemapRuntime), `~/Library/Logs/Ergopti/`, `~/Library/Caches/Ergopti/`                                                                                       |
+| macOS   | `~/.config/ergopti/` (the default configuration, since 2026-12-01), `~/Library/Application Support/Ergopti/` (paths.toml, `control/`, managed runtimes, locks, LeaseGuardian, pty-sources, RemapRuntime), `~/Library/Logs/Ergopti/`, `~/Library/Caches/Ergopti/`                                                                                       |
 | Windows | `%LOCALAPPDATA%\Ergopti\` (paths.toml, `config\`, `logs\`, `cache\`, `control\`, `updater\`, `updates\`, `diagnostics\`, `bundle\`, `_generated\`, `field-run\`, `ollama\`)                                                                                                                   |
 | Linux   | `$XDG_CONFIG_HOME/ergopti` (config, storage.json, api_keys.json), `$XDG_STATE_HOME/ergopti` (logs, agent_learning.json, llm_thinking_refused.json), `$XDG_DATA_HOME/ergopti` (metrics, managed Ollama), `$XDG_CACHE_HOME/ergopti` (updater ETags), `$XDG_RUNTIME_DIR/ergopti` (control, lock) |
 
@@ -117,10 +117,37 @@ up whole, at every boot of the newer one.
   configuration; anything under `%LOCALAPPDATA%\Ergopti\before-folder-migration\`
   was a clash to look at.
 - **macOS:** after the first launch, `~/Library/Application Support/Ergopti/`
-  holds `paths.toml`, `config/` and `RemapRuntime/`; the old Logs, Caches and
+  holds `paths.toml` and `RemapRuntime/`, and the configuration is in
+  `~/.config/ergopti/` (see the 2026-12-01 move below); the old Logs, Caches and
   `ergopti_plus` support folders are gone; delete the stale `launcher.lock`,
   `write-locks`, `pty-sources` and `LeaseGuardian` in `ErgoptiPlus/` after the
   next login and keep `ErgoptiPlus/karabiner`.
 - **Linux:** `~/.config/ergopti_plus`, `~/.local/state/ergopti_plus` and
   `~/.local/share/ergopti_plus` are gone; the daemon log lists each move;
   delete the old ETag files `~/.cache/ergopti_updater_etag_*.txt`.
+
+## macOS configuration folder moved to `~/.config/ergopti` (2026-12-01)
+
+Maintainer decision: the macOS default configuration folder is
+`~/.config/ergopti` (lower case like the Linux XDG one), no longer
+`~/Library/Application Support/Ergopti/config`. Windows and Linux are unchanged.
+`app_dirs.toml` `[config.macos]` declares it (`{xdg_app}`), `[migration.macos]`
+`previous_config` names the folder it replaces, and `paths.toml` stays in the
+support root. Logs and caches stay where macOS puts them.
+
+- The move is the macOS legacy folder migration's: one rename at boot, only for
+  a user who kept the default (`ConfigDirPath` absent, empty, or resolving to
+  the new default, judged by `config_paths.config_override_is_default`). A
+  custom `ConfigDirPath`, including one that spells an old default, or a
+  `paths.toml` that cannot be read, leaves every folder untouched: no move, no
+  copy, no marker, no `~/.config/ergopti`; one INFO line (WARN when unreadable)
+  says the migration was skipped.
+- A taken destination is never replaced: the old folder is renamed into
+  `<support>/before-folder-migration/Library/Application Support/Ergopti/config`
+  with a warning. A rename the system refuses (for example `~/.config` on
+  another volume) keeps the old folder and warns; the next boot retries.
+- `<support>/config-moved-to-dot-config.txt` records where the configuration
+  went; it is written once, and a second boot moves and writes nothing.
+- The oldest default (`~/.config/ergopti_plus`) now moves straight to
+  `~/.config/ergopti` under the same rule. `paths.toml` `ConfigDirPath` is
+  never rewritten by this migration.

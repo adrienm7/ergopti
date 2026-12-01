@@ -38,7 +38,8 @@ def folder(base, segments, app):
 
     Args:
         base: The environment variable that holds the root.
-        segments: The path segments, "{app}" standing for the app folder.
+        segments: The path segments, "{app}" standing for the app folder and
+            "{xdg_app}" for its lower case form (the macOS configuration folder).
         app: The application folder name.
 
     Returns:
@@ -47,7 +48,8 @@ def folder(base, segments, app):
     root = os.environ.get(base, "")
     if not root:
         sys.exit(f"{base} is not set: the driver folders cannot be resolved.")
-    return os.path.join(root, *(app if s == "{app}" else s for s in segments))
+    names = {"{app}": app, "{xdg_app}": app.lower()}
+    return os.path.join(root, *(names.get(s, s) for s in segments))
 
 
 def override(paths, key):
