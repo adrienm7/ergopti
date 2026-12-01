@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"audited_sha": "830b0a0ac9b81c7fcbf6418b07a0ed2a381e7203",
-	"reviewed_at": "2026-11-07",
+	"reviewed_at": "2026-12-01",
 	"owners": [
 		{
 			"id": "windows-repeat",
@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "static/ergopti_plus/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "6ca856547ecb12704510a91d5f22edc58d290a09a73331c359ce631900e1571f"
+			"sha256": "ab9256c3265e495ee86e8c3fc2df5ae183ca8940465efe2dabdd6eab14fbd1ed"
 		},
 		{
 			"id": "windows-dead-legacy",
