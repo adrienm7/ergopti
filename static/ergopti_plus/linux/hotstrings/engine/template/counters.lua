@@ -1,4 +1,4 @@
---- hotstrings/engine/template_counters.lua
+--- hotstrings/engine/template/counters.lua
 
 --- ==============================================================================
 --- MODULE: Template Counters (Linux)
@@ -25,7 +25,7 @@ local Identifiers = require("core.text.engine.identifiers")
 
 local M = {}
 
-local LOG = "hotstrings.engine.template_counters"
+local LOG = "hotstrings.engine.template.counters"
 
 --- The file name under the configuration folder.
 M.FILE_NAME = Identifiers.hotstring_template.counters_file

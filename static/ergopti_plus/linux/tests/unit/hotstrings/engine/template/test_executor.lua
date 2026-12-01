@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_template_executor.lua
+--- tests/unit/hotstrings/engine/template/test_executor.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Executor (Linux)
@@ -7,12 +7,12 @@
 --- executor against a recording sink: order, the single erase, the transaction
 --- split at side operations, non-blocking waits, cancellation, failure and the
 --- cursor. The same operation lists come out of the shared renderer; the
---- worked examples run end to end in test_template_runner.lua.
+--- worked examples run end to end in test_runner.lua.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
-local Executor = require("hotstrings.engine.template_executor")
+local Executor = require("hotstrings.engine.template.executor")
 
 --- A sink that records what the executor asked of the system.
 --- @param overrides table|nil Replacements for single sink functions.

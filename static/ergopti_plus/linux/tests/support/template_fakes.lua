@@ -4,8 +4,8 @@
 --- MODULE: Hotstring Template Fakes (Linux suite)
 --- DESCRIPTION:
 --- The fake operating system of the template tests: the provider sources of
---- hotstrings/engine/template_providers.lua and the operation sink of
---- hotstrings/engine/template_executor.lua, both recording what they were asked.
+--- hotstrings/engine/template/providers.lua and the operation sink of
+--- hotstrings/engine/template/executor.lua, both recording what they were asked.
 --- Each test overrides only the source it exercises, so a source that is not
 --- supposed to be read fails loudly when it is.
 --- ==============================================================================

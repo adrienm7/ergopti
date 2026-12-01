@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_template_runner.lua
+--- tests/unit/hotstrings/engine/template/test_runner.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Runner (Linux)
@@ -17,7 +17,7 @@ local Fakes = require("tests.support.template_fakes")
 
 local Matcher = require("hotstrings.engine.matcher")
 local Paths = require("core.fs.engine.paths")
-local Runner = require("hotstrings.engine.template_runner")
+local Runner = require("hotstrings.engine.template.runner")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 
 local TRIGGER = "@t"

@@ -212,7 +212,7 @@ field set, so a new entry key must be added to `parse_entry`, the writer and
 `personal_model.lua` (`OWNED`, `OWNED_ORDER`, `REMOVABLE`, `same_entry`) or it is
 silently dropped on the next editor save. Drivers refuse a template entry with
 `executor_missing` until their loader sets `LINUX_TEMPLATE_EXECUTOR` (Linux: set,
-`hotstrings/engine/template_runner.lua`) or `MACOS_TEMPLATE_EXECUTOR`;
+`hotstrings/engine/template/runner.lua`) or `MACOS_TEMPLATE_EXECUTOR`;
 `docs/design/hotstring-templates.md` holds the provider, env and executor
 contract. Linux traps: the daemon's `main()` is at LuaJIT's upvalue budget and
 `tests/support/main_startup_fixture.lua` allows only listed `require`s while

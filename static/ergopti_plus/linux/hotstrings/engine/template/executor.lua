@@ -1,4 +1,4 @@
---- hotstrings/engine/template_executor.lua
+--- hotstrings/engine/template/executor.lua
 
 --- ==============================================================================
 --- MODULE: Template Operation Executor (Linux)
@@ -30,7 +30,7 @@ local Logger = require("core.logger.engine.shim")
 
 local M = {}
 
-local LOG = "hotstrings.engine.template_executor"
+local LOG = "hotstrings.engine.template.executor"
 
 --- The operation kinds the renderer produces, which the executor must know.
 local KINDS = { "text", "key", "wait", "paste", "notify", "beep", "open", "workflow", "cursor" }

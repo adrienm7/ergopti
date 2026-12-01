@@ -1,4 +1,4 @@
---- hotstrings/engine/action_runner.lua
+--- hotstrings/engine/expander/action_runner.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Actions (Linux)
@@ -14,7 +14,7 @@ local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 
 local M = {}
 
-local LOG = "hotstrings.engine.action_runner"
+local LOG = "hotstrings.engine.expander.action_runner"
 
 --- Schedules the action of a committed match result.
 --- @param result table A match result with action (and workflow).

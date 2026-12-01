@@ -1,4 +1,4 @@
---- hotstrings/engine/template_chord.lua
+--- hotstrings/engine/template/chord.lua
 
 --- ==============================================================================
 --- MODULE: Template Key Chords (Linux)

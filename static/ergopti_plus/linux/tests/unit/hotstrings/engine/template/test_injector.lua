@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_template_injector.lua
+--- tests/unit/hotstrings/engine/template/test_injector.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Transaction (Linux injector)
@@ -101,7 +101,7 @@ helpers.describe("template transaction (hotstring-templates)", function()
 end)
 
 helpers.describe("template chords (hotstring-templates)", function()
-	local Chord = require("hotstrings.engine.template_chord")
+	local Chord = require("hotstrings.engine.template.chord")
 
 	helpers.it("holds modifiers in order and presses the named key (hotstring-templates)", function()
 		local resolved = Chord.resolve("ctrl+alt+shift+super+left")
@@ -114,7 +114,7 @@ helpers.describe("template chords (hotstring-templates)", function()
 		local layout = helpers.load_module("adapters.keyboard_layout")
 		layout._set_table_for_test({ a = { keycode = 51, level = 1, mods = {} } })
 		package.loaded["adapters.keyboard_layout"] = layout
-		local chord = helpers.load_module("hotstrings.engine.template_chord")
+		local chord = helpers.load_module("hotstrings.engine.template.chord")
 		helpers.assert_eq(chord.resolve("ctrl+a").key, 51, "Ctrl+A is the key that types a, not the US position")
 	end)
 
@@ -138,7 +138,7 @@ helpers.describe("template chords (hotstring-templates)", function()
 		local layout = helpers.load_module("adapters.keyboard_layout")
 		layout._set_table_for_test({ ["."] = { keycode = 51, level = 2, mods = { "shift" } } })
 		package.loaded["adapters.keyboard_layout"] = layout
-		local chord = helpers.load_module("hotstrings.engine.template_chord")
+		local chord = helpers.load_module("hotstrings.engine.template.chord")
 		local resolved = chord.resolve("shift+period")
 		helpers.assert_eq(#resolved.mods, 1, "Shift is held once")
 		helpers.assert_eq(resolved.key, 51)

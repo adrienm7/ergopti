@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_template_loader_admission.lua
+--- tests/unit/hotstrings/engine/template/test_loader_admission.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Loader Admission (Linux)

@@ -1533,7 +1533,7 @@ template that presses keys or moves the caret consumes its end character, a
 text-only one lets it follow. Action: a new provider goes in
 `providers.lua` with its deferred or immediate class, its `hs.*` call in
 `hotstrings/adapters/template_desktop.lua`, and a refusal case in
-`test_template_executor.lua`. Field-only unknowns: the Automation prompt text per
+`test_executor.lua`. Field-only unknowns: the Automation prompt text per
 browser and Firefox's address bar (it hides the scheme).
 
 ### project-hs-wrap-selection-clipboard-ownership

@@ -944,12 +944,12 @@ user_code_worker_poll_ms = 25
 # it the expansion is refused and the trigger stays as typed. The Linux AT-SPI
 # child that reads the browser address is killed at it.
 # HS: hotstrings/engine/template/executor.lua.
-# LX: hotstrings/engine/template_runner.lua.
+# LX: hotstrings/engine/template/runner.lua.
 template_prefetch_deadline_ms = 1500
 
 # Largest hostname or battery capacity file a hotstring output template reads:
 # both are a few bytes, a bigger read is not one.
-# LX: hotstrings/engine/template_providers.lua.
+# LX: hotstrings/engine/template/providers.lua.
 template_small_file_bytes = 256
 
 # What the Accessibility walk of a browser window may visit to find the address

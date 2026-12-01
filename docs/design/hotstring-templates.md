@@ -376,13 +376,13 @@ and `title` need Accessibility, which the driver already holds.
 
 ## The Linux driver
 
-Owners (`static/ergopti_plus/linux/`): `hotstrings/engine/template_runner.lua`
-(gate, prefetch, render, execute), `template_providers.lua`,
-`template_executor.lua`, `template_chord.lua`, `template_counters.lua`,
+Owners (`static/ergopti_plus/linux/`): `hotstrings/engine/template/runner.lua`
+(gate, prefetch, render, execute), `template/providers.lua`,
+`template/executor.lua`, `template/chord.lua`, `template/counters.lua`,
 `injector.inject_template` (the output transaction),
 `platform/focus/browser_url.lua` with its AT-SPI child
 `browser_url_worker.lua`. The matcher carries `template` on the result;
-`hotstrings/engine/commit_followup.lua` resets the buffer like an action entry.
+`hotstrings/engine/expander/commit_followup.lua` resets the buffer like an action entry.
 
 ### Providers
 

@@ -1,4 +1,4 @@
---- hotstrings/engine/template_runner.lua
+--- hotstrings/engine/template/runner.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Runner (Linux)
@@ -7,8 +7,8 @@
 --- providers the template needs under one deadline, the shared render, and then
 --- the operation executor. It is the join between the matcher's result
 --- (`result.template`, the compiled template of the entry) and the owners that
---- do the work (hotstrings/engine/template_providers.lua, template_executor.lua,
---- template_counters.lua).
+--- do the work (hotstrings/engine/template/providers.lua, template/executor.lua,
+--- template/counters.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Order of events (docs/design/hotstring-templates.md): no destination
@@ -32,13 +32,13 @@ local Timings = require("core.timing.engine.timings")
 local Paths = require("core.fs.engine.paths")
 local Template = require("hotstrings.engine.template")
 local TemplateEntry = require("hotstrings.engine.template.entry")
-local Providers = require("hotstrings.engine.template_providers")
-local Counters = require("hotstrings.engine.template_counters")
-local Executor = require("hotstrings.engine.template_executor")
+local Providers = require("hotstrings.engine.template.providers")
+local Counters = require("hotstrings.engine.template.counters")
+local Executor = require("hotstrings.engine.template.executor")
 
 local M = {}
 
-local LOG = "hotstrings.engine.template_runner"
+local LOG = "hotstrings.engine.template.runner"
 
 -- Bumped by each expansion and by `cancel_all`: a pending continuation of an
 -- older template compares it with the one it started under.
@@ -92,7 +92,7 @@ local function default_sink()
 	return {
 		inject = Injector.inject_template,
 		caret_steps = Injector.caret_steps,
-		chord = require("hotstrings.engine.template_chord").resolve,
+		chord = require("hotstrings.engine.template.chord").resolve,
 		notify = function(text) require("platform.system.notifier").send(text, { level = "info" }) end,
 		beep = function()
 			-- The terminal bell through the controlling terminal-less daemon is

@@ -903,7 +903,7 @@
 			"os": "linux",
 			"tool": "`canberra-gtk-play`",
 			"programs": ["canberra-gtk-play"],
-			"used_for": "The bell of a hotstring template (`linux/hotstrings/engine/template_runner.lua`; package `libcanberra`, probed before use)",
+			"used_for": "The bell of a hotstring template (`linux/hotstrings/engine/template/runner.lua`; package `libcanberra`, probed before use)",
 			"today": "Host",
 			"current_class": "OPT",
 			"version_needed": "any",

@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_template_providers.lua
+--- tests/unit/hotstrings/engine/template/test_providers.lua
 
 --- ==============================================================================
 --- MODULE: Template Providers and Keys (macOS)

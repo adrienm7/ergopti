@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_template_executor.lua
+--- tests/unit/hotstrings/engine/template/test_executor.lua
 
 --- ==============================================================================
 --- MODULE: Template Executor (macOS)

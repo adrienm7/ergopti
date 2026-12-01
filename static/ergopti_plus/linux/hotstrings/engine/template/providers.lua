@@ -1,4 +1,4 @@
---- hotstrings/engine/template_providers.lua
+--- hotstrings/engine/template/providers.lua
 
 --- ==============================================================================
 --- MODULE: Template Providers (Linux)
@@ -32,7 +32,7 @@ local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
-local LOG = "hotstrings.engine.template_providers"
+local LOG = "hotstrings.engine.template.providers"
 
 -- The system's battery sources: the power-supply class directory.
 local POWER_SUPPLY_DIRECTORY = "/sys/class/power_supply"

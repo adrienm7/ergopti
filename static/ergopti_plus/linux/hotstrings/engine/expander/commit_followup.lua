@@ -1,4 +1,4 @@
---- hotstrings/engine/commit_followup.lua
+--- hotstrings/engine/expander/commit_followup.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Commit Follow-up (Linux)
@@ -6,7 +6,7 @@
 --- Decides what the engine keeps once an expansion's output has committed: the
 --- expanded text for chaining, only the AI context for a final result, nothing
 --- for key tokens, and nothing for an action entry, whose action then runs out
---- of the key callback (hotstrings/engine/action_runner.lua).
+--- of the key callback (hotstrings/engine/expander/action_runner.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Its own owner: the daemon's main() sits at LuaJIT's 60-upvalue budget,
@@ -15,7 +15,7 @@
 ---    whole follow-up, whatever the follow-up learns to do next.
 --- ==============================================================================
 
-local ActionRunner = require("hotstrings.engine.action_runner")
+local ActionRunner = require("hotstrings.engine.expander.action_runner")
 
 local M = {}
 

@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_template_providers.lua
+--- tests/unit/hotstrings/engine/template/test_providers.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Providers (Linux)
@@ -13,7 +13,7 @@
 local helpers = require("tests.helpers")
 local Fakes = require("tests.support.template_fakes")
 
-local Providers = require("hotstrings.engine.template_providers")
+local Providers = require("hotstrings.engine.template.providers")
 
 --- Fetches one provider.
 --- @param name string

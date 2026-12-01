@@ -1021,7 +1021,7 @@ local function main()
 	local ExpansionDelay = require("hotstrings.engine.expansion_delay")
 	local InputCaptureGate = require("platform.input.capture_gate")
 	-- What a committed expansion leaves behind, action entries included.
-	local CommitFollowup = require("hotstrings.engine.commit_followup")
+	local CommitFollowup = require("hotstrings.engine.expander.commit_followup")
 	-- How many candidates the preview asks the engine for. The panel itself caps
 	-- the rows it draws; this cap is about the WORK — the enumeration runs on
 	-- every keystroke, and a bucket for a common tail character holds hundreds of
@@ -1836,7 +1836,7 @@ local function main()
 				-- providers, the secure-field gate and the operation transaction.
 				-- A refusal types nothing and leaves the trigger as it is.
 				injector._begin_injection()
-				local ok_run, outcome = pcall(require("hotstrings.engine.template_runner").fire, result, destination)
+				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination)
 				queued_input = injector._end_injection()
 				expansion_committed = ok_run and outcome.ok == true
 				if not ok_run then

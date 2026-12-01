@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/template/test_template_expansion.lua
+--- tests/unit/hotstrings/engine/template/test_expansion.lua
 
 --- ==============================================================================
 --- MODULE: Template Expansion (macOS)
