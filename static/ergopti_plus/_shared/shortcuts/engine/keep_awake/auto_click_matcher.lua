@@ -16,8 +16,9 @@
 ---    position in row-major order (smallest y, then smallest x).
 --- 2. Multi-scale: a button captured on a Retina or HiDPI screen is twice the
 ---    size of the same button on a 1x screen, so each template is also tried
----    at half and double size (power-of-two factors only: a box average halves,
----    a pixel copy doubles, both exact in integers).
+---    at half and double size, and at 1.25 and 1.5 for the 125 % and 150 %
+---    display scales (power-of-two factors, 5/4 and 3/2 only: every resize is a
+---    rounded mean of exact integer sums).
 --- 3. Coarse to fine: the template is halved while it stays large enough to
 ---    carry detail, the window is halved as often at every pixel phase (so the
 ---    halved template lines up exactly with one of them wherever the button
@@ -128,17 +129,56 @@ function M.double(image)
 	return { width = w, height = sh * 2, pixels = pixels }
 end
 
---- Resizes an image by a power-of-two factor.
+--- The ratios a fractional factor may take: the factor 1.25 is 5/4 and 1.5 is
+--- 3/2 (the common 125 % and 150 % display scales).
+local FRACTIONS = { [1.25] = { 5, 4 }, [1.5] = { 3, 2 } }
+
+--- Resizes an image by the ratio p/q: the output is floor(w * p / q) by
+--- floor(h * p / q) and each pixel is the rounded mean of the q x q cells of
+--- the image enlarged p times by pixel copy (integer sum plus floor(q * q / 2),
+--- floor-divided by q * q). For p = 1, q = 2 it is the 2x2 box average of
+--- halve, and for p = 2, q = 1 the pixel copy of double, byte for byte.
 --- @param image table
---- @param factor number 0.5, 1 or 2 (any power of two).
+--- @param p integer Numerator of the factor.
+--- @param q integer Denominator of the factor.
+--- @return table image
+function M.resize(image, p, q)
+	local sw, src = image.width, image.pixels
+	local w = math.floor(image.width * p / q)
+	local h = math.floor(image.height * p / q)
+	assert(w >= 1 and h >= 1, "an image this small cannot be resized")
+	local area, half = q * q, math.floor(q * q / 2)
+	local pixels, n = {}, 0
+	for y = 0, h - 1 do
+		for x = 0, w - 1 do
+			local total = 0
+			for j = 0, q - 1 do
+				local row = math.floor((y * q + j) / p) * sw + 1
+				for i = 0, q - 1 do
+					total = total + src[row + math.floor((x * q + i) / p)]
+				end
+			end
+			n = n + 1
+			pixels[n] = math.floor((total + half) / area)
+		end
+	end
+	return { width = w, height = h, pixels = pixels }
+end
+
+--- Resizes an image by a supported factor: a power of two (a box average
+--- halves, a pixel copy doubles) or 1.25 or 1.5. Any other factor is refused.
+--- @param image table
+--- @param factor number 0.5, 1, 2 (any power of two), 1.25 or 1.5.
 --- @return table image
 function M.scale(image, factor)
 	assert(type(factor) == "number" and factor > 0, "a scale factor must be a positive number")
+	local fraction = FRACTIONS[factor]
+	if fraction then return M.resize(image, fraction[1], fraction[2]) end
 	local out = image
 	local f = factor
 	while f > 1 do out = M.double(out); f = f / 2 end
 	while f < 1 do out = M.halve(out); f = f * 2 end
-	assert(f == 1, "a scale factor must be a power of two")
+	assert(f == 1, "a scale factor must be a power of two, 1.25 or 1.5")
 	return out
 end
 
@@ -246,7 +286,8 @@ end
 --- @param template table Grayscale library image.
 --- @param options table {
 ---   threshold         number  least score of a match, 0 to 1;
----   scales            table   power-of-two factors tried on the template, in order;
+---   scales            table   factors tried on the template, in order
+---                     (powers of two, 1.25, 1.5);
 ---   coarse_min_px     integer least side of the halved template in the coarse pass;
 ---   coarse_margin     number  how far under the threshold a coarse candidate may score;
 ---   coarse_candidates integer most coarse candidates refined at full size }

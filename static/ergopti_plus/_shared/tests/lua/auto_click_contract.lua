@@ -103,10 +103,12 @@ function M.scene(corpus, scene)
 	return image
 end
 
---- The matcher options of a vector: the corpus options, its threshold if any.
+--- The matcher options of a vector: the corpus options, those the vector
+--- replaces (its own options), then its threshold if any.
 local function options_for(corpus, vector)
 	local options = {}
 	for key, value in pairs(corpus.options) do options[key] = value end
+	for key, value in pairs(vector.options or {}) do options[key] = value end
 	if vector.threshold then options.threshold = vector.threshold end
 	return options
 end
@@ -150,6 +152,46 @@ function M.register(helpers, options)
 				end
 			end)
 		end
+
+		for _, vector in ipairs(match_corpus.fractional_vectors) do
+			helpers.it(vector.id, function()
+				local image = M.scene(match_corpus, vector.scene)
+				local template = M.template(match_corpus, vector.template)
+				local match = Matcher.find(image, template, options_for(match_corpus, vector))
+				helpers.assert_not_nil(match, vector.id .. " must match")
+				for _, key in ipairs({ "x", "y", "width", "height", "scale" }) do
+					helpers.assert_eq(match[key], vector.expect[key], vector.id .. " " .. key)
+				end
+			end)
+		end
+
+		for _, vector in ipairs(match_corpus.resize_vectors) do
+			helpers.it("resize " .. vector.id, function()
+				local out = Matcher.scale(Matcher.from_rows(vector.rows), vector.factor)
+				helpers.assert_eq(out.height, #vector.expect, vector.id .. " height")
+				helpers.assert_eq(out.width, #vector.expect[1], vector.id .. " width")
+				for y, row in ipairs(vector.expect) do
+					for x, value in ipairs(row) do
+						helpers.assert_eq(out.pixels[(y - 1) * out.width + x], value, vector.id .. " pixel " .. x .. "," .. y)
+					end
+				end
+			end)
+		end
+
+		helpers.it("refuses a factor that is neither a power of two, 1.25 nor 1.5", function()
+			local image = Matcher.from_rows({ { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 10, 11, 12 }, { 13, 14, 15, 16 } })
+			for _, factor in ipairs({ 1.75, 3, 0.75, 1.1 }) do
+				helpers.assert_eq(pcall(Matcher.scale, image, factor), false, "factor " .. factor)
+			end
+		end)
+
+		helpers.it("resizes by powers of two exactly as halve and double", function()
+			local image = Matcher.from_rows({ { 10, 20, 30, 41 }, { 50, 60, 70, 81 }, { 255, 0, 1, 2 }, { 3, 254, 5, 6 } })
+			helpers.assert_eq(table.concat(Matcher.resize(image, 1, 2).pixels, ","),
+				table.concat(Matcher.halve(image).pixels, ","), "halve")
+			helpers.assert_eq(table.concat(Matcher.resize(image, 2, 1).pixels, ","),
+				table.concat(Matcher.double(image).pixels, ","), "double")
+		end)
 
 		helpers.it("refuses a flat template at import", function()
 			local ok, reason = Matcher.check_template(M.template(match_corpus, "flat"))

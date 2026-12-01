@@ -18,6 +18,12 @@ shared code pinned by shared corpora, so a hit means the same thing on every OS.
   `auto_click_matcher.click_point(frame, scale, hit)`.
 - **Template**: `{ id, image, threshold }`, a library image already in gray.
 - **Image hit**: `{ id, x, y, width, height, score, scale }` in image pixels.
+  `scale` is the factor the template was tried at: 0.5, 1, 2, 1.25 or 1.5
+  (`scales` of `auto_click_defaults.json`). A factor p/q resizes to
+  `floor(w*p/q)` by `floor(h*p/q)`, each pixel the integer mean of the q × q
+  cells of the p-times pixel-copy enlargement (sum plus `floor(q²/2)`,
+  floor-divided by `q²`), which gives the halving and doubling byte for byte;
+  1.25 is 5/4, 1.5 is 3/2, any other factor is refused.
 - **Word**: `{ text, x, y, width, height, confidence, line }` in image pixels;
   `confidence` is 0 to 1 and `line` groups the words of one line, in reading
   order.
