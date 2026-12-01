@@ -1,4 +1,4 @@
-// _shared/ui/layout_analysis/shortcut_typing_worker.js
+// _shared/ui/layout_analysis/shortcut_typing/shortcut_typing_worker.js
 
 /**
  * ==============================================================================
@@ -17,7 +17,7 @@
 /* global LAYOUT_ANALYSIS, LAYOUT_SHORTCUT_TYPING */
 'use strict';
 
-importScripts('_generated/analysis_data.js', 'analysis_engine.js', 'shortcut_typing.js');
+importScripts('../_generated/analysis_data.js', '../analysis_engine.js', 'shortcut_typing.js');
 
 self.onmessage = (event) => {
 	const { id, job } = event.data || {};

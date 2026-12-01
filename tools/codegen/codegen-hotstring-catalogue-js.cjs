@@ -39,7 +39,7 @@ const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 const MAGIC_KEY_PATH = shared('hotstrings', 'data', 'magic_key.json');
 const PRIORITY_PATH = shared('hotstrings', 'data', 'catalogue', 'priority.json');
 const TERMINATORS_PATH = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');
-const MODULE_PATH = shared('ui', 'layout_analysis', 'shortcut_typing.js');
+const MODULE_PATH = shared('ui', 'layout_analysis', 'shortcut_typing', 'shortcut_typing.js');
 const EN_LOCALE_PATH = shared('core', 'i18n', 'data', 'locales', 'en.json');
 const OUT_PATH = shared('ui', 'layout_analysis', '_generated', 'hotstring_catalogue.js');
 // The manifest groups that hold no catalogue file: generated hotstrings and

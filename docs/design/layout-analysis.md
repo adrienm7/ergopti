@@ -20,7 +20,7 @@ definition and of the default weights, is
 | `static/ergopti_plus/_shared/layouts/data/analysis/layout_library.json`            | The imported layouts (alphabetic blocks, or whole layouts), their source, and the files left out with the reason.           |
 | `static/ergopti_plus/_shared/layouts/data/analysis/sources.json`                   | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
 | `static/ergopti_plus/_shared/tests/corpus/layout_analysis/metric_vectors.json`     | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
-| `static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing.js`                | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
+| `static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js`                | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
 | `static/ergopti_plus/_shared/ui/layout_analysis/_generated/hotstring_catalogue.js` | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
 
 Key geometry comes from `_shared/layouts/data/keycodes/physical_keys.json`; the
@@ -1891,7 +1891,7 @@ and `studio-headers.cjs` hold this in the rendered pages.
 corpus with a text as an Ergopti+ user types it: each part of the text one of
 the user's hotstrings writes is replaced by its trigger (« C’était très cool,
 c’est vrai » becomes « Ct★ t★ cool, c★ vrai »), the rest is kept as written.
-The transform is one pure module, `_shared/ui/layout_analysis/shortcut_typing.js`
+The transform is one pure module, `_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js`
 (global `LAYOUT_SHORTCUT_TYPING`, also `require`-able), and the hotstrings
 come from `_generated/hotstring_catalogue.js` (`LAYOUT_HOTSTRING_CATALOGUE`,
 `npm run codegen:hotstring-catalogue:js`): every section of the feature

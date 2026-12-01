@@ -503,7 +503,7 @@ async function exercisePlusTyping(browser, origin) {
 	assert.ok(!/\bqe\b|\bqi\b/.test(top), `an unticked section's trigger: ${top}`);
 	// The transform ran off the page's thread.
 	assert.ok(
-		workers.some((url) => url.endsWith('/ui/layout_analysis/shortcut_typing_worker.js')),
+		workers.some((url) => url.endsWith('/ui/layout_analysis/shortcut_typing/shortcut_typing_worker.js')),
 		`the transform ran in its worker (${workers.join(', ')})`
 	);
 	assert.deepEqual(errors, [], 'page errors');

@@ -2,7 +2,7 @@
 
 /**
  * The « typed with the Ergopti+ shortcuts » transform
- * (_shared/ui/layout_analysis/shortcut_typing.js): replays the shared vectors
+ * (_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js): replays the shared vectors
  * (_shared/tests/corpus/layout_analysis/shortcut_typing_vectors.json) on the
  * generated catalogue, checks that expanding the stream through the same
  * hotstrings gives the clean text back (vectors, a seeded property test and a
@@ -20,7 +20,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SHARED = path.join(ROOT, 'static/ergopti_plus/_shared');
-const MODULE = path.join(SHARED, 'ui/layout_analysis/shortcut_typing.js');
+const MODULE = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/shortcut_typing.js');
 const CATALOGUE = path.join(SHARED, 'ui/layout_analysis/_generated/hotstring_catalogue.js');
 const VECTORS = path.join(SHARED, 'tests/corpus/layout_analysis/shortcut_typing_vectors.json');
 const MAGIC_VECTORS = path.join(SHARED, 'tests/corpus/hotstrings/magic_key_vectors.json');
@@ -303,7 +303,7 @@ check('run types a text or a word list as toTyped and toTypedWords do', () => {
 });
 
 check('the worker answers a job and reports a refusal with its code', () => {
-	const dir = path.join(SHARED, 'ui/layout_analysis');
+	const dir = path.join(SHARED, 'ui/layout_analysis/shortcut_typing');
 	const scope = { posted: [] };
 	scope.self = scope;
 	scope.postMessage = (message) => scope.posted.push(message);

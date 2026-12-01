@@ -13,7 +13,7 @@ Decided by the maintainer on 2026-11-26, built the same day:
   (`hotstrings.cascade_max_arrows`, one net edit, same-rule guard, `final_result`
   ends it) and the collision priority tiers (individual > section > file > source
   tier, `priority.json`), as `matcher/init.lua` does, in
-  `_shared/ui/layout_analysis/shortcut_typing.js`
+  `_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js`
   (`docs/design/layout-analysis.md`, « Typed with the Ergopti+ shortcuts »).
   The user's own end characters and the cascade bound come from the host's
   `loadHotstrings()` answer, the catalogue's defaults otherwise. It runs in a

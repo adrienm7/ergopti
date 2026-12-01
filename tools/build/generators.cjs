@@ -279,7 +279,7 @@ const GENERATORS = [
 			// textTables() counts the analysers' own skipgrams of each text corpus.
 			'static/ergopti_plus/_shared/ui/layout_analysis/analyser_scores.js',
 			// sourceText() reads each corpus file as the engine counts it.
-			'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing.js',
+			'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
 			'tools/codegen/codegen-layout-analysis-data-js.cjs'
 		],
 		outputs: [
