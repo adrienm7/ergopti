@@ -853,7 +853,7 @@
 		{
 			"id": "set",
 			"family": "flow",
-			"arg": "assign",
+			"arg": "name_value",
 			"required": true,
 			"text": false,
 			"os": {
@@ -1056,7 +1056,7 @@
 			"syntax": "|first_line",
 			"insert": "|first_line",
 			"select": null,
-			"example": "{clipboard|first_line}",
+			"example": "{file:signature.txt|first_line}",
 			"sink": false
 		},
 		{
@@ -1065,7 +1065,7 @@
 			"syntax": "|line:N",
 			"insert": "|line:2",
 			"select": "2",
-			"example": "{clipboard|line:2}",
+			"example": "{file:signature.txt|line:2}",
 			"sink": false
 		},
 		{
@@ -1074,7 +1074,7 @@
 			"syntax": "|lines:N",
 			"insert": "|lines:2",
 			"select": "2",
-			"example": "{clipboard|lines:2}",
+			"example": "{file:signature.txt|lines:2}",
 			"sink": false
 		},
 		{
@@ -1083,7 +1083,7 @@
 			"syntax": "|word:N",
 			"insert": "|word:1",
 			"select": "1",
-			"example": "{clipboard|word:1}",
+			"example": "{title|word:1}",
 			"sink": false
 		},
 		{
@@ -1191,7 +1191,7 @@
 			"syntax": "|pad:N",
 			"insert": "|pad:4",
 			"select": "4",
-			"example": "{counter:n|pad:4}",
+			"example": "{counter:invoice|pad:4}",
 			"sink": false
 		},
 		{
@@ -1262,6 +1262,35 @@
 		"mod": "mod"
 	},
 	"modifier_order": ["ctrl", "alt", "shift", "cmd", "super"],
+	"chord_modifiers": {
+		"windows": {
+			"primary": "ctrl",
+			"meta": "super",
+			"resolve": {
+				"mod": "ctrl",
+				"cmd": "super",
+				"super": "super"
+			}
+		},
+		"macos": {
+			"primary": "cmd",
+			"meta": "cmd",
+			"resolve": {
+				"mod": "cmd",
+				"cmd": "cmd",
+				"super": "cmd"
+			}
+		},
+		"linux": {
+			"primary": "ctrl",
+			"meta": "super",
+			"resolve": {
+				"mod": "ctrl",
+				"cmd": "super",
+				"super": "super"
+			}
+		}
+	},
 	"keys": [
 		"a",
 		"b",
@@ -1387,6 +1416,119 @@
 		],
 		"weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 	},
+	"preview": {
+		"now": {
+			"year": 2026,
+			"month": 12,
+			"day": 1,
+			"hour": 9,
+			"min": 5,
+			"sec": 7
+		},
+		"timestamp": 1796115907,
+		"uuid": "123e4567-e89b-42d3-a456-426614174000",
+		"random_offset": 0,
+		"counters": {
+			"invoice": 7
+		},
+		"values": {
+			"clipboard:": {
+				"value": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/edit#gid=0"
+			},
+			"selection:": {
+				"value": "Selected text"
+			},
+			"url:": {
+				"value": "https://www.example.com:8080/path/page?q=1#top"
+			},
+			"title:": {
+				"value": "Notes - Document"
+			},
+			"app:": {
+				"value": "TextEdit"
+			},
+			"user:": {
+				"value": "ada"
+			},
+			"host:": {
+				"value": "ada-laptop"
+			},
+			"locale:": {
+				"value": "fr-FR"
+			},
+			"lang:": {
+				"value": "fr"
+			},
+			"battery:": {
+				"value": "87"
+			},
+			"clipboard_history:2": {
+				"value": "older clip"
+			},
+			"pi:email_address": {
+				"value": "ada@example.com"
+			},
+			"pi:first_name": {
+				"value": "Ada"
+			},
+			"pi:last_name": {
+				"value": "Lovelace"
+			},
+			"file:signature.txt": {
+				"value": "Kind regards,\nAda"
+			}
+		}
+	},
+	"examples": [
+		{
+			"id": "date_stamp",
+			"template": "{date:YYYY-MM-DD}"
+		},
+		{
+			"id": "in_a_week",
+			"template": "{date:+7d,dddd DD MMMM}"
+		},
+		{
+			"id": "meeting_header",
+			"template": "{date:YYYY-MM-DD} {time:HH:mm}{enter}{cursor}"
+		},
+		{
+			"id": "signature",
+			"template": "{pi:first_name} {pi:last_name}{enter}{pi:email_address}"
+		},
+		{
+			"id": "sheet_from_id",
+			"template": "https://docs.google.com/spreadsheets/d/{clipboard|trim}/"
+		},
+		{
+			"id": "sheet_from_any",
+			"template": "https://docs.google.com/spreadsheets/d/{clipboard|trim|between:/d/,/|or_raw}/"
+		},
+		{
+			"id": "paste_clean",
+			"template": "{clipboard|trim|squash|paste}"
+		},
+		{
+			"id": "url_domain",
+			"template": "{domain}"
+		},
+		{
+			"id": "copy_line",
+			"template": "{key:home}{key:shift+end}{key:mod+c}"
+		},
+		{
+			"id": "cut_and_paste",
+			"template": "{key:mod+a}{key:mod+x}{key:mod+v}"
+		},
+		{
+			"id": "invoice_number",
+			"template": "INV-{date:YYYY}-{counter:invoice|pad:4}"
+		},
+		{
+			"id": "upper_selection",
+			"template": "{selection|upper}"
+		}
+	],
 	"slug_fold": {
 		"a": "àáâãäåāăą",
 		"c": "çćĉċč",

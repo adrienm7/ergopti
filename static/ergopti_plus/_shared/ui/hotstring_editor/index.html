@@ -7,7 +7,7 @@
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=10" />
+		<link rel="stylesheet" href="style.css?v=11" />
 		<script src="../i18n.js"></script>
 		<script src="../host_bridge.js"></script>
 		<script src="../dom_utils.js"></script>
@@ -214,7 +214,67 @@
 						></div>
 					</div>
 					<output class="field-error-msg" id="out-err" for="e-out"></output>
+					<!-- The rendered sample of a template, announced as it changes. -->
+					<p class="tpl-preview" id="tpl-preview" role="status" hidden>
+						<strong data-i18n="hotstring_template.preview_label"></strong>
+						<code id="tpl-preview-text"></code>
+					</p>
 				</div>
+				<!-- Every variable, filter and action of the template language, built from
+				     the registry (hotstring_template_picker.js): nothing is listed here. -->
+				<details class="tpl-panel" id="tpl-panel">
+					<summary data-i18n="hotstring_template.panel_summary"></summary>
+					<section class="tpl-body" aria-labelledby="tpl-panel-title">
+						<h3
+							class="tpl-title"
+							id="tpl-panel-title"
+							data-i18n="hotstring_template.panel_title"
+						></h3>
+						<p class="tpl-intro" data-i18n="hotstring_template.panel_intro"></p>
+						<p class="tpl-search">
+							<label for="tpl-search" data-i18n="hotstring_template.search_label"></label>
+							<input
+								id="tpl-search"
+								type="search"
+								autocomplete="off"
+								spellcheck="false"
+								data-i18n-placeholder="hotstring_template.search_placeholder"
+							/>
+						</p>
+						<p class="tpl-count" id="tpl-count" role="status"></p>
+						<ul class="tpl-groups" id="tpl-groups"></ul>
+						<fieldset class="tpl-helper" id="tpl-chord">
+							<legend data-i18n="hotstring_template.chord_legend"></legend>
+							<p class="hint" data-i18n="hotstring_template.chord_hint"></p>
+							<button
+								type="button"
+								class="btn btn-sm btn-s"
+								id="tpl-chord-capture"
+								data-i18n="hotstring_template.chord_capture"
+							></button>
+							<output class="tpl-chord-out" id="tpl-chord-out"></output>
+							<button
+								type="button"
+								class="btn btn-sm btn-s"
+								id="tpl-chord-specific"
+								disabled
+								data-i18n="hotstring_template.chord_insert_specific"
+							></button>
+							<button
+								type="button"
+								class="btn btn-sm btn-s"
+								id="tpl-chord-portable"
+								disabled
+								data-i18n="hotstring_template.chord_insert_portable"
+							></button>
+						</fieldset>
+						<fieldset class="tpl-helper" id="tpl-dates">
+							<legend data-i18n="hotstring_template.dates_legend"></legend>
+							<p class="hint" data-i18n="hotstring_template.dates_hint"></p>
+							<ul class="tpl-tokens" id="tpl-tokens"></ul>
+						</fieldset>
+					</section>
+				</details>
 				<details class="cmd-help" id="cmd-help">
 					<summary data-i18n="editor.hotstrings.special_cmds_summary"></summary>
 					<section class="cmd-block" id="cmd-block"></section>
@@ -262,6 +322,17 @@
 								></span
 							></span>
 							<small class="cb-desc" id="desc-final"></small>
+						</label>
+					</li>
+					<li>
+						<label class="cb-item">
+							<span class="cb-row"
+								><input type="checkbox" id="cb-template" onchange="onTemplateToggle()" /><span
+									class="cb-label"
+									data-i18n="editor.hotstrings.cb_template"
+								></span
+							></span>
+							<small class="cb-desc" id="desc-template"></small>
 						</label>
 					</li>
 				</ul>
@@ -316,6 +387,9 @@
 			</section>
 		</div>
 
-		<script src="script.js?v=3"></script>
+		<script src="../_generated/hotstring_template_registry.js"></script>
+		<script src="../hotstring_template.js"></script>
+		<script src="../hotstring_template_picker.js"></script>
+		<script src="script.js?v=4"></script>
 	</body>
 </html>

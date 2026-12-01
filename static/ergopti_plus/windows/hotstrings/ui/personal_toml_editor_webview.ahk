@@ -588,6 +588,7 @@ _HsEdWeb_InitDataJs() {
 		. ",default_section:" . defSecJs
 		. ",default_priority:" . defPrioJs
 		. ",open_mode:" . _HsEdWeb_JsStr("menu")
+		. ",platform:" . _HsEdWeb_JsStr("windows")
 		. ",actions:" . _HsEdWeb_ChoicesJs(GestureHotstringActionChoices())
 		. ",workflows:" . _HsEdWeb_ChoicesJs(_HsEdWeb_WorkflowChoices())
 		. "})"

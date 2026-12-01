@@ -153,6 +153,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-hotstring-template-registry.cjs',
+		outputs: ['static/ergopti_plus/_shared/ui/_generated/hotstring_template_registry.js']
+	},
+	{
 		script: 'codegen/codegen-slot-roles.cjs',
 		outputs: [
 			'static/ergopti_plus/_shared/shortcuts/engine/slot_roles_data.lua',

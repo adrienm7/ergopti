@@ -16,7 +16,7 @@
 			{
 				"tag": "span",
 				"where": "data-i18n=\"editor.hotstrings.",
-				"count": 8,
+				"count": 9,
 				"reason": "A label's own words beside its hint or its checkbox inside one label element: i18n.js writes an element's whole text, and no phrasing element means plain text."
 			},
 			{
@@ -46,7 +46,7 @@
 			{
 				"tag": "span",
 				"where": "class=\"cb-row\"",
-				"count": 4,
+				"count": 5,
 				"reason": "Lays a checkbox and its words on one line inside their label, where only phrasing content is allowed and no phrasing element means a line."
 			}
 		],

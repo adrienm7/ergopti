@@ -24,7 +24,7 @@ local REQUIRED_LISTS = {
 	"variables", "filters", "keys", "date_tokens", "offset_units", "lorem_words", "pi_fields",
 	"provider_reasons", "parse_refusals", "render_refusals", "modifier_order",
 }
-local REQUIRED_TABLES = { "limits", "modifiers", "key_aliases", "default_formats", "english_names", "slug_fold" }
+local REQUIRED_TABLES = { "limits", "modifiers", "chord_modifiers", "key_aliases", "default_formats", "english_names", "slug_fold" }
 
 --- Builds the lookup tables of a decoded registry.
 --- @param data table The decoded `template_variables.json`.

@@ -1096,6 +1096,16 @@
 				"tools/test/test-hotstring-template-vectors.cjs"
 			],
 			"repro": "npm run test:hotstring-template-vectors"
+		},
+		{
+			"id": "hotstring-template-picker",
+			"ordinal": 539,
+			"name": "the editor's variables and actions panel lists every registry variable, filter and example, with help, availability and working helpers",
+			"cmd": "node",
+			"args": [
+				"tools/test/test-hotstring-template-picker.cjs"
+			],
+			"repro": "npm run test:hotstring-template-picker"
 		}
 	]
 }

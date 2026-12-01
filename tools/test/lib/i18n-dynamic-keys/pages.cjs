@@ -28,6 +28,9 @@ const KEEP_AWAKE_LIBRARY_DATA =
 	'static/ergopti_plus/_shared/shortcuts/data/keep_awake_library.json';
 
 const ROOT = 'static/ergopti_plus/';
+const TEMPLATE_REGISTRY = ROOT + '_shared/hotstrings/data/template_variables.json';
+const TEMPLATE_EDITOR = ROOT + '_shared/ui/hotstring_editor/script.js';
+const TEMPLATE_PICKER = ROOT + '_shared/ui/hotstring_template_picker.js';
 const SCHEMA = ROOT + '_shared/diagnostics/data/schema.json';
 const MODEL = ROOT + '_shared/ui/healthcheck/model.js';
 const CHECKS = ROOT + '_shared/ui/healthcheck/checks.js';
@@ -136,6 +139,44 @@ function constantBlock(rel, comment, line) {
 // ==========================================
 
 module.exports = [
+	{
+		prefix: 'hotstring_template.family.',
+		files: [TEMPLATE_EDITOR],
+		source: 'the families of the hotstring template registry',
+		keys: () => ctx.keysOf('hotstring_template.family.', ctx.json(TEMPLATE_REGISTRY).families)
+	},
+	{
+		prefix: 'hotstring_template.availability.',
+		files: [TEMPLATE_EDITOR],
+		source: 'the partial and unavailable states of a registry variable on one system',
+		keys: () => ctx.keysOf('hotstring_template.availability.', ['partial', 'no'])
+	},
+	{
+		prefix: 'hotstring_template.reason.',
+		files: [TEMPLATE_EDITOR],
+		source: 'the reasons the registry gives for a variable that is partial or unavailable',
+		keys: () =>
+			ctx.keysOf('hotstring_template.reason.', [
+				...new Set(
+					ctx
+						.json(TEMPLATE_REGISTRY)
+						.variables.map((variable) => variable.reason)
+						.filter(Boolean)
+				)
+			])
+	},
+	{
+		prefix: 'hotstring_template.refusal.',
+		files: [TEMPLATE_PICKER],
+		source: 'the closed refusal vocabulary of the hotstring template registry',
+		keys: () => {
+			const registry = ctx.json(TEMPLATE_REGISTRY);
+			return ctx.keysOf('hotstring_template.refusal.', [
+				...registry.parse_refusals,
+				...registry.render_refusals
+			]);
+		}
+	},
 	{
 		prefix: 'keepawake.library.',
 		files: KEEP_AWAKE_LIBRARY_HOSTS,

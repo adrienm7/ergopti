@@ -4534,6 +4534,10 @@
 		"keepawake.library.name": {
 			"reason": "loanword-or-cognate",
 			"locales": ["de"]
+		},
+		"hotstring_template.family.filters": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
 		}
 	}
 }

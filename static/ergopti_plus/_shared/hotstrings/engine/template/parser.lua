@@ -25,6 +25,7 @@ local Util = require("hotstrings.engine.template.util")
 local Regex = require("hotstrings.engine.template.regex")
 local Calc = require("hotstrings.engine.template.calc")
 local Datetime = require("hotstrings.engine.template.datetime")
+local TableUtil = require("core.text.engine.table_util")
 
 local M = {}
 
@@ -39,7 +40,7 @@ local ACTIONS = {
 	beep = true, open = true, workflow = true, ask = true, click = true,
 }
 -- Variables whose argument is the rest of the tag, verbatim.
-local RAW_ARGUMENT = { text = true, assign = true, condition = true, choices_pipe = true, url = true }
+local RAW_ARGUMENT = { text = true, name_value = true, condition = true, choices_pipe = true, url = true }
 local DURATION_UNITS = { ms = 1, s = MILLISECONDS_PER_SECOND }
 
 
@@ -286,7 +287,7 @@ local function parse_variable(registry, body, position, state)
 				fail("bad_argument", position, name)
 			end
 		elseif kind == "url" then node.url = url(argument, position)
-		elseif kind == "assign" then
+		elseif kind == "name_value" then
 			local equals = Util.find_unescaped(argument, "=")
 			if not equals then fail("bad_argument", position, name) end
 			node.name_arg = name_of(registry, argument:sub(1, equals - 1), position)
@@ -449,9 +450,7 @@ function M.parse(registry, template, options)
 		end
 		flush()
 		if #stack > 1 then fail("unclosed_block", stack[#stack].pos, stack[#stack].kind) end
-		local count = 0
-		for _ in pairs(state.locals) do count = count + 1 end
-		if count > registry.limits.locals_max then fail("too_many_locals", 1) end
+		if TableUtil.count(state.locals) > registry.limits.locals_max then fail("too_many_locals", 1) end
 		return root
 	end)
 	if ok then return { ok = true, nodes = result } end

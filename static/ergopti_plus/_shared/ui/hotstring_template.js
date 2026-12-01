@@ -56,7 +56,7 @@ var HOTSTRING_TEMPLATE = (function () {
 		'ask',
 		'click'
 	]);
-	const RAW_ARGUMENT = new Set(['text', 'assign', 'condition', 'choices_pipe', 'url']);
+	const RAW_ARGUMENT = new Set(['text', 'name_value', 'condition', 'choices_pipe', 'url']);
 	const DURATION_UNITS = { ms: 1, s: MILLISECONDS_PER_SECOND };
 	const PROVIDER_VARIABLES = new Set([
 		'clipboard',
@@ -1066,7 +1066,7 @@ var HOTSTRING_TEMPLATE = (function () {
 						fail('bad_argument', pos, name);
 					}
 				} else if (kind === 'url') node.url = urlArgument(argument, pos);
-				else if (kind === 'assign') {
+				else if (kind === 'name_value') {
 					const equals = findUnescaped(argument, '=');
 					if (equals < 0) fail('bad_argument', pos, name);
 					node.nameArg = nameOf(argument.slice(0, equals), pos);
@@ -1346,13 +1346,9 @@ var HOTSTRING_TEMPLATE = (function () {
 		}
 
 		function chordText(parsed, os) {
+			const resolution = data.chord_modifiers[os].resolve;
 			const resolved = new Set();
-			for (let modifier of parsed.modifiers) {
-				if (modifier === 'mod') modifier = os === 'macos' ? 'cmd' : 'ctrl';
-				else if (modifier === 'cmd' || modifier === 'super')
-					modifier = os === 'macos' ? 'cmd' : 'super';
-				resolved.add(modifier);
-			}
+			for (const modifier of parsed.modifiers) resolved.add(resolution[modifier] || modifier);
 			const parts = data.modifier_order.filter((modifier) => resolved.has(modifier));
 			parts.push(parsed.key);
 			return parts.join('+');

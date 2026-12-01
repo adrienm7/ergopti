@@ -22,10 +22,10 @@
 local Util = require("hotstrings.engine.template.util")
 local Regex = require("hotstrings.engine.template.regex")
 local Case = require("core.text.engine.unicode_case")
+local UtilsCore = require("core.text.engine.utils_core")
 
 local M = {}
 
-local UNRESERVED = "^[A-Za-z0-9%-_%.~]$"
 local WORD_PATTERN = "[^ \t\r\n\f\v]+"
 
 
@@ -63,13 +63,6 @@ local function title_case(value)
 		end
 	end
 	return table.concat(out)
-end
-
-local function url_encode(value)
-	return (value:gsub(".", function(byte)
-		if byte:match(UNRESERVED) then return byte end
-		return string.format("%%%02X", byte:byte())
-	end))
 end
 
 local function url_decode(value)
@@ -146,7 +139,7 @@ function M.apply(registry, filter, value)
 		return table.concat(kept, "\n")
 	end
 	if name == "word" then return nth_word(value, filter.n) end
-	if name == "urlencode" then return url_encode(value) end
+	if name == "urlencode" then return UtilsCore.percent_encode(value) end
 	if name == "urldecode" then return url_decode(value) end
 	if name == "slug" then return slug(registry, value) end
 	if name == "reverse" then

@@ -217,12 +217,9 @@ end
 
 --- Resolves a parsed chord to its portable text for one OS.
 local function chord_text(registry, parsed, os)
+	local resolution = assert(registry.data.chord_modifiers[os], "template env os has no chord modifiers").resolve
 	local resolved = {}
-	for modifier in pairs(parsed.modifiers) do
-		if modifier == "mod" then modifier = os == "macos" and "cmd" or "ctrl"
-		elseif modifier == "cmd" or modifier == "super" then modifier = os == "macos" and "cmd" or "super" end
-		resolved[modifier] = true
-	end
+	for modifier in pairs(parsed.modifiers) do resolved[resolution[modifier] or modifier] = true end
 	local parts = {}
 	for _, modifier in ipairs(registry.data.modifier_order) do
 		if resolved[modifier] then parts[#parts + 1] = modifier end

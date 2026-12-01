@@ -56,6 +56,9 @@
 			"pi:first_name": {
 				"value": "Ada"
 			},
+			"pi:last_name": {
+				"value": "Lovelace"
+			},
 			"file:signature.txt": {
 				"value": "Kind regards,\nAda"
 			}

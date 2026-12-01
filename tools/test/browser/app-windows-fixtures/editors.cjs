@@ -180,6 +180,19 @@ module.exports = [
 				}
 			},
 			{
+				// The variables and actions panel, ticked and open: its hidden content
+				// (every variable, filter and example, the key and date helpers) is
+				// measured by the scan, not skipped as a collapsed disclosure.
+				name: 'entry form with the template panel open',
+				enter: async (page) => {
+					await page.click('.btn-add');
+					await page.locator('#entry-modal.on').waitFor();
+					await page.check('#cb-template');
+					await page.click('#tpl-panel > summary');
+					await page.locator('#tpl-panel[open] .tpl-item').first().waitFor();
+				}
+			},
+			{
 				name: 'section form',
 				enter: async (page) => {
 					await page.click('#hdr .btn-p');

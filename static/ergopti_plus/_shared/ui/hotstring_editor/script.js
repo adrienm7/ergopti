@@ -351,6 +351,11 @@ function updateCbDescs() {
 		: _t('editor.hotstrings.desc_case_off') ||
 			'The engine generates lowercase, Titlecase and UPPERCASE variants.';
 
+	document.getElementById('desc-template').textContent = document.getElementById('cb-template')
+		.checked
+		? _t('editor.hotstrings.desc_template_on')
+		: _t('editor.hotstrings.desc_template_off');
+
 	document.getElementById('desc-final').innerHTML = f
 		? _t('editor.hotstrings.desc_final_on') || 'The result will not be re-parsed as a trigger.'
 		: _t('editor.hotstrings.desc_final_off') ||
@@ -440,10 +445,19 @@ function makeEnterBreak() {
 	return br;
 }
 
-function parseToNodes(text) {
+function parseToNodes(text, plain) {
 	if (!text) return [document.createTextNode('')];
 	text = toDisplay(text);
 	const nodes = [];
+	// A template is plain text: its braces are its own grammar, not command
+	// chips; only its {enter} stays a line break in the field.
+	if (plain) {
+		text.split(/\{enter\}/).forEach((part, i) => {
+			if (i > 0) nodes.push(makeEnterBreak());
+			if (part) nodes.push(document.createTextNode(part));
+		});
+		return nodes.length > 0 ? nodes : [document.createTextNode('')];
+	}
 	const re = /\{([^}]+)\}/g;
 	let last = 0;
 	let m;
@@ -458,7 +472,7 @@ function parseToNodes(text) {
 	return nodes;
 }
 
-function serializeEditor(el) {
+function serializeEditor(el, plain) {
 	const nodes = Array.from(el.childNodes);
 	while (nodes.length > 0) {
 		const last = nodes[nodes.length - 1];
@@ -478,15 +492,15 @@ function serializeEditor(el) {
 		if (n.nodeType === 3) s += toCanonical(n.textContent);
 		else if (n.nodeType === 1 && n.classList.contains('token-chip'))
 			s += '{' + n.dataset.token + '}';
-		else if (n.nodeType === 1 && n.tagName === 'BR') s += '{Enter}';
+		else if (n.nodeType === 1 && n.tagName === 'BR') s += plain ? '{enter}' : '{Enter}';
 		else s += toCanonical(n.textContent || '');
 	});
 	return s;
 }
 
-function setEditorContent(el, text) {
+function setEditorContent(el, text, plain) {
 	el.innerHTML = '';
-	parseToNodes(text || '').forEach((n) => el.appendChild(n));
+	parseToNodes(text || '', plain).forEach((n) => el.appendChild(n));
 	checkPh();
 }
 
@@ -586,6 +600,8 @@ function insertMagicKey() {
 }
 
 function tryConvertToken(editor) {
+	// A template keeps its braces as text.
+	if (isTemplateMode()) return;
 	const sel = window.getSelection();
 	if (!sel || !sel.rangeCount) return;
 	const range = sel.getRangeAt(0);
@@ -721,6 +737,10 @@ function updateAcSel() {
 
 function applyAc(name) {
 	hideAc();
+	if (isTemplateMode()) {
+		applyTemplateAc(name);
+		return;
+	}
 	const ctx = getAcCtx();
 	if (!ctx) {
 		insertChipAtCursor(name);
@@ -763,7 +783,9 @@ function checkAc() {
 		hideAc();
 		return;
 	}
-	const matches = TOKEN_NAMES.filter((n) => n.toLowerCase().startsWith(ctx.partial));
+	const matches = isTemplateMode()
+		? templateAcMatches(ctx.partial)
+		: TOKEN_NAMES.filter((n) => n.toLowerCase().startsWith(ctx.partial));
 	if (matches.length === 0) {
 		hideAc();
 		return;
@@ -893,9 +915,11 @@ function dispTrig(s) {
 		.join('<kbd class="trig-star">' + escapeHtml(magicKeyDisplay(TRIGGER_CHAR)) + '</kbd>');
 }
 
-function dispOutput(s) {
+function dispOutput(s, template) {
 	if (!s) return '';
 	const display = toShown(s);
+	// A template shows as the text it is: its braces are not command chips.
+	if (template) return escapeHtml(display);
 	const tokens = /\{([^}]+)\}/g;
 	let out = '';
 	let last = 0;
@@ -1126,7 +1150,7 @@ function render() {
 					'<div class="e-out-cell"><p class="e-out" data-f="out" title="' +
 					escapeHtml(_t('editor.hotstrings.click_to_edit')) +
 					'">' +
-					dispOutput(e.output) +
+					dispOutput(e.output, e.template === true) +
 					'</p></div>';
 				// The options the entry has, as a list of tags.
 				const tag = (field, key) =>
@@ -1136,6 +1160,7 @@ function render() {
 				if (e.auto_expand) html += tag('cb-auto', 'editor.hotstrings.tag_auto');
 				if (e.is_case_sensitive) html += tag('cb-case', 'editor.hotstrings.tag_case');
 				if (e.final_result) html += tag('cb-final', 'editor.hotstrings.tag_final');
+				if (e.template === true) html += tag('cb-template', 'editor.hotstrings.tag_template');
 				if (e.action) html += tag('e-action', 'editor.hotstrings.tag_action');
 				if (typeof e.priority === 'number')
 					html += '<li class="tag on tag-prio" data-f="prio">P' + e.priority + '</li>';
@@ -1393,7 +1418,8 @@ function applyActionFields(entry) {
 
 function resetEntryForm() {
 	document.getElementById('e-trig').innerHTML = '';
-	setEditorContent(document.getElementById('e-out'), '');
+	document.getElementById('cb-template').checked = false;
+	setEditorContent(document.getElementById('e-out'), '', false);
 	document.getElementById('cb-word').checked = true;
 	document.getElementById('cb-auto').checked = true;
 	document.getElementById('cb-case').checked = false;
@@ -1406,9 +1432,11 @@ function resetEntryForm() {
 	updateHints();
 	updateCbDescs();
 	checkPh();
+	refreshTemplateState();
 }
 
 function showAddEntry(si) {
+	initTemplatePanel();
 	edEntry = { si: si, ei: null };
 	const secName = D.sections[si].description || D.sections[si].name;
 	document.getElementById('entry-modal-title').textContent = (
@@ -1420,6 +1448,7 @@ function showAddEntry(si) {
 }
 
 function showEditEntry(si, ei, focusField) {
+	initTemplatePanel();
 	edEntry = { si: si, ei: ei };
 	const e = D.sections[si].entries[ei];
 	const secName = D.sections[si].description || D.sections[si].name;
@@ -1428,7 +1457,8 @@ function showEditEntry(si, ei, focusField) {
 	).replace('%s', secName);
 
 	setTrigContent(document.getElementById('e-trig'), e.trigger || '');
-	setEditorContent(document.getElementById('e-out'), e.output || '');
+	document.getElementById('cb-template').checked = e.template === true;
+	setEditorContent(document.getElementById('e-out'), e.output || '', e.template === true);
 
 	document.getElementById('cb-word').checked = !!e.is_word;
 	document.getElementById('cb-auto').checked = !!e.auto_expand;
@@ -1443,6 +1473,7 @@ function showEditEntry(si, ei, focusField) {
 	updateHints();
 	updateCbDescs();
 	checkPh();
+	refreshTemplateState();
 	openModal('entry-modal');
 
 	setTimeout(() => {
@@ -1484,7 +1515,8 @@ function compareTriggers(a, b) {
 function saveEntry(andNew) {
 	clearEntryErrors();
 	const trig = serializeTrigEditor(document.getElementById('e-trig'));
-	const out = serializeEditor(document.getElementById('e-out'));
+	const asTemplate = isTemplateMode();
+	const out = serializeEditor(document.getElementById('e-out'), asTemplate);
 
 	if (!trig) {
 		setFieldError(
@@ -1504,6 +1536,17 @@ function saveEntry(andNew) {
 		);
 		setTimeout(() => document.getElementById('e-out').focus(), 0);
 		return;
+	}
+
+	// A template that does not parse is refused here with its reason, as the
+	// loader refuses it: an entry saved invalid would never fire.
+	if (asTemplate) {
+		const check = templateModel().validate(out, hostOs());
+		if (!check.ok) {
+			setFieldError('e-out', 'out-err', templateModel().describeRefusal(check, _t));
+			setTimeout(() => document.getElementById('e-out').focus(), 0);
+			return;
+		}
 	}
 
 	let dupSection = null;
@@ -1528,6 +1571,7 @@ function saveEntry(andNew) {
 			// personal "sru" -> "SRU" still fired on a typed "SRU".
 			is_case_sensitive_strict: document.getElementById('cb-case').checked
 		};
+		if (asTemplate) entry.template = true;
 		if (rowIdentityMode) {
 			entry.origin_id =
 				edEntry.ei === null
@@ -1704,6 +1748,7 @@ function persist() {
 					final_result: !!e.final_result,
 					is_case_sensitive_strict: !!e.is_case_sensitive_strict
 				};
+				if (e.template === true) o.template = true;
 				if (rowIdentityMode && typeof e.origin_id === 'string') o.origin_id = e.origin_id;
 				// Carry an explicit per-hotstring priority through the save.
 				if (typeof e.priority === 'number') o.priority = e.priority;
@@ -1792,6 +1837,314 @@ function setDefaultPrio(value) {
 	defaultPrio = typeof value === 'number' ? value : null;
 	const pe = document.getElementById('e-prio');
 	if (pe) pe.placeholder = defaultPrio !== null ? String(defaultPrio) : '';
+}
+
+// ====================================
+// ====================================
+// ======= 14b/ Output Templates ======
+// ====================================
+// ====================================
+
+// The template language (docs/design/hotstring-templates.md): the engine port and
+// the picker model are built over the one registry, so the panel below lists
+// exactly what the drivers understand.
+const TPL_PANEL_KEY = 'ergopti.hotstring_editor.template_panel_open';
+const TPL_AC_MAX = 8;
+let tplModelCache = null;
+// The webview runs on the OS whose driver loads the entry.
+function hostOs() {
+	// The host states its system in the init payload; a page that guessed it
+	// would offer variables the driver cannot give.
+	if (!D || typeof D.platform !== 'string') throw new Error('the host did not state its platform');
+	return D.platform;
+}
+
+/** The picker model over the one registry, built on first use. */
+function templateModel() {
+	if (!tplModelCache) {
+		const engine = HOTSTRING_TEMPLATE.create(HOTSTRING_TEMPLATE_REGISTRY);
+		tplModelCache = HOTSTRING_TEMPLATE_PICKER.create(HOTSTRING_TEMPLATE_REGISTRY, engine);
+	}
+	return tplModelCache;
+}
+let tplQuery = '';
+let tplChord = null;
+let tplCapturing = false;
+let tplPanelWired = false;
+
+function isTemplateMode() {
+	return document.getElementById('cb-template').checked;
+}
+
+/** Shows or hides what only a template has, and judges the output as typed. */
+function refreshTemplateState() {
+	const on = isTemplateMode();
+	const preview = document.getElementById('tpl-preview');
+	const out = document.getElementById('tpl-preview-text');
+	document.getElementById('cmd-help').hidden = on;
+	document.getElementById('desc-template').textContent = on
+		? _t('editor.hotstrings.desc_template_on')
+		: _t('editor.hotstrings.desc_template_off');
+	const err = document.getElementById('out-err');
+	if (!on) {
+		preview.hidden = true;
+		return;
+	}
+	const text = serializeEditor(document.getElementById('e-out'), true);
+	if (text === '') {
+		preview.hidden = true;
+		return;
+	}
+	const check = templateModel().validate(text, hostOs());
+	if (!check.ok) {
+		preview.hidden = true;
+		err.textContent = templateModel().describeRefusal(check, _t);
+		err.classList.add('on');
+		return;
+	}
+	const shown = templateModel().previewOf(text, hostOs());
+	if (!shown.ok) {
+		preview.hidden = true;
+		err.textContent = templateModel().describeRefusal(shown, _t);
+		err.classList.add('on');
+		return;
+	}
+	out.textContent = shown.text;
+	preview.hidden = false;
+}
+
+/** The template box was ticked or cleared: the field changes between chips and text. */
+function onTemplateToggle() {
+	const ed = document.getElementById('e-out');
+	const on = isTemplateMode();
+	const text = serializeEditor(ed, !on);
+	setEditorContent(ed, text, on);
+	clearFieldError('e-out', 'out-err');
+	updateCbDescs();
+	refreshTemplateState();
+}
+
+/** Puts a text at the caret of the output field (or its end) and selects a range of it. */
+function insertTemplateText(text, from, to, replaceRange) {
+	if (!isTemplateMode()) {
+		document.getElementById('cb-template').checked = true;
+		onTemplateToggle();
+	}
+	const ed = document.getElementById('e-out');
+	ed.focus();
+	const sel = window.getSelection();
+	let range;
+	if (replaceRange) range = replaceRange;
+	else if (sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+		range = sel.getRangeAt(0);
+	} else {
+		range = document.createRange();
+		range.selectNodeContents(ed);
+		range.collapse(false);
+	}
+	range.deleteContents();
+	const node = document.createTextNode(text);
+	range.insertNode(node);
+	const target = document.createRange();
+	target.setStart(node, from);
+	target.setEnd(node, to);
+	sel.removeAllRanges();
+	sel.addRange(target);
+	checkPh();
+	refreshTemplateState();
+}
+
+/** One click, or Enter, on an item of the panel. */
+function insertTemplateItem(entry) {
+	if (entry.availability === 'no') return;
+	const insertion = templateModel().insertionOf(entry);
+	insertTemplateText(insertion.text, insertion.from, insertion.to);
+	document.getElementById('tpl-count').textContent = _t('hotstring_template.inserted').replace(
+		'%1',
+		entry.syntax
+	);
+}
+
+/** The variable names that complete what follows a `{` in a template. */
+function templateAcMatches(partial) {
+	return HOTSTRING_TEMPLATE_REGISTRY.variables
+		.filter((variable) => variable.os[hostOs()] !== 'no' && variable.id.startsWith(partial))
+		.map((variable) => variable.id)
+		.slice(0, TPL_AC_MAX);
+}
+
+/** Replaces the `{partial` before the caret by the variable's snippet. */
+function applyTemplateAc(name) {
+	const ctx = getAcCtx();
+	const variable = HOTSTRING_TEMPLATE_REGISTRY.variables.find((entry) => entry.id === name);
+	if (!ctx || !variable) return;
+	const range = document.createRange();
+	range.setStart(ctx.node, ctx.start);
+	range.setEnd(ctx.node, ctx.start + ctx.partial.length + 1);
+	const insertion = templateModel().insertionOf(variable);
+	insertTemplateText(insertion.text, insertion.from, insertion.to, range);
+}
+
+/** The items of the panel, filtered by the search box, grouped by family. */
+function buildTemplatePanel() {
+	const host = document.getElementById('tpl-groups');
+	const groups = templateModel().search(templateModel().catalogue(hostOs()), tplQuery, _t);
+	host.textContent = '';
+	let total = 0;
+	groups.forEach((group) => {
+		const section = document.createElement('li');
+		section.className = 'tpl-group';
+		const title = document.createElement('p');
+		title.className = 'tpl-family';
+		title.id = 'tpl-fam-' + group.id;
+		title.textContent = _t('hotstring_template.family.' + group.id);
+		section.appendChild(title);
+		const list = document.createElement('ul');
+		list.className = 'tpl-list';
+		group.items.forEach((entry) => {
+			total++;
+			const li = document.createElement('li');
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'tpl-item' + (entry.availability === 'no' ? ' tpl-off' : '');
+			button.dataset.item = entry.kind + ':' + entry.id;
+			if (entry.availability === 'no') button.setAttribute('aria-disabled', 'true');
+			const syntax = document.createElement('code');
+			syntax.className = 'tpl-syntax';
+			syntax.textContent = entry.syntax;
+			const help = document.createElement('small');
+			help.className = 'tpl-help';
+			help.textContent = _t(entry.helpKey);
+			button.append(syntax, help);
+			if (entry.preview !== null) {
+				const sample = document.createElement('small');
+				sample.className = 'tpl-sample';
+				sample.textContent =
+					entry.kind === 'example'
+						? _t('hotstring_template.preview_label') + ' ' + entry.preview
+						: _t('hotstring_template.example_label') + ' ' + entry.example + ' → ' + entry.preview;
+				button.appendChild(sample);
+			}
+			if (entry.availability !== 'yes') {
+				const badge = document.createElement('small');
+				badge.className = 'tpl-avail';
+				badge.textContent =
+					_t('hotstring_template.availability.' + entry.availability) +
+					(entry.reason ? ' — ' + _t('hotstring_template.reason.' + entry.reason) : '');
+				button.appendChild(badge);
+			}
+			button.addEventListener('mousedown', (event) => event.preventDefault());
+			button.addEventListener('click', () => insertTemplateItem(entry));
+			li.appendChild(button);
+			list.appendChild(li);
+		});
+		section.appendChild(list);
+		host.appendChild(section);
+	});
+	document.getElementById('tpl-count').textContent =
+		total === 0
+			? _t('hotstring_template.no_results')
+			: _t('hotstring_template.results').replace('%1', String(total));
+}
+
+/** The date token helper: each token with the sample time it prints. */
+function buildDateTokens() {
+	const list = document.getElementById('tpl-tokens');
+	list.textContent = '';
+	templateModel()
+		.dateTokens(hostOs())
+		.forEach((entry) => {
+			const li = document.createElement('li');
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'tpl-token';
+			button.textContent = entry.token + ' → ' + entry.sample;
+			button.addEventListener('mousedown', (event) => event.preventDefault());
+			button.addEventListener('click', () =>
+				insertTemplateText(entry.token, entry.token.length, entry.token.length)
+			);
+			li.appendChild(button);
+			list.appendChild(li);
+		});
+}
+
+/** Reads the shortcut the user presses and offers it as a `{key:...}` chord. */
+function wireChordHelper() {
+	const capture = document.getElementById('tpl-chord-capture');
+	const out = document.getElementById('tpl-chord-out');
+	const specific = document.getElementById('tpl-chord-specific');
+	const portable = document.getElementById('tpl-chord-portable');
+	const stop = () => {
+		tplCapturing = false;
+		capture.textContent = _t('hotstring_template.chord_capture');
+		document.removeEventListener('keydown', onKey, true);
+	};
+	function onKey(event) {
+		if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(event.key)) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const held = event.ctrlKey || event.altKey || event.shiftKey || event.metaKey;
+		if (event.key === 'Escape' && !held) {
+			stop();
+			return;
+		}
+		const chord = templateModel().chordOf(event, hostOs());
+		if (!chord) {
+			out.textContent = _t('hotstring_template.chord_unknown');
+			return;
+		}
+		tplChord = chord;
+		out.textContent =
+			chord.specific + (chord.portable !== chord.specific ? ' (' + chord.portable + ')' : '');
+		specific.disabled = false;
+		portable.disabled = chord.portable === chord.specific;
+		stop();
+	}
+	capture.addEventListener('click', () => {
+		if (tplCapturing) {
+			stop();
+			return;
+		}
+		tplCapturing = true;
+		capture.textContent = _t('hotstring_template.chord_waiting');
+		document.addEventListener('keydown', onKey, true);
+	});
+	capture.addEventListener('blur', () => {
+		if (tplCapturing) stop();
+	});
+	const insertChord = (text) => {
+		const snippet = '{key:' + text + '}';
+		insertTemplateText(snippet, snippet.length, snippet.length);
+	};
+	specific.addEventListener('click', () => tplChord && insertChord(tplChord.specific));
+	portable.addEventListener('click', () => tplChord && insertChord(tplChord.portable));
+}
+
+/** Builds the panel once the strings have landed, and remembers its open state. */
+function initTemplatePanel() {
+	// The host may send its data again: rebuild the lists, wire the controls once.
+	buildTemplatePanel();
+	buildDateTokens();
+	if (tplPanelWired) return;
+	tplPanelWired = true;
+	const panel = document.getElementById('tpl-panel');
+	try {
+		panel.open = window.localStorage.getItem(TPL_PANEL_KEY) === '1';
+	} catch (error) {
+		// Storage is only a convenience: the panel starts collapsed without it.
+	}
+	panel.addEventListener('toggle', () => {
+		try {
+			window.localStorage.setItem(TPL_PANEL_KEY, panel.open ? '1' : '0');
+		} catch (error) {
+			// Not remembered: the next window starts collapsed.
+		}
+	});
+	document.getElementById('tpl-search').addEventListener('input', (event) => {
+		tplQuery = event.target.value;
+		buildTemplatePanel();
+	});
+	wireChordHelper();
 }
 
 // ====================================
@@ -2066,7 +2419,10 @@ document.addEventListener('selectionchange', function () {
 (function () {
 	const ed = document.getElementById('e-out');
 
-	ed.addEventListener('input', () => clearFieldError('e-out', 'out-err'));
+	ed.addEventListener('input', () => {
+		clearFieldError('e-out', 'out-err');
+		refreshTemplateState();
+	});
 
 	ed.addEventListener('keydown', function (e) {
 		if (imeComposing || e.isComposing || e.keyCode === 229) return;
@@ -2214,7 +2570,7 @@ document.addEventListener('selectionchange', function () {
 		const r = sel.getRangeAt(0);
 		r.deleteContents();
 		const frag = document.createDocumentFragment();
-		parseToNodes(text).forEach((n) => frag.appendChild(n));
+		parseToNodes(text, isTemplateMode()).forEach((n) => frag.appendChild(n));
 		r.insertNode(frag);
 		r.collapse(false);
 		sel.removeAllRanges();
