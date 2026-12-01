@@ -79,6 +79,15 @@ M.EXIT_NO_FILE = 5
 -- What the script prints when no tool could downscale the image
 M.UNSCALED_MARKER = "ergopti-unscaled"
 
+-- The desktop's own screenshot portal, tried last before maim and only under
+-- Wayland (platform/system/portal_screenshot.lua): GNOME 42+ and Plasma 6 ship
+-- none of the tools above. Its exit codes are the script's: 0 captured, 3 the
+-- user cancelled.
+local PORTAL_GUARD = '[ -n "$WAYLAND_DISPLAY" ] && has gdbus && has gio'
+local function portal_command(interactive)
+	return require("platform.system.portal_screenshot").command(interactive) .. ' "$out"'
+end
+
 -- The capture script. $1 is the PNG path, $2 the longest edge allowed, $3 the
 -- mode. The positional arguments carry every value: nothing is interpolated.
 M.SCRIPT = table.concat({
@@ -94,6 +103,8 @@ M.SCRIPT = table.concat({
 	'		fi',
 	'		if has gnome-screenshot; then gnome-screenshot -a -f "$out"; return; fi',
 	'		if has spectacle; then spectacle -b -n -r -o "$out"; return; fi',
+	'		if ' .. PORTAL_GUARD .. '; then ' .. portal_command(true) .. '; p=$?; [ "$p" -eq 0 ] && return 0;'
+		.. ' [ "$p" -eq ' .. M.EXIT_CANCELLED .. ' ] && return ' .. M.EXIT_CANCELLED .. '; fi',
 	'		if has maim; then',
 	'			m=$(maim -s "$out" 2>&1) && return 0',
 	'			case "$m" in *ancel*) return ' .. M.EXIT_CANCELLED .. ';; esac',
@@ -105,6 +116,7 @@ M.SCRIPT = table.concat({
 	'	if has grim; then tried=1; grim "$out" 2>/dev/null && return 0; fi',
 	'	if has spectacle; then tried=1; spectacle -b -n -m -o "$out" && return 0; fi',
 	'	if has gnome-screenshot; then tried=1; gnome-screenshot -f "$out" && return 0; fi',
+	'	if ' .. PORTAL_GUARD .. '; then tried=1; ' .. portal_command(false) .. ' && return 0; fi',
 	'	if has maim; then tried=1; maim "$out" && return 0; fi',
 	'	[ "$tried" = 1 ] && return 1',
 	'	return ' .. M.EXIT_NO_TOOL,

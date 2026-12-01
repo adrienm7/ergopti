@@ -71,7 +71,8 @@ corpora.
 - **Linux** (built): X11 GetImage through libxcb on the window's own drawable,
   so an XWayland window (VS Code's default) is captured under Wayland too; a
   screen region needs X11, so the Ctrl+O action uses the screenshot tool
-  cascade (grim and slurp under Wayland) and reads its file. OCR is the optional `tesseract`
+  cascade (grim and slurp under Wayland, then the desktop's screenshot portal through
+  `gdbus`, which draws the selector on GNOME 42+ and Plasma 6) and reads its file. OCR is the optional `tesseract`
   command (TSV output), with the interface language and English when
   installed; without it the text options are greyed with `ocr_engine_missing`.
 - **macOS**: capture, matching and Vision OCR run in the signed launcher

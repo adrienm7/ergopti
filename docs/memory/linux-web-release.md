@@ -33,13 +33,54 @@ appimage, flatpak, unmanaged) from the running source path; `APPDIR`,
 `APPIMAGE` and `FLATPAK_ID` only confirm it, because every process an AppImage
 or Flatpak starts inherits them (an install.sh daemon started from one read as
 package-owned). The kind only selects the self-update refusal
-(`modules/updater/install_origin.lua`); every kind with a `launcher` restarts:
+(`modules/updater/install_origin.lua`; an AppImage is refused only for a reason of the moment, see below); every kind with a `launcher` restarts:
 the standalone or `/usr/bin/ergopti` wrapper, `$APPIMAGE` (never a path under
 the `/tmp/.mount_*` AppDir, gone with the parent), or a Flatpak instance the
 portal starts (`flatpak-spawn --latest-version`, gated on
 `session_lock.hold_restart_gate`, since the old sandbox and its relay die
 together). Action: a Reload or restart path asks for `context.launcher`, never
 for `kind == "standalone"`; v1.0.9 refused every AppImage Reload that way.
+
+### project-linux-an-appimage-replaces-its-own-file
+
+Since 2026-11-26 an AppImage updates itself from the release's AppImage asset
+(`modules/updater/appimage_update.lua`, wired in `manager.lua`): the release
+publishes `ErgoptiPlus-x86_64.AppImage.sha256` and, once the signing policy
+names a key, `.sig` (`ci-linux.yml` "Checksum and sign the AppImage"; the
+name is `release_assets.linux_appimage` of the shared updater defaults). The
+download is staged as a hidden sibling of the file `$APPIMAGE` names (rename(2)
+is atomic only inside one file system), verified by the published SHA-256 and
+the detached signature (the same signature gate, over the AppImage's own name),
+checked for the ELF and AppImage type 2 markers, flushed, and renamed over the
+user's file; the previous file stays as `<file>.old` (a hard link taken before
+the swap, so a file system without links refuses the update). It is not the
+tarball's native artifact path: that one stages in the daemon's private
+publication folder, which cannot be renamed into the user's folder. The row
+is greyed, with a reason, only for a refusal of the moment (folder or file not
+writable by the user, or a release older than this decision that publishes no
+AppImage checksum, which is announced with the download page as before). The
+restart runs `$APPIMAGE` with no successor watcher: the watcher restores a
+`<root>.old` tree, and an AppImage has none, so a failed new AppImage is
+reverted by hand from `<file>.old`. Action: keep AppImage asset selection
+behind `_select_release_assets`, never test `kind == "standalone"` for an
+update.
+
+### project-linux-the-portal-is-the-last-region-step
+
+GNOME 42+ and Plasma 6 ship neither `gnome-screenshot`, `spectacle`, `grim`
+nor `slurp` by default, so a region capture ended « no tool » there.
+`platform/system/portal_screenshot.lua` is the cascade's last Wayland step
+(before `maim`, which reads nothing under Wayland): `gdbus` asks
+`org.freedesktop.portal.Screenshot` with `interactive` set (the desktop draws
+the selector), the Response signal is read from a `gdbus monitor` started
+before the call, the picture is copied with `gio copy` (which decodes the file
+URI) and the portal's own copy removed. It is in the region cascades
+(`screenshot_region_save`, Ctrl+O, the library's « Ajouter un bouton… ») and
+in `screen_capture.lua`'s region and full modes; the instant full capture of
+the number-row key keeps its four pinned candidates. Proven against stand-in
+`gdbus` and `gio` (`test_portal_screenshot.lua`); not proven against a real
+GNOME or Plasma portal. `capture_region(rect)` of the vision service still
+needs X11: a portal answer is a user-drawn region, never a given rectangle.
 
 ### project-linux-update-restart-is-watched-until-the-daemon-reports
 
