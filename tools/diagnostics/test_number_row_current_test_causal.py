@@ -392,9 +392,14 @@ class CurrentFixtureControls(unittest.TestCase):
         ]
         images = subject.git_inputs(REPOSITORY, head, paths)
         self.assertEqual(set(images), set(paths))
+        # The package manifest changes with the macOS build, so its expected
+        # bytes come from an independent Git read of the same commit, not a pin.
+        committed = subprocess.check_output(
+            ["git", "show", f"{head}:{paths[0]}"], cwd=REPOSITORY
+        )
         self.assertEqual(
             hashlib.sha256(images[paths[0]][0]).hexdigest(),
-            "34861f7e4a3520342f911ded13896941fa5e227c0a171b9258f38eebc8ac5b3f",
+            hashlib.sha256(committed).hexdigest(),
         )
         self.assertEqual(images[paths[1]][1], "10f822f3630a396bca4e5cc3cfc21e43a768158b")
         self.assertTrue(all(row[2] == "100644" for row in images.values()))
