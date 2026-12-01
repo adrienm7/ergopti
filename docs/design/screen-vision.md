@@ -103,7 +103,15 @@ Windows, whose rectangle `ScreenVisionCaptureRegion` captures. Pinned by
 ## Shared code and corpora
 
 - `_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua`, pinned by
-  `_shared/tests/corpus/keep_awake/auto_click_match_vectors.json`.
+  `_shared/tests/corpus/keep_awake/auto_click_match_vectors.json`. The resize
+  by 1.25 (5/4) and 1.5 (3/2) beside the powers of two is one integer rule
+  (output floor(w * p / q), each pixel the rounded mean of q x q cells of the
+  p-times pixel copy), pinned by the corpus' `resize_vectors` and
+  `fractional_vectors` and replayed by the Windows AHK suite and, from the
+  Windows CI, through the C# assembly
+  (`tools/test/run-windows-screen-vision-matcher-corpus.ps1`). The Lua and Swift
+  matchers still refuse these factors until they implement the same rule; the
+  defaults `scales` list gains them once all three do.
 - `_shared/shortcuts/engine/keep_awake/text_target.lua` and
   `_shared/core/text/data/text_fold.json`, pinned by
   `_shared/tests/corpus/keep_awake/text_target_vectors.json`.
