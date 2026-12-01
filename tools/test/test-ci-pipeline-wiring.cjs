@@ -860,6 +860,12 @@ const STEP_CONDITIONS = [
 		'Sign the update asset (detached signature)',
 		'${{ inputs.release }}'
 	],
+	[
+		LINUX_BOX,
+		'package-linux',
+		'Checksum and sign the AppImage (its own update asset)',
+		'${{ inputs.release }}'
+	],
 	// SignPath runs only once the maintainer configures it, and never for a dev prerelease.
 	[
 		WINDOWS_BOX,

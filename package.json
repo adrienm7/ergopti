@@ -553,6 +553,7 @@
 		"test:linux-package-options": "node ./tools/test/test-linux-package-options.cjs",
 		"test:linux-rpm-publish": "node ./tools/test/test-linux-rpm-publish.cjs",
 		"test:linux-appimage-portability": "node ./tools/test/test-linux-appimage-portability.cjs",
+		"test:linux-appimage-self-update": "node ./tools/test/test-linux-appimage-self-update.cjs",
 		"test:linux-install-sandbox": "node ./tools/test/test-linux-install-sandbox.cjs",
 		"test:linux-source-toolchain": "node ./tools/test/test-linux-source-toolchain.cjs",
 		"test:linux-runner-private-output": "node ./tools/test/test-linux-runner-private-output.cjs",

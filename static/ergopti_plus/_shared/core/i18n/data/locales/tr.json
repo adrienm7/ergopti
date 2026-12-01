@@ -181,6 +181,7 @@
 	"changelog_window.install_backing_up": "{tag} yüklenmeden önce yapılandırmanız yedekleniyor…",
 	"changelog_window.install_backup_kept": "Yapılandırmanız {path} konumuna yedeklendi.",
 	"changelog_window.install_blocked_appimage": "Bu ErgoptiPlus AppImage'ı AppImageUpdate veya AppImage yöneticinizle ya da yeni AppImage'ı indirerek güncellenir.",
+	"changelog_window.install_blocked_appimage_folder": "Bu ErgoptiPlus AppImage'ı kendini güncelleyemez: dosyasına veya klasörüne yazma izniniz yok. Onu size ait bir klasöre taşıyın ya da yeni AppImage'ı indirin.",
 	"changelog_window.install_blocked_flatpak": "ErgoptiPlus Flatpak ile kuruldu: « flatpak update » ile güncelleyin.",
 	"changelog_window.install_blocked_package": "ErgoptiPlus bir sistem paketiyle yüklendi: sürümü paket yöneticinizle değiştirin.",
 	"changelog_window.install_blocked_source": "Yerel sürüm (kaynak koddan çalışıyor): yayımlanmış bir sürüm yalnızca yüklü bir ErgoptiPlus'tan yüklenebilir.",

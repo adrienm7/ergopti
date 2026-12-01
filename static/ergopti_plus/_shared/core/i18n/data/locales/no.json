@@ -181,6 +181,7 @@
 	"changelog_window.install_backing_up": "Sikkerhetskopierer konfigurasjonen din før {tag} installeres…",
 	"changelog_window.install_backup_kept": "Konfigurasjonen din ble sikkerhetskopiert til {path}.",
 	"changelog_window.install_blocked_appimage": "Denne ErgoptiPlus-AppImagen oppdateres med AppImageUpdate eller AppImage-behandleren din, eller ved å laste ned den nye AppImagen.",
+	"changelog_window.install_blocked_appimage_folder": "Denne ErgoptiPlus-AppImagen kan ikke oppdatere seg selv: filen eller mappen kan ikke skrives av deg. Flytt den til en mappe du eier, eller last ned den nye AppImagen.",
 	"changelog_window.install_blocked_flatpak": "ErgoptiPlus ble installert med Flatpak: oppdater det med « flatpak update ».",
 	"changelog_window.install_blocked_package": "ErgoptiPlus ble installert med en systempakke: bytt versjon med pakkebehandleren din.",
 	"changelog_window.install_blocked_source": "Lokal versjon (kjørt fra kildekoden): en publisert versjon kan bare installeres fra et installert ErgoptiPlus.",

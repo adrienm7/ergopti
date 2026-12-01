@@ -181,6 +181,7 @@
 	"changelog_window.install_backing_up": "正在安装 {tag} 前备份你的配置…",
 	"changelog_window.install_backup_kept": "你的配置已备份到 {path}。",
 	"changelog_window.install_blocked_appimage": "此 ErgoptiPlus AppImage 通过 AppImageUpdate 或您的 AppImage 管理器更新，或下载新的 AppImage。",
+	"changelog_window.install_blocked_appimage_folder": "此 ErgoptiPlus AppImage 无法自行更新：您对其文件或文件夹没有写入权限。请将其移到您拥有的文件夹，或下载新的 AppImage。",
 	"changelog_window.install_blocked_flatpak": "ErgoptiPlus 通过 Flatpak 安装：请使用 « flatpak update » 更新。",
 	"changelog_window.install_blocked_package": "ErgoptiPlus 是通过系统软件包安装的：请用包管理器更换版本。",
 	"changelog_window.install_blocked_source": "本地版本（从源码运行）：只有已安装的 ErgoptiPlus 才能安装已发布的版本。",

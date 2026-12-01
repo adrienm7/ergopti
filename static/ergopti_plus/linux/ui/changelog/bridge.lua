@@ -382,7 +382,8 @@ end
 local function install_blocked(manager)
 	if Installation.is_source_run() then return "changelog_window.install_blocked_source" end
 	if manager and type(manager.installation_kind) == "function" then
-		return require("modules.updater.install_origin").update_blocked_key(manager.installation_kind())
+		return require("modules.updater.install_origin").update_blocked_key(manager.installation_kind(),
+			type(manager.installation_refusal) == "function" and manager.installation_refusal() or nil)
 	end
 	return nil
 end

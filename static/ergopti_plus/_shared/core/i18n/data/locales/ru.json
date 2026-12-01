@@ -181,6 +181,7 @@
 	"changelog_window.install_backing_up": "Резервное копирование настроек перед установкой {tag}…",
 	"changelog_window.install_backup_kept": "Резервная копия настроек: {path}.",
 	"changelog_window.install_blocked_appimage": "Этот AppImage ErgoptiPlus обновляется через AppImageUpdate или ваш менеджер AppImage либо загрузкой нового AppImage.",
+	"changelog_window.install_blocked_appimage_folder": "Этот AppImage ErgoptiPlus не может обновить себя: его файл или папка недоступны вам для записи. Переместите его в свою папку или скачайте новый AppImage.",
 	"changelog_window.install_blocked_flatpak": "ErgoptiPlus установлен через Flatpak: обновите его командой « flatpak update ».",
 	"changelog_window.install_blocked_package": "ErgoptiPlus установлен системным пакетом: меняйте версию через менеджер пакетов.",
 	"changelog_window.install_blocked_source": "Локальная версия (запуск из исходного кода): опубликованную версию можно установить только из установленного ErgoptiPlus.",

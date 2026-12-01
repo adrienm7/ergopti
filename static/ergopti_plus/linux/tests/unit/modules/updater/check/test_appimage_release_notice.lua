@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: AppImage Release Announcement
 --- DESCRIPTION:
---- An AppImage never replaces itself, so the notice announcing a new release
---- names its own way to update and the release page to download it from. An
---- installation that may replace itself keeps the plain announcement.
+--- An AppImage replaces its own file, so its announcement is the plain one; a
+--- refusal of the moment (and a package or a Flatpak) names its own way to
+--- update and the release page to download it from.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -20,10 +20,21 @@ local function get(key)
 end
 
 helpers.describe("updater (linux): the AppImage release announcement", function()
-	helpers.it("(appimage-update-announced) an AppImage notice names the download page", function()
-		local body = InstallOrigin.release_notice({ tag = "v1.4.0" }, "appimage", get, PAGE)
-		helpers.assert_eq(body, "Version v1.4.0 is available. <changelog_window.install_blocked_appimage> "
-			.. PAGE .. "/tag/v1.4.0")
+	helpers.it("(appimage-update-announced) an AppImage that replaces itself gets the plain announcement", function()
+		helpers.assert_eq(InstallOrigin.release_notice({ tag = "v1.4.0" }, "appimage", get, PAGE),
+			"Version v1.4.0 is available.")
+	end)
+
+	helpers.it("(appimage-update-announced) a refused AppImage names its reason and the download page", function()
+		helpers.assert_eq(InstallOrigin.release_notice({ tag = "v1.4.0" }, "appimage", get, PAGE, "no_release_asset"),
+			"Version v1.4.0 is available. <changelog_window.install_blocked_appimage> " .. PAGE .. "/tag/v1.4.0")
+		helpers.assert_eq(InstallOrigin.release_notice({ tag = "v1.4.0" }, "appimage", get, PAGE, "folder_not_writable"),
+			"Version v1.4.0 is available. <changelog_window.install_blocked_appimage_folder> " .. PAGE .. "/tag/v1.4.0")
+	end)
+
+	helpers.it("(appimage-update-announced) a package notice names its manager and the page", function()
+		helpers.assert_eq(InstallOrigin.release_notice({ tag = "v1.4.0" }, "package", get, PAGE),
+			"Version v1.4.0 is available. <changelog_window.install_blocked_package> " .. PAGE .. "/tag/v1.4.0")
 	end)
 
 	helpers.it("(appimage-update-announced) a standalone notice stays the plain announcement", function()
@@ -31,7 +42,7 @@ helpers.describe("updater (linux): the AppImage release announcement", function(
 			"Version v1.4.0 is available.")
 	end)
 
-	helpers.it("(appimage-update-announced) only a kind that may replace itself or an AppImage checks", function()
+	helpers.it("(appimage-update-announced) only a package or a Flatpak leaves the checks to its manager", function()
 		helpers.assert_true(InstallOrigin.checks_for_releases("standalone"))
 		helpers.assert_true(InstallOrigin.checks_for_releases("appimage"))
 		helpers.assert_eq(InstallOrigin.checks_for_releases("package"), false)
@@ -39,6 +50,6 @@ helpers.describe("updater (linux): the AppImage release announcement", function(
 	end)
 
 	helpers.it("(appimage-update-announced) a refused kind's notice without a page is a caller bug", function()
-		helpers.assert_eq(pcall(InstallOrigin.release_notice, { tag = "v1.4.0" }, "appimage", get, nil), false)
+		helpers.assert_eq(pcall(InstallOrigin.release_notice, { tag = "v1.4.0" }, "appimage", get, nil, "no_release_asset"), false)
 	end)
 end)

@@ -181,6 +181,7 @@
 	"changelog_window.install_backing_up": "Uw configuratie wordt geback-upt voordat {tag} wordt geïnstalleerd…",
 	"changelog_window.install_backup_kept": "Uw configuratie is geback-upt in {path}.",
 	"changelog_window.install_blocked_appimage": "Deze ErgoptiPlus-AppImage wordt bijgewerkt met AppImageUpdate of uw AppImage-beheerder, of door de nieuwe AppImage te downloaden.",
+	"changelog_window.install_blocked_appimage_folder": "Deze ErgoptiPlus-AppImage kan zichzelf niet bijwerken: het bestand of de map is niet voor u beschrijfbaar. Verplaats het naar een map van uzelf of download de nieuwe AppImage.",
 	"changelog_window.install_blocked_flatpak": "ErgoptiPlus is met Flatpak geïnstalleerd: werk het bij met « flatpak update ».",
 	"changelog_window.install_blocked_package": "ErgoptiPlus is geïnstalleerd via een systeempakket: wissel van versie met uw pakketbeheerder.",
 	"changelog_window.install_blocked_source": "Lokale versie (vanaf de broncode): een gepubliceerde versie kan alleen vanuit een geïnstalleerde ErgoptiPlus worden geïnstalleerd.",

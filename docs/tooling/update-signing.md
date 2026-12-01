@@ -1,8 +1,9 @@
 # Update asset signing (Windows and Linux)
 
 The macOS archives carry a Sparkle EdDSA signature. The Windows executable
-(`ErgoptiPlus.exe`) and the Linux bundle (`ergopti-plus-linux.tar.gz`) are signed
-the same way in spirit: each release publishes a detached `<asset>.sig` and both
+(`ErgoptiPlus.exe`), the Linux bundle (`ergopti-plus-linux.tar.gz`) and the Linux
+AppImage (`ErgoptiPlus-x86_64.AppImage`, which replaces its own file) are signed
+the same way in spirit: each release publishes a detached `<asset>.sig` and the
 updaters verify it before installing. The policy is
 `static/ergopti_plus/_shared/updater/data/asset_signing.json`.
 
@@ -102,7 +103,8 @@ code-signature requirement of the staged app.
    `public_key_spki_base64` of `asset_signing.json`.
 4. Cut one release with `enforcement` still `"off"`. The release lanes sign and
    publish the `.sig` files; the updaters verify them and log the result.
-   Check that both `ErgoptiPlus.exe.sig` and `ergopti-plus-linux.tar.gz.sig` are
+   Check that `ErgoptiPlus.exe.sig`, `ergopti-plus-linux.tar.gz.sig` and
+   `ErgoptiPlus-x86_64.AppImage.sig` are
    attached and that the update log says `verified`. Then, with the API
    blocked (for example after the 60-request limit), install that release from
    the Versions window's feed list on Windows and on Linux: the log must say

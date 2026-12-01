@@ -181,6 +181,7 @@
 	"changelog_window.install_backing_up": "Zálohování konfigurace před instalací {tag}…",
 	"changelog_window.install_backup_kept": "Vaše konfigurace byla zálohována do {path}.",
 	"changelog_window.install_blocked_appimage": "Tato AppImage ErgoptiPlus se aktualizuje nástrojem AppImageUpdate nebo vaším správcem AppImage, případně stažením nové AppImage.",
+	"changelog_window.install_blocked_appimage_folder": "Tato AppImage ErgoptiPlus se nemůže aktualizovat sama: její soubor nebo složka nejsou pro vás zapisovatelné. Přesuňte ji do složky, kterou vlastníte, nebo stáhněte novou AppImage.",
 	"changelog_window.install_blocked_flatpak": "ErgoptiPlus byl nainstalován přes Flatpak: aktualizujte jej příkazem « flatpak update ».",
 	"changelog_window.install_blocked_package": "ErgoptiPlus byl nainstalován systémovým balíčkem: verzi změňte správcem balíčků.",
 	"changelog_window.install_blocked_source": "Místní verze (spuštěná ze zdrojového kódu): zveřejněnou verzi lze nainstalovat jen z nainstalovaného ErgoptiPlus.",

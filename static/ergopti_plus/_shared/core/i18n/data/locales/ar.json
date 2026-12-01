@@ -181,6 +181,7 @@
 	"changelog_window.install_backing_up": "جارٍ نسخ إعداداتك احتياطيًا قبل تثبيت {tag}…",
 	"changelog_window.install_backup_kept": "نُسخت إعداداتك احتياطيًا في {path}.",
 	"changelog_window.install_blocked_appimage": "تُحدَّث صورة AppImage هذه من ErgoptiPlus عبر AppImageUpdate أو مدير AppImage لديك، أو بتنزيل صورة AppImage الجديدة.",
+	"changelog_window.install_blocked_appimage_folder": "لا يمكن لصورة AppImage هذه من ErgoptiPlus أن تحدّث نفسها: ملفها أو مجلدها غير قابل للكتابة من قبلك. انقلها إلى مجلد تملكه، أو نزّل صورة AppImage الجديدة.",
 	"changelog_window.install_blocked_flatpak": "ثُبّت ErgoptiPlus عبر Flatpak: حدّثه باستخدام « flatpak update ».",
 	"changelog_window.install_blocked_package": "ثُبّت ErgoptiPlus بحزمة نظام: غيّر الإصدار باستخدام مدير الحزم.",
 	"changelog_window.install_blocked_source": "إصدار محلي (يعمل من الشيفرة المصدرية): لا يمكن تثبيت إصدار منشور إلا من ErgoptiPlus مثبّت.",

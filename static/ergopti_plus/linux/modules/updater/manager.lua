@@ -176,6 +176,8 @@ local CONFIG_INTERVAL_KEY = ConfigKeys.LEAF.CHECK_INTERVAL_SECONDS
 -- User-Agent header required by GitHub API.
 local USER_AGENT = "ErgoptiPlus-Updater-Linux/1.0"
 local REQUEST_OWNER = "updater"
+-- The AppImage download has its own owner: a release check must never cancel it, nor it a check.
+local APPIMAGE_REQUEST_OWNER = "updater.appimage"
 local RELEASE_TIMEOUT_MS = 15000
 local MAX_RELEASE_BODY_BYTES = Timings.count("limits", "release_list_body_bytes")
 -- Transport pages fit the existing 2 MiB ceiling; the canonical URL still
@@ -255,6 +257,24 @@ end
 local LINUX_ASSET_NAME = require_linux_asset_name(_defs)
 local LINUX_CHECKSUM_ASSET_NAME = LINUX_ASSET_NAME .. ".sha256"
 
+--- Resolves the AppImage asset an AppImage installation replaces itself from
+--- (maintainer decision of 2026-11-26). No fallback, as for the bundle.
+--- @param defs table Parsed updater defaults.
+--- @return string name Canonical AppImage asset name.
+local function require_appimage_asset_name(defs)
+	local assets = type(defs) == "table" and defs.release_assets or nil
+	local name = type(assets) == "table" and assets.linux_appimage or nil
+	if type(name) ~= "string"
+		or not name:match("^[A-Za-z0-9._+-]+$")
+		or not name:match("%.AppImage$") then
+		error("updater defaults do not declare a safe release_assets.linux_appimage", 0)
+	end
+	return name
+end
+
+local LINUX_APPIMAGE_NAME = require_appimage_asset_name(_defs)
+local LINUX_APPIMAGE_CHECKSUM_NAME = LINUX_APPIMAGE_NAME .. ".sha256"
+
 -- Default check interval (single source: defaults.json timing)
 local DEFAULT_INTERVAL_SEC = (_defs.timing and _defs.timing.default_check_interval_sec)
 	or _DEFAULTS_FALLBACK.timing.default_check_interval_sec
@@ -271,6 +291,8 @@ M.DEFAULT_INTERVAL_SEC = DEFAULT_INTERVAL_SEC
 M.BOOT_CHECK_DELAY_SEC = BOOT_CHECK_DELAY_SEC
 M.LINUX_ASSET_NAME     = LINUX_ASSET_NAME
 M.LINUX_CHECKSUM_ASSET_NAME = LINUX_CHECKSUM_ASSET_NAME
+M.LINUX_APPIMAGE_NAME = LINUX_APPIMAGE_NAME
+M.LINUX_APPIMAGE_CHECKSUM_NAME = LINUX_APPIMAGE_CHECKSUM_NAME
 
 -- Path for the ETag cache (one per channel), in the driver's cache folder
 -- that the legacy folder migration creates at boot.
@@ -308,6 +330,8 @@ local native_transfer, native_verified, native_install, native_channel_intent
 local native_generation = 0
 local _verified_archive = nil
 local _verified_release = nil      -- the release record the verified archive belongs to
+local _appimage_staged = nil       -- the verified AppImage staged beside the file it replaces
+local _appimage_running = false   -- whether an AppImage download is in flight
 
 -- =========================================
 -- =========================================
@@ -982,12 +1006,13 @@ end
 
 M._select_checksum_asset = _select_checksum_asset
 
---- The detached-signature gate (policy: _shared/updater/data/asset_signing.json).
---- Built on first use; M._signature_gate is a test seam.
+--- Builds one detached-signature gate (policy: _shared/updater/data/asset_signing.json)
+--- for one asset name: the policy's record binds the name, so the bundle and the
+--- AppImage each have their own gate over the same key.
+--- @param asset_name string Canonical release asset the signature belongs to.
 --- @return table gate
-local function get_signature_gate()
-	if M._signature_gate then return M._signature_gate end
-	M._signature_gate = require("modules.updater.signature_gate").new({
+local function new_signature_gate(asset_name)
+	return require("modules.updater.signature_gate").new({
 		verifier = require("infra.asset_signature"),
 		read_policy = function()
 			local text = Fs.read(Paths.shared("updater/data/asset_signing.json"))
@@ -996,11 +1021,26 @@ local function get_signature_gate()
 			if not decoded_ok or type(decoded) ~= "table" then return nil, "bad_policy" end
 			return decoded
 		end,
-		asset_name = LINUX_ASSET_NAME,
+		asset_name = asset_name,
 		logger = Logger,
 		tag = LOG,
 	})
+end
+
+--- The bundle's gate. Built on first use; M._signature_gate is a test seam.
+--- @return table gate
+local function get_signature_gate()
+	if not M._signature_gate then M._signature_gate = new_signature_gate(LINUX_ASSET_NAME) end
 	return M._signature_gate
+end
+
+--- The AppImage's gate. Built on first use; M._appimage_signature_gate is a test seam.
+--- @return table gate
+local function get_appimage_signature_gate()
+	if not M._appimage_signature_gate then
+		M._appimage_signature_gate = new_signature_gate(LINUX_APPIMAGE_NAME)
+	end
+	return M._appimage_signature_gate
 end
 
 --- Exact URL of the bundle's detached signature in a release object, or "" when the
@@ -1013,6 +1053,23 @@ local function _select_signature_asset(body)
 end
 
 M._select_signature_asset = _select_signature_asset
+
+--- The asset, checksum and signature URLs this installation updates from: the
+--- AppImage's own three for an AppImage (it replaces its file, not a tree), the
+--- bundle's three otherwise.
+--- @param body string Raw release object JSON.
+--- @return string asset_url
+--- @return string checksum_url
+--- @return string signature_url Empty when the release publishes none.
+local function _select_release_assets(body)
+	if M.installation_kind() == "appimage" then
+		local signature_name = get_appimage_signature_gate().signature_name()
+		return _repository_asset_url(body, LINUX_APPIMAGE_NAME),
+			_repository_asset_url(body, LINUX_APPIMAGE_CHECKSUM_NAME),
+			signature_name and _repository_asset_url(body, signature_name) or ""
+	end
+	return _select_update_asset(body), _select_checksum_asset(body), _select_signature_asset(body)
+end
 
 --- Whether a release read from the public feed can be authenticated: the
 --- signing policy names a verification key (docs/tooling/update-signing.md).
@@ -1032,14 +1089,16 @@ end
 --- @return table|nil record nil when the tag is unusable or no key is provisioned.
 function M.feed_release_record(tag)
 	if type(tag) ~= "string" or not tag:match("^[A-Za-z0-9._+-]+$") then return nil end
-	local signature_name = get_signature_gate().signature_name()
-	if not signature_name or not M.feed_install_available() then return nil end
+	local appimage = M.installation_kind() == "appimage"
+	local gate = appimage and get_appimage_signature_gate() or get_signature_gate()
+	local signature_name = gate.signature_name()
+	if not signature_name or gate.has_key() ~= true then return nil end
 	local base = M.releases_page_url() .. "/download/" .. tag .. "/"
 	return {
 		tag                = tag,
 		notes              = "",
-		download_url       = base .. LINUX_ASSET_NAME,
-		checksum_url       = base .. LINUX_CHECKSUM_ASSET_NAME,
+		download_url       = base .. (appimage and LINUX_APPIMAGE_NAME or LINUX_ASSET_NAME),
+		checksum_url       = base .. (appimage and LINUX_APPIMAGE_CHECKSUM_NAME or LINUX_CHECKSUM_ASSET_NAME),
 		signature_url      = base .. signature_name,
 		signature_required = true,
 		published_at       = "",
@@ -1055,10 +1114,8 @@ end
 function M.release_record(body)
 	if type(body) ~= "string" or body == "" then return nil end
 	local tag = Parser.parse_tag(body)
-	local asset_url = _select_update_asset(body)
-	local checksum_url = _select_checksum_asset(body)
+	local asset_url, checksum_url, signature_url = _select_release_assets(body)
 	if tag == "" or asset_url == "" or checksum_url == "" then return nil end
-	local signature_url = _select_signature_asset(body)
 	return {
 		tag          = tag,
 		notes        = Parser.parse_notes(body),
@@ -1119,8 +1176,6 @@ local function _process_release_response(body, channel, check_only)
 
 	local current = M.current_version()
 
-	local signature_url = _select_signature_asset(body)
-
 	-- A deliberate switch to another channel offers that channel's latest release
 	-- even when semver orders it below the installed build (the same rule as the
 	-- other drivers, pinned by channel_vectors.json). A source checkout offers the
@@ -1134,8 +1189,7 @@ local function _process_release_response(body, channel, check_only)
 		return false
 	end
 
-	local asset_url = _select_update_asset(body)
-	local checksum_url = _select_checksum_asset(body)
+	local asset_url, checksum_url, signature_url = _select_release_assets(body)
 	if check_only == true then
 		-- The Atom feed names tags only: the release is announced, never installed.
 		_cached_release = {
@@ -1149,6 +1203,24 @@ local function _process_release_response(body, channel, check_only)
 		}
 		_state = "available"
 		Logger.info(LOG, "New release available (public feed, check only): %s (current: %s).", latest_tag, current)
+		return true
+	end
+	if asset_url == "" and M.installation_kind() == "appimage" then
+		-- A release older than the AppImage self-update publishes no AppImage
+		-- checksum: it is announced, never installed in place, and the notice
+		-- names the page to download the new AppImage from.
+		Logger.warn(LOG, "Release %s publishes no %s with its checksum: it is only announced to this AppImage.",
+			latest_tag, LINUX_APPIMAGE_NAME)
+		_cached_release = {
+			tag          = latest_tag,
+			notes        = Parser.parse_notes(body),
+			download_url = "",
+			checksum_url = "",
+			published_at = Parser.parse_published_at(body),
+			prerelease   = Parser.parse_prerelease_flag(body),
+			check_only   = true,
+		}
+		_state = "available"
 		return true
 	end
 	if asset_url == "" or checksum_url == "" then
@@ -1168,7 +1240,8 @@ local function _process_release_response(body, channel, check_only)
 		published_at = Parser.parse_published_at(body),
 		prerelease   = Parser.parse_prerelease_flag(body),
 		-- Declared by GitHub, for the download's progress only (UPD-07)
-		size         = Parser.parse_asset_size(body, LINUX_ASSET_NAME),
+		size         = Parser.parse_asset_size(body, M.installation_kind() == "appimage" and LINUX_APPIMAGE_NAME
+			or LINUX_ASSET_NAME),
 	}
 
 	_state = "available"
@@ -1263,7 +1336,7 @@ function M.check_for_updates(channel, callback)
 		if available then
 			-- A source checkout is offered the channel's latest release too.
 			result.state, result.latest = "available", _cached_release.tag
-			if check_only == true then result.check_only = true end
+			if check_only == true or _cached_release.check_only == true then result.check_only = true end
 		elseif refusal == "no_asset" then
 			result = CheckResult.failure({ channel = channel, current = base.current, latest = result.latest },
 				"no_asset", "the release lacks the canonical Linux bundle or its checksum")
@@ -1497,16 +1570,17 @@ function M.start_background_checks(channel, interval_sec, on_available)
 	-- A system package or a Flatpak owns its own update path, which also
 	-- announces a new release: install_archive() refuses to replace it, so a
 	-- background check would only offer what cannot be installed. An AppImage
-	-- has no such announcer: its checks run and only announce (install_origin).
+	-- replaces its own file (appimage_update), so its checks run.
 	local kind = M.installation_kind()
 	local InstallOrigin = require("modules.updater.install_origin")
 	if not InstallOrigin.checks_for_releases(kind) then
 		Logger.info(LOG, "No automatic update check for this %s installation: its own updater replaces it.", kind)
 		return true
 	end
-	if InstallOrigin.update_blocked_key(kind) then
-		Logger.info(LOG, "This %s installation never replaces itself; its background checks only announce "
-			.. "a new release.", kind)
+	local refusal = M.installation_refusal()
+	if InstallOrigin.update_blocked_key(kind, refusal) then
+		Logger.info(LOG, "This %s installation cannot replace itself now (%s); its background checks only "
+			.. "announce a new release.", kind, tostring(refusal))
 	end
 
 	_schedule_active = true
@@ -1616,7 +1690,152 @@ local function release_snapshot(release)
  if rawget(release, "signature_required") == true then copy.signature_required = true end
  return copy
 end
+-- AppImage self-update (modules/updater/appimage_update.lua): the helpers below
+
+--- One phase ceiling of the shared transfer budget (defaults.json archive_transfer).
+--- @param name string "checksum", "archive" or "hash".
+--- @return number milliseconds
+local function archive_phase_ms(name)
+	local policy = type(_defs) == "table" and _defs.archive_transfer or nil
+	local phases = type(policy) == "table" and policy.phase_timeout_ms or nil
+	local value = type(phases) == "table" and phases[name] or nil
+	if type(value) ~= "number" or value <= 0 or value % 1 ~= 0 then
+		error("updater defaults declare no archive_transfer.phase_timeout_ms." .. tostring(name), 0)
+	end
+	return value
+end
+
+--- The AppImage updater over the production ports. M._appimage_flow is the test seam.
+--- @return table flow modules.updater.appimage_update
+local function get_appimage_flow()
+	if M._appimage_flow then return M._appimage_flow end
+	local uv = require("luv")
+	local function parse_appimage_checksum(body)
+		if type(body) ~= "string" then return nil, "checksum response is not text" end
+		local digest, _, filename = body:match("^([0-9a-fA-F]+)%s+([*]?)([^%s]+)%s*$")
+		if not digest or #digest ~= 64 or filename ~= LINUX_APPIMAGE_NAME then
+			return nil, "checksum record does not bind the canonical AppImage"
+		end
+		return digest:lower(), nil
+	end
+	M._parse_appimage_checksum = parse_appimage_checksum
+	M._appimage_flow = require("modules.updater.appimage_update").new({
+		http = M._http_client,
+		digest = M._file_digest,
+		gate = get_appimage_signature_gate(),
+		parse_checksum = parse_appimage_checksum,
+		fs = {
+			stat = function(path) return uv.fs_stat(path) end,
+			lstat = function(path) return uv.fs_lstat(path) end,
+			realpath = function(path) return uv.fs_realpath(path) end,
+			access = function(path, mode) return uv.fs_access(path, mode) == true end,
+			open = function(path, flags, mode) return uv.fs_open(path, flags, mode) end,
+			read = function(fd, size, offset) return uv.fs_read(fd, size, offset) end,
+			fsync = function(fd) return uv.fs_fsync(fd) == true end,
+			close = function(fd) return uv.fs_close(fd) end,
+			chmod = function(path, mode) return uv.fs_chmod(path, mode) == true end,
+			rename = function(from, to) return uv.fs_rename(from, to) end,
+			link = function(from, to) return uv.fs_link(from, to) end,
+			unlink = function(path) return uv.fs_unlink(path) end,
+		},
+		asset_name = LINUX_APPIMAGE_NAME,
+		owner = APPIMAGE_REQUEST_OWNER,
+		headers = { ["User-Agent"] = USER_AGENT },
+		timeouts = { checksum_ms = archive_phase_ms("checksum"), download_ms = archive_phase_ms("archive"),
+			hash_ms = archive_phase_ms("hash") },
+		max_download_bytes = MAX_DOWNLOAD_BYTES,
+		max_checksum_bytes = MAX_CHECKSUM_BODY_BYTES,
+		pid = require("modules.updater.restarter").own_pid() or 0,
+		logger = Logger,
+		tag = LOG,
+	})
+	return M._appimage_flow
+end
+
+--- Removes the staged AppImage nobody installs any more.
+local function retire_appimage_stage()
+	if _appimage_staged == nil then return end
+	local staged = _appimage_staged
+	_appimage_staged = nil
+	if _verified_archive == staged.path then _verified_archive, _verified_release = nil, nil end
+	get_appimage_flow().discard(staged)
+end
+
+--- Downloads and verifies the release's AppImage beside the file it replaces.
+--- @return boolean Whether the transfer was dispatched.
+local function start_appimage_download(release, download_url, callback, failure_state)
+	if _appimage_running or native_transfer or native_install or native_channel_intent then return false end
+	local selected = release_snapshot(release)
+	if not selected or selected.download_url ~= download_url then return false end
+	local resolved, context = pcall(M._resolve_installation)
+	local image = resolved and type(context) == "table" and context.kind == "appimage" and context.appimage or nil
+	retire_appimage_stage()
+	_appimage_running = true
+	_state = "downloading"
+	local started = get_appimage_flow().stage(selected, image, function(staged, err, stage)
+		_appimage_running = false
+		if staged then
+			_appimage_staged = staged
+			publish_download(callback, staged.path, nil, nil, selected, failure_state)
+		else
+			publish_download(callback, nil, err, stage, selected, failure_state)
+		end
+	end)
+	return started == true
+end
+
+--- Swaps the staged AppImage over the user's file; the callback is told on the next
+--- loop turn, as every native install reports, never from inside this call.
+--- @return boolean Whether the install was admitted.
+local function install_appimage(path, tag, callback, admission)
+	local staged = _appimage_staged
+	if not staged or path ~= staged.path or tag ~= staged.tag or type(callback) ~= "function"
+		or type(admission) ~= "function" or native_channel_intent or native_transfer or native_install
+		or _appimage_running then return false end
+	local checked, current = pcall(admission)
+	if not checked or current ~= true then return false end
+	local resolved, context = pcall(M._resolve_installation)
+	if not resolved or type(context) ~= "table" or context.kind ~= "appimage" or type(context.launcher) ~= "string" then
+		return false
+	end
+	_state = "installing"
+	local function swap()
+		local installed, detail = get_appimage_flow().commit(staged)
+		_appimage_staged = nil
+		if installed then
+			_verified_archive, _verified_release = nil, nil
+			_installed_launcher, _installed_root, _state = context.launcher, nil, "idle"
+		else
+			_verified_archive, _verified_release, _state = nil, nil, _cached_release and "available" or "idle"
+			Logger.error(LOG, "AppImage replacement failed: %s.", tostring(detail))
+		end
+		pcall(callback, installed == true, detail, nil)
+	end
+	if Timer and Timer.HAS_ASYNC == true and M._appimage_defer ~= false then
+		local handle = Timer.after(0, swap)
+		-- A rejected timer never fires: the install must not wait on it.
+		if type(handle) ~= "table" or handle.armed ~= true then
+			_state = _cached_release and "available" or "idle"
+			return false
+		end
+		return true
+	end
+	swap()
+	return true
+end
+
+--- Cancels a running AppImage download.
+--- @return boolean cancelled Whether one was running.
+local function cancel_appimage_download()
+	if not _appimage_running then return false end
+	_appimage_running = false
+	get_appimage_flow().cancel()
+	_state = _cached_release and "available" or "idle"
+	return true
+end
+
 local function retire_verified_artifact()
+ retire_appimage_stage()
  if not native_verified then return true end
  if native_install then return false end
  local owned = native_verified
@@ -1806,6 +2025,9 @@ end
 
 local function start_download(release, download_url, callback, failure_state, execution, on_progress)
  if on_progress ~= nil and type(on_progress) ~= "function" then return false end
+ if M.installation_kind() == "appimage" then
+  return start_appimage_download(release, download_url, callback, failure_state)
+ end
  return start_native_download(release, download_url, callback, failure_state, execution, on_progress)
 end
 
@@ -1869,6 +2091,7 @@ end
 --- @return boolean
 function M.cancel_update()
  if native_install then return true end -- Accepted installation remains its own physical owner.
+ if cancel_appimage_download() then return true end
  if native_transfer then
   local record = native_transfer
   record.cancelled = true
@@ -1978,6 +2201,7 @@ end
 --- Accepted installation owns its original script/release and one new deadline.
 --- No display path is reopened; every tar reader comes from the private brand.
 local function install_native_archive(path, tag, callback, admission)
+ if _appimage_staged ~= nil then return install_appimage(path, tag, callback, admission) end
  local verified = native_verified
  if native_channel_intent or native_transfer or native_install or not verified or verified.cancelled or path ~= verified.path
   or tag ~= verified.selected.tag or type(callback) ~= "function" or type(admission) ~= "function" then return false end
@@ -2040,7 +2264,9 @@ local function install_native_archive(path, tag, callback, admission)
  return work.operation ~= nil and not work.unknown
 end
 function M.install_update_async(path, callback, current)
- return install_native_archive(path, native_verified and native_verified.selected.tag or nil, callback, current)
+ local staged = _appimage_staged
+ return install_native_archive(path, staged and staged.tag or native_verified and native_verified.selected.tag or nil,
+  callback, current)
 end
 function M.install_release_archive_async(path, tag, callback, current)
  return install_native_archive(path, tag, callback, current)
@@ -2054,6 +2280,20 @@ function M.installation_kind()
 	local ok, context = pcall(M._resolve_installation)
 	if not ok or type(context) ~= "table" then return "unmanaged", tostring(context) end
 	return context.kind, context.reason
+end
+
+--- Why this AppImage installation cannot replace itself right now, as a key of
+--- modules.updater.appimage_update.REFUSAL_KEYS: nil for every other kind, and for
+--- an AppImage whose file and folder the user owns and whose offered release
+--- publishes the AppImage asset.
+--- @return string|nil refusal
+function M.installation_refusal()
+	local resolved, context = pcall(M._resolve_installation)
+	if not resolved or type(context) ~= "table" or context.kind ~= "appimage" then return nil end
+	local _, why = get_appimage_flow().refusal(context.appimage)
+	if why then return why end
+	if _cached_release and _cached_release.check_only == true then return "no_release_asset" end
+	return nil
 end
 
 --- The launcher of the installation the last update replaced, which starts

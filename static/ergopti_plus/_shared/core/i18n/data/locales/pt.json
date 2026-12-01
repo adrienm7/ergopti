@@ -181,6 +181,7 @@
 	"changelog_window.install_backing_up": "A fazer uma cópia de segurança da sua configuração antes de instalar {tag}…",
 	"changelog_window.install_backup_kept": "A sua configuração foi guardada em {path}.",
 	"changelog_window.install_blocked_appimage": "Esta AppImage do ErgoptiPlus é atualizada com o AppImageUpdate ou o seu gestor de AppImage, ou transferindo a nova AppImage.",
+	"changelog_window.install_blocked_appimage_folder": "Esta AppImage do ErgoptiPlus não pode atualizar-se sozinha: o ficheiro ou a pasta não é gravável por si. Mova-a para uma pasta sua ou transfira a nova AppImage.",
 	"changelog_window.install_blocked_flatpak": "O ErgoptiPlus foi instalado com o Flatpak: atualize-o com « flatpak update ».",
 	"changelog_window.install_blocked_package": "O ErgoptiPlus foi instalado por um pacote do sistema: mude de versão com o seu gestor de pacotes.",
 	"changelog_window.install_blocked_source": "Versão local (a partir do código-fonte): só é possível instalar uma versão publicada a partir de um ErgoptiPlus instalado.",
