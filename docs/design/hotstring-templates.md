@@ -12,8 +12,9 @@ maintainer asked for the whole variable system.
 Status: phase 1 (the shared engine, the registry, the schema, the editor, the
 corpus and the driver interface below) is delivered. Phase 2 (the per-OS
 providers and the operation executors, the Windows port) implements the
-interface of this document. Until a driver sets its executor flag, its loader
-refuses a template entry with `executor_missing` instead of typing its braces.
+interface of this document: macOS is delivered (see "The macOS driver"), Linux
+and Windows follow. Until a driver sets its executor flag, its loader refuses a
+template entry with `executor_missing` instead of typing its braces.
 
 ## One source of truth
 
@@ -279,6 +280,98 @@ Ordered, merged where text is consecutive:
    lengths only; never a clipboard, selection, address or file value.
 5. Every driver covers its own system; a provider the system cannot give is
    `nil` with a reason, never a guess.
+
+## The macOS driver
+
+`MACOS_TEMPLATE_EXECUTOR` is true. The pieces, all under `macos/hotstrings/`:
+
+| File                            | Role                                                                                    |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| `engine/template/executor.lua`  | Secure gate, prefetch under one deadline, render, the operation sequence, cancellation  |
+| `engine/template/providers.lua` | The providers over an injected desktop port, with their honest reasons                  |
+| `engine/template/keys.lua`      | A rendered chord to the modifiers and key Hammerspoon presses (shared `send_keys.json`) |
+| `engine/template/counters.lua`  | `template_counters.json` in the configuration folder, commit after success              |
+| `engine/template/runtime.lua`   | The one executor of the driver, the load-time key check, `stop` on pause and reload     |
+| `adapters/template_desktop.lua` | Every `hs.*` call of the feature (the purity ledger counts it as an adapter)            |
+| `engine/expander/expander.lua`  | `fire_template`: the two firing paths hand a template mapping to the executor           |
+
+How a template fires:
+
+1. The matcher decides as for any entry (trigger, case, word boundary, delay).
+   A template mapping is final, keeps its output as written (no `{Key}` token
+   parsing of the braces), is never a cascade link and leaves no Backspace undo.
+2. A template whose values are all in memory (the clipboard, the application,
+   the user, the machine, the locale, the language, the battery, a personal
+   field, the date and the generators) resolves inside the key callback: secure
+   gate, render, then the trigger is erased and the operations typed in the same
+   replacement transaction. A refusal returns "not fired": the key passes, the
+   trigger stays as typed, one WARNING names the reason and the variable.
+3. A template that needs a slow value (`url`, `selection`, `title`, `file`)
+   first types the held key back, so the trigger is exactly as typed, fetches
+   the values from a timer turn under `[hotstrings] template_prefetch_deadline_ms`,
+   and only when it can render erases the whole trigger (the end character
+   included) and types. A physical key, a pause, a reload (`lifecycle_generation`)
+   or a change of focused field in the meantime cancels it, with one WARNING.
+4. The head of the operation list (text, `key`, `paste` and `cursor` up to the
+   first `wait` or effect) is one `emit_tokens` call inside the replacement
+   transaction, so it carries the synthetic-input provenance and the clipboard
+   rules of every replacement: a `paste` goes through the existing paste path
+   and its restore, a chord is a token that waits behind a paste's settle fence.
+   The rest runs on timers (`TimerScheduler`), never blocking the input loop:
+   `wait` is a timer delay, `notify`, `beep`, `open` (http and https) and
+   `workflow` (the `run_workflow` owner) run in their own turn. A failure stops
+   the sequence with an ERROR naming the operation index.
+5. Counters are persisted on the first timer turn after the sequence ended,
+   never inside the key callback and never for a refused or cancelled run.
+6. The end character that completed the trigger follows a template that only
+   types text, as it follows any replacement. A template that presses a key,
+   moves the caret (`{cursor}`), waits or acts consumes it: replaying it after
+   the caret moved would type it inside the text.
+7. Any template that reads a value from the desktop is private for the
+   statistics and the AI context (no text reaches the keystats log, the AI buffer
+   forgets it), exactly as an `@`-tag personal field is.
+
+Providers, with what macOS can honestly say:
+
+- `clipboard`: the pasteboard text; empty when it holds no text. While another
+  clipboard owner (a paste in flight, a text action) borrows the pasteboard the
+  value would be Ergopti's own temporary payload, so the variable is refused
+  with `unavailable`.
+- `selection`: the Accessibility `AXSelectedText` first (no clipboard
+  involved); when the focused element exposes none, the Text actions'
+  copy-and-restore (`read_copied_selection`), whose original-owner debt rules
+  keep the user's clipboard. Nothing selected gives the empty value.
+- `url`: Safari, Safari Technology Preview, Chrome (stable, beta, canary), Edge,
+  Brave, Vivaldi and Arc through `osascript` (`URL of current tab` or `active
+tab of front window`, by bundle id, run by the owned shell runner and stopped
+  at the deadline). Automation refused (-1743, -1744) is `permission_missing`;
+  no window or tab (-1728, -1719) or a page without an address is
+  `no_browser_url`. Firefox has no scripting dictionary: its address bar is
+  looked for in the focused window's Accessibility tree (bounded walk) and a
+  value without a scheme, which is what Firefox shows, is `no_browser_url`.
+  Every other application is `no_browser_url`.
+- `title`, `app`: the focused window title (Accessibility) and the application's
+  localized name.
+- `user` (the login name), `host` (the computer name without `.local`), `locale`
+  (the system locale as a BCP 47 tag), `lang` (the Ergopti language), `battery`
+  (`hs.battery.percentage()`, `unavailable` on a Mac without a battery).
+- `clipboard_history`: macOS keeps none; the entry is refused at load
+  (`unavailable_on_os`) and the provider answers `not_supported`.
+- `pi`: the personal-information reader; `unavailable` while the feature is off.
+- `file`: the personal hotstrings folder only, the path resolved to its real
+  location and refused (`unavailable`) when it leaves the folder, size cap
+  `limits.file_max_bytes`, UTF-8 only.
+- Names: `{date:dddd}` and `{date:MMMM}` follow the Ergopti language through the
+  locale files (`ui_typing.day_N`, `ui_typing.calendar_month_N`,
+  `hotstring_template.month_N`); a driver without names would print English.
+
+Load-time refusals specific to macOS (logged once, reason and position only):
+`unavailable_on_os` for `clipboard_history`, and `unsupported_key` for `f21` to
+`f24`, which Hammerspoon has no name for.
+
+Permissions: `url` on the browsers above needs the Automation permission of
+Ergopti for that browser (macOS asks the first time and remembers); `selection`
+and `title` need Accessibility, which the driver already holds.
 
 ## Windows follow-up
 

@@ -1514,6 +1514,28 @@ subscribe a gesture tap to button or drag events.
 Clipboard borrowers snapshot all types before mutation and keep ownership until
 exact restoration commits. Failed restoration remains cleanup debt.
 
+### project-hs-template-slow-providers-keep-the-trigger-on-screen
+
+A `template = true` hotstring on macOS that needs `url`, `selection`, `title` or
+`file` cannot wait inside the event tap (an AppleScript child, a Cmd+C round
+trip, an Accessibility read). `fire_template` (expander.lua) first types the held
+key back with the action-entry plan (`erase_trigger = false`), fetches from a
+timer turn under `[hotstrings] template_prefetch_deadline_ms`, and only then
+erases the whole trigger with `event_on_screen = true`, so a refusal, a
+deadline, a physical key (`last_key_time`), a pause, a reload
+(`lifecycle_generation`) or a focus change simply leaves the typed trigger.
+Values that live in memory (clipboard, date, user, battery...) resolve inside
+the callback, in one replacement transaction. The operation head is one
+`emit_tokens` call (chord and forced-paste tokens exist for it), the rest runs
+on `TimerScheduler`; counters are written on a timer turn after success. Any
+template that reads the desktop is private for keystats and the AI context. A
+template that presses keys or moves the caret consumes its end character, a
+text-only one lets it follow. Action: a new provider goes in
+`providers.lua` with its deferred or immediate class, its `hs.*` call in
+`hotstrings/adapters/template_desktop.lua`, and a refusal case in
+`test_template_executor.lua`. Field-only unknowns: the Automation prompt text per
+browser and Firefox's address bar (it hides the scheme).
+
 ### project-hs-wrap-selection-clipboard-ownership
 
 A wrap-selection key is consumed only after paste and full clipboard restoration
