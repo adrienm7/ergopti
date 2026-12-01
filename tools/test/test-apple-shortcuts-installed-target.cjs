@@ -187,8 +187,6 @@ const before = inputs();
 const declared = JSON.parse(before[DIRECTORY + '/portable_cases.json'].bytes.toString('utf8'));
 assert.deepEqual(Object.keys(declared), ['groups']);
 assert.deepEqual(declared.groups, GROUPS, 'independent full name/order census changed');
-assert.equal(GROUPS.reader.length, 19);
-assert.equal(GROUPS.loader_output.length, 15);
 for (const names of Object.values(GROUPS)) {
 	assert.equal(new Set(names).size, names.length, 'duplicate case');
 	assert(names.every((name) => typeof name === 'string' && name.length > 0));

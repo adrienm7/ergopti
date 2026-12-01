@@ -441,7 +441,11 @@ const packageMutations = [
 		/package metadata/
 	]
 ];
-assert.equal(packageMutations.length, 28, 'all whole-map transport refusals are registered');
+assert.equal(
+	new Set(packageMutations.map(([label]) => label)).size,
+	packageMutations.length,
+	'every whole-map transport refusal is named once'
+);
 for (const [label, mutate, reason] of packageMutations)
 	check(() => {
 		const value = run('linux');

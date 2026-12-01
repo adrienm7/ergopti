@@ -1396,7 +1396,7 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 
 	const owner = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-v101-qualification-'));
 	try {
-		const files = [
+		const scopeReceipts = [
 			['macos-native-pac', 'arm64'],
 			['macos-native-pac', 'amd64'],
 			['macos-native-http', 'arm64'],
@@ -1405,7 +1405,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			['macos-native-model-receiving', 'arm64'],
 			['macos-native-model-receiving', 'amd64'],
 			['macos-shortcuts-discovery', '']
-		].map(([scope, architecture]) => {
+		];
+		const files = scopeReceipts.map(([scope, architecture]) => {
 			const file = path.join(
 				owner,
 				'stable-' + scope + (architecture ? '-' + architecture : '') + '.json'
@@ -1427,7 +1428,11 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 				files.push({ file, raw });
 			}
 		}
-		assert.equal(files.length, 12);
+		assert.equal(
+			files.length,
+			scopeReceipts.length + launchMatrix.scenarios.length * launchMatrix.runners.length,
+			'one receipt per scope and per launch scenario and runner'
+		);
 		q.admitCommandReceipts(owner, context, sha, clock);
 		for (const entry of files) {
 			fs.unlinkSync(entry.file);

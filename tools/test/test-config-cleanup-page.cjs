@@ -90,10 +90,10 @@ const keys = Array.from({ length: 80 }, (_, i) => ({
 }));
 const ready = { session: '42', status: 'ready', path: '/config.toml', keys };
 sandbox.receiveConfigCleanup(ready);
-assert.equal(elements.keys.children.length, 80, 'every setting is rendered beyond the old limit');
+assert.equal(elements.keys.children.length, keys.length, 'every setting is rendered beyond the old limit');
 assert.equal(
-	elements.keys.children[79].children[1].textContent,
-	keys[79].value,
+	elements.keys.children[keys.length - 1].children[1].textContent,
+	keys[keys.length - 1].value,
 	'config is literal text'
 );
 assert.equal(elements.keys.children[0].children[0].textContent, '[obsolete] setting_0');

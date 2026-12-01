@@ -9065,7 +9065,11 @@ for (const [label, before, after] of [
 		assert.notDeepEqual(changed, files, label);
 		assert.throws(() => pipeline.fromFiles(changed), error, label);
 	}
-	assert.equal(mutants.length, 14);
+	assert.equal(
+		new Set(mutants.map(([label]) => label)).size,
+		mutants.length,
+		'every mutant is named once'
+	);
 	mustCatch(
 		'selected-release artifact condition spelling remains exact',
 		MACOS_BOX,
@@ -9410,7 +9414,11 @@ const shortcutsIndependentMutations = [
 		SHORTCUTS_INDEPENDENT_RETENTION + "\n          'overwrite': true"
 	]
 ];
-assert.equal(shortcutsIndependentMutations.length, 24, 'independently declared SDK inverse census');
+assert.equal(
+	new Set(shortcutsIndependentMutations.map(([label]) => label)).size,
+	shortcutsIndependentMutations.length,
+	'every independently declared SDK inverse is named once'
+);
 for (const [label, before, after] of shortcutsIndependentMutations) {
 	assert.notEqual(before, after, label + ' changes actual source');
 	mustCatch(

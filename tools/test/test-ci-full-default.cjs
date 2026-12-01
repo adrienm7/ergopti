@@ -910,7 +910,7 @@ check(
 			),
 			null
 		);
-		assert.equal(Object.keys(stable.scopes).length, 13);
+		assert.deepEqual(Object.keys(stable.scopes), Scoped.contract.scope_ids);
 	}
 );
 check(
@@ -948,19 +948,11 @@ check(
 			'swift_root_suite'
 		])
 			assert.equal(full.includes(removed), false, removed);
-		// 212: the WebKit reload-signal, GTK privacy owner, AI destination and
-		// clipboard owner receipts, the real keyring proof, the live desktop actions
-		// proof and the Wayland clipboard owner receipt (each with its install step)
-		// joined the desktop-webview shard; 213: the live layout source install joined
-		// the input-display shard; 214: the layout editor's WebView install joined
-		// desktop-webview; 216: the real-WebKit editor and diagnostics flows; 218:
-		// the file-manager actions proof and its install step; 219: the case and
-		// wrap transforms in a real GTK field; 220: the multi-field expansions
-		// and character deletion in real GTK fields; 222: the model page's first
-		// Ollama install in real WebKit and its install step; 224: the pointer
-		// metrics of the live daemon and its install step; 225: the keyboard walk
-		// of the owned dialogs.
-		assert.equal(Scoped.contract.slots.length, 225);
+		// The ledger is the single declaration of the reviewed scoped commands: the
+		// fixture compares it with the workflow files both ways, so a count here only
+		// repeated it. What the ledger itself must guarantee is that no owner is listed twice.
+		const owners = Scoped.contract.slots.map((slot) => `${slot.file}:${slot.job}/${slot.step}`);
+		assert.equal(new Set(owners).size, owners.length, 'a reviewed scoped command is listed once');
 		const retained = Raw.step(job.body, 'Retain scoped native Brew qualification receipt');
 		assert.ok(
 			retained.includes(
