@@ -1297,7 +1297,9 @@ function preflight(
 	const layout = uploaded ? uploadedLayout(channel) : new Map();
 	// Once asset_signing.json names the update key, the preflight also requires
 	// each update asset's detached signature: the lanes sign them, so do these.
-	const signed = updateSigningExpected() ? [`ErgoptiPlus.exe.sig`, `${LINUX_BUNDLE}.sig`] : [];
+	const signed = updateSigningExpected()
+		? [`ErgoptiPlus.exe.sig`, `${LINUX_BUNDLE}.sig`, `ErgoptiPlus-x86_64.AppImage.sig`]
+		: [];
 	for (const name of [...requiredAssets(channel), ...signed]) {
 		if (name === missingAsset) continue;
 		const target = path.join(assets, ...(layout.get(name) || name).split('/'));

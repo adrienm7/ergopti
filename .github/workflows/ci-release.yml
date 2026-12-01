@@ -216,6 +216,7 @@ jobs:
               ErgoptiPlus-linux-amd64.deb \
               ErgoptiPlus-linux-x86_64.rpm \
               ErgoptiPlus-x86_64.AppImage \
+              ErgoptiPlus-x86_64.AppImage.sha256 \
               ErgoptiPlus-x86_64.AppImage.zsync \
               ErgoptiPlus-linux-x86_64.flatpak \
               "$LINUX_BUNDLE_ASSET" \
@@ -232,7 +233,7 @@ jobs:
           # publish a release the updaters refuse or cannot check.
           signing=$(node tools/build/update-asset-signature.cjs expects-signatures)
           if [ "$signing" = "yes" ]; then
-              for asset in ErgoptiPlus.exe.sig "$LINUX_BUNDLE_ASSET.sig"; do
+              for asset in ErgoptiPlus.exe.sig "$LINUX_BUNDLE_ASSET.sig" ErgoptiPlus-x86_64.AppImage.sig; do
                   if [ ! -s "release-assets/$asset" ]; then
                       echo "::error::release-assets/$asset is missing or empty: the update signing policy expects signed assets."
                       missing=$((missing + 1))

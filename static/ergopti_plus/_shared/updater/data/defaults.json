@@ -60,6 +60,7 @@
 	},
 	"release_assets": {
 		"linux_bundle": "ergopti-plus-linux.tar.gz",
+		"linux_appimage": "ErgoptiPlus-x86_64.AppImage",
 		"macos_bundle": "ErgoptiPlus.app.zip",
 		"macos_bundle_tar_xz": "ErgoptiPlus.app.tar.xz"
 	},

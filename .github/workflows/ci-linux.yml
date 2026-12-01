@@ -5329,6 +5329,21 @@ jobs:
               fi
           done
 
+      - name: Checksum and sign the AppImage (its own update asset)
+        # An AppImage replaces its own file from this asset (maintainer decision
+        # of 2026-11-26): the updater checks the published SHA-256 and, once the
+        # signing policy names a key, the detached signature, exactly as it does
+        # for the bundle. release-sign owns the decision, as above.
+        if: ${{ inputs.release }}
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          (cd build/linux && sha256sum -- ErgoptiPlus-x86_64.AppImage > ErgoptiPlus-x86_64.AppImage.sha256 \
+              && sha256sum --check -- ErgoptiPlus-x86_64.AppImage.sha256)
+          node tools/build/update-asset-signature.cjs release-sign build/linux/ErgoptiPlus-x86_64.AppImage
+
       - name: Log the package metadata
         # dpkg-deb --info, rpm -qip and rpm -qlp put the metadata and the file
         # list in the log, where a wrong control field or %files stanza is
@@ -5482,6 +5497,8 @@ jobs:
             build/linux/ErgoptiPlus-linux-amd64.deb
             build/linux/ErgoptiPlus-linux-x86_64.rpm
             build/linux/ErgoptiPlus-x86_64.AppImage
+            build/linux/ErgoptiPlus-x86_64.AppImage.sha256
+            build/linux/ErgoptiPlus-x86_64.AppImage.sig
             build/linux/ErgoptiPlus-x86_64.AppImage.zsync
 
       - name: Upload the Flatpak
