@@ -303,12 +303,12 @@ const ADAPTER_FEATURES = [
 		'ai',
 		/^(llm_|managed_ollama|ollama_|python_|native_python|native_bootstrap_pty|prediction_tooltip|mlx|source_alias_owner|suspended_image_owner|trusted_native_guardian)/
 	],
-	// The auto-click and screen-text ports bind hs.* for the shortcut actions:
-	// they stay in an adapters/ folder, which the OS-API purity ledger exempts,
-	// rather than falling to the platform/system default (decided 2026-11-25).
+	// The auto-click and screen-text native adapters hold the hs.* calls of the
+	// shortcut actions; their pure ports live in platform/system/ and carry no OS
+	// API (decided 2026-11-25: one pure port plus one hs.* adapter each).
 	[
 		'shortcuts',
-		/^(apple_shortcuts|physical_|window_switch|screen_brightness|mouse_control|auto_click_ports|screen_text_ports)/
+		/^(apple_shortcuts|physical_|window_switch|screen_brightness|mouse_control|auto_click_native|screen_text_native)/
 	],
 	['metrics', /^(wpm_surface|keystats)/],
 	['updater', /^(updater_|update_launcher|release_stage)/],

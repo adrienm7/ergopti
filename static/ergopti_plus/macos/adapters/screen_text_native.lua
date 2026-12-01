@@ -1,27 +1,25 @@
---- adapters/screen_text_ports.lua
+--- adapters/screen_text_native.lua
 
 --- ==============================================================================
---- MODULE: Screen Text Ports (macOS)
+--- MODULE: Screen Text Native Adapter (macOS)
 --- DESCRIPTION:
---- The Hammerspoon side of the « Capture → texte » action
---- (modules/shortcuts/actions/ocr_capture.lua): the interactive region
---- selection through screencapture and the plain-text clipboard write.
+--- The only native calls of the « Capture → texte » action
+--- (platform/system/screen_text_ports.lua owns their logic): screencapture's
+--- interactive region selection and the pasteboard's plain-text read and write.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The selection is screencapture's own (-i), so Escape and the Space bar
 ---    window mode work as in every macOS capture; -x keeps it silent.
---- 2. The clipboard write is read back: success is never claimed for a text
----    the pasteboard does not hold.
+--- 2. Raw answers, no policy: the pure port reads the pasteboard back.
 --- ==============================================================================
 
 local M = {}
 
-local hs = hs
 local ShellRunner = require("core.process.adapters.shell_runner")
 
 local SCREENCAPTURE_BIN = "/usr/sbin/screencapture"
 
---- Lets the user select a region and writes it to a PNG file.
+--- Runs screencapture interactively on a region and writes a PNG file.
 --- @param path string The file to write.
 --- @param on_done function (exit_code, stderr)
 --- @return boolean started
@@ -32,14 +30,17 @@ function M.select_region(path, on_done)
 	return type(task) == "table" and task.start() == true
 end
 
---- Puts plain text on the clipboard and reads it back.
+--- Writes plain text to the pasteboard.
 --- @param text string
---- @return boolean written
-function M.set_clipboard(text)
-	local ok, written = pcall(hs.pasteboard.setContents, text)
-	if not ok or written ~= true then return false end
-	local read_ok, current = pcall(hs.pasteboard.getContents)
-	return read_ok and current == text
+--- @return boolean accepted
+function M.pasteboard_write(text)
+	return hs.pasteboard.setContents(text) == true
+end
+
+--- Reads the pasteboard's plain text.
+--- @return string|nil text
+function M.pasteboard_read()
+	return hs.pasteboard.getContents()
 end
 
 return M
