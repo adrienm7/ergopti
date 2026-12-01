@@ -200,6 +200,8 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 [detection.linux.uinput.owners]
 # The layout emulation types its characters through the injector.
 "hotstrings/engine/injector.lua" = ["hotstrings.**", "llm.**", "layout.emulated_layout", "layout.ergopti_base", "layout.ergopti_alt_gr", "layout.ergopti_variant", "layout.emulate_number_row", "layout.emulate_top_row", "layout.emulate_home_row", "layout.emulate_bottom_row"]
+# The template executor presses its keys and types its text through the injector.
+"hotstrings/engine/template_runner.lua" = ["hotstrings.**"]
 "hotstrings/engine/dynamic/" = ["hotstrings.dynamic.*"]
 "modules/shortcuts/manager.lua" = ["shortcuts.**"]
 "platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
