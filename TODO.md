@@ -786,6 +786,37 @@ written and reviewed by reading only; each line names the file, so a failure poi
 - [ ] **AHK suite on the change** (`.github/ci/ahk-replay/windows-report-sharing-20261124.json`, 5 tests): dispatch
       « Windows test replay » with that selection and read it; close the TODO bullet « [CI] Run the AHK suite on the
       change » only on a green run.
+- [ ] **Screen vision disk bound, issue #112** (`platform/system/vision/screen_vision.ahk`). The queue folder kept every
+      `capture-N.png`. New: `_ScreenVisionSweepStaleQueues` (folders of dead process ids removed at start),
+      `_ScreenVisionPruneCaptures` (newest captures only, `[screen_vision] capture_keep_requests`), and a stop that
+      deletes the queue folder. Tests: `_TSV_CapturesAreBounded` and `_TSV_StartSweepsDeadQueues` in
+      `tests/unit/platform/system/test_screen_vision.ahk`. The worker also answers `display_scale` now.
+- [ ] **Hotstring output templates, Windows part** (issue #113, design in `docs/design/hotstring-templates.md`, section
+      « The interface for the drivers »). macOS and Linux got the engine, the providers and the executor in the same
+      release; Windows has only the safety guard, so a template entry is refused and never typed with its braces.
+      Do, in this order: 1. Run the guard tests first: `--only personal-template` (six tests in
+      `tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk`), then their neighbours
+      `personal-editor-preservation:*`, `hotstring-actions` and the Personal editor WebView tests. The guard edits are in `core/text/engine/toml/loader.ahk` (`HS_EntryPattern`, `HS_EntryLineTemplate`,
+      `HS_EntryApplyAction`), `hotstrings/engine/catalogue/personal_toml_io.ahk`, `personal_toml_preservation.ahk`,
+      `hotstrings/ui/personal_toml_editor_webview.ahk`, `hotstrings/engine/matcher/registry.ahk` and
+      `hotstrings/engine/catalogue/cache.ahk`. Expect small slips: the bytes of a rewritten `template = true` row, the
+      output of `_HsEdWeb_InitDataJs`. `CountTomlSection` still counts a template entry the loader refuses. 2. Port the engine to AutoHotkey, reading the limits and the registry from `_shared/hotstrings/data/template_variables.json`
+      (no copy of a limit), and replay `_shared/tests/corpus/hotstrings/template_vectors.json` (67 parse and 130 render
+      vectors, the Lua and JS twins agree on all 197). 3. Windows providers behind `env.provider(name, arg)`: `clipboard`, `selection` (copy and restore), `url` (UI
+      Automation on the browser address bar: Chrome, Edge, Firefox, Brave; honest reasons `no_browser_url`,
+      `not_supported`, `permission_missing`), `title`, `app`, `user`, `host`, `locale`, `lang`, `battery`,
+      `clipboard_history` (Windows clipboard history), `pi`, `file` (personal folder only), plus `env.names` (weekday and
+      month names of the driver language), `uuid`, `random`, `counter` (persisted, committed after success only). 4. The executor: secure-field gate first, one prefetch deadline, render, a refusal leaves the trigger and logs one
+      WARNING (names and lengths, never values), then erase the trigger and run the operations as one transaction under
+      the synthetic-input provenance: `text`, `key` (chord grammar with `mod` = Ctrl on Windows), `wait` (non-blocking),
+      `paste` (clipboard restored), `notify`, `beep`, `open` (http and https only), `workflow`, `cursor`. 5. Then remove `pending_executors` from the registry, regenerate the editor script (`npm run codegen:hotstring-template-registry`),
+      and update `tools/test/test-hotstring-template-windows-gate.cjs`; the editor stops greying the panel on Windows. 6. Any other Windows host of the personal editor page must now send `platform` (the page throws without it).
+      Field checks: a template with `{clipboard}` and `{date:YYYY-MM-DD}` in a browser, in Notepad and in a secure field
+      (refused); `{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}`; `{wait:2s}`; the URL in each browser.
+- [ ] **Windows CI reds to confirm green:** « Windows / Unit tests (core) » (the uninstall policy test now waits 55 s in
+      Node under the suite's 60 s bound; it timed out at 30 s on a slow hosted runner), then « Windows / Integration
+      tests (Driver startup) » and « (Native cohorts and contracts) » after the C# replay fix (one replay script is kept,
+      `tools/test/test_screen_vision_matcher_replay.ps1` in `package-windows`).
 - [ ] **Not started, needs a design first:** withhold `window_focus` for the hotstring editor's trigger field on Windows
       (no trusted-UI capture gate exists); hotstrings off per application; `SendInput` to 0 after v1.0.10.
 
