@@ -421,7 +421,7 @@ async function run() {
 		() => receiveUnit(inventory, actualEnv, laggingReader(Infinity), null, recordPause),
 		/missing or failed Unit writer/
 	);
-	assert.equal(pauses.length, 5, 'a writer that never completes is refused after six reads');
+	assert.equal(pauses.length, 17, 'a writer that never completes is refused after eighteen reads');
 	controls++;
 	const singleInventory = {
 		...inventory,

@@ -18,9 +18,10 @@ const STAGE_JOBS = Object.freeze({
 	}
 });
 const WRITERS = Object.values(STAGE_JOBS).map((stage) => stage.writer);
-// A completed lot's writer step record lags its job by seconds; six reads 10 s
-// apart cover that lag and still refuse a writer that never completes.
-const WRITER_LAG_READS = 6;
+// A completed lot's writer step record lags its job: seconds usually, 93 s on
+// run 46946802597 while the GitHub API answered 502s. Eighteen reads 10 s
+// apart cover three minutes and still refuse a writer that never completes.
+const WRITER_LAG_READS = 18;
 const WRITER_LAG_INTERVAL_MS = 10000;
 const WRITER_LAG_PAUSE = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
