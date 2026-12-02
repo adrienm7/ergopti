@@ -36,6 +36,9 @@ const config = {
 		// harness actually exercises — those are the meaningful mutation targets.
 		'static/ergopti_plus/_shared/core/text/data/domain/Registry.spec.js',
 		'static/ergopti_plus/_shared/core/text/data/domain/HotstringMatcher.spec.js',
+		// The canonical semver ordering the three updaters replay. It is pure
+		// logic with a shared vector table, so every mutant is killable.
+		'static/ergopti_plus/_shared/updater/data/version.js',
 		'!**/node_modules/**'
 	],
 
