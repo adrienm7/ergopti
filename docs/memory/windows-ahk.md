@@ -225,19 +225,6 @@ fixture. Use `"Ptr", StrPtr(Value)` for an independent const-pointer oracle and
 assert that the full stored length and NUL survive immediately before dispatch.
 Reject unrepresentable text before passing it through the native string ABI.
 
-### project-ahk-recursion-limit-is-about-1350-calls
-
-Measured on AutoHotkey 2.0.26 (2026-12-01): a script stops with "Function
-recursion limit exceeded" at about 1,350 nested calls, plain functions and
-closures alike, and no `try` catches it (only `OnError` sees it, and the
-headless runner then hangs on the error dialog). A recursive port of a Lua or
-JavaScript algorithm whose own budget allows deeper nesting (the template
-regex allows 1,000 `run` calls, several native frames each) therefore crashes
-where the original refuses. Action: give such an algorithm an explicit stack
-(`hotstrings/engine/template/regex.ahk` replays the Lua continuation-passing
-matcher with a continuation chain and a choice-point stack, counting the same
-steps and depth), and keep any remaining recursion bounded by a registry limit.
-
 ## Startup and callbacks
 
 ### project-ahk-entry-smoke-is-the-startup-proof
