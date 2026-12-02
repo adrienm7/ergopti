@@ -1047,9 +1047,190 @@ suite('10/ Updater Version Comparison', () => {
 	});
 });
 
+// =============================================
+// =============================================
+// ======= 11/ Registry Contract Fixtures =======
+// =============================================
+// =============================================
+
+suite('11/ Registry Contract Fixtures', () => {
+	/**
+	 * A structurally compliant adapter: one method per contract entry, declared
+	 * with the arity the contract requires.
+	 * @returns {object} Registry adapter.
+	 */
+	function makeCompliantAdapter() {
+		return {
+			// eslint-disable-next-line no-unused-vars
+			add(trigger, replacement, options) {},
+			// eslint-disable-next-line no-unused-vars
+			mappingsForTail(tailChar) {},
+			// eslint-disable-next-line no-unused-vars
+			enableGroup(name) {},
+			// eslint-disable-next-line no-unused-vars
+			disableGroup(name) {},
+			clear() {},
+			size() {}
+		};
+	}
+
+	test('pins the port contract every driver validates against', () => {
+		assert.deepEqual(RegistrySpec.portContract, {
+			name: 'Registry',
+			version: '1.0.0',
+			methods: {
+				add: { arity: 3, required: true },
+				mappingsForTail: { arity: 1, required: true },
+				enableGroup: { arity: 1, required: true },
+				disableGroup: { arity: 1, required: true },
+				clear: { arity: 0, required: true },
+				size: { arity: 0, required: true }
+			}
+		});
+	});
+
+	test('rejects any value that is not an adapter object', () => {
+		for (const value of [null, undefined, 'x', 42]) {
+			assert.deepEqual(RegistrySpec.validateAdapter(value), ['adapter must be a non-null object']);
+		}
+	});
+
+	test('answers no violation for a structurally compliant adapter', () => {
+		assert.deepEqual(RegistrySpec.validateAdapter(makeCompliantAdapter()), []);
+	});
+
+	test('names the method an adapter is missing', () => {
+		const adapter = makeCompliantAdapter();
+		delete adapter.clear;
+		assert.deepEqual(RegistrySpec.validateAdapter(adapter), ['missing method: clear']);
+	});
+
+	test('reports the arity a method was declared with', () => {
+		const adapter = makeCompliantAdapter();
+		adapter.add = (trigger, replacement) => ({ trigger, replacement });
+		assert.deepEqual(RegistrySpec.validateAdapter(adapter), [
+			'method add: expected arity 3, got 2'
+		]);
+	});
+
+	test('skips a method the contract declares as not required', () => {
+		const methods = RegistrySpec.portContract.methods;
+		methods.optionalPing = { arity: 0, required: false };
+		try {
+			assert.deepEqual(RegistrySpec.validateAdapter(makeCompliantAdapter()), []);
+		} finally {
+			delete methods.optionalPing;
+		}
+	});
+
+	test('pins the compliance vectors the other drivers replay', () => {
+		assert.deepEqual(RegistrySpec.contractTestVectors(), [
+			{
+				id: 'add_and_lookup_by_tail',
+				description: "add('btw', 'by the way') is found by mappingsForTail('w').",
+				steps: [
+					{ call: 'add', args: ['btw', 'by the way', {}] },
+					{
+						assert_contains: {
+							call: 'mappingsForTail',
+							args: ['w'],
+							field: 'trigger',
+							value: 'btw'
+						}
+					}
+				]
+			},
+			{
+				id: 'longest_match_first',
+				description: 'Longer trigger appears before shorter when tail chars match.',
+				steps: [
+					{ call: 'add', args: ['btw', 'by the way', {}] },
+					{ call: 'add', args: ['btww', 'by the way, wow', {}] },
+					{
+						assert_order: {
+							call: 'mappingsForTail',
+							args: ['w'],
+							expected_first_trigger: 'btww'
+						}
+					}
+				]
+			},
+			{
+				id: 'disable_group_removes_from_index',
+				description: 'disableGroup removes its mappings from mappingsForTail.',
+				steps: [
+					{ call: 'add', args: ['btw', 'by the way', { group: 'test_group' }] },
+					{ call: 'disableGroup', args: ['test_group'] },
+					{
+						assert_empty: { call: 'mappingsForTail', args: ['w'] }
+					}
+				]
+			},
+			{
+				id: 'enable_group_restores_index',
+				description: 'enableGroup after disableGroup restores the mappings.',
+				steps: [
+					{ call: 'add', args: ['btw', 'by the way', { group: 'g' }] },
+					{ call: 'disableGroup', args: ['g'] },
+					{ call: 'enableGroup', args: ['g'] },
+					{
+						assert_contains: {
+							call: 'mappingsForTail',
+							args: ['w'],
+							field: 'trigger',
+							value: 'btw'
+						}
+					}
+				]
+			},
+			{
+				id: 'clear_empties_registry',
+				description: 'clear() results in size() == 0.',
+				steps: [
+					{ call: 'add', args: ['a', 'alpha', {}] },
+					{ call: 'add', args: ['b', 'beta', {}] },
+					{ call: 'clear', args: [] },
+					{ assert_equals: { call: 'size', args: [], expected: 0 } }
+				]
+			},
+			{
+				id: 'mapping_fields_populated',
+				description: 'Mapping object has all required fields with correct types.',
+				steps: [
+					{
+						call: 'add',
+						args: ['hello', 'world', { group: 'g', is_word: true }],
+						capture: 'mapping'
+					},
+					{
+						assert_shape: {
+							variable: 'mapping',
+							shape: {
+								trigger: 'string',
+								repl: 'string',
+								plain_repl: 'string',
+								is_word: 'boolean',
+								auto: 'boolean',
+								seq: 'number',
+								tlen: 'number',
+								trigger_bytes: 'number',
+								tail_char: 'string',
+								has_magic: 'boolean',
+								group: 'string',
+								group_order: 'number',
+								final_result: 'boolean'
+							}
+						}
+					}
+				]
+			}
+		]);
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 11/ Test Suite Result Summary =======
+// ======= 12/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 
