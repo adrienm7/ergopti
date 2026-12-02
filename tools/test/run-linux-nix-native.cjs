@@ -8,6 +8,11 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '../..');
 const PROBE = 'tools/test/fixtures/linux-nix-installed-runtime.lua';
 const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py';
+// The nixpkgs metadata read reaches the GitHub API: three tries, 15 s then
+// 30 s apart, each within the budget the single read had.
+const NETWORK_PHASE_ATTEMPTS = 3;
+const NETWORK_PHASE_PAUSE_MS = 15000;
+const NETWORK_PHASE_BUDGET_MS = 180000;
 const LABELS = Object.freeze([
 	'installed shared root',
 	'packaged LuaJIT and luv',
@@ -527,6 +532,35 @@ async function run({
 		};
 		const env = cleanEnvironment(environment, home, config, tmp);
 		let serial = 0;
+		/**
+		 * The nixpkgs metadata read is the run's one call to the GitHub API; a
+		 * server error there (run 46870059477, attempt 4) is not a Nix fault. A
+		 * plain non-zero exit that retained no phase is read again, at most
+		 * NETWORK_PHASE_ATTEMPTS times; a signal, an owner error or retained debt
+		 * refuses at once, and the last refusal stands.
+		 */
+		async function networkPhase(command, args) {
+			for (let attempt = 1; ; attempt++) {
+				try {
+					return await phase(command, args, {}, NETWORK_PHASE_BUDGET_MS);
+				} catch (failure) {
+					const result = phaseObservation.result;
+					const transient =
+						phaseObservation.boundary === 'result_or_physical_debt_gate' &&
+						!!result &&
+						Number.isSafeInteger(result.status) &&
+						result.status > 0 &&
+						result.signal == null &&
+						!result.error &&
+						hasRetainedPhases() !== true;
+					if (!transient || attempt >= NETWORK_PHASE_ATTEMPTS) throw failure;
+					error(
+						`nixpkgs metadata read failed with status ${result.status}; attempt ${attempt + 1} of ${NETWORK_PHASE_ATTEMPTS}`
+					);
+					await new Promise((resolve) => setTimeout(resolve, NETWORK_PHASE_PAUSE_MS * attempt));
+				}
+			}
+		}
 		async function phase(command, args, extra = {}, budgetMs = 60000) {
 			phaseObservation = { checkpoint, boundary: 'entry', result: undefined };
 			executionCurrent();
@@ -596,19 +630,14 @@ async function run({
 			refuse();
 		const prefix = ['--store', 'local'];
 		checkpoint = 'nixpkgs-metadata';
-		const metadata = await phase(
-			nix,
-			[
-				...prefix,
-				'flake',
-				'metadata',
-				'github:NixOS/nixpkgs/nixos-unstable',
-				'--json',
-				'--no-write-lock-file'
-			],
-			{},
-			180000
-		);
+		const metadata = await networkPhase(nix, [
+			...prefix,
+			'flake',
+			'metadata',
+			'github:NixOS/nixpkgs/nixos-unstable',
+			'--json',
+			'--no-write-lock-file'
+		]);
 		const pinned = lockReceipt(JSON.parse(metadata.stdout));
 		const flake = `git+file://${root}?dir=tools/build/nix&rev=${head}&shallow=1`;
 		const override = [
