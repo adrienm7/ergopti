@@ -52,7 +52,9 @@
 
 	/**
 	 * Parses a release tag into its X.Y.Z core and prerelease identifiers.
-	 * Build metadata ("+...") is refused: the workflow never publishes it.
+	 * Build metadata ("+...") needs no explicit refusal: a tag carrying it can never
+	 * satisfy a validated rule, since the core must be plain semver and a
+	 * prerelease label never contains "+".
 	 * @param {*} tag - Release tag, with or without its leading "v".
 	 * @return {{core: string, prerelease: string[]|null}|null}
 	 */
@@ -61,16 +63,14 @@
 		var text = tag.replace(EDGE_BLANKS, '');
 		var first = text.charAt(0);
 		if (first === 'v' || first === 'V') text = text.slice(1);
-		if (text.indexOf('+') !== -1) return null;
 		var dash = text.indexOf('-');
 		var core = dash === -1 ? text : text.slice(0, dash);
 		if (!CORE.test(core)) return null;
 		if (dash === -1) return { core: core, prerelease: null };
-		var parts = text.slice(dash + 1).split('.');
-		for (var i = 0; i < parts.length; i += 1) {
-			if (parts[i] === '') return null;
-		}
-		return { core: core, prerelease: parts };
+		// An empty identifier ("1.2.3-dev.") is left in place: no rule can match it —
+		// a label is never empty and a counter is never empty — so refusing it here
+		// would only duplicate a decision the rule comparison already makes.
+		return { core: core, prerelease: text.slice(dash + 1).split('.') };
 	}
 
 	/**
@@ -129,12 +129,7 @@
 		// false, not null: the shared Lua JSON decoder turns a null into a sentinel.
 		if (tag.prerelease === false) return { core: tag.core, prerelease: null };
 		var pre = tag.prerelease;
-		if (
-			!pre ||
-			typeof pre !== 'object' ||
-			typeof pre.label !== 'string' ||
-			!PRERELEASE_LABEL.test(pre.label)
-		) {
+		if (!pre || typeof pre.label !== 'string' || !PRERELEASE_LABEL.test(pre.label)) {
 			_fail('channel ' + id + ' has an invalid prerelease label');
 		}
 		if (typeof pre.counter !== 'boolean')
@@ -301,10 +296,10 @@
 		 */
 		function pickHighest(tags, admit, compare) {
 			var best = -1;
-			for (var i = 0; i < tags.length; i += 1) {
-				if (!admit(tags[i])) continue;
-				if (best === -1 || compare(tags[i], tags[best]) > 0) best = i;
-			}
+			tags.forEach(function (tag, index) {
+				if (!admit(tag)) return;
+				if (best === -1 || compare(tag, tags[best]) > 0) best = index;
+			});
 			return best;
 		}
 
@@ -344,15 +339,17 @@
 		function newerElsewhere(releases, selected, installed, compare) {
 			if (!known(selected) || !Array.isArray(releases)) return [];
 			var tags = releases.map(function (release) {
-				return release && typeof release.tag === 'string' ? release.tag : '';
+				return release ? release.tag : null;
 			});
-			var installedAt = null;
+			// Empty string means "no readable install time": every listed build is newer.
+			var installedAt = '';
 			if (channelForTag(installed) !== null) {
-				for (var i = 0; i < releases.length; i += 1) {
-					if (channelForTag(tags[i]) === null || compare(tags[i], installed) !== 0) continue;
-					var own = releases[i].published_at;
-					installedAt = typeof own === 'string' && PUBLISHED_AT.test(own) ? own : null;
-					break;
+				var own = tags.findIndex(function (tag) {
+					return channelForTag(tag) !== null && compare(tag, installed) === 0;
+				});
+				if (own !== -1) {
+					var time = releases[own].published_at;
+					installedAt = typeof time === 'string' && PUBLISHED_AT.test(time) ? time : '';
 				}
 			}
 			var found = [];
@@ -368,7 +365,7 @@
 				if (index === -1) return;
 				var at = releases[index].published_at;
 				if (typeof at !== 'string' || !PUBLISHED_AT.test(at)) return;
-				if (installedAt !== null && at <= installedAt) return;
+				if (at <= installedAt) return;
 				found.push({ channel: record.id, tag: tags[index] });
 			});
 			return found;

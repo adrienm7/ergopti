@@ -36,6 +36,7 @@ const { sharedRel } = require('../lib/paths.cjs');
 const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 // ==============================================
 // ==============================================
@@ -80,6 +81,23 @@ function load_es_module(rel_path) {
 	const fn = eval(`(function(module,exports,require,__filename,__dirname){${src}})`);
 	fn(mod, mod.exports, require, abs, path.dirname(abs));
 	return mod.exports;
+}
+
+/**
+ * Loads a plain page script that publishes itself on `window`, the way the
+ * Versions page loads update_channels.js: no module syntax, a `window` global.
+ * @param {string} rel_path - Path relative to the repo root.
+ * @returns {object} The sandbox, i.e. the script's `window`.
+ */
+function load_plain_script(rel_path) {
+	const abs = path.resolve(__dirname, '../..', rel_path);
+	// `process` must reach the sandbox: Stryker's instrumented copy reads the active
+	// mutant id from process.env.__STRYKER_ACTIVE_MUTANT__ on the vm's globalThis.
+	const sandbox = { console, process };
+	sandbox.window = sandbox;
+	vm.createContext(sandbox);
+	vm.runInContext(fs.readFileSync(abs, 'utf8'), sandbox, { filename: abs });
+	return sandbox;
 }
 
 const RegistrySpec = load_spec(sharedRel('core/text/data/domain/Registry.spec.js'));
@@ -1925,9 +1943,570 @@ suite('13/ Update Schedule Contract', () => {
 	});
 });
 
+// =============================================
+// =============================================
+// ======= 14/ Update Channel Registry ========
+// =============================================
+// =============================================
+
+suite('14/ Update Channel Registry', () => {
+	const read_shared_json = (rel_path) =>
+		JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', sharedRel(rel_path)), 'utf8'));
+	const registry = read_shared_json('updater/data/channels.json');
+	const vectors = read_shared_json('updater/data/channel_vectors.json');
+	const createUpdateChannels = load_plain_script(
+		sharedRel('ui/update_channels.js')
+	).createUpdateChannels;
+	const channels = createUpdateChannels(registry);
+	/** The vectors spell 'no channel' as an empty string (no JSON null, see the file). */
+	const none = (value) => (value === '' ? null : value);
+	const clone_registry = () => JSON.parse(JSON.stringify(registry));
+	/** Copies a value out of the sandbox realm so strict equality compares shapes. */
+	const plain = (value) => JSON.parse(JSON.stringify(value));
+
+	/** Asserts that a registry carrying one defect is refused at creation. */
+	const refuses = (mutate, pattern) => {
+		const candidate = clone_registry();
+		mutate(candidate);
+		assert.throws(() => createUpdateChannels(candidate), { name: 'Error', message: pattern });
+	};
+
+	test('replays every tag vector of the shared table', () => {
+		for (const vector of vectors.tag) {
+			assert.equal(channels.channelForTag(vector.tag), none(vector.channel), vector.id);
+			for (const id of channels.ids) {
+				assert.equal(
+					channels.matches(id, vector.tag),
+					id === none(vector.channel),
+					`${vector.id}: matches(${id})`
+				);
+			}
+		}
+	});
+
+	test('replays every resolve vector of the shared table', () => {
+		for (const vector of vectors.resolve) {
+			assert.equal(channels.resolve(vector.value), none(vector.expect), vector.id);
+		}
+	});
+
+	test('replays every visible vector of the shared table', () => {
+		for (const vector of vectors.visible) {
+			assert.equal(channels.visibleIn(vector.view, vector.tag), vector.expect, vector.id);
+		}
+	});
+
+	test('replays every offer vector of the shared table', () => {
+		for (const vector of vectors.offer) {
+			assert.equal(
+				channels.shouldOffer(
+					vector.latest,
+					vector.current,
+					vector.selected,
+					vector.installed,
+					compareVersions
+				),
+				vector.expect,
+				vector.id
+			);
+		}
+	});
+
+	test('replays every pick vector of the shared table', () => {
+		for (const vector of vectors.pick) {
+			const index = channels.pickLatest(vector.tags, vector.channel, compareVersions);
+			assert.equal(index === -1 ? null : vector.tags[index], none(vector.expect), vector.id);
+		}
+	});
+
+	test('replays every newer-elsewhere vector of the shared table', () => {
+		for (const vector of vectors.newer_elsewhere) {
+			assert.deepEqual(
+				plain(
+					channels.newerElsewhere(
+						vector.releases,
+						vector.selected,
+						vector.installed,
+						compareVersions
+					)
+				),
+				vector.expect,
+				vector.id
+			);
+		}
+	});
+
+	test('the shared tables still hold every case this suite replays', () => {
+		assert.deepEqual(
+			vectors.tag.map((vector) => vector.id),
+			[
+				'stable_plain',
+				'stable_without_v',
+				'stable_upper_v',
+				'stable_padded',
+				'stable_zero',
+				'dev_first',
+				'dev_current',
+				'dev_without_v',
+				'dev_counter_zero',
+				'dev_counter_leading_zero',
+				'dev_without_counter',
+				'dev_extra_identifier',
+				'dev_counter_not_numeric',
+				'dev_on_release_core',
+				'dev_on_release_core_without_counter',
+				'dev_on_leading_zero_core',
+				'dev_label_uppercase',
+				'unknown_prerelease_label',
+				'empty_prerelease',
+				'build_metadata',
+				'leading_zero_core',
+				'two_part_core',
+				'double_v',
+				'word',
+				'local_build',
+				'empty'
+			]
+		);
+		assert.deepEqual(
+			vectors.resolve.map((vector) => vector.id),
+			['main_id', 'dev_id', 'stable_alias', 'case_sensitive', 'not_trimmed', 'unknown', 'empty']
+		);
+		assert.deepEqual(
+			vectors.visible.map((vector) => vector.id),
+			[
+				'main_lists_stable',
+				'main_hides_dev',
+				'dev_lists_dev',
+				'dev_lists_stable',
+				'dev_hides_foreign_family',
+				'main_hides_garbage',
+				'unknown_view'
+			]
+		);
+		assert.deepEqual(
+			vectors.offer.map((vector) => vector.id),
+			[
+				'same_channel_newer',
+				'same_channel_equal',
+				'same_channel_older',
+				'dev_newer',
+				'dev_counter_order',
+				'dev_older',
+				'dev_legacy_to_release_core',
+				'dev_release_core_counter_order',
+				'dev_offers_stable_over_its_prereleases',
+				'dev_stable_never_downgrades_a_newer_prerelease',
+				'dev_view_stable_already_installed',
+				'dev_view_newer_stable_over_installed_stable',
+				'switch_main_to_dev',
+				'switch_dev_to_main',
+				'candidate_outside_selected',
+				'unknown_installed',
+				'unknown_selected'
+			]
+		);
+		assert.deepEqual(
+			vectors.pick.map((vector) => vector.id),
+			[
+				'main_highest_semver',
+				'dev_counter_not_text',
+				'dev_release_core_after_legacy',
+				'dev_stable_outranks_its_prereleases',
+				'dev_stable_outranks_a_prerelease_listed_first',
+				'dev_next_prerelease_outranks_stable',
+				'dev_stable_only',
+				'main_ignores_a_higher_prerelease',
+				'main_without_stable',
+				'dev_empty_list',
+				'tie_keeps_first',
+				'unknown_channel'
+			]
+		);
+		assert.deepEqual(
+			vectors.newer_elsewhere.map((vector) => vector.id),
+			[
+				'dev_newer_than_installed_main',
+				'dev_older_than_installed_main',
+				'more_stable_channel_is_in_the_checked_view',
+				'less_stable_channel_reports_its_own_latest',
+				'checked_channel_is_never_listed',
+				'channel_latest_is_its_highest_semver',
+				'channel_latest_older_than_installed_hides_channel',
+				'same_publish_time_is_not_newer',
+				'installed_not_listed_predates_the_list',
+				'unreleased_build_predates_the_list',
+				'latest_without_publish_time_is_skipped',
+				'latest_with_offset_time_is_skipped',
+				'installed_without_publish_time_predates_the_list',
+				'no_other_channel_release',
+				'unknown_selected_channel',
+				'empty_list'
+			]
+		);
+	});
+
+	test('the registry exposes its channels, aliases and unreleased build channel', () => {
+		assert.deepEqual(plain(channels.ids), ['main', 'dev']);
+		assert.equal(channels.unreleasedBuildChannel, 'dev');
+		assert.deepEqual(plain(channels.channel('main')), {
+			id: 'main',
+			rank: 1,
+			labelKey: 'updater.channel.main',
+			menuLabelKey: 'updater.channel.main_menu',
+			aliases: ['stable'],
+			githubPrerelease: false,
+			sparkleFeed: 'appcast-main.xml'
+		});
+		assert.deepEqual(plain(channels.channel('dev')), {
+			id: 'dev',
+			rank: 2,
+			labelKey: 'updater.channel.dev',
+			menuLabelKey: 'updater.channel.dev_menu',
+			aliases: [],
+			githubPrerelease: true,
+			sparkleFeed: 'appcast-dev.xml'
+		});
+		assert.equal(channels.channel('beta'), null);
+		assert.equal(channels.channel(7), null);
+		assert.equal(channels.rank('dev'), 2);
+		assert.equal(channels.rank('beta'), 0);
+		assert.equal(channels.rank(null), 0);
+	});
+
+	test('resolve maps ids and aliases and refuses anything else', () => {
+		assert.equal(channels.resolve('dev'), 'dev');
+		assert.equal(channels.resolve('stable'), 'main');
+		assert.equal(channels.resolve('Stable'), null);
+		assert.equal(channels.resolve(' beta '), null);
+		assert.equal(channels.resolve(''), null);
+		assert.equal(channels.resolve(null), null);
+	});
+
+	test('tag parsing trims ASCII blanks only and refuses non-text tags', () => {
+		assert.equal(channels.channelForTag('\tv2.10.0\r\n'), 'main');
+		assert.equal(channels.channelForTag('\u00a0v2.10.0'), null);
+		assert.equal(channels.channelForTag(null), null);
+		assert.equal(channels.channelForTag({}), null);
+		assert.equal(channels.matches('beta', 'v1.2.3'), false);
+	});
+
+	test('visibleIn refuses an unknown view channel', () => {
+		assert.equal(channels.visibleIn('beta', 'v1.2.3'), false);
+		assert.equal(channels.visibleIn(null, 'v1.2.3'), false);
+	});
+
+	test('pickLatest refuses an unknown channel and a missing list', () => {
+		assert.equal(channels.pickLatest(undefined, 'main', compareVersions), -1);
+		assert.equal(channels.pickLatest(['v1.2.3'], 'beta', compareVersions), -1);
+		assert.equal(channels.pickLatest([], 'main', compareVersions), -1);
+	});
+
+	test('newerElsewhere refuses an unknown channel and a missing list', () => {
+		assert.deepEqual(
+			plain(channels.newerElsewhere(undefined, 'main', 'v1.2.0', compareVersions)),
+			[]
+		);
+		assert.deepEqual(plain(channels.newerElsewhere([], 'beta', 'v1.2.0', compareVersions)), []);
+	});
+
+	test('newerElsewhere skips a release without a tag and an unreadable installed time', () => {
+		const releases = [
+			null,
+			{ tag: 7, published_at: '2026-09-20T10:00:00Z' },
+			{ tag: 'v0.0.0-dev.150', published_at: '2026-09-20T10:00:00Z' },
+			{ tag: 'v1.2.0', published_at: 'not-a-time' }
+		];
+		assert.deepEqual(plain(channels.newerElsewhere(releases, 'main', 'v1.2.0', compareVersions)), [
+			{ channel: 'dev', tag: 'v0.0.0-dev.150' }
+		]);
+	});
+
+	test('createUpdateChannels refuses every malformed registry by name', () => {
+		assert.throws(() => createUpdateChannels(null), /not an object/);
+		assert.throws(() => createUpdateChannels('registry'), /not an object/);
+		refuses((r) => {
+			r.schema_version = 2;
+		}, /unsupported schema_version/);
+		refuses((r) => {
+			delete r.schema_version;
+		}, /unsupported schema_version/);
+		refuses((r) => {
+			r.channels = 'main';
+		}, /no channels/);
+		refuses((r) => {
+			r.channels = [];
+		}, /no channels/);
+		refuses((r) => {
+			r.channels[0] = null;
+		}, /channel #1 is not an object/);
+		refuses((r) => {
+			r.channels[1] = 'dev';
+		}, /channel #2 is not an object/);
+		refuses((r) => {
+			r.channels[0].id = 'Main';
+		}, /channel #1 has an invalid id/);
+		refuses((r) => {
+			r.channels[0].id = 7;
+		}, /channel #1 has an invalid id/);
+		refuses((r) => {
+			r.channels[1].id = 'main';
+		}, /channel id main is declared twice/);
+		refuses((r) => {
+			delete r.channels[0].label_key;
+		}, /channel main has an invalid label_key/);
+		refuses((r) => {
+			r.channels[0].menu_label_key = 'Updater';
+		}, /channel main has an invalid menu_label_key/);
+		refuses((r) => {
+			r.channels[0].github_prerelease = 'no';
+		}, /channel main has no github_prerelease flag/);
+		refuses((r) => {
+			r.channels[0].sparkle_feed = '../appcast.xml';
+		}, /channel main has an invalid sparkle_feed/);
+		refuses((r) => {
+			r.channels[0].aliases = 'stable';
+		}, /channel main has no aliases list/);
+		refuses((r) => {
+			delete r.channels[0].tag;
+		}, /channel main has no tag rule/);
+		refuses((r) => {
+			r.channels[0].tag = 'semver';
+		}, /channel main has no tag rule/);
+		refuses((r) => {
+			r.channels[0].tag.core = '1.x';
+		}, /channel main has an invalid tag core/);
+		refuses((r) => {
+			r.channels[1].tag.core = 7;
+		}, /channel dev has an invalid tag core/);
+		refuses((r) => {
+			r.channels[1].tag.prerelease = true;
+		}, /channel dev has an invalid prerelease label/);
+		refuses((r) => {
+			r.channels[1].tag.prerelease = { counter: true };
+		}, /channel dev has an invalid prerelease label/);
+		refuses((r) => {
+			r.channels[1].tag.prerelease = { label: 'Dev', counter: true };
+		}, /channel dev has an invalid prerelease label/);
+		refuses((r) => {
+			r.channels[1].tag.prerelease = { label: 'dev' };
+		}, /channel dev has no prerelease counter flag/);
+		refuses((r) => {
+			r.channels[1].aliases = [7];
+		}, /channel dev has an invalid alias/);
+		refuses((r) => {
+			r.channels[1].aliases = ['main'];
+		}, /alias main is declared twice/);
+		refuses((r) => {
+			r.channels[1].aliases = ['dev2'];
+			r.channels[0].aliases = ['dev2'];
+		}, /alias dev2 is declared twice/);
+		refuses((r) => {
+			r.channels[1].tag = JSON.parse(JSON.stringify(r.channels[0].tag));
+		}, /channels main and dev claim the same tags/);
+		refuses((r) => {
+			r.channels[0].tag = { core: '1.0.0', prerelease: { label: 'dev', counter: true } };
+		}, /channels main and dev claim the same tags/);
+		refuses((r) => {
+			delete r.unreleased_build_channel;
+		}, /unreleased_build_channel names no channel/);
+		refuses((r) => {
+			r.unreleased_build_channel = 'beta';
+		}, /unreleased_build_channel names no channel/);
+	});
+
+	test('the refusal carries the registry prefix', () => {
+		const candidate = clone_registry();
+		candidate.schema_version = 2;
+		assert.throws(() => createUpdateChannels(candidate), {
+			name: 'Error',
+			message: /^Invalid update channel registry: unsupported schema_version$/
+		});
+	});
+
+	test('every registry pattern is anchored and every edge blank is trimmed', () => {
+		refuses((r) => {
+			r.channels[0].id = 'main!';
+		}, /channel #1 has an invalid id/);
+		refuses((r) => {
+			r.channels[0].label_key = 'updater.channel.main!';
+		}, /channel main has an invalid label_key/);
+		refuses((r) => {
+			r.channels[0].menu_label_key = '!updater.channel.main';
+		}, /channel main has an invalid menu_label_key/);
+		refuses((r) => {
+			r.channels[0].sparkle_feed = 'appcast-main.xml!';
+		}, /channel main has an invalid sparkle_feed/);
+		refuses((r) => {
+			r.channels[0].sparkle_feed = 'xappcast-main.xml';
+		}, /channel main has an invalid sparkle_feed/);
+		refuses((r) => {
+			r.channels[0].tag = { core: '1.a.0', prerelease: false };
+		}, /channel main has an invalid tag core/);
+		refuses((r) => {
+			r.channels[1].tag.prerelease.label = 'dev!';
+		}, /channel dev has an invalid prerelease label/);
+		assert.equal(channels.channelForTag('v0.0.0-dev.5x'), null);
+		assert.equal(channels.channelForTag('  v1.2.3'), 'main');
+		assert.equal(channels.channelForTag('v1.2.3  '), 'main');
+		assert.equal(channels.channelForTag('\t\tv1.2.3\t\t'), 'main');
+		assert.equal(channels.channelForTag('v1.2.3+build'), null);
+		assert.equal(channels.channelForTag('v1.2.3-dev.1+build'), null);
+		// Only the edges are trimmed: an inner blank breaks the core or the identifiers.
+		assert.equal(channels.channelForTag('v1 2.3.4'), null);
+		assert.equal(channels.channelForTag('v1.2.3-dev .1'), null);
+		refuses((r) => {
+			r.channels[0].tag = { core: '1a.2.3', prerelease: false };
+		}, /channel main has an invalid tag core/);
+	});
+
+	test('array and object values are refused wherever text is required', () => {
+		refuses((r) => {
+			r.channels[0].id = ['main'];
+		}, /channel #1 has an invalid id/);
+		refuses((r) => {
+			r.channels[0].label_key = ['updater.channel.main'];
+		}, /channel main has an invalid label_key/);
+		refuses((r) => {
+			r.channels[0].menu_label_key = ['updater.channel.main_menu'];
+		}, /channel main has an invalid menu_label_key/);
+		refuses((r) => {
+			r.channels[0].sparkle_feed = ['appcast-main.xml'];
+		}, /channel main has an invalid sparkle_feed/);
+		refuses((r) => {
+			r.channels[0].aliases = [['stable']];
+		}, /channel main has an invalid alias/);
+		refuses((r) => {
+			r.channels[0].tag = { core: ['1.2.3'], prerelease: false };
+		}, /channel main has an invalid tag core/);
+		refuses((r) => {
+			r.unreleased_build_channel = ['dev'];
+		}, /unreleased_build_channel names no channel/);
+	});
+
+	test('the public API refuses array ids and array persisted values', () => {
+		assert.equal(channels.channel(['main']), null);
+		assert.equal(channels.rank(['main']), 0);
+		assert.equal(channels.resolve(['stable']), null);
+		assert.equal(channels.visibleIn(['main'], 'v1.2.3'), false);
+		assert.equal(channels.pickLatest(['v1.2.3'], ['main'], compareVersions), -1);
+		assert.equal(channels.channelForTag(['v1.2.3']), null);
+	});
+
+	test('the aliases a caller reads are copies, not the registry arrays', () => {
+		const view = channels.channel('main');
+		assert.notEqual(view.aliases, channels.channel('main').aliases);
+		const candidate = clone_registry();
+		const from_copy = createUpdateChannels(candidate);
+		candidate.channels[0].aliases.push('nightly');
+		assert.deepEqual(plain(from_copy.channel('main').aliases), ['stable']);
+		assert.equal(from_copy.resolve('nightly'), null);
+	});
+
+	test('published times must be exactly GitHub-shaped', () => {
+		const releases = [
+			{ tag: 'v0.0.0-dev.150', published_at: '2026-09-20T10:00:00Zjunk' },
+			{ tag: 'v1.2.0', published_at: 'x2026-09-01T10:00:00Z' }
+		];
+		assert.deepEqual(
+			plain(channels.newerElsewhere(releases, 'main', 'v1.1.0', compareVersions)),
+			[]
+		);
+		const valid = [{ tag: 'v0.0.0-dev.150', published_at: '2026-09-20T10:00:00Z' }];
+		assert.deepEqual(plain(channels.newerElsewhere(valid, 'main', 'v1.1.0', compareVersions)), [
+			{ channel: 'dev', tag: 'v0.0.0-dev.150' }
+		]);
+		// Prefix or suffix junk on the listed build is no published time either.
+		const prefixed = [{ tag: 'v0.0.0-dev.150', published_at: 'x2026-09-20T10:00:00Z' }];
+		assert.deepEqual(
+			plain(channels.newerElsewhere(prefixed, 'main', 'v1.1.0', compareVersions)),
+			[]
+		);
+		const numbered = [{ tag: 'v0.0.0-dev.150', published_at: 7 }];
+		assert.deepEqual(
+			plain(channels.newerElsewhere(numbered, 'main', 'v1.1.0', compareVersions)),
+			[]
+		);
+		// A date wrapped in an array is not a date either, though it stringifies like one.
+		const boxed = [{ tag: 'v0.0.0-dev.150', published_at: ['2026-09-20T10:00:00Z'] }];
+		assert.deepEqual(plain(channels.newerElsewhere(boxed, 'main', 'v1.1.0', compareVersions)), []);
+		// The same applies to the installed build's own time, which gates the listing.
+		const dev = { tag: 'v0.0.0-dev.150', published_at: '2026-09-20T10:00:00Z' };
+		const latePrefixed = [{ tag: 'v1.2.0', published_at: 'x2026-09-30T10:00:00Z' }, dev];
+		assert.deepEqual(
+			plain(channels.newerElsewhere(latePrefixed, 'main', 'v1.2.0', compareVersions)),
+			[{ channel: 'dev', tag: 'v0.0.0-dev.150' }]
+		);
+		const boxedInstall = [{ tag: 'v1.2.0', published_at: ['2026-09-30T10:00:00Z'] }, dev];
+		assert.deepEqual(
+			plain(channels.newerElsewhere(boxedInstall, 'main', 'v1.2.0', compareVersions)),
+			[{ channel: 'dev', tag: 'v0.0.0-dev.150' }]
+		);
+		const lateSuffixed = [{ tag: 'v1.2.0', published_at: '2026-09-30T10:00:00Zjunk' }, dev];
+		assert.deepEqual(
+			plain(channels.newerElsewhere(lateSuffixed, 'main', 'v1.2.0', compareVersions)),
+			[{ channel: 'dev', tag: 'v0.0.0-dev.150' }]
+		);
+	});
+
+	test('tag rules overlap only when one tag could satisfy both', () => {
+		refuses((r) => {
+			r.channels[1].tag = { core: '1.0.0', prerelease: false };
+		}, /channels main and dev claim the same tags/);
+		refuses((r) => {
+			// An exact core still overlaps a semver-core rule carrying the same prerelease.
+			r.channels[0].tag = { core: '1.0.0', prerelease: { label: 'dev', counter: true } };
+		}, /channels main and dev claim the same tags/);
+		refuses((r) => {
+			// Two identical rules on the same exact core overlap without any semver core.
+			r.channels[0].tag = { core: '1.0.0', prerelease: false };
+			r.channels[1].tag = { core: '1.0.0', prerelease: false };
+		}, /channels main and dev claim the same tags/);
+		const candidate = clone_registry();
+		candidate.channels[0].tag = { core: '1.0.0', prerelease: { label: 'dev', counter: true } };
+		candidate.channels[1].tag = { core: 'semver', prerelease: { label: 'dev', counter: false } };
+		const admitted = createUpdateChannels(candidate);
+		assert.equal(admitted.channelForTag('v1.0.0-dev.3'), 'main');
+		assert.equal(admitted.channelForTag('v1.0.0-dev'), 'dev');
+		assert.equal(admitted.channelForTag('v1.2.3-dev'), 'dev');
+		assert.equal(admitted.channelForTag('v1.2.3-dev.3'), null);
+		// Different labels never claim the same tag, even with the same counter shape.
+		const labelled = clone_registry();
+		labelled.channels[0].tag = { core: '1.0.0', prerelease: { label: 'beta', counter: true } };
+		labelled.channels[1].tag = { core: 'semver', prerelease: { label: 'dev', counter: true } };
+		const by_label = createUpdateChannels(labelled);
+		assert.equal(by_label.channelForTag('v1.0.0-beta.1'), 'main');
+		assert.equal(by_label.channelForTag('v1.2.3-dev.1'), 'dev');
+		// A stable rule over an exact core and a semver prerelease rule stay apart.
+		const mixed = clone_registry();
+		mixed.channels[0].tag = { core: '1.0.0', prerelease: false };
+		mixed.channels[1].tag = { core: 'semver', prerelease: { label: 'dev', counter: true } };
+		const by_core = createUpdateChannels(mixed);
+		assert.equal(by_core.channelForTag('v1.0.0'), 'main');
+		assert.equal(by_core.channelForTag('v1.2.3-dev.1'), 'dev');
+		// Same pair with the stable rule declared second: still no overlap.
+		const swapped = clone_registry();
+		swapped.channels[0].tag = { core: 'semver', prerelease: { label: 'dev', counter: true } };
+		swapped.channels[1].tag = { core: '1.0.0', prerelease: false };
+		const by_swap = createUpdateChannels(swapped);
+		assert.equal(by_swap.channelForTag('v1.0.0'), 'dev');
+		assert.equal(by_swap.channelForTag('v1.2.3-dev.1'), 'main');
+	});
+
+	test('two channels with disjoint exact cores are admitted', () => {
+		const candidate = clone_registry();
+		candidate.channels[0].tag = { core: '1.0.0', prerelease: false };
+		candidate.channels[1].tag = { core: '2.0.0', prerelease: false };
+		const admitted = createUpdateChannels(candidate);
+		assert.equal(admitted.channelForTag('v1.0.0'), 'main');
+		assert.equal(admitted.channelForTag('v2.0.0'), 'dev');
+		assert.equal(admitted.channelForTag('v3.0.0'), null);
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 14/ Test Suite Result Summary =======
+// ======= 15/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 

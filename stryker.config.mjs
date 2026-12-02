@@ -42,6 +42,9 @@ const config = {
 		// The canonical update-check schedule the three updaters replay. Same
 		// shape: pure arithmetic over a shared vector table, every mutant killable.
 		'static/ergopti_plus/_shared/updater/data/schedule.js',
+		// The update-channel registry interpreter the Versions page, the Lua port
+		// and the AHK port share: a pure data interpreter with one vector table.
+		'static/ergopti_plus/_shared/ui/update_channels.js',
 		'!**/node_modules/**'
 	],
 
