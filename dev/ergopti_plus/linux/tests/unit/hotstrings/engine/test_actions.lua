@@ -15,7 +15,7 @@ require("tests.lua.hotstrings.action_entry_contract").register(helpers, require(
 
 helpers.describe("hotstring actions on Linux (hotstring-actions)", function()
 	helpers.it("the runner defers the workflow and the plain action (hotstring-actions)", function()
-		local Runner = require("hotstrings.engine.action_runner")
+		local Runner = require("hotstrings.engine.expander.action_runner")
 		local queued, ran = {}, {}
 		local deps = {
 			after = function(fn) queued[#queued + 1] = fn end,
@@ -33,7 +33,7 @@ helpers.describe("hotstring actions on Linux (hotstring-actions)", function()
 	end)
 
 	helpers.it("the commit follow-up runs an action entry and drops its context (hotstring-actions)", function()
-		local Followup = require("hotstrings.engine.commit_followup")
+		local Followup = require("hotstrings.engine.expander.commit_followup")
 		local calls = {}
 		local engine = {
 			reset = function(_, keep) calls[#calls + 1] = "reset:" .. tostring(keep) end,
@@ -58,7 +58,7 @@ helpers.describe("hotstring actions on Linux (hotstring-actions)", function()
 		local source = handle:read("*a")
 		handle:close()
 		helpers.assert_true(source:find("CommitFollowup.apply(engine, result)", 1, true) ~= nil,
-			"the committed expansion must go through hotstrings.engine.commit_followup")
+			"the committed expansion must go through hotstrings.engine.expander.commit_followup")
 		helpers.assert_true(source:find("action_runner", 1, true) == nil,
 			"the entry point must not wire the action runner itself")
 	end)

@@ -70,7 +70,9 @@ local function fresh_service(env)
 	package.loaded["platform.system.vision.x11_capture"] = nil
 	package.loaded["platform.system.vision.tesseract_ocr"] = nil
 	local Service = helpers.load_module("platform.system.vision.screen_vision")
-	Service.init({ transport = scripted_transport(), getenv = function(name) return env[name] end })
+	-- The session's scale is a seam: a unit test never runs gsettings or xrdb.
+	Service.init({ transport = scripted_transport(), getenv = function(name) return env[name] end,
+		display_scale = function() return env.display_scale, "test" end })
 	return Service
 end
 
@@ -95,6 +97,44 @@ helpers.describe("screen vision service (Linux)", function()
 		helpers.assert_eq(image.frame.x, 100, "frame x")
 		helpers.assert_eq(image.frame.y, 50, "frame y")
 		helpers.assert_eq(#image.pixels, WINDOW_W * WINDOW_H, "pixel count")
+		Service.stop()
+	end)
+
+	helpers.it("screen vision: a capture carries the display scale, unknown when the session does not say", function()
+		local Service = fresh_service({ DISPLAY = ":0", display_scale = 1.5 })
+		local image = now(Service.capture_window, "4242")
+		helpers.assert_eq(image.display_scale, 1.5, "the session's scale")
+		helpers.assert_eq(image.scale, 1, "the click scale stays one pixel per X unit")
+		Service.stop()
+		Service = fresh_service({ DISPLAY = ":0" })
+		image = now(Service.capture_window, "4242")
+		helpers.assert_nil(image.display_scale, "unknown")
+		helpers.assert_nil(Service.refresh_display_scale(), "still unknown")
+		Service.stop()
+	end)
+
+	helpers.it("screen vision: a library image of known capture scale is matched at its exact ratio", function()
+		local Matcher = require("shortcuts.engine.keep_awake.auto_click_matcher")
+		local rows = {}
+		for row = 8, 13 do
+			rows[#rows + 1] = {}
+			for col = 20, 31 do rows[#rows][#rows[#rows] + 1] = block_value(col, row) end
+		end
+		local button = Matcher.from_rows(rows)
+		local options = { threshold = 0.92, scales = { 1 }, display_scales = { 1, 1.25, 1.5, 1.75, 2, 2.5, 3 },
+			coarse_min_px = 6, coarse_margin = 0.15, coarse_candidates = 8 }
+		-- The button as it looked at 100 % is at 150 % here, 1.5 times larger: not in the capture. The library
+		-- image captured at the session's own 150 % is the same size as the block, ratio 1.
+		local Service = fresh_service({ DISPLAY = ":0", display_scale = 1.5 })
+		local image = now(Service.capture_window, 4242)
+		local hits = now(Service.match, image, { { id = "same", image = button, threshold = 0.95, capture_scale = 1.5 } },
+			options)
+		helpers.assert_eq(#hits, 1, "captured at the session's scale: the image is used as it is")
+		helpers.assert_eq(hits[1].scale, 1, "ratio 1")
+		hits = now(Service.match, image, { { id = "other", image = button, threshold = 0.95, capture_scale = 1 } }, options)
+		helpers.assert_eq(#hits, 0, "captured at 100 %: only the 3/2 enlargement is tried, and the block is not that")
+		hits = now(Service.match, image, { { id = "unknown", image = button, threshold = 0.95 } }, options)
+		helpers.assert_eq(#hits, 1, "an image of unknown capture scale is tried at the fallback factors")
 		Service.stop()
 	end)
 

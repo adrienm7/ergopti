@@ -1,0 +1,1660 @@
+{
+	"version": 1,
+	"limits": {
+		"template_max_chars": 2000,
+		"output_max_chars": 20000,
+		"max_operations": 200,
+		"max_wait_total_ms": 10000,
+		"repeat_max": 50,
+		"nesting_max": 4,
+		"locals_max": 16,
+		"value_max_chars": 100000,
+		"file_max_bytes": 65536,
+		"regex_max_steps": 20000,
+		"regex_max_depth": 1000,
+		"calc_max_chars": 200,
+		"clipboard_history_max": 25,
+		"name_max_chars": 32,
+		"offset_amount_max": 100000,
+		"regex_quantifier_max": 1000,
+		"relative_path_max_chars": 120,
+		"workflow_id_max_chars": 64
+	},
+	"pending_executors": {
+		"windows": "executor_pending"
+	},
+	"families": ["text", "time", "generators", "keys", "flow", "filters", "examples"],
+	"variables": [
+		{
+			"id": "clipboard",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{clipboard}",
+			"insert": "{clipboard}",
+			"select": null,
+			"example": "{clipboard}"
+		},
+		{
+			"id": "selection",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "copy_restore",
+			"reason": null,
+			"syntax": "{selection}",
+			"insert": "{selection}",
+			"select": null,
+			"example": "{selection}"
+		},
+		{
+			"id": "url",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "partial",
+				"macos": "partial",
+				"linux": "partial"
+			},
+			"permission": "automation",
+			"reason": "browser_only",
+			"syntax": "{url}",
+			"insert": "{url}",
+			"select": null,
+			"example": "{url}"
+		},
+		{
+			"id": "domain",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "partial",
+				"macos": "partial",
+				"linux": "partial"
+			},
+			"permission": "automation",
+			"reason": "browser_only",
+			"syntax": "{domain}",
+			"insert": "{domain}",
+			"select": null,
+			"example": "{domain}"
+		},
+		{
+			"id": "title",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "partial",
+				"linux": "partial"
+			},
+			"permission": "none",
+			"reason": "window_title",
+			"syntax": "{title}",
+			"insert": "{title}",
+			"select": null,
+			"example": "{title}"
+		},
+		{
+			"id": "app",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "partial"
+			},
+			"permission": "none",
+			"reason": "window_title",
+			"syntax": "{app}",
+			"insert": "{app}",
+			"select": null,
+			"example": "{app}"
+		},
+		{
+			"id": "clipboard_history",
+			"family": "text",
+			"arg": "int_1_25",
+			"required": true,
+			"text": true,
+			"os": {
+				"windows": "partial",
+				"macos": "no",
+				"linux": "no"
+			},
+			"permission": "none",
+			"reason": "no_history",
+			"syntax": "{clipboard_history:N}",
+			"insert": "{clipboard_history:2}",
+			"select": "2",
+			"example": "{clipboard_history:2}"
+		},
+		{
+			"id": "user",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{user}",
+			"insert": "{user}",
+			"select": null,
+			"example": "{user}"
+		},
+		{
+			"id": "host",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "private",
+			"reason": null,
+			"syntax": "{host}",
+			"insert": "{host}",
+			"select": null,
+			"example": "{host}"
+		},
+		{
+			"id": "os",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{os}",
+			"insert": "{os}",
+			"select": null,
+			"example": "{os}"
+		},
+		{
+			"id": "locale",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{locale}",
+			"insert": "{locale}",
+			"select": null,
+			"example": "{locale}"
+		},
+		{
+			"id": "lang",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{lang}",
+			"insert": "{lang}",
+			"select": null,
+			"example": "{lang}"
+		},
+		{
+			"id": "battery",
+			"family": "text",
+			"arg": "none",
+			"required": false,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "partial"
+			},
+			"permission": "none",
+			"reason": "laptop_only",
+			"syntax": "{battery}",
+			"insert": "{battery}",
+			"select": null,
+			"example": "{battery}"
+		},
+		{
+			"id": "pi",
+			"family": "text",
+			"arg": "pi_field",
+			"required": true,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "personal_info",
+			"reason": null,
+			"syntax": "{pi:FIELD}",
+			"insert": "{pi:email_address}",
+			"select": "email_address",
+			"example": "{pi:email_address}"
+		},
+		{
+			"id": "file",
+			"family": "text",
+			"arg": "relpath",
+			"required": true,
+			"text": true,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{file:PATH}",
+			"insert": "{file:signature.txt}",
+			"select": "signature.txt",
+			"example": "{file:signature.txt}"
+		},
+		{
+			"id": "date",
+			"family": "time",
+			"arg": "date_format",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{date:FORMAT}",
+			"insert": "{date:YYYY-MM-DD}",
+			"select": "YYYY-MM-DD",
+			"example": "{date:DD/MM/YYYY}"
+		},
+		{
+			"id": "time",
+			"family": "time",
+			"arg": "date_format",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{time:FORMAT}",
+			"insert": "{time:HH:mm}",
+			"select": "HH:mm",
+			"example": "{time:HH:mm}"
+		},
+		{
+			"id": "datetime",
+			"family": "time",
+			"arg": "date_format",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{datetime:FORMAT}",
+			"insert": "{datetime:YYYY-MM-DD HH:mm}",
+			"select": "YYYY-MM-DD HH:mm",
+			"example": "{datetime}"
+		},
+		{
+			"id": "weekday",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{weekday}",
+			"insert": "{weekday}",
+			"select": null,
+			"example": "{weekday}"
+		},
+		{
+			"id": "day",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{day}",
+			"insert": "{day}",
+			"select": null,
+			"example": "{day}"
+		},
+		{
+			"id": "month",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{month}",
+			"insert": "{month}",
+			"select": null,
+			"example": "{month}"
+		},
+		{
+			"id": "year",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{year}",
+			"insert": "{year}",
+			"select": null,
+			"example": "{year}"
+		},
+		{
+			"id": "hour",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{hour}",
+			"insert": "{hour}",
+			"select": null,
+			"example": "{hour}"
+		},
+		{
+			"id": "minute",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{minute}",
+			"insert": "{minute}",
+			"select": null,
+			"example": "{minute}"
+		},
+		{
+			"id": "second",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{second}",
+			"insert": "{second}",
+			"select": null,
+			"example": "{second}"
+		},
+		{
+			"id": "timestamp",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{timestamp}",
+			"insert": "{timestamp}",
+			"select": null,
+			"example": "{timestamp}"
+		},
+		{
+			"id": "week",
+			"family": "time",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{week}",
+			"insert": "{week}",
+			"select": null,
+			"example": "{week}"
+		},
+		{
+			"id": "uuid",
+			"family": "generators",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{uuid}",
+			"insert": "{uuid}",
+			"select": null,
+			"example": "{uuid}"
+		},
+		{
+			"id": "random",
+			"family": "generators",
+			"arg": "random_range",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{random:MIN-MAX}",
+			"insert": "{random:1-6}",
+			"select": "1-6",
+			"example": "{random:1-6}"
+		},
+		{
+			"id": "counter",
+			"family": "generators",
+			"arg": "name",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{counter:NAME}",
+			"insert": "{counter:invoice}",
+			"select": "invoice",
+			"example": "{counter:invoice|pad:4}"
+		},
+		{
+			"id": "lorem",
+			"family": "generators",
+			"arg": "int_1_200",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{lorem:N}",
+			"insert": "{lorem:12}",
+			"select": "12",
+			"example": "{lorem:8}"
+		},
+		{
+			"id": "calc",
+			"family": "generators",
+			"arg": "expression",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{calc:EXPR}",
+			"insert": "{calc:(2+3)*4}",
+			"select": "(2+3)*4",
+			"example": "{calc:(2+3)*4}"
+		},
+		{
+			"id": "choose",
+			"family": "generators",
+			"arg": "choices_pipe",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{choose:A|B|C}",
+			"insert": "{choose:Hi|Hello|Hey}",
+			"select": "Hi|Hello|Hey",
+			"example": "{choose:Hi|Hello}"
+		},
+		{
+			"id": "random_choice",
+			"family": "generators",
+			"arg": "choices_comma",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{random_choice:A,B,C}",
+			"insert": "{random_choice:Hi,Hello,Hey}",
+			"select": "Hi,Hello,Hey",
+			"example": "{random_choice:Hi,Hello}"
+		},
+		{
+			"id": "key",
+			"family": "keys",
+			"arg": "chord",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{key:CHORD}",
+			"insert": "{key:mod+v}",
+			"select": "mod+v",
+			"example": "{key:mod+a}"
+		},
+		{
+			"id": "enter",
+			"family": "keys",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{enter}",
+			"insert": "{enter}",
+			"select": null,
+			"example": "{enter}"
+		},
+		{
+			"id": "tab",
+			"family": "keys",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{tab}",
+			"insert": "{tab}",
+			"select": null,
+			"example": "{tab}"
+		},
+		{
+			"id": "space",
+			"family": "keys",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{space}",
+			"insert": "{space}",
+			"select": null,
+			"example": "{space}"
+		},
+		{
+			"id": "cursor",
+			"family": "keys",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{cursor}",
+			"insert": "{cursor}",
+			"select": null,
+			"example": "{cursor}"
+		},
+		{
+			"id": "type",
+			"family": "keys",
+			"arg": "text",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{type:TEXT}",
+			"insert": "{type:TEXT}",
+			"select": "TEXT",
+			"example": "{type:\\{clipboard\\}}"
+		},
+		{
+			"id": "paste",
+			"family": "keys",
+			"arg": "text",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "clipboard_write",
+			"reason": null,
+			"syntax": "{paste:TEXT}",
+			"insert": "{paste:TEXT}",
+			"select": "TEXT",
+			"example": "{paste:Hello}"
+		},
+		{
+			"id": "wait",
+			"family": "flow",
+			"arg": "duration",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{wait:500ms}",
+			"insert": "{wait:500ms}",
+			"select": "500ms",
+			"example": "{wait:2s}"
+		},
+		{
+			"id": "sleep",
+			"family": "flow",
+			"arg": "int_1_60",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{sleep:SECONDS}",
+			"insert": "{sleep:1}",
+			"select": "1",
+			"example": "{sleep:3}"
+		},
+		{
+			"id": "repeat",
+			"family": "flow",
+			"arg": "int_repeat",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{repeat:N}...{/repeat}",
+			"insert": "{repeat:3}{/repeat}",
+			"select": "3",
+			"example": "{repeat:3}ab{/repeat}"
+		},
+		{
+			"id": "if",
+			"family": "flow",
+			"arg": "condition",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{if:VAR=VALUE}...{else}...{/if}",
+			"insert": "{if:clipboard}{else}{/if}",
+			"select": "clipboard",
+			"example": "{if:clipboard}Pasted{else}Empty{/if}"
+		},
+		{
+			"id": "else",
+			"family": "flow",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{else}",
+			"insert": "{else}",
+			"select": null,
+			"example": "{if:clipboard}A{else}B{/if}"
+		},
+		{
+			"id": "set",
+			"family": "flow",
+			"arg": "name_value",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{set:NAME=VALUE}",
+			"insert": "{set:name=value}",
+			"select": "name=value",
+			"example": "{set:who=Ada}{get:who}"
+		},
+		{
+			"id": "get",
+			"family": "flow",
+			"arg": "name",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{get:NAME}",
+			"insert": "{get:name}",
+			"select": "name",
+			"example": "{set:who=Ada}{get:who}"
+		},
+		{
+			"id": "notify",
+			"family": "flow",
+			"arg": "text",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "notification",
+			"reason": null,
+			"syntax": "{notify:TEXT}",
+			"insert": "{notify:Done}",
+			"select": "Done",
+			"example": "{notify:Done}"
+		},
+		{
+			"id": "beep",
+			"family": "flow",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "none",
+			"reason": null,
+			"syntax": "{beep}",
+			"insert": "{beep}",
+			"select": null,
+			"example": "{beep}"
+		},
+		{
+			"id": "open",
+			"family": "flow",
+			"arg": "url",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "open_url",
+			"reason": null,
+			"syntax": "{open:URL}",
+			"insert": "{open:https://example.com}",
+			"select": "https://example.com",
+			"example": "{open:https://example.com}"
+		},
+		{
+			"id": "workflow",
+			"family": "flow",
+			"arg": "workflow_id",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "yes",
+				"macos": "yes",
+				"linux": "yes"
+			},
+			"permission": "workflow",
+			"reason": null,
+			"syntax": "{workflow:ID}",
+			"insert": "{workflow:my_workflow}",
+			"select": "my_workflow",
+			"example": "{workflow:my_workflow}"
+		},
+		{
+			"id": "ask",
+			"family": "flow",
+			"arg": "text",
+			"required": true,
+			"text": false,
+			"os": {
+				"windows": "no",
+				"macos": "no",
+				"linux": "no"
+			},
+			"permission": "none",
+			"reason": "deferred",
+			"syntax": "{ask:PROMPT}",
+			"insert": "{ask:PROMPT}",
+			"select": "PROMPT",
+			"example": "{ask:Name?}"
+		},
+		{
+			"id": "click",
+			"family": "flow",
+			"arg": "none",
+			"required": false,
+			"text": false,
+			"os": {
+				"windows": "no",
+				"macos": "no",
+				"linux": "no"
+			},
+			"permission": "none",
+			"reason": "deferred",
+			"syntax": "{click}",
+			"insert": "{click}",
+			"select": null,
+			"example": "{click}"
+		}
+	],
+	"filters": [
+		{
+			"id": "upper",
+			"arg": "none",
+			"syntax": "|upper",
+			"insert": "|upper",
+			"select": null,
+			"example": "{clipboard|upper}",
+			"sink": false
+		},
+		{
+			"id": "lower",
+			"arg": "none",
+			"syntax": "|lower",
+			"insert": "|lower",
+			"select": null,
+			"example": "{clipboard|lower}",
+			"sink": false
+		},
+		{
+			"id": "title",
+			"arg": "none",
+			"syntax": "|title",
+			"insert": "|title",
+			"select": null,
+			"example": "{clipboard|title}",
+			"sink": false
+		},
+		{
+			"id": "capitalize",
+			"arg": "none",
+			"syntax": "|capitalize",
+			"insert": "|capitalize",
+			"select": null,
+			"example": "{clipboard|capitalize}",
+			"sink": false
+		},
+		{
+			"id": "trim",
+			"arg": "none",
+			"syntax": "|trim",
+			"insert": "|trim",
+			"select": null,
+			"example": "{clipboard|trim}",
+			"sink": false
+		},
+		{
+			"id": "squash",
+			"arg": "none",
+			"syntax": "|squash",
+			"insert": "|squash",
+			"select": null,
+			"example": "{clipboard|squash}",
+			"sink": false
+		},
+		{
+			"id": "first_line",
+			"arg": "none",
+			"syntax": "|first_line",
+			"insert": "|first_line",
+			"select": null,
+			"example": "{file:signature.txt|first_line}",
+			"sink": false
+		},
+		{
+			"id": "line",
+			"arg": "int_1_999",
+			"syntax": "|line:N",
+			"insert": "|line:2",
+			"select": "2",
+			"example": "{file:signature.txt|line:2}",
+			"sink": false
+		},
+		{
+			"id": "lines",
+			"arg": "int_1_999",
+			"syntax": "|lines:N",
+			"insert": "|lines:2",
+			"select": "2",
+			"example": "{file:signature.txt|lines:2}",
+			"sink": false
+		},
+		{
+			"id": "word",
+			"arg": "int_1_999",
+			"syntax": "|word:N",
+			"insert": "|word:1",
+			"select": "1",
+			"example": "{title|word:1}",
+			"sink": false
+		},
+		{
+			"id": "urlencode",
+			"arg": "none",
+			"syntax": "|urlencode",
+			"insert": "|urlencode",
+			"select": null,
+			"example": "{clipboard|urlencode}",
+			"sink": false
+		},
+		{
+			"id": "urldecode",
+			"arg": "none",
+			"syntax": "|urldecode",
+			"insert": "|urldecode",
+			"select": null,
+			"example": "{clipboard|urldecode}",
+			"sink": false
+		},
+		{
+			"id": "slug",
+			"arg": "none",
+			"syntax": "|slug",
+			"insert": "|slug",
+			"select": null,
+			"example": "{clipboard|slug}",
+			"sink": false
+		},
+		{
+			"id": "reverse",
+			"arg": "none",
+			"syntax": "|reverse",
+			"insert": "|reverse",
+			"select": null,
+			"example": "{clipboard|reverse}",
+			"sink": false
+		},
+		{
+			"id": "length",
+			"arg": "none",
+			"syntax": "|length",
+			"insert": "|length",
+			"select": null,
+			"example": "{clipboard|length}",
+			"sink": false
+		},
+		{
+			"id": "replace",
+			"arg": "replace",
+			"syntax": "|replace:A,B",
+			"insert": "|replace:a,b",
+			"select": "a,b",
+			"example": "{clipboard|replace:a,b}",
+			"sink": false
+		},
+		{
+			"id": "regex",
+			"arg": "regex",
+			"syntax": "|regex:PATTERN",
+			"insert": "|regex:(\\d+)",
+			"select": "(\\d+)",
+			"example": "{clipboard|regex:(\\d+)}",
+			"sink": false
+		},
+		{
+			"id": "between",
+			"arg": "between",
+			"syntax": "|between:START,END",
+			"insert": "|between:/d/,/",
+			"select": "/d/,/",
+			"example": "{clipboard|between:/d/,/}",
+			"sink": false
+		},
+		{
+			"id": "default",
+			"arg": "text",
+			"syntax": "|default:TEXT",
+			"insert": "|default:TEXT",
+			"select": "TEXT",
+			"example": "{clipboard|default:none}",
+			"sink": false
+		},
+		{
+			"id": "or_raw",
+			"arg": "none",
+			"syntax": "|or_raw",
+			"insert": "|or_raw",
+			"select": null,
+			"example": "{clipboard|between:/d/,/|or_raw}",
+			"sink": false
+		},
+		{
+			"id": "truncate",
+			"arg": "int_1_9999",
+			"syntax": "|truncate:N",
+			"insert": "|truncate:10",
+			"select": "10",
+			"example": "{clipboard|truncate:10}",
+			"sink": false
+		},
+		{
+			"id": "pad",
+			"arg": "pad",
+			"syntax": "|pad:N",
+			"insert": "|pad:4",
+			"select": "4",
+			"example": "{counter:invoice|pad:4}",
+			"sink": false
+		},
+		{
+			"id": "prefix",
+			"arg": "text",
+			"syntax": "|prefix:TEXT",
+			"insert": "|prefix:TEXT",
+			"select": "TEXT",
+			"example": "{clipboard|prefix:> }",
+			"sink": false
+		},
+		{
+			"id": "suffix",
+			"arg": "text",
+			"syntax": "|suffix:TEXT",
+			"insert": "|suffix:TEXT",
+			"select": "TEXT",
+			"example": "{clipboard|suffix:.}",
+			"sink": false
+		},
+		{
+			"id": "store",
+			"arg": "name",
+			"syntax": "|store:NAME",
+			"insert": "|store:name",
+			"select": "name",
+			"example": "{clipboard|store:x|hide}{get:x}",
+			"sink": false
+		},
+		{
+			"id": "hide",
+			"arg": "none",
+			"syntax": "|hide",
+			"insert": "|hide",
+			"select": null,
+			"example": "{clipboard|store:x|hide}",
+			"sink": false
+		},
+		{
+			"id": "paste",
+			"arg": "none",
+			"syntax": "|paste",
+			"insert": "|paste",
+			"select": null,
+			"example": "{clipboard|trim|paste}",
+			"sink": true
+		},
+		{
+			"id": "open",
+			"arg": "none",
+			"syntax": "|open",
+			"insert": "|open",
+			"select": null,
+			"example": "{clipboard|open}",
+			"sink": true
+		}
+	],
+	"modifiers": {
+		"ctrl": "ctrl",
+		"control": "ctrl",
+		"alt": "alt",
+		"option": "alt",
+		"shift": "shift",
+		"super": "super",
+		"win": "super",
+		"cmd": "cmd",
+		"command": "cmd",
+		"mod": "mod"
+	},
+	"modifier_order": ["ctrl", "alt", "shift", "cmd", "super"],
+	"chord_modifiers": {
+		"windows": {
+			"primary": "ctrl",
+			"meta": "super",
+			"resolve": {
+				"mod": "ctrl",
+				"cmd": "super",
+				"super": "super"
+			}
+		},
+		"macos": {
+			"primary": "cmd",
+			"meta": "cmd",
+			"resolve": {
+				"mod": "cmd",
+				"cmd": "cmd",
+				"super": "cmd"
+			}
+		},
+		"linux": {
+			"primary": "ctrl",
+			"meta": "super",
+			"resolve": {
+				"mod": "ctrl",
+				"cmd": "super",
+				"super": "super"
+			}
+		}
+	},
+	"keys": [
+		"a",
+		"b",
+		"c",
+		"d",
+		"e",
+		"f",
+		"g",
+		"h",
+		"i",
+		"j",
+		"k",
+		"l",
+		"m",
+		"n",
+		"o",
+		"p",
+		"q",
+		"r",
+		"s",
+		"t",
+		"u",
+		"v",
+		"w",
+		"x",
+		"y",
+		"z",
+		"0",
+		"1",
+		"2",
+		"3",
+		"4",
+		"5",
+		"6",
+		"7",
+		"8",
+		"9",
+		"f1",
+		"f2",
+		"f3",
+		"f4",
+		"f5",
+		"f6",
+		"f7",
+		"f8",
+		"f9",
+		"f10",
+		"f11",
+		"f12",
+		"f13",
+		"f14",
+		"f15",
+		"f16",
+		"f17",
+		"f18",
+		"f19",
+		"f20",
+		"f21",
+		"f22",
+		"f23",
+		"f24",
+		"enter",
+		"tab",
+		"space",
+		"backspace",
+		"delete",
+		"escape",
+		"home",
+		"end",
+		"page_up",
+		"page_down",
+		"up",
+		"down",
+		"left",
+		"right",
+		"insert",
+		"minus",
+		"equal",
+		"comma",
+		"period",
+		"slash",
+		"backslash",
+		"semicolon",
+		"quote",
+		"bracket_left",
+		"bracket_right",
+		"backquote"
+	],
+	"key_aliases": {
+		"return": "enter",
+		"esc": "escape",
+		"del": "delete",
+		"bksp": "backspace",
+		"pgup": "page_up",
+		"pgdn": "page_down",
+		"arrow_up": "up",
+		"arrow_down": "down",
+		"arrow_left": "left",
+		"arrow_right": "right",
+		"ins": "insert"
+	},
+	"date_tokens": ["dddd", "ddd", "YYYY", "MMMM", "MMM", "YY", "MM", "DD", "HH", "mm", "ss"],
+	"offset_units": ["min", "s", "h", "d", "w", "m", "y"],
+	"default_formats": {
+		"date": "YYYY-MM-DD",
+		"time": "HH:mm",
+		"datetime": "YYYY-MM-DD HH:mm"
+	},
+	"english_names": {
+		"months": [
+			"January",
+			"February",
+			"March",
+			"April",
+			"May",
+			"June",
+			"July",
+			"August",
+			"September",
+			"October",
+			"November",
+			"December"
+		],
+		"weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+	},
+	"preview": {
+		"now": {
+			"year": 2026,
+			"month": 12,
+			"day": 1,
+			"hour": 9,
+			"min": 5,
+			"sec": 7
+		},
+		"timestamp": 1796115907,
+		"uuid": "123e4567-e89b-42d3-a456-426614174000",
+		"random_offset": 0,
+		"counters": {
+			"invoice": 7
+		},
+		"values": {
+			"clipboard:": {
+				"value": "https://docs.google.com/spreadsheets/d/1AbC-dEf_123/edit#gid=0"
+			},
+			"selection:": {
+				"value": "Selected text"
+			},
+			"url:": {
+				"value": "https://www.example.com:8080/path/page?q=1#top"
+			},
+			"title:": {
+				"value": "Notes - Document"
+			},
+			"app:": {
+				"value": "TextEdit"
+			},
+			"user:": {
+				"value": "ada"
+			},
+			"host:": {
+				"value": "ada-laptop"
+			},
+			"locale:": {
+				"value": "fr-FR"
+			},
+			"lang:": {
+				"value": "fr"
+			},
+			"battery:": {
+				"value": "87"
+			},
+			"clipboard_history:2": {
+				"value": "older clip"
+			},
+			"pi:email_address": {
+				"value": "ada@example.com"
+			},
+			"pi:first_name": {
+				"value": "Ada"
+			},
+			"pi:last_name": {
+				"value": "Lovelace"
+			},
+			"file:signature.txt": {
+				"value": "Kind regards,\nAda"
+			}
+		}
+	},
+	"examples": [
+		{
+			"id": "date_stamp",
+			"template": "{date:YYYY-MM-DD}"
+		},
+		{
+			"id": "in_a_week",
+			"template": "{date:+7d,dddd DD MMMM}"
+		},
+		{
+			"id": "meeting_header",
+			"template": "{date:YYYY-MM-DD} {time:HH:mm}{enter}{cursor}"
+		},
+		{
+			"id": "signature",
+			"template": "{pi:first_name} {pi:last_name}{enter}{pi:email_address}"
+		},
+		{
+			"id": "sheet_from_id",
+			"template": "https://docs.google.com/spreadsheets/d/{clipboard|trim}/"
+		},
+		{
+			"id": "sheet_from_any",
+			"template": "https://docs.google.com/spreadsheets/d/{clipboard|trim|between:/d/,/|or_raw}/"
+		},
+		{
+			"id": "paste_clean",
+			"template": "{clipboard|trim|squash|paste}"
+		},
+		{
+			"id": "url_domain",
+			"template": "{domain}"
+		},
+		{
+			"id": "copy_line",
+			"template": "{key:home}{key:shift+end}{key:mod+c}"
+		},
+		{
+			"id": "cut_and_paste",
+			"template": "{key:mod+a}{key:mod+x}{key:mod+v}"
+		},
+		{
+			"id": "invoice_number",
+			"template": "INV-{date:YYYY}-{counter:invoice|pad:4}"
+		},
+		{
+			"id": "upper_selection",
+			"template": "{selection|upper}"
+		}
+	],
+	"slug_fold": {
+		"a": "àáâãäåāăą",
+		"c": "çćĉċč",
+		"d": "ďđ",
+		"e": "èéêëēĕėęě",
+		"g": "ĝğġģ",
+		"h": "ĥħ",
+		"i": "ìíîïĩīĭįı",
+		"j": "ĵ",
+		"k": "ķ",
+		"l": "ĺļľŀł",
+		"n": "ñńņň",
+		"o": "òóôõöøōŏő",
+		"r": "ŕŗř",
+		"s": "śŝşš",
+		"t": "ţťŧ",
+		"u": "ùúûüũūŭůűų",
+		"w": "ŵ",
+		"y": "ýÿŷ",
+		"z": "źżž",
+		"ae": "æ",
+		"oe": "œ",
+		"ss": "ß"
+	},
+	"lorem_words": [
+		"lorem",
+		"ipsum",
+		"dolor",
+		"sit",
+		"amet",
+		"consectetur",
+		"adipiscing",
+		"elit",
+		"sed",
+		"do",
+		"eiusmod",
+		"tempor",
+		"incididunt",
+		"ut",
+		"labore",
+		"et",
+		"dolore",
+		"magna",
+		"aliqua",
+		"enim",
+		"ad",
+		"minim",
+		"veniam",
+		"quis",
+		"nostrud",
+		"exercitation",
+		"ullamco",
+		"laboris",
+		"nisi",
+		"aliquip",
+		"ex",
+		"ea",
+		"commodo",
+		"consequat"
+	],
+	"pi_fields": [
+		"iban",
+		"bic",
+		"credit_card",
+		"social_security_number",
+		"phone_number",
+		"phone_number_clean",
+		"date_of_birth",
+		"first_name",
+		"last_name",
+		"email_address",
+		"work_email_address",
+		"street_address",
+		"postal_code",
+		"city",
+		"country"
+	],
+	"provider_reasons": [
+		"unavailable",
+		"permission_missing",
+		"no_browser_url",
+		"not_supported",
+		"cancelled",
+		"secure_field",
+		"not_found"
+	],
+	"parse_refusals": [
+		"template_too_long",
+		"unbalanced_brace",
+		"empty_tag",
+		"unknown_variable",
+		"unknown_filter",
+		"missing_argument",
+		"unexpected_argument",
+		"bad_argument",
+		"bad_key",
+		"bad_duration",
+		"bad_regex",
+		"bad_expression",
+		"bad_condition",
+		"unclosed_block",
+		"unexpected_block_end",
+		"nesting_too_deep",
+		"duplicate_cursor",
+		"cursor_not_last",
+		"unavailable_on_os",
+		"too_many_locals"
+	],
+	"render_refusals": [
+		"empty_value",
+		"unset_variable",
+		"provider_unavailable",
+		"permission_missing",
+		"no_browser_url",
+		"secure_field",
+		"cancelled",
+		"value_too_long",
+		"output_too_long",
+		"too_many_operations",
+		"wait_too_long",
+		"regex_too_complex",
+		"calc_error",
+		"bad_url",
+		"counter_unavailable"
+	]
+}

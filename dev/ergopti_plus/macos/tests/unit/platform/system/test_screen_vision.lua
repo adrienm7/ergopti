@@ -88,6 +88,36 @@ helpers.describe("screen vision service (macOS)", function()
 		Service.stop()
 	end)
 
+	-- Every capture of a session stayed on disk for good (issue #112: 16 GB of
+	-- PNGs under the Ergopti folder); an anti-sleep workflow captures on each pass.
+	helpers.it("screen vision: keeps only the newest captures on disk", function()
+		local Timings = require("core.timing.engine.timings")
+		local keep = Timings.count("screen_vision", "capture_keep_requests")
+		local Service = fresh_service(function(request)
+			local file = assert(io.open(request.out_path, "wb"))
+			file:write("png")
+			file:close()
+			return { ok = true, width = 1, height = 1, scale = 1, frame = { x = 0, y = 0, width = 1, height = 1 } }
+		end)
+		local images = {}
+		for _ = 1, keep + 3 do images[#images + 1] = now(Service.capture_region, { x = 0, y = 0, width = 1, height = 1 }) end
+		local function exists(path)
+			local file = io.open(path, "rb")
+			if file then file:close() end
+			return file ~= nil
+		end
+		for index = 1, 3 do
+			helpers.assert_eq(exists(images[index].source), false, "capture " .. index .. " is past the window")
+		end
+		for index = 4, keep + 3 do
+			helpers.assert_eq(exists(images[index].source), true, "capture " .. index .. " is within the window")
+		end
+		Service.stop()
+		for index = 4, keep + 3 do
+			helpers.assert_eq(exists(images[index].source), false, "a stop leaves no capture behind")
+		end
+	end)
+
 	helpers.it("screen vision: passes a refusal to the caller as its reason", function()
 		local Service = fresh_service(function() return nil, "capture_permission_missing" end)
 		local image, reason = now(Service.capture_window, 9)

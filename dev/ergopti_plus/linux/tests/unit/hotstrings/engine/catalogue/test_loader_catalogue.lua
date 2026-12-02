@@ -628,3 +628,44 @@ helpers.describe("literal POSIX backslash filenames", function()
 		if not ok then error(err, 0) end
 	end)
 end)
+
+
+
+
+
+-- =================================================================
+-- =================================================================
+-- ======= 99/ A template entry: admitted or refused ===============
+-- =================================================================
+-- =================================================================
+
+helpers.describe("loader: template entries (template-entry-loader)", function()
+
+	helpers.it("(template-entry-loader) keeps a plain output literal, admits a valid template entry and refuses an invalid one", function()
+		local path = os.tmpname() .. ".toml"
+		local file = assert(io.open(path, "w"))
+		file:write(table.concat({
+			"[_meta]",
+			"sections_order = [\"words\"]",
+			"",
+			"[[words]]",
+			"\"plain\" = { output = \"{keep} braces\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }",
+			"\"good\" = { output = \"{date}\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, template = true }",
+			"\"bad\" = { output = \"{nope}\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, template = true }",
+			"",
+		}, "\n"))
+		assert(file:close())
+		local ok, err = pcall(function()
+			local loaded = helpers.load_module("hotstrings.engine.loader").load_catalogue({ path })
+			helpers.assert_eq(#loaded.mappings, 2, "the plain entry and the valid template load; the invalid template is refused")
+			local by_trigger = {}
+			for _, mapping in ipairs(loaded.mappings) do by_trigger[mapping.trigger] = mapping end
+			helpers.assert_eq(by_trigger.plain.replacement, "{keep} braces", "its braces stay literal")
+			helpers.assert_nil(by_trigger.plain.template, "a plain entry carries no template")
+			helpers.assert_not_nil(by_trigger.good.template, "the Linux executor admits a valid template entry")
+			helpers.assert_nil(by_trigger.bad, "an invalid template is refused, never typed with its braces")
+		end)
+		os.remove(path)
+		if not ok then error(err, 0) end
+	end)
+end)

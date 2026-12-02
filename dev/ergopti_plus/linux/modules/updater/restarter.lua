@@ -118,7 +118,8 @@ end
 -- The watcher of an updated daemon. $1 mode (relay or systemd), $2 installation
 -- root, $3 token, $4 log, then the unit (systemd) or the launcher and its
 -- arguments (relay). A tree without the boot reporter predates it: it is only
--- started.
+-- started. The root is a directory (the tree) or, for an AppImage, the file the
+-- update replaced, whose previous version is the <file>.old hard link.
 M.WATCH_SCRIPT = table.concat({
 	'mode=$1; root=$2; token=$3; log=$4; shift 4',
 	'unit=; [ "$mode" = systemd ] && { unit=$1; shift; }',
@@ -129,7 +130,9 @@ M.WATCH_SCRIPT = table.concat({
 	'	launched=$!',
 	'}',
 	'finish() { [ "$mode" = systemd ] && systemctl --user unset-environment ' .. 'ERGOPTI_UPDATER_BOOT_READY; rm -rf "${token%/ready}"; }',
-	'if [ ! -f "$root/linux/infra/updater_boot_ready.lua" ]; then',
+	-- A root that is a file is an AppImage: its squashfs cannot be probed, and every
+	-- AppImage release (the only ones an AppImage installs) carries the reporter.
+	'if [ -d "$root" ] && [ ! -f "$root/linux/infra/updater_boot_ready.lua" ]; then',
 	'	finish; [ "$mode" = systemd ] && exit 0; exec "$@"',
 	'fi',
 	'launched=',
@@ -164,7 +167,7 @@ M.WATCH_SCRIPT = table.concat({
 	'	done',
 	'fi',
 	'failed="$root.failed-$$"',
-	'if [ -e "$failed" ] || [ -L "$failed" ] || [ ! -d "$root.old" ] || ! mv -T -n "$root" "$failed" || [ -e "$root" ]; then',
+	'if [ -e "$failed" ] || [ -L "$failed" ] || [ ! -e "$root.old" ] || ! mv -T -n "$root" "$failed" || [ -e "$root" ]; then',
 	'	note "The updated daemon did not start ($failure) and could not be moved aside; the previous installation stays at $root.old."',
 	'	finish; [ "$mode" = systemd ] && exit 1; exec "$@"',
 	'fi',

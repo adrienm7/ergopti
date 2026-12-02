@@ -334,39 +334,13 @@ local function send_text_native(tx, text, prepared)
 	return true
 end
 
---- Delivers a replacement.
----
---- Keystrokes first, clipboard second, and nothing third. ydotool used to be the
---- third and was never a fallback for the case that reaches one: it assumes a US
---- layout, so a character the layout cannot type is exactly the character
---- ydotool gets wrong. It also cannot run under the grab, because `ydotool type`
---- needs a daemon this driver no longer talks to.
----
---- The clipboard is deliberately the rare path now. Before the layout was
---- resolved it would have carried every accented replacement; it now carries
---- only what no key on the user's keyboard can produce. That is a better thing
---- to be rare, because pasting is visible, races clipboard managers, and
---- destroys what the user had copied unless it is put back.
+--- Delivers one text through the clipboard: save, set, paste, restore.
 --- @param tx table Output transaction.
---- @param text string
---- @param is_private boolean|nil True when `text` is PII and must not be logged.
---- @param prepared table|nil Admitted ordinary replacement route; nil for other text phases.
---- @return boolean True when the whole payload was delivered.
-local function send_text(tx, text, is_private, prepared)
-	if prepared and prepared.clipboard_paste then
-		if not prepared.clipboard_paste(tx.channel()) then
-			-- A wire failure during the chord already marked the transaction; this
-			-- phase only names a paste the clipboard refused (another copy landed).
-			tx.fail("prepared clipboard paste refused", CLIPBOARD_PASTE_PHASE)
-			error(tx.error(), 0)
-		end
-		return true
-	end
-	if not prepared or prepared.native then
-		if send_text_native(tx, text, prepared) then return true end
-		if prepared then error("prepared native replacement is no longer available", 0) end
-	end
-
+--- @param text string Text to deliver.
+--- @param is_private boolean|nil True when the text must not be logged.
+--- @param prepared table|nil The prepared replacement, nil for an explicit paste.
+--- @return boolean True when the paste was issued.
+local function send_text_by_clipboard(tx, text, is_private, prepared)
 	-- Clipboard restores its saved bytes even when admission fails. Retain the
 	-- original refusal across its protected cleanup so healthy input is not
 	-- emergency-stopped merely because a destination changed during an I/O.
@@ -416,6 +390,42 @@ local function send_text(tx, text, is_private, prepared)
 	end
 	tx.fail("replacement could not be delivered", "replacement")
 	return false
+end
+
+--- Delivers a replacement.
+---
+--- Keystrokes first, clipboard second, and nothing third. ydotool used to be the
+--- third and was never a fallback for the case that reaches one: it assumes a US
+--- layout, so a character the layout cannot type is exactly the character
+--- ydotool gets wrong. It also cannot run under the grab, because `ydotool type`
+--- needs a daemon this driver no longer talks to.
+---
+--- The clipboard is deliberately the rare path now. Before the layout was
+--- resolved it would have carried every accented replacement; it now carries
+--- only what no key on the user's keyboard can produce. That is a better thing
+--- to be rare, because pasting is visible, races clipboard managers, and
+--- destroys what the user had copied unless it is put back.
+--- @param tx table Output transaction.
+--- @param text string
+--- @param is_private boolean|nil True when `text` is PII and must not be logged.
+--- @param prepared table|nil Admitted ordinary replacement route; nil for other text phases.
+--- @return boolean True when the whole payload was delivered.
+local function send_text(tx, text, is_private, prepared)
+	if prepared and prepared.clipboard_paste then
+		if not prepared.clipboard_paste(tx.channel()) then
+			-- A wire failure during the chord already marked the transaction; this
+			-- phase only names a paste the clipboard refused (another copy landed).
+			tx.fail("prepared clipboard paste refused", CLIPBOARD_PASTE_PHASE)
+			error(tx.error(), 0)
+		end
+		return true
+	end
+	if not prepared or prepared.native then
+		if send_text_native(tx, text, prepared) then return true end
+		if prepared then error("prepared native replacement is no longer available", 0) end
+	end
+
+	return send_text_by_clipboard(tx, text, is_private, prepared)
 end
 
 --- Replays one non-consumed terminator after a replacement.
@@ -1361,6 +1371,84 @@ function M.prepare_selected(text, publication)
 		end,
 		settle = function() sleep_ms(INTER_PHASE_DELAY_MS) end,
 	})
+end
+
+--- Runs one segment of a hotstring output template as a single output
+--- transaction: erases the trigger (first segment only), then performs the
+--- atoms in order. Text goes through the normal replacement route (keys, or the
+--- clipboard for a character no key produces), a chord presses its modifiers
+--- and key on the live layout, a paste goes through the clipboard with its
+--- restore, and a cursor step presses Left once per user-perceived character.
+--- The text of an atom is never logged: only counts and kinds.
+--- @param backspace_count integer Characters to erase before the first atom.
+--- @param atoms table Ordered { text = s } | { paste = s } | { chord = { mods, key } } |
+---   { left = n } | { terminator = s }.
+--- @param publication table|nil Retained destination admission of the expansion.
+--- @return table result { ok, error, cleanup_ok }.
+function M.inject_template(backspace_count, atoms, publication)
+	if type(backspace_count) ~= "number" or type(atoms) ~= "table" then
+		Logger.error(LOG, "inject_template(): invalid arguments — bc is %s, atoms is %s.",
+			type(backspace_count), type(atoms))
+		return { ok = false, error = "invalid arguments", cleanup_ok = true }
+	end
+	local values = {}
+	for _, atom in ipairs(atoms) do
+		if atom.text then values[#values + 1] = atom.text end
+	end
+	local owner = capture_replacement_owner()
+	retire_clipboard()
+	Logger.trace(LOG, "inject_template(): bc=%d, %d atom(s)…", backspace_count, #atoms)
+	local checked, prepared, fields = pcall(prepare_fields, values, owner, publication)
+	if not checked then
+		Logger.error(LOG, "Cannot prepare a template output before erasure (content withheld).")
+		return { ok = false, error = private_failure(prepared, true), failed_phase = "replacement preflight", cleanup_ok = true }
+	end
+
+	local result = run_transaction("inject_template()", function(tx)
+		if backspace_count > 0 then
+			local paced = erase_paced()
+			send_backspaces(tx, backspace_count, paced)
+			erase_pause(paced)
+		end
+		require_publication(publication, false)
+		local field = 0
+		for _, atom in ipairs(atoms) do
+			if atom.text then
+				field = field + 1
+				prepared.activate(field)
+				if not send_text(tx, atom.text, true, fields[field]) then error(tx.error(), 0) end
+				fields[field].delivered = true
+			elseif atom.paste then
+				require_publication(publication, false)
+				if not send_text_by_clipboard(tx, atom.paste, true, nil) then error(tx.error(), 0) end
+			elseif atom.chord then
+				for _, code in ipairs(atom.chord.mods) do must_emit(tx, code, EVDEV_VALUE_DOWN, "template modifier down") end
+				must_emit(tx, atom.chord.key, EVDEV_VALUE_DOWN, "template key down")
+				must_emit(tx, atom.chord.key, EVDEV_VALUE_UP, "template key up")
+				for index = #atom.chord.mods, 1, -1 do
+					must_emit(tx, atom.chord.mods[index], EVDEV_VALUE_UP, "template modifier up")
+				end
+				-- What a shortcut does is asynchronous in most toolkits: the next
+				-- atom could otherwise land before it took effect.
+				sleep_ms(INTER_PHASE_DELAY_MS)
+			elseif atom.left then
+				for _ = 1, atom.left do
+					must_emit(tx, KEY_LEFT, EVDEV_VALUE_DOWN, "template cursor left down")
+					must_emit(tx, KEY_LEFT, EVDEV_VALUE_UP, "template cursor left up")
+				end
+				sleep_ms(INTER_PHASE_DELAY_MS)
+			elseif atom.terminator then
+				require_publication(publication, false)
+				send_terminator(tx, atom.terminator)
+			end
+		end
+	end, publication, prepared, nil, true)
+
+	if result.ok then
+		Logger.done(LOG, "inject_template(): done (bc=%d).", backspace_count)
+		notify_output(table.concat(values), true)
+	end
+	return result
 end
 
 return M

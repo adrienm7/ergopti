@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
 	"audited_sha": "830b0a0ac9b81c7fcbf6418b07a0ed2a381e7203",
-	"reviewed_at": "2026-11-07",
+	"reviewed_at": "2026-12-01",
 	"owners": [
 		{
 			"id": "windows-repeat",
@@ -29,21 +29,21 @@
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "8ca34c8f6b4a5e22cd6ee6620e7b48eeb7272b44a38aa22640eb03240cf18dcc"
+			"sha256": "21bcdb1d9a7ccf3ac795719f172ae9238b469517eb1ccd50e4c952a11f656331"
 		},
 		{
 			"id": "macos-control",
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "30c5114fcee27a99bfefd0e9636e95bb3b68285c05999c31c96b66a9549e03d1"
+			"sha256": "12640c9181199eea60a39480bc310222734ee22f75b15ef3b6582ea1f806e567"
 		},
 		{
 			"id": "macos-undo",
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "8ca34c8f6b4a5e22cd6ee6620e7b48eeb7272b44a38aa22640eb03240cf18dcc"
+			"sha256": "21bcdb1d9a7ccf3ac795719f172ae9238b469517eb1ccd50e4c952a11f656331"
 		},
 		{
 			"id": "linux-repeat",
@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "static/ergopti_plus/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "6ca856547ecb12704510a91d5f22edc58d290a09a73331c359ce631900e1571f"
+			"sha256": "7fef9b2e787645f58d58be35b81cf40824410b10731da93a457c877b7e94e562"
 		},
 		{
 			"id": "windows-dead-legacy",
@@ -78,7 +78,7 @@
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "30c5114fcee27a99bfefd0e9636e95bb3b68285c05999c31c96b66a9549e03d1"
+			"sha256": "12640c9181199eea60a39480bc310222734ee22f75b15ef3b6582ea1f806e567"
 		},
 		{
 			"id": "linux-dead-capture",

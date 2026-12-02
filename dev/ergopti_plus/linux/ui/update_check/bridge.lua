@@ -97,7 +97,8 @@ function M.download_offered(updater, release, ctx)
 	-- downloading a release the updater will then refuse to install only ends in
 	-- an ERROR.
 	local kind = type(updater.installation_kind) == "function" and updater.installation_kind() or nil
-	if require("modules.updater.install_origin").update_blocked_key(kind) then
+	local refusal = type(updater.installation_refusal) == "function" and updater.installation_refusal() or nil
+	if require("modules.updater.install_origin").update_blocked_key(kind, refusal) then
 		Logger.info(LOG, "Update refused: this %s installation is updated by its own updater.", tostring(kind))
 		return false
 	end

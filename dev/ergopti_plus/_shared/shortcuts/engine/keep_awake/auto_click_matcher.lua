@@ -16,8 +16,9 @@
 ---    position in row-major order (smallest y, then smallest x).
 --- 2. Multi-scale: a button captured on a Retina or HiDPI screen is twice the
 ---    size of the same button on a 1x screen, so each template is also tried
----    at half and double size (power-of-two factors only: a box average halves,
----    a pixel copy doubles, both exact in integers).
+---    at half and double size, and at 1.25 and 1.5 for the 125 % and 150 %
+---    display scales (power-of-two factors, 5/4 and 3/2 only: every resize is a
+---    rounded mean of exact integer sums).
 --- 3. Coarse to fine: the template is halved while it stays large enough to
 ---    carry detail, the window is halved as often at every pixel phase (so the
 ---    halved template lines up exactly with one of them wherever the button
@@ -128,17 +129,120 @@ function M.double(image)
 	return { width = w, height = sh * 2, pixels = pixels }
 end
 
---- Resizes an image by a power-of-two factor.
+--- The two fractional factors of the fixed fallback list: 1.25 is 5/4 and 1.5
+--- is 3/2 (a 125 % or 150 % screen against a 100 % one).
+local FRACTIONS = { [1.25] = { 5, 4 }, [1.5] = { 3, 2 } }
+
+--- Resizes an image by the ratio p/q: the output is floor(w * p / q) by
+--- floor(h * p / q) and each pixel is the rounded mean of the q x q cells of
+--- the image enlarged p times by pixel copy (integer sum plus floor(q * q / 2),
+--- floor-divided by q * q). For p = 1, q = 2 it is the 2x2 box average of
+--- halve, and for p = 2, q = 1 the pixel copy of double, byte for byte.
 --- @param image table
---- @param factor number 0.5, 1 or 2 (any power of two).
+--- @param p integer Numerator of the factor.
+--- @param q integer Denominator of the factor.
 --- @return table image
-function M.scale(image, factor)
+function M.resize(image, p, q)
+	local sw, src = image.width, image.pixels
+	local w = math.floor(image.width * p / q)
+	local h = math.floor(image.height * p / q)
+	assert(w >= 1 and h >= 1, "an image this small cannot be resized")
+	local area, half = q * q, math.floor(q * q / 2)
+	local pixels, n = {}, 0
+	for y = 0, h - 1 do
+		for x = 0, w - 1 do
+			local total = 0
+			for j = 0, q - 1 do
+				local row = math.floor((y * q + j) / p) * sw + 1
+				for i = 0, q - 1 do
+					total = total + src[row + math.floor((x * q + i) / p)]
+				end
+			end
+			n = n + 1
+			pixels[n] = math.floor((total + half) / area)
+		end
+	end
+	return { width = w, height = h, pixels = pixels }
+end
+
+--- Whether a factor is a power of two (0.25, 0.5, 1, 2, 4, ...).
+local function power_of_two(factor)
+	local f = factor
+	while f > 1 do f = f / 2 end
+	while f < 1 do f = f * 2 end
+	return f == 1
+end
+
+--- A display scale in whole percent, or nil when it is not a multiple of 1 %
+--- (a float written by hand or read from a system file keeps a rounding error
+--- below 1e-6, so the comparison is exact in integers).
+local function percent_of(scale)
+	if type(scale) ~= "number" or scale ~= scale or scale <= 0 or scale > 1000 then return nil end
+	local percent = math.floor(scale * 100 + 0.5)
+	if math.abs(scale * 100 - percent) > 1e-6 then return nil end
+	return percent
+end
+
+local function gcd(a, b)
+	while b ~= 0 do a, b = b, a % b end
+	return a
+end
+
+--- The exact resize ratio that turns an image captured at one display scale
+--- into its size at another: display / capture, as a reduced fraction p/q.
+--- Both scales must be known display scales (the `display_scales` registry of
+--- auto_click_defaults.json), so every ratio is one of the finitely many the
+--- integer resize rule is pinned for; any other scale is refused and the
+--- caller falls back to the fixed factors.
+--- @param capture_scale number The display scale in effect when the image was captured.
+--- @param display_scale number The display scale of the screen it is matched on.
+--- @param known table The known display scales.
+--- @return integer|nil p, integer|string q The fraction, or nil and "scale_unknown" when a scale is not known.
+function M.ratio(capture_scale, display_scale, known)
+	local capture, display = percent_of(capture_scale), percent_of(display_scale)
+	local hit_capture, hit_display = false, false
+	for _, scale in ipairs(known or {}) do
+		local percent = percent_of(scale)
+		hit_capture = hit_capture or percent == capture
+		hit_display = hit_display or percent == display
+	end
+	if not (capture and display and hit_capture and hit_display) then return nil, "scale_unknown" end
+	local divisor = gcd(display, capture)
+	return math.floor(display / divisor), math.floor(capture / divisor)
+end
+
+--- The fraction p/q of a factor that is the ratio of two known display scales
+--- (1.2 is 6/5, 1.75 is 7/4, 0.8333 is 5/6).
+--- @param factor number
+--- @param known table|nil The known display scales.
+--- @return table|nil fraction { p, q }
+local function fraction_of(factor, known)
+	for _, capture in ipairs(known or {}) do
+		for _, display in ipairs(known) do
+			local p, q = M.ratio(capture, display, known)
+			if p ~= q and math.abs(factor * q - p) < 1e-9 then return { p, q } end
+		end
+	end
+	return nil
+end
+
+--- Resizes an image by a supported factor: a power of two (a box average
+--- halves, a pixel copy doubles), 1.25, 1.5, or the ratio of two known display
+--- scales. Any other factor is refused.
+--- @param image table
+--- @param factor number 0.5, 1, 2 (any power of two), 1.25, 1.5 or a ratio of known display scales.
+--- @param known table|nil The known display scales (auto_click_defaults.json display_scales).
+--- @return table image
+function M.scale(image, factor, known)
 	assert(type(factor) == "number" and factor > 0, "a scale factor must be a positive number")
+	local fraction = FRACTIONS[factor]
+	if not fraction and not power_of_two(factor) then fraction = fraction_of(factor, known) end
+	if fraction then return M.resize(image, fraction[1], fraction[2]) end
+	assert(power_of_two(factor), "a scale factor must be a power of two or a ratio of known display scales")
 	local out = image
 	local f = factor
 	while f > 1 do out = M.double(out); f = f / 2 end
 	while f < 1 do out = M.halve(out); f = f * 2 end
-	assert(f == 1, "a scale factor must be a power of two")
 	return out
 end
 
@@ -246,7 +350,8 @@ end
 --- @param template table Grayscale library image.
 --- @param options table {
 ---   threshold         number  least score of a match, 0 to 1;
----   scales            table   power-of-two factors tried on the template, in order;
+---   scales            table   factors tried on the template, in order
+---                     (powers of two, 1.25, 1.5);
 ---   coarse_min_px     integer least side of the halved template in the coarse pass;
 ---   coarse_margin     number  how far under the threshold a coarse candidate may score;
 ---   coarse_candidates integer most coarse candidates refined at full size }
@@ -268,8 +373,23 @@ function M.find(image, template, options)
 	-- The window's sums and halvings serve every scale of the template.
 	local cache = { variants = {} }
 	local best, uniform = nil, false
-	for _, factor in ipairs(options.scales) do
-		local scaled_ok, scaled = pcall(M.scale, template, factor)
+	-- A template whose capture scale is known is tried at its one exact ratio
+	-- (most ticks find nothing, so the five fixed factors would cost five
+	-- passes on every miss); an unknown one at each fixed factor, best score wins.
+	local attempts = {}
+	if options.capture_scale ~= nil and options.display_scale ~= nil then
+		local p, q = M.ratio(options.capture_scale, options.display_scale, options.display_scales)
+		if p then attempts[1] = { factor = p / q, p = p, q = q } end
+	end
+	if #attempts == 0 then
+		for _, factor in ipairs(options.scales) do attempts[#attempts + 1] = { factor = factor } end
+	end
+	for _, attempt in ipairs(attempts) do
+		local scaled_ok, scaled = pcall(function()
+			if not attempt.p then return M.scale(template, attempt.factor, options.display_scales) end
+			if attempt.p == attempt.q then return template end
+			return M.resize(template, attempt.p, attempt.q)
+		end)
 		if scaled_ok and scaled.width <= image.width and scaled.height <= image.height then
 			local prepared, reason = prepare(scaled)
 			if not prepared then
@@ -277,7 +397,7 @@ function M.find(image, template, options)
 			else
 				local match = M.find_at_scale(image, prepared, threshold, options, cache)
 				if match and (not best or match.score > best.score) then
-					match.scale = factor
+					match.scale = attempt.factor
 					best = match
 				end
 			end

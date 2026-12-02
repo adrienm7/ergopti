@@ -49,7 +49,8 @@ body {
 	--cmd-hover-bg: var(--theme-grey-f1f1f1);
 	--chip-bd: rgba(26, 75, 191, 0.22);
 	--row-hover: var(--theme-hue-f5f8ff);
-	--warning: var(--theme-orange);
+	/* Warning text: the bright orange is 2:1 on white; the deep one keeps 7:1 (WCAG 1.4.6). */
+	--warning-text: var(--theme-hue-5c3800);
 	--warning-bg: var(--theme-hue-fff8ee);
 }
 
@@ -68,7 +69,7 @@ body {
 		--cmd-hover-bg: var(--theme-grey-131313);
 		--chip-bd: rgba(147, 184, 248, 0.28);
 		--row-hover: var(--theme-hue-333335);
-		--warning: var(--theme-orange-dark);
+		--warning-text: var(--theme-orange-dark);
 		--warning-bg: var(--theme-hue-2a2000);
 	}
 }
@@ -761,7 +762,7 @@ body {
 /* A warning heads the confirmation and names it. */
 .modal .confirm-title {
 	align-items: center;
-	color: var(--warning);
+	color: var(--warning-text);
 	display: flex;
 	font-size: 15px;
 	gap: 8px;
@@ -962,7 +963,7 @@ body {
 	background: var(--warning-bg);
 	border: 1px solid rgba(255, 149, 0, 0.25);
 	border-radius: 6px;
-	color: var(--warning);
+	color: var(--warning-text);
 	display: none;
 	font-size: 11px;
 	gap: 5px;
@@ -1293,4 +1294,193 @@ details.cmd-help[open] summary::before {
 
 #save-toast.show {
 	opacity: 1;
+}
+
+/* ================================ */
+/* ================================ */
+/* ======= 11/ Output Templates === */
+/* ================================ */
+/* ================================ */
+
+details.tpl-panel {
+	background: var(--tag-bg);
+	border-radius: 7px;
+	margin-bottom: 10px;
+	padding: 7px 10px;
+}
+
+details.tpl-panel summary {
+	align-items: center;
+	color: var(--text);
+	cursor: pointer;
+	display: flex;
+	font-size: 11.5px;
+	font-weight: 500;
+	gap: 4px;
+	list-style: none;
+	min-height: 44px;
+}
+
+details.tpl-panel summary::-webkit-details-marker {
+	display: none;
+}
+
+details.tpl-panel summary::before {
+	content: '›';
+	transition: transform 0.15s;
+}
+
+details.tpl-panel[open] summary::before {
+	transform: rotate(90deg);
+}
+
+details.tpl-panel.tpl-disabled {
+	opacity: 0.55;
+}
+
+details.tpl-panel.tpl-disabled summary {
+	cursor: not-allowed;
+}
+
+.tpl-pending {
+	margin: 0 0 6px;
+}
+
+.tpl-body {
+	color: var(--text);
+	display: grid;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.tpl-title {
+	font-size: 12px;
+	font-weight: 600;
+	margin: 0;
+}
+
+.tpl-intro,
+.tpl-count {
+	color: var(--hint);
+	font-size: 11px;
+	margin: 0;
+}
+
+.tpl-search input {
+	box-sizing: border-box;
+	min-height: 32px;
+	width: 100%;
+}
+
+.tpl-groups {
+	display: grid;
+	gap: 10px;
+	list-style: none;
+	margin: 0;
+	max-height: 260px;
+	overflow-y: auto;
+	padding: 0;
+}
+
+.tpl-family {
+	color: var(--text);
+	font-size: 11px;
+	font-weight: 600;
+	margin: 0 0 4px;
+}
+
+.tpl-list,
+.tpl-tokens {
+	display: grid;
+	gap: 4px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.tpl-item,
+.tpl-token {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	color: var(--text);
+	cursor: pointer;
+	display: grid;
+	font: inherit;
+	font-size: 11px;
+	gap: 2px;
+	min-height: 44px;
+	padding: 5px 8px;
+	text-align: start;
+	width: 100%;
+}
+
+.tpl-item:hover,
+.tpl-token:hover {
+	background: var(--tag-on);
+	color: var(--tag-on-c);
+}
+
+.tpl-item.tpl-off {
+	border-style: dashed;
+	color: var(--hint);
+	cursor: not-allowed;
+}
+
+.tpl-syntax {
+	font-family: monospace;
+	font-weight: 600;
+}
+
+.tpl-help {
+	color: inherit;
+}
+
+.tpl-sample,
+.tpl-avail {
+	color: var(--hint);
+	font-size: 10.5px;
+	overflow-wrap: anywhere;
+}
+
+.tpl-helper {
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 6px 8px;
+}
+
+.tpl-helper > p,
+.tpl-helper > ul {
+	flex: 1 1 100%;
+	margin: 0;
+}
+
+.tpl-helper legend {
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.tpl-tokens {
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.tpl-chord-out {
+	align-self: center;
+	font-family: monospace;
+	font-size: 11px;
+}
+
+.tpl-preview {
+	background: var(--tag-bg);
+	border-radius: 6px;
+	color: var(--text);
+	font-size: 11px;
+	margin: 6px 0 0;
+	overflow-wrap: anywhere;
+	padding: 5px 8px;
+	white-space: pre-wrap;
 }

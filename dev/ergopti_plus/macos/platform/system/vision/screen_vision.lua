@@ -36,6 +36,7 @@ local LauncherHelper = require("platform.remap.lease_helper")
 local TextTarget = require("shortcuts.engine.keep_awake.text_target")
 local Paths = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")
+local Dir = require("core.fs.engine.dir")
 
 local LOG = "platform.system.vision.screen_vision"
 local WORKER_FLAG = "--screen-vision"
@@ -43,6 +44,7 @@ local WORKER_FLAG = "--screen-vision"
 local _initialized = false
 local _cache_dir = nil
 local _capture_counter = 0
+local _kept_captures = {}
 local _availability = nil
 local _runner = nil
 
@@ -120,6 +122,35 @@ local function capture_path()
 	return string.format("%s/capture-%d-%d.png", _cache_dir, os.time(), _capture_counter)
 end
 
+--- Deletes the captures an earlier run left in the cache folder. A capture is
+--- read within the few requests that follow it, so none survives a restart;
+--- without this sweep every session's captures stayed on disk for good
+--- (issue #112, the same leak as on Windows).
+--- @param dir string The private cache folder.
+local function sweep_stale_captures(dir)
+	local removed = 0
+	for _, name in ipairs(Dir.entries(dir)) do
+		if name:match("^capture%-%d+%-%d+%.png$") and FileSystem.delete(dir .. "/" .. name) then
+			removed = removed + 1
+		end
+	end
+	if removed > 0 then
+		Logger.info(LOG, "Removed %d stale capture(s) left by earlier runs.", removed)
+	end
+end
+
+--- Records a finished capture and deletes the ones past the retention window,
+--- oldest first. Only captures the service itself took are tracked: a path
+--- handed out by new_capture_path belongs to its caller.
+--- @param path string The capture just taken.
+local function retain_capture(path)
+	_kept_captures[#_kept_captures + 1] = path
+	local keep = Timings.count("screen_vision", "capture_keep_requests")
+	while #_kept_captures > keep do
+		FileSystem.delete(table.remove(_kept_captures, 1))
+	end
+end
+
 --- Builds an image from a worker answer.
 local function image_of(answer, source)
 	return { width = answer.width, height = answer.height, scale = answer.scale, frame = answer.frame,
@@ -147,6 +178,7 @@ function M.init(options)
 	_runner = options.runner
 	assert(require("settings.engine.paths").ensure_dir(_cache_dir .. "/"),
 		"the screen vision cache folder cannot be created")
+	sweep_stale_captures(_cache_dir)
 	local raw = FileSystem.read(Paths.shared("core/text/data/text_fold.json"))
 	local fold = type(raw) == "string" and Json.decode(raw) or nil
 	TextTarget.set_fold(assert(fold, "text_fold.json is not valid JSON").fold)
@@ -158,6 +190,8 @@ end
 --- Stops the service; init() may run again.
 function M.stop()
 	if not _initialized then return end
+	for _, path in ipairs(_kept_captures) do FileSystem.delete(path) end
+	_kept_captures = {}
 	_initialized, _cache_dir, _runner, _availability = false, nil, nil, nil
 	Logger.info(LOG, "Screen vision service stopped.")
 end
@@ -216,6 +250,7 @@ function M.capture_window(window, callback)
 	local path = capture_path()
 	run_worker({ op = "capture", window_id = window, out_path = path }, function(answer, reason)
 		if not answer then callback(nil, reason); return end
+		retain_capture(path)
 		callback(image_of(answer, path))
 	end)
 end
@@ -228,6 +263,7 @@ function M.capture_region(rect, callback)
 	local path = capture_path()
 	run_worker({ op = "capture", rect = rect, out_path = path }, function(answer, reason)
 		if not answer then callback(nil, reason); return end
+		retain_capture(path)
 		callback(image_of(answer, path))
 	end)
 end

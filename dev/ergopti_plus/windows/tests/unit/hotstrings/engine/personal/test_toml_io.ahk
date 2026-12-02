@@ -125,6 +125,7 @@ Test("personal-toml-cache-race: writer evicts every derived reader cache",
 #Include test_toml_metadata_transactions.ahk
 #Include test_toml_live_transactions.ahk
 #Include test_toml_preservation.ahk
+#Include test_toml_template_entry.ahk
 #Include test_toml_raw_decode.ahk
 
 #Include test_toml_reader_publication.ahk

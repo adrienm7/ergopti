@@ -1,5 +1,5 @@
 {
-	"_comment": "Edits of the anti-sleep presets document (_shared/shortcuts/engine/keep_awake/presets.lua and its Windows twin), each vector starting from the starters of _shared/shortcuts/data/keep_awake_presets.json. steps call one edit (op and its args); ok and reason pin its answer; expect_active and expect_ids pin the document after the steps. plan vectors pin what one OS runs for a starter. load vectors start from a saved document instead: expect_names pins each preset's name or name_key after the load.",
+	"_comment": "Edits of the anti-sleep presets document (_shared/shortcuts/engine/keep_awake/presets.lua and its Windows twin), each vector starting from the starters of _shared/shortcuts/data/keep_awake_presets.json. steps call one edit (op and its args); ok and reason pin its answer; expect_active and expect_ids pin the document after the steps. plan vectors pin what one OS runs for a starter. plan_images vectors set the images of a starter preset and pin the templates of its plan (an image carries its capture_scale, the display scale factor it was captured at, into its template; an image without one has an unknown capture scale and none is listed), the Lua replays only. load vectors start from a saved document instead: expect_names pins each preset's name or name_key after the load.",
 	"edits": [
 		{
 			"id": "starters_are_the_first_document",
@@ -172,6 +172,100 @@
 					"args": ["simple", "allow"],
 					"ok": false,
 					"reason": "target_unknown"
+				}
+			],
+			"expect_active": "simple",
+			"expect_ids": ["simple", "vscode"]
+		},
+		{
+			"id": "capture_scale_is_validated",
+			"steps": [
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "cap125",
+							"file": "cap125.png",
+							"capture_scale": 1.25,
+							"enabled": true
+						}
+					],
+					"ok": true
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "cap100",
+							"file": "cap100.png",
+							"capture_scale": 1,
+							"enabled": true
+						}
+					],
+					"ok": true
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "unlisted",
+							"file": "unlisted.png",
+							"capture_scale": 1.33,
+							"enabled": true
+						}
+					],
+					"ok": true
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "zero",
+							"file": "zero.png",
+							"capture_scale": 0,
+							"enabled": true
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_targets"
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "negative",
+							"file": "negative.png",
+							"capture_scale": -1.5,
+							"enabled": true
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_targets"
+				},
+				{
+					"op": "put_target",
+					"args": [
+						"simple",
+						"images",
+						{
+							"id": "text",
+							"file": "text.png",
+							"capture_scale": "1.25",
+							"enabled": true
+						}
+					],
+					"ok": false,
+					"reason": "preset_invalid_targets"
 				}
 			],
 			"expect_active": "simple",
@@ -363,6 +457,54 @@
 				{
 					"id": "mine",
 					"name": "Mon préréglage"
+				}
+			]
+		}
+	],
+	"plan_images": [
+		{
+			"id": "capture_scale_reaches_the_template",
+			"preset": "simple",
+			"os": "linux",
+			"images_dir": "/lib",
+			"separator": "/",
+			"images": [
+				{
+					"id": "a",
+					"file": "a.png",
+					"capture_scale": 1.25,
+					"enabled": true
+				},
+				{
+					"id": "b",
+					"file": "b.png",
+					"enabled": true
+				},
+				{
+					"id": "c",
+					"file": "c.png",
+					"capture_scale": 2,
+					"enabled": false
+				},
+				{
+					"id": "d",
+					"file": "d.png",
+					"threshold": 0.8,
+					"capture_scale": 1.5,
+					"enabled": true
+				}
+			],
+			"expect": [
+				{
+					"id": "a",
+					"capture_scale": 1.25
+				},
+				{
+					"id": "b"
+				},
+				{
+					"id": "d",
+					"capture_scale": 1.5
 				}
 			]
 		}

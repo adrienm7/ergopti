@@ -68,8 +68,10 @@ end
 ---   os_name = "macos"|"windows"|"linux", separator = "/",
 ---   push = function(fn_name, payload): calls window[fn_name](payload) in the page,
 ---   translate = function(key) -> string,
----   capture_region = function(callback(path|nil, reason)): a PNG of a region the user draws,
----   convert_image = function(callback(path|nil, reason)): a PNG of an image file the user picks,
+---   capture_region = function(callback(path|nil, reason, capture_scale|nil)): a PNG of a region the user
+---     draws and the display scale factor in effect then (nil when the driver cannot read it),
+---   convert_image = function(callback(path|nil, reason)): a PNG of an image file the user picks
+---     (its capture scale is unknown),
 ---   save_path = function(default_name) -> string|nil, open_path = function() -> string|nil (a preset file),
 ---   read_file = function(path) -> string|nil, write_file = function(path, bytes) -> boolean,
 ---   remove_file = function(path),
@@ -138,7 +140,7 @@ function M.new(ports)
 	end
 
 	-- Keeps a PNG as a new image target of a preset.
-	local function keep_image(preset_id, path, base)
+	local function keep_image(preset_id, path, base, capture_scale)
 		local bytes = ports.read_file(path)
 		ports.remove_file(path)
 		if type(bytes) ~= "string" or bytes:sub(1, 8) ~= PNG_SIGNATURE then
@@ -159,20 +161,23 @@ function M.new(ports)
 			Logger.error(LOG, "The library image could not be written.")
 			return ports.push("onImage", { ok = false, reason = "presets_write_failed" })
 		end
-		local ok, reason = library.edit("put_target", preset_id, "images", { id = id, file = id .. ".png", enabled = true })
-		Logger.info(LOG, "Library image %s added to preset %s.", id, preset_id)
+		local ok, reason = library.edit("put_target", preset_id, "images",
+			{ id = id, file = id .. ".png", enabled = true, capture_scale = capture_scale })
+		Logger.info(LOG, "Library image %s added to preset %s (capture scale %s).", id, preset_id,
+			capture_scale and tostring(capture_scale) or "unknown")
 		ports.push("onImage", { ok = ok == true, reason = reason, id = id })
 		push_doc()
 	end
 
 	local function add_image(preset_id, source)
 		local run = source == "capture" and ports.capture_region or ports.convert_image
-		run(function(path, reason)
+		run(function(path, reason, capture_scale)
 			if not path then
 				if reason ~= "cancelled" then Logger.warn(LOG, "No library image: reason=%s.", tostring(reason)) end
 				return ports.push("onImage", { ok = false, reason = reason or "import_failed" })
 			end
-			keep_image(preset_id, path, source == "capture" and "button" or "image")
+			keep_image(preset_id, path, source == "capture" and "button" or "image",
+				source == "capture" and capture_scale or nil)
 		end)
 	end
 

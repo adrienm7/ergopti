@@ -21,8 +21,13 @@
 --- 3. The last preset cannot be deleted, and deleting the active one makes the
 ---    first remaining preset active, so Ctrl+M always has a preset to run.
 --- 4. plan() is the one place a preset becomes what a driver runs: the allowed
----    apps of its OS, its enabled image targets with their file paths and
----    thresholds, its enabled text targets.
+---    apps of its OS, its enabled image targets with their file paths,
+---    thresholds and capture scales, its enabled text targets.
+--- 5. An image may record `capture_scale`, the display scale factor in effect
+---    when it was captured (1, 1.25, 1.5...), so the matcher resizes it by the
+---    exact ratio to the screen's own scale; an image without it (every older
+---    one, every imported file) has an unknown capture scale and is matched at
+---    the fixed fallback factors.
 ---
 --- Pinned by _shared/tests/corpus/keep_awake/keep_awake_presets_vectors.json.
 --- ==============================================================================
@@ -50,6 +55,16 @@ local function valid_id(id)
 	return type(id) == "string" and id:match("^[%w_%-]+$") ~= nil and #id <= 64
 end
 
+--- Whether a value is a display scale factor an image can record: a finite
+--- number above 0 (1, 1.25, 1.5, 1.75, 2, 2.5, 3...). Which scales the matcher
+--- resizes between is auto_click_defaults.json's display_scales; a scale
+--- outside them is stored but matched like an unknown one.
+--- @param scale any
+--- @return boolean
+function M.valid_capture_scale(scale)
+	return type(scale) == "number" and scale == scale and scale > 0 and scale < math.huge
+end
+
 --- Why a preset is invalid, or nil when it is valid.
 --- @param preset table
 --- @return string|nil reason
@@ -73,7 +88,8 @@ function M.invalid(preset)
 		if not valid_id(image.id) or seen[image.id] or type(image.file) ~= "string"
 			or not image.file:match("^[%w_%-]+%.png$") or type(image.enabled) ~= "boolean"
 			or (image.threshold ~= nil and (type(image.threshold) ~= "number" or image.threshold <= 0
-				or image.threshold > 1)) then
+				or image.threshold > 1))
+			or (image.capture_scale ~= nil and not M.valid_capture_scale(image.capture_scale)) then
 			return "preset_invalid_targets"
 		end
 		seen[image.id] = true
@@ -236,7 +252,7 @@ end
 
 --- Adds or replaces a target of a preset.
 --- @param kind string "images" or "texts".
---- @param target table The image { id, file, threshold, enabled } or text { id, variants, max_distance, enabled }.
+--- @param target table The image { id, file, threshold, capture_scale, enabled } or text { id, variants, max_distance, enabled }.
 --- @return boolean ok, string|nil reason
 function M.put_target(doc, id, kind, target)
 	local preset = M.get(doc, id)
@@ -285,7 +301,8 @@ end
 --- @param images_dir string The library's image folder, without trailing separator.
 --- @param separator string The OS path separator.
 --- @param defaults table auto_click_defaults.json (threshold).
---- @return table plan { keep_awake, auto_click, allowed_apps, templates, text_targets }
+--- @return table plan { keep_awake, auto_click, allowed_apps, templates, text_targets }, a template
+---   being { id, path, threshold, capture_scale|nil }.
 function M.plan(preset, os_name, images_dir, separator, defaults)
 	assert(M.invalid(preset) == nil, "a plan needs a valid preset")
 	assert(preset.allowed_apps[os_name], "unknown OS " .. tostring(os_name))
@@ -293,7 +310,7 @@ function M.plan(preset, os_name, images_dir, separator, defaults)
 	for _, image in ipairs(preset.images) do
 		if image.enabled then
 			templates[#templates + 1] = { id = image.id, path = images_dir .. separator .. image.file,
-				threshold = image.threshold or defaults.threshold }
+				threshold = image.threshold or defaults.threshold, capture_scale = image.capture_scale }
 		end
 	end
 	for _, text in ipairs(preset.texts) do

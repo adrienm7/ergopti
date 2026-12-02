@@ -425,6 +425,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include core/fs/adapters/storage.ahk
 #Include core/process/adapters/lifecycle.ahk
 #Include platform/input/key_state.ahk
+#Include platform/input/keyboard_hook_guard.ahk
 #Include adapters/keyboard_layout_switch.ahk
 #Include apps/adapters/launcher.ahk
 #Include core/network/adapters/info.ahk
@@ -1424,7 +1425,9 @@ BootProfile_Mark("Metrics/keystats started")
 #Include diagnostics/ui/field_check/field_report.ahk
 #Include core/network/proxy_override.ahk
 #Include hotstrings/ui/personal_info_editor/init.ahk
-#Include ui/physical_shortcuts/init.ahk
+; The physical slots a user saved in config.toml, and their delivery. The editor window is removed.
+#Include modules/shortcuts/physical_slots.ahk
+#Include modules/shortcuts/physical_delivery.ahk
 
 #Include infra/suppressive_inputhook_ownership.ahk
 
@@ -1824,3 +1827,5 @@ AltGrFamilyStartFollowing()
 SetTimer(CheckKeyboardLayoutChange, _LAYOUT_POLL_INTERVAL_MS)
 ; The poll stays the backstop; the watch captures a registry change at once.
 LayoutRegistryWatch_Start(CheckKeyboardLayoutChange)
+; Windows removes a slow low-level hook in silence: reinstall it while idle.
+KeyboardHookGuard_Start()

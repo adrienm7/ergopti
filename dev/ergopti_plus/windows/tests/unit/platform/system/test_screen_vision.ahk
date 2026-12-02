@@ -130,3 +130,55 @@ _TSV_PollRunsOnlyWhileACallWaits() {
 }
 Test("screen vision: the queue is polled only while a call waits (screen-vision-idle-poll)",
 	_TSV_PollRunsOnlyWhileACallWaits)
+
+; Every capture of a session stayed in the queue, and the queue folder itself
+; outlived the driver: a long anti-sleep workflow left 314,702 files (16.2 GB)
+; under %LOCALAPPDATA%\Ergopti (issue #112).
+_TSV_CapturesAreBounded() {
+	Queue := _TSV_Start()
+	try {
+		Keep := TimingsGet("screen_vision", "capture_keep_requests")
+		Total := Keep + 3
+		Paths := []
+		loop Total {
+			ScreenVisionCaptureWindow(1, (Image, Reason) => 0)
+			Id := Format("{:08}", A_Index)
+			Sent := JsonParse(FileRead(Queue . "\" . Id . ".req.json", "UTF-8"))
+			FileAppend("png", Sent["out_path"], "UTF-8-RAW")
+			FileAppend('{"ok":true,"width":1,"height":1,"scale":1,"frame":{"x":0,"y":0,"width":1,"height":1},'
+				. '"source":"' . StrReplace(Sent["out_path"], "\", "\\") . '"}', Queue . "\" . Id . ".res.json", "UTF-8-RAW")
+			_ScreenVisionPoll()
+			Paths.Push(Sent["out_path"])
+		}
+		FileAppend("template", Queue . "\template.png", "UTF-8-RAW")
+		AssertFalse(FileExist(Paths[1]) != "", "a capture past the window is deleted")
+		AssertFalse(FileExist(Paths[2]) != "", "the capture before it is deleted too")
+		AssertTrue(FileExist(Paths[Total]) != "", "the newest capture is kept")
+		AssertTrue(FileExist(Paths[Total - Keep + 1]) != "", "a capture inside the window is kept")
+		AssertTrue(FileExist(Queue . "\template.png") != "", "a caller's PNG is never touched")
+	} finally _TSV_Finish()
+	AssertFalse(DirExist(Queue) != "", "a stop removes the queue folder")
+}
+Test("screen vision: captures are bounded and the queue is removed (screen-vision-capture-bound)",
+	_TSV_CapturesAreBounded)
+
+_TSV_StartSweepsDeadQueues() {
+	ScreenVisionStop()
+	Root := EnvGet(AppDirsWindowsCacheBaseEnv()) . "\" . AppDirsWindowsCacheRelative() . "\vision\"
+	Dead := Root . "4294967"
+	DirCreate(Dead)
+	FileAppend("png", Dead . "\capture-1.png", "UTF-8-RAW")
+	Other := Root . "keep-me"
+	DirCreate(Other)
+	ScreenVisionOwner.spawn_fn := _TSV_Spawn
+	try {
+		AssertTrue(ScreenVisionInit(), "the worker starts")
+		AssertFalse(DirExist(Dead) != "", "the folder of a process that is gone is removed")
+		AssertTrue(DirExist(Other) != "", "a folder not named after a process is left alone")
+	} finally {
+		_TSV_Finish()
+		DirDelete(Other, true)
+	}
+}
+Test("screen vision: a start sweeps the queues of dead processes (screen-vision-capture-bound)",
+	_TSV_StartSweepsDeadQueues)

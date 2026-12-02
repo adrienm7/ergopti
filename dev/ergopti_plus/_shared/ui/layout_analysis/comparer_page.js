@@ -23,8 +23,10 @@
  *    user's own from « Éditer »). The site defines none. A host that can
  *    read the user's hotstrings defines `loadHotstrings()`, a promise of
  *    {sections: enabled « group.section » ids, personal: their own
- *    hotstrings}, which « Typed with the Ergopti+ shortcuts » types with;
- *    without it the visitor ticks the sections.
+ *    hotstrings, terminators?: their end-character slots ({chars, consume}),
+ *    cascade_max_arrows?: their cascade bound}, which « Typed with the
+ *    Ergopti+ shortcuts » types with (the catalogue's defaults for the last
+ *    two); without it the visitor ticks the sections.
  * 3. Every visible string is a locale key (21 locales).
  * 4. Per-viewer conveniences (weights, selection, corpus, keyboard, the last
  *    pasted text's tables, the layouts imported from files) are kept in
@@ -1969,11 +1971,18 @@
 		 * The hotstrings to type with: the user's enabled sections and personal
 		 * hotstrings, read from their host (the app); on the site, which cannot
 		 * read them, the sections the visitor ticked.
-		 * @returns {Promise<{sections: string[], personal: object[], fromHost: boolean}>}
+		 * @returns {Promise<{sections: string[], personal: object[], terminators: object[],
+		 *   cascadeMaxArrows: number, fromHost: boolean}>}
 		 */
 		async function activeHotstrings() {
 			if (typeof HOST.loadHotstrings !== 'function')
-				return { sections: state.plusSections.slice(), personal: [], fromHost: false };
+				return {
+					sections: state.plusSections.slice(),
+					personal: [],
+					terminators: HOTSTRINGS.terminators,
+					cascadeMaxArrows: HOTSTRINGS.cascade_max_arrows,
+					fromHost: false
+				};
 			let read;
 			try {
 				read = await HOST.loadHotstrings();
@@ -1982,7 +1991,16 @@
 			}
 			if (!read || !Array.isArray(read.sections) || !Array.isArray(read.personal))
 				throw Object.assign(new Error('hotstrings malformed'), { code: 'hotstrings_unreadable' });
-			return { sections: read.sections, personal: read.personal, fromHost: true };
+			return {
+				sections: read.sections,
+				personal: read.personal,
+				terminators: read.terminators === undefined ? HOTSTRINGS.terminators : read.terminators,
+				cascadeMaxArrows:
+					read.cascade_max_arrows === undefined
+						? HOTSTRINGS.cascade_max_arrows
+						: read.cascade_max_arrows,
+				fromHost: true
+			};
 		}
 
 		/**
@@ -2003,18 +2021,61 @@
 			const active = await activeHotstrings();
 			state.shortcutSource = active;
 			if (active.sections.length === 0 && active.personal.length === 0) return null;
-			const key = JSON.stringify([corpus.id, E.hashText(text), active.sections, active.personal]);
+			const key = JSON.stringify([
+				corpus.id,
+				E.hashText(text),
+				active.sections,
+				active.personal,
+				active.terminators,
+				active.cascadeMaxArrows
+			]);
 			if (shortcutCache && shortcutCache.key === key) return shortcutCache.value;
-			const registry = SHORTCUT_TYPING.compile(
-				SHORTCUT_TYPING.catalogueMappings(HOTSTRINGS, active.sections).concat(
-					SHORTCUT_TYPING.personalMappings(active.personal)
+			const value = await typeOffThread({
+				text,
+				wordList: Boolean(corpus.builtin && corpus.builtin.format === 'word_frequencies'),
+				mappings: SHORTCUT_TYPING.catalogueMappings(HOTSTRINGS, active.sections).concat(
+					SHORTCUT_TYPING.personalMappings(active.personal, HOTSTRINGS.priority_tiers)
 				),
-				{ terminators: HOTSTRINGS.terminators }
-			);
-			const out = SHORTCUT_TYPING.toTyped(text, registry);
-			const value = { ngrams: E.ngramsFromText(out.typed), report: out.report };
+				options: { terminators: active.terminators, cascadeMaxArrows: active.cascadeMaxArrows }
+			});
 			shortcutCache = { key, value };
 			return value;
+		}
+
+		/**
+		 * Types a corpus with the shortcuts (LAYOUT_SHORTCUT_TYPING.run) in a Web
+		 * Worker, so a corpus of millions of characters leaves the page
+		 * responsive; on the page itself where no worker can start (a page a host
+		 * inlines has no URL to load one from, as the Optimiser's).
+		 * @param {object} job - run's job.
+		 * @returns {Promise<{ngrams: object, report: object}>}
+		 * @throws {Error} The transform's refusal (its code), or a worker that failed.
+		 */
+		function typeOffThread(job) {
+			const url = window.LAYOUT_ANALYSIS_FILES.siblingUrl(
+				'shortcut_typing/shortcut_typing_worker.js'
+			);
+			let worker = null;
+			try {
+				if (url === null || typeof Worker !== 'function') throw new Error('no worker');
+				worker = new Worker(url);
+			} catch {
+				return Promise.resolve(SHORTCUT_TYPING.run(job, E.ngramsFromText));
+			}
+			return new Promise((resolve, reject) => {
+				worker.onmessage = (event) => {
+					worker.terminate();
+					const { result, error } = event.data;
+					if (error) reject(Object.assign(new Error(error.message), { code: error.code }));
+					else resolve(result);
+				};
+				worker.onerror = (event) => {
+					event.preventDefault();
+					worker.terminate();
+					reject(new Error(event.message || 'shortcut typing worker failed'));
+				};
+				worker.postMessage({ id: 1, job });
+			});
 		}
 
 		/** A layout's base character on a key, or null. */

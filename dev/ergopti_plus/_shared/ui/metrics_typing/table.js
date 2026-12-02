@@ -858,6 +858,84 @@ function render_current_tab() {
 // ======= 2.2) Keyboard Heatmap Render =======
 // =============================================
 
+// Contrast of a key's label on its heat colour: WCAG 1.4.6 (enhanced), 7:1.
+const HEAT_KEY_LABEL_RATIO = 7;
+// How much of the black or white a fill is mixed with per step while it moves out of the band no ink reads on.
+const HEAT_KEY_FILL_STEP = 0.02;
+
+/**
+ * Reads a theme token or a rgb() colour as bytes.
+ * @param {string} css - '#rrggbb' (a theme token) or 'rgb(r,g,b)' (a heat colour).
+ * @returns {number[]} [red, green, blue].
+ */
+function heat_key_bytes(css) {
+	const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(css);
+	if (hex) return [1, 2, 3].map((at) => parseInt(hex[at], 16));
+	const rgb = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(css);
+	if (!rgb) throw new Error('heat key colour not readable: ' + css);
+	return [1, 2, 3].map((at) => Number(rgb[at]));
+}
+
+/**
+ * The WCAG relative luminance of a colour.
+ * @param {number[]} bytes - [red, green, blue].
+ * @returns {number} 0 (black) to 1 (white).
+ */
+function heat_key_luminance(bytes) {
+	const [red, green, blue] = bytes.map((value) => {
+		const unit = value / 255;
+		return unit <= 0.03928 ? unit / 12.92 : Math.pow((unit + 0.055) / 1.055, 2.4);
+	});
+	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/**
+ * The contrast ratio of two colours.
+ * @param {number[]} first - [red, green, blue].
+ * @param {number[]} second - [red, green, blue].
+ * @returns {number} 1 to 21.
+ */
+function heat_key_ratio(first, second) {
+	const [light, dark] = [heat_key_luminance(first), heat_key_luminance(second)].sort(
+		(a, b) => b - a
+	);
+	return (light + 0.05) / (dark + 0.05);
+}
+
+/**
+ * Paints a heat-map key so that its label reads at 7:1 (WCAG 1.4.6): the
+ * label is white or black, whichever reads on the fill. The heat scale
+ * crosses a band of mid tones neither reads on; a fill in it is moved to the
+ * nearer edge of the band, mixed with black or with white, so the ordering of
+ * the scale stays and only the tone at the band changes. A key with no
+ * presses keeps its muted ink when that reads, white otherwise.
+ * @param {string} fill - The heat colour, 'rgb(r,g,b)' or a theme token.
+ * @param {string|null} muted_ink - The ink of an empty key, or null.
+ * @returns {{fill: string, ink: string}} CSS colours of the key and its label.
+ */
+function readable_key_paint(fill, muted_ink) {
+	const white = heat_key_bytes(ThemeTokens.color('white'));
+	const black = heat_key_bytes(ThemeTokens.color('black'));
+	const reads = (bytes, ink) => heat_key_ratio(bytes, ink) >= HEAT_KEY_LABEL_RATIO;
+	let bytes = heat_key_bytes(fill);
+	if (muted_ink !== null && reads(bytes, heat_key_bytes(muted_ink)))
+		return { fill, ink: muted_ink };
+	if (!reads(bytes, white) && !reads(bytes, black)) {
+		// The band lies between the brightest fill white reads on and the darkest black reads on.
+		const white_edge = (heat_key_luminance(white) + 0.05) / HEAT_KEY_LABEL_RATIO - 0.05;
+		const black_edge = HEAT_KEY_LABEL_RATIO * (heat_key_luminance(black) + 0.05) - 0.05;
+		const darken = heat_key_luminance(bytes) < (white_edge + black_edge) / 2;
+		const toward = darken ? black : white;
+		const start = bytes;
+		for (let share = HEAT_KEY_FILL_STEP; share <= 1; share += HEAT_KEY_FILL_STEP) {
+			bytes = start.map((value, at) => Math.round(value + (toward[at] - value) * share));
+			if (reads(bytes, darken ? white : black)) break;
+		}
+	}
+	const ink = reads(bytes, white) ? white : black;
+	return { fill: 'rgb(' + bytes.join(',') + ')', ink: 'rgb(' + ink.join(',') + ')' };
+}
+
 /**
  * Renders an SVG keyboard heatmap into #kc_heatmap_container.
  * The heatmap is always visible above the tab buttons and updates on every
@@ -1109,7 +1187,10 @@ function render_kc_heatmap(kc_data_arr) {
 
 	key_entries.forEach(([kc_str, pos]) => {
 		const count = count_map[kc_str] || 0;
-		const fill = heat_color(count);
+		const { fill, ink: text_color } = readable_key_paint(
+			heat_color(count),
+			count === 0 ? ThemeTokens.color('grey-ccc') : null
+		);
 		const key_w = compute_kw(kc_str, pos);
 		const sx = compute_sx(kc_str, pos) + off_x;
 		const base_sy = Math.round(((Y_TOP - pos.y) / Y_SPAN) * ROWS_PX) - Math.round(KH / 2) + off_y;
@@ -1121,8 +1202,6 @@ function render_kc_heatmap(kc_data_arr) {
 			half_slot === 'bottom' ? base_sy + Math.round(KH / 2) + Math.round(GAP / 2) : base_sy;
 		const cx = sx + key_w / 2;
 		const cy = sy + key_h / 2;
-
-		const text_color = count === 0 ? ThemeTokens.color('grey-555') : ThemeTokens.color('white');
 
 		// Label: user's layout label, uppercase. Force a few well-known wide-key
 		// short forms so they render clearly (Esc, Ret, Tab, Bksp, Caps, Shft).
@@ -1660,7 +1739,10 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 
 	key_entries.forEach(([kc_str, pos]) => {
 		const count = sfb_by_kc[kc_str] || 0;
-		const fill = heat_color(count);
+		const { fill, ink: text_color } = readable_key_paint(
+			heat_color(count),
+			count === 0 ? ThemeTokens.color('grey-ccc') : null
+		);
 		const key_w = compute_kw(kc_str, pos);
 		const sx = compute_sx(kc_str, pos) + off_x;
 		const base_sy = Math.round(((Y_TOP - pos.y) / Y_SPAN) * ROWS_PX) - Math.round(KH / 2) + off_y;
@@ -1670,7 +1752,6 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 			half_slot === 'bottom' ? base_sy + Math.round(KH / 2) + Math.round(GAP / 2) : base_sy;
 		const cx = sx + key_w / 2;
 		const cy = sy + key_h / 2;
-		const text_color = count === 0 ? ThemeTokens.color('grey-555') : ThemeTokens.color('white');
 		const label_raw = kc_name_map[kc_str] ?? KEYCODE_NAMES[kc_str] ?? '';
 		let label_disp;
 		if (SHORT_LABELS[kc_str] !== undefined) {

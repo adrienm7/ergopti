@@ -2,7 +2,6 @@
 
 --- Publishes one shortcut scope through existing preference and dispatch owners.
 local M = {}
-local PhysicalAvailability = require("shortcuts.engine.physical_availability")
 local Manifest = require("menu.engine.manifest_reader")
 local Transaction = require("settings.engine.scope.transaction")
 local Writer = require("core.text.engine.toml_codec.writer")
@@ -12,9 +11,7 @@ local Logger = require("core.logger.engine.shim")
 local ConfigKeys = require("settings.engine.keys")
 local LOG = "infra.shortcuts_scope"
 local _owner, _sequence = nil, 0
-local _editor_owner, _editor_path, _editor_busy = nil, nil, false
 require("settings.engine.scope.registry").register("shortcuts_scope", function() return _owner ~= nil and _owner.pending() == true end)
-require("settings.engine.scope.registry").register("shortcuts_editor_scope", function() return _editor_owner ~= nil and _editor_owner.pending() == true end)
 
 --- The script chords' rows of the Shortcuts scope: their section and the
 --- parameters of the bindings they dispatch under. Their submenu's restore and
@@ -97,7 +94,7 @@ function M.new(options)
 		end
 	end
 	local owner, held, source, document, legacy = {}, {}, nil, nil, nil
-	local editing, busy, retiring, uncertain_pair = false, false, false, false
+	local busy, retiring, uncertain_pair = false, false, false
 	local pair_source, published_source, publication_acked, delivery_held
 	local release_claims
 	local acquire
@@ -214,13 +211,6 @@ function M.new(options)
 		if action and parameters.get_action_parameter_spec(action) then return domain(binding) end
 		return nil
 	end
-	local editor_inventory = require("shortcuts.engine.physical_editor_inventory").new({
-		path = options.path, current_path = options.current_path or function() return require("settings.engine.paths").config("config.toml") end,
-		read = function(path) return Writer.read_classified(path, files) end,
-		keyboard = keyboard, parameters = parameters, recognizes = domain,
-	})
-	local edit_source = options.expected_source
-	local collision_inventory
 	local validators = { action_parameter_domain = parameter_domain }
 	--- Resolves every owner's view of a document. The pre-write source is the
 	--- user's, where outdated values are tolerated; the post-write candidate
@@ -319,36 +309,18 @@ function M.new(options)
 			if combinations and type(restored) ~= "table" then return false end
 			return release(restored)
 		end,
-		validate_update = function(scope, row)
-			if scope ~= "shortcuts" or options.only ~= nil then return false end
-			if row.section == ConfigKeys.KEY.SHORTCUTS_KEYBOARD then
-				return keyboard.physical_slot_descriptor(row.key) ~= nil
-					and (row.delete == true or parameters.is_assignable(row.value) == true)
-			end
-			if row.section == "gesture_parameters" then
-				local binding, action = parameters.split_action_parameter_key(row.key)
-				local slot = type(binding) == "string" and binding:match("^keyboard__(.+)$") or nil
-				return slot ~= nil and keyboard.physical_slot_descriptor(slot) ~= nil
-					and type(action) == "string" and type(parameters.get_action_parameter_spec(action)) == "string"
-					and (row.delete == true or parameters.validate_action_parameter(action, row.value) == true)
-			end
-			return false
-		end,
 		prepare_batch = function(path, updates, adapter)
 			local operations = {}
 			for _, row in ipairs(updates) do operations[#operations + 1] = row end
 			for _, row in ipairs(legacy) do
-				if not editing and (options.only == nil or select_row(row.section .. "." .. row.key)) then
+				if options.only == nil or select_row(row.section .. "." .. row.key) then
 					operations[#operations + 1] = row
 				end
 			end
 			-- Ordinary reset preserves obsolete assignment parents until explicit cleanup.
-			-- Editing keeps its exact source receipt and strict non-neutral collisions.
 			if options.only == nil then
 				operations = Parents.preserve(source.content or "", operations, Parents.shortcut_namespaces())
 			end
-			if editing and edit_source and (edit_source.path ~= path or edit_source.status ~= source.status
-			or edit_source.content ~= source.content) then return false, "source_changed" end
 			return Writer.prepare_batch(path, operations, adapter, source)
 		end,
 		apply = function(config, updates, _, candidate_bytes)
@@ -356,19 +328,10 @@ function M.new(options)
 			local candidate = resolve(config, true)
 			candidate.parameters = parameters.parameter_configuration_snapshot(owner)
 			if type(candidate.parameters) ~= "table" then return false end
-			if editing then
-				for _, row in ipairs(updates) do
-					if row.section == "gesture_parameters" then
-						if row.delete then candidate.parameters[row.key] = nil
-						else candidate.parameters[row.key] = row.value end
-					end
-				end
-			else
-				for key in pairs(candidate.parameters) do
-					local path = "gesture_parameters." .. key
-					if parameter_domain(path) and (options.only == nil or select_row(path)) then
-						candidate.parameters[key] = nil
-					end
+			for key in pairs(candidate.parameters) do
+				local path = "gesture_parameters." .. key
+				if parameter_domain(path) and (options.only == nil or select_row(path)) then
+					candidate.parameters[key] = nil
 				end
 			end
 			if apply_state(candidate) ~= true then return false end
@@ -419,15 +382,9 @@ function M.new(options)
 		retiring = false
 		return true
 	end
-	local function perform(mode, rows)
-		if owner.pending() or (rows == nil and mode ~= "clear" and mode ~= "recommended")
-			or rows ~= nil and options.only ~= nil then return false end
+	local function perform(mode)
+		if owner.pending() or (mode ~= "clear" and mode ~= "recommended") then return false end
 		busy = true
-		editing = rows ~= nil
-		if editing and edit_source then
-			local checked, current = pcall(edit_source.guard)
-			if not checked or current ~= true then busy = false; return false, "source_changed" end
-		end
 		local admitted, accepted = pcall(acquire)
 		if not admitted or accepted ~= true then
 			if not retiring then release() end
@@ -438,7 +395,6 @@ function M.new(options)
 		-- source publication; no failed native ACK can authorize a candidate.
 		local called, committed, detail = pcall(function()
 			next_transaction()
-			if rows ~= nil then return transaction.apply_updates("shortcuts", rows) end
 			return transaction.apply("shortcuts", mode)
 		end)
 		local released = true
@@ -447,60 +403,6 @@ function M.new(options)
 		return called and committed == true and released == true, called and detail or committed
 	end
 	function owner.apply(mode) return perform(mode) end
-	function owner.capture_editor_inventory()
-		if owner.pending() then return nil, "unavailable" end
-		local called, inventory, receipt = pcall(editor_inventory.capture)
-		if not called then return nil, "unavailable" end
-		return inventory, receipt
-	end
-	function owner.editor_source_current(receipt)
-		local called, current = pcall(editor_inventory.current, receipt)
-		return called and current == true
-	end
-	--- Keeps GUI readiness separate from actual native physical delivery.
-	--- @return boolean available Strict native capability acknowledgement.
-	function owner.physical_delivery_available()
-		return PhysicalAvailability.ready(keyboard.physical_delivery_available)
-	end
-	function owner.edit(rows, receipt)
-		rows = PhysicalAvailability.capture_updates(rows)
-		if rows == nil then return false, "save_failed" end
-		if PhysicalAvailability.requires_delivery(rows, "gesture_parameters", parameters.split_action_parameter_key) then
-			-- Preserve the original strict capability refusal before observing owners.
-			if not owner.physical_delivery_available() then return false, "unavailable" end
-			-- Parameters change no input identity; their original publisher still
-			-- owns typed validation, source currency, leases and retirement.
-			local mappings = {}
-			for _, row in ipairs(rows) do
-				if PhysicalAvailability.requires_delivery({ row }) then mappings[#mappings + 1] = row end
-			end
-			if #mappings > 0 then
-				if collision_inventory == nil then
-					local constructed, candidate = pcall(function()
-						return require("modules.shortcuts.physical_collisions").new(keyboard, taps, combinations,
-							require("platform.remap.tap_hold_manager"), require("adapters.xkb_capture"))
-					end)
-					if not constructed or type(candidate) ~= "table" or type(candidate.validate) ~= "function" then return false, "unavailable" end
-					collision_inventory = candidate
-				end
-				local observed, free, reason = pcall(collision_inventory.validate, mappings)
-				if not observed or free ~= true then
-					return false, observed and (reason == "collision" or reason == "source_changed") and reason or "unavailable"
-				end
-			end
-			-- Recheck after observers; this partial preflight grants no output rights.
-			if not owner.physical_delivery_available() then return false, "unavailable" end
-		end
-		if receipt ~= nil then
-			local called, expected = pcall(editor_inventory.expected_source, receipt)
-			if not called or not expected then return false, "source_changed" end
-			edit_source = expected
-		end
-		local committed, detail = perform("edit", rows)
-		edit_source = options.expected_source
-		if committed ~= true then return false, detail == "source_changed" and detail or "save_failed" end
-		return true
-	end
 	function owner.retry_restore()
 		if busy then return false end
 		busy = true
@@ -561,37 +463,6 @@ function M.apply(mode, only)
 	if committed == true then Logger.success(LOG, "Shortcut preference scope %s completed.", mode)
 	else Logger.error(LOG, "Shortcut preference scope %s refused: %s.", mode, tostring(detail)) end
 	return committed == true
-end
-
---- Retains the native editor issuer and any refused edit debt across windows.
---- @return table|nil owner The still-owned editor scope, or closed refusal.
-function M.editor_owner()
-	if _editor_busy then return nil end
-	_editor_busy = true
-	local called, result = pcall(function()
-		-- A pause does not keep the editor closed (EDD-1, 2026-11-12).
-		local path = require("settings.engine.paths").config("config.toml")
-		if type(path) ~= "string" or path == "" then return nil end
-		if _editor_owner and _editor_owner.pending() and _editor_owner.retry_restore() ~= true then return nil end
-		if require("settings.engine.paths").config("config.toml") ~= path then return nil end
-		if _editor_owner and _editor_path ~= path then
-			_editor_owner.release()
-			_editor_owner, _editor_path = nil, nil
-		end
-		if not _editor_owner then
-			_sequence = _sequence + 1
-			local owner = M.new({ path = path,
-				backup_path = path .. ".physical-shortcuts-" .. os.date("%Y%m%d-%H%M%S") .. "-" .. _sequence .. ".bak" })
-			if require("settings.engine.paths").config("config.toml") ~= path then
-				owner.release()
-				return nil
-			end
-			_editor_owner, _editor_path = owner, path
-		end
-		return _editor_owner
-	end)
-	_editor_busy = false
-	return called and result or nil
 end
 
 --- The shortcut participant of a composed scope, bound to the retained owner.

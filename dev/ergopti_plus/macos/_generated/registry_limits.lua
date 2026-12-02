@@ -30,6 +30,7 @@ local VALUES = {
 	ollama_install_free_space_margin_bytes = 1073741824,
 	ollama_install_errors_file_bytes = 65536,
 	update_asset_download_bytes = 268435456,
+	appimage_header_bytes = 11,
 	ollama_runtime_seal_bytes = 131072,
 	file_digest_output_bytes = 1024,
 	crash_report_head_bytes = 65536,

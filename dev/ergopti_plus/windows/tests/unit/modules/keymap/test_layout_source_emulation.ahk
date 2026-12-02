@@ -212,6 +212,8 @@ _LSE_MagicVectorsCase() {
 	for Vector in Vectors["vectors"] {
 		Action := Vector["action"]
 		Mapping := Action.Has("magic") ? Map("magic", Action["magic"]) : Map("repeat", Action["repeat"])
+		if Action.Has("text")
+			Mapping["text"] := Action["text"]
 		Got := SourceEmulation_ContextText(Vectors["magic"], Mapping, Vector["before"])
 		if Got !== Vector["types"]
 			Failures.Push("after [" . Vector["before"] . "]: [" . Got . "] != [" . Vector["types"] . "]")

@@ -1669,21 +1669,6 @@
 		},
 		{
 			"type": "command",
-			"id": "physical_shortcuts_editor",
-			"i18n": "physical_shortcuts.window_title",
-			"disabled_when": [
-				"physical_shortcuts_editor_ready"
-			],
-			"disabled_reason_key": "physical_shortcuts.window_unavailable",
-			"disabled_reasons": [
-				{
-					"when": "physical_shortcuts_delivery_unqualified",
-					"reason_key": "physical_shortcuts.delivery_unqualified"
-				}
-			]
-		},
-		{
-			"type": "command",
 			"id": "user_workflows_editor",
 			"i18n": "menu.shortcuts.user_workflows"
 		},

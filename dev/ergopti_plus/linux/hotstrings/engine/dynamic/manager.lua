@@ -414,6 +414,19 @@ function M.resolve_combo_values(tag)
 	return values
 end
 
+--- One field of the personal information, for the `pi` variable of a hotstring
+--- output template. Read from the same parsed table the @-tags use.
+--- @param field string A field name of personal_info.toml.
+--- @return string|nil value The stored text (empty text is a value).
+--- @return string|nil reason `unavailable` when personal information is off,
+---   `not_found` when the field is not stored.
+function M.template_field(field)
+	if not M.is_rule_enabled(nil, "personal_info") then return nil, "unavailable" end
+	local value = _info[field]
+	if type(value) ~= "string" then return nil, "not_found" end
+	return value
+end
+
 --- The @-tag the buffer ends with, or "" when it does not end with one.
 ---
 --- Walks backwards over letters to the "@" rather than matching a pattern: Lua's

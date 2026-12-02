@@ -4,8 +4,8 @@
 
 package.loaded["tests.support.infra.scope.shortcuts_scope_fixture"] = nil
 local Fixture = require("tests.support.infra.scope.shortcuts_scope_fixture")
-local helpers, Sandbox, Codec, Manifest, SOURCE, with_scope, with_collision_scope, COLLISION_BASE, NO_TAP_HOLDS =
-	Fixture.helpers, Fixture.Sandbox, Fixture.Codec, Fixture.Manifest, Fixture.SOURCE, Fixture.with_scope, Fixture.with_collision_scope, Fixture.COLLISION_BASE, Fixture.NO_TAP_HOLDS
+local helpers, Sandbox, Codec, Manifest, SOURCE, with_scope =
+	Fixture.helpers, Fixture.Sandbox, Fixture.Codec, Fixture.Manifest, Fixture.SOURCE, Fixture.with_scope
 
 
 
@@ -417,60 +417,7 @@ end)
 
 
 
-helpers.describe("Linux physical edit four-owner collision preflight", function()
-	for _, case in ipairs({
-		{ name = "ordinary logical binding", source = COLLISION_BASE .. 'primary_j = "copy"\n', key = "physical_ctrl_KeyJ", tap = NO_TAP_HOLDS },
-		{ name = "ordinary native None reservation", source = COLLISION_BASE .. 'primary_j = "none"\n', key = "physical_ctrl_KeyJ", tap = NO_TAP_HOLDS },
-		{ name = "plain tap key", source = COLLISION_BASE .. '[shortcuts.tap_keys]\nnumber_row_left = "copy"\n', key = "physical_none_Backquote", tap = NO_TAP_HOLDS },
-		{ name = "ordered combination", source = COLLISION_BASE .. '[shortcuts.key_combination_taps]\ncaps_lock_then_tab = "copy"\n', key = "physical_none_Tab", tap = NO_TAP_HOLDS },
-		{ name = "simultaneous combination", source = COLLISION_BASE .. '[mod_combos]\nenabled = true\nsimultaneous_threshold_ms = 50\nsymmetric = true\n[mod_combos.config.tab_then_caps_lock]\ncombo = "copy"\n', key = "physical_none_Tab", chord = "tab_then_caps_lock", tap = NO_TAP_HOLDS },
-		{ name = "native tap-hold prefix", source = COLLISION_BASE, key = "physical_none_Tab", tap = '[tap_hold]\nenabled = true\ninherit_defaults = true\n' },
-	}) do
-		helpers.it("refuses " .. case.name .. " before any write or native ownership change", function()
-			with_collision_scope(case.source, case.tap, function(scope, owners, controls, path)
-				local before = Sandbox.read_bytes(path)
-				if case.chord then helpers.assert_eq(owners.combinations.get_chord(case.chord), "copy", "actual canonical simultaneous owner must claim this fixture") end
-				local accepted, reason = scope.edit({ { section = "shortcuts.keyboard", key = case.key, value = "copy", intent = "keyboard_assignment" } })
-				helpers.assert_eq(accepted, false); helpers.assert_eq(reason, "collision")
-				helpers.assert_eq(Sandbox.read_bytes(path), before); helpers.assert_eq(#controls.backups, 0)
-				helpers.assert_eq(controls.runtime_calls, 0); helpers.assert_eq(controls.device_calls, 0)
-				helpers.assert_eq(#controls.executed, 0); helpers.assert_eq(controls.pair_changes, 0)
-				helpers.assert_eq(owners.keyboard.physical_delivery_available(), false)
-			end)
-		end)
-	end
-	helpers.it("four-family preflight with no known collision does not grant native delivery", function()
-		with_collision_scope(COLLISION_BASE .. 'primary_j = "copy"\n', NO_TAP_HOLDS, function(scope, _, controls, path)
-			local before = Sandbox.read_bytes(path)
-			-- The partial native model withdraws readiness at the source observation.
-			controls.on_source = function() controls.delivery_available = false end
-			local accepted, reason = scope.edit({ { section = "shortcuts.keyboard", key = "physical_ctrl_KeyK", value = "copy", intent = "keyboard_assignment" } })
-			helpers.assert_eq(accepted, false); helpers.assert_eq(reason, "unavailable")
-			helpers.assert_eq(controls.source_reads, 1); helpers.assert_eq(Sandbox.read_bytes(path), before)
-			helpers.assert_eq(#controls.backups, 0); helpers.assert_eq(controls.runtime_calls, 0)
-		end)
-	end)
-	for _, boundary in ipairs({ "source", "tap owner", "paused Manager", "held owner" }) do
-		helpers.it("refuses " .. boundary .. " revocation during the original map observation", function()
-			with_collision_scope(COLLISION_BASE .. 'primary_j = "copy"\n', NO_TAP_HOLDS, function(scope, owners, controls, path, Manager)
-				local once, token, original = false, {}, owners.taps.capture_collision_inventory
-				controls.on_source = function()
-					if once then return end; once = true
-					if boundary == "source" then Sandbox.write_bytes(path, COLLISION_BASE)
-					elseif boundary == "tap owner" then owners.taps.capture_collision_inventory = function() return nil end
-					elseif boundary == "paused Manager" then
-						Manager.set_paused(true); controls.intentional_hook_changes = controls.intentional_hook_changes + 1
-					else owners.keyboard.acquire_configuration(token) end
-				end
-				local accepted, reason = scope.edit({ { section = "shortcuts.keyboard", key = "physical_ctrl_KeyJ", value = "copy", intent = "keyboard_assignment" } })
-				helpers.assert_eq(accepted, false); helpers.assert_eq(reason, "source_changed")
-				helpers.assert_eq(#controls.backups, 0); helpers.assert_eq(controls.runtime_calls, 0)
-				owners.taps.capture_collision_inventory = original
-				if boundary == "held owner" then helpers.assert_true(owners.keyboard.release_configuration(token)) end
-				if boundary == "paused Manager" then Manager.set_paused(false); controls.intentional_hook_changes = controls.intentional_hook_changes + 1 end
-			end)
-		end)
-	end
+helpers.describe("The physical conflict policy", function()
 	helpers.it("the shared policy preserves None and ordered claim identity without granting readiness", function()
 		local policy = require("shortcuts.engine.physical_conflicts")
 		local request = { slot = "physical_none_CapsLock", code = 58, action = "none", mods = {}, aliases = {} }
@@ -482,122 +429,3 @@ helpers.describe("Linux physical edit four-owner collision preflight", function(
 		request.code = 36; helpers.assert_eq(policy.conflicts(request, claims), false)
 	end)
 end)
-
-
-
-
-helpers.describe("partial collision domains remain unavailable", function()
-	helpers.it("modified native-prefix overlap remains unknown instead of a guessed collision", function()
-		with_collision_scope(COLLISION_BASE, '[tap_hold]\nenabled = true\ninherit_defaults = true\n', function(scope, _, controls, path)
-			local before = Sandbox.read_bytes(path)
-			local accepted, reason = scope.edit({ { section = "shortcuts.keyboard", key = "physical_ctrl_CapsLock", value = "copy", intent = "keyboard_assignment" } })
-			helpers.assert_eq(accepted, false); helpers.assert_eq(reason, "unavailable")
-			helpers.assert_eq(Sandbox.read_bytes(path), before); helpers.assert_eq(#controls.backups, 0)
-			helpers.assert_eq(controls.runtime_calls, 0)
-		end)
-	end)
-end)
-
-
-
-
-helpers.describe("the ★ key slot yields during collision preflight", function()
-	for _, case in ipairs({
-		{ name = "the default ★ key slot yields to a new explicit physical source without granting delivery", stored = nil },
-		{ name = "a custom ★ key slot action also yields to a new explicit physical source", stored = "copy" },
-	}) do
-		helpers.it(case.name, function()
-			local source = '[shortcuts]\nenabled = true\n[shortcuts.keyboard]\n'
-				.. (case.stored and 'meta_star = "copy"\n' or '')
-			with_collision_scope(source, NO_TAP_HOLDS, function(scope, owners, controls, path)
-				local names = { "modules.shortcuts.star_key_source" }
-				local saved = {}; for _, name in ipairs(names) do saved[name] = package.loaded[name] end
-				local ok, why = pcall(function()
-					local facts = { generation = 7, status = "ready", candidates = {
-						{ code = "KeyJ", native_code = 36, identity = "evdev:36", text = "★", native_text = "j", direct = true, dead = false },
-					} }
-					-- Native facts are modeled; both the actual keyboard consumer and
-					-- shared conditional priority policy execute without replacement.
-					package.loaded[names[1]] = { source = function() return facts end,
-						known_codes = function() return { KeyJ = true } end }
-					local before = Sandbox.read_bytes(path)
-					local decision = owners.keyboard.star_slot_decision({ master = true, paused = false, inhibited = false })
-					helpers.assert_true(decision.active); helpers.assert_eq(decision.source.native_code, 36)
-					helpers.assert_eq(decision.action, case.stored or Manifest.default_for("shortcuts.keyboard.meta_star"))
-					local policy = require("shortcuts.engine.star_slot_core")
-					local projected = policy.resolve({ platform = "linux", default_action = Manifest.default_for(policy.slot("linux").path),
-						stored_action = case.stored, is_action = owners.gestures.is_assignable, source = facts, known_codes = { KeyJ = true },
-						explicit_claims = { ["evdev:36"] = { action = "copy", binding_id = "keyboard__physical_super_KeyJ" } },
-						configuration_generation = 1, admission = { master = true, paused = false, inhibited = false } })
-					helpers.assert_eq(projected.active, false); helpers.assert_eq(projected.reason, "explicit_assignment")
-					-- The conditional default yields; only the independent
-					-- modeled capability revocation prevents a new publication.
-					controls.on_source = function() controls.delivery_available = false end
-					local accepted, reason = scope.edit({ { section = "shortcuts.keyboard", key = "physical_super_KeyJ", value = "copy", intent = "keyboard_assignment" } })
-					helpers.assert_eq(accepted, false); helpers.assert_eq(reason, "unavailable", "yielding conditional recommendation is not a personal collision")
-					helpers.assert_eq(Sandbox.read_bytes(path), before); helpers.assert_eq(#controls.backups, 0)
-					helpers.assert_eq(controls.runtime_calls, 0); helpers.assert_eq(controls.device_calls, 0)
-					helpers.assert_eq(#controls.executed, 0); helpers.assert_eq(controls.pair_changes, 0)
-					helpers.assert_eq(owners.keyboard.physical_delivery_available(), false)
-				end)
-				for _, name in ipairs(names) do package.loaded[name] = saved[name] end
-				if not ok then error(why, 0) end
-			end)
-		end)
-	end
-end)
-
-
-
-
-helpers.describe("Linux configured Navigation physical collision preflight", function()
-	local NAV_NONE = '[_meta]\nschema_version = 1\n[layers.nav.all]\nKeyJ = "none"\n'
-	local TAP_NAV = '[tap_hold]\nenabled = true\ninherit_defaults = false\n[tap_hold.keys.left_alt]\n'
-		.. 'tap_action = "enter"\nhold_modifier = ""\nhold_layer = "nav"\ntime_activation_seconds = 0.2\n'
-
-	local function unchanged(owners, controls, path, before)
-		helpers.assert_eq(Sandbox.read_bytes(path), before)
-		helpers.assert_eq(#controls.backups, 0); helpers.assert_eq(controls.runtime_calls, 0)
-		helpers.assert_eq(controls.device_calls, 0); helpers.assert_eq(#controls.executed, 0)
-		helpers.assert_eq(controls.pair_changes, 0); helpers.assert_eq(owners.keyboard.physical_delivery_available(), false)
-	end
-
-	helpers.it("(nav-configured-reservation) actual preflight refuses reachable Navigation None before configuration acquisition", function()
-		with_collision_scope(COLLISION_BASE, TAP_NAV, function(scope, owners, controls, path)
-			local before = Sandbox.read_bytes(path)
-			local accepted, reason = scope.edit({ { section = "shortcuts.keyboard", key = "physical_none_KeyJ",
-				value = "copy", intent = "keyboard_assignment" } })
-			helpers.assert_eq(accepted, false); helpers.assert_eq(reason, "collision")
-			unchanged(owners, controls, path, before)
-		end, NAV_NONE)
-	end)
-
-	helpers.it("(nav-configured-reservation) unknown modified Navigation overlap remains unavailable before any write", function()
-		with_collision_scope(COLLISION_BASE, TAP_NAV, function(scope, owners, controls, path)
-			local before = Sandbox.read_bytes(path)
-			local accepted, reason = scope.edit({ { section = "shortcuts.keyboard", key = "physical_shift_KeyJ",
-				value = "copy", intent = "keyboard_assignment" } })
-			helpers.assert_eq(accepted, false); helpers.assert_eq(reason, "unavailable")
-			unchanged(owners, controls, path, before)
-		end, NAV_NONE)
-	end)
-
-	helpers.it("(nav-configured-reservation) real changed layer bytes cannot borrow the installed Manager baseline at preflight", function()
-		with_collision_scope(COLLISION_BASE, TAP_NAV, function(scope, owners, controls, path)
-			local before = Sandbox.read_bytes(path)
-			local handle = assert(io.open(controls.navigation_path, "wb"))
-			local wrote, result = pcall(handle.write, handle, "[broken")
-			local closed, acknowledged = pcall(handle.close, handle)
-			helpers.assert_true(wrote and result ~= nil and result ~= false); helpers.assert_true(closed and acknowledged == true)
-			local verification = assert(io.open(controls.navigation_path, "rb"))
-			local read_ok, bytes = pcall(verification.read, verification, "*a")
-			local close_ok, verified_closed = pcall(verification.close, verification)
-			helpers.assert_true(read_ok and bytes == "[broken"); helpers.assert_true(close_ok and verified_closed == true)
-			local accepted, reason = scope.edit({ { section = "shortcuts.keyboard", key = "physical_none_KeyJ",
-				value = "copy", intent = "keyboard_assignment" } })
-			helpers.assert_eq(accepted, false); helpers.assert_eq(reason, "source_changed")
-			unchanged(owners, controls, path, before)
-		end, NAV_NONE)
-	end)
-end)
-

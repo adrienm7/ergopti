@@ -169,27 +169,6 @@
 			"proves": "The sticky delay row changes the one-shot wait, a CapsWord menu change applies at once, and one-shot Shift and CapsWord behave on a real device."
 		},
 		{
-			"id": "linux_physical_shortcut",
-			"mode": "observe",
-			"probes": [
-				{
-					"id": "physical_shortcut_fires",
-					"kind": "log_count",
-					"pattern": "Keyboard shortcut fired: physical_[A-Za-z0-9_]+ → "
-				}
-			],
-			"gesture": "In « Raccourcis physiques », bind a physical slot (a key with no modifier) to an action that types text, save it, then press that key once in an editor (Debug log level).",
-			"gesture_seconds": 240,
-			"proves": "A press of a bound physical slot under the evdev grab fires its action, one Keyboard shortcut fired line per press at DEBUG."
-		},
-		{
-			"id": "linux_physical_shortcut_output",
-			"mode": "attest",
-			"gesture": "Did the press type the action's text once, with no character of the key itself and no hotstring, tap-hold, layer or magic-key effect, and does the editor still show the slot after you reopen it?",
-			"gesture_seconds": 180,
-			"proves": "The physical slot's output reaches the focused window alone and the editor keeps the saved slot."
-		},
-		{
 			"id": "linux_direct_xkb_levels",
 			"mode": "attest",
 			"gesture": "Run npm run layout-source -- export-xkb static/ergopti_plus/_shared/tests/corpus/layouts/source/direct_levels.toml /tmp/sided-xkb, install it with python3 static/ergopti/linux/xkb_installation/user_layout_installer.py install --layout-id sided --display-name Sided --source-dir /tmp/sided-xkb, select it, then in a text editor type A, Right Ctrl+A, Right Alt+A and Right Ctrl+B. Did you get a, α, æ and β?",

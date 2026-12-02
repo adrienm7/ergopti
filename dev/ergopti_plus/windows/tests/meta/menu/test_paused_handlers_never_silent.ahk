@@ -85,7 +85,7 @@ _PHNS_Classified() {
 
 ; The configuration surfaces: the tray menus, the settings and the editors.
 _PHNS_Sources() {
-	return _DriverDirsConcat("menu", "ui/menu", "hotstrings/ui/menu", "gestures/ui/menu", "settings", "ai/ui", "hotstrings/ui/hotstrings_config_window", "ui/layout_manager", "ui/action_picker", "ui/physical_shortcuts")
+	return _DriverDirsConcat("menu", "ui/menu", "hotstrings/ui/menu", "gestures/ui/menu", "settings", "ai/ui", "hotstrings/ui/hotstrings_config_window", "ui/layout_manager", "ui/action_picker")
 		. "`n" . _DriverFileSource("action_picker_webview.ahk")
 		. "`n" . _DriverFileSource("editors.ahk")
 }
@@ -157,8 +157,7 @@ _PHNS_ConfigurationHandlersReadNoPause() {
 			"_ActPickWeb_OnWebMessage", "_ActPickWeb_Confirm", "_ActPickWeb_ProgramCapture",
 			"_LLM_MBW_OnWebMessage", "_LLM_MBW_RunAction", "_LLM_MBW_ApplyModel",
 			"_LLM_Menu_PromptDeleteCachedModel", "_LLM_Menu_DeleteConfirmationCurrent",
-			"_LLM_ApplyScope", "_HS_OrderCommit", "_HS_OrderClick", "_HS_OrderMenu",
-			"PhysicalShortcutsMenuPort"]
+			"_LLM_ApplyScope", "_HS_OrderCommit", "_HS_OrderClick", "_HS_OrderMenu"]
 		AssertEqual(0, InStr(_StripFullLineComments(_DriverFuncBody(Fn)), "A_IsSuspended"),
 			Fn . " is a configuration path: a paused driver still applies it (EDD-1)")
 }

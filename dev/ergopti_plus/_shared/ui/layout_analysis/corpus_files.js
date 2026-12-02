@@ -267,6 +267,16 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 		return officeText(new TextDecoder().decode(bytes), office.paragraphs);
 	}
 
+	/**
+	 * The URL of a file beside this script (a worker's), or null where the
+	 * script has no URL: a page a host inlines runs such work on the page.
+	 * @param {string} path - Relative to this folder.
+	 * @returns {string|null}
+	 */
+	function siblingUrl(path) {
+		return BASE ? new URL(path, BASE).href : null;
+	}
+
 	/** Loads a script of this folder once. */
 	function loadScript(path) {
 		if (!BASE)
@@ -590,6 +600,7 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 		FILE_EXTENSIONS,
 		builtinTables,
 		builtinText,
+		siblingUrl,
 		savedFormat,
 		saveFormat,
 		handOff,

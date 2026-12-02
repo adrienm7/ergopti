@@ -40,6 +40,8 @@ global _TomlFileSectionCounts := Map()
 ; Groups: 1 trigger, 2 output, 3 is_word, 4 auto_expand, 5 is_case_sensitive,
 ; 6 final_result, 7 is_case_sensitive_strict, 8 priority (built by
 ; HS_EntryPattern, which HS_PREFIX_ENTRY_PATTERN in hotstring_registry.ahk shares).
+; The pattern recognises `template = true|false` so a template entry is seen as
+; an entry, then refused by HS_EntryApplyAction (never typed with its braces).
 global _HOTSTRING_ENTRY_PATTERN := HS_EntryPattern(["is_word", "auto_expand",
 	"is_case_sensitive", "final_result", "is_case_sensitive_strict", "priority"])
 
@@ -63,6 +65,13 @@ global _HOTSTRING_SIMPLE_ENTRY_PATTERN :=
 ; other half, the GRAMMAR, and a shared constant is what stops it drifting again.
 global HS_TOML_SECTION_HEADER_PATTERN := "^\[+([^\[\]]+)\]+$"
 
+; Why a `template = true` entry is not registered on Windows: the template
+; executor is not ported yet (docs/design/hotstring-templates.md, Windows
+; follow-up). The reason is the shared loader vocabulary of
+; hotstrings/engine/template/entry.lua, so every driver says the same word
+; ("executor_missing", typed where it is logged: it is a word of that vocabulary,
+; not a Windows constant).
+
 
 
 
@@ -81,7 +90,7 @@ HS_EntryPattern(CapturedKeys) {
 	StrBody := '[^"\\]*(?:\\.[^"\\]*)*'
 	Member := '(?:output\s*=\s*"' . StrBody . '"'
 		. '|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\s*=\s*(?:true|false)'
-		. '|priority\s*=\s*[0-9]+'
+		. '|priority\s*=\s*[0-9]+|template\s*=\s*(?:true|false)'
 		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false))'
 	Skip := '\{\s*(?:' . Member . '\s*,\s*)*?'
 	; The output when there is one, then the proof the entry types or runs something.
@@ -123,6 +132,34 @@ HS_EntryActionFields(Entry, &Refusal := "") {
 }
 
 /**
+ * Whether an entry line the entry pattern matched is a template entry, read
+ * through the typed document reader so a `template =` spelled inside the output
+ * is never the key. Fails closed: a line that cannot be read as an inline table
+ * after the cheap prefilter counts as a template, so it is never typed.
+ * @param {String} Line The entry line.
+ * @returns {Boolean} Whether the entry opts into the output template.
+ */
+HS_EntryLineTemplate(Line) {
+	if !RegExMatch(Line, "i)template\s*=")
+		return false
+	try {
+		Delimiter := _TOML_AssignmentDelimiter(Line)
+		if !Delimiter
+			return true
+		Value := _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1)))
+		if !(Value is Map)
+			return true
+		for Key, Member in Value {
+			if StrLower(Key) == "template"
+				return !(Member is TOML_Bool) || Member.Value
+		}
+	} catch {
+		return true
+	}
+	return false
+}
+
+/**
  * The action fields of an entry line the entry pattern matched, read through
  * the typed document reader so a key spelled inside the output is never one.
  * @param {String} Line The entry line.
@@ -157,6 +194,11 @@ HS_EntryLineAction(Line, &Refusal := "") {
  */
 HS_EntryApplyAction(Line, Options, Where) {
 	Refusal := ""
+	if HS_EntryLineTemplate(Line) {
+		try LoggerWarn("TomlLoader", "Section [{1}]: a template entry is skipped ({2}); it is never typed with its braces.",
+			Where, "executor_missing")
+		return false
+	}
 	try Fields := HS_EntryLineAction(Line, &Refusal)
 	catch as Err
 		Refusal := Err.Message

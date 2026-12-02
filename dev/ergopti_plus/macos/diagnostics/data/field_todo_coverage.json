@@ -256,15 +256,9 @@
 				{
 					"step": "field_physical_shortcuts",
 					"report": ["physical_delivery_available"]
-				},
-				{
-					"step": "guided_physical_shortcut"
-				},
-				{
-					"step": "guided_physical_shortcut_output"
 				}
 			],
-			"condition": "Karabiner-Elements and the keymap tap running; a physical slot the person binds during the run."
+			"condition": "Karabiner-Elements and the keymap tap running; a physical slot already saved in config.toml (the editor window is removed)."
 		},
 		{
 			"id": "taphold_word_reset",

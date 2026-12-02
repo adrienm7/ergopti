@@ -97,11 +97,16 @@ var LayoutSource = (function () {
 		'magic'
 	];
 	// A layout's own repeat and magic keys (docs/design/magic-and-repeat-keys.md):
-	// how far back a repeat key reaches and the longest context of a magic rule.
+	// how far back a repeat key reaches, the longest context of a magic rule and
+	// the longest text a rule or a fallback types.
 	// The values of _shared/layouts/data/analysis/analysis_model.json « context_keys »,
 	// which the Studio's analysis reads (tools/test/test-layout-context-keys.cjs pins
 	// them equal): this classic script has no data file of its own.
-	const CONTEXT_KEYS = Object.freeze({ repeat_depths: Object.freeze([1, 2]), context_max: 2 });
+	const CONTEXT_KEYS = Object.freeze({
+		repeat_depths: Object.freeze([1, 2]),
+		context_max: 2,
+		types_max: 256
+	});
 	// The ISO key left of Z, and where the ANSI derivation moves it by default.
 	const ISO_EXTRA_KEY = 'IntlBackslash';
 	const ANSI_EXTRA_KEY = 'Backquote';
@@ -184,9 +189,10 @@ var LayoutSource = (function () {
 
 	/**
 	 * Validate a text, dead-state, action, physical chord, disabled, repeat or
-	 * magic mapping; magicUsed collects the magic tables the mappings name.
+	 * magic mapping, which names a table the layout holds; a magic mapping may
+	 * carry a `text` too: the key types it where no rule of the table applies.
 	 */
-	function mapping(value, path, deadKeys, modifiers, magicTables, magicUsed) {
+	function mapping(value, path, deadKeys, modifiers, magicTables) {
 		record(
 			value,
 			[
@@ -207,13 +213,20 @@ var LayoutSource = (function () {
 		const kinds = ['text', 'dead_key', 'action', 'key', 'disabled', 'repeat', 'magic'].filter(
 			(kind) => own(value, kind)
 		);
-		requireValue(kinds.length === 1, path);
+		// A magic key may also type a character of its own, where no rule applies
+		// (the ★ key of Ergopti+, a hotstring trigger): `magic` with `text`.
+		// A repeat key likewise types its text where there is nothing to repeat.
+		const overText =
+			kinds.length === 2 &&
+			kinds.includes('text') &&
+			(kinds.includes('magic') || kinds.includes('repeat'));
+		requireValue(kinds.length === 1 || overText, path);
+		if (overText) requireValue(value.text !== '', `${path}.text`);
 		// A repeat key types the character typed `repeat` places back.
 		if (own(value, 'repeat'))
 			requireValue(CONTEXT_KEYS.repeat_depths.includes(value.repeat), `${path}.repeat`);
 		if (own(value, 'magic')) {
 			reference(value.magic, magicTables, `${path}.magic`);
-			magicUsed.add(value.magic);
 		}
 		if (own(value, 'text')) string(value.text, `${path}.text`, true);
 		if (own(value, 'dead_key')) reference(value.dead_key, deadKeys, `${path}.dead_key`);
@@ -396,11 +409,14 @@ var LayoutSource = (function () {
 				},
 				(rule) => (own(rule, 'input') ? `text:${rule.input}` : `dead:${rule.input_dead_key}`)
 			);
-		// The magic keys' tables: each rule's context (one to context_max
-		// characters of output text) is unique, each output one character.
+		// The magic keys' tables, independent of the keys that name them: each
+		// rule's context (one to context_max characters of output text) is
+		// unique, each output a text of one to types_max characters.
 		const magicTables = new Set();
-		const magicUsed = new Set();
-		const oneCharacter = (text) => Array.from(text).length === 1 && !CONTROL.test(text);
+		const typedText = (text) =>
+			Array.from(text).length >= 1 &&
+			Array.from(text).length <= CONTEXT_KEYS.types_max &&
+			!CONTROL.test(text);
 		if (own(source, 'magic'))
 			list(
 				source.magic,
@@ -421,13 +437,17 @@ var LayoutSource = (function () {
 								'source_magic_context'
 							);
 							string(rule.types, `${where}.types`);
-							requireValue(oneCharacter(rule.types), `${where}.types`);
+							requireValue(typedText(rule.types), `${where}.types`, 'source_magic_types');
 						},
 						(rule) => rule.after
 					);
 					if (own(entry, 'fallback')) {
 						string(entry.fallback, `${at}.fallback`, true);
-						requireValue(entry.fallback === '' || oneCharacter(entry.fallback), `${at}.fallback`);
+						requireValue(
+							entry.fallback === '' || typedText(entry.fallback),
+							`${at}.fallback`,
+							'source_magic_types'
+						);
 					}
 					magicTables.add(entry.id);
 				},
@@ -457,7 +477,7 @@ var LayoutSource = (function () {
 					requireValue(table(entry.keys), `${at}.keys`);
 					for (const [key, value] of Object.entries(entry.keys)) {
 						keyCode(key, `${at}.keys.${key}`);
-						mapping(value, `${at}.keys.${key}`, deadKeys, modifiers, magicTables, magicUsed);
+						mapping(value, `${at}.keys.${key}`, deadKeys, modifiers, magicTables);
 					}
 					// The ANSI variant's own mappings where the derivation rule is not enough
 					// (Bépo's ANSI hardware map), applied after it, on every platform.
@@ -465,7 +485,7 @@ var LayoutSource = (function () {
 						requireValue(table(entry.ansi_keys), `${at}.ansi_keys`);
 						for (const [key, value] of Object.entries(entry.ansi_keys)) {
 							keyCode(key, `${at}.ansi_keys.${key}`);
-							mapping(value, `${at}.ansi_keys.${key}`, deadKeys, modifiers, magicTables, magicUsed);
+							mapping(value, `${at}.ansi_keys.${key}`, deadKeys, modifiers, magicTables);
 						}
 					}
 					if (own(entry, 'platform_keys')) {
@@ -475,7 +495,7 @@ var LayoutSource = (function () {
 							requireValue(table(bindings), where);
 							for (const [key, value] of Object.entries(bindings)) {
 								keyCode(key, `${where}.${key}`);
-								mapping(value, `${where}.${key}`, deadKeys, modifiers, magicTables, magicUsed);
+								mapping(value, `${where}.${key}`, deadKeys, modifiers, magicTables);
 							}
 						}
 					}
@@ -574,7 +594,7 @@ var LayoutSource = (function () {
 						at
 					);
 					keyCode(entry.key, `${at}.key`);
-					mapping(entry.tap, `${at}.tap`, deadKeys, modifiers, magicTables, magicUsed);
+					mapping(entry.tap, `${at}.tap`, deadKeys, modifiers, magicTables);
 					requireValue(own(entry, 'hold_layer') !== own(entry, 'hold_modifier'), at);
 					if (own(entry, 'hold_layer')) reference(entry.hold_layer, layers, `${at}.hold_layer`);
 					if (own(entry, 'hold_modifier'))
@@ -586,9 +606,6 @@ var LayoutSource = (function () {
 				},
 				(entry) => entry.key
 			);
-		// A magic table no key types is a typo or a leftover: refused like an unknown one.
-		for (const id of magicTables)
-			requireValue(magicUsed.has(id), `magic.${id}`, 'source_magic_unused');
 		if (own(source, 'windows')) {
 			record(source.windows, ['flags', 'nls', 'key_names', 'kana_key'], [], 'windows');
 			// The physical key that holds the Kana level on Windows (Right Alt by default).

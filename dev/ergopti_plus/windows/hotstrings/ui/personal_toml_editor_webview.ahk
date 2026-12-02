@@ -553,6 +553,9 @@ _HsEdWeb_InitDataJs() {
 				. ",is_case_sensitive_strict:" . ((e.Has("is_case_sensitive_strict") && e["is_case_sensitive_strict"]) ? "true" : "false")
 			if (e.Has("priority") && e["priority"] != "")
 				entry .= ",priority:" . e["priority"]
+			; The opt-in output template, sent only when set so the page writes it back.
+			if (e.Has("template") && e["template"])
+				entry .= ",template:true"
 			; An action entry's fields, erase_trigger only when the trigger is kept.
 			if e.Has("action") {
 				entry .= ",action:" . _HsEdWeb_JsStr(e["action"])
@@ -588,6 +591,7 @@ _HsEdWeb_InitDataJs() {
 		. ",default_section:" . defSecJs
 		. ",default_priority:" . defPrioJs
 		. ",open_mode:" . _HsEdWeb_JsStr("menu")
+		. ",platform:" . _HsEdWeb_JsStr("windows")
 		. ",actions:" . _HsEdWeb_ChoicesJs(GestureHotstringActionChoices())
 		. ",workflows:" . _HsEdWeb_ChoicesJs(_HsEdWeb_WorkflowChoices())
 		. "})"

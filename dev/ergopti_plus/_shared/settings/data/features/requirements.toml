@@ -192,7 +192,6 @@ content = [
 "diagnostics/ui/healthcheck/" = "the health check probes the device access"
 "gestures/ui/menu/gestures.lua" = "the gestures menu edits the settings"
 "core/ui/ui/modal.lua" = "releases the grab while a dialog is open, for every feature alike"
-"ui/physical_shortcuts/" = "the shortcut editor captures one key combination to store it"
 "diagnostics/adapters/session_check_ports.lua" = "the field run's session check reads the grab and the device access"
 
 [detection.linux.uinput]
@@ -201,6 +200,8 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 [detection.linux.uinput.owners]
 # The layout emulation types its characters through the injector.
 "hotstrings/engine/injector.lua" = ["hotstrings.**", "llm.**", "layout.emulated_layout", "layout.ergopti_base", "layout.ergopti_alt_gr", "layout.ergopti_variant", "layout.emulate_number_row", "layout.emulate_top_row", "layout.emulate_home_row", "layout.emulate_bottom_row"]
+# The template executor presses its keys and types its text through the injector.
+"hotstrings/engine/template/runner.lua" = ["hotstrings.**"]
 "hotstrings/engine/dynamic/" = ["hotstrings.dynamic.*"]
 "modules/shortcuts/manager.lua" = ["shortcuts.**"]
 "platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
@@ -291,6 +292,5 @@ content = ['WebView2Loader', 'CreateCoreWebView2']
 "settings/ui/paths_editor/" = "the folders editor is not a manifest feature"
 "hotstrings/ui/personal_info_editor/" = "the personal information editor edits the settings"
 "hotstrings/ui/personal_toml_editor_webview.ahk" = "the personal hotstrings editor edits the settings"
-"ui/physical_shortcuts/" = "the physical shortcut editor edits the shortcut settings"
 "ai/ui/prompt_editor/" = "the prompt profile editor edits the settings"
 "ui/update_check/" = "the update window is not a manifest feature"

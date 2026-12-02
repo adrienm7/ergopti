@@ -14,8 +14,10 @@
 ;    product of the two variances, so a tolerance means the same on each OS.
 ;    AHK ImageSearch is not used: its *n variation counts colour shades per
 ;    pixel and has no mapping to a correlation tolerance.
-; 2. Power-of-two scales (a box average halves, a pixel copy doubles), and a
-;    coarse pass at every pixel phase, as in the shared module.
+; 2. Power-of-two scales (a box average halves, a pixel copy doubles) and the
+;    fractional 1.25 and 1.5 (AutoClickResizeRational, one integer rule pinned by
+;    the corpus' resize_vectors), and a coarse pass at every pixel phase, as in
+;    the shared module.
 ; 3. The coarse candidates are kept as a bounded best-first list rather than
 ;    fully sorted: the order (score, then y, then x) is total, so the kept
 ;    candidates are the ones the shared full sort keeps.
@@ -115,11 +117,126 @@ AutoClickDouble(Image) {
 	return { Width: Sw * 2, Height: Image.Height * 2, Pixels: Pixels }
 }
 
-; Resizes an image by a power-of-two factor.
+; The fractional factors besides the powers of two, as [p, q]: a pixel copy
+; enlarges p times, then a q x q box average reduces (docs: the corpus' resize_vectors).
+global AUTO_CLICK_FRACTIONAL_SCALES := Map(1.25, [5, 4], 1.5, [3, 2])
+
+; Resizes an image by a rational factor p/q: floor(Width * p / q) by
+; floor(Height * p / q), each pixel the rounded mean of the q x q cells of the
+; source enlarged p times by pixel copy. Integers only, so every driver gets the
+; same bytes (the corpus' resize_vectors).
 ; @returns {Object} The image.
-AutoClickScale(Image, Factor) {
+AutoClickResizeRational(Image, P, Q) {
+	W := (Image.Width * P) // Q
+	H := (Image.Height * P) // Q
+	if W < 1 || H < 1
+		throw ValueError("An image this small cannot be resized.")
+	Sw := Image.Width, Src := Image.Pixels
+	Area := Q * Q, Half := Area // 2
+	Pixels := []
+	Pixels.Capacity := W * H
+	Y := 0
+	while Y < H {
+		X := 0
+		while X < W {
+			Sum := 0
+			J := 0
+			while J < Q {
+				Row := ((Y * Q + J) // P) * Sw + 1
+				I := 0
+				while I < Q {
+					Sum += Src[Row + (X * Q + I) // P]
+					I += 1
+				}
+				J += 1
+			}
+			Pixels.Push((Sum + Half) // Area)
+			X += 1
+		}
+		Y += 1
+	}
+	return { Width: W, Height: H, Pixels: Pixels }
+}
+
+; A display scale in whole percent, or "" when it is not a multiple of 1 %.
+_AutoClickPercent(Scale) {
+	if !IsNumber(Scale) || Scale <= 0 || Scale > 1000
+		return ""
+	Percent := Floor(Scale * 100 + 0.5)
+	if Abs(Scale * 100 - Percent) > 0.000001
+		return ""
+	return Percent
+}
+
+_AutoClickGcd(A, B) {
+	while B != 0 {
+		Remainder := Mod(A, B)
+		A := B
+		B := Remainder
+	}
+	return A
+}
+
+; The exact resize ratio from a capture scale to a display scale: display /
+; capture as a reduced fraction. Both must be known display scales (the
+; display_scales of auto_click_defaults.json).
+; @param Known {Array} The known display scales.
+; @returns {Object|String} { P, Q }, or "" when a scale is not a known display scale.
+AutoClickRatio(CaptureScale, DisplayScale, Known) {
+	C := _AutoClickPercent(CaptureScale), D := _AutoClickPercent(DisplayScale)
+	if C = "" || D = ""
+		return ""
+	HitC := false, HitD := false
+	for Scale in Known {
+		Percent := _AutoClickPercent(Scale)
+		if Percent = C
+			HitC := true
+		if Percent = D
+			HitD := true
+	}
+	if !HitC || !HitD
+		return ""
+	G := _AutoClickGcd(D, C)
+	return { P: D // G, Q: C // G }
+}
+
+; The fraction of a factor that is the ratio of two known display scales, or "".
+_AutoClickFractionOf(Factor, Known) {
+	for Capture in Known {
+		for Display in Known {
+			R := AutoClickRatio(Capture, Display, Known)
+			if IsObject(R) && R.P != R.Q && Abs(Factor * R.Q - R.P) < 0.000000001
+				return R
+		}
+	}
+	return ""
+}
+
+_AutoClickIsPowerOfTwo(Factor) {
+	F := Factor
+	while F > 1
+		F := F / 2
+	while F < 1
+		F := F * 2
+	return F = 1
+}
+
+; Resizes an image by a power of two, by 1.25 or 1.5, or by the ratio of two
+; known display scales.
+; @param Known {Array|String} The known display scales, "" for none.
+; @returns {Object} The image.
+AutoClickScale(Image, Factor, Known := "") {
+	global AUTO_CLICK_FRACTIONAL_SCALES
 	if !IsNumber(Factor) || Factor <= 0
 		throw ValueError("A scale factor must be a positive number.")
+	if AUTO_CLICK_FRACTIONAL_SCALES.Has(Float(Factor))
+		return AutoClickResizeRational(Image, AUTO_CLICK_FRACTIONAL_SCALES[Float(Factor)][1],
+			AUTO_CLICK_FRACTIONAL_SCALES[Float(Factor)][2])
+	if IsObject(Known) && !_AutoClickIsPowerOfTwo(Factor) {
+		Fraction := _AutoClickFractionOf(Factor, Known)
+		if IsObject(Fraction)
+			return AutoClickResizeRational(Image, Fraction.P, Fraction.Q)
+	}
 	Out := Image, F := Factor
 	while F > 1 {
 		Out := AutoClickDouble(Out)
@@ -130,7 +247,7 @@ AutoClickScale(Image, Factor) {
 		F := F * 2
 	}
 	if F != 1
-		throw ValueError("A scale factor must be a power of two.")
+		throw ValueError("A scale factor must be a power of two or a ratio of known display scales.")
 	return Out
 }
 
@@ -256,8 +373,10 @@ _AutoClickPhaseVariants(Image, Levels, MinW, MinH) {
 ; ==================================
 
 ; Finds the best match of one template in an image, across scales.
-; @param Options {Map} threshold, scales, coarse_min_px, coarse_margin and
-;   coarse_candidates, as in _shared/shortcuts/data/auto_click_defaults.json.
+; @param Options {Map} threshold, scales, display_scales, coarse_min_px, coarse_margin and
+;   coarse_candidates, as in _shared/shortcuts/data/auto_click_defaults.json, and
+;   optionally capture_scale and display_scale: a template captured at one known
+;   display scale is tried at the exact ratio only, else at each fixed scale.
 ; @param Reason {VarRef} Set to "template_uniform" when the template cannot match.
 ; @returns {Object|String} { X, Y, Width, Height, Score, Scale }, 0-based
 ;   top-left corner, or "" when no position reaches the threshold.
@@ -274,9 +393,25 @@ AutoClickFind(Image, Template, Options, &Reason := "") {
 	Reason := ""
 	Cache := { Variants: Map(), Sum: "", Sq: "" }
 	Best := "", Uniform := false
-	for Factor in Options["scales"] {
-		try Scaled := AutoClickScale(Template, Factor)
-		catch
+	Known := Options.Has("display_scales") ? Options["display_scales"] : ""
+	Attempts := []
+	if Options.Has("capture_scale") && Options.Has("display_scale") && IsObject(Known) {
+		Ratio := AutoClickRatio(Options["capture_scale"], Options["display_scale"], Known)
+		if IsObject(Ratio)
+			Attempts.Push({ Factor: Ratio.P / Ratio.Q, P: Ratio.P, Q: Ratio.Q })
+	}
+	if Attempts.Length = 0 {
+		for Fixed in Options["scales"]
+			Attempts.Push({ Factor: Fixed, P: 0, Q: 0 })
+	}
+	for Attempt in Attempts {
+		Factor := Attempt.Factor
+		try {
+			if Attempt.P > 0
+				Scaled := Attempt.P = Attempt.Q ? Template : AutoClickResizeRational(Template, Attempt.P, Attempt.Q)
+			else
+				Scaled := AutoClickScale(Template, Factor, Known)
+		} catch
 			continue
 		if Scaled.Width > Image.Width || Scaled.Height > Image.Height
 			continue

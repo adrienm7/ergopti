@@ -1,11 +1,11 @@
 --- tests/unit/core/ui/webview/test_native_lifecycle.lua
 
 local helpers = require("tests.helpers")
--- The page sends its messages as JSON text (physical_shortcuts/script.js).
+-- The page sends its messages as JSON text.
 local Json = require("core.text.engine.json")
 
 -- Independent actual manager resource identity/retirement assertions.
-local run_contract = function(helpers,load_manager,load_host)
+local run_contract = function(helpers,load_manager)
  local function fixture(body)
   local loaded={};for name,value in pairs(package.loaded)do loaded[name]=value end
   local controls={windows={},closed={},register=true,release=true,constructor_calls=0,destroy_calls=0,release_calls=0,release_all_calls=0,logs={},views={},view_destroy_calls=0,unregister_calls=0,disconnect_calls=0,signal_serial=0,ucms={},replies={}}
@@ -45,7 +45,7 @@ local run_contract = function(helpers,load_manager,load_host)
      return controls.register
     end
     function ucm:unregister_script_message_handler(name)
-     helpers.assert_eq(name=='metrics_typing_bridge' or name=='physical_shortcuts_bridge' or name=='config_cleanup_bridge' or name=='healthcheck',true,'Only exact owned registration retires')
+     helpers.assert_eq(name=='metrics_typing_bridge' or name=='config_cleanup_bridge' or name=='healthcheck',true,'Only exact owned registration retires')
      controls.unregister_calls=controls.unregister_calls+1
      if controls.unregister=='throw'then error('private unregister detail')end
      if controls.unregister=='false'then return false end
@@ -90,7 +90,7 @@ local run_contract = function(helpers,load_manager,load_host)
   package.loaded['ui.metrics_typing.bridge']={bridge_name='metrics_typing_bridge',on_message=function(...)if controls.message then return controls.message(...)end;return true end,
    on_window_closed=function(epoch)controls.closed[#controls.closed+1]=epoch end}
   local called,detail=pcall(function()
-   local titles=require('core.ui.engine.window_titles');package.loaded['core.ui.engine.window_titles']={compose=titles.compose,key_for_app=function(app)if app=='physical_shortcuts'then return 'physical_shortcuts.window_title'end;return titles.key_for_app(app)end}
+   local titles=require('core.ui.engine.window_titles');package.loaded['core.ui.engine.window_titles']={compose=titles.compose,key_for_app=titles.key_for_app}
    package.loaded['core.ui.ui.webkit_host']=nil;manager=load_manager();package.loaded['core.ui.ui.webview_manager']=manager;manager.build_page_html=function()return'<html>inert owned page</html>'end
    manager.set_daemon_state({input_capture_gate={release=function(_,epoch)
     controls.release_calls=controls.release_calls+1
@@ -575,81 +575,6 @@ local run_contract = function(helpers,load_manager,load_host)
     c.disconnect=nil;helpers.assert_eq(m.hide('metrics_typing',epoch),true);helpers.assert_eq(c.closed,{epoch})
    end)
   end)
-  if load_host then
-   -- These scopes grant only the fixture's controlled physical authority.
-   -- GUI readiness alone must never admit a missing or refused delivery owner.
-   for _,mode in ipairs({'missing','false','unknown','throw'})do
-    helpers.it('(native-window-owner) actual physical host refuses delivery authority before allocation: '..mode,function()
-     fixture(function(m,c)
-      local queried,scope_calls=0,0
-      local scope={capture_editor_inventory=function()scope_calls=scope_calls+1 end,editor_source_current=function()scope_calls=scope_calls+1 end,edit=function()scope_calls=scope_calls+1 end}
-      if mode~='missing'then
-       scope.physical_delivery_available=function()
-        queried=queried+1
-        if mode=='throw'then error('private capability detail')end
-        if mode=='unknown'then return 1 end
-        return false
-       end
-      end
-      local host=load_host();package.loaded['ui.physical_shortcuts.bridge']=host
-      helpers.assert_eq(m.native_available(),true,'Controlled GUI exists independently of physical delivery')
-      helpers.assert_eq(host.available(scope),false,'Only literal acknowledged physical authority may admit a host')
-      helpers.assert_eq(host.open({scope=scope,is_paused=function()return false end}),false)
-      helpers.assert_eq(queried,mode=='missing' and 0 or 2,'Both actual admission paths inspect the owned capability')
-      helpers.assert_eq(scope_calls,0,'Refusal cannot read or publish configuration')
-      helpers.assert_eq(c.constructor_calls,0,'Refusal allocates no native window')
-      helpers.assert_eq(#c.views,0,'Refusal allocates no WebView')
-      helpers.assert_eq(m.current_epoch('physical_shortcuts'),nil,'Refusal creates no page debt or epoch')
-      helpers.assert_eq(host.close(),true,'No resource debt was acquired')
-     end)
-    end)
-   end
-   for _,mode in ipairs({'destroy','release'})do
-    helpers.it('(native-window-owner) actual physical host retains failed acquisition debt: '..mode,function()
-     fixture(function(m,c)
-      local received,retired=0,0
-      package.loaded['shortcuts.engine.physical_slots']={new=function()return{candidates=function()return{}end}end}
-      package.loaded['core.fs.engine.paths']={shared=function()return helpers.driver_root() .. '/../_shared/layouts/data/keycodes/physical_keys.json'end}
-      package.loaded['gestures.engine.manager']={}
-      package.loaded['shortcuts.engine.physical_editor_window']={new=function(options)
-       local closed=false
-       return{retire=function()closed=true;retired=retired+1;return true end,receive=function()if closed or options.page_current()~=true then return false end;received=received+1;return true end}
-      end}
-      local host=load_host();package.loaded['ui.physical_shortcuts.bridge']=host
-      local options={scope={capture_editor_inventory=function()end,editor_source_current=function()end,edit=function()end,physical_delivery_available=function()return true end},is_paused=function()return false end}
-      c.present=function()error('private acquisition detail')end
-      if mode=='destroy'then c.destroy='false'else c.release=false end
-      helpers.assert_eq(host.open(options),false);local epoch=m.current_epoch('physical_shortcuts')
-      helpers.assert_true(type(epoch)=='number',table.concat(c.logs,' | '));helpers.assert_eq(host.open(options),false);helpers.assert_eq(c.constructor_calls,1)
-      helpers.assert_eq(host.on_message(Json.encode({action='ready'}),{},{app_name='physical_shortcuts',epoch=epoch}),false);helpers.assert_eq(received,0)
-      c.present=nil;c.destroy=nil;c.release=true
-      helpers.assert_eq(host.close(),true);helpers.assert_eq(m.current_epoch('physical_shortcuts'),nil)
-      helpers.assert_eq(host.open(options),true);helpers.assert_eq(c.constructor_calls,2)
-      host.on_window_closed(epoch)
-      helpers.assert_eq(host.on_message(Json.encode({action='ready'}),{},{app_name='physical_shortcuts',epoch=m.current_epoch('physical_shortcuts')}),true)
-      helpers.assert_eq(received,1);helpers.assert_eq(host.close(),true)
-     end)
-    end)
-   end
-   helpers.it('(native-window-owner) actual host adopts epoch before synchronous ready and close',function()
-    fixture(function(m,c)
-     local received=0
-     package.loaded['shortcuts.engine.physical_slots']={new=function()return{candidates=function()return{}end}end}
-     package.loaded['core.fs.engine.paths']={shared=function()return helpers.driver_root() .. '/../_shared/layouts/data/keycodes/physical_keys.json'end}
-     package.loaded['gestures.engine.manager']={}
-     package.loaded['shortcuts.engine.physical_editor_window']={new=function(options)return{retire=function()return true end,receive=function()helpers.assert_eq(options.page_current(),true);received=received+1;return true end}end}
-     local host=load_host();package.loaded['ui.physical_shortcuts.bridge']=host
-     local options={scope={capture_editor_inventory=function()end,editor_source_current=function()end,edit=function()end,physical_delivery_available=function()return true end},is_paused=function()return false end}
-     c.present=function()
-      helpers.assert_eq(host.on_message(Json.encode({action='ready'}),{},{app_name='physical_shortcuts',epoch=m.current_epoch('physical_shortcuts')}),true)
-      helpers.assert_eq(received,0,'Provisional native page does not initialize editor')
-     end
-     helpers.assert_eq(host.open(options),true);helpers.assert_eq(received,1);helpers.assert_eq(host.close(),true)
-     c.present=function()m.hide('physical_shortcuts',m.current_epoch('physical_shortcuts'))end
-     helpers.assert_eq(host.open(options),false);helpers.assert_eq(m.current_epoch('physical_shortcuts'),nil)
-    end)
-   end)
-  end
   helpers.it('(native-window-owner) old native callbacks cannot retire successor',function()
    fixture(function(m,c)
     helpers.assert_eq(m.show('metrics_typing','en'),true);local old=m.current_epoch('metrics_typing');helpers.assert_eq(m.hide('metrics_typing',old),true)
@@ -672,4 +597,4 @@ local run_contract = function(helpers,load_manager,load_host)
  end)
 end
 
-run_contract(helpers,function()package.loaded['core.ui.ui.webview_manager']=nil;return require('core.ui.ui.webview_manager')end,function()package.loaded['ui.physical_shortcuts.bridge']=nil;return require('ui.physical_shortcuts.bridge')end)
+run_contract(helpers,function()package.loaded['core.ui.ui.webview_manager']=nil;return require('core.ui.ui.webview_manager')end)

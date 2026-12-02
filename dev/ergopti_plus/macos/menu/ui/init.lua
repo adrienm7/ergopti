@@ -1687,7 +1687,6 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	})
 	local ctx = {
 		is_paused = live_pause,
-		physical_shortcuts_scope = function() return preference_scope_owner("shortcuts") end,
 		commit_program_parameter = program_parameter_owner.apply,
 		apply_gesture_scope = apply_gesture_scope,
 		apply_preference_scope = apply_preference_scope,

@@ -181,11 +181,9 @@ helpers.describe("diagnostics without a native window (Linux)", function()
 	helpers.it("(window-unavailable-every-page) answers every registered page in words without lgi", function()
 		local pages = registered_pages()
 		helpers.assert_true(#pages >= 20, "the page registry is read: " .. #pages)
-		-- The error window is its caller's notice (below); the physical
-		-- shortcuts page opens only through its bridge's session, whose refusal
-		-- says physical_shortcuts.window_unavailable; the bridges that deliver
-		-- without a window have their own tests.
-		local own_answer = { error_dialog = true, physical_shortcuts = true }
+		-- The error window is its caller's notice (below); the bridges that
+		-- deliver without a window have their own tests.
+		local own_answer = { error_dialog = true }
 		for _, page in ipairs(pages) do
 			if not own_answer[page] and not delivers_without_window(page) then
 				without_window(LGI, function(manager, record)

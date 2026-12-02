@@ -263,15 +263,16 @@ end
 local ADAPTER_SPECS = {
 	-- Reachable interfaces only; native execution and consent are checked separately.
 	{
-		id       = "adapters.auto_click_ports",
-		contract = { "ports" },
-		-- The anti-sleep auto-clicker builds its session ports when Ctrl+M starts it.
+		id       = "adapters.auto_click_native",
+		contract = { "frontmost", "session_properties", "mouse_position", "set_mouse_position", "left_click_types",
+			"absolute_time_ns", "preferred_languages" },
+		-- The pure auto-click ports (platform/system/auto_click_ports.lua) are built when Ctrl+M starts the mode.
 		wired    = true,
 	},
 	{
-		id       = "adapters.screen_text_ports",
-		contract = { "select_region", "set_clipboard" },
-		-- The « Capture → texte » action (Ctrl+O) selects a region and copies its text.
+		id       = "adapters.screen_text_native",
+		contract = { "select_region", "pointer_screen_scale", "pasteboard_write", "pasteboard_read" },
+		-- The « Capture → texte » action (Ctrl+O), through platform/system/screen_text_ports.lua.
 		wired    = true,
 	},
 	{

@@ -32,7 +32,7 @@ local _ports = nil
 --- @param callback function (path|nil, reason): reason "cancelled" on Escape.
 function M.select_region(callback)
 	local Vision = require("modules.shortcuts.actions.auto_click").vision()
-	local Native = require("adapters.screen_text_ports")
+	local Native = require("platform.system.screen_text_ports")
 	local CaptureFlow = require("modules.shortcuts.actions.screen_capture_flow")
 	local FileSystem = require("core.fs.adapters.file_system")
 	if not CaptureFlow.ensure_permission("Text capture") then
@@ -56,13 +56,13 @@ end
 --- The native ports of one run.
 local function default_ports()
 	local Vision = require("modules.shortcuts.actions.auto_click").vision()
-	local Native = require("adapters.screen_text_ports")
+	local Native = require("platform.system.screen_text_ports")
 	local FileSystem = require("core.fs.adapters.file_system")
 	local i18n = require("core.i18n.engine.i18n")
 	return {
 		select = M.select_region,
 		recognize = function(path, callback)
-			Vision.recognize_file(path, { layout = "block", languages = require("adapters.auto_click_ports").languages() },
+			Vision.recognize_file(path, { layout = "block", languages = require("platform.system.auto_click_ports").languages() },
 				callback)
 		end,
 		set_clipboard = Native.set_clipboard,

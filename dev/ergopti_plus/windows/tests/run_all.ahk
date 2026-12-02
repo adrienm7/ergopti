@@ -246,7 +246,8 @@ global _DefaultLogsDir := _LogsDir
 ; The navigation layer's hotkey table, built from layer files; registration is
 ; injectable, so unit/platform/remap/layers/test_nav_layer_table.ahk drives it without a live hook.
 #Include ../platform/remap/nav_layer_table.ahk
-#Include ../ui/physical_shortcuts/init.ahk
+#Include ../modules/shortcuts/physical_slots.ahk
+#Include ../modules/shortcuts/physical_delivery.ahk
 #Include ../ui/menu/menu_taphold.ahk
 ; The hotstring gate and « all sections » rows, built over the live Features.
 #Include ../hotstrings/ui/menu/switches.ahk
@@ -408,6 +409,7 @@ InstallHotstringHooks()
 #Include ../core/fs/adapters/storage.ahk
 #Include ../core/process/adapters/lifecycle.ahk
 #Include ../platform/input/key_state.ahk
+#Include ../platform/input/keyboard_hook_guard.ahk
 #Include ../adapters/keyboard_layout_switch.ahk
 #Include ../apps/adapters/launcher.ahk
 #Include ../core/crypto/crypto.ahk
@@ -613,8 +615,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_terminator_admission.ahk
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk
 #Include unit/menu/test_helpers.ahk
-#Include unit/ui/physical_shortcuts/test_physical_shortcut_host.ahk
-#Include unit/ui/physical_shortcuts/test_physical_shortcut_delivery.ahk
+#Include unit/modules/shortcuts/test_physical_shortcut_delivery.ahk
 #Include unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk
 #Include unit/menu/test_manifest_menu_declarations_are_read.ahk
 #Include unit/menu/test_manifest_menu_declared_groups.ahk
@@ -2239,6 +2240,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/expander/test_pause_switch_policy.ahk
 #Include unit/modules/keymap/test_pause_layout_switch.ahk
 #Include unit/modules/keymap/test_layout_registry_watch.ahk
+#Include unit/platform/input/test_keyboard_hook_guard.ahk
 #Include unit/modules/keymap/test_system_layout_install.ahk
 #Include unit/modules/keymap/test_number_row_native_hkl.ahk
 #Include meta/platform/remap/altgr/test_altgr_kana_taphold_entry.ahk

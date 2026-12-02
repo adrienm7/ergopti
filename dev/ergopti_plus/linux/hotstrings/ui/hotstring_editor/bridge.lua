@@ -290,6 +290,7 @@ local function build_payload(state, open_mode, parsed, opening)
 						is_case_sensitive = e.is_case_sensitive == true,
 						final_result      = e.final_result == true,
 						is_case_sensitive_strict = e.is_case_sensitive_strict == true,
+						template          = e.template == true,
 						-- Omitted rather than defaulted when absent: nil means "inherit
 						-- the source default", and writing a number here would silently
 						-- pin every entry to whatever that default happened to be.
@@ -338,6 +339,9 @@ local function build_payload(state, open_mode, parsed, opening)
 		default_section  = pref("default_section"),
 		default_priority = default_priority,
 		open_mode        = open_mode or "menu",
+		-- The page asks the host which system it runs on (the template panel's
+		-- availability and shortcut modifiers depend on it).
+		platform         = "linux",
 		actions          = Json.array(require("gestures.engine.manager").get_hotstring_action_choices()),
 		workflows        = Json.array(require("modules.shortcuts.workflows").choices() or {}),
 	}
@@ -393,6 +397,7 @@ local function save_all(state, data, context)
 			for _, flag in ipairs({ "is_word", "auto_expand", "is_case_sensitive", "final_result", "is_case_sensitive_strict" }) do
 				if type(entry[flag]) ~= "boolean" then return false end
 			end
+			if entry.template ~= nil and type(entry.template) ~= "boolean" then return false end
 			if entry.priority ~= nil and not require("hotstrings.engine.catalogue.personal_metadata").valid("priority", entry.priority) then return false end
 		end
 		listed[name] = true
@@ -485,6 +490,7 @@ local function save_all(state, data, context)
 						is_case_sensitive = e.is_case_sensitive == true,
 						final_result      = e.final_result == true,
 						is_case_sensitive_strict = e.is_case_sensitive_strict == true,
+						template          = e.template == true,
 						priority          = type(e.priority) == "number" and e.priority or nil,
 						action            = e.action,
 						workflow          = e.workflow,

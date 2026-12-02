@@ -21,6 +21,14 @@
 					},
 					"Quote": {
 						"magic": "sfb"
+					},
+					"KeyH": {
+						"text": "·",
+						"repeat": 1
+					},
+					"KeyJ": {
+						"text": "★",
+						"magic": "sfb"
 					}
 				}
 			},
@@ -46,6 +54,7 @@
 		"tap_holds": [],
 		"remaps": [],
 		"not_emulated": [],
+		"magic_types_max": 256,
 		"magic": {
 			"sfb": {
 				"rules": [
@@ -60,6 +69,10 @@
 					{
 						"after": "ce",
 						"types": "s"
+					},
+					{
+						"after": "ti",
+						"types": "ons"
 					}
 				],
 				"fallback": ""
@@ -88,6 +101,14 @@
 					},
 					"Quote": {
 						"magic": "sfb"
+					},
+					"KeyH": {
+						"text": "·",
+						"repeat": 1
+					},
+					"KeyJ": {
+						"text": "★",
+						"magic": "sfb"
 					}
 				}
 			},
@@ -113,6 +134,7 @@
 		"tap_holds": [],
 		"remaps": [],
 		"not_emulated": [],
+		"magic_types_max": 256,
 		"magic": {
 			"sfb": {
 				"rules": [
@@ -127,6 +149,10 @@
 					{
 						"after": "ce",
 						"types": "s"
+					},
+					{
+						"after": "ti",
+						"types": "ons"
 					}
 				],
 				"fallback": ""
@@ -155,6 +181,14 @@
 					},
 					"Quote": {
 						"magic": "sfb"
+					},
+					"KeyH": {
+						"text": "·",
+						"repeat": 1
+					},
+					"KeyJ": {
+						"text": "★",
+						"magic": "sfb"
 					}
 				}
 			},
@@ -180,6 +214,7 @@
 		"tap_holds": [],
 		"remaps": [],
 		"not_emulated": [],
+		"magic_types_max": 256,
 		"magic": {
 			"sfb": {
 				"rules": [
@@ -194,6 +229,10 @@
 					{
 						"after": "ce",
 						"types": "s"
+					},
+					{
+						"after": "ti",
+						"types": "ons"
 					}
 				],
 				"fallback": ""
