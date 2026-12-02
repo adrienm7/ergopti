@@ -23,6 +23,9 @@
  * 5. Imports real domain spec files: mutations applied by Stryker to the domain
  *    code are exercised here, ensuring the score reflects actual coverage of the
  *    canonical algorithm rather than an internal copy.
+ * 6. Update-check schedule contract: replays every shared due, jitter, snap,
+ *    sanitize, record and delay vector and pins the tables, so timing validation,
+ *    preset snapping, state sanitising and due-time arithmetic are all reachable.
  * ==============================================================================
  */
 
@@ -1487,9 +1490,444 @@ suite('12/ Matcher Contract Fixtures', () => {
 	});
 });
 
+// =============================================
+// =============================================
+// ======= 13/ Update Schedule Contract ========
+// =============================================
+// =============================================
+
+suite('13/ Update Schedule Contract', () => {
+	const read_shared_json = (rel_path) =>
+		JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', sharedRel(rel_path)), 'utf8'));
+	const vectors = read_shared_json('updater/data/schedule_vectors.json');
+	const timing = read_shared_json('updater/data/defaults.json').timing;
+	const {
+		validateTiming,
+		snapInterval,
+		sanitizeState,
+		recordCheck,
+		jitterSeconds,
+		nextDue,
+		delayUntil
+	} = load_es_module(sharedRel('updater/data/schedule.js'));
+
+	/** The shipped timing with the given fields replaced. */
+	const timing_with = (patch) => ({ ...timing, ...patch });
+
+	/** Two presets are enough for validateTiming: the shortest and never. */
+	const short_timing = timing_with({
+		check_interval_presets: [
+			{ code: '5m', seconds: 300 },
+			{ code: 'never', seconds: 0 }
+		],
+		default_check_interval_sec: 300
+	});
+
+	test('replays every due vector of the shared table', () => {
+		for (const vector of vectors.due) {
+			assert.deepEqual(
+				nextDue({
+					now: vector.now,
+					startedAt: vector.started_at,
+					interval: vector.interval,
+					state: { ...vector.state },
+					timing
+				}),
+				{
+					dueAt: vector.expect.due_at === undefined ? null : vector.expect.due_at,
+					reason: vector.expect.reason
+				},
+				vector.id
+			);
+		}
+	});
+
+	test('replays every jitter vector of the shared table', () => {
+		for (const vector of vectors.jitter) {
+			assert.equal(
+				jitterSeconds(vector.seed, vector.anchor, vector.interval, timing),
+				vector.expect,
+				vector.id
+			);
+		}
+	});
+
+	test('replays every snap vector of the shared table', () => {
+		for (const vector of vectors.snap) {
+			assert.deepEqual(
+				snapInterval(vector.seconds, timing),
+				{ seconds: vector.expect, code: vector.code, snapped: vector.snapped },
+				vector.id
+			);
+		}
+	});
+
+	test('replays every sanitize vector of the shared table', () => {
+		for (const vector of vectors.sanitize) {
+			assert.deepEqual(
+				sanitizeState(vector.raw),
+				{ state: vector.expect, dropped: vector.dropped },
+				vector.id
+			);
+		}
+	});
+
+	test('replays every record vector of the shared table', () => {
+		for (const vector of vectors.record) {
+			assert.deepEqual(
+				recordCheck({ ...vector.state }, vector.now, vector.ok),
+				vector.expect,
+				vector.id
+			);
+		}
+	});
+
+	test('replays every delay vector of the shared table', () => {
+		for (const vector of vectors.delay) {
+			assert.equal(delayUntil(vector.due_at, vector.now, timing), vector.expect, vector.id);
+		}
+	});
+
+	test('the shared tables still hold every case this suite replays', () => {
+		assert.deepEqual(
+			vectors.due.map((vector) => vector.id),
+			[
+				'fresh_install_waits_for_the_boot_delay',
+				'fresh_install_evaluated_after_the_boot_delay',
+				'overdue_after_power_off_catches_up_after_the_boot_delay',
+				'overdue_weekly_check_after_ten_days_off',
+				'mid_interval_waits_for_interval_plus_jitter',
+				'restart_mid_interval_does_not_check_at_boot',
+				'short_interval_jitter_is_a_tenth_of_it',
+				'monthly_jitter_is_capped',
+				'clock_moved_back_checks_after_the_boot_delay',
+				'never_is_never_due',
+				'never_ignores_an_overdue_state',
+				'first_failure_retries_after_five_minutes',
+				'second_failure_retries_after_fifteen_minutes',
+				'repeated_failures_keep_the_last_backoff',
+				'backoff_never_exceeds_the_interval',
+				'failure_before_power_off_catches_up',
+				'wake_after_sleep_waits_for_the_boot_delay'
+			]
+		);
+		assert.deepEqual(
+			vectors.jitter.map((vector) => vector.id),
+			[
+				'daily',
+				'next_anchor_moves',
+				'five_minutes',
+				'monthly_capped',
+				'empty_seed',
+				'half_hour',
+				'no_span_no_jitter',
+				'weekly',
+				'hourly'
+			]
+		);
+		assert.deepEqual(
+			vectors.snap.map((vector) => vector.id),
+			[
+				'preset_is_kept',
+				'daily_default_is_kept',
+				'never_is_kept',
+				'retired_one_minute',
+				'retired_ten_minutes',
+				'retired_two_hours',
+				'retired_three_hours_is_nearer_six_by_ratio',
+				'retired_two_days_is_nearer_three_by_ratio',
+				'retired_seven_days',
+				'one_second',
+				'a_year',
+				'forty_minutes'
+			]
+		);
+		assert.deepEqual(
+			vectors.sanitize.map((vector) => vector.id),
+			[
+				'valid_state_is_kept',
+				'empty_state',
+				'unknown_fields_are_not_state',
+				'text_time_is_dropped',
+				'negative_and_fractional_values_are_dropped',
+				'non_text_seed_and_tag_are_dropped',
+				'empty_seed_is_dropped',
+				'a_record_that_is_not_an_object'
+			]
+		);
+		assert.deepEqual(
+			vectors.record.map((vector) => vector.id),
+			[
+				'success_resets_failures',
+				'failure_counts_and_keeps_the_last_success',
+				'first_failure_on_a_fresh_state',
+				'first_success_on_a_fresh_state'
+			]
+		);
+		assert.deepEqual(
+			vectors.delay.map((vector) => vector.id),
+			[
+				'due_in_the_past_runs_now',
+				'due_soon_waits_until_then',
+				'far_due_re_evaluates_first',
+				'due_exactly_at_the_re_evaluation'
+			]
+		);
+	});
+
+	test('validateTiming admits the shipped timing and names the first problem otherwise', () => {
+		const refuses = (candidate, pattern) =>
+			assert.throws(() => validateTiming(candidate), { name: 'Error', message: pattern });
+		assert.equal(validateTiming(timing), true);
+		assert.equal(validateTiming(short_timing), true);
+		assert.equal(validateTiming(timing_with({ jitter_percent: 100 })), true);
+		refuses(null, /timing must be an object/);
+		refuses('timing', /timing must be an object/);
+		refuses({}, /check_interval_presets needs at least two presets/);
+		refuses(
+			{ check_interval_presets: 'timing' },
+			/check_interval_presets needs at least two presets/
+		);
+		refuses(
+			{ check_interval_presets: [{ code: 'a', seconds: 1 }] },
+			/check_interval_presets needs at least two presets/
+		);
+		refuses(
+			timing_with({ check_interval_presets: [null, { code: 'never', seconds: 0 }] }),
+			/preset 0 has no valid code/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'A', seconds: 300 },
+					{ code: 'never', seconds: 0 }
+				]
+			}),
+			/preset 0 has no valid code/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'a-b', seconds: 300 },
+					{ code: 'never', seconds: 0 }
+				]
+			}),
+			/preset 0 has no valid code/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 5, seconds: 300 },
+					{ code: 'never', seconds: 0 }
+				]
+			}),
+			/preset 0 has no valid code/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'x', seconds: 300 },
+					{ code: 'x', seconds: 0 }
+				]
+			}),
+			/preset code x is declared twice/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'x', seconds: 1.5 },
+					{ code: 'never', seconds: 0 }
+				]
+			}),
+			/preset x must be a whole number of seconds/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'never', seconds: 0 },
+					{ code: 'x', seconds: 300 }
+				]
+			}),
+			/the never preset must be the last one/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'x', seconds: 300 },
+					{ code: 'y', seconds: 600 }
+				]
+			}),
+			/the never preset must be the last one/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'x', seconds: 0 },
+					{ code: 'never', seconds: 0 }
+				]
+			}),
+			/only the last preset may be 0 seconds/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'x', seconds: 300 },
+					{ code: 'never', seconds: 5 }
+				]
+			}),
+			/only the last preset may be 0 seconds/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'x', seconds: 600 },
+					{ code: 'y', seconds: 300 },
+					{ code: 'never', seconds: 0 }
+				]
+			}),
+			/presets must be ordered from the shortest to the longest/
+		);
+		refuses(
+			timing_with({ default_check_interval_sec: 7 }),
+			/default_check_interval_sec must be one of the presets/
+		);
+		refuses(
+			timing_with({ boot_check_delay_sec: 1.5 }),
+			/boot_check_delay_sec must be a whole number of seconds/
+		);
+		refuses(timing_with({ jitter_percent: 101 }), /jitter_percent must be 0 to 100/);
+		refuses(timing_with({ jitter_percent: -1 }), /jitter_percent must be 0 to 100/);
+		refuses(
+			timing_with({ jitter_max_sec: -1 }),
+			/jitter_max_sec must be a whole number of seconds/
+		);
+		refuses(
+			timing_with({ failure_backoff_sec: 300 }),
+			/failure_backoff_sec must list positive whole seconds/
+		);
+		refuses(
+			timing_with({ failure_backoff_sec: [] }),
+			/failure_backoff_sec must list positive whole seconds/
+		);
+		refuses(
+			timing_with({ failure_backoff_sec: [0] }),
+			/failure_backoff_sec must list positive whole seconds/
+		);
+		refuses(
+			timing_with({ failure_backoff_sec: [300, 0] }),
+			/failure_backoff_sec must list positive whole seconds/
+		);
+		refuses(
+			timing_with({
+				check_interval_presets: [
+					{ code: 'x', seconds: 300 },
+					{ code: 'y', seconds: 300 },
+					{ code: 'never', seconds: 0 }
+				]
+			}),
+			/presets must be ordered from the shortest to the longest/
+		);
+		refuses(timing_with({ reevaluate_sec: 0 }), /reevaluate_sec must be positive/);
+		refuses(timing_with({ reevaluate_sec: 1.5 }), /reevaluate_sec must be positive/);
+	});
+
+	test('snapInterval refuses non-integers and keeps the longer preset on a ratio tie', () => {
+		const tie = {
+			check_interval_presets: [
+				{ code: 'short', seconds: 100 },
+				{ code: 'long', seconds: 400 },
+				{ code: 'never', seconds: 0 }
+			]
+		};
+		assert.throws(() => snapInterval(1.5, timing), {
+			name: 'TypeError',
+			message: 'an interval must be a whole number of seconds'
+		});
+		assert.throws(() => snapInterval(-300, timing), { name: 'TypeError' });
+		assert.deepEqual(snapInterval(200, tie), { seconds: 400, code: 'long', snapped: true });
+		assert.deepEqual(snapInterval(100, tie), { seconds: 100, code: 'short', snapped: false });
+		assert.deepEqual(snapInterval(50, tie), { seconds: 100, code: 'short', snapped: true });
+		assert.deepEqual(snapInterval(400, tie), { seconds: 400, code: 'long', snapped: false });
+		assert.deepEqual(snapInterval(1, tie), { seconds: 100, code: 'short', snapped: true });
+		assert.deepEqual(snapInterval(100000, tie), { seconds: 400, code: 'long', snapped: true });
+		assert.deepEqual(snapInterval(0, tie), { seconds: 0, code: 'never', snapped: false });
+	});
+
+	test('sanitizeState treats an absent record as empty and an array as one bad record', () => {
+		assert.deepEqual(sanitizeState(undefined), { state: {}, dropped: [] });
+		assert.deepEqual(sanitizeState(null), { state: {}, dropped: [] });
+		assert.deepEqual(sanitizeState([1, 2]), { state: {}, dropped: ['check_state'] });
+	});
+
+	test('recordCheck keeps only known fields and leaves its input untouched', () => {
+		const state = { seed: 'ab12', failures: 1, last_check_at: 10, unknown_field: 5 };
+		const before = { ...state };
+		assert.deepEqual(recordCheck(state, 20, false), {
+			seed: 'ab12',
+			failures: 2,
+			last_check_at: 20
+		});
+		assert.deepEqual(state, before);
+		assert.deepEqual(recordCheck({ seed: 'ab12', failures: 0 }, 20, true), {
+			seed: 'ab12',
+			failures: 0,
+			last_check_at: 20,
+			last_success_at: 20
+		});
+	});
+
+	test('jitterSeconds yields nothing when the configured span is empty', () => {
+		assert.equal(jitterSeconds('ab12', 1700000000, 86400, timing_with({ jitter_percent: 0 })), 0);
+		assert.equal(jitterSeconds('ab12', 1700000000, 0, timing), 0);
+		assert.equal(jitterSeconds('ab12', 1699990000, 86400, timing), 677);
+		assert.equal(jitterSeconds('', 1700000000, 86400, timing), 1330);
+	});
+
+	test('nextDue schedules a zero-failure record and one checked exactly now', () => {
+		assert.deepEqual(
+			nextDue({
+				now: 1700000000,
+				startedAt: 1699000000,
+				interval: 86400,
+				state: { seed: 'ab12', last_check_at: 1699990000, failures: 0 },
+				timing
+			}),
+			{ dueAt: 1700077077, reason: 'scheduled' }
+		);
+		assert.deepEqual(
+			nextDue({
+				now: 1700000000,
+				startedAt: 1699000000,
+				interval: 86400,
+				state: { last_check_at: 1700000000 },
+				timing
+			}),
+			{ dueAt: 1700087730, reason: 'scheduled' }
+		);
+	});
+
+	test('nextDue keeps a due time that lands exactly on the boot delay', () => {
+		assert.deepEqual(
+			nextDue({
+				now: 1000,
+				startedAt: 1000,
+				interval: 30,
+				state: { seed: 'ab12', last_check_at: 1000 },
+				timing: timing_with({ jitter_percent: 0 })
+			}),
+			{ dueAt: 1030, reason: 'scheduled' }
+		);
+	});
+
+	test('delayUntil clamps to the re-evaluation window', () => {
+		assert.equal(delayUntil(1699999990, 1700000000, timing), 0);
+		assert.equal(delayUntil(1700000500, 1700000000, timing_with({ reevaluate_sec: 60 })), 60);
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 13/ Test Suite Result Summary =======
+// ======= 14/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 

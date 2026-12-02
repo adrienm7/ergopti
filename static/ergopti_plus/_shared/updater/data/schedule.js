@@ -42,6 +42,8 @@ const STATE_FIELDS = [
 	['last_success_at', 'time'],
 	['failures', 'count'],
 	['seed', 'seed'],
+	// Stryker disable next-line StringLiteral: 'tag' only names the fallback
+	// kind; any other spelling takes the same final branch in sanitizeState.
 	['last_notified_tag', 'tag']
 ];
 
@@ -129,18 +131,18 @@ function snapInterval(seconds, timing) {
 		const never = presets[presets.length - 1];
 		return { seconds: 0, code: never.code, snapped: false };
 	}
+	// Stryker disable next-line MethodExpression: including the never preset (0 s)
+	// cannot change the result — for a positive saved interval its ratio candidate
+	// is always 0, and 0 itself returned above.
 	const positive = presets.slice(0, -1);
 	let best = positive[0];
-	if (seconds >= positive[positive.length - 1].seconds) {
-		best = positive[positive.length - 1];
-	} else if (seconds > best.seconds) {
-		for (const preset of positive) {
-			// ratio(p) = max(p, s) / min(p, s); compared by cross-multiplication,
-			// exact because s lies between two presets here.
-			const candidate = Math.max(preset.seconds, seconds) * Math.min(best.seconds, seconds);
-			const current = Math.max(best.seconds, seconds) * Math.min(preset.seconds, seconds);
-			if (candidate <= current) best = preset;
-		}
+	for (const preset of positive) {
+		// ratio(p) = max(p, s) / min(p, s), compared by cross-multiplication.
+		// The comparison alone clamps: above the last preset every step moves up,
+		// below the first every step keeps the first, and a tie keeps the longer.
+		const candidate = Math.max(preset.seconds, seconds) * Math.min(best.seconds, seconds);
+		const current = Math.max(best.seconds, seconds) * Math.min(preset.seconds, seconds);
+		if (candidate <= current) best = preset;
 	}
 	return { seconds: best.seconds, code: best.code, snapped: best.seconds !== seconds };
 }
@@ -164,7 +166,7 @@ function sanitizeState(raw) {
 	for (const [field, kind] of STATE_FIELDS) {
 		if (!(field in raw)) continue;
 		const value = raw[field];
-		let valid = false;
+		let valid;
 		if (kind === 'time' || kind === 'count') valid = isCount(value);
 		else if (kind === 'seed') valid = typeof value === 'string' && value !== '';
 		else valid = typeof value === 'string';
@@ -215,6 +217,8 @@ function jitterSeconds(seed, anchor, interval, timing) {
 		Math.floor((interval * timing.jitter_percent) / 100),
 		timing.jitter_max_sec
 	);
+	// Stryker disable next-line ConditionalExpression,EqualityOperator: a span of
+	// 0 returns hash % 1 = 0 anyway, and validateTiming refuses a negative span.
 	if (span <= 0) return 0;
 	let hash = 0;
 	for (const byte of new TextEncoder().encode(`${seed}:${anchor}`)) {

@@ -39,6 +39,9 @@ const config = {
 		// The canonical semver ordering the three updaters replay. It is pure
 		// logic with a shared vector table, so every mutant is killable.
 		'static/ergopti_plus/_shared/updater/data/version.js',
+		// The canonical update-check schedule the three updaters replay. Same
+		// shape: pure arithmetic over a shared vector table, every mutant killable.
+		'static/ergopti_plus/_shared/updater/data/schedule.js',
 		'!**/node_modules/**'
 	],
 
