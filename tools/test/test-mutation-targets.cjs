@@ -60,8 +60,29 @@ function load_spec(rel_path) {
 	return mod.exports;
 }
 
+/**
+ * Loads an ES module whose only export statement is one trailing
+ * `export { ... };`, as a CommonJS module from a .cjs context. The updater
+ * version module is an ES module, and this harness stays framework-free.
+ * @param {string} rel_path - Path relative to the repo root.
+ * @returns {object} The module's exports object.
+ */
+function load_es_module(rel_path) {
+	const abs = path.resolve(__dirname, '../..', rel_path);
+	const src = fs
+		.readFileSync(abs, 'utf8')
+		.replace(/^export\s*\{([^}]*)\}\s*;?\s*$/m, 'module.exports = {$1};');
+	const mod = { exports: {} };
+	// eslint-disable-next-line no-eval
+	const fn = eval(`(function(module,exports,require,__filename,__dirname){${src}})`);
+	fn(mod, mod.exports, require, abs, path.dirname(abs));
+	return mod.exports;
+}
+
 const RegistrySpec = load_spec(sharedRel('core/text/data/domain/Registry.spec.js'));
 const HotstringMatcherSpec = load_spec(sharedRel('core/text/data/domain/HotstringMatcher.spec.js'));
+const { normalizeTag, parseVersion, compareVersions, isNewerVersion, versionTestVectors } =
+	load_es_module(sharedRel('updater/data/version.js'));
 
 // ============================================
 // ============================================
@@ -860,9 +881,175 @@ suite('Edge cases — boundary and stress', () => {
 	});
 });
 
+// =============================================
+// =============================================
+// ======= 10/ Updater Version Comparison =======
+// =============================================
+// =============================================
+
+suite('10/ Updater Version Comparison', () => {
+	const vectorsPath = path.resolve(
+		__dirname,
+		'../..',
+		sharedRel('updater/data/version_vectors.json')
+	);
+	const parityVectors = JSON.parse(fs.readFileSync(vectorsPath, 'utf8')).vectors;
+
+	test('replays every shared parity vector in both directions', () => {
+		for (const vector of parityVectors) {
+			assert.equal(
+				compareVersions(vector.a, vector.b),
+				vector.expect,
+				`${vector.id}: compare(${vector.a}, ${vector.b})`
+			);
+			const reversed = vector.expect === 0 ? 0 : -vector.expect;
+			assert.equal(
+				compareVersions(vector.b, vector.a),
+				reversed,
+				`${vector.id}: compare(${vector.b}, ${vector.a})`
+			);
+		}
+	});
+
+	test('normalizes a tag: null, one v/V prefix, surrounding spaces and non-strings', () => {
+		assert.equal(normalizeTag(null), '');
+		assert.equal(normalizeTag(undefined), '');
+		assert.equal(normalizeTag('v2.5.0'), '2.5.0');
+		assert.equal(normalizeTag('V2.5.0'), '2.5.0');
+		assert.equal(normalizeTag(' 2.5.0\t'), '2.5.0');
+		assert.equal(normalizeTag('2.5.0'), '2.5.0');
+		assert.equal(normalizeTag('v'), '');
+		assert.equal(normalizeTag('vv2.5.0'), 'v2.5.0');
+		assert.equal(normalizeTag(42), '42');
+	});
+
+	test('parses the core fields and the prerelease identifiers', () => {
+		assert.deepEqual(parseVersion('2.5.0'), {
+			major: 2,
+			minor: 5,
+			patch: 0,
+			digits: ['2', '5', '0'],
+			prerelease: null
+		});
+		assert.deepEqual(parseVersion('v1.2.3-beta.1'), {
+			major: 1,
+			minor: 2,
+			patch: 3,
+			digits: ['1', '2', '3'],
+			prerelease: ['beta', '1']
+		});
+		assert.deepEqual(parseVersion('01.002.0003'), {
+			major: 1,
+			minor: 2,
+			patch: 3,
+			digits: ['01', '002', '0003'],
+			prerelease: null
+		});
+	});
+
+	test('refuses anything that is not a complete semver triple', () => {
+		for (const tag of [
+			'1.2',
+			'1.2.3.4',
+			'x1.2.3',
+			'1.2.3x',
+			'1.2.3-',
+			'1.2.3-.a',
+			'1.2.3-a.',
+			'1.2.3-a..b',
+			'1.2.3-a\nb',
+			'',
+			'garbage'
+		]) {
+			assert.equal(parseVersion(tag), null, `parseVersion(${JSON.stringify(tag)})`);
+			assert.equal(compareVersions(tag, '1.2.3'), 0, `compare(${JSON.stringify(tag)}, 1.2.3)`);
+			assert.equal(compareVersions('1.2.3', tag), 0, `compare(1.2.3, ${JSON.stringify(tag)})`);
+		}
+	});
+
+	test('treats zero padding as equal and orders digits by value, not by text', () => {
+		assert.equal(compareVersions('1.02.03', '1.2.3'), 0);
+		assert.equal(compareVersions('1.0.0', '1.0.000'), 0);
+		assert.equal(compareVersions('1.0.000', '1.0.0'), 0);
+		assert.equal(compareVersions('000.0.0', '0.0.0'), 0);
+		assert.equal(compareVersions('1.0.10', '1.0.9'), 1);
+		assert.equal(compareVersions('1.0.9', '1.0.10'), -1);
+		assert.equal(compareVersions('000.0.0', '0.0.0'), 0);
+		assert.equal(compareVersions('2.10.0', '2.9.0'), 1);
+	});
+
+	test('orders prerelease identifiers: numeric before text, digits by value', () => {
+		assert.equal(compareVersions('1.0.0-01', '1.0.0-1'), 0);
+		assert.equal(compareVersions('1.0.0-2', '1.0.0-10'), -1);
+		assert.equal(compareVersions('1.0.0-alpha', '1.0.0-beta'), -1);
+		assert.equal(compareVersions('1.0.0-beta', '1.0.0-alpha'), 1);
+		assert.equal(compareVersions('1.0.0-alpha', '1.0.0-alpha'), 0);
+		assert.equal(compareVersions('1.0.0-2', '1.0.0-1alpha'), -1);
+		assert.equal(compareVersions('1.0.0-1alpha', '1.0.0-2'), 1);
+		assert.equal(compareVersions('1.0.0-1a', '1.0.0-22'), 1);
+		assert.equal(compareVersions('1.0.0-a1', '1.0.0-22'), 1);
+		assert.equal(compareVersions('1.0.0-22', '1.0.0-a1'), -1);
+		assert.equal(compareVersions('1.0.0-0a1', '1.0.0-999'), 1);
+		assert.equal(compareVersions('1.0.0-9', '1.0.0-1a1'), -1);
+		assert.equal(compareVersions('1.0.0-99', '1.0.0-1a'), -1);
+		assert.equal(compareVersions('1.0.0-999', '1.0.0-1z9'), -1);
+		assert.equal(compareVersions('1.0.0-a', '1.0.0-a.b'), -1);
+		assert.equal(compareVersions('1.0.0-a.b', '1.0.0-a'), 1);
+	});
+
+	test('answers isNewerVersion from the comparison result', () => {
+		assert.equal(isNewerVersion('2.5.0', '2.5.0-dev.4'), true);
+		assert.equal(isNewerVersion('2.5.0-dev.4', '2.5.0'), false);
+		assert.equal(isNewerVersion('2.5.0', '2.5.0'), false);
+		assert.equal(isNewerVersion('garbage', '2.5.0'), false);
+		assert.equal(isNewerVersion('2.5.0', 'garbage'), false);
+	});
+
+	test('versionTestVectors pins the fixture the AHK updater points at', () => {
+		assert.deepEqual(versionTestVectors(), [
+			{
+				id: 'prerelease_increment',
+				current: '2.5.0-dev.3',
+				latest: '2.5.0-dev.4',
+				expectNewer: true
+			},
+			{
+				id: 'prerelease_numeric_order',
+				current: '2.5.0-dev.10',
+				latest: '2.5.0-dev.4',
+				expectNewer: false
+			},
+			{
+				id: 'same_prerelease',
+				current: 'v2.5.0-dev.3',
+				latest: '2.5.0-dev.3',
+				expectNewer: false
+			},
+			{
+				id: 'patch_bump',
+				current: '2.4.9',
+				latest: '2.5.0-dev.1',
+				expectNewer: true
+			},
+			{
+				id: 'stable_over_prerelease_same_core',
+				current: '2.5.0-dev.4',
+				latest: '2.5.0',
+				expectNewer: true
+			},
+			{
+				id: 'prerelease_not_newer_than_stable',
+				current: '2.5.0',
+				latest: '2.5.0-dev.4',
+				expectNewer: false
+			}
+		]);
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 10/ Test Suite Result Summary =======
+// ======= 11/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 

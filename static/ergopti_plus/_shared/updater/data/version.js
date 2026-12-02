@@ -21,7 +21,7 @@ function normalizeTag(tag) {
 
 /**
  * @param {string} tag
- * @returns {{ major: number, minor: number, patch: number, prerelease: string[]|null }|null}
+ * @returns {{ major: number, minor: number, patch: number, digits: string[], prerelease: string[]|null }|null}
  */
 function parseVersion(tag) {
 	const norm = normalizeTag(tag);
@@ -32,6 +32,9 @@ function parseVersion(tag) {
 		major: Number(m[1]),
 		minor: Number(m[2]),
 		patch: Number(m[3]),
+		// The original digits: Number() loses precision above 2^53, and
+		// version_vectors.json pins those orderings.
+		digits: [m[1], m[2], m[3]],
 		prerelease: m[4] ? m[4].split('.') : null
 	};
 }
@@ -40,8 +43,13 @@ function parseVersion(tag) {
 function compareDecimal(a, b) {
 	const left = a.replace(/^0+/, '');
 	const right = b.replace(/^0+/, '');
-	if (left.length !== right.length) return left.length > right.length ? 1 : -1;
-	return left === right ? 0 : left > right ? 1 : -1;
+	if (left.length !== right.length) {
+		// Stryker disable next-line EqualityOperator: equal lengths took the branch above, so `>` and `>=` agree here.
+		return left.length > right.length ? 1 : -1;
+	}
+	if (left === right) return 0;
+	// Stryker disable next-line EqualityOperator: equal strings returned above, so `>` and `>=` agree here.
+	return left > right ? 1 : -1;
 }
 
 /**
@@ -54,10 +62,7 @@ function comparePrereleaseId(a, b) {
 	const aNum = /^\d+$/.test(a);
 	const bNum = /^\d+$/.test(b);
 	if (aNum !== bNum) return aNum ? -1 : 1;
-	if (aNum && bNum) {
-		return compareDecimal(a, b);
-	}
-	if (aNum !== bNum) return aNum ? -1 : 1;
+	if (aNum) return compareDecimal(a, b);
 	if (a > b) return 1;
 	if (a < b) return -1;
 	return 0;
@@ -100,11 +105,8 @@ function compareVersions(a, b) {
 		// three are kept in lock-step by the version-compare parity gate (D-1).
 		return 0;
 	}
-	// Retain parseVersion's public numeric fields; compare the original digits.
-	const aCore = normalizeTag(a).match(/^(\d+)\.(\d+)\.(\d+)/);
-	const bCore = normalizeTag(b).match(/^(\d+)\.(\d+)\.(\d+)/);
-	for (let index = 1; index <= 3; index += 1) {
-		const order = compareDecimal(aCore[index], bCore[index]);
+	for (let index = 0; index < pa.digits.length; index += 1) {
+		const order = compareDecimal(pa.digits[index], pb.digits[index]);
 		if (order !== 0) return order;
 	}
 	return comparePrerelease(pa.prerelease, pb.prerelease);
