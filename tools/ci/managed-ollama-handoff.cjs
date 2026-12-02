@@ -332,9 +332,49 @@ function select(jobs, artifacts, context) {
 		assert.equal(found[0].expired, false, 'The managed Ollama build artifact expired');
 		return { state: 'ready', name, id: found[0].id, attempt: producer.run_attempt };
 	}
-	if (producer.status === 'completed')
-		throw new Error('The successful managed Ollama build cell uploaded no handoff');
-	return { state: 'wait' };
+	if (producer.status !== 'completed') return { state: 'wait' };
+	// « Re-run failed jobs » copies a successful build cell into the new attempt
+	// without running it: the listing reports it under the new attempt while its
+	// handoff keeps the attempt that built it (run 46870059477, attempt 2). The
+	// newest earlier handoff of this run and source is that build.
+	const carried = carriedHandoff(artifacts, context, producer.run_attempt);
+	if (carried) return carried;
+	throw new Error('The successful managed Ollama build cell uploaded no handoff');
+}
+
+/**
+ * The newest handoff an earlier attempt of this run sealed for this source.
+ * @param {Array<{name: string, expired: boolean, id: number}>} artifacts
+ * @param {object} context The receiving cell's context.
+ * @param {number} before The producer's reported attempt, excluded.
+ * @returns {{state: 'ready', name: string, id: number, attempt: number}|null}
+ */
+function carriedHandoff(artifacts, context, before) {
+	const prefix = artifactName({ ...context, attempt: 1 }).replace(/1$/, '');
+	let best = null;
+	for (const artifact of artifacts) {
+		if (!artifact.name.startsWith(prefix)) continue;
+		const suffix = artifact.name.slice(prefix.length);
+		assert.match(suffix, /^[1-9][0-9]*$/, 'Invalid managed Ollama handoff name ' + artifact.name);
+		const attempt = Number(suffix);
+		if (attempt >= before) continue;
+		assert.ok(
+			best === null || best.attempt !== attempt,
+			'Duplicate managed Ollama build artifacts'
+		);
+		if (best === null || attempt > best.attempt)
+			best = {
+				state: 'ready',
+				name: artifact.name,
+				id: artifact.id,
+				attempt,
+				expired: artifact.expired
+			};
+	}
+	if (best === null) return null;
+	assert.equal(best.expired, false, 'The managed Ollama build artifact expired');
+	delete best.expired;
+	return best;
 }
 
 /**

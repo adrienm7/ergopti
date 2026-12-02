@@ -389,6 +389,14 @@ for (const [label, jobs, artifacts, expected] of [
 		[job({ status: 'completed', conclusion: 'success', run_attempt: 1 })],
 		[artifact(1)],
 		{ state: 'ready', name: artifact(1).name, id: 7, attempt: 1 }
+	],
+	[
+		// What GitHub lists after « Re-run failed jobs » (run 46870059477): the
+		// copied build cell reports the new attempt, its handoff the old one.
+		'successful build copied into the rerun attempt',
+		[job({ status: 'completed', conclusion: 'success', run_attempt: 2 })],
+		[artifact(1)],
+		{ state: 'ready', name: artifact(1).name, id: 7, attempt: 1 }
 	]
 ]) {
 	assert.deepEqual(Handoff.select(jobs, artifacts, CONTEXT), expected, label);
