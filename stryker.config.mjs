@@ -14,8 +14,8 @@
  *    directly, so the built-in "command" runner handles execution.
  * 2. Focused mutants: only domain and port spec files are mutated; generated
  *    code and node_modules are excluded to avoid noise.
- * 3. Thresholds: break=50, low=65, high=80 — a score below 50% fails the run,
- *    signalling that the test suite does not adequately guard the domain logic.
+ * 3. Thresholds: 100 on all three levels — every mutant of every target is now
+ *    reachable through the harness, so any survivor fails the run.
  * ==============================================================================
  */
 
@@ -46,15 +46,11 @@ const config = {
 	htmlReporter: { fileName: 'reports/mutation/mutation.html' },
 
 	thresholds: {
-		// Registry.spec.js and HotstringMatcher.spec.js contain ~30% algorithmic
-		// logic (contractTestVectors, validateAdapter) and ~70% normative
-		// documentation (portContract name/version/methods, pseudocode comments,
-		// JSDoc typedefs). The latter produces unkillable mutants regardless of
-		// test quality. A realistic floor for this mixed-content architecture is
-		// 25% — below that indicates the algorithmic portions are untested.
-		break: 25,
-		low: 30,
-		high: 60
+		// The normative tables are pinned value by value, so a drift in a fixture
+		// fails like a logic change and every mutant is killable.
+		break: 100,
+		low: 100,
+		high: 100
 	},
 
 	timeoutMS: 30000,

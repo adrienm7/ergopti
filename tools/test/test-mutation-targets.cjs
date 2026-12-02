@@ -1228,9 +1228,268 @@ suite('11/ Registry Contract Fixtures', () => {
 	});
 });
 
+// =============================================
+// =============================================
+// ======= 12/ Matcher Contract Fixtures =======
+// =============================================
+// =============================================
+
+suite('12/ Matcher Contract Fixtures', () => {
+	/**
+	 * A structurally compliant matcher adapter: the two contract methods with
+	 * the arity the contract requires.
+	 * @returns {object} Matcher adapter.
+	 */
+	function makeCompliantAdapter() {
+		return {
+			// eslint-disable-next-line no-unused-vars
+			match(buffer, tailChar, registry, options) {},
+			// eslint-disable-next-line no-unused-vars
+			matchMagic(buffer, magicChar, registry) {}
+		};
+	}
+
+	test('pins the port contract every driver validates against', () => {
+		assert.deepEqual(HotstringMatcherSpec.portContract, {
+			name: 'HotstringMatcher',
+			version: '1.0.0',
+			methods: {
+				match: { arity: 4, required: true },
+				matchMagic: { arity: 3, required: true }
+			}
+		});
+	});
+
+	test('rejects any value that is not an adapter object', () => {
+		for (const value of [null, undefined, 'x', 42]) {
+			assert.deepEqual(HotstringMatcherSpec.validateAdapter(value), [
+				'adapter must be a non-null object'
+			]);
+		}
+	});
+
+	test('answers no violation for a structurally compliant adapter', () => {
+		assert.deepEqual(HotstringMatcherSpec.validateAdapter(makeCompliantAdapter()), []);
+	});
+
+	test('names the method an adapter is missing', () => {
+		const adapter = makeCompliantAdapter();
+		delete adapter.matchMagic;
+		assert.deepEqual(HotstringMatcherSpec.validateAdapter(adapter), ['missing method: matchMagic']);
+	});
+
+	test('reports the arity a method was declared with', () => {
+		const adapter = makeCompliantAdapter();
+		adapter.match = (buffer, tailChar) => ({ buffer, tailChar });
+		assert.deepEqual(HotstringMatcherSpec.validateAdapter(adapter), [
+			'method match: expected arity 4, got 2'
+		]);
+	});
+
+	test('skips a method the contract declares as not required', () => {
+		const methods = HotstringMatcherSpec.portContract.methods;
+		methods.optionalPing = { arity: 0, required: false };
+		try {
+			assert.deepEqual(HotstringMatcherSpec.validateAdapter(makeCompliantAdapter()), []);
+		} finally {
+			delete methods.optionalPing;
+		}
+	});
+
+	test('pins the compliance vectors the other drivers replay', () => {
+		assert.deepEqual(HotstringMatcherSpec.contractTestVectors(), [
+			{
+				id: 'simple_suffix_match',
+				description: 'Buffer ending with trigger is matched.',
+				registry: [{ trigger: 'btw', repl: 'by the way', group: 'g' }],
+				input: {
+					buffer: 'btw',
+					tailChar: 'w',
+					opts: {}
+				},
+				assert: {
+					not_null: true,
+					trigger: 'btw',
+					replacement: 'by the way',
+					backspace_count: 3,
+					consume_terminator: false
+				}
+			},
+			{
+				id: 'no_match_wrong_tail',
+				description: 'Buffer tail char not in any bucket returns null.',
+				registry: [{ trigger: 'btw', repl: 'by the way', group: 'g' }],
+				input: {
+					buffer: 'xyz',
+					tailChar: 'z',
+					opts: {}
+				},
+				assert: { is_null: true }
+			},
+			{
+				id: 'no_match_suffix_mismatch',
+				description: 'Tail char matches bucket but buffer does not end with trigger.',
+				registry: [{ trigger: 'btw', repl: 'by the way', group: 'g' }],
+				input: {
+					buffer: 'xtw',
+					tailChar: 'w',
+					opts: {}
+				},
+				assert: { is_null: true }
+			},
+			{
+				id: 'longest_trigger_wins',
+				description: 'When two triggers share the same tail, the longer one is returned.',
+				registry: [
+					{ trigger: 'btw', repl: 'by the way', group: 'g' },
+					{ trigger: 'btww', repl: 'by the way wow', group: 'g' }
+				],
+				input: {
+					buffer: 'btww',
+					tailChar: 'w',
+					opts: {}
+				},
+				assert: {
+					not_null: true,
+					trigger: 'btww'
+				}
+			},
+			{
+				id: 'word_boundary_mid_word_blocked',
+				description: 'is_word trigger does not fire when preceded by a word character.',
+				registry: [{ trigger: 'the', repl: 'THE', group: 'g', is_word: true }],
+				input: {
+					buffer: 'othe',
+					tailChar: 'e',
+					opts: {}
+				},
+				assert: { is_null: true }
+			},
+			{
+				id: 'word_boundary_start_of_buffer',
+				description: 'is_word trigger fires when trigger occupies the entire buffer.',
+				registry: [{ trigger: 'the', repl: 'THE', group: 'g', is_word: true }],
+				input: {
+					buffer: 'the',
+					tailChar: 'e',
+					opts: {}
+				},
+				assert: {
+					not_null: true,
+					trigger: 'the'
+				}
+			},
+			{
+				id: 'word_boundary_after_space',
+				description: 'is_word trigger fires when preceded by a space.',
+				registry: [{ trigger: 'the', repl: 'THE', group: 'g', is_word: true }],
+				input: {
+					buffer: 'hello the',
+					tailChar: 'e',
+					opts: {}
+				},
+				assert: {
+					not_null: true,
+					trigger: 'the'
+				}
+			},
+			{
+				id: 'word_boundary_after_punctuation',
+				description: 'is_word trigger fires when preceded by punctuation.',
+				registry: [{ trigger: 'the', repl: 'THE', group: 'g', is_word: true }],
+				input: {
+					buffer: '.the',
+					tailChar: 'e',
+					opts: {}
+				},
+				assert: {
+					not_null: true,
+					trigger: 'the'
+				}
+			},
+			{
+				id: 'backspace_count_consumed_terminator',
+				description: 'consume_terminator adds 1 to backspace_count.',
+				registry: [{ trigger: 'btw', repl: 'by the way', group: 'g' }],
+				input: {
+					buffer: 'btw',
+					tailChar: 'w',
+					opts: { terminator_consumed: true }
+				},
+				assert: {
+					not_null: true,
+					backspace_count: 4,
+					consume_terminator: true
+				}
+			},
+			{
+				id: 'case_insensitive_default',
+				description: 'Without is_case_sensitive, uppercase buffer matches lowercase trigger.',
+				registry: [{ trigger: 'btw', repl: 'by the way', group: 'g' }],
+				input: {
+					buffer: 'BTW',
+					tailChar: 'W',
+					opts: {}
+				},
+				assert: {
+					not_null: true,
+					trigger: 'btw'
+				}
+			},
+			{
+				id: 'case_sensitive_no_match',
+				description: 'is_case_sensitive trigger does not match different case.',
+				registry: [{ trigger: 'BTW', repl: 'by the way', group: 'g', is_case_sensitive: true }],
+				input: {
+					buffer: 'btw',
+					tailChar: 'w',
+					opts: {}
+				},
+				assert: { is_null: true }
+			},
+			{
+				id: 'case_sensitive_exact_match',
+				description: 'is_case_sensitive trigger matches its exact case.',
+				registry: [{ trigger: 'BTW', repl: 'by the way', group: 'g', is_case_sensitive: true }],
+				input: {
+					buffer: 'BTW',
+					tailChar: 'W',
+					opts: {}
+				},
+				assert: {
+					not_null: true,
+					trigger: 'BTW'
+				}
+			},
+			{
+				id: 'empty_buffer_no_match',
+				description: 'Empty buffer never produces a match.',
+				registry: [{ trigger: 'btw', repl: 'by the way', group: 'g' }],
+				input: {
+					buffer: '',
+					tailChar: '',
+					opts: {}
+				},
+				assert: { is_null: true }
+			},
+			{
+				id: 'buffer_shorter_than_trigger',
+				description: 'Buffer shorter than trigger cannot match.',
+				registry: [{ trigger: 'afaik', repl: 'as far as I know', group: 'g' }],
+				input: {
+					buffer: 'fai',
+					tailChar: 'i',
+					opts: {}
+				},
+				assert: { is_null: true }
+			}
+		]);
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 12/ Test Suite Result Summary =======
+// ======= 13/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 
