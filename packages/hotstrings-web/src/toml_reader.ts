@@ -90,8 +90,8 @@ class Reader {
 		throw new TomlSyntaxError(message);
 	}
 
-	private peek(offset = 0): string {
-		return this.text[this.pos + offset] ?? '';
+	private peek(): string {
+		return this.text[this.pos] ?? '';
 	}
 
 	private startsWith(token: string): boolean {
@@ -108,6 +108,7 @@ class Reader {
 
 	/** Skips spaces and tabs, then comments and newlines when `lines` is set. */
 	private skipBlank(lines: boolean): void {
+		// Stryker disable next-line EqualityOperator: at the end of the input `peek()` is '', no branch matches, and the loop returns, so `<=` walks one no-op step.
 		while (this.pos < this.text.length) {
 			const ch = this.peek();
 			if (ch === ' ' || ch === '\t') this.advance();
@@ -118,12 +119,14 @@ class Reader {
 	}
 
 	private skipComment(): void {
-		while (this.pos < this.text.length && this.peek() !== '\n') this.pos += 1;
+		const end = this.text.indexOf('\n', this.pos);
+		this.pos = end === -1 ? this.text.length : end;
 	}
 
 	/** After an error: moves to the end of the line the error was met on. */
 	private skipLine(): void {
-		while (this.pos < this.text.length && this.peek() !== '\n') this.pos += 1;
+		const end = this.text.indexOf('\n', this.pos);
+		this.pos = end === -1 ? this.text.length : end;
 	}
 
 	private endOfLine(): void {
@@ -284,8 +287,8 @@ class Reader {
 
 	private literalString(): string {
 		const end = this.text.indexOf("'", this.pos + 1);
-		const newline = this.text.indexOf('\n', this.pos + 1);
-		if (end < 0 || (newline >= 0 && newline < end)) this.fail('unterminated string');
+		if (end === -1 || this.text.slice(this.pos + 1, end).includes('\n'))
+			this.fail('unterminated string');
 		const out = this.text.slice(this.pos + 1, end);
 		this.pos = end + 1;
 		return out;
@@ -300,6 +303,7 @@ class Reader {
 	/** Takes up to two quotes that end a multi-line string's content. */
 	private closingQuotes(quote: string): string {
 		let extra = '';
+		// Stryker disable next-line ConditionalExpression,EqualityOperator: a third quote is only skipped here instead of being read by `multilineBasic`, which appends the same character at the same position.
 		while (extra.length < 2 && this.peek() === quote) extra += this.advance();
 		return extra;
 	}
@@ -309,7 +313,7 @@ class Reader {
 		this.skipOpeningNewline();
 		let out = '';
 		for (;;) {
-			if (this.pos >= this.text.length) this.fail('unterminated string');
+			if (this.pos === this.text.length) this.fail('unterminated string');
 			if (this.startsWith('"""')) {
 				this.pos += 3;
 				return out + this.closingQuotes('"');
@@ -329,7 +333,7 @@ class Reader {
 		this.pos += 3;
 		this.skipOpeningNewline();
 		const end = this.text.indexOf("'''", this.pos);
-		if (end < 0) this.fail('unterminated string');
+		if (end === -1) this.fail('unterminated string');
 		let out = '';
 		while (this.pos < end) out += this.advance();
 		this.pos += 3;

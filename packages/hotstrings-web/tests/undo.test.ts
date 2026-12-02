@@ -30,6 +30,22 @@ describe('ExpansionUndo', () => {
 		expect(undo.backspace(101)).toBeNull();
 	});
 
+	it('accepts a one-millisecond window: a Backspace at the record time or one millisecond later undoes', () => {
+		const undo = new ExpansionUndo(1);
+		undo.record({ trigger: 'a', insert: 'b', at: 7 });
+		expect(undo.backspace(7)).toEqual({ deleteCount: 1, insert: 'a' });
+		undo.record({ trigger: 'a', insert: 'b', at: 7 });
+		expect(undo.backspace(8)).toEqual({ deleteCount: 1, insert: 'a' });
+		undo.record({ trigger: 'a', insert: 'b', at: 7 });
+		expect(undo.backspace(9)).toBeNull();
+	});
+
+	it('names the rule in its error', () => {
+		expect(() => new ExpansionUndo(0)).toThrow(
+			'the undo window must be a whole positive number of milliseconds'
+		);
+	});
+
 	it('keeps its own copy of the record', () => {
 		const undo = new ExpansionUndo(1000);
 		const entry = { trigger: 'td', insert: '2026-11-27', at: 0 };

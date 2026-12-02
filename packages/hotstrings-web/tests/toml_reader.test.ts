@@ -107,6 +107,85 @@ describe('readToml values', () => {
 	});
 });
 
+describe('readToml layout', () => {
+	it('skips spaces and tabs before statements, keys and values', () => {
+		expect(plain('\ta = 1\n b = 2\n\tc\t=\t3').root).toEqual({ a: 1, b: 2, c: 3 });
+	});
+
+	it('ends a comment at its newline and at the end of the input', () => {
+		expect(plain('# note\na = 1 # trailing\nb = 2').root).toEqual({ a: 1, b: 2 });
+		expect(plain('a = 1 # note').root).toEqual({ a: 1 });
+	});
+
+	it('never reads a dotted key whose dot is on another line', () => {
+		expect(errorsOf('a.\nb = 1').length).toBeGreaterThan(0);
+	});
+
+	it('never reads an inline table across a line break', () => {
+		for (const text of ['a = {\nb = 1 }', 'a = { b =\n1 }']) {
+			expect(errorsOf(text).length).toBeGreaterThan(0);
+		}
+	});
+
+	it('rejects a line break where a key, an equals sign, a value or an inline table cannot break', () => {
+		for (const text of ['a\n= 1', 'a =\n1', 'a\n.b = 1', 'a = { b = 1\n}']) {
+			expect(errorsOf(text).length).toBeGreaterThan(0);
+		}
+	});
+
+	it('rejects junk right after an array-of-table header', () => {
+		expect(errorsOf('[[a]] x')[0]?.message).toBe('expected the end of the line');
+	});
+});
+
+describe('readToml numbers', () => {
+	it('reads every number form the pattern accepts', () => {
+		expect(plain('a = 1e10\nb = 1e+10\nc = 1e-10\nd = 1.25\ne = 1_000.5\nf = -0.5').root).toEqual({
+			a: 1e10,
+			b: 1e10,
+			c: 1e-10,
+			d: 1.25,
+			e: 1000.5,
+			f: -0.5
+		});
+	});
+
+	it('rejects a letter or a colon right after a number', () => {
+		expect(errorsOf('a = 1x')[0]?.message).toBe('unsupported value');
+		expect(errorsOf('a = 1:2')[0]?.message).toBe('unsupported value');
+	});
+});
+
+describe('readToml strings', () => {
+	it('accepts the last non-surrogate code point and rejects a surrogate', () => {
+		expect(plain('a = "\\U0010FFFF"').root).toEqual({ a: '\u{10ffff}' });
+		expect(errorsOf('a = "\\uDFFF"')[0]?.message).toBe('invalid unicode escape');
+	});
+
+	it('rejects a basic string that spans a line', () => {
+		expect(errorsOf('a = "open\nclose"')[0]?.message).toBe('unterminated string');
+	});
+
+	it('reads a literal string that ends before the line break after it, or at the end of the input', () => {
+		expect(plain("a = 'x'\nb = 2").root).toEqual({ a: 'x', b: 2 });
+		expect(plain("a = 'x'").root).toEqual({ a: 'x' });
+	});
+});
+
+describe('readToml tables', () => {
+	it('names the dotted path of a table defined twice', () => {
+		expect(errorsOf('[a.b]\n[a.b]').map((e) => e.message)).toContain(
+			"table 'a.b' is defined twice"
+		);
+	});
+
+	it('refuses a table header whose table an array-of-tables element already created', () => {
+		expect(errorsOf('[[a.b]]\nx = 1\n[a.b]\ny = 2').map((e) => e.message)).toContain(
+			"table 'a.b' is defined twice"
+		);
+	});
+});
+
 describe('readToml errors', () => {
 	it.each([
 		['a = 1979-05-27', 'unsupported value'],

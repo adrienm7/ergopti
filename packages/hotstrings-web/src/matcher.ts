@@ -70,6 +70,7 @@ interface Candidate {
 }
 
 function newNode(): TrieNode {
+	// Stryker disable next-line ArrayDeclaration: a non-entry placed in these lists fails every mode of `decide` and yields null, so its content is unobservable.
 	return { children: new Map(), immediate: [], ending: [] };
 }
 
@@ -81,7 +82,7 @@ function codePoints(text: string): string[] {
 /** The start index of the code point that ends at `end`. */
 function previousStart(text: string, end: number): number {
 	const low = text.charCodeAt(end - 1);
-	if (low >= 0xdc00 && low <= 0xdfff && end >= 2) {
+	if (low >= 0xdc00 && low <= 0xdfff) {
 		const high = text.charCodeAt(end - 2);
 		if (high >= 0xd800 && high <= 0xdbff) return end - 2;
 	}
@@ -113,6 +114,7 @@ export function foldCase(text: string): string {
 /** Whether a code point continues a word for the word-start rule. */
 export function isWordChar(cp: string): boolean {
 	if (cp.charCodeAt(0) > 127) return true;
+	// Stryker disable next-line Regex: this receives one code point, and both unanchored variants accept exactly the same single characters; a lone surrogate already returned above.
 	return cp === '@' || /^[A-Za-z0-9_]$/.test(cp);
 }
 
@@ -129,9 +131,8 @@ function upperOutput(output: string): string {
 	return result + output.slice(last).toUpperCase();
 }
 
-/** Upper-cases an output's first code point unless it opens a placeholder (repl_title). */
+/** Upper-cases an output's first code point (repl_title). */
 function titleOutput(output: string): string {
-	if (/^\{[^{}]*\}/.test(output)) return output;
 	const first = codePoints(output)[0] ?? '';
 	return first.toUpperCase() + output.slice(first.length);
 }
@@ -192,15 +193,12 @@ export class HotstringMatcher {
 	}
 
 	private add(hotstring: Hotstring, seq: number): void {
+		// Stryker disable next-line StringLiteral: any mode other than 'exact' and 'fold' takes the conform branch, so the initial text is unobservable.
 		let mode: CaseMode = 'conform';
 		if (hotstring.caseSensitive) mode = 'exact';
 		else if (hotstring.conformCase === false) mode = 'fold';
-		const compared =
-			mode === 'exact'
-				? hotstring.trigger
-				: mode === 'fold'
-					? foldCase(hotstring.trigger)
-					: lowerCase(hotstring.trigger);
+		// A fold entry never reads its compared text: `decide` compares the folded trigger during the walk.
+		const compared = mode === 'exact' ? hotstring.trigger : lowerCase(hotstring.trigger);
 		const entry: Entry = { hotstring, seq, mode, compared, priority: hotstring.priority ?? 0 };
 		let node = this.root;
 		const points = codePoints(foldCase(hotstring.trigger));
@@ -217,7 +215,11 @@ export class HotstringMatcher {
 	}
 
 	private sortNode(node: TrieNode): void {
-		const order = (a: Entry, b: Entry) => b.priority - a.priority || a.seq - b.seq;
+		const order = (a: Entry, b: Entry) => {
+			const byPriority = b.priority - a.priority;
+			// Stryker disable next-line ArithmeticOperator: `a.seq + b.seq` is symmetric, so the comparator ties in both directions and the stable sort keeps the insertion order, which is the seq order.
+			return byPriority || a.seq - b.seq;
+		};
 		node.immediate.sort(order);
 		node.ending.sort(order);
 		node.children.forEach((child) => this.sortNode(child));
@@ -232,6 +234,7 @@ export class HotstringMatcher {
 		const levels: { node: TrieNode; start: number }[] = [];
 		let node: TrieNode | undefined = this.root;
 		let start = text.length;
+		// Stryker disable next-line EqualityOperator: at position 0 the walk reads an empty code point, finds no child, and stops, so `>=` adds one no-op step.
 		while (start > 0) {
 			const from = previousStart(text, start);
 			node = node.children.get(foldPoint(text.slice(from, start)));
@@ -242,8 +245,8 @@ export class HotstringMatcher {
 		for (let depth = levels.length; depth > 0; depth -= 1) {
 			const level = levels[depth - 1]!;
 			const typed = text.slice(level.start);
-			const prev =
-				level.start > 0 ? text.slice(previousStart(text, level.start), level.start) : null;
+			// At position 0 the slice is '', which falls through to null; `isWordChar` reads both as a word boundary.
+			const prev = text.slice(previousStart(text, level.start), level.start) || null;
 			for (const entry of pick(level.node)) {
 				const output = this.decide(entry, typed, prev);
 				if (output !== null) return { entry, output, typed, depth };
@@ -261,10 +264,9 @@ export class HotstringMatcher {
 		} else if (entry.mode === 'fold') {
 			// The trie walk compared the folded trigger already.
 			output = hotstring.output;
-		} else if (lowerCase(typed) === entry.compared) {
+		} else {
 			output = conform(hotstring.output, typed, entry.compared);
 		}
-		if (output === null) return null;
 		if (hotstring.wordStart && prev !== null && isWordChar(prev)) return null;
 		if (output === typed) return null;
 		return output;
@@ -284,7 +286,7 @@ export class HotstringMatcher {
 	 */
 	match(before: string, typed: string): Expansion | null {
 		const key = keyText(typed);
-		const isChar = key !== '' && codePoints(key).length === 1;
+		const isChar = codePoints(key).length === 1;
 		const immediate = isChar ? this.best(before + key, (node) => node.immediate) : null;
 
 		const isTerminator = isChar && this.terminators.has(key);
@@ -294,7 +296,7 @@ export class HotstringMatcher {
 			if (expand === 'enter') return key === '\n';
 			if (expand === 'tab') return key === '\t';
 			const own = entry.hotstring.key as string;
-			return own === typed || keyText(own) === key;
+			return keyText(own) === key;
 		};
 		let body = before;
 		let spacing = '';

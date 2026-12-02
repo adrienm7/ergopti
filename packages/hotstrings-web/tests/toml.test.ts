@@ -9,6 +9,7 @@ import {
 	serializeHotstrings,
 	type Hotstring
 } from '../src/index.js';
+import { repositoryRoot } from './repository_root.js';
 
 const full: Hotstring = {
 	trigger: 'sig',
@@ -51,7 +52,7 @@ describe('serializeHotstrings and parseHotstrings v2', () => {
 
 	it('applies the defaults of omitted fields', () => {
 		const text = `format = "${FORMAT_V2}"\n[[hotstring]]\ntrigger = "a"\noutput = "b"\n`;
-		expect(parseHotstrings(text).hotstrings).toEqual([
+		expect(parseHotstrings(text).hotstrings).toStrictEqual([
 			{
 				trigger: 'a',
 				output: 'b',
@@ -65,6 +66,22 @@ describe('serializeHotstrings and parseHotstrings v2', () => {
 
 	it('quotes control characters', () => {
 		expect(quoteTomlString('a"\\\n\t\r\u0000é')).toBe('"a\\"\\\\\\n\\t\\r\\u0000é"');
+		expect(quoteTomlString('a b')).toBe('"a b"');
+		expect(quoteTomlString('\u007f')).toBe('"\\u007f"');
+	});
+
+	it('exports the v2 format marker', () => {
+		expect(FORMAT_V2).toBe('ergopti-hotstrings/2');
+	});
+
+	it('refuses an empty, mixed or non-array hotstring value', () => {
+		for (const value of ['[]', '[1, {}]', '"x"']) {
+			const parsed = parseHotstrings(`format = "${FORMAT_V2}"\nhotstring = ${value}`);
+			expect(parsed.hotstrings).toEqual([]);
+			expect(parsed.errors).toEqual([
+				{ line: 2, message: "'hotstring' must be an array of tables ([[hotstring]])" }
+			]);
+		}
 	});
 
 	it('reports each bad entry with the line of its table and keeps the good ones', () => {
@@ -98,7 +115,7 @@ describe('serializeHotstrings and parseHotstrings v2', () => {
 			'[[hotstring]]',
 			'trigger = "t"',
 			'output = "x"',
-			'tags = [1]',
+			'tags = ["one", 1]',
 			'[[hotstring]]',
 			'trigger = "u"',
 			'output = "x"',
@@ -225,6 +242,50 @@ describe('parseHotstrings v1 (personal_hotstrings.toml)', () => {
 		});
 	});
 
+	it('skips the _meta tables of a v1 file', () => {
+		const entry =
+			'"a" = { output = "x", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }';
+		const text = ['[[_meta]]', '"m" = ' + entry.slice(6), '[[s]]', entry].join('\n');
+		expect(parseHotstrings(text)).toEqual({
+			version: 1,
+			errors: [],
+			hotstrings: [
+				{
+					trigger: 'a',
+					output: 'x',
+					expand: 'immediate',
+					terminator: 'echo',
+					caseSensitive: false,
+					wordStart: true,
+					tags: ['s']
+				}
+			]
+		});
+	});
+
+	it('requires every v1 flag a reader reads', () => {
+		expect(
+			parseHotstrings(
+				'[[s]]\n"a" = { output = "x", is_word = true, is_case_sensitive = false, final_result = false }'
+			).errors
+		).toEqual([{ line: 2, message: "'auto_expand' must be true or false" }]);
+	});
+
+	it('leaves the fields a v1 entry does not set out of the object', () => {
+		const entry = parseHotstrings(
+			'[[s]]\n"a" = { output = "x", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }'
+		).hotstrings[0];
+		expect(entry).toStrictEqual({
+			trigger: 'a',
+			output: 'x',
+			expand: 'immediate',
+			terminator: 'echo',
+			caseSensitive: false,
+			wordStart: true,
+			tags: ['s']
+		});
+	});
+
 	it('reports a bad entry on its own line and keeps the others', () => {
 		const text = [
 			'[[s]]',
@@ -246,8 +307,8 @@ describe('parseHotstrings v1 (personal_hotstrings.toml)', () => {
 
 	it('reads the demo extension file Ergopti ships', () => {
 		const url = new URL(
-			'../../../static/ergopti_plus/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
-			import.meta.url
+			'static/ergopti_plus/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
+			repositoryRoot()
 		);
 		const parsed = parseHotstrings(readFileSync(url, 'utf8'));
 		expect(parsed.version).toBe(1);
