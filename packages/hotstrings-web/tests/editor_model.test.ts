@@ -19,6 +19,42 @@ import type { Hotstring } from '../src/types.js';
 const btw: Hotstring = { ...emptyDraft(), trigger: 'btw', output: 'by the way' };
 
 describe('drafts', () => {
+	it('ships the English labels the editor renders', () => {
+		expect(DEFAULT_LABELS).toEqual({
+			title: 'Hotstrings',
+			empty: 'No hotstring yet.',
+			trigger: 'Trigger',
+			output: 'Output',
+			expand: 'Expands',
+			expandTerminator: 'On a terminator (space, punctuation)',
+			expandImmediate: 'At once',
+			expandEnter: 'On Enter',
+			expandTab: 'On Tab',
+			expandKey: 'On a custom key',
+			key: 'Key',
+			terminator: 'Terminator',
+			terminatorEcho: 'Typed after the output',
+			terminatorConsume: 'Swallowed',
+			caseSensitive: 'Case sensitive',
+			conformCase: 'Output follows the typed casing',
+			wordStart: 'Only at the start of a word',
+			description: 'Description',
+			tags: 'Tags (comma separated)',
+			add: 'New hotstring',
+			edit: 'Edit',
+			remove: 'Delete',
+			save: 'Save',
+			cancel: 'Cancel',
+			importToml: 'Import TOML',
+			exportToml: 'Export TOML',
+			importReplace: 'Replace the list on import',
+			errorTriggerEmpty: 'The trigger is empty.',
+			errorTriggerDuplicate: 'Another hotstring has this trigger.',
+			errorKeyMissing: 'Choose the key.',
+			errorLine: 'Line {line}: {message}'
+		});
+	});
+
 	it('starts from the v2 defaults', () => {
 		expect(emptyDraft()).toEqual({
 			trigger: '',
@@ -45,6 +81,20 @@ describe('drafts', () => {
 		expect(validateDraft({ ...strict, trigger: 'BTW' }, [strict], null)).toEqual([]);
 		expect(validateDraft(strict, [strict], null)).toEqual(['trigger-duplicate']);
 		expect(validateDraft({ ...btw, expand: 'key' }, [], null)).toEqual(['key-missing']);
+	});
+
+	it('folds the case unless both hotstrings are case sensitive', () => {
+		const strict = { ...btw, caseSensitive: true };
+		expect(validateDraft({ ...btw, trigger: 'BTW' }, [strict], null)).toEqual([
+			'trigger-duplicate'
+		]);
+		expect(validateDraft({ ...strict, trigger: 'BTW' }, [btw], null)).toEqual([
+			'trigger-duplicate'
+		]);
+		expect(
+			validateDraft({ ...strict, trigger: 'BTW' }, [{ ...strict, trigger: 'btw' }], null)
+		).toEqual([]);
+		expect(validateDraft({ ...btw, trigger: 'omw' }, [btw], null)).toEqual([]);
 	});
 
 	it('labels each problem', () => {

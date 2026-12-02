@@ -46,12 +46,15 @@ export function formatDate(date: Date, format: string): string {
 	});
 }
 
+/** The marker `resolve` returns for `{cursor}`, distinct from any replacement text. */
+const CURSOR = Symbol('cursor');
+
 /**
  * Resolves one placeholder body (the text between the braces).
  * @returns The replacement, the cursor marker, or null to keep it verbatim.
  */
-function resolve(body: string, ctx: PlaceholderContext): string | { cursor: true } | null {
-	if (body === 'cursor') return { cursor: true };
+function resolve(body: string, ctx: PlaceholderContext): string | typeof CURSOR | null {
+	if (body === 'cursor') return CURSOR;
 	if (body === 'selection') return ctx.selection ?? '';
 	if (body === 'date') return formatDate(ctx.date ?? new Date(), 'YYYY-MM-DD');
 	if (body.startsWith('date:')) return formatDate(ctx.date ?? new Date(), body.slice(5));
@@ -81,19 +84,28 @@ export function expandOutput(output: string, ctx: PlaceholderContext = {}): Expa
 			i += 2;
 			continue;
 		}
-		if (ch === '{') {
-			const end = output.indexOf('}', i + 1);
-			const body = end < 0 ? '' : output.slice(i + 1, end);
-			const value = end < 0 || body.includes('{') ? null : resolve(body, ctx);
-			if (value !== null) {
-				if (typeof value === 'string') text += value;
-				else if (cursor === null) cursor = text.length;
-				i = end + 1;
-				continue;
-			}
+		if (ch !== '{') {
+			text += ch;
+			i += 1;
+			continue;
 		}
-		text += ch;
-		i += 1;
+		const end = output.indexOf('}', i + 1);
+		// Stryker disable next-line EqualityOperator: the search starts at i + 1 >= 1, so a match is never at index 0 and `end <= 0` says the same as `end < 0`.
+		if (end < 0) {
+			text += ch;
+			i += 1;
+			continue;
+		}
+		const body = output.slice(i + 1, end);
+		const value = body.includes('{') ? null : resolve(body, ctx);
+		if (value === null) {
+			text += ch;
+			i += 1;
+			continue;
+		}
+		if (typeof value === 'string') text += value;
+		else if (cursor === null) cursor = text.length;
+		i = end + 1;
 	}
 	return { text, cursor };
 }

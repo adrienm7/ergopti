@@ -35,7 +35,7 @@ describe('case helpers', () => {
 
 	it('reads ASCII letters, digits, _, @ and every non-ASCII character as word characters', () => {
 		for (const ch of ['a', 'Z', '5', '_', '@', 'é', '★']) expect(isWordChar(ch)).toBe(true);
-		for (const ch of [' ', '.', '-', "'", '\n']) expect(isWordChar(ch)).toBe(false);
+		for (const ch of [' ', '.', '-', "'", '\n', '\u007f']) expect(isWordChar(ch)).toBe(false);
 	});
 
 	it('ships the default terminators of Ergopti', () => {
@@ -44,8 +44,9 @@ describe('case helpers', () => {
 });
 
 describe('HotstringMatcher construction', () => {
-	it('refuses an empty trigger, a non-string output and a key mode without key', () => {
+	it('refuses an empty trigger, a non-string trigger, a non-string output and a key mode without key', () => {
 		expect(() => new HotstringMatcher([hs('', 'x')])).toThrow(/trigger/);
+		expect(() => new HotstringMatcher([hs(1 as unknown as string, 'x')])).toThrow(/trigger/);
 		expect(() => new HotstringMatcher([hs('a', 1 as unknown as string)])).toThrow(/output/);
 		expect(() => new HotstringMatcher([hs('a', 'b', { expand: 'key' })])).toThrow(/key/);
 	});
@@ -177,6 +178,32 @@ describe('immediate expansion', () => {
 	});
 });
 
+describe('astral characters', () => {
+	it('matches a trigger made of a surrogate pair at its two pair boundaries', () => {
+		for (const ch of ['\u{10000}', '\u{10ffff}']) {
+			const matcher = new HotstringMatcher([hs(ch, 'astral', { expand: 'immediate' })]);
+			expect(matcher.match('', ch)?.insert).toBe('astral');
+			expect(matcher.match('a', ch)?.insert).toBe('astral');
+		}
+	});
+
+	it('matches a lone low surrogate at the start and after a character that is no high surrogate', () => {
+		const matcher = new HotstringMatcher([hs('\udc00', 'low', { expand: 'immediate' })]);
+		expect(matcher.match('', '\udc00')?.insert).toBe('low');
+		expect(matcher.match('a', '\udc00')?.insert).toBe('low');
+	});
+
+	it('leaves a neighbour that is no surrogate of the expected half out of the pair', () => {
+		const letter = new HotstringMatcher([hs('y', 'Y', { expand: 'immediate' })]);
+		expect(letter.match('\ud800', 'y')?.insert).toBe('Y');
+		const privateUse = '\ue000';
+		const highNeighbour = new HotstringMatcher([hs(privateUse, 'P', { expand: 'immediate' })]);
+		expect(highNeighbour.match('\ud800', privateUse)?.insert).toBe('P');
+		const lowNeighbour = new HotstringMatcher([hs('\udc00', 'L', { expand: 'immediate' })]);
+		expect(lowNeighbour.match(privateUse, '\udc00')?.insert).toBe('L');
+	});
+});
+
 describe('collisions', () => {
 	it('prefers the longest trigger, then the priority, then the first listed', () => {
 		const matcher = new HotstringMatcher([
@@ -187,6 +214,14 @@ describe('collisions', () => {
 		]);
 		expect(matcher.match('o', 'w')?.insert).toBe('high');
 		expect(matcher.match('x', 'w')?.insert).toBe('short');
+	});
+
+	it('prefers the highest priority among terminator triggers of the same length', () => {
+		const matcher = new HotstringMatcher([
+			hs('omw', 'low', { priority: 1 }),
+			hs('omw', 'high', { priority: 5 })
+		]);
+		expect(matcher.match('omw', ' ')?.insert).toBe('high ');
 	});
 
 	it('falls back to a shorter trigger when the longer one is blocked', () => {
@@ -208,6 +243,11 @@ describe('case rules', () => {
 		expect(matcher.match('pPt', ' ')).toBeNull();
 	});
 
+	it('accepts a trigger typed in another case than the trigger itself', () => {
+		const matcher = new HotstringMatcher([hs('BTW', 'by the way')]);
+		expect(matcher.match('btw', ' ')?.insert).toBe('by the way ');
+	});
+
 	it('keeps a leading placeholder and an empty output under Title case', () => {
 		const matcher = new HotstringMatcher([hs('sel', '{selection} done'), hs('del', '')]);
 		expect(matcher.match('Sel', ' ')?.insert).toBe('{selection} done ');
@@ -221,6 +261,14 @@ describe('case rules', () => {
 		expect(matcher.match('adx', ' ')).toBeNull();
 	});
 
+	it('folds the final sigma of a literal-case trigger', () => {
+		const matcher = new HotstringMatcher([
+			hs('ας', 'word', { conformCase: false, expand: 'immediate' })
+		]);
+		expect(matcher.match('α', 'σ')?.insert).toBe('word');
+		expect(matcher.match('α', 'ς')?.insert).toBe('word');
+	});
+
 	it('tells final sigma from sigma when conforming, as trig_lower does', () => {
 		const matcher = new HotstringMatcher([hs('ας', 'word')]);
 		expect(matcher.match('ας', ' ')?.insert).toBe('word ');
@@ -230,6 +278,13 @@ describe('case rules', () => {
 	it('compares exactly in the strict mode', () => {
 		const matcher = new HotstringMatcher([hs('BTW', 'by the way', { caseSensitive: true })]);
 		expect(matcher.match('BTW', ' ')?.insert).toBe('by the way ');
+		expect(matcher.match('btw', ' ')).toBeNull();
+	});
+
+	it('refuses the casing variants a strict trigger only shares through Title or UPPER case', () => {
+		const matcher = new HotstringMatcher([hs('Btw', 'by the way', { caseSensitive: true })]);
+		expect(matcher.match('Btw', ' ')?.insert).toBe('by the way ');
+		expect(matcher.match('BTW', ' ')).toBeNull();
 		expect(matcher.match('btw', ' ')).toBeNull();
 	});
 });

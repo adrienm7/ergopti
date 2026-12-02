@@ -97,6 +97,7 @@ class Fields {
 	integer(key: string): number | undefined {
 		const value = this.get(key);
 		if (value === undefined) return undefined;
+		// Stryker disable next-line ConditionalExpression,EqualityOperator: `Number.isInteger` is false for every value that is not a number, so the type guard only narrows the type.
 		if (typeof value !== 'number' || !Number.isInteger(value)) {
 			throw new EntryError(`'${key}' must be an integer`);
 		}
@@ -127,6 +128,7 @@ class Fields {
 
 /** The line of a key: its own line, else the header line of the table it names. */
 function lineOf(doc: TomlDocument, table: TomlTable, key: string): number {
+	// Stryker disable next-line OptionalChaining: every table this receives was read through `assign`, which records its key lines.
 	const own = doc.keyLines.get(table)?.get(key);
 	if (own !== undefined) return own;
 	const value = table[key];
