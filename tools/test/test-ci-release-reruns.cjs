@@ -439,6 +439,16 @@ if (args[0] === 'api') {
     // GitHub serves releases/tags/<tag> only for a published release, even
     // when the tag exists; the draft this gate reads is in the release list.
     assert.ok(!args[1].includes('/releases/tags/'), 'a draft release has no tag lookup');
+    if (args[1] === 'graphql') {
+        // GraphQL lists the draft the REST list left out (mode draft-unlisted).
+        const nodes = [
+            { databaseId: 17, tagName: process.env.GH_STUB_TAG, isDraft: state.isDraft },
+            { databaseId: 16, tagName: 'v0.0.0-older', isDraft: false }
+        ];
+        process.stdout.write(JSON.stringify({ data: { repository: { releases: { nodes } } } }));
+        fs.writeFileSync(file, JSON.stringify(state));
+        process.exit(0);
+    }
     const listPrefix = 'repos/' + process.env.GH_STUB_REPO + '/releases?per_page=100&page=';
     if (args[1].startsWith(listPrefix)) {
         const page = Number(args[1].slice(listPrefix.length));
@@ -447,7 +457,7 @@ if (args[0] === 'api') {
         const rows = [
             { id: 16, tag_name: 'v0.0.0-older', draft: false },
             { id: 17, tag_name: process.env.GH_STUB_TAG, draft: state.isDraft }
-        ];
+        ].filter((row) => !(state.mode === 'draft-unlisted' && row.id === 17 && state.isDraft));
         process.stdout.write(JSON.stringify(page === 1 ? rows : []));
     } else {
         const prefix = 'repos/' + process.env.GH_STUB_REPO + '/releases/17/assets?per_page=100&page=';
@@ -1948,6 +1958,13 @@ try {
 	} finally {
 		fs.rmSync(artifact, { force: true });
 	}
+});
+
+check('a draft the REST list leaves out is found through GraphQL and published', () => {
+	const result = createRelease('true', { mode: 'draft-unlisted' });
+	assert.equal(result.status, 0, result.stdout + result.stderr);
+	assert.equal(result.state.isDraft, false);
+	assert.ok(result.calls.some((call) => call.startsWith('api graphql ')));
 });
 
 check('release assets on later REST pages are all verified before publication', () => {

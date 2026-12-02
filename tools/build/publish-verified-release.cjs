@@ -17,6 +17,10 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 
+// The newest releases the GraphQL fallback reads; the draft being published is
+// the newest one, so one page is enough.
+const GRAPHQL_RELEASE_WINDOW = 20;
+
 /** Executes one GitHub operation and rejects every unacknowledged native result. */
 function github(args) {
 	const result = spawnSync('gh', args, {
@@ -134,6 +138,27 @@ function publishVerifiedRelease(tag, repository, files, run = github) {
 	// The release list, not releases/tags/<tag>: GitHub serves a release by its
 	// tag only once it is published, even when the tag exists, so the draft
 	// this gate reads answered 404 (v0.0.0-dev.167's complete draft).
+	const [owner, name] = repository.split('/');
+	const draftsFromGraphql = () => {
+		const body = JSON.parse(
+			run([
+				'api',
+				'graphql',
+				'-f',
+				`query=query($owner:String!,$name:String!){repository(owner:$owner,name:$name){releases(first:${GRAPHQL_RELEASE_WINDOW},orderBy:{field:CREATED_AT,direction:DESC}){nodes{databaseId tagName isDraft}}}}`,
+				'-F',
+				`owner=${owner}`,
+				'-F',
+				`name=${name}`
+			])
+		);
+		const nodes = body?.data?.repository?.releases?.nodes;
+		if (!Array.isArray(nodes) || nodes.length > GRAPHQL_RELEASE_WINDOW)
+			throw new Error('GitHub returned an invalid GraphQL release list.');
+		return nodes
+			.filter((node) => node && node.tagName === tag)
+			.map((node) => ({ id: node.databaseId, tag_name: node.tagName, draft: node.isDraft }));
+	};
 	const findRelease = () => {
 		const matches = [];
 		for (let page = 1; page <= 1000; page++) {
@@ -146,6 +171,10 @@ function publishVerifiedRelease(tag, repository, files, run = github) {
 			if (rows.length < 100) break;
 			if (page === 1000) throw new Error('GitHub release list exceeds the pagination bound.');
 		}
+		// The REST list can leave a fresh draft out while GraphQL lists it (v1.1.1's
+		// draft, run 46870059477 attempt 8): read the newest releases there before
+		// concluding the draft is absent.
+		if (matches.length === 0) matches.push(...draftsFromGraphql());
 		if (matches.length !== 1)
 			throw new Error(
 				`GitHub lists ${matches.length} releases named ${tag}, expected exactly one.`
