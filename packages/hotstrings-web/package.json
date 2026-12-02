@@ -21,6 +21,7 @@
 	"scripts": {
 		"test": "vitest run",
 		"coverage": "vitest run --coverage",
+		"mutation": "stryker run",
 		"typecheck": "tsc --noEmit"
 	},
 	"peerDependencies": {
@@ -32,6 +33,8 @@
 		}
 	},
 	"devDependencies": {
+		"@stryker-mutator/core": "^10.1.1",
+		"@stryker-mutator/vitest-runner": "^10.1.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.2",
 		"@types/node": "^22.20.7",
 		"@vitest/coverage-v8": "^5.1.2",
