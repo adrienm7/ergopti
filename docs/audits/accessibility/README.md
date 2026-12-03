@@ -1329,6 +1329,9 @@ Preview », « a → b → c », « x1 »), or a label that names a place and no
 effect (« Number row », « Karabiner virtual keyboard », the edge keys, the
 update channel, the personal file's tooltip, the suggestion's
 indentation). Where their help goes is a maintainer decision (TODO.md).
+On 2026-12-03 the maintainer removed the update channel's pre-release aside
+from its label, as too long for the row: its entry now reads self-explained,
+the channel name (« Stable », « Dev ») saying how tested its versions are.
 
 ### Reading preferences in the app windows, done
 

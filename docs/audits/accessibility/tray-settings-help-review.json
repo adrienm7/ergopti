@@ -6,34 +6,8 @@
 			"why": "the system’s own wording"
 		},
 		"about_update_channel_menu.update_channel": {
-			"verdict": "needs_help",
-			"why": "« channel » does not say that a prerelease channel installs untested versions",
-			"help": {
-				"label_key": "menu.about.channel_menu",
-				"before": {
-					"ar": "قناة التحديث: {channel}",
-					"cs": "Kanál aktualizací: {channel}",
-					"da": "Opdateringskanal: {channel}",
-					"de": "Aktualisierungskanal: {channel}",
-					"en": "Update channel: {channel}",
-					"es": "Canal de actualizaciones: {channel}",
-					"fr": "Canal de mise à jour : {channel}",
-					"he": "ערוץ עדכונים: {channel}",
-					"hi": "अपडेट चैनल: {channel}",
-					"it": "Canale di aggiornamento: {channel}",
-					"ja": "アップデートチャンネル: {channel}",
-					"ko": "업데이트 채널: {channel}",
-					"nl": "Updatekanaal: {channel}",
-					"no": "Oppdateringskanal: {channel}",
-					"pl": "Kanał aktualizacji: {channel}",
-					"pt": "Canal de atualizações: {channel}",
-					"ru": "Канал обновлений: {channel}",
-					"sv": "Uppdateringskanal: {channel}",
-					"tr": "Güncelleme kanalı: {channel}",
-					"uk": "Канал оновлень: {channel}",
-					"zh": "更新通道：{channel}"
-				}
-			}
+			"verdict": "self_explained",
+			"why": "the channel name (« Stable », « Dev ») says how tested its versions are; the maintainer removed the pre-release aside the label carried on 2026-12-03, since it made the row and its submenu too long to read"
 		},
 		"about_update_frequency_menu.update_check_interval": {
 			"verdict": "self_explained",

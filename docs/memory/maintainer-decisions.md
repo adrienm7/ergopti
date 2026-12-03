@@ -5,6 +5,15 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The update channel rows carry no pre-release aside (2026-12-03)
+
+Decided by the maintainer on 2026-12-03: « Canal de mise à jour : Dev » and
+« Canal dev », never « (préversions moins testées) » or « (préversions) »,
+in any locale. The aside made the row and its submenu too long and said
+nothing the channel name does not. The WCAG 3.3.5 tray review
+(`docs/audits/accessibility/tray-settings-help-review.json`) therefore
+counts the row as self-explained; do not put the aside back to satisfy it.
+
 ## Studio: shortcut typing models the cascade, magic tables stand alone (2026-11-26)
 
 Decided by the maintainer on 2026-11-26, built the same day:
