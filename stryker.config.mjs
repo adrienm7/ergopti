@@ -57,6 +57,9 @@ const config = {
 		// The chart disclosure plugin both metrics dashboards load: tooltip words,
 		// one disclosure per canvas, and the reading font and spacing.
 		'static/ergopti_plus/_shared/ui/metrics_chart_values.js',
+		// The day identity both metrics dashboards load: the date keys they store
+		// and read, the day and month arithmetic, and the hour window they chart.
+		'static/ergopti_plus/_shared/ui/metrics_calendar.js',
 		'!**/node_modules/**'
 	],
 
