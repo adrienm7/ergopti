@@ -42,6 +42,10 @@
  * 11. Metrics calendar day identity: pins the recorded date keys, every format
  *    the dashboards parse, the day and month shifts, and the hour window both
  *    metrics pages chart, including the rollback only a stopped clock makes.
+ * 12. Stryker configuration: this harness is the one command the config runs, so
+ *    it also proves every target the config mutates is one it exercises, that no
+ *    target is listed twice or negated by accident, and that a surviving mutant
+ *    always breaks the run.
  * ==============================================================================
  */
 
@@ -53,6 +57,20 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+
+// Every source this harness exercises, so section 20 can prove each target the
+// Stryker config mutates is one that is actually run from here.
+const LOADED_SOURCES = new Set();
+
+/**
+ * Reads a source file and records it as exercised by this harness.
+ * @param {string} abs_path - Absolute path of the source.
+ * @returns {string} The source text.
+ */
+function source_text(abs_path) {
+	LOADED_SOURCES.add(abs_path);
+	return fs.readFileSync(abs_path, 'utf8');
+}
 
 // ==============================================
 // ==============================================
@@ -70,7 +88,7 @@ const vm = require('vm');
  */
 function load_spec(rel_path) {
 	const abs = path.resolve(__dirname, '../..', rel_path);
-	const src = fs.readFileSync(abs, 'utf8');
+	const src = source_text(abs);
 	const mod = { exports: {} };
 	// Wrap in a function to replicate the Node CJS module wrapper
 	const wrapped = `(function(module,exports,require,__filename,__dirname){${src}})`;
@@ -89,9 +107,7 @@ function load_spec(rel_path) {
  */
 function load_es_module(rel_path) {
 	const abs = path.resolve(__dirname, '../..', rel_path);
-	const src = fs
-		.readFileSync(abs, 'utf8')
-		.replace(/^export\s*\{([^}]*)\}\s*;?\s*$/m, 'module.exports = {$1};');
+	const src = source_text(abs).replace(/^export\s*\{([^}]*)\}\s*;?\s*$/m, 'module.exports = {$1};');
 	const mod = { exports: {} };
 	// eslint-disable-next-line no-eval
 	const fn = eval(`(function(module,exports,require,__filename,__dirname){${src}})`);
@@ -112,8 +128,26 @@ function load_plain_script(rel_path) {
 	const sandbox = { console, process };
 	sandbox.window = sandbox;
 	vm.createContext(sandbox);
-	vm.runInContext(fs.readFileSync(abs, 'utf8'), sandbox, { filename: abs });
+	vm.runInContext(source_text(abs), sandbox, { filename: abs });
 	return sandbox;
+}
+
+/**
+ * Loads the Stryker configuration, whose only export is a default one. It is not
+ * a mutation target, so it is read without recording it as one.
+ * @param {string} rel_path - Path relative to the repo root.
+ * @returns {object} The configuration object.
+ */
+function load_config(rel_path) {
+	const abs = path.resolve(__dirname, '../..', rel_path);
+	const src = fs
+		.readFileSync(abs, 'utf8')
+		.replace(/^export default (\w+);?\s*$/m, 'module.exports = $1;');
+	const mod = { exports: {} };
+	// eslint-disable-next-line no-eval
+	const fn = eval(`(function(module,exports,require,__filename,__dirname){${src}})`);
+	fn(mod, mod.exports, require, abs, path.dirname(abs));
+	return mod.exports;
 }
 
 const RegistrySpec = load_spec(sharedRel('core/text/data/domain/Registry.spec.js'));
@@ -2727,7 +2761,7 @@ suite('16/ Metrics Freshness Banner', () => {
 		if (document) sandbox.document = document;
 		sandbox.window = sandbox;
 		vm.createContext(sandbox);
-		vm.runInContext(fs.readFileSync(source, 'utf8'), sandbox, { filename: source });
+		vm.runInContext(source_text(source), sandbox, { filename: source });
 		return sandbox;
 	};
 
@@ -2984,7 +3018,7 @@ suite('17/ Key Shapes', () => {
 	/** Loads the classic script and reads its top-level const, as a page does. */
 	const load_key_shape = () => {
 		const context = vm.createContext({ console, process });
-		vm.runInContext(fs.readFileSync(source, 'utf8'), context, { filename: source });
+		vm.runInContext(source_text(source), context, { filename: source });
 		return vm.runInContext('KEY_SHAPE', context);
 	};
 	const shape = load_key_shape();
@@ -3136,7 +3170,7 @@ suite('17/ Key Shapes', () => {
 
 	test('exports itself to a CommonJS caller', () => {
 		const context = vm.createContext({ console, process, module: { exports: {} } });
-		vm.runInContext(fs.readFileSync(source, 'utf8'), context, { filename: source });
+		vm.runInContext(source_text(source), context, { filename: source });
 		assert.equal(typeof context.module.exports.isTwoRowL, 'function');
 		assert.equal(context.module.exports.lPath(iso, drawing).width, shape.lPath(iso, drawing).width);
 	});
@@ -3252,7 +3286,7 @@ suite('18/ Metrics Chart Values', () => {
 		sandbox.window = sandbox;
 		if (options.strings) sandbox._i18n_strings = options.strings;
 		vm.createContext(sandbox);
-		vm.runInContext(fs.readFileSync(source, 'utf8'), sandbox, { filename: source });
+		vm.runInContext(source_text(source), sandbox, { filename: source });
 		return {
 			window: sandbox,
 			registered,
@@ -3566,7 +3600,7 @@ suite('19/ Metrics Calendar Day Identity', () => {
 	const source = path.resolve(__dirname, '../..', sharedRel('ui/metrics_calendar.js'));
 	const page = { console, process };
 	vm.createContext(page);
-	vm.runInContext(fs.readFileSync(source, 'utf8'), page, { filename: source });
+	vm.runInContext(source_text(source), page, { filename: source });
 
 	/** A recorded Gregorian day, as both dashboards store it. */
 	const day_ordinal = (year, month, date) => page.metricsDayOrdinal(year, month, date);
@@ -3852,9 +3886,67 @@ suite('19/ Metrics Calendar Day Identity', () => {
 	});
 });
 
+// ====================================
+// ====================================
+// ======= 20/ Stryker Configuration =======
+// ====================================
+// ====================================
+
+suite('20/ Stryker Configuration', () => {
+	const root = path.resolve(__dirname, '../..');
+	const config = load_config('stryker.config.mjs');
+	// Every target, in the order the config lists them: adding or dropping one is a
+	// review decision, not a silent change to what the score is computed over.
+	const TARGETS = [
+		'static/ergopti_plus/_shared/core/text/data/domain/Registry.spec.js',
+		'static/ergopti_plus/_shared/core/text/data/domain/HotstringMatcher.spec.js',
+		'static/ergopti_plus/_shared/updater/data/version.js',
+		'static/ergopti_plus/_shared/updater/data/schedule.js',
+		'static/ergopti_plus/_shared/ui/update_channels.js',
+		'static/ergopti_plus/_shared/ui/version_order.js',
+		'static/ergopti_plus/_shared/ui/metrics_freshness.js',
+		'static/ergopti_plus/_shared/ui/key_shape.js',
+		'static/ergopti_plus/_shared/ui/metrics_chart_values.js',
+		'static/ergopti_plus/_shared/ui/metrics_calendar.js'
+	];
+
+	test('runs this harness as its only test command', () => {
+		assert.equal(config.testRunner, 'command');
+		assert.deepEqual(config.commandRunner, {
+			command: 'node tools/test/test-mutation-targets.cjs'
+		});
+		// The command above has to be this file, or the checks below would be
+		// guarding someone else's harness.
+		assert.equal(path.resolve(root, 'tools/test/test-mutation-targets.cjs'), __filename);
+	});
+
+	test('mutates every target once, and only the target list', () => {
+		assert.deepEqual(
+			config.mutate.filter((entry) => entry.startsWith('!')),
+			['!**/node_modules/**']
+		);
+		const targets = config.mutate.filter((entry) => !entry.startsWith('!'));
+		assert.deepEqual(targets, TARGETS);
+		assert.equal(new Set(targets).size, targets.length, 'a target is listed twice');
+		for (const rel of targets)
+			assert.equal(fs.statSync(path.resolve(root, rel)).isFile(), true, rel);
+	});
+
+	test('exercises every mutated target, and nothing else', () => {
+		const declared = config.mutate
+			.filter((entry) => !entry.startsWith('!'))
+			.map((rel) => path.resolve(root, rel));
+		assert.deepEqual([...LOADED_SOURCES].sort(), declared.sort());
+	});
+
+	test('breaks the run on any surviving mutant', () => {
+		assert.deepEqual(config.thresholds, { break: 100, low: 100, high: 100 });
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 20/ Test Suite Result Summary =======
+// ======= 21/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 
