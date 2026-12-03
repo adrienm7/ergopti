@@ -204,10 +204,9 @@
 		render();
 	};
 
-	// Windows injects the locale after the first publication: reword then.
-	document.addEventListener('i18n:applied', function () {
-		if (root) render();
-	});
+	// Windows injects the locale after the first publication: reword then. The
+	// region is drawn below, before any event can reach this listener.
+	document.addEventListener('i18n:applied', render);
 	// Loaded at the end of the body: the region is there before its first text.
 	render();
 	window.metrics_rebuild = api;
