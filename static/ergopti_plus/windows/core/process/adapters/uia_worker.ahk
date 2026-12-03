@@ -197,15 +197,16 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 	try {
 		if !IsSet(UIA)
 			throw Error("UIA library is unavailable.")
+		; The one focused-element read of the worker. The address request reads the
+		; browser window instead: its address bar is not focused while the user
+		; types in the page.
+		Element := (RequestCode = UIASW_URL_REQUEST_CODE) ? 0 : UIA.GetFocusedElement()
 		if (RequestCode = UIASW_URL_REQUEST_CODE) {
-			; The browser window, not its focused element: the address bar is not
-			; focused while the user types in the page.
 			Body := UIASW_WorkerBrowserAddress(StartHwnd)
 			Status := (Body == "denied") ? "denied" : (Body == "" ? "no_url" : "ok")
 			if (Status == "denied")
 				Body := ""
 		} else if (RequestCode = UIASW_PASSWORD_REQUEST_CODE) {
-			Element := UIA.GetFocusedElement()
 			ElementId := Element.RuntimeId
 			if !(ElementId is String) || ElementId = ""
 				throw Error("Focused UIA element has no RuntimeId.")
@@ -213,12 +214,11 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 			Body := (Secure ? "1" : "0") . "`n" . ElementId
 			Status := "ok"
 		} else if (RequestCode = UIASW_BOUNDS_REQUEST_CODE) {
-			Rect := UIA.GetFocusedElement().BoundingRectangle
+			Rect := Element.BoundingRectangle
 			Body := Rect.l . "`n" . Rect.t . "`n" . Rect.r . "`n" . Rect.b
 			Status := "ok"
 		} else {
 			MaxTextChars := Min(Max(1, RequestCode), UIASW_MAX_TEXT_CHARS)
-			Element := UIA.GetFocusedElement()
 			if !Element.IsTextPatternAvailable {
 				Status := "no_text_pattern"
 			} else {

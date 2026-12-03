@@ -581,8 +581,15 @@ _UIASW_Request(Context, OnTerminal, RequestCode, DeadlineMs := 0) {
 		"on_terminal", OnTerminal,
 		"deadline_fn", DeadlineFn
 	)
-	try SetTimer(DeadlineFn, -(DeadlineMs > 0 ? DeadlineMs : UIASW_DEADLINE_MS))
-	catch as Err {
+	; A caret probe keeps the fixed owner budget. Only the browser-address
+	; request (UIASW_RequestUrl) names its own bound: it walks a whole window and
+	; nothing waits on it, but its worker is still killed when the bound passes.
+	try {
+		if (DeadlineMs > 0)
+			SetTimer(DeadlineFn, -DeadlineMs)
+		else
+			SetTimer(DeadlineFn, -UIASW_DEADLINE_MS)
+	} catch as Err {
 		Critical(PreviousCritical ? PreviousCritical : "Off")
 		UIASW_Complete(RequestGeneration, WorkerGeneration, "failed",
 			Map("Error", Err.Message), true)
