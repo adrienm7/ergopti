@@ -1021,7 +1021,7 @@ local function main()
 	local ExpansionDelay = require("hotstrings.engine.expansion_delay")
 	local InputCaptureGate = require("platform.input.capture_gate")
 	-- What a committed expansion leaves behind, action entries included.
-	local CommitFollowup = require("hotstrings.engine.commit_followup")
+	local CommitFollowup = require("hotstrings.engine.expander.commit_followup")
 	-- How many candidates the preview asks the engine for. The panel itself caps
 	-- the rows it draws; this cap is about the WORK — the enumeration runs on
 	-- every keystroke, and a bucket for a common tail character holds hundreds of
@@ -1831,7 +1831,20 @@ local function main()
 				utf8.len(result.replacement or "") or #(result.replacement or ""),
 				result.backspace_count)
 			expansion_committed = opts.dry_run
-			if not opts.dry_run then
+			if result.template and not opts.dry_run then
+				-- A template renders and executes through its own runner: its
+				-- providers, the secure-field gate and the operation transaction.
+				-- A refusal types nothing and leaves the trigger as it is.
+				injector._begin_injection()
+				local ok_run, outcome = pcall(require("hotstrings.engine.template.runner").fire, result, destination)
+				queued_input = injector._end_injection()
+				expansion_committed = ok_run and outcome.ok == true
+				if not ok_run then
+					Logger.error(LOG, "A template expansion raised: %s.", tostring(outcome))
+				end
+				if not expansion_committed then _undoable = nil end
+				if not expansion_committed and not (ok_run and outcome.refused) then engine:reset(false) end
+			elseif not opts.dry_run then
 				injector._begin_injection()
 				local replay_terminator = result.replay_terminator
 				-- An output that presses keys goes through its parsed tokens, and only
@@ -2061,7 +2074,9 @@ local function main()
 		-- Finish the triggering character's prediction work before newer input.
 		-- The matcher already reflects the committed expansion, so queued input
 		-- can itself match or chain without reversing the AI's character order.
-		if expansion_committed then
+		-- A refused template typed nothing, but the keys typed while it read its
+		-- sources still reach the matcher, in order.
+		if expansion_committed or (result and result.template) then
 			for _, queued in ipairs(queued_input or {}) do
 				local queued_ch = type(queued) == "table" and queued.char or queued
 				local queued_scancode = type(queued) == "table" and queued.scancode or nil
@@ -3586,10 +3601,12 @@ local function main()
 			-- A release read from the public feed says it cannot be installed yet.
 			local accepted = false
 			if notifier and ok_i18n and i18n_mod then
-				-- An AppImage cannot replace itself: the notice names the page to
+				-- An installation that cannot replace itself (a package, a Flatpak, an
+				-- AppImage in a folder the user cannot write) is told the page to
 				-- download the new one from.
 				local body = require("modules.updater.install_origin").release_notice(release,
-					updater.installation_kind(), i18n_mod.get, updater.releases_page_url())
+					updater.installation_kind(), i18n_mod.get, updater.releases_page_url(),
+					updater.installation_refusal())
 				accepted = notifier.send(body, {
 					title = i18n_mod.get("updater.tray_new_version_label"),
 					level = "info",

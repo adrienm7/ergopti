@@ -69,7 +69,11 @@ local function host_for(view)
 		os_name = "macos", separator = "/",
 		push = function(function_name, payload) push(view, function_name, payload) end,
 		translate = function(key) return i18n.get(key) end,
-		capture_region = Capture.select_region,
+		capture_region = function(callback)
+			Capture.select_region(function(path, reason)
+				callback(path, reason, path and require("platform.system.screen_text_ports").pointer_screen_scale() or nil)
+			end)
+		end,
 		convert_image = function(callback)
 			local source = Panel.choose_file(i18n.get("keepawake.library.import_image"), "images")
 			if not source then return callback(nil, "cancelled") end

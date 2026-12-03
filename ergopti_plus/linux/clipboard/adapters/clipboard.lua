@@ -540,6 +540,12 @@ local function primary_read_command()
 	return nil
 end
 
+--- Whether this session has a tool that can read the PRIMARY selection.
+--- @return boolean
+function M.has_primary_reader()
+	return primary_read_command() ~= nil
+end
+
 --- Reads the PRIMARY selection.
 --- @return boolean ok False when no tool can read it or the read failed.
 --- @return string text The selection; "" when nothing is published.

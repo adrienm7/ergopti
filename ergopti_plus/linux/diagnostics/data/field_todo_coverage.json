@@ -112,15 +112,8 @@
 		{
 			"id": "physical_shortcut_delivery",
 			"title": "Physical shortcut delivery (LIN-004)",
-			"checks": [
-				{
-					"step": "linux_physical_shortcut"
-				},
-				{
-					"step": "linux_physical_shortcut_output"
-				}
-			],
-			"condition": "A real keyboard under the evdev grab (decided by the maintainer on 2026-11-11: the getter answers true)."
+			"checks": [],
+			"not_testable": "The editor window that bound a physical slot is removed (maintainer decision of 2026-12-01), so no guided step can ask a tester to bind one; a slot saved by hand in config.toml is still delivered. Drop this point with its TODO-tests-linux.md line."
 		},
 		{
 			"id": "predictions_stop",

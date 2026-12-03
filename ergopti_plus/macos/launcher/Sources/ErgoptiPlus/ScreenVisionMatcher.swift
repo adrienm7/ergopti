@@ -12,7 +12,10 @@
 // 1. Same arithmetic as the shared module: integer sums, one floating product
 //    of the two variances before the square root, the same rounding of gray
 //    and of a 2 x 2 box average, so a tolerance means the same on each OS.
-// 2. Same search: power-of-two scales, a coarse pass at every pixel phase,
+// 2. Same search: power-of-two scales, 1.25, 1.5 and the exact ratio of two
+//    known display scales (rounded mean of exact integer sums, as the shared
+//    module; an image that records its capture scale is tried at that one ratio
+//    only), a coarse pass at every pixel phase,
 //    the strongest coarse candidates (score, then y, then x) refined at full
 //    size, ties kept in row-major order.
 // 3. Pinned by _shared/tests/corpus/keep_awake/auto_click_match_vectors.json,
@@ -35,6 +38,12 @@ struct ScreenVisionMatchOptions {
 	var coarseMinPx: Int
 	var coarseMargin: Double
 	var coarseCandidates: Int
+	/// The known display scales (auto_click_defaults.json display_scales).
+	var displayScales: [Double] = []
+	/// The display scale the template was captured at, nil when unknown.
+	var captureScale: Double? = nil
+	/// The display scale of the image the template is matched in, nil when unknown.
+	var displayScale: Double? = nil
 }
 
 /// One match, its top-left corner in image pixels.
@@ -45,6 +54,13 @@ struct ScreenVisionHit: Equatable {
 	let height: Int
 	let score: Double
 	var scale: Double
+}
+
+/// One factor a template is tried at: a fixed factor, or the exact fraction p/q of a known capture scale.
+private struct ScaleAttempt {
+	let factor: Double
+	let p: Int?
+	let q: Int?
 }
 
 enum ScreenVisionMatcher {
@@ -95,9 +111,88 @@ enum ScreenVisionMatcher {
 		return ScreenVisionGray(width: w, height: image.height * 2, pixels: out)
 	}
 
-	/// Resizes by a power-of-two factor; nil for another factor or an image too small.
-	static func scale(_ image: ScreenVisionGray, by factor: Double) -> ScreenVisionGray? {
+	/// Resizes by the ratio p/q: floor(w * p / q) by floor(h * p / q), each pixel
+	/// the rounded mean of the q x q cells of the image enlarged p times by pixel
+	/// copy (integer sum plus floor(q * q / 2), floor-divided by q * q). For 1/2 it
+	/// is the box average of halve and for 2/1 the pixel copy of double, byte for
+	/// byte. Nil for an image too small to keep one pixel.
+	static func resize(_ image: ScreenVisionGray, p: Int, q: Int) -> ScreenVisionGray? {
+		let w = image.width * p / q
+		let h = image.height * p / q
+		guard w >= 1, h >= 1 else { return nil }
+		let sw = image.width
+		let area = q * q
+		let half = area / 2
+		var out = [Int](repeating: 0, count: w * h)
+		for y in 0..<h {
+			for x in 0..<w {
+				var total = 0
+				for j in 0..<q {
+					let row = ((y * q + j) / p) * sw
+					for i in 0..<q {
+						total += image.pixels[row + (x * q + i) / p]
+					}
+				}
+				out[y * w + x] = (total + half) / area
+			}
+		}
+		return ScreenVisionGray(width: w, height: h, pixels: out)
+	}
+
+	/// A display scale in whole percent, nil when it is not a multiple of 1 %.
+	private static func percent(_ scale: Double) -> Int? {
+		guard scale > 0, scale <= 1000 else { return nil }
+		let rounded = (scale * 100 + 0.5).rounded(.down)
+		guard abs(scale * 100 - rounded) <= 1e-6 else { return nil }
+		return Int(rounded)
+	}
+
+	private static func gcd(_ a: Int, _ b: Int) -> Int {
+		var x = a
+		var y = b
+		while y != 0 { (x, y) = (y, x % y) }
+		return x
+	}
+
+	/// The exact resize ratio from a capture scale to a display scale, display /
+	/// capture as a reduced fraction p/q; nil when a scale is not a known display scale.
+	static func ratio(capture: Double, display: Double, known: [Double]) -> (p: Int, q: Int)? {
+		guard let c = percent(capture), let d = percent(display) else { return nil }
+		let registry = known.compactMap { percent($0) }
+		guard registry.contains(c), registry.contains(d) else { return nil }
+		let divisor = gcd(d, c)
+		return (d / divisor, c / divisor)
+	}
+
+	/// The fraction of a factor that is the ratio of two known display scales.
+	private static func fraction(of factor: Double, known: [Double]) -> (p: Int, q: Int)? {
+		for capture in known {
+			for display in known {
+				if let r = ratio(capture: capture, display: display, known: known), r.p != r.q,
+					abs(factor * Double(r.q) - Double(r.p)) < 1e-9 {
+					return r
+				}
+			}
+		}
+		return nil
+	}
+
+	private static func isPowerOfTwo(_ factor: Double) -> Bool {
+		var f = factor
+		while f > 1 { f /= 2 }
+		while f < 1 { f *= 2 }
+		return f == 1
+	}
+
+	/// Resizes by a supported factor: a power of two, 1.25 (5/4), 1.5 (3/2) or the
+	/// ratio of two known display scales; nil for another factor or an image too small.
+	static func scale(_ image: ScreenVisionGray, by factor: Double, known: [Double] = []) -> ScreenVisionGray? {
 		guard factor > 0 else { return nil }
+		if factor == 1.25 { return resize(image, p: 5, q: 4) }
+		if factor == 1.5 { return resize(image, p: 3, q: 2) }
+		if !isPowerOfTwo(factor), let r = fraction(of: factor, known: known) {
+			return resize(image, p: r.p, q: r.q)
+		}
 		var out = image
 		var f = factor
 		while f > 1 {
@@ -246,8 +341,21 @@ enum ScreenVisionMatcher {
 		var variantsCache: [String: [Variant]] = [:]
 		var best: ScreenVisionHit?
 		var uniform = false
-		for factor in options.scales {
-			guard let scaled = scale(template, by: factor),
+		// A template whose capture scale is known is tried at its one exact ratio, an
+		// unknown one at each fixed factor (best score wins), as the shared module.
+		var attempts = options.scales.map { ScaleAttempt(factor: $0, p: nil, q: nil) }
+		if let capture = options.captureScale, let display = options.displayScale,
+			let r = ratio(capture: capture, display: display, known: options.displayScales) {
+			attempts = [ScaleAttempt(factor: Double(r.p) / Double(r.q), p: r.p, q: r.q)]
+		}
+		for attempt in attempts {
+			let resized: ScreenVisionGray?
+			if let p = attempt.p, let q = attempt.q {
+				resized = p == q ? template : resize(template, p: p, q: q)
+			} else {
+				resized = scale(template, by: attempt.factor, known: options.displayScales)
+			}
+			guard let scaled = resized,
 				scaled.width <= image.width, scaled.height <= image.height
 			else { continue }
 			guard let prepared = Prepared(scaled) else {
@@ -256,7 +364,7 @@ enum ScreenVisionMatcher {
 			}
 			if var hit = findAtScale(image, integrals, prepared, options, &variantsCache),
 				best == nil || hit.score > best!.score {
-				hit.scale = factor
+				hit.scale = attempt.factor
 				best = hit
 			}
 		}

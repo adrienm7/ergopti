@@ -166,18 +166,21 @@ local function is_home_relative(value)
 end
 
 --- Expands the home-relative value releases dev.108 to dev.117 persisted.
---- Only the paths.toml reader calls this: M.init() then rewrites the file once,
---- instead of aborting a boot the user cannot repair from inside the app. New
---- input (path editor, wizard) must still be absolute and is never expanded.
+--- Only the paths.toml reader (and the default-folder check below) calls this:
+--- M.init() then rewrites the file once, instead of aborting a boot the user
+--- cannot repair from inside the app. New input (path editor, wizard) must
+--- still be absolute and is never expanded.
 --- @param value any Raw ConfigDirPath value read from paths.toml.
+--- @param home string|nil Home folder; the process one by default.
 --- @return string|nil expanded Unchanged unless home-relative.
 --- @return string|nil error_detail
-local function expand_legacy_home(value)
+local function expand_legacy_home(value, home)
 	if not is_home_relative(value) then return value end
-	if type(_home) ~= "string" or _home:sub(1, 1) ~= "/" then
+	home = home or _home
+	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then
 		return nil, "ConfigDirPath starts with ~ but HOME is not an absolute path"
 	end
-	return (_home:gsub("/+$", "")) .. value:sub(2)
+	return (home:gsub("/+$", "")) .. value:sub(2)
 end
 
 --- Validates and normalizes one folder override.
@@ -282,7 +285,7 @@ local function load_bootstrap()
 end
 
 --- Returns the resolved config directory (with trailing slash).
---- Falls back to ~/Library/Application Support/Ergopti/config/ when no override is set. Lazy-loads
+--- Falls back to ~/.config/ergopti/ when no override is set. Lazy-loads
 --- paths.toml on first call so that modules requiring this before init() still
 --- get the user-configured path.
 --- @return string
@@ -657,7 +660,7 @@ function M.init(base_dir)
 
 	-- Only create the default fallback directory when no custom path is
 	-- configured; otherwise the user ends up with an unwanted
-	-- ~/Library/Application Support/Ergopti/config/ on every reload.
+	-- ~/.config/ergopti/ on every reload.
 	local resolved = config_dir()
 	if resolved == _default_config_dir and not ensure_dir(_default_config_dir) then
 		Logger.error(LOG, "The default configuration directory is unavailable; initialization refused.")
@@ -698,6 +701,26 @@ end
 --- @return string
 function M.get_config_dir()
 	return config_dir()
+end
+
+--- Whether a raw ConfigDirPath value keeps the default configuration folder of
+--- `home`: absent or empty, or a value that the paths.toml reader resolves to
+--- that very folder (a home-relative spelling is expanded, a trailing slash is
+--- added), which is the redundant override set_paths clears and the onboarding
+--- wizard never writes. A value that names any other folder, the previous
+--- default (Application Support/Ergopti/config) included, is a custom one, and
+--- so is a value the reader refuses (relative, NUL, not a string): the legacy
+--- folder migration leaves such a user's folders untouched.
+--- @param value any Raw ConfigDirPath value of paths.toml (nil when absent).
+--- @param home string Absolute home folder, without a trailing slash.
+--- @return boolean kept_default
+function M.config_override_is_default(value, home)
+	if value == nil or value == "" then return true end
+	local expanded = expand_legacy_home(value, home)
+	if expanded == nil then return false end
+	local normalized = normalize_config_dir_override(expanded)
+	if normalized == nil then return false end
+	return normalized == (home:gsub("/+$", "")) .. "/" .. AppDirs.config.macos_relative .. "/"
 end
 
 --- The OS-default config directory (with trailing slash). Used by the onboarding

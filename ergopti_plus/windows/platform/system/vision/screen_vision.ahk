@@ -109,9 +109,10 @@ ScreenVisionInit() {
 			return false
 		}
 	}
-	Queue := EnvGet(AppDirsWindowsCacheBaseEnv()) . "\" . AppDirsWindowsCacheRelative() . "\vision\"
-		. DllCall("GetCurrentProcessId")
+	Root := EnvGet(AppDirsWindowsCacheBaseEnv()) . "\" . AppDirsWindowsCacheRelative() . "\vision\"
+	Queue := Root . DllCall("GetCurrentProcessId")
 	try {
+		_ScreenVisionSweepStaleQueues(Root)
 		if DirExist(Queue)
 			DirDelete(Queue, true)
 		DirCreate(Queue)
@@ -161,10 +162,60 @@ ScreenVisionStop() {
 	if IsObject(ScreenVisionOwner.handle)
 		try ScreenVisionOwner.handle.requestTerminate()
 	_ScreenVisionFailPending("capture_unavailable")
+	Queue := ScreenVisionOwner.queue
 	ScreenVisionOwner.state := "stopped"
 	ScreenVisionOwner.handle := 0
 	ScreenVisionOwner.ready := 0
+	; The queue holds every capture of the session; without this it stayed on disk
+	; for good (issue #112: 16 GB under %LOCALAPPDATA%\Ergopti). The worker may
+	; still hold a file for a moment, so a refusal is not fatal: the next start
+	; sweeps the folder of every process that is gone.
+	if Queue != ""
+		try DirDelete(Queue, true)
+		catch as Err
+			LoggerWarn("ScreenVision", "The queue folder could not be removed ({1}); the next start sweeps it.", Err.Message)
 	LoggerInfo("ScreenVision", "Screen vision worker stopped.")
+}
+
+; Removes the queue folders earlier runs left in the vision cache root. A queue
+; folder is named after the process that owns it, so one whose process is gone
+; holds only captures nobody will read again. A live process's folder is kept.
+; @param Root {String} The vision cache root, with its trailing backslash.
+_ScreenVisionSweepStaleQueues(Root) {
+	if !DirExist(Root)
+		return
+	Removed := 0
+	loop files, Root . "*", "D" {
+		if !RegExMatch(A_LoopFileName, "^\d+$") || ProcessExist(Integer(A_LoopFileName))
+			continue
+		try {
+			DirDelete(A_LoopFileFullPath, true)
+			Removed += 1
+		} catch as Err
+			LoggerWarn("ScreenVision", "A stale queue folder could not be removed ({1}); the next start retries.", Err.Message)
+	}
+	if Removed > 0
+		LoggerInfo("ScreenVision", "Removed {1} stale queue folder(s) left by earlier runs.", Removed)
+}
+
+; Keeps the newest captures only. Every capture of a session used to stay on
+; disk: an anti-sleep workflow captures on each pass, so a long-running driver
+; filled the cache with PNGs. A capture is read within the few requests that
+; follow it, so one older than the retention window is no longer needed. Files
+; are named capture-<request number>.png; a PNG a caller left in the queue under
+; another name (a workflow template) is never touched.
+; @param NewestPath {String} Path of the capture that was just taken.
+_ScreenVisionPruneCaptures(NewestPath) {
+	if !RegExMatch(NewestPath, "capture-(\d+)\.png$", &Newest)
+		return
+	Limit := Integer(Newest[1]) - TimingsGet("screen_vision", "capture_keep_requests")
+	loop files, ScreenVisionOwner.queue . "\capture-*.png", "F" {
+		if RegExMatch(A_LoopFileName, "^capture-(\d+)\.png$", &Match) && Integer(Match[1]) <= Limit {
+			try FileDelete(A_LoopFileFullPath)
+			catch as Err
+				LoggerWarn("ScreenVision", "A stale capture could not be removed ({1}).", Err.Message)
+		}
+	}
 }
 
 _ScreenVisionWorkerExited(ExitCode, *) {
@@ -319,7 +370,10 @@ ScreenVisionCaptureRegion(Rect, Callback) {
 _ScreenVisionImageAnswer(Callback, Answer, Reason) {
 	if !IsObject(Answer)
 		return Callback.Call(0, Reason)
+	_ScreenVisionPruneCaptures(Answer["source"])
+	; display_scale: the monitor's DPI over 96 at the capture, 0 when Windows did not say.
 	Callback.Call(Map("width", Answer["width"], "height", Answer["height"], "scale", Answer["scale"],
+		"display_scale", Answer.Has("display_scale") ? Answer["display_scale"] : 0,
 		"frame", Answer["frame"], "source", Answer["source"]), "")
 }
 

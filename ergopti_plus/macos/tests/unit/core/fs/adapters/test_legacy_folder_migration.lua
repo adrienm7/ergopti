@@ -5,7 +5,8 @@
 --- DESCRIPTION:
 --- Replays the shared migration contract, then runs the macOS plan over an
 --- in-memory home: paths.toml and the remap runtime leave the old support
---- folder, the old default configuration folder becomes Ergopti/config, the old
+--- folder, the old default configuration folders become ~/.config/ergopti for a
+--- user who kept the default (and nothing moves for a custom path), the old
 --- logs, cache and control folders merge (a clash goes to the backup folder),
 --- the owned runtime's karabiner folder stays, and paths.toml is rewritten
 --- after a backup. init.lua runs it after the instance admission and before the
@@ -25,6 +26,9 @@ local HOME = "/Users/u"
 local OLD = HOME .. "/" .. AppDirs.migration.macos.legacy_support_relative
 local NEW = HOME .. "/" .. AppDirs.macos.support_relative
 local OLD_CONFIG = HOME .. "/" .. AppDirs.migration.macos.legacy_config_relative
+-- The default configuration folder before 2026-12-01, and the one that replaced it.
+local PREVIOUS = HOME .. "/" .. AppDirs.migration.macos.previous_config_relative
+local CONFIG = HOME .. "/" .. AppDirs.config.macos_relative
 
 --- Memory ports that also read and write file contents.
 local function ports_with_files(tree, files)
@@ -100,9 +104,9 @@ local function read(path)
 end
 
 helpers.describe("macOS legacy folder migration", function()
-	helpers.it("moves paths.toml, the runtime and the config into the one root (legacy-folder-migration-macos)", function()
+	helpers.it("moves paths.toml, the runtime and the old default configuration into the one root (legacy-folder-migration-macos)", function()
 		local files = {
-			[OLD .. "/paths.toml"] = 'ConfigDirPath = "' .. OLD_CONFIG .. '/"\nLogsDirPath = ""\n',
+			[OLD .. "/paths.toml"] = 'ConfigDirPath = ""\nLogsDirPath = ""\n',
 		}
 		local ports, snapshot = ports_with_files({
 			OLD .. "/paths.toml",
@@ -121,74 +125,237 @@ helpers.describe("macOS legacy folder migration", function()
 		local after = table.concat(snapshot(), " ")
 		helpers.assert_true(after:find(NEW .. "/paths.toml", 1, true) ~= nil, "paths.toml moved")
 		helpers.assert_true(after:find(NEW .. "/RemapRuntime/16.3.0/core.tar", 1, true) ~= nil, "runtime moved")
-		helpers.assert_true(after:find(HOME .. "/" .. AppDirs.config.macos_relative .. "/hammerspoon/config.toml",
-			1, true) ~= nil, "the configuration folder moved")
+		helpers.assert_true(after:find(CONFIG .. "/hammerspoon/config.toml", 1, true) ~= nil,
+			"the configuration folder moved to the default")
 		helpers.assert_true(after:find(OLD .. "/karabiner/karabiner.json", 1, true) ~= nil,
 			"the owned runtime's configuration home keeps its compiled folder")
 		helpers.assert_true(after:find(OLD .. "/launcher.lock", 1, true) ~= nil, "runtime state is not moved")
 		helpers.assert_eq(#report.moved, 3)
 		helpers.assert_eq(#report.backed_up, 0)
-		helpers.assert_eq(report.paths_file, "rewritten")
-		helpers.assert_eq(files[NEW .. "/paths.toml"],
-			'ConfigDirPath = "' .. HOME .. "/" .. AppDirs.config.macos_relative .. '/"\nLogsDirPath = ""\n')
-		helpers.assert_eq(files[NEW .. "/paths.toml" .. AppDirs.migration.backup_suffix],
-			'ConfigDirPath = "' .. OLD_CONFIG .. '/"\nLogsDirPath = ""\n', "the previous text is kept")
-		helpers.assert_true(#logged >= 4, "every move and the rewrite are logged")
+		helpers.assert_eq(report.paths_file, "unchanged", "an empty ConfigDirPath needs no rewrite")
+		helpers.assert_true(#logged >= 3, "every move is logged")
 	end)
 
-	helpers.it("keeps paths.toml naming a configuration folder whose move was refused (legacy-folder-migration-macos-refused)",
+	-- The previous default: Application Support/Ergopti/config, which became ~/.config/ergopti.
+	helpers.it("moves the previous default configuration to ~/.config and leaves a marker (legacy-folder-migration-config-default)",
 		function()
-		local text = 'ConfigDirPath = "' .. OLD_CONFIG .. '/"\nLogsDirPath = ""\n'
-		local files = { [OLD .. "/paths.toml"] = text }
-		local ports = ports_with_files({ OLD .. "/paths.toml", OLD_CONFIG .. "/hammerspoon/config.toml" }, files)
+		for _, text in ipairs({ false, "", 'ConfigDirPath = ""\n', '# ConfigDirPath = "/custom"\n',
+				'ConfigDirPath = "' .. CONFIG .. '/"\n', 'ConfigDirPath = "' .. CONFIG .. '"\n',
+				'ConfigDirPath = "~/' .. AppDirs.config.macos_relative .. '"\n' }) do
+			local files = { [NEW .. "/paths.toml"] = text or nil }
+			local tree = { PREVIOUS .. "/hammerspoon/config.toml", PREVIOUS .. "/metrics/day.bin" }
+			if text then tree[#tree + 1] = NEW .. "/paths.toml" end
+			local ports, snapshot = ports_with_files(tree, files)
+			local logged = {}
+			local logger = {
+				info = function(_, fmt, ...) logged[#logged + 1] = fmt:format(...) end,
+				warn = function(_, fmt, ...) logged[#logged + 1] = "WARN " .. fmt:format(...) end,
+			}
+			local report = Migration.run(logger, { home = HOME, ports = ports })
+			local after = " " .. table.concat(snapshot(), " ") .. " "
+			local label = tostring(text)
+			helpers.assert_true(after:find(" " .. CONFIG .. "/hammerspoon/config.toml ", 1, true) ~= nil,
+				"the configuration is in ~/.config/ergopti: " .. label)
+			helpers.assert_true(after:find(" " .. CONFIG .. "/metrics/day.bin ", 1, true) ~= nil, "with its metrics")
+			helpers.assert_true(after:find(" " .. PREVIOUS .. "/", 1, true) == nil, "the old folder is gone: " .. label)
+			helpers.assert_eq(report.moved[1].from, PREVIOUS, label)
+			helpers.assert_eq(#report.backed_up, 0, label)
+			local marker = NEW .. "/" .. AppDirs.migration.macos.config_moved_marker
+			helpers.assert_eq(report.marker, marker, label)
+			helpers.assert_true((files[marker] or ""):find(CONFIG, 1, true) ~= nil, "the marker names where it went")
+			-- Idempotent: the next boot finds nothing to move and keeps the marker.
+			local text_before = files[marker]
+			local again = Migration.run(logger, { home = HOME, ports = ports })
+			helpers.assert_eq(#again.moved + #again.backed_up + #again.kept, 0, "second run: nothing to do")
+			helpers.assert_nil(again.marker, "second run writes no marker")
+			helpers.assert_eq(files[marker], text_before, "the marker is kept")
+		end
+	end)
+
+	helpers.it("moves the oldest default configuration to ~/.config/ergopti too (legacy-folder-migration-config-oldest)",
+		function()
+		local ports, snapshot = ports_with_files({ OLD_CONFIG .. "/hammerspoon/config.toml" }, {})
+		local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
+		helpers.assert_true(table.concat(snapshot(), " "):find(CONFIG .. "/hammerspoon/config.toml", 1, true) ~= nil,
+			"it lands in the current default")
+		helpers.assert_eq(#report.moved, 1)
+		helpers.assert_nil(report.marker, "the marker is about the previous default only")
+	end)
+
+	-- Maintainer constraint: a user on a custom path sees nothing.
+	helpers.it("leaves everything alone for a custom configuration path (legacy-folder-migration-config-custom)",
+		function()
+		for _, custom in ipairs({ "/Volumes/Data/ergopti-config/", "/Volumes/Data/ergopti-config",
+				-- The previous default and the oldest one, spelled as paths.toml names them: a chosen
+				-- folder, not the default, so the helper treats them as custom (they are not
+				-- the new default, and the user keeps the folder they named).
+				PREVIOUS, PREVIOUS .. "/", "~/" .. AppDirs.migration.macos.previous_config_relative,
+				OLD_CONFIG .. "/", "~/" .. AppDirs.migration.macos.legacy_config_relative }) do
+			local text = 'ConfigDirPath = "' .. custom .. '"\n'
+			local files = { [NEW .. "/paths.toml"] = text }
+			local ports, snapshot = ports_with_files({
+				NEW .. "/paths.toml",
+				PREVIOUS .. "/hammerspoon/config.toml",
+				OLD_CONFIG .. "/hammerspoon/config.toml",
+			}, files)
+			local before = table.concat(snapshot(), "\n")
+			local logged = {}
+			local logger = {
+				info = function(_, fmt, ...) logged[#logged + 1] = "INFO " .. fmt:format(...) end,
+				warn = function(_, fmt, ...) logged[#logged + 1] = "WARN " .. fmt:format(...) end,
+			}
+			local report = Migration.run(logger, { home = HOME, ports = ports })
+			helpers.assert_eq(table.concat(snapshot(), "\n"), before, "no folder or file changed: " .. custom)
+			helpers.assert_eq(files[NEW .. "/paths.toml"], text, "paths.toml is untouched: " .. custom)
+			helpers.assert_nil(files[NEW .. "/paths.toml" .. AppDirs.migration.backup_suffix], "no backup was needed")
+			helpers.assert_eq(#report.moved + #report.backed_up + #report.kept, 0, custom)
+			helpers.assert_nil(report.marker, "no marker")
+			helpers.assert_eq(report.config_skipped, "custom")
+			helpers.assert_true(table.concat(snapshot(), " "):find(CONFIG .. "/", 1, true) == nil,
+				"no ~/.config/ergopti is created: " .. custom)
+			local infos = {}
+			for _, line in ipairs(logged) do
+				if line:find("INFO Configuration folder migration skipped", 1, true) == 1 then infos[#infos + 1] = line end
+			end
+			helpers.assert_eq(#infos, 1, "skipped once, at INFO: " .. table.concat(logged, " | "))
+			helpers.assert_true(infos[1]:find("custom ConfigDirPath", 1, true) ~= nil, infos[1])
+		end
+	end)
+
+	helpers.it("refuses to guess when paths.toml cannot be read (legacy-folder-migration-config-unreadable)", function()
+		local files = { [NEW .. "/paths.toml"] = 'ConfigDirPath = ""\n' }
+		local ports, snapshot = ports_with_files({ NEW .. "/paths.toml", PREVIOUS .. "/a.toml" }, files)
+		ports.read = function() return nil end
+		local before = table.concat(snapshot(), "\n")
+		local warned = {}
+		local logger = { info = function() end, warn = function(_, fmt, ...) warned[#warned + 1] = fmt:format(...) end }
+		local report = Migration.run(logger, { home = HOME, ports = ports })
+		helpers.assert_eq(table.concat(snapshot(), "\n"), before, "nothing moved")
+		helpers.assert_eq(report.config_skipped, "unreadable")
+		helpers.assert_true(table.concat(warned, "\n"):find("Configuration folder migration skipped", 1, true) ~= nil,
+			"and warned")
+	end)
+
+	helpers.it("judges a paths.toml still in the old support folder (legacy-folder-migration-config-unmoved-paths)",
+		function()
+		local files = { [OLD .. "/paths.toml"] = 'ConfigDirPath = "/Volumes/Data/mine/"\n' }
+		local ports, snapshot = ports_with_files({ OLD .. "/paths.toml", PREVIOUS .. "/a.toml" }, files)
+		local report = Migration.run({ info = function() end, warn = function() end }, { home = HOME, ports = ports })
+		helpers.assert_eq(report.config_skipped, "custom", "the custom path is read before paths.toml moves")
+		helpers.assert_true(table.concat(snapshot(), " "):find(PREVIOUS .. "/a.toml", 1, true) ~= nil, "the folder stays")
+	end)
+
+	helpers.it("never replaces an existing ~/.config/ergopti: the previous folder goes to the backup (legacy-folder-migration-config-taken)",
+		function()
+		local ports, snapshot = ports_with_files({
+			PREVIOUS .. "/hammerspoon/config.toml",
+			CONFIG .. "/hammerspoon/config.toml",
+		}, {})
+		local warned = {}
+		local logger = { info = function() end, warn = function(_, fmt, ...) warned[#warned + 1] = fmt:format(...) end }
+		local report = Migration.run(logger, { home = HOME, ports = ports })
+		local backup = NEW .. "/" .. AppDirs.migration.backup_folder .. "/"
+			.. AppDirs.migration.macos.previous_config_relative
+		local after = " " .. table.concat(snapshot(), " ") .. " "
+		helpers.assert_true(after:find(" " .. CONFIG .. "/hammerspoon/config.toml ", 1, true) ~= nil, "the new one stays")
+		helpers.assert_true(after:find(" " .. backup .. "/hammerspoon/config.toml ", 1, true) ~= nil,
+			"the previous one is kept in the backup folder")
+		helpers.assert_eq(#report.backed_up, 1)
+		helpers.assert_eq(#report.moved, 0)
+		helpers.assert_true(#warned >= 1 and warned[1]:find(backup, 1, true) ~= nil, "logged as a warning naming it")
+		helpers.assert_true(report.marker ~= nil, "the marker says where the previous folder is")
+	end)
+
+	helpers.it("reports a refused configuration move and keeps the old folder (legacy-folder-migration-macos-refused)",
+		function()
+		local ports, snapshot = ports_with_files({ PREVIOUS .. "/hammerspoon/config.toml" }, {})
 		local rename = ports.rename
 		ports.rename = function(from, to)
-			if from == OLD_CONFIG then return nil, "Operation not permitted" end
+			if from == PREVIOUS then return nil, "Cross-device link" end
 			return rename(from, to)
 		end
-		local logger = { info = function() end, warn = function() end }
+		local warned = {}
+		local logger = { info = function() end, warn = function(_, fmt, ...) warned[#warned + 1] = fmt:format(...) end }
 		local report = Migration.run(logger, { home = HOME, ports = ports })
-		helpers.assert_eq(files[NEW .. "/paths.toml"], text, "paths.toml still names the folder that holds the data")
-		helpers.assert_eq(report.paths_file, "unchanged", "and is not reported as rewritten")
+		helpers.assert_eq(#report.kept, 1)
+		helpers.assert_nil(report.marker, "no marker for a move that did not happen")
+		helpers.assert_true(table.concat(snapshot(), " "):find(PREVIOUS .. "/hammerspoon/config.toml", 1, true) ~= nil,
+			"the old folder is intact")
+		helpers.assert_true(#warned == 1 and warned[1]:find("Cross-device link", 1, true) ~= nil, "warned with the cause")
 	end)
 
-	helpers.it("moves the configuration back when paths.toml cannot follow it (legacy-folder-migration-macos-unpublished)",
+	helpers.it("is idempotent and atomic on real folders under a temporary HOME (legacy-folder-migration-config-real)",
 		function()
-		local text = 'ConfigDirPath = "' .. OLD_CONFIG .. '/"\nLogsDirPath = ""\n'
-		local files = { [OLD .. "/paths.toml"] = text }
-		local ports, snapshot = ports_with_files({ OLD .. "/paths.toml", OLD_CONFIG .. "/hammerspoon/config.toml" }, files)
-		local write = ports.write
-		local refused = true
-		ports.write = function(path, content)
-			if refused and path == NEW .. "/paths.toml.migration-stage" then return false end
-			return write(path, content)
+		local dir = scratch()
+		local ok, err = pcall(with_real_fs, function()
+			local home = dir .. "/home"
+			local previous = home .. "/" .. AppDirs.migration.macos.previous_config_relative
+			local target = home .. "/" .. AppDirs.config.macos_relative
+			assert(os.execute("mkdir -p -- '" .. previous .. "/hammerspoon'"))
+			write(previous .. "/hammerspoon/config.toml", "KEEP")
+			local logger = { info = function() end, warn = function() end }
+			local report = Migration.run(logger, { home = home })
+			helpers.assert_eq(read(target .. "/hammerspoon/config.toml"), "KEEP", "the file reached ~/.config/ergopti")
+			helpers.assert_eq(hs.fs.attributes(previous), nil, "the previous folder is gone")
+			helpers.assert_eq(#report.moved, 1)
+			local marker = home .. "/" .. AppDirs.macos.support_relative .. "/" .. AppDirs.migration.macos.config_moved_marker
+			helpers.assert_true((read(marker) or ""):find(target, 1, true) ~= nil, "the marker names the destination")
+			local again = Migration.run(logger, { home = home })
+			helpers.assert_eq(#again.moved + #again.backed_up + #again.kept, 0, "nothing left to move")
+			helpers.assert_eq(read(target .. "/hammerspoon/config.toml"), "KEEP", "the data is untouched by the second boot")
+		end)
+		drop(dir)
+		assert(ok, err)
+	end)
+
+	helpers.it("creates nothing for a custom path, on real folders under a temporary HOME (legacy-folder-migration-config-custom-real)",
+		function()
+		local dir = scratch()
+		local ok, err = pcall(with_real_fs, function()
+			local home = dir .. "/home"
+			local previous = home .. "/" .. AppDirs.migration.macos.previous_config_relative
+			local pathsfile = home .. "/" .. AppDirs.config.macos_paths_file
+			assert(os.execute("mkdir -p -- '" .. previous .. "' '" .. dir .. "/mine' '" .. home .. "/Library/Application Support/Ergopti'"))
+			write(previous .. "/keep.toml", "OLD")
+			write(pathsfile, 'ConfigDirPath = "' .. dir .. '/mine/"\n')
+			local logged = {}
+			local logger = { info = function(_, fmt, ...) logged[#logged + 1] = fmt:format(...) end, warn = function() end }
+			for _ = 1, 2 do
+				Migration.run(logger, { home = home })
+				helpers.assert_eq(read(previous .. "/keep.toml"), "OLD", "the old default folder is untouched")
+				helpers.assert_eq(hs.fs.attributes(home .. "/.config"), nil, "no ~/.config is created")
+				helpers.assert_eq(read(pathsfile), 'ConfigDirPath = "' .. dir .. '/mine/"\n', "paths.toml is untouched")
+				helpers.assert_eq(hs.fs.attributes(dir .. "/mine", "mode"), "directory")
+				helpers.assert_eq(#(function()
+					local names = {}
+					for name in hs.fs.dir(dir .. "/mine") do
+						if name ~= "." and name ~= ".." then names[#names + 1] = name end
+					end
+					return names
+				end)(), 0, "the custom folder receives no marker or copy")
+			end
+		end)
+		drop(dir)
+		assert(ok, err)
+	end)
+
+	helpers.it("config_paths answers whether an override keeps the default folder (legacy-folder-migration-config-helper)",
+		function()
+		local ConfigPaths = require("settings.engine.paths")
+		local default = ConfigPaths.config_override_is_default
+		-- Kept default: absent, empty, the default itself with or without a trailing slash, or in the
+		-- home-relative spelling dev.108 to dev.117 persisted (the reader expands it).
+		for _, value in ipairs({ "", CONFIG, CONFIG .. "/", "~/" .. AppDirs.config.macos_relative }) do
+			helpers.assert_true(default(value, HOME), "default: " .. value)
 		end
-		local logger = { info = function() end, warn = function() end }
-		local report = Migration.run(logger, { home = HOME, ports = ports })
-		helpers.assert_eq(files[NEW .. "/paths.toml"], text, "a refused write leaves paths.toml as it was")
-		helpers.assert_true(table.concat(snapshot(), " "):find(OLD_CONFIG .. "/hammerspoon/config.toml", 1, true) ~= nil,
-			"the configuration is back in the folder paths.toml names")
-		helpers.assert_eq(report.paths_file, "write_refused")
-		helpers.assert_eq(#report.restored, 1, "the move back is reported")
-		refused = false
-		local again = Migration.run(logger, { home = HOME, ports = ports })
-		helpers.assert_eq(again.paths_file, "rewritten", "the next boot completes, reusing the same backup")
-		helpers.assert_true(table.concat(snapshot(), " "):find(HOME .. "/" .. AppDirs.config.macos_relative
-			.. "/hammerspoon/config.toml", 1, true) ~= nil, "and the configuration follows")
-	end)
-
-	helpers.it("follows a configuration folder chosen below the old default one (legacy-folder-migration-macos-descendant)",
-		function()
-		local files = { [OLD .. "/paths.toml"] = 'ConfigDirPath = "' .. OLD_CONFIG .. '/custom/"\n' }
-		local ports, snapshot = ports_with_files({ OLD .. "/paths.toml", OLD_CONFIG .. "/custom/config.toml" }, files)
-		local logger = { info = function() end, warn = function() end }
-		local report = Migration.run(logger, { home = HOME, ports = ports })
-		local new_custom = HOME .. "/" .. AppDirs.config.macos_relative .. "/custom"
-		helpers.assert_true(table.concat(snapshot(), " "):find(new_custom .. "/config.toml", 1, true) ~= nil,
-			"the chosen folder moved with its ancestor")
-		helpers.assert_eq(files[NEW .. "/paths.toml"], 'ConfigDirPath = "' .. new_custom .. '/"\n',
-			"paths.toml names it where it went")
-		helpers.assert_eq(report.paths_file, "rewritten")
+		helpers.assert_true(default(nil, HOME), "absent key")
+		-- Custom: any other folder, the previous and the oldest defaults included, a relative or
+		-- malformed value (refused by the reader), and the same text below another home.
+		for _, value in ipairs({ PREVIOUS, OLD_CONFIG, CONFIG .. "-other", CONFIG .. "/sub", "relative/dir",
+				"~other/x", "/a\0b", 42 }) do
+			helpers.assert_eq(default(value, HOME), false, "custom: " .. tostring(value))
+		end
+		helpers.assert_eq(default("/Users/other/" .. AppDirs.config.macos_relative, HOME), false, "another home")
 	end)
 
 	helpers.it("merges the old logs, cache and control folders, backing up what clashes (legacy-folder-migration-macos-merge)",

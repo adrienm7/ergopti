@@ -50,7 +50,7 @@ local function default_deps()
 		window_info = require("platform.focus.window_info"),
 		i18n = require("core.i18n.engine.i18n"),
 		vision_session = require("platform.system.vision.session"),
-		screen_ports = function() return require("adapters.auto_click_ports").ports() end,
+		screen_ports = function() return require("platform.system.auto_click_ports").ports() end,
 	}
 end
 

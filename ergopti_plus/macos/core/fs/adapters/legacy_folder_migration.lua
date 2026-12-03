@@ -5,10 +5,10 @@
 --- DESCRIPTION:
 --- Moves, once at boot, what the builds before the single folder name kept
 --- outside the Ergopti folders: paths.toml and the downloaded remap runtime of
---- the old support folder, the old default configuration folder (now
---- Ergopti/config), and every entry of the old logs, cache and reload control
+--- the old support folder, the old default configuration folders (now
+--- ~/.config/ergopti), and every entry of the old logs, cache and reload control
 --- folders. An entry whose destination is taken goes to the backup folder of
---- the support root. A paths.toml that named an old default folder is
+--- the support root. A paths.toml that named an old default logs folder is
 --- rewritten to the new one, after a backup of its previous text. The old names
 --- are those of app_dirs `migration.macos`.
 ---
@@ -26,6 +26,20 @@
 ---    still run until the next login.
 --- 4. Maintainer Machines Only: no build was published with the old folders;
 ---    this goes once the maintainer's machines are moved.
+--- 5. Configuration Moves Only for the Default (maintainer decision,
+---    2026-12-01): the configuration folders (Application Support/Ergopti/config
+---    and the older ~/.config/ergopti_plus) move to ~/.config/ergopti only when
+---    paths.toml keeps the default, decided by the owner of that rule
+---    (config_paths.config_override_is_default, the redundant-override rule the
+---    onboarding wizard uses). A user with any custom ConfigDirPath, or one
+---    whose paths.toml cannot be read, sees nothing: no move, no copy, no
+---    marker, no new ~/.config/ergopti, and the old folders stay. The move is
+---    one rename (atomic, idempotent: a second boot finds nothing to move),
+---    never over a taken destination (the old folder goes to the backup
+---    folder, with a warning), and leaves config_moved_marker in the support
+---    root naming where the configuration went. A refused rename (for example
+---    ~/.config on another volume) keeps the old folder and warns; the next
+---    boot retries.
 --- ==============================================================================
 
 local M = {}
@@ -143,9 +157,11 @@ end
 --- The moves of one home folder. An old entry whose destination is taken goes
 --- to <support>/<backup folder>/<its path below the home folder>.
 --- @param home string Absolute home folder, without a trailing slash.
+--- @param move_config boolean|nil True when the user kept the default configuration
+---   folder, so its old folders move too (see M.config_decision).
 --- @return table plan
 --- @return string support The new support root.
-function M.plan(home)
+function M.plan(home, move_config)
 	local legacy = AppDirs.migration.macos
 	local support = home .. "/" .. AppDirs.macos.support_relative
 	local backup = support .. "/" .. AppDirs.migration.backup_folder
@@ -155,12 +171,18 @@ function M.plan(home)
 	end
 	local plan = {
 		merge(legacy.legacy_support_relative, AppDirs.macos.support_relative, legacy.moved_support_entries),
-		{ from = home .. "/" .. legacy.legacy_config_relative, to = home .. "/" .. AppDirs.config.macos_relative,
-			backup = backup .. "/" .. legacy.legacy_config_relative },
-		merge(legacy.legacy_logs_relative, AppDirs.macos.relative),
-		merge(legacy.legacy_cache_relative, AppDirs.macos.cache_relative),
-		merge(legacy.legacy_control_relative, AppDirs.macos.support_relative),
 	}
+	if move_config then
+		-- The newer default first: when both old folders exist, the older one
+		-- is the one that goes to the backup.
+		for _, old_relative in ipairs({ legacy.previous_config_relative, legacy.legacy_config_relative }) do
+			plan[#plan + 1] = { from = home .. "/" .. old_relative, to = home .. "/" .. AppDirs.config.macos_relative,
+				backup = backup .. "/" .. old_relative }
+		end
+	end
+	plan[#plan + 1] = merge(legacy.legacy_logs_relative, AppDirs.macos.relative)
+	plan[#plan + 1] = merge(legacy.legacy_cache_relative, AppDirs.macos.cache_relative)
+	plan[#plan + 1] = merge(legacy.legacy_control_relative, AppDirs.macos.support_relative)
 	return plan, support
 end
 
@@ -203,23 +225,19 @@ function M.custom_logs_step(home, custom)
 			.. "/custom-logs" .. custom .. "/" .. name }
 end
 
---- The paths.toml rewrites of one home folder: each key's old default, in its
+--- The paths.toml rewrites of one home folder: the logs key's old default, in its
 --- absolute and its home-relative spelling, becomes the new default, and a
 --- custom logs folder named like the old default becomes its parent's folder
---- named after the application.
+--- named after the application. The configuration key is never rewritten: a
+--- ConfigDirPath that names an old default folder is a custom path (the user
+--- keeps it, and the old folder it names stays), and one that names the new
+--- default needs no change.
 --- @param home string Absolute home folder, without a trailing slash.
 --- @param custom string|nil Folder from custom_legacy_logs, when paths.toml names one.
 --- @return table rewrites
 function M.rewrites(home, custom)
 	local legacy = AppDirs.migration.macos
-	-- The configuration folder moves in one rename, so a locator that cannot
-	-- follow it gets it back; the logs folder merges entry by entry and only
-	-- follows.
 	return {
-		{ key = AppDirs.config.override_key,
-			old = { home .. "/" .. legacy.legacy_config_relative, "~/" .. legacy.legacy_config_relative },
-			new = home .. "/" .. AppDirs.config.macos_relative,
-			source = home .. "/" .. legacy.legacy_config_relative, restorable = true },
 		{ key = AppDirs.override_key,
 			old = { home .. "/" .. legacy.legacy_logs_relative, "~/" .. legacy.legacy_logs_relative },
 			new = home .. "/" .. AppDirs.macos.relative,
@@ -228,6 +246,71 @@ function M.rewrites(home, custom)
 			renamed = { from = legacy_logs_name(), to = AppDirs.macos.folder_name },
 			source = M.custom_logs_step(home, custom).from_dir } or nil,
 	}
+end
+
+--- Whether the old configuration folders move: only for a user who kept the
+--- default configuration folder.
+---
+--- paths.toml is read as the boot reads it (first `ConfigDirPath = "..."` line,
+--- comments ignored) and judged by config_paths.config_override_is_default, the
+--- rule that clears a redundant override: an absent or empty key, or one that
+--- resolves to ~/.config/ergopti (`~/.config/ergopti`, with or without a
+--- trailing slash), keeps the default. Every other value is custom, including
+--- a spelling of an OLD default (Application Support/Ergopti/config,
+--- ~/.config/ergopti_plus): that user chose a folder, and it stays theirs. A
+--- paths.toml that exists but cannot be read leaves the answer unknown, which
+--- is refused like a custom path.
+--- @param home string Absolute home folder, without a trailing slash.
+--- @param ports table Native ports (exists, read).
+--- @return boolean move True when the default is kept.
+--- @return string|nil reason "custom" or "unreadable" when it is not.
+function M.config_decision(home, ports)
+	local paths_file = home .. "/" .. AppDirs.config.macos_paths_file
+	if not ports.exists(paths_file) then
+		-- Not moved yet from the old support folder: it is the same file.
+		paths_file = home .. "/" .. AppDirs.migration.macos.legacy_support_relative .. "/"
+			.. NativePath.basename(paths_file)
+		if not ports.exists(paths_file) then return true end
+	end
+	local text = ports.read(paths_file)
+	if type(text) ~= "string" then return false, "unreadable" end
+	local value = Core.paths_value(text, AppDirs.config.override_key)
+	if require("settings.engine.paths").config_override_is_default(value, home) then return true end
+	return false, "custom"
+end
+
+--- Records where the configuration went, in the support root, once it moved.
+--- The marker is staged then renamed over, and an existing one is kept, so a
+--- repeated boot neither rewrites nor loses it.
+--- @param home string Absolute home folder, without a trailing slash.
+--- @param report table Report of the plan; receives marker or marker_refused.
+--- @param ports table Native ports.
+local function write_config_marker(home, report, ports)
+	local previous = home .. "/" .. AppDirs.migration.macos.previous_config_relative
+	local text
+	for _, kind in ipairs({ "moved", "backed_up" }) do
+		for _, entry in ipairs(report[kind]) do
+			if entry.from == previous then
+				if kind == "moved" then
+					text = "The Ergopti configuration folder moved to " .. entry.to .. "\n"
+				else
+					text = "The Ergopti configuration folder was kept as the backup " .. entry.to .. " because "
+						.. entry.taken .. " already holds a configuration, which is the one in use.\n"
+				end
+			end
+		end
+	end
+	if not text then return end
+	local marker = home .. "/" .. AppDirs.macos.support_relative .. "/" .. AppDirs.migration.macos.config_moved_marker
+	if ports.exists(marker) then return end
+	local stage = marker .. ".migration-stage"
+	ports.remove(stage)
+	if ports.write(stage, text) and ports.replace(stage, marker) then
+		report.marker = marker
+	else
+		ports.remove(stage)
+		report.marker_refused = marker
+	end
 end
 
 --- Runs the migration of the current user and logs its report.
@@ -240,8 +323,9 @@ function M.run(logger, options)
 	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then return nil end
 	home = home:gsub("/+$", "")
 	local ports = options.ports or M.native_ports()
-	local plan = M.plan(home)
-	local report = Core.apply(plan, ports)
+	local move_config, skipped = M.config_decision(home, ports)
+	local report = Core.apply((M.plan(home, move_config)), ports)
+	if move_config then write_config_marker(home, report, ports) end
 	local paths_file = home .. "/" .. AppDirs.config.macos_paths_file
 	local text = ports.exists(paths_file) and ports.read(paths_file) or nil
 	local custom = type(text) == "string" and M.custom_legacy_logs(home, Core.paths_value(text, AppDirs.override_key))
@@ -254,6 +338,30 @@ function M.run(logger, options)
 	end
 	Core.publish_paths_file(paths_file, M.rewrites(home, custom), AppDirs.migration.backup_suffix, report, ports)
 	Core.log_report(logger, LOG, report)
+	if report.marker then
+		logger.info(LOG, "Wrote %s: the configuration folder moved to %s.", report.marker,
+			home .. "/" .. AppDirs.config.macos_relative)
+	elseif report.marker_refused then
+		logger.warn(LOG, "Could not write %s; the configuration folder moved all the same.", report.marker_refused)
+	end
+	if not move_config then
+		report.config_skipped = skipped
+		-- Said once per boot, and only when an old folder is there to be left alone.
+		for _, old_relative in ipairs({ AppDirs.migration.macos.previous_config_relative,
+				AppDirs.migration.macos.legacy_config_relative }) do
+			local old = home .. "/" .. old_relative
+			if ports.exists(old) then
+				if skipped == "custom" then
+					logger.info(LOG, "Configuration folder migration skipped: a custom %s is configured in paths.toml, "
+						.. "so %s stays where it is.", AppDirs.config.override_key, old)
+				else
+					logger.warn(LOG, "Configuration folder migration skipped: paths.toml cannot be read, "
+						.. "so %s stays where it is.", old)
+				end
+				break
+			end
+		end
+	end
 	return report
 end
 

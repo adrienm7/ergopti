@@ -579,6 +579,8 @@ function M.clipboard(opts)
 		if opts.available == false then return nil, "unsupported" end
 		return fake.counter
 	end
+	-- A session with a PRIMARY reader unless the case says the clipboard is unavailable.
+	function fake.has_primary_reader() return opts.available ~= false end
 	-- The PRIMARY selection: what the application published, never written here.
 	function fake.read_primary()
 		if opts.available == false then return false, "", "clipboard unavailable" end

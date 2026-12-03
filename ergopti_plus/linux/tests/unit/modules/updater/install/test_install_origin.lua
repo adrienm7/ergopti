@@ -60,7 +60,13 @@ helpers.describe("installation origin", function()
 		helpers.assert_eq(context.kind, "appimage")
 		helpers.assert_eq(context.reason, Errors.UPDATER_APPIMAGE_OWNED)
 		helpers.assert_eq(context.launcher, APPIMAGE)
-		helpers.assert_eq(InstallOrigin.update_blocked_key(context.kind), "changelog_window.install_blocked_appimage")
+		-- The AppImage replaces its own file (appimage_update): only a refusal of the
+		-- moment greys the row, and each names its own reason.
+		helpers.assert_nil(InstallOrigin.update_blocked_key(context.kind), "an AppImage that can replace itself is not blocked")
+		helpers.assert_eq(InstallOrigin.update_blocked_key(context.kind, "folder_not_writable"),
+			"changelog_window.install_blocked_appimage_folder")
+		helpers.assert_eq(InstallOrigin.update_blocked_key(context.kind, "no_release_asset"),
+			"changelog_window.install_blocked_appimage")
 		local how, detail, commands = reload(context)
 		helpers.assert_eq(how, "relay", tostring(detail))
 		helpers.assert_eq(#commands, 1)

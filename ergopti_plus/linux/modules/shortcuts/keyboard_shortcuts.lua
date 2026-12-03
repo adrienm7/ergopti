@@ -700,17 +700,6 @@ local function match(detail, only_script)
 	return nil
 end
 
---- Captures actual physical intent without acquiring or retiring native resources.
-function M.capture_physical_editor_inventory()
-	load_assignments()
-	if _configuration_owner ~= nil then return nil end
-	local epoch, actual, assignments = _dispatch_generation, _explicit_assignments, {}
-	for slot, action in pairs(actual) do if PhysicalSlots.is_namespace(slot) then assignments[slot] = action end end
-	return { assignments = assignments, current = function()
-		return _configuration_owner == nil and _dispatch_generation == epoch and _explicit_assignments == actual
-	end }
-end
-
 --- Reads the actual acknowledged capture-source epoch before physical delivery.
 --- @return number|nil generation Native XKB source generation.
 local function physical_source_generation()

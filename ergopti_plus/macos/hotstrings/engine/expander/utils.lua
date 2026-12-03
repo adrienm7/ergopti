@@ -59,6 +59,12 @@ local function send_vocabulary()
 	return decoded
 end
 
+--- The decoded send-input vocabulary (the key names macOS plays).
+--- @return table vocabulary
+function M.send_vocabulary()
+	return send_vocabulary()
+end
+
 --- @param repl string A hotstring output.
 --- @return table The {kind, value} tokens macOS plays for it.
 function M.tokens_from_repl(repl)
@@ -819,11 +825,24 @@ function M.emit_tokens(tokens)
 				logical_text = logical_text .. echo
 			end
 
+		elseif tok.kind == "chord" then
+			-- A key with modifiers, from a template's `{key:cmd+a}`. It follows the
+			-- same ordering fence as every other token, so it never overtakes a
+			-- paste that is still landing.
+			local chord_modifiers, chord_key = tok.modifiers, tok.value
+			emit_in_order(order_delay, function()
+				assert(SyntheticInput.emit_key_stroke(chord_modifiers, chord_key, 0),
+					"synthetic chord token could not be dispatched")
+			end)
+			count = count + 1
+
 		elseif tok.kind == "text" then
 			-- Clipboard text has no per-character OS echo but is still part of
 			-- the logical replacement consumed by synthetic telemetry.
 			logical_text = logical_text .. tok.value
-			if M.should_paste(tok.value) and not clipboard_borrowed_elsewhere() then
+			-- A token marked `paste` (a template's `{paste:TEXT}`) goes through the
+			-- clipboard whatever its length; the others follow the length rule.
+			if (tok.paste == true or M.should_paste(tok.value)) and not clipboard_borrowed_elsewhere() then
 				local ok_l, tok_len = pcall(text_utils.utf8_len, tok.value)
 				count              = count + (ok_l and tok_len or 1)
 

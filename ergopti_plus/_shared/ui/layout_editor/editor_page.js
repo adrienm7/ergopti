@@ -3377,6 +3377,15 @@ var LayoutEditorPage = (function () {
 					{ id: 'le-repeat', class: 'le-context-target' }
 				)
 			};
+			// A repeat key may also type a character of its own where there is nothing to repeat.
+			const repeatOwnText = el('input', {
+				type: 'text',
+				id: 'le-repeat-own-text',
+				class: 'le-context-target',
+				size: 4,
+				autocomplete: 'off',
+				value: mapping && mapping.repeat !== undefined && mapping.text ? mapping.text : ''
+			});
 			// The magic key's table: one the layout has, or a new one named here.
 			const tables = (doc().magic || []).map((entry) => entry.id);
 			const magicTable = el('input', {
@@ -3387,6 +3396,16 @@ var LayoutEditorPage = (function () {
 				autocomplete: 'off',
 				value:
 					mapping && mapping.magic !== undefined ? mapping.magic : tables[0] || DEFAULT_MAGIC_TABLE
+			});
+			// The key may also type a character of its own where no rule applies: the
+			// ★ key of Ergopti+ is a hotstring trigger and a magic key at once.
+			const magicOwnText = el('input', {
+				type: 'text',
+				id: 'le-magic-own-text',
+				class: 'le-context-target',
+				size: 4,
+				autocomplete: 'off',
+				value: mapping && mapping.magic !== undefined && mapping.text ? mapping.text : ''
 			});
 			const magicTables = el(
 				'datalist',
@@ -3415,12 +3434,30 @@ var LayoutEditorPage = (function () {
 				if (kind === 'action') area.append(fields.action);
 				if (kind === 'key') area.append(fields.key, el('p', { class: 'le-checks' }, sendModifiers));
 				if (kind === 'repeat')
-					area.append(labelled('le-repeat', tl('context.repeat_label'), fields.repeat));
+					area.append(
+						labelled('le-repeat', tl('context.repeat_label'), fields.repeat),
+						labelled('le-repeat-own-text', tl('context.repeat_own_text'), repeatOwnText)
+					);
 				if (kind === 'magic') {
 					area.append(
 						labelled('le-magic-table', tl('magic.table_label'), magicTable),
 						magicTables,
-						el('p', { class: 'le-note', text: tl('magic.note') })
+						labelled('le-magic-own-text', tl('magic.own_text'), magicOwnText),
+						// A table is independent of the keys: created here by its name
+						// without a key, removed from its own panel once no key names it.
+						el('button', {
+							type: 'button',
+							id: 'le-magic-table-add',
+							class: 'le-context-target',
+							text: tl('magic.table_add'),
+							onclick: () =>
+								apply(
+									(d) => LayoutEditorModel.addMagicTable(d, magicTable.value.trim()),
+									step('edit_history.step.magic_key', { name: magicTable.value.trim() })
+								)
+						}),
+						el('p', { class: 'le-note', text: tl('magic.note') }),
+						magicTableList()
 					);
 					// The rules of a table the layout already has; a new one gets
 					// its rules once Apply has placed the key that names it.
@@ -3440,9 +3477,15 @@ var LayoutEditorPage = (function () {
 			);
 			function built() {
 				if (kind === 'none') return null;
-				if (kind === 'repeat') return { repeat: Number(fields.repeat.value) };
+				if (kind === 'repeat')
+					return repeatOwnText.value === ''
+						? { repeat: Number(fields.repeat.value) }
+						: { repeat: Number(fields.repeat.value), text: repeatOwnText.value };
 				// A new table name creates the table (LayoutEditorModel.setMapping).
-				if (kind === 'magic') return { magic: magicTable.value.trim() };
+				if (kind === 'magic')
+					return magicOwnText.value === ''
+						? { magic: magicTable.value.trim() }
+						: { magic: magicTable.value.trim(), text: magicOwnText.value };
 				if (kind === 'text') return { text: fields.text.value };
 				if (kind === 'dead_key') return { dead_key: fields.dead_key.value };
 				if (kind === 'action') return { action: fields.action.value };
@@ -3521,9 +3564,44 @@ var LayoutEditorPage = (function () {
 		}
 
 		/**
+		 * The layout's magic tables, each with its own button to remove it once no
+		 * key names it (they are independent of the keys).
+		 */
+		function magicTableList() {
+			const tables = doc().magic || [];
+			if (tables.length === 0) return null;
+			return el(
+				'ul',
+				{ class: 'le-magic-tables-list', id: 'le-magic-tables-list' },
+				tables.map((entry) => {
+					const used = LayoutEditorModel.references(doc(), 'magic', entry.id).length > 0;
+					return el('li', {}, [
+						entry.id,
+						el('button', {
+							type: 'button',
+							class: 'le-context-target danger',
+							'data-table': entry.id,
+							text: tl('magic.table_remove'),
+							'aria-label': tl('magic.table_remove_named', { id: entry.id }),
+							disabled: used,
+							title: used ? tl('magic.table_in_use') : '',
+							onclick: () =>
+								apply(
+									(d) => LayoutEditorModel.removeMagicTable(d, entry.id),
+									step('edit_history.step.magic_key', { name: entry.id })
+								)
+						})
+					]);
+				})
+			);
+		}
+
+		/**
 		 * A magic key's table of rules (docs/design/magic-and-repeat-keys.md):
-		 * after the text a rule names, the key types its character; with no
-		 * rule matching, the default character. Each change is one step of the
+		 * after the text a rule names, the key types its text (one character
+		 * or a short text); with no rule matching, the default text. The table
+		 * is independent of the keys: it is removed here once no key names it.
+		 * Each change is one step of the
 		 * history; a Kawalyzer « Clever Keys » file replaces the rules, the
 		 * ones a table cannot hold listed with their reason.
 		 * @param {string} id - A table the layout has.
@@ -3581,6 +3659,7 @@ var LayoutEditorPage = (function () {
 				])
 			);
 			const skipped = state.magicImport && state.magicImport.id === id ? state.magicImport : null;
+			const textRules = LAYOUT_ANALYSIS.contextTextRules({ magic: { [id]: table } });
 			return el(
 				'section',
 				{ class: 'le-magic', id: 'le-magic', 'aria-labelledby': 'le-magic-title' },
@@ -3617,6 +3696,17 @@ var LayoutEditorPage = (function () {
 						onclick: () =>
 							apply((d) => LayoutEditorModel.setMagicFallback(d, id, fallback.value), named)
 					}),
+					// The drivers type a rule's text; the analysis counts a magic key only
+					// where it types one character (LAYOUT_ANALYSIS.contextTextRules).
+					textRules.length
+						? el('p', {
+								class: 'le-note',
+								id: 'le-magic-text-rules',
+								role: 'status',
+								text: tl('magic.text_rules', { count: textRules.length })
+							})
+						: null,
+
 					file,
 					button({
 						id: 'le-magic-import',

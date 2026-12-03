@@ -114,6 +114,7 @@ function Get-MatchOptions {
 	$Options = New-Object Ergopti.ScreenVision.MatchOptions
 	$Options.Threshold = [double]$Raw.threshold
 	$Options.Scales = [double[]]@($Raw.scales)
+	$Options.DisplayScales = [double[]]@($Raw.display_scales)
 	$Options.CoarseMinPx = [int]$Raw.coarse_min_px
 	$Options.CoarseMargin = [double]$Raw.coarse_margin
 	$Options.CoarseCandidates = [int]$Raw.coarse_candidates
@@ -136,7 +137,10 @@ function Get-Target {
 		return @{ reason = "invalid_request" }
 	}
 	$Bitmap = [Ergopti.ScreenVision.Capture]::Screen($Frame)
-	return @{ frame = $Frame; bitmap = $Bitmap }
+	# The monitor's display scale (DPI / 96) at the middle of the capture, 0 when Windows does not say.
+	$DisplayScale = [Ergopti.ScreenVision.Capture]::DisplayScaleAt(
+		[int]($Frame.X + $Frame.Width / 2), [int]($Frame.Y + $Frame.Height / 2))
+	return @{ frame = $Frame; bitmap = $Bitmap; display_scale = $DisplayScale }
 }
 
 function ConvertTo-FrameAnswer {
@@ -145,7 +149,7 @@ function ConvertTo-FrameAnswer {
 }
 
 function Find-Templates {
-	param($Gray, $Request)
+	param($Gray, $Request, [double]$DisplayScale = 0)
 	$Options = Get-MatchOptions $Request.options
 	$Hits = @()
 	$Refused = @{}
@@ -159,6 +163,8 @@ function Find-Templates {
 		}
 		$PerTemplate = Get-MatchOptions $Request.options
 		if ($null -ne $Template.threshold) { $PerTemplate.Threshold = [double]$Template.threshold }
+		if ($null -ne $Template.capture_scale) { $PerTemplate.CaptureScale = [double]$Template.capture_scale }
+		$PerTemplate.DisplayScale = $DisplayScale
 		$Uniform = $false
 		$Hit = [Ergopti.ScreenVision.Matcher]::Find($Gray, $TemplateGray, $PerTemplate, [ref]$Uniform)
 		if ($null -ne $Hit) {
@@ -224,6 +230,7 @@ function Invoke-Request {
 				[Ergopti.ScreenVision.Capture]::WriteBitmapPng($Target.bitmap, [string]$Request.out_path)
 			} finally { $Target.bitmap.Dispose() }
 			return @{ ok = $true; frame = (ConvertTo-FrameAnswer $Target.frame); scale = 1
+				display_scale = $Target.display_scale
 				width = $Target.frame.Width; height = $Target.frame.Height; source = [string]$Request.out_path }
 		}
 		"match" {
@@ -241,8 +248,9 @@ function Invoke-Request {
 			if ($null -ne $Target.reason) { return @{ ok = $false; reason = $Target.reason } }
 			try {
 				$Gray = [Ergopti.ScreenVision.Capture]::ToGray($Target.bitmap)
-				$Found = Find-Templates $Gray $Request
+				$Found = Find-Templates $Gray $Request $Target.display_scale
 				$Answer = @{ ok = $true; frame = (ConvertTo-FrameAnswer $Target.frame); scale = 1
+					display_scale = $Target.display_scale
 					width = $Gray.Width; height = $Gray.Height; hits = $Found.hits; refused = $Found.refused }
 				if ($null -ne $Request.ocr) {
 					$Private = Join-Path $QueueDir ($Id + ".scan.png")

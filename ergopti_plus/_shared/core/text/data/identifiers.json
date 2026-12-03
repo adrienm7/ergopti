@@ -51,7 +51,12 @@
 		"launcher_quit_request": "com.ergoptiplus.app.quit-request"
 	},
 	"linux_stage": {
-		"infix": "ergopti"
+		"infix": "ergopti",
+		"appimage_update_suffix": "ergopti-update.part"
+	},
+	"hotstring_template": {
+		"counters_file": "template_counters.json",
+		"borrower": "hotstring_template"
 	},
 	"linux_launchers": {
 		"package": "/usr/bin/ergopti",

@@ -448,21 +448,6 @@ helpers.describe("Actual macOS reserved program assignment availability", functi
 			helpers.assert_eq(f.native_tasks, 0)
 		end)
 	end)
-	helpers.it("physical fallback nil cannot produce a parameterized entry draft", function()
-		fixture(function(f)
-			f.typed = RESERVED
-			local scalar = f.utils.ask_parameter_value({ parameter_prompt = function() return "Program" end }, "run_program", "program", "T", RESERVED)
-			local planner = require("shortcuts.engine.physical_entries").new({ parse = function() return true end, owns = function() return true end }, {
-				is_assignable = function() return true end, get_action_parameter_spec = function() return "program" end,
-				validate_action_parameter = function(_, value) return require("settings.engine.program_parameter").parse(value, "posix") ~= nil end,
-				split_action_parameter_key = function() return nil end,
-			}, { parameter_section = "gestures.action_parameters" })
-			local rows, reason = planner.plan({ operation = "add", slot = "position", action = "run_program", parameter = scalar }, { assignments = {}, parameters = {} })
-			helpers.assert_eq(rows, nil)
-			helpers.assert_eq(reason, "invalid_parameter")
-			helpers.assert_eq(f.native_tasks, 0)
-		end)
-	end)
 end)
 
 

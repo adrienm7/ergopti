@@ -1525,23 +1525,6 @@ unavailable = "hide"
 [[menu.shortcuts_menu]]
 type = "---"
 
-[[menu.shortcuts_menu]]
-type = "command"
-id = "physical_shortcuts_editor"
-i18n = "physical_shortcuts.window_title"
-disabled_when = ["physical_shortcuts_editor_ready"]
-disabled_reason_key = "physical_shortcuts.window_unavailable"
-# Every driver hosts the editor. On macOS and Linux each driver's
-# keyboard_shortcuts.physical_delivery_available answers true since the
-# maintainer's decision of 2026-11-11 (LIN-004); Windows has its host, but its
-# PhysicalShortcutDeliveryAvailable answers false until the maintainer
-# qualifies it on real hardware (decision of 2026-11-11). A getter answering
-# false keeps the editor closed and the row says so rather than inviting a
-# retry.
-disabled_reasons = [
-	{ when = "physical_shortcuts_delivery_unqualified", reason_key = "physical_shortcuts.delivery_unqualified" },
-]
-
 # The user's own workflows (_shared/shortcuts/data/workflows/), each an action
 # a slot, a gesture, a tap-hold key or a hotstring can run; the shared window
 # _shared/ui/user_workflows edits them on the three OS.

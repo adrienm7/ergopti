@@ -1,0 +1,205 @@
+﻿; tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk
+
+; ==============================================================================
+; MODULE: Personal TOML Template Entries (Windows, fail-closed)
+; DESCRIPTION:
+; The shared personal editor can write `template = true` (docs/design/
+; hotstring-templates.md). The Windows driver has no template executor yet, so
+; this pins the two halves that must hold until it exists: the personal TOML
+; reader, writer and editor bridge keep the flag byte for byte on a round trip,
+; and the loader recognises the key but refuses the entry (executor_missing)
+; instead of typing its braces.
+;
+; ROOT CAUSE ENCODED:
+; The entry pattern did not know the key, so the flag was dropped on every save
+; from the editor and the entry was silently skipped at load.
+;
+; NATIVE EXECUTION: written on a host without AutoHotkey; run the slugs listed
+; under "WINDOWS FOLLOW-UP" in docs/design/hotstring-templates.md on Windows.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+
+
+
+
+; ============================================
+; ============================================
+; ======= 1/ Reader and loader refusal =======
+; ============================================
+; ============================================
+
+_PTT_Line(Extra) {
+	return '"tpl" = { output = "https://x/{clipboard}", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false' . Extra . ' }'
+}
+
+_PTT_LoaderRefusesTemplate() {
+	global _HOTSTRING_ENTRY_PATTERN
+	AssertTrue(InStr(_DriverFuncBody("HS_EntryApplyAction"), '"executor_missing"') > 0, "the shared loader reason")
+	Template := _PTT_Line(", template = true")
+	AssertTrue(RegExMatch(Template, _HOTSTRING_ENTRY_PATTERN) > 0, "the entry pattern recognises the key")
+	AssertTrue(HS_EntryLineTemplate(Template), "a template = true entry is a template")
+	AssertFalse(HS_EntryApplyAction(Template, Map(), "test"), "and the loader refuses it: never typed with its braces")
+	; The key anywhere in the table, in any letter case, never slips through.
+	Upper := '"tpl" = { output = "{clipboard}", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false, Template = true }'
+	AssertFalse(HS_EntryApplyAction(Upper, Map(), "test"), "a capitalised key is refused too")
+	Leading := '"tpl" = { template = true, output = "{clipboard}", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false }'
+	AssertTrue(RegExMatch(Leading, _HOTSTRING_ENTRY_PATTERN) > 0, "the key may come first")
+	AssertFalse(HS_EntryApplyAction(Leading, Map(), "test"), "a leading template key is refused too")
+	; template = false is an ordinary entry; the key spelled in the output is no key.
+	Plain := _PTT_Line(", template = false")
+	AssertTrue(RegExMatch(Plain, _HOTSTRING_ENTRY_PATTERN) > 0, "template = false still matches")
+	AssertFalse(HS_EntryLineTemplate(Plain), "template = false is no template")
+	AssertTrue(HS_EntryApplyAction(Plain, Map(), "test"), "and it loads")
+	Spelled := '"tpl" = { output = "template = true", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false }'
+	AssertFalse(HS_EntryLineTemplate(Spelled), "a key spelled inside the output is no template")
+	AssertTrue(HS_EntryApplyAction(Spelled, Map(), "test"), "and the entry loads")
+	; A value that is not a boolean never matches: skipped as before.
+	AssertEqual(0, RegExMatch(_PTT_Line(', template = "yes"'), _HOTSTRING_ENTRY_PATTERN), "a non-boolean is no entry")
+}
+Test("personal-template: the loader recognises template = true and refuses the entry (personal-template)",
+	_PTT_LoaderRefusesTemplate)
+
+_PTT_ReloadAndPreviewSkip() {
+	Reload := _DriverFuncBody("ReloadPersonalSection")
+	AssertTrue(InStr(Reload, '"executor_missing"') > 0,
+		"the live reload of a personal section skips a template entry like the boot loader")
+	AssertTrue(InStr(Reload, 'E.Get("template", false)') > 0, "and reads the flag from the model")
+}
+Test("personal-template: the live personal reload skips a template entry (personal-template)",
+	_PTT_ReloadAndPreviewSkip)
+
+_PTT_ModelRefusesNonBoolean() {
+	Data := Map("meta_description", "Template", "sections_order", ["words"],
+		"sections", Map("words", Map("description", "Words", "entries", [Map(
+			"trigger", "tpl", "output", "x", "is_word", 0, "auto_expand", 1,
+			"is_case_sensitive", 0, "final_result", 0, "template", "yes")])))
+	Order := _PersonalTomlCanonicalSectionOrder(Data, &Detail)
+	AssertTrue(Order is Array, "the order is canonical")
+	AssertFalse(_PersonalTomlModelFieldsAreValid(Data, Order, &Detail), "a non-boolean template is refused")
+	AssertContains(Detail, "non-Boolean template")
+	Data["sections"]["words"]["entries"][1]["template"] := 1
+	AssertTrue(_PersonalTomlModelFieldsAreValid(Data, Order, &Detail), "a boolean template is admitted")
+}
+Test("personal-template: the writer refuses a template that is not a boolean (personal-template)",
+	_PTT_ModelRefusesNonBoolean)
+
+
+
+
+
+; ===========================================
+; ===========================================
+; ======= 2/ Byte-for-byte round trip =======
+; ===========================================
+; ===========================================
+
+_PTT_RoundTrip() {
+	global ScriptInformation, _ReadPersonalTomlCache
+	Path := A_Temp . "\ergopti_template_roundtrip_" . A_ScriptHwnd . "_" . A_TickCount . ".toml"
+	OldPath := ScriptInformation["PersonalTomlPath"], OldCache := _ReadPersonalTomlCache
+	TemplateRow := _PTT_Line(", template = true")
+	PlainRow := '"zz" = { output = "plain", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false }'
+	Source := "[[words]]`n" . TemplateRow . "`n" . PlainRow . "`n"
+	try {
+		try FileDelete(Path)
+		ScriptInformation["PersonalTomlPath"] := Path
+		_ReadPersonalTomlCache := false
+		AssertTrue(FSWriteDurable(Path, Source))
+		Data := ReadPersonalToml(true)
+		Entries := Data["sections"]["words"]["entries"]
+		AssertEqual(2, Entries.Length, "both rows are the editor's own")
+		AssertTrue(Entries[1]["template"], "the flag reads back")
+		AssertFalse(Entries[2].Has("template") && Entries[2]["template"], "a plain row carries no flag")
+
+		; An edit of the other row leaves the template row byte for byte.
+		Entries[2]["output"] := "changed"
+		AssertTrue(WritePersonalToml(Data), "the writer publishes the edit")
+		Actual := FSReadUtf8Exact(Path)
+		AssertContains(Actual, TemplateRow . "`n")
+		AssertContains(Actual, 'output = "changed"')
+
+		; An edit of the template row itself keeps the flag.
+		Data := ReadPersonalToml(true)
+		Data["sections"]["words"]["entries"][1]["output"] := "https://y/{clipboard}"
+		AssertTrue(WritePersonalToml(Data), "the writer publishes the template edit")
+		Actual := FSReadUtf8Exact(Path)
+		AssertContains(Actual, 'output = "https://y/{clipboard}", is_word = false, auto_expand = true, '
+			. 'is_case_sensitive = false, final_result = false, template = true }')
+		AssertTrue(ReadPersonalToml(true)["sections"]["words"]["entries"][1]["template"], "and it reads back")
+
+		; The editor ticks the box on the plain row, then clears it.
+		Data := ReadPersonalToml(true)
+		Data["sections"]["words"]["entries"][2]["template"] := true
+		AssertTrue(WritePersonalToml(Data), "the writer publishes the new flag")
+		AssertContains(FSReadUtf8Exact(Path), 'output = "changed", is_word = false, auto_expand = true, '
+			. 'is_case_sensitive = false, final_result = false, template = true }')
+		Data := ReadPersonalToml(true)
+		Data["sections"]["words"]["entries"][2].Delete("template")
+		AssertTrue(WritePersonalToml(Data), "the writer publishes the cleared flag")
+		Actual := FSReadUtf8Exact(Path)
+		AssertContains(Actual, 'output = "changed", is_word = false, auto_expand = true, '
+			. 'is_case_sensitive = false, final_result = false }')
+	} finally {
+		try FileDelete(Path)
+		_PersonalTomlInvalidateCaches(Path)
+		ScriptInformation["PersonalTomlPath"] := OldPath
+		_ReadPersonalTomlCache := OldCache
+	}
+}
+Test("personal-template: a template row round-trips byte for byte and the flag toggles (personal-template)",
+	_PTT_RoundTrip)
+
+_PTT_UntouchedFalseKeepsText() {
+	global ScriptInformation, _ReadPersonalTomlCache
+	Path := A_Temp . "\ergopti_template_false_" . A_ScriptHwnd . "_" . A_TickCount . ".toml"
+	OldPath := ScriptInformation["PersonalTomlPath"], OldCache := _ReadPersonalTomlCache
+	FalseRow := _PTT_Line(", template = false")
+	OtherRow := '"zz" = { output = "plain", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false }'
+	try {
+		try FileDelete(Path)
+		ScriptInformation["PersonalTomlPath"] := Path
+		_ReadPersonalTomlCache := false
+		AssertTrue(FSWriteDurable(Path, "[[words]]`n" . FalseRow . "`n" . OtherRow . "`n"))
+		Data := ReadPersonalToml(true)
+		Data["sections"]["words"]["entries"][2]["output"] := "changed"
+		AssertTrue(WritePersonalToml(Data), "the writer publishes the edit")
+		AssertContains(FSReadUtf8Exact(Path), FalseRow . "`n")
+	} finally {
+		try FileDelete(Path)
+		_PersonalTomlInvalidateCaches(Path)
+		ScriptInformation["PersonalTomlPath"] := OldPath
+		_ReadPersonalTomlCache := OldCache
+	}
+}
+Test("personal-template: an untouched template = false row keeps its text (personal-template)",
+	_PTT_UntouchedFalseKeepsText)
+
+_PTT_EditorBridgeCarriesFlag() {
+	global ScriptInformation, _ReadPersonalTomlCache
+	Path := A_Temp . "\ergopti_template_bridge_" . A_ScriptHwnd . "_" . A_TickCount . ".toml"
+	OldPath := ScriptInformation["PersonalTomlPath"], OldCache := _ReadPersonalTomlCache
+	try {
+		try FileDelete(Path)
+		ScriptInformation["PersonalTomlPath"] := Path
+		_ReadPersonalTomlCache := false
+		AssertTrue(FSWriteDurable(Path, "[[words]]`n" . _PTT_Line(", template = true") . "`n"))
+		Js := _HsEdWeb_InitDataJs()
+		AssertContains(Js, ",template:true")
+		AssertContains(Js, ',platform:"windows"')
+	} finally {
+		try FileDelete(Path)
+		_PersonalTomlInvalidateCaches(Path)
+		ScriptInformation["PersonalTomlPath"] := OldPath
+		_ReadPersonalTomlCache := OldCache
+	}
+}
+Test("personal-template: the editor bridge sends the flag back to the page (personal-template)",
+	_PTT_EditorBridgeCarriesFlag)

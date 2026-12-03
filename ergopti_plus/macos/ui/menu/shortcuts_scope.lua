@@ -2,7 +2,6 @@
 
 --- Applies complete shortcut intent through the existing native and source owners.
 local M = {}
-local PhysicalAvailability = require("shortcuts.engine.physical_availability")
 local Manifest = require("menu.engine.manifest_reader")
 local Preferences = require("settings.engine.preferences.preferences")
 local Scope = require("settings.engine.scope.preferences_scope")
@@ -69,7 +68,7 @@ function M.new(options)
 	local taps, script, gestures, state = options.tap_keys, options.script_control, options.gestures, options.state
 	assert(type(options.start_script_control) == "function" and type(options.idle) == "function",
 		"shortcut scope needs script-control acquisition and menu admission owners")
-	local captured, edit_source
+	local captured
 	local function read_started(owner)
 		local value = owner.is_started()
 		assert(type(value) == "boolean", "shortcut native ownership is ambiguous")
@@ -109,52 +108,28 @@ function M.new(options)
 	local ports = {}
 	for key, value in pairs(options) do ports[key] = value end
 	ports.scope, ports.demotion_feature = "shortcuts", "shortcuts"
-	ports.edit_fence = {
-		acquire = keyboard.acquire_physical_publication,
-		release = keyboard.release_physical_publication,
-		validate = keyboard.validate_physical_edits,
-	}
 
 	ports.transaction_factory = function(config)
-		config.expected_source = edit_source
 		config.gestures = gestures
 		config.owned_paths = keyboard.get_owned_config_paths
 		-- Ordinary resets preserve obsolete assignment parents until explicit
-		-- cleanup. Physical edits retain their source-bound leaf validation;
-		-- the script chords' submenu writes only its own leaves.
-		local containers = config.select == nil and not config.editing and Preferences.SHORTCUT_CONTAINERS or nil
+		-- cleanup; the script chords' submenu writes only its own leaves.
+		local containers = config.select == nil and Preferences.SHORTCUT_CONTAINERS or nil
 		-- [mod_combos] lives in tap_hold.toml and the key combinations' master
 		-- is a remap state row: the remap engine applies the Shortcuts scope's
 		-- combination section and master itself (platform/remap
 		-- REMAP_SCOPE_SECTIONS), so this config.toml transaction leaves both.
-		if not config.editing then
-			local narrowed = config.select
-			config.select = function(path)
-				if path == MOD_COMBOS or path:sub(1, #MOD_COMBOS + 1) == MOD_COMBOS .. "." then return false end
-				if path == COMBINATIONS_MASTER then return false end
-				return narrowed == nil or narrowed(path) == true
-			end
+		local narrowed = config.select
+		config.select = function(path)
+			if path == MOD_COMBOS or path:sub(1, #MOD_COMBOS + 1) == MOD_COMBOS .. "." then return false end
+			if path == COMBINATIONS_MASTER then return false end
+			return narrowed == nil or narrowed(path) == true
 		end
 		config.parameter_name_owned = function(domain, name)
 			if domain == "keyboard" and require("shortcuts.engine.physical_slots").is_namespace(name) then
 				return keyboard.physical_slot_descriptor(name) ~= nil
 			end
 			return nil
-		end
-		config.validate_edit_row = function(scope, row)
-			if scope ~= "shortcuts" then return false end
-			if row.section == require("settings.engine.keys").KEY.SHORTCUTS_KEYBOARD then
-				return keyboard.physical_slot_descriptor(row.key) ~= nil
-					and (row.delete == true or gestures.is_assignable(row.value) == true)
-			end
-			if row.section == require("settings.engine.keys").KEY.GESTURES_ACTION_PARAMETERS then
-				local binding, action = gestures.split_action_parameter_key(row.key)
-				local slot = type(binding) == "string" and binding:match("^keyboard__(.+)$") or nil
-				return slot ~= nil and keyboard.physical_slot_descriptor(slot) ~= nil
-					and type(action) == "string" and type(gestures.get_action_parameter_spec(action)) == "string"
-					and (row.delete == true or gestures.validate_action_parameter(action, row.value) == true)
-			end
-			return false
 		end
 		config.prepare_rows = function(source, rows)
 			return Preferences.prepare_shortcut_updates(source, rows, containers)
@@ -254,54 +229,6 @@ function M.new(options)
 		end,
 	}
 	local owner = require("settings.ui.menu.scoped_preferences").new(ports)
-	local source_owner = options.preferences or Preferences
-	local inventory = require("shortcuts.engine.physical_editor_inventory").new({
-		path = options.path, current_path = options.current_path or function() return require("settings.engine.paths").get("config.toml") end,
-		read = options.files.read_with_status, keyboard = keyboard, parameters = require("gestures.engine.actions"),
-		recognizes = function(binding)
-			return type(binding) == "string" and (binding:match("^keyboard__") ~= nil
-				or binding:match("^tap_key__") ~= nil or binding:match("^script__") ~= nil)
-		end,
-		source_guard = function(expected)
-			local current = source_owner.source_snapshot(options.path)
-			if type(current) ~= "table" or current.status ~= expected.status or current.content ~= expected.content then return nil end
-			return source_owner.capture_source_delivery_guard(options.path)
-		end,
-	})
-	function owner.capture_editor_inventory()
-		if owner.pending() then return nil, "unavailable" end
-		local called, values, receipt = pcall(inventory.capture)
-		if not called then return nil, "unavailable" end
-		return values, receipt
-	end
-	function owner.editor_source_current(receipt)
-		local called, current = pcall(inventory.current, receipt)
-		return called and current == true
-	end
-	--- Keeps native physical admission separate from GUI availability.
-	--- @return boolean available Strict native delivery acknowledgement.
-	function owner.physical_delivery_available()
-		return PhysicalAvailability.ready(keyboard.physical_delivery_available)
-	end
-	local edit = owner.edit
-	function owner.edit(rows, receipt)
-		rows = PhysicalAvailability.capture_updates(rows)
-		if rows == nil then return false, "save_failed" end
-		if not owner.physical_delivery_available()
-			and PhysicalAvailability.requires_delivery(rows, require("settings.engine.keys").KEY.GESTURES_ACTION_PARAMETERS, options.gestures.split_action_parameter_key) then
-			return false, "unavailable"
-		end
-		if receipt ~= nil then
-			local called, expected = pcall(inventory.expected_source, receipt)
-			if not called or not expected then return false, "source_changed" end
-			edit_source = expected
-		end
-		local called, committed, reason = pcall(edit, rows)
-		edit_source = nil
-		if called and committed == true then return true end
-		local closed = { source_changed = true, collision = true, unavailable = true, save_failed = true }
-		return false, called and closed[reason] and reason or "save_failed"
-	end
 	return owner
 end
 

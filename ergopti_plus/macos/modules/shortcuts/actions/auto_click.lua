@@ -15,7 +15,7 @@
 ---    session, and the auto-clicker ends when that session ends, so the first
 ---    physical input still ends the whole mode (agent decision of 2026-11-25).
 --- 2. The click is two Ergopti-tagged mouse events (adapters/
----    auto_click_ports.lua), so the keep-awake watcher never takes it for the
+---    platform/system/auto_click_ports.lua), so the keep-awake watcher never takes it for the
 ---    user's input, then the pointer goes back where it was.
 --- 3. Fail closed: an unreadable lock state, pause state or secure-field
 ---    answer counts as "do not click".
@@ -148,7 +148,7 @@ function M.status_rows() return library().status_rows() end
 -- =========================================
 
 local function default_ports()
-	return require("adapters.auto_click_ports").ports(vision)
+	return require("platform.system.auto_click_ports").ports(vision)
 end
 
 --- Binds test ports in place of the native ones.

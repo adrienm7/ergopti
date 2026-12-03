@@ -120,9 +120,21 @@ end
 --- the table's magic tables (none given: no magic key is admitted).
 local function mapping_of(value, where, dead_keys, magic)
 	if type(value) ~= "table" then error("The emulation table holds a malformed mapping at " .. where .. ".") end
-	if value["repeat"] == 1 or value["repeat"] == 2 then return { ["repeat"] = value["repeat"] } end
+	if value["repeat"] == 1 or value["repeat"] == 2 then
+		-- With a text of its own, the key types it where there is nothing to repeat.
+		if value.text == nil then return { ["repeat"] = value["repeat"] } end
+		if type(value.text) ~= "string" or value.text == "" then
+			error("The emulation table holds a malformed mapping at " .. where .. ".")
+		end
+		return { ["repeat"] = value["repeat"], text = value.text }
+	end
 	if type(value.magic) == "string" and magic ~= nil and magic[value.magic] ~= nil then
-		return { magic = value.magic }
+		-- With a text of its own, the key types it where no rule applies.
+		if value.text == nil then return { magic = value.magic } end
+		if type(value.text) ~= "string" or value.text == "" then
+			error("The emulation table holds a malformed mapping at " .. where .. ".")
+		end
+		return { magic = value.magic, text = value.text }
 	end
 	if type(value.text) == "string" then
 		if value.compose == nil then return { text = value.text } end
@@ -156,17 +168,27 @@ end
 
 --- Checks the table's magic keys' tables: each rule types one text after its
 --- context; the fallback when no rule's context ends the text typed.
-local function magic_of(source)
+--- A rule or fallback types at most `longest` characters (magic_types_max, the
+--- source model's context_keys.types_max).
+local function magic_of(source, longest)
 	if source == nil then return {} end
 	if type(source) ~= "table" then error("The emulation table holds malformed magic keys.") end
+	if next(source) ~= nil and (type(longest) ~= "number" or longest < 1 or longest % 1 ~= 0) then
+		error("The emulation table holds magic keys without magic_types_max.")
+	end
+	local function characters(text) return select(2, text:gsub("[%z\1-\127\194-\244][\128-\191]*", "")) end
 	local out = {}
 	for id, entry in pairs(source) do
 		if type(entry) ~= "table" or type(entry.rules) ~= "table" or type(entry.fallback) ~= "string" then
 			error("The emulation table holds a malformed magic key at magic." .. tostring(id) .. ".")
 		end
+		if characters(entry.fallback) > longest then
+			error("The emulation table holds a fallback longer than " .. longest .. " characters at magic." .. tostring(id) .. ".")
+		end
 		local rules = {}
 		for index, rule in ipairs(entry.rules) do
-			if type(rule) ~= "table" or type(rule.after) ~= "string" or rule.after == "" or type(rule.types) ~= "string" then
+			if type(rule) ~= "table" or type(rule.after) ~= "string" or rule.after == "" or type(rule.types) ~= "string"
+				or rule.types == "" or characters(rule.types) > longest then
 				error("The emulation table holds a malformed rule at magic." .. tostring(id) .. ".rules[" .. index .. "].")
 			end
 			rules[#rules + 1] = { after = rule.after, types = rule.types }
@@ -192,7 +214,7 @@ function M.context_text(magic, mapping, before)
 	if mapping["repeat"] ~= nil then
 		local points = {}
 		for point in before:sub(-4 * mapping["repeat"]):gmatch(CODE_POINT) do points[#points + 1] = point end
-		return points[#points - mapping["repeat"] + 1] or ""
+		return points[#points - mapping["repeat"] + 1] or mapping.text or ""
 	end
 	local table_ = magic[mapping.magic]
 	local best = nil
@@ -200,6 +222,8 @@ function M.context_text(magic, mapping, before)
 		if before:sub(-#rule.after) == rule.after and (best == nil or #rule.after > #best.after) then best = rule end
 	end
 	if best ~= nil then return best.types end
+	-- A magic key with a text of its own types it, not the table's fallback.
+	if mapping.text ~= nil then return mapping.text end
 	return table_.fallback
 end
 
@@ -255,7 +279,7 @@ function M.compile(table_)
 	end
 	local model = { layout = table_.layout, modifier_keys = {}, custom = {}, layers = {}, layer_by_id = {},
 		shortcuts = {}, tap_holds = {}, remaps = {}, dead_keys = dead_keys_of(table_.dead_keys),
-		magic = magic_of(table_.magic) }
+		magic = magic_of(table_.magic, table_.magic_types_max) }
 	for _, modifier in ipairs(table_.modifiers or {}) do
 		if type(modifier.id) ~= "string" or (modifier.mode ~= "held" and modifier.mode ~= "locked") then
 			error("The emulation table holds a malformed custom modifier.")

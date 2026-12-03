@@ -570,7 +570,10 @@ local SCREENSHOT_COMMANDS = {
 		.. screenshot_to_clipboard("maim -s", "xclip -selection clipboard -t image/png"),
 	["screenshot_region_save"] =
 		screenshot_to_file('grim -g "$(slurp)"') .. " || " .. screenshot_to_file("gnome-screenshot -af")
-		.. " || " .. screenshot_to_file("spectacle -bnro") .. " || " .. screenshot_to_file("maim -s"),
+		.. " || " .. screenshot_to_file("spectacle -bnro")
+		-- GNOME 42+ and Plasma 6 ship neither tool above: the desktop's own portal draws the region.
+		.. " || " .. screenshot_to_file(require("platform.system.portal_screenshot").command(true))
+		.. " || " .. screenshot_to_file("maim -s"),
 	["screenshot_window_clipboard"] =
 		"gnome-screenshot -wc || spectacle -bnac || "
 		.. screenshot_to_clipboard('maim -i "$(xdotool getactivewindow)"', "xclip -selection clipboard -t image/png"),

@@ -287,6 +287,8 @@ local function load_js_data(open_mode)
 							is_case_sensitive = (e.is_case_sensitive == true),
 							final_result      = (e.final_result == true),
 							is_case_sensitive_strict = (e.is_case_sensitive_strict == true),
+							-- The opt-in output template (docs/design/hotstring-templates.md).
+							template          = (e.template == true),
 							-- Optional per-hotstring collision priority; nil (omitted
 							-- from the JSON) when the entry inherits the source default.
 							priority          = type(e.priority) == "number" and e.priority or nil,
@@ -326,6 +328,9 @@ local function load_js_data(open_mode)
 		default_section  = _prefs.default_section,
 		default_priority = default_priority,
 		open_mode        = open_mode or "menu",
+		-- The page asks the host which system it runs on (the template panel's
+		-- availability and shortcut modifiers depend on it).
+		platform         = "macos",
 		actions          = _choice_sources and _choice_sources.actions() or nil,
 		workflows        = _choice_sources and (_choice_sources.workflows() or {}) or nil,
 	}

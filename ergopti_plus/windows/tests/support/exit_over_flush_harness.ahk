@@ -148,6 +148,9 @@ AltGrFamilyStopFollowing(*) {
 LayoutRegistryWatch_Stop(*) {
 	return true
 }
+KeyboardHookGuard_Stop(*) {
+	return true
+}
 MenuPopulation_Shutdown(*) {
 	return true
 }

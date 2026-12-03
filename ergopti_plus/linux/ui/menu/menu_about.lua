@@ -131,7 +131,8 @@ local function _about_update_rows(ctx)
 	-- window already shows).
 	local update_blocked_reason = source_run and "menu.about.source_run_reason" or nil
 	if not source_run and type(up.installation_kind) == "function" then
-		update_blocked_reason = require("modules.updater.install_origin").update_blocked_key(up.installation_kind())
+		update_blocked_reason = require("modules.updater.install_origin").update_blocked_key(up.installation_kind(),
+			type(up.installation_refusal) == "function" and up.installation_refusal() or nil)
 	end
 	local frequency_row = _frequency_picker(ctx, up)
 

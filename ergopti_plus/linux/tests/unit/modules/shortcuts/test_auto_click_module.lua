@@ -91,4 +91,31 @@ helpers.describe("anti-sleep auto-clicker module (Linux)", function()
 			helpers.assert_eq(scans, 0, "no tick ran before the timer")
 		end)
 	end)
+
+	helpers.it("auto-click module: the plan's library images are decoded with their capture scale, unreadable ones left out", function()
+		with_config_dir(function(AutoClick)
+			local files = { ["/lib/a.png"] = "PNG-A", ["/lib/b.png"] = "BROKEN" }
+			local decodes = 0
+			local function decode(bytes)
+				decodes = decodes + 1
+				if bytes == "BROKEN" then return nil, "template_unreadable" end
+				return { width = 2, height = 2, pixels = { 1, 2, 3, 4 } }
+			end
+			local templates = {
+				{ id = "a", path = "/lib/a.png", threshold = 0.9, capture_scale = 1.25 },
+				{ id = "b", path = "/lib/b.png", threshold = 0.92 },
+				{ id = "gone", path = "/lib/gone.png", threshold = 0.92 },
+				{ id = "plain", path = "/lib/a.png", threshold = 0.92 },
+			}
+			local loaded = AutoClick.load_templates(templates, function(path) return files[path] end, decode)
+			helpers.assert_eq(#loaded, 2, "only the readable images are scanned")
+			helpers.assert_eq(loaded[1].id, "a", "in plan order")
+			helpers.assert_eq(loaded[1].capture_scale, 1.25, "the capture scale reaches the vision service")
+			helpers.assert_eq(loaded[1].threshold, 0.9, "with its threshold")
+			helpers.assert_nil(loaded[2].capture_scale, "an image of unknown capture scale carries none")
+			helpers.assert_eq(decodes, 2, "an identical file is decoded once, the broken one tried once")
+			AutoClick.load_templates(templates, function(path) return files[path] end, decode)
+			helpers.assert_eq(decodes, 3, "the next scan decodes only the broken file again")
+		end)
+	end)
 end)

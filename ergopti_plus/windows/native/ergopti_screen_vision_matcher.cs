@@ -15,7 +15,10 @@
 // 1. Same arithmetic as the shared module: integer sums (long), one double
 //    product of the two variances before the square root, the same rounding
 //    of gray and of a 2 x 2 box average.
-// 2. Same search: power-of-two scales, a coarse pass at every pixel phase,
+// 2. Same search: power-of-two scales, 1.25, 1.5 and the exact ratio of two known
+//    display scales (one integer resize rule, the corpus' resize_vectors; a template
+//    that records its capture scale is tried at that one ratio only), a coarse pass
+//    at every pixel phase,
 //    the strongest coarse candidates (score, then y, then x) refined at full
 //    size, ties kept in row-major order.
 // 3. C# 5 only: the builder uses the .NET Framework compiler every Windows
@@ -50,6 +53,11 @@ namespace Ergopti.ScreenVision
 		public int CoarseMinPx;
 		public double CoarseMargin;
 		public int CoarseCandidates;
+		// The known display scales (auto_click_defaults.json display_scales), null for none.
+		public double[] DisplayScales;
+		// The display scales of the template's capture and of the matched image; 0 when unknown.
+		public double CaptureScale;
+		public double DisplayScale;
 	}
 
 	public sealed class Hit
@@ -113,10 +121,146 @@ namespace Ergopti.ScreenVision
 			return new GrayImage(w, image.Height * 2, outPixels);
 		}
 
-		/// <summary>Resizes by a power-of-two factor; null for another factor or an image too small.</summary>
+		// The fractional factors besides the powers of two, as p / q (the corpus' resize_vectors):
+		// a pixel copy enlarges p times, then a q x q box average reduces.
+		private static readonly double[] FractionalFactors = { 1.25, 1.5 };
+		private static readonly int[][] FractionalRatios = { new int[] { 5, 4 }, new int[] { 3, 2 } };
+
+		/// <summary>
+		/// Resizes by p / q: floor(width * p / q) by floor(height * p / q), each pixel the rounded mean
+		/// of the q x q cells of the source enlarged p times by pixel copy. Null for an image too small.
+		/// </summary>
+		public static GrayImage ResizeRational(GrayImage image, int p, int q)
+		{
+			int w = image.Width * p / q;
+			int h = image.Height * p / q;
+			if (w < 1 || h < 1) return null;
+			int area = q * q;
+			int half = area / 2;
+			int[] src = image.Pixels;
+			int[] outPixels = new int[w * h];
+			for (int y = 0; y < h; y++)
+			{
+				for (int x = 0; x < w; x++)
+				{
+					int sum = 0;
+					for (int j = 0; j < q; j++)
+					{
+						int row = ((y * q + j) / p) * image.Width;
+						for (int i = 0; i < q; i++)
+						{
+							sum += src[row + (x * q + i) / p];
+						}
+					}
+					outPixels[y * w + x] = (sum + half) / area;
+				}
+			}
+			return new GrayImage(w, h, outPixels);
+		}
+
+		// A display scale in whole percent, -1 when it is not a multiple of 1 %.
+		private static int Percent(double scale)
+		{
+			if (!(scale > 0) || scale > 1000) return -1;
+			double rounded = Math.Floor(scale * 100 + 0.5);
+			if (Math.Abs(scale * 100 - rounded) > 0.000001) return -1;
+			return (int)rounded;
+		}
+
+		private static int Gcd(int a, int b)
+		{
+			while (b != 0)
+			{
+				int t = a % b;
+				a = b;
+				b = t;
+			}
+			return a;
+		}
+
+		/// <summary>
+		/// The exact resize ratio from a capture scale to a display scale, display / capture as a
+		/// reduced fraction p / q; false when a scale is not a known display scale.
+		/// </summary>
+		public static bool Ratio(double captureScale, double displayScale, double[] known, out int p, out int q)
+		{
+			p = 0;
+			q = 0;
+			int c = Percent(captureScale);
+			int d = Percent(displayScale);
+			if (c < 0 || d < 0 || known == null) return false;
+			bool hitCapture = false;
+			bool hitDisplay = false;
+			foreach (double scale in known)
+			{
+				int percent = Percent(scale);
+				if (percent == c) hitCapture = true;
+				if (percent == d) hitDisplay = true;
+			}
+			if (!hitCapture || !hitDisplay) return false;
+			int divisor = Gcd(d, c);
+			p = d / divisor;
+			q = c / divisor;
+			return true;
+		}
+
+		// The fraction of a factor that is the ratio of two known display scales.
+		private static bool FractionOf(double factor, double[] known, out int p, out int q)
+		{
+			p = 0;
+			q = 0;
+			foreach (double capture in known)
+			{
+				foreach (double display in known)
+				{
+					int rp;
+					int rq;
+					if (Ratio(capture, display, known, out rp, out rq) && rp != rq
+						&& Math.Abs(factor * rq - rp) < 0.000000001)
+					{
+						p = rp;
+						q = rq;
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+
+		private static bool IsPowerOfTwo(double factor)
+		{
+			double f = factor;
+			while (f > 1) f /= 2;
+			while (f < 1) f *= 2;
+			return f == 1;
+		}
+
+		/// <summary>Resizes by a power of two, 1.25 or 1.5; null for another factor or an image too small.</summary>
 		public static GrayImage Scale(GrayImage image, double factor)
 		{
+			return Scale(image, factor, null);
+		}
+
+		/// <summary>
+		/// As Scale, also resizing by the ratio of two known display scales; null for another factor
+		/// or an image too small.
+		/// </summary>
+		public static GrayImage Scale(GrayImage image, double factor, double[] known)
+		{
 			if (factor <= 0) return null;
+			for (int k = 0; k < FractionalFactors.Length; k++)
+			{
+				if (factor == FractionalFactors[k])
+				{
+					return ResizeRational(image, FractionalRatios[k][0], FractionalRatios[k][1]);
+				}
+			}
+			int fp;
+			int fq;
+			if (known != null && !IsPowerOfTwo(factor) && FractionOf(factor, known, out fp, out fq))
+			{
+				return ResizeRational(image, fp, fq);
+			}
 			GrayImage result = image;
 			double f = factor;
 			while (f > 1)
@@ -290,9 +434,19 @@ namespace Ergopti.ScreenVision
 			Dictionary<string, List<Variant>> cache = new Dictionary<string, List<Variant>>();
 			Hit best = null;
 			bool sawUniform = false;
-			foreach (double factor in options.Scales)
+			// A template whose capture scale is known is tried at its one exact ratio, an unknown one
+			// at each fixed factor (best score wins), as the shared module.
+			double[] factors = options.Scales;
+			int ratioP = 0;
+			int ratioQ = 0;
+			bool exact = options.CaptureScale > 0 && options.DisplayScale > 0
+				&& Ratio(options.CaptureScale, options.DisplayScale, options.DisplayScales, out ratioP, out ratioQ);
+			if (exact) factors = new double[] { (double)ratioP / ratioQ };
+			foreach (double factor in factors)
 			{
-				GrayImage scaled = Scale(template, factor);
+				GrayImage scaled;
+				if (exact) scaled = ratioP == ratioQ ? template : ResizeRational(template, ratioP, ratioQ);
+				else scaled = Scale(template, factor, options.DisplayScales);
 				if (scaled == null || scaled.Width > image.Width || scaled.Height > image.Height) continue;
 				Prepared prepared = Prepare(scaled);
 				if (prepared == null)

@@ -57,7 +57,7 @@ local function world(shared)
 		library = library, os_name = "linux", separator = "/",
 		push = function(name, payload) pushes[#pushes + 1] = { name = name, payload = payload } end,
 		translate = function(key) return "<" .. key .. ">" end,
-		capture_region = function(callback) callback(w.next_pick, w.next_pick and nil or "cancelled") end,
+		capture_region = function(callback) callback(w.next_pick, w.next_pick and nil or "cancelled", w.next_scale) end,
 		convert_image = function(callback) callback(w.next_pick, w.next_pick and nil or "import_failed") end,
 		save_path = function(name) w.saved_to = "/out/" .. name; return w.saved_to end,
 		open_path = function() return w.saved_to end,
@@ -126,6 +126,42 @@ function M.register(helpers, shared)
 			w.next_pick = "/tmp/b.png"
 			w.host.on_message({ action = "add_image", preset = "simple", source = "import" })
 			helpers.assert_eq(w.last("onImage").reason, "import_failed", "a file that is not a PNG is refused")
+		end)
+
+		helpers.it("library window: a drawn button records the display scale of its capture, an imported file none", function()
+			local w = world(shared)
+			w.files["/tmp/a.png"] = PNG
+			w.next_pick, w.next_scale = "/tmp/a.png", 1.25
+			w.host.on_message({ action = "add_image", preset = "simple", source = "capture" })
+			w.files["/tmp/a.png"] = PNG
+			w.next_scale = nil
+			w.host.on_message({ action = "add_image", preset = "simple", source = "capture" })
+			w.files["/tmp/a.png"] = PNG
+			w.next_scale = 2
+			w.host.on_message({ action = "add_image", preset = "simple", source = "import" })
+			local images = w.library.document().presets[1].images
+			helpers.assert_eq(images[1].capture_scale, 1.25, "the drawn button keeps its capture scale")
+			helpers.assert_nil(images[2].capture_scale, "a capture whose scale the driver cannot read stays unknown")
+			helpers.assert_nil(images[3].capture_scale, "an imported file never carries one")
+			helpers.assert_eq(w.last("onDoc").doc.presets[1].images[1].capture_scale, 1.25, "the page sees it")
+		end)
+
+		helpers.it("library window: the capture scale survives an export and an import, a broken one is refused", function()
+			local w = world(shared)
+			w.files["/tmp/a.png"] = PNG
+			w.next_pick, w.next_scale = "/tmp/a.png", 1.5
+			w.host.on_message({ action = "add_image", preset = "vscode", source = "capture" })
+			w.host.on_message({ action = "export", preset = "vscode" })
+			local file = Json.decode(w.files["/out/vscode.json"])
+			helpers.assert_eq(file.preset.images[1].capture_scale, 1.5, "the file carries the capture scale")
+			w.host.on_message({ action = "import" })
+			helpers.assert_eq(w.last("onImported").ok, true, "the file imports")
+			helpers.assert_eq(w.library.document().presets[3].images[1].capture_scale, 1.5, "the copy keeps it")
+			file.preset.images[1].capture_scale = -2
+			w.files["/out/vscode.json"] = Json.encode(file)
+			w.host.on_message({ action = "import" })
+			helpers.assert_eq(w.last("onImported").reason, "preset_invalid_targets", "a negative capture scale is refused")
+			helpers.assert_eq(#w.library.document().presets, 3, "nothing was added")
 		end)
 
 		helpers.it("library window: an exported preset imports as a new one with its image", function()

@@ -86,7 +86,7 @@ local function daemon_source()
 	-- The daemon's resets include the commit follow-up's, which main() delegates
 	-- to its own owner to stay within LuaJIT's upvalue budget.
 	local source = {}
-	for _, module_name in ipairs({ "ergopti_hotstrings", "hotstrings.engine.commit_followup" }) do
+	for _, module_name in ipairs({ "ergopti_hotstrings", "hotstrings.engine.expander.commit_followup" }) do
 		source[#source + 1] = assert(helpers.read_module_source(module_name), module_name)
 	end
 	return table.concat(source, "\n")

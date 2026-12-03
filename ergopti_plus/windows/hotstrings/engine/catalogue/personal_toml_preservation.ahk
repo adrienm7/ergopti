@@ -47,6 +47,10 @@ _PersonalTomlTypedEntry(Line, LineIndex) {
 		}
 		if Value.Has("is_case_sensitive_strict") && !(Value["is_case_sensitive_strict"] is TOML_Bool)
 			return false
+		; A template row stays the editor's own so its flag round-trips; a
+		; template that is not a boolean stays foreign source, preserved as is.
+		if Value.Has("template") && !(Value["template"] is TOML_Bool)
+			return false
 		if Value.Has("priority") && !HotstringsTryPriority(Value["priority"], &Priority)
 			return false
 		Entry := Map("trigger", Parts[1], "output", Value["output"],
@@ -55,6 +59,8 @@ _PersonalTomlTypedEntry(Line, LineIndex) {
 				? Value["is_case_sensitive_strict"].Value : false)
 		for Field in ["is_word", "auto_expand", "is_case_sensitive", "final_result"]
 			Entry[Field] := Value[Field].Value
+		if Value.Has("template")
+			Entry["template"] := Value["template"].Value
 		; The editor's shape: erase_trigger only when the trigger is kept.
 		if IsObject(Action) {
 			Entry["action"] := Action["action"]
@@ -80,6 +86,12 @@ _PersonalTomlEntryValue(Entry, Previous := 0) {
 		Value["is_case_sensitive_strict"] := TOML_Bool(true)
 	else if Value.Has("is_case_sensitive_strict")
 		Value.Delete("is_case_sensitive_strict")
+	; The opt-in output template is written only when set; a source row that
+	; spelled `template = false` keeps it so an untouched row stays byte-equal.
+	if Entry.Get("template", false)
+		Value["template"] := TOML_Bool(true)
+	else if Value.Has("template") && !(Value["template"] is TOML_Bool && !Value["template"].Value)
+		Value.Delete("template")
 	if Entry.Get("priority", "") != ""
 		Value["priority"] := Entry["priority"]
 	else if Value.Has("priority")
@@ -112,13 +124,13 @@ _PersonalTomlRenderEntry(Entry, Original := 0) {
 	; remain typed data, including nested inline tables and literal dotted keys.
 	Members := []
 	for Field in ["output", "is_word", "auto_expand", "is_case_sensitive", "final_result",
-			"is_case_sensitive_strict", "priority", "action", "workflow", "erase_trigger"] {
+			"is_case_sensitive_strict", "template", "priority", "action", "workflow", "erase_trigger"] {
 		if Value.Has(Field)
 			Members.Push(Field . " = " . TOML_RenderValue(Value[Field]))
 	}
 	for Field, Child in Value {
-		if !InStr("|output|is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict|priority"
-				. "|action|workflow|erase_trigger|", "|" . Field . "|")
+		if !InStr("|output|is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict|template"
+				. "|priority|action|workflow|erase_trigger|", "|" . Field . "|")
 			Members.Push(TOML_RenderKey(Field) . " = " . TOML_RenderValue(Child))
 	}
 	Tail := "`n"
@@ -344,6 +356,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 					&& !(NormaliseOutput(Entry["output"]) == Actual[Index]["output"])
 				throw ValueError("personal-projection-mismatch")
 			if Entry.Get("is_case_sensitive_strict", false) != Actual[Index].Get("is_case_sensitive_strict", false)
+					|| (Entry.Get("template", false) ? true : false) != (Actual[Index].Get("template", false) ? true : false)
 					|| Entry.Get("priority", "") != Actual[Index].Get("priority", "")
 				throw ValueError("personal-projection-mismatch")
 		}

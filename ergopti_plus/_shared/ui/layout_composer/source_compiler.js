@@ -804,6 +804,12 @@ var LayoutSourceCompiler = (function () {
 
 	/** A mapping the engine can perform, or the reason it cannot. */
 	function emulatedMapping(mapping, sendable) {
+		// A magic key with a text of its own: the rule when one applies, else the text.
+		if (own(mapping, 'magic') && own(mapping, 'text'))
+			return { text: mapping.text, magic: mapping.magic };
+		// A repeat key with a text of its own: the text where there is nothing to repeat.
+		if (own(mapping, 'repeat') && own(mapping, 'text'))
+			return { text: mapping.text, repeat: mapping.repeat };
 		if (own(mapping, 'text')) return { text: mapping.text };
 		if (own(mapping, 'key')) {
 			if (!sendable(mapping.key)) return 'physical_key_not_emulated';
@@ -1051,6 +1057,8 @@ var LayoutSourceCompiler = (function () {
 				if (own(mapping, 'magic')) magicIds.add(mapping.magic);
 		for (const entry of tapHolds) if (own(entry.tap, 'magic')) magicIds.add(entry.tap.magic);
 		if (magicIds.size > 0) {
+			// The longest text a rule or fallback types: the drivers refuse a longer one.
+			emulation.magic_types_max = LayoutSource.CONTEXT_KEYS.types_max;
 			emulation.magic = {};
 			for (const table of source.magic || [])
 				if (magicIds.has(table.id))

@@ -176,8 +176,9 @@ _KALIsPng(Bytes) {
 	return IsObject(Bytes) && Bytes.Size >= 8 && NumGet(Bytes, 0, "UInt") == 0x474E5089
 }
 
-; Keeps a PNG as a new image target of a preset.
-_KALKeepImage(Host, PresetId, Path, Base) {
+; Keeps a PNG as a new image target of a preset. CaptureScale is the display
+; scale in effect when a drawn button was captured, 0 when unknown (an imported file).
+_KALKeepImage(Host, PresetId, Path, Base, CaptureScale := 0) {
 	try Bytes := FSReadBytesStrict(Path)
 	FSDelete(Path)
 	if !IsSet(Bytes) || !_KALIsPng(Bytes)
@@ -197,9 +198,12 @@ _KALKeepImage(Host, PresetId, Path, Base) {
 		LoggerError("KeepAwakeLibrary", "The library image could not be written: {1}.", Err.Message)
 		return _KALPush(Host, "onImage", Map("ok", false, "reason", "presets_write_failed"))
 	}
-	Ok := AutoClickEdit(KeepAwakePresetsPutTarget, PresetId, "images",
-		Map("id", Id, "file", Id . ".png", "enabled", 1))
-	LoggerInfo("KeepAwakeLibrary", "Library image {1} added to preset {2}.", Id, PresetId)
+	Target := Map("id", Id, "file", Id . ".png", "enabled", 1)
+	if (CaptureScale > 0)
+		Target["capture_scale"] := CaptureScale
+	Ok := AutoClickEdit(KeepAwakePresetsPutTarget, PresetId, "images", Target)
+	LoggerInfo("KeepAwakeLibrary", "Library image {1} added to preset {2} (capture scale {3}).", Id, PresetId,
+		CaptureScale > 0 ? CaptureScale : "unknown")
 	_KALPush(Host, "onImage", Map("ok", Ok ? true : false, "id", Id))
 	_KALPushDoc(Host)
 }
@@ -209,7 +213,7 @@ _KALAddImage(Host, PresetId, Source) {
 	if (Source == "capture") {
 		Started := RegionSelect((Rect, Reason) => IsObject(Rect)
 			? ScreenVisionCaptureRegion(Rect, (Image, Why) => IsObject(Image)
-				? _KALKeepImage(Host, PresetId, Image["source"], "button")
+				? _KALKeepImage(Host, PresetId, Image["source"], "button", Image["display_scale"])
 				: _KALPush(Host, "onImage", Map("ok", false, "reason", Why)))
 			: _KALPush(Host, "onImage", Map("ok", false, "reason", Reason)))
 		if !Started

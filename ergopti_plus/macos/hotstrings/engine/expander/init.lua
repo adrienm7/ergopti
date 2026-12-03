@@ -40,6 +40,7 @@ local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
+local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local LayoutEmulation = require("modules.keymap.layout_emulation")
 local Terminators = require("layouts.engine.layers.terminators")
 local Perf       = require("core.logger.engine.perf")
@@ -806,6 +807,7 @@ end
 function M.pause_processing()
 	_user_hotstring_lifecycle = {}
 	CoreState.processing_paused = true
+	TemplateRuntime.stop("paused")
 	-- A dead key pending in the emulation must not compose after the resume.
 	LayoutEmulation.drop_pending_dead_key()
 	discard_paused_text_context()
@@ -3293,6 +3295,7 @@ function M.stop(teardown)
 		return false
 	end
 	CoreState.lifecycle_generation = (CoreState.lifecycle_generation or 0) + 1
+	TemplateRuntime.stop("driver_stopped")
 	_started = false
 	forget_taps_down("the keymap engine stopped")
 	_callbacks_retired = true

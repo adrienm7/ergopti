@@ -122,3 +122,26 @@ _TKP_Plans() {
 	}
 }
 Test("anti-sleep presets: the port plans every corpus preset (keep-awake-presets-vectors)", _TKP_Plans)
+
+; An image's capture scale (the display scale it was captured at) reaches its template.
+_TKP_PlanImages() {
+	Corpus := _TKP_Json("tests\corpus\keep_awake\keep_awake_presets_vectors.json")
+	Starters := _TKP_Json("shortcuts\data\keep_awake_presets.json")
+	Defaults := _TKP_Json("shortcuts\data\auto_click_defaults.json")
+	for Vector in Corpus["plan_images"] {
+		Doc := KeepAwakePresetsLoad(Starters, "")
+		Preset := KeepAwakePresetsGet(Doc, Vector["preset"])
+		Preset["images"] := Vector["images"]
+		Plan := KeepAwakePresetsPlan(Preset, Vector["os"], Vector["images_dir"], Vector["separator"], Defaults)
+		AssertEqual(Vector["expect"].Length, Plan["templates"].Length, Vector["id"] . " templates")
+		for Index, Expected in Vector["expect"] {
+			Template := Plan["templates"][Index]
+			AssertEqual(Expected["id"], Template["id"], Vector["id"] . " id " . Index)
+			AssertEqual(Expected.Has("capture_scale") ? 1 : 0, Template.Has("capture_scale") ? 1 : 0,
+				Vector["id"] . " has scale " . Index)
+			if Expected.Has("capture_scale")
+				AssertEqual(Expected["capture_scale"], Template["capture_scale"], Vector["id"] . " scale " . Index)
+		}
+	}
+}
+Test("anti-sleep presets: an image's capture scale reaches its template (auto-click-capture-scale)", _TKP_PlanImages)

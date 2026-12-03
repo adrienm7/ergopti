@@ -90,8 +90,20 @@ var LayoutSourceEmulation = (function () {
 			fail(`The emulation table holds a malformed mapping at ${where}.`);
 		// A repeat key types the character typed `repeat` places back; a magic key
 		// what its table gives after the text typed before it (contextText).
-		if (value.repeat === 1 || value.repeat === 2) return { repeat: value.repeat };
-		if (typeof value.magic === 'string' && magic.has(value.magic)) return { magic: value.magic };
+		if (value.repeat === 1 || value.repeat === 2) {
+			// With a text of its own, the key types it where there is nothing to repeat.
+			if (value.text === undefined) return { repeat: value.repeat };
+			if (typeof value.text !== 'string' || value.text === '')
+				fail(`The emulation table holds a malformed mapping at ${where}.`);
+			return { repeat: value.repeat, text: value.text };
+		}
+		if (typeof value.magic === 'string' && magic.has(value.magic)) {
+			// With a text of its own, the key types it where no rule applies.
+			if (value.text === undefined) return { magic: value.magic };
+			if (typeof value.text !== 'string' || value.text === '')
+				fail(`The emulation table holds a malformed mapping at ${where}.`);
+			return { magic: value.magic, text: value.text };
+		}
 		if (typeof value.text === 'string') {
 			if (value.compose === undefined) return { text: value.text };
 			if (typeof value.compose !== 'string')
@@ -115,15 +127,27 @@ var LayoutSourceEmulation = (function () {
 		if (source === null || typeof source !== 'object' || Array.isArray(source))
 			fail('The emulation table holds malformed magic keys.');
 		const out = new Map();
+		if (
+			Object.keys(source).length > 0 &&
+			!(Number.isInteger(table.magic_types_max) && table.magic_types_max > 0)
+		)
+			fail('The emulation table holds magic keys without magic_types_max.');
+		const longest = table.magic_types_max;
 		for (const [id, entry] of Object.entries(source)) {
 			if (!entry || !Array.isArray(entry.rules) || typeof entry.fallback !== 'string')
 				fail(`The emulation table holds a malformed magic key at magic.${id}.`);
+			if (Array.from(entry.fallback).length > longest)
+				fail(
+					`The emulation table holds a fallback longer than ${longest} characters at magic.${id}.`
+				);
 			const rules = entry.rules.map((rule, index) => {
 				if (
 					!rule ||
 					typeof rule.after !== 'string' ||
 					rule.after === '' ||
-					typeof rule.types !== 'string'
+					typeof rule.types !== 'string' ||
+					rule.types === '' ||
+					Array.from(rule.types).length > longest
 				)
 					fail(`The emulation table holds a malformed rule at magic.${id}.rules[${index}].`);
 				return { after: rule.after, types: rule.types };
@@ -147,14 +171,17 @@ var LayoutSourceEmulation = (function () {
 		if (mapping.repeat !== undefined) {
 			const points = Array.from(before.slice(-2 * mapping.repeat));
 			const at = points.length - mapping.repeat;
-			return at >= 0 ? points[at] : '';
+			if (at >= 0) return points[at];
+			return mapping.text !== undefined ? mapping.text : '';
 		}
 		const table = model.magic.get(mapping.magic);
 		let best = null;
 		for (const rule of table.rules)
 			if (before.endsWith(rule.after) && (best === null || rule.after.length > best.after.length))
 				best = rule;
-		return best !== null ? best.types : table.fallback;
+		if (best !== null) return best.types;
+		// A magic key with a text of its own types it, not the table's fallback.
+		return mapping.text !== undefined ? mapping.text : table.fallback;
 	}
 
 	/** Check the table's dead keys: each rule types a text, leads to a dead key, or both. */

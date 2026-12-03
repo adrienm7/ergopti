@@ -596,6 +596,15 @@ ocr_timeout_ms = 10000
 worker_poll_ms = 25
 worker_start_timeout_ms = 20000
 
+# Windows and macOS: how many kept capture PNGs stay on disk. A capture is read
+# by the few requests that follow it (match, click, text scan), so an older one
+# is deleted when a newer capture arrives; without a bound an anti-sleep
+# workflow filled the cache (issue #112). Windows names a file after its request
+# number and keeps those within this many requests of the newest; macOS keeps
+# this many captures.
+# AHK: platform/system/vision/screen_vision.ahk. HS: platform/system/vision/screen_vision.lua.
+capture_keep_requests = 16
+
 # Longest the « Capture → texte » region selection (Ctrl+O) may stay open
 # before it is closed as cancelled: the user draws at their own pace, but an
 # abandoned selector must not hold the action for the whole session.
@@ -928,6 +937,34 @@ deferred_registration_gap_ms = 15
 # worker processes until each one ends.
 # AHK: hotstrings/engine/dynamic/user_code.ahk UserHotstringWorker.
 user_code_worker_poll_ms = 25
+
+# How long a template hotstring (docs/design/hotstring-templates.md) waits for
+# the values it needs before it gives up: the selected text through a copy, the
+# address of the browser tab, a file. One deadline for the whole prefetch; past
+# it the expansion is refused and the trigger stays as typed. The Linux AT-SPI
+# child that reads the browser address is killed at it.
+# HS: hotstrings/engine/template/executor.lua.
+# LX: hotstrings/engine/template/runner.lua.
+template_prefetch_deadline_ms = 1500
+
+# Largest hostname or battery capacity file a hotstring output template reads:
+# both are a few bytes, a bigger read is not one.
+# LX: hotstrings/engine/template/providers.lua.
+template_small_file_bytes = 256
+
+# What the Accessibility walk of a browser window may visit to find the address
+# bar of a hotstring template's `{url}`: the bar sits within a few levels of the
+# window, so a deeper or wider tree is not walked further.
+# HS: hotstrings/engine/template/providers.lua.
+ax_walk_max_nodes = 400
+ax_walk_max_depth = 8
+
+# What the one-shot AT-SPI child may visit to find the visible web document of
+# the focused browser (a hotstring template's `{url}`); the parent passes both
+# to the child as arguments. LX: platform/focus/browser_url.lua (parent) and
+# platform/focus/browser_url_worker.lua (child).
+atspi_browser_walk_max_depth = 14
+atspi_browser_walk_max_nodes = 6000
 
 # Period of the watch that repaints the Hotstrings menu title's red dot when a
 # typing event tap stays disabled, or recovers, after the menu was built. It
@@ -1505,10 +1542,28 @@ input_probe_step_ms = 10
 input_probe_settle_ms = 40
 # Windows: an updater completion run off the current thread.
 updater_callback_defer_ms = 50
+# Linux: how often the size of the AppImage being downloaded is read for the
+# progress shown (curl exposes no byte count). LX: modules/updater/appimage_update.lua.
+appimage_update_progress_poll_ms = 500
+# Linux: the gap between two reads of the screenshot portal's answer, and how
+# long the step waits for it in all (the user may take as long to draw a region
+# as the cascade's other interactive tools allow). LX: platform/system/portal_screenshot.lua.
+portal_screenshot_poll_ms = 200
+portal_screenshot_wait_ms = 120000
 # Windows: how long the installed Ergopti layout's lookup is trusted before the
 # game keys read the registry again; installing the layout is rare. macOS and
 # Linux ask no registry. AHK: modules/keymap/keylayout/game_keys.ahk.
 game_keys_installed_layout_ttl_ms = 30000
+# Windows: how often the keyboard hook is reinstalled (InstallKeybdHook(true,
+# true)) as the guard against a removal Windows does not report. A tick that
+# finds input in flight is skipped, so the reinstall runs at the first pause
+# after this delay. Windows only (macOS reports its tap outage, Linux has no
+# hook timeout). AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_reinstall_interval_ms = 60000
+# Windows: the physical idle time the keyboard hook guard requires before it
+# reinstalls the hook, so no key is held or about to arrive while the hook's
+# key state is rebuilt. AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_reinstall_idle_ms = 3000
 # Windows: the poll of the keyboard-layout registry watch's change events
 # (RegNotifyChangeKeyValue): a change of the installed layouts is captured
 # within this delay rather than at the next one-second layout poll.
@@ -1707,6 +1762,10 @@ ollama_install_errors_file_bytes = 65536
 # Largest release asset the Linux updater downloads (the AppImage or archive and
 # its signature) before it refuses the transfer. LX: modules/updater/manager.lua.
 update_asset_download_bytes = 268435456
+
+# Bytes read at the start of a file to tell it is an AppImage: the ELF magic and
+# the type 2 marker at offset 8 (11 bytes in all). LX: modules/updater/appimage_update.lua.
+appimage_header_bytes = 11
 
 # Largest managed Ollama runtime seal the Linux driver reads (one SHA-256 per
 # runtime file, about 100 bytes each: a few hundred files fit in 128 KiB);
