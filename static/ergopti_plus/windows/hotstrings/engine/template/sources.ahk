@@ -160,9 +160,16 @@ HsTplNormalizeAnswer(Result) {
 ; =======================================
 ; =======================================
 
-; The browsers whose address bar the UIA worker reads, by process name.
+; The browsers whose address bar the UIA worker reads, by process name. The
+; names are only compared with the foreground window's process: the driver
+; never starts a browser here, so the table keeps the one-name-per-row shape the
+; owned runtimes inventory reads as a comparison, not a launch.
 _HsTplBrowserProcesses() {
-	static Names := Map("chrome.exe", true, "msedge.exe", true, "firefox.exe", true, "brave.exe", true)
+	static Names := Map(
+		"chrome.exe", true,
+		"msedge.exe", true,
+		"firefox.exe", true,
+		"brave.exe", true)
 	return Names
 }
 
