@@ -63,6 +63,10 @@ const config = {
 		// The rebuild banner both dashboards load: the host's percentage and
 		// remaining time, the partial-data notice and the status region it paints.
 		'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js',
+		// The program parameter both hosts serialise for the action picker: the
+		// version, the executable in the host's syntax and the literal arguments,
+		// read back and refused field by field.
+		'static/ergopti_plus/_shared/ui/program_parameter.js',
 		'!**/node_modules/**'
 	],
 
