@@ -1140,11 +1140,11 @@ body {
 /* ================================ */
 /* ================================ */
 
-/* A disclosure bar is drawn 32 px tall while its summary keeps the 44 px
-   target: the summary overflows the bar by 6 px above and below, and the gap
+/* A disclosure bar is drawn 28 px tall while its summary keeps the 44 px
+   target: the summary overflows the bar by 8 px above and below, and the gap
    between two bars leaves room for both overflows. */
 :root {
-	--disclosure-bar: 32px;
+	--disclosure-bar: 28px;
 	--disclosure-gap: calc(var(--theme-target-min) - var(--disclosure-bar) + 2px);
 }
 
@@ -1186,6 +1186,9 @@ details.cmd-help summary::before {
 	margin-inline-end: 4px;
 	transform: rotate(-45deg);
 	transition: transform 0.15s;
+	/* Centred on the capitals each summary starts with, not on the
+	   lowercase letters the line box centres. */
+	translate: 0 -1.5px;
 	width: 6px;
 }
 
@@ -1414,6 +1417,9 @@ details.tpl-panel summary::before {
 	margin-inline-end: 4px;
 	transform: rotate(-45deg);
 	transition: transform 0.15s;
+	/* Centred on the capitals each summary starts with, not on the
+	   lowercase letters the line box centres. */
+	translate: 0 -1.5px;
 	width: 6px;
 }
 
