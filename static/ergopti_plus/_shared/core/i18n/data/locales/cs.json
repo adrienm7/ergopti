@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "Diagnostika systému",
 	"menu.debug.header_logs": "Protokoly",
 	"menu.debug.header_diagnostics": "Diagnostika",
+	"menu.debug.header_feedback": "Zpětná vazba",
 	"menu.debug.field_check_lease": "Test zápůjčky Karabiner",
 	"menu.debug.field_check_owned_runtime": "Test vlastního běhového prostředí Karabiner (kontrola v klidu)",
 	"menu.debug.field_check_key_accounting": "Test počítání kláves (30 s)",

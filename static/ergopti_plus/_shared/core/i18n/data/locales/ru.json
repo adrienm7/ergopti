@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "Диагностика системы",
 	"menu.debug.header_logs": "Журналы",
 	"menu.debug.header_diagnostics": "Диагностика",
+	"menu.debug.header_feedback": "Обратная связь",
 	"menu.debug.field_check_lease": "Проверка аренды Karabiner",
 	"menu.debug.field_check_owned_runtime": "Проверка собственной среды Karabiner (спящий режим)",
 	"menu.debug.field_check_key_accounting": "Проверка учёта клавиш (30 s)",

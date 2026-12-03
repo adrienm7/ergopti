@@ -7,8 +7,7 @@
 		"hs": [
 			"Hammerspoon console",
 			"-",
-			"— Diagnostics —",
-			"System diagnostics",
+			"— Feedback —",
 			"Report a bug",
 			"Suggest a feature",
 			"-",
@@ -21,6 +20,8 @@
 			"Open today's errors file",
 			"Export the logs (zip)",
 			"-",
+			"— Diagnostics —",
+			"System diagnostics",
 			"Run the field report (every test)",
 			"Tests"
 		],
@@ -41,8 +42,7 @@
 			"Show what starts Ergopti at login"
 		],
 		"linux": [
-			"— Diagnostics —",
-			"System diagnostics",
+			"— Feedback —",
 			"Report a bug",
 			"Suggest a feature",
 			"-",
@@ -55,6 +55,8 @@
 			"Open today's errors file",
 			"Export the logs (zip)",
 			"-",
+			"— Diagnostics —",
+			"System diagnostics",
 			"Run the field report (every test)",
 			"Tests"
 		],
@@ -74,8 +76,7 @@
 		"hs": [
 			"Console Hammerspoon",
 			"-",
-			"— Diagnostic —",
-			"Diagnostic système",
+			"— Retours —",
 			"Signaler un bug",
 			"Proposer une fonctionnalité",
 			"-",
@@ -88,6 +89,8 @@
 			"Ouvrir le fichier des erreurs du jour",
 			"Exporter les logs (zip)",
 			"-",
+			"— Diagnostic —",
+			"Diagnostic système",
 			"Lancer le field report (tous les tests)",
 			"Tests"
 		],
@@ -108,8 +111,7 @@
 			"Afficher ce qui lance Ergopti à l’ouverture de session"
 		],
 		"linux": [
-			"— Diagnostic —",
-			"Diagnostic système",
+			"— Retours —",
 			"Signaler un bug",
 			"Proposer une fonctionnalité",
 			"-",
@@ -122,6 +124,8 @@
 			"Ouvrir le fichier des erreurs du jour",
 			"Exporter les logs (zip)",
 			"-",
+			"— Diagnostic —",
+			"Diagnostic système",
 			"Lancer le field report (tous les tests)",
 			"Tests"
 		],

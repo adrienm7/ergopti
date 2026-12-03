@@ -1404,12 +1404,7 @@
 		},
 		{
 			"type": "section_header",
-			"i18n": "menu.debug.header_diagnostics"
-		},
-		{
-			"type": "command",
-			"id": "healthcheck",
-			"i18n": "menu.debug.healthcheck"
+			"i18n": "menu.debug.header_feedback"
 		},
 		{
 			"type": "command",
@@ -1472,6 +1467,15 @@
 		{
 			"type": "---",
 			"id": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.debug.header_diagnostics"
+		},
+		{
+			"type": "command",
+			"id": "healthcheck",
+			"i18n": "menu.debug.healthcheck"
 		},
 		{
 			"type": "command",

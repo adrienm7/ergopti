@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "सिस्टम निदान",
 	"menu.debug.header_logs": "लॉग",
 	"menu.debug.header_diagnostics": "निदान",
+	"menu.debug.header_feedback": "प्रतिक्रिया",
 	"menu.debug.field_check_lease": "Karabiner लीज़ का परीक्षण",
 	"menu.debug.field_check_owned_runtime": "अपने Karabiner रनटाइम का परीक्षण (निष्क्रिय जाँच)",
 	"menu.debug.field_check_key_accounting": "कुंजी गणना का परीक्षण (30 s)",

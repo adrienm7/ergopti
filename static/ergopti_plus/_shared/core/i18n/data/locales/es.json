@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "Diagnóstico del sistema",
 	"menu.debug.header_logs": "Registros",
 	"menu.debug.header_diagnostics": "Diagnóstico",
+	"menu.debug.header_feedback": "Comentarios",
 	"menu.debug.field_check_lease": "Probar la concesión de Karabiner",
 	"menu.debug.field_check_owned_runtime": "Probar el runtime propio de Karabiner (comprobación en reposo)",
 	"menu.debug.field_check_key_accounting": "Probar el recuento de teclas (30 s)",

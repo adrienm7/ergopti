@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "Systemdiagnostikk",
 	"menu.debug.header_logs": "Logger",
 	"menu.debug.header_diagnostics": "Diagnostikk",
+	"menu.debug.header_feedback": "Tilbakemelding",
 	"menu.debug.field_check_lease": "Test Karabiner-lease",
 	"menu.debug.field_check_owned_runtime": "Test egen Karabiner-runtime (hvilende sjekk)",
 	"menu.debug.field_check_key_accounting": "Test tasteregnskap (30 s)",

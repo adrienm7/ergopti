@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "システム診断",
 	"menu.debug.header_logs": "ログ",
 	"menu.debug.header_diagnostics": "診断",
+	"menu.debug.header_feedback": "フィードバック",
 	"menu.debug.field_check_lease": "Karabiner リースをテスト",
 	"menu.debug.field_check_owned_runtime": "独自 Karabiner ランタイムをテスト（休止時チェック）",
 	"menu.debug.field_check_key_accounting": "キー集計をテスト (30 s)",

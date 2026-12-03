@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "Sistem tanılaması",
 	"menu.debug.header_logs": "Günlükler",
 	"menu.debug.header_diagnostics": "Tanılama",
+	"menu.debug.header_feedback": "Geri bildirim",
 	"menu.debug.field_check_lease": "Karabiner kiralamasını sına",
 	"menu.debug.field_check_owned_runtime": "Kendi Karabiner çalışma zamanını sına (uykuda denetim)",
 	"menu.debug.field_check_key_accounting": "Tuş sayımını sına (30 s)",

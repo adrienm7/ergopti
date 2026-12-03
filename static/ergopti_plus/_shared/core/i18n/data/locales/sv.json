@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "Systemdiagnostik",
 	"menu.debug.header_logs": "Loggar",
 	"menu.debug.header_diagnostics": "Diagnostik",
+	"menu.debug.header_feedback": "Återkoppling",
 	"menu.debug.field_check_lease": "Testa Karabiner-lease",
 	"menu.debug.field_check_owned_runtime": "Testa egen Karabiner-runtime (vilande kontroll)",
 	"menu.debug.field_check_key_accounting": "Testa tangenträkning (30 s)",

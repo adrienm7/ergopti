@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "Systeemdiagnose",
 	"menu.debug.header_logs": "Logs",
 	"menu.debug.header_diagnostics": "Diagnose",
+	"menu.debug.header_feedback": "Reacties",
 	"menu.debug.field_check_lease": "Karabiner-lease testen",
 	"menu.debug.field_check_owned_runtime": "Eigen Karabiner-runtime testen (slapende controle)",
 	"menu.debug.field_check_key_accounting": "Toetstelling testen (30 s)",

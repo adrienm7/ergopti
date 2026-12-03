@@ -2546,6 +2546,7 @@
 	"menu.debug.healthcheck": "System diagnostics",
 	"menu.debug.header_logs": "Logs",
 	"menu.debug.header_diagnostics": "Diagnostics",
+	"menu.debug.header_feedback": "Feedback",
 	"menu.debug.field_check_lease": "Test Karabiner lease",
 	"menu.debug.field_check_owned_runtime": "Test owned Karabiner runtime (dormant check)",
 	"menu.debug.field_check_key_accounting": "Test key accounting (30 s)",

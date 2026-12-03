@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "Diagnostyka systemu",
 	"menu.debug.header_logs": "Logi",
 	"menu.debug.header_diagnostics": "Diagnostyka",
+	"menu.debug.header_feedback": "Opinie",
 	"menu.debug.field_check_lease": "Test dzierżawy Karabiner",
 	"menu.debug.field_check_owned_runtime": "Test własnego środowiska Karabiner (kontrola uśpiona)",
 	"menu.debug.field_check_key_accounting": "Test zliczania klawiszy (30 s)",

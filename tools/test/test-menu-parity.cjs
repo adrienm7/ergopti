@@ -6584,10 +6584,10 @@ function languageParentSource(source, driver) {
 			readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
 		);
 		assert.equal(hand[code].parent, locale['menu.debug.title']);
-		// « Detailed log » follows the Diagnostic block and opens the Logs section.
-		assert.equal(hand[code].linux[6], locale['menu.debug.detailed_log']);
+		// « Detailed log » follows the Feedback block and opens the Logs section.
+		assert.equal(hand[code].linux[5], locale['menu.debug.detailed_log']);
 		assert.equal(hand[code].tests, locale['menu.debug.tests']);
-		assert.equal(hand[code].hs[8], hand[code].linux[6]);
+		assert.equal(hand[code].hs[7], hand[code].linux[5]);
 	}
 	function tokenDepths(tokens) {
 		let depth = 0,

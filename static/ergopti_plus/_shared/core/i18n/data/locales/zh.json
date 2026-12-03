@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "系统诊断",
 	"menu.debug.header_logs": "日志",
 	"menu.debug.header_diagnostics": "诊断",
+	"menu.debug.header_feedback": "反馈",
 	"menu.debug.field_check_lease": "测试 Karabiner 租约",
 	"menu.debug.field_check_owned_runtime": "测试自有 Karabiner 运行时（休眠检查）",
 	"menu.debug.field_check_key_accounting": "测试按键计数 (30 s)",

@@ -2551,6 +2551,7 @@
 	"menu.debug.healthcheck": "אבחון מערכת",
 	"menu.debug.header_logs": "יומנים",
 	"menu.debug.header_diagnostics": "אבחון",
+	"menu.debug.header_feedback": "משוב",
 	"menu.debug.field_check_lease": "בדיקת חכירת Karabiner",
 	"menu.debug.field_check_owned_runtime": "בדיקת סביבת ריצה עצמית של Karabiner (בדיקה רדומה)",
 	"menu.debug.field_check_key_accounting": "בדיקת ספירת מקשים (30 s)",
