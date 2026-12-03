@@ -223,6 +223,9 @@ function typingRange() {
 		w: table(words),
 		w_bg: table(words.slice(1).map((word, index) => words[index] + ' ' + word)),
 		sc: table(['Ctrl+C', 'Ctrl+V', 'Ctrl+S', 'Alt+Tab', 'Ctrl+Z']),
+		// The physical capture's presses, by macOS virtual keycode: the
+		// physical heatmap of this macOS host draws only these.
+		kc_physical: table(Array.from({ length: 51 }, (_, code) => String(code))),
 		sc_bg: table(['Ctrl+C Ctrl+V', 'Ctrl+S Alt+Tab'])
 	};
 	return { historical, today: {} };
