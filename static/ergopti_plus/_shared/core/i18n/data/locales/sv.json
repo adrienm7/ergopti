@@ -2530,7 +2530,7 @@
 	"menu.about.frequency_menu": "Kontrollfrekvens",
 	"menu.about.open_releases_page": "Versioner — GitHub",
 	"menu.about.source_run_reason": "Lokal version (från källkoden): installation och avinstallation kräver ett installerat ErgoptiPlus",
-	"menu.about.title": "Version / Uppdateringar",
+	"menu.about.title": "Versioner / Uppdateringar",
 	"menu.about.update_checking": "Kontrollerar…",
 	"menu.about.update_downloading": "Laddar ned…",
 	"menu.about.update_installing": "Installerar…",
