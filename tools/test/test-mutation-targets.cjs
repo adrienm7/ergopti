@@ -33,6 +33,9 @@
  * 8. Metrics freshness banner: pins its pure core state by state, then runs the
  *    real script against a page fixture that records the banner, its style and
  *    its classes, so every render, revision guard and locale reword is reached.
+ * 9. Key shapes: pins the ISO Enter's one closed L path to its exact text and
+ *    its box, and refuses every geometry and drawing that is not that L, so
+ *    the outline every board shares cannot drift.
  * ==============================================================================
  */
 
@@ -2966,7 +2969,203 @@ suite('16/ Metrics Freshness Banner', () => {
 
 // ============================================
 // ============================================
-// ======= 17/ Test Suite Result Summary =======
+// ======= 17/ Key Shapes =======
+// ============================================
+// ============================================
+
+suite('17/ Key Shapes', () => {
+	const source = path.resolve(__dirname, '../..', sharedRel('ui/key_shape.js'));
+	/** Loads the classic script and reads its top-level const, as a page does. */
+	const load_key_shape = () => {
+		const context = vm.createContext({ console, process });
+		vm.runInContext(fs.readFileSync(source, 'utf8'), context, { filename: source });
+		return vm.runInContext('KEY_SHAPE', context);
+	};
+	const shape = load_key_shape();
+	const drawing = { gap: 0.05, radius: 0.1 };
+	const iso = { row: 2, col: 13.5, width: 1.5, height: 2, bottom_col: 13.75, bottom_width: 1.25 };
+	const round6 = (value) => Math.round(value * 1e6) / 1e6;
+
+	test('recognises the two-row L of the ISO Enter and nothing else', () => {
+		assert.equal(shape.isTwoRowL(iso), true);
+		// A rectangle key has no lower row.
+		assert.equal(shape.isTwoRowL({ row: 3, col: 12.75, width: 2.25 }), false);
+		assert.equal(shape.isTwoRowL({ col: 0, width: 1, height: 2 }), false);
+		// One row tall is not two rows.
+		assert.equal(
+			shape.isTwoRowL({ width: 1, height: 1, bottom_col: 0.5, bottom_width: 0.5 }),
+			false
+		);
+		assert.equal(shape.isTwoRowL({ width: 1, bottom_col: 0.5, bottom_width: 0.5 }), false);
+		// Both lower-row fields must be numbers, not text.
+		assert.equal(
+			shape.isTwoRowL({ width: 1, height: 2, bottom_col: '0.5', bottom_width: 0.5 }),
+			false
+		);
+		assert.equal(
+			shape.isTwoRowL({ width: 1, height: 2, bottom_col: 0.5, bottom_width: '0.5' }),
+			false
+		);
+		assert.equal(shape.isTwoRowL({ width: 1, height: 2, bottom_col: 0.5 }), false);
+		assert.equal(shape.isTwoRowL(null), false);
+		assert.equal(shape.isTwoRowL(undefined), false);
+	});
+
+	test('draws the ISO Enter as one closed path, corner by corner', () => {
+		const iso_shape = shape.lPath(iso, drawing);
+		assert.equal(round6(iso_shape.width), 1.45);
+		assert.equal(round6(iso_shape.height), 1.95);
+		assert.equal(iso_shape.notchX, 0.25);
+		assert.equal(round6(iso_shape.notchY), 0.95);
+		assert.equal(
+			iso_shape.d,
+			'M 0.1 0 H 1.35 A 0.1 0.1 0 0 1 1.45 0.1 V 1.85 A 0.1 0.1 0 0 1 1.35 1.95 ' +
+				'H 0.35 A 0.1 0.1 0 0 1 0.25 1.85 V 1.05 A 0.1 0.1 0 0 0 0.15 0.95 ' +
+				'H 0.1 A 0.1 0.1 0 0 1 0 0.85 V 0.1 A 0.1 0.1 0 0 1 0.1 0 Z'
+		);
+		// One subpath, closed, and it never re-enters the notch.
+		assert.equal((iso_shape.d.match(/M /g) || []).length, 1);
+		assert.equal(iso_shape.d.endsWith(' Z'), true);
+	});
+
+	test('caps the corner radius by the notch it has to round', () => {
+		// A narrow notch: its own half-width caps the radius.
+		const narrow = shape.lPath(
+			{ col: 0, width: 3, height: 2, bottom_col: 0.5, bottom_width: 2.5 },
+			{ gap: 0, radius: 5 }
+		);
+		assert.equal(narrow.d.startsWith('M 0.25 0'), true);
+		assert.equal(narrow.notchX, 0.5);
+		// A shallow notch: the upper row's half-height caps it.
+		const shallow = shape.lPath(
+			{ col: 0, width: 5, height: 2, bottom_col: 3, bottom_width: 2 },
+			{ gap: 0, radius: 5 }
+		);
+		assert.equal(shallow.d.startsWith('M 0.5 0'), true);
+		// A radius smaller than both caps is the radius itself.
+		assert.equal(shape.lPath(iso, { gap: 0.05, radius: 0.01 }).d.startsWith('M 0.01 0'), true);
+		// A zero gap and a zero radius are still key units.
+		assert.equal(
+			shape.lPath(iso, { gap: 0, radius: 0 }).d,
+			'M 0 0 H 1.5 A 0 0 0 0 1 1.5 0 ' +
+				'V 2 A 0 0 0 0 1 1.5 2 H 0.25 A 0 0 0 0 1 0.25 2 V 1 A 0 0 0 0 0 0.25 1 ' +
+				'H 0 A 0 0 0 0 1 0 1 V 0 A 0 0 0 0 1 0 0 Z'
+		);
+	});
+
+	test('refuses a key that is not the two-row L', () => {
+		assert.throws(() => shape.lPath({ col: 0, width: 1 }, drawing), /not a two-row L/);
+		assert.throws(() => shape.lPath(null, drawing), /not a two-row L/);
+		assert.throws(
+			() =>
+				shape.lPath({ col: 0, width: 1, height: 1, bottom_col: 0.5, bottom_width: 0.5 }, drawing),
+			/not a two-row L/
+		);
+	});
+
+	test('refuses drawing units that are not key units', () => {
+		assert.throws(() => shape.lPath(iso, { gap: -0.01, radius: 0.1 }), /key units/);
+		assert.throws(() => shape.lPath(iso, { gap: 0.05, radius: -0.01 }), /key units/);
+		assert.throws(() => shape.lPath(iso, { radius: 0.1 }), /key units/);
+		assert.throws(() => shape.lPath(iso, { gap: 0.05 }), /key units/);
+	});
+
+	test('refuses a lower row that does not sit under the upper one', () => {
+		// A notch at the key's own column has no width.
+		assert.throws(
+			() => shape.lPath({ col: 1, width: 1, height: 2, bottom_col: 1, bottom_width: 0.5 }, drawing),
+			/lower row/
+		);
+		// A lower row wider than the upper one sticks out on the right.
+		assert.throws(
+			() =>
+				shape.lPath(
+					{ col: 0, width: 1, height: 2, bottom_col: 0.5, bottom_width: 1 },
+					{ gap: 0, radius: 0.1 }
+				),
+			/lower row/
+		);
+		// A lower row that ends exactly at the drawn edge still fits.
+		assert.equal(
+			shape.lPath(
+				{ col: 0, width: 1, height: 2, bottom_col: 0.5, bottom_width: 0.5 },
+				{ gap: 0, radius: 0.1 }
+			).width,
+			1
+		);
+		// The gap is what the lower row is measured against.
+		assert.equal(
+			shape.lPath(
+				{ col: 0, width: 1, height: 2, bottom_col: 0.5, bottom_width: 0.45 },
+				{ gap: 0.05, radius: 0.1 }
+			).width,
+			0.95
+		);
+		// The float tolerance is one part in a billion, and a sum a hair over the
+		// drawn edge still fits inside it.
+		assert.equal(
+			shape.lPath(
+				{ col: 0, width: 1, height: 2, bottom_col: 0.5, bottom_width: 0.5000000005 },
+				{ gap: 0, radius: 0.1 }
+			).width,
+			1
+		);
+		// Exactly at the tolerance is still inside it.
+		assert.equal(
+			shape.lPath(
+				{ col: 0, width: 1, height: 2, bottom_col: 0.5, bottom_width: 0.500000001 },
+				{ gap: 0, radius: 0.1 }
+			).width,
+			1
+		);
+		assert.throws(
+			() =>
+				shape.lPath(
+					{ col: 0, width: 1, height: 2, bottom_col: 0.5, bottom_width: 0.500000002 },
+					{ gap: 0, radius: 0.1 }
+				),
+			/lower row/
+		);
+	});
+
+	test('exports itself to a CommonJS caller', () => {
+		const context = vm.createContext({ console, process, module: { exports: {} } });
+		vm.runInContext(fs.readFileSync(source, 'utf8'), context, { filename: source });
+		assert.equal(typeof context.module.exports.isTwoRowL, 'function');
+		assert.equal(context.module.exports.lPath(iso, drawing).width, shape.lPath(iso, drawing).width);
+	});
+
+	test('draws the shared key geometry and no other key as an L', () => {
+		const physical = JSON.parse(
+			fs.readFileSync(
+				path.resolve(__dirname, '../..', sharedRel('layouts/data/keycodes/physical_keys.json')),
+				'utf8'
+			)
+		);
+		const keys = Array.isArray(physical.keys)
+			? physical.keys
+			: Object.entries(physical.keys || physical).map(([code, key]) => ({ code, ...key }));
+		assert.equal(keys.length > 0, true);
+		for (const key of keys) {
+			for (const [form, geometry] of Object.entries(key.geometry || {})) {
+				assert.equal(
+					shape.isTwoRowL(geometry),
+					key.code === 'Enter' && form === 'iso',
+					`${key.code} on ${form}`
+				);
+			}
+		}
+		const enter = keys.find((key) => key.code === 'Enter');
+		const real = shape.lPath(enter.geometry.iso, drawing);
+		assert.equal(round6(real.width), 1.45);
+		assert.equal(round6(real.height), 1.95);
+		assert.equal(real.d, shape.lPath(iso, drawing).d);
+	});
+});
+
+// ============================================
+// ============================================
+// ======= 18/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 

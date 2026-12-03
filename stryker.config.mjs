@@ -51,6 +51,9 @@ const config = {
 		// The freshness banner both metrics dashboards load: a pure core plus the
 		// one banner it paints, driven through a page fixture.
 		'static/ergopti_plus/_shared/ui/metrics_freshness.js',
+		// The one ISO-Enter outline every board draws: pure key geometry, every
+		// branch reachable from a rectangle that is not an L.
+		'static/ergopti_plus/_shared/ui/key_shape.js',
 		'!**/node_modules/**'
 	],
 
