@@ -54,6 +54,9 @@ const config = {
 		// The one ISO-Enter outline every board draws: pure key geometry, every
 		// branch reachable from a rectangle that is not an L.
 		'static/ergopti_plus/_shared/ui/key_shape.js',
+		// The chart disclosure plugin both metrics dashboards load: tooltip words,
+		// one disclosure per canvas, and the reading font and spacing.
+		'static/ergopti_plus/_shared/ui/metrics_chart_values.js',
 		'!**/node_modules/**'
 	],
 

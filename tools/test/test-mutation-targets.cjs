@@ -36,6 +36,9 @@
  * 9. Key shapes: pins the ISO Enter's one closed L path to its exact text and
  *    its box, and refuses every geometry and drawing that is not that L, so
  *    the outline every board shares cannot drift.
+ * 10. Metrics chart values: runs the disclosure plugin against a page fixture
+ *    and a Chart.js stub, so the tooltip words, the one disclosure per canvas,
+ *    the reading font and spacing, and the markup helper are all reached.
  * ==============================================================================
  */
 
@@ -3163,9 +3166,396 @@ suite('17/ Key Shapes', () => {
 	});
 });
 
+// =============================================
+// =============================================
+// ======= 18/ Metrics Chart Values =======
+// =============================================
+// =============================================
+
+suite('18/ Metrics Chart Values', () => {
+	const source = path.resolve(__dirname, '../..', sharedRel('ui/metrics_chart_values.js'));
+	const summary_key = 'common.chart_values';
+	const reading_style = {
+		fontFamily: 'Dyslexic, sans-serif',
+		fontSize: '20px',
+		lineHeight: '30px',
+		letterSpacing: '2px',
+		wordSpacing: '4px'
+	};
+
+	/** A page node with the members the plugin touches. */
+	const make_node = (tag) => {
+		const node = {
+			tag,
+			className: '',
+			id: '',
+			textContent: '',
+			attributes: {},
+			childNodes: [],
+			isConnected: true,
+			parentElement: null,
+			figure: null,
+			setAttribute(name, value) {
+				this.attributes[name] = value;
+			},
+			appendChild(child) {
+				child.parentElement = this;
+				this.childNodes.push(child);
+				return child;
+			},
+			removeChild(child) {
+				const at = this.childNodes.indexOf(child);
+				assert.equal(at >= 0, true, 'removeChild only removes one of its children');
+				this.childNodes.splice(at, 1);
+				return child;
+			},
+			get lastChild() {
+				return this.childNodes.length ? this.childNodes[this.childNodes.length - 1] : null;
+			}
+		};
+		// The disclosure is written beside the drawing when there is one.
+		node.closest = (selector) => (selector === 'figure, section' ? node.figure : null);
+		return node;
+	};
+
+	/** Loads the plugin on a page with a Chart.js stub, or without Chart. */
+	const load_plugin = (options = {}) => {
+		const listeners = [];
+		const document = {
+			readyState: options.readyState || 'complete',
+			body: make_node('body'),
+			createElement: make_node,
+			addEventListener(name, callback) {
+				listeners.push({ name, callback });
+			}
+		};
+		const registered = [];
+		const defaults = { font: { family: 'chart default', lineHeight: 1.2 } };
+		const sandbox = { console, process, document };
+		if (options.chart !== false) {
+			sandbox.Chart = {
+				defaults,
+				register(...plugins) {
+					for (const plugin of plugins) registered.push(plugin);
+				}
+			};
+		}
+		if (options.style !== null) {
+			sandbox.getComputedStyle = (node) => {
+				assert.equal(node, document.body, 'the reading style comes from the page body');
+				return options.style || reading_style;
+			};
+		}
+		sandbox.window = sandbox;
+		if (options.strings) sandbox._i18n_strings = options.strings;
+		vm.createContext(sandbox);
+		vm.runInContext(fs.readFileSync(source, 'utf8'), sandbox, { filename: source });
+		return {
+			window: sandbox,
+			registered,
+			defaults,
+			plugin: (id) => registered.find((entry) => entry.id === id),
+			fire(name) {
+				for (const listener of listeners) if (listener.name === name) listener.callback();
+			}
+		};
+	};
+
+	/** A chart with two visible datasets, one hidden, and one with no point. */
+	const make_chart = () => {
+		const seen = [];
+		const datasets = [
+			{ label: 'Alpha', data: [3, 4] },
+			{ label: 'Hidden', data: [5, 6] },
+			{ label: '', data: [7] },
+			{ label: 'Empty', data: [] }
+		];
+		const points = [[0, 1], [0, 1], [0], []];
+		const chart = {
+			canvas: make_node('canvas'),
+			tooltip: { role: 'tooltip' },
+			data: { datasets },
+			options: {
+				plugins: {
+					tooltip: {
+						callbacks: {
+							title(items) {
+								seen.push({ hook: 'title', self: this, items });
+								return items[0].dataIndex === 0 ? 'Day 1' : ['Day', 'two'];
+							},
+							label(item) {
+								seen.push({ hook: 'label', self: this, item });
+								return item.dataIndex === 0 ? 'Alpha: 3' : ['', 'Alpha: 4'];
+							}
+						}
+					}
+				}
+			},
+			isDatasetVisible: (index) => index !== 1,
+			getDatasetMeta: (index) => ({
+				_parsed: points[index].map((at) => ({ y: at })),
+				data: points[index].map((at) => ({ point: at })),
+				controller: {
+					getLabelAndValue: (dataIndex) => ({
+						label: `item ${dataIndex}`,
+						value: `value ${dataIndex}`
+					})
+				}
+			})
+		};
+		return { chart, seen, datasets };
+	};
+
+	test('reads the tooltip words of every visible point', () => {
+		const page = load_plugin();
+		const { chart, seen, datasets } = make_chart();
+		const lists = page.window.ErgoptiChartValues.valuesOf(chart);
+		assert.deepEqual(JSON.parse(JSON.stringify(lists)), [
+			{
+				name: 'Alpha',
+				items: ['Day 1 — Alpha: 3', 'Day two — Alpha: 4']
+			},
+			{ name: '', items: ['Day 1 — Alpha: 3'] }
+		]);
+		// The callbacks read the tooltip's own object and one item per point.
+		const title = seen.find((entry) => entry.hook === 'title');
+		assert.equal(title.self, chart.tooltip);
+		assert.equal(title.items.length, 1);
+		const label = seen.find((entry) => entry.hook === 'label');
+		assert.equal(label.self, chart.tooltip);
+		assert.deepEqual(
+			{
+				chart: label.item.chart === chart,
+				label: label.item.label,
+				parsed: label.item.parsed,
+				raw: label.item.raw,
+				formattedValue: label.item.formattedValue,
+				dataset: label.item.dataset === datasets[0],
+				dataIndex: label.item.dataIndex,
+				datasetIndex: label.item.datasetIndex,
+				element: label.item.element
+			},
+			{
+				chart: true,
+				label: 'item 0',
+				parsed: { y: 0 },
+				raw: 3,
+				formattedValue: 'value 0',
+				dataset: true,
+				dataIndex: 0,
+				datasetIndex: 0,
+				element: { point: 0 }
+			}
+		);
+	});
+
+	test('reads a tooltip answer that is several lines or no text at all', () => {
+		const page = load_plugin();
+		const { chart } = make_chart();
+		const callbacks = chart.options.plugins.tooltip.callbacks;
+		callbacks.title = (items) => (items[0].dataIndex === 0 ? null : ['Day', '', 'two']);
+		callbacks.label = (item) => (item.dataIndex === 0 ? 0 : 'X');
+		const lists = page.window.ErgoptiChartValues.valuesOf(chart);
+		// No title leaves the label alone, and a zero is text.
+		assert.equal(lists[0].items[0], '0');
+		// Several lines are joined, the blank one dropped.
+		assert.equal(lists[0].items[1], 'Day two — X');
+	});
+
+	test('draws one disclosure per canvas and rewrites it in place', () => {
+		const page = load_plugin({ strings: { [summary_key]: 'Chart values' } });
+		const { chart } = make_chart();
+		const figure = make_node('figure');
+		chart.canvas.figure = figure;
+		const plugin = page.window.ErgoptiChartValues.plugin;
+		assert.equal(plugin.id, 'ergoptiChartValues');
+
+		plugin.afterUpdate(chart);
+		const details = figure.childNodes[0];
+		assert.equal(details.tag, 'details');
+		assert.equal(details.className, 'theme-chart-values');
+		const summary = details.childNodes[0];
+		assert.equal(summary.tag, 'summary');
+		assert.equal(summary.id, 'chart-values-1');
+		assert.equal(summary.attributes['data-i18n'], summary_key);
+		assert.equal(summary.textContent, 'Chart values');
+		assert.equal(chart.canvas.attributes['data-keyboard-equivalent'], '#chart-values-1');
+		assert.equal(chart.canvas.__ergoptiChartValues, details);
+
+		// The named dataset gets its name, the unnamed one only its list.
+		assert.deepEqual(
+			details.childNodes.slice(1).map((node) => node.tag),
+			['p', 'ul', 'ul']
+		);
+		assert.equal(details.childNodes[1].textContent, 'Alpha');
+		assert.deepEqual(
+			details.childNodes[2].childNodes.map((node) => node.textContent),
+			['Day 1 — Alpha: 3', 'Day two — Alpha: 4']
+		);
+		assert.deepEqual(
+			details.childNodes[2].childNodes.map((node) => node.tag),
+			['li', 'li']
+		);
+		assert.deepEqual(
+			details.childNodes[3].childNodes.map((node) => node.textContent),
+			['Day 1 — Alpha: 3']
+		);
+		assert.deepEqual(
+			details.childNodes[3].childNodes.map((node) => node.tag),
+			['li']
+		);
+
+		// A second render keeps the summary and replaces every value.
+		plugin.afterUpdate(chart);
+		assert.equal(figure.childNodes.length, 1);
+		assert.equal(details.childNodes[0], summary);
+		assert.equal(summary.id, 'chart-values-1');
+		assert.equal(details.childNodes.length, 4);
+
+		// A second chart gets its own disclosure and its own id.
+		const other = make_chart();
+		const section = make_node('section');
+		other.chart.canvas.figure = section;
+		plugin.afterUpdate(other.chart);
+		assert.equal(section.childNodes[0].childNodes[0].id, 'chart-values-2');
+	});
+
+	test('replaces a disclosure the page dropped and keeps a live one', () => {
+		const page = load_plugin({ strings: {} });
+		const { chart } = make_chart();
+		const figure = make_node('figure');
+		chart.canvas.figure = figure;
+		const dropped = make_node('details');
+		dropped.isConnected = false;
+		chart.canvas.__ergoptiChartValues = dropped;
+		page.window.ErgoptiChartValues.plugin.afterUpdate(chart);
+		const details = figure.childNodes[0];
+		assert.equal(details === dropped, false);
+		assert.equal(chart.canvas.__ergoptiChartValues, details);
+		// A live disclosure is reused, never duplicated.
+		page.window.ErgoptiChartValues.plugin.afterUpdate(chart);
+		assert.equal(figure.childNodes.length, 1);
+		assert.equal(chart.canvas.__ergoptiChartValues, details);
+		// Without a locale the summary keeps its key and no text.
+		assert.equal(details.childNodes[0].textContent, '');
+	});
+
+	test('writes the disclosure of a drawing as markup', () => {
+		const page = load_plugin({ strings: { [summary_key]: 'Values & more' } });
+		const markup = page.window.ErgoptiChartValues.markup('chart-1', ['A & B', '<x>', '"q"']);
+		assert.deepEqual(JSON.parse(JSON.stringify(markup)), {
+			attribute: ' data-keyboard-equivalent="#chart-1"',
+			html:
+				'<details class="theme-chart-values"><summary id="chart-1" data-i18n="common.chart_values">' +
+				'Values &amp; more</summary><ul><li>A &amp; B</li><li>&lt;x&gt;</li>' +
+				'<li>&quot;q&quot;</li></ul></details>'
+		});
+		// A drawing without a locale spells its key as empty text.
+		const bare = load_plugin({}).window.ErgoptiChartValues.markup('c', []);
+		assert.equal(
+			bare.html,
+			'<details class="theme-chart-values"><summary id="c" ' +
+				'data-i18n="common.chart_values"></summary><ul></ul></details>'
+		);
+		// Only a plain lowercase id with digits, dashes and underscores is accepted.
+		for (const id of ['c', 'chart-1', 'a_b', 'x9']) {
+			assert.equal(page.window.ErgoptiChartValues.markup(id, []).attribute.includes(id), true, id);
+		}
+		for (const id of [
+			'',
+			'Chart-1',
+			'1chart',
+			'-chart',
+			'_chart',
+			'chart 1',
+			'chart.1',
+			'chart/1'
+		]) {
+			assert.throws(
+				() => page.window.ErgoptiChartValues.markup(id, []),
+				{ name: 'Error', message: /metrics_chart_values\.js: invalid id/ },
+				id
+			);
+		}
+	});
+
+	test('takes the reading font and spacing from the page body', () => {
+		const page = load_plugin({ style: reading_style });
+		assert.deepEqual(
+			page.registered.map((entry) => entry.id),
+			['ergoptiChartValues', 'ergoptiChartReading']
+		);
+		assert.equal(page.defaults.font.family, 'Dyslexic, sans-serif');
+		assert.equal(page.defaults.font.lineHeight, 1.5);
+		const reading = page.plugin('ergoptiChartReading');
+		for (const hook of ['beforeUpdate', 'beforeDraw']) {
+			const ctx = {};
+			reading[hook]({ ctx });
+			assert.equal(ctx.letterSpacing, '0.1em', hook);
+			assert.equal(ctx.wordSpacing, '0.2em', hook);
+		}
+	});
+
+	test('keeps the Chart.js line height and no spacing when the page has none', () => {
+		const page = load_plugin({
+			style: {
+				fontFamily: 'system-ui, sans-serif',
+				fontSize: '16px',
+				lineHeight: 'normal',
+				letterSpacing: 'normal',
+				wordSpacing: 'normal'
+			}
+		});
+		assert.equal(page.defaults.font.family, 'system-ui, sans-serif');
+		assert.equal(page.defaults.font.lineHeight, 1.2);
+		const ctx = {};
+		page.plugin('ergoptiChartReading').beforeDraw({ ctx });
+		assert.equal(ctx.letterSpacing, '0em');
+		assert.equal(ctx.wordSpacing, '0em');
+	});
+
+	test('waits for the parsed page before taking its reading style', () => {
+		const page = load_plugin({ readyState: 'loading', style: reading_style });
+		// Before the document is parsed the chart text is drawn unspaced.
+		assert.equal(page.defaults.font.family, 'chart default');
+		const ctx = {};
+		page.plugin('ergoptiChartReading').beforeUpdate({ ctx });
+		assert.equal(ctx.letterSpacing, '0em');
+		assert.equal(ctx.wordSpacing, '0em');
+		page.fire('DOMContentLoaded');
+		assert.equal(page.defaults.font.family, 'Dyslexic, sans-serif');
+		assert.equal(page.defaults.font.lineHeight, 1.5);
+	});
+
+	test('refuses a page with no font size to read', () => {
+		assert.throws(
+			() =>
+				load_plugin({
+					style: {
+						fontFamily: 'A',
+						fontSize: '0px',
+						lineHeight: 'normal',
+						letterSpacing: 'normal',
+						wordSpacing: 'normal'
+					}
+				}),
+			/metrics_chart_values\.js: the page body has no font size/
+		);
+	});
+
+	test('waits for Chart.js and refuses to register without it', () => {
+		const page = load_plugin({ chart: false });
+		assert.equal(page.registered.length, 0);
+		assert.throws(
+			() => page.fire('DOMContentLoaded'),
+			/metrics_chart_values\.js: Chart\.js is not loaded on this page/
+		);
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 18/ Test Suite Result Summary =======
+// ======= 19/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 
