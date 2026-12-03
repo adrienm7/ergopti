@@ -40,6 +40,21 @@ function _t(key) {
 // ====================================
 
 /**
+ * Reads a chart series' « r, g, b » hue from its style.css token. A missing
+ * token throws: the series once fell back silently to fixed dull hues because
+ * the stylesheet never declared them, so the dark theme's charts lost its
+ * vivid card colours.
+ * @param {string} token - The custom property name, e.g. "--kpi-hs-rgb".
+ * @returns {string} The token's « r, g, b » triple.
+ */
+function _series_rgb(token) {
+	const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+	if (!/^\d{1,3},\s*\d{1,3},\s*\d{1,3}$/.test(value))
+		throw new Error(`Chart colour token ${token} is not an « r, g, b » triple: "${value}"`);
+	return value;
+}
+
+/**
  * Renders (or re-renders) the delegation, WPM, and precision chart canvases
  * using the current time_series data in app_state. When the selected range spans
  * exactly one day, precision and speed charts switch to hourly granularity using
@@ -48,12 +63,11 @@ function _t(key) {
 function render_charts() {
 	if (typeof Chart === 'undefined') return;
 
-	const root = getComputedStyle(document.documentElement);
-	const rgb_ia = root.getPropertyValue('--kpi-llm-rgb').trim() || '122, 54, 163';
-	const rgb_hs = root.getPropertyValue('--kpi-hs-rgb').trim() || '204, 41, 34';
-	const rgb_man = root.getPropertyValue('--kpi-delegation-rgb').trim() || '0, 86, 179';
-	const rgb_wpm = root.getPropertyValue('--chart-wpm-rgb').trim() || '230, 140, 0';
-	const rgb_prc = root.getPropertyValue('--kpi-precision-rgb').trim() || '33, 136, 56';
+	const rgb_ia = _series_rgb('--kpi-llm-rgb');
+	const rgb_hs = _series_rgb('--kpi-hs-rgb');
+	const rgb_man = _series_rgb('--kpi-delegation-rgb');
+	const rgb_wpm = _series_rgb('--chart-wpm-rgb');
+	const rgb_prc = _series_rgb('--kpi-precision-rgb');
 
 	// Daily points are civil dates; a local-time adapter can collapse archived days.
 	const sorted_keys = Object.keys(app_state.time_series).sort();

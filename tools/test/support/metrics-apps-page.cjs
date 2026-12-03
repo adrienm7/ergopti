@@ -17,6 +17,26 @@ const { themeProperties } = require('./theme-tokens.cjs');
 const { scriptElements } = require('../lib/html-scan.cjs');
 
 /**
+ * The custom properties a page's computed root style answers in the light
+ * appearance: theme.css's, then the page's own style.css first :root block,
+ * as the browser resolves them (the page's charts read their series hues
+ * from its stylesheet and fail fast without them).
+ * @param {string} app The page's folder under _shared/ui.
+ * @returns {Map<string, string>} Each property name and its declared value.
+ */
+function rootProperties(app) {
+	const properties = themeProperties();
+	const css = fs
+		.readFileSync(path.join(uiRoot, app, 'style.css'), 'utf8')
+		.replace(/\/\*[\s\S]*?\*\//g, '');
+	const root = css.match(/:root\s*\{([^}]*)\}/);
+	if (!root) throw new Error(`${app}/style.css declares no :root block`);
+	for (const match of root[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g))
+		properties.set(match[1], match[2].trim());
+	return properties;
+}
+
+/**
  * Loads the real page declarations; timers, network and canvas remain browser ports.
  * @param {string} host Host transport to expose: macos, linux, windows or edge.
  * @param {function(string, object): void} [afterScript] Read-only observer after each real script.
@@ -25,6 +45,7 @@ const { scriptElements } = require('../lib/html-scan.cjs');
  */
 function loadMetricsPage(app, host, afterScript, ports = {}) {
 	const page = path.join(uiRoot, app, 'index.html');
+	const properties = rootProperties(app);
 	const bridge = `${app}_bridge`;
 	const listeners = [];
 	const timers = [];
@@ -141,9 +162,10 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 			return timers.length;
 		},
 		cancelAnimationFrame() {},
-		// The theme's custom properties, as the browser answers them for the light look.
+		// The theme's and the page's custom properties, as the browser answers
+		// them for the light look.
 		getComputedStyle() {
-			return { getPropertyValue: (name) => themeProperties().get(name) ?? '' };
+			return { getPropertyValue: (name) => properties.get(name) ?? '' };
 		},
 		fetch:
 			ports.fetch ??

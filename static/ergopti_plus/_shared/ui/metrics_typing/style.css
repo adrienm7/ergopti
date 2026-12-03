@@ -41,14 +41,25 @@
 	--filter-hover: var(--th-hover);
 
 	/* KPI Colors (Strong contrast for Light Mode) */
-	/* Text colours too: red and purple hold 7:1 on their cards and split boxes
-	   (WCAG 1.4.6), where the system red, purple and orange were 3.1:1, 3.9:1
-	   and 2.3:1. */
+	/* Each main card has three colours. --kpi-*-rgb is its hue: the charts'
+	   series (charts.js) and, in dark, the card's tint and border, which are
+	   not text and keep the hue at full strength. --kpi-*-color is the card's
+	   title and headline value, large text that WCAG 1.4.6 holds at 4.5:1 on
+	   the card. --kpi-*-ink is the card's small figures, held at 7:1. Raising
+	   the one colour to 7:1 for the small figures had washed the dark titles,
+	   values, tints and borders out to pastels. */
+	/* Red and purple hold 7:1 on their cards and split boxes (WCAG 1.4.6),
+	   where the system red, purple and orange were 3.1:1, 3.9:1 and 2.3:1. */
+	--kpi-hs-rgb: 204, 41, 34;
 	--kpi-hs-color: rgb(138, 26, 20);
+	--kpi-hs-ink: var(--kpi-hs-color);
+	--kpi-llm-rgb: 122, 54, 163;
 	--kpi-llm-color: rgb(94, 36, 132);
+	--kpi-llm-ink: var(--kpi-llm-color);
 	/* WPM KPI card is orange; the chart uses --chart-wpm-color (yellow) */
-	--kpi-wpm-color: rgb(115, 58, 0);
 	--kpi-wpm-rgb: 115, 58, 0;
+	--kpi-wpm-color: rgb(var(--kpi-wpm-rgb));
+	--kpi-wpm-ink: var(--kpi-wpm-color);
 	--chart-wpm-color: rgb(204, 163, 0);
 	--chart-wpm-rgb: 204, 163, 0;
 	/* The speed chart's title in its line's hue, 7:1 on its card where the
@@ -56,7 +67,10 @@
 	--chart-wpm-ink: rgb(92, 72, 0);
 	/* 7:1 on its tinted card: #008000 read 4.4:1, #a05200 above 4.8:1. */
 	--kpi-precision-color: rgb(0, 88, 0);
-	--kpi-delegation-color: rgb(0, 86, 179);
+	/* The precision and manual-typing chart series. */
+	--kpi-precision-rgb: 33, 136, 56;
+	--kpi-delegation-rgb: 0, 86, 179;
+	--kpi-delegation-color: rgb(var(--kpi-delegation-rgb));
 	/* Teal — same-finger bigram indicator (was rep color); 7:1 on its tinted
 	   button, where rgb(0, 155, 150) was 3.3:1 on white (WCAG 1.4.6). */
 	--kpi-sfb-color: rgb(0, 74, 71);
@@ -137,20 +151,30 @@
 		--filter-hover: var(--th-hover);
 
 		/* KPI Colors (Vibrant, readable colors for Dark Mode) */
-		/* Red and purple hold 7:1 on their cards (WCAG 1.4.6); the system red
-		   #ff453a was 4.4:1 there and read as orange, the purple #bf5af2 4.3:1. */
-		--kpi-hs-color: rgb(255, 180, 184);
-		--kpi-llm-color: rgb(220, 170, 255);
+		/* The system's vivid red, purple and orange paint the hues. The titles
+		   and values hold 4.5:1 on their cards (WCAG 1.4.6): #ff453a read 4.4:1
+		   there and #bf5af2 4.2:1, so they are nudged lighter; #ff9500 holds
+		   6.4:1 as it is. The small figures take lighter inks that hold 7:1 on
+		   every card they appear in, the teal and green detail cards included
+		   (HTML_CodeSniffer G17 read rgb(255, 150, 150) and rgb(215, 150, 255)
+		   below it there). */
+		--kpi-hs-rgb: 255, 69, 58; /* #ff453a (Vibrant Red) */
+		--kpi-hs-color: rgb(255, 80, 80);
+		--kpi-hs-ink: rgb(255, 180, 184);
+		--kpi-llm-rgb: 191, 90, 242; /* #bf5af2 (Vibrant Purple) */
+		--kpi-llm-color: rgb(200, 110, 255);
+		--kpi-llm-ink: rgb(220, 170, 255);
 		/* WPM KPI card is orange; the chart uses --chart-wpm-color (yellow) */
-		/* Orange, green, blue and teal hold 7:1 on their tinted cards (WCAG
-		   1.4.6): the system #ff9500, #30d158, #0a84ff and #00d4cc read 6.0:1,
-		   6.9:1, 4.1:1 and 6.0:1 there. */
-		--kpi-wpm-color: rgb(255, 180, 77);
-		--kpi-wpm-rgb: 255, 180, 77;
+		--kpi-wpm-rgb: 255, 149, 0; /* #ff9500 (Vibrant Orange) */
+		--kpi-wpm-ink: rgb(255, 180, 77);
 		--chart-wpm-color: rgb(255, 214, 10); /* #ffd60a (Vibrant Yellow) */
 		--chart-wpm-rgb: 255, 214, 10;
 		--chart-wpm-ink: var(--chart-wpm-color);
+		/* Green, blue and teal hold 7:1 on their tinted cards (WCAG 1.4.6):
+		   the system #30d158, #0a84ff and #00d4cc read 6.9:1, 4.1:1 and 6.0:1
+		   there. The precision chart keeps the system green. */
 		--kpi-precision-color: rgb(94, 224, 138);
+		--kpi-precision-rgb: 48, 209, 88; /* #30d158 (Vibrant Green) */
 		--kpi-delegation-color: rgb(30, 150, 255); /* #0a84ff (Vibrant Blue) */
 		--kpi-sfb-color: rgb(120, 236, 230); /* Vibrant teal — same-finger bigram indicator */
 		--kpi-dist-color: rgb(140, 200, 255); /* Vibrant blue */
@@ -159,21 +183,22 @@
 		/* KPI Backgrounds Dark Mode */
 		--sfb-bg: color-mix(in srgb, var(--kpi-sfb-color), transparent 90%);
 		--sfb-border: color-mix(in srgb, var(--kpi-sfb-color), transparent 50%);
-		--hs-bg: color-mix(in srgb, var(--kpi-hs-color), transparent 90%);
-		--llm-bg: color-mix(in srgb, var(--kpi-llm-color), transparent 90%);
+		--hs-bg: rgba(var(--kpi-hs-rgb), 0.1);
+		--llm-bg: rgba(var(--kpi-llm-rgb), 0.1);
 		--global-bg: color-mix(in srgb, var(--chart-wpm-color), transparent 90%);
 		--precision-bg: color-mix(in srgb, var(--kpi-precision-color), transparent 90%);
-		--kpi-wpm-bg: color-mix(in srgb, var(--kpi-wpm-color), transparent 90%);
+		--kpi-wpm-bg: rgba(var(--kpi-wpm-rgb), 0.1);
 		--delegation-bg: rgba(var(--text-color-rgb), 0.1);
 		--rep-bg: color-mix(in srgb, var(--kpi-rep-color), transparent 90%);
 		--dist-bg: color-mix(in srgb, var(--kpi-dist-color), transparent 90%);
 
 		/* KPI Borders Dark Mode */
-		--hs-border: color-mix(in srgb, var(--kpi-hs-color), transparent 50%);
-		--llm-border: color-mix(in srgb, var(--kpi-llm-color), transparent 50%);
+		/* The three main cards' edges at 70 % of their vivid hue. */
+		--hs-border: rgba(var(--kpi-hs-rgb), 0.7);
+		--llm-border: rgba(var(--kpi-llm-rgb), 0.7);
 		--global-border: color-mix(in srgb, var(--chart-wpm-color), transparent 50%);
 		--precision-border: color-mix(in srgb, var(--kpi-precision-color), transparent 50%);
-		--kpi-wpm-border: color-mix(in srgb, var(--kpi-wpm-color), transparent 50%);
+		--kpi-wpm-border: rgba(var(--kpi-wpm-rgb), 0.7);
 		--delegation-border: rgba(var(--text-color-rgb), 0.5);
 		--rep-border: color-mix(in srgb, var(--kpi-rep-color), transparent 50%);
 		--dist-border: color-mix(in srgb, var(--kpi-dist-color), transparent 50%);
@@ -1560,10 +1585,10 @@ th .tooltip .tooltiptext {
 
 @media (prefers-color-scheme: dark) {
 	.stat-card.card-hs .stat-details-split {
-		background: color-mix(in srgb, var(--kpi-hs-color), black 80%);
+		background: color-mix(in srgb, rgb(var(--kpi-hs-rgb)), black 80%);
 	}
 	.stat-card.card-llm .stat-details-split {
-		background: color-mix(in srgb, var(--kpi-llm-color), black 80%);
+		background: color-mix(in srgb, rgb(var(--kpi-llm-rgb)), black 80%);
 	}
 	.stat-card.card-rep .stat-details-split {
 		background: color-mix(in srgb, var(--kpi-rep-color), black 80%);
@@ -1585,10 +1610,10 @@ th .tooltip .tooltiptext {
 
 /* Explicitly style the strong tags to match box identity */
 .stat-card.card-hs .stat-details-split .split-val strong {
-	color: var(--kpi-hs-color) !important;
+	color: var(--kpi-hs-ink) !important;
 }
 .stat-card.card-llm .stat-details-split .split-val strong {
-	color: var(--kpi-llm-color) !important;
+	color: var(--kpi-llm-ink) !important;
 }
 .stat-card.card-rep .stat-details-split .split-val strong {
 	color: var(--kpi-rep-color) !important;

@@ -18,6 +18,13 @@
  *    AAA floor of large text (WCAG 1.4.6), and its value read as orange; the
  *    dark AI purple was 4.3:1. Each main card's title and value must hold
  *    4.5:1 on the card in both themes.
+ * 3. Raising those titles, values and small figures to 7:1 with a single
+ *    colour per card turned the dark red, purple and orange into pastels
+ *    (#ffb4b8, #dcaaff, #ffb44d), and the charts drew fixed dull hues because
+ *    their series tokens were never declared. In dark, each main card's hue
+ *    token must stay vivid (HSL saturation 0.8 or more, lightness 0.66 or
+ *    less), its edge must be that hue at 60 % or more, and its headline value
+ *    must keep a lightness of 0.75 or less.
  * ==============================================================================
  */
 
@@ -40,13 +47,36 @@ const VARIANTS = [
 ];
 // WCAG 1.4.6: the AAA floor of large text (the cards' titles and values).
 const LARGE_TEXT_ENHANCED = 4.5;
+// The dark main cards' vividness floors (root cause 3): the pastels sat at
+// HSL lightness 0.83 to 0.86 and drew their edges at 50 %.
+const VIVID_HUE = { minSaturation: 0.8, maxLightness: 0.66 };
+const VIVID_HEADLINE_MAX_LIGHTNESS = 0.75;
+const VIVID_EDGE_MIN_ALPHA = 0.6;
+
+/** The HSL saturation and lightness (0 to 1) of an « r, g, b » channel list. */
+function hsl([r, g, b]) {
+	const [max, min] = [Math.max(r, g, b) / 255, Math.min(r, g, b) / 255];
+	const lightness = (max + min) / 2;
+	const saturation = max === min ? 0 : (max - min) / (1 - Math.abs(2 * lightness - 1));
+	return { saturation, lightness };
+}
+
+/** The channels and alpha of a computed « rgb() » or « rgba() » colour. */
+function channels(colour) {
+	const match = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(colour);
+	assert.ok(match, 'Not a computed rgb colour: ' + colour);
+	return {
+		rgb: match.slice(1, 4).map(Number),
+		alpha: match[4] === undefined ? 1 : Number(match[4])
+	};
+}
 
 // Each card, the colour token it is drawn in, and whether its title and value
 // are measured against it (the three main cards).
 const CARDS = [
-	{ card: '#llm_card', token: '--kpi-llm-color', measured: true },
-	{ card: '#hs_card', token: '--kpi-hs-color', measured: true },
-	{ card: '#global_card', token: '--kpi-wpm-color', measured: true },
+	{ card: '#llm_card', token: '--kpi-llm-color', hue: '--kpi-llm-rgb', measured: true },
+	{ card: '#hs_card', token: '--kpi-hs-color', hue: '--kpi-hs-rgb', measured: true },
+	{ card: '#global_card', token: '--kpi-wpm-color', hue: '--kpi-wpm-rgb', measured: true },
 	{ card: '.chart-row-block.is-precision', token: '--kpi-precision-color', measured: false },
 	{ card: '#dist_card', token: '--kpi-dist-color', measured: false },
 	{ card: '#rep_card', token: '--kpi-rep-color', measured: false },
@@ -100,9 +130,13 @@ function readCards(cards) {
 		return colour;
 	};
 	const page = getComputedStyle(document.body).backgroundColor;
-	return cards.map(({ card: selector, token, measured }) => {
+	return cards.map(({ card: selector, token, hue: hueToken, measured }) => {
 		const card = document.querySelector(selector);
 		if (!card) return { selector, missing: true };
+		const hue = hueToken
+			? getComputedStyle(document.documentElement).getPropertyValue(hueToken).trim()
+			: null;
+		const edge = getComputedStyle(card).borderTopColor;
 		const expected = tokenColour(card, token);
 		const painted = (element) => ({
 			id: element.id || element.className,
@@ -119,7 +153,7 @@ function readCards(cards) {
 					ratio: ratio(pixel(getComputedStyle(element).color), ground)
 				});
 		}
-		return { selector, expected, marks, values, contrasts };
+		return { selector, expected, marks, values, contrasts, hue, edge };
 	});
 }
 
@@ -133,6 +167,7 @@ async function main() {
 	});
 	const failures = [];
 	let checked = 0;
+	let vivid = 0;
 	try {
 		for (const scheme of SCHEMES)
 			for (const variant of VARIANTS) {
@@ -180,6 +215,36 @@ async function main() {
 							);
 					}
 					if (variant.name !== 'default') continue;
+					if (scheme === 'dark' && card.hue !== null) {
+						vivid++;
+						const triple = /^(\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})$/.exec(card.hue);
+						if (!triple) {
+							failures.push(
+								`${where}: ${card.selector} has no « r, g, b » hue token: "${card.hue}"`
+							);
+							continue;
+						}
+						const hue = triple.slice(1).map(Number);
+						const { saturation, lightness } = hsl(hue);
+						if (saturation < VIVID_HUE.minSaturation || lightness > VIVID_HUE.maxLightness)
+							failures.push(
+								`${where}: ${card.selector} hue ${hue} is washed out ` +
+									`(saturation ${saturation.toFixed(2)}, lightness ${lightness.toFixed(2)})`
+							);
+						const edge = channels(card.edge);
+						if (edge.rgb.join() !== hue.join() || edge.alpha < VIVID_EDGE_MIN_ALPHA)
+							failures.push(
+								`${where}: ${card.selector} edge ${card.edge} is not its hue ${hue} at 60 %+`
+							);
+						for (const value of card.values) {
+							const headline = hsl(channels(value.colour).rgb).lightness;
+							if (headline > VIVID_HEADLINE_MAX_LIGHTNESS)
+								failures.push(
+									`${where}: ${card.selector} ${value.id} ${value.colour} is a pastel ` +
+										`(lightness ${headline.toFixed(2)})`
+								);
+						}
+					}
 					for (const { id, ratio } of card.contrasts)
 						if (ratio < LARGE_TEXT_ENHANCED)
 							failures.push(
@@ -195,6 +260,7 @@ async function main() {
 	}
 	assert.deepEqual(failures, [], 'Each card mark and value wears its card colour');
 	assert.ok(checked > 100, 'Too few marks and values were read: ' + checked);
+	assert.equal(vivid, 3, 'The three dark main cards were not all checked for vividness');
 	console.log(
 		`Typing metrics card colours: ${checked} marks and values in their card's colour, ` +
 			'PASS in Chromium (light and dark, colour-blind and high contrast).'
