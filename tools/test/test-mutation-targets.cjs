@@ -45,7 +45,10 @@
  * 12. Metrics rebuild banner: pins the remaining-time wording, the percentage and
  *    the partial notice, then runs the real script against a page fixture so the
  *    one status region it paints, its rule set and its locale reword are reached.
- * 13. Stryker configuration: this harness is the one command the config runs, so
+ * 13. Program parameters: pins the payload both hosts serialise field by field,
+ *    then replays the version, syntax, argument and duplicate-field rules, so
+ *    every branch of the shared parser is reachable from a payload a host sends.
+ * 14. Stryker configuration: this harness is the one command the config runs, so
  *    it also proves every target the config mutates is one it exercises, that no
  *    target is listed twice or negated by accident, and that a surviving mutant
  *    always breaks the run.
@@ -61,7 +64,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-// Every source this harness exercises, so section 20 can prove each target the
+// Every source this harness exercises, so section 22 can prove each target the
 // Stryker config mutates is one that is actually run from here.
 const LOADED_SOURCES = new Set();
 
@@ -3891,6 +3894,308 @@ suite('19/ Metrics Calendar Day Identity', () => {
 
 // ============================================
 // ============================================
+// ======= 20/ Program Parameter Page Port =======
+// ============================================
+// ============================================
+
+suite('20/ Program Parameter Page Port', () => {
+	const page = load_plain_script(sharedRel('ui/program_parameter.js'));
+	const Parameter = page.ProgramParameter;
+	/** The payload both hosts write, from the values it carries. */
+	const raw_of = (executable, args = []) =>
+		JSON.stringify({ version: 1, executable, arguments: args });
+	/** The same payload fields, spelled in the order the tests want. */
+	const with_fields = (fields) => JSON.stringify(fields);
+	/** Copies a value out of the sandbox realm so strict equality compares shapes. */
+	const plain = (value) => JSON.parse(JSON.stringify(value));
+
+	test('publishes the parser and the encoder, and nothing else', () => {
+		assert.deepEqual(Object.keys(Parameter), ['parse', 'encode']);
+	});
+
+	test('reads the payload both hosts write', () => {
+		assert.deepEqual(plain(Parameter.parse(raw_of('/bin/x', ['--flag', 'a b']), 'posix')), {
+			executable: '/bin/x',
+			arguments: ['--flag', 'a b']
+		});
+		assert.deepEqual(
+			plain(Parameter.parse(raw_of('C:\\Program Files\\x.exe', ['-q']), 'windows')),
+			{
+				executable: 'C:\\Program Files\\x.exe',
+				arguments: ['-q']
+			}
+		);
+		// A program without arguments is a parameter like any other.
+		assert.deepEqual(plain(Parameter.parse(raw_of('/bin/x'), 'posix')), {
+			executable: '/bin/x',
+			arguments: []
+		});
+	});
+
+	test('refuses a payload whose text is not JSON', () => {
+		for (const raw of [
+			'',
+			'{',
+			'not json',
+			'{"version":1,"executable":"/bin/x","arguments":[]',
+			undefined,
+			null,
+			0,
+			[]
+		])
+			assert.equal(Parameter.parse(raw, 'posix'), null, JSON.stringify(raw));
+	});
+
+	test('requires exactly the three fields a parameter has', () => {
+		for (const raw of [
+			with_fields({ executable: '/bin/x', arguments: [] }),
+			with_fields({ version: 1, arguments: [] }),
+			with_fields({ version: 1, executable: '/bin/x' }),
+			with_fields({ version: 1, executable: '/bin/x', arguments: [], comment: 'x' }),
+			with_fields({ version: 1, executable: '/bin/x', arguments: [], extra: null }),
+			'null',
+			'[]',
+			'[1,2,3]',
+			'"abc"',
+			'0',
+			'true'
+		])
+			assert.equal(Parameter.parse(raw, 'posix'), null, raw);
+	});
+
+	test('accepts only the version this page writes', () => {
+		for (const version of [2, 0, '1', null, true, [1], { one: 1 }])
+			assert.equal(
+				Parameter.parse(
+					raw_of('/bin/x').replace('"version":1', `"version":${JSON.stringify(version)}`),
+					'posix'
+				),
+				null,
+				JSON.stringify(version)
+			);
+	});
+
+	test('reads the executable in the syntax the host names', () => {
+		const windows = [
+			'C:\\Program Files\\x.exe',
+			'c:/bin/x',
+			'Z:\\x',
+			// A UNC path names its server, its share and then the program.
+			'\\\\server\\share\\x.exe',
+			// A device-path marker further in the path is part of the file name.
+			'C:\\x\\\\?\\y'
+		];
+		for (const executable of windows)
+			assert.deepEqual(plain(Parameter.parse(raw_of(executable), 'windows')), {
+				executable,
+				arguments: []
+			});
+		// The same text is not a posix path, and a posix path is not a drive.
+		for (const executable of windows)
+			assert.equal(Parameter.parse(raw_of(executable), 'posix'), null, executable);
+		const posix = ['/bin/x', '/', '/a b/c', '/usr/local/bin/tool.sh'];
+		for (const executable of posix)
+			assert.deepEqual(plain(Parameter.parse(raw_of(executable), 'posix')), {
+				executable,
+				arguments: []
+			});
+		for (const executable of posix)
+			assert.equal(Parameter.parse(raw_of(executable), 'windows'), null, executable);
+	});
+
+	test('refuses an executable the host syntax does not name', () => {
+		for (const executable of [
+			'',
+			'x',
+			'bin/x',
+			'\\bin\\x',
+			// A drive letter has to be the first character and be followed by a
+			// separator; anything before it is not part of the path.
+			'1:/x',
+			'x C:/y',
+			'C:x',
+			// A device path is not a program this page may run.
+			'\\\\?\\C:\\x',
+			'\\\\?\\a\\b\\c',
+			// A UNC path needs its share and the program inside it.
+			'\\\\server\\share',
+			'x\\\\server\\share\\y',
+			'/bin/x'
+		])
+			assert.equal(Parameter.parse(raw_of(executable), 'windows'), null, executable);
+	});
+
+	test('refuses a syntax the host table does not name', () => {
+		for (const syntax of [
+			'toString',
+			'constructor',
+			'hasOwnProperty',
+			'Windows',
+			'POSIX',
+			'__proto__',
+			'',
+			undefined,
+			null,
+			1
+		])
+			assert.equal(Parameter.parse(raw_of('/bin/x'), syntax), null, String(syntax));
+	});
+
+	test('refuses an executable the page cannot carry', () => {
+		for (const executable of [
+			'/bin/x\u0000y',
+			'\ud800',
+			'/bin/\ud800x',
+			'/bin/x\udc00',
+			'/bin/x\udfff'
+		])
+			assert.equal(Parameter.parse(raw_of(executable), 'posix'), null, JSON.stringify(executable));
+	});
+
+	test('refuses an argument the page cannot carry', () => {
+		for (const args of [
+			[1],
+			[null],
+			[true],
+			[{}],
+			[['a']],
+			['a', 1],
+			['a', '/bin/x\u0000'],
+			['\ud800'],
+			['a\udc00b'],
+			['\udfff']
+		])
+			assert.equal(Parameter.parse(raw_of('/bin/x', args), 'posix'), null, JSON.stringify(args));
+		// The arguments field is a list of strings, never one string.
+		assert.equal(Parameter.parse(raw_of('/bin/x', 'abc'), 'posix'), null);
+	});
+
+	test('carries a character written as a surrogate pair', () => {
+		const emoji = '/bin/\u{1f600}';
+		assert.deepEqual(
+			plain(Parameter.parse(raw_of(emoji, ['\u{1f600}', '\ud800\udc00', '\udbff\udfff']), 'posix')),
+			{
+				executable: emoji,
+				arguments: ['\u{1f600}', '\ud800\udc00', '\udbff\udfff']
+			}
+		);
+		// Each half alone is not a character this page carries, and a lead half
+		// is only followed by a trail half, never by a character above one.
+		for (const half of [
+			'\ud800',
+			'\udc00',
+			'\udbff',
+			'\udfff',
+			'\ud800\ud800',
+			'\udc00\udc00',
+			'\ud800\ue000',
+			'\udbff\uffff'
+		])
+			assert.equal(Parameter.parse(raw_of('/bin/x', [half]), 'posix'), null, JSON.stringify(half));
+	});
+
+	test('carries a character outside every surrogate range', () => {
+		const executable = '/bin/\ue000\uffff';
+		assert.deepEqual(plain(Parameter.parse(raw_of(executable, ['\ue000', '\uffff']), 'posix')), {
+			executable,
+			arguments: ['\ue000', '\uffff']
+		});
+	});
+
+	test('reads a value holding a quote before a colon', () => {
+		// The quote is escaped inside the string; the colon after it belongs to
+		// the value, never to a field name.
+		const executable = '/bin/a":b';
+		assert.deepEqual(plain(Parameter.parse(raw_of(executable, ['x":y']), 'posix')), {
+			executable,
+			arguments: ['x":y']
+		});
+	});
+
+	test('refuses a payload that names a field twice', () => {
+		const duplicated = (field, value) =>
+			`{"version":1,"executable":"/bin/x","arguments":[],${field}:${value}}`;
+		assert.equal(Parameter.parse(duplicated('"executable"', '"/bin/x"'), 'posix'), null);
+		assert.equal(Parameter.parse(duplicated('"version"', '1'), 'posix'), null);
+		assert.equal(Parameter.parse(duplicated('"arguments"', '[]'), 'posix'), null);
+		// An escaped key is the same field as its plain spelling.
+		assert.equal(Parameter.parse(duplicated('"\\u0065xecutable"', '"/bin/x"'), 'posix'), null);
+		// The fields before the array are checked too, not only the ones after it.
+		assert.equal(
+			Parameter.parse(
+				'{"version":1,"executable":"/bin/x","executable":"/bin/x","arguments":[]}',
+				'posix'
+			),
+			null
+		);
+		// A repeated value is not a repeated field: both hosts may pass the same
+		// text as the executable and as an argument.
+		assert.deepEqual(plain(Parameter.parse(raw_of('/bin/x', ['/bin/x', '/bin/x']), 'posix')), {
+			executable: '/bin/x',
+			arguments: ['/bin/x', '/bin/x']
+		});
+	});
+
+	test('reads a field name written with spaces before its colon', () => {
+		const spaced = '{ "version" : 1, "executable"\t: "/bin/x", "arguments"\n: [ "a" ] }';
+		assert.deepEqual(plain(Parameter.parse(spaced, 'posix')), {
+			executable: '/bin/x',
+			arguments: ['a']
+		});
+		// The spaces are part of the field, not of the text that follows it: a
+		// repeated field is still repeated.
+		assert.equal(
+			Parameter.parse('{"version" :1,"executable":"/bin/x","arguments":[],"version" :1}', 'posix'),
+			null
+		);
+	});
+
+	test('refuses a payload whose string never closes', () => {
+		assert.equal(Parameter.parse('{"version":1,"executable":"/bin/x', 'posix'), null);
+		// An escaped quote is part of the string, so the last backslash still
+		// leaves it open.
+		assert.equal(Parameter.parse('{"version":1,"executable":"/bin/x\\', 'posix'), null);
+	});
+
+	test('encodes a parameter the page reads back', () => {
+		const encoded = Parameter.encode('/bin/x', ['--flag', 'a b'], 'posix');
+		assert.equal(encoded, '{"version":1,"executable":"/bin/x","arguments":["--flag","a b"]}');
+		assert.deepEqual(plain(Parameter.parse(encoded, 'posix')), {
+			executable: '/bin/x',
+			arguments: ['--flag', 'a b']
+		});
+		assert.deepEqual(plain(Parameter.parse(Parameter.encode('C:\\x', [], 'windows'), 'windows')), {
+			executable: 'C:\\x',
+			arguments: []
+		});
+	});
+
+	test('refuses to encode a parameter the page would not read', () => {
+		for (const [executable, args, syntax] of [
+			['bin/x', [], 'posix'],
+			['', [], 'posix'],
+			['/bin/x', [1], 'posix'],
+			['/bin/x', 'abc', 'posix'],
+			['/bin/x\u0000', [], 'posix'],
+			['/bin/x', [], 'toString']
+		])
+			assert.equal(
+				Parameter.encode(executable, args, syntax),
+				null,
+				JSON.stringify([executable, syntax])
+			);
+	});
+
+	test('answers null when the value cannot be serialised', () => {
+		assert.equal(Parameter.encode('/bin/x', [1n], 'posix'), null);
+		const circular = {};
+		circular.self = circular;
+		assert.equal(Parameter.encode('/bin/x', [circular], 'posix'), null);
+	});
+});
+
+// ============================================
+// ============================================
 // ======= 21/ Metrics Rebuild Banner =======
 // ============================================
 // ============================================
@@ -4267,7 +4572,8 @@ suite('22/ Stryker Configuration', () => {
 		'static/ergopti_plus/_shared/ui/key_shape.js',
 		'static/ergopti_plus/_shared/ui/metrics_chart_values.js',
 		'static/ergopti_plus/_shared/ui/metrics_calendar.js',
-		'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js'
+		'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js',
+		'static/ergopti_plus/_shared/ui/program_parameter.js'
 	];
 
 	test('runs this harness as its only test command', () => {
