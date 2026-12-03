@@ -60,6 +60,9 @@ const config = {
 		// The day identity both metrics dashboards load: the date keys they store
 		// and read, the day and month arithmetic, and the hour window they chart.
 		'static/ergopti_plus/_shared/ui/metrics_calendar.js',
+		// The rebuild banner both dashboards load: the host's percentage and
+		// remaining time, the partial-data notice and the status region it paints.
+		'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js',
 		'!**/node_modules/**'
 	],
 

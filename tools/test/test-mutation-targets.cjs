@@ -42,7 +42,10 @@
  * 11. Metrics calendar day identity: pins the recorded date keys, every format
  *    the dashboards parse, the day and month shifts, and the hour window both
  *    metrics pages chart, including the rollback only a stopped clock makes.
- * 12. Stryker configuration: this harness is the one command the config runs, so
+ * 12. Metrics rebuild banner: pins the remaining-time wording, the percentage and
+ *    the partial notice, then runs the real script against a page fixture so the
+ *    one status region it paints, its rule set and its locale reword are reached.
+ * 13. Stryker configuration: this harness is the one command the config runs, so
  *    it also proves every target the config mutates is one it exercises, that no
  *    target is listed twice or negated by accident, and that a surviving mutant
  *    always breaks the run.
@@ -3886,13 +3889,369 @@ suite('19/ Metrics Calendar Day Identity', () => {
 	});
 });
 
+// ============================================
+// ============================================
+// ======= 21/ Metrics Rebuild Banner =======
+// ============================================
+// ============================================
+
+suite('21/ Metrics Rebuild Banner', () => {
+	const source = path.resolve(__dirname, '../..', sharedRel('ui/metrics_rebuild_banner.js'));
+	const strings = {
+		'ui_metrics_rebuild.progress': 'Rebuilding {percent}% — {remaining}',
+		'ui_metrics_rebuild.eta': 'about {eta} still to go',
+		'ui_metrics_rebuild.eta_unknown': 'remaining time unknown',
+		'ui_metrics_rebuild.finalizing': 'Finishing the rebuild…',
+		'ui_metrics_rebuild.failed': 'The rebuild stopped',
+		'ui_metrics_rebuild.partial': 'Only the days since {date} are rebuilt'
+	};
+	const french = {
+		'ui_metrics_rebuild.progress': 'Reconstruction {percent}% — {remaining}',
+		'ui_metrics_rebuild.eta': 'environ {eta}',
+		'ui_metrics_rebuild.eta_unknown': 'durée inconnue',
+		'ui_metrics_rebuild.partial': 'Seuls les jours depuis le {date} sont réécrits'
+	};
+	// The banner's whole rule set, with the colour the page tokens supply for its bar.
+	const style_text =
+		'#metrics_rebuild_banner{position:sticky;top:0;z-index:50;padding:8px 14px;font-size:13px;' +
+		'background:rgba(127,127,127,0.14);border-bottom:1px solid rgba(127,127,127,0.3);display:none}' +
+		'#metrics_rebuild_banner.failed{background:rgba(220,53,69,0.16);border-color:rgba(220,53,69,0.5)}' +
+		'#metrics_rebuild_banner p{margin:0}' +
+		'#metrics_rebuild_banner .track{appearance:none;border:0;display:block;width:100%;height:6px;' +
+		'border-radius:3px;background:rgba(127,127,127,0.25);margin-top:6px;overflow:hidden}' +
+		'#metrics_rebuild_banner .track::-webkit-progress-bar{background:rgba(127,127,127,0.25);' +
+		'border-radius:3px}' +
+		'#metrics_rebuild_banner .track::-webkit-progress-value{transition:width .4s ease;background:' +
+		'#3b82f6}' +
+		'#metrics_rebuild_banner .notice{margin-top:4px;opacity:.8}';
+	/** Copies a value out of the sandbox realm so strict equality compares shapes. */
+	const plain = (value) => JSON.parse(JSON.stringify(value));
+
+	/** A page node carrying the members the banner touches. */
+	const node = (tag) => {
+		const classes = new Set();
+		return {
+			tag,
+			children: [],
+			style: {},
+			textContent: '',
+			attributes: {},
+			classList: {
+				toggle(name, on) {
+					if (on) classes.add(name);
+					else classes.delete(name);
+				},
+				contains: (name) => classes.has(name)
+			},
+			setAttribute(name, value) {
+				this.attributes[name] = value;
+			},
+			appendChild(child) {
+				this.children.push(child);
+			}
+		};
+	};
+
+	/** A page whose body and head record what the banner appends to them. */
+	const make_page = () => {
+		const listeners = [];
+		const body = node('body');
+		body.insertBefore = function (child) {
+			this.children.unshift(child);
+		};
+		const head = node('head');
+		const document = {
+			head,
+			body,
+			createElement: node,
+			addEventListener(name, callback) {
+				listeners.push({ name, callback });
+			}
+		};
+		return {
+			document,
+			body,
+			head,
+			window: null,
+			tokens: [],
+			/** What i18n.js does once the host's strings arrive. */
+			apply(locale_strings, locale) {
+				this.window._i18n_strings = locale_strings;
+				this.window._i18n_locale = locale;
+				for (const listener of listeners) if (listener.name === 'i18n:applied') listener.callback();
+			}
+		};
+	};
+
+	/** Loads the banner on a page fixture, or headless when there is no page. */
+	const load = (page) => {
+		const sandbox = { console, process };
+		sandbox.ThemeTokens = {
+			color(token) {
+				if (page) page.tokens.push(token);
+				return '#3b82f6';
+			}
+		};
+		if (page) sandbox.document = page.document;
+		sandbox.window = sandbox;
+		vm.createContext(sandbox);
+		vm.runInContext(source_text(source), sandbox, { filename: source });
+		if (page) page.window = sandbox;
+		return sandbox;
+	};
+
+	test('serves its pure core without a page', () => {
+		const api = load(null).metrics_rebuild;
+		assert.equal(typeof api.describe_progress, 'function');
+		assert.equal(typeof api.describe_partial, 'function');
+		assert.equal(typeof api.format_eta, 'function');
+		// No page to draw on, so no banner entry points either.
+		assert.equal(api.show_progress, undefined);
+		assert.equal(api.mark_snapshot, undefined);
+		// A page that cannot create nodes has no banner either.
+		assert.equal(load({ document: {} }).metrics_rebuild.show_progress, undefined);
+	});
+
+	test('writes the remaining time as m:ss or h:mm:ss', () => {
+		const api = load(null).metrics_rebuild;
+		assert.equal(api.format_eta(0), '0:00');
+		assert.equal(api.format_eta(5), '0:05');
+		assert.equal(api.format_eta(59), '0:59');
+		assert.equal(api.format_eta(59.6), '1:00');
+		assert.equal(api.format_eta(60), '1:00');
+		assert.equal(api.format_eta(600), '10:00');
+		assert.equal(api.format_eta(3599), '59:59');
+		assert.equal(api.format_eta(3600), '1:00:00');
+		assert.equal(api.format_eta(3725), '1:02:05');
+		assert.equal(api.format_eta(86399), '23:59:59');
+		// A clock that ran past its own estimate has no remaining time at all.
+		assert.equal(api.format_eta(-5), '0:00');
+		assert.equal(api.format_eta(-0.4), '0:00');
+	});
+
+	test('describes each host progress state', () => {
+		const api = load(null).metrics_rebuild;
+		assert.deepEqual(
+			plain(api.describe_progress({ state: 'running', percent: 37.9, eta_s: 3725 }, strings)),
+			{
+				visible: true,
+				failed: false,
+				percent: 37,
+				text: 'Rebuilding 37% — about 1:02:05 still to go'
+			}
+		);
+		// The percentage is a whole number between 0 and 100, whatever arrives.
+		for (const [percent, expected] of [
+			[-5, 0],
+			[0, 0],
+			[150, 100],
+			[Infinity, 100],
+			['12.9', 12],
+			[undefined, 0],
+			[null, 0],
+			['x', 0]
+		])
+			assert.equal(
+				api.describe_progress({ state: 'running', percent, eta_s: 1 }, strings).percent,
+				expected,
+				String(percent)
+			);
+		// A remaining time that is not a finite count is said in words.
+		for (const eta_s of [-1, 'soon', Infinity, undefined])
+			assert.equal(
+				api.describe_progress({ state: 'running', percent: 2, eta_s }, strings).text,
+				'Rebuilding 2% — remaining time unknown',
+				String(eta_s)
+			);
+		// Zero is a count, and so is the null a host spells it with.
+		for (const eta_s of [0, null])
+			assert.equal(
+				api.describe_progress({ state: 'running', percent: 2, eta_s }, strings).text,
+				'Rebuilding 2% — about 0:00 still to go',
+				String(eta_s)
+			);
+		assert.deepEqual(plain(api.describe_progress({ state: 'finalizing' }, strings)), {
+			visible: true,
+			failed: false,
+			percent: 100,
+			text: 'Finishing the rebuild…'
+		});
+		assert.deepEqual(plain(api.describe_progress({ state: 'failed' }, strings)), {
+			visible: true,
+			failed: true,
+			percent: null,
+			text: 'The rebuild stopped'
+		});
+		// A rebuild the host has not started, or has finished, has nothing to show.
+		for (const progress of [
+			{ state: 'done' },
+			{ state: 'queued' },
+			{},
+			null,
+			undefined,
+			{ state: null }
+		])
+			assert.deepEqual(
+				plain(api.describe_progress(progress, strings)),
+				{ visible: false, failed: false, percent: null, text: '' },
+				String(progress)
+			);
+		// No locale yet: the raw key stands, and a missing table is no table.
+		assert.equal(
+			api.describe_progress({ state: 'running', percent: 5, eta_s: 10 }, {}).text,
+			'ui_metrics_rebuild.progress'
+		);
+		assert.equal(
+			api.describe_progress({ state: 'running', percent: 5, eta_s: 10 }, null).text,
+			'ui_metrics_rebuild.progress'
+		);
+		assert.equal(api.describe_progress({ state: 'failed' }, {}).text, 'ui_metrics_rebuild.failed');
+	});
+
+	test('labels a snapshot that covers only the most recent days', () => {
+		const api = load(null).metrics_rebuild;
+		assert.equal(
+			api.describe_partial({ oldest: '2026-08-01', newest: '2026-09-22' }, strings, 'en'),
+			'Only the days since August 1, 2026 are rebuilt'
+		);
+		assert.match(
+			api.describe_partial({ oldest: '2026-08-01' }, french, 'fr'),
+			/^Seuls les jours depuis le 1(er)? août 2026 sont réécrits$/
+		);
+		// Whatever is not a complete ISO day is named the way the host wrote it.
+		for (const oldest of ['2026-08-01x', 'x2026-08-01', '2026-8-01', 'yesterday'])
+			assert.equal(
+				api.describe_partial({ oldest }, strings, 'en'),
+				'Only the days since ' + oldest + ' are rebuilt',
+				oldest
+			);
+		// The platform's own locale formats the day when the page has none yet.
+		assert.match(
+			api.describe_partial({ oldest: '2026-08-01' }, strings),
+			/^Only the days since .+ are rebuilt$/
+		);
+		// A locale the platform refuses still shows the day the host recorded.
+		assert.equal(
+			api.describe_partial({ oldest: '2026-08-01' }, strings, 'not a locale'),
+			'Only the days since 2026-08-01 are rebuilt'
+		);
+		// A snapshot without an oldest day is a complete one.
+		for (const partial of [undefined, null, {}, { oldest: '' }, { newest: '2026-09-22' }])
+			assert.equal(api.describe_partial(partial, strings, 'en'), '', String(partial));
+	});
+
+	test('draws one status region and applies each host state to it', () => {
+		const page = make_page();
+		const api = load(page).metrics_rebuild;
+		// Nothing is drawn while the page has no payload, even when a locale lands.
+		assert.equal(page.body.children.length, 0);
+		page.apply(strings, 'en');
+		assert.equal(page.body.children.length, 0);
+		assert.deepEqual(page.tokens, []);
+
+		api.show_progress({ state: 'running', percent: 37, eta_s: 95 });
+		assert.equal(page.body.children.length, 1);
+		const root = page.body.children[0];
+		assert.equal(root.tag, 'section');
+		assert.equal(root.id, 'metrics_rebuild_banner');
+		assert.equal(root.attributes.role, 'status');
+		assert.equal(root.attributes['aria-live'], 'polite');
+		assert.equal(root.style.display, 'block');
+		assert.equal(root.classList.contains('failed'), false);
+		const [label, bar, notice] = root.children;
+		assert.equal(label.tag, 'p');
+		assert.equal(label.id, 'metrics_rebuild_label');
+		assert.equal(label.textContent, 'Rebuilding 37% — about 1:35 still to go');
+		assert.equal(label.style.display, 'block');
+		assert.equal(bar.tag, 'progress');
+		assert.equal(bar.className, 'track');
+		assert.equal(bar.max, 100);
+		assert.equal(bar.attributes['aria-labelledby'], 'metrics_rebuild_label');
+		assert.equal(bar.value, 37);
+		assert.equal(bar.style.display, 'block');
+		assert.equal(notice.tag, 'p');
+		assert.equal(notice.className, 'notice');
+		assert.equal(notice.textContent, '');
+		assert.equal(notice.style.display, 'none');
+		// One style element, carrying the whole rule set and the shared colour.
+		assert.equal(page.head.children.length, 1);
+		assert.equal(page.head.children[0].tag, 'style');
+		assert.equal(page.head.children[0].textContent, style_text);
+		assert.deepEqual(page.tokens, ['hue-3b82f6']);
+
+		// A stalled estimate still shows the percentage, on a bar at its start.
+		api.show_progress({ state: 'running', percent: 0, eta_s: 'soon' });
+		assert.equal(bar.value, 0);
+		assert.equal(bar.style.display, 'block');
+		assert.equal(label.textContent, 'Rebuilding 0% — remaining time unknown');
+
+		// A dead worker keeps the region up, marks it failed and drops the bar.
+		api.show_progress({ state: 'failed' });
+		assert.equal(root.style.display, 'block');
+		assert.equal(root.classList.contains('failed'), true);
+		assert.equal(label.textContent, 'The rebuild stopped');
+		assert.equal(bar.style.display, 'none');
+		assert.equal(bar.value, 0);
+
+		// The last phase is a full bar, and no longer a failure.
+		api.show_progress({ state: 'finalizing' });
+		assert.equal(root.classList.contains('failed'), false);
+		assert.equal(label.textContent, 'Finishing the rebuild…');
+		assert.equal(bar.style.display, 'block');
+		assert.equal(bar.value, 100);
+
+		// A partial snapshot keeps the region up on its own, and the first
+		// complete one clears the notice.
+		api.show_progress({ state: 'done' });
+		assert.equal(root.style.display, 'none');
+		assert.equal(label.textContent, '');
+		assert.equal(label.style.display, 'none');
+		assert.equal(bar.style.display, 'none');
+		api.mark_snapshot({ _partial: { oldest: '2026-08-01' } });
+		assert.equal(root.style.display, 'block');
+		assert.equal(notice.textContent, 'Only the days since August 1, 2026 are rebuilt');
+		assert.equal(notice.style.display, 'block');
+		api.mark_snapshot({});
+		assert.equal(notice.textContent, '');
+		assert.equal(notice.style.display, 'none');
+		assert.equal(root.style.display, 'none');
+		api.mark_snapshot({ _partial: { oldest: '2026-08-01' } });
+		api.mark_snapshot(null);
+		assert.equal(root.style.display, 'none');
+
+		// One region and one style for the whole session.
+		assert.equal(page.body.children.length, 1);
+		assert.equal(page.head.children.length, 1);
+	});
+
+	test('rewords the banner when a locale lands after the payloads', () => {
+		const page = make_page();
+		const api = load(page).metrics_rebuild;
+		api.show_progress({ state: 'running', percent: 42, eta_s: 3725 });
+		api.mark_snapshot({ _partial: { oldest: '2026-08-01' } });
+		const root = page.body.children[0];
+		const [label, , notice] = root.children;
+		assert.equal(label.textContent, 'ui_metrics_rebuild.progress');
+		assert.equal(notice.textContent, 'ui_metrics_rebuild.partial');
+		page.apply(strings, 'en');
+		assert.equal(label.textContent, 'Rebuilding 42% — about 1:02:05 still to go');
+		assert.equal(notice.textContent, 'Only the days since August 1, 2026 are rebuilt');
+		// A second locale rewrites the same region in its own words and date.
+		page.apply(french, 'fr');
+		assert.equal(label.textContent, 'Reconstruction 42% — environ 1:02:05');
+		assert.match(notice.textContent, /^Seuls les jours depuis le 1(er)? août 2026 sont réécrits$/);
+		assert.equal(page.body.children.length, 1);
+		assert.equal(page.head.children.length, 1);
+	});
+});
+
 // ====================================
 // ====================================
-// ======= 20/ Stryker Configuration =======
+// ======= 22/ Stryker Configuration =======
 // ====================================
 // ====================================
 
-suite('20/ Stryker Configuration', () => {
+suite('22/ Stryker Configuration', () => {
 	const root = path.resolve(__dirname, '../..');
 	const config = load_config('stryker.config.mjs');
 	// Every target, in the order the config lists them: adding or dropping one is a
@@ -3907,7 +4266,8 @@ suite('20/ Stryker Configuration', () => {
 		'static/ergopti_plus/_shared/ui/metrics_freshness.js',
 		'static/ergopti_plus/_shared/ui/key_shape.js',
 		'static/ergopti_plus/_shared/ui/metrics_chart_values.js',
-		'static/ergopti_plus/_shared/ui/metrics_calendar.js'
+		'static/ergopti_plus/_shared/ui/metrics_calendar.js',
+		'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js'
 	];
 
 	test('runs this harness as its only test command', () => {
@@ -3946,7 +4306,7 @@ suite('20/ Stryker Configuration', () => {
 
 // ============================================
 // ============================================
-// ======= 21/ Test Suite Result Summary =======
+// ======= 23/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 
