@@ -243,19 +243,21 @@ helpers.describe("linux incremental swipes (linux-incremental-gestures)", functi
 		local saved = package.loaded[MANAGER]
 		local tmp = os.tmpname()
 		local fh = assert(io.open(tmp, "w"))
-		fh:write("[gestures.modes]\nswipe_3_left = \"x1\"\nswipe_3_up = \"fast\"\n\n[gestures.sensitivities]\nswipe_3_up = 12.0\n")
+		fh:write("[gestures.modes]\nswipe_3_left = \"incremental\"\nswipe_3_up = \"fast\"\n\n[gestures.sensitivities]\nswipe_3_up = 12.0\n")
 		fh:close()
 		local ok, failure = pcall(function()
 			local M = helpers.load_module(MANAGER)
 			M.init({ persist = true, config_path = tmp })
-			helpers.assert_eq(M.get_mode("swipe_3_left"), "x1", "the saved mode")
+			-- Both modes differ from the shipped x1, so only a value read back
+			-- from the file can answer them.
+			helpers.assert_eq(M.get_mode("swipe_3_left"), "incremental", "the saved mode")
 			helpers.assert_eq(M.get_mode("swipe_3_up"), M.DEFAULT_MODES.swipe_3_up, "an invalid mode is left out")
 			helpers.assert_eq(M.get_sensitivity("swipe_3_up"), 12, "the saved step")
-			helpers.assert_true(M.set_mode("swipe_3_right", "x1"))
+			helpers.assert_true(M.set_mode("swipe_3_right", "incremental"))
 			helpers.assert_true(M.set_sensitivity("swipe_3_right", 7))
 			local reread = helpers.load_module(MANAGER)
 			reread.init({ persist = true, config_path = tmp })
-			helpers.assert_eq({ reread.get_mode("swipe_3_right"), reread.get_sensitivity("swipe_3_right") }, { "x1", 7 })
+			helpers.assert_eq({ reread.get_mode("swipe_3_right"), reread.get_sensitivity("swipe_3_right") }, { "incremental", 7 })
 		end)
 		os.remove(tmp)
 		package.loaded[MANAGER] = saved
@@ -266,13 +268,14 @@ helpers.describe("linux incremental swipes (linux-incremental-gestures)", functi
 		local saved = package.loaded[MANAGER]
 		local tmp = os.tmpname()
 		local fh = assert(io.open(tmp, "w"))
-		fh:write("[gestures.modes]\nswipe_3_left = \"X1\"\nswipe_3_up = \"Incremental\"\n")
+		fh:write("[gestures.modes]\nswipe_3_left = \"INCREMENTAL\"\nswipe_3_up = \"Incremental\"\n")
 		fh:close()
 		local ok, failure = pcall(function()
 			local M = helpers.load_module(MANAGER)
 			M.init({ persist = true, config_path = tmp })
-			-- Windows' loader admits a case variant and keeps the manifest spelling.
-			helpers.assert_eq(M.get_mode("swipe_3_left"), "x1")
+			-- Windows' loader admits a case variant and keeps the manifest spelling;
+			-- neither slot ships incremental, so a refused variant cannot pass.
+			helpers.assert_eq(M.get_mode("swipe_3_left"), "incremental")
 			helpers.assert_eq(M.get_mode("swipe_3_up"), "incremental")
 		end)
 		os.remove(tmp)

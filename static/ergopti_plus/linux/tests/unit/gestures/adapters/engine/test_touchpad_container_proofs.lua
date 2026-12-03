@@ -28,9 +28,9 @@
 ---
 --- WHAT THE REPLAYS FOUND (fixed with them):
 --- 1. The incremental tracker read the mode of the unbound direction slot
----    (swipe_3_left, incremental by default) while the axis slot answered, so
----    swipe_3_horiz ran about once per 3.5 mm instead of once; macOS reads the
----    answering slot's mode.
+---    (swipe_3_left, then incremental by default) while the axis slot
+---    answered, so swipe_3_horiz ran about once per 3.5 mm instead of once;
+---    macOS reads the answering slot's mode.
 --- 2. The tracker measured travel from the first live frame, losing what the
 ---    fingers moved while the decoder held their count: a brisk 21 mm swipe
 ---    stepped five times instead of six.
@@ -192,17 +192,30 @@ helpers.describe("touchpad container proofs: TODO To confirm on Linux", function
 	end)
 
 	helpers.it("container-proof-axis-slots: swipe_3_horiz runs on both sides until swipe_3_left is bound", function()
+		-- The unbound direction slots step: the axis slot must still answer in
+		-- its own x1 mode, not theirs (finding 1). Since swipe_3_left and
+		-- swipe_3_right ship x1, only these explicit modes keep that a proof.
 		local axis = replay("touchpad_record_axis_swipes_elan.yml", {
 			max_fingers = 5, units = 30, bindings = { swipe_3_horiz = "enter", swipe_3_left = "none", swipe_3_right = "none" },
+			modes = { swipe_3_left = "incremental", swipe_3_right = "incremental" },
 		})
 		helpers.assert_eq(#axis.gestures, 2)
 		helpers.assert_eq(count(axis.pressed, axis.manager.emit_combo_for("enter")), 2, "left and right each run it once")
 		local both = replay("touchpad_record_axis_swipes_elan.yml", {
 			max_fingers = 5, units = 30, bindings = { swipe_3_horiz = "enter", swipe_3_left = "tab_prev", swipe_3_right = "none" },
+			modes = { swipe_3_left = "incremental" },
 		})
-		-- swipe_3_left keeps its own default mode, incremental: 25 mm at 3.5 mm.
+		-- swipe_3_left answers in its own mode, not the axis slot's x1: set to
+		-- incremental, 25 mm at 3.5 mm steps seven times.
 		helpers.assert_eq(count(both.pressed, both.manager.emit_combo_for("tab_prev")), 7, "the left swipe runs swipe_3_left")
 		helpers.assert_eq(count(both.pressed, both.manager.emit_combo_for("enter")), 1,
 			"the right one still runs the axis slot, once, in the axis slot's own x1 mode")
+		-- Its shipped mode is x1, one tab per swipe (horizontal-tab-swipe-one-tab).
+		local shipped = replay("touchpad_record_axis_swipes_elan.yml", {
+			max_fingers = 5, units = 30, bindings = { swipe_3_horiz = "enter", swipe_3_left = "tab_prev", swipe_3_right = "none" },
+		})
+		helpers.assert_eq(count(shipped.pressed, shipped.manager.emit_combo_for("tab_prev")), 1,
+			"the 25 mm left swipe switches one tab in the shipped x1 mode")
+		helpers.assert_eq(count(shipped.pressed, shipped.manager.emit_combo_for("enter")), 1)
 	end)
 end)
