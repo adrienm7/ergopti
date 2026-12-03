@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_swipe_steps_follow_their_direction/case.toml
+
+[case]
+description = "v25 moves the shipped incremental swipe steps (3.5, and 25 for the three-finger vertical swipes) to their direction family's (25 horizontal and diagonal, 20 vertical); a step the user chose and every mode stay."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 24
+to_version = 25

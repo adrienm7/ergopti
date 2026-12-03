@@ -18,10 +18,10 @@
 ---   its unreachable four- and five-finger slots and warns about a bound one;
 ---   a two-finger scroll with a thumb resting reports two fingers; a brisk
 ---   three-finger tap still reports tap_3.
---- - container-proof-incremental: a three-finger horizontal swipe steps one
----   action per 3.5 mm, a reversal steps back, a vertical one steps one tab
----   per 25 mm, the log names the pad's resolution, and a pad that reports
----   none logs it and fires once.
+--- - container-proof-incremental: a three-finger horizontal swipe set to
+---   3.5 mm steps one action per 3.5 mm, a reversal steps back, a vertical one
+---   steps one tab per 20 mm (its shipped step), the log names the pad's
+---   resolution, and a pad that reports none logs it and fires once.
 --- - container-proof-axis-slots: with only swipe_3_horiz bound a left and a
 ---   right swipe each run it once; binding swipe_3_left too makes the left
 ---   swipe run that one instead.
@@ -106,6 +106,7 @@ local function replay(name, setup)
 		manager.init({ enabled = false, persist = false })
 		for slot, action in pairs(setup.bindings or {}) do helpers.assert_true(manager.set_action(slot, action)) end
 		for slot, mode in pairs(setup.modes or {}) do helpers.assert_true(manager.set_mode(slot, mode)) end
+		for slot, step in pairs(setup.sensitivities or {}) do helpers.assert_true(manager.set_sensitivity(slot, step)) end
 		local real_dispatch = manager.dispatch_gesture
 		manager.dispatch_gesture = function(gesture)
 			result.gestures[#result.gestures + 1] = gesture
@@ -164,25 +165,31 @@ helpers.describe("touchpad container proofs: TODO To confirm on Linux", function
 		helpers.assert_true(logged(result.lines, "AlpsPS/2 ALPS GlidePoint", "up to 3 finger(s)"))
 	end)
 
-	helpers.it("container-proof-incremental: steps per 3.5 mm, back on reversal, a tab per 25 mm, the resolution logged", function()
+	helpers.it("container-proof-incremental: steps per 3.5 mm, back on reversal, a tab per 20 mm, the resolution logged", function()
+		-- Fine word steps make the millimetre conversion visible; the vertical
+		-- tab swipe keeps its shipped step, 20 mm.
 		local result = replay("touchpad_record_incremental_elan.yml", {
 			max_fingers = 5, units = 30,
 			bindings = { swipe_3_right = "word_next", swipe_3_left = "word_prev", swipe_3_down = "tab_next" },
 			modes = { swipe_3_right = "incremental", swipe_3_left = "incremental", swipe_3_down = "incremental" },
+			sensitivities = { swipe_3_right = 3.5, swipe_3_left = 3.5 },
 		})
 		local manager = result.manager
 		helpers.assert_eq(manager.get_sensitivity("swipe_3_right"), 3.5)
-		helpers.assert_eq(manager.get_sensitivity("swipe_3_down"), 25)
-		-- 21 mm right: the first step at 3.5 mm, then one per 3.5 mm.
+		helpers.assert_eq(manager.get_sensitivity("swipe_3_down"), 20, "the shipped vertical step")
+		-- 21 mm right: the first step at the swipe minimum, 1.5 mm, then one per
+		-- 3.5 mm: 1.5, 5, 8.5, 12, 15.5, 19.
 		helpers.assert_eq(count(result.pressed, manager.emit_combo_for("word_next")), 6)
-		-- Back 10.5 mm: rebased 1.75 mm after the last fire, 8.75 mm earn two.
+		-- Back 10.5 mm: rebased half a step (1.75 mm) after the last fire at 19,
+		-- the 6.75 mm left to 10.5 earn two (at 1.5 and 5 from the rebase).
 		helpers.assert_eq(count(result.pressed, manager.emit_combo_for("word_prev")), 2)
-		-- 52 mm down: the first tab at 4 mm, the next at 29, none at 54.
-		helpers.assert_eq(count(result.pressed, manager.emit_combo_for("tab_next")), 2)
+		-- 52 mm down: tabs at 1.5, 21.5 and 41.5, none at 61.5.
+		helpers.assert_eq(count(result.pressed, manager.emit_combo_for("tab_next")), 3)
 		helpers.assert_true(logged(result.lines, "/dev/input/event7: 30 x 30 units per mm"))
 
 		local flat = replay("touchpad_record_incremental_elan.yml", {
 			max_fingers = 5, units = nil,
+			sensitivities = { swipe_3_right = 3.5 },
 			bindings = { swipe_3_right = "word_next", swipe_3_down = "tab_next" },
 			modes = { swipe_3_right = "incremental", swipe_3_down = "incremental" },
 		})
@@ -193,8 +200,8 @@ helpers.describe("touchpad container proofs: TODO To confirm on Linux", function
 
 	helpers.it("container-proof-axis-slots: swipe_3_horiz runs on both sides until swipe_3_left is bound", function()
 		-- The unbound direction slots step: the axis slot must still answer in
-		-- its own x1 mode, not theirs (finding 1). Since swipe_3_left and
-		-- swipe_3_right ship x1, only these explicit modes keep that a proof.
+		-- its own x1 mode, not theirs (finding 1). The explicit modes keep it a
+		-- proof whatever the direction slots ship.
 		local axis = replay("touchpad_record_axis_swipes_elan.yml", {
 			max_fingers = 5, units = 30, bindings = { swipe_3_horiz = "enter", swipe_3_left = "none", swipe_3_right = "none" },
 			modes = { swipe_3_left = "incremental", swipe_3_right = "incremental" },
@@ -203,19 +210,20 @@ helpers.describe("touchpad container proofs: TODO To confirm on Linux", function
 		helpers.assert_eq(count(axis.pressed, axis.manager.emit_combo_for("enter")), 2, "left and right each run it once")
 		local both = replay("touchpad_record_axis_swipes_elan.yml", {
 			max_fingers = 5, units = 30, bindings = { swipe_3_horiz = "enter", swipe_3_left = "tab_prev", swipe_3_right = "none" },
-			modes = { swipe_3_left = "incremental" },
+			modes = { swipe_3_left = "incremental" }, sensitivities = { swipe_3_left = 3.5 },
 		})
 		-- swipe_3_left answers in its own mode, not the axis slot's x1: set to
-		-- incremental, 25 mm at 3.5 mm steps seven times.
+		-- incremental at 3.5 mm, 25 mm steps seven times (1.5, 5 ... 22.5).
 		helpers.assert_eq(count(both.pressed, both.manager.emit_combo_for("tab_prev")), 7, "the left swipe runs swipe_3_left")
 		helpers.assert_eq(count(both.pressed, both.manager.emit_combo_for("enter")), 1,
 			"the right one still runs the axis slot, once, in the axis slot's own x1 mode")
-		-- Its shipped mode is x1, one tab per swipe (horizontal-tab-swipe-one-tab).
+		-- It ships incremental at 25 mm: the 25 mm swipe is one tab, the second
+		-- would need 26.5 (incremental-step-by-direction).
 		local shipped = replay("touchpad_record_axis_swipes_elan.yml", {
 			max_fingers = 5, units = 30, bindings = { swipe_3_horiz = "enter", swipe_3_left = "tab_prev", swipe_3_right = "none" },
 		})
 		helpers.assert_eq(count(shipped.pressed, shipped.manager.emit_combo_for("tab_prev")), 1,
-			"the 25 mm left swipe switches one tab in the shipped x1 mode")
+			"the 25 mm left swipe switches one tab at the shipped step")
 		helpers.assert_eq(count(shipped.pressed, shipped.manager.emit_combo_for("enter")), 1)
 	end)
 end)

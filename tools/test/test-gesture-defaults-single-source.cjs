@@ -24,8 +24,11 @@
  *      own swipe minimum, pair-scroll travel and fallback resolution (GSD-2)
  *      are the shared timings registry's [gestures] keys, and no gesture
  *      source declares one, in millimetres or in device units.
- *   4. A swipe slot recommended to a tab action on any OS ships and
- *      recommends mode x1: one swipe, one tab (maintainer, 2026-12-03).
+ *   4. The three-finger horizontal swipes ship incremental, every swipe
+ *      slot's step is its direction family's (25 mm
+ *      horizontal and diagonal, 20 vertical), the first step is the swipe
+ *      minimum, and the macOS engine keeps no step of its own (maintainer,
+ *      2026-12-03).
  * A hand copy that is found is also compared value by value, so the report
  * names the slots that drifted. The Lua and AHK suites check the built values
  * at runtime.
@@ -78,24 +81,67 @@ const RECOMMENDED_SET = {
 				`${platform} must recommend ${values[index]} for ${slot}, got ${actual.get(slot)} (maintainer, 2026-11-03).`
 			);
 });
-// One swipe switches, opens or closes one tab (maintainer, 2026-12-03): a slot
-// recommended to a tab action on any OS ships and recommends mode x1, since an
-// incremental mode fired one tab per step of travel (horizontal-tab-swipe-one-tab).
-const TAB_ACTION = /^tab_/;
-const tabSlots = new Set();
-for (const platform of ['ahk', 'hs', 'linux'])
-	for (const [slot, action] of manifestDefaults(platform))
-		if (/^swipe_/.test(slot) && TAB_ACTION.test(action || '')) tabSlots.add(slot);
-if (tabSlots.size === 0)
-	errors.push('No swipe slot recommends a tab action; the one-tab-per-swipe pin found nothing.');
+// The three-finger horizontal swipes step through tabs (maintainer,
+// 2026-12-03): they ship incremental, and the mode's own rule keeps a normal
+// swipe to one tab (incremental-step-by-direction).
 const slotModes = manifestEntries('gestures.modes');
-for (const slot of tabSlots) {
+for (const slot of ['swipe_3_left', 'swipe_3_right']) {
 	const mode = slotModes.get(slot);
-	if (!mode || mode.default !== 'x1' || mode.recommended !== 'x1')
+	if (!mode || mode.default !== 'incremental' || mode.recommended !== 'incremental')
 		errors.push(
-			`gestures.modes.${slot} must default to and recommend "x1" (one tab per swipe), got default ${mode && mode.default}, recommended ${mode && mode.recommended}.`
+			`gestures.modes.${slot} must default to and recommend "incremental", got default ${mode && mode.default}, recommended ${mode && mode.recommended}.`
 		);
 }
+// Every swipe slot's step is its direction family's, the values the manifest's
+// gestures.sensitivities header justifies from the trackpad's size, and the
+// first step is the swipe minimum: a short swipe runs one action, a normal one
+// one, a long sweep more (maintainer, 2026-12-03).
+const timingsGestures = parseToml(read('_shared/core/timing/data/constants.toml')).gestures || {};
+const FAMILY_STEP = { horizontal: 25, vertical: 20, diagonal: 25 };
+if (timingsGestures.incremental_first_step_mm !== timingsGestures.swipe_minimum_mm)
+	errors.push(
+		`[gestures] incremental_first_step_mm (${timingsGestures.incremental_first_step_mm}) must equal swipe_minimum_mm (${timingsGestures.swipe_minimum_mm}): the first action fires once the swipe is recognised.`
+	);
+const stepFamily = (slot) => {
+	const direction = slot.replace(/^swipe_\d_/, '');
+	if (['left', 'right', 'horiz'].includes(direction)) return 'horizontal';
+	if (['up', 'down'].includes(direction)) return 'vertical';
+	if (/^(left|right)_(up|down)$/.test(direction)) return 'diagonal';
+	return null;
+};
+const slotSteps = manifestEntries('gestures.sensitivities');
+if (slotSteps.size === 0) errors.push('The manifest declares no gestures.sensitivities entry.');
+for (const [slot, entry] of slotSteps) {
+	const family = stepFamily(slot);
+	if (!family) {
+		errors.push(`gestures.sensitivities.${slot} has no direction family.`);
+		continue;
+	}
+	if (entry.default !== FAMILY_STEP[family] || entry.recommended !== FAMILY_STEP[family])
+		errors.push(
+			`gestures.sensitivities.${slot} must default to and recommend the ${family} step ${FAMILY_STEP[family]}, got default ${entry.default}, recommended ${entry.recommended}.`
+		);
+}
+// No gesture source keeps a step of its own: the macOS engine fell back to a
+// local 3.5 (SCALE_DIV) and its init gave the axis slots DEFAULT_SENSITIVITY.
+const STEP_LITERAL =
+	/\b(SCALE_DIV|DEFAULT_SENSITIVITY|DEFAULT_STEP\w*|FIRST_STEP)\s*(?:=|:=)\s*-?\d/;
+// The menu also marked 3.5 as every slot's default and fell back to it.
+const FORMER_STEP = /(?:^|[^\d.])3\.5(?!\d)/;
+for (const rel of [
+	'macos/gestures/engine/engine.lua',
+	'macos/gestures/engine/init.lua',
+	'macos/gestures/ui/menu/gestures.lua'
+])
+	read(rel)
+		.split('\n')
+		.forEach((line, index) => {
+			const code = line.replace(/--.*$/, '');
+			if (STEP_LITERAL.test(code) || FORMER_STEP.test(code))
+				errors.push(
+					`${rel}:${index + 1} declares a swipe step locally; read the slot's manifest default.`
+				);
+		});
 
 // ==================================================
 // ==================================================

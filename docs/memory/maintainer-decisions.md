@@ -2757,14 +2757,21 @@ desktop (`space_next` / `space_prev` on macOS), up / down = next / previous
 window of the active app; `tap_3` = `left_click_toggle`, `tap_4` =
 `alt_tab_monitor`; on macOS five fingers up / down = `mission_control` /
 `app_expose` (the macOS order), so both overviews survive turning the system's
-four-finger gestures off. Every recommended swipe is one step per swipe
-(mode "x1"): the three-finger horizontal swipes scaled with the distance
-until the maintainer's report of 2026-12-03 (one swipe switched two or three
-tabs, a short one none); config v25 (`migrations.toml`) turns their shipped
-"incremental" into "x1", and `test-gesture-defaults-single-source.cjs` fails
-on a slot recommended to a `tab_*` action whose mode is not "x1". The
-incremental mode stays offered per slot (on Windows through the raw touchpad
-reader since 2026-11-11, see the first entry). Linux
+four-finger gestures off. The three-finger horizontal swipes scale with the
+distance (mode "incremental"; on Windows through the raw touchpad reader since
+2026-11-11, see the first entry), and the four-finger swipes stay one step per
+swipe everywhere. Switching the tab swipes to x1 was refused on 2026-12-03:
+the incremental mode itself is what must behave. Every incremental swipe (two
+to five fingers, every direction) runs its first action at the swipe minimum
+(1.5 mm, `incremental_first_step_mm`), each further one after its direction
+family's step (the manifest's `gestures.sensitivities` defaults: 25 mm
+horizontal and diagonal, 20 vertical, sized on the 13-inch MacBook Air's
+trackpad in that section's header), and reverses only
+after half a step; a normal 10 to 20 mm swipe runs one action, a long sweep
+two to four. Config v25 moves the shipped steps (3.5, and 25 for the
+three-finger vertical swipes) to the family's; the matrices
+`test_incremental_direction_matrix` (macOS, Linux, Windows) and
+`test-gesture-defaults-single-source.cjs` pin it. Linux
 keeps the 2026-10-24 rule for its swipes, which stay "none": the touchpad is
 read without a grab, so the desktop acts on the same swipes (a double action);
 its five-finger swipe stays "none" too (no Mission Control equivalent). macOS

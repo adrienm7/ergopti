@@ -554,9 +554,14 @@ helpers.describe("Gestures: declared sensitivity head and real action-choice own
 				end
 				helpers.assert_eq(rows[3].title, "-")
 				helpers.assert_eq(#rows, 3 + #f.controls.sensitivity_values)
+				-- The slot's own manifest default carries the default caption (25
+				-- mm for a horizontal swipe); the fixture's current step, 3.5, is
+				-- the checked row. They differ, so neither can stand in for the other.
+				local default_step = require("menu.engine.manifest_reader").default_for("gestures.sensitivities.swipe_2_left")
+				helpers.assert_eq(default_step, 25, "the horizontal family's step")
 				for index, value in ipairs(f.controls.sensitivity_values) do
 					local expected = string.format("%.1f", value)
-					if value == 3.5 then expected = expected .. " " .. captions["menu.gestures.default_sensitivity"] end
+					if value == default_step then expected = expected .. " " .. captions["menu.gestures.default_sensitivity"] end
 					helpers.assert_eq(rows[index + 3].title, expected)
 					helpers.assert_eq(rows[index + 3].checked == true, value == 3.5)
 				end

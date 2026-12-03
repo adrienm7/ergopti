@@ -393,9 +393,14 @@ touchpad_rescan_ms = 2000
 # diagonal's minimum as a factor of the swipe's (DIAGONAL_MINIMUM_FACTOR). The
 # shared corpora (_shared/tests/corpus/gestures/incremental_steps.json and
 # direction_vectors.json) pin these to the Lua constants on every driver.
+# The first step equals swipe_minimum_mm: an incremental swipe runs its first
+# action the moment it is recognised, as an x1 swipe does, so a short
+# deliberate swipe is never lost (it waited 3.5 to 4 mm until 2026-12-03).
+# A pair still waits for its own larger minimum, the direction lock, and a
+# reversal needs half the slot's step, so drift back never fires.
 # HS, LX: _shared/gestures/engine/incremental.lua, direction.lua.
 # AHK: gestures/engine/incremental.ahk, direction.ahk.
-incremental_first_step_mm = 4.0
+incremental_first_step_mm = 1.5
 incremental_max_actions_per_frame = 100
 incremental_reverse_floor_mm = 1.0
 swipe_axis_max_degrees = 25

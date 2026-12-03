@@ -11,20 +11,25 @@
 --- Linux decoder converts evdev units with the resolution the device reports.
 ---
 --- FEATURES & RATIONALE:
---- 1. The first action fires once the swipe has travelled FIRST_STEP, each
----    further one after one more step (the slot's sensitivity). A short
----    deliberate swipe still fires once, while a large step keeps a normal
----    swipe to exactly one action. A step smaller than FIRST_STEP fires its
----    first action after one step.
+--- 1. The first action fires once the swipe has travelled FIRST_STEP, the
+---    shared swipe minimum, so it runs the moment the swipe is recognised and
+---    a short deliberate swipe is never lost; each further action needs one
+---    more step (the slot's sensitivity, 20 to 25 mm by default), so a normal
+---    swipe runs one action and only a long sweep runs more. A step smaller
+---    than FIRST_STEP fires its first action after one step.
 --- 2. The count only grows within one swipe: an engine holds the actions it
 ---    fired when the distance shrinks, so drift never takes one back or earns
----    it twice; a real reversal is measured from the last fire.
+---    it twice; a real reversal is measured from the last fire and needs half
+---    a step, so lift-off drift back never fires the opposite action.
 --- ==============================================================================
 
 local M = {}
 
--- Travel before the first action of an incremental swipe.
-M.FIRST_STEP = 4.0
+-- Travel before the first action of an incremental swipe: the shared swipe
+-- minimum of three fingers or more ([gestures] incremental_first_step_mm and
+-- swipe_minimum_mm). It was 4.0, which with the former 3.5 mm default step
+-- made a short swipe run nothing (maintainer, 2026-12-03).
+M.FIRST_STEP = 1.5
 
 -- Bound on the synchronous work of a single touch frame. A normal full swipe
 -- travels about 15 to 45 units, so even at the smallest supported step of 1
@@ -51,13 +56,15 @@ function M.steps(distance, step)
 end
 
 --- Distance a swipe must come back from its last action before it counts as a
---- reversal: half the first step, so lift-off drift neither reverses a swipe
---- nor, through the rebase, fires the opposite action.
+--- reversal: half the step, so lift-off drift neither reverses a swipe nor,
+--- through the rebase, fires the opposite action. Half the first step was
+--- 0.75 mm once the first step became the swipe minimum, and drift of two or
+--- three millimetres back would have run the opposite action.
 --- @param step number Distance per action after the first (the sensitivity).
 --- @param floor number Smallest reversal distance the engine accepts.
 --- @return number distance
 function M.reverse_min(step, floor)
-	return math.max(floor, math.min(M.FIRST_STEP, step) / 2)
+	return math.max(floor, step / 2)
 end
 
 return M

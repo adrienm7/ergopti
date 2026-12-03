@@ -139,12 +139,13 @@ _RTO_StepsWhileMoving() {
 		H.Report(3, A_Index, Now)
 		Now += 8
 	}
-	; 20 mm at 3.5 mm a step: the first at 3.5 mm, then 7, 10.5, 14, 17.5.
+	; 20 mm at 3.5 mm a step: the first at the swipe minimum (1.5 mm), then 5,
+	; 8.5, 12, 15.5, 19.
 	AssertEqual(0, H.dispatched.Length, "steps wait for the action thread")
 	H.Run()
-	AssertEqual(_RTO_Times("swipe_3_right", 5), H.Joined(), "one action per step, in order")
+	AssertEqual(_RTO_Times("swipe_3_right", 6), H.Joined(), "one action per step, in order")
 	H.Lift(Now)
-	AssertEqual(5, H.dispatched.Length, "the lift fires nothing more")
+	AssertEqual(6, H.dispatched.Length, "the lift fires nothing more")
 }
 Test("raw touchpad: an incremental slot steps while the fingers move (raw-touchpad)", _RTO_StepsWhileMoving)
 
@@ -157,11 +158,13 @@ _RTO_ReversalRebases() {
 		Now += 8
 	}
 	H.Run()
-	; Right fires at 4 and 7 mm (3.5, 7); coming back from the last fire (7 mm)
-	; past 1.75 mm rebases at 5 mm, and 3.5 mm more leftward is one left step.
-	AssertEqual("swipe_3_right,swipe_3_right,swipe_3_left", H.Joined(), "the reversal starts fresh")
+	; Right fires at 2, 5 and 9 mm (1.5, 5, 8.5); coming back from the last fire
+	; (9 mm) half a step (1.75 mm) rebases at 7 mm, and the 7 mm back to the
+	; start earn two left steps (at 5 and 2 mm: 1.5 and 5 from the rebase).
+	AssertEqual("swipe_3_right,swipe_3_right,swipe_3_right,swipe_3_left,swipe_3_left", H.Joined(),
+		"the reversal starts fresh")
 }
-Test("raw touchpad: coming back half a first step reverses the swipe (raw-touchpad)", _RTO_ReversalRebases)
+Test("raw touchpad: coming back half a step reverses the swipe (raw-touchpad)", _RTO_ReversalRebases)
 
 _RTO_OnlyIncrementalSlotsStep() {
 	H := _RTO_Harness(_RTO_Modes()).Pad()
@@ -249,8 +252,8 @@ _RTO_SteppedTouchSwallowsItsShortcut() {
 	H.Lift(Now)
 	AssertEqual("swallow", H.owner.ClaimShortcut("swipe_3_left", Now + 100), "a shortcut after the lift")
 	H.Run()
-	; 12 mm: steps at 3.5, 7, 10.5; the shortcut adds none.
-	AssertEqual(_RTO_Times("swipe_3_left", 3), H.Joined(), "exactly the steps, never the shortcut too")
+	; 12 mm: steps at 1.5, 5, 8.5, 12; the shortcut adds none.
+	AssertEqual(_RTO_Times("swipe_3_left", 4), H.Joined(), "exactly the steps, never the shortcut too")
 	AssertEqual("dispatch", H.owner.ClaimShortcut("swipe_3_left", Now + 400), "a later shortcut is a new swipe")
 }
 Test("raw touchpad: a touch that stepped swallows its shortcut, before or after the lift (raw-touchpad)",
@@ -259,8 +262,9 @@ Test("raw touchpad: a touch that stepped swallows its shortcut, before or after 
 _RTO_ShortTouchFiresItsShortcutOnce() {
 	H := _RTO_Harness(_RTO_Modes()).Pad()
 	H.Land(3, 1000)
-	H.Report(3, -1, 1016).Report(3, -2, 1024)
-	; 2 mm is below the first step: the shortcut waits for the touch's end.
+	H.Report(3, -0.5, 1016).Report(3, -1, 1024)
+	; 1 mm is below the first step (the 1.5 mm swipe minimum): the shortcut
+	; waits for the touch's end.
 	AssertEqual("defer", H.owner.ClaimShortcut("swipe_3_left", 1030), "the fingers may still step")
 	H.Lift(1040).Run()
 	AssertEqual("swipe_3_left", H.Joined(), "the shortcut fires once at the end")

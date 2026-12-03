@@ -1,0 +1,17 @@
+# _shared/tests/corpus/config_migrations/shipped_swipe_steps_follow_their_direction/input.toml
+
+[_meta]
+schema_version = 24
+
+[gestures.modes]
+swipe_3_left = "incremental"
+swipe_3_up = "x1"
+
+[gestures.sensitivities]
+swipe_3_left = 3.5
+swipe_3_right = 7.0
+swipe_3_up = 25
+swipe_4_down = 3.5
+swipe_4_up = 25
+swipe_5_right_up = 3.5
+swipe_3_horiz = 3.5

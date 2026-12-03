@@ -744,6 +744,7 @@ InstallSendNoOps()
 #Include unit/modules/updater/test_updater_swap_cleanup.ahk
 #Include unit/gestures/engine/test_emit_actions.ahk
 #Include unit/gestures/engine/test_incremental_rule.ahk
+#Include unit/gestures/engine/test_incremental_direction_matrix.ahk
 #Include unit/modules/shortcuts/test_auto_click_matcher.ahk
 #Include unit/modules/shortcuts/test_text_target.ahk
 #Include unit/modules/shortcuts/test_keep_awake_presets.ahk

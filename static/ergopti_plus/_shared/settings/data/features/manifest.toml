@@ -3589,15 +3589,14 @@ type = "enum"
 enum_values = ["x1", "incremental"]
 description_key = "menu.gestures.modes.swipe_2_right_up"
 
-# --- 3-finger (one step per swipe in every direction: a long swipe switches,
-# opens or closes one tab, a short deliberate one still does; maintainer
-# decisions of 2026-11-04 and 2026-12-03) ---
+# --- 3-finger (horizontal incremental; vertical one step per swipe, so a long
+# swipe opens or closes one tab, decision of 2026-11-04) ---
 [[features.gestures.modes]]
 id = "swipe_3_left"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = "x1"
-recommended = "x1"
+default = "incremental"
+recommended = "incremental"
 family = "setting"
 type = "enum"
 enum_values = ["x1", "incremental"]
@@ -3607,8 +3606,8 @@ description_key = "menu.gestures.modes.swipe_3_left"
 id = "swipe_3_right"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = "x1"
-recommended = "x1"
+default = "incremental"
+recommended = "incremental"
 family = "setting"
 type = "enum"
 enum_values = ["x1", "incremental"]
@@ -3880,25 +3879,35 @@ description_key = "menu.gestures.modes.swipe_5_right_up"
 # ===== 3.6.2 gestures.sensitivities =====
 # ========================================
 
-# Distance per action of an incremental swipe, in millimetres of travel on the
-# pad (the `sd` the macOS gesture log prints; a deliberate three-finger swipe on
-# the built-in trackpad travels about 15 to 45). Linux converts its evdev units
-# with the resolution the touchpad reports, so one value means the same travel
-# there. The first action fires after the shared FIRST_STEP (4,
-# _shared/gestures/engine/incremental.lua) or one step if that is shorter, and each
-# further action after one more step; an x1 slot ignores it.
+# Distance per action of an incremental swipe after the first, in millimetres
+# of travel on the pad (the `sd` the macOS gesture log prints). Linux and
+# Windows convert their touchpad units with the resolution the pad reports, so
+# one value means the same travel on every OS. The first action fires once the
+# swipe is recognised (the shared FIRST_STEP, 1.5,
+# _shared/gestures/engine/incremental.lua), each further one after one more
+# step; an x1 slot ignores it.
 
-# Directions default to 3.5, one action per short stretch (words, spaces),
-# except the three-finger vertical swipe (previous/next tab): with 5 a normal
-# swipe switched two or three tabs (19.84 gave 3 on 2026-10-28), so its step is
-# 25: up to 29 is one tab (a short 4.9 included), 29 to 54 two, 54 and more three.
+# Every slot defaults to its direction family's step, sized on the smallest Mac
+# trackpad, the 13-inch MacBook Air's (about 121 x 80 mm; the Magic Trackpad is
+# about 160 x 115). Fingers side by side span about 40 mm across a horizontal
+# swipe and 15 mm along a vertical one, so the hand's centre travels at most
+# about 80 mm across and 65 mm up or down; a diagonal runs along the larger
+# diagonal of that rectangle, measured on its own axis.
+# - Horizontal 25: actions at 1.5, 26.5, 51.5, 76.5 mm. A normal 10 to 20 mm
+#   swipe runs one, half the pad two, a sweep across it three or four.
+# - Vertical 20: actions at 1.5, 21.5, 41.5, 61.5 mm, the same one to four
+#   over the shorter 65 mm; a normal swipe still stays under 21.5.
+# - Diagonal 25, as horizontal.
+# The former 3.5 everywhere switched two or three tabs per normal swipe and
+# nothing on a short one (maintainer, 2026-12-03);
+# test-gesture-defaults-single-source.cjs pins every slot to its family.
 [[features.gestures.sensitivities]]
 id = "swipe_2_left"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_left"
@@ -3908,8 +3917,8 @@ id = "swipe_2_right"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_right"
@@ -3919,8 +3928,8 @@ id = "swipe_2_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_up"
@@ -3930,8 +3939,8 @@ id = "swipe_2_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_down"
@@ -3941,8 +3950,8 @@ id = "swipe_2_left_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_left_down"
@@ -3952,8 +3961,8 @@ id = "swipe_2_left_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_left_up"
@@ -3963,8 +3972,8 @@ id = "swipe_2_right_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_right_down"
@@ -3974,8 +3983,8 @@ id = "swipe_2_right_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_right_up"
@@ -3984,8 +3993,8 @@ description_key = "menu.gestures.sensitivities.swipe_2_right_up"
 id = "swipe_3_left"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_left"
@@ -3994,8 +4003,8 @@ description_key = "menu.gestures.sensitivities.swipe_3_left"
 id = "swipe_3_right"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_right"
@@ -4004,8 +4013,8 @@ description_key = "menu.gestures.sensitivities.swipe_3_right"
 id = "swipe_3_up"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 25
-recommended = 25
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_up"
@@ -4014,8 +4023,8 @@ description_key = "menu.gestures.sensitivities.swipe_3_up"
 id = "swipe_3_down"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 25
-recommended = 25
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_down"
@@ -4025,8 +4034,8 @@ id = "swipe_3_left_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_left_down"
@@ -4036,8 +4045,8 @@ id = "swipe_3_left_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_left_up"
@@ -4047,8 +4056,8 @@ id = "swipe_3_right_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_right_down"
@@ -4058,8 +4067,8 @@ id = "swipe_3_right_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_right_up"
@@ -4068,8 +4077,8 @@ description_key = "menu.gestures.sensitivities.swipe_3_right_up"
 id = "swipe_4_left"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_left"
@@ -4078,8 +4087,8 @@ description_key = "menu.gestures.sensitivities.swipe_4_left"
 id = "swipe_4_right"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_right"
@@ -4088,8 +4097,8 @@ description_key = "menu.gestures.sensitivities.swipe_4_right"
 id = "swipe_4_up"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_up"
@@ -4098,8 +4107,8 @@ description_key = "menu.gestures.sensitivities.swipe_4_up"
 id = "swipe_4_down"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_down"
@@ -4109,8 +4118,8 @@ id = "swipe_4_left_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_left_down"
@@ -4120,8 +4129,8 @@ id = "swipe_4_left_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_left_up"
@@ -4131,8 +4140,8 @@ id = "swipe_4_right_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_right_down"
@@ -4142,8 +4151,8 @@ id = "swipe_4_right_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_right_up"
@@ -4153,8 +4162,8 @@ id = "swipe_5_left"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_left"
@@ -4164,8 +4173,8 @@ id = "swipe_5_right"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_right"
@@ -4175,8 +4184,8 @@ id = "swipe_5_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_up"
@@ -4186,8 +4195,8 @@ id = "swipe_5_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_down"
@@ -4197,8 +4206,8 @@ id = "swipe_5_left_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_left_down"
@@ -4208,8 +4217,8 @@ id = "swipe_5_left_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_left_up"
@@ -4219,8 +4228,8 @@ id = "swipe_5_right_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_right_down"
@@ -4230,8 +4239,8 @@ id = "swipe_5_right_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_right_up"
@@ -4288,8 +4297,8 @@ id = "swipe_3_horiz"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities"
@@ -4299,8 +4308,8 @@ id = "swipe_4_horiz"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities"
@@ -4310,8 +4319,8 @@ id = "swipe_5_horiz"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities"

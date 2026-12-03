@@ -224,18 +224,22 @@ function M.computeDir(dx, dy, mf)
 	return Direction.axis(dx, dy, min, diag_min)
 end
 
---- The direction a moving swipe locks on. A swipe of three fingers or more in
---- the diagonal sector waits for the diagonal minimum (Direction.decided_axis)
---- instead of locking the dominant straight axis computeDir names there, which
---- dropped a slow diagonal at its end as « not the locked direction ». A pair
---- keeps computeDir: its lock is what makes it a scroll at once.
+--- The direction a moving swipe locks on. A swipe in the diagonal sector waits
+--- for its diagonal minimum (Direction.decided_axis) instead of locking the
+--- dominant straight axis computeDir names there, which dropped a slow
+--- diagonal at its end as « not the locked direction ». A pair waits too, for
+--- its own minimums, as the Linux tracker does: locked on the straight axis it
+--- passed first (3 mm, before the 5 mm diagonal minimum), a pair diagonal
+--- never ran its slot (incremental-step-by-direction). A pair still becomes a
+--- scroll as soon as it travels PAIR_SCROLL_TRAVEL, locked or not.
 --- @param dx number X delta.
 --- @param dy number Y delta.
 --- @param mf number Amount of fingers.
 --- @return string|nil Direction string, nil while undecided.
 function M.lockDir(dx, dy, mf)
-	if mf == 2 then return M.computeDir(dx, dy, mf) end
-	return Direction.decided_axis(dx, dy, M.SWIPE_MIN, M.SWIPE_DIAG_MIN)
+	local minimum = (mf == 2) and M.SWIPE_MIN_2 or M.SWIPE_MIN
+	local diagonal_minimum = (mf == 2) and M.DIAG_MIN_2 or M.SWIPE_DIAG_MIN
+	return Direction.decided_axis(dx, dy, minimum, diagonal_minimum)
 end
 
 return M

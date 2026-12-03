@@ -901,6 +901,7 @@ return {
 	"tests.unit.gestures.engine.engine.test_pump_chain",
 	"tests.unit.gestures.engine.engine.test_axis_slots",
 	"tests.unit.gestures.engine.engine.test_incremental",
+	"tests.unit.gestures.engine.engine.test_incremental_direction_matrix",
 	"tests.unit.gestures.engine.engine.test_close_ack",
 	"tests.unit.gestures.engine.engine.test_click_retirement",
 	"tests.unit.gestures.engine.engine.test_under_load",

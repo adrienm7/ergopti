@@ -10,9 +10,9 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. The first action fires once the swipe has travelled the smaller of
-;    the first step (GestureIncrementalFirstStep) and the slot's step, each further one after
-;    one more step.
-; 2. A reversal needs half the first step, never less than the engine floor,
+;    the first step (GestureIncrementalFirstStep, the swipe minimum) and the
+;    slot's step, each further one after one more step.
+; 2. A reversal needs half the slot's step, never less than the engine floor,
 ;    so lift-off drift neither reverses a swipe nor fires the opposite action.
 ; 3. Fail fast: a non-finite or non-positive input throws, as the shared module
 ;    raises, and an action count that would not be finite is refused.
@@ -82,10 +82,10 @@ GestureIncrementalSteps(Distance, StepSize) {
 }
 
 ; Distance a swipe must come back from its last action before it counts as a
-; reversal: half the first step, never less than the engine's floor.
+; reversal: half the step, never less than the engine's floor.
 ; @param StepSize {Number} Distance per action after the first.
 ; @param FloorMm {Number} Smallest reversal distance the engine accepts.
 ; @returns {Number} The reversal distance.
 GestureIncrementalReverseMin(StepSize, FloorMm) {
-	return Max(FloorMm, Min(GestureIncrementalFirstStep(), StepSize) / 2)
+	return Max(FloorMm, StepSize / 2)
 }
