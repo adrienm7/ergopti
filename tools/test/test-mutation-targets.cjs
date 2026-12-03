@@ -39,6 +39,9 @@
  * 10. Metrics chart values: runs the disclosure plugin against a page fixture
  *    and a Chart.js stub, so the tooltip words, the one disclosure per canvas,
  *    the reading font and spacing, and the markup helper are all reached.
+ * 11. Metrics calendar day identity: pins the recorded date keys, every format
+ *    the dashboards parse, the day and month shifts, and the hour window both
+ *    metrics pages chart, including the rollback only a stopped clock makes.
  * ==============================================================================
  */
 
@@ -3555,7 +3558,303 @@ suite('18/ Metrics Chart Values', () => {
 
 // ============================================
 // ============================================
-// ======= 19/ Test Suite Result Summary =======
+// ======= 19/ Metrics Calendar Day Identity =======
+// ============================================
+// ============================================
+
+suite('19/ Metrics Calendar Day Identity', () => {
+	const source = path.resolve(__dirname, '../..', sharedRel('ui/metrics_calendar.js'));
+	const page = { console, process };
+	vm.createContext(page);
+	vm.runInContext(fs.readFileSync(source, 'utf8'), page, { filename: source });
+
+	/** A recorded Gregorian day, as both dashboards store it. */
+	const day_ordinal = (year, month, date) => page.metricsDayOrdinal(year, month, date);
+	/** That day's date key, or NaN where the page refuses to read one. */
+	const stored_day = (value) => (Number.isNaN(value) ? 'NaN' : page.formatMetricsDateKey(value));
+	/** The day of a local instant: what a local clock reading means at this boundary. */
+	const local_day = (now) => Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+	/** A local instant built field by field, so the host's zone cannot move it. */
+	const instant = (year, month, date, hour, minute, second) =>
+		new Date(year, month, date, hour, minute, second).getTime();
+	/** A clock whose wall-clock reading the test sets: the only way to stop one. */
+	const clock_reading = (at, year, month, date, hour) => ({
+		getTime: () => at,
+		getFullYear: () => year,
+		getMonth: () => month,
+		getDate: () => date,
+		getHours: () => hour
+	});
+	/** Copies a value out of the sandbox realm so strict equality compares shapes. */
+	const plain = (value) => JSON.parse(JSON.stringify(value));
+
+	test('pins the page-wide day and hour lengths', () => {
+		assert.equal(vm.runInContext('METRICS_CALENDAR_YEAR_DAYS', page), 365);
+		assert.equal(vm.runInContext('METRICS_HOUR_MILLISECONDS', page), 3600000);
+		assert.equal(vm.runInContext('METRICS_DAY_MILLISECONDS', page), 86400000);
+	});
+
+	test('names a Gregorian day as a zero-padded date key', () => {
+		assert.equal(day_ordinal(2026, 8, 29), Date.UTC(2026, 8, 29));
+		assert.equal(stored_day(day_ordinal(2026, 8, 29)), '2026-09-29');
+		// Every field is padded to its own width, so a key also sorts as text.
+		assert.equal(stored_day(day_ordinal(2026, 0, 5)), '2026-01-05');
+		assert.equal(stored_day(day_ordinal(42, 0, 1)), '0042-01-01');
+		assert.equal(stored_day(day_ordinal(999, 11, 31)), '0999-12-31');
+		assert.equal(stored_day(day_ordinal(2024, 1, 29)), '2024-02-29');
+		// Out-of-range fields roll over as the Gregorian calendar does: day zero is
+		// the day before the first, month twelve the first of the next year.
+		assert.equal(stored_day(day_ordinal(2026, 0, 0)), '2025-12-31');
+		assert.equal(stored_day(day_ordinal(2026, 12, 1)), '2027-01-01');
+	});
+
+	test('reads every date format the dashboards store', () => {
+		const september = day_ordinal(2026, 8, 29);
+		for (const text of ['2026-09-29', '2026/09/29', '2026-09-29T23:59:59Z', '2026-09-29 08:00:00'])
+			assert.equal(page.parseDateKey(text), september, text);
+		// The French shape is day first, month second.
+		assert.equal(page.parseDateKey('29/09/2026'), september);
+		assert.equal(page.parseDateKey('10/11/2026'), day_ordinal(2026, 10, 10));
+		assert.equal(page.parseDateKey('01/01/2026'), day_ordinal(2026, 0, 1));
+		assert.equal(page.parseDateKey('05/03/2026'), day_ordinal(2026, 2, 5));
+		// A two-digit ISO field is read as a Gregorian day, so a month past
+		// December rolls into the next year rather than becoming NaN.
+		assert.equal(page.parseDateKey('2026-13-45'), day_ordinal(2027, 1, 14));
+	});
+
+	test('reads a numeric stamp as seconds or milliseconds by its digit count', () => {
+		const seconds = 1700000000;
+		const milliseconds = 1700000000000;
+		const seconds_day = stored_day(local_day(new Date(seconds * 1000)));
+		// Ten digits is a Unix instant in seconds, whichever type it arrives as.
+		assert.equal(stored_day(page.parseDateKey(String(seconds))), seconds_day);
+		assert.equal(stored_day(page.parseDateKey(seconds)), seconds_day);
+		assert.notEqual(seconds_day, stored_day(local_day(new Date(seconds))));
+		// Thirteen digits is already milliseconds.
+		assert.equal(
+			stored_day(page.parseDateKey(String(milliseconds))),
+			stored_day(local_day(new Date(milliseconds)))
+		);
+		// Eleven digits is past the seconds range and read as milliseconds; the same
+		// digits read as seconds would land in the year 3501.
+		assert.equal(
+			stored_day(page.parseDateKey('17000000000')),
+			stored_day(local_day(new Date(17000000000)))
+		);
+		assert.notEqual(
+			stored_day(page.parseDateKey('17000000000')),
+			stored_day(local_day(new Date(17000000000 * 1000)))
+		);
+	});
+
+	test('falls back to the platform parser for a dated sentence', () => {
+		const sentence = 'Mon, 29 Sep 2026 02:00:00 GMT';
+		assert.equal(
+			stored_day(page.parseDateKey(sentence)),
+			stored_day(local_day(new Date(Date.parse(sentence))))
+		);
+		// A local midnight parses to its own day; a single-digit ISO field, which
+		// the recorded shape refuses, still reads through the same fallback.
+		assert.equal(page.parseDateKey('September 29, 2026'), day_ordinal(2026, 8, 29));
+		assert.equal(page.parseDateKey('2026-9-29'), day_ordinal(2026, 8, 29));
+	});
+
+	test('refuses a value that is not a day it can read', () => {
+		for (const value of [
+			null,
+			undefined,
+			'',
+			0,
+			false,
+			true,
+			{},
+			[],
+			['2026-09-29'],
+			'garbage',
+			'29/9/2026',
+			'12h30',
+			// A recorded day is a prefix of the text, never a fragment inside it.
+			'x2026-09-29',
+			'x29/09/2026',
+			// The French shape is the whole text, not the start of a longer one.
+			'29/09/2026 12:00'
+		])
+			assert.equal(stored_day(page.parseDateKey(value)), 'NaN', JSON.stringify(value));
+	});
+
+	test('shifts a day by whole days across the month, the leap day and the year', () => {
+		const september = day_ordinal(2026, 8, 29);
+		assert.equal(stored_day(page.shiftMetricsDay(september, 1)), '2026-09-30');
+		assert.equal(stored_day(page.shiftMetricsDay(september, -1)), '2026-09-28');
+		assert.equal(stored_day(page.shiftMetricsDay(september, 0)), '2026-09-29');
+		assert.equal(stored_day(page.shiftMetricsDay(september, 3)), '2026-10-02');
+		assert.equal(stored_day(page.shiftMetricsDay(day_ordinal(2026, 11, 31), 1)), '2027-01-01');
+		assert.equal(stored_day(page.shiftMetricsDay(day_ordinal(2026, 0, 1), -1)), '2025-12-31');
+		// The leap day is a day like any other.
+		assert.equal(stored_day(page.shiftMetricsDay(day_ordinal(2024, 1, 28), 1)), '2024-02-29');
+		assert.equal(stored_day(page.shiftMetricsDay(day_ordinal(2024, 1, 29), 1)), '2024-03-01');
+		// A week is seven day lengths of the same calendar day.
+		assert.equal(
+			page.shiftMetricsDay(september, 7) - september,
+			7 * vm.runInContext('METRICS_DAY_MILLISECONDS', page)
+		);
+	});
+
+	test('moves calendar months and clamps to the target month last day', () => {
+		const september = day_ordinal(2026, 8, 29);
+		assert.equal(stored_day(page.shiftMetricsMonth(september, 0)), '2026-09-29');
+		assert.equal(stored_day(page.shiftMetricsMonth(september, 1)), '2026-10-29');
+		assert.equal(stored_day(page.shiftMetricsMonth(september, -1)), '2026-08-29');
+		assert.equal(stored_day(page.shiftMetricsMonth(september, 12)), '2027-09-29');
+		assert.equal(stored_day(page.shiftMetricsMonth(september, -12)), '2025-09-29');
+		// A day past the target month's length is clamped, never carried over.
+		assert.equal(stored_day(page.shiftMetricsMonth(day_ordinal(2026, 2, 31), -1)), '2026-02-28');
+		assert.equal(stored_day(page.shiftMetricsMonth(day_ordinal(2024, 2, 31), -1)), '2024-02-29');
+		assert.equal(stored_day(page.shiftMetricsMonth(day_ordinal(2026, 2, 31), 1)), '2026-04-30');
+		assert.equal(stored_day(page.shiftMetricsMonth(day_ordinal(2026, 0, 31), -1)), '2025-12-31');
+		assert.equal(stored_day(page.shiftMetricsMonth(day_ordinal(2026, 4, 31), 3)), '2026-08-31');
+		// A day the target month does have stays put, its last one included.
+		assert.equal(stored_day(page.shiftMetricsMonth(day_ordinal(2026, 8, 30), 0)), '2026-09-30');
+		assert.equal(stored_day(page.shiftMetricsMonth(day_ordinal(2026, 0, 31), 0)), '2026-01-31');
+	});
+
+	test('captures the previous and the current local hour as one window', () => {
+		const window = page.createMetricsHourWindow(new Date(2026, 8, 29, 14, 5));
+		assert.deepEqual(plain(window), {
+			start_date: '2026-09-29',
+			start_hour: 13,
+			end_date: '2026-09-29',
+			end_hour: 14
+		});
+		assert.equal(Object.isFrozen(window), true);
+		// The extra hour is the one before the current one, across midnight too.
+		assert.deepEqual(plain(page.createMetricsHourWindow(new Date(2026, 8, 29, 14, 0, 0))), {
+			start_date: '2026-09-29',
+			start_hour: 13,
+			end_date: '2026-09-29',
+			end_hour: 14
+		});
+		assert.deepEqual(plain(page.createMetricsHourWindow(new Date(2026, 8, 29, 0, 0, 0))), {
+			start_date: '2026-09-28',
+			start_hour: 23,
+			end_date: '2026-09-29',
+			end_hour: 0
+		});
+	});
+
+	test('keeps every bucket a clock rollback crossed, and both its endpoints', () => {
+		// The clock reads 23:00 on the 28th one hour after it read 00:00 on the
+		// 29th: the wall clock went backwards across midnight, so the window keeps
+		// the hours it actually elapsed rather than the interval between the two
+		// readings.
+		const backwards = page.createMetricsHourWindow(
+			clock_reading(instant(2026, 8, 29, 1, 0, 0), 2026, 8, 28, 23)
+		);
+		assert.deepEqual(plain(backwards), {
+			start_date: '2026-09-28',
+			start_hour: 23,
+			end_date: '2026-09-29',
+			end_hour: 0,
+			rollback_hours: { '2026-09-29': { 0: true, 1: true } }
+		});
+		// A rollback inside one day keeps the hour it rolled back out of.
+		const same_day = page.createMetricsHourWindow(
+			clock_reading(instant(2026, 8, 29, 10, 0, 0), 2026, 8, 29, 8)
+		);
+		assert.deepEqual(plain(same_day), {
+			start_date: '2026-09-29',
+			start_hour: 8,
+			end_date: '2026-09-29',
+			end_hour: 9,
+			rollback_hours: { '2026-09-29': { 9: true, 10: true } }
+		});
+		// A clock that falls back onto the hour it just read (the hour a summer
+		// time ends) has not gone backwards: both readings are that one hour.
+		const repeated = page.createMetricsHourWindow(
+			clock_reading(instant(2026, 8, 29, 10, 0, 0), 2026, 8, 29, 9)
+		);
+		assert.deepEqual(plain(repeated), {
+			start_date: '2026-09-29',
+			start_hour: 9,
+			end_date: '2026-09-29',
+			end_hour: 9
+		});
+	});
+
+	test('answers whether an hour bucket falls inside a window', () => {
+		const same_day = page.createMetricsHourWindow(new Date(2026, 8, 29, 14, 5));
+		assert.equal(page.metricsHourWindowContains(same_day, '2026-09-29', 13), true);
+		assert.equal(page.metricsHourWindowContains(same_day, '2026-09-29', 14), true);
+		assert.equal(page.metricsHourWindowContains(same_day, '2026-09-29', 12), false);
+		assert.equal(page.metricsHourWindowContains(same_day, '2026-09-29', 15), false);
+		assert.equal(page.metricsHourWindowContains(same_day, '2026-09-28', 13), false);
+		const across = page.createMetricsHourWindow(new Date(2026, 8, 29, 0, 30));
+		assert.equal(page.metricsHourWindowContains(across, '2026-09-28', 23), true);
+		assert.equal(page.metricsHourWindowContains(across, '2026-09-28', 22), false);
+		assert.equal(page.metricsHourWindowContains(across, '2026-09-28', 0), false);
+		assert.equal(page.metricsHourWindowContains(across, '2026-09-29', 0), true);
+		assert.equal(page.metricsHourWindowContains(across, '2026-09-29', 1), false);
+		assert.equal(page.metricsHourWindowContains(across, '2026-09-27', 23), false);
+		assert.equal(page.metricsHourWindowContains(across, '2026-09-30', 0), false);
+		// A rollback window answers only from the buckets it elapsed.
+		const rollback = page.createMetricsHourWindow(
+			clock_reading(instant(2026, 8, 29, 1, 0, 0), 2026, 8, 28, 23)
+		);
+		assert.equal(page.metricsHourWindowContains(rollback, '2026-09-29', 0), true);
+		assert.equal(page.metricsHourWindowContains(rollback, '2026-09-29', 1), true);
+		assert.equal(page.metricsHourWindowContains(rollback, '2026-09-29', 2), false);
+		assert.equal(page.metricsHourWindowContains(rollback, '2026-09-28', 23), false);
+		assert.equal(page.metricsHourWindowContains(rollback, '2026-09-28', 22), false);
+		// Only a bucket the capture recorded is one: a truthy stamp is not.
+		const stamped = (value) => ({ rollback_hours: { '2026-09-29': { 9: value } } });
+		assert.equal(page.metricsHourWindowContains(stamped(1), '2026-09-29', 9), false);
+		assert.equal(page.metricsHourWindowContains(stamped(true), '2026-09-29', 9), true);
+	});
+
+	test('bounds a window from its first minute to its last second', () => {
+		const window = page.metricsHourWindowBounds({
+			start_date: '2026-09-29',
+			start_hour: 5,
+			end_date: '2026-09-29',
+			end_hour: 14
+		});
+		assert.equal(window.start.getTime(), instant(2026, 8, 29, 5, 0, 0));
+		// The window keeps the hour after its last one, to the minute before the next.
+		assert.equal(window.end.getTime(), instant(2026, 8, 29, 15, 59, 59));
+		// Two wall-clock hours of one day are bounded in their natural order,
+		// whichever endpoint the capture called start.
+		const reversed = page.metricsHourWindowBounds({
+			start_date: '2026-09-29',
+			start_hour: 14,
+			end_date: '2026-09-29',
+			end_hour: 13
+		});
+		assert.equal(reversed.start.getTime(), instant(2026, 8, 29, 13, 0, 0));
+		assert.equal(reversed.end.getTime(), instant(2026, 8, 29, 15, 59, 59));
+		// Two days: the first starts at its own hour, the second ends an hour later.
+		const across = page.metricsHourWindowBounds({
+			start_date: '2026-09-28',
+			start_hour: 23,
+			end_date: '2026-09-29',
+			end_hour: 0
+		});
+		assert.equal(across.start.getTime(), instant(2026, 8, 28, 23, 0, 0));
+		assert.equal(across.end.getTime(), instant(2026, 8, 29, 1, 59, 59));
+		// The last hour of the day ends at 23:59:59, never at an hour 24.
+		const last = page.metricsHourWindowBounds({
+			start_date: '2026-09-29',
+			start_hour: 22,
+			end_date: '2026-09-29',
+			end_hour: 23
+		});
+		assert.equal(last.start.getTime(), instant(2026, 8, 29, 22, 0, 0));
+		assert.equal(last.end.getTime(), instant(2026, 8, 29, 23, 59, 59));
+	});
+});
+
+// ============================================
+// ============================================
+// ======= 20/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 
