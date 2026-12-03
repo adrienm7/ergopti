@@ -633,7 +633,8 @@ body {
 }
 
 .fg input[type='text'],
-.fg input[type='number'] {
+.fg input[type='number'],
+.fg select {
 	background: var(--surface);
 	border: 1.5px solid var(--border);
 	border-radius: 7px;
@@ -649,17 +650,55 @@ body {
 }
 
 .fg input[type='text']:focus,
-.fg input[type='number']:focus {
+.fg input[type='number']:focus,
+.fg select:focus {
 	border-color: var(--accent);
 	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
 	.fg input[type='text'],
-	.fg input[type='number'] {
+	.fg input[type='number'],
+	.fg select {
 		background: var(--theme-gray4-dark);
 		border-color: var(--theme-hue-5a5a5c);
 	}
+}
+
+/* The action box groups its fields for assistive technology; the eye reads
+   its legend as a field label, with no frame drawn around it. */
+.fg-action {
+	border: none;
+	margin-inline: 0;
+	min-inline-size: 0;
+	padding: 0;
+}
+
+.fg-action > legend {
+	color: var(--sub);
+	font-size: 11px;
+	font-weight: 500;
+	margin-bottom: 3px;
+	padding: 0;
+}
+
+.fg-action > p {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+
+.fg-action select {
+	flex: 1;
+}
+
+.fg-action label {
+	font-size: 12px;
+}
+
+.fg-action input[type='checkbox'] {
+	accent-color: var(--accent);
 }
 
 /* Priority is a small bounded integer, so keep its field compact rather than
@@ -681,11 +720,15 @@ body {
 	margin-bottom: 13px;
 }
 
+/* The theme centres a checkbox label's content to give it a 44 px target;
+   here the box, its name and its description start at the left edge. */
 .cb-item {
+	align-items: flex-start;
 	cursor: pointer;
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
+	justify-content: flex-start;
 }
 
 .cb-row {
@@ -794,10 +837,13 @@ body {
 /* =================================== */
 /* =================================== */
 
+/* The trigger field and the magic key button read as one control: one
+   height (the 44 px target every button keeps) and one shared border. */
 .trig-row {
-	align-items: center;
+	align-items: stretch;
 	display: flex;
-	gap: 6px;
+	gap: 0;
+	height: var(--theme-target-min);
 }
 
 /* ================================ */
@@ -805,20 +851,22 @@ body {
 /* ================================ */
 
 .trig-editor {
+	align-content: center;
 	background: var(--surface);
 	border: 1.5px solid var(--border);
 	border-radius: 7px;
+	border-end-end-radius: 0;
+	border-start-end-radius: 0;
 	color: var(--text);
 	cursor: text;
 	flex: 1;
 	font-family: inherit;
 	font-size: 13px;
 	line-height: 1.4;
-	max-height: 2.2em;
 	min-width: 0;
 	outline: none;
 	overflow: hidden;
-	padding: 5px 10px;
+	padding: 0 10px;
 	transition:
 		border-color 0.15s,
 		box-shadow 0.15s;
@@ -851,8 +899,11 @@ body {
 	align-items: center;
 	align-self: stretch;
 	background: var(--tag-bg);
-	border: 1px solid var(--border);
+	border: 1.5px solid var(--border);
+	border-end-start-radius: 0;
+	border-inline-start: none;
 	border-radius: 7px;
+	border-start-start-radius: 0;
 	color: var(--text);
 	cursor: pointer;
 	display: flex;
@@ -868,7 +919,13 @@ body {
 		filter 0.1s,
 		border-color 0.15s;
 	white-space: nowrap;
-	width: 32px;
+	width: var(--theme-target-min);
+}
+
+@media (prefers-color-scheme: dark) {
+	.magic-btn {
+		border-color: var(--theme-hue-5a5a5c);
+	}
 }
 
 .magic-btn:hover {
@@ -1087,7 +1144,7 @@ details.cmd-help {
 	background: var(--tag-bg);
 	border-radius: 7px;
 	margin-bottom: 10px;
-	padding: 7px 10px;
+	padding: 0 10px;
 }
 
 details.cmd-help summary {
@@ -1306,7 +1363,7 @@ details.tpl-panel {
 	background: var(--tag-bg);
 	border-radius: 7px;
 	margin-bottom: 10px;
-	padding: 7px 10px;
+	padding: 0 10px;
 }
 
 details.tpl-panel summary {
@@ -1318,7 +1375,7 @@ details.tpl-panel summary {
 	font-weight: 500;
 	gap: 4px;
 	list-style: none;
-	min-height: 44px;
+	min-height: var(--theme-target-min);
 }
 
 details.tpl-panel summary::-webkit-details-marker {
