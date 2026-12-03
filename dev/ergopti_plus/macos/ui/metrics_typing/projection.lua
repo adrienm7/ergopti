@@ -51,6 +51,7 @@ local MAX_RANGE_ENTRIES = 2
 --- Empty n-gram dict, encoded; the shape the frontend expects for no history.
 local EMPTY_NGRAMS_JSON = PacedJson.encode({
 	c = {}, bg = {}, tg = {}, qg = {}, pg = {}, hx = {}, hp = {}, w = {}, sc = {}, sc_bg = {}, w_bg = {}, kc = {},
+	kc_physical = {},
 })
 
 --- Cached manifest days: { through, fingerprint, days = {date→table}, json = {date→string} }.

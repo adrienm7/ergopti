@@ -3589,14 +3589,15 @@ type = "enum"
 enum_values = ["x1", "incremental"]
 description_key = "menu.gestures.modes.swipe_2_right_up"
 
-# --- 3-finger (horizontal incremental; vertical one step per swipe, so a long
-# swipe opens or closes one tab, decision of 2026-11-04) ---
+# --- 3-finger (one step per swipe in every direction: a long swipe switches,
+# opens or closes one tab, a short deliberate one still does; maintainer
+# decisions of 2026-11-04 and 2026-12-03) ---
 [[features.gestures.modes]]
 id = "swipe_3_left"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = "incremental"
-recommended = "incremental"
+default = "x1"
+recommended = "x1"
 family = "setting"
 type = "enum"
 enum_values = ["x1", "incremental"]
@@ -3606,8 +3607,8 @@ description_key = "menu.gestures.modes.swipe_3_left"
 id = "swipe_3_right"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = "incremental"
-recommended = "incremental"
+default = "x1"
+recommended = "x1"
 family = "setting"
 type = "enum"
 enum_values = ["x1", "incremental"]

@@ -1202,19 +1202,13 @@ reason_key = "platform_reason.debug_surface_is_each_drivers_own"
 type = "---"
 id = "---"
 
-# The user-facing rows come first, the same on every driver (maintainer,
-# 2026-11-03): the diagnostics window, then reporting a bug or suggesting a
-# feature from it, then the logs. Every check and probe lives in the one Tests
-# submenu at the bottom, never among these rows. The diagnostics header titles
-# these rows, the logs header the next group.
+# The same groups on every driver, each under its title (maintainer,
+# 2026-12-03): « Retours » (reporting a bug, suggesting a feature), then the
+# logs, then « Diagnostic » last, which holds the diagnostics window, the field
+# report and the one Tests submenu where every check and probe lives.
 [[menu.debug_menu]]
 type = "section_header"
-i18n = "menu.debug.header_diagnostics"
-
-[[menu.debug_menu]]
-type = "command"
-id = "healthcheck"
-i18n = "menu.debug.healthcheck"
+i18n = "menu.debug.header_feedback"
 
 [[menu.debug_menu]]
 type = "command"
@@ -1285,6 +1279,17 @@ i18n = "menu.debug.export_logs"
 [[menu.debug_menu]]
 type = "---"
 id = "---"
+
+# « Diagnostic », the last group: the diagnostics window, then the field report
+# and Tests (maintainer, 2026-12-03).
+[[menu.debug_menu]]
+type = "section_header"
+i18n = "menu.debug.header_diagnostics"
+
+[[menu.debug_menu]]
+type = "command"
+id = "healthcheck"
+i18n = "menu.debug.healthcheck"
 
 # « Run the field report (every test) », just before « Tests » (maintainer
 # decision, 2026-11-24): one click hands the driver's own field run session its

@@ -302,8 +302,9 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 		IsStrict := false
 		Individual := ""
 		if RegExMatch(Line, HS_PREFIX_ENTRY_PATTERN, &Match) {
-			; A template entry is refused by the loader (executor_missing), so it
-			; is never previewed either.
+			; A template entry's text is only known when it runs (its values come
+			; from the clipboard, the date, the browser...), so it has no preview:
+			; the row would show its braces.
 			if HS_EntryLineTemplate(Line)
 				continue
 			Trigger := UnescapeTomlString(Match[1])

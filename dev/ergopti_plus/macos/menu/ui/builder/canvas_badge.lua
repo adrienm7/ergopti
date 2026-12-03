@@ -21,6 +21,15 @@
 ---    about 37 points wider than the image, and a 62-point arrow column had
 ---    been calibrated to make up for that gap (field photo of v1.0.10,
 ---    2026-11-26: the pill stood about 11 points right of the middle).
+--- 5. The Image Is The Widest Row: NSMenu sizes its title column on the widest
+---    row it draws, which this module can only estimate (a row icon, a styled
+---    title in another face, AppKit's own glyph metrics). Whenever the estimate
+---    fell short, the real column was wider than the image and the pill sat
+---    left of the middle by half the gap (v1.1.1, 2026-12-03, after it sat
+---    right on v1.0.10 with the opposite error). The image now exceeds the
+---    widest estimate by a small slack, so it is the row that sets the column:
+---    the column is then the image itself and the pill's place depends only on
+---    the fixed state and arrow columns, never on how the other rows measure.
 --- ==============================================================================
 
 local M = {}
@@ -65,6 +74,16 @@ function M.measure_rows_in(font)
 	row_font = font
 end
 
+--- How much wider than the widest measured row the image is drawn, so that it
+--- and not an underestimated row sets the menu's title column: a share of the
+--- widest row (a face or glyph metric error grows with the text) plus a fixed
+--- part (a row icon and its gap).
+local WIDEST_SLACK = { ratio = 0.06, points = 8 }
+
+--- The slack the image adds to the widest row, for the tests.
+--- @return table slack { ratio, points }
+function M.widest_slack() return WIDEST_SLACK end
+
 -- The pill's padding around its text and the text size, in points.
 local PILL_PAD_X, PILL_PAD_Y, PILL_TEXT_SIZE = 8, 10, 14
 local pending_canvas = nil
@@ -102,17 +121,37 @@ end
 --- @param title any A string or an hs.styledtext.
 --- @return number|nil width
 local function title_width(title)
-	if not ((type(title) == "string" and title ~= "-" and title ~= "") or type(title) == "userdata") then return nil end
+	if type(title) == "userdata" then
+		-- A styled title (a shortcut hint row) is redrawn in the reading face
+		-- last, so its text is measured in the face the rows take, not in the
+		-- font it carries at this point.
+		local ok, text = pcall(function() return title:getString() end)
+		title = ok and text or nil
+	end
+	if not (type(title) == "string" and title ~= "-" and title ~= "") then return nil end
 	local font = row_font or M.menu_font()
 	local ok, size = pcall(hs.drawing.getTextDrawingSize, title, { font = font.name, size = font.size })
 	return ok and type(size) == "table" and type(size.w) == "number" and size.w or nil
 end
 
+-- The gap AppKit leaves between a row icon and its title, in points.
+local ICON_GAP = 4
+
+--- Width of a root row's icon, nil when the row has none or it cannot be sized.
+--- @param image any An hs.image or nil.
+--- @return number|nil width
+local function image_width(image)
+	if type(image) ~= "userdata" then return nil end
+	local ok, size = pcall(function() return image:size() end)
+	return ok and type(size) == "table" and type(size.w) == "number" and size.w or nil
+end
+
 --- Computes the badge image and the pill inside it so the pill sits in the
---- middle of the whole menu. The image starts after the left column and the
---- menu ends the trailing columns after the widest title or image, so the
---- pill's centre in the image is half of (image + trailing - left). The text
---- frame is the pill's own, so the caption is centred inside the pill.
+--- middle of the whole menu. The image starts after the left column and is
+--- the widest row (WIDEST_SLACK over the widest measured one), so the menu ends
+--- the trailing columns after the image and the pill's centre in the image is
+--- half of (image + trailing - left). The text frame is the pill's own, so the
+--- caption is centred inside the pill.
 --- @param widest number Widest root title, as the menu draws it, in points.
 --- @param has_submenu boolean Whether a root row opens a submenu.
 --- @param text_w number Width of the pill's text.
@@ -123,9 +162,10 @@ function M.layout(widest, has_submenu, text_w)
 	local shift = trailing - columns.left
 	local pill_w = math.ceil(text_w + (PILL_PAD_X * 2))
 	local pill_h = PILL_TEXT_SIZE + (PILL_PAD_Y * 2)
-	-- The image never narrows the title column the other rows need, and is wide
-	-- enough to hold the pill at its shifted place when it is the widest row.
-	local canvas_w = math.max(math.ceil(widest), pill_w + math.abs(shift))
+	-- The image sets the title column (WIDEST_SLACK past the widest estimate),
+	-- and is wide enough to hold the pill at its shifted place.
+	local covering = widest > 0 and widest * (1 + WIDEST_SLACK.ratio) + WIDEST_SLACK.points or 0
+	local canvas_w = math.max(math.ceil(covering), pill_w + math.abs(shift))
 	local pill_x = (canvas_w + shift - pill_w) / 2
 	return { canvas_w = canvas_w, pill_w = pill_w, pill_h = pill_h, pill_x = pill_x, text_x = pill_x, text_w = pill_w }
 end
@@ -163,6 +203,9 @@ function M.prepend_to(items, ctx, on_click, drawn_titles)
 		if item.menu ~= nil then has_submenu = true end
 		local drawn = type(drawn_titles) == "table" and drawn_titles[item] or nil
 		local width = title_width(drawn ~= nil and drawn or item.title)
+		-- A row icon stands before its title in the same column.
+		local icon = image_width(item.image)
+		if icon then width = (width or 0) + icon + ICON_GAP end
 		if width and width > widest then widest = width end
 	end
 	local geometry = M.layout(widest, has_submenu, text_w)

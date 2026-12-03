@@ -389,6 +389,7 @@ local function with_chord_fixture(mode, body)
 				local calls = { native = 0, saves = 0, writes = 0, updates = 0, forward_after_write = 0 }
 				local runtime, after_native, reentry = true, nil, nil
 				local facade = { ACTIONS = {}, script_chord_slots = function() return {} end,
+					script_chord_holder = function() return "right_option" end,
 					pause_bindings = function() return true end, resume_bindings = function() return true end }
 				function facade.script_chords_enabled()
 					if failure == "getter_throw" then error("injected getter refusal", 0) end

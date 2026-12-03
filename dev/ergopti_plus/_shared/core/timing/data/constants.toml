@@ -897,7 +897,10 @@ copy_verify_ms = 300
 # Period of the watch that repaints the Tap-Holds menu title's status dot when
 # the remap runtime turns ready, waits or fails after the menu was built. It
 # only reads in-memory state, like the AI title's watch (ai_health_watch_ms).
-# HS: ui/menu/menu_tap_holds.lua (menu/ui/title_status.lua).
+# The tray's shortcut hints follow the same remap state at the same pace: they
+# name the right Option key only while the Karabiner rules are in force.
+# HS: ui/menu/menu_tap_holds.lua, menu/ui/builder/shortcut_hint.lua
+# (menu/ui/title_status.lua).
 title_status_watch_ms = 1000
 
 
@@ -945,7 +948,14 @@ user_code_worker_poll_ms = 25
 # child that reads the browser address is killed at it.
 # HS: hotstrings/engine/template/executor.lua.
 # LX: hotstrings/engine/template/runner.lua.
+# AHK: hotstrings/engine/template/expansion.ahk.
 template_prefetch_deadline_ms = 1500
+
+# Windows: how often a template run asks again, inside that deadline, for a
+# verdict that is not there yet: the secure-field probe of a browser field, a
+# busy UIA worker before reading the address bar, the clipboard history read.
+# AHK: hotstrings/engine/template/expansion.ahk, template/sources.ahk.
+template_prefetch_poll_ms = 15
 
 # Largest hostname or battery capacity file a hotstring output template reads:
 # both are a few bytes, a bigger read is not one.

@@ -18,11 +18,11 @@
 		"offset_amount_max": 100000,
 		"regex_quantifier_max": 1000,
 		"relative_path_max_chars": 120,
-		"workflow_id_max_chars": 64
+		"workflow_id_max_chars": 64,
+		"calc_integer_max": 1000000000000000,
+		"short_name_chars": 3
 	},
-	"pending_executors": {
-		"windows": "executor_pending"
-	},
+	"pending_executors": {},
 	"families": ["text", "time", "generators", "keys", "flow", "filters", "examples"],
 	"variables": [
 		{

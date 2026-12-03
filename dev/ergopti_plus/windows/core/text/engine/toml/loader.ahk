@@ -41,7 +41,7 @@ global _TomlFileSectionCounts := Map()
 ; 6 final_result, 7 is_case_sensitive_strict, 8 priority (built by
 ; HS_EntryPattern, which HS_PREFIX_ENTRY_PATTERN in hotstring_registry.ahk shares).
 ; The pattern recognises `template = true|false` so a template entry is seen as
-; an entry, then refused by HS_EntryApplyAction (never typed with its braces).
+; an entry; HS_EntryApplyAction then admits it (HsTplAdmitEntry) or skips it.
 global _HOTSTRING_ENTRY_PATTERN := HS_EntryPattern(["is_word", "auto_expand",
 	"is_case_sensitive", "final_result", "is_case_sensitive_strict", "priority"])
 
@@ -64,13 +64,6 @@ global _HOTSTRING_SIMPLE_ENTRY_PATTERN :=
 ; be previewed. The two sides were unified on the FILE SET first; this is the
 ; other half, the GRAMMAR, and a shared constant is what stops it drifting again.
 global HS_TOML_SECTION_HEADER_PATTERN := "^\[+([^\[\]]+)\]+$"
-
-; Why a `template = true` entry is not registered on Windows: the template
-; executor is not ported yet (docs/design/hotstring-templates.md, Windows
-; follow-up). The reason is the shared loader vocabulary of
-; hotstrings/engine/template/entry.lua, so every driver says the same word
-; ("executor_missing", typed where it is logged: it is a word of that vocabulary,
-; not a Windows constant).
 
 
 
@@ -160,6 +153,39 @@ HS_EntryLineTemplate(Line) {
 }
 
 /**
+ * Admits a template entry line (HsTplAdmitEntry), read through the typed
+ * document reader so its output and flags are the TOML values.
+ * @param {String} Line The entry line.
+ * @param {Map} Refusal Set to Map(reason, pos, name) when refused.
+ * @returns {Map|Integer} The compiled template, or 0.
+ */
+HS_EntryLineAdmitTemplate(Line, &Refusal := 0) {
+	; A line the typed reader cannot read as a table fails closed, refused like a
+	; flag that is no boolean (HsTplAdmitEntry names the reason; the loader logs it).
+	try {
+		Delimiter := _TOML_AssignmentDelimiter(Line)
+		Value := Delimiter ? _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1))) : 0
+	} catch {
+		Value := 0
+	}
+	if !(Value is Map)
+		return HsTplAdmitEntry("", "", false, &Refusal)
+	Template := ""
+	Output := ""
+	HasAction := false
+	for Key, Member in Value {
+		Lower := StrLower(Key)
+		if (Lower == "template")
+			Template := (Member is TOML_Bool) ? (Member.Value ? 1 : 0) : ""
+		else if (Lower == "output")
+			Output := Member
+		else if (Lower == "action" || Lower == "workflow")
+			HasAction := true
+	}
+	return HsTplAdmitEntry(Output, Template, HasAction, &Refusal)
+}
+
+/**
  * The action fields of an entry line the entry pattern matched, read through
  * the typed document reader so a key spelled inside the output is never one.
  * @param {String} Line The entry line.
@@ -195,9 +221,17 @@ HS_EntryLineAction(Line, &Refusal := "") {
 HS_EntryApplyAction(Line, Options, Where) {
 	Refusal := ""
 	if HS_EntryLineTemplate(Line) {
-		try LoggerWarn("TomlLoader", "Section [{1}]: a template entry is skipped ({2}); it is never typed with its braces.",
-			Where, "executor_missing")
-		return false
+		Compiled := HS_EntryLineAdmitTemplate(Line, &TemplateRefusal)
+		if !IsObject(Compiled) {
+			try LoggerWarn("TomlLoader", "Section [{1}]: a template entry is skipped ({2} at {3}, {4}); it is never typed with its braces.",
+				Where, TemplateRefusal["reason"], TemplateRefusal["pos"], TemplateRefusal["name"] != "" ? TemplateRefusal["name"] : "-")
+			return false
+		}
+		; The template is the output: never parsed as {Key} tokens, never a cascade.
+		Options["Template"] := Compiled
+		Options["OnlyText"] := true
+		Options["FinalResult"] := true
+		return true
 	}
 	try Fields := HS_EntryLineAction(Line, &Refusal)
 	catch as Err

@@ -28,9 +28,10 @@ local function position_of(rows, text)
 	return nil
 end
 
---- Asserts the Debug layout: the user-facing rows in their order before the
---- logs, then one separator, the field report row and the « Tests » submenu
---- closing the menu, which holds every check (in its titled groups) and nothing
+--- Asserts the Debug layout: reporting a bug and suggesting a feature before
+--- the logs, then one separator and the Diagnostics group closing the menu
+--- (2026-12-03): its title, the diagnostics window, the field report row and the
+--- « Tests » submenu, which holds every check (in its titled groups) and nothing
 --- else, and no separator out of place anywhere.
 --- @param helpers table
 --- @param rows table Built Debug rows.
@@ -45,12 +46,15 @@ function M.assert_layout(helpers, rows, captions, state)
 	local suggest = position_of(rows, captions.suggest)
 	local logs = position_of(rows, captions.logs)
 	helpers.assert_true(diagnostics and report and suggest and logs, state .. ": the user-facing rows are drawn")
-	helpers.assert_true(diagnostics < report and report < suggest and suggest < logs,
-		state .. ": diagnostics, report and suggest come first, then the logs")
+	helpers.assert_true(report < suggest and suggest < logs and logs < diagnostics,
+		state .. ": report and suggest come first, then the logs, then the diagnostics")
 	local tests = rows[#rows]
 	helpers.assert_eq(tests.title, captions.tests, state .. ": the Tests submenu closes Debug")
 	helpers.assert_eq(rows[#rows - 1].title, captions.field_report, state .. ": the field report row stands just before Tests")
-	helpers.assert_true(is_separator(rows[#rows - 2]), state .. ": one separator sets the field report and Tests apart")
+	helpers.assert_eq(diagnostics, #rows - 2, state .. ": the diagnostics window opens the last group")
+	helpers.assert_true(rows[#rows - 3].disabled == true and rows[#rows - 3].fn == nil,
+		state .. ": the Diagnostics title heads the last group")
+	helpers.assert_true(is_separator(rows[#rows - 4]), state .. ": one separator sets the Diagnostics group apart")
 	helpers.assert_true(type(tests.menu) == "table" and #tests.menu > 0, state .. ": Tests is never empty")
 	Ai.assert_clean_separators(helpers, tests.menu, state .. " (Tests)")
 	local titles = {}

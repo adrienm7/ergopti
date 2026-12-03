@@ -1,0 +1,1 @@
+var e=new URL(`../assets/ErgoptiPlus.Bw8UB8_x.ahk`,import.meta.url).href;export{e as default};

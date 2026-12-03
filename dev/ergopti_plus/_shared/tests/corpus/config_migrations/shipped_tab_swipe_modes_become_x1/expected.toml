@@ -1,0 +1,14 @@
+# _shared/tests/corpus/config_migrations/shipped_tab_swipe_modes_become_x1/expected.toml
+
+[_meta]
+schema_version = 25
+
+[gestures.modes]
+swipe_3_left = "x1"
+swipe_3_right = "x1"
+swipe_3_up = "x1"
+swipe_5_left = "incremental"
+
+[gestures.sensitivities]
+swipe_3_left = 3.5
+swipe_3_right = 3.5

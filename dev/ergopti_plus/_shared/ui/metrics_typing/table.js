@@ -843,11 +843,8 @@ function render_current_tab() {
 		}
 	}
 
-	// Always refresh the heatmap with current kc data regardless of active tab
-	const kc_data_for_heatmap = app_state.data.kc
-		? Object.entries(app_state.data.kc).map(([key, item]) => ({ key, count: item.count || 0 }))
-		: [];
-	render_kc_heatmap(kc_data_for_heatmap);
+	// Always refresh the heatmap regardless of active tab
+	render_kc_heatmap(physical_heatmap_presses());
 	render_media_keys();
 
 	render_table();
@@ -937,15 +934,44 @@ function readable_key_paint(fill, muted_ink) {
 }
 
 /**
+ * The presses the physical-usage heatmap may show: keys the user actually
+ * pressed, never what a remap sent. On Windows and Linux `kc` is translated
+ * from the hardware scan codes the hook reads (heatmap_win.js). On macOS `kc`
+ * also counts what the event tap saw after Karabiner remapped a key (a left
+ * Command sent as Backspace counts as Backspace), so only the physical
+ * capture's own presses, `kc_physical`, qualify.
+ * @returns {Array} Array of { key: kc_str, count } objects.
+ */
+function physical_heatmap_presses() {
+	const source = is_pc_scancode_driver(window.driver_meta)
+		? app_state.data.kc
+		: app_state.data.kc_physical;
+	return Object.entries(source || {}).map(([key, item]) => ({ key, count: item.count || 0 }));
+}
+
+/**
  * Renders an SVG keyboard heatmap into #kc_heatmap_container.
  * The heatmap is always visible above the tab buttons and updates on every
  * filter change. Each key shows the user's actual layout label (from Lua
  * injection) and a full hover tooltip with frequency, counts, and bigram info.
+ * Without a single physical press it states so instead of drawing a keyboard
+ * that would read as data.
  * @param {Array} kc_data_arr - Array of { key: kc_str, count } objects.
  */
 function render_kc_heatmap(kc_data_arr) {
 	const container = document.getElementById('kc_heatmap_container');
 	if (!container) return;
+
+	if (!kc_data_arr.some((item) => (item.count || 0) > 0)) {
+		container.innerHTML =
+			`<figure style="display:inline-block;position:relative;margin:0;">` +
+			`<figcaption id="kc_heatmap_caption" style="font-size:17px;font-weight:bold;color:var(--heatmap-keys-caption);margin-bottom:6px;text-align:start;">` +
+			`${_t('ui_typing.heatmap_keys_title')}</figcaption>` +
+			`<p id="kc_heatmap_unavailable" role="status" style="margin:0;max-width:640px;text-align:start;">` +
+			`${escape_html(_t('ui_typing.heatmap_keys_unavailable'))}</p>` +
+			`</figure>`;
+		return;
+	}
 
 	// Build lookup maps: kc_str → count and kc_str → full item for tooltip
 	const count_map = {};

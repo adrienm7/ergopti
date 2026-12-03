@@ -71,7 +71,8 @@ helpers.describe("macOS n-gram reads: the shared catalogue", function()
 			{pause = function() end})
 		helpers.assert_eq(complete, true)
 		helpers.assert_eq(out, {c = {}, bg = {}, tg = {}, qg = {}, pg = {}, hx = {}, hp = {},
-			w = {}, sc = {}, sc_bg = {}, w_bg = {}, kc = {}}, "the returned empty projection is unchanged")
+			w = {}, sc = {}, sc_bg = {}, w_bg = {}, kc = {}, kc_physical = {}},
+			"the returned empty projection is unchanged")
 		local projections = 0
 		for _, sql in ipairs(statements) do
 			if sql:find("GROUP BY", 1, true) then projections = projections + 1 end

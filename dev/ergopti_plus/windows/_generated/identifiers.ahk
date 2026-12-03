@@ -53,6 +53,10 @@ class Identifiers {
 		static BASE_CONFIG_KEY := "ergoptiFieldBase"
 		static ENVIRONMENT := "ERGOPTI_FIELD_RUN_ROOT"
 	}
+	class HotstringTemplate {
+		static COUNTERS_FILE := "template_counters.json"
+		static BORROWER := "hotstring_template"
+	}
 	class Locales {
 		static SYSTEM_FALLBACK := "en"
 	}

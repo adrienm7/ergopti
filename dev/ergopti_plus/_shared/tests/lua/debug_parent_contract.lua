@@ -69,23 +69,25 @@ function M.register(helpers, fixture, corpus, platform)
 					local labels = {}; for _, row in ipairs(parent.menu) do labels[#labels + 1] = row.title end
 					helpers.assert_eq(labels, expected[platform], "complete hand-authored native child image")
 					-- The developer rows (macOS's console and its separator) lead; the
-					-- « Diagnostics » and « Logs » headers open the two user groups, and
-					-- the Logs switches come first, then a separator (2026-11-24).
+					-- « Feedback » and « Logs » headers open the first two user groups,
+					-- the Logs switches come first, then a separator (2026-11-24), and
+					-- « Diagnostics » closes the menu (2026-12-03).
 					local base = platform == "hs" and 2 or 0
 					local checks = expected[platform .. "_tests"]
+					local list = expected[platform]
 					Layout.assert_layout(helpers, parent.menu, {
-						diagnostics = expected[platform][base + 2], report = expected[platform][base + 3],
-						suggest = expected[platform][base + 4], logs = expected[platform][base + 7],
+						diagnostics = list[#list - 2], report = list[base + 2],
+						suggest = list[base + 3], logs = list[base + 6],
 						field_report = expected.field_report, tests = expected.tests, checks = checks,
 					}, platform .. " " .. language)
 					helpers.assert_eq(observed.effects, {}, "constructing Debug invokes no action")
-					for _, header in ipairs({ base + 1, base + 6 }) do
+					for _, header in ipairs({ base + 1, base + 5, #parent.menu - 3 }) do
 						helpers.assert_true(parent.menu[header].disabled == true, "the section header is inert: " .. header)
 						helpers.assert_nil(parent.menu[header].fn, "the section header has no action: " .. header)
 					end
-					helpers.assert_eq(parent.menu[base + 9].title, "-", "a separator closes the Logs switches")
+					helpers.assert_eq(parent.menu[base + 8].title, "-", "a separator closes the Logs switches")
 					-- « Detailed log » (2026-11-24): unticked at INFO, a click asks for DEBUG
-					local detailed = parent.menu[base + 7]
+					local detailed = parent.menu[base + 6]
 					helpers.assert_eq(detailed.checked, false, "INFO reads as an unticked detailed log")
 					helpers.assert_nil(detailed.menu, "the detailed log is one switch, not a submenu")
 					helpers.assert_eq(detailed.fn(), false, "actual native handler refusal propagates")

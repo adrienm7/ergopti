@@ -62,7 +62,7 @@
 	},
 	"locales": {
 		"ar": {
-			"about_parent": "الإصدار / التحديثات",
+			"about_parent": "الإصدارات / التحديثات",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "الإصدارات",
 			"releases_page": "الإصدارات — GitHub",
@@ -78,7 +78,7 @@
 			"uninstall": "Odinstalovat Ergopti…"
 		},
 		"da": {
-			"about_parent": "Version / Opdateringer",
+			"about_parent": "Versioner / Opdateringer",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versioner",
 			"releases_page": "Versioner — GitHub",
@@ -86,7 +86,7 @@
 			"uninstall": "Afinstaller Ergopti…"
 		},
 		"de": {
-			"about_parent": "Version / Aktualisierungen",
+			"about_parent": "Versionen / Aktualisierungen",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versionen",
 			"releases_page": "Versionen — GitHub",
@@ -94,7 +94,7 @@
 			"uninstall": "Ergopti deinstallieren…"
 		},
 		"en": {
-			"about_parent": "Version / Updates",
+			"about_parent": "Versions / Updates",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Releases",
 			"releases_page": "Releases — GitHub",
@@ -102,7 +102,7 @@
 			"uninstall": "Uninstall Ergopti…"
 		},
 		"es": {
-			"about_parent": "Versión / Actualizaciones",
+			"about_parent": "Versiones / Actualizaciones",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versiones",
 			"releases_page": "Versiones — GitHub",
@@ -110,7 +110,7 @@
 			"uninstall": "Desinstalar Ergopti…"
 		},
 		"fr": {
-			"about_parent": "Version / Mises à jour",
+			"about_parent": "Versions / Mises à jour",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versions",
 			"releases_page": "Versions — GitHub",
@@ -118,7 +118,7 @@
 			"uninstall": "Désinstaller Ergopti…"
 		},
 		"he": {
-			"about_parent": "גרסה / עדכונים",
+			"about_parent": "גרסאות / עדכונים",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "גרסאות",
 			"releases_page": "גרסאות — GitHub",
@@ -134,7 +134,7 @@
 			"uninstall": "Ergopti अनइंस्टॉल करें…"
 		},
 		"it": {
-			"about_parent": "Versione / Aggiornamenti",
+			"about_parent": "Versioni / Aggiornamenti",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versioni",
 			"releases_page": "Versioni — GitHub",
@@ -158,7 +158,7 @@
 			"uninstall": "Ergopti 제거…"
 		},
 		"nl": {
-			"about_parent": "Versie / Updates",
+			"about_parent": "Versies / Updates",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versies",
 			"releases_page": "Versies — GitHub",
@@ -166,7 +166,7 @@
 			"uninstall": "Ergopti verwijderen…"
 		},
 		"no": {
-			"about_parent": "Versjon / Oppdateringer",
+			"about_parent": "Versjoner / Oppdateringer",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versjoner",
 			"releases_page": "Versjoner — GitHub",
@@ -174,7 +174,7 @@
 			"uninstall": "Avinstaller Ergopti…"
 		},
 		"pl": {
-			"about_parent": "Wersja / Aktualizacje",
+			"about_parent": "Wersje / Aktualizacje",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Wersje",
 			"releases_page": "Wersje — GitHub",
@@ -182,7 +182,7 @@
 			"uninstall": "Odinstaluj Ergopti…"
 		},
 		"pt": {
-			"about_parent": "Versão / Atualizações",
+			"about_parent": "Versões / Atualizações",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versões",
 			"releases_page": "Versões — GitHub",
@@ -190,7 +190,7 @@
 			"uninstall": "Desinstalar Ergopti…"
 		},
 		"ru": {
-			"about_parent": "Версия / Обновления",
+			"about_parent": "Версии / Обновления",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Версии",
 			"releases_page": "Версии — GitHub",
@@ -198,7 +198,7 @@
 			"uninstall": "Удалить Ergopti…"
 		},
 		"sv": {
-			"about_parent": "Version / Uppdateringar",
+			"about_parent": "Versioner / Uppdateringar",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Versioner",
 			"releases_page": "Versioner — GitHub",
@@ -206,7 +206,7 @@
 			"uninstall": "Avinstallera Ergopti…"
 		},
 		"tr": {
-			"about_parent": "Sürüm / Güncellemeler",
+			"about_parent": "Sürümler / Güncellemeler",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Sürümler",
 			"releases_page": "Sürümler — GitHub",
@@ -214,7 +214,7 @@
 			"uninstall": "Ergopti’yi kaldır…"
 		},
 		"uk": {
-			"about_parent": "Версія / Оновлення",
+			"about_parent": "Версії / Оновлення",
 			"paused_header": "Ergopti+ ⏸",
 			"changelog": "Версії",
 			"releases_page": "Версії — GitHub",

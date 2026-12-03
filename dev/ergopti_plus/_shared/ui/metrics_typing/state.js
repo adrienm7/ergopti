@@ -65,7 +65,10 @@ const app_state = {
 		sc: {},
 		sc_bg: {},
 		w_bg: {},
-		kc: {}
+		kc: {},
+		// macOS only: presses the physical capture saw, the one source of the
+		// physical-usage heatmap there (kc also holds Karabiner's output keys).
+		kc_physical: {}
 	},
 	time_series: {},
 	hourly_series: {},

@@ -161,8 +161,10 @@ helpers.describe("canvas_badge: prepend_to deletes every canvas it creates", fun
 			local title_column = math.max(case.width, counters.frame.w)
 			local menu_w = columns.left + title_column + trailing
 			helpers.assert_eq(columns.left + rect.x + rect.w / 2, menu_w / 2, name .. ": the pill is centred on the menu")
-			helpers.assert_true(counters.frame.w <= math.max(case.width, rect.w + math.abs(trailing - columns.left)),
-				name .. ": the image never widens the menu beyond what the pill needs")
+			local slack = M.widest_slack()
+			helpers.assert_true(counters.frame.w > case.width, name .. ": the image is the widest row, so it sets the column")
+			helpers.assert_true(counters.frame.w <= math.max(math.ceil(case.width * (1 + slack.ratio) + slack.points),
+				rect.w + math.abs(trailing - columns.left)), name .. ": the image widens the menu by the slack only")
 		end
 	end)
 
@@ -181,10 +183,10 @@ helpers.describe("canvas_badge: prepend_to deletes every canvas it creates", fun
 		local suspend = { title = "Suspend" }
 		local rows = { { title = "Layouts", menu = {} }, suspend }
 		M.prepend_to(rows, {}, function() end, { [suspend] = "Suspend    Opt + Return" })
-		helpers.assert_eq(counters.frame.w, 230, "the image spans the hinted row")
+		helpers.assert_true(counters.frame.w > 230, "the image spans the hinted row")
 		local rect = counters.elements[1].frame
 		local columns = M.menu_columns()
-		local menu_w = columns.left + 230 + columns.trailing + columns.submenu_arrow
+		local menu_w = columns.left + counters.frame.w + columns.trailing + columns.submenu_arrow
 		helpers.assert_eq(columns.left + rect.x + rect.w / 2, menu_w / 2, "the pill is centred on the menu")
 	end)
 
@@ -200,7 +202,23 @@ helpers.describe("canvas_badge: prepend_to deletes every canvas it creates", fun
 		helpers.assert_true(excess >= 0 and excess <= 6,
 			"the submenu columns exceed the state column by " .. tostring(excess) .. " points, not a few")
 		local geometry = M.layout(222, true, 58)
-		helpers.assert_eq(geometry.pill_x, (222 + excess - geometry.pill_w) / 2)
+		helpers.assert_eq(geometry.pill_x, (geometry.canvas_w + excess - geometry.pill_w) / 2)
+	end)
+
+	helpers.it("draws the image wider than the widest measured row (v1.1.1, 2026-12-03)", function()
+		-- An underestimated row left the real title column wider than the image,
+		-- so the pill, centred on the image, sat left of the menu's middle. Wider
+		-- than every estimate, the image is the row that sets the column.
+		local M = helpers.load_with_stubs("menu.ui.builder.canvas_badge", {
+			canvas = make_canvas_stub(), drawing = make_drawing_stub(),
+		})
+		local slack = M.widest_slack()
+		helpers.assert_true(slack.ratio > 0 and slack.points > 0, "the image keeps a slack over the widest row")
+		for _, widest in ipairs({ 120, 222, 400 }) do
+			local geometry = M.layout(widest, true, 58)
+			helpers.assert_eq(geometry.canvas_w, math.ceil(widest * (1 + slack.ratio) + slack.points),
+				widest .. " points: the image exceeds the widest row by the slack")
+		end
 	end)
 
 	helpers.it("centres the caption inside the pill", function()

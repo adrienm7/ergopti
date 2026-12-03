@@ -601,7 +601,45 @@ local NGRAM_STANDALONE_TABLES = { "ngram_shortcuts", "ngram_shortcut_bigrams", "
 --- Returns an empty n-gram dict in the legacy `today_idx[app]` shape.
 --- @return table
 local function _new_ngram_dict()
-	return { c = {}, bg = {}, tg = {}, qg = {}, pg = {}, hx = {}, hp = {}, w = {}, sc = {}, sc_bg = {}, w_bg = {}, kc = {} }
+	return { c = {}, bg = {}, tg = {}, qg = {}, pg = {}, hx = {}, hp = {}, w = {}, sc = {}, sc_bg = {}, w_bg = {}, kc = {},
+		kc_physical = {} }
+end
+
+--- The physical presses of a window, keyed by the macOS keycode of the key.
+--- Only the admitted physical capture writes a physical_press event
+--- (log_manager.log_physical_press). ngram_keycodes cannot stand in for it: it
+--- also counts the keycodes the Quartz event tap saw after Karabiner remapped
+--- them, so a left Command sent as Backspace would show as Backspace.
+--- @param start_date string|nil Inclusive lower bound.
+--- @param end_date string|nil Inclusive upper bound.
+--- @param apps table|nil Allowed apps (nil = all); "Unknown" is always allowed.
+--- @param by_app boolean Whether to group by application too.
+--- @return string sql One SELECT returning keycode, c (and app when by_app).
+local function _physical_press_sql(start_date, end_date, apps, by_app)
+	local clauses = { "action = 'physical_press'" }
+	if start_date and start_date ~= "" then clauses[#clauses + 1] = "date >= " .. _q(start_date) end
+	if end_date and end_date ~= "" then clauses[#clauses + 1] = "date <= " .. _q(end_date) end
+	-- The press's app lives in its metadata: the inner select names it `app`, so
+	-- the application filter is the same `app IN (…, 'Unknown')` every n-gram
+	-- read applies, and the date bounds stay on the (date, action) index.
+	local app_filter = ""
+	if apps and #apps > 0 then
+		local quoted = {}
+		for _, a in ipairs(apps) do quoted[#quoted + 1] = _q(a) end
+		quoted[#quoted + 1] = _q("Unknown")
+		app_filter = " WHERE app IN (" .. table.concat(quoted, ",") .. ")"
+	end
+	return "SELECT " .. (by_app and "app, " or "") .. "keycode, COUNT(*) AS c FROM ("
+		.. "SELECT json_extract(metadata_json, '$.app') AS app, json_extract(metadata_json, '$.keycode') AS keycode"
+		.. " FROM events_system WHERE " .. table.concat(clauses, " AND ") .. ")" .. app_filter
+		.. " GROUP BY " .. (by_app and "app, keycode" or "keycode")
+end
+
+--- Whether a stored physical keycode is a key the heatmap can name.
+--- @param keycode any Value json_extract returned.
+--- @return boolean
+local function _physical_keycode(keycode)
+	return math.type(keycode) == "integer" and keycode >= 0
 end
 
 --- Refuses non-finite SQL totals rather than certifying an unusable projection.
@@ -763,6 +801,11 @@ local function _accumulate_ngrams(db, out, start_date, end_date, selected_apps, 
 			SELECT keycode, TOTAL(c) AS c FROM ngram_keycodes %s GROUP BY keycode
 		]], where), pacer) do
 			add_count(out.kc, tostring(r.keycode), r.c)
+		end
+	end, pacer)
+	query("events_system(physical_press)", function()
+		for r in _rows(db, _physical_press_sql(start_date, end_date, selected_apps, false), pacer) do
+			if _physical_keycode(r.keycode) then add_count(out.kc_physical, tostring(r.keycode), r.c) end
 		end
 	end, pacer)
 	return complete
@@ -927,7 +970,8 @@ function M.read_today_split(sqlite_path, start_date, end_date, selected_apps, pa
 				for r in _rows(db, Queries.render("ngram.tokens_by_app", "native",
 					{ table = tbl, where = where, conjunction = " AND " }), pacer) do
 					if not today_idx[r.app] then
-						today_idx[r.app] = { c={},bg={},tg={},qg={},pg={},hx={},hp={},w={},sc={},sc_bg={},w_bg={},kc={} }
+						today_idx[r.app] = { c={},bg={},tg={},qg={},pg={},hx={},hp={},w={},sc={},sc_bg={},w_bg={},kc={},
+							kc_physical={} }
 					end
 					local item = today_idx[r.app][code] and today_idx[r.app][code][r.token]
 					if not item then
@@ -949,7 +993,8 @@ function M.read_today_split(sqlite_path, start_date, end_date, selected_apps, pa
 		-- with the Windows reader).
 		local function _today_bucket(app)
 			if not today_idx[app] then
-				today_idx[app] = { c={},bg={},tg={},qg={},pg={},hx={},hp={},w={},sc={},sc_bg={},w_bg={},kc={} }
+				today_idx[app] = { c={},bg={},tg={},qg={},pg={},hx={},hp={},w={},sc={},sc_bg={},w_bg={},kc={},
+					kc_physical={} }
 			end
 			return today_idx[app]
 		end
@@ -961,6 +1006,15 @@ function M.read_today_split(sqlite_path, start_date, end_date, selected_apps, pa
 			]], _q(today_str), app_clause), pacer) do
 				_today_bucket(r.app).kc[tostring(r.keycode)] =
 					{ c = finite_number(r.c, 0), t = 0, e = 0, hs = 0, llm = 0, o = 0 }
+			end
+		end, pacer)
+
+		_safe_query("events_system(physical_press, today)", function()
+			for r in _rows(db, _physical_press_sql(today_str, today_str, selected_apps, true), pacer) do
+				if type(r.app) == "string" and r.app ~= "" and _physical_keycode(r.keycode) then
+					_today_bucket(r.app).kc_physical[tostring(r.keycode)] =
+						{ c = finite_number(r.c, 0), t = 0, e = 0, hs = 0, llm = 0, o = 0 }
+				end
 			end
 		end, pacer)
 

@@ -1031,7 +1031,7 @@ function M.generate(ctx, menu_mods, actions)
 	end
 
 	-- After the root compositions above, which admit string titles only.
-	ShortcutHint.decorate(rendered, ctx.script_control)
+	ShortcutHint.decorate(rendered, ctx.script_control, ctx.updateMenu)
 
 	-- Last: every title, a hint row's styled one included, takes the face.
 	if reading_font ~= nil then

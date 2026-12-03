@@ -2515,12 +2515,16 @@ ReloadPersonalSection(Data, SectionName, FeatureConfig) {
 			try LoggerDebug("PersonalToml", "ReloadPersonalSection: '{1}' is disabled — old registrations were removed and no live registration was published.", SectionName)
 		} else {
 			for E in Data["sections"][SectionName]["entries"] {
-				; A template entry has no Windows executor yet: refused, never
-				; typed with its braces (HS_EntryApplyAction does the same at boot).
+				; A template entry is admitted as at boot (HS_EntryApplyAction):
+				; compiled once, or skipped with its reason, never typed with its braces.
+				Compiled := 0
 				if E.Get("template", false) {
-					try LoggerWarn("PersonalToml", "Section [{1}]: a template entry is skipped ({2}); it is never typed with its braces.",
-						SectionName, "executor_missing")
-					continue
+					Compiled := HsTplAdmitEntry(E["output"], E["template"], E.Has("action"), &TemplateRefusal)
+					if !IsObject(Compiled) {
+						try LoggerWarn("PersonalToml", "Section [{1}]: a template entry is skipped ({2} at {3}); it is never typed with its braces.",
+							SectionName, TemplateRefusal["reason"], TemplateRefusal["pos"])
+						continue
+					}
 				}
 				Trigger := StrReplace(E["trigger"], "★", ScriptInformation["MagicKey"])
 				Output := E["output"]
@@ -2551,6 +2555,11 @@ ReloadPersonalSection(Data, SectionName, FeatureConfig) {
 				Action := HS_EntryActionFields(E, &ActionRefusal)
 				if IsObject(Action) {
 					Options["Action"] := Action
+					Options["FinalResult"] := true
+				}
+				if IsObject(Compiled) {
+					Options["Template"] := Compiled
+					Options["OnlyText"] := true
 					Options["FinalResult"] := true
 				}
 				HSE_RegisterFromTomlFlags(
