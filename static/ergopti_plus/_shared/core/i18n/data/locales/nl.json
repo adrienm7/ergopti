@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Dalende trend",
 	"ui_typing.trend_stable": "Stabiele trend",
 	"ui_typing.heatmap_keys_title": "Heatmap van het fysieke toetsgebruik",
+	"ui_typing.heatmap_keys_unavailable": "Geen fysieke toetsaanslagen vastgelegd in deze periode. Alleen echt ingedrukte toetsen tellen mee, nooit toetsen die een hertoewijzing verstuurt.",
 	"ui_typing.heatmap_sfb_title": "Heatmap van SFB's per toets",
 	"update_check.window_title": "Updates",
 	"update_check.checking": "Zoeken naar updates op het kanaal {channel}…",

@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Falling trend",
 	"ui_typing.trend_stable": "Stable trend",
 	"ui_typing.heatmap_keys_title": "Heatmap of physical key use",
+	"ui_typing.heatmap_keys_unavailable": "No physical key presses recorded for this period. Only keys actually pressed are counted, never keys sent by a remap.",
 	"ui_typing.heatmap_sfb_title": "Heatmap of SFBs per key",
 	"update_check.window_title": "Updates",
 	"update_check.checking": "Checking for updates on the {channel} channel…",

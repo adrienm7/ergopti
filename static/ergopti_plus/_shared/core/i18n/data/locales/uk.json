@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Тенденція до спаду",
 	"ui_typing.trend_stable": "Стабільна тенденція",
 	"ui_typing.heatmap_keys_title": "Теплова карта використання фізичних клавіш",
+	"ui_typing.heatmap_keys_unavailable": "За цей період не записано жодного фізичного натискання клавіш. Враховуються лише справді натиснуті клавіші, а не клавіші, надіслані перепризначенням.",
 	"ui_typing.heatmap_sfb_title": "Теплова карта SFB за клавішами",
 	"update_check.window_title": "Оновлення",
 	"update_check.checking": "Пошук оновлень у каналі {channel}…",

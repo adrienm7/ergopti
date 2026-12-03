@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "घटता रुझान",
 	"ui_typing.trend_stable": "स्थिर रुझान",
 	"ui_typing.heatmap_keys_title": "भौतिक कुंजियों के उपयोग का हीटमैप",
+	"ui_typing.heatmap_keys_unavailable": "इस अवधि में कोई भौतिक कुंजी दबाव दर्ज नहीं हुआ। केवल वास्तव में दबाई गई कुंजियाँ गिनी जाती हैं, रीमैप द्वारा भेजी गई कुंजियाँ कभी नहीं।",
 	"ui_typing.heatmap_sfb_title": "प्रति कुंजी SFB का हीटमैप",
 	"update_check.window_title": "अपडेट",
 	"update_check.checking": "{channel} चैनल पर अपडेट खोजे जा रहे हैं…",

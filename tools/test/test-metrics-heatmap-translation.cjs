@@ -493,5 +493,48 @@ mediaTest('inherited or missing hold counters cannot acquire native projection c
 		);
 	}
 });
+
+// The physical-usage heatmap of macOS drew ngram_keycodes, which also counts
+// what the event tap saw after Karabiner remapped a key: with left Command sent
+// as Backspace, Backspace lit up although the user never pressed it. Only the
+// physical capture's presses (kc_physical) may reach it there; without any, it
+// says so instead of drawing logical data under the physical title.
+const KC_BACKSPACE = '51';
+const KC_LEFT_COMMAND = '55';
+function heatmapFixture(os, data) {
+	const f = mediaFixture();
+	f.context.driver_meta = { os };
+	f.context.__data = data;
+	vmMedia.runInContext('Object.assign(app_state.data, __data)', f.context);
+	f.setManifest({});
+	f.render();
+	return f.elements.kc_heatmap_container.innerHTML;
+}
+function keyTooltip(html, kc) {
+	const match = new RegExp(`<div id="hm_[a-z0-9]+_${kc}"[^>]*>(.*?)</div>`).exec(html);
+	assertMedia.ok(match, `the heatmap must draw key ${kc}`);
+	return match[1];
+}
+mediaTest('macOS physical heatmap never draws remapped output keycodes', () => {
+	const html = heatmapFixture('mac', {
+		kc: { [KC_BACKSPACE]: { count: 50 } },
+		kc_physical: { [KC_LEFT_COMMAND]: { count: 4 } }
+	});
+	assertMedia.ok(keyTooltip(html, KC_LEFT_COMMAND).includes('Presses : <b>4</b>'));
+	assertMedia.ok(keyTooltip(html, KC_BACKSPACE).includes('Presses : <b>0</b>'));
+});
+mediaTest('macOS physical heatmap states it has no physical presses', () => {
+	const html = heatmapFixture('mac', { kc: { [KC_BACKSPACE]: { count: 50 } }, kc_physical: {} });
+	const strings = JSON.parse(fs.readFileSync(p.join(mediaLocaleRoot, 'en.json'), 'utf8'));
+	assertMedia.ok(html.includes(strings['ui_typing.heatmap_keys_unavailable']));
+	assertMedia.ok(html.includes(strings['ui_typing.heatmap_keys_title']));
+	assertMedia.ok(!html.includes('hm-key'), 'no keyboard may be drawn without physical presses');
+});
+mediaTest('PC drivers draw their hardware scan codes, already translated into kc', () => {
+	for (const os of ['win', 'linux']) {
+		const html = heatmapFixture(os, { kc: { 0: { count: 3 } }, kc_physical: {} });
+		assertMedia.ok(keyTooltip(html, '0').includes('Presses : <b>3</b>'), os);
+	}
+});
 console.log(`Media rendering: ${mediaPassed} passed, ${mediaFailed} failed.`);
 if (mediaFailed) process.exitCode = 1;

@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Klesající trend",
 	"ui_typing.trend_stable": "Stabilní trend",
 	"ui_typing.heatmap_keys_title": "Teplotní mapa použití fyzických kláves",
+	"ui_typing.heatmap_keys_unavailable": "V tomto období nebyl zaznamenán žádný fyzický stisk klávesy. Počítají se jen skutečně stisknuté klávesy, nikdy klávesy odeslané přemapováním.",
 	"ui_typing.heatmap_sfb_title": "Teplotní mapa SFB podle kláves",
 	"update_check.window_title": "Aktualizace",
 	"update_check.checking": "Hledání aktualizací v kanálu {channel}…",

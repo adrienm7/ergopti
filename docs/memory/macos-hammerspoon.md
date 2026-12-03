@@ -1934,6 +1934,19 @@ keycode and are tallied uncounted; counting them, as the maintainer decided,
 needs an identity chosen together with the event-tap path, which sees them as
 system-defined events rather than keycodes.
 
+### project-hs-physical-heatmap-source
+
+`ngram_keycodes` mixes sources: the legacy event tap credits the keycode it
+sees after Karabiner remapped a key (left Command sent as Backspace counts as
+Backspace), the admitted stream credits the physical key. Only the stream's raw
+`events_system` rows with action `physical_press` (keycode and app in
+`metadata_json`) are physical, so `sqlite_reader` returns them apart as
+`kc_physical`, and the dashboard's physical-usage heatmap reads that slot alone
+on macOS (`kc`, translated from scan codes, on Windows and Linux) and shows an
+unavailable state when it is empty. Never feed that heatmap from `kc` on macOS;
+pinned by `test_reader_physical_heatmap_source.lua` and
+`tools/test/test-metrics-heatmap-translation.cjs`.
+
 ### project-hs-native-remapping-fixture-boundary
 
 Native HID inventories identify elements by cookie within a device, not by

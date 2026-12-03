@@ -970,7 +970,8 @@ function apply_local_filters() {
 			w_tg: {},
 			w_qg: {},
 			w_pg: {},
-			kc: {}
+			kc: {},
+			kc_physical: {}
 		};
 
 		const merge_source = (source_cache) => {

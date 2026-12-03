@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "اتجاه هابط",
 	"ui_typing.trend_stable": "اتجاه مستقر",
 	"ui_typing.heatmap_keys_title": "خريطة حرارية لاستخدام المفاتيح الفعلية",
+	"ui_typing.heatmap_keys_unavailable": "لم تُسجَّل أي ضغطات فعلية على المفاتيح في هذه الفترة. تُحتسب فقط المفاتيح المضغوطة فعلًا، وليس أبدًا المفاتيح التي يرسلها إعادة التعيين.",
 	"ui_typing.heatmap_sfb_title": "خريطة حرارية لـ SFB لكل مفتاح",
 	"update_check.window_title": "التحديثات",
 	"update_check.checking": "جارٍ البحث عن تحديثات على قناة {channel}…",

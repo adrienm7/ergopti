@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Tendenza in calo",
 	"ui_typing.trend_stable": "Tendenza stabile",
 	"ui_typing.heatmap_keys_title": "Mappa di calore dell'uso fisico dei tasti",
+	"ui_typing.heatmap_keys_unavailable": "Nessuna pressione fisica dei tasti registrata in questo periodo. Contano solo i tasti premuti davvero, mai quelli inviati da una rimappatura.",
 	"ui_typing.heatmap_sfb_title": "Mappa di calore degli SFB per tasto",
 	"update_check.window_title": "Aggiornamenti",
 	"update_check.checking": "Ricerca di aggiornamenti sul canale {channel}…",

@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Fallender Trend",
 	"ui_typing.trend_stable": "Stabiler Trend",
 	"ui_typing.heatmap_keys_title": "Heatmap der Nutzung der physischen Tasten",
+	"ui_typing.heatmap_keys_unavailable": "Für diesen Zeitraum wurden keine physischen Tastenanschläge erfasst. Gezählt werden nur tatsächlich gedrückte Tasten, nie Tasten, die eine Umbelegung sendet.",
 	"ui_typing.heatmap_sfb_title": "Heatmap der SFBs pro Taste",
 	"update_check.window_title": "Aktualisierungen",
 	"update_check.checking": "Suche nach Aktualisierungen im Kanal {channel}…",

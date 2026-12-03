@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Тенденция к снижению",
 	"ui_typing.trend_stable": "Стабильная тенденция",
 	"ui_typing.heatmap_keys_title": "Тепловая карта использования физических клавиш",
+	"ui_typing.heatmap_keys_unavailable": "За этот период не записано ни одного физического нажатия клавиш. Учитываются только реально нажатые клавиши, а не клавиши, отправленные переназначением.",
 	"ui_typing.heatmap_sfb_title": "Тепловая карта SFB по клавишам",
 	"update_check.window_title": "Обновления",
 	"update_check.checking": "Поиск обновлений в канале {channel}…",

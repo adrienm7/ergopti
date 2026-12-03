@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Tendance à la baisse",
 	"ui_typing.trend_stable": "Tendance stable",
 	"ui_typing.heatmap_keys_title": "Heatmap de l'utilisation physique des touches",
+	"ui_typing.heatmap_keys_unavailable": "Aucune frappe physique enregistrée sur cette période. Seules les touches réellement pressées sont comptées, jamais celles émises par un remappage.",
 	"ui_typing.heatmap_sfb_title": "Heatmap des SFBs par touche",
 	"update_check.window_title": "Mises à jour",
 	"update_check.checking": "Recherche de mises à jour sur le canal {channel}…",

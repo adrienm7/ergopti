@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "מגמת ירידה",
 	"ui_typing.trend_stable": "מגמה יציבה",
 	"ui_typing.heatmap_keys_title": "מפת חום של השימוש הפיזי במקשים",
+	"ui_typing.heatmap_keys_unavailable": "לא נרשמו לחיצות מקשים פיזיות בתקופה זו. נספרים רק מקשים שנלחצו בפועל, לעולם לא מקשים שנשלחו על ידי מיפוי מחדש.",
 	"ui_typing.heatmap_sfb_title": "מפת חום של SFB לפי מקש",
 	"update_check.window_title": "עדכונים",
 	"update_check.checking": "מחפש עדכונים בערוץ {channel}…",

@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "하락 추세",
 	"ui_typing.trend_stable": "안정 추세",
 	"ui_typing.heatmap_keys_title": "물리 키 사용 히트맵",
+	"ui_typing.heatmap_keys_unavailable": "이 기간에 기록된 물리적 키 입력이 없습니다. 실제로 누른 키만 집계되며, 리매핑이 보낸 키는 집계되지 않습니다.",
 	"ui_typing.heatmap_sfb_title": "키별 SFB 히트맵",
 	"update_check.window_title": "업데이트",
 	"update_check.checking": "{channel} 채널에서 업데이트를 확인하는 중…",

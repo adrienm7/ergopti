@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Trend spadkowy",
 	"ui_typing.trend_stable": "Trend stabilny",
 	"ui_typing.heatmap_keys_title": "Mapa cieplna użycia fizycznych klawiszy",
+	"ui_typing.heatmap_keys_unavailable": "W tym okresie nie zarejestrowano żadnych fizycznych naciśnięć klawiszy. Liczą się tylko naprawdę naciśnięte klawisze, nigdy klawisze wysłane przez przemapowanie.",
 	"ui_typing.heatmap_sfb_title": "Mapa cieplna SFB według klawiszy",
 	"update_check.window_title": "Aktualizacje",
 	"update_check.checking": "Wyszukiwanie aktualizacji na kanale {channel}…",

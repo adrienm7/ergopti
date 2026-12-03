@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "下降趋势",
 	"ui_typing.trend_stable": "趋势平稳",
 	"ui_typing.heatmap_keys_title": "物理按键使用热力图",
+	"ui_typing.heatmap_keys_unavailable": "此期间没有记录到物理按键。只统计实际按下的键，绝不统计重映射发送的键。",
 	"ui_typing.heatmap_sfb_title": "按键 SFB 热力图",
 	"update_check.window_title": "更新",
 	"update_check.checking": "正在 {channel} 通道上检查更新…",

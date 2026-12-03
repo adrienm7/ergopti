@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Düşen eğilim",
 	"ui_typing.trend_stable": "Sabit eğilim",
 	"ui_typing.heatmap_keys_title": "Fiziksel tuş kullanımı ısı haritası",
+	"ui_typing.heatmap_keys_unavailable": "Bu dönemde fiziksel tuş basışı kaydedilmedi. Yalnızca gerçekten basılan tuşlar sayılır, yeniden eşlemenin gönderdiği tuşlar asla sayılmaz.",
 	"ui_typing.heatmap_sfb_title": "Tuş başına SFB ısı haritası",
 	"update_check.window_title": "Güncellemeler",
 	"update_check.checking": "{channel} kanalında güncellemeler aranıyor…",

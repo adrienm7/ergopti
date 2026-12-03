@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "下降傾向",
 	"ui_typing.trend_stable": "横ばい",
 	"ui_typing.heatmap_keys_title": "物理キーの使用ヒートマップ",
+	"ui_typing.heatmap_keys_unavailable": "この期間に物理的なキー入力は記録されていません。実際に押されたキーだけが数えられ、リマップによって送られたキーは数えられません。",
 	"ui_typing.heatmap_sfb_title": "キーごとの SFB ヒートマップ",
 	"update_check.window_title": "アップデート",
 	"update_check.checking": "{channel} チャンネルでアップデートを確認しています…",

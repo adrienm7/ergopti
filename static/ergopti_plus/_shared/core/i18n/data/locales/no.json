@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Synkende trend",
 	"ui_typing.trend_stable": "Stabil trend",
 	"ui_typing.heatmap_keys_title": "Varmekart over bruken av de fysiske tastene",
+	"ui_typing.heatmap_keys_unavailable": "Ingen fysiske tastetrykk registrert i denne perioden. Bare taster som faktisk trykkes, telles, aldri taster sendt av en omtilordning.",
 	"ui_typing.heatmap_sfb_title": "Varmekart over SFB-er per tast",
 	"update_check.window_title": "Oppdateringer",
 	"update_check.checking": "Leter etter oppdateringer i kanalen {channel}…",

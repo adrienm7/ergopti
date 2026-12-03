@@ -5058,6 +5058,7 @@
 	"ui_typing.trend_down": "Sjunkande trend",
 	"ui_typing.trend_stable": "Stabil trend",
 	"ui_typing.heatmap_keys_title": "Värmekarta över användningen av de fysiska tangenterna",
+	"ui_typing.heatmap_keys_unavailable": "Inga fysiska tangenttryckningar registrerade under den här perioden. Bara tangenter som faktiskt trycks ned räknas, aldrig tangenter som en ommappning skickar.",
 	"ui_typing.heatmap_sfb_title": "Värmekarta över SFB per tangent",
 	"update_check.window_title": "Uppdateringar",
 	"update_check.checking": "Söker efter uppdateringar i kanalen {channel}…",
