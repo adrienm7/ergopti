@@ -893,7 +893,9 @@ function buildCmdGrid() {
 			// across every locale and always capitalised; the localisable French
 			// description stays in the hover tooltip above.
 			el.innerHTML =
-				'<b class="cmd-sym" aria-hidden="true" data-tok="' +
+				'<b class="cmd-sym' +
+				(/^\p{L}{2,}$/u.test(c.sym) ? ' cmd-sym-word' : '') +
+				'" aria-hidden="true" data-tok="' +
 				escapeHtml(c.token) +
 				'">' +
 				escapeHtml(c.sym) +

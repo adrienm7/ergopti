@@ -1145,12 +1145,16 @@ body {
    between two bars leaves room for both overflows. */
 :root {
 	--disclosure-bar: 28px;
+	--disclosure-overflow: calc(var(--theme-target-min) / 2 - var(--disclosure-bar) / 2);
 	--disclosure-gap: calc(var(--theme-target-min) - var(--disclosure-bar) + 2px);
 }
 
 details.cmd-help {
 	background: var(--tag-bg);
 	border-radius: 7px;
+	/* Room above for the summary's overflow: this margin collapses with the
+	   10 px under the field before, so it carries the overflow plus that gap. */
+	margin-block-start: calc(var(--disclosure-overflow) + 10px);
 	margin-bottom: var(--disclosure-gap);
 	padding: 0 10px;
 }
@@ -1230,7 +1234,8 @@ details.cmd-help[open] summary::before {
 	display: flex;
 	flex-direction: column;
 	font: inherit;
-	gap: 2px;
+	gap: 3px;
+	justify-content: center;
 	padding: 6px 3px;
 	transition:
 		background 0.1s,
@@ -1242,28 +1247,27 @@ details.cmd-help[open] summary::before {
 	background-color: var(--cmd-hover-bg);
 }
 
+/* Every key face sits in the same box, centred, so the tiles line up
+   whatever the glyph: one size for the symbols (arrows, ⇥, ⌫, ⌦, ↵), one
+   for the key names written as words (Home, End, Esc). No per-key size:
+   a correction tuned for one system's font is wrong on the others. */
 .cmd-ref .cmd-sym {
+	align-items: center;
+	display: flex;
 	font-family:
 		system-ui,
 		-apple-system,
 		'Helvetica Neue',
 		sans-serif;
 	font-size: 18px;
-	font-weight: 400;
-	line-height: 1.1;
+	font-weight: 500;
+	height: 22px;
+	justify-content: center;
+	line-height: 1;
 }
 
-/* Several symbol glyphs (the ⌦ Delete sign, the ⇥ Tab arrow and the ←→↑↓
-   arrows) render noticeably smaller/lighter than the text symbols
-   (Home/End/Esc) and ⌫ in system-ui, so bump them up to visually match their
-   siblings in the grid. */
-.cmd-ref .cmd-sym[data-tok='Delete'],
-.cmd-ref .cmd-sym[data-tok='Tab'],
-.cmd-ref .cmd-sym[data-tok='Left'],
-.cmd-ref .cmd-sym[data-tok='Right'],
-.cmd-ref .cmd-sym[data-tok='Up'],
-.cmd-ref .cmd-sym[data-tok='Down'] {
-	font-size: 22px;
+.cmd-ref .cmd-sym.cmd-sym-word {
+	font-size: 13px;
 	font-weight: 600;
 }
 
@@ -1387,6 +1391,9 @@ details.cmd-help[open] summary::before {
 details.tpl-panel {
 	background: var(--tag-bg);
 	border-radius: 7px;
+	/* Room above for the summary's overflow: this margin collapses with the
+	   10 px under the field before, so it carries the overflow plus that gap. */
+	margin-block-start: calc(var(--disclosure-overflow) + 10px);
 	margin-bottom: var(--disclosure-gap);
 	padding: 0 10px;
 }
