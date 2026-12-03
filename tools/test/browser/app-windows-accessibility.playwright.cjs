@@ -933,6 +933,12 @@ async function main(args = process.argv.slice(2)) {
 			'App windows accessibility: fewer violations than the baseline; lower it with --update-baseline:\n  ' +
 				improvements.join('\n  ')
 		);
+	// A regression names only its row; print the nodes behind it, since a
+	// hosted run's fonts can expose a node no local run reproduces.
+	for (const regression of axe.regressions)
+		for (const finding of findings)
+			if (regression.startsWith(rowKey(finding) + ':'))
+				console.log('  ' + rowKey(finding) + ': ' + finding.targets.join(', '));
 	assert.deepEqual(
 		axe.regressions,
 		[],
