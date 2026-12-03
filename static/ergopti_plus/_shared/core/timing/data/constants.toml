@@ -897,7 +897,10 @@ copy_verify_ms = 300
 # Period of the watch that repaints the Tap-Holds menu title's status dot when
 # the remap runtime turns ready, waits or fails after the menu was built. It
 # only reads in-memory state, like the AI title's watch (ai_health_watch_ms).
-# HS: ui/menu/menu_tap_holds.lua (menu/ui/title_status.lua).
+# The tray's shortcut hints follow the same remap state at the same pace: they
+# name the right Option key only while the Karabiner rules are in force.
+# HS: ui/menu/menu_tap_holds.lua, menu/ui/builder/shortcut_hint.lua
+# (menu/ui/title_status.lua).
 title_status_watch_ms = 1000
 
 

@@ -2740,6 +2740,22 @@
 				"zh"
 			]
 		},
+		"sg_labels.script_rcmd_backspace": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"sg_labels.script_rcmd_delete": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"sg_labels.script_rcmd_escape": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
+		"sg_labels.script_rcmd_return": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar"]
+		},
 		"sg_labels.script_ropt_backspace": {
 			"reason": "keyboard-key-name",
 			"locales": ["ar"]

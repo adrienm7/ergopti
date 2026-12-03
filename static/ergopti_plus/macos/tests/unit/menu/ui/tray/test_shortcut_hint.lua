@@ -60,16 +60,20 @@ end
 --- A script-control double whose chords hold `assignments` under the real rule.
 --- @param assignments table Slot id -> action id.
 --- @param chords_on boolean|nil The switch, on by default.
+--- @param holder string|nil The key the chords take, the right Option key by default.
 --- @return table control
-local function control(assignments, chords_on)
+local function control(assignments, chords_on, holder)
 	local ScriptChords = require("keyboard.engine.layers.script_chords")
 	local catalogue = require("infra.script_chord_catalogue").get()
-	return {
+	local double = {
 		toggle_script_control = function() return true end,
 		script_chord_hint_slot = function(action)
 			return ScriptChords.hint_slot(catalogue, assignments, chords_on ~= false, action)
 		end,
 	}
+	double.holder = holder or "right_option"
+	double.script_chord_holder = function() return double.holder end
+	return double
 end
 
 local PRESETS = {
@@ -191,5 +195,65 @@ helpers.describe("macOS tray shortcut hints (script-chord-tray-hint)", function(
 		helpers.assert_eq(type(titles[suspend]), "table", "the hinted row has its drawn title")
 		helpers.assert_true(tostring(titles[suspend]):find(i18n.get("sg_labels.script_ropt_return"), 1, true) ~= nil)
 		helpers.assert_eq(titles[other], nil, "a row without a hint has no preview")
+	end)
+
+	-- v1.1.1 tray of 2026-12-03: « Option droit + Entrée » was shown while the
+	-- Karabiner rules were not in force, so only right Command + Enter paused.
+	helpers.it("names the right Command key while the Karabiner rules are not in force", function()
+		local rows = root(control(PRESETS, true, "right_command"))
+		local i18n = require("core.i18n.engine.i18n")
+		for key, label in pairs({
+			["menu.global.suspend"] = "sg_labels.script_rcmd_return",
+			["menu.global.reload_macos"] = "sg_labels.script_rcmd_backspace",
+			["menu.global.quit_macos"] = "sg_labels.script_rcmd_escape",
+		}) do
+			local hint = row_for(rows, key).title.spans[2].text
+			helpers.assert_true(hint:find(i18n.get(label), 1, true) ~= nil, key .. " names the right Command chord")
+			helpers.assert_true(i18n.get(label) ~= i18n.get((label:gsub("rcmd", "ropt"))),
+				label .. " differs from its right Option name")
+		end
+	end)
+
+	helpers.it("rebuilds the menu once when the chord key changes after a build", function()
+		package.loaded["core.ui.adapters.styled_title"] = nil
+		package.loaded["menu.ui.builder.shortcut_hint"] = nil
+		local Hint = helpers.load_with_stubs("menu.ui.builder.shortcut_hint")
+		local i18n = require("core.i18n.engine.i18n")
+		local saved = hs.styledtext.new
+		hs.styledtext.new = function(text, attributes)
+			return setmetatable({ spans = { { text = text, attributes = attributes } } }, Styled)
+		end
+		local double = control(PRESETS)
+		local rebuilds = 0
+		local ok, err = pcall(Hint.decorate, { { title = i18n.get("menu.global.suspend") } }, double,
+			function() rebuilds = rebuilds + 1 end)
+		hs.styledtext.new = saved
+		helpers.assert_true(ok, tostring(err))
+		Hint._holder_watch.check()
+		helpers.assert_eq(rebuilds, 0, "the same key rebuilds nothing")
+		double.holder = "right_command"
+		Hint._holder_watch.check()
+		Hint._holder_watch.check()
+		helpers.assert_eq(rebuilds, 1, "the new key rebuilds the menu once")
+		Hint._holder_watch.stop()
+	end)
+end)
+
+helpers.describe("macOS script chord key (script_control.chord_holder)", function()
+	helpers.it("is the right Option key only while the Karabiner rules are in force", function()
+		local script = require("modules.shortcuts.script_control")
+		helpers.assert_eq(script.holder_for({ rules_in_force = function() return true end }),
+			script.CHORD_HOLDER.RIGHT_OPTION)
+		helpers.assert_eq(script.holder_for({ rules_in_force = function() return false end }),
+			script.CHORD_HOLDER.RIGHT_COMMAND)
+		helpers.assert_eq(script.holder_for(nil), script.CHORD_HOLDER.RIGHT_COMMAND,
+			"without a remap facade only the right Command fallback runs a chord")
+		helpers.assert_eq(script.holder_for({ rules_in_force = function() error("unreadable") end }),
+			script.CHORD_HOLDER.RIGHT_COMMAND, "an unreadable state names the fallback key")
+	end)
+
+	helpers.it("names the shortcuts module's live key through script control", function()
+		local shortcuts = require("modules.shortcuts")
+		helpers.assert_true(rawequal(shortcuts.script_chord_holder, require("modules.shortcuts.script_control").chord_holder))
 	end)
 end)

@@ -3680,6 +3680,21 @@ function M.lease_phase()
 	return phase
 end
 
+--- Whether Ergopti's Karabiner rules are in force now, read from memory: the
+--- integration is on, no rule an older release left blocks the deploy, and the
+--- engine this boot runs has them applied (Ergopti's own runtime ready, or the
+--- shared runtime's lease active). Only then does the physical right Command
+--- key act as the right Option key and run the script chords through their
+--- sentinels; otherwise script control takes the physical right Command key.
+--- @return boolean in_force
+function M.rules_in_force()
+	if not _state or _state.enabled ~= true then return false end
+	if M.legacy_rule_conflicts() ~= nil then return false end
+	local owned = M.owned_runtime_status()
+	if owned ~= nil then return owned.state == "ready" end
+	return M.lease_phase() == "active"
+end
+
 --- Enables or disables the Karabiner integration and persists the choice.
 --- When enabling: deploys inert token-gated rules, then activates the exact lease.
 --- When disabling: revokes only that lease; stock Karabiner remains user-managed.

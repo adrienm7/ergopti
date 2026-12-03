@@ -168,6 +168,7 @@ local function with_provider(kind, options, body)
 			end)
 			ctx.script_control = { ACTIONS = { selected }, SCRIPT_BINDING_PREFIX = "script__",
 				script_chord_slots = function() return { { id = "script_altgr_enter" } } end,
+				script_chord_holder = function() return "right_option" end,
 				set_shortcut_action = set_action,
 				get_shortcut_actions = function() return { script_altgr_enter = fixture.action } end,
 			}
