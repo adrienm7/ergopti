@@ -22,7 +22,6 @@ local M = {}
 
 local FUNCTIONS = { round = 1, floor = 1, ceil = 1, abs = 1, sqrt = 1, min = 0, max = 0 }
 local DECIMALS_SCALE = 1e10
-local INTEGER_LIMIT = 1e15
 
 
 
@@ -183,11 +182,12 @@ end
 
 --- Prints a number: ten decimals at most, no trailing zeros, no exponent.
 --- @param value number
+--- @param integer_max number Below it an integral result prints without decimals (registry limits.calc_integer_max).
 --- @return string
-local function format(value)
+local function format(value, integer_max)
 	local rounded = math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE
 	if rounded == 0 then return "0" end
-	if rounded == math.floor(rounded) and math.abs(rounded) < INTEGER_LIMIT then
+	if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then
 		return string.format("%.0f", rounded)
 	end
 	local text = string.format("%.10f", rounded)
@@ -196,11 +196,12 @@ end
 
 --- Evaluates a parsed expression to its printed result.
 --- @param tree table From `parse`.
+--- @param integer_max number The registry's limits.calc_integer_max.
 --- @return string|nil result
-function M.run(tree)
+function M.run(tree, integer_max)
 	local value = evaluate(tree)
 	if value == nil or value ~= value or value == math.huge or value == -math.huge then return nil end
-	return format(value)
+	return format(value, integer_max)
 end
 
 return M

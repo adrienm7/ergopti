@@ -214,6 +214,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../core/ui/ui/tooltip/position_receipt.ahk
 #Include ../core/text/engine/utils.ahk
 #Include ../hotstrings/engine/text_case.ahk
+#Include ../hotstrings/engine/template/api.ahk
 #Include ../infra/wrap_pair.ahk
 #Include ../infra/open_target.ahk
 #Include ../settings/engine/send_input_parameter.ahk
@@ -2166,6 +2167,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_cascade.ahk
 #Include unit/hotstrings/engine/engine/test_final_result.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
+#Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/engine/test_action_entry.ahk
 #Include unit/hotstrings/engine/engine/test_output_tokens.ahk
 #Include meta/hotstrings/engine/catalogue/test_combo_auto_escaping.ahk

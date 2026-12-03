@@ -120,7 +120,7 @@ local function clock(context, node, token_text)
 	if not tokens then
 		tokens = Datetime.parse_format(token_text or registry.data.default_formats[node.name], registry.data.date_tokens)
 	end
-	return Datetime.format(time, tokens, context.env.names or registry.data.english_names)
+	return Datetime.format(time, tokens, context.env.names or registry.data.english_names, registry.limits.short_name_chars)
 end
 
 local function lorem(context, count)
@@ -160,7 +160,7 @@ local function raw_value(context, node)
 	end
 	if name == "lorem" then return lorem(context, node.n) end
 	if name == "calc" then
-		local result = Calc.run(node.expression)
+		local result = Calc.run(node.expression, context.registry.limits.calc_integer_max)
 		if not result then refuse("calc_error", name) end
 		return result
 	end

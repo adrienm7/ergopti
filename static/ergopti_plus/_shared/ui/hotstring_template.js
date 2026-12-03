@@ -37,10 +37,8 @@ var HOTSTRING_TEMPLATE = (function () {
 	const WORKFLOW_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 	const MILLISECONDS_PER_SECOND = 1000;
 	const SECONDS_PER_DAY = 86400;
-	const SHORT_NAME_LENGTH = 3;
 	const THURSDAY = 4;
 	const DECIMALS_SCALE = 1e10;
-	const INTEGER_LIMIT = 1e15;
 	const FILTERABLE_FAMILY = new Set(['text', 'time', 'generators']);
 	const ACTIONS = new Set([
 		'key',
@@ -650,18 +648,18 @@ var HOTSTRING_TEMPLATE = (function () {
 		return left % right;
 	}
 
-	function formatNumber(value) {
+	function formatNumber(value, integerMax) {
 		const rounded = Math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE;
 		if (rounded === 0) return '0';
-		if (rounded === Math.floor(rounded) && Math.abs(rounded) < INTEGER_LIMIT)
+		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax)
 			return rounded.toFixed(0);
 		return rounded.toFixed(10).replace(/0+$/, '').replace(/\.$/, '');
 	}
 
-	function runCalc(tree) {
+	function runCalc(tree, integerMax) {
 		const value = evaluateCalc(tree);
 		if (value === null || !Number.isFinite(value)) return null;
-		return formatNumber(value);
+		return formatNumber(value, integerMax);
 	}
 
 	// ====================================
@@ -798,9 +796,9 @@ var HOTSTRING_TEMPLATE = (function () {
 		return tokens;
 	}
 
-	function formatTime(time, tokens, names) {
+	function formatTime(time, tokens, names, shortChars) {
 		const shortName = (full, shortList, position) =>
-			(shortList && shortList[position]) || chars(full).slice(0, SHORT_NAME_LENGTH).join('');
+			(shortList && shortList[position]) || chars(full).slice(0, shortChars).join('');
 		let out = '';
 		for (const token of tokens) {
 			if (token.literal !== undefined) {
@@ -1405,7 +1403,12 @@ var HOTSTRING_TEMPLATE = (function () {
 					node.date && node.date.tokens
 						? node.date.tokens
 						: parseDateFormat(tokenText || data.default_formats[node.name], data.date_tokens);
-				return formatTime(time, tokens, env.names || data.english_names);
+				return formatTime(
+					time,
+					tokens,
+					env.names || data.english_names,
+					data.limits.short_name_chars
+				);
 			};
 			const lorem = (count) => {
 				const out = [];
@@ -1440,7 +1443,7 @@ var HOTSTRING_TEMPLATE = (function () {
 				}
 				if (name === 'lorem') return lorem(node.n);
 				if (name === 'calc') {
-					const result = runCalc(node.expression);
+					const result = runCalc(node.expression, data.limits.calc_integer_max);
 					if (result === null) refuse('calc_error', name);
 					return result;
 				}
