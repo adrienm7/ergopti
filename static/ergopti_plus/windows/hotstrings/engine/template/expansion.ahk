@@ -360,7 +360,14 @@ HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen) {
 		"consume_terminator", _HSE_EndCharConsumed(EndChar, ForceConsumeEndChar),
 		"nbsp_stripped", HSE_TypoNbspStripped, "output", "", "erase_trigger", true))
 	Held := (!EndCharOnScreen && EndChar != "") ? EndChar : ""
-	Ports := (_HsTplPortsOverride is Map) ? _HsTplPortsOverride : HsTplDefaultPorts()
+	; The driver's own ports unless a test installed its fakes; a seam that is
+	; neither 0 nor a Map is a broken test setup, refused instead of half-used.
+	if !_HsTplPortsOverride
+		Ports := HsTplDefaultPorts()
+	else if (_HsTplPortsOverride is Map)
+		Ports := _HsTplPortsOverride
+	else
+		throw TypeError("the template ports override must be a Map or 0")
 	Expansion := HsTplExpansion(Spec.EntryTemplate, Map("erase", Plan["erase"], "tail", Plan["tail"], "held", Held,
 		"private", Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate ? true : false), Ports)
 	Ports["arm"].Call(ObjBindMethod(Expansion, "Run"), 1)
