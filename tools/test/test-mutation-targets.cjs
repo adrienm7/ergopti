@@ -30,6 +30,9 @@
  *    page port the Versions page loads as a plain script, then pins its
  *    normalisation, parsing, zero-padded cores and prerelease ordering, so the
  *    port cannot drift from the canonical order version.js is pinned to.
+ * 8. Metrics freshness banner: pins its pure core state by state, then runs the
+ *    real script against a page fixture that records the banner, its style and
+ *    its classes, so every render, revision guard and locale reword is reached.
  * ==============================================================================
  */
 
@@ -2635,9 +2638,335 @@ suite('15/ Release Version Order (page port)', () => {
 	});
 });
 
+// =============================================
+// =============================================
+// ======= 16/ Metrics Freshness Banner =======
+// =============================================
+// =============================================
+
+suite('16/ Metrics Freshness Banner', () => {
+	const source = path.resolve(__dirname, '../..', sharedRel('ui/metrics_freshness.js'));
+	const strings = {
+		'ui_metrics_freshness.stale': 'Data from {date} — update running',
+		'ui_metrics_freshness.loading': 'Loading metrics…',
+		'ui_metrics_freshness.failed': 'Update failed — showing data from {date}',
+		'ui_metrics_freshness.failed_empty': 'Update failed',
+		'ui_metrics_freshness.incomplete': 'History incomplete'
+	};
+	const french = {
+		'ui_metrics_freshness.stale': 'Données du {date} — mise à jour en cours…',
+		'ui_metrics_freshness.incomplete': 'Historique incomplet'
+	};
+	// 2026-09-29 14:05 local time.
+	const at = new Date(2026, 8, 29, 14, 5).getTime();
+	const stale_text = (api) => 'Data from ' + api.format_moment(at, 'en-US') + ' — update running';
+	const failed_text = (api) =>
+		'Update failed — showing data from ' + api.format_moment(at, 'en-US');
+
+	/** A page node carrying the members the banner touches. */
+	const node = (tag) => {
+		const classes = new Set();
+		return {
+			tag,
+			children: [],
+			style: {},
+			textContent: '',
+			attributes: {},
+			classList: {
+				toggle(name, on) {
+					if (on) classes.add(name);
+					else classes.delete(name);
+				},
+				contains: (name) => classes.has(name)
+			},
+			setAttribute(name, value) {
+				this.attributes[name] = value;
+			},
+			appendChild(child) {
+				this.children.push(child);
+			}
+		};
+	};
+
+	/** A page whose body and head record what the banner appends to them. */
+	const make_page = () => {
+		const listeners = [];
+		const body = node('body');
+		body.insertBefore = function (child) {
+			this.children.unshift(child);
+		};
+		const document = {
+			head: node('head'),
+			body,
+			createElement: node,
+			addEventListener(name, callback) {
+				listeners.push({ name, callback });
+			}
+		};
+		return {
+			document,
+			body,
+			fire(name) {
+				for (const listener of listeners) if (listener.name === name) listener.callback();
+			}
+		};
+	};
+
+	/** Loads the banner, headless when the page has no document. */
+	const load = (document) => {
+		const sandbox = { console, process };
+		if (document) sandbox.document = document;
+		sandbox.window = sandbox;
+		vm.createContext(sandbox);
+		vm.runInContext(fs.readFileSync(source, 'utf8'), sandbox, { filename: source });
+		return sandbox;
+	};
+
+	test('serves its pure core without a page', () => {
+		const api = load(null).metrics_freshness;
+		assert.equal(typeof api.describe_freshness, 'function');
+		assert.equal(typeof api.describe_incomplete, 'function');
+		assert.equal(typeof api.format_moment, 'function');
+		// No page to draw on, so no banner entry point.
+		assert.equal(api.show, undefined);
+		assert.equal(api.mark_incomplete, undefined);
+		// A page that cannot create nodes has no banner either.
+		assert.equal(load({}).metrics_freshness.show, undefined);
+	});
+
+	test('formats the moment a snapshot was computed in the active locale', () => {
+		const api = load(null).metrics_freshness;
+		const english = api.format_moment(at, 'en-US');
+		assert.match(english, /September/);
+		assert.match(english, /29/);
+		assert.match(english, /2026/);
+		assert.match(english, /05/);
+		assert.match(api.format_moment(at, 'fr'), /septembre/);
+		// A locale the platform refuses falls back to the ISO moment.
+		assert.match(api.format_moment(at, 'not a locale'), /^2026-09-29T/);
+	});
+
+	test('labels every host freshness state', () => {
+		const api = load(null).metrics_freshness;
+		const stale = api.describe_freshness({ state: 'stale', generated_at: at }, strings, 'en-US');
+		assert.equal(stale.visible, true);
+		assert.equal(stale.failed, false);
+		assert.equal(stale.text, stale_text(api));
+
+		const loading = api.describe_freshness({ state: 'loading' }, strings, 'en-US');
+		assert.equal(loading.visible, true);
+		assert.equal(loading.failed, false);
+		assert.equal(loading.text, 'Loading metrics…');
+
+		const failed = api.describe_freshness({ state: 'failed', generated_at: at }, strings, 'en-US');
+		assert.equal(failed.visible, true);
+		assert.equal(failed.failed, true);
+		assert.equal(failed.text, failed_text(api));
+
+		const empty = api.describe_freshness({ state: 'failed' }, strings, 'en-US');
+		assert.equal(empty.visible, true);
+		assert.equal(empty.failed, true);
+		assert.equal(empty.text, 'Update failed');
+
+		// Only a stale state carrying a positive moment is dated data.
+		for (const state of ['fresh', 'unknown', undefined, null]) {
+			const view = api.describe_freshness({ state }, strings, 'en-US');
+			assert.equal(view.visible, false, String(state));
+			assert.equal(view.failed, false, String(state));
+			assert.equal(view.text, '', String(state));
+		}
+		for (const generated_at of [undefined, null, 0, -1, 'now', NaN, Infinity]) {
+			const view = api.describe_freshness({ state: 'stale', generated_at }, strings, 'en-US');
+			assert.equal(view.visible, false, String(generated_at));
+			assert.equal(view.text, '', String(generated_at));
+		}
+		// A moment that arrives as a numeric string is still a moment.
+		const numeric = api.describe_freshness(
+			{ state: 'stale', generated_at: String(at) },
+			strings,
+			'en-US'
+		);
+		assert.equal(numeric.visible, true);
+		assert.equal(numeric.text, stale_text(api));
+
+		// No host state at all, and no strings: the raw key stands.
+		assert.equal(api.describe_freshness(null, strings, 'en-US').visible, false);
+		assert.equal(api.describe_freshness(undefined, strings, 'en-US').text, '');
+		assert.equal(
+			api.describe_freshness({ state: 'loading' }, {}, 'en-US').text,
+			'ui_metrics_freshness.loading'
+		);
+		assert.equal(
+			api.describe_freshness({ state: 'loading' }, null, 'en-US').text,
+			'ui_metrics_freshness.loading'
+		);
+		// An undated failure is not the dated wording.
+		assert.equal(
+			api.describe_freshness({ state: 'failed' }, {}, 'en-US').text,
+			'ui_metrics_freshness.failed_empty'
+		);
+	});
+
+	test('labels data built from an incomplete history read', () => {
+		const api = load(null).metrics_freshness;
+		assert.equal(
+			api.describe_incomplete({ manifest: true, range: false }, strings),
+			'History incomplete'
+		);
+		assert.equal(
+			api.describe_incomplete({ manifest: false, range: true }, strings),
+			'History incomplete'
+		);
+		assert.equal(
+			api.describe_incomplete({ manifest: true, range: true }, strings),
+			'History incomplete'
+		);
+		assert.equal(api.describe_incomplete({ manifest: true }, strings), 'History incomplete');
+		assert.equal(api.describe_incomplete({ manifest: false, range: false }, strings), '');
+		assert.equal(api.describe_incomplete(null, strings), '');
+		assert.equal(api.describe_incomplete(undefined, strings), '');
+		// Only a real flag is a flag.
+		assert.equal(api.describe_incomplete({ manifest: 1, range: 0 }, strings), '');
+		assert.equal(
+			api.describe_incomplete({ manifest: true, range: false }, {}),
+			'ui_metrics_freshness.incomplete'
+		);
+	});
+
+	test('draws one banner and applies each host state to it', () => {
+		const page = make_page();
+		const page_window = load(page.document);
+		const api = page_window.metrics_freshness;
+		page_window._i18n_strings = strings;
+		page_window._i18n_locale = 'en-US';
+
+		// Nothing is drawn before the first host state, even when a locale lands.
+		page.fire('i18n:applied');
+		assert.equal(page.body.children.length, 0);
+
+		assert.equal(api.show({ state: 'stale', generated_at: at }, 0), true);
+		assert.equal(page.body.children.length, 1);
+		assert.equal(page.document.head.children.length, 1);
+		const root = page.body.children[0];
+		assert.equal(root.tag, 'p');
+		assert.equal(root.id, 'metrics_freshness_banner');
+		assert.equal(root.attributes.role, 'status');
+		assert.equal(root.attributes['aria-live'], 'polite');
+		assert.equal(root.style.display, 'block');
+		assert.equal(root.classList.contains('failed'), false);
+		assert.equal(root.classList.contains('incomplete'), false);
+		assert.equal(root.textContent, stale_text(api));
+
+		const style = page.document.head.children[0];
+		assert.equal(style.tag, 'style');
+		assert.match(
+			style.textContent,
+			/^#metrics_freshness_banner\{position:sticky;top:0;z-index:49;margin:0;padding:8px 14px;font-size:13px;background:rgba\(59,130,246,0\.12\);border-bottom:1px solid rgba\(59,130,246,0\.35\);display:none\}/
+		);
+		assert.match(
+			style.textContent,
+			/#metrics_freshness_banner\.failed\{background:rgba\(220,53,69,0\.16\);border-color:rgba\(220,53,69,0\.5\)\}/
+		);
+		assert.match(
+			style.textContent,
+			/#metrics_freshness_banner\.incomplete\{background:rgba\(245,158,11,0\.16\);border-color:rgba\(245,158,11,0\.5\)\}/
+		);
+
+		// A repaint adds no second banner and no second style.
+		assert.equal(api.show({ state: 'stale', generated_at: at }, 0), true);
+		assert.equal(page.body.children.length, 1);
+		assert.equal(page.document.head.children.length, 1);
+
+		// A failed update keeps the snapshot's date on screen.
+		assert.equal(api.show({ state: 'failed', generated_at: at }, 1), true);
+		assert.equal(root.style.display, 'block');
+		assert.equal(root.classList.contains('failed'), true);
+		assert.equal(root.classList.contains('incomplete'), false);
+		assert.equal(root.textContent, failed_text(api));
+
+		// An incomplete read joins the wording, without painting a failed banner
+		// in the incomplete colour: the failure keeps its own.
+		api.mark_incomplete('range', true);
+		assert.equal(root.classList.contains('failed'), true);
+		assert.equal(root.classList.contains('incomplete'), false);
+		assert.equal(root.textContent, failed_text(api) + ' History incomplete');
+
+		api.mark_incomplete('range', false);
+		assert.equal(root.classList.contains('incomplete'), false);
+		assert.equal(root.textContent, failed_text(api));
+
+		// Fresh data hides the banner once nothing is flagged incomplete.
+		assert.equal(api.show({ state: 'fresh' }, 2), true);
+		assert.equal(root.style.display, 'none');
+		assert.equal(root.classList.contains('failed'), false);
+		assert.equal(root.textContent, '');
+
+		// The notice keeps the banner up even over fresh data, and is the only
+		// thing it has to say then.
+		api.mark_incomplete('range', true);
+		assert.equal(root.style.display, 'block');
+		assert.equal(root.classList.contains('failed'), false);
+		assert.equal(root.classList.contains('incomplete'), true);
+		assert.equal(root.textContent, 'History incomplete');
+		api.mark_incomplete('range', false);
+		assert.equal(root.style.display, 'none');
+		assert.equal(root.classList.contains('incomplete'), false);
+		assert.equal(root.textContent, '');
+
+		// The manifest flag alone is enough to flag the history.
+		api.mark_incomplete('manifest', true);
+		assert.equal(root.classList.contains('incomplete'), true);
+		assert.equal(root.textContent, 'History incomplete');
+		api.mark_incomplete('manifest', false);
+		assert.equal(root.textContent, '');
+
+		// An older revision never replaces a newer one.
+		assert.equal(api.show({ state: 'loading' }, 5), true);
+		assert.equal(root.style.display, 'block');
+		assert.equal(root.textContent, 'Loading metrics…');
+		assert.equal(api.show({ state: 'fresh' }, 4), false);
+		assert.equal(root.textContent, 'Loading metrics…');
+		assert.equal(api.show({ state: 'stale', generated_at: at }, 5), true);
+		assert.equal(root.textContent, stale_text(api));
+
+		// A revision that is not a safe integer is not a publication.
+		for (const revision of [1.5, '6', NaN, Infinity, Number.MAX_SAFE_INTEGER + 2]) {
+			assert.equal(api.show({ state: 'fresh' }, revision), false, String(revision));
+		}
+		assert.equal(root.textContent, stale_text(api));
+
+		assert.throws(() => api.mark_incomplete('n-gram', true), {
+			name: 'TypeError',
+			message: /^Incomplete metrics part must be "manifest" or "range"$/
+		});
+		assert.equal(root.textContent, stale_text(api));
+
+		// One banner and one style for the whole session.
+		assert.equal(page.body.children.length, 1);
+		assert.equal(page.document.head.children.length, 1);
+	});
+
+	test('rewords the banner when a locale lands after the state', () => {
+		const page = make_page();
+		const page_window = load(page.document);
+		const api = page_window.metrics_freshness;
+		assert.equal(api.show({ state: 'stale', generated_at: at }, 1), true);
+		const root = page.body.children[0];
+		// Before the locale lands the banner can only show its key.
+		assert.equal(root.textContent, 'ui_metrics_freshness.stale');
+		page_window._i18n_strings = french;
+		page_window._i18n_locale = 'fr';
+		page.fire('i18n:applied');
+		assert.equal(
+			root.textContent,
+			'Données du ' + api.format_moment(at, 'fr') + ' — mise à jour en cours…'
+		);
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 16/ Test Suite Result Summary =======
+// ======= 17/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 
