@@ -10,12 +10,12 @@ hotstring (`@sheet★` typing a Google Sheets link built from a pasted ID); the
 maintainer asked for the whole variable system.
 
 Status: phase 1 (the shared engine, the registry, the schema, the editor, the
-corpus and the driver interface below) is delivered. Phase 2 (the per-OS
-providers and the operation executors, the Windows port) implements the
-interface of this document: macOS and Linux are delivered (see "The macOS driver"
-and "The Linux driver"); Windows follows. Until a driver sets its executor flag,
-its loader refuses a template entry with `executor_missing` instead of typing
-its braces.
+corpus and the driver interface below) and phase 2 (the per-OS providers and
+the operation executors) are delivered on the three systems: see "The macOS
+driver", "The Linux driver" and "The Windows driver". A driver without an
+executor would refuse a template entry with `executor_missing` instead of
+typing its braces, and the registry's `pending_executors` (empty today) would
+grey its editor panel.
 
 ## One source of truth
 
@@ -459,76 +459,134 @@ Backspace undo (its output is not the stored text).
 - `beep` (the desktop sound tools differ), `open` and `workflow` from a real
   expansion, and a `{wait}` template while the user keeps typing.
 
-## Windows follow-up
+## The Windows driver
 
-The shipped Windows state is safe without the executor. A template entry is
-read, kept and shown, never typed:
+Owners (`static/ergopti_plus/windows/hotstrings/`):
 
-- The entry pattern `HS_EntryPattern` (`core/text/engine/toml/loader.ahk`)
-  recognises `template = true|false`. `HS_EntryApplyAction` refuses a template
-  entry with the logged reason `executor_missing` (never its output), and so do
-  the live reload of a personal section (`ReloadPersonalSection`), the preview
-  indexer (`hotstrings/engine/matcher/registry.ahk`) and the bundled-cache reader
-  (`hotstrings/engine/catalogue/cache.ahk`, which throws).
-- The personal TOML path keeps the flag byte for byte: `personal_toml_io.ahk`
-  (model validation: a non-boolean flag is refused),
-  `personal_toml_preservation.ahk` (the row projection, the writer's canonical
-  member order, `template` before `priority`, and a row spelled
-  `template = false` keeps its text) and `personal_toml_editor_webview.ahk`
-  (sends `template:true` and `platform:"windows"` to the page).
-- The registry's `pending_executors` lists the systems whose driver has no
-  executor (`{ "windows": "executor_pending" }`). The editor then shows the
-  template box and the « Variables et actions » panel disabled with the reason
-  (« pas encore disponible sur Windows », `hotstring_template.reason.executor_pending`
-  in the 21 locales), lists every variable, filter and example as unavailable,
-  skips the validation and the preview it cannot run, and an entry already
-  flagged stays visible, checked and editable as plain text: its flag is saved
-  back. The engine port itself still compiles for `windows`, so the corpus stays
-  the contract of the port below.
+| File                             | Role                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------- |
+| `engine/template/api.ahk`        | The engine port (parser, renderer, filters, regex, calc, dates), replaying the corpus |
+| `engine/template/expansion.ahk`  | Loader admission (`HsTplAdmitEntry`), the run: gate, prefetch, render, execute        |
+| `engine/template/sources.ahk`    | The providers over ports, one deadline (`HsTplFetch`), the language's date names      |
+| `engine/template/executor.ahk`   | The operation sequence (`HsTplRun`)                                                   |
+| `engine/template/keystrokes.ahk` | A rendered chord, literal text and caret steps as one Send string                     |
+| `engine/template/counters.ahk`   | `template_counters.json` in the configuration folder, commit after success            |
+| `adapters/template_desktop.ahk`  | Every native call: battery, locale, the WinRT clipboard history, UUID, real path      |
+| `engine/matcher/dispatch.ahk`    | `HSE_DispatchMatch` hands a template spec to `HsTplDispatch`                          |
 
-AutoHotkey tests added (written on a host without AutoHotkey, never executed
-there; run them on Windows and fix any slip before the port starts), all in
+### Loading
+
+`HS_EntryApplyAction` (`core/text/engine/toml/loader.ahk`, the boot loader) and
+the live reload of a personal section (`ReloadPersonalSection`) admit a
+`template = true` entry through `HsTplAdmitEntry`, the twin of `entry.lua`:
+`template_not_boolean`, `template_with_action`, or the parser's refusal with its
+position, logged once; an admitted entry is registered with its compiled
+template (`Spec.EntryTemplate`), its output never parsed as `{Key}` tokens,
+final, never a cascade link. The preview indexer does not preview a template
+(its text is only known when it runs) and the bundled cache refuses one (a
+bundled file never carries one). The personal TOML path keeps the flag byte for
+byte (`personal_toml_io.ahk`, `personal_toml_preservation.ahk`,
+`personal_toml_editor_webview.ahk`, which sends `template:true` and
+`platform:"windows"` to the page).
+
+### Execution
+
+1. The matcher decides as for any entry (trigger, case, delay), then
+   `HSE_DispatchMatch` returns a pending verdict and the run starts on the next
+   timer turn: the key callback never waits for a copy, the UIA worker or a
+   file. An end key the driver holds back (Enter, Tab) is owned by the run: it
+   follows a template of text only, and is typed back on a refusal, so it never
+   submits a form before the text.
+2. The destination is captured (window, focused control, physical-input
+   generation). The secure-field gate (`SFD_IsSecureField`) comes first; a
+   browser field the native check cannot classify is secure until its UIA
+   probe answers, so the gate asks again every
+   `[hotstrings] template_prefetch_poll_ms` within the deadline, then refuses
+   with `secure_field`. No source is read before it opens.
+3. The sources are fetched under `[hotstrings] template_prefetch_deadline_ms`;
+   an unanswered one is `cancelled`. A refusal of the fetch or the render types
+   nothing, logs one WARNING (reason, variable name and its length) and shows
+   the translated `hotstring_template.refusal.*` notice.
+4. A physical key, a focus change or a pause before the output cancels the run
+   with one WARNING. Then the matcher buffers are reset and the operations run:
+   the trigger's Backspaces, the text, the chords (`mod` is Ctrl, `cmd` and
+   `super` the Windows key) and the caret steps up to the next paste, effect or
+   wait are one SendInput string sent through the hotstring burst path
+   (`_HSE_SendBurstUnpaced`, synthetic for the keystats, private when the
+   template read a desktop value, hidden from the prefix watcher). A `paste`
+   goes through `TextSend`'s clipboard mode and its restore; in Notepad, which
+   drops typed bursts, the text goes the same way. `notify` is the notifier,
+   `beep` the system sound, `open` the shell (http and https only), `workflow`
+   the `run_workflow` path (`WorkflowsRunEntryAction`). A `wait` is a timer; the
+   rest runs only in the same window and control, and a newer template cancels
+   it. A failure stops the sequence with an ERROR naming the operation index.
+5. The counters are committed after the last operation succeeded, in the macOS
+   layout (`{"counters":{...},"version":1}`); a damaged or newer file refuses the
+   counter (`counter_unavailable`) and is never rewritten.
+
+### Providers
+
+- `clipboard`: the clipboard adapter; `unavailable` while a driver paste
+  borrows the clipboard.
+- `selection`: `GetSelectionAsync` (Ctrl+C, the copy awaited, the clipboard
+  restored); `not_supported` in a terminal, where Ctrl+C would interrupt the
+  running program; nothing selected is the empty value.
+- `url`: the foreground Chrome, Edge, Firefox or Brave window, read in the UIA
+  probe worker: the address bar (Chromium's omnibox, Firefox's urlbar) when it
+  shows a scheme; Chrome hides it, so the page's own document address is then
+  taken once Chromium's accessibility is on, only when it holds what the bar
+  shows. Any other window or no readable address is `no_browser_url`, an
+  elevated browser `permission_missing`, no UIA `not_supported`.
+- `title`, `app` (the executable name without `.exe`): the window manager.
+- `user` (`A_UserName`), `host` (`A_ComputerName`), `locale`
+  (`GetUserDefaultLocaleName`), `lang` (the Ergopti language), `battery`
+  (`GetSystemPowerStatus`; `unavailable` without a battery).
+- `clipboard_history:N`: the Windows clipboard history (WinRT
+  `Clipboard.GetHistoryItemsAsync`): history off is `not_supported`, a refused
+  read `permission_missing`, a missing entry `not_found`, an entry without text
+  the empty value.
+- `pi`: the personal information while its family is on (`unavailable`
+  otherwise, `not_found` for a missing field).
+- `file`: below the personal hotstrings folder only, through the real path
+  (`GetFinalPathNameByHandle`: a link or junction leading out is refused), UTF-8
+  within `limits.file_max_bytes`.
+- Names: `{date:dddd}` and `{date:MMMM}` follow the Ergopti language, from the
+  same locale keys as macOS. `uuid` is `CoCreateGuid`, `random` AutoHotkey's
+  `Random`.
+
+### Tests
+
+AutoHotkey, in `tests/unit/hotstrings/engine/template/` (`--only template-`):
+the corpus (`test_vectors.ahk`), the keystrokes (`template-keys`), the counters
+(`template-counters`), the providers with fakes and the real system sources
+(`template-providers`), the executor (`template-executor`) and the run's order,
+refusals and commit rule (`template-expansion`). The personal TOML path, in
 `tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk` (included by
-`test_toml_io.ahk`); `--only personal-template` runs them all:
+`test_toml_io.ahk`; `--only personal-template`):
 
-- `personal-template: the loader recognises template = true and refuses the entry (personal-template)`
-- `personal-template: the live personal reload skips a template entry (personal-template)`
+- `personal-template: the loader admits a valid template = true entry and refuses a broken one (personal-template)`
+- `personal-template: the template admission mirrors the shared entry rules (personal-template)`
+- `personal-template: the live personal reload admits a template entry like the boot loader (personal-template)`
 - `personal-template: the writer refuses a template that is not a boolean (personal-template)`
 - `personal-template: a template row round-trips byte for byte and the flag toggles (personal-template)`
 - `personal-template: an untouched template = false row keeps its text (personal-template)`
 - `personal-template: the editor bridge sends the flag back to the page (personal-template)`
 
-Edited AutoHotkey sources, none executed: `core/text/engine/toml/loader.ahk`
-(`HS_EntryPattern`, `HS_EntryLineTemplate`, `HS_EntryApplyAction`,
-`HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING`), `hotstrings/engine/matcher/registry.ahk`,
-`hotstrings/engine/catalogue/cache.ahk`, `personal_toml_io.ahk`,
-`personal_toml_preservation.ahk`, `personal_toml_editor_webview.ahk`. The
-existing `personal-editor-preservation:*`, `hotstring-actions` and
-`Personal editor WebView` tests cover the neighbours and must stay green.
-The displayed entry counts (`CountTomlSection`) still count a template entry
-the loader refuses.
+`tools/test/test-hotstring-template-windows-gate.cjs` pins the shipped state
+(no pending executor, the editor enabled on Windows, every Windows host of the
+page sending `platform`).
 
-The AutoHotkey port of the engine is in `hotstrings/engine/template/`
-(`HsTplSharedRegistry`, `HsTplCompile`, `HsTplRequirements`, `HsTplRender`,
-`HsTplValuesProvider`). It reads the registry at run time and replays
-`template_vectors.json` in
-`tests/unit/hotstrings/engine/template/test_vectors.ahk`
-(`--only template-vectors`). Its regex matcher and compiler keep explicit
-stacks: AutoHotkey stops a script at about 1,350 nested calls, below the Lua
-matcher's depth budget, so a recursive port would crash where Lua refuses with
-`regex_too_complex`. Its env is an object (`Os`, `Now` and `Names` as Maps with
-the Lua field names, `Timestamp`, and the callables `Provider`, `Uuid`, `Random`,
-`Counter`); a provider returns `Map("value", text)` or `Map("reason", reason)`.
+## Field checks pending (Windows, need a real desktop)
 
-The Windows work that remains, pinned by the same corpus:
-
-- The providers (UI Automation for the address and title, the clipboard
-  history, the battery) and the executor (one `SendInput` transaction, the
-  existing paste path), then the loader hook: replace the refusal in
-  `HS_EntryApplyAction` and `ReloadPersonalSection` by the admission, delete
-  `pending_executors` from the registry (regenerate the editor script), and update
-  `tools/test/test-hotstring-template-windows-gate.cjs`, which pins the pending
-  state on purpose.
+- `{clipboard}` and `{date:YYYY-MM-DD}` in a browser field, in Notepad (the
+  paste route) and in a password field (refused, the trigger kept).
+- `{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}`, `{wait:2s}` while typing, and
+  `{cursor}` after accented text and an emoji.
+- `{url}` in Chrome (the document address once accessibility is on: the
+  address bar hides the scheme), Edge, Firefox and Brave, and in an elevated
+  browser; `{clipboard_history:1}` with the history on and off.
+- A template completed by Enter or Tab (the held key typed after the text or
+  back on a refusal), and in a terminal (the atomic burst, as action entries).
 
 ## Deferred
 

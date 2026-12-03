@@ -1640,7 +1640,6 @@
 	"hotstring_template.reason.no_history": "이 시스템에는 클립보드 기록이 없음",
 	"hotstring_template.reason.laptop_only": "배터리가 있는 컴퓨터에서만",
 	"hotstring_template.reason.deferred": "예정됨, 아직 사용 불가",
-	"hotstring_template.reason.executor_pending": "Windows에서는 아직 사용할 수 없음",
 	"hotstring_template.chord_legend": "키보드 단축키 도우미",
 	"hotstring_template.chord_hint": "입력할 단축키를 캡처하세요. “mod”는 macOS에서는 Command, 그 외에는 Ctrl입니다.",
 	"hotstring_template.chord_capture": "단축키 캡처",

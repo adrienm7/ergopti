@@ -22,9 +22,7 @@
 		"calc_integer_max": 1000000000000000,
 		"short_name_chars": 3
 	},
-	"pending_executors": {
-		"windows": "executor_pending"
-	},
+	"pending_executors": {},
 	"families": ["text", "time", "generators", "keys", "flow", "filters", "examples"],
 	"variables": [
 		{

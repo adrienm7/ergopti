@@ -496,6 +496,9 @@ if UIASW_IsWorkerInvocation()
 ; preflight that invalidates it. Its globals initialise at this include
 ; position; hotstrings/hotstrings.ahk's later #Include of it is then a no-op.
 #Include hotstrings/engine/dynamic/user_code.ahk
+; The hotstring output templates (engine, providers, executor): the loader
+; below admits a template entry with them, and the matcher runs it.
+#Include hotstrings/engine/template/expansion.ahk
 ; Generated terminator catalogue (single source of truth — shared with macOS via
 ; _shared/core/text/data/domain/Terminators.spec.js). Both the tray and config-window delimiter
 ; menus render this catalogue so the word-terminator list never drifts between

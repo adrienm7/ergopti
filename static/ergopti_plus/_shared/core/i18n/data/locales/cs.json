@@ -1640,7 +1640,6 @@
 	"hotstring_template.reason.no_history": "tento systém nevede historii schránky",
 	"hotstring_template.reason.laptop_only": "jen na počítači s baterií",
 	"hotstring_template.reason.deferred": "plánováno, zatím nedostupné",
-	"hotstring_template.reason.executor_pending": "ve Windows zatím není k dispozici",
 	"hotstring_template.chord_legend": "Pomocník pro klávesové zkratky",
 	"hotstring_template.chord_hint": "Zachyťte zkratku, kterou chcete napsat. „mod“ znamená Command v macOS a jinde Ctrl.",
 	"hotstring_template.chord_capture": "Zachytit zkratku",

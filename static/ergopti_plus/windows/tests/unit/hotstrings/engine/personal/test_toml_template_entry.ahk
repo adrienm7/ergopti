@@ -1,21 +1,18 @@
 ﻿; tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk
 
 ; ==============================================================================
-; MODULE: Personal TOML Template Entries (Windows, fail-closed)
+; MODULE: Personal TOML Template Entries (Windows)
 ; DESCRIPTION:
 ; The shared personal editor can write `template = true` (docs/design/
-; hotstring-templates.md). The Windows driver has no template executor yet, so
-; this pins the two halves that must hold until it exists: the personal TOML
-; reader, writer and editor bridge keep the flag byte for byte on a round trip,
-; and the loader recognises the key but refuses the entry (executor_missing)
-; instead of typing its braces.
+; hotstring-templates.md). This pins both halves: the personal TOML reader,
+; writer and editor bridge keep the flag byte for byte on a round trip, and the
+; loader admits a valid template (compiled once) and refuses a broken one with
+; its reason instead of typing its braces.
 ;
 ; ROOT CAUSE ENCODED:
 ; The entry pattern did not know the key, so the flag was dropped on every save
 ; from the editor and the entry was silently skipped at load.
-;
-; NATIVE EXECUTION: written on a host without AutoHotkey; run the slugs listed
-; under "WINDOWS FOLLOW-UP" in docs/design/hotstring-templates.md on Windows.
+
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -24,37 +21,52 @@
 
 
 
-; ============================================
-; ============================================
-; ======= 1/ Reader and loader refusal =======
-; ============================================
-; ============================================
+; ==============================================
+; ==============================================
+; ======= 1/ Reader and loader admission =======
+; ==============================================
+; ==============================================
 
 _PTT_Line(Extra) {
 	return '"tpl" = { output = "https://x/{clipboard}", is_word = false, auto_expand = true'
 		. ', is_case_sensitive = false, final_result = false' . Extra . ' }'
 }
 
-_PTT_LoaderRefusesTemplate() {
+_PTT_LoaderAdmitsTemplate() {
 	global _HOTSTRING_ENTRY_PATTERN
-	AssertTrue(InStr(_DriverFuncBody("HS_EntryApplyAction"), '"executor_missing"') > 0, "the shared loader reason")
 	Template := _PTT_Line(", template = true")
 	AssertTrue(RegExMatch(Template, _HOTSTRING_ENTRY_PATTERN) > 0, "the entry pattern recognises the key")
 	AssertTrue(HS_EntryLineTemplate(Template), "a template = true entry is a template")
-	AssertFalse(HS_EntryApplyAction(Template, Map(), "test"), "and the loader refuses it: never typed with its braces")
-	; The key anywhere in the table, in any letter case, never slips through.
+	Options := Map()
+	AssertTrue(HS_EntryApplyAction(Template, Options, "test"), "the loader admits a valid template")
+	AssertTrue(IsObject(Options.Get("Template", 0)) && Options["Template"]["ok"], "and carries it compiled")
+	AssertTrue(Options.Get("OnlyText", false) && Options.Get("FinalResult", false),
+		"its output is never parsed as key tokens and nothing chains off it")
+	; The key anywhere in the table, in any letter case.
 	Upper := '"tpl" = { output = "{clipboard}", is_word = false, auto_expand = true'
 		. ', is_case_sensitive = false, final_result = false, Template = true }'
-	AssertFalse(HS_EntryApplyAction(Upper, Map(), "test"), "a capitalised key is refused too")
+	AssertTrue(HS_EntryApplyAction(Upper, Map(), "test"), "a capitalised key is a template too")
 	Leading := '"tpl" = { template = true, output = "{clipboard}", is_word = false, auto_expand = true'
 		. ', is_case_sensitive = false, final_result = false }'
 	AssertTrue(RegExMatch(Leading, _HOTSTRING_ENTRY_PATTERN) > 0, "the key may come first")
-	AssertFalse(HS_EntryApplyAction(Leading, Map(), "test"), "a leading template key is refused too")
+	; A broken template is refused: never typed with its braces.
+	Broken := '"tpl" = { output = "{clipboard|nonsense}", template = true }'
+	Refused := Map()
+	AssertFalse(HS_EntryApplyAction(Broken, Refused, "test"), "an unknown filter refuses the entry")
+	AssertFalse(Refused.Has("Template"), "and registers nothing")
+	HS_EntryLineAdmitTemplate(Broken, &Refusal)
+	AssertEqual("unknown_filter", Refusal["reason"], "with the parser's reason")
+	WithAction := '"tpl" = { output = "{date}", template = true, action = "select_all" }'
+	HS_EntryLineAdmitTemplate(WithAction, &Refusal)
+	AssertEqual("template_with_action", Refusal["reason"], "a template cannot also run an action")
+	AssertFalse(HS_EntryApplyAction(WithAction, Map(), "test"), "so it is skipped")
 	; template = false is an ordinary entry; the key spelled in the output is no key.
 	Plain := _PTT_Line(", template = false")
 	AssertTrue(RegExMatch(Plain, _HOTSTRING_ENTRY_PATTERN) > 0, "template = false still matches")
 	AssertFalse(HS_EntryLineTemplate(Plain), "template = false is no template")
-	AssertTrue(HS_EntryApplyAction(Plain, Map(), "test"), "and it loads")
+	PlainOptions := Map()
+	AssertTrue(HS_EntryApplyAction(Plain, PlainOptions, "test"), "and it loads")
+	AssertFalse(PlainOptions.Has("Template"), "as plain text")
 	Spelled := '"tpl" = { output = "template = true", is_word = false, auto_expand = true'
 		. ', is_case_sensitive = false, final_result = false }'
 	AssertFalse(HS_EntryLineTemplate(Spelled), "a key spelled inside the output is no template")
@@ -62,17 +74,35 @@ _PTT_LoaderRefusesTemplate() {
 	; A value that is not a boolean never matches: skipped as before.
 	AssertEqual(0, RegExMatch(_PTT_Line(', template = "yes"'), _HOTSTRING_ENTRY_PATTERN), "a non-boolean is no entry")
 }
-Test("personal-template: the loader recognises template = true and refuses the entry (personal-template)",
-	_PTT_LoaderRefusesTemplate)
+Test("personal-template: the loader admits a valid template = true entry and refuses a broken one (personal-template)",
+	_PTT_LoaderAdmitsTemplate)
 
-_PTT_ReloadAndPreviewSkip() {
-	Reload := _DriverFuncBody("ReloadPersonalSection")
-	AssertTrue(InStr(Reload, '"executor_missing"') > 0,
-		"the live reload of a personal section skips a template entry like the boot loader")
-	AssertTrue(InStr(Reload, 'E.Get("template", false)') > 0, "and reads the flag from the model")
+_PTT_AdmissionRules() {
+	Compiled := HsTplAdmitEntry("{date:YYYY}", 1, false, &Refusal)
+	AssertTrue(IsObject(Compiled) && Compiled["ok"], "a valid template compiles for windows")
+	AssertEqual(0, HsTplAdmitEntry("{date}", "yes", false, &Refusal), "a flag that is no boolean")
+	AssertEqual("template_not_boolean", Refusal["reason"], "says so")
+	AssertEqual(0, HsTplAdmitEntry("{date}", 1, true, &Refusal), "a template with an action")
+	AssertEqual("template_with_action", Refusal["reason"], "says so")
+	AssertEqual(0, HsTplAdmitEntry("{ask}", 1, false, &Refusal), "a variable Windows does not have")
+	AssertEqual("unavailable_on_os", Refusal["reason"], "is refused when it loads")
+	AssertTrue(IsObject(HsTplAdmitEntry("{clipboard_history:2}{key:mod+v}", 1, false, &Refusal)),
+		"the Windows clipboard history and the mod chord are admitted")
 }
-Test("personal-template: the live personal reload skips a template entry (personal-template)",
-	_PTT_ReloadAndPreviewSkip)
+Test("personal-template: the template admission mirrors the shared entry rules (personal-template)",
+	_PTT_AdmissionRules)
+
+_PTT_ReloadAdmitsTemplate() {
+	Reload := _DriverFuncBody("ReloadPersonalSection")
+	AssertTrue(Reload != "", "ReloadPersonalSection must exist")
+	AssertTrue(InStr(Reload, "HsTplAdmitEntry(") > 0,
+		"the live reload of a personal section admits a template entry like the boot loader")
+	AssertTrue(InStr(Reload, 'Options["Template"] := Compiled') > 0, "and registers it compiled")
+	AssertTrue(InStr(Reload, 'E.Get("template", false)') > 0, "reading the flag from the model")
+	AssertFalse(InStr(Reload, "executor_missing") > 0, "the pending-executor refusal is gone")
+}
+Test("personal-template: the live personal reload admits a template entry like the boot loader (personal-template)",
+	_PTT_ReloadAdmitsTemplate)
 
 _PTT_ModelRefusesNonBoolean() {
 	Data := Map("meta_description", "Template", "sections_order", ["words"],

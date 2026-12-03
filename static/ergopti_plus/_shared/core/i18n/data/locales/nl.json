@@ -1640,7 +1640,6 @@
 	"hotstring_template.reason.no_history": "dit systeem bewaart geen klemborgeschiedenis",
 	"hotstring_template.reason.laptop_only": "alleen op een computer met batterij",
 	"hotstring_template.reason.deferred": "gepland, nog niet beschikbaar",
-	"hotstring_template.reason.executor_pending": "nog niet beschikbaar op Windows",
 	"hotstring_template.chord_legend": "Hulp voor sneltoetsen",
 	"hotstring_template.chord_hint": "Leg de sneltoets vast die u wilt typen. “mod” betekent Command op macOS en Ctrl elders.",
 	"hotstring_template.chord_capture": "Sneltoets vastleggen",

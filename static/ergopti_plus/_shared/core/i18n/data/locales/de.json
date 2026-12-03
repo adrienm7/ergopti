@@ -1640,7 +1640,6 @@
 	"hotstring_template.reason.no_history": "dieses System führt keinen Zwischenablageverlauf",
 	"hotstring_template.reason.laptop_only": "nur bei einem Computer mit Akku",
 	"hotstring_template.reason.deferred": "geplant, noch nicht verfügbar",
-	"hotstring_template.reason.executor_pending": "unter Windows noch nicht verfügbar",
 	"hotstring_template.chord_legend": "Hilfe für Tastenkürzel",
 	"hotstring_template.chord_hint": "Erfassen Sie das zu tippende Tastenkürzel. „mod“ bedeutet Befehl unter macOS und Strg sonst.",
 	"hotstring_template.chord_capture": "Tastenkürzel erfassen",

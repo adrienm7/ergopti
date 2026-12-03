@@ -4,21 +4,24 @@
  * ==============================================================================
  * MODULE: Hotstring Template Windows Gate
  * DESCRIPTION:
- * Until the Windows driver has a template executor, the shipped state must be
- * safe there: the shared editor shows the template box and the « Variables et
- * actions » panel disabled with a plain reason, an entry already flagged stays
- * editable as text and keeps its flag, and the AutoHotkey personal TOML path
- * keeps `template = true` on a round trip while its loader refuses the entry.
+ * The Windows driver has its template executor
+ * (windows/hotstrings/engine/template/), so the shared editor offers the
+ * template box and the « Variables et actions » panel on Windows as on macOS
+ * and Linux, and the AutoHotkey loader admits a template entry instead of
+ * refusing it. This pins the shipped state so the pending gate cannot come back
+ * by accident, and every Windows host of the editor page names its platform.
  *
  * FEATURES & RATIONALE:
- * 1. The registry names the systems without an executor (`pending_executors`)
- *    and every locale says why in plain words.
- * 2. The picker lists everything as unavailable on such a system and nowhere else.
- * 3. The editor page (run in a stub page) gates the box and the panel, skips the
- *    validation it cannot run there, and saves a flagged entry with its flag.
- * 4. The AutoHotkey sources carry the fail-closed contract (source-level: the
- *    behavioural proof is tests/unit/hotstrings/engine/personal/
- *    test_toml_template_entry.ahk, run on Windows).
+ * 1. The registry names no system without an executor (`pending_executors`
+ *    stays as the mechanism, empty), and no locale keeps the old reason.
+ * 2. The picker shows each variable's own Windows availability.
+ * 3. The editor page (run in a stub page) enables the box and the panel on
+ *    Windows, completes and validates there, and refuses an invalid template.
+ * 4. The AutoHotkey sources admit a template at boot and on a live reload, keep
+ *    the flag on a round trip, and send `platform` (the page throws without
+ *    it). The behavioural proof is the AutoHotkey suite
+ *    (tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk and
+ *    tests/unit/hotstrings/engine/template/), run on Windows.
  * ==============================================================================
  */
 
@@ -33,30 +36,29 @@ const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
 const registry = JSON.parse(read('hotstrings/data/template_variables.json'));
 const LOCALES = 'ar cs da de en es fr he hi it ja ko nl no pl pt ru sv tr uk zh'.split(' ');
-const REASON_KEY = 'hotstring_template.reason.executor_pending';
+const RETIRED_REASON_KEY = 'hotstring_template.reason.executor_pending';
 
 // 1. The registry and the locales.
 assert.deepStrictEqual(
 	registry.pending_executors,
-	{ windows: 'executor_pending' },
-	'only Windows has no template executor yet; remove its entry when the executor ships'
+	{},
+	'every driver has a template executor; a system listed here gets a disabled editor panel'
 );
 const en = JSON.parse(read('core/i18n/data/locales/en.json'));
 for (const code of LOCALES) {
 	const strings = JSON.parse(read(`core/i18n/data/locales/${code}.json`));
-	assert.ok(strings[REASON_KEY], `${code}: ${REASON_KEY} is missing`);
-	if (code !== 'en')
-		assert.notStrictEqual(strings[REASON_KEY], en[REASON_KEY], `${code}: untranslated`);
+	assert.ok(!(RETIRED_REASON_KEY in strings), `${code}: ${RETIRED_REASON_KEY} is no longer used`);
 }
-assert.strictEqual(
-	JSON.parse(read('core/i18n/data/locales/fr.json'))[REASON_KEY],
-	'pas encore disponible sur Windows'
-);
 
 // 2. The picker.
 const context = vm.createContext({ TextEncoder, TextDecoder });
 const generated = read('ui/_generated/hotstring_template_registry.js');
 const generatedRegistry = vm.runInContext(`${generated}\n;HOTSTRING_TEMPLATE_REGISTRY`, context);
+assert.deepStrictEqual(
+	JSON.parse(JSON.stringify(generatedRegistry.pending_executors)),
+	{},
+	'the editor script is regenerated from the registry'
+);
 const load = (relative, name) => {
 	vm.runInContext(read(relative), context, { filename: relative });
 	return vm.runInContext(name, context);
@@ -66,25 +68,26 @@ const Picker = load('ui/hotstring_template_picker.js', 'HOTSTRING_TEMPLATE_PICKE
 const model = Picker.create(generatedRegistry, Template.create(generatedRegistry));
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const itemsOf = (os) => plain(model.catalogue(os)).flatMap((group) => group.items);
+const variableOs = new Map(
+	registry.variables.map((variable) => [variable.id, variable.os.windows])
+);
 for (const item of itemsOf('windows')) {
-	assert.strictEqual(
-		item.availability,
-		'no',
-		`windows: ${item.kind}:${item.id} must be unavailable`
+	assert.notStrictEqual(
+		item.reason,
+		'executor_pending',
+		`windows: ${item.id} is no longer pending`
 	);
-	assert.strictEqual(item.reason, 'executor_pending', `windows: ${item.id} must say why`);
+	if (item.kind === 'variable')
+		assert.strictEqual(
+			item.availability,
+			variableOs.get(item.id),
+			`windows: ${item.id} as the registry says`
+		);
 }
-for (const os of ['macos', 'linux']) {
-	assert.ok(
-		itemsOf(os).some((item) => item.availability === 'yes'),
-		`${os}: the language stays available`
-	);
-	assert.ok(
-		itemsOf(os).every((item) => item.reason !== 'executor_pending'),
-		`${os}: has an executor`
-	);
-}
-// The engine port itself still judges a Windows template (the AutoHotkey port replays it).
+assert.ok(
+	itemsOf('windows').some((item) => item.id === 'clipboard_history' && item.availability !== 'no'),
+	'windows: the system clipboard history is offered'
+);
 assert.ok(Template.create(generatedRegistry).compile('{date:YYYY}', { os: 'windows' }).ok);
 
 // 3. The editor page.
@@ -181,83 +184,63 @@ function runPage(platform, { output, templateChecked, body }) {
 const GATE = 'initTemplatePanel();';
 const onWindows = runPage('windows', { output: 'x', templateChecked: true, body: GATE });
 const winEl = (id) => onWindows.__elements[id];
-assert.strictEqual(winEl('cb-template').disabled, true, 'windows: the template box is disabled');
+assert.strictEqual(winEl('cb-template').disabled, false, 'windows: the template box works');
 assert.strictEqual(winEl('cb-template').checked, true, 'windows: a flagged entry stays checked');
-assert.strictEqual(winEl('tpl-panel').inert, true, 'windows: the panel is inert');
-assert.strictEqual(winEl('tpl-panel').open, false, 'windows: the panel is collapsed');
-assert.ok(winEl('tpl-panel').classes.has('tpl-disabled'), 'windows: the panel looks disabled');
-assert.strictEqual(winEl('tpl-search').disabled, true, 'windows: the search is disabled');
-assert.strictEqual(
-	winEl('tpl-chord-capture').disabled,
-	true,
-	'windows: the chord capture is disabled'
-);
-assert.strictEqual(winEl('tpl-pending').hidden, false, 'windows: the reason is shown');
-assert.strictEqual(winEl('tpl-pending').textContent, en[REASON_KEY]);
-
-const onLinux = runPage('linux', { output: 'x', templateChecked: false, body: GATE });
-const linEl = (id) => onLinux.__elements[id];
-assert.strictEqual(linEl('cb-template').disabled, false, 'linux: the template box works');
-assert.strictEqual(linEl('tpl-panel').inert, false, 'linux: the panel works');
-assert.strictEqual(linEl('tpl-search').disabled, false, 'linux: the search works');
-assert.strictEqual(linEl('tpl-pending').hidden, true, 'linux: no reason is shown');
-assert.deepStrictEqual(plain(vm.runInContext("templateAcMatches('cl')", onLinux)), ['clipboard']);
+assert.strictEqual(winEl('tpl-panel').inert, false, 'windows: the panel works');
+assert.ok(!winEl('tpl-panel').classes.has('tpl-disabled'), 'windows: the panel is not greyed');
+assert.strictEqual(winEl('tpl-search').disabled, false, 'windows: the search works');
+assert.strictEqual(winEl('tpl-chord-capture').disabled, false, 'windows: the chord capture works');
+assert.strictEqual(winEl('tpl-pending').hidden, true, 'windows: no pending reason is shown');
 assert.deepStrictEqual(
 	plain(vm.runInContext("templateAcMatches('cl')", onWindows)),
-	[],
-	'windows: no completion'
+	['clipboard', 'clipboard_history'],
+	'windows: completion offers the clipboard history, which only Windows has'
 );
 
-// A flagged entry on Windows: no preview, no refusal text, the flag is saved, the text untouched.
-const flagged = runPage('windows', {
-	output: 'Hello {clipboard|nonsense}',
-	templateChecked: true,
-	body: 'initTemplatePanel(); refreshTemplateState(); saveEntry(false);'
-});
-assert.strictEqual(flagged.__elements['tpl-preview'].hidden, true, 'windows: nothing to preview');
-assert.strictEqual(flagged.__elements['out-err'].textContent, '', 'windows: nothing is judged');
-assert.strictEqual(flagged.__payloads.length, 1, 'windows: a flagged entry saves');
-const saved = flagged.__payloads[0].sections.mine.entries[0];
-assert.strictEqual(saved.template, true, 'windows: the flag survives the save');
-assert.strictEqual(
-	saved.output,
-	'Hello {clipboard|nonsense}',
-	'windows: the text is kept as written'
-);
-assert.strictEqual(
-	flagged.__elements['desc-template'].textContent,
-	en[REASON_KEY],
-	'windows: the box says why it is off'
-);
-
-// The same bad template is still refused where the language exists.
-const refused = runPage('linux', {
+// An invalid template is refused on Windows as everywhere; a valid one saves with its flag.
+const refused = runPage('windows', {
 	output: 'Hello {clipboard|nonsense}',
 	templateChecked: true,
 	body: 'initTemplatePanel(); saveEntry(false);'
 });
-assert.strictEqual(refused.__payloads.length, 0, 'linux: an invalid template is not saved');
+assert.strictEqual(refused.__payloads.length, 0, 'windows: an invalid template is not saved');
+const valid = runPage('windows', {
+	output: 'Hello {clipboard}',
+	templateChecked: true,
+	body: 'initTemplatePanel(); refreshTemplateState(); saveEntry(false);'
+});
+assert.strictEqual(valid.__payloads.length, 1, 'windows: a valid template saves');
+const saved = valid.__payloads[0].sections.mine.entries[0];
+assert.strictEqual(saved.template, true, 'windows: with its flag');
+assert.strictEqual(saved.output, 'Hello {clipboard}', 'windows: and its text as written');
 
-// 4. The AutoHotkey sources: the fail-closed contract at source level.
-const ahk = (relative) =>
-	fs.readFileSync(path.join(REPO_ROOT, 'static/ergopti_plus/windows', relative), 'utf8');
+// 4. The AutoHotkey sources.
+const WINDOWS = path.join(REPO_ROOT, 'static/ergopti_plus/windows');
+const ahk = (relative) => fs.readFileSync(path.join(WINDOWS, relative), 'utf8');
 const loader = ahk('core/text/engine/toml/loader.ahk');
 assert.match(
 	loader,
 	/priority\\s\*=\\s\*\[0-9\]\+\|template\\s\*=\\s\*\(\?:true\|false\)/,
 	'the entry pattern knows template'
 );
-assert.doesNotMatch(
-	loader,
-	/HS_TEMPLATE_REFUSAL_EXECUTOR_MISSING/,
-	'the reason is typed where it is logged'
-);
-assert.match(loader, /Where, "executor_missing"\)/);
 const apply = loader.slice(loader.indexOf('HS_EntryApplyAction(Line, Options, Where) {'));
 assert.ok(
-	apply.indexOf('HS_EntryLineTemplate(Line)') > 0 &&
-		apply.indexOf('HS_EntryLineTemplate(Line)') < apply.indexOf('HS_EntryLineAction(Line'),
-	'a template entry is refused before anything registers it'
+	apply.indexOf('HS_EntryLineAdmitTemplate(Line') > 0 &&
+		apply.indexOf('HS_EntryLineAdmitTemplate(Line') < apply.indexOf('HS_EntryLineAction(Line'),
+	'a template entry is admitted before anything reads it as an action'
+);
+assert.match(apply, /Options\["Template"\] := Compiled/, 'and registered compiled');
+const io = ahk('hotstrings/engine/catalogue/personal_toml_io.ahk');
+for (const [name, text] of [
+	['loader.ahk', loader],
+	['personal_toml_io.ahk', io]
+])
+	assert.doesNotMatch(text, /executor_missing/, `${name}: the pending-executor refusal is gone`);
+assert.match(io, /non-Boolean template/);
+assert.match(
+	io,
+	/E\.Get\("template", false\)[\s\S]{0,200}HsTplAdmitEntry\(/,
+	'the live reload admits a template entry'
 );
 const preservation = ahk('hotstrings/engine/catalogue/personal_toml_preservation.ahk');
 assert.match(
@@ -268,39 +251,48 @@ assert.match(
 assert.match(preservation, /Value\["template"\] := TOML_Bool\(true\)/);
 assert.match(preservation, /Entry\["template"\] := Value\["template"\]\.Value/);
 assert.match(ahk('hotstrings/ui/personal_toml_editor_webview.ahk'), /entry \.= ",template:true"/);
-assert.match(ahk('hotstrings/engine/catalogue/personal_toml_io.ahk'), /non-Boolean template/);
 assert.match(
-	ahk('hotstrings/engine/catalogue/personal_toml_io.ahk'),
-	/E\.Get\("template", false\)[\s\S]{0,400}"executor_missing"/,
-	'the live reload skips a template entry'
+	ahk('ErgoptiPlus.ahk'),
+	/^#Include hotstrings\/engine\/template\/expansion\.ahk$/m,
+	'the driver includes the template engine and its executor'
 );
-assert.match(
-	ahk('hotstrings/engine/matcher/registry.ahk'),
-	/HS_EntryLineTemplate\(Line\)/,
-	'no preview of a refused entry'
-);
+
+// Every Windows host of the personal hotstrings editor page names its platform:
+// the page throws without it.
+const hosts = [];
+const walk = (dir) => {
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const full = path.join(dir, entry.name);
+		if (entry.isDirectory()) {
+			if (entry.name !== 'tests' && entry.name !== 'vendor') walk(full);
+		} else if (entry.name.endsWith('.ahk')) {
+			const text = fs.readFileSync(full, 'utf8');
+			if (/window\.initData\(\{sections:/.test(text)) hosts.push([full, text]);
+		}
+	}
+};
+walk(WINDOWS);
+assert.ok(hosts.length > 0, 'the editor page has a Windows host');
+for (const [file, text] of hosts)
+	assert.match(text, /,platform:" \. _HsEdWeb_JsStr\("windows"\)/, `${file} sends platform`);
+
 assert.match(
 	ahk('tests/unit/hotstrings/engine/personal/test_toml_io.ahk'),
 	/#Include test_toml_template_entry\.ahk/,
 	'the AutoHotkey tests are included'
 );
-for (const name of fs
-	.readFileSync(
-		path.join(
-			REPO_ROOT,
-			'static/ergopti_plus/windows/tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk'
-		),
-		'utf8'
-	)
-	.matchAll(/^Test\("([^"]+)"/gm)) {
+const design = fs.readFileSync(path.join(REPO_ROOT, 'docs/design/hotstring-templates.md'), 'utf8');
+for (const name of ahk(
+	'tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk'
+).matchAll(/^Test\("([^"]+)"/gm))
+	assert.ok(design.includes(name[1]), `the Windows section does not list the test "${name[1]}"`);
+const runAll = ahk('tests/run_all.ahk');
+for (const name of fs.readdirSync(path.join(WINDOWS, 'tests/unit/hotstrings/engine/template')))
 	assert.ok(
-		fs
-			.readFileSync(path.join(REPO_ROOT, 'docs/design/hotstring-templates.md'), 'utf8')
-			.includes(name[1]),
-		`the Windows follow-up does not list the test "${name[1]}"`
+		runAll.includes(`#Include unit/hotstrings/engine/template/${name}`),
+		`tests/run_all.ahk runs ${name}`
 	);
-}
 
 console.log(
-	'hotstring template windows gate: registry, locales, picker, page and AutoHotkey contract hold'
+	'hotstring template windows gate: registry, locales, picker, page and AutoHotkey admission hold'
 );

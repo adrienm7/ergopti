@@ -1640,7 +1640,6 @@
 	"hotstring_template.reason.no_history": "systemet sparar ingen urklippshistorik",
 	"hotstring_template.reason.laptop_only": "bara på en dator med batteri",
 	"hotstring_template.reason.deferred": "planerad, ännu inte tillgänglig",
-	"hotstring_template.reason.executor_pending": "ännu inte tillgängligt i Windows",
 	"hotstring_template.chord_legend": "Hjälp för kortkommandon",
 	"hotstring_template.chord_hint": "Fånga kortkommandot du vill skriva. ”mod” betyder Command på macOS och Ctrl på andra system.",
 	"hotstring_template.chord_capture": "Fånga ett kortkommando",

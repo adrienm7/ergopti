@@ -75,7 +75,7 @@ const GROUPS = [
 // install are the daemon's restart targets; tests/unit/modules/updater/install/
 // test_install_origin.lua holds the packagers to the same paths. The hotstring
 // template names (its counters file and its clipboard borrower family) are
-// read by the macOS and Linux executors only.
+// read by the three template executors (AutoHotkey reads them too, below).
 const LUA_ONLY_GROUPS = new Set([
 	'bytecode_package',
 	'linux_stage',
@@ -102,8 +102,9 @@ const SWIFT_GROUPS = GROUPS.filter(
 	(group) => !LUA_ONLY_GROUPS.has(group) && !WINDOWS_ONLY_GROUPS.has(group)
 );
 // The system-language fallback reaches AutoHotkey too: Windows falls back to the
-// same catalogue as the Lua drivers (core/i18n/engine/i18n.ahk _I18nDetectSystemLocale, I18W-001).
-const AHK_GROUPS = [...PROJECTED_GROUPS, 'locales', ...WINDOWS_ONLY_GROUPS];
+// same catalogue as the Lua drivers (core/i18n/engine/i18n.ahk _I18nDetectSystemLocale, I18W-001),
+// and the Windows template executor reads the counters file name.
+const AHK_GROUPS = [...PROJECTED_GROUPS, 'hotstring_template', 'locales', ...WINDOWS_ONLY_GROUPS];
 const VALUE_SHAPE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 // The field report names are repository paths and a branch prefix: slash-
 // separated plain segments, with an optional final slash for a prefix.
@@ -262,7 +263,12 @@ ${SWIFT_GROUPS.map((group) => {
 `;
 
 /** AutoHotkey class name of a group. */
-const AHK_CLASS = { ...SWIFT_ENUM, locales: 'Locales', windows_vendor: 'WindowsVendor' };
+const AHK_CLASS = {
+	...SWIFT_ENUM,
+	hotstring_template: 'HotstringTemplate',
+	locales: 'Locales',
+	windows_vendor: 'WindowsVendor'
+};
 const ahk = `\uFEFF; _generated/identifiers.ahk
 ${BANNER(';')}
 #Requires AutoHotkey v2.0

@@ -1640,7 +1640,6 @@
 	"hotstring_template.reason.no_history": "此系统不保存剪贴板历史",
 	"hotstring_template.reason.laptop_only": "仅限带电池的电脑",
 	"hotstring_template.reason.deferred": "计划中，暂不可用",
-	"hotstring_template.reason.executor_pending": "Windows 上暂不可用",
 	"hotstring_template.chord_legend": "键盘快捷键助手",
 	"hotstring_template.chord_hint": "捕获要输入的快捷键。“mod”在 macOS 上是 Command，其他系统是 Ctrl。",
 	"hotstring_template.chord_capture": "捕获快捷键",

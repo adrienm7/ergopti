@@ -948,7 +948,14 @@ user_code_worker_poll_ms = 25
 # child that reads the browser address is killed at it.
 # HS: hotstrings/engine/template/executor.lua.
 # LX: hotstrings/engine/template/runner.lua.
+# AHK: hotstrings/engine/template/expansion.ahk.
 template_prefetch_deadline_ms = 1500
+
+# Windows: how often a template run asks again, inside that deadline, for a
+# verdict that is not there yet: the secure-field probe of a browser field, a
+# busy UIA worker before reading the address bar, the clipboard history read.
+# AHK: hotstrings/engine/template/expansion.ahk, template/sources.ahk.
+template_prefetch_poll_ms = 15
 
 # Largest hostname or battery capacity file a hotstring output template reads:
 # both are a few bytes, a bigger read is not one.

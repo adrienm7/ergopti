@@ -80,7 +80,7 @@
 				{
 					"file": "static/ergopti_plus/windows/hotstrings/engine/matcher/dispatch.ahk",
 					"symbol": "HSE_UndoExpansion(Undo",
-					"sha256": "56e4314b8365c52e57685253b0ae1162cdfd811c42046e65a72b5b8002f203e7"
+					"sha256": "e2df34d58a79f5bf8cf36c80d9d66f2534034a0d3fd3027951a0a573421dfaf4"
 				}
 			],
 			"macos": [
