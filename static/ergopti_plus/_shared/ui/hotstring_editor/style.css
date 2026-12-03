@@ -1140,10 +1140,18 @@ body {
 /* ================================ */
 /* ================================ */
 
+/* A disclosure bar is drawn 32 px tall while its summary keeps the 44 px
+   target: the summary overflows the bar by 6 px above and below, and the gap
+   between two bars leaves room for both overflows. */
+:root {
+	--disclosure-bar: 32px;
+	--disclosure-gap: calc(var(--theme-target-min) - var(--disclosure-bar) + 2px);
+}
+
 details.cmd-help {
 	background: var(--tag-bg);
 	border-radius: 7px;
-	margin-bottom: 10px;
+	margin-bottom: var(--disclosure-gap);
 	padding: 0 10px;
 }
 
@@ -1156,6 +1164,13 @@ details.cmd-help summary {
 	font-weight: 500;
 	gap: 4px;
 	list-style: none;
+	margin-block: calc(var(--disclosure-bar) / 2 - var(--theme-target-min) / 2);
+	min-height: var(--theme-target-min);
+}
+
+details.cmd-help[open],
+details.tpl-panel[open] {
+	padding-block-end: 10px;
 }
 
 details.cmd-help summary::-webkit-details-marker {
@@ -1163,12 +1178,19 @@ details.cmd-help summary::-webkit-details-marker {
 }
 
 details.cmd-help summary::before {
-	content: '›';
+	border-block-end: 1.5px solid currentColor;
+	border-inline-end: 1.5px solid currentColor;
+	content: '';
+	flex-shrink: 0;
+	height: 6px;
+	margin-inline-end: 4px;
+	transform: rotate(-45deg);
 	transition: transform 0.15s;
+	width: 6px;
 }
 
 details.cmd-help[open] summary::before {
-	transform: rotate(90deg);
+	transform: rotate(45deg);
 }
 
 .cmd-block {
@@ -1362,7 +1384,7 @@ details.cmd-help[open] summary::before {
 details.tpl-panel {
 	background: var(--tag-bg);
 	border-radius: 7px;
-	margin-bottom: 10px;
+	margin-bottom: var(--disclosure-gap);
 	padding: 0 10px;
 }
 
@@ -1375,6 +1397,7 @@ details.tpl-panel summary {
 	font-weight: 500;
 	gap: 4px;
 	list-style: none;
+	margin-block: calc(var(--disclosure-bar) / 2 - var(--theme-target-min) / 2);
 	min-height: var(--theme-target-min);
 }
 
@@ -1383,12 +1406,19 @@ details.tpl-panel summary::-webkit-details-marker {
 }
 
 details.tpl-panel summary::before {
-	content: '›';
+	border-block-end: 1.5px solid currentColor;
+	border-inline-end: 1.5px solid currentColor;
+	content: '';
+	flex-shrink: 0;
+	height: 6px;
+	margin-inline-end: 4px;
+	transform: rotate(-45deg);
 	transition: transform 0.15s;
+	width: 6px;
 }
 
 details.tpl-panel[open] summary::before {
-	transform: rotate(90deg);
+	transform: rotate(45deg);
 }
 
 details.tpl-panel.tpl-disabled {
