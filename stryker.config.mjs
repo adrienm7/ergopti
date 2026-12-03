@@ -48,6 +48,9 @@ const config = {
 		// The semver order the Versions page loads as a plain script, replayed
 		// against the same shared vector table version.js is pinned to.
 		'static/ergopti_plus/_shared/ui/version_order.js',
+		// The freshness banner both metrics dashboards load: a pure core plus the
+		// one banner it paints, driven through a page fixture.
+		'static/ergopti_plus/_shared/ui/metrics_freshness.js',
 		'!**/node_modules/**'
 	],
 

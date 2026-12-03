@@ -127,7 +127,9 @@
 	// The host's state, not its wording: the text is built from it at each
 	// render, so a locale that lands after it rewords the banner (MET-15).
 	let freshness_state = null;
-	const incomplete_parts = { manifest: false, range: false };
+	// Each part is complete until the host reports it incomplete, so only a
+	// reported flag is recorded.
+	const incomplete_parts = {};
 
 	function ensure_root() {
 		if (root) return;
@@ -164,7 +166,9 @@
 			window._i18n_locale
 		);
 		const notice = describe_incomplete(incomplete_parts, window._i18n_strings);
-		const texts = [freshness_view.visible ? freshness_view.text : '', notice].filter(Boolean);
+		// describe_freshness returns no text exactly when it is not visible, so the
+		// visibility rule is the text's own emptiness.
+		const texts = [freshness_view.text, notice].filter(Boolean);
 		root.classList.toggle('failed', freshness_view.failed);
 		root.classList.toggle('incomplete', !freshness_view.failed && notice !== '');
 		root.textContent = texts.join(' ');
@@ -187,15 +191,14 @@
 		if (part !== 'manifest' && part !== 'range') {
 			throw new TypeError('Incomplete metrics part must be "manifest" or "range"');
 		}
-		if (incomplete_parts[part] === (incomplete === true)) return;
+		// A repaint is idempotent, so an unchanged flag needs no separate path.
 		incomplete_parts[part] = incomplete === true;
 		render();
 	};
 
-	// Windows injects the locale after the first publication: reword then.
-	document.addEventListener('i18n:applied', function () {
-		if (root) render();
-	});
+	// Windows injects the locale after the first publication: reword then. The
+	// region is drawn below, before any event can reach this listener.
+	document.addEventListener('i18n:applied', render);
 	// Loaded at the end of the body: the region is there before its first text.
 	render();
 	window.metrics_freshness = api;
