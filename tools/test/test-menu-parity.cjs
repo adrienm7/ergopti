@@ -3238,7 +3238,8 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		) {
 			return { ...control, before: 'return item', after: 'item.fn = function() end\nreturn item' };
 		}
-		// The badge measures each root row by the title the menu finally draws.
+		// The badge measures each root row by the title the menu finally draws,
+		// its icon included (2026-12-03).
 		if (control.path === 'macos/menu/ui/builder/canvas_badge.lua') {
 			const drawn = (text) =>
 				text
@@ -3249,7 +3250,10 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 					.replaceAll(
 						'\t\tlocal width = title_width(item.title)\n',
 						'\t\tlocal drawn = type(drawn_titles) == "table" and drawn_titles[item] or nil\n' +
-							'\t\tlocal width = title_width(drawn ~= nil and drawn or item.title)\n'
+							'\t\tlocal width = title_width(drawn ~= nil and drawn or item.title)\n' +
+							'\t\t-- A row icon stands before its title in the same column.\n' +
+							'\t\tlocal icon = image_width(item.image)\n' +
+							'\t\tif icon then width = (width or 0) + icon + ICON_GAP end\n'
 					)
 					.replaceAll(
 						'geometry.pill_x\n\tlocal pad_y',
