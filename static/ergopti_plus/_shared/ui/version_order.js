@@ -15,7 +15,10 @@
  *    tools/test/test-version-compare-contract.cjs, like the Lua and AHK ports.
  * 2. Fail closed: a tag that is not semver orders as equal (0), so a page never
  *    calls a release older or newer on a guess.
- * 3. Classic script: one top-level var, so the Node tests read it from the same
+ * 3. Exact cores: parse hands back the three core fields as the digits it read,
+ *    and the order compares them as decimal text, so a build number past the
+ *    double range (9007199254740993.0.0) still orders and compares correctly.
+ * 4. Classic script: one top-level var, so the Node tests read it from the same
  *    vm context the page scripts run in (project-shared-ui-logic-is-a-classic-script).
  * ==============================================================================
  */
@@ -40,9 +43,9 @@ var ReleaseVersionOrder = (function () {
 	}
 
 	/**
-	 * Parses a tag into its numeric core and prerelease identifiers.
+	 * Parses a tag into its core digits and prerelease identifiers.
 	 * @param {*} tag
-	 * @return {?{major: number, minor: number, patch: number, prerelease: ?string[]}}
+	 * @return {?{core: string[], prerelease: ?string[]}}
 	 */
 	function parse(tag) {
 		var match = normalize(tag).match(SEMVER);
@@ -53,20 +56,26 @@ var ReleaseVersionOrder = (function () {
 		)
 			return null;
 		return {
-			major: Number(match[1]),
-			minor: Number(match[2]),
-			patch: Number(match[3]),
+			core: [match[1], match[2], match[3]],
 			prerelease: match[4] ? match[4].split('.') : null
 		};
 	}
 
-	/** Compare decimal strings exactly without floating-point conversion. */
+	/**
+	 * Compares decimal strings exactly, without a floating-point conversion: the
+	 * longer number of significant digits is the greater one, then the digits
+	 * decide character by character.
+	 */
 	function compareDecimal(a, b) {
 		var left = a.replace(/^0+/, '');
 		var right = b.replace(/^0+/, '');
-		if (left.length !== right.length) return left.length > right.length ? 1 : -1;
-		if (left === right) return 0;
-		return left > right ? 1 : -1;
+		if (left.length !== right.length) return Math.sign(left.length - right.length);
+		return left < right ? -1 : left > right ? 1 : 0;
+	}
+
+	/** Orders two identifiers as text: semver compares them character by character. */
+	function compareText(a, b) {
+		return a < b ? -1 : a > b ? 1 : 0;
 	}
 
 	/** Orders two prerelease identifiers, numerically when both are digits. */
@@ -74,11 +83,7 @@ var ReleaseVersionOrder = (function () {
 		var aNum = DIGITS.test(a);
 		var bNum = DIGITS.test(b);
 		if (aNum !== bNum) return aNum ? -1 : 1;
-		if (aNum && bNum) {
-			return compareDecimal(a, b);
-		}
-		if (a === b) return 0;
-		return a > b ? 1 : -1;
+		return aNum ? compareDecimal(a, b) : compareText(a, b);
 	}
 
 	/** Orders two prerelease lists; a release without one is the greater. */
@@ -107,10 +112,8 @@ var ReleaseVersionOrder = (function () {
 		var left = parse(a);
 		var right = parse(b);
 		if (!left || !right) return 0;
-		var leftCore = normalize(a).match(/^(\d+)\.(\d+)\.(\d+)/);
-		var rightCore = normalize(b).match(/^(\d+)\.(\d+)\.(\d+)/);
-		for (var index = 1; index <= 3; index += 1) {
-			var order = compareDecimal(leftCore[index], rightCore[index]);
+		for (var index = 0; index < 3; index += 1) {
+			var order = compareDecimal(left.core[index], right.core[index]);
 			if (order !== 0) return order;
 		}
 		return comparePrerelease(left.prerelease, right.prerelease);

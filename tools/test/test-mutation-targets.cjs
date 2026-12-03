@@ -26,6 +26,10 @@
  * 6. Update-check schedule contract: replays every shared due, jitter, snap,
  *    sanitize, record and delay vector and pins the tables, so timing validation,
  *    preset snapping, state sanitising and due-time arithmetic are all reachable.
+ * 7. Release version order: replays the shared semver vector table through the
+ *    page port the Versions page loads as a plain script, then pins its
+ *    normalisation, parsing, zero-padded cores and prerelease ordering, so the
+ *    port cannot drift from the canonical order version.js is pinned to.
  * ==============================================================================
  */
 
@@ -2504,9 +2508,136 @@ suite('14/ Update Channel Registry', () => {
 	});
 });
 
+// =============================================
+// =============================================
+// ======= 15/ Release Version Order =======
+// =============================================
+// =============================================
+
+suite('15/ Release Version Order (page port)', () => {
+	const read_shared_json = (rel_path) =>
+		JSON.parse(fs.readFileSync(path.resolve(__dirname, '../..', sharedRel(rel_path)), 'utf8'));
+	const vectors = read_shared_json('updater/data/version_vectors.json').vectors;
+	const order = load_plain_script(sharedRel('ui/version_order.js')).ReleaseVersionOrder;
+	/** Copies a value out of the sandbox realm so strict equality compares shapes. */
+	const plain = (value) => JSON.parse(JSON.stringify(value));
+
+	test('strips the blanks and one leading v, and nothing else', () => {
+		assert.equal(order.normalize(null), '');
+		assert.equal(order.normalize(undefined), '');
+		assert.equal(order.normalize(''), '');
+		assert.equal(order.normalize(42), '42');
+		assert.equal(order.normalize('2.5.0'), '2.5.0');
+		assert.equal(order.normalize('  2.5.0  '), '2.5.0');
+		assert.equal(order.normalize('v2.5.0'), '2.5.0');
+		assert.equal(order.normalize('V2.5.0'), '2.5.0');
+		assert.equal(order.normalize(' v2.5.0 '), '2.5.0');
+		assert.equal(order.normalize('v'), '');
+		// One character only: a tag that merely starts with a v keeps the rest.
+		assert.equal(order.normalize('vers'), 'ers');
+		assert.equal(order.normalize('w2.5.0'), 'w2.5.0');
+	});
+
+	test('parses the core digits and the prerelease identifiers', () => {
+		assert.deepEqual(plain(order.parse('1.2.3')), { core: ['1', '2', '3'], prerelease: null });
+		assert.deepEqual(plain(order.parse('v10.20.30')), {
+			core: ['10', '20', '30'],
+			prerelease: null
+		});
+		assert.deepEqual(plain(order.parse('1.2.3-dev.4')), {
+			core: ['1', '2', '3'],
+			prerelease: ['dev', '4']
+		});
+		assert.deepEqual(plain(order.parse('1.2.3-dev.4.5')), {
+			core: ['1', '2', '3'],
+			prerelease: ['dev', '4', '5']
+		});
+		assert.equal(order.parse(null), null);
+		assert.equal(order.parse(undefined), null);
+		assert.equal(order.parse(''), null);
+		assert.equal(order.parse('1.2'), null);
+		assert.equal(order.parse('1.2.3.4'), null);
+		assert.equal(order.parse('1.2.3x'), null);
+		assert.equal(order.parse('x1.2.3'), null);
+		// Build metadata carries no order key: it makes the tag unorderable.
+		assert.equal(order.parse('1.2.3+build'), null);
+		assert.equal(order.parse('1.2.3-.x'), null);
+		assert.equal(order.parse('1.2.3-dev.'), null);
+		assert.equal(order.parse('1.2.3-a..b'), null);
+	});
+
+	test('replays every shared version vector, both ways round', () => {
+		for (const vector of vectors) {
+			assert.equal(order.compare(vector.a, vector.b), vector.expect, vector.id);
+			// Negating a zero gives -0, which strict equality tells apart from 0.
+			const reversed = vector.expect === 0 ? 0 : -vector.expect;
+			assert.equal(order.compare(vector.b, vector.a), reversed, `${vector.id} reversed`);
+			// The page port and the canonical module must read every pair alike.
+			assert.equal(
+				order.compare(vector.a, vector.b),
+				compareVersions(vector.a, vector.b),
+				`${vector.id} parity`
+			);
+		}
+	});
+
+	test('orders zero-padded cores by value rather than by length', () => {
+		assert.equal(order.compare('01.02.03', '1.2.3'), 0);
+		assert.equal(order.compare('0000000000000010.0.0', '00010.0.0'), 0);
+		assert.equal(order.compare('1.0000000000000000002.0', '1.2.0'), 0);
+		assert.equal(order.compare('1.0.0000000000000000002', '1.0.2'), 0);
+		assert.equal(order.compare('1.0000000000000010.0', '1.9.0'), 1);
+		assert.equal(order.compare('1.0.0000000000000010', '1.0.9'), 1);
+		assert.equal(order.compare('0.0.0', '0.0.0'), 0);
+		assert.equal(order.compare('1.0.0-0000000000000010', '1.0.0-00010'), 0);
+	});
+
+	test('orders numeric prerelease identifiers before text ones', () => {
+		assert.equal(order.compare('1.0.0-2', '1.0.0-10'), -1);
+		assert.equal(order.compare('1.0.0-10', '1.0.0-2'), 1);
+		assert.equal(order.compare('1.0.0-01', '1.0.0-1'), 0);
+		assert.equal(order.compare('1.0.0-1', '1.0.0-alpha'), -1);
+		assert.equal(order.compare('1.0.0-alpha', '1.0.0-1'), 1);
+		assert.equal(order.compare('1.0.0-alpha', '1.0.0-beta'), -1);
+		assert.equal(order.compare('1.0.0-beta', '1.0.0-alpha'), 1);
+		assert.equal(order.compare('1.0.0-alpha', '1.0.0-alpha'), 0);
+		assert.equal(order.compare('1.0.0-0alpha', '1.0.0-0alpha'), 0);
+		// A trailing letter makes the identifier text, and text sorts after numbers.
+		assert.equal(order.compare('1.0.0-1a', '1.0.0-2'), 1);
+		assert.equal(order.compare('1.0.0-2', '1.0.0-1a'), -1);
+		// Only a wholly numeric identifier counts as one, however it starts.
+		assert.equal(order.compare('1.0.0-b1', '1.0.0-azz'), 1);
+		assert.equal(order.compare('1.0.0-01a', '1.0.0-2'), 1);
+		assert.equal(order.compare('1.0.0-0a', '1.0.0-11'), 1);
+		// Text keeps its leading zeros: only numbers lose them.
+		assert.equal(order.compare('1.0.0-0a', '1.0.0-a'), -1);
+		assert.equal(order.compare('1.0.0-a', '1.0.0-0a'), 1);
+	});
+
+	test('a longer prerelease list outranks its own prefix', () => {
+		assert.equal(order.compare('1.0.0-alpha.1', '1.0.0-alpha'), 1);
+		assert.equal(order.compare('1.0.0-alpha', '1.0.0-alpha.1'), -1);
+		assert.equal(order.compare('1.0.0-alpha.1', '1.0.0-alpha.1'), 0);
+		assert.equal(order.compare('1.0.0-alpha.1.2', '1.0.0-alpha.1'), 1);
+		assert.equal(order.compare('1.0.0-alpha.1.2', '1.0.0-alpha.1.3'), -1);
+	});
+
+	test('fails closed on every tag it cannot order', () => {
+		assert.equal(order.compare('10', '9'), 0);
+		assert.equal(order.compare('dev', 'release'), 0);
+		assert.equal(order.compare('', ''), 0);
+		assert.equal(order.compare('1.0.0', ''), 0);
+		assert.equal(order.compare('', '1.0.0'), 0);
+		assert.equal(order.compare(undefined, '1.0.0'), 0);
+		assert.equal(order.compare('1.0.0', null), 0);
+		assert.equal(order.compare(2, '2.0.0'), 0);
+		assert.equal(order.compare(null, undefined), 0);
+	});
+});
+
 // ============================================
 // ============================================
-// ======= 15/ Test Suite Result Summary =======
+// ======= 16/ Test Suite Result Summary =======
 // ============================================
 // ============================================
 
