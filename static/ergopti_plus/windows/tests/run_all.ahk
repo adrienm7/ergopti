@@ -2124,6 +2124,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/shortcuts/test_addshortcut_registration_guard.ahk
 #Include meta/ai/navigation/test_gpt_hotkey_run_guard.ahk
 #Include meta/menu/test_manifest_lifecycle_pair.ahk
+#Include meta/menu/test_init_popup_handlers_retired_at_exit.ahk
 #Include meta/settings/persistence/test_editor_persist_before_publish.ahk
 #Include meta/modules/keystats/test_keystats_webview_epoch.ahk
 #Include meta/modules/keystats/test_keystats_webview_callback_fail_safe.ahk

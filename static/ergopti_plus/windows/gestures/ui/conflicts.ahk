@@ -201,6 +201,12 @@ _GestureSystemCheckPopup(Handle, Read := 0, Cancel := 0, Schedule := 0) {
 		SetTimer(RebuildTrayMenu, -1)
 }
 
+; Removes the open-time check when the driver exits, before its variables are
+; freed (MenuPopulation_Shutdown explains why an exit can meet an open menu).
+GestureSystemUnwatchMenu() {
+	OnMessage(0x117, GestureSystemOnInitPopup, 0)
+}
+
 ; Registers the open-time check once and remembers which HMENU it guards.
 ; @param MenuObj {Menu} The Gestures submenu just built.
 GestureSystemWatchMenu(MenuObj) {

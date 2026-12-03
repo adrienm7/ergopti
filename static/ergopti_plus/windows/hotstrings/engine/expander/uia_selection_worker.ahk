@@ -95,6 +95,16 @@ UIASW_EnsureHandlers() {
 	UIASWState.handlers_registered := true
 }
 
+; Removes the worker reply handler when the driver exits, before its variables
+; are freed (MenuPopulation_Shutdown explains why an exit can still dispatch
+; messages).
+UIASW_ShutdownHandlers() {
+	if !UIASWState.handlers_registered
+		return
+	OnMessage(0x004A, UIASW_OnCopyData, 0)
+	UIASWState.handlers_registered := false
+}
+
 UIASW_IsReady() {
 	return IsObject(UIASWState.handle) && UIASWState.worker_hwnd != 0
 }

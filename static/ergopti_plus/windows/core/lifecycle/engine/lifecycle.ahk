@@ -1635,6 +1635,27 @@ Ergopti_OnShutdown(reason, code) {
 		try MenuPopulation_Shutdown()
 		catch as Err
 			try LoggerError("Lifecycle", "Native menu preparation teardown failed: {1}.", Err.Message)
+		try GestureSystemUnwatchMenu()
+		catch as Err
+			try LoggerError("Lifecycle", "Gestures menu watch teardown failed: {1}.", Err.Message)
+		try TrayMenuFont_Uninstall()
+		catch as Err
+			try LoggerError("Lifecycle", "Tray menu font teardown failed: {1}.", Err.Message)
+		; Every other window-message handler goes too: the open tray menu's loop
+		; keeps dispatching whatever reaches the script's windows while the
+		; variables are freed (MenuPopulation_Shutdown).
+		try Updater_ShutdownTrayNotifyHandler()
+		catch as Err
+			try LoggerError("Lifecycle", "Updater notification hook teardown failed: {1}.", Err.Message)
+		try UiStyle_StopWatchingSystemAccessibility()
+		catch as Err
+			try LoggerError("Lifecycle", "System style watch teardown failed: {1}.", Err.Message)
+		try UIASW_ShutdownHandlers()
+		catch as Err
+			try LoggerError("Lifecycle", "UIA worker reply hook teardown failed: {1}.", Err.Message)
+		try WPMWidget_ShutdownHandlers()
+		catch as Err
+			try LoggerError("Lifecycle", "WPM widget move hook teardown failed: {1}.", Err.Message)
 		try MenuStartupCommands_Shutdown()
 		catch as Err
 			try LoggerError("Lifecycle", "Startup menu command teardown failed: {1}.", Err.Message)

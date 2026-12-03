@@ -182,7 +182,13 @@ WPMTrayReadout_Stop() {
 }
 
 ; Driver exit: the shell keeps a dead process's icon until the pointer crosses it.
+; The TaskbarCreated handler goes too, before the variables are freed: the open
+; tray menu's loop can still dispatch it (MenuPopulation_Shutdown).
 WPMTrayReadout_Shutdown() {
+	if WPMTrayReadout._taskbar_message {
+		OnMessage(WPMTrayReadout._taskbar_message, _WPMTrayReadout_OnTaskbarCreated, 0)
+		WPMTrayReadout._taskbar_message := 0
+	}
 	return WPMTrayReadout_Stop()
 }
 
