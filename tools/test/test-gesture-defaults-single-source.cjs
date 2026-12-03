@@ -24,6 +24,8 @@
  *      own swipe minimum, pair-scroll travel and fallback resolution (GSD-2)
  *      are the shared timings registry's [gestures] keys, and no gesture
  *      source declares one, in millimetres or in device units.
+ *   4. A swipe slot recommended to a tab action on any OS ships and
+ *      recommends mode x1: one swipe, one tab (maintainer, 2026-12-03).
  * A hand copy that is found is also compared value by value, so the report
  * names the slots that drifted. The Lua and AHK suites check the built values
  * at runtime.
@@ -76,6 +78,24 @@ const RECOMMENDED_SET = {
 				`${platform} must recommend ${values[index]} for ${slot}, got ${actual.get(slot)} (maintainer, 2026-11-03).`
 			);
 });
+// One swipe switches, opens or closes one tab (maintainer, 2026-12-03): a slot
+// recommended to a tab action on any OS ships and recommends mode x1, since an
+// incremental mode fired one tab per step of travel (horizontal-tab-swipe-one-tab).
+const TAB_ACTION = /^tab_/;
+const tabSlots = new Set();
+for (const platform of ['ahk', 'hs', 'linux'])
+	for (const [slot, action] of manifestDefaults(platform))
+		if (/^swipe_/.test(slot) && TAB_ACTION.test(action || '')) tabSlots.add(slot);
+if (tabSlots.size === 0)
+	errors.push('No swipe slot recommends a tab action; the one-tab-per-swipe pin found nothing.');
+const slotModes = manifestEntries('gestures.modes');
+for (const slot of tabSlots) {
+	const mode = slotModes.get(slot);
+	if (!mode || mode.default !== 'x1' || mode.recommended !== 'x1')
+		errors.push(
+			`gestures.modes.${slot} must default to and recommend "x1" (one tab per swipe), got default ${mode && mode.default}, recommended ${mode && mode.recommended}.`
+		);
+}
 
 // ==================================================
 // ==================================================
@@ -84,17 +104,36 @@ const RECOMMENDED_SET = {
 // ==================================================
 
 /**
+ * Every features manifest entry, each tagged with its section prefix.
+ * @returns {object[]} Entries with a `path_prefix` field.
+ */
+function manifestList() {
+	const raw = read('_shared/settings/data/features/manifest.toml').replace(
+		/^\[\[features\.([^\]]+)\]\]\r?$/gm,
+		(_m, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
+	);
+	return parseToml(raw).entries || [];
+}
+
+/**
+ * The manifest entries of one section, by id.
+ * @param {string} prefix Section prefix, e.g. "gestures.modes".
+ * @returns {Map<string, object>} id -> entry.
+ */
+function manifestEntries(prefix) {
+	const out = new Map();
+	for (const entry of manifestList()) if (entry.path_prefix === prefix) out.set(entry.id, entry);
+	return out;
+}
+
+/**
  * The gesture action defaults the manifest declares for one platform.
  * @param {string} platform "ahk", "hs" or "linux".
  * @returns {Map<string, string>} slot -> action.
  */
 function manifestDefaults(platform) {
-	const raw = read('_shared/settings/data/features/manifest.toml').replace(
-		/^\[\[features\.([^\]]+)\]\]\r?$/gm,
-		(_m, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
-	);
 	const out = new Map();
-	for (const entry of parseToml(raw).entries || []) {
+	for (const entry of manifestList()) {
 		if (entry.path_prefix !== 'gestures' || entry.type !== 'action') continue;
 		if (Array.isArray(entry.platforms) && !entry.platforms.includes(platform)) continue;
 		const perPlatform = entry.recommended_per_platform || {};

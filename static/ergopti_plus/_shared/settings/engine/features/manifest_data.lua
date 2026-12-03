@@ -870,10 +870,10 @@ M.features = {
 		path = "gestures.modes.swipe_2_right_up", id = "swipe_2_right_up", section = "gestures.modes", default = "x1", type = "enum", description_key = "menu.gestures.modes.swipe_2_right_up", platforms = { "hs", "linux" }, recommended = "x1", family = "setting", enum_values = { "x1", "incremental" }, reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.modes.swipe_3_left", id = "swipe_3_left", section = "gestures.modes", default = "incremental", type = "enum", description_key = "menu.gestures.modes.swipe_3_left", platforms = { "ahk", "hs", "linux" }, recommended = "incremental", family = "setting", enum_values = { "x1", "incremental" },
+		path = "gestures.modes.swipe_3_left", id = "swipe_3_left", section = "gestures.modes", default = "x1", type = "enum", description_key = "menu.gestures.modes.swipe_3_left", platforms = { "ahk", "hs", "linux" }, recommended = "x1", family = "setting", enum_values = { "x1", "incremental" },
 	},
 	{
-		path = "gestures.modes.swipe_3_right", id = "swipe_3_right", section = "gestures.modes", default = "incremental", type = "enum", description_key = "menu.gestures.modes.swipe_3_right", platforms = { "ahk", "hs", "linux" }, recommended = "incremental", family = "setting", enum_values = { "x1", "incremental" },
+		path = "gestures.modes.swipe_3_right", id = "swipe_3_right", section = "gestures.modes", default = "x1", type = "enum", description_key = "menu.gestures.modes.swipe_3_right", platforms = { "ahk", "hs", "linux" }, recommended = "x1", family = "setting", enum_values = { "x1", "incremental" },
 	},
 	{
 		path = "gestures.modes.swipe_3_up", id = "swipe_3_up", section = "gestures.modes", default = "x1", type = "enum", description_key = "menu.gestures.modes.swipe_3_up", platforms = { "ahk", "hs", "linux" }, recommended = "x1", family = "setting", enum_values = { "x1", "incremental" },

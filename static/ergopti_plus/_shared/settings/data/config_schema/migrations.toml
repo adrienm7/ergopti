@@ -111,7 +111,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 24
+current_version = 25
 unstamped_version = 2
 oldest_version = 20
 
@@ -206,4 +206,18 @@ ops = [
 	{ op = "map_value", section = "shortcuts.keyboard", key = "meta_quote", map = [{ from = "microsoft_bold", to = "none" }] },
 	{ op = "map_value", section = "shortcuts.keyboard", key = "primary_shift_v", map = [{ from = "microsoft_bold", to = "none" }] },
 	{ op = "map_value", section = "shortcuts.keyboard", key = "meta_space", map = [{ from = "microsoft_bold", to = "none" }] },
+]
+
+[steps.v24_to_v25]
+from = 24
+to = 25
+drivers = ["ahk", "hs", "linux"]
+reason = "The three-finger left and right swipes (tab_next and tab_prev in the recommended set) shipped in incremental mode with a 3.5 mm step, so one swipe switched a tab per 3.5 mm of travel and a shorter one none; the maintainer asked on 2026-12-03 for one tab per swipe, so the shipped incremental mode of these two slots becomes x1."
+# Every config.toml is a copy of the generated template, which wrote the
+# shipped mode explicitly, so changing the manifest default alone reached no
+# existing install. A slot already on x1 keeps it; the step size stays, and a
+# user who wants the stepping back picks « incremental » again in the menu.
+ops = [
+	{ op = "map_value", section = "gestures.modes", key = "swipe_3_left", map = [{ from = "incremental", to = "x1" }] },
+	{ op = "map_value", section = "gestures.modes", key = "swipe_3_right", map = [{ from = "incremental", to = "x1" }] },
 ]
