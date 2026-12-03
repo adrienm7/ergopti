@@ -316,7 +316,8 @@ test('typing NONE excludes every historical and live n-gram family', () => {
 		'w_tg',
 		'w_qg',
 		'w_pg',
-		'kc'
+		'kc',
+		'kc_physical'
 	];
 	for (const tab of tabs) {
 		f.state.historical_cache[tab] = { historical: { c: 7 } };
@@ -326,7 +327,7 @@ test('typing NONE excludes every historical and live n-gram family', () => {
 	f.state.app_selection_mode = 'none';
 	f.state.selected_apps.clear();
 	f.apply();
-	assert.equal(Object.keys(f.state.data).length, 18, 'all shipped families must be exercised');
+	assert.equal(Object.keys(f.state.data).length, 19, 'all shipped families must be exercised');
 	for (const tab of tabs)
 		assert.deepEqual(Object.keys(f.state.data[tab]), [], `${tab} must be empty`);
 	assert.equal(

@@ -104,7 +104,7 @@ helpers.describe("the physical heatmap source", function()
 		helpers.assert_true(sql ~= nil, "today must read the physical presses")
 		helpers.assert_true(sql:find("date >= '" .. TODAY .. "'", 1, true) ~= nil
 			and sql:find("date <= '" .. TODAY .. "'", 1, true) ~= nil, "today reads only today: " .. sql)
-		helpers.assert_true(sql:find("json_extract(metadata_json, '$.app') IN ('Editor','Unknown')", 1, true) ~= nil,
+		helpers.assert_true(sql:find("app IN ('Editor','Unknown')", 1, true) ~= nil,
 			"the application filter applies to the physical presses: " .. sql)
 	end)
 end)

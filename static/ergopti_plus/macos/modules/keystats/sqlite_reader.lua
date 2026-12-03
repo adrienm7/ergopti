@@ -619,15 +619,19 @@ local function _physical_press_sql(start_date, end_date, apps, by_app)
 	local clauses = { "action = 'physical_press'" }
 	if start_date and start_date ~= "" then clauses[#clauses + 1] = "date >= " .. _q(start_date) end
 	if end_date and end_date ~= "" then clauses[#clauses + 1] = "date <= " .. _q(end_date) end
+	-- The press's app lives in its metadata: the inner select names it `app`, so
+	-- the application filter is the same `app IN (…, 'Unknown')` every n-gram
+	-- read applies, and the date bounds stay on the (date, action) index.
+	local app_filter = ""
 	if apps and #apps > 0 then
 		local quoted = {}
 		for _, a in ipairs(apps) do quoted[#quoted + 1] = _q(a) end
 		quoted[#quoted + 1] = _q("Unknown")
-		clauses[#clauses + 1] = "json_extract(metadata_json, '$.app') IN (" .. table.concat(quoted, ",") .. ")"
+		app_filter = " WHERE app IN (" .. table.concat(quoted, ",") .. ")"
 	end
-	local app_column = by_app and "json_extract(metadata_json, '$.app') AS app, " or ""
-	return "SELECT " .. app_column .. "json_extract(metadata_json, '$.keycode') AS keycode, COUNT(*) AS c"
-		.. " FROM events_system WHERE " .. table.concat(clauses, " AND ")
+	return "SELECT " .. (by_app and "app, " or "") .. "keycode, COUNT(*) AS c FROM ("
+		.. "SELECT json_extract(metadata_json, '$.app') AS app, json_extract(metadata_json, '$.keycode') AS keycode"
+		.. " FROM events_system WHERE " .. table.concat(clauses, " AND ") .. ")" .. app_filter
 		.. " GROUP BY " .. (by_app and "app, keycode" or "keycode")
 end
 
