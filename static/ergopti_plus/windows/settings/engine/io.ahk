@@ -1240,12 +1240,12 @@ _IsLiveHotstringCategory(Category) {
 		return Live.Has(Category)
 }
 
-ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0) {
+ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0) {
 	global ConfigurationFile
 	InheritedCritical := A_IsCritical
 	if InheritedCritical {
 		Critical("Off")
-		try return ToggleCategoryAllFeatures(Category, Value, WriterFn, NotifyFn, ApplyFn)
+		try return ToggleCategoryAllFeatures(Category, Value, WriterFn, NotifyFn, ApplyFn, RebuildFn)
 		finally Critical(InheritedCritical)
 	}
 	Bool := (Value = true or Value = 1)
@@ -1259,6 +1259,12 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 		RebuildHotstringsLive()
 		LoggerSuccess("Menu", "Live category toggle applied for {1}.", Category)
 		return true
+	}
+	; The key combination hotkeys are static and ask KeyCombinationsAreOn, which
+	; reads the gate just published, at each press: nothing to rebuild but the menu.
+	if (Category == "KeyCombinations") {
+		LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
+		return MenuFollowLiveChange("Menu", RebuildFn)
 	}
 	return ReloadPreservingSuspend()
 }

@@ -548,3 +548,24 @@ _MG_VariantProjectionCase() {
 }
 Test("master gates: internal helper variant uses typed projection and retains desired source intent (todo96-helper-variant)",
 	_MG_VariantProjectionCase)
+
+; « Combinaisons de touches » switches live: its hotkeys are static and read the
+; published gate at each press, so the switch never reloads (menu-live-apply-2026-12-04).
+_A1_KeyCombinationsGateIsLive() {
+	global CategoryEnabled
+	CategoryEnabled["KeyCombinations"] := true
+	Rebuilds := 0
+	Rebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	ReloadsBefore := _MLA_ReloadCount()
+	AssertTrue(ToggleCategoryAllFeatures("KeyCombinations", false, (*) => true, (*) => 0, 0, Rebuild))
+	AssertFalse(KeyCombinationsAreOn(), "the pair hotkeys stand down at once")
+	AssertTrue(ToggleCategoryAllFeatures("KeyCombinations", true, (*) => true, (*) => 0, 0, Rebuild))
+	AssertTrue(KeyCombinationsAreOn(), "and take the pairs back at once")
+	AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the switch never reloads")
+	AssertEqual(2, Rebuilds, "each switch rebuilds the tray once")
+}
+Test("master intent: the key combinations switch applies live (menu-live-apply-2026-12-04)",
+	_A1_WithDesiredFixture.Bind(_A1_KeyCombinationsGateIsLive))
