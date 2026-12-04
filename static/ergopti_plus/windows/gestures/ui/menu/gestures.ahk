@@ -219,13 +219,23 @@ _GES_SwipeSlotItems(Slot, PickAction, Ready) {
 		Map("gesture_mode_options", ModeRows, "gesture_sensitivity_options", StepRows))
 }
 
-; Applies a new action to a gesture slot and reloads.
-SetGestureSlotAction(Slot, ActionName) {
+; Applies a new action to a gesture slot, live: the assignment owner publishes
+; GestureAssignments with the durable write and GestureRunSlotAction reads it
+; at each gesture, so nothing is registered again; only the menu follows.
+; @param Slot {String} Gesture slot id.
+; @param ActionName {String} A catalogue action id, or "none".
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
+; @returns {Boolean} False when nothing was committed.
+SetGestureSlotAction(Slot, ActionName, RebuildFn := 0) {
 	global GestureAssignments
 	if !GestureAssignConfiguredAction(&GestureAssignments,
 			"gesture", "gestures", Slot, ActionName)
 		return false
-	return ReloadPreservingSuspend()
+	LoggerInfo("Gestures", "Gesture slot '{1}' runs '{2}' from now on, without a reload.", Slot, ActionName)
+	Rebuilt := HasMethod(RebuildFn, "Call") ? RebuildFn.Call() : RebuildTrayMenu()
+	if !((Rebuilt is Integer) && Rebuilt == 1)
+		LoggerError("Gestures", "The gesture slot changed live, but the tray rebuild was refused; the menu shows it at its next rebuild.")
+	return true
 }
 
 ; Toggles the Gestures enabled state and reloads.
