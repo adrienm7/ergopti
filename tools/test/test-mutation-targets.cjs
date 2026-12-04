@@ -6177,14 +6177,14 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		assert.equal(typing.expand(out.typed, reg, out.undos), 'x');
 	});
 
-	test('orders the report by saving, then count, then the order the text fired in', () => {
+	test('orders the report by saving, then count, then trigger', () => {
 		const reg = build([
 			['b', 'one', auto],
 			['a', 'two', auto]
 		]);
 		assert.deepEqual(
 			typing.toTyped('onetwo', reg).report.triggers.map((t) => t.trigger),
-			['b', 'a']
+			['a', 'b']
 		);
 		const twice = build([
 			['b', 'one', auto],
@@ -6845,6 +6845,22 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		);
 	});
 
+	test('does not count an undo for a trial that never reaches the text', () => {
+		const reg = build([
+			['ab', '-', auto],
+			['bz', 'wxyz'],
+			['wx', 'MNO', word | auto]
+		]);
+		// The « bz » trial's first key fires « ab » and erases the « a » the stream
+		// had typed: the trial is dropped whole, so no Backspace is needed.
+		const out = typing.toTyped('awxyz ', reg);
+		assert.equal(out.typed, 'awxyz ');
+		assert.deepEqual(out.undos, []);
+		assert.equal(out.report.keystrokes, 6);
+		assert.equal(out.report.saved, 0);
+		assert.equal(typing.expand(out.typed, reg, out.undos), 'awxyz ');
+	});
+
 	test('types as written a replacement whose keys fire too early', () => {
 		const reg = build(
 			[
@@ -6881,16 +6897,17 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 			['a', 'one', auto],
 			['yy', 'two', auto]
 		]);
-		// Every trigger saves two keystrokes; the one that fired twice goes first.
+		// Every trigger saves two keystrokes; the one that fired twice goes first,
+		// then the two that tie on the count go in trigger order.
 		assert.deepEqual(
 			typing.toTyped('six one two two', reg).report.triggers.map((t) => t.trigger),
-			['yy', 'w', 'a']
+			['yy', 'a', 'w']
 		);
 		assert.deepEqual(
 			typing
 				.toTypedWords(typing.parseWordList('six 1\none 1\ntwo 2'), reg)
 				.report.triggers.map((t) => t.trigger),
-			['yy', 'w', 'a']
+			['yy', 'a', 'w']
 		);
 	});
 
@@ -6932,14 +6949,21 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		assert.doesNotThrow(() => new Function(source)());
 	});
 
-	test('keeps the order the text fired in when saving and count are tied', () => {
+	test('orders a saving and count tie by trigger', () => {
 		const reg = build([
 			['b', 'uvw', auto],
 			['a', 'xyz', auto]
 		]);
+		// Both save two keystrokes once: the report ranks them by trigger.
 		assert.deepEqual(
 			typing.toTyped('uvw xyz', reg).report.triggers.map((t) => t.trigger),
-			['b', 'a']
+			['a', 'b']
+		);
+		assert.deepEqual(
+			typing
+				.toTypedWords(typing.parseWordList('xyz 1\nuvw 1'), reg)
+				.report.triggers.map((t) => t.trigger),
+			['a', 'b']
 		);
 		// A tie on the saving alone breaks on the count, whatever order it fired in.
 		assert.deepEqual(

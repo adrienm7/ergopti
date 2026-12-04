@@ -92,10 +92,25 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		return Array.from(u).length === 1 ? u : c;
 	}
 
-	/** One code point's small letter, kept when it has none of one code point. */
+	// The matcher folds every typed character: the few distinct ones are kept.
+	const LOWER_CACHE = new Map();
+
+	/**
+	 * One code point's small letter, kept when it has none of one code point.
+	 * @param {string} c - One code point.
+	 * @returns {string} Its fold: itself where the fold is several code points.
+	 */
 	function lowerChar(c) {
+		// A fold is one code point, so a cached one is never falsey.
+		return LOWER_CACHE.get(c) || foldLower(c);
+	}
+
+	/** Folds one code point and keeps the fold for the next match. */
+	function foldLower(c) {
 		const l = c.toLowerCase();
-		return Array.from(l).length === 1 ? l : c;
+		const folded = Array.from(l).length === 1 ? l : c;
+		LOWER_CACHE.set(c, folded);
+		return folded;
 	}
 
 	/** utils_core.lua trig_lower: each code point to its small letter. */
@@ -718,6 +733,26 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	}
 
 	/**
+	 * The triggers a text or a word list used, ranked: those saving the most
+	 * keystrokes first, then those used the most, ties in the trigger's own order
+	 * (code units, so the list a page shows does not depend on its locale).
+	 * @param {Map<string, object>} uses - The entries, by source, trigger and output.
+	 * @returns {object[]} The same entries, ranked.
+	 */
+	function rankTriggers(uses) {
+		const entries = Array.from(uses.values());
+		const ranked = new Map(
+			Array.from(new Set(entries.map((use) => use.trigger)))
+				.sort()
+				.map((trigger, index) => [trigger, index])
+		);
+		return entries.sort(
+			(a, b) =>
+				b.saved - a.saved || b.count - a.count || ranked.get(a.trigger) - ranked.get(b.trigger)
+		);
+	}
+
+	/**
 	 * Types a candidate's keys on the live state: every key before the last has to
 	 * fire nothing, and the last one has to fire and give the text back.
 	 * @param {object} registry - From compile.
@@ -795,9 +830,10 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 				i = c.reach;
 				continue;
 			}
-			// A failed trial only ever typed the candidate's own keys from the buffer
-			// end, so dropping them puts the buffer back, and the fire it may have
-			// left is forgotten rather than handed to the driver's Backspace.
+			// The trial may have fired and erased characters the stream had already
+			// typed: put them back as a driver undoes it (one Backspace for the whole
+			// expansion), then drop the keys typed after that fire.
+			if (state.last) undo(state);
 			state.text.length = savedLength;
 			state.start = savedStart;
 			state.finalNoop = savedNoop;
@@ -805,10 +841,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			verbatim(i);
 			i += 1;
 		}
-		const triggers = Array.from(uses.values()).sort(
-			// Ties keep the order the text fired them in: the sort is stable.
-			(a, b) => b.saved - a.saved || b.count - a.count
-		);
+		const triggers = rankTriggers(uses);
 		const replaced = triggers.reduce((sum, t) => sum + t.count, 0);
 		return {
 			typed: typed.join(''),
@@ -892,10 +925,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 				uses.set(id, use);
 			}
 		}
-		const triggers = Array.from(uses.values()).sort(
-			// Ties keep the order the text fired them in: the sort is stable.
-			(a, b) => b.saved - a.saved || b.count - a.count
-		);
+		const triggers = rankTriggers(uses);
 		return {
 			ngrams: { chars, bigrams, trigrams },
 			report: Object.assign(total, { triggers, skipped: registry.skipped.length })
