@@ -149,6 +149,8 @@ function clampToScreen(pos, canvasSize, screenFrame, margin = CONSTANTS.screenMa
  *
  * Input rows must already carry their measured text size. The engine does not
  * call any platform text-measurement API — that is the driver's responsibility.
+ * A width that is missing or NaN counts as zero, so one unmeasured row cannot
+ * turn the whole canvas into NaN.
  *
  * @param {Array<object>} rows - Array of row descriptors:
  *   {
@@ -179,10 +181,12 @@ function computeStackedGeometry(rows, opts = {}) {
 	let maxLabelW = 0;
 
 	// `Math.max` keeps the two widest columns without a comparison whose equal
-	// case assigns the value it already holds.
+	// case assigns the value it already holds. `|| 0` drops an unmeasured width
+	// (NaN or missing), which would otherwise poison every width derived from
+	// it; a negative width still cannot raise the maximum.
 	for (const row of rows) {
-		maxTextW = Math.max(maxTextW, row.textSize.w);
-		maxLabelW = Math.max(maxLabelW, row.labelSize.w);
+		maxTextW = Math.max(maxTextW, row.textSize.w || 0);
+		maxLabelW = Math.max(maxLabelW, row.labelSize.w || 0);
 	}
 
 	const labelZone = maxLabelW > 0 ? labelGap + maxLabelW : 0;

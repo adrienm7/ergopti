@@ -5119,6 +5119,24 @@ suite('23/ Tooltip Layout Engine', () => {
 		});
 	});
 
+	test('treats an unmeasured width as zero instead of poisoning the canvas', () => {
+		const unmeasured = layout.computeStackedGeometry([
+			{ textSize: { w: Number.NaN, h: 20 }, labelSize: { w: Number.NaN, h: 0 } },
+			{ textSize: { w: 120, h: 20 }, labelSize: { w: 40, h: 10 } }
+		]);
+		const measured = layout.computeStackedGeometry([
+			{ textSize: { w: 0, h: 20 }, labelSize: { w: 0, h: 0 } },
+			{ textSize: { w: 120, h: 20 }, labelSize: { w: 40, h: 10 } }
+		]);
+		assert.deepEqual(unmeasured, measured);
+		assert.ok(Number.isFinite(unmeasured.canvasW));
+		// A row that carries no width at all counts as unmeasured too.
+		assert.deepEqual(
+			layout.computeStackedGeometry([{ textSize: { h: 20 }, labelSize: { h: 0 } }]),
+			layout.computeStackedGeometry([{ textSize: { w: 0, h: 20 }, labelSize: { w: 0, h: 0 } }])
+		);
+	});
+
 	test('measures the LLM tooltip with one combined hint and info row', () => {
 		const blocks = {
 			predsSize: { w: 200, h: 40 },
