@@ -178,6 +178,24 @@ RawTouchpadStop(*) {
 MenuDispatcher_Shutdown(*) {
 	return true
 }
+GestureSystemUnwatchMenu(*) {
+	return true
+}
+TrayMenuFont_Uninstall(*) {
+	return true
+}
+Updater_ShutdownTrayNotifyHandler(*) {
+	return true
+}
+UiStyle_StopWatchingSystemAccessibility(*) {
+	return true
+}
+UIASW_ShutdownHandlers(*) {
+	return true
+}
+WPMWidget_ShutdownHandlers(*) {
+	return true
+}
 _LifecycleApplyQuitLayout(*) {
 	return _EOF_Count("quit-layout")
 }
