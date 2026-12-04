@@ -60,7 +60,8 @@ Test("menu live apply: a gesture slot's new action is live without a reload (men
 ; puts one back is caught even where no behaviour test reaches.
 _MLA_ConvertedCommandsDoNotReload() {
 	for Name in ["SetScriptShortcutAction", "SetScriptShortcutChordsOn", "ScriptShortcutsApplyScope",
-			"_ScriptShortcutScopePlan", "ScriptShortcutsMenuFollow", "SetGestureSlotAction"] {
+			"_ScriptShortcutScopePlan", "ScriptShortcutsMenuFollow", "SetGestureSlotAction",
+			"SetTapKeyAction", "MenuFollowLiveChange", "KeyboardShortcutApplyLive", "_KeyboardShortcutBindLive"] {
 		Body := _StripFullLineComments(_DriverFuncBody(Name))
 		Assert(Body != "", Name . " must exist for this scan to mean anything")
 		AssertEqual(0, InStr(Body, "ReloadPreservingSuspend"), Name . " applies live and must not reload")
@@ -88,3 +89,116 @@ _MLA_ReloadAnnouncesItself() {
 }
 Test("menu live apply: a reload that still happens shows « Rechargement… » at once (menu-live-apply-2026-12-03)",
 	_MLA_ReloadAnnouncesItself)
+
+; A keyboard slot with its own hotkey follows its action live: "none" turns the
+; hotkey off so the chord reaches the system, an action turns it back on, and an
+; AI action stays off while the AI is off. Before, every slot change reloaded.
+_MLA_KeyboardHandleFollowsAction() {
+	Slot := "primary_shift_v"
+	Bindings := _KeyboardShortcutBindings()
+	Saved := Bindings.Get(Slot, 0)
+	Calls := []
+	SetEnabled(Handle, Enabled) {
+		Calls.Push(Handle . "=" . (Enabled ? "on" : "off"))
+		return true
+	}
+	try {
+		_KeyboardShortcutRecordBinding(Slot, "handle", "h-test")
+		AssertTrue(KeyboardShortcutApplyLive(Slot, "none", SetEnabled), "clearing the slot is live")
+		AssertTrue(KeyboardShortcutApplyLive(Slot, "tab_next", SetEnabled), "a new action is live")
+		AssertEqual("h-test=off,h-test=on", Calls[1] . "," . Calls[2], "the slot's own hotkey follows its action")
+		_KeyboardShortcutRecordBinding(Slot, "layout")
+		AssertTrue(KeyboardShortcutApplyLive(Slot, "none", SetEnabled), "a layout variant asks its action at each press")
+		_KeyboardShortcutRecordBinding(Slot, "physical")
+		AssertFalse(KeyboardShortcutApplyLive(Slot, "tab_next", SetEnabled),
+			"a slot of the physical delivery owner still needs the reload that rebuilds its claims")
+		AssertEqual(2, Calls.Length, "only the slot's own hotkey is touched")
+	} finally {
+		if (Saved is Map)
+			Bindings[Slot] := Saved
+		else if Bindings.Has(Slot)
+			Bindings.Delete(Slot)
+	}
+}
+Test("menu live apply: a keyboard slot's hotkey follows its new action live (menu-live-apply-2026-12-04)",
+	_MLA_KeyboardHandleFollowsAction)
+
+; An unbound Win slot taking its first action must join the Win broker, which
+; acquired its keys once at start: that one case is reported for a reload.
+_MLA_KeyboardNewWinSlotNeedsReload() {
+	Bindings := _KeyboardShortcutBindings()
+	AssertFalse(Bindings.Has("meta_live_test"), "the probe slot starts unbound")
+	AssertFalse(KeyboardShortcutApplyLive("meta_live_test", "tab_next", (*) => true, (*) => AssertTrue(false, "no bind")),
+		"a new Win slot waits for the broker's reload")
+	AssertTrue(KeyboardShortcutApplyLive("meta_live_test", "none", (*) => true), "clearing an unbound slot changes nothing")
+}
+Test("menu live apply: only a new Win slot still needs a reload (menu-live-apply-2026-12-04)",
+	_MLA_KeyboardNewWinSlotNeedsReload)
+
+; End to end: the slot's action is published with the durable write and the
+; command returns without a reload.
+_MLA_KeyboardSlotCommandIsLive() {
+	global ConfigurationFile, KeyboardShortcutAssignments
+	Slot := "primary_shift_v"
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	OldAssignments := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
+	KeyboardShortcutAssignments := IsSet(OldAssignments) ? OldAssignments.Clone() : Map()
+	Bindings := _KeyboardShortcutBindings()
+	Saved := Bindings.Get(Slot, 0)
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		_KeyboardShortcutRecordBinding(Slot, "layout")
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(SetKeyboardShortcutAction(Slot, "tab_next", CountRebuild), "the slot takes its action")
+		AssertEqual("tab_next", KeyboardShortcutAssignments[Slot], "the next press reads the new action")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a keyboard slot change never reloads")
+		AssertEqual(1, Rebuilds, "the tray is rebuilt once")
+		AssertEqual("tab_next", TOML_ParseFreshFile(Fixture.path)["shortcuts.keyboard"][Slot], "the change is durable")
+	} finally {
+		KeyboardShortcutAssignments := IsSet(OldAssignments) ? OldAssignments : unset
+		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
+		if (Saved is Map)
+			Bindings[Slot] := Saved
+		else if Bindings.Has(Slot)
+			Bindings.Delete(Slot)
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: a keyboard slot command is live without a reload (menu-live-apply-2026-12-04)",
+	_MLA_KeyboardSlotCommandIsLive)
+
+; A tap key's static hotkey asks TapKeyShouldFire at each press: the new
+; assignment is live as soon as it is published.
+_MLA_TapKeyIsLive() {
+	global ConfigurationFile, TapKeyAssignments
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	OldAssignments := TapKeyAssignments.Clone()
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(SetTapKeyAction("number_row_left", "tab_next", CountRebuild), "the tap key takes its action")
+		AssertEqual("tab_next", TapKeyAssignments["number_row_left"], "the next tap reads the new action")
+		AssertTrue(SetTapKeyAction("number_row_left", "none", CountRebuild), "the tap key is cleared")
+		AssertFalse(TapKeyShouldFire("number_row_left"), "a cleared tap key gives its key back at once")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a tap key change never reloads")
+		AssertEqual(2, Rebuilds, "each change rebuilds the tray once")
+	} finally {
+		TapKeyAssignments := OldAssignments
+		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: a tap key's new action is live without a reload (menu-live-apply-2026-12-04)",
+	_MLA_TapKeyIsLive)
