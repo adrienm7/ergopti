@@ -390,7 +390,7 @@ _TBUI_ConfigInlineFullSaveAdmission(Path) {
 	Target := ManifestBuildFeaturesMap()
 	Collect() {
 		Updates := []
-		_CollectFeatureUpdates(Updates, "hotstrings.autocorrection.names", Target["hotstrings"]["autocorrection"]["names"])
+		_CollectFeatureUpdates(Updates, "hotstrings.autocorrection.brands_consumer", Target["hotstrings"]["autocorrection"]["brands_consumer"])
 		return Updates
 	}
 	Writer(TargetPath, Rows) {
@@ -405,12 +405,12 @@ _TBUI_ConfigInlineFullSaveAdmission(Path) {
 		_ConfigBootOutdatedEntries := Map()
 		ParseConfigTomlFile(Path)
 		AssertEqual(1, ApplyBootConfigToml(Target, Path))
-		AssertTrue(_ConfigBootOutdatedEntries.Has("hotstrings.autocorrection.names`nenabled"))
+		AssertTrue(_ConfigBootOutdatedEntries.Has("hotstrings.autocorrection.brands_consumer`nenabled"))
 		AssertEqual(CONFIG_SAVE_FAILED, SaveFullConfig(Writer, (*) => true, true, 0, Collect),
 			"the full-state publication owner retains its current strict admission")
 		AssertEqual(1, Probe.calls, "the actual full-save writer port observes one filtered batch")
 		AssertEqual(1, Probe.rows.Length)
-		AssertEqual("hotstrings.autocorrection.names", Probe.rows[1].Section)
+		AssertEqual("hotstrings.autocorrection.brands_consumer", Probe.rows[1].Section)
 		AssertEqual("time_activation_seconds", Probe.rows[1].Key)
 		AssertEqual(0.25, Probe.rows[1].Value)
 		AssertFalse(Probe.rows[1].HasOwnProp("Delete"))
@@ -424,7 +424,7 @@ _TBUI_ConfigInlineFullSaveAdmission(Path) {
 }
 _TBUI_ConfigInlineFullSaveAdmissionProbe() {
 	_FMS_WithSource("config_writer_inline_admission",
-		_CMJFixtureCurrentSource('[hotstrings]`nautocorrection = { names = { enabled = "true", time_activation_seconds = 0.25, future = "retain" } } # preserve`n'),
+		_CMJFixtureCurrentSource('[hotstrings]`nautocorrection = { brands_consumer = { enabled = "true", time_activation_seconds = 0.25, future = "retain" } } # preserve`n'),
 		_TBUI_ConfigInlineFullSaveAdmission)
 }
 Test("toml config document writer: native full-save probe retains strict refusal and observes exact semantic no-op", _TBUI_ConfigInlineFullSaveAdmissionProbe)
@@ -539,9 +539,9 @@ Test("toml config document writer: explicit replacement releases native-readable
 ; owned edits. Foreign token spellings, order and trivia never come from rendering.
 _TBUI_ConfigInlineSpanVectors() {
 	return [
-		{ Id: 'actual names timing order', Source: 'hotstrings.trigger_char = "@"`nhotstrings.autocorrection = {names = {enabled = "true", time_activation_seconds = 0.25, future = "retain"}}`n[future]`nold = "retain" # user data`n',
+		{ Id: 'actual names timing order', Source: 'hotstrings.trigger_char = "@"`nhotstrings.autocorrection = {brands_consumer = {enabled = "true", time_activation_seconds = 0.25, future = "retain"}}`n[future]`nold = "retain" # user data`n',
 			Updates: [{ Section: 'hotstrings.autocorrection.names', Key: 'time_activation_seconds', Value: 0.75 }],
-			Expected: 'hotstrings.trigger_char = "@"`nhotstrings.autocorrection = {names = {enabled = "true", time_activation_seconds = 0.75, future = "retain"}}`n[future]`nold = "retain" # user data`n' },
+			Expected: 'hotstrings.trigger_char = "@"`nhotstrings.autocorrection = {brands_consumer = {enabled = "true", time_activation_seconds = 0.75, future = "retain"}}`n[future]`nold = "retain" # user data`n' },
 		{ Id: 'API entry descendant tokens', Source: 'llm = {enabled = false, api_entry_id = "api_old", future = "retain"}`n[future]`nold = "retain" # user data`n',
 			Updates: [{ Section: 'llm', Key: 'enabled', Value: TOML_Bool(true) }, { Section: 'llm', Key: 'api_entry_id', Value: 'api_new' }],
 			Expected: 'llm = {enabled = true, api_entry_id = "api_new", future = "retain"}`n[future]`nold = "retain" # user data`n' },

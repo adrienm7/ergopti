@@ -1594,10 +1594,14 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		Logger.error(LOG, "load_all(): hotstring choices are unavailable; the catalogue was not published.")
 		return #_mappings, false, "choices-unavailable"
 	end
-	local common_requested = group_choice(choices, "autocorrection") == true
-		and (section_choice(choices, "autocorrection", "names") == true
-			or section_choice(choices, "autocorrection", "abbreviations") == true
-			or section_choice(choices, "autocorrection", "technical_terms") == true)
+	-- Every common section the manifest declares, so a section added to the
+	-- catalogue is gated without a second list to keep in step.
+	local common_requested = false
+	if group_choice(choices, "autocorrection") == true then
+		for _, entry in ipairs(ManifestReader.declared_section_entries("hotstrings.autocorrection")) do
+			if section_choice(choices, "autocorrection", entry.id) == true then common_requested = true end
+		end
+	end
 	local common_unavailable = not _common_override_admitted and common_requested
 	if common_unavailable and cold_boot ~= true then
 		Logger.error(LOG, "Common autocorrection override migration is unacknowledged; the catalogue was not published.")

@@ -62,8 +62,9 @@ HotstringsCommonAdmissionRefusal(FeatureMap) {
 	Common := (Hotstrings is Map) ? Hotstrings.Get("autocorrection", 0) : 0
 	if !(Common is Map)
 		return ""
-	for Section in ["names", "abbreviations", "technical_terms"] {
-		Node := Common.Get(Section, 0)
+	; Every common section the manifest declares: the feature map holds exactly
+	; its rows, so a section added to the catalogue needs no second list here.
+	for Section, Node in Common {
 		Enabled := (Node is Map) ? Node.Get("enabled", false) : false
 		Selected := (Enabled is TOML_Bool) ? Enabled.Value : (Enabled is Integer) && Enabled == true
 		if Selected

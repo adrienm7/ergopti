@@ -1937,7 +1937,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_hse_disable_group_atomic.ahk
 #Include meta/menu/test_insert_id_discovery_label_collision.ahk
 #Include meta/settings/persistence/test_isrepeat_section_name_mismatch_latent_divergence.ahk
-#Include meta/hotstrings/engine/catalogue/test_text_expansion_auto_toml_backed.ahk
 #Include meta/platform/remap/keys/test_kh_intercept_dead_flag.ahk
 #Include meta/modules/keystats/test_kl_refresh_context_blocks_on_keystroke.ahk
 #Include meta/modules/keystats/test_kl_stop_dead_no_exit_flush.ahk

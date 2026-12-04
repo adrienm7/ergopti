@@ -15,7 +15,7 @@ glyph_name_key = "hs_config.cat_magickey"
 delay = 2.0
 show_tooltip = true
 description = { fr = "Touche ★ et expansion de texte", en = "★ key and text expansion", de = "★-Taste und Texterweiterung", es = "Tecla ★ y expansión de texto", zh = "★ 键与文本扩展", ar = "مفتاح ★ وتوسيع النص", cs = "Klávesa ★ a rozšíření textu", da = "★-tast og tekstudvidelse", he = "מקש ★ והרחבת טקסט", hi = "★ कुंजी और टेक्स्ट विस्तार", it = "Tasto ★ e espansione testo", ja = "★キーとテキスト展開", ko = "★ 키와 텍스트 확장", nl = "★-toets en tekstuitbreiding", no = "★-tast og tekstutvidelse", pl = "Klawisz ★ i rozszerzenie tekstu", pt = "Tecla ★ e expansão de texto", ru = "Клавиша ★ и расширение текста", sv = "★-tangent och textutvidgning", tr = "★ tuşu ve metin genişletme", uk = "Клавіша ★ та розширення тексту" }
-sections_order = ["repeat_corrections", "-", "text_expansion_symbols", "text_expansion_symbols_typst"]
+sections_order = ["repeat_corrections", "-", "text_expansion_brands", "text_expansion_git", "-", "text_expansion_symbols", "text_expansion_symbols_typst"]
 
 
 
@@ -24,8 +24,55 @@ sections_order = ["repeat_corrections", "-", "text_expansion_symbols", "text_exp
 # =========================
 
 [_meta.sections]
+text_expansion_brands = { fr = "Marques par ★", en = "Brands with ★", de = "Marken mit ★", es = "Marcas con ★", zh = "用 ★ 输入品牌", ar = "العلامات التجارية عبر ★", cs = "Značky přes ★", da = "Mærker med ★", he = "מותגים עם ★", hi = "★ से ब्रांड", it = "Marchi con ★", ja = "★ でブランド名", ko = "★로 브랜드 입력", nl = "Merken met ★", no = "Merker med ★", pl = "Marki przez ★", pt = "Marcas com ★", ru = "Бренды через ★", sv = "Varumärken med ★", tr = "★ ile markalar", uk = "Бренди через ★" }
+text_expansion_git = { fr = "Raccourcis Git et code", en = "Git and code shortcuts", de = "Git- und Code-Kürzel", es = "Atajos de Git y código", zh = "Git 和代码快捷方式", ar = "اختصارات Git والبرمجة", cs = "Zkratky pro Git a kód", da = "Genveje til Git og kode", he = "קיצורי Git וקוד", hi = "Git और कोड शॉर्टकट", it = "Scorciatoie Git e codice", ja = "Git とコードのショートカット", ko = "Git 및 코드 단축어", nl = "Git- en code-afkortingen", no = "Snarveier for Git og kode", pl = "Skróty Git i kodu", pt = "Atalhos de Git e código", ru = "Сокращения для Git и кода", sv = "Genvägar för Git och kod", tr = "Git ve kod kısayolları", uk = "Скорочення для Git і коду" }
 text_expansion_symbols = { fr = "Expansion de texte Symboles : -->★ = ➜, (v)★ = ✓, …", en = "Symbol text expansion: -->★ = ➜, (v)★ = ✓, …", de = "Symbol-Texterweiterung: -->★ = ➜, (v)★ = ✓, …", es = "Expansión de texto con símbolos: -->★ = ➜, (v)★ = ✓, …", zh = "符号文本扩展：-->★ = ➜，(v)★ = ✓，…", ar = "توسيع النص بالرموز: -->★ = ➜, (v)★ = ✓, …", cs = "Rozšíření textu symboly: -->★ = ➜, (v)★ = ✓, …", da = "Symbol tekstudvidelse: -->★ = ➜, (v)★ = ✓, …", he = "הרחבת טקסט סמלים: -->★ = ➜, (v)★ = ✓, …", hi = "प्रतीक टेक्स्ट विस्तार: -->★ = ➜, (v)★ = ✓, …", it = "Espansione testo simboli: -->★ = ➜, (v)★ = ✓, …", ja = "記号テキスト展開：-->★ = ➜, (v)★ = ✓, …", ko = "기호 텍스트 확장: -->★ = ➜, (v)★ = ✓, …", nl = "Symbool tekstuitbreiding: -->★ = ➜, (v)★ = ✓, …", no = "Symbol tekstutvidelse: -->★ = ➜, (v)★ = ✓, …", pl = "Rozszerzenie tekstu symbolami: -->★ = ➜, (v)★ = ✓, …", pt = "Expansão de texto com símbolos: -->★ = ➜, (v)★ = ✓, …", ru = "Расширение текста символами: -->★ = ➜, (v)★ = ✓, …", sv = "Symbol textutvidgning: -->★ = ➜, (v)★ = ✓, …", tr = "Sembol metin genişletme: -->★ = ➜, (v)★ = ✓, …", uk = "Розширення тексту символами: -->★ = ➜, (v)★ = ✓, …" }
 text_expansion_symbols_typst = { fr = "Expansion de texte Symboles Typst : $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", en = "Typst symbol text expansion: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", de = "Typst-Symbol-Texterweiterung: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", es = "Expansión de texto con símbolos Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", zh = "Typst 符号文本扩展：$eq.not$ = ≠，$PP$ = ℙ，$integral$ = ∫ …", ar = "توسيع نص رموز Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", cs = "Typst symbolové rozšíření textu: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", da = "Typst symbol tekstudvidelse: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", he = "הרחבת טקסט סמלי Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", hi = "Typst प्रतीक टेक्स्ट विस्तार: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", it = "Espansione testo simboli Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", ja = "Typst記号テキスト展開：$eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", ko = "Typst 기호 텍스트 확장: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", nl = "Typst symbool tekstuitbreiding: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", no = "Typst symbol tekstutvidelse: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", pl = "Typst rozszerzenie tekstu symbolami: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", pt = "Expansão de texto com símbolos Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", ru = "Расширение текста символами Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", sv = "Typst symbol textutvidgning: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", tr = "Typst sembol metin genişletme: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …", uk = "Розширення тексту символами Typst: $eq.not$ = ≠, $PP$ = ℙ, $integral$ = ∫ …" }
+
+
+
+
+
+# =====================================
+# =====================================
+# ======= Text_expansion_brands =======
+# =====================================
+# =====================================
+
+[[text_expansion_brands]]
+"ahk★" = { output = "AutoHotkey", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"fb★" = { output = "Facebook", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"ff★" = { output = "Firefox", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"gg★" = { output = "Google", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"ghc★" = { output = "GitHub Copilot", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"gh★" = { output = "GitHub", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"hf★" = { output = "Hugging Face", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"hs★" = { output = "Hammerspoon", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"insta★" = { output = "Instagram", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"lgb★" = { output = "LightGBM", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"ppt★" = { output = "PowerPoint", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"vsc★" = { output = "VSCode", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"wd★" = { output = "Windows", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"xgb★" = { output = "XGBoost", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"xg★" = { output = "XGBoost", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"yt★" = { output = "YouTube", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+
+
+
+
+
+# ==================================
+# ==================================
+# ======= Text_expansion_git =======
+# ==================================
+# ==================================
+
+[[text_expansion_git]]
+"feat★" = { output = "feature", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"fea★" = { output = "feature", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"md★" = { output = "markdown", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pr★" = { output = "pull request", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"py★" = { output = "python", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 
 
 

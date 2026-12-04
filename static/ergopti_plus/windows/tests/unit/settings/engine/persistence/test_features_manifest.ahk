@@ -210,10 +210,10 @@ Test("ManifestBuildFeaturesMap: hotstrings.trigger_char default is the magic key
 
 TestFMv2_HotstringsAutocorrectionAccents() {
 	Built := ManifestBuildFeaturesMap()
-	AssertTrue(Built["hotstrings"]["french_autocorrection"].Has("accents"))
-	AssertFalse(Built["hotstrings"]["autocorrection"].Has("accents"),
+	AssertTrue(Built["hotstrings"]["french_autocorrection"].Has("circumflex"))
+	AssertFalse(Built["hotstrings"]["autocorrection"].Has("circumflex"),
 		"accents moved to the French pack; the neutral category must not keep a copy")
-	Entry := Built["hotstrings"]["french_autocorrection"]["accents"]
+	Entry := Built["hotstrings"]["french_autocorrection"]["circumflex"]
 	AssertEqual("Map", Type(Entry))
 	AssertTrue(Entry.Has("enabled"))
 	AssertTrue(Entry.Has("time_activation_seconds"))

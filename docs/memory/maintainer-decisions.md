@@ -3551,3 +3551,37 @@ Answers to the decisions the agents had taken and left « to review »; each sta
 - Kept as they were: keycraft's non-ASCII keys typed, every distinct Ergo-L family version, the developer reload with
   no hold, the bug-link budget (4,000 / 5,000 bytes), the Studio's tabs, AltGr's ErgoDox key read as a mod-tap, the
   details of « Exporter les logs (zip) », one behaviour test per invariant, the tray help reworded in the labels.
+
+## The hotstring taxonomy of 2026-12-04
+
+The bundled hotstrings are split by meaning, each section one menu checkbox on
+the three drivers (`[hotstrings.<group>.<id>] enabled`), with no migration of
+the retired keys (`names`, `abbreviations`, `technical_terms`, `accents`,
+`errors`, `minus`, `typographic_apostrophe`, `text_expansion`,
+`text_expansion_auto`). Neutral autocorrection: `brands_consumer`,
+`brands_dev`, `acronyms_tech`, `acronyms_general` on; `brands_risky`, `media`,
+`data_science`, `typesetting` off. Neutral ★: `text_expansion_brands` on (the
+brand's own casing), `text_expansion_git` off. French autocorrection:
+`circumflex`, `diaeresis`, `ligature_oe`, `proper_names`, `acronyms`,
+`elision`, `typos`, `symbol_spacing`, `inversion_hyphen`, `imperative_hyphen`
+on; `circumflex_ambiguous`, `foreign_words` off. French ★:
+`abbreviations_everyday`, `abbreviations_work`, `ordinals`,
+`text_expansion_emojis` on; `abbreviations_tech`, `places` off. The `english`
+pack (`contractions`, `abbreviations`) ships off. A section's on/off is its
+manifest row's `recommended`; the Lua drivers spell the section
+`hotstrings.modules.<group>.<section>` and read that row through the dynamic
+default's `recommended_from` (shared `publication/defaults.lua`, Windows
+`ManifestDynamicRecommendation`). Every section ships disabled by default.
+Action: a new section is data (its TOML section, manifest row, label in 21
+locales); the Windows driver registers what the file's `sections_order`
+declares (`HotstringsRegisterDeclaredSections`).
+
+Rules of thumb kept from the review: a word that is also a French or common
+English word fires on its end character as a whole word, never as an
+auto-expanding prefix (« haïr » vs « hair », « theatre », « cocaine »); « y a »
+is never rewritten; an imperative with its pronoun is one written-out trigger
+(« posetoi »), never a generic « -moi » suffix (« émoi »); « Loïs » ships no
+rule (« Lois », laws, opens sentences); « RAG » is ★ only. Proper names are
+case-conformed and non-final, so « Dubai » that opens a sentence gives
+« Dubaï » and the cascade may continue from it, except a name some other rule
+could fire on. `catalogue_regression_vectors.json` pins the corrected misfires.

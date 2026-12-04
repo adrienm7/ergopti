@@ -146,7 +146,7 @@ platforms = ["ahk", "hs", "linux"]
 [sections.hotstrings]
 description_key = "menu.hotstrings"
 platforms = ["ahk", "hs", "linux"]
-subsections = ["autocorrection", "distances_reduction", "sfbs_reduction", "rolls", "magic_key", "french_distancesreduction", "french_autocorrection", "french_magickey", "dynamic", "personal"]
+subsections = ["autocorrection", "distances_reduction", "sfbs_reduction", "rolls", "magic_key", "french_distancesreduction", "french_autocorrection", "french_magickey", "english_autocorrection", "english_magickey", "dynamic", "personal"]
 
 [sections.hotstrings.autocorrection]
 description_key = "menu.hotstrings.autocorrection"
@@ -806,31 +806,76 @@ description_key = "menu.hotstrings.preview_star_enabled"
 # ===========================================
 
 [[features.hotstrings.autocorrection]]
-id = "names"
+id = "brands_consumer"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.names"
+description_key = "menu.hotstrings.autocorrection.brands_consumer"
 
 [[features.hotstrings.autocorrection]]
-id = "abbreviations"
+id = "brands_dev"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.abbreviations"
+description_key = "menu.hotstrings.autocorrection.brands_dev"
 
 [[features.hotstrings.autocorrection]]
-id = "technical_terms"
+id = "brands_risky"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.brands_risky"
+
+[[features.hotstrings.autocorrection]]
+id = "acronyms_tech"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.technical_terms"
+description_key = "menu.hotstrings.autocorrection.acronyms_tech"
+
+[[features.hotstrings.autocorrection]]
+id = "acronyms_general"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.acronyms_general"
+
+[[features.hotstrings.autocorrection]]
+id = "media"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.media"
+
+[[features.hotstrings.autocorrection]]
+id = "data_science"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.data_science"
+
+[[features.hotstrings.autocorrection]]
+id = "typesetting"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.typesetting"
 
 
 
@@ -1181,6 +1226,24 @@ type = "feature"
 description_key = "menu.hotstrings.magic_key.repeat_corrections"
 
 [[features.hotstrings.magic_key]]
+id = "text_expansion_brands"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = true, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.magic_key.text_expansion_brands"
+
+[[features.hotstrings.magic_key]]
+id = "text_expansion_git"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.magic_key.text_expansion_git"
+
+[[features.hotstrings.magic_key]]
 id = "text_expansion_symbols"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 2.0 }
@@ -1220,40 +1283,94 @@ description_key = "menu.hotstrings.distances_reduction.suffixes_a"
 # ====================================================
 
 [[features.hotstrings.french_autocorrection]]
-id = "accents"
+id = "circumflex"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.accents"
+description_key = "menu.hotstrings.french_autocorrection.circumflex"
 
 [[features.hotstrings.french_autocorrection]]
-id = "names"
+id = "diaeresis"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.names"
+description_key = "menu.hotstrings.french_autocorrection.diaeresis"
 
 [[features.hotstrings.french_autocorrection]]
-id = "typographic_apostrophe"
+id = "ligature_oe"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.typographic_apostrophe"
+description_key = "menu.hotstrings.french_autocorrection.ligature_oe"
 
 [[features.hotstrings.french_autocorrection]]
-id = "errors"
+id = "proper_names"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.errors"
+description_key = "menu.hotstrings.french_autocorrection.proper_names"
+
+[[features.hotstrings.french_autocorrection]]
+id = "acronyms"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.acronyms"
+
+[[features.hotstrings.french_autocorrection]]
+id = "circumflex_ambiguous"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.circumflex_ambiguous"
+
+[[features.hotstrings.french_autocorrection]]
+id = "foreign_words"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.foreign_words"
+
+[[features.hotstrings.french_autocorrection]]
+id = "elision"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.elision"
+
+[[features.hotstrings.french_autocorrection]]
+id = "typos"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.typos"
+
+[[features.hotstrings.french_autocorrection]]
+id = "symbol_spacing"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.symbol_spacing"
 
 [[features.hotstrings.french_autocorrection]]
 id = "ou"
@@ -1283,13 +1400,22 @@ type = "feature"
 description_key = "menu.hotstrings.autocorrection.suffixes_a_chaining"
 
 [[features.hotstrings.french_autocorrection]]
-id = "minus"
+id = "inversion_hyphen"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.minus"
+description_key = "menu.hotstrings.french_autocorrection.inversion_hyphen"
+
+[[features.hotstrings.french_autocorrection]]
+id = "imperative_hyphen"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.imperative_hyphen"
 
 [[features.hotstrings.french_autocorrection]]
 id = "minus_apostrophe"
@@ -1307,22 +1433,49 @@ description_key = "menu.hotstrings.autocorrection.minus_apostrophe"
 # ==============================================
 
 [[features.hotstrings.french_magickey]]
-id = "text_expansion"
+id = "abbreviations_everyday"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 2.0 }
 recommended = { enabled = true, time_activation_seconds = 2.0 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.magic_key.text_expansion"
+description_key = "menu.hotstrings.french_magickey.abbreviations_everyday"
 
 [[features.hotstrings.french_magickey]]
-id = "text_expansion_auto"
+id = "abbreviations_work"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 2.0 }
 recommended = { enabled = true, time_activation_seconds = 2.0 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.magic_key.text_expansion_auto"
+description_key = "menu.hotstrings.french_magickey.abbreviations_work"
+
+[[features.hotstrings.french_magickey]]
+id = "abbreviations_tech"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_magickey.abbreviations_tech"
+
+[[features.hotstrings.french_magickey]]
+id = "ordinals"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = true, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_magickey.ordinals"
+
+[[features.hotstrings.french_magickey]]
+id = "places"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_magickey.places"
 
 [[features.hotstrings.french_magickey]]
 id = "text_expansion_emojis"
@@ -1332,6 +1485,36 @@ recommended = { enabled = true, time_activation_seconds = 2.0 }
 family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.magic_key.text_expansion_emojis"
+
+
+
+# =====================================================
+# ===== 3.2.5.4 hotstrings.english_autocorrection =====
+# =====================================================
+
+[[features.hotstrings.english_autocorrection]]
+id = "contractions"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.english_autocorrection.contractions"
+
+
+
+# ===============================================
+# ===== 3.2.5.5 hotstrings.english_magickey =====
+# ===============================================
+
+[[features.hotstrings.english_magickey]]
+id = "abbreviations"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.english_magickey.abbreviations"
 
 
 
@@ -4906,10 +5089,13 @@ restore_exclude = []
 # A restore leaves the user's own hotstrings as they are: the personal sections
 # (hotstrings.personal on Windows, the "personal" group and the macOS editor's
 # "custom" group elsewhere) are not the shipped catalogue it recommends.
+# A catalogue section the Lua drivers spell hotstrings.modules.<group>.<section>
+# recommends what its declared row hotstrings.<group>.<section> recommends
+# (`recommended_from`): some sections ship recommended off (2026-12-04).
 [scopes.hotstrings]
 prefixes = ["hotstrings", "category_enabled.hotstrings", "category_enabled.autocorrection", "category_enabled.distances_reduction", "category_enabled.sfbs_reduction", "category_enabled.rolls", "category_enabled.magic_key"]
 restore_exclude = ["hotstrings.preview_ai_enabled", "hotstrings.personal", "hotstrings.groups.personal", "hotstrings.modules.personal", "hotstrings.groups.custom", "hotstrings.modules.custom"]
-dynamic_defaults = [{ prefix = "category_enabled", depth = 1, default = false, recommended = true }, { prefix = "hotstrings.groups", depth = 1, default = false, recommended = true }, { prefix = "hotstrings.modules", depth = 2, default = false, recommended = true }, { prefix = "hotstrings.personal", depth = 2, suffix = "enabled", default = false, recommended = false }, { prefix = "hotstrings.personal", depth = 2, suffix = "time_activation_seconds", default = 0, recommended = 0 }]
+dynamic_defaults = [{ prefix = "category_enabled", depth = 1, default = false, recommended = true }, { prefix = "hotstrings.groups", depth = 1, default = false, recommended = true }, { prefix = "hotstrings.modules", depth = 2, default = false, recommended = true, recommended_from = "hotstrings" }, { prefix = "hotstrings.personal", depth = 2, suffix = "enabled", default = false, recommended = false }, { prefix = "hotstrings.personal", depth = 2, suffix = "time_activation_seconds", default = 0, recommended = 0 }]
 
 [scopes.llm]
 prefixes = ["llm"]

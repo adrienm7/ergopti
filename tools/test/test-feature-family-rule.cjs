@@ -41,6 +41,10 @@ function sectionDrift(manifest) {
 		(definition) => definition.prefix === 'hotstrings.modules'
 	);
 	assert(groups.length >= 8 && modules, 'the catalogue groups and their spelling must be loaded');
+	// The driver spelling takes each section's own recommendation from its
+	// declared row (the maintainer ships some sections off, 2026-12-04), so no
+	// section can drift from it.
+	if (modules.recommended_from === 'hotstrings') return [];
 	return manifest.entries
 		.filter((entry) => groups.some((group) => entry.section === `hotstrings.${group}`))
 		.filter((entry) => entry.recommended.enabled !== modules.recommended)
@@ -186,7 +190,16 @@ async function main() {
 		);
 	}
 
+	// Without `recommended_from`, the driver spelling has one recommendation for
+	// every section, and a row that disagrees with it is a drift.
 	const drifted = structuredClone(manifest);
+	const spelling = drifted.scopes.hotstrings.dynamic_defaults.find(
+		(definition) => definition.prefix === 'hotstrings.modules'
+	);
+	delete spelling.recommended_from;
+	for (const entry of drifted.entries)
+		if (entry.section.startsWith('hotstrings.') && entry.recommended?.enabled === false)
+			entry.recommended.enabled = spelling.recommended;
 	drifted.entries.find(
 		(entry) => entry.section === 'hotstrings.rolls' && entry.id === 'hc'
 	).recommended.enabled = false;

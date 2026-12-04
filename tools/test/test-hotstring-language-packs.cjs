@@ -181,67 +181,68 @@ try {
 	const tiers = JSON.parse(fs.readFileSync(path.join(HS, 'priority.json'), 'utf8'));
 	assert.strictEqual(tiers.common, reference.source_priority);
 	assert.strictEqual(new Set(reference.entries.map((row) => row.trigger)).size, 140);
-	assert.strictEqual(classification.schema_version, 1);
-	assert.strictEqual(classification.status, 'classification_only');
+	// The reviewed assignment of the 2026-12-04 taxonomy: every captured rule
+	// lands in one shipped section, neutral or French, with its captured output
+	// and flags. The shipped files may hold rules added since the capture.
+	assert.strictEqual(classification.schema_version, 2);
+	assert.strictEqual(classification.status, 'shipped');
 	assert.strictEqual(classification.category, reference.category);
 	assert.strictEqual(classification.legacy_section, reference.legacy_section);
+	const current = readToml(path.join(HS, 'autocorrection.toml'));
 	assert.deepStrictEqual(
 		classification.sections.map((section) => section.id),
-		['names', 'abbreviations', 'technical_terms']
+		sectionsOf(current),
+		'the reviewed sections are the shipped neutral sections, in their menu order'
 	);
-	assert.deepStrictEqual(
-		classification.sections.map((section) => section.triggers.length),
-		[34, 95, 11]
-	);
-	const classified = classification.sections.flatMap((section) => section.triggers);
-	assert.strictEqual(
-		new Set(classified).size,
-		140,
-		'each trigger belongs to exactly one proposed section'
-	);
+	const classified = [
+		...classification.sections.flatMap((section) => section.triggers),
+		...classification.moved.flatMap((move) => move.triggers)
+	];
+	assert.strictEqual(new Set(classified).size, 140, 'each captured rule has exactly one home');
 	assert.deepStrictEqual(
 		[...classified].sort(),
 		reference.entries.map((row) => row.trigger).sort()
 	);
-	for (const section of classification.sections) {
-		assert.strictEqual(typeof section.description, 'string');
-		assert.ok(section.description.length > 0, 'the reviewed classification explains its meaning');
+	for (const group of [...classification.sections, ...classification.moved]) {
+		assert.strictEqual(typeof group.description, 'string');
+		assert.ok(group.description.length > 0, 'the reviewed classification explains its meaning');
 	}
 	assert.deepStrictEqual(
 		sectionsOf(document),
 		['caps'],
-		'the editorial catalogue must not change live preferences'
+		'the frozen capture keeps its legacy section'
 	);
 	assert.deepStrictEqual(
 		featureRows.autocorrection.map((row) => row.id),
-		['names', 'abbreviations', 'technical_terms']
+		sectionsOf(current)
 	);
 	for (const row of featureRows.autocorrection) {
-		assert.deepStrictEqual(row.default, { enabled: false, time_activation_seconds: 0.5 });
+		assert.strictEqual(row.default.enabled, false);
+		assert.strictEqual(row.default.time_activation_seconds, 0.5);
 	}
-	const current = readToml(path.join(HS, 'autocorrection.toml'));
-	const sectionIds = classification.sections.map((section) => section.id);
-	assert.deepStrictEqual(sectionsOf(current), sectionIds);
-	const assignment = new Map(
-		classification.sections.flatMap((section) =>
-			section.triggers.map((trigger) => [trigger, section.id])
-		)
-	);
-	const currentEntries = [];
-	let section;
-	for (const line of fs.readFileSync(path.join(HS, 'autocorrection.toml'), 'utf8').split('\n')) {
-		const header = line.match(/^\[\[([a-z_]+)\]\]$/);
-		if (header) section = header[1];
-		if (/^".*" = \{ output = /.test(line)) {
-			const [trigger, fields] = Object.entries(tomlOwnData(parse(line)))[0];
-			currentEntries.push({ ordinal: currentEntries.length + 1, section, trigger, ...fields });
-		}
+	const byTrigger = new Map(reference.entries.map((row) => [row.trigger, row]));
+	const shipped = (doc, sectionId, trigger) =>
+		(doc[sectionId] ?? []).map((block) => block[trigger]).find((entry) => entry !== undefined);
+	const expectRule = (doc, sectionId, trigger, where) => {
+		const captured = Object.fromEntries(
+			Object.entries(byTrigger.get(trigger)).filter(
+				([key]) => !['ordinal', 'section', 'trigger'].includes(key)
+			)
+		);
+		assert.deepStrictEqual(
+			shipped(doc, sectionId, trigger),
+			captured,
+			`${trigger}: the captured rule ships unchanged in ${where}`
+		);
+	};
+	for (const entry of classification.sections)
+		for (const trigger of entry.triggers) expectRule(current, entry.id, trigger, entry.id);
+	const french = readToml(path.join(HS, 'french', 'autocorrection.toml'));
+	for (const move of classification.moved) {
+		const [group, sectionId] = move.to.split('.');
+		assert.strictEqual(group, 'french_autocorrection');
+		for (const trigger of move.triggers) expectRule(french, sectionId, trigger, move.to);
 	}
-	assert.deepStrictEqual(
-		currentEntries,
-		reference.entries.map((row) => ({ ...row, section: assignment.get(row.trigger) })),
-		'the shipped split preserves all 140 original rules, flags and physical order'
-	);
 	// The delay left the split's preserved metadata on 3 November 2026: the file
 	// now names the 0.5 s its sections declare, which the check below pins.
 	for (const key of ['color', 'show_tooltip', 'description']) {
@@ -250,10 +251,6 @@ try {
 	assert.strictEqual(reference.meta.delay, 1, 'the capture keeps the historical 1.0 s');
 	assert.strictEqual(current._meta.delay, 0.5, "the file names its sections' declared delay");
 	for (const entry of classification.sections) {
-		assert.strictEqual(
-			current[entry.id].reduce((sum, block) => sum + Object.keys(block).length, 0),
-			entry.triggers.length
-		);
 		assert.deepStrictEqual(
 			Object.keys(current._meta.sections[entry.id]).sort(),
 			Object.keys(reference.meta.sections.caps).sort()

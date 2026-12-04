@@ -57,19 +57,49 @@ enabled = false
 
 
 
-[hotstrings.autocorrection.names]
+[hotstrings.autocorrection.brands_consumer]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.autocorrection.abbreviations]
+[hotstrings.autocorrection.brands_dev]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.autocorrection.technical_terms]
+[hotstrings.autocorrection.brands_risky]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.acronyms_tech]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.acronyms_general]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.media]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.data_science]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.typesetting]
 enabled = false
 time_activation_seconds = 0.5
 
@@ -272,6 +302,18 @@ time_activation_seconds = 2
 
 
 
+[hotstrings.magic_key.text_expansion_brands]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.magic_key.text_expansion_git]
+enabled = false
+time_activation_seconds = 2
+
+
+
 [hotstrings.magic_key.text_expansion_symbols]
 enabled = false
 time_activation_seconds = 2
@@ -290,25 +332,61 @@ time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.accents]
+[hotstrings.french_autocorrection.circumflex]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.names]
+[hotstrings.french_autocorrection.diaeresis]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.typographic_apostrophe]
+[hotstrings.french_autocorrection.ligature_oe]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.errors]
+[hotstrings.french_autocorrection.proper_names]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.acronyms]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.circumflex_ambiguous]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.foreign_words]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.elision]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.typos]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.symbol_spacing]
 enabled = false
 time_activation_seconds = 0.5
 
@@ -332,7 +410,13 @@ time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.minus]
+[hotstrings.french_autocorrection.inversion_hyphen]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.imperative_hyphen]
 enabled = false
 time_activation_seconds = 0.5
 
@@ -344,19 +428,49 @@ time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_magickey.text_expansion]
+[hotstrings.french_magickey.abbreviations_everyday]
 enabled = false
 time_activation_seconds = 2
 
 
 
-[hotstrings.french_magickey.text_expansion_auto]
+[hotstrings.french_magickey.abbreviations_work]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.french_magickey.abbreviations_tech]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.french_magickey.ordinals]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.french_magickey.places]
 enabled = false
 time_activation_seconds = 2
 
 
 
 [hotstrings.french_magickey.text_expansion_emojis]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.english_autocorrection.contractions]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.english_magickey.abbreviations]
 enabled = false
 time_activation_seconds = 2
 
@@ -922,9 +1036,14 @@ sections = [
 	"hotstrings.dynamic.text_expansion_personal_information",
 	"hotstrings",
 	"hotstrings.typed_languages_apps",
-	"hotstrings.autocorrection.names",
-	"hotstrings.autocorrection.abbreviations",
-	"hotstrings.autocorrection.technical_terms",
+	"hotstrings.autocorrection.brands_consumer",
+	"hotstrings.autocorrection.brands_dev",
+	"hotstrings.autocorrection.brands_risky",
+	"hotstrings.autocorrection.acronyms_tech",
+	"hotstrings.autocorrection.acronyms_general",
+	"hotstrings.autocorrection.media",
+	"hotstrings.autocorrection.data_science",
+	"hotstrings.autocorrection.typesetting",
 	"hotstrings.distances_reduction.qu",
 	"hotstrings.distances_reduction.comma_j",
 	"hotstrings.distances_reduction.comma_far_letters",
@@ -961,21 +1080,35 @@ sections = [
 	"hotstrings.rolls.not_equal",
 	"hotstrings.rolls.paren_quote",
 	"hotstrings.magic_key.repeat_corrections",
+	"hotstrings.magic_key.text_expansion_brands",
+	"hotstrings.magic_key.text_expansion_git",
 	"hotstrings.magic_key.text_expansion_symbols",
 	"hotstrings.magic_key.text_expansion_symbols_typst",
 	"hotstrings.french_distancesreduction.suffixes_a",
-	"hotstrings.french_autocorrection.accents",
-	"hotstrings.french_autocorrection.names",
-	"hotstrings.french_autocorrection.typographic_apostrophe",
-	"hotstrings.french_autocorrection.errors",
+	"hotstrings.french_autocorrection.circumflex",
+	"hotstrings.french_autocorrection.diaeresis",
+	"hotstrings.french_autocorrection.ligature_oe",
+	"hotstrings.french_autocorrection.proper_names",
+	"hotstrings.french_autocorrection.acronyms",
+	"hotstrings.french_autocorrection.circumflex_ambiguous",
+	"hotstrings.french_autocorrection.foreign_words",
+	"hotstrings.french_autocorrection.elision",
+	"hotstrings.french_autocorrection.typos",
+	"hotstrings.french_autocorrection.symbol_spacing",
 	"hotstrings.french_autocorrection.ou",
 	"hotstrings.french_autocorrection.multiple_punctuation_marks",
 	"hotstrings.french_autocorrection.suffixes_a_chaining",
-	"hotstrings.french_autocorrection.minus",
+	"hotstrings.french_autocorrection.inversion_hyphen",
+	"hotstrings.french_autocorrection.imperative_hyphen",
 	"hotstrings.french_autocorrection.minus_apostrophe",
-	"hotstrings.french_magickey.text_expansion",
-	"hotstrings.french_magickey.text_expansion_auto",
+	"hotstrings.french_magickey.abbreviations_everyday",
+	"hotstrings.french_magickey.abbreviations_work",
+	"hotstrings.french_magickey.abbreviations_tech",
+	"hotstrings.french_magickey.ordinals",
+	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",
+	"hotstrings.english_autocorrection.contractions",
+	"hotstrings.english_magickey.abbreviations",
 	"hotstrings.personal.autocorrection",
 	"hotstrings.personal.code",
 	"hotstrings.personal.email_shortcuts",
@@ -1030,9 +1163,14 @@ sections = [
 	"hotstrings.dynamic.ssn_prefixes",
 	"hotstrings.dynamic.user_code",
 	"hotstrings.dynamic.text_expansion_personal_information",
-	"hotstrings.autocorrection.names",
-	"hotstrings.autocorrection.abbreviations",
-	"hotstrings.autocorrection.technical_terms",
+	"hotstrings.autocorrection.brands_consumer",
+	"hotstrings.autocorrection.brands_dev",
+	"hotstrings.autocorrection.brands_risky",
+	"hotstrings.autocorrection.acronyms_tech",
+	"hotstrings.autocorrection.acronyms_general",
+	"hotstrings.autocorrection.media",
+	"hotstrings.autocorrection.data_science",
+	"hotstrings.autocorrection.typesetting",
 	"hotstrings.distances_reduction.qu",
 	"hotstrings.distances_reduction.comma_j",
 	"hotstrings.distances_reduction.comma_far_letters",
@@ -1069,21 +1207,35 @@ sections = [
 	"hotstrings.rolls.not_equal",
 	"hotstrings.rolls.paren_quote",
 	"hotstrings.magic_key.repeat_corrections",
+	"hotstrings.magic_key.text_expansion_brands",
+	"hotstrings.magic_key.text_expansion_git",
 	"hotstrings.magic_key.text_expansion_symbols",
 	"hotstrings.magic_key.text_expansion_symbols_typst",
 	"hotstrings.french_distancesreduction.suffixes_a",
-	"hotstrings.french_autocorrection.accents",
-	"hotstrings.french_autocorrection.names",
-	"hotstrings.french_autocorrection.typographic_apostrophe",
-	"hotstrings.french_autocorrection.errors",
+	"hotstrings.french_autocorrection.circumflex",
+	"hotstrings.french_autocorrection.diaeresis",
+	"hotstrings.french_autocorrection.ligature_oe",
+	"hotstrings.french_autocorrection.proper_names",
+	"hotstrings.french_autocorrection.acronyms",
+	"hotstrings.french_autocorrection.circumflex_ambiguous",
+	"hotstrings.french_autocorrection.foreign_words",
+	"hotstrings.french_autocorrection.elision",
+	"hotstrings.french_autocorrection.typos",
+	"hotstrings.french_autocorrection.symbol_spacing",
 	"hotstrings.french_autocorrection.ou",
 	"hotstrings.french_autocorrection.multiple_punctuation_marks",
 	"hotstrings.french_autocorrection.suffixes_a_chaining",
-	"hotstrings.french_autocorrection.minus",
+	"hotstrings.french_autocorrection.inversion_hyphen",
+	"hotstrings.french_autocorrection.imperative_hyphen",
 	"hotstrings.french_autocorrection.minus_apostrophe",
-	"hotstrings.french_magickey.text_expansion",
-	"hotstrings.french_magickey.text_expansion_auto",
+	"hotstrings.french_magickey.abbreviations_everyday",
+	"hotstrings.french_magickey.abbreviations_work",
+	"hotstrings.french_magickey.abbreviations_tech",
+	"hotstrings.french_magickey.ordinals",
+	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",
+	"hotstrings.english_autocorrection.contractions",
+	"hotstrings.english_magickey.abbreviations",
 	"hotstrings.personal.autocorrection",
 	"hotstrings.personal.code",
 	"hotstrings.personal.email_shortcuts",
@@ -1131,9 +1283,14 @@ sections = [
 	"hotstrings.dynamic.text_expansion_personal_information",
 	"hotstrings",
 	"hotstrings.typed_languages_apps",
-	"hotstrings.autocorrection.names",
-	"hotstrings.autocorrection.abbreviations",
-	"hotstrings.autocorrection.technical_terms",
+	"hotstrings.autocorrection.brands_consumer",
+	"hotstrings.autocorrection.brands_dev",
+	"hotstrings.autocorrection.brands_risky",
+	"hotstrings.autocorrection.acronyms_tech",
+	"hotstrings.autocorrection.acronyms_general",
+	"hotstrings.autocorrection.media",
+	"hotstrings.autocorrection.data_science",
+	"hotstrings.autocorrection.typesetting",
 	"hotstrings.distances_reduction.qu",
 	"hotstrings.distances_reduction.comma_j",
 	"hotstrings.distances_reduction.comma_far_letters",
@@ -1170,21 +1327,35 @@ sections = [
 	"hotstrings.rolls.not_equal",
 	"hotstrings.rolls.paren_quote",
 	"hotstrings.magic_key.repeat_corrections",
+	"hotstrings.magic_key.text_expansion_brands",
+	"hotstrings.magic_key.text_expansion_git",
 	"hotstrings.magic_key.text_expansion_symbols",
 	"hotstrings.magic_key.text_expansion_symbols_typst",
 	"hotstrings.french_distancesreduction.suffixes_a",
-	"hotstrings.french_autocorrection.accents",
-	"hotstrings.french_autocorrection.names",
-	"hotstrings.french_autocorrection.typographic_apostrophe",
-	"hotstrings.french_autocorrection.errors",
+	"hotstrings.french_autocorrection.circumflex",
+	"hotstrings.french_autocorrection.diaeresis",
+	"hotstrings.french_autocorrection.ligature_oe",
+	"hotstrings.french_autocorrection.proper_names",
+	"hotstrings.french_autocorrection.acronyms",
+	"hotstrings.french_autocorrection.circumflex_ambiguous",
+	"hotstrings.french_autocorrection.foreign_words",
+	"hotstrings.french_autocorrection.elision",
+	"hotstrings.french_autocorrection.typos",
+	"hotstrings.french_autocorrection.symbol_spacing",
 	"hotstrings.french_autocorrection.ou",
 	"hotstrings.french_autocorrection.multiple_punctuation_marks",
 	"hotstrings.french_autocorrection.suffixes_a_chaining",
-	"hotstrings.french_autocorrection.minus",
+	"hotstrings.french_autocorrection.inversion_hyphen",
+	"hotstrings.french_autocorrection.imperative_hyphen",
 	"hotstrings.french_autocorrection.minus_apostrophe",
-	"hotstrings.french_magickey.text_expansion",
-	"hotstrings.french_magickey.text_expansion_auto",
+	"hotstrings.french_magickey.abbreviations_everyday",
+	"hotstrings.french_magickey.abbreviations_work",
+	"hotstrings.french_magickey.abbreviations_tech",
+	"hotstrings.french_magickey.ordinals",
+	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",
+	"hotstrings.english_autocorrection.contractions",
+	"hotstrings.english_magickey.abbreviations",
 	"hotstrings.personal.autocorrection",
 	"hotstrings.personal.code",
 	"hotstrings.personal.email_shortcuts",

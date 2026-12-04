@@ -18,7 +18,7 @@ local Extensions = require("hotstrings.engine.extensions")
 
 -- Independently authored current families: never derive this inventory or the
 -- expected 0.5 s delays from the manifest or the implementation under test.
-local COMMON_FAMILIES = { "names", "abbreviations", "technical_terms" }
+local COMMON_FAMILIES = { "brands_consumer", "acronyms_tech", "data_science" }
 
 local ORIGINAL_CONFIG = table.concat({
 	"[hotstrings]",
@@ -32,9 +32,9 @@ local ORIGINAL_CONFIG = table.concat({
 	"delays = { autocorrection = 3.0, dynamichotstrings = 1.5 }",
 	"",
 	"[hotstrings.modules.autocorrection]",
-	"names = true",
-	"abbreviations = true",
-	"technical_terms = true",
+	"brands_consumer = true",
+	"acronyms_tech = true",
+	"data_science = true",
 	"",
 	"[llm]",
 	"enabled = true",
@@ -47,15 +47,15 @@ local ORIGINAL_OVERRIDES = table.concat({
 	'word_delimiters = " .,"',
 	'consumed_delimiters = "x"',
 	"",
-	"[autocorrection.names]",
+	"[autocorrection.brands_consumer]",
 	"delay = 2.0",
 	'color = "#123456"',
 	"",
-	"[autocorrection.abbreviations]",
+	"[autocorrection.acronyms_tech]",
 	"delay = 2.0",
 	'color = "#123456"',
 	"",
-	"[autocorrection.technical_terms]",
+	"[autocorrection.data_science]",
 	"delay = 2.0",
 	'color = "#123456"',
 	"",
@@ -649,9 +649,9 @@ helpers.describe("macOS hotstrings scope", function()
 
 	helpers.it("clears a case-variant table the reader and the writer both address", function()
 		local f = fixture({ overrides = table.concat({
-			"[AutoCorrection.names]", "delay = 2.0", "",
-			"[AutoCorrection.abbreviations]", "delay = 2.0", "",
-			"[AutoCorrection.technical_terms]", "delay = 2.0", "",
+			"[AutoCorrection.brands_consumer]", "delay = 2.0", "",
+			"[AutoCorrection.acronyms_tech]", "delay = 2.0", "",
+			"[AutoCorrection.data_science]", "delay = 2.0", "",
 		}, "\n") })
 		assert_family_delays(f, 2.0)
 		assert_family_choices(f, true)

@@ -108,9 +108,7 @@ const MAGIC_KEY_CONFIG = [
 	// checks type ★.
 	'[hotstrings]',
 	'trigger_char = "★"',
-	'[hotstrings.french_magickey.text_expansion]',
-	'enabled = true',
-	'[hotstrings.french_magickey.text_expansion_auto]',
+	'[hotstrings.french_magickey.abbreviations_everyday]',
 	'enabled = true',
 	'[hotstrings.french_magickey.text_expansion_emojis]',
 	'enabled = true',
@@ -1471,7 +1469,7 @@ const CHECKS = [
 			const menu = 're:Hotstrings \\(';
 			// An off category greys its Restore and Clear (77f417280e).
 			const first = await ensureCategoryOn(session, booted, menu, 'Enable hotstrings');
-			const families = ['names', 'abbreviations', 'technical_terms'];
+			const families = ['brands_consumer', 'acronyms_tech', 'data_science'];
 			const judge = async (label, delay, override) => {
 				for (const family of families) {
 					const seen = fields(await session.run('hotstring_delay', ['autocorrection', family]));

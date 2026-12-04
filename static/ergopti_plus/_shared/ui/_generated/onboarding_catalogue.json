@@ -34,74 +34,189 @@
 			"uk": "Автовиправлення",
 			"zh": "自动纠错"
 		},
-		"hotstrings/autocorrection.toml#names": {
-			"ar": "الأسماء والمنتجات",
-			"cs": "Jména a produkty",
-			"da": "Navne og produkter",
-			"de": "Namen und Produkte",
-			"en": "Names and products",
-			"es": "Nombres y productos",
-			"fr": "Noms et produits",
-			"he": "שמות ומוצרים",
-			"hi": "नाम और उत्पाद",
-			"it": "Nomi e prodotti",
-			"ja": "名前と製品",
-			"ko": "이름과 제품",
-			"nl": "Namen en producten",
-			"no": "Navn og produkter",
-			"pl": "Nazwy i produkty",
-			"pt": "Nomes e produtos",
-			"ru": "Имена и продукты",
-			"sv": "Namn och produkter",
-			"tr": "Adlar ve ürünler",
-			"uk": "Назви та продукти",
-			"zh": "名称和产品"
+		"hotstrings/autocorrection.toml#brands_consumer": {
+			"ar": "العلامات التجارية والخدمات الاستهلاكية",
+			"cs": "Spotřebitelské značky a služby",
+			"da": "Forbrugermærker og -tjenester",
+			"de": "Verbrauchermarken und -dienste",
+			"en": "Consumer brands and services",
+			"es": "Marcas y servicios de consumo",
+			"fr": "Marques et services grand public",
+			"he": "מותגים ושירותים לצרכנים",
+			"hi": "उपभोक्ता ब्रांड और सेवाएँ",
+			"it": "Marchi e servizi di largo consumo",
+			"ja": "一般向けブランドとサービス",
+			"ko": "소비자 브랜드 및 서비스",
+			"nl": "Consumentenmerken en -diensten",
+			"no": "Forbrukermerker og -tjenester",
+			"pl": "Marki i usługi konsumenckie",
+			"pt": "Marcas e serviços de consumo",
+			"ru": "Потребительские бренды и сервисы",
+			"sv": "Konsumentvarumärken och tjänster",
+			"tr": "Tüketici markaları ve hizmetleri",
+			"uk": "Споживчі бренди та сервіси",
+			"zh": "消费品牌和服务"
 		},
-		"hotstrings/autocorrection.toml#abbreviations": {
-			"ar": "الاختصارات",
-			"cs": "Zkratky",
-			"da": "Forkortelser",
-			"de": "Abkürzungen",
-			"en": "Abbreviations",
-			"es": "Abreviaturas",
-			"fr": "Abréviations",
-			"he": "קיצורים",
-			"hi": "संक्षिप्त रूप",
-			"it": "Abbreviazioni",
-			"ja": "略語",
-			"ko": "약어",
-			"nl": "Afkortingen",
-			"no": "Forkortelser",
-			"pl": "Skróty",
-			"pt": "Abreviações",
-			"ru": "Сокращения",
-			"sv": "Förkortningar",
-			"tr": "Kısaltmalar",
-			"uk": "Скорочення",
-			"zh": "缩写"
+		"hotstrings/autocorrection.toml#brands_dev": {
+			"ar": "البرمجيات وأدوات التطوير",
+			"cs": "Software a vývojové nástroje",
+			"da": "Software og udviklingsværktøjer",
+			"de": "Software und Entwicklungswerkzeuge",
+			"en": "Software and development tools",
+			"es": "Software y herramientas de desarrollo",
+			"fr": "Logiciels et outils de développement",
+			"he": "תוכנה וכלי פיתוח",
+			"hi": "सॉफ़्टवेयर और विकास उपकरण",
+			"it": "Software e strumenti di sviluppo",
+			"ja": "ソフトウェアと開発ツール",
+			"ko": "소프트웨어 및 개발 도구",
+			"nl": "Software en ontwikkeltools",
+			"no": "Programvare og utviklingsverktøy",
+			"pl": "Oprogramowanie i narzędzia programistyczne",
+			"pt": "Software e ferramentas de desenvolvimento",
+			"ru": "Программы и инструменты разработки",
+			"sv": "Programvara och utvecklingsverktyg",
+			"tr": "Yazılımlar ve geliştirme araçları",
+			"uk": "Програми та інструменти розробки",
+			"zh": "软件和开发工具"
 		},
-		"hotstrings/autocorrection.toml#technical_terms": {
-			"ar": "المصطلحات التقنية",
-			"cs": "Technické termíny",
-			"da": "Tekniske termer",
-			"de": "Technische Begriffe",
-			"en": "Technical terms",
-			"es": "Términos técnicos",
-			"fr": "Termes techniques",
-			"he": "מונחים טכניים",
-			"hi": "तकनीकी शब्द",
-			"it": "Termini tecnici",
-			"ja": "技術用語",
-			"ko": "기술 용어",
-			"nl": "Technische termen",
-			"no": "Tekniske termer",
-			"pl": "Terminy techniczne",
-			"pt": "Termos técnicos",
-			"ru": "Технические термины",
-			"sv": "Tekniska termer",
-			"tr": "Teknik terimler",
-			"uk": "Технічні терміни",
-			"zh": "技术术语"
+		"hotstrings/autocorrection.toml#brands_risky": {
+			"ar": "أسماء هي أيضًا كلمات شائعة",
+			"cs": "Názvy, které jsou zároveň běžnými slovy",
+			"da": "Navne, der også er almindelige ord",
+			"de": "Namen, die auch gängige Wörter sind",
+			"en": "Names that are also common words",
+			"es": "Nombres que también son palabras comunes",
+			"fr": "Noms qui sont aussi des mots courants",
+			"he": "שמות שהם גם מילים נפוצות",
+			"hi": "नाम जो सामान्य शब्द भी हैं",
+			"it": "Nomi che sono anche parole comuni",
+			"ja": "一般的な単語でもある名前",
+			"ko": "일반 단어이기도 한 이름",
+			"nl": "Namen die ook gewone woorden zijn",
+			"no": "Navn som også er vanlige ord",
+			"pl": "Nazwy, które są też zwykłymi słowami",
+			"pt": "Nomes que também são palavras comuns",
+			"ru": "Названия, которые также являются обычными словами",
+			"sv": "Namn som också är vanliga ord",
+			"tr": "Aynı zamanda yaygın kelime olan adlar",
+			"uk": "Назви, які також є звичайними словами",
+			"zh": "同时也是常用词的名称"
+		},
+		"hotstrings/autocorrection.toml#acronyms_tech": {
+			"ar": "الاختصارات التقنية",
+			"cs": "Technické akronymy",
+			"da": "Tekniske akronymer",
+			"de": "Technische Akronyme",
+			"en": "Technical acronyms",
+			"es": "Siglas técnicas",
+			"fr": "Sigles techniques",
+			"he": "ראשי תיבות טכניים",
+			"hi": "तकनीकी परिवर्णी शब्द",
+			"it": "Sigle tecniche",
+			"ja": "技術系の頭字語",
+			"ko": "기술 두문자어",
+			"nl": "Technische acroniemen",
+			"no": "Tekniske akronymer",
+			"pl": "Akronimy techniczne",
+			"pt": "Siglas técnicas",
+			"ru": "Технические аббревиатуры",
+			"sv": "Tekniska akronymer",
+			"tr": "Teknik akronimler",
+			"uk": "Технічні абревіатури",
+			"zh": "技术首字母缩写"
+		},
+		"hotstrings/autocorrection.toml#acronyms_general": {
+			"ar": "الاختصارات الدولية",
+			"cs": "Mezinárodní akronymy",
+			"da": "Internationale akronymer",
+			"de": "Internationale Akronyme",
+			"en": "International acronyms",
+			"es": "Siglas internacionales",
+			"fr": "Sigles internationaux",
+			"he": "ראשי תיבות בינלאומיים",
+			"hi": "अंतरराष्ट्रीय परिवर्णी शब्द",
+			"it": "Sigle internazionali",
+			"ja": "国際的な頭字語",
+			"ko": "국제 두문자어",
+			"nl": "Internationale acroniemen",
+			"no": "Internasjonale akronymer",
+			"pl": "Akronimy międzynarodowe",
+			"pt": "Siglas internacionais",
+			"ru": "Международные аббревиатуры",
+			"sv": "Internationella akronymer",
+			"tr": "Uluslararası akronimler",
+			"uk": "Міжнародні абревіатури",
+			"zh": "国际首字母缩写"
+		},
+		"hotstrings/autocorrection.toml#media": {
+			"ar": "وسائل الإعلام",
+			"cs": "Média",
+			"da": "Medier",
+			"de": "Medien",
+			"en": "Media",
+			"es": "Medios de comunicación",
+			"fr": "Médias",
+			"he": "כלי תקשורת",
+			"hi": "मीडिया",
+			"it": "Mezzi di comunicazione",
+			"ja": "メディア",
+			"ko": "미디어",
+			"nl": "Nieuwsmedia",
+			"no": "Medier",
+			"pl": "Środki przekazu",
+			"pt": "Mídia",
+			"ru": "СМИ",
+			"sv": "Medier",
+			"tr": "Medya",
+			"uk": "ЗМІ",
+			"zh": "媒体"
+		},
+		"hotstrings/autocorrection.toml#data_science": {
+			"ar": "علم البيانات",
+			"cs": "Datová věda",
+			"da": "Datavidenskab",
+			"de": "Data Science",
+			"en": "Data science",
+			"es": "Ciencia de datos",
+			"fr": "Data science",
+			"he": "מדע הנתונים",
+			"hi": "डेटा साइंस",
+			"it": "Scienza dei dati",
+			"ja": "データサイエンス",
+			"ko": "데이터 과학",
+			"nl": "Datawetenschap",
+			"no": "Datavitenskap",
+			"pl": "Nauka o danych",
+			"pt": "Ciência de dados",
+			"ru": "Наука о данных",
+			"sv": "Datavetenskap",
+			"tr": "Veri bilimi",
+			"uk": "Наука про дані",
+			"zh": "数据科学"
+		},
+		"hotstrings/autocorrection.toml#typesetting": {
+			"ar": "التنضيد (LaTeX)",
+			"cs": "Sazba (LaTeX)",
+			"da": "Typografi (LaTeX)",
+			"de": "Textsatz (LaTeX)",
+			"en": "Typesetting (LaTeX)",
+			"es": "Composición tipográfica (LaTeX)",
+			"fr": "Composition (LaTeX)",
+			"he": "סדר דפוס (LaTeX)",
+			"hi": "टाइपसेटिंग (LaTeX)",
+			"it": "Composizione tipografica (LaTeX)",
+			"ja": "組版（LaTeX）",
+			"ko": "조판(LaTeX)",
+			"nl": "Zetwerk (LaTeX)",
+			"no": "Sats (LaTeX)",
+			"pl": "Skład tekstu (LaTeX)",
+			"pt": "Composição tipográfica (LaTeX)",
+			"ru": "Вёрстка (LaTeX)",
+			"sv": "Typsättning (LaTeX)",
+			"tr": "Dizgi (LaTeX)",
+			"uk": "Верстка (LaTeX)",
+			"zh": "排版（LaTeX）"
 		},
 		"hotstrings/magickey.toml": {
 			"ar": "مفتاح ★ وتوسيع النص",
@@ -148,6 +263,52 @@
 			"tr": "★ tekrar tuşu yanlış pozitif düzeltmeleri (ê→u)",
 			"uk": "Виправлення хибно-позитивних спрацювань клавіші ★ повтор (ê→u)",
 			"zh": "★ 重复键假阳性修正 (ê→u)"
+		},
+		"hotstrings/magickey.toml#text_expansion_brands": {
+			"ar": "العلامات التجارية عبر ★",
+			"cs": "Značky přes ★",
+			"da": "Mærker med ★",
+			"de": "Marken mit ★",
+			"en": "Brands with ★",
+			"es": "Marcas con ★",
+			"fr": "Marques par ★",
+			"he": "מותגים עם ★",
+			"hi": "★ से ब्रांड",
+			"it": "Marchi con ★",
+			"ja": "★ でブランド名",
+			"ko": "★로 브랜드 입력",
+			"nl": "Merken met ★",
+			"no": "Merker med ★",
+			"pl": "Marki przez ★",
+			"pt": "Marcas com ★",
+			"ru": "Бренды через ★",
+			"sv": "Varumärken med ★",
+			"tr": "★ ile markalar",
+			"uk": "Бренди через ★",
+			"zh": "用 ★ 输入品牌"
+		},
+		"hotstrings/magickey.toml#text_expansion_git": {
+			"ar": "اختصارات Git والبرمجة",
+			"cs": "Zkratky pro Git a kód",
+			"da": "Genveje til Git og kode",
+			"de": "Git- und Code-Kürzel",
+			"en": "Git and code shortcuts",
+			"es": "Atajos de Git y código",
+			"fr": "Raccourcis Git et code",
+			"he": "קיצורי Git וקוד",
+			"hi": "Git और कोड शॉर्टकट",
+			"it": "Scorciatoie Git e codice",
+			"ja": "Git とコードのショートカット",
+			"ko": "Git 및 코드 단축어",
+			"nl": "Git- en code-afkortingen",
+			"no": "Snarveier for Git og kode",
+			"pl": "Skróty Git i kodu",
+			"pt": "Atalhos de Git e código",
+			"ru": "Сокращения для Git и кода",
+			"sv": "Genvägar för Git och kod",
+			"tr": "Git ve kod kısayolları",
+			"uk": "Скорочення для Git і коду",
+			"zh": "Git 和代码快捷方式"
 		},
 		"hotstrings/magickey.toml#text_expansion_symbols": {
 			"ar": "توسيع النص بالرموز: -->★ = ➜, (v)★ = ✓, …",
@@ -540,97 +701,235 @@
 			"uk": "Автовиправлення",
 			"zh": "自动纠错"
 		},
-		"hotstrings/french/autocorrection.toml#accents": {
-			"ar": "تصحيح تلقائي للتشكيل لعدد كبير من الكلمات",
-			"cs": "Automatická oprava akcentů pro velké množství slov",
-			"da": "Accent-autokorrektur for et stort antal ord",
-			"de": "Akzent-Autokorrektur für sehr viele Wörter",
-			"en": "Accent autocorrection for a large number of words",
-			"es": "Autocorrección de acentos de muchísimas palabras",
-			"fr": "Autocorrection des accents de très nombreux mots",
-			"he": "תיקון אוטומטי של ניקוד למספר רב של מילים",
-			"hi": "बहुत सारे शब्दों के लिए स्वर चिह्न स्वत: सुधार",
-			"it": "Autocorrezione accenti per moltissime parole",
-			"ja": "多数の単語のアクセント自動修正",
-			"ko": "많은 단어의 액센트 자동 수정",
-			"nl": "Accentautocorrectie voor een groot aantal woorden",
-			"no": "Aksentatokorrektur for et stort antall ord",
-			"pl": "Autokorekta akcentów dla dużej liczby słów",
-			"pt": "Autocorreção de acentos para muitas palavras",
-			"ru": "Автокоррекция ударений для большого числа слов",
-			"sv": "Accentautokorrigering för ett stort antal ord",
-			"tr": "Çok sayıda kelime için otomatik aksan düzeltme",
-			"uk": "Автовиправлення наголосів для великої кількості слів",
-			"zh": "对大量单词进行重音自动更正"
+		"hotstrings/french/autocorrection.toml#circumflex": {
+			"ar": "علامة الإطالة التلقائية",
+			"cs": "Automatická stříška",
+			"da": "Automatisk cirkumfleks",
+			"de": "Automatischer Zirkumflex",
+			"en": "Automatic circumflex accent",
+			"es": "Acento circunflejo automático",
+			"fr": "Accent circonflexe automatique",
+			"he": "סירקומפלקס אוטומטי",
+			"hi": "स्वचालित सर्कमफ़्लेक्स चिह्न",
+			"it": "Accento circonflesso automatico",
+			"ja": "サーカムフレックスの自動入力",
+			"ko": "곡절 악센트 자동 입력",
+			"nl": "Automatisch accent circonflexe",
+			"no": "Automatisk cirkumfleks",
+			"pl": "Automatyczny akcent cyrkumfleks",
+			"pt": "Acento circunflexo automático",
+			"ru": "Автоматический циркумфлекс",
+			"sv": "Automatisk cirkumflex",
+			"tr": "Otomatik şapka işareti",
+			"uk": "Автоматичний циркумфлекс",
+			"zh": "自动添加长音符"
 		},
-		"hotstrings/french/autocorrection.toml#names": {
-			"ar": "تصحيح تلقائي للتشكيل في الأسماء وأسماء الدول: alexei = Alexeï, taiwan = Taïwan, …",
-			"cs": "Automatická oprava akcentů ve jménech a názvech zemí: alexei = Alexeï, taiwan = Taïwan, …",
-			"da": "Aksentautokorrektur for fornavne og landenavne: alexei = Alexeï, taiwan = Taïwan, …",
-			"de": "Akzent-Autokorrektur für Vornamen und Ländernamen: alexei = Alexeï, taiwan = Taïwan, …",
-			"en": "Accent autocorrection for first names and country names: alexei = Alexeï, taiwan = Taïwan, …",
-			"es": "Autocorrección de acentos en nombres de pila y de países: alexei = Alexeï, taiwan = Taïwan, …",
-			"fr": "Autocorrection des accents sur les prénoms et les noms de pays : alexei = Alexeï, taiwan = Taïwan, …",
-			"he": "תיקון אוטומטי של ניקוד בשמות פרטיים ושמות מדינות: alexei = Alexeï, taiwan = Taïwan, …",
-			"hi": "नाम और देश के नामों में उच्चारण चिह्न स्वत: सुधार: alexei = Alexeï, taiwan = Taïwan, …",
-			"it": "Autocorrezione accenti in nomi di battesimo e nomi di paese: alexei = Alexeï, taiwan = Taïwan, …",
-			"ja": "名前と国名のアクセント自動修正：alexei = Alexeï, taiwan = Taïwan, …",
-			"ko": "이름과 국가명의 액센트 자동 수정: alexei = Alexeï, taiwan = Taïwan, …",
-			"nl": "Accentautocorrectie voor voornamen en landnamen: alexei = Alexeï, taiwan = Taïwan, …",
-			"no": "Aksentatokorrektur for fornavn og landsnavn: alexei = Alexeï, taiwan = Taïwan, …",
-			"pl": "Autokorekta akcentów w imionach i nazwach krajów: alexei = Alexeï, taiwan = Taïwan, …",
-			"pt": "Autocorreção de acentos em nomes próprios e nomes de países: alexei = Alexeï, taiwan = Taïwan, …",
-			"ru": "Автокоррекция ударений в именах и названиях стран: alexei = Alexeï, taiwan = Taïwan, …",
-			"sv": "Accentautokorrigering för förnamn och landsnamn: alexei = Alexeï, taiwan = Taïwan, …",
-			"tr": "İsimler ve ülke adlarında otomatik aksan düzeltme: alexei = Alexeï, taiwan = Taïwan, …",
-			"uk": "Автовиправлення наголосів у іменах та назвах країн: alexei = Alexeï, taiwan = Taïwan, …",
-			"zh": "人名和国名的重音自动更正：alexei = Alexeï，taiwan = Taïwan，…"
+		"hotstrings/french/autocorrection.toml#diaeresis": {
+			"ar": "علامة التفريق التلقائية",
+			"cs": "Automatická přehláska",
+			"da": "Automatisk trema",
+			"de": "Automatisches Trema",
+			"en": "Automatic diaeresis",
+			"es": "Diéresis automática",
+			"fr": "Tréma automatique",
+			"he": "דיארזיס אוטומטי",
+			"hi": "स्वचालित डायरेसिस",
+			"it": "Dieresi automatica",
+			"ja": "トレマの自動入力",
+			"ko": "분음 부호 자동 입력",
+			"nl": "Automatisch trema",
+			"no": "Automatisk trema",
+			"pl": "Automatyczny dierezis",
+			"pt": "Trema automático",
+			"ru": "Автоматический трема",
+			"sv": "Automatiskt trema",
+			"tr": "Otomatik iki nokta (trema)",
+			"uk": "Автоматична трема",
+			"zh": "自动添加分音符"
 		},
-		"hotstrings/french/autocorrection.toml#typographic_apostrophe": {
-			"ar": "تصبح الفاصلة العليا طباعية عند كتابة النص: m’a = m’a, it’s = it’s, …",
-			"cs": "Apostrof se při psaní textu stává typografickým: m’a = m’a, it’s = it’s, …",
-			"da": "Apostrof bliver typografisk ved tekstskrivning: m’a = m’a, it’s = it’s, …",
-			"de": "Apostroph wird beim Schreiben typografisch: m’a = m’a, it’s = it’s, …",
-			"en": "Apostrophe becomes typographic while typing text: m’a = m’a, it’s = it’s, …",
-			"es": "El apóstrofo se vuelve tipográfico al escribir texto: m’a = m’a, it’s = it’s, …",
-			"fr": "L’apostrophe devient typographique lors de l’écriture de texte : m’a = m’a, it’s = it’s, …",
-			"he": "הגרש הופך לטיפוגרפי בעת כתיבת טקסט: m’a = m’a, it’s = it’s, …",
-			"hi": "टेक्स्ट लिखते समय एपॉस्ट्रोफी टाइपोग्राफिक हो जाती है: m’a = m’a, it’s = it’s, …",
-			"it": "L’apostrofo diventa tipografico durante la scrittura del testo: m’a = m’a, it’s = it’s, …",
-			"ja": "テキスト入力中にアポストロフィが活版印刷体になる：m’a = m’a, it’s = it’s, …",
-			"ko": "텍스트 입력 시 아포스트로피가 인쇄체로 변환: m’a = m’a, it’s = it’s, …",
-			"nl": "Apostrof wordt typografisch bij het schrijven van tekst: m’a = m’a, it’s = it’s, …",
-			"no": "Apostrof blir typografisk ved skriving av tekst: m’a = m’a, it’s = it’s, …",
-			"pl": "Apostrof staje się typograficzny podczas pisania tekstu: m’a = m’a, it’s = it’s, …",
-			"pt": "O apóstrofo torna-se tipográfico ao escrever texto: m’a = m’a, it’s = it’s, …",
-			"ru": "Апостроф становится типографским при наборе текста: m’a = m’a, it’s = it’s, …",
-			"sv": "Apostrof blir typografisk vid textskrivning: m’a = m’a, it’s = it’s, …",
-			"tr": "Metin yazarken kesme işareti tipografik hale gelir: m’a = m’a, it’s = it’s, …",
-			"uk": "Апостроф стає типографічним під час написання тексту: m’a = m’a, it’s = it’s, …",
-			"zh": "书写时撇号变为印刷体：m’a = m’a，it’s = it’s，…"
+		"hotstrings/french/autocorrection.toml#ligature_oe": {
+			"ar": "الحرف المركب œ",
+			"cs": "Ligatura œ",
+			"da": "Ligatur œ",
+			"de": "Ligatur œ",
+			"en": "œ ligature",
+			"es": "Ligadura œ",
+			"fr": "Ligature œ",
+			"he": "צירוף האותיות œ",
+			"hi": "œ संयुक्ताक्षर",
+			"it": "Legatura œ",
+			"ja": "合字 œ",
+			"ko": "합자 œ",
+			"nl": "Ligatuur œ",
+			"no": "Ligatur œ",
+			"pl": "Ligatura œ",
+			"pt": "Ligadura œ",
+			"ru": "Лигатура œ",
+			"sv": "Ligatur œ",
+			"tr": "œ bitişik harfi",
+			"uk": "Лігатура œ",
+			"zh": "œ 连字"
 		},
-		"hotstrings/french/autocorrection.toml#errors": {
-			"ar": "تصحيح بعض أخطاء الكتابة: OUi = Oui, aeu = eau, …",
-			"cs": "Oprava určitých překlepů: OUi = Oui, aeu = eau, …",
-			"da": "Korrektion af visse stavefejl: OUi = Oui, aeu = eau, …",
-			"de": "Korrektur bestimmter Tippfehler: OUi = Oui, aeu = eau, …",
-			"en": "Correction of certain typos: OUi = Oui, aeu = eau, …",
-			"es": "Corrección de ciertos errores tipográficos: OUi = Oui, aeu = eau, …",
-			"fr": "Correction de certaines fautes de frappe : OUi = Oui, aeu = eau, …",
-			"he": "תיקון שגיאות הקלדה מסוימות: OUi = Oui, aeu = eau, …",
-			"hi": "कुछ टाइपो सुधार: OUi = Oui, aeu = eau, …",
-			"it": "Correzione di certi errori di battitura: OUi = Oui, aeu = eau, …",
-			"ja": "特定のタイポを修正：OUi = Oui, aeu = eau, …",
-			"ko": "특정 오타 수정: OUi = Oui, aeu = eau, …",
-			"nl": "Correctie van bepaalde typefouten: OUi = Oui, aeu = eau, …",
-			"no": "Korreksjon av visse skrivefeil: OUi = Oui, aeu = eau, …",
-			"pl": "Korekcja niektórych literówek: OUi = Oui, aeu = eau, …",
-			"pt": "Correcção de certos erros de digitação: OUi = Oui, aeu = eau, …",
-			"ru": "Исправление некоторых опечаток: OUi = Oui, aeu = eau, …",
-			"sv": "Korrigering av vissa skrivfel: OUi = Oui, aeu = eau, …",
-			"tr": "Belirli yazım hatalarının düzeltilmesi: OUi = Oui, aeu = eau, …",
-			"uk": "Виправлення певних друкарських помилок: OUi = Oui, aeu = eau, …",
-			"zh": "纠正某些打字错误：OUi = Oui，aeu = eau，…"
+		"hotstrings/french/autocorrection.toml#proper_names": {
+			"ar": "الأسماء والبلدان والمدن ذات العلامات",
+			"cs": "Jména, země a města s diakritikou",
+			"da": "Fornavne, lande og byer med accent",
+			"de": "Vornamen, Länder und Städte mit Akzent",
+			"en": "Accented first names, countries and cities",
+			"es": "Nombres, países y ciudades con acento",
+			"fr": "Prénoms, pays et villes accentués",
+			"he": "שמות פרטיים, מדינות וערים עם סימנים",
+			"hi": "उच्चारण चिह्न वाले नाम, देश और शहर",
+			"it": "Nomi, paesi e città accentati",
+			"ja": "アクセント付きの人名・国名・都市名",
+			"ko": "악센트가 있는 이름, 국가, 도시",
+			"nl": "Voornamen, landen en steden met accent",
+			"no": "Fornavn, land og byer med aksent",
+			"pl": "Imiona, kraje i miasta ze znakami diakrytycznymi",
+			"pt": "Nomes, países e cidades acentuados",
+			"ru": "Имена, страны и города с диакритикой",
+			"sv": "Förnamn, länder och städer med accent",
+			"tr": "Aksanlı adlar, ülkeler ve şehirler",
+			"uk": "Імена, країни та міста з діакритикою",
+			"zh": "带重音的人名、国家和城市"
+		},
+		"hotstrings/french/autocorrection.toml#acronyms": {
+			"ar": "الاختصارات الفرنسية",
+			"cs": "Francouzské akronymy",
+			"da": "Franske akronymer",
+			"de": "Französische Akronyme",
+			"en": "French acronyms",
+			"es": "Siglas francesas",
+			"fr": "Sigles français",
+			"he": "ראשי תיבות בצרפתית",
+			"hi": "फ़्रेंच परिवर्णी शब्द",
+			"it": "Sigle francesi",
+			"ja": "フランス語の頭字語",
+			"ko": "프랑스어 두문자어",
+			"nl": "Franse acroniemen",
+			"no": "Franske akronymer",
+			"pl": "Francuskie akronimy",
+			"pt": "Siglas francesas",
+			"ru": "Французские аббревиатуры",
+			"sv": "Franska akronymer",
+			"tr": "Fransızca akronimler",
+			"uk": "Французькі абревіатури",
+			"zh": "法语首字母缩写"
+		},
+		"hotstrings/french/autocorrection.toml#circumflex_ambiguous": {
+			"ar": "علامة الإطالة في الكلمات الملتبسة",
+			"cs": "Stříška u víceznačných slov",
+			"da": "Cirkumfleks på tvetydige ord",
+			"de": "Zirkumflex bei mehrdeutigen Wörtern",
+			"en": "Circumflex on ambiguous words",
+			"es": "Circunflejo en palabras ambiguas",
+			"fr": "Circonflexe sur mots ambigus",
+			"he": "סירקומפלקס במילים דו־משמעיות",
+			"hi": "अस्पष्ट शब्दों पर सर्कमफ़्लेक्स",
+			"it": "Circonflesso su parole ambigue",
+			"ja": "曖昧な単語へのサーカムフレックス",
+			"ko": "모호한 단어의 곡절 악센트",
+			"nl": "Accent circonflexe op dubbelzinnige woorden",
+			"no": "Cirkumfleks på tvetydige ord",
+			"pl": "Cyrkumfleks w wyrazach niejednoznacznych",
+			"pt": "Circunflexo em palavras ambíguas",
+			"ru": "Циркумфлекс в неоднозначных словах",
+			"sv": "Cirkumflex på tvetydiga ord",
+			"tr": "Belirsiz kelimelerde şapka işareti",
+			"uk": "Циркумфлекс у неоднозначних словах",
+			"zh": "歧义词的长音符"
+		},
+		"hotstrings/french/autocorrection.toml#foreign_words": {
+			"ar": "كلمات أجنبية ذات علامات",
+			"cs": "Cizí slova s diakritikou",
+			"da": "Fremmedord med accent",
+			"de": "Fremdwörter mit Akzent",
+			"en": "Accented foreign words",
+			"es": "Palabras extranjeras con acento",
+			"fr": "Mots étrangers accentués",
+			"he": "מילים לועזיות עם סימנים",
+			"hi": "उच्चारण चिह्न वाले विदेशी शब्द",
+			"it": "Parole straniere accentate",
+			"ja": "アクセント付きの外来語",
+			"ko": "악센트가 있는 외래어",
+			"nl": "Buitenlandse woorden met accent",
+			"no": "Fremmedord med aksent",
+			"pl": "Obce wyrazy ze znakami diakrytycznymi",
+			"pt": "Palavras estrangeiras acentuadas",
+			"ru": "Иностранные слова с диакритикой",
+			"sv": "Främmande ord med accent",
+			"tr": "Aksanlı yabancı kelimeler",
+			"uk": "Іншомовні слова з діакритикою",
+			"zh": "带重音的外来词"
+		},
+		"hotstrings/french/autocorrection.toml#elision": {
+			"ar": "الحذف (الإدغام)",
+			"cs": "Elize",
+			"da": "Elisioner",
+			"de": "Elisionen",
+			"en": "Elisions",
+			"es": "Elisiones",
+			"fr": "Élisions",
+			"he": "השמטות (אליזיה)",
+			"hi": "लोप (एलिज़न)",
+			"it": "Elisioni",
+			"ja": "エリジオン",
+			"ko": "모음 생략",
+			"nl": "Elisies",
+			"no": "Elisjoner",
+			"pl": "Elizje",
+			"pt": "Elisões",
+			"ru": "Элизии",
+			"sv": "Elisioner",
+			"tr": "Ünlü düşmeleri",
+			"uk": "Елізії",
+			"zh": "元音省略"
+		},
+		"hotstrings/french/autocorrection.toml#typos": {
+			"ar": "الأخطاء المطبعية",
+			"cs": "Překlepy",
+			"da": "Tastefejl",
+			"de": "Tippfehler",
+			"en": "Typos",
+			"es": "Errores tipográficos",
+			"fr": "Fautes de frappe",
+			"he": "שגיאות הקלדה",
+			"hi": "टाइपिंग की गलतियाँ",
+			"it": "Errori di battitura",
+			"ja": "タイプミス",
+			"ko": "오타",
+			"nl": "Typefouten",
+			"no": "Skrivefeil",
+			"pl": "Literówki",
+			"pt": "Erros de digitação",
+			"ru": "Опечатки",
+			"sv": "Skrivfel",
+			"tr": "Yazım hataları",
+			"uk": "Друкарські помилки",
+			"zh": "打字错误"
+		},
+		"hotstrings/french/autocorrection.toml#symbol_spacing": {
+			"ar": "مسافة بعد الرمز",
+			"cs": "Mezera za symbolem",
+			"da": "Mellemrum efter symbol",
+			"de": "Leerzeichen nach Symbol",
+			"en": "Space after a symbol",
+			"es": "Espacio tras un símbolo",
+			"fr": "Espace après symbole",
+			"he": "רווח אחרי סמל",
+			"hi": "प्रतीक के बाद स्पेस",
+			"it": "Spazio dopo un simbolo",
+			"ja": "記号の後のスペース",
+			"ko": "기호 뒤 공백",
+			"nl": "Spatie na symbool",
+			"no": "Mellomrom etter symbol",
+			"pl": "Spacja po symbolu",
+			"pt": "Espaço após símbolo",
+			"ru": "Пробел после символа",
+			"sv": "Mellanslag efter symbol",
+			"tr": "Simgeden sonra boşluk",
+			"uk": "Пробіл після символу",
+			"zh": "符号后的空格"
 		},
 		"hotstrings/french/autocorrection.toml#ou": {
 			"ar": "كتابة [où ] ثم نقطة أو فاصلة تحذف تلقائياً المسافة المضافة مسبقاً",
@@ -701,28 +1000,51 @@
 			"uk": "Ланцюжок кількох суфіксів, напр. aim|able|ement = aimablement",
 			"zh": "连接多个后缀，如 aim|able|ement = aimablement"
 		},
-		"hotstrings/french/autocorrection.toml#minus": {
-			"ar": "يتجنب كتابة الواصلات: aije = ai-je, atil = a-t-il, …",
-			"cs": "Vyhýbá se psaní pomlček: aije = ai-je, atil = a-t-il, …",
-			"da": "Undgår at skrive bindestreger: aije = ai-je, atil = a-t-il, …",
-			"de": "Vermeidet das Tippen von Bindestrichen: aije = ai-je, atil = a-t-il, …",
-			"en": "Avoids typing hyphens: aije = ai-je, atil = a-t-il, …",
-			"es": "Evita escribir guiones: aije = ai-je, atil = a-t-il, …",
-			"fr": "Évite de devoir taper des tirets : aije = ai-je, atil = a-t-il, …",
-			"he": "מונע הקלדת מקפים: aije = ai-je, atil = a-t-il, …",
-			"hi": "हाइफ़न टाइप करने से बचाता है: aije = ai-je, atil = a-t-il, …",
-			"it": "Evita di dover digitare trattini: aije = ai-je, atil = a-t-il, …",
-			"ja": "ハイフン入力を避ける：aije = ai-je, atil = a-t-il, …",
-			"ko": "하이픈 입력 방지: aije = ai-je, atil = a-t-il, …",
-			"nl": "Vermijdt het typen van koppeltekens: aije = ai-je, atil = a-t-il, …",
-			"no": "Unngår å skrive bindestreker: aije = ai-je, atil = a-t-il, …",
-			"pl": "Unika wpisywania myślników: aije = ai-je, atil = a-t-il, …",
-			"pt": "Evita ter de escrever hífens: aije = ai-je, atil = a-t-il, …",
-			"ru": "Избегает ввода дефисов: aije = ai-je, atil = a-t-il, …",
-			"sv": "Undviker att skriva bindestreck: aije = ai-je, atil = a-t-il, …",
-			"tr": "Kısa çizgi yazmaktan kaçınır: aije = ai-je, atil = a-t-il, …",
-			"uk": "Уникає введення дефісів: aije = ai-je, atil = a-t-il, …",
-			"zh": "避免输入连字符：aije = ai-je，atil = a-t-il，…"
+		"hotstrings/french/autocorrection.toml#inversion_hyphen": {
+			"ar": "الواصلة في القلب",
+			"cs": "Spojovník při inverzi",
+			"da": "Bindestreg ved inversion",
+			"de": "Bindestrich bei der Inversion",
+			"en": "Hyphen in inverted questions",
+			"es": "Guion de la inversión",
+			"fr": "Trait d’union de l’inversion",
+			"he": "מקף בהיפוך",
+			"hi": "उलटे प्रश्नों में हाइफ़न",
+			"it": "Trattino dell’inversione",
+			"ja": "倒置のハイフン",
+			"ko": "도치 구문의 하이픈",
+			"nl": "Koppelteken bij inversie",
+			"no": "Bindestrek ved inversjon",
+			"pl": "Łącznik w inwersji",
+			"pt": "Hífen da inversão",
+			"ru": "Дефис при инверсии",
+			"sv": "Bindestreck vid inversion",
+			"tr": "Devrik yapıda kısa çizgi",
+			"uk": "Дефіс в інверсії",
+			"zh": "倒装句的连字符"
+		},
+		"hotstrings/french/autocorrection.toml#imperative_hyphen": {
+			"ar": "الواصلة في صيغة الأمر",
+			"cs": "Spojovník v rozkazovacím způsobu",
+			"da": "Bindestreg i bydeform",
+			"de": "Bindestrich beim Imperativ",
+			"en": "Hyphen in imperatives",
+			"es": "Guion del imperativo",
+			"fr": "Trait d’union de l’impératif",
+			"he": "מקף בציווי",
+			"hi": "आज्ञार्थ में हाइफ़न",
+			"it": "Trattino dell’imperativo",
+			"ja": "命令法のハイフン",
+			"ko": "명령형의 하이픈",
+			"nl": "Koppelteken bij de gebiedende wijs",
+			"no": "Bindestrek i imperativ",
+			"pl": "Łącznik w trybie rozkazującym",
+			"pt": "Hífen do imperativo",
+			"ru": "Дефис в повелительном наклонении",
+			"sv": "Bindestreck i imperativ",
+			"tr": "Emir kipinde kısa çizgi",
+			"uk": "Дефіс у наказовому способі",
+			"zh": "命令式的连字符"
 		},
 		"hotstrings/french/autocorrection.toml#minus_apostrophe": {
 			"ar": "الفاصلة العليا تعمل كواصلة: ai’je = ai-je, a’t’il = a-t-il, …",
@@ -770,51 +1092,120 @@
 			"uk": "Клавіша ★ та розширення тексту",
 			"zh": "★ 键与文本扩展"
 		},
-		"hotstrings/french/magickey.toml#text_expansion": {
-			"ar": "توسيع النص: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"cs": "Rozšíření textu: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"da": "Tekstudvidelse: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"de": "Texterweiterung: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"en": "Text expansion: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"es": "Expansión de texto: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"fr": "Expansion de texte : c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"he": "הרחבת טקסט: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"hi": "टेक्स्ट विस्तार: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"it": "Espansione testo: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"ja": "テキスト展開：c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"ko": "텍스트 확장: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"nl": "Tekstuitbreiding: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"no": "Tekstutvidelse: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"pl": "Rozszerzenie tekstu: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"pt": "Expansão de texto: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"ru": "Расширение текста: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"sv": "Textutvidgning: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"tr": "Metin genişletme: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"uk": "Розширення тексту: c★ = c’est, gt★ = j’étais, pex★ = par exemple, …",
-			"zh": "文本扩展：c★ = c’est，gt★ = j’étais，pex★ = par exemple，…"
+		"hotstrings/french/magickey.toml#abbreviations_everyday": {
+			"ar": "اختصارات يومية: c★ = c’est, pex★ = par exemple, …",
+			"cs": "Běžné zkratky: c★ = c’est, pex★ = par exemple, …",
+			"da": "Hverdagsforkortelser: c★ = c’est, pex★ = par exemple, …",
+			"de": "Alltagsabkürzungen: c★ = c’est, pex★ = par exemple, …",
+			"en": "Everyday abbreviations: c★ = c’est, pex★ = par exemple, …",
+			"es": "Abreviaturas cotidianas: c★ = c’est, pex★ = par exemple, …",
+			"fr": "Abréviations du quotidien : c★ = c’est, pex★ = par exemple, …",
+			"he": "קיצורים יומיומיים: c★ = c’est, pex★ = par exemple, …",
+			"hi": "रोज़मर्रा के संक्षिप्त रूप: c★ = c’est, pex★ = par exemple, …",
+			"it": "Abbreviazioni quotidiane: c★ = c’est, pex★ = par exemple, …",
+			"ja": "日常の略語：c★ = c’est, pex★ = par exemple, …",
+			"ko": "일상 약어: c★ = c’est, pex★ = par exemple, …",
+			"nl": "Alledaagse afkortingen: c★ = c’est, pex★ = par exemple, …",
+			"no": "Hverdagsforkortelser: c★ = c’est, pex★ = par exemple, …",
+			"pl": "Skróty codzienne: c★ = c’est, pex★ = par exemple, …",
+			"pt": "Abreviações do dia a dia: c★ = c’est, pex★ = par exemple, …",
+			"ru": "Повседневные сокращения: c★ = c’est, pex★ = par exemple, …",
+			"sv": "Vardagliga förkortningar: c★ = c’est, pex★ = par exemple, …",
+			"tr": "Günlük kısaltmalar: c★ = c’est, pex★ = par exemple, …",
+			"uk": "Повсякденні скорочення: c★ = c’est, pex★ = par exemple, …",
+			"zh": "日常缩写：c★ = c’est, pex★ = par exemple, …"
 		},
-		"hotstrings/french/magickey.toml#text_expansion_auto": {
-			"ar": "توسيع النص التلقائي (بدون مفتاح ★): ju' = jusqu’, ya = y’a",
-			"cs": "Automatické rozšíření textu (bez klávesy ★): ju' = jusqu’, ya = y’a",
-			"da": "Automatisk tekstudvidelse (uden ★-tasten): ju' = jusqu’, ya = y’a",
-			"de": "Automatische Texterweiterung (ohne die ★-Taste): ju' = jusqu’, ya = y’a",
-			"en": "Automatic text expansion (without the ★ key): ju' = jusqu’, ya = y’a",
-			"es": "Expansión de texto automática (sin la tecla ★): ju' = jusqu’, ya = y’a",
-			"fr": "Expansion de texte automatique (sans la touche ★) : ju' = jusqu’, ya = y’a",
-			"he": "הרחבת טקסט אוטומטית (ללא מקש ★): ju' = jusqu’, ya = y’a",
-			"hi": "स्वचालित टेक्स्ट विस्तार (★ कुंजी के बिना): ju' = jusqu’, ya = y’a",
-			"it": "Espansione testo automatica (senza il tasto ★): ju' = jusqu’, ya = y’a",
-			"ja": "自動テキスト展開（★キー不要）：ju' = jusqu’, ya = y’a",
-			"ko": "자동 텍스트 확장 (★ 키 없이): ju' = jusqu’, ya = y’a",
-			"nl": "Automatische tekstuitbreiding (zonder de ★-toets): ju' = jusqu’, ya = y’a",
-			"no": "Automatisk tekstutvidelse (uten ★-tasten): ju' = jusqu’, ya = y’a",
-			"pl": "Automatyczne rozszerzenie tekstu (bez klawisza ★): ju' = jusqu’, ya = y’a",
-			"pt": "Expansão de texto automática (sem a tecla ★): ju' = jusqu’, ya = y’a",
-			"ru": "Автоматическое расширение текста (без клавиши ★): ju' = jusqu’, ya = y’a",
-			"sv": "Automatisk textutvidgning (utan ★-tangenten): ju' = jusqu’, ya = y’a",
-			"tr": "Otomatik metin genişletme (★ tuşu olmadan): ju' = jusqu’, ya = y’a",
-			"uk": "Автоматичне розширення тексту (без клавіші ★): ju' = jusqu’, ya = y’a",
-			"zh": "自动文本扩展（无需 ★ 键）：ju' = jusqu’，ya = y’a"
+		"hotstrings/french/magickey.toml#abbreviations_work": {
+			"ar": "اختصارات مهنية: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"cs": "Pracovní zkratky: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"da": "Arbejdsforkortelser: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"de": "Berufliche Abkürzungen: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"en": "Work abbreviations: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"es": "Abreviaturas profesionales: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"fr": "Abréviations professionnelles : cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"he": "קיצורים לעבודה: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"hi": "कार्य संबंधी संक्षिप्त रूप: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"it": "Abbreviazioni professionali: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"ja": "仕事の略語：cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"ko": "업무 약어: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"nl": "Werkafkortingen: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"no": "Arbeidsforkortelser: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"pl": "Skróty zawodowe: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"pt": "Abreviações profissionais: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"ru": "Рабочие сокращения: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"sv": "Arbetsförkortningar: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"tr": "İş kısaltmaları: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"uk": "Робочі скорочення: cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"zh": "工作缩写：cdt★ = cordialement, rdv★ = rendez-vous, …"
+		},
+		"hotstrings/french/magickey.toml#abbreviations_tech": {
+			"ar": "اختصارات تقنية: algo★ = algorithme, config★ = configuration, …",
+			"cs": "Technické zkratky: algo★ = algorithme, config★ = configuration, …",
+			"da": "Tekniske forkortelser: algo★ = algorithme, config★ = configuration, …",
+			"de": "Technische Abkürzungen: algo★ = algorithme, config★ = configuration, …",
+			"en": "Technical abbreviations: algo★ = algorithme, config★ = configuration, …",
+			"es": "Abreviaturas técnicas: algo★ = algorithme, config★ = configuration, …",
+			"fr": "Abréviations techniques : algo★ = algorithme, config★ = configuration, …",
+			"he": "קיצורים טכניים: algo★ = algorithme, config★ = configuration, …",
+			"hi": "तकनीकी संक्षिप्त रूप: algo★ = algorithme, config★ = configuration, …",
+			"it": "Abbreviazioni tecniche: algo★ = algorithme, config★ = configuration, …",
+			"ja": "技術系の略語：algo★ = algorithme, config★ = configuration, …",
+			"ko": "기술 약어: algo★ = algorithme, config★ = configuration, …",
+			"nl": "Technische afkortingen: algo★ = algorithme, config★ = configuration, …",
+			"no": "Tekniske forkortelser: algo★ = algorithme, config★ = configuration, …",
+			"pl": "Skróty techniczne: algo★ = algorithme, config★ = configuration, …",
+			"pt": "Abreviações técnicas: algo★ = algorithme, config★ = configuration, …",
+			"ru": "Технические сокращения: algo★ = algorithme, config★ = configuration, …",
+			"sv": "Tekniska förkortningar: algo★ = algorithme, config★ = configuration, …",
+			"tr": "Teknik kısaltmalar: algo★ = algorithme, config★ = configuration, …",
+			"uk": "Технічні скорочення: algo★ = algorithme, config★ = configuration, …",
+			"zh": "技术缩写：algo★ = algorithme, config★ = configuration, …"
+		},
+		"hotstrings/french/magickey.toml#ordinals": {
+			"ar": "الأعداد الترتيبية: 1er★ = premier, 3e★ = troisième, …",
+			"cs": "Řadové číslovky: 1er★ = premier, 3e★ = troisième, …",
+			"da": "Ordenstal: 1er★ = premier, 3e★ = troisième, …",
+			"de": "Ordnungszahlen: 1er★ = premier, 3e★ = troisième, …",
+			"en": "Ordinal numbers: 1er★ = premier, 3e★ = troisième, …",
+			"es": "Números ordinales: 1er★ = premier, 3e★ = troisième, …",
+			"fr": "Nombres ordinaux : 1er★ = premier, 3e★ = troisième, …",
+			"he": "מספרים סודרים: 1er★ = premier, 3e★ = troisième, …",
+			"hi": "क्रमसूचक संख्याएँ: 1er★ = premier, 3e★ = troisième, …",
+			"it": "Numeri ordinali: 1er★ = premier, 3e★ = troisième, …",
+			"ja": "序数：1er★ = premier, 3e★ = troisième, …",
+			"ko": "서수: 1er★ = premier, 3e★ = troisième, …",
+			"nl": "Rangtelwoorden: 1er★ = premier, 3e★ = troisième, …",
+			"no": "Ordenstall: 1er★ = premier, 3e★ = troisième, …",
+			"pl": "Liczebniki porządkowe: 1er★ = premier, 3e★ = troisième, …",
+			"pt": "Números ordinais: 1er★ = premier, 3e★ = troisième, …",
+			"ru": "Порядковые числительные: 1er★ = premier, 3e★ = troisième, …",
+			"sv": "Ordningstal: 1er★ = premier, 3e★ = troisième, …",
+			"tr": "Sıra sayıları: 1er★ = premier, 3e★ = troisième, …",
+			"uk": "Порядкові числівники: 1er★ = premier, 3e★ = troisième, …",
+			"zh": "序数词：1er★ = premier, 3e★ = troisième, …"
+		},
+		"hotstrings/french/magickey.toml#places": {
+			"ar": "الأماكن: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"cs": "Místa: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"da": "Steder: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"de": "Orte: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"en": "Places: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"es": "Lugares: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"fr": "Lieux : idf★ = Île-de-France, usa★ = États-Unis, …",
+			"he": "מקומות: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"hi": "स्थान: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"it": "Luoghi: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"ja": "地名：idf★ = Île-de-France, usa★ = États-Unis, …",
+			"ko": "장소: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"nl": "Plaatsen: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"no": "Steder: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"pl": "Miejsca: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"pt": "Lugares: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"ru": "Места: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"sv": "Platser: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"tr": "Yerler: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"uk": "Місця: idf★ = Île-de-France, usa★ = États-Unis, …",
+			"zh": "地名：idf★ = Île-de-France, usa★ = États-Unis, …"
 		},
 		"hotstrings/french/magickey.toml#text_expansion_emojis": {
 			"ar": "توسيع النص بالإيموجي: voiture★ = 🚗, koala★ = 🐨, …",
@@ -838,6 +1229,98 @@
 			"tr": "Emoji metin genişletme: voiture★ = 🚗, koala★ = 🐨, …",
 			"uk": "Розширення тексту емодзі: voiture★ = 🚗, koala★ = 🐨, …",
 			"zh": "表情文本扩展：voiture★ = 🚗，koala★ = 🐨，…"
+		},
+		"hotstrings/english/autocorrection.toml": {
+			"ar": "تصحيح تلقائي",
+			"cs": "Automatická oprava",
+			"da": "Autokorrektur",
+			"de": "Autokorrektur",
+			"en": "Autocorrection",
+			"es": "Autocorrección",
+			"fr": "Autocorrection",
+			"he": "תיקון אוטומטי",
+			"hi": "स्वत: सुधार",
+			"it": "Correzione automatica",
+			"ja": "自動修正",
+			"ko": "자동 수정",
+			"nl": "Autocorrectie",
+			"no": "Autokorrektur",
+			"pl": "Autokorekta",
+			"pt": "Autocorreção",
+			"ru": "Автокоррекция",
+			"sv": "Autokorrigering",
+			"tr": "Otomatik düzeltme",
+			"uk": "Автовиправлення",
+			"zh": "自动纠错"
+		},
+		"hotstrings/english/autocorrection.toml#contractions": {
+			"ar": "الصيغ المختصرة في الإنجليزية",
+			"cs": "Anglické stažené tvary",
+			"da": "Engelske sammentrækninger",
+			"de": "Englische Kontraktionen",
+			"en": "English contractions",
+			"es": "Contracciones inglesas",
+			"fr": "Contractions anglaises",
+			"he": "צורות מקוצרות באנגלית",
+			"hi": "अंग्रेज़ी संकुचन",
+			"it": "Contrazioni inglesi",
+			"ja": "英語の短縮形",
+			"ko": "영어 축약형",
+			"nl": "Engelse samentrekkingen",
+			"no": "Engelske sammentrekninger",
+			"pl": "Angielskie formy ściągnięte",
+			"pt": "Contrações em inglês",
+			"ru": "Английские сокращённые формы",
+			"sv": "Engelska sammandragningar",
+			"tr": "İngilizce kısaltılmış biçimler",
+			"uk": "Англійські скорочені форми",
+			"zh": "英语缩约形式"
+		},
+		"hotstrings/english/magickey.toml": {
+			"ar": "مفتاح ★ وتوسيع النص",
+			"cs": "Klávesa ★ a rozšíření textu",
+			"da": "★-tast og tekstudvidelse",
+			"de": "★-Taste und Texterweiterung",
+			"en": "★ key and text expansion",
+			"es": "Tecla ★ y expansión de texto",
+			"fr": "Touche ★ et expansion de texte",
+			"he": "מקש ★ והרחבת טקסט",
+			"hi": "★ कुंजी और टेक्स्ट विस्तार",
+			"it": "Tasto ★ e espansione testo",
+			"ja": "★キーとテキスト展開",
+			"ko": "★ 키와 텍스트 확장",
+			"nl": "★-toets en tekstuitbreiding",
+			"no": "★-tast og tekstutvidelse",
+			"pl": "Klawisz ★ i rozszerzenie tekstu",
+			"pt": "Tecla ★ e expansão de texto",
+			"ru": "Клавиша ★ и расширение текста",
+			"sv": "★-tangent och textutvidgning",
+			"tr": "★ tuşu ve metin genişletme",
+			"uk": "Клавіша ★ та розширення тексту",
+			"zh": "★ 键与文本扩展"
+		},
+		"hotstrings/english/magickey.toml#abbreviations": {
+			"ar": "الاختصارات الإنجليزية",
+			"cs": "Anglické zkratky",
+			"da": "Engelske forkortelser",
+			"de": "Englische Abkürzungen",
+			"en": "English abbreviations",
+			"es": "Abreviaturas inglesas",
+			"fr": "Abréviations anglaises",
+			"he": "קיצורים באנגלית",
+			"hi": "अंग्रेज़ी संक्षिप्त रूप",
+			"it": "Abbreviazioni inglesi",
+			"ja": "英語の略語",
+			"ko": "영어 약어",
+			"nl": "Engelse afkortingen",
+			"no": "Engelske forkortelser",
+			"pl": "Skróty angielskie",
+			"pt": "Abreviações em inglês",
+			"ru": "Английские сокращения",
+			"sv": "Engelska förkortningar",
+			"tr": "İngilizce kısaltmalar",
+			"uk": "Англійські скорочення",
+			"zh": "英语缩写"
 		}
 	},
 	"platforms": {
@@ -2016,35 +2499,90 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.autocorrection.names.enabled",
+											"path": "hotstrings.autocorrection.brands_consumer.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#names"
+													"text_ref": "hotstrings/autocorrection.toml#brands_consumer"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.autocorrection.abbreviations.enabled",
+											"path": "hotstrings.autocorrection.brands_dev.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#abbreviations"
+													"text_ref": "hotstrings/autocorrection.toml#brands_dev"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.autocorrection.technical_terms.enabled",
+											"path": "hotstrings.autocorrection.brands_risky.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#brands_risky"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.autocorrection.acronyms_tech.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#technical_terms"
+													"text_ref": "hotstrings/autocorrection.toml#acronyms_tech"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.autocorrection.acronyms_general.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#acronyms_general"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.autocorrection.media.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#media"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.autocorrection.data_science.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#data_science"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.autocorrection.typesetting.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#typesetting"
 												}
 											]
 										}
@@ -2068,6 +2606,28 @@
 											"label": [
 												{
 													"text_ref": "layouts/registry/ergopti/hotstrings/repeatcorrections.toml#repeat_corrections"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.magic_key.text_expansion_brands.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_brands"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.magic_key.text_expansion_git.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_git"
 												}
 											]
 										},
@@ -2515,46 +3075,112 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.french_autocorrection.accents.enabled",
+											"path": "hotstrings.french_autocorrection.circumflex.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#accents"
+													"text_ref": "hotstrings/french/autocorrection.toml#circumflex"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.french_autocorrection.names.enabled",
+											"path": "hotstrings.french_autocorrection.diaeresis.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#names"
+													"text_ref": "hotstrings/french/autocorrection.toml#diaeresis"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.french_autocorrection.typographic_apostrophe.enabled",
+											"path": "hotstrings.french_autocorrection.ligature_oe.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#typographic_apostrophe"
+													"text_ref": "hotstrings/french/autocorrection.toml#ligature_oe"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.french_autocorrection.errors.enabled",
+											"path": "hotstrings.french_autocorrection.proper_names.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#errors"
+													"text_ref": "hotstrings/french/autocorrection.toml#proper_names"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_autocorrection.acronyms.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#acronyms"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_autocorrection.circumflex_ambiguous.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#circumflex_ambiguous"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_autocorrection.foreign_words.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#foreign_words"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_autocorrection.elision.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#elision"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_autocorrection.typos.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#typos"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_autocorrection.symbol_spacing.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#symbol_spacing"
 												}
 											]
 										},
@@ -2592,13 +3218,24 @@
 											]
 										},
 										{
-											"path": "hotstrings.french_autocorrection.minus.enabled",
+											"path": "hotstrings.french_autocorrection.inversion_hyphen.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#minus"
+													"text_ref": "hotstrings/french/autocorrection.toml#inversion_hyphen"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_autocorrection.imperative_hyphen.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#imperative_hyphen"
 												}
 											]
 										},
@@ -2626,24 +3263,57 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.french_magickey.text_expansion.enabled",
+											"path": "hotstrings.french_magickey.abbreviations_everyday.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/magickey.toml#text_expansion"
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_everyday"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.french_magickey.text_expansion_auto.enabled",
+											"path": "hotstrings.french_magickey.abbreviations_work.enabled",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/magickey.toml#text_expansion_auto"
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_work"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_magickey.abbreviations_tech.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_tech"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_magickey.ordinals.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#ordinals"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_magickey.places.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#places"
 												}
 											]
 										},
@@ -2664,6 +3334,62 @@
 							"label": [
 								{
 									"text": "🇫🇷 Français"
+								}
+							]
+						},
+						{
+							"select_all": true,
+							"groups": [
+								{
+									"path": "category_enabled.english_autocorrection",
+									"value": true,
+									"default": false,
+									"label": [
+										{
+											"text_ref": "hotstrings/english/autocorrection.toml"
+										}
+									],
+									"items": [
+										{
+											"path": "hotstrings.english_autocorrection.contractions.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/autocorrection.toml#contractions"
+												}
+											]
+										}
+									]
+								},
+								{
+									"path": "category_enabled.english_magickey",
+									"value": true,
+									"default": false,
+									"label": [
+										{
+											"text_ref": "hotstrings/english/magickey.toml"
+										}
+									],
+									"items": [
+										{
+											"path": "hotstrings.english_magickey.abbreviations.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/magickey.toml#abbreviations"
+												}
+											]
+										}
+									]
+								}
+							],
+							"label": [
+								{
+									"text": "🇬🇧 English"
 								}
 							]
 						}
@@ -3980,35 +4706,90 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.modules.autocorrection.names",
+											"path": "hotstrings.modules.autocorrection.brands_consumer",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#names"
+													"text_ref": "hotstrings/autocorrection.toml#brands_consumer"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.autocorrection.abbreviations",
+											"path": "hotstrings.modules.autocorrection.brands_dev",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#abbreviations"
+													"text_ref": "hotstrings/autocorrection.toml#brands_dev"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.autocorrection.technical_terms",
+											"path": "hotstrings.modules.autocorrection.brands_risky",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#brands_risky"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.acronyms_tech",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#technical_terms"
+													"text_ref": "hotstrings/autocorrection.toml#acronyms_tech"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.acronyms_general",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#acronyms_general"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.media",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#media"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.data_science",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#data_science"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.typesetting",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#typesetting"
 												}
 											]
 										}
@@ -4032,6 +4813,28 @@
 											"label": [
 												{
 													"text_ref": "layouts/registry/ergopti/hotstrings/repeatcorrections.toml#repeat_corrections"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_brands",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_brands"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_git",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_git"
 												}
 											]
 										},
@@ -4479,46 +5282,112 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.modules.french_autocorrection.accents",
+											"path": "hotstrings.modules.french_autocorrection.circumflex",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#accents"
+													"text_ref": "hotstrings/french/autocorrection.toml#circumflex"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_autocorrection.names",
+											"path": "hotstrings.modules.french_autocorrection.diaeresis",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#names"
+													"text_ref": "hotstrings/french/autocorrection.toml#diaeresis"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_autocorrection.typographic_apostrophe",
+											"path": "hotstrings.modules.french_autocorrection.ligature_oe",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#typographic_apostrophe"
+													"text_ref": "hotstrings/french/autocorrection.toml#ligature_oe"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_autocorrection.errors",
+											"path": "hotstrings.modules.french_autocorrection.proper_names",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#errors"
+													"text_ref": "hotstrings/french/autocorrection.toml#proper_names"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.acronyms",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#acronyms"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.circumflex_ambiguous",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#circumflex_ambiguous"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.foreign_words",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#foreign_words"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.elision",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#elision"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.typos",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#typos"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.symbol_spacing",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#symbol_spacing"
 												}
 											]
 										},
@@ -4556,13 +5425,24 @@
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_autocorrection.minus",
+											"path": "hotstrings.modules.french_autocorrection.inversion_hyphen",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#minus"
+													"text_ref": "hotstrings/french/autocorrection.toml#inversion_hyphen"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.imperative_hyphen",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#imperative_hyphen"
 												}
 											]
 										},
@@ -4590,24 +5470,57 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.modules.french_magickey.text_expansion",
+											"path": "hotstrings.modules.french_magickey.abbreviations_everyday",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/magickey.toml#text_expansion"
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_everyday"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_magickey.text_expansion_auto",
+											"path": "hotstrings.modules.french_magickey.abbreviations_work",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/magickey.toml#text_expansion_auto"
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_work"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_magickey.abbreviations_tech",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_tech"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_magickey.ordinals",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#ordinals"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_magickey.places",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#places"
 												}
 											]
 										},
@@ -4628,6 +5541,62 @@
 							"label": [
 								{
 									"text": "🇫🇷 Français"
+								}
+							]
+						},
+						{
+							"select_all": true,
+							"groups": [
+								{
+									"path": "hotstrings.groups.english_autocorrection",
+									"value": true,
+									"default": false,
+									"label": [
+										{
+											"text_ref": "hotstrings/english/autocorrection.toml"
+										}
+									],
+									"items": [
+										{
+											"path": "hotstrings.modules.english_autocorrection.contractions",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/autocorrection.toml#contractions"
+												}
+											]
+										}
+									]
+								},
+								{
+									"path": "hotstrings.groups.english_magickey",
+									"value": true,
+									"default": false,
+									"label": [
+										{
+											"text_ref": "hotstrings/english/magickey.toml"
+										}
+									],
+									"items": [
+										{
+											"path": "hotstrings.modules.english_magickey.abbreviations",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/magickey.toml#abbreviations"
+												}
+											]
+										}
+									]
+								}
+							],
+							"label": [
+								{
+									"text": "🇬🇧 English"
 								}
 							]
 						}
@@ -5397,35 +6366,90 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.modules.autocorrection.names",
+											"path": "hotstrings.modules.autocorrection.brands_consumer",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#names"
+													"text_ref": "hotstrings/autocorrection.toml#brands_consumer"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.autocorrection.abbreviations",
+											"path": "hotstrings.modules.autocorrection.brands_dev",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#abbreviations"
+													"text_ref": "hotstrings/autocorrection.toml#brands_dev"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.autocorrection.technical_terms",
+											"path": "hotstrings.modules.autocorrection.brands_risky",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#brands_risky"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.acronyms_tech",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/autocorrection.toml#technical_terms"
+													"text_ref": "hotstrings/autocorrection.toml#acronyms_tech"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.acronyms_general",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#acronyms_general"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.media",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#media"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.data_science",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#data_science"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.autocorrection.typesetting",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/autocorrection.toml#typesetting"
 												}
 											]
 										}
@@ -5449,6 +6473,28 @@
 											"label": [
 												{
 													"text_ref": "layouts/registry/ergopti/hotstrings/repeatcorrections.toml#repeat_corrections"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_brands",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_brands"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.magickey.text_expansion_git",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/magickey.toml#text_expansion_git"
 												}
 											]
 										},
@@ -5896,46 +6942,112 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.modules.french_autocorrection.accents",
+											"path": "hotstrings.modules.french_autocorrection.circumflex",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#accents"
+													"text_ref": "hotstrings/french/autocorrection.toml#circumflex"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_autocorrection.names",
+											"path": "hotstrings.modules.french_autocorrection.diaeresis",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#names"
+													"text_ref": "hotstrings/french/autocorrection.toml#diaeresis"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_autocorrection.typographic_apostrophe",
+											"path": "hotstrings.modules.french_autocorrection.ligature_oe",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#typographic_apostrophe"
+													"text_ref": "hotstrings/french/autocorrection.toml#ligature_oe"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_autocorrection.errors",
+											"path": "hotstrings.modules.french_autocorrection.proper_names",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#errors"
+													"text_ref": "hotstrings/french/autocorrection.toml#proper_names"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.acronyms",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#acronyms"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.circumflex_ambiguous",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#circumflex_ambiguous"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.foreign_words",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#foreign_words"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.elision",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#elision"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.typos",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#typos"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.symbol_spacing",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#symbol_spacing"
 												}
 											]
 										},
@@ -5973,13 +7085,24 @@
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_autocorrection.minus",
+											"path": "hotstrings.modules.french_autocorrection.inversion_hyphen",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/autocorrection.toml#minus"
+													"text_ref": "hotstrings/french/autocorrection.toml#inversion_hyphen"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.imperative_hyphen",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#imperative_hyphen"
 												}
 											]
 										},
@@ -6007,24 +7130,57 @@
 									],
 									"items": [
 										{
-											"path": "hotstrings.modules.french_magickey.text_expansion",
+											"path": "hotstrings.modules.french_magickey.abbreviations_everyday",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/magickey.toml#text_expansion"
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_everyday"
 												}
 											]
 										},
 										{
-											"path": "hotstrings.modules.french_magickey.text_expansion_auto",
+											"path": "hotstrings.modules.french_magickey.abbreviations_work",
 											"value": true,
 											"default": false,
 											"recommended": true,
 											"label": [
 												{
-													"text_ref": "hotstrings/french/magickey.toml#text_expansion_auto"
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_work"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_magickey.abbreviations_tech",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#abbreviations_tech"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_magickey.ordinals",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#ordinals"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_magickey.places",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#places"
 												}
 											]
 										},
@@ -6045,6 +7201,62 @@
 							"label": [
 								{
 									"text": "🇫🇷 Français"
+								}
+							]
+						},
+						{
+							"select_all": true,
+							"groups": [
+								{
+									"path": "hotstrings.groups.english_autocorrection",
+									"value": true,
+									"default": false,
+									"label": [
+										{
+											"text_ref": "hotstrings/english/autocorrection.toml"
+										}
+									],
+									"items": [
+										{
+											"path": "hotstrings.modules.english_autocorrection.contractions",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/autocorrection.toml#contractions"
+												}
+											]
+										}
+									]
+								},
+								{
+									"path": "hotstrings.groups.english_magickey",
+									"value": true,
+									"default": false,
+									"label": [
+										{
+											"text_ref": "hotstrings/english/magickey.toml"
+										}
+									],
+									"items": [
+										{
+											"path": "hotstrings.modules.english_magickey.abbreviations",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/magickey.toml#abbreviations"
+												}
+											]
+										}
+									]
+								}
+							],
+							"label": [
+								{
+									"text": "🇬🇧 English"
 								}
 							]
 						}

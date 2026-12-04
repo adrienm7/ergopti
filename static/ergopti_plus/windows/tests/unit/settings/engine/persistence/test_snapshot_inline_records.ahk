@@ -42,30 +42,30 @@ _FMS_InlineOwnedNamespaces(Path) {
 	Cache := ParseConfigTomlFile(Path)
 	_FMS_AssertExactTree(Map("hotstrings", Map("trigger_char", "@", "autocorrection", Map("names", Map("enabled", TOML_Bool(true)))),
 		"category_enabled", Map("hotstrings", TOML_Bool(true))), Snapshot.Document)
-	_FMS_AssertExactTree(Map("hotstrings", Map("trigger_char", "@"), "hotstrings.autocorrection", Map("names", Map("enabled", true)),
+	_FMS_AssertExactTree(Map("hotstrings", Map("trigger_char", "@"), "hotstrings.autocorrection", Map("brands_consumer", Map("enabled", true)),
 		"category_enabled", Map("hotstrings", true)), Cache)
 	AssertEqual("@", IniCacheGet(Cache, "hotstrings", "trigger_char"))
 	AssertTrue(IniCacheGet(Cache, "category_enabled", "hotstrings"))
-	Assert(Cache["hotstrings.autocorrection"]["names"] is Map,
+	Assert(Cache["hotstrings.autocorrection"]["brands_consumer"] is Map,
 		"inline feature records retain a native owned-record identity")
 	Target := ManifestBuildFeaturesMap()
 	AssertEqual(3, ApplyConfigToml(Target, Path, &Rejected, , &Outdated),
 		"two owned primitive leaves and one successfully merged feature record apply")
 	AssertEqual(0, Rejected)
 	AssertEqual(0, Outdated.Count)
-	AssertTrue(Target["hotstrings"]["autocorrection"]["names"]["enabled"])
-	AssertEqual(0.5, Target["hotstrings"]["autocorrection"]["names"]["time_activation_seconds"],
+	AssertTrue(Target["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"])
+	AssertEqual(0.5, Target["hotstrings"]["autocorrection"]["brands_consumer"]["time_activation_seconds"],
 		"an omitted feature child retains its independent shipped default")
 	Assert(Target["hotstrings"].Has("french_autocorrection"),
 		"an inline namespace cannot replace unrelated seeded siblings")
-	AssertFalse(Target["hotstrings"]["autocorrection"].Has("accents"),
+	AssertFalse(Target["hotstrings"]["autocorrection"].Has("circumflex"),
 		"the actual current manifest has no accents owner in this namespace")
-	AssertTrue(Snapshot.Document["hotstrings"]["autocorrection"]["names"]["enabled"].Value)
+	AssertTrue(Snapshot.Document["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"].Value)
 }
 _FMS_InlineNamespaceSpellingsKeepDefaults() {
-	_FMS_WithSource("inline_root", 'hotstrings = { trigger_char = "@", autocorrection = { names = { enabled = true } } }`ncategory_enabled = { hotstrings = true }`n',
+	_FMS_WithSource("inline_root", 'hotstrings = { trigger_char = "@", autocorrection = { brands_consumer = { enabled = true } } }`ncategory_enabled = { hotstrings = true }`n',
 		_FMS_InlineOwnedNamespaces)
-	_FMS_WithSource("inline_section", '[hotstrings]`ntrigger_char = "@"`nautocorrection = { names = { enabled = true } }`n[category_enabled]`nhotstrings = true`n',
+	_FMS_WithSource("inline_section", '[hotstrings]`ntrigger_char = "@"`nautocorrection = { brands_consumer = { enabled = true } }`n[category_enabled]`nhotstrings = true`n',
 		_FMS_InlineOwnedNamespaces)
 }
 Test("configuration snapshot: inline owned namespaces retain record identity and defaults (config-semantic-snapshot)",
@@ -104,15 +104,15 @@ _FMS_ChildPoliciesAndFullSave(Path, ExpectedSave) {
 		_ConfigBootOutdatedEntries := Map()
 		ParseConfigTomlFile(Path)
 		AssertEqual(1, ApplyBootConfigToml(Target, Path), "only the valid timing child applies")
-		Names := Target["hotstrings"]["autocorrection"]["names"]
+		Names := Target["hotstrings"]["autocorrection"]["brands_consumer"]
 		AssertFalse(Names["enabled"], "an invalid known Boolean child cannot become truthy")
 		AssertEqual(0.25, Names["time_activation_seconds"])
 		AssertFalse(Names.Has("future"), "unowned fields are ignored in runtime, retained on disk")
-		AssertTrue(_ConfigBootOutdatedEntries.Has("hotstrings.autocorrection.names`nenabled"),
+		AssertTrue(_ConfigBootOutdatedEntries.Has("hotstrings.autocorrection.brands_consumer`nenabled"),
 			"the exact child identity, not the parent record, owns neutral-save preservation")
 		Collect() {
 			Updates := []
-			_CollectFeatureUpdates(Updates, "hotstrings.autocorrection.names", Names)
+			_CollectFeatureUpdates(Updates, "hotstrings.autocorrection.brands_consumer", Names)
 			return Updates
 		}
 		BeforeRequested := _ConfigFullSaveCoordinator().requested_generation
@@ -140,9 +140,9 @@ _FMS_ChildPoliciesAndFullSave(Path, ExpectedSave) {
 	}
 }
 _FMS_InlineChildRefusalAndPhysicalPreservation() {
-	_FMS_WithSource("inline_child", _CMJFixtureCurrentSource('[hotstrings]`nautocorrection = { names = { enabled = "true", time_activation_seconds = 0.25, future = "retain" } } # preserve`n'),
+	_FMS_WithSource("inline_child", _CMJFixtureCurrentSource('[hotstrings]`nautocorrection = { brands_consumer = { enabled = "true", time_activation_seconds = 0.25, future = "retain" } } # preserve`n'),
 		_FMS_ChildPoliciesAndFullSave.Bind(, CONFIG_SAVE_OK))
-	_FMS_WithSource("physical_child", _CMJFixtureCurrentSource('[hotstrings.autocorrection.names]`nenabled = "true" # outdated`ntime_activation_seconds = 0.25`nfuture = "retain" # unknown`n'),
+	_FMS_WithSource("physical_child", _CMJFixtureCurrentSource('[hotstrings.autocorrection.brands_consumer]`nenabled = "true" # outdated`ntime_activation_seconds = 0.25`nfuture = "retain" # unknown`n'),
 		_FMS_ChildPoliciesAndFullSave.Bind(, CONFIG_SAVE_OK))
 }
 Test("configuration snapshot: inline child policy and actual full-save fences retain obsolete data (config-semantic-snapshot)",
@@ -325,10 +325,10 @@ Test("configuration snapshot: source guard retains observed generation without p
 _FMS_InlineLiteralSpellingsKeepBooleanIntent(Path) {
 	Snapshot := ConfigTomlReadSnapshot(Path)
 	_FMS_AssertExactTree(Map("layout", Map("number_row_reorder_edges", 0, "emulate_bottom_row", 0, "ergopti_alt_gr", 1),
-		"hotstrings", Map("autocorrection", Map("names", Map("enabled", 0, "time_activation_seconds", 0.125)),
-		"french_autocorrection", Map("accents", Map("enabled", 1)))), Snapshot.Document)
+		"hotstrings", Map("autocorrection", Map("brands_consumer", Map("enabled", 0, "time_activation_seconds", 0.125)),
+		"french_autocorrection", Map("circumflex", Map("enabled", 1)))), Snapshot.Document)
 	_FMS_AssertExactTree(Map("layout", Map("number_row_reorder_edges", 0, "emulate_bottom_row", 0, "ergopti_alt_gr", 1),
-		"hotstrings.autocorrection", Map("names", Map("enabled", 0, "time_activation_seconds", 0.125)),
+		"hotstrings.autocorrection", Map("brands_consumer", Map("enabled", 0, "time_activation_seconds", 0.125)),
 		"hotstrings.french_autocorrection", Map("accents", Map("enabled", 1))), Snapshot.Cache)
 	Rows := Map()
 	for Row in Snapshot.Rows
@@ -348,12 +348,12 @@ _FMS_InlineLiteralSpellingsKeepBooleanIntent(Path) {
 	; An outdated -0 leaves the switch at its default, which is on.
 	AssertTrue(Target["layout"]["emulate_bottom_row"])
 	AssertTrue(Target["layout"]["ergopti_alt_gr"])
-	AssertFalse(Target["hotstrings"]["autocorrection"]["names"]["enabled"])
-	AssertEqual(0.125, Target["hotstrings"]["autocorrection"]["names"]["time_activation_seconds"])
-	AssertTrue(Target["hotstrings"]["french_autocorrection"]["accents"]["enabled"])
+	AssertFalse(Target["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"])
+	AssertEqual(0.125, Target["hotstrings"]["autocorrection"]["brands_consumer"]["time_activation_seconds"])
+	AssertTrue(Target["hotstrings"]["french_autocorrection"]["circumflex"]["enabled"])
 }
 _FMS_InlineRawTokensNeverInventMigrationIntent() {
-	_FMS_WithSource("inline_spelling", 'layout = { number_row_reorder_edges = -0, emulate_bottom_row = -0, ergopti_alt_gr = 1 }`nhotstrings = { autocorrection = { names = { enabled = -0, time_activation_seconds = 0.125 } }, french_autocorrection = { accents = { enabled = 1 } } }`n',
+	_FMS_WithSource("inline_spelling", 'layout = { number_row_reorder_edges = -0, emulate_bottom_row = -0, ergopti_alt_gr = 1 }`nhotstrings = { autocorrection = { brands_consumer = { enabled = -0, time_activation_seconds = 0.125 } }, french_autocorrection = { circumflex = { enabled = 1 } } }`n',
 		_FMS_InlineLiteralSpellingsKeepBooleanIntent)
 }
 Test("configuration snapshot: exact inline child spellings retain legacy Boolean admission (config-semantic-snapshot)",
@@ -382,7 +382,7 @@ _FMS_FullSaveChangedInlineSource(Path) {
 	Runtime := _CFGFS_CaptureRuntime(), Coordinator := _ConfigFullSaveCoordinator()
 	Target := ManifestBuildFeaturesMap()
 	; A nondefault target exercises a durable leaf; the default 0.5 is sparse.
-	Expected := Chr(0xFEFF) . '_meta.schema_version = 25`nhotstrings.trigger_char = "@"`nhotstrings.autocorrection = {names = {enabled = "true", time_activation_seconds = 0.75, future = "retain"}}`n[future]`nold = "retain" # user data`n'
+	Expected := Chr(0xFEFF) . '_meta.schema_version = 25`nhotstrings.trigger_char = "@"`nhotstrings.autocorrection = {brands_consumer = {enabled = "true", time_activation_seconds = 0.75, future = "retain"}}`n[future]`nold = "retain" # user data`n'
 	try {
 		_CFGFS_Prepare(Path)
 		_ConfigBootRejectedOverrides := 0
@@ -391,14 +391,14 @@ _FMS_FullSaveChangedInlineSource(Path) {
 		AssertEqual(2, ApplyBootConfigToml(Target, Path), "the supported trigger scalar and valid timing record both apply")
 		AssertEqual("@", Target["hotstrings"]["trigger_char"], "the independently supplied trigger leaf also reaches Features")
 		AssertEqual(0, _ConfigBootRejectedOverrides)
-		AssertTrue(_ConfigBootOutdatedEntries.Has("hotstrings.autocorrection.names`nenabled"))
-		Names := Target["hotstrings"]["autocorrection"]["names"]
+		AssertTrue(_ConfigBootOutdatedEntries.Has("hotstrings.autocorrection.brands_consumer`nenabled"))
+		Names := Target["hotstrings"]["autocorrection"]["brands_consumer"]
 		AssertFalse(Names["enabled"])
 		AssertEqual(0.25, Names["time_activation_seconds"], "the real boot loader supplies the original valid timing")
 		Names["time_activation_seconds"] := 0.75
 		Collect() {
 			Updates := []
-			_CollectFeatureUpdates(Updates, "hotstrings.autocorrection.names", Names)
+			_CollectFeatureUpdates(Updates, "hotstrings.autocorrection.brands_consumer", Names)
 			return Updates
 		}
 		Before := FSReadUtf8Exact(Path)
@@ -424,7 +424,7 @@ _FMS_FullSaveChangedInlineSource(Path) {
 	}
 }
 _FMS_FullSaveChangedInlineAndRestart() {
-	_FMS_WithSource("fullsave_inline_changed", '_meta.schema_version = 25`nhotstrings.trigger_char = "@"`nhotstrings.autocorrection = {names = {enabled = "true", time_activation_seconds = 0.25, future = "retain"}}`n[future]`nold = "retain" # user data`n',
+	_FMS_WithSource("fullsave_inline_changed", '_meta.schema_version = 25`nhotstrings.trigger_char = "@"`nhotstrings.autocorrection = {brands_consumer = {enabled = "true", time_activation_seconds = 0.25, future = "retain"}}`n[future]`nold = "retain" # user data`n',
 		_FMS_FullSaveChangedInlineSource)
 }
 Test("configuration snapshot: actual full save changes an inline leaf and survives fresh native bootstrap (config-full-semantic-successor)",
@@ -442,22 +442,22 @@ _FMS_RemovedCapsPreservedUntilCleanup(Path) {
 		_ConfigBootRejectedOverrides := 0
 		_ConfigBootOutdatedEntries := Map()
 		Original := FSReadUtf8Exact(Path)
-		AssertTrue(Target["hotstrings"]["autocorrection"].Has("names"), "the positive control has a published feature owner")
+		AssertTrue(Target["hotstrings"]["autocorrection"].Has("brands_consumer"), "the positive control has a published feature owner")
 		AssertFalse(Target["hotstrings"]["autocorrection"].Has("caps"), "the removed feature cannot be restored as a fixture shortcut")
-		AssertFalse(Target["hotstrings"]["autocorrection"]["names"]["enabled"])
-		AssertEqual(0.5, Target["hotstrings"]["autocorrection"]["names"]["time_activation_seconds"])
+		AssertFalse(Target["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"])
+		AssertEqual(0.5, Target["hotstrings"]["autocorrection"]["brands_consumer"]["time_activation_seconds"])
 		ParseConfigTomlFile(Path)
 		AssertEqual(2, ApplyBootConfigToml(Target, Path), "only the two actual known names children apply")
 		AssertEqual(0, _ConfigBootRejectedOverrides)
 		AssertEqual(0, _ConfigBootOutdatedEntries.Count, "removed paths are unused, not invalid known values")
 		AssertFalse(Target["hotstrings"]["autocorrection"].Has("caps"), "source parsing cannot manufacture removed runtime ownership")
-		Names := Target["hotstrings"]["autocorrection"]["names"]
+		Names := Target["hotstrings"]["autocorrection"]["brands_consumer"]
 		AssertTrue(Names["enabled"])
 		AssertEqual(0.25, Names["time_activation_seconds"])
 		Names["time_activation_seconds"] := 0.75
 		Collect() {
 			Updates := []
-			_CollectFeatureUpdates(Updates, "hotstrings.autocorrection.names", Names)
+			_CollectFeatureUpdates(Updates, "hotstrings.autocorrection.brands_consumer", Names)
 			return Updates
 		}
 		Requested := 0
@@ -491,8 +491,8 @@ _FMS_RemovedCapsPreservedUntilCleanup(Path) {
 		AssertEqual(Expected, FSReadUtf8Exact(Removal["backup"]), "cleanup backs up the exact admitted source first")
 		Document := TOML_ParseDocument(FSReadUtf8Exact(Path))
 		AssertFalse(Document["hotstrings"]["autocorrection"].Has("caps"))
-		AssertTrue(Document["hotstrings"]["autocorrection"]["names"]["enabled"].Value)
-		AssertEqual(0.75, Document["hotstrings"]["autocorrection"]["names"]["time_activation_seconds"])
+		AssertTrue(Document["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"].Value)
+		AssertEqual(0.75, Document["hotstrings"]["autocorrection"]["brands_consumer"]["time_activation_seconds"])
 		AssertEqual(0, ConfigUnusedKeysFind(Path)["keys"].Length)
 	} finally {
 		if BackupPath != ""
@@ -502,7 +502,7 @@ _FMS_RemovedCapsPreservedUntilCleanup(Path) {
 	}
 }
 _FMS_RemovedCapsDoNotAcquireKnownOwnership() {
-	_FMS_WithSource("removed_caps", '_meta.schema_version = 25`n[hotstrings.autocorrection.names]`nenabled = true`ntime_activation_seconds = 0.25`n[hotstrings.autocorrection.caps]`nenabled = true`ntime_activation_seconds = 0.125`n',
+	_FMS_WithSource("removed_caps", '_meta.schema_version = 25`n[hotstrings.autocorrection.brands_consumer]`nenabled = true`ntime_activation_seconds = 0.25`n[hotstrings.autocorrection.caps]`nenabled = true`ntime_activation_seconds = 0.125`n',
 		_FMS_RemovedCapsPreservedUntilCleanup)
 }
 Test("configuration snapshot: removed caps stays runtime unread and is preserved until explicit cleanup (config-current-feature-owner)",
@@ -512,7 +512,7 @@ Test("configuration snapshot: removed caps stays runtime unread and is preserved
 _FMS_RetiredCorrectionFamily(Path) {
 	Original := FSRead(Path)
 	Target := ManifestBuildFeaturesMap()
-	Assert(ManifestFindEntryByPath("hotstrings.autocorrection.names") is Map,
+	Assert(ManifestFindEntryByPath("hotstrings.autocorrection.brands_consumer") is Map,
 		"the replacement fixture must exercise a current canonical feature")
 	AssertFalse(ManifestFindEntryByPath("hotstrings.autocorrection.caps"))
 	AssertEqual(true, IniCacheGet(ParseConfigTomlFile(Path), "hotstrings.autocorrection.caps", "enabled"))

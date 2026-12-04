@@ -426,11 +426,11 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.autocorrection.names",
+		"path": "hotstrings.autocorrection.brands_consumer",
 		"family": "feature",
 		"labels": {
-			"fr": "Noms et produits",
-			"en": "Names and products"
+			"fr": "Marques et services grand public",
+			"en": "Consumer brands and services"
 		},
 		"platforms": {
 			"windows": true,
@@ -441,11 +441,11 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.autocorrection.abbreviations",
+		"path": "hotstrings.autocorrection.brands_dev",
 		"family": "feature",
 		"labels": {
-			"fr": "Abréviations",
-			"en": "Abbreviations"
+			"fr": "Logiciels et outils de développement",
+			"en": "Software and development tools"
 		},
 		"platforms": {
 			"windows": true,
@@ -456,11 +456,86 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.autocorrection.technical_terms",
+		"path": "hotstrings.autocorrection.brands_risky",
 		"family": "feature",
 		"labels": {
-			"fr": "Termes techniques",
-			"en": "Technical terms"
+			"fr": "Noms qui sont aussi des mots courants",
+			"en": "Names that are also common words"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.autocorrection.acronyms_tech",
+		"family": "feature",
+		"labels": {
+			"fr": "Sigles techniques",
+			"en": "Technical acronyms"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.autocorrection.acronyms_general",
+		"family": "feature",
+		"labels": {
+			"fr": "Sigles internationaux",
+			"en": "International acronyms"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.autocorrection.media",
+		"family": "feature",
+		"labels": {
+			"fr": "Médias",
+			"en": "Media"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.autocorrection.data_science",
+		"family": "feature",
+		"labels": {
+			"fr": "Data science",
+			"en": "Data science"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.autocorrection.typesetting",
+		"family": "feature",
+		"labels": {
+			"fr": "Composition (LaTeX)",
+			"en": "Typesetting (LaTeX)"
 		},
 		"platforms": {
 			"windows": true,
@@ -1011,6 +1086,36 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.magic_key.text_expansion_brands",
+		"family": "feature",
+		"labels": {
+			"fr": "Marques par ★",
+			"en": "Brands with ★"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.magic_key.text_expansion_git",
+		"family": "feature",
+		"labels": {
+			"fr": "Raccourcis Git et code",
+			"en": "Git and code shortcuts"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.magic_key.text_expansion_symbols",
 		"family": "feature",
 		"labels": {
@@ -1056,11 +1161,11 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.french_autocorrection.accents",
+		"path": "hotstrings.french_autocorrection.circumflex",
 		"family": "feature",
 		"labels": {
-			"fr": "hotstrings.french_autocorrection.accents",
-			"en": "hotstrings.french_autocorrection.accents"
+			"fr": "Accent circonflexe automatique",
+			"en": "Automatic circumflex accent"
 		},
 		"platforms": {
 			"windows": true,
@@ -1071,11 +1176,11 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.french_autocorrection.names",
+		"path": "hotstrings.french_autocorrection.diaeresis",
 		"family": "feature",
 		"labels": {
-			"fr": "Noms et produits",
-			"en": "Names and products"
+			"fr": "Tréma automatique",
+			"en": "Automatic diaeresis"
 		},
 		"platforms": {
 			"windows": true,
@@ -1086,11 +1191,11 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.french_autocorrection.typographic_apostrophe",
+		"path": "hotstrings.french_autocorrection.ligature_oe",
 		"family": "feature",
 		"labels": {
-			"fr": "hotstrings.french_autocorrection.typographic_apostrophe",
-			"en": "hotstrings.french_autocorrection.typographic_apostrophe"
+			"fr": "Ligature œ",
+			"en": "œ ligature"
 		},
 		"platforms": {
 			"windows": true,
@@ -1101,11 +1206,101 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.french_autocorrection.errors",
+		"path": "hotstrings.french_autocorrection.proper_names",
 		"family": "feature",
 		"labels": {
-			"fr": "hotstrings.french_autocorrection.errors",
-			"en": "hotstrings.french_autocorrection.errors"
+			"fr": "Prénoms, pays et villes accentués",
+			"en": "Accented first names, countries and cities"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.acronyms",
+		"family": "feature",
+		"labels": {
+			"fr": "Sigles français",
+			"en": "French acronyms"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.circumflex_ambiguous",
+		"family": "feature",
+		"labels": {
+			"fr": "Circonflexe sur mots ambigus",
+			"en": "Circumflex on ambiguous words"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.foreign_words",
+		"family": "feature",
+		"labels": {
+			"fr": "Mots étrangers accentués",
+			"en": "Accented foreign words"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.elision",
+		"family": "feature",
+		"labels": {
+			"fr": "Élisions",
+			"en": "Elisions"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.typos",
+		"family": "feature",
+		"labels": {
+			"fr": "Fautes de frappe",
+			"en": "Typos"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.symbol_spacing",
+		"family": "feature",
+		"labels": {
+			"fr": "Espace après symbole",
+			"en": "Space after a symbol"
 		},
 		"platforms": {
 			"windows": true,
@@ -1161,11 +1356,26 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.french_autocorrection.minus",
+		"path": "hotstrings.french_autocorrection.inversion_hyphen",
 		"family": "feature",
 		"labels": {
-			"fr": "hotstrings.french_autocorrection.minus",
-			"en": "hotstrings.french_autocorrection.minus"
+			"fr": "Trait d’union de l’inversion",
+			"en": "Hyphen in inverted questions"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.imperative_hyphen",
+		"family": "feature",
+		"labels": {
+			"fr": "Trait d’union de l’impératif",
+			"en": "Hyphen in imperatives"
 		},
 		"platforms": {
 			"windows": true,
@@ -1191,11 +1401,11 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.french_magickey.text_expansion",
+		"path": "hotstrings.french_magickey.abbreviations_everyday",
 		"family": "feature",
 		"labels": {
-			"fr": "hotstrings.french_magickey.text_expansion",
-			"en": "hotstrings.french_magickey.text_expansion"
+			"fr": "Abréviations du quotidien : c★ = c’est, pex★ = par exemple, …",
+			"en": "Everyday abbreviations: c★ = c’est, pex★ = par exemple, …"
 		},
 		"platforms": {
 			"windows": true,
@@ -1206,11 +1416,56 @@
 		"reason": null
 	},
 	{
-		"path": "hotstrings.french_magickey.text_expansion_auto",
+		"path": "hotstrings.french_magickey.abbreviations_work",
 		"family": "feature",
 		"labels": {
-			"fr": "hotstrings.french_magickey.text_expansion_auto",
-			"en": "hotstrings.french_magickey.text_expansion_auto"
+			"fr": "Abréviations professionnelles : cdt★ = cordialement, rdv★ = rendez-vous, …",
+			"en": "Work abbreviations: cdt★ = cordialement, rdv★ = rendez-vous, …"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_magickey.abbreviations_tech",
+		"family": "feature",
+		"labels": {
+			"fr": "Abréviations techniques : algo★ = algorithme, config★ = configuration, …",
+			"en": "Technical abbreviations: algo★ = algorithme, config★ = configuration, …"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_magickey.ordinals",
+		"family": "feature",
+		"labels": {
+			"fr": "Nombres ordinaux : 1er★ = premier, 3e★ = troisième, …",
+			"en": "Ordinal numbers: 1er★ = premier, 3e★ = troisième, …"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_magickey.places",
+		"family": "feature",
+		"labels": {
+			"fr": "Lieux : idf★ = Île-de-France, usa★ = États-Unis, …",
+			"en": "Places: idf★ = Île-de-France, usa★ = États-Unis, …"
 		},
 		"platforms": {
 			"windows": true,
@@ -1226,6 +1481,36 @@
 		"labels": {
 			"fr": "hotstrings.french_magickey.text_expansion_emojis",
 			"en": "hotstrings.french_magickey.text_expansion_emojis"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.english_autocorrection.contractions",
+		"family": "feature",
+		"labels": {
+			"fr": "Contractions anglaises",
+			"en": "English contractions"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.english_magickey.abbreviations",
+		"family": "feature",
+		"labels": {
+			"fr": "Abréviations anglaises",
+			"en": "English abbreviations"
 		},
 		"platforms": {
 			"windows": true,

@@ -864,11 +864,11 @@ _CUK_InlineFeatureChildrenAreOffered() {
 	Dir := _CUK_NewDir()
 	try {
 		Path := _CUK_WriteSemanticSubject(Dir, "[hotstrings]`n"
-			. 'autocorrection = { names = { enabled = "yes" }, caps = { enabled = false } }' . "`n")
+			. 'autocorrection = { brands_consumer = { enabled = "yes" }, caps = { enabled = false } }' . "`n")
 		Target := ManifestBuildFeaturesMap()
 		ApplyConfigToml(Target, Path, &Rejected, , &Outdated)
 		AssertEqual(0, Rejected)
-		AssertTrue(Outdated.Has("hotstrings.autocorrection.names`nenabled"),
+		AssertTrue(Outdated.Has("hotstrings.autocorrection.brands_consumer`nenabled"),
 			"control: boot classifies the inline child value as outdated")
 		Scan := ConfigUnusedKeysFind(Path)
 		AssertEqual("ok", Scan["status"])
@@ -879,7 +879,7 @@ _CUK_InlineFeatureChildrenAreOffered() {
 		AssertEqual("removed", Result["status"])
 		Doc := TOML_ParseDocument(FSReadUtf8Exact(Path))
 		AssertFalse(Doc["hotstrings"]["autocorrection"].Has("caps"))
-		AssertFalse(Doc["hotstrings"]["autocorrection"]["names"].Has("enabled"))
+		AssertFalse(Doc["hotstrings"]["autocorrection"]["brands_consumer"].Has("enabled"))
 		AssertEqual(0, ConfigUnusedKeysFind(Path)["keys"].Length)
 	} finally DirDelete(Dir, true)
 }

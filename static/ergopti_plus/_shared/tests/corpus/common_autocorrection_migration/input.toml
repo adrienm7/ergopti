@@ -9,11 +9,11 @@ show_tooltip = false
 priority = 23
 unknown = { preserve = "exact bytes" }
 
-[autocorrection.names]
+[autocorrection.brands_consumer]
 delay = 0.2 # Explicit new choice wins.
 show_tooltip = true
 
-[autocorrection.abbreviations]
+[autocorrection.acronyms_tech]
 color = "#abcdef"
 
 [[foreign.records]]

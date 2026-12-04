@@ -383,6 +383,14 @@ token = "function M.is_section_enabled(group_name, section_name)"
 file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
+[section_owners.macos."hotstrings.english_autocorrection"]
+file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+token = "function M.is_section_enabled(group_name, section_name)"
+
+[section_owners.macos."hotstrings.english_magickey"]
+file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+token = "function M.is_section_enabled(group_name, section_name)"
+
 [section_owners.macos."hotstrings.personal"]
 file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
@@ -415,9 +423,47 @@ token = "function M.is_section_enabled(category, section)"
 file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
+[section_owners.linux."hotstrings.english_autocorrection"]
+file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+token = "function M.is_section_enabled(category, section)"
+
+[section_owners.linux."hotstrings.english_magickey"]
+file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+token = "function M.is_section_enabled(category, section)"
+
 [section_owners.linux."hotstrings.personal"]
 file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
+
+[section_owners.linux."hotstrings.autocorrection"]
+file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+token = "function M.is_section_enabled(category, section)"
+
+# The Windows driver registers each catalogue section in its file's [_meta]
+# order (2026-12-04), so no file spells the sections one by one either.
+[section_owners.windows."hotstrings.autocorrection"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+token = "HotstringsSectionFeature(Category, Section) {"
+
+[section_owners.windows."hotstrings.french_autocorrection"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+token = "HotstringsSectionFeature(Category, Section) {"
+
+[section_owners.windows."hotstrings.english_autocorrection"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+token = "HotstringsSectionFeature(Category, Section) {"
+
+[section_owners.windows."hotstrings.magic_key"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+token = "_RegisterTextExpansionSections() {"
+
+[section_owners.windows."hotstrings.french_magickey"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+token = "_RegisterTextExpansionSections() {"
+
+[section_owners.windows."hotstrings.english_magickey"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.personal"]
 file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/personal.ahk"

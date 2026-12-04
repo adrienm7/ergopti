@@ -85,7 +85,7 @@ helpers.describe("common autocorrection actual native publication", function()
 			helpers.assert_eq(f.Config.has_pending_publication(), false)
 			helpers.assert_true(f.Config.common_autocorrection_admitted())
 			local decoded = Codec.decode(f.read())
-			for _, family in ipairs({ "names", "abbreviations", "technical_terms" }) do
+			for _, family in ipairs(require("tests.lua.common_autocorrection_split_contract").sections(helpers.shared)) do
 				helpers.assert_eq(decoded.autocorrection[family].delay, 0.3)
 				helpers.assert_eq(f.Config.get_user_override("autocorrection", family).delay, 0.3)
 			end

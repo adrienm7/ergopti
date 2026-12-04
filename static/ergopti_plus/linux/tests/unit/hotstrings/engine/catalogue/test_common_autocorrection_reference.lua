@@ -12,6 +12,7 @@ local Paths = require("core.fs.engine.paths")
 local Json = require("core.text.engine.json")
 local Reader = require("core.text.engine.toml_codec.reader")
 local Codec = require("core.text.engine.toml_codec.codec")
+local Split = require("tests.lua.common_autocorrection_split_contract")
 
 --- Reads one required source or independent reference file.
 --- @param path string
@@ -96,12 +97,12 @@ end
 
 helpers.describe("common autocorrection failed override admission", function()
 	for _, selection in ipairs({
-		{ group = true, family = "names", refused = true },
-		{ group = false, family = "names", refused = false },
+		{ group = true, family = "brands_consumer", refused = true },
+		{ group = false, family = "brands_consumer", refused = false },
 		{ group = true, family = false, refused = false },
-		{ group = true, family = "abbreviations", refused = true },
-		{ group = true, family = "technical_terms", refused = true },
-		{ group = true, family = "names", refused = true, warm_writer = true },
+		{ group = true, family = "acronyms_tech", refused = true },
+		{ group = true, family = "typesetting", refused = true },
+		{ group = true, family = "brands_consumer", refused = true, warm_writer = true },
 	}) do
 		helpers.it("(common-autocorrection-split) applies admission only to a requested common family: "
 			.. tostring(selection.group) .. "/" .. tostring(selection.family)
@@ -126,7 +127,7 @@ helpers.describe("common autocorrection failed override admission", function()
 			end
 			local source = '[hotstrings.groups]\nautocorrection = ' .. tostring(selection.group)
 				.. '\nmagickey = true\n[hotstrings.modules.autocorrection]\n'
-			for _, family in ipairs({ "names", "abbreviations", "technical_terms" }) do
+			for _, family in ipairs(Split.sections(Paths.shared)) do
 				source = source .. family .. " = " .. tostring(selection.family == family) .. "\n"
 			end
 			source = source .. '[hotstrings.modules.magickey]\ntext_expansion_symbols = true\n'
@@ -169,19 +170,22 @@ helpers.describe("common autocorrection failed override admission", function()
 	end
 end)
 
-require("tests.lua.common_autocorrection_split_contract").register(helpers, Paths.shared)
+Split.register(helpers, Paths.shared)
 
 helpers.describe("common autocorrection shipped split engine", function()
-	for _, selected in ipairs({ "all", "names", "abbreviations", "technical_terms" }) do
+	local selections = { "all" }
+	for _, section in ipairs(Split.sections(Paths.shared)) do selections[#selections + 1] = section end
+	for _, selected in ipairs(selections) do
 		helpers.it("(common-autocorrection-split) publishes and executes the real " .. selected .. " selection", function()
-			local reference, assignment = require("tests.lua.common_autocorrection_split_contract").reference(Paths.shared)
+			local reference, assignment = Split.reference(Paths.shared)
+			local counts, total = Split.shipped_counts(Paths.shared)
 			local Config = helpers.load_module("hotstrings.engine.catalogue.config")
 			local engine = require("hotstrings.engine.engine").new()
 			local published = {}
 			local load = engine.load_mappings
 			engine.load_mappings = function(self, mappings) published = mappings; return load(self, mappings) end
 			local source = '[hotstrings.groups]\nautocorrection = true\n[hotstrings.modules.autocorrection]\n'
-			for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+			for _, section in ipairs(Split.sections(Paths.shared)) do
 				source = source .. section .. " = " .. tostring(selected == "all" or section == selected) .. "\n"
 			end
 			local scratch = os.tmpname(); os.remove(scratch)
@@ -191,29 +195,25 @@ helpers.describe("common autocorrection shipped split engine", function()
 					helpers.assert_true(Config.init(engine, scratch .. "/packs"))
 					Config.load_all()
 					local owned = {}
+					local count = 0
 					for _, mapping in ipairs(published) do
-						if mapping.group == "autocorrection" then owned[#owned + 1] = mapping end
+						if mapping.group == "autocorrection" then owned[mapping.trigger] = mapping; count = count + 1 end
 					end
-					helpers.assert_eq(#owned, ({ all = 140, names = 34, abbreviations = 95, technical_terms = 11 })[selected])
-					local index = 0
+					helpers.assert_eq(count, selected == "all" and total or counts[selected])
 					for _, row in ipairs(reference.entries) do
-						if selected == "all" or assignment[row.trigger] == selected then
-							index = index + 1
-							local actual = owned[index]
-							helpers.assert_eq(actual.trigger, row.trigger)
+						local section = assignment[row.trigger]
+						if section and (selected == "all" or section == selected) then
+							local actual = owned[row.trigger]
+							helpers.assert_true(actual ~= nil, row.trigger)
 							helpers.assert_eq(actual.replacement, row.output)
-							helpers.assert_eq(actual.section, assignment[row.trigger])
+							helpers.assert_eq(actual.section, section)
 							helpers.assert_eq(actual.priority, reference.source_priority)
 							for _, flag in ipairs({ "is_word", "auto_expand", "is_case_sensitive", "final_result" }) do
 								helpers.assert_eq(actual[flag], row[flag])
 							end
 						end
 					end
-					for _, case in ipairs({
-						{ section = "names", trigger = "chatgpt", output = "ChatGPT" },
-						{ section = "abbreviations", trigger = "api", output = "API" },
-						{ section = "technical_terms", trigger = "adaboost", output = "AdaBoost" },
-					}) do
+					for _, case in ipairs(Split.SAMPLES) do
 						engine:reset()
 						local typed_at_ms = 0
 						for char in case.trigger:gmatch(".") do
@@ -228,7 +228,7 @@ helpers.describe("common autocorrection shipped split engine", function()
 							helpers.assert_nil(result, "another selection cannot expand " .. case.trigger)
 						end
 					end
-					for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+					for _, section in ipairs(Split.sections(Paths.shared)) do
 						if Config.is_section_checked("autocorrection", section) then
 							helpers.assert_true(Config.toggle_section("autocorrection", section))
 						end
@@ -259,7 +259,8 @@ helpers.describe("common autocorrection migrated runtime policies", function()
 		local handle = assert(io.open(path, "wb")); assert(handle:write(input)); assert(handle:close())
 		Config._set_override_config_dir_for_test(directory)
 		local choices = '[hotstrings.groups]\nautocorrection = true\n[hotstrings.modules.autocorrection]\n'
-			.. 'names = true\nabbreviations = true\ntechnical_terms = true\n'
+		for _, section in ipairs(Split.sections(Paths.shared)) do choices = choices .. section .. " = true\n" end
+		local _, total = Split.shipped_counts(Paths.shared)
 		local ok, detail = pcall(function()
 			require("tests.support.hotstring_choices").with_file(Config, choices, function()
 				helpers.assert_true(Config.init(engine, directory .. "/missing-packs"))
@@ -269,11 +270,11 @@ helpers.describe("common autocorrection migrated runtime policies", function()
 				for _, mapping in ipairs(published) do
 					if mapping.group == "autocorrection" then count = count + 1; helpers.assert_eq(mapping.priority, 23) end
 				end
-				helpers.assert_eq(count, 140)
-				for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
-					helpers.assert_eq(Config.resolve("autocorrection", section).delay, section == "names" and 0.2 or 0.875)
+				helpers.assert_eq(count, total)
+				for _, section in ipairs(Split.sections(Paths.shared)) do
+					helpers.assert_eq(Config.resolve("autocorrection", section).delay, section == "brands_consumer" and 0.2 or 0.875)
 				end
-				for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+				for _, section in ipairs(Split.sections(Paths.shared)) do
 					helpers.assert_true(Config.set_override("autocorrection", section, "delay", 0.6))
 					helpers.assert_true(Config.set_override("autocorrection", section, "priority", 37))
 					helpers.assert_eq(Config.resolve("autocorrection", section).delay, 0.6)
@@ -282,10 +283,10 @@ helpers.describe("common autocorrection migrated runtime policies", function()
 							helpers.assert_eq(mapping.priority, 37, "live section policy reaches its actual mapping owner")
 						end
 					end
-					helpers.assert_true(Config.set_override("autocorrection", section, "delay", section == "names" and 0.2 or 0.875))
+					helpers.assert_true(Config.set_override("autocorrection", section, "delay", section == "brands_consumer" and 0.2 or 0.875))
 					helpers.assert_true(Config.set_override("autocorrection", section, "priority", 23))
-					for _, other in ipairs({ "names", "abbreviations", "technical_terms" }) do
-						helpers.assert_eq(Config.resolve("autocorrection", other).delay, other == "names" and 0.2 or 0.875)
+					for _, other in ipairs(Split.sections(Paths.shared)) do
+						helpers.assert_eq(Config.resolve("autocorrection", other).delay, other == "brands_consumer" and 0.2 or 0.875)
 						helpers.assert_eq(Config.resolve("autocorrection", other).priority, 23)
 					end
 				end
@@ -302,7 +303,7 @@ helpers.describe("common autocorrection classified cold startup", function()
 		local Config = load_config_with_migration_writer(Writer)
 		local engine = require("hotstrings.engine.engine").new()
 		local source = '[hotstrings.groups]\nautocorrection = true\nmagickey = true\n'
-			.. '[hotstrings.modules.autocorrection]\nnames = true\nabbreviations = false\ntechnical_terms = false\n'
+			.. '[hotstrings.modules.autocorrection]\nbrands_consumer = true\nacronyms_tech = false\ndata_science = false\n'
 			.. '[hotstrings.modules.magickey]\ntext_expansion_symbols = true\n'
 		local scratch = os.tmpname(); os.remove(scratch)
 		local directory = scratch .. "-cold-overrides"

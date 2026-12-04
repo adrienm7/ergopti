@@ -237,7 +237,9 @@
 		"dynamic_hotstrings": "DynamicHotstrings",
 		"french_distancesreduction": "FrenchDistancesReduction",
 		"french_autocorrection": "FrenchAutocorrection",
-		"french_magickey": "FrenchMagicKey"
+		"french_magickey": "FrenchMagicKey",
+		"english_autocorrection": "EnglishAutocorrection",
+		"english_magickey": "EnglishMagicKey"
 	},
 	"top_level": [
 		{

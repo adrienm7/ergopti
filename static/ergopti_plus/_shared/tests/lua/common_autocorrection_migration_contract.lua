@@ -38,15 +38,15 @@ function M.register(helpers, shared)
 			helpers.assert_nil(Codec.decode(plan.candidate)._meta, "independent override migration never stamps config metadata")
 		end)
 		helpers.it("(common-autocorrection-split) keeps occupied ancestor and descendant namespaces", function()
-			local source = '[autocorrection]\nnames = { delay = 0.2, future = true }\n'
+			local source = '[autocorrection]\nbrands_consumer = { delay = 0.2, future = true }\n'
 				.. '[autocorrection.caps]\ndelay = 0.875\n'
-				.. '[autocorrection.abbreviations.delay]\nowned = "future"\n'
+				.. '[autocorrection.acronyms_tech.delay]\nowned = "future"\n'
 			local plan = Migration.plan(source, operations)
 			helpers.assert_eq(plan.outcome, "migrated", tostring(plan.detail))
 			local document = Codec.decode(plan.candidate)
-			helpers.assert_eq(document.autocorrection.names, { delay = 0.2, future = true })
-			helpers.assert_eq(document.autocorrection.abbreviations.delay, { owned = "future" })
-			helpers.assert_eq(document.autocorrection.technical_terms.delay, 0.875)
+			helpers.assert_eq(document.autocorrection.brands_consumer, { delay = 0.2, future = true })
+			helpers.assert_eq(document.autocorrection.acronyms_tech.delay, { owned = "future" })
+			helpers.assert_eq(document.autocorrection.data_science.delay, 0.875)
 		end)
 		helpers.it("(common-autocorrection-split) refuses unaddressable legacy inline records and malformed operations", function()
 			helpers.assert_eq(Migration.plan('[autocorrection]\ncaps = { delay = 0.3 }\n', operations).outcome, "failed")

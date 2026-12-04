@@ -35,16 +35,16 @@ local CONFIG = '[hotstrings]\nunknown = "kept"\ngroups = { rolls = false, foreig
 	.. '[hotstrings.dynamic.date]\nenabled = true\n[other]\nvalue = 1\n'
 -- Independently authored current runtime preimage: the former caps family is
 -- now three owned tables, each with the same explicit 9 s override.
-local COMMON_FAMILIES = { "names", "abbreviations", "technical_terms" }
+local COMMON_FAMILIES = { "brands_consumer", "acronyms_tech", "data_science" }
 local COMMON_TRIGGERS = {
 	{ trigger = "cq", replacement = "names-result" },
 	{ trigger = "aq", replacement = "abbreviations-result" },
 	{ trigger = "tq", replacement = "technical-terms-result" },
 }
 local OVERRIDES = '[autocorrection]\ndelay = 3\ncolor = "#111111"\n\n'
-	.. '[autocorrection.names]\ndelay = 9\n\n'
-	.. '[autocorrection.abbreviations]\ndelay = 9\n\n'
-	.. '[autocorrection.technical_terms]\ndelay = 9\n\n'
+	.. '[autocorrection.brands_consumer]\ndelay = 9\n\n'
+	.. '[autocorrection.acronyms_tech]\ndelay = 9\n\n'
+	.. '[autocorrection.data_science]\ndelay = 9\n\n'
 	.. '[personal]\ndelay = 7\n\n[rolls.hc]\npriority = 5\n\n[foreign]\ndelay = 4\nunknown_field = "kept"\n'
 
 --- The catalogue the stub loader publishes: real category ids, corpus delays
@@ -52,17 +52,17 @@ local OVERRIDES = '[autocorrection]\ndelay = 3\ncolor = "#111111"\n\n'
 --- personal pack whose section shares a name with a manifest row.
 local CATEGORIES = {
 	autocorrection = { id = "autocorrection", delay = 1.0,
-		sections_order = { "names", "abbreviations", "technical_terms" },
-		sections = { names = { count = 1 }, abbreviations = { count = 1 }, technical_terms = { count = 1 } } },
+		sections_order = { "brands_consumer", "acronyms_tech", "data_science" },
+		sections = { brands_consumer = { count = 1 }, acronyms_tech = { count = 1 }, data_science = { count = 1 } } },
 	french_autocorrection = { id = "french_autocorrection", delay = 1.0, sections_order = { "accents" },
 		sections = { accents = { count = 1 } } },
 	rolls = { id = "rolls", delay = 0.5, sections_order = { "hc" }, sections = { hc = { count = 1 } } },
 	personal = { id = "personal", delay = 2.0, sections_order = { "code" }, sections = { code = { count = 1 } } },
 }
 local MAPPINGS = {
-	{ trigger = "cq", replacement = "names-result", group = "autocorrection", section = "names", auto_expand = true },
-	{ trigger = "aq", replacement = "abbreviations-result", group = "autocorrection", section = "abbreviations", auto_expand = true },
-	{ trigger = "tq", replacement = "technical-terms-result", group = "autocorrection", section = "technical_terms", auto_expand = true },
+	{ trigger = "cq", replacement = "names-result", group = "autocorrection", section = "brands_consumer", auto_expand = true },
+	{ trigger = "aq", replacement = "abbreviations-result", group = "autocorrection", section = "acronyms_tech", auto_expand = true },
+	{ trigger = "tq", replacement = "technical-terms-result", group = "autocorrection", section = "data_science", auto_expand = true },
 	{ trigger = "hq", replacement = "rolls-result", group = "rolls", section = "hc", auto_expand = true },
 }
 
@@ -618,8 +618,8 @@ end)
 helpers.describe("hotstrings retained native release debt", function()
 	local expected_config = { hotstrings = { unknown = "kept", groups = { rolls = false, foreign = true },
 		trigger_char = "§", preview_ai_enabled = true, expansion_delay = 2, dynamic = { date = { enabled = true } } }, other = { value = 1 } }
-	local expected_overrides = { autocorrection = { delay = 3, color = "#111111", names = { delay = 9 },
-		abbreviations = { delay = 9 }, technical_terms = { delay = 9 } }, rolls = { hc = { priority = 5 } },
+	local expected_overrides = { autocorrection = { delay = 3, color = "#111111", brands_consumer = { delay = 9 },
+		acronyms_tech = { delay = 9 }, data_science = { delay = 9 } }, rolls = { hc = { priority = 5 } },
 		foreign = { delay = 4, unknown_field = "kept" }, personal = { delay = 7 } }
 	local receipts = {
 		{ name = "nil", reply = function() return nil end },

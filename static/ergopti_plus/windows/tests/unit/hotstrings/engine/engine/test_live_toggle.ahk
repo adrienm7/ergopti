@@ -92,7 +92,7 @@ TestHSLT_BlocklistRejectsEverythingElse() {
 	AssertFalse(_HS_IsReloadOnlyGroup("rolls.not_equal"))
 	AssertFalse(_HS_IsReloadOnlyGroup("rolls.left_arrow"))
 	AssertFalse(_HS_IsReloadOnlyGroup("rolls.equal_string"))
-	AssertFalse(_HS_IsReloadOnlyGroup("autocorrection.typographic_apostrophe"))
+	AssertFalse(_HS_IsReloadOnlyGroup("french_autocorrection.elision"))
 	AssertFalse(_HS_IsReloadOnlyGroup("autocorrection.caps"))
 	AssertFalse(_HS_IsReloadOnlyGroup("sfbsreduction.bu"))
 	AssertFalse(_HS_IsReloadOnlyGroup("sfbsreduction.i_e_acute"))

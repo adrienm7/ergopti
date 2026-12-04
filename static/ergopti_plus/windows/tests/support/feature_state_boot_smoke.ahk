@@ -410,10 +410,10 @@ _FeatureStateSmokePersistedSemantic(Path) {
 		throw Error("The actual saved semantic source was refused at boot")
 	ReadScriptConfig(Cache)
 	_FeatureStateSmokeAssert("@", ScriptInformation["MagicKey"], "durable dotted trigger")
-	Names := IniCacheGet(Cache, "hotstrings.autocorrection", "names")
+	Names := IniCacheGet(Cache, "hotstrings.autocorrection", "brands_consumer")
 	if !(Names is Map) || Names.Count != 3
 		throw Error("The actual declared inline feature record must retain all three source children")
-	_FeatureStateSmokeAssert("_", IniCacheGet(Cache, "hotstrings.autocorrection.names", "time_activation_seconds"),
+	_FeatureStateSmokeAssert("_", IniCacheGet(Cache, "hotstrings.autocorrection.brands_consumer", "time_activation_seconds"),
 		"a declared record is not a flattened child section")
 	Timing := Names["time_activation_seconds"]
 	if !(Timing is Float) || Timing != 0.75

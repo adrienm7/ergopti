@@ -40,7 +40,7 @@ _CTU_Roundtrip(BooleanValue, EnumValue, Duration) {
 		ConfigMigrateBoot(Path)
 		Source := Map("layout", Map("ergopti_base", BooleanValue),
 			"script", Map("alt_gr_is_kana_remap", EnumValue),
-			"hotstrings", Map("french_autocorrection", Map("accents",
+			"hotstrings", Map("french_autocorrection", Map("circumflex",
 				Map("enabled", BooleanValue, "time_activation_seconds", Duration))))
 		Updates := []
 		_CollectFeatureUpdates(Updates, "", Source)
@@ -49,7 +49,7 @@ _CTU_Roundtrip(BooleanValue, EnumValue, Duration) {
 		Target := ManifestBuildFeaturesMap()
 		Target["layout"]["ergopti_base"] := !BooleanValue
 		Target["script"]["alt_gr_is_kana_remap"] := EnumValue is String ? false : "auto"
-		Accents := Target["hotstrings"]["french_autocorrection"]["accents"]
+		Accents := Target["hotstrings"]["french_autocorrection"]["circumflex"]
 		Accents["enabled"] := !BooleanValue
 		Accents["time_activation_seconds"] := 2
 		AssertEqual(4, ApplyConfigToml(Target, Path),

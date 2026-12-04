@@ -219,6 +219,8 @@ dynamic_hotstrings = "DynamicHotstrings"
 french_distancesreduction = "FrenchDistancesReduction"
 french_autocorrection = "FrenchAutocorrection"
 french_magickey = "FrenchMagicKey"
+english_autocorrection = "EnglishAutocorrection"
+english_magickey = "EnglishMagicKey"
 
 # The order is the approved one and every driver builds it from here: the
 # keyboard and trackpad features, then what is about typing (layout,

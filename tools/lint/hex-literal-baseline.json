@@ -2,6 +2,8 @@
 	"static/ergopti_plus/_shared/settings/data/config_schema/examples/hotstrings_config.example.toml": 6,
 	"static/ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml": 1,
 	"static/ergopti_plus/_shared/hotstrings/data/catalogue/defaults.toml": 3,
+	"static/ergopti_plus/_shared/hotstrings/data/catalogue/english/autocorrection.toml": 1,
+	"static/ergopti_plus/_shared/hotstrings/data/catalogue/english/magickey.toml": 1,
 	"static/ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml": 1,
 	"static/ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml": 1,
 	"static/ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml": 1,
