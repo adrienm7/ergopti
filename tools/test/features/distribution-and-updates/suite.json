@@ -730,6 +730,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-app-metadata.cjs"],
 			"repro": "npm run test:app-metadata"
+		},
+		{
+			"id": "shipped-av-surface",
+			"ordinal": 756,
+			"name": "no file the Windows, macOS or Linux packages ship carries an encoded executable, a dropper or loader pattern, or a temp-staged script outside its reasoned allow-list",
+			"cmd": "node",
+			"args": ["tools/test/test-shipped-av-surface.cjs"],
+			"repro": "npm run test:shipped-av-surface"
 		}
 	]
 }

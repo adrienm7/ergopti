@@ -1,0 +1,201 @@
+{
+	"$comment": "Antivirus heuristics surface of every file the Windows bundle, the macOS app and the Linux packages ship (scope shipped) or the repository tracks (scope tracked), checked by tools/ci/shipped-av-surface.cjs in the JS suite. A rule fails on any occurrence outside its allow list; an allow entry names one file, its exact count and why, and must be lowered when the count drops. Patterns are case-insensitive JavaScript regular expressions. ErgoptiPlus.exe's compiled script and resource bundle keep their own ceilings in windows-exe-av-surface.json.",
+	"schema": 1,
+	"rules": [
+		{
+			"id": "embedded_executable",
+			"kind": "embedded",
+			"scope": "tracked",
+			"why": "an executable (PE, ELF, Mach-O) encoded in a text file as base64, hex or a byte array is the dropper shape heuristics flag; ship it as its own binary file",
+			"allow": [
+				{
+					"path": "tools/test/macos_managed_ollama_catalogue_test.py",
+					"count": 2,
+					"reason": "test fixture, never shipped: the first 32 bytes of a Mach-O header (no code) that the managed Ollama catalogue reader must recognise"
+				},
+				{
+					"path": "tools/test/test-windows-updater-original-source.cjs",
+					"count": 1,
+					"reason": "test fixture, never shipped: an inert zero-filled PE header (no code section) the updater source check must recognise inside a synthetic SDK archive"
+				}
+			]
+		},
+		{
+			"id": "script_host_file_type",
+			"kind": "file_type",
+			"scope": "shipped",
+			"extensions": "\\.(vbs|vbe|hta|wsf|wsh|jse|bat|cmd|scr|pif|lnk)$",
+			"why": "Windows Script Host, HTA and batch files are the classic droppers; the drivers use AutoHotkey, PowerShell -File and native helpers instead",
+			"allow": []
+		},
+		{
+			"id": "powershell_encoded_command",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "-EncodedCommand|\\s-e(nc|ncodedcommand)?\\s+[A-Za-z0-9+/=]{24,}",
+			"why": "an encoded PowerShell command hides the script it runs; run a shipped .ps1 with -File",
+			"allow": []
+		},
+		{
+			"id": "powershell_invoke_expression",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "Invoke-Expression|(?<![\\w'-])iex\\s*[($]",
+			"why": "evaluating a string as PowerShell is the second half of download-and-execute",
+			"allow": []
+		},
+		{
+			"id": "powershell_from_base64",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "FromBase64String",
+			"why": "decoding base64 in a script is how a loader unpacks its payload",
+			"allow": [
+				{
+					"path": "static/ergopti_plus/windows/ai/engine/ollama/ollama_managed_files.ps1",
+					"count": 1,
+					"reason": "decodes the prepared.json manifest bytes a cleanup record kept (JSON data, never code); windows-exe-av-surface.json bundle ceiling base64_decode holds it at 1"
+				}
+			]
+		},
+		{
+			"id": "powershell_runtime_csharp",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "Add-Type\\s+[^\\n]*-(TypeDefinition|MemberDefinition|Source)\\b|\\[System\\.Reflection\\.Assembly\\]::Load\\(",
+			"why": "compiling or loading C# at run time from a script is a common in-memory loader technique",
+			"allow": [
+				{
+					"path": "static/ergopti_plus/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
+					"count": 1,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/ai/engine/ollama/ollama_managed_files.ps1",
+					"count": 1,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_diagnostics.ps1",
+					"count": 2,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_native_proxy_ex.ps1",
+					"count": 1,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_network_pac.ps1",
+					"count": 1,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_network_routes.ps1",
+					"count": 1,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_screen_vision_worker.ps1",
+					"count": 2,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_updater_download.ps1",
+					"count": 1,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_windows_proxy_config.ps1",
+					"count": 1,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				},
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_winhttp_transport.ps1",
+					"count": 1,
+					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
+				}
+			]
+		},
+		{
+			"id": "powershell_download",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "DownloadString|DownloadFile|DownloadData|Invoke-WebRequest|Invoke-RestMethod|Start-BitsTransfer|Net\\.WebClient|URLDownloadToFile",
+			"why": "a script that downloads is the first half of download-and-execute",
+			"allow": []
+		},
+		{
+			"id": "powershell_hidden_or_bypass",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "-(WindowStyle|w)\\s+['\"]?Hidden|WindowStyle[\"',\\s=]+Hidden|ExecutionPolicy[\"',\\s]+Bypass|-ep\\s+bypass",
+			"why": "a hidden PowerShell window or an execution policy bypass is how malware launches PowerShell unseen",
+			"allow": [
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_updater_swap.ps1",
+					"count": 1,
+					"reason": "the updater swap restarts ErgoptiPlus.exe (a tray application) with -WindowStyle Hidden after a recovery; maintainer decision to drop it, windows-exe-av-surface.json bundle ceiling hidden_window_style holds it at 1"
+				}
+			]
+		},
+		{
+			"id": "amsi_tampering",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "AmsiUtils|amsiInitFailed|AmsiScanBuffer|amsi\\.dll",
+			"why": "touching the Antimalware Scan Interface reads as an attempt to blind the scanner",
+			"allow": []
+		},
+		{
+			"id": "script_host_object",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "WScript\\.Shell|Shell\\.Application|ActiveXObject|CreateObject\\(\\s*[\"']WScript|Scripting\\.FileSystemObject",
+			"why": "Windows Script Host and ActiveX objects launched from script are dropper building blocks",
+			"allow": [
+				{
+					"path": "static/ergopti_plus/windows/vendor/ergopti_uninstall.ps1",
+					"count": 1,
+					"reason": "the uninstaller reads (never saves) the Startup shortcut through WScript.Shell CreateShortcut to remove only the one that targets ErgoptiPlus.exe"
+				},
+				{
+					"path": "static/ergopti_plus/windows/platform/system/control.ahk",
+					"count": 1,
+					"reason": "the gestures read the selection of the active Explorer window through Shell.Application (window automation, no script is launched)"
+				}
+			]
+		},
+		{
+			"id": "eval_of_decoded_text",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "(eval|new\\s+Function|setTimeout|document\\.write)\\s*\\(\\s*(atob|unescape|decodeURIComponent|String\\.fromCharCode|Buffer\\.from|escape)\\s*\\(",
+			"why": "evaluating decoded text is the signature of an obfuscated script loader",
+			"allow": []
+		},
+		{
+			"id": "char_code_obfuscation",
+			"kind": "pattern",
+			"scope": "shipped",
+			"pattern": "fromCharCode\\(\\s*(\\d+\\s*,\\s*){24,}|(\\\\x[0-9a-f]{2}){48,}|(\\\\u00[0-9a-f]{2}){48,}",
+			"why": "long character-code or escape sequences are how obfuscated scripts hide their text",
+			"allow": []
+		},
+		{
+			"id": "temp_staged_executable",
+			"kind": "temp_staging",
+			"scope": "shipped",
+			"temp": "A_Temp|%TEMP%|%TMP%|\\$env:TEMP|\\$env:TMP|GetTempPath|os\\.tmpdir|tempfile\\.|TMPDIR|/tmp/",
+			"executable": "\\.(exe|dll|scr|ps1|bat|cmd|vbs|hta|js|msi)\\b",
+			"why": "writing an executable or a script to a temporary folder and running it is the dropper pattern; run shipped files in place",
+			"allow": [
+				{
+					"path": "static/ergopti_plus/windows/core/lifecycle/engine/shutdown/uninstall.ahk",
+					"count": 1,
+					"reason": "the uninstaller copies the shipped ergopti_uninstall.ps1 to a nonce-named %TEMP% file so it can delete the install folder it runs from; maintainer decision to run it in place (PowerShell reads -File before running)"
+				}
+			]
+		}
+	]
+}
