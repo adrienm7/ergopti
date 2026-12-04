@@ -541,13 +541,18 @@ Test("key combinations: the first key's own tap is cancelled, once (key-combinat
 ; ====================================
 
 _KCT_SlotsAreWrittenToTheConfiguration() {
-	global ConfigurationFile
+	global ConfigurationFile, KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys
+	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
 	SavedConfigurationFile := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	SavedSlots := [KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys,
+		KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts]
 	Fixture := _ScopeOwnerFixture()
 	; The real picker writes the selected configuration, not a generic data file.
 	ConfigurationFile := Fixture.path
+	; Each slot is applied live: the "reload" seam is the tray rebuild now.
 	Reloads := []
-	ReloadFn := () => (Reloads.Push("reload"), true)
+	ReloadFn := () => (Reloads.Push("rebuild"), 1)
+	DriverReloadsBefore := _MLA_ReloadCount()
 	Section() {
 		Parsed := TOML_ParseFreshFile(Fixture.path)
 		return Parsed.Has("shortcuts.key_combination_holds") ? Parsed["shortcuts.key_combination_holds"] : Map()
@@ -555,13 +560,16 @@ _KCT_SlotsAreWrittenToTheConfiguration() {
 	try {
 		AssertTrue(SetKeyCombinationHold("left_alt_then_caps_lock", "ctrl+shift", Fixture.path, ReloadFn))
 		AssertEqual("ctrl+shift", Section().Get("left_alt_then_caps_lock", ""), "the hold slot is written")
-		AssertEqual(1, Reloads.Length, "the driver reloads so the pair hotkeys read it")
+		AssertEqual(1, Reloads.Length, "the tray is rebuilt once")
+		AssertEqual("ctrl+shift", KeyCombinationHoldOf("left_alt_then_caps_lock"), "the pair hotkeys read the hold at once")
+		AssertTrue(_KeyCombinationFirstKeys.Has("caps_lock"), "the second key is taken by the pair at once")
 		AssertTrue(SetKeyCombinationHold("left_alt_then_caps_lock", "none", Fixture.path, ReloadFn))
 		AssertFalse(Section().Has("left_alt_then_caps_lock"), "an empty hold slot leaves no key")
+		AssertEqual("none", KeyCombinationHoldOf("left_alt_then_caps_lock"), "the emptied hold is live")
 		AssertThrows(() => SetKeyCombinationHold("left_alt_then_caps_lock", "hyper", Fixture.path, ReloadFn),
 			"a hold the picker does not offer is refused")
 		; The hold slot's shared picker (2026-10-22): its pick is written while
-		; the picker is open, and the reload waits for the picker to close.
+		; the picker is open, and the tray rebuild waits for the picker to close.
 		Opened := []
 		Capture(Title, Current, OnConfirm, ShowNative, BindingId, Slot) {
 			Opened.Push({ OnConfirm: OnConfirm, Slot: Slot })
@@ -572,9 +580,10 @@ _KCT_SlotsAreWrittenToTheConfiguration() {
 		AssertFalse(Section().Has("left_alt_then_caps_lock"), "and writes nothing")
 		AssertEqual(1, Opened[1].OnConfirm.Call("nav"), "the navigation layer is a holdable pick")
 		AssertEqual("nav", Section().Get("left_alt_then_caps_lock", ""), "the picked hold is written")
-		AssertEqual(2, Reloads.Length, "the pick itself does not reload")
+		AssertEqual(2, Reloads.Length, "the pick itself does not rebuild the tray")
+		AssertEqual("nav", KeyCombinationHoldOf("left_alt_then_caps_lock"), "the picked hold is live at once")
 		Opened[1].Slot["after_close"].Call("nav")
-		AssertEqual(3, Reloads.Length, "the driver reloads once the picker has closed")
+		AssertEqual(3, Reloads.Length, "the tray is rebuilt once the picker has closed")
 		AssertEqual(1, Opened[1].OnConfirm.Call("none"), "the none row empties the slot")
 		AssertFalse(Section().Has("left_alt_then_caps_lock"))
 		AssertThrows(() => SetKeyCombinationHold("left_alt_then_left_alt", "ctrl", Fixture.path, ReloadFn),
@@ -587,16 +596,22 @@ _KCT_SlotsAreWrittenToTheConfiguration() {
 		AssertFalse(Taps.Has("space_then_enter"), "the clear row empties the tap slot")
 		AssertEqual("caps_lock", Taps.Get("left_alt_then_caps_lock", ""), "and leaves the other pairs")
 		AssertFalse(Section().Has("space_then_enter"), "the clear row empties the hold slot")
+		AssertEqual("none", KeyCombinationHoldOf("space_then_enter"), "the cleared pair is live at once")
 		AssertTrue(ClearKeyCombination("left_alt_then_caps_lock", Fixture.path, ReloadFn))
 		Parsed := TOML_ParseFreshFile(Fixture.path)
 		Taps := Parsed.Has("shortcuts.key_combination_taps") ? Parsed["shortcuts.key_combination_taps"] : Map()
 		AssertFalse(Taps.Has("left_alt_then_caps_lock"), "a declared pair goes back to its empty default")
+		AssertEqual("none", KeyCombinationTapOf("left_alt_then_caps_lock"), "and its tap is gone at once")
+		AssertEqual(DriverReloadsBefore, _MLA_ReloadCount(), "no pair slot change reloads the driver")
 	} finally {
+		KeyCombinationTaps := SavedSlots[1], KeyCombinationHolds := SavedSlots[2], _KeyCombinationFirstKeys := SavedSlots[3]
+		KeyCombinationChords := SavedSlots[4], KeyCombinationChordConfig := SavedSlots[5]
+		_KeyCombinationChordPolicy := SavedSlots[6], _KeyCombinationChordFirsts := SavedSlots[7]
 		ConfigurationFile := IsSet(SavedConfigurationFile) ? SavedConfigurationFile : unset
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
-Test("key combinations: the slots are written to config.toml and reload the driver (key-combinations-2026-10-01)",
+Test("key combinations: the slots are written to config.toml and applied live (key-combinations-2026-10-01)",
 	_KCT_SlotsAreWrittenToTheConfiguration)
 
 _KCT_ScopeRemovesUndeclaredSlots() {
