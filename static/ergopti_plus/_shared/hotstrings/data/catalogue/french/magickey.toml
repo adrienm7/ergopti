@@ -105,6 +105,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "conds★" = { output = "conditions", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cond★" = { output = "condition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "conso★" = { output = "consommation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"conv★" = { output = "conversation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "couv★" = { output = "couverture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cpd★" = { output = "cependant", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cq★" = { output = "ce que", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -148,6 +149,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "ém★" = { output = "écris-moi", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "enc★" = { output = "encore", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "enft★" = { output = "en fait", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"enregi★" = { output = "enregistrement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ens★" = { output = "ensemble", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "env★" = { output = "environ", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "eo★" = { output = "en outre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -162,6 +164,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "exo★" = { output = "exercice", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "expo★" = { output = "exposition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "exp★" = { output = "expérience", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"extra★" = { output = "extraordinaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ex★" = { output = "exemple", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "e★" = { output = "est", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "é★" = { output = "écart", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -365,6 +368,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "uniq★" = { output = "uniquement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vav★" = { output = "vis-à-vis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vocab★" = { output = "vocabulaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"voit★" = { output = "voiture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vrmt★" = { output = "vraiment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vrm★" = { output = "vraiment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vs★" = { output = "vous êtes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -423,6 +427,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "llm★" = { output = "large language model", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "maths★" = { output = "mathématiques", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "math★" = { output = "mathématique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mep★" = { output = "mise en production", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "mle★" = { output = "machine learning engineer", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ml★" = { output = "machine learning", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "nav★" = { output = "navigation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -433,6 +438,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "prg★" = { output = "programme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "proba★" = { output = "probabilité", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prog★" = { output = "programme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rag★" = { output = "RAG", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rep★" = { output = "répertoire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rép★" = { output = "répertoire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "stat★" = { output = "statistique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -441,6 +447,8 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "sync★" = { output = "synchronisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "théo★" = { output = "théorie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "thm★" = { output = "théorème", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tnr★" = { output = "test de non-régression", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tu★" = { output = "test unitaire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "var★" = { output = "variable", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 
 
@@ -465,6 +473,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "certif★" = { output = "certification", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chgt★" = { output = "changement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chg★" = { output = "charge", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"comm★" = { output = "communication", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "contrib★" = { output = "contribution", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cr★" = { output = "compte-rendu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dep★" = { output = "département", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -493,6 +502,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "obj★" = { output = "objectif", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "odj★" = { output = "ordre du jour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "opé★" = { output = "opération", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"opti★" = { output = "optimise", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "orga★" = { output = "organisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "org★" = { output = "organisation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "perf★" = { output = "performance", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -520,9 +530,12 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "rh★" = { output = "ressources humaines", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "segm★" = { output = "segment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "seg★" = { output = "segment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"simu★" = { output = "simulation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "strat★" = { output = "stratégique", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "surv★" = { output = "survenance", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"synth★" = { output = "synthèse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ta dispo★" = { output = "ta disposition", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"transfo★" = { output = "transformation", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "trav★" = { output = "travail", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tra★" = { output = "travail", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ttm★" = { output = "time to market", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }

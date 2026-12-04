@@ -79,6 +79,7 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "aws" = { output = "AWS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "caas" = { output = "CaaS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "captcha" = { output = "CAPTCHA", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"cdn" = { output = "CDN", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "cli" = { output = "CLI", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "cpu" = { output = "CPU", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "csp" = { output = "CSP", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
@@ -107,6 +108,7 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "ram" = { output = "RAM", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "saas" = { output = "SaaS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "slm" = { output = "SLM", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"slms" = { output = "SLMs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "sql" = { output = "SQL", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "ssd" = { output = "SSD", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "ssh" = { output = "SSH", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
@@ -133,6 +135,7 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "avec office" = { output = "avec Office", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "avec teams" = { output = "avec Teams", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "avec word" = { output = "avec Word", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"capgemini" = { output = "CapGemini", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "chatgpt" = { output = "ChatGPT", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "dans excel" = { output = "dans Excel", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "dans office" = { output = "dans Office", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -159,6 +162,7 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "firefox" = { output = "Firefox", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "google" = { output = "Google", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "instagram" = { output = "Instagram", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"lancome" = { output = "Lancôme", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "le excel" = { output = "le Excel", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "le office" = { output = "le Office", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "le teams" = { output = "le Teams", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -188,6 +192,7 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "ton office" = { output = "ton Office", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ton teams" = { output = "ton Teams", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ton word" = { output = "ton Word", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"wifi" = { output = "WiFi", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "wikipedia" = { output = "Wikipedia", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "wikipédia" = { output = "Wikipédia", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "youtube" = { output = "YouTube", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
@@ -205,16 +210,22 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 [[brands_dev]]
 "autohotkey" = { output = "AutoHotkey", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "azure devops" = { output = "Azure DevOps", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"azure ml" = { output = "Azure ML", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"azureml" = { output = "Azure ML", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "databricks" = { output = "Databricks", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "docker" = { output = "Docker", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "dynatrace" = { output = "Dynatrace", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "github" = { output = "GitHub", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "hammerspoon" = { output = "Hammerspoon", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "intellij" = { output = "IntelliJ", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"langchain" = { output = "LangChain", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"langgraph" = { output = "LangGraph", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"langraph" = { output = "LangGraph", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "mlflow" = { output = "MLflow", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "openai" = { output = "OpenAI", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "openshift" = { output = "OpenShift", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "opentelemetry" = { output = "OpenTelemetry", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"salesforce" = { output = "Salesforce", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "vscode" = { output = "VSCode", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 
 
@@ -269,6 +280,13 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 
 [[media]]
 "bbc" = { output = "BBC", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"bfmtv" = { output = "BFMTV", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"bmftv" = { output = "BFMTV", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"cnews" = { output = "CNews", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"lci" = { output = "LCI", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"le parisien" = { output = "Le Parisien", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"rmc" = { output = "RMC", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"tf1" = { output = "TF1", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 
 
 

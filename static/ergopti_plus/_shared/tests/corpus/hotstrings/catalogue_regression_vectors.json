@@ -75,6 +75,34 @@
 			"expected": "theatrical "
 		},
 		{ "id": "theatral-takes-its-accents", "typed": "theatral ", "expected": "théâtral " },
-		{ "id": "openai-takes-its-casing", "typed": "openai ", "expected": "OpenAI " }
+		{ "id": "openai-takes-its-casing", "typed": "openai ", "expected": "OpenAI " },
+		{ "id": "humanoide-takes-its-diaeresis", "typed": "humanoide ", "expected": "humanoïde " },
+		{ "id": "surete-takes-its-circumflex", "typed": "surete ", "expected": "sûreté " },
+		{ "id": "contrecoeur-takes-its-ligature", "typed": "contrecoeur ", "expected": "contrecœur " },
+		{ "id": "haiti-takes-its-diaeresis", "typed": "haiti ", "expected": "Haïti " },
+		{
+			"id": "imperative-takes-its-hyphen",
+			"typed": "donnemoi taistoi ",
+			"expected": "donne-moi tais-toi ",
+			"sections": ["french_autocorrection.imperative_hyphen"]
+		},
+		{
+			"id": "emoi-keeps-its-spelling",
+			"typed": "émoi ",
+			"expected": "émoi ",
+			"sections": ["french_autocorrection.imperative_hyphen"]
+		},
+		{
+			"id": "tnr-expands-on-the-magic-key",
+			"typed": "tnr★",
+			"expected": "test de non-régression",
+			"sections": ["french_magickey.abbreviations_tech"]
+		},
+		{
+			"id": "bfmtv-takes-its-casing",
+			"typed": "bfmtv ",
+			"expected": "BFMTV ",
+			"sections": ["autocorrection.media"]
+		}
 	]
 }

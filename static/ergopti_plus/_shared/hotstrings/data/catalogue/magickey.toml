@@ -41,6 +41,7 @@ text_expansion_symbols_typst = { fr = "Expansion de texte Symboles Typst : $eq.n
 
 [[text_expansion_brands]]
 "ahk★" = { output = "AutoHotkey", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"aml★" = { output = "Azure ML", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "fb★" = { output = "Facebook", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "ff★" = { output = "Firefox", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "gg★" = { output = "Google", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
@@ -70,6 +71,7 @@ text_expansion_symbols_typst = { fr = "Expansion de texte Symboles Typst : $eq.n
 [[text_expansion_git]]
 "feat★" = { output = "feature", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fea★" = { output = "feature", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"gpo★" = { output = "git push origin", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "md★" = { output = "markdown", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pr★" = { output = "pull request", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "py★" = { output = "python", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
