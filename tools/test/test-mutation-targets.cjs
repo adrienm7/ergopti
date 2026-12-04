@@ -67,6 +67,10 @@
  *    it also proves every target the config mutates is one it exercises, that no
  *    target is listed twice or negated by accident, and that a surviving mutant
  *    always breaks the run.
+ * 19. Shortcut typing: pins the engine's case rules, its registration variants,
+ *    the end-character and cascade selection, the planner's saving and its
+ *    refusal to type a replacement it cannot prove, so the stream a Studio page
+ *    and the worker both run always gives the clean text back.
  * ==============================================================================
  */
 
@@ -79,8 +83,8 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-// Every source this harness exercises, so section 22 can prove each target the
-// Stryker config mutates is one that is actually run from here.
+// Every source this harness exercises, so the Stryker configuration suite can
+// prove each target the config mutates is one that is actually run from here.
 const LOADED_SOURCES = new Set();
 
 /**
@@ -5662,11 +5666,1137 @@ suite('25/ Value Check (canonical)', () => {
 
 // ====================================
 // ====================================
-// ======= 26/ Stryker Configuration =======
+// ======= 26/ Shortcut Typing (clean text to keys) =======
+// ============================================
+// ============================================
+
+suite('26/ Shortcut Typing (clean text to keys)', () => {
+	const typing = load_commonjs_module(
+		sharedRel('ui/layout_analysis/shortcut_typing/shortcut_typing.js')
+	);
+	const NBSP = '\u00a0';
+	const NNBSP = '\u202f';
+	const TIERS = { common: 10, package: 20, personal: 30 };
+	const WORDS = [{ chars: [' '], consume: false }];
+	const word = typing.FLAGS.word;
+	const auto = typing.FLAGS.auto;
+	const cased = typing.FLAGS.caseSensitive;
+	const strict = typing.FLAGS.strict;
+	const final = typing.FLAGS.final;
+
+	/** One catalogue section, its entries in the codegen's tuple shape. */
+	function section(id, priority, entries) {
+		return { id, priority, entries };
+	}
+
+	/** The mappings of one section's entries, through the catalogue reader. */
+	function mappingsOf(entries, options) {
+		const own = options || {};
+		const priority = 'sectionPriority' in own ? own.sectionPriority : 10;
+		return typing.catalogueMappings({ sections: [section('test.section', priority, entries)] }, [
+			'test.section'
+		]);
+	}
+
+	/** A registry of these entries, with its own end characters and cascade bound. */
+	function build(entries, options) {
+		const own = options || {};
+		return typing.compile(mappingsOf(entries, own), {
+			terminators: own.terminators || WORDS,
+			cascadeMaxArrows: 'cascadeMaxArrows' in own ? own.cascadeMaxArrows : 1
+		});
+	}
+
+	/** The triggers a registry registered, in registration order. */
+	function triggers(registry) {
+		return registry.variants.map((variant) => variant.trigger);
+	}
+
+	/** Asserts a refusal's code and its whole sentence. */
+	function refuses(fn, code, message) {
+		assert.throws(fn, (error) => {
+			assert.equal(error.code, code);
+			assert.equal(error.message, `shortcut_typing: ${code}: ${message}`);
+			return true;
+		});
+	}
+
+	test('publishes the engine constants and its one refusal type', () => {
+		assert.equal(typing.MARKER, '★');
+		assert.deepEqual(typing.FLAGS, { word: 1, auto: 2, caseSensitive: 4, strict: 8, final: 16 });
+		assert.equal(typing.CASCADE_MIN_ARROWS, 1);
+		assert.equal(typing.CASCADE_MAX_ARROWS, 10);
+		assert.equal(typing.PERSONAL_SOURCE, 'personal');
+		const error = new typing.ShortcutTypingError('some_code', 'some detail');
+		assert.equal(error instanceof Error, true);
+		assert.equal(error.code, 'some_code');
+		assert.equal(error.message, 'shortcut_typing: some_code: some detail');
+	});
+
+	test('counts a word character the way the engine does', () => {
+		for (const c of ['a', 'Z', '0', '_', '@', 'é', 'É', '★', '’', 'œ'])
+			assert.equal(typing.isWordChar(c), true, c);
+		for (const c of [' ', '-', '.', ',', '!', '?', '\n', '\t'])
+			assert.equal(typing.isWordChar(c), false, JSON.stringify(c));
+		// Every non-ASCII code point counts, the no-break space included.
+		assert.equal(typing.isWordChar('\u00a0'), true);
+		// DEL is ASCII and is not a word character; a longer string is not one.
+		assert.equal(typing.isWordChar('\u007f'), false);
+		assert.equal(typing.isWordChar('ab'), false);
+		assert.equal(typing.isWordChar('a-'), false);
+		assert.equal(typing.isWordChar(''), false);
+		assert.equal(typing.isWordChar(undefined), false);
+	});
+
+	test('reads a section in catalogue order with its flags, priority and own priority', () => {
+		const sections = [
+			section('a.one', 10, [
+				['t1', 'o1', 0],
+				['t2', 'o2', word | auto | cased | strict | final],
+				['t3', 'o3', 0, 7],
+				['t4', 'o4', 0, '7']
+			]),
+			section('a.two', 20, [['t5', 'o5', 0]])
+		];
+		const mappings = typing.catalogueMappings({ sections }, ['a.two', 'a.one']);
+		// The catalogue's order, not the enabled list's, decides what is read first;
+		// a section the user did not enable contributes nothing.
+		assert.deepEqual(
+			mappings.map((m) => m.trigger),
+			['t1', 't2', 't3', 't4', 't5']
+		);
+		assert.deepEqual(mappings[0], {
+			trigger: 't1',
+			output: 'o1',
+			priority: 10,
+			is_word: false,
+			auto_expand: false,
+			is_case_sensitive: false,
+			is_case_sensitive_strict: false,
+			final_result: false,
+			source: 'a.one'
+		});
+		assert.equal(mappings[1].is_word, true);
+		assert.equal(mappings[1].auto_expand, true);
+		assert.equal(mappings[1].is_case_sensitive, true);
+		assert.equal(mappings[1].is_case_sensitive_strict, true);
+		assert.equal(mappings[1].final_result, true);
+		// One bit at a time: a flag is on only for its own bit.
+		for (const [bit, field] of [
+			[word, 'is_word'],
+			[auto, 'auto_expand'],
+			[cased, 'is_case_sensitive'],
+			[strict, 'is_case_sensitive_strict'],
+			[final, 'final_result']
+		]) {
+			const [only] = typing.catalogueMappings(
+				{ sections: [section('a.one', 10, [['t', 'o', bit]])] },
+				['a.one']
+			);
+			for (const [otherBit, otherField] of [
+				[word, 'is_word'],
+				[auto, 'auto_expand'],
+				[cased, 'is_case_sensitive'],
+				[strict, 'is_case_sensitive_strict'],
+				[final, 'final_result']
+			])
+				assert.equal(only[otherField], otherBit === bit, `${field} ${otherField}`);
+		}
+		// A hotstring's own priority wins; anything but a number falls back to
+		// the section's priority.
+		assert.equal(mappings[2].priority, 7);
+		assert.equal(mappings[3].priority, 10);
+		assert.equal(mappings[4].priority, 20);
+		assert.equal(mappings[4].source, 'a.two');
+		assert.deepEqual(typing.catalogueMappings({ sections }, []), []);
+	});
+
+	test('refuses a malformed mapping, naming its source', () => {
+		const one = (entries, options) => () => mappingsOf(entries, options);
+		for (const trigger of [undefined, null, 7, ''])
+			refuses(
+				one([[trigger, 'o', 0]]),
+				'trigger_invalid',
+				'test.section has a hotstring without trigger'
+			);
+		for (const output of [undefined, null, 7, ''])
+			refuses(one([['t', output, 0]]), 'output_invalid', 'test.section t has no output');
+		for (const own of [Number.NaN, Number.POSITIVE_INFINITY])
+			refuses(one([['t', 'o', 0, own]]), 'priority_invalid', 'test.section t has no priority');
+		for (const priority of [Number.NaN, undefined, '7'])
+			refuses(
+				one([['t', 'o', 0]], { sectionPriority: priority }),
+				'priority_invalid',
+				'test.section t has no priority'
+			);
+		refuses(
+			() => typing.catalogueMappings({ sections: [section('a.one', 10, [])] }, ['a.two']),
+			'section_unknown',
+			'no section a.two'
+		);
+	});
+
+	test('reads the personal hotstrings through their tiers', () => {
+		const [first, second] = typing.personalMappings(
+			[
+				{ trigger: 'x', output: 'y' },
+				{ trigger: 'z', output: 'w', priority: 3, is_word: true }
+			],
+			TIERS
+		);
+		assert.equal(first.priority, TIERS.personal);
+		assert.equal(first.source, typing.PERSONAL_SOURCE);
+		assert.equal(first.is_word, false);
+		assert.equal(second.priority, 3);
+		assert.equal(second.is_word, true);
+		for (const list of [undefined, null, 'x', {}])
+			refuses(
+				() => typing.personalMappings(list, TIERS),
+				'personal_invalid',
+				'personal hotstrings must be a list'
+			);
+		for (const tiers of [undefined, null, {}, { personal: '30' }])
+			refuses(
+				() => typing.personalMappings([], tiers),
+				'tiers_missing',
+				'personalMappings needs the priority tiers'
+			);
+	});
+
+	test('refuses a compile without end characters or with an out-of-range cascade bound', () => {
+		for (const options of [undefined, null, {}, { terminators: ' ' }])
+			refuses(
+				() => typing.compile([], options),
+				'terminators_missing',
+				'compile needs the end characters'
+			);
+		for (const arrows of [0, 11, 2.5, undefined, '3', Number.NaN])
+			refuses(
+				() => typing.compile([], { terminators: [], cascadeMaxArrows: arrows }),
+				'cascade_invalid',
+				'cascadeMaxArrows must be a whole number from 1 to 10'
+			);
+		// Both bounds are accepted.
+		assert.equal(typing.compile([], { terminators: [], cascadeMaxArrows: 1 }).maxArrows, 1);
+		assert.equal(typing.compile([], { terminators: [], cascadeMaxArrows: 10 }).maxArrows, 10);
+	});
+
+	test('splits the end characters by the slots that swallow them', () => {
+		const reg = build([], {
+			terminators: [
+				{ chars: [' ', ','], consume: false },
+				{ chars: ['★', ':', ';'], consume: true }
+			]
+		});
+		assert.deepEqual([...reg.endChars], [' ', ',']);
+		assert.deepEqual([...reg.consumed], ['★', ':', ';']);
+		assert.equal(reg.consumeChar, '★');
+		// The magic key is preferred; the first swallowed character otherwise.
+		const first = build([], {
+			terminators: [
+				{ chars: ['★'], consume: false },
+				{ chars: ['!', '?'], consume: true }
+			]
+		});
+		assert.equal(first.consumeChar, '!');
+		// Nothing swallowed means no character can complete a trigger on its own.
+		assert.equal(build([]).consumeChar, null);
+	});
+
+	test('registers a cased trigger with its small, Title and capital forms', () => {
+		const reg = build([['mais', 'maison', word | auto]]);
+		assert.deepEqual(triggers(reg), ['mais', 'Mais', 'MAIS']);
+		assert.deepEqual(
+			reg.variants.map((variant) => variant.output),
+			['maison', 'Maison', 'MAISON']
+		);
+		reg.variants.forEach((variant, index) => {
+			assert.equal(variant.mode, 'exact');
+			assert.equal(variant.tfold, null);
+			assert.equal(variant.word, true);
+			assert.equal(variant.auto, true);
+			assert.equal(variant.final, false);
+			assert.equal(variant.priority, 10);
+			assert.equal(variant.source, 'test.section');
+			assert.equal(variant.base, 'mais');
+			assert.equal(variant.composed, false);
+			assert.equal(variant.seq, index);
+			assert.deepEqual(variant.tcps, Array.from(variant.trigger));
+			assert.deepEqual(variant.ocps, Array.from(variant.output));
+		});
+	});
+
+	test('keeps a code point whose capital or small letter needs two code points', () => {
+		// « ß » uppercases to « SS » and « İ » lowercases to two code points: each
+		// stays itself, so no unexplained variant appears.
+		const sharp = build([['ß', 'x', auto]]);
+		assert.deepEqual(triggers(sharp), ['ß']);
+		assert.equal(typing.expand('SS', sharp), 'SS');
+		// An upper form that already is the Title form is not registered twice.
+		assert.deepEqual(triggers(build([['a', 'x', auto]])), ['a', 'A']);
+		const dotted = build([['İ', 'x']]);
+		assert.deepEqual(triggers(dotted), ['İ']);
+	});
+
+	test('expands the Ergopti sign level of a capital trigger', () => {
+		const reg = build([["l'a", 'oui', auto]]);
+		assert.deepEqual(triggers(reg), ["l'a", "L'a", 'L' + NNBSP + '?A', 'L' + NBSP + '?A']);
+		assert.equal(typing.expand('L' + NNBSP + '?A', reg), 'OUI');
+		assert.equal(typing.expand('L' + NBSP + '?A', reg), 'OUI');
+		assert.equal(typing.expand("L'a", reg), 'Oui');
+	});
+
+	test('registers a case-sensitive trigger once, folded, its output as written', () => {
+		const reg = build([['Ab', 'Où', cased | auto]]);
+		assert.equal(reg.variants.length, 1);
+		const [variant] = reg.variants;
+		assert.equal(variant.trigger, 'Ab');
+		assert.equal(variant.mode, 'fold');
+		assert.deepEqual(variant.tfold, ['a', 'b']);
+		assert.equal(variant.output, 'Où');
+		assert.equal(typing.expand('ab', reg), 'Où');
+		assert.equal(typing.expand('AB', reg), 'Où');
+	});
+
+	test('registers a strict trigger for exactly the case written', () => {
+		const reg = build([['Ab', 'x', strict | auto]]);
+		assert.equal(reg.variants.length, 1);
+		assert.equal(reg.variants[0].mode, 'exact');
+		assert.equal(typing.expand('Ab', reg), 'x');
+		assert.equal(typing.expand('ab', reg), 'ab');
+	});
+
+	test('adds the no-break space spellings only for an inner space', () => {
+		assert.deepEqual(triggers(build([['a b', 'x', strict]])), [
+			'a b',
+			'a' + NBSP + 'b',
+			'a' + NNBSP + 'b'
+		]);
+		// A trigger that already starts with a space keeps its one spelling.
+		assert.deepEqual(triggers(build([[' b', 'x', strict]])), [' b']);
+		assert.deepEqual(triggers(build([['' + NBSP + ' b', 'x', strict]])), [NBSP + ' b']);
+		assert.deepEqual(triggers(build([['' + NNBSP + ' b', 'x', strict]])), [NNBSP + ' b']);
+	});
+
+	test('leaves out a hotstring that presses a key, and counts it', () => {
+		const reg = build([
+			['{', 'a{Enter}', strict],
+			['}', 'a}', strict],
+			['n', 'a\nb', strict],
+			['t', 'a\tb', strict],
+			['r', 'a\rb', strict],
+			['ok', 'fine', strict]
+		]);
+		assert.deepEqual(triggers(reg), ['ok']);
+		assert.equal(reg.skipped.length, 5);
+		assert.deepEqual(
+			reg.skipped.map((m) => m.trigger),
+			['{', '}', 'n', 't', 'r']
+		);
+		assert.equal(reg.skipped[0].source, 'test.section');
+		assert.equal(typing.toTyped('fine', reg).report.skipped, 5);
+	});
+
+	test('orders a tail bucket longest trigger first, then priority, then registration', () => {
+		const reg = build([
+			['ab', 'one', strict],
+			['bb', 'two', strict, 5],
+			['b', 'three', strict],
+			['cb', 'four', strict]
+		]);
+		assert.deepEqual(
+			reg.byTail.get('b').map((v) => `${v.trigger}:${v.priority}`),
+			['ab:10', 'cb:10', 'bb:5', 'b:10']
+		);
+		// The inverse bucket keeps the longest output first, then the priority.
+		const inverse = build([
+			['ab', 'xx', strict],
+			['bb', 'xx', strict, 5],
+			['cb', 'xx', strict, 20]
+		]);
+		assert.deepEqual(
+			inverse.byOutput.get('xx').map((v) => `${v.trigger}:${v.priority}`),
+			['cb:20', 'ab:10', 'bb:5']
+		);
+	});
+
+	test('types the trigger an auto hotstring waits for, at a word boundary', () => {
+		const reg = build([['btw', 'by the way', word | auto]]);
+		assert.equal(typing.expand('btw', reg), 'by the way');
+		assert.equal(typing.expand('a btw', reg), 'a by the way');
+		assert.equal(typing.expand('abtw', reg), 'abtw');
+		assert.equal(typing.expand('btw!', reg), 'by the way!');
+		// Without the word flag the trigger fires after a letter too.
+		assert.equal(typing.expand('abtw', build([['btw', 'by the way', auto]])), 'aby the way');
+	});
+
+	test('fires an end-character hotstring on the character that ends it', () => {
+		const reg = build([['mais', 'maison']]);
+		assert.equal(typing.expand('mais ', reg), 'maison ');
+		assert.equal(typing.expand('mais', reg), 'mais');
+		// A character the slots do not name is kept and fires nothing.
+		assert.equal(typing.expand('mais.', reg), 'mais.');
+	});
+
+	test('swallows the end character the slot owns', () => {
+		const dot = build([['cli', 'client']], { terminators: [{ chars: ['.'], consume: true }] });
+		assert.equal(typing.expand('cli.', dot), 'client');
+		const magic = build([['cli', 'client']], { terminators: [{ chars: ['★'], consume: true }] });
+		assert.equal(typing.expand('cli★', magic), 'client');
+		// A consumed slot that is not the magic key still completes the trigger.
+		const bang = build([['cli', 'client']], {
+			terminators: [
+				{ chars: ['★'], consume: false },
+				{ chars: ['!'], consume: true }
+			]
+		});
+		assert.equal(typing.expand('cli!', bang), 'client');
+	});
+
+	test('drops the French no-break space before a colon or a semicolon', () => {
+		const reg = build([['oui', 'absolument']], {
+			terminators: [{ chars: [':', ';'], consume: false }]
+		});
+		assert.equal(typing.expand('oui' + NBSP + ':', reg), 'absolument:');
+		assert.equal(typing.expand('oui' + NNBSP + ';', reg), 'absolument;');
+		assert.equal(typing.expand('oui:', reg), 'absolument:');
+		// Without a trigger the no-break space stays where it was typed.
+		assert.equal(typing.expand('non' + NBSP + ':', reg), 'non' + NBSP + ':');
+	});
+
+	test('takes the strictly longer trigger of the two paths', () => {
+		// The auto entry fires on the last letter, the end entry on the space: the
+		// longer trigger wins when both can fire on the same keystroke.
+		const longer = build(
+			[
+				['z ', 'AUTO', auto],
+				['qwz', 'END', strict]
+			],
+			{ terminators: [{ chars: [' '], consume: false }] }
+		);
+		assert.equal(typing.expand('qwz ', longer), 'END ');
+		const equal = build(
+			[
+				['z ', 'AUTO', auto],
+				['wz', 'END', strict]
+			],
+			{ terminators: [{ chars: [' '], consume: false }] }
+		);
+		// The auto entry erases only its own trigger, space included.
+		assert.equal(typing.expand('wz ', equal), 'wAUTO');
+	});
+
+	test('holds an immediate trigger back for a final end entry of higher priority', () => {
+		const held = build([
+			['ab', 'AUTO', auto],
+			['ab', 'END', final, 20]
+		]);
+		assert.equal(typing.expand('ab', held), 'ab');
+		assert.equal(typing.expand('ab ', held), 'END ');
+		// A final entry of the same or a lower priority does not hold it back.
+		assert.equal(
+			typing.expand(
+				'ab',
+				build([
+					['ab', 'AUTO', auto],
+					['ab', 'END', final]
+				])
+			),
+			'AUTO'
+		);
+		assert.equal(
+			typing.expand(
+				'ab',
+				build([
+					['ab', 'AUTO', auto],
+					['ab', 'END', final, 5]
+				])
+			),
+			'AUTO'
+		);
+	});
+
+	test('claims the text after a final entry that changed nothing', () => {
+		const reg = build([
+			['aa', 'aa', auto | final],
+			['aa', 'END', strict]
+		]);
+		// The final entry fires with no edit, so the end entry below it never does.
+		assert.equal(typing.expand('aa ', reg), 'aa ');
+		assert.equal(typing.expand('aa', reg), 'aa');
+	});
+
+	test('undoes an expansion with one Backspace, and refuses a bare undo', () => {
+		const reg = build([['btw', 'by the way', word | auto]]);
+		assert.equal(typing.expand('btw', reg, [2]), 'btw');
+		assert.equal(typing.expand('a btw', reg, [4]), 'a btw');
+		assert.equal(typing.expand('btw btw', reg, [2]), 'btw by the way');
+		refuses(() => typing.expand('ab', reg, [0]), 'undo_without_fire', 'nothing to undo');
+	});
+
+	test('types a stream through the hotstrings, one undo per named character', () => {
+		const reg = build([['btw', 'by the way', word | auto]]);
+		assert.equal(typing.expand('btw btw', reg, [2]), 'btw by the way');
+		assert.equal(typing.expand('btw btw', reg, [2, 6]), 'btw btw');
+	});
+
+	test('types the clean text and reports the keystrokes it saved', () => {
+		const reg = build([['bjr', 'bonjour', word | auto]]);
+		const out = typing.toTyped('bonjour, bonjour', reg);
+		assert.equal(out.typed, 'bjr, bjr');
+		assert.deepEqual(out.undos, []);
+		assert.deepEqual(out.report, {
+			characters: 16,
+			keystrokes: 8,
+			saved: 8,
+			undos: 0,
+			replaced: 2,
+			triggers: [{ trigger: 'bjr', output: 'bonjour', source: 'test.section', count: 2, saved: 8 }],
+			skipped: 0
+		});
+		assert.equal(typing.expand(out.typed, reg, out.undos), 'bonjour, bonjour');
+		refuses(() => typing.toTyped(42, reg), 'text_invalid', 'text must be a string');
+		// Text that a hotstring cannot shorten is typed as written.
+		assert.equal(typing.toTyped('rien', reg).typed, 'rien');
+	});
+
+	test('counts the Backspace that undoes an expansion the written text would fire', () => {
+		const reg = build([['x', 'xy', word | auto]]);
+		const out = typing.toTyped('x', reg);
+		assert.equal(out.typed, 'x');
+		assert.deepEqual(out.undos, [0]);
+		assert.equal(out.report.characters, 1);
+		assert.equal(out.report.keystrokes, 2);
+		assert.equal(out.report.saved, -1);
+		assert.equal(out.report.undos, 1);
+		assert.equal(out.report.replaced, 0);
+		assert.equal(typing.expand(out.typed, reg, out.undos), 'x');
+	});
+
+	test('orders the report by saving, then count, then trigger', () => {
+		const reg = build([
+			['b', 'one', auto],
+			['a', 'two', auto]
+		]);
+		assert.deepEqual(
+			typing.toTyped('onetwo', reg).report.triggers.map((t) => t.trigger),
+			['a', 'b']
+		);
+		const twice = build([
+			['b', 'one', auto],
+			['a', 'two', auto]
+		]);
+		assert.deepEqual(
+			typing.toTyped('one one two', twice).report.triggers.map((t) => `${t.trigger}:${t.count}`),
+			['b:2', 'a:1']
+		);
+	});
+
+	test('types the replacement that saves the most keystrokes', () => {
+		assert.equal(typing.toTyped('aa', build([['b', 'aa', auto]])).typed, 'b');
+		// Two pairs, or a triple then a pair: the triple saves more.
+		assert.equal(
+			typing.toTyped(
+				'aaaaa',
+				build([
+					['b', 'aa', auto],
+					['c', 'aaa', auto]
+				])
+			).typed,
+			'cb'
+		);
+		// On a tie the longest output, registered first, is taken.
+		assert.equal(
+			typing.toTyped(
+				'xxxx',
+				build([
+					['p', 'xx', auto],
+					['q', 'xx', auto]
+				])
+			).typed,
+			'pp'
+		);
+	});
+
+	test('cascades an expansion into the hotstring it completes', () => {
+		const reg = build(
+			[
+				['a', 'xb', auto],
+				['xb', 'yy', auto]
+			],
+			{ cascadeMaxArrows: 3 }
+		);
+		assert.equal(typing.expand('a', reg), 'yy');
+		// The composed trigger is registered against its net output.
+		const composed = reg.variants.find((variant) => variant.composed);
+		assert.equal(composed.trigger, 'a');
+		assert.equal(composed.output, 'yy');
+		assert.equal(composed.base, 'a');
+		assert.equal(typing.toTyped('yy', reg).typed, 'a');
+	});
+
+	test('types as written a replacement the real stream cannot prove', () => {
+		// The chain runs on the expansion alone, where « xb » starts the buffer;
+		// typed after « z » the word boundary holds it back, so the planner types
+		// the text as written instead of a stream that would not give it back.
+		const reg = build(
+			[
+				['a', 'xb', auto],
+				['xb', 'yy', word | auto]
+			],
+			{
+				cascadeMaxArrows: 3
+			}
+		);
+		const out = typing.toTyped('zyy', reg);
+		assert.equal(out.typed, 'zyy');
+		assert.deepEqual(out.undos, []);
+		assert.deepEqual(out.report.triggers, []);
+		assert.equal(typing.expand(out.typed, reg, out.undos), 'zyy');
+	});
+
+	test("stops the cascade at the registry's bound", () => {
+		const chain = [
+			['a', 'b', auto],
+			['b', 'c', auto],
+			['c', 'd', auto]
+		];
+		assert.equal(typing.expand('a', build(chain, { cascadeMaxArrows: 1 })), 'b');
+		assert.equal(typing.expand('a', build(chain, { cascadeMaxArrows: 2 })), 'c');
+		assert.equal(typing.expand('a', build(chain, { cascadeMaxArrows: 3 })), 'd');
+	});
+
+	test('stops the cascade when a rule would fire a second time', () => {
+		const reg = build(
+			[
+				['a', 'b', auto],
+				['b', 'a', auto]
+			],
+			{ cascadeMaxArrows: 10 }
+		);
+		assert.equal(typing.expand('a', reg), 'a');
+	});
+
+	test('resets the buffer after a final_result expansion', () => {
+		const reg = build([
+			['btw', 'by the way', auto | final],
+			['wayx', 'ZZZ', auto]
+		]);
+		assert.equal(typing.expand('btw', reg), 'by the way');
+		// The reset puts a word boundary after the expansion: the text before it
+		// cannot complete a trigger with what follows.
+		assert.equal(typing.expand('btwx', reg), 'by the wayx');
+	});
+
+	test('keeps the rolling buffer to its 256 characters', () => {
+		const long = 'a'.repeat(256);
+		const reg = build([[long, 'LONG', word | auto]]);
+		assert.equal(typing.expand(long, reg), 'LONG');
+		// 256 characters of buffer still hold the whole trigger; the word
+		// boundary before it is the buffer start, so this one fires too.
+		assert.equal(typing.expand('b' + long, reg), 'bLONG');
+	});
+
+	test('parses a word list and refuses a line that is not « word count »', () => {
+		assert.deepEqual(typing.parseWordList('de 5\n\n  \nc’est 12\n'), [
+			{ word: 'de', count: 5, line: 1 },
+			{ word: 'c’est', count: 12, line: 4 }
+		]);
+		for (const line of ['de', 'de 0', 'de 05', 'de 5 6', ' de 5', 'de -5'])
+			refuses(() => typing.parseWordList(line), 'word_list_line', 'line 1');
+		refuses(() => typing.parseWordList('de 5\nbonjour'), 'word_list_line', 'line 2');
+	});
+
+	test('types a word list, weighting its n-grams and its report', () => {
+		const reg = build([['m', 'mais', word | auto]]);
+		const out = typing.toTypedWords(typing.parseWordList('mais 2'), reg);
+		assert.deepEqual(out.ngrams, {
+			chars: { m: 2, ' ': 2 },
+			bigrams: { ' m': 2, 'm ': 2 },
+			trigrams: { ' m ': 2 }
+		});
+		assert.deepEqual(out.report, {
+			characters: 10,
+			keystrokes: 4,
+			saved: 6,
+			undos: 0,
+			replaced: 2,
+			triggers: [{ trigger: 'm', output: 'mais', source: 'test.section', count: 2, saved: 6 }],
+			skipped: 0
+		});
+		// A word whose expansion carries the space itself types none after it.
+		const carrying = typing.toTypedWords(
+			typing.parseWordList('oui 1'),
+			build([['q', 'oui ', auto]])
+		);
+		assert.deepEqual(carrying.ngrams.chars, { q: 1 });
+		assert.deepEqual(carrying.ngrams.bigrams, { ' q': 1 });
+	});
+
+	test('runs a text or a word-list job as the worker sends it', () => {
+		const mappings = mappingsOf([['bjr', 'bonjour', word | auto]]);
+		const options = { terminators: WORDS, cascadeMaxArrows: 1 };
+		const counted = [];
+		const text = typing.run({ text: 'bonjour', wordList: false, mappings, options }, (typed) => {
+			counted.push(typed);
+			return { typed };
+		});
+		assert.deepEqual(text.ngrams, { typed: 'bjr' });
+		assert.deepEqual(counted, ['bjr']);
+		assert.equal(text.report.saved, 4);
+		const list = typing.run({ text: 'bonjour 3', wordList: true, mappings, options }, () => {
+			throw new Error('a word list counts its own n-grams');
+		});
+		// The n-grams of « bjr » per occurrence, weighted by its count.
+		assert.equal(list.ngrams.chars.b, 3);
+		assert.equal(list.ngrams.chars[' '], 3);
+		assert.equal(list.report.characters, 24);
+		// A job with an impossible cascade bound is refused before it types.
+		refuses(
+			() =>
+				typing.run(
+					{
+						text: 'x',
+						wordList: false,
+						mappings,
+						options: { terminators: WORDS, cascadeMaxArrows: 0 }
+					},
+					() => ({})
+				),
+			'cascade_invalid',
+			'cascadeMaxArrows must be a whole number from 1 to 10'
+		);
+	});
+
+	test('chooses the magic key character a layout types on its base level', () => {
+		const magicKey = {
+			families: [
+				{ base: { KeyU: 'ù', KeyA: 'a' }, default_char: 'ù' },
+				{ base: { KeyY: 'y' }, default_char: 'y' }
+			],
+			fallback: '★'
+		};
+		const baseOf = (map) => (code) => (code in map ? map[code] : null);
+		assert.equal(typing.layoutMagicChar(baseOf({ KeyU: 'ù', KeyA: 'a' }), magicKey), 'ù');
+		// One key of a family missing is enough to fall back.
+		assert.equal(typing.layoutMagicChar(baseOf({ KeyU: 'ù' }), magicKey), '★');
+		assert.equal(typing.layoutMagicChar(baseOf({ KeyY: 'y' }), magicKey), 'y');
+		assert.equal(
+			typing.layoutMagicChar(() => null, magicKey),
+			'★'
+		);
+		assert.equal(
+			typing.layoutMagicChar(() => null, { families: [], fallback: '★' }),
+			'★'
+		);
+	});
+
+	test('renames the magic key in the tables, merging the counts it lands on', () => {
+		const tables = {
+			chars: { '★': 2, ù: 1, '★a★': 1 },
+			bigrams: { 'a★': 1, ùa: 1 },
+			trigrams: { 'aa★': 1 }
+		};
+		assert.equal(typing.withMagicChar(tables, '★'), tables);
+		assert.deepEqual(typing.withMagicChar(tables, 'ù'), {
+			chars: { ù: 3, ùaù: 1 },
+			bigrams: { aù: 1, ùa: 1 },
+			trigrams: { aaù: 1 }
+		});
+		assert.deepEqual(tables.chars, { '★': 2, ù: 1, '★a★': 1 }, 'the tables are copied, not edited');
+		// A table the caller did not give contributes nothing instead of throwing.
+		assert.deepEqual(typing.withMagicChar({ chars: { '★': 1 } }, 'ù'), {
+			chars: { ù: 1 },
+			bigrams: {},
+			trigrams: {}
+		});
+	});
+
+	test('restores every two-character dead-key spelling', () => {
+		// The table the old KLA conversion wrote, letter by letter.
+		const table = {
+			'^': {
+				a: 'â',
+				e: 'ê',
+				i: 'î',
+				o: 'ô',
+				u: 'û',
+				A: 'Â',
+				E: 'Ê',
+				I: 'Î',
+				O: 'Ô',
+				U: 'Û'
+			},
+			'¨': {
+				a: 'ä',
+				e: 'ë',
+				i: 'ï',
+				o: 'ö',
+				u: 'ü',
+				y: 'ÿ',
+				A: 'Ä',
+				E: 'Ë',
+				I: 'Ï',
+				O: 'Ö',
+				U: 'Ü'
+			}
+		};
+		for (const [mark, letters] of Object.entries(table))
+			for (const [letter, accented] of Object.entries(letters))
+				assert.equal(typing.restoreDeadKeyPairs(mark + letter), accented, mark + letter);
+		assert.equal(typing.restoreDeadKeyPairs('^e¨i^E'), 'êïÊ');
+		// A spelling the table does not hold is kept as it was written.
+		assert.equal(typing.restoreDeadKeyPairs('¨Y'), '¨Y');
+		assert.equal(typing.restoreDeadKeyPairs('^z'), '^z');
+		assert.equal(typing.restoreDeadKeyPairs('~e'), '~e');
+	});
+
+	test('reads a corpus file as the engine counts it', () => {
+		assert.equal(typing.sourceText('\ufeff\ufeffa', {}), 'a');
+		assert.equal(typing.sourceText('^e', { id: 'x', restore_dead_key_pairs: true }), 'ê');
+		assert.equal(
+			typing.sourceText('12\tsentence\n13\tother', { id: 'x', strip_sentence_numbers: true }),
+			'sentence\nother'
+		);
+		assert.equal(
+			typing.sourceText('a\tone\nb\ttwo\n', { id: 'x', format: 'tsv', tsv_text_column: 1 }),
+			'one\ntwo'
+		);
+		assert.equal(typing.sourceText('a\tone', { id: 'x', format: 'tsv', tsv_text_column: 0 }), 'a');
+		// Any other format keeps the line as it is written.
+		assert.equal(typing.sourceText('a\tb', { id: 'x', format: 'text' }), 'a\tb');
+		refuses(
+			() => typing.sourceText('a\tone', { id: 'x', format: 'tsv' }),
+			'tsv_column',
+			'x needs tsv_text_column'
+		);
+		refuses(
+			() => typing.sourceText('a\tb', { id: 'x', format: 'tsv', tsv_text_column: 5 }),
+			'tsv_line',
+			'x has a short line'
+		);
+	});
+
+	test('expands the comma and the period sign levels of a capital trigger', () => {
+		for (const [trigger, forms] of [
+			['a,b', [NNBSP + ':', NNBSP + ';', NBSP + ':', NBSP + ';']],
+			['a.b', [NNBSP + ':', NBSP + ':']]
+		]) {
+			const reg = build([[trigger, 'x', auto]]);
+			for (const form of forms) assert.equal(typing.expand('A' + form + 'B', reg), 'X', form);
+		}
+	});
+
+	test('keeps the first hotstring when two share a spaced trigger', () => {
+		const mappings = typing.personalMappings(
+			[
+				{ trigger: 'a b', output: 'one' },
+				{ trigger: 'a b', output: 'two' }
+			],
+			TIERS
+		);
+		const reg = typing.compile(mappings, { terminators: WORDS, cascadeMaxArrows: 1 });
+		assert.equal(typing.expand('a' + NBSP + 'b ', reg), 'one ');
+		assert.equal(typing.expand('a' + NNBSP + 'b ', reg), 'one ');
+		// Only addCascaded marks a variant as composed.
+		assert.equal(
+			reg.variants.every((v) => v.composed === false),
+			true
+		);
+	});
+
+	test('keeps the first hotstring when two share a trigger', () => {
+		const mappings = typing.personalMappings(
+			[
+				{ trigger: 'x', output: 'one', auto_expand: true },
+				{ trigger: 'x', output: 'two', auto_expand: true }
+			],
+			TIERS
+		);
+		const reg = typing.compile(mappings, { terminators: WORDS, cascadeMaxArrows: 1 });
+		assert.equal(typing.expand('x', reg), 'one');
+	});
+
+	test('skips a typed trigger that changes nothing and lets a shorter one fire', () => {
+		const reg = build([
+			['ab', 'ab', auto],
+			['b', 'X', auto]
+		]);
+		// « ab » would replace itself, so the matcher keeps looking and « b » fires.
+		assert.equal(typing.expand('ab', reg), 'aX');
+		assert.equal(typing.expand('b', reg), 'X');
+		// An output of a different length is never the typed text.
+		assert.equal(typing.expand('ab', build([['ab', 'a', auto]])), 'a');
+	});
+
+	test('weighs an end-character path against an immediate one', () => {
+		const terminators = [{ chars: [' '], consume: false }];
+		const build2 = (x, y) => build([x, y], { terminators });
+		// The strictly longer trigger wins; a shorter or equal one does not.
+		assert.equal(
+			typing.expand('qwz ', build2(['z ', 'AUTO', auto], ['qwz', 'END', strict])),
+			'END '
+		);
+		assert.equal(
+			typing.expand('wz ', build2(['z ', 'AUTO', auto], ['wz', 'END', strict])),
+			'wAUTO'
+		);
+		assert.equal(typing.expand('wz ', build2(['z ', 'AUTO', auto], ['z', 'END', strict])), 'wAUTO');
+	});
+
+	test('settles a final entry that changes nothing against an end path', () => {
+		const terminators = [{ chars: [' '], consume: false }];
+		// A noop immediate entry claims the space: the end entry below never fires.
+		assert.equal(
+			typing.expand(
+				'wz ',
+				build(
+					[
+						['z ', 'z ', auto | final],
+						['wz', 'END', strict]
+					],
+					{ terminators }
+				)
+			),
+			'wz '
+		);
+		// A final end noop at least as long as the immediate trigger blocks it.
+		assert.equal(
+			typing.expand(
+				'qwz ',
+				build(
+					[
+						['z ', 'AUTO', auto],
+						['qwz', 'qwz', final]
+					],
+					{ terminators }
+				)
+			),
+			'qwz '
+		);
+		// A shorter one leaves the immediate trigger to fire.
+		assert.equal(
+			typing.expand(
+				'wz ',
+				build(
+					[
+						['z ', 'AUTO', auto],
+						['wz', 'wz', final]
+					],
+					{ terminators }
+				)
+			),
+			'wAUTO'
+		);
+		assert.equal(
+			typing.expand(
+				'z ',
+				build(
+					[
+						['z ', 'AUTO', auto],
+						['z', 'z', final]
+					],
+					{ terminators }
+				)
+			),
+			'AUTO'
+		);
+	});
+
+	test('keeps the no-break space a colon did not introduce', () => {
+		const reg = build([['oui', 'absolument']], {
+			terminators: [{ chars: [' ', ':'], consume: false }]
+		});
+		assert.equal(typing.expand('oui' + NBSP + ' ', reg), 'oui' + NBSP + ' ');
+		assert.equal(typing.expand('oui' + NBSP + ':', reg), 'absolument:');
+	});
+
+	test('fires nothing when the buffer holds only the end character', () => {
+		const reg = build([['mais', 'maison']]);
+		// The first end character of a text has no trigger before it to complete.
+		assert.equal(typing.expand(' ', reg), ' ');
+		assert.equal(typing.expand(' mais ', reg), ' maison ');
+	});
+
+	test('does not take an end-character path inside an immediate chain step', () => {
+		const reg = build(
+			[
+				['a', 'b.', auto],
+				['b', 'Z', strict]
+			],
+			{
+				terminators: [{ chars: ['.'], consume: false }]
+			}
+		);
+		// The first step's output ends with an end character, but the step it
+		// starts is immediate: no end entry fires there.
+		assert.equal(
+			reg.variants.some((v) => v.composed),
+			false
+		);
+		assert.equal(typing.toTyped('Z.', reg).typed, 'Z.');
+	});
+
+	test('keeps the buffer when an immediate entry fires on a swallowed character', () => {
+		const reg = build([['q★', 'X', auto]], { terminators: [{ chars: ['★'], consume: true }] });
+		assert.equal(typing.expand('q★', reg), 'X');
+	});
+
+	test('resets the buffer only after a final expansion', () => {
+		const reg = build([
+			['a', 'cc', auto],
+			['cd', 'Z', auto]
+		]);
+		assert.equal(typing.expand('ad', reg), 'cZ');
+	});
+
+	test('skips a replacement that only shares its first two characters', () => {
+		const reg = build([
+			['p', 'xy', auto],
+			['q', 'xyz', auto]
+		]);
+		// « xyz » does not match « xyw », so the two-character replacement is used.
+		assert.equal(typing.toTyped('xyw', reg).typed, 'pw');
+	});
+
+	test('puts the buffer back so the next replacement still proves', () => {
+		const reg = build(
+			[
+				['a', 'xb', auto],
+				['xb', 'yy', word | auto],
+				['k', 'zz', auto]
+			],
+			{
+				cascadeMaxArrows: 3
+			}
+		);
+		const out = typing.toTyped('zyyzz', reg);
+		assert.equal(out.typed, 'zyyk');
+		assert.equal(typing.expand(out.typed, reg, out.undos), 'zyyzz');
+	});
+
+	test('orders the report by saving before count', () => {
+		const reg = build([
+			['b', 'one', auto],
+			['a', 'abcdefg', auto]
+		]);
+		const out = typing.toTyped('one one abcdefg', reg);
+		assert.deepEqual(
+			out.report.triggers.map((t) => `${t.trigger}:${t.saved}:${t.count}`),
+			['a:6:1', 'b:4:2']
+		);
+	});
+
+	test('leaves a chain that gives the written text back without an undo', () => {
+		const reg = build(
+			[
+				['ab', 'cd', auto],
+				['cd', 'ab', auto]
+			],
+			{ cascadeMaxArrows: 3 }
+		);
+		assert.equal(typing.expand('ab', reg), 'ab');
+		const out = typing.toTyped('ab', reg);
+		assert.equal(out.typed, 'ab');
+		assert.deepEqual(out.undos, []);
+		assert.equal(out.report.keystrokes, 2);
+	});
+
+	test('cascades an immediate chain without any end character', () => {
+		const reg = build(
+			[
+				['a', 'bcd', auto],
+				['bcd', 'eeee', auto]
+			],
+			{
+				terminators: [],
+				cascadeMaxArrows: 3
+			}
+		);
+		assert.equal(typing.toTyped('eeee', reg).typed, 'a');
+		// A non-auto entry cannot complete without an end character: it compiles,
+		// it just never advertises a chain.
+		const without = build([['x', 'y']], { terminators: [] });
+		assert.equal(without.consumeChar, null);
+		assert.equal(typing.expand('x', without), 'x');
+	});
+
+	test('does not advertise a chain through a final entry', () => {
+		const reg = build(
+			[
+				['a', 'bcd', auto | final],
+				['bcd', 'eeee', auto]
+			],
+			{
+				cascadeMaxArrows: 3
+			}
+		);
+		assert.equal(
+			reg.variants.some((v) => v.composed),
+			false
+		);
+		// The direct hotstring types « eeee », not a final one whose net output
+		// only the isolated chain reached.
+		assert.equal(typing.toTyped('eeee', reg).typed, 'bcd');
+	});
+
+	test('cascades an end-character chain, dropping the carried character', () => {
+		const reg = build(
+			[
+				['a', 'bc'],
+				['bc', 'de']
+			],
+			{ cascadeMaxArrows: 3 }
+		);
+		assert.equal(typing.expand('a ', reg), 'de ');
+		assert.equal(typing.toTyped('de ', reg).typed, 'a ');
+	});
+
+	test('does not look behind the rolling buffer', () => {
+		const long = 'q'.repeat(260);
+		const reg = build([[long, 'Q']], { terminators: [{ chars: [' '], consume: false }] });
+		// Typed in full the trigger is out of the buffer by the time the space
+		// arrives, so it cannot fire from the text before the window.
+		assert.equal(typing.expand('q'.repeat(300) + ' ', reg), 'q'.repeat(300) + ' ');
+	});
+
+	test('weights two triggers of a word list separately', () => {
+		const reg = build([
+			['b', 'one', auto],
+			['a', 'abcdefg', auto]
+		]);
+		const out = typing.toTypedWords(typing.parseWordList('one 2\nabcdefg 1'), reg);
+		assert.deepEqual(
+			out.report.triggers.map((t) => `${t.trigger}:${t.saved}:${t.count}`),
+			['a:6:1', 'b:4:2']
+		);
+	});
+
+	test('loads as a classic script where there is no module', () => {
+		const scope = {};
+		vm.createContext(scope);
+		vm.runInContext(
+			source_text(
+				path.resolve(
+					__dirname,
+					'../..',
+					sharedRel('ui/layout_analysis/shortcut_typing/shortcut_typing.js')
+				)
+			),
+			scope,
+			{ filename: 'shortcut_typing.js' }
+		);
+		assert.equal(typeof vm.runInContext('LAYOUT_SHORTCUT_TYPING.run', scope), 'function');
+	});
+});
+
+// ============================================
+// ============================================
+// ======= 27/ Stryker Configuration =======
 // ====================================
 // ====================================
 
-suite('26/ Stryker Configuration', () => {
+suite('27/ Stryker Configuration', () => {
 	const root = path.resolve(__dirname, '../..');
 	const config = load_config('stryker.config.mjs');
 	// Every target, in the order the config lists them: adding or dropping one is a
@@ -5687,7 +6817,8 @@ suite('26/ Stryker Configuration', () => {
 		'static/ergopti_plus/_shared/core/ui/data/tooltip/dequeue.js',
 		'static/ergopti_plus/_shared/core/ui/data/tooltip/layout.js',
 		'static/ergopti_plus/_shared/core/ui/data/tooltip/lifecycle.js',
-		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js'
+		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js',
+		'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js'
 	];
 
 	test('runs this harness as its only test command', () => {
