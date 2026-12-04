@@ -1125,6 +1125,11 @@ script_control_tap_watchdog_interval_ms = 2000
 # HS: ui/menu/*.lua, ui/layout_manager/init.lua, hotstrings/ui/personal_info_editor/init.lua.
 ui_handoff_ms = 50
 
+# macOS: how often a timed Debug test redraws its « About 26 s left » banner
+# while it runs (the key accounting check).
+# HS: diagnostics/ui/field_check/init.lua.
+test_progress_refresh_ms = 1000
+
 # Linux: the delay before a health-check probe starts its work off the click that
 # requested it, so the click returns first (one event-loop turn).
 # Linux: diagnostics/ui/healthcheck/probes.lua configuration probe.
@@ -1555,6 +1560,11 @@ proxy_pac_download_max_ms = 60000
 # Windows: the input probe's gap between sends, and its settle before reading.
 input_probe_step_ms = 10
 input_probe_settle_ms = 40
+# Windows: how long each input probe takes, as its confirmation announces it;
+# its progress line (« Test 3/8 — about 6 s left ») counts down from the same
+# time split over its steps. AHK: diagnostics/engine/field_run/input_probe.ahk.
+input_probe_send_estimate_ms = 10000
+input_probe_hook_estimate_ms = 5000
 # Windows: an updater completion run off the current thread.
 updater_callback_defer_ms = 50
 # Linux: how often the size of the AppImage being downloaded is read for the

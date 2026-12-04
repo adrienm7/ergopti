@@ -535,6 +535,7 @@ InstallSendNoOps()
 #Include unit/diagnostics/ui/healthcheck/test_window_control.ahk
 #Include unit/diagnostics/ui/healthcheck/test_owner_snapshots.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe.ahk
+#Include unit/diagnostics/engine/test_test_progress.ahk
 #Include unit/core/ui/tooltip/test_tint_contract.ahk
 #Include unit/core/ui/tooltip/test_border_alpha.ahk
 #Include unit/core/ui/tooltip/test_border_pool.ahk

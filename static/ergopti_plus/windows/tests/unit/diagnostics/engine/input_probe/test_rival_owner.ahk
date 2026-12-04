@@ -37,9 +37,9 @@ _IPR_ChildSource() {
 	; of the probe elsewhere, so the copy's relative includes are replaced by the
 	; real owners of the symbols it calls.
 	Body := RegExReplace(Body, "m)^#Include\s+\.\./\S+\R", "", &RelativeIncludes)
-	AssertEqual(2, RelativeIncludes, "The probe must include exactly its clock and native adapters")
+	AssertEqual(3, RelativeIncludes, "The probe must include exactly its clock, native adapters and progress line")
 	AdapterIncludes := ""
-	for Symbol in ["PerfClockTicks", "InputProbeNativeCallNext", "KS_IsDown"] {
+	for Symbol in ["PerfClockTicks", "InputProbeNativeCallNext", "KS_IsDown", "TestProgress_Text"] {
 		AdapterOwner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(AdapterOwner != "", "The probe adapter owner must resolve: " . Symbol)
 		AdapterIncludes .= "#Include " . AdapterOwner . "`n"

@@ -39,7 +39,12 @@ M.ROWS = {
 	field_check_owned_runtime = { check = "owned_runtime", title = "menu.debug.field_check_owned_runtime" },
 	field_check_toolchain = { check = "toolchain", title = "menu.debug.field_check_toolchain" },
 	field_check_login_items = { check = "login_items", title = "menu.debug.field_check_login_items" },
-	field_check_key_accounting = { check = "key_accounting", title = "menu.debug.field_check_key_accounting", watches_keys = true },
+	-- The one timed Mac check: it announces its watch time and counts it down
+	-- in a banner (planned_ms, the plan of diagnostics/engine/test_progress.lua).
+	field_check_key_accounting = { check = "key_accounting", title = "menu.debug.field_check_key_accounting", watches_keys = true,
+		planned_ms = function()
+			return { require("diagnostics.engine.field_check.checks").KEY_ACCOUNTING_SECONDS * 1000 }
+		end },
 }
 
 --- Rows every driver shows (declared for all platforms in the shared manifest), as
@@ -89,6 +94,13 @@ local function native()
 		alert = function(...) return require("core.ui.engine.dialog_util").block_alert(...) end,
 		copy = function(text) return hs.pasteboard.setContents(text) end,
 		after = function(seconds, fn) return require("core.events.timer_scheduler").after(seconds, fn) end,
+		every = function(seconds, fn)
+			local handle, committed = require("core.events.timer_scheduler").every(seconds, fn)
+			if committed ~= true then error("field check: the progress timer could not be armed", 0) end
+			return handle
+		end,
+		cancel = function(handle) return require("core.events.timer_scheduler").cancel(handle) end,
+		progress = require("diagnostics.adapters.progress_banner"),
 		session = in_app_session,
 		coverage = coverage,
 		window = function(owner) return require("diagnostics.ui.field_check.field_report_window").open(owner) end,
@@ -122,6 +134,30 @@ local function show_report(env, title_key, text)
 	end)
 end
 
+--- Shows a timed check's progress line (« About 26 s left ») until it ends,
+--- redrawn at the shared refresh interval. The banner never takes the keyboard,
+--- so the keys the person types keep reaching their own application.
+--- @param env table Native services.
+--- @param ports table The check's ports (now_ms).
+--- @param plan table One planned duration per step, in milliseconds.
+--- @return function stop Closes the line; idempotent.
+local function start_progress(env, ports, plan)
+	local TestProgress = require("diagnostics.engine.test_progress")
+	local started = ports.now_ms()
+	local function draw()
+		env.progress.show(TestProgress.text(I18n.get, plan, 0, ports.now_ms() - started))
+	end
+	draw()
+	local handle = env.every(require("core.timing.engine.timings").sec("ui", "test_progress_refresh_ms"), draw)
+	local live = true
+	return function()
+		if not live then return end
+		live = false
+		env.cancel(handle)
+		env.progress.close()
+	end
+end
+
 --- Runs the check of a Debug menu row.
 --- @param row_id string A key of M.ROWS.
 --- @param services table|nil Test doubles for native services.
@@ -134,12 +170,20 @@ function M.run(row_id, services)
 		env.notify(I18n.get(row.title), I18n.get("field_check.busy"), "warn")
 		return false
 	end
+	local ports = env.ports()
+	local plan = row.planned_ms and row.planned_ms() or nil
 	if row.watches_keys then
-		env.notify(I18n.get(row.title), I18n.get("field_check.keys_prompt"), "info")
+		local seconds = require("diagnostics.engine.test_progress").seconds_left(plan, 0, 0)
+		env.notify(I18n.get(row.title), (I18n.get("field_check.keys_prompt"):gsub("{1}", tostring(seconds))), "info")
 	end
-	return Engine.run(row.check, env.ports(), function(result)
+	-- Started before the run: a check that settles at once still closes it.
+	local stop_progress = plan and start_progress(env, ports, plan) or nil
+	local started = Engine.run(row.check, ports, function(result)
+		if stop_progress then stop_progress() end
 		show_report(env, row.title, Engine.format_text(result, I18n.get))
 	end)
+	if not started and stop_progress then stop_progress() end
+	return started
 end
 
 -- True while the in-app field report runs, and whether its window opened.

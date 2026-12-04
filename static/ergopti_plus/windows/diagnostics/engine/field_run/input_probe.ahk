@@ -30,12 +30,18 @@
 ;    hotkey swallows the key before the test hook can see it. When another
 ;    AutoHotkey keyboard hook runs, SendInput falls back to SendEvent and
 ;    nothing moves: the record says so ("rehook=no").
+; 5. Progress: each check announces its time (input_probe_*_estimate_ms) and
+;    then counts down from it in a line of its own window, « Test 3/8 — about
+;    6 s left », redrawn between repetitions and only when its text changes.
+;    It is a static text: the field the check types into keeps the keyboard,
+;    and nothing is redrawn while a key is being sent or judged.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
 #Include ../../../core/events/boot_clock.ahk
 #Include ../../../platform/input/probe_native.ahk
+#Include ../test_progress.ahk
 
 
 
@@ -75,6 +81,10 @@ global INPUT_PROBE_HOOK_HOTKEY := "*SC076"
 
 ; How long the hook check waits for the hotkey to fire after one injected key.
 global INPUT_PROBE_HOOK_WAIT_MS := 500
+
+; The hook check's injections, the steps of its progress line: before,
+; during and after a SendInput, then the control.
+global INPUT_PROBE_HOOK_INJECTIONS := 4
 
 ; At most one check runs at a time.
 global _InputProbeBusy := false
@@ -318,8 +328,10 @@ _IP_OpenTarget() {
 	; A screen reader names an Edit by the text just before it.
 	Window.AddText("w560", t("input_probe.field_label"))
 	Field := Window.AddEdit("w560 r6")
+	; The progress line: a static text, so redrawing it never moves the focus.
+	Status := Window.AddText("w560", "")
 	Owner := { Active: true, Retired: false, Gui: Window, Edit: Field, Hwnd: Window.Hwnd, CloseCallback: 0 }
-	Target := Map("gui", Window, "edit", Field, "owner", Owner)
+	Target := Map("gui", Window, "edit", Field, "owner", Owner, "status", Status)
 	Owner.CloseCallback := _IP_TargetClose.Bind(Owner)
 	Accepted := false
 	try {
@@ -621,6 +633,46 @@ _IP_RunRep(Target, Spec, Mode, Frequency, ParentOwner := unset) {
 	}
 }
 
+; Starts the progress line of a check over its announced time split into steps.
+; @param Target {Map} The check's window ("status" is its progress text).
+; @param EstimateMs {Integer} The announced time (its input_probe_*_estimate_ms timing).
+; @param Steps {Integer} The check's steps.
+; @returns {Object} The progress state.
+_IP_ProgressStart(Target, EstimateMs, Steps) {
+	Progress := {Target: Target, Plan: TestProgress_EvenPlan(Integer(EstimateMs), Steps),
+		Done: 0, StepStart: A_TickCount, Shown: ""}
+	_IP_ProgressShow(Progress)
+	return Progress
+}
+
+; Redraws the progress line when its text changed.
+; @param Progress {Object}
+; @returns {Boolean} True when the line was redrawn.
+_IP_ProgressShow(Progress) {
+	Text := TestProgress_Text(Progress.Plan, Progress.Done, A_TickCount - Progress.StepStart)
+	if (Text == Progress.Shown)
+		return false
+	Progress.Shown := Text
+	Progress.Target["status"].Value := Text
+	return true
+}
+
+; Counts finished steps (a skipped scenario finishes all of its own) and redraws.
+; @param Progress {Object}
+; @param Steps {Integer}
+_IP_ProgressStep(Progress, Steps := 1) {
+	Progress.Done := Min(Progress.Done + Steps, Progress.Plan.Length)
+	Progress.StepStart := A_TickCount
+	return _IP_ProgressShow(Progress)
+}
+
+; Whole seconds a check announces: its estimate, rounded up.
+; @param EstimateMs {Integer} The announced time (its input_probe_*_estimate_ms timing).
+; @returns {Integer}
+_IP_AnnouncedSeconds(EstimateMs) {
+	return TestProgress_SecondsLeft([Integer(EstimateMs)], 0, 0)
+}
+
 ; The scenarios of the send comparison. Payloads are synthetic and mix ASCII,
 ; accented letters, a narrow no-break space and a euro sign so that the Unicode
 ; route is exercised; none of it is ever logged.
@@ -681,7 +733,9 @@ InputProbe_RunSendComparison(Reps := 0) {
 		Frequency := PerfClockFrequency()
 		try LoggerEvidence(INPUT_PROBE_TAG, "send_compare context ahk={1} os={2} key_delay={3} send_level={4} reps={5}",
 			A_AhkVersion, A_OSVersion, A_KeyDelay, A_SendLevel, Reps)
-		for Scenario in _IP_Scenarios() {
+		Scenarios := _IP_Scenarios()
+		Progress := _IP_ProgressStart(Target, TimingsGet("adapters", "input_probe_send_estimate_ms"), Scenarios.Length * INPUT_PROBE_MODES.Length)
+		for Scenario in Scenarios {
 			Reason := _IP_TargetAdmission(Target)
 			if Reason != "" {
 				Result["reason"] := Reason
@@ -691,6 +745,7 @@ InputProbe_RunSendComparison(Reps := 0) {
 			Held := _IP_HoldClipboard(Spec)
 			if (Held is String && Held == "skipped") {
 				try LoggerEvidence(INPUT_PROBE_TAG, "send_compare scenario={1} skipped=clipboard_busy", Scenario["id"])
+				_IP_ProgressStep(Progress, INPUT_PROBE_MODES.Length)
 				continue
 			}
 			try {
@@ -711,10 +766,13 @@ InputProbe_RunSendComparison(Reps := 0) {
 							return Result
 						}
 						Collected.Push(Rep)
+						; Between repetitions, never while a key is sent or judged.
+						_IP_ProgressShow(Progress)
 					}
 					Row := InputProbe_SummarizeRow(Scenario["id"], Mode, Collected)
 					Result["rows"].Push(Row)
 					try LoggerEvidence(INPUT_PROBE_TAG, "{1}", InputProbe_RowRecord(Row))
+					_IP_ProgressStep(Progress)
 				}
 			} finally
 				_IP_ReleaseClipboard(Held)
@@ -903,11 +961,13 @@ InputProbe_RunHookOrder() {
 			return Result
 		}
 		Hook := InputProbeNativeHookInstall(Callback)
+		Progress := _IP_ProgressStart(Target, TimingsGet("adapters", "input_probe_hook_estimate_ms"), INPUT_PROBE_HOOK_INJECTIONS)
 		Before := _IP_HookInject(Target, "SendEvent")
 		if Before["reason"] != "" {
 			Result["reason"] := Before["reason"]
 			return Result
 		}
+		_IP_ProgressStep(Progress)
 		; Real SendInput: AutoHotkey removes its hook for the send and installs it
 		; again, newest, afterwards. The hotkey cannot fire during it.
 		During := _IP_HookInject(Target, "SendInput")
@@ -915,11 +975,13 @@ InputProbe_RunHookOrder() {
 			Result["reason"] := During["reason"]
 			return Result
 		}
+		_IP_ProgressStep(Progress)
 		After := _IP_HookInject(Target, "SendEvent")
 		if After["reason"] != "" {
 			Result["reason"] := After["reason"]
 			return Result
 		}
+		_IP_ProgressStep(Progress)
 		; Control: the test hook installed again is the newest and must run first,
 		; or the whole method (suppression seen from a newer hook) is unsound.
 		_IP_RemoveOwnedHook(&Hook)
@@ -934,6 +996,7 @@ InputProbe_RunHookOrder() {
 			Result["reason"] := Control["reason"]
 			return Result
 		}
+		_IP_ProgressStep(Progress)
 		Verdict := InputProbe_HookVerdict(Before, During, After, Control)
 		Result["verdict"] := Verdict
 		Result["record"] := InputProbe_HookRecord(Before, During, After, Control, Verdict)
@@ -1022,7 +1085,7 @@ InputProbe_HookOrderText(Result) {
 
 ; Debug menu: "Measure SendEvent vs SendInput".
 InputProbe_SendComparisonCommand(*) {
-	if (Ui_MsgBox(Format(t("input_probe.confirm"), 10), t("input_probe.title"), "YesNo Icon?") != "Yes")
+	if (Ui_MsgBox(Format(t("input_probe.confirm"), _IP_AnnouncedSeconds(TimingsGet("adapters", "input_probe_send_estimate_ms"))), t("input_probe.title"), "YesNo Icon?") != "Yes")
 		return
 	Result := InputProbe_RunSendComparison()
 	if (Result["state"] != "done") {
@@ -1034,7 +1097,7 @@ InputProbe_SendComparisonCommand(*) {
 
 ; Debug menu: "Record keyboard hook order".
 InputProbe_HookOrderCommand(*) {
-	if (Ui_MsgBox(Format(t("input_probe.confirm"), 5), t("input_probe.title"), "YesNo Icon?") != "Yes")
+	if (Ui_MsgBox(Format(t("input_probe.confirm"), _IP_AnnouncedSeconds(TimingsGet("adapters", "input_probe_hook_estimate_ms"))), t("input_probe.title"), "YesNo Icon?") != "Yes")
 		return
 	Result := InputProbe_RunHookOrder()
 	if (Result["state"] != "done") {
