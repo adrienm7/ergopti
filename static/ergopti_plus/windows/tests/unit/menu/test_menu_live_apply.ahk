@@ -202,3 +202,72 @@ _MLA_TapKeyIsLive() {
 }
 Test("menu live apply: a tap key's new action is live without a reload (menu-live-apply-2026-12-04)",
 	_MLA_TapKeyIsLive)
+
+; Click-to-live time of the converted commands on the real filesystem, written
+; to stdout for the perf report: each one replaced a reload of ten seconds or
+; more on the maintainer's machine. The ceiling is loose for slow CI.
+_MLA_Median(Samples) {
+	Sorted := []
+	for Value in Samples
+		Sorted.Push(Value)
+	loop Sorted.Length - 1 {
+		loop Sorted.Length - A_Index {
+			if Sorted[A_Index] > Sorted[A_Index + 1] {
+				Swap := Sorted[A_Index], Sorted[A_Index] := Sorted[A_Index + 1], Sorted[A_Index + 1] := Swap
+			}
+		}
+	}
+	return { median: Sorted[Sorted.Length // 2 + 1], max: Sorted[Sorted.Length] }
+}
+
+_MLA_Time(Name, Fn, Runs := 10) {
+	DllCall("QueryPerformanceFrequency", "int64*", &Freq := 0)
+	Samples := []
+	loop Runs {
+		DllCall("QueryPerformanceCounter", "int64*", &T0 := 0)
+		Result := Fn.Call(A_Index)
+		DllCall("QueryPerformanceCounter", "int64*", &T1 := 0)
+		AssertTrue(Result, Name . " commits live")
+		Samples.Push((T1 - T0) * 1000.0 / Freq)
+	}
+	Stats := _MLA_Median(Samples)
+	FileAppend(Format("[perf] {1} click-to-live: n={2} median={3:.1f} ms max={4:.1f} ms`n",
+		Name, Runs, Stats.median, Stats.max), "*")
+	Assert(Stats.median < 1000, Name . " stays far below the reload it replaced")
+}
+
+_MLA_LiveTimings() {
+	global ConfigurationFile, TapKeyAssignments, KeyboardShortcutAssignments
+	global KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	OldTaps := TapKeyAssignments.Clone()
+	OldKeyboard := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
+	OldPairs := [KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys]
+	Bindings := _KeyboardShortcutBindings()
+	Saved := Bindings.Get("primary_shift_v", 0)
+	NoRebuild := () => 1
+	ReloadsBefore := _MLA_ReloadCount()
+	try {
+		ConfigurationFile := Fixture.path
+		KeyboardShortcutAssignments := IsSet(OldKeyboard) ? OldKeyboard.Clone() : Map()
+		_KeyboardShortcutRecordBinding("primary_shift_v", "layout")
+		_MLA_Time("keyboard slot", (I) => SetKeyboardShortcutAction("primary_shift_v", Mod(I, 2) ? "tab_next" : "none", NoRebuild))
+		_MLA_Time("tap key", (I) => SetTapKeyAction("number_row_left", Mod(I, 2) ? "tab_next" : "none", NoRebuild))
+		_MLA_Time("key combination hold", (I) => SetKeyCombinationHold("left_alt_then_caps_lock", Mod(I, 2) ? "ctrl" : "none",
+			Fixture.path, NoRebuild))
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "no timed command reloads")
+	} finally {
+		TapKeyAssignments := OldTaps
+		KeyboardShortcutAssignments := IsSet(OldKeyboard) ? OldKeyboard : unset
+		KeyCombinationTaps := OldPairs[1], KeyCombinationHolds := OldPairs[2], _KeyCombinationFirstKeys := OldPairs[3]
+		if (Saved is Map)
+			Bindings["primary_shift_v"] := Saved
+		else if Bindings.Has("primary_shift_v")
+			Bindings.Delete("primary_shift_v")
+		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the converted commands are live in well under a second (menu-live-apply-2026-12-04)",
+	_MLA_LiveTimings)
