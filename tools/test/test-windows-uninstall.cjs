@@ -274,6 +274,35 @@ Write-Output '[OK] Windows uninstall requires confirmation, exact process exit a
 	assert.equal(result.status, 0, result.stderr || result.error?.message || result.stdout);
 	assert.match(result.stdout, /\[OK\]/);
 	process.stdout.write(result.stdout);
+
+	// (uninstall-worker-in-place) The driver runs the worker in place from its
+	// vendor folder, never a copy staged in %TEMP%. That is safe because Windows
+	// PowerShell reads and parses the whole -File script before running it: a
+	// script that deletes its own folder still runs a function defined after.
+	const vendor = path.join(scratch, 'vendor');
+	fs.mkdirSync(vendor);
+	const probe = path.join(vendor, 'in-place-probe.ps1');
+	const marker = path.join(scratch, 'in-place-marker.txt');
+	fs.writeFileSync(
+		probe,
+		`param([string]$Marker)
+$folder = Split-Path -Parent $PSCommandPath
+Remove-Item -LiteralPath $folder -Recurse -Force
+function Write-ErgoptiAfterRemoval { [IO.File]::WriteAllText($Marker, 'ran; folder present=' + (Test-Path -LiteralPath $folder)) }
+Write-ErgoptiAfterRemoval
+`
+	);
+	const inPlace = spawnSync(
+		'powershell.exe',
+		['-NoProfile', '-NonInteractive', '-File', probe, '-Marker', marker],
+		{ encoding: 'utf8', timeout: POLICY_POWERSHELL_TIMEOUT_MS, windowsHide: true }
+	);
+	assert.equal(inPlace.status, 0, inPlace.stderr || inPlace.error?.message);
+	assert.equal(fs.readFileSync(marker, 'utf8'), 'ran; folder present=False');
+	assert.ok(!fs.existsSync(vendor), 'the script removed the folder it was run from');
+	console.log(
+		'[OK] a -File script keeps running after its own folder is removed: the worker needs no %TEMP% copy.'
+	);
 } finally {
 	fs.rmSync(scratch, { recursive: true, force: true });
 }

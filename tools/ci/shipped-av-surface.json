@@ -189,13 +189,7 @@
 			"temp": "A_Temp|%TEMP%|%TMP%|\\$env:TEMP|\\$env:TMP|GetTempPath|os\\.tmpdir|tempfile\\.|TMPDIR|/tmp/",
 			"executable": "\\.(exe|dll|scr|ps1|bat|cmd|vbs|hta|js|msi)\\b",
 			"why": "writing an executable or a script to a temporary folder and running it is the dropper pattern; run shipped files in place",
-			"allow": [
-				{
-					"path": "static/ergopti_plus/windows/core/lifecycle/engine/shutdown/uninstall.ahk",
-					"count": 1,
-					"reason": "the uninstaller copies the shipped ergopti_uninstall.ps1 to a nonce-named %TEMP% file so it can delete the install folder it runs from; maintainer decision to run it in place (PowerShell reads -File before running)"
-				}
-			]
+			"allow": []
 		}
 	]
 }
