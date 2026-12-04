@@ -82,6 +82,20 @@ _MetaCheckBootDeferredTasks() {
 			. "(arm at offset " . Pos . ", ready at " . ReadyPos . ") so the deferred "
 			. "task never preempts the still-running hotstring registration")
 	}
+	; Work that serves no keystroke and no tray row starts after ready: the browser
+	; warm-up held the boot thread and interrupted the registration, the developer
+	; watcher walked the whole source tree before ready (field log, 3 December 2026).
+	for _, Probe in [
+		"WebView_BeginBrowserWarmup()",
+		"DriverControl_Start()",
+		"DevSourceWatcher_Start(",
+		"FieldRun_Start(" ] {
+		Pos := InStr(Body, Probe)
+		Assert(Pos > 0, "ErgoptiPlus.ahk must call '" . Probe . "' at boot")
+		Assert(Pos > ReadyPos,
+			"'" . Probe . "' must run after 'Driver fully initialised' (call at offset "
+			. Pos . ", ready at " . ReadyPos . "): it serves no keystroke and no tray row")
+	}
 	Assert(InStr(Body, "SetTimer(LLM_Menu_RequestBuild") == 0,
 		"the entrypoint must not arm LLM independently of the deferred root publication owner")
 }

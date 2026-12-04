@@ -1327,8 +1327,6 @@ TapHoldOneShotTimeoutReadConfig(_IniCache)
 OnExit(Ergopti_OnShutdown, -1)
 global _DriverUiCleanupReady := true
 LoggerInfo("ErgoptiPlus", "Shutdown handler registered before configured menu publication.")
-if _DriverStartupSmokeDir == ""
-	WebView_BeginBrowserWarmup()
 global _DriverInputInitPending := true
 ; True until the ready line: the boot's full save is requested earlier, written after.
 global _DriverBootTailPending := true
@@ -1562,26 +1560,6 @@ SetTimer(ShellRunner_CheckWinPsAtStart, -1)
 ProxyOverride_ScheduleSealAtStart()
 HTTP_ScheduleCurlCheck(_LLM_Menu.Get("enabled", false))
 HealthCheck_StartWindowControl()
-; The local reload command is optional: a control that cannot start is
-; reported and the ready driver keeps running without it.
-try DriverControl_Start()
-catch as _DriverControlErr
-	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
-; A developer run (tools/dev/run-windows-dev.ps1, or this script double-clicked
-; in a clone) reloads on a saved .ahk.
-try {
-	if (DevSource_Root() != "") {
-		LoggerInfo("ErgoptiPlus", "Developer source mode; the driver runs from {1} (clone root from {2}).",
-			_DriverDir, DevSource_Resolution()["origin"])
-		DevSourceWatcher_Start(_DriverDir, DevSource_GitDir(DevSource_Root()), ReloadPreservingSuspend)
-		; The collector's field run (diagnostics/engine/field_run/field_run.ahk) is optional too: the
-		; driver keeps running without it.
-		try FieldRun_Start(DevSource_Root(), () => ReloadPreservingSuspend())
-		catch as _FieldRunErr
-			LoggerError("FieldRun", "The developer field run could not start: {1}.", _FieldRunErr.Message)
-	}
-} catch as _DevSourceErr
-	LoggerError("ErgoptiPlus", "Developer source mode refused: {1}.", _DevSourceErr.Message)
 ; The counted operations of the whole boot (parses, reads, rebuilds), published as
 ; their own window so the first minute's interval record starts from ready. Flushed
 ; before the boot tail ends: a save or a queued tray waiting for it would run at the
@@ -1627,6 +1605,31 @@ LoggerEvidence("BootProfile", "Boot summary: total_ms={1} stage_ms: {2}.", _Boot
 try DiagSnapshot_Emit(_BootTotalMs)
 catch as _SnapshotErr
 	LoggerError("Diagnostics", "Diagnostic snapshot could not be collected: {1}.", _SnapshotErr.Message)
+; The local reload control and the developer watchers serve no keystroke and no
+; tray row, so they start after ready instead of before it: the developer
+; watcher's first walk of the source tree alone took about 100 ms of every
+; developer reload (field log, 3 December 2026). They still start before the
+; smoke publishes its verdict, which checks the reload control.
+; The local reload command is optional: a control that cannot start is
+; reported and the ready driver keeps running without it.
+try DriverControl_Start()
+catch as _DriverControlErr
+	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
+; A developer run (tools/dev/run-windows-dev.ps1, or this script double-clicked
+; in a clone) reloads on a saved .ahk.
+try {
+	if (DevSource_Root() != "") {
+		LoggerInfo("ErgoptiPlus", "Developer source mode; the driver runs from {1} (clone root from {2}).",
+			_DriverDir, DevSource_Resolution()["origin"])
+		DevSourceWatcher_Start(_DriverDir, DevSource_GitDir(DevSource_Root()), ReloadPreservingSuspend)
+		; The collector's field run (diagnostics/engine/field_run/field_run.ahk) is optional too: the
+		; driver keeps running without it.
+		try FieldRun_Start(DevSource_Root(), () => ReloadPreservingSuspend())
+		catch as _FieldRunErr
+			LoggerError("FieldRun", "The developer field run could not start: {1}.", _FieldRunErr.Message)
+	}
+} catch as _DevSourceErr
+	LoggerError("ErgoptiPlus", "Developer source mode refused: {1}.", _DevSourceErr.Message)
 if (_DriverStartupSmokeDir != "") {
 		if _DriverSmokeInputQuarantined
 				LoggerInfo("Lifecycle", "Startup smoke quarantined from session input.")
@@ -1720,6 +1723,13 @@ if Features.Has("shortcuts") && Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_I
 
 if _DriverStartupSmokeDir == "" && IsCategoryGated("Hotstrings")
 	SetTimer(TooltipPositionWarmStart, -1)
+
+; The shared browser warm-up only makes the first window open faster. Started
+; before the keyboard registration, it held the boot thread 25-90 ms and its
+; environment callbacks interrupted the registration that followed (field log,
+; 3 December 2026); after ready, both land on the idle message loop.
+if _DriverStartupSmokeDir == ""
+	WebView_BeginBrowserWarmup()
 
 ; ── Deferred post-"ready" tasks ──────────────────────────────────────────────
 ; All the heavy off-critical-path work is armed HERE, after the driver is ready,
