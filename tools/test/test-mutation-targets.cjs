@@ -48,7 +48,22 @@
  * 13. Program parameters: pins the payload both hosts serialise field by field,
  *    then replays the version, syntax, argument and duplicate-field rules, so
  *    every branch of the shared parser is reachable from a payload a host sends.
- * 14. Stryker configuration: this harness is the one command the config runs, so
+ * 14. Tooltip dequeue engine: replays the shared cross-driver corpus that both
+ *    drivers assert, then pins the duration floor, the stacked deadlines, the
+ *    boundary prune and the earliest-timer arithmetic, so the one expiry rule
+ *    the AHK and Hammerspoon tooltips share cannot drift.
+ * 15. Tooltip layout engine: replays the shared layout corpus both drivers
+ *    assert, then pins the anchor cascade, the screen clamp and both canvas
+ *    geometries, so the one position rule the AHK and Hammerspoon tooltips
+ *    share cannot drift.
+ * 16. Tooltip surface lifecycle: pins the four phases in the order both drivers
+ *    compose them and the five invariants they must keep, so a rebuild can
+ *    never reveal a surface that was not painted while hidden.
+ * 17. Value check: replays the stored, typed-entry and refusal-message vectors
+ *    the Lua, AHK and web ports share, then pins the schema lookup, the bounds
+ *    carried on a refusal and the sentence a driver builds from it, so the
+ *    three drivers accept and refuse the same settings values.
+ * 18. Stryker configuration: this harness is the one command the config runs, so
  *    it also proves every target the config mutates is one it exercises, that no
  *    target is listed twice or negated by accident, and that a surviving mutant
  *    always breaks the run.
@@ -85,14 +100,14 @@ function source_text(abs_path) {
 // ==============================================
 
 /**
- * Loads a domain .spec.js file as a CommonJS module from a .cjs context.
- * The spec files use "use strict" + module.exports but live in an ESM project,
- * so plain require() returns an empty object. This loader evaluates the file
- * source in a fresh module context to recover the real exports.
+ * Loads a CommonJS module ("use strict" + module.exports) from a .cjs context.
+ * These files live in an ESM package, so plain require() returns an empty
+ * object; this loader evaluates the file source in a fresh module context to
+ * recover the real exports.
  * @param {string} rel_path - Path relative to the repo root.
  * @returns {object} The module's exports object.
  */
-function load_spec(rel_path) {
+function load_commonjs_module(rel_path) {
 	const abs = path.resolve(__dirname, '../..', rel_path);
 	const src = source_text(abs);
 	const mod = { exports: {} };
@@ -102,6 +117,15 @@ function load_spec(rel_path) {
 	const fn = eval(wrapped);
 	fn(mod, mod.exports, require, abs, path.dirname(abs));
 	return mod.exports;
+}
+
+/**
+ * Loads a domain .spec.js file: a CommonJS module with the same wrapper.
+ * @param {string} rel_path - Path relative to the repo root.
+ * @returns {object} The module's exports object.
+ */
+function load_spec(rel_path) {
+	return load_commonjs_module(rel_path);
 }
 
 /**
@@ -4550,13 +4574,1073 @@ suite('21/ Metrics Rebuild Banner', () => {
 	});
 });
 
+// ============================================
+// ============================================
+// ======= 22/ Tooltip Dequeue Engine =======
+// ============================================
+// ============================================
+
+suite('22/ Tooltip Dequeue Engine', () => {
+	const dequeue = load_commonjs_module(sharedRel('core/ui/data/tooltip/dequeue.js'));
+	// The shared [timing] values the corpus assumes: 1 s and 2 s rows lose 0.2 s
+	// each and never drop below 0.2 s.
+	const corpus_timing = { timeoutDecrementSec: 0.2, timeoutFloorSec: 0.2 };
+	// Exact binary fractions, so an effective window is asserted without a
+	// floating-point fudge: 1 s - 0.25 s is 0.75 s, and 0.125 s is the floor.
+	const exact_timing = { timeoutDecrementSec: 0.25, timeoutFloorSec: 0.125 };
+	const corpus = JSON.parse(
+		fs.readFileSync(
+			path.resolve(__dirname, '../..', sharedRel('tests/corpus/tooltip/dequeue_vectors.json')),
+			'utf8'
+		)
+	);
+	const ids = (rows) => rows.map((row) => row.id);
+
+	test('publishes the tooltip contract and its one timing floor', () => {
+		assert.equal(dequeue.MIN_TIMER_MS, 50);
+		for (const name of [
+			'effectiveDurationSec',
+			'analyzeDurations',
+			'shouldUseDequeuePath',
+			'stampExpiryTimes',
+			'pruneExpired',
+			'nextExpiryDelayMs',
+			'dequeueTestVectors'
+		]) {
+			assert.equal(typeof dequeue[name], 'function', name);
+		}
+	});
+
+	test('refuses a caller that forgets the shared timing values', () => {
+		for (const opts of [
+			undefined,
+			null,
+			{},
+			{ timeoutDecrementSec: 0.2 },
+			{ timeoutFloorSec: 0.2 }
+		]) {
+			assert.throws(
+				() => dequeue.effectiveDurationSec(1, opts),
+				(error) => {
+					assert.equal(error instanceof TypeError, true);
+					// The whole sentence is the contract: it names the file the two
+					// values are declared in, so a caller can fix the call.
+					assert.equal(
+						error.message,
+						'dequeue: opts.timeoutDecrementSec and opts.timeoutFloorSec are required ' +
+							'(tooltip/constants.toml [timing] timeout_decrement_sec, timeout_floor_sec)'
+					);
+					return true;
+				}
+			);
+		}
+		// Stamping reads the same values, so it refuses them too rather than
+		// stamping a deadline computed from a guess.
+		assert.throws(() => dequeue.stampExpiryTimes([{ id: 'a', durationSec: 1 }], 0), TypeError);
+	});
+
+	test('shortens a duration by the decrement, down to the floor', () => {
+		assert.equal(dequeue.effectiveDurationSec(1, exact_timing), 0.75);
+		assert.equal(dequeue.effectiveDurationSec(0.5, exact_timing), 0.25);
+		// The floor is the exact edge: 0.375 s - 0.25 s is still 0.125 s.
+		assert.equal(dequeue.effectiveDurationSec(0.375, exact_timing), 0.125);
+		// Below the decrement the floor applies, whatever the caller asked for.
+		assert.equal(dequeue.effectiveDurationSec(0.0625, exact_timing), 0.125);
+		// A row with no window stays at zero instead of inheriting the floor.
+		assert.equal(dequeue.effectiveDurationSec(0, exact_timing), 0);
+		assert.equal(dequeue.effectiveDurationSec(-3, exact_timing), 0);
+		assert.equal(dequeue.effectiveDurationSec(Number.NaN, exact_timing), 0);
+	});
+
+	test('reads a row duration as a number, and anything else as none', () => {
+		assert.deepEqual(dequeue.analyzeDurations([{ id: 'a', durationSec: '2' }]), {
+			isRebuild: false,
+			hasAnyDur: false,
+			hasMixedDur: false
+		});
+		assert.deepEqual(dequeue.analyzeDurations([{ id: 'a' }]), {
+			isRebuild: false,
+			hasAnyDur: false,
+			hasMixedDur: false
+		});
+		assert.deepEqual(dequeue.analyzeDurations([{ id: 'a', durationSec: -2 }]), {
+			isRebuild: false,
+			hasAnyDur: false,
+			hasMixedDur: false
+		});
+		// One numeric window among the rest is enough to ask for a deadline.
+		assert.deepEqual(dequeue.analyzeDurations([{ id: 'a' }, { id: 'b', durationSec: 1 }]), {
+			isRebuild: false,
+			hasAnyDur: true,
+			hasMixedDur: false
+		});
+	});
+
+	test('detects the dequeue path from expiry stamps, mixed durations or neither', () => {
+		assert.deepEqual(
+			dequeue.analyzeDurations([
+				{ id: 'a', durationSec: 1 },
+				{ id: 'b', durationSec: 2 }
+			]),
+			{ isRebuild: false, hasAnyDur: true, hasMixedDur: true }
+		);
+		assert.deepEqual(
+			dequeue.analyzeDurations([
+				{ id: 'a', durationSec: 2 },
+				{ id: 'b', durationSec: 2 }
+			]),
+			{ isRebuild: false, hasAnyDur: true, hasMixedDur: false }
+		);
+		// A zero window is not a window, so a finite row with it is not mixed.
+		assert.deepEqual(
+			dequeue.analyzeDurations([
+				{ id: 'a', durationSec: 1 },
+				{ id: 'b', durationSec: 0 }
+			]),
+			{ isRebuild: false, hasAnyDur: true, hasMixedDur: false }
+		);
+		// One stamped row means this stack is a rebuild, whatever it carries.
+		assert.deepEqual(
+			dequeue.analyzeDurations([
+				{ id: 'a', expireMs: 500 },
+				{ id: 'b', durationSec: 1 }
+			]),
+			{ isRebuild: true, hasAnyDur: false, hasMixedDur: false }
+		);
+		// A stamp of zero is no stamp: it neither rebuilds nor expires.
+		assert.deepEqual(dequeue.analyzeDurations([{ id: 'a', expireMs: 0, durationSec: 1 }]), {
+			isRebuild: false,
+			hasAnyDur: true,
+			hasMixedDur: false
+		});
+		// The caller may name both fields, and then only those names are read.
+		assert.deepEqual(
+			dequeue.analyzeDurations([{ id: 'a', seconds: 1, expiry: 5 }], {
+				durationField: 'seconds',
+				expireField: 'expiry'
+			}),
+			{ isRebuild: true, hasAnyDur: false, hasMixedDur: false }
+		);
+	});
+
+	test('asks for the dequeue path exactly when expiry or mixed windows need it', () => {
+		// A rebuild alone is enough, without any mixed window.
+		assert.equal(dequeue.shouldUseDequeuePath([{ id: 'a', expireMs: 500 }]), true);
+		assert.equal(
+			dequeue.shouldUseDequeuePath([
+				{ id: 'a', durationSec: 1 },
+				{ id: 'b', durationSec: 2 }
+			]),
+			true
+		);
+		assert.equal(
+			dequeue.shouldUseDequeuePath([
+				{ id: 'a', durationSec: 2 },
+				{ id: 'b', durationSec: 2 }
+			]),
+			false
+		);
+		assert.equal(
+			dequeue.shouldUseDequeuePath([
+				{ id: 'a', durationSec: 1 },
+				{ id: 'b', durationSec: 0 }
+			]),
+			false
+		);
+		assert.equal(dequeue.shouldUseDequeuePath([]), false);
+	});
+
+	test('stamps each row with its own deadline and the latest remaining time', () => {
+		const rows = [
+			{ id: 'one', durationSec: 1 },
+			{ id: 'two', durationSec: 2 }
+		];
+		const stamped = dequeue.stampExpiryTimes(rows, 1000, exact_timing);
+		assert.deepEqual(stamped.rows, [
+			{ id: 'one', durationSec: 1, expireMs: 1750 },
+			{ id: 'two', durationSec: 2, expireMs: 2750 }
+		]);
+		assert.equal(stamped.maxRemainingMs, 1750);
+		// The caller's rows stay untouched: the engine stamps copies.
+		assert.deepEqual(rows, [
+			{ id: 'one', durationSec: 1 },
+			{ id: 'two', durationSec: 2 }
+		]);
+		// A row with no window never expires and never sets a timer.
+		const zero = dequeue.stampExpiryTimes([{ id: 'zero', durationSec: 0 }], 1000, exact_timing);
+		assert.deepEqual(zero.rows, [{ id: 'zero', durationSec: 0, expireMs: 0 }]);
+		assert.equal(zero.maxRemainingMs, 0);
+		// A window that rounds below the shared floor still waits for it.
+		const short = dequeue.stampExpiryTimes([{ id: 'short', durationSec: 0.001 }], 1000, {
+			timeoutDecrementSec: 0.0005,
+			timeoutFloorSec: 0.001
+		});
+		assert.equal(short.rows[0].expireMs, 1001);
+		assert.equal(short.maxRemainingMs, 50);
+	});
+
+	test('keeps a deadline a rebuild already carries', () => {
+		const stamped = dequeue.stampExpiryTimes(
+			[
+				{ id: 'kept', expireMs: 1500, durationSec: 1 },
+				{ id: 'new', durationSec: 2 }
+			],
+			1000,
+			exact_timing
+		);
+		assert.deepEqual(stamped.rows, [
+			{ id: 'kept', expireMs: 1500, durationSec: 1 },
+			{ id: 'new', durationSec: 2, expireMs: 2750 }
+		]);
+		assert.equal(stamped.maxRemainingMs, 1750);
+		// The caller may name the stamp field, and the default stamp is not read then.
+		const named = dequeue.stampExpiryTimes([{ id: 'a', durationSec: 1, deadline: 900 }], 1000, {
+			...exact_timing,
+			expireField: 'deadline'
+		});
+		assert.deepEqual(named.rows, [{ id: 'a', durationSec: 1, deadline: 900 }]);
+		assert.equal(named.maxRemainingMs, 50);
+	});
+
+	test('drops a row at its deadline and keeps the rest', () => {
+		const rows = [
+			{ id: 'none' },
+			{ id: 'zero', expireMs: 0 },
+			{ id: 'later', expireMs: 1800 },
+			{ id: 'now', expireMs: 500 },
+			{ id: 'past', expireMs: 100 }
+		];
+		assert.deepEqual(ids(dequeue.pruneExpired(rows, 500)), ['none', 'zero', 'later']);
+		assert.deepEqual(ids(dequeue.pruneExpired(rows, 499)), ['none', 'zero', 'later', 'now']);
+		assert.deepEqual(ids(dequeue.pruneExpired(rows, 1800)), ['none', 'zero']);
+		// The caller may name the stamp field.
+		assert.deepEqual(
+			ids(dequeue.pruneExpired([{ id: 'a', deadline: 10 }], 5, { expireField: 'deadline' })),
+			['a']
+		);
+	});
+
+	test('waits for the earliest deadline, with the shared floor', () => {
+		assert.equal(dequeue.nextExpiryDelayMs([], 1000), 0);
+		assert.equal(dequeue.nextExpiryDelayMs([{ id: 'a' }], 1000), 0);
+		assert.equal(dequeue.nextExpiryDelayMs([{ id: 'a', expireMs: 0 }], -5), 0);
+		// A deadline that has passed is not a wait, even when it is the last row.
+		assert.equal(dequeue.nextExpiryDelayMs([{ id: 'a', expireMs: 1800 }], 2000), 0);
+		// A row reaches its deadline exactly at its stamp.
+		assert.equal(dequeue.nextExpiryDelayMs([{ id: 'a', expireMs: 1000 }], 1000), 0);
+		// The earliest of several deadlines wins, whichever order they arrive in.
+		assert.equal(
+			dequeue.nextExpiryDelayMs(
+				[
+					{ id: 'later', expireMs: 1500 },
+					{ id: 'sooner', expireMs: 1200 }
+				],
+				1000
+			),
+			200
+		);
+		assert.equal(
+			dequeue.nextExpiryDelayMs(
+				[
+					{ id: 'sooner', expireMs: 1200 },
+					{ id: 'later', expireMs: 1500 }
+				],
+				1000
+			),
+			200
+		);
+		assert.equal(dequeue.nextExpiryDelayMs([{ id: 'a', expireMs: 1200 }], 1000), 200);
+		// A wait shorter than the shared timer floor still waits for the floor.
+		assert.equal(dequeue.nextExpiryDelayMs([{ id: 'a', expireMs: 1010 }], 1000), 50);
+		assert.equal(
+			dequeue.nextExpiryDelayMs([{ id: 'a', deadline: 1200 }], 1000, { expireField: 'deadline' }),
+			200
+		);
+	});
+
+	test('replays the shared cross-driver corpus', () => {
+		for (const vector of corpus.vectors) {
+			assert.equal(dequeue.shouldUseDequeuePath(vector.rows), vector.expectDequeue, vector.id);
+			let rows = vector.rows;
+			for (const step of vector.steps || []) {
+				if (step.action === 'stamp') {
+					const stamped = dequeue.stampExpiryTimes(rows, step.atMs, corpus_timing);
+					rows = stamped.rows;
+					assert.deepEqual(ids(rows), step.expectIds, vector.id);
+					for (const [id, expire] of Object.entries(step.expectExpiries)) {
+						assert.equal(rows.find((row) => row.id === id).expireMs, expire, vector.id);
+					}
+				} else {
+					rows = dequeue.pruneExpired(rows, step.atMs);
+					assert.deepEqual(ids(rows), step.expectIds, vector.id);
+					if (step.expectNextDelayMs !== undefined) {
+						assert.equal(
+							dequeue.nextExpiryDelayMs(rows, step.atMs),
+							step.expectNextDelayMs,
+							vector.id
+						);
+					}
+				}
+			}
+		}
+	});
+
+	test('pins its published vectors to the shared corpus', () => {
+		// Every field, descriptions included: the drivers replay this corpus, so a
+		// drifted vector is a contract change, not a test edit.
+		assert.deepEqual(dequeue.dequeueTestVectors(), corpus.vectors);
+		assert.match(corpus.description, /dequeue\.js/);
+	});
+});
+
+// ============================================
+// ============================================
+// ======= 23/ Tooltip Layout Engine =======
+// ============================================
+// ============================================
+
+suite('23/ Tooltip Layout Engine', () => {
+	const layout = load_commonjs_module(sharedRel('core/ui/data/tooltip/layout.js'));
+	const corpus = JSON.parse(
+		fs.readFileSync(
+			path.resolve(__dirname, '../..', sharedRel('tests/corpus/tooltip/layout_vectors.json')),
+			'utf8'
+		)
+	);
+	const screen = { x: 0, y: 0, w: 1920, h: 1080 };
+	const canvas = { w: 300, h: 80 };
+
+	test('publishes the layout contract and its five shared offsets', () => {
+		assert.deepEqual(layout.CONSTANTS, {
+			caretOffsetX: 15,
+			caretOffsetY: 18,
+			windowOffsetY: 5,
+			windowBottomInsetAhk: 60,
+			windowBottomInsetHs: 40,
+			screenMargin: 5
+		});
+		for (const name of [
+			'resolvePosition',
+			'clampToScreen',
+			'computeStackedGeometry',
+			'computeLlmGeometry',
+			'layoutTestVectors'
+		]) {
+			assert.equal(typeof layout[name], 'function', name);
+		}
+	});
+
+	test('places a tooltip from a caret or a screen anchor, below-right of it', () => {
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'caret', x: 500, y: 400, w: 0, h: 20 }, canvas, screen),
+			{ x: 515, y: 438 }
+		);
+		// A point anchor without a height reads zero instead of inheriting one.
+		assert.deepEqual(layout.resolvePosition({ type: 'caret', x: 500, y: 400 }, canvas, screen), {
+			x: 515,
+			y: 418
+		});
+		// A bridge giving absolute screen coordinates is placed the same way.
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'screen', x: 100, y: 200, h: 0 }, canvas, screen),
+			{
+				x: 115,
+				y: 218
+			}
+		);
+	});
+
+	test('centres a tooltip under an input box, flipping above near the bottom', () => {
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'input_box', x: 960, y: 500, w: 0, h: 0 }, canvas, screen),
+			{ x: 810, y: 505 }
+		);
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'input_box', x: 960, y: 1010, w: 0, h: 0 }, canvas, screen),
+			{ x: 810, y: 925 }
+		);
+		// The flip starts only past the bottom edge: a box whose tooltip ends
+		// exactly on it stays below and is clamped instead.
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'input_box', x: 960, y: 995, w: 0, h: 0 }, canvas, screen),
+			{ x: 810, y: 995 }
+		);
+	});
+
+	test('places a tooltip over the window fallback, flipping above near the bottom', () => {
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'window', x: 1000, y: 500, w: 0, h: 0 }, canvas, screen),
+			{ x: 850, y: 505 }
+		);
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'window', x: 1000, y: 1010, w: 0, h: 0 }, canvas, screen),
+			{ x: 850, y: 925 }
+		);
+		// The flip starts only past the bottom edge here too.
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'window', x: 1000, y: 995, w: 0, h: 0 }, canvas, screen),
+			{ x: 850, y: 995 }
+		);
+	});
+
+	test('falls back to the screen centre-bottom without a known anchor', () => {
+		assert.deepEqual(layout.resolvePosition(null, canvas, screen), { x: 810, y: 995 });
+		// An anchor type no driver produces is no anchor either, with the same
+		// offsets as the absent one.
+		assert.deepEqual(layout.resolvePosition({ type: 'bogus', x: 0, y: 0 }, canvas, screen), {
+			x: 810,
+			y: 995
+		});
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'bogus', x: 0, y: 0 }, canvas, screen, { windowOffsetY: 7 }),
+			{ x: 810, y: 993 }
+		);
+		// The bottom offset is the caller's when it names one.
+		assert.deepEqual(layout.resolvePosition(null, canvas, screen, { windowOffsetY: 7 }), {
+			x: 810,
+			y: 993
+		});
+	});
+
+	test('clamps every position inside the screen margin', () => {
+		// A caret near an edge is clamped instead of leaving the screen.
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'caret', x: 1800, y: 400, h: 20 }, canvas, screen),
+			{ x: 1615, y: 438 }
+		);
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'caret', x: 500, y: 1020, h: 20 }, canvas, screen),
+			{ x: 515, y: 995 }
+		);
+		// The overrides the caller passes reach the cascade and the clamp.
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'caret', x: 100, y: 100, h: 0 }, canvas, screen, {
+				caretOffsetX: 100,
+				caretOffsetY: 50,
+				screenMargin: 10
+			}),
+			{ x: 200, y: 150 }
+		);
+		// A wide margin pulls a corner anchor to the margin, not the shared one.
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'caret', x: 0, y: 0, h: 0 }, canvas, screen, {
+				screenMargin: 50
+			}),
+			{ x: 50, y: 50 }
+		);
+		// A zero margin is a margin the caller chose, not an absent one.
+		assert.deepEqual(
+			layout.resolvePosition({ type: 'caret', x: 1800, y: 400, h: 20 }, canvas, screen, {
+				screenMargin: 0
+			}),
+			{ x: 1620, y: 438 }
+		);
+	});
+
+	test('clamps a candidate position to the screen frame it is given', () => {
+		const frame = { x: 100, y: 200, w: 800, h: 600 };
+		assert.deepEqual(layout.clampToScreen({ x: -100, y: -100 }, canvas, screen), {
+			x: 5,
+			y: 5
+		});
+		assert.deepEqual(layout.clampToScreen({ x: 5000, y: 5000 }, canvas, screen), {
+			x: 1615,
+			y: 995
+		});
+		assert.deepEqual(layout.clampToScreen({ x: 900, y: 900 }, canvas, screen), {
+			x: 900,
+			y: 900
+		});
+		// A frame with its own origin moves both bounds with it.
+		assert.deepEqual(layout.clampToScreen({ x: 0, y: 0 }, canvas, frame), { x: 105, y: 205 });
+		// The margin is the caller's when it names one.
+		assert.deepEqual(layout.clampToScreen({ x: 0, y: 0 }, canvas, screen, 20), { x: 20, y: 20 });
+	});
+
+	test('measures the stacked hotstring tooltip row by row', () => {
+		const rows = [
+			{ textSize: { w: 100, h: 20 }, labelSize: { w: 0, h: 0 } },
+			{ textSize: { w: 200, h: 30 }, labelSize: { w: 50, h: 10 } }
+		];
+		assert.deepEqual(layout.computeStackedGeometry(rows), {
+			canvasW: 294,
+			canvasH: 79,
+			rowMeta: [
+				{ topY: 0, rowH: 34 },
+				{ topY: 35, rowH: 44 }
+			],
+			maxTextW: 200,
+			maxLabelW: 50,
+			labelZone: 66
+		});
+		// Without a label column the gap is not reserved at all.
+		assert.deepEqual(
+			layout.computeStackedGeometry([
+				{ textSize: { w: 10, h: 5 }, labelSize: { w: 0, h: 0 } },
+				{ textSize: { w: 10, h: 5 }, labelSize: { w: 0, h: 0 } }
+			]),
+			{
+				canvasW: 38,
+				canvasH: 39,
+				rowMeta: [
+					{ topY: 0, rowH: 19 },
+					{ topY: 20, rowH: 19 }
+				],
+				maxTextW: 10,
+				maxLabelW: 0,
+				labelZone: 0
+			}
+		);
+		// Every measurement is the caller's when it names one; a lone row has no
+		// separator after it.
+		assert.deepEqual(
+			layout.computeStackedGeometry([{ textSize: { w: 10, h: 5 }, labelSize: { w: 4, h: 2 } }], {
+				padX: 0,
+				padY: 1,
+				labelGap: 2,
+				separatorH: 3
+			}),
+			{
+				canvasW: 16,
+				canvasH: 7,
+				rowMeta: [{ topY: 0, rowH: 7 }],
+				maxTextW: 10,
+				maxLabelW: 4,
+				labelZone: 6
+			}
+		);
+		assert.deepEqual(layout.computeStackedGeometry([]), {
+			canvasW: 28,
+			canvasH: 0,
+			rowMeta: [],
+			maxTextW: 0,
+			maxLabelW: 0,
+			labelZone: 0
+		});
+	});
+
+	test('measures the LLM tooltip with one combined hint and info row', () => {
+		const blocks = {
+			predsSize: { w: 200, h: 40 },
+			hintSize: { w: 150, h: 12 },
+			infoSize: { w: 120, h: 10 },
+			combinedSize: { w: 180, h: 24 },
+			fixedWidth: null
+		};
+		assert.deepEqual(layout.computeLlmGeometry(blocks), {
+			canvasW: 228,
+			canvasH: 94,
+			isCombined: true,
+			predsFrame: { x: 14, y: 7, w: 200, h: 40 },
+			separatorY: 55,
+			hintFrame: null,
+			infoFrame: null,
+			combinedFrame: { x: 0, y: 63, w: 228, h: 24 }
+		});
+		// The combined row is accepted at exactly the prediction width.
+		assert.equal(
+			layout.computeLlmGeometry({ ...blocks, combinedSize: { w: 200, h: 24 } }).isCombined,
+			true
+		);
+		// One pixel wider and the hint and info rows are laid out separately.
+		const separate = layout.computeLlmGeometry({ ...blocks, combinedSize: { w: 201, h: 24 } });
+		assert.equal(separate.isCombined, false);
+		assert.deepEqual(separate, {
+			canvasW: 228,
+			canvasH: 96,
+			isCombined: false,
+			predsFrame: { x: 14, y: 7, w: 200, h: 40 },
+			separatorY: 55,
+			hintFrame: { x: 0, y: 63, w: 228, h: 12 },
+			infoFrame: { x: 0, y: 79, w: 228, h: 10 },
+			combinedFrame: null
+		});
+		// A measurement wider than the predictions sets the canvas width.
+		const fixed = layout.computeLlmGeometry({ ...blocks, fixedWidth: 300 });
+		assert.equal(fixed.canvasW, 328);
+		assert.equal(fixed.isCombined, true);
+	});
+
+	test('combines a hint and an info row only when both are measured', () => {
+		const preds = { w: 200, h: 40 };
+		const combined = { w: 180, h: 24 };
+		// A combined measurement alone means nothing: the row it joins is missing.
+		for (const blocks of [
+			{ hintSize: { w: 150, h: 12 }, infoSize: null },
+			{ hintSize: null, infoSize: { w: 120, h: 10 } },
+			{ hintSize: null, infoSize: null }
+		]) {
+			const geometry = layout.computeLlmGeometry({
+				predsSize: preds,
+				combinedSize: combined,
+				fixedWidth: null,
+				...blocks
+			});
+			assert.equal(geometry.isCombined, false);
+			assert.equal(geometry.combinedFrame, null);
+		}
+	});
+
+	test('stacks a lone hint or info block, and none at all', () => {
+		const preds = { w: 200, h: 40 };
+		const hintOnly = layout.computeLlmGeometry({
+			predsSize: preds,
+			hintSize: { w: 150, h: 12 },
+			infoSize: null,
+			combinedSize: null,
+			fixedWidth: null
+		});
+		assert.deepEqual(hintOnly, {
+			canvasW: 228,
+			canvasH: 82,
+			isCombined: false,
+			predsFrame: { x: 14, y: 7, w: 200, h: 40 },
+			separatorY: 55,
+			hintFrame: { x: 0, y: 63, w: 228, h: 12 },
+			infoFrame: null,
+			combinedFrame: null
+		});
+		const infoOnly = layout.computeLlmGeometry({
+			predsSize: preds,
+			hintSize: null,
+			infoSize: { w: 120, h: 10 },
+			combinedSize: null,
+			fixedWidth: null
+		});
+		assert.deepEqual(infoOnly, {
+			canvasW: 228,
+			canvasH: 80,
+			isCombined: false,
+			predsFrame: { x: 14, y: 7, w: 200, h: 40 },
+			separatorY: 55,
+			hintFrame: null,
+			infoFrame: { x: 0, y: 63, w: 228, h: 10 },
+			combinedFrame: null
+		});
+		// Predictions alone need no separator at all.
+		assert.deepEqual(
+			layout.computeLlmGeometry({
+				predsSize: preds,
+				hintSize: null,
+				infoSize: null,
+				combinedSize: null,
+				fixedWidth: null
+			}),
+			{
+				canvasW: 228,
+				canvasH: 54,
+				isCombined: false,
+				predsFrame: { x: 14, y: 7, w: 200, h: 40 },
+				separatorY: null,
+				hintFrame: null,
+				infoFrame: null,
+				combinedFrame: null
+			}
+		);
+	});
+
+	test('replays the shared cross-driver corpus', () => {
+		for (const vector of corpus.vectors) {
+			assert.deepEqual(
+				layout.resolvePosition(vector.anchor, vector.canvasSize, vector.screenFrame),
+				vector.expected,
+				vector.id
+			);
+		}
+	});
+
+	test('pins its published vectors to the shared corpus', () => {
+		assert.deepEqual(layout.layoutTestVectors(), corpus.vectors);
+		assert.match(corpus.description, /layout\.js/);
+	});
+});
+
+// ============================================
+// ============================================
+// ======= 24/ Tooltip Surface Lifecycle =======
+// ============================================
+// ============================================
+
+suite('24/ Tooltip Surface Lifecycle', () => {
+	const lifecycle = load_commonjs_module(sharedRel('core/ui/data/tooltip/lifecycle.js'));
+
+	test('publishes the four phases in composition order', () => {
+		assert.deepEqual(lifecycle.PHASES, ['teardown', 'suspend', 'prepare', 'reveal']);
+		assert.deepEqual(lifecycle.lifecyclePhases(), ['teardown', 'suspend', 'prepare', 'reveal']);
+		// A caller receives its own list, so editing it cannot reorder the phases
+		// every driver composes.
+		const phases = lifecycle.lifecyclePhases();
+		phases.push('ghost');
+		assert.deepEqual(lifecycle.lifecyclePhases(), ['teardown', 'suspend', 'prepare', 'reveal']);
+	});
+
+	test('publishes the five invariants the drivers implement', () => {
+		assert.deepEqual(lifecycle.lifecycleContract(), [
+			{
+				id: 'teardown_border_first',
+				description: 'TEARDOWN and SUSPEND always hide the border before the content surface.'
+			},
+			{
+				id: 'prepare_while_hidden',
+				description:
+					'PREPARE keeps both surfaces hidden until border bitmap and content controls are ready.'
+			},
+			{
+				id: 'reveal_atomic',
+				description: 'REVEAL shows content and border together — never content alone on screen.'
+			},
+			{
+				id: 'prepare_failure_teardown',
+				description: 'Any PREPARE exception triggers TEARDOWN so no partial overlay lingers.'
+			},
+			{
+				id: 'dequeue_suspend_not_teardown',
+				description:
+					'Stacked row expiry rebuilds use SUSPEND+PREPARE+REVEAL to avoid border-only flashes.'
+			}
+		]);
+	});
+});
+
+// ============================================
+// ============================================
+// ======= 25/ Value Check (canonical) =======
+// ============================================
+// ============================================
+
+suite('25/ Value Check (canonical)', () => {
+	const check = load_es_module(sharedRel('settings/data/value_schema/value_check.js'));
+	const vectors = JSON.parse(
+		fs.readFileSync(
+			path.resolve(
+				__dirname,
+				'../..',
+				sharedRel('settings/data/value_schema/value_check_vectors.json')
+			),
+			'utf8'
+		)
+	);
+	const declaration = (name) => vectors.declarations[name];
+	// JSON cannot spell the three non-finite numbers, so the vectors carry them
+	// as text and the harness turns them back into the values a host can hold.
+	const storedValue = (value) => {
+		if (value === 'nan') return Number.NaN;
+		if (value === 'inf') return Number.POSITIVE_INFINITY;
+		if (value === '-inf') return Number.NEGATIVE_INFINITY;
+		return value;
+	};
+
+	test('publishes its closed reason and type lists, and the inherit marker', () => {
+		assert.deepEqual(check.REASONS, [
+			'empty',
+			'wrong_type',
+			'not_finite',
+			'not_integer',
+			'below_minimum',
+			'above_maximum',
+			'not_allowed',
+			'too_long',
+			'not_url'
+		]);
+		assert.deepEqual(check.TYPES, [
+			'integer',
+			'decimal',
+			'boolean',
+			'enum',
+			'string',
+			'path',
+			'url'
+		]);
+		assert.deepEqual(check.INHERIT, { inherit: true });
+		assert.equal(Object.isFrozen(check.INHERIT), true);
+	});
+
+	test('replays every stored value vector', () => {
+		for (const vector of vectors.stored) {
+			const result = check.checkValue(declaration(vector.declaration), storedValue(vector.value));
+			assert.equal(result.ok, vector.ok, vector.id);
+			if (vector.ok) assert.deepEqual(result.value, vector.value, vector.id);
+			else assert.equal(result.reason, vector.reason, vector.id);
+		}
+	});
+
+	test('replays every typed-entry vector', () => {
+		for (const vector of vectors.entry) {
+			const fallback = vector.override ? check.INHERIT : vector.default;
+			const result = check.parseEntry(declaration(vector.declaration), vector.text, fallback);
+			assert.equal(result.ok, vector.ok, vector.id);
+			if (!vector.ok) {
+				assert.equal(result.reason, vector.reason, vector.id);
+				if (vector.min !== undefined) assert.equal(result.min, vector.min, vector.id);
+				if (vector.max !== undefined) assert.equal(result.max, vector.max, vector.id);
+				continue;
+			}
+			if (vector.inherit) {
+				assert.deepEqual(result, { ok: true, inherit: true }, vector.id);
+				continue;
+			}
+			assert.deepEqual(result.value, vector.value, vector.id);
+			assert.equal(result.reset, vector.reset, vector.id);
+		}
+	});
+
+	test('replays every refusal message vector', () => {
+		for (const vector of vectors.messages) {
+			const entry = declaration(vector.declaration);
+			const result = check.parseEntry(entry, vector.text);
+			assert.deepEqual(check.messageParts(entry, result), vector.parts, vector.id);
+		}
+	});
+
+	test('finds a declaration by name or by one-star pattern', () => {
+		const schema = {
+			settings: {
+				'a.b': { type: 'integer' },
+				'a.*': { type: 'string' },
+				'x.*.z': { type: 'boolean' },
+				plain: { type: 'boolean' }
+			}
+		};
+		assert.deepEqual(check.entryFor(schema, 'plain'), { type: 'boolean' });
+		assert.deepEqual(check.entryFor(schema, 'a.b'), { type: 'integer' });
+		assert.deepEqual(check.entryFor(schema, 'a.c'), { type: 'string' });
+		assert.deepEqual(check.entryFor(schema, 'x.anything.z'), { type: 'boolean' });
+		// The literal declaration wins over a pattern declared before it.
+		assert.deepEqual(
+			check.entryFor(
+				{ settings: { 'a.*': { type: 'string' }, 'a.b': { type: 'integer' } } },
+				'a.b'
+			),
+			{ type: 'integer' }
+		);
+		// Two patterns may match; the first one listed answers.
+		assert.deepEqual(
+			check.entryFor(
+				{ settings: { '*.b': { type: 'boolean' }, 'a.*': { type: 'string' } } },
+				'a.b'
+			),
+			{ type: 'boolean' }
+		);
+		// A pattern matches one segment and only in its own positions.
+		for (const missing of ['a.b.c', 'x.anything', 'nothing']) {
+			assert.throws(() => check.entryFor(schema, missing), /value schema declares no setting/);
+		}
+		assert.throws(() => check.entryFor(null, 'a'), /value schema has no settings/);
+		assert.throws(() => check.entryFor({ settings: 'x' }, 'a'), /value schema has no settings/);
+	});
+
+	test('carries the bounds of the declaration on a refusal', () => {
+		assert.deepEqual(check.checkValue(declaration('timeout_ms'), 600001), {
+			ok: false,
+			reason: 'above_maximum',
+			min: 1,
+			max: 600000
+		});
+		assert.deepEqual(check.checkValue(declaration('debounce_ms'), 10), {
+			ok: false,
+			reason: 'below_minimum',
+			min: 50,
+			max: 10000
+		});
+		// A declaration without bounds refuses without inventing them.
+		assert.deepEqual(check.checkValue(declaration('flag'), 1), { ok: false, reason: 'wrong_type' });
+		// A link that only becomes a valid URL further in is refused: the scheme
+		// starts the value, it does not appear anywhere in it.
+		assert.deepEqual(check.checkValue(declaration('web_url'), 'xhttps://exemple.fr'), {
+			ok: false,
+			reason: 'not_url'
+		});
+		assert.throws(() => check.checkValue(null, 1), /needs a declared type/);
+		assert.throws(() => check.checkValue({ type: 'mystery' }, 1), /needs a declared type/);
+		// One declared special value is enough: the list is not all-or-nothing.
+		assert.deepEqual(
+			check.checkValue(
+				{
+					type: 'integer',
+					min: 0,
+					max: 10,
+					special: [
+						{ value: 0, label_key: 'value_check.special.off' },
+						{ value: -1, label_key: 'value_check.special.never' }
+					]
+				},
+				-1
+			),
+			{ ok: true, value: -1 }
+		);
+	});
+
+	test('refuses a box value that is not text, and keeps a text value verbatim', () => {
+		assert.deepEqual(check.parseEntry(declaration('timeout_ms'), 5), {
+			ok: false,
+			reason: 'wrong_type',
+			min: 1,
+			max: 600000
+		});
+		// A blank text setting is its own value: it is not trimmed away.
+		assert.deepEqual(check.parseEntry(declaration('optional_url'), '  '), {
+			ok: true,
+			value: '  '
+		});
+		// A path keeps its blanks too, and a refusal without bounds invents none.
+		assert.deepEqual(check.parseEntry(declaration('folder'), ' /a b '), {
+			ok: true,
+			value: ' /a b '
+		});
+		assert.deepEqual(check.parseEntry(declaration('level'), 5), {
+			ok: false,
+			reason: 'wrong_type'
+		});
+	});
+
+	test('resets a blank number to its fallback, or inherits it for an override', () => {
+		assert.deepEqual(check.parseEntry(declaration('timeout_ms'), '   '), {
+			ok: false,
+			reason: 'empty',
+			min: 1,
+			max: 600000
+		});
+		assert.deepEqual(check.parseEntry(declaration('timeout_ms'), '  ', 2000), {
+			ok: true,
+			value: 2000,
+			reset: true
+		});
+		assert.deepEqual(check.parseEntry(declaration('timeout_ms'), '', check.INHERIT), {
+			ok: true,
+			inherit: true
+		});
+		// The fallback branch belongs to numbers: a blank text box keeps its type.
+		assert.deepEqual(check.parseEntry(declaration('trigger'), '   ', 2000), {
+			ok: false,
+			reason: 'too_long'
+		});
+		assert.deepEqual(check.parseEntry(declaration('flag'), '  ', true), {
+			ok: false,
+			reason: 'empty'
+		});
+		// A decimal box keeps a two-digit fraction, with either separator.
+		assert.deepEqual(check.parseEntry(declaration('temperature'), '1.55'), {
+			ok: true,
+			value: 1.55
+		});
+		assert.deepEqual(check.parseEntry(declaration('temperature'), '1,55'), {
+			ok: true,
+			value: 1.55
+		});
+		// `false` is a value, not an absent one.
+		assert.deepEqual(check.parseEntry(declaration('flag'), ' false '), { ok: true, value: false });
+	});
+
+	test('scales a special value into the unit the person typed', () => {
+		const entry = {
+			type: 'decimal',
+			entry_scale: 1000,
+			entry_type: 'integer',
+			entry_unit: 'ms',
+			unit: 's',
+			min: 0,
+			max: 10,
+			special: [{ value: 0.5, label_key: 'value_check.special.half' }]
+		};
+		assert.deepEqual(
+			check.messageParts(entry, { ok: false, reason: 'below_minimum', min: 0, max: 10 }),
+			[
+				// The bounds reach this function already scaled by parseEntry.
+				{
+					key: 'dialog.value_check.range_integer_unit',
+					args: [0, 10, { key: 'value_check.unit.ms' }]
+				},
+				{ key: 'dialog.value_check.special', args: [500, { key: 'value_check.special.half' }] }
+			]
+		);
+	});
+
+	test('writes bounds whole, and other numbers to 15 significant digits', () => {
+		assert.equal(check.formatNumber(2000), '2000');
+		assert.equal(check.formatNumber(0), '0');
+		assert.equal(check.formatNumber(0.1), '0.1');
+		// The sum every float holds a visible tail for reads as the number meant.
+		assert.equal(check.formatNumber(0.1 + 0.2), '0.3');
+		// A whole number keeps every digit the runtime holds for it.
+		assert.equal(check.formatNumber(123456789012345678), '123456789012345680');
+	});
+
+	test('renders a refusal with its translated parts and positional arguments', () => {
+		const templates = {
+			'dialog.value_check.range_integer': 'Enter a whole number from {1} to {2}',
+			'dialog.value_check.special': '{1} means {2}',
+			'value_check.special.off': 'off',
+			'value_check.unit.ms': 'ms',
+			'dialog.value_check.range_integer_unit': 'From {1} to {2} {3}',
+			extra: 'extra {1}{2}{3}'
+		};
+		const translate = (key) => templates[key];
+		const parts = [
+			{ key: 'dialog.value_check.range_integer', args: [1, 600000] },
+			{ key: 'dialog.value_check.special', args: [0, { key: 'value_check.special.off' }] }
+		];
+		assert.equal(
+			check.renderMessage(parts, translate),
+			'Enter a whole number from 1 to 600000 0 means off'
+		);
+		// A unit argument is a key too.
+		assert.equal(
+			check.renderMessage(
+				[
+					{
+						key: 'dialog.value_check.range_integer_unit',
+						args: [1, 10000, { key: 'value_check.unit.ms' }]
+					}
+				],
+				translate
+			),
+			'From 1 to 10000 ms'
+		);
+		// An empty argument is a value, and a missing one keeps its placeholder.
+		assert.equal(check.renderMessage([{ key: 'extra', args: ['', 'x'] }], translate), 'extra x{3}');
+		// `null` is text, not a key, and a float is written as formatNumber writes it.
+		assert.equal(
+			check.renderMessage([{ key: 'extra', args: [null] }], translate),
+			'extra null{2}{3}'
+		);
+		assert.equal(
+			check.renderMessage([{ key: 'extra', args: [0.1 + 0.2] }], translate),
+			'extra 0.3{2}{3}'
+		);
+		// A placeholder is any digit run, not a single digit.
+		assert.equal(
+			check.renderMessage([{ key: 'tenth', args: [1, 2, 3, 4, 5, 6, 7, 8, 9, 'ten'] }], (key) =>
+				key === 'tenth' ? '{10}' : undefined
+			),
+			'ten'
+		);
+		assert.throws(
+			() => check.renderMessage([{ key: 'nowhere', args: [] }], translate),
+			/no text for nowhere/
+		);
+	});
+
+	test('guards a consuming boundary with the setting name and the value', () => {
+		const schema = { settings: { timeout_ms: declaration('timeout_ms') } };
+		assert.equal(check.requireValue(schema, 'timeout_ms', 2000), 2000);
+		assert.throws(
+			() => check.requireValue(schema, 'timeout_ms', 600001),
+			(error) => {
+				assert.equal(error instanceof RangeError, true);
+				assert.equal(error.message, 'timeout_ms refused (above_maximum): 600001');
+				return true;
+			}
+		);
+	});
+});
+
 // ====================================
 // ====================================
-// ======= 22/ Stryker Configuration =======
+// ======= 26/ Stryker Configuration =======
 // ====================================
 // ====================================
 
-suite('22/ Stryker Configuration', () => {
+suite('26/ Stryker Configuration', () => {
 	const root = path.resolve(__dirname, '../..');
 	const config = load_config('stryker.config.mjs');
 	// Every target, in the order the config lists them: adding or dropping one is a
@@ -4573,7 +5657,11 @@ suite('22/ Stryker Configuration', () => {
 		'static/ergopti_plus/_shared/ui/metrics_chart_values.js',
 		'static/ergopti_plus/_shared/ui/metrics_calendar.js',
 		'static/ergopti_plus/_shared/ui/metrics_rebuild_banner.js',
-		'static/ergopti_plus/_shared/ui/program_parameter.js'
+		'static/ergopti_plus/_shared/ui/program_parameter.js',
+		'static/ergopti_plus/_shared/core/ui/data/tooltip/dequeue.js',
+		'static/ergopti_plus/_shared/core/ui/data/tooltip/layout.js',
+		'static/ergopti_plus/_shared/core/ui/data/tooltip/lifecycle.js',
+		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js'
 	];
 
 	test('runs this harness as its only test command', () => {

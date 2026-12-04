@@ -57,13 +57,16 @@ function effectiveDurationSec(callerDurationSec, opts) {
 }
 
 /**
+ * Reads a row's window as a number. Callers decide what counts as a window:
+ * keeping the threshold here duplicated their `> 0` and made one of the two
+ * comparisons unobservable, since both sides of it yield 0.
  * @param {object} row
  * @param {string} field
  * @returns {number}
  */
 function rowDurationSec(row, field) {
 	const d = row[field];
-	return typeof d === 'number' && d > 0 ? d : 0;
+	return typeof d === 'number' ? d : 0;
 }
 
 /**
@@ -179,7 +182,9 @@ function pruneExpired(rows, nowMs, opts = {}) {
 	const remaining = [];
 	for (const row of rows) {
 		const exp = row[expireField];
-		if (!exp || exp === 0 || nowMs < exp) {
+		// `!exp` already covers a zero stamp, so testing it again would be a
+		// second guard nothing can reach.
+		if (!exp || nowMs < exp) {
 			remaining.push(row);
 		}
 	}
@@ -199,10 +204,12 @@ function nextExpiryDelayMs(rows, nowMs, opts = {}) {
 	for (const row of rows) {
 		const exp = row[expireField];
 		if (exp > 0 && nowMs < exp) {
-			if (earliest == null || exp < earliest) earliest = exp;
+			// `Math.min` keeps the smallest deadline without a second comparison
+			// whose equal case could not be told apart from the first one.
+			earliest = earliest === null ? exp : Math.min(earliest, exp);
 		}
 	}
-	if (earliest == null) return 0;
+	if (earliest === null) return 0;
 	return Math.max(MIN_TIMER_MS, earliest - nowMs);
 }
 

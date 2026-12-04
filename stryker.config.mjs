@@ -67,6 +67,18 @@ const config = {
 		// version, the executable in the host's syntax and the literal arguments,
 		// read back and refused field by field.
 		'static/ergopti_plus/_shared/ui/program_parameter.js',
+		// The stacked-row expiry engine the AHK and Hammerspoon tooltips both
+		// replay: one shared corpus, every deadline branch reachable from rows.
+		'static/ergopti_plus/_shared/core/ui/data/tooltip/dequeue.js',
+		// The layout engine the same two tooltips share: the anchor cascade, the
+		// screen clamp and both canvas geometries, driven by the layout corpus.
+		'static/ergopti_plus/_shared/core/ui/data/tooltip/layout.js',
+		// The ordered phases and the invariants both tooltips follow while they
+		// are hidden, so no driver can show a surface before it is painted.
+		'static/ergopti_plus/_shared/core/ui/data/tooltip/lifecycle.js',
+		// The one value rule the three drivers and the web pages share: the
+		// schema, the stored and typed vectors, and the refusal sentences.
+		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js',
 		'!**/node_modules/**'
 	],
 

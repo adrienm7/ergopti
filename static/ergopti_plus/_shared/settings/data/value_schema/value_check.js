@@ -79,16 +79,20 @@ const INTEGER_TEXT = /^[+-]?[0-9]+$/;
 function entryFor(schema, key) {
 	const settings = schema && schema.settings;
 	if (!settings || typeof settings !== 'object') throw new Error('value schema has no settings');
-	if (Object.prototype.hasOwnProperty.call(settings, key)) return settings[key];
 	const segments = String(key).split('.');
+	// One pass, two outcomes: the literal declaration always wins, wherever it
+	// sits, and the first pattern that matches answers when there is none. A
+	// separate literal lookup would return exactly what its own iteration would.
+	let pattern;
 	for (const name of Object.keys(settings)) {
-		if (!name.includes('*')) continue;
-		const pattern = name.split('.');
-		if (pattern.length !== segments.length) continue;
-		if (pattern.every((part, index) => part === '*' || part === segments[index])) {
-			return settings[name];
+		if (name === key) return settings[name];
+		const parts = name.split('.');
+		if (parts.length !== segments.length) continue;
+		if (parts.every((part, index) => part === '*' || part === segments[index])) {
+			pattern = pattern ?? settings[name];
 		}
 	}
+	if (pattern !== undefined) return pattern;
 	throw new Error(`value schema declares no setting ${key}`);
 }
 
@@ -114,8 +118,10 @@ function checkNumber(entry, value) {
 	if (!Number.isFinite(value)) return refusal('not_finite', entry);
 	if (isSpecial(entry, value)) return { ok: true, value };
 	if (entry.type === 'integer' && !Number.isInteger(value)) return refusal('not_integer', entry);
-	if (entry.min !== undefined && value < entry.min) return refusal('below_minimum', entry);
-	if (entry.max !== undefined && value > entry.max) return refusal('above_maximum', entry);
+	// A declaration without a bound compares against `undefined`, which is
+	// false, so testing for the bound first would be a second guard.
+	if (value < entry.min) return refusal('below_minimum', entry);
+	if (value > entry.max) return refusal('above_maximum', entry);
 	return { ok: true, value };
 }
 
@@ -141,7 +147,7 @@ function checkValue(entry, value) {
 			if (typeof value !== 'string') return refusal('wrong_type', entry);
 			if (value === '' && entry.allow_empty !== true) return refusal('empty', entry);
 			// Characters, not UTF-16 units: an emoji counts once in every driver.
-			if (entry.max_length !== undefined && Array.from(value).length > entry.max_length) {
+			if (Array.from(value).length > entry.max_length) {
 				return refusal('too_long', entry);
 			}
 			if (entry.type === 'url' && !URL_TEXT.test(value)) return refusal('not_url', entry);
@@ -185,7 +191,9 @@ function parseEntry(entry, text, fallback) {
 			return entryRefusal('not_integer', entry);
 		const typed = Number(trimmed.replace(',', '.'));
 		const scale = entry.entry_scale || 1;
-		const result = checkNumber(entry, scale === 1 ? typed : typed / scale);
+		// Dividing by 1 is the identity, so a `scale === 1` branch would only
+		// decide between the same two values.
+		const result = checkNumber(entry, typed / scale);
 		return result.ok ? result : entryRefusal(result.reason, entry);
 	}
 	if (entry.type === 'boolean') {
