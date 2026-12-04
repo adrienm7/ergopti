@@ -79,6 +79,9 @@
 		{ "id": "humanoide-takes-its-diaeresis", "typed": "humanoide ", "expected": "humanoïde " },
 		{ "id": "surete-takes-its-circumflex", "typed": "surete ", "expected": "sûreté " },
 		{ "id": "contrecoeur-takes-its-ligature", "typed": "contrecoeur ", "expected": "contrecœur " },
+		{ "id": "etre-takes-its-circumflex", "typed": "peut etre ", "expected": "peut être " },
+		{ "id": "enquete-takes-its-circumflex", "typed": "une enquete ", "expected": "une enquête " },
+		{ "id": "english-sure-keeps-its-spelling", "typed": "sure ", "expected": "sure " },
 		{ "id": "haiti-takes-its-diaeresis", "typed": "haiti ", "expected": "Haïti " },
 		{
 			"id": "imperative-takes-its-hyphen",
