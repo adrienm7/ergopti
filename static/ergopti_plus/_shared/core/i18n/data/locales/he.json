@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "לא זמין: ב-Linux למקש יש קוד אחד בלבד. כדי לשמור על המקום הפיזי ובכל זאת להקליד Ergopti, התקינו את פריסת Ergopti במערכת: המשחק יעבור אליה אז.",
 	"platform_reason.game_keys_letters_needs_base_layout": "לא זמין: כשפריסת Ergopti מותקנת, המערכת קובעת איזה מקש משחק קורא. כדי שמקשי המשחק יעקבו אחר האותיות, בחרו פריסת QWERTY או AZERTY ובחרו ב-Ergopti כפריסה להדמיה.",
 	"platform_reason.game_keys_vk_games_follow_letters": "יש משחקים (Unreal Engine…) שקוראים את האות ולא את המקום: המקשים שלהם עוקבים אחר אותיות Ergopti.",
-	"platform_reason.game_keys_hid_games_are_physical": "משחקים שקוראים את המקלדת הפיזית (GameController) תמיד שומרים על המקום הפיזי."
+	"platform_reason.game_keys_hid_games_are_physical": "משחקים שקוראים את המקלדת הפיזית (GameController) תמיד שומרים על המקום הפיזי.",
+	"menu.hotstrings.typed_languages": "אני מקליד/ה גם ב",
+	"menu.hotstrings.typed_languages_none": "אין שפה אחרת",
+	"menu.hotstrings.typed_languages_apps": "שפות הקלדה לפי יישום",
+	"menu.hotstrings.typed_languages_app": "עבור {1}",
+	"menu.hotstrings.typed_languages_app_default": "כמו שאר היישומים",
+	"menu.hotstrings.typed_languages_no_app": "לפי יישום: הקלד/י קודם ביישום",
+	"menu.hotstrings.disabled_entries": "מילים שלעולם אינן מתוקנות",
+	"menu.hotstrings.disabled_entries_none": "אין מילים",
+	"menu.hotstrings.disable_last_entry": "לעולם לא לתקן שוב את „{1}”",
+	"menu.hotstrings.disable_last_entry_none": "לעולם לא לתקן שוב: אין תיקון אחרון",
+	"menu.hotstrings.disabled_entry_enable": "לתקן שוב את „{1}”"
 }

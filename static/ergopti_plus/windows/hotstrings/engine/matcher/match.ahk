@@ -535,6 +535,11 @@ _HSE_RebuildStarTriggerIndex() {
 ; (the AHK ``?`` flag) bypasses the check entirely.
 _HSE_WordBoundaryAllows(Buf, Spec, ObservedLength := 0) {
 		global HSE_StartIsWordBoundary
+		; « Je tape aussi en »: every candidate of the three paths (firing, preview,
+		; cascade) passes this gate, so a language-blocked entry is refused here and
+		; a lower one can still win (hotstrings/engine/catalogue/language_conflicts.ahk).
+		if _HSE_LanguageBlocks(Spec)
+				return false
 		MatchedLength := ObservedLength ? ObservedLength : Spec.Length
 		; HSE_WORD_BOUNDARIES, not HSE_WORD_TERMINATORS. A quote does not terminate
 		; a trigger body but it does open a word, and the preview anchors on exactly
@@ -658,4 +663,28 @@ HSE_SuffixMatches(Buffer, Trigger, CaseSensitive) {
 				return BufSuffix == Trigger
 		}
 		return StrLower(BufSuffix) == StrLower(Trigger)
+}
+
+; The matcher's view of « Je tape aussi en »: the mask of the languages in force
+; for the window in front, read again through `resolve` only when the foreground
+; window changes. `resolve` stays 0 while no language is typed and no
+; application has its own list (LanguageConflicts_Publish), so the default
+; costs one property test per candidate.
+_HSE_LanguageState() {
+		static State := {hwnd: -1, mask: 0, resolve: 0}
+		return State
+}
+
+; Whether a candidate is out for the languages in force: its ConflictMask (only
+; a tagged entry has one) meets the mask of the window in front.
+_HSE_LanguageBlocks(Spec) {
+		if !Spec.HasOwnProp("ConflictMask")
+				return false
+		State := _HSE_LanguageState()
+		if !State.resolve
+				return false
+		Hwnd := DllCall("GetForegroundWindow", "Ptr")
+		if Hwnd != State.hwnd
+				State.mask := State.resolve.Call(Hwnd), State.hwnd := Hwnd
+		return (Spec.ConflictMask & State.mask) != 0
 }

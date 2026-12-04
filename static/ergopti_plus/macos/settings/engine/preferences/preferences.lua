@@ -110,6 +110,11 @@ local KEY_MAP = {
 	expansion_delay                      = { sec = "hotstrings"                                        },
 	idle_reset_seconds                   = { sec = "hotstrings"                                        },
 	cascade_max_arrows                   = { sec = "hotstrings"                                        },
+	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »
+	-- (hotstrings/engine/expander/language_filter.lua).
+	typed_languages                      = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES           },
+	typed_languages_apps                 = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES_APPS      },
+	disabled_entries                     = { sec = "hotstrings", key = LEAF.DISABLED_ENTRIES          },
 	click_resets_word                    = { sec = "hotstrings"                                        },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
@@ -754,7 +759,9 @@ end
 
 --- Lua type a stored value has for the manifest entry types whose name is not
 --- a Lua type: a feature row and an array both persist as TOML tables.
-local VALUE_LUA_TYPE = { array = "table", feature = "table" }
+-- A map (layout.game_keys_apps, hotstrings.typed_languages_apps) is a table too:
+-- without it every stored map was refused as « a map is expected here ».
+local VALUE_LUA_TYPE = { array = "table", feature = "table", map = "table" }
 
 --- Whether a persisted scalar has the type and value its manifest entry
 --- declares. load() and current_view() both admit values through this one

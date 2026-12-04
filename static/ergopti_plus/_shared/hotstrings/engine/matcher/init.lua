@@ -245,6 +245,7 @@ end
 --- @return boolean|nil is_noop True when it matched but would replace text with itself.
 function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	if type(mapping) ~= "table" or type(buf_cps) ~= "table" then return nil end
+	if M.language_blocked(mapping) then return nil end
 	local tlen = mapping.tlen
 	if type(tlen) ~= "number" or type(body_len) ~= "number" or body_len < tlen then return nil end
 
@@ -256,6 +257,33 @@ function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	local eff, is_noop = M.decide(mapping, mapping.replacement, typed, prev_char, start_is_boundary)
 	if not eff then return nil, nil, is_noop end
 	return eff, typed
+end
+
+-- « Je tape aussi en » (_shared/hotstrings/engine/language_conflicts.lua): the
+-- set of languages in force for the application in front, nil while none is
+-- typed. Module state, set by the one engine owner (the Linux daemon follows the
+-- focus); macOS decides through its own would_fire and never sets it.
+local _blocked_languages = nil
+
+--- Sets the languages in force; nil or an empty set blocks nothing.
+--- @param set table|nil language code -> true
+function M.set_blocked_languages(set)
+	_blocked_languages = (type(set) == "table" and next(set) ~= nil) and set or nil
+end
+
+--- Whether a mapping's `conflicts` tag meets the languages in force. Every
+--- candidate of firing, cascade and preview passes through mapping_fires, so a
+--- blocked mapping is absent there and a lower one can still win; an untagged
+--- mapping or no typed language answers on the first test.
+--- @param mapping table
+--- @return boolean
+function M.language_blocked(mapping)
+	local conflicts = mapping.conflicts
+	if conflicts == nil or _blocked_languages == nil then return false end
+	for i = 1, #conflicts do
+		if _blocked_languages[conflicts[i]] then return true end
+	end
+	return false
 end
 
 --- Finds the best mapping ending at `body_len`, among those selected by
@@ -381,6 +409,8 @@ function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
 
 	for _, mapping in ipairs(bucket) do
 		if limit and #out >= limit then break end
+		-- A language-blocked mapping is not offered at all, not even struck through.
+		if M.language_blocked(mapping) then goto next_candidate end
 		local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 		local fires = false
 		if eff and mapping.auto_expand and not winner_found then
@@ -412,6 +442,7 @@ function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
 			is_private  = mapping.is_private,
 			field       = mapping.field,
 		}
+		::next_candidate::
 	end
 
 	return out
@@ -683,6 +714,8 @@ function M.new()
 				-- the field — "ya" must not fire in the middle of "yaourt".
 				auto_expand  = source.auto_expand == true,
 				final_result = source.final_result == true,
+				-- The languages in which a word fires it (M.language_blocked).
+				conflicts    = source.conflicts,
 				-- Collision priority, already through the cascade by the time it gets
 				-- here (the loader owns the source tier, because only it knows which
 				-- file an entry came from). Absent means "the caller has no opinion",

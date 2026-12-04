@@ -62,6 +62,27 @@
 				"static/ergopti_plus/linux/tests/unit/ai/engine/agent/test_auto.lua"
 			]
 		},
+		"language_conflicts": {
+			"members": [
+				"hotstrings.typed_languages",
+				"hotstrings.typed_languages_apps",
+				"hotstrings.disabled_entries"
+			],
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"static/ergopti_plus/linux/hotstrings/engine/language_settings.lua",
+				"static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua",
+				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/catalogue/test_language_conflicts.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/engine/test_language_conflicts_match.lua"
+			]
+		},
 		"word_reset": {
 			"members": [
 				"hotstrings.idle_reset_seconds",

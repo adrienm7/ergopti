@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Indisponible : sous Linux, une touche n’a qu’un code. Pour garder la place physique tout en tapant Ergopti, installez la disposition Ergopti dans le système : un jeu bascule alors dessus.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Indisponible : avec la disposition Ergopti installée, le système décide de la touche qu’un jeu lit. Pour que les touches de jeu suivent les lettres, sélectionnez une disposition QWERTY ou AZERTY et choisissez Ergopti comme disposition à émuler.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Certains jeux (Unreal Engine…) lisent la lettre et non la place : leurs touches suivent les lettres Ergopti.",
-	"platform_reason.game_keys_hid_games_are_physical": "Les jeux qui lisent le clavier matériel (GameController) gardent toujours la place physique."
+	"platform_reason.game_keys_hid_games_are_physical": "Les jeux qui lisent le clavier matériel (GameController) gardent toujours la place physique.",
+	"menu.hotstrings.typed_languages": "Je tape aussi en",
+	"menu.hotstrings.typed_languages_none": "aucune autre langue",
+	"menu.hotstrings.typed_languages_apps": "Langues tapées par application",
+	"menu.hotstrings.typed_languages_app": "Pour {1}",
+	"menu.hotstrings.typed_languages_app_default": "Comme les autres applications",
+	"menu.hotstrings.typed_languages_no_app": "Par application : tapez d’abord dans l’application",
+	"menu.hotstrings.disabled_entries": "Mots jamais corrigés",
+	"menu.hotstrings.disabled_entries_none": "Aucun mot",
+	"menu.hotstrings.disable_last_entry": "Ne plus jamais corriger « {1} »",
+	"menu.hotstrings.disable_last_entry_none": "Ne plus jamais corriger : aucune correction récente",
+	"menu.hotstrings.disabled_entry_enable": "Corriger de nouveau « {1} »"
 }

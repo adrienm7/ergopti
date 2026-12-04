@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Nicht verfügbar: Unter Linux hat eine Taste nur einen Code. Um die physische Stelle zu behalten und trotzdem Ergopti zu tippen, installieren Sie das Ergopti-Layout im System: Ein Spiel wechselt dann darauf.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Nicht verfügbar: Mit installiertem Ergopti-Layout entscheidet das System, welche Taste ein Spiel liest. Damit die Spieltasten den Buchstaben folgen, wählen Sie ein QWERTY- oder AZERTY-Layout und Ergopti als zu emulierendes Layout.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Manche Spiele (Unreal Engine…) lesen den Buchstaben, nicht die Stelle: Ihre Tasten folgen den Ergopti-Buchstaben.",
-	"platform_reason.game_keys_hid_games_are_physical": "Spiele, die die Hardware-Tastatur lesen (GameController), behalten immer die physische Stelle."
+	"platform_reason.game_keys_hid_games_are_physical": "Spiele, die die Hardware-Tastatur lesen (GameController), behalten immer die physische Stelle.",
+	"menu.hotstrings.typed_languages": "Ich tippe auch auf",
+	"menu.hotstrings.typed_languages_none": "keine andere Sprache",
+	"menu.hotstrings.typed_languages_apps": "Getippte Sprachen pro Anwendung",
+	"menu.hotstrings.typed_languages_app": "Für {1}",
+	"menu.hotstrings.typed_languages_app_default": "Wie die anderen Anwendungen",
+	"menu.hotstrings.typed_languages_no_app": "Pro Anwendung: zuerst in der Anwendung tippen",
+	"menu.hotstrings.disabled_entries": "Nie korrigierte Wörter",
+	"menu.hotstrings.disabled_entries_none": "Kein Wort",
+	"menu.hotstrings.disable_last_entry": "„{1}“ nie mehr korrigieren",
+	"menu.hotstrings.disable_last_entry_none": "Nie mehr korrigieren: keine kürzliche Korrektur",
+	"menu.hotstrings.disabled_entry_enable": "„{1}“ wieder korrigieren"
 }

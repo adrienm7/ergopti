@@ -36,6 +36,8 @@ arrow_resets_word = true
 shortcut_resets_word = true
 tap_hold_resets_word = true
 cascade_max_arrows = 3
+typed_languages = []
+disabled_entries = []
 expansion_delay = 0.75
 preview_ai_enabled = true
 preview_autocorrect_enabled = true
@@ -48,6 +50,10 @@ preview_star_enabled = true
 
 [hotstrings.dynamic]
 enabled = false
+
+
+
+[hotstrings.typed_languages_apps]
 
 
 
@@ -915,6 +921,7 @@ sections = [
 	"hotstrings.dynamic.user_code",
 	"hotstrings.dynamic.text_expansion_personal_information",
 	"hotstrings",
+	"hotstrings.typed_languages_apps",
 	"hotstrings.autocorrection.names",
 	"hotstrings.autocorrection.abbreviations",
 	"hotstrings.autocorrection.technical_terms",
@@ -1013,6 +1020,7 @@ sections = [
 sections = [
 	"script",
 	"hotstrings",
+	"hotstrings.typed_languages_apps",
 	"hotstrings.dynamic",
 	"hotstrings.dynamic.date",
 	"hotstrings.dynamic.date_fr",
@@ -1122,6 +1130,7 @@ sections = [
 	"hotstrings.dynamic.user_code",
 	"hotstrings.dynamic.text_expansion_personal_information",
 	"hotstrings",
+	"hotstrings.typed_languages_apps",
 	"hotstrings.autocorrection.names",
 	"hotstrings.autocorrection.abbreviations",
 	"hotstrings.autocorrection.technical_terms",

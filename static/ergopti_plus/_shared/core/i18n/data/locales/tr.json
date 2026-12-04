@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Kullanılamıyor: Linux'ta bir tuşun tek bir kodu vardır. Ergopti yazarken fiziksel yeri korumak için Ergopti düzenini sisteme kurun: oyun o zaman ona geçer.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Kullanılamıyor: Ergopti düzeni kuruluyken bir oyunun hangi tuşu okuyacağına sistem karar verir. Oyun tuşlarının harfleri izlemesi için bir QWERTY ya da AZERTY düzeni seçin ve öykünülecek düzen olarak Ergopti'yi seçin.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Bazı oyunlar (Unreal Engine…) yeri değil harfi okur: tuşları Ergopti harflerini izler.",
-	"platform_reason.game_keys_hid_games_are_physical": "Donanım klavyesini okuyan oyunlar (GameController) fiziksel yeri her zaman korur."
+	"platform_reason.game_keys_hid_games_are_physical": "Donanım klavyesini okuyan oyunlar (GameController) fiziksel yeri her zaman korur.",
+	"menu.hotstrings.typed_languages": "Şu dilde de yazıyorum",
+	"menu.hotstrings.typed_languages_none": "başka dil yok",
+	"menu.hotstrings.typed_languages_apps": "Uygulamaya göre yazılan diller",
+	"menu.hotstrings.typed_languages_app": "{1} için",
+	"menu.hotstrings.typed_languages_app_default": "Diğer uygulamalar gibi",
+	"menu.hotstrings.typed_languages_no_app": "Uygulamaya göre: önce uygulamada yazın",
+	"menu.hotstrings.disabled_entries": "Asla düzeltilmeyen sözcükler",
+	"menu.hotstrings.disabled_entries_none": "Sözcük yok",
+	"menu.hotstrings.disable_last_entry": "“{1}” bir daha asla düzeltilmesin",
+	"menu.hotstrings.disable_last_entry_none": "Bir daha asla düzeltme: yakın tarihli düzeltme yok",
+	"menu.hotstrings.disabled_entry_enable": "“{1}” yeniden düzeltilsin"
 }

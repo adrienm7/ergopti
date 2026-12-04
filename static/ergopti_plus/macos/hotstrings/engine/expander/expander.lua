@@ -25,6 +25,7 @@ local text_utils = require("core.text.engine.utils")
 -- the buffer traversal is not — macOS slices a byte string, the core an array of
 -- codepoints, and neither has to convert for the other.
 local HotstringCore = require("hotstrings.engine.matcher.engine")
+local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("infra.composed_text")
 local Cascade = require("hotstrings.engine.matcher.cascade")
@@ -589,6 +590,9 @@ end
 --- @return boolean is_noop True when it matched but replaces the text with itself.
 function M.would_fire(m, buffer)
 	if type(buffer) ~= "string" or type(m) ~= "table" then return nil end
+	-- « Je tape aussi en »: a mapping whose tag meets the languages in force is
+	-- absent here, so a lower candidate can still win (language_filter.lua).
+	if m.conflicts ~= nil and LanguageFilter.blocks(m.conflicts) then return nil end
 
 	if type(m.tlen) ~= "number" or m.tlen < 1 then return nil end
 	local ok, start = pcall(utf8.offset, buffer, -m.tlen)

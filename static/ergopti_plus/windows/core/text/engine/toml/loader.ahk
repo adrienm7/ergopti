@@ -21,6 +21,7 @@
 
 #Include %A_LineFile%\..\..\..\..\..\_generated\config_keys.ahk
 #Include ../../../../hotstrings/engine/catalogue/common_autocorrection_migration.ahk
+#Include ../../../../hotstrings/engine/catalogue/language_conflicts.ahk
 
 ; Holds the raw UTF-8 content of every TOML file that has been read this
 ; session, keyed by absolute file path. Large category files (autocorrection.toml,
@@ -84,7 +85,10 @@ HS_EntryPattern(CapturedKeys) {
 	Member := '(?:output\s*=\s*"' . StrBody . '"'
 		. '|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\s*=\s*(?:true|false)'
 		. '|priority\s*=\s*[0-9]+|template\s*=\s*(?:true|false)'
-		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false))'
+		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false)'
+		; A bundled entry's language tag (tools/build/tag-hotstring-conflicts.cjs),
+		; read by HS_EntryLineConflicts.
+		. '|conflicts\s*=\s*\[\s*(?:"[a-z]{2}"\s*(?:,\s*"[a-z]{2}"\s*)*)?\])'
 	Skip := '\{\s*(?:' . Member . '\s*,\s*)*?'
 	; The output when there is one, then the proof the entry types or runs something.
 	Pattern := 'i)^(?|"(' . StrBody . ')"|([A-Za-z0-9_\-]+))\s*=\s*'
@@ -122,6 +126,30 @@ HS_EntryActionFields(Entry, &Refusal := "") {
 			? (Erase ? JSON_TRUE : JSON_FALSE) : Erase
 	}
 	return HSE_ActionEntryFields(Probe, &Refusal)
+}
+
+/**
+ * The language tag of an entry line the entry pattern matched: the languages in
+ * which a word fires it (`conflicts = ["de", "en"]`), read through the typed
+ * document reader so a `conflicts =` spelled inside the output is never the key.
+ * An unknown code is logged and dropped (the CI gate refuses one in the bundled
+ * catalogue, so it is a hand edit).
+ * @param {String} Line The entry line.
+ * @returns {String} The known codes joined by commas ("de,en"), "" when none.
+ */
+HS_EntryLineConflicts(Line) {
+	if !InStr(Line, "conflicts")
+		return ""
+	Delimiter := _TOML_AssignmentDelimiter(Line)
+	if !Delimiter
+		return ""
+	Value := _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1)))
+	if !(Value is Map) || !Value.Has("conflicts")
+		return ""
+	Known := LanguageConflicts_CheckTag(Value["conflicts"], &Unknown)
+	if Unknown.Length
+		try LoggerError("TomlLoader", "Hotstring entry ignores unknown conflicts languages: {1}.", LanguageConflicts_Join(Unknown, ", "))
+	return LanguageConflicts_Join(Known, ",")
 }
 
 /**
@@ -797,6 +825,15 @@ LoadHotstringsSection(CategoryName, SectionName, FeatureConfig, ExtraOptions := 
 				Options["Priority"] := EntryPriority
 				if !HS_EntryApplyAction(Line, Options, HotstringCategoryLogName(CategoryName) . "." . SectionName)
 						continue
+				; « Ne plus jamais corriger ce mot », and the entry's language tag: the
+				; same two steps as the cache registrar (_HsCacheRegisterRows).
+				if LanguageConflicts_IsDisabled(CategoryName, SectionName, UnescapeTomlString(Match[1]))
+						continue
+				Conflicts := HS_EntryLineConflicts(Line)
+				if Conflicts != ""
+						Options["ConflictMask"] := LanguageConflicts_TagMask(StrSplit(Conflicts, ","))
+				if StrLower(CategoryName) != "personal"
+						Options["SourceTrigger"] := UnescapeTomlString(Match[1])
 
 				HSE_RegisterFromTomlFlags(IsCaseSens, Flags, Trigger, Output, Options)
 				Loaded += 1

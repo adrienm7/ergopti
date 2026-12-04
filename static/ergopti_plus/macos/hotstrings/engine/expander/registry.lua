@@ -754,6 +754,7 @@ function M.add(trigger, replacement, opts)
 			existing.workflow            = opts.workflow
 			existing.erase_trigger       = ActionEntry.erase_of(opts)
 			existing.template            = template
+			existing.conflicts           = opts.conflicts
 			return
 		end
 		_state.seq_counter = _state.seq_counter + 1
@@ -768,6 +769,9 @@ function M.add(trigger, replacement, opts)
 			-- The compiled output template of a `template = true` entry
 			-- (hotstrings/engine/template/executor.lua runs it); nil for text.
 			template      = template,
+			-- The languages in which a word fires the entry; would_fire refuses it
+			-- while one of them is typed (hotstrings/engine/expander/language_filter.lua).
+			conflicts     = opts.conflicts,
 			-- Precomputed once at load time; avoids tokens_from_repl() + plain_text()
 			-- being called on every keystroke in update_preview() and the expander
 			plain_repl   = plain_r,

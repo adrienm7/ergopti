@@ -27,6 +27,8 @@ arrow_resets_word = true
 shortcut_resets_word = true
 tap_hold_resets_word = true
 cascade_max_arrows = 3
+typed_languages = []
+disabled_entries = []
 expansion_delay = 0.75
 preview_ai_enabled = true
 preview_autocorrect_enabled = true
@@ -34,6 +36,10 @@ preview_colored_tooltips = true
 preview_category_glyphs = true
 preview_announcements = true
 preview_star_enabled = true
+
+
+
+[hotstrings.typed_languages_apps]
 
 
 

@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "利用不可：Linux ではキーのコードは 1 つだけです。Ergopti を入力しながら物理的な位置を保つには、システムに Ergopti 配列をインストールしてください。ゲームはその配列に切り替わります。",
 	"platform_reason.game_keys_letters_needs_base_layout": "利用不可：Ergopti 配列をインストールしていると、ゲームがどのキーを読むかはシステムが決めます。ゲームキーを文字に従わせるには、QWERTY または AZERTY 配列を選び、エミュレートする配列として Ergopti を選んでください。",
 	"platform_reason.game_keys_vk_games_follow_letters": "一部のゲーム（Unreal Engine…）は位置ではなく文字を読みます。それらのキーは Ergopti の文字に従います。",
-	"platform_reason.game_keys_hid_games_are_physical": "ハードウェアキーボードを読むゲーム（GameController）は常に物理的な位置のままです。"
+	"platform_reason.game_keys_hid_games_are_physical": "ハードウェアキーボードを読むゲーム（GameController）は常に物理的な位置のままです。",
+	"menu.hotstrings.typed_languages": "次の言語でも入力する",
+	"menu.hotstrings.typed_languages_none": "他の言語なし",
+	"menu.hotstrings.typed_languages_apps": "アプリごとの入力言語",
+	"menu.hotstrings.typed_languages_app": "{1} 用",
+	"menu.hotstrings.typed_languages_app_default": "他のアプリと同じ",
+	"menu.hotstrings.typed_languages_no_app": "アプリごと：まずそのアプリで入力してください",
+	"menu.hotstrings.disabled_entries": "修正しない単語",
+	"menu.hotstrings.disabled_entries_none": "単語なし",
+	"menu.hotstrings.disable_last_entry": "「{1}」を今後修正しない",
+	"menu.hotstrings.disable_last_entry_none": "今後修正しない：最近の修正なし",
+	"menu.hotstrings.disabled_entry_enable": "「{1}」を再び修正する"
 }

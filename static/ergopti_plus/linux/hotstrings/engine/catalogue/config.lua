@@ -23,6 +23,7 @@
 --- retain their lease until its native inverse is acknowledged.
 --- ==============================================================================
 
+local LanguageSettings = require("hotstrings.engine.language_settings")
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
@@ -1695,6 +1696,9 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 			end
 		end
 		if common_unavailable and m.group == "autocorrection" then keep = false end
+		-- « Ne plus jamais corriger ce mot »: a single bundled entry turned off.
+		if keep and index <= catalogue_count and m.section and m.source_trigger
+			and LanguageSettings.is_disabled(m.group, m.section, m.source_trigger) then keep = false end
 		if keep then filtered[#filtered + 1] = m end
 	end
 	for id in pairs(unaddressable) do

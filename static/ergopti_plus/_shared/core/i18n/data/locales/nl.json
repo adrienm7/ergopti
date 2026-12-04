@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Niet beschikbaar: onder Linux heeft een toets maar één code. Om de fysieke plek te houden terwijl u Ergopti typt, installeert u de Ergopti-indeling in het systeem: een spel schakelt er dan naar over.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Niet beschikbaar: met de Ergopti-indeling geïnstalleerd bepaalt het systeem welke toets een spel leest. Om de speltoetsen de letters te laten volgen, selecteert u een QWERTY- of AZERTY-indeling en kiest u Ergopti als te emuleren indeling.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Sommige spellen (Unreal Engine…) lezen de letter, niet de plek: hun toetsen volgen de Ergopti-letters.",
-	"platform_reason.game_keys_hid_games_are_physical": "Spellen die het fysieke toetsenbord lezen (GameController) houden altijd de fysieke plek."
+	"platform_reason.game_keys_hid_games_are_physical": "Spellen die het fysieke toetsenbord lezen (GameController) houden altijd de fysieke plek.",
+	"menu.hotstrings.typed_languages": "Ik typ ook in het",
+	"menu.hotstrings.typed_languages_none": "geen andere taal",
+	"menu.hotstrings.typed_languages_apps": "Getypte talen per toepassing",
+	"menu.hotstrings.typed_languages_app": "Voor {1}",
+	"menu.hotstrings.typed_languages_app_default": "Zoals de andere toepassingen",
+	"menu.hotstrings.typed_languages_no_app": "Per toepassing: typ eerst in de toepassing",
+	"menu.hotstrings.disabled_entries": "Nooit verbeterde woorden",
+	"menu.hotstrings.disabled_entries_none": "Geen woord",
+	"menu.hotstrings.disable_last_entry": "„{1}” nooit meer verbeteren",
+	"menu.hotstrings.disable_last_entry_none": "Nooit meer verbeteren: geen recente verbetering",
+	"menu.hotstrings.disabled_entry_enable": "„{1}” weer verbeteren"
 }

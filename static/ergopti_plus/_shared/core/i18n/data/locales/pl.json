@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Niedostępne: w Linuksie klawisz ma tylko jeden kod. Aby zachować fizyczne miejsce, pisząc w Ergopti, zainstaluj układ Ergopti w systemie: gra przełączy się wtedy na niego.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Niedostępne: przy zainstalowanym układzie Ergopti system decyduje, który klawisz odczytuje gra. Aby klawisze gier podążały za literami, wybierz układ QWERTY lub AZERTY i wybierz Ergopti jako układ do emulacji.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Niektóre gry (Unreal Engine…) odczytują literę, a nie miejsce: ich klawisze podążają za literami Ergopti.",
-	"platform_reason.game_keys_hid_games_are_physical": "Gry odczytujące fizyczną klawiaturę (GameController) zawsze zachowują fizyczne miejsce."
+	"platform_reason.game_keys_hid_games_are_physical": "Gry odczytujące fizyczną klawiaturę (GameController) zawsze zachowują fizyczne miejsce.",
+	"menu.hotstrings.typed_languages": "Piszę też po",
+	"menu.hotstrings.typed_languages_none": "żaden inny język",
+	"menu.hotstrings.typed_languages_apps": "Języki pisane w aplikacji",
+	"menu.hotstrings.typed_languages_app": "Dla {1}",
+	"menu.hotstrings.typed_languages_app_default": "Jak inne aplikacje",
+	"menu.hotstrings.typed_languages_no_app": "Dla aplikacji: najpierw pisz w aplikacji",
+	"menu.hotstrings.disabled_entries": "Słowa nigdy niepoprawiane",
+	"menu.hotstrings.disabled_entries_none": "Żadne słowo",
+	"menu.hotstrings.disable_last_entry": "Nigdy więcej nie poprawiaj „{1}”",
+	"menu.hotstrings.disable_last_entry_none": "Nigdy więcej nie poprawiaj: brak ostatniej poprawki",
+	"menu.hotstrings.disabled_entry_enable": "Znowu poprawiaj „{1}”"
 }

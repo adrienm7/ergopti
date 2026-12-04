@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Недоступно: у Linux клавіша має лише один код. Щоб зберегти фізичне місце й друкувати Ergopti, встановіть розкладку Ergopti в систему: гра тоді перемкнеться на неї.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Недоступно: зі встановленою розкладкою Ergopti система вирішує, яку клавішу читає гра. Щоб ігрові клавіші слідували літерам, виберіть розкладку QWERTY або AZERTY і виберіть Ergopti як розкладку для емуляції.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Деякі ігри (Unreal Engine…) читають літеру, а не місце: їхні клавіші слідують літерам Ergopti.",
-	"platform_reason.game_keys_hid_games_are_physical": "Ігри, що читають апаратну клавіатуру (GameController), завжди зберігають фізичне місце."
+	"platform_reason.game_keys_hid_games_are_physical": "Ігри, що читають апаратну клавіатуру (GameController), завжди зберігають фізичне місце.",
+	"menu.hotstrings.typed_languages": "Я також пишу мовою",
+	"menu.hotstrings.typed_languages_none": "жодної іншої мови",
+	"menu.hotstrings.typed_languages_apps": "Мови введення за застосунками",
+	"menu.hotstrings.typed_languages_app": "Для {1}",
+	"menu.hotstrings.typed_languages_app_default": "Як інші застосунки",
+	"menu.hotstrings.typed_languages_no_app": "За застосунком: спершу друкуйте в застосунку",
+	"menu.hotstrings.disabled_entries": "Слова, які ніколи не виправляються",
+	"menu.hotstrings.disabled_entries_none": "Жодного слова",
+	"menu.hotstrings.disable_last_entry": "Більше ніколи не виправляти «{1}»",
+	"menu.hotstrings.disable_last_entry_none": "Більше не виправляти: немає недавнього виправлення",
+	"menu.hotstrings.disabled_entry_enable": "Знову виправляти «{1}»"
 }

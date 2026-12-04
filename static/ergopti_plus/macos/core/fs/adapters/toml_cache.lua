@@ -61,7 +61,8 @@ local LOG    = "core.fs.adapters.toml_cache"
 --- Version 6 invalidates empty/partial snapshots from malformed source headers
 --- that the previous reader acknowledged instead of retaining a healthy source.
 --- Version 7 requires the exact source bytes instead of a colliding 32-bit hash.
-local CACHE_VERSION = 7
+--- Version 8 carries an entry's `conflicts` tag, which version 7 lost.
+local CACHE_VERSION = 8
 
 --- Read granularity for collecting complete source bytes. Equality is byte-exact;
 --- neither timestamps nor a fixed-width digest can certify the parsed document.

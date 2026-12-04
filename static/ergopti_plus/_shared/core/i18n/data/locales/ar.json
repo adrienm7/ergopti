@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "غير متاح: في Linux للمفتاح رمز واحد فقط. للإبقاء على المكان الفعلي مع الكتابة بـ Ergopti، ثبّت تخطيط Ergopti في النظام: تنتقل اللعبة إليه حينها.",
 	"platform_reason.game_keys_letters_needs_base_layout": "غير متاح: مع تثبيت تخطيط Ergopti يقرر النظام أي مفتاح تقرؤه اللعبة. لكي تتبع مفاتيح الألعاب الحروف، اختر تخطيط QWERTY أو AZERTY واختر Ergopti كتخطيط للمحاكاة.",
 	"platform_reason.game_keys_vk_games_follow_letters": "بعض الألعاب (Unreal Engine…) تقرأ الحرف لا المكان: مفاتيحها تتبع حروف Ergopti.",
-	"platform_reason.game_keys_hid_games_are_physical": "الألعاب التي تقرأ لوحة المفاتيح الفعلية (GameController) تبقي المكان الفعلي دائمًا."
+	"platform_reason.game_keys_hid_games_are_physical": "الألعاب التي تقرأ لوحة المفاتيح الفعلية (GameController) تبقي المكان الفعلي دائمًا.",
+	"menu.hotstrings.typed_languages": "أكتب أيضًا بـ",
+	"menu.hotstrings.typed_languages_none": "لا لغة أخرى",
+	"menu.hotstrings.typed_languages_apps": "اللغات المكتوبة حسب التطبيق",
+	"menu.hotstrings.typed_languages_app": "لـ {1}",
+	"menu.hotstrings.typed_languages_app_default": "مثل التطبيقات الأخرى",
+	"menu.hotstrings.typed_languages_no_app": "حسب التطبيق: اكتب أولًا في التطبيق",
+	"menu.hotstrings.disabled_entries": "كلمات لا تُصحَّح أبدًا",
+	"menu.hotstrings.disabled_entries_none": "لا كلمة",
+	"menu.hotstrings.disable_last_entry": "عدم تصحيح «{1}» مرة أخرى أبدًا",
+	"menu.hotstrings.disable_last_entry_none": "عدم التصحيح أبدًا: لا تصحيح حديث",
+	"menu.hotstrings.disabled_entry_enable": "تصحيح «{1}» من جديد"
 }

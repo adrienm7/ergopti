@@ -142,6 +142,24 @@
 				"shortcut_resets_word": { "type": "boolean" },
 				"tap_hold_resets_word": { "type": "boolean" },
 				"expansion_delay": { "type": "number", "minimum": 0, "maximum": 3600 },
+				"typed_languages": {
+					"type": "array",
+					"uniqueItems": true,
+					"items": { "type": "string", "enum": ["de", "en", "es", "fr", "it"] }
+				},
+				"typed_languages_apps": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": { "type": "string", "enum": ["de", "en", "es", "fr", "it"] }
+					}
+				},
+				"disabled_entries": {
+					"type": "array",
+					"uniqueItems": true,
+					"items": { "type": "string", "pattern": "^[a-z0-9_]+/[a-z0-9_]+/.+$" }
+				},
 				"preview_ai_enabled": { "type": "boolean" },
 				"preview_announcements": { "type": "boolean" },
 				"preview_autocorrect_enabled": { "type": "boolean" },

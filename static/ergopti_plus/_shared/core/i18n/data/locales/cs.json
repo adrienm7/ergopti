@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Nedostupné: v Linuxu má klávesa jen jeden kód. Chcete-li zachovat fyzické místo a přitom psát Ergopti, nainstalujte rozložení Ergopti do systému: hra se na něj pak přepne.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Nedostupné: s nainstalovaným rozložením Ergopti rozhoduje systém, kterou klávesu hra čte. Aby herní klávesy následovaly písmena, vyberte rozložení QWERTY nebo AZERTY a zvolte Ergopti jako rozložení k emulaci.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Některé hry (Unreal Engine…) čtou písmeno, ne místo: jejich klávesy následují písmena Ergopti.",
-	"platform_reason.game_keys_hid_games_are_physical": "Hry, které čtou hardwarovou klávesnici (GameController), si vždy ponechají fyzické místo."
+	"platform_reason.game_keys_hid_games_are_physical": "Hry, které čtou hardwarovou klávesnici (GameController), si vždy ponechají fyzické místo.",
+	"menu.hotstrings.typed_languages": "Píšu také v jazyce",
+	"menu.hotstrings.typed_languages_none": "žádný jiný jazyk",
+	"menu.hotstrings.typed_languages_apps": "Psané jazyky podle aplikace",
+	"menu.hotstrings.typed_languages_app": "Pro {1}",
+	"menu.hotstrings.typed_languages_app_default": "Jako ostatní aplikace",
+	"menu.hotstrings.typed_languages_no_app": "Podle aplikace: nejprve pište v aplikaci",
+	"menu.hotstrings.disabled_entries": "Nikdy neopravovaná slova",
+	"menu.hotstrings.disabled_entries_none": "Žádné slovo",
+	"menu.hotstrings.disable_last_entry": "Už nikdy neopravovat „{1}“",
+	"menu.hotstrings.disable_last_entry_none": "Už nikdy neopravovat: žádná nedávná oprava",
+	"menu.hotstrings.disabled_entry_enable": "Znovu opravovat „{1}“"
 }

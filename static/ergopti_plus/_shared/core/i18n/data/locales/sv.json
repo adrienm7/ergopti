@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Inte tillgängligt: i Linux har en tangent bara en kod. För att behålla den fysiska platsen och samtidigt skriva Ergopti, installera Ergopti-layouten i systemet: ett spel byter då till den.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Inte tillgängligt: med Ergopti-layouten installerad avgör systemet vilken tangent ett spel läser. För att speltangenterna ska följa bokstäverna, välj en QWERTY- eller AZERTY-layout och välj Ergopti som layout att emulera.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Vissa spel (Unreal Engine…) läser bokstaven, inte platsen: deras tangenter följer Ergopti-bokstäverna.",
-	"platform_reason.game_keys_hid_games_are_physical": "Spel som läser det fysiska tangentbordet (GameController) behåller alltid den fysiska platsen."
+	"platform_reason.game_keys_hid_games_are_physical": "Spel som läser det fysiska tangentbordet (GameController) behåller alltid den fysiska platsen.",
+	"menu.hotstrings.typed_languages": "Jag skriver också på",
+	"menu.hotstrings.typed_languages_none": "inget annat språk",
+	"menu.hotstrings.typed_languages_apps": "Skrivna språk per program",
+	"menu.hotstrings.typed_languages_app": "För {1}",
+	"menu.hotstrings.typed_languages_app_default": "Som de andra programmen",
+	"menu.hotstrings.typed_languages_no_app": "Per program: skriv först i programmet",
+	"menu.hotstrings.disabled_entries": "Ord som aldrig rättas",
+	"menu.hotstrings.disabled_entries_none": "Inget ord",
+	"menu.hotstrings.disable_last_entry": "Rätta aldrig mer ”{1}”",
+	"menu.hotstrings.disable_last_entry_none": "Rätta aldrig mer: ingen ny rättelse",
+	"menu.hotstrings.disabled_entry_enable": "Rätta ”{1}” igen"
 }

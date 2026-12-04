@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Unavailable: on Linux a key has a single code. To keep the physical place while typing Ergopti, install the Ergopti layout in the system: a game then switches to it.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Unavailable: with the Ergopti layout installed, the system decides which key a game reads. For game keys to follow the letters, select a QWERTY or AZERTY layout and choose Ergopti as the layout to emulate.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Some games (Unreal Engine…) read the letter, not the place: their keys follow the Ergopti letters.",
-	"platform_reason.game_keys_hid_games_are_physical": "Games that read the hardware keyboard (GameController) always keep the physical place."
+	"platform_reason.game_keys_hid_games_are_physical": "Games that read the hardware keyboard (GameController) always keep the physical place.",
+	"menu.hotstrings.typed_languages": "I also type in",
+	"menu.hotstrings.typed_languages_none": "no other language",
+	"menu.hotstrings.typed_languages_apps": "Typed languages per application",
+	"menu.hotstrings.typed_languages_app": "For {1}",
+	"menu.hotstrings.typed_languages_app_default": "Like the other applications",
+	"menu.hotstrings.typed_languages_no_app": "Per application: type in the application first",
+	"menu.hotstrings.disabled_entries": "Words never corrected",
+	"menu.hotstrings.disabled_entries_none": "No word",
+	"menu.hotstrings.disable_last_entry": "Never correct “{1}” again",
+	"menu.hotstrings.disable_last_entry_none": "Never correct again: no recent correction",
+	"menu.hotstrings.disabled_entry_enable": "Correct “{1}” again"
 }

@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "不可用：在 Linux 上一个键只有一个代码。若要在输入 Ergopti 的同时保持物理位置，请在系统中安装 Ergopti 布局：游戏随后会切换到它。",
 	"platform_reason.game_keys_letters_needs_base_layout": "不可用：安装了 Ergopti 布局时，由系统决定游戏读取哪个键。若要让游戏按键跟随字母，请选择 QWERTY 或 AZERTY 布局，并将 Ergopti 选为要模拟的布局。",
 	"platform_reason.game_keys_vk_games_follow_letters": "部分游戏（Unreal Engine…）读取的是字母而不是位置：它们的按键跟随 Ergopti 字母。",
-	"platform_reason.game_keys_hid_games_are_physical": "读取硬件键盘的游戏（GameController）始终保持物理位置。"
+	"platform_reason.game_keys_hid_games_are_physical": "读取硬件键盘的游戏（GameController）始终保持物理位置。",
+	"menu.hotstrings.typed_languages": "我也用以下语言输入",
+	"menu.hotstrings.typed_languages_none": "没有其他语言",
+	"menu.hotstrings.typed_languages_apps": "按应用设置输入语言",
+	"menu.hotstrings.typed_languages_app": "用于 {1}",
+	"menu.hotstrings.typed_languages_app_default": "与其他应用相同",
+	"menu.hotstrings.typed_languages_no_app": "按应用：请先在该应用中输入",
+	"menu.hotstrings.disabled_entries": "从不更正的词",
+	"menu.hotstrings.disabled_entries_none": "没有词",
+	"menu.hotstrings.disable_last_entry": "不再更正“{1}”",
+	"menu.hotstrings.disable_last_entry_none": "不再更正：没有最近的更正",
+	"menu.hotstrings.disabled_entry_enable": "重新更正“{1}”"
 }

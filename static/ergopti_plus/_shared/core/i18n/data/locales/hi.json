@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "अनुपलब्ध: Linux पर किसी कुंजी का केवल एक कोड होता है। Ergopti टाइप करते हुए भौतिक जगह बनाए रखने के लिए सिस्टम में Ergopti लेआउट इंस्टॉल करें: तब गेम उस पर स्विच हो जाता है।",
 	"platform_reason.game_keys_letters_needs_base_layout": "अनुपलब्ध: Ergopti लेआउट इंस्टॉल होने पर सिस्टम तय करता है कि गेम कौन-सी कुंजी पढ़े। गेम कुंजियों को अक्षरों का अनुसरण कराने के लिए QWERTY या AZERTY लेआउट चुनें और अनुकरण के लिए लेआउट के रूप में Ergopti चुनें।",
 	"platform_reason.game_keys_vk_games_follow_letters": "कुछ गेम (Unreal Engine…) जगह नहीं, अक्षर पढ़ते हैं: उनकी कुंजियाँ Ergopti अक्षरों का अनुसरण करती हैं।",
-	"platform_reason.game_keys_hid_games_are_physical": "हार्डवेयर कीबोर्ड पढ़ने वाले गेम (GameController) हमेशा भौतिक जगह बनाए रखते हैं।"
+	"platform_reason.game_keys_hid_games_are_physical": "हार्डवेयर कीबोर्ड पढ़ने वाले गेम (GameController) हमेशा भौतिक जगह बनाए रखते हैं।",
+	"menu.hotstrings.typed_languages": "मैं इसमें भी टाइप करता/करती हूँ",
+	"menu.hotstrings.typed_languages_none": "कोई अन्य भाषा नहीं",
+	"menu.hotstrings.typed_languages_apps": "ऐप्लिकेशन के अनुसार टाइप की गई भाषाएँ",
+	"menu.hotstrings.typed_languages_app": "{1} के लिए",
+	"menu.hotstrings.typed_languages_app_default": "अन्य ऐप्लिकेशन की तरह",
+	"menu.hotstrings.typed_languages_no_app": "ऐप्लिकेशन के अनुसार: पहले ऐप्लिकेशन में टाइप करें",
+	"menu.hotstrings.disabled_entries": "कभी न सुधारे जाने वाले शब्द",
+	"menu.hotstrings.disabled_entries_none": "कोई शब्द नहीं",
+	"menu.hotstrings.disable_last_entry": "“{1}” को फिर कभी न सुधारें",
+	"menu.hotstrings.disable_last_entry_none": "फिर कभी न सुधारें: कोई हाल का सुधार नहीं",
+	"menu.hotstrings.disabled_entry_enable": "“{1}” को फिर से सुधारें"
 }

@@ -562,6 +562,20 @@ function M.set_cascade_max_arrows(arrows)
 	return true
 end
 
+--- Publishes « Je tape aussi en » and the disabled entries (hotstrings.typed_languages,
+--- typed_languages_apps, disabled_entries); the languages apply at once, a
+--- disabled-entry change needs the groups reloaded by its caller.
+--- @param hotstrings table The three [hotstrings] leaves.
+--- @return boolean committed
+function M.set_language_settings(hotstrings)
+	if hotstrings ~= nil and type(hotstrings) ~= "table" then
+		Logger.error(LOG, "Typed-language settings refused: not a table.")
+		return false
+	end
+	require("hotstrings.engine.expander.language_filter").publish(hotstrings)
+	return true
+end
+
 --- Returns whether a mouse click starts a new word.
 --- @return boolean
 function M.is_click_resets_word_enabled()

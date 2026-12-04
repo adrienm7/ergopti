@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Indisponível: no Linux uma tecla tem um único código. Para manter o lugar físico ao escrever Ergopti, instale a disposição Ergopti no sistema: um jogo passa então para ela.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Indisponível: com a disposição Ergopti instalada, o sistema decide que tecla um jogo lê. Para que as teclas de jogo sigam as letras, selecione uma disposição QWERTY ou AZERTY e escolha Ergopti como disposição a emular.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Alguns jogos (Unreal Engine…) leem a letra, não o lugar: as suas teclas seguem as letras Ergopti.",
-	"platform_reason.game_keys_hid_games_are_physical": "Os jogos que leem o teclado físico (GameController) mantêm sempre o lugar físico."
+	"platform_reason.game_keys_hid_games_are_physical": "Os jogos que leem o teclado físico (GameController) mantêm sempre o lugar físico.",
+	"menu.hotstrings.typed_languages": "Também escrevo em",
+	"menu.hotstrings.typed_languages_none": "nenhum outro idioma",
+	"menu.hotstrings.typed_languages_apps": "Idiomas escritos por aplicação",
+	"menu.hotstrings.typed_languages_app": "Para {1}",
+	"menu.hotstrings.typed_languages_app_default": "Como as outras aplicações",
+	"menu.hotstrings.typed_languages_no_app": "Por aplicação: escreva primeiro na aplicação",
+	"menu.hotstrings.disabled_entries": "Palavras nunca corrigidas",
+	"menu.hotstrings.disabled_entries_none": "Nenhuma palavra",
+	"menu.hotstrings.disable_last_entry": "Nunca mais corrigir «{1}»",
+	"menu.hotstrings.disable_last_entry_none": "Nunca mais corrigir: nenhuma correção recente",
+	"menu.hotstrings.disabled_entry_enable": "Voltar a corrigir «{1}»"
 }

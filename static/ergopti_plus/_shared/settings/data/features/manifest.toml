@@ -668,6 +668,55 @@ type = "number"
 preset_values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 description_key = "menu.hotstrings.cascade_max_arrows"
 
+# « Je tape aussi en » (maintainer decision of 2026-12-04): the languages the
+# user also types. A bundled entry whose `conflicts` tag (the languages in which
+# a word fires it, written by tools/build/tag-hotstring-conflicts.cjs) meets
+# them never fires nor previews: `diner` → `dîner` stays off for a user who
+# types English too. Empty by default (nothing excluded). The enum_values are
+# the languages the tags can name, one per word list of
+# tools/data/wordlists/sources.json (the tagger refuses any other list). The
+# rule and the per-application lookup are
+# _shared/hotstrings/engine/catalogue/language_conflicts.lua and its Windows twin
+# hotstrings/engine/catalogue/language_conflicts.ahk, held together by
+# _shared/tests/corpus/hotstrings/language_conflicts_vectors.json.
+[[features.hotstrings]]
+id = "typed_languages"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+enum_values = ["de", "en", "es", "fr", "it"]
+description_key = "menu.hotstrings.typed_languages"
+
+# The same choice per application (Outlook: French only, VS Code: English and
+# French): application identity (the executable on Windows, the bundle
+# identifier on macOS, the WM class or app_id on Linux) to its own list, which
+# replaces typed_languages while that application is in front; an absent
+# application follows typed_languages. The drivers switch on focus without a
+# reload.
+[[features.hotstrings]]
+id = "typed_languages_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = {}
+recommended = {}
+family = "setting"
+type = "map"
+description_key = "menu.hotstrings.typed_languages_apps"
+
+# « Ne plus jamais corriger ce mot »: single bundled entries the user turned
+# off, each "<group>/<section>/<trigger>" (french_autocorrection/accents/diner).
+# The loaders skip them on the three OS; the Hotstrings menu turns the last
+# corrected entry off and lists them to turn back on.
+[[features.hotstrings]]
+id = "disabled_entries"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.disabled_entries"
+
 [[features.hotstrings]]
 id = "expansion_delay"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }

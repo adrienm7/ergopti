@@ -276,6 +276,51 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.typed_languages",
+		"family": "setting",
+		"labels": {
+			"fr": "Je tape aussi en",
+			"en": "I also type in"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typed_languages_apps",
+		"family": "setting",
+		"labels": {
+			"fr": "Langues tapées par application",
+			"en": "Typed languages per application"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.disabled_entries",
+		"family": "setting",
+		"labels": {
+			"fr": "Mots jamais corrigés",
+			"en": "Words never corrected"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.expansion_delay",
 		"family": "setting",
 		"labels": {

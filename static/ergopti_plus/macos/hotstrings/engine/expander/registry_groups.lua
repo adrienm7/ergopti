@@ -27,6 +27,7 @@ local Logger = require("core.logger.engine.logger")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PrivateLabel = require("diagnostics.engine.private_label")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local Paths = require("core.fs.engine.paths")
@@ -797,6 +798,7 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 							final_result      = v.final_result,
 							template          = v.template,
 							priority          = v.priority,
+							conflicts         = v.conflicts,
 						})
 					else
 						table.insert(entries, {
@@ -821,6 +823,8 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 				or sec_meta_priority or file_meta_priority
 			registrations[sec_name] = {}
 			for index, entry in ipairs(entries) do
+				-- « Ne plus jamais corriger ce mot »: a bundled entry the user turned off.
+				if LanguageFilter.is_disabled(name, sec_name, entry.trigger) then goto continue_entry end
 				local action_fields, action_refusal = ActionEntry.fields(entry)
 				local admitted, template_refusal = {}, nil
 				if type(entry.output) == "string" then
@@ -853,8 +857,10 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 					erase_trigger     = action_fields and action_fields.erase_trigger,
 					-- The compiled output template of a `template = true` entry.
 					template          = admitted.template,
+					conflicts         = LanguageFilter.checked_tag(entry.conflicts, name, sec_name),
 				} }
 				end
+				::continue_entry::
 			end
 		else
 			disabled_sections = disabled_sections + 1

@@ -98,7 +98,7 @@ TestHsCache_BuildExtractsKnownEntry() {
 		Source := _SharedDir . "\hotstrings\data\catalogue\magickey.toml"
 		AssertEqual(_HsCacheSectionEntries(Source, "text_expansion_symbols"), SymbolRows.Length,
 			"every symbol expansion must reach the cache")
-		Expected := ["*?C", " -> ★", " ➜ ", false, false, true, ""]
+		Expected := ["*?C", " -> ★", " ➜ ", false, false, true, "", ""]
 		Assert(_HsCacheRowsEqual(SymbolRows[1], Expected),
 			"the first symbol retains its flags, literal case and absent priority override")
 		Assert(SymbolRows[1][2] == " -> ★" && SymbolRows[1][3] == " ➜ ",
@@ -173,7 +173,7 @@ TestHsCache_EscapeUnescapeHandlesSpecials() {
 }
 
 TestHsCache_PriorityDomainRejectsCorruptRow() {
-	Corrupt := "# source-order-v1`nrolls`tassign`t*?`ta`tb`t0`t0`t0`t101`n"
+	Corrupt := "# source-order-v2`nrolls`tassign`t*?`ta`tb`t0`t0`t0`t101`t`n"
 	AssertThrows(() => _HotstringsCacheReadTsv(Corrupt),
 		"cache priority above 100 must invalidate the cache instead of reaching registration")
 }
@@ -538,16 +538,16 @@ _HsCacheReadTsvPacket(Packet) {
 }
 
 _HsCacheSourceOrderHeaderRefusals() {
-	Row := "autocorrection`tcaps`t`tfirstx`tFirst`t0`t0`t1`t`n"
-	for Prefix in ["", "# source-order-v0`n", "# source-order-v1", "# source-order-v1`r`n",
-		"# SOURCE-ORDER-V1`n", "# Source-Order-v1`n"]
+	Row := "autocorrection`tcaps`t`tfirstx`tFirst`t0`t0`t1`t`t`n"
+	for Prefix in ["", "# source-order-v0`n", "# source-order-v1`n", "# source-order-v2", "# source-order-v2`r`n",
+		"# SOURCE-ORDER-V2`n", "# Source-Order-v2`n"]
 		AssertThrows(_HsCacheReadTsvPacket.Bind(Prefix . Row),
 			"missing, wrong or truncated header cannot admit an unqualified grouped cache")
-	AssertThrows(() => _HotstringsCacheReadTsv("# source-order-v1`n" . Row . "truncated`trow`n"),
+	AssertThrows(() => _HotstringsCacheReadTsv("# source-order-v2`n" . Row . "truncated`trow`n"),
 		"a malformed tail invalidates the whole cache instead of returning an admitted prefix")
-	AssertThrows(() => _HotstringsCacheReadTsv("# source-order-v1`n" . Row . "# source-order-v1`n"),
+	AssertThrows(() => _HotstringsCacheReadTsv("# source-order-v2`n" . Row . "# source-order-v2`n"),
 		"a second header cannot hide a concatenated or partial cache")
-	Accepted := _HotstringsCacheReadTsv("# source-order-v1`n" . Row)
+	Accepted := _HotstringsCacheReadTsv("# source-order-v2`n" . Row)
 	AssertEqual(1, Accepted.SourceOrder.Length)
 	AssertEqual("firstx", Accepted.SourceOrder[1][2][2])
 }

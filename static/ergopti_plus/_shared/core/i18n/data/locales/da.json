@@ -6909,5 +6909,16 @@
 	"platform_reason.game_keys_physical_needs_installed_layout": "Ikke tilgængelig: under Linux har en tast kun én kode. For at beholde den fysiske plads og samtidig skrive Ergopti skal du installere Ergopti-layoutet i systemet: et spil skifter så til det.",
 	"platform_reason.game_keys_letters_needs_base_layout": "Ikke tilgængelig: med Ergopti-layoutet installeret afgør systemet, hvilken tast et spil læser. For at spiltasterne følger bogstaverne skal du vælge et QWERTY- eller AZERTY-layout og vælge Ergopti som layout der skal emuleres.",
 	"platform_reason.game_keys_vk_games_follow_letters": "Nogle spil (Unreal Engine…) læser bogstavet, ikke pladsen: deres taster følger Ergopti-bogstaverne.",
-	"platform_reason.game_keys_hid_games_are_physical": "Spil, der læser det fysiske tastatur (GameController), beholder altid den fysiske plads."
+	"platform_reason.game_keys_hid_games_are_physical": "Spil, der læser det fysiske tastatur (GameController), beholder altid den fysiske plads.",
+	"menu.hotstrings.typed_languages": "Jeg skriver også på",
+	"menu.hotstrings.typed_languages_none": "intet andet sprog",
+	"menu.hotstrings.typed_languages_apps": "Skrevne sprog pr. program",
+	"menu.hotstrings.typed_languages_app": "For {1}",
+	"menu.hotstrings.typed_languages_app_default": "Som de andre programmer",
+	"menu.hotstrings.typed_languages_no_app": "Pr. program: skriv først i programmet",
+	"menu.hotstrings.disabled_entries": "Ord der aldrig rettes",
+	"menu.hotstrings.disabled_entries_none": "Intet ord",
+	"menu.hotstrings.disable_last_entry": "Ret aldrig mere »{1}«",
+	"menu.hotstrings.disable_last_entry_none": "Ret aldrig mere: ingen nylig rettelse",
+	"menu.hotstrings.disabled_entry_enable": "Ret »{1}« igen"
 }
