@@ -92,18 +92,10 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		return Array.from(u).length === 1 ? u : c;
 	}
 
-	// The matcher folds every typed character: the few distinct ones are kept.
-	const LOWER_CACHE = new Map();
-
 	/** One code point's small letter, kept when it has none of one code point. */
 	function lowerChar(c) {
-		let l = LOWER_CACHE.get(c);
-		if (l === undefined) {
-			l = c.toLowerCase();
-			if (Array.from(l).length !== 1) l = c;
-			LOWER_CACHE.set(c, l);
-		}
-		return l;
+		const l = c.toLowerCase();
+		return Array.from(l).length === 1 ? l : c;
 	}
 
 	/** utils_core.lua trig_lower: each code point to its small letter. */
@@ -177,7 +169,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			throw new ShortcutTypingError('trigger_invalid', `${source} has a hotstring without trigger`);
 		if (typeof raw.output !== 'string' || raw.output === '')
 			throw new ShortcutTypingError('output_invalid', `${source} ${raw.trigger} has no output`);
-		if (typeof priority !== 'number' || !Number.isFinite(priority))
+		if (!Number.isFinite(priority))
 			throw new ShortcutTypingError('priority_invalid', `${source} ${raw.trigger} has no priority`);
 		return {
 			trigger: raw.trigger,
@@ -304,13 +296,19 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			for (const c of slot.chars) (slot.consume ? consumed : endChars).add(c);
 		const variants = [];
 		const skipped = [];
-		let seq = 0;
+		// A variant's sequence is its place in the registry, composed variants
+		// included: the sorts fall back on it, so the first mapping written wins a
+		// tie even against a chain added later.
 		const add = (m, trigger, output, mode) => {
-			variants.push(variant(m, trigger, output, mode, seq++, false));
+			variants.push(variant(m, trigger, output, mode, variants.length, false));
 			if (trigger.charAt(0) !== ' ' && trigger.charAt(0) !== NBSP && trigger.charAt(0) !== NNBSP)
 				if (trigger.includes(' ')) {
-					variants.push(variant(m, trigger.split(' ').join(NBSP), output, mode, seq++, false));
-					variants.push(variant(m, trigger.split(' ').join(NNBSP), output, mode, seq++, false));
+					variants.push(
+						variant(m, trigger.split(' ').join(NBSP), output, mode, variants.length, false)
+					);
+					variants.push(
+						variant(m, trigger.split(' ').join(NNBSP), output, mode, variants.length, false)
+					);
 				}
 		};
 		for (const m of mappings) {
@@ -325,8 +323,10 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 				add(m, lower, m.output, 'exact');
 				const titles = trigTitle(lower);
 				for (const t of titles) if (t !== lower) add(m, t, replTitle(m.output), 'exact');
+				// The lower form is always one of the Title forms, so an upper form that
+				// is already there is the lower one.
 				for (const u of trigUpper(lower))
-					if (u !== lower && !titles.includes(u)) add(m, u, replUpper(m.output), 'exact');
+					if (!titles.includes(u)) add(m, u, replUpper(m.output), 'exact');
 			}
 		}
 		// The matcher's buckets: by the trigger's last code point (folded),
@@ -393,7 +393,10 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		const endChar = registry.endChars.values().next().value;
 		const composed = [];
 		for (const v of registry.variants) {
-			if (v.final || (!v.auto && endChar === undefined)) continue;
+			// A final entry never starts a chain (runChain stops on it), and an
+			// end-character entry has no step to try without an end character: it
+			// would leave one in the window that no match can read.
+			if (!v.auto && endChar === undefined) continue;
 			const terminator = v.auto ? null : endChar;
 			const window = v.ocps.slice();
 			if (terminator !== null) window.push(terminator);
@@ -715,6 +718,22 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	}
 
 	/**
+	 * Types a candidate's keys on the live state: every key before the last has to
+	 * fire nothing, and the last one has to fire and give the text back.
+	 * @param {object} registry - From compile.
+	 * @param {object} state - The expander's state, edited in place.
+	 * @param {string[]} clean - The clean text, by code point.
+	 * @param {{typed: string[], reach: number}} candidate - From candidatesAt.
+	 * @returns {boolean} Whether typing those keys gives the text back.
+	 */
+	function proves(registry, state, clean, candidate) {
+		const keys = candidate.typed;
+		for (const key of keys.slice(0, -1)) if (typeChar(registry, state, key) !== null) return false;
+		const fire = typeChar(registry, state, keys[keys.length - 1]);
+		return fire !== null && agrees(state, clean, fire.at, candidate.reach);
+	}
+
+	/**
 	 * The keys an Ergopti+ user types for a clean text with these hotstrings.
 	 * @param {string} text - The clean text.
 	 * @param {object} registry - From compile.
@@ -757,19 +776,8 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			// give the text back is typed as written instead.
 			const savedLength = state.text.length;
 			const savedStart = state.start;
-			const savedTail = state.text.slice(savedStart);
 			const savedNoop = state.finalNoop;
-			let ok = true;
-			// Every key but the last has to fire nothing; the last one has to give
-			// the text back on its own.
-			for (const [k, key] of c.typed.entries()) {
-				const fire = typeChar(registry, state, key);
-				ok =
-					k === c.typed.length - 1
-						? fire !== null && agrees(state, clean, fire.at, c.reach)
-						: fire === null;
-				if (!ok) break;
-			}
+			const ok = proves(registry, state, clean, c);
 			if (ok) {
 				for (const key of c.typed) typed.push(key);
 				const v = c.variant;
@@ -787,9 +795,10 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 				i = c.reach;
 				continue;
 			}
-			// The trial only ever edits from the buffer start on: put that tail back.
+			// A failed trial only ever typed the candidate's own keys from the buffer
+			// end, so dropping them puts the buffer back, and the fire it may have
+			// left is forgotten rather than handed to the driver's Backspace.
 			state.text.length = savedLength;
-			for (let k = 0; k < savedTail.length; k++) state.text[savedStart + k] = savedTail[k];
 			state.start = savedStart;
 			state.finalNoop = savedNoop;
 			state.last = null;
@@ -797,7 +806,8 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			i += 1;
 		}
 		const triggers = Array.from(uses.values()).sort(
-			(a, b) => b.saved - a.saved || b.count - a.count || (a.trigger < b.trigger ? -1 : 1)
+			// Ties keep the order the text fired them in: the sort is stable.
+			(a, b) => b.saved - a.saved || b.count - a.count
 		);
 		const replaced = triggers.reduce((sum, t) => sum + t.count, 0);
 		return {
@@ -883,7 +893,8 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			}
 		}
 		const triggers = Array.from(uses.values()).sort(
-			(a, b) => b.saved - a.saved || b.count - a.count || (a.trigger < b.trigger ? -1 : 1)
+			// Ties keep the order the text fired them in: the sort is stable.
+			(a, b) => b.saved - a.saved || b.count - a.count
 		);
 		return {
 			ngrams: { chars, bigrams, trigrams },
@@ -990,7 +1001,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		if (spec.restore_dead_key_pairs) text = restoreDeadKeyPairs(text);
 		// A Leipzig sentence file numbers its lines: « 12<TAB>sentence ».
 		if (spec.strip_sentence_numbers) text = text.replace(/^\d+\t/gm, '');
-		if ((spec.format || 'text') === 'tsv') {
+		if (spec.format === 'tsv') {
 			if (!Number.isInteger(spec.tsv_text_column))
 				throw new ShortcutTypingError('tsv_column', `${spec.id} needs tsv_text_column`);
 			text = text
