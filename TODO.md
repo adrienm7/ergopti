@@ -11,6 +11,67 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Handover 2026-12-04 (Windows session, read first)
+
+v1.1.1 is released (`main` = release). `dev` carries everything listed as done below. Worktree branches named here hold
+unpushed local commits under `D:\Documents\GitHub\ergopti\.claude\worktrees\agent-<id>` on the maintainer's PC: land each
+with `git cherry-pick`, then reseal the Windows updater source (`node tools/ci/seal-windows-updater-original-source.cjs
+--ref <HEAD> --write`, commit, check with the same `--ref`), push `dev`, read CI. Ask the maintainer every question as a
+multiple-choice question, recommended option first.
+
+**Done on `dev` this session:** AHK template engine + Windows template providers/executor; editor style (trigger and
+magic key joined, flush-left options, 28 px disclosures, harmonised command tiles); menu labels (no « préversions moins
+testées », « — Retours — » then logs then « — Diagnostic — » last with field report and tests, « Versions / Mises à
+jour »); macOS pause chord label follows the live Karabiner state; header pill centring; vivid metrics colours; physical
+heatmap from physical presses only (macOS); incremental swipe fixed (first step 1.5 mm, then 25 mm horizontal/diagonal,
+20 mm vertical, 2–5 fingers, all directions; tab slots back to incremental); exit closes the tray menu and removes every
+window-message handler (fixed the error windows after a script-control change); live tray commands without reload
+(script chords, gesture slots, keyboard slots, tap keys, key combinations, KeyCombinations switch; « Rechargement… »
+notice on the 3 OS); Windows boot deferrals (WebView warm-up, dev watchers, metrics ingest, prefix index after ready —
+maintainer decision 2026-12-04); antivirus: the layout installer ships as its own `.exe` (no base64 in JS) and
+`npm run test:shipped-av-surface` gates 13 heuristics over every shipped file; CI robustness (Ollama handoff across
+reruns, Nix metadata retry, GraphQL draft lookup, writer-step lag).
+
+**In progress (agent worktree branches, finish and land):**
+
+- `fix/av-runtime-compile`: maintainer decisions 2026-12-04 — precompile every runtime `Add-Type` C# of the 10 shipped
+  `.ps1` into build-time DLLs (ceiling `inline_csharp_compile` → 0); relaunch `ErgoptiPlus.exe` from
+  `ergopti_updater_swap.ps1` without `-WindowStyle Hidden`; run the uninstaller in place instead of a `%TEMP%` copy.
+- `perf/menu-live-apply-*`: convert the remaining reloading tray commands (restore/clear scope rows of every category,
+  feature/category switches, tap-hold commands, new Win/physical slots); keep reloads only for language, paths, factory
+  reset, restore from backup, updater channel; Linux notice for the About restart.
+- `ux/gestures-labels-test-progress`: concise labels for gestures not adjustable on Windows (21 locales, 3 OS); live
+  progress and remaining time while the Diagnostic tests run on the 3 OS.
+- `feat/hotstring-engine-masks-priority`: masks (identity rules) block shorter rules on all 3 OS like Windows; priority
+  FIRST then trigger length, identical tie-break order on the 3 OS (drop macOS's extra is_word step); shared vectors.
+- `feat/hotstring-catalogue-restructure`: maintainer-approved taxonomy (language-neutral brands_consumer, brands_dev,
+  brands_risky off, acronyms_tech, acronyms_general, media off, data_science off, typesetting off, ★ text_expansion_git
+  off and text_expansion_brands; French circumflex, circumflex_ambiguous off, diaeresis, ligature_oe, proper_names,
+  foreign_words off, inversion_hyphen, imperative_hyphen, elision, typos, symbol_spacing; French ★ abbreviations
+  everyday/work/tech-off, ordinals, places-off, emojis; new `english/` pack abbreviations + contractions, off); move
+  misplaced entries; add the maintainer's ~150 words (list in the 2026-12-04 request: media CNews/TF1/LCI/BFMTV/RMC,
+  acronyms API/SSL/TLS/CDN/NFT/RAG/SLM(s)/UI/UX/WiFi, tréma and circumflex words, œ words, imperatives with hyphen,
+  ★ abbreviations trav/extra/comm/simu/voit/transfo/conv/synth/prod/opti/enregi/MEP/tnr/tu/aml/gpo, brands OpenAI
+  CapGemini Salesforce LangChain LangGraph, Azure ML…) plus a systematic pass over accented words; fix wrong rules
+  (prochaine, accueil/recueil/cueillir, préparait, batifoler, rotin, indu, famé, infamie, English trainer and aid,
+  `ya`→y'a removed since the correct form is « y a », OpenAi→OpenAI); French collation sort in the formatter checked by
+  CI like `ruff format --check`, pre-commit covering sub-folders, personal editor sort with é after e.
+- `feat/hotstring-language-conflicts`: maintainer decisions 2026-12-04 — per-entry `conflicts = ["en", …]` computed by a
+  CI-checked tool from vendored word lists; « Je tape aussi en : » multi-select setting excluding conflicting entries;
+  per-application typed languages following the foreground app without reload; « Ne plus jamais corriger ce mot »
+  per-entry exclusion from the preview and the editor, reversible in settings. Re-run the tagging tool after the
+  catalogue restructure lands.
+
+**Next after those:** Windows boot — the config-transition journal check costs ~1.2 s per reload (needs the guarded file
+access owner's review), the metrics-stage wait (step timing now logged: read the maintainer's next boot log), and the
+reload gap (successor boots paused and takes over at ready; two-writer and hook-order risks noted). Windows template
+field checks (URL in Chrome/Firefox/Brave; counters file format: macOS writes `{"counters":…,"version":1}`, Linux a
+flat object — align Linux on macOS).
+
+**Maintainer to check on the Mac:** reinstall v1.1.1 if Karabiner stays red (the published archives contain
+`installed_physical_source.so`); then pause chord label, Debug menu order, header centring, swipe steps (run « Restaurer »
+in Gestes once if a dev build migrated the tab slots to x1), physical heatmap.
+
 ## Resume here
 
 Any agent can continue from this file alone. Follow [AGENTS.md](AGENTS.md) and the skills it routes; report to the
