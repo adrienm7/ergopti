@@ -255,10 +255,11 @@ _CPC_EveryDirectTomlWriterConsumesItsBoolean() {
 	; 43-44: the built-in delimiter commit (HotstringsTerminatorBuiltinCommit)
 	; and the legacy delimiter migration (HotstringsTerminatorMigrateStrings)
 	; commit through ConfigCommitUpdates and return false when it refuses.
-	; 45-47: the chord writers (SetKeyCombinationChord,
-	; KeyCombinationChordToggleSymmetric, KeyCombinationChordCommitDelay) return
-	; false and skip their reload on a refusal, driven for real by
-	; test_key_combination_chord_engine.ahk.
+	; 45: the chord writers (SetKeyCombinationChord,
+	; KeyCombinationChordToggleSymmetric, KeyCombinationChordCommitDelay) share
+	; one commit (_KeyCombinationChordsCommit), which returns false and publishes
+	; nothing on a refusal, driven for real by test_key_combination_chord_engine.ahk.
+	; The two lines this sharing removed were 46-47 (menu-live-apply-2026-12-04).
 	; 48: _ProxyOverride_Store returns the commit's answer to the menu row, which says so.
 	; 49: the lone tap window writer (_TH_CommitLoneTapMaxMs) returns false and
 	; skips its reload on a refusal, driven for real by test_tap_hold_lone_tap.ahk.
@@ -283,7 +284,7 @@ _CPC_EveryDirectTomlWriterConsumesItsBoolean() {
 	; ConfigCommitBuilt instead of the reloading scope transaction and returns
 	; false, publishing nothing, on a refusal; driven for real by
 	; test_script_control_submenu.ahk.
-	AssertEqual(57, Calls,
+	AssertEqual(55, Calls,
 		"the production TOML writer/transaction-gateway inventory changed; audit every added or removed caller before updating the expected census")
 }
 Test("AHK-15-persistence: every TOML writer and transaction gateway consumes its boolean",
