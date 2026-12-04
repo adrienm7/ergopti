@@ -79,6 +79,11 @@ const config = {
 		// The one value rule the three drivers and the web pages share: the
 		// schema, the stored and typed vectors, and the refusal sentences.
 		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js',
+		// The « typed with the Ergopti+ shortcuts » engine the Studio pages and
+		// the worker share: the case rules, the registration variants, the
+		// end-character and cascade selection, and the planner that types only
+		// the replacement it can prove a driver would type back.
+		'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
 		'!**/node_modules/**'
 	],
 
