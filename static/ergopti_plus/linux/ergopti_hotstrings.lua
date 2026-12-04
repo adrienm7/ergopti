@@ -861,6 +861,14 @@ local function reload_hotstrings(trigger)
 	return reloaded, why
 end
 
+--- Shows « Rechargement… »: every daemon restart takes seconds before the new
+--- tray answers, and the click otherwise looks ignored.
+--- @return boolean shown Whether the notifier accepted the notice.
+local function announce_reload()
+	return require("platform.system.notifier").send(require("core.i18n.engine.i18n").get("menu.reloading"),
+		{ level = "info" })
+end
+
 --- Starts the release the updater just installed in place of this daemon: an
 --- update from the menu or the update-check window, or a release chosen in the
 --- Versions window.
@@ -877,6 +885,11 @@ local function restart_on_installed_release(paused)
 		-- The previous installation returns unless the new daemon reports ready.
 		successor = root and { root = root } or nil,
 	})
+	-- The About row's « restart to finish » and the Versions window restart here.
+	if how ~= nil then
+		local announced, err = pcall(announce_reload)
+		if not announced then Logger.warn(LOG, "Reload notification failed: %s.", tostring(err)) end
+	end
 	if how == "relay" then shutdown.request("update installed") end
 	return how ~= nil
 end
@@ -903,10 +916,7 @@ end
 local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle.engine.reload.restart").new({ gestures = gestures,
 	restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end,
 	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
-	announce = function()
-		return require("platform.system.notifier").send(require("core.i18n.engine.i18n").get("menu.reloading"),
-			{ level = "info" })
-	end })
+	announce = announce_reload })
 privacy_owners.reload_in_flight = reload_in_flight
 
 
