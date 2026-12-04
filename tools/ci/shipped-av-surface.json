@@ -131,13 +131,7 @@
 			"scope": "shipped",
 			"pattern": "-(WindowStyle|w)\\s+['\"]?Hidden|WindowStyle[\"',\\s=]+Hidden|ExecutionPolicy[\"',\\s]+Bypass|-ep\\s+bypass",
 			"why": "a hidden PowerShell window or an execution policy bypass is how malware launches PowerShell unseen",
-			"allow": [
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_updater_swap.ps1",
-					"count": 1,
-					"reason": "the updater swap restarts ErgoptiPlus.exe (a tray application) with -WindowStyle Hidden after a recovery; maintainer decision to drop it, windows-exe-av-surface.json bundle ceiling hidden_window_style holds it at 1"
-				}
-			]
+			"allow": []
 		},
 		{
 			"id": "amsi_tampering",
