@@ -37,26 +37,31 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.lib.paths import shared  # noqa: E402
 
-_ERGOPTI_HOTSTRINGS = (
-    Path(__file__).resolve().parents[1] / "static/layouts/registry/ergopti/hotstrings"
-)
-
-HOTSTRING_FILES = [
-    shared("hotstrings", "data", "catalogue", "distancesreduction.toml"),
-    shared("hotstrings", "data", "catalogue", "autocorrection.toml"),
-    shared("hotstrings", "data", "catalogue", "magickey.toml"),
-    # Language packs (declared in _index.toml [languages]).
-    shared("hotstrings", "data", "catalogue", "french", "distancesreduction.toml"),
-    shared("hotstrings", "data", "catalogue", "french", "autocorrection.toml"),
-    shared("hotstrings", "data", "catalogue", "french", "magickey.toml"),
-    # The Ergopti layout extension carries the hotstrings written for its key
-    # positions (static/layouts/registry/ergopti/manifest.toml).
-    _ERGOPTI_HOTSTRINGS / "sfbsreduction.toml",
-    _ERGOPTI_HOTSTRINGS / "rolls.toml",
-    _ERGOPTI_HOTSTRINGS / "repeatcorrections.toml",
-]
-
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+
+_CATALOGUE = Path(shared("hotstrings", "data", "catalogue"))
+
+# Catalogue files that hold no [[section]] rules: the category index and the
+# resolution defaults keep their own hand-ordered layout.
+_CATALOGUE_NON_RULE_FILES = frozenset({"_index.toml", "defaults.toml"})
+
+
+def hotstring_files() -> list[Path]:
+    """Every shipped hotstring rule file, discovered rather than listed.
+
+    A hand-written list went stale twice: it named files that had moved, which
+    the formatter skipped in silence, and it never named the language packs
+    added later (english/) nor the layout extension's later files, so CI's
+    --check could not fail on them. The catalogue root and every language
+    folder under it, then every layout extension's hotstrings/ folder.
+    """
+    files = [
+        path
+        for path in _CATALOGUE.rglob("*.toml")
+        if not (path.parent == _CATALOGUE and path.name in _CATALOGUE_NON_RULE_FILES)
+    ]
+    files += (_REPO_ROOT / "static/layouts/registry").glob("*/hotstrings/*.toml")
+    return sorted(files)
 
 
 def section_display_name(section_key: str) -> str:
@@ -402,15 +407,21 @@ def _hs_parse_ordered(content: str) -> list[str]:
     return lines
 
 
+# Ligatures French collation reads as their two letters (« cœur » sorts with
+# « coeur », not after « z »); NFD leaves them whole.
+_LIGATURE_FOLDS = str.maketrans({"œ": "oe", "æ": "ae"})
+
+
 def _locale_sort_key(s: str) -> tuple:
     """Return a (base, original) sort key that groups accented variants.
 
     NFD-decomposes the string, strips combining diacritics from the base
     used for primary ordering, so é/è/ê/ë all sort next to e rather than
-    after z.  The original (case-folded) string is the tiebreaker so two
-    keys differing only by accent are still ordered consistently.
+    after z, and spells the œ and æ ligatures as two letters.  The original
+    (case-folded) string is the tiebreaker so two keys differing only by
+    accent are still ordered consistently.
     """
-    nfd = unicodedata.normalize("NFD", s.casefold())
+    nfd = unicodedata.normalize("NFD", s.casefold().translate(_LIGATURE_FOLDS))
     base = "".join(c for c in nfd if unicodedata.category(c) != "Mn")
     return (base, s.casefold())
 
@@ -554,7 +565,7 @@ def hotstrings_mode() -> None:
     args = [a for a in args if a not in ("--check", "--all")]
 
     if all_mode:
-        targets = [p.resolve() for p in HOTSTRING_FILES]
+        targets = [p.resolve() for p in hotstring_files()]
     else:
         targets = [Path(a).resolve() for a in args]
 
@@ -562,11 +573,16 @@ def hotstrings_mode() -> None:
         print("Error: provide a file path or use --all")
         sys.exit(1)
 
+    # A named file that does not exist is an error, never a skip: the old list
+    # named two moved files for months and --check stayed green over them.
+    missing = [target for target in targets if not target.exists()]
+    if missing:
+        for target in missing:
+            print(f"  missing  {target}")
+        sys.exit(1)
+
     any_changed = False
     for target in targets:
-        if not target.exists():
-            print(f"  skip  {target} (not found)")
-            continue
         any_changed |= sort_hotstring_file(target, check=check)
 
     if check and any_changed:

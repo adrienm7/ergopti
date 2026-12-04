@@ -6,8 +6,13 @@
 # files in the working tree. Re-stages each file after formatting so the
 # commit includes the sorted version without requiring a manual git add.
 
-HOTSTRING_PATTERN="static/ergopti_plus/_shared/hotstrings/data/catalogue/*.toml"
-STAGED=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^static/ergopti_plus/_shared/hotstrings/data/catalogue/[^/]+\.toml$' || true)
+# The same files tools/format_toml.py --all discovers: the catalogue root, its
+# language folders (french/, english/, …) and each layout extension's
+# hotstrings/ folder, without the catalogue's index and defaults, which hold no
+# rules. The root-only pattern used here before never formatted a language pack.
+STAGED=$(git diff --cached --name-only --diff-filter=ACM \
+    | grep -E '^(static/ergopti_plus/_shared/hotstrings/data/catalogue/(.+/)?[^/]+|static/layouts/registry/[^/]+/hotstrings/[^/]+)\.toml$' \
+    | grep -v -E '^static/ergopti_plus/_shared/hotstrings/data/catalogue/(_index|defaults)\.toml$' || true)
 
 if [ -n "$STAGED" ]; then
     for f in $STAGED; do

@@ -664,6 +664,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "cochon★" = { output = "🐖", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "coco★" = { output = "🥥", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "coeur★" = { output = "❤️", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"cœur★" = { output = "❤️", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
 "colère★" = { output = "😠", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "computer★" = { output = "💻", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "cookie★" = { output = "🍪", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
@@ -676,7 +677,6 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "croissant★" = { output = "🥐", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "croix★" = { output = "❌", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "cygne★" = { output = "🦢", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"cœur★" = { output = "❤️", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
 "danse★" = { output = "💃", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "dauphin★" = { output = "🐬", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "dégoût★" = { output = "🤮", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }

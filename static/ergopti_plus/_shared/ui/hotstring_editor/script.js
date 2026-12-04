@@ -1502,6 +1502,12 @@ function showEditEntry(si, ei, focusField) {
 
 // Sorting uses the same normalized key for single edits and bulk moves. The
 // original trigger is never changed, and ASCII punctuation keeps its old order.
+// The comparison is French collation, as tools/format_toml.py sorts the shipped
+// catalogue: « été » sorts with « e », not after « z » as raw code units put it,
+// and « cœur » with « coeur ». Two keys equal at that level keep a fixed order
+// through their code units, so « e » stays before « é ».
+const TRIGGER_COLLATOR = new Intl.Collator('fr', { sensitivity: 'base' });
+
 function compareTriggers(a, b) {
 	const key = (entry) =>
 		(entry.trigger || '')
@@ -1510,6 +1516,8 @@ function compareTriggers(a, b) {
 			.replace(/[^\p{L}\p{M}\p{N}_]/gu, '');
 	const left = key(a);
 	const right = key(b);
+	const collated = TRIGGER_COLLATOR.compare(left, right);
+	if (collated !== 0) return collated;
 	return left < right ? -1 : left > right ? 1 : 0;
 }
 

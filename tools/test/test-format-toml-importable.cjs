@@ -290,6 +290,113 @@ try {
 			(sortedText.match(/\[\[names\]\]/g) ?? []).length === 1,
 		sorted.stdout + sorted.stderr + sortedText
 	);
+
+	// French collation: an accented first letter sorts with its base letter,
+	// never after « z », and a ligature as its two letters.
+	const collation = (order) =>
+		'[_meta]\ndescription = "Collation fixture"\n\n[[words]]\n' +
+		order.map((t) => `"${t}" = { output = "${t.toUpperCase()}" }\n`).join('');
+	const accentAfterZ = collation(['abeille', 'zèbre', 'été', 'cœur', 'coeur', 'col']);
+	fs.writeFileSync(hotstringPath, accentAfterZ, 'utf8');
+	const accentCheck = hotstrings(true);
+	test(
+		'a file with « été » after « zèbre » fails --check',
+		accentCheck.status === 1 && fs.readFileSync(hotstringPath, 'utf8') === accentAfterZ,
+		accentCheck.stdout + accentCheck.stderr
+	);
+	const accentFormat = hotstrings();
+	const accentText = fs.readFileSync(hotstringPath, 'utf8');
+	const position = (trigger) => accentText.indexOf(`"${trigger}" =`);
+	test(
+		'the formatter sorts « été » before « zèbre » and « cœur » beside « coeur »',
+		accentFormat.status === 0 &&
+			position('abeille') < position('coeur') &&
+			position('coeur') < position('cœur') &&
+			position('cœur') < position('col') &&
+			position('col') < position('été') &&
+			position('été') < position('zèbre'),
+		accentFormat.stdout + accentFormat.stderr + accentText
+	);
+
+	// A named file that does not exist fails instead of being skipped.
+	const absent = spawnSync(
+		PYTHON,
+		[SCRIPT, '--hotstrings', path.join(hotstringDir, 'absent.toml'), '--check'],
+		{ cwd: ROOT, encoding: 'utf8' }
+	);
+	test(
+		'a missing hotstring file fails --check instead of being skipped',
+		absent.status === 1 && /missing/.test(absent.stdout),
+		absent.stdout + absent.stderr
+	);
+
+	// --all covers every rule file of the catalogue, language folders included,
+	// and every layout extension's hotstrings/ folder: the hand-written list it
+	// replaced named two moved files and never named a language pack's subfolder.
+	const catalogue = path.join(ROOT, 'static/ergopti_plus/_shared/hotstrings/data/catalogue');
+	const expected = [];
+	const walk = (dir) => {
+		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+			const full = path.join(dir, entry.name);
+			if (entry.isDirectory()) walk(full);
+			else if (
+				entry.name.endsWith('.toml') &&
+				!(dir === catalogue && ['_index.toml', 'defaults.toml'].includes(entry.name))
+			)
+				expected.push(full);
+		}
+	};
+	walk(catalogue);
+	const registry = path.join(ROOT, 'static/layouts/registry');
+	for (const layout of fs.readdirSync(registry, { withFileTypes: true })) {
+		const folder = path.join(registry, layout.name, 'hotstrings');
+		if (!layout.isDirectory() || !fs.existsSync(folder)) continue;
+		for (const name of fs.readdirSync(folder))
+			if (name.endsWith('.toml')) expected.push(path.join(folder, name));
+	}
+	const all = spawnSync(PYTHON, [SCRIPT, '--hotstrings', '--all', '--check'], {
+		cwd: ROOT,
+		encoding: 'utf8'
+	});
+	const listed = (all.stdout.match(/^\s+(?:ok|FAIL)\s+(.+)$/gm) ?? []).map((line) =>
+		path.resolve(ROOT, line.replace(/^\s+(?:ok|FAIL)\s+/, '').trim())
+	);
+	const uncovered = expected.filter((file) => !listed.includes(path.resolve(file)));
+	test(
+		'--all checks every catalogue and layout-extension hotstring file, language folders included',
+		expected.some((file) => /[\\/]french[\\/]/.test(file)) && uncovered.length === 0,
+		`not checked: ${uncovered.map((file) => path.relative(ROOT, file)).join(', ')}`
+	);
+	test('the shipped hotstring files are sorted and formatted', all.status === 0, all.stdout);
+
+	// The pre-commit hook formats the same files --all checks: its old pattern
+	// matched the catalogue root only and never formatted a language pack.
+	const hook = fs.readFileSync(path.join(ROOT, '.husky', 'pre-commit'), 'utf8');
+	const include = hook.match(/grep -E '(\^\(static\/ergopti_plus\/_shared\/hotstrings[^']+)'/);
+	const exclude = hook.match(/grep -v -E '([^']+)'/);
+	const relative = expected.map((file) => path.relative(ROOT, file).split(path.sep).join('/'));
+	const unhooked = include
+		? relative.filter(
+				(file) =>
+					!new RegExp(include[1]).test(file) || (exclude && new RegExp(exclude[1]).test(file))
+			)
+		: relative;
+	test(
+		'the pre-commit hook formats every hotstring file --all checks',
+		include !== null && exclude !== null && unhooked.length === 0,
+		`not formatted by the hook: ${unhooked.join(', ')}`
+	);
+	test(
+		'the pre-commit hook leaves the catalogue index and defaults alone',
+		exclude !== null &&
+			new RegExp(exclude[1]).test(
+				'static/ergopti_plus/_shared/hotstrings/data/catalogue/_index.toml'
+			) &&
+			new RegExp(exclude[1]).test(
+				'static/ergopti_plus/_shared/hotstrings/data/catalogue/defaults.toml'
+			),
+		exclude ? exclude[1] : 'no exclusion pattern'
+	);
 } finally {
 	fs.rmSync(fixtureDir, { recursive: true, force: true });
 	fs.rmSync(hotstringDir, { recursive: true, force: true });
