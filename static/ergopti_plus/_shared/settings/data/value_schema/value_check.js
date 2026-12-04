@@ -83,16 +83,22 @@ function entryFor(schema, key) {
 	// One pass, two outcomes: the literal declaration always wins, wherever it
 	// sits, and the first pattern that matches answers when there is none. A
 	// separate literal lookup would return exactly what its own iteration would.
+	// `matched` rather than `pattern !== undefined` keeps a null or false
+	// declaration distinct from no match at all, so the first match still wins.
+	let matched = false;
 	let pattern;
 	for (const name of Object.keys(settings)) {
 		if (name === key) return settings[name];
 		const parts = name.split('.');
 		if (parts.length !== segments.length) continue;
 		if (parts.every((part, index) => part === '*' || part === segments[index])) {
-			pattern = pattern ?? settings[name];
+			if (!matched) {
+				matched = true;
+				pattern = settings[name];
+			}
 		}
 	}
-	if (pattern !== undefined) return pattern;
+	if (matched) return pattern;
 	throw new Error(`value schema declares no setting ${key}`);
 }
 
