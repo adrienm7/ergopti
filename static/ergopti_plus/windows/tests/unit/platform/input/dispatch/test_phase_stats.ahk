@@ -133,6 +133,20 @@ _TPS_BootStagesAreRecorded() {
 }
 Test("phase stats: a boot stage records boot.stage and boot.stage_cpu (phase-stats-windows)", _TPS_BootStagesAreRecorded)
 
+; The metrics stage waited up to 450 ms for about 80 ms of CPU on the
+; maintainer's boots (3 December 2026) and named no step: a step of an open
+; stage is timed, a step of a closed one is a programming error.
+_TPS_BootStageSteps() {
+	BootProfile_StageBegin("phase stats step stage")
+	try {
+		BootProfile_Step("phase stats step stage", "first")
+		BootProfile_Step("phase stats step stage", "second")
+	} finally BootProfile_StageEnd("phase stats step stage")
+	AssertThrows(() => BootProfile_Step("phase stats step stage", "late"),
+		"a step of a stage that is not open must be refused")
+}
+Test("boot profile: a stage step is timed only while its stage is open (boot-stage-steps)", _TPS_BootStageSteps)
+
 _TPS_ProcessesAreRecorded() {
 	Store := PhaseStats()
 	Before := Store.Figures("process.cmd.exe")

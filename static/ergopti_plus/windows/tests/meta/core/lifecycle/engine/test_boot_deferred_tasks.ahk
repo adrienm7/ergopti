@@ -89,13 +89,21 @@ _MetaCheckBootDeferredTasks() {
 		"WebView_BeginBrowserWarmup()",
 		"DriverControl_Start()",
 		"DevSourceWatcher_Start(",
-		"FieldRun_Start(" ] {
+		"FieldRun_Start(",
+		"KL_IngestStart()" ] {
 		Pos := InStr(Body, Probe)
 		Assert(Pos > 0, "ErgoptiPlus.ahk must call '" . Probe . "' at boot")
 		Assert(Pos > ReadyPos,
 			"'" . Probe . "' must run after 'Driver fully initialised' (call at offset "
 			. Pos . ", ready at " . ReadyPos . "): it serves no keystroke and no tray row")
 	}
+	; The metrics ingest replays the journal with a durable append. KL_Init armed it
+	; 250 ms later, in the middle of the boot; the boot now publishes it unarmed.
+	Assert(InStr(Body, "KL_Init(KL_MetricsDirFor(_ConfigDir), true)") > 0,
+		"the boot must initialise keystats with its ingest deferred to ready")
+	InitBody := _DriverFuncBody("KL_Init")
+	Assert(InStr(InitBody, '"arm", !DeferIngest') > 0,
+		"KL_Init must publish the ingest timers unarmed when the boot defers them")
 	Assert(InStr(Body, "SetTimer(LLM_Menu_RequestBuild") == 0,
 		"the entrypoint must not arm LLM independently of the deferred root publication owner")
 }

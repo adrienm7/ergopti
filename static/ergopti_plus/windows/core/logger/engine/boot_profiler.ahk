@@ -176,6 +176,30 @@ BootProfile_StageBegin(Name) {
 	try LoggerStart("BootProfile", "Boot stage '{1}'…", Name)
 }
 
+; Logs the wall and process CPU of one step of an open stage since its previous
+; step (or since the stage opened). A stage whose wall far exceeds its CPU waited
+; on something; the steps name which call did. The line is formatted before it is
+; logged, so the logger never folds two steps into one repeat line.
+; @param Name {String} The open stage, as given to BootProfile_StageBegin.
+; @param Step {String} What has just run.
+BootProfile_Step(Name, Step) {
+	static Last := Map()
+	Open := _BootStagesInFlight()
+	if !Open.Has(Name)
+		throw Error("Boot stage '" . Name . "' is not open; its step '" . Step . "' cannot be timed.")
+	Started := Open[Name]
+	Wall := BootClockWallMs()
+	Cpu := BootClockCpuMs()
+	; A stage reopened by a later boot path starts its steps from its own opening.
+	if !Last.Has(Name) || Last[Name].Stage != Started
+		Last[Name] := { Stage: Started, WallMs: Started.WallMs, CpuMs: Started.CpuMs }
+	Previous := Last[Name]
+	CpuText := (Cpu < 0 || Previous.CpuMs < 0) ? "unknown" : Format("{:.3f}", Cpu - Previous.CpuMs)
+	try LoggerInfo("BootProfile", Format("Boot stage '{1}' step '{2}': wall={3:.3f} ms, process_cpu={4} ms.",
+		Name, Step, Wall - Previous.WallMs, CpuText))
+	Last[Name] := { Stage: Started, WallMs: Wall, CpuMs: Cpu }
+}
+
 ; Closes a stage opened by BootProfile_StageBegin with its duration and an
 ; optional one-line detail of what it produced.
 ; @param Name {String}

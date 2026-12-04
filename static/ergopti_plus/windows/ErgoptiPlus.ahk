@@ -1371,6 +1371,7 @@ if MetricsShortcuts.enabled {
 		; privacy fail-closed. Arm inside the metrics gate and BEFORE KL_Init: with
 		; metrics off, no consumer needs this snapshot.
 		MF_StartFocusRefresh()
+		BootProfile_Step("metrics", "focus refresh")
 		; (The WebView2 widget cold-start is armed at the very END of boot — after
 		; "Driver fully initialised" — NOT here. A timer armed mid-boot fires ~its
 		; delay later, while the hotstring registration is still running, and AHK
@@ -1379,9 +1380,10 @@ if MetricsShortcuts.enabled {
 		; queue, painting a tray click queued during boot against a half-built menu.
 		; See the deferred-task block after LoggerSuccess("…ready").)
 		KeystatsReady := false
-		try KeystatsReady := KL_Init(KL_MetricsDirFor(_ConfigDir))
+		try KeystatsReady := KL_Init(KL_MetricsDirFor(_ConfigDir), true)
 		catch as Err
 			try LoggerError("Keystats", "Initialization failed: {1}.", Err.Message)
+		BootProfile_Step("metrics", "keystats initialisation")
 		if !KeystatsReady {
 			LoggerError("ErgoptiPlus",
 				"Startup aborted because keystats persistence is unavailable.")
@@ -1389,14 +1391,23 @@ if MetricsShortcuts.enabled {
 		}
 		; HookDispatcher is already started unconditionally above.
 		KL_Hook_Start()
+		BootProfile_Step("metrics", "keyboard capture")
 		KL_Watchers_Start()
+		BootProfile_Step("metrics", "session watchers")
 		KL_Mouse_Start()
+		BootProfile_Step("metrics", "mouse")
 		KL_Sensors_Start()
+		BootProfile_Step("metrics", "sensors")
 		KL_Topo_Start()
+		BootProfile_Step("metrics", "window topology")
 		KL_AV_Start()
+		BootProfile_Step("metrics", "audio and video")
 		KL_Net_Start()
+		BootProfile_Step("metrics", "network")
 		KL_Clip_Start()
+		BootProfile_Step("metrics", "clipboard")
 		KL_Roi_Start()
+		BootProfile_Step("metrics", "regions of interest")
 }
 
 BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
@@ -1571,6 +1582,10 @@ LoggerSuccess("ErgoptiPlus", "Driver fully initialised — ready.")
 _DriverBootTailPending := false
 ; The emoji and symbol rows the hotstring stage queued at their boot rank.
 HSE_DeferredRegistrationStart()
+; The metrics ingest replays the journal into data.sql with a durable append:
+; armed in the metrics stage, it fired in the middle of the boot (KL_Init).
+if MetricsShortcuts.enabled && !KL_IngestStart()
+	LoggerError("Keystats", "The metrics ingest could not start after ready: keystats is not initialized.")
 ; Release retained lifecycle commands only after real input readiness.
 _TrayStartupCommands.NotifyReady()
 ; A tray clicked while the keyboard was registering opens now, from a timer, and
