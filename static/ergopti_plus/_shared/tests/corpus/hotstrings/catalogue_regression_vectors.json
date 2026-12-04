@@ -82,6 +82,16 @@
 		{ "id": "etre-takes-its-circumflex", "typed": "peut etre ", "expected": "peut être " },
 		{ "id": "enquete-takes-its-circumflex", "typed": "une enquete ", "expected": "une enquête " },
 		{ "id": "english-sure-keeps-its-spelling", "typed": "sure ", "expected": "sure " },
+		{
+			"id": "capitalized-proper-name-takes-its-diaeresis",
+			"typed": "Dubai est loin. ",
+			"expected": "Dubaï est loin. "
+		},
+		{
+			"id": "uppercase-proper-name-keeps-its-case",
+			"typed": "DUBAI ET HAITI ",
+			"expected": "DUBAÏ ET HAÏTI "
+		},
 		{ "id": "haiti-takes-its-diaeresis", "typed": "haiti ", "expected": "Haïti " },
 		{
 			"id": "imperative-takes-its-hyphen",

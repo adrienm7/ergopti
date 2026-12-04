@@ -968,64 +968,64 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 # ============================
 
 [[proper_names]]
-"adelaide" = { output = "Adélaïde", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"adélaide" = { output = "Adélaïde", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"aicha" = { output = "Aïcha", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"aid el fitr" = { output = "Aïd el-Fitr", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"aid el kebir" = { output = "Aïd el-Kébir", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"aid el-fitr" = { output = "Aïd el-Fitr", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"aid el-kebir" = { output = "Aïd el-Kébir", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"alexei" = { output = "Alexeï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"anais" = { output = "Anaïs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"annaelle" = { output = "Annaëlle", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"azerbaidjan" = { output = "Azerbaïdjan", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"bahrein" = { output = "Bahreïn", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"benoit" = { output = "Benoît", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"bolchoi" = { output = "Bolchoï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"caraibes" = { output = "Caraïbes", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"citroen" = { output = "Citroën", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"cleopatre" = { output = "Cléopâtre", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"cléopatre" = { output = "Cléopâtre", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"dostoieski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"dostoievski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"dubai" = { output = "Dubaï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"emmaus" = { output = "Emmaüs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"gaetan" = { output = "Gaëtan", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"haiti" = { output = "Haïti", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"hanoi" = { output = "Hanoï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"hawai" = { output = "Hawaï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"heloise" = { output = "Héloïse", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"héloise" = { output = "Héloïse", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"iles caimans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"iles caïmans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"îles caimans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"îles caïmans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"israel" = { output = "Israël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"jamaique" = { output = "Jamaïque", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"jerome" = { output = "Jérôme", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"jérome" = { output = "Jérôme", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"joel" = { output = "Joël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"joelle" = { output = "Joëlle", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"koweit" = { output = "Koweït", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"loic" = { output = "Loïc", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"maelys" = { output = "Maëlys", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"mendeleiev" = { output = "Mendeleïev", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"mickael" = { output = "Mickaël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"moise" = { output = "Moïse", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"nimes" = { output = "Nîmes", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"noel" = { output = "Noël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"noelle" = { output = "Noëlle", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"paques" = { output = "Pâques", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"pentecote" = { output = "Pentecôte", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"polaroid" = { output = "Polaroïd", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"raphael" = { output = "Raphaël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"serguei" = { output = "Sergueï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"shanghai" = { output = "Shanghaï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"taiwan" = { output = "Taïwan", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"thailande" = { output = "Thaïlande", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"thais" = { output = "Thaïs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"tolstoi" = { output = "Tolstoï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"vendome" = { output = "Vendôme", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"adelaide" = { output = "Adélaïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"adélaide" = { output = "Adélaïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aicha" = { output = "Aïcha", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aid el fitr" = { output = "Aïd el-Fitr", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aid el kebir" = { output = "Aïd el-Kébir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aid el-fitr" = { output = "Aïd el-Fitr", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aid el-kebir" = { output = "Aïd el-Kébir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"alexei" = { output = "Alexeï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"anais" = { output = "Anaïs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"annaelle" = { output = "Annaëlle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"azerbaidjan" = { output = "Azerbaïdjan", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"bahrein" = { output = "Bahreïn", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"benoit" = { output = "Benoît", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"bolchoi" = { output = "Bolchoï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"caraibes" = { output = "Caraïbes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"citroen" = { output = "Citroën", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"cleopatre" = { output = "Cléopâtre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"cléopatre" = { output = "Cléopâtre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dostoieski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dostoievski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dubai" = { output = "Dubaï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"emmaus" = { output = "Emmaüs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"gaetan" = { output = "Gaëtan", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"haiti" = { output = "Haïti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"hanoi" = { output = "Hanoï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"hawai" = { output = "Hawaï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"heloise" = { output = "Héloïse", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"héloise" = { output = "Héloïse", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"iles caimans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"iles caïmans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"îles caimans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"îles caïmans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"israel" = { output = "Israël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"jamaique" = { output = "Jamaïque", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"jerome" = { output = "Jérôme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"jérome" = { output = "Jérôme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"joel" = { output = "Joël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"joelle" = { output = "Joëlle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"koweit" = { output = "Koweït", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"loic" = { output = "Loïc", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"maelys" = { output = "Maëlys", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"mendeleiev" = { output = "Mendeleïev", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"mickael" = { output = "Mickaël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"moise" = { output = "Moïse", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"nimes" = { output = "Nîmes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"noel" = { output = "Noël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"noelle" = { output = "Noëlle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"paques" = { output = "Pâques", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pentecote" = { output = "Pentecôte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"polaroid" = { output = "Polaroïd", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"raphael" = { output = "Raphaël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"serguei" = { output = "Sergueï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"shanghai" = { output = "Shanghaï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"taiwan" = { output = "Taïwan", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"thailande" = { output = "Thaïlande", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"thais" = { output = "Thaïs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"tolstoi" = { output = "Tolstoï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"vendome" = { output = "Vendôme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 
 
 
