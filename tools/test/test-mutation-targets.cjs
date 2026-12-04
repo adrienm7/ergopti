@@ -5421,6 +5421,14 @@ suite('25/ Value Check (canonical)', () => {
 			),
 			{ type: 'boolean' }
 		);
+		// A declaration may be null or false, and the first match still answers
+		// rather than falling through to a later pattern that also matches.
+		for (const first of [null, false, 0]) {
+			assert.strictEqual(
+				check.entryFor({ settings: { '*.b': first, 'a.*': { type: 'string' } } }, 'a.b'),
+				first
+			);
+		}
 		// A pattern matches one segment and only in its own positions.
 		for (const missing of ['a.b.c', 'x.anything', 'nothing']) {
 			assert.throws(() => check.entryFor(schema, missing), /value schema declares no setting/);
