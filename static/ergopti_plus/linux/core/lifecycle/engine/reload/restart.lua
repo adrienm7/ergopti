@@ -29,8 +29,9 @@ local LOG = "core.lifecycle.engine.reload.restart"
 
 --- Builds the reload owner.
 --- @param opts table { gestures = table|nil, restart = function(reason) -> boolean,
----   cancel = function() -> boolean, detail|nil, timing = table|nil }; timing defaults to
----   infra.reload_timing (mark() and clear()).
+---   cancel = function() -> boolean, detail|nil, timing = table|nil,
+---   announce = function()|nil }; timing defaults to infra.reload_timing (mark() and
+---   clear()); announce shows the « Rechargement… » notice once a restart started.
 --- @return function perform `perform(trigger)` -> started, why
 --- @return function in_flight `in_flight()` -> whether a restart was requested and owns the process
 --- @return function abandon `abandon()` -> cancelled, detail: a Quit that wins over the reload
@@ -62,6 +63,14 @@ function M.new(opts)
 			return false, "failed"
 		end
 		in_flight = true
+		-- The successor takes seconds to answer: say so at once, as the other
+		-- drivers do, or the click looks ignored. A refused notice is logged only.
+		if type(opts.announce) == "function" then
+			local announced, err = pcall(opts.announce)
+			if not announced then
+				Logger.warn(LOG, "Reload notification failed: %s.", tostring(err))
+			end
+		end
 		return true
 	end
 	local function perform(trigger)

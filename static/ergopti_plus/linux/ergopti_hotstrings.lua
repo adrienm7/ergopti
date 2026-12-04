@@ -902,7 +902,11 @@ end
 --- script controller before any Reload trigger can fire.
 local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle.engine.reload.restart").new({ gestures = gestures,
 	restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end,
-	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end })
+	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
+	announce = function()
+		return require("platform.system.notifier").send(require("core.i18n.engine.i18n").get("menu.reloading"),
+			{ level = "info" })
+	end })
 privacy_owners.reload_in_flight = reload_in_flight
 
 

@@ -312,6 +312,15 @@ hs.reload = function(...)
 		or TerminationCoordinator.is_initialized() ~= true then
 		return _native_hs_reload(...)
 	end
+	-- The language switch, the paths editor and every other direct caller reload
+	-- here: tell the user at once, as the menu's Reload row does, or the click
+	-- looks ignored for the seconds the new VM takes to start.
+	local notified, notify_err = pcall(function()
+		return require("core.ui.engine.notifications").notify(i18n.get("menu.reloading"), nil, "info")
+	end)
+	if not notified then
+		Logger.warn(LOG, "Reload notification failed: %s.", tostring(notify_err))
+	end
 	return TerminationCoordinator.request_reload("hammerspoon_reload", ...)
 end
 
