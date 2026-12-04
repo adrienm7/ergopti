@@ -79,7 +79,6 @@ function resolvePosition(anchor, canvasSize, screenFrame, opts = {}) {
 		caretOffsetX: opts.caretOffsetX ?? CONSTANTS.caretOffsetX,
 		caretOffsetY: opts.caretOffsetY ?? CONSTANTS.caretOffsetY,
 		windowOffsetY: opts.windowOffsetY ?? CONSTANTS.windowOffsetY,
-		windowBottomInset: opts.windowBottomInset ?? CONSTANTS.windowBottomInsetHs,
 		screenMargin: opts.screenMargin ?? CONSTANTS.screenMargin
 	};
 
@@ -179,9 +178,11 @@ function computeStackedGeometry(rows, opts = {}) {
 	let maxTextW = 0;
 	let maxLabelW = 0;
 
+	// `Math.max` keeps the two widest columns without a comparison whose equal
+	// case assigns the value it already holds.
 	for (const row of rows) {
-		if (row.textSize.w > maxTextW) maxTextW = row.textSize.w;
-		if (row.labelSize.w > maxLabelW) maxLabelW = row.labelSize.w;
+		maxTextW = Math.max(maxTextW, row.textSize.w);
+		maxLabelW = Math.max(maxLabelW, row.labelSize.w);
 	}
 
 	const labelZone = maxLabelW > 0 ? labelGap + maxLabelW : 0;
@@ -272,7 +273,9 @@ function computeLlmGeometry(blocks, opts = {}) {
 	let infoFrame = null;
 	let combinedFrame = null;
 
-	if (isCombined && blocks.combinedSize) {
+	// `isCombined` is only true when a combined block was measured, so testing
+	// that block again here would be a second guard nothing can reach.
+	if (isCombined) {
 		combinedFrame = { x: 0, y: currentY, w: canvasW, h: blocks.combinedSize.h };
 		currentY += blocks.combinedSize.h + lineSpacing;
 	} else {
