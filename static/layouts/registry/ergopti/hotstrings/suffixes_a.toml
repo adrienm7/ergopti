@@ -39,15 +39,15 @@ suffixes_a ={ fr = "À + lettre donne un suffixe : às = ement, àn = ation, àh
 "àf" = { output = "iste", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "àg" = { output = "ought", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "àh" = { output = "ight", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ài" = { output = "ying", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ài" = { output = "ying", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
 "àk" = { output = "ique", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "àl" = { output = "elle", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "àm" = { output = "isme", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"àn" = { output = "ation", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"àn" = { output = "ation", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "àp" = { output = "ence", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "àq" = { output = "ique", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "àr" = { output = "erre", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"às" = { output = "ement", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"às" = { output = "ement", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "àt" = { output = "ettre", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "àv" = { output = "ment", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "àx" = { output = "ieux", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }

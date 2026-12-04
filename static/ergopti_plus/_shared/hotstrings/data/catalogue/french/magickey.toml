@@ -582,7 +582,7 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 
 [[text_expansion_auto]]
 "ju'" = { output = "jusqu’", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"ya" = { output = "y’a", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ya" = { output = "y’a", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false, conflicts = ["de", "en", "es", "it"] }
 
 
 

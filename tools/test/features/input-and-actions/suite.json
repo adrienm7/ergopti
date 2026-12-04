@@ -890,6 +890,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-template-windows-gate.cjs"],
 			"repro": "npm run test:hotstring-template-windows-gate"
+		},
+		{
+			"id": "hotstring-conflicts",
+			"ordinal": 757,
+			"name": "every bundled hotstring entry carries the conflicts tag its word lists give, and a missing, stale, misplaced or unknown tag fails",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-conflicts.cjs"],
+			"repro": "npm run test:hotstring-conflicts"
 		}
 	]
 }

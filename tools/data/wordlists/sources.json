@@ -1,0 +1,60 @@
+{
+	"description": "Word lists read by tools/build/tag-hotstring-conflicts.cjs to compute the `conflicts` tag of every bundled hotstring entry (the languages in which typing the trigger as part of a word would fire it). One list per language code; the codes must be shipped locales (_shared/core/i18n/data/locale_names.json). Every list is in the repository, so the tag and its CI gate never touch the network. A list is either a plain word list (`format = words`, one word per line, trailing 12dicts markers % ! + stripped) or a FrequencyWords table (`format = counted`, `word count` per line). The sha256 pins the exact bytes the committed tags were computed from.",
+	"lists": [
+		{
+			"language": "en",
+			"path": "tools/data/wordlists/en_12dicts_2of12inf.txt",
+			"format": "words",
+			"title": "12dicts 2of12inf (American English, with inflections)",
+			"url": "https://downloads.sourceforge.net/project/wordlist/12Dicts/6.0/12dicts-6.0.2.zip",
+			"licence": "Public domain (12dicts); AGID copyright notice and its sources' terms, reproduced verbatim in en_12dicts_agid_licence.txt",
+			"attribution": "12dicts word lists compiled by Alan Beale (wordlist.aspell.net/12dicts), inflections from AGID by Kevin Atkinson",
+			"sha256": "55d23dfc4b2058cd317a86b368d0d95b743e1f3a0acaec5cbb310f54f6f9c254",
+			"note": "American/2of12inf.txt of the 6.0.2 archive with its CRLF line ends converted to LF; no word changed. Alan Beale releases 12dicts to the public domain and asks for acknowledgment; 2of12inf depends on AGID, whose notice (Copyright 2000 by Kevin Atkinson, permission to use, copy, modify, distribute and sell) and sources must travel with it."
+		},
+		{
+			"language": "de",
+			"path": "static/corpus/frequency/opensubtitles_2018/de_50k.txt",
+			"format": "counted",
+			"title": "German word frequencies from subtitles (50,000 words)",
+			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/de/de_50k.txt",
+			"licence": "CC BY-SA 4.0",
+			"attribution": "Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"sha256": "d9e50546fd7e8b6fe6542a2b33c51d1331092b2a3916ec09f80d97856068705b",
+			"note": "Already shipped as a corpus (static/corpus/register.json)."
+		},
+		{
+			"language": "es",
+			"path": "static/corpus/frequency/opensubtitles_2018/es_50k.txt",
+			"format": "counted",
+			"title": "Spanish word frequencies from subtitles (50,000 words)",
+			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/es/es_50k.txt",
+			"licence": "CC BY-SA 4.0",
+			"attribution": "Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"sha256": "dcff3ad4316192f4dc4ff7d26e637c6ff314ef1ca0f3f720c5649018a71056c0",
+			"note": "Already shipped as a corpus (static/corpus/register.json)."
+		},
+		{
+			"language": "fr",
+			"path": "static/corpus/frequency/opensubtitles_2018/fr_50k.txt",
+			"format": "counted",
+			"title": "French word frequencies from subtitles (50,000 words)",
+			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/fr/fr_50k.txt",
+			"licence": "CC BY-SA 4.0",
+			"attribution": "Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"sha256": "f81f7c570b6433764da99aa30f4dfb08d81c5926301377b709af23a13b1f9596",
+			"note": "Already shipped as a corpus (static/corpus/register.json). Never applied to the French pack itself, which is written for French."
+		},
+		{
+			"language": "it",
+			"path": "static/corpus/frequency/opensubtitles_2018/it_50k.txt",
+			"format": "counted",
+			"title": "Italian word frequencies from subtitles (50,000 words)",
+			"url": "https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/it/it_50k.txt",
+			"licence": "CC BY-SA 4.0",
+			"attribution": "Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"sha256": "bb96cdcb56d28342c1e909db6b2525448b7767136b7e86a2ccc649a1be66fc19",
+			"note": "Already shipped as a corpus (static/corpus/register.json)."
+		}
+	]
+}

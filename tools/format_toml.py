@@ -492,13 +492,40 @@ def _hs_rebuild(parsed: dict) -> str:
     return "\n".join(out)
 
 
+_HS_CONFLICTS_TAIL = re.compile(r',\s*conflicts = \[("[a-z]{2}"(?:, "[a-z]{2}")*)\] \}$')
+
+
+def _hs_check_conflicts(parsed: dict) -> None:
+    """Refuse a `conflicts` tag outside its canonical spelling.
+
+    tools/build/tag-hotstring-conflicts.cjs owns the tag: the last member of the
+    entry, codes sorted and unique. Every loader reads it in any position, but a
+    second spelling would make the tagger's --check gate and this formatter
+    disagree about the same line, so the formatter refuses it instead of
+    reordering it.
+    """
+    for section, entries in parsed.get("sections", {}).items():
+        for trigger, value in entries:
+            if "conflicts" not in value:
+                continue
+            tail = _HS_CONFLICTS_TAIL.search(value)
+            codes = re.findall(r'"([a-z]{2})"', tail.group(1)) if tail else []
+            if not tail or codes != sorted(set(codes)):
+                raise ValueError(
+                    f'[[{section}]] "{trigger}": conflicts must be the last member, sorted'
+                    " (run node tools/build/tag-hotstring-conflicts.cjs)"
+                )
+
+
 def sort_hotstring_file(path: Path, check: bool = False) -> bool:
     """Sort and format a hotstring TOML in-place (or check only).
 
     Returns True when the file was (or would be) changed.
     """
     original = path.read_text(encoding="utf-8").lstrip("﻿")
-    formatted = _hs_rebuild(_hs_parse(original))
+    parsed = _hs_parse(original)
+    _hs_check_conflicts(parsed)
+    formatted = _hs_rebuild(parsed)
     changed = formatted != original
 
     rel = path.relative_to(_REPO_ROOT) if path.is_absolute() else path

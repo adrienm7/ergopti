@@ -101,7 +101,7 @@ i_e_acute ={ fr = "À + É corrige 2 SFBs : éà = ié et àé = éi", en = "À 
 
 [[e_grave]]
 "èy" = { output = "aî", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"yè" = { output = "â", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"yè" = { output = "â", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["fr"] }
 
 
 

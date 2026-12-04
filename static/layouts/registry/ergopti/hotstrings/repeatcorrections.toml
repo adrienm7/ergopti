@@ -36,9 +36,9 @@ repeat_corrections = { fr = "Corrections de faux positifs de la touche ★ rép�
 "ggê" = { output = "ggu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "honnê" = { output = "honnê", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
 "llê" = { output = "llu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"mmê" = { output = "mmu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"nnê" = { output = "nnu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mmê" = { output = "mmu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["fr"] }
+"nnê" = { output = "nnu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["fr"] }
 "ppê" = { output = "ppu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"rrê" = { output = "rru", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rrê" = { output = "rru", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["fr"] }
 "ssê" = { output = "ssu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ttê" = { output = "ttu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
