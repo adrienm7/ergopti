@@ -73,6 +73,29 @@ _KCT_With(Taps, Holds, Body, GateOn := true) {
 	}
 }
 
+; The live state a key-combination scope publishes, saved and put back by the
+; cases that click a scope row.
+_KCT_SaveLiveState() {
+	global KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys, CategoryEnabled
+	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
+	global _KeyCombinationChordsEnabled, GestureActionParameters
+	return { taps: KeyCombinationTaps, holds: KeyCombinationHolds, index: _KeyCombinationFirstKeys,
+		categories: CategoryEnabled, chords: KeyCombinationChords, config: KeyCombinationChordConfig,
+		policy: _KeyCombinationChordPolicy, firsts: _KeyCombinationChordFirsts, enabled: _KeyCombinationChordsEnabled,
+		parameters: IsSet(GestureActionParameters) ? GestureActionParameters : unset }
+}
+
+_KCT_RestoreLiveState(Saved) {
+	global KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys, CategoryEnabled
+	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
+	global _KeyCombinationChordsEnabled, GestureActionParameters
+	KeyCombinationTaps := Saved.taps, KeyCombinationHolds := Saved.holds, _KeyCombinationFirstKeys := Saved.index
+	CategoryEnabled := Saved.categories, KeyCombinationChords := Saved.chords
+	KeyCombinationChordConfig := Saved.config, _KeyCombinationChordPolicy := Saved.policy
+	_KeyCombinationChordFirsts := Saved.firsts, _KeyCombinationChordsEnabled := Saved.enabled
+	GestureActionParameters := Saved.HasOwnProp("parameters") ? Saved.parameters : unset
+}
+
 ; The kinds of the recorded stub effects, joined by "|".
 _KCT_Kinds(Effects) {
 	Joined := ""
@@ -853,15 +876,16 @@ _KCT_GroupScope(Mode) {
 		. '[shortcuts.keyboard]`nmeta_b = "copy"`n[category_enabled]`nkey_combinations = false`nshortcuts = false`n'
 		. '[action_parameters]`ncombination__left_alt_then_caps_lock__open_url = "https://pair.test"`n'
 		. 'combination__future_pair__open_url = "keep"`nkeyboard__meta_b__open_url = "keep"`n'
+	global GestureActionParameters, ConfigurationFile
 	Fixture := _ScopeOwnerFixture(Source)
 	Source := Fixture.source
 	Assert(FSWriteDurable(Fixture.path, Source))
-	Bundle := 0, Refusal := 0
-	Launch(_Success, Borrowed, Refused) {
-		Bundle := Borrowed, Refusal := Refused
-		return true
-	}
-	Fixture.options["reload"] := Launch
+	Fixture.options["rebuild"] := () => 1
+	SavedLive := _KCT_SaveLiveState()
+	SavedConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	ConfigurationFile := Fixture.path
+	GestureActionParameters := Map("combination__left_alt_then_caps_lock__open_url", "https://pair.test")
+	ReloadsBefore := _MLA_ReloadCount()
 	Rendered := Menu()
 	try {
 		Commands := _SC_KeyCombinationCommands(Fixture.options)
@@ -870,8 +894,15 @@ _KCT_GroupScope(Mode) {
 			"the shared combination submenu declares its own bulk command")
 		ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", 0, "uint")
 		Receipt := (_MenuDispatchCallbacks[ItemId])()
-		AssertEqual("pending", Receipt["status"])
+		AssertEqual("committed", Receipt["status"], "the scope commits at once")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the scope applies live, without a reload")
 		AssertEqual(Source, FSReadUtf8Exact(Receipt["backup"]), "backup contains the exact previous bytes")
+		for PairId, Action in Map("alt_gr_then_left_alt", "ctrl_backspace", "alt_gr_then_caps_lock", "ctrl_delete",
+				"left_alt_then_caps_lock", "caps_word")
+			AssertEqual(Mode == "recommended" ? Action : "none", KeyCombinationTapOf(PairId), PairId . " is live at once")
+		AssertEqual("none", KeyCombinationHoldOf("space_then_enter"), "the custom hold is gone at once")
+		AssertFalse(GestureActionParameters.Has("combination__left_alt_then_caps_lock__open_url"),
+			"the pair's parameter leaves the live parameters")
 		Parsed := TOML_ParseFreshFile(Fixture.path)
 		Taps := Parsed.Get("shortcuts.key_combination_taps", Map())
 		Holds := Parsed.Get("shortcuts.key_combination_holds", Map())
@@ -891,17 +922,25 @@ _KCT_GroupScope(Mode) {
 		AssertEqual(false, Parsed["category_enabled"]["shortcuts"])
 		AssertEqual(Mode == "recommended", Parsed["category_enabled"].Get("key_combinations",
 			ManifestDefaultFor("category_enabled.key_combinations")), "clear preserves the disabled switch")
-		Refusal.Call("native close refused")
-		AssertEqual("refused", Receipt["status"])
-		AssertEqual(Source, FSReadUtf8Exact(Fixture.path), "late refusal restores the complete owner image")
+		AssertEqual(Mode == "recommended", KeyCombinationsAreOn(), "the group switch is live as written")
+		; A refused commit (the lease held elsewhere) writes, backs up and publishes nothing.
+		Fixture.options["stamp"] := "scope-test-refused"
+		Before := FSReadUtf8Exact(Fixture.path), Tables := KeyCombinationTaps
+		Owner := _ConfigWriteLeaseTryAcquire(Fixture.path, "key-combination-scope-refusal")
+		try Refused := KeyCombinationsApplyScope(Mode == "clear" ? "recommended" : "clear", Fixture.options)
+		finally _ConfigWriteLeaseRelease(Owner)
+		AssertEqual("refused", Refused["status"])
+		AssertEqual(Before, FSReadUtf8Exact(Fixture.path), "a refused scope leaves the file exact")
+		AssertFalse(FileExist(Refused["backup"]), "a refused scope makes no backup")
+		AssertTrue(KeyCombinationTaps == Tables, "a refused scope publishes nothing")
 	} finally {
 		Rendered.Delete()
-		if Bundle is Object
-			_ConfigWriteTerminalRelease(Bundle)
+		_KCT_RestoreLiveState(SavedLive)
+		ConfigurationFile := IsSet(SavedConfig) ? SavedConfig : unset
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
-Test("key combinations: restore the three shared recommendations and recover refusal", _KCT_GroupScope.Bind("recommended"))
+Test("key combinations: restore the three shared recommendations live and refuse cleanly", _KCT_GroupScope.Bind("recommended"))
 Test("key combinations: clear only owned pairs and preserve the group switch", _KCT_GroupScope.Bind("clear"))
 
 ; A standard-family AltGr suffix must reach the same admitted pair

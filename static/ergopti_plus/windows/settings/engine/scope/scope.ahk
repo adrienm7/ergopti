@@ -341,3 +341,62 @@ ConfigScopeMenuCommands(ScopeId, Providers, Options := unset) {
 		MenuCommand.SCOPE_RESTORE, (*) => ConfigScopeApply(ScopeId, "recommended", Providers, OwnedOptions),
 		MenuCommand.SCOPE_CLEAR, (*) => ConfigScopeApply(ScopeId, "clear", Providers, OwnedOptions))
 }
+
+/**
+ * Restores or clears one scope in a single targeted commit and publishes the
+ * state it leaves, for an owner whose runtime reads that state at press time.
+ * Like the reloading transaction it refuses before any backup when the writer
+ * cannot render the rows (a section twin, a source collision), backs the exact
+ * source up exclusively, then writes; the publication swaps the candidate in
+ * under the same lease. The journal, settlement and reload of the terminal
+ * transaction cost seconds for a change confined to config.toml, which an
+ * atomic single-file commit already covers (menu-live-apply-2026-12-04).
+ * @param {String} ScopeId Receipt domain.
+ * @param {String} Mode "recommended" or "clear".
+ * @param {Func} OperationsFn Returns the scope's rows, read under the lease.
+ * @param {Func} StateFn (Snapshot, Updates) -> Func: decodes the rendered image
+ *   and returns the memory swap of the state it leaves.
+ * @param {Map} Options "path", "stamp", "backup", "notify" ports for tests.
+ * @returns {Map} Receipt: "status" ("committed" or "refused"), "scope", "mode", "backup".
+ */
+ConfigScopeCommitLive(ScopeId, Mode, OperationsFn, StateFn, Options := unset) {
+	global ConfigurationFile
+	Owned := IsSet(Options) ? Options : Map()
+	Path := Owned.Get("path", ConfigurationFile)
+	Stamp := Owned.Get("stamp", FormatTime(A_Now, "yyyyMMdd-HHmmss") . "-" . A_TickCount)
+	BackupFn := Owned.Get("backup", FSWriteCreateDurable)
+	Receipt := Map("status", "refused", "scope", ScopeId, "mode", Mode,
+		"backup", ConfigUnusedKeysBackupPath(Path, Stamp))
+	Build() {
+		Source := FileExist(Path) ? FSReadUtf8Exact(Path) : ""
+		if !(Source is String)
+			throw Error("The scoped configuration source could not be read.")
+		Updates := ConfigScopePreserveObsoleteSource(Source, OperationsFn.Call())
+		Image := TOML_BuildConfigUpdatedContent(Path, _ConfigPrepareTypedUpdates(Updates))
+		if !(Image is Map) || Image.Get("status", "") != "ok" || Image.Get("kind", "") != "rendered"
+			throw Error("The scoped configuration image could not be rendered.")
+		Swap := StateFn.Call(ConfigTomlDecodeSnapshot(Image["content"]), Updates)
+		BackedUp := BackupFn.Call(Receipt["backup"], Source)
+		if !(BackedUp is Integer) || BackedUp != 1 || !FSUtf8ExactMatches(Receipt["backup"], Source)
+			throw Error("The exclusive scoped backup could not be created and verified.")
+		return { updates: Updates, publish: Swap }
+	}
+	if ConfigCommitBuilt(Path, "the scoped configuration '" . ScopeId . "'", Build, 0, Owned.Get("notify", 0)) == true
+		Receipt["status"] := "committed"
+	return Receipt
+}
+
+/**
+ * The live action parameters once a scope's rows removed some of them.
+ * @param {Array} Updates The committed rows.
+ * @returns {Map} A copy of GestureActionParameters without the removed keys.
+ */
+ConfigScopeLiveParameters(Updates) {
+	global GestureActionParameters
+	Parameters := GestureActionParameters.Clone()
+	for Row in Updates {
+		if Row.Section == "action_parameters" && Row.HasOwnProp("Delete") && Row.Delete && Parameters.Has(Row.Key)
+			Parameters.Delete(Row.Key)
+	}
+	return Parameters
+}

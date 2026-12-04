@@ -756,16 +756,53 @@ KeyCombinationScopeRows() {
 
 
 ; Applies the combination-only scope using fresh disk inventory inside the
-; admitted lifecycle. Unrecognized slots and other shortcut owners stay intact.
+; admitted commit, live: the pair and chord hotkeys are static and read the
+; published tables at each press. Unrecognized slots and other shortcut owners
+; stay intact.
 ; @param Mode {String} "recommended" or "clear".
-; @param Options {Map} Configuration lifecycle ports for tests.
-; @returns {Map} The asynchronous scope receipt.
+; @param Options {Map} Ports for tests ("path", "stamp", "backup", "notify",
+;   "rebuild").
+; @returns {Map} The scope receipt: committed once live, or refused.
 KeyCombinationsApplyScope(Mode, Options := unset) {
 	global ConfigurationFile
 	OwnedOptions := IsSet(Options) ? Options : Map()
 	Path := OwnedOptions.Has("path") ? OwnedOptions["path"] : ConfigurationFile
-	return ConfigScopeCommitOperations("key_combinations", Mode,
-		KeyCombinationScopedOperations.Bind(Mode, Path), OwnedOptions)
+	Receipt := ConfigScopeCommitLive("key_combinations", Mode,
+		KeyCombinationScopedOperations.Bind(Mode, Path), _KeyCombinationScopeState, OwnedOptions)
+	if Receipt["status"] == "committed" {
+		LoggerInfo("KeyCombinations", "Key combinations scope '{1}' applied live, without a reload.", Mode)
+		MenuFollowLiveChange("KeyCombinations", OwnedOptions.Get("rebuild", 0))
+	}
+	return Receipt
+}
+
+; The state a key-combination scope leaves, read by the boot's own readers from
+; the rendered image: the slot tables, the chords with their settings and
+; switch, the group's switch and the remaining action parameters.
+; @param Snapshot {Object} ConfigTomlDecodeSnapshot of the rendered image.
+; @param Updates {Array} The committed rows.
+; @returns {Func} The memory swap.
+_KeyCombinationScopeState(Snapshot, Updates) {
+	global KEY_COMBINATION_TAP_SECTION, KEY_COMBINATION_HOLD_SECTION, CategoryEnabled
+	Taps := _KeyCombinationReadSlots(Snapshot.Cache, KEY_COMBINATION_TAP_SECTION, false)
+	Holds := _KeyCombinationReadSlots(Snapshot.Cache, KEY_COMBINATION_HOLD_SECTION, false)
+	Chords := _KeyCombinationChordsRead(Snapshot.Cache, Snapshot)
+	ConfigTomlBootSnapshotValue(Snapshot, ConfigLeaf.CATEGORY_ENABLED, "key_combinations", &GroupOn)
+	Categories := CategoryEnabled.Clone()
+	Categories["KeyCombinations"] := GroupOn ? true : false
+	Parameters := ConfigScopeLiveParameters(Updates)
+	Enabled := Chords["enabled"]
+	ChordState := _KeyCombinationChordsCandidate(Chords["chords"], Chords["config"], Enabled)
+	Swap() {
+		global CategoryEnabled, GestureActionParameters, _KeyCombinationChordsEnabled
+		_KeyCombinationPublishSlots(Taps, Holds)
+		_KeyCombinationChordsEnabled := Enabled
+		_KeyCombinationChordsSwap(ChordState)
+		CategoryEnabled := Categories
+		GestureActionParameters := Parameters
+		return true
+	}
+	return Swap
 }
 
 ; The pair catalogue owns slot identities; the shared manifest owns presets.
@@ -1260,24 +1297,38 @@ _KeyCombinationChordBootEnabled(Snapshot) {
 }
 
 KeyCombinationChordsReadConfig(Cache) {
-	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
-	global _KeyCombinationChordsEnabled
+	global KeyCombinationChordConfig, _KeyCombinationChordsEnabled
+	Read := _KeyCombinationChordsRead(Cache, ConfigTomlBootSnapshot(Cache))
+	KeyCombinationChordConfig := Read["config"]
+	Chords := Read["chords"], Enabled := Read["enabled"]
+	_KeyCombinationChordsEnabled := Enabled
+	_KeyCombinationChordsSwap(_KeyCombinationChordsCandidate(Chords, KeyCombinationChordConfig))
+	if !Enabled || Chords.Count == 0
+		return
+	LoggerInfo("KeyCombinations", "Key chords read: {1} chord(s), {2} ms, symmetric={3}.", Chords.Count,
+		KeyCombinationChordConfig[ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS], KeyCombinationChordConfig[MenuCommand.COMBO_SYMMETRIC])
+}
+
+; Reads the chords, their settings and their private switch from a parsed
+; configuration and its snapshot (0 when the cache has none), reporting what
+; it leaves empty. Publishes nothing.
+; @returns {Map} "chords", "config" and "enabled".
+_KeyCombinationChordsRead(Cache, Snapshot) {
 	global KEY_COMBINATION_NONE, GESTURE_ACTIONS, KEY_COMBINATION_CHORD_REFUSED_ACTIONS
 	Stored := (Cache is Map) && Cache.Has(ConfigLeaf.MOD_COMBOS) ? Cache[ConfigLeaf.MOD_COMBOS] : Map()
 	Delay := Stored.Get(ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS, ManifestDefaultFor(ConfigKey.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS))
 	Symmetric := Stored.Get("symmetric", ManifestDefaultFor(ConfigKey.MOD_COMBOS_SYMMETRIC))
 	Enabled := Stored.Get("enabled", true)
-	Snapshot := ConfigTomlBootSnapshot(Cache)
 	if IsObject(Snapshot) {
 		ConfigTomlBootSnapshotValue(Snapshot, ConfigLeaf.MOD_COMBOS, ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS, &Delay)
 		ConfigTomlBootSnapshotValue(Snapshot, ConfigLeaf.MOD_COMBOS, "symmetric", &Symmetric)
 		Enabled := _KeyCombinationChordBootEnabled(Snapshot)
 	}
-	try KeyCombinationChordConfig := KeyCombinationChordSettings(
+	try Config := KeyCombinationChordSettings(
 		IsNumber(Delay) ? Delay + 0 : Delay, Symmetric ? 1 : 0)
 	catch as Err {
 		LoggerWarn("KeyCombinations", "[mod_combos] is refused ({1}): the declared delay and symmetry apply.", Err.Message)
-		KeyCombinationChordConfig := _KeyCombinationChordDeclaredSettings()
+		Config := _KeyCombinationChordDeclaredSettings()
 	}
 	Chords := Map()
 	if (Cache is Map) {
@@ -1295,12 +1346,7 @@ KeyCombinationChordsReadConfig(Cache) {
 			}
 		}
 	}
-	_KeyCombinationChordsEnabled := Enabled ? true : false
-	_KeyCombinationChordsSwap(_KeyCombinationChordsCandidate(Chords, KeyCombinationChordConfig))
-	if !Enabled || Chords.Count == 0
-		return
-	LoggerInfo("KeyCombinations", "Key chords read: {1} chord(s), {2} ms, symmetric={3}.", Chords.Count,
-		KeyCombinationChordConfig[ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS], KeyCombinationChordConfig[MenuCommand.COMBO_SYMMETRIC])
+	return Map("chords", Chords, "config", Config, "enabled", Enabled ? true : false)
 }
 
 ; Builds the chord state the engine reads from its chords and settings: the
@@ -1309,10 +1355,10 @@ KeyCombinationChordsReadConfig(Cache) {
 ; @param Chords {Map} Owner pair id -> action.
 ; @param Config {Map} KeyCombinationChordSettings's shape.
 ; @returns {Map} "chords", "config", "policy" and "firsts".
-_KeyCombinationChordsCandidate(Chords, Config) {
+_KeyCombinationChordsCandidate(Chords, Config, Enabled := unset) {
 	global _KeyCombinationChordsEnabled
 	Policy := 0, Firsts := Map()
-	if _KeyCombinationChordsEnabled && Chords.Count > 0 {
+	if (IsSet(Enabled) ? Enabled : _KeyCombinationChordsEnabled) && Chords.Count > 0 {
 		Pairs := []
 		Ids := KeyCombinationKeyIds()
 		for _, First in Ids {
