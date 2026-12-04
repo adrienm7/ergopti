@@ -2362,10 +2362,10 @@ global SCRIPT_SHORTCUT_SUSPEND_ALLOWED := Map(
 ; The script chords live when the pause began (the maintainer's decision of
 ; 2026-11-14): a chord changed while paused is saved at once and takes effect
 ; only on resume, so the chord that resumes stays the one active at pause time.
-; Every Windows chord change reloads, and a reload while paused is born
-; suspended with the new configuration, so the chords of pause time travel in a
-; file beside the suspend marker. Map("assignments", Map, "on", Boolean) while
-; paused, 0 otherwise.
+; A chord change applies live and this map keeps answering until the resume;
+; any reload while paused is born suspended with the new configuration, so the
+; chords of pause time travel in a file beside the suspend marker.
+; Map("assignments", Map, "on", Boolean) while paused, 0 otherwise.
 global ScriptShortcutPausedChords := 0
 ; Set by the boot's marker restore: the pause it replays takes its chords from
 ; the file the reload wrote, not from the configuration just loaded.
@@ -2572,12 +2572,34 @@ RunScriptShortcutAction(Slot) {
 		GestureInvokeAction(ScriptShortcutLiveChords()["assignments"][Slot], GestureBindingId("script", Slot))
 }
 
-SetScriptShortcutAction(Slot, ActionName) {
+; Assigns an action to a script slot, live. The assignment owner publishes the
+; map once the file is durable, and every chord asks it at press time (its
+; #HotIf runs ScriptShortcutSlotRunsAction, its dispatch RunScriptShortcutAction):
+; the hotkeys stay registered, so only the menu has to follow. A reload here
+; used to take ten seconds, and the user took the unchanged chord for a failure.
+; @param Slot {String} A SCRIPT_SHORTCUT_SLOTS id.
+; @param ActionName {String} A catalogue action id, or "none".
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
+; @return {Boolean} False when nothing was committed.
+SetScriptShortcutAction(Slot, ActionName, RebuildFn := 0) {
 		global ScriptShortcutAssignments
 		if !GestureAssignConfiguredAction(&ScriptShortcutAssignments,
 				"script", ConfigKey.SHORTCUTS_SCRIPT_CONTROL, Slot, ActionName)
 				return false
-		return ReloadPreservingSuspend()
+		LoggerInfo("Shortcuts", "Script slot '{1}' runs '{2}' from now on, without a reload.", Slot, ActionName)
+		return ScriptShortcutsMenuFollow(RebuildFn)
+}
+
+; Rebuilds the tray after a live script chord change: the slot rows, the
+; switch's tick and the chord hints beside « Suspendre », « Recharger » and
+; « Quitter » all read the live chords.
+; @param RebuildFn {Func} Replaces RebuildTrayMenu in tests.
+; @return {Boolean} True: the change is live; a refused rebuild is logged.
+ScriptShortcutsMenuFollow(RebuildFn := 0) {
+		Rebuilt := HasMethod(RebuildFn, "Call") ? RebuildFn.Call() : RebuildTrayMenu()
+		if !((Rebuilt is Integer) && Rebuilt == 1)
+				LoggerError("Shortcuts", "The script chords changed live, but the tray rebuild was refused; the menu shows them at its next rebuild.")
+		return true
 }
 
 ; Whether the script chords' switch is on ([shortcuts.script_control] chords_enabled).
@@ -2587,19 +2609,28 @@ ScriptShortcutChordsAreOn() {
 		return ScriptShortcutChordsOn ? true : false
 }
 
-; Turns the script chords' switch on or off, then reloads so every chord's
-; criterion and the menu read it. The slots keep their actions either way.
+; Turns the script chords' switch on or off, live: the switch is published
+; with the durable write, and every chord's criterion reads it at press time.
+; The slots keep their actions either way.
 ; @param On {Boolean} The new state.
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @return {Boolean} False when the write was refused.
-SetScriptShortcutChordsOn(On, Path := "", ReloadFn := 0) {
+SetScriptShortcutChordsOn(On, Path := "", RebuildFn := 0) {
 		global ConfigurationFile
 		Row := ManifestSparseOperation("shortcuts.script_control.chords_enabled", On ? true : false)
-		if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, [Row], "the script chords switch")
+		if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, [Row], "the script chords switch", 0, 0,
+				_ScriptShortcutChordsOnPublish.Bind(On ? true : false))
 				return false
 		NotifyFeature(t("notify.script_control"), On ? true : false)
-		return HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend()
+		return ScriptShortcutsMenuFollow(RebuildFn)
+}
+
+; The memory swap of the switch, run under the write's lease.
+_ScriptShortcutChordsOnPublish(On) {
+		global ScriptShortcutChordsOn
+		ScriptShortcutChordsOn := On
+		return true
 }
 
 ; The rows that put « Raccourcis de gestion du script » back to its preset
@@ -2629,14 +2660,93 @@ ScriptShortcutScopeRows(Mode) {
 		return Rows
 }
 
-; Restores or clears the script chords the way every scope row does: a backup,
-; one conditional write, then the reload that reads it (no question asked).
+; Restores or clears the script chords live. Like every scope row it backs the
+; file up first and asks no question; then the rows are written in one targeted
+; commit and published in memory under its lease, and the chords read them at
+; press time. The terminal scope transaction (journal, settlement, reload) cost
+; about ten seconds for a change confined to config.toml, which an atomic
+; single-file commit already covers (menu-live-apply-2026-12-03).
 ; @param Mode {String} "recommended" or "clear".
-; @param Options {Map} Scope ports (path, reload...) for tests.
-; @return {Map} The scope receipt.
+; @param Options {Map} Ports for tests: "path", "stamp", "backup", "notify",
+;   "rebuild".
+; @return {Boolean} False when nothing was committed.
 ScriptShortcutsApplyScope(Mode, Options := unset) {
-		return ConfigScopeCommitOperations("shortcuts", Mode, ScriptShortcutScopeRows.Bind(Mode),
-				IsSet(Options) ? Options : Map())
+		global ConfigurationFile
+		Owned := IsSet(Options) ? Options : Map()
+		Path := Owned.Get("path", ConfigurationFile)
+		Stamp := Owned.Get("stamp", FormatTime(A_Now, "yyyyMMdd-HHmmss") . "-" . A_TickCount)
+		Backup := Owned.Get("backup", FSWriteCreateDurable)
+		Started := PhaseStats_Now()
+		Committed := ConfigCommitBuilt(Path, "the script chords scope '" . Mode . "'",
+				_ScriptShortcutScopePlan.Bind(Mode, Path, Stamp, Backup), 0, Owned.Get("notify", 0))
+		if (Committed != true)
+				return false
+		LoggerInfo("Shortcuts", "Script chords scope '{1}' live in {2} ms, without a reload.", Mode,
+				Format("{:.1f}", PhaseStats_Stop("shortcuts.script_scope_live", Started)))
+		return ScriptShortcutsMenuFollow(Owned.Get("rebuild", 0))
+}
+
+; The built plan of a script scope, under the path lease: the exclusive backup
+; of the admitted source, the rows, and the memory swap of their candidate.
+_ScriptShortcutScopePlan(Mode, Path, Stamp, BackupFn) {
+		Source := FileExist(Path) ? FSReadUtf8Exact(Path) : ""
+		if !(Source is String)
+				throw Error("The script chords scope could not read its source.")
+		BackupPath := ConfigUnusedKeysBackupPath(Path, Stamp)
+		BackedUp := BackupFn.Call(BackupPath, Source)
+		if !(BackedUp is Integer) || BackedUp != 1 || !FSUtf8ExactMatches(BackupPath, Source)
+				throw Error("The exclusive script chords scope backup could not be created and verified.")
+		; Memory follows exactly the rows written: an obsolete entry the source
+		; keeps drops its row from both.
+		Updates := ConfigScopePreserveObsoleteSource(Source, ScriptShortcutScopeRows(Mode))
+		return {
+				updates: Updates,
+				publish: _ScriptShortcutScopeSwap.Bind(ScriptShortcutScopeCandidate(Updates)),
+		}
+}
+
+; Builds, from the rows a script scope writes, the state they leave in memory:
+; a slot row sets that slot, the switch row the switch, a deleted entry its
+; manifest default, and a deleted script binding parameter leaves the live
+; parameters.
+; @param Rows {Array} The rows of ScriptShortcutScopeRows.
+; @return {Map} "assignments", "on" and "parameters".
+ScriptShortcutScopeCandidate(Rows) {
+		global ScriptShortcutAssignments, ScriptShortcutChordsOn, GestureActionParameters
+		if !(Rows is Array)
+				throw TypeError("The script scope has no rows to apply.")
+		Assignments := ScriptShortcutAssignments.Clone()
+		ChordsOn := ScriptShortcutChordsOn ? true : false
+		Parameters := GestureActionParameters.Clone()
+		for Row in Rows {
+				Deleted := Row.HasOwnProp("Delete") && Row.Delete
+				if (Row.Section == "action_parameters") {
+						if !Deleted
+								throw ValueError("A script scope row may only remove a parameter.", -1, Row.Key)
+						if Parameters.Has(Row.Key)
+								Parameters.Delete(Row.Key)
+						continue
+				}
+				if (Row.Section != ConfigKey.SHORTCUTS_SCRIPT_CONTROL)
+						throw ValueError("A script scope row left its section.", -1, Row.Section)
+				Value := Deleted ? ManifestDefaultFor(Row.Section . "." . Row.Key) : Row.Value
+				if (Row.Key == "chords_enabled")
+						ChordsOn := Value ? true : false
+				else if Assignments.Has(Row.Key)
+						Assignments[Row.Key] := Value
+				else
+						throw ValueError("Unknown script shortcut slot.", -1, Row.Key)
+		}
+		return Map("assignments", Assignments, "on", ChordsOn, "parameters", Parameters)
+}
+
+; The memory swap of a committed script scope, run under the write's lease.
+_ScriptShortcutScopeSwap(Candidate) {
+		global ScriptShortcutAssignments, ScriptShortcutChordsOn, GestureActionParameters
+		ScriptShortcutAssignments := Candidate["assignments"]
+		ScriptShortcutChordsOn := Candidate["on"]
+		GestureActionParameters := Candidate["parameters"]
+		return true
 }
 
 ; The four slot rows of « Raccourcis de gestion du script », each opening the

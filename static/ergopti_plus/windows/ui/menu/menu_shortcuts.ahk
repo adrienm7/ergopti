@@ -196,14 +196,14 @@ _SC_ScriptControlSubmenu(Options := unset) {
 }
 
 ; The commands of script_control_group's first rows. The restore and the clear
-; apply at once, like every scope row: their owner backs up first. Options are
-; the scope ports ("path", "reload"...) plus "toggle_reload", the switch's own
-; reload, for tests.
+; apply at once, like every scope row: their owner backs up first. All three
+; apply live, without a reload. Options are the test ports ("path", "stamp",
+; "backup", "notify") plus "rebuild", the tray rebuild.
 _SC_ScriptControlCommands(Options := unset) {
 	OwnedOptions := IsSet(Options) ? Options : Map()
 	return Map(
 		MenuCommand.SCRIPT_CONTROL_TOGGLE, (*) => SetScriptShortcutChordsOn(!ScriptShortcutChordsAreOn(),
-			OwnedOptions.Get("path", ""), OwnedOptions.Get("toggle_reload", 0)),
+			OwnedOptions.Get("path", ""), OwnedOptions.Get("rebuild", 0)),
 		MenuCommand.SCOPE_RESTORE, (*) => ScriptShortcutsApplyScope("recommended", OwnedOptions),
 		MenuCommand.SCOPE_CLEAR, (*) => ScriptShortcutsApplyScope("clear", OwnedOptions))
 }
