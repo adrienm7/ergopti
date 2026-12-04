@@ -116,6 +116,14 @@
 			"repro": "node tools/test/test-hotstring-language-packs.cjs"
 		},
 		{
+			"id": "hotstring-catalogue-regressions",
+			"ordinal": 757,
+			"name": "the shipped hotstring catalogue types its regression sentences as expected: no rule fires inside another word",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-catalogue-regressions.cjs"],
+			"repro": "npm run test:hotstring-catalogue-regressions"
+		},
+		{
 			"id": "js-0077",
 			"ordinal": 89,
 			"name": "the hotstrings windows are one shared UI, and every driver bridge answers every action it sends",

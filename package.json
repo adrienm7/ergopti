@@ -542,6 +542,7 @@
 		"test:tap-hold-migrations": "node ./tools/test/test-tap-hold-migrations.cjs",
 		"test:hotstring-category-submenu-order": "node ./tools/test/test-hotstring-category-submenu-order.cjs",
 		"test:hotstring-language-packs": "node ./tools/test/test-hotstring-language-packs.cjs",
+		"test:hotstring-catalogue-regressions": "node ./tools/test/test-hotstring-catalogue-regressions.cjs",
 		"test:hotstring-conflicts": "node ./tools/test/test-hotstring-conflicts.cjs",
 		"test:menu-titles-single-key": "node ./tools/test/test-menu-titles-single-key.cjs",
 		"test:menu-labels-single-source": "node ./tools/test/test-menu-labels-single-source.cjs",

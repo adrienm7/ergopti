@@ -110,6 +110,7 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "anesse" = { output = "ânesse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aout" = { output = "août", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "apotre" = { output = "apôtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"apparait" = { output = "apparaît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "appat" = { output = "appât", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "apprete" = { output = "apprête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "appreter" = { output = "apprêter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -130,7 +131,11 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "baille" = { output = "bâille", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "baillon" = { output = "bâillon", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "batard" = { output = "bâtard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"bati" = { output = "bâti", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bati" = { output = "bâti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"batie" = { output = "bâtie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"baties" = { output = "bâties", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"batiment" = { output = "bâtiment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"batir" = { output = "bâtir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "baton" = { output = "bâton", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "beche" = { output = "bêche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "beches" = { output = "bêches", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -147,14 +152,15 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "blemes" = { output = "blêmes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "blemir" = { output = "blêmir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "blémir" = { output = "blêmir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"boite" = { output = "boîte", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"boite" = { output = "boîte", is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false }
+"boites" = { output = "boîtes", is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false }
 "brul" = { output = "brûl", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "buche" = { output = "bûche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cablé" = { output = "câblé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cabler" = { output = "câbler", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "calin" = { output = "câlin", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"chaine" = { output = "chaîne", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"chainé" = { output = "chaîné", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chaine" = { output = "chaîne", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chainé" = { output = "chaîné", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chaîned" = { output = "chained", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chassis" = { output = "châssis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chataigne" = { output = "châtaigne", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -191,6 +197,10 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "crouton" = { output = "croûton", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "crument" = { output = "crûment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "débacle" = { output = "débâcle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"deboit" = { output = "déboît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"déboit" = { output = "déboît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dechain" = { output = "déchaîn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"déchain" = { output = "déchaîn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dégat" = { output = "dégât", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dégout" = { output = "dégoût", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dépech" = { output = "dépêch", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -199,12 +209,14 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "détron" = { output = "détrôn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "diplome" = { output = "diplôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "diplomé" = { output = "diplômé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"disparait" = { output = "disparaît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "drole" = { output = "drôle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dument" = { output = "dûment", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "elle-meme" = { output = "elle-même", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "elles-meme" = { output = "elles-mêmes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "elles-memes" = { output = "elles-mêmes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "embet" = { output = "embêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"emboit" = { output = "emboît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "embuch" = { output = "embûch", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "empeche" = { output = "empêche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "enchain" = { output = "enchaîn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -220,7 +232,6 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "eux-meme" = { output = "eux-mêmes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fache" = { output = "fâche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "faché" = { output = "fâché", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"famé" = { output = "fâmé", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "fantome" = { output = "fantôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "felure" = { output = "fêlure", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "félure" = { output = "fêlure", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -281,11 +292,8 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "ilots" = { output = "îlots", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "impot" = { output = "impôt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "impots" = { output = "impôts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"indu" = { output = "indû", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "indument" = { output = "indûment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"indus" = { output = "indûs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "infame" = { output = "infâme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"infamie" = { output = "infâmie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "interet" = { output = "intérêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "intéret" = { output = "intérêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "jaunatre" = { output = "jaunâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -327,7 +335,7 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "palir" = { output = "pâlir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "palit" = { output = "pâlit", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "paquerette" = { output = "pâquerette", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"parait" = { output = "paraît", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"parait" = { output = "paraît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pate" = { output = "pâte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "paté" = { output = "pâté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "patée" = { output = "pâtée", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -341,10 +349,9 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "platre" = { output = "plâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "plutot" = { output = "plutôt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "poele" = { output = "poêle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"polynom" = { output = "polynôm", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"polynome" = { output = "polynôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pret" = { output = "prêt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "prets" = { output = "prêts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"prochaine" = { output = "prochaine", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pylone" = { output = "pylône", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "quete" = { output = "quête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rala" = { output = "râla", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -365,7 +372,12 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "reves" = { output = "rêves", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "rodeur" = { output = "rôdeur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rodeuse" = { output = "rôdeuse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"roti" = { output = "rôti", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"roti" = { output = "rôti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rotie" = { output = "rôtie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"roties" = { output = "rôties", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rotir" = { output = "rôtir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rotis" = { output = "rôtis", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rotisserie" = { output = "rôtisserie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "salpetre" = { output = "salpêtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "soule" = { output = "soûle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "soulé" = { output = "soûlé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -376,21 +388,33 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "surement" = { output = "sûrement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "sureté" = { output = "sûreté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "surs" = { output = "sûrs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"symptom" = { output = "symptôm", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"symptome" = { output = "symptôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tantot" = { output = "tantôt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tater" = { output = "tâter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "tatons" = { output = "tâtons", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "tempete" = { output = "tempête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tete" = { output = "tête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "tetes" = { output = "têtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"theatr" = { output = "théâtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "théatr" = { output = "théâtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"theatra" = { output = "théâtra", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"theatre" = { output = "théâtre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"theatres" = { output = "théâtres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "tole" = { output = "tôle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "toles" = { output = "tôles", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "traina" = { output = "traîna", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainaient" = { output = "traînaient", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainait" = { output = "traînait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainant" = { output = "traînant", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainard" = { output = "traînard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "traine" = { output = "traîne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"trainer" = { output = "traîner", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"trainé" = { output = "traîné", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainée" = { output = "traînée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainées" = { output = "traînées", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainés" = { output = "traînés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainez" = { output = "traînez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainons" = { output = "traînons", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "traitr" = { output = "traîtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"transparait" = { output = "transparaît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "treve" = { output = "trêve", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "treves" = { output = "trêves", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "trinome" = { output = "trinôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -424,6 +448,7 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "pecheu" = { output = "pêcheu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rene" = { output = "rêne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "renes" = { output = "rênes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainer" = { output = "traîner", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 
 
 
@@ -439,16 +464,21 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "aieul" = { output = "aïeul", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aieux" = { output = "aïeux", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aigue" = { output = "aiguë", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"aikido" = { output = "aïkido", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"aikido" = { output = "aïkido", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ambigue" = { output = "ambiguë", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ambigui" = { output = "ambiguï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ambiguite" = { output = "ambiguïté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ambiguité" = { output = "ambiguïté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ambiguites" = { output = "ambiguïtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ambiguités" = { output = "ambiguïtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "archaique" = { output = "archaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "archaisme" = { output = "archaïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "baionnette" = { output = "baïonnette", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"canoe" = { output = "canoë", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"cocaine" = { output = "cocaïne", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"canoe" = { output = "canoë", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"cocaine" = { output = "cocaïne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "cocaino" = { output = "cocaïno", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"coincide" = { output = "coïncide", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"coincide" = { output = "coïncide", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"coincidence" = { output = "coïncidence", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"coincidences" = { output = "coïncidences", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "egoisme" = { output = "égoïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "égoisme" = { output = "égoïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "egoiste" = { output = "égoïste", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -473,13 +503,13 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "naives" = { output = "naïves", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "naiveté" = { output = "naïveté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ouie" = { output = "ouïe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"paranoia" = { output = "paranoïa", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"paranoia" = { output = "paranoïa", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "photovoltai" = { output = "photovoltaï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prosaique" = { output = "prosaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "samourai" = { output = "samouraï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "stoicisme" = { output = "stoïcisme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "stoique" = { output = "stoïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"tabloid" = { output = "tabloïd", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tabloid" = { output = "tabloïd", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "thailanda" = { output = "thaïlanda", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ushuaia" = { output = "Ushuaïa", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 
@@ -504,7 +534,6 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "n'" = { output = "n’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "s'" = { output = "s’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "t'" = { output = "t’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ya" = { output = "y’a", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 
 
 
@@ -598,8 +627,14 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "coeur" = { output = "cœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "écoeure" = { output = "écœure", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "écoeuré" = { output = "écœuré", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"foetus" = { output = "fœtus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"manoeuvr" = { output = "manœuvr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"foetus" = { output = "fœtus", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvre" = { output = "manœuvre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvré" = { output = "manœuvré", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvrée" = { output = "manœuvrée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvrées" = { output = "manœuvrées", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvrer" = { output = "manœuvrer", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvres" = { output = "manœuvres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvrés" = { output = "manœuvrés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "moeur" = { output = "mœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "noeud" = { output = "nœud", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "oecuméni" = { output = "œcuméni", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -637,7 +672,6 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "t'i" = { output = "t-i", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "t'o" = { output = "t-o", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "x't" = { output = "x-t", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ya" = { output = "y'a", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "z'v" = { output = "z-v", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 
 
@@ -687,7 +721,10 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 [[proper_names]]
 "adélaide" = { output = "Adélaïde", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
 "aicha" = { output = "Aïcha", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"aid" = { output = "Aïd", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
+"aid el fitr" = { output = "Aïd el-Fitr", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
+"aid el kebir" = { output = "Aïd el-Kébir", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
+"aid el-fitr" = { output = "Aïd el-Fitr", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
+"aid el-kebir" = { output = "Aïd el-Kébir", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
 "alexei" = { output = "Alexeï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
 "anais" = { output = "Anaïs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
 "azerbaidjan" = { output = "Azerbaïdjan", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
@@ -785,7 +822,6 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 
 [[typos]]
 "acceuil" = { output = "accueil", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"accuei" = { output = "accuei", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aeu" = { output = "eau", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "avce" = { output = "avec", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "eiu" = { output = "ieu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -798,5 +834,4 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "oyu" = { output = "you", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "poru" = { output = "pour", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "sru" = { output = "sur", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"uei" = { output = "uie", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "uio" = { output = "uoi", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
