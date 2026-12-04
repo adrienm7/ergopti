@@ -14,7 +14,7 @@ _CRAW_Lifecycle(Mode, Path) {
 	SavedProgramsGeneration := _UserProgramGeneration, SavedProgramsPaused := _UserProgramPaused
 	SplitPath(Path, , &Cfg)
 	Eval := _CLW_Eval, Scheduler := TimerArmOneShotMs, Launcher := LifecycleLaunchSuccessor, PortOwner := ReloadSuccessorPort, _CRAW_NoticePort := NotifierSend
-	Scripts := [], Scheduled := [], Launches := 0, _CRAW_NoticeCalls := 0, Bundle := 0, NewBundle := 0, Port := _RTP_NewPort()
+	Scripts := [], Scheduled := [], Launches := 0, _CRAW_NoticeCalls := 0, _CRAW_ReloadNotices := 0, Bundle := 0, NewBundle := 0, Port := _RTP_NewPort()
 	BackupLevel := LOGGER_DEFAULT_LEVEL == "DEBUG" ? "INFO" : "DEBUG"
 	RecordEval(Self, Js, Context := 0, NotifyFn := 0) {
 		Scripts.Push(Js)
@@ -46,6 +46,11 @@ _CRAW_Lifecycle(Mode, Path) {
 	}
 	SuppressNativeNotice(Self, Text, Options := 0) {
 		AssertEqual(0, A_IsCritical, "native refusal reporting stays outside the RAM-only transition")
+		; A launched reload announces itself; only the refusal notice is counted here.
+		if Text == t("menu.reloading") {
+			_CRAW_ReloadNotices += 1
+			return true
+		}
 		_CRAW_NoticeCalls += 1
 		return true
 	}
@@ -142,8 +147,9 @@ _CRAW_Lifecycle(Mode, Path) {
 		AssertEqual(1, _CRAW_NoticeCalls)
 		AssertEqual(0, _ConfigFullSaveRequest(true), "a surviving old runtime cannot enqueue a save over retained restored disk")
 		Port["probe"]["alive"] := true
-		BeforeManual := Launches
+		BeforeManual := Launches, AnnouncedBefore := _CRAW_ReloadNotices
 		AssertTrue(ReloadPreservingSuspend(), "the actual plain Reload reuses the retained owner and remains recoverable")
+		AssertEqual(AnnouncedBefore + 1, _CRAW_ReloadNotices, "the launched manual reload shows its notice once")
 		Pending := ReloadTerminalHandoffPending()
 		AssertTrue(Pending is Map && Pending["bundle"] == Bundle)
 		AssertEqual(BeforeManual + 1, Launches)

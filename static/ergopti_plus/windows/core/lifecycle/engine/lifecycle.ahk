@@ -274,11 +274,25 @@ _ReloadPreservingSuspendNonCritical(SuccessFn, ExistingBundle, RefusedFn,
 		Launched := SuspendHandoffReload(A_IsSuspended, Path,
 			(MarkerPath) => _SuspendHandoffCarryPausedChords() && _SuspendHandoffPrepareMarker(MarkerPath, Intent), ReloadFn,
 				ReadyFn, ReportStage, _SuspendHandoffCancelMarker)
+		; A reload takes seconds before the successor's tray answers; a caller
+		; with its own quiet stage report (the layout poll) asked for no notice.
+		if (Launched is Integer) && Launched == 1 && !HasMethod(StageFailureFn, "Call")
+			_ReloadAnnounce()
 		return Launched
 	} finally {
 		if OwnBundle && !Launched
 			_ConfigWriteTerminalRelease(OwnerBundle)
 	}
+}
+
+; Shows « Rechargement… » the moment the successor launched. A menu command
+; that still reloads otherwise looked like it did nothing for the seconds the
+; successor takes to boot (maintainer, 2026-12-03). The notifier is absent from
+; an isolated lifecycle fixture, which then shows nothing.
+_ReloadAnnounce() {
+	if !IsSet(NotifierSend)
+		return
+	NotifierSend(t("menu.reloading"), Map("level", "info"))
 }
 
 ; Whether a reload request carries nothing a later retry could not carry: no

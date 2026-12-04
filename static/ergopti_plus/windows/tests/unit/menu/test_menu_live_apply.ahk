@@ -8,7 +8,8 @@
 ; and no reload runs. A reload took ten to twelve seconds on the maintainer's
 ; machine, long enough to take the click for a failure (menu-live-apply-2026-12-03).
 ; The script-management chords are covered by test_script_control_submenu.ahk;
-; this file covers the gesture slots.
+; this file covers the gesture slots and the « Rechargement… » notice every
+; remaining reload shows at once.
 ; ==============================================================================
 
 ; How many reloads the stub recorded.
@@ -69,3 +70,21 @@ _MLA_ConvertedCommandsDoNotReload() {
 }
 Test("menu live apply: the converted tray commands never reload (menu-live-apply-2026-12-03)",
 	_MLA_ConvertedCommandsDoNotReload)
+
+; A tray command that still reloads tells the user at once: the successor's
+; tray answers only seconds later. The notice follows a launched successor and
+; stays off for a caller with its own quiet stage report (the layout poll).
+_MLA_ReloadAnnouncesItself() {
+	Core := _StripFullLineComments(_DriverFuncBody("_ReloadPreservingSuspendNonCritical"))
+	Announce := _StripFullLineComments(_DriverFuncBody("_ReloadAnnounce"))
+	Assert(Core != "" && Announce != "", "the reload core and its notice must exist")
+	Launch := InStr(Core, "Launched := SuspendHandoffReload(")
+	Notice := InStr(Core, "_ReloadAnnounce()")
+	Assert(Launch > 0 && Notice > Launch, "the notice follows the successor's launch")
+	Assert(InStr(Core, "Launched == 1 && !HasMethod(StageFailureFn, " . Chr(34) . "Call" . Chr(34) . ")") > 0,
+		"the notice shows only for a launched reload without a quiet stage report")
+	Assert(InStr(Announce, "t(" . Chr(34) . "menu.reloading" . Chr(34) . ")") > 0,
+		"the notice reads the shared « Rechargement… » text")
+}
+Test("menu live apply: a reload that still happens shows « Rechargement… » at once (menu-live-apply-2026-12-03)",
+	_MLA_ReloadAnnouncesItself)
