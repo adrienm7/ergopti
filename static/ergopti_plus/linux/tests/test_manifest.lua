@@ -215,6 +215,7 @@ return {
 	"tests.unit.hotstrings.engine.expander.test_combination_labels",
 	"tests.unit.platform.input.test_key_names",
 	"tests.unit.gestures.test_menu_gestures_slot_names",
+	"tests.unit.gestures.test_menu_unreachable_slot_reason",
 	"tests.unit.platform.focus.atspi.test_focus",
 	"tests.unit.platform.focus.atspi.test_chains",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_failure_atomic",

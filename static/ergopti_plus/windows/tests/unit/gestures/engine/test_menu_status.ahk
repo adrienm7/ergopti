@@ -6,10 +6,11 @@
 ; The gestures menu groups its slots under one declared header per finger
 ; count, consumes the current declared order and refuses an effect-bearing
 ; boundary. Each slot row
-; is greyed out, with its reason in the label, unless the Windows touchpad
-; settings send Ergopti's shortcut for it (assigned / not assigned / key
-; missing / unreadable). The retired status submenu stays absent, and the
-; « Infos… » row opens the Windows reason in a native message box.
+; is greyed out, with the head of its reason after the label, unless the
+; Windows touchpad settings send Ergopti's shortcut for it (assigned / not
+; assigned / key missing / unreadable). The retired status submenu stays
+; absent, and the « Infos… » row opens the Windows reason, then the whole
+; reason of the greyed slots, in a native message box.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -309,9 +310,13 @@ _GSS_RowsFollowAvailabilityInner() {
 	Last := _GTB_DeclaredRowCount(_GTB_Owner()["status_rows"])["rows"]
 	AssertEqual(Last, Rows.Length)
 	AssertFalse(Rows[2]["disabled"], "swipe_3_up is assigned")
-	AssertFalse(InStr(Rows[2]["label"], Reason), "an available row carries no reason")
+	AssertFalse(Rows[2].Has("disabled_reason_key"), "an available row carries no reason")
 	AssertTrue(Rows[Last]["disabled"], "tap_4 is not assigned")
-	AssertTrue(SubStr(Rows[Last]["label"], -StrLen(Reason)) == Reason, "the reason ends the greyed label")
+	AssertEqual("gestures.system.slot_unavailable", Rows[Last].Get("disabled_reason_key", ""),
+		"the greyed row names its reason for the renderer")
+	; The whole reason made every greyed row about 150 characters wide: the
+	; renderer adds only its head, the « Infos… » dialog the rest.
+	AssertFalse(InStr(Rows[Last]["label"], Reason), "the provider label carries no reason text")
 	AssertTrue(InStr(Rows[Last]["label"], LabelValue(t("gesture.slots.tap_4"), "")) == 1, "the slot name still leads")
 	AssertFalse(Rows[3]["disabled"], "tap_3 is assigned")
 	; Nothing assigned and an unreadable registry grey every row.
@@ -322,7 +327,8 @@ _GSS_RowsFollowAvailabilityInner() {
 				AssertTrue(Row["disabled"], "no slot is usable without an assignment: " . Row["label"])
 		}
 	}
-	AssertTrue(InStr(_GES_SlotRows(TestGestures_RefuseSystemRead)[2]["label"], t("gestures.system.slot_unverified")),
+	AssertEqual("gestures.system.slot_unverified",
+		_GES_SlotRows(TestGestures_RefuseSystemRead)[2].Get("disabled_reason_key", ""),
 		"an unreadable registry says so in the row")
 }
 Test("Gestures availability: slot rows are greyed with their reason and re-read at every build", _GSS_RowsFollowAvailability)
@@ -424,19 +430,68 @@ _GSS_InfoOpensTheWindowsReason() {
 		"the Infos row opens the explanation dialog")
 	InfoShown := []
 	try {
-		TestMsgBoxResponder((Text, Title, Options) => (InfoShown.Push(Map("text", Text, "title", Title, "options", Options)), "OK"))
-		GestureShowRecommendedInfo()
+		_GSS_WithState((State) => (GestureSystemRefresh(_GSS_FullReader()),
+			TestMsgBoxResponder((Text, Title, Options) => (InfoShown.Push(Map("text", Text, "title", Title, "options", Options)), "OK")),
+			GestureShowRecommendedInfo()))
 	} finally {
 		TestMsgBoxResponder("")
 	}
 	AssertEqual(1, InfoShown.Length, "one native message box opens")
-	AssertEqual(t("menu.gestures.recommended_reason_windows"), InfoShown[1]["text"])
+	AssertEqual(t("menu.gestures.recommended_reason_windows"), InfoShown[1]["text"],
+		"with every slot assigned the dialog holds the Windows reason alone")
 	AssertTrue(InStr(InfoShown[1]["title"], t("menu.gestures.notify_title")), "the dialog is titled Gestures")
 	AssertTrue(InStr(InfoShown[1]["options"], "Iconi"), "it is an information dialog")
 	AssertFalse(InStr(InfoShown[1]["text"], t("menu.gestures.recommended_note")),
 		"Windows takes the system assignment over itself: no remove-it-first advice")
 }
 Test("Gestures menu: Infos opens the Windows reason in a message box", _GSS_InfoOpensTheWindowsReason)
+
+; A greyed row shows only « label — not configured »: the recovery step it
+; used to carry (« use Auto-configure », « open this menu again ») is in the
+; « Infos… » dialog, once per reason, after the Windows reason.
+_GSS_InfoCarriesTheGreyedReasons() {
+	_GSS_WithState(_GSS_InfoCarriesTheGreyedReasonsInner)
+}
+_GSS_InfoCarriesTheGreyedReasonsInner(State) {
+	Windows := t("menu.gestures.recommended_reason_windows")
+	AssertTrue(GestureSystemRefresh((Name) => ""))
+	AssertEqual(Windows . "`n`n" . t("gestures.system.slot_unavailable"), GestureRecommendedInfoText(),
+		"every slot unassigned: the not-configured reason once")
+	AssertFalse(GestureSystemRefresh(TestGestures_RefuseSystemRead))
+	AssertEqual(Windows . "`n`n" . t("gestures.system.slot_unverified"), GestureRecommendedInfoText(),
+		"an unreadable registry: the unverified reason once")
+	AssertTrue(GestureSystemRefresh(_GSS_FullReader()))
+	AssertEqual(Windows, GestureRecommendedInfoText(), "every slot assigned: no greyed reason")
+}
+Test("Gestures menu: Infos carries the whole reason of the greyed slots (gesture-row-short-reason)",
+	_GSS_InfoCarriesTheGreyedReasons)
+
+; The rendered greyed row reads « slot: action — head »: the head is the text
+; before the reason's colon, the same rule as every greyed row with a reason.
+_GSS_RenderedRowShowsTheReasonHead() {
+	_GTB_WithSlots(() => _GSS_RenderedRowShowsTheReasonHeadInner())
+}
+_GSS_RenderedRowShowsTheReasonHeadInner() {
+	Rows := _GES_SlotRows((Name) => "")
+	Built := Menu()
+	_MR_RenderRows(Built, Rows, "gesture_slots_ahk", 1)
+	Last := Rows[Rows.Length]
+	Head := _MR_ReasonHead(t("gestures.system.slot_unavailable"))
+	AssertTrue(Head != "" && Head != t("gestures.system.slot_unavailable"), "the reason has a short head")
+	Expected := StrReplace(Last["label"] . " — " . Head, "&", "&&")
+	Count := DllCall("GetMenuItemCount", "Ptr", Built.Handle, "Int")
+	AssertTrue(Count > 0, "the greyed rows are drawn")
+	Text := Buffer(1040, 0)
+	LastText := ""
+	Loop Count {
+		Length := DllCall("GetMenuStringW", "Ptr", Built.Handle, "UInt", A_Index - 1, "Ptr", Text, "Int", 520, "UInt", 0x400, "Int")
+		if Length > 0
+			LastText := StrGet(Text, Length, "UTF-16")
+	}
+	AssertEqual(Expected, LastText, "the last slot row ends with the head of its reason only")
+}
+Test("Gestures menu: a greyed slot row ends with the head of its reason only (gesture-row-short-reason)",
+	_GSS_RenderedRowShowsTheReasonHead)
 
 ; « Infos… » took about five seconds after a reload: the click was retained
 ; like a state-changing command until input initialization completed
@@ -457,17 +512,20 @@ _GSS_InfoOpensAtOnce(Owner, State) {
 		MenuCommandRun(Command, [])
 		AssertEqual(1, Shown.Length, "the dialog opens before input initialization completes")
 		AssertEqual(0, Owner.Pending.Length, "the click is not retained")
-		AssertEqual(t("menu.gestures.recommended_reason_windows"), Shown[1])
+		AssertEqual(GestureRecommendedInfoText(), Shown[1])
 	} finally {
 		TestMsgBoxResponder("")
 		_DriverUiCleanupReady := IsSet(SavedCleanup) ? SavedCleanup : unset
 		_DriverMenuReady := IsSet(SavedMenu) ? SavedMenu : unset
 	}
-	Body := _DriverFuncBody("GestureShowRecommendedInfo")
-	Assert(Body != "", "the Infos handler must exist")
-	for _, Slow in ["GestureSystemRefresh", "GestureSystemReadSnapshot", "RegRead", "RebuildTrayMenu",
-			"GestureSystemRequestRefresh", "MenuRenderer_Build"]
-		AssertEqual(0, InStr(Body, Slow), "Infos does no slow work before its dialog: " . Slow)
+	for Name in ["GestureShowRecommendedInfo", "GestureRecommendedInfoText", "GestureSystemUnavailableReasons",
+			"GestureSystemUnavailableReasonKey"] {
+		Body := _DriverFuncBody(Name)
+		Assert(Body != "", "the Infos path must exist: " . Name)
+		for _, Slow in ["GestureSystemRefresh", "GestureSystemReadSnapshot", "RegRead", "RebuildTrayMenu",
+				"GestureSystemRequestRefresh", "MenuRenderer_Build"]
+			AssertEqual(0, InStr(Body, Slow), "Infos does no slow work before its dialog: " . Name . " " . Slow)
+	}
 }
 Test("Gestures menu: Infos opens at once, even right after a reload (gesture-info-instant)",
 	(*) => _MSC_WithOwner(_GSS_InfoOpensAtOnce))

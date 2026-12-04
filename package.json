@@ -714,6 +714,7 @@
 		"test:metrics-manifest-contract": "node ./tools/test/test-metrics-manifest-contract.cjs",
 		"test:metrics-collection-controls": "node ./tools/test/test-metrics-collection-controls.cjs",
 		"test:platform-reason-wording": "node ./tools/test/test-platform-reason-wording.cjs",
+		"test:gesture-row-reason-length": "node ./tools/test/test-gesture-row-reason-length.cjs",
 		"test:llm-prompt-keys-single-source": "node ./tools/test/test-llm-prompt-keys-single-source.cjs",
 		"test:metrics-speed-source-filters": "node ./tools/test/test-metrics-speed-source-filters.cjs",
 		"test:linux-metrics-sqlite-bridge": "node ./tools/test/test-linux-metrics-sqlite-bridge.cjs",
