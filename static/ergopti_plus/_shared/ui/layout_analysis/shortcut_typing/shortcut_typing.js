@@ -353,10 +353,10 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			if (v.final && !v.auto) push(byTailFinal, tail, v);
 			push(byOutput, outputKey(v), v);
 		}
+		// These buckets are filled in sequence order, and the sort is stable: a tie
+		// keeps the mapping written first.
 		for (const list of byTail.values())
-			list.sort(
-				(a, b) => b.tcps.length - a.tcps.length || b.priority - a.priority || a.seq - b.seq
-			);
+			list.sort((a, b) => b.tcps.length - a.tcps.length || b.priority - a.priority);
 		// The character that completes a trigger without staying in the text: the
 		// magic key when it is one, else the first the user's slots swallow.
 		const consumeChar = consumed.has(MARKER) ? MARKER : (consumed.values().next().value ?? null);
