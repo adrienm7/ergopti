@@ -27,7 +27,8 @@ heatmap from physical presses only (macOS); incremental swipe fixed (first step 
 20 mm vertical, 2–5 fingers, all directions; tab slots back to incremental); exit closes the tray menu and removes every
 window-message handler (fixed the error windows after a script-control change); live tray commands without reload
 (script chords, gesture slots, keyboard slots, tap keys, key combinations, KeyCombinations switch; « Rechargement… »
-notice on the 3 OS); Windows boot deferrals (WebView warm-up, dev watchers, metrics ingest, prefix index after ready —
+notice on the 3 OS; key-combination restore/clear live); concise greyed gesture rows and a live
+countdown in the timed Debug tests (Windows SendEvent/SendInput and hook checks, macOS key accounting); Windows boot deferrals (WebView warm-up, dev watchers, metrics ingest, prefix index after ready —
 maintainer decision 2026-12-04); antivirus: the layout installer ships as its own `.exe` (no base64 in JS) and
 `npm run test:shipped-av-surface` gates 13 heuristics over every shipped file; CI robustness (Ollama handoff across
 reruns, Nix metadata retry, GraphQL draft lookup, writer-step lag).
@@ -37,11 +38,10 @@ reruns, Nix metadata retry, GraphQL draft lookup, writer-step lag).
 - `fix/av-runtime-compile`: maintainer decisions 2026-12-04 — precompile every runtime `Add-Type` C# of the 10 shipped
   `.ps1` into build-time DLLs (ceiling `inline_csharp_compile` → 0); relaunch `ErgoptiPlus.exe` from
   `ergopti_updater_swap.ps1` without `-WindowStyle Hidden`; run the uninstaller in place instead of a `%TEMP%` copy.
-- `perf/menu-live-apply-*`: convert the remaining reloading tray commands (restore/clear scope rows of every category,
+- `perf/menu-live-apply-*`: convert the remaining reloading tray commands (restore/clear scope rows of the other categories
+  via `ConfigScopeCommitLive`,
   feature/category switches, tap-hold commands, new Win/physical slots); keep reloads only for language, paths, factory
   reset, restore from backup, updater channel; Linux notice for the About restart.
-- `ux/gestures-labels-test-progress`: concise labels for gestures not adjustable on Windows (21 locales, 3 OS); live
-  progress and remaining time while the Diagnostic tests run on the 3 OS.
 - `feat/hotstring-engine-masks-priority`: masks (identity rules) block shorter rules on all 3 OS like Windows; priority
   FIRST then trigger length, identical tie-break order on the 3 OS (drop macOS's extra is_word step); shared vectors.
 - `feat/hotstring-catalogue-restructure`: maintainer-approved taxonomy (language-neutral brands_consumer, brands_dev,
