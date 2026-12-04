@@ -56,12 +56,14 @@ _MetaCheckBootDeferredTasks() {
 	; registration and register their rows in slices only once ready: a slice
 	; armed before ready would preempt the boot exactly as described above.
 	HotstringsPos := InStr(Body, "RegisterAllHotstrings(true, true)")
-	PrefixIndexPos := InStr(Body, "HotstringPrefixWatcherRebuildIndex()")
+	PrefixIndexPos := InStr(Body, "SetTimer(HotstringPrefixWatcherRebuildIndex, -1)")
 	SlicesPos := InStr(Body, "HSE_DeferredRegistrationStart()")
 	Assert(HotstringsPos > 0,
 		"ErgoptiPlus.ahk must register the hotstrings synchronously at boot")
-	Assert(PrefixIndexPos > HotstringsPos && PrefixIndexPos < ReadyPos,
-		"the prefix index must be rebuilt after synchronous hotstring registration and before ready")
+	; Maintainer decision, 4 December 2026: the trigger index (near-miss analytics,
+	; never expansion or the preview row) is built once ready.
+	Assert(PrefixIndexPos > ReadyPos,
+		"the prefix trigger index must be built by a one-shot timer armed after ready")
 	Assert(HotstringsPos < ReadyPos,
 		"the boot hotstring registration, which reserves the emoji/symbol rank, must precede ready")
 	Assert(SlicesPos > ReadyPos,

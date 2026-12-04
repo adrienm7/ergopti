@@ -5,6 +5,18 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The prefix trigger index is built after ready (2026-12-04)
+
+Decided by the maintainer on 2026-12-04: the Windows boot builds the prefix
+watcher's trigger index (`HotstringPrefixWatcherRebuildIndex`) from a one-shot
+timer armed after « Driver fully initialised — ready », no longer before it.
+The index feeds near-miss analytics and catalogue diagnostics only: expansion
+and the preview row (`HSE_PreviewNextDecision`) never read it, so a keystroke
+typed before it exists is expanded and previewed exactly as before. It cost
+about 250 ms of the boot's critical path on the maintainer's configuration.
+`test_ready_contract.ahk` and `test_boot_deferred_tasks.ahk` pin the new
+order; do not move the build back before ready.
+
 ## The update channel rows carry no pre-release aside (2026-12-03)
 
 Decided by the maintainer on 2026-12-03: « Canal de mise à jour : Dev » and

@@ -1531,9 +1531,8 @@ HotstringPrefixWatcherInit()
 ; The native hook does not obey Suspend: a quarantined smoke never starts it.
 if !_DriverSmokeInputQuarantined
 	KeyboardArbiterEnsureForLedger()
-HotstringPrefixWatcherRebuildIndex()
 BootProfile_StageEnd("prefix watcher")
-BootProfile_Mark("Prefix watcher index complete")
+BootProfile_Mark("Prefix watcher started")
 ; The keyboard is registered first and the configured tray root after it, so the
 ; first keystroke never waits for the menu build (maintainer decision, 3 November
 ; 2026). A tray clicked meanwhile keeps the bootstrap menu, or is queued until
@@ -1582,6 +1581,11 @@ LoggerSuccess("ErgoptiPlus", "Driver fully initialised — ready.")
 _DriverBootTailPending := false
 ; The emoji and symbol rows the hotstring stage queued at their boot rank.
 HSE_DeferredRegistrationStart()
+; The prefix watcher's trigger index feeds near-miss analytics and catalogue
+; diagnostics, never expansion or the preview row, so it is built once ready
+; (maintainer decision, 4 December 2026). Built before ready it held the boot
+; thread about 250 ms (field log, 3 December 2026).
+SetTimer(HotstringPrefixWatcherRebuildIndex, -1)
 ; The metrics ingest replays the journal into data.sql with a durable append:
 ; armed in the metrics stage, it fired in the middle of the boot (KL_Init).
 if MetricsShortcuts.enabled && !KL_IngestStart()
