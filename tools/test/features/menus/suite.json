@@ -259,14 +259,6 @@
 			"repro": "npm run test:platform-reason-wording"
 		},
 		{
-			"id": "gesture-row-reason-length",
-			"ordinal": 756,
-			"name": "greyed gesture rows show a short reason head in every locale",
-			"cmd": "node",
-			"args": ["tools/test/test-gesture-row-reason-length.cjs"],
-			"repro": "npm run test:gesture-row-reason-length"
-		},
-		{
 			"id": "llm-prompt-keys-single-source",
 			"ordinal": 459,
 			"name": "AI numeric prompts and local-server port dialogs use one key set on every driver",
@@ -321,6 +313,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-menu-settings-help-review.cjs"],
 			"repro": "npm run test:menu-settings-help-review"
+		},
+		{
+			"id": "gesture-row-reason-length",
+			"ordinal": 756,
+			"name": "greyed gesture rows show a short reason head in every locale",
+			"cmd": "node",
+			"args": ["tools/test/test-gesture-row-reason-length.cjs"],
+			"repro": "npm run test:gesture-row-reason-length"
 		}
 	]
 }
