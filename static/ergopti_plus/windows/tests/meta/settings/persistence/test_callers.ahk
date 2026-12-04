@@ -279,7 +279,11 @@ _CPC_EveryDirectTomlWriterConsumesItsBoolean() {
 	; 56: the windows' reading choice (ReadingPrefs_Set) returns false and
 	; neither publishes nor repaints on a refusal, driven for real by
 	; test_reading_preferences.ahk.
-	AssertEqual(56, Calls,
+	; 57: the script chords scope (ScriptShortcutsApplyScope) commits through
+	; ConfigCommitBuilt instead of the reloading scope transaction and returns
+	; false, publishing nothing, on a refusal; driven for real by
+	; test_script_control_submenu.ahk.
+	AssertEqual(57, Calls,
 		"the production TOML writer/transaction-gateway inventory changed; audit every added or removed caller before updating the expected census")
 }
 Test("AHK-15-persistence: every TOML writer and transaction gateway consumes its boolean",
