@@ -238,7 +238,7 @@ _MLA_Time(Name, Fn, Runs := 10) {
 
 _MLA_LiveTimings() {
 	global ConfigurationFile, TapKeyAssignments, KeyboardShortcutAssignments
-	global KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys
+	global KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys, GestureActionParameters
 	Fixture := _ScopeOwnerFixture()
 	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
 	OldTaps := TapKeyAssignments.Clone()
@@ -256,6 +256,12 @@ _MLA_LiveTimings() {
 		_MLA_Time("tap key", (I) => SetTapKeyAction("number_row_left", Mod(I, 2) ? "tab_next" : "none", NoRebuild))
 		_MLA_Time("key combination hold", (I) => SetKeyCombinationHold("left_alt_then_caps_lock", Mod(I, 2) ? "ctrl" : "none",
 			Fixture.path, NoRebuild))
+		SavedLive := _KCT_SaveLiveState()
+		try {
+			GestureActionParameters := Map()
+			_MLA_Time("key combinations scope", (I) => KeyCombinationsApplyScope(Mod(I, 2) ? "clear" : "recommended",
+				Map("path", Fixture.path, "stamp", "timing-" . I, "rebuild", NoRebuild))["status"] == "committed")
+		} finally _KCT_RestoreLiveState(SavedLive)
 		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "no timed command reloads")
 	} finally {
 		TapKeyAssignments := OldTaps

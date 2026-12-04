@@ -284,7 +284,10 @@ _CPC_EveryDirectTomlWriterConsumesItsBoolean() {
 	; ConfigCommitBuilt instead of the reloading scope transaction and returns
 	; false, publishing nothing, on a refusal; driven for real by
 	; test_script_control_submenu.ahk.
-	AssertEqual(55, Calls,
+	; 56: the live scope commit
+	; (ConfigScopeCommitLive) returns a refused receipt and publishes nothing when
+	; ConfigCommitBuilt refuses; driven for real by test_key_combinations.ahk.
+	AssertEqual(56, Calls,
 		"the production TOML writer/transaction-gateway inventory changed; audit every added or removed caller before updating the expected census")
 }
 Test("AHK-15-persistence: every TOML writer and transaction gateway consumes its boolean",
