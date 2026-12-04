@@ -375,7 +375,10 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-kbd-setup-stub-js.cjs',
 		precommitSkip: 'needs makensis, which a development machine may lack; CI regenerates it',
-		outputs: ['static/ergopti_plus/_shared/ui/layout_editor/_generated/kbd_setup_stub.js']
+		outputs: [
+			'static/ergopti_plus/_shared/ui/layout_editor/_generated/ergopti-layout-setup.exe',
+			'static/ergopti_plus/_shared/ui/layout_editor/_generated/kbd_setup_stub.js'
+		]
 	},
 	{
 		script: 'codegen/codegen-layout-editor-kbd-dll-js.cjs',

@@ -89,12 +89,12 @@ function loadEditor() {
 		vm.runInContext(text, context, { filename: file });
 	}
 	return vm.runInContext(
-		'({ IO: LayoutSourceIO, E: LAYOUT_ANALYSIS, F: LAYOUT_FORMATS, DATA: LAYOUT_ANALYSIS_DATA, PANEL: LAYOUT_ANALYSIS_PANEL })',
+		'({ IO: LayoutSourceIO, E: LAYOUT_ANALYSIS, F: LAYOUT_FORMATS, DATA: LAYOUT_ANALYSIS_DATA, PANEL: LAYOUT_ANALYSIS_PANEL, STUB: LayoutKbdSetupStub })',
 		context
 	);
 }
 
-const { IO, E, F, DATA, PANEL } = loadEditor();
+const { IO, E, F, DATA, PANEL, STUB } = loadEditor();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const board = E.keyboard('iso');
 
@@ -307,7 +307,9 @@ for (const entry of levelLosses.concat(dof.unmapped))
 		'dead_keys.grave_tilde:dead_key_without_windows_rule'
 	])
 		assert(said.has(reason), `the Windows package says ${reason}`);
-	assert(IO.windowsPackage(windowsDoc).bytes.length > 0, 'Neo 2 builds a Windows package');
+	// The generic installer the package carries is the shipped file, never bytes in a script.
+	const setup = new Uint8Array(fs.readFileSync(path.join(UI, '..', ...STUB.path.split('/'))));
+	assert(IO.windowsPackage(windowsDoc, setup).bytes.length > 0, 'Neo 2 builds a Windows package');
 }
 
 (async () => {

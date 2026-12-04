@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "Descomprime el paquete macOS en ~/Library/Keyboard Layouts y añade la distribución en los ajustes del sistema; Ergopti+ la instala directamente.",
 	"layout_editor.export.windows_dll_note": "Windows: el .klc y los controladores de teclado se descargan aquí, compilados en la página. Son las DLL x86, x64, ARM64 y la copia de 32 bits que guarda un Windows de 64 bits. El instalador (.exe) sale de la herramienta del repositorio (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "El nombre o el editor de la distribución no cabe en el instalador de Windows. Debe tener de 1 a 64 caracteres, sin comillas, « = », corchetes ni espacios al principio o al final.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "El instalador de distribución de Windows está dañado (su suma de comprobación no coincide); recarga la página o reinstala la aplicación.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "No se pudo cargar el instalador de distribución de Windows; comprueba la conexión o reinstala la aplicación e inténtalo de nuevo.",
 	"layout_editor.export.omitted": "{count} elemento(s) omitido(s)",
 	"layout_editor.export.targets_note": "Los archivos de Linux (XKB) y Windows (KLC) se descargan desde el editor de distribuciones del sitio de Ergopti; Ergopti+ instala la distribución por sí mismo.",
 	"layout_editor.export.title": "Exportar",

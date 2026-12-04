@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "Rozpakuj pakiet macOS do ~/Library/Keyboard Layouts, a następnie dodaj układ w ustawieniach systemu; Ergopti+ instaluje go bezpośrednio.",
 	"layout_editor.export.windows_dll_note": "Windows: plik .klc i sterowniki klawiatury (DLL x86, x64, ARM64 oraz kopia 32-bitowa, którą przechowuje 64-bitowy Windows) pobierzesz tutaj, zbudowane na stronie. Instalator (.exe) pochodzi z narzędzia repozytorium (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "Nazwy lub wydawcy układu nie można umieścić w instalatorze Windows: od 1 do 64 znaków, bez cudzysłowów, « = », nawiasów ani spacji na początku lub końcu.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Instalator układu dla Windows jest uszkodzony (suma kontrolna się nie zgadza); odśwież stronę lub zainstaluj aplikację ponownie.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Nie udało się wczytać instalatora układu dla Windows; sprawdź połączenie lub zainstaluj aplikację ponownie i spróbuj jeszcze raz.",
 	"layout_editor.export.omitted": "Pominięte elementy: {count}",
 	"layout_editor.export.targets_note": "Pliki dla Linuksa (XKB) i Windows (KLC) pobiera się z edytora układu w serwisie Ergopti; Ergopti+ sam instaluje układ.",
 	"layout_editor.export.title": "Eksport",

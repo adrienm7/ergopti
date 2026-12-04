@@ -431,7 +431,10 @@ var LayoutEditorPage = (function () {
 	 *   without installing it;
 	 *   savedStatus names the message shown after a save; onClose leaves the editor;
 	 *   exportAssets() resolves what the XKB and KLC downloads run (standalone.js)
-	 *   on a host that can fetch them; startFrom names the start source (a
+	 *   on a host that can fetch them; setupStub() resolves the generic Windows
+	 *   installer's bytes (a Uint8Array the package checks against
+	 *   _generated/kbd_setup_stub.js), without which the Windows package is
+	 *   not offered; startFrom names the start source (a
 	 *   loadSources or built-in id) the editor copies when it has no initial text
 	 *   and no restored workspace; compare(layout) receives the edited layout from
 	 *   the analysis panel's « Compare with other layouts » (the app's Studio);
@@ -5446,17 +5449,18 @@ var LayoutEditorPage = (function () {
 							);
 					});
 			// The Windows installable package: the four DLL images, written in the page
-			// (no compiler), with the generic installer and its layout.ini.
-			if (host.saveBinary && !preserved)
+			// (no compiler), with the generic installer and its layout.ini. The
+			// installer is a file of its own the host hands over when the package is
+			// built (never bytes inside a script), checked against its recorded hash.
+			if (host.saveBinary && host.setupStub && !preserved)
 				offer('dll', () => {
-					let file;
-					try {
-						file = LayoutSourceIO.windowsPackage(doc());
-					} catch (error) {
-						notify('error', problemText(error));
-						return;
-					}
-					saveBytes(file, 'application/zip');
+					const source = doc();
+					fromHost(() => host.setupStub())
+						.then((setup) => LayoutSourceIO.windowsPackage(source, setup))
+						.then(
+							(file) => saveBytes(file, 'application/zip'),
+							(error) => notify('error', problemText(error))
+						);
 				});
 			// Interoperability (coordinator, 2026-11-14): the KLA / KLAnext JSON,
 			// Kalamine TOML, Oxeylyzer DOF, genkey and cmini files of the layout,

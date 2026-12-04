@@ -12,25 +12,38 @@ local M = {}
 
 local ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
+-- Every pair of alphabet characters by its 12-bit index, built once: a whole
+-- file (the layout editor's Windows installer, 150 KB) encodes in two table
+-- reads per three bytes instead of four substring calls.
+local PAIRS = {}
+for high = 0, 63 do
+	for low = 0, 63 do
+		PAIRS[high * 64 + low] = ALPHABET:sub(high + 1, high + 1) .. ALPHABET:sub(low + 1, low + 1)
+	end
+end
+
 --- Encodes a byte string using the padded RFC 4648 alphabet.
 --- @param value string
 --- @return string|nil
 function M.encode(value)
 	if type(value) ~= "string" then return nil end
 	local encoded = {}
-	for offset = 1, #value, 3 do
-		local first = value:byte(offset)
-		local second = value:byte(offset + 1)
-		local third = value:byte(offset + 2)
-		local combined = first * 65536 + (second or 0) * 256 + (third or 0)
-		local i1 = math.floor(combined / 262144) % 64
-		local i2 = math.floor(combined / 4096) % 64
-		local i3 = math.floor(combined / 64) % 64
-		local i4 = combined % 64
-		encoded[#encoded + 1] = ALPHABET:sub(i1 + 1, i1 + 1)
-		encoded[#encoded + 1] = ALPHABET:sub(i2 + 1, i2 + 1)
-		encoded[#encoded + 1] = second and ALPHABET:sub(i3 + 1, i3 + 1) or "="
-		encoded[#encoded + 1] = third and ALPHABET:sub(i4 + 1, i4 + 1) or "="
+	local count = 0
+	local whole = #value - #value % 3
+	for offset = 1, whole, 3 do
+		local first, second, third = value:byte(offset, offset + 2)
+		local combined = first * 65536 + second * 256 + third
+		local high = math.floor(combined / 4096)
+		count = count + 1
+		encoded[count] = PAIRS[high] .. PAIRS[combined - high * 4096]
+	end
+	if whole < #value then
+		local first, second = value:byte(whole + 1, whole + 2)
+		local combined = first * 65536 + (second or 0) * 256
+		local high = math.floor(combined / 4096)
+		local tail = PAIRS[combined - high * 4096]
+		count = count + 1
+		encoded[count] = PAIRS[high] .. (second and tail:sub(1, 1) or "=") .. "="
 	end
 	return table.concat(encoded)
 end

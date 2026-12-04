@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "Descomprima o pacote macOS em ~/Library/Keyboard Layouts e depois adicione o layout nas definições do sistema; o Ergopti+ instala-o diretamente.",
 	"layout_editor.export.windows_dll_note": "Windows: o .klc e os controladores de teclado descarregam-se aqui, compilados na página. São DLL x86, x64, ARM64 e a cópia de 32 bits que um Windows de 64 bits guarda. O instalador (.exe) vem da ferramenta do repositório (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "O nome ou o editor do layout não pode ir no instalador do Windows: 1 a 64 caracteres, sem aspas, « = », parênteses retos nem espaços no início ou no fim.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "O instalador de esquema do Windows está danificado (a soma de verificação não corresponde); recarregue a página ou reinstale a aplicação.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Não foi possível carregar o instalador de esquema do Windows; verifique a ligação ou reinstale a aplicação e tente novamente.",
 	"layout_editor.export.omitted": "{count} elemento(s) deixado(s) de fora",
 	"layout_editor.export.targets_note": "Os ficheiros de Linux (XKB) e Windows (KLC) transferem-se a partir do editor de esquemas do site Ergopti; o Ergopti+ instala o esquema sozinho.",
 	"layout_editor.export.title": "Exportar",

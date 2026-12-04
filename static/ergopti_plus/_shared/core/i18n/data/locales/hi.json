@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "macOS बंडल को ~/Library/Keyboard Layouts में अनज़िप करें, फिर सिस्टम सेटिंग्स में लेआउट जोड़ें; Ergopti+ इसे सीधे इंस्टॉल करता है।",
 	"layout_editor.export.windows_dll_note": "Windows: .klc और कीबोर्ड DLL (x86, x64, ARM64 और वह 32-बिट प्रति जो 64-बिट Windows रखता है) यहाँ डाउनलोड होते हैं, पेज में ही बनाए जाते हैं। इंस्टॉलर (.exe) रिपॉज़िटरी के टूल (node tools/kbd-dll.cjs build) से आता है।",
 	"layout_editor.error.kbd_installer_text": "लेआउट का नाम या प्रकाशक Windows इंस्टॉलर में नहीं जा सकता: 1 से 64 अक्षर, बिना उद्धरण चिह्नों, “=”, कोष्ठकों या किसी भी छोर पर स्पेस के।",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Windows लेआउट इंस्टॉलर क्षतिग्रस्त है (उसका चेकसम मेल नहीं खाता); पेज फिर से लोड करें या ऐप फिर से इंस्टॉल करें।",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Windows लेआउट इंस्टॉलर लोड नहीं हो सका; कनेक्शन जाँचें या ऐप फिर से इंस्टॉल करें, फिर पुनः प्रयास करें।",
 	"layout_editor.export.omitted": "{count} तत्व छोड़े गए",
 	"layout_editor.export.targets_note": "Linux (XKB) और Windows (KLC) फ़ाइलें Ergopti वेबसाइट के लेआउट संपादक से डाउनलोड होती हैं; Ergopti+ लेआउट स्वयं इंस्टॉल करता है।",
 	"layout_editor.export.title": "निर्यात",

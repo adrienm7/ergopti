@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "Rozbalte balík pro macOS do ~/Library/Keyboard Layouts a poté přidejte rozložení v nastavení systému; Ergopti+ ho nainstaluje přímo.",
 	"layout_editor.export.windows_dll_note": "Windows: soubor .klc a ovladače klávesnice (DLL pro x86, x64, ARM64 a 32bitová kopie, kterou drží 64bitový Windows) se stahují zde a sestavují se ve stránce. Instalátor (.exe) pochází z nástroje repozitáře (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "Název nebo vydavatele rozložení nelze použít v instalátoru pro Windows: 1 až 64 znaků, bez uvozovek, « = », závorek a mezer na začátku či konci.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Instalátor rozložení pro Windows je poškozený (kontrolní součet nesouhlasí); načtěte stránku znovu nebo aplikaci přeinstalujte.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Instalátor rozložení pro Windows se nepodařilo načíst; zkontrolujte připojení nebo aplikaci přeinstalujte a zkuste to znovu.",
 	"layout_editor.export.omitted": "Vynechané prvky: {count}",
 	"layout_editor.export.targets_note": "Soubory pro Linux (XKB) a Windows (KLC) se stahují z editoru rozložení na webu Ergopti; Ergopti+ rozložení instaluje sám.",
 	"layout_editor.export.title": "Exportovat",

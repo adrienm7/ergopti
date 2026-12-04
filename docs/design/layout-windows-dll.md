@@ -191,9 +191,20 @@ verified images, and checks the script.
 The layout editor (site and app windows) cannot run `makensis`, so its « Format » « Windows installer (.zip) » then « Download » gives
 `<dll>-windows.zip`: in `<dll>/`, the four images as `<arch>/<dll>.dll`, `omitted.json`, a `layout.ini` and one
 generic installer renamed `<dll>-setup.exe`. That installer is the same for every layout: `emitStubNsis` in
-`kbd-dll/installer.cjs`, built by `npm run codegen:kbd-setup-stub:js` into
-`_shared/ui/layout_editor/_generated/kbd_setup_stub.js` (base64 and SHA-256; `makensis` required, as for every
-installer). Approved by the coordinator on 2026-11-15, to review by the maintainer.
+`kbd-dll/installer.cjs`, built by `npm run codegen:kbd-setup-stub:js` into its own binary file,
+`_shared/ui/layout_editor/_generated/ergopti-layout-setup.exe` (the path is `studio.setup_stub_file` of
+`_shared/layouts/data/defaults.json`; `makensis` required, as for every installer), with
+`_generated/kbd_setup_stub.js` beside it recording its name, path, size and SHA-256 only. Approved by the coordinator
+on 2026-11-15, to review by the maintainer.
+
+- **Never in a script:** the installer once travelled as base64 inside `kbd_setup_stub.js`; a user's antivirus
+  quarantined the extracted Windows bundle for it (`GT:JS.ScareCrow`), the dropper shape heuristics flag. The site
+  fetches the file beside the editor (`standalone.js`), and the app windows ask their host (`kbd_setup_stub`, answered
+  by `kbdSetupStub` with the bytes as base64: `studio_store.lua` on macOS and Linux, `StudioStore_SetupStub` on
+  Windows), because the macOS and Linux windows load their document inline. The page checks size and SHA-256
+  (`LayoutSourceIO.checkSetupStub`) and refuses a missing (`kbd_setup_stub_unavailable`) or altered
+  (`kbd_setup_stub_mismatch`) file. `tools/test/test-shipped-av-surface.cjs` refuses an encoded executable in any
+  tracked or shipped text file.
 
 - **layout.ini:** written by `kbd-dll/layout-ini.cjs` (bundled into the page's DLL writer): one `[layout]` section with
   `dll_name`, `lcid`, `layout_text` and `company`, in that order, UTF-16LE with a BOM and CRLF line ends. The

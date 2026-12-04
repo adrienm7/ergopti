@@ -771,3 +771,72 @@ helpers.describe("Layout editor export step (lua-export-host)", function()
 		helpers.assert_true(manager.on_message({ action = "lua_export", request = 1, step = "read", input = "{}" }) == false)
 	end)
 end)
+
+helpers.describe("Layout editor Windows installer (kbd-setup-stub-file)", function()
+	local ManagerBridge = require("layouts.engine.manager_bridge")
+	local StudioStore = require("layouts.engine.composer.studio_store")
+	local Base64 = require("core.lifecycle.engine.compat.base64")
+	local Json = require("core.text.engine.json")
+	local Paths = require("core.fs.engine.paths")
+	local defaults = Json.decode(assert(io.open(Paths.shared("layouts/data/defaults.json"), "rb")):read("*a"))
+	local settings = assert(StudioStore.settings(defaults))
+	-- The size the build recorded beside the installer (the page checks it with the SHA-256).
+	local meta = assert(io.open(Paths.shared("ui/layout_editor/_generated/kbd_setup_stub.js"), "rb")):read("*a")
+	local recorded_size = tonumber(meta:match("size: (%d+)"))
+
+	local function controller(editor_window, shared_dir)
+		local operations = StudioStore.new({ settings = settings, config_dir = "/cfg/", shared_dir = shared_dir,
+			exists = function(path)
+				local file = io.open(path, "rb")
+				if file then file:close() end
+				return file ~= nil
+			end,
+			read_bounded = function(path, max_bytes)
+				local file = io.open(path, "rb")
+				if not file then return nil, "absent" end
+				local bytes = file:read(max_bytes + 1) or ""
+				file:close()
+				if #bytes > max_bytes then return nil, "too_large" end
+				return bytes, "ok"
+			end,
+			write = function() return false, "read only" end, log = function() end })
+		local registry = {
+			snapshot = function() return { platform = "test", installed = {} } end,
+			refresh = function(on_done) on_done({}) end,
+			studio_setup_stub = function(on_done) operations.setup_stub(on_done) end,
+		}
+		local pushes = {}
+		local instance = ManagerBridge.new({ registry = registry, editor_window = editor_window,
+			push = function(name, payload) pushes[#pushes + 1] = { name = name, payload = payload }; return true end,
+			strings = function() return {} end, open_url = function() end, close = function() end,
+			log = function() end })
+		return instance, pushes
+	end
+
+	helpers.it("the editor window answers kbd_setup_stub with the shipped file's bytes as base64", function()
+		helpers.assert_true(recorded_size ~= nil and recorded_size > 0, "kbd_setup_stub.js records a size")
+		local instance, pushes = controller(true, Paths.shared_root() .. "/")
+		helpers.assert_true(instance.on_message({ action = "ready" }) == true)
+		helpers.assert_true(pushes[1].payload.setup_stub == true, "the editor window offers the installer")
+		helpers.assert_true(instance.on_message({ action = "kbd_setup_stub", request = 5 }) == true)
+		local answer = pushes[#pushes]
+		helpers.assert_eq(answer.name, "kbdSetupStub")
+		helpers.assert_eq(answer.payload.request, 5)
+		helpers.assert_eq(answer.payload.ok, true, tostring(answer.payload.detail))
+		local bytes = Base64.decode(answer.payload.data)
+		helpers.assert_eq(#bytes, recorded_size, "the bytes of the recorded file")
+		helpers.assert_eq(bytes:sub(1, 2), "MZ", "an executable, shipped as its own file")
+		helpers.assert_true(instance.on_message({ action = "kbd_setup_stub" }) == false, "a request number is required")
+	end)
+
+	helpers.it("a missing installer is refused with its code, and the manager window never offers it", function()
+		local instance, pushes = controller(true, "/nonexistent-ergopti-shared/")
+		helpers.assert_true(instance.on_message({ action = "kbd_setup_stub", request = 1 }) == true)
+		helpers.assert_eq(pushes[#pushes].payload.ok, false)
+		helpers.assert_eq(pushes[#pushes].payload.code, "kbd_setup_stub_unavailable")
+		local manager, manager_pushes = controller(false, "/nonexistent-ergopti-shared/")
+		helpers.assert_true(manager.on_message({ action = "ready" }) == true)
+		helpers.assert_true(manager_pushes[1].payload.setup_stub == false)
+		helpers.assert_true(manager.on_message({ action = "kbd_setup_stub", request = 1 }) == false)
+	end)
+end)

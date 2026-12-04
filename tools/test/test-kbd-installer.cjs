@@ -12,8 +12,9 @@
  * and removed, the current user's Preload and Substitutes entries cleaned.
  * The generic installer the layout editor ships (emitStubNsis) writes and
  * removes the same entries once its layout.ini names the layout, refuses any
- * other layout.ini, a missing DLL and a KLID out of range, and its page copy
- * (_generated/kbd_setup_stub.js) is the one makensis builds now.
+ * other layout.ini, a missing DLL and a KLID out of range, and the shipped
+ * file (_generated/ergopti-layout-setup.exe, recorded by kbd_setup_stub.js)
+ * is the one makensis builds now.
  * ==============================================================================
  */
 
@@ -176,24 +177,24 @@ for (const bad of ['', ' Bépo', 'B"po', 'a=b', 'x'.repeat(65)])
 		/kbd_installer_text|kbd_text_invalid/,
 		JSON.stringify(bad)
 	);
-// The page's copy of the generic installer is the one makensis builds now.
+// The shipped generic installer (its own file, never bytes in a script) and
+// its metadata script are the ones makensis builds now.
+const StubCodegen = require('../codegen/codegen-kbd-setup-stub-js.cjs');
 const stub = Installer.buildStub();
-const generated = fs.readFileSync(
-	path.join(
-		ROOT,
-		'static',
-		'ergopti_plus',
-		'_shared',
-		'ui',
-		'layout_editor',
-		'_generated',
-		'kbd_setup_stub.js'
-	),
-	'utf8'
+assert.ok(
+	fs.readFileSync(StubCodegen.stubPath()).equals(stub.bytes),
+	'ergopti-layout-setup.exe is stale: npm run codegen:kbd-setup-stub:js'
+);
+assert.equal(
+	fs.readFileSync(StubCodegen.META_PATH, 'utf8'),
+	StubCodegen.metadataSource(stub.bytes),
+	'kbd_setup_stub.js is stale: npm run codegen:kbd-setup-stub:js'
 );
 assert.ok(
-	generated.includes(`sha256: '${sha(stub.bytes)}'`),
-	'kbd_setup_stub.js is stale: npm run codegen:kbd-setup-stub:js'
+	!fs
+		.readFileSync(StubCodegen.META_PATH, 'utf8')
+		.includes(stub.bytes.subarray(0, 48).toString('base64')),
+	'kbd_setup_stub.js carries no installer bytes'
 );
 
 console.log(

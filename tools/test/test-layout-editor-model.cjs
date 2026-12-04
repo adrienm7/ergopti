@@ -922,7 +922,28 @@ test('the page writes the Windows DLLs the repository tool writes, and the Windo
 	}
 	// The download: the generic installer, its layout.ini, the four images and
 	// what the tables leave out.
-	const archive = IO.windowsPackage(doc);
+	// The generic installer is its own shipped file (never bytes in a script):
+	// the page packs it once its size and SHA-256 match the recorded ones.
+	const stubBytes = fs.readFileSync(shared(...STUB.path.split('/')));
+	assert.equal(stubBytes.length, STUB.size, 'the shipped installer has the recorded size');
+	assert.equal(
+		IO.sha256Hex(new Uint8Array(stubBytes)),
+		require('node:crypto').createHash('sha256').update(stubBytes).digest('hex'),
+		'the page SHA-256 is the standard one'
+	);
+	assert.equal(
+		IO.sha256Hex(new Uint8Array(0)),
+		require('node:crypto').createHash('sha256').digest('hex')
+	);
+	for (const size of [55, 56, 63, 64, 65, 119, 120, 1000]) {
+		const sample = new Uint8Array(size).map((_, i) => (i * 31 + 7) & 0xff);
+		assert.equal(
+			IO.sha256Hex(sample),
+			require('node:crypto').createHash('sha256').update(sample).digest('hex'),
+			`SHA-256 of ${size} bytes`
+		);
+	}
+	const archive = IO.windowsPackage(doc, new Uint8Array(stubBytes));
 	assert.equal(archive.filename, `${page.dllName}-windows.zip`);
 	const zipText = Buffer.from(archive.bytes).toString('latin1');
 	for (const arch of Object.keys(page.dlls))
@@ -933,7 +954,6 @@ test('the page writes the Windows DLLs the repository tool writes, and the Windo
 	assert.ok(zipText.includes(`${page.dllName}/omitted.json`));
 	assert.ok(zipText.includes(`${page.dllName}/${page.dllName}-setup.exe`), 'the installer');
 	assert.ok(zipText.includes(`${page.dllName}/layout.ini`), 'its layout.ini');
-	const stubBytes = Buffer.from(STUB.base64, 'base64');
 	assert.ok(
 		Buffer.from(archive.bytes).indexOf(stubBytes) > 0,
 		'the generic installer, byte for byte'
@@ -953,6 +973,15 @@ test('the page writes the Windows DLLs the repository tool writes, and the Windo
 			Buffer.from(payload.dlls[arch], 'base64').equals(Buffer.from(bytes)),
 			`${arch} base64`
 		);
+	// A missing, truncated or altered installer is refused, never packed.
+	refuses(() => IO.windowsPackage(doc), 'kbd_setup_stub_missing');
+	refuses(
+		() => IO.windowsPackage(doc, new Uint8Array(stubBytes).slice(1)),
+		'kbd_setup_stub_mismatch'
+	);
+	const altered = new Uint8Array(stubBytes);
+	altered[altered.length - 1] ^= 1;
+	refuses(() => IO.windowsPackage(doc, altered), 'kbd_setup_stub_mismatch');
 	assert.equal(IO.installPayload(doc, 'linux').dlls, undefined, 'only the Windows host gets DLLs');
 	refuses(
 		() => IO.windowsDlls(IO.importKeylayout(registry('ergopti'), 'e', 'iso')),

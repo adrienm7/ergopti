@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "macOS paketini ~/Library/Keyboard Layouts klasörüne açın, ardından düzeni sistem ayarlarından ekleyin; Ergopti+ onu doğrudan yükler.",
 	"layout_editor.export.windows_dll_note": "Windows: .klc ve klavye sürücüleri (x86, x64, ARM64 DLL'leri ve 64 bit Windows'un sakladığı 32 bit kopya) sayfada derlenip buradan indirilir; yükleyici (.exe) deponun aracından gelir (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "Düzenin adı veya yayıncısı Windows yükleyicisine konamaz: 1 ile 64 karakter arası, tırnak, « = », parantez ve baştaki ya da sondaki boşluklar olmadan.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Windows düzen yükleyicisi bozuk (sağlama toplamı eşleşmiyor); sayfayı yeniden yükleyin veya uygulamayı yeniden kurun.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Windows düzen yükleyicisi yüklenemedi; bağlantıyı denetleyin veya uygulamayı yeniden kurun, sonra yeniden deneyin.",
 	"layout_editor.export.omitted": "{count} öğe dışarıda bırakıldı",
 	"layout_editor.export.targets_note": "Linux (XKB) ve Windows (KLC) dosyaları Ergopti web sitesindeki düzen düzenleyicisinden indirilir; Ergopti+ düzeni kendisi yükler.",
 	"layout_editor.export.title": "Dışa aktar",

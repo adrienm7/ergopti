@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "חלצו את חבילת ה-macOS אל ~/Library/Keyboard Layouts, ולאחר מכן הוסיפו את הפריסה בהגדרות המערכת; Ergopti+ מתקין אותה ישירות.",
 	"layout_editor.export.windows_dll_note": "Windows: קובץ ה-.klc ומנהלי המקלדת (DLL ל-x86, x64, ARM64 והעותק ב-32 סיביות ש-Windows ב-64 סיביות שומר) יורדים מכאן ונבנים בתוך הדף. תוכנית ההתקנה (.exe) מגיעה מהכלי של המאגר (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "שם הפריסה או המפרסם אינם יכולים להיכנס למתקין Windows: 1 עד 64 תווים, ללא מירכאות, « = », סוגריים או רווחים בהתחלה או בסוף.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "מתקין הפריסה של Windows פגום (סכום הביקורת אינו תואם); טענו מחדש את הדף או התקינו מחדש את היישום.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "לא ניתן היה לטעון את מתקין הפריסה של Windows; בדקו את החיבור או התקינו מחדש את היישום, ונסו שוב.",
 	"layout_editor.export.omitted": "רכיבים שהושמטו: {count}",
 	"layout_editor.export.targets_note": "קובצי Linux‏ (XKB) ו-Windows‏ (KLC) מורדים מעורך הפריסה באתר Ergopti; ‏Ergopti+ מתקין את הפריסה בעצמו.",
 	"layout_editor.export.title": "ייצוא",

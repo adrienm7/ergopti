@@ -33,6 +33,11 @@
 *.service text eol=lf
 PKGBUILD text eol=lf
 
+# Executables shipped as files (the layout editor's generic Windows installer):
+# never text, whatever their content looks like.
+*.exe binary
+*.dll binary
+
 # Test fixtures whose bytes are asserted.
 *.ini text eol=lf
 *.kbd text eol=lf

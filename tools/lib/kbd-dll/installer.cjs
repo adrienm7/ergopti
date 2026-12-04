@@ -39,7 +39,7 @@ const { layoutIni, STUB_INI_KEYS, STUB_MAX_TEXT } = require('./layout-ini.cjs');
 const MAKENSIS = 'makensis';
 // The makensis release the generic installer is built with: its bytes depend on
 // the release (3.09 and 3.10 give different files), and the committed stub
-// (layout_editor/_generated/kbd_setup_stub.js) must equal a fresh build. This
+// (layout_editor/_generated/ergopti-layout-setup.exe) must equal a fresh build. This
 // is the release CI installs (ubuntu-26.04 runners, nsis 3.10-2ubuntu2); a
 // runner whose makensis differs is refused by name instead of reading « stale ».
 const STUB_MAKENSIS_VERSION = 'v3.10-2';

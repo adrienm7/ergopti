@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "Pakk ut macOS-pakken i ~/Library/Keyboard Layouts, og legg deretter til oppsettet i systeminnstillingene; Ergopti+ installerer det direkte.",
 	"layout_editor.export.windows_dll_note": "Windows: .klc-filen og tastaturdriverne (DLL for x86, x64, ARM64 og 32-bitskopien et 64-biters Windows beholder) lastes ned her og bygges i siden. Installasjonsprogrammet (.exe) kommer fra verktøyet i repositoriet (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "Oppsettets navn eller utgiver kan ikke brukes i Windows-installasjonsprogrammet: 1 til 64 tegn, uten anførselstegn, « = », parenteser eller mellomrom i noen av endene.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Installasjonsprogrammet for Windows-oppsettet er skadet (kontrollsummen stemmer ikke); last inn siden på nytt eller installer appen på nytt.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Installasjonsprogrammet for Windows-oppsettet kunne ikke lastes inn; sjekk tilkoblingen eller installer appen på nytt, og prøv igjen.",
 	"layout_editor.export.omitted": "{count} element(er) utelatt",
 	"layout_editor.export.targets_note": "Linux- (XKB) og Windows-filene (KLC) lastes ned fra oppsettsredigereren på Ergopti-nettstedet; Ergopti+ installerer oppsettet selv.",
 	"layout_editor.export.title": "Eksport",

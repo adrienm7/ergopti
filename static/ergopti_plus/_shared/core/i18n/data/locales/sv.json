@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "Packa upp macOS-paketet i ~/Library/Keyboard Layouts och lägg sedan till layouten i systeminställningarna; Ergopti+ installerar den direkt.",
 	"layout_editor.export.windows_dll_note": "Windows: .klc-filen och tangentbordsdrivrutinerna (DLL för x86, x64, ARM64 och den 32-bitarskopia som ett 64-bitars Windows behåller) laddas ned här och byggs i sidan. Installationsprogrammet (.exe) kommer från repositoriets verktyg (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "Layoutens namn eller utgivare kan inte användas i Windows-installationsprogrammet: 1 till 64 tecken, utan citattecken, « = », parenteser eller blanksteg i någon av ändarna.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Installationsprogrammet för Windows-layouten är skadat (kontrollsumman stämmer inte); läs in sidan igen eller installera om appen.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Installationsprogrammet för Windows-layouten kunde inte läsas in; kontrollera anslutningen eller installera om appen och försök igen.",
 	"layout_editor.export.omitted": "{count} element utelämnade",
 	"layout_editor.export.targets_note": "Linux- (XKB) och Windows-filerna (KLC) laddas ned från layoutredigeraren på Ergoptis webbplats; Ergopti+ installerar layouten själv.",
 	"layout_editor.export.title": "Exportera",

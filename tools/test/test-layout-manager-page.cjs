@@ -1417,6 +1417,51 @@ check(
 	}
 );
 
+check(
+	'(kbd-setup-stub-file) the Windows package asks the host for the installer file, never a script',
+	() => {
+		const mounted = (offer) => {
+			const page = loadEditorPage();
+			page.window.initData({
+				strings: {},
+				state: { platform: 'macos' },
+				source_export: true,
+				setup_stub: offer
+			});
+			let host = null;
+			page.context.LayoutEditorPage = {
+				mount: (root, options) => {
+					host = options;
+					return { open: () => {} };
+				}
+			};
+			page.window.sourceData({ text: null });
+			return { ...page, host };
+		};
+		assert.equal(mounted(undefined).host.setupStub, null, 'no Windows package without setup_stub');
+		const { window, messages, host } = mounted(true);
+		const bytes = Buffer.from([0x4d, 0x5a, 0x90, 0x00, 0xff]);
+		let received = null;
+		host.setupStub().then((value) => (received = value));
+		const sent = plain(messages[messages.length - 1]);
+		assert.equal(sent.action, 'kbd_setup_stub');
+		window.kbdSetupStub({ request: sent.request, ok: true, data: bytes.toString('base64') });
+		let refused = null;
+		host.setupStub().catch((error) => (refused = error));
+		const second = plain(messages[messages.length - 1]);
+		window.kbdSetupStub({
+			request: second.request,
+			ok: false,
+			code: 'kbd_setup_stub_unavailable',
+			detail: 'missing'
+		});
+		return new Promise((resolve) => setTimeout(resolve, 0)).then(() => {
+			assert(Buffer.from(received).equals(bytes), 'the bytes the host read, decoded');
+			assert.deepEqual(plain(refused), { code: 'kbd_setup_stub_unavailable', path: 'missing' });
+		});
+	}
+);
+
 check('« Install and use » forwards the Windows layout DLL images the page wrote', () => {
 	const { context, window, messages } = loadEditorPage();
 	window.initData({

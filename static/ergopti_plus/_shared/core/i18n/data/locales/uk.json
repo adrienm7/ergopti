@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "Розпакуйте пакет macOS у ~/Library/Keyboard Layouts, а потім додайте розкладку в системних налаштуваннях; Ergopti+ встановлює її безпосередньо.",
 	"layout_editor.export.windows_dll_note": "Windows: файл .klc і драйвери клавіатури (DLL для x86, x64, ARM64 і 32-бітна копія, яку зберігає 64-бітна Windows) завантажуються тут і збираються на сторінці. Інсталятор (.exe) створює інструмент репозиторію (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "Назва або видавець розкладки не підходять для інсталятора Windows: від 1 до 64 символів, без лапок, « = », дужок і пробілів на початку чи в кінці.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Інсталятор розкладки для Windows пошкоджено (контрольна сума не збігається); перезавантажте сторінку або перевстановіть застосунок.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Не вдалося завантажити інсталятор розкладки для Windows; перевірте з’єднання або перевстановіть застосунок і спробуйте ще раз.",
 	"layout_editor.export.omitted": "Пропущено елементів: {count}",
 	"layout_editor.export.targets_note": "Файли для Linux (XKB) і Windows (KLC) завантажуються з редактора розкладки на сайті Ergopti; Ergopti+ встановлює розкладку сам.",
 	"layout_editor.export.title": "Експорт",

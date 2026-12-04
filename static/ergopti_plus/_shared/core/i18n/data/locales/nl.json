@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "Pak de macOS-bundel uit in ~/Library/Keyboard Layouts en voeg de lay-out daarna toe in de systeeminstellingen; Ergopti+ installeert hem direct.",
 	"layout_editor.export.windows_dll_note": "Windows: de .klc en de toetsenbordstuurprogramma's (DLL's voor x86, x64, ARM64 en de 32-bitskopie die een 64-bits Windows bewaart) downloadt u hier, gebouwd in de pagina. Het installatieprogramma (.exe) komt uit het hulpmiddel van de repository (node tools/kbd-dll.cjs build).",
 	"layout_editor.error.kbd_installer_text": "De naam of uitgever van de indeling past niet in het Windows-installatieprogramma: 1 tot 64 tekens, zonder aanhalingstekens, « = », haakjes of spaties aan het begin of einde.",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Het Windows-indelingsinstallatieprogramma is beschadigd (de controlesom klopt niet); laad de pagina opnieuw of installeer de app opnieuw.",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Het Windows-indelingsinstallatieprogramma kon niet worden geladen; controleer de verbinding of installeer de app opnieuw en probeer het nogmaals.",
 	"layout_editor.export.omitted": "{count} element(en) weggelaten",
 	"layout_editor.export.targets_note": "De Linux- (XKB) en Windows-bestanden (KLC) download je in de indelingseditor op de Ergopti-website; Ergopti+ installeert de indeling zelf.",
 	"layout_editor.export.title": "Exporteren",

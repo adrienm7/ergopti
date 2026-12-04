@@ -993,6 +993,8 @@
 	"layout_editor.export.bundle_note": "macOS のバンドルを ~/Library/Keyboard Layouts に展開し、システム設定で配列を追加します。Ergopti+ なら直接インストールします。",
 	"layout_editor.export.windows_dll_note": "Windows：.klc とキーボード DLL（x86、x64、ARM64、および 64 ビット Windows が保持する 32 ビット版）は、ページ内でビルドされてここからダウンロードできます。インストーラー（.exe）はリポジトリのツール（node tools/kbd-dll.cjs build）で作成します。",
 	"layout_editor.error.kbd_installer_text": "配列の名前または発行者を Windows インストーラーに入れられません：1〜64 文字で、引用符、「=」、括弧、前後の空白は使えません。",
+	"layout_editor.error.kbd_setup_stub_mismatch": "Windows 用配列インストーラーが破損しています（チェックサムが一致しません）。ページを再読み込みするか、アプリを再インストールしてください。",
+	"layout_editor.error.kbd_setup_stub_unavailable": "Windows 用配列インストーラーを読み込めませんでした。接続を確認するか、アプリを再インストールしてから、もう一度お試しください。",
 	"layout_editor.export.omitted": "省かれた要素：{count} 件",
 	"layout_editor.export.targets_note": "Linux（XKB）と Windows（KLC）のファイルは Ergopti サイトの配列エディターからダウンロードできます。Ergopti+ は配列を自身でインストールします。",
 	"layout_editor.export.title": "エクスポート",
