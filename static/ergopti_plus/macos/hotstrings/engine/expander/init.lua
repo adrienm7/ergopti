@@ -1433,14 +1433,6 @@ local function mapping_fires(m)
 	return allowed
 end
 
---- Whether a mapping's group is on: the candidate filter of the typed path.
---- The delay is not a filter: it is asked of the winner only (mapping_delay_ok).
---- @param m table The mapping entry.
---- @return boolean
-local function mapping_group_on(m)
-	return not (m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled)
-end
-
 --- The typed path's delay gate, asked of a mapping once it won: an expired
 --- winner fires nothing, and no shorter or lower rule fires in its place, as on
 --- Windows (HSE_TimeGateExpired), Linux (within_delay) and the shared engine
@@ -1460,20 +1452,6 @@ local function run_trigger_checks()
 	local is_ignored   = _tc_is_ignored
 	local complex_mult = _tc_complex_mult
 
-	-- Pre-evaluate once: avoids a 20-entry linear scan inside try_terminator_expand
-	-- for every non-auto mapping — on a normal letter keystroke that saves ~300 calls
-	local chars_is_terminator = Registry.is_terminator(chars)
-
-	-- Auto candidates: triggers whose last codepoint equals the just-typed
-	-- char. Bucketed by Registry so we scan a handful of entries instead of
-	-- the full ~10-15k global list.
-	-- When Karabiner sends a multi-codepoint sequence (e.g. NNBSP + "?"),
-	-- only the last codepoint keys the bucket — extract it so we find triggers
-	-- whose tail is "?" even when chars = " ?".
-	local tail_chars = char_len <= 1 and chars or (function()
-		local ok, off = pcall(utf8.offset, chars, -1)
-		return (ok and off) and chars:sub(off) or chars
-	end)()
 	-- Pressing ★ is an explicit validation of whatever the tooltip is displaying,
 	-- so a star trigger must never lose to the typing-speed delay: the fallback for
 	-- a missed delay is try_repeat_feature below, which doubles the last letter —
@@ -1528,9 +1506,9 @@ local function run_trigger_checks()
 						action.mapping, logical_char_len, false, logical_buffer)
 				end
 				if fired then return true end
-				-- A final no-op wins without an edit: returning immediately keeps it
-				-- masking the repeat fallback.
-				if action.is_noop and action.mapping.final_result then return false end
+				-- A no-op (a mask) wins without an edit: returning immediately keeps
+				-- it masking the repeat fallback.
+				if action.is_noop then return false end
 			end
 		end
 
@@ -1542,102 +1520,14 @@ local function run_trigger_checks()
 		return false
 	end
 
-	local auto_bucket = Registry.mappings_for_tail(tail_chars)
-
-	--- Runs the end-char path over triggers strictly longer than `min_len`.
-	---
-	--- Split out because it is invoked TWICE: once before the auto path to let a
-	--- longer end-char trigger win, once after in case the auto path declined.
-	--- @param min_len number Only mappings with tlen > min_len are considered.
-	--- @return boolean True when an expansion fired.
-	local function run_end_char_checks(min_len)
-		if not chars_is_terminator then return false end
-		local buf        = CoreState.buffer
-		local chars_b    = #chars
-		local before_end = #buf - chars_b
-		if before_end <= 0 then return false end
-		local prev_sub = buf:sub(1, before_end)
-		-- A separately typed French spacing character belongs to the delimiter,
-		-- not to the trigger whose final scalar chooses the registry bucket.
-		if chars == ":" or chars == ";" then
-			local nbsp, nnbsp = "\xC2\xA0", "\xE2\x80\xAF"
-			if prev_sub:sub(-#nnbsp) == nnbsp then
-				prev_sub = prev_sub:sub(1, -#nnbsp - 1)
-			elseif prev_sub:sub(-#nbsp) == nbsp then
-				prev_sub = prev_sub:sub(1, -#nbsp - 1)
-			end
-		end
-		local ok_poff, poff = pcall(utf8.offset, prev_sub, -1)
-		-- Malformed UTF-8 in the buffer tail is non-fatal: skip terminator expansion
-		-- for this keystroke rather than propagating a pcall error up the hot path
-		if not (ok_poff and poff) then return false end
-		local prev_char   = prev_sub:sub(poff)
-		local term_bucket = Registry.mappings_for_tail(prev_char)
-		if not term_bucket then return false end
-		-- When ★ is pressed, it is an explicit validation of the displayed
-		-- tooltip — bypass the typing-speed delay so a slow typist never
-		-- gets a repeat-key instead of the intended expansion.
-		local gate = (not star_validated) and mapping_delay_ok or nil
-		for _, m in ipairs(term_bucket) do
-			if not m.auto and m.tlen > min_len and mapping_group_on(m) then
-				local fired, reason = Expander.try_terminator_expand(m, chars, char_len, is_ignored, nil, gate)
-				if fired then return true end
-				-- A final entry that changes nothing, or an expired winner, masks
-				-- the lower candidates.
-				if reason == "noop_final" or reason == "expired" then return false, reason end
-			end
-		end
-		return false
-	end
-
-	-- Longest match wins ACROSS the two paths, which is the rule Windows applies
-	-- (_HSE_EndCharBeats: a star match yields only to a STRICTLY longer end-char
-	-- trigger, so an equal-length tie still goes to the star). Returning on the
-	-- first auto hit made auto win unconditionally here: with a star trigger "b★"
-	-- and a non-star "aab", typing "aab★" fired "aab" on Windows and Linux and
-	-- "b★" on macOS.
-	--
-	-- The length of the winning auto candidate is needed BEFORE the end-char loop
-	-- runs, and would_fire is the pure predicate that answers it without emitting
-	-- anything — it is the same function try_auto_expand consults, so the two
-	-- cannot disagree about which mapping wins. The pre-scan is skipped entirely
-	-- unless the typed character is a terminator: with no end-char competition
-	-- there is nothing to arbitrate, and paying for it on every letter would be
-	-- pure hot-path cost.
-	local auto_len = 0
-	if chars_is_terminator and auto_bucket then
-		for _, m in ipairs(auto_bucket) do
-			if m.auto and mapping_group_on(m) and Expander.would_fire(m, CoreState.buffer) then
-				-- The bucket is sorted longest-first, so the first that would fire is
-				-- the longest.
-				auto_len = m.tlen
-				break
-			end
-		end
-	end
-
-	local end_fired, end_reason = run_end_char_checks(auto_len)
-	if end_fired then return true end
-	if end_reason == "noop_final" then return false end
-
-	local expired = end_reason == "expired"
-	if auto_bucket and not expired then
-		for _, m in ipairs(auto_bucket) do
-			if m.auto and mapping_group_on(m) then
-				local fired, reason = Expander.try_auto_expand(m, char_len, is_ignored, nil, mapping_delay_ok)
-				if fired then return true end
-				-- A final entry that changes nothing masks the lower candidates of
-				-- this keystroke, end-char ones included.
-				if reason == "noop_final" then return false end
-				-- An expired winner fires nothing else: only the repeat remains.
-				if reason == "expired" then expired = true; break end
-			end
-		end
-	end
-
-	-- The auto path declined after all (a no-op replacement, say), so the end-char
-	-- candidates it out-ranked are back in play.
-	if not expired and auto_len > 0 and run_end_char_checks(0) then return true end
+	-- The typed character's arbitration over both paths (priority, then length,
+	-- a mask blocking every lower candidate) is owned by Expander.expand_typed,
+	-- which try_expand and the corpus replays reach too. An expired winner fires
+	-- nothing else, but the repeat fallback below still applies; a mask ends the
+	-- keystroke.
+	local fired, reason = Expander.expand_typed(chars, char_len, is_ignored, mapping_delay_ok)
+	if fired then return true end
+	if Expander.is_mask_reason(reason) then return false end
 
 	local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult
 	if (star_allowed == 0 or _tc_dt <= star_allowed)

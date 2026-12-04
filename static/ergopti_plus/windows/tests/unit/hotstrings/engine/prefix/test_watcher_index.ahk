@@ -148,7 +148,7 @@ TestPrefixWatcher_PreviewWinnerByPriority() {
 Test("prefix watcher: higher priority wins the preview (matches the engine fire winner)",
 	TestPrefixWatcher_PreviewWinnerByPriority)
 
-TestPrefixWatcher_PreviewWinnerByLength() {
+TestPrefixWatcher_PreviewPriorityBeatsLength() {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_Suppressed, ScriptInformation
 	MK := ScriptInformation["MagicKey"]
 	HSE_RegistryClear()
@@ -156,10 +156,10 @@ TestPrefixWatcher_PreviewWinnerByLength() {
 	HSE_Suppressed := 0
 	HSE_FeedReset(true)
 	try {
-		HSE_Register("*?", "bc" . MK, 0,
+		ShortSpec := HSE_Register("*?", "bc" . MK, 0,
 			Map("Replacement", "short", "Priority", 99,
 				"Category", "test", "Section", "short"))
-		LongSpec := HSE_Register("*?", "abc" . MK, 0,
+		HSE_Register("*?", "abc" . MK, 0,
 			Map("Replacement", "long", "Priority", 10,
 				"Category", "test", "Section", "long"))
 		HSE_Buffer := "abc"
@@ -167,18 +167,18 @@ TestPrefixWatcher_PreviewWinnerByLength() {
 
 		Rows := _PrefixCollectCandidates()
 		AssertEqual(1, Rows.Length,
-			"the collector must expose only the engine's longest suffix winner")
-		AssertEqual("long", Rows[1].Output,
-			"a longer trigger outranks a higher-priority shorter suffix")
-		Assert(ObjPtr(Rows[1].FireDecision.Spec) == ObjPtr(LongSpec),
-			"the visible row must carry the longest live Spec")
+			"the collector must expose only the engine's suffix winner")
+		AssertEqual("short", Rows[1].Output,
+			"a higher-priority shorter suffix outranks a longer trigger (priority first)")
+		Assert(ObjPtr(Rows[1].FireDecision.Spec) == ObjPtr(ShortSpec),
+			"the visible row must carry the winning live Spec")
 	} finally {
 		HSE_RegistryClear()
 		HSE_HardReset()
 	}
 }
-Test("prefix watcher: longer trigger wins the preview over a higher-priority shorter one",
-	TestPrefixWatcher_PreviewWinnerByLength)
+Test("prefix watcher: a higher-priority shorter trigger wins the preview over a longer one",
+	TestPrefixWatcher_PreviewPriorityBeatsLength)
 
 TestPrefixWatcher_PreviewStableOnTie() {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_Suppressed, ScriptInformation

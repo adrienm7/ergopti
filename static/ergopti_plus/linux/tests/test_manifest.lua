@@ -570,6 +570,7 @@ return {
 	"tests.unit.hotstrings.engine.engine.test_shared_hotstring_engine",
 	"tests.unit.hotstrings.engine.engine.test_cascade",
 	"tests.unit.hotstrings.engine.engine.test_final_result",
+	"tests.unit.hotstrings.engine.engine.test_collision_priority",
 	"tests.unit.hotstrings.engine.engine.test_output_token_vectors",
 	"tests.unit.hotstrings.engine.engine.test_cascade_net_edit",
 	"tests.unit.hotstrings.engine.engine.test_injection_plan",

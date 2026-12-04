@@ -2170,6 +2170,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_chaining.ahk
 #Include unit/hotstrings/engine/engine/test_cascade.ahk
 #Include unit/hotstrings/engine/engine/test_final_result.ahk
+#Include unit/hotstrings/engine/engine/test_collision_priority.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk

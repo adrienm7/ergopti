@@ -24,6 +24,10 @@ const MODULE = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/shortcut_ty
 const CATALOGUE = path.join(SHARED, 'ui/layout_analysis/_generated/hotstring_catalogue.js');
 const VECTORS = path.join(SHARED, 'tests/corpus/layout_analysis/shortcut_typing_vectors.json');
 const MAGIC_VECTORS = path.join(SHARED, 'tests/corpus/hotstrings/magic_key_vectors.json');
+const COLLISION_VECTORS = path.join(
+	SHARED,
+	'tests/corpus/hotstrings/collision_priority_vectors.json'
+);
 const CORPORA = path.join(SHARED, 'layouts/data/analysis/corpora.json');
 const { buildCatalogue, buildSource } = require('../codegen/codegen-hotstring-catalogue-js.cjs');
 // The built-in corpus a slice of which is typed and expanded back.
@@ -230,6 +234,30 @@ check(
 		assert.strictEqual(own.priority, 7);
 	}
 );
+
+// The three drivers' collision corpus (masks, priority before length). The
+// Studio always starts its buffer at a word start, so a vector set at an
+// unknown buffer start has no model here and is skipped.
+for (const v of JSON.parse(fs.readFileSync(COLLISION_VECTORS, 'utf8')).vectors) {
+	if (v.start_unknown === true) continue;
+	check(`collision vector ${v.id}`, () => {
+		const raw = v.rules.map((r) => ({
+			trigger: r.trigger,
+			output: r.replacement,
+			is_word: r.word_start === true,
+			auto_expand: r.auto === true,
+			is_case_sensitive: r.case_sensitive === true,
+			is_case_sensitive_strict: r.case_sensitive === true,
+			final_result: r.final_result === true,
+			priority: r.priority
+		}));
+		const reg = T.compile(T.personalMappings(raw, C.priority_tiers), {
+			terminators: [{ chars: [' ', '\t', '\n'], consume: false }],
+			cascadeMaxArrows: v.max_arrows
+		});
+		assert.strictEqual(T.expand(v.typed, reg), v.expect_screen, v.description);
+	});
+}
 
 // 8/ A word list: each word typed alone with the space that ends it, weighted.
 check('parseWordList reads « word count » lines and refuses the others', () => {

@@ -67,8 +67,8 @@ local function require_state(func_name)
 	return true
 end
 
--- Collision priority by hotstring SOURCE. Both drivers break a same-length
--- trigger collision identically: higher priority wins. Personal hotstrings
+-- Collision priority by hotstring SOURCE. Every driver breaks a trigger
+-- collision identically: higher priority wins, before length. Personal hotstrings
 -- outrank "ext." packages, which outrank bundled common ones. The cascade above
 -- these defaults (individual > section > file) is resolved by the loader before
 -- M.add; these are the final fallback.
@@ -288,7 +288,7 @@ end
 --- semantics without forcing the hot path to rescan the full magic-key bucket.
 ---
 --- Buckets preserve the insertion order, which matches the sort order of
---- _state.mappings (longest trigger first). Callers iterate a single bucket
+--- _state.mappings (priority, then longest trigger first). Callers iterate a single bucket
 --- per keystroke instead of the full list, collapsing the hot-path scan
 --- from ~10-15k entries to a handful.
 local function rebuild_tail_indexes()
@@ -368,8 +368,9 @@ local function rebuild_tail_indexes()
 end
 
 
---- Sorts the mappings list: longest trigger first, then word-boundary, then insertion order.
---- Longer triggers must be tested before shorter prefixes to prevent premature matches.
+--- Sorts the mappings list: highest collision priority first, then longest
+--- trigger, then group order, then insertion order (maintainer decision
+--- 2026-12-04, the order of the Windows engine and the shared Lua engine).
 --- While a defer_sort() is active, the actual sort is postponed until flush_sort().
 --- Rebuilds the tail-char bucket indexes at the end so they stay in sync.
 function M.sort_mappings()
@@ -385,16 +386,14 @@ function M.sort_mappings()
 	end
 	Logger.trace(LOG, "Sorting %d mapping(s)…", #_state.mappings)
 	table.sort(_state.mappings, function(a, b)
-		if a.tlen ~= b.tlen then return a.tlen > b.tlen end
-		-- Explicit collision priority (higher wins) sits right after length so a
-		-- user can make a hotstring win regardless of load order — same tie-break
-		-- position as the AHK engine. Equal priority falls through to the original
-		-- word-boundary / group-order / seq tiebreakers, so behaviour is unchanged
-		-- wherever priorities are equal.
+		-- Collision priority first (higher wins), even against a longer trigger;
+		-- at equal priority the longer trigger wins. The same order as the AHK
+		-- engine (_HSE_Beats) and the shared Lua engine: is_word is a filter, not
+		-- a tie-break, so it takes no part.
 		local ap = a.priority or PRIORITY_COMMON
 		local bp = b.priority or PRIORITY_COMMON
 		if ap ~= bp then return ap > bp end
-		if a.is_word ~= b.is_word then return a.is_word end
+		if a.tlen ~= b.tlen then return a.tlen > b.tlen end
 		-- Stable cross-reload priority: groups keep their original insertion
 		-- order across disable/enable cycles, so two same-length triggers
 		-- cannot flip relative priority after a hot-reload (B3.6). `seq`
@@ -409,7 +408,7 @@ function M.sort_mappings()
 end
 
 --- Returns the bucket of mappings whose trigger ends with `tail_char`, in
---- sort order (longest trigger first). Returns nil when the bucket is empty
+--- sort order (priority, then longest trigger first). Returns nil when the bucket is empty
 --- or the registry is not yet initialized; callers must handle that case.
 --- @param tail_char string Single-codepoint UTF-8 string.
 --- @return table|nil Array of mapping entries, or nil.
@@ -1181,7 +1180,7 @@ function M.update_trigger_char(char)
 	M.sort_mappings()
 	-- Byte length of the magic key may have changed (★ is 3 bytes, § is 2),
 	-- so triggers shift in both byte length and tlen — resorting preserves
-	-- the longest-first invariant that the event loop depends on.
+	-- the collision order (priority, then length) the event loop depends on.
 	if new_len ~= old_len then
 		Logger.debug(LOG, "Magic-key byte length changed (%d → %d) — lookup rebuilt and mappings re-sorted.", old_len, new_len)
 	end

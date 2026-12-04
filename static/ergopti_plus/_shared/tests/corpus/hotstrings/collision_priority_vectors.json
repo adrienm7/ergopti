@@ -1,0 +1,332 @@
+{
+	"$schema": "https://ergopti.com/schema/corpus/hotstrings.v1.json",
+	"description": "Cross-driver vectors for hotstring collisions (maintainer decisions 2026-12-04). Masks: an identity rule (output equal to the trigger, `prochaine` > `prochaine`) wins with no edit and blocks every lower rule, typed or in a cascade. Priority: the higher effective priority (entry > section > file > source tier) wins even against a longer trigger; at equal priority the longer trigger wins; then group order and registration order. An end-character rule beats the immediate rule of the same keystroke by a strictly higher priority, or at equal priority by a strictly longer trigger, and an immediate rule is held back by a final end-character rule of strictly higher priority, whatever its length. Replayed by the Windows engine and dispatcher, the macOS expander and the shared engine on Linux; every driver must reach the same screen.",
+	"field_semantics": {
+		"rules": "Registered hotstrings, one source each, in this order. auto: fires on its own last character; word_start: only at the start of a word (is_word); priority: the effective collision priority (personal 50, bundled 10 when the entry declares none); final_result; case_sensitive: is_case_sensitive and is_case_sensitive_strict.",
+		"start_unknown": "When true, the buffer starts at an unknown position (not a known word boundary), as after a click or an evicted buffer: a word_start rule cannot match a trigger that fills the buffer (Windows HSE_StartIsWordBoundary, Lua reset(false), macOS start_is_word_boundary). Absent means a known word start.",
+		"max_arrows": "hotstrings.cascade_max_arrows, 1 being no chaining at all.",
+		"typed": "The characters typed, in order; a Space, Tab or Enter is an end character, never consumed.",
+		"expect_screen": "The text left in the application."
+	},
+	"vectors": [
+		{
+			"id": "mask-blocks-a-shorter-mid-word-rule",
+			"description": "The identity rule `prochaine` masks the mid-word `aine` at equal priority: nothing is typed over the word.",
+			"rules": [
+				{
+					"trigger": "prochaine",
+					"replacement": "prochaine",
+					"auto": false,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "aine",
+					"replacement": "xx",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "prochaine ",
+			"max_arrows": 1,
+			"expect_screen": "prochaine "
+		},
+		{
+			"id": "mask-leaves-the-shorter-rule-elsewhere",
+			"description": "The mask covers its own word only: the mid-word rule still fires in another word.",
+			"rules": [
+				{
+					"trigger": "prochaine",
+					"replacement": "prochaine",
+					"auto": false,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "aine",
+					"replacement": "xx",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "domaine ",
+			"max_arrows": 1,
+			"expect_screen": "domxx "
+		},
+		{
+			"id": "immediate-mask-blocks-a-shorter-immediate-rule",
+			"description": "An immediate identity rule `accuei` masks the immediate mid-word `ei` on the same letter; the word then goes on untouched.",
+			"rules": [
+				{
+					"trigger": "accuei",
+					"replacement": "accuei",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				},
+				{ "trigger": "ei", "replacement": "ey", "auto": true, "word_start": false, "priority": 10 }
+			],
+			"typed": "accueil ",
+			"max_arrows": 1,
+			"expect_screen": "accueil "
+		},
+		{
+			"id": "mask-at-an-unknown-word-start-does-not-apply",
+			"description": "A word-start mask cannot match a trigger that fills a buffer whose start is unknown, so the mid-word rule fires, on every OS alike.",
+			"rules": [
+				{
+					"trigger": "prochaine",
+					"replacement": "prochaine",
+					"auto": false,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "aine",
+					"replacement": "xx",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"start_unknown": true,
+			"typed": "prochaine ",
+			"max_arrows": 1,
+			"expect_screen": "prochxx "
+		},
+		{
+			"id": "mask-ends-a-cascade",
+			"description": "`pchn` gives `prochaine`; the cascade then reaches the identity rule, which wins with no edit and ends the chain before `aine` could fire.",
+			"rules": [
+				{
+					"trigger": "pchn",
+					"replacement": "prochaine",
+					"auto": false,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "prochaine",
+					"replacement": "prochaine",
+					"auto": false,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "aine",
+					"replacement": "xx",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "pchn ",
+			"max_arrows": 3,
+			"expect_screen": "prochaine "
+		},
+		{
+			"id": "higher-priority-rule-beats-a-lower-mask",
+			"description": "Priority comes first for a mask too: a shorter rule of higher priority beats the longer identity rule.",
+			"rules": [
+				{
+					"trigger": "prochaine",
+					"replacement": "prochaine",
+					"auto": false,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "aine",
+					"replacement": "xx",
+					"auto": false,
+					"word_start": false,
+					"priority": 50
+				}
+			],
+			"typed": "prochaine ",
+			"max_arrows": 1,
+			"expect_screen": "prochxx "
+		},
+		{
+			"id": "higher-priority-shorter-beats-lower-priority-longer",
+			"description": "A shorter trigger of higher priority wins against a longer trigger of lower priority.",
+			"rules": [
+				{
+					"trigger": "nation",
+					"replacement": "pays",
+					"auto": false,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "tion",
+					"replacement": "sion",
+					"auto": false,
+					"word_start": false,
+					"priority": 30
+				}
+			],
+			"typed": "nation ",
+			"max_arrows": 1,
+			"expect_screen": "nasion "
+		},
+		{
+			"id": "equal-priority-longer-wins",
+			"description": "At equal priority the longer trigger wins.",
+			"rules": [
+				{
+					"trigger": "tion",
+					"replacement": "sion",
+					"auto": false,
+					"word_start": false,
+					"priority": 30
+				},
+				{
+					"trigger": "nation",
+					"replacement": "pays",
+					"auto": false,
+					"word_start": true,
+					"priority": 30
+				}
+			],
+			"typed": "nation ",
+			"max_arrows": 1,
+			"expect_screen": "pays "
+		},
+		{
+			"id": "two-personal-hotstrings-different-priorities",
+			"description": "Two personal hotstrings, the shorter given priority 90 in the editor and the longer 55: the shorter wins.",
+			"rules": [
+				{
+					"trigger": "bjr",
+					"replacement": "bonjour",
+					"auto": false,
+					"word_start": true,
+					"priority": 55
+				},
+				{
+					"trigger": "jr",
+					"replacement": "jour",
+					"auto": false,
+					"word_start": false,
+					"priority": 90
+				}
+			],
+			"typed": "bjr ",
+			"max_arrows": 1,
+			"expect_screen": "bjour "
+		},
+		{
+			"id": "two-personal-hotstrings-same-trigger",
+			"description": "Two personal hotstrings on the same trigger: the higher priority wins whatever the registration order.",
+			"rules": [
+				{
+					"trigger": "bjr",
+					"replacement": "bonjour",
+					"auto": false,
+					"word_start": true,
+					"priority": 60
+				},
+				{
+					"trigger": "bjr",
+					"replacement": "bonsoir",
+					"auto": false,
+					"word_start": true,
+					"priority": 70
+				}
+			],
+			"typed": "bjr ",
+			"max_arrows": 1,
+			"expect_screen": "bonsoir "
+		},
+		{
+			"id": "personal-beats-a-longer-shipped-rule",
+			"description": "A personal hotstring (personal tier 50) beats a longer shipped one (common tier 10).",
+			"rules": [
+				{
+					"trigger": "nation",
+					"replacement": "pays",
+					"auto": false,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "tion",
+					"replacement": "sion",
+					"auto": false,
+					"word_start": false,
+					"priority": 50
+				}
+			],
+			"typed": "nation ",
+			"max_arrows": 1,
+			"expect_screen": "nasion "
+		},
+		{
+			"id": "personal-with-a-lower-priority-yields-to-shipped",
+			"description": "A personal hotstring given priority 5 in the editor yields to the shipped one of priority 10, even shorter.",
+			"rules": [
+				{
+					"trigger": "tion",
+					"replacement": "sion",
+					"auto": false,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "nation",
+					"replacement": "pays",
+					"auto": false,
+					"word_start": true,
+					"priority": 5
+				}
+			],
+			"typed": "nation ",
+			"max_arrows": 1,
+			"expect_screen": "nasion "
+		},
+		{
+			"id": "final-end-rule-holds-back-a-longer-immediate-rule",
+			"description": "A final end-character rule of strictly higher priority holds back the immediate rule of the same letter whatever its length, so it wins on the end character.",
+			"rules": [
+				{
+					"trigger": "xai",
+					"replacement": "xaa",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ai",
+					"replacement": "ay",
+					"auto": false,
+					"word_start": false,
+					"priority": 50,
+					"final_result": true
+				}
+			],
+			"typed": "xai ",
+			"max_arrows": 1,
+			"expect_screen": "xay "
+		},
+		{
+			"id": "non-final-end-rule-loses-the-race",
+			"description": "A non-final end-character rule never holds an immediate rule back: the immediate one fires on its last letter, before the end character.",
+			"rules": [
+				{
+					"trigger": "xai",
+					"replacement": "xaa",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{ "trigger": "ai", "replacement": "ay", "auto": false, "word_start": false, "priority": 50 }
+			],
+			"typed": "xai ",
+			"max_arrows": 1,
+			"expect_screen": "xaa "
+		}
+	]
+}

@@ -15,8 +15,10 @@
 --- 1. Tail-char bucketing: mappings are indexed by the last codepoint of their
 ---    trigger so only the relevant bucket is scanned per keypress — O(1) lookup
 ---    regardless of the total number of hotstrings.
---- 2. Longest-match-first: within a bucket, mappings are sorted by trigger
----    length descending so a longer trigger is never shadowed by a shorter one.
+--- 2. Priority-first: within a bucket, mappings are sorted by collision
+---    priority descending, then trigger length descending, then registration
+---    order, so a higher-priority rule wins even against a longer trigger and
+---    a longer trigger wins at equal priority (maintainer decision 2026-12-04).
 --- 3. Word-boundary enforcement: is_word mappings only fire when preceded by a
 ---    non-word character (space, tab, punctuation) or start-of-buffer.
 --- 4. Case handling in three modes, selected per entry by the TWO schema flags —
@@ -259,6 +261,12 @@ end
 --- Finds the best mapping ending at `body_len`, among those selected by
 --- `want_auto`.
 ---
+--- The first mapping in bucket order whose trigger matches wins, including one
+--- whose replacement equals what was typed: an identity rule (`prochaine` >
+--- `prochaine`) is a MASK. It wins with no edit and blocks every lower rule
+--- (maintainer decision 2026-12-04, as Windows `HSE_FindMatchAtEnd`), so the
+--- caller receives it with `is_noop` set and never fires anything for it.
+---
 --- WHY THIS IS MODULE-LEVEL AND NOT A CLOSURE.
 --- It lived inside `on_char`, capturing the engine instance's own codepoint
 --- buffer. That made the matcher inseparable from buffer OWNERSHIP, which is the
@@ -271,7 +279,10 @@ end
 --- @param body_len number Index in `buf_cps` the candidate trigger must end at.
 --- @param want_auto boolean Select auto_expand mappings (true) or the rest.
 --- @param start_is_boundary boolean Whether the buffer's start abuts a terminator.
---- @return table|nil mapping, number|nil trigger length, string|nil effective replacement.
+--- @return table|nil mapping The winner, a mask included.
+--- @return number|nil tlen Its trigger length.
+--- @return string|nil replacement Its effective replacement, nil for a mask.
+--- @return boolean|nil is_noop True when the winner is a mask (identity rule).
 function M.best_match_at(buf_cps, buckets, body_len, want_auto, start_is_boundary)
 	if type(buf_cps) ~= "table" or type(buckets) ~= "table" then return nil end
 	if type(body_len) ~= "number" or body_len < 1 then return nil end
@@ -279,15 +290,16 @@ function M.best_match_at(buf_cps, buckets, body_len, want_auto, start_is_boundar
 	local bucket = buckets[text_utils.trig_fold(buf_cps[body_len])]
 	if not bucket then return nil end
 
-	-- The bucket is sorted longest-first, so the first survivor is the longest
-	-- for this path. The per-mapping decision itself is M.decide, which macOS
-	-- calls directly from its own buffer — this loop is only the "which one" half.
+	-- The bucket is sorted priority-first, then longest-first, so the first
+	-- survivor is the winner for this path. The per-mapping decision itself is
+	-- M.decide, which macOS calls directly from its own buffer — this loop is
+	-- only the "which one" half.
 	for _, mapping in ipairs(bucket) do
 		if mapping.auto_expand == want_auto then
 			local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
-			if eff then return mapping, mapping.tlen, eff end
-			-- A final entry that changes nothing still wins: nothing below it fires.
-			if is_noop and mapping.final_result then return nil, mapping.tlen, nil, true end
+			if eff then return mapping, mapping.tlen, eff, false end
+			-- An entry that changes nothing still wins: nothing below it fires.
+			if is_noop then return mapping, mapping.tlen, nil, true end
 		end
 	end
 	return nil
@@ -297,8 +309,9 @@ end
 ---
 --- The immediate entry would fire on the last letter, before the end character
 --- that the final entry of strictly higher priority is waiting for, so priority
---- alone could never reach it. Windows `_HSE_FinalEndOutranks` and macOS
---- `final_end_outranks` apply the same rule.
+--- alone could never reach it. Priority comes before length, so the final entry
+--- holds it back whatever its trigger length. Windows `_HSE_FinalEndOutranks`
+--- and macOS `final_end_outranks` apply the same rule.
 --- @param buf_cps table Array of UTF-8 codepoint strings (the rolling buffer).
 --- @param buckets table Tail-char buckets.
 --- @param body_len number Index the candidates must end at.
@@ -310,7 +323,7 @@ function M.final_end_outranks(buf_cps, buckets, body_len, start_is_boundary, aut
 	if not bucket then return false end
 	for _, mapping in ipairs(bucket) do
 		if not mapping.auto_expand and mapping.final_result
-			and mapping.tlen >= auto_map.tlen and mapping.priority > auto_map.priority then
+			and mapping.priority > auto_map.priority then
 			local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 			if eff or is_noop then return true end
 		end
@@ -320,6 +333,18 @@ end
 
 
 
+
+--- Whether an end-character winner beats the immediate winner of the same
+--- keystroke: a strictly higher priority, or an equal priority and a strictly
+--- longer trigger. The immediate entry keeps a full tie. Windows
+--- `_HSE_EndCharBeats` and the macOS `end_beats_auto` apply the same rule.
+--- @param end_map table The end-character winner.
+--- @param auto_map table The immediate winner.
+--- @return boolean
+function M.end_beats_auto(end_map, auto_map)
+	if end_map.priority ~= auto_map.priority then return end_map.priority > auto_map.priority end
+	return end_map.tlen > auto_map.tlen
+end
 
 --- Every mapping the engine would CONSIDER at this position, not just the winner.
 ---
@@ -356,12 +381,14 @@ function M.candidates_at(buf_cps, buckets, body_len, start_is_boundary, limit)
 
 	for _, mapping in ipairs(bucket) do
 		if limit and #out >= limit then break end
-		local eff = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
+		local eff, _, is_noop = M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 		local fires = false
 		if eff and mapping.auto_expand and not winner_found then
 			fires = true
 			winner_found = true
 		end
+		-- An identity rule masks the immediate entries below it.
+		if is_noop and mapping.auto_expand then winner_found = true end
 		out[#out + 1] = {
 			trigger     = mapping.trigger,
 			replacement = eff or mapping.replacement,
@@ -789,14 +816,16 @@ function M.new()
 			end
 		end
 
-		-- Sort each bucket longest-first, then by collision priority, then by
+		-- Sort each bucket by collision priority, then longest-first, then by
 		-- registration order. Same key order as the macOS registry and the
-		-- AutoHotkey engine: LENGTH is primary, so a longer trigger beats a
-		-- higher-priority shorter one — priority only arbitrates a genuine tie.
+		-- AutoHotkey engine (maintainer decision 2026-12-04): PRIORITY is
+		-- primary, so a higher-priority shorter trigger beats a longer one, and
+		-- length arbitrates an equal priority. Registration order follows the
+		-- loader's group order, the two last keys of the other drivers.
 		for _, bucket in pairs(candidate_buckets) do
 			table.sort(bucket, function(a, b)
-				if a.tlen ~= b.tlen then return a.tlen > b.tlen end
 				if a.priority ~= b.priority then return a.priority > b.priority end
+				if a.tlen ~= b.tlen then return a.tlen > b.tlen end
 				return a.seq < b.seq
 			end)
 		end
@@ -865,9 +894,9 @@ function M.new()
 		end
 
 		-- Path A — auto_expand: fires on the trigger's own last character.
-		local auto_map, auto_len, auto_repl, auto_final_noop = best_match(buf_len, true)
+		local auto_map, auto_len, auto_repl, auto_noop = best_match(buf_len, true)
 		if auto_map and M.final_end_outranks(cps, _buckets, buf_len, _start_is_boundary, auto_map) then
-			auto_map, auto_len, auto_repl = nil, nil, nil
+			auto_map, auto_len, auto_repl, auto_noop = nil, nil, nil, false
 		end
 
 		-- Path B — end-char: a non-auto trigger fires only when a terminator
@@ -885,8 +914,7 @@ function M.new()
 		-- responsible for the hotstrings they create, and no shipped catalogue
 		-- rule misfires, test-hotstring-bare-colon-catalogue.cjs). A trigger whose
 		-- own last codepoint is ":" still fires on the auto path untouched.
-		local end_map, end_len, end_repl, nbsp_stripped = nil, nil, nil, false
-		local end_final_noop = false
+		local end_map, end_len, end_repl, nbsp_stripped, end_noop = nil, nil, nil, false, false
 		if is_terminator and not text_is_claimed then
 			local typed = cps[buf_len]
 			local body_len = buf_len - 1
@@ -897,33 +925,21 @@ function M.new()
 					nbsp_stripped = true
 				end
 			end
-			local noop_len, noop
-			end_map, noop_len, end_repl, noop = best_match(body_len, false)
-			end_len = noop_len
-			end_final_noop = noop == true
+			end_map, end_len, end_repl, end_noop = best_match(body_len, false)
 			if not end_map then nbsp_stripped = false end
 		end
 
-		-- A final entry that changes nothing is a winner with no edit, by the same
-		-- length rule as the fires below.
-		if auto_final_noop and not (end_map and end_len > auto_len) then
-			return nil, nil, nil, nil, nil, true
-		end
-		if end_final_noop and (not auto_map or end_len > auto_len) then return nil end
-
-		-- Resolve across the two paths by trigger LENGTH, which is what Windows
-		-- does (_HSE_EndCharBeats: a star match yields to a strictly longer
-		-- end-char trigger). macOS returns on the first auto hit instead, so the
-		-- two drivers disagree today; length is the rule the three converge on.
-		if auto_map and end_map then
-			if end_len > auto_len then
-				return end_map, end_len, end_repl, true, nbsp_stripped
-			end
-			return auto_map, auto_len, auto_repl, false, false
-		elseif auto_map then
-			return auto_map, auto_len, auto_repl, false, false
-		elseif end_map then
+		-- Resolve across the two paths by PRIORITY, then LENGTH, as Windows does
+		-- (_HSE_EndCharBeats): the immediate entry keeps a full tie. A winner that
+		-- changes nothing is a mask: no edit, and nothing below it fires. Only an
+		-- immediate final mask claims its text against the next end character.
+		if end_map and (not auto_map or M.end_beats_auto(end_map, auto_map)) then
+			if end_noop then return nil end
 			return end_map, end_len, end_repl, true, nbsp_stripped
+		end
+		if auto_map then
+			if auto_noop then return nil, nil, nil, nil, nil, auto_map.final_result == true end
+			return auto_map, auto_len, auto_repl, false, false
 		end
 		return nil
 	end
