@@ -1938,15 +1938,16 @@ holds `cascade_max_arrows` expansions (the manifest's default 3, or the host's
 at a step that matches nothing, when the same rule (trigger and kind) would
 fire a second time (`ab` → `cab` terminates), and when an immediate step would
 swallow the end character the chain carries. The application receives one net
-edit, so a Backspace undoes the whole chain. Equal-length triggers are
-arbitrated by collision priority, `individual > section > file > source tier`
+edit, so a Backspace undoes the whole chain. Colliding triggers are
+arbitrated by collision priority first, then by trigger length (maintainer
+decision 2026-12-04), the priority following `individual > section > file > source tier`
 (`priority.lua`; `priority.json`: bundled 10, package 30, personal 50), which
 the codegen resolves into each section's `priority` (an entry's own priority is
 the fourth element of its row) and a personal hotstring takes its own
 `priority` or the personal tier. A final end-character entry of strictly
-higher priority holds an immediate candidate back (`final_end_outranks`), and a
-final entry whose output is the text it replaces fires nothing and blocks the
-entries below it. `compile` therefore takes the user's own end characters
+higher priority, of any length, holds an immediate candidate back
+(`final_end_outranks`), and an entry whose output is the text it replaces (a
+mask) fires nothing and blocks the entries below it. `compile` therefore takes the user's own end characters
 (`terminators`, each slot swallowing its character or keeping it) and the
 cascade bound, and registers beside each hotstring what its expansion becomes
 once the chain has run on it alone (`addCascaded`), so the planner can find a

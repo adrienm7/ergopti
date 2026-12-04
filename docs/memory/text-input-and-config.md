@@ -236,10 +236,42 @@ edit and claims that text against the very next end character only
 (`HSE_FinalNoOpPending`, `_final_noop_pending`, macOS `final_noop_buffer`); a
 longer word typed on still completes its own trigger, so never wipe here. Three:
 an immediate entry yields to a final end-character entry of strictly higher
-priority at least as long (`final_end_outranks`), or it fires first and priority
+priority, of any length (`final_end_outranks`), or it fires first and priority
 never applies. A non-final end-character entry still loses that race on purpose.
 A case-sensitive personal entry is an exact match: a typed `SRU` does not match a
 checked `sru`, so the bundled correction still applies to that typing.
+
+### project-hotstring-collision-order
+
+Maintainer decisions 2026-12-04, identical on the three engines and the Studio
+port (`shortcut_typing.js`), pinned by `collision_priority_vectors.json` and the
+`collision_vectors` of `vectors.json`:
+
+- Order of the candidates of one path: effective priority (entry > section >
+  file > source tier of `priority.json`) descending, then trigger length
+  descending, then group order, then registration order. Windows `_HSE_Beats`
+  and `HSE_MappingsForTail`, the shared bucket sort in `matcher/init.lua`
+  (`seq` is the registration order, which the loaders build in group order) and
+  the macOS `registry.sort_mappings`. `is_word` is a filter, never a tie-break:
+  macOS had an extra `is_word` key between priority and group order, removed.
+- Across the two paths of one keystroke: an end-character winner beats the
+  immediate winner by a strictly higher priority, or at equal priority by a
+  strictly longer trigger; a full tie stays immediate (`_HSE_EndCharBeats`,
+  shared `end_beats_auto`, used by macOS `expand_typed`, `resolve_magic_action`
+  and `pick_cascade_step`). The immediate entry fires on its last letter before
+  the end character exists, so the only reach priority has over it is the
+  hold-back of `project-final-result-leaves-the-matcher`.
+- Masks: the winner whose replacement equals the typed text (`prochaine` >
+  `prochaine`, `accuei` > `accuei`) wins with no edit and blocks every lower
+  candidate, typed or in a cascade link. Only an immediate FINAL mask claims its
+  text against the next end character. macOS returns the reason `noop` (or
+  `noop_final`) and every caller stops on `Expander.is_mask_reason`; the shared
+  `best_match_at` returns the mask with `is_noop`. A word-start mask at an unknown
+  buffer start cannot match, so a lower mid-word rule fires there on every OS.
+- Known residual difference: Windows treats an identity end-character rule
+  completed by a CONSUMED delimiter as an edit (it eats the delimiter,
+  `_HSE_IsLiteralNoOp`); the Lua engines treat it as a mask and leave the
+  delimiter. Both block the lower rules.
 
 ### project-hotstring-output-tokens
 

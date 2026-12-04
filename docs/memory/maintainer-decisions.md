@@ -26,6 +26,21 @@ nothing the channel name does not. The WCAG 3.3.5 tray review
 (`docs/audits/accessibility/tray-settings-help-review.json`) therefore
 counts the row as self-explained; do not put the aside back to satisfy it.
 
+## Hotstring collisions: masks everywhere, priority before length (2026-12-04)
+
+Decided by the maintainer on 2026-12-04, for Windows, macOS, Linux and the
+Studio port:
+
+- An identity rule (output equal to the trigger) is a mask on every OS: it wins
+  with no edit and blocks shorter rules, as Windows always did.
+- Priority first, then trigger length: the higher effective priority (entry >
+  section > file > source tier) wins even against a longer trigger; at equal
+  priority the longer trigger wins; then group order, then registration order.
+  The end-character/immediate rule follows the same order, and a final
+  end-character entry of strictly higher priority holds an immediate one back
+  whatever its length. Mechanisms: `text-input-and-config.md`,
+  `project-hotstring-collision-order`.
+
 ## Studio: shortcut typing models the cascade, magic tables stand alone (2026-11-26)
 
 Decided by the maintainer on 2026-11-26, built the same day:
