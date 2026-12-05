@@ -56,12 +56,15 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	const LOCAL_SIGNATURE = 0x04034b50;
 	const STORED = 0;
 	const DEFLATED = 8;
-	// This folder's URL, read while the script runs. A Node context has none,
-	// and neither has a script the macOS and Linux hosts inline (its src is
-	// empty): there the host loads the corpora (LAYOUT_ANALYSIS_HOST.loadCorpus).
+	// This folder's URL, read while the script runs. A Node context has no
+	// document, and neither has a script the macOS and Linux hosts inline (its
+	// src is empty): there the host loads the corpora (LAYOUT_ANALYSIS_HOST.loadCorpus).
+	// `globalThis.document` rather than a `typeof` guard: a context without one
+	// simply reads undefined.
+	const page = globalThis.document;
 	const BASE =
-		typeof document !== 'undefined' && document.currentScript && document.currentScript.src
-			? new URL('.', document.currentScript.src).href
+		page && page.currentScript && page.currentScript.src
+			? new URL('.', page.currentScript.src).href
 			: null;
 	const loadedScripts = new Map();
 	// The Comparer's saved settings (weights, ideal finger load…), which the
@@ -193,26 +196,36 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 */
 	async function zipEntry(buffer, name) {
 		const view = new DataView(buffer);
-		let eocd = -1;
-		for (let i = buffer.byteLength - 22; i >= 0; i--) {
-			if (view.getUint32(i, true) === EOCD_SIGNATURE) {
-				eocd = i;
-				break;
-			}
-		}
-		if (eocd < 0) throw failure('file_unreadable');
-		const count = view.getUint16(eocd + 10, true);
-		let offset = view.getUint32(eocd + 16, true);
+		const last = buffer.byteLength - 22;
+		// The end of central directory record: the last 22 bytes, then its comment,
+		// which the scan walks back over, as every ZIP reader does.
+		const eocd = Array.from({ length: buffer.byteLength - 21 }, (_, index) => last - index).find(
+			(at) => view.getUint32(at, true) === EOCD_SIGNATURE
+		);
+		if (eocd === undefined) throw failure('file_unreadable');
+		// The central directory as its own view: the offset and size it records
+		// bound every read, so an archive that lies cannot walk the file's other
+		// bytes. Its entries (not its recorded count) are walked, entry by entry.
+		const directory = new DataView(
+			buffer,
+			view.getUint32(eocd + 16, true),
+			view.getUint32(eocd + 12, true)
+		);
 		const decoder = new TextDecoder();
-		for (let i = 0; i < count; i++) {
-			if (view.getUint32(offset, true) !== CENTRAL_SIGNATURE) throw failure('file_unreadable');
-			const method = view.getUint16(offset + 10, true);
-			const size = view.getUint32(offset + 20, true);
-			const nameLength = view.getUint16(offset + 28, true);
-			const extraLength = view.getUint16(offset + 30, true);
-			const commentLength = view.getUint16(offset + 32, true);
-			const local = view.getUint32(offset + 42, true);
-			const entryName = decoder.decode(new Uint8Array(buffer, offset + 46, nameLength));
+		let offset = 0;
+		while (offset < directory.byteLength) {
+			if (directory.getUint32(offset, true) !== CENTRAL_SIGNATURE) throw failure('file_unreadable');
+			const method = directory.getUint16(offset + 10, true);
+			// The compressed size: the bytes the entry holds in the archive (its
+			// uncompressed size, which the reader does not need, is at +20).
+			const size = directory.getUint32(offset + 24, true);
+			const nameLength = directory.getUint16(offset + 28, true);
+			const extraLength = directory.getUint16(offset + 30, true);
+			const commentLength = directory.getUint16(offset + 32, true);
+			const local = directory.getUint32(offset + 42, true);
+			const entryName = decoder.decode(
+				new Uint8Array(buffer, directory.byteOffset + offset + 46, nameLength)
+			);
 			if (entryName === name) {
 				if (view.getUint32(local, true) !== LOCAL_SIGNATURE) throw failure('file_unreadable');
 				const start =
@@ -254,7 +267,9 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 * @throws {Error} With code file_unsupported, file_unreadable, pdf_encrypted or pdf_no_text.
 	 */
 	async function readText(file) {
-		const extension = (file.name.split('.').pop() || '').toLowerCase();
+		const dot = file.name.lastIndexOf('.');
+		if (dot < 0) throw failure('file_unsupported');
+		const extension = file.name.slice(dot + 1).toLowerCase();
 		if (TEXT_EXTENSIONS.includes(extension)) return file.text();
 		if (HTML_EXTENSIONS.includes(extension)) {
 			const doc = new DOMParser().parseFromString(await file.text(), 'text/html');
@@ -334,10 +349,15 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 */
 	async function builtinText(corpus) {
 		if (!corpus.text) throw failure('corpus_has_no_text');
-		if (!BASE || typeof fetch !== 'function') throw failure('corpus_text_unavailable');
+		// A page with no URL to read the text from, or no fetch at all, refuses it:
+		// the read below refuses both the same way.
+		if (!BASE) throw failure('corpus_text_unavailable');
+		// The URL is built before the read, so a base the page does not have is
+		// the page's refusal, not a failed fetch.
+		const url = new URL(SITE_ROOT + corpus.text.path, BASE).href;
 		let response;
 		try {
-			response = await fetch(new URL(SITE_ROOT + corpus.text.path, BASE).href);
+			response = await fetch(url);
 		} catch {
 			throw failure('corpus_text_unavailable');
 		}
@@ -438,14 +458,15 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 * @returns {object|null} The layout, or null when none waits.
 	 */
 	function takeHandoff() {
-		let text = null;
+		let text;
 		try {
 			text = window.sessionStorage.getItem(HANDOFF_KEY);
 			window.sessionStorage.removeItem(HANDOFF_KEY);
 		} catch {
 			return null;
 		}
-		return text === null ? null : JSON.parse(text);
+		// JSON.parse(null) reads the "null" literal: an empty tab reads as none.
+		return JSON.parse(text);
 	}
 
 	/**
@@ -487,14 +508,15 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 * @returns {{action: string, format?: string}|null} The intent, or null.
 	 */
 	function takeEditorIntent() {
-		let text = null;
+		let text;
 		try {
 			text = window.sessionStorage.getItem(EDITOR_INTENT_KEY);
 			window.sessionStorage.removeItem(EDITOR_INTENT_KEY);
 		} catch {
 			return null;
 		}
-		return text === null ? null : checkedIntent(JSON.parse(text));
+		if (text === null) return null;
+		return checkedIntent(JSON.parse(text));
 	}
 
 	/**
@@ -502,14 +524,15 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 * @returns {object|null} The layout, or null when none waits.
 	 */
 	function takeEditorHandoff() {
-		let text = null;
+		let text;
 		try {
 			text = window.sessionStorage.getItem(EDITOR_HANDOFF_KEY);
 			window.sessionStorage.removeItem(EDITOR_HANDOFF_KEY);
 		} catch {
 			return null;
 		}
-		return text === null ? null : JSON.parse(text);
+		// JSON.parse(null) reads the "null" literal: an empty tab reads as none.
+		return JSON.parse(text);
 	}
 
 	/**

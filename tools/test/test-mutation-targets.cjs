@@ -75,6 +75,11 @@
  *    maps and glyph widths, the pen that follows the page's text operators and
  *    the text tidy, each stage on its own input, so a mutation is seen by a
  *    fixture rather than only through a whole document.
+ * 21. Corpus files: pins the picker's groups and entries, the extension and ZIP
+ *    reading that turns a picked file into text, the corpus scripts' loading
+ *    and the Studio's hand-offs, on a page fixture whose storages, events and
+ *    appended scripts are the browser's, so every refusal has its own observed
+ *    code.
  * ==============================================================================
  */
 
@@ -8524,7 +8529,1096 @@ suite('27/ PDF Text Reader', () => {
 // ====================================
 // ====================================
 
-suite('28/ Stryker Configuration', () => {
+suite('28/ Corpus Files (a picked file to text, and the Studio hand-offs)', () => {
+	const zlib = require('zlib');
+	const source = path.resolve(__dirname, '../..', sharedRel('ui/layout_analysis/corpus_files.js'));
+	const SITE = 'https://example.test/static/ergopti_plus/_shared/ui/layout_analysis/';
+
+	/** A document node, as the picker and the script loader build on it. */
+	const element = (tagName) => ({
+		tagName,
+		children: [],
+		dataset: {},
+		textContent: '',
+		value: '',
+		label: '',
+		disabled: false,
+		title: '',
+		append(child) {
+			this.children.push(child);
+			return child;
+		},
+		replaceChildren(...nodes) {
+			this.children = nodes;
+		}
+	});
+
+	/** The bytes of a ZIP archive, as a .docx or .odt ships them, with its comment. */
+	const zip_archive = (entries, archive_comment = '') => {
+		const locals = [];
+		const centrals = [];
+		let offset = 0;
+		for (const entry of entries) {
+			const name = Buffer.from(entry.name, 'utf8');
+			const extra = entry.extra || Buffer.alloc(0);
+			const comment = entry.comment || Buffer.alloc(0);
+			const raw = Buffer.from(entry.data);
+			const body = entry.method === 8 ? zlib.deflateRawSync(raw) : raw;
+			const local = Buffer.alloc(30);
+			local.writeUInt32LE(0x04034b50, 0);
+			local.writeUInt16LE(20, 4);
+			local.writeUInt16LE(entry.method, 8);
+			local.writeUInt32LE(body.length, 18);
+			local.writeUInt32LE(raw.length, 22);
+			local.writeUInt16LE(name.length, 26);
+			local.writeUInt16LE(extra.length, 28);
+			const central = Buffer.alloc(46);
+			central.writeUInt32LE(0x02014b50, 0);
+			central.writeUInt16LE(20, 6);
+			central.writeUInt16LE(entry.method, 10);
+			central.writeUInt32LE(raw.length, 20);
+			central.writeUInt32LE(body.length, 24);
+			central.writeUInt16LE(name.length, 28);
+			central.writeUInt16LE(extra.length, 30);
+			central.writeUInt16LE(comment.length, 32);
+			central.writeUInt32LE(offset, 42);
+			locals.push(local, name, extra, body);
+			centrals.push(central, name, extra, comment);
+			offset += 30 + name.length + extra.length + body.length;
+		}
+		const directory = Buffer.concat(centrals);
+		const comment = Buffer.from(archive_comment, 'utf8');
+		const eocd = Buffer.alloc(22);
+		eocd.writeUInt32LE(0x06054b50, 0);
+		eocd.writeUInt16LE(entries.length, 8);
+		eocd.writeUInt16LE(entries.length, 10);
+		eocd.writeUInt32LE(directory.length, 12);
+		eocd.writeUInt32LE(offset, 16);
+		eocd.writeUInt16LE(comment.length, 20);
+		return Buffer.concat([...locals, directory, eocd, comment]);
+	};
+
+	/** The bytes of a buffer as the File's arrayBuffer() answers them. */
+	const array_buffer = (buffer) =>
+		buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+
+	/** A picked file. */
+	const file_of = (name, options = {}) => ({
+		name,
+		text: async () => options.text,
+		arrayBuffer: async () => options.bytes
+	});
+
+	/** The tree of an XML part, as the page's DOMParser builds it; null when malformed. */
+	const xml_root = (xml) => {
+		class Node {
+			constructor(localName) {
+				this.localName = localName;
+				this.children = [];
+				this.text = '';
+			}
+			get textContent() {
+				return this.text + this.children.map((child) => child.textContent).join('');
+			}
+		}
+		const root = new Node('#document');
+		const stack = [root];
+		const tag = /<\/?([\w:.-]+)[^>]*?(\/?)>/g;
+		let last = 0;
+		let match;
+		while ((match = tag.exec(xml))) {
+			stack[stack.length - 1].text += xml.slice(last, match.index);
+			if (match[0][1] === '/') {
+				if (stack.length === 1) return null;
+				stack.pop();
+			} else {
+				const node = new Node(match[1].split(':').pop());
+				stack[stack.length - 1].children.push(node);
+				if (!match[2]) stack.push(node);
+			}
+			last = tag.lastIndex;
+		}
+		stack[stack.length - 1].text += xml.slice(last);
+		return stack.length === 1 ? root : null;
+	};
+
+	/** The browser's DOMParser over the shapes the page reads. */
+	const dom_parser = (html) =>
+		class {
+			parseFromString(text, type) {
+				if (type === 'text/html') return { body: html(text) };
+				// Only the XML type reads a tree; anything else gives a document the
+				// page cannot walk.
+				if (type !== 'application/xml') return { getElementsByTagName: () => [] };
+				const root = xml_root(text);
+				return {
+					getElementsByTagName: (name) => (name === 'parsererror' && root === null ? [{}] : []),
+					documentElement: root
+				};
+			}
+		};
+
+	/** A value of the page's realm as this one, so deep equal compares by value. */
+	const same = (value) => JSON.parse(JSON.stringify(value));
+
+	/** Awaits a promise a wrong script may never settle, so the test fails loudly. */
+	const within = async (promise, label) => {
+		let timer;
+		const guard = new Promise((resolve, reject) => {
+			timer = setTimeout(() => reject(new Error(`${label} never settles`)), 2000);
+		});
+		try {
+			return await Promise.race([promise, guard]);
+		} finally {
+			clearTimeout(timer);
+		}
+	};
+
+	/** A page: its document, its storages, its listeners and the scripts it appends. */
+	const make_page = (options = {}) => {
+		const listeners = [];
+		const scripts = [];
+		const appended = [];
+		const store = (refuses) => {
+			const map = new Map();
+			const denied = () => {
+				if (refuses) throw new Error('denied');
+			};
+			return {
+				map,
+				getItem(key) {
+					denied();
+					return map.has(key) ? map.get(key) : null;
+				},
+				setItem(key, value) {
+					denied();
+					map.set(key, String(value));
+				},
+				removeItem(key) {
+					denied();
+					map.delete(key);
+				}
+			};
+		};
+		const head = element('head');
+		head.append = (child) => {
+			appended.push(child);
+			return child;
+		};
+		const document = {
+			head,
+			createElement(name) {
+				const node = element(name);
+				if (name === 'script') scripts.push(node);
+				return node;
+			}
+		};
+		if (options.base !== false)
+			document.currentScript = options.currentScript || { src: `${SITE}corpus_files.js` };
+		return {
+			document,
+			localStorage: store(options.localStorage === 'refuses'),
+			sessionStorage: store(options.sessionStorage === 'refuses'),
+			addEventListener(name, callback) {
+				listeners.push({ name, callback });
+			},
+			dispatchEvent(event) {
+				for (const listener of listeners)
+					if (listener.name === event.type) listener.callback(event);
+				return true;
+			},
+			appended,
+			scripts
+		};
+	};
+
+	/** Loads the script as a page does. */
+	const load = (options = {}) => {
+		const page = make_page(options);
+		const warnings = [];
+		const events = [];
+		const sandbox = {
+			console: {
+				warn(message) {
+					warnings.push(message);
+				}
+			},
+			process,
+			Blob,
+			Response,
+			DecompressionStream,
+			TextDecoder,
+			URL,
+			Intl,
+			CustomEvent: class {
+				constructor(type, init) {
+					this.type = type;
+					this.detail = init ? init.detail : undefined;
+				}
+			},
+			localStorage: page.localStorage,
+			sessionStorage: page.sessionStorage,
+			addEventListener: page.addEventListener,
+			dispatchEvent(event) {
+				events.push(event);
+				return page.dispatchEvent(event);
+			},
+			...(options.globals || {})
+		};
+		if (options.no_document !== true) sandbox.document = page.document;
+		sandbox.window = sandbox;
+		vm.createContext(sandbox);
+		vm.runInContext(source_text(source), sandbox, { filename: source });
+		return { api: sandbox.LAYOUT_ANALYSIS_FILES, page, sandbox, warnings, events };
+	};
+
+	/** The code of a rejection, or its message when it carries none. */
+	const rejected = async (promise) => {
+		try {
+			await promise;
+		} catch (error) {
+			return error.code || error.message;
+		}
+		return 'resolved';
+	};
+
+	/** The page's translator, whose keys are their own words here. */
+	const t = (key, params) =>
+		params
+			? `${key}(${Object.entries(params)
+					.map(([name, value]) => `${name}=${value}`)
+					.join(',')})`
+			: key;
+
+	/** The picker's groups, as the page holds them. */
+	/** A group entry's wording, as the page composes it from the kind. */
+	const entry = (title, kind) => `layout_analysis.corpus.entry(title=${title},kind=${kind})`;
+
+	/** The picker's groups, as the page holds them. */
+	const groups_of = (select) =>
+		select.children.map((group) => ({
+			label: group.label,
+			options: group.children.map((node) => ({
+				value: node.value,
+				text: node.textContent,
+				disabled: node.disabled,
+				title: node.title,
+				language: node.dataset.language,
+				kind: node.dataset.kind
+			}))
+		}));
+
+	test('names the stored settings, the debounce and the three text modes', () => {
+		const { api } = load();
+		assert.equal(api.SETTINGS_KEY, 'ergopti.layout_analysis.v1');
+		assert.equal(api.TEXT_DEBOUNCE_MS, 400);
+		assert.deepEqual(same(api.TEXT_MODES), { typed: 'typed', final: 'final', mixed: 'mixed' });
+	});
+
+	test('lists every extension the pickers accept, in the order it reads them', () => {
+		const { api } = load();
+		assert.deepEqual(same(api.FILE_EXTENSIONS), [
+			'txt',
+			'md',
+			'csv',
+			'tsv',
+			'json',
+			'tex',
+			'html',
+			'htm',
+			'docx',
+			'odt',
+			'pdf'
+		]);
+		assert.equal(Object.isFrozen(api.FILE_EXTENSIONS), true);
+	});
+
+	test("names « Éditer »'s downloads in its export tool's order, and what it may do", () => {
+		const { api } = load();
+		assert.deepEqual(same(api.EDITOR_DOWNLOADS), [
+			'toml',
+			'macos_bundle',
+			'macos_iso',
+			'macos_ansi',
+			'xkb',
+			'klc',
+			'dll',
+			'kla',
+			'kalamine',
+			'dof',
+			'genkey',
+			'cmini',
+			'nav'
+		]);
+		assert.deepEqual(same(api.EDITOR_INTENT_ACTIONS), ['download', 'install', 'emulate']);
+		assert.equal(api.OPEN_COMPARER_MESSAGE, 'ergopti-studio:open-comparer');
+		assert.equal(api.OPEN_EDITOR_MESSAGE, 'ergopti-studio:open-editor');
+		assert.equal(api.OPEN_OPTIMIZER_MESSAGE, 'ergopti-studio:open-optimizer');
+	});
+
+	test('gives the final text in the final and mixed modes, the keys typed in the typed one', () => {
+		const { api } = load();
+		const tables = { chars: { a: 1 } };
+		const both = Object.assign({ final: { chars: { b: 2 } } }, tables);
+		assert.equal(api.plainTables(tables, 'typed'), tables, 'a one-text corpus gives itself');
+		assert.equal(api.plainTables(tables, 'final'), tables);
+		assert.equal(api.plainTables(tables, 'mixed'), tables);
+		assert.equal(api.plainTables(both, 'typed'), both, 'the typed mode keeps the top-level tables');
+		assert.equal(api.plainTables(both, 'final'), both.final);
+		assert.equal(api.plainTables(both, 'mixed'), both.final);
+		assert.throws(() => api.plainTables(tables, 'raw'), /layout_analysis: unknown text mode raw/);
+		assert.throws(() => api.plainTables(tables), /unknown text mode/);
+	});
+
+	test("fills the picker: the user's texts, then a group per language, code last", () => {
+		const { api } = load();
+		const select = element('select');
+		const builtins = [
+			{ id: 'fr_books', language: 'fr', kind: 'literature', title: 'Livres' },
+			{ id: 'fr_wiki', language: 'fr', kind: 'encyclopedia', title: 'Wikipédia' },
+			{
+				id: 'fr_words',
+				language: 'fr',
+				kind: 'words',
+				title: 'ignored',
+				title_key: 'layout_analysis.corpus.title.fr_words'
+			},
+			{ id: 'de_news', language: 'de', kind: 'news', title: 'Nachrichten' },
+			{ id: 'en_news', language: 'en', kind: 'news', title: 'News' },
+			{ id: 'js', language: 'code', kind: 'code', title_key: 'layout_analysis.corpus.title.js' }
+		];
+		api.fillCorpusPicker(select, {
+			mine: [
+				{ id: 'mine_1', label: 'Mon texte', title: 'a.txt' },
+				{ id: 'mine_2', label: 'Corpus en cours', disabled: true },
+				{ id: 'mine_3', label: 'Autre', disabled: false }
+			],
+			builtins,
+			value: 'fr_wiki',
+			t,
+			locale: 'fr'
+		});
+		assert.deepEqual(groups_of(select), [
+			{
+				label: 'layout_analysis.corpus.group_mine',
+				options: [
+					{
+						value: 'mine_1',
+						text: 'Mon texte',
+						disabled: false,
+						title: 'a.txt',
+						language: undefined,
+						kind: undefined
+					},
+					{
+						value: 'mine_2',
+						text: 'Corpus en cours',
+						disabled: true,
+						title: '',
+						language: undefined,
+						kind: undefined
+					},
+					{
+						value: 'mine_3',
+						text: 'Autre',
+						disabled: false,
+						title: '',
+						language: undefined,
+						kind: undefined
+					}
+				]
+			},
+			{
+				label: 'Français',
+				options: [
+					{
+						value: 'fr_books',
+						text: entry('Livres', 'layout_analysis.corpus.kind.literature'),
+						disabled: false,
+						title: '',
+						language: 'fr',
+						kind: 'literature'
+					},
+					{
+						value: 'fr_wiki',
+						text: entry('Wikipédia', 'layout_analysis.corpus.kind.encyclopedia'),
+						disabled: false,
+						title: '',
+						language: 'fr',
+						kind: 'encyclopedia'
+					},
+					{
+						value: 'fr_words',
+						text: entry(
+							'layout_analysis.corpus.title.fr_words',
+							'layout_analysis.corpus.kind.words'
+						),
+						disabled: false,
+						title: '',
+						language: 'fr',
+						kind: 'words'
+					}
+				]
+			},
+			{
+				label: 'Allemand',
+				options: [
+					{
+						value: 'de_news',
+						text: entry('Nachrichten', 'layout_analysis.corpus.kind.news'),
+						disabled: false,
+						title: '',
+						language: 'de',
+						kind: 'news'
+					}
+				]
+			},
+			{
+				label: 'Anglais',
+				options: [
+					{
+						value: 'en_news',
+						text: entry('News', 'layout_analysis.corpus.kind.news'),
+						disabled: false,
+						title: '',
+						language: 'en',
+						kind: 'news'
+					}
+				]
+			},
+			{
+				label: 'layout_analysis.corpus.kind.code',
+				options: [
+					{
+						value: 'js',
+						text: 'layout_analysis.corpus.title.js',
+						disabled: false,
+						title: '',
+						language: 'code',
+						kind: 'code'
+					}
+				]
+			}
+		]);
+		assert.equal(select.value, 'fr_wiki');
+	});
+
+	test('orders the picker by count, then by name, and each group by its kind', () => {
+		const { api } = load();
+		const select = element('select');
+		const builtins = [
+			{ id: 'en_news', language: 'en', kind: 'news', title: 'News' },
+			{ id: 'de_books', language: 'de', kind: 'literature', title: 'Bücher' },
+			{ id: 'de_sentences', language: 'de', kind: 'sentences', title: 'Sätze' },
+			{ id: 'de_news', language: 'de', kind: 'news', title: 'Nachrichten' },
+			{
+				id: 'fr_words',
+				language: 'fr',
+				kind: 'words',
+				title_key: 'layout_analysis.corpus.title.fr_words'
+			},
+			{ id: 'fr_books', language: 'fr', kind: 'literature', title: 'Livres' },
+			{ id: 'js', language: 'code', kind: 'code', title_key: 'layout_analysis.corpus.title.js' }
+		];
+		api.fillCorpusPicker(select, {
+			mine: [{ id: 'mine_1', label: 'Mon texte' }],
+			builtins,
+			value: 'js',
+			t,
+			locale: 'fr'
+		});
+		const shape = (picker) =>
+			picker.children.map((group) => ({
+				tag: group.tagName,
+				label: group.label,
+				options: group.children.map((node) => [
+					node.tagName,
+					node.value,
+					node.textContent,
+					node.dataset.language,
+					node.dataset.kind
+				])
+			}));
+		// The language with the most texts first (de 3, fr 2, en 1), code last; a
+		// group's entries in CORPUS_KINDS order, not the file's.
+		assert.deepEqual(same(shape(select)), [
+			{
+				tag: 'optgroup',
+				label: 'layout_analysis.corpus.group_mine',
+				// An entry of the user's names no language and no kind (null: the
+				// comparison reads the page's values as JSON).
+				options: [['option', 'mine_1', 'Mon texte', null, null]]
+			},
+			{
+				tag: 'optgroup',
+				label: 'Allemand',
+				options: [
+					[
+						'option',
+						'de_books',
+						entry('Bücher', 'layout_analysis.corpus.kind.literature'),
+						'de',
+						'literature'
+					],
+					[
+						'option',
+						'de_news',
+						entry('Nachrichten', 'layout_analysis.corpus.kind.news'),
+						'de',
+						'news'
+					],
+					[
+						'option',
+						'de_sentences',
+						entry('Sätze', 'layout_analysis.corpus.kind.sentences'),
+						'de',
+						'sentences'
+					]
+				]
+			},
+			{
+				tag: 'optgroup',
+				label: 'Français',
+				options: [
+					[
+						'option',
+						'fr_books',
+						entry('Livres', 'layout_analysis.corpus.kind.literature'),
+						'fr',
+						'literature'
+					],
+					[
+						'option',
+						'fr_words',
+						entry('layout_analysis.corpus.title.fr_words', 'layout_analysis.corpus.kind.words'),
+						'fr',
+						'words'
+					]
+				]
+			},
+			{
+				tag: 'optgroup',
+				label: 'Anglais',
+				options: [
+					['option', 'en_news', entry('News', 'layout_analysis.corpus.kind.news'), 'en', 'news']
+				]
+			},
+			{
+				tag: 'optgroup',
+				label: 'layout_analysis.corpus.kind.code',
+				options: [['option', 'js', 'layout_analysis.corpus.title.js', 'code', 'code']]
+			}
+		]);
+		assert.equal(select.value, 'js');
+	});
+
+	test('fills the picker with no text of the user, and refuses an unknown kind', () => {
+		const { api } = load();
+		const select = element('select');
+		api.fillCorpusPicker(select, {
+			mine: [],
+			builtins: [{ id: 'fr_books', language: 'fr', kind: 'literature', title: 'Livres' }],
+			value: 'fr_books',
+			t,
+			locale: 'fr'
+		});
+		assert.deepEqual(
+			select.children.map((group) => group.label),
+			['Français']
+		);
+		assert.throws(
+			() =>
+				api.fillCorpusPicker(element('select'), {
+					mine: [],
+					builtins: [{ id: 'odd', language: 'fr', kind: 'poems', title: 'Poèmes' }],
+					value: 'odd',
+					t,
+					locale: 'fr'
+				}),
+			/layout_analysis: corpus odd has the unknown kind poems/
+		);
+	});
+
+	test('reads every text format as the file gives it, whatever the case', async () => {
+		const { api } = load();
+		for (const name of ['a.txt', 'b.md', 'c.csv', 'd.tsv', 'e.json', 'f.tex', 'g.TXT', 'h.Md'])
+			assert.equal(
+				await api.readText(file_of(name, { text: `Corps de ${name}` })),
+				`Corps de ${name}`
+			);
+	});
+
+	test("reads HTML's text without its markup, falling back to the body's text", async () => {
+		const bodies = {
+			plein: { innerText: 'Bonjour', textContent: 'Bonjour monde' },
+			innertext_vide: { innerText: '', textContent: 'Corps' },
+			sans_corps: null
+		};
+		const { api } = load({ globals: { DOMParser: dom_parser((text) => bodies[text]) } });
+		assert.equal(await api.readText(file_of('a.html', { text: 'plein' })), 'Bonjour');
+		assert.equal(await api.readText(file_of('a.HTM', { text: 'innertext_vide' })), 'Corps');
+		assert.equal(await api.readText(file_of('a.html', { text: 'sans_corps' })), '');
+	});
+
+	test('hands a PDF to the text reader, and refuses an unknown file', async () => {
+		const bytes = array_buffer(Buffer.from('%PDF-1.7'));
+		let seen = null;
+		const { api } = load({
+			globals: {
+				LAYOUT_ANALYSIS_PDF: {
+					read: async (given) => {
+						seen = given;
+						return 'Texte du PDF';
+					}
+				}
+			}
+		});
+		assert.equal(await api.readText(file_of('a.PDF', { bytes })), 'Texte du PDF');
+		assert.equal(seen, bytes);
+		assert.equal(await rejected(api.readText(file_of('a.zip'))), 'file_unsupported');
+		// A name without a dot has no extension, even when it names one.
+		assert.equal(await rejected(api.readText(file_of('sans_extension'))), 'file_unsupported');
+		assert.equal(await rejected(api.readText(file_of('txt'))), 'file_unsupported');
+		assert.equal(await rejected(api.readText(file_of(''))), 'file_unsupported');
+		// A hidden file keeps the extension the dot introduces.
+		assert.equal(await api.readText(file_of('.md', { text: 'Corps' })), 'Corps');
+	});
+
+	test("reads a .docx's paragraphs, one per line, from its XML part", async () => {
+		const document_xml =
+			'<w:document><w:body>' +
+			'<w:p><w:r><w:t>Premier</w:t></w:r><w:r><w:t> mot</w:t></w:r></w:p>' +
+			'<w:p><w:pPr/></w:p>' +
+			'<w:h><w:t>Un titre, pas un paragraphe</w:t></w:h>' +
+			'<w:sectPr/>' +
+			'</w:body></w:document>';
+		const archive = zip_archive([
+			{ name: 'word/document.xml', method: 8, data: Buffer.from(document_xml) },
+			{ name: 'word/styles.xml', method: 0, data: Buffer.from(`<x>${'z'.repeat(400)}</x>`) }
+		]);
+		const { api } = load({ globals: { DOMParser: dom_parser(() => null) } });
+		assert.equal(
+			await api.readText(file_of('a.docx', { bytes: array_buffer(archive) })),
+			'Premier mot\n'
+		);
+		assert.equal(
+			await api.readText(file_of('a.DOCX', { bytes: array_buffer(archive) })),
+			'Premier mot\n'
+		);
+	});
+
+	test("reads an .odt's paragraphs and headings from its content part", async () => {
+		const content_xml =
+			'<office:document-content><office:body>' +
+			'<text:h><text:span>Titre</text:span></text:h>' +
+			'<text:p>Paragraphe</text:p>' +
+			'<office:automatic-styles><text:p>un style</text:p></office:automatic-styles>' +
+			'</office:body></office:document-content>';
+		const archive = zip_archive([
+			{ name: 'content.xml', method: 8, data: Buffer.from(content_xml) },
+			{ name: 'styles.xml', method: 0, data: Buffer.from(`<x>${'z'.repeat(400)}</x>`) }
+		]);
+		const { api } = load({ globals: { DOMParser: dom_parser(() => null) } });
+		assert.equal(
+			await api.readText(file_of('a.odt', { bytes: array_buffer(archive) })),
+			'Titre\nParagraphe\nun style'
+		);
+	});
+
+	test("reads the entry after one whose extra field, comment and the archive's own comment come first", async () => {
+		const part = '<w:document><w:body><w:p><w:r><w:t>Corps</w:t></w:r></w:p></w:body></w:document>';
+		const archive = zip_archive(
+			[
+				{
+					name: 'word/styles.xml',
+					method: 0,
+					data: Buffer.from('<o/>'),
+					extra: Buffer.from([1, 2, 3, 4, 5, 6]),
+					comment: Buffer.from('un commentaire')
+				},
+				{ name: 'word/document.xml', method: 8, data: Buffer.from(part) }
+			],
+			'une archive commentée'
+		);
+		const { api } = load({ globals: { DOMParser: dom_parser(() => null) } });
+		assert.equal(await api.readText(file_of('a.docx', { bytes: array_buffer(archive) })), 'Corps');
+	});
+
+	test("skips an entry's extra field and comment to reach its data", async () => {
+		const part = '<w:document><w:body><w:p><w:r><w:t>Corps</w:t></w:r></w:p></w:body></w:document>';
+		const archive = zip_archive([
+			{
+				name: 'word/document.xml',
+				method: 0,
+				data: Buffer.from(part),
+				extra: Buffer.from([0, 1, 2, 3, 4, 5]),
+				comment: Buffer.from('un commentaire')
+			},
+			{ name: 'word/styles.xml', method: 0, data: Buffer.from('x'.repeat(400)) }
+		]);
+		const { api } = load({ globals: { DOMParser: dom_parser(() => null) } });
+		assert.equal(await api.readText(file_of('a.docx', { bytes: array_buffer(archive) })), 'Corps');
+	});
+
+	test('refuses an archive it cannot read, entry by entry', async () => {
+		const part = '<w:document><w:body><w:p><w:r><w:t>Corps</w:t></w:r></w:p></w:body></w:document>';
+		const archive = zip_archive([
+			{ name: 'word/document.xml', method: 8, data: Buffer.from(part) },
+			{ name: 'word/styles.xml', method: 0, data: Buffer.from('x'.repeat(400)) }
+		]);
+		const { api } = load({ globals: { DOMParser: dom_parser(() => null) } });
+		const read = (bytes) =>
+			rejected(api.readText(file_of('a.docx', { bytes: array_buffer(bytes) })));
+
+		assert.equal(await api.readText(file_of('a.docx', { bytes: array_buffer(archive) })), 'Corps');
+		// No end of central directory.
+		assert.equal(await read(Buffer.from('pas une archive')), 'file_unreadable');
+		// The central directory's signature is broken.
+		const broken_central = Buffer.from(archive);
+		const directory_at = broken_central.readUInt32LE(broken_central.length - 22 + 16);
+		broken_central.writeUInt32LE(0, directory_at);
+		assert.equal(await read(broken_central), 'file_unreadable');
+		// The local header's signature is broken.
+		const broken_local = Buffer.from(archive);
+		const local_at = broken_local.readUInt32LE(directory_at + 42);
+		broken_local.writeUInt32LE(0, local_at);
+		assert.equal(await read(broken_local), 'file_unreadable');
+		// The entry is not in the archive.
+		assert.equal(
+			await rejected(
+				api.readText(
+					file_of('a.docx', {
+						bytes: array_buffer(
+							zip_archive([{ name: 'word/styles.xml', method: 0, data: Buffer.from('x') }])
+						)
+					})
+				)
+			),
+			'file_unreadable'
+		);
+		// A compression method the page does not read.
+		assert.equal(
+			await read(zip_archive([{ name: 'word/document.xml', method: 12, data: Buffer.from(part) }])),
+			'file_unreadable'
+		);
+		// A deflated part on a page without a stream API.
+		const without_stream = load({
+			globals: { DOMParser: dom_parser(() => null), DecompressionStream: undefined }
+		});
+		assert.equal(
+			await rejected(
+				without_stream.api.readText(file_of('a.docx', { bytes: array_buffer(archive) }))
+			),
+			'file_unreadable'
+		);
+	});
+
+	test('refuses an office part that is not XML', async () => {
+		const archive = zip_archive([
+			{ name: 'word/document.xml', method: 0, data: Buffer.from('<w:document><w:body>') },
+			{ name: 'word/styles.xml', method: 0, data: Buffer.from('x'.repeat(400)) }
+		]);
+		const { api } = load({ globals: { DOMParser: dom_parser(() => null) } });
+		assert.equal(
+			await rejected(api.readText(file_of('a.docx', { bytes: array_buffer(archive) }))),
+			'file_unreadable'
+		);
+	});
+
+	test("resolves a sibling's URL beside this script, and has none on an inlined page", () => {
+		const with_base = load();
+		assert.equal(with_base.api.siblingUrl(''), SITE, 'the base is this folder');
+		assert.equal(with_base.api.siblingUrl('worker.js'), `${SITE}worker.js`);
+		assert.equal(
+			with_base.api.siblingUrl('../data/tables.json'),
+			new URL('../data/tables.json', `${SITE}corpus_files.js`).href
+		);
+		const inlined = load({ base: false });
+		assert.equal(inlined.api.siblingUrl('worker.js'), null);
+		const without_script = load({ currentScript: {} });
+		assert.equal(without_script.api.siblingUrl('worker.js'), null);
+		const without_document = load({ no_document: true });
+		assert.equal(without_document.api.siblingUrl('worker.js'), null);
+	});
+
+	test('loads a corpus script once, retries after a failure, and needs a URL', async () => {
+		const corpus = { id: 'en', script: 'corpora/en.js' };
+		const { api, page, sandbox } = load();
+		const pending = api.builtinTables(corpus);
+		assert.equal(page.scripts.length, 1);
+		assert.equal(page.scripts[0].src, `${SITE}corpora/en.js`);
+		assert.equal(page.scripts[0], page.appended[0]);
+		// A second ask while the first is loading shares it.
+		const second = api.builtinTables(corpus);
+		assert.equal(page.scripts.length, 1);
+		sandbox.LAYOUT_ANALYSIS_CORPORA = { en: { chars: { a: 1 } } };
+		page.scripts[0].onload();
+		const tables = await within(pending, 'the corpus script');
+		assert.deepEqual(same(tables), { chars: { a: 1 } });
+		assert.equal(await within(second, 'the shared corpus script'), tables);
+		// Loaded once: the tables are read again without a script.
+		assert.equal(await within(api.builtinTables(corpus), 'the loaded corpus'), tables);
+		assert.equal(page.scripts.length, 1);
+		// A failure is named by its URL, and a later ask retries.
+		const refused = api.builtinTables({ id: 'de', script: 'corpora/de.js' });
+		assert.equal(page.scripts.length, 2);
+		page.scripts[1].onerror();
+		await within(
+			assert.rejects(refused, new RegExp(`${SITE}corpora/de.js`)),
+			'the refused corpus script'
+		);
+		const retried = api.builtinTables({ id: 'de', script: 'corpora/de.js' });
+		assert.equal(page.scripts.length, 3);
+		page.scripts[2].onerror();
+		await within(assert.rejects(retried, /corpora\/de.js/), 'the retried corpus script');
+		// An inlined page has no URL to load from.
+		const inlined = load({ base: false });
+		await assert.rejects(
+			inlined.api.builtinTables(corpus),
+			/layout_analysis: corpus_files.js has no script URL/
+		);
+		assert.equal(inlined.page.scripts.length, 0);
+	});
+
+	test('loads a corpus through the host that inlines the page, and names a script that defines nothing', async () => {
+		const { api, page, sandbox } = load();
+		const asked = [];
+		sandbox.LAYOUT_ANALYSIS_HOST = {
+			loadCorpus: async (id) => {
+				asked.push(id);
+				sandbox.LAYOUT_ANALYSIS_CORPORA = { [id]: { chars: { b: 2 } } };
+			}
+		};
+		assert.deepEqual(
+			same(await within(api.builtinTables({ id: 'en', script: 'x.js' }), 'the host corpus')),
+			{ chars: { b: 2 } }
+		);
+		assert.deepEqual(asked, ['en']);
+		assert.equal(page.scripts.length, 0);
+		// The tables already loaded are read as they are, whoever loaded them.
+		assert.deepEqual(
+			same(await within(api.builtinTables({ id: 'en', script: 'x.js' }), 'the loaded corpus')),
+			{ chars: { b: 2 } }
+		);
+		assert.deepEqual(asked, ['en']);
+		// A script that defines no tables is refused, naming both.
+		delete sandbox.LAYOUT_ANALYSIS_HOST;
+		const pending = api.builtinTables({ id: 'es', script: 'corpora/es.js' });
+		page.scripts[0].onload();
+		await within(
+			assert.rejects(pending, /layout_analysis: corpora\/es.js defines no es/),
+			'a script that defines no tables'
+		);
+	});
+
+	test('reads a built-in corpus text for the shortcut typing, and refuses what it cannot serve', async () => {
+		const calls = [];
+		const fetched = [];
+		const { api } = load({
+			globals: {
+				fetch: async (url) => {
+					fetched.push(url);
+					if (String(url).includes('missing')) return { ok: false };
+					if (String(url).includes('throws')) throw new Error('offline');
+					return { ok: true, text: async () => 'Texte brut' };
+				},
+				LAYOUT_SHORTCUT_TYPING: {
+					sourceText: (text, options) => {
+						calls.push({ text, options });
+						return `lu ${text}`;
+					}
+				}
+			}
+		});
+		const corpus = { id: 'fr', text: { path: 'static/corpus/fr.txt', format: 'lines' } };
+		assert.equal(await api.builtinText(corpus), 'lu Texte brut');
+		assert.deepEqual(fetched, [
+			new URL('../../../../static/corpus/fr.txt', `${SITE}corpus_files.js`).href
+		]);
+		assert.deepEqual(same(calls), [
+			{
+				text: 'Texte brut',
+				options: { id: 'fr', path: 'static/corpus/fr.txt', format: 'lines' }
+			}
+		]);
+		assert.equal(await rejected(api.builtinText({ id: 'words' })), 'corpus_has_no_text');
+		assert.equal(
+			await rejected(api.builtinText({ id: 'x', text: { path: 'missing.txt' } })),
+			'corpus_text_unavailable'
+		);
+		assert.equal(
+			await rejected(api.builtinText({ id: 'y', text: { path: 'throws.txt' } })),
+			'corpus_text_unavailable'
+		);
+		// A page that inlines the script never fetches: it has no URL to read from.
+		let inlined_fetches = 0;
+		const inlined = load({
+			base: false,
+			globals: {
+				fetch: async () => {
+					inlined_fetches++;
+					return { ok: true, text: async () => 'lu' };
+				}
+			}
+		});
+		assert.equal(
+			await rejected(inlined.api.builtinText({ id: 'z', text: { path: 'z.txt' } })),
+			'corpus_text_unavailable'
+		);
+		assert.equal(inlined_fetches, 0);
+		const without_fetch = load({ globals: { fetch: undefined } });
+		assert.equal(
+			await rejected(without_fetch.api.builtinText({ id: 'z', text: { path: 'z.txt' } })),
+			'corpus_text_unavailable'
+		);
+	});
+
+	test('keeps the keyboard format of the Studio, and gives none when storage refuses', () => {
+		const { api, page } = load();
+		assert.equal(api.savedFormat(), null);
+		api.saveFormat('tkl');
+		assert.equal(page.localStorage.map.get('ergopti.studio.keyboard_format.v1'), 'tkl');
+		assert.equal(api.savedFormat(), 'tkl');
+		const refused = load({ localStorage: 'refuses' });
+		assert.equal(refused.api.savedFormat(), null);
+		assert.equal(refused.api.saveFormat('ansi'), undefined);
+	});
+
+	test('hands a layout to the Comparer of this tab, once', () => {
+		const { api, page } = load();
+		assert.equal(api.takeHandoff(), null);
+		api.handOff({ id: 'l1', levels: [] });
+		assert.equal(
+			page.sessionStorage.map.get('ergopti.studio.compare_handoff.v1'),
+			'{"id":"l1","levels":[]}'
+		);
+		assert.deepEqual(same(api.takeHandoff()), { id: 'l1', levels: [] });
+		assert.equal(api.takeHandoff(), null, 'a hand-off is taken once');
+		const refused = load({ sessionStorage: 'refuses' });
+		assert.throws(
+			() => refused.api.handOff({ id: 'l1' }),
+			(error) => {
+				assert.equal(error.code, 'studio_handoff_failed');
+				assert.equal(error.message, 'studio_handoff_failed');
+				return true;
+			}
+		);
+		assert.equal(refused.api.takeHandoff(), null);
+	});
+
+	test('hands a layout to « Éditer » with what it must do, and takes both once', () => {
+		const { api, page } = load();
+		assert.equal(api.takeEditorHandoff(), null);
+		assert.equal(api.takeEditorIntent(), null);
+		api.handOffToEditor({ id: 'l2' });
+		assert.equal(page.sessionStorage.map.get('ergopti.studio.editor_handoff.v1'), '{"id":"l2"}');
+		assert.equal(page.sessionStorage.map.has('ergopti.studio.editor_intent.v1'), false);
+		assert.equal(api.takeEditorIntent(), null);
+		assert.deepEqual(same(api.takeEditorHandoff()), { id: 'l2' });
+		assert.equal(api.takeEditorHandoff(), null);
+		// An intent is stored beside the layout, and removed by the next plain hand-off.
+		api.handOffToEditor({ id: 'l3' }, { action: 'download', format: 'toml' });
+		assert.equal(
+			page.sessionStorage.map.get('ergopti.studio.editor_intent.v1'),
+			'{"action":"download","format":"toml"}'
+		);
+		assert.deepEqual(same(api.takeEditorIntent()), { action: 'download', format: 'toml' });
+		assert.equal(api.takeEditorIntent(), null);
+		api.handOffToEditor({ id: 'l4' }, { action: 'install' });
+		assert.deepEqual(same(api.takeEditorIntent()), { action: 'install' });
+		api.handOffToEditor({ id: 'l5' }, { action: 'emulate' });
+		assert.deepEqual(same(api.takeEditorIntent()), { action: 'emulate' });
+		api.handOffToEditor({ id: 'l6' }, { action: 'install' });
+		api.handOffToEditor({ id: 'l7' });
+		assert.equal(page.sessionStorage.map.has('ergopti.studio.editor_intent.v1'), false);
+		assert.deepEqual(same(api.takeEditorHandoff()), { id: 'l7' });
+		// An intent the page does not know is refused before anything is stored.
+		assert.throws(
+			() => api.handOffToEditor({ id: 'l8' }, { action: 'fly' }),
+			/no editor action fly/
+		);
+		assert.throws(
+			() => api.handOffToEditor({ id: 'l8' }, { action: 'download', format: 'svg' }),
+			/no editor download svg/
+		);
+		assert.throws(
+			() => api.handOffToEditor({ id: 'l8' }, { action: 'download' }),
+			/no editor download undefined/
+		);
+		assert.throws(() => api.handOffToEditor({ id: 'l8' }, null), /no editor action null/);
+		assert.equal(page.sessionStorage.map.has('ergopti.studio.editor_handoff.v1'), false);
+		assert.equal(page.sessionStorage.map.has('ergopti.studio.editor_intent.v1'), false);
+		assert.equal(api.checkedIntent({ action: 'emulate' }).action, 'emulate');
+		// Only a download names a format, checked against the export tool's list.
+		assert.equal(api.checkedIntent({ action: 'install', format: 'svg' }).format, 'svg');
+		const refused = load({ sessionStorage: 'refuses' });
+		assert.throws(() => refused.api.handOffToEditor({ id: 'l9' }), /studio_handoff_failed/);
+		assert.equal(refused.api.takeEditorHandoff(), null);
+		assert.equal(refused.api.takeEditorIntent(), null);
+	});
+
+	test('hands a layout id to the optimizer of this tab, once', () => {
+		const { api, page } = load();
+		assert.equal(api.takeOptimizerHandoff(), null);
+		assert.throws(() => api.handOffToOptimizer(''), /needs a layout id/);
+		assert.throws(() => api.handOffToOptimizer(7), /needs a layout id/);
+		api.handOffToOptimizer('editor_2');
+		assert.equal(page.sessionStorage.map.get('ergopti.studio.optimizer_handoff.v1'), 'editor_2');
+		assert.equal(api.takeOptimizerHandoff(), 'editor_2');
+		assert.equal(api.takeOptimizerHandoff(), null);
+		const refused = load({ sessionStorage: 'refuses' });
+		assert.throws(() => refused.api.handOffToOptimizer('editor_3'), /studio_handoff_failed/);
+		assert.equal(refused.api.takeOptimizerHandoff(), null);
+	});
+
+	test("publishes « Éditer »'s open layouts, and warns when storage refuses them", () => {
+		const { api, page, events, warnings } = load();
+		const layouts = [{ id: 'editor_1', name: 'Mine' }];
+		api.publishEditorLayouts(layouts);
+		assert.equal(
+			page.localStorage.map.get('ergopti.studio.editor_layouts.v1'),
+			'[{"id":"editor_1","name":"Mine"}]'
+		);
+		assert.equal(events.length, 1);
+		assert.equal(events[0].type, 'ergopti-studio:editor-layouts');
+		assert.equal(events[0].detail, layouts);
+		assert.deepEqual(warnings, []);
+		const refused = load({ localStorage: 'refuses' });
+		refused.api.publishEditorLayouts(layouts);
+		assert.deepEqual(refused.warnings, [
+			"layout studio: the editor's layouts are not stored (Error)"
+		]);
+		assert.equal(refused.events[0].detail, layouts);
+	});
+
+	test("follows « Éditer »'s open layouts: the stored list now, then every change", () => {
+		const { api, page } = load();
+		const seen = [];
+		api.onEditorLayouts((layouts) => seen.push(layouts));
+		assert.deepEqual(same(seen), [[]]);
+		api.publishEditorLayouts([{ id: 'editor_1' }]);
+		assert.deepEqual(same(seen), [[], [{ id: 'editor_1' }]]);
+		// Another frame's write comes through the storage event, its own key only.
+		page.localStorage.map.set('ergopti.studio.editor_layouts.v1', '[{"id":"editor_2"}]');
+		page.dispatchEvent({ type: 'storage', key: 'another.key' });
+		assert.equal(seen.length, 2);
+		page.dispatchEvent({ type: 'storage', key: 'ergopti.studio.editor_layouts.v1' });
+		assert.deepEqual(same(seen[2]), [{ id: 'editor_2' }]);
+		page.localStorage.map.delete('ergopti.studio.editor_layouts.v1');
+		page.dispatchEvent({ type: 'storage', key: 'ergopti.studio.editor_layouts.v1' });
+		assert.deepEqual(same(seen[3]), []);
+		// A stored list the page cannot parse reads as none.
+		page.localStorage.map.set('ergopti.studio.editor_layouts.v1', 'pas du json');
+		page.dispatchEvent({ type: 'storage', key: 'ergopti.studio.editor_layouts.v1' });
+		assert.deepEqual(same(seen[4]), []);
+		const refused = load({ localStorage: 'refuses' });
+		const refused_seen = [];
+		refused.api.onEditorLayouts((layouts) => refused_seen.push(layouts));
+		assert.deepEqual(same(refused_seen), [[]]);
+	});
+});
+
+suite('29/ Stryker Configuration', () => {
 	const root = path.resolve(__dirname, '../..');
 	const config = load_config('stryker.config.mjs');
 	// Every target, in the order the config lists them: adding or dropping one is a
@@ -8547,7 +9641,8 @@ suite('28/ Stryker Configuration', () => {
 		'static/ergopti_plus/_shared/core/ui/data/tooltip/lifecycle.js',
 		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js',
 		'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
-		'static/ergopti_plus/_shared/ui/layout_analysis/pdf_text.js'
+		'static/ergopti_plus/_shared/ui/layout_analysis/pdf_text.js',
+		'static/ergopti_plus/_shared/ui/layout_analysis/corpus_files.js'
 	];
 
 	test('runs this harness as its only test command', () => {

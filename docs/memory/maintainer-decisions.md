@@ -3507,3 +3507,8 @@ Answers to the decisions the agents had taken and left « to review »; each sta
 - **The PDF text reader is a mutation target at 100 %**: the module reads a PDF in one named stage per rule
   (lexer, value parser, CMap, glyph widths, resources, pen, text formatting), each published on the returned
   object, so the harness reaches every mutant; that shape keeps the target in `npm run test:mutation`.
+- **The corpus file reader is a mutation target at 100 %**: the harness drives it from a page fixture (document,
+  storages, events, appended scripts, a DOMParser stub and a real ZIP built with zlib), so each refusal keeps its
+  own code and the picker's groups are read value by value. Reading an office entry slices its **compressed** size
+  and walks the central directory through its own view: no `.docx` or `.odt` loaded before, and a lying archive
+  cannot walk the rest of the file.
