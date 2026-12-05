@@ -255,3 +255,25 @@ layout serial, lease token and epoch it was validated against. The Lua loop is
 not the cost (1-2 ms for the layout actions under the stub harness): the field
 phase lines `karabiner.layout_actions.keyboard_form` and `.key_codes` name the
 native half to reduce instead.
+
+## Adding the PDF text reader to the Stryker targets before restructuring it
+
+Do not add `_shared/ui/layout_analysis/pdf_text.js` to `stryker.config.mjs`
+while its thresholds are the global 100: CI runs `npm run test:mutation`, so a
+target that cannot reach 100 turns the pipeline red. A harness driving the
+reader on synthetic PDF files (objects and object streams, ToUnicode maps and
+glyph widths, the `Tj`/`TJ`/`Td`/`TD`/`T*`/`Tm`/`'`/`"` operators, the pen's
+line and word gaps, Form XObjects, and the three refusals) covered 1049
+mutants to 80.65 %: 793 killed, 53 timed out, 203 survived. The rest is not a
+fixture gap alone. These survivors are provably equivalent as written: `let
+moved = false` (its `true` mutant never reads differently because the first
+`show` always takes the branch), `leading = -number(1)` (leading is only ever
+read as a baseline delta, so its sign cannot reach the text), the empty
+`items`/`dicts`/`operands` arrays that are only pushed into, the
+`'Stryker was here'` prefixes a tokenizer skips as bare words, `end < 0` in the
+object scan (an `endobj` is never found at offset 0), and `i <= bytes.length`
+in `binary` (one extra empty chunk). Restructure first — split the tokenizer
+out of `contentText`, drop the guards no input can reach, hold the pen in a
+state object whose every field is read — then re-measure. The harness itself
+was not kept: it costs 196 ms per run instead of 130 ms, about 66 ms for every
+mutant of the other targets.
