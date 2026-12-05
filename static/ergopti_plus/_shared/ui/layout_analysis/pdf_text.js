@@ -98,15 +98,14 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 	// ======= Lexer ========
 	// ======================
 
+	/** Whether a character is an octal digit. */
+	const isOctal = (c) => c >= '0' && c <= '7';
+
 	/** Whether a character separates two tokens in the PDF's syntax. */
 	const isWhite = (c) => WHITE.includes(c);
 
 	/** Whether a character ends a keyword or a name in the PDF's syntax. */
 	const isDelimiter = (c) => DELIMITERS.includes(c);
-
-	/** Whether a token is the keyword `value`. */
-	const isKeyword = (token, value) =>
-		token !== undefined && token.type === 'keyword' && token.value === value;
 
 	/**
 	 * Whether a keyword is a PDF number: one or more digits, one optional
@@ -162,13 +161,9 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 				if (next in escapes) {
 					bytes.push(escapes[next]);
 					i += 2;
-				} else if (next >= '0' && next <= '7') {
+				} else if (isOctal(next)) {
 					let octal = '';
-					while (
-						octal.length < 3 &&
-						text[i + 1 + octal.length] >= '0' &&
-						text[i + 1 + octal.length] <= '7'
-					)
+					while (octal.length < 3 && isOctal(text[i + 1 + octal.length]))
 						octal += text[i + 1 + octal.length];
 					bytes.push(parseInt(octal, 8) & 0xff);
 					i += 1 + octal.length;
@@ -200,39 +195,39 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			if (isWhite(c)) {
 				at++;
 			} else if (c === '%') {
-				while (at < text.length && text[at] !== '\n' && text[at] !== '\r') at++;
+				while (text[at] !== undefined && text[at] !== '\n' && text[at] !== '\r') at++;
 			} else if (c === '(') {
 				const read = literal(text, at + 1);
-				tokens.push({ type: 'string', bytes: read.bytes, at, end: read.end });
+				tokens.push({ type: 'string', bytes: read.bytes });
 				at = read.end;
 			} else if (c === '<' && text[at + 1] === '<') {
-				tokens.push({ type: 'dict', open: true, at, end: at + 2 });
+				tokens.push({ type: 'dict', open: true });
 				at += 2;
 			} else if (c === '<') {
 				const close = text.indexOf('>', at);
 				const end = close === -1 ? text.length : close;
-				tokens.push({ type: 'string', bytes: hexBytes(text.slice(at + 1, end)), at, end: end + 1 });
+				tokens.push({ type: 'string', bytes: hexBytes(text.slice(at + 1, end)) });
 				at = end + 1;
 			} else if (c === '>' && text[at + 1] === '>') {
-				tokens.push({ type: 'dict', open: false, at, end: at + 2 });
+				tokens.push({ type: 'dict', open: false });
 				at += 2;
 			} else if (c === '[' || c === ']') {
-				tokens.push({ type: 'array', open: c === '[', at, end: at + 1 });
+				tokens.push({ type: 'array', open: c === '[' });
 				at++;
 			} else if (c === '/') {
 				let end = at + 1;
-				while (end < text.length && !isWhite(text[end]) && !isDelimiter(text[end])) end++;
-				tokens.push({ type: 'name', value: text.slice(at + 1, end), at, end });
+				while (text[end] !== undefined && !isWhite(text[end]) && !isDelimiter(text[end])) end++;
+				tokens.push({ type: 'name', value: text.slice(at + 1, end) });
 				at = end;
 			} else if (isDelimiter(c)) {
 				// A lone « > », a brace or an unbalanced paren: nothing to read.
 				at++;
 			} else {
 				let end = at;
-				while (end < text.length && !isWhite(text[end]) && !isDelimiter(text[end])) end++;
+				while (text[end] !== undefined && !isWhite(text[end]) && !isDelimiter(text[end])) end++;
 				const word = text.slice(at, end);
-				if (isNumberText(word)) tokens.push({ type: 'number', value: Number(word), at, end });
-				else tokens.push({ type: 'keyword', value: word, at, end });
+				if (isNumberText(word)) tokens.push({ type: 'number', value: Number(word) });
+				else tokens.push({ type: 'keyword', value: word });
 				at = end;
 			}
 		}
@@ -244,13 +239,14 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 	// ======================
 
 	/**
-	 * The object a reference names, or undefined.
+	 * The object a reference names. Only a reference names one, and no object is
+	 * stored under an undefined id, so a value that is not a reference names
+	 * nothing.
 	 * @param {object} value
 	 * @param {Map<number, object>} all
 	 * @returns {object|undefined}
 	 */
-	const resolve = (value, all) =>
-		value && value.ref !== undefined ? all.get(value.ref) : undefined;
+	const resolve = (value, all) => (value ? all.get(value.ref) : undefined);
 
 	/** A value's number, or NaN when it is not a number. */
 	const numberOf = (value) => (value && value.number !== undefined ? value.number : NaN);
@@ -297,14 +293,16 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			}
 			return { value: { array }, next: k + 1 };
 		}
-		if (token.type === 'dict' && token.open) {
+		if (token.type === 'dict') {
+			// A closing bracket is no dictionary, and holds no value.
+			if (!token.open) return { value: { keyword: token.value }, next: at + 1 };
 			const dict = new Map();
 			let k = at + 1;
 			while (k < tokens.length && !(tokens[k].type === 'dict' && !tokens[k].open)) {
 				const key = tokens[k];
 				const read = parseValue(tokens, k + 1);
 				if (key.type === 'name') dict.set(key.value, read.value);
-				k = read.next > k + 1 ? read.next : k + 1;
+				k = read.next;
 			}
 			return { value: { dict }, next: k + 1 };
 		}
@@ -319,6 +317,10 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 		if (token.type === 'string') return { value: { string: token.bytes }, next: at + 1 };
 		return { value: { keyword: token.value }, next: at + 1 };
 	}
+
+	/** Whether a token is the keyword `value`. */
+	const isKeyword = (token, value) =>
+		token !== undefined && token.type === 'keyword' && token.value === value;
 
 	/**
 	 * A dictionary's entries, parsed from the text of an object.
@@ -350,19 +352,20 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			const at = pattern.lastIndex;
 			const end = text.indexOf('endobj', at);
 			if (end === -1) throw failure('file_unreadable');
-			const streamAt = text.indexOf(STREAM, at);
-			if (streamAt === -1 || streamAt > end) {
-				out.set(id, { dict: dictionary(text.slice(at, end)), data: null });
+			// The object's own text, so nothing past its endobj can be its body.
+			const body = text.slice(at, end);
+			const streamAt = body.indexOf(STREAM);
+			if (streamAt === -1) {
+				out.set(id, { dict: dictionary(body), data: null });
 				continue;
 			}
-			let dataAt = streamAt + STREAM.length;
+			let dataAt = at + streamAt + STREAM.length;
 			if (text[dataAt] === '\r') dataAt++;
 			if (text[dataAt] === '\n') dataAt++;
 			let dataEnd = text.lastIndexOf(END_STREAM, end);
 			if (dataEnd < dataAt) throw failure('file_unreadable');
-			while (dataEnd > dataAt && (text[dataEnd - 1] === '\n' || text[dataEnd - 1] === '\r'))
-				dataEnd--;
-			const dict = dictionary(text.slice(at, streamAt));
+			while (text[dataEnd - 1] === '\n' || text[dataEnd - 1] === '\r') dataEnd--;
+			const dict = dictionary(body);
 			const filter = dict.get('Filter');
 			const first = filter && filter.array ? filter.array[0] : filter;
 			const name = first ? first.name : undefined;
@@ -379,10 +382,15 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			const count = numberOf(object.dict.get('N'));
 			const first = numberOf(object.dict.get('First'));
 			const header = body.slice(0, first).trim().split(/\s+/).map(Number);
+			const offsets = header
+				.filter((value, index) => index % 2 === 1)
+				.map((offset) => first + offset);
+			// The last object ends the stream.
+			offsets.push(body.length);
 			for (let k = 0; k < count; k++) {
 				const id = header[2 * k];
-				const from = first + header[2 * k + 1];
-				const to = k + 1 < count ? first + header[2 * k + 3] : body.length;
+				const from = offsets[k];
+				const to = offsets[k + 1];
 				if (!out.has(id)) out.set(id, { dict: dictionary(body.slice(from, to)), data: null });
 			}
 		}
@@ -394,13 +402,30 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 	// ======================
 
 	/**
+	 * The values of a token slice, in order: the same values a dictionary holds.
+	 * @param {Array<object>} tokens
+	 * @returns {Array<object>}
+	 */
+	function valuesOf(tokens) {
+		const values = [];
+		for (let at = 0; at < tokens.length; ) {
+			const read = parseValue(tokens, at);
+			values.push(read.value);
+			at = read.next;
+		}
+		return values;
+	}
+
+	/**
 	 * A ToUnicode CMap: code (hex) → characters, and the byte length of a code.
+	 * Its sections are the « begincodespacerange », « beginbfchar » and
+	 * « beginbfrange » blocks a font writes; the values of each are read by the
+	 * dictionary parser, so a range's target may be one string or an array.
 	 * @param {string} text
 	 * @returns {{map: Map<string, string>, width: number}}
 	 */
 	function cmap(text) {
 		const map = new Map();
-		const tokens = tokenize(text);
 		const utf16 = (bytes) => {
 			let out = '';
 			for (let at = 0; at + 1 < bytes.length; at += 2)
@@ -412,60 +437,54 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			for (const byte of bytes) out += byte.toString(16).padStart(2, '0');
 			return out;
 		};
+		// The tokens of each section, in the order the font writes them.
+		const sections = [];
+		let section = null;
+		for (const token of tokenize(text)) {
+			if (token.type === 'keyword') {
+				section = { name: token.value, tokens: [] };
+				sections.push(section);
+			} else if (section) section.tokens.push(token);
+		}
 		let width = 0;
-		for (let at = 0; at < tokens.length; at++) {
-			const token = tokens[at];
-			if (token.type !== 'keyword') continue;
-			if (token.value === 'begincodespacerange') {
-				const first = tokens[at + 1];
-				if (first && first.type === 'string') width = first.bytes.length;
-			} else if (token.value === 'beginbfchar') {
-				let k = at + 1;
-				while (k + 1 < tokens.length && !isKeyword(tokens[k], 'endbfchar')) {
-					const code = tokens[k];
-					const chars = tokens[k + 1];
-					if (code.type === 'string' && chars.type === 'string') {
-						map.set(hex(code.bytes), utf16(chars.bytes));
-						width = width || code.bytes.length;
+		for (const each of sections) {
+			const values = valuesOf(each.tokens);
+			if (each.name === 'begincodespacerange') {
+				const first = values[0]?.string;
+				if (first) width = first.length;
+			} else if (each.name === 'beginbfchar') {
+				for (let k = 0; k + 2 <= values.length; k += 2) {
+					const code = values[k].string;
+					const chars = values[k + 1].string;
+					if (code && chars) {
+						map.set(hex(code), utf16(chars));
+						width = width || code.length;
 					}
-					k += 2;
 				}
-				at = k;
-			} else if (token.value === 'beginbfrange') {
-				let k = at + 1;
-				while (k < tokens.length && !isKeyword(tokens[k], 'endbfrange')) {
-					const low = tokens[k];
-					const high = tokens[k + 1];
-					const target = tokens[k + 2];
-					if (low && low.type === 'string' && high && high.type === 'string') {
-						const digits = low.bytes.length * 2;
-						const key = (code) => code.toString(16).padStart(digits, '0');
-						const lowCode = codeOf(low.bytes);
-						const highCode = codeOf(high.bytes);
-						width = width || low.bytes.length;
-						if (target && target.type === 'array' && target.open) {
-							let step = k + 3;
-							let index = 0;
-							while (
-								step < tokens.length &&
-								!(tokens[step].type === 'array' && !tokens[step].open)
-							) {
-								if (tokens[step].type === 'string')
-									map.set(key(lowCode + index++), utf16(tokens[step].bytes));
-								step++;
-							}
-							k = step + 1;
-						} else {
-							const bytes = target && target.type === 'string' ? target.bytes : new Uint8Array(0);
-							const prefix = utf16(bytes.slice(0, bytes.length - 2));
-							const base = codeOf(bytes.slice(-2));
-							for (let code = lowCode; code <= highCode && code - lowCode < MAX_RANGE; code++)
-								map.set(key(code), prefix + String.fromCharCode(base + code - lowCode));
-							k += 3;
-						}
-					} else k++;
+			} else if (each.name === 'beginbfrange') {
+				for (let k = 0; k + 2 < values.length; k += 3) {
+					const low = values[k].string;
+					const high = values[k + 1].string;
+					const target = values[k + 2];
+					if (!low || !high) continue;
+					const digits = low.length * 2;
+					const key = (code) => code.toString(16).padStart(digits, '0');
+					const lowCode = codeOf(low);
+					const highCode = codeOf(high);
+					width = width || low.length;
+					if (target.array) {
+						target.array.forEach((value, index) =>
+							map.set(key(lowCode + index), utf16(value.string || new Uint8Array(0)))
+						);
+					} else {
+						const bytes = target.string || new Uint8Array(0);
+						const prefix = utf16(bytes.slice(0, bytes.length - 2));
+						// The code a sequential range counts from is the target's last two bytes.
+						const base = codeOf(bytes) % 0x10000;
+						for (let code = lowCode; code <= highCode && code - lowCode < MAX_RANGE; code++)
+							map.set(key(code), prefix + String.fromCharCode(base + code - lowCode));
+					}
 				}
-				at = k;
 			}
 		}
 		return { map, width: width || 1 };
@@ -490,17 +509,15 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			const w = descendant.dict.get('W');
 			if (w && w.array) {
 				const items = w.array;
-				for (let k = 0; k < items.length; ) {
+				for (let k = 0; k + 1 < items.length; k += items[k + 1].array ? 2 : 3) {
 					const first = numberOf(items[k]);
 					const next = items[k + 1];
-					if (next && next.array) {
+					if (next.array) {
 						for (let step = 0; step < next.array.length; step++)
 							widths.set(first + step, numberOf(next.array[step]));
-						k += 2;
 					} else {
-						for (let code = first; code <= numberOf(next) && code - first < MAX_RANGE; code++)
+						for (let code = first; code - first <= MAX_RANGE && code <= numberOf(next); code++)
 							widths.set(code, numberOf(items[k + 2]));
-						k += 3;
 					}
 				}
 			}
@@ -566,8 +583,8 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 	 */
 	function pageResources(page, all) {
 		const dicts = [];
-		let node = page;
-		for (let depth = 0; node && depth < MAX_DEPTH; depth++) {
+		for (let node = page, depth = 0; depth < MAX_DEPTH; depth++) {
+			if (!node) break;
 			const own = dictOf(node.dict.get('Resources'), all);
 			if (own) dicts.push(own);
 			node = resolve(node.dict.get('Parent'), all);
@@ -620,6 +637,32 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 	// ======= Content =========
 	// ==========================
 
+	/** The size of one em of a pen, in the page's units. */
+	const em = (pen) => Math.abs(pen.size) || 1;
+
+	/**
+	 * The separator a move to (x, y) inserts after the text the pen shows: a
+	 * move to another baseline starts a line, a move past the end of that text
+	 * is a space, and a move back past two em starts a line too.
+	 * @param {object} pen - Its endX, endY and size.
+	 * @param {number} x - Where the move puts the next text.
+	 * @param {number} y - Its baseline.
+	 * @returns {string} '', ' ' or '\n'.
+	 */
+	function separator(pen, x, y) {
+		if (!pen.shown) return '';
+		if (Math.abs(y - pen.endY) > LINE_GAP * em(pen)) return '\n';
+		if (x - pen.endX > WORD_GAP * em(pen)) return ' ';
+		if (x < pen.endX - BACK_GAP * em(pen)) return '\n';
+		return '';
+	}
+
+	/** A text that ends its line, so a drawn form keeps its own lines. */
+	const endLine = (text) => (text === '' || text.endsWith('\n') ? text : `${text}\n`);
+
+	/** The space that separates a word from the text before it. */
+	const spaceBefore = (text) => (text === '' || isWhite(text[text.length - 1]) ? '' : ' ');
+
 	/**
 	 * The text a content stream shows, with what it draws with; a Form XObject
 	 * it draws (Do) is read in place with its own resources.
@@ -636,24 +679,17 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			// The text line matrix origin, its scale, size and leading.
 			lineX: 0,
 			lineY: 0,
-			scale: 1,
 			size: 1,
 			leading: 0,
 			// Where the text shown ends, and where a move put the next text.
-			endX: null,
+			endX: 0,
 			endY: 0,
 			startX: null,
-			startY: 0
+			startY: 0,
+			shown: false
 		};
 		const operands = [];
-		const arrays = [];
-		const em = () => Math.abs(pen.size * pen.scale) || 1;
-		const newline = () => {
-			if (out && !out.endsWith('\n')) out += '\n';
-		};
-		const space = () => {
-			if (out && !isWhite(out[out.length - 1])) out += ' ';
-		};
+		const itemOf = (value) => (value.string ? value.string : value.number);
 		const moveTo = (x, y) => {
 			pen.lineX = x;
 			pen.lineY = y;
@@ -662,21 +698,14 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 		};
 		const show = (bytes) => {
 			if (pen.startX !== null) {
-				if (pen.endX !== null) {
-					if (Math.abs(pen.startY - pen.endY) > LINE_GAP * em()) newline();
-					else if (pen.startX - pen.endX > WORD_GAP * em()) space();
-					else if (pen.startX < pen.endX - BACK_GAP * em()) newline();
-					pen.endX = pen.startX;
-					pen.endY = pen.startY;
-				}
+				out += separator(pen, pen.startX, pen.startY);
+				pen.endX = pen.startX;
+				pen.endY = pen.startY;
 				pen.startX = null;
 			}
-			if (pen.endX === null) {
-				pen.endX = pen.lineX;
-				pen.endY = pen.lineY;
-			}
 			out += decode(bytes, font);
-			pen.endX += (advance(bytes, font) / 1000) * pen.size * pen.scale;
+			pen.endX += (advance(bytes, font) / 1000) * pen.size;
+			pen.shown = true;
 		};
 		const showLast = () => {
 			const value = operands[operands.length - 1];
@@ -686,19 +715,15 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			const value = operands[operands.length - back];
 			return typeof value === 'number' ? value : 0;
 		};
-		const push = (value) => {
-			const target = arrays.length ? arrays[arrays.length - 1] : operands;
-			target.push(value);
-		};
-		for (const token of tokens) {
-			if (token.type === 'number') push(token.value);
-			else if (token.type === 'name') push(`/${token.value}`);
-			else if (token.type === 'string') push(token.bytes);
-			else if (token.type === 'array') {
-				if (token.open) arrays.push([]);
-				else push(arrays.pop());
-			} else if (token.type === 'dict') {
-				// A property list « << >> » draws nothing.
+		for (let at = 0; at < tokens.length; at++) {
+			const token = tokens[at];
+			if (token.type === 'number') operands.push(token.value);
+			else if (token.type === 'name') operands.push(`/${token.value}`);
+			else if (token.type === 'string') operands.push(token.bytes);
+			else if (token.type === 'array' && token.open) {
+				const read = parseValue(tokens, at);
+				operands.push(read.value.array.map(itemOf));
+				at = read.next - 1;
 			} else {
 				switch (token.value) {
 					case 'Tf': {
@@ -713,21 +738,19 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 					case 'BT':
 						pen.lineX = 0;
 						pen.lineY = 0;
-						pen.scale = 1;
 						break;
 					case 'Tm':
-						pen.scale = Math.hypot(number(6), number(5)) || 1;
 						moveTo(number(2), number(1));
 						break;
 					case 'Td':
-						moveTo(pen.lineX + number(2) * pen.scale, pen.lineY + number(1) * pen.scale);
+						moveTo(pen.lineX + number(2), pen.lineY + number(1));
 						break;
 					case 'TD':
 						pen.leading = -number(1);
-						moveTo(pen.lineX + number(2) * pen.scale, pen.lineY + number(1) * pen.scale);
+						moveTo(pen.lineX + number(2), pen.lineY + number(1));
 						break;
 					case 'T*':
-						moveTo(pen.lineX, pen.lineY - pen.leading * pen.scale);
+						moveTo(pen.lineX, pen.lineY - pen.leading);
 						break;
 					case 'Tj':
 						showLast();
@@ -737,20 +760,20 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 						const form = name ? drawn.forms.get(name.slice(1)) : null;
 						if (form && depth < MAX_DEPTH) {
 							const own = dictOf(form.dict.get('Resources'), all);
-							newline();
+							out = endLine(out);
 							out += contentText(
 								tokenize(binary(form.data)),
 								own ? resources([own], all) : drawn,
 								all,
 								depth + 1
 							);
-							newline();
+							out = endLine(out);
 						}
 						break;
 					}
 					case "'":
 					case '"':
-						moveTo(pen.lineX, pen.lineY - pen.leading * pen.scale);
+						moveTo(pen.lineX, pen.lineY - pen.leading);
 						showLast();
 						break;
 					case 'TJ': {
@@ -759,8 +782,8 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 							for (const item of array) {
 								if (item instanceof Uint8Array) show(item);
 								else if (typeof item === 'number') {
-									if (pen.endX !== null) pen.endX -= (item / 1000) * pen.size * pen.scale;
-									if (item < -SPACE_GAP) space();
+									pen.endX -= (item / 1000) * pen.size;
+									if (item < -SPACE_GAP) out += spaceBefore(out);
 								}
 							}
 						break;
@@ -786,9 +809,7 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 	function tidy(text) {
 		const lines = [];
 		for (const raw of text.split('\n')) {
-			let end = raw.length;
-			while (end > 0 && (raw[end - 1] === ' ' || raw[end - 1] === '\t')) end--;
-			const line = raw.slice(0, end);
+			const line = raw.trimEnd();
 			if (line === '' && lines[lines.length - 1] === '') continue;
 			lines.push(line);
 		}
@@ -836,7 +857,8 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 		const pageIds = new Map([...all.entries()].map(([id, object]) => [object, id]));
 		const order = [];
 		const walk = (node, level) => {
-			if (!node || level > MAX_DEPTH) return;
+			if (!node) return;
+			if (level > MAX_DEPTH) return;
 			if (isName(node.dict.get('Type'), 'Page')) {
 				order.push(node);
 				return;
@@ -857,12 +879,12 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 			if (!contents) continue;
 			const drawn = pageResources(page, all);
 			const refs = contents.array ? contents.array : [contents];
-			let streamText = '';
-			for (const value of refs) {
-				const stream = resolve(value, all);
-				if (stream && stream.data) streamText += `${binary(stream.data)}\n`;
-			}
-			parts.push(contentText(tokenize(streamText), drawn, all, 0));
+			const text = refs
+				.map((value) => resolve(value, all))
+				.filter((stream) => stream?.data)
+				.map((stream) => binary(stream.data))
+				.join('\n');
+			parts.push(contentText(tokenize(text), drawn, all, 0));
 		}
 		const out = tidy(deLigature(parts.join('\n')));
 		if (!hasLetter(out)) throw failure('pdf_no_text');
@@ -883,6 +905,7 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 		binary,
 		inflate,
 		isWhite,
+		isOctal,
 		isDelimiter,
 		isKeyword,
 		isNumberText,
@@ -898,12 +921,17 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 		dictionary,
 		objects,
 		cmap,
+		valuesOf,
 		fontWidths,
 		readFont,
 		resources,
 		pageResources,
 		advance,
 		decode,
+		em,
+		separator,
+		endLine,
+		spaceBefore,
 		contentText,
 		tidy,
 		deLigature,
