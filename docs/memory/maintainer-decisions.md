@@ -3504,3 +3504,6 @@ Answers to the decisions the agents had taken and left « to review »; each sta
 - Kept as they were: keycraft's non-ASCII keys typed, every distinct Ergo-L family version, the developer reload with
   no hold, the bug-link budget (4,000 / 5,000 bytes), the Studio's tabs, AltGr's ErgoDox key read as a mod-tap, the
   details of « Exporter les logs (zip) », one behaviour test per invariant, the tray help reworded in the labels.
+- **The PDF text reader is a mutation target at 100 %**: the module reads a PDF in one named stage per rule
+  (lexer, value parser, CMap, glyph widths, resources, pen, text formatting), each published on the returned
+  object, so the harness reaches every mutant; that shape keeps the target in `npm run test:mutation`.

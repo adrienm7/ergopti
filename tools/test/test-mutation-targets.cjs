@@ -71,6 +71,10 @@
  *    the end-character and cascade selection, the planner's saving and its
  *    refusal to type a replacement it cannot prove, so the stream a Studio page
  *    and the worker both run always gives the clean text back.
+ * 20. PDF text reader: pins the lexer, the dictionary reader, the ToUnicode
+ *    maps and glyph widths, the pen that follows the page's text operators and
+ *    the text tidy, each stage on its own input, so a mutation is seen by a
+ *    fixture rather than only through a whole document.
  * ==============================================================================
  */
 
@@ -197,15 +201,33 @@ const { normalizeTag, parseVersion, compareVersions, isNewerVersion, versionTest
 
 let total_pass = 0;
 let total_fail = 0;
+// The tests that await a promise, settled before the summary is printed.
+const PENDING_TESTS = [];
 
 /**
- * Runs a single named test case.
+ * Runs a single named test case, waiting for it when it returns a promise.
  * @param {string} label - Human-readable test name.
  * @param {function} fn - Test body; throws AssertionError on failure.
  */
 function test(label, fn) {
 	try {
-		fn();
+		const result = fn();
+		if (result && typeof result.then === 'function') {
+			PENDING_TESTS.push(
+				result.then(
+					() => {
+						total_pass++;
+						console.log(`  ✓  ${label}`);
+					},
+					(err) => {
+						total_fail++;
+						console.error(`  ✗  ${label}`);
+						console.error(`       ${err.message}`);
+					}
+				)
+			);
+			return;
+		}
 		total_pass++;
 		console.log(`  ✓  ${label}`);
 	} catch (err) {
@@ -7186,11 +7208,1323 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 
 // ============================================
 // ============================================
-// ======= 27/ Stryker Configuration =======
+// ======= 27/ PDF Text Reader ========
+// ============================================
+// ============================================
+
+suite('27/ PDF Text Reader', () => {
+	const zlib = require('zlib');
+	const source = path.resolve(__dirname, '../..', sharedRel('ui/layout_analysis/pdf_text.js'));
+
+	/** The reader as the page loads it, with the browser's stream API. */
+	const loadReader = (overrides) => {
+		const sandbox = { console, process, Blob, Response, DecompressionStream, ...(overrides || {}) };
+		sandbox.window = sandbox;
+		vm.createContext(sandbox);
+		vm.runInContext(source_text(source), sandbox, { filename: source });
+		return sandbox.LAYOUT_ANALYSIS_PDF;
+	};
+	// The reader in this realm, so its maps and arrays compare by value.
+	const PDF = load_commonjs_module(sharedRel('ui/layout_analysis/pdf_text.js'));
+
+	/** Bytes from numbers, or from a latin1 string. */
+	const bytes = (value) =>
+		typeof value === 'string'
+			? new Uint8Array(Buffer.from(value, 'latin1'))
+			: Uint8Array.from(value);
+
+	/** The numbers of a byte array. */
+	const numbers = (array) => Array.from(array);
+
+	/** A PDF file from its objects, each « id → body ». */
+	const pdf = (list) => {
+		const parts = [Buffer.from('%PDF-1.7\n', 'latin1')];
+		for (const [id, body] of list) {
+			parts.push(Buffer.from(`${id} 0 obj\n`, 'latin1'));
+			parts.push(Buffer.isBuffer(body) ? body : Buffer.from(body, 'latin1'));
+			parts.push(Buffer.from('\nendobj\n', 'latin1'));
+		}
+		parts.push(Buffer.from('trailer << /Root 1 0 R >>\n%%EOF\n', 'latin1'));
+		return Buffer.concat(parts);
+	};
+
+	/** A stream body: its dictionary entries, then its bytes. */
+	const stream = (entries, data) => {
+		const body = Buffer.isBuffer(data) ? data : Buffer.from(data, 'latin1');
+		return Buffer.concat([
+			Buffer.from(`<< ${entries} /Length ${body.length} >>\nstream\n`, 'latin1'),
+			body,
+			Buffer.from('\nendstream', 'latin1')
+		]);
+	};
+
+	/** The text a file of objects gives. */
+	const read = (list) => {
+		const file = pdf(list);
+		return PDF.read(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+	};
+
+	/** The code a file of objects is refused with. */
+	const refusal = (list) =>
+		read(list).then(
+			() => null,
+			(error) => error.code
+		);
+
+	/** The objects a file declares, parsed. */
+	const objectsOf = async (list) => {
+		const file = pdf(list);
+		const raw = new Uint8Array(file.buffer.slice(file.byteOffset, file.byteOffset + file.length));
+		return PDF.objects(raw, PDF.binary(raw));
+	};
+
+	/** A one-page file whose page draws `content`, with the page's own entries. */
+	const onePage = (content, options) => {
+		const own = options || {};
+		const list = [
+			[1, '<< /Type /Pages /Kids [2 0 R] /Count 1 >>'],
+			[2, `<< /Type /Page /Parent 1 0 R /Contents 3 0 R ${own.page || ''} >>`],
+			[3, stream(own.stream || '', content)]
+		];
+		for (const [id, body] of own.objects || []) list.push([id, body]);
+		return list;
+	};
+
+	/** A simple font: its widths, no character map. */
+	const simpleFont = (entries) => `<< /Type /Font /Subtype /Type1 ${entries} >>`;
+
+	/** A font that decodes one byte per code and advances its fallback width. */
+	const plainFont = (options) => {
+		const own = options || {};
+		return {
+			map: null,
+			width: 1,
+			widths: new Map(own.widths || []),
+			fallback: 'fallback' in own ? own.fallback : 600
+		};
+	};
+
+	/** The text a content stream draws, its one font being `font`. */
+	const draw = (content, font) => {
+		const drawn = { fonts: new Map(), forms: new Map() };
+		if (font) drawn.fonts.set('F1', font);
+		return PDF.contentText(PDF.tokenize(content), drawn, new Map(), 0);
+	};
+
+	test('publishes the rules its score is pinned on', () => {
+		assert.deepEqual(
+			[
+				PDF.SPACE_GAP,
+				PDF.WORD_GAP,
+				PDF.BACK_GAP,
+				PDF.LINE_GAP,
+				PDF.MAX_DEPTH,
+				PDF.DEFAULT_WIDTH,
+				PDF.TYPE0_WIDTH
+			],
+			[200, 0.2, 2, 0.5, 32, 1000, 2]
+		);
+		assert.deepEqual(PDF.LIGATURES, ['ff', 'fi', 'fl', 'ffi', 'ffl', 'st', 'st']);
+		assert.equal(PDF.CP1252_HIGH.length, 32);
+		assert.equal(PDF.CP1252_HIGH[0], '€');
+		assert.equal(PDF.CP1252_HIGH[8], 'ˆ');
+		assert.equal(PDF.CP1252_HIGH[31], 'Ÿ');
+	});
+
+	test('reads one character per byte, chunk after chunk', () => {
+		assert.equal(PDF.binary(bytes([0x41, 0x00, 0xff])), 'A\u0000\u00ff');
+		assert.equal(PDF.binary(bytes([])), '');
+		// More than one chunk, and a last chunk that is not full.
+		const long = new Uint8Array(0x8000 + 2);
+		long[0] = 0x41;
+		long[0x7fff] = 0x42;
+		long[0x8000] = 0x43;
+		long[0x8001] = 0x44;
+		const text = PDF.binary(long);
+		assert.equal(text.length, 0x8000 + 2);
+		assert.equal(text[0], 'A');
+		assert.equal(text[0x7fff], 'B');
+		assert.equal(text[0x8000], 'C');
+		assert.equal(text[0x8001], 'D');
+	});
+
+	test('inflates a FlateDecode stream, and refuses without the browser API', async () => {
+		const data = Buffer.from('a deflated text', 'latin1');
+		assert.equal(
+			PDF.binary(await PDF.inflate(new Uint8Array(zlib.deflateSync(data)))),
+			'a deflated text'
+		);
+		const bare = loadReader({ DecompressionStream: undefined });
+		await assert.rejects(
+			bare.inflate(new Uint8Array([1, 2])),
+			(error) => error.code === 'file_unreadable'
+		);
+	});
+
+	test('knows the whitespace and the delimiters of the syntax', () => {
+		for (const c of [' ', '\t', '\n', '\r', '\f', '\0'])
+			assert.equal(PDF.isWhite(c), true, JSON.stringify(c));
+		for (const c of ['a', '0', '/', '(', '€'])
+			assert.equal(PDF.isWhite(c), false, JSON.stringify(c));
+		for (const c of ['(', ')', '<', '>', '[', ']', '{', '}', '/', '%'])
+			assert.equal(PDF.isDelimiter(c), true, c);
+		for (const c of ['a', '0', ' ', '\\', '€']) assert.equal(PDF.isDelimiter(c), false, c);
+	});
+
+	test('reads a keyword as a number only when it is one', () => {
+		for (const word of ['0', '1', '42', '-1', '+1', '1.5', '.5', '-.5', '007'])
+			assert.equal(PDF.isNumberText(word), true, word);
+		for (const word of ['', 'a', '1a', 'a1', '-', '+', '.', '1-2', '1+2', '--1', '1e3', '1/2'])
+			assert.equal(PDF.isNumberText(word), false, word);
+	});
+
+	test('knows a token by the keyword it is', () => {
+		assert.equal(PDF.isKeyword({ type: 'keyword', value: 'obj' }, 'obj'), true);
+		assert.equal(PDF.isKeyword({ type: 'keyword', value: 'obj' }, 'endobj'), false);
+		assert.equal(PDF.isKeyword({ type: 'name', value: 'obj' }, 'obj'), false);
+		assert.equal(PDF.isKeyword(undefined, 'obj'), false);
+	});
+
+	test('reads a hexadecimal string, dropping what is not a digit', () => {
+		assert.deepEqual(numbers(PDF.hexBytes('41 42')), [0x41, 0x42]);
+		assert.deepEqual(numbers(PDF.hexBytes('aBcD')), [0xab, 0xcd]);
+		assert.deepEqual(numbers(PDF.hexBytes('414')), [0x41, 0x40]);
+		assert.deepEqual(numbers(PDF.hexBytes('4')), [0x40]);
+		assert.deepEqual(numbers(PDF.hexBytes('')), []);
+		assert.deepEqual(numbers(PDF.hexBytes('zz41 GG')), [0x41]);
+	});
+
+	test('reads a literal string, its escapes and its nesting', () => {
+		const literal = (text) => PDF.literal(text, 0);
+		assert.deepEqual(numbers(literal('abc)xyz').bytes), [0x61, 0x62, 0x63]);
+		assert.equal(literal('abc)xyz').end, 4);
+		assert.deepEqual(numbers(literal('a(b)c)d').bytes), [0x61, 0x28, 0x62, 0x29, 0x63]);
+		assert.equal(literal('a(b)c)d').end, 6);
+		// Every escape the syntax names, then the octal ones.
+		assert.deepEqual(
+			numbers(literal('\\n\\r\\t\\b\\f\\(\\)\\\\').bytes),
+			[10, 13, 9, 8, 12, 40, 41, 92]
+		);
+		assert.deepEqual(numbers(literal('\\101').bytes), [65]);
+		assert.deepEqual(numbers(literal('\\7').bytes), [7]);
+		assert.deepEqual(numbers(literal('\\12').bytes), [10]);
+		// Three octal digits at most, and a byte at most.
+		assert.deepEqual(numbers(literal('\\1234').bytes), [83, 52]);
+		assert.deepEqual(numbers(literal('\\777').bytes), [255]);
+		// A backslash before a line break continues the string.
+		assert.deepEqual(numbers(literal('\\\nX').bytes), [88]);
+		assert.deepEqual(numbers(literal('\\\r\nX').bytes), [88]);
+		assert.deepEqual(numbers(literal('\\q').bytes), [113]);
+		// An unterminated string ends with the text, and a byte keeps its low bits.
+		assert.equal(literal('abc').end, 3);
+		assert.deepEqual(numbers(literal('abc').bytes), [0x61, 0x62, 0x63]);
+		assert.deepEqual(numbers(literal('€').bytes), [0xac]);
+	});
+
+	test('tokenizes the syntax into numbers, names, strings and keywords', () => {
+		const kinds = (text) =>
+			PDF.tokenize(text).map((token) =>
+				token.type === 'keyword'
+					? `keyword:${token.value}`
+					: token.type === 'name'
+						? `name:${token.value}`
+						: token.type === 'number'
+							? `number:${token.value}`
+							: token.type === 'string'
+								? `string:${numbers(token.bytes).join('.')}`
+								: `${token.type}:${token.open}`
+			);
+		assert.deepEqual(kinds('<</Type /Page>>'), [
+			'dict:true',
+			'name:Type',
+			'name:Page',
+			'dict:false'
+		]);
+		assert.deepEqual(kinds('123 -4.5 +6'), ['number:123', 'number:-4.5', 'number:6']);
+		assert.deepEqual(kinds('(abc) <41 42>'), ['string:97.98.99', 'string:65.66']);
+		assert.deepEqual(kinds('[1 2]'), ['array:true', 'number:1', 'number:2', 'array:false']);
+		assert.deepEqual(kinds('% a comment\nBT ET'), ['keyword:BT', 'keyword:ET']);
+		assert.deepEqual(kinds('){ } > /Name'), ['name:Name']);
+		// A hexadecimal string with no closing bracket reads to the end.
+		assert.deepEqual(kinds('<41'), ['string:65']);
+	});
+
+	test('parses a dictionary into its entries', () => {
+		const dict = PDF.dictionary('<< /A 1 /B 2 0 R /C [1 2] /D << /E /F >> /G true >>');
+		assert.deepEqual([...dict.keys()], ['A', 'B', 'C', 'D', 'G']);
+		assert.deepEqual(dict.get('A'), { number: 1 });
+		assert.deepEqual(dict.get('B'), { ref: 2 });
+		assert.deepEqual(dict.get('C'), { array: [{ number: 1 }, { number: 2 }] });
+		assert.deepEqual(dict.get('D'), { dict: new Map([['E', { name: 'F' }]]) });
+		assert.deepEqual(dict.get('G'), { keyword: 'true' });
+		// A text that is not a dictionary reads as no entries.
+		assert.deepEqual(PDF.dictionary('42'), new Map());
+		assert.deepEqual(PDF.dictionary(''), new Map());
+		// A number of three tokens is a reference; a name keeps its own value.
+		assert.deepEqual(PDF.parseValue(PDF.tokenize('/F 7 0 R'), 0), {
+			value: { name: 'F' },
+			next: 1
+		});
+		assert.deepEqual(PDF.parseValue(PDF.tokenize('7 0 R'), 0), { value: { ref: 7 }, next: 3 });
+		assert.deepEqual(PDF.parseValue(PDF.tokenize('7 0'), 0), { value: { number: 7 }, next: 1 });
+		assert.deepEqual(PDF.parseValue(PDF.tokenize(''), 0), { value: null, next: 0 });
+	});
+
+	test('resolves a reference, a number and a name the way the parser stores them', () => {
+		const all = new Map([[7, { dict: new Map(), data: null }]]);
+		assert.equal(PDF.resolve({ ref: 7 }, all), all.get(7));
+		assert.equal(PDF.resolve({ ref: 8 }, all), undefined);
+		assert.equal(PDF.resolve({ number: 1 }, all), undefined);
+		assert.equal(PDF.resolve(undefined, all), undefined);
+		assert.equal(PDF.numberOf({ number: 12 }), 12);
+		assert.ok(Number.isNaN(PDF.numberOf({ name: 'x' })));
+		assert.ok(Number.isNaN(PDF.numberOf(undefined)));
+		assert.equal(PDF.isName({ name: 'Page' }, 'Page'), true);
+		assert.equal(PDF.isName({ name: 'Pages' }, 'Page'), false);
+		assert.equal(PDF.isName(undefined, 'Page'), false);
+		assert.equal(PDF.codeOf(bytes([0x01, 0x02])), 0x0102);
+	});
+
+	test('reads the objects of a file, their streams and their filters', async () => {
+		const deflated = zlib.deflateSync(Buffer.from('drawn text', 'latin1'));
+		const all = await objectsOf([
+			[2, '<< /Type /Catalog /Pages 3 0 R >>'],
+			[10, '<< /Only /ADict >>'],
+			[11, stream('', 'plain bytes')],
+			[12, stream('/Filter /FlateDecode', deflated)],
+			[13, stream('/Filter [/FlateDecode]', deflated)],
+			[14, stream('/Filter /FlateDecode /DecodeParms << /Predictor 1 >>', deflated)],
+			[15, stream('/Filter /DCTDecode', 'not an image')],
+			[16, stream('', 'carriage\r\n')]
+		]);
+		assert.equal(all.get(2).dict.get('Type').name, 'Catalog');
+		assert.equal(all.get(10).data, null);
+		assert.equal(all.get(10).dict.get('Only').name, 'ADict');
+		assert.equal(PDF.binary(all.get(11).data), 'plain bytes');
+		assert.equal(PDF.binary(all.get(12).data), 'drawn text');
+		assert.equal(PDF.binary(all.get(13).data), 'drawn text');
+		assert.equal(all.get(14).data, null);
+		assert.equal(all.get(15).data, null);
+		assert.equal(PDF.binary(all.get(16).data), 'carriage');
+	});
+
+	test('reads the objects packed in an object stream', async () => {
+		const packed = '<< /Type /Page >> << /Type /Font >>';
+		const header = '20 0 30 18 ';
+		const body = Buffer.concat([Buffer.from(header, 'latin1'), Buffer.from(packed, 'latin1')]);
+		const all = await objectsOf([
+			[7, stream(`/Type /ObjStm /N 2 /First ${header.length}`, body)],
+			// An object of the file wins over the same id packed in the stream.
+			[20, '<< /Type /Catalog >>']
+		]);
+		assert.equal(all.get(20).dict.get('Type').name, 'Catalog');
+		assert.equal(all.get(30).dict.get('Type').name, 'Font');
+	});
+
+	test('refuses an object it cannot bound', async () => {
+		const noEnd = Buffer.concat([
+			Buffer.from('%PDF-1.7\n8 0 obj\n<< /Type /Catalog >>\n', 'latin1')
+		]);
+		const raw = new Uint8Array(noEnd);
+		await assert.rejects(
+			PDF.objects(raw, PDF.binary(raw)),
+			(error) => error.code === 'file_unreadable'
+		);
+		// A stream keyword with no endstream before its object ends.
+		const noStreamEnd = Buffer.from(
+			'%PDF-1.7\n9 0 obj\n<< /Length 1 >>\nstream\nX\nendobj\n',
+			'latin1'
+		);
+		const other = new Uint8Array(noStreamEnd);
+		await assert.rejects(
+			PDF.objects(other, PDF.binary(other)),
+			(error) => error.code === 'file_unreadable'
+		);
+	});
+
+	test('reads a ToUnicode CMap, its codes and its widths', () => {
+		const oneByte = PDF.cmap(
+			[
+				'/CIDInit /ProcSet findresource begin',
+				'begincodespacerange <00> <ff> endcodespacerange',
+				'1 beginbfchar <41> <0058> endbfchar',
+				'end'
+			].join('\n')
+		);
+		assert.equal(oneByte.width, 1);
+		assert.equal(oneByte.map.get('41'), 'X');
+		const twoBytes = PDF.cmap(
+			[
+				'begincodespacerange <0001> <00ff> endcodespacerange',
+				'2 beginbfchar',
+				'<0001> <0041>',
+				'<000A> <00660066>',
+				'endbfchar'
+			].join('\n')
+		);
+		assert.equal(twoBytes.width, 2);
+		assert.equal(twoBytes.map.get('0001'), 'A');
+		assert.equal(twoBytes.map.get('000a'), 'ff');
+		// A pair with no characters still maps its code to nothing.
+		assert.equal(PDF.cmap('1 beginbfchar <41> <> endbfchar').map.get('41'), '');
+		// No code space range: the code length comes from the pairs, else one.
+		assert.equal(PDF.cmap('1 beginbfchar <0041> <0058> endbfchar').width, 2);
+		assert.equal(PDF.cmap('nothing here').width, 1);
+		// A range with one base character walks its codes.
+		const ranged = PDF.cmap('1 beginbfrange <0001> <0003> <0041> endbfrange');
+		assert.equal(ranged.width, 2);
+		assert.deepEqual(
+			['0001', '0002', '0003'].map((code) => ranged.map.get(code)),
+			['A', 'B', 'C']
+		);
+		// A range whose target carries a prefix keeps it.
+		const prefixed = PDF.cmap('1 beginbfrange <01> <02> <00410042> endbfrange');
+		assert.equal(prefixed.map.get('01'), 'AB');
+		assert.equal(prefixed.map.get('02'), 'AC');
+		// A range with an array of targets maps one code each.
+		const listed = PDF.cmap('1 beginbfrange <0001> <0002> [<0041> <0042>] endbfrange');
+		assert.equal(listed.map.get('0001'), 'A');
+		assert.equal(listed.map.get('0002'), 'B');
+		// A code space range fixes the width for the sections after it.
+		const spaced = PDF.cmap(
+			'begincodespacerange <00> <ff> endcodespacerange 1 beginbfchar <0041> <0058> endbfchar'
+		);
+		assert.equal(spaced.width, 1);
+	});
+
+	test("reads a simple font's widths, its first character and its missing width", async () => {
+		const widthsOf = async (entries) => {
+			const all = await objectsOf([[4, simpleFont(entries)]]);
+			return PDF.fontWidths(all.get(4), all);
+		};
+		const plain = await widthsOf('/FirstChar 65 /Widths [600 700] /MissingWidth 250');
+		assert.deepEqual(
+			[...plain.widths.entries()],
+			[
+				[65, 600],
+				[66, 700]
+			]
+		);
+		assert.equal(plain.fallback, 250);
+		assert.equal((await widthsOf('/Widths [600]')).fallback, 1000);
+		// Without a first character the widths start at code zero.
+		assert.deepEqual(
+			[...(await widthsOf('/Widths [600 700]')).widths.entries()],
+			[
+				[0, 600],
+				[1, 700]
+			]
+		);
+		// A font with no widths says nothing but its missing width.
+		const bare = await widthsOf('/MissingWidth 100');
+		assert.equal(bare.widths.size, 0);
+		assert.equal(bare.fallback, 100);
+	});
+
+	test("reads a Type0 font's descendant widths and its default width", async () => {
+		const all = await objectsOf([
+			[4, '<< /Type /Font /Subtype /Type0 /DescendantFonts [5 0 R] >>'],
+			[5, '<< /Type /Font /Subtype /CIDFontType2 /DW 900 /W [65 [600 700] 90 92 500] >>'],
+			[6, '<< /Type /Font /Subtype /Type0 /DescendantFonts [7 0 R] >>'],
+			[7, '<< /Type /Font /Subtype /CIDFontType2 /W [10 12 300] >>'],
+			[8, '<< /Type /Font /Subtype /Type0 /DescendantFonts 9 0 R >>'],
+			[9, '<< /Type /Font /Subtype /CIDFontType2 /W [10 11 300] >>']
+		]);
+		const type0 = PDF.fontWidths(all.get(4), all);
+		assert.equal(type0.fallback, 900);
+		assert.deepEqual(
+			[...type0.widths.entries()],
+			[
+				[65, 600],
+				[66, 700],
+				[90, 500],
+				[91, 500],
+				[92, 500]
+			]
+		);
+		// A descendant with no /DW reads the default width.
+		assert.equal(PDF.fontWidths(all.get(6), all).fallback, 1000);
+		assert.deepEqual(
+			[...PDF.fontWidths(all.get(6), all).widths.entries()],
+			[
+				[10, 300],
+				[11, 300],
+				[12, 300]
+			]
+		);
+		// A /DescendantFonts entry that is not an array names no descendant.
+		const missing = PDF.fontWidths(all.get(8), all);
+		assert.equal(missing.widths.size, 0);
+		assert.equal(missing.fallback, 1000);
+	});
+
+	test("reads a font's character map and its widths together", async () => {
+		const cmapText =
+			'begincodespacerange <0000> <ffff> endcodespacerange 1 beginbfchar <0041> <0058> endbfchar';
+		const all = await objectsOf([
+			[4, '<< /Type /Font /Subtype /Type0 /ToUnicode 5 0 R /DescendantFonts [6 0 R] >>'],
+			[5, stream('', cmapText)],
+			[6, '<< /DW 500 >>'],
+			[7, '<< /Type /Font /Subtype /Type0 >>'],
+			[8, '<< /Type /Font /Subtype /Type1 >>'],
+			[9, '<< /Type /Font /Subtype /Type1 /ToUnicode 10 0 R >>'],
+			[10, '<< /Type /Font >>']
+		]);
+		const mapped = PDF.readFont(all.get(4), all);
+		assert.equal(mapped.map.get('0041'), 'X');
+		assert.equal(mapped.width, 2);
+		assert.equal(mapped.fallback, 500);
+		assert.equal(PDF.readFont(all.get(7), all).width, 2);
+		assert.equal(PDF.readFont(all.get(7), all).map, null);
+		assert.equal(PDF.readFont(all.get(8), all).width, 1);
+		// A ToUnicode that names no stream keeps the byte-per-code reading.
+		assert.equal(PDF.readFont(all.get(9), all).map, null);
+	});
+
+	test('reads the fonts and the forms of a resource dictionary, nearest first', async () => {
+		const all = await objectsOf([
+			[4, simpleFont('/FirstChar 65 /Widths [600]')],
+			[5, simpleFont('/FirstChar 65 /Widths [700]')],
+			[6, stream('/Subtype /Form', 'BT (form) Tj ET')],
+			[7, stream('/Subtype /Image', 'pixels')],
+			[8, '<< /Subtype /Form >>'],
+			[
+				9,
+				'<< /Font << /F1 4 0 R /F2 5 0 R >> /XObject << /X1 6 0 R /X2 7 0 R /X3 8 0 R /X4 99 0 R >> >>'
+			],
+			[10, '<< /Font << /F1 5 0 R /F3 4 0 R >> >>']
+		]);
+		const drawn = PDF.resources([all.get(9).dict, all.get(10).dict], all);
+		assert.deepEqual([...drawn.fonts.keys()], ['F1', 'F2', 'F3']);
+		assert.equal(drawn.fonts.get('F1').fallback, 1000);
+		assert.equal(drawn.fonts.get('F1').widths.get(65), 600);
+		assert.deepEqual([...drawn.forms.keys()], ['X1']);
+		assert.equal(drawn.forms.get('X1'), all.get(6));
+		// A resource dictionary reached through a reference is read too.
+		const indirect = PDF.resources([all.get(9).dict], all);
+		assert.equal(indirect.forms.has('X1'), true);
+	});
+
+	test("reads a page's resources through its parents", async () => {
+		const list = [
+			[1, '<< /Type /Pages /Kids [2 0 R] >>'],
+			[2, '<< /Type /Page /Parent 1 0 R >>']
+		];
+		// The font sits on a resource dictionary of the page's thirtieth parent.
+		for (let depth = 0; depth <= 32; depth++) {
+			list.push([
+				10 + depth,
+				depth === 31 ? '<< /Font << /F1 60 0 R >> >>' : '<< /ProcSet [/PDF] >>'
+			]);
+		}
+		for (let depth = 0; depth < 33; depth++) {
+			const parent = depth === 32 ? 2 : 10 + depth + 1;
+			list.push([
+				50 + depth,
+				`<< /Type /Pages /Kids [2 0 R] /Resources 10 0 R /Parent ${parent} 0 R >>`
+			]);
+		}
+		list.push([60, simpleFont('/FirstChar 65 /Widths [600]')]);
+		const all = await objectsOf(list);
+		// A page with no parent sees no font, however its own resources look.
+		assert.equal(PDF.pageResources(all.get(2), all).fonts.size, 0);
+	});
+
+	test('advances by the glyph widths of its font', () => {
+		assert.equal(PDF.advance(bytes([1, 2, 3]), null), 3000);
+		const font = { map: null, width: 1, widths: new Map([[1, 600]]), fallback: 250 };
+		assert.equal(PDF.advance(bytes([1, 2, 3]), font), 600 + 250 + 250);
+		const wide = { map: null, width: 2, widths: new Map([[0x0102, 700]]), fallback: 100 };
+		assert.equal(PDF.advance(bytes([1, 2, 1, 2, 1]), wide), 700 + 700);
+	});
+
+	test('decodes a string as Windows-1252, or through its character map', () => {
+		assert.equal(PDF.decode(bytes([0x41, 0x80, 0x9f, 0xa0]), null), 'A€Ÿ\u00a0');
+		assert.equal(PDF.decode(bytes([0x7f, 0xff]), { map: null }), '\u007fÿ');
+		const font = { map: new Map([['41', 'X']]), width: 1 };
+		assert.equal(PDF.decode(bytes([0x41, 0x42]), font), 'X');
+		const wide = { map: new Map([['0041', 'Y']]), width: 2 };
+		assert.equal(PDF.decode(bytes([0x00, 0x41, 0x00, 0x42, 0x00]), wide), 'Y');
+	});
+
+	test('draws the text operators in order', () => {
+		const font = plainFont();
+		assert.equal(draw('BT /F1 10 Tf 1 0 0 1 0 0 Tm (A) Tj ET', font), 'A');
+		// Two shows with no move carry on from where the last one ended.
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj (B) Tj ET', font), 'AB');
+		assert.equal(draw('BT (A) Tj ET', font), 'A');
+		assert.equal(draw('', font), '');
+		assert.equal(draw('BT 10 Tj ET', font), '');
+		assert.equal(draw('BT /F9 10 Tf (A) Tj ET', font), 'A');
+		assert.equal(draw('BT 10 Tf (A) Tj ET', font), 'A');
+	});
+
+	test('a move within a word is nothing, past it a space', () => {
+		const font = plainFont();
+		// The glyph advances 6 units at size 10; a move of 1.9 stays in the word.
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 1.9 0 Td (B) Tj ET', font), 'AB');
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 8.5 0 Td (B) Tj ET', font), 'A B');
+		// A move back past two em starts a new line.
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj -15 0 Td (B) Tj ET', font), 'A\nB');
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj -10 0 Td (B) Tj ET', font), 'AB');
+	});
+
+	test('a move to another baseline starts a new line', () => {
+		const font = plainFont();
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 0 6 Td (B) Tj ET', font), 'A\nB');
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 0 4 Td (B) Tj ET', font), 'AB');
+	});
+
+	test('keeps the leading a TD sets for the next line', () => {
+		const font = plainFont();
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 0 4 TD T* (B) Tj ET', font), 'A\nB');
+		assert.equal(draw('BT /F1 10 Tf 12 TL 0 0 Td (A) Tj T* (B) Tj ET', font), 'A\nB');
+		assert.equal(draw("BT /F1 10 Tf 12 TL 0 0 Td (A) Tj (B) ' ET", font), 'A\nB');
+		assert.equal(draw('BT /F1 10 Tf 12 TL 0 0 Td (A) Tj 1 1 (B) " ET', font), 'A\nB');
+		// A TD states no leading before its move, so its own line stays put.
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 0 4 TD (B) Tj ET', font), 'AB');
+	});
+
+	test('a TJ gap past the space gap separates the words', () => {
+		const font = plainFont();
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td [(A) -300 (B)] TJ ET', font), 'A B');
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td [(A) -100 (B)] TJ ET', font), 'AB');
+		assert.equal(draw('BT /F1 10 Tf [(A)] TJ ET', font), 'A');
+		assert.equal(draw('BT /F1 10 Tf 3 TJ ET', font), '');
+	});
+
+	test('a TJ gap moves the pen by its share of the font size', () => {
+		const font = plainFont();
+		// The size and the Tm scale both count: 0.1 em of 10 is 1 unit at
+		// scale 1, and 2 units at scale 2, and a TJ gap moves the pen back.
+		assert.equal(draw('BT /F1 10 Tf [(A) -100] TJ 8.5 0 Td (B) Tj ET', font), 'AB');
+		assert.equal(draw('BT /F1 10 Tf [(A) -100] TJ -4 0 Td (B) Tj ET', font), 'AB');
+		assert.equal(draw('BT /F1 10 Tf 2 0 0 2 0 0 Tm [(A) -100] TJ 8.9 0 Td (B) Tj ET', font), 'AB');
+		assert.equal(
+			draw('BT /F1 10 Tf 2 0 0 2 0 0 Tm [(A) -100] TJ 9.25 0 Td (B) Tj ET', font),
+			'A B'
+		);
+	});
+
+	test('reads a drawn form in place, with its own resources', () => {
+		const own = stream(
+			'/Subtype /Form /Resources << /Font << /F1 40 0 R >> >>',
+			'BT /F1 10 Tf (form) Tj ET'
+		);
+		const list = onePage('BT /F1 10 Tf (outer) Tj /X1 Do ET', {
+			page: '/Resources << /Font << /F1 4 0 R >> /XObject << /X1 5 0 R >> >>',
+			objects: [
+				[4, simpleFont('/FirstChar 0 /Widths [600]')],
+				[5, own]
+			]
+		});
+		return read(list).then((text) => assert.equal(text, 'outer\nform'));
+	});
+
+	test('draws a form only while it is not too deep', () => {
+		const drawn = { fonts: new Map(), forms: new Map() };
+		const form = { dict: new Map([['Subtype', { name: 'Form' }]]), data: bytes('(deep) Tj') };
+		drawn.forms.set('X1', form);
+		assert.equal(PDF.contentText(PDF.tokenize('/X1 Do'), drawn, new Map(), PDF.MAX_DEPTH), '');
+		assert.equal(
+			PDF.contentText(PDF.tokenize('/X1 Do'), drawn, new Map(), PDF.MAX_DEPTH - 1),
+			'deep\n'
+		);
+	});
+
+	test('ignores what draws nothing in a content stream', () => {
+		const font = plainFont();
+		assert.equal(draw('<< /A 1 >> BT (A) Tj ET', font), 'A');
+		assert.equal(draw('BT [1 2] Tj (A) Tj ET', font), 'A');
+		assert.equal(draw('BT (A) Tj ET extra', font), 'A');
+	});
+
+	test('tidies the text it reads', () => {
+		assert.equal(PDF.tidy('a  \na\t\nb'), 'a\na\nb');
+		assert.equal(PDF.tidy('\n\n a \n\n\n b \n\n'), 'a\n\n b');
+		assert.equal(PDF.tidy('  \n\t\n'), '');
+		assert.equal(PDF.tidy('a\n\t\n\tb'), 'a\n\n\tb');
+	});
+
+	test('reads the typographic ligatures as their letters', () => {
+		assert.equal(PDF.deLigature('\ufb00\ufb01\ufb02\ufb03\ufb04\ufb05\ufb06'), 'fffiflffifflstst');
+		assert.equal(PDF.deLigature('ﬁn'), 'fin');
+		assert.equal(PDF.deLigature('a\ufb07b'), 'a\ufb07b');
+	});
+
+	test('reads a text with no letter as no text', () => {
+		assert.equal(PDF.hasLetter('abc'), true);
+		assert.equal(PDF.hasLetter('é'), true);
+		assert.equal(PDF.hasLetter(''), false);
+		assert.equal(PDF.hasLetter('123 .,;'), false);
+	});
+
+	test("reads a page's text and refuses what it cannot read", async () => {
+		const font = [4, simpleFont('/FirstChar 0 /Widths [600]')];
+		const text = 'BT /F1 10 Tf 0 0 Td (Hello) Tj ET';
+		return Promise.all([
+			read(onePage(text, { page: '/Resources << /Font << /F1 4 0 R >> >>', objects: [font] })).then(
+				(out) => assert.equal(out, 'Hello')
+			),
+			refusal(onePage('0 0 10 10 re f')).then((code) => assert.equal(code, 'pdf_no_text')),
+			refusal([
+				[1, '<< /Type /Pages >>'],
+				[2, stream('', '(A) Tj')]
+			]).then((code) => assert.equal(code, 'pdf_no_text'))
+		]);
+	});
+
+	test('refuses a file that is locked, or that is not a PDF', () => {
+		return Promise.all([
+			refusal(onePage('(A) Tj', { page: '/Encrypt 9 0 R' })).then((code) =>
+				assert.equal(code, 'pdf_encrypted')
+			),
+			PDF.read(bytes('hello').buffer).then(
+				() => assert.fail('read a text that is not a PDF'),
+				(error) => assert.equal(error.code, 'file_unreadable')
+			),
+			// The header has to open the file, not close it.
+			PDF.read(bytes('hello%PDF-').buffer).then(
+				() => assert.fail('read a file whose header is at its end'),
+				(error) => assert.equal(error.code, 'file_unreadable')
+			)
+		]);
+	});
+
+	test('reads a literal string at the edge of its escapes', () => {
+		const one = (text) => numbers(PDF.literal(text, 0).bytes);
+		// A slash and a character the reader does not escape is that character.
+		assert.deepEqual(one('\\0'), [0]);
+		assert.deepEqual(one('\\8'), [0x38]);
+		assert.deepEqual(one('\\!'), [0x21]);
+		// A slash before a line break is that line break, and a last one ends.
+		assert.deepEqual(one('\\\rX'), [88]);
+		assert.deepEqual(one('ab\\'), [97, 98]);
+	});
+
+	test('tokenizes the edges of a field', () => {
+		const kinds = (text) =>
+			PDF.tokenize(text).map((token) =>
+				token.type === 'keyword'
+					? `keyword:${token.value}`
+					: token.type === 'name'
+						? `name:${token.value}`
+						: token.type === 'number'
+							? `number:${token.value}`
+							: token.type === 'string'
+								? `string:${numbers(token.bytes).join('.')}`
+								: `${token.type}:${token.open}`
+			);
+		// A dictionary closes on two brackets, and a lone « > » is nothing.
+		assert.deepEqual(kinds('>>'), ['dict:false']);
+		assert.deepEqual(kinds('a>>b'), ['keyword:a', 'dict:false', 'keyword:b']);
+		assert.deepEqual(kinds('a>b'), ['keyword:a', 'keyword:b']);
+		// A name and a comment both end with the field.
+		assert.deepEqual(kinds('/Name'), ['name:Name']);
+		assert.deepEqual(kinds('BT% a comment'), ['keyword:BT']);
+		assert.deepEqual(kinds('% a comment\rX'), ['keyword:X']);
+	});
+
+	test('parses a value that runs past its tokens', () => {
+		const read = (text) => PDF.parseValue(PDF.tokenize(text), 0);
+		assert.deepEqual(read('[1 2'), { value: { array: [{ number: 1 }, { number: 2 }] }, next: 4 });
+		assert.deepEqual(read('<< /A 1').value.dict.get('A'), { number: 1 });
+		// A key that is not a name contributes nothing.
+		assert.deepEqual([...PDF.dictionary('<< 1 2 /A 3 >>').keys()], ['A']);
+		// A number with no generation is not a reference.
+		assert.deepEqual(PDF.dictionary('<< /A 5 R >>').get('A'), { number: 5 });
+		// A nested value is read whole, so a name inside it is no key.
+		assert.deepEqual([...PDF.dictionary('<< /A [1 /B 2] /C 3 >>').keys()], ['A', 'C']);
+		// An open array is not an open dictionary.
+		assert.deepEqual(read('[1]').value, { array: [{ number: 1 }] });
+	});
+
+	test('resolves a reference, and reads the values of a token slice', () => {
+		const all = new Map([[7, { dict: new Map([['A', { number: 1 }]]), data: null }]]);
+		assert.equal(PDF.resolve({ ref: 7 }, all), all.get(7));
+		assert.equal(PDF.resolve({ ref: 8 }, all), undefined);
+		assert.equal(PDF.resolve(undefined, all), undefined);
+		assert.equal(PDF.dictOf({ ref: 7 }, all), all.get(7).dict);
+		assert.equal(PDF.dictOf({ name: 'A' }, all), null);
+		assert.deepEqual(PDF.valuesOf(PDF.tokenize('/A 1')), [{ name: 'A' }, { number: 1 }]);
+	});
+
+	test('reads an object whose header is spaced out', async () => {
+		for (const edit of [
+			(text) => text.replace('12 0 obj', '12  0  obj'),
+			(text) => text.replace('12 0 obj', '12 10 obj')
+		]) {
+			const text = pdf([[12, '<< /Type /Catalog >>']]).toString('latin1');
+			const file = bytes(edit(text));
+			const all = await PDF.objects(file, PDF.binary(file));
+			assert.equal(all.get(12).dict.get('Type').name, 'Catalog');
+		}
+	});
+
+	test('reads a stream whose data starts with a line break', async () => {
+		const data = async (body) => {
+			const all = await objectsOf([[5, body]]);
+			return PDF.binary(all.get(5).data);
+		};
+		assert.equal(await data('<< /Length 0 >>\nstream\nendstream'), '');
+		assert.equal(await data('<< /Length 4 >>\nstream\r\nDATA\nendstream'), 'DATA');
+		assert.equal(await data('<< /Length 5 >>\nstream\n\nDATA\nendstream'), '\nDATA');
+		assert.equal(await data('<< /Length 5 >>\nstream\rXDATA\nendstream'), 'XDATA');
+		// A stream that never ends inside its object is no object at all.
+		assert.equal(await refusal([[5, '<< /Length 1 >>\nstream\nX']]), 'file_unreadable');
+	});
+
+	test('reads a character map written on one byte, and its sections', () => {
+		const one = PDF.cmap(
+			'begincmap 1 begincodespacerange <00> <ff> endcodespacerange 1 beginbfchar <04> <0041> endbfchar endcmap'
+		);
+		assert.deepEqual([...one.map.entries()], [['04', 'A']]);
+		assert.equal(one.width, 1);
+		// Two character sections, and a range of one code with two targets.
+		const two = PDF.cmap(
+			'begincmap 1 beginbfchar <41> <0041> endbfchar 1 beginbfchar <42> <0042> endbfchar ' +
+				'2 beginbfrange <50> <51> <0050> <60> <60> [<0061> <0062>] endbfrange endcmap'
+		);
+		assert.deepEqual(
+			[...two.map.entries()],
+			[
+				['41', 'A'],
+				['42', 'B'],
+				['50', 'P'],
+				['51', 'Q'],
+				['60', 'a'],
+				['61', 'b']
+			]
+		);
+		// A code of two bytes, and a target that follows its code.
+		const range = PDF.cmap(
+			'begincmap 1 begincodespacerange <0000> <ffff> endcodespacerange 1 beginbfrange <0041> <0042> <00410042> endbfrange endcmap'
+		);
+		assert.deepEqual(
+			[...range.map.entries()],
+			[
+				['0041', 'AB'],
+				['0042', 'AC']
+			]
+		);
+		assert.equal(range.width, 2);
+		// A target with a byte left over keeps the characters it has.
+		const odd = PDF.cmap('begincmap 1 beginbfchar <41> <004100> endbfchar endcmap');
+		assert.deepEqual([...odd.map.entries()], [['41', 'A']]);
+		// A range pads its codes to the width of the low code.
+		const padded = PDF.cmap('begincmap 1 beginbfrange <04> <05> <0041> endbfrange endcmap');
+		assert.deepEqual(
+			[...padded.map.entries()],
+			[
+				['04', 'A'],
+				['05', 'B']
+			]
+		);
+	});
+
+	test('reads a code of more than one byte, and a text of one', () => {
+		const font = { map: new Map([['0041', 'A']]), width: 2, widths: new Map(), fallback: 500 };
+		assert.equal(PDF.decode(bytes([0, 65]), font), 'A');
+		assert.equal(PDF.advance(bytes([0, 65]), font), 500);
+		// A code the string only starts is no code.
+		assert.equal(PDF.advance(bytes([0, 65, 0]), font), 500);
+		// One byte per code reads the byte it has.
+		assert.equal(PDF.decode(bytes([65]), plainFont()), 'A');
+		assert.equal(PDF.advance(bytes([65]), plainFont()), 600);
+	});
+
+	test('separates two texts by the gap between them', () => {
+		const pen = (endX, endY, size, scale) => ({
+			endX,
+			endY,
+			size: size ?? 10,
+			scale: scale ?? 1,
+			shown: true
+		});
+		// No text shown yet: nothing separates the first one.
+		assert.equal(PDF.separator({ ...pen(0, 0), shown: false }, 100, 0), '');
+		// A move to another baseline starts a line, past one line gap.
+		assert.equal(PDF.separator(pen(0, 0), 0, 6), '\n');
+		assert.equal(PDF.separator(pen(0, 0), 0, 5), '');
+		// A move past the end of the text shown is a space.
+		assert.equal(PDF.separator(pen(10, 0), 13, 0), ' ');
+		assert.equal(PDF.separator(pen(10, 0), 12, 0), '');
+		// A move back past two em starts a line.
+		assert.equal(PDF.separator(pen(10, 0), -11, 0), '\n');
+		assert.equal(PDF.separator(pen(10, 0), -10, 0), '');
+		// The size and the scale both count, and a pen without size counts one.
+		assert.equal(PDF.separator(pen(10, 0, 5), 12, 0), ' ');
+		assert.equal(PDF.separator(pen(10, 0, 10, 2), 31, 0), ' ');
+		assert.equal(PDF.separator(pen(0, 0, 0, 1), 0, 0.4), '');
+		assert.equal(PDF.em(pen(0, 0, 10, 2)), 10);
+	});
+
+	test('starts a text at the text line origin when nothing moved it', () => {
+		const font = plainFont();
+		// A first text with no move starts where the text line is.
+		assert.equal(draw('BT /F1 10 Tf (A) Tj 8.5 0 Td (B) Tj ET', font), 'A B');
+		// Two texts with no move between them stay on one line.
+		assert.equal(draw('BT /F1 10 Tf (A) Tj (B) Tj 8.5 0 Td (C) Tj ET', font), 'ABC');
+		// A move before the first text places it against the origin.
+		assert.equal(draw('BT /F1 10 Tf 5 0 Td (A) Tj ET', font), 'A');
+	});
+
+	test('reads a TJ gap with and without a word before it', () => {
+		const font = plainFont();
+		assert.equal(draw('BT /F1 10 Tf [-300 (B)] TJ ET', font), 'B');
+		assert.equal(draw('BT /F1 10 Tf [(A) 0 ( ) -300 (B)] TJ ET', font), 'A B');
+		assert.equal(draw('BT /F1 10 Tf [(A) -100] TJ 8.5 0 Td (B) Tj ET', font), 'AB');
+	});
+
+	test('ends the line before and after a drawn form', () => {
+		const form = stream('/Subtype /Form', 'BT (f) Tj ET');
+		const drawn = {
+			fonts: new Map(),
+			forms: new Map([['X1', { dict: new Map([['Subtype', { name: 'Form' }]]), data: form }]])
+		};
+		assert.equal(
+			PDF.contentText(PDF.tokenize('(outer) Tj /X1 Do /X1 Do'), drawn, new Map(), 0),
+			'outer\nf\nf\n'
+		);
+	});
+
+	test('moves the text line by its leading', () => {
+		const font = plainFont();
+		// T* moves the line back by the leading, so a later move measures from it.
+		assert.equal(draw('BT /F1 10 Tf 0 0 Td (A) Tj 10 TL T* 0 8 Td (B) Tj ET', font), 'AB');
+		// The scale of the line counts too.
+		assert.equal(
+			draw('BT /F1 10 Tf 2 0 0 2 0 0 Tm 0 0 Td (A) Tj 10 TL T* 0 3 Td (B) Tj ET', font),
+			'A\nB'
+		);
+	});
+
+	test('moves the text line by its displacement and scale', () => {
+		const font = plainFont();
+		// A move counts from the line origin, scaled.
+		assert.equal(draw('BT /F1 10 Tf 100 0 Td (A) Tj 30 0 Td (B) Tj ET', font), 'A B');
+		// The scale multiplies the displacement.
+		assert.equal(draw('BT /F1 10 Tf 2 0 0 2 0 0 Tm 10 0 Td (A) Tj 10 0 Td (B) Tj ET', font), 'A B');
+	});
+
+	test('reads a page that inherits its only resources', async () => {
+		const list = [
+			[1, '<< /Type /Pages /Kids [2 0 R] /Count 1 /Resources << /Font << /F1 4 0 R >> >> >>'],
+			[2, '<< /Type /Page /Parent 1 0 R /Contents 3 0 R >>'],
+			[3, stream('', 'BT /F1 10 Tf (A) Tj ET')],
+			[4, simpleFont('/BaseFont /Helvetica /FirstChar 65 /Widths [600]')]
+		];
+		assert.equal(await read(list), 'A');
+		// A resources dictionary with no font is no font at all.
+		assert.equal(
+			await read(onePage('BT (A) Tj ET', { page: '/Resources << /XObject << >> >>' })),
+			'A'
+		);
+	});
+
+	test('reads its pages as stored when the tree does not hold them all', async () => {
+		const list = [
+			[3, '<< /Type /Page /Contents 5 0 R >>'],
+			[1, '<< /Type /Page /Contents 4 0 R >>'],
+			[5, stream('', 'BT (Two) Tj ET')],
+			[4, stream('', 'BT (One) Tj ET')]
+		];
+		assert.equal(await read(list), 'One\nTwo');
+	});
+
+	test('reads the tree of the first page tree it finds', async () => {
+		const list = [
+			[2, '<< /Type /Pages /Parent 1 0 R /Kids [4 0 R 3 0 R] /Count 2 >>'],
+			[1, '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>'],
+			[3, '<< /Type /Page /Parent 1 0 R /Contents 5 0 R >>'],
+			[4, '<< /Type /Page /Parent 2 0 R /Contents 6 0 R >>'],
+			[5, stream('', 'BT (A) Tj ET')],
+			[6, stream('', 'BT (B) Tj ET')]
+		];
+		assert.equal(await read(list), 'A\nB');
+	});
+
+	test('reads a literal string at the edge of its escapes', () => {
+		const one = (text) => numbers(PDF.literal(text, 0).bytes);
+		// An escape the reader does not know is the character after the slash.
+		assert.deepEqual(one('\\0!'), [0, 0x21]);
+		assert.deepEqual(one('\\08'), [0, 0x38]);
+		// A slash before a line break skips that break, not the next one.
+		assert.deepEqual(one('\\\n\nX'), [10, 88]);
+	});
+
+	test('parses the edges of a value', () => {
+		const read = (text) => PDF.parseValue(PDF.tokenize(text), 0);
+		// A closing bracket is no dictionary, and a lone number is no reference.
+		assert.equal('dict' in read('>>').value, false);
+		assert.equal('keyword' in read('>>').value, true);
+		assert.equal('dict' in read(']').value, false);
+		assert.deepEqual(read('1').value, { number: 1 });
+		assert.deepEqual(read('1 /R R').value, { number: 1 });
+	});
+
+	test('reads a stream it cannot inflate, and one that asks for no filter', async () => {
+		const packed = zlib.deflateSync(Buffer.from('BT (A) Tj ET', 'latin1'));
+		const withParms = await objectsOf([
+			[5, stream('/Filter /FlateDecode /DecodeParms << >>', packed)]
+		]);
+		assert.equal(withParms.get(5).data, null);
+		// A filter the reader knows, on bytes it cannot read.
+		const broken = await objectsOf([[5, stream('/Filter /FlateDecode', 'not-deflate-bytes')]]);
+		assert.equal(broken.get(5).data, null);
+	});
+
+	test('reads an object stream that holds no data as no object stream', async () => {
+		const list = [
+			[7, '<< /Type /ObjStm /N 1 /First 0 /Filter /ASCIIHexDecode >>\nstream\nX\nendstream']
+		];
+		assert.equal((await objectsOf(list)).has(7), true);
+	});
+
+	test('reads the pairs of an object stream header', async () => {
+		const objects = '<< /A 1 >>\n<< /B 2 >>\n<< /C 3 >>';
+		const header = ' 1  0  2  11  3  22 ';
+		const list = [[7, stream(`/Type /ObjStm /N 3 /First ${header.length}`, header + objects)]];
+		const all = await objectsOf(list);
+		assert.deepEqual([...all.keys()], [7, 1, 2, 3]);
+		assert.deepEqual([...all.get(1).dict.keys()], ['A']);
+		assert.deepEqual([...all.get(2).dict.keys()], ['B']);
+		assert.deepEqual([...all.get(3).dict.keys()], ['C']);
+	});
+
+	test('reads a character map section that holds nothing', () => {
+		const map = (text) => [...PDF.cmap(text).map.entries()];
+		assert.equal(PDF.cmap('begincmap 1 begincodespacerange endcodespacerange endcmap').width, 1);
+		assert.deepEqual(map('begincmap 1 beginbfchar /A /B endbfchar endcmap'), []);
+		assert.deepEqual(map('begincmap 1 beginbfchar /A <0041> endbfchar endcmap'), []);
+		assert.deepEqual(map('begincmap 1 beginbfrange <41> <42> endbfrange endcmap'), []);
+		assert.deepEqual(map('begincmap 1 beginbfrange /A <42> <0041> endbfrange endcmap'), []);
+		assert.deepEqual(map('begincmap 1 beginbfrange <41> <42> /C endbfrange endcmap'), [
+			['41', '\u0000'],
+			['42', '\u0001']
+		]);
+		// A character section read as a range maps its pairs as codes.
+		assert.deepEqual(map('begincmap 1 beginbfchar <41> <0041> <42> <0042> endbfchar endcmap'), [
+			['41', 'A'],
+			['42', 'B']
+		]);
+	});
+
+	test('reads a range longer than the largest one it keeps', () => {
+		const long = PDF.cmap('begincmap 1 beginbfrange <000000> <0fffff> <0041> endbfrange endcmap');
+		assert.equal(long.map.size, 0x10000);
+	});
+
+	test('reads a width range longer than the largest one it keeps', () => {
+		const font = (w) => ({
+			dict: new Map([
+				['Subtype', { name: 'Type0' }],
+				['DescendantFonts', { array: [{ ref: 9 }] }]
+			]),
+			data: null
+		});
+		const all = new Map([
+			[
+				9,
+				{
+					dict: new Map([['W', { array: [{ number: 0 }, { number: 0xfffff }, { number: 100 }] }]]),
+					data: null
+				}
+			]
+		]);
+		assert.equal(PDF.fontWidths(font(), all).widths.size, 0x10001);
+		// An odd width list ends on its last pair.
+		const odd = new Map([
+			[
+				9,
+				{
+					dict: new Map([
+						['W', { array: [{ number: 5 }, { number: 7 }, { number: 300 }, { number: 9 }] }]
+					]),
+					data: null
+				}
+			]
+		]);
+		assert.deepEqual(
+			[...PDF.fontWidths(font(), odd).widths.entries()],
+			[
+				[5, 300],
+				[6, 300],
+				[7, 300]
+			]
+		);
+	});
+
+	test('reads the resources of a parent chain as deep as the reader goes', async () => {
+		const withResources = (id) => [
+			id,
+			`<< /Parent ${id + 1} 0 R /Resources << /Font << /F1 42 0 R >> >> >>`
+		];
+		const plain = (id) => [id, `<< /Parent ${id + 1} 0 R >>`];
+		const list = [
+			[1, '<< /Type /Page /Parent 2 0 R /Contents 40 0 R >>'],
+			[40, stream('', 'BT /F1 10 Tf (A) Tj ET')],
+			[41, stream('/Type /Font', 'begincmap 1 beginbfchar <41> <0058> endbfchar endcmap')],
+			[42, '<< /Type /Font /Subtype /Type0 /ToUnicode 41 0 R /DescendantFonts [43 0 R] >>'],
+			[43, '<< /Type /Font /DW 500 /W [65 [500]] >>']
+		];
+		for (let id = 2; id <= 36; id += 1) list.push(id === 36 ? withResources(id) : plain(id));
+		// The font sits past the last parent the reader follows.
+		assert.equal(await read(list), 'A');
+		list[list.findIndex(([id]) => id === 36)] = plain(36);
+		list[list.findIndex(([id]) => id === 33)] = withResources(33);
+		assert.equal(await read(list), 'A');
+		// One parent nearer, and the font is in reach.
+		list[list.findIndex(([id]) => id === 33)] = plain(33);
+		list[list.findIndex(([id]) => id === 32)] = withResources(32);
+		assert.equal(await read(list), 'X');
+	});
+	test('starts a text block over where the text line was', () => {
+		const font = plainFont();
+		// BT puts the text line back at the page's origin.
+		assert.equal(draw('BT /F1 10 Tf 100 0 Td (A) Tj BT 5 0 Td (B) Tj ET', font), 'A\nB');
+		// Tm places the text line as well.
+		assert.equal(draw('BT /F1 10 Tf 100 0 Td (A) Tj 0 0 Tm 0 0 Td (B) Tj ET', font), 'A\nB');
+	});
+
+	test('draws a form only when it names one', () => {
+		const font = plainFont();
+		assert.equal(draw('1 Do', font), '');
+		assert.equal(draw('/X1 Do', font), '');
+	});
+
+	test('reads a drawn form with the fonts it declares', () => {
+		const decode = (text) => ({
+			map: new Map([['66', text]]),
+			width: 1,
+			widths: new Map(),
+			fallback: 600
+		});
+		const own = new Map([['Font', { dict: new Map([['F1', { ref: 9 }]]) }]]);
+		const form = {
+			dict: new Map([
+				['Subtype', { name: 'Form' }],
+				['Resources', { dict: own }]
+			]),
+			data: bytes('BT /F1 10 Tf (f) Tj ET')
+		};
+		const all = new Map([
+			[
+				9,
+				{
+					dict: new Map([
+						['Subtype', { name: 'Type0' }],
+						['ToUnicode', { ref: 10 }]
+					]),
+					data: null
+				}
+			],
+			[
+				10,
+				{ dict: new Map(), data: bytes('begincmap 1 beginbfchar <66> <0059> endbfchar endcmap') }
+			]
+		]);
+		const drawn = { fonts: new Map([['F1', decode('X')]]), forms: new Map([['X1', form]]) };
+		assert.equal(PDF.contentText(PDF.tokenize('/X1 Do'), drawn, all, 0), 'Y\n');
+	});
+
+	test('stops drawing a form that draws itself', () => {
+		const dict = new Map([
+			['Subtype', { name: 'Form' }],
+			['Resources', { dict: new Map([['XObject', { dict: new Map([['X2', { ref: 7 }]]) }]]) }]
+		]);
+		const form = { dict, data: bytes('/X2 Do') };
+		const drawn = { fonts: new Map(), forms: new Map([['X2', form]]) };
+		assert.equal(typeof PDF.contentText(PDF.tokenize('/X2 Do'), drawn, new Map(), 0), 'string');
+	});
+
+	test('reads a TJ array with what it cannot show', () => {
+		const font = plainFont();
+		// A name in the array moves nothing.
+		assert.equal(draw('BT /F1 10 Tf [(A) /x (B)] TJ 15 0 Td (C) Tj ET', font), 'AB C');
+		// A gap of exactly the space gap is no space.
+		assert.equal(draw('BT /F1 10 Tf [(A) -200 (B)] TJ ET', font), 'AB');
+	});
+
+	test('moves the text by the numbers of a displacement', () => {
+		const font = plainFont();
+		// A name where a number belongs is no displacement.
+		assert.equal(draw('BT /F1 10 Tf 100 0 Td (A) Tj /A 0 Td -100 0 Td (B) Tj ET', font), 'A\nB');
+	});
+
+	test('moves the text line to the next one on a quote', () => {
+		const font = plainFont();
+		// The leading moves the line back, so a move after it stays near.
+		assert.equal(draw("BT /F1 10 Tf 10 TL 0 0 Td (A) Tj 0 8 Td (B) ' ET", font), 'AB');
+	});
+
+	test('reads a page tree that points back at itself', async () => {
+		const list = [
+			[1, '<< /Type /Pages /Kids [1 0 R] >>'],
+			[2, '<< /Type /Page /Contents 3 0 R >>'],
+			[3, stream('', 'BT (A) Tj ET')]
+		];
+		assert.equal(await read(list), 'A');
+	});
+
+	test('reads a page at the deepest level the tree keeps', async () => {
+		const list = [
+			[1, '<< /Type /Pages /Kids [2 0 R 50 0 R] >>'],
+			[50, '<< /Type /Page /Contents 41 0 R >>'],
+			[60, '<< /Type /Page /Contents 40 0 R >>'],
+			[40, stream('', 'BT (Deep) Tj ET')],
+			[41, stream('', 'BT (Top) Tj ET')]
+		];
+		for (let id = 2; id <= 32; id += 1) {
+			const kids = id === 32 ? '60 0 R' : `${id + 1} 0 R`;
+			list.push([id, `<< /Type /Pages /Kids [${kids}] >>`]);
+		}
+		assert.equal(await read(list), 'Deep\nTop');
+	});
+
+	test('reads the streams of a page that lists one it cannot find', async () => {
+		const list = [
+			[1, '<< /Type /Pages /Kids [2 0 R] >>'],
+			[2, '<< /Type /Page /Contents [3 0 R 99 0 R] >>'],
+			[3, stream('', 'BT (A) Tj ET')]
+		];
+		assert.equal(await read(list), 'A');
+	});
+
+	test('joins the streams of a page with a line break', async () => {
+		const list = [
+			[1, '<< /Type /Pages /Kids [2 0 R] >>'],
+			[2, '<< /Type /Page /Contents [3 0 R 4 0 R] /Resources << /Font << /F1 5 0 R >> >> >>'],
+			[3, stream('', 'BT /F1 10 Tf 0 0 Td (A) Tj 1')],
+			[4, stream('', '5 0 Td (B) Tj ET')],
+			[5, simpleFont('/FirstChar 65 /Widths [600]')]
+		];
+		assert.equal(await read(list), 'AB');
+	});
+	test('keeps the bytes of a stream whose filter it does not know', async () => {
+		const packed = zlib.deflateSync(Buffer.from('BT (A) Tj ET', 'latin1'));
+		const all = await objectsOf([[5, stream('/Filter /ASCIIHexDecode', packed)]]);
+		assert.equal(all.get(5).data, null);
+	});
+
+	test('ignores a character map section it does not read', () => {
+		assert.deepEqual(
+			[...PDF.cmap('begincmap 1 beginnotdefrange <41> <42> <0041> endnotdefrange endcmap').map],
+			[]
+		);
+	});
+
+	test('reads a range whose codes are wide', () => {
+		const wide = PDF.cmap('begincmap 1 beginbfrange <fff0> <ffff> <0041> endbfrange endcmap');
+		assert.equal(wide.map.size, 16);
+		// A target of two bytes is the code the range counts from.
+		const short = PDF.cmap('begincmap 1 beginbfrange <41> <41> <00410042> endbfrange endcmap');
+		assert.deepEqual([...short.map.entries()], [['41', 'AB']]);
+	});
+
+	test('reads a width range whose codes are wide', () => {
+		const t0 = {
+			dict: new Map([
+				['Subtype', { name: 'Type0' }],
+				['DescendantFonts', { array: [{ ref: 9 }] }]
+			]),
+			data: null
+		};
+		const all = new Map([
+			[
+				9,
+				{
+					dict: new Map([
+						['W', { array: [{ number: 0xfff0 }, { number: 0xffff }, { number: 100 }] }]
+					]),
+					data: null
+				}
+			]
+		]);
+		assert.equal(PDF.fontWidths(t0, all).widths.size, 16);
+	});
+
+	test('separates texts that end on another line', () => {
+		assert.equal(PDF.separator({ endX: 0, endY: 2, size: 10, shown: true }, 0, 4), '');
+	});
+
+	test('starts a text block over whatever the operands held', () => {
+		const font = plainFont();
+		// The operands before BT are no move: BT puts the line at the origin.
+		assert.equal(draw('BT /F1 10 Tf 100 0 Td (A) Tj 106 0 BT 0 0 Td (B) Tj ET', font), 'A\nB');
+	});
+
+	test('moves a text line down with TD', () => {
+		const font = plainFont();
+		assert.equal(draw('BT /F1 10 Tf 100 0 Td (A) Tj 30 0 TD (B) Tj ET', font), 'A B');
+	});
+
+	test('stops drawing a form that draws itself through its resources', () => {
+		const dict = new Map([
+			['Subtype', { name: 'Form' }],
+			['Resources', { dict: new Map([['XObject', { dict: new Map([['X2', { ref: 7 }]]) }]]) }]
+		]);
+		const form = { dict, data: bytes('/X2 Do') };
+		const drawn = { fonts: new Map(), forms: new Map([['X2', form]]) };
+		assert.equal(
+			typeof PDF.contentText(PDF.tokenize('/X2 Do'), drawn, new Map([[7, form]]), 0),
+			'string'
+		);
+	});
+	test("reads its pages in the page tree's order, else as stored", () => {
+		const tree = [
+			[1, '<< /Type /Pages /Kids [3 0 R 2 0 R] /Count 2 >>'],
+			[2, '<< /Type /Page /Parent 1 0 R /Contents 5 0 R >>'],
+			[3, '<< /Type /Page /Parent 1 0 R /Contents 4 0 R >>'],
+			[4, stream('', '(One) Tj')],
+			[5, stream('', '(Two) Tj')]
+		];
+		const stored = [
+			[1, '<< /Type /Page /Contents 3 0 R >>'],
+			[2, '<< /Type /Page /Contents 4 0 R >>'],
+			[3, stream('', '(Two) Tj')],
+			[4, stream('', '(One) Tj')]
+		];
+		return Promise.all([
+			read(tree).then((text) => assert.equal(text, 'One\nTwo')),
+			read(stored).then((text) => assert.equal(text, 'Two\nOne'))
+		]);
+	});
+
+	test('reads every stream a page lists, and skips a page that draws nothing', () => {
+		const list = [
+			[1, '<< /Type /Pages /Kids [2 0 R 3 0 R 4 0 R] /Count 3 >>'],
+			[2, '<< /Type /Page /Parent 1 0 R /Contents 6 0 R >>'],
+			[3, '<< /Type /Page /Parent 1 0 R >>'],
+			[4, '<< /Type /Page /Parent 1 0 R /Contents [7 0 R 8 0 R] >>'],
+			[6, stream('', '(A) Tj')],
+			[7, stream('', '(B) Tj')],
+			[8, stream('', '(C) Tj')]
+		];
+		return read(list).then((text) => assert.equal(text, 'A\nBC'));
+	});
+
+	test('reads a page tree that is too deep as no page', async () => {
+		// 33 nested page-tree nodes keep the one page out of reach.
+		const list = [
+			[2, '<< /Type /Page /Contents 3 0 R >>'],
+			[3, stream('', '(Deep) Tj')]
+		];
+		for (let level = 0; level < 33; level++) {
+			const kid = level === 0 ? '2 0 R' : `${100 + level - 1} 0 R`;
+			list.push([100 + level, `<< /Type /Pages /Kids [${kid}] >>`]);
+		}
+		return read(list).then((text) => assert.equal(text, 'Deep'));
+	});
+});
+
+// ============================================
+// ============================================
+// ======= 28/ Stryker Configuration =======
 // ====================================
 // ====================================
 
-suite('27/ Stryker Configuration', () => {
+suite('28/ Stryker Configuration', () => {
 	const root = path.resolve(__dirname, '../..');
 	const config = load_config('stryker.config.mjs');
 	// Every target, in the order the config lists them: adding or dropping one is a
@@ -7212,7 +8546,8 @@ suite('27/ Stryker Configuration', () => {
 		'static/ergopti_plus/_shared/core/ui/data/tooltip/layout.js',
 		'static/ergopti_plus/_shared/core/ui/data/tooltip/lifecycle.js',
 		'static/ergopti_plus/_shared/settings/data/value_schema/value_check.js',
-		'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js'
+		'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
+		'static/ergopti_plus/_shared/ui/layout_analysis/pdf_text.js'
 	];
 
 	test('runs this harness as its only test command', () => {
@@ -7255,8 +8590,8 @@ suite('27/ Stryker Configuration', () => {
 // ============================================
 // ============================================
 
-console.log(`\n--- Results: ${total_pass} passed, ${total_fail} failed ---`);
-
-if (total_fail > 0) {
-	process.exit(1);
-}
+// The tests that awaited settle before the summary: the run is the process.
+Promise.all(PENDING_TESTS).then(() => {
+	console.log(`\n--- Results: ${total_pass} passed, ${total_fail} failed ---`);
+	if (total_fail > 0) process.exit(1);
+});

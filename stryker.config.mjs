@@ -84,6 +84,10 @@ const config = {
 		// end-character and cascade selection, and the planner that types only
 		// the replacement it can prove a driver would type back.
 		'static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
+		// The PDF text reader the Comparer reads a .pdf through: its lexer, its
+		// dictionaries and fonts, and the pen that follows the text operators,
+		// each a published stage the harness pins on its own input.
+		'static/ergopti_plus/_shared/ui/layout_analysis/pdf_text.js',
 		'!**/node_modules/**'
 	],
 
