@@ -88,6 +88,7 @@ const config = {
 		// dictionaries and fonts, and the pen that follows the text operators,
 		// each a published stage the harness pins on its own input.
 		'static/ergopti_plus/_shared/ui/layout_analysis/pdf_text.js',
+		'static/ergopti_plus/_shared/ui/layout_analysis/corpus_files.js',
 		'!**/node_modules/**'
 	],
 
