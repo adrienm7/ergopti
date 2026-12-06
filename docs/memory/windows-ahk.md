@@ -1794,3 +1794,14 @@ as "not readable yet, read it next tick" inside its own deadline and lets every
 other error fail fast (`OllamaManagedBootstrap._Currency`, `managed-held-source`
 tests). A one-shot callback step cannot wait and fails closed. POSIX drivers see
 the old or the new inode, never a busy file.
+
+### project-pnp-restart-cycles-only-the-topmost-device
+
+Disabling a PnP device removes its child devnodes until it is enabled again,
+so a worker that cycles a parent and its own child cannot enable the child
+(« not present ») and reports a failure after a restart that worked. The
+touchpad filter matches both the « I2C HID » bus device and the « Input
+Configuration » collection under it on ELAN touchpads. Action: walk
+`DEVPKEY_Device_Parent` and cycle only matches with no matching ancestor
+(`_GestureRestartBuildPsScript`), and publish the PowerShell reason in the
+result file, since the elevated console is hidden.
