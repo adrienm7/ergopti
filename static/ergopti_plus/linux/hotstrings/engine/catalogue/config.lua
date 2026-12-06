@@ -1598,7 +1598,7 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 	-- catalogue is gated without a second list to keep in step.
 	local common_requested = false
 	if group_choice(choices, "autocorrection") == true then
-		for _, entry in ipairs(ManifestReader.declared_section_entries("hotstrings.autocorrection")) do
+		for _, entry in ipairs(ManifestReader.declared_section_entries(ConfigKeys.KEY.HOTSTRINGS_AUTOCORRECTION)) do
 			if section_choice(choices, "autocorrection", entry.id) == true then common_requested = true end
 		end
 	end
