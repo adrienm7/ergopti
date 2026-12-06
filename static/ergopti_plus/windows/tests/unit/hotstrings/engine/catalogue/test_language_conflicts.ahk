@@ -93,9 +93,16 @@ Test("language conflicts: the shared vectors (language-conflicts)", TestLanguage
 _LCT_Replay(Rules, Text, Mask) {
 	global HSE_CascadeMaxArrows, _AHK_SendInput, _SendHook, _HotstringRegistrar, _HFR_Screen
 	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
+	global _OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE
 	State := _HSE_LanguageState()
 	Saved := [_AHK_SendInput, _SendHook, _HotstringRegistrar, HSE_CascadeMaxArrows,
 		HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS, State.resolve]
+	SavedHost := [_OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE]
+	; A plain editor stands in front: the window really in front (a terminal, a
+	; paste host) would take another send path and the replay read nothing.
+	OutputHostResolverConfigure((*) => Map("Hwnd", 4242, "Pid", 4243),
+		(*) => Map("Exe", "Code.exe", "Class", "Chrome_WidgetWin_1"),
+		(*) => Map("Ok", true, "Title", "language conflicts fixture", "TimedOut", false))
 	_HFR_Screen := "", _SendHook := 0, _HotstringRegistrar := 0, _AHK_SendInput := _HFR_SendInput
 	HSE_CascadeMaxArrows := 1, HSE_WORD_TERMINATORS := " `t`n", HSE_CONSUMED_DELIMITERS := ""
 	State.resolve := Mask ? ((Hwnd) => Mask) : 0, State.hwnd := -1
@@ -124,6 +131,8 @@ _LCT_Replay(Rules, Text, Mask) {
 		_AHK_SendInput := Saved[1], _SendHook := Saved[2], _HotstringRegistrar := Saved[3]
 		HSE_CascadeMaxArrows := Saved[4], HSE_WORD_TERMINATORS := Saved[5], HSE_CONSUMED_DELIMITERS := Saved[6]
 		State.resolve := Saved[7], State.hwnd := -1
+		OutputHostResolverConfigure(SavedHost[2], SavedHost[3], SavedHost[4])
+		_OUTPUT_HOST_CACHE := SavedHost[1]
 		HSE_RegistryClear()
 		HSE_HardReset()
 	}
@@ -188,8 +197,8 @@ Test("language conflicts: the TSV cache carries the tag (language-conflicts-cach
 	TestLanguageConflicts_CacheColumn)
 
 TestLanguageConflicts_DisabledEntry() {
-	global _LC_Settings, ScriptInformation
-	Saved := _LC_Settings
+	global _LC_Settings, _LC_LastEntry, _LC_LastHwnd
+	Saved := _LC_Settings, SavedHidden := A_DetectHiddenWindows
 	HSE_RegistryClear()
 	try {
 		LanguageConflicts_Publish(Map("disabled_entries", ["french_autocorrection/accents/diner"]))
@@ -202,10 +211,15 @@ TestLanguageConflicts_DisabledEntry() {
 		AssertFalse(Registered.Has("diner"), "a disabled entry is not registered, in any case variant")
 		AssertTrue(Registered.Has("cote"), "the other entries of its section are")
 		AssertEqual("cote", Registered["cote"].SourceTrigger, "a bundled Spec names its written trigger")
-		LanguageConflicts_NoteLastEntry(Registered["cote"])
+		; The script's own window stands for the one typed in; it is hidden.
+		DetectHiddenWindows(true)
+		LanguageConflicts_NoteFired(Registered["cote"], A_ScriptHwnd)
 		AssertEqual("french_autocorrection/accents/cote", LanguageConflicts_LastEntry()["key"])
+		AssertEqual(StrLower(WinGetProcessName("ahk_id " . A_ScriptHwnd)), LanguageConflicts_LastApp(),
+			"the executable of the window it fired in is named")
 	} finally {
-		_LC_Settings := Saved
+		_LC_Settings := Saved, _LC_LastEntry := 0, _LC_LastHwnd := 0
+		DetectHiddenWindows(SavedHidden)
 		HSE_RegistryClear()
 	}
 }

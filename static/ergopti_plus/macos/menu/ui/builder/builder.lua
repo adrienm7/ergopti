@@ -559,6 +559,9 @@ local function build_hotstrings_rows(ctx, menu_mods)
 			if not holds.focus_unchecked then return {} end
 			return ManifestMenu.status_rows("hotstrings_menu", "hotstrings_focus_unchecked", "focus_unchecked") or {}
 		end,
+		-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua)
+		["hotstring_typed_languages"]     = function() return require("hotstrings.ui.menu.language_rows").typed_languages(ctx) end,
+		["hotstring_disabled_entries"]    = function() return require("hotstrings.ui.menu.language_rows").disabled_entries(ctx) end,
 		["hotstring_categories_standard"] = function() return std_groups end,
 		["hotstring_languages"]           = function() return language_rows end,
 		-- Provider data straight from menu_hotstrings_custom since 2026-08-07:

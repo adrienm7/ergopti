@@ -858,6 +858,7 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 					-- The compiled output template of a `template = true` entry.
 					template          = admitted.template,
 					conflicts         = LanguageFilter.checked_tag(entry.conflicts, name, sec_name),
+					source_trigger    = entry.trigger,
 				} }
 				end
 				::continue_entry::

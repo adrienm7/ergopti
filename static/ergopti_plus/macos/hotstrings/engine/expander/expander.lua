@@ -529,6 +529,8 @@ end
 --- @return string emitted_str The bytes that will echo as physical key events.
 --- @return string logical_text All text inserted, including clipboard output.
 local function emit_dispatch(m, to_type)
+	-- The tray's « Ne plus jamais corriger « … » » acts on the last bundled entry.
+	if m.source_trigger ~= nil then LanguageFilter.note_fired(m) end
 	if m.plain_repl == m.repl then
 		return km_utils.emit_text(to_type)
 	end

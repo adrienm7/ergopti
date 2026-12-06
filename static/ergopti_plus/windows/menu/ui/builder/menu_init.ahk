@@ -375,6 +375,9 @@ _MI_StageHotstrings() {
 		"magic_key_config",              (*) => _HS_MagicKeyRows(),
 		"delays_colors",                 (*) => _HS_DelaysColorsRows(),
 		"preview_bubbles",               (*) => _HS_PreviewBubbleRows(),
+		; « Je tape aussi en » and « Ne plus jamais corriger » (language_rows.ahk).
+		"hotstring_typed_languages",     (*) => _HS_TypedLanguageRows(),
+		"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and
 		; position — is the renderer's now; the submenu hanging off each one is
 		; still SubMenus[Category], assembled by a different subsystem, and is

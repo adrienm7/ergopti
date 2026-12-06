@@ -256,6 +256,8 @@ global _DefaultLogsDir := _LogsDir
 ; settings/engine/io.ahk calls. Definitions only; the category tables they read are
 ; declared by menu/ui/tray_menu.ahk, which is not loaded, so a test supplies them.
 #Include ../menu/ui/builder/submenus.ahk
+; The « Je tape aussi en » and disabled-entry rows (test_language_rows.ahk).
+#Include ../menu/ui/builder/language_rows.ahk
 #Include ../_generated/features_manifest.ahk
 #Include ../menu/engine/manifest_reader.ahk
 ; Native manifest-built menu rows use the same pure label owner as tray boot.
@@ -2174,6 +2176,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_final_result.ahk
 #Include unit/hotstrings/engine/engine/test_collision_priority.ahk
 #Include unit/hotstrings/engine/catalogue/test_language_conflicts.ahk
+#Include unit/menu/builder/test_language_rows.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk

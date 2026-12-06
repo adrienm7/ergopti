@@ -33,8 +33,12 @@
 ; "disabled_set", Map); 0 until LanguageConflicts_Publish runs.
 global _LC_Settings := 0
 
-; The last bundled entry the engine fired: Map("key", "trigger", "output"), or 0.
+; The last bundled entry the engine fired: Map("key", "trigger"), or 0.
 global _LC_LastEntry := 0
+
+; The window a hotstring last fired in: the menu's per-application languages name
+; its executable (0 before the first).
+global _LC_LastHwnd := 0
 
 
 
@@ -449,24 +453,59 @@ LanguageConflicts_MaskForWindow(Hwnd) {
 }
 
 /**
- * Notes the last bundled entry the engine fired, which the menu offers to turn
- * off. A personal or dynamic entry has no SourceTrigger and is never noted.
- * @param {Object} Spec The fired Spec.
+ * The last correction the menu offers to turn off: a fired bundled entry, by
+ * the ids its key is made of. A personal or extension-pack group, whose id the
+ * key cannot hold, is never offered (the Lua twin's fired_entry).
+ * @param {Any} Group
+ * @param {Any} Section
+ * @param {Any} Trigger As written in the catalogue.
+ * @returns {Map|Integer} Map("key", "trigger"), or 0.
  */
-LanguageConflicts_NoteLastEntry(Spec) {
-	global _LC_LastEntry
-	try {
-		Key := LanguageConflicts_EntryKey(StrLower(Spec.Category), StrLower(Spec.Section), Spec.SourceTrigger)
-		_LC_LastEntry := Map("key", Key, "trigger", Spec.SourceTrigger,
-			"output", Spec.HasOwnProp("Replacement") && Spec.Replacement is String ? Spec.Replacement : "")
-	}
+LanguageConflicts_FiredEntry(Group, Section, Trigger) {
+	if !(Group is String) || !RegExMatch(Group, "^[a-z0-9_]+$")
+		return 0
+	if !(Section is String) || !RegExMatch(Section, "^[a-z0-9_]+$")
+		return 0
+	if !(Trigger is String) || Trigger == ""
+		return 0
+	return Map("key", Group . "/" . Section . "/" . Trigger, "trigger", Trigger)
+}
+
+/**
+ * Notes a fired hotstring: the application it fired in, which the menu's
+ * per-application languages name, and the bundled entry, which « Ne plus
+ * jamais corriger « … » » turns off. A personal or dynamic entry has no
+ * SourceTrigger and is never offered. Only the window handle is read here: the
+ * executable's name is a process query, kept off the dispatch, and the menu
+ * reads it (LanguageConflicts_LastApp).
+ * @param {Object} Spec The fired Spec.
+ * @param {Integer} Hwnd The window in front; read here when omitted.
+ */
+LanguageConflicts_NoteFired(Spec, Hwnd := unset) {
+	global _LC_LastEntry, _LC_LastHwnd
+	_LC_LastHwnd := IsSet(Hwnd) ? Hwnd : DllCall("GetForegroundWindow", "Ptr")
+	if !Spec.HasOwnProp("SourceTrigger") || !Spec.HasOwnProp("Category") || !Spec.HasOwnProp("Section")
+		return
+	Entry := LanguageConflicts_FiredEntry(StrLower(Spec.Category), StrLower(Spec.Section), Spec.SourceTrigger)
+	if Entry is Map
+		_LC_LastEntry := Entry
 }
 
 /**
  * The last bundled entry fired, or 0.
- * @returns {Map|Integer}
+ * @returns {Map|Integer} Map("key", "trigger"), or 0.
  */
 LanguageConflicts_LastEntry() {
 	global _LC_LastEntry
 	return _LC_LastEntry
+}
+
+/**
+ * The executable of the window a hotstring last fired in, lower case; "" before
+ * the first, or once that window is gone.
+ * @returns {String}
+ */
+LanguageConflicts_LastApp() {
+	global _LC_LastHwnd
+	return LanguageConflicts_WindowApp(_LC_LastHwnd)
 }

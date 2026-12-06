@@ -730,6 +730,9 @@ function M.new()
 				-- expansion-delay gate on the keystroke path, and the preview's
 				-- per-section "hide the bubble" override.
 				section      = source.section,
+				-- The trigger as the catalogue writes it, which names a fired entry for
+				-- « Ne plus jamais corriger » (the result's source_trigger).
+				source_trigger = source.source_trigger,
 				personal_source = source.personal_source and PersonalFiles.copy(source.personal_source) or nil,
 				-- Provenance, carried since 2026-08-05. This record is a WHITELIST —
 				-- anything the loader does not copy is gone by the time a consumer
@@ -1210,6 +1213,9 @@ function M.new()
 			-- third rung of five, could never take effect.
 			section            = mapping.section,
 			personal_source_id = mapping.personal_source and mapping.personal_source.id or nil,
+			-- The trigger as the catalogue writes it: « Ne plus jamais corriger » names
+			-- the entry by it (hotstrings/engine/language_conflicts.lua fired_entry).
+			source_trigger     = mapping.source_trigger,
 			-- The mapping's payload is PII and must not be persisted or logged in
 			-- clear. This travels with the RESULT rather than being looked up again
 			-- by the caller because the caller no longer holds the mapping: by the

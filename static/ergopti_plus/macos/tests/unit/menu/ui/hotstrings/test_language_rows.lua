@@ -1,0 +1,83 @@
+--- tests/unit/menu/ui/hotstrings/test_language_rows.lua
+
+--- ==============================================================================
+--- MODULE: Hotstring Language Menu Rows — writes (macOS)
+--- DESCRIPTION:
+--- hotstrings/ui/menu/language_rows.lua with a recording menu context: a row
+--- saves the menu state, publishes it to the expander and reloads the group
+--- holding the entry; a refused save is rolled back. The hotstring settings
+--- window turns an entry back on through the same path, and only a listed one.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+
+local OWNED_MODULES = {
+	"hotstrings.ui.menu.language_rows",
+	"hotstrings.engine.expander.language_filter",
+}
+
+--- A menu context recording what the rows do.
+local function context(saved)
+	local seen = { published = {}, reloaded = {}, updates = 0 }
+	local ctx = {
+		state = { typed_languages = {}, typed_languages_apps = {},
+			disabled_entries = { "french_autocorrection/accents/diner", "french_autocorrection/accents/cote" } },
+		save_prefs = function() return saved end,
+		keymap = {
+			set_language_settings = function(settings)
+				seen.published[#seen.published + 1] = settings
+				require("hotstrings.engine.expander.language_filter").publish(settings)
+				return true
+			end,
+			is_group_enabled = function() return true end,
+			reload_toml = function(group, path) seen.reloaded[#seen.reloaded + 1] = group .. "@" .. path return true end,
+		},
+		hotfile_paths = { french_autocorrection = "/virtual/autocorrection.toml" },
+		updateMenu = function() seen.updates = seen.updates + 1 end,
+		do_reload = function() error("a loaded group is reloaded alone") end,
+	}
+	return ctx, seen
+end
+
+local function with_rows(callback)
+	return helpers.with_fresh_modules(OWNED_MODULES, function()
+		local Rows = require("hotstrings.ui.menu.language_rows")
+		local Filter = require("hotstrings.engine.expander.language_filter")
+		local ok, err = pcall(callback, Rows, Filter)
+		Filter.publish({})
+		if not ok then error(err, 0) end
+	end)
+end
+
+helpers.describe("macOS hotstrings: the language rows write through the menu state", function()
+	helpers.it("(language-rows-window) the settings window turns a listed entry back on", function()
+		with_rows(function(Rows, Filter)
+			local ctx, seen = context(true)
+			Filter.publish({ disabled_entries = ctx.state.disabled_entries })
+			helpers.assert_eq(#Rows.disabled_entries(ctx), 1, "the menu rows are built first: the list alone")
+			local view = Rows.disabled_entries_view()
+			helpers.assert_eq(#view.entries, 2)
+			helpers.assert_eq(Rows.enable_entry("french_autocorrection/accents/bete"), false,
+				"a key outside the list changes nothing")
+			helpers.assert_eq(#seen.published, 0)
+			helpers.assert_eq(Rows.enable_entry("french_autocorrection/accents/diner"), true)
+			helpers.assert_eq(table.concat(ctx.state.disabled_entries, ","), "french_autocorrection/accents/cote")
+			helpers.assert_eq(Filter.settings().disabled_set["french_autocorrection/accents/diner"], nil,
+				"published to the expander")
+			helpers.assert_eq(seen.reloaded[1], "french_autocorrection@/virtual/autocorrection.toml",
+				"the group holding it is loaded again")
+			helpers.assert_eq(seen.updates, 1, "the menu is redrawn")
+		end)
+	end)
+
+	helpers.it("(language-rows-rollback) a refused save keeps the previous list and publishes nothing", function()
+		with_rows(function(Rows, Filter)
+			local ctx, seen = context(false)
+			Filter.publish({ disabled_entries = ctx.state.disabled_entries })
+			Rows.disabled_entries(ctx)
+			helpers.assert_eq(Rows.enable_entry("french_autocorrection/accents/diner"), false)
+			helpers.assert_eq(#ctx.state.disabled_entries, 2, "rolled back")
+			helpers.assert_eq(#seen.published, 0)
+		end)
+	end)
+end)

@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "שפות הקלדה לפי יישום",
 	"menu.hotstrings.typed_languages_app": "עבור {1}",
 	"menu.hotstrings.typed_languages_app_default": "כמו שאר היישומים",
-	"menu.hotstrings.typed_languages_no_app": "לפי יישום: הקלד/י קודם ביישום",
 	"menu.hotstrings.disabled_entries": "מילים שלעולם אינן מתוקנות",
 	"menu.hotstrings.disabled_entries_none": "אין מילים",
 	"menu.hotstrings.disable_last_entry": "לעולם לא לתקן שוב את „{1}”",
-	"menu.hotstrings.disable_last_entry_none": "לעולם לא לתקן שוב: אין תיקון אחרון",
 	"menu.hotstrings.disabled_entry_enable": "לתקן שוב את „{1}”"
 }

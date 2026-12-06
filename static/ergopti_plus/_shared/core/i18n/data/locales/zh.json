@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "按应用设置输入语言",
 	"menu.hotstrings.typed_languages_app": "用于 {1}",
 	"menu.hotstrings.typed_languages_app_default": "与其他应用相同",
-	"menu.hotstrings.typed_languages_no_app": "按应用：请先在该应用中输入",
 	"menu.hotstrings.disabled_entries": "从不更正的词",
 	"menu.hotstrings.disabled_entries_none": "没有词",
 	"menu.hotstrings.disable_last_entry": "不再更正“{1}”",
-	"menu.hotstrings.disable_last_entry_none": "不再更正：没有最近的更正",
 	"menu.hotstrings.disabled_entry_enable": "重新更正“{1}”"
 }

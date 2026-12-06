@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "Языки ввода по приложениям",
 	"menu.hotstrings.typed_languages_app": "Для {1}",
 	"menu.hotstrings.typed_languages_app_default": "Как другие приложения",
-	"menu.hotstrings.typed_languages_no_app": "По приложению: сначала печатайте в приложении",
 	"menu.hotstrings.disabled_entries": "Никогда не исправляемые слова",
 	"menu.hotstrings.disabled_entries_none": "Нет слов",
 	"menu.hotstrings.disable_last_entry": "Больше никогда не исправлять «{1}»",
-	"menu.hotstrings.disable_last_entry_none": "Больше не исправлять: нет недавнего исправления",
 	"menu.hotstrings.disabled_entry_enable": "Снова исправлять «{1}»"
 }

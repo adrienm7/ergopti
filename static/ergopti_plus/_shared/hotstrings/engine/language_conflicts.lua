@@ -125,6 +125,20 @@ function M.entry_key(group, section, trigger)
 	return group .. SEP .. section .. SEP .. trigger
 end
 
+--- The last correction the menu offers to turn off: a fired bundled entry, by
+--- the ids its key is made of. A personal or extension-pack group, whose id the
+--- key cannot hold, is never offered: the user edits their own file.
+--- @param group any The fired mapping's group id.
+--- @param section any Its section id.
+--- @param trigger any Its trigger as written in the catalogue.
+--- @return table|nil { key, trigger }
+function M.fired_entry(group, section, trigger)
+	if type(group) ~= "string" or not group:match("^[a-z0-9_]+$") then return nil end
+	if type(section) ~= "string" or not section:match("^[a-z0-9_]+$") then return nil end
+	if type(trigger) ~= "string" or trigger == "" then return nil end
+	return { key = group .. SEP .. section .. SEP .. trigger, trigger = trigger }
+end
+
 --- Reads an entry key back.
 --- @param key any
 --- @return string|nil group nil for a malformed key.

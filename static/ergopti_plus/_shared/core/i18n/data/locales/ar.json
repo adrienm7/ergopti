@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "اللغات المكتوبة حسب التطبيق",
 	"menu.hotstrings.typed_languages_app": "لـ {1}",
 	"menu.hotstrings.typed_languages_app_default": "مثل التطبيقات الأخرى",
-	"menu.hotstrings.typed_languages_no_app": "حسب التطبيق: اكتب أولًا في التطبيق",
 	"menu.hotstrings.disabled_entries": "كلمات لا تُصحَّح أبدًا",
 	"menu.hotstrings.disabled_entries_none": "لا كلمة",
 	"menu.hotstrings.disable_last_entry": "عدم تصحيح «{1}» مرة أخرى أبدًا",
-	"menu.hotstrings.disable_last_entry_none": "عدم التصحيح أبدًا: لا تصحيح حديث",
 	"menu.hotstrings.disabled_entry_enable": "تصحيح «{1}» من جديد"
 }

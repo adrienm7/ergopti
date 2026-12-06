@@ -2121,6 +2121,16 @@ local personal_files = {}
 -- Loading order determines group_order (asc = higher priority), so personal
 -- hotstrings must be registered FIRST to beat same-length common hotstrings.
 keymap.defer_sort()
+-- « Ne plus jamais corriger ce mot »: the loader skips a disabled entry while
+-- it reads the files below, so the saved list is published before the first
+-- group. The menu state publishes the same settings again once it starts.
+if keymap.set_language_settings({
+	typed_languages = boot_saved_prefs.typed_languages,
+	typed_languages_apps = boot_saved_prefs.typed_languages_apps,
+	disabled_entries = boot_saved_prefs.disabled_entries,
+}) ~= true then
+	error("the typed-language settings did not commit before the hotstring groups load")
+end
 Boot.mark("TOML discovery + ordering")
 Boot.stage("Hotstring groups registered (personal + dynamic + common)")
 

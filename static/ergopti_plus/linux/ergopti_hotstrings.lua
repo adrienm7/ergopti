@@ -1880,6 +1880,8 @@ local function main()
 					and delivery.error or delivery
 
 				if expansion_committed then
+					-- The tray's « Ne plus jamais corriger « … » » acts on this one.
+					require("hotstrings.engine.language_settings").note_fired(result)
 					-- Logical telemetry and undo are commit records: publishing either
 					-- before the last checked SYN_REPORT invents an expansion the target
 					-- application may never have received.

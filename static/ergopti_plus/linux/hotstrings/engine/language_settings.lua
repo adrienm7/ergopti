@@ -27,6 +27,8 @@ local LOG = "hotstrings.language_settings"
 
 local _settings = nil
 local _front = nil
+-- The last bundled entry fired ({ key, trigger }), which the menu offers to turn off.
+local _last = nil
 
 --- Resolves the three leaves of a decoded configuration.
 local function resolve_settings(document, mark)
@@ -130,6 +132,32 @@ function M.toggle_language(code)
 	return persist(KEY.HOTSTRINGS_TYPED_LANGUAGES, Conflicts.toggled(M.current().languages, code))
 end
 
+--- Sets the global list.
+--- @param list table Language codes.
+--- @return boolean committed
+function M.set_languages(list)
+	local valid, detail = Conflicts.valid_languages(list)
+	if not valid then
+		Logger.warn(LOG, "Typed languages refused: %s.", tostring(detail))
+		return false
+	end
+	return persist(KEY.HOTSTRINGS_TYPED_LANGUAGES, Conflicts.sorted(list))
+end
+
+--- Notes a fired expansion: the menu offers to turn off the last bundled entry.
+--- @param result table The shared matcher's result (group, section, source_trigger, personal_source_id).
+function M.note_fired(result)
+	if result.personal_source_id ~= nil then return end
+	local entry = Conflicts.fired_entry(result.group, result.section, result.source_trigger)
+	if entry ~= nil then _last = entry end
+end
+
+--- The last bundled entry fired, or nil.
+--- @return table|nil { key, trigger }
+function M.last_entry()
+	return _last
+end
+
 --- Sets an application's own list; nil follows the global list again.
 --- @param app string
 --- @param list table|nil
@@ -165,7 +193,7 @@ end
 
 --- Forgets the cached settings and focus (test seam).
 function M._reset_for_tests()
-	_settings, _front = nil, nil
+	_settings, _front, _last = nil, nil, nil
 	require("hotstrings.engine.matcher").set_blocked_languages(nil)
 end
 

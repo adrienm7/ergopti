@@ -80,7 +80,7 @@ helpers.describe("ui.bridge_handlers", function()
       helpers.assert_eq(#pushed, 1, "exactly one push into the page")
       helpers.assert_eq(pushed[1].app, "hotstrings_config_window",
         "into the page's own directory name")
-      for _, key in ipairs({ "categories", "groups", "presets", "global_default_delay_ms" }) do
+      for _, key in ipairs({ "categories", "groups", "presets", "global_default_delay_ms", "disabled_entries" }) do
         helpers.assert_true(pushed[1].js:find('"' .. key .. '"', 1, true) ~= nil,
           "carrying " .. key .. ", which script.js reads")
       end
@@ -94,6 +94,35 @@ helpers.describe("ui.bridge_handlers", function()
     -- send and this bridge did not answer (set_priority, clear_priority,
     -- set_all_grey, close) went unnoticed: the suite was green and comparing
     -- nothing.
+    helpers.it("(language-rows-window) 'enable_entry' turns a listed entry back on and reloads the catalogue", function()
+      local LanguageSettings = require("hotstrings.engine.language_settings")
+      local Conflicts = require("hotstrings.engine.language_conflicts")
+      local s2, writes, reloads = build_mock_state(), {}, 0
+      s2.config.reload = function() reloads = reloads + 1 end
+      local original = LanguageSettings.set_entry_disabled
+      local manager = package.loaded["core.ui.ui.webview_manager"]
+      package.loaded["core.ui.ui.webview_manager"] = { eval_js = function() return true end }
+      LanguageSettings._adopt_for_tests(Conflicts.resolve({ hotstrings = {
+        disabled_entries = { "french_autocorrection/accents/diner" } } },
+        require("menu.engine.manifest_reader").default_for))
+      LanguageSettings.set_entry_disabled = function(key, disabled)
+        writes[#writes + 1] = { key, disabled }
+        return true
+      end
+      local ok, err = pcall(function()
+        handler.on_message({ action = "enable_entry", key = "french_autocorrection/accents/cote" }, s2)
+        handler.on_message({ action = "enable_entry", key = 42 }, s2)
+        helpers.assert_eq(#writes, 0, "a key outside the list changes nothing")
+        handler.on_message({ action = "enable_entry", key = "french_autocorrection/accents/diner" }, s2)
+        helpers.assert_eq(writes, { { "french_autocorrection/accents/diner", false } })
+        helpers.assert_eq(reloads, 1, "the loader reads the catalogue again")
+      end)
+      LanguageSettings.set_entry_disabled = original
+      LanguageSettings._reset_for_tests()
+      package.loaded["core.ui.ui.webview_manager"] = manager
+      if not ok then error(err, 0) end
+    end)
+
     helpers.it("(hotstrings-setting-validation) refuses malformed colours and fractional priorities", function()
       local s2, seen = build_mock_state(), {}
       s2.config.set_override = function(...) seen[#seen + 1] = { ... }; return true end

@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "Języki pisane w aplikacji",
 	"menu.hotstrings.typed_languages_app": "Dla {1}",
 	"menu.hotstrings.typed_languages_app_default": "Jak inne aplikacje",
-	"menu.hotstrings.typed_languages_no_app": "Dla aplikacji: najpierw pisz w aplikacji",
 	"menu.hotstrings.disabled_entries": "Słowa nigdy niepoprawiane",
 	"menu.hotstrings.disabled_entries_none": "Żadne słowo",
 	"menu.hotstrings.disable_last_entry": "Nigdy więcej nie poprawiaj „{1}”",
-	"menu.hotstrings.disable_last_entry_none": "Nigdy więcej nie poprawiaj: brak ostatniej poprawki",
 	"menu.hotstrings.disabled_entry_enable": "Znowu poprawiaj „{1}”"
 }

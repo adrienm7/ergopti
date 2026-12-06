@@ -1036,7 +1036,45 @@ local function _manifest_hotstring_rows(ctx, config)
 	}
 
 	local personal_choices_admitted = true
+	-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua):
+	-- the languages apply at once through the matcher; a disabled entry reloads the catalogue.
+	local LanguageSettings = require("hotstrings.engine.language_settings")
+	local LanguageMenu = require("hotstrings.engine.language_menu")
+	local function language_changed(committed)
+		if not committed then
+			SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
+		end
+		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+		return committed
+	end
+	local function language_name(code)
+		for _, row in ipairs(LocaleTable) do
+			if row.code == code then return row.name end
+		end
+		error("The locale table names no language '" .. tostring(code) .. "'.")
+	end
 	local providers = {
+		["hotstring_typed_languages"] = function()
+			local app = LanguageSettings.current_app()
+			return LanguageMenu.typed_languages_rows({
+				t = i18n_safe, settings = LanguageSettings.current(), platform = "linux",
+				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
+				app = app, app_name = app,
+				set_languages = function(list) return language_changed(LanguageSettings.set_languages(list)) end,
+				set_app_languages = function(list) return language_changed(LanguageSettings.set_app_languages(app, list)) end,
+			})
+		end,
+		["hotstring_disabled_entries"] = function()
+			return LanguageMenu.disabled_entries_rows({
+				t = i18n_safe, settings = LanguageSettings.current(), last = LanguageSettings.last_entry(),
+				set_disabled = function(key, disabled)
+					local committed = LanguageSettings.set_entry_disabled(key, disabled)
+					-- The loader skips a disabled entry, so the catalogue is read again.
+					if committed and config.reload then config.reload() end
+					return language_changed(committed)
+				end,
+			})
+		end,
 		["hotstring_categories_standard"] = function()
 			local rows = {}
 			append_class(rows, "standard")

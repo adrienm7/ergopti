@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "Langues tapées par application",
 	"menu.hotstrings.typed_languages_app": "Pour {1}",
 	"menu.hotstrings.typed_languages_app_default": "Comme les autres applications",
-	"menu.hotstrings.typed_languages_no_app": "Par application : tapez d’abord dans l’application",
 	"menu.hotstrings.disabled_entries": "Mots jamais corrigés",
 	"menu.hotstrings.disabled_entries_none": "Aucun mot",
 	"menu.hotstrings.disable_last_entry": "Ne plus jamais corriger « {1} »",
-	"menu.hotstrings.disable_last_entry_none": "Ne plus jamais corriger : aucune correction récente",
 	"menu.hotstrings.disabled_entry_enable": "Corriger de nouveau « {1} »"
 }

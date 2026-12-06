@@ -238,6 +238,8 @@ local function _build_initial_payload(state, bindings)
 		groups                  = {},
 		presets                 = presets,
 		global_default_delay_ms = 0,
+		disabled_entries        = require("hotstrings.engine.language_menu").disabled_entries_view(i18n_label,
+			require("hotstrings.engine.language_settings").current()),
 	}
 
 	if type(config) ~= "table" or type(config.resolve) ~= "function" then
@@ -382,6 +384,21 @@ function M.on_message(payload, state, context)
 	if type(payload) ~= "table" then return nil end
 
 	local action = payload.action
+	-- « Mots jamais corrigés »: the tray menu's write path, then the catalogue
+	-- read again (its loader skips a disabled entry) and a fresh page.
+	if action == "enable_entry" then
+		local LanguageSettings = require("hotstrings.engine.language_settings")
+		local key = payload.key
+		if type(key) ~= "string" or not LanguageSettings.current().disabled_set[key] then
+			Logger.warn(LOG, "Entry to turn back on not in the list: %s.", tostring(key))
+		elseif LanguageSettings.set_entry_disabled(key, false) == true then
+			local config = state and state.config
+			if type(config) == "table" and type(config.reload) == "function" then config.reload() end
+		else
+			Logger.error(LOG, "Entry %s was not turned back on.", key)
+		end
+		return push_state(state, context)
+	end
 	local section_action = action == "set_delay" or action == "clear_delay" or action == "set_color"
 		or action == "clear_color" or action == "set_tooltip" or action == "clear_tooltip"
 		or action == "set_priority" or action == "clear_priority"

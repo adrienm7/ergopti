@@ -109,4 +109,29 @@ helpers.describe("shared engine: typed languages block tagged entries", function
 		helpers.assert_eq(disabled, true)
 		helpers.assert_eq(other, false)
 	end)
+
+	helpers.it("(language-conflicts-last-entry) the last bundled correction is noted from the engine's result", function()
+		local function fire(mapping)
+			local engine = Engine.new()
+			engine:load_mappings({ mapping })
+			local result
+			for ch in ("bete "):gmatch(".") do
+				result = engine:on_char(ch, { is_terminator = ch == " ", cascade_max_arrows = 1 }) or result
+			end
+			return result
+		end
+		local bundled = { trigger = "bete", replacement = "bête", is_word = true, auto_expand = false,
+			final_result = false, group = "french_autocorrection", section = "accents", source_trigger = "bete" }
+		-- A personal result as the engine reports one: its source id set.
+		local personal = { group = "personal", section = "mine", source_trigger = "bete", personal_source_id = "personal" }
+		local ok, err = pcall(function()
+			LanguageSettings.note_fired(personal)
+			helpers.assert_eq(LanguageSettings.last_entry(), nil, "a personal entry is never offered")
+			LanguageSettings.note_fired(fire(bundled))
+			helpers.assert_eq(LanguageSettings.last_entry().key, "french_autocorrection/accents/bete",
+				"the result carries the written trigger, group and section")
+		end)
+		LanguageSettings._reset_for_tests()
+		assert(ok, err)
+	end)
 end)

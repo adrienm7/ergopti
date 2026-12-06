@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "Uygulamaya göre yazılan diller",
 	"menu.hotstrings.typed_languages_app": "{1} için",
 	"menu.hotstrings.typed_languages_app_default": "Diğer uygulamalar gibi",
-	"menu.hotstrings.typed_languages_no_app": "Uygulamaya göre: önce uygulamada yazın",
 	"menu.hotstrings.disabled_entries": "Asla düzeltilmeyen sözcükler",
 	"menu.hotstrings.disabled_entries_none": "Sözcük yok",
 	"menu.hotstrings.disable_last_entry": "“{1}” bir daha asla düzeltilmesin",
-	"menu.hotstrings.disable_last_entry_none": "Bir daha asla düzeltme: yakın tarihli düzeltme yok",
 	"menu.hotstrings.disabled_entry_enable": "“{1}” yeniden düzeltilsin"
 }

@@ -31,6 +31,8 @@ local _settings = Conflicts.resolve({}, Manifest.default_for)
 local _front = nil
 local _blocked = nil
 local _watcher = nil
+-- The last bundled entry fired ({ key, trigger }), which the menu offers to turn off.
+local _last = nil
 
 --- Recomputes the blocked set for the application in front.
 local function refresh()
@@ -95,6 +97,27 @@ end
 --- @return boolean
 function M.is_disabled(group, section, trigger)
 	return Conflicts.is_disabled(_settings, group, section, trigger)
+end
+
+--- Notes a fired mapping: the tray's « Ne plus jamais corriger « … » » acts on
+--- the last bundled entry. The user's own groups are never offered.
+--- @param m table The mapping that fired (group, section, source_trigger).
+function M.note_fired(m)
+	if m.source_trigger == nil then return end
+	if require("hotstrings.engine.catalogue.personal_hotstrings").is_personal_group(m.group) then return end
+	local entry = Conflicts.fired_entry(m.group, m.section, m.source_trigger)
+	if entry ~= nil then _last = entry end
+end
+
+--- The last bundled entry fired, or nil.
+--- @return table|nil { key, trigger }
+function M.last_entry()
+	return _last
+end
+
+--- Forgets the last entry fired (test seam).
+function M._reset_last_for_tests()
+	_last = nil
 end
 
 --- An entry's tag checked against the shipped languages; an unknown code is logged.

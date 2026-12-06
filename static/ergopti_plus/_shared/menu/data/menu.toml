@@ -2733,6 +2733,22 @@ type = "group"
 id = "hotstrings_params"
 i18n = "menu.hotstrings.params"
 
+# « Je tape aussi en » and « Ne plus jamais corriger ce mot » (maintainer
+# decisions of 2026-12-04). The first row is one submenu: a checkbox per
+# language a bundled entry can conflict with, then the application in front and
+# its own list. The second is the command acting on the last correction (the
+# preview bubble cannot be clicked on Windows or macOS, so the tray carries it),
+# then « Mots jamais corrigés », the entries to turn back on. Same rows on the
+# three OS: _shared/hotstrings/engine/language_menu.lua for macOS and Linux,
+# windows/menu/ui/builder/language_rows.ahk.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_typed_languages"
+
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_disabled_entries"
+
 # No whole-tree « all sections » row (removed 2026-10-17): it switched on the
 # packs of every language and the programmable hotstrings at once. Each
 # category, language, dynamic, personal and extension submenu owns the bulk

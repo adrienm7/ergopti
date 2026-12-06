@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "Skrevne sprog pr. program",
 	"menu.hotstrings.typed_languages_app": "For {1}",
 	"menu.hotstrings.typed_languages_app_default": "Som de andre programmer",
-	"menu.hotstrings.typed_languages_no_app": "Pr. program: skriv først i programmet",
 	"menu.hotstrings.disabled_entries": "Ord der aldrig rettes",
 	"menu.hotstrings.disabled_entries_none": "Intet ord",
 	"menu.hotstrings.disable_last_entry": "Ret aldrig mere »{1}«",
-	"menu.hotstrings.disable_last_entry_none": "Ret aldrig mere: ingen nylig rettelse",
 	"menu.hotstrings.disabled_entry_enable": "Ret »{1}« igen"
 }

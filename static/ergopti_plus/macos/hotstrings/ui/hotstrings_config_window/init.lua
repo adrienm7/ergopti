@@ -406,6 +406,7 @@ local function build_state()
 		groups                = {},
 		presets               = COLOR_PRESETS,
 		global_default_delay_ms = global_default_delay_ms(),
+		disabled_entries      = require("hotstrings.ui.menu.language_rows").disabled_entries_view(),
 	}
 
 	-- Always present the common group
@@ -676,6 +677,12 @@ local function on_message(msg, owner)
 	if type(body) ~= "table" or type(body.action) ~= "string" then return false end
 
 	local action  = body.action
+	-- « Mots jamais corrigés »: the tray menu's write path, then a fresh page.
+	if action == "enable_entry" then
+		local committed = require("hotstrings.ui.menu.language_rows").enable_entry(body.key) == true
+		push_state(owner)
+		return committed
+	end
 	local cat     = body.category
 	local group   = body.group
 	local sec     = body.section

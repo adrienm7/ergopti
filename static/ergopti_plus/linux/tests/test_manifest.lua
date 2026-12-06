@@ -454,6 +454,7 @@ return {
 	"tests.meta.harness.test_helper_assertions",
 	"tests.unit.hotstrings.engine.catalogue.test_config",
 	"tests.unit.hotstrings.engine.catalogue.test_language_conflicts",
+	"tests.unit.hotstrings.engine.catalogue.test_language_menu",
 	"tests.unit.core.network.adapters.test_http_client_curl_native_post_redirect",
 	"tests.unit.core.network.adapters.test_http_client_curl_asynchronous_ownership",
 	"tests.unit.core.network.adapters.test_http_client_curl_file_digest_asynchronous",

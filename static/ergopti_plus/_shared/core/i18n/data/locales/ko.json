@@ -6915,10 +6915,8 @@
 	"menu.hotstrings.typed_languages_apps": "앱별 입력 언어",
 	"menu.hotstrings.typed_languages_app": "{1}용",
 	"menu.hotstrings.typed_languages_app_default": "다른 앱과 동일",
-	"menu.hotstrings.typed_languages_no_app": "앱별: 먼저 해당 앱에서 입력하세요",
 	"menu.hotstrings.disabled_entries": "교정하지 않는 단어",
 	"menu.hotstrings.disabled_entries_none": "단어 없음",
 	"menu.hotstrings.disable_last_entry": "‘{1}’ 다시는 교정하지 않기",
-	"menu.hotstrings.disable_last_entry_none": "다시는 교정하지 않기: 최근 교정 없음",
 	"menu.hotstrings.disabled_entry_enable": "‘{1}’ 다시 교정하기"
 }

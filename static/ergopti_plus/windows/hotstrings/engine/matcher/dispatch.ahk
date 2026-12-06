@@ -1594,9 +1594,9 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		if (Spec == "") {
 				return false
 		}
-		; « Ne plus jamais corriger ce mot » offers the last bundled entry proposed.
-		if Spec.HasOwnProp("SourceTrigger")
-				LanguageConflicts_NoteLastEntry(Spec)
+		; « Ne plus jamais corriger ce mot » offers the last bundled entry fired, and
+		; the per-application languages name the executable it fired in.
+		LanguageConflicts_NoteFired(Spec)
 		; Raw-callback specs (the natives migrated into the HSE: E-circumflex deadkey,
 		; "..." ellipsis) do all their own conditional, variable-length send/backspace;
 		; route them to _HSE_DispatchRawCallback so the engine never auto-strips a

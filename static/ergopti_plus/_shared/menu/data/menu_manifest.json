@@ -2945,6 +2945,14 @@
 			"i18n": "menu.hotstrings.params"
 		},
 		{
+			"type": "list",
+			"id": "hotstring_typed_languages"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_disabled_entries"
+		},
+		{
 			"type": "---"
 		},
 		{
