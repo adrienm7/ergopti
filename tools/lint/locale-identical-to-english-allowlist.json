@@ -2121,6 +2121,10 @@
 			"reason": "brand-or-feature-name",
 			"locales": ["da", "de", "es", "fr", "he", "hi", "nl", "no", "pt", "sv"]
 		},
+		"menu.hotstrings.typed_languages_app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no"]
+		},
 		"menu.layout.game_keys_app": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "no"]
