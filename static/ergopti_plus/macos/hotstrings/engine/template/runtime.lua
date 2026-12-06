@@ -80,6 +80,8 @@ local function build()
 		random = math.random,
 		secure_field = function() return (utils.is_secure_field()) end,
 		deadline_sec = Timings.sec("hotstrings", "template_prefetch_deadline_ms"),
+		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+		notice = function(text) require("platform.system.notifier").send(text, { kind = "warn" }) end,
 	})
 end
 

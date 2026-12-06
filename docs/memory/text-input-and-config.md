@@ -215,7 +215,11 @@ silently dropped on the next editor save. Drivers refuse a template entry with
 `executor_missing` until their loader sets `LINUX_TEMPLATE_EXECUTOR` (Linux: set,
 `hotstrings/engine/template/runner.lua`) or `MACOS_TEMPLATE_EXECUTOR`;
 `docs/design/hotstring-templates.md` holds the provider, env and executor
-contract. Linux traps: the daemon's `main()` is at LuaJIT's upvalue budget and
+contract. A render refusal (an empty `{clipboard}` is `empty_value`) types
+nothing and shows the translated `hotstring_template.refusal.*` notice on all
+three drivers; macOS once only logged it, so a new refusal path must reach the
+notice, not just the log. Linux traps: the daemon's `main()` is at LuaJIT's
+upvalue budget and
 `tests/support/main_startup_fixture.lua` allows only listed `require`s while
 `main` runs, so the template runner is required inline in the fire branch and
 never from the startup or shutdown path (pending waits die with

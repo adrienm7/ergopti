@@ -125,8 +125,11 @@ load refusal carries the 1-based code point position of the tag and the
 offending name; the editor shows it in plain words (and a did-you-mean for a
 mistyped name), the loader logs it once, with the reason and position only,
 never the output. A render refusal cancels the expansion: nothing is typed, the
-trigger stays as typed, one WARNING is logged, the driver's usual notice is
-shown when it has one. The loader adds three reasons of its own: `executor_missing`,
+trigger stays as typed, one WARNING is logged and the three drivers show the
+translated `hotstring_template.refusal.*` notice, which names the variable (an
+empty clipboard reads "“clipboard” is empty, so nothing was typed."). The
+editor's Template description says so and points at the `default` filter. The
+loader adds three reasons of its own: `executor_missing`,
 `template_with_action` and `template_not_boolean`.
 
 ## Limits
@@ -266,7 +269,7 @@ Ordered, merged where text is consecutive:
 1. Order of events: secure-field gate first (a template never runs there: no
    provider is called, the trigger stays); then prefetch and `render` (a refusal
    here leaves the trigger as typed, logs one WARNING with the reason and the
-   variable name, shows the driver's notice if it has one); only then erase the
+   variable name, shows the translated refusal notice); only then erase the
    trigger and execute the operations in order as one transaction under the
    driver's synthetic-input provenance, so no operation is seen as typing.
 2. The text of a template is typed through the driver's normal output path
@@ -306,7 +309,10 @@ How a template fires:
    field, the date and the generators) resolves inside the key callback: secure
    gate, render, then the trigger is erased and the operations typed in the same
    replacement transaction. A refusal returns "not fired": the key passes, the
-   trigger stays as typed, one WARNING names the reason and the variable.
+   trigger stays as typed, one WARNING names the reason and the variable, and
+   the executor shows the translated `hotstring_template.refusal.*` notice
+   (a warning notification), the secure-field refusal included, as Windows and
+   Linux do. A prefetch timer that cannot be armed refuses with `cancelled`.
 3. A template that needs a slow value (`url`, `selection`, `title`, `file`)
    first types the held key back, so the trigger is exactly as typed, fetches
    the values from a timer turn under `[hotstrings] template_prefetch_deadline_ms`,
