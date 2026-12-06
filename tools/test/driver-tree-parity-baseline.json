@@ -156,6 +156,7 @@
 	"tree:native": "linux+macos+windows",
 	"tree:native/archive_output": "linux",
 	"tree:native/keyboard_layout": "windows",
+	"tree:native/script_assemblies": "windows",
 	"tree:platform": "linux+macos+windows",
 	"tree:platform/desktop_focus": "linux+macos+windows",
 	"tree:platform/focus": "linux+macos+windows",

@@ -801,6 +801,10 @@ function mapCode(rel, tree) {
 		if (segment === 'keyboard_layout') return ['layouts', 'native', ...parts.slice(1)].join('/');
 		if (segment === 'archive_output') return ['updater', 'native', ...parts.slice(1)].join('/');
 		if (segment === 'nav_event_owner') return ['platform', 'native', ...parts.slice(1)].join('/');
+		// The C# the Windows build compiles into the workers' assemblies is one
+		// build input: it keeps its folder and moves with the flat native
+		// sources beside it, in the step that already numbers them.
+		if (segment === 'script_assemblies') return place('shortcuts', 'native', parts.slice(1));
 		if (isFile) return place('shortcuts', 'native', [segment]);
 	}
 	if (layer === 'data' && isFile) {
