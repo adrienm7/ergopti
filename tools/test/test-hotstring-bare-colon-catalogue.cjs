@@ -11,8 +11,9 @@
  * letter (« C: »), a clock time (« 12:30 »). This gate reads every shipped
  * catalogue TOML and proves that no end-character rule rewrites such text:
  * the only rules a bare colon can reach there re-case a token whose case does
- * not matter (URL schemes and drive letters are case-insensitive), and none
- * holds a digit or the colon itself.
+ * not matter (URL schemes and drive letters are case-insensitive), none holds
+ * the colon itself, and a digit appears only in a reviewed letter-led word
+ * (« tf1 ») that the rule only re-cases.
  * ==============================================================================
  */
 
@@ -82,12 +83,32 @@ function endCharacterRules() {
 const rules = endCharacterRules();
 assert.ok(rules.length > 100, `the catalogue holds end-character rules (read ${rules.length})`);
 
+// Reviewed word triggers that hold a digit: a letter-led whole word no clock
+// time, drive letter or URL scheme can be, which a bare colon after it only
+// re-cases. A new digit trigger fails until it is reviewed the same way.
+const REVIEWED_DIGIT_WORDS = new Set(['tf1']);
+
 for (const rule of rules) {
+	assert.ok(!/[:;]/.test(rule.trigger), `${rule.file} "${rule.trigger}" holds a colon`);
+	if (!/[0-9]/.test(rule.trigger)) continue;
 	assert.ok(
-		!/[0-9:;]/.test(rule.trigger),
-		`${rule.file} "${rule.trigger}" holds a digit or a colon`
+		REVIEWED_DIGIT_WORDS.has(rule.trigger.toLowerCase()),
+		`${rule.file} "${rule.trigger}" holds a digit`
+	);
+	assert.equal(
+		rule.output.toLowerCase(),
+		rule.trigger.toLowerCase(),
+		`${rule.file} "${rule.trigger}" > "${rule.output}" holds a digit and rewrites more than its case`
 	);
 }
+assert.deepEqual(
+	rules
+		.filter((rule) => /[0-9]/.test(rule.trigger))
+		.map((rule) => rule.trigger.toLowerCase())
+		.sort(),
+	[...REVIEWED_DIGIT_WORDS].sort(),
+	'every reviewed digit word is still shipped: drop the ones that left'
+);
 
 const reachable = rules.filter(
 	(rule) => COLON_TOKENS.has(rule.trigger.toLowerCase()) || [...rule.trigger].length === 1
