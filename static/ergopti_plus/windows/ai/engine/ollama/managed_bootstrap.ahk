@@ -851,7 +851,7 @@ class OllamaManagedBootstrap {
 		this._Ui("ollama.downloading")
 		if this.Port is Map
 			return this.Port["pull"].Call(this.Target.Clone(), this.Model, ObjBindMethod(this, "_PullResult"))
-		return this._NativePull()
+		return this._BootstrapPull()
 	}
 
 	/**
@@ -1022,6 +1022,51 @@ class OllamaManagedBootstrap {
 		return this._MenuPullFail(Operation)
 	}
 
+	/**
+	 * Starts the first-use pull and shows its percentage in the bootstrap window.
+	 * The window used to keep its bar empty for the whole pull: only a menu pull
+	 * read the percentage, and told it to the model selector page alone.
+	 * @returns {Boolean} True when the pull started.
+	 */
+	_BootstrapPull() {
+		if !this._True(this._NativePull())
+			return false
+		if this.UiShown && this.PullTask is Map
+			this._PollBootstrapPullPercent(this.PullTask, "")
+		return true
+	}
+
+	/**
+	 * Reads the running first-use pull's percentage from its capture and fills
+	 * the bootstrap window's bar with each new whole one, until the pull ends.
+	 * @param {Map} PullOwner The pull's native task owner.
+	 * @param {Integer|String} Told The percentage last shown.
+	 * @returns {Boolean} True while the pull still runs.
+	 */
+	_PollBootstrapPullPercent(PullOwner, Told) {
+		global LLM_PULL_PERCENT_TAIL_BYTES, _LLM_Deps_Epoch
+		if this.PullTask != PullOwner || !IsObject(PullOwner.Get("task", 0))
+				|| this.Cancelled || this.Failed || this.Epoch != _LLM_Deps_Epoch
+			return false
+		Percent := ""
+		try Percent := LLM_OllamaPullPercent(PullOwner["task"].outputTail(LLM_PULL_PERCENT_TAIL_BYTES))
+		catch as Err
+			LoggerWarn("LLM.managed", "The model pull's percentage could not be read: {1}.", Err.Message)
+		; Paused, the window is told nothing; the pull itself keeps running.
+		if (!A_IsSuspended && Percent != "" && Percent != Told && this.UiShown) {
+			Told := Percent
+			this._ShowPullPercent(Percent)
+		}
+		SetTimer(ObjBindMethod(this, "_PollBootstrapPullPercent", PullOwner, Told),
+			-TimingsGet("llm", "pull_progress_poll_ms"))
+		return true
+	}
+
+	; The one window effect of a pull's percentage, apart so a test observes it.
+	_ShowPullPercent(Percent) {
+		OllamaWV_SetProgress(Percent)
+	}
+
 	_NativePull(Model := unset, OnDone := 0, SpawnFn := 0) {
 		; Capture logical custody before a native boundary can cancel or retire it.
 		MenuOperation := HasMethod(OnDone, "Call") && this.MenuPull is Map ? this.MenuPull : 0
@@ -1104,7 +1149,7 @@ class OllamaManagedBootstrap {
 			this._LogDigestRetry()
 			if this.Port is Map
 				return this.Port["pull"].Call(this.Target.Clone(), this.Model, ObjBindMethod(this, "_PullResult"))
-			return this._NativePull()
+			return this._BootstrapPull()
 		}
 		return this._Models()
 	}

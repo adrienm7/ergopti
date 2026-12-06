@@ -313,6 +313,57 @@ _LBMD_PullPercentWiring() {
 Test("model-selector-progress: a menu pull's percentage reaches the page row of its tag",
 	_LBMD_PullPercentWiring)
 
+; The first-use pull runs under the bootstrap window, whose bar stayed empty for
+; the whole download: only a menu pull read the percentage, for the page alone.
+class _LBMD_BootstrapPullProbe extends OllamaManagedBootstrap {
+	__New() {
+		global _LLM_Deps_Epoch
+		this.Shown := []
+		this.Cancelled := false, this.Failed := false, this.UiShown := true
+		this.Epoch := _LLM_Deps_Epoch
+	}
+
+	_ShowPullPercent(Percent) {
+		this.Shown.Push(Percent)
+	}
+}
+
+_LBMD_BootstrapPullPercent() {
+	Frames := ["pulling manifest", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  12% ▕█  ▏",
+		"pulling 6a07:  40% ▕███▏"]
+	Task := { outputTail: (Self, MaxBytes) => Frames.RemoveAt(1) }
+	Probe := _LBMD_BootstrapPullProbe()
+	PullOwner := Map("task", Task)
+	Probe.PullTask := PullOwner
+	Last := ""
+	loop 4 {
+		AssertTrue(Probe._PollBootstrapPullPercent(PullOwner, Last), "the running pull keeps polling")
+		Last := Probe.Shown.Length > 0 ? Probe.Shown[Probe.Shown.Length] : ""
+	}
+	AssertEqual("12,40", _LBMD_Join(Probe.Shown), "the window's bar takes each new whole percentage once")
+	Probe.PullTask := 0
+	AssertFalse(Probe._PollBootstrapPullPercent(PullOwner, 40), "a settled pull stops polling")
+	; Both first-use starts, the first pull and its digest retry, go through the
+	; polled start; the menu pull keeps its own poll for the page.
+	Source := _DriverSourceNoComments()
+	AssertEqual(2, _LBMD_Count(Source, "return this._BootstrapPull()"), "every first-use pull is polled")
+	AssertEqual(0, _LBMD_Count(Source, "return this._NativePull()"), "no first-use pull starts unpolled")
+	AssertEqual(1, _LBMD_Count(Source, "this._PollBootstrapPullPercent(this.PullTask, " . Chr(34) . Chr(34) . ")"),
+		"the polled start arms the poll")
+	AssertEqual(1, _LBMD_Count(Source, "OllamaWV_SetProgress(Percent)"), "the percentage fills the bootstrap bar")
+}
+
+_LBMD_Count(Haystack, Needle) {
+	Count := 0, Pos := 1
+	while (Pos := InStr(Haystack, Needle, true, Pos)) {
+		Count += 1
+		Pos += StrLen(Needle)
+	}
+	return Count
+}
+Test("bootstrap-pull-progress: the first-use pull fills the bootstrap window's bar",
+	_LBMD_BootstrapPullPercent)
+
 _LBMD_Join(Items) {
 	Text := ""
 	for Item in Items
