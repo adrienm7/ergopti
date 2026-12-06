@@ -100,7 +100,7 @@ for (const v of JSON.parse(fs.readFileSync(VECTORS, 'utf8')).vectors)
 // 3/ A disabled section is never used; a personal hotstring is.
 check('only enabled sections and personal hotstrings', () => {
 	const text = 'Elle a dit que c’est très bien, ma Studio Ergopti.';
-	const enabled = ['french_magickey.text_expansion'];
+	const enabled = ['french_magickey.abbreviations_everyday'];
 	const personal = [{ trigger: 'se★', output: 'Studio Ergopti', is_word: true, auto_expand: true }];
 	const out = T.toTyped(text, registry(enabled, personal));
 	const sources = new Set(out.report.triggers.map((t) => t.source));
@@ -223,7 +223,7 @@ check('the catalogue carries the tiers, the cascade default and every section pr
 check(
 	'a personal hotstring outranks a bundled one of the same length, its own priority aside',
 	() => {
-		const mappings = T.catalogueMappings(C, ['french_magickey.text_expansion']);
+		const mappings = T.catalogueMappings(C, ['french_magickey.abbreviations_everyday']);
 		assert(mappings.every((m) => m.priority === C.priority_tiers.common));
 		const [personal] = T.personalMappings([{ trigger: 'x', output: 'y' }], C.priority_tiers);
 		assert.strictEqual(personal.priority, C.priority_tiers.personal);
@@ -273,7 +273,7 @@ check('parseWordList reads « word count » lines and refuses the others', () =>
 });
 
 check('toTypedWords weights each word typed alone and sums the report', () => {
-	const reg = registry(['french_magickey.text_expansion'], []);
+	const reg = registry(['french_magickey.abbreviations_everyday'], []);
 	const entries = T.parseWordList('mais 10\nbonjour 3\ncôté 1');
 	const out = T.toTypedWords(entries, reg);
 	// « mais » typed alone ends with its space: m★ then the space.
@@ -319,7 +319,7 @@ check('a built-in word list types every word to its text back', () => {
 
 // 9/ The job the Studio runs in a worker (shortcut_typing_worker.js) or on the page.
 check('run types a text or a word list as toTyped and toTypedWords do', () => {
-	const sections = ['french_magickey.text_expansion'];
+	const sections = ['french_magickey.abbreviations_everyday'];
 	const mappings = T.catalogueMappings(C, sections);
 	const options = { terminators: C.terminators, cascadeMaxArrows: C.cascade_max_arrows };
 	const count = (typed) => ({ typed });
@@ -347,7 +347,7 @@ check('the worker answers a job and reports a refusal with its code', () => {
 	};
 	vm.createContext(scope);
 	vm.runInContext(fs.readFileSync(path.join(dir, 'shortcut_typing_worker.js'), 'utf8'), scope);
-	const mappings = T.catalogueMappings(C, ['french_magickey.text_expansion']);
+	const mappings = T.catalogueMappings(C, ['french_magickey.abbreviations_everyday']);
 	const options = { terminators: C.terminators, cascadeMaxArrows: C.cascade_max_arrows };
 	scope.onmessage({
 		data: { id: 7, job: { text: 'Mais oui', wordList: false, mappings, options } }
