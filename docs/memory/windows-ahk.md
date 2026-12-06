@@ -148,6 +148,18 @@ Avoid keyword-like local names and validate with the real v2 executable.
 An unset static is not a safe sentinel when reading it raises. Initialize
 explicitly or guard the variable itself before access.
 
+### project-ahk-exit-frees-statics-under-live-callbacks
+
+After the last OnExit callback returns, AutoHotkey frees globals, then function
+statics in declaration order, and still retrieves messages while it does. A
+Fast `CallbackCreate` behind a WinEvent hook that is still installed runs then,
+and a `static Owner := …; return Owner` it reaches raises « This static variable
+has not been assigned a value » (measured on v2.0.26; issue #114, the metrics
+focus hook calling `PerfCount`). An object's `__Delete` freed after the static it
+uses fails the same way. Action: the terminal part of `Ergopti_OnShutdown`
+retires every native hook; `test_exit_retires_native_hooks.ahk` makes a new
+installer name its teardown step.
+
 ### project-ahk-isset-requires-variable-load-crash
 
 `IsSet(obj.prop)` attempts to load the property and can fail at load time. Use a
