@@ -66,7 +66,7 @@ end
 
 local CATEGORY_SOURCE = "[category_enabled]\nhotstrings = false\n"
 	.. "[hotstrings]\ngroups = { french_autocorrection = false, french_magickey = true }\n"
-	.. "[hotstrings.modules.french_autocorrection]\naccents = true\nminus = false\n"
+	.. "[hotstrings.modules.french_autocorrection]\ncircumflex = true\nminus = false\n"
 	.. "[hotstrings.modules.french_magickey]\ntext_expansion = true\n"
 	.. '[private]\ncredential = "retain-fixture-value"\n'
 
