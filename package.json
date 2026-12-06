@@ -907,7 +907,7 @@
 		"husky": "^8.0.0",
 		"lint-staged": "^16.1.5",
 		"playwright": "1.58.2",
-		"pm2": "^7.0.4",
+		"pm2": "^7.1.4",
 		"prettier": "^3.6.2",
 		"prettier-plugin-css-order": "^2.1.2",
 		"prettier-plugin-svelte": "^3.4.0",
