@@ -95,7 +95,7 @@ helpers.describe("ui.bridge_handlers", function()
     -- set_all_grey, close) went unnoticed: the suite was green and comparing
     -- nothing.
     helpers.it("(language-rows-window) 'enable_entry' turns a listed entry back on and reloads the catalogue", function()
-      local LanguageSettings = require("hotstrings.engine.language_settings")
+      local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
       local Conflicts = require("hotstrings.engine.language_conflicts")
       local s2, writes, reloads = build_mock_state(), {}, 0
       s2.config.reload = function() reloads = reloads + 1 end

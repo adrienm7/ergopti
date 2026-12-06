@@ -1038,7 +1038,7 @@ local function _manifest_hotstring_rows(ctx, config)
 	local personal_choices_admitted = true
 	-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua):
 	-- the languages apply at once through the matcher; a disabled entry reloads the catalogue.
-	local LanguageSettings = require("hotstrings.engine.language_settings")
+	local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 	local LanguageMenu = require("hotstrings.engine.language_menu")
 	local function language_changed(committed)
 		if not committed then

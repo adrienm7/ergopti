@@ -76,7 +76,7 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"static/ergopti_plus/linux/hotstrings/engine/language_settings.lua",
+				"static/ergopti_plus/linux/hotstrings/engine/catalogue/language_settings.lua",
 				"static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/catalogue/test_language_conflicts.lua",

@@ -1,4 +1,4 @@
---- hotstrings/engine/language_settings.lua
+--- hotstrings/engine/catalogue/language_settings.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Language Settings (Linux)

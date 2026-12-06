@@ -15,7 +15,7 @@ local helpers = require("tests.helpers")
 
 local Engine = require("hotstrings.engine.matcher")
 local Conflicts = require("hotstrings.engine.language_conflicts")
-local LanguageSettings = require("hotstrings.engine.language_settings")
+local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 local Manifest = require("menu.engine.manifest_reader")
 
 local function load_vectors()

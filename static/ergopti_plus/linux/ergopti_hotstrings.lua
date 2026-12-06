@@ -1881,7 +1881,7 @@ local function main()
 
 				if expansion_committed then
 					-- The tray's « Ne plus jamais corriger « … » » acts on this one.
-					require("hotstrings.engine.language_settings").note_fired(result)
+					require("hotstrings.engine.catalogue.language_settings").note_fired(result)
 					-- Logical telemetry and undo are commit records: publishing either
 					-- before the last checked SYN_REPORT invents an expansion the target
 					-- application may never have received.
@@ -3713,7 +3713,7 @@ local function main()
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)
-			require("hotstrings.engine.language_settings").follow_focus(_cached_app_id)
+			require("hotstrings.engine.catalogue.language_settings").follow_focus(_cached_app_id)
 			secure_focus_guard.window_changed()
 			-- Close the previous title using the existing transition policy. The
 			-- privacy fence below retires the tentative new title until admission.
@@ -3740,7 +3740,7 @@ local function main()
 		_cached_app_id = foreground and foreground.appId ~= "" and foreground.appId or nil
 		_polled_window.app = _cached_app_id
 		require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)
-		require("hotstrings.engine.language_settings").follow_focus(_cached_app_id)
+		require("hotstrings.engine.catalogue.language_settings").follow_focus(_cached_app_id)
 		_polled_window.title = foreground and foreground.windowTitle or nil
 		keystats.observe_hold_focus(_cached_app_id)
 		keystats.set_private_window(

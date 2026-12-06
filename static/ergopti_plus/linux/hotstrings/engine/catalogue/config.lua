@@ -23,7 +23,7 @@
 --- retain their lease until its native inverse is acknowledged.
 --- ==============================================================================
 
-local LanguageSettings = require("hotstrings.engine.language_settings")
+local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
