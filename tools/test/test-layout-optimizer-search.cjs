@@ -35,10 +35,18 @@
  *    whole, with the same layout again under the defaults.
  *
  * MEASURED, NOT YET WIRED:
- * `npm run test:mutation -- --mutate <module>` scored 90.41 % on 2026-12-06
- * (150 of 1 564 mutants survived, the search internals among them),
- * so the module is not a Stryker target yet: this gate keeps its tests as a
- * normal JS gate until the survivors are killed and the target can hold 100.
+ * Run as Stryker's own command runner over the module alone, this gate held
+ * 94.1 % on 2026-12-06: 89 of 1 518 mutants survived. Section 12 pins each
+ * strategy's whole walk (the arrangements it scores, hashed: tabu under both
+ * tenure clamps, genetic with crossover and a change limit, the hill climb's
+ * scan and kick, the cache at a limit of one and two, a ticking clock), which
+ * is what killed the search internals. The 89 left are the cell guards of
+ * problem() and allowed(), the change cost's way tables, a few boundary
+ * comparisons whose equality the generators never reach (the genetic
+ * chances, the improvement epsilon, the clock's exact budget) and the
+ * tenures. The module stays out of `stryker.config.mjs` and of the harness'
+ * `TARGETS` until the target can hold 100, because the harness checks that
+ * every declared source is loaded by its own tests.
  * ==============================================================================
  */
 
@@ -2651,6 +2659,443 @@ suite('29/ Layout Optimizer (the arrangement search)', () => {
 			return snapshot;
 		};
 		assert.deepEqual({ messy: scenario(CROWDED), plain: scenario(PLAIN) }, GOLDEN);
+	});
+
+	// ==============================
+	// ======= 12/ Deep search ======
+	// ==============================
+
+	// The crowded shape again, for the branches of each strategy: holes, a
+	// digit, punctuation, an AltGr level, a dead-key layer, a QWERTY pin, a
+	// kept shortcut, a zone, thumb keys and a change limit.
+	const DENSE = {
+		id: 'dense',
+		fingering: 'iso',
+		language: 'fr',
+		command: { KeyZ: 'z', KeyX: 'x' },
+		rows: {
+			KeyA: ['z', 'Z', null, null],
+			KeyB: ['b', 'B', '€', '¤'],
+			KeyC: [null, 'C', null, null],
+			KeyD: ['5', '%', null, null],
+			KeyE: ['e', 'E', 'ə', 'Ə'],
+			KeyF: [',', ';', null, null],
+			KeyW: [{ dead: 'circ' }, null, null, null],
+			KeyX: ['x', 'X', null, null],
+			KeyY: [],
+			KeyZ: ['a', 'A', null, null],
+			Space: [' ', ' ', null, null],
+			Digit1: ['1', '1', null, null],
+			Comma: [';', null, null, null]
+		},
+		dead: { circ: { a: 'â', b: 'ƀ' }, acute: { e: 'é' } }
+	};
+	const DENSE_OPTIONS = {
+		moveDigits: true,
+		movePunctuation: true,
+		moveSymbols: true,
+		altgr: true,
+		deadKeyLayer: true,
+		qwertyPins: ['z'],
+		qwertyShortcuts: ['x'],
+		zones: { a: ['KeyA', 'KeyB', 'KeyC', 'KeyZ'] },
+		thumbKeys: 'corne',
+		maxChanges: 7
+	};
+	// Five movable letters: a quarter of them, floored, is under the shortest
+	// tenure the tabu search may use.
+	const FIVE = {
+		id: 'five',
+		fingering: 'iso',
+		language: 'fr',
+		command: {},
+		rows: {
+			KeyA: ['a', 'A', null, null],
+			KeyB: ['b', 'B', null, null],
+			KeyC: ['c', 'C', null, null],
+			KeyD: ['d', 'D', null, null],
+			KeyE: ['e', 'E', null, null]
+		},
+		dead: {}
+	};
+	// Every key of the stub types something on both levels, with the AltGr level
+	// as places: more than four dozen movable units, so the longest tenure.
+	const WIDE = {
+		id: 'wide',
+		fingering: 'iso',
+		language: 'fr',
+		command: {},
+		dead: {},
+		rows: Object.fromEntries(
+			Object.entries(FLAT).map(([code, char]) => [code, [char, char.toUpperCase(), null, null]])
+		)
+	};
+	const WIDE_OPTIONS = {
+		moveDigits: true,
+		movePunctuation: true,
+		moveSymbols: true,
+		altgr: true
+	};
+
+	/** A layout as the text a walk is pinned on. */
+	const layout_key = (layout) => JSON.stringify([layout.rows, layout.dead, layout.command]);
+
+	/**
+	 * The fingerprint of a walk: every layout a search scored, in order, hashed
+	 * with their count. Pinning it holds every step of a strategy, not only the
+	 * arrangement it lands on.
+	 * @param {string[]} keys - The layouts' text, in scoring order.
+	 * @returns {string}
+	 */
+	const walk_of = (keys) => {
+		let hash = 0x811c9dc5;
+		for (const text of keys) {
+			for (let i = 0; i < text.length; i++)
+				hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+			hash = Math.imul(hash ^ 0x2c, 0x01000193) >>> 0;
+		}
+		return `${hash.toString(16)}/${keys.length}`;
+	};
+
+	/**
+	 * Runs a search to its end, recording every layout it scores.
+	 * @param {object} layout - The start layout.
+	 * @param {object} options - The problem's options.
+	 * @param {object} settings - createSearch's settings, plus `every`, the
+	 *   iterations each reported step runs.
+	 * @returns {object} What the suite pins of a search: where it landed, what it
+	 *   spent, its walk and the progress it reported.
+	 */
+	const deep_run = (layout, options, settings) => {
+		const engine = make_engine();
+		const p = O.problem(engine, layout, options);
+		const seen = [];
+		const base = objective_of(engine);
+		const own = Object.assign({}, settings, {
+			objective: (scored) => {
+				seen.push(layout_key(scored));
+				return base(scored);
+			}
+		});
+		const every = own.every || 100;
+		delete own.every;
+		const search = O.createSearch(p, own);
+		const states = [];
+		while (!search.done()) {
+			const state = search.step(every);
+			states.push([state.restart, state.iteration, state.best, state.done, state.evaluations]);
+		}
+		const result = search.result();
+		return {
+			assignment: result.assignment,
+			score: result.score,
+			engineScore: result.engineScore,
+			startScore: result.startScore,
+			evaluations: result.evaluations,
+			restart: result.restart,
+			walk: walk_of(seen),
+			states
+		};
+	};
+
+	/** The pinned deep runs, written once under PIN_GOLDENS and read ever after. */
+	// prettier-ignore
+	const DEEP_GOLDEN = {"hill":{"assignment":[0,1,2,3,13,10,6,7,5,30,8,11,12,4,14,15,16,17,18,19,32,21,22,23,24,25,26,27,28,29,9,31,20,33,34],"score":-759,"engineScore":-759,"startScore":-903,"evaluations":2893,"restart":0,"walk":"f81b95d2/2893","states":[[0,500,-787,false,500],[0,1000,-759,false,995],[0,1500,-759,false,1483],[0,2000,-759,false,1972],[0,2500,-759,false,2394],[0,3000,-759,false,2893],[0,0,-759,true,2893]]},"hill_zoned":{"assignment":[0,1,11,2,4,5,6,7,8,9,10,3,12],"score":-891,"engineScore":-891,"startScore":-984,"evaluations":71,"restart":0,"walk":"a0a4a328/71","states":[[0,400,-891,false,65],[0,800,-891,false,71],[0,1200,-891,false,71],[0,0,-891,true,71]]},"tabu":{"assignment":[0,1,2,3,13,12,6,7,8,30,5,11,10,4,14,15,16,17,18,19,25,21,22,23,24,33,26,27,28,29,9,31,32,20,34],"score":-761,"engineScore":-761,"startScore":-903,"evaluations":173,"restart":0,"walk":"6a7766e/173","states":[[0,48,-837,false,48],[0,96,-767,false,93],[0,144,-761,false,130],[0,192,-761,false,161],[0,240,-761,false,173],[0,0,-761,true,173]]},"tabu_five":{"assignment":[4,3,2,1,0],"score":-127,"engineScore":-127,"startScore":-192,"evaluations":26,"restart":0,"walk":"29def971/26","states":[[0,24,-159,false,11],[0,48,-127,false,18],[0,72,-127,false,26],[0,96,-127,false,26],[0,120,-127,false,26],[0,0,-127,true,26]]},"tabu_wide":{"assignment":[0,1,2,3,4,5,22,57,8,9,10,11,12,13,14,15,16,17,18,19,20,21,6,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,7,58,59,60,61,62,63,64,65,66,67],"score":-885,"engineScore":-885,"startScore":-1029,"evaluations":49,"restart":0,"walk":"6f117cf8/49","states":[[0,24,-975,false,25],[0,48,-885,false,49],[0,0,-885,true,49]]},"genetic":{"assignment":[0,22,2,3,13,25,6,7,8,10,5,11,30,4,14,15,16,17,18,19,1,26,21,23,24,32,33,27,28,29,12,31,9,20,34],"score":-761,"engineScore":-761,"startScore":-903,"evaluations":293,"restart":0,"walk":"613d6b7b/293","states":[[0,60,-777,false,59],[0,120,-761,false,119],[0,180,-761,false,176],[0,240,-761,false,236],[0,300,-761,false,293],[0,0,-761,true,293]]},"genetic_random":{"assignment":[0,33,2,19,13,5,15,7,8,12,25,11,17,4,14,29,22,26,18,3,20,1,21,23,10,27,24,16,28,6,30,31,32,9,34],"score":-877,"engineScore":-877,"startScore":-903,"evaluations":121,"restart":0,"walk":"3b48a8d4/121","states":[[0,40,-877,false,42],[0,80,-877,false,82],[0,120,-877,false,121],[0,0,-877,true,121]]},"genetic_limited":{"assignment":[0,1,11,3,4,5,6,7,8,9,10,2,12],"score":-903,"engineScore":-903,"startScore":-984,"evaluations":11,"restart":0,"walk":"70f87f20/11","states":[[0,40,-903,false,9],[0,80,-903,false,11],[0,120,-903,false,11],[0,0,-903,true,11]]},"clock_states":[[3,3,-873,-873,false],[3,6,-841,-841,false],[3,9,-841,-841,false],[4,3,-904,-841,false],[4,6,-881,-841,false],[4,9,-881,-841,false],[4,9,-881,-841,true]],"clock_result":[3,27,-841,[0,1,2,7,8,6,4,3,5,9,10]],"cache":[[61,"de32dff8/61"],[61,"de32dff8/61"],[43,"252931d8/43"]],"late":{"assignment":[0,16,2,15,13,5,28,7,8,17,26,11,19,4,14,1,21,24,30,18,10,29,33,23,25,32,3,27,6,22,9,31,12,20,34],"score":-827,"engineScore":-827,"startScore":-903,"evaluations":296,"restart":0,"walk":"eb556c2d/296","states":[[0,60,-851,false,59],[0,120,-829,false,118],[0,180,-827,false,178],[0,240,-827,false,236],[0,300,-827,false,296],[0,0,-827,true,296]]}};
+
+	/** Compares one deep run with its pinned golden. */
+	const pinned = (label, run) => assert.deepEqual(run, DEEP_GOLDEN[label], label);
+
+	test('climbs every swap of a crowded problem, then kicks its best optimum', () => {
+		// The move set is a whole scan: the budget covers several scans, so the
+		// climb reaches a local optimum, kicks it and climbs again.
+		pinned(
+			'hill',
+			deep_run(DENSE, DENSE_OPTIONS, {
+				method: 'hill_climbing',
+				seed: 11,
+				iterations: 3000,
+				every: 500
+			})
+		);
+		// A second problem, under the defaults, where a zoned letter keeps half
+		// the swaps out of the scan.
+		pinned(
+			'hill_zoned',
+			deep_run(
+				DENSE,
+				{ zones: { a: ['KeyA', 'KeyB', 'KeyC', 'KeyZ'] } },
+				{
+					method: 'hill_climbing',
+					seed: 4,
+					iterations: 1200,
+					every: 400
+				}
+			)
+		);
+	});
+
+	test('keeps the arrangement a late-acceptance history holds', () => {
+		// The default method, on the crowded problem: the history it compares
+		// with is fifty trials long, so a long run is what sees it move.
+		pinned(
+			'late',
+			deep_run(DENSE, DENSE_OPTIONS, {
+				method: 'late_acceptance',
+				seed: 11,
+				iterations: 300,
+				every: 60
+			})
+		);
+	});
+
+	test('sets the annealing temperature to one when no swap worsens', () => {
+		// Two letters move and the start has them crossed: the one swap the
+		// calibration draws improves, so there is no worsening to average.
+		const crossed = JSON.parse(JSON.stringify(MINI));
+		crossed.rows.KeyA = ['f', 'F', null, null];
+		crossed.rows.KeyF = ['a', 'A', null, null];
+		const engine = make_engine();
+		const p = O.problem(engine, crossed, { pinnedCodes: ['KeyB', 'KeyC', 'KeyD', 'KeyE'] });
+		const search = O.createSearch(p, {
+			method: 'annealing',
+			objective: objective_of(engine),
+			seed: 1,
+			iterations: 2
+		});
+		// The first trial runs on the calibration's own temperature, the next one
+		// on the schedule's half-way point.
+		assert.equal(search.step(1).temperature, 1);
+		assert.equal(search.step(1).temperature, Math.pow(1e-3, 0.5));
+	});
+
+	test('hands each result its own copy of the best arrangement', () => {
+		const p = O.problem(make_engine(), MINI);
+		const search = O.createSearch(p, { objective: () => 0, iterations: 0 });
+		const result = search.result();
+		result.assignment[0] = 99;
+		// The problem's start and the search's own best are untouched.
+		assert.equal(p.start[0], 0);
+		assert.equal(search.result().assignment[0], 0);
+	});
+
+	test('walks a tabu list of candidates under its tenure and its aspiration', () => {
+		pinned(
+			'tabu',
+			deep_run(DENSE, DENSE_OPTIONS, {
+				method: 'tabu',
+				seed: 11,
+				iterations: 240,
+				every: 48
+			})
+		);
+		// Five movable units: a quarter of them is one, under the shortest tenure.
+		pinned(
+			'tabu_five',
+			deep_run(FIVE, {}, { method: 'tabu', seed: 3, iterations: 120, every: 24 })
+		);
+		// More than four dozen: a quarter of them is past the longest tenure.
+		pinned(
+			'tabu_wide',
+			deep_run(WIDE, WIDE_OPTIONS, {
+				method: 'tabu',
+				seed: 3,
+				iterations: 48,
+				every: 24
+			})
+		);
+	});
+
+	test('breeds children by crossover, keeps its elite and drops duplicates', () => {
+		pinned(
+			'genetic',
+			deep_run(DENSE, DENSE_OPTIONS, {
+				method: 'genetic',
+				seed: 11,
+				iterations: 300,
+				every: 60
+			})
+		);
+		// A random start fills the population with shuffles instead of mutants.
+		pinned(
+			'genetic_random',
+			deep_run(DENSE, DENSE_OPTIONS, {
+				method: 'genetic',
+				seed: 5,
+				iterations: 120,
+				start: 'random',
+				every: 40
+			})
+		);
+		// Under a change limit, a crossover over it falls back to its first parent.
+		pinned(
+			'genetic_limited',
+			deep_run(DENSE, { maxChanges: 2 }, { method: 'genetic', seed: 9, iterations: 120, every: 40 })
+		);
+	});
+
+	test('follows its clock through the restarts it is told to run', () => {
+		// A clock that ticks on every reading: the budget, the restart it ends and
+		// the cooling fraction are all the arithmetic of those readings.
+		let ticks = 0;
+		const engine = make_engine();
+		const search = O.createSearch(O.problem(engine, MINI), {
+			method: 'annealing',
+			objective: objective_of(engine),
+			seed: 2,
+			iterations: 1e9,
+			restarts: 2,
+			firstRestart: 3,
+			timeBudgetMs: 40,
+			now: () => ticks++
+		});
+		const states = [];
+		while (!search.done()) {
+			const state = search.step(3);
+			states.push([state.restart, state.iteration, state.current, state.best, state.done]);
+		}
+		const result = search.result();
+		pinned('clock_states', states);
+		pinned('clock_result', [result.restart, result.evaluations, result.score, result.assignment]);
+	});
+
+	test('empties its cache at the limit it is given, then scores again', () => {
+		const cached = (cacheLimit) => {
+			const engine = make_engine();
+			const seen = [];
+			const base = objective_of(engine);
+			const search = O.createSearch(O.problem(engine, MINI), {
+				objective: (scored) => {
+					seen.push(layout_key(scored));
+					return base(scored);
+				},
+				seed: 7,
+				iterations: 60,
+				cacheLimit
+			});
+			while (!search.done()) search.step(100);
+			return [search.result().evaluations, walk_of(seen)];
+		};
+		// A cache of one and of two hold fewer arrangements than the walk meets:
+		// what it has to score twice is the limit, seen from outside.
+		pinned('cache', [cached(1), cached(2), cached(undefined)]);
+		const p = O.problem(make_engine(), MINI);
+		for (const cacheLimit of [0, 1.5, '2'])
+			assert.throws(
+				() => O.createSearch(p, { objective: () => 0, cacheLimit }),
+				(error) => error.code === 'option_value' && error.values.option === 'cacheLimit'
+			);
+	});
+
+	test('moves a pinned letter onto the key it already holds, and refuses the rest', () => {
+		// « a » sits on KeyA, its QWERTY key, and KeyA is pinned: the pin holds
+		// without a conflict and nothing moves.
+		const p = O.problem(make_engine(), MINI, { pinnedCodes: ['KeyA'], qwertyPins: ['a'] });
+		assert.deepEqual(p.start, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+		// The five other letters may move; the pinned « a » may not.
+		assert.deepEqual(p.movable, [4, 5, 6, 7, 8]);
+		// A letter the layout lacks, and a letter whose QWERTY key is not on it.
+		const refusal = (layout, options, values, message) => {
+			assert.throws(
+				() => O.problem(make_engine(), layout, options),
+				(error) =>
+					error.code === 'pin_missing' &&
+					assert.deepEqual(error.values, values) === undefined &&
+					error.message === `layout_optimizer: ${message}`
+			);
+		};
+		refusal(MINI, { qwertyPins: ['ñ'] }, { letter: 'ñ' }, 'ñ cannot be pinned');
+		// « q » sits on KeyF, but KeyQ is not a key of this layout.
+		const elsewhere = JSON.parse(JSON.stringify(MINI));
+		elsewhere.rows.KeyF = ['q', 'Q', null, null];
+		refusal(elsewhere, { qwertyPins: ['q'] }, { letter: 'q' }, 'KeyQ is not on the layout');
+		// No QWERTY in the library: a pin has nowhere to go.
+		const bare = make_engine();
+		bare.libraryLayouts = () => [];
+		assert.throws(
+			() => O.problem(bare, MINI, { qwertyPins: ['a'] }),
+			/layout_optimizer: the engine library has no qwerty/
+		);
+		// A pinned key whose unit may not move cannot take a second letter.
+		const clash = JSON.parse(JSON.stringify(MINI));
+		clash.rows.KeyB = ['a', 'A', null, null];
+		clash.rows.KeyA = ['b', 'B', null, null];
+		assert.throws(
+			() => O.problem(make_engine(), clash, { pinnedCodes: ['KeyB'], qwertyPins: ['a'] }),
+			(error) => error.code === 'pin_conflict' && error.values.letter === 'a'
+		);
+	});
+
+	test('gives a place to a typed thumb key, and none to an untyped one', () => {
+		const thumbs = JSON.parse(JSON.stringify(MINI));
+		thumbs.rows.NonConvert = ['t', 'T', null, null];
+		thumbs.rows.RightThumbOuter = [null, null, null, null];
+		const p = O.problem(make_engine(), thumbs, { thumbKeys: 'ergodox' });
+		const at = (code) => p.slots.findIndex((slot) => slot.code === code);
+		// The three plain thumb keys are places the search may move a unit onto,
+		// typed or not; a mod-tap key the start leaves empty keeps its hole.
+		assert.equal(p.movable.includes(at('NonConvert')), true);
+		assert.equal(p.movable.includes(at('KanaMode')), true);
+		assert.equal(p.movable.includes(at('RightThumbOuter')), false);
+		// A mod-tap key the start has no row for is no place at all.
+		assert.equal(
+			O.problem(make_engine(), MINI, { thumbKeys: 'ergodox' }).slots.some(
+				(slot) => slot.code === 'RightThumbOuter'
+			),
+			false
+		);
+	});
+
+	test('keeps a shortcut only when it can sit on its QWERTY key', () => {
+		const p = O.problem(make_engine(), MINI, { qwertyShortcuts: ['a'] });
+		assert.deepEqual(p.layout.command, { KeyZ: 'z', KeyA: 'a' });
+		// The shortcut of a letter the layout does not type is refused.
+		for (const [letter, values] of [
+			['z', { letter: 'z' }],
+			[3, { letter: '3' }]
+		]) {
+			const layout = JSON.parse(JSON.stringify(MINI));
+			layout.rows.KeyZ = [null, null, null, null];
+			assert.throws(
+				() => O.problem(make_engine(), layout, { qwertyShortcuts: [letter] }),
+				(error) =>
+					error.code === 'shortcut_missing' &&
+					error.values.letter === values.letter &&
+					error.message ===
+						`layout_optimizer: the shortcut of ${values.letter} cannot stay on its QWERTY key`
+			);
+		}
+		// No shortcut asked: the layout is handed back untouched.
+		const same = O.problem(make_engine(), MINI, {}).layout;
+		assert.equal(same.command.KeyZ, 'z');
+	});
+
+	test('reports what an arrangement changes, the heaviest character first', () => {
+		const engine = make_engine();
+		const p = O.problem(engine, MINI);
+		const cost = O.changeCost(engine, p, { weights: WEIGHTS });
+		// Four units off their home at once: the characters they carry rank by
+		// weight, the two one-character units keep the unit order.
+		const moved = p.start.slice();
+		const swapAt = (a, b) => {
+			const sa = moved.indexOf(a);
+			const sb = moved.indexOf(b);
+			moved[sa] = b;
+			moved[sb] = a;
+		};
+		swapAt(3, 7);
+		swapAt(5, 8);
+		const change = cost.changed(moved);
+		assert.equal(change.count, 4);
+		// « a » carries the most weighed characters, then « e », then the two
+		// single-character units, which keep the unit order.
+		assert.deepEqual(
+			change.units.map((unit) => unit.cells[0]),
+			['a', 'e', 'c', 'f']
+		);
+		assert.deepEqual(O.changedUnits(p, moved), [3, 5, 7, 8]);
+		// The characters those four units carry are 23 of the 44 weighed.
+		assert.equal(change.share, (100 * 23) / 44);
+		assert.equal(cost.moved(moved), 23);
 	});
 });
 
