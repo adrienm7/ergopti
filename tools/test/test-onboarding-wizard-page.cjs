@@ -1020,7 +1020,14 @@ function cataloguePaths(driver) {
 	const french = described.groups[1];
 	const frenchRow = () => checkRows(page).find((row) => row.text === french.label[0].text);
 	assert.ok(frenchRow(), 'the language pack has its own checkbox');
+	// The pack holds sections outside the recommendation (ambiguous circumflex,
+	// foreign words), so a Yes leaves its checkbox partly selected: a first
+	// click selects the whole pack.
+	assert.equal(frenchRow().box.indeterminate, true, 'a Yes selects only the recommended sections');
 	toggle(frenchRow());
+	assert.equal(frenchRow().box.checked, true, 'the whole-language checkbox selects every section');
+	toggle(frenchRow());
+	assert.equal(frenchRow().box.checked, false, 'the whole-language checkbox releases the pack');
 	toggle(frenchRow());
 	const done = finish(page);
 	const operations = done.answers.operations;
