@@ -522,5 +522,8 @@ LanguageConflicts_LastEntry() {
  */
 LanguageConflicts_LastApp() {
 	global _LC_LastHwnd
+	; Nothing has fired yet: no window to name.
+	if !_LC_LastHwnd
+		return ""
 	return LanguageConflicts_WindowApp(_LC_LastHwnd)
 }

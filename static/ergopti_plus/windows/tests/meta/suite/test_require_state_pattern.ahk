@@ -93,12 +93,7 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	; projection, keyed by the keystats folder stamp. It starts empty at its
 	; declaration and the editor window fills it after a complete worker read;
 	; an empty cache only means the next read starts a worker.
-	"ui/layout_manager/editor_window.ahk", true,
-	; _LC_Settings is the published [hotstrings] language settings; a reader before
-	; boot (LanguageConflicts_Settings) resolves the neutral settings by design.
-	; _LC_LastEntry and _LC_LastHwnd note the last fired entry and its window, 0
-	; before the first. Nothing is injected for a guard to wait on.
-	"hotstrings/engine/catalogue/language_conflicts.ahk", true
+	"ui/layout_manager/editor_window.ahk", true
 )
 
 ; Captured 2026-07-21 after excluding UPPER_SNAKE constants from the state
