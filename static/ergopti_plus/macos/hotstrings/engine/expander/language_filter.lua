@@ -27,16 +27,25 @@ local M = {}
 
 local LOG = "hotstrings.language_filter"
 
-local _settings = Conflicts.resolve({}, Manifest.default_for)
+-- Resolved on first use, not at require: a module that only loads the
+-- expander must not read the features manifest as a side effect.
+local _settings = nil
 local _front = nil
 local _blocked = nil
 local _watcher = nil
 -- The last bundled entry fired ({ key, trigger }), which the menu offers to turn off.
 local _last = nil
 
+--- The settings in force: the manifest defaults until the menu state is published.
+--- @return table
+local function current()
+	if _settings == nil then _settings = Conflicts.resolve({}, Manifest.default_for) end
+	return _settings
+end
+
 --- Recomputes the blocked set for the application in front.
 local function refresh()
-	_blocked = Conflicts.blocked_set((Conflicts.languages_for(_settings, "macos", _front)))
+	_blocked = Conflicts.blocked_set((Conflicts.languages_for(current(), "macos", _front)))
 end
 
 --- Records the application now in front (watcher callback and test seam).
@@ -48,18 +57,11 @@ end
 
 --- The bundle identifier in front, from NSWorkspace once, then from activations.
 local function start_watcher()
-	if _watcher or not (hs and hs.application and hs.application.watcher) then return end
-	local ok, front = pcall(function()
-		local app = hs.application.frontmostApplication()
-		return app and app:bundleID() or nil
-	end)
+	if _watcher then return end
+	local FrontApplication = require("hotstrings.adapters.front_application")
+	local ok, front = FrontApplication.frontmost_bundle_id()
 	if ok then _front = front end
-	_watcher = hs.application.watcher.new(function(_, event, app)
-		if event ~= hs.application.watcher.activated then return end
-		local read, bundle = pcall(function() return app and app:bundleID() or nil end)
-		M.set_front(read and bundle or nil)
-	end)
-	_watcher:start()
+	_watcher = FrontApplication.watch(M.set_front)
 end
 
 local function stop_watcher()
@@ -82,7 +84,7 @@ end
 --- The settings in force.
 --- @return table
 function M.settings()
-	return _settings
+	return current()
 end
 
 --- Whether a mapping's tag is out for the application in front (hot path).
@@ -96,7 +98,7 @@ end
 --- Whether a bundled entry is turned off.
 --- @return boolean
 function M.is_disabled(group, section, trigger)
-	return Conflicts.is_disabled(_settings, group, section, trigger)
+	return Conflicts.is_disabled(current(), group, section, trigger)
 end
 
 --- Notes a fired mapping: the tray's « Ne plus jamais corriger « … » » acts on
