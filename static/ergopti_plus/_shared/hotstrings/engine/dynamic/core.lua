@@ -109,6 +109,19 @@ function M.international_prefix(phone, plain_count)
 	return FRANCE_DIAL_PREFIX .. TextUtils.utf8_sub(national, 1, plain_count - (trunk and 1 or 0))
 end
 
+--- Whether a stored phone value may complete itself while typed. The
+--- first-boot example number (personal_info/defaults.json, the single source
+--- every driver reads) is no one's number, and its completions fired on plain
+--- numbers: « 6000 » became « 0600000000 ». Its explicit magic-key trigger
+--- stays. The Windows twin is `_DynHS_CompletesPhone`; both replay
+--- `placeholder_phone_vectors` of prefix_vectors.json.
+--- @param value string The stored value.
+--- @param field string|nil The personal_info.toml field; defaults to phone_number.
+--- @return boolean
+function M.completes_phone(value, field)
+	return value ~= require("hotstrings.engine.personal_info.defaults").info[field or "phone_number"]
+end
+
 --- How many distinct triggers a stored value registers for a prefix length: none
 --- below the threshold, one for the unspaced prefix, two when the spaced prefix
 --- differs from it.
@@ -134,10 +147,16 @@ end
 --- @return table Counts per section: {phoneprefixes, ssnprefixes, ibanprefixes}.
 function M.compute_prefix_counts(phone, fphone, ssn, iban)
 	local phone_n = 0
-	if TextUtils.utf8_len(phone) >= 2 then phone_n = phone_n + 2 end  -- phone[1:2]+★ and +33+phone[1:2]
-	if TextUtils.utf8_len(phone) >= 4 then phone_n = phone_n + 2 end  -- phone[1:4] and +33+phone[2:4]
-	if TextUtils.utf8_len(phone) >= 6 then phone_n = phone_n + 1 end  -- phone[2:5]
-	if TextUtils.utf8_len(fphone) >= 5 then phone_n = phone_n + 1 end -- fphone[1:5]
+	if M.completes_phone(phone) then
+		if TextUtils.utf8_len(phone) >= 2 then phone_n = phone_n + 2 end  -- phone[1:2]+★ and +33+phone[1:2]
+		if TextUtils.utf8_len(phone) >= 4 then phone_n = phone_n + 2 end  -- phone[1:4] and +33+phone[2:4]
+		if TextUtils.utf8_len(phone) >= 6 then phone_n = phone_n + 1 end  -- phone[2:5]
+	elseif TextUtils.utf8_len(phone) >= 2 then
+		phone_n = 1  -- the example number keeps only phone[1:2]+★
+	end
+	if M.completes_phone(fphone, "phone_number_clean") and TextUtils.utf8_len(fphone) >= 5 then
+		phone_n = phone_n + 1  -- fphone[1:5]
+	end
 
 	-- The no-space trigger fires from 5 raw digits; the spaced one is registered
 	-- only when its prefix differs, exactly as the producers on every driver do.

@@ -959,39 +959,12 @@ if (_ALTGR_LAYOUT_PROBE["source"] == "unresolved") {
 ; [TapHolds]
 ; AltGr.Enabled=1
 
-; It is best to modify those values by using the option in the script menu
-global PersonalInformation := Map(
-		"first_name", "Prénom",
-		"last_name", "Nom",
-		"date_of_birth", "01/01/2000",
-		"email_address", "prenom.nom@mail.fr",
-		"work_email_address", "prenom.nom@mail.pro",
-		"phone_number", "0606060606",
-		"phone_number_clean", "06 06 06 06 06",
-		"street_address", "1 Rue de la Paix",
-		"city", "Paris",
-		"country", "France",
-		"postal_code", "75000",
-		"iban", "FR00 0000 0000 0000 0000 0000 000",
-		"bic", "ABCDFRPP",
-		"credit_card", "1234 5678 9012 3456",
-		"social_security_number", "1 99 99 99 999 999 99",
-)
-global PersonalInformationLetters := Map(
-		"a", "street_address",
-		"b", "bic",
-		"c", "credit_card",
-		"d", "date_of_birth",
-		"e", "email_address",
-		"f", "phone_number_clean",
-		"i", "iban",
-		"m", "email_address",
-		"n", "last_name",
-		"p", "first_name",
-		"s", "social_security_number",
-		"t", "phone_number",
-		"w", "work_email_address",
-)
+; It is best to modify those values by using the option in the script menu.
+; The first-boot placeholders come from the shared defaults.json, the single
+; source every driver writes, shows and recognises.
+#Include _generated/personal_info_defaults.ahk
+global PersonalInformation := PersonalInfoDefaultInfo()
+global PersonalInformationLetters := PersonalInfoDefaultLetters()
 
 ; ======================================================================
 ; ======= 1.2) Variables update if there is a configuration file =======

@@ -96,6 +96,13 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-personal-info-defaults.cjs',
+		outputs: [
+			'static/ergopti_plus/_shared/hotstrings/engine/personal_info/defaults.lua',
+			'static/ergopti_plus/windows/_generated/personal_info_defaults.ahk'
+		]
+	},
+	{
 		script: 'codegen/codegen-window-titles.cjs',
 		outputs: [
 			'static/ergopti_plus/_shared/core/ui/engine/window_titles.lua',

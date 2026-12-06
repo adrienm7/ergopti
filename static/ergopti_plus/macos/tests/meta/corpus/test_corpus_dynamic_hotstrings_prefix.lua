@@ -110,4 +110,22 @@ helpers.describe("dynamic hotstrings prefix corpus (macOS): shared reference mat
 				"[" .. v.id .. "] international_prefix")
 		end
 	end)
+
+
+
+
+	-- ==================================================
+	-- ======= 6/ completes_phone parity ================
+	-- ==================================================
+
+	-- The first-boot example number registers no typing completion: « 6000 »
+	-- became « 0600000000 » (maintainer report of 2026-12-06).
+	helpers.it("completes_phone matches every placeholder_phone_vector", function()
+		helpers.assert_true(type(corpus) == "table" and type(corpus.placeholder_phone_vectors) == "table"
+			and #corpus.placeholder_phone_vectors > 0, "corpus must contain placeholder_phone_vectors")
+		for _, v in ipairs(corpus.placeholder_phone_vectors) do
+			helpers.assert_eq(DynamicHotstrings.completes_phone(v.value, v.field), v.completes,
+				"[" .. v.id .. "] completes_phone")
+		end
+	end)
 end)
