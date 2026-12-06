@@ -1089,8 +1089,8 @@
 		"path": "hotstrings.magic_key.text_expansion_brands",
 		"family": "feature",
 		"labels": {
-			"fr": "Marques par ★",
-			"en": "Brands with ★"
+			"fr": "Marques par ★ : gh★ = GitHub, yt★ = YouTube, …",
+			"en": "Brands with ★: gh★ = GitHub, yt★ = YouTube, …"
 		},
 		"platforms": {
 			"windows": true,
@@ -1104,8 +1104,8 @@
 		"path": "hotstrings.magic_key.text_expansion_git",
 		"family": "feature",
 		"labels": {
-			"fr": "Raccourcis Git et code",
-			"en": "Git and code shortcuts"
+			"fr": "Abréviations Git et code : gpo★ = git push origin, pr★ = pull request, …",
+			"en": "Git and code abbreviations: gpo★ = git push origin, pr★ = pull request, …"
 		},
 		"platforms": {
 			"windows": true,
@@ -1269,8 +1269,8 @@
 		"path": "hotstrings.french_autocorrection.elision",
 		"family": "feature",
 		"labels": {
-			"fr": "Élisions",
-			"en": "Elisions"
+			"fr": "Élisions à l’apostrophe typographique : l' = l’, ju' = jusqu’, …",
+			"en": "Elisions with a typographic apostrophe: l' = l’, ju' = jusqu’, …"
 		},
 		"platforms": {
 			"windows": true,
@@ -1360,7 +1360,7 @@
 		"family": "feature",
 		"labels": {
 			"fr": "Trait d’union de l’inversion",
-			"en": "Hyphen in inverted questions"
+			"en": "Hyphen in subject-verb inversion"
 		},
 		"platforms": {
 			"windows": true,
@@ -1494,8 +1494,8 @@
 		"path": "hotstrings.english_autocorrection.contractions",
 		"family": "feature",
 		"labels": {
-			"fr": "Contractions anglaises",
-			"en": "English contractions"
+			"fr": "Contractions anglaises à l’apostrophe typographique : i'm = I’m, it's = it’s, …",
+			"en": "English contractions with a typographic apostrophe: i'm = I’m, it's = it’s, …"
 		},
 		"platforms": {
 			"windows": true,
