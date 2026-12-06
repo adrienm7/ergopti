@@ -1025,7 +1025,7 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "thailande" = { output = "Thaïlande", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "thais" = { output = "Thaïs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "tolstoi" = { output = "Tolstoï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"vendome" = { output = "Vendôme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"vendome" = { output = "Vendôme", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 
 
 
