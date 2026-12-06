@@ -813,6 +813,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-office-files.cjs"],
 			"repro": "npm run test:corpus-office-files"
+		},
+		{
+			"id": "layout-optimizer-search",
+			"ordinal": 757,
+			"name": "the arrangement search behind the Optimizer page, from the problem it builds through the change cost to the whole iteration trace of each of its five methods",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-optimizer-search.cjs"],
+			"repro": "npm run test:layout-optimizer-search"
 		}
 	]
 }
