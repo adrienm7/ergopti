@@ -1820,6 +1820,10 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 		return IsObject(Decision) ? Decision.Spec : ""
 }
 
+; match.ahk filters candidates by the typed languages and dispatch.ahk notes the
+; entry each fire produced, so the matcher owns that dependency instead of
+; relying on the catalogue loader having been included first.
+#Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk
