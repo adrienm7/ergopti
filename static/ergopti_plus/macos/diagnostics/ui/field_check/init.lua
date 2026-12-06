@@ -27,6 +27,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 local I18n = require("core.i18n.engine.i18n")
+local text_utils = require("core.text.engine.utils")
 local Engine = require("diagnostics.engine.field_check.field_check")
 local FieldReport = require("diagnostics.engine.field_check.field_report")
 local FieldReportProgress = require("diagnostics.ui.field_check.field_report_progress")
@@ -174,7 +175,7 @@ function M.run(row_id, services)
 	local plan = row.planned_ms and row.planned_ms() or nil
 	if row.watches_keys then
 		local seconds = require("diagnostics.engine.test_progress").seconds_left(plan, 0, 0)
-		env.notify(I18n.get(row.title), (I18n.get("field_check.keys_prompt"):gsub("{1}", tostring(seconds))), "info")
+		env.notify(I18n.get(row.title), (I18n.get("field_check.keys_prompt"):gsub("{1}", text_utils.escape_gsub_replacement(tostring(seconds)))), "info")
 	end
 	-- Started before the run: a check that settles at once still closes it.
 	local stop_progress = plan and start_progress(env, ports, plan) or nil
