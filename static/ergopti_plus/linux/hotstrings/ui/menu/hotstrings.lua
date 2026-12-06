@@ -298,8 +298,8 @@ local function _manifest_hotstring_rows(ctx, config)
 	--- One checkbox for every section of `ids`, where a « tout activer » / « tout
 	--- désactiver » pair used to be: two rows and two keys for one control, whose
 	--- state the user could only guess. Ticked when all of them are on; a click
-	--- switches them all to the other side in one write, and enabling lifts each
-	--- gate (config.set_categories_sections does it).
+	--- switches them all to the other side in one write, each gate with them
+	--- (config.set_categories_sections does it).
 	--- @param ids table Array of category ids.
 	--- @return table Provider row.
 	local function all_sections_row(ids)

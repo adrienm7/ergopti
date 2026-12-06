@@ -210,8 +210,9 @@ end
 
 --- Force every section of a SET of groups on or off — one language pack's
 --- « tout activer » / « tout désactiver ». One batch, so the whole language
---- commits or rolls back together; enabling lifts each group gate as the
---- per-category action does.
+--- commits or rolls back together; each group gate follows the switch, in
+--- both directions, as the per-category action and the shared scope planner
+--- (bulk_scope_vectors « enable-language ») do.
 --- @param ctx table Context.
 --- @param group_names table Array of group names.
 --- @param enable boolean
@@ -227,16 +228,14 @@ local function setGroupListSectionsFn(ctx, group_names, enable)
 			changes[#changes + 1] = {
 				name = name,
 				sections = section_names_for(km, name, bound[name]),
-				enable_group = enable,
+				group_enabled = enable,
 			}
 		end
 		KeymapLifecycle.commit_mutation(ctx, "set language hotstring sections", function()
 			if not km or type(km.set_groups_sections_enabled) ~= "function" then return false end
 			return km.set_groups_sections_enabled(changes, enable)
 		end, function()
-			if enable then
-				for _, change in ipairs(changes) do ctx.state.hotstrings[change.name] = true end
-			end
+			for _, change in ipairs(changes) do ctx.state.hotstrings[change.name] = enable end
 			if ctx.save_prefs() ~= true then return false end
 			ctx.updateMenu()
 		end)

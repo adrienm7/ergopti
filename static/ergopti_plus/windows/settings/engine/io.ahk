@@ -1349,7 +1349,8 @@ ToggleDynamicAllSections(Enable, Options := unset) {
 		"the dynamic-hotstring section toggle", IsSet(Options) ? Options : Map())
 }
 
-; Select one language pack in a single transaction without changing its masters.
+; Select one language pack, its sections and its category gates, in a single
+; transaction. The Hotstrings master above it is never changed.
 ToggleLanguageAllSections(Pack, Enable, Options := unset) {
 	return _ConfigCommitHotstringIntent("language", Pack, Enable,
 		"the '" . Pack["id"] . "' language toggle", IsSet(Options) ? Options : Map())
@@ -1424,12 +1425,13 @@ _HS_CategoryOwnSectionPaths(V1Cat) {
  * Whether the in-process rebuild applies every switched path, as it does for
  * one section's checkbox; a gate flip follows ToggleCategoryAllFeatures' rule.
  * @param {Array} Paths Switched v2 section paths.
- * @param {String} FlippedGate Category whose gate changes, or "".
+ * @param {Array} FlippedGates Categories whose gate changes.
  * @returns {Integer} True when no path needs a reload.
  */
-_HS_SelectionAppliesLive(Paths, FlippedGate := "") {
-	if FlippedGate != "" && !_IsLiveHotstringCategory(FlippedGate)
-		return false
+_HS_SelectionAppliesLive(Paths, FlippedGates) {
+	for Gate in FlippedGates
+		if !_IsLiveHotstringCategory(Gate)
+			return false
 	for Path in Paths {
 		Parts := StrSplit(Path, ".")
 		if Parts.Length != 3 || Parts[1] != "hotstrings" || Path == ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE
@@ -1472,7 +1474,7 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 	global Features, TapHold, CategoryEnabled, _LegacyTopCategoryMap, ScriptInformation
 	Desired := _HSDeepCloneMap(MasterGateDesiredFeatures(Features))
 	Entries := []
-	Gate := ""
+	Gates := []
 	switch Kind {
 		case "category":
 			; The submenu's own sections and its gate, which the shared category
@@ -1480,7 +1482,7 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 			; tick, which no tray can click.
 			for Path in _HS_CategoryOwnSectionPaths(Selector)
 				Entries.Push(Map("path", Path, "value", Bool))
-			Gate := Selector
+			Gates.Push(Selector)
 		case "dynamic":
 			; Discover the canonical families inside the admitted lease, independent
 			; of a menu preview or the mixed legacy tray map. There is no extra gate.
@@ -1489,10 +1491,14 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 				if Entry["path"] != ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE
 					Entries.Push(Map("path", Entry["path"], "value", Bool))
 		case "language":
-			; Each category's own sections, as its submenu draws them.
+			; Each category's own sections, as its submenu draws them, and each
+			; category gate: a parent switch sets every switch below it, as the
+			; shared scope plans a multi-category selection (bulk_scope_vectors
+			; « enable-language »). Sections alone left a closed gate showing 0.
 			for Category in Selector["categories"] {
 				for Path in _HS_CategoryOwnSectionPaths(Category["v1"])
 					Entries.Push(Map("path", Path, "value", Bool))
+				Gates.Push(Category["v1"])
 			}
 		case "personal":
 			PersonalPath := ScriptInformation.Get("PersonalTomlPath", "")
@@ -1527,14 +1533,15 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 	Updates := []
 	if _ConfigStageFeatureEntries(Desired, Entries, Updates) != Entries.Length
 		throw Error("A hotstring scope feature could not be resolved.")
-	CandidateCategories := 0, FlippedGate := ""
-	if Gate != "" {
+	CandidateCategories := 0, FlippedGates := []
+	for Gate in Gates {
 		if !CategoryEnabled.Has(Gate)
 			throw Error("Unknown category gate: " . Gate)
 		if CategoryEnabled[Gate] != Bool {
-			CandidateCategories := CategoryEnabled.Clone()
+			if !(CandidateCategories is Map)
+				CandidateCategories := CategoryEnabled.Clone()
 			CandidateCategories[Gate] := Bool
-			FlippedGate := Gate
+			FlippedGates.Push(Gate)
 			Updates.Push(_ConfigSparseOperation(ConfigLeaf.CATEGORY_ENABLED, _CategoryEnabledKey(Gate), Bool))
 		}
 	}
@@ -1566,7 +1573,7 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 	}
 	if NewPersonalRoot
 		RuntimePatches.Push({ target: Features["hotstrings"], key: "personal", value: CandidateFeatures["hotstrings"]["personal"] })
-	if FlippedGate != "" {
+	for FlippedGate in FlippedGates {
 		; A gate zeroes or restores every section of its category, the ones an
 		; extension draws included, exactly as ToggleCategoryAllFeatures projects.
 		Root := SubStr(_LegacyTopCategoryMap[FlippedGate], StrLen("hotstrings.") + 1)
@@ -1577,7 +1584,7 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 	Paths := []
 	for Entry in Entries
 		Paths.Push(Entry["path"])
-	return { updates: Updates, paths: Paths, live: _HS_SelectionAppliesLive(Paths, FlippedGate),
+	return { updates: Updates, paths: Paths, live: _HS_SelectionAppliesLive(Paths, FlippedGates),
 		publish: _ConfigPublishDesiredState.Bind(Desired, RuntimePatches, CandidateCategories) }
 }
 

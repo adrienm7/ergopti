@@ -2363,7 +2363,7 @@ end
 --- An undeclared section is neutral-off like every absent choice, so a category
 --- created in the editor never loaded and a bundled trigger kept firing over its
 --- hotstrings (issue #96). Creating it is the user's choice to use it. The
---- category gate is lifted with them, as `set_all_sections` does when enabling.
+--- category gate is lifted with them, as `set_all_sections` does.
 --- @param category string Category id (the personal file's stem).
 --- @param sections table Array of section names already in the reloaded category.
 --- @return boolean committed
@@ -2387,10 +2387,11 @@ function M.enable_new_sections(category, sections)
 	return committed, reason
 end
 
---- Stages every section of the given categories in one candidate.
---- Enabling lifts each category gate too: without it the row could set every
---- section on and change nothing visible, because the gate above them was
---- still shut. Both reference drivers lift it here.
+--- Stages every section of the given categories in one candidate, with each
+--- category gate. A parent switch sets every switch below it, in both
+--- directions, as the shared scope planner does for a multi-category selection
+--- (bulk_scope_vectors « enable-language »): enabling sections behind a shut
+--- gate changed nothing visible, and disabling left an open gate over nothing.
 --- @param categories table Array of category ids.
 --- @param enabled boolean
 --- @return table|nil changes nil when a category is unknown.
@@ -2401,7 +2402,7 @@ local function section_changes(categories, enabled)
 			Logger.error(LOG, "Unknown or unaddressable category '%s' — its sections were not changed.", tostring(category))
 			return nil
 		end
-		if enabled then changes[#changes + 1] = { group = category, enabled = true } end
+		changes[#changes + 1] = { group = category, enabled = enabled }
 		for _, name in ipairs(own_sections(category)) do
 			if addressable(name) or PersonalFiles.components(category) then
 				changes[#changes + 1] = { group = category, section = name, enabled = enabled }
@@ -2428,7 +2429,7 @@ end
 
 --- Sets every section of several categories at once — one language pack's
 --- « tout activer » / « tout désactiver ». One candidate, so the whole language
---- commits or none of it does; enabling lifts each category gate.
+--- commits or none of it does; each category gate follows the switch.
 --- @param categories table Array of category ids.
 --- @param enabled boolean
 --- @return boolean committed

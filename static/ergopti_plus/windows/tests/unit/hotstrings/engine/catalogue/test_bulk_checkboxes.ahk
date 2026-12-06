@@ -241,6 +241,109 @@ _HBC_NoWholeTreeRow() {
 		"the category commands reach the category's own selection owner")
 }
 
+; english-pack-menu-zero-2026-12-06: the language checkbox switched the pack's
+; sections and left each category gate shut, so the freshly enabled English
+; pack fired nothing and its menu read 0. A parent switch sets every switch
+; below it: the plan carries every category gate, in both directions, and the
+; checkbox reads ticked only when the gates are open too. Three levels: the
+; language (N), its category gates (N+1) and their sections (N+2).
+_HBC_LanguageSwitchSetsEveryGate() {
+	global Features, _LegacyTopCategoryMap
+	HadLegacy := IsSet(_LegacyTopCategoryMap)
+	SavedLegacy := HadLegacy ? _LegacyTopCategoryMap : 0
+	SavedFeatures := Features
+	; The shipped feature tree, every language pack included; the plan is built
+	; and never published, so nothing outside this test sees it.
+	Features := ManifestBuildFeaturesMap()
+	_LegacyTopCategoryMap := HadLegacy ? SavedLegacy.Clone() : Map()
+	try _HBC_CheckEveryLanguageGate()
+	finally {
+		Features := SavedFeatures
+		_LegacyTopCategoryMap := HadLegacy ? SavedLegacy : unset
+	}
+}
+
+_HBC_CheckEveryLanguageGate() {
+	global CategoryEnabled, _LegacyTopCategoryMap, Features
+	Checked := 0
+	for Pack in HotstringsLanguageCategories() {
+		Gates := []
+		for Cat in Pack["categories"] {
+			Gates.Push(Cat["v1"])
+			; The tray registers a pack's categories when it builds the menu.
+			if !_LegacyTopCategoryMap.Has(Cat["v1"])
+				_LegacyTopCategoryMap[Cat["v1"]] := "hotstrings." . Cat["v2"]
+		}
+		Assert(Gates.Length > 0, Pack["id"] . " declares categories")
+		Saved := Map()
+		for Gate in Gates
+			Saved[Gate] := CategoryEnabled.Has(Gate) ? CategoryEnabled[Gate] : ""
+		try {
+			for Bool in [1, 0] {
+				for Gate in Gates
+					CategoryEnabled[Gate] := !Bool
+				Plan := _ConfigBuildHotstringIntentPlan("language", Pack, Bool)
+				for Gate in Gates {
+					Found := 0
+					for Update in Plan.updates {
+						if Update.Section == ConfigLeaf.CATEGORY_ENABLED && Update.Key == _CategoryEnabledKey(Gate) {
+							Found += 1
+							AssertEqual(Bool, Update.HasOwnProp("Delete") ? ManifestDefaultFor(
+								"category_enabled." . Update.Key) : Update.Value,
+								Pack["id"] . ": the " . Gate . " gate follows its language switch")
+						}
+					}
+					AssertEqual(1, Found, Pack["id"] . ": the language switch writes the " . Gate . " gate once")
+				}
+				; Level N+2: every section below each gate is in the same plan.
+				Planned := Map()
+				for PlanPath in Plan.paths
+					Planned[PlanPath] := true
+				for Cat in Pack["categories"]
+					for V2Path in _HS_CategoryOwnSectionPaths(Cat["v1"])
+						Assert(Planned.Has(V2Path), Pack["id"] . ": the language switch writes " . V2Path)
+			}
+			; « All on » reads every level below the switch. Every section ticked
+			; behind shut gates is not « all on »: the click must open the gates,
+			; not switch everything off.
+			Paths := []
+			for Cat in Pack["categories"]
+				for V2Path in _HS_SectionPaths("hotstrings." . Cat["v2"])
+					Paths.Push(V2Path)
+			Assert(Paths.Length > 0, Pack["id"] . " declares sections")
+			for V2Path in Paths {
+				Loc := FeatureLocateV2(Features, V2Path)
+				Assert(Loc is Map, V2Path . " must resolve in Features")
+				Loc["v2_node"][Loc["key"]] := true
+			}
+			for Gate in Gates
+				CategoryEnabled[Gate] := true
+			AssertTrue(_HS_LanguageAllOn(Gates, Paths), Pack["id"] . ": every gate and section on is « all on »")
+			CategoryEnabled[Gates[Gates.Length]] := false
+			AssertFalse(_HS_LanguageAllOn(Gates, Paths), Pack["id"] . ": one shut gate is not « all on »")
+			CategoryEnabled[Gates[Gates.Length]] := true
+			Loc := FeatureLocateV2(Features, Paths[Paths.Length])
+			Loc["v2_node"][Loc["key"]] := false
+			AssertFalse(_HS_LanguageAllOn(Gates, Paths), Pack["id"] . ": one section off is not « all on »")
+			Loc["v2_node"][Loc["key"]] := true
+			for Gate in Gates
+				CategoryEnabled[Gate] := false
+			AssertFalse(_HS_LanguageAllOn(Gates, Paths), Pack["id"] . ": shut gates are not « all on »")
+			Checked += 1
+		} finally {
+			for Gate, Value in Saved {
+				if Value == ""
+					CategoryEnabled.Delete(Gate)
+				else
+					CategoryEnabled[Gate] := Value
+			}
+		}
+	}
+	Assert(Checked >= 2, "the French and English packs are both checked")
+}
+
+Test("hotstring bulk: a language switch sets every category gate below it (english-pack-menu-zero)",
+	_HBC_LanguageSwitchSetsEveryGate)
 Test("hotstring bulk: the « all sections » row is one checkbox (hotstring-bulk-checkboxes)",
 	_HBC_AllSectionsRowIsACheckbox)
 Test("hotstring bulk: « all on » reads every desired section (hotstring-bulk-checkboxes)",

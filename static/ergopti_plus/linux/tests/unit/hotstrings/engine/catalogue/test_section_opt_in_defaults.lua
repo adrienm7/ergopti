@@ -178,6 +178,8 @@ helpers.describe("hotstrings config: sections are opt-in", function()
 			helpers.assert_eq(#published[#published], 2, "both activated sections reach the engine")
 			local decoded = require("core.text.engine.toml_codec").decode(Choices.read(path))
 			helpers.assert_eq(decoded.hotstrings.groups.french_autocorrection, true)
+			helpers.assert_eq(Config.is_group_enabled("french_magickey"), true,
+				"switching the language on opens each category gate below it")
 			helpers.assert_eq(decoded.hotstrings.modules.french_autocorrection, { accents = true, minus = true })
 			helpers.assert_true(Config.set_categories_sections({ "french_autocorrection", "french_magickey" }, false))
 			helpers.assert_eq(Config.is_section_checked("french_autocorrection", "accents"), false)
@@ -186,8 +188,13 @@ helpers.describe("hotstrings config: sections are opt-in", function()
 			for category, sections in pairs(decoded.hotstrings.modules or {}) do
 				helpers.assert_eq(next(sections), nil, category .. " sections return to neutral absence")
 			end
-			helpers.assert_eq(decoded.hotstrings.groups.french_autocorrection, true,
-				"switching sections off keeps the category's own choice")
+			-- Closed is the shipped default, so the closed gate persists as absence.
+			helpers.assert_true(decoded.hotstrings.groups == nil or decoded.hotstrings.groups.french_autocorrection ~= true,
+				"switching the language off persists no open gate")
+			helpers.assert_eq(Config.is_group_enabled("french_autocorrection"), false,
+				"switching the language off closes each category gate below it")
+			helpers.assert_eq(Config.is_group_enabled("french_magickey"), false,
+				"every category of the language follows its switch")
 		end)
 	end)
 
