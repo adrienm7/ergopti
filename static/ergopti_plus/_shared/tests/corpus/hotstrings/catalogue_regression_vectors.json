@@ -94,6 +94,37 @@
 		},
 		{ "id": "haiti-takes-its-diaeresis", "typed": "haiti ", "expected": "Haïti " },
 		{
+			"id": "arapaima-takes-its-diaeresis",
+			"typed": "un arapaima, des arapaimas ",
+			"expected": "un arapaïma, des arapaïmas "
+		},
+		{
+			"id": "asteroide-takes-its-accents",
+			"typed": "un asteroide, des asteroides ",
+			"expected": "un astéroïde, des astéroïdes "
+		},
+		{
+			"id": "asteroide-with-its-acute-takes-its-diaeresis",
+			"typed": "un astéroide, des astéroides ",
+			"expected": "un astéroïde, des astéroïdes "
+		},
+		{
+			"id": "steroides-keeps-its-own-rule",
+			"typed": "des stéroides ",
+			"expected": "des stéroïdes "
+		},
+		{
+			"id": "francoise-takes-its-cedilla",
+			"typed": "francoise et Francoise ",
+			"expected": "Françoise et Françoise "
+		},
+		{ "id": "francois-takes-its-cedilla", "typed": "Francois ", "expected": "François " },
+		{
+			"id": "francophone-keeps-its-spelling",
+			"typed": "francophone et franco ",
+			"expected": "francophone et franco "
+		},
+		{
 			"id": "imperative-takes-its-hyphen",
 			"typed": "donnemoi taistoi ",
 			"expected": "donne-moi tais-toi ",

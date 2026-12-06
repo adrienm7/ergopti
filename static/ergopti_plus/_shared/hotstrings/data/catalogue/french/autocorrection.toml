@@ -606,9 +606,13 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "ambiguites" = { output = "ambiguïtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ambiguités" = { output = "ambiguïtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "androide" = { output = "androïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"arapaima" = { output = "arapaïma", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"arapaimas" = { output = "arapaïmas", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "archaique" = { output = "archaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "archaisme" = { output = "archaïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"asteroide" = { output = "astéroïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es", "it"] }
 "astéroide" = { output = "astéroïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"asteroides" = { output = "astéroïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "astéroides" = { output = "astéroïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "baionnette" = { output = "baïonnette", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "caid" = { output = "caïd", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -990,6 +994,8 @@ minus_apostrophe = { fr = "L’apostrophe agit comme un tiret : ai’je = ai-je,
 "dostoievski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "dubai" = { output = "Dubaï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
 "emmaus" = { output = "Emmaüs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"francois" = { output = "François", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"francoise" = { output = "Françoise", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
 "gaetan" = { output = "Gaëtan", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "haiti" = { output = "Haïti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
 "hanoi" = { output = "Hanoï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
