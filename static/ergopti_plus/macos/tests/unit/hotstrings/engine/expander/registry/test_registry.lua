@@ -472,12 +472,15 @@ helpers.describe("Registry collision priority", function()
 		helpers.assert_eq(state.mappings[1].trigger, "zz")
 	end)
 
-	helpers.it("longest trigger still wins over a shorter higher-priority one", function()
+	-- Maintainer decision 2026-12-04: priority ranks before length on the three
+	-- OS, so a shorter higher-priority trigger sorts ahead of a longer one.
+	helpers.it("a shorter higher-priority trigger wins over a longer one", function()
 		local state = fresh_registry()
-		Registry.add("ab",  "AB",  { is_case_sensitive = true, priority = 99 })
 		Registry.add("abc", "ABC", { is_case_sensitive = true, priority = 1 })
+		Registry.add("ab",  "AB",  { is_case_sensitive = true, priority = 99 })
 		Registry.sort_mappings()
-		helpers.assert_eq(state.mappings[1].trigger, "abc")
+		helpers.assert_eq(state.mappings[1].trigger, "ab")
+		helpers.assert_eq(state.mappings[2].trigger, "abc")
 	end)
 
 	-- Regression: before the group-aware dedup key, a same-trigger hotstring from a
