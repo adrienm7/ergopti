@@ -114,6 +114,20 @@ a typed letter, so the buffer runs one character ahead (no driver reads the
 field's text); Linux sees no modifiers on a typed newline, so Shift+Enter in a
 terminal TUI also reads as submitting the line.
 
+### project-focus-change-starts-a-word
+
+A change of focused window starts the next run at a KNOWN word start on the
+three drivers (2026-12-07): Windows `_PrefixEnsureInputContext` (new focused
+control), macOS `invalidate_window_context` (focus or title generation) and
+Linux `onFocusChange` (`engine:reset(true)`). macOS and Linux used an unknown
+start, where a word-start mask cannot match (`collision_priority_vectors`
+`mask-at-an-unknown-word-start-does-not-apply`), so the mid-word repeat
+correction `rrê` > `rru` beat its mask `arrê` and « arrête » typed after a
+window or title change became « arrute ». A reset that may land mid-word (a
+paused script, a stale or unreadable event, a failed output) keeps the unknown
+start. `test_word_reset_policy.lua` (macOS) and `test_daemon_smoke.lua` (Linux)
+pin it.
+
 ### project-backspace-steps-per-host
 
 One Backspace does not erase the same span in every Windows host (measured

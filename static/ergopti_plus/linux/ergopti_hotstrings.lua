@@ -3705,11 +3705,15 @@ local function main()
 			keystats.observe_hold_focus(appName)
 			keystats.set_private_window(keystats.is_private_window(windowTitle))
 			-- A focus change moves the caret to a different text context. The matcher
-			-- and its aligned timing history must cross that boundary together.
+			-- and its aligned timing history must cross that boundary together. The
+			-- next run starts a word, as on Windows (a new focused control) and
+			-- macOS (invalidate_window_context): an unknown start let a mid-word
+			-- rule beat the word-start mask that guards it, so « arrête » typed
+			-- after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
 			_undoable = nil
 			if tooltip_preview then tooltip_preview.hide() end
 			if llm_overlay then llm_overlay.hide() end
-			engine:reset(false)
+			engine:reset(true)
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)

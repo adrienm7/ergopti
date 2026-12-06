@@ -446,13 +446,17 @@ end
 --- Severs text ownership at a focus/title boundary without replaying an old-app
 --- terminator into the new app. Reconciliation stays closed until AX says the
 --- destination is known-normal; ignored/unknown destinations never reopen LLM.
+--- The next run starts a word, as on Windows (a new focused control,
+--- _PrefixEnsureInputContext) and Linux (onFocusChange): an unknown start let a
+--- mid-word rule beat the word-start mask that guards it, so « arrête » typed
+--- after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
 local function invalidate_window_context()
 	CoreState.undoable = nil
 	CoreState.buffer = ""
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
-	CoreState.start_is_word_boundary = false
+	CoreState.start_is_word_boundary = true
 	CoreState.start_is_line_start = false
 	TerminatorReplay.discard_pending("window context changed", true)
 	LLMBridge.set_runtime_quarantined(true)

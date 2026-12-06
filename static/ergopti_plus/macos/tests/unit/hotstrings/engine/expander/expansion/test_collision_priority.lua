@@ -89,7 +89,10 @@ local function fresh_engine(vector)
 		buffer_action()
 		-- The real commit half of a final replacement, which forgets the buffer.
 		if is_final then state.suppress_rescan() end
-		view.screen = view.screen:sub(1, #view.screen - deletes) .. (typed or "")
+		-- The deletions count codepoints (« arrête » holds a two-byte ê).
+		local kept = view.screen
+		for _ = 1, deletes do kept = kept:gsub("[%z\1-\127\194-\244][\128-\191]*$", "", 1) end
+		view.screen = kept .. (typed or "")
 			.. (terminator_spec and terminator_spec.chars or "")
 		return true
 	end
@@ -101,7 +104,7 @@ end
 --- @return string screen
 local function replay(vector)
 	local _, expander, view = fresh_engine(vector)
-	for ch in vector.typed:gmatch(".") do
+	for ch in vector.typed:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
 		if expander.try_expand(ch, false) ~= true then view.screen = view.screen .. ch end
 	end
 	return view.screen

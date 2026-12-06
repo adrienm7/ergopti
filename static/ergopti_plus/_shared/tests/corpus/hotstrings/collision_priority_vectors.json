@@ -327,6 +327,78 @@
 			"typed": "xai ",
 			"max_arrows": 1,
 			"expect_screen": "xaa "
+		},
+		{
+			"id": "immediate-final-mask-blocks-the-repeat-correction",
+			"description": "The Ergopti repeat correction `rrê` > `rru` (an SFB-free u after a doubled consonant) is masked by the immediate final identity `arrê`: « arrête » stays « arrête », never « arrute » (maintainer report of 2026-12-06).",
+			"rules": [
+				{
+					"trigger": "arrê",
+					"replacement": "arrê",
+					"auto": true,
+					"word_start": true,
+					"priority": 10,
+					"final_result": true
+				},
+				{
+					"trigger": "rrê",
+					"replacement": "rru",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "arrête ",
+			"max_arrows": 3,
+			"expect_screen": "arrête "
+		},
+		{
+			"id": "immediate-final-mask-blocks-the-repeat-correction-capitalised",
+			"description": "The same mask at a sentence start, capitalised.",
+			"rules": [
+				{
+					"trigger": "arrê",
+					"replacement": "arrê",
+					"auto": true,
+					"word_start": true,
+					"priority": 10,
+					"final_result": true
+				},
+				{
+					"trigger": "rrê",
+					"replacement": "rru",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "Arrête ",
+			"max_arrows": 3,
+			"expect_screen": "Arrête "
+		},
+		{
+			"id": "repeat-correction-fires-outside-the-mask",
+			"description": "Outside the masked word the correction still fires mid-word: « terrê » gives « terru ».",
+			"rules": [
+				{
+					"trigger": "arrê",
+					"replacement": "arrê",
+					"auto": true,
+					"word_start": true,
+					"priority": 10,
+					"final_result": true
+				},
+				{
+					"trigger": "rrê",
+					"replacement": "rru",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				}
+			],
+			"typed": "terrê ",
+			"max_arrows": 3,
+			"expect_screen": "terru "
 		}
 	]
 }

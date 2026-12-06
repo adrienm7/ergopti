@@ -404,6 +404,13 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
         "pointer clicks must cross the text buffer and privacy state together")
       helpers.assert_true(focus_body:find("secure_focus_guard.prime()", 1, true) ~= nil,
         "top-level focus changes must publish a fresh control-level privacy epoch")
+      -- A focus change starts a word, as a new focused control does on Windows
+      -- and a window change on macOS: at an unknown start the mid-word `rrê` >
+      -- `rru` beat its word-start mask `arrê`, so « arrête » typed after a focus
+      -- change became « arrute » (maintainer report of 2026-12-06).
+      helpers.assert_true(focus_body:find("engine:reset(true)", 1, true) ~= nil
+        and focus_body:find("engine:reset(false)", 1, true) == nil,
+        "a focus change must reset the buffer at a word start")
     end)
 
     -- The hook calls onClick for every pointer press, a touchpad touch included

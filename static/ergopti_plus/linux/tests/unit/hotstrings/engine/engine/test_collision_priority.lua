@@ -30,6 +30,10 @@ local function is_end_char(ch)
 	return ch == " " or ch == "\t" or ch == "\n"
 end
 
+-- One UTF-8 codepoint: the engine counts its erasures in codepoints, so the
+-- screen holds one per slot (« arrête » holds a two-byte ê).
+local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
+
 --- Types a vector into a fresh engine holding its rules.
 --- @param vector table One corpus vector.
 --- @return string screen What the application shows.
@@ -51,12 +55,12 @@ local function replay(vector)
 	engine:load_mappings(mappings)
 	engine:reset(vector.start_unknown ~= true)
 	local screen = {}
-	for ch in vector.typed:gmatch(".") do
+	for ch in vector.typed:gmatch(CODEPOINT) do
 		screen[#screen + 1] = ch
 		local result = engine:on_char(ch, { is_terminator = is_end_char(ch), cascade_max_arrows = vector.max_arrows })
 		if result then
 			for _ = 1, result.backspace_count do table.remove(screen) end
-			for out in result.replacement:gmatch(".") do screen[#screen + 1] = out end
+			for out in result.replacement:gmatch(CODEPOINT) do screen[#screen + 1] = out end
 			if result.replay_terminator then screen[#screen + 1] = result.replay_terminator end
 			if result.final_result then engine:reset() else engine:apply_expansion(result) end
 		end
