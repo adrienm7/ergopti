@@ -2253,9 +2253,22 @@ document.addEventListener('compositionend', () => {
 	imeComposing = false;
 });
 
+/**
+ * Whether a key event comes from a button, which Enter activates itself.
+ * @param {KeyboardEvent} e - The key event.
+ * @returns {boolean} True when the focused control is a button.
+ */
+function isFromButton(e) {
+	return e.target instanceof HTMLButtonElement;
+}
+
 document.querySelectorAll('.overlay').forEach((el) => {
 	el.addEventListener('click', (e) => {
-		if (e.target === el) closeModal(el.id);
+		if (e.target !== el) return;
+		// A click beside the confirmation cancels it: a dismissed question must
+		// not leave its action pending.
+		if (el.id === 'confirm-modal') cancelConfirm();
+		else closeModal(el.id);
 	});
 });
 
@@ -2264,13 +2277,14 @@ document.getElementById('msg-modal').addEventListener('keydown', (e) => {
 	if (e.key === 'Enter' || e.key === 'Escape') closeModal('msg-modal');
 });
 
+// Enter on a focused button is left to the button: the confirmation opens
+// with the focus on Cancel, and an Enter taken here for OK ran the action the
+// user had just declined, so Cancel on the duplicate-trigger warning saved
+// the entry anyway and closed the form (field report of 2026-12-06).
 document.getElementById('confirm-modal').addEventListener('keydown', (e) => {
 	if (imeComposing || e.isComposing || e.keyCode === 229) return;
-	if (e.key === 'Escape') {
-		_confirmCb = null;
-		closeModal('confirm-modal');
-	}
-	if (e.key === 'Enter') {
+	if (e.key === 'Escape') cancelConfirm();
+	if (e.key === 'Enter' && !isFromButton(e)) {
 		e.preventDefault();
 		runConfirm();
 	}
@@ -2280,10 +2294,7 @@ document.getElementById('confirm-modal').addEventListener('keydown', (e) => {
 // add/edit modals), so their behaviour must be wired here. Without this the
 // pending `_confirmCb` is set but never fired — delete actions silently no-op.
 document.getElementById('confirm-ok').addEventListener('click', runConfirm);
-document.getElementById('confirm-cancel').addEventListener('click', () => {
-	_confirmCb = null;
-	closeModal('confirm-modal');
-});
+document.getElementById('confirm-cancel').addEventListener('click', cancelConfirm);
 
 /**
  * Runs the pending confirmation callback (if any) and closes the dialog.
@@ -2297,9 +2308,19 @@ function runConfirm() {
 	if (cb) cb();
 }
 
+/**
+ * Drops the pending confirmation callback and closes the dialog, leaving the
+ * form beneath it as the user left it.
+ */
+function cancelConfirm() {
+	_confirmCb = null;
+	closeModal('confirm-modal');
+}
+
+// Enter on the section form's Cancel button cancels, as on the confirmation.
 document.getElementById('sec-modal').addEventListener('keydown', (e) => {
 	if (imeComposing || e.isComposing || e.keyCode === 229) return;
-	if (e.key === 'Enter') {
+	if (e.key === 'Enter' && !isFromButton(e)) {
 		e.preventDefault();
 		saveSec();
 	}

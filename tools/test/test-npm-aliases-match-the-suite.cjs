@@ -99,6 +99,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	'tools/test/browser/changelog-release-install.playwright.cjs',
 	// Real rendering checks literal newlines in the hotstring editor.
 	'tools/test/browser/hotstring-editor-whitespace.playwright.cjs',
+	// Real Chromium and WebKit decline the hotstring editor's confirmations in
+	// every way; the shared UI browser lane of Core / js runs it as its own step.
+	'tools/test/browser/hotstring-editor-confirm-cancel.playwright.cjs',
 	// Real rendering checks model drafts during download progress updates.
 	'tools/test/browser/model-browser-draft.playwright.cjs',
 	// Real Chromium drives the unified layout editor page separately in Core / js;
