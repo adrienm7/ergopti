@@ -540,7 +540,7 @@ Test("toml config document writer: explicit replacement releases native-readable
 _TBUI_ConfigInlineSpanVectors() {
 	return [
 		{ Id: 'actual names timing order', Source: 'hotstrings.trigger_char = "@"`nhotstrings.autocorrection = {brands_consumer = {enabled = "true", time_activation_seconds = 0.25, future = "retain"}}`n[future]`nold = "retain" # user data`n',
-			Updates: [{ Section: 'hotstrings.autocorrection.names', Key: 'time_activation_seconds', Value: 0.75 }],
+			Updates: [{ Section: 'hotstrings.autocorrection.brands_consumer', Key: 'time_activation_seconds', Value: 0.75 }],
 			Expected: 'hotstrings.trigger_char = "@"`nhotstrings.autocorrection = {brands_consumer = {enabled = "true", time_activation_seconds = 0.75, future = "retain"}}`n[future]`nold = "retain" # user data`n' },
 		{ Id: 'API entry descendant tokens', Source: 'llm = {enabled = false, api_entry_id = "api_old", future = "retain"}`n[future]`nold = "retain" # user data`n',
 			Updates: [{ Section: 'llm', Key: 'enabled', Value: TOML_Bool(true) }, { Section: 'llm', Key: 'api_entry_id', Value: 'api_new' }],

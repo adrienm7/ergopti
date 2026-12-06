@@ -49,9 +49,9 @@ _FMS_RootAndSectionRows(Path) {
 	AssertEqual(false, TOML_UnreadableFile(Path))
 }
 _FMS_RootSettingsAndDottedFeatureApply() {
-	Source := 'hotstrings.trigger_char = "@"`ncategory_enabled.hotstrings = true`nshortcuts.keyboard.meta_space = "none"`nhotstrings.autocorrection.names.enabled = true`n'
+	Source := 'hotstrings.trigger_char = "@"`ncategory_enabled.hotstrings = true`nshortcuts.keyboard.meta_space = "none"`nhotstrings.autocorrection.brands_consumer.enabled = true`n'
 	_FMS_WithSource("root", Source, _FMS_RootAndSectionRows)
-	Source := '[hotstrings]`ntrigger_char = "@"`nautocorrection.names.enabled = true`n[category_enabled]`nhotstrings = true`n[shortcuts]`nkeyboard.meta_space = "none"`n'
+	Source := '[hotstrings]`ntrigger_char = "@"`nautocorrection.brands_consumer.enabled = true`n[category_enabled]`nhotstrings = true`n[shortcuts]`nkeyboard.meta_space = "none"`n'
 	_FMS_WithSource("section", Source, _FMS_RootAndSectionRows)
 }
 Test("configuration snapshot: root and dotted settings reach cache and features (config-semantic-snapshot)",
@@ -59,7 +59,7 @@ Test("configuration snapshot: root and dotted settings reach cache and features 
 
 _FMS_LiteralAndNested(Path) {
 	Cache := ParseConfigTomlFile(Path)
-	AssertEqual(false, IniCacheGet(Cache, "hotstrings", "autocorrection.names.enabled"))
+	AssertEqual(false, IniCacheGet(Cache, "hotstrings", "autocorrection.brands_consumer.enabled"))
 	AssertEqual(true, IniCacheGet(Cache, "hotstrings.autocorrection.brands_consumer", "enabled"))
 	AssertEqual("literal", IniCacheGet(Cache, '"hotstrings.autocorrection.brands_consumer"', "note"))
 	AssertEqual("_", IniCacheGet(Cache, "hotstrings.autocorrection.brands_consumer", "note"))
@@ -68,10 +68,10 @@ _FMS_LiteralAndNested(Path) {
 	ApplyConfigToml(Target, Path)
 	AssertTrue(Target["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"],
 		"the quoted literal false leaf must never alias the actual nested true preference")
-	AssertEqual(false, IniCacheGet(Cache, "hotstrings", "autocorrection.names.enabled"))
+	AssertEqual(false, IniCacheGet(Cache, "hotstrings", "autocorrection.brands_consumer.enabled"))
 }
 _FMS_LiteralDotsStayDistinct() {
-	Source := '[hotstrings]`n"autocorrection.names.enabled" = false`nautocorrection.names.enabled = true`n["hotstrings.autocorrection.brands_consumer"]`nnote = "literal"`n'
+	Source := '[hotstrings]`n"autocorrection.brands_consumer.enabled" = false`nautocorrection.brands_consumer.enabled = true`n["hotstrings.autocorrection.brands_consumer"]`nnote = "literal"`n'
 	_FMS_WithSource("literal", Source, _FMS_LiteralAndNested)
 }
 Test("configuration snapshot: literal dots never alias nested settings (config-semantic-snapshot)",

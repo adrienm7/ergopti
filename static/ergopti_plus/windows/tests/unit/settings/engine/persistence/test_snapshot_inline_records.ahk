@@ -40,7 +40,7 @@ _FMS_AssertExactTree(Expected, Actual) {
 _FMS_InlineOwnedNamespaces(Path) {
 	Snapshot := ConfigTomlReadSnapshot(Path)
 	Cache := ParseConfigTomlFile(Path)
-	_FMS_AssertExactTree(Map("hotstrings", Map("trigger_char", "@", "autocorrection", Map("names", Map("enabled", TOML_Bool(true)))),
+	_FMS_AssertExactTree(Map("hotstrings", Map("trigger_char", "@", "autocorrection", Map("brands_consumer", Map("enabled", TOML_Bool(true)))),
 		"category_enabled", Map("hotstrings", TOML_Bool(true))), Snapshot.Document)
 	_FMS_AssertExactTree(Map("hotstrings", Map("trigger_char", "@"), "hotstrings.autocorrection", Map("brands_consumer", Map("enabled", true)),
 		"category_enabled", Map("hotstrings", true)), Cache)
@@ -329,7 +329,7 @@ _FMS_InlineLiteralSpellingsKeepBooleanIntent(Path) {
 		"french_autocorrection", Map("circumflex", Map("enabled", 1)))), Snapshot.Document)
 	_FMS_AssertExactTree(Map("layout", Map("number_row_reorder_edges", 0, "emulate_bottom_row", 0, "ergopti_alt_gr", 1),
 		"hotstrings.autocorrection", Map("brands_consumer", Map("enabled", 0, "time_activation_seconds", 0.125)),
-		"hotstrings.french_autocorrection", Map("accents", Map("enabled", 1))), Snapshot.Cache)
+		"hotstrings.french_autocorrection", Map("circumflex", Map("enabled", 1))), Snapshot.Cache)
 	Rows := Map()
 	for Row in Snapshot.Rows
 		Rows[Row.Section . "`n" . Row.Key] := Row
@@ -337,8 +337,8 @@ _FMS_InlineLiteralSpellingsKeepBooleanIntent(Path) {
 	AssertEqual("-0", Rows["layout`nnumber_row_reorder_edges"].Raw)
 	AssertEqual("-0", Rows["layout`nemulate_bottom_row"].Raw)
 	AssertEqual("1", Rows["layout`nergopti_alt_gr"].Raw)
-	AssertEqual("-0", Rows["hotstrings.autocorrection`nnames"].ChildRaw["enabled"])
-	AssertEqual("1", Rows["hotstrings.french_autocorrection`naccents"].ChildRaw["enabled"])
+	AssertEqual("-0", Rows["hotstrings.autocorrection`nbrands_consumer"].ChildRaw["enabled"])
+	AssertEqual("1", Rows["hotstrings.french_autocorrection`ncircumflex"].ChildRaw["enabled"])
 	Target := ManifestBuildFeaturesMap()
 	AssertEqual(3, ApplyConfigToml(Target, Path, &Rejected, &Migrated, &Outdated))
 	AssertEqual(0, Rejected)

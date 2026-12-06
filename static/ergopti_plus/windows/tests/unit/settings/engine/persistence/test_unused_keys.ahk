@@ -872,9 +872,9 @@ _CUK_InlineFeatureChildrenAreOffered() {
 			"control: boot classifies the inline child value as outdated")
 		Scan := ConfigUnusedKeysFind(Path)
 		AssertEqual("ok", Scan["status"])
-		_CUK_AssertIds("hotstrings.autocorrection.caps=leaf|hotstrings.autocorrection.names.enabled=leaf",
+		_CUK_AssertIds("hotstrings.autocorrection.caps=leaf|hotstrings.autocorrection.brands_consumer.enabled=leaf",
 			Scan["keys"])
-		AssertEqual('"yes"', _CUK_RequireId(Scan["keys"], "hotstrings.autocorrection.names.enabled=leaf")["value"])
+		AssertEqual('"yes"', _CUK_RequireId(Scan["keys"], "hotstrings.autocorrection.brands_consumer.enabled=leaf")["value"])
 		Result := ConfigUnusedKeysRemove(Path, Scan["keys"], "20990101-000401")
 		AssertEqual("removed", Result["status"])
 		Doc := TOML_ParseDocument(FSReadUtf8Exact(Path))
