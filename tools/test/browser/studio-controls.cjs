@@ -491,7 +491,7 @@ async function exercisePlusTyping(browser, origin) {
 	);
 	assert.equal(await page.isVisible('#la-shortcuts-sections'), true, 'the section list is shown');
 	await page.click('#la-shortcuts-sections summary');
-	await page.check('#la-shortcuts-list input[value="french_magickey.text_expansion"]');
+	await page.check('#la-shortcuts-list input[value="french_magickey.abbreviations_everyday"]');
 	await page.waitForFunction(() =>
 		document.getElementById('la-shortcuts-top-list').textContent.includes('c★ → c’est')
 	);
