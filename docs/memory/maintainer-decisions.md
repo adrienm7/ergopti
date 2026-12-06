@@ -3520,10 +3520,14 @@ Answers to the decisions the agents had taken and left « to review »; each sta
 ## 2026-12-06 — The optimizer search is measured before it is a Stryker target
 
 `_shared/ui/layout_optimizer/optimizer_core.js` is 1 573 lines and 1 564 mutants, and its search state is a random
-walk: `--mutate` scored **80.43 %**, then **85.29 %**, **85.87 %** and **86.96 %** as four waves of tests went in
-(the problem, the constraints, the change cost, the five methods, and one pinned iteration trace per method). That
-is real coverage but not 100, and a target under the global threshold would turn `npm run test:mutation` red for
-everyone. The tests therefore live in their own gate, `npm run test:layout-optimizer-search` (73 checks, ~0,3 s on
-a stub engine), and the module stays **out** of `stryker.config.mjs` and of `TARGETS` in the harness until the 204
-remaining survivors — nearly all equivalent guards in branches no fixture can force — are gone. Never delete the
-suite to make the count look better: kill the mutants or refactor the guards away.
+walk: `--mutate` scored **80.43 %**, then **85.29 %**, **85.87 %**, **86.96 %**, **87.21 %** and **90.41 %** as six
+waves of tests went in (the problem, the constraints, the change cost, the five methods, one pinned iteration trace
+per method, every exported constant, the kind matrix, every option refusal, and one crowded problem whose problem
+and five results are pinned whole). The last wave alone took 50 mutants. That is real coverage but not 100, and a
+target under the global threshold would turn `npm run test:mutation` red for everyone. The tests therefore live in
+their own gate, `npm run test:layout-optimizer-search` (81 checks, ~0,5 s on a stub engine), and the module stays
+**out** of `stryker.config.mjs` and of `TARGETS` in the harness until the 150 remaining survivors are gone: they sit
+in the search internals (tabu tenure, genetic crossover under a change limit, hill-climbing scans, the cache limit,
+`progress()`), which need per-branch fixtures rather than a new problem, plus a few guards that are equivalent as
+written (`typeof s === 'string' &&` in `isLetter`, `if (from !== targetSlot.index)`) and must be refactored away
+rather than tested. Never delete the suite to make the count look better: kill the mutants or refactor.
