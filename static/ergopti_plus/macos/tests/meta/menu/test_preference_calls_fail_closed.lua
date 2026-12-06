@@ -280,7 +280,10 @@ local function assert_guards(source, helper_source, native_source, programmable_
 	-- The physical magic key's menu and the personal menu's legacy editor
 	-- shortcut left with the configured-character magic key (2026-11-21): two
 	-- calls less.
-	helpers.assert_eq(calls, 59 + 3 - 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 - 2,
+	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot » share one
+	-- publisher in hotstrings/ui/menu/language_rows that restores the previous
+	-- value on a refused save: one call more.
+	helpers.assert_eq(calls, 59 + 3 - 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 - 2 + 1,
 		"the reviewed post-retirement census must enumerate every remaining save call")
 	helpers.assert_eq(guarded, calls,
 		"every menu preference writer must stop success-only effects on false, nil, or throw; unguarded: "
