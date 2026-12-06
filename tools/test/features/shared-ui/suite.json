@@ -808,7 +808,7 @@
 		},
 		{
 			"id": "hotstring-editor-trigger-sort",
-			"ordinal": 756,
+			"ordinal": 758,
 			"name": "the personal hotstring editor sorts triggers in French collation: an accented letter with its base letter, never after z, and a ligature as its two letters",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-trigger-sort.cjs"],
