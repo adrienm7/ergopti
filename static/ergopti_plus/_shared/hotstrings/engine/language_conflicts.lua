@@ -30,6 +30,7 @@
 local ManifestData = require("settings.engine.features.manifest_data")
 local ConfigKeys = require("settings.engine.keys")
 local GameKeys = require("layouts.engine.emulation.game_keys")
+local TableUtil = require("core.text.engine.table_util")
 
 local M = {}
 
@@ -74,9 +75,7 @@ end
 function M.valid_languages(value)
 	if type(value) ~= "table" then return false, "the value is not a list" end
 	local seen = {}
-	local count = 0
-	for _ in pairs(value) do count = count + 1 end
-	if count ~= #value then return false, "the value is not a list" end
+	if TableUtil.count(value) ~= #value then return false, "the value is not a list" end
 	for _, code in ipairs(value) do
 		if not M.is_language(code) then return false, "the list holds something other than a language code" end
 		if seen[code] then return false, "the list names a language twice" end

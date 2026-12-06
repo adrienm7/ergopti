@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local Conflicts = require("hotstrings.engine.language_conflicts")
+local LEAF = require("settings.engine.keys").LEAF
 local LanguageMenu = require("hotstrings.engine.language_menu")
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")
@@ -22,12 +23,7 @@ local M = {}
 local LOG = "hotstrings.language_rows"
 
 --- The native name of a language, from the generated locale table.
-local function name(code)
-	for _, row in ipairs(LocaleTable) do
-		if row.code == code then return row.name end
-	end
-	error("The locale table names no language '" .. tostring(code) .. "'.")
-end
+local function name(code) return Languages.name(code, LocaleTable) end
 
 --- Saves one menu-state field and publishes the three settings to the expander.
 --- @param ctx table Menu context (state, save_prefs, keymap, updateMenu).
@@ -44,9 +40,9 @@ local function commit(ctx, field, value, after)
 		return false
 	end
 	if ctx.keymap.set_language_settings({
-		typed_languages = ctx.state.typed_languages,
-		typed_languages_apps = ctx.state.typed_languages_apps,
-		disabled_entries = ctx.state.disabled_entries,
+		[LEAF.TYPED_LANGUAGES] = ctx.state[LEAF.TYPED_LANGUAGES],
+		[LEAF.TYPED_LANGUAGES_APPS] = ctx.state[LEAF.TYPED_LANGUAGES_APPS],
+		[LEAF.DISABLED_ENTRIES] = ctx.state[LEAF.DISABLED_ENTRIES],
 	}) ~= true then
 		Logger.error(LOG, "hotstrings.%s was saved but not applied.", field)
 		return false
@@ -82,9 +78,9 @@ function M.typed_languages(ctx)
 		t = i18n.get, settings = settings, platform = "macos",
 		label = function(code) return Languages.label(code, LocaleTable) end, name = name,
 		app = app, app_name = front and WindowInfo.frontmost_application_name() or nil,
-		set_languages = function(list) return commit(ctx, "typed_languages", list) end,
+		set_languages = function(list) return commit(ctx, LEAF.TYPED_LANGUAGES, list) end,
 		set_app_languages = function(list)
-			return commit(ctx, "typed_languages_apps", Conflicts.apps_with(settings, "macos", app, list))
+			return commit(ctx, LEAF.TYPED_LANGUAGES_APPS, Conflicts.apps_with(settings, "macos", app, list))
 		end,
 	})
 end
@@ -100,7 +96,7 @@ local _ctx = nil
 --- @return boolean committed
 local function set_disabled(ctx, key, disabled)
 	local settings = require("hotstrings.engine.expander.language_filter").settings()
-	return commit(ctx, "disabled_entries", Conflicts.disabled_with(settings, key, disabled),
+	return commit(ctx, LEAF.DISABLED_ENTRIES, Conflicts.disabled_with(settings, key, disabled),
 		function() return reload_group(ctx, key) end)
 end
 

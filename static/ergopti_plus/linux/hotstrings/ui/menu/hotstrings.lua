@@ -1047,12 +1047,7 @@ local function _manifest_hotstring_rows(ctx, config)
 		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		return committed
 	end
-	local function language_name(code)
-		for _, row in ipairs(LocaleTable) do
-			if row.code == code then return row.name end
-		end
-		error("The locale table names no language '" .. tostring(code) .. "'.")
-	end
+	local function language_name(code) return Languages.name(code, LocaleTable) end
 	local providers = {
 		["hotstring_typed_languages"] = function()
 			local app = LanguageSettings.current_app()
