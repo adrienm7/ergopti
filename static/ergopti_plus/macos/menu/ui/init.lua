@@ -613,12 +613,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		script_defaults = script_defaults,
 		karabiner = karabiner,
 		request_reload = function(on_aborted)
-			-- The reset reloads through its owned request, which skips the
-			-- hs.reload wrapper's notice: tell the user here.
-			local notified, notify_err = pcall(notifications.notify, i18n.get("menu.reloading"), nil, "info")
-			if not notified then
-				Logger.warn(LOG, "Reload notification failed: %s.", tostring(notify_err))
-			end
+			-- No reload notice here: a notice sent before the request also shows
+			-- when the handoff is refused and the reset rolls back, and nothing
+			-- may run once a committed handoff has returned from hs.reload.
 			return TerminationCoordinator.request_reload_owned(
 				"factory_reset", on_aborted)
 		end,
