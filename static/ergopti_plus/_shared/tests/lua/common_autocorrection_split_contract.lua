@@ -107,7 +107,12 @@ function M.register(helpers, shared)
 			local path = shared("hotstrings/data/catalogue/autocorrection.toml")
 			local parsed, committed = Reader.parse(path)
 			helpers.assert_true(committed)
-			helpers.assert_eq(parsed.sections_order, M.sections(shared))
+			-- A "-" in sections_order is a menu separator, not a section.
+			local order = {}
+			for _, id in ipairs(parsed.sections_order) do
+				if id ~= "-" then order[#order + 1] = id end
+			end
+			helpers.assert_eq(order, M.sections(shared))
 			helpers.assert_nil(parsed.sections.caps)
 			local french = assert(Reader.parse(shared("hotstrings/data/catalogue/french/autocorrection.toml")))
 			local moved = {}

@@ -306,10 +306,25 @@ local function shipped_split_registry(only)
 			-- shared parser, not from the production variant builder.
 			local Reader = require("core.text.engine.toml_codec.reader")
 			local shipped = assert(Reader.parse(helpers.shared("hotstrings/data/catalogue/autocorrection.toml")))
+			-- A case-insensitive rule that waits for its terminator (the per-app
+			-- phrases such as « avec excel ») is registered lower, Title and
+			-- UPPER. Those shipped triggers are lowercase ASCII words, so the
+			-- two other forms are written here without the production builder.
+			local function case_forms(entry)
+				local forms = { entry.trigger }
+				if entry.is_case_sensitive ~= false or entry.auto_expand ~= false then return forms end
+				helpers.assert_true(entry.trigger:match("^[a-z ]+$") ~= nil,
+					"the case-form model covers lowercase ASCII words only: " .. entry.trigger)
+				local title, upper = entry.trigger:sub(1, 1):upper() .. entry.trigger:sub(2), entry.trigger:upper()
+				forms[#forms + 1] = title
+				if upper ~= title then forms[#forms + 1] = upper end
+				return forms
+			end
 			local section_of, expected_rows = {}, {}
 			for _, section in ipairs(shipped.sections_order) do
-				for _, entry in ipairs(shipped.sections[section].entries) do
-					section_of[entry.trigger] = section
+				-- A "-" is a menu separator, not a section.
+				for _, entry in ipairs(section == "-" and {} or shipped.sections[section].entries) do
+					for _, form in ipairs(case_forms(entry)) do section_of[form] = section end
 					if only == nil or section == only then expected_rows[#expected_rows + 1] = entry end
 				end
 			end
@@ -319,7 +334,7 @@ local function shipped_split_registry(only)
 			local mappings, owned_count = {}, 0
 			for _, mapping in ipairs(state.mappings) do
 				if mapping.group == expected.category then
-					helpers.assert_eq(mapping.section, section_of[canonical(mapping.trigger)])
+					helpers.assert_eq(mapping.section, section_of[canonical(mapping.trigger)], "the shipped section of " .. mapping.trigger)
 					helpers.assert_nil(mappings[mapping.trigger], "duplicate owned native registration")
 					mappings[mapping.trigger] = mapping
 					owned_count = owned_count + 1
@@ -327,7 +342,7 @@ local function shipped_split_registry(only)
 			end
 			local expected_count = 0
 			for _, entry in ipairs(expected_rows) do
-				expected_count = expected_count + (entry.trigger:find(" ", 1, true) and 3 or 1)
+				expected_count = expected_count + #case_forms(entry) * (entry.trigger:find(" ", 1, true) and 3 or 1)
 			end
 			helpers.assert_eq(owned_count, expected_count, "each selected rule and exactly its owned aliases")
 			helpers.assert_eq(#state.mappings, baseline_count + owned_count)

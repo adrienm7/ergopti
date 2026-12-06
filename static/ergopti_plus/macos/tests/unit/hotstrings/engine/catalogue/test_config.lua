@@ -109,7 +109,7 @@ helpers.describe("hotstrings_config: common section migration ownership", functi
 				Registry.add("foreign", "Preserved foreign", { is_word = true, is_case_sensitive = true, priority = 50 })
 				Registry.set_group_context(nil)
 				local before, sequence = { state.mappings[1] }, state.seq_counter
-				helpers.assert_true(require("core.fs.adapters.storage").set("hotstrings_section_autocorrection_names", true))
+				helpers.assert_true(require("core.fs.adapters.storage").set(require("hotstrings.engine.expander.section_keys").current("autocorrection", "brands_consumer"), true))
 				helpers.assert_eq(Registry.load_toml("autocorrection", helpers.shared("hotstrings/data/catalogue/autocorrection.toml")), false)
 				helpers.assert_eq(state.mappings, before, "the actual native transaction keeps every previous mapping")
 				helpers.assert_eq(state.seq_counter, sequence)
