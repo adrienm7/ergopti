@@ -1499,6 +1499,7 @@ global _AhkSubDir := ""
 #Include ../platform/remap/tap_hold_roll.ahk
 #Include ../platform/remap/altgr_criteria.ahk
 #Include unit/platform/remap/tap_hold/test_tap_hold_activity_cancel.ahk
+#Include unit/platform/remap/tap_hold/test_tap_hold_key_history.ahk
 #Include unit/platform/remap/tap_hold/test_tap_hold_owned_press.ahk
 #Include unit/platform/remap/tap_hold/test_tap_hold_prior_key.ahk
 #Include unit/platform/remap/tap_hold/test_tap_hold_tap_keeps_held_modifiers.ahk

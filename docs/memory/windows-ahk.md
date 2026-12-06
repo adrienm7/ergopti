@@ -978,6 +978,22 @@ Action: a consumer that must treat a replayed edge as physical reads `KS_IsHeld`
 the DLL is published only through `-UpdateTracked` on the pinned toolset
 (`docs/tooling/windows-native-dll.md`).
 
+### project-lone-tap-reads-the-key-history
+
+The tap-hold activity tracker reads the HookDispatcher InputHook, which never
+sees a key a driver hotkey suppresses nor that hotkey's SendInput output: Caps
+Lock held as Ctrl, then the Ergopti « % » zoom, typed Enter within the lone tap
+window (issue #115). `TapHoldOwnImmediateModifier`'s default gate,
+`TapHoldShouldCancelHeldTap`, therefore also requires `A_PriorKey` (the key
+history, which records every key AutoHotkey's hook sees and leaves out the
+script's own output) to be the key itself. A SendInput of RAlt leaves the fake
+LCtrl untagged, so the history records it after the physical key; under a hold
+that includes AltGr it counts as alone unless the native ledger holds a real
+LCtrl. A key the native owner consumes before AutoHotkey's hook stays unseen by
+both. Action: a release-decided modifier tap goes through this owner; tests
+stand in for the history through `_TapHoldPriorKeyRead`
+(`issue-115-key-history`).
+
 ### project-keyboard-core-failure-is-a-tray-row
 
 A press-ledger owner that cannot start (DLL blocked, export missing, hook

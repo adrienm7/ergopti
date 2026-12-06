@@ -653,7 +653,9 @@ _TapHoldPublishModifierOwner(KeyId, ModKey, Owner) {
 ; release. The Down is published before the first interruptible wait, so the
 ; first chord belongs to the hold. Activity cancels only the eventual tap; it
 ; never retracts a hold after that hold has already owned an input event. The
-; press stays claimed (TapHoldPressIsOwned) for the whole gesture.
+; press stays claimed (TapHoldPressIsOwned) for the whole gesture. By default a
+; tap also needs the key history to show no other key under the hold
+; (TapHoldShouldCancelHeldTap), which sees the keys the tracker cannot.
 ; @param PhysicalModifierPassthrough {Boolean|String} false for a press the
 ;        hotkey suppressed: the owner presses the whole ModKey. true for a
 ;        press passed through (~) whose key is the whole hold: the owner
@@ -680,8 +682,10 @@ TapHoldOwnImmediateModifier(KeyId, KeyName, ModKey, TapThresholdSec,
 		KeyDownFn := (Key) => TapHoldSyntheticKeyDown(Key, Owner)
 	if !IsObject(KeyUpFn)
 		KeyUpFn := (Key) => _TapHoldReleaseOwnedModifier(Key, Owner)
+	; The whole hold, before ModKey narrows to what a pass-through owner presses.
+	HoldKeys := ModKey
 	if !IsObject(CancelTapFn)
-		CancelTapFn := TapHoldShouldCancelTap
+		CancelTapFn := (Id, GuardMs) => TapHoldShouldCancelHeldTap(Id, GuardMs, HoldKeys)
 	if !IsObject(IsSuspendedFn)
 		IsSuspendedFn := _TapHoldModifierIsSuspended
 
@@ -1554,6 +1558,68 @@ TapHoldPriorKeyIsSelf(KeyId, PriorKey := unset, KeyNameFn := 0) {
 		return PriorKey != ""
 	}
 	return PriorKey == Expected
+}
+
+; The last key pressed, as A_PriorKey reads it from AutoHotkey's key history. A
+; global holding a function, as _TapHoldKeyIsDown is, so tests can stand in for
+; the history.
+global _TapHoldPriorKeyRead := () => A_PriorKey
+
+; The reason a modifier hold's tap is cancelled when the key history shows
+; another key pressed under it.
+global TAPHOLD_CANCEL_BY_KEY_HISTORY := "another key in the key history during hold"
+
+; Why the tap of a modifier hold must not run, "" when it may: the activity
+; tracker first, then the key history. The tracker reads an InputHook, and a
+; key a hotkey of the driver suppresses reaches no InputHook, nor does what that
+; hotkey sends with SendInput: Caps Lock held as Ctrl, then the Ergopti « % »
+; zoom (a suppressed key and a SendInput), typed Enter at the release within the
+; lone tap window (issue #115). AutoHotkey's key history records every key its
+; hook sees, suppressed or not, and leaves out the script's own output, so the
+; key pressed last before the release is this key itself only when the press
+; was alone, as Linux and Karabiner decide it.
+; @param KeyId {String} Canonical tap-hold key id.
+; @param GuardMs {Integer} The longest press the owner calls a tap.
+; @param HoldKeys {String|Array} The whole hold the owner pressed.
+; @return {String} The cancellation reason, "" when the tap may run.
+TapHoldShouldCancelHeldTap(KeyId, GuardMs, HoldKeys) {
+	global _TapHoldPriorKeyRead, TAPHOLD_CANCEL_BY_KEY_HISTORY, _TH_LastTapHoldCancelReason
+	static EmptyReported := false
+	Reason := TapHoldShouldCancelTap(KeyId, GuardMs)
+	if (Reason != "")
+		return Reason
+	Prior := _TapHoldPriorKeyRead.Call()
+	if TapHoldPriorKeyIsSelf(KeyId, Prior) || _TapHoldPriorKeyIsFakeLCtrl(Prior, HoldKeys)
+		return ""
+	if (Prior == "") {
+		if !EmptyReported {
+			EmptyReported := true
+			try LoggerError("TapHoldTrack", "The key history is empty after a press of '{1}': no lone tap can be proven.", KeyId)
+		}
+	}
+	_TH_LastTapHoldCancelReason := TAPHOLD_CANCEL_BY_KEY_HISTORY
+	if LoggerIsDebugEnabled()
+		LoggerDebug("TapHoldTrack", "Tap canceled for '{1}': '{2}' was pressed after it.", KeyId, Prior)
+	return TAPHOLD_CANCEL_BY_KEY_HISTORY
+}
+
+; Whether the key pressed last is the fake LCtrl Windows adds to the AltGr this
+; hold pressed itself (Left Alt held as AltGr, issue #109). A SendInput leaves
+; that LCtrl untagged, so the key history records it as a foreign press, after
+; the physical key; it is no key of the user's. A real LCtrl held now is one,
+; as the native press ledger tells.
+; @param Prior {String} The key history's last key.
+; @param HoldKeys {String|Array} The whole hold the owner pressed.
+; @return {Boolean}
+_TapHoldPriorKeyIsFakeLCtrl(Prior, HoldKeys) {
+	if (Prior == "" || Prior != GetKeyName("SC01D"))
+		return false
+	AltGr := KS_AltGrKeyName()
+	for _, Name in _TH_SyntheticKeyList(HoldKeys) {
+		if (Name = AltGr)
+			return KS_RealPressState("LCtrl") != 1
+	}
+	return false
 }
 
 ; The tap-hold key whose physical tap TapHoldDispatchTap is running now, or "".
