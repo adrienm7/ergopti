@@ -3,7 +3,6 @@
 		"reason": "Admitted when the count baselines became this list on 2026-11-22, untriaged one by one: the residue pins on purpose (run_all.ahk, a _generated/ file that _DriverSourceConcat excludes, a runner script, a single-file absence assertion) or still awaits a move to _DriverFileSource, _DriverFuncBody or _DriverSourceConcat.",
 		"entries": [
 			"meta/ai/menu/test_actions_include.ahk",
-			"meta/core/lifecycle/engine/test_boot_deferred_tasks.ahk",
 			"meta/core/lifecycle/test_single_instance_mutex_first.ahk",
 			"meta/hotstrings/engine/engine/test_fire_log_defer_after_suppress.ahk",
 			"meta/hotstrings/engine/personal/test_load_once.ahk",
