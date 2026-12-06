@@ -290,9 +290,12 @@ function New-OllamaRuntimeStart([string]$Executable, [int]$Port, [string]$Models
 }
 
 # Directory is this launcher's folder, where its assembly is built: the model
-# worker imports these functions from text, which has no $PSScriptRoot.
-function Initialize-OllamaRuntimeObservation([Parameter(Mandatory = $true)][string]$Directory) {
+# worker imports these functions from text, which has no $PSScriptRoot. It is
+# needed only to load the assembly, so a session that already holds the type
+# (a second start, or a host that loaded it) does not have to name it.
+function Initialize-OllamaRuntimeObservation([string]$Directory) {
 	if ('Ergopti.Ollama.RuntimeObservation' -as [type]) { return }
+	if (-not $Directory) { throw 'The runtime observation assembly needs the launcher directory.' }
 	# Built at build time from windows/native/script_assemblies (never compiled here).
 	[void][Reflection.Assembly]::LoadFrom((Join-Path $Directory 'ergopti_ollama_runtime_observation.dll'))
 }
