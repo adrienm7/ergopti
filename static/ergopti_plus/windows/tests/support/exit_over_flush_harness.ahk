@@ -139,6 +139,10 @@ StopActivitySimulation(*) {
 KL_Stop(*) {
 	return true
 }
+; The metrics focus WinEvent hook, which must not outlive OnExit (issue #114).
+MF_StopFocusRefresh(*) {
+	return _EOF_Count("focus-stop")
+}
 SFD_Stop(*) {
 	return true
 }
@@ -288,6 +292,7 @@ _EOF_Receipt(Exited) {
 		. " notices=" . _EOF_State.Get("notices", 0)
 		. " updater=" . _EOF_State.Get("updater-retry", 0)
 		. " quit_layout=" . _EOF_State.Get("quit-layout", 0)
+		. " focus_stops=" . _EOF_State.Get("focus-stop", 0)
 		. " error=" . _EOF_State.Get("last_error", "")
 		. " infos=" . _EOF_State.Get("infos", "")
 	FileAppend(Text, _EOF_ReceiptPath, "UTF-8-RAW")

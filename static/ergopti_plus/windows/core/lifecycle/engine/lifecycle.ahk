@@ -1617,6 +1617,15 @@ Ergopti_OnShutdown(reason, code) {
 			try LoggerError("Lifecycle",
 				"Terminal keystats stop retained persistence debt; exit will continue under the durable journal contract.")
 		try UIASW_Stop("canceled")
+		; The focus WinEvent callback is a Fast one: after OnExit returns, AutoHotkey
+		; frees the statics and keeps retrieving messages, so a foreground change
+		; then runs it against a released PerfCount owner (issue #114).
+		try {
+			if !MF_StopFocusRefresh()
+				LoggerError("Lifecycle", "Metrics focus hook teardown failed.")
+		} catch as Err {
+			try LoggerError("Lifecycle", "Metrics focus hook teardown failed: {1}.", Err.Message)
+		}
 		try {
 			if !SFD_Stop()
 				LoggerError("Lifecycle", "Secure-field focus hook teardown failed.")
