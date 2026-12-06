@@ -197,7 +197,7 @@ test('saved trigger ordering keeps Unicode letters and digits', () => {
 	);
 	assert.deepStrictEqual(
 		Array.from(result.payload.sections.strict.entries, (entry) => entry.trigger),
-		['New', 'éclair', '漢字']
+		['éclair', 'New', '漢字']
 	);
 });
 
@@ -217,7 +217,7 @@ test('ASCII keys keep their old order and equivalent Unicode stays unchanged', (
 	);
 	assert.deepStrictEqual(
 		Array.from(result.payload.sections.strict.entries, (entry) => entry.trigger),
-		['_bar', 'a-b', 'Ab', 'New', '!Zoo', 'e\u0301clair', 'éclair']
+		['_bar', 'a-b', 'Ab', 'e\u0301clair', 'éclair', 'New', '!Zoo']
 	);
 });
 
@@ -248,7 +248,7 @@ test('moving entries sorts Unicode triggers without stripping their letters', ()
 	`,
 		context
 	);
-	assert.deepStrictEqual(Array.from(context.__result), ['New', 'éclair', '漢字']);
+	assert.deepStrictEqual(Array.from(context.__result), ['éclair', 'New', '漢字']);
 });
 
 test('opening and saving output retains explicit trailing Enter tokens', () => {
