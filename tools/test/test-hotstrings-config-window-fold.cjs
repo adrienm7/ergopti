@@ -183,6 +183,8 @@ function hostState() {
 		groups: [{ key: 'common', label: 'Commun' }],
 		presets: [],
 		global_default_delay_ms: 750,
+		// Every host pushes the never-corrected list with the categories.
+		disabled_entries: { title: 'Mots jamais corrigés', none: 'Aucun', entries: [] },
 		categories: ['first', 'second'].map((name) => ({
 			name,
 			title: name,
