@@ -40,6 +40,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { parse } = require('smol-toml');
+const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -122,7 +123,7 @@ function loadWordLists(languages) {
 	}
 	// The setting offers exactly the languages a tag can name.
 	const rows = parse(fs.readFileSync(MANIFEST, 'utf8')).features.hotstrings;
-	const offered = rows.find((row) => row.id === 'typed_languages')?.enum_values ?? [];
+	const offered = rows.find((row) => row.id === LEAF.TYPED_LANGUAGES)?.enum_values ?? [];
 	if ([...lists.keys()].sort().join(',') !== [...offered].sort().join(',')) {
 		throw new Error(
 			`hotstrings.typed_languages offers ${offered.join(', ')} but the word lists are ${[...lists.keys()].join(', ')}`
