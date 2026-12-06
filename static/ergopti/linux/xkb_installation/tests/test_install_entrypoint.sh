@@ -360,6 +360,53 @@ run_non_interactive_install() {
     grep -q 'Installation terminée' "$output"
 }
 
+# find lists a directory in on-disk order, which differs between file systems:
+# Debian 13 listed Ergopti_v2_2_1_plus.xkb first and the standard variant
+# installed Ergopti+. A stand-in lists the version folder in reverse order, so
+# every variant and form must still pick its own file.
+run_variant_file_ignores_listing_order() {
+    local reverse_bin="$TMP_ROOT/reverse-find-bin"
+    local real_find
+    real_find=$(command -v find)
+    mkdir -p "$reverse_bin"
+    cat > "$reverse_bin/find" <<EOF
+#!/bin/sh
+"$real_find" "\$@" | LC_ALL=C sort -r
+EOF
+    chmod +x "$reverse_bin/find"
+    local case_spec variant form expected sandbox local_linux output
+    for case_spec in \
+        "ergopti iso Ergopti_v2_2_1.xkb" \
+        "ergopti ansi Ergopti_v2_2_1_ansi.xkb" \
+        "ergopti_plus iso Ergopti_v2_2_1_plus.xkb" \
+        "ergopti_plus ansi Ergopti_v2_2_1_plus_ansi.xkb"; do
+        read -r variant form expected <<< "$case_spec"
+        sandbox="$TMP_ROOT/listing-order-$variant-$form"
+        local_linux="$sandbox/local tree/linux"
+        output="$sandbox/output.log"
+        mkdir -p "$sandbox/system/symbols" "$sandbox/system/rules" "$sandbox/extensions" \
+            "$(dirname "$local_linux")"
+        cp -R "$LINUX_DIR" "$local_linux"
+        : > "$sandbox/system/rules/evdev"
+        local form_flag=()
+        [ "$form" = ansi ] && form_flag=(--ansi)
+        if ! sandbox_env "$sandbox" \
+            PATH="$reverse_bin:$FAKE_BIN:$PATH" \
+            XDG_CURRENT_DESKTOP="GNOME" \
+            XDG_SESSION_TYPE="wayland" \
+            bash "$local_linux/xkb_installation/install.sh" \
+                --installation-method clean \
+                --version v2_2_1 \
+                --variant "$variant" \
+                "${form_flag[@]}" \
+                --yes > "$output" 2>&1; then
+            cat "$output" >&2
+            return 1
+        fi
+        grep -qF "Fichier : $expected" "$output"
+    done
+}
+
 run_cleanup_failure_is_not_fatal() {
     # A successful installation used to end with exit code 1 when the
     # temporary checkout could not be removed: the privileged run had left
@@ -760,6 +807,7 @@ run_help
 run_debian_detector
 run_non_interactive_install
 run_non_interactive_legacy_install
+run_variant_file_ignores_listing_order
 run_cleanup_failure_is_not_fatal
 run_dead_layout_is_refused
 run_diagnose_mode
