@@ -94,7 +94,7 @@ _LCT_Replay(Rules, Text, Mask) {
 	global HSE_CascadeMaxArrows, _AHK_SendInput, _SendHook, _HotstringRegistrar, _HFR_Screen
 	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
 	global _OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE
-	State := _HSE_LanguageState()
+	State := LanguageConflicts_MatchState()
 	Saved := [_AHK_SendInput, _SendHook, _HotstringRegistrar, HSE_CascadeMaxArrows,
 		HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS, State.resolve]
 	SavedHost := [_OUTPUT_HOST_CACHE, _OUTPUT_HOST_IDENTITY_PROBE, _OUTPUT_HOST_METADATA_PROBE, _OUTPUT_HOST_TITLE_PROBE]
@@ -148,7 +148,7 @@ Test("language conflicts: a tagged entry is out while its language is typed (lan
 
 TestLanguageConflicts_PerWindow() {
 	; The matcher's state reads the mask again only when the foreground window changes.
-	State := _HSE_LanguageState()
+	State := LanguageConflicts_MatchState()
 	Saved := [State.resolve, State.hwnd, State.mask]
 	Calls := 0
 	try {

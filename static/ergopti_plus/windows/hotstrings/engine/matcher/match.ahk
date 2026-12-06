@@ -665,22 +665,12 @@ HSE_SuffixMatches(Buffer, Trigger, CaseSensitive) {
 		return StrLower(BufSuffix) == StrLower(Trigger)
 }
 
-; The matcher's view of « Je tape aussi en »: the mask of the languages in force
-; for the window in front, read again through `resolve` only when the foreground
-; window changes. `resolve` stays 0 while no language is typed and no
-; application has its own list (LanguageConflicts_Publish), so the default
-; costs one property test per candidate.
-_HSE_LanguageState() {
-		static State := {hwnd: -1, mask: 0, resolve: 0}
-		return State
-}
-
 ; Whether a candidate is out for the languages in force: its ConflictMask (only
 ; a tagged entry has one) meets the mask of the window in front.
 _HSE_LanguageBlocks(Spec) {
 		if !Spec.HasOwnProp("ConflictMask")
 				return false
-		State := _HSE_LanguageState()
+		State := LanguageConflicts_MatchState()
 		if !State.resolve
 				return false
 		Hwnd := DllCall("GetForegroundWindow", "Ptr")

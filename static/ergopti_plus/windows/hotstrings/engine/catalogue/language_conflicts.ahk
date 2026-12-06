@@ -385,7 +385,7 @@ LanguageConflicts_Settings() {
 
 /**
  * Publishes the settings of a [hotstrings] table: the matcher reads the mask
- * of the window in front through _HSE_LanguageState, and the registrars the
+ * of the window in front through LanguageConflicts_MatchState, and the registrars the
  * disabled entries. Called at boot (ReadScriptConfig) and after a menu change;
  * a disabled-entry change also needs the registry rebuilt
  * (RebuildHotstringsLive), the languages do not.
@@ -401,12 +401,27 @@ LanguageConflicts_Publish(Section) {
 		try LoggerWarn("Hotstrings", "{1} is not in its expected shape — read as its default.", Path)
 	}
 	_LC_Settings := LanguageConflicts_Resolve(Section, ReportOnce)
-	State := _HSE_LanguageState()
+	State := LanguageConflicts_MatchState()
 	State.hwnd := -1, State.mask := 0
 	State.resolve := (_LC_Settings["languages"].Length || _LC_Settings["apps"].Count)
 		? LanguageConflicts_MaskForWindow : 0
 	if IsSet(HSE_AdvanceRuntimeDecisionGeneration)
 		HSE_AdvanceRuntimeDecisionGeneration()
+}
+
+/**
+ * The matcher's view of « Je tape aussi en »: the mask of the languages in
+ * force for the window in front, read again through `resolve` only when the
+ * foreground window changes (_HSE_LanguageBlocks, match.ahk). It lives with its
+ * publisher so a process that loads the configuration without the matcher
+ * (a settings window, a startup fixture) can still publish. `resolve` stays 0
+ * while no language is typed and no application has its own list, so the
+ * default costs one property test per candidate.
+ * @returns {Object} {hwnd, mask, resolve}
+ */
+LanguageConflicts_MatchState() {
+	static State := {hwnd: -1, mask: 0, resolve: 0}
+	return State
 }
 
 /**
