@@ -35,7 +35,7 @@ local CONFIG = '[hotstrings]\nunknown = "kept"\ngroups = { rolls = false, foreig
 	.. '[hotstrings.dynamic.date]\nenabled = true\n[other]\nvalue = 1\n'
 -- Independently authored current runtime preimage: the former caps family is
 -- now three owned tables, each with the same explicit 9 s override.
-local COMMON_FAMILIES = { "brands_consumer", "acronyms_tech", "data_science" }
+local COMMON_FAMILIES = { "brands_consumer", "acronyms_tech", "acronyms_general" }
 local COMMON_TRIGGERS = {
 	{ trigger = "cq", replacement = "names-result" },
 	{ trigger = "aq", replacement = "abbreviations-result" },
@@ -44,7 +44,7 @@ local COMMON_TRIGGERS = {
 local OVERRIDES = '[autocorrection]\ndelay = 3\ncolor = "#111111"\n\n'
 	.. '[autocorrection.brands_consumer]\ndelay = 9\n\n'
 	.. '[autocorrection.acronyms_tech]\ndelay = 9\n\n'
-	.. '[autocorrection.data_science]\ndelay = 9\n\n'
+	.. '[autocorrection.acronyms_general]\ndelay = 9\n\n'
 	.. '[personal]\ndelay = 7\n\n[rolls.hc]\npriority = 5\n\n[foreign]\ndelay = 4\nunknown_field = "kept"\n'
 
 --- The catalogue the stub loader publishes: real category ids, corpus delays
@@ -52,17 +52,17 @@ local OVERRIDES = '[autocorrection]\ndelay = 3\ncolor = "#111111"\n\n'
 --- personal pack whose section shares a name with a manifest row.
 local CATEGORIES = {
 	autocorrection = { id = "autocorrection", delay = 1.0,
-		sections_order = { "brands_consumer", "acronyms_tech", "data_science" },
-		sections = { brands_consumer = { count = 1 }, acronyms_tech = { count = 1 }, data_science = { count = 1 } } },
-	french_autocorrection = { id = "french_autocorrection", delay = 1.0, sections_order = { "accents" },
-		sections = { accents = { count = 1 } } },
+		sections_order = { "brands_consumer", "acronyms_tech", "acronyms_general" },
+		sections = { brands_consumer = { count = 1 }, acronyms_tech = { count = 1 }, acronyms_general = { count = 1 } } },
+	french_autocorrection = { id = "french_autocorrection", delay = 1.0, sections_order = { "circumflex" },
+		sections = { circumflex = { count = 1 } } },
 	rolls = { id = "rolls", delay = 0.5, sections_order = { "hc" }, sections = { hc = { count = 1 } } },
 	personal = { id = "personal", delay = 2.0, sections_order = { "code" }, sections = { code = { count = 1 } } },
 }
 local MAPPINGS = {
 	{ trigger = "cq", replacement = "names-result", group = "autocorrection", section = "brands_consumer", auto_expand = true },
 	{ trigger = "aq", replacement = "abbreviations-result", group = "autocorrection", section = "acronyms_tech", auto_expand = true },
-	{ trigger = "tq", replacement = "technical-terms-result", group = "autocorrection", section = "data_science", auto_expand = true },
+	{ trigger = "tq", replacement = "technical-terms-result", group = "autocorrection", section = "acronyms_general", auto_expand = true },
 	{ trigger = "hq", replacement = "rolls-result", group = "rolls", section = "hc", auto_expand = true },
 }
 
@@ -230,8 +230,8 @@ helpers.describe("hotstrings scope: restore recommended", function()
 					"the declared delay is the recommendation, so none is written: " .. family)
 				helpers.assert_nil(overrides.autocorrection[family].delay, family)
 			end
-			helpers.assert_nil((overrides.french_autocorrection or {}).accents
-				and overrides.french_autocorrection.accents.delay_offset)
+			helpers.assert_nil((overrides.french_autocorrection or {}).circumflex
+				and overrides.french_autocorrection.circumflex.delay_offset)
 			helpers.assert_nil((overrides.rolls or {}).hc and overrides.rolls.hc.delay,
 				"an inheritance equal to the recommendation stays sparse")
 			helpers.assert_nil((overrides.rolls or {}).hc and overrides.rolls.hc.priority)
@@ -245,7 +245,7 @@ helpers.describe("hotstrings scope: restore recommended", function()
 				helpers.assert_eq(c.Config.resolve("autocorrection", family).delay, 0.5, family)
 			end
 			helpers.assert_eq(c.Config.resolve("rolls", "hc").delay, 0.5)
-			helpers.assert_eq(c.Config.resolve("french_autocorrection", "accents").delay, 0.5)
+			helpers.assert_eq(c.Config.resolve("french_autocorrection", "circumflex").delay, 0.5)
 			for _, mapping in ipairs(COMMON_TRIGGERS) do
 				helpers.assert_true(fires(c.engine, mapping.trigger, mapping.replacement), "the restored catalogue reaches the engine")
 			end
@@ -619,7 +619,7 @@ helpers.describe("hotstrings retained native release debt", function()
 	local expected_config = { hotstrings = { unknown = "kept", groups = { rolls = false, foreign = true },
 		trigger_char = "§", preview_ai_enabled = true, expansion_delay = 2, dynamic = { date = { enabled = true } } }, other = { value = 1 } }
 	local expected_overrides = { autocorrection = { delay = 3, color = "#111111", brands_consumer = { delay = 9 },
-		acronyms_tech = { delay = 9 }, data_science = { delay = 9 } }, rolls = { hc = { priority = 5 } },
+		acronyms_tech = { delay = 9 }, acronyms_general = { delay = 9 } }, rolls = { hc = { priority = 5 } },
 		foreign = { delay = 4, unknown_field = "kept" }, personal = { delay = 7 } }
 	local receipts = {
 		{ name = "nil", reply = function() return nil end },
