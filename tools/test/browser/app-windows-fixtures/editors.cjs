@@ -319,6 +319,18 @@ module.exports = [
 					{ key: 'ergopti', label: 'Ergopti+' },
 					{ key: 'personal', label: 'Personnels' }
 				],
+				// Every host sends the never-corrected list; one entry gives its
+				// re-enable button a focus stop.
+				disabled_entries: {
+					title: 'Mots jamais corrigés',
+					none: 'Aucun mot',
+					entries: [
+						{
+							key: 'french_autocorrection/circumflex/ca',
+							label: 'Corriger de nouveau « ca »'
+						}
+					]
+				},
 				categories: [
 					{
 						...section('magic', 'Touche magique'),
