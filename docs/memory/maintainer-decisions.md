@@ -3531,3 +3531,15 @@ in the search internals (tabu tenure, genetic crossover under a change limit, hi
 `progress()`), which need per-branch fixtures rather than a new problem, plus a few guards that are equivalent as
 written (`typeof s === 'string' &&` in `isLetter`, `if (from !== targetSlot.index)`) and must be refactored away
 rather than tested. Never delete the suite to make the count look better: kill the mutants or refactor.
+
+The wave after that refactored the module instead of testing around it: `isLetter`/`isDigit` and the punctuation test
+drop their redundant `typeof` guards, `qwertyCodes` maps every base cell, `module.exports` keeps only its `typeof`
+guard, `arrange` writes each dead place's own state, `slotsOf` copies the permutation instead of a sized array, the
+cache bound became a `cacheLimit` setting, the dead-state tie sort uses `localeCompare`, and the tabu candidate list
+and the hill-climb scan are built in `begin()` instead of lazily. With the gate as Stryker's command runner the file
+instrumented to **1 518 mutants** and 89 survived (**94.1 %**): the five strategies, the change penalty and the cache
+are now pinned walk by walk (every arrangement a search scores, hashed, not only the one it lands on). The 89 left
+are the `problem()`/`allowed()` cell guards, the change cost's way tables, the tabu tenure clamps and the boundary
+comparisons whose equality the generators never reach (the genetic chances, `IMPROVEMENT_EPSILON`, the clock's exact
+budget). Those need one more fixture wave each; wiring still waits for 100. Measure a range with
+`npx stryker run <config> --timeoutMS 8000 --mutate <file:from-to>`, since the long loops time out at the default 30 s.

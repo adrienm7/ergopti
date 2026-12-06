@@ -213,8 +213,10 @@ var LAYOUT_OPTIMIZER = (function () {
 	// ======= 3/ Problem =========
 	// ============================
 
-	const isLetter = (s) => typeof s === 'string' && /^\p{L}$/u.test(s);
-	const isDigit = (s) => typeof s === 'string' && /^[0-9]$/.test(s);
+	// A cell is tested as the text it reads as: an object would read as
+	// « [object Object] », which is neither one letter nor one digit.
+	const isLetter = (s) => /^\p{L}$/u.test(s);
+	const isDigit = (s) => /^[0-9]$/.test(s);
 	const isDead = (cell) => cell !== null && typeof cell === 'object';
 
 	/**
@@ -228,8 +230,8 @@ var LAYOUT_OPTIMIZER = (function () {
 		// A letter on the base level makes a letter unit; AZERTY's « * µ » is a symbol.
 		if (isLetter(cells[0])) return 'letter';
 		if (cells.some(isDead)) return 'dead';
-		if (cells.some((cell) => typeof cell === 'string' && PUNCTUATION.has(cell)))
-			return 'punctuation';
+		// A dead cell is no member of the set of characters, so no test on it.
+		if (cells.some((cell) => PUNCTUATION.has(cell))) return 'punctuation';
 		return 'symbol';
 	}
 
@@ -287,10 +289,11 @@ var LAYOUT_OPTIMIZER = (function () {
 				);
 			return wanted;
 		}
+		// Most rules first; two states with as many rules sort by name.
 		const states = [...entered].sort(
 			(a, b) =>
 				Object.keys(layout.dead[b] || {}).length - Object.keys(layout.dead[a] || {}).length ||
-				(a < b ? -1 : 1)
+				a.localeCompare(b)
 		);
 		if (!states.length)
 			throw new OptimizerError('no_dead_key', {}, 'the start layout has no dead key');
@@ -488,9 +491,10 @@ var LAYOUT_OPTIMIZER = (function () {
 	function qwertyCodes(engine) {
 		const qwerty = engine.libraryLayouts().find((entry) => entry.id === 'qwerty');
 		if (!qwerty) throw new Error('layout_optimizer: the engine library has no qwerty');
+		// Every base cell of the engine's QWERTY is a letter the pages pin; a
+		// hole would only add an entry no letter looks up.
 		const out = {};
-		for (const [code, row] of Object.entries(qwerty.rows))
-			if (typeof row[0] === 'string') out[row[0]] = code;
+		for (const [code, row] of Object.entries(qwerty.rows)) out[row[0]] = code;
 		return out;
 	}
 
@@ -513,7 +517,9 @@ var LAYOUT_OPTIMIZER = (function () {
 		for (const letter of letters) {
 			const target = qwertyCode[letter];
 			const typed = Object.values(layout.rows).some((row) => row[0] === letter);
-			if (typeof letter !== 'string' || !target || !layout.rows[target] || !typed)
+			// A letter the QWERTY map does not hold (any non-letter included) is
+			// refused here, with the letter it was asked for.
+			if (!target || !layout.rows[target] || !typed)
 				throw new OptimizerError(
 					'shortcut_missing',
 					{ letter: String(letter) },
@@ -601,17 +607,15 @@ var LAYOUT_OPTIMIZER = (function () {
 		const width = p.layout.levels ? p.layout.levels.length : 4;
 		for (const slot of p.slots)
 			if (slot.code && !rows[slot.code]) rows[slot.code] = new Array(width).fill(null);
-		if (p.deadState !== null) {
-			// The layer's places replace the rules of the letters they follow.
-			for (const slot of p.slots)
-				if (slot.kind === 'dead') for (const typed of slot.typed) delete dead[p.deadState][typed];
-		}
+		// The layer's places replace the rules of the letters they follow.
+		for (const slot of p.slots)
+			if (slot.kind === 'dead') for (const typed of slot.typed) delete dead[slot.state][typed];
 		assignment.forEach((u, s) => {
 			const slot = p.slots[s];
 			const cells = p.units[u].cells;
 			if (slot.kind === 'dead') {
 				slot.typed.forEach((typed, i) => {
-					if (cells[i] !== null) dead[p.deadState][typed] = cells[i];
+					if (cells[i] !== null) dead[slot.state][typed] = cells[i];
 				});
 				return;
 			}
@@ -976,7 +980,8 @@ var LAYOUT_OPTIMIZER = (function () {
 	}
 
 	const slotsOf = (assignment) => {
-		const slotOf = new Array(assignment.length);
+		// An arrangement is a permutation of the units: every place is written.
+		const slotOf = assignment.slice();
 		assignment.forEach((u, s) => {
 			slotOf[u] = s;
 		});
@@ -1045,14 +1050,16 @@ var LAYOUT_OPTIMIZER = (function () {
 	 * @param {object} p - From problem().
 	 * @param {{objective: function(object): number, method?: string, seed?: number,
 	 *   restarts?: number, firstRestart?: number, iterations?: number,
-	 *   start?: 'layout'|'random', timeBudgetMs?: number, now?: function(): number}} settings -
+	 *   start?: 'layout'|'random', timeBudgetMs?: number, now?: function(): number,
+	 *   cacheLimit?: number}} settings -
 	 *   objective scores a layout (higher is better, engineObjective); method is
 	 *   one of METHODS (DEFAULT_METHOD); iterations is per restart, one scored
 	 *   trial each; restarts firstRestart… firstRestart+restarts-1 run (a page
 	 *   splits them between workers); start: every restart from the start
 	 *   layout, or each from its own random arrangement; timeBudgetMs bounds
 	 *   the whole run, and the annealing's cooling then follows the clock (now,
-	 *   Date.now by default).
+	 *   Date.now by default); cacheLimit is the number of scored arrangements
+	 *   kept (CACHE_LIMIT).
 	 * @returns {{step: function(number): object, done: function(): boolean, result: function(): object}}
 	 */
 	function createSearch(p, settings) {
@@ -1082,6 +1089,11 @@ var LAYOUT_OPTIMIZER = (function () {
 			throw new OptimizerError('option_value', { option: 'iterations' }, 'iterations ≥ 0');
 		if (s.start !== 'layout' && s.start !== 'random')
 			throw new OptimizerError('option_value', { option: 'start' }, 'start is layout or random');
+		// How many scored arrangements the cache holds before it is emptied: a
+		// search of a huge problem may lower it, a test drives the eviction.
+		const cacheLimit = s.cacheLimit === undefined ? CACHE_LIMIT : s.cacheLimit;
+		if (!(Number.isInteger(cacheLimit) && cacheLimit >= 1))
+			throw new OptimizerError('option_value', { option: 'cacheLimit' }, 'cacheLimit ≥ 1');
 		const timed = s.timeBudgetMs !== undefined;
 		const now = s.now || (() => Date.now());
 		const began = timed ? now() : 0;
@@ -1100,25 +1112,28 @@ var LAYOUT_OPTIMIZER = (function () {
 
 		const cache = new Map();
 		let evaluations = 0;
-		// The layout scored last, which an incremental objective may keep (accept).
-		let scored = { key: '', layout: null };
+		// The arrangement and layout scored last: an incremental objective may
+		// keep that layout as it is (accept), without a second compile.
+		let scoredKey = null;
+		let scoredLayout = null;
 		const score = (assignment) => {
 			const key = assignment.join(',');
 			if (cache.has(key)) return cache.get(key);
 			const layout = scoredLayoutOf(p, assignment);
 			const value = s.objective(layout);
 			if (!Number.isFinite(value)) throw new Error('layout_optimizer: the objective is not finite');
-			scored = { key, layout };
+			scoredKey = key;
+			scoredLayout = layout;
 			evaluations += 1;
-			if (cache.size >= CACHE_LIMIT) cache.clear();
+			if (cache.size >= cacheLimit) cache.clear();
 			cache.set(key, value);
 			return value;
 		};
 		/** Tells an incremental objective the arrangement the run now stands on. */
 		const accept = (assignment) => {
 			if (typeof s.objective.accept !== 'function') return;
-			const key = assignment.join(',');
-			s.objective.accept(scored.key === key ? scored.layout : scoredLayoutOf(p, assignment));
+			const last = assignment.join(',') === scoredKey;
+			s.objective.accept(last ? scoredLayout : scoredLayoutOf(p, assignment));
 		};
 
 		// The objective of an arrangement: the engine's score, less the change
@@ -1254,16 +1269,15 @@ var LAYOUT_OPTIMIZER = (function () {
 			 */
 			tabu: {
 				begin(r) {
-					r.tabuUntil = new Array(p.units.length).fill(0);
+					r.tabuUntil = Array.from({ length: p.units.length }, () => 0);
 					r.tenure = Math.min(
 						TABU_TENURE_MAX,
 						Math.max(TABU_TENURE_MIN, Math.floor(p.movable.length / 4))
 					);
 					r.moves = 0;
-					r.candidates = null;
+					r.candidates = candidateList();
 				},
 				iterate(r) {
-					if (r.candidates === null) r.candidates = { tried: 0, best: null };
 					const list = r.candidates;
 					list.tried += 1;
 					const pair = pickSwap(p, r.assignment, r.slotOf, r.next, r.follow);
@@ -1279,7 +1293,7 @@ var LAYOUT_OPTIMIZER = (function () {
 							list.best = { a, b, value: trial.value, engineScore: trial.engineScore };
 					}
 					if (list.tried < TABU_CANDIDATES) return;
-					r.candidates = null;
+					r.candidates = candidateList();
 					r.moves += 1;
 					if (!list.best) return;
 					const { a, b, value, engineScore } = list.best;
@@ -1369,11 +1383,10 @@ var LAYOUT_OPTIMIZER = (function () {
 			 */
 			hill_climbing: {
 				begin(r) {
-					r.scan = null;
 					r.optimum = { value: r.current, assignment: r.assignment.slice() };
+					r.scan = scanOf(r);
 				},
 				iterate(r) {
-					if (r.scan === null) r.scan = { pairs: neighbours(r), at: 0, best: null };
 					const scan = r.scan;
 					if (scan.at < scan.pairs.length) {
 						const [a, b] = scan.pairs[scan.at];
@@ -1387,19 +1400,26 @@ var LAYOUT_OPTIMIZER = (function () {
 							scan.best = { a, b, value: trial.value, engineScore: trial.engineScore };
 						if (scan.at < scan.pairs.length) return;
 					}
-					r.scan = null;
 					if (scan.best) {
 						const { a, b, value, engineScore } = scan.best;
 						swap(r.assignment, r.slotOf, a, b);
 						keepPair(r, a, b, value, engineScore);
+						r.scan = scanOf(r);
 						return;
 					}
 					if (r.current > r.optimum.value)
 						r.optimum = { value: r.current, assignment: r.assignment.slice() };
 					standOn(r, kicked(r.optimum.assignment.slice(), HILL_KICK_SWAPS, r.next));
+					r.scan = scanOf(r);
 				}
 			}
 		}[s.method];
+
+		/** A candidate list the tabu search fills with TABU_CANDIDATES swaps. */
+		const candidateList = () => ({ tried: 0, best: null });
+
+		/** The scan a hill climb starts on: every valid swap, one move kept. */
+		const scanOf = (r) => ({ pairs: neighbours(r), at: 0, best: null });
 
 		/** Every valid swap of the run's arrangement, shuffled by its generator. */
 		function neighbours(r) {
@@ -1569,5 +1589,6 @@ var LAYOUT_OPTIMIZER = (function () {
 	};
 })();
 
-// Node (tests, tools) reads the module through a vm context or require().
-if (typeof module !== 'undefined' && module.exports) module.exports = LAYOUT_OPTIMIZER;
+// Node (tests, tools) reads the module through a vm context or require(); a page
+// loads it as a classic script, where no `module` exists.
+if (typeof module !== 'undefined') module.exports = LAYOUT_OPTIMIZER;
