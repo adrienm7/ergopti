@@ -86,7 +86,7 @@ saved_order() {
 }
 
 section_rows() {
-	children | tr '|' '\n' | grep -E '^(names|abbreviations|technical_terms) \(' | sed 's/ (.*//' | tr '\n' '|' | sed 's/|$//'
+	children | tr '|' '\n' | grep -E '^(brands_consumer|brands_dev|brands_risky) \(' | sed 's/ (.*//' | tr '\n' '|' | sed 's/|$//'
 }
 
 echo "=== hotstring section order through the tray (display ${DISPLAY}) ==="
@@ -94,22 +94,23 @@ tray_session --click "⚡ Hotstrings > Activer les hotstrings" --dump-children "
 check $? "the panel switches the hotstrings on and opens the Autocorrection submenu"
 DEFAULT_ROWS="$(section_rows)"
 echo "  catalogue order: ${DEFAULT_ROWS}"
-[ "${DEFAULT_ROWS}" = "names|abbreviations|technical_terms" ]
+[ "${DEFAULT_ROWS}" = "brands_consumer|brands_dev|brands_risky" ]
 check $? "the submenu lists the catalogue's own order"
 
-tray_session --click "${ORDER} > abbreviations > Monter" --dump-children "${CATEGORY}"
-check $? "Ordre des sections > abbreviations > Monter is clicked"
-[ "$(section_rows)" = "abbreviations|names|technical_terms" ]
-check $? "the rebuilt menu moves abbreviations above names at once ($(section_rows))"
-[ "$(saved_order)" = "abbreviations|names|technical_terms" ]
+tray_session --click "${ORDER} > brands_dev > Monter" --dump-children "${CATEGORY}"
+check $? "Ordre des sections > brands_dev > Monter is clicked"
+[ "$(section_rows)" = "brands_dev|brands_consumer|brands_risky" ]
+check $? "the rebuilt menu moves brands_dev above brands_consumer at once ($(section_rows))"
+# The override stores every section of the category; the moved ones lead it.
+[ "$(saved_order | cut -d '|' -f 1-3)" = "brands_dev|brands_consumer|brands_risky" ]
 check $? "config.toml keeps hotstrings.order_overrides.autocorrection = $(saved_order)"
 
-tray_session --dump-children "${ORDER} > abbreviations"
+tray_session --dump-children "${ORDER} > brands_dev"
 check $? "a restarted tray process opens the moved section's own rows"
 [ "$(enabled)" = "false|true" ]
 check $? "after the restart the first section's Monter is greyed and Descendre is offered ($(enabled))"
 tray_session --dump-children "${CATEGORY}"
-[ "$(section_rows)" = "abbreviations|names|technical_terms" ]
+[ "$(section_rows)" = "brands_dev|brands_consumer|brands_risky" ]
 check $? "the restarted tray draws the saved order ($(section_rows))"
 
 tray_session --click "${ORDER} > Revenir au défaut" --dump-children "${CATEGORY}"
