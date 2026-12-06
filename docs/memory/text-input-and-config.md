@@ -408,6 +408,27 @@ bundled section ships disabled, so an absent per-section state means "manifest
 default": macOS and Linux persist an explicit `true` on enable rather than
 clearing the key.
 
+### project-hotstring-typed-languages-and-disabled-entries
+
+« Je tape aussi en » (`hotstrings.typed_languages`, per application
+`typed_languages_apps`) and « Ne plus jamais corriger » (`disabled_entries`)
+have one owner, `_shared/hotstrings/engine/language_conflicts.lua` (Windows
+twin `language_conflicts.ahk`), and shared vectors in
+`_shared/tests/corpus/hotstrings/language_conflicts_vectors.json`. A catalogue
+entry tagged `conflicts = [...]` is skipped by the matcher while one of its
+languages is typed in the window in front: the mask is read again only when the
+foreground window changes, so a language change needs no reload. A disabled
+entry is keyed `group/section/trigger`, with the trigger as written in the
+catalogue (`source_trigger`, not a case variant), and is skipped by the loader,
+so turning one off or back on must reload its group (Windows
+`RebuildHotstringsLive`, macOS `reload_toml`, Linux `config.reload`). Only ids
+matching `^[a-z0-9_]+$` form a key: personal and extension-pack entries are never
+offered. The menu rows come from `language_menu.lua` (Windows
+`menu/ui/builder/language_rows.ahk`); the hotstring settings window turns an
+entry back on through the same write path (`enable_entry`). macOS publishes the
+settings before the groups load at boot (`init.lua`), otherwise the first load
+ignores the disabled list.
+
 ### project-layout-extension-bound-hotstrings
 
 Distance reduction, SFB reduction, rolls and the magic key's `repeat_corrections` section live in
