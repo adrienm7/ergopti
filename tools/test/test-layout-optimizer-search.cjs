@@ -29,11 +29,14 @@
  *    arrangement changes.
  * 7. Search: each method's whole iteration trace for a seed, the settings it
  *    refuses, the clock, the restarts a worker owns, the cache, the change
- *    penalty and the change limit.
+ *    penalty and the change limit, and one crowded problem (holes, a digit,
+ *    punctuation, AltGr, a dead-key layer, a pin, a kept shortcut, a zone,
+ *    thumb keys, a change limit) whose problem and five results are pinned
+ *    whole, with the same layout again under the defaults.
  *
  * MEASURED, NOT YET WIRED:
- * `npm run test:mutation -- --mutate <module>` scored 86.96 % on 2026-12-06
- * (204 of 1 564 mutants survived, all inside branches no fixture reaches),
+ * `npm run test:mutation -- --mutate <module>` scored 90.41 % on 2026-12-06
+ * (150 of 1 564 mutants survived, the search internals among them),
  * so the module is not a Stryker target yet: this gate keeps its tests as a
  * normal JS gate until the survivors are killed and the target can hold 100.
  * ==============================================================================
@@ -2347,6 +2350,307 @@ suite('29/ Layout Optimizer (the arrangement search)', () => {
 			// No restart ever beat the start, so none owns the result.
 			assert.equal(result.restart, -1, method);
 		}
+	});
+
+	test('exports every constant at its value, frozen where it must not change', () => {
+		assert.deepEqual(O.DEFAULT_OPTIONS, {
+			moveDigits: false,
+			digitsOutsideNumberRow: false,
+			lettersOnNumberRow: false,
+			movePunctuation: false,
+			moveSymbols: false,
+			altgr: false,
+			deadKeyLayer: false,
+			deadState: null,
+			pinnedCodes: [],
+			qwertyPins: [],
+			qwertyShortcuts: [],
+			zones: {},
+			thumbKeys: null,
+			maxChanges: null
+		});
+		assert.equal(Object.isFrozen(O.DEFAULT_OPTIONS), true);
+		assert.deepEqual(O.QWERTY_PIN_PRESETS, {
+			undo_cut_copy_paste: ['z', 'x', 'c', 'v'],
+			select_all_save: ['a', 's']
+		});
+		assert.deepEqual([...O.NUMBER_ROW].sort(), [
+			'Backquote',
+			'Digit0',
+			'Digit1',
+			'Digit2',
+			'Digit3',
+			'Digit4',
+			'Digit5',
+			'Digit6',
+			'Digit7',
+			'Digit8',
+			'Digit9',
+			'Equal',
+			'Minus'
+		]);
+		assert.deepEqual(O.METHODS, [
+			'late_acceptance',
+			'annealing',
+			'hill_climbing',
+			'genetic',
+			'tabu'
+		]);
+		assert.equal(O.DEFAULT_METHOD, 'late_acceptance');
+		assert.deepEqual(O.METHOD_PARAMETERS, {
+			annealing: {},
+			late_acceptance: { history: 50 },
+			tabu: { candidates: 24 },
+			genetic: { population: 12 },
+			hill_climbing: { kick: 3 }
+		});
+	});
+
+	test('names its refusal class and carries a stable code, its values and its sentence', () => {
+		const err = new O.OptimizerError('boom', { at: 3 }, 'it broke');
+		assert.equal(err instanceof Error, true);
+		assert.equal(err.name, 'OptimizerError');
+		assert.equal(err.code, 'boom');
+		assert.deepEqual(err.values, { at: 3 });
+		assert.equal(err.message, 'layout_optimizer: it broke');
+	});
+
+	test('draws the same floats for a seed, restart after restart', () => {
+		const draw = O.random(7);
+		const drawn = [draw(), draw(), draw(), draw(), draw()].map((x) => Math.round(x * 1e6) / 1e6);
+		assert.deepEqual(drawn, [0.011705, 0.061958, 0.976908, 0.699029, 0.521445]);
+		const zero = O.random(0);
+		assert.deepEqual(
+			[zero(), zero()].map((x) => Math.round(x * 1e6) / 1e6),
+			[0.266429, 0.00033]
+		);
+		assert.deepEqual(
+			[O.restartSeed(7, 0), O.restartSeed(7, 1), O.restartSeed(0, 0)],
+			[3329408847, 2009827800, 1678549374]
+		);
+	});
+
+	test('names the kind of a cell pair, the first that matches', () => {
+		const cases = [
+			[[null, null], 'empty'],
+			[[' ', null], 'space'],
+			[[null, ' '], 'space'],
+			[['\u00a0', null], 'space'],
+			[['\u202f', null], 'space'],
+			[[' ', 'x'], 'space'],
+			[['5', null], 'digit'],
+			[[null, '5'], 'digit'],
+			[['5x', null], 'symbol'],
+			[['x5', null], 'symbol'],
+			[['a', null], 'letter'],
+			[['ab', null], 'symbol'],
+			[[null, 'a'], 'symbol'],
+			[['a5', null], 'symbol'],
+			[[',', null], 'punctuation'],
+			[['\u2014', null], 'punctuation'],
+			[['\u20ac', null], 'symbol'],
+			[['', null], 'symbol'],
+			[[{ dead: 'circ' }, null], 'dead'],
+			[[null, { dead: 'circ' }], 'dead']
+		];
+		for (const [cells, kind] of cases)
+			assert.equal(O.kindOf(cells), kind, `${JSON.stringify(cells)} is ${kind}`);
+	});
+
+	test('refuses each option it does not know or cannot use', () => {
+		const refused = (options, code, values, message) => {
+			let caught = null;
+			try {
+				O.problem(make_engine(), MINI, options);
+			} catch (err) {
+				caught = err;
+			}
+			assert.notEqual(caught, null, `no refusal for ${JSON.stringify(options)}`);
+			assert.equal(caught.code, code, JSON.stringify(options));
+			assert.deepEqual(caught.values, values, JSON.stringify(options));
+			assert.equal(caught.message, `layout_optimizer: ${message}`, JSON.stringify(options));
+		};
+		refused({ nope: 1 }, 'option_unknown', { option: 'nope' }, 'unknown option nope');
+		for (const key of [
+			'moveDigits',
+			'digitsOutsideNumberRow',
+			'lettersOnNumberRow',
+			'movePunctuation',
+			'moveSymbols',
+			'altgr',
+			'deadKeyLayer'
+		])
+			refused({ [key]: 'yes' }, 'option_value', { option: key }, `${key} is not a boolean`);
+		refused({ pinnedCodes: 'KeyA' }, 'option_value', { option: 'pins' }, 'pins are lists');
+		refused({ qwertyPins: 3 }, 'option_value', { option: 'pins' }, 'pins are lists');
+		refused({ qwertyShortcuts: null }, 'option_value', { option: 'pins' }, 'pins are lists');
+		refused({ zones: null }, 'option_value', { option: 'zones' }, 'zones is an object');
+		refused({ zones: 'KeyA' }, 'option_value', { option: 'zones' }, 'zones is an object');
+		refused(
+			{ thumbKeys: 3 },
+			'option_value',
+			{ option: 'thumbKeys' },
+			'thumbKeys is a keyboard id or null'
+		);
+		for (const bad of [-1, 1.5, '3'])
+			refused(
+				{ maxChanges: bad },
+				'option_value',
+				{ option: 'maxChanges' },
+				'maxChanges is an integer ≥ 0 or null'
+			);
+		// Zero changes is a limit, not a missing one.
+		assert.deepEqual(O.problem(make_engine(), MINI, { maxChanges: 0 }).options.maxChanges, 0);
+	});
+
+	test('picks the dead state it is given, else the largest, letters first', () => {
+		const state = (layout, options) => {
+			const p = O.problem(make_engine(), layout, Object.assign({ deadKeyLayer: true }, options));
+			return p.slots.find((slot) => slot.kind === 'dead').state;
+		};
+		assert.equal(state(MINI, {}), 'circ');
+		// Both dead keys entered, the smaller one asked for by name.
+		const both = JSON.parse(JSON.stringify(MINI));
+		both.rows.KeyF = [{ dead: 'acute' }, null, null, null];
+		assert.equal(state(both, {}), 'circ');
+		assert.equal(state(both, { deadState: 'acute' }), 'acute');
+		let caught = null;
+		try {
+			state(both, { deadState: 'zzz' });
+		} catch (err) {
+			caught = err;
+		}
+		assert.equal(caught.code, 'dead_state_unknown');
+		assert.deepEqual(caught.values, { state: 'zzz' });
+		assert.equal(caught.message, 'layout_optimizer: no key enters zzz');
+		const plain = JSON.parse(JSON.stringify(MINI));
+		plain.rows.KeyW = ['w', 'W', null, null];
+		plain.dead = {};
+		caught = null;
+		try {
+			state(plain, {});
+		} catch (err) {
+			caught = err;
+		}
+		assert.equal(caught.code, 'no_dead_key');
+		assert.equal(caught.message, 'layout_optimizer: the start layout has no dead key');
+		// Two states of one rule each: the alphabet decides, not the row order.
+		const tied = JSON.parse(JSON.stringify(MINI));
+		tied.rows.KeyW = [{ dead: 'b' }, null, null, null];
+		tied.rows.KeyF = [{ dead: 'a' }, null, null, null];
+		tied.dead = { b: { x: '9' }, a: { y: '8' } };
+		assert.equal(state(tied, {}), 'a');
+		// A dead cell whose state has no rules still names the layer.
+		const blank = JSON.parse(JSON.stringify(MINI));
+		blank.dead = { acute: { c: 'ć' } };
+		assert.equal(state(blank, {}), 'circ');
+	});
+
+	test('ranks partial results by score, then by restart, leaving the list alone', () => {
+		const results = [
+			{ score: 5, restart: 2 },
+			{ score: 9, restart: 3 },
+			{ score: 9, restart: 1 }
+		];
+		assert.deepEqual(O.bestOf(results), { score: 9, restart: 1 });
+		assert.deepEqual(
+			results.map((r) => r.restart),
+			[2, 3, 1]
+		);
+		assert.deepEqual(O.bestOf([{ score: 2, restart: 0 }]), { score: 2, restart: 0 });
+	});
+
+	test('searches a crowded problem the same way, structure for structure', () => {
+		// Holes, a digit, punctuation, an AltGr level, a dead-key layer, a QWERTY
+		// pin, a kept shortcut, a zone, thumb keys and a change limit all at once,
+		// then the same layout under the defaults: the problem it builds and the
+		// arrangement each method reaches are pinned whole.
+		const MESSY = {
+			id: 'messy',
+			fingering: 'iso',
+			language: 'fr',
+			command: { KeyZ: 'z', KeyX: 'x' },
+			rows: {
+				KeyA: ['z', 'Z', null, null],
+				KeyB: ['b', 'B', '€', '¤'],
+				KeyC: [null, 'C', null, null],
+				KeyD: ['5', '%', null, null],
+				KeyE: ['e', 'E', 'ə', 'Ə'],
+				KeyF: [',', ';', null, null],
+				KeyW: [{ dead: 'circ' }, null, null, null],
+				KeyX: ['x', 'X', null, null],
+				KeyY: [],
+				KeyU: [],
+				KeyI: [],
+				KeyZ: ['a', 'A', null, null],
+				Space: [' ', ' ', null, null],
+				Digit1: ['1', '1', null, null],
+				Comma: [';', null, null, null]
+			},
+			dead: { circ: { a: 'â', b: 'ƀ' }, acute: { e: 'é' } }
+		};
+		const CROWDED = {
+			moveDigits: true,
+			digitsOutsideNumberRow: false,
+			lettersOnNumberRow: false,
+			movePunctuation: true,
+			moveSymbols: true,
+			altgr: true,
+			deadKeyLayer: true,
+			qwertyPins: ['z'],
+			qwertyShortcuts: ['x'],
+			zones: { a: ['KeyA', 'KeyB', 'KeyC', 'KeyZ'] },
+			thumbKeys: 'corne',
+			maxChanges: 7
+		};
+		const PLAIN = {
+			pinnedCodes: [],
+			qwertyPins: [],
+			qwertyShortcuts: [],
+			zones: {},
+			thumbKeys: null,
+			maxChanges: null
+		};
+		// prettier-ignore
+		const GOLDEN = {"messy":{"units":[[0,"punctuation",[";",null]],[1,"empty",[null,null]],[2,"digit",["1","1"]],[3,"empty",[null,null]],[4,"letter",["z","Z"]],[5,"letter",["b","B"]],[6,"symbol",[null,"C"]],[7,"digit",["5","%"]],[8,"letter",["e","E"]],[9,"punctuation",[",",";"]],[10,"symbol",[null,null]],[11,"symbol",[null,null]],[12,"dead",["dead:circ",null]],[13,"letter",["x","X"]],[14,"symbol",[null,null]],[15,"letter",["a","A"]],[16,"space",[" "," "]],[17,"empty",[null,null]],[18,"empty",[null,null]],[19,"empty",[null,null]],[20,"empty",[null,null]],[21,"empty",[null,null]],[22,"symbol",["€","¤"]],[23,"empty",[null,null]],[24,"empty",[null,null]],[25,"letter",["ə","Ə"]],[26,"empty",[null,null]],[27,"symbol",[null,null]],[28,"symbol",[null,null]],[29,"empty",[null,null]],[30,"empty",[null,null]],[31,"symbol",[null,null]],[32,"empty",[null,null]],[33,"empty",[null,null]],[34,"empty",[null,null]],[35,"letter",["ƀ",null]],[36,"empty",[null,null]],[37,"empty",[null,null]],[38,"letter",["â",null]]],"slots":[["key","Comma",null,[]],["key","Convert",null,[]],["key","Digit1",null,[]],["key","KanaMode",null,[]],["key","KeyA",null,[]],["key","KeyB",null,[]],["key","KeyC",null,[]],["key","KeyD",null,[]],["key","KeyE",null,[]],["key","KeyF",null,[]],["key","KeyI",null,[]],["key","KeyU",null,[]],["key","KeyW",null,[]],["key","KeyX",null,[]],["key","KeyY",null,[]],["key","KeyZ",null,[]],["key","Space",null,[]],["altgr","Comma",null,[]],["altgr","Convert",null,[]],["altgr","Digit1",null,[]],["altgr","KanaMode",null,[]],["altgr","KeyA",null,[]],["altgr","KeyB",null,[]],["altgr","KeyC",null,[]],["altgr","KeyD",null,[]],["altgr","KeyE",null,[]],["altgr","KeyF",null,[]],["altgr","KeyI",null,[]],["altgr","KeyU",null,[]],["altgr","KeyW",null,[]],["altgr","KeyX",null,[]],["altgr","KeyY",null,[]],["altgr","KeyZ",null,[]],["altgr","Space",null,[]],["dead",null,"circ",["z","Z"]],["dead",null,"circ",["b","B"]],["dead",null,"circ",["e","E"]],["dead",null,"circ",["x","X"]],["dead",null,"circ",["a","A"]]],"movable":[0,1,2,3,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],"start":[0,1,2,3,15,5,6,7,8,9,10,11,12,13,14,4,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],"typedLetters":[4,5,8,13,15],"allowed":[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[2,19],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16],[0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[2,7,19],[0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33],[0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[4,5,6,15],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],[0,1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38]],"results":{"late_acceptance":[-883,-883,-903,60,0,[0,24,2,27,15,5,6,7,8,29,10,11,12,13,14,4,16,20,17,1,30,23,22,3,28,25,19,18,32,9,33,31,37,21,36,38,35,34,26]],"annealing":[-877,-877,-903,78,0,[28,17,2,29,15,5,6,7,8,20,21,11,12,13,14,4,16,23,10,1,37,3,22,34,30,25,0,27,32,19,18,31,36,26,9,35,24,38,33]],"hill_climbing":[-903,-903,-903,62,-1,[0,1,2,3,15,5,6,7,8,9,10,11,12,13,14,4,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38]],"genetic":[-853,-853,-903,62,0,[21,23,2,27,15,5,32,7,8,9,10,11,6,13,14,4,16,3,34,37,24,33,29,19,26,25,18,12,28,1,20,31,36,0,22,35,17,30,38]],"tabu":[-903,-903,-903,50,-1,[0,1,2,3,15,5,6,7,8,9,10,11,12,13,14,4,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38]]}},"plain":{"units":[[0,"punctuation",[";",null]],[1,"digit",["1","1"]],[2,"letter",["z","Z"]],[3,"letter",["b","B"]],[4,"symbol",[null,"C"]],[5,"digit",["5","%"]],[6,"letter",["e","E"]],[7,"punctuation",[",",";"]],[8,"symbol",[null,null]],[9,"symbol",[null,null]],[10,"dead",["dead:circ",null]],[11,"letter",["x","X"]],[12,"symbol",[null,null]],[13,"letter",["a","A"]],[14,"space",[" "," "]]],"slots":[["key","Comma",null,[]],["key","Digit1",null,[]],["key","KeyA",null,[]],["key","KeyB",null,[]],["key","KeyC",null,[]],["key","KeyD",null,[]],["key","KeyE",null,[]],["key","KeyF",null,[]],["key","KeyI",null,[]],["key","KeyU",null,[]],["key","KeyW",null,[]],["key","KeyX",null,[]],["key","KeyY",null,[]],["key","KeyZ",null,[]],["key","Space",null,[]]],"movable":[2,3,6,11,13],"start":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],"typedLetters":[],"allowed":[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],[1],[0,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],[1,5],[0,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,2,3,4,5,6,7,8,9,10,11,12,13,14],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]],"results":{"late_acceptance":[-859,-859,-984,44,0,[0,1,6,2,4,5,13,7,8,9,10,11,12,3,14]],"annealing":[-859,-859,-984,36,0,[0,1,6,11,4,5,13,7,8,9,10,2,12,3,14]],"hill_climbing":[-859,-859,-984,48,0,[0,1,6,2,4,5,13,7,8,9,10,11,12,3,14]],"genetic":[-859,-859,-984,43,0,[0,1,6,11,4,5,13,7,8,9,10,2,12,3,14]],"tabu":[-871,-871,-984,25,0,[0,1,6,3,4,5,13,7,8,9,10,11,12,2,14]]}}};
+		const scenario = (options) => {
+			const engine = make_engine();
+			const objective = objective_of(engine);
+			const p = O.problem(engine, MESSY, options);
+			const cell = (c) =>
+				c === null || c === undefined ? null : typeof c === 'object' ? `dead:${c.dead}` : c;
+			const snapshot = {
+				units: p.units.map((u) => [u.index, u.kind, u.cells.map(cell)]),
+				slots: p.slots.map((s) => [
+					s.kind,
+					s.code === undefined ? null : s.code,
+					s.state === undefined ? null : s.state,
+					(s.typed || []).map(cell)
+				]),
+				movable: p.movable,
+				start: p.start,
+				typedLetters: [...p.typedLetters].sort((a, b) => a - b),
+				allowed: p.units.map((u) => {
+					const out = [];
+					for (let s = 0; s < p.slots.length; s++) if (O.allowed(p, u.index, s)) out.push(s);
+					return out;
+				}),
+				results: {}
+			};
+			for (const method of O.METHODS) {
+				const result = O.run(p, { method, objective, seed: 11, iterations: 60, start: 'random' });
+				snapshot.results[method] = [
+					result.score,
+					result.engineScore,
+					result.startScore,
+					result.evaluations,
+					result.restart,
+					result.assignment
+				];
+			}
+			return snapshot;
+		};
+		assert.deepEqual({ messy: scenario(CROWDED), plain: scenario(PLAIN) }, GOLDEN);
 	});
 });
 
