@@ -805,6 +805,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-heat-key-label-contrast.cjs"],
 			"repro": "npm run test:heat-key-label-contrast"
+		},
+		{
+			"id": "corpus-office-files",
+			"ordinal": 756,
+			"name": "a .docx and a .odt written on disk read end to end as their paragraphs, a deflated part whose central directory records two different sizes, and a document whose text part the archive lacks is refused",
+			"cmd": "node",
+			"args": ["tools/test/test-corpus-office-files.cjs"],
+			"repro": "npm run test:corpus-office-files"
 		}
 	]
 }

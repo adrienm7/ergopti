@@ -68,6 +68,7 @@
 		"test:layout-optimizer-page": "node ./tools/test/test-layout-optimizer-page.cjs",
 		"test:corpus-count-tables": "node ./tools/test/test-corpus-count-tables.cjs",
 		"test:corpus-text-sources": "node ./tools/test/test-corpus-text-sources.cjs",
+		"test:corpus-office-files": "node ./tools/test/test-corpus-office-files.cjs",
 		"test:analyser-scores": "node ./tools/test/test-analyser-scores.cjs",
 		"test:layout-comparer-page": "node ./tools/test/test-layout-comparer-page.cjs",
 		"test:pdf-text": "node ./tools/test/test-pdf-text.cjs",

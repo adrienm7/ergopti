@@ -8576,8 +8576,10 @@ suite('28/ Corpus Files (a picked file to text, and the Studio hand-offs)', () =
 			central.writeUInt32LE(0x02014b50, 0);
 			central.writeUInt16LE(20, 6);
 			central.writeUInt16LE(entry.method, 10);
-			central.writeUInt32LE(raw.length, 20);
-			central.writeUInt32LE(body.length, 24);
+			// The central record keeps the compressed size at +20 and the
+			// uncompressed one at +24, as every real archive does.
+			central.writeUInt32LE(body.length, 20);
+			central.writeUInt32LE(raw.length, 24);
 			central.writeUInt16LE(name.length, 28);
 			central.writeUInt16LE(extra.length, 30);
 			central.writeUInt16LE(comment.length, 32);

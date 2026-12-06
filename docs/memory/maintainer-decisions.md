@@ -3511,4 +3511,8 @@ Answers to the decisions the agents had taken and left « to review »; each sta
   storages, events, appended scripts, a DOMParser stub and a real ZIP built with zlib), so each refusal keeps its
   own code and the picker's groups are read value by value. Reading an office entry slices its **compressed** size
   and walks the central directory through its own view: no `.docx` or `.odt` loaded before, and a lying archive
-  cannot walk the rest of the file.
+  cannot walk the rest of the file. The central directory keeps the compressed size at **+20** and the uncompressed
+  one at **+24**, as Word, LibreOffice and every spec-following writer do: the harness fixture had the two fields
+  swapped, so it agreed with a reader that sliced +24 and only a gate reading a written file could tell —
+  `npm run test:corpus-office-files` builds a real `.docx` and `.odt` on disk, asserts the two sizes differ, and
+  reads them end to end.
