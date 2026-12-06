@@ -660,7 +660,7 @@ InstallSendNoOps()
 #Include unit/settings/engine/scope/test_shortcuts.ahk
 #Include unit/modules/shortcuts/test_shortcuts_restore_row.ahk
 #Include unit/menu/test_script_control_submenu.ahk
-#Include unit/menu/test_menu_live_apply.ahk
+#Include unit/menu/test_live_apply.ahk
 #Include unit/hotstrings/engine/personal/test_shortcut_neutral_seed.ahk
 #Include unit/settings/engine/scope/test_hotstrings_scope.ahk
 #Include unit/hotstrings/engine/personal/test_file_controls.ahk

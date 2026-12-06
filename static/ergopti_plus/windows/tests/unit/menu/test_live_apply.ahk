@@ -1,4 +1,4 @@
-﻿; tests/unit/menu/test_menu_live_apply.ahk
+﻿; tests/unit/menu/test_live_apply.ahk
 
 ; ==============================================================================
 ; MODULE: Tray Commands Applied Live
