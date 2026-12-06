@@ -18,7 +18,7 @@ local Extensions = require("hotstrings.engine.extensions")
 
 -- Independently authored current families: never derive this inventory or the
 -- expected 0.5 s delays from the manifest or the implementation under test.
-local COMMON_FAMILIES = { "brands_consumer", "acronyms_tech", "data_science" }
+local COMMON_FAMILIES = { "brands_consumer", "acronyms_tech", "acronyms_general" }
 
 local ORIGINAL_CONFIG = table.concat({
 	"[hotstrings]",
@@ -34,7 +34,7 @@ local ORIGINAL_CONFIG = table.concat({
 	"[hotstrings.modules.autocorrection]",
 	"brands_consumer = true",
 	"acronyms_tech = true",
-	"data_science = true",
+	"acronyms_general = true",
 	"",
 	"[llm]",
 	"enabled = true",
@@ -55,7 +55,7 @@ local ORIGINAL_OVERRIDES = table.concat({
 	"delay = 2.0",
 	'color = "#123456"',
 	"",
-	"[autocorrection.data_science]",
+	"[autocorrection.acronyms_general]",
 	"delay = 2.0",
 	'color = "#123456"',
 	"",
@@ -251,6 +251,10 @@ local function fake_keymap(controls)
 			return false
 		end
 		km.trigger = value
+		return true
+	end
+	function km.set_language_settings(settings)
+		km.language_settings = settings
 		return true
 	end
 	local SETTERS = { colored = "set_preview_colored_tooltips", glyphs = "set_preview_category_glyphs",
@@ -485,6 +489,24 @@ helpers.describe("macOS hotstrings scope", function()
 		end
 	end)
 
+	helpers.it("resets the typed languages and disabled entries, publishes them and reloads the group they free", function()
+		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\ntyped_languages = ["en"]\n'
+			.. 'typed_languages_apps = { "com.apple.Notes" = ["de"] }\ndisabled_entries = ["autocorrection/acronyms_tech/xq"]')
+		local f = fixture({ config = config })
+		f.state.typed_languages, f.state.typed_languages_apps = { "en" }, { ["com.apple.Notes"] = { "de" } }
+		f.state.disabled_entries = { "autocorrection/acronyms_tech/xq" }
+		local function reloaded() return table.concat(f.km.reloads, ","):find("autocorrection", 1, true) ~= nil end
+		helpers.assert_eq(f.owner.apply("recommended"), true)
+		helpers.assert_eq(f.km.language_settings, { typed_languages = {}, typed_languages_apps = {}, disabled_entries = {} })
+		helpers.assert_true(reloaded(), "the running group that held the re-enabled entry loads again")
+		f.km.reloads = {}
+		helpers.assert_eq(f.owner.revert(), true)
+		helpers.assert_true(reloaded(), "the revert loads the group again without the entry")
+		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" },
+			typed_languages_apps = { ["com.apple.Notes"] = { "de" } }, disabled_entries = { "autocorrection/acronyms_tech/xq" } })
+		helpers.assert_eq(f.files.config, config)
+	end)
+
 	helpers.it("restores recommended choices and scalars, keeping consent and unknown leaves", function()
 		local f = fixture()
 		helpers.assert_eq(f.owner.apply("recommended"), true)
@@ -651,7 +673,7 @@ helpers.describe("macOS hotstrings scope", function()
 		local f = fixture({ overrides = table.concat({
 			"[AutoCorrection.brands_consumer]", "delay = 2.0", "",
 			"[AutoCorrection.acronyms_tech]", "delay = 2.0", "",
-			"[AutoCorrection.data_science]", "delay = 2.0", "",
+			"[AutoCorrection.acronyms_general]", "delay = 2.0", "",
 		}, "\n") })
 		assert_family_delays(f, 2.0)
 		assert_family_choices(f, true)
