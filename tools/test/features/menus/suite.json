@@ -316,7 +316,7 @@
 		},
 		{
 			"id": "gesture-row-reason-length",
-			"ordinal": 756,
+			"ordinal": 757,
 			"name": "greyed gesture rows show a short reason head in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-gesture-row-reason-length.cjs"],
