@@ -1585,7 +1585,7 @@ HSE_DeferredRegistrationStart()
 ; diagnostics, never expansion or the preview row, so it is built once ready
 ; (maintainer decision, 4 December 2026). Built before ready it held the boot
 ; thread about 250 ms (field log, 3 December 2026).
-SetTimer(HotstringPrefixWatcherRebuildIndex, -1)
+TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
 ; The metrics ingest replays the journal into data.sql with a durable append:
 ; armed in the metrics stage, it fired in the middle of the boot (KL_Init).
 if MetricsShortcuts.enabled && !KL_IngestStart()

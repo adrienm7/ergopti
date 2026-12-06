@@ -1195,8 +1195,8 @@ KL_IngestStart() {
 		throw Error("keystats ingest timers were not published by KL_Init")
 	PreviousCritical := Critical("On")
 	try {
-		SetTimer(Keystats._initial_ingest_timer, -TimingsGet("keystats", "initial_ingest_delay_ms"))
-		SetTimer(Keystats._ingest_timer, KeystatsConst.INGEST_TICK_MS)
+		TimerArmOneShotMs(Keystats._initial_ingest_timer, TimingsGet("keystats", "initial_ingest_delay_ms"))
+		TimerSetCallback(Keystats._ingest_timer, KeystatsConst.INGEST_TICK_MS)
 		Keystats._ingest_deferred := false
 	} finally Critical(PreviousCritical)
 	return true

@@ -22,7 +22,7 @@ Test_HotstringsReadyMeansCompleteRegistryAndPreview() {
 	; row: it is built once ready (maintainer decision, 4 December 2026).
 	Assert(!InStr(Main, "HotstringPrefixWatcherRebuildIndex()"),
 		"the boot must not build the prefix trigger index synchronously")
-	IndexAt := InStr(Main, "SetTimer(HotstringPrefixWatcherRebuildIndex, -1)")
+	IndexAt := InStr(Main, "TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)")
 	Assert(IndexAt > ReadyAt,
 		"the prefix trigger index is built by a one-shot timer armed after ready")
 	SlicesAt := InStr(Main, "HSE_DeferredRegistrationStart()")

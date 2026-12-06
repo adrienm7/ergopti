@@ -56,7 +56,7 @@ _MetaCheckBootDeferredTasks() {
 	; registration and register their rows in slices only once ready: a slice
 	; armed before ready would preempt the boot exactly as described above.
 	HotstringsPos := InStr(Body, "RegisterAllHotstrings(true, true)")
-	PrefixIndexPos := InStr(Body, "SetTimer(HotstringPrefixWatcherRebuildIndex, -1)")
+	PrefixIndexPos := InStr(Body, "TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)")
 	SlicesPos := InStr(Body, "HSE_DeferredRegistrationStart()")
 	Assert(HotstringsPos > 0,
 		"ErgoptiPlus.ahk must register the hotstrings synchronously at boot")
