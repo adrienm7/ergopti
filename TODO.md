@@ -11,6 +11,46 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Handover 2026-12-06 (Windows session, read first)
+
+Maintainer workflow rules: land every finished branch on `dev` immediately (rebase, reseal, push), then delete its
+worktree and branch; GitHub keeps only `main`, `dev`, `gh-pages`, `sparkle-appcasts` and `mutation` (never touch
+`mutation`). Release from `dev` to `main` as soon as `dev` CI is green. Helper tools go in the repo, never loose on disk;
+nothing large on C: (WSL Debian lives in `D:\WSL\Debian`; never copy the repo into WSL `/root`). Cloud agents are
+allowed to spare this 7 GB PC.
+
+**Landed on `dev`:** issues #114 (quit crash), #115 (Windows lone-modifier tap reads the key history; lone-modifier
+window 1000 → 500 ms on all OS), #106 (already fixed, closing pending), AV runtime C# compile removed, hotstring
+language conflicts and menus, catalogue restructure + English pack, engine masks/priority, menu toggle cascade (a
+level-N switch sets every nested level), touchpad restart on nested ELAN devices, duplicate-warning Cancel/Enter in the
+personal editor, dependabot #117 (filelock), CI fixes.
+
+**In progress (worktree branches under `.claude/worktrees/`):**
+
+- [ ] `fix/ci-green`: make every `dev` workflow green, then release `dev` → `main` (new version).
+- [ ] `refactor/drop-section-order`: remove the user-facing hotstring section reordering on all OS (catalogue
+      `sections_order` stays; priority untouched).
+- [ ] `feat/issue-113-clipboard-placeholder`: `{clipboard}` already exists; polish (empty-variable notice, macOS
+      refused-template notice). After release, answer #113 with the syntax and close it; close #106.
+- [ ] `fix/hotstring-catalogue-bugs`: audit all hotstring conflicts and log collisions/overrides at load (which entry
+      wins and why) with a CI guard; « arrête » → « arrute » via the repeat key (fine on AHK, check macOS/Linux); add
+      « arapaïma », « astéroïdes », « Françoise » (automatic ç); do not generate the phone typing-completion hotstring
+      while the phone is the default example number (« 6000 » false positive) without changing the feature otherwise.
+- [ ] `fix/autocap-label`: « Majuscule automatique en début de phrase » label is wrong; fix it and its 21 translations,
+      audit other hotstring labels.
+- [ ] `fix/macos-one-shot-shift`: one-shot Shift on macOS turns off after a delay instead of after the first letter.
+- [ ] `fix/download-progress-ui`: live downloaded-file count not updating (AI model download, AI engine install); audit
+      every download/progress UI on the three OS.
+- [ ] `feat/dictionary-autocorrect`: deterministic, non-AI dictionary autocorrection and completion (fr + en first,
+      redistributable dictionaries, off by default, per language/app, hotstrings win).
+- [ ] `feat/mtplx-backend`: launch every runtime from Ergopti (MLX, Ollama, MTP…): add MTPLX as a managed macOS Apple
+      Silicon runtime, MTP-capable model IDs in the catalogue, runtime choice per model in the dropdown.
+- [ ] `perf/ai-keystroke-bench`: one-click benchmark button in the app's test section (macOS first) comparing runtimes:
+      prediction after each completed word (not per letter), continuation lengths 1/3/5/10 words, 1 vs 3 variants
+      (sequential, batched n, top-k branching); report + verdict on MTP usefulness.
+- [ ] AI prediction trigger: predict after a completed word, never per letter (change to make if any driver predicts per
+      letter; see the benchmark verdict).
+
 ## Handover 2026-12-04 (Windows session, read first)
 
 v1.1.1 is released (`main` = release). `dev` carries everything listed as done below. Worktree branches named here hold
