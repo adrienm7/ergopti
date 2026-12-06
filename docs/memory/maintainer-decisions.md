@@ -5,6 +5,27 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Dictionary autocorrection and completion (2026-12-06)
+
+Asked by the maintainer on 2026-12-06: a deterministic, offline dictionary
+layer under the hotstrings and the AI, on the three OS. The choices are the
+agent's, to review by the maintainer (`docs/design/dictionary-autocorrect.md`):
+
+- Sources: Lexique 4.10 for French, 12dicts 2of12inf ranked by OpenSubtitles
+  2018 for English, both shipped as CC-BY-SA-4.0 adapted files. The Hunspell
+  dictionaries were set aside: no frequencies, and affix rules the AutoHotkey
+  driver would have to expand. German, Spanish and Italian wait for a curated
+  word list.
+- Off by default (`hotstrings.dictionary.autocorrect` and `.completion`), French
+  only by default (`languages = ["fr"]`). A word of any language typed in the
+  window in front is never corrected, and a typed language without a dictionary
+  turns autocorrection off in that window.
+- Lowest priority: a hotstring, a hotstring preview and an AI prediction all
+  win. One edit at most, accent restoration first, a ten-fold frequency margin
+  or nothing. Completion uses the prediction tooltip and its Tab.
+- Never in secure fields, terminals, code editors (`excluded_apps.json`) or the
+  applications of `hotstrings.dictionary.disabled_apps`.
+
 ## The prefix trigger index is built after ready (2026-12-04)
 
 Decided by the maintainer on 2026-12-04: the Windows boot builds the prefix

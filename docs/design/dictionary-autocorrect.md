@@ -1,0 +1,144 @@
+<!-- docs/design/dictionary-autocorrect.md -->
+
+# Dictionary autocorrection and word completion
+
+A third text layer next to the hand-written hotstring catalogues and the AI
+predictions: offline, deterministic, driven by word dictionaries. It corrects
+a finished word that is not a word of any language the user types, and offers
+the most frequent word that starts with the letters being typed. It is off by
+default on Windows, macOS and Linux.
+
+## Sources and licences
+
+| Language | Words                                   | Frequencies                         | SPDX of the shipped file | Size   |
+| -------- | --------------------------------------- | ----------------------------------- | ------------------------ | ------ |
+| fr       | Lexique 4.10, 165,513 single-word forms | Lexique 4.10 `11_FreqOrtho`         | CC-BY-SA-4.0             | 2.5 MB |
+| en       | 12dicts 2of12inf, 81,883 words          | OpenSubtitles 2018 (FrequencyWords) | CC-BY-SA-4.0             | 1.1 MB |
+
+- Lexique is already an accepted source (`static/corpus/register.json`):
+  word forms and subtitle frequencies in one table, licence read in the
+  archive's README. Its 33 MB table is not committed; the build pins it by
+  SHA-256 and the raw download lives in the gitignored `.scratch/`.
+- 12dicts is public domain; the AGID notice its inflections carry ships beside
+  the dictionary (`en_agid_licence.txt`). The OpenSubtitles counts are already
+  in the repository and only rank the 12dicts words: a subtitle typo never
+  becomes a word.
+- Rejected: the LibreOffice/Hunspell dictionaries. French (Dicollecte) is
+  MPL-2.0 and English (SCOWL) permissive, both redistributable, but they carry
+  no frequencies and store stems plus affix rules: the drivers would need an
+  affix expander (AutoHotkey included) and a second frequency source.
+- de, es and it use the same format; their only lists in the repository are
+  the noisy 50k subtitle tables, so they wait for a curated word list.
+
+Every record (inputs, SHA-256, SPDX, attribution) is in
+`_shared/dictionary/data/dictionaries/sources.json`; `NOTICE.txt` beside the
+files gives the attribution CC BY-SA requires.
+
+## Format and load cost
+
+`tools/build/build-dictionaries.cjs` writes one UTF-8 text file per language
+(`.txt`: the Windows bundle drops `*.tsv`). Everything that does not depend on
+what the user types is decided at build time:
+
+- `@frequent`: words of zipf10 ≥ 30 (once per million words or more), grouped
+  by zipf10. These are the only words a correction or completion may produce,
+  and the only part hashed at load (22k fr, 17k en).
+- `@lexicon`: every word, one line per first-two-letter shard, kept as a
+  string and split the first time a word of that shard is checked.
+- `@accents`: folded spelling → accented word, only where the accented form
+  is at least zipf10 20 and ten times as frequent as any other form of the
+  same key (`événement` / `évènement` is ambiguous and absent).
+- `@completions`: the 30,000 most frequent words of at least five letters,
+  bucketed by their first three folded letters, in frequency order.
+
+`charset.txt` (lower, upper, base letter) is the single source of case and
+accent folding; `keyboard_neighbours.txt` is generated from Ergopti's base layer
+on the ISO geometry of `physical_keys.json`; `constants.toml` holds every
+threshold and cost, read by the build and the three drivers.
+
+Loading never blocks the boot: a driver loads the dictionaries only when the
+layer is switched on, after « ready », on its own timer turn; the hotstring
+engine never waits for it.
+
+## Correction
+
+Asked only at a word end (an end character the hotstring engine did not
+consume), for the letters typed since the word started:
+
+1. Refuse a word with a character outside the charset (digit, apostrophe,
+   emoji), a mixed case (`iPhone`), fewer than 3 letters, or a word that exists
+   in any guard language (see Languages).
+2. Accent restoration: the folded typed word looked up in `@accents`
+   (`tres` → `très`, `interessant` → `intéressant`).
+3. One edit (Damerau: deletion, insertion, substitution, transposition) from
+   4 letters up, over the candidate languages' alphabets. Score = zipf10 of the
+   candidate − cost: 5 for a substitution between keys touching on Ergopti or
+   between two forms of one letter, 5 for a transposition, 5 for a doubled
+   letter added or dropped, 15 otherwise. The best must reach zipf10 30 and
+   beat the second by 10, or nothing happens (`chein`: chien / chemin).
+4. The output keeps the typed case shape (lower, Title, UPPER).
+
+The correction is sent as a hotstring of the autocorrection kind: same burst
+(erase the word, type the correction, then the end character), same
+Backspace undo window, same typing ledger. Ties are impossible: the margin
+rule or the code-point order decides.
+
+## Completion
+
+On each letter, with at least 3 letters typed: the first word of the bucket
+whose folded form starts with the folded prefix and adds at least 2 letters,
+in the language where it is most frequent, unless the prefix is itself a word
+at least as frequent (`pour` offers nothing, `pourq` offers `pourquoi`). It is
+shown in the driver's existing prediction tooltip, as a local suggestion, and
+accepted with the existing accept key (Tab); any other key behaves as for a
+prediction. Accepting erases the typed prefix only when its accents differ
+(`evene` → `événements`), otherwise it types the missing letters.
+
+## Languages
+
+- `hotstrings.dictionary.languages` (default `["fr"]`): the candidate
+  languages, those whose words the layer may produce.
+- Guard languages: the candidates plus the languages typed in the window in
+  front (`hotstrings.typed_languages`, per application
+  `typed_languages_apps`). A word of any guard language is never corrected.
+- A typed language with no dictionary (de, es, it today) leaves its words
+  unrecognisable, so autocorrection is off in that window; completion, which
+  changes nothing without the user's key, stays on.
+
+## Safety and priority
+
+- Hotstrings win: the layer is asked only when no hotstring fired on that key
+  and no hotstring preview is shown; an AI prediction on screen also wins
+  over a completion.
+- Never in a secure field or secure application (each driver's existing
+  secure-field detector), nor in an application of
+  `_shared/dictionary/data/excluded_apps.json` (terminals and code editors,
+  per OS), nor in an application of `hotstrings.dictionary.disabled_apps`.
+- Never inside a word the driver did not see start (unknown word start, a
+  buffer reset mid-word), never on a word longer than the buffer.
+- Undo is the hotstring Backspace undo: one Backspace right after the
+  correction restores the typed word and its end character.
+
+## Settings and menu
+
+Manifest section `hotstrings.dictionary`: `autocorrect` and `completion`
+(features, default off), `languages` (setting, enum of the shipped languages),
+`disabled_apps` (setting, per application identity as the other per-app
+lists). Tray: Hotstrings › « Dictionnaire » with the two switches, a check per
+language and « Désactiver dans <application> » for the window in front.
+
+## Cross-driver sharing
+
+macOS and Linux run `_shared/dictionary/engine/` (charset, store, engine).
+Windows runs the AutoHotkey port `windows/dictionary/engine/dictionary.ahk`
+over the same data files. `_shared/tests/corpus/dictionary/dictionary_vectors.json`
+holds the decisions against the shipped dictionaries, read by
+`_shared/tests/lua/dictionary/dictionary_contract.lua` (both Lua runners) and
+the AutoHotkey test, so the three drivers correct and complete identically.
+
+## Known limits
+
+- Lexique keeps frequent subtitle spellings as words (`ca`, `coeur`): the layer
+  leaves them alone; the French autocorrection catalogue owns those.
+- Two edits and real-word errors (`ces` for `ses`) are out of scope: they need
+  context, which is the AI layer's job.
