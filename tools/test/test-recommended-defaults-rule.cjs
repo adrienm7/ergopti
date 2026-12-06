@@ -153,6 +153,12 @@ const DIALOG_OWNERS = [
 			/^\s*MenuCommand\.GESTURE_RECOMMENDED_INFO,\s*MenuStartupUiCommand\(\(\*\) => GestureShowRecommendedInfo\(\), MenuStartupDiagnosticsReady\),\s*$/m,
 		body: /\nGestureShowRecommendedInfo\(\) \{\n([\s\S]*?)\n\}/,
 		helper: 'Ui_MsgBox(',
+		// The dialog text is built by one named helper: the Windows reason,
+		// then the whole reason of every greyed slot (whose row shows its head).
+		text: {
+			call: 'GestureRecommendedInfoText',
+			body: /\nGestureRecommendedInfoText\(\) \{\n([\s\S]*?)\n\}/
+		},
 		keys: ['menu.gestures.recommended_reason_windows'],
 		absent: ['menu.gestures.recommended_note']
 	},
@@ -220,15 +226,41 @@ function assertInfoDialogOwner(source, owner) {
 	assert.ok(body.includes(owner.helper), `${owner.file} Infos uses ${owner.helper.slice(0, -1)}`);
 	const nativeArguments = nativeDialogArguments(body, owner);
 	assert.ok(nativeArguments, `${owner.file} Infos uses ${owner.helper.slice(0, -1)}`);
+	// Where a named helper builds the text, the dialog must pass that helper's
+	// result and the keys are read in the helper's own body.
+	let textBody = body;
+	let textTokens = nativeArguments;
+	if (owner.text) {
+		const called = nativeArguments.some(
+			(token, index) =>
+				token.kind === 'identifier' &&
+				token.value === owner.text.call &&
+				nativeArguments[index + 1]?.value === '('
+		);
+		const helper = new RegExp(owner.text.body.source, `${owner.text.body.flags}d`).exec(executable);
+		assert.ok(called && helper && helper[1], `${owner.file} Infos shows its built text`);
+		const [textStart, textEnd] = helper.indices[1];
+		textBody = code.slice(textStart, textEnd);
+		// Only a translated t("key") call counts, not a stray literal.
+		textTokens = scriptTokens(textBody, extension).filter(
+			(token, index, tokens) =>
+				tokens[index - 2]?.value === 't' &&
+				tokens[index - 1]?.value === '(' &&
+				tokens[index + 1]?.value === ')'
+		);
+	}
 	for (const key of owner.keys) {
-		assert.ok(body.includes(`"${key}"`), `${owner.file} Infos shows ${key}`);
+		assert.ok(textBody.includes(`"${key}"`), `${owner.file} Infos shows ${key}`);
 		assert.ok(
-			nativeArguments.some((token) => token.kind === 'string' && token.value === key),
+			textTokens.some((token) => token.kind === 'string' && token.value === key),
 			`${owner.file} Infos shows ${key}`
 		);
 	}
 	for (const key of owner.absent)
-		assert.ok(!body.includes(`"${key}"`), `${owner.file} Infos does not show ${key}`);
+		assert.ok(
+			!body.includes(`"${key}"`) && !textBody.includes(`"${key}"`),
+			`${owner.file} Infos does not show ${key}`
+		);
 }
 
 for (const owner of DIALOG_OWNERS) assertInfoDialogOwner(read(owner.file), owner);
@@ -283,6 +315,12 @@ const windowsMutations = [
 		failure: 'Infos uses Ui_MsgBox'
 	},
 	{
+		name: 'foreign text helper',
+		from: 'Ui_MsgBox(GestureRecommendedInfoText()',
+		to: 'Ui_MsgBox(GestureOtherInfoText()',
+		failure: 'Infos shows its built text'
+	},
+	{
 		name: 'missing platform reason',
 		from: '"menu.gestures.recommended_reason_windows"',
 		to: '"menu.gestures.notify_title"',
@@ -333,6 +371,10 @@ for (const owner of DIALOG_OWNERS) {
 	const windows = path.extname(owner.file) === '.ahk';
 	const body = definition[1];
 	const reason = owner.keys.at(-1);
+	// The reason literal lives where the dialog text is built.
+	const textDefinition = owner.text ? source.match(owner.text.body) : definition;
+	assert.ok(textDefinition && textDefinition[1], `${owner.file} builds its Infos text`);
+	const textBody = textDefinition[1];
 	const helperText = windows
 		? `\tIgnoredNativeHelper := ${JSON.stringify(owner.helper)}\n`
 		: `\tlocal ignored_native_helper = ${JSON.stringify(owner.helper)}\n`;
@@ -360,9 +402,9 @@ for (const owner of DIALOG_OWNERS) {
 		{
 			name: 'unused reason literal',
 			source: source.replace(
-				body,
+				textBody,
 				reasonText +
-					body.replace(JSON.stringify(reason), JSON.stringify('menu.gestures.notify_title'))
+					textBody.replace(JSON.stringify(reason), JSON.stringify('menu.gestures.notify_title'))
 			),
 			failure: `Infos shows ${reason}`
 		}
