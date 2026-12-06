@@ -588,7 +588,15 @@ check('Ergopti owns suffixes with exact historical data and no magic-key replace
 	);
 	assert.deepStrictEqual(
 		common._meta.sections_order,
-		['repeat_corrections', '-', 'text_expansion_symbols', 'text_expansion_symbols_typst'],
+		[
+			'repeat_corrections',
+			'-',
+			'text_expansion_brands',
+			'text_expansion_git',
+			'-',
+			'text_expansion_symbols',
+			'text_expansion_symbols_typst'
+		],
 		'the category retains the canonical relative-order anchors for its bound sections'
 	);
 });
