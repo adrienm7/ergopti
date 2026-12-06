@@ -69,6 +69,16 @@ function sha256(buffer) {
 	return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
+// The `conflicts` member is computed by tools/build/tag-hotstring-conflicts.cjs
+// (whose --check gate owns it) and always written last: the historical pins
+// below compare the rules and flags the relocation captured, without it.
+const CONFLICTS_MEMBER = /, conflicts = \[[^\]\n]*\] \}$/gm;
+
+/** A hotstring TOML source with its computed conflicts tags removed. */
+function withoutConflicts(source) {
+	return source.replace(CONFLICTS_MEMBER, ' }');
+}
+
 /** A meta record every rule accepts, cloned so each negative case mutates its own copy. */
 function validMeta() {
 	return {
@@ -489,7 +499,12 @@ check(
 		});
 		assert.strictEqual(reference.entries.length, 101);
 		const document = parse(
-			fs.readFileSync(path.join(REGISTRY_DIR, 'ergopti/hotstrings/distancesreduction.toml'), 'utf8')
+			withoutConflicts(
+				fs.readFileSync(
+					path.join(REGISTRY_DIR, 'ergopti/hotstrings/distancesreduction.toml'),
+					'utf8'
+				)
+			)
 		);
 		assert.deepStrictEqual(tomlOwnData(document._meta), reference.meta);
 		const entries = Object.entries(document)
@@ -563,9 +578,8 @@ check('Ergopti owns suffixes with exact historical data and no magic-key replace
 		'its metadata file left with it'
 	);
 	// Captured from the original source before relocation; never generated from the moved file.
-	const suffixSource = fs.readFileSync(
-		path.join(REGISTRY_DIR, 'ergopti/hotstrings/suffixes_a.toml'),
-		'utf8'
+	const suffixSource = withoutConflicts(
+		fs.readFileSync(path.join(REGISTRY_DIR, 'ergopti/hotstrings/suffixes_a.toml'), 'utf8')
 	);
 	assert.strictEqual(
 		crypto

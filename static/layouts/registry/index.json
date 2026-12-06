@@ -142,7 +142,7 @@
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "51ccc661a8faeeca330bdf84b8d74c0fb5e88deee3732aa2887c4bed1f18c6f4",
+				"sha256": "f4fa5012b3754758d1e25b6e034c7e57b296db2fc67e6051b2291f665eff98f7",
 				"files": [
 					{
 						"path": "ergopti.keylayout",
@@ -153,32 +153,32 @@
 					{
 						"path": "hotstrings/distancesreduction.toml",
 						"file": "ergopti/hotstrings/distancesreduction.toml",
-						"size": 25950,
-						"sha256": "17c35f6e4dd6da011a5ad620d759af071b4a48a5b83b39b512ae29eb1fb5a2ab"
+						"size": 26112,
+						"sha256": "1e869624ae90a1aed1d2b4d81b57cc07e8dc2ba8f7d201d4e64893e6c53fa525"
 					},
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3683,
-						"sha256": "45746566d2709a6508774034e60897296134168bd92ecb8b8af29a570fee9b66"
+						"size": 3743,
+						"sha256": "0bae769a852df4aab956bd2f377c49e12d3c1350d97636f6d514113d2d5a22f8"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9515,
-						"sha256": "119226fcda165735fa788a347d1845f46691fceb530b5d93d305533b70070fce"
+						"size": 9619,
+						"sha256": "a3ebb46d3543e3903842d2476f9cc8ae383a9acd2e544b8e342b8436efb6c45a"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
 						"file": "ergopti/hotstrings/sfbsreduction.toml",
-						"size": 13434,
-						"sha256": "9787c30e9320c1126457b70f9e1ed1f51e79e111300d02774010513fc1299277"
+						"size": 13454,
+						"sha256": "21e7b07b2d6b0e8d18de3a88de061835d6c16a6a931a220b2672ab26c6397d92"
 					},
 					{
 						"path": "hotstrings/suffixes_a.toml",
 						"file": "ergopti/hotstrings/suffixes_a.toml",
-						"size": 5708,
-						"sha256": "582a902ab3b01d161969a50049443fc8a4a64df791e05295add3e93c9a6072f2"
+						"size": 5768,
+						"sha256": "471bf0e5602c3a17dcddabda7bcc23a87629138a2fad8447c8cd6888b09ba909"
 					},
 					{
 						"path": "manifest.toml",
@@ -254,7 +254,7 @@
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "1832a7093f91a38b65ad5483ac5da68789650c266b95e20c3f44f98c69aa149f",
+				"sha256": "b977bc398f5a553d86c67ab48214780b5ae61711e9ef609d27cebba6e97748a6",
 				"files": [
 					{
 						"path": "ergopti_ansi.keylayout",
@@ -265,32 +265,32 @@
 					{
 						"path": "hotstrings/distancesreduction.toml",
 						"file": "ergopti/hotstrings/distancesreduction.toml",
-						"size": 25950,
-						"sha256": "17c35f6e4dd6da011a5ad620d759af071b4a48a5b83b39b512ae29eb1fb5a2ab"
+						"size": 26112,
+						"sha256": "1e869624ae90a1aed1d2b4d81b57cc07e8dc2ba8f7d201d4e64893e6c53fa525"
 					},
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3683,
-						"sha256": "45746566d2709a6508774034e60897296134168bd92ecb8b8af29a570fee9b66"
+						"size": 3743,
+						"sha256": "0bae769a852df4aab956bd2f377c49e12d3c1350d97636f6d514113d2d5a22f8"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9515,
-						"sha256": "119226fcda165735fa788a347d1845f46691fceb530b5d93d305533b70070fce"
+						"size": 9619,
+						"sha256": "a3ebb46d3543e3903842d2476f9cc8ae383a9acd2e544b8e342b8436efb6c45a"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
 						"file": "ergopti/hotstrings/sfbsreduction.toml",
-						"size": 13434,
-						"sha256": "9787c30e9320c1126457b70f9e1ed1f51e79e111300d02774010513fc1299277"
+						"size": 13454,
+						"sha256": "21e7b07b2d6b0e8d18de3a88de061835d6c16a6a931a220b2672ab26c6397d92"
 					},
 					{
 						"path": "hotstrings/suffixes_a.toml",
 						"file": "ergopti/hotstrings/suffixes_a.toml",
-						"size": 5708,
-						"sha256": "582a902ab3b01d161969a50049443fc8a4a64df791e05295add3e93c9a6072f2"
+						"size": 5768,
+						"sha256": "471bf0e5602c3a17dcddabda7bcc23a87629138a2fad8447c8cd6888b09ba909"
 					},
 					{
 						"path": "manifest.toml",
@@ -366,7 +366,7 @@
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "f450983240e31e29ec5a2c0b49b642742c8d8b60cbf7ec0e25c8794d40b1f91c",
+				"sha256": "19c200ef5ff4461cf826cc32ce06ee84cbb0e581c08d736bbd42cbb74586ca85",
 				"files": [
 					{
 						"path": "ergopti_plus.keylayout",
@@ -377,32 +377,32 @@
 					{
 						"path": "hotstrings/distancesreduction.toml",
 						"file": "ergopti/hotstrings/distancesreduction.toml",
-						"size": 25950,
-						"sha256": "17c35f6e4dd6da011a5ad620d759af071b4a48a5b83b39b512ae29eb1fb5a2ab"
+						"size": 26112,
+						"sha256": "1e869624ae90a1aed1d2b4d81b57cc07e8dc2ba8f7d201d4e64893e6c53fa525"
 					},
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3683,
-						"sha256": "45746566d2709a6508774034e60897296134168bd92ecb8b8af29a570fee9b66"
+						"size": 3743,
+						"sha256": "0bae769a852df4aab956bd2f377c49e12d3c1350d97636f6d514113d2d5a22f8"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9515,
-						"sha256": "119226fcda165735fa788a347d1845f46691fceb530b5d93d305533b70070fce"
+						"size": 9619,
+						"sha256": "a3ebb46d3543e3903842d2476f9cc8ae383a9acd2e544b8e342b8436efb6c45a"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
 						"file": "ergopti/hotstrings/sfbsreduction.toml",
-						"size": 13434,
-						"sha256": "9787c30e9320c1126457b70f9e1ed1f51e79e111300d02774010513fc1299277"
+						"size": 13454,
+						"sha256": "21e7b07b2d6b0e8d18de3a88de061835d6c16a6a931a220b2672ab26c6397d92"
 					},
 					{
 						"path": "hotstrings/suffixes_a.toml",
 						"file": "ergopti/hotstrings/suffixes_a.toml",
-						"size": 5708,
-						"sha256": "582a902ab3b01d161969a50049443fc8a4a64df791e05295add3e93c9a6072f2"
+						"size": 5768,
+						"sha256": "471bf0e5602c3a17dcddabda7bcc23a87629138a2fad8447c8cd6888b09ba909"
 					},
 					{
 						"path": "manifest.toml",
@@ -478,7 +478,7 @@
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "1c85b8eaf1cedbdd0c34428b47bede4d4688f8890b3b3b8ca4253aa466a0ed39",
+				"sha256": "2d07bcfd4add17bb991662554700fb9414363eff59e796c6dbe9aece83bad31e",
 				"files": [
 					{
 						"path": "ergopti_plus_ansi.keylayout",
@@ -489,32 +489,32 @@
 					{
 						"path": "hotstrings/distancesreduction.toml",
 						"file": "ergopti/hotstrings/distancesreduction.toml",
-						"size": 25950,
-						"sha256": "17c35f6e4dd6da011a5ad620d759af071b4a48a5b83b39b512ae29eb1fb5a2ab"
+						"size": 26112,
+						"sha256": "1e869624ae90a1aed1d2b4d81b57cc07e8dc2ba8f7d201d4e64893e6c53fa525"
 					},
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3683,
-						"sha256": "45746566d2709a6508774034e60897296134168bd92ecb8b8af29a570fee9b66"
+						"size": 3743,
+						"sha256": "0bae769a852df4aab956bd2f377c49e12d3c1350d97636f6d514113d2d5a22f8"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9515,
-						"sha256": "119226fcda165735fa788a347d1845f46691fceb530b5d93d305533b70070fce"
+						"size": 9619,
+						"sha256": "a3ebb46d3543e3903842d2476f9cc8ae383a9acd2e544b8e342b8436efb6c45a"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
 						"file": "ergopti/hotstrings/sfbsreduction.toml",
-						"size": 13434,
-						"sha256": "9787c30e9320c1126457b70f9e1ed1f51e79e111300d02774010513fc1299277"
+						"size": 13454,
+						"sha256": "21e7b07b2d6b0e8d18de3a88de061835d6c16a6a931a220b2672ab26c6397d92"
 					},
 					{
 						"path": "hotstrings/suffixes_a.toml",
 						"file": "ergopti/hotstrings/suffixes_a.toml",
-						"size": 5708,
-						"sha256": "582a902ab3b01d161969a50049443fc8a4a64df791e05295add3e93c9a6072f2"
+						"size": 5768,
+						"sha256": "471bf0e5602c3a17dcddabda7bcc23a87629138a2fad8447c8cd6888b09ba909"
 					},
 					{
 						"path": "manifest.toml",
