@@ -276,8 +276,22 @@ def resolve(repo_root: Path, manifest: Manifest, *, require_built: bool = True) 
     files: list[tuple[Path, str]] = []
     excluded = {group.name: 0 for group in manifest.excludes}
     arcnames: dict[str, str] = {}
+    # A build output a single-file include ships (an assembly loaded beside its
+    # worker) is absent until the Windows builder runs: the listing reports it
+    # through its required entry instead of refusing the include.
+    built_outputs = {
+        (required.source, required.dest)
+        for required in manifest.required
+        if required.built_by is not None
+    }
     for include in manifest.includes:
         source = repo_root / include.source
+        if (
+            not require_built
+            and not source.exists()
+            and (include.source, include.dest) in built_outputs
+        ):
+            continue
         if source.is_file():
             candidates = [(source, include.dest)]
         elif source.is_dir():

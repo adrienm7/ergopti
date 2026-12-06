@@ -342,6 +342,29 @@ function builderContract() {
 			!/required asset 'tree\/built\.dll' does not exist/.test(refusedBuild.stderr)
 		)
 			problems.push(`builder writes a bundle without a built asset: ${refusedBuild.stderr}`);
+		// A build output a single-file include ships beside its worker (the
+		// Ollama assemblies) is listed while absent, and only through the
+		// required entry that names its builder.
+		const looseAsset = {
+			source: 'loose/built.dll',
+			dest: 'static/loose/built.dll',
+			built_by: 'tools/build/build_fixture.ps1'
+		};
+		const looseInclude = { source: looseAsset.source, dest: looseAsset.dest, why: 'fixture' };
+		const withLoose = manifestWith({});
+		withLoose.include.push(looseInclude);
+		const loose = list({ ...withLoose, required: [looseAsset] });
+		const looseRow =
+			loose.status === 0
+				? JSON.parse(loose.stdout).files.find((f) => f.arcname === looseAsset.dest)
+				: undefined;
+		if (!looseRow || looseRow.built_by !== looseAsset.built_by)
+			problems.push(
+				`builder --list refuses an unbuilt asset a file include ships: ${loose.stderr}`
+			);
+		const looseUnowned = list(withLoose);
+		if (looseUnowned.status === 0 || !/does not exist/.test(looseUnowned.stderr || ''))
+			problems.push('builder lists a missing file include that no builder produces');
 		for (const [label, asset, message] of [
 			[
 				'a built asset whose builder is missing',
