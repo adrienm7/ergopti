@@ -216,9 +216,10 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 		while (offset < directory.byteLength) {
 			if (directory.getUint32(offset, true) !== CENTRAL_SIGNATURE) throw failure('file_unreadable');
 			const method = directory.getUint16(offset + 10, true);
-			// The compressed size: the bytes the entry holds in the archive (its
-			// uncompressed size, which the reader does not need, is at +20).
-			const size = directory.getUint32(offset + 24, true);
+			// The compressed size: the bytes the entry holds in the archive, which
+			// bound the slice inflate reads (the uncompressed size, which the reader
+			// does not need, is the next field, at +24).
+			const size = directory.getUint32(offset + 20, true);
 			const nameLength = directory.getUint16(offset + 28, true);
 			const extraLength = directory.getUint16(offset + 30, true);
 			const commentLength = directory.getUint16(offset + 32, true);
