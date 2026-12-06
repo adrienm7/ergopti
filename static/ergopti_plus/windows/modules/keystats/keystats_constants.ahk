@@ -7,7 +7,6 @@
 
 class KeystatsConst {
     static INGEST_TICK_MS           := 5000     ; Background ingest tick.
-    static INITIAL_INGEST_DELAY_MS  := 250      ; First ingest after the ingest timers arm.
     static INGEST_BATCH_LINES       := 5000     ; Max lines per ingest cycle.
     static THINK_PAUSE_MS           := 2000     ; Active vs thinking pause threshold.
     static WPM_MAX_DELAY_MS         := 5000     ; Outlier cap for WPM bucketing.

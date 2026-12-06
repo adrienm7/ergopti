@@ -1154,7 +1154,7 @@ KL_Init(metrics_dir, DeferIngest := false) {
 			Map("property", "_midnight_timer", "callback", KL_MidnightCheck.Bind(),
 				"period", KeystatsConst.MIDNIGHT_CHECK_TICK_MS),
 			Map("property", "_initial_ingest_timer",
-				"callback", KL_IngestOnce.Bind(), "period", -KeystatsConst.INITIAL_INGEST_DELAY_MS,
+				"callback", KL_IngestOnce.Bind(), "period", -TimingsGet("keystats", "initial_ingest_delay_ms"),
 				"arm", !DeferIngest)
 		], SetTimer, "core")
 			throw Error("keystats timer cleanup debt blocks initialization")
@@ -1195,7 +1195,7 @@ KL_IngestStart() {
 		throw Error("keystats ingest timers were not published by KL_Init")
 	PreviousCritical := Critical("On")
 	try {
-		SetTimer(Keystats._initial_ingest_timer, -KeystatsConst.INITIAL_INGEST_DELAY_MS)
+		SetTimer(Keystats._initial_ingest_timer, -TimingsGet("keystats", "initial_ingest_delay_ms"))
 		SetTimer(Keystats._ingest_timer, KeystatsConst.INGEST_TICK_MS)
 		Keystats._ingest_deferred := false
 	} finally Critical(PreviousCritical)

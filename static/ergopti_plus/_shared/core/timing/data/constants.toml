@@ -645,6 +645,11 @@ studio_stage_poll_ms = 250
 # AHK: keystats.ahk INGEST_TICK_MS. HS: log_manager.lua INGEST_TICK_SEC.
 ingest_tick_ms = 5000
 
+# Windows: the first ingest after the ingest timers arm, so a fresh start or a
+# deferred boot shows today's keys without waiting a whole ingest tick.
+# AHK: keystats.ahk KL_Init and the deferred ingest start.
+initial_ingest_delay_ms = 250
+
 # Hard deadline for one private SQLite child, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
 # separate owned phases; no new phase starts before physical cleanup ACK.
