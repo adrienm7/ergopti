@@ -4691,8 +4691,8 @@ reason_key = "platform_reason.category_master_is_a_gate_on_windows"
 # row's caption, unchecked.
 [[features.tap_holds]]
 id = "lone_modifier_tap_max_ms"
-default = 1000
-recommended = 1000
+default = 500
+recommended = 500
 family = "setting"
 type = "number"
 preset_values = [0, 500, 750, 1000, 1500]

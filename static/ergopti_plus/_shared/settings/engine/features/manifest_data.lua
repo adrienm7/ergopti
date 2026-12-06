@@ -1122,7 +1122,7 @@ M.features = {
 		path = "tap_holds.enabled", id = "enabled", section = "tap_holds", default = false, type = "boolean", description_key = "menu.tap_holds", platforms = { "hs", "linux" }, recommended = true, family = "feature", reason_key = "platform_reason.category_master_is_a_gate_on_windows",
 	},
 	{
-		path = "tap_holds.lone_modifier_tap_max_ms", id = "lone_modifier_tap_max_ms", section = "tap_holds", default = 1000, type = "number", description_key = "menu.tapholds.lone_tap_title", platforms = { "ahk", "hs", "linux" }, recommended = 1000, family = "setting", preset_values = { 0, 500, 750, 1000, 1500 },
+		path = "tap_holds.lone_modifier_tap_max_ms", id = "lone_modifier_tap_max_ms", section = "tap_holds", default = 500, type = "number", description_key = "menu.tapholds.lone_tap_title", platforms = { "ahk", "hs", "linux" }, recommended = 500, family = "setting", preset_values = { 0, 500, 750, 1000, 1500 },
 	},
 	{
 		path = "tap_holds.sticky_timeout_ms", id = "sticky_timeout_ms", section = "tap_holds", default = 2000, type = "number", description_key = "menu.tapholds.sticky_title", platforms = { "ahk", "hs", "linux" }, recommended = 2000, family = "setting",

@@ -693,5 +693,5 @@ proxy_override = ""
 
 
 [tap_holds]
-lone_modifier_tap_max_ms = 1000
+lone_modifier_tap_max_ms = 500
 sticky_timeout_ms = 2000
