@@ -914,6 +914,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-catalogue-collisions.cjs"],
 			"repro": "npm run test:hotstring-catalogue-collisions"
+		},
+		{
+			"id": "dictionaries",
+			"ordinal": 764,
+			"name": "the dictionary layer's data are current, attributed and pinned, and a changed dictionary fails the check",
+			"cmd": "node",
+			"args": ["tools/test/test-dictionaries.cjs"],
+			"repro": "npm run test:dictionaries"
 		}
 	]
 }

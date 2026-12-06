@@ -1,0 +1,99 @@
+{
+	"description": "Terminals and code editors where the dictionary layer (docs/design/dictionary-autocorrect.md) never corrects nor completes: their words are commands, identifiers and paths, not prose. Same identities as _shared/data/secure_apps.json: `windows` lists process names (compared without case), `macos` application display names (exact), `linux` lowercase fragments of the application identity (X11 WM class or Wayland app_id), matched as substrings. The user adds more through hotstrings.dictionary.disabled_apps. Matched by _shared/apps/engine/secure_apps.lua's matcher through _shared/dictionary/engine/init.lua (macOS, Linux) and windows/dictionary/engine/dictionary.ahk.",
+	"apps": [
+		{
+			"id": "windows_terminal",
+			"windows": [
+				"WindowsTerminal.exe",
+				"OpenConsole.exe",
+				"conhost.exe",
+				"cmd.exe",
+				"powershell.exe",
+				"pwsh.exe"
+			],
+			"macos": [],
+			"linux": []
+		},
+		{
+			"id": "macos_terminal",
+			"windows": [],
+			"macos": ["Terminal", "iTerm2", "Warp", "Hyper"],
+			"linux": []
+		},
+		{
+			"id": "linux_terminal",
+			"windows": [],
+			"macos": [],
+			"linux": [
+				"gnome-terminal",
+				"konsole",
+				"xterm",
+				"xfce4-terminal",
+				"tilix",
+				"terminator",
+				"ptyxis",
+				"kgx",
+				"yakuake",
+				"foot",
+				"urxvt",
+				"st-256color"
+			]
+		},
+		{
+			"id": "cross_terminal",
+			"windows": [
+				"wezterm-gui.exe",
+				"alacritty.exe",
+				"mintty.exe",
+				"ConEmu64.exe",
+				"kitty.exe",
+				"Tabby.exe"
+			],
+			"macos": ["WezTerm", "Alacritty", "kitty", "Ghostty", "Tabby"],
+			"linux": ["wezterm", "alacritty", "kitty", "ghostty", "tabby"]
+		},
+		{
+			"id": "vscode",
+			"windows": ["Code.exe", "Code - Insiders.exe", "VSCodium.exe"],
+			"macos": ["Code", "Visual Studio Code", "Visual Studio Code - Insiders", "VSCodium"],
+			"linux": ["code", "vscodium"]
+		},
+		{ "id": "cursor", "windows": ["Cursor.exe"], "macos": ["Cursor"], "linux": ["cursor"] },
+		{ "id": "windsurf", "windows": ["Windsurf.exe"], "macos": ["Windsurf"], "linux": ["windsurf"] },
+		{ "id": "zed", "windows": ["zed.exe"], "macos": ["Zed"], "linux": ["zed"] },
+		{
+			"id": "sublime_text",
+			"windows": ["sublime_text.exe"],
+			"macos": ["Sublime Text"],
+			"linux": ["sublime_text"]
+		},
+		{
+			"id": "jetbrains",
+			"windows": [
+				"idea64.exe",
+				"pycharm64.exe",
+				"webstorm64.exe",
+				"rider64.exe",
+				"clion64.exe",
+				"goland64.exe",
+				"phpstorm64.exe",
+				"rustrover64.exe",
+				"studio64.exe"
+			],
+			"macos": [
+				"IntelliJ IDEA",
+				"PyCharm",
+				"WebStorm",
+				"Rider",
+				"CLion",
+				"GoLand",
+				"PhpStorm",
+				"RustRover",
+				"Android Studio"
+			],
+			"linux": ["jetbrains", "android-studio"]
+		},
+		{ "id": "visual_studio", "windows": ["devenv.exe"], "macos": [], "linux": [] },
+		{ "id": "xcode", "windows": [], "macos": ["Xcode"], "linux": [] }
+	]
+}

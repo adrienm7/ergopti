@@ -1,0 +1,177 @@
+{
+	"description": "Shared decisions of the dictionary layer (docs/design/dictionary-autocorrect.md), read against the shipped dictionaries by _shared/tests/lua/dictionary/dictionary_contract.lua (macOS and Linux runners) and windows/tests/unit/dictionary/test_dictionary.ahk. A setup names the layer's languages (`selected`) and the languages typed in the window (`typed`); `reason` is why nothing is offered. Regenerate an entry only after checking the new decision by hand.",
+	"setups": {
+		"fr": { "selected": ["fr"], "typed": [] },
+		"en": { "selected": ["en"], "typed": [] },
+		"fr_en": { "selected": ["en", "fr"], "typed": [] },
+		"fr_typed_en": { "selected": ["fr"], "typed": ["en"] },
+		"fr_typed_de": { "selected": ["fr"], "typed": ["de"] }
+	},
+	"active_languages": [
+		{
+			"selected": ["fr"],
+			"typed": [],
+			"candidates": ["fr"],
+			"guards": ["fr"],
+			"autocorrect": true,
+			"reason": null
+		},
+		{
+			"selected": ["fr", "en"],
+			"typed": ["en"],
+			"candidates": ["en", "fr"],
+			"guards": ["en", "fr"],
+			"autocorrect": true,
+			"reason": null
+		},
+		{
+			"selected": ["fr"],
+			"typed": ["en", "de"],
+			"candidates": ["fr"],
+			"guards": ["en", "fr"],
+			"autocorrect": false,
+			"reason": "typed_language_without_dictionary"
+		},
+		{
+			"selected": [],
+			"typed": ["fr"],
+			"candidates": [],
+			"guards": ["fr"],
+			"autocorrect": false,
+			"reason": "no_language"
+		},
+		{
+			"selected": ["de"],
+			"typed": [],
+			"candidates": [],
+			"guards": [],
+			"autocorrect": false,
+			"reason": "no_language"
+		}
+	],
+	"excluded_apps": [
+		{ "platform": "windows", "app": "code.exe", "excluded": true },
+		{ "platform": "windows", "app": "WindowsTerminal.exe", "excluded": true },
+		{ "platform": "windows", "app": "WINWORD.EXE", "excluded": false },
+		{ "platform": "macos", "app": "Ghostty", "excluded": true },
+		{ "platform": "macos", "app": "Pages", "excluded": false },
+		{ "platform": "linux", "app": "org.gnome.ptyxis", "excluded": true },
+		{ "platform": "linux", "app": "jetbrains-idea", "excluded": true },
+		{ "platform": "linux", "app": "libreoffice-writer", "excluded": false }
+	],
+	"fold": [
+		{ "word": "très", "key": "tres" },
+		{ "word": "cœur", "key": "coeur" },
+		{ "word": "déjà", "key": "deja" },
+		{ "word": "naïve", "key": "naive" },
+		{ "word": "maison", "key": "maison" }
+	],
+	"case_shape": [
+		{ "word": "maison", "shape": "lower" },
+		{ "word": "Maison", "shape": "title" },
+		{ "word": "MAISON", "shape": "upper" },
+		{ "word": "Été", "shape": "title" },
+		{ "word": "ÉTÉ", "shape": "upper" },
+		{ "word": "A", "shape": "title" },
+		{ "word": "iPhone", "shape": null },
+		{ "word": "maison2", "shape": null },
+		{ "word": "l’été", "shape": null }
+	],
+	"correct": [
+		{ "setup": "fr", "typed": "tres", "output": "très", "kind": "accent", "reason": null },
+		{ "setup": "fr", "typed": "Deja", "output": "Déjà", "kind": "accent", "reason": null },
+		{ "setup": "fr", "typed": "ETRE", "output": "ÊTRE", "kind": "accent", "reason": null },
+		{
+			"setup": "fr",
+			"typed": "interessant",
+			"output": "intéressant",
+			"kind": "accent",
+			"reason": null
+		},
+		{ "setup": "fr", "typed": "maisno", "output": "maison", "kind": "edit", "reason": null },
+		{ "setup": "fr", "typed": "bonjuor", "output": "bonjour", "kind": "edit", "reason": null },
+		{ "setup": "fr", "typed": "apeler", "output": "appeler", "kind": "edit", "reason": null },
+		{ "setup": "fr", "typed": "recevior", "output": "recevoir", "kind": "edit", "reason": null },
+		{ "setup": "fr", "typed": "travial", "output": "travail", "kind": "edit", "reason": null },
+		{ "setup": "fr", "typed": "souvant", "output": "souvent", "kind": "edit", "reason": null },
+		{ "setup": "fr", "typed": "appeler", "output": null, "kind": null, "reason": "known_word" },
+		{ "setup": "fr", "typed": "maison", "output": null, "kind": null, "reason": "known_word" },
+		{ "setup": "fr", "typed": "chein", "output": null, "kind": null, "reason": "ambiguous" },
+		{ "setup": "fr", "typed": "evenement", "output": null, "kind": null, "reason": "no_candidate" },
+		{ "setup": "fr", "typed": "lse", "output": null, "kind": null, "reason": "no_candidate" },
+		{ "setup": "fr", "typed": "de", "output": null, "kind": null, "reason": "too_short" },
+		{ "setup": "fr", "typed": "iPhone", "output": null, "kind": null, "reason": "not_a_word" },
+		{ "setup": "fr", "typed": "tres2", "output": null, "kind": null, "reason": "not_a_word" },
+		{ "setup": "fr", "typed": "aujourd’hui", "output": null, "kind": null, "reason": "not_a_word" },
+		{ "setup": "fr", "typed": "Tres", "output": "Très", "kind": "accent", "reason": null },
+		{ "setup": "fr", "typed": "naive", "output": "naïve", "kind": "accent", "reason": null },
+		{
+			"setup": "fr_typed_en",
+			"typed": "naive",
+			"output": null,
+			"kind": null,
+			"reason": "known_word"
+		},
+		{
+			"setup": "fr_typed_en",
+			"typed": "cafe",
+			"output": null,
+			"kind": null,
+			"reason": "known_word"
+		},
+		{ "setup": "fr", "typed": "cafe", "output": "café", "kind": "accent", "reason": null },
+		{
+			"setup": "fr_typed_de",
+			"typed": "tres",
+			"output": null,
+			"kind": null,
+			"reason": "typed_language_without_dictionary"
+		},
+		{ "setup": "en", "typed": "recieve", "output": "receive", "kind": "edit", "reason": null },
+		{ "setup": "en", "typed": "becuase", "output": "because", "kind": "edit", "reason": null },
+		{ "setup": "en", "typed": "thier", "output": "their", "kind": "edit", "reason": null },
+		{ "setup": "en", "typed": "realy", "output": null, "kind": null, "reason": "ambiguous" },
+		{ "setup": "en", "typed": "the", "output": null, "kind": null, "reason": "known_word" },
+		{ "setup": "en", "typed": "tres", "output": null, "kind": null, "reason": "ambiguous" },
+		{ "setup": "fr_en", "typed": "recieve", "output": "receive", "kind": "edit", "reason": null },
+		{ "setup": "fr_en", "typed": "travial", "output": "travail", "kind": "edit", "reason": null }
+	],
+	"complete": [
+		{ "setup": "fr", "typed": "bonj", "output": "bonjour", "suffix": "our", "reason": null },
+		{ "setup": "fr", "typed": "Evene", "output": "Événements", "suffix": null, "reason": null },
+		{ "setup": "fr", "typed": "pourq", "output": "pourquoi", "suffix": "uoi", "reason": null },
+		{
+			"setup": "fr",
+			"typed": "pour",
+			"output": null,
+			"suffix": null,
+			"reason": "prefix_is_more_frequent"
+		},
+		{
+			"setup": "fr",
+			"typed": "consti",
+			"output": "constitution",
+			"suffix": "tution",
+			"reason": null
+		},
+		{
+			"setup": "fr",
+			"typed": "intéres",
+			"output": "intéressant",
+			"suffix": "sant",
+			"reason": null
+		},
+		{ "setup": "fr", "typed": "BONJ", "output": "BONJOUR", "suffix": "OUR", "reason": null },
+		{ "setup": "fr", "typed": "bo", "output": null, "suffix": null, "reason": "too_short" },
+		{ "setup": "en", "typed": "becau", "output": "because", "suffix": "se", "reason": null },
+		{ "setup": "en", "typed": "diffe", "output": "different", "suffix": "rent", "reason": null },
+		{
+			"setup": "fr_typed_de",
+			"typed": "bonj",
+			"output": "bonjour",
+			"suffix": "our",
+			"reason": null
+		},
+		{ "setup": "fr", "typed": "xqz", "output": null, "suffix": null, "reason": "no_candidate" }
+	]
+}

@@ -1,0 +1,56 @@
+# _shared/dictionary/data/constants.toml
+#
+# Single source of the dictionary layer's thresholds and edit costs: the
+# offline, deterministic autocorrection and word completion of
+# docs/design/dictionary-autocorrect.md. Read by
+# tools/build/build-dictionaries.cjs ([build]), _shared/dictionary/engine/
+# (macOS, Linux) and windows/dictionary/engine/dictionary.ahk; the shared
+# vectors of _shared/tests/corpus/dictionary/dictionary_vectors.json pin the
+# three readers to the same decisions.
+#
+# Frequencies are Zipf values times ten, as integers (zipf10): log10 of the
+# occurrences per billion words, so 30 is one word per million and every
+# step of 10 is ten times as frequent. Integers keep Lua and AutoHotkey
+# arithmetic identical.
+
+[correction]
+# A typed word shorter than this, in letters, is never corrected.
+min_word_length = 3
+# The edit-distance-1 search needs at least this many letters: on a shorter
+# word too many real words sit one edit away.
+min_edit_word_length = 4
+# A correction never produces a word rarer than this.
+min_candidate_zipf10 = 30
+# The best edit candidate must beat the second by this much after costs, or
+# the word is ambiguous and stays as typed.
+edit_margin_zipf10 = 10
+# Edit costs, subtracted from the candidate's zipf10.
+cost_adjacent_substitution = 5
+cost_transposition = 5
+cost_doubled_letter = 5
+cost_other_edit = 15
+
+[completion]
+# The typed prefix needs this many letters before a completion is offered.
+min_prefix_length = 3
+# A completion adds at least this many letters to the prefix.
+min_extra_letters = 2
+# A completion is never rarer than this.
+min_zipf10 = 30
+
+[build]
+# The words hashed at load: every word a correction or a completion may
+# produce. It must not exceed min_candidate_zipf10 nor [completion]
+# min_zipf10. Rarer words only answer « is it a word? », from the lexicon
+# shards the drivers parse on first use.
+frequent_min_zipf10 = 30
+# Accent restoration (`tres` → `très`) is decided at build time: a key is
+# kept when its most frequent accented form is at least this frequent and
+# beats every other form of the same key by the margin.
+accent_min_zipf10 = 20
+accent_margin_zipf10 = 10
+# The completion vocabulary: the most frequent words of each language.
+completion_vocabulary_size = 30000
+# Completion buckets are keyed by this many folded letters of the prefix;
+# it must not exceed [completion] min_prefix_length.
+completion_bucket_length = 3

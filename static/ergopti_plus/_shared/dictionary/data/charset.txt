@@ -1,0 +1,66 @@
+# _shared/dictionary/data/charset.txt
+#
+# The letters a dictionary word may hold, one per line: lower case, upper case
+# and base (the letter or letters it reads as once its accent is stripped).
+# Single source of the dictionary layer's case and accent folding: read by
+# tools/build/build-dictionaries.cjs, _shared/dictionary/engine/charset.lua
+# (macOS, Linux) and windows/dictionary/engine/dictionary.ahk, pinned by
+# _shared/tests/corpus/dictionary/dictionary_vectors.json.
+# A word holding any other character is not a dictionary word: it is never
+# corrected nor completed. Fields are separated by one space.
+
+a A a
+b B b
+c C c
+d D d
+e E e
+f F f
+g G g
+h H h
+i I i
+j J j
+k K k
+l L l
+m M m
+n N n
+o O o
+p P p
+q Q q
+r R r
+s S s
+t T t
+u U u
+v V v
+w W w
+x X x
+y Y y
+z Z z
+à À a
+á Á a
+â Â a
+ä Ä a
+ã Ã a
+å Å a
+ç Ç c
+è È e
+é É e
+ê Ê e
+ë Ë e
+ì Ì i
+í Í i
+î Î i
+ï Ï i
+ñ Ñ n
+ò Ò o
+ó Ó o
+ô Ô o
+ö Ö o
+õ Õ o
+ù Ù u
+ú Ú u
+û Û u
+ü Ü u
+ý Ý y
+ÿ Ÿ y
+œ Œ oe
+æ Æ ae
