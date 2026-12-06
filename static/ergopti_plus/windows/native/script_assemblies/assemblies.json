@@ -1,0 +1,81 @@
+{
+	"$comment": "The C# the shipped PowerShell workers once compiled at run time with Add-Type, each built at build time into its own assembly by tools/build/build_windows_script_assemblies.ps1 and loaded by its script with [Reflection.Assembly]::LoadFrom beside it: a script that compiles C# at run time is a loader technique antivirus engines score (tools/ci/windows-exe-av-surface.json inline_csharp_compile, tools/ci/shipped-av-surface.json powershell_runtime_csharp). One assembly per former Add-Type block keeps each script's « define the type when absent » contract. source is relative to this folder; output is the repository path of the built assembly (git-ignored, shipped by tools/build/windows_bundle_manifest.json); type is a type the build loads to prove the assembly binds; references are .NET Framework 4 assemblies by file name, WPF/ for the WPF folder.",
+	"schema": 1,
+	"assemblies": [
+		{
+			"source": "ergopti_native_proxy_ex.cs",
+			"output": "static/ergopti_plus/windows/vendor/ergopti_native_proxy_ex.dll",
+			"script": "static/ergopti_plus/windows/vendor/ergopti_native_proxy_ex.ps1",
+			"type": "ErgoptiNativeProxyEx",
+			"references": ["System.dll", "System.Core.dll"]
+		},
+		{
+			"source": "ergopti_network_pac.cs",
+			"output": "static/ergopti_plus/windows/vendor/ergopti_network_pac.dll",
+			"script": "static/ergopti_plus/windows/vendor/ergopti_network_pac.ps1",
+			"type": "ErgoptiNetworkPac",
+			"references": ["System.dll", "System.Core.dll"]
+		},
+		{
+			"source": "ergopti_updater_clock.cs",
+			"output": "static/ergopti_plus/windows/vendor/ergopti_updater_clock.dll",
+			"script": "static/ergopti_plus/windows/vendor/ergopti_updater_download.ps1",
+			"type": "ErgoptiUpdaterMonotonicClock",
+			"references": ["System.dll", "System.Core.dll"]
+		},
+		{
+			"source": "ergopti_windows_proxy_config.cs",
+			"output": "static/ergopti_plus/windows/vendor/ergopti_windows_proxy_config.dll",
+			"script": "static/ergopti_plus/windows/vendor/ergopti_windows_proxy_config.ps1",
+			"type": "ErgoptiWindowsProxyConfig",
+			"references": ["System.dll", "System.Core.dll"]
+		},
+		{
+			"source": "ergopti_winhttp_transport.cs",
+			"output": "static/ergopti_plus/windows/vendor/ergopti_winhttp_transport.dll",
+			"script": "static/ergopti_plus/windows/vendor/ergopti_winhttp_transport.ps1",
+			"type": "ErgoptiWinHttpTransport",
+			"references": ["System.dll", "System.Core.dll"]
+		},
+		{
+			"source": "ergopti_relay_hop.cs",
+			"output": "static/ergopti_plus/windows/vendor/ergopti_relay_hop.dll",
+			"script": "static/ergopti_plus/windows/vendor/ergopti_network_routes.ps1",
+			"type": "ErgoptiRelayHop",
+			"references": ["System.dll", "System.Core.dll"]
+		},
+		{
+			"source": "ergopti_diagnostics_file_identity.cs",
+			"output": "static/ergopti_plus/windows/vendor/ergopti_diagnostics_file_identity.dll",
+			"script": "static/ergopti_plus/windows/vendor/ergopti_diagnostics.ps1",
+			"type": "ErgoptiDiagnosticPrivate.FileIdentityV1",
+			"references": ["System.dll", "System.Core.dll"]
+		},
+		{
+			"source": "ergopti_diagnostics_uia_proxy.cs",
+			"output": "static/ergopti_plus/windows/vendor/ergopti_diagnostics_uia_proxy.dll",
+			"script": "static/ergopti_plus/windows/vendor/ergopti_diagnostics.ps1",
+			"type": "ErgoptiDiagnosticUiaProxy",
+			"references": [
+				"System.dll",
+				"System.Core.dll",
+				"WPF/UIAutomationClient.dll",
+				"WPF/UIAutomationTypes.dll"
+			]
+		},
+		{
+			"source": "ergopti_ollama_runtime_observation.cs",
+			"output": "static/ergopti_plus/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
+			"script": "static/ergopti_plus/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
+			"type": "Ergopti.Ollama.RuntimeObservation",
+			"references": ["System.dll", "System.Core.dll"]
+		},
+		{
+			"source": "ergopti_ollama_managed_native.cs",
+			"output": "static/ergopti_plus/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
+			"script": "static/ergopti_plus/windows/ai/engine/ollama/ollama_managed_files.ps1",
+			"type": "Ergopti.Ollama.ManagedNative",
+			"references": ["System.dll", "System.Core.dll"]
+		}
+	]
+}

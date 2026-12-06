@@ -235,11 +235,23 @@ SHA-256 and release URL, asking for an allow-list or re-scan).
   `LoadFrom`. The 10 left are `-TypeDefinition` P/Invoke stages of the network, updater,
   diagnostics and Ollama workers; moving them into prebuilt assemblies the same way is the next
   step if the count must drop again.
+- Done (2026-12-04, maintainer decision): those 10 stages are prebuilt too, so the bundle's
+  `Add-Type` and `DllImport` ceilings are 0. Each former block is a source of
+  `windows/native/script_assemblies` (listed by its `assemblies.json`), compiled by
+  `tools/build/build_windows_script_assemblies.ps1` with the same compiler into one assembly per
+  block, beside the script that loads it with `LoadFrom` (one assembly per block keeps each
+  script's « define the type when absent » contract, which some tests use to put a double first).
+  The outputs are untracked `built_by` assets of the bundle, built in every CI job that builds the
+  screen vision assembly; `tools/test/test-windows-script-assemblies.cjs` holds the four owners in
+  step. A test that needs a double inside that C# builds it from a patched copy of the source in
+  its own folder (`tools/test/lib/script-assembly.cjs`). The same day the updater swap worker lost
+  its `-WindowStyle Hidden` and the uninstaller its `%TEMP%` copy of its worker, so the bundle's
+  `WindowStyle Hidden` ceiling is 0 too.
 - Done (2026-11-25): the compiled script's `ExecutionPolicy Bypass` and `WindowStyle Hidden`
   ceilings are 0, and so is the bundle's `ExecutionPolicy Bypass`. Every PowerShell stage gets
   `-ExecutionPolicy RemoteSigned` (process scope) from `ShellRunner_WinPsArgv`: it runs the
   local unsigned scripts the exe ships (the bundle is `FileInstall`ed and unpacked by the exe, so
-  it carries no Mark-of-the-Web) or writes (updater swap, uninstall copy, touchpad restart), which
+  it carries no Mark-of-the-Web) or writes (updater swap, touchpad restart), which
   Restricted refuses, and still refuses an unsigned script marked as downloaded. A user's `.ps1`
   agent tool with that mark is refused with the reason until the user unblocks it. No stage asks
   for a hidden window style: the tree-owned spawn uses `CREATE_NO_WINDOW` and the elevated

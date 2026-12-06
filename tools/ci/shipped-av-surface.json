@@ -62,60 +62,9 @@
 			"id": "powershell_runtime_csharp",
 			"kind": "pattern",
 			"scope": "shipped",
-			"pattern": "Add-Type\\s+[^\\n]*-(TypeDefinition|MemberDefinition|Source)\\b|\\[System\\.Reflection\\.Assembly\\]::Load\\(",
-			"why": "compiling or loading C# at run time from a script is a common in-memory loader technique",
-			"allow": [
-				{
-					"path": "static/ergopti_plus/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
-					"count": 1,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/ai/engine/ollama/ollama_managed_files.ps1",
-					"count": 1,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_diagnostics.ps1",
-					"count": 2,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_native_proxy_ex.ps1",
-					"count": 1,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_network_pac.ps1",
-					"count": 1,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_network_routes.ps1",
-					"count": 1,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_screen_vision_worker.ps1",
-					"count": 2,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_updater_download.ps1",
-					"count": 1,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_windows_proxy_config.ps1",
-					"count": 1,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				},
-				{
-					"path": "static/ergopti_plus/windows/vendor/ergopti_winhttp_transport.ps1",
-					"count": 1,
-					"reason": "P/Invoke declarations compiled with Add-Type: no shipped native helper covers these Win32 calls yet (maintainer decision: port to a signed native helper); windows-exe-av-surface.json bundle ceiling inline_csharp_compile holds the total"
-				}
-			]
+			"pattern": "Add-Type\\s+[^\\n]*-(TypeDefinition|MemberDefinition|Source)\\b",
+			"why": "compiling C# at run time from a script is a common in-memory loader technique; build it into an assembly at build time (windows/native/script_assemblies)",
+			"allow": []
 		},
 		{
 			"id": "powershell_download",

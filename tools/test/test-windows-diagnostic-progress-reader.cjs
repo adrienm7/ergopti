@@ -25,6 +25,7 @@ const path = require('node:path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER_ROOT = path.join(REPO_ROOT, 'static', 'ergopti_plus');
+const ScriptAssembly = require('./lib/script-assembly.cjs');
 const WORKER = path.join(DRIVER_ROOT, 'windows', 'vendor', 'ergopti_diagnostics.ps1');
 const CONTRACT = path.join(DRIVER_ROOT, '_shared', 'diagnostics', 'data', 'collection.json');
 const WORKER_EXIT_BOUND_MS = 60000;
@@ -53,6 +54,11 @@ async function runWorker(scratch, holdMs) {
 	assert.equal(source.split(SEAM).length, 2, 'the worker keeps one exclusive rewrite seam');
 	const worker = path.join(scratch, 'worker.ps1');
 	fs.writeFileSync(worker, source.replace(SEAM, SEAM + INJECTION));
+	// The copied worker loads its build-time assemblies from beside it.
+	ScriptAssembly.copyAssemblies(
+		['ergopti_diagnostics_file_identity.dll', 'ergopti_diagnostics_uia_proxy.dll'],
+		scratch
+	);
 	const id = 'ergopti-diagnostic-' + crypto.randomBytes(16).toString('hex');
 	const session = path.join(scratch, id);
 	fs.mkdirSync(session);

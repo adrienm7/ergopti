@@ -186,6 +186,19 @@ static/ergopti_plus/windows/vendor/keyboard_layout/build_receipt.json
 # Screen vision assembly built by tools/build/build_windows_screen_vision.ps1
 static/ergopti_plus/windows/vendor/ergopti_screen_vision.dll
 
+# Script assemblies built by tools/build/build_windows_script_assemblies.ps1
+# (static/ergopti_plus/windows/native/script_assemblies/assemblies.json)
+static/ergopti_plus/windows/vendor/ergopti_native_proxy_ex.dll
+static/ergopti_plus/windows/vendor/ergopti_network_pac.dll
+static/ergopti_plus/windows/vendor/ergopti_updater_clock.dll
+static/ergopti_plus/windows/vendor/ergopti_windows_proxy_config.dll
+static/ergopti_plus/windows/vendor/ergopti_winhttp_transport.dll
+static/ergopti_plus/windows/vendor/ergopti_relay_hop.dll
+static/ergopti_plus/windows/vendor/ergopti_diagnostics_file_identity.dll
+static/ergopti_plus/windows/vendor/ergopti_diagnostics_uia_proxy.dll
+static/ergopti_plus/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll
+static/ergopti_plus/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll
+
 
 
 # ======================

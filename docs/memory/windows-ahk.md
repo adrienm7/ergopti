@@ -364,6 +364,8 @@ still carrying its Mark-of-the-Web. Hide the console through the launcher
 load counts like a compile. Load a framework assembly by strong name
 (`[Reflection.Assembly]::Load`), a prebuilt file with `LoadFrom`, and compile
 new worker C# at build time like `tools/build/build_windows_screen_vision.ps1`
+or `windows/native/script_assemblies` (`assemblies.json`, one assembly per
+script block, built by `tools/build/build_windows_script_assemblies.ps1`)
 (a `built_by` required asset of the bundle manifest, built in every Windows
 job that runs the AHK suites or writes the bundle; a Windows source run builds
 it once).

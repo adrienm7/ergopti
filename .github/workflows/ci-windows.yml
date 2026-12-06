@@ -126,6 +126,13 @@ jobs:
         shell: pwsh
         run: ./tools/build/build_windows_screen_vision.ps1
 
+      # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
+      # Ollama assemblies), built here instead of compiled by Add-Type at run time
+      # (static/ergopti_plus/windows/native/script_assemblies/assemblies.json).
+      - name: Build the script assemblies
+        shell: pwsh
+        run: ./tools/build/build_windows_script_assemblies.ps1
+
       - name: Prepare native PAC source generator
         uses: actions/setup-python@v5
         with:
@@ -526,6 +533,13 @@ jobs:
       - name: Build the screen vision assembly
         shell: pwsh
         run: ./tools/build/build_windows_screen_vision.ps1
+
+      # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
+      # Ollama assemblies), built here instead of compiled by Add-Type at run time
+      # (static/ergopti_plus/windows/native/script_assemblies/assemblies.json).
+      - name: Build the script assemblies
+        shell: pwsh
+        run: ./tools/build/build_windows_script_assemblies.ps1
 
       - name: Prepare native PAC source generator
         uses: actions/setup-python@v5
@@ -1026,6 +1040,13 @@ jobs:
       - name: Build the screen vision assembly
         shell: pwsh
         run: ./tools/build/build_windows_screen_vision.ps1
+
+      # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
+      # Ollama assemblies), built here instead of compiled by Add-Type at run time
+      # (static/ergopti_plus/windows/native/script_assemblies/assemblies.json).
+      - name: Build the script assemblies
+        shell: pwsh
+        run: ./tools/build/build_windows_script_assemblies.ps1
 
       # The Lua and AutoHotkey ports replay the shared auto-click corpus in their
       # suites; this replays it through the compiled C# matcher the worker

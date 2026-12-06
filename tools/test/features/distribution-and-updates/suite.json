@@ -738,6 +738,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-shipped-av-surface.cjs"],
 			"repro": "npm run test:shipped-av-surface"
+		},
+		{
+			"id": "windows-script-assemblies",
+			"ordinal": 757,
+			"name": "the shipped PowerShell workers load their C# from assemblies built at build time and compile none at run time",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-script-assemblies.cjs"],
+			"repro": "npm run test:windows-script-assemblies"
 		}
 	]
 }

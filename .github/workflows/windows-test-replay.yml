@@ -91,9 +91,15 @@ jobs:
         shell: pwsh
         run: ./tools/build/build_windows_screen_vision.ps1
 
+      # The C# the shipped PowerShell workers load, built instead of compiled at run time.
+      - name: Build the script assemblies
+        id: script_assemblies
+        shell: pwsh
+        run: ./tools/build/build_windows_script_assemblies.ps1
+
       - name: Prepare the production entry and E2E inputs
         id: entry_inputs
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.navigation.outcome == 'success' && steps.screen_vision.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.navigation.outcome == 'success' && steps.screen_vision.outcome == 'success' && steps.script_assemblies.outcome == 'success' }}
         shell: pwsh
         run: |
           npm ci
@@ -329,7 +335,7 @@ jobs:
           }
 
       - name: Replay every case alone and the selection in reverse
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.navigation.outcome == 'success' && steps.screen_vision.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.navigation.outcome == 'success' && steps.screen_vision.outcome == 'success' && steps.script_assemblies.outcome == 'success' }}
         shell: pwsh
         env:
           ERGOPTI_MANAGED_FIXTURE_ROOT_SCOPE: LocalMachine

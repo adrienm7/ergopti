@@ -434,6 +434,10 @@ report(
 );
 // These source controls receive custody boundaries; only the native lane receives PowerShell.
 const collectorSource = read('windows/vendor/ergopti_diagnostics.ps1').replace(/^\s*#.*$/gm, '');
+// The worker's native file identity is its build-time assembly's source (script_assemblies).
+const fileIdentitySource = read(
+	'windows/native/script_assemblies/ergopti_diagnostics_file_identity.cs'
+);
 /** Receives only source custody; stock native PowerShell remains a separate gate. */
 function receiveEvidenceCustody(source) {
 	const archive = source.slice(source.indexOf('$taskStagingArchive ='));
@@ -515,8 +519,8 @@ function receiveOwnedStream(source) {
 			!body.includes('Move-Item'),
 		'private native identity':
 			body.includes('Test-CollectionFileIdentity $taskIdentity $taskPrior.identity') &&
-			source.includes('information.NumberOfLinks != 1') &&
-			source.includes('GetFileInformationByHandle(handle, out information)'),
+			fileIdentitySource.includes('information.NumberOfLinks != 1') &&
+			fileIdentitySource.includes('GetFileInformationByHandle(handle, out information)'),
 		'busy progress read':
 			collectionSource.includes(
 				'if Reading && Err is OSError && (Err.Number == 32 || Err.Number == 33)'

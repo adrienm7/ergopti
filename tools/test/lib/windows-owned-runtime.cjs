@@ -33,6 +33,7 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
 const AppDirs = require('./app-dirs.cjs');
+const ScriptAssembly = require('./script-assembly.cjs');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -127,19 +128,29 @@ function prepareVendor(directory) {
 		'ergopti_network_pac.json'
 	])
 		fs.copyFileSync(path.join(VENDOR, name), path.join(directory, name));
-	const reader = path.join(directory, 'ergopti_windows_proxy_config.ps1');
-	const source = fs.readFileSync(reader, 'utf8').replace(/\r\n/g, '\n');
-	if (source.split(PROXY_CONFIG_ANCHOR).length !== 2)
-		throw new Error('The WinINet reader changed shape: update the test double.');
-	const double = source.replace(
-		PROXY_CONFIG_ANCHOR,
-		`${PROXY_CONFIG_ANCHOR}
+	// The scripts load their built assemblies from beside them; the WinINet
+	// reader's is a double built from its patched source in this folder.
+	ScriptAssembly.copyAssemblies(
+		['ergopti_native_proxy_ex.dll', 'ergopti_network_pac.dll', 'ergopti_relay_hop.dll'],
+		directory
+	);
+	ScriptAssembly.buildDouble(
+		'ergopti_windows_proxy_config.dll',
+		(source) => {
+			const text = source.replace(/\r\n/g, '\n');
+			if (text.split(PROXY_CONFIG_ANCHOR).length !== 2)
+				throw new Error('The WinINet reader changed shape: update the test double.');
+			return text.replace(
+				PROXY_CONFIG_ANCHOR,
+				`${PROXY_CONFIG_ANCHOR}
         Config forced=new Config(); forced.Ok=true;
         forced.Proxy=Environment.GetEnvironmentVariable("ERGOPTI_E2E_WININET_PROXY")??"";
         forced.PacUrl=Environment.GetEnvironmentVariable("ERGOPTI_E2E_WININET_PAC")??"";
         if(maxBytes>0) return forced;`
+			);
+		},
+		directory
 	);
-	fs.writeFileSync(reader, double);
 	let inventory = '';
 	for (const name of RUNTIME_VENDOR_NAMES)
 		inventory += `${name}\n${sha256File(path.join(directory, name))}\n`;

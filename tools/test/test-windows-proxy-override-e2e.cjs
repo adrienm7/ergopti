@@ -47,6 +47,7 @@ const {
 	startFakeSocks5Proxy
 } = require('./lib/fake-network.cjs');
 const { NOT_EXECUTED_MARKER } = require('./validate-ahk-suite-manifest.cjs');
+const ScriptAssembly = require('./lib/script-assembly.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER = path.join(ROOT, 'static/ergopti_plus/windows');
@@ -202,19 +203,25 @@ async function runOwner(work, plan, extra = {}) {
 function trustingVendor(work, sha256) {
 	const copy = path.join(work, 'trusting-vendor');
 	fs.cpSync(VENDOR, copy, { recursive: true });
-	const routes = path.join(copy, 'ergopti_network_routes.ps1');
-	const source = fs.readFileSync(routes, 'utf8');
-	assert.equal(
-		source.split(SHIPPED_RELAY_TLS).length,
-		2,
-		'the shipped TLS line is where the test patches it'
-	);
 	const digest =
 		'BitConverter.ToString(System.Security.Cryptography.SHA256.Create().ComputeHash(certificate.GetRawCertData()))';
 	const trusting =
 		'new SslStream(stream, false, (sender, certificate, chain, errors) => ' +
 		`${digest}.Replace("-", "").ToLowerInvariant() == "${sha256}");`;
-	fs.writeFileSync(routes, source.replace(SHIPPED_RELAY_TLS, trusting));
+	// The hop's C# is its own built assembly: the double is built from its
+	// patched source into this copy, beside the routes module that loads it.
+	ScriptAssembly.buildDouble(
+		'ergopti_relay_hop.dll',
+		(source) => {
+			assert.equal(
+				source.split(SHIPPED_RELAY_TLS).length,
+				2,
+				'the shipped TLS line is where the test patches it'
+			);
+			return source.replace(SHIPPED_RELAY_TLS, trusting);
+		},
+		copy
+	);
 	return copy;
 }
 
@@ -583,8 +590,14 @@ async function main() {
 		);
 
 		await check('the shipped sources name no test pin', async () => {
-			const source = fs.readFileSync(path.join(VENDOR, 'ergopti_network_routes.ps1'), 'utf8');
-			assert.ok(!source.includes(RETIRED_PIN_VARIABLE), 'production reads no test variable');
+			for (const file of [
+				path.join(VENDOR, 'ergopti_network_routes.ps1'),
+				path.join(ScriptAssembly.SOURCE_DIR, 'ergopti_relay_hop.cs')
+			])
+				assert.ok(
+					!fs.readFileSync(file, 'utf8').includes(RETIRED_PIN_VARIABLE),
+					`production reads no test variable: ${file}`
+				);
 		});
 
 		await check(

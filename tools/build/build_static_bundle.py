@@ -414,9 +414,24 @@ def main() -> int:
         return 1
 
     if args.list:
+        # A built asset names its builder whether or not it is built yet, so a
+        # checkout that ran the builder lists the same rows as one that did not.
+        builders = {
+            required.source: required.built_by
+            for required in load_manifest(repo_root / MANIFEST_REL).required
+            if required.built_by is not None
+        }
         listing = {
             "files": [
-                {"source": path.relative_to(repo_root).as_posix(), "arcname": arcname}
+                {
+                    "source": path.relative_to(repo_root).as_posix(),
+                    "arcname": arcname,
+                    **(
+                        {"built_by": builders[path.relative_to(repo_root).as_posix()]}
+                        if path.relative_to(repo_root).as_posix() in builders
+                        else {}
+                    ),
+                }
                 for path, arcname in selection.files
             ]
             + [
