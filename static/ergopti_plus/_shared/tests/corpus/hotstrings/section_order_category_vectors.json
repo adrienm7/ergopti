@@ -48,6 +48,18 @@
 			"folder": "french",
 			"stem": "magickey",
 			"id": "french_magickey"
+		},
+		{
+			"name": "english autocorrection is keyed by its group id, not its file stem",
+			"folder": "english",
+			"stem": "autocorrection",
+			"id": "english_autocorrection"
+		},
+		{
+			"name": "english magic key is keyed by its group id, not its file stem",
+			"folder": "english",
+			"stem": "magickey",
+			"id": "english_magickey"
 		}
 	]
 }
