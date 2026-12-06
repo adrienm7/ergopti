@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Akcja",
 	"editor.hotstrings.cb_template": "Szablon (zmienne i akcje)",
 	"editor.hotstrings.desc_template_off": "Zamiennik jest wpisywany dokładnie tak, jak zapisano, razem z nawiasami klamrowymi.",
-	"editor.hotstrings.desc_template_on": "Zamiennik może używać {zmiennych}, filtrów i klawiszy (zobacz panel poniżej).",
+	"editor.hotstrings.desc_template_on": "Zamiennik może używać {zmiennych}, filtrów i klawiszy (zobacz panel poniżej). Pusta zmienna, np. pusty schowek, nic nie wpisuje, a powiadomienie wyjaśnia dlaczego. Filtr „default” wpisuje zamiast tego wartość zastępczą.",
 	"editor.hotstrings.tag_template": "Szablon",
 	"hotstring_template.panel_summary": "Zmienne i akcje",
 	"hotstring_template.panel_title": "Zmienne, filtry i akcje",

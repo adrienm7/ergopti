@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "操作",
 	"editor.hotstrings.cb_template": "模板（变量和操作）",
 	"editor.hotstrings.desc_template_off": "替换内容按原样输入，包括花括号。",
-	"editor.hotstrings.desc_template_on": "替换内容可使用 {变量}、过滤器和按键（见下方面板）。",
+	"editor.hotstrings.desc_template_on": "替换内容可使用 {变量}、过滤器和按键（见下方面板）。空变量（例如剪贴板为空）不会输入任何内容，并通过通知说明原因。“default” 过滤器会改为输入备用值。",
 	"editor.hotstrings.tag_template": "模板",
 	"hotstring_template.panel_summary": "变量和操作",
 	"hotstring_template.panel_title": "变量、过滤器和操作",

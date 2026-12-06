@@ -1606,7 +1606,7 @@
 	"editor.hotstrings.tag_action": "Action",
 	"editor.hotstrings.cb_template": "Template (variables and actions)",
 	"editor.hotstrings.desc_template_off": "The replacement is typed exactly as written, braces included.",
-	"editor.hotstrings.desc_template_on": "The replacement can use {variables}, filters and key presses (see the panel below).",
+	"editor.hotstrings.desc_template_on": "The replacement can use {variables}, filters and key presses (see the panel below). An empty variable, such as an empty clipboard, types nothing and a notification says why. The “default” filter types a fallback instead.",
 	"editor.hotstrings.tag_template": "Template",
 	"hotstring_template.panel_summary": "Variables and actions",
 	"hotstring_template.panel_title": "Variables, filters and actions",

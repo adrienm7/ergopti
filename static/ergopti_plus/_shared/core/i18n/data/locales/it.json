@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Azione",
 	"editor.hotstrings.cb_template": "Modello (variabili e azioni)",
 	"editor.hotstrings.desc_template_off": "La sostituzione viene digitata così com'è, graffe incluse.",
-	"editor.hotstrings.desc_template_on": "La sostituzione può usare {variabili}, filtri e tasti (vedi il pannello sotto).",
+	"editor.hotstrings.desc_template_on": "La sostituzione può usare {variabili}, filtri e tasti (vedi il pannello sotto). Una variabile vuota, come gli appunti vuoti, non digita nulla e una notifica spiega il motivo. Il filtro «default» digita invece un valore alternativo.",
 	"editor.hotstrings.tag_template": "Modello",
 	"hotstring_template.panel_summary": "Variabili e azioni",
 	"hotstring_template.panel_title": "Variabili, filtri e azioni",

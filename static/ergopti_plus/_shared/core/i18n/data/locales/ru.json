@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Действие",
 	"editor.hotstrings.cb_template": "Шаблон (переменные и действия)",
 	"editor.hotstrings.desc_template_off": "Замена вводится как написана, вместе с фигурными скобками.",
-	"editor.hotstrings.desc_template_on": "Замена может использовать {переменные}, фильтры и нажатия клавиш (см. панель ниже).",
+	"editor.hotstrings.desc_template_on": "Замена может использовать {переменные}, фильтры и нажатия клавиш (см. панель ниже). Пустая переменная, например пустой буфер обмена, ничего не вводит, а уведомление объясняет причину. Фильтр «default» вводит вместо неё запасное значение.",
 	"editor.hotstrings.tag_template": "Шаблон",
 	"hotstring_template.panel_summary": "Переменные и действия",
 	"hotstring_template.panel_title": "Переменные, фильтры и действия",

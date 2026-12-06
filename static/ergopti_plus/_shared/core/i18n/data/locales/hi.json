@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "क्रिया",
 	"editor.hotstrings.cb_template": "टेम्पलेट (वेरिएबल और क्रियाएँ)",
 	"editor.hotstrings.desc_template_off": "प्रतिस्थापन बिल्कुल वैसा ही टाइप होता है जैसा लिखा है, कर्ली ब्रैकेट सहित।",
-	"editor.hotstrings.desc_template_on": "प्रतिस्थापन में {वेरिएबल}, फ़िल्टर और कुंजी दबाना उपयोग हो सकते हैं (नीचे का पैनल देखें)।",
+	"editor.hotstrings.desc_template_on": "प्रतिस्थापन में {वेरिएबल}, फ़िल्टर और कुंजी दबाना उपयोग हो सकते हैं (नीचे का पैनल देखें)। खाली वेरिएबल, जैसे खाली क्लिपबोर्ड, कुछ भी टाइप नहीं करता और एक सूचना कारण बताती है। “default” फ़िल्टर इसके बजाय एक विकल्प टाइप करता है।",
 	"editor.hotstrings.tag_template": "टेम्पलेट",
 	"hotstring_template.panel_summary": "वेरिएबल और क्रियाएँ",
 	"hotstring_template.panel_title": "वेरिएबल, फ़िल्टर और क्रियाएँ",

@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "アクション",
 	"editor.hotstrings.cb_template": "テンプレート（変数とアクション）",
 	"editor.hotstrings.desc_template_off": "置換テキストは波括弧も含め、書かれたとおりに入力されます。",
-	"editor.hotstrings.desc_template_on": "置換テキストでは {変数}、フィルター、キー操作が使えます（下のパネルを参照）。",
+	"editor.hotstrings.desc_template_on": "置換テキストでは {変数}、フィルター、キー操作が使えます（下のパネルを参照）。空の変数（空のクリップボードなど）は何も入力せず、通知で理由を表示します。「default」フィルターを使うと代わりの値を入力します。",
 	"editor.hotstrings.tag_template": "テンプレート",
 	"hotstring_template.panel_summary": "変数とアクション",
 	"hotstring_template.panel_title": "変数・フィルター・アクション",

@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Дія",
 	"editor.hotstrings.cb_template": "Шаблон (змінні та дії)",
 	"editor.hotstrings.desc_template_off": "Заміна вводиться як написана, разом із фігурними дужками.",
-	"editor.hotstrings.desc_template_on": "Заміна може використовувати {змінні}, фільтри та натискання клавіш (див. панель нижче).",
+	"editor.hotstrings.desc_template_on": "Заміна може використовувати {змінні}, фільтри та натискання клавіш (див. панель нижче). Порожня змінна, наприклад порожній буфер обміну, нічого не вводить, а сповіщення пояснює причину. Фільтр «default» вводить замість неї запасне значення.",
 	"editor.hotstrings.tag_template": "Шаблон",
 	"hotstring_template.panel_summary": "Змінні та дії",
 	"hotstring_template.panel_title": "Змінні, фільтри та дії",

@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Åtgärd",
 	"editor.hotstrings.cb_template": "Mall (variabler och åtgärder)",
 	"editor.hotstrings.desc_template_off": "Ersättningen skrivs exakt som den står, inklusive klammerparenteser.",
-	"editor.hotstrings.desc_template_on": "Ersättningen kan använda {variabler}, filter och tangenttryckningar (se panelen nedan).",
+	"editor.hotstrings.desc_template_on": "Ersättningen kan använda {variabler}, filter och tangenttryckningar (se panelen nedan). En tom variabel, till exempel ett tomt urklipp, skriver ingenting och en avisering förklarar varför. Filtret ”default” skriver en reserv i stället.",
 	"editor.hotstrings.tag_template": "Mall",
 	"hotstring_template.panel_summary": "Variabler och åtgärder",
 	"hotstring_template.panel_title": "Variabler, filter och åtgärder",

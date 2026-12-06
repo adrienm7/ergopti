@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Actie",
 	"editor.hotstrings.cb_template": "Sjabloon (variabelen en acties)",
 	"editor.hotstrings.desc_template_off": "De vervanging wordt precies zo getypt als geschreven, accolades inbegrepen.",
-	"editor.hotstrings.desc_template_on": "De vervanging kan {variabelen}, filters en toetsaanslagen gebruiken (zie het paneel hieronder).",
+	"editor.hotstrings.desc_template_on": "De vervanging kan {variabelen}, filters en toetsaanslagen gebruiken (zie het paneel hieronder). Een lege variabele, zoals een leeg klembord, typt niets en een melding zegt waarom. Het filter “default” typt in plaats daarvan een alternatief.",
 	"editor.hotstrings.tag_template": "Sjabloon",
 	"hotstring_template.panel_summary": "Variabelen en acties",
 	"hotstring_template.panel_title": "Variabelen, filters en acties",

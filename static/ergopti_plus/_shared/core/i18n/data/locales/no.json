@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Handling",
 	"editor.hotstrings.cb_template": "Mal (variabler og handlinger)",
 	"editor.hotstrings.desc_template_off": "Erstatningen skrives nøyaktig som den står, inkludert krøllparenteser.",
-	"editor.hotstrings.desc_template_on": "Erstatningen kan bruke {variabler}, filtre og tastetrykk (se panelet under).",
+	"editor.hotstrings.desc_template_on": "Erstatningen kan bruke {variabler}, filtre og tastetrykk (se panelet under). En tom variabel, for eksempel en tom utklippstavle, skriver ingenting, og et varsel forklarer hvorfor. Filteret «default» skriver en reserve i stedet.",
 	"editor.hotstrings.tag_template": "Mal",
 	"hotstring_template.panel_summary": "Variabler og handlinger",
 	"hotstring_template.panel_title": "Variabler, filtre og handlinger",

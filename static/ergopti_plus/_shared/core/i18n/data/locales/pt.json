@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Ação",
 	"editor.hotstrings.cb_template": "Modelo (variáveis e ações)",
 	"editor.hotstrings.desc_template_off": "A substituição é digitada exatamente como escrita, com as chaves.",
-	"editor.hotstrings.desc_template_on": "A substituição pode usar {variáveis}, filtros e teclas (veja o painel abaixo).",
+	"editor.hotstrings.desc_template_on": "A substituição pode usar {variáveis}, filtros e teclas (veja o painel abaixo). Uma variável vazia, como uma área de transferência vazia, não digita nada e uma notificação explica o motivo. O filtro «default» digita um valor alternativo em vez disso.",
 	"editor.hotstrings.tag_template": "Modelo",
 	"hotstring_template.panel_summary": "Variáveis e ações",
 	"hotstring_template.panel_title": "Variáveis, filtros e ações",

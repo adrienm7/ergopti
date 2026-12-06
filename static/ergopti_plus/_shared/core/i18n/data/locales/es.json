@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Acción",
 	"editor.hotstrings.cb_template": "Plantilla (variables y acciones)",
 	"editor.hotstrings.desc_template_off": "El reemplazo se escribe tal cual, llaves incluidas.",
-	"editor.hotstrings.desc_template_on": "El reemplazo puede usar {variables}, filtros y pulsaciones de teclas (véase el panel de abajo).",
+	"editor.hotstrings.desc_template_on": "El reemplazo puede usar {variables}, filtros y pulsaciones de teclas (véase el panel de abajo). Una variable vacía, como un portapapeles vacío, no escribe nada y una notificación indica el motivo. El filtro «default» escribe un valor alternativo en su lugar.",
 	"editor.hotstrings.tag_template": "Plantilla",
 	"hotstring_template.panel_summary": "Variables y acciones",
 	"hotstring_template.panel_title": "Variables, filtros y acciones",

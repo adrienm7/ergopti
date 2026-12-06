@@ -1606,7 +1606,7 @@
 	"editor.hotstrings.tag_action": "Action",
 	"editor.hotstrings.cb_template": "Modèle (variables et actions)",
 	"editor.hotstrings.desc_template_off": "Le remplacement est tapé tel quel, accolades comprises.",
-	"editor.hotstrings.desc_template_on": "Le remplacement peut utiliser des {variables}, des filtres et des touches (voir le panneau ci-dessous).",
+	"editor.hotstrings.desc_template_on": "Le remplacement peut utiliser des {variables}, des filtres et des touches (voir le panneau ci-dessous). Une variable vide, comme un presse-papiers vide, ne tape rien et une notification explique pourquoi. Le filtre « default » tape une valeur de repli à la place.",
 	"editor.hotstrings.tag_template": "Modèle",
 	"hotstring_template.panel_summary": "Variables et actions",
 	"hotstring_template.panel_title": "Variables, filtres et actions",

@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "إجراء",
 	"editor.hotstrings.cb_template": "قالب (متغيرات وإجراءات)",
 	"editor.hotstrings.desc_template_off": "يُكتب البديل كما هو تمامًا بما في ذلك الأقواس المعقوفة.",
-	"editor.hotstrings.desc_template_on": "يمكن للبديل استخدام {متغيرات} ومرشحات وضغطات مفاتيح (انظر اللوحة أدناه).",
+	"editor.hotstrings.desc_template_on": "يمكن للبديل استخدام {متغيرات} ومرشحات وضغطات مفاتيح (انظر اللوحة أدناه). المتغير الفارغ، مثل حافظة فارغة، لا يكتب شيئًا ويوضح إشعار السبب. يكتب المرشح «default» قيمة بديلة بدلًا من ذلك.",
 	"editor.hotstrings.tag_template": "قالب",
 	"hotstring_template.panel_summary": "المتغيرات والإجراءات",
 	"hotstring_template.panel_title": "المتغيرات والمرشحات والإجراءات",

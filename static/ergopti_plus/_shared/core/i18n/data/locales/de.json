@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Aktion",
 	"editor.hotstrings.cb_template": "Vorlage (Variablen und Aktionen)",
 	"editor.hotstrings.desc_template_off": "Der Ersatz wird genau wie geschrieben getippt, samt geschweiften Klammern.",
-	"editor.hotstrings.desc_template_on": "Der Ersatz kann {Variablen}, Filter und Tastendrücke nutzen (siehe Bereich darunter).",
+	"editor.hotstrings.desc_template_on": "Der Ersatz kann {Variablen}, Filter und Tastendrücke nutzen (siehe Bereich darunter). Eine leere Variable, etwa eine leere Zwischenablage, tippt nichts, und eine Mitteilung nennt den Grund. Der Filter „default“ tippt stattdessen einen Ersatz.",
 	"editor.hotstrings.tag_template": "Vorlage",
 	"hotstring_template.panel_summary": "Variablen und Aktionen",
 	"hotstring_template.panel_title": "Variablen, Filter und Aktionen",

@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Eylem",
 	"editor.hotstrings.cb_template": "Şablon (değişkenler ve eylemler)",
 	"editor.hotstrings.desc_template_off": "Yerine konan metin süslü parantezler dahil yazıldığı gibi yazılır.",
-	"editor.hotstrings.desc_template_on": "Yerine konan metin {değişkenler}, filtreler ve tuş vuruşları kullanabilir (aşağıdaki panele bakın).",
+	"editor.hotstrings.desc_template_on": "Yerine konan metin {değişkenler}, filtreler ve tuş vuruşları kullanabilir (aşağıdaki panele bakın). Boş bir değişken, örneğin boş bir pano, hiçbir şey yazmaz ve bir bildirim nedenini açıklar. “default” filtresi bunun yerine yedek bir değer yazar.",
 	"editor.hotstrings.tag_template": "Şablon",
 	"hotstring_template.panel_summary": "Değişkenler ve eylemler",
 	"hotstring_template.panel_title": "Değişkenler, filtreler ve eylemler",

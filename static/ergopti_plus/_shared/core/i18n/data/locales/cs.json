@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "Akce",
 	"editor.hotstrings.cb_template": "Šablona (proměnné a akce)",
 	"editor.hotstrings.desc_template_off": "Náhrada se napíše přesně tak, jak je zapsána, včetně složených závorek.",
-	"editor.hotstrings.desc_template_on": "Náhrada může používat {proměnné}, filtry a stisky kláves (viz panel níže).",
+	"editor.hotstrings.desc_template_on": "Náhrada může používat {proměnné}, filtry a stisky kláves (viz panel níže). Prázdná proměnná, třeba prázdná schránka, nic nenapíše a oznámení vysvětlí proč. Filtr „default“ místo toho napíše náhradní hodnotu.",
 	"editor.hotstrings.tag_template": "Šablona",
 	"hotstring_template.panel_summary": "Proměnné a akce",
 	"hotstring_template.panel_title": "Proměnné, filtry a akce",

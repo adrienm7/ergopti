@@ -1611,7 +1611,7 @@
 	"editor.hotstrings.tag_action": "פעולה",
 	"editor.hotstrings.cb_template": "תבנית (משתנים ופעולות)",
 	"editor.hotstrings.desc_template_off": "ההחלפה מוקלדת בדיוק כפי שנכתבה, כולל הסוגריים המסולסלים.",
-	"editor.hotstrings.desc_template_on": "ההחלפה יכולה להשתמש ב{משתנים}, מסננים והקשות מקשים (ראו את החלונית למטה).",
+	"editor.hotstrings.desc_template_on": "ההחלפה יכולה להשתמש ב{משתנים}, מסננים והקשות מקשים (ראו את החלונית למטה). משתנה ריק, כמו לוח גזירים ריק, אינו מקליד דבר והודעה מסבירה מדוע. המסנן “default” מקליד במקום זאת ערך חלופי.",
 	"editor.hotstrings.tag_template": "תבנית",
 	"hotstring_template.panel_summary": "משתנים ופעולות",
 	"hotstring_template.panel_title": "משתנים, מסננים ופעולות",
