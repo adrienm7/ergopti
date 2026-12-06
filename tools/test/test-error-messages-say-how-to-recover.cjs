@@ -188,6 +188,12 @@ const RECOVERY = [
 	],
 	// Third pass: the editor codes that were failures without a step.
 	['layout_editor.error.compile_refused', ' Undo the last change, then try again.'],
+	// The Windows layout installer stub the editor downloads (kbd setup).
+	['layout_editor.error.kbd_setup_stub_mismatch', '; reload the page, or reinstall the app.'],
+	[
+		'layout_editor.error.kbd_setup_stub_unavailable',
+		'; check the connection, or reinstall the app, then try again.'
+	],
 	['layout_editor.error.elevation_refused', ' Install it again and accept the Windows prompt.'],
 	[
 		'layout_editor.error.registry_unavailable',
