@@ -334,6 +334,50 @@ for (const lang of languages) {
 		errors.push(`only ${compared} declared section delays were compared with their file`);
 }
 
+// An autocorrection section row's locale label says what its catalogue label
+// says, in every locale. The trays and the wizard show the catalogue label,
+// while the locale key a manifest row resolves to names the row elsewhere; the
+// French punctuation row resolved to « Points multiples → ellipse » over rules
+// that keep « !! » free of a no-break space. The distance, SFB and magic-key
+// rows still keep shorter locale labels, so they are not compared yet.
+{
+	const { readManifestLabelRows, resolvedLabelKey } = require('../lib/manifest-label-keys.cjs');
+	const localeDir = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
+	const catalogues = Object.fromEntries(
+		Object.keys(locales).map((code) => [
+			code,
+			JSON.parse(fs.readFileSync(path.join(localeDir, `${code}.json`), 'utf8'))
+		])
+	);
+	const flat = (id) => id.replace(/_/g, '');
+	const sectionLabels = new Map();
+	for (const [category, file] of categoryOwners) {
+		if (!fs.existsSync(file)) continue;
+		const labels = readToml(file)._meta?.sections ?? {};
+		for (const [section, label] of Object.entries(labels))
+			sectionLabels.set(`${flat(category)}.${section}`, label);
+	}
+	let compared = 0;
+	for (const row of readManifestLabelRows(ROOT)) {
+		const parts = row.path.split('.');
+		if (parts.length !== 3 || parts[0] !== 'hotstrings') continue;
+		if (!parts[1].endsWith('autocorrection')) continue;
+		const label = sectionLabels.get(`${flat(parts[1])}.${parts[2]}`);
+		if (typeof label !== 'object') continue;
+		for (const [code, catalogue] of Object.entries(catalogues)) {
+			const key = resolvedLabelKey(row, catalogue);
+			if (key === null || label[code] === undefined) continue;
+			compared += 1;
+			if (catalogue[key] !== label[code])
+				errors.push(
+					`${row.path} [${code}]: locale ${key} says « ${catalogue[key]} », the catalogue « ${label[code]} »`
+				);
+		}
+	}
+	if (compared < 21 * 25)
+		errors.push(`only ${compared} section labels were compared with their catalogue`);
+}
+
 // Opt-in: every bundled or dynamic hotstring section ships disabled.
 for (const [category, rows] of Object.entries(featureRows)) {
 	if (!Array.isArray(rows) || category === 'personal') continue;
