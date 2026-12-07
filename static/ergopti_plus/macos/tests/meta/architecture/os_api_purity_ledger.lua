@@ -127,7 +127,7 @@ return {
 			["hotstrings/engine/dynamic/personal_info.lua"] = 1,
 			["hotstrings/engine/expander/registry.lua"] = 1,
 			["infra/script_chord_catalogue.lua"] = 1,
-			["infra/updater_boot_ready.lua"] = 2,
+			["infra/updater_boot_ready.lua"] = 1,
 			["modules/keymap/layout_install.lua"] = 1,
 			["modules/keystats/aggregator/core.lua"] = 2,
 			["modules/keystats/export.lua"] = 1,
