@@ -65,16 +65,12 @@ end
 --- @param ctx table Menu context.
 --- @return table path -> function returning one row
 function M.feature_rows(ctx)
-	local rows = {}
-	for _, key in ipairs({ "autocorrect", "completion" }) do
-		local path = DictionaryLayer.SETTING[key]
-		rows[path] = function()
-			local checked = DictionaryLayer.settings()[key] == true
-			return { label = i18n.get("menu.hotstrings.dictionary." .. key), checked = checked,
-				action = function() return commit(ctx, key, not checked) end }
-		end
-	end
-	return rows
+	return SharedRows.feature_rows({
+		t = i18n.get,
+		paths = DictionaryLayer.SETTING,
+		checked = function(key) return DictionaryLayer.settings()[key] end,
+		toggle = function(key, value) return commit(ctx, key, value) end,
+	})
 end
 
 --- « Langues du dictionnaire » and « Désactiver dans <application> ».
