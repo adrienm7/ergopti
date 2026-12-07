@@ -39,7 +39,10 @@
 			"-",
 			"— System and third-party tools —",
 			"Test third-party tools (Shortcuts, Homebrew, timer)",
-			"Show what starts Ergopti at login"
+			"Show what starts Ergopti at login",
+			"-",
+			"— AI —",
+			"Benchmark the AI runtimes"
 		],
 		"linux": [
 			"— Feedback —",
@@ -65,7 +68,10 @@
 			"Test network (PAC, proxy, download)",
 			"-",
 			"— Key remapping —",
-			"Test the composed layout"
+			"Test the composed layout",
+			"-",
+			"— AI —",
+			"Benchmark the AI runtimes — Only on a Mac with Apple silicon"
 		]
 	},
 	"fr": {
@@ -108,7 +114,10 @@
 			"-",
 			"— Système et outils tiers —",
 			"Tester les outils tiers (Raccourcis, Homebrew, minuterie)",
-			"Afficher ce qui lance Ergopti à l’ouverture de session"
+			"Afficher ce qui lance Ergopti à l’ouverture de session",
+			"-",
+			"— IA —",
+			"Comparer les moteurs IA"
 		],
 		"linux": [
 			"— Retours —",
@@ -134,7 +143,10 @@
 			"Tester le réseau (PAC, proxy, téléchargement)",
 			"-",
 			"— Remappage des touches —",
-			"Tester la disposition composée"
+			"Tester la disposition composée",
+			"-",
+			"— IA —",
+			"Comparer les moteurs IA — Seulement sur un Mac Apple silicon"
 		]
 	}
 }
