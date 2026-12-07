@@ -220,13 +220,14 @@ label_alpha = 1.0
 # AHK hex alias for Gui.SetFont color option.
 label_hex = "#AAAAAA"
 
-# The fill of a hotstring preview row's glyph chip, in the trigger label's grey;
-# the glyph is drawn in the row's own tint on it. Text on a fill, so 4.5:1
-# against the plain background and every tint at [tint] lightness and
-# saturation, whatever the hue (test-tooltip-style-single-source.cjs). A dimmed
-# row dims the chip as its label. AHK turns it into the grey it paints, as
-# text_white: label_hex.
-glyph_badge_white = 0.667
+# The fill of a hotstring preview row's glyph chip; the glyph is drawn in the
+# row's own tint on it. The glyph is 11 pt text, below WCAG's large text, so
+# AAA asks 7:1 (1.4.6) against the plain background and every tint at [tint]
+# lightness and saturation, whatever the hue (test-tooltip-style-single-source.cjs;
+# the Windows pixel test measures it on the drawn chip). 0.667, the trigger
+# label's grey, gave 4.84:1 on the yellow-green tints. A dimmed row dims the
+# chip as its label. AHK turns it into the grey it paints, as text_white.
+glyph_badge_white = 0.82
 
 # Dimmed / non-firing alternate rows.
 dim_white = 0.55

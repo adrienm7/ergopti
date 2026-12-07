@@ -198,9 +198,11 @@ for (const key of ['hint_hex', 'info_hex', 'dim_hex', 'loading_text_hex', 'glyph
 		errors.push(`[colors].${key} is ${ratio.toFixed(2)}:1 on bg_hex, below ${TEXT_CONTRAST}:1`);
 }
 
-// The category glyph and the frame of its badge sit on a row's tint, not on the
-// plain background: every hue at [tint] lightness and saturation must keep the
-// glyph at 4.5:1 (its frame, a component, needs 3:1 and gets the same colour).
+// The category glyph sits on its chip, drawn in the row's tint: on the plain
+// background and on every hue at [tint] lightness and saturation the glyph must
+// keep 7:1, WCAG 2.2 AAA for its 11 pt size (1.4.6). The Windows suite measures
+// the same pair on the drawn pixels (test_preview_bubble_pixels.ahk).
+const GLYPH_CONTRAST = 7;
 /** RGB triple in 0..255 of an HSL colour, h in degrees. */
 function hsl(h, sat, light) {
 	const c = (1 - Math.abs(2 * light - 1)) * sat;
@@ -233,10 +235,12 @@ if (
 		const ratio = (glyph + 0.05) / (luminance(hsl(hue, sat, light)) + 0.05);
 		if (ratio < worst.ratio) worst = { ratio, hue };
 	}
-	if (worst.ratio < TEXT_CONTRAST)
+	const plain = (glyph + 0.05) / (luminance(rgb(toml.colors.bg_hex)) + 0.05);
+	if (plain < worst.ratio) worst = { ratio: plain, hue: 'none (bg_hex)' };
+	if (worst.ratio < GLYPH_CONTRAST)
 		errors.push(
 			`[colors].glyph_badge_white is ${worst.ratio.toFixed(2)}:1 on the tint of hue ${worst.hue}, ` +
-				`below ${TEXT_CONTRAST}:1`
+				`below ${GLYPH_CONTRAST}:1`
 		);
 }
 

@@ -127,6 +127,7 @@ _TestResultsBeginRun()
 #Include support/native_cli_diagnostics.ahk
 #Include support/receiving_profile.ahk
 #Include support/native_keyboard_walk.ahk
+#Include support/pixel_probe.ahk
 #Include support/child_receipt.ahk
 
 ; Stubs second — they define ScriptInformation, Features, SendNewResult,
@@ -2608,6 +2609,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/remap/tap_hold/test_tap_hold_global_transaction.ahk
 #Include unit/platform/remap/tap_hold/test_tap_hold_duration_transaction.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
+#Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include meta/core/lifecycle/engine/test_boot_profile_retroactive_stamps.ahk
 #Include meta/modules/shortcuts/test_clipboard_history_paste_wiring.ahk
 #Include meta/suite/test_fast_timer_inventory.ahk
