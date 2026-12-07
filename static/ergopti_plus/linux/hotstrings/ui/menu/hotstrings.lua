@@ -33,6 +33,7 @@ if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 local prompt_text = require("menu.ui.builder.dialogs").prompt_text
 local show_error = require("menu.ui.builder.dialogs").show_error
 local ask_yes_no = require("menu.ui.builder.dialogs").ask_yes_no
+local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 
 local LOG = "hotstrings.ui.menu.hotstrings"
 
@@ -1103,7 +1104,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					current = LanguageSettings.current_app,
 					prompt = function(title, text, initial, hidden, choices)
 						return require("core.ui.ui.text_prompt").ask(title,
-							require("menu.ui.builder.dialogs").plain_markup(text), initial, hidden, choices)
+							plain_markup(text), initial, hidden, choices)
 					end,
 					title = i18n_safe("menu.hotstrings.disabled_apps"),
 					changed = function()

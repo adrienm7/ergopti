@@ -17,6 +17,7 @@ local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 local show_error = require("menu.ui.builder.dialogs").show_error
+local prompt_text = require("menu.ui.builder.dialogs").prompt_text
 
 local LOG = "ui.menu.menu_layouts"
 
@@ -37,7 +38,7 @@ local LOG = "ui.menu.menu_layouts"
 local function edit_chat_keys(app, chat_settings, changed, ports)
 	ports = ports or {}
 	local GameChat = require("layouts.engine.emulation.game_chat")
-	local ask = ports.ask or require("menu.ui.builder.dialogs").prompt_text
+	local ask = ports.ask or prompt_text
 	local fail = ports.show_error or show_error
 	local write = ports.write or require("infra.layout_emulation_preferences").set_game_chat_keys
 	local own, is_own = GameChat.keys_for(chat_settings, "linux", app)
