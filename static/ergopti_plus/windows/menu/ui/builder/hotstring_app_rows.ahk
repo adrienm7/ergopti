@@ -70,8 +70,10 @@ _HS_DisabledAppsWrite(Selected, WriteFn := 0) {
 	for App in Selected
 		if (App is String) && Trim(App) != ""
 			List.Push(StrLower(Trim(App)))
-	Written := HasMethod(WriteFn, "Call") ? WriteFn.Call(ConfigKey.HOTSTRINGS_DISABLED_APPS, List)
-		: WriteFeatureV2(Features, ConfigKey.HOTSTRINGS_DISABLED_APPS, List)
+	if HasMethod(WriteFn, "Call")
+		Written := WriteFn.Call(ConfigKey.HOTSTRINGS_DISABLED_APPS, List)
+	else
+		Written := WriteFeatureV2(Features, ConfigKey.HOTSTRINGS_DISABLED_APPS, List)
 	if !(Written is Integer) || Written != true
 		return false
 	try LoggerInfo("Menu", "{1} updated ({2} applications).", ConfigKey.HOTSTRINGS_DISABLED_APPS, List.Length)

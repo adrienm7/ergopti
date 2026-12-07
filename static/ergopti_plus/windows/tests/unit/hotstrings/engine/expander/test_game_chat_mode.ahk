@@ -75,8 +75,11 @@ _GCMT_GameAndChat() {
 		AssertEqual("chat", GameChatMode_State(), "the chat key opens chat mode")
 		AssertEqual("0000040C", _GCMT_Last(World.Selected), "chat mode gives the user's layout back")
 		AssertEqual(true, _GCMT_Last(World.Shown), "the chat indicator shows")
+		ShownBefore := World.Shown.Length
 		AssertTrue(GameChatMode_TypingOn() && GameChatMode_HotstringsOn(), "Ergopti types in the chat")
 		AssertEqual("game", GameChatMode_OnKey(0x14, false, Map()), "its release belongs to game mode")
+		AssertEqual(ShownBefore + 1, World.Shown.Length, "a key release in the chat shows the indicator again")
+		AssertEqual(true, _GCMT_Last(World.Shown), "the indicator stays for the whole chat")
 		GameChatMode_OnKey(0x14, true, Map()), GameChatMode_OnKey(0x14, false, Map())
 		AssertEqual("chat", GameChatMode_State(), "typing T in the chat stays in the chat")
 		AssertEqual("chat", GameChatMode_OnKey(0x1C, true, Map("shift", true)), "Shift+Enter is a new line")
@@ -243,6 +246,17 @@ _GCMT_HotstringAppRows() {
 	AssertEqual(ConfigKey.HOTSTRINGS_DISABLED_APPS, Written[1][1])
 	AssertEqual(1, Written[1][2].Length, "an empty name is dropped")
 	AssertEqual("game.exe", Written[1][2][1], "identities are stored lower case")
+	; A refused commit publishes nothing: the controller keeps the old list.
+	World := _GCMT_World()
+	_GameChatMode_ResetForTest()
+	try {
+		GameChatMode_Init(World.Ports())
+		World.Features["hotstrings"][ConfigLeaf.DISABLED_APPS] := ["notepad.exe"]
+		AssertFalse(_HS_DisabledAppsWrite(["notepad.exe"], (Path, Value) => false), "a refused write reports it")
+		AssertTrue(GameChatMode_HotstringsOn(), "a refused write does not refresh the game chat mode")
+	} finally {
+		_GameChatMode_ResetForTest()
+	}
 }
 Test("game chat mode: the hotstrings menu lists the applications without hotstrings (game-chat-mode-hotstring-apps)",
 	_GCMT_HotstringAppRows)

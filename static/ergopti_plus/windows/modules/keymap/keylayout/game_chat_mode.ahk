@@ -27,12 +27,17 @@
 ;    for an installed QWERTY layout when the active one is not QWERTY; chat mode
 ;    gives the user's layout back, or the installed Ergopti layout when the
 ;    game's « physical » route switches to it (GameKeys_PassThrough defers here).
-; 5. A small click-through indicator shows chat mode; the resync chord forces
-;    game mode back when a chat closed without Ergopti seeing it.
+; 5. The shared typing tooltip shows chat mode for the whole chat: a hotstring
+;    preview may take its place, and the next key release in the chat shows it
+;    again once the surface is free. The resync chord forces game mode back
+;    when a chat closed without Ergopti seeing it.
+; 6. The OS and binding calls live in platform/system/game_chat_ports.ahk; the
+;    modifiers held come from the KeyState adapter (platform/input/key_state.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\game_chat.ahk
+#Include %A_LineFile%\..\..\..\..\platform\system\game_chat_ports.ahk
 
 
 
@@ -77,7 +82,7 @@ GameChatMode_HotstringsOn() {
 	global _GCM
 	if !IsObject(_GCM)
 		return true
-	return GameChat_HotstringsOn(_GCM["machine"]["state"], _GCM["disabled_apps"], "windows", _GCM["app"])
+	return GameChat_HotstringsOn(_GCM["machine"]["state"], _GCM[ConfigLeaf.DISABLED_APPS], "windows", _GCM["app"])
 }
 
 /**
@@ -134,7 +139,8 @@ GameChatMode_OwnsPassThrough(&Passing) {
  *   (KLID -> truthy once requested), "qwerty" (HKL -> whether it types QWERTY
  *   letters), "installed" (the installed Ergopti KLID, "" for none), "route"
  *   (App, InstalledKlid -> GameKeys_EmulationRoute's Map), "indicator" (Visible
- *   -> shows or hides the chat indicator), "subscribe" (registers the key
+ *   -> shows or hides the chat indicator; called again with true on a key release
+ *   in the chat), "subscribe" (registers the key
  *   observer), "register" (Sc -> registers the resync hotkey).
  */
 GameChatMode_Init(Ports := 0) {
@@ -160,7 +166,7 @@ GameChatMode_Init(Ports := 0) {
 			Ports[Name] := Default
 	try LoggerStart("GameChat", "Starting the game and chat modes…")
 	_GCM := Map("ports", Ports, "machine", GameChat_New(), "app", "", "chat", 0, "games", 0,
-		"disabled_apps", [], "previous", "", "switched", "", "installed", "", "no_qwerty", false,
+		ConfigLeaf.DISABLED_APPS, [], "previous", "", "switched", "", "installed", "", "no_qwerty", false,
 		"no_qwerty_logged", false, "resync_scans", Map(), "indicator", false)
 	Ports["subscribe"].Call()
 	GameChatMode_Refresh()
@@ -180,7 +186,7 @@ GameChatMode_Refresh() {
 	_GCM["games"] := GameKeys_Resolve(FeaturesSource)
 	Hotstrings := (FeaturesSource.Has("hotstrings") && (FeaturesSource["hotstrings"] is Map)) ? FeaturesSource["hotstrings"] : Map()
 	Disabled := Hotstrings.Get(ConfigLeaf.DISABLED_APPS, [])
-	_GCM["disabled_apps"] := (Disabled is Array) ? Disabled : []
+	_GCM[ConfigLeaf.DISABLED_APPS] := (Disabled is Array) ? Disabled : []
 	ResyncSc := GameKeysName.ChatScans[_GCM["chat"]["resync_key"]]
 	if !_GCM["resync_scans"].Has(ResyncSc) {
 		_GCM["ports"]["register"].Call(ResyncSc)
@@ -247,7 +253,8 @@ _GCM_CodeOf(Sc) {
  * One key event from the observer (or a test).
  * @param {Integer} Sc The scan code (0x11C for the numpad Enter).
  * @param {Boolean} Down
- * @param {Map} Mods "shift", "ctrl", "alt", "meta"; read physically when omitted.
+ * @param {Map} Mods "shift", "ctrl", "alt", "meta"; read from the KeyState
+ *   adapter when omitted.
  * @returns {String} The mode that governed the event.
  */
 GameChatMode_OnKey(Sc, Down, Mods := 0) {
@@ -262,16 +269,18 @@ GameChatMode_OnKey(Sc, Down, Mods := 0) {
 	Result := GameChat_Key(Machine, _GCM_CodeOf(Sc), Down, Mods)
 	if Result["changed"]
 		_GCM_Apply()
+	else if !Down && _GCM["indicator"]
+		_GCM_KeepIndicator()
 	return Result["mode"]
 }
 
 ; What else the hand holds, physically. Right Alt counts as Alt: in game mode
 ; the window types QWERTY, where it is no AltGr.
 _GCM_HeldMods() {
-	return Map("shift", GetKeyState("Shift", "P") ? true : false,
-		"ctrl", (GetKeyState("LCtrl", "P") || GetKeyState("RCtrl", "P")) && !GetKeyState("SC138", "P") ? true : false,
-		"alt", GetKeyState("LAlt", "P") ? true : false,
-		"meta", GetKeyState("LWin", "P") || GetKeyState("RWin", "P") ? true : false)
+	return Map("shift", KS_IsDown("Shift") ? true : false,
+		"ctrl", (KS_IsDown("LCtrl") || KS_IsDown("RCtrl")) && !KS_IsDown("SC138") ? true : false,
+		"alt", KS_IsDown("LAlt") ? true : false,
+		"meta", KS_IsDown("LWin") || KS_IsDown("RWin") ? true : false)
 }
 
 ; The HookDispatcher's single visible InputHook sees every key, hotkeys
@@ -319,16 +328,11 @@ GameChatMode_TryResyncChord(Sc) {
 _GCM_ResyncCriterion(Sc, *) {
 	global _GCM
 	return IsObject(_GCM) && _GCM["machine"]["state"] != GameKeysName.ChatState.NONE
-		&& GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && GetKeyState("SC138", "P")
+		&& GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && KS_IsDown("SC138")
 }
 
 _GCM_RegisterResync(Sc) {
-	try {
-		HotIf(_GCM_ResyncCriterion.Bind(Sc))
-		Hotkey("SC138 & " . Sc, (*) => GameChatMode_Resync(), "I2")
-	} finally {
-		HotIf()
-	}
+	GameChatPorts_BindAltGrChord(Sc, _GCM_ResyncCriterion.Bind(Sc), (*) => GameChatMode_Resync())
 }
 
 
@@ -349,8 +353,8 @@ _GCM_RegisterResync(Sc) {
 GameChatMode_IsQwerty(Hkl) {
 	if !Hkl
 		return false
-	Vk(Sc) => DllCall("MapVirtualKeyExW", "UInt", Sc, "UInt", 1, "Ptr", Hkl, "UInt")
-	return Vk(0x10) == 0x51 && Vk(0x11) == 0x57 && Vk(0x15) == 0x59
+	return GameChatPorts_ScanToVk(Hkl, 0x10) == 0x51 && GameChatPorts_ScanToVk(Hkl, 0x11) == 0x57
+		&& GameChatPorts_ScanToVk(Hkl, 0x15) == 0x59
 }
 
 ; The layout the window should type with now, "" for the user's own.
@@ -416,26 +420,25 @@ _GCM_Apply() {
 	}
 }
 
-; A small click-through label at the top of the primary screen.
+; Shows the chat indicator again after a hotstring preview took the shared
+; tooltip surface: the indicator stays for the whole chat.
+_GCM_KeepIndicator() {
+	global _GCM
+	try _GCM["ports"]["indicator"].Call(true)
+	catch as Err
+		LoggerError("GameChat", "The chat indicator could not be shown again: {1}.", Err.Message)
+}
+
+; The chat indicator on the shared typing tooltip, which owns its look and never
+; takes the focus. Shown while the surface is free, so a hotstring preview
+; keeps its place; no auto-hide, as it lasts the chat.
 _GCM_ShowIndicator(Visible) {
-	static Window := 0
 	if !Visible {
-		if IsObject(Window)
-			Window.Hide()
+		TooltipHide("GameChat")
 		return
 	}
-	if !IsObject(Window) {
-		; WS_EX_NOACTIVATE | WS_EX_TRANSPARENT: never takes the focus nor a click.
-		Window := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x08000020")
-		Window.BackColor := "202020"
-		Window.MarginX := 10, Window.MarginY := 4
-		Window.SetFont("s10 cFFFFFF", "Segoe UI")
-		Window.AddText("vLabel", t("menu.layout.game_chat_indicator"))
-	}
-	MonitorGetWorkArea(MonitorGetPrimary(), &Left, &Top, &Right)
-	Window.Show("NoActivate AutoSize Hide")
-	Window.GetPos(, , &Width)
-	Window.Show(Format("NoActivate x{1} y{2}", Left + (Right - Left - Width) // 2, Top + 8))
+	if !TooltipIsVisible()
+		TooltipShow(t("menu.layout.game_chat_indicator"), 0, false)
 }
 
 /** Forgets the controller (test seam). */
