@@ -42,6 +42,12 @@ function New-OllamaExtractedFile($Wal,$Stage,$Relative) {
  if($Relative -eq 'ollama-windows-amd64.zip') {$script:archiveStream=$stream}
  return @{stream=$stream;identity='11111111:0000000000000003'}
 }
+# The progress watcher's own test runs it on a real file; here it records only.
+function Start-OllamaArchiveProgress($Path,$Total,$IntervalMs,$Writer) {
+ if($Path -notmatch '\\curl\.[0-9a-f]{32}\\artifact\.bin$' -or $Total -ne 3 -or $IntervalMs -ne 250 -or $Writer -isnot [IO.TextWriter]){throw 'The watcher must measure the transport capture against the pin.'}
+ $script:events.Add('progress-start');return @{watcher=$true}
+}
+function Stop-OllamaArchiveProgress($Watcher) {if(-not $Watcher.watcher){throw 'The started watcher must be stopped.'};$script:events.Add('progress-stop')}
 function Resolve-ErgoptiNativeNetworkRoutes($Url,$Budget,$ReadConfig,$ReadEnvironment,$Policy,$Defaults) {
  $script:routeCalls++
  if($Policy -cne 'policy' -or $Defaults -cne 'defaults') {throw 'Canonical policy routing changed.'}
@@ -56,6 +62,7 @@ function Invoke-ErgoptiUpdaterArtifactDownload($Uri,$Path,$Connect,$State,$Resol
  $owned=&$Factory $Path $Size
  if($null -eq $owned -or -not (&$owned.is_current $owned)){throw 'Recorded output authority refused.'}
  if($script:events[-1] -cne 'file-owned:ollama-windows-amd64.zip'){throw 'Durable exact file ownership must precede payload bytes.'}
+ if(-not $script:events.Contains('progress-start') -or $script:events.Contains('progress-stop')){throw 'The watcher must run during the transfer.'}
  $script:events.Add('payload-write')
  $bytes=[Text.Encoding]::ASCII.GetBytes('abc');$owned.stream.Write($bytes,0,$bytes.Length);$owned.stream.Flush($true);$owned.stream.Dispose()
  return 3
@@ -79,13 +86,13 @@ foreach($caseMode in @('owned','replaced','digest-mismatch','transport-refused',
  $source=@{stream=$sourceStream;url='https://example.invalid/official';version='0.24.0';asset='windows-amd64';catalogue_sha256=('5'*64);pin=@{filename='ollama-windows-amd64.zip';bytes=3;sha256='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'}}
  if($caseMode -eq 'digest-mismatch'){$source.pin.sha256='0'*64}
  $result=$null;$failure=$null
- try{$result=Invoke-OllamaManagedArchiveDownload @{path='D:\owned';identity='root'} $source ('1'*32) 200 1000 11 'policy' 'defaults'} catch{$failure=$_.Exception} finally{$sourceStream.Dispose()}
+ try{$result=Invoke-OllamaManagedArchiveDownload @{path='D:\owned';identity='root'} $source ('1'*32) 200 1000 11 'policy' 'defaults' 250} catch{$failure=$_.Exception} finally{$sourceStream.Dispose()}
  $ok=if($caseMode -eq 'owned') {$null -eq $failure -and $result.ok -and $result.archive_identity -ceq '11111111:0000000000000003' -and $script:closeCalls -eq 2} else {$null -ne $failure -and $null -eq $result -and $failure.Data.Contains('ollama_creation_receipt')}
  if($caseMode -eq 'transport-refused'){$ok=$ok -and $failure.Message -ceq 'recorded_transport_refused' -and -not $script:events.Contains('payload-write')}
  if($caseMode -in @('replaced','digest-mismatch')){$ok=$ok -and $failure.Message -ceq 'The complete acquired archive differs from its original identity or pin.'}
  if($caseMode -eq 'close-refused'){$ok=$ok -and $failure.Message -ceq 'Archive capture retains exact directory close debt.'}
  if($caseMode -in @('late-hash','late-close')){$ok=$ok -and $null -ne $failure -and $failure.Message -ceq 'recorded_deadline_expired' -and $script:closeCalls -eq 2 -and $script:clockRefusalAt -eq $(if($caseMode -eq 'late-hash'){0}else{2})}
- $ok=$ok -and $script:routeCalls -eq 1
+ $ok=$ok -and $script:routeCalls -eq 1 -and $script:events.Contains('progress-stop') -and $script:events.IndexOf('progress-stop') -gt $script:events.IndexOf('progress-start')
  if($ok){$passed++;Write-Output ('PASS '+$caseMode)} else {$failed++;Write-Output ('FAIL '+$caseMode+' reason='+$(if($null -ne $failure){$failure.Message}else{'unexpected success'}))}
 }
 Write-Output ('RESULT passed='+$passed+' failed='+$failed+' native=0 network=0 filesystem=0')

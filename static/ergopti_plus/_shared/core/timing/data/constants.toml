@@ -173,6 +173,11 @@ poll_interval_ms = 50
 # capture tail). macOS and Linux read the pull's streamed progress instead.
 pull_progress_poll_ms = 1000
 
+# How often the managed Ollama runtime download measures its archive and the
+# install window reads it. AHK: ai/engine/ollama/managed_bootstrap.ahk passes it
+# to ollama_download_archive.ps1 and polls the helper's transfer lines with it.
+install_progress_poll_ms = 500
+
 # Ceiling of one managed Ollama model pull, from its dispatch, apart from the
 # install's dependency_bootstrap_timeout_ms: a multi-gigabyte model on a slow
 # line outlasts that budget, and Ollama keeps its finished blobs anyway.

@@ -18,14 +18,65 @@ function New-OllamaOwnedCurlCapture($Wal, [string]$Stage, $Directories) {
 	return $path
 }
 
+# The native transfer writes the archive into its capture file and returns only
+# once the body is complete, so the install window had a step text and no bar.
+# A watcher runspace reads the capture's length meanwhile and prints one transfer
+# line at each new whole percentage: at most 101 short lines, far below the task's
+# output ceiling, and never the last line, which stays the receipt. The length
+# only grows (a failover or a redirect restarts at zero bytes), and the printed
+# percentage never goes back.
+function Start-OllamaArchiveProgress([string]$Path, [int64]$Total, [int]$IntervalMs, [IO.TextWriter]$Writer) {
+	if ($Path -cnotmatch '^[A-Za-z]:\\' -or $Total -le 0 -or $IntervalMs -le 0 -or $null -eq $Writer) {
+		throw 'Archive progress requires its capture, pinned size and interval.'
+	}
+	$stop = [Threading.ManualResetEvent]::new($false)
+	$shell = [PowerShell]::Create()
+	try {
+		$null = $shell.AddScript({
+			param($Path, $Total, $IntervalMs, $Stop, $Writer)
+			Set-StrictMode -Version Latest
+			$ErrorActionPreference = 'Stop'
+			$told = -1
+			while ($true) {
+				# PowerShell reads a failed property as $null: a missing capture would
+				# print an empty size instead of stopping.
+				$capture = [IO.FileInfo]::new($Path)
+				if (-not $capture.Exists) { throw 'The archive capture is missing.' }
+				$bytes = [int64]$capture.Length
+				$percent = [int][Math]::Min(100, [Math]::Floor($bytes * 100 / $Total))
+				if ($percent -gt $told) {
+					$told = $percent
+					$Writer.WriteLine('{"phase":"transfer","bytes":' + $bytes + ',"total":' + $Total + '}')
+					$Writer.Flush()
+				}
+				if ($Stop.WaitOne($IntervalMs)) { return }
+			}
+		}).AddArgument($Path).AddArgument($Total).AddArgument($IntervalMs).AddArgument($stop).AddArgument($Writer)
+		return @{ shell = $shell; stop = $stop; handle = $shell.BeginInvoke() }
+	} catch { $shell.Dispose(); $stop.Dispose(); throw }
+}
+
+# The bar is a display: a failed watcher is reported, never the download's failure.
+function Stop-OllamaArchiveProgress($Watcher) {
+	if ($null -eq $Watcher) { return }
+	try {
+		$null = $Watcher.stop.Set()
+		$Watcher.shell.EndInvoke($Watcher.handle)
+		if ($Watcher.shell.HadErrors) {
+			[Console]::Error.WriteLine('Archive progress watcher stopped: ' + $Watcher.shell.Streams.Error[0].Exception.Message)
+		}
+	} catch { [Console]::Error.WriteLine('Archive progress watcher stopped: ' + $_.Exception.Message) }
+	finally { $Watcher.shell.Dispose(); $Watcher.stop.Dispose() }
+}
+
 function Invoke-OllamaManagedArchiveDownload {
 	param($Root, $Source, [string]$Ticket, [int]$ConnectTimeoutMs,
 		[int]$DeadlineMs, [int64]$StartedTick, [string]$PolicyPath,
-		[string]$DefaultsPath, [scriptblock]$ReadConfig = $null,
+		[string]$DefaultsPath, [int]$ProgressIntervalMs, [scriptblock]$ReadConfig = $null,
 		[scriptblock]$ReadEnvironment = $null)
 	if ($Ticket -cnotmatch '^[0-9a-f]{32}\z' -or $Source.stream -isnot [IO.Stream] -or
 		-not $Source.stream.CanRead -or $ConnectTimeoutMs -le 0 -or
-		$DeadlineMs -le 0 -or $StartedTick -le 0) { throw 'Managed archive acquisition requires its original source and clock.' }
+		$DeadlineMs -le 0 -or $StartedTick -le 0 -or $ProgressIntervalMs -le 0) { throw 'Managed archive acquisition requires its original source and clock.' }
 	$state = @{ Stage = 'file_create'; Reason = 'download'; Receipt = @{};
 		CleanupDebt = @(); NativeCleanupDebt = $false; PacFallbackStage = '' }
 	$null = Get-ErgoptiUpdaterRemainingMilliseconds $StartedTick $DeadlineMs $state
@@ -72,7 +123,10 @@ function Invoke-OllamaManagedArchiveDownload {
 			param($DestinationUrl, $RemainingMs)
 			return Resolve-ErgoptiNativeNetworkRoutes $DestinationUrl $RemainingMs $ReadConfig $ReadEnvironment $PolicyPath $DefaultsPath
 		}
-		$bytes = Invoke-ErgoptiUpdaterArtifactDownload ([Uri]$Source.url) $destination $ConnectTimeoutMs $state $resolver $DeadlineMs $StartedTick $Source.pin.bytes $PolicyPath $DefaultsPath $ReadEnvironment $factory
+		$progress = Start-OllamaArchiveProgress ([IO.Path]::Combine($state.OwnedCaptureDirectory, 'artifact.bin')) $Source.pin.bytes $ProgressIntervalMs ([Console]::Out)
+		try {
+			$bytes = Invoke-ErgoptiUpdaterArtifactDownload ([Uri]$Source.url) $destination $ConnectTimeoutMs $state $resolver $DeadlineMs $StartedTick $Source.pin.bytes $PolicyPath $DefaultsPath $ReadEnvironment $factory
+		} finally { Stop-OllamaArchiveProgress $progress }
 		# The native copy owner has closed its output. Reacquire the exact file,
 		# reject a replaced object, and consume all bytes under the read lease.
 		$read = Open-OllamaReadFile $destination

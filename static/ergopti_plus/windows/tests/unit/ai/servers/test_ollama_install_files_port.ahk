@@ -313,6 +313,8 @@ _OIFP_QuiescenceThrow() {
 Test("Ollama file port: download preserves captured original argv and owner", _OIFP_Download)
 Test("Ollama file port: download rejects incomplete foreign and untyped requests before construction", _OIFP_DownloadRefusal)
 Test("Ollama file port: old actions do not acquire a download prerequisite", _OIFP_OldArguments)
+Test("install-progress-tail: the file port reads only its running download's output",
+	_OIFP_DownloadOutputTail)
 
 class _OIFP_DownloadFixture extends _OIFP_Fixture {
 	__New() {
@@ -338,7 +340,8 @@ class _OIFP_DownloadFixture extends _OIFP_Fixture {
 			"VendorDirectory", "C:\owned\vendor", "VendorSha256", StrReplace(Format("{:064}", 0), "0", "e"),
 			"ProxyPolicyPath", "C:\owned\proxy.json", "ProxyPolicySha256", StrReplace(Format("{:064}", 0), "0", "f"),
 			"UpdaterDefaultsPath", "C:\owned\defaults.json", "UpdaterDefaultsSha256", StrReplace(Format("{:064}", 0), "0", "1"),
-			"ConnectTimeoutMs", 2000, "DeadlineMs", 30000, "StartedTick", 987654321)
+			"ConnectTimeoutMs", 2000, "DeadlineMs", 30000, "StartedTick", 987654321,
+			"ProgressIntervalMs", 500)
 	}
 }
 
@@ -375,6 +378,7 @@ _OIFP_DownloadRefusal() {
 	}
 	for Pair in [["Foreign", "C:\owned\unexpected"], ["StartedTick", 0], ["StartedTick", "987654321"],
 		["DeadlineMs", -1], ["ConnectTimeoutMs", 2147483648], ["AssetId", "linux-amd64"],
+		["ProgressIntervalMs", 0], ["ProgressIntervalMs", "500"],
 		["TicketId", "b`n"], ["VendorSha256", "bad"], ["CataloguePath", "relative.json"],
 		["ReleaseHost", ""], ["ReleaseHost", "https://" . Identifiers.Hosts.GITHUB],
 		["ReleaseHost", Identifiers.Hosts.GITHUB . "/ollama"], ["ReleaseHost", "localhost"]] {
@@ -388,6 +392,27 @@ _OIFP_DownloadRefusal() {
 	F.Port.Options.Delete("download_helper")
 	Assert(!F.Port.Run("download", F.Request(), F.Authority, ObjBindMethod(F, "Result")), "Missing helper is not silently substituted.")
 	AssertEqual(F.ConstructorCalls, 0, "Missing helper cannot construct work.")
+}
+
+; The install window's bar reads the running download's transfer lines; a
+; finished, cancelled or other helper must stop that poll, not feed it.
+_OIFP_DownloadOutputTail() {
+	F := _OIFP_DownloadFixture()
+	Request := F.Request()
+	AssertEqual(F.Port.OutputTail("download", Request["TicketId"], 64), false, "no helper, no tail")
+	Assert(F.Port.Run("download", Request, F.Authority, ObjBindMethod(F, "Result")), "Captured download dispatch accepted.")
+	Reads := []
+	F.Task.outputTail := (Self, MaxBytes) => (Reads.Push(MaxBytes), '{"phase":"transfer","bytes":1,"total":2}')
+	AssertEqual(F.Port.OutputTail("download", Request["TicketId"], 64), '{"phase":"transfer","bytes":1,"total":2}',
+		"the running download's tail is read")
+	AssertEqual(Reads.Length, 1, "the tail is read once")
+	AssertEqual(Reads[1], 64, "the caller's bound reaches the task")
+	AssertEqual(F.Port.OutputTail("prepare", Request["TicketId"], 64), false, "another action reads nothing")
+	AssertEqual(F.Port.OutputTail("download", StrReplace(Request["TicketId"], "b", "c"), 64), false,
+		"another ticket reads nothing")
+	F.Done.Call(0, "", "")
+	AssertEqual(F.Port.OutputTail("download", Request["TicketId"], 64), false, "a settled download reads nothing")
+	AssertEqual(Reads.Length, 1, "a settled task is never read")
 }
 
 _OIFP_OldArguments() {

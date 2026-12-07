@@ -304,6 +304,12 @@ try {
 			''
 		],
 		[
+			'test_ollama_archive_progress.ps1',
+			['-Library', path.join(ollamaModuleRoot, 'ollama/ollama_managed_acquisition.ps1')],
+			3,
+			''
+		],
+		[
 			'test_ollama_acquisition_source.ps1',
 			[
 				'-Source',

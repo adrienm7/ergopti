@@ -364,6 +364,60 @@ _LBMD_Count(Haystack, Needle) {
 Test("bootstrap-pull-progress: the first-use pull fills the bootstrap window's bar",
 	_LBMD_BootstrapPullPercent)
 
+; The runtime archive download showed its step text and no bar: the native
+; transfer printed nothing until its receipt. Its helper now prints transfer
+; lines, which the install window's bar follows without ever going back.
+_LBMD_ArchivePercentParse() {
+	Line := (Bytes) => '{"phase":"transfer","bytes":' . Bytes . ',"total":1000}`n'
+	AssertEqual("", LLM_OllamaArchivePercent(""), "no output, no percentage")
+	AssertEqual("", LLM_OllamaArchivePercent('{"ticket":"ab","creation_wal_identity":"x"}`n'),
+		"the creation receipt holds no percentage")
+	AssertEqual(45, LLM_OllamaArchivePercent(Line(10) . Line(456)), "the last transfer line counts")
+	AssertEqual(45, LLM_OllamaArchivePercent(Line(456) . '{"phase":"transfer","bytes":9'),
+		"a line still being written is not read")
+	AssertEqual(99, LLM_OllamaArchivePercent(Line(1000)), "only the verified receipt fills the bar")
+}
+Test("install-archive-progress: the runtime download's percentage is its last transfer line",
+	_LBMD_ArchivePercentParse)
+
+class _LBMD_ArchiveFilesProbe {
+	__New(Frames) {
+		this.Frames := Frames
+		this.Running := true
+	}
+
+	OutputTail(Action, TicketId, MaxBytes) {
+		AssertEqual("download", Action, "the poll reads the download helper")
+		AssertEqual("t1", TicketId, "the poll reads its own ticket")
+		return this.Running && this.Frames.Length ? this.Frames.RemoveAt(1) : false
+	}
+}
+
+_LBMD_ArchivePollPercent() {
+	Line := (Bytes) => '{"phase":"transfer","bytes":' . Bytes . ',"total":200}`n'
+	; A redirect's body then the archive restarted at zero: the bar never goes back.
+	Files := _LBMD_ArchiveFilesProbe(["", Line(0), Line(24), Line(2), Line(24) . Line(90), Line(150)])
+	Probe := _LBMD_BootstrapPullProbe()
+	Probe.Files := Files
+	Told := -1
+	loop 6 {
+		AssertTrue(Probe._PollArchivePercent("t1", Told), "the running download keeps polling")
+		Told := Probe.Shown.Length > 0 ? Probe.Shown[Probe.Shown.Length] : -1
+	}
+	AssertEqual("0,12,45,75", _LBMD_Join(Probe.Shown), "the bar takes each higher percentage once")
+	Files.Running := false
+	AssertFalse(Probe._PollArchivePercent("t1", Told), "a settled download stops polling")
+	; The download's start arms the poll and its verified receipt fills the bar.
+	Source := _DriverSourceNoComments()
+	AssertEqual(1, _LBMD_Count(Source, 'this._PollArchivePercent(Request["TicketId"], -1)'),
+		"the download start arms the poll")
+	AssertEqual(1, _LBMD_Count(Source, "this._ShowPullPercent(100)"), "the verified archive fills the bar")
+	AssertEqual(1, _LBMD_Count(Source, '"ProgressIntervalMs", TimingsGet("llm", "install_progress_poll_ms")'),
+		"the helper measures the archive at the shared interval")
+}
+Test("install-archive-progress: the runtime download fills the install window's bar",
+	_LBMD_ArchivePollPercent)
+
 _LBMD_Join(Items) {
 	Text := ""
 	for Item in Items

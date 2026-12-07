@@ -36,8 +36,9 @@ function Open-OllamaCapturedVendor($Path,$Hash) {
 }
 function Open-OllamaManagedRoot($Path,$Create){$script:rootCalls++;Require ($Create -and $Path -ceq 'C:\owned\root') 'Original root survives actual dot-sourced CLI defaults.';return @{path=$Path;identity='11111111:0000000000000001'}}
 function Open-OllamaReleaseSource($Path,$Hash,$Asset){$script:releaseCalls++;Require ($Path -ceq 'C:\owned\release.json' -and $Hash -ceq ('a'*64) -and $Asset -ceq 'windows-amd64') 'Original release admission survives real helper parameters.';return @{stream=[IO.MemoryStream]::new();version='0.24.0';pin=@{filename='ollama-windows-amd64.zip'}}}
-function Invoke-OllamaManagedArchiveDownload($Root,$Release,$Ticket,$Connect,$Deadline,$Start,$Policy,$Defaults) {
+function Invoke-OllamaManagedArchiveDownload($Root,$Release,$Ticket,$Connect,$Deadline,$Start,$Policy,$Defaults,$ProgressMs) {
 	$script:downloadCalls++
+	Require ($ProgressMs -eq 500) 'The captured progress interval reaches the acquisition owner.'
 	Require ($Release.url -ceq ('https://'+$sharedHost+'/ollama/ollama/releases/download/v0.24.0/ollama-windows-amd64.zip')) 'The download URL is built from the shared identifiers host.'
 	Require ($Start -eq 987654321 -and $Deadline -eq 30000 -and $Connect -eq 2000) 'Captured original clock must reach the existing acquisition owner unchanged.'
 	if($script:mode -eq 'download-refused'){$ex=[InvalidOperationException]::new('transport-refused');$ex.Data['ollama_creation_receipt']=@{creation_wal_identity='11111111:0000000000000008';creation_wal_sha256=('4'*64)};throw $ex}
@@ -48,7 +49,7 @@ function Get-ErgoptiUpdaterRemainingMilliseconds($Start,$Budget) {Require ($Star
 $Action='download';$ManagedRoot='C:\owned\root';$CataloguePath='C:\owned\release.json';$CatalogueSha256='a'*64;$AssetId='windows-amd64';$ReleaseHost=$sharedHost;$TicketId='b'*32
 $ManagedHelperPath='C:\owned\files.ps1';$ManagedHelperSha256='c'*64;$AcquisitionHelperPath='C:\owned\acquisition.ps1';$AcquisitionHelperSha256='d'*64
 $VendorDirectory='C:\owned\vendor';$VendorSha256='e'*64;$ProxyPolicyPath='C:\owned\policy.json';$ProxyPolicySha256='f'*64;$UpdaterDefaultsPath='C:\owned\defaults.json';$UpdaterDefaultsSha256='1'*64
-$ConnectTimeoutMs=2000;$DeadlineMs=30000;$StartedTick=[int64]987654321
+$ConnectTimeoutMs=2000;$DeadlineMs=30000;$StartedTick=[int64]987654321;$ProgressIntervalMs=500
 $passed=0;$failed=0
 foreach($script:mode in @('success','source-refused','download-refused','root-close-refused','invalid-clock','late-final-close','missing-host','url-as-host')) {
 	try {
