@@ -281,7 +281,11 @@ local function assert_guards(source, helper_source, native_source, programmable_
 	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot » share one
 	-- publisher in hotstrings/ui/menu/language_rows that restores the previous
 	-- value on a refused save: one call more.
-	helpers.assert_eq(calls, 59 + 3 - 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 - 2 + 1,
+	-- The tray's section reordering left (2026-12-07), taking its publisher
+	-- with it: one call less. The « Dictionnaire » rows (switches, languages,
+	-- disabled applications) share one publisher in dictionary/menu_rows that
+	-- restores the previous value on a refused save: one call more.
+	helpers.assert_eq(calls, 59 + 3 - 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 - 2 + 1 - 1 + 1,
 		"the reviewed post-retirement census must enumerate every remaining save call")
 	helpers.assert_eq(guarded, calls,
 		"every menu preference writer must stop success-only effects on false, nil, or throw; unguarded: "
