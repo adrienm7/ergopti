@@ -329,27 +329,41 @@ Whatever MTPLX shows, switch the candidates to the cheapest measured
 one-call strategy (item 3): it targets the largest share of the time to the
 last candidate. Limit triggers to word boundaries (item 1).
 
-## 8. In-app benchmark button (not built yet)
+## 8. In-app benchmark button
 
-The maintainer asked for one click in the app's test section. It would:
+Built on 2026-12-07 for macOS: Debug > Tests > « Benchmark the AI runtimes »
+(`menu.debug.ai_runtime_benchmark`, `macos/ai/ui/benchmark.lua`). One click
+lists the pairs of `_shared/ai/data/benchmark.json` with what this Mac says
+about each (✓, or the reason: runtime or model not installed, not enough
+memory, not Apple silicon), asks before it starts, then for each runnable
+pair:
 
-1. start each runtime and model pair, after checking RAM and disk;
-2. run the sweeps;
-3. stop each server;
-4. write the report to the logs folder and show a summary.
+1. checks RAM (the catalogue's `ram_gb` against `admission.ram_share` of the
+   memory) and the free disk of the logs folder;
+2. starts it through the runtime entry point
+   (`macos/ai/engine/runtimes/runtime_control.lua`: MTPLX and MLX servers on a
+   free port of 3470-3479, the owned Ollama loading the tag), and waits until
+   it answers;
+3. runs the sweep of `suite.cjs` ported to Lua
+   (`_shared/ai/engine/benchmark/core.lua`): the app's own request (basic
+   profile, `prompt_builder_core.lua`, `policy/temperature.lua`, the line
+   stops, thinking off) for 1, 3, 5 and 10 words, `single` and the app's
+   `sequential` variants, each after a 1-token primer on the previous words;
+4. stops the server it started (by its own task, never by name).
 
-It is not built here, for two reasons:
+The workload sentences live in `_shared/ai/data/benchmark.json`, which
+`bench.cjs` reads as well.
 
-- It depends on the entry point that `feat/mtplx-backend` will expose
-  (start a runtime/model pair, wait until ready, stop it). That entry point
-  is not on `origin/dev` yet, and duplicating runtime management is
-  forbidden.
-- The app has no Node runtime on the user's machine. Hammerspoon runs Lua,
-  and the app manages a Python. The benchmark core (request builder, the
-  five strategies, the phases, the report) must be ported to Lua or to that
-  managed Python before a menu row can run it.
+The progress shows in the banner; a click on the row while it runs offers to
+stop it after the request in flight. The report goes to
+`<logs folder>/ai-benchmark/<local time>/report.md` and `report.json`, and the
+end dialog has « Open report ». Nothing is downloaded: a missing model is
+skipped with its reason.
 
-`suite.cjs` already has the shape the button needs: an admission check per
-pair, start, ready, run, stop, a progress hook, a cancel hook, and a report
-folder. It is the reference for that port. The suite's `runtimes.json` plan
-and the `models.json` sizes are the data the button should read.
+Not ported (developer tool only): the `cache` and `replay` phases, the
+`parallel`, `n` and `branch` strategies, TTFT (the in-app requests are not
+streamed, so the first-candidate time is its end-to-end latency) and the
+`--metrics-url` acceptance counters. Windows and Linux grey the row
+(`platform_reason.ai_benchmark_runs_on_macos`): their drivers have no runtime
+entry point for their Ollama yet; `tools/bench/ai-keystroke/suite.cjs`
+measures it from a checkout.

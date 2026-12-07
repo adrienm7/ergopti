@@ -64,7 +64,8 @@ function defaultOptions(app) {
 		extraBody: { chat_template_kwargs: { enable_thinking: false } },
 		metricsUrl: null,
 		timeoutMs: 60000,
-		sentencesFile: path.join(__dirname, 'sentences.json'),
+		// One workload for this tool and the in-app benchmark (Debug > Tests)
+		sentencesFile: path.join(ROOT, 'static/ergopti_plus/_shared/ai/data/benchmark.json'),
 		out: null,
 		keepSamples: true,
 		mock: null

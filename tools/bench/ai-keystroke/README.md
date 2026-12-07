@@ -20,6 +20,11 @@ verdict on MTP (MTPLX) are in
 
 Node 22 or later is the only requirement. There are no npm dependencies.
 
+The app runs the same sweep in-app on macOS (Debug > Tests > « Benchmark the
+AI runtimes »), through the runtime entry point
+`macos/ai/engine/runtimes/runtime_control.lua`; both read their typing
+workload from `static/ergopti_plus/_shared/ai/data/benchmark.json`.
+
 ## What it measures
 
 The request is built from the shared sources the drivers read
