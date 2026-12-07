@@ -150,6 +150,25 @@ function M.ref_for(settings, platform, app)
 	return nil
 end
 
+--- Saves or removes a game's chat reference through a driver's publisher:
+--- the one rule both Lua drivers' preferences apply.
+--- @param settings table M.resolve's result.
+--- @param platform string
+--- @param app string The game's identity.
+--- @param ref table|nil Its reference; nil stops detecting its chat.
+--- @param publish function values -> boolean, the driver's preference write.
+--- @param logger table The driver's logger.
+--- @param log string The caller's log tag.
+--- @return boolean committed
+function M.set_reference(settings, platform, app, ref, publish, logger, log)
+	local ok, values = pcall(M.write_values, settings, platform, app, ref)
+	if not ok then
+		logger.error(log, "Refused chat reference for %s: %s.", tostring(app), tostring(values))
+		return false
+	end
+	return publish(values)
+end
+
 --- The game table after a game's reference is set or removed.
 --- @param settings table M.resolve's result.
 --- @param platform string

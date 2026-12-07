@@ -147,12 +147,7 @@ end
 --- @param ref table|nil The reference; nil removes it.
 --- @return boolean committed
 function M.set_game_chat_vision(app, ref)
-	local called, values = pcall(GameChatVision.write_values, M.game_chat_vision(), "linux", app, ref)
-	if not called then
-		Logger.error(LOG, "Refused chat reference for %s: %s.", tostring(app), tostring(values))
-		return false
-	end
-	return publish(values)
+	return GameChatVision.set_reference(M.game_chat_vision(), "linux", app, ref, publish, Logger, LOG)
 end
 
 return M

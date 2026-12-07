@@ -177,12 +177,8 @@ end
 --- @param ref table|nil Its reference; nil to stop detecting its chat.
 --- @return boolean committed
 function M.set_game_chat_vision(state, save_prefs, app, ref)
-	local ok, values = pcall(GameChatVision.write_values, M.game_chat_vision(state), "macos", app, ref)
-	if not ok then
-		Logger.error(LOG, "Refused chat reference for %s: %s.", tostring(app), tostring(values))
-		return false
-	end
-	return publish(state, save_prefs, values)
+	return GameChatVision.set_reference(M.game_chat_vision(state), "macos", app, ref,
+		function(values) return publish(state, save_prefs, values) end, Logger, LOG)
 end
 
 return M
