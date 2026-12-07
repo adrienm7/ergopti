@@ -160,6 +160,8 @@ local function build_payload(frame, force_unknown)
 					return installed[normalise_name(runtime_name)] == true
 				end, extra_rows = custom, add_model = (blocked == nil and ollama_ok) or nil }),
 			backend_entry("mlx", { available = false, reason_key = "model_browser.reason_mlx_unsupported_os" }),
+			-- MTPLX runs only on macOS 14+ with Apple silicon (mtplx_runtime.json).
+			backend_entry("mtplx", { available = false, reason_key = "model_browser.reason_mtplx_unsupported_os" }),
 			backend_entry("api", { available = blocked == nil, reason_key = blocked,
 				extra_rows = strip(api.rows, runs, "api"), actions = strip(api.tools, runs, "tool") }),
 		},
@@ -175,6 +177,8 @@ local function build_payload(frame, force_unknown)
 			b.install = ollama_install(frame, blocked, ollama_ok)
 		elseif b.id == "mlx" then
 			b.install = { state = "unsupported", reason_key = "model_browser.reason_mlx_unsupported_os" }
+		elseif b.id == "mtplx" then
+			b.install = { state = "unsupported", reason_key = "model_browser.reason_mtplx_unsupported_os" }
 		end
 	end
 	local rows, urls = {}, {}

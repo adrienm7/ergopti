@@ -130,6 +130,19 @@ const CURATED_READS = [
 		why: 'the MLX bootstrap fingerprints and syncs the committed Python project'
 	},
 	{
+		reader: 'ergopti_plus/macos/ai/engine/ensure-mtplx-deps.sh',
+		needles: [
+			'PROJECT_DIR="$SCRIPT_DIR/runtimes/mtplx_python"',
+			'"$PROJECT_DIR/pyproject.toml"',
+			'"$PROJECT_DIR/uv.lock"'
+		],
+		targets: [
+			'ergopti_plus/macos/ai/engine/runtimes/mtplx_python/pyproject.toml',
+			'ergopti_plus/macos/ai/engine/runtimes/mtplx_python/uv.lock'
+		],
+		why: 'the MTPLX bootstrap fingerprints and syncs its own committed Python project'
+	},
+	{
 		reader: 'ergopti_plus/macos/ai/engine/network-retry.sh',
 		needles: ['"$SCRIPT_DIR/managed_bootstrap_http.py"'],
 		targets: ['ergopti_plus/macos/ai/engine/managed_bootstrap_http.py'],

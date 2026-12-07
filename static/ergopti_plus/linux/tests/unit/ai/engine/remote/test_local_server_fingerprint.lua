@@ -56,7 +56,7 @@ helpers.describe("Linux local server catalogue fingerprints (local-server-finger
 			local order, _, published, _, _, _, identities = Catalogue.load({})
 			helpers.assert_true(published, "the production catalogue is admitted")
 			helpers.assert_eq(#order, #read("ai/data/local_servers.json").server_order)
-			helpers.assert_eq(identities.vllm.group, { "omlx", "vllm" })
+			helpers.assert_eq(identities.vllm.group, { "omlx", "vllm", "mtplx" })
 			helpers.assert_eq(identities.tabbyapi.group, { "textgen_webui", "tabbyapi" })
 			helpers.assert_eq(identities.vllm.rule, { model_field = "owned_by", equals = "vllm" })
 			helpers.assert_eq(identities.tabbyapi.rule, { model_field = "owned_by", equals = "tabbyAPI" })

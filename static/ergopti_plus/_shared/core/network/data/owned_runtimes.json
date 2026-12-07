@@ -224,6 +224,21 @@
 		},
 		{
 			"os": "macos",
+			"tool": "MTPLX (`mtplx`) and its Python closure",
+			"programs": ["mtplx"],
+			"used_for": "On-device inference with the model's own multi-token-prediction heads, Apple silicon and macOS 14+ only (`macos/ai/engine/runtimes/mtplx_python/pyproject.toml` and its `uv.lock`, `macos/ai/engine/ensure-mtplx-deps.sh`, `_shared/ai/data/mtplx_runtime.json`)",
+			"today": "Pinned `mtplx==2.13.3`, locked; own `.venv-mtplx` (launcher: `mtplx-venv`), own model folder (`mtplx-models`), a free port of 3470-3479, never the MTPLX app's 8000 or ~/.mtplx/models; installed with the MLX runtime's pinned uv",
+			"current_class": "PIN",
+			"version_needed": "2.13.3",
+			"if_missing": "Backend unavailable",
+			"pin_possible": "Yes, done. Apache-2.0; large model downloads; Apple silicon and macOS 14+ only",
+			"decision": "PIN",
+			"decision_text": "PIN (done)",
+			"alternative": null,
+			"status": "done"
+		},
+		{
+			"os": "macos",
 			"tool": "App Cloner's Python (formerly `/usr/bin/python3`)",
 			"programs": ["python3"],
 			"used_for": "App Cloner helpers and the launchers it writes (`macos/apps/App Cloner.app/Contents/Resources/clone_app.sh`, `ShortcutBuilder.applescript`, `Contents/MacOS/AppCloner`)",

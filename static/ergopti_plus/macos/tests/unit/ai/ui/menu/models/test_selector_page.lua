@@ -35,10 +35,31 @@ local function deps(fields)
 	}
 end
 
+--- One MTPLX runtime double: support, venv, packs and server starts.
+local function mtplx_double(fields)
+	fields.starts, fields.stops, fields.pulls = fields.starts or {}, fields.stops or {}, fields.pulls or {}
+	return {
+		support = function()
+			if fields.reason then return false, fields.reason end
+			return true, nil
+		end,
+		runtime_installed = function() return fields.installed == true end,
+		is_installing = function() return fields.installing == true end,
+		model_installed = function(repo) return (fields.packs or {})[repo] == true end,
+		pull = function(repo, _, done) fields.pulls[#fields.pulls + 1] = repo; fields.pull_done = done; return true end,
+		start = function(repo, on_ready) fields.starts[#fields.starts + 1] = { repo = repo, on_ready = on_ready }; return true end,
+		stop = function(session) fields.stops[#fields.stops + 1] = session end,
+	}
+end
+
 --- The probes a case runs with.
 local function probes(opts)
 	return {
 		is_apple_silicon = function() return opts.apple ~= false end,
+		mtplx = function()
+			opts.mtplx = opts.mtplx or {}
+			return mtplx_double(opts.mtplx)
+		end,
 		mlx_deps = function() return deps(opts.mlx or {}) end,
 		ollama_deps = function() return deps(opts.ollama or {}) end,
 		install_runtime = function(backend, on_complete)
@@ -597,5 +618,89 @@ helpers.describe("model selector page owner", function()
 			helpers.assert_eq(Page.caption({ llm_backend = "api", llm_model = "gpt" }, nil, "OpenAI/gpt-4o-mini"),
 				Labels.emoji("api") .. " OpenAI/gpt-4o-mini")
 		end)
+	end)
+end)
+
+-- MTPLX (2026-12-07): one model reads under every runtime that can run it,
+-- and an MTPLX row starts Ergopti's own server before the API backend takes it.
+local MTP_CATALOGUE = { { label = "Alibaba", families = { { label = "Qwen", models = {
+	{ name = "Qwen-A", parameters = { total = "4B" },
+		hardware_requirements = { ollama = { download_gb = 2.5, ram_gb = 3 }, mlx = { download_gb = 2.2, ram_gb = 2.8 },
+			mtplx = { download_gb = 2.3, ram_gb = 3.7 } },
+		urls = { ollama = "https://ollama.com/library/qwen-a:4b", mlx = "https://huggingface.co/mlx/Qwen-A",
+			mtplx = "https://huggingface.co/Youssofal/Qwen-A-MTPLX-Optimized-Speed" } },
+	{ name = "Qwen-B", parameters = { total = "8B" },
+		urls = { ollama = "https://ollama.com/library/qwen-b:8b" } },
+} } } } }
+local MTP_REPO = "Youssofal/Qwen-A-MTPLX-Optimized-Speed"
+
+helpers.describe("model selector page — MTPLX runtime", function()
+	helpers.it("lists a model under each runtime that has a build for it, MTPLX by its pack", function()
+		with_page({ catalogue = MTP_CATALOGUE, mtplx = { installed = true, packs = { [MTP_REPO] = true } } },
+			function(Page, ctx, _, collected, p)
+				local payload = Page.build_payload(ctx, p, collected)
+				local row = row_of(payload, "mtplx", "Qwen-A")
+				helpers.assert_true(row ~= nil, "Qwen-A has an MTPLX row")
+				helpers.assert_eq(row.runtime_name, MTP_REPO)
+				helpers.assert_eq(row.ram_gb, 3.7, "the MTPLX row shows the pack's own requirements")
+				helpers.assert_eq(row.installed, true)
+				helpers.assert_eq(row.deletable, false)
+				helpers.assert_true(row_of(payload, "mlx", "Qwen-A") ~= nil and row_of(payload, "ollama", "Qwen-A") ~= nil)
+				helpers.assert_nil(row_of(payload, "mtplx", "Qwen-B"), "no MTPLX row without an MTP pack")
+				helpers.assert_eq(backend_of(payload, "mtplx").available, true)
+				helpers.assert_nil(backend_of(payload, "mtplx").add_model, "MTPLX takes no custom model")
+			end)
+	end)
+
+	helpers.it("greys MTPLX with its reason and gates its install on MLX", function()
+		with_page({ mtplx = { reason = "model_browser.reason_mtplx_intel" } }, function(Page, ctx, _, collected, p)
+			local b = backend_of(Page.build_payload(ctx, p, collected), "mtplx")
+			helpers.assert_eq(b.available, false)
+			helpers.assert_eq(b.reason_key, "model_browser.reason_mtplx_intel")
+			helpers.assert_eq(b.install.state, "unsupported")
+		end)
+		with_page({ mlx = { installed = false } }, function(Page, ctx, _, collected, p)
+			local b = backend_of(Page.build_payload(ctx, p, collected), "mtplx")
+			helpers.assert_eq(b.reason_key, "model_browser.reason_mtplx_missing")
+			helpers.assert_eq(b.install.state, "unsupported")
+			helpers.assert_eq(b.install.reason_key, "model_browser.reason_mtplx_needs_mlx")
+		end)
+		with_page({}, function(Page, ctx, _, collected, p)
+			local b = backend_of(Page.build_payload(ctx, p, collected), "mtplx")
+			helpers.assert_eq(b.install.state, "available", "MLX installed: MTPLX can be installed")
+			helpers.assert_true(Page.handle_action(ctx, { action = "group_action", backend = "mtplx", id = "install" }, p, collected))
+		end)
+	end)
+
+	helpers.it("pulls a missing pack and starts the server of a pulled one, then hands it to the API backend", function()
+		local panel_calls = {}
+		local saved_panel = package.loaded["ai.ui.menu.panels.local_server_panel"]
+		package.loaded["ai.ui.menu.panels.local_server_panel"] = {
+			rescan = function(_, done) panel_calls[#panel_calls + 1] = "rescan"; done(); return true end,
+			select_model = function(_, id, model, on_selected)
+				panel_calls[#panel_calls + 1] = id .. ":" .. model
+				if on_selected then on_selected(true) end
+				return true
+			end,
+		}
+		local opts = { catalogue = MTP_CATALOGUE, mtplx = { installed = true, packs = {} } }
+		with_page(opts, function(Page, ctx, _, collected, p)
+			helpers.assert_eq(Page.handle_action(ctx, { action = "select_model", backend = "mtplx", name = "Qwen-A" }, p, collected), false,
+				"a pack that is not pulled cannot start")
+			helpers.assert_true(Page.handle_action(ctx, { action = "download_model", backend = "mtplx", name = "Qwen-A" }, p, collected))
+			helpers.assert_eq(opts.mtplx.pulls[1], MTP_REPO, "the download pulls the pack")
+			opts.mtplx.pull_done(true)
+			opts.mtplx.packs[MTP_REPO] = true
+			helpers.assert_true(Page.handle_action(ctx, { action = "select_model", backend = "mtplx", name = "Qwen-A" }, p, collected))
+			helpers.assert_eq(opts.mtplx.starts[1].repo, MTP_REPO)
+			helpers.assert_eq(#panel_calls, 0, "nothing is selected before the server answers")
+			opts.mtplx.starts[1].on_ready(true, nil, { model_id = "mtplx-qwen-a", openai_base_url = "http://127.0.0.1:3470/v1" })
+			helpers.assert_eq(panel_calls[1], "rescan")
+			helpers.assert_eq(panel_calls[2], "mtplx:mtplx-qwen-a")
+			-- Another model retires the MTPLX server.
+			Page.handle_action(ctx, { action = "select_model", backend = "mlx", name = "Qwen-A" }, p, collected)
+			helpers.assert_eq(opts.mtplx.stops[1].model_id, "mtplx-qwen-a")
+		end)
+		package.loaded["ai.ui.menu.panels.local_server_panel"] = saved_panel
 	end)
 end)

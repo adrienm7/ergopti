@@ -2489,3 +2489,42 @@ through `LUA_INIT_5_4` attributes a stage; the JSON there is pure Lua, so
 compile, the hotstring registry and the config migration dominate the boot's Lua
 CPU. Action: measure the Lua side here before asking for a Mac run, and confirm
 native costs with the report's field plan.
+
+### project-macos-runtime-control-is-the-runtime-entry-point
+
+To start one local (runtime, model) pair, wait until it answers and stop it,
+call `require("ai.engine.runtimes.runtime_control")`:
+`start({ runtime = "mtplx"|"mlx"|"ollama", model = <catalogue name, HF repo or
+Ollama tag> }, function(ok, reason, session) … end)`, then
+`stop(session, callback)`. The session is `{ runtime, model, model_id, base_url,
+openai_base_url, stop }`: every runtime answers
+`POST <openai_base_url>/chat/completions` with `model = model_id`.
+`runtimes_of(name)` lists the runtimes a catalogue model has a build for, and
+`available_runtimes()` says which run on this Mac. MLX and MTPLX servers bind a
+free port of `mtplx_runtime.json`'s `port_range` (3470-3479) beside the user's
+own MLX server; Ollama loads the pulled tag in the owned daemon and `stop`
+unloads it (`keep_alive` 0). Nothing downloads: a missing runtime or model
+fails with `runtime_missing` or `model_missing`. The state machine is the
+shared, port-injected `_shared/ai/engine/runtimes/server_lifecycle.lua`;
+`tests/unit/ai/engine/runtimes/test_mtplx_runtime.lua` drives it with a fake
+host. Action: the benchmark and any later runtime use this API instead of
+spawning servers themselves; a Linux vLLM-MTP runtime (vLLM serves Qwen MTP
+heads through `--speculative-config`) would add an adapter here and a row to
+`mtplx_runtime.json`'s sibling, not a second lifecycle.
+
+### project-macos-mtplx-is-an-owned-mlx-runtime
+
+MTPLX (`mtplx==2.13.3`, Apache-2.0) lives in its own venv
+(`macos/ai/engine/runtimes/mtplx_python`, built by `ensure-mtplx-deps.sh`)
+because it pins `mlx==0.32.2` while the MLX backend runs mlx 0.31.2. It reuses
+the pinned uv the MLX install placed, so the page offers "Install MTPLX" only
+once MLX is installed (`model_browser.reason_mtplx_needs_mlx`; the script exits
+3 with `UV_MISSING` otherwise). Packs are pulled into
+`Application Support/Ergopti/mtplx-models` (`--cache-dir`), never the MTPLX
+app's `~/.mtplx/models`. Selecting an MTPLX row starts Ergopti's server and
+hands it to the local-server discovery (`local_servers.json` row `mtplx`:
+command line `mtplx.server.openai`, `--port`, fingerprint `owned_by` "mtplx"),
+so predictions go through the API backend's OpenAI path; the MTPLX server
+stops when another model is selected and in `terminate_helper_processes`, and
+`MTPLX_APP_PARENT_PID` stops it if Hammerspoon dies. Action: keep MTPLX's
+flags in `mtplx_runtime.json` and re-read `mtplx/cli.py` before a version bump.

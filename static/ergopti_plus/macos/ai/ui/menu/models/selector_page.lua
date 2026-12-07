@@ -25,6 +25,13 @@
 ---    the tray's owned-runtime install (runtime_install_offer), whose
 ---    progress the download window reports into the group header, and the
 ---    refresh that settles it unlocks the group's rows.
+--- 5. MTPLX (macOS 14+, Apple silicon) lists the catalogue models that name an
+---    MTP pack (urls.mtplx), so one model reads under every runtime that can
+---    run it and the user picks the runtime by its row. Its install needs the
+---    MLX runtime first (it reuses MLX's pinned uv); its download pulls the
+---    pack; selecting a row starts Ergopti's own MTPLX server
+---    (ai/engine/runtimes/mtplx.lua) and makes it the local OpenAI server the
+---    API backend serves, stopping the MTPLX server it replaces.
 --- ==============================================================================
 
 local M = {}
@@ -44,7 +51,13 @@ local TextUtils      = require("core.text.engine.utils_core")
 local LOG = "model_selector_page"
 
 -- The local backends the page lists on macOS, then the remote API.
-local LOCAL_BACKENDS = { "ollama", "mlx" }
+local LOCAL_BACKENDS = { "ollama", "mlx", "mtplx" }
+
+-- The MTPLX server the page started for the selected row:
+-- { repo, session } or nil while none runs.
+local _mtplx_active = nil
+-- The MTPLX row whose server is starting: its repo, or nil.
+local _mtplx_starting = nil
 
 -- The context of the last menu build; the page acts through it.
 local _ctx = nil
@@ -94,6 +107,13 @@ function M.backend_availability(backend, probes)
 		end
 		return true, nil
 	end
+	if backend == "mtplx" then
+		local runtime = probes.mtplx()
+		local supported, reason = runtime.support()
+		if not supported then return false, reason end
+		if runtime.runtime_installed() ~= true then return false, "model_browser.reason_mtplx_missing" end
+		return true, nil
+	end
 	error("model_selector_page.backend_availability: unknown local backend " .. tostring(backend))
 end
 
@@ -114,6 +134,20 @@ function M.install_state(backend, available, probes, blocked, paused)
 	if backend == "mlx" and probes.is_apple_silicon() ~= true then
 		return { state = "unsupported", reason_key = "model_browser.reason_mlx_intel" }
 	end
+	if backend == "mtplx" then
+		local runtime = probes.mtplx()
+		local supported, reason = runtime.support()
+		if not supported then return { state = "unsupported", reason_key = reason } end
+		if _installing.mtplx ~= nil or runtime.is_installing() == true then return { state = "running" } end
+		if available then return { state = "installed" } end
+		if paused == true then return { state = "unsupported", reason_key = "model_browser.install_paused" } end
+		-- MTPLX reuses the uv the MLX install provides.
+		local mlx_installed = probes.mlx_deps().runtime_installed()
+		if mlx_installed ~= true then
+			return { state = "unsupported", reason_key = "model_browser.reason_mtplx_needs_mlx" }
+		end
+		return { state = "available", failed_key = _install_refused.mtplx }
+	end
 	local held = _installing[backend]
 	local deps = backend == "mlx" and probes.mlx_deps() or probes.ollama_deps()
 	if held ~= nil or deps.is_task_running() == true then
@@ -129,9 +163,19 @@ local DEFAULT_PROBES = {
 	is_apple_silicon = function() return require("ai.ui.menu.panels.backend_panel").is_apple_silicon() end,
 	mlx_deps = function() return require("ai.engine.local_servers.mlx_deps_checker") end,
 	ollama_deps = function() return require("ai.engine.ollama.deps_checker") end,
+	mtplx = function() return require("ai.engine.runtimes.mtplx") end,
 	-- The owned-runtime installs the tray's own entries run: the install
 	-- button press is the user's consent, and each settles with on_complete.
 	install_runtime = function(backend, on_complete)
+		if backend == "mtplx" then
+			local NetworkEnv = require("ai.engine.api.network_env")
+			local PythonInterpreter = require("ai.adapters.python_interpreter")
+			local prelude = NetworkEnv.opaque_prelude("MTPLX-DEPS", { pac_probe_client = "uv" })
+			if not prelude then return false end
+			return require("ai.engine.runtimes.mtplx").install(function(ok) on_complete(ok) end, {
+				prelude = prelude, native_pythons = table.concat(PythonInterpreter.native_candidates(), ":"),
+			})
+		end
 		local Offer = require("ai.ui.menu.runtime_install_offer")
 		if backend == "ollama" then return Offer.install_ollama(on_complete) end
 		return Offer.select_mlx(on_complete)
@@ -353,16 +397,24 @@ function M.build_payload(ctx, probes, collected)
 			extra[#extra + 1] = { name = entry.name, runtime_name = entry.name, custom = true,
 				installed = ok and installed == true, deletable = false }
 		end
+		local is_installed = function(display_name)
+			return models_mgr.backend_model_installed(backend, display_name) == true
+		end
+		local default_model = backend == "mlx" and ctx.DEFAULT_STATE.llm_model_mlx or ctx.DEFAULT_STATE.llm_model_ollama
+		if backend == "mtplx" then
+			-- A pack is installed once pulled into Ergopti's own folder; MTPLX has
+			-- no custom models and no default.
+			extra, default_model = {}, nil
+			is_installed = function(_, runtime_name) return probes.mtplx().model_installed(runtime_name) == true end
+		end
 		backends[#backends + 1] = {
 			id = backend, kind = "local", emoji = BackendLabels.emoji(backend),
 			brand = BackendLabels.name(backend),
 			available = available, reason_key = reason,
-			is_installed = function(display_name)
-				return models_mgr.backend_model_installed(backend, display_name) == true
-			end,
-			default_model = backend == "mlx" and ctx.DEFAULT_STATE.llm_model_mlx or ctx.DEFAULT_STATE.llm_model_ollama,
+			is_installed = is_installed,
+			default_model = default_model,
 			extra_rows = extra,
-			add_model = available or nil,
+			add_model = (available and backend ~= "mtplx") or nil,
 			actions = local_actions(ctx, backend),
 		}
 	end
@@ -430,6 +482,19 @@ function M.build_payload(ctx, probes, collected)
 			row.pending = "download"
 			row.progress = held.percent
 		end
+		if row.backend == "mtplx" then
+			-- Packs live in Ergopti's folder; the page deletes none.
+			row.deletable = false
+			if _mtplx_starting == row.runtime_name then row.hint_key = "model_browser.hint_mtplx_starting" end
+		end
+	end
+	-- The MTPLX server serving the API backend is that group's active row.
+	if _mtplx_active and state.llm_backend == "api" then
+		for _, row in ipairs(payload.models) do
+			if row.backend == "mtplx" and row.runtime_name == _mtplx_active.repo then
+				payload.backend, payload.active = "mtplx", row.name
+			end
+		end
 	end
 	return payload
 end
@@ -459,7 +524,7 @@ end
 -- ===============================
 
 --- Starts one download and keeps its row pending until it settles.
-local function start_download(ctx, backend, name, custom)
+local function start_download(ctx, backend, name, custom, probes, repo)
 	local key = pending_key(backend, name)
 	if _pending[key] then return false end
 	local owner = { backend = backend, name = name }
@@ -471,7 +536,18 @@ local function start_download(ctx, backend, name, custom)
 	_pending[key] = owner
 	Logger.info(LOG, "Model download requested via the selector page: %s/%s.", backend, name)
 	local ok, accepted
-	if backend == "mlx" then
+	if backend == "mtplx" then
+		local NetworkEnv = require("ai.engine.api.network_env")
+		local prelude = NetworkEnv.opaque_prelude("MTPLX-PULL")
+		ok, accepted = Logger.callback(LOG, "MTPLX pack download", (probes or DEFAULT_PROBES).mtplx().pull, repo,
+			function(percent)
+				owner.percent = percent
+				local browser = package.loaded["ai.ui.model_browser"]
+				if type(browser) == "table" and type(browser.inject_progress) == "function" then
+					browser.inject_progress({ backend = backend, name = name, percent = percent })
+				end
+			end, function() settled() end, { prelude = prelude })
+	elseif backend == "mlx" then
 		if custom then
 			ok, accepted = Logger.callback(LOG, "MLX repository download", ctx.models_mgr.pull_mlx_repo, name, settled, settled)
 		else
@@ -574,6 +650,65 @@ local function select_api(ctx, collected, row)
 	return ok and accepted ~= false
 end
 
+--- Stops the MTPLX server the page started, when one runs.
+--- @param probes table Runtime probes.
+--- @param reason string Log reason.
+local function retire_mtplx(probes, reason)
+	local active = _mtplx_active
+	if not active then return end
+	_mtplx_active = nil
+	Logger.info(LOG, "Stopping the MTPLX server of %s: %s.", active.repo, reason)
+	probes.mtplx().stop(active.session)
+end
+
+--- Starts Ergopti's MTPLX server for a pulled pack, then makes it the local
+--- OpenAI server the API backend serves. The server it replaces stops once
+--- the new one answers, so a failed start keeps the previous model running.
+--- @param ctx table The bound context.
+--- @param collected table Collected panel actions.
+--- @param row table The MTPLX row.
+--- @param probes table Runtime probes.
+--- @return boolean started
+local function select_mtplx(ctx, collected, row, probes)
+	local repo = row.runtime_name
+	if _mtplx_starting ~= nil then
+		Logger.warn(LOG, "MTPLX selection of %s refused: %s is still starting.", repo, _mtplx_starting)
+		return false
+	end
+	if _mtplx_active and _mtplx_active.repo == repo and _mtplx_active.session.model_id then
+		return require("ai.ui.menu.panels.local_server_panel").select_model(
+			collected.local_ctx, "mtplx", _mtplx_active.session.model_id) == true
+	end
+	_mtplx_starting = repo
+	Logger.start(LOG, "Model selected via the selector page: mtplx/%s.", repo)
+	local NetworkEnv = require("ai.engine.api.network_env")
+	local started = probes.mtplx().start(repo, function(ok, reason, session)
+		_mtplx_starting = nil
+		if not ok then
+			Logger.error(LOG, "The MTPLX server of %s did not answer: %s.", repo, tostring(reason))
+			M.refresh()
+			return
+		end
+		retire_mtplx(probes, "replaced by " .. repo)
+		_mtplx_active = { repo = repo, session = session }
+		local Panel = require("ai.ui.menu.panels.local_server_panel")
+		-- The sweep finds the new server by its command line and port.
+		Panel.rescan(collected.local_ctx, function()
+			Panel.select_model(collected.local_ctx, "mtplx", session.model_id, function(selected)
+				if selected then
+					Logger.success(LOG, "MTPLX serves %s as the API backend.", repo)
+				else
+					Logger.error(LOG, "MTPLX answers for %s but the API backend did not take it.", repo)
+				end
+				M.refresh()
+			end)
+		end)
+	end, { prelude = NetworkEnv.prelude("MTPLX-SERVE") })
+	if started ~= true then _mtplx_starting = nil end
+	M.refresh()
+	return started == true
+end
+
 --- Asks for a model id the provider serves but does not list.
 local function prompt_api_model(ctx, row)
 	local ok_label = i18n.get("button.ok")
@@ -604,7 +739,7 @@ end
 --- Runs a local backend's owned-runtime install for its "Install" button;
 --- the page shows it running, then the outcome on the refresh that settles it.
 local function install_runtime(ctx, backend, probes)
-	if backend ~= "ollama" and backend ~= "mlx" then return false end
+	if backend ~= "ollama" and backend ~= "mlx" and backend ~= "mtplx" then return false end
 	local available = M.backend_availability(backend, probes)
 	if M.install_state(backend, available, probes, ctx.config_reason(), ctx.is_paused() ~= false).state ~= "available" then
 		Logger.warn(LOG, "Refused installing the %s runtime from the page: it is not offered now.", backend)
@@ -734,12 +869,17 @@ function M.handle_action(ctx, body, probes, collected)
 			Logger.warn(LOG, "Refused selecting '%s': it cannot run now or it is not installed.", row.name)
 			return false
 		end
+		probes = probes or DEFAULT_PROBES
+		if row.backend == "mtplx" then return select_mtplx(ctx, collected, row, probes) end
+		-- Any other model retires the MTPLX server the page started.
+		retire_mtplx(probes, "another model was selected")
 		if row_backend.kind == "remote" then return select_api(ctx, collected, row) end
 		return select_local(ctx, collected, row)
 	end
 	if action == "download_model" then
 		if not ready or row.installed == true or row_backend.kind ~= "local" then return false end
-		return start_download(ctx, row.backend, row.custom and row.runtime_name or row.name, row.custom == true)
+		return start_download(ctx, row.backend, row.custom and row.runtime_name or row.name, row.custom == true,
+			probes, row.runtime_name)
 	end
 	if action == "delete_model" then
 		if not ready or row.installed ~= true or row.custom or row_backend.kind ~= "local" then return false end
