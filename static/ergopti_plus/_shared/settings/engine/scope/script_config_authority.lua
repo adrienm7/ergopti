@@ -318,4 +318,15 @@ function M.rewrite(options)
 	return true, nil
 end
 
+--- Rewrites one configured row like M.rewrite, logging a refusal.
+--- @param options table As M.rewrite.
+--- @param logger table The driver's logger.
+--- @param log string The driver's log tag.
+--- @return boolean committed
+function M.rewrite_logged(options, logger, log)
+	local committed, detail = M.rewrite(options)
+	if committed ~= true then logger.error(log, "%s was not changed: %s.", options.key, tostring(detail)) end
+	return committed == true
+end
+
 return M
