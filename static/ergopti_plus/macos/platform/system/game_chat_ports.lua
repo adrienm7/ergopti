@@ -47,7 +47,7 @@ end
 
 --- The front window's frame in points, nil when none can be read.
 local function front_window_frame()
-	local frame = require("adapters.game_chat_native").front_window_frame()
+	local frame = require("platform.system.game_chat_native").front_window_frame()
 	if frame == nil or not (frame.w and frame.w > 0 and frame.h and frame.h > 0) then return nil end
 	return { x = frame.x, y = frame.y, width = frame.w, height = frame.h }
 end
@@ -104,7 +104,7 @@ function M.capture_ports(save)
 			return front and front.bundle_id or nil
 		end,
 		front_window = function()
-			local id = require("adapters.game_chat_native").front_window_id()
+			local id = require("platform.system.game_chat_native").front_window_id()
 			return id ~= nil and { id = id } or nil
 		end,
 		-- The shared notice, as every other menu message.

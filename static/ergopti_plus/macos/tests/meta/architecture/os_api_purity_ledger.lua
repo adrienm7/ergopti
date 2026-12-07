@@ -95,6 +95,7 @@ return {
 			["platform/remap/lease_helper.lua"] = 8,
 			["platform/remap/onboarding.lua"] = 10,
 			["platform/remap/watchers.lua"] = 16,
+			["platform/system/game_chat_native.lua"] = 1,
 			["platform/system/game_chat_ports.lua"] = 1,
 			["platform/system/info.lua"] = 10,
 			["platform/system/notifier.lua"] = 3,

@@ -1,4 +1,4 @@
---- adapters/game_chat_native.lua
+--- platform/system/game_chat_native.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Native Adapter (macOS)
