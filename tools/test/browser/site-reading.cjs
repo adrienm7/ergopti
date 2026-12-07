@@ -317,8 +317,8 @@ function measureReading(options) {
 		// list): the two lines are not drawn over each other but one in place
 		// of the other. Judged where both lines meet, by the boxes the browser
 		// stacks there: the lower line is under an overlay when an opaque box
-		// above it, outside its own ancestors, is or sits in a dialog, or in a
-		// fixed or absolute box covering half the window. Lines out of the
+		// above it, outside its own ancestors, is or sits in a dialog, a sticky
+		// bar, or a fixed or absolute box covering half the window. Lines out of the
 		// window cannot be hit-tested and stay counted.
 		const opaque = (element) => {
 			const style = getComputedStyle(element);
@@ -340,6 +340,9 @@ function measureReading(options) {
 				)
 					return node;
 				const style = getComputedStyle(node);
+				// A sticky bar (a window's button row) covers what scrolls under it
+				// on purpose: the reader scrolls the text out again.
+				if (style.position === 'sticky') return node;
 				if (style.position !== 'fixed' && style.position !== 'absolute') continue;
 				const box = node.getBoundingClientRect();
 				if (box.width * box.height >= area / 2) return node;
