@@ -5,6 +5,19 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## No Lua function is duplicated between macOS and Linux (2026-12-07)
+
+Decided by the maintainer on 2026-12-07: the `macos+linux.lua_function`
+count of `tools/audit/shared-literal-inventory.cjs` (100 that day, held by
+`tools/test/shared-literal-inventory-baseline.json`) goes to 0 and stays
+there. A function both Lua drivers carry lives once under
+`static/ergopti_plus/_shared/<feature>/engine/` and both drivers require it;
+OS calls stay in the driver adapters and are injected into the shared
+module. When the two copies genuinely differ per OS, the common part is
+shared and the difference injected; a pair is never merged when its meaning
+differs, and keeping one apart needs the maintainer's agreement. Renaming a
+copy so the lexical detector stops matching it is not a deduplication.
+
 ## The Encryptor container is authenticated (2026-12-07)
 
 Decided by the maintainer on 2026-12-07, after a flaky Encryptor test showed
