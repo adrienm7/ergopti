@@ -260,6 +260,20 @@ def select_alias_owner(
     return owner
 
 
+def pull_bytes_line(layers, progress):
+    """The pull's byte line, summed over the layers seen so far.
+
+    Each Ollama frame counts one layer: the weights, then the small template,
+    licence and parameter layers, each from zero. Printing one layer's figures
+    sent the window back to 0 % after the weights.
+    """
+    total = progress["total"]
+    layers[progress.get("digest", "")] = (min(progress["completed"], total), total)
+    done = sum(layer[0] for layer in layers.values())
+    size = sum(layer[1] for layer in layers.values())
+    return "OLLAMA_PULL_BYTES " + str(done) + " " + str(size)
+
+
 def execute(
     value,
     *,
@@ -379,17 +393,13 @@ def main():
                 if value["receipt_path"] != options.receipt_path or value["nonce"] != options.nonce:
                     raise POLICY.RuntimeRefusal("protocol")
 
+                layers = {}
+
                 def emit(progress):
                     # Native error/status strings may include request URLs. UI
                     # receives only independent bounded byte progress or a scalar.
                     if "completed" in progress and "total" in progress:
-                        print(
-                            "OLLAMA_PULL_BYTES "
-                            + str(progress["completed"])
-                            + " "
-                            + str(progress["total"]),
-                            flush=True,
-                        )
+                        print(pull_bytes_line(layers, progress), flush=True)
                     elif progress.get("status") == "success":
                         print("OLLAMA_PULL_COMPLETE", flush=True)
                     elif "outcome" in progress:

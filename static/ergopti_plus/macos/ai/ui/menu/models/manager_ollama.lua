@@ -1897,7 +1897,10 @@ function M.new(deps, presets, ram_getter)
 				else
 					done, total = owner.pull_bytes_done, owner.pull_bytes_total
 				end
-				local pct = done and (done * 100 / total) or 0
+				-- A layer whose size only now joins the pull's sum does not take
+				-- back the percentage already shown.
+				local pct = math.max(done and (done * 100 / total) or 0, owner.pull_percent or 0)
+				owner.pull_percent = pct
 				-- No print here: the console tee logged every chunk, about one each
 				-- 60 ms (1508 of a 4736-line field log, 2026-10-31); the window shows
 				-- the progress and the end-of-pull line names the last output

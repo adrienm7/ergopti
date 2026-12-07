@@ -184,6 +184,38 @@ class RefusalLineTests(unittest.TestCase):
         self.assertEqual(CALLER.error_class("https://registry.example/secret failed"), "other")
 
 
+class PullBytesTests(unittest.TestCase):
+    def test_byte_line_sums_the_layers_seen_so_far(self):
+        # macos-pull-layer-sum: each frame counts one layer, and the template
+        # layer after the weights starts from zero; one layer's figures sent
+        # the download window back to 0 %.
+        layers = {}
+
+        def frame(digest, completed, total):
+            return {
+                "status": "pulling " + digest,
+                "digest": digest,
+                "completed": completed,
+                "total": total,
+            }
+
+        lines = [
+            CALLER.pull_bytes_line(layers, frame("sha256:weights", 450, 900)),
+            CALLER.pull_bytes_line(layers, frame("sha256:weights", 900, 900)),
+            CALLER.pull_bytes_line(layers, frame("sha256:template", 0, 100)),
+            CALLER.pull_bytes_line(layers, frame("sha256:template", 100, 100)),
+        ]
+        self.assertEqual(
+            lines,
+            [
+                "OLLAMA_PULL_BYTES 450 900",
+                "OLLAMA_PULL_BYTES 900 900",
+                "OLLAMA_PULL_BYTES 900 1000",
+                "OLLAMA_PULL_BYTES 1000 1000",
+            ],
+        )
+
+
 class ReservedFileTests(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.TemporaryDirectory()
