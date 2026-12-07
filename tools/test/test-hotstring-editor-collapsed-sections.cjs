@@ -60,7 +60,8 @@ function loadEditor(data) {
 	};
 	const context = vm.createContext({
 		console,
-		document: { getElementById: byId, querySelectorAll: () => [] },
+		// The « saved » notice waits for the reader's next key or click.
+		document: { getElementById: byId, querySelectorAll: () => [], addEventListener() {} },
 		makeHostBridge: () => () => {},
 		setTimeout: () => 1,
 		clearTimeout() {},

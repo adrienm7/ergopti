@@ -145,7 +145,8 @@ function runPage(platform, { output, templateChecked, body }) {
 		console,
 		TextEncoder,
 		TextDecoder,
-		document: { getElementById: fields, createElement: () => element() },
+		// The « saved » notice waits for the reader's next key or click.
+		document: { getElementById: fields, createElement: () => element(), addEventListener() {} },
 		makeHostBridge: () => () => {},
 		setTimeout: (callback) => {
 			callback();
