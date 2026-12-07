@@ -19,7 +19,6 @@
 ---    portable suite replays the save without a session.
 --- ==============================================================================
 
-local Json        = require("core.text.engine.json")
 local Logger      = require("core.logger.engine.shim")
 local TomlCodec   = require("core.text.engine.toml_codec")
 local Layers      = require("layouts.engine.layers.layers")
@@ -62,12 +61,7 @@ end
 --- @param shared_root string The _shared folder.
 --- @return table ctx
 function M.load_context(shared_root)
-	return Layers.load_context({
-		shared_root = shared_root,
-		json_decode = Json.decode,
-		toml_decode = TomlCodec.decode,
-		read_file   = LayerEditor.read_shipped,
-	})
+	return LayerEditor.load_context(shared_root)
 end
 
 --- Asks the remap manager to regenerate and reload its configuration.
