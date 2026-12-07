@@ -821,6 +821,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-screen-reader-phrases.cjs"],
 			"repro": "npm run test:screen-reader-phrases"
+		},
+		{
+			"id": "cognitive-checks",
+			"ordinal": 766,
+			"name": "the cognitive checks refuse a navigation link moved or renamed between pages, a control without a visible label or whose name drops it, a meta refresh, a notice hidden by a timer and an unreviewed hiding timer in the shared UI",
+			"cmd": "node",
+			"args": ["tools/test/test-cognitive-checks.cjs"],
+			"repro": "npm run test:cognitive-checks"
 		}
 	]
 }

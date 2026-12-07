@@ -870,6 +870,7 @@
 		"test:browser:site-accessibility": "node ./tools/test/browser/site-accessibility.playwright.cjs build \"\"",
 		"test:site-accessibility-ratchet": "node ./tools/test/test-site-accessibility-ratchet.cjs",
 		"test:app-windows-accessibility-ratchet": "node ./tools/test/test-app-windows-accessibility-ratchet.cjs",
+		"test:cognitive-checks": "node ./tools/test/test-cognitive-checks.cjs",
 		"test:keyboard-walk": "node ./tools/test/test-keyboard-walk.cjs",
 		"test:screen-reader-phrases": "node ./tools/test/test-screen-reader-phrases.cjs",
 		"test:screen-reader": "node ./tools/test/screen-reader/run.cjs",
