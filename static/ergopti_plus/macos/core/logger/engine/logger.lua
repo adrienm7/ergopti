@@ -101,10 +101,7 @@ end
 --- Independent of privacy admission: it records a value the redactor reads.
 --- @param dir string|nil Absolute directory, or nil/"" while none is resolved.
 function M.follow_config_dir(dir)
-	if dir ~= nil and type(dir) ~= "string" then
-		error("logger: the followed configuration directory must be a path", 2)
-	end
-	_config_dir = (dir ~= nil and dir ~= "") and dir or nil
+	_config_dir = require("core.logger.engine.followed_config_dir").admit(dir, "logger")
 end
 
 --- Redacts unformatted free text for the owned log sinks and boot journal.
