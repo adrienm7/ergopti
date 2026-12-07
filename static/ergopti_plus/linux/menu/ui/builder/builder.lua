@@ -46,11 +46,14 @@ local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 -- The imported facade and its actual functions own every later boundary read.
-local separator_modules = package.loaded
-local separator_factory = type(ManifestMenu) == "table" and rawget(ManifestMenu, "top_level_separator_receiver")
-local separator_render = type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")
-local separator_array = type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_array")
-local separator_root = type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_root")
+local FacadeCapture = require("core.lifecycle.engine.facade_capture")
+local facade_current = FacadeCapture.current
+local SEPARATOR_FACADE = FacadeCapture.capture("menu.engine.manifest_menu", ManifestMenu,
+	{ "top_level_separator_receiver", "render_rows", "get_array", "get_root" })
+local separator_factory = SEPARATOR_FACADE.fns.top_level_separator_receiver
+local separator_render = SEPARATOR_FACADE.fns.render_rows
+local separator_array = SEPARATOR_FACADE.fns.get_array
+local separator_root = SEPARATOR_FACADE.fns.get_root
 local header_template = type(ManifestMenu) == "table" and rawget(ManifestMenu, "template_rows")
 local header_command = type(ManifestMenu) == "table" and rawget(ManifestMenu, "command_row")
 
@@ -58,13 +61,7 @@ local header_command = type(ManifestMenu) == "table" and rawget(ManifestMenu, "c
 --- Refuses facade or function withdrawal without invoking its replacement.
 --- @return boolean
 local function separator_facade_current()
-	return type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil
-		and rawget(package, "loaded") == separator_modules
-		and rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu
-		and type(separator_factory) == "function" and rawget(ManifestMenu, "top_level_separator_receiver") == separator_factory
-		and type(separator_render) == "function" and rawget(ManifestMenu, "render_rows") == separator_render
-		and type(separator_array) == "function" and rawget(ManifestMenu, "get_array") == separator_array
-		and type(separator_root) == "function" and rawget(ManifestMenu, "get_root") == separator_root
+	return facade_current(SEPARATOR_FACADE)
 end
 
 --- Retains the imported template and command row owners across header readers.
