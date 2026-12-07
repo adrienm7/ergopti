@@ -222,4 +222,43 @@ function M.run(env, report, finish)
 	end
 end
 
+-- Where the shipped check composition lives, under the shared tree.
+local FIXTURE_DIR = "layouts/data/composer_check/"
+
+--- Reads the shipped check composition through the driver's file reader.
+--- @param read function read(path) -> string|nil
+--- @return table|nil fixture { declaration, keylayout }
+--- @return string|nil error
+function M.read_fixture(read)
+	local Paths = require("core.fs.engine.paths")
+	local declaration_path = Paths.shared(FIXTURE_DIR .. "composition.json")
+	local keylayout_path = Paths.shared(FIXTURE_DIR .. "composed.keylayout")
+	if type(declaration_path) ~= "string" or type(keylayout_path) ~= "string" then
+		return nil, "the shared tree is unreachable"
+	end
+	local declaration, keylayout = read(declaration_path), read(keylayout_path)
+	if type(declaration) ~= "string" or type(keylayout) ~= "string" then
+		return nil, "the shipped check composition is unreadable"
+	end
+	return { declaration = declaration, keylayout = keylayout }
+end
+
+--- Adds the registry reads every driver's env shares: the snapshot, the shipped
+--- check composition (a test may replace it), the installed copy and its digest.
+--- @param env table The driver's env, completed in place.
+--- @param registry table The driver's layout registry module.
+--- @param deps table|nil Its collaborators.
+--- @param composer_id string The composed layout's id.
+--- @param read function read(path) -> string|nil
+--- @param read_fixture function|nil A test's replacement of the shipped composition.
+function M.registry_reads(env, registry, deps, composer_id, read, read_fixture)
+	function env.snapshot() return registry.snapshot(deps) end
+	function env.read_fixture()
+		if read_fixture then return read_fixture() end
+		return M.read_fixture(read)
+	end
+	function env.read_copy() return (registry.read_local_copy(composer_id, deps)) end
+	function env.sha256(text, callback) registry.sha256_text(text, callback, deps) end
+end
+
 return M
