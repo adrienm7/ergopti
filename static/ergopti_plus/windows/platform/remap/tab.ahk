@@ -243,18 +243,11 @@ SC00F:: {
 ; variant, so this one is declared after 8.1 to 8.4: a configured tap-hold keeps
 ; the press and offers it to acceptance itself. A refused acceptance keeps the
 ; key's native Tab, like a tap-hold with no tap action
-; (llm-tab-accepts-visible-prediction).
-#HotIf LLM_Tooltip_GetText() != "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-SC00F:: {
-	if _TabAcceptVisiblePrediction()
-		return
-	TapHoldEmitKeyTap("Tab")
-}
-#HotIf
-
-; The same for a dictionary completion on screen (dictionary/engine/layer.ahk),
-; which owns no other key: a refused acceptance keeps the native Tab.
-#HotIf DictionaryLayer_CompletionVisible() and not LayerEnabled and not TapHoldKanaAltGrHeld()
+; (llm-tab-accepts-visible-prediction). A dictionary completion on screen
+; (dictionary/engine/layer.ahk) owns the press through this same variant, so
+; the key keeps one no-tap-hold acceptance owner: _TabAcceptVisiblePrediction
+; picks the completion when no AI prediction is shown.
+#HotIf (LLM_Tooltip_GetText() != "" or DictionaryLayer_CompletionVisible()) and not LayerEnabled and not TapHoldKanaAltGrHeld()
 SC00F:: {
 	if _TabAcceptVisiblePrediction()
 		return
