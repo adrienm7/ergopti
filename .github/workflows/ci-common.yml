@@ -367,8 +367,22 @@ jobs:
       - name: Test the app windows accessibility
         run: npm run test:browser:app-accessibility
 
+      # Its screenshots (every window and state in OpenDyslexic with the wide
+      # spacing, with an index of what each one shows) are kept for a visual
+      # review; the assertions on fonts, spacing and clipping are the gate.
       - name: Test the app windows reading preferences
-        run: npm run test:browser:app-reading
+        run: npm run test:browser:app-reading -- --shots="$RUNNER_TEMP/app-reading-shots"
+
+      - name: Retain the app windows reading screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-windows-reading-shots
+          path: ${{ runner.temp }}/app-reading-shots/
+          if-no-files-found: warn
+
+      - name: Test the app windows zoom and reflow
+        run: npm run test:browser:app-zoom
 
       - name: Test shared prompt editor initialization
         run: npm run test:browser:prompt-editor-initialization

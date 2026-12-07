@@ -628,6 +628,9 @@ const STEP_CONDITIONS = [
 	// The shared UI job keeps its browsers' Ubuntu archives the same way, also
 	// after a stopped install, so a slow mirror's next run resumes (2026-11-05).
 	[COMMON_BOX, 'common-e2e', 'Name the used Ubuntu archive set', '${{ !cancelled() }}'],
+	// The reading screenshots are kept for a visual review even when the
+	// reading assertions failed: that is when a reviewer needs them.
+	[COMMON_BOX, 'common-e2e', 'Retain the app windows reading screenshots', '${{ !cancelled() }}'],
 	[
 		COMMON_BOX,
 		'common-e2e',
@@ -3276,7 +3279,11 @@ function commonProblems(files) {
 		['Test the Studio undo and redo history', 'npm run test:browser:studio-history'],
 		['Test the Studio typing try', 'npm run test:browser:studio-try'],
 		['Test the app windows accessibility', 'npm run test:browser:app-accessibility'],
-		['Test the app windows reading preferences', 'npm run test:browser:app-reading']
+		[
+			'Test the app windows reading preferences',
+			'npm run test:browser:app-reading -- --shots="$RUNNER_TEMP/app-reading-shots"'
+		],
+		['Test the app windows zoom and reflow', 'npm run test:browser:app-zoom']
 	])
 		exactStep(browser, name, command);
 	if (browser) {
