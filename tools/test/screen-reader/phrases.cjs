@@ -1,0 +1,297 @@
+// tools/test/screen-reader/phrases.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Screen Reader Phrase Matching
+ * DESCRIPTION:
+ * Judges what a real screen reader said (NVDA, VoiceOver or Orca, driven by
+ * Guidepup in tools/test/screen-reader/run.cjs) against what the page's
+ * accessibility tree says it should hear: each heading with its level, each
+ * landmark with its name, each focused control with its name, role and state,
+ * and each live region's new text. Pure, so test-screen-reader-phrases.cjs
+ * proves without a reader that a wrong name, role, level or state, or a
+ * silent live region, is refused.
+ *
+ * The three readers word the same fact differently (« Title, heading, level 1 »
+ * for NVDA, « heading level 1, Title » for VoiceOver, « Title heading level 1 »
+ * for Orca), so a phrase is matched on its words, not its order: it must hold
+ * the accessible name and one of the reader's words for the role and state.
+ * ==============================================================================
+ */
+
+'use strict';
+
+// The longest part of a name matched: a reader may cut a long name, and a
+// prefix this long still tells two controls apart.
+const NAME_PREFIX_CHARACTERS = 48;
+
+/**
+ * Lower case, accents kept, punctuation and repeated spaces folded, so « Title, »
+ * and « title » compare equal and « É » stays itself (the pages are French).
+ * @param {string} text
+ * @returns {string}
+ */
+function normalize(text) {
+	return String(text ?? '')
+		.normalize('NFC')
+		.toLowerCase()
+		.replace(/[   ]/g, ' ')
+		.replace(/[|¦:;,.!?'"’‘`«»“”\-‐–—·_()[\]{}\\^~/*+=<>…]/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+// The words each role is spoken with, in any of the three readers (English
+// voices, as the hosted runners are set). A role absent here is matched on its
+// name alone.
+const ROLE_WORDS = Object.freeze({
+	button: /\bbutton\b/,
+	link: /\blink\b/,
+	checkbox: /\bcheck ?box\b/,
+	radio: /\bradio\b/,
+	textbox: /\b(edit|edit text|text field|text|entry|editable)\b/,
+	searchbox: /\b(search|edit|text field|entry)\b/,
+	combobox: /\b(combo ?box|pop ?up|menu button|list box|collapsed|expanded)\b/,
+	slider: /\bslider\b/,
+	spinbutton: /\b(spin ?button|stepper|incrementable|edit|text field|entry)\b/,
+	switch: /\b(switch|toggle|check ?box|on|off)\b/,
+	tab: /\btab\b/,
+	menuitem: /\bmenu ?item\b/,
+	option: /\b(option|list ?item|selected|not selected)\b/,
+	listbox: /\blist ?box\b/,
+	heading: /\bheading\b/,
+	banner: /\bbanner\b/,
+	contentinfo: /\b(content ?info|footer)\b/,
+	main: /\bmain\b/,
+	navigation: /\bnavigation\b/,
+	region: /\bregion\b/,
+	complementary: /\bcomplementary\b/,
+	search: /\bsearch\b/,
+	form: /\bform\b/
+});
+
+// The landmark roles the readers' landmark commands visit.
+const LANDMARK_ROLES = Object.freeze([
+	'banner',
+	'navigation',
+	'main',
+	'contentinfo',
+	'region',
+	'complementary',
+	'search',
+	'form'
+]);
+
+/**
+ * Whether a phrase holds a name: the whole normalized name, or its first
+ * NAME_PREFIX_CHARACTERS characters cut at a word.
+ * @param {string} phrase - Already normalized.
+ * @param {string} name
+ * @returns {boolean}
+ */
+function holdsName(phrase, name) {
+	const wanted = normalize(name);
+	if (wanted === '') return true;
+	if (phrase.includes(wanted)) return true;
+	if (wanted.length <= NAME_PREFIX_CHARACTERS) return false;
+	const cut = wanted.slice(0, NAME_PREFIX_CHARACTERS).replace(/\s+\S*$/, '');
+	return cut.length > 0 && phrase.includes(cut);
+}
+
+/**
+ * Why one spoken phrase does not announce one heading, or null when it does.
+ * @param {string} spoken
+ * @param {{name: string, level: number}} heading
+ * @returns {string|null}
+ */
+function headingMismatch(spoken, heading) {
+	const phrase = normalize(spoken);
+	if (!ROLE_WORDS.heading.test(phrase)) return 'no « heading »';
+	if (!new RegExp('\\b' + heading.level + '\\b').test(phrase)) return 'not level ' + heading.level;
+	if (!holdsName(phrase, heading.name)) return 'not its name';
+	return null;
+}
+
+/**
+ * Why one spoken phrase does not announce one landmark, or null when it does.
+ * @param {string} spoken
+ * @param {{role: string, name: string}} landmark
+ * @returns {string|null}
+ */
+function landmarkMismatch(spoken, landmark) {
+	const phrase = normalize(spoken);
+	const words = ROLE_WORDS[landmark.role];
+	if (!words) throw new Error('No reader words for the landmark role ' + landmark.role);
+	if (!words.test(phrase)) return 'no role word for ' + landmark.role;
+	if (!holdsName(phrase, landmark.name)) return 'not its name';
+	return null;
+}
+
+/**
+ * Why the phrases said when a control took the focus do not announce it, or
+ * null when they do: its name, a word for its role, and its checked, pressed,
+ * expanded or disabled state when it has one.
+ * @param {string} spoken - Every phrase said after the key, joined.
+ * @param {{role: string, name: string, checked?: boolean|'mixed', pressed?: boolean,
+ *   expanded?: boolean, disabled?: boolean}} control
+ * @returns {string|null}
+ */
+function controlMismatch(spoken, control) {
+	const phrase = normalize(spoken);
+	// A focusable element with no widget role (a scrolling text, a heading the
+	// page moves the focus to) is read by its content, which its snapshot
+	// does not name: nothing to compare.
+	if (!ROLE_WORDS[control.role] && !normalize(control.name)) return null;
+	if (!control.name || !normalize(control.name)) return 'the control has no accessible name';
+	if (!holdsName(phrase, control.name)) return 'not its name « ' + control.name + ' »';
+	const words = ROLE_WORDS[control.role];
+	if (words && !words.test(phrase)) return 'no role word for ' + control.role;
+	if (control.checked === true) {
+		const saidUnchecked = /\b(not checked|unchecked)\b/.test(phrase);
+		const saidChecked = /\bchecked\b/.test(phrase.replace(/\b(not checked|unchecked)\b/g, ''));
+		if (saidUnchecked || !(saidChecked || /\b(on|selected)\b/.test(phrase)))
+			return 'not said checked';
+	}
+	if (control.checked === false && !/\b(not checked|unchecked|off|not selected)\b/.test(phrase))
+		return 'not said unchecked';
+	if (control.pressed === true && !/\b(pressed|selected|on)\b/.test(phrase))
+		return 'not said pressed';
+	if (control.expanded === true && !/\bexpanded\b/.test(phrase)) return 'not said expanded';
+	if (control.expanded === false && !/\bcollapsed\b/.test(phrase)) return 'not said collapsed';
+	if (control.disabled === true && !/\b(unavailable|dimmed|disabled|grayed|greyed)\b/.test(phrase))
+		return 'not said unavailable';
+	return null;
+}
+
+/**
+ * Matches the expected items, in order, against the phrases a reader said
+ * while it moved through them; a phrase may announce something the
+ * expectation leaves out (a frame's heading, a landmark the tree folds), so
+ * the expected items are a subsequence of the phrases.
+ * @param {string[]} phrases - One per move.
+ * @param {object[]} expected
+ * @param {function(string, object): (string|null)} mismatch
+ * @param {function(object): string} describe
+ * @returns {string[]} One problem per expected item no later phrase announced.
+ */
+function subsequenceProblems(phrases, expected, mismatch, describe) {
+	const problems = [];
+	let next = 0;
+	for (const item of expected) {
+		let found = -1;
+		for (let index = next; index < phrases.length; index++)
+			if (mismatch(phrases[index], item) === null) {
+				found = index;
+				break;
+			}
+		if (found === -1) problems.push('not announced in order: ' + describe(item));
+		else next = found + 1;
+	}
+	return problems;
+}
+
+/**
+ * The headings a reader's next-heading walk did not announce.
+ * @param {string[]} phrases
+ * @param {{name: string, level: number}[]} headings
+ * @returns {string[]}
+ */
+function headingProblems(phrases, headings) {
+	return subsequenceProblems(
+		phrases,
+		headings,
+		headingMismatch,
+		(heading) => 'heading level ' + heading.level + ' « ' + heading.name + ' »'
+	);
+}
+
+/**
+ * The landmarks a reader's next-landmark walk did not announce.
+ * @param {string[]} phrases
+ * @param {{role: string, name: string}[]} landmarks
+ * @returns {string[]}
+ */
+function landmarkProblems(phrases, landmarks) {
+	return subsequenceProblems(
+		phrases,
+		landmarks.filter((landmark) => LANDMARK_ROLES.includes(landmark.role)),
+		landmarkMismatch,
+		(landmark) => landmark.role + (landmark.name ? ' « ' + landmark.name + ' »' : '')
+	);
+}
+
+/**
+ * The live-region texts a reader did not say once they changed.
+ * @param {string} spoken - Every phrase said after the change, joined.
+ * @param {string[]} texts - The new text of each live region that changed.
+ * @returns {string[]}
+ */
+function liveRegionProblems(spoken, texts) {
+	const phrase = normalize(spoken);
+	return texts
+		.filter((text) => normalize(text) !== '')
+		.filter((text) => !holdsName(phrase, text))
+		.map((text) => 'live region not said: « ' + text.slice(0, 80) + ' »');
+}
+
+/**
+ * Parses the first line of a Playwright aria snapshot of one element
+ * (« - checkbox "Name" [checked] ») into its role, name and states.
+ * @param {string} snapshot
+ * @returns {{role: string, name: string, checked?: boolean|'mixed', pressed?: boolean,
+ *   expanded?: boolean, disabled?: boolean, level?: number}|null}
+ */
+function parseSnapshotLine(snapshot) {
+	const line = String(snapshot || '').split('\n')[0];
+	const match = /^\s*- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]+\])*)/.exec(line);
+	if (!match) return null;
+	const control = { role: match[1], name: (match[2] || '').replace(/\\(.)/g, '$1') };
+	for (const [, state] of (match[3] || '').matchAll(/\[([^\]]+)\]/g)) {
+		const [key, value] = state.split('=');
+		if (key === 'checked') control.checked = value === 'mixed' ? 'mixed' : value !== 'false';
+		else if (key === 'pressed') control.pressed = value !== 'false';
+		else if (key === 'expanded') control.expanded = value !== 'false';
+		else if (key === 'disabled') control.disabled = value !== 'false';
+		else if (key === 'level') control.level = Number(value);
+	}
+	if (control.role === 'checkbox' && control.checked === undefined) control.checked = false;
+	return control;
+}
+
+/**
+ * The headings and landmarks of a Playwright aria snapshot of a page, in
+ * document order: « - heading "Name" [level=2] », « - navigation "Name": ».
+ * @param {string} snapshot
+ * @returns {{headings: {name: string, level: number}[], landmarks: {role: string, name: string}[]}}
+ */
+function outlineOfSnapshot(snapshot) {
+	const headings = [];
+	const landmarks = [];
+	for (const line of String(snapshot || '').split('\n')) {
+		const item = parseSnapshotLine(line);
+		if (!item) continue;
+		if (item.role === 'heading' && item.level)
+			headings.push({ name: item.name, level: item.level });
+		else if (LANDMARK_ROLES.includes(item.role)) {
+			// An unnamed region or form is no landmark (ARIA 1.2).
+			if ((item.role === 'region' || item.role === 'form') && !item.name) continue;
+			landmarks.push({ role: item.role, name: item.name });
+		}
+	}
+	return { headings, landmarks };
+}
+
+module.exports = {
+	LANDMARK_ROLES,
+	NAME_PREFIX_CHARACTERS,
+	ROLE_WORDS,
+	controlMismatch,
+	headingMismatch,
+	headingProblems,
+	landmarkMismatch,
+	landmarkProblems,
+	liveRegionProblems,
+	normalize,
+	outlineOfSnapshot,
+	parseSnapshotLine
+};

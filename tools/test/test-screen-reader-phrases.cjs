@@ -1,0 +1,227 @@
+// tools/test/test-screen-reader-phrases.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Screen Reader Phrase Matching Tests
+ * DESCRIPTION:
+ * Proves, without a screen reader, that the judge of the real NVDA, VoiceOver
+ * and Orca walks (tools/test/screen-reader/phrases.cjs) accepts each reader's
+ * own wording of a heading, a landmark, a control and a live region, and
+ * refuses a wrong name, a wrong level, a missing role or state, an order
+ * the reader did not follow and a live region it did not say.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const sr = require('./screen-reader/phrases.cjs');
+
+let checks = 0;
+const check = (condition, label) => {
+	checks++;
+	assert.ok(condition, label);
+};
+
+// The three readers' wording of one heading.
+const heading = { name: 'Métriques de frappe', level: 1 };
+for (const spoken of [
+	'Métriques de frappe, heading, level 1',
+	'heading level 1, Métriques de frappe',
+	'Métriques de frappe heading level 1'
+])
+	check(sr.headingMismatch(spoken, heading) === null, 'heading accepted: ' + spoken);
+check(sr.headingMismatch('Métriques de frappe, heading, level 2', heading) !== null, 'wrong level');
+check(sr.headingMismatch('Métriques, heading, level 1', heading) !== null, 'wrong name');
+check(sr.headingMismatch('Métriques de frappe, level 1', heading) !== null, 'no heading word');
+check(
+	sr.headingMismatch('heading level 11, Métriques de frappe', heading) !== null,
+	'level 11 is not 1'
+);
+
+// A long name cut by the reader still matches on its prefix.
+const long = {
+	name: 'Une phrase très longue qui décrit en détail ce que fait ce réglage précis',
+	level: 2
+};
+check(
+	sr.headingMismatch(
+		'heading level 2, Une phrase très longue qui décrit en détail ce que…',
+		long
+	) === null,
+	'a long name cut by the reader matches'
+);
+
+// The walk order: an extra phrase is allowed, a missing or swapped heading is not.
+const headings = [
+	{ name: 'One', level: 1 },
+	{ name: 'Two', level: 2 }
+];
+check(
+	sr.headingProblems(
+		['One, heading, level 1', 'Frame, heading, level 1', 'Two, heading, level 2'],
+		headings
+	).length === 0,
+	'an extra heading in a frame is allowed'
+);
+check(
+	sr.headingProblems(['Two, heading, level 2', 'One, heading, level 1'], headings).length === 1,
+	'a heading said out of order is refused'
+);
+check(
+	sr.headingProblems(['One, heading, level 1'], headings).length === 1,
+	'a silent heading is refused'
+);
+
+// Landmarks.
+check(
+	sr.landmarkMismatch('navigation landmark, Menu principal', {
+		role: 'navigation',
+		name: 'Menu principal'
+	}) === null,
+	'a named navigation landmark'
+);
+check(
+	sr.landmarkMismatch('main landmark', { role: 'main', name: '' }) === null,
+	'the main landmark'
+);
+check(
+	sr.landmarkMismatch('content info landmark', { role: 'contentinfo', name: '' }) === null,
+	'NVDA footer'
+);
+check(
+	sr.landmarkMismatch('footer', { role: 'contentinfo', name: '' }) === null,
+	'VoiceOver footer'
+);
+check(
+	sr.landmarkMismatch('navigation landmark', { role: 'navigation', name: 'Menu principal' }) !==
+		null,
+	'a landmark without its name is refused'
+);
+check(
+	sr.landmarkMismatch('Menu principal', { role: 'navigation', name: 'Menu principal' }) !== null,
+	'no role'
+);
+check(
+	sr.landmarkProblems(
+		['banner landmark', 'main landmark'],
+		[
+			{ role: 'banner', name: '' },
+			{ role: 'navigation', name: 'Pages' },
+			{ role: 'main', name: '' }
+		]
+	).length === 1,
+	'a landmark the walk skipped is refused'
+);
+assert.throws(() => sr.landmarkMismatch('x', { role: 'article', name: '' }), /No reader words/);
+checks++;
+
+// Controls: name, role and state.
+const box = { role: 'checkbox', name: 'Lire les aperçus', checked: true };
+check(sr.controlMismatch('Lire les aperçus, check box, checked', box) === null, 'NVDA checked box');
+check(
+	sr.controlMismatch('Lire les aperçus, checked, checkbox', box) === null,
+	'VoiceOver checked box'
+);
+check(
+	sr.controlMismatch('Lire les aperçus, check box, not checked', box) !== null,
+	'checked said unchecked'
+);
+check(
+	sr.controlMismatch('Lire les aperçus, unchecked, checkbox', box) !== null,
+	'VoiceOver unchecked'
+);
+check(
+	sr.controlMismatch('Lire les aperçus, check box, not checked', { ...box, checked: false }) ===
+		null,
+	'an unchecked box'
+);
+check(sr.controlMismatch('Lire les aperçus, button', box) !== null, 'wrong role word');
+check(
+	sr.controlMismatch('Copier, button', { role: 'button', name: 'Enregistrer' }) !== null,
+	'wrong name'
+);
+check(
+	sr.controlMismatch('button', { role: 'button', name: '' }) !== null,
+	'a nameless control is refused'
+);
+check(
+	sr.controlMismatch('Plus, button, collapsed', {
+		role: 'button',
+		name: 'Plus',
+		expanded: false
+	}) === null,
+	'a collapsed button'
+);
+check(
+	sr.controlMismatch('Plus, button', { role: 'button', name: 'Plus', expanded: true }) !== null,
+	'an expanded state not said'
+);
+check(
+	sr.controlMismatch('Nom, edit, blank', { role: 'textbox', name: 'Nom' }) === null,
+	'NVDA edit field'
+);
+check(
+	sr.controlMismatch('Nom, edit text', { role: 'textbox', name: 'Nom' }) === null,
+	'VoiceOver edit text'
+);
+check(
+	sr.controlMismatch('Envoyer, button, unavailable', {
+		role: 'button',
+		name: 'Envoyer',
+		disabled: true
+	}) === null,
+	'a disabled control said unavailable'
+);
+check(
+	sr.controlMismatch('Envoyer, button', { role: 'button', name: 'Envoyer', disabled: true }) !==
+		null,
+	'a disabled state not said'
+);
+
+// Live regions.
+check(
+	sr.liveRegionProblems('Lecture de la période choisie…', ['Lecture de la période choisie…'])
+		.length === 0,
+	'said'
+);
+check(
+	sr.liveRegionProblems('Copier, button', ['Rapport copié']).length === 1,
+	'a silent live region'
+);
+check(sr.liveRegionProblems('', ['  ']).length === 0, 'an emptied live region asks nothing');
+
+// Aria snapshot parsing.
+check(
+	JSON.stringify(sr.parseSnapshotLine('- checkbox "Lire \\"tout\\"" [checked]')) ===
+		JSON.stringify({ role: 'checkbox', name: 'Lire "tout"', checked: true }),
+	'a checked box with a quoted name'
+);
+check(sr.parseSnapshotLine('- checkbox "A"').checked === false, 'an unchecked box');
+check(sr.parseSnapshotLine('- button "Plus" [expanded=false]').expanded === false, 'collapsed');
+check(sr.parseSnapshotLine('- heading "T" [level=3]').level === 3, 'heading level');
+check(sr.parseSnapshotLine('text') === null, 'not an item');
+const outline = sr.outlineOfSnapshot(
+	[
+		'- banner:',
+		'  - navigation "Pages":',
+		'    - link "Accueil"',
+		'- main:',
+		'  - heading "Titre" [level=1]',
+		'  - region:',
+		'  - region "Résultats":',
+		'    - heading "Résultats" [level=2]',
+		'- contentinfo:'
+	].join('\n')
+);
+check(
+	outline.headings.length === 2 && outline.headings[1].level === 2,
+	'the headings of a snapshot'
+);
+check(
+	outline.landmarks.map((landmark) => landmark.role).join(',') ===
+		'banner,navigation,main,region,contentinfo',
+	'the landmarks of a snapshot, an unnamed region left out'
+);
+
+console.log(`test-screen-reader-phrases: ${checks} checks passed.`);

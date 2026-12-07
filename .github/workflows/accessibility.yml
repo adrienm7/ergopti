@@ -1,0 +1,245 @@
+# .github/workflows/accessibility.yml
+#
+# Real screen readers, one per desktop OS, read what a blind user reaches:
+# NVDA on Windows, VoiceOver on macOS, Orca on Linux, each driven by
+# Guidepup beside a headed browser (tools/test/screen-reader/run.cjs). Each
+# walks the Studio pages, every WebView window of Ergopti+ (fake host and
+# fixture data) and every page of the built site, and asserts what the
+# reader said: headings with their level, landmarks with their name, the
+# first Tab stops with their name, role and state, and each live region a
+# fixture state changes. NVDA also hears the Windows driver's own native
+# live region (the hotstring preview notice). New problems fail against
+# tools/test/screen-reader/baseline.json.
+#
+# A workflow of its own, beside CI: a reader run takes tens of minutes and
+# depends on screen-reader builds downloaded from Guidepup's releases, so it
+# neither lengthens nor gates the release pipeline; its red is still the
+# branch's red. The deterministic accessibility gates (axe, HTML_CodeSniffer,
+# reading, zoom, keyboard walks, accessibility trees) stay in CI's lanes.
+
+name: Accessibility (screen readers)
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dry:
+    name: 'Walk (tree reader)'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install Chromium
+        timeout-minutes: 30
+        run: node tools/ci/install-playwright.cjs chromium
+
+      # The walk itself, read from the accessibility tree: proves the targets
+      # open and the expectations hold before the readers spend their time.
+      - name: Walk every target with the tree reader
+        run: node tools/test/screen-reader/run.cjs --reader=dry --report="$RUNNER_TEMP/screen-reader-dry.json"
+
+      - name: Retain the walk report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-reader-dry
+          path: ${{ runner.temp }}/screen-reader-dry.json
+          if-no-files-found: warn
+
+  nvda:
+    name: 'NVDA (Windows)'
+    needs: [dry]
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Read AutoHotkey runtime contract
+        id: ahk-contract
+        shell: pwsh
+        run: |
+          $contract = Get-Content -LiteralPath "static/ergopti_plus/_shared/updater/data/windows_release_toolchain.json" -Raw | ConvertFrom-Json
+          "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
+          "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
+          "sha256=$($contract.runtime.sha256)" >> $env:GITHUB_OUTPUT
+
+      - name: Cache AutoHotkey runtime
+        id: cache-ahk
+        uses: actions/cache@v4
+        with:
+          path: C:\AutoHotkey
+          key: ahk-${{ steps.ahk-contract.outputs.version }}-${{ steps.ahk-contract.outputs.sha256 }}-windows
+
+      - name: Download AutoHotkey v2 runtime
+        if: steps.cache-ahk.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "${{ steps.ahk-contract.outputs.url }}" -OutFile "$env:TEMP\AHK.zip" -UseBasicParsing
+          $actual = (Get-FileHash -LiteralPath "$env:TEMP\AHK.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -cne "${{ steps.ahk-contract.outputs.sha256 }}") { throw "AutoHotkey archive digest mismatch: $actual" }
+          Expand-Archive -Path "$env:TEMP\AHK.zip" -DestinationPath "C:\AutoHotkey" -Force
+
+      - name: Cache the NVDA build
+        uses: actions/cache@v4
+        with:
+          path: ~\AppData\Local\guidepup
+          key: guidepup-nvda-${{ hashFiles('package-lock.json') }}
+
+      - name: Set up NVDA
+        shell: pwsh
+        run: |
+          npx --no-install guidepup setup --ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx --no-install guidepup install nvda
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install Chromium
+        shell: pwsh
+        run: npx --no-install playwright install chromium
+
+      - name: Build the site
+        shell: pwsh
+        run: npm run build
+
+      - name: Walk with NVDA
+        shell: pwsh
+        run: |
+          $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
+          node tools/test/screen-reader/run.cjs --reader=nvda --site=build --ahk="$ahk" --report="$env:RUNNER_TEMP\screen-reader-nvda.json"
+
+      - name: Retain the NVDA report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-reader-nvda
+          path: ${{ runner.temp }}/screen-reader-nvda.json
+          if-no-files-found: warn
+
+  voiceover:
+    name: 'VoiceOver (macOS)'
+    needs: [dry]
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Cache the VoiceOver preferences
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/guidepup
+          key: guidepup-voiceover-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Set up VoiceOver
+        run: |
+          npx --no-install guidepup setup --ci
+          npx --no-install guidepup install voiceover
+
+      - name: Install Chromium
+        run: npx --no-install playwright install chromium
+
+      - name: Build the site
+        run: npm run build
+
+      - name: Walk with VoiceOver
+        run: node tools/test/screen-reader/run.cjs --reader=voiceover --site=build --report="$RUNNER_TEMP/screen-reader-voiceover.json"
+
+      - name: Retain the VoiceOver report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-reader-voiceover
+          path: ${{ runner.temp }}/screen-reader-voiceover.json
+          if-no-files-found: warn
+
+  orca:
+    name: 'Orca (Linux)'
+    needs: [dry]
+    # Guidepup's Orca build needs Ubuntu 26.04 or later.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Firefox exposes its tree on the AT-SPI bus only when asked to.
+      GNOME_ACCESSIBILITY: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Cache the Orca build
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/guidepup
+          key: guidepup-orca-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Set up Orca
+        run: |
+          npx --no-install guidepup setup --ci
+          npx --no-install guidepup install orca
+
+      # The locked Playwright knows Ubuntu up to 24.04: its 24.04 Firefox build
+      # runs here once the libraries it lists are installed.
+      - name: Install Firefox
+        env:
+          PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
+        run: |
+          set -euo pipefail
+          wanted="$(node -e "const d=require('playwright-core/lib/server/registry/nativeDeps.js').deps['ubuntu24.04-x64'];console.log([...d.tools,...d.firefox].join(' '))")"
+          available=()
+          for package in $wanted; do
+            if apt-cache show "$package" >/dev/null 2>&1; then available+=("$package"); else echo "not in this release: $package"; fi
+          done
+          sudo apt-get install -y --no-install-recommends "${available[@]}"
+          npx --no-install playwright install firefox
+
+      - name: Build the site
+        run: npm run build
+
+      - name: Walk with Orca
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- node tools/test/screen-reader/run.cjs --reader=orca --site=build --report="$RUNNER_TEMP/screen-reader-orca.json"
+
+      - name: Retain the Orca report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-reader-orca
+          path: ${{ runner.temp }}/screen-reader-orca.json
+          if-no-files-found: warn

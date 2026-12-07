@@ -813,6 +813,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-trigger-sort.cjs"],
 			"repro": "npm run test:hotstring-editor-trigger-sort"
+		},
+		{
+			"id": "screen-reader-phrases",
+			"ordinal": 765,
+			"name": "the screen-reader walk refuses a heading, landmark or control said with a wrong name, level, role or state, an order the reader did not follow and a live region it did not say",
+			"cmd": "node",
+			"args": ["tools/test/test-screen-reader-phrases.cjs"],
+			"repro": "npm run test:screen-reader-phrases"
 		}
 	]
 }

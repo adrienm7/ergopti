@@ -1,0 +1,442 @@
+// tools/test/screen-reader/run.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Screen Reader Walk
+ * DESCRIPTION:
+ * Starts a real screen reader (NVDA on the Windows runner, VoiceOver on the
+ * macOS runner, Orca on the Linux runner, all through Guidepup) beside a
+ * headed browser, and walks what a blind user reaches: the Studio pages,
+ * every WebView window of Ergopti+ (the fake host and fixture data of
+ * app-windows-fixtures.cjs, in English) and, given a built site, every page
+ * of the site. On each it asserts what the reader SAID, against the page's
+ * accessibility tree (Playwright's aria snapshot):
+ *   headings  — the next-heading walk announces each heading, its level and
+ *               its name, in order (WCAG 1.3.1, 2.4.6, 2.4.10);
+ *   landmarks — the next-landmark walk announces each landmark with its name
+ *               (1.3.1, 2.4.1); not on VoiceOver, whose command is the auto
+ *               web spot;
+ *   controls  — the first TAB_STOPS Tab stops are announced with their name,
+ *               a role word and their checked, expanded, pressed or disabled
+ *               state (4.1.2, 2.5.3);
+ *   live      — each fixture state of a window that changes a live region
+ *               (a status, an alert, the progress lines) is said without a
+ *               focus move (4.1.3).
+ * Each problem is a row of the ratchet baseline.json beside this file, per
+ * reader and target: a new row fails, a row that is gone is reported to be
+ * removed. A target whose first walk finds a new row is walked again and
+ * only the rows both walks found count, so a reader's timing hiccup does
+ * not fail the run; a target where the reader says nothing at all fails
+ * outright (the reader is not reading).
+ *
+ * Usage: node tools/test/screen-reader/run.cjs --reader=nvda|voiceover|orca|dry
+ *   [--site=<built site folder>] [--only=<target,…>] [--report=<file.json>]
+ *   [--update-baseline]
+ * The dry reader speaks the aria snapshot itself: it proves the walk on any
+ * machine, without a reader, and is what the JS gate runs.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const phrases = require('./phrases.cjs');
+const { openReader, focusedControl } = require('./readers.cjs');
+const { serveStatic, installFakeHost } = require('../lib/app-window-host.cjs');
+const { WINDOWS } = require('../browser/app-windows-fixtures.cjs');
+
+const ROOT = path.resolve(__dirname, '..', '..', '..');
+const STATIC_ROOT = path.join(ROOT, 'static');
+const UI = '/ergopti_plus/_shared/ui/';
+const MANIFEST = JSON.parse(
+	fs.readFileSync(
+		path.join(STATIC_ROOT, 'ergopti_plus', '_shared', 'ui', 'apps.manifest.json'),
+		'utf8'
+	)
+);
+const BASELINE_PATH = path.join(__dirname, 'baseline.json');
+// Tab stops announced per target: enough to meet each kind of control a
+// window opens with, few enough to keep a reader run within its job.
+const TAB_STOPS = 12;
+// More moves than the tree has headings or landmarks, to hear the reader say
+// it found no more; past this the walk stops.
+const EXTRA_MOVES = 4;
+// The Studio pages the site frames, served from static/ as the site does.
+const STUDIO_PAGES = Object.freeze([
+	{
+		id: 'studio/editor',
+		path: UI + 'layout_editor/index.html',
+		ready: '#le-board [data-code="KeyA"]'
+	},
+	{
+		id: 'studio/comparer',
+		path: UI + 'layout_analysis/index.html',
+		ready: '#la-panel-home #la-corpus'
+	},
+	{
+		id: 'studio/optimiser',
+		path: UI + 'layout_optimizer/index.html',
+		ready: '.layout-optimizer h1'
+	},
+	{ id: 'studio/try', path: UI + 'layout_try/index.html', ready: 'main' }
+]);
+const VIEWPORT = Object.freeze({ width: 1280, height: 900 });
+
+/** The phrase said last in a move, or the empty string. */
+const last = (said) => (said.length ? said[said.length - 1] : '');
+/** Whether a move's phrases say the walk reached its end. */
+const ended = (said, previous) =>
+	said.length === 0 ||
+	/\bno (next|more) (heading|landmark)s?\b/i.test(said.join(' ')) ||
+	(previous !== null && last(said) === previous);
+
+/**
+ * Walks one opened target with the reader and returns its problems per check.
+ * @returns {Promise<{spoken: number, problems: Object<string, string[]>}>}
+ */
+async function walkTarget(reader, page, target) {
+	const outline = phrases.outlineOfSnapshot(await page.locator('body').ariaSnapshot());
+	await reader.toContent(page);
+	const problems = { headings: [], landmarks: [], controls: [], live: [] };
+	let spoken = 0;
+
+	const headingPhrases = [];
+	let previous = null;
+	for (let move = 0; move < outline.headings.length + EXTRA_MOVES; move++) {
+		const said = await reader.nextHeading();
+		spoken += said.length;
+		if (ended(said, previous)) break;
+		previous = last(said);
+		headingPhrases.push(said.join(', '));
+	}
+	problems.headings = phrases.headingProblems(headingPhrases, outline.headings);
+
+	if (reader.landmarks) {
+		await reader.toContent(page);
+		const landmarkPhrases = [];
+		previous = null;
+		for (let move = 0; move < outline.landmarks.length + EXTRA_MOVES; move++) {
+			const said = await reader.nextLandmark();
+			spoken += said.length;
+			if (ended(said, previous)) break;
+			previous = last(said);
+			landmarkPhrases.push(said.join(', '));
+		}
+		problems.landmarks = phrases.landmarkProblems(landmarkPhrases, outline.landmarks);
+	}
+
+	// The Tab walk last: it leaves NVDA and Orca in focus mode on a field.
+	await reader.toContent(page);
+	const seen = new Set();
+	for (let stop = 0; stop < TAB_STOPS; stop++) {
+		const said = await reader.tab();
+		spoken += said.length;
+		const control = await focusedControl(page);
+		if (!control) break;
+		const key = control.role + ' ' + control.name;
+		if (seen.has(key)) continue;
+		seen.add(key);
+		const mismatch = phrases.controlMismatch(said.join(', '), control);
+		if (mismatch) problems.controls.push(key + ': ' + mismatch);
+	}
+	return { spoken, problems, outline };
+}
+
+/**
+ * Runs one fixture state of a window while the reader listens, and returns
+ * the live-region texts it changed that the reader did not say.
+ */
+async function liveTarget(reader, page, state) {
+	await page.evaluate(() => {
+		window.__srChanged = new Map();
+		const regions = () =>
+			document.querySelectorAll(
+				'[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"], output'
+			);
+		window.__srBefore = new Map(Array.from(regions(), (region) => [region, region.textContent]));
+		window.__srRegions = regions;
+	});
+	const said = await reader.during(() => state.enter(page));
+	const texts = await page.evaluate(() =>
+		Array.from(window.__srRegions())
+			.filter(
+				(region) =>
+					region.checkVisibility() &&
+					region.textContent.trim() &&
+					window.__srBefore.get(region) !== region.textContent
+			)
+			.map((region) => region.textContent.replace(/\s+/g, ' ').trim())
+	);
+	return { texts, problems: phrases.liveRegionProblems(said.join(' '), texts) };
+}
+
+// The text the Windows probe announces: a preview row as the bubble's notice
+// words it, the category glyph read by its name first (_TooltipAnnouncementText).
+const NATIVE_PREVIEW_NOTICE = 'Autocorrection, ça va';
+
+/**
+ * The Windows driver's own live region (windows-live-region.ahk, through
+ * A11ySystem_Announce) said by NVDA while no focus moves.
+ * @param {object} reader
+ * @param {string} ahk - AutoHotkey64.exe.
+ * @returns {Promise<string[]>} The problems.
+ */
+async function nativeLiveRegion(reader, ahk) {
+	const { spawn } = require('node:child_process');
+	const probe = path.join(__dirname, 'windows-live-region.ahk');
+	let code = null;
+	let stderr = '';
+	const said = await reader.during(
+		() =>
+			new Promise((resolve, reject) => {
+				const child = spawn(ahk, ['/ErrorStdOut', probe, NATIVE_PREVIEW_NOTICE], {
+					stdio: ['ignore', 'ignore', 'pipe']
+				});
+				child.stderr.on('data', (chunk) => (stderr += chunk));
+				child.once('error', reject);
+				child.once('exit', (exit) => {
+					code = exit;
+					resolve();
+				});
+			})
+	);
+	if (code === 4)
+		return ['Windows reports no screen reader running: the driver would announce nothing'];
+	if (code !== 0) throw new Error('The live-region probe failed (exit ' + code + '): ' + stderr);
+	return phrases.liveRegionProblems(said.join(' '), [NATIVE_PREVIEW_NOTICE]);
+}
+
+/** Opens one app window (fake host, English, fixture data) in a fresh context. */
+async function openWindow(browser, origin, target) {
+	const app = MANIFEST.apps[target.id];
+	const size = target.size || { width: app.width, height: app.height };
+	const context = await browser.newContext({ viewport: size, reducedMotion: 'reduce' });
+	context.setDefaultTimeout(30000);
+	await context.route(
+		(url) => !url.href.startsWith(origin + '/'),
+		(route) => route.abort()
+	);
+	const page = await context.newPage();
+	await page.addInitScript(installFakeHost, {
+		bridge: target.bridge,
+		family: process.platform === 'win32' ? 'windows' : 'webkit',
+		locale: 'en',
+		host: target.host ? target.host.toString() : null
+	});
+	if (target.seed) await page.addInitScript(target.seed.script, target.seed.arg);
+	await page.goto(origin + UI + target.id + '/index.html');
+	if (target.fill) await target.fill(page);
+	await page.locator(target.ready).first().waitFor({ state: 'visible' });
+	return { context, page };
+}
+
+/** Opens a page of the Studio or the site in a fresh context. */
+async function openPage(browser, url, ready) {
+	const context = await browser.newContext({ viewport: { ...VIEWPORT }, reducedMotion: 'reduce' });
+	context.setDefaultTimeout(30000);
+	const origin = new URL(url).origin;
+	await context.route(
+		(request) => !request.href.startsWith(origin + '/'),
+		(route) => route.abort()
+	);
+	const page = await context.newPage();
+	await page.goto(url, { waitUntil: 'load' });
+	await page.locator(ready).first().waitFor({ state: 'visible' });
+	return { context, page };
+}
+
+/** Serves a built site on loopback as the site artifact smoke gate does. */
+async function serveSite(site) {
+	const smoke = require('../browser/site-artifact-smoke.playwright.cjs');
+	const server = http.createServer((request, response) =>
+		smoke.serveRequest(site, '', request, response, [])
+	);
+	await new Promise((resolve, reject) => {
+		server.once('error', reject);
+		server.listen(0, '127.0.0.1', resolve);
+	});
+	return server;
+}
+
+/** Rows of the ratchet: « target | check | problem ». */
+function rowsOf(results) {
+	const rows = [];
+	for (const [target, checks] of Object.entries(results))
+		for (const [check, problems] of Object.entries(checks))
+			for (const problem of problems) rows.push(target + ' | ' + check + ' | ' + problem);
+	return rows.sort();
+}
+
+/**
+ * Compares a reader's rows with its baseline.
+ * @returns {{added: string[], gone: string[]}}
+ */
+function compare(rows, baseline) {
+	const known = new Set(baseline);
+	const now = new Set(rows);
+	return {
+		added: rows.filter((row) => !known.has(row)),
+		gone: baseline.filter((row) => !now.has(row))
+	};
+}
+
+/** Reads the committed baseline: { reader: [rows] }. */
+function readBaseline() {
+	return fs.existsSync(BASELINE_PATH) ? JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')) : {};
+}
+
+async function main(args = process.argv.slice(2)) {
+	const flag = (name) => args.find((arg) => arg.startsWith('--' + name + '='))?.split('=')[1];
+	for (const arg of args)
+		assert.ok(
+			/^--(reader|site|only|report|ahk)=/.test(arg) || arg === '--update-baseline',
+			'Unknown argument ' + arg
+		);
+	const readerName = flag('reader');
+	assert.ok(readerName, '--reader=nvda|voiceover|orca|dry is required');
+	const only = flag('only') ? flag('only').split(',') : null;
+	const site = flag('site') ? path.resolve(flag('site')) : null;
+	const ahk = flag('ahk') || null;
+	assert.ok(!ahk || readerName === 'nvda', '--ahk drives the Windows probe, read by NVDA');
+	const { reader, browser: engine } = openReader(readerName);
+	const playwright = require('playwright');
+	const server = await serveStatic(STATIC_ROOT, 0);
+	const siteServer = site ? await serveSite(site) : null;
+	const origin = 'http://127.0.0.1:' + server.address().port;
+	const targets = [
+		...STUDIO_PAGES.map((page) => ({ kind: 'page', ...page, url: origin + page.path })),
+		...WINDOWS.map((window) => ({ kind: 'window', id: 'window/' + window.id, window })),
+		...(siteServer
+			? require('../../ci/site-artifact.cjs').SITE_ROUTES.map((route) => ({
+					kind: 'page',
+					id: 'site' + route,
+					url: 'http://127.0.0.1:' + siteServer.address().port + route,
+					ready: 'main'
+				}))
+			: []),
+		...(ahk ? [{ kind: 'native', id: 'native/windows-preview-live-region' }] : [])
+	].filter((target) => !only || only.includes(target.id));
+	assert.ok(targets.length > 0, 'No target selected');
+
+	// Screen readers do not read a headless browser.
+	const browser = await playwright[engine].launch({
+		headless: readerName === 'dry',
+		args: engine === 'chromium' ? ['--force-renderer-accessibility'] : []
+	});
+	const results = {};
+	const report = {};
+	const started = Date.now();
+	await reader.start();
+	try {
+		for (const target of targets) {
+			if (target.kind === 'native') {
+				const problems = await nativeLiveRegion(reader, ahk);
+				results[target.id] = { live: problems };
+				report[target.id] = { problems: results[target.id] };
+				console.log(`  ${target.id}: ${problems.length} problem(s)`);
+				continue;
+			}
+			const open = () =>
+				target.kind === 'window'
+					? openWindow(browser, origin, target.window)
+					: openPage(browser, target.url, target.ready);
+			const walkOnce = async () => {
+				const { context, page } = await open();
+				try {
+					return await walkTarget(reader, page, target);
+				} finally {
+					await context.close();
+				}
+			};
+			const begun = Date.now();
+			let walked = await walkOnce();
+			const firstRows = rowsOf({ [target.id]: walked.problems });
+			const baseline = new Set(readBaseline()[readerName] || []);
+			if (firstRows.some((row) => !baseline.has(row))) {
+				// A new row must survive a second walk to count.
+				const again = await walkOnce();
+				for (const check of Object.keys(walked.problems))
+					walked.problems[check] = walked.problems[check].filter((problem) =>
+						again.problems[check].includes(problem)
+					);
+				walked.spoken = Math.max(walked.spoken, again.spoken);
+			}
+			if (walked.spoken === 0 && readerName !== 'dry')
+				throw new Error(
+					readerName + ' said nothing on ' + target.id + ': the reader is not reading'
+				);
+			// Live regions: each fixture state of a window, from a fresh window.
+			if (target.kind === 'window')
+				for (const state of target.window.states || []) {
+					const { context, page } = await open();
+					try {
+						await reader.toContent(page);
+						const live = await liveTarget(reader, page, state);
+						for (const problem of live.problems)
+							walked.problems.live.push(state.name + ': ' + problem);
+					} finally {
+						await context.close();
+					}
+				}
+			results[target.id] = walked.problems;
+			report[target.id] = {
+				seconds: Math.round((Date.now() - begun) / 1000),
+				headings: walked.outline.headings.length,
+				landmarks: walked.outline.landmarks.length,
+				problems: walked.problems
+			};
+			const count = Object.values(walked.problems).reduce((sum, list) => sum + list.length, 0);
+			console.log(
+				`  ${target.id}: ${walked.outline.headings.length} heading(s), ` +
+					`${walked.outline.landmarks.length} landmark(s), ${count} problem(s), ` +
+					`${report[target.id].seconds} s`
+			);
+		}
+	} finally {
+		await reader.stop().catch(() => {});
+		await browser.close();
+		server.close();
+		if (siteServer) siteServer.close();
+	}
+	const reportFile = flag('report');
+	if (reportFile) fs.writeFileSync(reportFile, JSON.stringify(report, null, '\t') + '\n');
+	const rows = rowsOf(results);
+	const seconds = Math.round((Date.now() - started) / 1000);
+	if (args.includes('--update-baseline')) {
+		assert.ok(!only, 'A partial walk cannot set the baseline');
+		const baseline = readBaseline();
+		baseline[readerName] = rows;
+		fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, '\t') + '\n');
+		console.log(
+			`screen-reader (${readerName}): baseline written, ${rows.length} row(s), ${seconds} s.`
+		);
+		return;
+	}
+	const { added, gone } = compare(
+		rows,
+		(readBaseline()[readerName] || []).filter((row) => !only || only.includes(row.split(' | ')[0]))
+	);
+	for (const row of gone) console.log('  gone (remove from baseline.json): ' + row);
+	for (const row of added) console.log('  NEW: ' + row);
+	if (added.length) {
+		console.error(
+			`screen-reader (${readerName}): ${added.length} new problem(s) in ${targets.length} target(s).`
+		);
+		process.exitCode = 1;
+		return;
+	}
+	console.log(
+		`screen-reader (${readerName}): ${targets.length} target(s) walked, ${rows.length} known row(s), ${seconds} s.`
+	);
+}
+
+module.exports = { compare, rowsOf };
+
+if (require.main === module)
+	main().catch((error) => {
+		console.error(error);
+		process.exit(1);
+	});

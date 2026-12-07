@@ -870,6 +870,8 @@
 		"test:site-accessibility-ratchet": "node ./tools/test/test-site-accessibility-ratchet.cjs",
 		"test:app-windows-accessibility-ratchet": "node ./tools/test/test-app-windows-accessibility-ratchet.cjs",
 		"test:keyboard-walk": "node ./tools/test/test-keyboard-walk.cjs",
+		"test:screen-reader-phrases": "node ./tools/test/test-screen-reader-phrases.cjs",
+		"test:screen-reader": "node ./tools/test/screen-reader/run.cjs",
 		"test:heading-landmarks": "node ./tools/test/test-heading-landmarks.cjs",
 		"test:site-semantic-html": "node ./tools/test/test-site-semantic-html.cjs",
 		"test:studio-semantic-html": "node ./tools/test/test-studio-semantic-html.cjs",
@@ -910,6 +912,8 @@
 		"tocbot": "^4.30.0"
 	},
 	"devDependencies": {
+		"@guidepup/guidepup": "0.40.0",
+		"@guidepup/setup": "0.29.3",
 		"@stryker-mutator/core": "^9.6.1",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/enhanced-img": "^1.0.0",
