@@ -1037,10 +1037,6 @@ green `dev` run that follows the v1.1.1 release.
 - [ ] **[macOS] ScreenCaptureKit** capture from macOS 14 (`ScreenVisionCaptureKit.swift`, `-weak_framework` link): the
       first hosted macOS cell must compile; check the pixel size and `sourceRect` on Retina and mixed-density screens.
       Also compile the Swift matcher port (`ScreenVisionMatcher.swift`, exact ratio) and run `swift test`.
-- [ ] **[macOS] Anti-sleep library window:** adding an image or a text target is reported as doing nothing (maintainer,
-      2026-12-01). The shared store round-trips in a Lua harness; the fault is in the window, the real file system
-      or the capture. Read the daily log for the lines `Preset edit … refused`, `The presets document is invalid`,
-      `The library image could not be written` and `No library image: reason=…`, and report them.
 - [ ] **[Linux] AppImage self-update** on a real AppImage and a real release (FUSE, `$APPIMAGE`, the new daemon reports
       its pid, rollback to `<file>.old` and `<file>.failed-<pid>`); the Wayland screenshot portal (GNOME and Plasma);
       the display scale read (`GDK_SCALE`, `Xft.dpi`: GNOME text scaling moves `Xft.dpi`, a wrong read means a

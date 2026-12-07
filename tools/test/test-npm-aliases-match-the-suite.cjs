@@ -128,6 +128,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium checks delayed host initialization of the prompt editor; the
 	// shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/prompt-editor-initialization.playwright.cjs',
+	// Real Chromium drives the anti-sleep library page's « Ajouter » and its
+	// failure lines; the shared UI browser lane of Core / js runs it as its own step.
+	'tools/test/browser/keep-awake-library-add.playwright.cjs',
 	// Real Chromium checks multiline values in the personal information editor;
 	// the shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/personal-info-editor.playwright.cjs',

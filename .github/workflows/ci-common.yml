@@ -373,6 +373,9 @@ jobs:
       - name: Test shared prompt editor initialization
         run: npm run test:browser:prompt-editor-initialization
 
+      - name: Test the anti-sleep library page's add flow
+        run: npm run test:browser:keep-awake-library-add
+
       - name: Test shared personal info editor rendering
         run: npm run test:browser:personal-info-editor
 

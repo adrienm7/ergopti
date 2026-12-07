@@ -20,6 +20,12 @@
 ---    image name gets a fresh one, so an import never overwrites a preset.
 --- 4. The driver owns the window, its dialogs, the region selection, the
 ---    image conversion and the file I/O (ports).
+--- 5. Every list the page and a preset file receive is a JSON array, empty
+---    ones included (Presets.encodable_document): an empty list sent as {}
+---    broke the page's redraw, so an added target never appeared (macOS and
+---    Linux, 2026-12-07).
+--- 6. A message the host fails on is logged and answered with onFailure, so
+---    the window never stays silent.
 --- ==============================================================================
 
 local Json = require("core.text.engine.json")
@@ -112,7 +118,7 @@ function M.new(ports)
 
 	local function push_doc(extra)
 		local doc = library.document()
-		local payload = { doc = doc, thumbnails = thumbnails(doc) }
+		local payload = { doc = Presets.encodable_document(doc, Json.array), thumbnails = thumbnails(doc) }
 		for key, value in pairs(extra or {}) do payload[key] = value end
 		ports.push("onDoc", payload)
 	end
@@ -125,8 +131,9 @@ function M.new(ports)
 
 	local function ready()
 		local defaults = library.defaults()
+		local doc = library.document()
 		ports.push("initData", { strings = strings(), os = ports.os_name, defaults = defaults,
-			doc = library.document(), thumbnails = thumbnails(library.document()) })
+			doc = Presets.encodable_document(doc, Json.array), thumbnails = thumbnails(doc) })
 	end
 
 	local function edit(op, args)
@@ -163,8 +170,14 @@ function M.new(ports)
 		end
 		local ok, reason = library.edit("put_target", preset_id, "images",
 			{ id = id, file = id .. ".png", enabled = true, capture_scale = capture_scale })
-		Logger.info(LOG, "Library image %s added to preset %s (capture scale %s).", id, preset_id,
-			capture_scale and tostring(capture_scale) or "unknown")
+		if ok then
+			Logger.info(LOG, "Library image %s added to preset %s (capture scale %s).", id, preset_id,
+				capture_scale and tostring(capture_scale) or "unknown")
+		else
+			-- The store kept nothing: the PNG written above would be an orphan.
+			ports.remove_file(images_dir() .. sep .. id .. ".png")
+			Logger.warn(LOG, "Library image %s refused for preset %s: reason=%s.", id, preset_id, tostring(reason))
+		end
 		ports.push("onImage", { ok = ok == true, reason = reason, id = id })
 		push_doc()
 	end
@@ -191,8 +204,8 @@ function M.new(ports)
 		end
 		local path = ports.save_path(preset.id .. ".json")
 		if not path then return end
-		local text = Json.encode({ format = data.export_format, version = data.export_version, preset = preset,
-			images = images })
+		local text = Json.encode({ format = data.export_format, version = data.export_version,
+			preset = Presets.encodable_preset(preset, Json.array), images = images })
 		local ok = ports.write_file(path, text)
 		if not ok then Logger.error(LOG, "The preset export could not be written.") end
 		Logger.info(LOG, "Preset %s exported with %d image(s).", preset.id, #preset.images)
@@ -233,13 +246,7 @@ function M.new(ports)
 		push_doc()
 	end
 
-	--- Handles one message of the page.
-	--- @param message table
-	function host.on_message(message)
-		if type(message) ~= "table" or type(message.action) ~= "string" then
-			Logger.warn(LOG, "The library window sent a message without an action.")
-			return
-		end
+	local function dispatch(message)
 		local action = message.action
 		if action == "ready" then return ready() end
 		if action == "edit" then return edit(message.op, message.args) end
@@ -248,6 +255,20 @@ function M.new(ports)
 		if action == "import" then return import() end
 		if action == "close" then return ports.close() end
 		Logger.warn(LOG, "The library window sent an unknown action '%s'.", action)
+		ports.push("onFailure", { reason = "invalid_request" })
+	end
+
+	--- Handles one message of the page; a failure is logged and shown in the window.
+	--- @param message table
+	function host.on_message(message)
+		if type(message) ~= "table" or type(message.action) ~= "string" then
+			Logger.warn(LOG, "The library window sent a message without an action.")
+			return ports.push("onFailure", { reason = "invalid_request" })
+		end
+		local ok, err = pcall(dispatch, message)
+		if ok then return end
+		Logger.error(LOG, "The library window's '%s' failed: %s.", message.action, tostring(err))
+		ports.push("onFailure", { reason = "host_error" })
 	end
 
 	return host
