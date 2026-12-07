@@ -1,1 +1,27 @@
-{}
+{
+	"action_picker | light | arrow-highlight | visible-label": 1,
+	"action_picker | light | contents | visible-label": 1,
+	"action_picker | light | filled | visible-label": 1,
+	"action_picker | light | keyboard-fold | visible-label": 1,
+	"hotstring_editor | light | confirmation | visible-label": 2,
+	"hotstring_editor | light | duplicate trigger | visible-label": 1,
+	"hotstring_editor | light | entry form | visible-label": 1,
+	"hotstring_editor | light | entry form with the template panel open | visible-label": 1,
+	"hotstring_editor | light | filled | visible-label": 1,
+	"hotstring_editor | light | keyboard edit | visible-label": 1,
+	"hotstring_editor | light | keyboard move | visible-label": 1,
+	"hotstring_editor | light | search | visible-label": 1,
+	"hotstring_editor | light | section form | visible-label": 1,
+	"hotstring_editor | light | selection | visible-label": 2,
+	"metrics_typing | light | app-filter | visible-label": 3,
+	"metrics_typing | light | banners | visible-label": 3,
+	"metrics_typing | light | filled | visible-label": 3,
+	"metrics_typing | light | heatmap-key | visible-label": 3,
+	"metrics_typing | light | tab-bg | visible-label": 3,
+	"metrics_typing | light | tab-kc | visible-label": 3,
+	"metrics_typing | light | tab-sc | visible-label": 3,
+	"metrics_typing | light | tab-w | visible-label": 3,
+	"model_browser | light | filled | visible-label": 3,
+	"model_browser | light | unfolded | visible-label": 3,
+	"onboarding | light | hotstrings-yes | visible-label": 1
+}

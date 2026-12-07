@@ -70,6 +70,7 @@ const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
 const targetSize = require('../lib/target-size.cjs');
 // HTML_CodeSniffer's WCAG2AAA errors, the second automated AAA scanner.
 const htmlcs = require('../lib/htmlcs.cjs');
+const cognitive = require('../lib/cognitive-checks.cjs');
 
 // --root=dir serves another copy of static/ (an older commit's, to prove a fix
 // by scanning the code it replaced); the fixtures and the baseline stay these.
@@ -99,6 +100,10 @@ const OPERABILITY_RULE = 'keyboard-operability';
 // The rule names of the keyboard operability and text alternative checks.
 const OPERABLE_RULE = 'keyboard-operable';
 const IMAGES_RULE = 'text-alternatives';
+// The virtual time the light scheme's pass runs on once a state is walked,
+// so that a notice a timer hides within this delay is seen to go (WCAG
+// 2.2.1, 2.2.3, 2.2.4) without the gate waiting for it.
+const DISMISSAL_WINDOW_MS = 60000;
 
 /**
  * Describes the focused element, or null when the focus is outside the
@@ -299,6 +304,13 @@ async function openWindow(browser, origin, target, scheme, family) {
 		keys: operability.KEY_EVENTS
 	});
 	await page.addInitScript(appChecks.recordListeners);
+	// The light scheme's pass runs the page's timers on a clock it can move
+	// forward, and records each notice a timer hides (lib/cognitive-checks.cjs).
+	if (scheme === 'light') await page.clock.install();
+	await page.addInitScript(cognitive.observeDismissals, {
+		selector: cognitive.NOTICE_SELECTOR,
+		minTimedMs: cognitive.MIN_TIMED_MS
+	});
 	await page.addInitScript(installFakeHost, {
 		bridge: target.bridge,
 		family,
@@ -456,6 +468,38 @@ async function auditWindows(chromium, windows, family, port) {
 									nodes: operable.length,
 									targets: operable
 								});
+							// Every control shows a label its name holds (WCAG 3.3.2, 2.5.3).
+							const unlabelled = cognitive.labelProblems(
+								await page.evaluate(cognitive.collectLabels, cognitive.CONTROL_SELECTOR)
+							);
+							if (unlabelled.length)
+								findings.push({
+									window: target.id,
+									scheme,
+									state: state.name,
+									rule: cognitive.LABEL_RULE,
+									impact: 'serious',
+									help: 'Visible labels held by the accessible name (WCAG 3.3.2, 2.5.3)',
+									nodes: unlabelled.length,
+									targets: unlabelled
+								});
+							// Last, as it moves time on: a notice a timer hides within a
+							// minute of the state, or a refresh.
+							await page.clock.fastForward(DISMISSAL_WINDOW_MS);
+							const timed = cognitive.dismissalProblems(
+								await page.evaluate(cognitive.readDismissals)
+							);
+							if (timed.length)
+								findings.push({
+									window: target.id,
+									scheme,
+									state: state.name,
+									rule: cognitive.DISMISSAL_RULE,
+									impact: 'serious',
+									help: 'No refresh and no notice hidden by a timer (WCAG 2.2.1, 2.2.4)',
+									nodes: timed.length,
+									targets: timed
+								});
 							console.log(`  ${target.id} (${state.name}): ${stops} stops`);
 						}
 						assert.deepEqual(errors, [], target.id + ' (' + state.name + ', ' + scheme + ')');
@@ -474,6 +518,50 @@ async function auditWindows(chromium, windows, family, port) {
 		settled[index].map((error) => ({ ...scan.where, ...error, elements: undefined }))
 	);
 	return { findings, htmlcs: htmlcsFindings, htmlcsOthers };
+}
+
+/**
+ * The cognitive collectors (lib/cognitive-checks.cjs) see what they count,
+ * on a small page: a field named by its placeholder alone and a field whose
+ * name drops its visible label fail, a labelled field passes; a notice a
+ * 1.5 s timer hides is recorded once the clock moves on, one the reader's
+ * key hides is not, and a meta refresh is read.
+ * @param {object} browser - A launched Playwright browser.
+ */
+async function cognitiveSelfCheck(browser) {
+	const page = await browser.newPage();
+	try {
+		await page.clock.install();
+		await page.addInitScript(cognitive.observeDismissals, {
+			selector: cognitive.NOTICE_SELECTOR,
+			minTimedMs: cognitive.MIN_TIMED_MS
+		});
+		await page.goto('about:blank');
+		await page.setContent(`<html lang="en"><head><title>Check</title>
+			<meta http-equiv="refresh" content="300"></head><body><main><h1>Check</h1>
+			<label for="good">Name</label><input id="good">
+			<input id="placeholder" placeholder="Search">
+			<label for="dropped">First name</label><input id="dropped" aria-label="Field 1">
+			<p id="timed" role="status">Saved</p><p id="kept" role="alert">Error</p></main></body></html>`);
+		await page.evaluate(() => {
+			setTimeout(() => (document.getElementById('timed').hidden = true), 1500);
+			document.addEventListener('keydown', () => (document.getElementById('kept').hidden = true));
+		});
+		const labels = cognitive.labelProblems(
+			await page.evaluate(cognitive.collectLabels, cognitive.CONTROL_SELECTOR)
+		);
+		assert.equal(labels.length, 2, 'Two unlabelled fields: ' + labels.join('; '));
+		assert.ok(labels.some((line) => line.includes('input#placeholder')));
+		assert.ok(labels.some((line) => line.includes('input#dropped')));
+		await page.keyboard.press('Escape');
+		await page.clock.fastForward(DISMISSAL_WINDOW_MS);
+		const timed = cognitive.dismissalProblems(await page.evaluate(cognitive.readDismissals));
+		assert.equal(timed.length, 2, 'The timed notice and the refresh: ' + timed.join('; '));
+		assert.ok(timed.some((line) => line.includes('#timed') && line.includes('1500 ms')));
+		assert.ok(timed.some((line) => line.startsWith('meta refresh')));
+	} finally {
+		await page.close();
+	}
 }
 
 /**
@@ -624,6 +712,7 @@ async function htmlcsSelfCheck(browser) {
 async function selfCheck(chromium) {
 	const browser = await chromium.launch();
 	try {
+		await cognitiveSelfCheck(browser);
 		const page = await browser.newPage();
 		await page.addInitScript(appChecks.recordListeners);
 		// The init script runs from the next navigation on.

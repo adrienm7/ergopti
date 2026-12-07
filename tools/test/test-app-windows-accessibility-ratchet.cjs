@@ -30,6 +30,7 @@ const htmlcs = require('./lib/htmlcs.cjs');
 const targetSize = require('./lib/target-size.cjs');
 const zoom = require('./browser/app-windows-zoom.playwright.cjs');
 const readingGate = require('./browser/app-windows-reading.playwright.cjs');
+const cognitive = require('./lib/cognitive-checks.cjs');
 const reading = require('./browser/site-reading.cjs');
 
 const UI = path.resolve(__dirname, '../../static/ergopti_plus/_shared/ui');
@@ -344,9 +345,33 @@ function checkReadingGate() {
 	);
 }
 
+/**
+ * The accessibility scan counts the cognitive rules (lib/cognitive-checks.cjs)
+ * of every state, the time limits on a clock it moves forward.
+ */
+function checkCognitiveWiring() {
+	const source = fs.readFileSync(
+		path.join(__dirname, 'browser', 'app-windows-accessibility.playwright.cjs'),
+		'utf8'
+	);
+	for (const needle of [
+		'cognitive.collectLabels',
+		'cognitive.LABEL_RULE',
+		'cognitive.observeDismissals',
+		'cognitive.readDismissals',
+		'cognitive.DISMISSAL_RULE',
+		'page.clock.install()',
+		'page.clock.fastForward('
+	])
+		assert.ok(source.includes(needle), 'The scan runs ' + needle);
+	assert.equal(cognitive.LABEL_RULE, 'visible-label');
+	assert.equal(cognitive.DISMISSAL_RULE, 'timed-dismissal');
+}
+
 checkComparison();
 checkZoom();
 checkReadingGate();
+checkCognitiveWiring();
 checkTargetMinimum();
 checkReadingPreferences();
 checkBaseline();
