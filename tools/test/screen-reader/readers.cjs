@@ -251,18 +251,23 @@ function dryReader() {
 				window.__srLive = [];
 				const observer = new MutationObserver(() => {
 					for (const region of document.querySelectorAll(
-						'[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], output'
+						'[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"], output'
 					))
 						if (region.checkVisibility() && region.textContent.trim())
 							window.__srLive.push(region.textContent.trim());
 				});
-				observer.observe(document.body, { subtree: true, childList: true, characterData: true });
-				window.__srObserver = observer;
+				observer.observe(document.body, {
+					subtree: true,
+					childList: true,
+					characterData: true,
+					attributes: true
+				});
+				window.__srDryObserver = observer;
 			});
 			await action();
 			await delay(300);
 			return page.evaluate(() => {
-				window.__srObserver.disconnect();
+				window.__srDryObserver.disconnect();
 				return window.__srLive;
 			});
 		}

@@ -150,26 +150,35 @@ async function walkTarget(reader, page, target) {
  * the live-region texts it changed that the reader did not say.
  */
 async function liveTarget(reader, page, state) {
+	// A region is owed an announcement only for a text it showed while it was
+	// rendered: one filled while hidden (a closed panel's count) is read as
+	// plain text once shown, by every reader, and WCAG 4.1.3 asks no more.
 	await page.evaluate(() => {
-		window.__srChanged = new Map();
-		const regions = () =>
-			document.querySelectorAll(
-				'[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"], output'
-			);
-		window.__srBefore = new Map(Array.from(regions(), (region) => [region, region.textContent]));
-		window.__srRegions = regions;
+		const selector =
+			'[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"], output';
+		const before = new Map(
+			Array.from(document.querySelectorAll(selector), (region) => [region, region.textContent])
+		);
+		window.__srShown = new Map();
+		window.__srObserver = new MutationObserver(() => {
+			for (const region of document.querySelectorAll(selector)) {
+				const text = region.textContent;
+				if (before.get(region) === text || !text.trim()) continue;
+				if (region.checkVisibility()) window.__srShown.set(region, text);
+			}
+		});
+		window.__srObserver.observe(document.body, {
+			subtree: true,
+			childList: true,
+			characterData: true,
+			attributes: true
+		});
 	});
 	const said = await reader.during(() => state.enter(page));
-	const texts = await page.evaluate(() =>
-		Array.from(window.__srRegions())
-			.filter(
-				(region) =>
-					region.checkVisibility() &&
-					region.textContent.trim() &&
-					window.__srBefore.get(region) !== region.textContent
-			)
-			.map((region) => region.textContent.replace(/\s+/g, ' ').trim())
-	);
+	const texts = await page.evaluate(() => {
+		window.__srObserver.disconnect();
+		return Array.from(window.__srShown.values(), (text) => text.replace(/\s+/g, ' ').trim());
+	});
 	return { texts, problems: phrases.liveRegionProblems(said.join(' '), texts) };
 }
 
@@ -369,12 +378,14 @@ async function main(args = process.argv.slice(2)) {
 					readerName + ' said nothing on ' + target.id + ': the reader is not reading'
 				);
 			// Live regions: each fixture state of a window, from a fresh window.
+			let liveTexts = 0;
 			if (target.kind === 'window')
 				for (const state of target.window.states || []) {
 					const { context, page } = await open();
 					try {
 						await reader.toContent(page);
 						const live = await liveTarget(reader, page, state);
+						liveTexts += live.texts.length;
 						for (const problem of live.problems)
 							walked.problems.live.push(state.name + ': ' + problem);
 					} finally {
@@ -386,12 +397,14 @@ async function main(args = process.argv.slice(2)) {
 				seconds: Math.round((Date.now() - begun) / 1000),
 				headings: walked.outline.headings.length,
 				landmarks: walked.outline.landmarks.length,
+				liveTexts,
 				problems: walked.problems
 			};
 			const count = Object.values(walked.problems).reduce((sum, list) => sum + list.length, 0);
 			console.log(
 				`  ${target.id}: ${walked.outline.headings.length} heading(s), ` +
-					`${walked.outline.landmarks.length} landmark(s), ${count} problem(s), ` +
+					`${walked.outline.landmarks.length} landmark(s), ${liveTexts} live text(s), ` +
+					`${count} problem(s), ` +
 					`${report[target.id].seconds} s`
 			);
 		}
