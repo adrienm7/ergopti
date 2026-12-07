@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "A senha não pode estar vazia. Digite uma senha ou cancele para parar.",
 	"apps.encryptor.err_encrypt_failed": "A cifragem falhou. Verifique se a pasta do arquivo permite escrita e tem espaço livre e tente novamente.",
 	"apps.encryptor.err_file_missing": "Arquivo não encontrado. Pode ter sido movido ou renomeado: escolha-o novamente.",
+	"apps.encryptor.err_legacy_keeps_destination": "Este arquivo foi cifrado por uma versão anterior do Criptografador, que não consegue confirmar a senha, por isso o resultado nunca substitui um arquivo existente. Mova ou renomeie o arquivo abaixo e decifre novamente.",
 	"apps.encryptor.err_openssl_missing": "openssl não encontrado. Instale as Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "As senhas não coincidem. Digite a mesma senha duas vezes.",
 	"apps.encryptor.lbl_file": "Arquivo:",

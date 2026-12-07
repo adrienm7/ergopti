@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "La contraseña no puede estar vacía. Escribe una contraseña o cancela para salir.",
 	"apps.encryptor.err_encrypt_failed": "El cifrado ha fallado. Comprueba que la carpeta del archivo admite escritura y tiene espacio libre, y vuelve a intentarlo.",
 	"apps.encryptor.err_file_missing": "Archivo no encontrado. Puede que se haya movido o cambiado de nombre: vuelve a elegirlo.",
+	"apps.encryptor.err_legacy_keeps_destination": "Este archivo se cifró con una versión anterior del Encryptor, que no puede confirmar la contraseña, así que su resultado nunca reemplaza un archivo existente. Mueva o cambie el nombre del archivo de abajo y vuelva a descifrar.",
 	"apps.encryptor.err_openssl_missing": "openssl no encontrado. Instale las Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "Las contraseñas no coinciden. Escribe la misma contraseña dos veces.",
 	"apps.encryptor.lbl_file": "Archivo:",

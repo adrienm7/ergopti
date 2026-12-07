@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "Password cannot be empty. Type a password, or cancel to stop.",
 	"apps.encryptor.err_encrypt_failed": "Encryption failed. Check that the file’s folder is writable and has free space, then try again.",
 	"apps.encryptor.err_file_missing": "File not found. It may have been moved or renamed: choose it again.",
+	"apps.encryptor.err_legacy_keeps_destination": "This file was encrypted by an earlier Encryptor, which cannot confirm the password, so its result never replaces an existing file. Move or rename the file below, then decrypt again.",
 	"apps.encryptor.err_openssl_missing": "openssl not found. Install Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "Passwords do not match. Type the same password twice.",
 	"apps.encryptor.lbl_file": "File:",

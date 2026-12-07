@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "密码不能为空。请输入密码，或取消以停止。",
 	"apps.encryptor.err_encrypt_failed": "加密失败。请确认该文件所在的文件夹可写入且有剩余空间，然后重试。",
 	"apps.encryptor.err_file_missing": "文件未找到。它可能已被移动或重命名：请重新选择。",
+	"apps.encryptor.err_legacy_keeps_destination": "此文件由旧版加密器加密，旧版无法确认密码，因此其结果绝不会替换现有文件。请移动或重命名下方的文件，然后重新解密。",
 	"apps.encryptor.err_openssl_missing": "未找到 openssl。请安装 Xcode Command Line Tools。",
 	"apps.encryptor.err_password_mismatch": "两次输入的密码不一致。请输入两次相同的密码。",
 	"apps.encryptor.lbl_file": "文件：",

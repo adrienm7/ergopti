@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "Hasło nie może być puste. Wpisz hasło albo anuluj, aby przerwać.",
 	"apps.encryptor.err_encrypt_failed": "Szyfrowanie nie powiodło się. Sprawdź, czy folder pliku jest zapisywalny i ma wolne miejsce, a następnie spróbuj ponownie.",
 	"apps.encryptor.err_file_missing": "Plik nie znaleziony. Mógł zostać przeniesiony lub mieć zmienioną nazwę: wybierz go ponownie.",
+	"apps.encryptor.err_legacy_keeps_destination": "Ten plik został zaszyfrowany starszą wersją szyfrarza, która nie może potwierdzić hasła, więc wynik nigdy nie zastępuje istniejącego pliku. Przenieś lub zmień nazwę pliku poniżej, a następnie odszyfruj ponownie.",
 	"apps.encryptor.err_openssl_missing": "openssl nie znaleziony. Zainstaluj Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "Hasła nie są zgodne. Wpisz dwa razy to samo hasło.",
 	"apps.encryptor.lbl_file": "Plik:",

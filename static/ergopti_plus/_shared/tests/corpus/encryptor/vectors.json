@@ -1,6 +1,43 @@
 {
-	"$description": "Shared Encryptor vectors. `containers`: OpenSSL 3 produced each container (`openssl enc -e -aes-256-cbc -pbkdf2 -iter 600000` with the salt fixed, the `Salted__` header written as a random-salt run writes it) and decrypted it back; every driver must decrypt each one to its plaintext and, given the same salt, produce the same bytes. `names`: the destination each source path gets (encryptor `.enc` suffix added, decryption strips it, a bare `.enc` name gains `_decrypted`; the `.enc` test ignores case, as AppleScript's `ends with` does), as Encryptor.app/Contents/Resources/Scripts/main.applescript computes it. `wrong_password` must fail to decrypt `containers[0]`.",
+	"$description": "Shared Encryptor vectors (format: _shared/apps/data/encryptor/format.json, docs/security/encryptor_format.md). `containers`: the current, authenticated container of each plaintext, sealed with the salt given; every driver must decrypt each one to its plaintext, and a driver that can fix the salt must produce the same bytes. `legacy_containers`: the former bare OpenSSL envelope (`openssl enc -e -aes-256-cbc -pbkdf2 -iter 600000 -md sha256` with the salt fixed, the `Salted__` header written as a random-salt run writes it) of the same plaintexts with the same salts, which every driver must still decrypt. `wrong_password` must fail to decrypt `containers[0]`. `padding_wrong_password` is a wrong password whose key decrypts the envelope of `containers[padding_container]` to valid PKCS#7 padding: the former container accepted it and decoded `padding_legacy_plaintext_hex`, the current one must refuse it on its tag. `names`: the destination each source path gets (encryptor `.enc` suffix added, decryption strips it, a bare `.enc` name gains `_decrypted`; the `.enc` test ignores case, as AppleScript's `ends with` does), as Encryptor.app/Contents/Resources/Scripts/main.applescript computes it.",
 	"containers": [
+		{
+			"id": "empty-plaintext",
+			"password": "correct horse",
+			"plaintext_hex": "",
+			"salt_hex": "0001020304050607",
+			"container_hex": "4572676f707469456e630201000927c053616c7465645f5f00010203040506071c0dc11fbd81cc3e70e121e6071ede99138bd83c792f04acb75f73d5da4f8040a2c9c7637ff60d3f2de64fed300c605c"
+		},
+		{
+			"id": "one-block",
+			"password": "correct horse",
+			"plaintext_hex": "30313233343536373839616263646566",
+			"salt_hex": "a1b2c3d4e5f60718",
+			"container_hex": "4572676f707469456e630201000927c053616c7465645f5fa1b2c3d4e5f607182524c00ee5793f6edeacbbad689b3f2f3ede3fb3f749c673e03173006defe5694475526bfe5d54fa7cc9ccd5c89c575e7a8c6077c6a9601f9167ce4bee6b5e14"
+		},
+		{
+			"id": "binary-tail",
+			"password": "s3cr3t",
+			"plaintext_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+			"salt_hex": "ffeeddccbbaa9988",
+			"container_hex": "4572676f707469456e630201000927c053616c7465645f5fffeeddccbbaa9988097420dcf7e58e762215df06ab04ab1d5bad4b254f5bcfbc874ef4349e7528310ff26d8ee9a5bc510e4ccd60b8fc3ac8746fb246ca9fb6ed6ec0610a5133f3fba5742bf4bdb5163709adcf9e83b5b703"
+		},
+		{
+			"id": "utf8-password",
+			"password": "pässwörd ✓ é",
+			"plaintext_hex": "426f6e6a6f75722c20636869666672c3a920e29c930a",
+			"salt_hex": "1122334455667788",
+			"container_hex": "4572676f707469456e630201000927c053616c7465645f5f1122334455667788250700fe3f9a918c952d271eb0cc7ebee4220304163cfe3a28f94265c88be6d9e87060c54bf058b3ea31d46397ab2197a9334272a71ea7565501f9393870e29d"
+		},
+		{
+			"id": "shell-metacharacters",
+			"password": "'pw $HOME `x` \\ \"q\"",
+			"plaintext_hex": "6c696e65310d0a6c696e65320a",
+			"salt_hex": "8899aabbccddeeff",
+			"container_hex": "4572676f707469456e630201000927c053616c7465645f5f8899aabbccddeeff416fe4e0673b3853e5bcba40dc3662f8bf230a0cfb2030531536b6574716e26b2a265ea958cfde42fb0c8533c53fb334"
+		}
+	],
+	"legacy_containers": [
 		{
 			"id": "empty-plaintext",
 			"password": "correct horse",
@@ -38,6 +75,9 @@
 		}
 	],
 	"wrong_password": "correct horsf",
+	"padding_wrong_password": "wrong-328",
+	"padding_container": 1,
+	"padding_legacy_plaintext_hex": "49be3fca7bd171e9cbc52364b80c83476d0e69ab409a0aae96eecfe6113ead",
 	"names": [
 		{
 			"source": "/home/me/report.pdf",

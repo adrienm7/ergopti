@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "Le mot de passe ne peut pas être vide. Tapez un mot de passe, ou annulez pour arrêter.",
 	"apps.encryptor.err_encrypt_failed": "Le chiffrement a échoué. Vérifiez que le dossier du fichier est accessible en écriture et qu’il reste de la place, puis réessayez.",
 	"apps.encryptor.err_file_missing": "Fichier introuvable. Il a peut-être été déplacé ou renommé : choisissez-le à nouveau.",
+	"apps.encryptor.err_legacy_keeps_destination": "Ce fichier a été chiffré par une ancienne version de l’Encryptor, qui ne peut pas vérifier le mot de passe : son résultat ne remplace donc jamais un fichier existant. Déplacez ou renommez le fichier ci-dessous, puis relancez le déchiffrement.",
 	"apps.encryptor.err_openssl_missing": "openssl est introuvable. Installez les Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "Les mots de passe ne correspondent pas. Tapez deux fois le même mot de passe.",
 	"apps.encryptor.lbl_file": "Fichier :",

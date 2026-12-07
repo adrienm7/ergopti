@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "הסיסמה אינה יכולה להיות ריקה. הקלידו סיסמה, או בטלו כדי לעצור.",
 	"apps.encryptor.err_encrypt_failed": "ההצפנה נכשלה. ודאו שאפשר לכתוב לתיקיית הקובץ ושיש בה מקום פנוי, ונסו שוב.",
 	"apps.encryptor.err_file_missing": "הקובץ לא נמצא. ייתכן שהוא הועבר או ששמו שונה: בחרו אותו שוב.",
+	"apps.encryptor.err_legacy_keeps_destination": "קובץ זה הוצפן בגרסה קודמת של Encryptor, שאינה יכולה לאמת את הסיסמה, ולכן התוצאה שלו לעולם אינה מחליפה קובץ קיים. העבירו או שנו את שם הקובץ שלהלן, ואז פענחו שוב.",
 	"apps.encryptor.err_openssl_missing": "openssl לא נמצא. התקן את Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "הסיסמאות אינן תואמות. הקלידו את אותה סיסמה פעמיים.",
 	"apps.encryptor.lbl_file": "קובץ:",

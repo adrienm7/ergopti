@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "Het wachtwoord mag niet leeg zijn. Typ een wachtwoord, of annuleer om te stoppen.",
 	"apps.encryptor.err_encrypt_failed": "Versleuteling mislukt. Controleer of de map van het bestand beschrijfbaar is en vrije ruimte heeft en probeer het opnieuw.",
 	"apps.encryptor.err_file_missing": "Bestand niet gevonden. Het is misschien verplaatst of hernoemd: kies het opnieuw.",
+	"apps.encryptor.err_legacy_keeps_destination": "Dit bestand is versleuteld met een oudere versie van de versleuteling, die het wachtwoord niet kan bevestigen, dus het resultaat vervangt nooit een bestaand bestand. Verplaats of hernoem het bestand hieronder en ontsleutel opnieuw.",
 	"apps.encryptor.err_openssl_missing": "openssl niet gevonden. Installeer de Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "De wachtwoorden komen niet overeen. Typ twee keer hetzelfde wachtwoord.",
 	"apps.encryptor.lbl_file": "Bestand:",

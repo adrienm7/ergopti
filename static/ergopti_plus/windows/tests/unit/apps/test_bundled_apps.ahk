@@ -6,8 +6,10 @@
 ; Pins the Windows App Cloner and Encryptor (windows/apps/) to the shared
 ; contracts. The Encryptor decrypts every shared container the macOS and Linux
 ; Encryptors write (_shared/tests/corpus/encryptor/vectors.json) and, with the
-; same salt, writes the same bytes; a wrong password is refused and leaves an
-; approved destination intact; destinations follow the macOS names. App Cloner
+; same salt, writes the same bytes; a wrong password is always refused, even
+; one that passes the CBC padding, and leaves an approved destination intact; a
+; former, untagged container still opens but never replaces a file;
+; destinations follow the macOS names. App Cloner
 ; detects the shared families, quotes arguments as CommandLineToArgvW reads
 ; them, isolates each family's profile and says when a program cannot be
 ; isolated. The dialog flows and the tray launch run with scripted ports.
@@ -75,10 +77,13 @@ _BAT_WriteBytes(Path, Bytes) {
 
 _BAT_DecryptsSharedContainers() {
 	Envelope := _BAT_Format()
-	for Vector in _BAT_Vectors()["containers"] {
-		Plain := Encryptor_Open(Envelope, _BAT_Bytes(Vector["container_hex"]), Vector["password"])
-		AssertTrue(Plain is Buffer, Vector["id"] . ": the shared container must open")
-		AssertEqual(Vector["plaintext_hex"], _BAT_Hex(Plain), Vector["id"])
+	Vectors := _BAT_Vectors()
+	for Group in ["containers", "legacy_containers"] {
+		for Vector in Vectors[Group] {
+			Plain := Encryptor_Open(Envelope, _BAT_Bytes(Vector["container_hex"]), Vector["password"])
+			AssertTrue(Plain is Buffer, Group . " " . Vector["id"] . ": the shared container must open")
+			AssertEqual(Vector["plaintext_hex"], _BAT_Hex(Plain), Group . " " . Vector["id"])
+		}
 	}
 }
 Test("(bundled-apps-encryptor-vectors) decrypts every shared container the other drivers write", _BAT_DecryptsSharedContainers)
@@ -88,6 +93,7 @@ _BAT_SealsSharedBytes() {
 	for Vector in _BAT_Vectors()["containers"] {
 		Sealed := Encryptor_Seal(Envelope, _BAT_Bytes(Vector["plaintext_hex"]), Vector["password"], _BAT_Bytes(Vector["salt_hex"]))
 		AssertEqual(Vector["container_hex"], _BAT_Hex(Sealed), Vector["id"] . ": same salt, same bytes")
+		AssertEqual("current", Encryptor_Kind(Envelope, Sealed), Vector["id"] . ": a new file is the tagged container")
 	}
 }
 Test("(bundled-apps-encryptor-vectors) writes the shared container byte for byte", _BAT_SealsSharedBytes)
@@ -98,6 +104,58 @@ _BAT_RefusesWrongPassword() {
 	AssertFalse(Opened is Buffer, "a wrong password must not decode to garbage")
 }
 Test("(bundled-apps-encryptor-vectors) refuses a wrong password", _BAT_RefusesWrongPassword)
+
+; The vectors' padding_wrong_password decrypts the envelope to valid PKCS#7
+; padding: the former container accepted it, the tag must refuse it.
+_BAT_RefusesPaddingWrongPassword() {
+	Envelope := _BAT_Format()
+	Vectors := _BAT_Vectors()
+	Index := Vectors["padding_container"] + 1
+	Password := Vectors["padding_wrong_password"]
+	Legacy := Encryptor_Open(Envelope, _BAT_Bytes(Vectors["legacy_containers"][Index]["container_hex"]), Password)
+	AssertTrue(Legacy is Buffer, "the crafted password passes the CBC padding of the former container")
+	AssertEqual(Vectors["padding_legacy_plaintext_hex"], _BAT_Hex(Legacy), "and decodes garbage there")
+	Opened := Encryptor_Open(Envelope, _BAT_Bytes(Vectors["containers"][Index]["container_hex"]), Password)
+	AssertFalse(Opened is Buffer, "the tag refuses a wrong password the padding lets through")
+}
+Test("(encryptor-wrong-password-always-refused) refuses a wrong password that passes the CBC padding", _BAT_RefusesPaddingWrongPassword)
+
+; Hundreds of wrong passwords at a cheap iteration count: about one in 256 passes
+; the CBC padding, so the run holds several such passwords and every one is refused.
+_BAT_RefusesManyWrongPasswords() {
+	Envelope := _BAT_Format().Clone()
+	Envelope["iterations"] := 1000
+	Plain := _BAT_Bytes("000102030405060708090a0b0c0d0e0f10")
+	Sealed := Encryptor_Seal(Envelope, Plain, "right", _BAT_Bytes("0011223344556677"))
+	PaddingPassed := 0
+	loop 1024 {
+		Password := "wrong-" . A_Index
+		Secret := _Encryptor_Derive(Envelope, Password, Sealed.Ptr + 16 + 8)
+		Body := Sealed.Size - 16 - 8 - 8 - 32
+		if _Encryptor_Decrypt(Envelope, Secret, Sealed.Ptr + 16 + 8 + 8, Body) is Buffer
+			PaddingPassed += 1
+		_Encryptor_Forget(Secret)
+		AssertFalse(Encryptor_Open(Envelope, Sealed, Password) is Buffer, Password . " must be refused")
+	}
+	AssertTrue(PaddingPassed > 0, "some wrong passwords pass the CBC padding, so the tag is what refuses them")
+	AssertEqual(_BAT_Hex(Plain), _BAT_Hex(Encryptor_Open(Envelope, Sealed, "right")))
+}
+Test("(encryptor-wrong-password-always-refused) refuses every one of many wrong passwords", _BAT_RefusesManyWrongPasswords)
+
+_BAT_RefusesTamperedContainer() {
+	Envelope := _BAT_Format()
+	Vector := _BAT_Vectors()["containers"][2]
+	Sealed := _BAT_Bytes(Vector["container_hex"])
+	for Offset in [12, 20, Sealed.Size - 33, Sealed.Size - 1] {
+		Copy := _BAT_Bytes(Vector["container_hex"])
+		NumPut("UChar", NumGet(Copy, Offset, "UChar") ^ 1, Copy, Offset)
+		AssertFalse(Encryptor_Open(Envelope, Copy, Vector["password"]) is Buffer, "a flipped byte at " . Offset . " is refused")
+	}
+	Short := Buffer(Sealed.Size - 16)
+	BundledAppsNative_Copy(Short.Ptr, Sealed.Ptr, Short.Size)
+	AssertFalse(Encryptor_Open(Envelope, Short, Vector["password"]) is Buffer, "a truncated container is refused")
+}
+Test("(encryptor-wrong-password-always-refused) refuses a tampered or truncated container", _BAT_RefusesTamperedContainer)
 
 _BAT_NamesDestinations() {
 	Envelope := _BAT_Format()
@@ -115,11 +173,11 @@ _BAT_ConvertsFilesSafely() {
 	try {
 		Plain := _BAT_Bytes("00ff10e2889a0a")
 		_BAT_WriteBytes(Dir . "\note.bin", Plain)
-		AssertTrue(Encryptor_ConvertFile(Envelope, "encrypt", Dir . "\note.bin", Dir . "\note.bin.enc", "pässwörd"))
-		AssertTrue(Encryptor_ConvertFile(Envelope, "decrypt", Dir . "\note.bin.enc", Dir . "\back.bin", "pässwörd"))
+		AssertEqual("converted", Encryptor_ConvertFile(Envelope, "encrypt", Dir . "\note.bin", Dir . "\note.bin.enc", "pässwörd"))
+		AssertEqual("converted", Encryptor_ConvertFile(Envelope, "decrypt", Dir . "\note.bin.enc", Dir . "\back.bin", "pässwörd"))
 		AssertEqual(_BAT_Hex(Plain), _BAT_Hex(FileRead(Dir . "\back.bin", "RAW")))
 		FileAppend("previous", Dir . "\kept.bin")
-		AssertFalse(Encryptor_ConvertFile(Envelope, "decrypt", Dir . "\note.bin.enc", Dir . "\kept.bin", "wrong"))
+		AssertEqual("refused", Encryptor_ConvertFile(Envelope, "decrypt", Dir . "\note.bin.enc", Dir . "\kept.bin", "wrong"))
 		AssertEqual("previous", FileRead(Dir . "\kept.bin"), "a refused password leaves the destination intact")
 		Count := 0
 		loop files Dir . "\*", "F"
@@ -128,6 +186,33 @@ _BAT_ConvertsFilesSafely() {
 	} finally DirDelete(Dir, true)
 }
 Test("(bundled-apps-encryptor-files) round-trips a file and keeps an approved destination on refusal", _BAT_ConvertsFilesSafely)
+
+; The former container has no tag: a wrong password that passes its padding
+; decodes garbage, so its result never replaces an existing file.
+_BAT_LegacyKeepsDestination() {
+	Envelope := _BAT_Format()
+	Vectors := _BAT_Vectors()
+	Vector := Vectors["legacy_containers"][Vectors["padding_container"] + 1]
+	Dir := _BAT_WorkDir()
+	try {
+		_BAT_WriteBytes(Dir . "\old.enc", _BAT_Bytes(Vector["container_hex"]))
+		FileAppend("valuable", Dir . "\old")
+		AssertEqual("legacy_keeps_destination",
+			Encryptor_ConvertFile(Envelope, "decrypt", Dir . "\old.enc", Dir . "\old", Vectors["padding_wrong_password"]))
+		AssertEqual("legacy_keeps_destination",
+			Encryptor_ConvertFile(Envelope, "decrypt", Dir . "\old.enc", Dir . "\old", Vector["password"]))
+		AssertEqual("valuable", FileRead(Dir . "\old"), "an existing file is never replaced by a former container")
+		AssertEqual("converted", Encryptor_ConvertFile(Envelope, "decrypt", Dir . "\old.enc", Dir . "\fresh", Vector["password"]))
+		AssertEqual(Vector["plaintext_hex"], _BAT_Hex(FileRead(Dir . "\fresh", "RAW")), "a former container still opens")
+		Count := 0
+		loop files Dir . "\*", "F"
+			Count += 1
+		AssertEqual(3, Count, "no stage survives")
+		AssertEqual("converted", Encryptor_ConvertFile(Envelope, "encrypt", Dir . "\fresh", Dir . "\old.enc", Vector["password"]))
+		AssertEqual("current", Encryptor_Kind(Envelope, FileRead(Dir . "\old.enc", "RAW")), "saving again writes the tagged container")
+	} finally DirDelete(Dir, true)
+}
+Test("(encryptor-legacy-keeps-destination) a former container never replaces an existing file", _BAT_LegacyKeepsDestination)
 
 _BAT_EncryptorFlow() {
 	_BAT_Strings()
@@ -144,7 +229,7 @@ _BAT_EncryptorFlow() {
 			"reveal", (Path) => (State["revealed"] := Path))
 		AssertEqual("done", Encryptor_ProcessFile(Dir . "\doc.pdf", Ports))
 		AssertEqual("warning:" . AppText("apps.encryptor.err_password_mismatch"), Seen[3])
-		AssertTrue(Encryptor_ConvertFile(Ports["format"], "decrypt", Dir . "\doc.pdf.enc", Dir . "\check", "pw"))
+		AssertEqual("converted", Encryptor_ConvertFile(Ports["format"], "decrypt", Dir . "\doc.pdf.enc", Dir . "\check", "pw"))
 		AssertEqual("pdf bytes", FileRead(Dir . "\check"))
 		AssertEqual(Dir . "\doc.pdf.enc", State["revealed"], "Show in folder reveals the result")
 	} finally DirDelete(Dir, true)

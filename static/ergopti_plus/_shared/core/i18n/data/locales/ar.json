@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "لا يمكن أن تكون كلمة المرور فارغة. اكتب كلمة مرور، أو ألغِ العملية للتوقف.",
 	"apps.encryptor.err_encrypt_failed": "فشل التشفير. تحقق من أن مجلد الملف قابل للكتابة وفيه مساحة فارغة، ثم أعد المحاولة.",
 	"apps.encryptor.err_file_missing": "الملف غير موجود. ربما نُقل أو أُعيدت تسميته: اختره مرة أخرى.",
+	"apps.encryptor.err_legacy_keeps_destination": "تم تشفير هذا الملف بإصدار أقدم من أداة التشفير لا يمكنه التحقق من كلمة المرور، لذلك لا تحل نتيجته أبدًا محل ملف موجود. انقل الملف أدناه أو أعد تسميته، ثم أعد فك التشفير.",
 	"apps.encryptor.err_openssl_missing": "openssl غير موجود. قم بتثبيت Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "كلمتا المرور غير متطابقتين. اكتب كلمة المرور نفسها مرتين.",
 	"apps.encryptor.lbl_file": "الملف:",

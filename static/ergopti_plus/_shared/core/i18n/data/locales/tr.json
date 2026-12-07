@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "Şifre boş olamaz. Bir şifre yazın ya da durdurmak için iptal edin.",
 	"apps.encryptor.err_encrypt_failed": "Şifreleme başarısız oldu. Dosyanın klasörünün yazılabilir olduğunu ve boş alan bulunduğunu kontrol edip yeniden deneyin.",
 	"apps.encryptor.err_file_missing": "Dosya bulunamadı. Taşınmış ya da yeniden adlandırılmış olabilir: dosyayı yeniden seçin.",
+	"apps.encryptor.err_legacy_keeps_destination": "Bu dosya, parolayı doğrulayamayan eski bir şifreleyici sürümüyle şifrelendi; bu yüzden sonucu hiçbir zaman var olan bir dosyanın yerine geçmez. Aşağıdaki dosyayı taşıyın veya yeniden adlandırın, ardından yeniden şifresini çözün.",
 	"apps.encryptor.err_openssl_missing": "openssl bulunamadı. Xcode Command Line Tools yükleyin.",
 	"apps.encryptor.err_password_mismatch": "Şifreler eşleşmiyor. Aynı şifreyi iki kez yazın.",
 	"apps.encryptor.lbl_file": "Dosya:",

@@ -130,7 +130,13 @@ Encryptor_ProcessFile(Path, Ports) {
 		Ports["message"].Call("error", Title, Failure . "`n`n" . Err.Message)
 		return "failed"
 	}
-	if !Converted {
+	if Converted == "legacy_keeps_destination" {
+		; Not a failure message: the password may well be right.
+		Ports["message"].Call("error", Title, AppText("apps.encryptor.err_legacy_keeps_destination")
+			. "`n`n" . Target["destination"])
+		return "failed"
+	}
+	if Converted != "converted" {
 		Ports["message"].Call("error", Title, Failure)
 		return "failed"
 	}

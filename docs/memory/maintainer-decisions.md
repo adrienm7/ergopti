@@ -5,6 +5,25 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The Encryptor container is authenticated (2026-12-07)
+
+Decided by the maintainer on 2026-12-07, after a flaky Encryptor test showed
+that about one wrong password in 256 passed AES-CBC's padding check and
+replaced the user's file with garbage: on the three OS a new `.enc` file is
+the tagged container of `static/ergopti_plus/docs/security/encryptor_format.md`
+(header `ErgoptiEnc` v2, OpenSSL's `enc` envelope, HMAC-SHA256 over both, tag
+key HKDF-Expand of the PBKDF2 output). The tag is checked before any output is
+published, so a wrong password is always refused. Encrypt-then-MAC over CBC,
+not AES-GCM: `openssl enc` has no AEAD mode and macOS has only its system
+LibreSSL command line.
+
+A file in the former bare envelope is user data and still decrypts, but its
+result never replaces an existing file (refusal
+`apps.encryptor.err_legacy_keeps_destination`): its padding cannot tell a
+wrong password from a right one. Encrypting the file again writes the current
+container. There is no migration of existing files. Regressions
+`encryptor-wrong-password-always-refused`, `encryptor-legacy-keeps-destination`.
+
 ## Dictionary autocorrection and completion (2026-12-06)
 
 Asked by the maintainer on 2026-12-06: a deterministic, offline dictionary

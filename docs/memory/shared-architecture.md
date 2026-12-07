@@ -153,10 +153,16 @@ interpreter, Windows `--bundled-app` (`apps/bundled_app_entry.ahk` from source,
 the main executable when compiled, dispatched in `ErgoptiPlus.ahk` before the
 driver boots, so `BundledApp_Main` must never return). A 600000-iteration key
 derivation or a modal dialog inside a driver stalls its keyboard hook. The
-Encryptor file is OpenSSL's `enc` envelope declared in
-`_shared/apps/data/encryptor/format.json`; change it only together with
-`_shared/tests/corpus/encryptor/vectors.json`, which every driver decrypts and
-re-creates byte for byte. App Cloner isolation is
+Encryptor file is OpenSSL's `enc` envelope wrapped in a header and an
+HMAC-SHA256 tag, declared in `_shared/apps/data/encryptor/format.json` and
+`static/ergopti_plus/docs/security/encryptor_format.md`; change it only
+together with `_shared/tests/corpus/encryptor/vectors.json`, which every
+driver decrypts (the former bare envelopes included) and Windows and Node
+re-create byte for byte. Never trust CBC padding as a password check: it
+passes about one wrong password in 256 (`padding_wrong_password` is one).
+`openssl enc -S` omits the `Salted__` header on OpenSSL 3, so a fixture sealed
+with a fixed salt is headerless; seal a former-container fixture with a random
+salt. App Cloner isolation is
 `_shared/apps/data/app_cloner/families.json`; macOS's hand-written detection is held
 to it by `test-app-cloner-families.cjs`. A Windows program of no family cannot
 get its own profile (a shortcut cannot redirect `%APPDATA%`), so its clone is

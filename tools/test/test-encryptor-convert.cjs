@@ -6,8 +6,12 @@
  * DESCRIPTION:
  * Runs the Encryptor's actual conversion helper with the system OpenSSL over
  * private temporary files, behind a recording openssl shim that keeps every
- * argument it receives. The AppleScript that calls the helper cannot run off
- * macOS, so its password transport is checked on its source.
+ * argument it receives: neither the password nor the key derived from it
+ * reaches one. A wrong password is always refused, as the container is
+ * authenticated, so these scenarios cannot flake; a file in the former,
+ * untagged container still decrypts but never replaces an existing file. The
+ * AppleScript that calls the helper cannot run off macOS, so its password
+ * transport and its refusal messages are checked on its source.
  * ==============================================================================
  */
 
@@ -53,14 +57,12 @@ function passwordFile(name, secret) {
 	return file;
 }
 
-// AES-CBC carries no authentication: a wrong password is refused only when
-// the padding it decrypts to is invalid, which fails about once in 256 tries
-// with a random salt. A fixed salt makes each wrong-password case one known
-// ciphertext, checked to be refused, so the scenarios cannot flake.
-const FIXED_SALT = '0123456789abcdef';
-
-/** Seals `clear` as the helper does, with FIXED_SALT instead of a random one. */
-function sealFixed(clear, sealed, password) {
+/**
+ * Seals `clear` in the former container, OpenSSL's bare envelope, as the
+ * former helper did: with a random salt, the run that writes the `Salted__`
+ * header (OpenSSL 3 omits it when `-S` fixes the salt).
+ */
+function sealLegacy(clear, sealed, password) {
 	const done = spawnSync(
 		openssl,
 		[
@@ -70,8 +72,8 @@ function sealFixed(clear, sealed, password) {
 			'-pbkdf2',
 			'-iter',
 			'600000',
-			'-S',
-			FIXED_SALT,
+			'-md',
+			'sha256',
 			'-in',
 			clear,
 			'-out',
@@ -81,7 +83,8 @@ function sealFixed(clear, sealed, password) {
 		],
 		{ encoding: 'utf8' }
 	);
-	assert.equal(done.status, 0, `fixed-salt seal failed: ${done.stderr}`);
+	assert.equal(done.status, 0, `legacy seal failed: ${done.stderr}`);
+	assert.equal(fs.readFileSync(sealed).subarray(0, 8).toString('latin1'), 'Salted__');
 }
 
 /** Runs the helper through the recording shim. */
@@ -147,6 +150,12 @@ try {
 			const recorded = fs.readFileSync(argvLog, 'utf8');
 			assert.ok(recorded.includes(`file:${secret}`), 'OpenSSL reads the password file');
 			assert.ok(!recorded.includes('s3ntinel'), 'the password never reaches an OpenSSL argument');
+			assert.doesNotMatch(recorded, /[0-9a-f]{64}/i, 'no derived key reaches an OpenSSL argument');
+			assert.equal(
+				fs.readFileSync(sealed).subarray(0, 16).toString('hex'),
+				'4572676f707469456e630201000927c0',
+				'a new file is the tagged container'
+			);
 		}
 	);
 
@@ -177,19 +186,57 @@ try {
 		}
 	);
 
-	scenario('a wrong password is refused', () => {
+	scenario('(encryptor-wrong-password-always-refused) every wrong password is refused', () => {
 		const clear = path.join(work, 'wrong.txt');
 		const sealed = `${clear}.enc`;
+		const target = path.join(work, 'wrong-out.txt');
 		fs.writeFileSync(clear, 'x'.repeat(64));
-		sealFixed(clear, sealed, passwordFile('right.pw', SENTINEL));
-		const refused = convert(
-			'decrypt',
-			sealed,
-			path.join(work, 'wrong-out.txt'),
-			passwordFile('wrong.pw', 'nope')
-		);
-		assert.notEqual(refused.status, 0, 'OpenSSL reports the bad decrypt');
+		assert.equal(convert('encrypt', clear, sealed, passwordFile('right.pw', SENTINEL)).status, 0);
+		for (let index = 0; index < 8; index += 1) {
+			const refused = convert(
+				'decrypt',
+				sealed,
+				target,
+				passwordFile(`wrong-${index}.pw`, `nope-${index}`)
+			);
+			assert.equal(refused.status, 1, `wrong password ${index} is refused`);
+			assert.equal(fs.existsSync(target), false, 'nothing is written');
+		}
 	});
+
+	scenario(
+		'(encryptor-legacy-keeps-destination) a former container opens but never replaces a file',
+		() => {
+			const folder = fs.mkdtempSync(path.join(work, 'legacy-'));
+			const clear = path.join(folder, 'old.txt');
+			const sealed = `${clear}.enc`;
+			fs.writeFileSync(clear, 'sealed long ago\n');
+			sealLegacy(clear, sealed, passwordFile('old.pw', SENTINEL));
+			fs.writeFileSync(clear, 'valuable\n');
+			const kept = convert('decrypt', sealed, clear, passwordFile('old2.pw', SENTINEL));
+			assert.equal(kept.status, 65, kept.stderr);
+			assert.equal(fs.readFileSync(clear, 'utf8'), 'valuable\n', 'the existing file is kept');
+			assert.deepEqual(
+				fs.readdirSync(folder).sort(),
+				['old.txt', 'old.txt.enc'],
+				'no stage is left'
+			);
+			fs.rmSync(clear);
+			const opened = convert('decrypt', sealed, clear, passwordFile('old3.pw', SENTINEL));
+			assert.equal(opened.status, 0, opened.stderr);
+			assert.equal(fs.readFileSync(clear, 'utf8'), 'sealed long ago\n');
+			const code = fs
+				.readFileSync(applescript, 'utf8')
+				.split('\n')
+				.filter((line) => !/^\s*--/.test(line))
+				.join('\n');
+			assert.match(
+				code,
+				/if convert_status is 65 then\s+display alert \(\(err_legacy_keeps_destination of s\)/
+			);
+			assert.match(code, /"apps\.encryptor\.err_legacy_keeps_destination"/);
+		}
+	);
 
 	scenario(
 		'(bap-007-failure-reason) only OpenSSL refusals exit 1; the AppleScript names the others',
@@ -198,7 +245,7 @@ try {
 			const clear = path.join(folder, 'notes.txt');
 			const sealed = `${clear}.enc`;
 			fs.writeFileSync(clear, 'sealed\n');
-			sealFixed(clear, sealed, passwordFile('r.pw', SENTINEL));
+			assert.equal(convert('encrypt', clear, sealed, passwordFile('r.pw', SENTINEL)).status, 0);
 			const wrong = convert(
 				'decrypt',
 				sealed,

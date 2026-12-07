@@ -113,6 +113,7 @@
 	"apps.encryptor.err_empty_password": "Lösenordet får inte vara tomt. Skriv ett lösenord, eller avbryt för att sluta.",
 	"apps.encryptor.err_encrypt_failed": "Kryptering misslyckades. Kontrollera att filens mapp är skrivbar och har ledigt utrymme och försök igen.",
 	"apps.encryptor.err_file_missing": "Filen hittades inte. Den kan ha flyttats eller bytt namn: välj den igen.",
+	"apps.encryptor.err_legacy_keeps_destination": "Den här filen krypterades av en äldre version av krypteraren, som inte kan bekräfta lösenordet, så resultatet ersätter aldrig en befintlig fil. Flytta eller byt namn på filen nedan och dekryptera sedan igen.",
 	"apps.encryptor.err_openssl_missing": "openssl hittades inte. Installera Xcode Command Line Tools.",
 	"apps.encryptor.err_password_mismatch": "Lösenorden stämmer inte överens. Skriv samma lösenord två gånger.",
 	"apps.encryptor.lbl_file": "Fil:",
