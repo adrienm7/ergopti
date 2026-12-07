@@ -80,7 +80,9 @@ function runModel({ seed, editIndex, picker, eraseChecked, output, body }) {
 		console,
 		document: {
 			getElementById: (id) => fields[id] || element(),
-			createElement: () => element()
+			createElement: () => element(),
+			// The « saved » notice waits for the reader's next key or click.
+			addEventListener() {}
 		},
 		makeHostBridge: () => function () {},
 		setTimeout: (callback) => {

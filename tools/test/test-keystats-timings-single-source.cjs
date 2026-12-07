@@ -203,7 +203,6 @@ const SOURCE_PINS = [
 	...[
 		['hotstring_editor_focus_delay_ms', /\bconst FOCUS_DELAY_MS = (\d+);/g],
 		['hotstring_editor_edit_focus_delay_ms', /\bconst EDIT_FOCUS_DELAY_MS = (\d+);/g],
-		['hotstring_editor_toast_ms', /\bconst TOAST_MS = (\d+);/g],
 		['hotstring_editor_add_entry_delay_ms', /\bconst ADD_ENTRY_DELAY_MS = (\d+);/g]
 	].map(([key, pattern]) => ({
 		section: 'ui',

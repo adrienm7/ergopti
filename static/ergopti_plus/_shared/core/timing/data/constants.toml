@@ -1387,9 +1387,6 @@ hotstring_editor_focus_delay_ms = 80
 # The same delay for the trigger field when an existing entry is edited.
 hotstring_editor_edit_focus_delay_ms = 50
 
-# How long the hotstring editor toast stays visible.
-hotstring_editor_toast_ms = 1400
-
 # Delay before the hotstring editor opens the new entry form after a section was
 # created.
 hotstring_editor_add_entry_delay_ms = 300

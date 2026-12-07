@@ -46,7 +46,8 @@ function runModel(seed, editIndex, caseChecked = true, identityMode = false) {
 
 	const context = vm.createContext({
 		console,
-		document: { getElementById: (id) => fields[id] || element() },
+		// The « saved » notice waits for the reader's next key or click.
+		document: { getElementById: (id) => fields[id] || element(), addEventListener() {} },
 		makeHostBridge: () => function () {},
 		setTimeout: (callback) => {
 			callback();
