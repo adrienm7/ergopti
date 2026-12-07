@@ -1188,6 +1188,12 @@ M.features = {
 		path = "layout.game_chat_resync_key", id = "game_chat_resync_key", section = "layout", default = "Backquote", type = "string", description_key = "menu.layout.game_chat_resync_key", platforms = { "ahk", "hs", "linux" }, recommended = "Backquote", family = "setting",
 	},
 	{
+		path = "layout.game_chat_vision", id = "game_chat_vision", section = "layout", default = {  }, type = "map", description_key = "menu.layout.game_chat_vision", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
+		path = "layout.game_chat_vision_interval_ms", id = "game_chat_vision_interval_ms", section = "layout", default = 200, type = "number", description_key = "menu.layout.game_chat_vision_interval_ms", platforms = { "ahk", "hs", "linux" }, recommended = 200, family = "setting", preset_values = { 100, 200, 300, 500, 1000 },
+	},
+	{
 		path = "category_enabled.hotstrings", section = "category_enabled", platforms = { "ahk" },
 	},
 	{

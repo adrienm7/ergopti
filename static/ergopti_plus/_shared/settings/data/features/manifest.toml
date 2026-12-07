@@ -4893,6 +4893,41 @@ family = "setting"
 type = "string"
 description_key = "menu.layout.game_chat_resync_key"
 
+# Phase 2 of game mode and chat mode (maintainer idea of 2026-12-07): seeing the
+# game's open chat box corrects a chat state the keys lost (the chat closed by
+# the game itself, opened with the mouse). game_chat_vision maps a game's
+# identity to its reference: image (a PNG file name in the configuration
+# folder's game_chat/), x, y, width and height (the region of the game window
+# it was captured from, fractions of the window) and threshold (the least
+# match score, _shared/shortcuts/data/auto_click_defaults.json's when absent).
+# Only that region of the game window is captured, every
+# game_chat_vision_interval_ms while the game has the focus, with the budget and
+# backoff of [screen_vision] in the timings. The chat key stays the instant
+# trigger. Policy: _shared/layouts/engine/emulation/game_chat_vision.lua (Windows
+# twin modules/keymap/keylayout/game_chat_vision.ahk), pinned by
+# _shared/tests/corpus/layouts/game_chat_vision_vectors.json.
+[[features.layout]]
+id = "game_chat_vision"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev"], windows = [] }
+default = {}
+recommended = {}
+family = "setting"
+type = "map"
+description_key = "menu.layout.game_chat_vision"
+
+[[features.layout]]
+id = "game_chat_vision_interval_ms"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev"], windows = [] }
+default = 200
+recommended = 200
+family = "setting"
+type = "number"
+# The menu offers these; any whole number between the first and the last is valid.
+preset_values = [100, 200, 300, 500, 1000]
+description_key = "menu.layout.game_chat_vision_interval_ms"
+
 
 
 # ================================

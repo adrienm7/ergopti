@@ -1482,6 +1482,8 @@ local function main()
 			end
 			if rebuild_tray_menu then rebuild_tray_menu() end
 			require("modules.keymap.pause_layout_switch").on_pause_change(paused)
+			-- A paused driver looks at no game's chat.
+			require("modules.keymap.game_keys_focus").on_pause_change(paused)
 			return remapper_paused == true
 		end,
 	})

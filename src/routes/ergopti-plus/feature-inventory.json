@@ -6081,6 +6081,36 @@
 		"reason": null
 	},
 	{
+		"path": "layout.game_chat_vision",
+		"family": "setting",
+		"labels": {
+			"fr": "Détection du chat à l’écran",
+			"en": "Chat detection on screen"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "layout.game_chat_vision_interval_ms",
+		"family": "setting",
+		"labels": {
+			"fr": "Intervalle de détection du chat (ms)",
+			"en": "Chat detection interval (ms)"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "category_enabled.hotstrings",
 		"family": "feature",
 		"labels": {

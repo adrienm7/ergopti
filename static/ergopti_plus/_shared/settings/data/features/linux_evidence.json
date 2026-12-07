@@ -561,7 +561,12 @@
 				"static/ergopti_plus/linux/tests/unit/platform/input/keyboard_hook/test_consumed_held_key.lua",
 				"static/ergopti_plus/_shared/layouts/engine/emulation/game_chat.lua",
 				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat.lua",
-				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat_mode.lua"
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat_mode.lua",
+				"static/ergopti_plus/_shared/layouts/engine/emulation/game_chat_vision.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat_vision.lua",
+				"static/ergopti_plus/linux/modules/keymap/game_chat_look.lua",
+				"static/ergopti_plus/linux/modules/keymap/game_chat_capture.lua",
+				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_chat_look.lua"
 			],
 			"members": [
 				"layout.emulated_layout",
@@ -571,6 +576,8 @@
 				"layout.game_chat_default_keys",
 				"layout.game_chat_keys",
 				"layout.game_chat_resync_key",
+				"layout.game_chat_vision",
+				"layout.game_chat_vision_interval_ms",
 				"layout.ergopti_variant",
 				"layout.ergopti_base",
 				"layout.ergopti_alt_gr",

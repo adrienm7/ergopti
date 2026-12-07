@@ -8,7 +8,8 @@
 --- ergopti_base), its AltGr layer (ergopti_alt_gr) and its four row switches
 --- (emulate_<row>), « Touches de jeu » (game_keys, game_keys_apps) and the
 --- chat keys of game mode (game_chat_default_keys, game_chat_keys,
---- game_chat_resync_key). The
+--- game_chat_resync_key) and its chat detection on screen (game_chat_vision,
+--- game_chat_vision_interval_ms). The
 --- emulation (modules/keymap/layout_emulation.lua) reads them through the
 --- shared resolvers; this module writes them for the menu.
 ---
@@ -29,6 +30,7 @@ local ConfigOutdated = require("settings.engine.migration.outdated")
 local Settings = require("layouts.engine.emulation.settings")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local GameChat = require("layouts.engine.emulation.game_chat")
+local GameChatVision = require("layouts.engine.emulation.game_chat_vision")
 local LOG = "infra.layout_emulation_preferences"
 
 --- Reads config.toml and its exact source.
@@ -130,6 +132,27 @@ end
 function M.set_game_chat_keys(app, codes)
 	local values = GameChat.write_values(M.game_chat(), "linux", app, codes)
 	return values ~= nil and publish(values)
+end
+
+--- The chat detection settings in force.
+--- @param config table|nil A parsed config.toml already read; read now when nil.
+--- @return table settings layouts/engine/emulation/game_chat_vision.lua's resolve result.
+function M.game_chat_vision(config)
+	return GameChatVision.resolve(config or (M.snapshot()), Manifest.default_for,
+		function(segments, detail) ConfigOutdated.report(segments, detail, Logger) end)
+end
+
+--- Sets or removes a game's chat reference.
+--- @param app string The game's WM class or app_id.
+--- @param ref table|nil The reference; nil removes it.
+--- @return boolean committed
+function M.set_game_chat_vision(app, ref)
+	local called, values = pcall(GameChatVision.write_values, M.game_chat_vision(), "linux", app, ref)
+	if not called then
+		Logger.error(LOG, "Refused chat reference for %s: %s.", tostring(app), tostring(values))
+		return false
+	end
+	return publish(values)
 end
 
 return M

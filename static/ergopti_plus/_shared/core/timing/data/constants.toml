@@ -633,6 +633,21 @@ region_select_timeout_ms = 120000
 # AHK: platform/system/vision/region_select.ahk.
 region_select_track_ms = 15
 
+# Game chat detection (layout.game_chat_vision): a look at the game's chat
+# region that takes longer than the budget doubles the wait before the next one,
+# up to the cap, and the wait comes back to the chosen interval once looks are
+# cheap again; after the chat key or Enter changed the mode, what is on screen
+# is not trusted for the grace (the game draws or erases its chat box late).
+# Not durations: how many looks in a row must agree before the mode changes,
+# and the largest region in pixels a look may capture.
+# LX, HS: _shared/layouts/engine/emulation/game_chat_vision.lua.
+# AHK: modules/keymap/keylayout/game_chat_vision.ahk.
+game_chat_vision_budget_ms = 60
+game_chat_vision_max_interval_ms = 2000
+game_chat_vision_grace_ms = 800
+game_chat_vision_confirmations = 2
+game_chat_vision_max_region_px = 200000
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Keystats

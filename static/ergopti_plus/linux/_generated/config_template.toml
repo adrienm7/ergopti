@@ -859,6 +859,7 @@ emulated_layout_recents = []
 game_keys = "physical"
 game_chat_default_keys = ["Enter"]
 game_chat_resync_key = "Backquote"
+game_chat_vision_interval_ms = 200
 pause_switch_enabled = false
 on_pause = ""
 on_resume = ""
@@ -870,6 +871,10 @@ on_resume = ""
 
 
 [layout.game_chat_keys]
+
+
+
+[layout.game_chat_vision]
 
 
 

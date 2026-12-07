@@ -8,7 +8,8 @@
 --- layout_ergopti_variant, layout_ergopti_base, layout_ergopti_alt_gr,
 --- layout_emulate_<row>, the « Touches de jeu » layout_game_keys and
 --- layout_game_keys_apps, and game chat mode's layout_game_chat_default_keys,
---- layout_game_chat_keys and layout_game_chat_resync_key), so the keyboard-layout scope's restore and clear, the
+--- layout_game_chat_keys and layout_game_chat_resync_key, and its chat detection's
+--- layout_game_chat_vision and layout_game_chat_vision_interval_ms), so the keyboard-layout scope's restore and clear, the
 --- session demotions and every save see them like any other row. The emulation
 --- (modules/keymap/layout_emulation.lua) reads config.toml through the shared
 --- resolver after each save.
@@ -20,6 +21,7 @@ local Logger = require("core.logger.engine.logger")
 local Settings = require("layouts.engine.emulation.settings")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local GameChat = require("layouts.engine.emulation.game_chat")
+local GameChatVision = require("layouts.engine.emulation.game_chat_vision")
 local ConfigKeys = require("settings.engine.keys")
 local LOG = "infra.layout_emulation_preferences"
 
@@ -151,6 +153,36 @@ end
 function M.set_game_chat_keys(state, save_prefs, app, codes)
 	local values = GameChat.write_values(M.game_chat(state), "macos", app, codes)
 	return values ~= nil and publish(state, save_prefs, values)
+end
+
+--- The chat detection settings the menu state holds.
+--- @param state table The menu preference state.
+--- @return table settings layouts/engine/emulation/game_chat_vision.lua's resolve result.
+function M.game_chat_vision(state)
+	local layout = {}
+	if type(state) == "table" then
+		for _, leaf in ipairs({ "GAME_CHAT_VISION", "GAME_CHAT_VISION_INTERVAL_MS" }) do
+			layout[ConfigKeys.LEAF[leaf]] = state[flat_key(ConfigKeys.KEY["LAYOUT_" .. leaf])]
+		end
+	end
+	return GameChatVision.resolve({ layout = layout }, Manifest.default_for, function(segments, detail)
+		require("settings.engine.migration.outdated").report(segments, detail, Logger)
+	end)
+end
+
+--- Saves or removes a game's chat reference.
+--- @param state table
+--- @param save_prefs function
+--- @param app string The game's bundle identifier.
+--- @param ref table|nil Its reference; nil to stop detecting its chat.
+--- @return boolean committed
+function M.set_game_chat_vision(state, save_prefs, app, ref)
+	local ok, values = pcall(GameChatVision.write_values, M.game_chat_vision(state), "macos", app, ref)
+	if not ok then
+		Logger.error(LOG, "Refused chat reference for %s: %s.", tostring(app), tostring(values))
+		return false
+	end
+	return publish(state, save_prefs, values)
 end
 
 return M

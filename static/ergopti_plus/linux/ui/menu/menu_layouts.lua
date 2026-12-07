@@ -61,6 +61,31 @@ local function edit_chat_keys(app, chat_settings, changed, ports)
 	return committed
 end
 
+--- The front game's chat detection port of the shared game_keys_rows: its
+--- reference, why its looks stopped, capture and remove.
+--- @param app string The game's WM class or app_id.
+--- @param vision_settings table game_chat_vision.lua resolve's result.
+--- @param changed function (committed) The menu's change handler.
+--- @return table port
+local function vision_port(app, vision_settings, changed)
+	local Vision = require("layouts.engine.emulation.game_chat_vision")
+	local Focus = require("modules.keymap.game_keys_focus")
+	local function vision_changed(committed)
+		if committed and Focus.is_initialised() then Focus.vision_changed() end
+		changed(committed)
+	end
+	local refused = Focus.is_initialised() and Focus.vision_refused(app) or nil
+	return {
+		has_ref = Vision.ref_for(vision_settings, "linux", app) ~= nil,
+		refused_key = refused and Vision.reason_key(refused) or nil,
+		can_capture = true,
+		capture = function() require("modules.keymap.game_chat_capture").run(app, vision_changed) end,
+		remove = function()
+			vision_changed(require("infra.layout_emulation_preferences").set_game_chat_vision(app, nil))
+		end,
+	}
+end
+
 local function _build_layouts(ctx)
 	local receive = ManifestMenu and ManifestMenu.group_receiver("top_level", "keyboard_layout")
 	if not receive then return nil end
@@ -278,6 +303,8 @@ local function _build_layouts(ctx)
 				edit = function() edit_chat_keys(app, chat_settings, changed) end,
 				resync_label = Focus.resync_label(),
 				reason_key = Focus.no_qwerty_reason(),
+				vision = overridden and app ~= nil
+					and vision_port(app, Preferences.game_chat_vision(current_layout_config()), changed) or nil,
 			},
 		})
 	end

@@ -44,7 +44,7 @@
 				{
 					"file": "static/ergopti_plus/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "7e0dc306cc9cd9b925f4b235984e1114c98deb19658dd40cacb3e31a18bd43e5"
+					"sha256": "1b2755c4d77422c95d5c67c2a2e24d0e98622414e22d8dc8e3686b8b8e6c6f01"
 				}
 			]
 		}
@@ -99,7 +99,7 @@
 				{
 					"file": "static/ergopti_plus/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "7e0dc306cc9cd9b925f4b235984e1114c98deb19658dd40cacb3e31a18bd43e5"
+					"sha256": "1b2755c4d77422c95d5c67c2a2e24d0e98622414e22d8dc8e3686b8b8e6c6f01"
 				}
 			]
 		}
@@ -154,7 +154,7 @@
 				{
 					"file": "static/ergopti_plus/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "7e0dc306cc9cd9b925f4b235984e1114c98deb19658dd40cacb3e31a18bd43e5"
+					"sha256": "1b2755c4d77422c95d5c67c2a2e24d0e98622414e22d8dc8e3686b8b8e6c6f01"
 				}
 			]
 		}
@@ -187,7 +187,7 @@
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "714ee0fdefd5841b2e4c3626139b1b21a80919dfedcf4ba99b15fb939b5223b1"
+					"sha256": "be458ea36b1216a55be9d8c6fcda88e919b2989fe04d5ef766e9d5495305c298"
 				}
 			],
 			"macos": [
@@ -242,7 +242,7 @@
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "714ee0fdefd5841b2e4c3626139b1b21a80919dfedcf4ba99b15fb939b5223b1"
+					"sha256": "be458ea36b1216a55be9d8c6fcda88e919b2989fe04d5ef766e9d5495305c298"
 				}
 			],
 			"macos": [
@@ -289,7 +289,7 @@
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
 					"symbol": "KeylayoutEmulation_PressNative",
-					"sha256": "714ee0fdefd5841b2e4c3626139b1b21a80919dfedcf4ba99b15fb939b5223b1"
+					"sha256": "be458ea36b1216a55be9d8c6fcda88e919b2989fe04d5ef766e9d5495305c298"
 				}
 			],
 			"macos": [
@@ -336,7 +336,7 @@
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
 					"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-					"sha256": "714ee0fdefd5841b2e4c3626139b1b21a80919dfedcf4ba99b15fb939b5223b1"
+					"sha256": "be458ea36b1216a55be9d8c6fcda88e919b2989fe04d5ef766e9d5495305c298"
 				}
 			],
 			"macos": [
@@ -360,7 +360,7 @@
 				{
 					"file": "static/ergopti_plus/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "7e0dc306cc9cd9b925f4b235984e1114c98deb19658dd40cacb3e31a18bd43e5"
+					"sha256": "1b2755c4d77422c95d5c67c2a2e24d0e98622414e22d8dc8e3686b8b8e6c6f01"
 				}
 			]
 		}

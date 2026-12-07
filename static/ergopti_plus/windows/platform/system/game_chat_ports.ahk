@@ -5,7 +5,9 @@
 ; DESCRIPTION:
 ; The native calls of the game chat mode (modules/keymap/keylayout/
 ; game_chat_mode.ahk), the twin of macos/platform/system/game_chat_ports.lua:
-; the letters a keyboard layout types and the resync chord's hotkey. The owner
+; the letters a keyboard layout types, the resync chord's hotkey, and for the
+; chat detection the game window's frame, whether it covers its monitor and
+; the saved reference image. The owner
 ; keeps the rules; this file only calls the OS and AutoHotkey's binding API.
 ; ==============================================================================
 
@@ -39,4 +41,51 @@ GameChatPorts_BindAltGrChord(Sc, Criterion, Callback) {
 	} finally {
 		HotIf()
 	}
+}
+
+/**
+ * A window's rectangle in screen pixels (the chat detection's game window).
+ * @param {Integer} Hwnd
+ * @returns {Map|Integer} x, y, width, height; 0 when it is gone or minimised.
+ */
+GameChatPorts_WindowFrame(Hwnd) {
+	if !Hwnd || !WinExist("ahk_id " . Hwnd) || WinGetMinMax("ahk_id " . Hwnd) == -1
+		return 0
+	WinGetPos(&X, &Y, &Width, &Height, "ahk_id " . Hwnd)
+	return Map("x", X, "y", Y, "width", Width, "height", Height)
+}
+
+/**
+ * Whether a window covers its whole monitor, as an exclusive-fullscreen game does.
+ * @param {Integer} Hwnd
+ * @returns {Boolean}
+ */
+GameChatPorts_CoversMonitor(Hwnd) {
+	; MONITOR_DEFAULTTONEAREST and the MONITORINFO size.
+	static NEAREST := 2, INFO_SIZE := 40
+	Frame := GameChatPorts_WindowFrame(Hwnd)
+	if !IsObject(Frame)
+		return false
+	Monitor := DllCall("MonitorFromWindow", "Ptr", Hwnd, "UInt", NEAREST, "Ptr")
+	Info := Buffer(INFO_SIZE, 0)
+	NumPut("UInt", INFO_SIZE, Info)
+	if !Monitor || !DllCall("GetMonitorInfoW", "Ptr", Monitor, "Ptr", Info)
+		return false
+	Left := NumGet(Info, 4, "Int"), Top := NumGet(Info, 8, "Int")
+	Right := NumGet(Info, 12, "Int"), Bottom := NumGet(Info, 16, "Int")
+	return Frame["x"] <= Left && Frame["y"] <= Top && Frame["x"] + Frame["width"] >= Right
+		&& Frame["y"] + Frame["height"] >= Bottom
+}
+
+/**
+ * Copies a captured PNG into the chat references' folder.
+ * @param {String} Source
+ * @param {String} Target
+ * @returns {Boolean}
+ */
+GameChatPorts_SaveReference(Source, Target) {
+	SplitPath(Target, , &Folder)
+	DirCreate(Folder)
+	FileCopy(Source, Target, true)
+	return true
 }

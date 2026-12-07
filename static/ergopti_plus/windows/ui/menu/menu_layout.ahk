@@ -513,10 +513,13 @@ _LAY_NumberRowChoose(Expected, WriterFn, RefreshFn, NotifyFn, Value) {
  * @param {String} InstalledKlid The installed Ergopti layout's KLID; read live when omitted.
  * @param {Func} PromptFn Port: PromptFn(Prompt, Title, Default) returns {Result, Value}, Ui_InputBox by default.
  * @param {Boolean} LacksQwerty Whether no QWERTY layout is installed; read live when omitted.
+ * @param {Map} Vision The chat detection's ports: "hwnd" (the game's window, 0 for none),
+ *   "refused" (the refusal of its looks, "" for none), "capture" (App, Hwnd, WriteFn),
+ *   "remove" (App, WriteFn); the live loop's when omitted.
  * @returns {Array} One submenu row holding the choices.
  */
 _LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := unset, InstalledKlid := unset,
-		PromptFn := 0, LacksQwerty := unset) {
+		PromptFn := 0, LacksQwerty := unset, Vision := 0) {
 	global Features, _GK_Foreground
 	if !IsSet(FeaturesSource)
 		FeaturesSource := Features
@@ -591,6 +594,8 @@ _LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := u
 				throw Error("The menu manifest refused game_chat_app_keys_controls.")
 			for Row in ChatRows
 				AppItems.Push(Row)
+			for Row in _LAY_GameChatVisionRows(FeaturesSource, App, WriteFn, Vision)
+				AppItems.Push(Row)
 		}
 		Shown := Labels[Own]
 		; The row names the application, not its executable file: « windowsterminal »
@@ -600,6 +605,51 @@ _LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := u
 	}
 	return [Map("label", LabelValue(t("menu.layout.game_keys"), Labels[Settings["choice"]]),
 		"items", Items)]
+}
+
+/**
+ * A listed game's chat detection rows (phase 2): capture its open chat box, or
+ * stop detecting it; a game whose looks were refused says why, greyed,
+ * first. Every row is a menu manifest template.
+ * @param {Map} FeaturesSource
+ * @param {String} App The game's executable.
+ * @param {Func} WriteFn WriteFn(Path, Value) persists one leaf.
+ * @param {Map} Vision The ports _LAY_GameKeysRows documents; the live loop's when 0.
+ * @returns {Array}
+ */
+_LAY_GameChatVisionRows(FeaturesSource, App, WriteFn, Vision := 0) {
+	if !(Vision is Map) {
+		Last := GameChatMode_LastGame()
+		Vision := Map("hwnd", GameKeys_AppKey("windows", Last["app"]) == GameKeys_AppKey("windows", App) ? Last["hwnd"] : 0,
+			"refused", GameChatVisionLoop_Refused(App),
+			"capture", (A, H, W) => GameChatVisionLoop_BeginCapture(A, H, W),
+			"remove", (A, W) => GameChatVisionLoop_Remove(A, W))
+	}
+	Rows := []
+	if Vision["refused"] != "" {
+		Refused := MenuRenderer_TemplateRows("game_chat_vision_refused_frame", Map(),
+			Map("game_chat_vision_refused_caption", (*) => t(GameChatVision_ReasonKey(Vision["refused"]))), Map())
+		if !(Refused is Array)
+			throw Error("The menu manifest refused game_chat_vision_refused_frame.")
+		for Row in Refused
+			Rows.Push(Row)
+	}
+	if !IsObject(GameChatVision_RefFor(GameChatVision_Resolve(FeaturesSource), "windows", App)) {
+		; The game's window is known once it was in front since the driver started.
+		Commands := MenuRenderer_TemplateRows("game_chat_vision_capture_controls",
+			Map(MenuCommand.GAME_CHAT_VISION_CAPTURE, (*) => Vision["capture"].Call(App, Vision["hwnd"], WriteFn)),
+			Map("game_chat_vision_window_known", (*) => Vision["hwnd"] ? true : false), Map())
+		if !(Commands is Array)
+			throw Error("The menu manifest refused game_chat_vision_capture_controls.")
+	} else {
+		Commands := MenuRenderer_TemplateRows("game_chat_vision_remove_controls",
+			Map(MenuCommand.GAME_CHAT_VISION_REMOVE, (*) => Vision["remove"].Call(App, WriteFn)), Map(), Map())
+		if !(Commands is Array)
+			throw Error("The menu manifest refused game_chat_vision_remove_controls.")
+	}
+	for Row in Commands
+		Rows.Push(Row)
+	return Rows
 }
 
 ; Which Ergopti types now: the emulation, the installed Ergopti layout in front, or neither.
