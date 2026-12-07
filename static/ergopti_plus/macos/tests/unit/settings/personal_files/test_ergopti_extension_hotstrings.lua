@@ -248,14 +248,14 @@ local function distance_reference()
 end
 
 helpers.describe("Ergopti extension distance reduction", function()
-	helpers.it("(ergopti-distance-ext) owns all 101 historical rules and their metadata without a common duplicate", function()
+	helpers.it("(ergopti-distance-ext) owns all 102 rules and their metadata without a common duplicate", function()
 		Packs._reset()
 		Packs.discover(roots(true), real_io())
 		local path = Packs.route("distancesreduction", nil)
 		helpers.assert_true(type(path) == "string", "Ergopti owns the historical category")
 		helpers.assert_true(path:find("/layouts/registry/ergopti/hotstrings/distancesreduction.toml", 1, true) ~= nil)
 		local reference = distance_reference()
-		helpers.assert_eq(#reference.entries, 101)
+		helpers.assert_eq(#reference.entries, 102)
 		local document = TomlCodec.decode(assert(real_io().read_file(path)))
 		helpers.assert_eq(document._meta, reference.meta, "all localized descriptions, delays and section ordering survive")
 		local count = 0

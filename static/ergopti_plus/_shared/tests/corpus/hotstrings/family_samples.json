@@ -181,16 +181,16 @@
 			}
 		},
 		{
-			"id": "sfbs_reduction.e_circ.ê,",
+			"id": "sfbs_reduction.e_circ.éê",
 			"family": "sfbs_reduction",
 			"file": "layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
 			"section": "e_circ",
-			"trigger": "ê,",
-			"buffer": "ê,",
+			"trigger": "éê",
+			"buffer": "éê",
 			"terminator": " ",
 			"expected": {
 				"matched": true,
-				"replacement": "u,",
+				"replacement": "eo",
 				"backspace_count": 2
 			}
 		},

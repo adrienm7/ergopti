@@ -497,7 +497,7 @@ check(
 			feature_section: reference.feature_section,
 			source: reference.source
 		});
-		assert.strictEqual(reference.entries.length, 101);
+		assert.strictEqual(reference.entries.length, 102);
 		const document = parse(
 			withoutConflicts(
 				fs.readFileSync(

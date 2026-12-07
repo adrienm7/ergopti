@@ -301,8 +301,8 @@ _EHX_DistanceReferenceLoadsNatively() {
 		global HSE_RegistryByGroup, _SharedDir
 		CorpusPath := _SharedDir . "\tests\corpus\hotstrings\distance_reduction_entries.json"
 		Reference := JsonParse(FileRead(CorpusPath, "UTF-8"))
-		AssertEqual(101, Reference["entries"].Length)
-		AssertEqual(101, CountTomlHotstrings("distancesreduction"))
+		AssertEqual(102, Reference["entries"].Length)
+		AssertEqual(102, CountTomlHotstrings("distancesreduction"))
 		AssertEqual("ergopti", _HotstringBoundSources["distancesreduction"]["extension"])
 		Assert(!FileExist(_SharedDir . "\hotstrings\data\catalogue\distancesreduction.toml"),
 			"the common folder must not duplicate the extension's file")
@@ -335,7 +335,7 @@ _EHX_DistanceReferenceLoadsNatively() {
 		} finally HSE_TestReset()
 	}
 }
-Test("ergopti extension: all 101 distance rules load natively from the historical reference (ergopti-distance-ext)",
+Test("ergopti extension: all 102 distance rules load natively from the historical reference (ergopti-distance-ext)",
 	_EHX_DistanceReferenceLoadsNatively)
 
 ; Exercise the real sparse writer and configuration reader before and after
@@ -365,7 +365,7 @@ _EHX_DistanceChoicesSurviveReload(GroupEnabled) {
 					AssertEqual(Expected, Location["v2_node"][Location["key"]])
 				}
 				AssertEqual(Before, FSReadUtf8Exact(ConfigPath), "rediscovery must never rewrite the user's choices")
-				AssertEqual(101, CountTomlHotstrings("distancesreduction"))
+				AssertEqual(102, CountTomlHotstrings("distancesreduction"))
 			}
 		} finally DirDelete(Directory, true)
 	}

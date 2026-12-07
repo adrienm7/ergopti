@@ -1,26 +1,4 @@
 {
 	"$comment": "Intended overrides in the shipped hotstring data: one case-folded trigger and completion kind registered by several sections with different outputs. tools/test/test-hotstring-catalogue-collisions.cjs fails on any override missing here and on any entry here that no longer occurs. trigger, winner and losers are the collision report's, reason its deciding step (priority, personal or order), why the decision.",
-	"entries": [
-		{
-			"trigger": "ê,",
-			"winner": "distancesreduction.dead_key_e_circumflex",
-			"losers": ["sfbsreduction.e_circ"],
-			"reason": "order",
-			"why": "Layout design: the ê dead key (distancesreduction.dead_key_e_circumflex, ➜ • œ) and the SFB-free ê sequences (sfbsreduction.e_circ, u, u. oe) claim the same keys; the dead key, registered first, wins when both sections are on. Left to the maintainer, who owns the Ergopti layout semantics."
-		},
-		{
-			"trigger": "ê.",
-			"winner": "distancesreduction.dead_key_e_circumflex",
-			"losers": ["sfbsreduction.e_circ"],
-			"reason": "order",
-			"why": "Layout design: the ê dead key (distancesreduction.dead_key_e_circumflex, ➜ • œ) and the SFB-free ê sequences (sfbsreduction.e_circ, u, u. oe) claim the same keys; the dead key, registered first, wins when both sections are on. Left to the maintainer, who owns the Ergopti layout semantics."
-		},
-		{
-			"trigger": "êÉ",
-			"winner": "distancesreduction.dead_key_e_circumflex",
-			"losers": ["sfbsreduction.e_circ"],
-			"reason": "order",
-			"why": "Layout design: the ê dead key (distancesreduction.dead_key_e_circumflex, ➜ • œ) and the SFB-free ê sequences (sfbsreduction.e_circ, u, u. oe) claim the same keys; the dead key, registered first, wins when both sections are on. Left to the maintainer, who owns the Ergopti layout semantics."
-		}
-	]
+	"entries": []
 }

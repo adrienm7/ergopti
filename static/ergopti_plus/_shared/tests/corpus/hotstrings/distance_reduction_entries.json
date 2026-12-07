@@ -631,6 +631,16 @@
 		},
 		{
 			"section": "dead_key_e_circumflex",
+			"trigger": "ÊÉ",
+			"output": "Œ",
+			"is_word": false,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"final_result": false,
+			"is_case_sensitive_strict": true
+		},
+		{
+			"section": "dead_key_e_circumflex",
 			"trigger": "êÉ",
 			"output": "Œ",
 			"is_word": false,
