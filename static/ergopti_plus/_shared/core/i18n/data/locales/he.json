@@ -2590,7 +2590,7 @@
 	"menu.debug.composer_check": "בדיקת הפריסה המורכבת",
 	"platform_reason.action_apple_shortcuts_are_macos": "macOS בלבד: קיצורי Apple קיימים רק ב־macOS. במערכות אחרות, הריצו במקום זאת פקודה או תוכנה.",
 	"platform_reason.input_probe_is_autohotkey_specific": "בדיקות אלה מודדות את SendInput של AutoHotkey ואת הוק המקלדת שלו, שיש רק במנהל ההתקן של Windows.",
-	"platform_reason.ai_benchmark_runs_on_macos": "רק ב-Mac עם Apple silicon: ההשוואה מודדת את MTPLX, ‏MLX ו-Ollama, שפועלים יחד רק שם; למנהל ההתקן הזה עדיין אין נקודת כניסה ל-Ollama שלו.",
+	"platform_reason.ai_benchmark_runs_on_macos": "רק ב-Mac עם Apple silicon: ההשוואה מודדת את MTPLX, ‏MLX ו-Ollama, שפועלים יחד רק שם.",
 	"input_probe.title": "בדיקת קלט",
 	"input_probe.field_label": "הטקסט שהבדיקה מקלידה (אל תקלידו כאן):",
 	"input_probe.confirm": "הבדיקה פותחת חלון קטן ומקלידה בו כ-{1} שניות. אל תקלידו ואל תלחצו במקום אחר בינתיים. להמשיך?",
