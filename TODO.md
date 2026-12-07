@@ -487,18 +487,17 @@ Left open, by OS:
 - [ ] **[macOS] Field check:** « letters » rewrites the key code a keyCode game (SDL) binds, down, repeat and up
       alike, over the emulation and over the installed Ergopti layout; « physical » leaves it; GameController games
       keep the physical place (the greyed note).
-- [ ] **[macOS] Tap-holds in games:** not delivered. The tap-holds are Karabiner rules; a game needs a
-      `frontmost_application_unless` condition with the listed bundle identifiers on each tap-hold manipulator
-      (`platform/remap/generator.lua`), regenerated when `layout.game_keys_apps` changes. Windows
-      (`_TapHoldGameSkips`) and Linux (`tap_hold_manager.set_game`) skip them.
-- [ ] **[All] Hotstrings off per application:** not delivered (no per-app hotstring rule exists yet). Add
-      `hotstrings.disabled_apps` (array, as `metrics.disabled_apps`), its exclusion rows on the three OS (Linux
-      `apps/ui/menu/exclusion_rows.lua`, macOS AppPickerLib, Windows the metrics app picker) and one gate per
-      driver before a match fires (Windows `_OnPrefixChar` and the HSE end-character path, Linux the engine feed of
-      `ergopti_hotstrings.lua`, macOS the expander).
-- [ ] **[Windows, Linux] « letters » over the installed Ergopti layout:** greyed with
-      `platform_reason.game_keys_letters_needs_base_layout`. Delivering it needs a per-game switch to a QWERTY or
-      AZERTY layout of the user's list and the emulation of Ergopti in that window only.
+- [ ] **[All] Game mode and chat mode, field checks** (maintainer decision of 2026-12-07,
+      [design](docs/design/game-chat-mode.md)): built on the three OS with the per-application hotstring switch
+      (`hotstrings.disabled_apps`) and, on macOS, the tap-holds skipped in games (`frontmost_application_unless`).
+      The steps are in the TODO-tests files. Known limits to confirm there: the first key typed within a few
+      milliseconds of the chat key may still be QWERTY (Windows InputHook, macOS asynchronous input source), the
+      chat indicator may not show over an exclusive-fullscreen game, and Linux shows it as a transient notification.
+- [ ] **[All] Game chat, phase 2: visual chat detection** (maintainer idea, 2026-12-07): per game, a reference image
+      of its open chat box captured once through the screen vision service ([screen-vision.md](docs/design/screen-vision.md)),
+      a capped-rate template match of that region while the game is focused, chat visible -> chat mode, gone -> game
+      mode; the chat key stays the instant trigger. Fullscreen-exclusive capture failures, the macOS Screen Recording
+      permission and the Wayland portal fall back to the chat key with a reason.
 
 ## Layout repeat and magic keys (maintainer choice, 2026-11-25)
 
@@ -650,9 +649,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
-- [ ] **[Tester request, 2026-11-26] Games with an in-game chat.** Switching Ergopti on and off to chat is not fluid
-      (AltGr+Enter, then type): find a smooth per-app or quick-toggle flow for games. Not designed or implemented
-      yet.
 - [ ] **User workflows, what is left (maintainer request, 2026-11-25; branch `feat/user-workflows`).** On macOS and
       Linux the model, runner, `run_workflow` action and editor window are built
       ([data README](static/ergopti_plus/_shared/shortcuts/data/workflows/README.md)). Left, in this order:

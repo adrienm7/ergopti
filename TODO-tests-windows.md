@@ -131,6 +131,18 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
 
 ### Typing, hotstrings and shortcuts
 
+- [ ] **Game mode and chat mode (maintainer decision, 2026-12-07):** AZERTY with the Ergopti emulation, English
+      (US) also installed; list a QWERTY-only game (Minecraft) in « Touches de jeu » and set its chat keys to « T,
+      Enter ». (1) Focus the game: the window's layout becomes US, WASD moves, Shift sprints, a key binding records the
+      QWERTY key, no hotstring fires. (2) Press T: the chat opens with no stray character and « Chat : Ergopti » shows
+      at the top; type « déjà ça » and a hotstring: Ergopti types them. (3) Enter: the message is sent, the label
+      goes, the layout is US again and WASD moves. (4) T then Escape: the chat closes and the keys move again. (5) Open
+      the chat, Alt+Tab to another window: it types AZERTY/Ergopti; Alt+Tab back: game mode. (6) Open the chat, close
+      it with the mouse, press AltGr+`: game mode comes back. (7) Remove US: the menu shows the no-QWERTY reason and
+      the keys keep their physical place. (8) With « physical » and the Ergopti system layout installed, chat mode
+      switches the window to the Ergopti layout and game mode to US. (9) An application added to « Applications sans
+      hotstrings » expands nothing while the emulation types. Note whether a key typed right after the chat key is
+      still QWERTY and whether the label shows over an exclusive-fullscreen game.
 - [ ] Windows Security prompt (2026-11-19, SFC-01): open a credential prompt (`\\<host>\share` for an unknown host
       in Explorer), type a hotstring trigger in its user-name box: nothing expands, no AI suggestion shows and
       keystats records nothing; the same trigger in Notepad expands.

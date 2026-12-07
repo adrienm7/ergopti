@@ -1,0 +1,105 @@
+<!-- docs/design/game-chat-mode.md -->
+
+# Game mode and chat mode
+
+Status: chosen by the maintainer on 2026-12-07 (per-game chat key), built on the
+three drivers; field checks open in the TODO-tests files. Answers the tester
+request of 2026-11-26 « Games with an in-game chat »: switching Ergopti off and
+on (AltGr+Enter) to chat was not fluid.
+
+## Behaviour
+
+An application listed in `layout.game_keys_apps` (the « Touches de jeu »
+per-application row, which already made it a game) runs in two modes:
+
+- **Game mode** (on focus): the keyboard is plain QWERTY at its physical places.
+  Ergopti's remapping, emulation, hotstrings, magic and repeat keys, dictionary
+  and AI capture are off for that window; tap-holds are skipped in games in both
+  modes. Where the system layout is not QWERTY, the game window is switched to a
+  QWERTY layout of the user's own list (restored afterwards); without one the
+  keys keep their physical scan codes and the menu greys
+  `platform_reason.game_chat_no_qwerty_layout`.
+- **Chat mode**: pressing one of the game's chat keys (passed through, so the
+  game opens its chat) hands the keyboard to Ergopti: its layout or emulation
+  and its hotstrings type the message. Enter (sent) or Escape (cancelled),
+  both passed through, give game mode back; Shift+Enter stays in the chat (a new
+  line). A focus change always returns to game mode.
+
+A small indicator (`menu.layout.game_chat_indicator`) shows while chat mode is
+on. AltGr (the right Option key on macOS) + `layout.game_chat_resync_key`
+(default the key left of 1, `Backquote`) forces game mode back when Ergopti
+lost the chat state (the game closed its chat by itself, a click).
+
+## Settings
+
+One source, the features manifest:
+
+| Key                             | Type                       | Default       |
+| ------------------------------- | -------------------------- | ------------- |
+| `layout.game_chat_default_keys` | array of codes             | `["Enter"]`   |
+| `layout.game_chat_keys`         | map game identity -> codes | `{}`          |
+| `layout.game_chat_resync_key`   | code                       | `"Backquote"` |
+| `hotstrings.disabled_apps`      | array of identities        | `[]`          |
+
+A code is a W3C `KeyboardEvent.code` of
+`_shared/layouts/data/keycodes/physical_keys.json`, named after its QWERTY
+place (`KeyT`, `Slash`), from the vocabulary of the `chat` section of
+`_shared/layouts/data/game_keys.json` (letters, digits, QWERTY signs, Enter,
+NumpadEnter, Tab, Space, F1 to F12; never Escape, which always cancels). The
+prompt accepts the labels a person reads (`Enter, T, /`). The game list stays
+`layout.game_keys_apps`: its chat keys are a sibling map, so the released
+`physical`/`letters` values keep their meaning and no migration exists.
+
+`hotstrings.disabled_apps` is the per-application hotstring switch of
+TODO.md; game mode uses the same gate without listing the game.
+
+Game mode also answers the open « letters over the installed Ergopti layout »
+item for games: a listed game gets QWERTY in game mode whatever the system
+layout, so no per-game « letters » switch is built; the row stays greyed with
+`platform_reason.game_keys_letters_needs_base_layout` for other applications.
+
+## Shared logic
+
+`_shared/layouts/engine/emulation/game_chat.lua` (macOS, Linux) and its twin
+`windows/modules/keymap/keylayout/game_chat.ahk` replay
+`_shared/tests/corpus/layouts/game_chat_vectors.json`: prompt parsing and
+formatting, settings resolution, a game's keys, the state machine and the gates.
+
+The machine takes `focus(app, game, keys)`, `key(code, down, mods)` and
+`resync()`. Each key event returns the mode that governs it: the key that
+changes the mode belongs to the mode it was pressed in (the chat key reaches the
+game as QWERTY, the Enter that sends is typed by Ergopti so a hotstring ending
+on Enter still expands), and its release and auto-repeats follow its press. A
+chat key with Ctrl, Alt or the Windows/Command key changes nothing. The gates
+are `ergopti_on(state)`, `hotstrings_on(state, disabled_apps, platform, app)`
+and `wants_qwerty(state)`.
+
+The codegen `tools/codegen/codegen-game-keys.cjs` projects the vocabulary, the
+send and cancel keys and the states to `game_keys_data.lua` and
+`windows/_generated/game_keys_names.ahk` (with the AutoHotkey scan codes),
+refusing a code absent from the physical-key registry.
+
+## Per OS
+
+The drivers observe keys without consuming them, keep tap-holds skipped in
+games, and own the window layout switch in one place each (the switch to the
+installed Ergopti layout of `game_keys.lua`'s `switch_to_installed` route only
+applies in chat mode). Details live in each driver's module header; the
+platform-specific limits are greyed rows with their `platform_reason.*` text.
+
+- Windows: a non-consuming observer of the physical keys, the emulation and
+  hotstring gates, the per-window QWERTY KLID switch.
+- Linux: the evdev hook feeds the machine, game mode forwards the keys raw,
+  the session XKB layout switches to a QWERTY one of the user's list.
+- macOS: the event tap feeds the machine, the Hammerspoon emulation stands
+  aside, a QWERTY input source is selected, and the Karabiner tap-hold
+  manipulators carry `frontmost_application_unless` with the listed games,
+  regenerated when the list changes.
+
+## Phase 2 (planned)
+
+Optional visual chat detection per game, complementing the chat key: a
+reference image of the game's open chat box captured once through the screen
+vision service of `docs/design/screen-vision.md`, a bounded-rate template match
+of that region while the game is focused (no AI by default), chat visible ->
+chat mode, gone -> game mode. Not built yet.

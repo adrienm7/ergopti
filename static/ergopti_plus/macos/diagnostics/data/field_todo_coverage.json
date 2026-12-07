@@ -8,6 +8,12 @@
 	},
 	"points": [
 		{
+			"id": "game_chat_mode",
+			"title": "Game mode and chat mode in a listed game",
+			"checks": [],
+			"not_testable": "Needs a real game in front, its chat opened and closed by hand and the layout seen by the game, which no run drives: follow the steps; the state machine, the gates and the layout owner are unit-tested (test_game_chat, test_game_chat_mode)."
+		},
+		{
 			"id": "raw_telemetry",
 			"title": "Raw telemetry rows (window, capture, network, VPN)",
 			"checks": [

@@ -155,6 +155,31 @@ hotstring switch are open in TODO.md. Mechanisms, one source each:
 Action: a new emitter of an emulated character goes through the held-key
 primitive first; never send an emulated down without its release owner.
 
+## Games: QWERTY game mode, Ergopti chat mode per chat key (2026-12-07)
+
+Decided by the maintainer on 2026-12-07, answering the tester request of
+2026-11-26 (switching Ergopti off and on to chat was not fluid). A game listed
+in `layout.game_keys_apps` starts in game mode: plain QWERTY at the physical
+places, Ergopti (remapping, emulation, hotstrings, magic and repeat keys,
+dictionary, AI) off for that window, the window switched to a QWERTY layout of
+the user's list where the system layout is not one. The game's chat key
+(`layout.game_chat_keys`, else `layout.game_chat_default_keys`, default Enter),
+passed through, switches to chat mode where Ergopti types; Enter (not
+Shift+Enter) or Escape, passed through, and any focus change return to game
+mode; AltGr + `layout.game_chat_resync_key` forces game mode back. The chat keys
+are a sibling map of `game_keys_apps` (W3C codes of the physical-key registry,
+QWERTY names), so the released per-game « physical »/« letters » values keep
+their meaning. Design: [docs/design/game-chat-mode.md](../design/game-chat-mode.md);
+machine `_shared/layouts/engine/emulation/game_chat.lua` and its twin
+`windows/modules/keymap/keylayout/game_chat.ahk`, pinned by
+`_shared/tests/corpus/layouts/game_chat_vectors.json`. Optional visual chat
+detection through the screen vision service is the planned phase 2, never a
+replacement for the chat key (it would miss the first keystrokes).
+
+Action: never gate game mode with the global Suspend (it stops the local
+servers and dozens of subsystems on every chat); each driver asks the shared
+gates at its own chokepoints, and the window layout has one switching owner.
+
 ## Ergopti's own fields type like any other; only recording fields are raw (2026-11-25)
 
 Decided by the maintainer on 2026-11-25: the layout emulation and the
