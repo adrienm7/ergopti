@@ -87,6 +87,23 @@ runtime-built reasons and phases are held to a shrinking per-file baseline in
 `tools/lint/log-vocabulary-free-form-baseline.json`. Reuse an existing value
 and put detail in the message; adding a value is a deliberate vocabulary edit.
 
+### project-no-lua-function-is-written-twice
+
+`macos+linux.lua_function` in `tools/test/shared-literal-inventory-baseline.json`
+is 0 since 2026-12-07 (maintainer decision): a function the macOS and Linux
+drivers both need lives once under `_shared/<feature>/engine/` and both
+require it. The shape that worked for the 100 pairs removed: the shared
+function takes what differs as parameters (the driver's logger and tag, its
+file and environment functions, its log words, a `publish` or `persist`
+callback), the driver keeps a one-line wrapper, and a module whose methods
+both drivers carry installs them on the driver's class
+(`SessionCore.install`, `RegistryEntries.install`, `InApp.install`). Direct
+cases go in `_shared/tests/lua/driver_shared_logic_contract.lua`, which both
+suites register. Mind the 200-local limit of a big driver file (macOS
+`platform/remap/init.lua`): require inline there rather than add a local, and
+re-pin `_shared/settings/data/features/behaviors.json` when an owner file
+changes.
+
 ### project-lua-slow-segments-are-one-inventory
 
 The macOS and Linux slow-segment logging (`[HotPath] Slow <segment>`) declares
