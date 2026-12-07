@@ -6,7 +6,7 @@
 	"vectors": [
 		{
 			"driver": "macos",
-			"source": "static/ergopti_plus/macos/infra/hotpath_profiler.lua",
+			"source": "static/ergopti_plus/_shared/metrics/engine/perf/hotpath_segments.lua",
 			"template": "Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line).",
 			"line": "2026-10-30 10:00:00:123 [WARNING] [HotPath] Slow hotstring.expand: 6.86 ms own, 6.86 ms total, parent hotstring.match (0 similar since the last line).",
 			"expect": {
@@ -23,7 +23,7 @@
 		},
 		{
 			"driver": "macos",
-			"source": "static/ergopti_plus/macos/infra/hotpath_profiler.lua",
+			"source": "static/ergopti_plus/_shared/metrics/engine/perf/hotpath_segments.lua",
 			"template": "Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line).",
 			"line": "2026-10-30 10:00:00:123 [WARNING] [HotPath] Slow tooltip.show_predictions: 13.36 ms own, 13.36 ms total, parent none (0 similar since the last line).",
 			"expect": {
@@ -443,7 +443,7 @@
 		},
 		{
 			"driver": "linux",
-			"source": "static/ergopti_plus/linux/core/logger/engine/perf_counters.lua",
+			"source": "static/ergopti_plus/_shared/metrics/engine/perf/hotpath_segments.lua",
 			"template": "Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line).",
 			"line": "2026-10-30 10:00:00:123 [WARNING] [HotPath] Slow input.dispatch: 7.10 ms own, 9.25 ms total, parent none (2 similar since the last line).",
 			"expect": {

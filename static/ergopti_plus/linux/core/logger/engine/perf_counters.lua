@@ -109,8 +109,6 @@ local function slow_limits()
 	_slow_ms = limits
 	return limits
 end
--- Rate limiter of the WARNING (window shared with macOS); the slow counts stay exact.
-local _admit_slow = Segments.new_slow_gate()
 
 --- The threshold of a span, or nil for a span that is not a Linux segment.
 --- @param name string
@@ -119,27 +117,19 @@ local function threshold_of(name)
 	return slow_limits()[name]
 end
 
---- Logs one slow segment, rate limited per segment.
---- @param report table { segment, parent, total_ms, own_ms } from the nesting tracker.
---- @param now_ms number
-local function report_slow(report, now_ms)
-	local admitted, skipped = _admit_slow(report.segment, now_ms)
-	if admitted then
-		Logger.warn(HOTPATH_LOG, "Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line).",
-			report.segment, report.own_ms, report.total_ms, report.parent, skipped)
-	end
-end
+--- Writes one slow-segment WARNING under the hot-path tag.
+local function warn_slow(fmt, ...) Logger.warn(HOTPATH_LOG, fmt, ...) end
 
--- Open spans, in nesting order; reset with the figures.
-local _nesting = Segments.new_nesting(threshold_of, report_slow)
+-- Open spans, in nesting order; reset with the figures. The reporter holds the
+-- rate limiter of the WARNING (window shared with macOS); the slow counts stay exact.
+local _nesting = Segments.new_nesting(threshold_of, Segments.new_slow_reporter(warn_slow))
 
 local function reset_state()
 	_counts, _totals = {}, {}
 	_span_n, _span_sum, _span_max = {}, {}, {}
 	_life_n, _life_sum, _life_max = {}, {}, {}
 	_span_slow, _life_slow = {}, {}
-	_admit_slow = Segments.new_slow_gate()
-	_nesting = Segments.new_nesting(threshold_of, report_slow)
+	_nesting = Segments.new_nesting(threshold_of, Segments.new_slow_reporter(warn_slow))
 	for _, name in ipairs(COUNTER_NAMES) do _counts[name] = 0; _totals[name] = 0 end
 	for _, name in ipairs(SPAN_NAMES) do
 		_span_n[name], _span_sum[name], _span_max[name] = 0, 0, 0
