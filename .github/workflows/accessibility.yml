@@ -210,24 +210,23 @@ jobs:
           path: ~/.cache/guidepup
           key: guidepup-orca-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Set up Orca
-        run: |
-          npx --no-install guidepup setup --ci
-          npx --no-install guidepup install orca
-
-      # The locked Playwright knows Ubuntu up to 24.04: its 24.04 Firefox build
-      # runs here once the libraries it lists are installed.
-      - name: Install Firefox
+      # Guidepup's own setup installs the same packages with a bare apt-get;
+      # here they come through the signed archive owner the Linux lane uses
+      # (tools/ci/ubuntu_apt.py), with the libraries the locked Playwright's
+      # Firefox build lists. That Playwright knows Ubuntu up to 24.04: its
+      # 24.04 Firefox build runs here once those libraries are installed.
+      - name: Install Orca and Firefox
         env:
           PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
         run: |
           set -euo pipefail
-          wanted="$(node -e "const d=require('playwright-core/lib/server/registry/nativeDeps.js').deps['ubuntu24.04-x64'];console.log([...d.tools,...d.firefox].join(' '))")"
-          available=()
+          wanted="$(node -e "const d=require(require('path').join(require('path').dirname(require.resolve('playwright-core/package.json')),'lib/server/registry/nativeDeps.js')).deps['ubuntu24.04-x64'];console.log([...d.tools,...d.firefox].join(' '))")"
+          firefox_packages=()
           for package in $wanted; do
-            if apt-cache show "$package" >/dev/null 2>&1; then available+=("$package"); else echo "not in this release: $package"; fi
+            if apt-cache show "$package" >/dev/null 2>&1; then firefox_packages+=("$package"); else echo "not in this release: $package"; fi
           done
-          sudo apt-get install -y --no-install-recommends "${available[@]}"
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends dbus-x11 dconf-cli libglib2.0-bin orca pulseaudio python3-dasbus x11-utils xauth xdotool xvfb "${firefox_packages[@]}"
+          npx --no-install guidepup install orca
           npx --no-install playwright install firefox
 
       - name: Build the site
