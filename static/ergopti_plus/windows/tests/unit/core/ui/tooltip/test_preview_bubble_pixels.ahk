@@ -406,7 +406,9 @@ _PBP_HighContrastChips() {
 _PBP_HighContrastBody() {
 	Rows := _PBP_Rows()
 	Missing := _PBP_MissingGlyphInk(Rows[1])
-	_PBP_Note(_PBP_CheckBubble(Rows, "preview_glyph_chips_high_contrast", true, Missing))
+	Report := _PBP_CheckBubble(Rows, "preview_glyph_chips_high_contrast", true, Missing)
+	AssertEqual(Rows.Length, Report.Length, "every row's chip is measured under the contrast theme")
+	_PBP_Note(Report)
 }
 Test("preview bubble pixels: the glyphs keep 7:1 under a contrast theme (a11y-pixels-2026-12-07)",
 	_PBP_HighContrastChips)
@@ -418,6 +420,9 @@ _PBP_DimmedChips() {
 }
 _PBP_DimmedBody() {
 	Missing := _PBP_MissingGlyphInk(_PBP_Rows()[1])
-	_PBP_Note(_PBP_CheckBubble(_PBP_Rows(true), "preview_glyph_chips_dimmed", false, Missing))
+	Rows := _PBP_Rows(true)
+	Report := _PBP_CheckBubble(Rows, "preview_glyph_chips_dimmed", false, Missing)
+	AssertEqual(Rows.Length, Report.Length, "every dimmed row's chip is measured")
+	_PBP_Note(Report)
 }
 Test("preview bubble pixels: a dimmed row still draws its glyph, uncut (a11y-pixels-2026-12-07)", _PBP_DimmedChips)

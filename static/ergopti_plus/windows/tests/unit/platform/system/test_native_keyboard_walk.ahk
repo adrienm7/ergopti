@@ -198,6 +198,7 @@ _NKWT_Join(Problems) {
 ; Each window is also read as a screen reader reads it; its counts are noted
 ; in the results file.
 _NKWT_AssertWindowsWalk(Name, Open) {
+	AssertTrue(HasMethod(Open), Name . " names the function that opens its window")
 	NativeA11yReader_With((Reader) => _NKWT_AssertWindowsWalkWith(Reader, Name, Open))
 }
 _NKWT_AssertWindowsWalkWith(Reader, Name, Open) {
