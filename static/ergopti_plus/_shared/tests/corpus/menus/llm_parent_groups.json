@@ -283,7 +283,7 @@
 			"callback": false,
 			"children": [
 				{
-					"title": "Temps d’inactivité avant suggestion : 500 ms",
+					"title": "Délai après un mot avant suggestion : 500 ms",
 					"callback": false,
 					"children": [
 						{
