@@ -112,13 +112,9 @@ function Session:path(kind)
 end
 
 function Session:report(fields)
-	fields.driver_pid = self.pid
-	local ok, err = pcall(function()
-		if not self.ports.write(self:path("result"), Policy.result_text(self.spec, fields)) then
-			error("the result file could not be written", 0)
-		end
-	end)
-	if not ok then Logger.error(LOG, "The reload result could not be written: %s.", tostring(err)) end
+	Policy.report(self.spec, self.pid, fields, function(text)
+		if not self.ports.write(self:path("result"), text) then error("the result file could not be written", 0) end
+	end, Logger, LOG)
 end
 
 --- Completes a pending request naming this process, publishes the session,
