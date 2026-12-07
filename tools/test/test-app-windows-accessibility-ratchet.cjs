@@ -29,6 +29,7 @@ const { WINDOWS } = require('./browser/app-windows-fixtures.cjs');
 const htmlcs = require('./lib/htmlcs.cjs');
 const targetSize = require('./lib/target-size.cjs');
 const zoom = require('./browser/app-windows-zoom.playwright.cjs');
+const readingGate = require('./browser/app-windows-reading.playwright.cjs');
 const reading = require('./browser/site-reading.cjs');
 
 const UI = path.resolve(__dirname, '../../static/ergopti_plus/_shared/ui');
@@ -324,8 +325,28 @@ function checkZoom() {
 	);
 }
 
+/**
+ * The dyslexia font pass (app-windows-reading.playwright.cjs): both
+ * deliveries, no window exempt from the font without a reason, and a
+ * baseline naming audited windows, states, deliveries and checks only.
+ */
+function checkReadingGate() {
+	assert.deepEqual(readingGate.DELIVERIES, ['linked', 'inline']);
+	assert.deepEqual(readingGate.LAYOUT_CHECKS, ['text-clipped', 'text-overlap']);
+	for (const reason of Object.values(readingGate.FONT_EXEMPT))
+		assert.ok(reason.length > 20, 'Font exemption explained');
+	readingGate.readBaseline();
+	assert.equal(
+		readingGate.compareWithBaseline({ 'a | filled | linked | text-clipped': 1 }, {}).regressions
+			.length,
+		1,
+		'A new clipped row in OpenDyslexic is a regression'
+	);
+}
+
 checkComparison();
 checkZoom();
+checkReadingGate();
 checkTargetMinimum();
 checkReadingPreferences();
 checkBaseline();
