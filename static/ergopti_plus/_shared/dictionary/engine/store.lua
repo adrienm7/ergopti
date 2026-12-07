@@ -94,7 +94,7 @@ function M.load(path)
 				local z, frequent = tonumber(head), dict.frequent
 				for word in rest:gmatch("[^ ]+") do frequent[word] = z end
 			elseif section == "lexicon" then
-				dict.lexicon[head] = rest
+				dict.lexicon[head] = " " .. rest .. " "
 			elseif section == "accents" then
 				dict.accents[head] = rest
 			elseif section == "completions" then
@@ -107,8 +107,11 @@ function M.load(path)
 	return dict
 end
 
---- Whether a lower-case word is in the dictionary. Its shard (the words
---- sharing its first two letters) is parsed into a set on first use.
+--- Whether a lower-case word is in the dictionary. The shard of its first
+--- two letters stays one string, framed by spaces at load, and is searched
+--- with a plain find: splitting the largest French shard (« dé », 116 kB)
+--- into a set cost up to 49 ms under LuaJIT on the keystroke that first
+--- needed it, while one plain find over it costs well under a millisecond.
 --- @param dict table Loaded dictionary.
 --- @param word string Lower-case word.
 --- @param shard_key string Its first two characters.
@@ -116,13 +119,7 @@ end
 function M.contains(dict, word, shard_key)
 	local shard = dict.lexicon[shard_key]
 	if shard == nil then return false end
-	if type(shard) == "string" then
-		local set = {}
-		for entry in shard:gmatch("[^ ]+") do set[entry] = true end
-		dict.lexicon[shard_key] = set
-		shard = set
-	end
-	return shard[word] == true
+	return string.find(shard, " " .. word .. " ", 1, true) ~= nil
 end
 
 --- The completion bucket of a folded prefix: parallel `keys` and `words`
