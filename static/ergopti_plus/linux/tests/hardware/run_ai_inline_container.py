@@ -61,7 +61,7 @@ LETTERS = {
     )
 }
 LETTERS[" "], LETTERS["/"] = KEY_SPACE, KEY_SLASH
-REPLY = " que tout le monde va bien"
+REPLY = "que tout le monde va bien"
 API_KEY = "container-proof-key"
 PORT = 18000 + os.getpid() % 1000
 
@@ -134,8 +134,9 @@ def proof():
 
         # 1/ The editor.
         mark, before = session.mark(), len(requests(log))
-        type_text(session, "bonjour")
-        expected = "bonjour" + REPLY
+        # Predictions arm only at a word boundary: the space ends the word.
+        type_text(session, "bonjour ")
+        expected = "bonjour " + REPLY
         state = cs.wait_for(
             lambda: (lambda s: s if s[0] == expected else None)(session.editor_state()), 15
         )
