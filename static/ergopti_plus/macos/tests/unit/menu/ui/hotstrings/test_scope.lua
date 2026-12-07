@@ -507,8 +507,11 @@ helpers.describe("macOS hotstrings scope", function()
 		f.km.reloads = {}
 		helpers.assert_eq(f.owner.revert(), true)
 		helpers.assert_true(reloaded(), "the revert loads the group again without the entry")
+		-- The configuration never listed hotstring-free applications, which reads
+		-- as none: the revert publishes that empty list with the other leaves.
 		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" },
-			typed_languages_apps = { ["com.apple.Notes"] = { "de" } }, disabled_entries = { "autocorrection/acronyms_tech/xq" } })
+			typed_languages_apps = { ["com.apple.Notes"] = { "de" } }, disabled_entries = { "autocorrection/acronyms_tech/xq" },
+			disabled_apps = {} })
 		helpers.assert_eq(f.files.config, config)
 	end)
 

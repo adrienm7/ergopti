@@ -198,8 +198,9 @@ _GCMT_GatesAreWired() {
 		Assert(Body != "", Check[1] . " exists")
 		AssertTrue(InStr(Body, Check[2]) > 0, Check[1] . " reads " . Check[2])
 	}
-	Boot := FileRead(A_ScriptDir . "\..\ErgoptiPlus.ahk", "UTF-8")
-	AssertTrue(InStr(Boot, "`nGameChatMode_Init()") > 0, "the boot starts the controller")
+	; Read through the production census, which holds the entry point, so a move
+	; of this test or of the boot file cannot break the check.
+	AssertTrue(InStr(_DriverSourceConcat(), "`nGameChatMode_Init()") > 0, "the boot starts the controller")
 }
 Test("game chat mode: Ergopti's layers read the game mode gates (game-chat-mode-gates)", _GCMT_GatesAreWired)
 
