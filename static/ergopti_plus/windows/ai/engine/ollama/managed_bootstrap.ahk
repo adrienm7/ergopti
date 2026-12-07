@@ -732,7 +732,7 @@ class OllamaManagedBootstrap {
 			Told := Percent
 			this._ShowPullPercent(Percent)
 		}
-		this._RearmPercentPoll("install_progress_poll_ms", "_PollArchivePercent", Ticket, Told)
+		this._RearmPercentPoll(TimingsGet("llm", "install_progress_poll_ms"), "_PollArchivePercent", Ticket, Told)
 		return true
 	}
 
@@ -990,7 +990,7 @@ class OllamaManagedBootstrap {
 			catch as Err
 				LoggerWarn("LLM.managed", "Pull percentage observer raised: {1}.", Err.Message)
 		}
-		this._RearmPercentPoll("pull_progress_poll_ms", "_PollMenuPullPercent", Operation, PullOwner, Told)
+		this._RearmPercentPoll(TimingsGet("llm", "pull_progress_poll_ms"), "_PollMenuPullPercent", Operation, PullOwner, Told)
 		return true
 	}
 
@@ -998,12 +998,13 @@ class OllamaManagedBootstrap {
 	 * Polls a running download's percentage again after one poll interval: the
 	 * menu and first-use pulls share pull_progress_poll_ms, the runtime archive
 	 * install_progress_poll_ms.
-	 * @param {String} TimingKey The [llm] timing of the poll's cadence.
+	 * Each caller reads its own [llm] key, so the registry liveness gate sees it.
+	 * @param {Integer} DelayMs The poll's cadence.
 	 * @param {String} Method The poller to call again.
 	 * @param {Any} Args Its arguments.
 	 */
-	_RearmPercentPoll(TimingKey, Method, Args*) {
-		SetTimer(ObjBindMethod(this, Method, Args*), -TimingsGet("llm", TimingKey))
+	_RearmPercentPoll(DelayMs, Method, Args*) {
+		SetTimer(ObjBindMethod(this, Method, Args*), -DelayMs)
 	}
 
 	/** A menu operation cannot borrow another request or reset its deadline. */
@@ -1131,7 +1132,7 @@ class OllamaManagedBootstrap {
 			Told := Percent
 			this._ShowPullPercent(Percent)
 		}
-		this._RearmPercentPoll("pull_progress_poll_ms", "_PollBootstrapPullPercent", PullOwner, Told)
+		this._RearmPercentPoll(TimingsGet("llm", "pull_progress_poll_ms"), "_PollBootstrapPullPercent", PullOwner, Told)
 		return true
 	}
 
