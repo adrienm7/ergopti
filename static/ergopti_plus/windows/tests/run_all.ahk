@@ -1495,6 +1495,7 @@ global _AhkSubDir := ""
 #Include unit/platform/system/test_native_keyboard_walk.ahk
 #Include unit/tray/test_notify_icon.ahk
 #Include unit/tray/test_menu_font.ahk
+#Include unit/tray/test_menu_font_pixels.ahk
 #Include unit/modules/keystats/test_keystats_network_transitions.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
