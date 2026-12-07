@@ -26,6 +26,40 @@ const recipe = pipeline
 		)
 	)
 	.join('\n');
+
+// The stamp rewrites every literal copy of a placeholder in bundle.ahk, not only
+// its declaration. A comparison against the literal placeholder therefore became
+// `BUNDLE_VERSION == "<version>"` in every release: the compiled fast path was
+// refused on every launch and each one re-extracted and leaked a whole bundle.
+// Code may name a placeholder only in its own `global` declaration.
+{
+	const yearRecipe = pipeline
+		.runOf(pipeline.step(pipeline.job('package-windows'), 'Stamp BUNDLE_BUILD_YEAR'))
+		.join('\n');
+	const tokens = [...`${recipe}\n${yearRecipe}`.matchAll(/\.Replace\("(__[A-Z_]+__)"/g)].map(
+		(match) => match[1]
+	);
+	assert.ok(tokens.length >= 5, `the stamp steps must replace their placeholders: ${tokens}`);
+	const bundleSource = fs
+		.readFileSync(
+			path.join(__dirname, '../../static/ergopti_plus/windows/core/lifecycle/engine/bundle.ahk'),
+			'utf8'
+		)
+		.split('\n');
+	for (const token of tokens) {
+		const codeLines = bundleSource.filter((line) => line.includes(token) && !/^\s*;/.test(line));
+		const name = token.slice(2, -2);
+		assert.deepEqual(
+			codeLines,
+			[`global ${name} := "${token}"`],
+			`${token} may appear in bundle.ahk code only in its declaration; the stamp rewrites every other copy`
+		);
+	}
+	console.log(
+		'[OK] The packaging stamp rewrites only the placeholder declarations in bundle.ahk code.'
+	);
+}
+
 if (process.platform !== 'win32') {
 	assert.match(
 		recipe,

@@ -210,11 +210,23 @@ _Bundle_VerifyStaging(StagingDir, Inventory := unset) {
 	}
 }
 
+; Whether a build-time placeholder was replaced by the release stamp. The CI
+; stamp step rewrites every literal copy of a placeholder in this file, so the
+; needle is assembled at runtime: a literal comparison here became
+; ``BUNDLE_VERSION == "<version>"`` in every release, refused the fast path on
+; every launch and re-extracted the whole bundle each time.
+; @param Value {String} The stamped global's value.
+; @param Name {String} The placeholder name without its underscores.
+; @return {Boolean} True when the value is a real stamp.
+_Bundle_IsStamped(Value, Name) {
+	return Value != "" and Value != "__" . Name . "__"
+}
+
 _Bundle_LiveTreeCanSkip(BundleDir, ExistingMarker, Inventory := unset) {
 	; A placeholder cannot distinguish two local compiles. Extraction still
 	; works, but only a stamped identity can justify reusing existing assets.
-	if (BUNDLE_VERSION == "__BUNDLE_VERSION__" or BUNDLE_COMMIT == "__BUNDLE_COMMIT__"
-		or BUNDLE_VERSION == "" or BUNDLE_COMMIT == ""
+	if (!_Bundle_IsStamped(BUNDLE_VERSION, "BUNDLE_VERSION")
+		or !_Bundle_IsStamped(BUNDLE_COMMIT, "BUNDLE_COMMIT")
 		or ExistingMarker != _Bundle_BuildMarker())
 		return false
 	return _Bundle_VerifyStaging(BundleDir, Inventory?)
