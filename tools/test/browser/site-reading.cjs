@@ -167,7 +167,7 @@ const READING_MODES = Object.freeze({
  * Playwright serializes it into the page.
  * @param {{checks: string[], maxLine: number, minMeasured: number, overlapShare: number,
  *   overlapWidth: number, clipTolerance: number, exclude: string[],
- *   reflowExempt: string[]}} options
+ *   reflowExempt: string[], reflowScrollers: boolean}} options
  * @returns {Object<string, string[]>} Per check, a short description of each offending element.
  */
 function measureReading(options) {
@@ -496,6 +496,35 @@ function measureReading(options) {
 			if (!wide.length && !exempted)
 				wide.push('html scrolls ' + root.scrollWidth + ' px wide in ' + root.clientWidth);
 		}
+		// With options.reflowScrollers, a box of the page that scrolls sideways
+		// is no way out either: what makes it scroll must be two-dimensional
+		// content (options.reflowExempt), else the reader of its text scrolls
+		// both ways as with the window. Reported are the outermost boxes ending
+		// past the scroller's right edge.
+		if (options.reflowScrollers)
+			for (const scroller of document.body.querySelectorAll('*')) {
+				if (!/auto|scroll/.test(getComputedStyle(scroller).overflowX) || !visible(scroller))
+					continue;
+				if (scroller.scrollWidth <= scroller.clientWidth + options.clipTolerance) continue;
+				if (exempt.some((selector) => scroller.closest(selector))) continue;
+				const edge = scroller.getBoundingClientRect().right + options.clipTolerance;
+				const past = (element) => element.getBoundingClientRect().right > edge;
+				for (const element of scroller.querySelectorAll('*')) {
+					if (!past(element) || !visible(element)) continue;
+					if (element.parentElement !== scroller && past(element.parentElement)) continue;
+					if (exempt.some((selector) => element.closest(selector))) continue;
+					const right = Math.round(element.getBoundingClientRect().right);
+					wide.push(
+						describe(element) +
+							' scrolls sideways in ' +
+							describe(scroller).split(' « ')[0] +
+							', ends at ' +
+							right +
+							' px of ' +
+							Math.round(edge)
+					);
+				}
+			}
 		found['reflow'] = wide;
 	}
 	return found;
@@ -613,6 +642,7 @@ function optionsFor(mode) {
 		maxSentenceWords: MAX_SENTENCE_WORDS,
 		exclude: [],
 		reflowExempt: [],
+		reflowScrollers: false,
 		overlapShare: OVERLAP_MIN_SHARE,
 		overlapWidth: OVERLAP_MIN_WIDTH_PX,
 		clipTolerance: CLIP_TOLERANCE_PX,

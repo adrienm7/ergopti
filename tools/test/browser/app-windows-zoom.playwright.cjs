@@ -187,7 +187,9 @@ async function measureState(browser, origin, target, state, mode) {
 		const measured = await page.evaluate(reading.measureReading, {
 			...reading.optionsFor('zoom'),
 			checks: [...CHECKS],
-			reflowExempt: Object.keys(TWO_DIMENSIONAL)
+			reflowExempt: Object.keys(TWO_DIMENSIONAL),
+			// A box scrolling sideways is no way out of reflow either.
+			reflowScrollers: true
 		});
 		assert.deepEqual(errors, [], `${target.id} (${state.name}, ${mode}): page errors`);
 		return measured;

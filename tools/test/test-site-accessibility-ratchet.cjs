@@ -530,6 +530,7 @@ function checkReadingRatchet() {
 	assert.deepEqual(options.exclude, []);
 	// The site exempts no two-dimensional content from reflow: its tables scroll in their own box.
 	assert.deepEqual(options.reflowExempt, []);
+	assert.equal(options.reflowScrollers, false);
 	// The header grows with the text: what sits under it is checked where it grows.
 	for (const mode of ['zoom', 'text'])
 		assert.ok(reading.READING_MODES[mode].checks.includes('header-cover'), mode + ' header cover');
