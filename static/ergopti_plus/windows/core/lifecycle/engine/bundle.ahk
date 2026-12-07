@@ -334,9 +334,12 @@ _Bundle_WorkspaceOwnerAlive(Pid) {
 ; @return {Map} "removed" count, "kept" count and "failed" (Array of "path: reason").
 _Bundle_SweepStaleWorkspaces(BundleDir, CurrentPid, OwnRoots := []) {
 	Result := Map("removed", 0, "kept", 0, "failed", [])
+	; Retired roots are matched by their workspace name, which carries the pid
+	; and tick: Loop Files answers long names, and a caller under an 8.3
+	; folder (a runner's RUNNER~1 temp folder) passed the short spelling.
 	Retired := Map()
 	for Root in OwnRoots
-		Retired[StrLower(Root)] := true
+		Retired[StrLower(_Bundle_BaseName(Root))] := true
 	; A Windows file name cannot hold the backslash that would end \Q early.
 	Pattern := "i)^\Q" . _Bundle_BaseName(BundleDir) . "\E\.workspace-([1-9]\d{0,9})-\d+$"
 	try {
@@ -344,7 +347,7 @@ _Bundle_SweepStaleWorkspaces(BundleDir, CurrentPid, OwnRoots := []) {
 			if !RegExMatch(A_LoopFileName, Pattern, &Match)
 				continue
 			Pid := Integer(Match[1])
-			Own := Retired.Has(StrLower(A_LoopFileFullPath))
+			Own := Retired.Has(StrLower(A_LoopFileName))
 			if !Own and (Pid == CurrentPid or _Bundle_WorkspaceOwnerAlive(Pid)) {
 				Result["kept"] += 1
 				continue

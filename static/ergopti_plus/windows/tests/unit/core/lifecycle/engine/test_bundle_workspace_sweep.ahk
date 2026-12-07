@@ -102,6 +102,21 @@ _BWS_LiveOwnerWorkspaceIsKept() {
 Test("bundle: a running owner's workspace survives the sweep (bundle-workspace-live-owner)",
 	_BWS_LiveOwnerWorkspaceIsKept)
 
+; A runner's temp folder is an 8.3 name (RUNNER~1) that Loop Files answers long,
+; so a retired root must match whatever spelling its caller used.
+_BWS_RetiredRootMatchesAnySpelling() {
+	Root := _BWS_Root()
+	try {
+		Own := _BWS_Workspace(Root, PLC_CurrentProcessIdStrict())
+		Spelled := Root . "\bundle\..\" . _Bundle_BaseName(Own)
+		Result := _Bundle_SweepStaleWorkspaces(Root . "\bundle", PLC_CurrentProcessIdStrict(), [Spelled])
+		AssertEqual(1, Result["removed"], "a retired workspace is reclaimed whatever spelling its root came in")
+		AssertFalse(DirExist(Own), "the retired workspace is gone")
+	} finally DirDelete(Root, true)
+}
+Test("bundle: a retired root matches whatever its caller's spelling (bundle-workspace-short-names)",
+	_BWS_RetiredRootMatchesAnySpelling)
+
 _BWS_HappyPathLeavesNothing() {
 	global _BundleRetryRoots
 	Root := _BWS_Root()
