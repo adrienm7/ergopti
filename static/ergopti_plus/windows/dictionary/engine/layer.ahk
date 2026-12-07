@@ -455,6 +455,11 @@ DictionaryLayer_CompletionVisible() {
 	global _DictionaryLayer, HSE_Buffer, _PrefixContentGeneration, _PrefixInputContextGeneration
 	if !IsSet(_DictionaryLayer) || !IsObject(_DictionaryLayer) || A_IsSuspended
 		return false
+	; The Tab #HotIf evaluates this from the first message pump, before the
+	; hotstring engine's includes have assigned the buffers it compares
+	; (hotif-globals-boot-safe): no completion can be on screen then.
+	if !IsSet(HSE_Buffer) || !IsSet(_PrefixContentGeneration) || !IsSet(_PrefixInputContextGeneration)
+		return false
 	Offer := _DictionaryLayer.Offer
 	return IsObject(Offer) && IsObject(Offer.Surface) && _DictionaryLayer.SurfaceFn.Call(Offer.Surface)
 		&& Offer.ContentGeneration == _PrefixContentGeneration
