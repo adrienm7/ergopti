@@ -71,10 +71,12 @@ async function main() {
 		// PromptBuilder: max(MIN_MAX_TOKENS=15, words*6+10)
 		assert.strictEqual(built.maxTokens, 70);
 		assert.strictEqual(request('Bonjour ', 1, 1).maxTokens, 16);
-		assert.strictEqual(built.messages.length, 1);
-		assert.strictEqual(built.messages[0].role, 'user');
-		assert.ok(built.messages[0].content.includes('User context: Bonjour Marc, je vous '));
+		// The app's shape: the instructions first, the typed text last
+		assert.strictEqual(built.messages.length, 2);
+		assert.strictEqual(built.messages[0].role, 'system');
+		assert.ok(built.messages[0].content.endsWith('User context: '));
 		assert.ok(built.messages[0].content.includes('AT MOST 10 words'));
+		assert.deepStrictEqual(built.messages[1], { role: 'user', content: 'Bonjour Marc, je vous ' });
 		assert.deepStrictEqual(built.stop, app.inference.stop_sequences.line);
 		// 0.1 raised by 0.1 per extra prediction, then the 0.35-or-less step of 0.18
 		assert.deepStrictEqual(

@@ -224,9 +224,9 @@ async function cachePhase(context) {
 	const { run, app, options } = context;
 	const rows = [];
 	const flushText = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. '.repeat(8);
-	const oneToken = async (buffer, language) => {
+	const oneToken = async (buffer, language, profile = options.profile) => {
 		const request = buildRequest(app, buffer, {
-			profile: options.profile,
+			profile,
 			api: options.api,
 			maxWords: options.replayWords,
 			variants: 1,
@@ -239,7 +239,9 @@ async function cachePhase(context) {
 	for (const sample of samplePrefixes(context.sentences, options.prefixes)) {
 		if (context.cancelled()) return { cancelled: true, rows };
 		context.progress(`cache ${rows.length + 1}`);
-		await oneToken(flushText, sample.language);
+		// The raw profile shares no token with the measured one, so the next
+		// request starts from an empty cache even with the instructions first.
+		await oneToken(flushText, sample.language, 'raw');
 		const cold = await oneToken(sample.prefix, sample.language);
 		const extended = await oneToken(sample.prefix + sample.next, sample.language);
 		const identical = await oneToken(sample.prefix + sample.next, sample.language);

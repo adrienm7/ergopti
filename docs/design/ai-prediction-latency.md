@@ -61,10 +61,16 @@ property of the server, not of the app:
 The default profile is `basic`, with `max_words = 15`, so
 `max_tokens = 100`. The context is the last 500 characters.
 
-- macOS (Ollama) and Windows send the whole `basic` template, with the
-  context substituted **in the middle**, as one user message.
-- Linux sends the template, with its `{context}` left empty, as the system
-  message, and the context as the user message.
+- Since 2026-12-07 every driver sends the same shape, the one of the shared
+  `prompt_builder_core.build_messages` (vectors in
+  `_shared/tests/corpus/llm/prompt_messages_vectors.json`): the template,
+  with an empty `{context}`, is the system message and the typed text is the
+  user message, **last**. The `basic` template also ends with
+  `User context: {context}`, so a path that substitutes it in place keeps the
+  text last too, and `/no_think` goes before the text.
+- Before, Windows sent the whole template with the context substituted **in
+  the middle**, as one user message (Ollama), or as the system message
+  (remote). macOS and Linux already sent the context as the user message.
 - macOS's default backend is MLX (`manifest.toml`: `hs = "mlx"`, model
   gemma-4-E2B-it). That path sends no template at all: it sends the bare last
   240 code points to `/v1/completions` (`macos/ai/engine/api/mlx_inference.lua`).
@@ -72,13 +78,9 @@ The default profile is `basic`, with `max_words = 15`, so
 - Ollama requests use `/api/chat` with `think: false` and
   `keep_alive: "30m"`, and no `context` array.
 
-KV reuse between keystrokes is therefore left entirely to the server's
-prompt cache. The macOS/Windows message shape defeats part of that cache.
-Every trigger changes the text in the middle of the prompt, so every
-template token after the context is prefilled again: the second half of the
-instructions, roughly 70 tokens, plus the chat template. Linux's shape, with
-the instructions first and the context last, keeps the whole instruction
-block reusable.
+KV reuse between keystrokes is left entirely to the server's prompt cache.
+With the text last, two consecutive triggers share every token up to the old
+text, so only the new words are prefilled again.
 
 ### Candidates
 
@@ -254,11 +256,7 @@ Each item says whether it is implemented.
 1. **Predict on word boundaries only.** This is the maintainer's decision of
    2026-12-06, implemented on 2026-12-07 (section 1, Trigger).
 
-2. **Context last.** Send the `basic` instructions as the system message and
-   the typed text as the last user turn, as Linux already does. Unify macOS
-   and Windows on it, so the instruction block stays in the server's prefix
-   cache across triggers. The `cache` phase measures the gain: extended/cold
-   TTFT.
+2. **Context last.** Implemented on 2026-12-07 (section 1, Request).
 3. **One call for the three candidates.** Replace the sequential triple
    with, in order of preference, whatever the backend supports as measured:
    `n`, then concurrent requests on parallel slots, then top-k branching.

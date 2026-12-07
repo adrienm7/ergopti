@@ -16,8 +16,10 @@
  *    really sends and follows it when the defaults change.
  * 2. The context cap follows the Lua builder (prompt_builder_core.lua): a
  *    positive llm_context_length is authoritative and keeps the last N chars.
- * 3. The "basic" profile substitutes {context} into the template and sends it
- *    as the only user turn, as macOS api/ollama.lua build_request_context does.
+ * 3. The messages have the shape of every driver (the shared
+ *    prompt_builder_core.build_messages, _shared/tests/corpus/llm/prompt_messages_vectors.json):
+ *    the template with an empty {context} is the system turn and the typed
+ *    text is the user turn, last, so consecutive triggers share the prefix.
  * 4. The variant temperature mirrors _shared/ai/engine/policy/temperature.lua
  *    (variant/step); its two thresholds are that module's LOW_BASE/MEDIUM_BASE.
  * ==============================================================================
@@ -134,11 +136,13 @@ function buildRequest(config, buffer, options) {
 		throw new Error(
 			`Profile ${profile.id} is not a {context} profile; only basic and raw are replayed`
 		);
-	const user = template
+	const system = template
 		.replaceAll('{min_words}', String(minWords))
 		.replaceAll('{max_words}', String(maxWords))
 		.replaceAll('{language}', options.language)
-		.replace('{context}', () => context);
+		.replace('{context}', '');
+	const messages = system.trim() === '' ? [] : [{ role: 'system', content: system }];
+	messages.push({ role: 'user', content: context });
 	const temperatures = [];
 	for (let index = 1; index <= variants; index += 1)
 		temperatures.push(
@@ -148,7 +152,7 @@ function buildRequest(config, buffer, options) {
 		maxTokens: params.max_tokens,
 		temperature: params.temperature,
 		temperatures,
-		messages: [{ role: 'user', content: user }],
+		messages,
 		prompt: Array.from(context).slice(-MLX_COMPLETION_CODEPOINTS).join(''),
 		stop: options.api === 'completions' ? MLX_COMPLETION_STOPS : inference.stop_sequences.line,
 		context

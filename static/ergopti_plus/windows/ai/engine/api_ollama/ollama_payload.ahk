@@ -71,7 +71,12 @@ _LLM_Ollama_StopsJson(stop_sequences, line_mode, is_batch) {
 }
 
 /**
- * Builds the ``messages`` array for /api/chat — mirrors macOS ``build_request_context``.
+ * Builds the ``messages`` array for /api/chat, the shape of the shared
+ * prompt_builder_core.build_messages: the instructions, with an empty
+ * {context}, are the system turn and the typed text is the user turn, LAST in
+ * the prompt. Two triggers then share every token up to the old text, so the
+ * server's prompt cache keeps the whole instruction block (a template with the
+ * text in its middle was prefilled again after it at every trigger).
  */
 _LLM_Ollama_BuildMessages(system_prompt, full_text, tail_text, model) {
 	messages := []
@@ -80,15 +85,17 @@ _LLM_Ollama_BuildMessages(system_prompt, full_text, tail_text, model) {
 	tail := (tail_text != "") ? tail_text : full_text
 	if (InStr(sys, "PREFIX") and InStr(sys, "TAIL")) {
 		user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail)
-	} else if (sys != "" and InStr(sys, "{context}")) {
-		sys := StrReplace(sys, "{context}", full_text)
-		user := sys
-		sys := ""
+	} else if InStr(sys, "{context}") {
+		sys := StrReplace(sys, "{context}", "")
 	}
+	; The reasoning switch-off goes with the instructions, so nothing follows
+	; the typed text.
 	if RegExMatch(model, "i)qwen3|deepseek|(?:^|:)r1|think|reasoning") {
-		if !InStr(user, "/no_think")
-			user .= "`n`n/no_think"
+		if !InStr(sys, "/no_think")
+			sys := Trim(sys, " `t`r`n") != "" ? sys . "`n`n/no_think" : "/no_think"
 	}
+	if Trim(sys, " `t`r`n") == ""
+		sys := ""
 	if (sys != "")
 		messages.Push(Map("role", "system", "content", sys))
 	messages.Push(Map("role", "user", "content", user))

@@ -1573,13 +1573,12 @@ local function build_request_context(system_prompt, full_text, tail_text, num_pr
 		user_prompt = string.format("PREFIX: \"%s\"\nTAIL: \"%s\"", full_text or "", tail_text or "")
 	else
 		local context_str = type(full_text) == "string" and full_text or ""
+		-- The instructions keep an empty {context} and the typed text is the user
+		-- turn, last in the prompt, so the server's prompt cache keeps them.
 		if type(final_sys) == "string" and final_sys:find("{context}", 1, true) then
-			final_sys = final_sys:gsub("%{context%}", function() return context_str end)
-			user_prompt = final_sys
-			final_sys   = nil
-		else
-			user_prompt = context_str
+			final_sys = final_sys:gsub("%{context%}", "")
 		end
+		user_prompt = context_str
 	end
 	local is_advanced = type(final_sys) == "string" and (
 		final_sys:find("TAIL_CORRECTED", 1, true) or final_sys:find("NEXT_WORDS", 1, true)

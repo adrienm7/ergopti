@@ -1945,23 +1945,21 @@ _LLMRemote_PollReady(Http, on_result, start_tick, timeout_ms, Owner := 0) {
 ; ============================================
 ; ============================================
 
-; Mirrors macOS api_remote.lua post_and_parse and api_ollama build_request_context.
+; The shape of the shared prompt_builder_core.build_messages, as _LLM_Ollama_BuildMessages:
+; the instructions, with an empty {context}, are the system turn and the typed
+; text the user turn, last in the prompt, so a provider's prompt cache keeps the
+; instruction block across triggers. The raw profile ("{context}") has no system turn.
 _LLMRemote_BuildRequestContext(system_prompt, full_text, tail_text) {
     sys := system_prompt
     user := full_text
     tail := (tail_text != "") ? tail_text : full_text
-    if (sys == "{context}") {
-        ; The built-in raw profile has no system instruction.
-        sys := ""
-        user := full_text
-    } else if (InStr(sys, "PREFIX") and InStr(sys, "TAIL")) {
+    if (InStr(sys, "PREFIX") and InStr(sys, "TAIL")) {
         user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail)
-    } else if (sys != "" and InStr(sys, "{context}")) {
-        sys := StrReplace(sys, "{context}", full_text)
-        user := ""
-    } else {
-        user := full_text
+    } else if InStr(sys, "{context}") {
+        sys := StrReplace(sys, "{context}", "")
     }
+    if Trim(sys, " `t`r`n") == ""
+        sys := ""
     return Map("system", sys, "user", user)
 }
 

@@ -114,6 +114,27 @@ helpers.describe("prediction messages: the typed text is sent once, in the shape
 			"the advanced profile describes PREFIX and TAIL; got " .. user)
 	end)
 
+	helpers.it("basic: the typed text is the last thing sent, after every instruction", function()
+		local sent = messages_for(builtin("basic"), "Bonjour à tous, je voulais")
+		helpers.assert_eq(sent[#sent].role, "user")
+		helpers.assert_eq(sent[#sent].content, "Bonjour à tous, je voulais")
+		helpers.assert_true(sent[1].content:find("Return only the words to append.", 1, true) ~= nil,
+			"the instructions stay in the system turn, before the text")
+	end)
+
+	helpers.it("replays the shared prompt message vectors", function()
+		local PromptBuilder = require("ai.engine.prediction.prompt_builder_core")
+		local fh = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/llm/prompt_messages_vectors.json", "rb"))
+		local corpus = Json.decode(fh:read("*a"))
+		fh:close()
+		helpers.assert_true(#corpus.vectors > 0, "the corpus holds vectors")
+		for _, vector in ipairs(corpus.vectors) do
+			-- The engine resolves the profile with an empty {context}, as every driver does.
+			local system = vector.template:gsub("{context}", "")
+			helpers.assert_eq(PromptBuilder.build_messages(system, vector.context, vector.tail), vector.expect, vector.id)
+		end
+	end)
+
 	helpers.it("keeps a percent sign typed by the user", function()
 		local sent = messages_for(builtin("raw"), "une remise de 50% sur")
 		helpers.assert_eq(occurrences(sent, "une remise de 50% sur"), 1)

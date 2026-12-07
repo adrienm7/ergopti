@@ -50,5 +50,5 @@ global LLM_LEGACY_IDS := Map(
 ; profile is missing or malformed. Sourced from profiles.json so it can never
 ; drift from the profile the user actually sees when nothing else applies.
 LLM_GetBasicPrompt() {
-	return "You are an ultra-concise keyboard completion engine.`nUser context: {context}`n`nOutput strictly the immediate continuation of the context.`nABSOLUTE RULE: generate AT LEAST {min_words} words and AT MOST {max_words} words. NOT ONE WORD MORE OR LESS.`nMatch the language of the context. If the context language is ambiguous, default to {language}.`nNo explanation, no comment, no list, no bullet, no quote, no rephrasing of the context.`nReturn only the words to append."
+	return "You are an ultra-concise keyboard completion engine.`nOutput strictly the immediate continuation of the context.`nABSOLUTE RULE: generate AT LEAST {min_words} words and AT MOST {max_words} words. NOT ONE WORD MORE OR LESS.`nMatch the language of the context. If the context language is ambiguous, default to {language}.`nNo explanation, no comment, no list, no bullet, no quote, no rephrasing of the context.`nReturn only the words to append.`n`nUser context: {context}"
 }

@@ -2665,14 +2665,12 @@ local function post_and_parse_resolved(entry, model_name, system_prompt, full_te
 		user_prompt = string.format("PREFIX: \"%s\"\nTAIL: \"%s\"", full_text or "", tail_text or "")
 	else
 		local ctx = type(full_text) == "string" and full_text or ""
+		-- The instructions keep an empty {context} and the typed text is the user
+		-- turn, last in the prompt, so a provider's prompt cache keeps them.
 		if type(final_sys) == "string" and final_sys:find("{context}", 1, true) then
-			final_sys  = final_sys:gsub("%{context%}", function() return ctx end)
-			user_prompt = ""
-			-- Some providers (Gemini) handle systemInstruction; keep ctx empty so
-			-- the user turn doesn't duplicate the system prompt content.
-		else
-			user_prompt = ctx
+			final_sys = final_sys:gsub("%{context%}", "")
 		end
+		user_prompt = ctx
 	end
 
 	if not ProviderUses.format_serves(provider.format, ProviderUses.PREDICTION) then
