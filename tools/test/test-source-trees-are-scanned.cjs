@@ -60,6 +60,7 @@ const CANONICAL_TREES = [
 	'apps',
 	'clipboard',
 	'diagnostics',
+	'dictionary',
 	'gestures',
 	'hotstrings'
 ];
@@ -130,8 +131,9 @@ const tracked = trackedPaths
 // list names modules; take it out again in the step's follow-up.
 // It does not count toward the two names that make a list a tree list either:
 // a config path ({ "hotstrings", "modules" }) or a diagnostics scope list
-// (["hotstrings", "ai", ...]) holds one real tree name beside it.
-const SECTION_FOLDERS = new Set(['gestures', 'hotstrings']);
+// (["hotstrings", "ai", ...]) holds one real tree name beside it, and a port
+// list ({ "dictionary", "settings", "engine" }) names objects, not folders.
+const SECTION_FOLDERS = new Set(['dictionary', 'gestures', 'hotstrings']);
 const REQUIRES_PLATFORM = [
 	'modules',
 	'infra',
