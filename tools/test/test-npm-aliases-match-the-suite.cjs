@@ -128,6 +128,10 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium narrows, zooms and spaces every app window and fixture state
 	// (WCAG 1.4.4, 1.4.10, 1.4.12) in its own step of Core / js.
 	'tools/test/browser/app-windows-zoom.playwright.cjs',
+	// Real screen readers (NVDA, VoiceOver, Orca) read the site, the Studio and
+	// the app windows in their own workflow, accessibility.yml; its tree reader
+	// runs there first, and the phrase judge is in the suite.
+	'tools/test/screen-reader/run.cjs',
 	// Real Chromium checks delayed host initialization of the prompt editor; the
 	// shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/prompt-editor-initialization.playwright.cjs',
