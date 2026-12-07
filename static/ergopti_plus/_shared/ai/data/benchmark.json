@@ -1,0 +1,54 @@
+{
+	"_comment": "The in-app AI runtime benchmark (Debug > Tests > « Benchmark the AI runtimes »; _shared/ai/engine/benchmark/core.lua) and the developer benchmark (tools/bench/ai-keystroke) read this file. pairs names catalogue models (models.json) and the runtime that runs each: the benchmark starts every pair this computer can run through the runtime entry point (macos/ai/engine/runtimes/runtime_control.lua), skips a pair whose runtime or model is missing, whose RAM need exceeds ram_share of the memory or whose report would not fit in min_free_disk_gb, and stops it before the next. sweep is the measured workload: the app's own request (basic profile, the defaults.json temperature and context, the line stops) for each continuation length of words, with one candidate (single) and with the app's sequential variants (sequential), over prefixes typed prefixes of sentences, each after a 1-token primer on the previous prefix (the server's prompt cache then sees what it sees while the user types). sentences: short e-mail and chat sentences in the two languages the predictions serve most; language is the prompt's fallback language.",
+	"pairs": [
+		{
+			"model": "Qwen3.5-4B",
+			"runtime": "mtplx"
+		},
+		{
+			"model": "Qwen3.5-4B",
+			"runtime": "mlx"
+		},
+		{
+			"model": "Qwen3.5-4B",
+			"runtime": "ollama"
+		},
+		{
+			"model": "gemma-4-E2B-it",
+			"runtime": "mlx"
+		},
+		{
+			"model": "Qwen3.5-0.8B",
+			"runtime": "ollama"
+		}
+	],
+	"admission": {
+		"ram_share": 0.75,
+		"min_free_disk_gb": 1
+	},
+	"sweep": {
+		"words": [1, 3, 5, 10],
+		"strategies": ["single", "sequential"],
+		"prefixes": 6,
+		"repeats": 1,
+		"request_timeout_sec": 60
+	},
+	"sentences": [
+		{
+			"language": "fr",
+			"text": "Bonjour Marc, je vous envoie le document dès que possible pour la réunion de demain."
+		},
+		{
+			"language": "fr",
+			"text": "Merci pour ton retour, on peut se voir jeudi après-midi si tu es disponible."
+		},
+		{
+			"language": "en",
+			"text": "Hi Sarah, thanks for your help yesterday, I will send you the report tomorrow morning."
+		},
+		{
+			"language": "en",
+			"text": "Could you please review the pull request before the release goes out on Friday?"
+		}
+	]
+}

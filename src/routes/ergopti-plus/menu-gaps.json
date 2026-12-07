@@ -389,6 +389,22 @@
 		}
 	},
 	{
+		"path": "debug_tests_menu.ai_runtime_benchmark",
+		"visibility": "grey",
+		"labels": { "fr": "Comparer les moteurs IA", "en": "Benchmark the AI runtimes" },
+		"platforms": { "windows": false, "macos": true, "linux": false },
+		"reasons": {
+			"windows": {
+				"en": "Only on a Mac with Apple silicon: the benchmark compares MTPLX, MLX and Ollama, which run together only there; this driver has no runtime entry point for its Ollama yet.",
+				"fr": "Seulement sur un Mac Apple silicon : le banc d’essai compare MTPLX, MLX et Ollama, qui ne fonctionnent ensemble que là ; ce pilote n’a pas encore de point d’entrée pour son Ollama."
+			},
+			"linux": {
+				"en": "Only on a Mac with Apple silicon: the benchmark compares MTPLX, MLX and Ollama, which run together only there; this driver has no runtime entry point for its Ollama yet.",
+				"fr": "Seulement sur un Mac Apple silicon : le banc d’essai compare MTPLX, MLX et Ollama, qui ne fonctionnent ensemble que là ; ce pilote n’a pas encore de point d’entrée pour son Ollama."
+			}
+		}
+	},
+	{
 		"path": "shortcuts_menu.edit_chatgpt_url",
 		"visibility": "hide",
 		"labels": { "fr": "   ↳ Modifier l'URL ChatGPT…", "en": "   ↳ Edit ChatGPT URL…" },

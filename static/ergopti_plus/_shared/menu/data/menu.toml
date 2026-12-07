@@ -1419,6 +1419,25 @@ i18n = "menu.debug.field_check_login_items"
 platforms = ["hs"]
 reason_key = "platform_reason.debug_surface_is_each_drivers_own"
 
+# The AI runtime benchmark (2026-12-07): starts each runtime and model pair of
+# _shared/ai/data/benchmark.json through the runtime entry point, measures it
+# with the app's own requests, stops it, and writes its report to the logs
+# folder. MTPLX and MLX run only on Apple silicon, so Windows and Linux grey it.
+[[menu.debug_tests_menu]]
+type = "---"
+
+[[menu.debug_tests_menu]]
+type = "section_header"
+i18n = "menu.debug.header_tests_ai"
+
+[[menu.debug_tests_menu]]
+type = "command"
+id = "ai_runtime_benchmark"
+i18n = "menu.debug.ai_runtime_benchmark"
+platforms = ["hs"]
+unavailable = "grey"
+reason_key = "platform_reason.ai_benchmark_runs_on_macos"
+
 [[menu.shortcuts_menu]]
 type = "toggle"
 id = "shortcuts_toggle"

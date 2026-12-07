@@ -1604,6 +1604,23 @@
 				"hs"
 			],
 			"reason_key": "platform_reason.debug_surface_is_each_drivers_own"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.debug.header_tests_ai"
+		},
+		{
+			"type": "command",
+			"id": "ai_runtime_benchmark",
+			"i18n": "menu.debug.ai_runtime_benchmark",
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "grey",
+			"reason_key": "platform_reason.ai_benchmark_runs_on_macos"
 		}
 	],
 	"shortcuts_menu": [

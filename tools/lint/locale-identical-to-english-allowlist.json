@@ -1978,6 +1978,18 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "fr", "nl", "pt"]
 		},
+		"menu.debug.header_tests_ai": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "ja", "ko", "nl", "no", "sv", "zh"]
+		},
+		"ai_benchmark.start": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "no"]
+		},
+		"ai_benchmark.stop": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da"]
+		},
 		"menu.debug.tests": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "fr", "nl"]

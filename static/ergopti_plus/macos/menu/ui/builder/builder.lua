@@ -903,6 +903,7 @@ function M.generate(ctx, menu_mods, actions)
 				[COMMAND.FIELD_CHECK_LOGIN_ITEMS] = function() require("diagnostics.ui.field_check").run(COMMAND.FIELD_CHECK_LOGIN_ITEMS) end,
 				[COMMAND.FIELD_CHECK_KEY_ACCOUNTING] = function() require("diagnostics.ui.field_check").run(COMMAND.FIELD_CHECK_KEY_ACCOUNTING) end,
 				[COMMAND.COMPOSER_CHECK] = function() require("diagnostics.ui.field_check").run(COMMAND.COMPOSER_CHECK) end,
+				[COMMAND.AI_RUNTIME_BENCHMARK] = function() require("ai.ui.benchmark").run() end,
 				[require("settings.engine.keys").COMMAND.REPORT_BUG]      = function() require("diagnostics.ui.healthcheck.report").report_bug({ state = ctx.state }) end,
 				[require("settings.engine.keys").COMMAND.SUGGEST_FEATURE] = function() require("diagnostics.ui.healthcheck.report").suggest_feature() end,
 				[require("settings.engine.keys").LEAF.SHOW_ERROR_DIALOG] = actions.toggle_error_dialog,

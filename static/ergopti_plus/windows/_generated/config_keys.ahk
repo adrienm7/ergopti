@@ -379,6 +379,7 @@ class MenuCommand {
 	static AGENT_SYSTEM_BACKEND := "agent_system_backend"
 	static AGENT_SYSTEM_MODEL := "agent_system_model"
 	static AGENT_SYSTEM_OFF := "agent_system_off"
+	static AI_RUNTIME_BENCHMARK := "ai_runtime_benchmark"
 	static API_REMOVE_ACTIVE := "api_remove_active"
 	static API_TEST_ACTIVE := "api_test_active"
 	static ARROW_RESETS_WORD := "arrow_resets_word"

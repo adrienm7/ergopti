@@ -395,6 +395,7 @@ M.COMMAND = strict("COMMAND", {
 	AGENT_SYSTEM_BACKEND = "agent_system_backend",
 	AGENT_SYSTEM_MODEL = "agent_system_model",
 	AGENT_SYSTEM_OFF = "agent_system_off",
+	AI_RUNTIME_BENCHMARK = "ai_runtime_benchmark",
 	API_REMOVE_ACTIVE = "api_remove_active",
 	API_TEST_ACTIVE = "api_test_active",
 	ARROW_RESETS_WORD = "arrow_resets_word",
