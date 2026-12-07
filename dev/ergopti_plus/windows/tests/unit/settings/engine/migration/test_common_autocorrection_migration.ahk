@@ -33,15 +33,15 @@ Test("common override migration: all independent bytes and explicit false surviv
 	_CAO_CompleteBytes)
 
 _CAO_Occupied() {
-	Input := '[autocorrection]`nnames = { delay = 0.2, future = true }`n'
+	Input := '[autocorrection]`nbrands_consumer = { delay = 0.2, future = true }`n'
 		. '[autocorrection.caps]`ndelay = 0.875`n'
-		. '[autocorrection.abbreviations.delay]`nowned = "future"`n'
+		. '[autocorrection.acronyms_tech.delay]`nowned = "future"`n'
 	Plan := HotstringsCommonOverridePlan(Input, _CAO_Policy())
 	Actual := TOML_ParseDocument(Plan["candidate"])["autocorrection"]
-	AssertEqual(0.2, Actual["names"]["delay"])
-	AssertTrue(Actual["names"]["future"].Value)
-	AssertEqual("future", Actual["abbreviations"]["delay"]["owned"])
-	AssertEqual(0.875, Actual["technical_terms"]["delay"])
+	AssertEqual(0.2, Actual["brands_consumer"]["delay"])
+	AssertTrue(Actual["brands_consumer"]["future"].Value)
+	AssertEqual("future", Actual["acronyms_tech"]["delay"]["owned"])
+	AssertEqual(0.875, Actual["data_science"]["delay"])
 	AssertThrows(() => HotstringsCommonOverridePlan('[autocorrection]`ncaps = { delay = 0.3 }`n', _CAO_Policy()),
 		"an unaddressable legacy inline source cannot report a successful no-op")
 	AssertThrows(() => HotstringsCommonOverridePlan(Input, [Map("op", "missing")]), "invalid operation refuses")
@@ -120,11 +120,11 @@ _CAO_NativeInitialization() {
 		AssertContains(Trace, "the rewrite is retried at the next start", "the refusal is reported, never silent")
 		Assert(StrCompare(_CAO_Bytes("expected"), _CMG_Read(Path), true) == 0,
 			"a refused rewrite leaves every byte of the override file unchanged")
-		for Section in ["names", "abbreviations", "technical_terms"] {
+		for Section in HotstringsDeclaredSections("autocorrection") {
 			Actual := _HotstringsOverrides["autocorrection"].Sections[Section]
-			AssertEqual(Section == "names" ? 0.2 : 0.875, Actual.Delay)
-			AssertEqual(Section == "abbreviations" ? "#abcdef" : "#123456", Actual.Color)
-			AssertEqual(Section == "names", Actual.ShowTooltip)
+			AssertEqual(Section == "brands_consumer" ? 0.2 : 0.875, Actual.Delay)
+			AssertEqual(Section == "acronyms_tech" ? "#abcdef" : "#123456", Actual.Color)
+			AssertEqual(Section == "brands_consumer", Actual.ShowTooltip)
 			AssertEqual(23, Actual.Priority)
 			Resolved := HotstringsResolve("autocorrection", Section)
 			AssertEqual(Actual.Delay, Resolved.Delay, "the inline-commented explicit choice reaches native runtime")
@@ -163,19 +163,19 @@ _CAO_NativeAdmission() {
 		HSE_TestReset()
 		CreateHotstring("*C", "foreign", "Preserved", Map("Category", "foreign", "Section", "owned"))
 		Sequence := HSE_RegistryByGroup["foreign.owned"][1].Seq
-		AssertThrows(() => LoadHotstringsCategory("autocorrection", Map("names", Map("enabled", true))),
+		AssertThrows(() => LoadHotstringsCategory("autocorrection", Map("brands_consumer", Map("enabled", true))),
 			"requested common category refuses before any runtime publication")
-		AssertThrows(() => LoadHotstringsSection("autocorrection", "technical_terms", Map("enabled", true)),
+		AssertThrows(() => LoadHotstringsSection("autocorrection", "data_science", Map("enabled", true)),
 			"the direct native section entry cannot bypass admission")
 		AssertEqual(1, HSE_RegistryByGroup.Count)
 		AssertEqual(Sequence, HSE_RegistryByGroup["foreign.owned"][1].Seq)
 		Features := Map("hotstrings", Map("autocorrection", Map(
-			"names", Map("enabled", true), "abbreviations", Map("enabled", false), "technical_terms", Map("enabled", false))))
+			"brands_consumer", Map("enabled", true), "acronyms_tech", Map("enabled", false), "data_science", Map("enabled", false))))
 		AssertEqual(false, RegisterAllHotstrings(), "the actual boot owner preflights before any partial registration")
 		AssertEqual(false, _RebuildHotstringsLiveOnce(), "the actual live owner preflights before clearing its existing runtime image")
 		AssertEqual(1, HSE_RegistryByGroup.Count)
 		AssertEqual(Sequence, HSE_RegistryByGroup["foreign.owned"][1].Seq)
-		LoadHotstringsCategory("autocorrection", Map("names", Map("enabled", false)))
+		LoadHotstringsCategory("autocorrection", Map("brands_consumer", Map("enabled", false)))
 		AssertEqual(1, HSE_RegistryByGroup.Count, "disabled choices remain desired and do not publish common rows")
 		LegacyPath := Directory . "\legacy-invalid.toml"
 		Legacy := '[autocorrection.caps]`ncolor = "bad\q"`n[__global__]`nword_delimiters = "bad\uD800"`n'
@@ -262,7 +262,9 @@ _CAO_NativeColdBoot() {
 	Source := '[autocorrection.caps]`ncolor = "bad\uD800"`n'
 	try {
 		BootSource := _StripFullLineComments(FileRead(_DriverDir . "\ErgoptiPlus.ahk", "UTF-8"))
-		PersonalInformation := _HSCS_TrayMapLiteral(BootSource, "PersonalInformation")
+		Assert(InStr(BootSource, "global PersonalInformation := PersonalInfoDefaultInfo()"),
+			"the real boot must seed the personal information from the shared defaults")
+		PersonalInformation := PersonalInfoDefaultInfo()
 		if SavedPersonalControls is Array
 			PersonalFileControls.owners := Map(), PersonalFileControls.inventory := []
 		Features := _HSDeepCloneMap(SavedFeatures)
@@ -271,16 +273,21 @@ _CAO_NativeColdBoot() {
 				for Section, Node in Children
 					if Node is Map && Node.Has("enabled")
 						Node["enabled"] := false
-		Features["hotstrings"]["autocorrection"] := Map("names", Map("enabled", true),
-			"abbreviations", Map("enabled", false), "technical_terms", Map("enabled", false))
-		French := Map()
-		for Section in ["typographic_apostrophe", "errors", "ou", "multiple_punctuation_marks",
-			"suffixes_a_chaining", "minus", "minus_apostrophe", "names", "accents"]
-			French[Section] := Map("enabled", Section == "names")
-		Features["hotstrings"]["french_autocorrection"] := French
+		; One row per declared catalogue section, all off but the two families
+		; this boot asks for: the common brands and the French proper names.
+		Catalogue := ["autocorrection", "magickey"]
+		for Stem in ["autocorrection", "magickey"]
+			for Category in HotstringsLanguageCategoriesOfStem(Stem)
+				Catalogue.Push(Category)
+		for Category in Catalogue {
+			Rows := Features["hotstrings"].Get(HotstringsFeatureGroup(Category), Map())
+			for Section in HotstringsDeclaredSections(Category)
+				Rows[Section] := Map("enabled", false)
+			Features["hotstrings"][HotstringsFeatureGroup(Category)] := Rows
+		}
+		Features["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"] := true
+		Features["hotstrings"]["french_autocorrection"]["proper_names"]["enabled"] := true
 		Features["hotstrings"]["french_distancesreduction"] := Map("suffixes_a", Map("enabled", false))
-		Features["hotstrings"]["french_magickey"] := Map("text_expansion", Map("enabled", false),
-			"text_expansion_auto", Map("enabled", false), "text_expansion_emojis", Map("enabled", false))
 		for Section in ["close_chevron_tag", "comment_close", "comment_open", "english_negation", "assign",
 			"close_chevron", "hashtag_open_bracket", "hashtag_close_bracket", "hashtag_quote",
 			"assign_arrow_equal_left", "assign_arrow_equal_right", "assign_arrow_minus_left", "assign_arrow_minus_right"]
@@ -301,11 +308,11 @@ _CAO_NativeColdBoot() {
 		AssertFalse(Receipt["complete"], "partial startup must never announce a complete common registry")
 		AssertEqual(1, Receipt["unavailable"].Length)
 		AssertEqual("autocorrection", Receipt["unavailable"][1])
-		for Section in ["names", "abbreviations", "technical_terms"]
+		for Section in HotstringsDeclaredSections("autocorrection")
 			AssertFalse(HSE_RegistryByGroup.Has("autocorrection." . Section))
-		AssertTrue(HSE_RegistryByGroup.Has("french_autocorrection.names"), "unrelated actual native registration survives")
+		AssertTrue(HSE_RegistryByGroup.Has("french_autocorrection.proper_names"), "unrelated actual native registration survives")
 		Found := false
-		for Spec in HSE_RegistryByGroup["french_autocorrection.names"]
+		for Spec in HSE_RegistryByGroup["french_autocorrection.proper_names"]
 			if Spec.Trigger == "aicha" && Spec.Replacement == "Aïcha"
 				Found := true
 		AssertTrue(Found, "an independently authored unrelated trigger still exists after cold refusal")
@@ -317,11 +324,11 @@ _CAO_NativeColdBoot() {
 		AssertEqual(1, PreviewIndex.Count)
 		AssertEqual(1, PreviewSet.Count)
 		AssertTrue(PreviewIndex.Has("preserved") && PreviewSet.Has("preserved"))
-		Count := HSE_RegistryByGroup.Count, Sequence := HSE_RegistryByGroup["french_autocorrection.names"][1].Seq
+		Count := HSE_RegistryByGroup.Count, Sequence := HSE_RegistryByGroup["french_autocorrection.proper_names"][1].Seq
 		AssertEqual(false, RegisterAllHotstrings(), "default registration remains a fail-closed live owner")
 		AssertEqual(false, _RebuildHotstringsLiveOnce(), "live refusal precedes registry clear")
 		AssertEqual(Count, HSE_RegistryByGroup.Count)
-		AssertEqual(Sequence, HSE_RegistryByGroup["french_autocorrection.names"][1].Seq)
+		AssertEqual(Sequence, HSE_RegistryByGroup["french_autocorrection.proper_names"][1].Seq)
 		Assert(StrCompare(Source, _CMG_Read(Path), true) == 0, "cold/live policy never rewrites refused source bytes")
 		HotstringsConfigInit(Directory . "\acknowledged-absent.toml")
 		AssertEqual(true, HotstringsCommonOverrideAdmitted(), "a genuinely absent source admits common registration")
@@ -329,8 +336,8 @@ _CAO_NativeColdBoot() {
 		Complete := RegisterAllHotstrings(false, true)
 		AssertTrue(Complete["committed"] && Complete["complete"], "healthy cold startup returns a complete receipt")
 		AssertEqual(0, Complete["unavailable"].Length)
-		AssertTrue(HSE_RegistryByGroup.Has("autocorrection.names"))
-		AssertTrue(HSE_RegistryByGroup.Has("french_autocorrection.names"))
+		AssertTrue(HSE_RegistryByGroup.Has("autocorrection.brands_consumer"))
+		AssertTrue(HSE_RegistryByGroup.Has("french_autocorrection.proper_names"))
 	} finally {
 		PersonalInformation := HadPersonalInformation ? SavedPersonalInformation : unset
 		Features := SavedFeatures, ScriptInformation := SavedInformation, ConfigurationFile := SavedConfiguration

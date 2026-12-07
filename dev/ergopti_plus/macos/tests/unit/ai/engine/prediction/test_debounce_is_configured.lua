@@ -39,9 +39,11 @@ local function armed_delay_at(wpm)
 	local fixture = Pipeline.load({})
 	package.loaded["modules.keystats"].get_live_stats = function() return { wpm_physical = wpm } end
 	helpers.assert_eq(fixture.engine.set_llm_debounce(CONFIGURED_SEC), true)
+	-- A completed word waits the debounce when the instant word end is off.
+	fixture.engine.set_llm_instant_on_word_end(false)
 	local timers = native_timers()
 	local before = #timers
-	helpers.assert_eq(fixture.engine.start_timer(), true, "the automatic trigger arms")
+	helpers.assert_eq(fixture.engine.start_timer_word_end(), true, "the automatic trigger arms")
 	helpers.assert_true(#timers > before, "a native timer was armed")
 	local delay = timers[#timers].delay
 	helpers.assert_eq(fixture.engine.stop_timer(), true)

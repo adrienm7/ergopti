@@ -861,6 +861,14 @@ local function reload_hotstrings(trigger)
 	return reloaded, why
 end
 
+--- Shows « Rechargement… »: every daemon restart takes seconds before the new
+--- tray answers, and the click otherwise looks ignored.
+--- @return boolean shown Whether the notifier accepted the notice.
+local function announce_reload()
+	return require("platform.system.notifier").send(require("core.i18n.engine.i18n").get("menu.reloading"),
+		{ level = "info" })
+end
+
 --- Starts the release the updater just installed in place of this daemon: an
 --- update from the menu or the update-check window, or a release chosen in the
 --- Versions window.
@@ -877,6 +885,11 @@ local function restart_on_installed_release(paused)
 		-- The previous installation returns unless the new daemon reports ready.
 		successor = root and { root = root } or nil,
 	})
+	-- The About row's « restart to finish » and the Versions window restart here.
+	if how ~= nil then
+		local announced, err = pcall(announce_reload)
+		if not announced then Logger.warn(LOG, "Reload notification failed: %s.", tostring(err)) end
+	end
 	if how == "relay" then shutdown.request("update installed") end
 	return how ~= nil
 end
@@ -902,7 +915,8 @@ end
 --- script controller before any Reload trigger can fire.
 local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle.engine.reload.restart").new({ gestures = gestures,
 	restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end,
-	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end })
+	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
+	announce = announce_reload })
 privacy_owners.reload_in_flight = reload_in_flight
 
 
@@ -1145,6 +1159,9 @@ local function main()
 	-- once at startup and only ever redrawn by the updater's callback, so every
 	-- category the user enabled or disabled kept its old checkmark until restart.
 	hotstrings_config.init(engine, config_path, function()
+		-- A catalogue reload follows a configuration change: the dictionary layer
+		-- reads its switches and languages again.
+		require("dictionary.engine.dictionary_layer").on_config_changed("hotstring catalogue reload")
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
 	-- The delays of earlier builds are absolute; the file now stores them as offsets
@@ -1620,6 +1637,9 @@ local function main()
 			return
 		end
 		if script_actions.is_paused() then return end
+		-- A game in game mode types plain QWERTY: no Ergopti layer reads its keys
+		-- (modules/keymap/game_keys_focus.lua, the shared game_chat.lua).
+		if require("modules.keymap.game_keys_focus").gaming(scancode) then return end
 
 		-- A checked CapsWord delimiter ends CapsWord before anything else reads
 		-- the character, the bare Tab included (it returns just below).
@@ -1670,6 +1690,8 @@ local function main()
 		-- The preview describes the buffer as it was; the character being typed
 		-- now changes it. Dismissed here rather than redrawn, because the redraw
 		-- (if any) happens below once the engine has re-evaluated.
+		-- A row on offer before this key keeps the dictionary layer silent on it.
+		local preview_was_showing = tooltip_preview ~= nil and tooltip_preview.is_showing() == true
 		if tooltip_preview and tooltip_preview.is_visible() then tooltip_preview.hide() end
 
 		-- Any keystroke that is not the immediate Backspace ends the undo window.
@@ -1774,13 +1796,19 @@ local function main()
 		})
 
 		if result and not within_delay(result) then result = nil end
+		-- hotstrings.disabled_apps: the matcher keeps the word (the dictionary
+		-- and the AI read it) but nothing expands, the repeat and the dynamic
+		-- rules included.
+		local hotstrings_on = require("modules.keymap.game_keys_focus").hotstrings_on(scancode,
+			require("hotstrings.engine.catalogue.language_settings").disabled_apps(), _cached_app_id)
+		if not hotstrings_on then result = nil end
 
 		-- The magic-key repeat, when nothing else matched: `po★` gives `poo`. A real
 		-- match always wins, which is why this is tested against `result` being nil
 		-- rather than run before the engine.
 		-- A dynamic rule the magic key completes (« dt★ », « @p★ ») is a match the
 		-- dynamic engine owns below: the repeat must not claim it first.
-		if not result and RepeatKey.is_enabled() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
+		if not result and hotstrings_on and RepeatKey.is_enabled() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
 			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
 			local repeated = RepeatKey.resolve(engine:current_buffer(), MagicKey.get(), engine:buffer_starts_at_word_boundary())
 			-- The repeat answers the magic key within its category's window, the
@@ -1805,6 +1833,21 @@ local function main()
 					is_private      = engine:derives_from_private(repeated.backspace_count),
 				}
 			end
+		end
+
+		-- The dictionary layer when nothing else matched: the word this end
+		-- character finished is corrected as an autocorrection hotstring (same
+		-- burst, Backspace undo and ledger below). A dynamic rule claiming the
+		-- buffer and a preview row on offer both outrank it
+		-- (dictionary/engine/dictionary_layer.lua).
+		if not result and is_terminator and require("dictionary.engine.dictionary_layer").is_ready()
+			and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
+			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
+			result = require("dictionary.engine.dictionary_layer").correction({
+				buffer = engine:current_buffer(), at_boundary = engine:buffer_starts_at_word_boundary(),
+				terminator = ch, app_id = _cached_app_id, is_terminator = terminators_mod.is_terminator,
+				preview_showing = preview_was_showing, blocked = secure_focus_guard.blocks_text(),
+			})
 		end
 
 		-- Ordinary and single-field dynamic expansions share the admitted field.
@@ -1866,6 +1909,8 @@ local function main()
 					and delivery.error or delivery
 
 				if expansion_committed then
+					-- The tray's « Ne plus jamais corriger « … » » acts on this one.
+					require("hotstrings.engine.catalogue.language_settings").note_fired(result)
 					-- Logical telemetry and undo are commit records: publishing either
 					-- before the last checked SYN_REPORT invents an expansion the target
 					-- application may never have received.
@@ -2025,7 +2070,7 @@ local function main()
 			-- @-tag expansion (e.g. "@p★" → first name, "td★" → date).
 			-- Must run AFTER the static hotstring matcher so explicit triggers
 			-- take precedence over dynamic expansions.
-			if not opts.dry_run and dyn_hotstrings and dyn_hotstrings.is_enabled() and not result then
+			if not opts.dry_run and hotstrings_on and dyn_hotstrings and dyn_hotstrings.is_enabled() and not result then
 				-- The built-in dates, @-tags and @-combos honour the expansion delay
 				-- like every other source: the tail they would erase, the trigger
 				-- included, is timed by this engine and judged by the same gate.
@@ -2069,6 +2114,18 @@ local function main()
 					end
 				end
 			end
+		end
+
+		-- The dictionary completion of the word being typed, once the hotstring
+		-- preview and the AI had their turn: either on screen outranks it.
+		if require("dictionary.engine.dictionary_layer").is_ready() then
+			require("dictionary.engine.dictionary_layer").on_key({
+				expanded = result ~= nil, is_terminator = is_terminator,
+				buffer = engine:current_buffer(), at_boundary = engine:buffer_starts_at_word_boundary(),
+				app_id = _cached_app_id, is_terminator_char = terminators_mod.is_terminator,
+				preview_showing = tooltip_preview ~= nil and tooltip_preview.is_showing() == true,
+				blocked = secure_focus_guard.blocks_text(),
+			})
 		end
 
 		-- Finish the triggering character's prediction work before newer input.
@@ -2152,6 +2209,15 @@ local function main()
 		function(scancode, _key_name, _char, value)
 			if value == InputEvent.VALUE_DOWN then capture_owned_scancodes[scancode] = true end
 		end)
+	do
+		-- Game mode and chat mode follow every physical press and release, a
+		-- capture's included: the chat opens whatever the gate admits.
+		local guarded_physical = on_physical
+		on_physical = function(scancode, key_name, char, value, source)
+			require("modules.keymap.game_keys_focus").on_physical(scancode, value)
+			return guarded_physical(scancode, key_name, char, value, source)
+		end
+	end
 
 	-- 8.6) Initialise the LLM prediction engine if available. The context
 	-- length is read from its settings, which the menu writes.
@@ -2326,6 +2392,8 @@ local function main()
 				function(word) return engine:is_known_trigger(word) end)
 		end
 		if user_hotstring_native then user_hotstring_native.observe_input() end
+		-- A control key moves or edits the text a dictionary completion was offered for.
+		require("dictionary.engine.dictionary_layer").withdraw()
 		-- Forwarded document controls retire the AI's old caret independently of
 		-- the hotstring word-reset options. Consumed offer chords never get here;
 		-- Undo must withdraw before its early return restores the trigger.
@@ -2714,6 +2782,8 @@ local function main()
 		keystats.withdraw_for_pointer(secure_focus_guard.invalidate)
 		-- A click may clear or move the selection a tone step would replace.
 		if prediction_engine then prediction_engine.drop_tone("pointer click") end
+		-- The clicked caret is not where a dictionary completion was offered.
+		require("dictionary.engine.dictionary_layer").withdraw()
 		-- The guard above emptied the buffer at an unknown position. With
 		-- hotstrings.click_resets_word the clicked caret starts a word instead,
 		-- so a word-start hotstring fires on the first word typed there.
@@ -2916,7 +2986,12 @@ local function main()
 		return true
 	end
 	local on_consume = input_capture_gate.guard(function(detail)
+		-- AltGr+the resync key in a game: game mode is back (game_keys_focus).
+		if require("modules.keymap.game_keys_focus").consume_resync(detail) then return true end
 		if script_chords.on_key(detail) then return true end
+		-- A game in game mode gets its keys as they are: no shortcut, tap key,
+		-- AI chord or emulation of Ergopti reads them.
+		if require("modules.keymap.game_keys_focus").gaming(detail.code) then return false end
 		-- Ctrl+é as Ctrl+C on a layout whose accents are not shortcut letters,
 		-- under the Shortcuts master like the keyboard slots, on the keys whose
 		-- chords no emulated layout decides, as on Windows.
@@ -2938,6 +3013,8 @@ local function main()
 			wrap_on_type.end_selection_window()
 			return true
 		end
+		-- A dictionary completion on screen takes a bare Tab before the AI's chords.
+		if require("dictionary.engine.dictionary_layer").handle_shortcut(detail) then return true end
 		if prediction_engine
 			and type(prediction_engine.handle_shortcut) == "function"
 			and prediction_engine.handle_shortcut(detail) == true then
@@ -3541,6 +3618,7 @@ local function main()
 			-- asked stays open (ui/layout_manager/layout_change.lua).
 			reload_layout_extensions = function() return reload_hotstrings("the layout manager") == true end,
 			on_config_changed = function()
+				require("dictionary.engine.dictionary_layer").on_config_changed("a settings window")
 				if rebuild_tray_menu then rebuild_tray_menu() end
 			end,
 			-- A release chosen in the Versions window is installed: the daemon
@@ -3680,7 +3758,14 @@ local function main()
 
 	if process_lifecycle then
 		-- « Touches de jeu »: a game's keys follow it from the first focus change.
-		require("modules.keymap.game_keys_focus").start()
+		require("modules.keymap.game_keys_focus").start({
+			-- The chat-mode indicator: a desktop notification that expires by itself.
+			notify = function(text)
+				if notifier then notifier.send(text, { level = "info" }) end
+			end,
+		})
+		-- Game mode leaves the number row native too.
+		keyboard_hook.set_number_row_native_gate(function() return require("modules.keymap.game_keys_focus").gaming() end)
 		process_lifecycle.onFocusChange(function(appName, windowTitle)
 			keystats.discard_roi()
 			wrap_on_type.end_selection_window()
@@ -3689,14 +3774,19 @@ local function main()
 			keystats.observe_hold_focus(appName)
 			keystats.set_private_window(keystats.is_private_window(windowTitle))
 			-- A focus change moves the caret to a different text context. The matcher
-			-- and its aligned timing history must cross that boundary together.
+			-- and its aligned timing history must cross that boundary together. The
+			-- next run starts a word, as on Windows (a new focused control) and
+			-- macOS (invalidate_window_context): an unknown start let a mid-word
+			-- rule beat the word-start mask that guards it, so « arrête » typed
+			-- after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
 			_undoable = nil
 			if tooltip_preview then tooltip_preview.hide() end
 			if llm_overlay then llm_overlay.hide() end
-			engine:reset(false)
+			engine:reset(true)
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)
+			require("hotstrings.engine.catalogue.language_settings").follow_focus(_cached_app_id)
 			secure_focus_guard.window_changed()
 			-- Close the previous title using the existing transition policy. The
 			-- privacy fence below retires the tentative new title until admission.
@@ -3723,6 +3813,7 @@ local function main()
 		_cached_app_id = foreground and foreground.appId ~= "" and foreground.appId or nil
 		_polled_window.app = _cached_app_id
 		require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)
+		require("hotstrings.engine.catalogue.language_settings").follow_focus(_cached_app_id)
 		_polled_window.title = foreground and foreground.windowTitle or nil
 		keystats.observe_hold_focus(_cached_app_id)
 		keystats.set_private_window(
@@ -4073,6 +4164,45 @@ local function main()
 		if not loaded then
 			Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
 		end
+	end)
+	-- The dictionary layer starts after « ready » and reads its dictionaries on a
+	-- later turn of its own, only when a switch is on: the boot never waits for
+	-- them (docs/design/dictionary-autocorrect.md). A refusal leaves it off.
+	event_loop.defer(function()
+		local started, failure = pcall(function()
+			local Layer = require("dictionary.engine.dictionary_layer")
+			local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
+			local Conflicts = require("hotstrings.engine.language_conflicts")
+			Layer.init({
+				data_dir = require("core.fs.engine.paths").shared("dictionary/data"),
+				dictionary = require("dictionary.engine"),
+				decode_toml = require("core.text.engine.toml_codec.codec").decode,
+				settings = require("dictionary.engine.dictionary_settings"),
+				typed_languages = function(app) return (Conflicts.languages_for(LanguageSettings.current(), "linux", app)) end,
+				typed_language_lists = function()
+					local typed = LanguageSettings.current()
+					local lists = { typed.languages }
+					for _, list in pairs(typed.apps) do lists[#lists + 1] = list end
+					return lists
+				end,
+				defer = event_loop.defer,
+				overlay = llm_overlay,
+				prediction = prediction_engine,
+				translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+				capture_text_owner = function() return secure_focus_guard.capture_text_owner() end,
+				blocks_text = function() return secure_focus_guard.blocks_text() == true end,
+				inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
+				-- An accepted completion joins the typing ledger as the corrections do.
+				record_completion = function(typed, output, erase, category)
+					keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
+						category, erase, false)
+				end,
+				engine = engine,
+				dry_run = opts.dry_run == true,
+			})
+			Layer.apply_settings("startup")
+		end)
+		if not started then Logger.error(LOG, "The dictionary layer was not started: %s.", tostring(failure)) end
 	end)
 
 	-- The idle wait's companions, refilled on every wait: one array, so a wait

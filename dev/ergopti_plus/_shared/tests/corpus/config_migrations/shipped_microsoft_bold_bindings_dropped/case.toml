@@ -5,4 +5,4 @@ description = "v24 empties the shipped Windows keyboard slots bound to the remov
 drivers = ["ahk"]
 outcome = "migrated"
 from_version = 23
-to_version = 25
+to_version = 26

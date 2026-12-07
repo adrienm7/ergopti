@@ -119,7 +119,7 @@ local function run_backend(backend, requested, fail_first)
 			function(...) return post("stream", ...) end)
 		module.fetch_sequential("full", "tail", "model", 0.5, 20, requested, {},
 			function() end, function() end, function() return 1 end, true,
-			function(raw, identity) partials[#partials + 1] = { raw = raw, identity = identity } end)
+			function(raw, identity) partials[#partials + 1] = { raw = raw, identity = identity } end, function() return 0.5 end)
 	end)
 	return dispatches, partials
 end
@@ -128,8 +128,9 @@ end
 --- @return function partial The handler's on_partial callback.
 --- @return table renders Ordered interim render texts.
 --- @return table warnings Logged warnings.
+--- @return table rows Ordered row counts of the interim renders.
 local function build_handler()
-	local renders, warnings = {}, {}
+	local renders, warnings, rows = {}, {}, {}
 	local partial
 	helpers.with_stub_scope({ "ai.engine.api.parser", "ai.engine.api.streaming_handler", "core.logger.engine.logger" }, function()
 		package.loaded["ai.engine.api.parser"] = {
@@ -146,7 +147,10 @@ local function build_handler()
 		end
 		local tooltip = {
 			show_predictions = function(preds, _, _, _, _, _, _, _, loading)
-				if loading == "…" then renders[#renders + 1] = preds[#preds].to_type end
+				if loading == "…" then
+					renders[#renders + 1] = preds[#preds].to_type
+					rows[#rows + 1] = #preds
+				end
 				return true
 			end,
 			get_current_index = function() return 1 end,
@@ -171,7 +175,7 @@ local function build_handler()
 		})
 	end)
 	helpers.assert_eq(type(partial), "function", "streaming multi must build a partial callback")
-	return partial, renders, warnings
+	return partial, renders, warnings, rows
 end
 
 
@@ -229,6 +233,21 @@ helpers.describe("sequential stream identity", function()
 		partial("second independent completion grows", second)
 		helpers.assert_eq(#renders, 3, "and keep streaming")
 		helpers.assert_eq(#warnings, 0, table.concat(warnings, "; "))
+	end)
+
+	helpers.it("(concurrent-candidates) handler keeps one row per candidate streaming at once", function()
+		local partial, renders, warnings, rows = build_handler()
+		local first, second = { concurrent = true }, { concurrent = true }
+		partial("first candidate", first)
+		partial("second candidate", second)
+		helpers.assert_eq(rows[#rows], 2, "the second candidate's row joins the first's")
+		partial("first candidate grows", first)
+		helpers.assert_eq(rows[#rows], 2)
+		helpers.assert_eq(renders[#renders], "second candidate", "each row keeps its own text")
+		helpers.assert_eq(#warnings, 0, "interleaved snapshots never break one stream's prefix")
+		partial(false, first)
+		helpers.assert_eq(rows[#rows], 1, "a failed candidate's row is withdrawn, the other stays")
+		helpers.assert_eq(renders[#renders], "second candidate")
 	end)
 
 	helpers.it("(sequential-stream-identity) handler still rejects a broken prefix inside one stream", function()

@@ -47,13 +47,18 @@ CountDynamicSection(SectionName) {
 						Count := 1
 				case "PhonePrefixes", ConfigLeaf.PHONE_PREFIXES:
 						N := 0
-						if StrLen(Phone) >= 2
-								N += 2  ; phone[1:2]+★ and +33+phone[1:2]
-						if StrLen(Phone) >= 4
-								N += 2  ; phone[1:4] and +33+phone[2:4]
-						if StrLen(Phone) >= 6
-								N += 1  ; phone[2:5]
-						if StrLen(FPhone) >= 5
+						if !_DynHS_CompletesPhone(Phone) {
+								if StrLen(Phone) >= 2
+										N += 1  ; the example number keeps only phone[1:2]+★
+						} else {
+								if StrLen(Phone) >= 2
+										N += 2  ; phone[1:2]+★ and +33+phone[1:2]
+								if StrLen(Phone) >= 4
+										N += 2  ; phone[1:4] and +33+phone[2:4]
+								if StrLen(Phone) >= 6
+										N += 1  ; phone[2:5]
+						}
+						if _DynHS_CompletesPhone(FPhone, "phone_number_clean") && StrLen(FPhone) >= 5
 								N += 1  ; fphone[1:5]
 						Count := N
 				case "SsnPrefixes", ConfigLeaf.SSN_PREFIXES:

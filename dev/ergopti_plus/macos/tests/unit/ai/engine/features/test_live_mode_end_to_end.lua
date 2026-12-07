@@ -24,6 +24,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 local Rewrite = require("ai.engine.prediction.rewrite")
 local ApplyFixture = require("tests.support.apply_prediction_fixture")
+local DebouncePlan = require("ai.engine.request_plan.debounce")
 
 local ENTRY_ID = "e2e-cerebras"
 local MODEL = "qwen-3.8-27b"
@@ -193,6 +194,9 @@ local function build_world()
 	engine.set_llm_sequential_mode(false)
 	engine.set_llm_debounce(MENU_DEBOUNCE_SEC)
 	engine.set_llm_min_words(MENU_MIN_WORDS)
+	-- A completed word waits the debounce, so each test can tell the live
+	-- debounce from the menu's.
+	engine.set_llm_instant_on_word_end(false)
 	package.loaded["hotstrings.engine.expander"] = {
 		request_prompt_prediction = engine.request_prompt_prediction,
 		request_manual_prediction = engine.request_manual_prediction,
@@ -215,15 +219,21 @@ local function running_timers(world, delay)
 	return found
 end
 
---- Types a buffer the way the keymap bridge reports a keystroke.
+--- Types a buffer the way the keymap bridge reports a keystroke that completes
+--- a word: predictions fire at word boundaries only, so the bridge arms the
+--- word-end trigger, and only then (the boundary rule itself is pinned by the
+--- shared vectors). A buffer inside a word is refused: the bridge would arm
+--- nothing for it, so a test typing one would measure a path users never reach.
 --- @param world table
---- @param text string The whole typed buffer after the keystroke.
+--- @param text string The whole typed buffer after the keystroke, ending a word.
 local function keystroke(world, text)
+	helpers.assert_true(DebouncePlan.ends_at_word_boundary(text),
+		"a keystroke that arms the trigger ends a word: " .. text)
 	world.clock = world.clock + 10
 	world.state.buffer = text
 	world.state.llm_buffer = text
 	helpers.assert_eq(world.engine.stop_timer(), true, "the keystroke cancels the pending request")
-	helpers.assert_eq(world.engine.start_timer(), true, "the keystroke arms the typing trigger")
+	helpers.assert_eq(world.engine.start_timer_word_end(), true, "the completed word arms the typing trigger")
 end
 
 --- Fires the single running debounce timer armed with this delay.
@@ -305,7 +315,8 @@ local function toggle(world, value)
 end
 
 helpers.describe("live mode end to end (llm-live-mode)", function()
-	local TYPED = "on se voit demain"
+	-- Live mode asks at word ends only, so the sentence is typed up to its space.
+	local TYPED = "on se voit demain "
 
 	helpers.it("translates the sentence at every keystroke, then accepts it", function()
 		local world = build_world()
@@ -338,14 +349,14 @@ helpers.describe("live mode end to end (llm-live-mode)", function()
 			"the live-on notice names the prompt's menu label")
 		helpers.assert_eq(#world.posts, 0, "turning live mode on asks for nothing yet")
 
-		keystroke(world, "on se")
+		keystroke(world, "on se ")
 		fire_debounce(world, LIVE.debounce_sec, "the live debounce, not the menu's")
 		helpers.assert_eq(#running_timers(world, MENU_DEBOUNCE_SEC), 0, "the menu's debounce is not armed")
 		helpers.assert_eq(#world.posts, 1, "the first keystrokes are already translated")
 		local system = world.posts[1].body.messages[1].content
 		helpers.assert_true(system:find("Translate TAIL into English", 1, true) ~= nil,
 			"the system prompt is translate_en's")
-		helpers.assert_eq(world.posts[1].body.messages[2].content, 'PREFIX: "on se"\nTAIL: "on se"')
+		helpers.assert_eq(world.posts[1].body.messages[2].content, 'PREFIX: "on se "\nTAIL: "on se "')
 
 		-- A new keystroke supersedes the request in flight: its late answer never paints
 		keystroke(world, TYPED)
@@ -363,7 +374,8 @@ helpers.describe("live mode end to end (llm-live-mode)", function()
 		local shown = world.engine.get_predictions()
 		helpers.assert_eq(#shown, 1, "the translation is offered")
 		helpers.assert_eq(shown[1].rewrite, true)
-		helpers.assert_eq(shown[1].to_type, "See you tomorrow")
+		-- The space that ended the typed word stays after the translation.
+		helpers.assert_eq(shown[1].to_type, "See you tomorrow ")
 		helpers.assert_eq(shown[1].deletes, #TYPED, "it replaces the whole sentence")
 		helpers.assert_eq(world.engine.is_visible(), true, "Tab accepts while the live tooltip is visible")
 		assert_menu_untouched(world)
@@ -371,8 +383,8 @@ helpers.describe("live mode end to end (llm-live-mode)", function()
 		local result, backspaces, typed = accept(shown[1], TYPED)
 		helpers.assert_eq(result.applied, true)
 		helpers.assert_eq(backspaces, #TYPED, "exactly the sentence is erased")
-		helpers.assert_eq(typed, "See you tomorrow")
-		helpers.assert_eq(result.state.buffer, "See you tomorrow", "the buffer holds the translation")
+		helpers.assert_eq(typed, "See you tomorrow ")
+		helpers.assert_eq(result.state.buffer, "See you tomorrow ", "the buffer holds the translation")
 	end)
 
 	helpers.it("turns off on a second press of any live binding, and the menu's trigger comes back", function()
@@ -385,7 +397,7 @@ helpers.describe("live mode end to end (llm-live-mode)", function()
 		helpers.assert_true(notice_is(world.notices[#world.notices], "llm.live.off"),
 			"the live-off notice: " .. tostring(world.notices[#world.notices]))
 
-		keystroke(world, "Je vous envoie ce mail pour vous dire")
+		keystroke(world, "Je vous envoie ce mail pour vous dire ")
 		helpers.assert_eq(#running_timers(world, LIVE.debounce_sec), 0, "the live debounce is gone")
 		fire_debounce(world, MENU_DEBOUNCE_SEC, "the menu's debounce")
 		helpers.assert_eq(#world.posts, 1)
@@ -436,19 +448,19 @@ helpers.describe("live mode end to end (llm-live-mode)", function()
 		local world = build_world()
 		helpers.assert_eq(toggle(world, "translate_en"), true)
 		world.hotstring_visible = true
-		keystroke(world, "on se voit")
+		keystroke(world, "on se voit ")
 		fire_debounce(world, LIVE.debounce_sec, "the live debounce")
 		helpers.assert_eq(#world.posts, 0, "no live request while the hotstring tooltip is shown")
 		world.hotstring_visible = false
 		fire_debounce(world, LIVE.debounce_sec, "the wait re-arms the live debounce")
 		helpers.assert_eq(#world.posts, 1, "the live request follows once the hotstring tooltip is gone")
-		helpers.assert_eq(world.posts[1].body.messages[2].content, 'PREFIX: "on se voit"\nTAIL: "on se voit"')
+		helpers.assert_eq(world.posts[1].body.messages[2].content, 'PREFIX: "on se voit "\nTAIL: "on se voit "')
 	end)
 
 	helpers.it("dismisses the live tooltip on an expansion and translates the expanded text", function()
 		local world = build_world()
 		helpers.assert_eq(toggle(world, "translate_en"), true)
-		keystroke(world, "on se voit dm")
+		keystroke(world, "on se voit dm ")
 		fire_debounce(world, LIVE.debounce_sec, "before the expansion")
 		answer(world.posts[1], "REWRITE: See you dm")
 		helpers.assert_eq(world.engine.is_visible(), true)
@@ -456,11 +468,11 @@ helpers.describe("live mode end to end (llm-live-mode)", function()
 		-- the bridge resets the predictions and reports the expanded buffer
 		helpers.assert_eq(world.engine.reset(), true)
 		helpers.assert_eq(world.engine.is_visible(), false, "Tab no longer accepts the old translation")
-		keystroke(world, "on se voit demain")
+		keystroke(world, "on se voit demain ")
 		fire_debounce(world, LIVE.debounce_sec, "after the expansion")
 		helpers.assert_eq(#world.posts, 2, "the live request is issued again")
 		helpers.assert_eq(world.posts[2].body.messages[2].content,
-			'PREFIX: "on se voit demain"\nTAIL: "on se voit demain"', "on the text after the expansion")
+			'PREFIX: "on se voit demain "\nTAIL: "on se voit demain "', "on the text after the expansion")
 	end)
 
 	helpers.it("lets an explicit action take over, then resumes on the next keystroke", function()
@@ -472,7 +484,7 @@ helpers.describe("live mode end to end (llm-live-mode)", function()
 		helpers.assert_eq(#world.posts, 1)
 		helpers.assert_true(world.posts[1].body.messages[1].content:find("TAIL_CORRECTED", 1, true) ~= nil,
 			"the explicit action runs the menu's prompt")
-		keystroke(world, "Je vous envoie ce mail pour vous dire que")
+		keystroke(world, "Je vous envoie ce mail pour vous dire que ")
 		fire_debounce(world, LIVE.debounce_sec, "the next keystroke")
 		helpers.assert_eq(#world.posts, 2)
 		helpers.assert_true(world.posts[2].body.messages[1].content:find("Translate TAIL into English", 1, true) ~= nil,
@@ -525,7 +537,7 @@ helpers.describe("live mode end to end (llm-live-mode)", function()
 		helpers.assert_true(toggle(world, "custom_7"))
 		helpers.assert_eq(world.engine.get_live_prompt().profile_id, "custom_7")
 		world.core_state.user_profiles = {}
-		keystroke(world, "on se voit")
+		keystroke(world, "on se voit ")
 		fire_debounce(world, LIVE.debounce_sec, "the live debounce")
 		helpers.assert_nil(world.engine.get_live_prompt(), "live mode stopped")
 		helpers.assert_eq(#world.posts, 0, "no request, not even with the menu's prompt")
@@ -722,11 +734,11 @@ helpers.it("retains a free-language live receipt through the actual typing timer
 	local world = build_world()
 	helpers.assert_true(toggle(world, "translate|1|Esperanto"))
 	helpers.assert_eq(#world.posts, 0, "activation performs no speculative request")
-	keystroke(world, "on se voit demain")
+	keystroke(world, "on se voit demain ")
 	fire_debounce(world, LIVE.debounce_sec, "the retained live owner")
 	helpers.assert_eq(#world.posts, 1)
 	helpers.assert_true(world.posts[1].body.messages[1].content:find("Translate TAIL into Esperanto", 1, true) ~= nil)
-	helpers.assert_eq(world.posts[1].body.messages[2].content, 'PREFIX: "on se voit demain"\nTAIL: "on se voit demain"')
+	helpers.assert_eq(world.posts[1].body.messages[2].content, 'PREFIX: "on se voit demain "\nTAIL: "on se voit demain "')
 	helpers.assert_eq(world.engine.get_live_prompt().translation_target, "Esperanto")
 end)
 
@@ -759,14 +771,14 @@ helpers.describe("automatic prediction while a hotstring tooltip shows (llm-hots
 		helpers.assert_eq(select(2, world.engine.get_llm_runtime_setting("llm_while_hotstring_tooltip")), "wait",
 			"the manifest default waits")
 		with_chain(false, function()
-			keystroke(world, TYPED)
+			keystroke(world, TYPED .. " ")
 			world.hotstring_visible = true
 			fire_debounce(world, MENU_DEBOUNCE_SEC, "the ordinary debounce")
 			helpers.assert_eq(#world.posts, 0, "no request while the hotstring tooltip is shown")
 			helpers.assert_eq(#running_timers(world, MENU_DEBOUNCE_SEC), 0,
 				"without the chain after the hotstring the request is dropped, as on Windows and Linux")
 			world.hotstring_visible = false
-			keystroke(world, TYPED .. " ")
+			keystroke(world, TYPED .. ". ")
 			fire_debounce(world, MENU_DEBOUNCE_SEC, "the next keystroke's debounce")
 			helpers.assert_eq(#world.posts, 1, "positive control: without the tooltip the request is sent")
 		end)
@@ -776,7 +788,7 @@ helpers.describe("automatic prediction while a hotstring tooltip shows (llm-hots
 		local world = build_world()
 		world.engine.set_llm_min_words(1)
 		with_chain(true, function()
-			keystroke(world, TYPED)
+			keystroke(world, TYPED .. " ")
 			world.hotstring_visible = true
 			fire_debounce(world, MENU_DEBOUNCE_SEC, "the ordinary debounce")
 			helpers.assert_eq(#world.posts, 0, "no request while the hotstring tooltip is shown")
@@ -793,7 +805,7 @@ helpers.describe("automatic prediction while a hotstring tooltip shows (llm-hots
 		helpers.assert_eq(world.shared_stack, true, "the tooltip stacks the suggestions under the rows")
 		helpers.assert_eq(world.engine.shows_with_hotstring_rows(), true)
 		with_chain(true, function()
-			keystroke(world, TYPED)
+			keystroke(world, TYPED .. " ")
 			world.hotstring_visible = true
 			fire_debounce(world, MENU_DEBOUNCE_SEC, "the ordinary debounce")
 			helpers.assert_eq(#world.posts, 1, "the request runs while the hotstring tooltip is shown")

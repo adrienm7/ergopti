@@ -125,15 +125,18 @@ local function load_fixture()
 	}
 	package.loaded["hotstrings.engine.expander.registry"] = api({
 		init = function() return true end,
-		is_terminator = function()
-			if raw_failure then error("forced post-commit callback failure") end
-			return false
-		end,
 		is_repeat_feature_enabled = function() return false end,
 		set_repeat_feature_enabled = noop,
 	})
+	-- The keystroke's arbitration is the first expander call of the trigger
+	-- checks (Expander.expand_typed), so the forced post-commit failure raises
+	-- there.
 	package.loaded["hotstrings.engine.expander.expander"] = api({
 		init = function() return true end,
+		expand_typed = function()
+			if raw_failure then error("forced post-commit callback failure") end
+			return false
+		end,
 	})
 
 	local calls = {}

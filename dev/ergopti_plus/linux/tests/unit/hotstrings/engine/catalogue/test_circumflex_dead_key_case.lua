@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Field report, Arch KDE Wayland: the roll ê then é typed "Œ" in a lowercase
 --- word, so "coeur" came out "cŒur". The shipped dead_key_e_circumflex section
---- writes each key as a literal case pair ("êé" → "œ", "êÉ" → "Œ") that only
+--- writes each key as a literal case pair ("êé" → "œ", "êÉ" → "Œ", "ÊÉ" → "Œ") that only
 --- strict comparison can tell apart; registered as folding literals, the
 --- first-written UPPER half of every pair won whatever casing was typed. This
 --- drives the real catalogue through the real loader and the shared engine,
@@ -63,9 +63,9 @@ helpers.describe("circumflex dead key keeps the typed case (linux-dead-key-case)
 		{ keys = { "C", "ê", "é", "u", "r" }, expected = "Cœur" },
 		{ keys = { "ê", "é", "u", "v", "r", "e" }, expected = "œuvre" },
 		{ keys = { "ê", "é" }, expected = "œ" },
-		-- Upper case has no dead-key pair ("ÊÉ" is not written), so the roll's
-		-- own family answers, and the correction then ligatures the word.
-		{ keys = { "Ê", "É" }, expected = "OE" },
+		-- The dead key owns ê then é (maintainer, 2026-12-07) and writes its
+		-- capital pair too, so the roll in capitals gives the capital ligature.
+		{ keys = { "Ê", "É" }, expected = "Œ" },
 		{ keys = { "C", "Ê", "É", "U", "R" }, expected = "CŒUR" },
 		-- The reverse roll, which never touched the dead key.
 		{ keys = { "é", "ê" }, expected = "eo" },

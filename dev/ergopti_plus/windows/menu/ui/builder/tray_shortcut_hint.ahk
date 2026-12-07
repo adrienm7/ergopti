@@ -9,8 +9,8 @@
 ; « Recharger<Tab>AltGr + ⌫ ». The chord is the live one a press
 ; runs (ScriptShortcutLiveChords, settings/engine/io.ahk), picked by the shared
 ; rule (ScriptChordHintSlot) and named as « Raccourcis de gestion du script »
-; names its slot (SCRIPT_SHORTCUT_LABELS); every chord change reloads, so the
-; rebuilt tray reads the new one. macOS shows it in grey, Linux in the label.
+; names its slot (SCRIPT_SHORTCUT_LABELS); every chord change rebuilds the
+; tray live (ScriptShortcutsMenuFollow), so the rebuilt tray reads the new one. macOS shows it in grey, Linux in the label.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

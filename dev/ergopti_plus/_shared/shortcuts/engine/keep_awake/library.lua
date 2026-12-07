@@ -20,6 +20,7 @@
 
 local M = {}
 
+local Json = require("core.text.engine.json")
 local Presets = require("shortcuts.engine.keep_awake.presets")
 local Rows = require("shortcuts.engine.keep_awake.menu")
 
@@ -78,7 +79,8 @@ end
 ---   read_shared(relative) -> table, config_dir() -> string,
 ---   exists(path) -> boolean, read(path) -> string|nil,
 ---   ensure_dirs(folder, images) -> boolean, write_atomic(path, text) -> boolean (no reader ever sees half),
----   encode(table) -> string, decode(string) -> table|nil, text(key) -> string,
+---   encode(table) -> string (core.text.engine.json's, which honours its array tags),
+---   decode(string) -> table|nil, text(key) -> string,
 ---   log(level, message, ...), unavailable_reason() -> string|nil,
 ---   problems() -> { reason… }, clicks() -> integer }
 --- @return table library
@@ -137,7 +139,7 @@ function M.new(ports)
 			return false, reason
 		end
 		local folder, images, index = library.paths()
-		if not ports.ensure_dirs(folder, images) or not ports.write_atomic(index, ports.encode(current)) then
+		if not ports.ensure_dirs(folder, images) or not ports.write_atomic(index, ports.encode(Presets.encodable_document(current, Json.array))) then
 			ports.log("error", "The presets document could not be written.")
 			return false, "presets_write_failed"
 		end

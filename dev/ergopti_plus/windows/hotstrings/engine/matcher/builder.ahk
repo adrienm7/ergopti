@@ -97,7 +97,8 @@ CreateHotstring(Flags, Abbreviation, Replacement, options := unset) {
 			Meta.PreviewValues := options["PreviewValues"].Clone()
 		}
 		_HSE_WithPreviewOutput(Meta, IsSet(options) ? options.Get("PreviewOutput", "") : "",
-				IsSet(options) ? options.Get("Action", 0) : 0, IsSet(options) ? options.Get("Template", 0) : 0)
+				IsSet(options) ? options.Get("Action", 0) : 0, IsSet(options) ? options.Get("Template", 0) : 0,
+				IsSet(options) ? options.Get("ConflictMask", 0) : 0, IsSet(options) ? options.Get("SourceTrigger", "") : "")
 		_RegisterHotstringFast(
 				Rec, _HseFlagSubset(Flags), Abbreviation,
 				Rec ? (":" Flags "B0O:" Abbreviation) : "",
@@ -190,8 +191,17 @@ _MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivat
 ; @param PreviewOutput {String} The typed text, "" when there is none.
 ; @param Action {Map|Integer} The entry's action fields, 0 for a text entry.
 ; @param Template {Map|Integer} The compiled template, 0 for any other entry.
+; @param ConflictMask {Integer} The languages in which a word fires the entry
+;   (LanguageConflicts_TagMask); 0 for an untagged entry, which then has no
+;   ConflictMask property and costs _HSE_LanguageBlocks one property test.
+; @param SourceTrigger {String} A bundled entry's trigger as written in the
+;   catalogue, which names it in hotstrings.disabled_entries; "" otherwise.
 ; @returns {Object} Meta.
-_HSE_WithPreviewOutput(Meta, PreviewOutput, Action := 0, Template := 0) {
+_HSE_WithPreviewOutput(Meta, PreviewOutput, Action := 0, Template := 0, ConflictMask := 0, SourceTrigger := "") {
+		if ConflictMask
+				Meta.ConflictMask := ConflictMask
+		if SourceTrigger != ""
+				Meta.SourceTrigger := SourceTrigger
 		if PreviewOutput != ""
 				Meta.PreviewOutput := PreviewOutput
 		if IsObject(Action)
@@ -442,6 +452,8 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 		PreviewOutput := IsSet(options) ? options.Get("PreviewOutput", "") : ""
 		EntryAction := IsSet(options) ? options.Get("Action", 0) : 0
 		EntryTemplate := IsSet(options) ? options.Get("Template", 0) : 0
+		EntryConflictMask := IsSet(options) ? options.Get("ConflictMask", 0) : 0
+		EntrySourceTrigger := IsSet(options) ? options.Get("SourceTrigger", "") : ""
 
 		; Order matters: nbsp abbreviations must trigger before bare punctuation
 		; so the engine can delete the preceding non-breaking space correctly.
@@ -484,7 +496,7 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset, true)
 				ConformMeta.CaseConform := true
 				ConformMeta.ConformOneChar := ConformOneChar
-				_HSE_WithPreviewOutput(ConformMeta, PreviewOutput, EntryAction, EntryTemplate)
+				_HSE_WithPreviewOutput(ConformMeta, PreviewOutput, EntryAction, EntryTemplate, EntryConflictMask, EntrySourceTrigger)
 				_RegisterHotstringFast(
 						Rec, _HseFlagSubset(ConformFlags), AbbreviationLowerCase,
 						Rec ? (":" ConformFlags "B0O:" AbbreviationLowerCase) : "",
@@ -518,7 +530,7 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 				_HSE_WithPreviewOutput(_MakeHotstringMeta(Repl, Abbr, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate,
 						(IsSet(options) and options.Has("Group")) ? options["Group"] : unset,
 				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset,
-				InStr(Flags, "*") > 0), Preview, EntryAction, EntryTemplate)
+				InStr(Flags, "*") > 0), Preview, EntryAction, EntryTemplate, EntryConflictMask, EntrySourceTrigger)
 		)
 		PreviewTitleCase := _HSE_ReplTitle(PreviewOutput)
 		PreviewUpperCase := StrUpper(PreviewOutput)

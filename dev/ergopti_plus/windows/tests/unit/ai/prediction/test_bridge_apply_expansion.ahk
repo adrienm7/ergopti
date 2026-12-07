@@ -296,15 +296,16 @@ _LPI_PredictionCase(Mode, Private, OnlyText) {
 					return
 				}
 				; Resume ordinary typing after the committed expansion. The private
-				; replacement remains on screen but must not reenter an AI prompt.
-				_LLM_Bridge_ApplyBufferEdit(0, " after typing")
+				; replacement remains on screen but must not reenter an AI prompt. The
+				; typing ends a word: the automatic trigger arms only at a word end.
+				_LLM_Bridge_ApplyBufferEdit(0, " after typing ")
 				if Mode == "automatic" {
 					Timer := 0
 					Schedule(Fn, Period) {
 						if Period < 0
 							Timer := Fn
 					}
-					LLM_Engine_OnKeystroke(_LLM_Bridge_Buffer, "", Schedule)
+					LLM_Engine_OnKeystroke(_LLM_Bridge_Buffer, Schedule)
 					AssertTrue(HasMethod(Timer, "Call"), "The real automatic owner must publish a callback")
 					Timer.Call()
 				} else if Mode == "named" {

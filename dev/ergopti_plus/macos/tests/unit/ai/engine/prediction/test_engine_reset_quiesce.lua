@@ -164,7 +164,7 @@ helpers.describe("prediction_engine.reset() quiesces stream + deferred state", f
 				end
 				return timer
 			end
-			helpers.assert_eq(engine.start_timer(), true)
+			helpers.assert_eq(engine.start_timer_word_end(), true)
 			hs_stub.timer.new = original_new
 
 			helpers.assert_eq(engine.reset(), false,
@@ -208,7 +208,7 @@ helpers.describe("prediction_engine.reset() quiesces stream + deferred state", f
 			return timer
 		end
 
-		helpers.assert_eq(engine.start_timer(), false,
+		helpers.assert_eq(engine.start_timer_word_end(), false,
 			"a returned start call is not ownership while native state stays stopped")
 		helpers.assert_eq(engine.start_timer_word_end(), true,
 			"a later retry must acquire one distinct exact timer")
@@ -237,7 +237,7 @@ helpers.describe("prediction_engine.reset() quiesces stream + deferred state", f
 			return timer
 		end
 
-		local ok, result = pcall(engine.start_timer)
+		local ok, result = pcall(engine.start_timer_word_end)
 		hs_stub.timer.new = original_new
 		helpers.assert_true(ok, "timer start failure must not escape into an eventtap")
 		helpers.assert_eq(result, false)
@@ -265,7 +265,7 @@ helpers.describe("prediction_engine.reset() quiesces stream + deferred state", f
 			end
 			return timer
 		end
-		helpers.assert_eq(engine.start_timer(), false)
+		helpers.assert_eq(engine.start_timer_word_end(), false)
 		hs_stub.timer.new = original_new
 		helpers.assert_eq(calls, 0,
 			"a callback delivered inside start may not perform prediction work")
@@ -285,9 +285,9 @@ helpers.describe("prediction_engine.reset() quiesces stream + deferred state", f
 			return original_new(delay, callback)
 		end
 
-		helpers.assert_eq(engine.start_timer(), true)
+		helpers.assert_eq(engine.start_timer_word_end(), true)
 		helpers.assert_eq(engine.stop_timer(), true)
-		helpers.assert_eq(engine.start_timer(), true)
+		helpers.assert_eq(engine.start_timer_word_end(), true)
 		hs_stub.timer.new = original_new
 		callbacks[1]()
 		callbacks[1]()

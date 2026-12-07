@@ -170,9 +170,9 @@ _THSF_WriterPinsItsConfigRowsBody() {
 	try {
 		AssertEqual("reloaded", _TH_CommitLoneTapMaxMs(0, Path, Reload), "the lone-tap window is written")
 		AssertEqual("reloaded", _TH_CommitOneShotTimeoutMs(1500, Path, Reload), "the one-shot timeout is written")
-		AssertEqual("reloaded", KeyCombinationChordCommitDelay("80", Path, Reload), "the chord delay is written")
+		AssertEqual(true, KeyCombinationChordCommitDelay("80", Path, () => 1), "the chord delay is written and live")
 		KeyCombinationChordsReadConfig(TOML_ParseFreshFile(Path))
-		AssertEqual("reloaded", KeyCombinationChordToggleSymmetric(Path, Reload), "the chord symmetry is written")
+		AssertEqual(true, KeyCombinationChordToggleSymmetric(Path, () => 1), "the chord symmetry is written and live")
 		Written := TOML_ParseDocument(FSReadUtf8Exact(Path))
 		Wanted := TOML_ParseDocument(FSReadUtf8Exact(_THSF_CorpusDir() . "\windows_written.config.toml"))
 		for Section, Values in Wanted {

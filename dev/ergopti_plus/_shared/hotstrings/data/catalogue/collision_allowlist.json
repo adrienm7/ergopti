@@ -1,0 +1,4 @@
+{
+	"$comment": "Intended overrides in the shipped hotstring data: one case-folded trigger and completion kind registered by several sections with different outputs. tools/test/test-hotstring-catalogue-collisions.cjs fails on any override missing here and on any entry here that no longer occurs. trigger, winner and losers are the collision report's, reason its deciding step (priority, personal or order), why the decision.",
+	"entries": []
+}

@@ -155,9 +155,11 @@ _TTHRT_FloatOverflowRemainsInvalid() {
 			"config coercer must preserve overflowing float lexeme")
 		ExpectedType := ""
 		AssertFalse(TomlConfigValueMatchesManifest(
-			"hotstrings.french_autocorrection.accents", "time_activation_seconds",
+			"hotstrings.french_autocorrection.circumflex", "time_activation_seconds",
 			ConfigValue, &ExpectedType),
 			"manifest boundary must reject an overflowing float lexeme")
+		; An undeclared section accepts anything: the path must stay a real one.
+		AssertEqual("non-negative number", ExpectedType, "the probed hotstring section is declared")
 	}
 	AssertEqual(1.5, TOML_CoerceValue("1.5"),
 		"shared coercer must retain ordinary finite floats")
@@ -190,9 +192,11 @@ Test("toml numeric boundary: integers and floats share overflow rejection",
 _TTHRT_HotstringDurationMustFitTickDomain() {
 	ExpectedType := ""
 	AssertFalse(TomlConfigValueMatchesManifest(
-		"hotstrings.french_autocorrection.accents", "time_activation_seconds",
+		"hotstrings.french_autocorrection.circumflex", "time_activation_seconds",
 		4294968, &ExpectedType),
 		"a hotstring duration beyond the 32-bit elapsed-tick domain must be rejected")
+	; An undeclared section accepts anything: the path must stay a real one.
+	AssertEqual("non-negative number", ExpectedType, "the probed hotstring section is declared")
 }
 Test("toml hotstring duration: value must fit the elapsed-tick domain",
 	_TTHRT_HotstringDurationMustFitTickDomain)

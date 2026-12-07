@@ -605,9 +605,11 @@ function M.production_deps(ports)
 		now_ms = function() return require("core.logger.engine.monotonic").now_ms() end,
 		caps_locked = function() return require("adapters.xkb_capture").caps_locked() == true end,
 		-- A game whose keys stay at their place types through the installed
-		-- Ergopti layout while it has the focus (modules/keymap/game_keys_focus.lua).
+		-- Ergopti layout while it has the focus, and a game in game mode types
+		-- plain QWERTY (modules/keymap/game_keys_focus.lua).
 		is_active = function()
-			return not ports.is_paused() and not require("modules.keymap.game_keys_focus").passes_through()
+			local Focus = require("modules.keymap.game_keys_focus")
+			return not ports.is_paused() and not Focus.passes_through() and not Focus.gaming()
 		end,
 		-- A layout's own repeat and magic keys type from the text typed before them.
 		typed_text = ports.typed_text,

@@ -602,8 +602,11 @@ helpers.describe("Main restart pause wiring", function()
 			local first = assert(source:find("local function " .. name .. "(", 1, true))
 			local last = assert(source:find("\nend\n", first, true))
 			local text = source:sub(first, last + 4):gsub("^local function " .. name, "return function", 1)
-			local received, shutdowns
+			local received, shutdowns, announced
 			local environment = setmetatable({ arg = { "--tray", "space ' apostrophe" },
+				-- The installed-release restart shows « Rechargement… » first.
+				announce_reload = function() announced = true; return true end,
+				Logger = { warn = function(_, fmt, ...) error(string.format(fmt, ...)) end },
 				updater = { installed_launcher = function() return "/installed/launcher" end,
 					installed_root = function() return "/installed" end },
 				shutdown = { request = function() shutdowns = true end },
@@ -622,6 +625,7 @@ helpers.describe("Main restart pause wiring", function()
 			if name == "restart_on_installed_release" then
 				-- The installed tree is watched until its daemon reports ready.
 				helpers.assert_eq(received.successor, { root = "/installed" })
+				helpers.assert_true(announced, "the installed-release restart announces the reload")
 			end
 			helpers.assert_true(shutdowns)
 		end

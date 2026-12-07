@@ -585,17 +585,6 @@ local SCREENSHOT_COMMANDS = {
 -- Windows name screen_capture_instant is this driver's window capture.
 SCREENSHOT_COMMANDS["screen_capture_instant"] = SCREENSHOT_COMMANDS["screenshot_window_save"]
 
---- ocr_screenshot (« Capture → texte », Ctrl+O): the region cascade into a
---- private file, read by tesseract and copied by modules/ocr_capture.lua.
-local OCR_REGION_SAVE = SCREENSHOT_COMMANDS["screenshot_region_save"]
-
---- The region cascade with %s for the target file, for the other region
---- captures (the anti-sleep library's « Ajouter un bouton… »).
---- @return string command
-function M.region_save_command()
-	return OCR_REGION_SAVE
-end
-
 --- Where a saved screenshot lands, and under what name.
 ---
 --- $XDG_PICTURES_DIR when the user's desktop declares one, the conventional
@@ -652,7 +641,8 @@ local SETTINGS_APPLICATIONS = {
 --- Actions that need more than one fixed command, by action id. Each receives
 --- the binding that fired it, which parameterized actions read their value by.
 local BUILTIN_HANDLERS = {
-	["ocr_screenshot"] = function() return require("modules.ocr_capture").run(OCR_REGION_SAVE) end,
+	-- « Capture → texte » draws through platform/system/region_capture.lua's explicit cascade.
+	["ocr_screenshot"] = function() return require("modules.ocr_capture").run() end,
 	["run_program"] = function(binding) return M.run_program(binding) end,
 	-- The user's own command line and file or folder: each value is decoded by
 	-- _shared/user_action_parameter and never logged.

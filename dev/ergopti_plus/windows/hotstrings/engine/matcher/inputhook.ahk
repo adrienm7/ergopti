@@ -1453,7 +1453,7 @@ _PrefixCommitPostFireEffect(Effect) {
 ; the OnChar callback permanently if an unhandled error propagates out of it.
 _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 	global _PrefixBuffer, _MAX_BUFFER_LEN, _PrefixWatcherSuppressed, HSE_Suppressed, HSE_Buffer
-	global _PrefixPrivateResidue
+	global _PrefixPrivateResidue, HSE_LastEndChar
 	global _HSE_TerminalOwner, _UIA_SelectionCache
 	; Serialize from admission, before any observer can yield and reorder ★.
 	; LLM mirroring is RAM-only; its ancillary work owns a deferred callback.
@@ -1465,6 +1465,13 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		if A_IsSuspended {
 			_PrefixRevokeIncompleteFragments()
 			_PrefixRecordMagicOutcome(Char, "paused")
+			return
+		}
+		; A game in game mode: no hotstring, no AI mirror, no dictionary
+		; (modules/keymap/keylayout/game_chat_mode.ahk).
+		if !GameChatMode_TypingOn() {
+			_PrefixRevokeIncompleteFragments()
+			_PrefixRecordMagicOutcome(Char, "game_mode")
 			return
 		}
 		; A partial native SendInput can already have delivered a replay prefix while
@@ -1558,7 +1565,8 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		; The Hotstrings gate comes after the wrap: wrapping a selection is a
 		; shortcut of its own, and with an OS layout it worked only while
 		; Hotstrings was also on (selection-wrap-without-hotstrings).
-		if !IsCategoryGated("Hotstrings") {
+		; hotstrings.disabled_apps turns them off in the application in front.
+		if !IsCategoryGated("Hotstrings") || !GameChatMode_HotstringsOn() {
 			_PrefixRecordMagicOutcome(Char, "disabled")
 			return
 		}
@@ -1643,6 +1651,14 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 					return
 				}
 				HSEMatch := HSE_TryRepeatKey(ScriptInformation["MagicKey"])
+			}
+			; The dictionary layer is the lowest priority of all: asked only when no
+			; hotstring and no fallback answered this end character. Its correction is
+			; an end-character Spec, dispatched below like any autocorrection.
+			if (HSEMatch == "" and IsSet(DictionaryLayer_CorrectionSpec)) {
+				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
+				if (HSEMatch != "")
+					HSE_LastEndChar := Char
 			}
 			if (HSEMatch != "") {
 				; Kill the obsolete pre-expansion preview before the send burst so it
@@ -1802,6 +1818,10 @@ _OnPrefixKeyDown(IH, VK, SC) {
 		_PrefixEndKeyClaim := 0
 		return
 	}
+	; This Tab accepts a dictionary completion: the acceptance reads the buffers
+	; (or has already updated them), so the Tab must not reset them.
+	if (VK == 0x09 and IsSet(DictionaryLayer_ClaimTabKeyDown) and DictionaryLayer_ClaimTabKeyDown())
+		return
 	; Synthetic key events are rejected by InputHook I1.  Only an explicit
 	; engine-level suppression (used by standalone/manual callers) blocks a
 	; physical keydown from updating the buffer.
@@ -1923,7 +1943,8 @@ _OnPrefixKeyDown(IH, VK, SC) {
 ; @returns {Boolean} True when this key press would fire an end-character entry.
 HotstringEndKeyCompletes(Char) {
 	global HSE_Buffer
-	if (A_IsSuspended or !IsSet(HSE_Buffer) or HSE_Buffer == "" or !IsCategoryGated("Hotstrings"))
+	if (A_IsSuspended or !IsSet(HSE_Buffer) or HSE_Buffer == "" or !IsCategoryGated("Hotstrings")
+			or !GameChatMode_HotstringsOn())
 		return false
 	; Enter's and Tab's own word reset applies to any key that takes no expansion.
 	Decision := HSE_PreviewNextDecision(HSE_Buffer, Char)
@@ -2246,7 +2267,9 @@ _PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := 0) {
 	global _KLLastShownSuggestion, _PrefixVisibleFireDecisions
 	HasVisibleDecision := IsObject(_PrefixVisibleFireDecisions)
 		and _PrefixVisibleFireDecisions.Length > 0
-	if !IsObject(_KLLastShownSuggestion) and !HasVisibleDecision
+	; A dictionary completion carries no hotstring decision but is hidden the same way.
+	HadOffer := IsSet(DictionaryLayer_TakeOffer) && DictionaryLayer_TakeOffer()
+	if !IsObject(_KLLastShownSuggestion) and !HasVisibleDecision and !HadOffer
 		return false
 	if HasMethod(HideFn, "Call")
 		HideFn.Call(DbgTag, true)
@@ -2399,8 +2422,12 @@ HotstringPrefixWatcherOnSurfacePresented(Items, SurfaceToken) {
 	} finally {
 		Critical(PreviousCritical)
 	}
-	if ClosesHotstringSuggestion
+	if ClosesHotstringSuggestion {
+		; A dictionary completion becomes acceptable only once its bubble is painted.
+		if IsSet(DictionaryLayer_CompletionPresented)
+			DictionaryLayer_CompletionPresented(Items, SurfaceToken)
 		return _NotifySuggestionDismissedForSurfaceReplacement(SurfaceToken)
+	}
 	if !IsObject(PrimaryItem)
 		return false
 	if PrimaryItem.HasOwnProp("PreviewStartedWallMs") && PrimaryItem.PreviewStartedWallMs > 0
@@ -2884,7 +2911,7 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 	if (Candidates.Length == 0) {
 		if LoggerIsDebugEnabled()
 			LoggerDebug("PrefixWatcher", "No prefix match: buffer_units={1}.", _PrefixLogSafe(PrefixSnapshot))
-		_PrefixRetireEmptyLookup(EmptyOwner, "LookupNoMatch")
+		_PrefixRenderDictionaryOrRetire(EmptyOwner, "LookupNoMatch", PrefixSnapshot, ContentGeneration, InputContextGeneration)
 		return
 	}
 	if LoggerIsDebugEnabled()
@@ -2940,7 +2967,7 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 	if (Items.Length == 0) {
 		if LoggerIsDebugEnabled()
 			LoggerDebug("PrefixWatcher", "DBG no candidate may be shown (ShowTooltip=false or its preview switch off), hiding.")
-		_PrefixRetireEmptyLookup(EmptyOwner, "LookupNoItems")
+		_PrefixRenderDictionaryOrRetire(EmptyOwner, "LookupNoItems", PrefixSnapshot, ContentGeneration, InputContextGeneration)
 		return
 	}
 	if LoggerIsDebugEnabled() {
@@ -2962,6 +2989,19 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 	if !HotstringPrefixWatcherDecisionItemsStillCurrent(Items)
 		return
 	TooltipShow(Items)
+}
+
+; With no hotstring row to show, the dictionary layer may offer the completion
+; of the word (dictionary/engine/layer.ahk); otherwise the empty answer retires
+; the surface. The offer passes the same last currency check as a hotstring row.
+_PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration) {
+	Items := IsSet(DictionaryLayer_CompletionItems)
+		? DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration) : ""
+	if !IsObject(Items)
+		return _PrefixRetireEmptyLookup(Owner, DbgTag)
+	if !_PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration)
+		return false
+	return TooltipShow(Items)
 }
 
 ; An empty answer is still a publication: it retires pixels and their metric.

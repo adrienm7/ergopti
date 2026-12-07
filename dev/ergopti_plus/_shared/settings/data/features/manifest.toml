@@ -146,7 +146,7 @@ platforms = ["ahk", "hs", "linux"]
 [sections.hotstrings]
 description_key = "menu.hotstrings"
 platforms = ["ahk", "hs", "linux"]
-subsections = ["autocorrection", "distances_reduction", "sfbs_reduction", "rolls", "magic_key", "french_distancesreduction", "french_autocorrection", "french_magickey", "dynamic", "personal"]
+subsections = ["autocorrection", "distances_reduction", "sfbs_reduction", "rolls", "magic_key", "french_distancesreduction", "french_autocorrection", "french_magickey", "english_autocorrection", "english_magickey", "dynamic", "personal"]
 
 [sections.hotstrings.autocorrection]
 description_key = "menu.hotstrings.autocorrection"
@@ -191,9 +191,9 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.personal"
 platforms = ["ahk", "hs", "linux"]
 
-# Per-category menu orders are presentation preferences, with no expansion toggle.
-[sections.hotstrings.order_overrides]
-description_key = "menu.hotstrings"
+# The offline dictionary layer: docs/design/dictionary-autocorrect.md.
+[sections.hotstrings.dictionary]
+description_key = "menu.hotstrings.dictionary"
 platforms = ["ahk", "hs", "linux"]
 
 
@@ -668,6 +668,68 @@ type = "number"
 preset_values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 description_key = "menu.hotstrings.cascade_max_arrows"
 
+# « Je tape aussi en » (maintainer decision of 2026-12-04): the languages the
+# user also types. A bundled entry whose `conflicts` tag (the languages in which
+# a word fires it, written by tools/build/tag-hotstring-conflicts.cjs) meets
+# them never fires nor previews: `diner` → `dîner` stays off for a user who
+# types English too. Empty by default (nothing excluded). The enum_values are
+# the languages the tags can name, one per word list of
+# tools/data/wordlists/sources.json (the tagger refuses any other list). The
+# rule and the per-application lookup are
+# _shared/hotstrings/engine/catalogue/language_conflicts.lua and its Windows twin
+# hotstrings/engine/catalogue/language_conflicts.ahk, held together by
+# _shared/tests/corpus/hotstrings/language_conflicts_vectors.json.
+[[features.hotstrings]]
+id = "typed_languages"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+enum_values = ["de", "en", "es", "fr", "it"]
+description_key = "menu.hotstrings.typed_languages"
+
+# The same choice per application (Outlook: French only, VS Code: English and
+# French): application identity (the executable on Windows, the bundle
+# identifier on macOS, the WM class or app_id on Linux) to its own list, which
+# replaces typed_languages while that application is in front; an absent
+# application follows typed_languages. The drivers switch on focus without a
+# reload.
+[[features.hotstrings]]
+id = "typed_languages_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = {}
+recommended = {}
+family = "setting"
+type = "map"
+description_key = "menu.hotstrings.typed_languages_apps"
+
+# « Ne plus jamais corriger ce mot »: single bundled entries the user turned
+# off, each "<group>/<section>/<trigger>" (french_autocorrection/accents/diner).
+# The loaders skip them on the three OS; the Hotstrings menu turns the last
+# corrected entry off and lists them to turn back on.
+[[features.hotstrings]]
+id = "disabled_entries"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.disabled_entries"
+
+# Applications where no hotstring fires: application identity (the executable
+# on Windows, the bundle identifier on macOS, the WM class or app_id on Linux).
+# Each driver gates its matcher on the application in front; a game in game
+# mode (layout.game_keys_apps) is gated the same way without being listed.
+[[features.hotstrings]]
+id = "disabled_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.disabled_apps"
+
 [[features.hotstrings]]
 id = "expansion_delay"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -757,31 +819,76 @@ description_key = "menu.hotstrings.preview_star_enabled"
 # ===========================================
 
 [[features.hotstrings.autocorrection]]
-id = "names"
+id = "brands_consumer"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.names"
+description_key = "menu.hotstrings.autocorrection.brands_consumer"
 
 [[features.hotstrings.autocorrection]]
-id = "abbreviations"
+id = "brands_dev"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.abbreviations"
+description_key = "menu.hotstrings.autocorrection.brands_dev"
 
 [[features.hotstrings.autocorrection]]
-id = "technical_terms"
+id = "brands_risky"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.brands_risky"
+
+[[features.hotstrings.autocorrection]]
+id = "acronyms_tech"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.technical_terms"
+description_key = "menu.hotstrings.autocorrection.acronyms_tech"
+
+[[features.hotstrings.autocorrection]]
+id = "acronyms_general"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.acronyms_general"
+
+[[features.hotstrings.autocorrection]]
+id = "media"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.media"
+
+[[features.hotstrings.autocorrection]]
+id = "data_science"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.data_science"
+
+[[features.hotstrings.autocorrection]]
+id = "typesetting"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.autocorrection.typesetting"
 
 
 
@@ -1132,6 +1239,24 @@ type = "feature"
 description_key = "menu.hotstrings.magic_key.repeat_corrections"
 
 [[features.hotstrings.magic_key]]
+id = "text_expansion_brands"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = true, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.magic_key.text_expansion_brands"
+
+[[features.hotstrings.magic_key]]
+id = "text_expansion_git"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.magic_key.text_expansion_git"
+
+[[features.hotstrings.magic_key]]
 id = "text_expansion_symbols"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 2.0 }
@@ -1171,40 +1296,94 @@ description_key = "menu.hotstrings.distances_reduction.suffixes_a"
 # ====================================================
 
 [[features.hotstrings.french_autocorrection]]
-id = "accents"
+id = "circumflex"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.accents"
+description_key = "menu.hotstrings.french_autocorrection.circumflex"
 
 [[features.hotstrings.french_autocorrection]]
-id = "names"
+id = "diaeresis"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.names"
+description_key = "menu.hotstrings.french_autocorrection.diaeresis"
 
 [[features.hotstrings.french_autocorrection]]
-id = "typographic_apostrophe"
+id = "ligature_oe"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.typographic_apostrophe"
+description_key = "menu.hotstrings.french_autocorrection.ligature_oe"
 
 [[features.hotstrings.french_autocorrection]]
-id = "errors"
+id = "proper_names"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.errors"
+description_key = "menu.hotstrings.french_autocorrection.proper_names"
+
+[[features.hotstrings.french_autocorrection]]
+id = "acronyms"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.acronyms"
+
+[[features.hotstrings.french_autocorrection]]
+id = "circumflex_ambiguous"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.circumflex_ambiguous"
+
+[[features.hotstrings.french_autocorrection]]
+id = "foreign_words"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.foreign_words"
+
+[[features.hotstrings.french_autocorrection]]
+id = "elision"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.elision"
+
+[[features.hotstrings.french_autocorrection]]
+id = "typos"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.typos"
+
+[[features.hotstrings.french_autocorrection]]
+id = "symbol_spacing"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.symbol_spacing"
 
 [[features.hotstrings.french_autocorrection]]
 id = "ou"
@@ -1234,13 +1413,22 @@ type = "feature"
 description_key = "menu.hotstrings.autocorrection.suffixes_a_chaining"
 
 [[features.hotstrings.french_autocorrection]]
-id = "minus"
+id = "inversion_hyphen"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
 recommended = { enabled = true, time_activation_seconds = 0.5 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.autocorrection.minus"
+description_key = "menu.hotstrings.french_autocorrection.inversion_hyphen"
+
+[[features.hotstrings.french_autocorrection]]
+id = "imperative_hyphen"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.imperative_hyphen"
 
 [[features.hotstrings.french_autocorrection]]
 id = "minus_apostrophe"
@@ -1258,22 +1446,49 @@ description_key = "menu.hotstrings.autocorrection.minus_apostrophe"
 # ==============================================
 
 [[features.hotstrings.french_magickey]]
-id = "text_expansion"
+id = "abbreviations_everyday"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 2.0 }
 recommended = { enabled = true, time_activation_seconds = 2.0 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.magic_key.text_expansion"
+description_key = "menu.hotstrings.french_magickey.abbreviations_everyday"
 
 [[features.hotstrings.french_magickey]]
-id = "text_expansion_auto"
+id = "abbreviations_work"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 2.0 }
 recommended = { enabled = true, time_activation_seconds = 2.0 }
 family = "feature"
 type = "feature"
-description_key = "menu.hotstrings.magic_key.text_expansion_auto"
+description_key = "menu.hotstrings.french_magickey.abbreviations_work"
+
+[[features.hotstrings.french_magickey]]
+id = "abbreviations_tech"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_magickey.abbreviations_tech"
+
+[[features.hotstrings.french_magickey]]
+id = "ordinals"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = true, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_magickey.ordinals"
+
+[[features.hotstrings.french_magickey]]
+id = "places"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_magickey.places"
 
 [[features.hotstrings.french_magickey]]
 id = "text_expansion_emojis"
@@ -1283,6 +1498,36 @@ recommended = { enabled = true, time_activation_seconds = 2.0 }
 family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.magic_key.text_expansion_emojis"
+
+
+
+# =====================================================
+# ===== 3.2.5.4 hotstrings.english_autocorrection =====
+# =====================================================
+
+[[features.hotstrings.english_autocorrection]]
+id = "contractions"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.english_autocorrection.contractions"
+
+
+
+# ===============================================
+# ===== 3.2.5.5 hotstrings.english_magickey =====
+# ===============================================
+
+[[features.hotstrings.english_magickey]]
+id = "abbreviations"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 2.0 }
+recommended = { enabled = false, time_activation_seconds = 2.0 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.english_magickey.abbreviations"
 
 
 
@@ -1413,6 +1658,62 @@ family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.personal.test"
 
+
+
+
+# =======================================
+# ===== 3.2.8 hotstrings.dictionary =====
+# =======================================
+
+# The offline, deterministic dictionary layer (docs/design/dictionary-autocorrect.md),
+# under the hotstrings and the AI: a hotstring, its preview and an AI prediction
+# always win. Both switches start off (maintainer request of 2026-12-06). The
+# engine is _shared/dictionary/engine/ (macOS, Linux) and its Windows port
+# windows/dictionary/engine/dictionary.ahk, held together by
+# _shared/tests/corpus/dictionary/dictionary_vectors.json.
+[[features.hotstrings.dictionary]]
+id = "autocorrect"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "feature"
+type = "boolean"
+description_key = "menu.hotstrings.dictionary.autocorrect"
+
+[[features.hotstrings.dictionary]]
+id = "completion"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "feature"
+type = "boolean"
+description_key = "menu.hotstrings.dictionary.completion"
+
+# The languages whose words the layer may produce, one per shipped dictionary
+# (_shared/dictionary/data/dictionaries/sources.json). The words of every
+# language of `typed_languages` are never corrected either.
+[[features.hotstrings.dictionary]]
+id = "languages"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = ["fr"]
+recommended = ["fr"]
+family = "setting"
+type = "array"
+enum_values = ["en", "fr"]
+description_key = "menu.hotstrings.dictionary.languages"
+
+# Applications where the layer stays silent, by the identity
+# `typed_languages_apps` uses (the executable on Windows, the bundle identifier
+# on macOS, the WM class or app_id on Linux), on top of the shipped terminals
+# and code editors of _shared/dictionary/data/excluded_apps.json.
+[[features.hotstrings.dictionary]]
+id = "disabled_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.dictionary.disabled_apps"
 
 
 # ===================
@@ -3589,15 +3890,14 @@ type = "enum"
 enum_values = ["x1", "incremental"]
 description_key = "menu.gestures.modes.swipe_2_right_up"
 
-# --- 3-finger (one step per swipe in every direction: a long swipe switches,
-# opens or closes one tab, a short deliberate one still does; maintainer
-# decisions of 2026-11-04 and 2026-12-03) ---
+# --- 3-finger (horizontal incremental; vertical one step per swipe, so a long
+# swipe opens or closes one tab, decision of 2026-11-04) ---
 [[features.gestures.modes]]
 id = "swipe_3_left"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = "x1"
-recommended = "x1"
+default = "incremental"
+recommended = "incremental"
 family = "setting"
 type = "enum"
 enum_values = ["x1", "incremental"]
@@ -3607,8 +3907,8 @@ description_key = "menu.gestures.modes.swipe_3_left"
 id = "swipe_3_right"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = "x1"
-recommended = "x1"
+default = "incremental"
+recommended = "incremental"
 family = "setting"
 type = "enum"
 enum_values = ["x1", "incremental"]
@@ -3880,25 +4180,35 @@ description_key = "menu.gestures.modes.swipe_5_right_up"
 # ===== 3.6.2 gestures.sensitivities =====
 # ========================================
 
-# Distance per action of an incremental swipe, in millimetres of travel on the
-# pad (the `sd` the macOS gesture log prints; a deliberate three-finger swipe on
-# the built-in trackpad travels about 15 to 45). Linux converts its evdev units
-# with the resolution the touchpad reports, so one value means the same travel
-# there. The first action fires after the shared FIRST_STEP (4,
-# _shared/gestures/engine/incremental.lua) or one step if that is shorter, and each
-# further action after one more step; an x1 slot ignores it.
+# Distance per action of an incremental swipe after the first, in millimetres
+# of travel on the pad (the `sd` the macOS gesture log prints). Linux and
+# Windows convert their touchpad units with the resolution the pad reports, so
+# one value means the same travel on every OS. The first action fires once the
+# swipe is recognised (the shared FIRST_STEP, 1.5,
+# _shared/gestures/engine/incremental.lua), each further one after one more
+# step; an x1 slot ignores it.
 
-# Directions default to 3.5, one action per short stretch (words, spaces),
-# except the three-finger vertical swipe (previous/next tab): with 5 a normal
-# swipe switched two or three tabs (19.84 gave 3 on 2026-10-28), so its step is
-# 25: up to 29 is one tab (a short 4.9 included), 29 to 54 two, 54 and more three.
+# Every slot defaults to its direction family's step, sized on the smallest Mac
+# trackpad, the 13-inch MacBook Air's (about 121 x 80 mm; the Magic Trackpad is
+# about 160 x 115). Fingers side by side span about 40 mm across a horizontal
+# swipe and 15 mm along a vertical one, so the hand's centre travels at most
+# about 80 mm across and 65 mm up or down; a diagonal runs along the larger
+# diagonal of that rectangle, measured on its own axis.
+# - Horizontal 25: actions at 1.5, 26.5, 51.5, 76.5 mm. A normal 10 to 20 mm
+#   swipe runs one, half the pad two, a sweep across it three or four.
+# - Vertical 20: actions at 1.5, 21.5, 41.5, 61.5 mm, the same one to four
+#   over the shorter 65 mm; a normal swipe still stays under 21.5.
+# - Diagonal 25, as horizontal.
+# The former 3.5 everywhere switched two or three tabs per normal swipe and
+# nothing on a short one (maintainer, 2026-12-03);
+# test-gesture-defaults-single-source.cjs pins every slot to its family.
 [[features.gestures.sensitivities]]
 id = "swipe_2_left"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_left"
@@ -3908,8 +4218,8 @@ id = "swipe_2_right"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_right"
@@ -3919,8 +4229,8 @@ id = "swipe_2_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_up"
@@ -3930,8 +4240,8 @@ id = "swipe_2_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_down"
@@ -3941,8 +4251,8 @@ id = "swipe_2_left_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_left_down"
@@ -3952,8 +4262,8 @@ id = "swipe_2_left_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_left_up"
@@ -3963,8 +4273,8 @@ id = "swipe_2_right_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_right_down"
@@ -3974,8 +4284,8 @@ id = "swipe_2_right_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_2_right_up"
@@ -3984,8 +4294,8 @@ description_key = "menu.gestures.sensitivities.swipe_2_right_up"
 id = "swipe_3_left"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_left"
@@ -3994,8 +4304,8 @@ description_key = "menu.gestures.sensitivities.swipe_3_left"
 id = "swipe_3_right"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_right"
@@ -4004,8 +4314,8 @@ description_key = "menu.gestures.sensitivities.swipe_3_right"
 id = "swipe_3_up"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 25
-recommended = 25
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_up"
@@ -4014,8 +4324,8 @@ description_key = "menu.gestures.sensitivities.swipe_3_up"
 id = "swipe_3_down"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 25
-recommended = 25
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_down"
@@ -4025,8 +4335,8 @@ id = "swipe_3_left_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_left_down"
@@ -4036,8 +4346,8 @@ id = "swipe_3_left_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_left_up"
@@ -4047,8 +4357,8 @@ id = "swipe_3_right_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_right_down"
@@ -4058,8 +4368,8 @@ id = "swipe_3_right_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_3_right_up"
@@ -4068,8 +4378,8 @@ description_key = "menu.gestures.sensitivities.swipe_3_right_up"
 id = "swipe_4_left"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_left"
@@ -4078,8 +4388,8 @@ description_key = "menu.gestures.sensitivities.swipe_4_left"
 id = "swipe_4_right"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_right"
@@ -4088,8 +4398,8 @@ description_key = "menu.gestures.sensitivities.swipe_4_right"
 id = "swipe_4_up"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_up"
@@ -4098,8 +4408,8 @@ description_key = "menu.gestures.sensitivities.swipe_4_up"
 id = "swipe_4_down"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_down"
@@ -4109,8 +4419,8 @@ id = "swipe_4_left_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_left_down"
@@ -4120,8 +4430,8 @@ id = "swipe_4_left_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_left_up"
@@ -4131,8 +4441,8 @@ id = "swipe_4_right_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_right_down"
@@ -4142,8 +4452,8 @@ id = "swipe_4_right_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_4_right_up"
@@ -4153,8 +4463,8 @@ id = "swipe_5_left"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_left"
@@ -4164,8 +4474,8 @@ id = "swipe_5_right"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_right"
@@ -4175,8 +4485,8 @@ id = "swipe_5_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_up"
@@ -4186,8 +4496,8 @@ id = "swipe_5_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 20
+recommended = 20
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_down"
@@ -4197,8 +4507,8 @@ id = "swipe_5_left_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_left_down"
@@ -4208,8 +4518,8 @@ id = "swipe_5_left_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_left_up"
@@ -4219,8 +4529,8 @@ id = "swipe_5_right_down"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_right_down"
@@ -4230,8 +4540,8 @@ id = "swipe_5_right_up"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities.swipe_5_right_up"
@@ -4288,8 +4598,8 @@ id = "swipe_3_horiz"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities"
@@ -4299,8 +4609,8 @@ id = "swipe_4_horiz"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities"
@@ -4310,8 +4620,8 @@ id = "swipe_5_horiz"
 platforms = ["hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"] }
 reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers"
-default = 3.5
-recommended = 3.5
+default = 25
+recommended = 25
 family = "setting"
 type = "number"
 description_key = "menu.gestures.sensitivities"
@@ -4540,6 +4850,49 @@ family = "setting"
 type = "map"
 description_key = "menu.layout.game_keys_apps"
 
+# Game mode and chat mode (maintainer decision of 2026-12-07): in a game listed
+# in game_keys_apps the keyboard is plain QWERTY at its physical places (Ergopti
+# off) until the game's chat key opens its chat; Ergopti then types until Enter
+# (sent) or Escape (cancelled) or a focus change. game_chat_keys maps a game's
+# identity to its own chat keys, W3C KeyboardEvent.code names of physical keys
+# (_shared/layouts/data/keycodes/physical_keys.json, named after their QWERTY
+# place: "KeyT", "Slash"); a game absent from it uses game_chat_default_keys.
+# The state machine is _shared/layouts/engine/emulation/game_chat.lua (Windows
+# twin modules/keymap/keylayout/game_chat.ahk), pinned by
+# _shared/tests/corpus/layouts/game_chat_vectors.json.
+[[features.layout]]
+id = "game_chat_default_keys"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev"], windows = [] }
+default = ["Enter"]
+recommended = ["Enter"]
+family = "setting"
+type = "array"
+description_key = "menu.layout.game_chat_default_keys"
+
+[[features.layout]]
+id = "game_chat_keys"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev"], windows = [] }
+default = {}
+recommended = {}
+family = "setting"
+type = "map"
+description_key = "menu.layout.game_chat_keys"
+
+# The key that, held with AltGr (the right Option key on macOS), forces game
+# mode back in a game whose chat state Ergopti lost (the chat closed by the
+# game itself, a click). A physical key's W3C code, as the chat keys.
+[[features.layout]]
+id = "game_chat_resync_key"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev"], windows = [] }
+default = "Backquote"
+recommended = "Backquote"
+family = "setting"
+type = "string"
+description_key = "menu.layout.game_chat_resync_key"
+
 
 
 # ================================
@@ -4682,8 +5035,8 @@ reason_key = "platform_reason.category_master_is_a_gate_on_windows"
 # row's caption, unchecked.
 [[features.tap_holds]]
 id = "lone_modifier_tap_max_ms"
-default = 1000
-recommended = 1000
+default = 500
+recommended = 500
 family = "setting"
 type = "number"
 preset_values = [0, 500, 750, 1000, 1500]
@@ -4848,10 +5201,13 @@ restore_exclude = []
 # A restore leaves the user's own hotstrings as they are: the personal sections
 # (hotstrings.personal on Windows, the "personal" group and the macOS editor's
 # "custom" group elsewhere) are not the shipped catalogue it recommends.
+# A catalogue section the Lua drivers spell hotstrings.modules.<group>.<section>
+# recommends what its declared row hotstrings.<group>.<section> recommends
+# (`recommended_from`): some sections ship recommended off (2026-12-04).
 [scopes.hotstrings]
 prefixes = ["hotstrings", "category_enabled.hotstrings", "category_enabled.autocorrection", "category_enabled.distances_reduction", "category_enabled.sfbs_reduction", "category_enabled.rolls", "category_enabled.magic_key"]
 restore_exclude = ["hotstrings.preview_ai_enabled", "hotstrings.personal", "hotstrings.groups.personal", "hotstrings.modules.personal", "hotstrings.groups.custom", "hotstrings.modules.custom"]
-dynamic_defaults = [{ prefix = "category_enabled", depth = 1, default = false, recommended = true }, { prefix = "hotstrings.groups", depth = 1, default = false, recommended = true }, { prefix = "hotstrings.modules", depth = 2, default = false, recommended = true }, { prefix = "hotstrings.personal", depth = 2, suffix = "enabled", default = false, recommended = false }, { prefix = "hotstrings.personal", depth = 2, suffix = "time_activation_seconds", default = 0, recommended = 0 }]
+dynamic_defaults = [{ prefix = "category_enabled", depth = 1, default = false, recommended = true }, { prefix = "hotstrings.groups", depth = 1, default = false, recommended = true }, { prefix = "hotstrings.modules", depth = 2, default = false, recommended = true, recommended_from = "hotstrings" }, { prefix = "hotstrings.personal", depth = 2, suffix = "enabled", default = false, recommended = false }, { prefix = "hotstrings.personal", depth = 2, suffix = "time_activation_seconds", default = 0, recommended = 0 }]
 
 [scopes.llm]
 prefixes = ["llm"]

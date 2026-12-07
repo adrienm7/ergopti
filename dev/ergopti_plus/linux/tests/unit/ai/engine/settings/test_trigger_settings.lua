@@ -203,7 +203,8 @@ helpers.describe("prediction engine: invalid exclusions retain privacy", functio
 		{ name = "wrong leaf type", config = '[llm.trigger]\ndisabled_apps = "firefox"\n', app = "firefox", expected = 0 },
 		{ name = "wrong parent type", config = '[llm]\ntrigger = "firefox"\n', app = "firefox", expected = 0 },
 		{ name = "valid matching list", config = '[llm.trigger]\ndisabled_apps = ["firefox"]\n', app = "firefox", expected = 0 },
-		{ name = "valid unlisted app", config = '[llm.trigger]\ndisabled_apps = ["firefox"]\nsecure_filter_enabled = false\nurl_bar_filter_enabled = false\n', app = "editor", expected = 1 },
+		-- An admitted prediction asks Ollama for its three default candidates at once.
+		{ name = "valid unlisted app", config = '[llm.trigger]\ndisabled_apps = ["firefox"]\nsecure_filter_enabled = false\nurl_bar_filter_enabled = false\n', app = "editor", expected = 3 },
 	}
 	for _, vector in ipairs(vectors) do
 		helpers.it("classifies " .. vector.name .. " before chat", function()
@@ -286,18 +287,22 @@ helpers.describe("prediction engine: trigger settings affect requests", function
 		helpers.assert_eq(scheduler.test.advance(0.499), 0)
 		helpers.assert_eq(chat_calls, 0)
 		helpers.assert_eq(scheduler.test.advance(0.001), 1)
-		helpers.assert_eq(chat_calls, 1)
+		-- One prediction: Ollama's three default candidates, sent at once.
+		helpers.assert_eq(chat_calls, 3)
 
 		engine.on_char("/", "again //", { app_id = "editor" })
+		-- The next completed word is ordinary typing: an automatic request is
+		-- armed at a word boundary only.
 		engine.on_char("x", "again //x", { app_id = "editor" })
+		engine.on_char(" ", "again //x ", { app_id = "editor" })
 		scheduler.test.advance(1)
-		helpers.assert_eq(chat_calls, 2,
+		helpers.assert_eq(chat_calls, 6,
 			"continued typing must replace the stale explicit trigger with one inactivity request")
 
 		engine.on_char("/", "final //", { app_id = "editor" })
 		engine.cancel()
 		scheduler.test.advance(1)
-		helpers.assert_eq(chat_calls, 2, "cancel must settle the pending debounce owner")
+		helpers.assert_eq(chat_calls, 6, "cancel must settle the pending debounce owner")
 		restore()
 	end)
 
@@ -327,12 +332,13 @@ helpers.describe("prediction engine: trigger settings affect requests", function
 		package.loaded["ai.engine.prediction.engine"] = nil
 		local engine = require("ai.engine.prediction.engine")
 		engine.init({ focus_id = function() return "owned-prediction-window" end, scheduler = scheduler, clock_ms = function() return scheduler.now * 1000 end })
-		engine.on_char("x", "hello x", { app_id = "editor" })
+		-- A completed word, so only the "never" setting can keep it from asking.
+		engine.on_char(" ", "hello x ", { app_id = "editor" })
 		scheduler.test.advance(60)
 		helpers.assert_eq(chat_calls, 0, "never turns the automatic trigger off")
 		engine.on_char("/", "hello //", { app_id = "editor" })
 		scheduler.test.advance(1)
-		helpers.assert_eq(chat_calls, 1, "the typed trigger is an explicit request")
+		helpers.assert_eq(chat_calls, 3, "the typed trigger is an explicit request (its three candidates at once)")
 		restore()
 	end)
 

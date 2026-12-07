@@ -29,6 +29,9 @@
 ; =================================
 
 global LLV_SENTENCE := "on se voit demain"
+; The sentence as typed up to the word end that asks live mode: the rewrite
+; reads it, erases it and keeps its trailing space.
+global LLV_TYPED := LLV_SENTENCE . " "
 global LLV_BINDING := "keyboard__primary_shift_l"
 
 ; The menu of test_prompt_prediction.ahk, and an engine whose debounce and
@@ -202,9 +205,20 @@ _LLV_Type(Text) {
 	global _LLM_Bridge_Buffer
 	Armed := []
 	_LLM_Bridge_ApplyBufferEdit(0, Text)
-	LLM_Engine_OnKeystroke(_LLM_Bridge_Buffer, "", (Fn, Period) => Armed.Push(Map("fn", Fn, "period", Period)))
+	LLM_Engine_OnKeystroke(_LLM_Bridge_Buffer, (Fn, Period) => Armed.Push(Map("fn", Fn, "period", Period)))
 	AssertEqual(1, Armed.Length, "one keystroke arms one debounce")
 	return Armed[1]
+}
+
+; One keystroke inside a word: the automatic trigger arms nothing there, and
+; withdraws the timer a previous word end armed (the shared word_boundary rule).
+_LLV_TypeInsideWord(Text) {
+	global _LLM_Bridge_Buffer, _LLM_Engine
+	Armed := []
+	_LLM_Bridge_ApplyBufferEdit(0, Text)
+	LLM_Engine_OnKeystroke(_LLM_Bridge_Buffer, (Fn, Period) => Armed.Push(Map("fn", Fn, "period", Period)))
+	AssertEqual(0, Armed.Length, "a keystroke inside a word arms nothing")
+	AssertFalse(_LLM_Engine["timer_active"], "and leaves no timer armed")
 }
 
 ; Fires an armed debounce as its timer would, with the rate floor open.
@@ -259,7 +273,7 @@ _LLV_CaptureRealTimer(Action) {
 _LLV_TranslatesAsYouType() {
 	_LLV_Run("", _Body)
 	_Body(Calls, Lines, Builds) {
-		global _LLM_Menu, _LLM_Engine, _LLM_Bridge_Buffer, LLV_SENTENCE
+		global _LLM_Menu, _LLM_Engine, _LLM_Bridge_Buffer, LLV_SENTENCE, LLV_TYPED
 		AssertTrue(_LLV_Toggle("translate_en|1", &Notice), "the first trigger turns live mode on")
 		AssertTrue(LLM_Engine_LiveIsActive(), "live mode is on")
 		AssertEqual(StrReplace(t("llm.live.on"), "{1}", LLM_Menu_GetProfileLabel("translate_en")),
@@ -268,10 +282,15 @@ _LLV_TranslatesAsYouType() {
 		AssertEqual(1, _LPP_LinesWith(Lines, "INFO", "Live mode on with 'translate_en'"),
 			"the transition is logged")
 
-		; Typing: every keystroke arms live.json's debounce, not the menu's
+		; Typing: every word end arms live.json's debounce, not the menu's, and a
+		; keystroke inside a word arms nothing (live mode used to ask per letter)
 		Live := LLM_Live_Config()
 		Armed := ""
-		loop parse, LLV_SENTENCE {
+		loop parse, LLV_SENTENCE . " " {
+			if A_LoopField != " " {
+				_LLV_TypeInsideWord(A_LoopField)
+				continue
+			}
 			Armed := _LLV_Type(A_LoopField)
 			AssertEqual(LLM_Option_DebounceTimerPeriod(Live["debounce_ms"]), Armed["period"],
 				"live mode arms live.json's debounce")
@@ -285,8 +304,8 @@ _LLV_TranslatesAsYouType() {
 		AssertEqual(_LLV_System("translate_en", 1, Live["min_words"]), Call["system"],
 			"the live prompt answers, with the binding's count")
 		AssertContains(Call["system"], "Translate TAIL into English", "the translation prompt is sent")
-		AssertEqual(LLV_SENTENCE, Call["tail"], "the tail is the current sentence")
-		AssertEqual(_LLM_Engine_CallTokenBudget(LLM_Rewrite_MaxTokens(LLV_SENTENCE), 1),
+		AssertEqual(LLV_TYPED, Call["tail"], "the tail is the current sentence")
+		AssertEqual(_LLM_Engine_CallTokenBudget(LLM_Rewrite_MaxTokens(LLV_TYPED), 1),
 			Call["max_tokens"], "with the rewrite budget")
 
 		; The answer: the tooltip offers the translation, which replaces the sentence
@@ -296,8 +315,8 @@ _LLV_TranslatesAsYouType() {
 		AssertTrue(IsObject(Final), "the translation reaches the tooltip")
 		Slot := Final.slots[1]
 		AssertTrue(IsObject(Slot) && Slot.HasOwnProp("Deletes"), "a live rewrite slot carries its erasure")
-		AssertEqual("See you tomorrow", Slot.Text, "the slot types the translation")
-		AssertEqual(LLV_SENTENCE, Slot.DeletedText, "and erases the typed sentence")
+		AssertEqual("See you tomorrow ", Slot.Text, "the slot types the translation, keeping the typed word end")
+		AssertEqual(LLV_TYPED, Slot.DeletedText, "and erases the typed sentence")
 
 		_LPP_WithKeyboard(_Accept)
 		_Accept(Sent) {
@@ -308,10 +327,10 @@ _LLV_TranslatesAsYouType() {
 			TextSend(Transaction.Text, _LLM_Bridge_InjectionOptions(Transaction),
 				(Ok, ErrorMessage := "") => Results.Push(Ok))
 			AssertEqual(1, Sent.Length, "the erasure and the translation are one batch")
-			AssertEqual("{Backspace " . Slot.Deletes . "}{Text}See you tomorrow", Sent[1],
+			AssertEqual("{Backspace " . Slot.Deletes . "}{Text}See you tomorrow ", Sent[1],
 				"the sentence is erased, then the translation typed")
 			AssertTrue(Results.Length == 1 && Results[1], "the output is reported as emitted")
-			AssertEqual("See you tomorrow", _LLM_Bridge_Buffer, "the buffer holds the translation")
+			AssertEqual("See you tomorrow ", _LLM_Bridge_Buffer, "the buffer holds the translation")
 			; The accepted sentence is not asked again until the user types
 			AssertFalse(_LLM_Engine["timer_active"], "accepting arms no live request")
 			AssertEqual(1, Calls.Length, "and sends none")
@@ -329,7 +348,7 @@ _LLV_TranslatesAsYouType() {
 		AssertFalse(LLM_Engine_LiveIsActive(), "live mode is off")
 		AssertEqual(t("llm.live.off"), Notice, "with its notice")
 		AssertEqual(2, Builds.Length, "the AI menu is rebuilt again")
-		Armed := _LLV_Type(" ok")
+		Armed := _LLV_Type(" ok ")
 		AssertEqual(LLM_Option_DebounceTimerPeriod(700), Armed["period"],
 			"the menu's debounce applies again")
 		_LLV_Fire(Armed)
@@ -341,17 +360,20 @@ _LLV_TranslatesAsYouType() {
 Test("LLM live mode: a translation follows typing and replaces the sentence on accept",
 	_LLV_TranslatesAsYouType)
 
-; The typing path itself (the bridge's OnChar) carries the live override.
+; The typing path itself (the bridge's OnChar) carries the live override, at a
+; word end only: the letter that is still inside a word asks nothing.
 _LLV_BridgeKeystrokeIsRedirected() {
 	_LLV_Run("on se voit demai", _Body)
 	_Body(Calls, Lines, Builds) {
-		global LLV_SENTENCE
+		global LLV_TYPED
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
-		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar("n"))
-		AssertTrue(Captured.Active, "a typed character arms the automatic trigger")
+		Inside := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar("n"))
+		AssertFalse(Inside.Active, "a letter inside a word arms nothing, even in live mode")
+		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar(" "))
+		AssertTrue(Captured.Active, "the word end arms the automatic trigger")
 		_LLV_Fire(Map("fn", Captured.Fn))
 		AssertEqual(1, Calls.Length, "which sends the live request")
-		AssertEqual(LLV_SENTENCE, Calls[1]["tail"], "on the sentence typed so far")
+		AssertEqual(LLV_TYPED, Calls[1]["tail"], "on the sentence typed so far")
 		AssertEqual(_LLV_System("translate_en", 1, LLM_Live_Config()["min_words"]), Calls[1]["system"],
 			"with the live prompt")
 	}
@@ -368,7 +390,7 @@ _LLV_MinimumWordsAreLiveOnes() {
 		_LLM_Menu["user_profiles"] := [Profile]
 		_LLM_Engine["user_profiles"] := [Profile]
 		AssertTrue(_LLV_Toggle("user_live_1|1"), "a custom prompt can run live")
-		_LLV_Fire(_LLV_Type(" Marc"))
+		_LLV_Fire(_LLV_Type(" Marc "))
 		AssertEqual(1, Calls.Length, "the live request is sent")
 		Live := LLM_Live_Config()
 		AssertEqual(LLM_ResolveSystemPrompt(Profile, 1, Live["min_words"], 5, "fr"), Calls[1]["system"],
@@ -392,7 +414,7 @@ _LLV_DeletedPromptStopsLiveMode() {
 		AssertTrue(_LLV_Toggle("user_live_1|1"))
 		_LLM_Menu["user_profiles"] := []
 		_LLM_Engine["user_profiles"] := []
-		_LLV_Fire(_LLV_Type(" Marc"))
+		_LLV_Fire(_LLV_Type(" Marc "))
 		AssertEqual(0, Calls.Length, "a deleted prompt asks for nothing")
 		AssertFalse(LLM_Engine_LiveIsActive(), "and live mode stops")
 	}
@@ -404,18 +426,19 @@ _LLV_SupersededRequestIsIgnored() {
 	_LLV_Run("on se voit", _Body)
 	_Body(Calls, Lines, Builds) {
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
-		_LLV_Fire(_LLV_Type(" de"))
+		_LLV_Fire(_LLV_Type(" "))
 		AssertEqual(1, Calls.Length, "the first live request is in flight")
-		Next := _LLV_Type("m")
+		_LLV_TypeInsideWord("demain")
+		Next := _LLV_Type(" ")
 		_LPP_Answer(Calls[1], "REWRITE: See you to")
 		AssertEqual("", _LPP_LastFinalRender(), "the superseded answer is not shown")
 		_LLV_Fire(Next)
-		AssertEqual(2, Calls.Length, "the keystroke's own request is sent")
-		AssertEqual("on se voit dem", Calls[2]["tail"], "on the newer text")
+		AssertEqual(2, Calls.Length, "the next word end's own request is sent")
+		AssertEqual("on se voit demain ", Calls[2]["tail"], "on the newer text")
 		_LPP_Answer(Calls[2], "REWRITE: See you tomo")
 		Final := _LPP_LastFinalRender()
 		AssertTrue(IsObject(Final), "the current answer is shown")
-		AssertEqual("See you tomo", Final.slots[1].Text, "and only it")
+		AssertEqual("See you tomo ", Final.slots[1].Text, "and only it, keeping the typed word end")
 	}
 }
 Test("LLM live mode: a superseded live request is ignored", _LLV_SupersededRequestIsIgnored)
@@ -480,7 +503,7 @@ _LLV_AiOffAndPauseTurnItOff() {
 	_Body(Calls, Lines, Builds) {
 		global _LLM_Engine
 		AssertTrue(_LLV_Toggle("translate_en"), "live mode on")
-		_LLV_Type(" x")
+		_LLV_Type(" x ")
 		AssertTrue(_LLM_Engine["timer_active"], "precondition: a live request is armed")
 		LLM_Engine_SetEnabled(false)
 		AssertFalse(LLM_Engine_LiveIsActive(), "turning the AI off ends live mode")
@@ -676,23 +699,25 @@ _LLV_ExpansionReissuesTheLiveRequest() {
 	AssertTrue(Restored, "the scenario restores its caller's unknown focused-control probe")
 	_Body(Calls, Lines, Builds) {
 		global _LLM_Bridge_Buffer, _Stub_LlmTooltipVisible, _Stub_LlmPresentedRecord
-		; Outside live mode an expansion arms nothing: next-word prediction is unchanged
+		; Outside live mode an expansion arms nothing: next-word prediction is
+		; unchanged. The edit ends a word, so only the live-mode gate refuses it.
 		Plain := _LLV_CaptureRealTimer(() => _HSE_MirrorCanonicalEffectToLlm(
-			{ IsPrivate: false, DeleteFromEnd: 0, InsertedText: "" }))
+			{ IsPrivate: false, DeleteFromEnd: 0, InsertedText: " " }))
 		AssertFalse(Plain.Active, "outside live mode an expansion arms nothing")
 
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
 		LLM_Tooltip_Show(["See you dm"], 1, true, Map("offer_id", 1))
 		AssertTrue(_Stub_LlmTooltipVisible, "precondition: a live tooltip is shown")
+		; The expansion commits its ending space: live mode asks at word ends only
 		Captured := _LLV_CaptureRealTimer(() => _HSE_MirrorCanonicalEffectToLlm(
-			{ IsPrivate: false, DeleteFromEnd: 2, InsertedText: "demain" }))
-		AssertEqual("on se voit demain", _LLM_Bridge_Buffer, "the expansion reached the buffer")
+			{ IsPrivate: false, DeleteFromEnd: 3, InsertedText: "demain " }))
+		AssertEqual("on se voit demain ", _LLM_Bridge_Buffer, "the expansion reached the buffer")
 		AssertTrue(Captured.Active, "the live request is re-armed after the expansion")
 		Sleep(30)   ; the tooltip teardown is deferred off the hook thread
 		AssertFalse(_Stub_LlmTooltipVisible, "the live tooltip of the replaced text is dismissed")
 		_LLV_Fire(Map("fn", Captured.Fn))
 		AssertEqual(1, Calls.Length, "the re-issued request is sent")
-		AssertEqual("on se voit demain", Calls[1]["tail"], "on the text after the expansion")
+		AssertEqual("on se voit demain ", Calls[1]["tail"], "on the text after the expansion")
 	}
 }
 Test("LLM live mode: a hotstring expansion wins and the live request follows it",
@@ -707,9 +732,10 @@ _LLV_ExpansionObserverRequiresCurrentFocus() {
 		Focus := Map("hwnd", 101, "control", 0)
 		_LLM_Bridge_ReadLiveFocus := () => Focus.Clone()
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
+		; Each expansion ends a word, so only the focus checks can refuse the re-arm
 		Missing := _LLV_CaptureRealTimer(() => _HSE_MirrorCanonicalEffectToLlm(
-			{ IsPrivate: false, DeleteFromEnd: 2, InsertedText: "demain" }))
-		AssertEqual("on se voit demain", _LLM_Bridge_Buffer,
+			{ IsPrivate: false, DeleteFromEnd: 2, InsertedText: "demain " }))
+		AssertEqual("on se voit demain ", _LLM_Bridge_Buffer,
 			"an unknown focus does not discard the committed canonical expansion")
 		AssertFalse(Missing.Active, "an unknown focused control refuses the deferred re-arm")
 		AssertEqual(0, Calls.Length, "an unverified typing target starts no transport")
@@ -731,7 +757,7 @@ _LLV_ExpansionObserverRequiresCurrentFocus() {
 		AssertTrue(Stable.Active, "a verified unchanged typing target re-arms the live request")
 		_LLV_Fire(Map("fn", Stable.Fn))
 		AssertEqual(1, Calls.Length, "the verified deferred re-arm starts exactly one transport")
-		AssertEqual("on se voit demain", Calls[1]["tail"], "the request uses the canonical expanded text")
+		AssertEqual("on se voit demain ", Calls[1]["tail"], "the request uses the canonical expanded text")
 	}
 }
 Test("LLM live mode: expansion observers require an unchanged verified typing target",
@@ -745,12 +771,14 @@ _LLV_HotstringTooltipIsNotCovered() {
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
 
 		; A request armed before the preview appeared waits for it
-		Armed := _LLV_Type(" de")
+		Armed := _LLV_Type(" ")
 		_TooltipActiveSurface := {}
 		AssertTrue(TooltipIsVisible(), "precondition: a hotstring tooltip is shown")
 		_LLV_Fire(Armed)
 		AssertEqual(0, Calls.Length, "no live request while the hotstring tooltip is shown")
-		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar("m"))
+		; Even a word end, which arms without a preview, arms nothing under one
+		_LLM_Bridge_ApplyBufferEdit(0, "demain")
+		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar(" "))
 		AssertFalse(Captured.Active, "typing under a hotstring tooltip arms nothing")
 
 		; The preview's chain re-arms live mode even with after_hotstring off
@@ -761,7 +789,7 @@ _LLV_HotstringTooltipIsNotCovered() {
 		_TooltipActiveSurface := 0
 		_LLV_Fire(Map("fn", Chain.Fn))
 		AssertEqual(1, Calls.Length, "the live request is sent once the preview is gone")
-		AssertEqual("on se voit dem", Calls[1]["tail"], "on the current text")
+		AssertEqual("on se voit demain ", Calls[1]["tail"], "on the current text")
 
 		; A preview appearing while the answer is on its way keeps the surface
 		_TooltipActiveSurface := {}
@@ -775,7 +803,7 @@ Test("LLM live mode: a hotstring tooltip is never covered by the live tooltip",
 
 ; Tab accepts only while the live tooltip is visible.
 _LLV_TabAcceptsOnlyAVisibleLiveTooltip() {
-	_LLV_Run("on se voit demain", _Body)
+	_LLV_Run("on se voit demain ", _Body)
 	_Body(Calls, Lines, Builds) {
 		global _Stub_LlmPresentedRecord, LLV_SENTENCE
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
@@ -792,7 +820,7 @@ _LLV_TabAcceptsOnlyAVisibleLiveTooltip() {
 		AssertTrue(LLM_Tooltip_TryAcceptTab(true, [], Input, (Text) => Accepted.Push(Text)),
 			"Tab accepts the visible live rewrite")
 		AssertEqual(1, Accepted.Length, "once")
-		AssertEqual("See you tomorrow", Accepted[1], "the translation is what Tab accepts")
+		AssertEqual("See you tomorrow ", Accepted[1], "the translation is what Tab accepts")
 		AssertFalse(LLM_Tooltip_TryAcceptTab(true, [], Input, (Text) => Accepted.Push(Text)),
 			"once accepted and hidden, Tab is left alone again")
 	}
@@ -806,7 +834,7 @@ _LLV_ExplicitActionsTakeOver() {
 	_Body(Calls, Lines, Builds) {
 		global _LLM_Engine
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
-		_LLV_Fire(_LLV_Type(" de"))
+		_LLV_Fire(_LLV_Type(" de "))
 		AssertEqual(1, Calls.Length, "a live request is in flight")
 		_LLM_Engine_Plan().LastSentMs := ""
 		AssertTrue(LLM_Menu_TriggerPredictionWith("basic", 1), "an explicit prompt prediction runs")
@@ -816,8 +844,8 @@ _LLV_ExplicitActionsTakeOver() {
 		_LPP_Answer(Calls[1], "REWRITE: See you to")
 		AssertEqual("", _LPP_LastFinalRender(), "the live answer does not replace the explicit one")
 		AssertTrue(LLM_Engine_LiveIsActive(), "live mode is still on")
-		_LLV_Fire(_LLV_Type("m"))
-		AssertEqual(3, Calls.Length, "the next keystroke asks live mode again")
+		_LLV_Fire(_LLV_Type("main "))
+		AssertEqual(3, Calls.Length, "the next completed word asks live mode again")
 		AssertEqual(_LLV_System("translate_en", 1, LLM_Live_Config()["min_words"]), Calls[3]["system"],
 			"with the live prompt")
 	}

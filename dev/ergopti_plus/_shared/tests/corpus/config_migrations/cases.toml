@@ -95,17 +95,17 @@ cases = [
 	"shipped_released_v16_refused",
     "joint_variant_unknown_without_legacy",
     "joint_variant_casealias_without_legacy",
-	"shipped_section_order_language_key_copied_on_windows",
-	"shipped_section_order_language_key_kept_on_windows",
-	"shipped_section_order_language_key_untouched_on_lua",
 	"shipped_release_settings_kept_on_windows",
 	"shipped_release_settings_kept_on_linux",
-	"shipped_language_section_order_kept_on_linux",
 	"shipped_release_ai_enabled_kept_on_macos",
-	"shipped_language_section_order_kept_on_macos",
 	"op_import_companion",
 	"shipped_tap_hold_rows_move_to_config",
 	"shipped_dead_rolls_and_personal_switches_removed",
 	"shipped_microsoft_bold_bindings_dropped",
-	"shipped_tab_swipe_modes_become_x1"
+	"shipped_swipe_steps_follow_their_direction",
+	"shipped_section_orders_dropped",
+	"shipped_language_section_orders_dropped_on_linux",
+	"shipped_language_section_orders_dropped_on_macos",
+	"shipped_neutral_section_orders_dropped_on_windows",
+	"shipped_language_section_orders_dropped_on_windows"
 ]

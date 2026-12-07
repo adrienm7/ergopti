@@ -33,13 +33,13 @@ local LOG      = "llm.profiles"
 -- is the single hand-maintained copy of the "basic" prompt on this driver —
 -- everywhere else derives from profiles.json
 local BASIC_PROMPT_EMERGENCY = [[You are an ultra-concise keyboard completion engine.
-User context: {context}
-
 Output strictly the immediate continuation of the context.
 ABSOLUTE RULE: generate AT LEAST {min_words} words and AT MOST {max_words} words. NOT ONE WORD MORE OR LESS.
 Match the language of the context. If the context language is ambiguous, default to {language}.
 No explanation, no comment, no list, no bullet, no quote, no rephrasing of the context.
-Return only the words to append.]]
+Return only the words to append.
+
+User context: {context}]]
 
 
 

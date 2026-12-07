@@ -51,7 +51,7 @@ helpers.describe("Hotstrings menu: extension submenus", function()
 		local Hotstrings = require("hotstrings.ui.menu.hotstrings")
 		local ctx = context({ "sfbsreduction", "rolls" }, { ERGOPTI })
 		ctx.config, ctx.base_dir = { log_level = 2 }, helpers.driver_root()
-		ctx.state = { keymap = false, hotstrings = {}, sections_order_overrides = {} }
+		ctx.state = { keymap = false, hotstrings = {} }
 		ctx.applyTriggerChar = function(text) return text end
 		ctx.keymap = {
 			get_sections = function() return { { name = "section", count = 1 } } end,
@@ -111,7 +111,7 @@ helpers.describe("Hotstrings menu: extension submenus", function()
 		}
 		local ctx = context({ "magickey" }, { ERGOPTI })
 		ctx.applyTriggerChar = function(text) return text end
-		ctx.state = { hotstrings = {}, sections_order_overrides = {} }
+		ctx.state = { hotstrings = {} }
 		ctx.keymap = {
 			get_sections = function(name) return sections[name] or {} end,
 			is_group_enabled = function() return true end,
@@ -162,7 +162,7 @@ local function with_extension_frame(body, paused)
 		local ctx = context({ "magickey", "rolls", "sfbsreduction" }, { ERGOPTI })
 		ctx.paused = paused == true
 		ctx.config, ctx.base_dir = { log_level = 2 }, helpers.driver_root()
-		ctx.state = { keymap = true, hotstrings = {}, sections_order_overrides = {} }
+		ctx.state = { keymap = true, hotstrings = {} }
 		ctx.applyTriggerChar = function(text) return text end
 		local sections = {
 			magickey = { { name = "repeat_corrections", count = 14, description = "Repeat corrections" },

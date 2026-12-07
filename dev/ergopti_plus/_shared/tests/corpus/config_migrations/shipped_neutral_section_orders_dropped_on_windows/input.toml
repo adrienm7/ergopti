@@ -1,0 +1,9 @@
+# _shared/tests/corpus/config_migrations/shipped_neutral_section_orders_dropped_on_windows/input.toml
+
+[_meta]
+schema_version = 20
+
+[hotstrings.order_overrides]
+autocorrection = ["accents", "names", "-", "abbreviations"]
+magickey = ["text_expansion", "replace"]
+rolls = ["hc"]

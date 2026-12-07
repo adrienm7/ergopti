@@ -265,6 +265,9 @@ AltGrFamilyStartFollowing() {
 }
 
 _AltGrFamilyOnForeground(HWinEventHook, Event, Hwnd, IdObject, IdChild, IdEventThread, EventTime) {
+	; A listed game in front enters game mode (and may switch its layout) first.
+	if IsSet(GameChatMode_OnForeground)
+		GameChatMode_OnForeground()
 	AltGrFamilyFollow(GetForegroundKeyboardLayout())
 	; This hook is the driver's one foreground-change owner: switching window is
 	; user activity, so a pending AI prediction stops (2026-11-06).

@@ -121,6 +121,26 @@ helpers.describe("Linux Reload is a daemon restart (reload-is-a-restart-2026-10-
 		helpers.assert_eq(perform("the paths editor"), true, "a refused restart leaves nothing in flight")
 	end)
 
+	helpers.it("(menu-live-apply-2026-12-04) announces a started restart once, never a refused one", function()
+		local notices, answers = 0, { false, true }
+		local perform = ReloadRestart.new({ timing = { mark = function() end, clear = function() end },
+			restart = function() return table.remove(answers, 1) end,
+			announce = function() notices = notices + 1; return true end })
+		perform("the tray menu")
+		helpers.assert_eq(notices, 0, "a refused restart shows no « Rechargement… »")
+		helpers.assert_eq(perform("the tray menu"), true)
+		helpers.assert_eq(notices, 1, "a started restart shows it at once")
+		helpers.assert_eq(perform("SIGHUP"), true, "a joining request")
+		helpers.assert_eq(notices, 1, "a request that joins the restart in flight does not show it again")
+	end)
+
+	helpers.it("(menu-live-apply-2026-12-04) keeps a started restart when its notice raises", function()
+		local perform, in_flight = ReloadRestart.new({ timing = { mark = function() end, clear = function() end },
+			restart = function() return true end, announce = function() error("no notifier") end })
+		helpers.assert_eq(perform("the tray menu"), true, "a failed notice never cancels the reload")
+		helpers.assert_eq(in_flight(), true)
+	end)
+
 	helpers.it("treats a raising restart as a failure", function()
 		local perform = ReloadRestart.new({ restart = function() error("systemctl exploded") end })
 		local started, why = perform("SIGHUP")

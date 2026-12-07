@@ -105,6 +105,23 @@ function M.label(locale, locale_table)
 	error(string.format("[hotstrings.engine.languages] language pack names unknown locale '%s'", tostring(locale)))
 end
 
+--- The native name of one language, without its flag (« Je tape aussi en »
+--- names it inside a sentence).
+--- @param locale string Locale code, e.g. "en".
+--- @param locale_table table The driver's _generated.locale_table rows.
+--- @return string E.g. "English".
+function M.name(locale, locale_table)
+	for _, row in ipairs(locale_table or {}) do
+		if row.code == locale then
+			if type(row.name) ~= "string" or row.name == "" then
+				error(string.format("[hotstrings.engine.languages] locale '%s' has no name", tostring(locale)))
+			end
+			return row.name
+		end
+	end
+	error(string.format("[hotstrings.engine.languages] the locale table names no language '%s'", tostring(locale)))
+end
+
 
 
 

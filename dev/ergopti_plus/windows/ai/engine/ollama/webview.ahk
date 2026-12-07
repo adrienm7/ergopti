@@ -113,6 +113,16 @@ OllamaWV_SetDetail(text) {
 }
 
 /**
+ * Fills the bootstrap progress bar.
+ * @param {integer} pct - Whole percentage 0–100.
+ */
+OllamaWV_SetProgress(pct) {
+	if !(pct is Integer) || pct < 0 || pct > 100
+		throw ValueError("The bootstrap progress must be a whole percentage from 0 to 100.")
+	OllamaWV_EvalJS("setProgress(" pct ")")
+}
+
+/**
  * Appends a line to the terminal log area.
  * @param {string} line - Log line (ANSI codes stripped by JS).
  */

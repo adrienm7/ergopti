@@ -63,6 +63,17 @@ helpers.describe("temperature corpus: the shared diversity temperature on Linux"
 		end)
 	end
 
+	helpers.it("every candidate ladder of the shipped policy, as every driver sends it", function()
+		local ladders = read_json("tests/corpus/llm/candidate_temperature_vectors.json")
+		helpers.assert_true(#ladders.vectors >= 7, "ladder vectors")
+		for _, vector in ipairs(ladders.vectors) do
+			for index, expected in ipairs(vector.expected) do
+				assert_close(Inference.candidate_temperature(vector.base, index, vector.auto_raise),
+					expected, vector.id .. " candidate " .. index)
+			end
+		end
+	end)
+
 	helpers.it("a policy missing a key is refused, not defaulted", function()
 		local partial = {}
 		for key, value in pairs(corpus.policy) do partial[key] = value end

@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ergopti.com/schema/corpus/dynamic_hotstrings_prefix.v1.json",
-	"description": "Cross-driver regression corpus for the personal-info dynamic-hotstrings prefix-counting logic. Every vector must pass in both the AHK and Hammerspoon driver test suites without modification. 'prefix_count_vectors' pins compute_prefix_counts() (the phone/SSN/IBAN threshold arithmetic, mirrored by AHK's CountDynamicSection and Lua's compute_prefix_counts); 'spaced_prefix_vectors' pins spaced_prefix() (the shortest-prefix-containing-N-non-space-chars helper); 'international_prefix_vectors' pins international_prefix() (the +33 trigger standing for the first plain_count characters of a stored number, mirrored by AHK's _DynHS_InternationalPrefix). Expected values are computed programmatically from the shared Lua reference (_shared/hotstrings/engine/dynamic/core.lua), not hand-typed.",
+	"description": "Cross-driver regression corpus for the personal-info dynamic-hotstrings prefix-counting logic. Every vector must pass in both the AHK and Hammerspoon driver test suites without modification. 'prefix_count_vectors' pins compute_prefix_counts() (the phone/SSN/IBAN threshold arithmetic, mirrored by AHK's CountDynamicSection and Lua's compute_prefix_counts); 'spaced_prefix_vectors' pins spaced_prefix() (the shortest-prefix-containing-N-non-space-chars helper); 'international_prefix_vectors' pins international_prefix() (the +33 trigger standing for the first plain_count characters of a stored number, mirrored by AHK's _DynHS_InternationalPrefix). Expected values are computed programmatically from the shared Lua reference (_shared/hotstrings/engine/dynamic/core.lua), not hand-typed. 'placeholder_phone_vectors' pins completes_phone() (mirrored by AHK's _DynHS_CompletesPhone): the first-boot example number of personal_info/defaults.json registers no typing completion.",
 	"version": "1.0.0",
 	"prefix_count_vectors": [
 		{
@@ -92,6 +92,15 @@
 			"ssn": "",
 			"iban": "",
 			"expected": { "phoneprefixes": 6, "ssnprefixes": 0, "ibanprefixes": 0 }
+		},
+		{
+			"id": "phone_example_number",
+			"description": "The first-boot example number of defaults.json keeps only its magic-key trigger: its completions turned « 6000 » into « 0600000000 ».",
+			"phone": "0600000000",
+			"fphone": "06 00 00 00 00",
+			"ssn": "",
+			"iban": "",
+			"expected": { "phoneprefixes": 1, "ssnprefixes": 0, "ibanprefixes": 0 }
 		},
 		{
 			"id": "ssn_4_digits_below_threshold",
@@ -249,6 +258,43 @@
 			"phone": "061",
 			"plain_count": 4,
 			"expected": "+3361"
+		}
+	],
+	"placeholder_phone_vectors": [
+		{
+			"id": "example_national",
+			"description": "The example number of defaults.json completes nothing while typed.",
+			"value": "0600000000",
+			"field": "phone_number",
+			"completes": false
+		},
+		{
+			"id": "example_spaced",
+			"description": "Its spaced form completes nothing either.",
+			"value": "06 00 00 00 00",
+			"field": "phone_number_clean",
+			"completes": false
+		},
+		{
+			"id": "real_national",
+			"description": "A number the user entered completes as before.",
+			"value": "0612345678",
+			"field": "phone_number",
+			"completes": true
+		},
+		{
+			"id": "real_spaced",
+			"description": "Its spaced form completes as before.",
+			"value": "06 12 34 56 78",
+			"field": "phone_number_clean",
+			"completes": true
+		},
+		{
+			"id": "example_in_other_field",
+			"description": "The comparison is per field: the national example stored as the spaced form is not the spaced example.",
+			"value": "0600000000",
+			"field": "phone_number_clean",
+			"completes": true
 		}
 	]
 }

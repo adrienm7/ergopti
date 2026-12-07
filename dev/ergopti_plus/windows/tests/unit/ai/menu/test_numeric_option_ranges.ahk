@@ -173,19 +173,23 @@ _LNR_ConfiguredDebounceConsumersArmOneShotTimers() {
 		_LLM_Engine := SavedEngine.Clone()
 		_LLM_Engine["enabled"] := true
 		_LLM_Engine["debounce_ms"] := 500
+		; An instant word end fires at once: the debounce delay is measured with it off.
+		_LLM_Engine[ConfigLeaf.INSTANT_ON_WORD_END] := false
+		if _LLM_Engine.Has("request_plan")
+			_LLM_Engine.Delete("request_plan")
 		_LLM_Engine["pending_timer"] := ""
 		_LLM_Engine["timer_active"] := false
 		Calls := []
 		ScheduleFn := (Callback, Period) => Calls.Push(Period)
 
-		LLM_Engine_OnKeystroke("first", "", ScheduleFn)
+		LLM_Engine_OnKeystroke("first ", ScheduleFn)
 		AssertEqual(1, Calls.Length)
 		AssertEqual(-500, Calls[1],
 			"(ahk2-06-numeric-option-ranges) keystroke debounce must arm one-shot")
 
 		_LLM_Engine["pending_timer"] := ""
 		_LLM_Engine["timer_active"] := false
-		LLM_Engine_StartTimer("", "second", (*) => true, ScheduleFn)
+		LLM_Engine_StartTimer("", "second ", (*) => true, ScheduleFn)
 		AssertEqual(2, Calls.Length)
 		AssertEqual(-500, Calls[2],
 			"(ahk2-06-numeric-option-ranges) explicit restart must arm one-shot")

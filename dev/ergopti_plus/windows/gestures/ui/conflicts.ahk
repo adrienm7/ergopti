@@ -126,15 +126,42 @@ GestureSystemSlotAvailable(Slot) {
 	return State["ready"] && State["slots"].Get(Slot, false)
 }
 
-; The reason shown in a greyed slot's row; empty for an available slot.
+; The locale key of why a slot is greyed; empty for an available slot. The
+; menu row shows only the head of its text (the words before its colon), the
+; « Infos… » dialog the whole of it.
 ; @param Slot {String} Gesture slot id.
-; @return {String} Localized reason.
-GestureSystemUnavailableReason(Slot) {
+; @return {String} Locale key, or "".
+GestureSystemUnavailableReasonKey(Slot) {
 	if GestureSystemSlotAvailable(Slot)
 		return ""
 	return GestureSystemState()["ready"]
-		? t("gestures.system.slot_unavailable")
-		: t("gestures.system.slot_unverified")
+		? "gestures.system.slot_unavailable"
+		: "gestures.system.slot_unverified"
+}
+
+; The full reason a greyed slot has; empty for an available slot.
+; @param Slot {String} Gesture slot id.
+; @return {String} Localized reason.
+GestureSystemUnavailableReason(Slot) {
+	Key := GestureSystemUnavailableReasonKey(Slot)
+	return Key != "" ? t(Key) : ""
+}
+
+; The full reasons of the greyed slots in the cached snapshot, each once, in
+; slot order; reads no registry.
+; @return {Array} Localized reasons.
+GestureSystemUnavailableReasons() {
+	global GESTURE_SLOTS
+	Seen := Map()
+	Reasons := []
+	for _, Slot in GESTURE_SLOTS {
+		Key := GestureSystemUnavailableReasonKey(Slot)
+		if Key == "" || Seen.Has(Key)
+			continue
+		Seen[Key] := true
+		Reasons.Push(t(Key))
+	}
+	return Reasons
 }
 
 ; Re-reads the registry after Ergopti rewrote it and rebuilds the tray when the
@@ -199,6 +226,12 @@ _GestureSystemCheckPopup(Handle, Read := 0, Cancel := 0, Schedule := 0) {
 		Schedule.Call()
 	else
 		SetTimer(RebuildTrayMenu, -1)
+}
+
+; Removes the open-time check when the driver exits, before its variables are
+; freed (MenuPopulation_Shutdown explains why an exit can meet an open menu).
+GestureSystemUnwatchMenu() {
+	OnMessage(0x117, GestureSystemOnInitPopup, 0)
 }
 
 ; Registers the open-time check once and remembers which HMENU it guards.

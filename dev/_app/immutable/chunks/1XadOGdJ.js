@@ -1,0 +1,1 @@
+var e=new URL(`../assets/ErgoptiPlus.CAno_aAF.ahk`,import.meta.url).href;export{e as default};

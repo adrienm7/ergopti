@@ -96,6 +96,13 @@ ai_health_watch_ms = 1000
 # enable_admission.lua. AHK: ollama_http.ahk LLM_OllamaIsRunning_Async.
 local_server_probe_timeout_ms = 1500
 
+# macOS: deadline of one readiness probe the owned-runtime host sends to a
+# runtime server it started on the loopback (MTPLX, MLX) while it loads, and
+# of one benchmark request to it, which generates a whole continuation.
+# HS: ai/adapters/runtime_host.lua M.probe and M.post.
+owned_runtime_probe_timeout_ms = 5000
+owned_runtime_request_timeout_ms = 300000
+
 # Linux: how long one admitted ancestor walk of the managed Ollama install
 # answers the per-download file owner's current(). A 64 KiB archive chunk
 # re-admits it about 14 times from separate callbacks, each walk one lstat per
@@ -172,6 +179,11 @@ poll_interval_ms = 50
 # selector page. AHK: ai/engine/ollama/managed_bootstrap.ahk (the pull's
 # capture tail). macOS and Linux read the pull's streamed progress instead.
 pull_progress_poll_ms = 1000
+
+# How often the managed Ollama runtime download measures its archive and the
+# install window reads it. AHK: ai/engine/ollama/managed_bootstrap.ahk passes it
+# to ollama_download_archive.ps1 and polls the helper's transfer lines with it.
+install_progress_poll_ms = 500
 
 # Ceiling of one managed Ollama model pull, from its dispatch, apart from the
 # install's dependency_bootstrap_timeout_ms: a multi-gigabyte model on a slow
@@ -393,9 +405,14 @@ touchpad_rescan_ms = 2000
 # diagonal's minimum as a factor of the swipe's (DIAGONAL_MINIMUM_FACTOR). The
 # shared corpora (_shared/tests/corpus/gestures/incremental_steps.json and
 # direction_vectors.json) pin these to the Lua constants on every driver.
+# The first step equals swipe_minimum_mm: an incremental swipe runs its first
+# action the moment it is recognised, as an x1 swipe does, so a short
+# deliberate swipe is never lost (it waited 3.5 to 4 mm until 2026-12-03).
+# A pair still waits for its own larger minimum, the direction lock, and a
+# reversal needs half the slot's step, so drift back never fires.
 # HS, LX: _shared/gestures/engine/incremental.lua, direction.lua.
 # AHK: gestures/engine/incremental.ahk, direction.ahk.
-incremental_first_step_mm = 4.0
+incremental_first_step_mm = 1.5
 incremental_max_actions_per_frame = 100
 incremental_reverse_floor_mm = 1.0
 swipe_axis_max_degrees = 25
@@ -639,6 +656,11 @@ studio_stage_poll_ms = 250
 # Background ingest tick — how often buffered events are flushed to disk.
 # AHK: keystats.ahk INGEST_TICK_MS. HS: log_manager.lua INGEST_TICK_SEC.
 ingest_tick_ms = 5000
+
+# Windows: the first ingest after the ingest timers arm, so a fresh start or a
+# deferred boot shows today's keys without waiting a whole ingest tick.
+# AHK: keystats.ahk KL_Init and the deferred ingest start.
+initial_ingest_delay_ms = 250
 
 # Hard deadline for one private SQLite child, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
@@ -924,6 +946,12 @@ synthetic_clear_ms = 60
 # Rule: hotstring_engine.complex_delay_multiplier (_shared/hotstrings/engine/matcher).
 complex_key_delay_multiplier = 2
 
+# How many collisions the one per-load log line names before folding the rest
+# into « +K more ». A plain count, not a duration.
+# AHK: hotstrings/engine/matcher/collisions.ahk. Lua canon pinned to this key:
+# _shared/hotstrings/engine/matcher/collisions.lua M.DEFAULT_LIMIT.
+collision_report_items = 3
+
 # How long after a complex keystroke the widening still carries to the next one:
 # the lag between releasing Shift and pressing the next key. Beyond it the
 # bonus is dropped so it cannot stretch an expansion on an unrelated key.
@@ -1119,6 +1147,11 @@ script_control_tap_watchdog_interval_ms = 2000
 # and gesture parameter prompts, the model selector).
 # HS: ui/menu/*.lua, ui/layout_manager/init.lua, hotstrings/ui/personal_info_editor/init.lua.
 ui_handoff_ms = 50
+
+# macOS: how often a timed Debug test redraws its « About 26 s left » banner
+# while it runs (the key accounting check).
+# HS: diagnostics/ui/field_check/init.lua.
+test_progress_refresh_ms = 1000
 
 # Linux: the delay before a health-check probe starts its work off the click that
 # requested it, so the click returns first (one event-loop turn).
@@ -1550,6 +1583,11 @@ proxy_pac_download_max_ms = 60000
 # Windows: the input probe's gap between sends, and its settle before reading.
 input_probe_step_ms = 10
 input_probe_settle_ms = 40
+# Windows: how long each input probe takes, as its confirmation announces it;
+# its progress line (« Test 3/8 — about 6 s left ») counts down from the same
+# time split over its steps. AHK: diagnostics/engine/field_run/input_probe.ahk.
+input_probe_send_estimate_ms = 10000
+input_probe_hook_estimate_ms = 5000
 # Windows: an updater completion run off the current thread.
 updater_callback_defer_ms = 50
 # Linux: how often the size of the AppImage being downloaded is read for the

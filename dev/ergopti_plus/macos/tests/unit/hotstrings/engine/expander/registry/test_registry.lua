@@ -249,7 +249,7 @@ helpers.describe("Registry section enable/disable", function()
 
 	helpers.it("(hs-opt-in-default) an untouched bundled section takes the manifest's disabled default", function()
 		fresh_registry()
-		helpers.assert_eq(Registry.is_section_enabled("french_autocorrection", "accents"), false,
+		helpers.assert_eq(Registry.is_section_enabled("french_autocorrection", "circumflex"), false,
 			"every bundled hotstring section ships disabled; the user opts in")
 		helpers.assert_eq(Registry.is_section_enabled("distancesreduction", "qu"), false,
 			"the file-stem spelling of a manifest category must find its row")
@@ -257,8 +257,8 @@ helpers.describe("Registry section enable/disable", function()
 
 	helpers.it("(hs-opt-in-default) an explicit true survives the disabled default", function()
 		fresh_registry()
-		_G.hs.settings.set("ergopti." .. require("hotstrings.engine.expander.section_keys").current("french_autocorrection", "accents"), true)
-		helpers.assert_eq(Registry.is_section_enabled("french_autocorrection", "accents"), true)
+		_G.hs.settings.set("ergopti." .. require("hotstrings.engine.expander.section_keys").current("french_autocorrection", "circumflex"), true)
+		helpers.assert_eq(Registry.is_section_enabled("french_autocorrection", "circumflex"), true)
 	end)
 
 	helpers.it("returns false when settings store has explicit false", function()
@@ -472,12 +472,15 @@ helpers.describe("Registry collision priority", function()
 		helpers.assert_eq(state.mappings[1].trigger, "zz")
 	end)
 
-	helpers.it("longest trigger still wins over a shorter higher-priority one", function()
+	-- Maintainer decision 2026-12-04: priority ranks before length on the three
+	-- OS, so a shorter higher-priority trigger sorts ahead of a longer one.
+	helpers.it("a shorter higher-priority trigger wins over a longer one", function()
 		local state = fresh_registry()
-		Registry.add("ab",  "AB",  { is_case_sensitive = true, priority = 99 })
 		Registry.add("abc", "ABC", { is_case_sensitive = true, priority = 1 })
+		Registry.add("ab",  "AB",  { is_case_sensitive = true, priority = 99 })
 		Registry.sort_mappings()
-		helpers.assert_eq(state.mappings[1].trigger, "abc")
+		helpers.assert_eq(state.mappings[1].trigger, "ab")
+		helpers.assert_eq(state.mappings[2].trigger, "abc")
 	end)
 
 	-- Regression: before the group-aware dedup key, a same-trigger hotstring from a

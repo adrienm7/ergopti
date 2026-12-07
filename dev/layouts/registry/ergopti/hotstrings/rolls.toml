@@ -175,7 +175,7 @@ sx = "SX ➜ SK"
 # ==================
 
 [[ct]]
-"p'" = { output = "ct", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"p'" = { output = "ct", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["fr"] }
 "p ?" = { output = "p ?", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 
 
@@ -202,7 +202,7 @@ sx = "SX ➜ SK"
 # ================================
 
 [[english_negation]]
-"nt'" = { output = "n’t", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false }
+"nt'" = { output = "n’t", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, conflicts = ["it"] }
 
 
 
@@ -229,7 +229,7 @@ sx = "SX ➜ SK"
 # ==================
 
 [[ez]]
-"eé" = { output = "ez", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"eé" = { output = "ez", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 
 
 
@@ -281,7 +281,7 @@ sx = "SX ➜ SK"
 # ==================
 
 [[hc]]
-"hc" = { output = "wh", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"hc" = { output = "wh", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "fr", "it"] }
 
 
 

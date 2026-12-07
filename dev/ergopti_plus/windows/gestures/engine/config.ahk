@@ -1165,7 +1165,15 @@ _GestureRestartReadResult(ResultPath) {
 		; every success back into a failure.
 		; == and not =, so a numeric coercion cannot creep back in and accept
 		; "0.0" / "+0" as the success code.
-		return (Trim(Result, " `t`r`n") == "0")
+		Payload := Trim(Result, " `t`r`n")
+		if (Payload == "0")
+				return True
+		; A failure is the exit code, then PowerShell's own reason on the next line.
+		NewLine := InStr(Payload, "`n")
+		Reason := NewLine ? RTrim(Trim(SubStr(Payload, NewLine + 1), " `t`r`n"), ".")
+				: "no reason given (" . Payload . ")"
+		try LoggerError("gestures", "Touchpad restart worker failed: {1}.", Reason)
+		return False
 }
 
 _GestureRestartBuildPsScript(ResultPath) {
@@ -1175,17 +1183,42 @@ _GestureRestartBuildPsScript(ResultPath) {
 		S .= "$ResultPath = '" . ResultLiteral . "'" . CRLF
 		S .= "$ResultStage = $ResultPath + '.stage'" . CRLF
 		S .= "$ErgoptiExitCode = 1" . CRLF
+		S .= "$ErgoptiFailure = ''" . CRLF
 		S .= "$disabled = @()" . CRLF
 		S .= "try {" . CRLF
-		S .= "  $devs = @(Get-PnpDevice -PresentOnly | Where-Object { $_.Class -eq 'HIDClass' -and $_.FriendlyName -match 'Input Configuration|I2C HID' })" . CRLF
+		S .= "  $found = @(Get-PnpDevice -PresentOnly | Where-Object { $_.Class -eq 'HIDClass' -and $_.FriendlyName -match 'Input Configuration|I2C HID' })" . CRLF
+		; The filter matches both an I2C HID bus device and the Input Configuration
+		; collection beneath it. Disabling the bus removes its children, so enabling
+		; the child afterwards threw « not present » and a touchpad that had
+		; restarted reported a failure. Cycle only the topmost matches; their
+		; children follow them.
+		S .= "  $ids = @($found | ForEach-Object { $_.InstanceId })" . CRLF
+		S .= "  $devs = @($found | Where-Object {" . CRLF
+		S .= "    $nested = $false" . CRLF
+		S .= "    $p = (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_Parent -ErrorAction Stop).Data" . CRLF
+		S .= "    while ($p) {" . CRLF
+		S .= "      if ($ids -contains $p) { $nested = $true; break }" . CRLF
+		S .= "      $p = (Get-PnpDeviceProperty -InstanceId $p -KeyName DEVPKEY_Device_Parent -ErrorAction Stop).Data" . CRLF
+		S .= "    }" . CRLF
+		S .= "    -not $nested })" . CRLF
 		S .= "  if ($devs.Count -eq 0) { throw 'No Precision Touchpad HID device found.' }" . CRLF
 		S .= "  foreach ($d in $devs) { Disable-PnpDevice -InstanceId $d.InstanceId -Confirm:$false -ErrorAction Stop; $disabled += $d }" . CRLF
 		S .= "  Start-Sleep -Milliseconds 500" . CRLF
 		S .= "  foreach ($d in $devs) { Enable-PnpDevice -InstanceId $d.InstanceId -Confirm:$false -ErrorAction Stop }" . CRLF
+		S .= "  $disabled = @()" . CRLF
 		S .= "  $ErgoptiExitCode = 0" . CRLF
-		S .= "} catch {} finally { foreach ($d in $disabled) { try { Enable-PnpDevice -InstanceId $d.InstanceId -Confirm:$false -ErrorAction Stop } catch {} } }" . CRLF
+		; The reason travels in the result: the elevated console is hidden and has
+		; no other channel back to the driver's log.
+		S .= "} catch { $ErgoptiFailure = $_.Exception.Message } finally {" . CRLF
+		S .= "  foreach ($d in $disabled) {" . CRLF
+		S .= "    try { Enable-PnpDevice -InstanceId $d.InstanceId -Confirm:$false -ErrorAction Stop }" . CRLF
+		S .= "    catch { $ErgoptiExitCode = 1; $ErgoptiFailure += ' Re-enabling ' + $d.InstanceId + ' failed: ' + $_.Exception.Message }" . CRLF
+		S .= "  }" . CRLF
+		S .= "}" . CRLF
+		S .= "$ErgoptiPayload = [string]$ErgoptiExitCode" . CRLF
+		S .= "if ($ErgoptiExitCode -ne 0) { $ErgoptiPayload += [char]10 + $ErgoptiFailure }" . CRLF
 		S .= "try {" . CRLF
-		S .= "  [System.IO.File]::WriteAllText($ResultStage, [string]$ErgoptiExitCode, [System.Text.Encoding]::ASCII)" . CRLF
+		S .= "  [System.IO.File]::WriteAllText($ResultStage, $ErgoptiPayload, (New-Object System.Text.UTF8Encoding $false))" . CRLF
 		S .= "  [System.IO.File]::Move($ResultStage, $ResultPath)" . CRLF
 		S .= "} catch { Remove-Item -LiteralPath $ResultStage -Force -ErrorAction SilentlyContinue; exit 1 }" . CRLF
 		S .= "exit $ErgoptiExitCode" . CRLF

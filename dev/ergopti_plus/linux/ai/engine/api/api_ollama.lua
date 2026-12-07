@@ -18,6 +18,13 @@
 --- 5. Budget: a completed chat is judged against [budgets] llm_local_request_ms,
 ---    from its dispatch to its terminal marker, as Windows and macOS judge a
 ---    local request.
+--- 6. Candidates at once: the candidates of one prediction (opts.candidate, one
+---    group and one index each) are in flight together, each on its own HTTP
+---    owner, so Ollama decodes them on its parallel slots over the shared cached
+---    prompt prefix instead of three full latencies in a row
+---    (_shared/ai/data/inference.json candidates). Any other request still
+---    replaces what is in flight, and cancel() terminates every request, each
+---    curl process included, so the server stops every sequence.
 --- ==============================================================================
 
 local M = {}
@@ -50,8 +57,16 @@ local WARMUP_OWNER = "ollama_model_warmup"
 -- =========================================
 -- =========================================
 
-local _active_request = nil
+-- The chat requests in flight, in admission order: one request, or the
+-- candidates of one prediction sent at once. A member is current; a request
+-- leaves the list at its terminal callback or its cancellation.
+local _active = {}
+-- Advanced at every admission and cancellation: a terminal callback whose
+-- runtime check reentered a cancellation or a successor is not delivered.
 local _request_epoch = 0
+-- The HTTP owner of candidate N of a prediction sent at once. Each candidate
+-- needs its own: the client replaces an owner's request in flight with the next.
+local CANDIDATE_OWNER = "ollama_prediction_candidate_"
 
 
 -- =========================================
@@ -153,22 +168,40 @@ local function runtime_current(request)
 		and request.runtime_engine.runtime_response_current == request.runtime_current
 end
 
+--- Whether a request is still in flight.
+--- @param request table
+--- @return boolean
+local function is_member(request)
+	for _, active in ipairs(_active) do
+		if active == request then return true end
+	end
+	return false
+end
+
+--- Removes a request from the in-flight list.
+--- @param request table
+local function retire(request)
+	for index = #_active, 1, -1 do
+		if _active[index] == request then table.remove(_active, index) end
+	end
+end
+
 --- Finishes every external observer with the original lexical request checks.
 --- @param request table Original chat operation.
 --- @return boolean current
 local function request_current(request)
-	if _active_request ~= request or request.terminal or request.epoch ~= _request_epoch then return false end
+	if request.terminal or not is_member(request) then return false end
 	local admitted = runtime_current(request)
-	return admitted and _active_request == request and not request.terminal and request.epoch == _request_epoch
+	return admitted and not request.terminal and is_member(request)
 end
 
---- Delivers one terminal callback for a request epoch.
+--- Delivers one terminal callback for a request.
 --- @param request table
 --- @param err string|nil
 local function finish_request(request, err)
 	if request.terminal then return end
 	request.terminal = true
-	if _active_request == request then _active_request = nil end
+	retire(request)
 	local terminal_epoch = _request_epoch
 	local admitted = runtime_current(request)
 	if admitted and terminal_epoch == _request_epoch and type(request.on_done) == "function" then
@@ -222,6 +255,14 @@ local function consume_chunk(request, chunk, flush)
 	end
 end
 
+--- The group a request belongs to: its prediction's token, or nil for a
+--- request that is no candidate.
+--- @param candidate table|nil
+--- @return any
+local function candidate_group(candidate)
+	return candidate and candidate.group or nil
+end
+
 -- =========================================
 -- =========================================
 -- ======= 3/ Request ======================
@@ -232,7 +273,10 @@ end
 --- @param base_url string   Ollama base URL (e.g. "http://127.0.0.1:11435").
 --- @param model    string   Model name.
 --- @param messages table    Array of { role, content } message objects.
---- @param opts     table|nil  { stream?, temperature?, max_tokens?, verify_local_model? }
+--- @param opts     table|nil  { stream?, temperature?, max_tokens?, verify_local_model?,
+---   candidate? = { group, index } }: a candidate joins the requests in flight of
+---   the same group (one prediction's candidates sent at once) instead of
+---   replacing them; index is its 1-based slot.
 --- @param on_chunk function  Called with (delta_text) for each streaming chunk.
 --- @param on_done  function  Called with (full_text, error) on completion.
 function M.chat(base_url, model, messages, opts, on_chunk, on_done)
@@ -246,10 +290,27 @@ function M.chat(base_url, model, messages, opts, on_chunk, on_done)
 	local response = { runtime_engine = runtime_engine, runtime_capture = runtime_capture,
 		runtime_current = response_current, runtime_receipt = runtime_receipt, origin = base_url }
 	if not runtime_current(response) then return false end
-	if _active_request and M.cancel() ~= true then return false end
-	-- The cancelled request's terminal callback may reenter and admit a
-	-- successor; that successor owns the slot and this interrupted call yields.
-	if _active_request then return false end
+	local candidate = rawget(options, "candidate")
+	if candidate ~= nil and (type(candidate) ~= "table" or candidate.group == nil
+		or type(candidate.index) ~= "number" or candidate.index < 1 or candidate.index % 1 ~= 0) then
+		error("chat(): a candidate needs a group and a whole index from 1", 2)
+	end
+	-- A candidate joins the other candidates of its prediction; anything else
+	-- replaces what is in flight, as one request at a time always did.
+	local joins = candidate ~= nil and #_active > 0
+	for _, active in ipairs(_active) do
+		if active.group ~= candidate_group(candidate) then joins = false end
+		if joins and active.index == candidate.index then
+			Logger.error(LOG, "chat(): candidate %d is already in flight.", candidate.index)
+			return false
+		end
+	end
+	if #_active > 0 and not joins then
+		if M.cancel() ~= true then return false end
+		-- A cancelled request's terminal callback may reenter and admit a
+		-- successor; that successor owns the transport and this call yields.
+		if #_active > 0 then return false end
+	end
 	_request_epoch = _request_epoch + 1
 
 	local stream = options.stream ~= false  -- default: streaming on
@@ -288,7 +349,9 @@ function M.chat(base_url, model, messages, opts, on_chunk, on_done)
 	local request = {
 		runtime_engine = runtime_engine, runtime_capture = runtime_capture, runtime_current = response_current,
 		runtime_receipt = runtime_receipt, origin = base_url,
-		epoch = _request_epoch,
+		group = candidate_group(candidate), index = candidate and candidate.index or nil,
+		-- nil is the client's default owner, the one request of every other call.
+		owner = candidate and (CANDIDATE_OWNER .. candidate.index) or nil,
 		on_chunk = on_chunk,
 		on_done = on_done,
 		pending = "",
@@ -296,14 +359,16 @@ function M.chat(base_url, model, messages, opts, on_chunk, on_done)
 		done_seen = false,
 		terminal = false,
 	}
-	_active_request = request
+	_active[#_active + 1] = request
 
-	Logger.debug(LOG, "chat() → %s (model=%s stream=%s)", url, model, tostring(stream))
+	Logger.debug(LOG, "chat() → %s (model=%s stream=%s%s)", url, model, tostring(stream),
+		candidate and (" candidate=" .. candidate.index) or "")
 	local function dispatch()
 		if not request_current(request) then return false end
 		request.started_ms = Monotonic.now_ms()
 		return HttpClient.postStream(url, { ["Content-Type"] = "application/json" }, json_body, {
 			timeout_ms = Timings.ms("llm", "ollama_request_timeout_ms"),
+			owner = request.owner,
 			authorized = function() return request_current(request) end,
 		}, function(chunk)
 			if not request_current(request) then return end
@@ -378,26 +443,40 @@ function M.warmup(base_url, model, runtime_receipt, on_done)
 	end)
 end
 
---- Cancels the in-flight request and publishes one terminal cancellation.
---- @return boolean Whether transport termination committed.
+--- Cancels every request in flight, each candidate's curl process included, and
+--- publishes one terminal cancellation per request. A candidate left running
+--- would keep a server slot decoding a sequence nobody reads.
+--- @return boolean Whether every transport termination committed.
 function M.cancel()
-	if not _active_request then return true end
-	local request = _active_request
-	local cancelled = HttpClient.cancel()
-	if cancelled ~= true then return false end
-	-- Native cancellation may settle the request synchronously, and its terminal
-	-- callback may admit a successor: that successor's epoch must stay current.
-	if request.terminal then return true end
-	_request_epoch = _request_epoch + 1
-	finish_request(request, "cancelled")
-	Logger.debug(LOG, "Request cancellation %s.", cancelled and "committed" or "failed")
-	return cancelled
+	if #_active == 0 then return true end
+	-- A terminal callback may admit a successor: only the requests in flight
+	-- now are cancelled, never one admitted meanwhile.
+	local snapshot = {}
+	for index, request in ipairs(_active) do snapshot[index] = request end
+	local committed = true
+	for _, request in ipairs(snapshot) do
+		if not request.terminal then
+			local cancelled = HttpClient.cancel(request.owner)
+			if cancelled ~= true then
+				-- Refused: the request stays in flight and owned, and the caller retries.
+				committed = false
+				Logger.error(LOG, "Request cancellation refused (%s).", request.owner or "default owner")
+			elseif not request.terminal then
+				-- Native cancellation may settle the request synchronously; if not,
+				-- its cancellation is its terminal.
+				_request_epoch = _request_epoch + 1
+				finish_request(request, "cancelled")
+			end
+		end
+	end
+	Logger.debug(LOG, "Request cancellation %s (%d request(s)).", committed and "committed" or "incomplete", #snapshot)
+	return committed
 end
 
 --- Returns true if a request is currently in flight.
 --- @return boolean
 function M.is_active()
-	return _active_request ~= nil
+	return #_active > 0
 end
 
 return M

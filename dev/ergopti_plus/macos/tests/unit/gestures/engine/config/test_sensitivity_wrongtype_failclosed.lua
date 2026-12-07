@@ -10,19 +10,23 @@
 --- inside the gesture eventtap — `10 / "fast"` raises and is swallowed to the HS
 --- Console (the gesture silently dies) — and the menu runs string.format("%.1f",
 --- sens), which raises and blanks the whole gestures submenu under the builder
---- pcall. Fix: coerce to a positive number, failing closed to DEFAULT_SENSITIVITY.
+--- pcall. Fix: coerce to a positive number, failing closed to the slot's manifest
+--- default (25 mm horizontal and diagonal, 20 vertical since 2026-12-03).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
 local Gestures = helpers.load_with_stubs("gestures.engine")
+local Manifest = require("menu.engine.manifest_reader")
+-- The slot these cases use, and its shipped step.
+local DEFAULT_STEP = Manifest.default_for("gestures.sensitivities.swipe_2_left")
 
-helpers.describe("gesture sensitivity fails closed to DEFAULT_SENSITIVITY on a wrong type", function()
+helpers.describe("gesture sensitivity fails closed to the slot's default on a wrong type", function()
 	helpers.it("a non-numeric string is replaced by the numeric default", function()
 		Gestures.set_sensitivity("swipe_2_left", "fast")
 		local v = Gestures.get_sensitivity("swipe_2_left")
 		helpers.assert_eq(type(v), "number")
-		helpers.assert_eq(v, Gestures.DEFAULT_SENSITIVITY)
+		helpers.assert_eq(v, DEFAULT_STEP)
 	end)
 
 	helpers.it("the stored value is always safe for the engine arithmetic and the menu format", function()
@@ -39,9 +43,9 @@ helpers.describe("gesture sensitivity fails closed to DEFAULT_SENSITIVITY on a w
 
 	helpers.it("a zero or negative sensitivity also fails closed (no divide-by-zero)", function()
 		Gestures.set_sensitivity("swipe_2_left", 0)
-		helpers.assert_eq(Gestures.get_sensitivity("swipe_2_left"), Gestures.DEFAULT_SENSITIVITY)
+		helpers.assert_eq(Gestures.get_sensitivity("swipe_2_left"), DEFAULT_STEP)
 		Gestures.set_sensitivity("swipe_2_left", -2)
-		helpers.assert_eq(Gestures.get_sensitivity("swipe_2_left"), Gestures.DEFAULT_SENSITIVITY)
+		helpers.assert_eq(Gestures.get_sensitivity("swipe_2_left"), DEFAULT_STEP)
 	end)
 
 	helpers.it("rejects non-finite and extreme values before the gesture tap uses them", function()
@@ -49,7 +53,7 @@ helpers.describe("gesture sensitivity fails closed to DEFAULT_SENSITIVITY on a w
 		for _, value in ipairs({ 0 / 0, math.huge, -math.huge, 1e-300, 1e300, 0.99, 60.01 }) do
 			helpers.assert_eq(Gestures.set_sensitivity("swipe_2_left", value), true)
 			local sensitivity = Gestures.get_sensitivity("swipe_2_left")
-			helpers.assert_eq(sensitivity, Gestures.DEFAULT_SENSITIVITY)
+			helpers.assert_eq(sensitivity, DEFAULT_STEP)
 			helpers.assert_true(geometry.incrementalSteps(45, sensitivity) <= 45,
 				"a normal swipe must not request an unbounded action loop")
 		end
@@ -59,14 +63,21 @@ helpers.describe("gesture sensitivity fails closed to DEFAULT_SENSITIVITY on a w
 		end
 	end)
 
-	helpers.it("restores the slot-specific default for an invalid tab sensitivity", function()
-		local Manifest = require("menu.engine.manifest_reader")
-		for _, slot in ipairs({ "swipe_3_up", "swipe_3_down" }) do
-			local expected = Manifest.default_for("gestures.sensitivities." .. slot)
-			helpers.assert_eq(expected, 25, "the slower tab default must remain distinct")
+	helpers.it("restores the slot-specific default for an invalid sensitivity", function()
+		-- Each direction family has its own default, so the fallback must be the
+		-- slot's own and not one shared value.
+		local expected = { swipe_3_up = 20, swipe_3_down = 20, swipe_3_left = 25, swipe_3_right_up = 25 }
+		for slot, step in pairs(expected) do
+			helpers.assert_eq(Manifest.default_for("gestures.sensitivities." .. slot), step, slot)
 			helpers.assert_eq(Gestures.set_sensitivity(slot, 1e-300), true)
-			helpers.assert_eq(Gestures.get_sensitivity(slot), expected)
+			helpers.assert_eq(Gestures.get_sensitivity(slot), step, slot)
 		end
+	end)
+
+	helpers.it("a tap has no step: it is refused, and reads as none", function()
+		helpers.assert_eq(Gestures.get_sensitivity("tap_2"), nil)
+		helpers.assert_eq(Gestures.set_sensitivity("tap_2", 5), false)
+		helpers.assert_eq(Gestures.get_sensitivity("tap_2"), nil)
 	end)
 
 	helpers.it("a genuine positive number is stored verbatim", function()

@@ -232,8 +232,11 @@ local function load_fixture(render_result, previews_enabled, options)
 	package.loaded["ai.engine.bridge"] = nil
 	local Bridge = require("ai.engine.bridge")
 	fixture.bridge = Bridge
+	-- The typed text ends a word: an automatic prediction is armed at a word
+	-- boundary only, so a buffer inside a word would arm no timer at all and
+	-- every "no timer" assertion below would pass without reaching the gate.
 	fixture.state = {
-		buffer = "abc",
+		buffer = options.buffer or "abc.",
 		mappings = {},
 		groups = {},
 		magic_key = "★",
@@ -577,9 +580,34 @@ helpers.describe("llm_bridge: ordinary timer starts are strict and contained", f
 			local ok, result = pcall(fixture.bridge.start_timer)
 			helpers.assert_true(ok, "an expander-triggered timer failure must be contained")
 			helpers.assert_eq(result, false)
-			helpers.assert_eq(fixture.starts[1], "idle")
+			helpers.assert_eq(fixture.starts[1], "word")
 		end)
 	end
+end)
+
+
+helpers.describe("llm_bridge: nothing is armed inside a word (word-boundary trigger)", function()
+	helpers.it("a no-match keystroke inside a word arms no timer", function()
+		local fixture = load_fixture(true, true, { no_match = true, buffer = "abc" })
+		local ok, err = pcall(fixture.bridge.update_preview, fixture.state.buffer)
+		helpers.assert_true(ok, tostring(err))
+		helpers.assert_eq(fixture.resets, 1, "the keystroke still withdraws the previous prediction")
+		helpers.assert_eq(#fixture.starts, 0, "a prediction waits for the word to end")
+	end)
+
+	helpers.it("a match inside a word arms no hotstring chain", function()
+		local fixture = load_fixture(true, true, { buffer = "abc" })
+		fixture.bridge.update_preview(fixture.state.buffer)
+		drain(fixture)
+		helpers.assert_eq(fixture.renders, 1, "the hotstring preview itself still renders")
+		helpers.assert_eq(#fixture.starts, 0, "no chained prediction inside a word")
+	end)
+
+	helpers.it("the expander's re-arm inside a word arms nothing and reports success", function()
+		local fixture = load_fixture(true, true, { buffer = "abc" })
+		helpers.assert_eq(fixture.bridge.start_timer(), true)
+		helpers.assert_eq(#fixture.starts, 0)
+	end)
 end)
 
 

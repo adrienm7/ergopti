@@ -105,7 +105,7 @@ _PriorityDivergence_RejectsOverflowAliases() {
 	AssertEqual(10, _ParseEntryPriority(Line, 10),
 		"an overflowing entry priority must use the caller's fallback")
 	for BadPriority in [Overflow, "-1", "not-a-number"] {
-		BadCache := "# source-order-v1`nrolls`tassign`t`tcd`tsecond`t1`t0`t1`t" . BadPriority . "`n"
+		BadCache := "# source-order-v2`nrolls`tassign`t`tcd`tsecond`t1`t0`t1`t" . BadPriority . "`t`n"
 		AssertThrows(() => _HotstringsCacheReadTsv(BadCache),
 			"an invalid derived-cache priority must force a TOML rebuild")
 	}

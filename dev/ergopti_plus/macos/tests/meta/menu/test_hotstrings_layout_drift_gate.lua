@@ -75,6 +75,14 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- Accessibility does not read the focused field (maintainer, 2026-11-25).
 	"list:hotstrings_focus_unchecked",
 	"group:hotstrings_params",
+	-- « Je tape aussi en » and « Ne plus jamais corriger » (2026-12-04).
+	"list:hotstring_typed_languages",
+	"list:hotstring_disabled_entries",
+	-- « Applications sans hotstrings » (hotstrings.disabled_apps, 2026-12-07).
+	"list:hotstring_disabled_apps",
+	-- The offline dictionary layer (2026-12-07): its two switches and its
+	-- language list, in a group dictionary/menu_rows.lua renders.
+	"group:hotstrings_dictionary",
 	-- No whole-tree « all sections » row since 2026-10-17: it switched on the
 	-- packs of every language at once. Each submenu owns its bulk rows.
 	"---",
@@ -269,6 +277,10 @@ helpers.describe("menu drift gate (macOS): hotstrings_menu/layout_menu manifest 
 			"existed because it did not, and a menu that stops reading its declaration can " ..
 			"disagree with it in silence")
 		for _, id in ipairs({
+			"hotstring_typed_languages",
+			"hotstring_disabled_entries",
+			"hotstring_disabled_apps",
+			"hotstring_dictionary_languages",
 			"hotstring_categories_standard",
 			"hotstring_languages",
 			"hotstring_personal",

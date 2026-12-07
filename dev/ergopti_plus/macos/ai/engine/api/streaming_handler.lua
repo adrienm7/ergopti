@@ -20,6 +20,10 @@
 ---    content key so no duplicate slot ever appears during or after streaming.
 --- 4. Consecutive failure tracking: notifies the user after N consecutive backend
 ---    failures so a crashed or misconfigured server does not fail silently.
+--- 5. Concurrent candidates: the candidates of one Ollama request stream at
+---    once (stream identities marked `concurrent`). Each keeps its own
+---    cumulative state and its own row until its answer arrives through
+---    on_success; a sequential stream still replaces the one before it.
 --- ==============================================================================
 
 local M = {}
@@ -258,6 +262,74 @@ function M.build_callbacks(ctx)
 	local partial_stream_valid = true
 	local partial_filter_settled = false
 	local partial_stream_identity = nil
+	-- Concurrent candidate streams in arrival order, each with its own
+	-- cumulative-prefix filter and its latest rows: interleaved snapshots of
+	-- several streams must not reset one another the way a sequential successor does.
+	local concurrent_streams = {}
+
+	--- Whether a stream identity names one of several candidates streaming at once.
+	--- @param stream_identity any Backend stream identity.
+	--- @return boolean
+	local function is_concurrent(stream_identity)
+		return type(stream_identity) == "table" and stream_identity.concurrent == true
+	end
+
+	--- Returns the state of a concurrent stream, created on its first snapshot.
+	--- @param stream_identity table Concurrent stream identity.
+	--- @return table state
+	local function concurrent_state(stream_identity)
+		for _, state in ipairs(concurrent_streams) do
+			if state.identity == stream_identity then return state end
+		end
+		local state = {
+			identity = stream_identity, filter = Parser.new_thinking_filter(),
+			raw_seen = "", visible = "", valid = true, preds = {},
+		}
+		concurrent_streams[#concurrent_streams + 1] = state
+		return state
+	end
+
+	--- Forgets a concurrent stream: finished (its answer follows) or withdrawn.
+	--- @param stream_identity table Concurrent stream identity.
+	--- @return boolean dropped True when the stream had a state.
+	local function drop_concurrent(stream_identity)
+		for index, state in ipairs(concurrent_streams) do
+			if state.identity == stream_identity then
+				table.remove(concurrent_streams, index)
+				return true
+			end
+		end
+		return false
+	end
+
+	--- The rows of every concurrent stream still in flight, in arrival order.
+	--- @return table rows Stream placeholders.
+	local function concurrent_placeholders()
+		local rows = {}
+		for _, state in ipairs(concurrent_streams) do
+			for _, row in ipairs(state.preds) do rows[#rows + 1] = row end
+		end
+		return rows
+	end
+
+	--- Converts one cumulative snapshot of a concurrent stream into its filtered text.
+	--- @param state table The stream's state.
+	--- @param partial_raw string Accumulated raw response of that stream.
+	--- @return string|nil visible Filtered accumulated text, or nil when unchanged/invalid.
+	local function filter_concurrent_snapshot(state, partial_raw)
+		if partial_filter_settled or not state.valid then return nil end
+		if partial_raw:sub(1, #state.raw_seen) ~= state.raw_seen then
+			state.valid = false
+			Logger.warn(LOG,
+				"Streaming partial broke the cumulative-prefix contract — suppressing interim output.")
+			return nil
+		end
+		local delta = partial_raw:sub(#state.raw_seen + 1)
+		state.raw_seen = partial_raw
+		if delta == "" then return nil end
+		state.visible = state.visible .. state.filter:feed(delta)
+		return state.visible
+	end
 
 	--- Converts one cumulative backend snapshot into filtered visible text.
 	--- Snapshots are cumulative within one stream only. A sequential variant is an
@@ -298,25 +370,14 @@ function M.build_callbacks(ctx)
 		-- The final callback already carries the complete, independently filtered
 		-- prediction set, so a withheld ordinary tail must not be rendered twice.
 		partial_thinking_filter:flush()
+		for _, state in ipairs(concurrent_streams) do state.filter:flush() end
+		concurrent_streams = {}
 	end
 
-	--- Takes a failed stream's rows off offer (partial_raw == false). A backend
-	--- retries a failed streamed attempt without streaming; until it answers, the
-	--- abandoned rows must not stay acceptable (AIM-001). Only the stream that
-	--- painted the current rows is withdrawn; an older identity is already gone.
-	--- @param stream_identity table|nil The failed stream; nil means the only one.
-	local function withdraw_stream(stream_identity)
-		if partial_filter_settled then return end
-		if stream_identity ~= nil and stream_identity ~= partial_stream_identity then return end
-		partial_stream_identity = nil
-		partial_thinking_filter = Parser.new_thinking_filter()
-		partial_raw_seen = ""
-		partial_visible = ""
-		partial_stream_valid = true
-		local kept = {}
-		for _, p in ipairs(pending_ref.value) do
-			if not p._is_stream_placeholder then table.insert(kept, p) end
-		end
+	--- Paints the rows left after a stream withdrawal: the loading surface when
+	--- none is left, so nothing abandoned stays acceptable by Tab (AIM-001).
+	--- @param kept table The rows that stay on offer.
+	local function show_kept_rows(kept)
 		if #kept == #pending_ref.value then return end
 		if #kept == 0 then
 			-- Back to the loading surface: nothing is on offer for Tab.
@@ -341,15 +402,66 @@ function M.build_callbacks(ctx)
 		pending_ref.value = kept
 	end
 
+	--- Takes a failed stream's rows off offer (partial_raw == false). A backend
+	--- retries a failed streamed attempt without streaming; until it answers, the
+	--- abandoned rows must not stay acceptable (AIM-001). Only the stream that
+	--- painted the current rows is withdrawn; an older identity is already gone.
+	--- @param stream_identity table|nil The failed stream; nil means the only one.
+	local function withdraw_stream(stream_identity)
+		if partial_filter_settled then return end
+		if stream_identity ~= nil and stream_identity ~= partial_stream_identity then return end
+		partial_stream_identity = nil
+		partial_thinking_filter = Parser.new_thinking_filter()
+		partial_raw_seen = ""
+		partial_visible = ""
+		partial_stream_valid = true
+		local kept = {}
+		for _, p in ipairs(pending_ref.value) do
+			if not p._is_stream_placeholder then table.insert(kept, p) end
+		end
+		show_kept_rows(kept)
+	end
+
+	--- Takes one failed concurrent candidate's row off offer; the finished rows
+	--- and the rows of the candidates still streaming stay.
+	--- @param stream_identity table The failed concurrent stream.
+	local function withdraw_concurrent(stream_identity)
+		if partial_filter_settled then return end
+		if not drop_concurrent(stream_identity) then return end
+		local kept = {}
+		for _, p in ipairs(pending_ref.value) do
+			if not p._is_stream_placeholder then table.insert(kept, p) end
+		end
+		for _, row in ipairs(concurrent_placeholders()) do kept[#kept + 1] = row end
+		show_kept_rows(kept)
+	end
+
 	-- on_partial_cb: nil when streaming multi is off (all-at-once mode suppresses interim tokens).
 	-- A backend calls it with false and the stream's identity to withdraw a failed stream.
 	local on_partial_cb = (ctx.is_streaming_enabled and is_streaming_multi) and function(partial_raw, stream_identity)
 		if not runtime_available() then return end
 		if not request_is_current() then return end
-		if partial_raw == false then withdraw_stream(stream_identity); return end
+		local concurrent = is_concurrent(stream_identity)
+		if partial_raw == false then
+			if concurrent then withdraw_concurrent(stream_identity) else withdraw_stream(stream_identity) end
+			return
+		end
+		-- true: a concurrent candidate finished; its answer follows through on_success.
+		if partial_raw == true then
+			if concurrent then drop_concurrent(stream_identity) end
+			return
+		end
 		if type(partial_raw) ~= "string" or partial_raw:gsub("%s", "") == "" then return end
 
-		local stripped = filter_partial_snapshot(partial_raw, stream_identity)
+		local concurrent_stream = concurrent and not partial_filter_settled
+			and concurrent_state(stream_identity) or nil
+		local stripped
+		if concurrent then
+			if not concurrent_stream then return end
+			stripped = filter_concurrent_snapshot(concurrent_stream, partial_raw)
+		else
+			stripped = filter_partial_snapshot(partial_raw, stream_identity)
+		end
 		if not stripped or stripped:gsub("%s", "") == "" then return end
 
 		-- Split on === separator used in batch-mode prompts; each completed block is a prediction
@@ -383,6 +495,11 @@ function M.build_callbacks(ctx)
 			end
 		end
 		if #stream_preds == 0 then return end
+		-- A concurrent candidate repaints its own row and keeps the others'.
+		if concurrent_stream then
+			concurrent_stream.preds = stream_preds
+			stream_preds = concurrent_placeholders()
+		end
 
 		local new_preds = {}  -- Keep finalized slots; discard placeholders
 		for _, p in ipairs(pending_ref.value) do
@@ -490,6 +607,22 @@ function M.build_callbacks(ctx)
 				end
 			end
 			valid_preds = merged
+		end
+		-- Concurrent candidates still streaming keep their rows beside the
+		-- finished ones; a sequential request has none left at this point.
+		if not is_final then
+			local row_keys = {}
+			for _, pred in ipairs(valid_preds) do
+				local k = build_dedup_key(pred)
+				if k ~= "" then row_keys[k] = true end
+			end
+			for _, row in ipairs(concurrent_placeholders()) do
+				local k = build_dedup_key(row)
+				if k == "" or not row_keys[k] then
+					if k ~= "" then row_keys[k] = true end
+					valid_preds[#valid_preds + 1] = row
+				end
+			end
 		end
 
 		if #valid_preds == 0 then

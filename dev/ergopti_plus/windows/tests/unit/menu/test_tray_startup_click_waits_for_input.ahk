@@ -48,7 +48,7 @@ _TSCW_BootWiresTheOrder() {
 	Source := FSReadUtf8Exact(A_ScriptDir . "\..\ErgoptiPlus.ahk")
 	AssertTrue(Source is String && Source != "", "the driver entry must be readable")
 	Ready := InStr(Source, "TrayStartupClick(`n`tTrayStartupClickReadyNow,")
-	Watcher := InStr(Source, 'BootProfile_Mark("Prefix watcher index complete")')
+	Watcher := InStr(Source, 'BootProfile_Mark("Prefix watcher started")')
 	Build := InStr(Source, "if !BuildTrayMenuDeferred()")
 	InputReady := InStr(Source, "_DriverInputInitPending := false")
 	Release := InStr(Source, "_TrayStartupClick.NotifyReady()", , InputReady > 0 ? InputReady : 1)

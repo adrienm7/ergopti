@@ -53,8 +53,24 @@ _GSSM_IncrementalSlot() {
 			Checked .= Row["label"]
 	}
 	AssertEqual("5.0", Checked, "exactly the configured step is checked")
-	AssertTrue(InStr(Steps[3 + 6]["label"], t("menu.gestures.default_sensitivity")) > 0,
-		"3.5, the manifest default of swipe_3_left, says so")
+	AssertEqual(25, ManifestDefaultFor("gestures.sensitivities.swipe_3_left"), "the horizontal family's step")
+	AssertTrue(InStr(Steps[3 + _GSSM_OptionIndex(25)]["label"], t("menu.gestures.default_sensitivity")) > 0,
+		"25, the manifest default of swipe_3_left, says so")
+	Marked := 0
+	for Row in Steps {
+		if InStr(Row.Get("label", ""), t("menu.gestures.default_sensitivity"))
+			Marked += 1
+	}
+	AssertEqual(1, Marked, "only the slot's own default is marked")
+}
+
+; The position of a step among the shared menu choices.
+_GSSM_OptionIndex(Value) {
+	for Index, Option in GESTURE_SENSITIVITY_OPTIONS {
+		if (Option = Value)
+			return Index
+	}
+	throw ValueError("No menu choice is " . Value . ".")
 }
 Test("gesture menu: a Windows swipe slot offers its mode and its step (gesture-swipe-slot-menu)",
 	() => _GSSM_With(_GSSM_IncrementalSlot))
@@ -63,8 +79,10 @@ _GSSM_SingleSlot() {
 	Items := _GES_SwipeSlotItems("swipe_3_up", (*) => 0, true)
 	AssertTrue(InStr(Items[3]["label"], t("menu.gestures.mode_single")) > 0, "x1 slot")
 	AssertTrue(Items[4].Get("disabled", false), "an x1 slot's step is greyed: it does not step")
-	; The manifest default of swipe_3_up is 25 mm.
-	AssertTrue(InStr(Items[4]["items"][3 + 17]["label"], t("menu.gestures.default_sensitivity")) > 0, "its own default")
+	; The manifest default of swipe_3_up is the vertical family's 20 mm.
+	AssertEqual(20, ManifestDefaultFor("gestures.sensitivities.swipe_3_up"), "the vertical family's step")
+	AssertTrue(InStr(Items[4]["items"][3 + _GSSM_OptionIndex(20)]["label"], t("menu.gestures.default_sensitivity")) > 0,
+		"its own default")
 	Off := _GES_SwipeSlotItems("swipe_3_up", (*) => 0, false)
 	AssertTrue(Off[1].Get("disabled", false), "gestures off: the picker is greyed")
 	; A tap has no mode: its row opens the picker at once.

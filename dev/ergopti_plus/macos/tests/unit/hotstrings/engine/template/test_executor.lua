@@ -34,6 +34,7 @@ helpers.describe("macOS template executor: operations (template-executor)", func
 		helpers.assert_true(outcome.finished.completed, "the sequence completed")
 		helpers.assert_eq(#fixture.batches, 1, "one transaction batch")
 		helpers.assert_eq(Fixture.describe_tokens(fixture.batches[1]), "text:Today is 2026-12-01.")
+		helpers.assert_eq(#fixture.notices, 0, "a success shows no notice")
 	end)
 
 	helpers.it("presses the chords of the worked example after the text (template-executor)", function()
@@ -143,6 +144,8 @@ helpers.describe("macOS template executor: gate, prefetch and refusals (template
 		helpers.assert_eq(outcome.result.reason, "secure_field")
 		helpers.assert_eq(asked, 0, "the clipboard was not read")
 		helpers.assert_eq(#fixture.batches, 0)
+		helpers.assert_eq(table.concat(fixture.notices, "\n"), "[hotstring_template.refusal.secure_field] ",
+			"the secure-field refusal is shown, as on Windows and Linux")
 	end)
 
 	helpers.it("refuses an empty clipboard and leaves one WARNING with the name only (template-executor)", function()
@@ -152,6 +155,18 @@ helpers.describe("macOS template executor: gate, prefetch and refusals (template
 		helpers.assert_eq(outcome.result.name, "clipboard")
 		helpers.assert_eq(#fixture.batches, 0)
 		helpers.assert_true(logged(fixture, "warn"):find("empty_value (clipboard)", 1, true) ~= nil)
+		-- Issue #113: the refusal was only logged on macOS, so an empty clipboard
+		-- looked like a hotstring that does nothing.
+		helpers.assert_eq(table.concat(fixture.notices, "\n"), "[hotstring_template.refusal.empty_value] clipboard",
+			"one translated notice names the empty variable")
+	end)
+
+	helpers.it("refuses with a notice when the prefetch timer cannot be armed (template-executor)", function()
+		local fixture = build()
+		fixture.timer.after = function() return nil, false end
+		local outcome = fixture.run("{url}")
+		helpers.assert_eq(outcome.result.reason, "cancelled", "a reason the locales translate")
+		helpers.assert_eq(table.concat(fixture.notices, "\n"), "[hotstring_template.refusal.cancelled] ")
 	end)
 
 	helpers.it("refuses while another family borrows the clipboard (template-executor)", function()

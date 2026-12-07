@@ -400,6 +400,10 @@ _MenuDispatchResolveOwner(Handle, Receipt) {
  */
 MenuDispatcher_Shutdown(RootMenu := unset) {
 		global _MenuDispatchOwnerHandles
+		; The WM_COMMAND hook goes first: an exit decided inside the open tray menu
+		; still receives the click that closed it while the variables are freed
+		; (MenuPopulation_Shutdown).
+		OnMessage(0x0111, _OnMenuCommandWmCommand, 0)
 		PreviousCritical := Critical("On")
 		try {
 				Root := IsSet(RootMenu) ? RootMenu : A_TrayMenu

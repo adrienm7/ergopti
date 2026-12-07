@@ -7,8 +7,9 @@
 --- library store over an in-memory file system: the first data names every
 --- page string, an edit the store refuses or the page may not ask for changes
 --- nothing, « Ajouter un bouton… » keeps a PNG under a fresh id, and a preset
---- exported with its image imports as a new preset. The macOS suite runs it on
---- Lua 5.4 and the Linux suite on LuaJIT.
+--- exported with its image imports as a new preset, and every list reaches the
+--- page as a JSON array once encoded as the drivers send it. The macOS suite
+--- runs it on Lua 5.4 and the Linux suite on LuaJIT.
 --- ==============================================================================
 
 local M = {}
@@ -55,7 +56,10 @@ local function world(shared)
 	w.library = library
 	w.host = Host.new({
 		library = library, os_name = "linux", separator = "/",
-		push = function(name, payload) pushes[#pushes + 1] = { name = name, payload = payload } end,
+		-- Encoded as the drivers do before the page reads it.
+		push = function(name, payload)
+			pushes[#pushes + 1] = { name = name, payload = payload, wire = Json.encode(payload) }
+		end,
 		translate = function(key) return "<" .. key .. ">" end,
 		capture_region = function(callback) callback(w.next_pick, w.next_pick and nil or "cancelled", w.next_scale) end,
 		convert_image = function(callback) callback(w.next_pick, w.next_pick and nil or "import_failed") end,
@@ -72,7 +76,31 @@ local function world(shared)
 		end
 		return nil
 	end
+	--- The last payload of a page function as the page decodes it (arrays tagged).
+	function w.wire(name)
+		for index = #pushes, 1, -1 do
+			if pushes[index].name == name then return assert(Json.decode_lossless(pushes[index].wire)) end
+		end
+		return nil
+	end
 	return w
+end
+
+--- Asserts that every list of a decoded presets document is a JSON array.
+local function assert_lists_are_arrays(helpers, doc, label)
+	helpers.assert_true(Json.is_array(doc.presets), label .. ": presets is an array")
+	for _, preset in ipairs(doc.presets) do
+		for _, field in ipairs({ "images", "texts" }) do
+			helpers.assert_true(Json.is_array(preset[field]), label .. ": " .. preset.id .. "." .. field .. " is an array")
+		end
+		for _, os_name in ipairs({ "macos", "windows", "linux" }) do
+			helpers.assert_true(Json.is_array(preset.allowed_apps[os_name]),
+				label .. ": " .. preset.id .. ".allowed_apps." .. os_name .. " is an array")
+		end
+		for _, text in ipairs(preset.texts) do
+			helpers.assert_true(Json.is_array(text.variants), label .. ": " .. text.id .. ".variants is an array")
+		end
+	end
 end
 
 --- Registers the contract.
@@ -103,6 +131,40 @@ function M.register(helpers, shared)
 			w.host.on_message({ action = "edit", op = "load", args = { {} } })
 			helpers.assert_eq(w.last("onDoc").reason, "invalid_request", "an op outside the edits is refused")
 			helpers.assert_eq(w.library.document().active, "vscode", "a refusal changes nothing")
+		end)
+
+		helpers.it("library window: every list reaches the page as a JSON array, empty ones included", function()
+			-- The macOS and Linux encoder wrote an empty Lua table as {}: the page's
+			-- redraw failed on the « simple » preset, so an added text never showed.
+			local w = world(shared)
+			w.host.on_message({ action = "ready" })
+			assert_lists_are_arrays(helpers, w.wire("initData").doc, "initData")
+			w.host.on_message({ action = "edit", op = "put_target", args = { "simple", "texts",
+				{ id = "text_1", variants = { "Allow" }, max_distance = 1, enabled = true } } })
+			helpers.assert_eq(w.last("onDoc").ok, true, "the text target is saved")
+			local doc = w.wire("onDoc").doc
+			assert_lists_are_arrays(helpers, doc, "onDoc")
+			helpers.assert_eq(doc.presets[1].texts[1].variants[1], "Allow", "the page sees the new text")
+			local saved = assert(Json.decode_lossless(w.files["/cfg/auto_click/presets.json"]))
+			assert_lists_are_arrays(helpers, saved, "presets.json")
+			w.host.on_message({ action = "export", preset = "simple" })
+			local file = assert(Json.decode_lossless(w.files["/out/simple.json"]))
+			assert_lists_are_arrays(helpers, { presets = Json.array({ file.preset }) }, "export")
+		end)
+
+		helpers.it("library window: a failing message is answered, never silent", function()
+			local w = world(shared)
+			w.host.on_message({ action = "nope" })
+			helpers.assert_eq(w.last("onFailure").reason, "invalid_request", "an unknown action is answered")
+			w.host.on_message({})
+			helpers.assert_eq(#w.pushes, 2, "a message without an action is answered too")
+			w.files["/tmp/a.png"] = PNG
+			w.next_pick = "/tmp/a.png"
+			w.host.on_message({ action = "add_image", preset = "missing", source = "capture" })
+			helpers.assert_eq(w.last("onImage").reason, "preset_unknown", "an unknown preset is refused")
+			w.library.document = function() error("synthetic store failure") end
+			w.host.on_message({ action = "ready" })
+			helpers.assert_eq(w.last("onFailure").reason, "host_error", "a host error reaches the page")
 		end)
 
 		helpers.it("library window: a drawn button is kept under a fresh id", function()

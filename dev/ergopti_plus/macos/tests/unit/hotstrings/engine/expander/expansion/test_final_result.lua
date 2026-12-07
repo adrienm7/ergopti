@@ -97,39 +97,17 @@ end
 --- @param max_arrows number hotstrings.cascade_max_arrows.
 --- @return string screen
 local function replay(rules, typed, max_arrows)
-	local state, expander, registry, view = fresh_engine(rules, max_arrows)
+	local _, expander, registry, view = fresh_engine(rules, max_arrows)
 	-- The corpus names its own end characters, whatever the local catalogue says.
 	local catalogue_terminator = registry.is_terminator
 	registry.is_terminator = function(char)
 		return char == " " or char == "\t" or char == "\n" or catalogue_terminator(char)
 	end
 
-	--- One keystroke in the order of the tap's run_trigger_checks (keymap/init.lua):
-	--- the end-character entries of the previous letter, then the immediate ones.
-	local function press(ch)
-		local previous = state.buffer:sub(-1)
-		state.buffer = state.buffer .. ch
-		if registry.is_terminator(ch) and previous ~= "" then
-			for _, m in ipairs(registry.mappings_for_tail(previous) or {}) do
-				if not m.auto then
-					local fired, reason = expander.try_terminator_expand(m, ch, 1, false)
-					if fired then return true end
-					if reason == "noop_final" then return false end
-				end
-			end
-		end
-		for _, m in ipairs(registry.mappings_for_tail(ch) or {}) do
-			if m.auto then
-				local fired, reason = expander.try_auto_expand(m, 1, false)
-				if fired then return true end
-				if reason == "noop_final" then return false end
-			end
-		end
-		return false
-	end
-
+	-- One keystroke through the arbitration the tap's run_trigger_checks runs
+	-- (Expander.expand_typed, reached through try_expand).
 	for ch in typed:gmatch(".") do
-		if press(ch) ~= true then view.screen = view.screen .. ch end
+		if expander.try_expand(ch, false) ~= true then view.screen = view.screen .. ch end
 	end
 	return view.screen
 end

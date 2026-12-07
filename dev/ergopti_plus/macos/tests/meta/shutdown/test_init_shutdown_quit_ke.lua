@@ -30,6 +30,11 @@ helpers.describe("init.lua shutdown uses exact Karabiner lease revocation", func
 		helpers.assert_true(initialized_at ~= nil and native_at ~= nil and coordinated_at ~= nil)
 		helpers.assert_true(initialized_at < native_at and native_at < coordinated_at,
 			"boot errors must retain native reload before the exact lease coordinator is initialized")
+		-- (menu-live-apply-2026-12-04) The language switch and the paths editor call
+		-- hs.reload directly: the wrapper itself shows « Rechargement… » first.
+		local notice_at = body:find('i18n.get("menu.reloading")', 1, true)
+		helpers.assert_true(notice_at ~= nil and native_at < notice_at and notice_at < coordinated_at,
+			"a coordinated reload announces itself before it is requested")
 	end)
 
 	helpers.it("routes only through the remap lease API and controller fallback", function()

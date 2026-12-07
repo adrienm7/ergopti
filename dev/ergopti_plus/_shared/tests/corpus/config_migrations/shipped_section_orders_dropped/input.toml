@@ -1,0 +1,15 @@
+# _shared/tests/corpus/config_migrations/shipped_section_orders_dropped/input.toml
+
+[_meta]
+schema_version = 25
+
+[hotstrings]
+cascade_max_arrows = 3
+
+[hotstrings.order_overrides]
+autocorrection = ["accents", "names", "-", "abbreviations"]
+french_autocorrection = ["names", "accents"]
+dynamichotstrings = ["rules"]
+
+[hotstrings.rolls]
+enabled = true

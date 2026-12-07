@@ -81,7 +81,7 @@ end
 local function old_build_file()
 	return "# kept comment\n" .. Codec.encode({
 		hotstrings = {
-			enabled = false, delays = {}, terminator_states = {}, order_overrides = {},
+			enabled = false, delays = {}, terminator_states = {},
 			groups = { autocorrection = false, magickey = false },
 			modules = { autocorrection = { accents = false } },
 			editor = { close_on_add = false, shortcut = {} },

@@ -3,35 +3,14 @@
 --- ==============================================================================
 --- MODULE: OCR Capture Module Tests (Linux)
 --- DESCRIPTION:
---- Drives modules/ocr_capture.lua: the region shell runs in a real shell
---- against stub selectors (the drawn region reaches a private file that is
---- printed, a cancelled selection leaves no folder behind), and the action
---- with fake ports copies the recognised lines, keeps the clipboard when
---- nothing is read and refuses a second selection while one is open.
+--- Drives modules/ocr_capture.lua: the region selection hands the cascade a
+--- private folder (kept on a capture, removed on a cancel or a failure, whose
+--- reason reaches the caller), and the action with fake ports copies the
+--- recognised lines, keeps the clipboard when nothing is read and refuses a
+--- second selection while one is open.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-
---- Runs a script with stub tools first on PATH.
---- @return string stdout, string dir
-local function run_with_stubs(script, stubs)
-	local dir = os.tmpname()
-	os.remove(dir)
-	os.execute("mkdir '" .. dir .. "'")
-	for name, body in pairs(stubs) do
-		local fh = assert(io.open(dir .. "/" .. name, "w"))
-		fh:write("#!/bin/sh\n" .. body .. "\n")
-		fh:close()
-		os.execute("chmod +x '" .. dir .. "/" .. name .. "'")
-	end
-	local pipe = assert(io.popen("PATH='" .. dir .. ":/usr/bin:/bin' TMPDIR='" .. dir .. "' sh -c "
-		.. "'" .. script:gsub("'", "'\\''") .. "' </dev/null 2>/dev/null"))
-	local out = pipe:read("*a")
-	pipe:close()
-	return out, dir
-end
-
-local REGION = 'grim -g "$(slurp)" %s'
 
 local function fake_ports(answer)
 	local state = { notices = {}, clipboard = nil, removed = {} }
@@ -49,44 +28,68 @@ end
 helpers.describe("OCR capture module (Linux)", function()
 	local Capture = require("modules.ocr_capture")
 
-	helpers.it("ocr capture: the drawn region reaches a private file that is printed", function()
-		local out, dir = run_with_stubs(Capture.region_command(REGION), {
-			slurp = 'echo "10,10 50x20"',
-			grim = 'for last; do :; done; printf png > "$last"',
-		})
-		helpers.assert_true(out:match("/ergopti%-ocr%.[^/]+/capture%.png$") ~= nil, "the capture path: " .. out)
-		helpers.assert_eq(io.open(out, "rb") ~= nil, true, "the capture is kept for the OCR")
-		os.execute("rm -rf '" .. dir .. "'")
+	--- Region ports whose cascade answers at once.
+	local function region_ports(answer)
+		return function(destination)
+			return {
+				wayland = true, destination = destination,
+				run = function(_, file, callback)
+					if answer.ok then
+						local handle = assert(io.open(file, "wb")); handle:write("png"); handle:close()
+					end
+					callback(answer)
+				end,
+				log = function() end,
+			}
+		end
+	end
+
+	local function folder_of(path) return path:match("^(.*)/[^/]+$") end
+
+	helpers.it("ocr capture: the drawn region reaches a private file", function()
+		local path
+		Capture.select_region(function(p) path = p end, region_ports({ ok = true, code = 0 }))
+		helpers.assert_true(path ~= nil and path:match("/ergopti%-ocr%.[^/]+/capture%.png$") ~= nil, tostring(path))
+		helpers.assert_eq(io.open(path, "rb") ~= nil, true, "the capture is kept for the OCR")
+		Capture.remove_capture(path)
+		helpers.assert_nil(require("luv").fs_stat(folder_of(path)), "the private folder leaves with the capture")
 	end)
 
-	helpers.it("ocr capture: a cancelled selection prints nothing and leaves no folder", function()
-		local out, dir = run_with_stubs(Capture.region_command(REGION), { slurp = "exit 1", grim = "exit 1" })
-		helpers.assert_eq(out, "", "nothing is printed")
-		local pipe = assert(io.popen("find '" .. dir .. "' -name 'ergopti-ocr.*' -print"))
-		helpers.assert_eq(pipe:read("*a"), "", "the private folder is removed")
-		pipe:close()
-		os.execute("rm -rf '" .. dir .. "'")
+	helpers.it("ocr capture: a cancel or a missing tool leaves no folder, and the reason reaches the caller", function()
+		for _, case in ipairs({ { answer = { ok = false, code = 3 }, reason = "cancelled" },
+			{ answer = { ok = false, code = 127 }, reason = "capture_tool_missing" } }) do
+			local destination
+			local make = region_ports(case.answer)
+			local path, reason
+			Capture.select_region(function(p, r) path, reason = p, r end, function(file)
+				destination = file
+				return make(file)
+			end)
+			helpers.assert_nil(path)
+			helpers.assert_eq(reason, case.reason)
+			helpers.assert_nil(require("luv").fs_stat(folder_of(destination)), "the folder is removed")
+		end
 	end)
 
 	helpers.it("ocr capture: the recognised lines reach the clipboard with a notice", function()
 		local state = fake_ports({ words = { { text = "Bonjour", line = "1" }, { text = "le", line = "2" },
 			{ text = "monde", line = "2" } } })
 		Capture._set_ports(state.ports)
-		helpers.assert_eq(Capture.run(REGION), true, "the action starts")
-		helpers.assert_eq(Capture.run(REGION), false, "a second selection is refused while one is open")
+		helpers.assert_eq(Capture.run(), true, "the action starts")
+		helpers.assert_eq(Capture.run(), false, "a second selection is refused while one is open")
 		state.select("/tmp/ergopti-ocr.x/capture.png")
 		helpers.assert_eq(state.clipboard, "Bonjour\nle monde", "the line break is kept")
 		helpers.assert_eq(state.notices[1], "ocr_capture.copied", "the copy is announced")
 		helpers.assert_eq(state.lines, 2, "with its line count")
 		helpers.assert_eq(state.removed[1], "/tmp/ergopti-ocr.x/capture.png", "the capture is removed")
-		helpers.assert_eq(Capture.run(REGION), true, "the next capture is admitted once this one ended")
+		helpers.assert_eq(Capture.run(), true, "the next capture is admitted once this one ended")
 		Capture._set_ports(nil)
 	end)
 
 	helpers.it("ocr capture: nothing recognised keeps the clipboard and says so", function()
 		local state = fake_ports({ words = {} })
 		Capture._set_ports(state.ports)
-		Capture.run(REGION)
+		Capture.run()
 		state.select("/tmp/ergopti-ocr.x/capture.png")
 		helpers.assert_nil(state.clipboard, "the clipboard is untouched")
 		helpers.assert_eq(state.notices[1], "ocr_capture.nothing_recognised", "the user is told")
@@ -96,7 +99,7 @@ helpers.describe("OCR capture module (Linux)", function()
 	helpers.it("ocr capture: Escape shows nothing", function()
 		local state = fake_ports({ words = {} })
 		Capture._set_ports(state.ports)
-		Capture.run(REGION)
+		Capture.run()
 		state.select(nil, "cancelled")
 		helpers.assert_eq(#state.notices, 0, "a cancelled selection is quiet")
 		Capture._set_ports(nil)

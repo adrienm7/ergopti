@@ -188,12 +188,14 @@ _RemoteBuildContext_PrefixTail() {
 Test("_LLMRemote_BuildRequestContext: PREFIX/TAIL profiles format user turn", _RemoteBuildContext_PrefixTail)
 
 
+; The text used to be substituted into the system turn, in the middle of the
+; instructions, which a provider's prompt cache then prefilled again after it.
 _RemoteBuildContext_ContextSubstitution() {
 	req := _LLMRemote_BuildRequestContext("Complete: {context}", "hello world", "world")
-	AssertContains(req["system"], "hello world")
-	AssertEqual("", req["user"])
+	AssertEqual("Complete: ", req["system"], "the instructions keep an empty {context}")
+	AssertEqual("hello world", req["user"], "the typed text is the user turn, last in the prompt")
 }
-Test("_LLMRemote_BuildRequestContext: {context} substitution moves text into system", _RemoteBuildContext_ContextSubstitution)
+Test("_LLMRemote_BuildRequestContext: the typed text is the user turn, last in the prompt", _RemoteBuildContext_ContextSubstitution)
 
 
 _RemoteIsReady_AnthropicAuthHeader() {

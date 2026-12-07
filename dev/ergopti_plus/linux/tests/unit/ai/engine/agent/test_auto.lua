@@ -442,10 +442,11 @@ end)
 -- variant at a time
 local WITH_PREDICTION = { ["llm.trigger.debounce_ms"] = 500, ["llm.profiles.num_predictions"] = 1 }
 
---- Types the sentence and lets the automatic prediction answer.
+--- Types the sentence and lets the automatic prediction answer. The sentence
+--- ends with a space: the automatic prediction asks at a word boundary only.
 --- @param world table
 local function type_with_prediction(world)
-	world.type(SENTENCE)
+	world.type(SENTENCE .. " ")
 	world.scheduler.test.advance(0.5)
 	helpers.assert_eq(#world.posts, 1, "the prediction is sent first")
 	world.respond(1, " et on en parle")
@@ -474,7 +475,7 @@ helpers.describe("AI agent automatic mode: beside the automatic prediction", fun
 
 	helpers.it("waits for the prediction's request on the same backend instead of cancelling it", function()
 		Scenario.run({ stored = auto(WITH_PREDICTION) }, function(world)
-			world.type(SENTENCE)
+			world.type(SENTENCE .. " ")
 			world.scheduler.test.advance(1.5)
 			helpers.assert_eq(#world.posts, 1, "the prediction is still in flight: no triage yet")
 			helpers.assert_eq(world.cancels or 0, 0, "and nothing was cancelled")

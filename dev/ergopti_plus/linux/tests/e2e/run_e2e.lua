@@ -612,15 +612,15 @@ local DYNAMIC_SCENARIOS = {
 }
 
 -- Items 104, 105: each common autocorrection section fires alone. With only
--- one section on, its trigger expands and the other two sections' triggers
+-- one section on, its trigger expands and the other sections' triggers
 -- stay as typed (_shared/tests/corpus/hotstrings/common_autocorrection_entries.json).
 local AUTOCORRECT_SCENARIOS = {
-	{ name = "the names section alone expands a name", autocorrect = "names",
-		keys = " chatgpt adn adaboost ", screen = " ChatGPT adn adaboost " },
-	{ name = "the abbreviations section alone expands an abbreviation", autocorrect = "abbreviations",
-		keys = " chatgpt adn adaboost ", screen = " chatgpt ADN adaboost " },
-	{ name = "the technical terms section alone expands a technical term", autocorrect = "technical_terms",
-		keys = " chatgpt adn adaboost ", screen = " chatgpt adn AdaBoost " },
+	{ name = "the consumer brands section alone expands a brand", autocorrect = "brands_consumer",
+		keys = " chatgpt api adaboost ", screen = " ChatGPT api adaboost " },
+	{ name = "the technical acronyms section alone expands an acronym", autocorrect = "acronyms_tech",
+		keys = " chatgpt api adaboost ", screen = " chatgpt API adaboost " },
+	{ name = "the data science section alone expands a data-science term", autocorrect = "data_science",
+		keys = " chatgpt api adaboost ", screen = " chatgpt api AdaBoost " },
 }
 
 -- Each scenario runs in its own daemon child, started through the shell that

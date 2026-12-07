@@ -136,6 +136,29 @@ local function parse_string_array(s)
 	return result
 end
 
+--- Parses an inline array of double-quoted strings inside an entry's table.
+--- An entry's `conflicts = ["de", "en"]` is the one array member; the bare-value
+--- branch would cut it at its first comma and misread every later member.
+--- @param s string The entry line.
+--- @param i number Index of the opening bracket.
+--- @return table|nil list The strings, nil for a malformed array.
+--- @return number next The index after the closing bracket.
+local function parse_entry_string_array(s, i)
+	local list = {}
+	i = skip_ws(s, i + 1)
+	while i <= #s do
+		local c = s:sub(i, i)
+		if c == "]" then return list, i + 1 end
+		if c ~= "\"" then return nil, i end
+		local val, ni = parse_dq_string(s, i)
+		if val == nil then return nil, i end
+		list[#list + 1] = val
+		i = skip_ws(s, ni)
+		if s:sub(i, i) == "," then i = skip_ws(s, i + 1) end
+	end
+	return nil, i
+end
+
 
 
 
@@ -222,6 +245,11 @@ local function parse_entry(line, hotstring)
 			if val == nil then return PARSE_ERROR end
 			result[key] = val
 			i = ni
+		elseif line:sub(i, i) == "[" then
+			local list, ni = parse_entry_string_array(line, i)
+			if list == nil then return PARSE_ERROR end
+			result[key] = list
+			i = ni
 		elseif line:sub(i, i + 3) == "true" then
 			result[key] = true
 			i = i + 4
@@ -267,6 +295,9 @@ local function parse_entry(line, hotstring)
 		-- the entry has no `priority` key, so the loader falls back to the
 		-- section/file/source default via resolve_priority.
 		priority          = type(result.priority) == "number" and result.priority or nil,
+		-- Languages in which a word fires this entry (tools/build/tag-hotstring-conflicts.cjs),
+		-- carried as written; the loaders check the codes (hotstrings/engine/catalogue/language_conflicts.lua).
+		conflicts         = type(result.conflicts) == "table" and result.conflicts or nil,
 	}
 end
 

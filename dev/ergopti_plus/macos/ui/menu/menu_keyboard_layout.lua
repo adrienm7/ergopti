@@ -968,12 +968,72 @@ function M.build(ctx)
 			local own, overridden = GameKeys.choice_for(settings, "macos", app)
 			local mode = require("modules.keymap.layout_emulation").status().active and GameKeys.MODE_EMULATION
 				or GameKeys.MODE_INSTALLED
+			local GameChat = require("layouts.engine.emulation.game_chat")
+			local GameChatMode = require("hotstrings.engine.expander.game_chat_mode")
+			local app_name = front and require("platform.focus.window_info").frontmost_application_name() or nil
+			local chat = Preferences.game_chat(state)
+			-- A game listed or unlisted: game chat mode reads it at once, and the
+			-- Karabiner tap-holds skip the new list from the next deploy.
+			local function games_changed(committed)
+				emulation_changed(committed)
+				if not committed then return end
+				GameChatMode.reload_if_started()
+				local karabiner = ctx and ctx.karabiner
+				if type(karabiner) == "table" and type(karabiner.regenerate) == "function" then
+					local called, accepted = pcall(karabiner.regenerate, function(ok, reason)
+						if ok ~= true then Logger.warn(LOG, "The tap-holds of the games are not redeployed yet: %s.", tostring(reason)) end
+					end)
+					if not called then Logger.error(LOG, "The tap-holds of the games could not be redeployed: %s.", tostring(accepted)) end
+				end
+			end
+			-- « Touches du chat : … »: typed in a prompt, checked, saved, applied at once.
+			local function edit_chat_keys()
+				local dialog = require("core.ui.engine.dialog_util")
+				local title = i18n.get("menu.layout.game_chat_keys")
+				local prompt = i18n.get("menu.layout.game_chat_prompt")
+					:gsub("{1}", function() return app_name or app end)
+					:gsub("{2}", function() return GameChat.format(chat.default_keys) end)
+				local own_keys, own = GameChat.keys_for(chat, "macos", app)
+				local initial = own and GameChat.format(own_keys) or ""
+				while true do
+					local prompted, button, text = pcall(dialog.text_prompt, title, prompt, initial,
+						i18n.get("button.ok"), i18n.get("button.cancel"))
+					if not prompted then
+						Logger.error(LOG, "The chat-key prompt failed: %s.", tostring(button))
+						return
+					end
+					if button ~= i18n.get("button.ok") or type(text) ~= "string" then return end
+					local codes, bad = nil, nil
+					if text:match("^%s*$") == nil then codes, bad = GameChat.parse(text) end
+					if codes ~= nil or text:match("^%s*$") ~= nil then
+						local committed = Preferences.set_game_chat_keys(state, save_prefs, app, codes)
+						if committed then
+							Logger.info(LOG, "Chat keys of %s: %s.", tostring(app), codes and GameChat.format(codes) or "default")
+							GameChatMode.reload_if_started()
+						else
+							pcall(notifications.notify, i18n.get("menu.layout.emulation_not_saved"), nil, "error")
+						end
+						schedule_menu_refresh(update_menu)
+						return
+					end
+					initial = text
+					dialog.block_alert(title, (i18n.get("menu.layout.game_chat_invalid"):gsub("{1}", function() return bad end)),
+						i18n.get("button.retry"))
+				end
+			end
+			local KeyNames = require("platform.input.keycodes.key_names")
 			return EmulationRows.game_keys_rows({
-				t = i18n.get, settings = settings, app = app, app_name = front and require("platform.focus.window_info").frontmost_application_name() or nil,
+				t = i18n.get, settings = settings, app = app, app_name = app_name,
 				app_choice = overridden and own or nil,
 				route = function(choice, game) return GameKeys.route("macos", mode, choice, { game = game }) end,
 				choose = function(choice) emulation_changed(Preferences.set_game_keys(state, save_prefs, nil, choice)) end,
-				choose_app = function(choice) emulation_changed(Preferences.set_game_keys(state, save_prefs, app, choice)) end,
+				choose_app = function(choice) games_changed(Preferences.set_game_keys(state, save_prefs, app, choice)) end,
+				chat = {
+					keys = (GameChat.keys_for(chat, "macos", app)),
+					edit = edit_chat_keys,
+					resync_label = KeyNames.label("right_option", "macos", i18n.get) .. " + " .. GameChat.label(chat.resync_key),
+					reason_key = GameChatMode.qwerty_missing() and "platform_reason.game_chat_no_qwerty_layout" or nil,
+				},
 			})
 		end,
 		["active_layouts"]   = function() return active_rows end,

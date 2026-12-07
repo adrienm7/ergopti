@@ -57,6 +57,7 @@
 	"llm_trigger_debounce_control": "platform_reason.menu_control_rows_are_laid_out_per_driver",
 	"llm_display_inline_control": "platform_reason.menu_control_rows_are_laid_out_per_driver",
 	"llm_install_warning_frame": "platform_reason.menu_container_rows_are_built_per_driver",
+	"game_chat_app_keys_controls": "platform_reason.menu_container_rows_are_built_per_driver",
 	"llm_native_parent": "platform_reason.menu_container_rows_are_built_per_driver",
 	"llm_native_parent_linux": "platform_reason.menu_container_rows_are_built_per_driver",
 	"agent_native_parent": "platform_reason.menu_container_rows_are_built_per_driver",

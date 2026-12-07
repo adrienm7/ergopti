@@ -123,6 +123,7 @@ function setData(next) {
 
 	renderGroupSelector();
 	render();
+	renderDisabledEntries();
 }
 
 // The cards are built from the host's data, and on Windows the locale strings
@@ -230,6 +231,39 @@ function render() {
 		}
 
 		main.appendChild(node);
+	}
+}
+
+/**
+ * « Mots jamais corrigés »: the host's `disabled_entries` ({ title, none,
+ * entries: [{ key, label }] }, localized by the host), each entry with
+ * the button that turns it back on. The tray menu holds the same list.
+ */
+function renderDisabledEntries() {
+	const view = state.disabled_entries;
+	if (!view || typeof view.entries !== 'object' || view.entries === null) {
+		throw new Error('The host state lacks disabled_entries');
+	}
+	// A Lua host encodes an empty list as {}: both shapes read as one list.
+	const entries = Object.values(view.entries);
+	document.getElementById('disabled-entries-title').textContent = view.title;
+	const list = document.getElementById('disabled-entries-list');
+	list.innerHTML = '';
+	if (entries.length === 0) {
+		const none = document.createElement('li');
+		none.className = 'hint';
+		none.textContent = view.none;
+		list.appendChild(none);
+		return;
+	}
+	for (const entry of entries) {
+		const item = document.createElement('li');
+		const button = document.createElement('button');
+		button.className = 'btn';
+		button.textContent = entry.label;
+		button.addEventListener('click', () => send({ action: 'enable_entry', key: entry.key }));
+		item.appendChild(button);
+		list.appendChild(item);
 	}
 }
 

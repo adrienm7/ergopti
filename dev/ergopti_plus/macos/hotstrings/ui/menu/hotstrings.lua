@@ -8,13 +8,10 @@
 
 local M = {}
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
-local SectionOrder = require("hotstrings.engine.section_order")
-local TableUtil = require("core.text.engine.table_util")
 local Logger        = require("core.logger.engine.logger")
 local DeferredWork  = require("core.timing.engine.deferred_work")
 local ShellRunner   = require("core.process.adapters.shell_runner")
 local dialog        = require("core.ui.engine.dialog_util")
-local notifications = require("core.ui.engine.notifications")
 local i18n          = require("core.i18n.engine.i18n")
 local Labels        = require("menu.engine.labels")
 local Extensions    = require("hotstrings.engine.extensions")
@@ -75,7 +72,6 @@ M.DEFAULT_STATE = {
 	-- Editor & UI preferences — owned by this menu module.
 	custom_close_on_add           = false,
 	custom_default_section        = nil,
-	sections_order_overrides      = {},
 	terminator_states             = {},
 	terminator_consume            = {},
 	custom_terminators            = {},
@@ -210,8 +206,9 @@ end
 
 --- Force every section of a SET of groups on or off — one language pack's
 --- « tout activer » / « tout désactiver ». One batch, so the whole language
---- commits or rolls back together; enabling lifts each group gate as the
---- per-category action does.
+--- commits or rolls back together; each group gate follows the switch, in
+--- both directions, as the per-category action and the shared scope planner
+--- (bulk_scope_vectors « enable-language ») do.
 --- @param ctx table Context.
 --- @param group_names table Array of group names.
 --- @param enable boolean
@@ -227,16 +224,14 @@ local function setGroupListSectionsFn(ctx, group_names, enable)
 			changes[#changes + 1] = {
 				name = name,
 				sections = section_names_for(km, name, bound[name]),
-				enable_group = enable,
+				group_enabled = enable,
 			}
 		end
 		KeymapLifecycle.commit_mutation(ctx, "set language hotstring sections", function()
 			if not km or type(km.set_groups_sections_enabled) ~= "function" then return false end
 			return km.set_groups_sections_enabled(changes, enable)
 		end, function()
-			if enable then
-				for _, change in ipairs(changes) do ctx.state.hotstrings[change.name] = true end
-			end
+			for _, change in ipairs(changes) do ctx.state.hotstrings[change.name] = enable end
 			if ctx.save_prefs() ~= true then return false end
 			ctx.updateMenu()
 		end)
@@ -478,19 +473,14 @@ function M.build_groups(ctx, only, counts)
 		}
 
 		if has_secs then
-			local saved_orders = ctx.state.sections_order_overrides
-			local override = type(saved_orders) == "table" and saved_orders[name] or nil
-			local discovered, by_name, order_labels = {}, {}, {}
-			for _, section in ipairs(sections) do
-				if type(section) == "table" then
-					discovered[#discovered + 1] = section.name
-					by_name[section.name] = section
-				end
-			end
-			local order = assert(SectionOrder.resolve(discovered, override), "hotstring section order is invalid")
+			-- Sections keep the order their catalogue file declares; a trailing
+			-- boundary would only draw an empty separator above the commands.
 			local ordered_secs = {}
-			for _, section_name in ipairs(order) do
-				ordered_secs[#ordered_secs + 1] = section_name == "-" and { name = "-" } or by_name[section_name]
+			for _, section in ipairs(sections) do
+				if type(section) == "table" then ordered_secs[#ordered_secs + 1] = section end
+			end
+			while ordered_secs[#ordered_secs] and ordered_secs[#ordered_secs].name == "-" do
+				ordered_secs[#ordered_secs] = nil
 			end
 
 			local sec_menu = {}
@@ -538,36 +528,10 @@ function M.build_groups(ctx, only, counts)
 							action       = enabled and toggleSectionFn(ctx, name, sec.name, lbl) or nil,
 							disabled = not enabled or nil,
 						}
-						order_labels[sec.name] = sec_menu[#sec_menu].label
 						prev_was_sep = false
 					end
 				end
 			end
-			local order_rows = SectionOrder.menu(ManifestMenu.template_rows, order, order_labels, function(candidate)
-				if ctx.state.sections_order_overrides ~= saved_orders then return false end
-				local next_orders = TableUtil.shallow_copy(saved_orders or {})
-				-- A reset is an empty order, not an absent one: Preferences.save
-				-- keeps every stored order its state does not name (another
-				-- build's categories), and deletes a stored order only when the
-				-- state empties it. An absent key left the old order in
-				-- config.toml, so it came back at the next start.
-				next_orders[name] = candidate or {}
-				ctx.state.sections_order_overrides = next_orders
-				local called, committed = pcall(ctx.save_prefs)
-				if not called or committed ~= true then
-					ctx.state.sections_order_overrides = saved_orders
-					Logger.error(LOG, "Hotstring section order was not persisted.")
-					require("settings.engine.publication.save_failure").present(i18n.get, function(message)
-						notifications.notify(i18n.get("common.error_title"), message, "error")
-					end)
-					return false
-				end
-				ctx.updateMenu()
-				return true
-			end, function()
-				return ctx.state.sections_order_overrides == saved_orders
-			end)
-			for _, row in ipairs(order_rows) do sec_menu[#sec_menu + 1] = row end
 			if name == "dynamichotstrings" then
 				local programmable = ProgrammableMenuPolicy.build_entry_rows(ManifestMenu,
 					function() return ProgrammableHotstrings.build(ctx) end)

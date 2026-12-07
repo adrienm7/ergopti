@@ -286,7 +286,7 @@ helpers.describe("prediction_engine — numeric settings survive a string from c
 
 		-- start_inactivity_timer opens with `inactivity_debounce_sec < 0`, which
 		-- throws on a string. This runs on the per-keystroke path.
-		local ok, err = pcall(function() PE.start_timer() end)
+		local ok, err = pcall(function() PE.start_timer_word_end() end)
 		PE.stop_timer()
 		PE.set_llm_enabled(false)
 

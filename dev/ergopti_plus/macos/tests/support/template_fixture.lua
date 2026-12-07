@@ -126,7 +126,7 @@ end
 --- @param helpers table The test helpers.
 --- @param options table|nil { desktop = overrides, secure = boolean, fence = number, counters = { name = n },
 ---   counter_write = function|nil, emit_fails = boolean }
---- @return table fixture { executor, engine, timer, batches, desktop, lines, files, keys, compile, run }
+--- @return table fixture { executor, engine, timer, batches, desktop, lines, notices, files, keys, compile, run }
 function M.build(helpers, options)
 	options = options or {}
 	local logger, lines = M.recording_logger()
@@ -169,8 +169,10 @@ function M.build(helpers, options)
 		decode = codec.decode,
 	})
 	local emit_calls = 0
+	local notices = {}
 	local fixture = {
 		engine = engine, timer = timer, batches = batches, desktop = desktop, lines = lines, files = files, keys = keys,
+		notices = notices,
 		counters = counters, Executor = Executor, Providers = Providers,
 	}
 	fixture.executor = Executor.new({
@@ -192,6 +194,8 @@ function M.build(helpers, options)
 		random = function(low) return low end,
 		secure_field = function() return options.secure end,
 		deadline_sec = 1.5,
+		translate = function(key) return "[" .. key .. "] %1" end,
+		notice = function(text) notices[#notices + 1] = text end,
 	})
 
 	--- Compiles an output for macOS.

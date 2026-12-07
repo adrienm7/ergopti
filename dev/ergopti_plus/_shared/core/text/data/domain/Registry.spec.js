@@ -20,7 +20,9 @@
  *    reloading files on every toggle.
  * 3. Longest-first ordering: when multiple triggers share the same tail char,
  *    they are sorted by trigger length descending so the first match is the
- *    longest possible match. Ties are broken by `group_order` then `seq`.
+ *    longest possible match. Ties are broken by `group_order` then `seq`. The
+ *    drivers rank collision priority BEFORE length (maintainer decision
+ *    2026-12-04); this model carries none, so every mapping ties on it.
  * ==============================================================================
  */
 

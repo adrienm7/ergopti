@@ -3,7 +3,7 @@
 	"vectors": [
 		{
 			"id": "accents_and_typographic_apostrophe",
-			"sections": ["french_magickey.text_expansion"],
+			"sections": ["french_magickey.abbreviations_everyday"],
 			"text": "C’était très cool, c’est vrai.",
 			"typed": "Ct★ t★ cool, c★ vrai.",
 			"undos": [],
@@ -12,7 +12,7 @@
 		},
 		{
 			"id": "straight_apostrophe_typed_as_written_is_undone",
-			"sections": ["french_autocorrection.typographic_apostrophe"],
+			"sections": ["french_autocorrection.elision"],
 			"text": "C'était l'été.",
 			"typed": "C'était l'été.",
 			"undos": [1, 9],
@@ -21,7 +21,7 @@
 		},
 		{
 			"id": "capitals_title_and_upper",
-			"sections": ["french_magickey.text_expansion"],
+			"sections": ["french_magickey.abbreviations_everyday"],
 			"text": "Mais MAIS mais C’ÉTAIT",
 			"typed": "M★ MAIS m★ CT★",
 			"undos": [],
@@ -30,16 +30,16 @@
 		},
 		{
 			"id": "end_character_kept_or_magic_key_typed",
-			"sections": ["french_magickey.text_expansion_auto"],
-			"text": "Il y’a, y’a. Y’a-t-il ?",
-			"typed": "Il ya, ya. Y’a-t-il ?",
+			"sections": ["french_autocorrection.inversion_hyphen"],
+			"text": "Où es-tu, es-tu. Es-tu-là ?",
+			"typed": "Où estu, estu. Es-tu-là ?",
 			"undos": [],
 			"saved": 2,
-			"used": { "ya": 2 }
+			"used": { "estu": 2 }
 		},
 		{
 			"id": "word_boundary_inside_a_word",
-			"sections": ["french_magickey.text_expansion"],
+			"sections": ["french_magickey.abbreviations_everyday"],
 			"text": "mais désormais",
 			"typed": "m★ désormais",
 			"undos": [],
@@ -57,7 +57,7 @@
 		},
 		{
 			"id": "disabled_section_never_used",
-			"sections": ["french_magickey.text_expansion"],
+			"sections": ["french_magickey.abbreviations_everyday"],
 			"text": "quelque chose qui manque",
 			"typed": "qqch★ qui manque",
 			"undos": [],
@@ -79,7 +79,7 @@
 		},
 		{
 			"id": "folded_case_typed_as_written_fires_harmlessly",
-			"sections": ["autocorrection.abbreviations"],
+			"sections": ["autocorrection.acronyms_tech", "french_autocorrection.acronyms"],
 			"text": "l’ADN et l’API.",
 			"typed": "l’ADN et l’API.",
 			"undos": [],
@@ -195,7 +195,7 @@
 		},
 		{
 			"id": "priority_personal_tier_beats_bundled",
-			"sections": ["french_magickey.text_expansion"],
+			"sections": ["french_magickey.abbreviations_everyday"],
 			"personal": [
 				{ "trigger": "m★", "output": "MON", "auto_expand": true, "is_case_sensitive_strict": true }
 			],

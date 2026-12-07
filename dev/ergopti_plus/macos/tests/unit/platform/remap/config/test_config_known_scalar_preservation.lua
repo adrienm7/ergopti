@@ -238,7 +238,7 @@ helpers.describe("obsolete nonstring combination save preservation", function()
 			-- shared tap_hold.toml spells a neutral binding by its absence.
 			helpers.assert_eq(f.decode(f.read()), { karabiner = { integration_enabled = false },
 				tap_holds = { enabled = false, timeout_ms = 200, sticky_timeout_ms = 2000,
-					lone_modifier_tap_max_ms = 1000 },
+					lone_modifier_tap_max_ms = 500 },
 				-- config.toml is written row by row: the reset replaces the leaves macOS
 				-- owns (the obsolete esc_tab goes) and leaves the pair no driver has.
 				mod_combos = { simultaneous_threshold_ms = 100, symmetric = false,

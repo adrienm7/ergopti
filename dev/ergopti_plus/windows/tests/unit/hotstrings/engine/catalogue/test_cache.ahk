@@ -98,7 +98,7 @@ TestHsCache_BuildExtractsKnownEntry() {
 		Source := _SharedDir . "\hotstrings\data\catalogue\magickey.toml"
 		AssertEqual(_HsCacheSectionEntries(Source, "text_expansion_symbols"), SymbolRows.Length,
 			"every symbol expansion must reach the cache")
-		Expected := ["*?C", " -> ★", " ➜ ", false, false, true, ""]
+		Expected := ["*?C", " -> ★", " ➜ ", false, false, true, "", ""]
 		Assert(_HsCacheRowsEqual(SymbolRows[1], Expected),
 			"the first symbol retains its flags, literal case and absent priority override")
 		Assert(SymbolRows[1][2] == " -> ★" && SymbolRows[1][3] == " ➜ ",
@@ -173,7 +173,7 @@ TestHsCache_EscapeUnescapeHandlesSpecials() {
 }
 
 TestHsCache_PriorityDomainRejectsCorruptRow() {
-	Corrupt := "# source-order-v1`nrolls`tassign`t*?`ta`tb`t0`t0`t0`t101`n"
+	Corrupt := "# source-order-v2`nrolls`tassign`t*?`ta`tb`t0`t0`t0`t101`t`n"
 	AssertThrows(() => _HotstringsCacheReadTsv(Corrupt),
 		"cache priority above 100 must invalidate the cache instead of reaching registration")
 }
@@ -538,16 +538,16 @@ _HsCacheReadTsvPacket(Packet) {
 }
 
 _HsCacheSourceOrderHeaderRefusals() {
-	Row := "autocorrection`tcaps`t`tfirstx`tFirst`t0`t0`t1`t`n"
-	for Prefix in ["", "# source-order-v0`n", "# source-order-v1", "# source-order-v1`r`n",
-		"# SOURCE-ORDER-V1`n", "# Source-Order-v1`n"]
+	Row := "autocorrection`tcaps`t`tfirstx`tFirst`t0`t0`t1`t`t`n"
+	for Prefix in ["", "# source-order-v0`n", "# source-order-v1`n", "# source-order-v2", "# source-order-v2`r`n",
+		"# SOURCE-ORDER-V2`n", "# Source-Order-v2`n"]
 		AssertThrows(_HsCacheReadTsvPacket.Bind(Prefix . Row),
 			"missing, wrong or truncated header cannot admit an unqualified grouped cache")
-	AssertThrows(() => _HotstringsCacheReadTsv("# source-order-v1`n" . Row . "truncated`trow`n"),
+	AssertThrows(() => _HotstringsCacheReadTsv("# source-order-v2`n" . Row . "truncated`trow`n"),
 		"a malformed tail invalidates the whole cache instead of returning an admitted prefix")
-	AssertThrows(() => _HotstringsCacheReadTsv("# source-order-v1`n" . Row . "# source-order-v1`n"),
+	AssertThrows(() => _HotstringsCacheReadTsv("# source-order-v2`n" . Row . "# source-order-v2`n"),
 		"a second header cannot hide a concatenated or partial cache")
-	Accepted := _HotstringsCacheReadTsv("# source-order-v1`n" . Row)
+	Accepted := _HotstringsCacheReadTsv("# source-order-v2`n" . Row)
 	AssertEqual(1, Accepted.SourceOrder.Length)
 	AssertEqual("firstx", Accepted.SourceOrder[1][2][2])
 }
@@ -559,7 +559,17 @@ Test("common autocorrection: ordered consumer preserves actual bound caps owner 
 Test("common autocorrection: missing bound caps owner cannot use bundled cached rows (source-ordered-autocorrection)",
 	_HsCacheSourceOrderNative.Bind(true, true, "missing"))
 
-; The reviewed editorial map, independently authored before the source split.
+; The reviewed section ids of the common file, in their menu order.
+_HsCacheCommonSections() {
+	Classification := JsonParse(FileRead(_HsCacheTestSharedDir()
+		. "\hotstrings\data\autocorrection\common_autocorrection_sections.json", "UTF-8"))
+	Sections := []
+	for Section in Classification["sections"]
+		Sections.Push(Section["id"])
+	return Sections
+}
+
+; The reviewed assignment of the captured rules kept neutral (2026-12-04).
 _HsCacheCommonAssignment() {
 	Classification := JsonParse(FileRead(_HsCacheTestSharedDir()
 		. "\hotstrings\data\autocorrection\common_autocorrection_sections.json", "UTF-8"))
@@ -589,50 +599,61 @@ _HsCacheCommonSplitNative(Selection, ThroughTsv := false, ThroughRegistrar := fa
 			_HotstringsCacheWriteTsv(Tsv, _HS_CACHE_ROWS)
 			_HS_CACHE_ROWS := _HotstringsCacheReadTsv(FileRead(Tsv, "UTF-8"))
 		}
-		ExpectedCounts := Map("names", 34, "abbreviations", 95, "technical_terms", 11)
-		for Section, Count in ExpectedCounts
-			AssertEqual(Count, _HS_CACHE_ROWS["autocorrection." . Section].Length)
-		AssertFalse(_HS_CACHE_ROWS.Has("autocorrection.caps"), "the shipped source has three independent section identities")
+		ExpectedCounts := Map(), Total := 0
+		for Section in _HsCacheCommonSections() {
+			AssertTrue(_HS_CACHE_ROWS.Has("autocorrection." . Section), "every reviewed section is a cache identity")
+			ExpectedCounts[Section] := _HS_CACHE_ROWS["autocorrection." . Section].Length
+			Total += ExpectedCounts[Section]
+		}
+		AssertFalse(_HS_CACHE_ROWS.Has("autocorrection.caps"), "the shipped source has independent section identities")
 		_HS_CACHE_LOADED := true, _GENERATED_HOTSTRINGS := Map()
 		_HotstringsOverrides := Map(), HotstringGroupConfig := Map(), _HotstringBoundSources := Map()
 		HotstringsResolveBumpGen()
 		Sections := Map()
-		for Section in ["names", "abbreviations", "technical_terms"]
+		for Section in _HsCacheCommonSections()
 			Sections[Section] := Map("enabled", Selection == "all" || Selection == Section)
 		HSE_TestReset()
 		if ThroughRegistrar {
-			French := Map()
-			for Section in ["typographic_apostrophe", "errors", "ou", "multiple_punctuation_marks",
-				"suffixes_a_chaining", "minus", "minus_apostrophe", "names", "accents"]
-				French[Section] := Map("enabled", false)
-			Features := Map("hotstrings", Map("autocorrection", Sections, "french_autocorrection", French))
+			Languages := Map()
+			for Category in HotstringsLanguageCategoriesOfStem("autocorrection") {
+				Rows := Map()
+				for Section in HotstringsDeclaredSections(Category)
+					Rows[Section] := Map("enabled", false)
+				Languages[Category] := Rows
+			}
+			Hotstrings := Map("autocorrection", Sections)
+			for Category, Rows in Languages
+				Hotstrings[Category] := Rows
+			Features := Map("hotstrings", Hotstrings)
 			_HS_RegisterAutocorrection()
 		} else
 			LoadHotstringsCategory("autocorrection", Sections)
 		Selected := []
 		for Key, Specs in HSE_RegistryByGroup
 			for Spec in Specs {
-				if ThroughRegistrar && !RegExMatch(Key, "^autocorrection\.(names|abbreviations|technical_terms)$")
+				if ThroughRegistrar && !RegExMatch(Key, "^autocorrection\.")
 					continue
 				Selected.Push(Spec)
 			}
-		; The rules in insertion order, ranked 1..N without their no-break variants.
-		Observed := Map(), RegisteredCount := 0
-		for Spec in _HsCacheSortBySeq(_HsCacheWithoutSpaceVariants(Selected)) {
-			RegisteredCount += 1
-			Observed[RegisteredCount] := Spec
+		; The rules without their no-break variants nor the Title and UPPER
+		; registrations of a case-conformed rule, keyed by their written trigger.
+		Observed := Map()
+		for Spec in _HsCacheWithoutSpaceVariants(Selected) {
+			Written := StrLower(Spec.Trigger)
+			if !Observed.Has(Written) || Spec.Trigger == Written
+				Observed[Written] := Spec
 		}
-		AssertEqual(Selection == "all" ? 140 : ExpectedCounts[Selection], RegisteredCount)
-		Index := 0
+		RegisteredCount := Observed.Count
+		AssertEqual(Selection == "all" ? Total : ExpectedCounts[Selection], RegisteredCount)
 		for Row in Reference["entries"] {
+			if !Assignment.Has(Row["trigger"])
+				continue
 			Section := Assignment[Row["trigger"]]
 			if Selection != "all" && Selection != Section
 				continue
-			Index += 1
-			AssertTrue(Observed.Has(Index), "the registration owner assigns every historical subset sequence")
-			Actual := Observed[Index]
-			Assert(Actual.Trigger == Row["trigger"], "each selection keeps historical relative order")
-			Assert(Actual.Replacement == Row["output"], "the independent output remains unchanged")
+			AssertTrue(Observed.Has(Row["trigger"]), "the registration owner keeps every captured rule")
+			Actual := Observed[Row["trigger"]]
+			Assert(Actual.Replacement == Row["output"], "the captured output remains unchanged")
 			AssertEqual(Row["is_word"], Actual.IsWord)
 			AssertEqual(Row["auto_expand"], Actual.Auto)
 			AssertEqual(Row["final_result"], Actual.FinalResult)
@@ -645,9 +666,9 @@ _HsCacheCommonSplitNative(Selection, ThroughTsv := false, ThroughRegistrar := fa
 			AssertTrue(HSE_RegistryByGroup.Has("autocorrection." . Section), "the current section owns its native registrations")
 		}
 		for ExpansionCase in [
-			{ Section: "names", Trigger: "chatgpt", Output: "ChatGPT" },
-			{ Section: "abbreviations", Trigger: "api", Output: "API" },
-			{ Section: "technical_terms", Trigger: "adaboost", Output: "AdaBoost" }] {
+			{ Section: "brands_consumer", Trigger: "chatgpt", Output: "ChatGPT" },
+			{ Section: "acronyms_tech", Trigger: "api", Output: "API" },
+			{ Section: "data_science", Trigger: "adaboost", Output: "AdaBoost" }] {
 			HSE_Buffer := ExpansionCase.Trigger . " ", HSE_StartIsWordBoundary := true
 			Match := HSE_FindMatchAtEnd(" ")
 			if Selection == "all" || Selection == ExpansionCase.Section {
@@ -675,14 +696,14 @@ _HsCacheCommonSplitNative(Selection, ThroughTsv := false, ThroughRegistrar := fa
 		HotstringsResolveBumpGen()
 	}
 }
-for _hsSplit_Selection in ["all", "names", "abbreviations", "technical_terms"] {
+for _hsSplit_Selection in ["all", "brands_consumer", "acronyms_tech", "data_science"] {
 	Test("common source split: native selection " . _hsSplit_Selection . " (common-autocorrection-split)",
 		_HsCacheCommonSplitNative.Bind(_hsSplit_Selection, false))
 	Test("common source split: TSV selection " . _hsSplit_Selection . " (common-autocorrection-split)",
 		_HsCacheCommonSplitNative.Bind(_hsSplit_Selection, true))
 }
 
-for _hsSplit_Selection in ["all", "names", "abbreviations", "technical_terms"]
+for _hsSplit_Selection in ["all", "brands_consumer", "acronyms_tech", "data_science"]
 	Test("common source split: actual native boot registrar " . _hsSplit_Selection . " (common-autocorrection-split)",
 		_HsCacheCommonSplitNative.Bind(_hsSplit_Selection, false, true))
 

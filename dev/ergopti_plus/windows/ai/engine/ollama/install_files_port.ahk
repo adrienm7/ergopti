@@ -130,7 +130,8 @@ class OllamaInstallFilesPort {
 		Names := ["ManagedRoot", "CataloguePath", "CatalogueSha256", "AssetId", "ReleaseHost", "TicketId",
 			"ManagedHelperPath", "ManagedHelperSha256", "AcquisitionHelperPath", "AcquisitionHelperSha256",
 			"VendorDirectory", "VendorSha256", "ProxyPolicyPath", "ProxyPolicySha256",
-			"UpdaterDefaultsPath", "UpdaterDefaultsSha256", "ConnectTimeoutMs", "DeadlineMs", "StartedTick"]
+			"UpdaterDefaultsPath", "UpdaterDefaultsSha256", "ConnectTimeoutMs", "DeadlineMs", "StartedTick",
+			"ProgressIntervalMs"]
 		if Request.Count != Names.Length
 			throw ValueError("Download requires its complete captured argument inventory.")
 		for Name, Value in Request {
@@ -145,7 +146,7 @@ class OllamaInstallFilesPort {
 			if !Request.Has(Name)
 				throw ValueError("Missing native download argument.", -1, Name)
 			Value := Request[Name]
-			if Name == "ConnectTimeoutMs" || Name == "DeadlineMs" || Name == "StartedTick" {
+			if Name == "ConnectTimeoutMs" || Name == "DeadlineMs" || Name == "StartedTick" || Name == "ProgressIntervalMs" {
 				if !(Value is Integer) || Value <= 0 || (Name != "StartedTick" && Value > 2147483647)
 					throw ValueError("Download requires the admitted original clock.", -1, Name)
 			} else {
@@ -178,6 +179,22 @@ class OllamaInstallFilesPort {
 	/** @returns {Boolean} Includes native task, interrupted build and file debt. */
 	HasOwner() {
 		return this.Record is Map
+	}
+
+	/**
+	 * Reads the end of a running helper's output, for a progress display.
+	 * @param {String} Action The action the caller started.
+	 * @param {String} TicketId The ticket of the request it started.
+	 * @param {Integer} MaxBytes Most bytes read from the end.
+	 * @returns {String|Boolean} The tail ("" before any output), or false once
+	 * that exact helper no longer runs.
+	 */
+	OutputTail(Action, TicketId, MaxBytes) {
+		Record := this.Record
+		if !(Record is Map) || Record["action"] != Action || Record["request"].Get("TicketId", "") != TicketId
+				|| Record["cancelled"] || !IsObject(Record["task"]) || IsObject(Record["terminal"])
+			return false
+		return Record["task"].outputTail(MaxBytes)
 	}
 
 	/**

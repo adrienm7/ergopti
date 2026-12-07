@@ -20,6 +20,7 @@ _KCCE_With(Chords, Symmetric, Body) {
 	global _KeyCombinationChordWaitAt, _KeyCombinationChordReplaying
 	global CategoryEnabled, _KeyCombinationScanNames, _KeyCombinationKeysByScanName, _KeyCombinationTaken, _KeyCombinationHandled
 	global _KeyCombinationPressAssignments, KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys, LayerEnabled
+	global _KeyCombinationChordsEnabled
 	AssertTrue(_KeyCombinationChordWaiting == "" && _KeyCombinationChordQueue.Length == 0
 		&& _KeyCombinationChordTaken.Count == 0 && !_KeyCombinationChordBusy,
 		"A foreign live chord batch cannot be parked across lifecycle teardown")
@@ -27,7 +28,8 @@ _KCCE_With(Chords, Symmetric, Body) {
 		Taken: _KeyCombinationChordTaken, Queue: _KeyCombinationChordQueue, Busy: _KeyCombinationChordBusy,
 		Replaying: _KeyCombinationChordReplaying}
 	Saved := [KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts,
-		CategoryEnabled, LayerEnabled, IsSet(_KeyCombinationChordOwner) ? _KeyCombinationChordOwner : 0]
+		CategoryEnabled, LayerEnabled, IsSet(_KeyCombinationChordOwner) ? _KeyCombinationChordOwner : 0,
+		_KeyCombinationChordsEnabled]
 	World := { Now: 1000, Held: Map(), Sends: [], Actions: [], Polls: [], Drains: 0, Log: [] }
 	Ports := Map(
 		"tick", () => World.Now,
@@ -58,7 +60,7 @@ _KCCE_With(Chords, Symmetric, Body) {
 	} finally {
 		KeyCombinationChords := Saved[1], KeyCombinationChordConfig := Saved[2]
 		_KeyCombinationChordPolicy := Saved[3], _KeyCombinationChordFirsts := Saved[4]
-		CategoryEnabled := Saved[5], LayerEnabled := Saved[6]
+		CategoryEnabled := Saved[5], LayerEnabled := Saved[6], _KeyCombinationChordsEnabled := Saved[8]
 		_KeyCombinationChordOwner := IsObject(Saved[7]) && !TapHoldOwnerCurrent(Saved[7]) ? 0 : Saved[7]
 		_KeyCombinationChordWaiting := SavedChord.Waiting, _KeyCombinationChordWaitAt := SavedChord.At
 		_KeyCombinationChordTaken := SavedChord.Taken, _KeyCombinationChordQueue := SavedChord.Queue
@@ -75,7 +77,9 @@ _KCCE_Press(World, Ports, Key) {
 }
 
 ; The three writers of the chords, driven on a file of their own: a held lease makes
-; each one report false with no reload; once free, each persists and reloads once.
+; each one report false and change nothing; once free, each persists, applies its
+; change to the running engine at once and rebuilds the tray, with no reload
+; (menu-live-apply-2026-12-04).
 _KCCE_ChordWritersFollowTheirCommit() {
 	_KCCE_With(Map(), false, _KCCE_ChordWritersBody)
 }
@@ -84,8 +88,10 @@ _KCCE_ChordWritersBody(World, Ports) {
 	if FileExist(Path)
 		FileDelete(Path)
 	FileAppend("", Path, "UTF-8-RAW")
+	global KeyCombinationChords
 	Reloads := 0
-	Reload := () => (Reloads += 1, "reloaded")
+	Reload := () => (Reloads += 1, 1)
+	SymmetricBefore := KeyCombinationChordCurrentSettings()[MenuCommand.COMBO_SYMMETRIC]
 	Writers := Map(
 		"combo", () => SetKeyCombinationChord("caps_lock_then_tab", "copy", Path, Reload),
 		"symmetric", () => KeyCombinationChordToggleSymmetric(Path, Reload),
@@ -97,19 +103,27 @@ _KCCE_ChordWritersBody(World, Ports) {
 			for Needle, Writer in Writers
 				AssertEqual(false, Writer.Call(), Needle . ": a refused commit reports false")
 		} finally _ConfigWriteLeaseRelease(Owner)
-		AssertEqual(0, Reloads, "a refused commit never reloads")
+		AssertEqual(0, Reloads, "a refused commit never rebuilds")
 		AssertEqual("", FileRead(Path, "UTF-8"), "a refused commit writes nothing")
+		AssertFalse(KeyCombinationChords.Has("caps_lock_then_tab"), "a refused commit publishes nothing")
 		AssertEqual(false, KeyCombinationChordCommitDelay("soon", Path, Reload), "a delay that is no number changes nothing")
-		AssertEqual(0, Reloads, "a refused delay never reloads")
+		AssertEqual(0, Reloads, "a refused delay never rebuilds")
+		ReloadsBefore := _MLA_ReloadCount()
 		for Needle, Writer in Writers {
 			Before := Reloads
-			AssertEqual("reloaded", Writer.Call(), Needle . ": a commit answers with its reload")
-			AssertEqual(Before + 1, Reloads, Needle . ": a commit reloads once")
+			AssertEqual(true, Writer.Call(), Needle . ": a commit applies live")
+			AssertEqual(Before + 1, Reloads, Needle . ": a commit rebuilds the tray once")
 			Assert(InStr(FileRead(Path, "UTF-8"), Needle), Needle . " reaches the file")
 		}
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "no chord writer reloads")
+		AssertEqual("copy", KeyCombinationChords.Get("caps_lock_then_tab", ""), "the engine runs the new chord at once")
+		AssertEqual(150, KeyCombinationChordCurrentSettings()[ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS], "the new delay is live")
+		AssertEqual(SymmetricBefore ? 0 : 1, KeyCombinationChordCurrentSettings()[MenuCommand.COMBO_SYMMETRIC],
+			"the flipped symmetry is live")
+		AssertTrue(IsObject(_KeyCombinationChordPolicy), "the chord policy is rebuilt for the live chords")
 	} finally FileDelete(Path)
 }
-Test("key combination chords: the writers report a refused commit and never reload behind it",
+Test("key combination chords: the writers report a refused commit and apply a commit live",
 	_KCCE_ChordWritersFollowTheirCommit)
 
 ; The bulk copy, as macOS and Linux plan it: a chord takes its pair's tap, an
@@ -156,32 +170,39 @@ Test("key combination chords: the bulk copy writes each order's own chord under 
 	_KCCE_ChordCopyFollowsSymmetry)
 
 ; The command commits like every chord writer: a held lease reports false with no
-; reload and no write; a free one writes and reloads once; a second copy has
-; nothing left to do and neither writes nor reloads.
+; write; a free one writes and applies the copied chords live; a second copy has
+; nothing left to do and neither writes nor rebuilds.
 _KCCE_ChordCopyFollowsItsCommit() {
+	_KCCE_With(Map(), false, _KCCE_ChordCopyBody)
+}
+_KCCE_ChordCopyBody(World, Ports) {
+	global KeyCombinationChords
 	Path := A_Temp . "\ergopti_kcce_chord_copy_" . DllCall("GetCurrentProcessId", "UInt") . ".toml"
 	if FileExist(Path)
 		FileDelete(Path)
 	Source := _KCCE_ChordCopySource(false)
 	FileAppend(Source, Path, "UTF-8-RAW")
 	Reloads := 0
-	Reload := () => (Reloads += 1, "reloaded")
+	Reload := () => (Reloads += 1, 1)
 	try {
 		Owner := _ConfigWriteLeaseTryAcquire(Path, "chord-copy-refusal")
 		AssertTrue(Owner is Object, "the test holds the write lease")
 		try AssertEqual(false, KeyCombinationCopyTapsToChords(Path, Reload, (*) => true), "a refused commit reports false")
 		finally _ConfigWriteLeaseRelease(Owner)
-		AssertEqual(0, Reloads, "a refused commit never reloads")
+		AssertEqual(0, Reloads, "a refused commit never rebuilds")
 		AssertEqual(Source, FileRead(Path, "UTF-8"), "a refused commit writes nothing")
-		AssertEqual("reloaded", KeyCombinationCopyTapsToChords(Path, Reload, (*) => true), "a commit answers with its reload")
-		AssertEqual(1, Reloads, "a commit reloads once")
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertEqual(true, KeyCombinationCopyTapsToChords(Path, Reload, (*) => true), "a commit applies live")
+		AssertEqual(1, Reloads, "a commit rebuilds the tray once")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the copy never reloads")
+		AssertEqual("copy", KeyCombinationChords.Get("caps_lock_then_tab", ""), "the copied chord runs at once")
 		Cache := ConfigTomlDecodeSnapshot(FileRead(Path, "UTF-8")).Cache
 		AssertEqual("copy", Cache["mod_combos.config.caps_lock_then_tab"]["combo"], "the copied chord reaches the file")
 		AssertEqual(true, KeyCombinationCopyTapsToChords(Path, Reload, (*) => true), "a second copy has nothing to do")
-		AssertEqual(1, Reloads, "a copy with nothing to change never reloads")
+		AssertEqual(1, Reloads, "a copy with nothing to change never rebuilds")
 	} finally FileDelete(Path)
 }
-Test("key combination chords: the bulk copy reports a refused commit and never reloads behind it (copy-tap-to-combo)",
+Test("key combination chords: the bulk copy reports a refused commit and applies a commit live (copy-tap-to-combo)",
 	_KCCE_ChordCopyFollowsItsCommit)
 
 _KCCE_ChordFiresInsideTheDelay() {

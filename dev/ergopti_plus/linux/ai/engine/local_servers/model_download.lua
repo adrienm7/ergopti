@@ -178,7 +178,21 @@ local function consume_line(request, line)
 	local percentage = nil
 	if NumberPolicy.is_finite(completed) and NumberPolicy.is_finite(total)
 		and completed >= 0 and total > 0 then
-		percentage = math.min(completed / total, 1) * 100
+		-- Each frame counts one layer: the weights, then the small template,
+		-- licence and parameter layers (the manifest's order), each from zero.
+		-- Its own fraction sent the bar back to 0 % after the weights; the pull's
+		-- is the sum over its layers, and a layer whose size only now joins the
+		-- sum does not take back what was shown.
+		request.layers[type(message.digest) == "string" and message.digest or ""] =
+			{ completed = math.min(completed, total), total = total }
+		local done, size = 0, 0
+		for _, layer in pairs(request.layers) do
+			done, size = done + layer.completed, size + layer.total
+		end
+		if NumberPolicy.is_finite(size) then
+			percentage = math.max(done / size * 100, request.shown_percentage)
+			request.shown_percentage = percentage
+		end
 	end
 	if not current(request, request.attempt) or _active ~= request then return end
 	if percentage then tell(request, percentage) end
@@ -252,6 +266,7 @@ function dispatch(request)
 	_attempt_serial = _attempt_serial + 1
 	local attempt = _attempt_serial
 	request.attempt = attempt
+	request.layers, request.shown_percentage = {}, 0
 	_active, _retained = request, request
 	-- The daemon started without its proxy after a refused sign-in: it serves the
 	-- models on disk, and a pull is refused here with the relay's own message.

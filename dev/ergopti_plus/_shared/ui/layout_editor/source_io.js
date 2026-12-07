@@ -389,18 +389,104 @@ var LayoutSourceIO = (function () {
 		};
 	}
 
+	// SHA-256 round constants (FIPS 180-4, 4.2.2).
+	const SHA256_K = new Uint32Array([
+		0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+		0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+		0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+		0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+		0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+		0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+		0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+		0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+	]);
+
 	/**
-	 * The Windows installable package: one stored ZIP with, in <dll>/, the
-	 * generic installer as <dll>-setup.exe (_generated/kbd_setup_stub.js, built
-	 * by makensis in the repository), the layout.ini it reads, the four DLL
-	 * images as <arch>/<dll>.dll and omitted.json listing what the tables leave
-	 * out. The same on the site and in the app windows: no page runs makensis.
-	 * @param {object} doc
-	 * @returns {{filename: string, bytes: Uint8Array}}
+	 * The SHA-256 of bytes as lowercase hex. Synchronous and in the page: the
+	 * app windows load their document inline (macOS, Linux), where WebCrypto
+	 * is not guaranteed, and the check must not depend on the host.
+	 * @param {Uint8Array} bytes
+	 * @returns {string}
 	 */
-	function windowsPackage(doc) {
+	function sha256Hex(bytes) {
+		const length = bytes.length;
+		const padded = new Uint8Array((((length + 9 + 63) >> 6) << 6) >>> 0);
+		padded.set(bytes);
+		padded[length] = 0x80;
+		const view = new DataView(padded.buffer);
+		view.setUint32(padded.length - 8, Math.floor(length / 0x20000000));
+		view.setUint32(padded.length - 4, (length << 3) >>> 0);
+		const h = new Uint32Array([
+			0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+		]);
+		const w = new Uint32Array(64);
+		const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+		for (let block = 0; block < padded.length; block += 64) {
+			for (let i = 0; i < 16; i++) w[i] = view.getUint32(block + i * 4);
+			for (let i = 16; i < 64; i++) {
+				const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+				const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+				w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+			}
+			let [a, b, c, d, e, f, g, k] = h;
+			for (let i = 0; i < 64; i++) {
+				const t1 =
+					(k +
+						(rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) +
+						((e & f) ^ (~e & g)) +
+						SHA256_K[i] +
+						w[i]) >>>
+					0;
+				const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+				k = g;
+				g = f;
+				f = e;
+				e = (d + t1) >>> 0;
+				d = c;
+				c = b;
+				b = a;
+				a = (t1 + t2) >>> 0;
+			}
+			const sums = [a, b, c, d, e, f, g, k];
+			for (let i = 0; i < 8; i++) h[i] = (h[i] + sums[i]) >>> 0;
+		}
+		return Array.from(h, (word) => word.toString(16).padStart(8, '0')).join('');
+	}
+
+	/**
+	 * Checks the generic Windows installer a host handed over against the
+	 * size and SHA-256 its build recorded (_generated/kbd_setup_stub.js).
+	 * @param {Uint8Array} setup
+	 * @returns {Uint8Array} The same bytes, copied into this realm.
+	 * @throws {SourceIOError} kbd_setup_stub_missing without the record or the
+	 *   bytes, kbd_setup_stub_mismatch when they are not the recorded file.
+	 */
+	function checkSetupStub(setup) {
 		if (typeof LayoutKbdSetupStub === 'undefined')
 			throw new SourceIOError('kbd_setup_stub_missing', '_generated/kbd_setup_stub.js');
+		// By tag, not instanceof: bytes made in another realm (a frame, a test vm) are bytes too.
+		if (Object.prototype.toString.call(setup) !== '[object Uint8Array]')
+			throw new SourceIOError('kbd_setup_stub_missing', LayoutKbdSetupStub.path);
+		if (setup.length !== LayoutKbdSetupStub.size || sha256Hex(setup) !== LayoutKbdSetupStub.sha256)
+			throw new SourceIOError('kbd_setup_stub_mismatch', LayoutKbdSetupStub.path);
+		// A copy of this realm, which the ZIP writer recognises as bytes.
+		return new Uint8Array(setup);
+	}
+
+	/**
+	 * The Windows installable package: one stored ZIP with, in <dll>/, the
+	 * generic installer as <dll>-setup.exe (its own file, built by makensis in
+	 * the repository: the site fetches it, an app host reads it), the
+	 * layout.ini it reads, the four DLL images as <arch>/<dll>.dll and
+	 * omitted.json listing what the tables leave out. The same on the site and
+	 * in the app windows: no page runs makensis, and no script carries the
+	 * installer's bytes.
+	 * @param {object} doc
+	 * @param {Uint8Array} setup - The generic installer, checked by checkSetupStub.
+	 * @returns {{filename: string, bytes: Uint8Array}}
+	 */
+	function windowsPackage(doc, setup) {
+		const stub = checkSetupStub(setup);
 		const built = windowsDlls(doc);
 		const dll = built.dllName;
 		let ini;
@@ -416,7 +502,7 @@ var LayoutSourceIO = (function () {
 			bytes
 		}));
 		files.push(
-			{ path: `${dll}/${dll}-setup.exe`, bytes: base64Bytes(LayoutKbdSetupStub.base64) },
+			{ path: `${dll}/${dll}-setup.exe`, bytes: stub },
 			{ path: `${dll}/layout.ini`, bytes: ini },
 			{
 				path: `${dll}/omitted.json`,
@@ -425,14 +511,6 @@ var LayoutSourceIO = (function () {
 			}
 		);
 		return { filename: `${dll}-windows.zip`, bytes: LayoutZipWriter.pack(files) };
-	}
-
-	/** The bytes of a base64 text. */
-	function base64Bytes(text) {
-		const binary = atob(text);
-		const bytes = new Uint8Array(binary.length);
-		for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-		return bytes;
 	}
 
 	// The native images a host installs beside the .keylayout, by platform: the
@@ -901,6 +979,8 @@ var LayoutSourceIO = (function () {
 		startFromDocument,
 		windowsDlls,
 		windowsPackage,
+		checkSetupStub,
+		sha256Hex,
 		fillLayer,
 		keylayoutFile,
 		macosBundleArchive,

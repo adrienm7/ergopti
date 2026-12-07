@@ -92,19 +92,22 @@ TapKeysReadConfig(Cache) {
 }
 
 ; Assigns an action to a tap key, asking for its parameter first when it takes
-; one, and persists both in one config batch, then reloads, as every other
-; keyboard binding does, so the menu and the full save start from the new file.
+; one, and persists both in one config batch, live: the assignment owner
+; publishes TapKeyAssignments with the write, the key's static hotkey asks
+; TapKeyShouldFire at each press and the physical conflict check reads the
+; assignments when it runs, so only the menu has to follow.
 ; @param {String} Id A tap key id.
 ; @param {String} ActionName A catalogue action id, or "none".
+; @param {Func} RebuildFn Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
-SetTapKeyAction(Id, ActionName) {
+SetTapKeyAction(Id, ActionName, RebuildFn := 0) {
 	global TapKeyAssignments, TAP_KEY_SCANCODES
 	if !TAP_KEY_SCANCODES.Has(Id)
 		throw ValueError("Unknown tap key '" . Id . "'.")
 	if !GestureAssignConfiguredAction(&TapKeyAssignments, "tap_key", ConfigKey.SHORTCUTS_TAP_KEYS, Id, ActionName)
 		return false
-	LoggerInfo("TapKeys", "Tap key '{1}' → '{2}'.", Id, ActionName)
-	return ReloadPreservingSuspend()
+	LoggerInfo("TapKeys", "Tap key '{1}' runs '{2}' from now on, without a reload.", Id, ActionName)
+	return MenuFollowLiveChange("TapKeys", RebuildFn)
 }
 
 ; The configured tap owner of a scan code, independent of temporary gates.

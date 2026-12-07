@@ -112,6 +112,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	virtual_keyboard_type     = { "layout.virtual_keyboard" }, -- config-key-literal-ok: a manifest feature selector
 	virtual_keyboard_product  = { "layout.virtual_keyboard" }, -- config-key-literal-ok: a manifest feature selector
 	nav_layer                 = { why = "layers.toml is deployed whenever the integration is on; it has no manifest switch, and the features that enter it reach Karabiner on their own" },
+	game_apps                 = { why = "the games of layout.game_keys_apps only narrow the tap-hold rules tap_holds.enabled owns (frontmost_application_unless); game mode itself runs in Hammerspoon and needs no Karabiner" },
 }
 
 -- The modules that reach Karabiner without this generator: through the remap
@@ -2337,6 +2338,30 @@ end
 ---   4. The navigation layer (state.nav_layer), then the always-on combos
 ---   5. Dynamic tap/hold manipulators
 ---   6. Pause-only script-control rules (mutually exclusive with 1–5)
+--- The Karabiner bundle-identifier patterns of the listed games: each one
+--- anchored and escaped, so com.game.app never matches com.game.app.helper
+--- or comXgame.app. Sorted, duplicates dropped; a non-string is refused.
+--- @param apps table|nil Bundle identifiers (state.game_apps).
+--- @return table patterns
+function M.game_bundle_patterns(apps)
+	if apps == nil then return {} end
+	if type(apps) ~= "table" then error("game apps must be a list of bundle identifiers", 2) end
+	local seen, ids = {}, {}
+	for _, id in ipairs(apps) do
+		if type(id) ~= "string" or id == "" then error("game apps must be a list of bundle identifiers", 2) end
+		if not seen[id] then
+			seen[id] = true
+			ids[#ids + 1] = id
+		end
+	end
+	table.sort(ids)
+	local patterns = {}
+	for index, id in ipairs(ids) do
+		patterns[index] = "^" .. id:gsub("[%^%$%(%)%.%[%]%*%+%?%{%}|\\]", "\\%0") .. "$"
+	end
+	return patterns
+end
+
 ---
 --- @param state table Current module state (_state from init.lua); state.nav_layer
 ---   is { bindings, registry } from platform/remap/nav_layer.lua, nil for none.
@@ -2727,6 +2752,31 @@ function M.build_karabiner_json(
 		Logger.info(LOG, "Switched off (tap-holds %s, key combinations %s): %d feature rule(s) not generated.",
 			tap_holds_on and "on" or "off", combinations_on and "on" or "off", #all_rules - #kept)
 		all_rules = kept
+	end
+
+	-- The games of layout.game_keys_apps keep their keys native: every tap-hold
+	-- rule the Tap-Holds switch owns skips them while one is in front, as
+	-- Windows (_TapHoldGameSkips) and Linux (tap_hold_manager.set_game) do, in
+	-- game mode and chat mode alike. The right-Command rule is no such rule:
+	-- AltGr and the script chords keep working in a game.
+	local game_patterns = M.game_bundle_patterns(state.game_apps)
+	if #game_patterns > 0 then
+		local narrowed = 0
+		for _, rule in ipairs(all_rules) do
+			if tap_hold_feature_rules[rule] then
+				for _, manipulator in ipairs(rule.manipulators or {}) do
+					local patterns = {}
+					for index, pattern in ipairs(game_patterns) do patterns[index] = pattern end
+					manipulator.conditions = manipulator.conditions or {}
+					manipulator.conditions[#manipulator.conditions + 1] = {
+						type = "frontmost_application_unless",
+						bundle_identifiers = patterns,
+					}
+				end
+				narrowed = narrowed + 1
+			end
+		end
+		Logger.info(LOG, "Tap-holds skipped in %d game(s): %d rule(s) narrowed.", #game_patterns, narrowed)
 	end
 
 	-- A running chord is right Option pressed, then its key, with no key

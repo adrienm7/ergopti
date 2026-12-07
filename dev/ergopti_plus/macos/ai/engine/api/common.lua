@@ -171,6 +171,14 @@ for _, key in ipairs(Temperature.POLICY_KEYS) do
 end
 Temperature.validate(DIVERSITY_POLICY)
 
+--- Returns the `candidates` section of inference.json: which backends receive
+--- every candidate's request at once (batching.backend_overlaps reads it and
+--- refuses a missing or malformed one, so no driver guesses).
+--- @return table|nil candidates
+function M.candidates_policy()
+	return INFERENCE.candidates
+end
+
 --- Returns the full retry policy, intended for the sequential fetch loop.
 --- @return number max_multiplier, number retry_temperature_step, number retry_extra_tokens
 function M.get_retry_policy()
@@ -228,6 +236,19 @@ function M.get_diversity_temperature(base_temp, variant_index, step)
 	local idx = math.max(1, tonumber(variant_index) or 1)
 	local base = tonumber(base_temp) or DEFAULT_TEMPERATURE
 	return Temperature.variant(DIVERSITY_POLICY, base, idx, tonumber(step))
+end
+
+--- The temperature of candidate `variant_index` of a prediction request, the
+--- shared ladder of every driver (Temperature.candidate): from the user's own
+--- temperature, warmer per candidate when auto_raise is on. The backends used
+--- to warm a base already raised for the count with a step of their own, which
+--- sent 0.30/0.60/0.90 where Linux sent 0.10/0.44/0.68.
+--- @param base_temp number The user's temperature.
+--- @param variant_index number 1-based candidate index.
+--- @param auto_raise boolean llm_auto_raise_temp.
+--- @return number
+function M.candidate_temperature(base_temp, variant_index, auto_raise)
+	return Temperature.candidate(DIVERSITY_POLICY, base_temp, variant_index, auto_raise)
 end
 
 

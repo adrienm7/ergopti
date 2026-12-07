@@ -24,10 +24,14 @@ categories_order = ["autocorrection", "magickey"]
 # _shared/core/i18n/data/locale_names.json that names the menu row, so adding a language
 # is data only: its folder, one entry here, and its feature rows in the manifest.
 [languages]
-order = ["french"]
+order = ["french", "english"]
 
 [languages.french]
 locale = "fr"
+categories_order = ["autocorrection", "magickey"]
+
+[languages.english]
+locale = "en"
 categories_order = ["autocorrection", "magickey"]
 
 

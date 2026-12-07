@@ -190,7 +190,7 @@
 	"section_counts": {
 		"comma_far_letters": 5,
 		"comma_j": 9,
-		"dead_key_e_circumflex": 76,
+		"dead_key_e_circumflex": 77,
 		"e_circumflex_e": 1,
 		"qu": 10
 	},
@@ -623,6 +623,16 @@
 			"section": "dead_key_e_circumflex",
 			"trigger": "êè",
 			"output": "í",
+			"is_word": false,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"final_result": false,
+			"is_case_sensitive_strict": true
+		},
+		{
+			"section": "dead_key_e_circumflex",
+			"trigger": "ÊÉ",
+			"output": "Œ",
 			"is_word": false,
 			"auto_expand": true,
 			"is_case_sensitive": true,

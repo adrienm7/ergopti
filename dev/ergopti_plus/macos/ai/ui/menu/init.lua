@@ -390,6 +390,13 @@ function M.terminate_helper_processes()
 	local ApiOllama = require("ai.engine.api.ollama")
 	local ok, settled = pcall_log("owned Ollama retirement", ApiOllama.stop_owned_server)
 	local all_started = ok == true and settled == true
+	-- The MTPLX servers Ergopti started (only when the runtime module was ever
+	-- loaded: requiring it here would cost every reload for nothing).
+	local Mtplx = package.loaded["ai.engine.runtimes.mtplx"]
+	if type(Mtplx) == "table" then
+		local mtplx_ok, mtplx_sent = pcall_log("MTPLX server retirement", Mtplx.stop_all)
+		if mtplx_ok ~= true or mtplx_sent ~= true then all_started = false end
+	end
 	for _, sweep in ipairs({
 		{ label = "expander", pattern = "ergopti_plus_expander" },
 		{ label = "http-server", pattern = "ergopti_plus_http_server" },

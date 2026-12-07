@@ -142,20 +142,53 @@
 				"shortcut_resets_word": { "type": "boolean" },
 				"tap_hold_resets_word": { "type": "boolean" },
 				"expansion_delay": { "type": "number", "minimum": 0, "maximum": 3600 },
+				"typed_languages": {
+					"type": "array",
+					"uniqueItems": true,
+					"items": { "type": "string", "enum": ["de", "en", "es", "fr", "it"] }
+				},
+				"typed_languages_apps": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": { "type": "string", "enum": ["de", "en", "es", "fr", "it"] }
+					}
+				},
+				"disabled_apps": {
+					"type": "array",
+					"uniqueItems": true,
+					"items": { "type": "string", "minLength": 1 }
+				},
+				"disabled_entries": {
+					"type": "array",
+					"uniqueItems": true,
+					"items": { "type": "string", "pattern": "^[a-z0-9_]+/[a-z0-9_]+/.+$" }
+				},
+				"dictionary": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"autocorrect": { "type": "boolean" },
+						"completion": { "type": "boolean" },
+						"languages": {
+							"type": "array",
+							"uniqueItems": true,
+							"items": { "type": "string", "enum": ["en", "fr"] }
+						},
+						"disabled_apps": {
+							"type": "array",
+							"uniqueItems": true,
+							"items": { "type": "string", "minLength": 1 }
+						}
+					}
+				},
 				"preview_ai_enabled": { "type": "boolean" },
 				"preview_announcements": { "type": "boolean" },
 				"preview_autocorrect_enabled": { "type": "boolean" },
 				"preview_category_glyphs": { "type": "boolean" },
 				"preview_colored_tooltips": { "type": "boolean" },
 				"preview_star_enabled": { "type": "boolean" },
-				"order_overrides": {
-					"type": "object",
-					"propertyNames": { "minLength": 1 },
-					"additionalProperties": {
-						"type": "array",
-						"items": { "type": "string" }
-					}
-				},
 
 				"autocorrection": { "$ref": "#/$defs/feature_group" },
 				"distances_reduction": { "$ref": "#/$defs/feature_group" },
@@ -394,7 +427,23 @@
 				"game_keys_apps": {
 					"type": "object",
 					"additionalProperties": { "type": "string", "enum": ["physical", "letters"] }
-				}
+				},
+				"game_chat_default_keys": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$" }
+				},
+				"game_chat_keys": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "array",
+						"minItems": 1,
+						"uniqueItems": true,
+						"items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$" }
+					}
+				},
+				"game_chat_resync_key": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$" }
 			}
 		},
 

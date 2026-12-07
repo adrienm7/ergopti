@@ -64,6 +64,24 @@ function M.variant_temperature(base, index)
 	return Temperature.variant(policy().diversity_temperature, base, index)
 end
 
+--- Temperature of candidate `index` of a prediction request, the shared ladder
+--- of every driver (Temperature.candidate): from the user's temperature, warmer
+--- per candidate when auto_raise is on, the user's value for all when off.
+--- @param base number The user's temperature.
+--- @param index integer 1-based candidate index.
+--- @param auto_raise boolean llm.generation.auto_raise_temp.
+--- @return number
+function M.candidate_temperature(base, index, auto_raise)
+	return Temperature.candidate(policy().diversity_temperature, base, index, auto_raise)
+end
+
+--- The `candidates` section: which backends receive every candidate's request
+--- at once (batching.backend_overlaps reads it and refuses a malformed one).
+--- @return table
+function M.candidates()
+	return policy().candidates
+end
+
 --- Attempt budget of a sequential multi-prediction: the shared retry policy's
 --- max_multiplier attempts per requested prediction, as on macOS and Windows.
 --- Failed, empty and duplicate answers spend it; nothing else can extend it.

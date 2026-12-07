@@ -1888,8 +1888,19 @@ function M.new(deps, presets, ram_getter)
 				end
 				-- The managed pull reports bytes, not a percent: the window
 				-- computes the percent, speed and time left from them
+				-- A chunk with only a status row ("verifying_digest", "writing_manifest",
+				-- a new layer's first frame) keeps the last byte figures: passing none
+				-- dropped the bar to 0 % and hid the size until the pull ended.
 				local done, total = last_pull_bytes(out)
-				local pct = done and (done * 100 / total) or 0
+				if done then
+					owner.pull_bytes_done, owner.pull_bytes_total = done, total
+				else
+					done, total = owner.pull_bytes_done, owner.pull_bytes_total
+				end
+				-- A layer whose size only now joins the pull's sum does not take
+				-- back the percentage already shown.
+				local pct = math.max(done and (done * 100 / total) or 0, owner.pull_percent or 0)
+				owner.pull_percent = pct
 				-- No print here: the console tee logged every chunk, about one each
 				-- 60 ms (1508 of a 4736-line field log, 2026-10-31); the window shows
 				-- the progress and the end-of-pull line names the last output

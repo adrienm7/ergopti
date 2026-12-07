@@ -594,8 +594,15 @@ local function run_corpus_vector(v)
 		print(string.format("  SKIP  %s  (driver-specific: %s)", prefix, tostring(v.driver_specific)))
 		return
 	end
-	-- The vector itself IS the flag set.
-	local ok_vkb, vkb_or_err = pcall(make_vkb, v.trigger, v.replacement, v)
+	-- The vector itself IS the flag set. An explicit consumption verdict
+	-- describes the end-character path, so the rule is registered as one, as the
+	-- Linux harness does: try_expand runs the live arbitration, where an auto rule
+	-- fires on its own last character and never on the terminator after it.
+	local flags = v
+	if v.terminator_consumed ~= nil and v.auto_expand == true then
+		flags = setmetatable({ auto_expand = false }, { __index = v })
+	end
+	local ok_vkb, vkb_or_err = pcall(make_vkb, v.trigger, v.replacement, flags)
 
 	if not ok_vkb then
 		-- If the expander module is unavailable (e.g. missing dependency on this

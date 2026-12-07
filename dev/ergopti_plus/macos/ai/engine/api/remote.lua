@@ -2665,14 +2665,12 @@ local function post_and_parse_resolved(entry, model_name, system_prompt, full_te
 		user_prompt = string.format("PREFIX: \"%s\"\nTAIL: \"%s\"", full_text or "", tail_text or "")
 	else
 		local ctx = type(full_text) == "string" and full_text or ""
+		-- The instructions keep an empty {context} and the typed text is the user
+		-- turn, last in the prompt, so a provider's prompt cache keeps them.
 		if type(final_sys) == "string" and final_sys:find("{context}", 1, true) then
-			final_sys  = final_sys:gsub("%{context%}", function() return ctx end)
-			user_prompt = ""
-			-- Some providers (Gemini) handle systemInstruction; keep ctx empty so
-			-- the user turn doesn't duplicate the system prompt content.
-		else
-			user_prompt = ctx
+			final_sys = final_sys:gsub("%{context%}", "")
 		end
+		user_prompt = ctx
 	end
 
 	if not ProviderUses.format_serves(provider.format, ProviderUses.PREDICTION) then
@@ -3545,11 +3543,14 @@ end
 --- diversity step. Useful for variants from a single-prediction profile.
 function M.fetch_sequential(full_text, tail_text, model_name, temperature,
                              max_predict, num_predictions, profile,
-                             on_success, on_fail, request_id_provider, _streaming, _on_partial)
+                             on_success, on_fail, request_id_provider, _streaming, _on_partial,
+                             candidate_temperature)
+	if type(candidate_temperature) ~= "function" then
+		error("fetch_sequential needs the candidate temperature ladder", 2)
+	end
 	local system_prompt          = Profiles.resolve_system_prompt(profile, 1)
 	local t0                     = TimerScheduler.now()
 	local results                = {}
-	local base_temp              = tonumber(temperature) or ApiCommon.DEFAULT_TEMPERATURE
 	local requested_predictions  = math.max(1, math.floor(tonumber(num_predictions) or 1))
 	local max_attempts           = requested_predictions
 	if RETRY_FAILED_PREDICTION then
@@ -3586,7 +3587,7 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 		end
 		local variant_index = attempt_index
 		attempt_index       = attempt_index + 1
-		local variant_temp  = ApiCommon.get_diversity_temperature(base_temp, variant_index, 0.30)
+		local variant_temp  = candidate_temperature(variant_index)
 		local primary_tokens = tonumber(max_predict)
 
 		local function request_variant(attempt, tokens, temp)

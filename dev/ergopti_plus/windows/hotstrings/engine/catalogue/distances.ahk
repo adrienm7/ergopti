@@ -203,7 +203,7 @@ _HS_RegisterDistancesAndRolls() {
 	; ===== 1.8) SFBs reduction with À =====
 	; ======================================
 
-	if Features["hotstrings"][ConfigLeaf.SFBS_REDUCTION]["bu"]["enabled"] and Features["hotstrings"]["french_magickey"]["text_expansion"]["enabled"] {
+	if Features["hotstrings"][ConfigLeaf.SFBS_REDUCTION]["bu"]["enabled"] and Features["hotstrings"]["french_magickey"]["abbreviations_everyday"]["enabled"] {
 		; Those hotstrings must be defined before bu, otherwise they won't get activated
 		CreateCaseSensitiveHotstrings("*", "il a mà" . ScriptInformation["MagicKey"], "il a mis à jour")
 		CreateCaseSensitiveHotstrings("*", "la mà" . ScriptInformation["MagicKey"], "la mise à jour")

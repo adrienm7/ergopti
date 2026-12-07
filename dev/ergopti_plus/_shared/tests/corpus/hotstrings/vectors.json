@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ergopti.com/schema/corpus/hotstrings.v1.json",
-	"description": "Cross-driver regression corpus for hotstring expansion logic. Every vector must pass in both the AHK and Hammerspoon driver test suites without modification. 'vectors' covers single-trigger matching/arithmetic; 'collision_vectors' covers multi-trigger collision resolution (length > priority > first-registered).",
+	"description": "Cross-driver regression corpus for hotstring expansion logic. Every vector must pass in both the AHK and Hammerspoon driver test suites without modification. 'vectors' covers single-trigger matching/arithmetic; 'collision_vectors' covers multi-trigger collision resolution (priority > length > group order > first-registered, maintainer decision 2026-12-04).",
 	"field_semantics": {
 		"terminator": "The character typed after the trigger. The UNIT replays do not feed it — they match on the buffer tail as the last trigger character is typed, and take the only bit they need from terminator_consumed — but all three E2E runners DO inject it (tests/e2e/run_e2e.lua on macOS and Linux, run_e2e.ahk on Windows), so it is a real input at that layer. Changing it changes what the e2e harnesses type.",
 		"backspace_count": "LOGICAL count: how many codepoints of already-typed text the expansion replaces (trigger length, plus 1 when terminator_consumed is true). It is NOT the number of backspace keystrokes a driver emits. macOS keeps the longest common prefix shared by trigger and replacement, so for 'btw' -> 'by the way' it emits 2 backspaces and types 'y the way' where Windows and Linux emit 3 and type the whole replacement; 6 of the 13 matched vectors below differ this way. All three drivers replace the same codepoints, which is what this field asserts and what makes it portable. A driver conforms by replacing that many codepoints, however few keystrokes it takes to do it.",
@@ -720,7 +720,7 @@
 	"collision_vectors": [
 		{
 			"id": "priority_breaks_equal_length_tie",
-			"description": "Two equal-length triggers (same string, two sources) collide; the higher priority wins regardless of registration order. The high-priority mapping is registered LAST here. Case-sensitive triggers isolate the tie-break from case-variant generation. Tie-break order is length > priority > first-registered, identical in the AHK engine and the Hammerspoon registry.",
+			"description": "Two equal-length triggers (same string, two sources) collide; the higher priority wins regardless of registration order. The high-priority mapping is registered LAST here. Case-sensitive triggers isolate the tie-break from case-variant generation. Order is priority > length > group order > first-registered, identical in the AHK engine, the Hammerspoon registry and the shared Lua engine.",
 			"mappings": [
 				{
 					"auto_expand": true,
@@ -800,8 +800,8 @@
 			}
 		},
 		{
-			"id": "longer_trigger_beats_higher_priority",
-			"description": "Length stays primary: a longer trigger wins even against a shorter, far-higher-priority one.",
+			"id": "higher_priority_beats_longer_trigger",
+			"description": "Priority is primary (maintainer decision 2026-12-04): a shorter, far-higher-priority trigger wins even against a longer one.",
 			"mappings": [
 				{
 					"auto_expand": true,
@@ -816,6 +816,33 @@
 					"trigger": "vx",
 					"replacement": "LONG",
 					"priority": 1,
+					"group": "long",
+					"is_case_sensitive": true
+				}
+			],
+			"buffer": "vx",
+			"expected": {
+				"matched": true,
+				"winner": "SHORT"
+			}
+		},
+		{
+			"id": "equal_priority_longer_trigger_wins",
+			"description": "At equal priority the longer trigger wins, whichever was registered first.",
+			"mappings": [
+				{
+					"auto_expand": true,
+					"trigger": "x",
+					"replacement": "SHORT",
+					"priority": 30,
+					"group": "short",
+					"is_case_sensitive": true
+				},
+				{
+					"auto_expand": true,
+					"trigger": "vx",
+					"replacement": "LONG",
+					"priority": 30,
 					"group": "long",
 					"is_case_sensitive": true
 				}

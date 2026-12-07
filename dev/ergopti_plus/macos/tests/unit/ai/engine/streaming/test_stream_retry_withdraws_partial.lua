@@ -96,7 +96,7 @@ local function replay(backend, during)
 				args[10]({ reason = "transport" })
 			end)
 		module.fetch_sequential("hello world", "", "test-model", 0.5, 20, 1, {},
-			fixture.on_success, fixture.on_fail, function() return 1 end, true, fixture.on_partial)
+			fixture.on_success, fixture.on_fail, function() return 1 end, true, fixture.on_partial, function() return 0.5 end)
 		helpers.assert_eq(type(held), "function", "the failed stream got its quick retry")
 		during(fixture)
 		held({ { to_type = RETRY, deletes = 0, chunks = { { type = "insert", text = RETRY } }, nw = "" } })

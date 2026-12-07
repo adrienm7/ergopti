@@ -23,6 +23,7 @@
 --- retain their lease until its native inverse is acknowledged.
 --- ==============================================================================
 
+local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
@@ -42,6 +43,7 @@ local RegularFile = require("core.fs.engine.regular_file_reader")
 local TomlReader = require("core.text.engine.toml.reader")
 local TomlCodec = require("core.text.engine.toml_codec")
 local Overrides = require("hotstrings.engine.overrides")
+local Collisions = require("hotstrings.engine.matcher.collisions")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Languages = require("hotstrings.engine.languages")
 local BulkScope = require("hotstrings.engine.bulk_scope")
@@ -1593,10 +1595,14 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		Logger.error(LOG, "load_all(): hotstring choices are unavailable; the catalogue was not published.")
 		return #_mappings, false, "choices-unavailable"
 	end
-	local common_requested = group_choice(choices, "autocorrection") == true
-		and (section_choice(choices, "autocorrection", "names") == true
-			or section_choice(choices, "autocorrection", "abbreviations") == true
-			or section_choice(choices, "autocorrection", "technical_terms") == true)
+	-- Every common section the manifest declares, so a section added to the
+	-- catalogue is gated without a second list to keep in step.
+	local common_requested = false
+	if group_choice(choices, "autocorrection") == true then
+		for _, entry in ipairs(ManifestReader.declared_section_entries(ConfigKeys.KEY.HOTSTRINGS_AUTOCORRECTION)) do
+			if section_choice(choices, "autocorrection", entry.id) == true then common_requested = true end
+		end
+	end
 	local common_unavailable = not _common_override_admitted and common_requested
 	if common_unavailable and cold_boot ~= true then
 		Logger.error(LOG, "Common autocorrection override migration is unacknowledged; the catalogue was not published.")
@@ -1695,6 +1701,9 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 			end
 		end
 		if common_unavailable and m.group == "autocorrection" then keep = false end
+		-- « Ne plus jamais corriger ce mot »: a single bundled entry turned off.
+		if keep and index <= catalogue_count and m.section and m.source_trigger
+			and LanguageSettings.is_disabled(m.group, m.section, m.source_trigger) then keep = false end
 		if keep then filtered[#filtered + 1] = m end
 	end
 	for id in pairs(unaddressable) do
@@ -1730,6 +1739,10 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		Logger.success(LOG, "Loaded %d mapping(s) (%d categories, %d parse errors).",
 			#filtered, _count_groups(filtered), _parse_errors)
 	end
+	-- One line per load names the triggers the loaded sources resolve against
+	-- each other, the winner and why (_shared/hotstrings/engine/matcher/collisions.lua).
+	local collisions = Collisions.format(Collisions.detect(Collisions.records_from_mappings(filtered)))
+	if collisions then Logger.info(LOG, "%s", collisions) end
 	local unavailable = {}
 	if common_unavailable then unavailable[#unavailable + 1] = "autocorrection" end
 	if incomplete_personal then unavailable[#unavailable + 1] = "personal-sources" end
@@ -2355,7 +2368,7 @@ end
 --- An undeclared section is neutral-off like every absent choice, so a category
 --- created in the editor never loaded and a bundled trigger kept firing over its
 --- hotstrings (issue #96). Creating it is the user's choice to use it. The
---- category gate is lifted with them, as `set_all_sections` does when enabling.
+--- category gate is lifted with them, as `set_all_sections` does.
 --- @param category string Category id (the personal file's stem).
 --- @param sections table Array of section names already in the reloaded category.
 --- @return boolean committed
@@ -2379,10 +2392,11 @@ function M.enable_new_sections(category, sections)
 	return committed, reason
 end
 
---- Stages every section of the given categories in one candidate.
---- Enabling lifts each category gate too: without it the row could set every
---- section on and change nothing visible, because the gate above them was
---- still shut. Both reference drivers lift it here.
+--- Stages every section of the given categories in one candidate, with each
+--- category gate. A parent switch sets every switch below it, in both
+--- directions, as the shared scope planner does for a multi-category selection
+--- (bulk_scope_vectors « enable-language »): enabling sections behind a shut
+--- gate changed nothing visible, and disabling left an open gate over nothing.
 --- @param categories table Array of category ids.
 --- @param enabled boolean
 --- @return table|nil changes nil when a category is unknown.
@@ -2393,7 +2407,7 @@ local function section_changes(categories, enabled)
 			Logger.error(LOG, "Unknown or unaddressable category '%s' — its sections were not changed.", tostring(category))
 			return nil
 		end
-		if enabled then changes[#changes + 1] = { group = category, enabled = true } end
+		changes[#changes + 1] = { group = category, enabled = enabled }
 		for _, name in ipairs(own_sections(category)) do
 			if addressable(name) or PersonalFiles.components(category) then
 				changes[#changes + 1] = { group = category, section = name, enabled = enabled }
@@ -2420,7 +2434,7 @@ end
 
 --- Sets every section of several categories at once — one language pack's
 --- « tout activer » / « tout désactiver ». One candidate, so the whole language
---- commits or none of it does; enabling lifts each category gate.
+--- commits or none of it does; each category gate follows the switch.
 --- @param categories table Array of category ids.
 --- @param enabled boolean
 --- @return boolean committed

@@ -73,7 +73,7 @@ shows the current sentence translated as it is typed.
 | --------------------------------- | -------------------------------------------------------------------- |
 | `LLM_Bridge_Start(opts)`          | Initialize the bridge with a config `Map` and arm the keystroke hook |
 | `LLM_Bridge_Stop()`               | Disarm the hook and cancel any pending request                       |
-| `LLM_Engine_OnKeystroke(context)` | Feed a new context string and restart the debounce timer             |
+| `LLM_Engine_OnKeystroke(context)` | Feed a new context; arms a prediction only at a word end             |
 | `LLM_Engine_Cancel()`             | Cancel the current in-flight request                                 |
 | `LLM_SetProfile(name)`            | Switch the active prompt profile at runtime                          |
 

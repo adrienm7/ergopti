@@ -244,6 +244,9 @@ global TapHold := Map("keys", Map())
 ; short-circuits to false instead of throwing; HotstringEngineInit() resolves the
 ; real value (auto-probe + TOML override) later in boot.
 global _ALTGR_KANA_FIXUP := False
+; The game chat controller, read by the number row's parse-time #HotIf
+; (NumberRowEffectiveMode -> GameChatMode_InGameMode): 0 until GameChatMode_Init.
+global _GCM := 0
 ; Personal hotkeys become callable before layout registration finishes. Their
 ; callbacks may emit text while the auto-execute thread is still pumping, so the
 ; registry read by _EmitReachedScreen must already exist. The entries are global
@@ -491,6 +494,7 @@ if UIASW_IsWorkerInvocation()
 #Include hotstrings/engine/matcher/buffer_effects.ahk
 #Include hotstrings/engine/matcher/live_toggle.ahk
 #Include hotstrings/engine/matcher/count_policy.ahk
+#Include hotstrings/engine/matcher/collisions.ahk
 ; The programmable-hotstring owner's state must exist before the first tray
 ; render counts its rules and before a startup failure runs the shutdown
 ; preflight that invalidates it. Its globals initialise at this include
@@ -959,39 +963,12 @@ if (_ALTGR_LAYOUT_PROBE["source"] == "unresolved") {
 ; [TapHolds]
 ; AltGr.Enabled=1
 
-; It is best to modify those values by using the option in the script menu
-global PersonalInformation := Map(
-		"first_name", "Prénom",
-		"last_name", "Nom",
-		"date_of_birth", "01/01/2000",
-		"email_address", "prenom.nom@mail.fr",
-		"work_email_address", "prenom.nom@mail.pro",
-		"phone_number", "0606060606",
-		"phone_number_clean", "06 06 06 06 06",
-		"street_address", "1 Rue de la Paix",
-		"city", "Paris",
-		"country", "France",
-		"postal_code", "75000",
-		"iban", "FR00 0000 0000 0000 0000 0000 000",
-		"bic", "ABCDFRPP",
-		"credit_card", "1234 5678 9012 3456",
-		"social_security_number", "1 99 99 99 999 999 99",
-)
-global PersonalInformationLetters := Map(
-		"a", "street_address",
-		"b", "bic",
-		"c", "credit_card",
-		"d", "date_of_birth",
-		"e", "email_address",
-		"f", "phone_number_clean",
-		"i", "iban",
-		"m", "email_address",
-		"n", "last_name",
-		"p", "first_name",
-		"s", "social_security_number",
-		"t", "phone_number",
-		"w", "work_email_address",
-)
+; It is best to modify those values by using the option in the script menu.
+; The first-boot placeholders come from the shared defaults.json, the single
+; source every driver writes, shows and recognises.
+#Include _generated/personal_info_defaults.ahk
+global PersonalInformation := PersonalInfoDefaultInfo()
+global PersonalInformationLetters := PersonalInfoDefaultLetters()
 
 ; ======================================================================
 ; ======= 1.2) Variables update if there is a configuration file =======
@@ -1327,8 +1304,6 @@ TapHoldOneShotTimeoutReadConfig(_IniCache)
 OnExit(Ergopti_OnShutdown, -1)
 global _DriverUiCleanupReady := true
 LoggerInfo("ErgoptiPlus", "Shutdown handler registered before configured menu publication.")
-if _DriverStartupSmokeDir == ""
-	WebView_BeginBrowserWarmup()
 global _DriverInputInitPending := true
 ; True until the ready line: the boot's full save is requested earlier, written after.
 global _DriverBootTailPending := true
@@ -1373,6 +1348,7 @@ if MetricsShortcuts.enabled {
 		; privacy fail-closed. Arm inside the metrics gate and BEFORE KL_Init: with
 		; metrics off, no consumer needs this snapshot.
 		MF_StartFocusRefresh()
+		BootProfile_Step("metrics", "focus refresh")
 		; (The WebView2 widget cold-start is armed at the very END of boot — after
 		; "Driver fully initialised" — NOT here. A timer armed mid-boot fires ~its
 		; delay later, while the hotstring registration is still running, and AHK
@@ -1381,9 +1357,10 @@ if MetricsShortcuts.enabled {
 		; queue, painting a tray click queued during boot against a half-built menu.
 		; See the deferred-task block after LoggerSuccess("…ready").)
 		KeystatsReady := false
-		try KeystatsReady := KL_Init(KL_MetricsDirFor(_ConfigDir))
+		try KeystatsReady := KL_Init(KL_MetricsDirFor(_ConfigDir), true)
 		catch as Err
 			try LoggerError("Keystats", "Initialization failed: {1}.", Err.Message)
+		BootProfile_Step("metrics", "keystats initialisation")
 		if !KeystatsReady {
 			LoggerError("ErgoptiPlus",
 				"Startup aborted because keystats persistence is unavailable.")
@@ -1391,14 +1368,23 @@ if MetricsShortcuts.enabled {
 		}
 		; HookDispatcher is already started unconditionally above.
 		KL_Hook_Start()
+		BootProfile_Step("metrics", "keyboard capture")
 		KL_Watchers_Start()
+		BootProfile_Step("metrics", "session watchers")
 		KL_Mouse_Start()
+		BootProfile_Step("metrics", "mouse")
 		KL_Sensors_Start()
+		BootProfile_Step("metrics", "sensors")
 		KL_Topo_Start()
+		BootProfile_Step("metrics", "window topology")
 		KL_AV_Start()
+		BootProfile_Step("metrics", "audio and video")
 		KL_Net_Start()
+		BootProfile_Step("metrics", "network")
 		KL_Clip_Start()
+		BootProfile_Step("metrics", "clipboard")
 		KL_Roi_Start()
+		BootProfile_Step("metrics", "regions of interest")
 }
 
 BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
@@ -1443,6 +1429,9 @@ DigitRow_RegisterBindings()
 ; The release of every key the emulation holds (« Touches de jeu »), before any
 ; other release hotkey of those keys: each held down gets its up.
 GameKeys_RegisterReleases()
+; Game mode and chat mode in a listed game (modules/keymap/keylayout/game_chat_mode.ahk):
+; its key observer joins the HookDispatcher, its resync chord registers here.
+GameChatMode_Init()
 ; Before modules/keymap/layout.ahk: AHK fires the earliest-created hotkey variant
 ; whose criterion holds, so the registry layout emulation must register first to
 ; own its keys over every Ergopti layer. A no-op when no registry layout is chosen.
@@ -1522,9 +1511,8 @@ HotstringPrefixWatcherInit()
 ; The native hook does not obey Suspend: a quarantined smoke never starts it.
 if !_DriverSmokeInputQuarantined
 	KeyboardArbiterEnsureForLedger()
-HotstringPrefixWatcherRebuildIndex()
 BootProfile_StageEnd("prefix watcher")
-BootProfile_Mark("Prefix watcher index complete")
+BootProfile_Mark("Prefix watcher started")
 ; The keyboard is registered first and the configured tray root after it, so the
 ; first keystroke never waits for the menu build (maintainer decision, 3 November
 ; 2026). A tray clicked meanwhile keeps the bootstrap menu, or is queued until
@@ -1562,26 +1550,6 @@ SetTimer(ShellRunner_CheckWinPsAtStart, -1)
 ProxyOverride_ScheduleSealAtStart()
 HTTP_ScheduleCurlCheck(_LLM_Menu.Get("enabled", false))
 HealthCheck_StartWindowControl()
-; The local reload command is optional: a control that cannot start is
-; reported and the ready driver keeps running without it.
-try DriverControl_Start()
-catch as _DriverControlErr
-	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
-; A developer run (tools/dev/run-windows-dev.ps1, or this script double-clicked
-; in a clone) reloads on a saved .ahk.
-try {
-	if (DevSource_Root() != "") {
-		LoggerInfo("ErgoptiPlus", "Developer source mode; the driver runs from {1} (clone root from {2}).",
-			_DriverDir, DevSource_Resolution()["origin"])
-		DevSourceWatcher_Start(_DriverDir, DevSource_GitDir(DevSource_Root()), ReloadPreservingSuspend)
-		; The collector's field run (diagnostics/engine/field_run/field_run.ahk) is optional too: the
-		; driver keeps running without it.
-		try FieldRun_Start(DevSource_Root(), () => ReloadPreservingSuspend())
-		catch as _FieldRunErr
-			LoggerError("FieldRun", "The developer field run could not start: {1}.", _FieldRunErr.Message)
-	}
-} catch as _DevSourceErr
-	LoggerError("ErgoptiPlus", "Developer source mode refused: {1}.", _DevSourceErr.Message)
 ; The counted operations of the whole boot (parses, reads, rebuilds), published as
 ; their own window so the first minute's interval record starts from ready. Flushed
 ; before the boot tail ends: a save or a queued tray waiting for it would run at the
@@ -1593,6 +1561,19 @@ LoggerSuccess("ErgoptiPlus", "Driver fully initialised — ready.")
 _DriverBootTailPending := false
 ; The emoji and symbol rows the hotstring stage queued at their boot rank.
 HSE_DeferredRegistrationStart()
+; The prefix watcher's trigger index feeds near-miss analytics and catalogue
+; diagnostics, never expansion or the preview row, so it is built once ready
+; (maintainer decision, 4 December 2026). Built before ready it held the boot
+; thread about 250 ms (field log, 3 December 2026).
+TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
+; The dictionary layer reads its data and, when one of its switches is on, loads
+; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
+; boot step (docs/design/dictionary-autocorrect.md).
+TimerArmOneShotMs(DictionaryLayer_BootStart, 1)
+; The metrics ingest replays the journal into data.sql with a durable append:
+; armed in the metrics stage, it fired in the middle of the boot (KL_Init).
+if MetricsShortcuts.enabled && !KL_IngestStart()
+	LoggerError("Keystats", "The metrics ingest could not start after ready: keystats is not initialized.")
 ; Release retained lifecycle commands only after real input readiness.
 _TrayStartupCommands.NotifyReady()
 ; A tray clicked while the keyboard was registering opens now, from a timer, and
@@ -1627,6 +1608,31 @@ LoggerEvidence("BootProfile", "Boot summary: total_ms={1} stage_ms: {2}.", _Boot
 try DiagSnapshot_Emit(_BootTotalMs)
 catch as _SnapshotErr
 	LoggerError("Diagnostics", "Diagnostic snapshot could not be collected: {1}.", _SnapshotErr.Message)
+; The local reload control and the developer watchers serve no keystroke and no
+; tray row, so they start after ready instead of before it: the developer
+; watcher's first walk of the source tree alone took about 100 ms of every
+; developer reload (field log, 3 December 2026). They still start before the
+; smoke publishes its verdict, which checks the reload control.
+; The local reload command is optional: a control that cannot start is
+; reported and the ready driver keeps running without it.
+try DriverControl_Start()
+catch as _DriverControlErr
+	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
+; A developer run (tools/dev/run-windows-dev.ps1, or this script double-clicked
+; in a clone) reloads on a saved .ahk.
+try {
+	if (DevSource_Root() != "") {
+		LoggerInfo("ErgoptiPlus", "Developer source mode; the driver runs from {1} (clone root from {2}).",
+			_DriverDir, DevSource_Resolution()["origin"])
+		DevSourceWatcher_Start(_DriverDir, DevSource_GitDir(DevSource_Root()), ReloadPreservingSuspend)
+		; The collector's field run (diagnostics/engine/field_run/field_run.ahk) is optional too: the
+		; driver keeps running without it.
+		try FieldRun_Start(DevSource_Root(), () => ReloadPreservingSuspend())
+		catch as _FieldRunErr
+			LoggerError("FieldRun", "The developer field run could not start: {1}.", _FieldRunErr.Message)
+	}
+} catch as _DevSourceErr
+	LoggerError("ErgoptiPlus", "Developer source mode refused: {1}.", _DevSourceErr.Message)
 if (_DriverStartupSmokeDir != "") {
 		if _DriverSmokeInputQuarantined
 				LoggerInfo("Lifecycle", "Startup smoke quarantined from session input.")
@@ -1720,6 +1726,13 @@ if Features.Has("shortcuts") && Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_I
 
 if _DriverStartupSmokeDir == "" && IsCategoryGated("Hotstrings")
 	SetTimer(TooltipPositionWarmStart, -1)
+
+; The shared browser warm-up only makes the first window open faster. Started
+; before the keyboard registration, it held the boot thread 25-90 ms and its
+; environment callbacks interrupted the registration that followed (field log,
+; 3 December 2026); after ready, both land on the idle message loop.
+if _DriverStartupSmokeDir == ""
+	WebView_BeginBrowserWarmup()
 
 ; ── Deferred post-"ready" tasks ──────────────────────────────────────────────
 ; All the heavy off-critical-path work is armed HERE, after the driver is ready,

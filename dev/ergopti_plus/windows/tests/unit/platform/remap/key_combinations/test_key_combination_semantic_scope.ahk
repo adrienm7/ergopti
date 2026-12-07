@@ -1,7 +1,9 @@
 ﻿; static/ergopti_plus/windows/tests/unit/platform/remap/key_combinations/test_key_combination_semantic_scope.ahk
 
-; Actual boot, menu command, writer and rollback share one independently authored
-; current-schema image. Only launching the replacement process is injected.
+; Actual boot, menu command and writer share one independently authored
+; current-schema image. The scope applies live since 2026-12-04: one targeted
+; commit, then the state the rendered image leaves is published, so these
+; cases check the running tables right after the click, with no reload.
 _KCT_SemanticScopeSource(Shape) {
 	Taps := 'space_then_enter = "caps_word"`nleft_alt_then_caps_lock = "open_url"`nfuture_pair = "keep"`n'
 	Holds := 'space_then_enter = "ctrl"`nfuture_pair = "keep"`n'
@@ -40,14 +42,13 @@ _KCT_SemanticScope(Shape, Mode) {
 		global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatchTokens
 		global _MenuDispatchOwnerHandles, _MenuDispatchTokenCounter
 		global _ConfigTomlSnapshots, _ParseTomlCache, _TomlFileCache
+		global GestureActionParameters, CategoryEnabled, ConfigurationFile
+		SavedLive := _KCT_SaveLiveState()
+		SavedConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
 		Saved := { scans: _KeyCombinationScanNames, keys: _KeyCombinationKeysByScanName,
 			callbacks: _MenuDispatchCallbacks, fires: _MenuDispatchLastFire, tokens: _MenuDispatchTokens,
 			owners: _MenuDispatchOwnerHandles, counter: _MenuDispatchTokenCounter }
-		Fixture := 0, Rendered := 0, Bundle := 0, Refusal := 0
-		Launch(_Success, Borrowed, Refused) {
-			Bundle := Borrowed, Refusal := Refused
-			return true
-		}
+		Fixture := 0, Rendered := 0
 		try {
 			Fixture := _ScopeOwnerFixture(_KCT_SemanticScopeSource(Shape))
 			Cache := ParseConfigTomlFile(Fixture.path)
@@ -62,7 +63,12 @@ _KCT_SemanticScope(Shape, Mode) {
 			KeyCombinationsReadConfig(Map())
 			_MenuDispatchCallbacks := Saved.callbacks.Clone(), _MenuDispatchLastFire := Saved.fires.Clone()
 			_MenuDispatchTokens := Saved.tokens.Clone(), _MenuDispatchOwnerHandles := Saved.owners.Clone()
-			Fixture.options["reload"] := Launch
+			Fixture.options["rebuild"] := () => 1
+			ConfigurationFile := Fixture.path
+			GestureActionParameters := Map("combination__left_alt_then_caps_lock__open_url", "https://pair.test",
+				"keyboard__meta_b__open_url", "foreign-domain")
+			CategoryEnabled["KeyCombinations"] := false
+			ReloadsBefore := _MLA_ReloadCount()
 			Rendered := Menu()
 			Id := Mode == "recommended" ? "scope_restore" : "scope_clear"
 			AssertEqual(1, MenuRenderer_AppendCommand(Rendered, "key_combinations_group", Id,
@@ -87,7 +93,8 @@ _KCT_SemanticScope(Shape, Mode) {
 				Fixture.source := FSReadUtf8Exact(Fixture.path)
 			}
 			Receipt := (_MenuDispatchCallbacks[ItemId])()
-			AssertEqual("pending", Receipt["status"], "the real scope writer reaches replacement handoff")
+			AssertEqual("committed", Receipt["status"], "the real scope writer commits at once")
+			AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the scope applies live, without a reload")
 			AssertEqual(Fixture.source, FSReadUtf8Exact(Receipt["backup"]))
 			After := FSReadUtf8Exact(Fixture.path)
 			Snapshot := ConfigTomlDecodeSnapshot(After), Document := Snapshot.Document
@@ -119,17 +126,24 @@ _KCT_SemanticScope(Shape, Mode) {
 				ManifestDefaultFor("category_enabled.key_combinations")), "clear preserves the disabled group switch")
 			AssertContains(After, '["shortcuts.key_combination_taps"]`nspace_then_enter = "literal-dot-owner" # preserve exact foreign namespace')
 			AssertContains(After, 'text = "001" # preserve exact foreign bytes')
+			; Live right after the click: the tables the pair hotkeys read.
+			AssertEqual("none", KeyCombinationTapOf("space_then_enter"), "the removed tap is gone at once")
+			AssertEqual("none", KeyCombinationHoldOf("space_then_enter"), "the removed hold is gone at once")
+			AssertEqual(Mode == "recommended" ? "caps_word" : "none", KeyCombinationTapOf("left_alt_then_caps_lock"),
+				"the preset runs at once")
+			AssertEqual(Mode == "recommended", KeyCombinationsAreOn(), "the group switch is live as written")
+			AssertFalse(GestureActionParameters.Has("combination__left_alt_then_caps_lock__open_url"),
+				"the pair's parameter leaves the live parameters")
+			AssertEqual("foreign-domain", GestureActionParameters["keyboard__meta_b__open_url"], "other parameters stay")
+			; And the boot reader of the written file agrees with the live tables.
 			KeyCombinationsReadConfig(Snapshot.Cache)
 			AssertEqual("none", KeyCombinationTapOf("space_then_enter"), "the removed tap cannot return on reload")
 			AssertEqual("none", KeyCombinationHoldOf("space_then_enter"), "the removed hold cannot return on reload")
-			Refusal.Call("native close refused")
-			AssertEqual("refused", Receipt["status"])
-			AssertTrue(FSUtf8ExactMatches(Fixture.path, Fixture.source), "late refusal restores all source forms exactly")
 		} finally {
 			if Rendered is Menu
 				Rendered.Delete()
-			if Bundle is Object
-				_ConfigWriteTerminalRelease(Bundle)
+			_KCT_RestoreLiveState(SavedLive)
+			ConfigurationFile := IsSet(SavedConfig) ? SavedConfig : unset
 			_KeyCombinationScanNames := Saved.scans, _KeyCombinationKeysByScanName := Saved.keys
 			_MenuDispatchCallbacks := Saved.callbacks, _MenuDispatchLastFire := Saved.fires
 			_MenuDispatchTokens := Saved.tokens, _MenuDispatchOwnerHandles := Saved.owners

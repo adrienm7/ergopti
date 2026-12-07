@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_language_section_orders_dropped_on_windows/input.toml
+
+[_meta]
+schema_version = 20
+
+[hotstrings.order_overrides]
+autocorrection = ["technical_terms", "names"]
+french_autocorrection = ["minus", "accents"]

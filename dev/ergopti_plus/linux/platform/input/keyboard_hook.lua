@@ -1764,6 +1764,9 @@ function _number_row.preview(ev, source)
 	end
 	local record = _number_row.active
 	if not record or ev.remapped or ev.handoff then return nil end
+	-- A game in game mode types its number row natively (M.set_number_row_native_gate).
+	if ev.value ~= InputEvent.VALUE_UP and not record.owners.has(key) and _number_row.native_gate
+		and _number_row.native_gate() == true then return nil end
 	if record.owners.has(key) and ev.value ~= InputEvent.VALUE_UP
 		and not _number_row.event_current(record, ev, source) then
 		_number_row.retire(); return { suppressed = true }
@@ -3438,6 +3441,15 @@ end
 --- @return string mode
 function M.number_row_mode()
 	return _number_row.mode
+end
+
+--- Names the predicate that leaves the number row native for a press (game
+--- mode, modules/keymap/game_keys_focus.lua): a game reads its digit keys as
+--- they are, whatever order the number-row policy types elsewhere.
+--- @param gate function|nil () -> boolean; nil removes it.
+function M.set_number_row_native_gate(gate)
+	if gate ~= nil and type(gate) ~= "function" then error("keyboard_hook: the number-row gate must be a function", 2) end
+	_number_row.native_gate = gate
 end
 
 --- Every modifier currently held, keyed by name.

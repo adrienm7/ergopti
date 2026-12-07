@@ -26,6 +26,9 @@
 ---    the remaining operations (`hooks.current`), logs one WARNING and persists
 ---    no counter.
 --- 4. Privacy: only variable names and lengths reach the log, never a value.
+--- 5. A refusal is visible: one WARNING and the translated
+---    `hotstring_template.refusal.*` notice naming the variable, as on Windows
+---    and Linux, so an empty clipboard never looks like a dead hotstring.
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.logger")
@@ -114,9 +117,13 @@ end
 ---   names = fn() -> table|nil (the driver language's month and weekday names),
 ---   random = fn(min, max) -> integer,
 ---   secure_field = fn() -> boolean|nil (true: a password field has the focus),
----   deadline_sec = number (the one prefetch deadline) }
+---   deadline_sec = number (the one prefetch deadline),
+---   translate = fn(key) -> string (the driver's i18n lookup),
+---   notice = fn(text) (the warning notification a refusal shows) }
 --- @return table executor
 function M.new(deps)
+	assert(type(deps.translate) == "function", "the template executor needs a translate function")
+	assert(type(deps.notice) == "function", "the template executor needs a notice function")
 	local executor = {}
 	local active = {}
 
@@ -148,9 +155,12 @@ function M.new(deps)
 		return #deps.engine.requirements(compiled) > 0
 	end
 
-	--- Logs one refusal (reason and variable name only) and answers it.
+	--- Logs one refusal (reason and variable name only), shows its translated
+	--- notice and answers it.
 	local function refuse(on_done, reason, name)
 		Logger.warn(LOG, "A template hotstring was refused: %s%s.", reason, name and (" (" .. name .. ")") or "")
+		local text = deps.translate("hotstring_template.refusal." .. reason)
+		deps.notice((text:gsub("%%1", function() return name or "" end)))
 		on_done({ ok = false, reason = reason, name = name })
 	end
 
@@ -178,8 +188,7 @@ function M.new(deps)
 	--- @return function cancel Stops the prefetch; `on_done` is then never called.
 	function executor.resolve(compiled, on_done)
 		if deps.secure_field() == true then
-			Logger.debug(LOG, "A template hotstring was left alone: the focused field is a secure field.")
-			on_done({ ok = false, reason = "secure_field" })
+			refuse(on_done, Template.PROVIDER_REFUSALS.secure_field)
 			return function() end
 		end
 		local requirements, deferred = classify(compiled)
@@ -244,14 +253,14 @@ function M.new(deps)
 		end)
 		if type(armed) ~= "table" or committed ~= true then
 			finished = true
-			refuse(on_done, "unavailable")
+			refuse(on_done, Template.PROVIDER_REFUSALS.cancelled)
 			return function() end
 		end
 		deadline_handle = armed
 		local first = deps.timer.after(0, function() fetch_from(1) end)
 		if type(first) ~= "table" then
 			cancel()
-			refuse(on_done, "unavailable")
+			refuse(on_done, Template.PROVIDER_REFUSALS.cancelled)
 		end
 		return cancel
 	end

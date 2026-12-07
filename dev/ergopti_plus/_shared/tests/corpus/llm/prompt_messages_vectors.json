@@ -1,0 +1,60 @@
+{
+	"_comment": "The chat messages of one prediction request, from the profile template as profiles.json stores it (with its {context} placeholder), the capped context and its tail. The instructions, with an empty {context}, are the system turn and the typed text is the user turn, LAST in the prompt: two consecutive triggers then share every token up to the old text, so the server's prompt cache keeps the whole instruction block. A template with the text in its middle was prefilled again after the text at every trigger. A blank system turn is left out. A profile naming PREFIX and TAIL gets them as its user turn.",
+	"drivers": {
+		"windows": "Replays every vector through _LLM_Ollama_BuildMessages and _LLMRemote_BuildRequestContext (windows/tests/unit/ai/api/test_prompt_messages_vectors.ahk).",
+		"linux": "Replays every vector through the shared prompt_builder_core.build_messages (linux/tests/unit/ai/engine/prediction/test_messages.lua).",
+		"macos": "Uses the shared prompt_builder_core.build_messages shape; the profile is resolved with an empty {context} before its backends see it (macos/ai/engine/settings/profiles.lua)."
+	},
+	"vectors": [
+		{
+			"id": "the-basic-template-puts-the-text-last",
+			"template": "You are a completion engine.\nReturn only the words to append.\n\nUser context: {context}",
+			"context": "Bonjour Marc, je vous ",
+			"tail": "Marc, je vous ",
+			"expect": [
+				{
+					"role": "system",
+					"content": "You are a completion engine.\nReturn only the words to append.\n\nUser context: "
+				},
+				{ "role": "user", "content": "Bonjour Marc, je vous " }
+			]
+		},
+		{
+			"id": "a-placeholder-in-the-middle-is-emptied-and-the-text-still-goes-last",
+			"template": "Before {context} after.",
+			"context": "du texte ",
+			"tail": "texte ",
+			"expect": [
+				{ "role": "system", "content": "Before  after." },
+				{ "role": "user", "content": "du texte " }
+			]
+		},
+		{
+			"id": "the-raw-profile-has-no-system-turn",
+			"template": "{context}",
+			"context": "du texte ",
+			"tail": "texte ",
+			"expect": [{ "role": "user", "content": "du texte " }]
+		},
+		{
+			"id": "a-template-without-placeholder-is-the-system-turn",
+			"template": "Continue the text.",
+			"context": "du texte ",
+			"tail": "texte ",
+			"expect": [
+				{ "role": "system", "content": "Continue the text." },
+				{ "role": "user", "content": "du texte " }
+			]
+		},
+		{
+			"id": "a-prefix-and-tail-profile-gets-them-as-its-user-turn",
+			"template": "Fix the TAIL of the PREFIX.",
+			"context": "le chat noire ",
+			"tail": "noire ",
+			"expect": [
+				{ "role": "system", "content": "Fix the TAIL of the PREFIX." },
+				{ "role": "user", "content": "PREFIX: \"le chat noire \"\nTAIL: \"noire \"" }
+			]
+		}
+	]
+}

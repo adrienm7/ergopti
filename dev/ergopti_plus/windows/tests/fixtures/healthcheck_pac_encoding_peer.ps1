@@ -28,10 +28,8 @@ if (-not $Valid) {
 }
 $Expected = [Text.UTF8Encoding]::new($false, $true).GetBytes($Script)
 [IO.File]::WriteAllBytes((Join-Path $Directory 'response.bin'), $Bytes)
-$Definition = [IO.File]::ReadAllText($WorkerPath, [Text.UTF8Encoding]::new($false, $true))
-$Match = [regex]::Match($Definition, "Add-Type -TypeDefinition @'\n([\s\S]*?)\n'@")
-if (-not $Match.Success) { throw 'The genuine PAC source definition is missing.' }
-Add-Type -TypeDefinition $Match.Groups[1].Value -IgnoreWarnings -WarningAction SilentlyContinue
+# The worker's own assembly, built from windows/native/script_assemblies (assemblies.json).
+[void][Reflection.Assembly]::LoadFrom((Join-Path (Split-Path -Parent $WorkerPath) 'ergopti_network_pac.dll'))
 Add-Type -TypeDefinition @'
 using System;
 using System.IO;

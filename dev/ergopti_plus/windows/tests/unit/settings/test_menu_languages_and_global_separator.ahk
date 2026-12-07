@@ -270,8 +270,11 @@ _MLG_DebugTestsCloseTheMenu() {
 		; A group title is drawn through the one section header format; "" is a separator.
 		Expected := [MenuSectionTitle(t("menu.debug.header_tests_network")), t("menu.debug.field_check_network"), "",
 			MenuSectionTitle(t("menu.debug.header_tests_remapping")), t("menu.debug.composer_check"),
-			t("menu.debug.send_probe"), t("menu.debug.hook_probe")]
-		AssertEqual(Expected.Length, Tests.Length, "Tests holds the four Windows checks in two titled groups")
+			t("menu.debug.send_probe"), t("menu.debug.hook_probe"), "",
+			MenuSectionTitle(t("menu.debug.header_tests_ai")),
+			t("menu.debug.ai_runtime_benchmark") . " — " . _MR_ReasonHead(t("platform_reason.ai_benchmark_runs_on_macos"))]
+		AssertEqual(Expected.Length, Tests.Length,
+			"Tests holds the four Windows checks in two titled groups, then the greyed AI benchmark")
 		for Position, Label in Expected
 			AssertEqual(Label, Tests[Position], "Tests keeps the topic order at " . Position)
 		for Key in ["menu.debug.field_check_network", "menu.debug.composer_check", "menu.debug.send_probe",

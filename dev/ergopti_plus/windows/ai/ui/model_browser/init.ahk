@@ -612,8 +612,12 @@ _LLM_MBW_BuildPayload() {
 	OllamaInstall := _LLM_MBW_OllamaInstallJson(Blocked, OllamaInstalled)
 	MlxInstall :="{state:" . JsonStringLiteral("unsupported") . ",reason_key:"
 		. JsonStringLiteral("model_browser.reason_mlx_unsupported_os") . "}"
+	; MTPLX runs only on macOS 14+ with Apple silicon (mtplx_runtime.json): listed, unavailable, with its reason.
+	MtplxInstall := "{state:" . JsonStringLiteral("unsupported") . ",reason_key:"
+		. JsonStringLiteral("model_browser.reason_mtplx_unsupported_os") . "}"
 	Backends := _LLM_MBW_BackendJson("ollama", OllamaReason == "", OllamaReason, OllamaTools, OllamaReason == "", OllamaInstall)
 		. "," . _LLM_MBW_BackendJson("mlx", false, "model_browser.reason_mlx_unsupported_os", [], false, MlxInstall)
+		. "," . _LLM_MBW_BackendJson("mtplx", false, "model_browser.reason_mtplx_unsupported_os", [], false, MtplxInstall)
 		. "," . _LLM_MBW_BackendJson("api", Blocked == "", Blocked, ApiTools, false)
 	ModelsJson := ""
 	for Json in Models

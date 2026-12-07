@@ -138,12 +138,21 @@ end
 ---   game_keys.lua route, app = the front application's identity or nil,
 ---   app_name = the name the row shows for it (default `app`; an identity such as a bundle id or an
 ---   executable file name is no name a person reads), app_choice = its own choice or nil,
----   choose = function(choice), choose_app = function(choice|nil) }
+---   choose = function(choice), choose_app = function(choice|nil),
+---   chat = { keys = the front game's chat keys (game_chat.lua keys_for), edit = function() opening
+---   the chat-key prompt, resync_label = the resync chord as a person reads it ("AltGr+`"),
+---   reason_key = a platform_reason.* key greying a part the OS cannot do here, or nil } }
 --- @return table rows One row holding the choices.
 function M.game_keys_rows(opts)
 	if type(opts.choose) ~= "function" or type(opts.choose_app) ~= "function" or type(opts.route) ~= "function" then
 		error("The game keys need their choose, choose_app and route ports.")
 	end
+	local chat = opts.chat
+	if type(chat) ~= "table" or type(chat.edit) ~= "function" or type(chat.keys) ~= "table"
+		or type(chat.resync_label) ~= "string" then
+		error("The game keys need their chat port: keys, edit and resync_label.")
+	end
+	local GameChat = require("layouts.engine.emulation.game_chat")
 	local t = opts.t
 	local GameKeys = require("layouts.engine.emulation.game_keys")
 	local function choice_row(choice, checked, game, action)
@@ -159,6 +168,10 @@ function M.game_keys_rows(opts)
 		items[#items + 1] = row
 	end
 	if note ~= nil then items[#items + 1] = { label = t(note), disabled = true } end
+	-- How a listed game behaves, and what the OS cannot do of it here.
+	items[#items + 1] = { label = t("menu.layout.game_chat_help"):gsub("{1}", function() return chat.resync_label end),
+		disabled = true }
+	if chat.reason_key ~= nil then items[#items + 1] = { label = t(chat.reason_key), disabled = true } end
 	if opts.app == nil then
 		items[#items + 1] = { label = t("menu.layout.game_keys_no_app"), disabled = true }
 	else
@@ -166,6 +179,13 @@ function M.game_keys_rows(opts)
 			action = function() opts.choose_app(nil) end } }
 		for _, choice in ipairs(GameKeys.CHOICES) do
 			own[#own + 1] = (choice_row(choice, choice == opts.app_choice, true, function() opts.choose_app(choice) end))
+		end
+		-- A listed game: the keys that open its chat (game mode until one of them).
+		if opts.app_choice ~= nil then
+			own[#own + 1] = { separator = true }
+			local keys_label = GameChat.format(chat.keys)
+			own[#own + 1] = { label = t("menu.layout.game_chat_app_keys"):gsub("{1}", function() return keys_label end),
+				action = chat.edit }
 		end
 		local app_name = opts.app_name or opts.app
 		local title = t("menu.layout.game_keys_app"):gsub("{1}", function() return app_name end)

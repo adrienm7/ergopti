@@ -50,13 +50,15 @@ _LLM_Engine_CaptureAcceptSource() {
 }
 
 /**
- * Called on every relevant keystroke. Resets the debounce timer.
+ * Called on every relevant keystroke. Resets the debounce timer, and arms it
+ * again only when the buffer ends at a word boundary: an automatic prediction
+ * never fires inside a word (the shared plan's word_boundary rule).
  * Callers (llm_bridge.ahk) pass the current typed buffer.
  * @param {string} buffer - Full typed context up to the caret.
  * @param {Func|Integer} ScheduleFn - A scheduler of SetTimer's signature that
  *     arms this debounce, or 0 for the engine's TimerScheduler port.
  */
-LLM_Engine_OnKeystroke(buffer, delay_override_ms := "", ScheduleFn := 0,
+LLM_Engine_OnKeystroke(buffer, ScheduleFn := 0,
 		PublishGuard := unset, SourceReceipt := unset) {
 	global _LLM_Engine
 	local _c := Critical("On")
@@ -87,16 +89,15 @@ LLM_Engine_OnKeystroke(buffer, delay_override_ms := "", ScheduleFn := 0,
 		if IsSet(PublishGuard) && !PublishGuard.Call()
 			return false
 		_LLM_Engine["last_buffer"] := buffer
-		; A word-end fast-fire (instant_on_word_end) passes a delay override; otherwise the
-		; plan arms the configured debounce, or nothing when that is "never".
-		HasOverride := delay_override_ms != "" and IsNumber(delay_override_ms)
-		Decision := _LLM_Engine_PlanInput(HasOverride
-			? Map("cause", "override", "delay_ms", Max(0, delay_override_ms)) : Map("cause", "typing"))
+		; The plan arms a completed word only: at once with instant_on_word_end, else
+		; after the configured debounce, or nothing when that is "never".
+		Decision := _LLM_Engine_PlanInput(Map("cause", "typing",
+			"ends_word", LLMRequestPlan.EndsAtWordBoundary(buffer)))
 		if Decision["action"] != "arm"
 			return
 		_LLM_Engine["pending_timer"] := _LLM_Engine_FireArmed.Bind(Decision["token"], buffer, AcceptSource,
 			LLM_Engine_LiveOverride())
-		_LLM_Engine_ArmTimer(_LLM_Engine["pending_timer"], _LLM_Engine_ArmPeriod(Decision, HasOverride), ScheduleFn)
+		_LLM_Engine_ArmTimer(_LLM_Engine["pending_timer"], _LLM_Engine_ArmPeriod(Decision), ScheduleFn)
 		_LLM_Engine["timer_active"] := true
 	} finally {
 		Critical(_c)
@@ -119,10 +120,14 @@ _LLM_Engine_PlanInput(Event) {
 	return Decisions[Decisions.Length]
 }
 
-/** The one-shot SetTimer period of an arm; an override of 0 stays near-immediate. */
-_LLM_Engine_ArmPeriod(Decision, HasOverride) {
-	return HasOverride ? -Max(1, Decision["delay_ms"])
-		: LLM_Option_DebounceTimerPeriod(Decision["delay_ms"])
+/**
+ * The one-shot SetTimer period of an arm. A zero delay (an instant word end, an
+ * override of 0) stays near-immediate: SetTimer's period 0 would delete the timer.
+ */
+_LLM_Engine_ArmPeriod(Decision) {
+	if Decision["why"] == LLMRequestPlan.REASON["override"] || Decision["delay_ms"] == 0
+		return -Max(1, Decision["delay_ms"])
+	return LLM_Option_DebounceTimerPeriod(Decision["delay_ms"])
 }
 
 /**
@@ -176,6 +181,11 @@ LLM_Engine_StartTimer(delaySec := "", buffer := "", PublishGuard := unset,
 	; cancel/re-arm transaction, so a stale callback cannot cancel a newer timer.
 	AcceptSource := IsSet(SourceReceipt) ? _LLM_Engine_NormalizeAcceptSource(SourceReceipt) : _LLM_Engine_CaptureAcceptSource()
 	HasOverride := delaySec != "" and IsNumber(delaySec)
+	EndsWord := LLMRequestPlan.EndsAtWordBoundary(buffer)
+	; A hotstring chain inside a word would predict there once the tooltip
+	; closed: an automatic prediction waits for a completed word.
+	if HasOverride && !EndsWord
+		return false
 	Override := LLM_Engine_LiveOverride()
 	PreviousCritical := Critical("On")
 	try {
@@ -185,12 +195,13 @@ LLM_Engine_StartTimer(delaySec := "", buffer := "", PublishGuard := unset,
 		; The hotstring chain is the automatic trigger too: live mode redirects it,
 		; and "never" arms nothing unless an override asks for a delay of its own.
 		Decision := _LLM_Engine_PlanInput(HasOverride
-			? Map("cause", "override", "delay_ms", Max(0, Round(delaySec * 1000))) : Map("cause", "typing"))
+			? Map("cause", "override", "delay_ms", Max(0, Round(delaySec * 1000)))
+			: Map("cause", "typing", "ends_word", EndsWord))
 		if Decision["action"] != "arm"
 			return false
 		_LLM_Engine["last_buffer"] := buffer
 		_LLM_Engine["pending_timer"] := _LLM_Engine_FireArmed.Bind(Decision["token"], buffer, AcceptSource, Override)
-		_LLM_Engine_ArmTimer(_LLM_Engine["pending_timer"], _LLM_Engine_ArmPeriod(Decision, HasOverride), ScheduleFn)
+		_LLM_Engine_ArmTimer(_LLM_Engine["pending_timer"], _LLM_Engine_ArmPeriod(Decision), ScheduleFn)
 		_LLM_Engine["timer_active"] := true
 	} finally {
 		Critical(PreviousCritical)

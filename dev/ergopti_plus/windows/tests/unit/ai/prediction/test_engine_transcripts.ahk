@@ -235,7 +235,7 @@ class _LET_World {
 		global _LLM_Bridge_Buffer
 		this.Buffer := Text
 		_LLM_Bridge_Buffer := Text
-		LLM_Engine_OnKeystroke(Text, "", 0, , Map("hwnd", 101, "control", 102))
+		LLM_Engine_OnKeystroke(Text, 0, , Map("hwnd", 101, "control", 102))
 	}
 
 	Elapse(Ms) {
@@ -279,6 +279,7 @@ _LET_WithWorld(Config, Body) {
 			"api_entries", [_LET_Entry()], "api_entry_id", "cerebras-1",
 			"profile_id", Config["profile"], "n_predictions", Config["count"],
 			"user_profiles", _LET_UserProfiles(Config), "debounce_ms", Config["debounce_ms"],
+			ConfigLeaf.INSTANT_ON_WORD_END, false,
 			"min_words", LLM_Defaults["llm_min_words"], "max_words", LLM_Defaults["llm_max_words"],
 			"show_info_bar", LLM_Defaults["llm_show_info_bar"],
 			"show_all_at_once", LLM_DisplayShowAll(LLM_Defaults["llm_streaming_multi"]))

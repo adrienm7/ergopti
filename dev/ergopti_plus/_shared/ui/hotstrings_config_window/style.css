@@ -311,3 +311,26 @@ main {
 	font-size: 12px;
 	font-weight: 400;
 }
+
+/* « Mots jamais corrigés »: below the cards, outside the scrolling list. */
+.disabled-entries {
+	background: var(--surface-2);
+	border-top: 1px solid var(--border);
+	max-height: 30vh;
+	overflow-y: auto;
+	padding: 8px 20px 12px;
+}
+
+.disabled-entries h2 {
+	font-size: 13px;
+	margin: 0 0 6px;
+}
+
+.disabled-entries ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}

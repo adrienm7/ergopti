@@ -33,6 +33,8 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\game_keys.ahk
+#Include %A_LineFile%\..\game_chat.ahk
+#Include %A_LineFile%\..\game_chat_mode.ahk
 
 
 
@@ -211,6 +213,9 @@ LayoutRowsAllEmulated(Switches := unset) {
  * @returns {Boolean}
  */
 LayoutRowIsEmulated(Sc) {
+	; A game in game mode types plain QWERTY: no row is Ergopti's (game_chat_mode.ahk).
+	if GameChatMode_InGameMode()
+		return false
 	; « Touches de jeu » at their physical place in a game, with the Ergopti
 	; system layout installed: that layout types there (GameKeys_PassThrough).
 	if GameKeys_PassThrough()
@@ -295,6 +300,9 @@ KeylayoutEmulation_LayerIsActive(Feature) {
 _KLE_BaseCriterion(Sc, Shift, ForegroundFn := 0, *) {
 	global KLE_State, KEYLAYOUT_NEUTRAL_STATE
 	if !KeylayoutEmulation_IsActive()
+		return false
+	; Game mode: not even a pending dead key takes the game's keys.
+	if GameChatMode_InGameMode()
 		return false
 	if KLE_State != KEYLAYOUT_NEUTRAL_STATE
 		return true

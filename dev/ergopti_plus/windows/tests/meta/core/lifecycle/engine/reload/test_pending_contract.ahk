@@ -102,8 +102,9 @@ _RBL_EveryBundleLenderTakesTheRefusalBack() {
 			Offenders .= (Offenders == "" ? "" : "; ")
 				. "ReloadPreservingSuspend(" . Args[1] . ", " . Args[2] . ")"
 	}
-	; Shared hotstring bulk admission consolidates the audited routed census.
-	Assert(Calls >= 22,
+	; Shared hotstring bulk admission consolidates the audited routed census; the
+	; tray commands applied live since 2026-12-04 left 21 sites.
+	Assert(Calls >= 21,
 		"the scan must still find the reload call sites (found " . Calls . ")")
 	Assert(Lenders >= 4,
 		"the scan must still find the bundle lenders: paths editor, onboarding, reset and channel switch (found "

@@ -536,7 +536,7 @@ Test("hotstrings-scope: a built-in section waits its config.toml leaf, else its 
 ; journal is the same whichever sections it carries, and it costs far more than
 ; the per-family checks. Each family keeps its own assertions.
 _HotstringsScopeMeasuredDelayRoundTrip() {
-	static Families := ["names", "abbreviations", "technical_terms"]
+	static Families := ["brands_consumer", "acronyms_tech", "data_science"]
 	global _HotstringsOverrides, _HSResolveCache, _HSResolveGen, HotstringGroupConfig
 	Saved := { overrides: _HotstringsOverrides, cache: _HSResolveCache, generation: _HSResolveGen,
 		groups: HotstringGroupConfig }

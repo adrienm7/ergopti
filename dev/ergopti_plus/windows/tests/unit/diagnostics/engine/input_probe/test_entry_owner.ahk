@@ -40,14 +40,14 @@ _IPET_ChildSource() {
 	; The probe presents its target through the shared window presenter and
 	; arms its rival through the timer adapter.
 	for Symbol in ["LoggerSetTestSink", "WallClockTimestamp", "TickElapsed", "WMPresentWindow", "TimerSetCallback",
-		"PerfClockTicks", "InputProbeNativeCallNext", "KS_IsDown"] {
+		"PerfClockTicks", "InputProbeNativeCallNext", "KS_IsDown", "TestProgress_Text"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "", "The real probe requires its genuine whole support owner: " . Symbol)
 		AssertFalse(Seen.Has(Owner), "The native support owners must be distinct")
 		Seen[Owner] := true
 		Code .= "#Include " . Owner . "`n"
 	}
-	AssertEqual(8, Seen.Count, "The real logger, native clocks, window presenter, timer, clock, hook and key-state adapters must be present")
+	AssertEqual(9, Seen.Count, "The real logger, native clocks, window presenter, timer, clock, hook, key-state and progress owners must be present")
 	Owner := _DriverProductionFileForSymbol("InputProbe_RunHookOrder")
 	Source := FSReadStrict(Owner)
 	; The copy lives elsewhere; its relative adapter includes are the owners above.

@@ -96,6 +96,16 @@ TrayMenuFont_Init() {
 	return true
 }
 
+; Removes the popup handler when the driver exits, before its variables are
+; freed (MenuPopulation_Shutdown explains why an exit can meet an open menu).
+TrayMenuFont_Uninstall() {
+	OnMessage(TRAY_MENU_FONT_WM_INITMENUPOPUP, TrayMenuFont_OnInitPopup, 0)
+	; The open menu keeps measuring and drawing its owner-drawn rows.
+	OnMessage(TRAY_MENU_FONT_WM_MEASUREITEM, TrayMenuFont_OnMeasureItem, 0)
+	OnMessage(TRAY_MENU_FONT_WM_DRAWITEM, TrayMenuFont_OnDrawItem, 0)
+	OnMessage(TRAY_MENU_FONT_WM_MENUCHAR, TrayMenuFont_OnMenuChar, 0)
+}
+
 ; Puts the popup handler after every other WM_INITMENUPOPUP handler, so the
 ; deferred rows are appended before they are converted. Called by the boot and
 ; after each tray rebuild, which may have registered the population's handler.

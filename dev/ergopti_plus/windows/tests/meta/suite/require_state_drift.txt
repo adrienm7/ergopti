@@ -21,7 +21,6 @@ hotstrings/engine/matcher/engine.ahk
 infra/nav_layer_helpers.ahk
 infra/suppressive_inputhook_ownership.ahk
 infra/tap_keys.ahk
-menu/engine/helpers.ahk
 modules/keymap/keylayout/layout_registry.ahk
 platform/remap/nav_layer_table.ahk
 platform/remap/space.ahk

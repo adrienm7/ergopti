@@ -66,8 +66,8 @@ _GES_MenuCommands(ScopeOptions) {
 
 /**
  * Shows why a gesture is offered or greyed out, behind the menu's « Infos… » row.
- * It reads no registry and rebuilds nothing: the text is static, so the click
- * path stays a single message box.
+ * It reads no registry and rebuilds nothing: the text is static apart from
+ * the cached availability, so the click path stays a single message box.
  * The text is several sentences long, and AutoHotkey refuses a menu item name
  * over 260 UTF-16 units. On Windows the driver takes the system's own
  * assignment over itself, so the shared "remove the system assignment first"
@@ -75,7 +75,19 @@ _GES_MenuCommands(ScopeOptions) {
  * @returns {String} The native button the user pressed.
  */
 GestureShowRecommendedInfo() {
-	return Ui_MsgBox(t("menu.gestures.recommended_reason_windows"), t("menu.gestures.notify_title"), "Iconi")
+	return Ui_MsgBox(GestureRecommendedInfoText(), t("menu.gestures.notify_title"), "Iconi")
+}
+
+/**
+ * The « Infos… » text: the Windows reason, then the whole reason of every
+ * greyed slot, whose row shows only its head (a Win32 menu row has no tooltip).
+ * @returns {String}
+ */
+GestureRecommendedInfoText() {
+	Text := t("menu.gestures.recommended_reason_windows")
+	for Reason in GestureSystemUnavailableReasons()
+		Text .= "`n`n" . Reason
+	return Text
 }
 
 ; True when the gestures feature is switched on in the loaded configuration.
@@ -112,8 +124,11 @@ _GES_ApplyScope(Mode, Options := unset) {
 ; the headers are the ones macOS declares per group.
 ; Row DATA since 2026-08-07, as on Linux: each label is the slot plus the action
 ; currently bound to it, which no static declaration can carry.
-; A slot the system does not map to Ergopti's shortcut is greyed out and its
-; label ends with the reason; the availability is re-read at every build.
+; A slot the system does not map to Ergopti's shortcut is greyed out with its
+; reason key: the renderer ends the label with the reason's head only
+; (« not configured »), as every greyed row with a reason, so the menu stays
+; narrow; « Infos… » gives the whole reason. The availability is re-read at
+; every build.
 ; @param ReadFn {Func|0} Injectable registry reader (tests); the real one when omitted.
 _GES_SlotRows(ReadFn := 0) {
 	global GESTURE_SLOTS
@@ -166,13 +181,15 @@ _GES_SlotRow(Slot) {
 	CurrentLabel  := GESTURE_ACTIONS.Has(CurrentAction)
 		? GestureActionDisplayLabel(CurrentAction, GestureBindingId("gesture", Slot))
 		: t("dialog.action_picker.disabled")
-	Reason := GestureSystemUnavailableReason(Slot)
+	ReasonKey := GestureSystemUnavailableReasonKey(Slot)
 	PickAction := ((_s, _l) => (*) => ShowActionPicker(_l,
 		GestureAssignments.Has(_s) ? GestureAssignments[_s] : "none",
 		(Id) => SetGestureSlotAction(_s, Id), false, GestureBindingId("gesture", _s)))(Slot, SlotLabel)
 	Row := Map(
-		"label",    LabelValue(SlotLabel, CurrentLabel) . (Reason != "" ? " — " . Reason : ""),
-		"disabled", !GestEnabled || Reason != "")
+		"label",    LabelValue(SlotLabel, CurrentLabel),
+		"disabled", !GestEnabled || ReasonKey != "")
+	if (ReasonKey != "")
+		Row["disabled_reason_key"] := ReasonKey
 	Items := GestureSlotMode(Slot) != "" ? _GES_SwipeSlotItems(Slot, PickAction, GestEnabled) : false
 	if (Items is Array)
 		Row["items"] := Items
@@ -219,13 +236,23 @@ _GES_SwipeSlotItems(Slot, PickAction, Ready) {
 		Map("gesture_mode_options", ModeRows, "gesture_sensitivity_options", StepRows))
 }
 
-; Applies a new action to a gesture slot and reloads.
-SetGestureSlotAction(Slot, ActionName) {
+; Applies a new action to a gesture slot, live: the assignment owner publishes
+; GestureAssignments with the durable write and GestureRunSlotAction reads it
+; at each gesture, so nothing is registered again; only the menu follows.
+; @param Slot {String} Gesture slot id.
+; @param ActionName {String} A catalogue action id, or "none".
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
+; @returns {Boolean} False when nothing was committed.
+SetGestureSlotAction(Slot, ActionName, RebuildFn := 0) {
 	global GestureAssignments
 	if !GestureAssignConfiguredAction(&GestureAssignments,
 			"gesture", "gestures", Slot, ActionName)
 		return false
-	return ReloadPreservingSuspend()
+	LoggerInfo("Gestures", "Gesture slot '{1}' runs '{2}' from now on, without a reload.", Slot, ActionName)
+	Rebuilt := HasMethod(RebuildFn, "Call") ? RebuildFn.Call() : RebuildTrayMenu()
+	if !((Rebuilt is Integer) && Rebuilt == 1)
+		LoggerError("Gestures", "The gesture slot changed live, but the tray rebuild was refused; the menu shows it at its next rebuild.")
+	return true
 }
 
 ; Toggles the Gestures enabled state and reloads.

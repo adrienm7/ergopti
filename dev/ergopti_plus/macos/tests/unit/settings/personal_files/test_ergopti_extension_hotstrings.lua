@@ -210,12 +210,14 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 		local without = sections_of(false)
 		Packs._reset()
 
-		helpers.assert_eq(names, { "repeat_corrections", "text_expansion_symbols", "text_expansion_symbols_typst" },
+		helpers.assert_eq(names, { "repeat_corrections", "text_expansion_brands", "text_expansion_git",
+			"text_expansion_symbols", "text_expansion_symbols_typst" },
 			"the section the extension binds keeps the place the magic key's order gives it")
 		helpers.assert_eq(type(descriptions.repeat_corrections), "table",
 			"with the localized description of the extension's file, not its raw id")
 		helpers.assert_true(tostring(descriptions.repeat_corrections.en):find("(ê→u)", 1, true) ~= nil)
-		helpers.assert_eq(without, { "text_expansion_symbols", "text_expansion_symbols_typst" },
+		helpers.assert_eq(without, { "text_expansion_brands", "text_expansion_git", "text_expansion_symbols",
+			"text_expansion_symbols_typst" },
 			"the magic key's own file no longer carries it")
 
 		local boot = helpers.read_driver_source("local function is_user_hotstrings_copy(path)")
@@ -246,14 +248,14 @@ local function distance_reference()
 end
 
 helpers.describe("Ergopti extension distance reduction", function()
-	helpers.it("(ergopti-distance-ext) owns all 101 historical rules and their metadata without a common duplicate", function()
+	helpers.it("(ergopti-distance-ext) owns all 102 rules and their metadata without a common duplicate", function()
 		Packs._reset()
 		Packs.discover(roots(true), real_io())
 		local path = Packs.route("distancesreduction", nil)
 		helpers.assert_true(type(path) == "string", "Ergopti owns the historical category")
 		helpers.assert_true(path:find("/layouts/registry/ergopti/hotstrings/distancesreduction.toml", 1, true) ~= nil)
 		local reference = distance_reference()
-		helpers.assert_eq(#reference.entries, 101)
+		helpers.assert_eq(#reference.entries, 102)
 		local document = TomlCodec.decode(assert(real_io().read_file(path)))
 		helpers.assert_eq(document._meta, reference.meta, "all localized descriptions, delays and section ordering survive")
 		local count = 0

@@ -13,24 +13,38 @@
 	},
 	"samples": [
 		{
-			"id": "autocorrection.abbreviations.adn",
+			"id": "autocorrection.acronyms_tech.api",
 			"family": "autocorrection",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
-			"section": "abbreviations",
-			"trigger": "adn",
-			"buffer": "adn",
+			"section": "acronyms_tech",
+			"trigger": "api",
+			"buffer": "api",
 			"terminator": " ",
 			"expected": {
 				"matched": true,
-				"replacement": "ADN",
+				"replacement": "API",
 				"backspace_count": 3
 			}
 		},
 		{
-			"id": "autocorrection.names.autohotkey",
+			"id": "autocorrection.brands_consumer.chatgpt",
 			"family": "autocorrection",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
-			"section": "names",
+			"section": "brands_consumer",
+			"trigger": "chatgpt",
+			"buffer": "chatgpt",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "ChatGPT",
+				"backspace_count": 7
+			}
+		},
+		{
+			"id": "autocorrection.brands_dev.autohotkey",
+			"family": "autocorrection",
+			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
+			"section": "brands_dev",
 			"trigger": "autohotkey",
 			"buffer": "autohotkey",
 			"terminator": " ",
@@ -41,10 +55,10 @@
 			}
 		},
 		{
-			"id": "autocorrection.technical_terms.adaboost",
+			"id": "autocorrection.data_science.adaboost",
 			"family": "autocorrection",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/autocorrection.toml",
-			"section": "technical_terms",
+			"section": "data_science",
 			"trigger": "adaboost",
 			"buffer": "adaboost",
 			"terminator": " ",
@@ -80,6 +94,20 @@
 				"matched": true,
 				"replacement": "α",
 				"backspace_count": 7
+			}
+		},
+		{
+			"id": "magic_key.text_expansion_brands.gh★",
+			"family": "magic_key",
+			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/magickey.toml",
+			"section": "text_expansion_brands",
+			"trigger": "gh★",
+			"buffer": "gh★",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "GitHub",
+				"backspace_count": 3
 			}
 		},
 		{
@@ -153,16 +181,16 @@
 			}
 		},
 		{
-			"id": "sfbs_reduction.e_circ.ê,",
+			"id": "sfbs_reduction.e_circ.éê",
 			"family": "sfbs_reduction",
 			"file": "layouts/registry/ergopti/hotstrings/sfbsreduction.toml",
 			"section": "e_circ",
-			"trigger": "ê,",
-			"buffer": "ê,",
+			"trigger": "éê",
+			"buffer": "éê",
 			"terminator": " ",
 			"expected": {
 				"matched": true,
-				"replacement": "u,",
+				"replacement": "eo",
 				"backspace_count": 2
 			}
 		},
@@ -251,10 +279,10 @@
 			}
 		},
 		{
-			"id": "french_autocorrection.accents.abim",
+			"id": "french_autocorrection.circumflex.abim",
 			"family": "french_autocorrection",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
-			"section": "accents",
+			"section": "circumflex",
 			"trigger": "abim",
 			"buffer": "abim",
 			"terminator": " ",
@@ -265,10 +293,10 @@
 			}
 		},
 		{
-			"id": "french_autocorrection.typographic_apostrophe.c'",
+			"id": "french_autocorrection.elision.c'",
 			"family": "french_autocorrection",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
-			"section": "typographic_apostrophe",
+			"section": "elision",
 			"trigger": "c'",
 			"buffer": "c'",
 			"terminator": " ",
@@ -279,10 +307,10 @@
 			}
 		},
 		{
-			"id": "french_autocorrection.minus.aije",
+			"id": "french_autocorrection.inversion_hyphen.aije",
 			"family": "french_autocorrection",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/autocorrection.toml",
-			"section": "minus",
+			"section": "inversion_hyphen",
 			"trigger": "aije",
 			"buffer": "aije",
 			"terminator": " ",
@@ -293,10 +321,10 @@
 			}
 		},
 		{
-			"id": "french_magickey.text_expansion.+m★",
+			"id": "french_magickey.abbreviations_everyday.+m★",
 			"family": "french_magickey",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
-			"section": "text_expansion",
+			"section": "abbreviations_everyday",
 			"trigger": "+m★",
 			"buffer": "+m★",
 			"terminator": " ",
@@ -307,10 +335,10 @@
 			}
 		},
 		{
-			"id": "french_magickey.text_expansion.1ere★",
+			"id": "french_magickey.ordinals.1ere★",
 			"family": "french_magickey",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
-			"section": "text_expansion",
+			"section": "ordinals",
 			"trigger": "1ere★",
 			"buffer": "1ere★",
 			"terminator": " ",
@@ -321,17 +349,73 @@
 			}
 		},
 		{
-			"id": "french_magickey.text_expansion_auto.ya",
+			"id": "french_magickey.abbreviations_work.cdt★",
 			"family": "french_magickey",
 			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/french/magickey.toml",
-			"section": "text_expansion_auto",
-			"trigger": "ya",
-			"buffer": "ya",
+			"section": "abbreviations_work",
+			"trigger": "cdt★",
+			"buffer": "cdt★",
 			"terminator": " ",
 			"expected": {
 				"matched": true,
-				"replacement": "y’a",
-				"backspace_count": 2
+				"replacement": "cordialement",
+				"backspace_count": 4
+			}
+		},
+		{
+			"id": "english_autocorrection.contractions.it's",
+			"family": "english_autocorrection",
+			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/autocorrection.toml",
+			"section": "contractions",
+			"trigger": "it's",
+			"buffer": "it's",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "it’s",
+				"backspace_count": 4
+			}
+		},
+		{
+			"id": "english_autocorrection.contractions.i'm",
+			"family": "english_autocorrection",
+			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/autocorrection.toml",
+			"section": "contractions",
+			"trigger": "i'm",
+			"buffer": "i'm",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "I’m",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "english_magickey.abbreviations.idk★",
+			"family": "english_magickey",
+			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/magickey.toml",
+			"section": "abbreviations",
+			"trigger": "idk★",
+			"buffer": "idk★",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "I don’t know",
+				"backspace_count": 4
+			}
+		},
+		{
+			"id": "english_magickey.abbreviations.ty★",
+			"family": "english_magickey",
+			"file": "ergopti_plus/_shared/hotstrings/data/catalogue/english/magickey.toml",
+			"section": "abbreviations",
+			"trigger": "ty★",
+			"buffer": "ty★",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "thank you",
+				"backspace_count": 3
 			}
 		}
 	]

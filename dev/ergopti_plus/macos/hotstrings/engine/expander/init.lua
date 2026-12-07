@@ -38,10 +38,13 @@ local AppFilter  = require("ai.engine.prediction.app_filter")
 local Registry   = require("hotstrings.engine.expander.registry")
 local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
+local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local LayoutEmulation = require("modules.keymap.layout_emulation")
+local GameChatMode = require("hotstrings.engine.expander.game_chat_mode")
+local GameChat = require("layouts.engine.emulation.game_chat")
 local Terminators = require("layouts.engine.layers.terminators")
 local Perf       = require("core.logger.engine.perf")
 local HotPath    = require("infra.hotpath_profiler")
@@ -446,13 +449,17 @@ end
 --- Severs text ownership at a focus/title boundary without replaying an old-app
 --- terminator into the new app. Reconciliation stays closed until AX says the
 --- destination is known-normal; ignored/unknown destinations never reopen LLM.
+--- The next run starts a word, as on Windows (a new focused control,
+--- _PrefixEnsureInputContext) and Linux (onFocusChange): an unknown start let a
+--- mid-word rule beat the word-start mask that guards it, so « arrête » typed
+--- after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
 local function invalidate_window_context()
 	CoreState.undoable = nil
 	CoreState.buffer = ""
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
-	CoreState.start_is_word_boundary = false
+	CoreState.start_is_word_boundary = true
 	CoreState.start_is_line_start = false
 	TerminatorReplay.discard_pending("window context changed", true)
 	LLMBridge.set_runtime_quarantined(true)
@@ -559,6 +566,34 @@ function M.set_cascade_max_arrows(arrows)
 	end
 	CoreState.CASCADE_MAX_ARROWS = arrows
 	Logger.debug(LOG, "Cascade arrows: %d.", arrows)
+	return true
+end
+
+--- Publishes « Je tape aussi en » and the disabled entries (hotstrings.typed_languages,
+--- typed_languages_apps, disabled_entries); the languages apply at once, a
+--- disabled-entry change needs the groups reloaded by its caller.
+--- @param hotstrings table The three [hotstrings] leaves.
+--- @return boolean committed
+function M.set_language_settings(hotstrings)
+	if hotstrings ~= nil and type(hotstrings) ~= "table" then
+		Logger.error(LOG, "Typed-language settings refused: not a table.")
+		return false
+	end
+	require("hotstrings.engine.expander.language_filter").publish(hotstrings)
+	return true
+end
+
+--- Publishes the dictionary layer's settings (hotstrings.dictionary: autocorrect,
+--- completion, languages, disabled_apps); the layer loads or releases its
+--- dictionaries on a timer turn of its own (dictionary/engine/dictionary_layer.lua).
+--- @param dictionary table The four leaves; an absent one is its manifest default.
+--- @return boolean committed
+function M.set_dictionary_settings(dictionary)
+	local ok, err = pcall(DictionaryLayer.configure, dictionary or {})
+	if not ok then
+		Logger.error(LOG, "Dictionary settings refused: %s", tostring(err))
+		return false
+	end
 	return true
 end
 
@@ -996,6 +1031,7 @@ M.enable_group          = preview_fenced_registry_mutation(Registry.enable_group
 M.sort_mappings         = preview_fenced_registry_mutation(Registry.sort_mappings)
 M.defer_sort            = Registry.defer_sort
 M.flush_sort            = Registry.flush_sort
+M.collision_report      = Registry.collision_report
 
 M.is_repeat_feature_enabled  = Registry.is_repeat_feature_enabled
 M.set_repeat_feature_enabled = preview_fenced_registry_mutation(Registry.set_repeat_feature_enabled)
@@ -1414,6 +1450,9 @@ local _tc_char_len     = 1
 local _tc_dt           = 0
 local _tc_complex_mult = 1
 local _tc_is_ignored   = false
+-- An unread field admitted plain hotstrings only (km_utils.window_mode_admits):
+-- the dictionary layer needs a field verdict, like the AI.
+local _tc_window_mode  = false
 
 --- Per-mapping delay + group-enable gate, module-level to avoid closure allocation.
 --- @param m table The mapping entry.
@@ -1431,14 +1470,6 @@ local function mapping_fires(m)
 	-- the tooltip came to promise expansions the engine would refuse.
 	local allowed = CoreState.mapping_delay_remaining(m, _tc_dt, _tc_complex_mult)
 	return allowed
-end
-
---- Whether a mapping's group is on: the candidate filter of the typed path.
---- The delay is not a filter: it is asked of the winner only (mapping_delay_ok).
---- @param m table The mapping entry.
---- @return boolean
-local function mapping_group_on(m)
-	return not (m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled)
 end
 
 --- The typed path's delay gate, asked of a mapping once it won: an expired
@@ -1460,20 +1491,6 @@ local function run_trigger_checks()
 	local is_ignored   = _tc_is_ignored
 	local complex_mult = _tc_complex_mult
 
-	-- Pre-evaluate once: avoids a 20-entry linear scan inside try_terminator_expand
-	-- for every non-auto mapping — on a normal letter keystroke that saves ~300 calls
-	local chars_is_terminator = Registry.is_terminator(chars)
-
-	-- Auto candidates: triggers whose last codepoint equals the just-typed
-	-- char. Bucketed by Registry so we scan a handful of entries instead of
-	-- the full ~10-15k global list.
-	-- When Karabiner sends a multi-codepoint sequence (e.g. NNBSP + "?"),
-	-- only the last codepoint keys the bucket — extract it so we find triggers
-	-- whose tail is "?" even when chars = " ?".
-	local tail_chars = char_len <= 1 and chars or (function()
-		local ok, off = pcall(utf8.offset, chars, -1)
-		return (ok and off) and chars:sub(off) or chars
-	end)()
 	-- Pressing ★ is an explicit validation of whatever the tooltip is displaying,
 	-- so a star trigger must never lose to the typing-speed delay: the fallback for
 	-- a missed delay is try_repeat_feature below, which doubles the last letter —
@@ -1528,9 +1545,9 @@ local function run_trigger_checks()
 						action.mapping, logical_char_len, false, logical_buffer)
 				end
 				if fired then return true end
-				-- A final no-op wins without an edit: returning immediately keeps it
-				-- masking the repeat fallback.
-				if action.is_noop and action.mapping.final_result then return false end
+				-- A no-op (a mask) wins without an edit: returning immediately keeps
+				-- it masking the repeat fallback.
+				if action.is_noop then return false end
 			end
 		end
 
@@ -1542,107 +1559,32 @@ local function run_trigger_checks()
 		return false
 	end
 
-	local auto_bucket = Registry.mappings_for_tail(tail_chars)
-
-	--- Runs the end-char path over triggers strictly longer than `min_len`.
-	---
-	--- Split out because it is invoked TWICE: once before the auto path to let a
-	--- longer end-char trigger win, once after in case the auto path declined.
-	--- @param min_len number Only mappings with tlen > min_len are considered.
-	--- @return boolean True when an expansion fired.
-	local function run_end_char_checks(min_len)
-		if not chars_is_terminator then return false end
-		local buf        = CoreState.buffer
-		local chars_b    = #chars
-		local before_end = #buf - chars_b
-		if before_end <= 0 then return false end
-		local prev_sub = buf:sub(1, before_end)
-		-- A separately typed French spacing character belongs to the delimiter,
-		-- not to the trigger whose final scalar chooses the registry bucket.
-		if chars == ":" or chars == ";" then
-			local nbsp, nnbsp = "\xC2\xA0", "\xE2\x80\xAF"
-			if prev_sub:sub(-#nnbsp) == nnbsp then
-				prev_sub = prev_sub:sub(1, -#nnbsp - 1)
-			elseif prev_sub:sub(-#nbsp) == nbsp then
-				prev_sub = prev_sub:sub(1, -#nbsp - 1)
-			end
-		end
-		local ok_poff, poff = pcall(utf8.offset, prev_sub, -1)
-		-- Malformed UTF-8 in the buffer tail is non-fatal: skip terminator expansion
-		-- for this keystroke rather than propagating a pcall error up the hot path
-		if not (ok_poff and poff) then return false end
-		local prev_char   = prev_sub:sub(poff)
-		local term_bucket = Registry.mappings_for_tail(prev_char)
-		if not term_bucket then return false end
-		-- When ★ is pressed, it is an explicit validation of the displayed
-		-- tooltip — bypass the typing-speed delay so a slow typist never
-		-- gets a repeat-key instead of the intended expansion.
-		local gate = (not star_validated) and mapping_delay_ok or nil
-		for _, m in ipairs(term_bucket) do
-			if not m.auto and m.tlen > min_len and mapping_group_on(m) then
-				local fired, reason = Expander.try_terminator_expand(m, chars, char_len, is_ignored, nil, gate)
-				if fired then return true end
-				-- A final entry that changes nothing, or an expired winner, masks
-				-- the lower candidates.
-				if reason == "noop_final" or reason == "expired" then return false, reason end
-			end
-		end
-		return false
-	end
-
-	-- Longest match wins ACROSS the two paths, which is the rule Windows applies
-	-- (_HSE_EndCharBeats: a star match yields only to a STRICTLY longer end-char
-	-- trigger, so an equal-length tie still goes to the star). Returning on the
-	-- first auto hit made auto win unconditionally here: with a star trigger "b★"
-	-- and a non-star "aab", typing "aab★" fired "aab" on Windows and Linux and
-	-- "b★" on macOS.
-	--
-	-- The length of the winning auto candidate is needed BEFORE the end-char loop
-	-- runs, and would_fire is the pure predicate that answers it without emitting
-	-- anything — it is the same function try_auto_expand consults, so the two
-	-- cannot disagree about which mapping wins. The pre-scan is skipped entirely
-	-- unless the typed character is a terminator: with no end-char competition
-	-- there is nothing to arbitrate, and paying for it on every letter would be
-	-- pure hot-path cost.
-	local auto_len = 0
-	if chars_is_terminator and auto_bucket then
-		for _, m in ipairs(auto_bucket) do
-			if m.auto and mapping_group_on(m) and Expander.would_fire(m, CoreState.buffer) then
-				-- The bucket is sorted longest-first, so the first that would fire is
-				-- the longest.
-				auto_len = m.tlen
-				break
-			end
-		end
-	end
-
-	local end_fired, end_reason = run_end_char_checks(auto_len)
-	if end_fired then return true end
-	if end_reason == "noop_final" then return false end
-
-	local expired = end_reason == "expired"
-	if auto_bucket and not expired then
-		for _, m in ipairs(auto_bucket) do
-			if m.auto and mapping_group_on(m) then
-				local fired, reason = Expander.try_auto_expand(m, char_len, is_ignored, nil, mapping_delay_ok)
-				if fired then return true end
-				-- A final entry that changes nothing masks the lower candidates of
-				-- this keystroke, end-char ones included.
-				if reason == "noop_final" then return false end
-				-- An expired winner fires nothing else: only the repeat remains.
-				if reason == "expired" then expired = true; break end
-			end
-		end
-	end
-
-	-- The auto path declined after all (a no-op replacement, say), so the end-char
-	-- candidates it out-ranked are back in play.
-	if not expired and auto_len > 0 and run_end_char_checks(0) then return true end
+	-- The typed character's arbitration over both paths (priority, then length,
+	-- a mask blocking every lower candidate) is owned by Expander.expand_typed,
+	-- which try_expand and the corpus replays reach too. An expired winner fires
+	-- nothing else, but the repeat fallback below still applies; a mask ends the
+	-- keystroke.
+	local fired, reason = Expander.expand_typed(chars, char_len, is_ignored, mapping_delay_ok)
+	if fired then return true end
+	if Expander.is_mask_reason(reason) then return false end
 
 	local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult
 	if (star_allowed == 0 or _tc_dt <= star_allowed)
 		and Expander.try_repeat_feature(chars, is_ignored) then
 		return true
+	end
+
+	-- The dictionary layer comes last: only an end character no hotstring took,
+	-- not even an expired one, and never under a hotstring preview the user
+	-- was shown (docs/design/dictionary-autocorrect.md, Safety and priority).
+	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
+		and Registry.is_terminator(chars) and not star_validated
+		and not LLMBridge.is_hotstring_preview_visible() then
+		local correction = DictionaryLayer.correction_for(
+			CoreState.buffer:sub(1, #CoreState.buffer - #chars), CoreState.start_is_word_boundary, chars)
+		if correction and Expander.try_dictionary_correction(correction, chars, _tc_char_len) then
+			return true
+		end
 	end
 
 	return false
@@ -1846,6 +1788,16 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- no application ever receives one, and publish the signal in-process.
 	if ControlSentinels.is_sentinel(keyCode)
 		and ControlSentinels.claim_key(keyCode, true, e:getFlags()) then return true end
+	-- Game mode (hotstrings/engine/expander/game_chat_mode.lua): in a listed game every key
+	-- reaches it untouched, as plain QWERTY, until its chat key opens the chat;
+	-- the key that changes the mode follows the mode it was pressed in. The
+	-- resync chord is deleted. A change of mode starts the typed text over.
+	if not internal_loopback then
+		local game_consumed, game_mode, game_changed = GameChatMode.key_down(e, keyCode)
+		if game_changed then invalidate_observed_context() end
+		if game_consumed then return true end
+		if game_mode == GameChat.GAME then return false end
+	end
 	-- A key that waited behind the main thread may already be in the application
 	-- (SyntheticInput.STALE_PHYSICAL_EVENT_MS): an expansion or a repeat built on
 	-- it now would delete or retype text the user never saw that way. It passes
@@ -2204,6 +2156,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		_tc_char_len = text_utils.utf8_len(chars)
 	end
 	_tc_dt           = dt
+	_tc_window_mode  = window_mode
 	_tc_complex_mult = complex_mult
 	-- The same two values for the cascade's further steps (expander.lua).
 	CoreState.cascade_elapsed      = dt
@@ -2501,6 +2454,15 @@ loopback_keyup_tap = eventtap.new({ eventtap.event.types.keyUp }, function(e)
 		if ok and ControlSentinels.claim_key(keycode, false) then return true, fence_events end
 		-- The layout source emulation's held keys (custom modifiers, tap-holds) end
 		-- here, and a key-down it rewrote to another key releases that key.
+		-- A release follows its press's game or chat mode (game_chat_mode.lua).
+		if ok then
+			local followed, follow_err = pcall(GameChatMode.key_up, e, keycode)
+			if not followed then
+				SyntheticInput.defer_after_callback("game chat release failure", function()
+					Logger.error(LOG, "Game chat release failed: %s.", tostring(follow_err))
+				end)
+			end
+		end
 		if ok then
 			local settled, consumed = pcall(LayoutEmulation.key_up, e, keycode)
 			if not settled then
@@ -3151,7 +3113,8 @@ function M.tap_copy_statistics()
 end
 
 --- Starts the eventtap listeners and attaches them to the OS event queue.
---- Starts the layout emulation owner (modules/keymap/layout_emulation.lua) once
+--- Starts the layout emulation owner (modules/keymap/layout_emulation.lua) and
+--- game chat mode (hotstrings/engine/expander/game_chat_mode.lua) once
 --- per Lua VM, before the keymap tap: the tap rewrites key-downs through it. The
 --- boot calls it; a layout that cannot be emulated is logged by its owner and
 --- leaves the system layout typing.
@@ -3159,11 +3122,16 @@ end
 function M.start_layout_emulation()
 	if _layout_emulation_started then error("the layout emulation is already started", 2) end
 	_layout_emulation_started = true
-	return LayoutEmulation.start({
-		is_paused = function() return CoreState.processing_paused == true end,
+	local ok = LayoutEmulation.start({
+		-- Game mode leaves every key to macOS, as a pause does (game_chat_mode.lua).
+		is_paused = function() return CoreState.processing_paused == true or not GameChatMode.ergopti_on() end,
 		-- What a layout's own repeat and magic keys read: the hotstrings' buffer.
 		typed_text = function() return CoreState.buffer end,
 	})
+	-- Game mode and chat mode in the listed games, read by the keymap tap.
+	GameChatMode.init(require("platform.system.game_chat_ports").ports({ read_config = LayoutEmulation.read_config }))
+	GameChatMode.start()
+	return ok
 end
 
 function M.start()

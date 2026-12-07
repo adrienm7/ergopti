@@ -195,11 +195,14 @@ local function _build_gestures(ctx)
 			if not reachable then
 				-- Greyed with its reason rather than hidden: a row that vanishes
 				-- reads as a bug, and the user cannot tell "this hardware cannot"
-				-- from "this driver forgot".
+				-- from "this driver forgot". The renderer ends the label with the
+				-- head of the reason only (« Not on this touchpad ») and draws the
+				-- whole reason in the inert rows below it, as for every greyed row
+				-- with a reason: the whole sentence in the label made the menu wide.
 				out[#out + 1] = {
-					label    = ge.slot_label(slot) .. " — "
-						.. i18n_safe("platform_reason.touchpad_cannot_count_that_many"),
+					label    = ge.slot_label(slot),
 					disabled = true,
+					disabled_reason_key = "platform_reason.touchpad_cannot_count_that_many",
 				}
 				goto continue
 			end

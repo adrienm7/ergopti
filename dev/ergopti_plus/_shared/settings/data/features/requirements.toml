@@ -62,7 +62,7 @@ extensions = [".lua"]
 skip = ["tests/", "_generated/", "vendor/", "native/"]
 
 # Read only: the Windows driver is AutoHotkey-native and spawns its runtimes
-# from AHK modules and their PowerShell workers.
+# from AHK modules and their .ps1 workers.
 [drivers.windows]
 root = "windows"
 extensions = [".ahk", ".ps1"]
@@ -183,6 +183,8 @@ content = [
 "modules/shortcuts/accented_shortcuts.lua" = ["shortcuts.a_grave.*", "shortcuts.e_acute.*", "shortcuts.e_circ.*", "shortcuts.e_grave.*", "shortcuts.star.*"]
 "platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "modules/keystats/" = ["metrics.**"]
+# Game mode and chat mode: the state machine reads the keys and the held modifiers behind the grab.
+"modules/keymap/game_keys_focus.lua" = ["layout.game_chat_default_keys", "layout.game_chat_keys", "layout.game_chat_resync_key"]
 # The touchpad reader and the gesture actions; gestures/ui/ is the menu.
 "gestures/engine/" = ["gestures.**"]
 

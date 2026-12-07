@@ -1684,26 +1684,6 @@ LLM_Bridge_ScheduleAfterHotstring(items, SurfaceToken := 0) {
 	return true
 }
 
-; Returns true when char ``c`` is a word boundary — whitespace or common sentence/
-; clause punctuation. Apostrophes are intentionally NOT boundaries (French "l'arbre").
-_LLM_Bridge_IsBoundaryChar(c) {
-	static _boundaries := " `t`n`r.,;:!?" . Chr(0x00A0) . Chr(0x202F)
-	return (c != "" and InStr(_boundaries, c) > 0)
-}
-
-; True when the just-typed char completes a word and instant_on_word_end is enabled:
-; the char is a boundary and the character before it (the buffer already has ch
-; appended) is a word character. Mirrors macOS engine.start_timer_word_end gating.
-_LLM_Bridge_IsWordEndTrigger(ch) {
-	global _LLM_Engine, _LLM_Bridge_Buffer
-	if !(_LLM_Engine.Has(ConfigLeaf.INSTANT_ON_WORD_END) and _LLM_Engine[ConfigLeaf.INSTANT_ON_WORD_END])
-		return false
-	if !_LLM_Bridge_IsBoundaryChar(ch)
-		return false
-	prev := SubStr(_LLM_Bridge_Buffer, -2, 1)  ; the char before the just-appended ch
-	return (prev != "" and !_LLM_Bridge_IsBoundaryChar(prev))
-}
-
 ; Queue layered-Gui teardown off a keyboard hook while preserving the exact
 ; presented record. A generation-only snapshot allowed an A callback to hide B
 ; after wrap/rebuild paths changed the active semantics between snapshot and run.
@@ -1864,15 +1844,9 @@ _LLM_Bridge_NotifyChar(ch, Buffer, PublishGuard := unset, Source := unset, Recei
 		_LLM_Bridge_LastLogTick := now
 		try LoggerInfo("LLM", "Keystroke buffered ({1} chars) — debounce pending.", StrLen(Buffer))
 	}
-	; instant_on_word_end: when the just-typed char completes a word (a word char
-	; followed by whitespace/punctuation) and the user enabled the option, fire the
-	; prediction immediately instead of waiting the full debounce — macOS parity with
-	; engine.start_timer_word_end (llm-instant-word-end-trigger).
-	if _LLM_Bridge_IsWordEndTrigger(ch)
-		LLM_Engine_OnKeystroke(Buffer, 0, TimerSetCallback,
-			PublishGuard, Receipt)
-	else
-		LLM_Engine_OnKeystroke(Buffer, "", TimerSetCallback, PublishGuard, Receipt)
+	; The engine asks the shared plan, which arms a completed word only (at once
+	; with instant_on_word_end) and nothing inside a word.
+	LLM_Engine_OnKeystroke(Buffer, TimerSetCallback, PublishGuard, Receipt)
 }
 
 /**

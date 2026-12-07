@@ -131,6 +131,35 @@ helpers.describe("HS-010 Ollama download shared slot", function()
 		end)
 	end)
 
+	-- A status-only chunk passed no bytes, so the window fell back to 0 % and
+	-- lost the size while Ollama verified the digest of a finished download.
+	helpers.it("(ollama-pull-status-keeps-bytes) keeps the last byte figures across a status-only chunk", function()
+		with_fixture({}, function(f)
+			helpers.assert_true(start_pull(f, "model-A"))
+			f.pulls[1].on_stream(nil, "OLLAMA_PULL_BYTES 3900 4000\n", "")
+			f.pulls[1].on_stream(nil, "OLLAMA_PULL_STATUS verifying_digest\n", "")
+			local last = f.progress.last_update
+			helpers.assert_not_nil(last, "a status line updates the window")
+			helpers.assert_eq(last.pct, 97.5, "a status line must not reset the percent")
+			helpers.assert_eq(last.done, 3900, "a status line keeps the bytes received")
+			helpers.assert_eq(last.total, 4000, "a status line keeps the total")
+		end)
+	end)
+
+	-- The worker sums the layers seen so far: a layer that joins after the
+	-- weights grows the total, which must not take back the percent shown.
+	helpers.it("(macos-pull-layer-sum) never lowers the percent when a new layer joins the total", function()
+		with_fixture({}, function(f)
+			helpers.assert_true(start_pull(f, "model-A"))
+			f.pulls[1].on_stream(nil, "OLLAMA_PULL_BYTES 900 900\n", "")
+			f.pulls[1].on_stream(nil, "OLLAMA_PULL_BYTES 900 1000\n", "")
+			local last = f.progress.last_update
+			helpers.assert_eq(last.pct, 100, "the percent shown is kept")
+			helpers.assert_eq(last.done, 900, "the bytes are the pull's own")
+			helpers.assert_eq(last.total, 1000, "the total grows with the new layer")
+		end)
+	end)
+
 	helpers.it("(ollama-terminal-model-argument) quotes custom repositories in the manual command", function()
 		with_fixture({}, function(f)
 			local repo = [[owner's/model; $(printf EXPANDED) `printf EXPANDED`]]

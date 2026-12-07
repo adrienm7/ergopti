@@ -28,7 +28,7 @@ local function native_fixture(body)
 	local source = renderer.get_root()
 	local saved_frame, saved_parent, saved_check = source.hotstring_language_frame,
 		source.hotstring_language_parent_lua, source.hotstring_scope_checkbox
-	local context = { state = { hotstrings = {}, keymap = true, sections_order_overrides = {} },
+	local context = { state = { hotstrings = {}, keymap = true },
 		hotfiles = { "french_magickey", "french_autocorrection" },
 		get_group_name = function(file) return file end,
 		applyTriggerChar = function(label) return label end,

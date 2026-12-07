@@ -62,6 +62,29 @@
 				"static/ergopti_plus/linux/tests/unit/ai/engine/agent/test_auto.lua"
 			]
 		},
+		"language_conflicts": {
+			"members": [
+				"hotstrings.typed_languages",
+				"hotstrings.typed_languages_apps",
+				"hotstrings.disabled_entries",
+				"hotstrings.disabled_apps"
+			],
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"static/ergopti_plus/linux/hotstrings/engine/catalogue/language_settings.lua",
+				"static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua",
+				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/catalogue/test_language_conflicts.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/engine/test_language_conflicts_match.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/catalogue/test_disabled_apps.lua"
+			]
+		},
 		"word_reset": {
 			"members": [
 				"hotstrings.idle_reset_seconds",
@@ -303,18 +326,31 @@
 				"hotstrings.preview_category_glyphs",
 				"hotstrings.preview_colored_tooltips",
 				"hotstrings.preview_star_enabled",
-				"hotstrings.french_autocorrection.accents",
-				"hotstrings.autocorrection.names",
-				"hotstrings.autocorrection.abbreviations",
-				"hotstrings.autocorrection.technical_terms",
-				"hotstrings.french_autocorrection.errors",
-				"hotstrings.french_autocorrection.minus",
+				"hotstrings.autocorrection.brands_consumer",
+				"hotstrings.autocorrection.brands_dev",
+				"hotstrings.autocorrection.brands_risky",
+				"hotstrings.autocorrection.acronyms_tech",
+				"hotstrings.autocorrection.acronyms_general",
+				"hotstrings.autocorrection.media",
+				"hotstrings.autocorrection.data_science",
+				"hotstrings.autocorrection.typesetting",
+				"hotstrings.french_autocorrection.circumflex",
+				"hotstrings.french_autocorrection.diaeresis",
+				"hotstrings.french_autocorrection.ligature_oe",
+				"hotstrings.french_autocorrection.proper_names",
+				"hotstrings.french_autocorrection.acronyms",
+				"hotstrings.french_autocorrection.circumflex_ambiguous",
+				"hotstrings.french_autocorrection.foreign_words",
+				"hotstrings.french_autocorrection.elision",
+				"hotstrings.french_autocorrection.typos",
+				"hotstrings.french_autocorrection.symbol_spacing",
+				"hotstrings.french_autocorrection.inversion_hyphen",
+				"hotstrings.french_autocorrection.imperative_hyphen",
+				"hotstrings.english_autocorrection.contractions",
 				"hotstrings.french_autocorrection.minus_apostrophe",
 				"hotstrings.french_autocorrection.multiple_punctuation_marks",
-				"hotstrings.french_autocorrection.names",
 				"hotstrings.french_autocorrection.ou",
 				"hotstrings.french_autocorrection.suffixes_a_chaining",
-				"hotstrings.french_autocorrection.typographic_apostrophe",
 				"hotstrings.distances_reduction.qu",
 				"hotstrings.french_distancesreduction.suffixes_a",
 				"hotstrings.distances_reduction.comma_j",
@@ -352,8 +388,14 @@
 				"hotstrings.rolls.not_equal",
 				"hotstrings.rolls.paren_quote",
 				"hotstrings.magic_key.repeat_corrections",
-				"hotstrings.french_magickey.text_expansion",
-				"hotstrings.french_magickey.text_expansion_auto",
+				"hotstrings.magic_key.text_expansion_brands",
+				"hotstrings.magic_key.text_expansion_git",
+				"hotstrings.french_magickey.abbreviations_everyday",
+				"hotstrings.french_magickey.abbreviations_work",
+				"hotstrings.french_magickey.abbreviations_tech",
+				"hotstrings.french_magickey.ordinals",
+				"hotstrings.french_magickey.places",
+				"hotstrings.english_magickey.abbreviations",
 				"hotstrings.french_magickey.text_expansion_emojis",
 				"hotstrings.magic_key.text_expansion_symbols",
 				"hotstrings.magic_key.text_expansion_symbols_typst",
@@ -516,13 +558,19 @@
 				"static/ergopti_plus/linux/modules/keymap/game_keys_focus.lua",
 				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_keys.lua",
 				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_keys_focus.lua",
-				"static/ergopti_plus/linux/tests/unit/platform/input/keyboard_hook/test_consumed_held_key.lua"
+				"static/ergopti_plus/linux/tests/unit/platform/input/keyboard_hook/test_consumed_held_key.lua",
+				"static/ergopti_plus/_shared/layouts/engine/emulation/game_chat.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat_mode.lua"
 			],
 			"members": [
 				"layout.emulated_layout",
 				"layout.emulated_layout_recents",
 				"layout.game_keys",
 				"layout.game_keys_apps",
+				"layout.game_chat_default_keys",
+				"layout.game_chat_keys",
+				"layout.game_chat_resync_key",
 				"layout.ergopti_variant",
 				"layout.ergopti_base",
 				"layout.ergopti_alt_gr",
@@ -557,6 +605,29 @@
 				"static/ergopti_plus/linux/ui/menu/menu_layouts.lua",
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_accented_shortcuts.lua"
+			]
+		},
+		"dictionary": {
+			"members": [
+				"hotstrings.dictionary.autocorrect",
+				"hotstrings.dictionary.completion",
+				"hotstrings.dictionary.languages",
+				"hotstrings.dictionary.disabled_apps"
+			],
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"static/ergopti_plus/linux/dictionary/engine/dictionary_layer.lua",
+				"static/ergopti_plus/linux/dictionary/engine/dictionary_settings.lua",
+				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
+				"static/ergopti_plus/linux/tests/unit/dictionary/test_dictionary_layer.lua",
+				"static/ergopti_plus/linux/tests/unit/dictionary/test_dictionary_settings.lua",
+				"static/ergopti_plus/linux/tests/unit/dictionary/test_dictionary_daemon.lua"
 			]
 		}
 	},

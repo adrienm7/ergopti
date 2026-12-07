@@ -50,11 +50,12 @@ _MetaCheckTextExpansionOnCriticalPath() {
 	; see the same source the running driver actually loads.
 	Body .= _DriverDirConcat("hotstrings/engine/catalogue")
 
-	; The shared section loader must exist and load the french_magickey.text_expansion section.
+	; The shared section loader must exist and register every magic-key section
+	; the catalogue declares, the language packs' included, in their data order.
 	Assert(InStr(Body, "_RegisterTextExpansionSections("),
 		"hotstrings.ahk must define _RegisterTextExpansionSections() shared by boot + live rebuild")
-	Assert(InStr(Body, 'LoadHotstringsSection("french_magickey", "text_expansion"') > 0,
-		"the text-expansion loader must load the french_magickey.text_expansion section")
+	Assert(InStr(Body, 'HotstringsLanguageCategoriesOfStem("magickey")') > 0,
+		"the text-expansion loader must walk every language pack's magic-key category")
 
 	; The deferred orchestrator must be GONE (text_expansion is no longer deferred).
 	Assert(!InStr(Body, "RegisterTextExpansionDeferred"),

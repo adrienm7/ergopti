@@ -29,6 +29,7 @@ local core_llm         = require("ai.engine")
 local WarmupController = require("ai.engine.local_servers.warmup_controller")
 local PromptBuilder    = require("ai.engine.prediction.prompt_builder")
 local StreamingHandler = require("ai.engine.api.streaming_handler")
+local ApiCommon        = require("ai.engine.api.common")
 local AppFilter        = require("ai.engine.prediction.app_filter")
 local InfoBar = require("ai.engine.request_plan.info_bar")
 local PredictionTooltipPort = require("ai.adapters.prediction_tooltip_port")
@@ -2245,7 +2246,12 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 			on_success,
 			on_fail,
 			sequential_mode, force_trigger, current_fetch_id,
-			on_partial, request_profile
+			on_partial, request_profile,
+			-- The candidates climb the shared ladder from the user's own
+			-- temperature, never from the count-raised req_temperature.
+			function(index)
+				return ApiCommon.candidate_temperature(temperature, index, auto_raise_temperature == true)
+			end
 		)
 	end, debug.traceback)
 	if not fetch_ok then
@@ -2710,6 +2716,54 @@ function M.show_answers(session, answers, expected, on_accept, on_dismiss)
 	return true
 end
 
+--- Shows one suggestion the driver computed itself, with no request: the
+--- dictionary completion (dictionary/engine/dictionary_layer.lua). It is drawn
+--- as a prediction, with the autocorrection tint since no AI wrote it, and
+--- accepting it hands its text to `on_accept`, which types it. It cancels no
+--- debounce: an AI prediction arriving later replaces it. Its dismissal is not
+--- AI telemetry.
+--- @param text string The suggested word.
+--- @param on_accept function Applies the suggestion; returns true when typed.
+--- @return boolean shown
+function M.show_local_suggestion(text, on_accept)
+	if not runtime_available() or not require_state("show_local_suggestion") then return false end
+	if type(text) ~= "string" or text == "" then error("show_local_suggestion: a text is required", 2) end
+	if type(on_accept) ~= "function" then error("show_local_suggestion: on_accept must be a function", 2) end
+	fetch_request_counter = fetch_request_counter + 1
+	local session = fetch_request_counter
+	local predictions = { {
+		deletes = 0, to_type = text, nw = text, chunks = {},
+		has_corrections = false, disable_bold = true, verbatim = true,
+		on_accept = on_accept, local_suggestion = true,
+	} }
+	local shown_ok, shown = xpcall(function()
+		return PredictionTooltipPort.wrap(tooltip).show({
+			predictions = predictions, current_index = 1, enabled = true,
+			shortcut_modifier = format_validation_shortcut(normalize_mods(validation_mods)),
+			indent = prediction_indent, navigation_modifiers = normalize_mods(navigation_mods),
+			background_color = tooltip.tint("hotstring_autocorrect"),
+			loading_text = nil, reserved_count = #predictions, session_id = session,
+			commit_guard = function() return runtime_available() and fetch_request_counter == session end,
+		})
+	end, debug.traceback)
+	if not shown_ok or shown ~= true then
+		Logger.error(LOG, "Local suggestion did not paint (result: %s).", tostring(shown))
+		return false
+	end
+	if fetch_request_counter ~= session then return false end
+	if reset_llm_dismiss_timer() ~= true then return false end
+	pending_predictions = predictions
+	predictions_visible = true
+	return true
+end
+
+--- Whether the tooltip shows a local suggestion (M.show_local_suggestion). O(1).
+--- @return boolean
+function M.local_suggestion_visible()
+	local first = pending_predictions[1]
+	return M.is_visible() and first ~= nil and first.local_suggestion == true
+end
+
 --- Closes an answer surface that ends with no answer, unless the user or a
 --- newer request already replaced it.
 --- @param session number What open_answer_surface returned.
@@ -2933,7 +2987,9 @@ function M.reset(options)
 	-- no-op when nothing is streaming, mirroring stop_timer()'s unconditional cancel (F-L11).
 	cleanup_stage("backend stream cancel", core_llm.cancel_streaming, true)
 
-	if dismissed_predictions and not suppress_telemetry and reset_is_current() then
+	-- A local suggestion is no AI prediction: its dismissal is not AI telemetry.
+	local local_dismissal = dismissed_predictions ~= nil and dismissed_predictions[1].local_suggestion == true
+	if dismissed_predictions and not local_dismissal and not suppress_telemetry and reset_is_current() then
 		-- Persistence performs an open/write/flush in the keystats. reset() is
 		-- reached from the keyDown eventtap, so telemetry must run only after that
 		-- callback returns. Capture the immutable pool before clearing module state.
@@ -3209,19 +3265,20 @@ function M.init(core_state, ports)
 	return true
 end
 
---- Public alias so the expander can re-arm the LLM timer after a text replacement.
---- Without this, the expander's _llm.start_timer() call would throw a nil-function error,
---- causing onKeyDown to return false instead of true, which lets the trigger character
---- through to the app — resulting in one extra character on screen before the expansion.
---- @param delay_override number|nil Optional timer override in seconds.
+--- Arms the timer with an explicit delay: a hotstring chain the bridge admitted
+--- at a word end. A completed word arms through start_timer_word_end; nothing
+--- arms inside a word (word-boundary-only trigger), so a delay is required.
+--- @param delay_override number Timer delay in seconds.
 function M.start_timer(delay_override)
+	if type(delay_override) ~= "number" then
+		error("start_timer needs a delay; a completed word arms through start_timer_word_end", 2)
+	end
 	if not runtime_available() then return false end
 	return start_inactivity_timer(delay_override) == true
 end
 
---- Arms the inactivity timer after a completed word (buffer ends with whitespace).
---- When instant_on_word_end is enabled, bypasses the debounce entirely (delay = 0)
---- so the prediction fires as soon as the word boundary is detected.
+--- Arms the timer after a completed word, the only place an automatic prediction
+--- fires: at once when instant_on_word_end is enabled, else after the debounce.
 function M.start_timer_word_end()
 	if not runtime_available() then return false end
 	return start_inactivity_timer(nil, true) == true

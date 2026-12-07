@@ -4,13 +4,12 @@
 ; MODULE: Hotstring Scope Menu Bindings
 ; DESCRIPTION:
 ; Standard category submenus bind the shared explicit commands to the category
-; selection owner. Language section controls retain their separate checkbox
-; contract; the Hotstrings menu has no whole-tree control. Native providers supply source files and section data;
+; selection owner. A language checkbox switches its categories' gates and
+; sections together; the Hotstrings menu has no whole-tree control. Native providers supply source files and section data;
 ; the shared declaration and renderer own category row labels and ordering.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
-#Include %A_LineFile%\..\order.ahk
 
 
 
@@ -49,6 +48,19 @@ _HS_ScopeAllOn(Gates, Paths) {
 	if (Gates.Length == 0)
 		return false
 	return _HS_PathsAllEnabled(Paths)
+}
+
+; A language switch sets its category gates with its sections, so it reads
+; ticked only when both are on, as the Lua drivers' language switch does: a pack
+; whose sections were ticked behind closed gates showed 0 and a ticked switch
+; whose click switched everything off.
+_HS_LanguageAllOn(Gates, Paths) {
+	if !_HS_ScopeAllOn(Gates, Paths)
+		return false
+	for Gate in Gates
+		if !IsCategoryGated(Gate)
+			return false
+	return true
 }
 
 
@@ -139,7 +151,7 @@ _HS_LanguageSwitchRow(Pack) {
 		for _, V2Path in _HS_SectionPaths("hotstrings." . Cat["v2"])
 			Paths.Push(V2Path)
 	}
-	return _HS_AllSectionsRow(_HS_ScopeAllOn(Gates, Paths),
+	return _HS_AllSectionsRow(_HS_LanguageAllOn(Gates, Paths),
 		((p) => (Bool) => _HS_SelectionNotice(HotstringsLanguageName(p["locale"]), Bool,
 			ToggleLanguageAllSections(p, Bool)))(Pack))
 }

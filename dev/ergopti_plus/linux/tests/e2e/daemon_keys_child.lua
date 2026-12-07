@@ -66,19 +66,25 @@ local function with_date_rules(content)
 	return content
 end
 -- ERGOPTI_E2E_AUTOCORRECT=<section> (items 104, 105): the same private config
--- with one common autocorrection section switched on and the other two left
+-- with one common autocorrection section switched on and the others left
 -- off, so a scenario proves each section fires alone.
 local AUTOCORRECT = os.getenv("ERGOPTI_E2E_AUTOCORRECT") or "none"
-local AUTOCORRECT_SECTIONS = { names = true, abbreviations = true, technical_terms = true }
+-- The common sections of _shared/hotstrings/data/catalogue/autocorrection.toml.
+local COMMON_SECTIONS = { "brands_consumer", "brands_dev", "brands_risky", "acronyms_tech",
+	"acronyms_general", "media", "data_science", "typesetting" }
+local AUTOCORRECT_SECTIONS = {}
+for _, section in ipairs(COMMON_SECTIONS) do
+	AUTOCORRECT_SECTIONS[section] = true
+end
 assert(AUTOCORRECT == "none" or AUTOCORRECT_SECTIONS[AUTOCORRECT], "unknown autocorrection scenario")
 --- The neutral template with the autocorrection category and one of its common
---- sections chosen, as the menu writes them, the other two sections off.
+--- sections chosen, as the menu writes them, the other sections off.
 --- @param content string
 --- @return string
 local function with_autocorrection_section(content)
 	assert(not content:find("[hotstrings.groups]", 1, true), "the template now holds category choices")
 	local lines = { "", "[hotstrings.groups]", "autocorrection = true", "", "[hotstrings.modules.autocorrection]" }
-	for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+	for _, section in ipairs(COMMON_SECTIONS) do
 		lines[#lines + 1] = section .. " = " .. tostring(section == AUTOCORRECT)
 	end
 	return content .. table.concat(lines, "\n") .. "\n"

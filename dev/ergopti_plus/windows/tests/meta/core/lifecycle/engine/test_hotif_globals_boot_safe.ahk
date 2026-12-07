@@ -35,7 +35,7 @@
 ; Globals whose seeding in the pre-pump block IS the fix. Anything a #HotIf
 ; helper reads must be here, or IsSet-guarded where it is read.
 global _HGBS_PRE_PUMP_SEEDED := ["CapsWordEnabled", "LayerEnabled", "TapHold",
-	"_ALTGR_KANA_FIXUP", "_DriverBootPhase", "_PersonalShortcutsRegistry", "DriverPid"]
+	"_ALTGR_KANA_FIXUP", "_DriverBootPhase", "_PersonalShortcutsRegistry", "DriverPid", "_GCM"]
 global _HGBS_HOTIF_PARENTS := Map()
 
 

@@ -34,9 +34,9 @@ _AHK04M_Count(Haystack, Needle) {
 _AHK04M_AllDispatchCallersConsumeTheVerdict() {
 	Src := _DriverSourceNoComments()
 	Assert(Src != "", "driver source must be readable for the AHK-04 class guard")
-	; One definition plus five user-reachable callers. A new caller raises the
+	; One definition plus six user-reachable callers. A new caller raises the
 	; count and must join these exact state/publication verdict checks.
-	AssertEqual(6, _AHK04M_Count(Src, "HSE_DispatchMatch("),
+	AssertEqual(7, _AHK04M_Count(Src, "HSE_DispatchMatch("),
 		"every HSE_DispatchMatch caller must join the send-transaction guard")
 	EndKey := _DriverFuncBody("HotstringCompleteEndKey")
 	EndKeyDispatch := InStr(EndKey, "Fired := HSE_DispatchMatch(Match, HSE_LastEndChar, &Effect")
@@ -75,6 +75,15 @@ _AHK04M_AllDispatchCallersConsumeTheVerdict() {
 		"programmable output must transfer deferred ownership or consume successful dispatch before publishing canonical effects")
 	Assert(InStr(Programmable, "PublicationCurrent: _UserHotstringsPublicationCurrent.Bind(") > 0,
 		"programmable output must retain its source/control/enable receipt through deferred terminal publication")
+	; The dictionary completion accepted with Tab (dictionary/engine/layer.ahk).
+	Completion := _DriverFuncBody("DictionaryLayer_CompletionTryAccept")
+	CompletionDispatch := InStr(Completion, 'Fired := HSE_DispatchMatch(Spec, "", &Effect)')
+	CompletionPending := InStr(Completion, 'Fired.Has("Pending")', true, CompletionDispatch)
+	CompletionRefusal := InStr(Completion, "if !Fired", true, CompletionPending)
+	CompletionCommit := InStr(Completion, "_PrefixCommitPostFireEffect(Effect)", true, CompletionRefusal)
+	Assert(CompletionDispatch > 0 && CompletionPending > CompletionDispatch && CompletionRefusal > CompletionPending
+		&& CompletionCommit > CompletionRefusal,
+		"a dictionary completion must transfer deferred ownership or consume the verdict before publishing the effect")
 	ReplayVisible := _DriverFuncBody("_HSE_ReplayVisibleTerminalChars")
 	Assert(InStr(ReplayVisible, "_OnPrefixChar(0, Char)") > 0,
 		"visible pre-admission suffixes must re-enter the real matcher after canonical commit")

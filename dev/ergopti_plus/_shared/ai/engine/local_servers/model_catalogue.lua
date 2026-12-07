@@ -53,8 +53,29 @@ function M.runtime_name(model, backend)
 		local tag = source:match("^https://ollama%.com/library/([^/?#]+)")
 		if tag then return tag end
 	end
+	-- An MTPLX row runs a pack of its own (the model's MTP heads, quantized for
+	-- MTPLX), so its identity is that pack's Hugging Face repository.
+	if backend == "mtplx" then
+		local repo = source:match("^https://huggingface%.co/([%w%._%-]+/[%w%._%-]+)/?$")
+		if repo then return repo end
+		return nil
+	end
 	local name = model.name or model.repo
 	return type(name) == "string" and name ~= "" and name or nil
+end
+
+--- Names the local runtimes that can run a catalogue model: each backend of
+--- order whose build the model names ("Qwen3.5-9B" -> ollama, mlx, mtplx).
+--- @param model table A models.json model.
+--- @param order table Backend ids in display order (backends.json order).
+--- @return table runtimes { { backend = string, runtime_name = string } }
+function M.runtimes(model, order)
+	local found = {}
+	for _, backend in ipairs(type(order) == "table" and order or {}) do
+		local runtime_name = M.runtime_name(model, backend)
+		if runtime_name then found[#found + 1] = { backend = backend, runtime_name = runtime_name } end
+	end
+	return found
 end
 
 --- Builds the normalised payload expected by injectModels().

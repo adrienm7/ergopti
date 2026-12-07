@@ -72,6 +72,8 @@ helpers.describe("API Add: retained native admission", function()
 					local resets, inference = 0, 0
 					f.engine.perform_check = function() inference = inference + 1 end
 					f.engine.start_timer = function() inference = inference + 1 end
+					-- A completed word arms through the word-end trigger.
+					f.engine.start_timer_word_end = function() inference = inference + 1 end
 					f.engine.reset = function() resets = resets + 1; return true end
 					ctx.keymap.reset_predictions = f.bridge.reset_predictions
 					ctx.keymap.reset_predictions_for_configuration = f.bridge.reset_quarantined_context

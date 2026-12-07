@@ -132,5 +132,15 @@ configured pattern length at boot (the macOS and Linux engines resolve a combo
 when it is typed); its cost at the highest accepted setting is a measurement
 for a physical Windows machine, not a claim made here.
 
-The first-boot file is written from `hotstrings/engine/personal_info/defaults.lua` on macOS and
-Linux, so the editor opens on the same placeholder fields on both.
+The first-boot file is written from `defaults.json` on every driver, through the
+generated `hotstrings/engine/personal_info/defaults.lua` (macOS and Linux) and
+`windows/_generated/personal_info_defaults.ahk` (`npm run gen` or
+`tools/codegen/codegen-personal-info-defaults.cjs`), so the editor opens on the
+same placeholder fields on all three. Every placeholder keeps its hotstrings,
+with one exception: the example phone number registers its explicit magic-key
+trigger (`06★`) but none of the typing completions (`0600`, `6000`, `06 00`,
+`+3306`, `+33600`), which fired on plain numbers (maintainer decision of
+2026-12-06). A number the user entered keeps every completion. The shared
+`completes_phone` and Windows `_DynHS_CompletesPhone` compare the stored value
+with this file and replay `placeholder_phone_vectors` of
+`_shared/tests/corpus/dynamic_hotstrings/prefix_vectors.json`.

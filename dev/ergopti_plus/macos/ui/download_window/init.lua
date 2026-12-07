@@ -779,8 +779,8 @@ function M.update(pct_str, bytes_done, bytes_total, raw_line, python_file_count)
         file_count_str = M._last_file_count
     end
 
-    -- The Python size-watcher emits __FILECOUNT__:N as (completed_weights + 1), i.e. the
-    -- 1-based index of the file currently being downloaded. Anti-regression: never go backwards.
+    -- The Python size-watcher emits __FILECOUNT__:N, the number of files it has finished
+    -- writing, the same figure as the tqdm "N/total" frames. Anti-regression: never go backwards.
     if type(python_file_count) == "number" and python_file_count > 0 then
         local display_count = python_file_count
         local total_files   = M._total_files

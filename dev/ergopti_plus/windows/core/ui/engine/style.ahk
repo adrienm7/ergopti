@@ -374,6 +374,13 @@ UiStyle_WatchSystemAccessibility() {
 	try LoggerInfo("UiStyle", "Watching the system accessibility settings.")
 }
 
+; Stops watching when the driver exits, before its variables are freed
+; (MenuPopulation_Shutdown explains why an exit can still dispatch messages).
+UiStyle_StopWatchingSystemAccessibility() {
+	OnMessage(0x001A, _UiStyleOnSystemChange, 0)
+	OnMessage(0x0015, _UiStyleOnSystemChange, 0)
+}
+
 _UiStyleOnSystemChange(*) {
 	SetTimer(_UiStyleRefreshFromSystem, -1)
 }

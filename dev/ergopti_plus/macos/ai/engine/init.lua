@@ -398,6 +398,15 @@ local function get_api()
 	return ApiOllama
 end
 
+--- The backend kind of the shared request plan for the active backend: the
+--- names of inference.json candidates.concurrent_backends ("api" is "remote").
+--- @return string kind
+local function backend_kind()
+	if CoreState.backend == "mlx" then return "mlx" end
+	if CoreState.backend == "api" then return "remote" end
+	return "ollama"
+end
+
 -- Expose the remote backend module so the menu / settings layer can configure
 -- entries (CRUD, active id) and call ``M.warmup_model`` immediately after,
 -- without going through the engine dispatcher. Kept as a direct field so the
@@ -2219,9 +2228,11 @@ end
 --- @param request_id_provider function Callback returning the current request identifier.
 --- @param on_partial function|nil Optional token-by-token streaming callback.
 --- @param profile_override table|nil Profile to run instead of the active one, for this request only.
+--- @param candidate_temperature function index -> temperature of that candidate, the
+---   shared ladder (ApiCommon.candidate_temperature) of a one-call-per-candidate request.
 function M.fetch_llm_prediction(full_text, tail_text, model_name, temperature,
                                   max_predict, num_predictions, on_success, on_fail, sequential_mode, force, request_id_provider, on_partial,
-                                  profile_override)
+                                  profile_override, candidate_temperature)
 
 	-- The app-exclusion filter lives in ai/engine/prediction/app_filter.lua and is applied
 	-- by prediction_engine before it ever dispatches. A second copy lived here and
@@ -2243,14 +2254,17 @@ function M.fetch_llm_prediction(full_text, tail_text, model_name, temperature,
 	-- the rule of the shared plan and of the prompt selector, as on Windows and
 	-- Linux. A single prediction of a batch profile used to take the batch path.
 	-- Overlap or not is the plan's answer too, from llm.generation.sequential_mode,
-	-- as on Windows and Linux (PPT-03).
-	local batching = require("ai.engine.request_plan.batching").plan(
-		type(profile) == "table" and (profile.batch and true or false), num_predictions, sequential_mode == true)
+	-- as on Windows and Linux (PPT-03), and from the backend: only one listed in
+	-- inference.json candidates (Ollama) receives every candidate at once.
+	local Batching = require("ai.engine.request_plan.batching")
+	local overlaps = Batching.backend_overlaps(ApiCommon.candidates_policy(), backend_kind())
+	local batching = Batching.plan(
+		type(profile) == "table" and (profile.batch and true or false), num_predictions, sequential_mode == true, overlaps)
 	if type(profile) == "table" and batching.mode == "sequential" then
 		if batching.concurrent then
-			api.fetch_parallel(full_text, tail_text, model_name, temperature, max_predict, num_predictions, profile, on_success, on_fail, request_id_provider, _streaming_enabled, on_partial)
+			api.fetch_parallel(full_text, tail_text, model_name, temperature, max_predict, num_predictions, profile, on_success, on_fail, request_id_provider, _streaming_enabled, on_partial, candidate_temperature)
 		else
-			api.fetch_sequential(full_text, tail_text, model_name, temperature, max_predict, num_predictions, profile, on_success, on_fail, request_id_provider, _streaming_enabled, on_partial)
+			api.fetch_sequential(full_text, tail_text, model_name, temperature, max_predict, num_predictions, profile, on_success, on_fail, request_id_provider, _streaming_enabled, on_partial, candidate_temperature)
 		end
 	else
 		api.fetch_batch(full_text, tail_text, model_name, temperature, max_predict, num_predictions, profile, on_success, on_fail, request_id_provider, _streaming_enabled, on_partial)

@@ -15,7 +15,7 @@ glyph_name_key = "hs_config.cat_autocorrection"
 delay = 0.5
 show_tooltip = true
 description = { fr = "Autocorrection", en = "Autocorrection", de = "Autokorrektur", es = "Autocorrección", zh = "自动纠错", ar = "تصحيح تلقائي", cs = "Automatická oprava", da = "Autokorrektur", he = "תיקון אוטומטי", hi = "स्वत: सुधार", it = "Correzione automatica", ja = "自動修正", ko = "자동 수정", nl = "Autocorrectie", no = "Autokorrektur", pl = "Autokorekta", pt = "Autocorreção", ru = "Автокоррекция", sv = "Autokorrigering", tr = "Otomatik düzeltme", uk = "Автовиправлення" }
-sections_order = ["accents", "names", "-", "typographic_apostrophe", "-", "errors", "ou", "multiple_punctuation_marks", "suffixes_a_chaining", "-", "minus", "minus_apostrophe"]
+sections_order = ["circumflex", "diaeresis", "ligature_oe", "proper_names", "acronyms", "-", "circumflex_ambiguous", "foreign_words", "-", "elision", "-", "typos", "symbol_spacing", "ou", "multiple_punctuation_marks", "suffixes_a_chaining", "-", "inversion_hyphen", "imperative_hyphen", "minus_apostrophe"]
 
 
 
@@ -24,27 +24,79 @@ sections_order = ["accents", "names", "-", "typographic_apostrophe", "-", "error
 # =========================
 
 [_meta.sections]
-accents = { fr = "Autocorrection des accents de très nombreux mots", en = "Accent autocorrection for a large number of words", de = "Akzent-Autokorrektur für sehr viele Wörter", es = "Autocorrección de acentos de muchísimas palabras", zh = "对大量单词进行重音自动更正", ar = "تصحيح تلقائي للتشكيل لعدد كبير من الكلمات", cs = "Automatická oprava akcentů pro velké množství slov", da = "Accent-autokorrektur for et stort antal ord", he = "תיקון אוטומטי של ניקוד למספר רב של מילים", hi = "बहुत सारे शब्दों के लिए स्वर चिह्न स्वत: सुधार", it = "Autocorrezione accenti per moltissime parole", ja = "多数の単語のアクセント自動修正", ko = "많은 단어의 액센트 자동 수정", nl = "Accentautocorrectie voor een groot aantal woorden", no = "Aksentatokorrektur for et stort antall ord", pl = "Autokorekta akcentów dla dużej liczby słów", pt = "Autocorreção de acentos para muitas palavras", ru = "Автокоррекция ударений для большого числа слов", sv = "Accentautokorrigering för ett stort antal ord", tr = "Çok sayıda kelime için otomatik aksan düzeltme", uk = "Автовиправлення наголосів для великої кількості слів" }
-errors = { fr = "Correction de certaines fautes de frappe : OUi = Oui, aeu = eau, …", en = "Correction of certain typos: OUi = Oui, aeu = eau, …", de = "Korrektur bestimmter Tippfehler: OUi = Oui, aeu = eau, …", es = "Corrección de ciertos errores tipográficos: OUi = Oui, aeu = eau, …", zh = "纠正某些打字错误：OUi = Oui，aeu = eau，…", ar = "تصحيح بعض أخطاء الكتابة: OUi = Oui, aeu = eau, …", cs = "Oprava určitých překlepů: OUi = Oui, aeu = eau, …", da = "Korrektion af visse stavefejl: OUi = Oui, aeu = eau, …", he = "תיקון שגיאות הקלדה מסוימות: OUi = Oui, aeu = eau, …", hi = "कुछ टाइपो सुधार: OUi = Oui, aeu = eau, …", it = "Correzione di certi errori di battitura: OUi = Oui, aeu = eau, …", ja = "特定のタイポを修正：OUi = Oui, aeu = eau, …", ko = "특정 오타 수정: OUi = Oui, aeu = eau, …", nl = "Correctie van bepaalde typefouten: OUi = Oui, aeu = eau, …", no = "Korreksjon av visse skrivefeil: OUi = Oui, aeu = eau, …", pl = "Korekcja niektórych literówek: OUi = Oui, aeu = eau, …", pt = "Correcção de certos erros de digitação: OUi = Oui, aeu = eau, …", ru = "Исправление некоторых опечаток: OUi = Oui, aeu = eau, …", sv = "Korrigering av vissa skrivfel: OUi = Oui, aeu = eau, …", tr = "Belirli yazım hatalarının düzeltilmesi: OUi = Oui, aeu = eau, …", uk = "Виправлення певних друкарських помилок: OUi = Oui, aeu = eau, …" }
-minus = { fr = "Évite de devoir taper des tirets : aije = ai-je, atil = a-t-il, …", en = "Avoids typing hyphens: aije = ai-je, atil = a-t-il, …", de = "Vermeidet das Tippen von Bindestrichen: aije = ai-je, atil = a-t-il, …", es = "Evita escribir guiones: aije = ai-je, atil = a-t-il, …", zh = "避免输入连字符：aije = ai-je，atil = a-t-il，…", ar = "يتجنب كتابة الواصلات: aije = ai-je, atil = a-t-il, …", cs = "Vyhýbá se psaní pomlček: aije = ai-je, atil = a-t-il, …", da = "Undgår at skrive bindestreger: aije = ai-je, atil = a-t-il, …", he = "מונע הקלדת מקפים: aije = ai-je, atil = a-t-il, …", hi = "हाइफ़न टाइप करने से बचाता है: aije = ai-je, atil = a-t-il, …", it = "Evita di dover digitare trattini: aije = ai-je, atil = a-t-il, …", ja = "ハイフン入力を避ける：aije = ai-je, atil = a-t-il, …", ko = "하이픈 입력 방지: aije = ai-je, atil = a-t-il, …", nl = "Vermijdt het typen van koppeltekens: aije = ai-je, atil = a-t-il, …", no = "Unngår å skrive bindestreker: aije = ai-je, atil = a-t-il, …", pl = "Unika wpisywania myślników: aije = ai-je, atil = a-t-il, …", pt = "Evita ter de escrever hífens: aije = ai-je, atil = a-t-il, …", ru = "Избегает ввода дефисов: aije = ai-je, atil = a-t-il, …", sv = "Undviker att skriva bindestreck: aije = ai-je, atil = a-t-il, …", tr = "Kısa çizgi yazmaktan kaçınır: aije = ai-je, atil = a-t-il, …", uk = "Уникає введення дефісів: aije = ai-je, atil = a-t-il, …" }
-minus_apostrophe ={ fr = "L’apostrophe agit comme un tiret : ai’je = ai-je, a’t’il = a-t-il, …", en = "Apostrophe acts as a hyphen: ai’je = ai-je, a’t’il = a-t-il, …", de = "Apostroph wirkt als Bindestrich: ai’je = ai-ge, a’t’il = a-t-il, …", es = "El apóstrofo actúa como guion: ai’je = ai-je, a’t’il = a-t-il, …", zh = "撇号充当连字符：ai’je = ai-je，a’t’il = a-t-il，…", ar = "الفاصلة العليا تعمل كواصلة: ai’je = ai-je, a’t’il = a-t-il, …", cs = "Apostrof funguje jako pomlčka: ai’je = ai-je, a’t’il = a-t-il, …", da = "Apostrof fungerer som bindestreg: ai’je = ai-je, a’t’il = a-t-il, …", he = "גרש פועל כמקף: ai’je = ai-je, a’t’il = a-t-il, …", hi = "एपॉस्ट्रोफी हाइफ़न की तरह काम करती है: ai’je = ai-je, a’t’il = a-t-il, …", it = "L’apostrofo funge da trattino: ai’je = ai-je, a’t’il = a-t-il, …", ja = "アポストロフィがハイフンとして機能：ai’je = ai-je, a’t’il = a-t-il, …", ko = "아포스트로피가 하이픈 역할: ai’je = ai-je, a’t’il = a-t-il, …", nl = "Apostrof fungeert als koppelteken: ai’je = ai-je, a’t’il = a-t-il, …", no = "Apostrof fungerer som bindestrek: ai’je = ai-je, a’t’il = a-t-il, …", pl = "Apostrof działa jako myślnik: ai’je = ai-je, a’t’il = a-t-il, …", pt = "O apóstrofo funciona como hífen: ai’je = ai-je, a’t’il = a-t-il, …", ru = "Апостроф действует как дефис: ai’je = ai-je, a’t’il = a-t-il, …", sv = "Apostrof fungerar som bindestreck: ai’je = ai-je, a’t’il = a-t-il, …", tr = "Kesme işareti kısa çizgi gibi davranır: ai’je = ai-je, a’t’il = a-t-il, …", uk = "Апостроф діє як дефіс: ai’je = ai-je, a’t’il = a-t-il, …" }
-multiple_punctuation_marks ={ fr = "Taper \"!\" ou \"?\" plusieurs fois d’affilée n’ajoute pas d’espace insécable entre chaque caractère", en = "Typing \"!\" or \"?\" multiple times in a row does not insert a non-breaking space between each character", de = "Mehrfaches Tippen von \"!\" oder \"?\" fügt kein geschütztes Leerzeichen zwischen die Zeichen ein", es = "Escribir \"!\" o \"?\" varias veces seguidas no añade espacio de no separación entre cada carácter", zh = "连续输入 \"!\" 或 \"?\" 不会在每个字符间插入不间断空格", ar = "كتابة \"!\" أو \"?\" مرات متعددة لا تضيف مسافة غير قابلة للكسر بين الأحرف", cs = "Opakované psaní \"!\" nebo \"?\" nevkládá nezalomitelnou mezeru mezi znaky", da = "Gentagen tastning af \"!\" eller \"?\" indsætter ikke et ikke-brydende mellemrum mellem hvert tegn", he = "הקלדת \"!\" או \"?\" מספר פעמים לא מוסיפה רווח קשיח בין כל תו", hi = "\"!\" या \"?\" को कई बार टाइप करने पर प्रत्येक वर्ण के बीच नॉन-ब्रेकिंग स्पेस नहीं जुड़ती", it = "Digitare \"!\" o \"?\" più volte di fila non aggiunge spazio non divisibile tra ogni carattere", ja = "\"!\" や \"?\" を連続入力しても各文字間にノーブレークスペースは挿入されない", ko = "\"!\" 또는 \"?\"를 여러 번 연속 입력해도 각 문자 사이에 줄바꿈 없는 공백이 삽입되지 않음", nl = "Meerdere malen \"!\" of \"?\" typen voegt geen vaste spatie in tussen elk teken", no = "Gjentatt skriving av \"!\" eller \"?\" setter ikke inn et ikke-brytende mellomrom mellom hvert tegn", pl = "Wielokrotne pisanie \"!\" lub \"?\" nie wstawia niełamalnej spacji między każdy znak", pt = "Escrever \"!\" ou \"?\" várias vezes seguidas não adiciona espaço não separável entre cada carácter", ru = "Многократный ввод \"!\" или \"?\" не вставляет неразрывный пробел между символами", sv = "Upprepat skrivande av \"!\" eller \"?\" infogar inte ett hårt mellanslag mellan varje tecken", tr = "\"!\" veya \"?\" karakterini arka arkaya birden fazla yazmak karakterler arasına bölünemez boşluk eklemez", uk = "Багаторазовий ввід \"!\" або \"?\" не вставляє нерозривний пробіл між кожним символом" }
-names = { fr = "Autocorrection des accents sur les prénoms et les noms de pays : alexei = Alexeï, taiwan = Taïwan, …", en = "Accent autocorrection for first names and country names: alexei = Alexeï, taiwan = Taïwan, …", de = "Akzent-Autokorrektur für Vornamen und Ländernamen: alexei = Alexeï, taiwan = Taïwan, …", es = "Autocorrección de acentos en nombres de pila y de países: alexei = Alexeï, taiwan = Taïwan, …", zh = "人名和国名的重音自动更正：alexei = Alexeï，taiwan = Taïwan，…", ar = "تصحيح تلقائي للتشكيل في الأسماء وأسماء الدول: alexei = Alexeï, taiwan = Taïwan, …", cs = "Automatická oprava akcentů ve jménech a názvech zemí: alexei = Alexeï, taiwan = Taïwan, …", da = "Aksentautokorrektur for fornavne og landenavne: alexei = Alexeï, taiwan = Taïwan, …", he = "תיקון אוטומטי של ניקוד בשמות פרטיים ושמות מדינות: alexei = Alexeï, taiwan = Taïwan, …", hi = "नाम और देश के नामों में उच्चारण चिह्न स्वत: सुधार: alexei = Alexeï, taiwan = Taïwan, …", it = "Autocorrezione accenti in nomi di battesimo e nomi di paese: alexei = Alexeï, taiwan = Taïwan, …", ja = "名前と国名のアクセント自動修正：alexei = Alexeï, taiwan = Taïwan, …", ko = "이름과 국가명의 액센트 자동 수정: alexei = Alexeï, taiwan = Taïwan, …", nl = "Accentautocorrectie voor voornamen en landnamen: alexei = Alexeï, taiwan = Taïwan, …", no = "Aksentatokorrektur for fornavn og landsnavn: alexei = Alexeï, taiwan = Taïwan, …", pl = "Autokorekta akcentów w imionach i nazwach krajów: alexei = Alexeï, taiwan = Taïwan, …", pt = "Autocorreção de acentos em nomes próprios e nomes de países: alexei = Alexeï, taiwan = Taïwan, …", ru = "Автокоррекция ударений в именах и названиях стран: alexei = Alexeï, taiwan = Taïwan, …", sv = "Accentautokorrigering för förnamn och landsnamn: alexei = Alexeï, taiwan = Taïwan, …", tr = "İsimler ve ülke adlarında otomatik aksan düzeltme: alexei = Alexeï, taiwan = Taïwan, …", uk = "Автовиправлення наголосів у іменах та назвах країн: alexei = Alexeï, taiwan = Taïwan, …" }
-ou = { fr = "Taper [où ] puis un point ou une virgule supprime automatiquement l’espace ajouté avant", en = "Typing [où ] then a period or comma automatically removes the previously added space", de = "Tippen von [où ] gefolgt von Punkt oder Komma entfernt automatisch das zuvor eingefügte Leerzeichen", es = "Escribir [où ] y luego un punto o coma elimina automáticamente el espacio añadido", zh = "输入 [où ] 后接句号或逗号，自动删除前面添加的空格", ar = "كتابة [où ] ثم نقطة أو فاصلة تحذف تلقائياً المسافة المضافة مسبقاً", cs = "Psaní [où ] a pak tečky nebo čárky automaticky odstraní dříve přidanou mezeru", da = "Tastning af [où ] efterfulgt af punktum eller komma fjerner automatisk det tidligere tilføjede mellemrum", he = "הקלדת [où ] ואחריה נקודה או פסיק מוחקת אוטומטית את הרווח שנוסף קודם", hi = "[où ] टाइप करने के बाद पूर्णविराम या अल्पविराम पहले जोड़ी गई स्पेस अपने आप हटा देता है", it = "Digitare [où ] poi un punto o virgola rimuove automaticamente lo spazio precedentemente aggiunto", ja = "[où ] を入力後にピリオドやカンマを入力すると、前に追加されたスペースが自動的に削除される", ko = "[où ]를 입력한 후 마침표나 쉼표를 입력하면 이전에 추가된 공백이 자동으로 제거됨", nl = "Het typen van [où ] gevolgd door een punt of komma verwijdert automatisch de eerder toegevoegde spatie", no = "Tastning av [où ] etterfulgt av punktum eller komma fjerner automatisk det tidligere tillagte mellomrommet", pl = "Wpisanie [où ] a następnie kropki lub przecinka automatycznie usuwa wcześniej dodaną spację", pt = "Escrever [où ] e depois um ponto ou vírgula remove automaticamente o espaço adicionado anteriormente", ru = "Ввод [où ] и затем точки или запятой автоматически удаляет ранее добавленный пробел", sv = "Att skriva [où ] följt av punkt eller komma tar automatiskt bort det tidigare tillagda mellanslagets", tr = "[où ] yazıp ardından nokta veya virgül yazmak önceden eklenen boşluğu otomatik olarak kaldırır", uk = "Введення [où ] а потім крапки чи коми автоматично видаляє раніше додану пробіл" }
-suffixes_a_chaining ={ fr = "Enchaîner plusieurs fois des suffixes, comme aim|able|ement = aimablement", en = "Chain multiple suffixes, e.g. aim|able|ement = aimablement", de = "Mehrere Suffixe verketten, z.B. aim|able|ement = aimablement", es = "Encadenar varios sufijos, como aim|able|ement = aimablement", zh = "连接多个后缀，如 aim|able|ement = aimablement", ar = "تسلسل عدة لواحق، مثل aim|able|ement = aimablement", cs = "Řetězit více přípon, např. aim|able|ement = aimablement", da = "Kæde flere suffikser, f.eks. aim|able|ement = aimablement", he = "שרשור מספר סיומות, למשל aim|able|ement = aimablement", hi = "कई प्रत्ययों को क्रमबद्ध करें, जैसे aim|able|ement = aimablement", it = "Concatenare più suffissi, come aim|able|ement = aimablement", ja = "複数のサフィックスを連鎖させる（例：aim|able|ement = aimablement）", ko = "여러 접미사 연결, 예: aim|able|ement = aimablement", nl = "Meerdere achtervoegsels aan elkaar koppelen, bijv. aim|able|ement = aimablement", no = "Kjede flere suffikser, f.eks. aim|able|ement = aimablement", pl = "Łączyć wiele sufiksów, np. aim|able|ement = aimablement", pt = "Encadear vários sufixos, como aim|able|ement = aimablement", ru = "Цепочка нескольких суффиксов, напр. aim|able|ement = aimablement", sv = "Kedja flera suffix, t.ex. aim|able|ement = aimablement", tr = "Birden fazla son ek zincirlemek, örn. aim|able|ement = aimablement", uk = "Ланцюжок кількох суфіксів, напр. aim|able|ement = aimablement" }
-typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l’écriture de texte : m’a = m’a, it’s = it’s, …", en = "Apostrophe becomes typographic while typing text: m’a = m’a, it’s = it’s, …", de = "Apostroph wird beim Schreiben typografisch: m’a = m’a, it’s = it’s, …", es = "El apóstrofo se vuelve tipográfico al escribir texto: m’a = m’a, it’s = it’s, …", zh = "书写时撇号变为印刷体：m’a = m’a，it’s = it’s，…", ar = "تصبح الفاصلة العليا طباعية عند كتابة النص: m’a = m’a, it’s = it’s, …", cs = "Apostrof se při psaní textu stává typografickým: m’a = m’a, it’s = it’s, …", da = "Apostrof bliver typografisk ved tekstskrivning: m’a = m’a, it’s = it’s, …", he = "הגרש הופך לטיפוגרפי בעת כתיבת טקסט: m’a = m’a, it’s = it’s, …", hi = "टेक्स्ट लिखते समय एपॉस्ट्रोफी टाइपोग्राफिक हो जाती है: m’a = m’a, it’s = it’s, …", it = "L’apostrofo diventa tipografico durante la scrittura del testo: m’a = m’a, it’s = it’s, …", ja = "テキスト入力中にアポストロフィが活版印刷体になる：m’a = m’a, it’s = it’s, …", ko = "텍스트 입력 시 아포스트로피가 인쇄체로 변환: m’a = m’a, it’s = it’s, …", nl = "Apostrof wordt typografisch bij het schrijven van tekst: m’a = m’a, it’s = it’s, …", no = "Apostrof blir typografisk ved skriving av tekst: m’a = m’a, it’s = it’s, …", pl = "Apostrof staje się typograficzny podczas pisania tekstu: m’a = m’a, it’s = it’s, …", pt = "O apóstrofo torna-se tipográfico ao escrever texto: m’a = m’a, it’s = it’s, …", ru = "Апостроф становится типографским при наборе текста: m’a = m’a, it’s = it’s, …", sv = "Apostrof blir typografisk vid textskrivning: m’a = m’a, it’s = it’s, …", tr = "Metin yazarken kesme işareti tipografik hale gelir: m’a = m’a, it’s = it’s, …", uk = "Апостроф стає типографічним під час написання тексту: m’a = m’a, it’s = it’s, …" }
+circumflex = { fr = "Accent circonflexe automatique", en = "Automatic circumflex accent", de = "Automatischer Zirkumflex", es = "Acento circunflejo automático", zh = "自动添加扬抑符", ar = "علامة الإطالة التلقائية", cs = "Automatická stříška", da = "Automatisk cirkumfleks", he = "סירקומפלקס אוטומטי", hi = "स्वचालित सर्कमफ़्लेक्स चिह्न", it = "Accento circonflesso automatico", ja = "サーカムフレックスの自動入力", ko = "곡절 악센트 자동 입력", nl = "Automatisch accent circonflexe", no = "Automatisk cirkumfleks", pl = "Automatyczny akcent cyrkumfleks", pt = "Acento circunflexo automático", ru = "Автоматический циркумфлекс", sv = "Automatisk cirkumflex", tr = "Otomatik şapka işareti", uk = "Автоматичний циркумфлекс" }
+diaeresis = { fr = "Tréma automatique", en = "Automatic diaeresis", de = "Automatisches Trema", es = "Diéresis automática", zh = "自动添加分音符", ar = "علامة التفريق التلقائية", cs = "Automatické trema", da = "Automatisk trema", he = "דיארזיס אוטומטי", hi = "स्वचालित डायरेसिस", it = "Dieresi automatica", ja = "トレマの自動入力", ko = "분음 부호 자동 입력", nl = "Automatisch trema", no = "Automatisk trema", pl = "Automatyczna diereza", pt = "Trema automático", ru = "Автоматическая трема", sv = "Automatiskt trema", tr = "Otomatik iki nokta (trema)", uk = "Автоматична трема" }
+ligature_oe = { fr = "Ligature œ", en = "œ ligature", de = "Ligatur œ", es = "Ligadura œ", zh = "œ 连字", ar = "الحرف المركب œ", cs = "Ligatura œ", da = "Ligatur œ", he = "צירוף האותיות œ", hi = "œ संयुक्ताक्षर", it = "Legatura œ", ja = "合字 œ", ko = "합자 œ", nl = "Ligatuur œ", no = "Ligatur œ", pl = "Ligatura œ", pt = "Ligadura œ", ru = "Лигатура œ", sv = "Ligatur œ", tr = "œ bitişik harfi", uk = "Лігатура œ" }
+proper_names = { fr = "Prénoms, pays et villes accentués", en = "Accented first names, countries and cities", de = "Vornamen, Länder und Städte mit Akzent", es = "Nombres, países y ciudades con acento", zh = "带重音的人名、国家和城市", ar = "الأسماء والبلدان والمدن ذات العلامات", cs = "Jména, země a města s diakritikou", da = "Fornavne, lande og byer med accent", he = "שמות פרטיים, מדינות וערים עם סימנים", hi = "उच्चारण चिह्न वाले नाम, देश और शहर", it = "Nomi, paesi e città accentati", ja = "アクセント付きの人名・国名・都市名", ko = "악센트가 있는 이름, 국가, 도시", nl = "Voornamen, landen en steden met accent", no = "Fornavn, land og byer med aksent", pl = "Imiona, kraje i miasta ze znakami diakrytycznymi", pt = "Nomes, países e cidades acentuados", ru = "Имена, страны и города с диакритикой", sv = "Förnamn, länder och städer med accent", tr = "Aksanlı adlar, ülkeler ve şehirler", uk = "Імена, країни та міста з діакритикою" }
+acronyms = { fr = "Sigles français", en = "French acronyms", de = "Französische Akronyme", es = "Siglas francesas", zh = "法语首字母缩写", ar = "الاختصارات الفرنسية", cs = "Francouzské akronymy", da = "Franske akronymer", he = "ראשי תיבות בצרפתית", hi = "फ़्रेंच परिवर्णी शब्द", it = "Sigle francesi", ja = "フランス語の頭字語", ko = "프랑스어 두문자어", nl = "Franse acroniemen", no = "Franske akronymer", pl = "Francuskie akronimy", pt = "Siglas francesas", ru = "Французские аббревиатуры", sv = "Franska akronymer", tr = "Fransızca akronimler", uk = "Французькі абревіатури" }
+circumflex_ambiguous = { fr = "Circonflexe sur mots ambigus", en = "Circumflex on ambiguous words", de = "Zirkumflex bei mehrdeutigen Wörtern", es = "Circunflejo en palabras ambiguas", zh = "歧义词的扬抑符", ar = "علامة الإطالة في الكلمات الملتبسة", cs = "Stříška u víceznačných slov", da = "Cirkumfleks på tvetydige ord", he = "סירקומפלקס במילים דו־משמעיות", hi = "अस्पष्ट शब्दों पर सर्कमफ़्लेक्स", it = "Circonflesso su parole ambigue", ja = "曖昧な単語へのサーカムフレックス", ko = "모호한 단어의 곡절 악센트", nl = "Accent circonflexe op dubbelzinnige woorden", no = "Cirkumfleks på tvetydige ord", pl = "Cyrkumfleks w wyrazach niejednoznacznych", pt = "Circunflexo em palavras ambíguas", ru = "Циркумфлекс в неоднозначных словах", sv = "Cirkumflex på tvetydiga ord", tr = "Belirsiz kelimelerde şapka işareti", uk = "Циркумфлекс у неоднозначних словах" }
+foreign_words = { fr = "Mots étrangers accentués", en = "Accented foreign words", de = "Fremdwörter mit Akzent", es = "Palabras extranjeras con acento", zh = "带重音的外来词", ar = "كلمات أجنبية ذات علامات", cs = "Cizí slova s diakritikou", da = "Fremmedord med accent", he = "מילים לועזיות עם סימנים", hi = "उच्चारण चिह्न वाले विदेशी शब्द", it = "Parole straniere accentate", ja = "アクセント付きの外来語", ko = "악센트가 있는 외래어", nl = "Buitenlandse woorden met accent", no = "Fremmedord med aksent", pl = "Obce wyrazy ze znakami diakrytycznymi", pt = "Palavras estrangeiras acentuadas", ru = "Иностранные слова с диакритикой", sv = "Främmande ord med accent", tr = "Aksanlı yabancı kelimeler", uk = "Іншомовні слова з діакритикою" }
+elision = { fr = "Élisions à l’apostrophe typographique : l' = l’, ju' = jusqu’, …", en = "Elisions with a typographic apostrophe: l' = l’, ju' = jusqu’, …", de = "Elisionen mit typografischem Apostroph: l' = l’, ju' = jusqu’, …", es = "Elisiones con apóstrofo tipográfico: l' = l’, ju' = jusqu’, …", zh = "使用印刷体撇号的元音省略：l' = l’，ju' = jusqu’，…", ar = "الحذف (الإدغام) بفاصلة عليا مطبعية: l' = l’, ju' = jusqu’, …", cs = "Elize s typografickým apostrofem: l' = l’, ju' = jusqu’, …", da = "Elisioner med typografisk apostrof: l' = l’, ju' = jusqu’, …", he = "השמטות (אליזיה) עם גרש טיפוגרפי: l' = l’, ju' = jusqu’, …", hi = "टाइपोग्राफ़िक एपॉस्ट्रॉफ़ी के साथ लोप (एलिज़न): l' = l’, ju' = jusqu’, …", it = "Elisioni con apostrofo tipografico: l' = l’, ju' = jusqu’, …", ja = "タイポグラフィックアポストロフィによるエリジオン：l' = l’, ju' = jusqu’, …", ko = "타이포그래피 아포스트로피를 쓴 모음 생략: l' = l’, ju' = jusqu’, …", nl = "Elisies met typografische apostrof: l' = l’, ju' = jusqu’, …", no = "Elisjoner med typografisk apostrof: l' = l’, ju' = jusqu’, …", pl = "Elizje z apostrofem typograficznym: l' = l’, ju' = jusqu’, …", pt = "Elisões com apóstrofo tipográfico: l' = l’, ju' = jusqu’, …", ru = "Элизии с типографским апострофом: l' = l’, ju' = jusqu’, …", sv = "Elisioner med typografisk apostrof: l' = l’, ju' = jusqu’, …", tr = "Ünlü düşmesinde tipografik kesme işareti: l' = l’, ju' = jusqu’, …", uk = "Елізії з типографським апострофом: l' = l’, ju' = jusqu’, …" }
+typos = { fr = "Fautes de frappe", en = "Typos", de = "Tippfehler", es = "Errores tipográficos", zh = "打字错误", ar = "الأخطاء المطبعية", cs = "Překlepy", da = "Tastefejl", he = "שגיאות הקלדה", hi = "टाइपिंग की गलतियाँ", it = "Errori di battitura", ja = "タイプミス", ko = "오타", nl = "Typefouten", no = "Skrivefeil", pl = "Literówki", pt = "Erros de digitação", ru = "Опечатки", sv = "Skrivfel", tr = "Yazım hataları", uk = "Друкарські помилки" }
+symbol_spacing = { fr = "Espace après symbole", en = "Space after a symbol", de = "Leerzeichen nach Symbol", es = "Espacio tras un símbolo", zh = "符号后的空格", ar = "مسافة بعد الرمز", cs = "Mezera za symbolem", da = "Mellemrum efter symbol", he = "רווח אחרי סמל", hi = "प्रतीक के बाद स्पेस", it = "Spazio dopo un simbolo", ja = "記号の後のスペース", ko = "기호 뒤 공백", nl = "Spatie na symbool", no = "Mellomrom etter symbol", pl = "Spacja po symbolu", pt = "Espaço após símbolo", ru = "Пробел после символа", sv = "Mellanslag efter symbol", tr = "Simgeden sonra boşluk", uk = "Пробіл після символу" }
+ou = { fr = "Taper [où ] puis un point ou une virgule supprime automatiquement l’espace ajouté avant", en = "Typing [où ] then a period or comma automatically removes the previously added space", de = "Tippen von [où ] gefolgt von Punkt oder Komma entfernt automatisch das zuvor eingefügte Leerzeichen", es = "Escribir [où ] y luego un punto o coma elimina automáticamente el espacio añadido", zh = "输入 [où ] 后接句号或逗号，自动删除前面添加的空格", ar = "كتابة [où ] ثم نقطة أو فاصلة تحذف تلقائياً المسافة المضافة مسبقاً", cs = "Psaní [où ] a pak tečky nebo čárky automaticky odstraní dříve přidanou mezeru", da = "Tastning af [où ] efterfulgt af punktum eller komma fjerner automatisk det tidligere tilføjede mellemrum", he = "הקלדת [où ] ואחריה נקודה או פסיק מוחקת אוטומטית את הרווח שנוסף קודם", hi = "[où ] टाइप करने के बाद पूर्णविराम या अल्पविराम पहले जोड़ी गई स्पेस अपने आप हटा देता है", it = "Digitare [où ] poi un punto o virgola rimuove automaticamente lo spazio precedentemente aggiunto", ja = "[où ] を入力後にピリオドやカンマを入力すると、前に追加されたスペースが自動的に削除される", ko = "[où ]를 입력한 후 마침표나 쉼표를 입력하면 이전에 추가된 공백이 자동으로 제거됨", nl = "Het typen van [où ] gevolgd door een punt of komma verwijdert automatisch de eerder toegevoegde spatie", no = "Tastning av [où ] etterfulgt av punktum eller komma fjerner automatisk det tidligere tillagte mellomrommet", pl = "Wpisanie [où ] a następnie kropki lub przecinka automatycznie usuwa wcześniej dodaną spację", pt = "Escrever [où ] e depois um ponto ou vírgula remove automaticamente o espaço adicionado anteriormente", ru = "Ввод [où ] и затем точки или запятой автоматически удаляет ранее добавленный пробел", sv = "Att skriva [où ] följt av punkt eller komma tar automatiskt bort det tidigare tillagda mellanslaget", tr = "[où ] yazıp ardından nokta veya virgül yazmak önceden eklenen boşluğu otomatik olarak kaldırır", uk = "Введення [où ], а потім крапки чи коми автоматично видаляє раніше доданий пробіл" }
+multiple_punctuation_marks = { fr = "Taper « ! » ou « ? » plusieurs fois d’affilée n’insère pas d’espace insécable entre eux", en = "Typing “!” or “?” several times in a row inserts no non-breaking space between them", de = "Mehrfaches Tippen von \"!\" oder \"?\" fügt kein geschütztes Leerzeichen zwischen die Zeichen ein", es = "Escribir \"!\" o \"?\" varias veces seguidas no añade espacio de no separación entre cada carácter", zh = "连续输入 \"!\" 或 \"?\" 不会在每个字符间插入不间断空格", ar = "كتابة \"!\" أو \"?\" مرات متعددة لا تضيف مسافة غير قابلة للكسر بين الأحرف", cs = "Opakované psaní \"!\" nebo \"?\" nevkládá nezalomitelnou mezeru mezi znaky", da = "Gentagen tastning af \"!\" eller \"?\" indsætter ikke et ikke-brydende mellemrum mellem hvert tegn", he = "הקלדת \"!\" או \"?\" מספר פעמים לא מוסיפה רווח קשיח בין כל תו", hi = "\"!\" या \"?\" को कई बार टाइप करने पर प्रत्येक वर्ण के बीच नॉन-ब्रेकिंग स्पेस नहीं जुड़ती", it = "Digitare \"!\" o \"?\" più volte di fila non aggiunge spazio non divisibile tra ogni carattere", ja = "\"!\" や \"?\" を連続入力しても各文字間にノーブレークスペースは挿入されない", ko = "\"!\" 또는 \"?\"를 여러 번 연속 입력해도 각 문자 사이에 줄바꿈 없는 공백이 삽입되지 않음", nl = "Meerdere malen \"!\" of \"?\" typen voegt geen vaste spatie in tussen elk teken", no = "Gjentatt skriving av \"!\" eller \"?\" setter ikke inn et ikke-brytende mellomrom mellom hvert tegn", pl = "Wielokrotne wpisanie „!” lub „?” nie wstawia twardej spacji między znakami", pt = "Escrever \"!\" ou \"?\" várias vezes seguidas não adiciona espaço não separável entre cada carácter", ru = "Многократный ввод \"!\" или \"?\" не вставляет неразрывный пробел между символами", sv = "Upprepat skrivande av \"!\" eller \"?\" infogar inte ett hårt mellanslag mellan varje tecken", tr = "\"!\" veya \"?\" karakterini arka arkaya birden fazla yazmak karakterler arasına bölünemez boşluk eklemez", uk = "Багаторазовий ввід \"!\" або \"?\" не вставляє нерозривний пробіл між кожним символом" }
+suffixes_a_chaining = { fr = "Enchaîner plusieurs fois des suffixes, comme aim|able|ement = aimablement", en = "Chain multiple suffixes, e.g. aim|able|ement = aimablement", de = "Mehrere Suffixe verketten, z.B. aim|able|ement = aimablement", es = "Encadenar varios sufijos, como aim|able|ement = aimablement", zh = "连接多个后缀，如 aim|able|ement = aimablement", ar = "تسلسل عدة لواحق، مثل aim|able|ement = aimablement", cs = "Řetězit více přípon, např. aim|able|ement = aimablement", da = "Kæde flere suffikser, f.eks. aim|able|ement = aimablement", he = "שרשור מספר סיומות, למשל aim|able|ement = aimablement", hi = "कई प्रत्ययों को क्रमबद्ध करें, जैसे aim|able|ement = aimablement", it = "Concatenare più suffissi, come aim|able|ement = aimablement", ja = "複数のサフィックスを連鎖させる（例：aim|able|ement = aimablement）", ko = "여러 접미사 연결, 예: aim|able|ement = aimablement", nl = "Meerdere achtervoegsels aan elkaar koppelen, bijv. aim|able|ement = aimablement", no = "Kjede flere suffikser, f.eks. aim|able|ement = aimablement", pl = "Łączyć wiele sufiksów, np. aim|able|ement = aimablement", pt = "Encadear vários sufixos, como aim|able|ement = aimablement", ru = "Цепочка нескольких суффиксов, напр. aim|able|ement = aimablement", sv = "Kedja flera suffix, t.ex. aim|able|ement = aimablement", tr = "Birden fazla son ek zincirlemek, örn. aim|able|ement = aimablement", uk = "Ланцюжок кількох суфіксів, напр. aim|able|ement = aimablement" }
+inversion_hyphen = { fr = "Trait d’union de l’inversion", en = "Hyphen in subject-verb inversion", de = "Bindestrich bei der Inversion", es = "Guion de la inversión", zh = "倒装句的连字符", ar = "الواصلة في القلب", cs = "Spojovník při inverzi", da = "Bindestreg ved inversion", he = "מקף בהיפוך", hi = "कर्ता-क्रिया व्युत्क्रम में हाइफ़न", it = "Trattino dell’inversione", ja = "倒置のハイフン", ko = "도치 구문의 하이픈", nl = "Koppelteken bij inversie", no = "Bindestrek ved inversjon", pl = "Łącznik w inwersji", pt = "Hífen da inversão", ru = "Дефис при инверсии", sv = "Bindestreck vid inversion", tr = "Devrik yapıda kısa çizgi", uk = "Дефіс в інверсії" }
+imperative_hyphen = { fr = "Trait d’union de l’impératif", en = "Hyphen in imperatives", de = "Bindestrich beim Imperativ", es = "Guion del imperativo", zh = "命令式的连字符", ar = "الواصلة في صيغة الأمر", cs = "Spojovník v rozkazovacím způsobu", da = "Bindestreg i bydeform", he = "מקף בציווי", hi = "आज्ञार्थ में हाइफ़न", it = "Trattino dell’imperativo", ja = "命令法のハイフン", ko = "명령형의 하이픈", nl = "Koppelteken bij de gebiedende wijs", no = "Bindestrek i imperativ", pl = "Łącznik w trybie rozkazującym", pt = "Hífen do imperativo", ru = "Дефис в повелительном наклонении", sv = "Bindestreck i imperativ", tr = "Emir kipinde kısa çizgi", uk = "Дефіс у наказовому способі" }
+minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai-je, a’t’il = a-t-il, …", en = "Apostrophe acts as a hyphen: ai’je = ai-je, a’t’il = a-t-il, …", de = "Apostroph wirkt als Bindestrich: ai’je = ai-je, a’t’il = a-t-il, …", es = "El apóstrofo actúa como guion: ai’je = ai-je, a’t’il = a-t-il, …", zh = "撇号充当连字符：ai’je = ai-je，a’t’il = a-t-il，…", ar = "الفاصلة العليا تعمل كواصلة: ai’je = ai-je, a’t’il = a-t-il, …", cs = "Apostrof funguje jako pomlčka: ai’je = ai-je, a’t’il = a-t-il, …", da = "Apostrof fungerer som bindestreg: ai’je = ai-je, a’t’il = a-t-il, …", he = "גרש פועל כמקף: ai’je = ai-je, a’t’il = a-t-il, …", hi = "एपॉस्ट्रोफी हाइफ़न की तरह काम करती है: ai’je = ai-je, a’t’il = a-t-il, …", it = "L’apostrofo funge da trattino: ai’je = ai-je, a’t’il = a-t-il, …", ja = "アポストロフィがハイフンとして機能：ai’je = ai-je, a’t’il = a-t-il, …", ko = "아포스트로피가 하이픈 역할: ai’je = ai-je, a’t’il = a-t-il, …", nl = "Apostrof fungeert als koppelteken: ai’je = ai-je, a’t’il = a-t-il, …", no = "Apostrof fungerer som bindestrek: ai’je = ai-je, a’t’il = a-t-il, …", pl = "Apostrof działa jako łącznik: ai’je = ai-je, a’t’il = a-t-il, …", pt = "O apóstrofo funciona como hífen: ai’je = ai-je, a’t’il = a-t-il, …", ru = "Апостроф действует как дефис: ai’je = ai-je, a’t’il = a-t-il, …", sv = "Apostrof fungerar som bindestreck: ai’je = ai-je, a’t’il = a-t-il, …", tr = "Kesme işareti kısa çizgi gibi davranır: ai’je = ai-je, a’t’il = a-t-il, …", uk = "Апостроф діє як дефіс: ai’je = ai-je, a’t’il = a-t-il, …" }
 
 
 
 
 
-# =======================
-# =======================
-# ======= Accents =======
-# =======================
-# =======================
+# ========================
+# ========================
+# ======= Acronyms =======
+# ========================
+# ========================
 
-[[accents]]
+[[acronyms]]
+"adn" = { output = "ADN", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ag" = { output = "AG", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ancv" = { output = "ANCV", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"bdd" = { output = "BDD", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"bdds" = { output = "BDDs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"bpce" = { output = "BPCE", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"bspce" = { output = "BSPCE", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"cdd" = { output = "CDD", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"cdi" = { output = "CDI", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"comex" = { output = "COMEX", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"fmi" = { output = "FMI", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"gen ia" = { output = "Gen IA", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ht" = { output = "HT", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ia" = { output = "IA", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ia gen" = { output = "IA Gen", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"insee" = { output = "Insee", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"maj" = { output = "MAJ", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"majs" = { output = "MAJs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"onu" = { output = "ONU", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"otan" = { output = "OTAN", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ovni" = { output = "OVNI", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ovnis" = { output = "OVNIS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"pnl" = { output = "PNL", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"rdc" = { output = "RDC", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"rgpd" = { output = "RGPD", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"rh" = { output = "RH", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"rib" = { output = "RIB", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"sas" = { output = "SAS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"siret" = { output = "SIRET", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"sncf" = { output = "SNCF", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"tgv" = { output = "TGV", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"ttc" = { output = "TTC", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"urss" = { output = "URSS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+
+
+
+
+
+# ==========================
+# ==========================
+# ======= Circumflex =======
+# ==========================
+# ==========================
+
+[[circumflex]]
 "abim" = { output = "abîm", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "accroit" = { output = "accroît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "affut" = { output = "affût", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -52,83 +104,88 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 "agée" = { output = "âgée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "agées" = { output = "âgées", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "agés" = { output = "âgés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"aieul" = { output = "aïeul", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"aieux" = { output = "aïeux", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"aigue" = { output = "aiguë", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"aikido" = { output = "aïkido", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ainé" = { output = "aîné", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ambigue" = { output = "ambiguë", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ambigui" = { output = "ambiguï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ame" = { output = "âme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"ames" = { output = "âmes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ame" = { output = "âme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"ames" = { output = "âmes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
 "amphithéatre" = { output = "amphithéâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ancetre" = { output = "ancêtre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ancetres" = { output = "ancêtres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ane" = { output = "âne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "anerie" = { output = "ânerie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "anes" = { output = "ânes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "anesse" = { output = "ânesse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"angstrom" = { output = "ångström", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "aout" = { output = "août", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "apotre" = { output = "apôtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"apparait" = { output = "apparaît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "appat" = { output = "appât", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"appretais" = { output = "apprêtais", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"appretait" = { output = "apprêtait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "apprete" = { output = "apprête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "appreter" = { output = "apprêter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"apre" = { output = "âpre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"apres" = { output = "âpres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"archaique" = { output = "archaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"archaisme" = { output = "archaïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"apre" = { output = "âpre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
 "archeveque" = { output = "archevêque", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "archeveques" = { output = "archevêques", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"arete" = { output = "arête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"aretes" = { output = "arêtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"arete" = { output = "arête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"aretes" = { output = "arêtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "arome" = { output = "arôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"arret" = { output = "arrêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"arret" = { output = "arrêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
 "aumone" = { output = "aumône", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aumonier" = { output = "aumônier", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aussitot" = { output = "aussitôt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "avant-gout" = { output = "avant-goût", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"babord" = { output = "bâbord", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"babord" = { output = "bâbord", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"bache" = { output = "bâche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "baclé" = { output = "bâclé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bacler" = { output = "bâcler", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bailla" = { output = "bâilla", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "baille" = { output = "bâille", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"baillé" = { output = "bâillé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "baillon" = { output = "bâillon", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"baionnette" = { output = "baïonnette", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bapteme" = { output = "baptême", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "batard" = { output = "bâtard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"bati" = { output = "bâti", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"baton" = { output = "bâton", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bati" = { output = "bâti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"batie" = { output = "bâtie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"baties" = { output = "bâties", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"batiment" = { output = "bâtiment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"batir" = { output = "bâtir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"baton" = { output = "bâton", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
 "beche" = { output = "bêche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "beches" = { output = "bêches", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "benet" = { output = "benêt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "benets" = { output = "benêts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "benoite" = { output = "benoîte", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"bete" = { output = "bête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bete" = { output = "bête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en"] }
 "betis" = { output = "bêtis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bientot" = { output = "bientôt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "binome" = { output = "binôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "blamer" = { output = "blâmer", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"blamez" = { output = "blâmez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "bleautre" = { output = "bleuâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bleme" = { output = "blême", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "blemes" = { output = "blêmes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "blemir" = { output = "blêmir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "blémir" = { output = "blêmir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"boeuf" = { output = "bœuf", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"boite" = { output = "boîte", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"brul" = { output = "brûl", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"buche" = { output = "bûche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"boite" = { output = "boîte", is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false }
+"boites" = { output = "boîtes", is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false }
+"boitier" = { output = "boîtier", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"brul" = { output = "brûl", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"buche" = { output = "bûche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
 "cablé" = { output = "câblé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cabler" = { output = "câbler", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "calin" = { output = "câlin", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"canoe" = { output = "canoë", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"chaine" = { output = "chaîne", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"chainé" = { output = "chaîné", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chaine" = { output = "chaîne", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"chainé" = { output = "chaîné", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chaîned" = { output = "chained", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"chassis" = { output = "châssis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chale" = { output = "châle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"chassis" = { output = "châssis", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "chataigne" = { output = "châtaigne", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chatain" = { output = "châtain", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"chateau" = { output = "château", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"chatelain" = { output = "châtelain", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chateau" = { output = "château", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
+"chatelain" = { output = "châtelain", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "chatelet" = { output = "châtelet", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chatier" = { output = "châtier", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chatiment" = { output = "châtiment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"chene" = { output = "chêne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "chomage" = { output = "chômage", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chomé" = { output = "chômé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "chomer" = { output = "chômer", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -136,57 +193,90 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 "cloitre" = { output = "cloître", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cloitré" = { output = "cloîtré", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "clotura" = { output = "clôtura", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"cloture" = { output = "clôture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cloture" = { output = "clôture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "cloturé" = { output = "clôturé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"cocaine" = { output = "cocaïne", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"cocaino" = { output = "cocaïno", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"coeur" = { output = "cœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"coincide" = { output = "coïncide", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"comparaitre" = { output = "comparaître", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "connait" = { output = "connaît", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"controla" = { output = "contrôla", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"controle" = { output = "contrôle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"conquete" = { output = "conquête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"conquetes" = { output = "conquêtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"contremaitre" = { output = "contremaître", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"controla" = { output = "contrôla", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"controle" = { output = "contrôle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "controlé" = { output = "contrôlé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"controlo" = { output = "contrôlo", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"cote" = { output = "côte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"cotes" = { output = "côtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"controlo" = { output = "contrôlo", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"coté" = { output = "côté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"cotelettes" = { output = "côtelettes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"cotés" = { output = "côtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "cotoie" = { output = "côtoie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cotoy" = { output = "côtoy", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "cout" = { output = "coût", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"coutait" = { output = "coûtait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "coute" = { output = "coûte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"couté" = { output = "coûté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"coutent" = { output = "coûtent", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "couter" = { output = "coûter", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "couteu" = { output = "coûteu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "couts" = { output = "coûts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "craner" = { output = "crâner", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"cranes" = { output = "crânes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "cranien" = { output = "crânien", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"crepe" = { output = "crêpe", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "it"] }
+"crepes" = { output = "crêpes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "es", "it"] }
+"crete" = { output = "crête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "croitre" = { output = "croître", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"crouton" = { output = "croûton", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"croute" = { output = "croûte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"crouton" = { output = "croûton", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "crument" = { output = "crûment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "débacle" = { output = "débâcle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"deboit" = { output = "déboît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"déboit" = { output = "déboît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dechain" = { output = "déchaîn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"déchain" = { output = "déchaîn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dégat" = { output = "dégât", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dégout" = { output = "dégoût", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dépech" = { output = "dépêch", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"déplait" = { output = "déplaît", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"depot" = { output = "dépôt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
 "dépot" = { output = "dépôt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"depots" = { output = "dépôts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "dépots" = { output = "dépôts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "détron" = { output = "détrôn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"diplome" = { output = "diplôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"diné" = { output = "dîné", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"diners" = { output = "dîners", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"dinez" = { output = "dînez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dinons" = { output = "dînons", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"diplome" = { output = "diplôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
 "diplomé" = { output = "diplômé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"disparait" = { output = "disparaît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "drole" = { output = "drôle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "dument" = { output = "dûment", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"écoeure" = { output = "écœure", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"écoeuré" = { output = "écœuré", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"egoisme" = { output = "égoïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"égoisme" = { output = "égoïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"egoiste" = { output = "égoïste", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"égoiste" = { output = "égoïste", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "elle-meme" = { output = "elle-même", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "elles-meme" = { output = "elles-mêmes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "elles-memes" = { output = "elles-mêmes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "embet" = { output = "embêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"emboit" = { output = "emboît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "embuch" = { output = "embûch", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"emoticone" = { output = "émoticône", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"émoticone" = { output = "émoticône", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"empechait" = { output = "empêchait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"empechant" = { output = "empêchant", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "empeche" = { output = "empêche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"enchain" = { output = "enchaîn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"empeché" = { output = "empêché", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"empechée" = { output = "empêchée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enchain" = { output = "enchaîn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "enjoleu" = { output = "enjôleu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"enquetait" = { output = "enquêtait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enquete" = { output = "enquête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enqueté" = { output = "enquêté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enquetent" = { output = "enquêtent", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enqueter" = { output = "enquêter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enquetes" = { output = "enquêtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enqueteur" = { output = "enquêteur", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enqueteurs" = { output = "enquêteurs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enquetez" = { output = "enquêtez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"enquetons" = { output = "enquêtons", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "enrole" = { output = "enrôle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"enrolé" = { output = "enrôlé", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "entete" = { output = "entête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "enteté" = { output = "entêté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "entraina" = { output = "entraîna", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -194,44 +284,62 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 "entrainé" = { output = "entraîné", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "entrepot" = { output = "entrepôt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "envout" = { output = "envoût", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"etes" = { output = "êtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"etre" = { output = "être", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"etres" = { output = "êtres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "eux-meme" = { output = "eux-mêmes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"éveque" = { output = "évêque", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"extremement" = { output = "extrêmement", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"extremes" = { output = "extrêmes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "fache" = { output = "fâche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "faché" = { output = "fâché", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"famé" = { output = "fâmé", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "fantome" = { output = "fantôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"felé" = { output = "fêlé", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "felure" = { output = "fêlure", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "félure" = { output = "fêlure", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fenetre" = { output = "fenêtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"fete" = { output = "fête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"fete" = { output = "fête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en"] }
+"feté" = { output = "fêté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "feter" = { output = "fêter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"fetes" = { output = "fêtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"fetes" = { output = "fêtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"fetons" = { output = "fêtons", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "flane" = { output = "flâne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "flaner" = { output = "flâner", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "flanes" = { output = "flânes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "flaneu" = { output = "flâneu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "flanez" = { output = "flânez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "flanons" = { output = "flânons", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"flute" = { output = "flûte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"flutes" = { output = "flûtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"foetus" = { output = "fœtus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"foret" = { output = "forêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"flute" = { output = "flûte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"flutes" = { output = "flûtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"folatr" = { output = "folâtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fraich" = { output = "fraîch", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "frole" = { output = "frôle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"futs" = { output = "fûts", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"gach" = { output = "gâch", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"frolé" = { output = "frôlé", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"futs" = { output = "fûts", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
+"gach" = { output = "gâch", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "gaté" = { output = "gâté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "gateau" = { output = "gâteau", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"gatée" = { output = "gâtée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "gater" = { output = "gâter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"gaterie" = { output = "gâterie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "gatés" = { output = "gâtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"genait" = { output = "gênait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "genant" = { output = "gênant", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "génant" = { output = "gênant", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "génants" = { output = "gênants", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"gené" = { output = "gêné", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"genée" = { output = "gênée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"genent" = { output = "gênent", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "gener" = { output = "gêner", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"generait" = { output = "gênerait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"genés" = { output = "gênés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"genez" = { output = "gênez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "geole" = { output = "geôle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "geoliè" = { output = "geôliè", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "geolier" = { output = "geôlier", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"gite" = { output = "gîte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"gout" = { output = "goût", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"gite" = { output = "gîte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"gnole" = { output = "gnôle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"gout" = { output = "goût", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "gouta" = { output = "goûta", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "goute" = { output = "goûte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "gouté" = { output = "goûté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -241,193 +349,213 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 "gouteux" = { output = "goûteux", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "goutez" = { output = "goûtez", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "goutons" = { output = "goûtons", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"gouts" = { output = "goûts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"graces" = { output = "grâces", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en"] }
 "grele" = { output = "grêle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "grèle" = { output = "grêle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "greler" = { output = "grêler", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "guepe" = { output = "guêpe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "guepier" = { output = "guêpier", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"hawaien" = { output = "hawaïen", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"héroin" = { output = "héroïn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"heroiq" = { output = "héroïq", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"héroiq" = { output = "héroïq", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"heroisme" = { output = "héroïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"héroisme" = { output = "héroïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"hatives" = { output = "hâtives", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "honnete" = { output = "honnête", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "hopita" = { output = "hôpita", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"hotelier" = { output = "hôtelier", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"hote" = { output = "hôte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"hotelier" = { output = "hôtelier", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "hotellerie" = { output = "hôtellerie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "hotes" = { output = "hôtes", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"hotesse" = { output = "hôtesse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "huitre" = { output = "huître", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"icone" = { output = "icône", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"idolatr" = { output = "idolâtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"icone" = { output = "icône", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"idolatr" = { output = "idolâtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "ile" = { output = "île", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "iles" = { output = "îles", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ilot" = { output = "îlot", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ilots" = { output = "îlots", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "impot" = { output = "impôt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "impots" = { output = "impôts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"indu" = { output = "indû", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"indument" = { output = "indûment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"indus" = { output = "indûs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"infame" = { output = "infâme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"infamie" = { output = "infâmie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"inoui" = { output = "inouï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"incontrolable" = { output = "incontrôlable", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"indument" = { output = "indûment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"infame" = { output = "infâme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es", "it"] }
 "interet" = { output = "intérêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "intéret" = { output = "intérêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "jaunatre" = { output = "jaunâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "jeuner" = { output = "jeûner", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "la notre" = { output = "la nôtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "la votre" = { output = "la vôtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"lache" = { output = "lâche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"lache" = { output = "lâche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
 "laché" = { output = "lâché", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"laic" = { output = "laïc", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"laique" = { output = "laïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"laius" = { output = "laïus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "le notre" = { output = "le nôtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "le votre" = { output = "le vôtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "les notres" = { output = "les nôtres", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "les votres" = { output = "les vôtres", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "lui-meme" = { output = "lui-même", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "m'apprete" = { output = "m'apprête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"mache" = { output = "mâche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"macher" = { output = "mâcher", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"mache" = { output = "mâche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
+"maché" = { output = "mâché", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"macher" = { output = "mâcher", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
 "machoire" = { output = "mâchoire", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "machouill" = { output = "mâchouill", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"maelstrom" = { output = "maelström", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"maitr" = { output = "maîtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"male" = { output = "mâle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"males" = { output = "mâles", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"malstrom" = { output = "malström", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"manoeuvr" = { output = "manœuvr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"maitr" = { output = "maîtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es", "it"] }
 "maraich" = { output = "maraîch", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "maratre" = { output = "marâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"meler" = { output = "mêler", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"meme" = { output = "même", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"moeur" = { output = "mœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mele" = { output = "mêle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"melé" = { output = "mêlé", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"melée" = { output = "mêlée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"melent" = { output = "mêlent", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"meler" = { output = "mêler", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"meles" = { output = "mêles", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"melés" = { output = "mêlés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"melez" = { output = "mêlez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"meme" = { output = "même", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "it"] }
+"memes" = { output = "mêmes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "mome" = { output = "môme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "momes" = { output = "mômes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"mosaique" = { output = "mosaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "multitache" = { output = "multitâche", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "murement" = { output = "mûrement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"muri" = { output = "mûri", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
 "murir" = { output = "mûrir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "murit" = { output = "mûrit", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "m’apprete" = { output = "m’apprête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"naif" = { output = "naïf", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"naifs" = { output = "naïfs", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "nait" = { output = "naît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "naitre" = { output = "naître", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"naive" = { output = "naïve", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"naivement" = { output = "naïvement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"naives" = { output = "naïves", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"naiveté" = { output = "naïveté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"noeud" = { output = "nœud", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"oecuméni" = { output = "œcuméni", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"oeil" = { output = "œil", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"oesophage" = { output = "œsophage", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"oeuf" = { output = "œuf", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"oeuvre" = { output = "œuvre", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"notres" = { output = "nôtres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "opiniatre" = { output = "opiniâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ota" = { output = "ôta", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ota" = { output = "ôta", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "otant" = { output = "ôtant", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "oté" = { output = "ôté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "oter" = { output = "ôter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"ouie" = { output = "ouïe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"paella" = { output = "paëlla", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"pali" = { output = "pâli", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"paitre" = { output = "paître", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pali" = { output = "pâli", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
 "palir" = { output = "pâlir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"palis" = { output = "pâlis", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "palit" = { output = "pâlit", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "paquerette" = { output = "pâquerette", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"parait" = { output = "paraît", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"paranoia" = { output = "paranoïa", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"pate" = { output = "pâte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"paté" = { output = "pâté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"parait" = { output = "paraît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"pate" = { output = "pâte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "it"] }
+"paté" = { output = "pâté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es", "it"] }
 "patée" = { output = "pâtée", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"pates" = { output = "pâtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pates" = { output = "pâtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "patés" = { output = "pâtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "pati" = { output = "pâti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"patir" = { output = "pâtir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"patir" = { output = "pâtir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"patisserie" = { output = "pâtisserie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"patisseries" = { output = "pâtisseries", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"patissier" = { output = "pâtissier", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "patur" = { output = "pâtur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"peche" = { output = "pêche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"pecher" = { output = "pêcher", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"peches" = { output = "pêches", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"pecheu" = { output = "pêcheu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"pentecote" = { output = "Pentecôte", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"phoenix" = { output = "phœnix", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"photovoltai" = { output = "photovoltaï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"pina colada" = { output = "piña colada", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "piqure" = { output = "piqûre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"plait" = { output = "plaît", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"plait" = { output = "plaît", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "platre" = { output = "plâtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "plutot" = { output = "plutôt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "poele" = { output = "poêle", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"polynom" = { output = "polynôm", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"polynome" = { output = "polynôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"preche" = { output = "prêche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"precher" = { output = "prêcher", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "pret" = { output = "prêt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"prete" = { output = "prête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"preté" = { output = "prêté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"preter" = { output = "prêter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pretes" = { output = "prêtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"preteur" = { output = "prêteur", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pretez" = { output = "prêtez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pretre" = { output = "prêtre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pretres" = { output = "prêtres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pretresse" = { output = "prêtresse", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "prets" = { output = "prêts", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"prochaine" = { output = "prochaine", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"prosaique" = { output = "prosaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pylone" = { output = "pylône", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "quete" = { output = "quête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ragout" = { output = "ragoût", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en"] }
 "rala" = { output = "râla", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ralais" = { output = "râlais", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ralait" = { output = "râlait", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rale" = { output = "râle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ralé" = { output = "râlé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "raler" = { output = "râler", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "raleu" = { output = "râleu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ralez" = { output = "râlez", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ralons" = { output = "râlons", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"réapparaitre" = { output = "réapparaître", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "rebatir" = { output = "rebâtir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "relach" = { output = "relâch", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"rene" = { output = "rêne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"renes" = { output = "rênes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"renaitre" = { output = "renaître", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"repeché" = { output = "repêché", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "requete" = { output = "requête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"revais" = { output = "rêvais", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"revait" = { output = "rêvait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"revant" = { output = "rêvant", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "revasse" = { output = "rêvasse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "reve" = { output = "rêve", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"revé" = { output = "rêvé", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"revée" = { output = "rêvée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"revent" = { output = "rêvent", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "rever" = { output = "rêver", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"reverie" = { output = "rêverie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"reves" = { output = "rêves", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"reverie" = { output = "rêverie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"reves" = { output = "rêves", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"revetement" = { output = "revêtement", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"reveur" = { output = "rêveur", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"revez" = { output = "rêvez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "rodeur" = { output = "rôdeur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "rodeuse" = { output = "rôdeuse", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"roti" = { output = "rôti", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"roti" = { output = "rôti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rotie" = { output = "rôtie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"roties" = { output = "rôties", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rotir" = { output = "rôtir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rotis" = { output = "rôtis", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rotisserie" = { output = "rôtisserie", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "salpetre" = { output = "salpêtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"samourai" = { output = "samouraï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"soeur" = { output = "sœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"sitot" = { output = "sitôt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "soule" = { output = "soûle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "soulé" = { output = "soûlé", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "souler" = { output = "soûler", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "soules" = { output = "soûles", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"stoicisme" = { output = "stoïcisme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"stoique" = { output = "stoïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "surcout" = { output = "surcoût", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "surcroit" = { output = "surcroît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "surement" = { output = "sûrement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"sures" = { output = "sûres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"surete" = { output = "sûreté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "sureté" = { output = "sûreté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "surs" = { output = "sûrs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"symptom" = { output = "symptôm", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"tabloid" = { output = "tabloïd", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"survetement" = { output = "survêtement", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"symptome" = { output = "symptôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
 "tantot" = { output = "tantôt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"tater" = { output = "tâter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"tater" = { output = "tâter", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "tatons" = { output = "tâtons", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "tempete" = { output = "tempête", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tete" = { output = "tête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "tetes" = { output = "têtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"thailanda" = { output = "thaïlanda", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"theatr" = { output = "théâtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tetu" = { output = "têtu", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"tetue" = { output = "têtue", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "théatr" = { output = "théâtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"tole" = { output = "tôle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"toles" = { output = "tôles", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"theatra" = { output = "théâtra", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
+"theatre" = { output = "théâtre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
+"theatres" = { output = "théâtres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"tole" = { output = "tôle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"toles" = { output = "tôles", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"tot" = { output = "tôt", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "it"] }
 "traina" = { output = "traîna", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainaient" = { output = "traînaient", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainait" = { output = "traînait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainant" = { output = "traînant", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainard" = { output = "traînard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "traine" = { output = "traîne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"trainer" = { output = "traîner", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"trainé" = { output = "traîné", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"traineau" = { output = "traîneau", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainée" = { output = "traînée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainées" = { output = "traînées", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainent" = { output = "traînent", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"traines" = { output = "traînes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainés" = { output = "traînés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainez" = { output = "traînez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainons" = { output = "traînons", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "traitr" = { output = "traîtr", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"transparait" = { output = "transparaît", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "treve" = { output = "trêve", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "treves" = { output = "trêves", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "trinome" = { output = "trinôme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "trona" = { output = "trôna", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "trone" = { output = "trône", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ushuaia" = { output = "Ushuaïa", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vetement" = { output = "vêtement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"voeu" = { output = "vœu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"vetu" = { output = "vêtu", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"vetue" = { output = "vêtue", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"votres" = { output = "vôtres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "voute" = { output = "voûte", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "vouté" = { output = "voûté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 
@@ -435,51 +563,270 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 
 
 
-# ======================
-# ======================
-# ======= Errors =======
-# ======================
-# ======================
+# ====================================
+# ====================================
+# ======= Circumflex_ambiguous =======
+# ====================================
+# ====================================
 
-[[errors]]
-" = _" = { output = "= ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false }
-"#_" = { output = "# ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"$_" = { output = "$ ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"(_" = { output = "( ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-")_" = { output = ") ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"*_" = { output = "* ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"+_" = { output = "+ ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"[_" = { output = "[ ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"]_" = { output = "] ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"acceuil" = { output = "accueil", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"accuei" = { output = "accuei", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"aeu" = { output = "eau", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"avce" = { output = "avec", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"eiu" = { output = "ieu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"eua" = { output = "eau", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"fenètre" = { output = "fenêtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"hotsring" = { output = "hotstring", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"laieus" = { output = "laïus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"oiu" = { output = "oui", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"OUi" = { output = "Oui", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
-"oyu" = { output = "you", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"poru" = { output = "pour", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"sru" = { output = "sur", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"uei" = { output = "uie", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"uio" = { output = "uoi", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"~_" = { output = "~ ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+[[circumflex_ambiguous]]
+"apres" = { output = "âpres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"cote" = { output = "côte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"cotes" = { output = "côtes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"foret" = { output = "forêt", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"male" = { output = "mâle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "it"] }
+"males" = { output = "mâles", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "es"] }
+"palis" = { output = "pâlis", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"peche" = { output = "pêche", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pecher" = { output = "pêcher", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"peches" = { output = "pêches", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pecheu" = { output = "pêcheu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rene" = { output = "rêne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"renes" = { output = "rênes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"trainer" = { output = "traîner", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "it"] }
 
 
 
 
 
-# =====================
-# =====================
-# ======= Minus =======
-# =====================
-# =====================
+# =========================
+# =========================
+# ======= Diaeresis =======
+# =========================
+# =========================
 
-[[minus]]
+[[diaeresis]]
+"aieul" = { output = "aïeul", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"aieux" = { output = "aïeux", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"aigue" = { output = "aiguë", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"aikido" = { output = "aïkido", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ambigue" = { output = "ambiguë", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ambiguite" = { output = "ambiguïté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ambiguité" = { output = "ambiguïté", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ambiguites" = { output = "ambiguïtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ambiguités" = { output = "ambiguïtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"androide" = { output = "androïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"arapaima" = { output = "arapaïma", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"arapaimas" = { output = "arapaïmas", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"archaique" = { output = "archaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"archaisme" = { output = "archaïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"asteroide" = { output = "astéroïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es", "it"] }
+"astéroide" = { output = "astéroïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"asteroides" = { output = "astéroïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"astéroides" = { output = "astéroïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"baionnette" = { output = "baïonnette", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"caid" = { output = "caïd", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"caiman" = { output = "caïman", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en", "es"] }
+"canoe" = { output = "canoë", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "it"] }
+"chouia" = { output = "chouïa", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"cocaine" = { output = "cocaïne", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"cocaino" = { output = "cocaïno", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"coincide" = { output = "coïncide", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "es", "it"] }
+"coincidence" = { output = "coïncidence", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"coincidences" = { output = "coïncidences", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"coit" = { output = "coït", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"droide" = { output = "droïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"droides" = { output = "droïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"egoisme" = { output = "égoïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"égoisme" = { output = "égoïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"egoiste" = { output = "égoïste", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
+"égoiste" = { output = "égoïste", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"faience" = { output = "faïence", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"haissais" = { output = "haïssais", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"haissait" = { output = "haïssait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"haissent" = { output = "haïssent", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"haissez" = { output = "haïssez", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"haitien" = { output = "haïtien", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"hawaien" = { output = "hawaïen", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"hemorroid" = { output = "hémorroïd", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"hémorroid" = { output = "hémorroïd", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"héroin" = { output = "héroïn", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"heroiq" = { output = "héroïq", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"héroiq" = { output = "héroïq", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"heroisme" = { output = "héroïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"héroisme" = { output = "héroïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"humanoide" = { output = "humanoïde", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "es"] }
+"inoui" = { output = "inouï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"koweitien" = { output = "koweïtien", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"laic" = { output = "laïc", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"laicit" = { output = "laïcit", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"laique" = { output = "laïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"laius" = { output = "laïus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"maelstrom" = { output = "maelström", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"malstrom" = { output = "malström", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mosaique" = { output = "mosaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"naif" = { output = "naïf", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"naifs" = { output = "naïfs", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"naive" = { output = "naïve", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en"] }
+"naivement" = { output = "naïvement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"naives" = { output = "naïves", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"naiveté" = { output = "naïveté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ouie" = { output = "ouïe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ouighour" = { output = "ouïghour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ouigour" = { output = "ouïgour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"paien" = { output = "païen", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"paiens" = { output = "païens", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"paranoia" = { output = "paranoïa", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
+"paranoiaque" = { output = "paranoïaque", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"photovoltai" = { output = "photovoltaï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"prosaique" = { output = "prosaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"samourai" = { output = "samouraï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"stéroides" = { output = "stéroïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"stoicisme" = { output = "stoïcisme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"stoique" = { output = "stoïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tabloid" = { output = "tabloïd", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "it"] }
+"taiwanais" = { output = "taïwanais", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"taois" = { output = "taoïs", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"thailanda" = { output = "thaïlanda", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ushuaia" = { output = "Ushuaïa", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+
+
+
+
+
+# =======================
+# =======================
+# ======= Elision =======
+# =======================
+# =======================
+
+[[elision]]
+"c'" = { output = "c’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ch'ti" = { output = "ch’ti", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"d'" = { output = "d’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"j'" = { output = "j’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ju'" = { output = "jusqu’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"l'" = { output = "l’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"m'" = { output = "m’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"n'" = { output = "n’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"s'" = { output = "s’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"t'" = { output = "t’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+
+
+
+
+
+# =============================
+# =============================
+# ======= Foreign_words =======
+# =============================
+# =============================
+
+[[foreign_words]]
+"angstrom" = { output = "ångström", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"paella" = { output = "paëlla", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
+"phoenix" = { output = "phœnix", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
+"pina colada" = { output = "piña colada", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+
+
+
+
+
+# =================================
+# =================================
+# ======= Imperative_hyphen =======
+# =================================
+# =================================
+
+[[imperative_hyphen]]
+"aidemoi" = { output = "aide-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aidezmoi" = { output = "aidez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"allezy" = { output = "allez-y", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"allonsy" = { output = "allons-y", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"amusetoi" = { output = "amuse-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"appelezmoi" = { output = "appelez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"appellemoi" = { output = "appelle-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"approchetoi" = { output = "approche-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"asseyezvous" = { output = "asseyez-vous", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"asseyonsnous" = { output = "asseyons-nous", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"assiedstoi" = { output = "assieds-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"attendezmoi" = { output = "attendez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"attendsmoi" = { output = "attends-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"calmetoi" = { output = "calme-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"calmezvous" = { output = "calmez-vous", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"couchetoi" = { output = "couche-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"croismoi" = { output = "crois-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"croyezmoi" = { output = "croyez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"debrouilletoi" = { output = "débrouille-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"débrouilletoi" = { output = "débrouille-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"depechetoi" = { output = "dépêche-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dépêchetoi" = { output = "dépêche-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"depechezvous" = { output = "dépêchez-vous", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dépêchezvous" = { output = "dépêchez-vous", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"depechonsnous" = { output = "dépêchons-nous", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dépêchonsnous" = { output = "dépêchons-nous", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dislui" = { output = "dis-lui", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dismoi" = { output = "dis-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ditesle" = { output = "dites-le", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ditesmoi" = { output = "dites-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"donnele" = { output = "donne-le", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"donnelui" = { output = "donne-lui", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"donnemoi" = { output = "donne-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"donnezmoi" = { output = "donnez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ecoutemoi" = { output = "écoute-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"écoutemoi" = { output = "écoute-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ecoutezmoi" = { output = "écoutez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"écoutezmoi" = { output = "écoutez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ecrismoi" = { output = "écris-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"écrismoi" = { output = "écris-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"ecrivezmoi" = { output = "écrivez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"écrivezmoi" = { output = "écrivez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"envoiemoi" = { output = "envoie-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"envoyezmoi" = { output = "envoyez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"excusemoi" = { output = "excuse-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"excusezmoi" = { output = "excusez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"expliquemoi" = { output = "explique-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"expliquezmoi" = { output = "expliquez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"faisle" = { output = "fais-le", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"faismoi" = { output = "fais-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"faitesle" = { output = "faites-le", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"faitesmoi" = { output = "faites-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"habilletoi" = { output = "habille-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"laissele" = { output = "laisse-le", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"laissemoi" = { output = "laisse-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"laissezmoi" = { output = "laissez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"levetoi" = { output = "lève-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"lèvetoi" = { output = "lève-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"mefietoi" = { output = "méfie-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"méfietoi" = { output = "méfie-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"metsle" = { output = "mets-le", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"montremoi" = { output = "montre-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"montrezmoi" = { output = "montrez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"occupetoi" = { output = "occupe-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"parlelui" = { output = "parle-lui", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"passemoi" = { output = "passe-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"posetoi" = { output = "pose-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"prendsle" = { output = "prends-le", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"preparetoi" = { output = "prépare-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"prevenezmoi" = { output = "prévenez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"prévenezmoi" = { output = "prévenez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"previensmoi" = { output = "préviens-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"préviensmoi" = { output = "préviens-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rappelezmoi" = { output = "rappelez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rappellemoi" = { output = "rappelle-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"rassuretoi" = { output = "rassure-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"regardemoi" = { output = "regarde-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"reposetoi" = { output = "repose-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"souvienstoi" = { output = "souviens-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"suismoi" = { output = "suis-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"suivezmoi" = { output = "suivez-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"taisezvous" = { output = "taisez-vous", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"taistoi" = { output = "tais-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"tiensmoi" = { output = "tiens-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"tienstoi" = { output = "tiens-toi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"vasy" = { output = "vas-y", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+
+
+
+
+
+# ================================
+# ================================
+# ======= Inversion_hyphen =======
+# ================================
+# ================================
+
+[[inversion_hyphen]]
 "aije" = { output = "ai-je", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "astu" = { output = "as-tu", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "atil" = { output = "a-t-il", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -487,7 +834,6 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 "auratelle" = { output = "aura-t-elle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "auratil" = { output = "aura-t-il", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "auraton" = { output = "aura-t-on", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"dismoi" = { output = "dis-moi", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "distu" = { output = "dis-tu", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ditelle" = { output = "dit-elle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ditil" = { output = "dit-il", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -522,6 +868,40 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 
 
 
+# ===========================
+# ===========================
+# ======= Ligature_oe =======
+# ===========================
+# ===========================
+
+[[ligature_oe]]
+"boeuf" = { output = "bœuf", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"coeur" = { output = "cœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
+"contrecoeur" = { output = "contrecœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ecoeur" = { output = "écœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"écoeur" = { output = "écœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"foetus" = { output = "fœtus", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"manoeuvre" = { output = "manœuvre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"manoeuvré" = { output = "manœuvré", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvrée" = { output = "manœuvrée", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvrées" = { output = "manœuvrées", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvrer" = { output = "manœuvrer", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"manoeuvres" = { output = "manœuvres", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"manoeuvrés" = { output = "manœuvrés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"moeur" = { output = "mœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"noeud" = { output = "nœud", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"oecuméni" = { output = "œcuméni", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"oeil" = { output = "œil", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"oesophage" = { output = "œsophage", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"oeuf" = { output = "œuf", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"oeuvre" = { output = "œuvre", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en"] }
+"soeur" = { output = "sœur", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"voeu" = { output = "vœu", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+
+
+
+
+
 # ================================
 # ================================
 # ======= Minus_apostrophe =======
@@ -545,7 +925,6 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 "t'i" = { output = "t-i", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "t'o" = { output = "t-o", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "x't" = { output = "x-t", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ya" = { output = "y'a", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "z'v" = { output = "z-v", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 
 
@@ -572,58 +951,6 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 
 
 
-# =====================
-# =====================
-# ======= Names =======
-# =====================
-# =====================
-
-[[names]]
-"adélaide" = { output = "Adélaïde", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"aicha" = { output = "Aïcha", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"aid" = { output = "Aïd", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"alexei" = { output = "Alexeï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"anais" = { output = "Anaïs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"azerbaidjan" = { output = "Azerbaïdjan", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"bahrein" = { output = "Bahreïn", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"benoit" = { output = "Benoît", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"caraibes" = { output = "Caraïbes", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"citroen" = { output = "Citroën", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"cleopatre" = { output = "Cléopâtre", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"cléopatre" = { output = "Cléopâtre", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"dostoieski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"dostoievski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"dubai" = { output = "Dubaï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"gaetan" = { output = "Gaëtan", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"hanoi" = { output = "Hanoï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"hawai" = { output = "Hawaï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"héloise" = { output = "Héloïse", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"israel" = { output = "Israël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"jamaique" = { output = "Jamaïque", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"jerome" = { output = "Jérôme", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"jérome" = { output = "Jérôme", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"joel" = { output = "Joël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"joelle" = { output = "Joëlle", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"koweit" = { output = "Koweït", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"mendeleiev" = { output = "Mendeleïev", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"mickael" = { output = "Mickaël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"nimes" = { output = "Nîmes", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"noel" = { output = "Noël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"noelle" = { output = "Noëlle", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"paques" = { output = "Pâques", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"pentecote" = { output = "Pentecôte", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"raphael" = { output = "Raphaël", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"serguei" = { output = "Sergueï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"shanghai" = { output = "Shanghaï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"taiwan" = { output = "Taïwan", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"thailande" = { output = "Thaïlande", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"thais" = { output = "Thaïs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-"tolstoi" = { output = "Tolstoï", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true }
-
-
-
-
-
 # ==================
 # ==================
 # ======= Ou =======
@@ -633,6 +960,78 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 [[ou]]
 "où ," = { output = "où, ", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "où ." = { output = "où.", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+
+
+
+
+
+# ============================
+# ============================
+# ======= Proper_names =======
+# ============================
+# ============================
+
+[[proper_names]]
+"adelaide" = { output = "Adélaïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"adélaide" = { output = "Adélaïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aicha" = { output = "Aïcha", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aid el fitr" = { output = "Aïd el-Fitr", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aid el kebir" = { output = "Aïd el-Kébir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aid el-fitr" = { output = "Aïd el-Fitr", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"aid el-kebir" = { output = "Aïd el-Kébir", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"alexei" = { output = "Alexeï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"anais" = { output = "Anaïs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"annaelle" = { output = "Annaëlle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"azerbaidjan" = { output = "Azerbaïdjan", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"bahrein" = { output = "Bahreïn", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"benoit" = { output = "Benoît", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"bolchoi" = { output = "Bolchoï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"caraibes" = { output = "Caraïbes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"citroen" = { output = "Citroën", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"cleopatre" = { output = "Cléopâtre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"cléopatre" = { output = "Cléopâtre", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dostoieski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dostoievski" = { output = "Dostoïevski", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"dubai" = { output = "Dubaï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"emmaus" = { output = "Emmaüs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"francois" = { output = "François", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"francoise" = { output = "Françoise", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
+"gaetan" = { output = "Gaëtan", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"haiti" = { output = "Haïti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
+"hanoi" = { output = "Hanoï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"hawai" = { output = "Hawaï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
+"heloise" = { output = "Héloïse", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"héloise" = { output = "Héloïse", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"iles caimans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"iles caïmans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"îles caimans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"îles caïmans" = { output = "îles Caïmans", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"israel" = { output = "Israël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"jamaique" = { output = "Jamaïque", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"jerome" = { output = "Jérôme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"jérome" = { output = "Jérôme", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"joel" = { output = "Joël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"joelle" = { output = "Joëlle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
+"koweit" = { output = "Koweït", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"loic" = { output = "Loïc", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"maelys" = { output = "Maëlys", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"mendeleiev" = { output = "Mendeleïev", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"mickael" = { output = "Mickaël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"moise" = { output = "Moïse", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"nimes" = { output = "Nîmes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"noel" = { output = "Noël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
+"noelle" = { output = "Noëlle", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"paques" = { output = "Pâques", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"pentecote" = { output = "Pentecôte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"polaroid" = { output = "Polaroïd", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es", "it"] }
+"raphael" = { output = "Raphaël", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"serguei" = { output = "Sergueï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"shanghai" = { output = "Shanghaï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "it"] }
+"taiwan" = { output = "Taïwan", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"thailande" = { output = "Thaïlande", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"thais" = { output = "Thaïs", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
+"tolstoi" = { output = "Tolstoï", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es"] }
+"vendome" = { output = "Vendôme", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 
 
 
@@ -662,21 +1061,46 @@ typographic_apostrophe ={ fr = "L’apostrophe devient typographique lors de l�
 
 
 
-# ======================================
-# ======================================
-# ======= Typographic_apostrophe =======
-# ======================================
-# ======================================
+# ==============================
+# ==============================
+# ======= Symbol_spacing =======
+# ==============================
+# ==============================
 
-[[typographic_apostrophe]]
-"c'" = { output = "c’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ch'ti" = { output = "ch’ti", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"d'" = { output = "d’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"j'" = { output = "j’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ju'" = { output = "jusqu’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"l'" = { output = "l’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"m'" = { output = "m’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"n'" = { output = "n’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"n't" = { output = "n’t", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"s'" = { output = "s’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"t'" = { output = "t’", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+[[symbol_spacing]]
+" = _" = { output = "= ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false }
+"#_" = { output = "# ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"$_" = { output = "$ ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"(_" = { output = "( ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+")_" = { output = ") ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"*_" = { output = "* ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"+_" = { output = "+ ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"[_" = { output = "[ ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"]_" = { output = "] ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"~_" = { output = "~ ", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+
+
+
+
+
+# =====================
+# =====================
+# ======= Typos =======
+# =====================
+# =====================
+
+[[typos]]
+"acceuil" = { output = "accueil", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"aeu" = { output = "eau", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"avce" = { output = "avec", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"eiu" = { output = "ieu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
+"eua" = { output = "eau", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "es"] }
+"fenètre" = { output = "fenêtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"hotsring" = { output = "hotstring", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"laieus" = { output = "laïus", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"oiu" = { output = "oui", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"OUi" = { output = "Oui", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"oyu" = { output = "you", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"poru" = { output = "pour", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"quio" = { output = "quoi", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en", "es", "it"] }
+"sru" = { output = "sur", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }

@@ -249,20 +249,20 @@ function M.post_and_parse(model_name, system_prompt, full_text, tail_text,
 		user_prompt = string.format("PREFIX: \"%s\"\nTAIL: \"%s\"", full_text or "", tail_text or "")
 	else
 		local context_str = type(full_text) == "string" and full_text or ""
+		-- The instructions keep an empty {context} and the typed text is the user
+		-- turn, last in the prompt, so the server's prompt cache keeps them.
 		if type(final_sys) == "string" and final_sys:find("{context}", 1, true) then
-			final_sys = final_sys:gsub("%{context%}", function() return context_str end)
-			user_prompt = final_sys
-			final_sys = nil
-		else
-			user_prompt = context_str
+			final_sys = final_sys:gsub("%{context%}", "")
 		end
+		user_prompt = context_str
 	end
 
     -- MLX OpenAI-compatible endpoint can reject system roles for some models
     -- Fold instructions into a single user message to keep compatibility
-    local merged_prompt = user_prompt
+    -- The /no_think directive goes before the typed text, which stays last.
+    local merged_prompt = "/no_think\n\n" .. (user_prompt or "")
     if type(final_sys) == "string" and final_sys ~= "" then
-        merged_prompt = final_sys .. "\n\n" .. (user_prompt or "")
+        merged_prompt = final_sys .. "\n\n" .. merged_prompt
     end
 
     -- Disable reasoning mode globally (Qwen3, DeepSeek-R1, Hermes-3-think,
@@ -271,7 +271,7 @@ function M.post_and_parse(model_name, system_prompt, full_text, tail_text,
     -- monologue and emit zero final-answer content. /no_think is honoured
     -- as an in-prompt directive even when the chat template ignores
     -- chat_template_kwargs.
-    table.insert(messages, { role = "user", content = merged_prompt .. "\n\n/no_think" })
+    table.insert(messages, { role = "user", content = merged_prompt })
 
     local t0_req = TimerScheduler.now()
 
@@ -522,18 +522,18 @@ function M.post_and_parse_streaming(model_name, system_prompt, full_text, tail_t
 		user_prompt = string.format("PREFIX: \"%s\"\nTAIL: \"%s\"", full_text or "", tail_text or "")
 	else
 		local context_str = type(full_text) == "string" and full_text or ""
+		-- The instructions keep an empty {context} and the typed text is the user
+		-- turn, last in the prompt, so the server's prompt cache keeps them.
 		if type(final_sys) == "string" and final_sys:find("{context}", 1, true) then
-			final_sys = final_sys:gsub("%{context%}", function() return context_str end)
-			user_prompt = final_sys
-			final_sys = nil
-		else
-			user_prompt = context_str
+			final_sys = final_sys:gsub("%{context%}", "")
 		end
+		user_prompt = context_str
 	end
 
-	local merged_prompt = user_prompt
+	-- The /no_think directive goes before the typed text, which stays last.
+	local merged_prompt = "/no_think\n\n" .. (user_prompt or "")
 	if type(final_sys) == "string" and final_sys ~= "" then
-		merged_prompt = final_sys .. "\n\n" .. (user_prompt or "")
+		merged_prompt = final_sys .. "\n\n" .. merged_prompt
 	end
 
 	-- Same classification as post_and_parse: a rewrite needs its instructions
@@ -577,10 +577,10 @@ function M.post_and_parse_streaming(model_name, system_prompt, full_text, tail_t
 		--   1. chat_template_kwargs / chat_template_args: the standard
 		--      mlx-lm 0.31+ knob to flip Jinja templates that gate
 		--      <think> blocks behind `enable_thinking`.
-		--   2. /no_think suffix on the user message: Qwen3 honours this as
+		--   2. /no_think in the user message, before the typed text: Qwen3 honours this as
 		--      a literal in-prompt directive even if the chat template
 		--      does not pick up the kwarg (e.g. older snapshots).
-		local user_content    = merged_prompt .. "\n\n/no_think"
+		local user_content    = merged_prompt
 		prompt_preview = user_content
 		endpoint = _ctx.chat_endpoint()
 		payload = {

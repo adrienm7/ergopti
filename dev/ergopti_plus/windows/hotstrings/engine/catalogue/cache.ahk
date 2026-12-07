@@ -49,6 +49,12 @@ global HS_LANGUAGE_GATE_KEYS := Map()
 ; ScriptInformation["MagicKey"] at register time so the cache is MagicKey-agnostic.
 global HS_CACHE_MARKER := "★"
 
+; The format fence of the .tsv: v2 added the conflicts column, so a v1 file is
+; refused and rebuilt from the TOML.
+global HS_CACHE_FORMAT_HEADER := "# source-order-v2`n"
+
+#Include %A_LineFile%\..\language_conflicts.ahk
+
 ; cat.sec → BoundFunc(_HsCacheRegisterSection, key). This IS the fast-path map
 ; LoadHotstringsSection consults; populating it keeps that call site unchanged.
 global _GENERATED_HOTSTRINGS := Map()
@@ -572,11 +578,13 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 			; source priority it receives, reproducing the TOML fallback's
 			; _ParseEntryPriority(Line, ResolvedPriority) cascade 1:1.
 			PriorityOverride := _ParseEntryPriority(Line, "")
+			; The languages in which a word fires the entry, as written ("de,en").
+			Conflicts := HS_EntryLineConflicts(Line)
 
 			Key := CategoryLower . "." . CurrentSection
 			if !Rows.Has(Key)
 				Rows[Key] := []
-			Row := [Flags, Trigger, Output, FinalResult, IsRepeat, IsCaseSens, PriorityOverride]
+			Row := [Flags, Trigger, Output, FinalResult, IsRepeat, IsCaseSens, PriorityOverride, Conflicts]
 			Rows[Key].Push(Row)
 			Rows.SourceOrder.Push([Key, Row])
 		}
@@ -595,15 +603,16 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 ; ===================================================
 
 ; Serialise a Map(cat.sec → rows) to the flat .tsv. One record per hotstring:
-; cat<TAB>sec<TAB>flags<TAB>trigger<TAB>output<TAB>final<TAB>repeat<TAB>caseSens<TAB>priority.
+; cat<TAB>sec<TAB>flags<TAB>trigger<TAB>output<TAB>final<TAB>repeat<TAB>caseSens<TAB>priority<TAB>conflicts.
 ; Trigger/output are escaped (see _HsCacheEscape); ★ is preserved; bools are 1/0;
 ; the priority column is the per-entry override (a small int) or empty when none;
+; the conflicts column is the entry's language tag ("de,en") or empty when none;
 ; LF endings, UTF-8 without BOM. Best-effort: a read-only directory simply means
 ; every boot keeps rebuilding from the TOML (mirrors _I18nWriteTsvCache).
 _HotstringsCacheWriteTsv(TsvPath, Rows) {
 	try {
 		PhysicalPath := FSResolveAbsolutePath(TsvPath)
-		Content := "# source-order-v1`n"
+		Content := HS_CACHE_FORMAT_HEADER
 		if !Rows.HasOwnProp("SourceOrder")
 			throw Error("Hotstring cache source order is unavailable.")
 		Records := Rows.SourceOrder
@@ -615,7 +624,8 @@ _HotstringsCacheWriteTsv(TsvPath, Rows) {
 			Line := Category . "`t" . Section . "`t" . Row[1] . "`t"
 			Line .= _HsCacheEscape(Row[2]) . "`t" . _HsCacheEscape(Row[3]) . "`t"
 			Line .= (Row[4] ? "1" : "0") . "`t" . (Row[5] ? "1" : "0") . "`t"
-			Line .= (Row[6] ? "1" : "0") . "`t" . (Row.Length >= 7 ? Row[7] : "") . "`n"
+			Line .= (Row[6] ? "1" : "0") . "`t" . (Row.Length >= 7 ? Row[7] : "") . "`t"
+			Line .= (Row.Length >= 8 ? Row[8] : "") . "`n"
 			Content .= Line
 		}
 		; Receipt and rows are one verified atomic file. Never derive a new
@@ -661,7 +671,7 @@ _HotstringsCacheWriteTsv(TsvPath, Rows) {
 
 ; Parse a flat .tsv back into a Map(cat.sec → Array of rows). The exact
 ; source-order header fences older grouped caches; every complete record keeps
-; the existing nine-column ABI. Missing headers or malformed tails reject the
+; the ten-column ABI (v2 added the conflicts tag). Missing headers or malformed tails reject the
 ; whole candidate, so ensure rebuilds from TOML instead of admitting a prefix.
 ; Only trigger/output are
 ; unescaped; cat/sec/flags/priority are identifier-safe and stored raw. An empty
@@ -670,13 +680,13 @@ _HotstringsCacheWriteTsv(TsvPath, Rows) {
 _HotstringsCacheReadTsv(Content) {
 	Rows := Map()
 	Rows.SourceOrder := []
-	if StrCompare(SubStr(Content, 1, StrLen("# source-order-v1`n")), "# source-order-v1`n", true) != 0
+	if StrCompare(SubStr(Content, 1, StrLen(HS_CACHE_FORMAT_HEADER)), HS_CACHE_FORMAT_HEADER, true) != 0
 		throw ValueError("Hotstring cache source-order header is invalid.")
 	Rows.SourceOrderVersion := true
 	Rows.SourceReceiptComplete := false
 	Rows.SourceInventory := []
 	SeenCategories := Map(), SeenPaths := Map()
-	Payload := "# source-order-v1`n", HasIndex := false, HasFooter := false
+	Payload := HS_CACHE_FORMAT_HEADER, HasIndex := false, HasFooter := false
 	loop parse, Content, "`n", "`r" {
 		Line := A_LoopField
 		if A_Index == 1
@@ -728,15 +738,17 @@ _HotstringsCacheReadTsv(Content) {
 		}
 		if HasIndex
 			throw ValueError("Hotstring cache rules cannot follow their source inventory.")
-		if Fields.Length != 9
+		if Fields.Length != 10
 			throw ValueError("Hotstring cache record has an invalid column count.")
+		if Fields[10] != "" && !RegExMatch(Fields[10], "^[a-z]{2}(,[a-z]{2})*$")
+			throw ValueError("Hotstring cache contains an invalid conflicts tag.")
 		Priority := ""
 		if (Fields[9] != "" and (!RegExMatch(Fields[9], "^\d+$")
 			or !TOML_TryParseInteger(Fields[9], &ParsedPriority)
 			or !HotstringsTryPriority(ParsedPriority, &Priority)))
 			throw ValueError("Hotstring cache contains an invalid priority literal.")
 		Key := Fields[1] . "." . Fields[2]
-		Row := [Fields[3], _HsCacheUnescape(Fields[4]), _HsCacheUnescape(Fields[5]), (Fields[6] == "1"), (Fields[7] == "1"), (Fields[8] == "1"), Priority]
+		Row := [Fields[3], _HsCacheUnescape(Fields[4]), _HsCacheUnescape(Fields[5]), (Fields[6] == "1"), (Fields[7] == "1"), (Fields[8] == "1"), Priority, Fields[10]]
 		if !Rows.Has(Key)
 			Rows[Key] := []
 		Rows[Key].Push(Row)
@@ -898,6 +910,9 @@ _HsCacheRegisterRows(LoaderKey, RowList, FeatureConfig, ExtraOptions, ResolvedPr
 	; registers with an empty priority.
 	BasePriority := (ResolvedPriority != "") ? ResolvedPriority : HSE_PRIORITY_COMMON
 	for Row in RowList {
+		; « Ne plus jamais corriger ce mot »: a single entry the user turned off.
+		if LanguageConflicts_IsDisabled(Category, Section, Row[2])
+			continue
 		EntryPriority := (Row.Length >= 7 and Row[7] != "") ? Row[7] : BasePriority
 		; Start from the caller's options and let the per-row values win, rather
 		; than naming the one key worth forwarding. The enumerated version copied
@@ -914,6 +929,9 @@ _HsCacheRegisterRows(LoaderKey, RowList, FeatureConfig, ExtraOptions, ResolvedPr
 		Opts["Category"] := Category
 		Opts["Section"] := Section
 		Opts["Priority"] := EntryPriority
+		if Row.Length >= 8 and Row[8] != ""
+			Opts["ConflictMask"] := LanguageConflicts_TagMask(StrSplit(Row[8], ","))
+		Opts["SourceTrigger"] := Row[2]
 		Trigger := StrReplace(Row[2], HS_CACHE_MARKER, MagicKey)
 		; The REPLACEMENT carries the marker too, and the preview index already
 		; substitutes it on both sides (hotstring_registry). Substituting only the

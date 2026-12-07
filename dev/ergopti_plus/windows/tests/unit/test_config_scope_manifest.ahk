@@ -570,7 +570,7 @@ _ScopeObsoleteConflict(Literal, Parent := false) {
 			; Shipped autocorrection recommendations are neutral. Exercise a
 			; genuine explicit nonneutral descendant through the same public
 			; scoped commit owner, rather than inventing a recommendation.
-			Operations := (*) => [{ Section: "hotstrings.autocorrection.names", Key: "enabled", Value: true }]
+			Operations := (*) => [{ Section: "hotstrings.autocorrection.brands_consumer", Key: "enabled", Value: true }]
 			Receipt := ConfigScopeCommitOperations("hotstrings", "recommended", Operations, Fixture.options)
 		} else
 			Receipt := ConfigScopeApply("keyboard_layout", "recommended", Map(), Fixture.options)
@@ -684,14 +684,14 @@ _ScopeObsoleteExternalEdit() {
 Test("scope-obsolete-source: external edit after backup preserves foreign generation", _ScopeObsoleteExternalEdit)
 
 _ScopeObsoletePureBoundaries() {
-	Delete := { Section: "hotstrings.autocorrection.names", Key: "enabled", Delete: 1 }
+	Delete := { Section: "hotstrings.autocorrection.brands_consumer", Key: "enabled", Delete: 1 }
 	Entry := { parts: ["hotstrings", "autocorrection"], descendants: true }
-	Rows := ConfigObsoleteParentsPreserve([{ parts: ["hotstrings", "autocorrection", "names", "enabled"], neutral: true, row: Delete }], [Entry])
+	Rows := ConfigObsoleteParentsPreserve([{ parts: ["hotstrings", "autocorrection", "brands_consumer", "enabled"], neutral: true, row: Delete }], [Entry])
 	AssertEqual(0, Rows.Length)
 	AssertEqual(1, Delete.Delete, "pure policy never mutates original writer intent")
 	Ancestor := [{ parts: ["hotstrings"], neutral: true, row: Delete }]
 	AssertThrows(ConfigObsoleteParentsPreserve.Bind(Ancestor, [Entry]), "an ancestor delete cannot borrow obsolete cleanup authority")
-	MapDescendant := [{ parts: ["hotstrings", "autocorrection", "names"], neutral: true, row: Delete }]
+	MapDescendant := [{ parts: ["hotstrings", "autocorrection", "brands_consumer"], neutral: true, row: Delete }]
 	AssertThrows(ConfigObsoleteParentsPreserve.Bind(MapDescendant, [{ parts: Entry.parts, descendants: false }]), "neutral map descendants do not gain scalar-parent preservation authority")
 	Duplicate := [{ parts: Entry.parts, neutral: true, row: Delete }, { parts: Entry.parts.Clone(), neutral: true, row: Delete }]
 	AssertThrows(ConfigObsoleteParentsPreserve.Bind(Duplicate, [Entry]), "filtering must not hide duplicate effects")

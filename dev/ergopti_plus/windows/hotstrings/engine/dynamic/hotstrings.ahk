@@ -27,6 +27,7 @@
 
 #Requires Autohotkey v2.0+
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\..\_generated\personal_info_defaults.ahk
 
 
 
@@ -143,6 +144,24 @@ _DynHS_InternationalPrefix(Phone, PlainCount) {
 
 
 
+; ===========================================
+; ===== 1.3) Example number completions =====
+; ===========================================
+
+; Whether a stored phone value may complete itself while typed. The first-boot
+; example number (defaults.json, the single source every driver reads) is no
+; one's number, and its completions fired on plain numbers: « 6000 » became
+; « 0600000000 ». Its explicit magic-key trigger stays. Twin of the shared
+; Lua completes_phone, pinned by placeholder_phone_vectors in prefix_vectors.json.
+; @param Value {String} The stored value.
+; @param Field {String} The personal_info.toml field it was read from.
+; @returns {Boolean}
+_DynHS_CompletesPhone(Value, Field := "phone_number") {
+	return !(Value == PersonalInfoDefaultInfo()[Field])
+}
+
+
+
 ; ==========================================
 ; ==========================================
 ; ======= 2/ Registration ==================
@@ -181,8 +200,8 @@ _DynHS_RegisterAll() {
 	; Prefix-based hotstrings derived from the user's personal data.
 	; Registered once at startup from PersonalInformation — same logic as HS rules_engine.
 	; Each trigger auto-expands without end-char (*) and is case-sensitive (C).
-	Phone  := PersonalInformation["phone_number"]        ; e.g. "0606060606"
-	FPhone := PersonalInformation["phone_number_clean"]   ; e.g. "06 06 06 06 06"
+	Phone  := PersonalInformation["phone_number"]        ; e.g. "0612345678"
+	FPhone := PersonalInformation["phone_number_clean"]   ; e.g. "06 12 34 56 78"
 	Ssn    := PersonalInformation["social_security_number"] ; e.g. "1 99 99 99 999 999 99"
 	Iban   := PersonalInformation["iban"]               ; e.g. "FR00 0000 0000 0000 0000 0000 000"
 
@@ -203,18 +222,23 @@ _DynHS_RegisterAll() {
 		IntlPhone := _DynHS_InternationalPhone(Phone)
 		; Mirrors HS: phone[1:2]+★, +33+phone[1:2], phone[1:4], +33 and the national digits of phone[1:4], phone[2:5], fphone[1:5]
 		MK := ScriptInformation["MagicKey"]
+		; The first-boot example number is no one's number: completing it while
+		; typing turned « 6000 » into « 0600000000 ». Only its explicit magic-key
+		; trigger stays (_DynHS_CompletesPhone).
+		Completes := _DynHS_CompletesPhone(Phone)
 		if StrLen(Phone) >= 2 {
 			CreateHotstring("*C", SubStr(Phone, 1, 2) . MK, (*) => Phone, _DynPrivateOpts)
-			CreateHotstring("*C", "+33" . SubStr(Phone, 1, 2), (*) => IntlPhone, _DynPrivateOpts)
+			if Completes
+				CreateHotstring("*C", "+33" . SubStr(Phone, 1, 2), (*) => IntlPhone, _DynPrivateOpts)
 		}
-		if StrLen(Phone) >= 4 {
+		if Completes && StrLen(Phone) >= 4 {
 			CreateHotstring("*C", SubStr(Phone, 1, 4), (*) => Phone, _DynPrivateOpts)
 			CreateHotstring("*C", _DynHS_InternationalPrefix(Phone, 4), (*) => IntlPhone, _DynPrivateOpts)
 		}
-		if StrLen(Phone) >= 6 {
+		if Completes && StrLen(Phone) >= 6 {
 			CreateHotstring("*C", SubStr(Phone, 2, 4), (*) => Phone, _DynPrivateOpts)
 		}
-		if StrLen(FPhone) >= 5 {
+		if _DynHS_CompletesPhone(FPhone, "phone_number_clean") && StrLen(FPhone) >= 5 {
 			CreateHotstring("*C", SubStr(FPhone, 1, 5), (*) => FPhone, _DynPrivateOpts)
 		}
 	}

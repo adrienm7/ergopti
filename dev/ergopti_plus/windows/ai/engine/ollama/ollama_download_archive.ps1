@@ -21,7 +21,8 @@ param(
 	[Parameter(Mandatory = $true)][string]$UpdaterDefaultsSha256,
 	[Parameter(Mandatory = $true)][int]$ConnectTimeoutMs,
 	[Parameter(Mandatory = $true)][int]$DeadlineMs,
-	[Parameter(Mandatory = $true)][int64]$StartedTick
+	[Parameter(Mandatory = $true)][int64]$StartedTick,
+	[Parameter(Mandatory = $true)][int]$ProgressIntervalMs
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -88,11 +89,11 @@ function Invoke-OllamaArchiveEntry {
 	# Preserve the admitted acquisition values before loading that exact header.
 	$entryRequest = @{ root = $ManagedRoot; catalogue = $CataloguePath; catalogue_sha256 = $CatalogueSha256;
 		asset = $AssetId; release_host = $ReleaseHost; ticket = $TicketId; connect_ms = $ConnectTimeoutMs;
-		deadline_ms = $DeadlineMs; started_tick = $StartedTick;
+		deadline_ms = $DeadlineMs; started_tick = $StartedTick; progress_ms = $ProgressIntervalMs;
 		policy = $ProxyPolicyPath; defaults = $UpdaterDefaultsPath }
 	try {
 		if ($Action -cne 'download') { throw 'Only explicit pinned archive acquisition is admitted.' }
-		if ($TicketId -cnotmatch '^[0-9a-f]{32}\z' -or $ConnectTimeoutMs -le 0 -or $DeadlineMs -le 0 -or $StartedTick -le 0) {
+		if ($TicketId -cnotmatch '^[0-9a-f]{32}\z' -or $ConnectTimeoutMs -le 0 -or $DeadlineMs -le 0 -or $StartedTick -le 0 -or $ProgressIntervalMs -le 0) {
 			throw 'Archive acquisition requires its admitted ticket and original clock.'
 		}
 		foreach ($digest in @($ManagedHelperSha256, $AcquisitionHelperSha256, $ProxyPolicySha256, $UpdaterDefaultsSha256)) {
@@ -110,7 +111,7 @@ function Invoke-OllamaArchiveEntry {
 		$root = Open-OllamaManagedRoot $entryRequest.root $true
 		$release = Open-OllamaReleaseSource $entryRequest.catalogue $entryRequest.catalogue_sha256 $entryRequest.asset
 		$release.url = Get-OllamaReleaseUrl $release $entryRequest.release_host
-		$result = Invoke-OllamaManagedArchiveDownload $root $release $entryRequest.ticket $entryRequest.connect_ms $entryRequest.deadline_ms $entryRequest.started_tick $entryRequest.policy $entryRequest.defaults
+		$result = Invoke-OllamaManagedArchiveDownload $root $release $entryRequest.ticket $entryRequest.connect_ms $entryRequest.deadline_ms $entryRequest.started_tick $entryRequest.policy $entryRequest.defaults $entryRequest.progress_ms
 		# Preserve exact WAL evidence if the final source/root closure refuses.
 		$retainedReceipt = $result
 		$release.stream.Dispose(); $release = $null

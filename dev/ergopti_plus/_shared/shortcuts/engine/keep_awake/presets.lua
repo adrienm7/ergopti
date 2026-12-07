@@ -328,4 +328,41 @@ function M.plan(preset, os_name, images_dir, separator, defaults)
 	}
 end
 
+
+
+
+-- =============================================
+-- =============================================
+-- ======= 4/ JSON shape =======================
+-- =============================================
+-- =============================================
+
+--- A copy of a preset whose lists are tagged as JSON arrays. A Lua table has
+--- no array identity, so an empty list (no image, no text, no app for one OS)
+--- would encode as the object {}: the window's page then fails on it, and the
+--- Windows twin refuses such a preset file.
+--- @param preset table A valid preset.
+--- @param array function The encoder's array tag (core.text.engine.json's array).
+--- @return table preset
+function M.encodable_preset(preset, array)
+	assert(type(array) == "function", "an encodable preset needs the encoder's array tag")
+	local out = copy(preset)
+	local apps = {}
+	for os_name, list in pairs(out.allowed_apps) do apps[os_name] = array(list) end
+	out.allowed_apps = apps
+	for _, text in ipairs(out.texts) do text.variants = array(text.variants) end
+	out.images, out.texts = array(out.images), array(out.texts)
+	return out
+end
+
+--- A copy of a presets document whose lists are tagged as JSON arrays.
+--- @param doc table The document { version, active, presets }.
+--- @param array function The encoder's array tag.
+--- @return table doc
+function M.encodable_document(doc, array)
+	local presets = {}
+	for index, preset in ipairs(doc.presets) do presets[index] = M.encodable_preset(preset, array) end
+	return { version = doc.version, active = doc.active, presets = array(presets) }
+end
+
 return M

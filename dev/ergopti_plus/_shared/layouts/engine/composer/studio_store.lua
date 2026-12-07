@@ -30,7 +30,13 @@
 --- 6. The editor's workspace (its tabs and their unsaved edits) the same way,
 ---    in a file of its own, so « Éditer » restores every tab after a reload or
 ---    a crash (layout_editor/workspace.js owns its content).
---- 7. PURE Lua: the driver injects its file ports.
+--- 7. The generic Windows layout installer the editor puts in a Windows
+---    package, for the same reason as the corpus tables: setup_stub reads its
+---    own file of _shared (setup_stub_file, within its bound) for the page,
+---    which checks it against the size and SHA-256 its build recorded. It is
+---    never carried inside a script (antivirus heuristics flag an executable
+---    encoded in JavaScript).
+--- 8. PURE Lua: the driver injects its file ports.
 --- ==============================================================================
 
 local M = {}
@@ -58,7 +64,8 @@ M.SCHEMA = 1
 --- @return table|nil settings { folder, file, id_pattern, id_max_length,
 ---   max_layouts, max_layout_bytes, corpus_folder, corpus_prefix,
 ---   corpus_id_pattern, max_corpus_bytes, profile_file, max_profile_bytes,
----   workspace_file, max_workspace_bytes, failures = { invalid, write, unreadable, corpus } }
+---   workspace_file, max_workspace_bytes, setup_stub_file, max_setup_stub_bytes,
+---   failures = { invalid, write, unreadable, corpus, setup_stub } }
 --- @return string|nil error
 function M.settings(layout_defaults)
 	local source = type(layout_defaults) == "table" and layout_defaults.source or nil
@@ -84,15 +91,19 @@ function M.settings(layout_defaults)
 	if type(studio.corpus_prefix) ~= "string" or not studio.corpus_prefix:match("^[a-z0-9_]+$") then
 		return nil, "the studio corpus_prefix is not a plain name"
 	end
+	if type(studio.setup_stub_file) ~= "string" or not studio.setup_stub_file:match("^[a-z0-9_]+[a-z0-9_/]*/[a-z0-9_.%-]+$")
+		or studio.setup_stub_file:find("//", 1, true) or studio.setup_stub_file:find("..", 1, true) then
+		return nil, "the studio setup_stub_file is not a plain relative file"
+	end
 	for _, field in ipairs({ "id_max_length", "max_layouts", "max_layout_bytes", "max_corpus_bytes",
-		"max_profile_bytes", "max_workspace_bytes" }) do
+		"max_profile_bytes", "max_workspace_bytes", "max_setup_stub_bytes" }) do
 		local value = studio[field]
 		if type(value) ~= "number" or value <= 0 or value % 1 ~= 0 then
 			return nil, "the studio " .. field .. " is not a positive integer"
 		end
 	end
 	local failures = studio.failures
-	for _, code in ipairs({ "invalid", "write", "unreadable", "corpus" }) do
+	for _, code in ipairs({ "invalid", "write", "unreadable", "corpus", "setup_stub" }) do
 		if type(failures) ~= "table" or type(failures[code]) ~= "string" or not failures[code]:match(CODE) then
 			return nil, "the studio failures name no " .. code .. " code"
 		end
@@ -112,8 +123,10 @@ function M.settings(layout_defaults)
 		max_profile_bytes = studio.max_profile_bytes,
 		workspace_file = studio.workspace_file,
 		max_workspace_bytes = studio.max_workspace_bytes,
+		setup_stub_file = studio.setup_stub_file,
+		max_setup_stub_bytes = studio.max_setup_stub_bytes,
 		failures = { invalid = failures.invalid, write = failures.write, unreadable = failures.unreadable,
-			corpus = failures.corpus },
+			corpus = failures.corpus, setup_stub = failures.setup_stub },
 	}, nil
 end
 
@@ -186,7 +199,7 @@ end
 ---   write(path, text) -> ok, err (atomic, creating the folder),
 ---   log(level, message, ...).
 --- @param env table
---- @return table { list, save, remove, path, corpus, profile_load, profile_save, profile_path,
+--- @return table { list, save, remove, path, corpus, setup_stub, profile_load, profile_save, profile_path,
 ---   workspace_load, workspace_save, workspace_path }
 function M.new(env)
 	local settings = env.settings
@@ -324,6 +337,26 @@ function M.new(env)
 		on_done(true, text, settings.failures.corpus)
 	end
 
+	--- The generic Windows layout installer's bytes, which the page checks
+	--- against the size and SHA-256 its build recorded before it packs them.
+	--- @param on_done function on_done(ok, bytes_or_code, detail)
+	function operations.setup_stub(on_done)
+		local file = env.shared_dir .. settings.setup_stub_file
+		if not env.exists(file) then
+			env.log("error", "The generic Windows layout installer is missing: %s.", file)
+			on_done(false, settings.failures.setup_stub, file .. " does not exist")
+			return
+		end
+		local bytes, status, detail = env.read_bounded(file, settings.max_setup_stub_bytes)
+		if type(bytes) ~= "string" or status ~= "ok" then
+			local failure = string.format("%s could not be read (%s %s)", file, tostring(status), tostring(detail))
+			env.log("error", "The generic Windows layout installer is unreadable: %s.", failure)
+			on_done(false, settings.failures.setup_stub, failure)
+			return
+		end
+		on_done(true, bytes, nil)
+	end
+
 	--- Loads and saves one JSON object the page keeps as given in its own file
 	--- of the source folder ({ schema, <field> = text }), so a damaged file
 	--- never touches the layouts and is never replaced by a load.
@@ -420,8 +453,9 @@ local DOCUMENTS = { "profile", "workspace" }
 --- and Linux: registry.studio_<name>_load(on_done, deps) and
 --- registry.studio_<name>_save(payload, on_done, deps) for the fingering
 --- profile and the editor's workspace, each dispatched to the store's
---- <name>_load and <name>_save, or refused with failure_code when the store
---- is unusable.
+--- <name>_load and <name>_save, and registry.studio_setup_stub(on_done, deps)
+--- for the generic Windows layout installer, each refused with failure_code
+--- when the store is unusable.
 --- @param registry table The driver's layout registry module.
 --- @param with_studio function with_studio(deps, run(operations), refuse(detail)) -> dispatched.
 --- @param failure_code string The code a refused call answers.
@@ -435,6 +469,10 @@ function M.document_entries(registry, with_studio, failure_code)
 			return with_studio(deps, function(operations) operations[name .. "_save"](payload, on_done) end,
 				function(detail) on_done(false, failure_code, detail) end)
 		end
+	end
+	registry.studio_setup_stub = function(on_done, deps)
+		return with_studio(deps, function(operations) operations.setup_stub(on_done) end,
+			function(detail) on_done(false, failure_code, detail) end)
 	end
 end
 

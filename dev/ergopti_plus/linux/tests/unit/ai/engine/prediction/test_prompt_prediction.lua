@@ -464,7 +464,8 @@ helpers.describe("prompt prediction: what a rewrite sends", function()
 		scenario({ buffer = "", stored = { ["llm.profiles.active"] = "rewrite",
 			["llm.models.selected"] = "ollama" } }, function(world)
 			world.engine.predict("Bonjour Marc. ok pr jd 14h", nil)
-			helpers.assert_eq(#world.ollama, 1, "Ollama is asked")
+			-- Ollama receives the menu's three candidates at once (inference.json candidates).
+			helpers.assert_eq(#world.ollama, 3, "Ollama is asked for every candidate at once")
 			local request = world.ollama[1]
 			helpers.assert_eq(request.messages[#request.messages].content,
 				'PREFIX: "Bonjour Marc. ok pr jd 14h"\nTAIL: "ok pr jd 14h"')

@@ -87,31 +87,50 @@ _SCSM_AssertOrder(ChordsOn) {
 Test("script-control submenu: switch, restore, clear, then the slots, and the title follows the switch (script-chords-switch-2026-09-30)",
 	_SCSM_FirstGroupOrder)
 
-; Clicking the switch writes its new state and reloads: off is written, on is
-; the default and leaves no key.
+; How many reloads the stub recorded: a live command must add none.
+_SCSM_ReloadCount() {
+	global _Stub_SentText
+	Count := 0
+	for Entry in _Stub_SentText {
+		if IsObject(Entry) && Entry.HasOwnProp("kind") && Entry.kind == "reload_preserving_suspend"
+			Count += 1
+	}
+	return Count
+}
+
+; Clicking the switch writes its new state and applies it live: no reload, the
+; switch is published at once, so every chord's criterion reads it on the very
+; next press, and the tray is rebuilt once. Off is written, on is the default
+; and leaves no key (menu-live-apply-2026-12-03).
 _SCSM_SwitchCase(StartOn) {
-	global ConfigurationFile
+	global ConfigurationFile, _SCSM_SLOTS
 	Fixture := _ScopeOwnerFixture(StartOn ? "" : '[shortcuts.script_control]`nchords_enabled = false`n')
 	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
-	Reloads := 0
-	CountReload() {
-		Reloads += 1
-		return true
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
 	}
-	Fixture.options["toggle_reload"] := CountReload
+	Fixture.options["rebuild"] := CountRebuild
 	ClickSwitch() {
 		global _MenuDispatchCallbacks
+		AssertEqual(StartOn, ScriptShortcutSlotRunsAction(_SCSM_SLOTS[1], false), "the chord starts as the switch says")
+		ReloadsBefore := _SCSM_ReloadCount()
 		Rendered := _SC_ScriptControlSubmenu(Fixture.options)
 		try {
 			ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", 0, "uint")
-			AssertTrue((_MenuDispatchCallbacks[ItemId])(), "the switch row must write and reload")
+			AssertTrue((_MenuDispatchCallbacks[ItemId])(), "the switch row must write and apply")
 		} finally Rendered.Delete()
+		AssertEqual(ReloadsBefore, _SCSM_ReloadCount(), "the switch applies live, without a reload")
+		AssertEqual(!StartOn, ScriptShortcutChordsAreOn(), "the switch is live right after the click")
+		AssertEqual(!StartOn, ScriptShortcutSlotRunsAction(_SCSM_SLOTS[1], false),
+			"the chord's criterion follows the switch on the next press")
 	}
 	try {
 		ConfigurationFile := Fixture.path
 		Assert(FSWriteDurable(Fixture.path, Fixture.source))
 		_SCSM_WithState(StartOn, ClickSwitch)
-		AssertEqual(1, Reloads, "the switch reloads so every chord reads it")
+		AssertEqual(1, Rebuilds, "the tray is rebuilt once so its rows and hints follow")
 		Parsed := TOML_ParseFreshFile(Fixture.path)
 		Section := Parsed.Has("shortcuts.script_control") ? Parsed["shortcuts.script_control"] : Map()
 		if StartOn
@@ -123,58 +142,94 @@ _SCSM_SwitchCase(StartOn) {
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
-Test("script-control submenu: the switch row turns the chords off (script-chords-switch-2026-09-30)",
+Test("script-control submenu: the switch row turns the chords off live (script-chords-switch-2026-09-30)",
 	_SCSM_SwitchCase.Bind(true))
-Test("script-control submenu: the switch row turns the chords back on (script-chords-switch-2026-09-30)",
+Test("script-control submenu: the switch row turns the chords back on live (script-chords-switch-2026-09-30)",
 	_SCSM_SwitchCase.Bind(false))
 
 ; A directory cannot accept config.toml bytes. The real persistence refusal
-; must stop before the reload seam, keeping the current configuration intact.
-_SCSM_RefusedSwitchDoesNotReload() {
+; must stop before anything is published, keeping the current configuration
+; and the live switch intact.
+_SCSM_RefusedSwitchDoesNotApply() {
 	Fixture := _ScopeOwnerFixture()
-	Reloads := []
-	try {
+	Rebuilds := []
+	Refuse() {
 		AssertFalse(SetScriptShortcutChordsOn(false, Fixture.directory,
-			() => Reloads.Push("reload")), "the actual writer refuses a directory target")
-		AssertEqual(0, Reloads.Length, "a failed commit cannot reload into uncommitted choices")
+			() => Rebuilds.Push("rebuild")), "the actual writer refuses a directory target")
+		AssertTrue(ScriptShortcutChordsAreOn(), "a refused write leaves the live switch as it was")
+	}
+	try {
+		_SCSM_WithState(true, Refuse)
+		AssertEqual(0, Rebuilds.Length, "a failed commit publishes nothing")
 		AssertEqual(Fixture.source, FSReadStrict(Fixture.path), "the existing configuration stays byte-exact")
 		Assert(DirExist(Fixture.directory), "the refusal cannot replace the directory")
 	} finally _ScopeOwnerCleanup(Fixture)
 }
-Test("script-control submenu: refused persistence never reloads the driver",
-	_SCSM_RefusedSwitchDoesNotReload)
+Test("script-control submenu: refused persistence publishes nothing",
+	_SCSM_RefusedSwitchDoesNotApply)
 
 ; The restore and the clear rows publish through the scope owner at once, with
-; its backup and its rollback: the restore returns every slot and the switch to
-; their preset (absent keys), the clear writes "none" in every slot and keeps
-; the switch; both drop the parameters of script bindings only.
+; its backup, in one targeted commit, and apply it live instead of reloading: the restore returns every slot and the switch to their preset
+; (absent keys), the clear writes "none" in every slot and keeps the switch;
+; both drop the parameters of script bindings only. Before, each click reloaded
+; the driver for about ten seconds (menu-live-apply-2026-12-03).
 _SCSM_ScopeCase(Mode) {
-	global GestureActionParameters, _SCSM_SLOTS
+	global GestureActionParameters, ConfigurationFile, _SCSM_SLOTS
 	Source := '[shortcuts.script_control]`nchords_enabled = false`nscript_altgr_enter = "none"`nscript_altgr_delete = "open_url"`n'
 		. '[action_parameters]`nscript__script_altgr_delete__open_url = "https://script.test"`n'
 		. 'keyboard__meta_b__open_url = "https://keyboard.test"`n'
 	Fixture := _ScopeOwnerFixture(Source)
 	Source := Fixture.source
 	Assert(FSWriteDurable(Fixture.path, Source))
-	Bundle := 0, Refusal := 0, Receipt := 0
-	Launch(_Success, Borrowed, Refused) {
-		Bundle := Borrowed, Refusal := Refused
-		return true
+	Receipt := 0, Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
 	}
-	Fixture.options["reload"] := Launch
-	ClickScopeRow() {
+	Fixture.options["rebuild"] := CountRebuild
+	Clicks := 0
+	Click(Row) {
 		global _MenuDispatchCallbacks
+		; Each scope backup is created exclusively under its stamp: a second
+		; click needs its own, as the real stamp's tick count gives it.
+		Clicks += 1
+		Fixture.options["stamp"] := "scope-test-" . Clicks
 		Rendered := _SC_ScriptControlSubmenu(Fixture.options)
 		try {
-			ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", Mode == "clear" ? 2 : 1, "uint")
-			Receipt := (_MenuDispatchCallbacks[ItemId])()
+			ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", Row, "uint")
+			return (_MenuDispatchCallbacks[ItemId])()
 		} finally Rendered.Delete()
 	}
+	ClickScopeRow() {
+		ReloadsBefore := _SCSM_ReloadCount()
+		Receipt := Click(Mode == "clear" ? 2 : 1)
+		AssertEqual(ReloadsBefore, _SCSM_ReloadCount(), "the scope row applies live, without a reload")
+		AssertTrue(Receipt, "the row commits at once, without a question")
+		for Slot in _SCSM_SLOTS {
+			Expected := Mode == "clear" ? "none" : ManifestRecommendedFor("shortcuts.script_control." . Slot)
+			AssertEqual(Expected, ScriptShortcutAssignments[Slot], Slot . " is live right after the click")
+			AssertEqual(Mode != "clear", ScriptShortcutSlotRunsAction(Slot, false),
+				Slot . ": the chord's criterion follows on the next press")
+		}
+		AssertEqual(Mode != "clear", ScriptShortcutChordsAreOn(),
+			Mode == "clear" ? "the clear leaves the switch as it is" : "the restore switches the chords back on")
+		AssertFalse(GestureActionParameters.Has("script__script_altgr_delete__open_url"),
+			"the live parameters drop the script binding's")
+		AssertTrue(GestureActionParameters.Has("keyboard__meta_b__open_url"), "other bindings keep theirs")
+		; The transition settled and gave admission back: the same row commits again.
+		AssertTrue(Click(Mode == "clear" ? 2 : 1), "the commit releases its lease for the next click")
+	}
 	OldParameters := IsSet(GestureActionParameters) ? GestureActionParameters : unset
+	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
 	try {
+		ConfigurationFile := Fixture.path
 		GestureActionParameters := TOML_ParseFreshFile(Fixture.path)["action_parameters"].Clone()
 		_SCSM_WithState(false, ClickScopeRow)
-		AssertEqual("pending", Receipt["status"], "the row applies at once, without a question")
+		AssertEqual(2, Rebuilds, "each click rebuilds the tray once")
+		AssertFalse(FSStrictExists(ConfigTransitionWalPath(Fixture.options["locator"])) == 1,
+			"no journal is left behind")
+		AssertTrue(FSUtf8ExactMatches(ConfigUnusedKeysBackupPath(Fixture.path, "scope-test-1"), Source),
+			"the first click backed up the file it changed")
 		Parsed := TOML_ParseFreshFile(Fixture.path)
 		Section := Parsed.Has("shortcuts.script_control") ? Parsed["shortcuts.script_control"] : Map()
 		for Slot in _SCSM_SLOTS {
@@ -191,17 +246,96 @@ _SCSM_ScopeCase(Mode) {
 			"a script binding's parameter goes with its slot")
 		AssertEqual("https://keyboard.test", Parsed["action_parameters"]["keyboard__meta_b__open_url"],
 			"other bindings keep their parameters")
-		Refusal.Call("native close refused")
-		AssertEqual("refused", Receipt["status"])
-		AssertEqual(Source, FSReadUtf8Exact(Fixture.path), "a refused reload puts the file back")
 	} finally {
-		if Bundle is Object
-			_ConfigWriteTerminalRelease(Bundle)
+		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
 		GestureActionParameters := IsSet(OldParameters) ? OldParameters : unset
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
-Test("script-control submenu: the restore row returns every chord to its preset (script-chords-switch-2026-09-30)",
+Test("script-control submenu: the restore row returns every chord to its preset live (script-chords-switch-2026-09-30)",
 	_SCSM_ScopeCase.Bind("recommended"))
-Test("script-control submenu: the clear row leaves every chord to the system (script-chords-switch-2026-09-30)",
+Test("script-control submenu: the clear row leaves every chord to the system live (script-chords-switch-2026-09-30)",
 	_SCSM_ScopeCase.Bind("clear"))
+
+; A slot picked in the action picker is live at once: the chord's criterion
+; answers with the new action on the next press, and no reload runs.
+_SCSM_SlotAssignmentIsLive() {
+	global ConfigurationFile, _SCSM_SLOTS
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	Assign() {
+		Slot := _SCSM_SLOTS[1]
+		Preset := ManifestRecommendedFor("shortcuts.script_control." . Slot)
+		ReloadsBefore := _SCSM_ReloadCount()
+		AssertTrue(SetScriptShortcutAction(Slot, "none", CountRebuild), "the slot is cleared")
+		AssertEqual("none", ScriptShortcutLiveChords(false)["assignments"][Slot], "the chord reads the new action")
+		AssertFalse(ScriptShortcutSlotRunsAction(Slot, false), "the cleared chord goes back to the system at once")
+		AssertTrue(SetScriptShortcutAction(Slot, Preset, CountRebuild), "the slot takes its action back")
+		AssertTrue(ScriptShortcutSlotRunsAction(Slot, false), "the chord runs its action again at once")
+		AssertEqual(ReloadsBefore, _SCSM_ReloadCount(), "a slot change never reloads")
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		_SCSM_WithState(true, Assign)
+		AssertEqual(2, Rebuilds, "each assignment rebuilds the tray once")
+	} finally {
+		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("script-control submenu: a slot's new action is live without a reload (menu-live-apply-2026-12-03)",
+	_SCSM_SlotAssignmentIsLive)
+
+; Click-to-live time of the clear row on the real filesystem and journal, the
+; maintainer's case: it took ten seconds through a reload. Median and maximum
+; go to stdout for the perf report; the budget is a loose ceiling for slow CI.
+_SCSM_ScopeLiveTiming() {
+	global GestureActionParameters, ConfigurationFile
+	Fixture := _ScopeOwnerFixture()
+	Fixture.options["rebuild"] := () => 1
+	Samples := []
+	Measure() {
+		loop 15 {
+			Mode := Mod(A_Index, 2) ? "clear" : "recommended"
+			Fixture.options["stamp"] := "scope-timing-" . A_Index
+			DllCall("QueryPerformanceFrequency", "int64*", &Freq := 0)
+			DllCall("QueryPerformanceCounter", "int64*", &T0 := 0)
+			Receipt := ScriptShortcutsApplyScope(Mode, Fixture.options)
+			DllCall("QueryPerformanceCounter", "int64*", &T1 := 0)
+			AssertTrue(Receipt, "each timed click commits live")
+			Samples.Push((T1 - T0) * 1000.0 / Freq)
+		}
+	}
+	OldParameters := IsSet(GestureActionParameters) ? GestureActionParameters : unset
+	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	try {
+		ConfigurationFile := Fixture.path
+		GestureActionParameters := Map()
+		_SCSM_WithState(true, Measure)
+	} finally {
+		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
+		GestureActionParameters := IsSet(OldParameters) ? OldParameters : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+	Sorted := []
+	for Value in Samples
+		Sorted.Push(Value)
+	loop Sorted.Length - 1 {
+		loop Sorted.Length - A_Index {
+			if Sorted[A_Index] > Sorted[A_Index + 1] {
+				Swap := Sorted[A_Index], Sorted[A_Index] := Sorted[A_Index + 1], Sorted[A_Index + 1] := Swap
+			}
+		}
+	}
+	Median := Sorted[Sorted.Length // 2 + 1], Max := Sorted[Sorted.Length]
+	FileAppend(Format("[perf] script chords scope click-to-live: n={1} median={2:.1f} ms max={3:.1f} ms`n",
+		Sorted.Length, Median, Max), "*")
+	Assert(Median < 1000, "the live scope stays far below the reload it replaced")
+}
+Test("script-control submenu: the clear row is live in well under a second (menu-live-apply-2026-12-03)",
+	_SCSM_ScopeLiveTiming)

@@ -102,6 +102,10 @@
 							"suffix": {
 								"type": "string"
 							},
+							"recommended_from": {
+								"type": "string",
+								"description": "Prefix of the declared feature rows whose recommended (enabled) value a matching leaf takes: hotstrings.modules.<group>.<section> takes hotstrings.<group>.<section>, group ids compared without underscores. A leaf with no such row keeps `recommended`."
+							},
 							"type": {
 								"enum": ["boolean", "integer", "number", "string", "array"],
 								"description": "Derived from neutral and recommended source values by the generator."
