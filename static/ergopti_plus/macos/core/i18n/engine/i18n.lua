@@ -605,16 +605,16 @@ function M.section(key)
 	return M.decorate_section(M.get(key))
 end
 
+local LocaleScope = require("core.i18n.engine.locale_scope")
+
 local function scope_known(value)
 	return is_known(value)
 end
 
 local function scope_ready()
 	if _locale_write_active or _locale_rewrite_debt or _locale_storage_debt then return false end
-	if not rawequal(package.loaded["core.i18n.engine.locale"], locale_mod) then return false end
-	if not (type(_locale_set_fn) == "function" and _reload_timer == nil) or not scope_known(_locale) or locale_mod.current_locale() ~= _locale then return false end
-	local strings = locale_mod.all()
-	return type(strings) == "table" and next(strings) ~= nil
+	return LocaleScope.ready(locale_mod, _locale,
+		type(_locale_set_fn) == "function" and _reload_timer == nil and scope_known(_locale))
 end
 
 --- Reads only the declared locale state this module owns; no persistence occurs here.
@@ -627,9 +627,7 @@ end
 --- Publishes one locale through the injected backend setter, raising on refusal.
 --- @param target table Declared locale fields to publish.
 local function scope_publish(target)
-	if _locale_set_fn(target.locale) == false then error("native locale injector refused") end
-	local strings = locale_mod.all()
-	if type(strings) ~= "table" or next(strings) == nil then error("native locale strings are unavailable") end
+	LocaleScope.publish(_locale_set_fn, locale_mod, target.locale, "native locale injector refused")
 	_locale = target.locale
 end
 

@@ -354,6 +354,8 @@ function M.section(key)
 	return M.decorate_section(M.get(key))
 end
 
+local LocaleScope = require("core.i18n.engine.locale_scope")
+
 local function scope_known(value)
 	if type(value) ~= "string" then return false end
 	for _, code in ipairs(_available or {}) do if code == value then return true end end
@@ -361,10 +363,8 @@ local function scope_known(value)
 end
 
 local function scope_ready()
-	if not rawequal(package.loaded["core.i18n.engine.locale"], locale_mod) then return false end
-	if not (type(_available) == "table" and #_available > 0) or not scope_known(_locale) or locale_mod.current_locale() ~= _locale then return false end
-	local strings = locale_mod.all()
-	return type(strings) == "table" and next(strings) ~= nil
+	return LocaleScope.ready(locale_mod, _locale,
+		type(_available) == "table" and #_available > 0 and scope_known(_locale))
 end
 
 --- Reads only the declared locale state this module owns; no persistence occurs here.
@@ -377,9 +377,7 @@ end
 --- Publishes one locale through the translation backend, raising on refusal.
 --- @param target table Declared locale fields to publish.
 local function scope_publish(target)
-	if locale_mod.set_locale(target.locale) == false then error("native translation backend refused") end
-	local strings = locale_mod.all()
-	if type(strings) ~= "table" or next(strings) == nil then error("native locale strings are unavailable") end
+	LocaleScope.publish(locale_mod.set_locale, locale_mod, target.locale, "native translation backend refused")
 	_locale = target.locale
 end
 
