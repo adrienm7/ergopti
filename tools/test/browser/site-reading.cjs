@@ -16,7 +16,9 @@
  * under the sticky header (the table of contents, the narrow-screen banner)
  * may slide under it once the header grows with the text. On a phone, with
  * 200 % text or 200 % zoom, no page scrolls sideways (« reflow », WCAG
- * 1.4.10): at the 320 px the criterion names and at a common 375 px phone.
+ * 1.4.10): at the 320 px the criterion names and at a common 375 px phone,
+ * and at a 400 % zoom of a 1280 × 1024 window, where text must not be
+ * clipped or overlap either (« zoom-4x », WCAG 1.4.4 and 1.4.10).
  *
  * The measuring function runs inside the page (page.evaluate), so it only
  * uses what it receives as arguments. site-accessibility.playwright.cjs runs
@@ -91,6 +93,25 @@ const PHONE_MODES = Object.fromEntries(
 );
 
 /**
+ * A 400 % browser zoom of a 1280 × 1024 window, the reference WCAG 1.4.10
+ * names for « 320 CSS pixels » (and 256 for content that scrolls sideways):
+ * a quarter of the CSS pixels, four times the device pixels. Measured there:
+ * reflow (no sideways scroll), text clipped by a box that hides its overflow,
+ * text drawn over text, and nothing under the sticky header, whose share of a
+ * 256 px window is what 1.4.10 warns about. Left to the other modes: the
+ * justification, line length and sentence length, which do not depend on the
+ * zoom (« default » measures them), and the 1.4.12 spacing sheet, which
+ * 1.4.10 does not combine with the zoom (« zoom » and « text » add it).
+ */
+const ZOOM_400_MODE = Object.freeze({
+	viewport: Object.freeze({ width: 320, height: 256 }),
+	deviceScaleFactor: 4,
+	preferences: null,
+	styleSheet: null,
+	checks: Object.freeze(['reflow', 'text-clipped', 'text-overlap', 'header-cover'])
+});
+
+/**
  * Pages a reading mode cannot measure yet, per mode, each with its reason;
  * the gate skips them (isPending) and test-site-accessibility-ratchet.cjs
  * checks the names. Remove a row once its reason is fixed.
@@ -113,7 +134,7 @@ function isPending(mode, route) {
  * « text » is the site's own settings at their largest, 200 % text and wide
  * spacing, in the full window; « default » is an unchanged visit, where
  * justification and line length are measured; the phone modes (PHONE_MODES)
- * measure reflow.
+ * measure reflow; « zoom-4x » is the 400 % zoom (ZOOM_400_MODE).
  */
 const READING_MODES = Object.freeze({
 	default: Object.freeze({
@@ -137,14 +158,16 @@ const READING_MODES = Object.freeze({
 		styleSheet: null,
 		checks: Object.freeze(['text-clipped', 'text-overlap', 'justified-text', 'header-cover'])
 	}),
-	...PHONE_MODES
+	...PHONE_MODES,
+	'zoom-4x': ZOOM_400_MODE
 });
 
 /**
  * Measure the reading problems of the document it runs in. Self-contained:
  * Playwright serializes it into the page.
  * @param {{checks: string[], maxLine: number, minMeasured: number, overlapShare: number,
- *   overlapWidth: number, clipTolerance: number}} options
+ *   overlapWidth: number, clipTolerance: number, exclude: string[],
+ *   reflowExempt: string[]}} options
  * @returns {Object<string, string[]>} Per check, a short description of each offending element.
  */
 function measureReading(options) {
@@ -289,6 +312,64 @@ function measureReading(options) {
 				if (rect.right - rect.left > 0 && rect.height > 0) lines.push({ element, rect });
 			}
 		}
+		// A dialog or an overlay drawn on an opaque surface over the page hides
+		// the page's text on purpose (an app window's error view, a modal
+		// list): the two lines are not drawn over each other but one in place
+		// of the other. Judged where both lines meet, by the boxes the browser
+		// stacks there: the lower line is under an overlay when an opaque box
+		// above it, outside its own ancestors, is or sits in a dialog, or in a
+		// fixed or absolute box covering half the window. Lines out of the
+		// window cannot be hit-tested and stay counted.
+		const opaque = (element) => {
+			const style = getComputedStyle(element);
+			if (style.backgroundImage !== 'none') return true;
+			const colour = style.backgroundColor;
+			if (colour === 'transparent') return false;
+			const slash = /\/\s*([\d.]+%?)\s*\)$/.exec(colour);
+			const comma = /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)$/.exec(colour);
+			const alpha = slash || comma;
+			if (!alpha) return true;
+			const value = alpha[1].endsWith('%') ? parseFloat(alpha[1]) / 100 : parseFloat(alpha[1]);
+			return value >= 0.95;
+		};
+		const overlayOf = (element) => {
+			const area = innerWidth * innerHeight;
+			for (let node = element; node && node !== document.body; node = node.parentElement) {
+				if (
+					node.matches('dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"]')
+				)
+					return node;
+				const style = getComputedStyle(node);
+				if (style.position !== 'fixed' && style.position !== 'absolute') continue;
+				const box = node.getBoundingClientRect();
+				if (box.width * box.height >= area / 2) return node;
+			}
+			return null;
+		};
+		const underOverlay = (first, second) => {
+			const a = first.rect;
+			const b = second.rect;
+			const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2;
+			const y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2;
+			if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+			const stack = document.elementsFromPoint(x, y);
+			const depth = (element) =>
+				stack.findIndex((node) => element.contains(node) || node === element);
+			const [upper, lower] =
+				depth(first.element) !== -1 &&
+				(depth(second.element) === -1 || depth(first.element) < depth(second.element))
+					? [first.element, second.element]
+					: [second.element, first.element];
+			const top = depth(upper);
+			if (top === -1) return false;
+			const bottom = depth(lower) === -1 ? stack.length : depth(lower);
+			for (const node of stack.slice(top, bottom)) {
+				if (node.contains(lower) || !opaque(node)) continue;
+				const overlay = overlayOf(node);
+				if (overlay && !overlay.contains(lower)) return true;
+			}
+			return false;
+		};
 		lines.sort((a, b) => a.rect.top - b.rect.top);
 		// One entry per pair of elements, so a report names both sides.
 		const overlapping = new Map();
@@ -301,7 +382,11 @@ function measureReading(options) {
 				const height = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
 				const width = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
 				const shorter = Math.min(a.rect.lineHeight, b.rect.lineHeight);
-				if (height >= shorter * options.overlapShare && width > options.overlapWidth) {
+				if (
+					height >= shorter * options.overlapShare &&
+					width > options.overlapWidth &&
+					!underOverlay(a, b)
+				) {
 					const pair = [describe(a.element), describe(b.element)].sort().join(' ↔ ');
 					overlapping.set(pair, true);
 				}
@@ -381,10 +466,15 @@ function measureReading(options) {
 	// edge outside any box that clips or scrolls them sideways (a scrolling
 	// table is reached by its own scroll bar), each with where it ends; the
 	// scroll width alone when no box is found (a margin, a pseudo-element).
+	// Two-dimensional content WCAG 1.4.10 lets scroll both ways (a drawing, a
+	// chart, a data table) is matched by options.reflowExempt and not
+	// reported, nor is the scroll width it alone causes.
 	if (options.checks.includes('reflow')) {
 		const root = document.documentElement;
 		const limit = root.clientWidth + options.clipTolerance;
 		const wide = [];
+		const exempt = options.reflowExempt || [];
+		let exempted = false;
 		if (root.scrollWidth > limit) {
 			const past = (element) => element.getBoundingClientRect().right > limit;
 			const contained = (element) => {
@@ -396,10 +486,14 @@ function measureReading(options) {
 				if (!past(element) || !visible(element) || contained(element)) continue;
 				const parent = element.parentElement;
 				if (parent !== document.body && past(parent)) continue;
+				if (exempt.some((selector) => element.closest(selector))) {
+					exempted = true;
+					continue;
+				}
 				const right = Math.round(element.getBoundingClientRect().right);
 				wide.push(describe(element) + ' ends at ' + right + ' px of ' + root.clientWidth);
 			}
-			if (!wide.length)
+			if (!wide.length && !exempted)
 				wide.push('html scrolls ' + root.scrollWidth + ' px wide in ' + root.clientWidth);
 		}
 		found['reflow'] = wide;
@@ -518,6 +612,7 @@ function optionsFor(mode) {
 		minMeasured: MIN_MEASURED_CHARACTERS,
 		maxSentenceWords: MAX_SENTENCE_WORDS,
 		exclude: [],
+		reflowExempt: [],
 		overlapShare: OVERLAP_MIN_SHARE,
 		overlapWidth: OVERLAP_MIN_WIDTH_PX,
 		clipTolerance: CLIP_TOLERANCE_PX,

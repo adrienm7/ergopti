@@ -414,8 +414,18 @@ function checkReadingRatchet() {
 		'text-375',
 		'zoom',
 		'zoom-320',
-		'zoom-375'
+		'zoom-375',
+		'zoom-4x'
 	]);
+	// 400 % zoom of a 1280 × 1024 window (WCAG 1.4.10's reference): a quarter
+	// of the CSS pixels, four times the device pixels, with no spacing sheet.
+	const zoom400 = reading.READING_MODES['zoom-4x'];
+	assert.deepEqual(zoom400.viewport, { width: 1280 / 4, height: 1024 / 4 });
+	assert.equal(zoom400.deviceScaleFactor, 4);
+	assert.equal(zoom400.preferences, null);
+	assert.equal(zoom400.styleSheet, null);
+	assert.deepEqual(zoom400.checks, ['reflow', 'text-clipped', 'text-overlap', 'header-cover']);
+	assert.deepEqual(reading.frameChecks('zoom-4x'), ['reflow', 'text-clipped', 'text-overlap']);
 	// Reflow (WCAG 1.4.10) on a phone, with 200 % text and with 200 % zoom.
 	assert.deepEqual(reading.REFLOW_WIDTHS, [320, 375]);
 	for (const width of reading.REFLOW_WIDTHS) {
@@ -518,6 +528,8 @@ function checkReadingRatchet() {
 	// Plain language (WCAG 3.1.5): 30 words or more is a long sentence.
 	assert.equal(options.maxSentenceWords, 29);
 	assert.deepEqual(options.exclude, []);
+	// The site exempts no two-dimensional content from reflow: its tables scroll in their own box.
+	assert.deepEqual(options.reflowExempt, []);
 	// The header grows with the text: what sits under it is checked where it grows.
 	for (const mode of ['zoom', 'text'])
 		assert.ok(reading.READING_MODES[mode].checks.includes('header-cover'), mode + ' header cover');

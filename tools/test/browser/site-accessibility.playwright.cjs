@@ -852,7 +852,14 @@ async function scanReading(browser, origin, basePath, routes, mode) {
  * unless readingOnly, then the reading checks in every reading mode.
  * @returns {Promise<{findings: object[], reading: object[], htmlcs: object[], htmlcsOthers: object[]}>}
  */
-async function scanSite(site, basePath, chromium, routes = AUDITED_ROUTES, readingOnly = false) {
+async function scanSite(
+	site,
+	basePath,
+	chromium,
+	routes = AUDITED_ROUTES,
+	readingOnly = false,
+	readingModes = Object.keys(reading.READING_MODES)
+) {
 	const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 	const sources = { axe: axeSource, htmlcs: htmlcs.htmlcsSource() };
 	// Resource integrity is the artifact smoke and structure gates' job; this
@@ -897,7 +904,7 @@ async function scanSite(site, basePath, chromium, routes = AUDITED_ROUTES, readi
 				});
 			if (!readingOnly) await exerciseStudioBar(browser, origin, basePath);
 			const readingFindings = [];
-			for (const mode of Object.keys(reading.READING_MODES))
+			for (const mode of readingModes)
 				readingFindings.push(...(await scanReading(browser, origin, basePath, routes, mode)));
 			const settled = htmlcs.settleUnrendered(htmlcsScans);
 			const htmlcsFindings = htmlcsScans.flatMap((scan, index) =>
@@ -936,10 +943,11 @@ function printReading(findings, keys = null) {
 
 /**
  * Usage: site-directory base-path [--update-baseline] [--report=file.json]
- * [--only=route,…] [--reading-only]. The report holds every finding with its
+ * [--only=route,…] [--reading-only] [--reading-mode=mode,…]. The report holds every finding with its
  * impact and first targets, the raw material of docs/audits/accessibility/.
  * --reading-only skips axe and the behaviour checks and compares the reading
- * baseline alone.
+ * baseline alone. --reading-mode measures only the named reading modes and,
+ * like --only, reports without comparing.
  */
 async function main(args = process.argv.slice(2)) {
 	const flags = args.filter((arg) => arg.startsWith('--'));
@@ -949,14 +957,23 @@ async function main(args = process.argv.slice(2)) {
 	assert.ok(basePath === '' || basePath === '/dev', 'Unknown site base path');
 	for (const flag of flags)
 		assert.ok(
-			flag === '--update-baseline' || flag === '--reading-only' || /^--(report|only)=/.test(flag),
+			flag === '--update-baseline' ||
+				flag === '--reading-only' ||
+				/^--(report|only|reading-mode)=/.test(flag),
 			'Unknown flag ' + flag
 		);
 	// --only=route[,route] scans a subset while fixing a page; it reports
 	// without comparing, since the other pages are not measured.
-	const only = flags.find((flag) => flag.startsWith('--only='));
+	const modeFlag = flags.find((flag) => flag.startsWith('--reading-mode='));
+	const readingModes = modeFlag
+		? modeFlag.slice('--reading-mode='.length).split(',')
+		: Object.keys(reading.READING_MODES);
+	for (const mode of readingModes)
+		assert.ok(Object.hasOwn(reading.READING_MODES, mode), 'Unknown reading mode ' + mode);
+	const only = flags.find((flag) => flag.startsWith('--only=')) || modeFlag;
 	const readingOnly = flags.includes('--reading-only');
-	const routes = only ? only.slice('--only='.length).split(',') : AUDITED_ROUTES;
+	const routeFlag = flags.find((flag) => flag.startsWith('--only='));
+	const routes = routeFlag ? routeFlag.slice('--only='.length).split(',') : AUDITED_ROUTES;
 	for (const route of routes) assert.ok(AUDITED_ROUTES.includes(route), 'Unknown route ' + route);
 	assert.ok(
 		!(only && flags.includes('--update-baseline')),
@@ -967,7 +984,8 @@ async function main(args = process.argv.slice(2)) {
 		basePath,
 		require('playwright').chromium,
 		routes,
-		readingOnly
+		readingOnly,
+		readingModes
 	);
 	const findings = scanned.findings;
 	const report = flags.find((flag) => flag.startsWith('--report='));
