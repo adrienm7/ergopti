@@ -30,7 +30,7 @@ _HSCS_TrayMapLiteral(Source, Name, MinimumConstants := 0) {
 		Position := Constant.Pos + StrLen(Value)
 		Resolved += 1
 	}
-	; PersonalInformation is all literals; the tray maps must prove the scan still sees their constants.
+	; The tray maps must prove the scan still sees their constants.
 	Assert(Resolved >= MinimumConstants, "the tray Map declaration must name generated path constants: " . Name)
 	Values := JsonParse("[" . Literal . "]")
 	if !(Values is Array) || Mod(Values.Length, 2)
@@ -70,8 +70,11 @@ _HSCS_WithDynamicBootState(Body) {
 			Assert(ManifestFindEntryByPath("hotstrings.dynamic." . _LegacyDynamicHotstringsKeyMap[Id]) is Map,
 				"the boot family must resolve through the real feature manifest")
 		}
+		; The boot seeds the personal information from the generated shared defaults.
 		BootSource := _StripFullLineComments(FileRead(_DriverDir . "\ErgoptiPlus.ahk", "UTF-8"))
-		PersonalInformation := _HSCS_TrayMapLiteral(BootSource, "PersonalInformation")
+		Assert(InStr(BootSource, "global PersonalInformation := PersonalInfoDefaultInfo()"),
+			"the real boot must seed the personal information from the shared defaults")
+		PersonalInformation := PersonalInfoDefaultInfo()
 		_TomlCountCache := Map()
 		Features := ManifestBuildFeaturesMap()
 		Body.Call()

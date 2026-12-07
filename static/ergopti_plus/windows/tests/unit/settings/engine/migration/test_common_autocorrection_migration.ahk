@@ -262,7 +262,9 @@ _CAO_NativeColdBoot() {
 	Source := '[autocorrection.caps]`ncolor = "bad\uD800"`n'
 	try {
 		BootSource := _StripFullLineComments(FileRead(_DriverDir . "\ErgoptiPlus.ahk", "UTF-8"))
-		PersonalInformation := _HSCS_TrayMapLiteral(BootSource, "PersonalInformation")
+		Assert(InStr(BootSource, "global PersonalInformation := PersonalInfoDefaultInfo()"),
+			"the real boot must seed the personal information from the shared defaults")
+		PersonalInformation := PersonalInfoDefaultInfo()
 		if SavedPersonalControls is Array
 			PersonalFileControls.owners := Map(), PersonalFileControls.inventory := []
 		Features := _HSDeepCloneMap(SavedFeatures)
