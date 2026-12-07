@@ -601,7 +601,44 @@ function checkTargetMinimum() {
 	assert.deepEqual(targetSize.stylesheetTargetProblems(css, '--site-target-min'), []);
 }
 
+/**
+ * The cognitive checks (lib/cognitive-checks.cjs) in the site gate: the
+ * header and the footer are its repeated regions, a page whose links moved
+ * or were renamed counts one row of its own in the light scheme, and every
+ * page and frame runs the label and timed-notice collectors.
+ */
+function checkCognitive() {
+	assert.deepEqual(scan.NAVIGATION_REGIONS, { header: '#page > header', footer: '#page > footer' });
+	const links = (names) => ({
+		lang: 'fr',
+		links: names.map((name) => ({ href: '/' + name, name }))
+	});
+	const rows = scan.navigationFindings([
+		{ route: '/', regions: { header: links(['a', 'b']), footer: links(['c']) } },
+		{ route: '/x', regions: { header: links(['b', 'a']), footer: null } }
+	]);
+	assert.equal(rows.length, 1, 'One row for the page whose header moved');
+	assert.deepEqual(
+		[rows[0].route, rows[0].scheme, rows[0].frame, rows[0].rule, rows[0].nodes],
+		['/x', 'light', 'page', 'consistent-navigation', 1]
+	);
+	const source = fs.readFileSync(
+		path.join(__dirname, 'browser', 'site-accessibility.playwright.cjs'),
+		'utf8'
+	);
+	for (const needle of [
+		'cognitive.collectLabels',
+		'cognitive.LABEL_RULE',
+		'cognitive.observeDismissals',
+		'cognitive.readDismissals',
+		'cognitive.collectNavigation',
+		'navigationFindings(navigation)'
+	])
+		assert.ok(source.includes(needle), 'The site gate runs ' + needle);
+}
+
 checkComparison();
+checkCognitive();
 checkTargetMinimum();
 checkBaseline();
 checkHtmlcs();
@@ -614,5 +651,5 @@ checkReadingRatchet();
 checkNoJustifiedText();
 checkHeaderOffset();
 console.log(
-	'ok - site accessibility ratchet, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text and header offset'
+	'ok - site accessibility ratchet, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text, header offset and cognitive checks'
 );

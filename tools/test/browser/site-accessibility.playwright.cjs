@@ -38,6 +38,7 @@ const http = require('node:http');
 const path = require('node:path');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const reading = require('./site-reading.cjs');
+const cognitive = require('../lib/cognitive-checks.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
 const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
@@ -56,6 +57,9 @@ const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 // The Studio bar's reflow widths: the smallest phone, a common phone, a tablet.
 const STUDIO_BAR_WIDTHS = Object.freeze([320, 375, 768]);
 const BASELINE_PATH = path.join(__dirname, 'site-accessibility-baseline.json');
+// The site's repeated navigation regions (WCAG 3.2.3, 3.2.4): the header
+// and, but on the Studio pages, the footer.
+const NAVIGATION_REGIONS = Object.freeze({ header: '#page > header', footer: '#page > footer' });
 // The reading checks' ratchet (site-reading.cjs): offending elements per page,
 // reading mode and check.
 const READING_BASELINE_PATH = path.join(__dirname, 'site-reading-baseline.json');
@@ -289,7 +293,40 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 					nodes: small.length,
 					targets: small
 				});
+			// Every control shows a label its name holds (WCAG 3.3.2, 2.5.3).
+			const unlabelled = cognitive.labelProblems(
+				await frame.evaluate(cognitive.collectLabels, cognitive.CONTROL_SELECTOR)
+			);
+			if (unlabelled.length)
+				findings.push({
+					route,
+					scheme,
+					frame: name,
+					rule: cognitive.LABEL_RULE,
+					impact: 'serious',
+					help: 'Visible labels held by the accessible name (WCAG 3.3.2, 2.5.3)',
+					nodes: unlabelled.length,
+					targets: unlabelled
+				});
+			// No refresh and no notice hidden by a timer during the scan (WCAG
+			// 2.2.1, 2.2.4); observeDismissals runs in every document.
+			const timed = cognitive.dismissalProblems(await frame.evaluate(cognitive.readDismissals));
+			if (timed.length)
+				findings.push({
+					route,
+					scheme,
+					frame: name,
+					rule: cognitive.DISMISSAL_RULE,
+					impact: 'serious',
+					help: 'No refresh and no notice hidden by a timer (WCAG 2.2.1, 2.2.4)',
+					nodes: timed.length,
+					targets: timed
+				});
 		}
+		const navigation =
+			scheme === 'light'
+				? await page.evaluate(cognitive.collectNavigation, { ...NAVIGATION_REGIONS })
+				: null;
 		// Every page carries the settings dialog, closed on load: its heading is
 		// settled by the dialog shown, in one scheme (the scan above judged it).
 		const settings = page.locator('#a11y-settings-button');
@@ -303,10 +340,35 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 				rendered: await htmlcs.renderedPaths(page.mainFrame(), sources.htmlcs)
 			});
 		}
-		return { findings, htmlcsScans, htmlcsOthers };
+		return { findings, htmlcsScans, htmlcsOthers, navigation };
 	} finally {
 		await page.close();
 	}
+}
+
+/**
+ * The navigation rows of the scanned pages: per page, the links of its
+ * header and footer moved or renamed against the first page of the same
+ * language (lib/cognitive-checks.cjs), counted in the light scheme.
+ * @param {Array<{route: string, regions: object}>} pages
+ * @returns {object[]}
+ */
+function navigationFindings(pages) {
+	const perRoute = new Map();
+	for (const problem of cognitive.navigationProblems(pages)) {
+		if (!perRoute.has(problem.route)) perRoute.set(problem.route, []);
+		perRoute.get(problem.route).push(problem.region + ': ' + problem.problem);
+	}
+	return Array.from(perRoute, ([route, targets]) => ({
+		route,
+		scheme: 'light',
+		frame: 'page',
+		rule: cognitive.NAVIGATION_RULE,
+		impact: 'moderate',
+		help: 'Repeated navigation in the same order under the same names (WCAG 3.2.3, 3.2.4)',
+		nodes: targets.length,
+		targets
+	}));
 }
 
 /**
@@ -721,6 +783,12 @@ async function withContext(browser, origin, options, visit) {
 		...options
 	});
 	try {
+		// Records each notice a timer hides (lib/cognitive-checks.cjs), in the
+		// pages and their frames.
+		await context.addInitScript(cognitive.observeDismissals, {
+			selector: cognitive.NOTICE_SELECTOR,
+			minTimedMs: cognitive.MIN_TIMED_MS
+		});
 		context.setDefaultTimeout(30000);
 		const inflight = new Set();
 		context.on('request', (request) => {
@@ -878,6 +946,7 @@ async function scanSite(
 			const findings = [];
 			const htmlcsScans = [];
 			const htmlcsOthers = [];
+			const navigation = [];
 			if (!readingOnly)
 				await withContext(browser, origin, {}, async (context, inflight) => {
 					for (const route of routes)
@@ -892,11 +961,13 @@ async function scanSite(
 								sources
 							);
 							findings.push(...scanned.findings);
+							if (scanned.navigation) navigation.push({ route, regions: scanned.navigation });
 							htmlcsScans.push(...scanned.htmlcsScans);
 							htmlcsOthers.push(...scanned.htmlcsOthers);
 						}
 					// The states the exercises walk settle the hidden elements of their
 					// frames' scans (lib/htmlcs.cjs).
+					findings.push(...navigationFindings(navigation));
 					const walked = { htmlcsSource: sources.htmlcs, scans: htmlcsScans };
 					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
 					await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
@@ -1086,6 +1157,8 @@ module.exports = {
 	BASELINE_PATH,
 	READING_BASELINE_PATH,
 	HTMLCS_BASELINE_PATH,
+	NAVIGATION_REGIONS,
+	navigationFindings,
 	rowKey,
 	countsOf,
 	readingKey,
