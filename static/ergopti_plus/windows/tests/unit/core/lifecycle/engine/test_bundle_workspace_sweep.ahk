@@ -173,9 +173,9 @@ _BWS_WorkerNeverExtracts() {
 	AcquirePos := InStr(Body, "_Bundle_AcquireWorkspace(BundleDir)")
 	Assert(ReadOnlyPos > 0 and AcquirePos > ReadOnlyPos,
 		"the read-only worker branch must return or exit before any workspace is acquired")
-	SplitPath(A_ScriptDir, , &WindowsDir)
-	Entry := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-	AssertContains(Entry, "`nBundle_Init(_DriverIsDetachedWorker)`n",
+	; Read through the production census, which holds the entry point, so a
+	; move of this test or of the entry file cannot break the check.
+	AssertContains(_DriverSourceConcat(), "`nBundle_Init(_DriverIsDetachedWorker)`n",
 		"the entry point must start a detached worker's bundle read-only")
 }
 Test("bundle: a detached worker never re-extracts under its driver (bundle-worker-read-only)",
