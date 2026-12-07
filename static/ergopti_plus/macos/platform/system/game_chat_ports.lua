@@ -47,10 +47,8 @@ end
 
 --- The front window's frame in points, nil when none can be read.
 local function front_window_frame()
-	local ok, window = pcall(hs.window.frontmostWindow)
-	if not ok or window == nil then return nil end
-	local read, frame = pcall(function() return window:frame() end)
-	if not read or type(frame) ~= "table" or not (frame.w and frame.w > 0 and frame.h and frame.h > 0) then return nil end
+	local frame = require("adapters.game_chat_native").front_window_frame()
+	if frame == nil or not (frame.w and frame.w > 0 and frame.h and frame.h > 0) then return nil end
 	return { x = frame.x, y = frame.y, width = frame.w, height = frame.h }
 end
 
@@ -69,7 +67,7 @@ function M.vision_ports()
 		match = function(image, templates, match_options, callback) service().match(image, templates, match_options, callback) end,
 		-- References live in the configuration folder's game_chat/, beside config.toml.
 		reference_path = function(image)
-			return (ConfigPaths.get_config_dir():gsub("/+$", "")) .. "/game_chat/" .. image
+			return (ConfigPaths.get_config_dir():gsub("/+$", "")) .. "/" .. require("layouts.engine.emulation.game_chat_vision").FOLDER .. "/" .. image
 		end,
 		after = function(ms, fn)
 			local handle, committed = TimerScheduler.after(ms / 1000, fn)
@@ -92,7 +90,7 @@ function M.vision_ports()
 	}
 end
 
---- The collaborators of a chat reference capture (modules/keymap/game_chat_capture.lua).
+--- The collaborators of a chat reference capture (hotstrings/engine/expander/game_chat_capture.lua).
 --- @param save function (ref) -> boolean: writes the reference through the menu's preferences.
 --- @return table ports
 function M.capture_ports(save)
@@ -106,10 +104,8 @@ function M.capture_ports(save)
 			return front and front.bundle_id or nil
 		end,
 		front_window = function()
-			local ok, window = pcall(hs.window.frontmostWindow)
-			if not ok or window == nil then return nil end
-			local read, id = pcall(function() return window:id() end)
-			return read and type(id) == "number" and { id = id } or nil
+			local id = require("adapters.game_chat_native").front_window_id()
+			return id ~= nil and { id = id } or nil
 		end,
 		-- The shared notice, as every other menu message.
 		hint = function()

@@ -13,7 +13,7 @@
 --- maintainer decision of 2026-11-26, else through the emulation); Enter,
 --- Escape, a focus change or AltGr+the resync key give game mode back. A game
 --- with a reference of its chat box (layout.game_chat_vision) is also looked
---- at (modules/keymap/game_chat_look.lua): the screen corrects a chat state the
+--- at (hotstrings/engine/expander/game_chat_look.lua): the screen corrects a chat state the
 --- keys lost.
 ---
 --- FEATURES & RATIONALE:
@@ -73,7 +73,7 @@ local _listed = false
 ---   none, set_game = fn(boolean) the tap-hold owner told whether a game has the focus,
 ---   registry = fn() -> decoded physical_keys.json, held_modifiers = fn() -> the keyboard
 ---   hook's held modifiers, indicator = { show = fn(), hide = fn() } the chat-mode indicator,
----   look = a modules/keymap/game_chat_look.lua loop (its visible port calls M.on_vision) }
+---   look = a hotstrings/engine/expander/game_chat_look.lua loop (its visible port calls M.on_vision) }
 function M.init(deps)
 	if _deps ~= nil then error("game_keys_focus: already initialized", 2) end
 	if type(deps) ~= "table" then error("game_keys_focus.init needs its collaborators", 2) end
@@ -518,7 +518,7 @@ function M.production_deps(ports)
 		-- A desktop notification, the one transient surface the daemon owns
 		-- outside the hotstring preview: it expires by itself, so leaving chat
 		-- mode has nothing to take down.
-		look = require("modules.keymap.game_chat_look").new(M.look_ports()),
+		look = require("hotstrings.engine.expander.game_chat_look").new(M.look_ports()),
 		indicator = {
 			show = function()
 				if notify == nil then return end
@@ -531,12 +531,12 @@ function M.production_deps(ports)
 	}
 end
 
---- The daemon's ports of the chat looks (modules/keymap/game_chat_look.lua):
+--- The daemon's ports of the chat looks (hotstrings/engine/expander/game_chat_look.lua):
 --- the shared vision policy's settings and limits, the X focus and the screen
 --- vision service's window capture, the reference PNG decoded once per content.
 --- @return table ports
 function M.look_ports()
-	local Look = require("modules.keymap.game_chat_look")
+	local Look = require("hotstrings.engine.expander.game_chat_look")
 	local Vision = require("layouts.engine.emulation.game_chat_vision")
 	local Timers = require("core.events.timer_scheduler")
 	local decoded, defaults = {}, nil

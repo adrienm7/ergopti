@@ -1,4 +1,4 @@
---- modules/keymap/game_chat_capture.lua
+--- hotstrings/engine/expander/game_chat_capture.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Capture (macOS)
@@ -80,7 +80,7 @@ function M.run(ports, app, done)
 						{ x = 0, y = 0, width = image.width, height = image.height }, image_name)
 					if ref == nil then return finish(false, outside) end
 					local target = ports.reference_path(image_name)
-					if not ports.ensure_dir(target:match("^(.*)/[^/]+$") .. "/") or not ports.copy(path, target) then
+					if not ports.ensure_dir(require("core.fs.engine.native_path").directory_prefix(target)) or not ports.copy(path, target) then
 						return finish(false, "capture_refused")
 					end
 					if not ports.save(ref) then return finish(false, "not_saved") end

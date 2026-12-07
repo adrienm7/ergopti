@@ -1,4 +1,4 @@
-﻿; tests/unit/modules/keymap/test_game_chat_vision_loop.ahk
+﻿; tests/unit/hotstrings/engine/expander/test_game_chat_vision_loop.ahk
 
 ; ==============================================================================
 ; MODULE: Game Chat Vision Loop Tests (Windows)

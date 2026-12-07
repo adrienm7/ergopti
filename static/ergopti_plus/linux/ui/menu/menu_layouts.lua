@@ -79,7 +79,7 @@ local function vision_port(app, vision_settings, changed)
 		has_ref = Vision.ref_for(vision_settings, "linux", app) ~= nil,
 		refused_key = refused and Vision.reason_key(refused) or nil,
 		can_capture = true,
-		capture = function() require("modules.keymap.game_chat_capture").run(app, vision_changed) end,
+		capture = function() require("hotstrings.engine.expander.game_chat_capture").run(app, vision_changed) end,
 		remove = function()
 			vision_changed(require("infra.layout_emulation_preferences").set_game_chat_vision(app, nil))
 		end,

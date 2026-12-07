@@ -1,9 +1,9 @@
---- tests/unit/modules/keymap/test_game_chat_look.lua
+--- tests/unit/hotstrings/engine/expander/test_game_chat_look.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Look (Linux)
 --- DESCRIPTION:
---- Phase 2 of game mode and chat mode: modules/keymap/game_chat_look.lua run
+--- The chat detection of game mode and chat mode: hotstrings/engine/expander/game_chat_look.lua run
 --- with fake captures and matches and a manual clock. The screen changes the
 --- mode only after its confirmations and outside the grace that follows a key,
 --- a refusal stops the looks and is kept for the menu, a slow look doubles the
@@ -24,8 +24,8 @@ local FRAME = { x = 100, y = 50, width = 1600, height = 1000 }
 --- answers the test scripts.
 local function build(opts)
 	opts = opts or {}
-	package.loaded["modules.keymap.game_chat_look"] = nil
-	local Look = require("modules.keymap.game_chat_look")
+	package.loaded["hotstrings.engine.expander.game_chat_look"] = nil
+	local Look = require("hotstrings.engine.expander.game_chat_look")
 	local world = { now = 0, timers = {}, state = opts.state or "game", seen = {}, captures = {}, visible = {},
 		cost = opts.cost or 10, window_reason = opts.window_reason, capture_reason = opts.capture_reason }
 	local look = Look.new({
@@ -150,7 +150,7 @@ helpers.describe("game chat looks (Linux)", function()
 	end)
 
 	helpers.it("captures a chat reference only inside the game window (game-chat-look-menu)", function()
-		local Capture = require("modules.keymap.game_chat_capture")
+		local Capture = require("hotstrings.engine.expander.game_chat_capture")
 		local written, errors, stored = {}, {}, {}
 		local function ports(found)
 			return {

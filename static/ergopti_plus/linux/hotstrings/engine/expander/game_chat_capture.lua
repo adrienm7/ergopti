@@ -1,4 +1,4 @@
---- modules/keymap/game_chat_capture.lua
+--- hotstrings/engine/expander/game_chat_capture.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Capture (Linux)
@@ -10,7 +10,7 @@
 --- reference (fractions of the window, _shared/layouts/engine/emulation/
 --- game_chat_vision.lua ref_of_selection) and the PNG is kept in the
 --- configuration folder's game_chat/. The menu (ui/menu/menu_layouts.lua) only
---- calls run; the twin of macos/modules/keymap/game_chat_capture.lua.
+--- calls run; the twin of macos/hotstrings/engine/expander/game_chat_capture.lua.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Never outside the game: a drawing not found inside the game window is
@@ -76,7 +76,7 @@ function M.ports()
 		end,
 		store = function(path, name)
 			local ShellRunner = require("core.process.adapters.shell_runner")
-			local folder = require("settings.engine.paths").config(require("modules.keymap.game_chat_look").FOLDER)
+			local folder = require("settings.engine.paths").config(require("hotstrings.engine.expander.game_chat_look").FOLDER)
 			if ShellRunner.run("mkdir -p -m 700 " .. ShellRunner.quote(folder)) ~= true then return false end
 			local bytes = require("core.fs.adapters.file_system").read(path)
 			return type(bytes) == "string" and require("core.fs.adapters.file_system").write(folder .. "/" .. name, bytes)

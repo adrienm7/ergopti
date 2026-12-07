@@ -89,3 +89,28 @@ GameChatPorts_SaveReference(Source, Target) {
 	FileCopy(Source, Target, true)
 	return true
 }
+
+/**
+ * Runs Fn once after a delay (the chat detection's next look).
+ * @param {Integer} DelayMs At least one millisecond.
+ * @param {Func} Fn
+ */
+GameChatPorts_Arm(DelayMs, Fn) {
+	SetTimer(Fn, -Max(1, DelayMs))
+}
+
+/**
+ * Cancels a look GameChatPorts_Arm scheduled.
+ * @param {Func} Fn
+ */
+GameChatPorts_Disarm(Fn) {
+	SetTimer(Fn, 0)
+}
+
+/**
+ * Brings a game window to the front for its chat reference capture.
+ * @param {Integer} Hwnd
+ */
+GameChatPorts_Activate(Hwnd) {
+	WinActivate("ahk_id " . Hwnd)
+}

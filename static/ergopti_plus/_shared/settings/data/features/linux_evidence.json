@@ -564,9 +564,9 @@
 				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat_mode.lua",
 				"static/ergopti_plus/_shared/layouts/engine/emulation/game_chat_vision.lua",
 				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat_vision.lua",
-				"static/ergopti_plus/linux/modules/keymap/game_chat_look.lua",
-				"static/ergopti_plus/linux/modules/keymap/game_chat_capture.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_chat_look.lua"
+				"static/ergopti_plus/linux/hotstrings/engine/expander/game_chat_look.lua",
+				"static/ergopti_plus/linux/hotstrings/engine/expander/game_chat_capture.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat_look.lua"
 			],
 			"members": [
 				"layout.emulated_layout",

@@ -4893,7 +4893,7 @@ family = "setting"
 type = "string"
 description_key = "menu.layout.game_chat_resync_key"
 
-# Phase 2 of game mode and chat mode (maintainer idea of 2026-12-07): seeing the
+# The chat detection of game mode and chat mode (maintainer idea of 2026-12-07): seeing the
 # game's open chat box corrects a chat state the keys lost (the chat closed by
 # the game itself, opened with the mouse). game_chat_vision maps a game's
 # identity to its reference: image (a PNG file name in the configuration

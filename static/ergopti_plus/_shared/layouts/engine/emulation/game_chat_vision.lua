@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Game Chat Vision (Shared)
 --- DESCRIPTION:
---- Phase 2 of game mode and chat mode (maintainer idea of 2026-12-07): seeing
+--- The chat detection of game mode and chat mode (maintainer idea of 2026-12-07): seeing
 --- a game's open chat box corrects a chat state the keys lost, the chat closed
 --- by the game itself or opened with the mouse. The chat key stays the instant
 --- trigger (a look comes too late for the first keystrokes); a look only
@@ -42,6 +42,11 @@ local LEAF = ConfigKeys.LEAF
 -- The detectors a reference may name; the template match is the only one built.
 M.DETECTOR_TEMPLATE = "template"
 M.DETECTORS = { [M.DETECTOR_TEMPLATE] = true }
+
+-- The folder of the chat references under the configuration folder, and the
+-- template id a match request names the reference by, on every driver.
+M.FOLDER = "game_chat"
+M.TEMPLATE_ID = "chat"
 
 -- The refusals this module adds to the screen vision service's own reasons.
 M.REASON_REGION_TOO_LARGE = "region_too_large"

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Game Chat Capture (macOS)
 --- DESCRIPTION:
---- Drives modules/keymap/game_chat_capture.lua through fake ports: the drawing
+--- Drives hotstrings/engine/expander/game_chat_capture.lua through fake ports: the drawing
 --- found in the game window becomes the game's reference (fractions of the
 --- window), a drawing found nowhere is refused as outside it, Escape cancels
 --- quietly, a game no longer in front refuses, the temporary drawing is always
@@ -13,7 +13,7 @@
 
 local helpers = require("tests.helpers")
 
-local Capture = require("modules.keymap.game_chat_capture")
+local Capture = require("hotstrings.engine.expander.game_chat_capture")
 
 --- Fake ports: a game window 1000 x 800 captured whole; the drawing found at hit.
 --- @param opts table { front, hit, select_path, select_reason, refused }

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Game Chat Vision Loop (Windows)
 ; DESCRIPTION:
-; Phase 2 of game mode and chat mode: while a listed game with a chat
+; The chat detection of game mode and chat mode: while a listed game with a chat
 ; reference (layout.game_chat_vision) is in front, look at the drawn region of
 ; its window every layout.game_chat_vision_interval_ms (paced by the shared
 ; tracker) and let what is on screen correct
@@ -71,8 +71,8 @@ GameChatVisionLoop_Init(Ports := 0) {
 		"match", (Image, Templates, Options, Callback) => ScreenVisionMatch(Image, Templates, Options, Callback),
 		"frame", GameChatPorts_WindowFrame,
 		"now", () => A_TickCount,
-		"arm", (DelayMs, Fn) => SetTimer(Fn, -Max(1, DelayMs)),
-		"disarm", (Fn) => SetTimer(Fn, 0),
+		"arm", GameChatPorts_Arm,
+		"disarm", GameChatPorts_Disarm,
 		"suspended", () => A_IsSuspended ? true : false,
 		"start", () => AutoClickVision(),
 		"folder", _GCVL_Folder,
@@ -338,7 +338,7 @@ GameChatVisionLoop_BeginCapture(App, Hwnd, WriteFn, Activate := 0) {
 		"deadline", _GCVL["ports"]["now"].Call() + TimingsGet("screen_vision", "region_select_timeout_ms"))
 	_GCVL["ports"]["notify"].Call("menu.layout.game_chat_vision_hint")
 	if !HasMethod(Activate, "Call")
-		Activate := (H) => WinActivate("ahk_id " . H)
+		Activate := GameChatPorts_Activate
 	try Activate.Call(Hwnd)
 	return true
 }

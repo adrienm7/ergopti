@@ -1024,7 +1024,7 @@ function M.build(ctx)
 			local KeyNames = require("platform.input.keycodes.key_names")
 			-- « Détecter son chat à l'écran… »: the game's chat reference, captured,
 			-- saved and read by game chat mode at once.
-			local GameChatCapture = require("modules.keymap.game_chat_capture")
+			local GameChatCapture = require("hotstrings.engine.expander.game_chat_capture")
 			local vision = Preferences.game_chat_vision(state)
 			local function vision_saved(committed)
 				if committed then

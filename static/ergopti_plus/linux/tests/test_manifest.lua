@@ -776,7 +776,7 @@ return {
 	"tests.unit.hotstrings.engine.expander.test_game_chat",
 	"tests.unit.hotstrings.engine.expander.test_game_chat_vision",
 	"tests.unit.hotstrings.engine.expander.test_game_chat_mode",
-	"tests.unit.modules.keymap.test_game_chat_look",
+	"tests.unit.hotstrings.engine.expander.test_game_chat_look",
 	"tests.unit.hotstrings.engine.catalogue.test_disabled_apps",
 	"tests.unit.hotstrings.engine.expander.test_source_emulation",
 	"tests.unit.modules.keymap.test_layout_emulation",

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Game Chat Vision Tests (Windows)
 ; DESCRIPTION:
-; Phase 2 of game mode and chat mode. Replays the shared vectors macOS and
+; The chat detection of game mode and chat mode. Replays the shared vectors macOS and
 ; Linux replay (_shared/tests/corpus/layouts/game_chat_vision_vectors.json)
 ; against the twin of game_chat_vision.lua: the references, the region looked
 ; at, the refusals and the pace of the looks.

@@ -1,9 +1,9 @@
---- modules/keymap/game_chat_look.lua
+--- hotstrings/engine/expander/game_chat_look.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Look (Linux)
 --- DESCRIPTION:
---- Phase 2 of game mode and chat mode: while a listed game with a reference
+--- The chat detection of game mode and chat mode: while a listed game with a reference
 --- (layout.game_chat_vision) has the focus, looks every
 --- layout.game_chat_vision_interval_ms (paced by the shared tracker) at the region of its window
 --- where its chat box opens and tells the owner (modules/keymap/game_keys_focus.lua)
@@ -35,11 +35,11 @@ local M = {}
 local LOG = "keymap.game_chat_look"
 
 -- The folder of the references under the configuration folder (the manifest's
--- layout.game_chat_vision comment names it).
-M.FOLDER = "game_chat"
+-- layout.game_chat_vision comment names it), from the shared vision rules.
+M.FOLDER = require("layouts.engine.emulation.game_chat_vision").FOLDER
 
 -- The template id of the reference in a match request.
-local TEMPLATE_ID = "chat"
+local TEMPLATE_ID = require("layouts.engine.emulation.game_chat_vision").TEMPLATE_ID
 
 local REQUIRED_PORTS = { "settings", "limits", "state", "now_ms", "after", "window", "frame", "capture",
 	"template", "match", "threshold", "visible" }
