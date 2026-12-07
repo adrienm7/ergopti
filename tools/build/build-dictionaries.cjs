@@ -49,6 +49,10 @@ const CONSTANTS = path.join(DATA, 'constants.toml');
 const NEIGHBOURS = path.join(DATA, 'keyboard_neighbours.txt');
 const LAYOUT = path.join(ROOT, 'static', 'layouts', 'sources', 'ergopti.toml');
 const PHYSICAL_KEYS = path.join(SHARED, 'layouts', 'data', 'keycodes', 'physical_keys.json');
+// The strings ErgoptiPlus.exe must not carry (tools/test/test-windows-exe-av-surface.cjs):
+// the Windows bundle embeds the dictionaries, so a word matching one of them
+// (French « keylogger ») is left out rather than flagged by an antivirus.
+const AV_SURFACE = path.join(ROOT, 'tools', 'ci', 'windows-exe-av-surface.json');
 
 const FORMAT_VERSION = 1;
 // Two keys are neighbours when their centres are at most this far apart, in
@@ -376,6 +380,9 @@ function main(argv) {
 	const outputs = [];
 
 	outputs.push([NEIGHBOURS, renderNeighbours(charset)]);
+	const forbidden = Object.values(
+		JSON.parse(fs.readFileSync(AV_SURFACE, 'utf8')).bundle.forbidden
+	).map((pattern) => new RegExp(pattern, 'i'));
 
 	for (const source of sources.dictionaries) {
 		const target = path.join(ROOT, source.path);
@@ -407,6 +414,8 @@ function main(argv) {
 			continue;
 		}
 		if (words) {
+			for (const word of [...words.keys()])
+				if (forbidden.some((re) => re.test(word))) words.delete(word);
 			const text = renderDictionary(source.language, words, source, charset, constants);
 			outputs.push([target, text]);
 			source.output = {

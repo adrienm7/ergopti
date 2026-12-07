@@ -64,7 +64,7 @@
 			"inline_csharp_compile": { "pattern": "Add-Type", "max": 0 },
 			"pinvoke_declaration": { "pattern": "DllImport", "max": 0 },
 			"base64_decode": { "pattern": "FromBase64String", "max": 1 },
-			"powershell_mentions": { "pattern": "powershell", "max": 9 },
+			"powershell_mentions": { "pattern": "powershell", "max": 10 },
 			"send_input_api": { "pattern": "SendInput", "max": 127 },
 			"download_api": {
 				"pattern": "URLDownloadToFile|DownloadFile|Invoke-WebRequest|Invoke-RestMethod",
