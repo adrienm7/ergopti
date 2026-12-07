@@ -391,11 +391,12 @@ function labelProblems(rows) {
 // ─── 3. Time limits and interruptions (WCAG 2.2.1, 2.2.3, 2.2.4) ──────────────
 
 /**
- * Init script, run before the page's own scripts: watches the notices,
- * alerts, dialogs and live regions, and records each one a timer of at least
- * minTimedMs hides, removes or empties while it was shown. The page's
- * setTimeout and setInterval are wrapped so that what their callback changed
- * is read before the next task: the change is pinned on that timer.
+ * Init script, run before the page's own scripts: records each notice,
+ * alert, dialog or live region that a timer of at least minTimedMs hides,
+ * removes or empties. The page's setTimeout and setInterval are wrapped: the
+ * notices shown when such a callback starts are read again when it returns,
+ * so the change is pinned on that timer. Nothing runs between timers (no
+ * mutation observer): a page that redraws often is not slowed down.
  * @param {{selector: string, minTimedMs: number}} options
  */
 function observeDismissals(options) {
@@ -413,29 +414,10 @@ function observeDismissals(options) {
 		' « ' +
 		(element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) +
 		' »';
-	const shown = new Map();
-	const scan = (timer) => {
-		if (!document.body) return;
-		for (const [element, text] of shown)
-			if (!shownNow(element)) {
-				shown.delete(element);
-				if (timer) record.dismissed.push({ notice: text, delayMs: timer.delay, kind: timer.kind });
-			}
-		for (const element of document.body.querySelectorAll(options.selector))
-			if (!shown.has(element) && shownNow(element)) shown.set(element, describe(element));
-	};
-	const observer = new MutationObserver(() => scan(null));
-	const start = () => {
-		observer.observe(document.documentElement, {
-			subtree: true,
-			childList: true,
-			attributes: true,
-			characterData: true
-		});
-		scan(null);
-	};
-	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-	else start();
+	const shownNotices = () =>
+		document.body
+			? Array.from(document.body.querySelectorAll(options.selector)).filter(shownNow)
+			: [];
 	const wrap = (kind) => {
 		const original = window[kind];
 		window[kind] = function (callback, delay, ...rest) {
@@ -444,13 +426,13 @@ function observeDismissals(options) {
 			return original.call(
 				window,
 				function (...args) {
-					scan(null);
-					observer.takeRecords();
+					const before = shownNotices().map((element) => [element, describe(element)]);
 					try {
 						return callback.apply(this, args);
 					} finally {
-						observer.takeRecords();
-						scan({ delay: Number(delay), kind });
+						for (const [element, text] of before)
+							if (!shownNow(element))
+								record.dismissed.push({ notice: text, delayMs: Number(delay), kind });
 					}
 				},
 				delay,
