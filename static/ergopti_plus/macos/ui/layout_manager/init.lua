@@ -89,16 +89,8 @@ local _extension_reloader = nil
 --- @param strings_file string|nil The page's strings.json under _shared (the manager's by default).
 --- @return table key -> text
 local function page_strings(strings_file)
-	local path = Paths.shared(strings_file or MANAGER_SPEC.strings_file)
-	local raw = type(path) == "string" and FileSystem.read(path) or nil
-	local ok, doc = pcall(Json.decode, raw or "")
-	local strings = {}
-	if not ok or type(doc) ~= "table" or type(doc.keys) ~= "table" then
-		Logger.error(LOG, "The layout window strings list %s is unreadable.", tostring(path))
-		return strings
-	end
-	for _, key in ipairs(doc.keys) do strings[key] = i18n.get(key) end
-	return strings
+	return ManagerBridge.page_strings(Paths.shared(strings_file or MANAGER_SPEC.strings_file),
+		FileSystem.read, function(key) return i18n.get(key) end, Logger, LOG)
 end
 
 --- Opens a native panel for the layout editor and reads the chosen file
