@@ -1425,14 +1425,10 @@ reason_key = "platform_reason.debug_surface_is_each_drivers_own"
 # folder. MTPLX and MLX run only on Apple silicon, so Windows and Linux grey it.
 [[menu.debug_tests_menu]]
 type = "---"
-platforms = ["hs"]
-unavailable = "hide"
 
 [[menu.debug_tests_menu]]
 type = "section_header"
 i18n = "menu.debug.header_tests_ai"
-platforms = ["hs"]
-unavailable = "hide"
 
 [[menu.debug_tests_menu]]
 type = "command"

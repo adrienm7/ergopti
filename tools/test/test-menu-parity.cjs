@@ -1602,7 +1602,7 @@ function identityOf(row) {
  * @param {string} platform "ahk", "hs" or "linux".
  * @returns {object[]}
  */
-function project(menuKey, platform, visiting = new Set(), rowId) {
+function project(menuKey, platform, visiting = new Set(), rowId, keep = visibleOn) {
 	if (visiting.has(menuKey)) throw new Error(`cyclic menu include: ${menuKey}`);
 	if (!Array.isArray(manifest[menuKey])) throw new Error(`missing menu include: ${menuKey}`);
 	let declaration = manifest[menuKey];
@@ -1615,8 +1615,9 @@ function project(menuKey, platform, visiting = new Set(), rowId) {
 	visiting.add(menuKey);
 	const rows = [];
 	for (const row of declaration) {
-		if (!visibleOn(row, platform)) continue;
-		if (row.type === 'include') rows.push(...project(row.section, platform, visiting, row.row_id));
+		if (!keep(row, platform)) continue;
+		if (row.type === 'include')
+			rows.push(...project(row.section, platform, visiting, row.row_id, keep));
 		else rows.push(row);
 	}
 	visiting.delete(menuKey);
@@ -5559,10 +5560,22 @@ for (const menuKey of MENU_KEYS) {
 // rows beneath it. When its content is restricted and the header is not, the
 // header survives alone and reads to the user as a section the driver failed to
 // fill. Cheaper to check than to explain in a bug report.
+// A row restricted with `unavailable = "grey"` is still drawn there, disabled
+// with its reason, so it fills the section: the AI benchmark row of the Tests
+// submenu sits greyed under its header on Windows and Linux.
+function drawnOn(row, platform) {
+	return visibleOn(row, platform) || row.unavailable === 'grey';
+}
+if (
+	!drawnOn({ platforms: ['hs'], unavailable: 'grey' }, 'ahk') ||
+	drawnOn({ platforms: ['hs'], unavailable: 'hide' }, 'ahk') ||
+	drawnOn({ platforms: ['hs'] }, 'ahk')
+)
+	errors.push('self-test: only a greyed restricted row is drawn where it is not declared');
 for (const menuKey of MENU_KEYS) {
 	const visibility = reachableOn[menuKey] || PLATFORMS;
 	for (const platform of visibility) {
-		const rows = project(menuKey, platform);
+		const rows = project(menuKey, platform, new Set(), undefined, drawnOn);
 		// Native providers compose these validated inert fragments into their actual lists.
 		// A standalone heading in such a fragment is not an empty clicked submenu.
 		if (isComposedFragment(rows, reachedByKinds[menuKey]?.[platform] || new Set())) continue;

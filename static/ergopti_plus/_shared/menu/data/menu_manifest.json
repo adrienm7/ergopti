@@ -1606,19 +1606,11 @@
 			"reason_key": "platform_reason.debug_surface_is_each_drivers_own"
 		},
 		{
-			"type": "---",
-			"platforms": [
-				"hs"
-			],
-			"unavailable": "hide"
+			"type": "---"
 		},
 		{
 			"type": "section_header",
-			"i18n": "menu.debug.header_tests_ai",
-			"platforms": [
-				"hs"
-			],
-			"unavailable": "hide"
+			"i18n": "menu.debug.header_tests_ai"
 		},
 		{
 			"type": "command",
