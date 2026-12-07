@@ -124,6 +124,11 @@ jobs:
         run: npx --no-install playwright install chromium
 
       - name: Build the site
+        # The stable site's identity: the build refuses a CI build without one.
+        env:
+          ERGOPTI_SITE_TARGET: main
+          BASE_PATH: ''
+          ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
         shell: pwsh
         run: npm run build
 
@@ -172,6 +177,11 @@ jobs:
         run: npx --no-install playwright install chromium
 
       - name: Build the site
+        # The stable site's identity: the build refuses a CI build without one.
+        env:
+          ERGOPTI_SITE_TARGET: main
+          BASE_PATH: ''
+          ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
         run: npm run build
 
       - name: Walk with VoiceOver
@@ -230,6 +240,11 @@ jobs:
           npx --no-install playwright install firefox
 
       - name: Build the site
+        # The stable site's identity: the build refuses a CI build without one.
+        env:
+          ERGOPTI_SITE_TARGET: main
+          BASE_PATH: ''
+          ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
         run: npm run build
 
       - name: Walk with Orca
