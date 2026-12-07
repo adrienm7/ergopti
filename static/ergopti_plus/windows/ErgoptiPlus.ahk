@@ -491,6 +491,7 @@ if UIASW_IsWorkerInvocation()
 #Include hotstrings/engine/matcher/buffer_effects.ahk
 #Include hotstrings/engine/matcher/live_toggle.ahk
 #Include hotstrings/engine/matcher/count_policy.ahk
+#Include hotstrings/engine/matcher/collisions.ahk
 ; The programmable-hotstring owner's state must exist before the first tray
 ; render counts its rules and before a startup failure runs the shutdown
 ; preflight that invalidates it. Its globals initialise at this include

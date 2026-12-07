@@ -906,6 +906,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-catalogue-regressions.cjs"],
 			"repro": "npm run test:hotstring-catalogue-regressions"
+		},
+		{
+			"id": "hotstring-catalogue-collisions",
+			"ordinal": 762,
+			"name": "no two shipped hotstring sections claim one trigger with different outputs unless the collision allowlist says why, and the drivers' collision report vectors hold",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-catalogue-collisions.cjs"],
+			"repro": "npm run test:hotstring-catalogue-collisions"
 		}
 	]
 }

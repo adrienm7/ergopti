@@ -286,6 +286,16 @@ port (`shortcut_typing.js`), pinned by `collision_priority_vectors.json` and the
   `noop_final`) and every caller stops on `Expander.is_mask_reason`; the shared
   `best_match_at` returns the mask with `is_noop`. A word-start mask at an unknown
   buffer start cannot match, so a lower mid-word rule fires there on every OS.
+- Collision report (2026-12-07): every load logs one info line naming the
+  overrides (one folded trigger and completion kind, different outputs, two
+  sections) and the masks, winner and reason first, through
+  `_shared/hotstrings/engine/matcher/collisions.lua` (Linux after the catalogue
+  load, macOS after the boot's final sort) and its Windows port
+  `matcher/collisions.ahk` (a one-shot timer after registration or the last
+  deferred slice); private entries never reach it. All three and the CI gate
+  `test-hotstring-catalogue-collisions.cjs` replay
+  `collision_report_vectors.json`. A shipped override fails CI unless
+  `catalogue/collision_allowlist.json` lists it with its reason.
 - Known residual difference: Windows treats an identity end-character rule
   completed by a CONSUMED delimiter as an edit (it eats the delimiter,
   `_HSE_IsLiteralNoOp`); the Lua engines treat it as a mask and leave the

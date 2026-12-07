@@ -82,6 +82,11 @@ RegisterAllHotstrings(DeferHeavy := false, ColdBoot := false) {
 	_HS_RegisterPersonal()
 	HotstringExtensions_Register(Features, _HotstringExtensionPacks, IsCategoryGated("Hotstrings"))
 	UserHotstringsInit()
+	; One line per load names the triggers the sections resolve against each
+	; other (matcher/collisions.ahk), off the boot path; a deferred job logs it
+	; once its last slice is in.
+	if !HSE_DeferredRegistrationPending()
+		TimerArmOneShotMs(HSE_LogCollisions, 1)
 	if ColdBoot
 		return Map("committed", true, "complete", CommonRefusal == "",
 			"unavailable", CommonRefusal == "" ? [] : ["autocorrection"])

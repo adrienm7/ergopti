@@ -1014,6 +1014,7 @@ M.enable_group          = preview_fenced_registry_mutation(Registry.enable_group
 M.sort_mappings         = preview_fenced_registry_mutation(Registry.sort_mappings)
 M.defer_sort            = Registry.defer_sort
 M.flush_sort            = Registry.flush_sort
+M.collision_report      = Registry.collision_report
 
 M.is_repeat_feature_enabled  = Registry.is_repeat_feature_enabled
 M.set_repeat_feature_enabled = preview_fenced_registry_mutation(Registry.set_repeat_feature_enabled)

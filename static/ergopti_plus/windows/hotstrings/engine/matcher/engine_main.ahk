@@ -812,6 +812,8 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 		HSE_SeqRelease(Job.Reservation)
 		LoggerSuccess("Hotstrings", "{1}: {2} row(s) registered in {3} slice(s), {4} ms of work over {5} ms.",
 			Job.Name, Job.RowCount, Job.Slices, Round(Job.BusyMs), Job.Started ? TickElapsed(Job.Started) : 0)
+		; The registry is complete: one line names its collisions (matcher/collisions.ahk).
+		TimerArmOneShotMs(HSE_LogCollisions, 1)
 		return true
 }
 

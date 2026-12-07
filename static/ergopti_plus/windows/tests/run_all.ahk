@@ -227,6 +227,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../hotstrings/engine/matcher/buffer_effects.ahk
 #Include ../hotstrings/engine/matcher/live_toggle.ahk
 #Include ../hotstrings/engine/matcher/count_policy.ahk
+#Include ../hotstrings/engine/matcher/collisions.ahk
 #Include ../hotstrings/engine/matcher/prefix_watcher.ahk
 #Include ../core/lifecycle/engine/master_gates.ahk
 ; Generated terminator catalogue (shared single source) — exercised by
@@ -2175,6 +2176,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_cascade.ahk
 #Include unit/hotstrings/engine/engine/test_final_result.ahk
 #Include unit/hotstrings/engine/engine/test_collision_priority.ahk
+#Include unit/hotstrings/engine/engine/test_collision_report.ahk
 #Include unit/hotstrings/engine/catalogue/test_language_conflicts.ahk
 #Include unit/menu/builder/test_language_rows.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk

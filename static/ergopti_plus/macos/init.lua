@@ -2321,6 +2321,11 @@ local _sort_t0 = hs.timer.secondsSinceEpoch()
 keymap.flush_sort()
 Logger.info(LOG, string.format("Final mapping sort completed in %.1fms.",
 	(hs.timer.secondsSinceEpoch() - _sort_t0) * 1000))
+-- One line names the triggers the loaded sources resolve against each other.
+do
+	local collision_line = keymap.collision_report()
+	if collision_line then Logger.info(LOG, "%s", collision_line) end
+end
 Boot.mark("Final mapping sort + tail-index rebuild")
 Boot.stage("Keymap engine started")
 

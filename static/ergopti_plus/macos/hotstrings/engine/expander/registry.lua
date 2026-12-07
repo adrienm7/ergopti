@@ -37,6 +37,7 @@ for k, v in pairs(RI) do M[k] = v end
 
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local Collisions = require("hotstrings.engine.matcher.collisions")
 local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
 local LOG    = "keymap.registry"
 local _state = nil  -- Injected via M.init(); required before all public functions.
@@ -565,6 +566,32 @@ function M.has_trigger_suffix(str)
 	return suff
 end
 
+
+--- The collision report of the live registry: the triggers its enabled groups
+--- resolve against each other, the winner and why, as one log line
+--- (_shared/hotstrings/engine/matcher/collisions.lua). Private entries never
+--- reach it, since their trigger is a fragment of a secret.
+--- @return string|nil line Nil when nothing collides.
+function M.collision_report()
+	if not require_state("collision_report") then return nil end
+	local records = {}
+	for _, m in ipairs(_state.mappings) do
+		local group = m.group and _state.groups[m.group] or nil
+		local output = m.plain_repl or m.repl
+		if not m.is_private and (not group or group.enabled) and type(output) == "string" then
+			local label = tostring(m.group or "")
+			if m.section then label = label .. "." .. tostring(m.section) end
+			records[#records + 1] = {
+				trigger = m.trigger, output = output, auto = m.auto == true,
+				exact = m.match_mode == "exact", priority = m.priority or PRIORITY_COMMON,
+				label = label, personal = m.personal_source ~= nil,
+				-- Group order first, then registration: the sort's own tie-break.
+				order = (m.group_order or 0) * 1e9 + m.seq,
+			}
+		end
+	end
+	return Collisions.format(Collisions.detect(records))
+end
 
 --- Suspends automatic re-sorting. Every subsequent call to sort_mappings() becomes
 --- a no-op that only marks a sort as pending. Paired with flush_sort() at the end

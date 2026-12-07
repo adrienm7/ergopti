@@ -43,6 +43,7 @@ local RegularFile = require("core.fs.engine.regular_file_reader")
 local TomlReader = require("core.text.engine.toml.reader")
 local TomlCodec = require("core.text.engine.toml_codec")
 local Overrides = require("hotstrings.engine.overrides")
+local Collisions = require("hotstrings.engine.matcher.collisions")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Languages = require("hotstrings.engine.languages")
 local BulkScope = require("hotstrings.engine.bulk_scope")
@@ -1738,6 +1739,10 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		Logger.success(LOG, "Loaded %d mapping(s) (%d categories, %d parse errors).",
 			#filtered, _count_groups(filtered), _parse_errors)
 	end
+	-- One line per load names the triggers the loaded sources resolve against
+	-- each other, the winner and why (_shared/hotstrings/engine/matcher/collisions.lua).
+	local collisions = Collisions.format(Collisions.detect(Collisions.records_from_mappings(filtered)))
+	if collisions then Logger.info(LOG, "%s", collisions) end
 	local unavailable = {}
 	if common_unavailable then unavailable[#unavailable + 1] = "autocorrection" end
 	if incomplete_personal then unavailable[#unavailable + 1] = "personal-sources" end

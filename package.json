@@ -546,6 +546,7 @@
 		"test:hotstring-language-packs": "node ./tools/test/test-hotstring-language-packs.cjs",
 		"audit:hotstring-accent-gaps": "node ./tools/audit/hotstring-accent-gaps.cjs",
 		"test:hotstring-catalogue-regressions": "node ./tools/test/test-hotstring-catalogue-regressions.cjs",
+		"test:hotstring-catalogue-collisions": "node ./tools/test/test-hotstring-catalogue-collisions.cjs",
 		"test:hotstring-conflicts": "node ./tools/test/test-hotstring-conflicts.cjs",
 		"test:menu-titles-single-key": "node ./tools/test/test-menu-titles-single-key.cjs",
 		"test:menu-labels-single-source": "node ./tools/test/test-menu-labels-single-source.cjs",
