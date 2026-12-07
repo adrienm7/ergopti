@@ -257,6 +257,10 @@ local function fake_keymap(controls)
 		km.language_settings = settings
 		return true
 	end
+	function km.set_dictionary_settings(settings)
+		km.dictionary_settings = settings
+		return true
+	end
 	local SETTERS = { colored = "set_preview_colored_tooltips", glyphs = "set_preview_category_glyphs",
 		announce = "set_preview_announcements" }
 	for _, name in ipairs({ "star", "autocorrect", "colored", "glyphs", "announce", "ai" }) do
@@ -504,6 +508,22 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_true(reloaded(), "the revert loads the group again without the entry")
 		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" },
 			typed_languages_apps = { ["com.apple.Notes"] = { "de" } }, disabled_entries = { "autocorrection/acronyms_tech/xq" } })
+		helpers.assert_eq(f.files.config, config)
+	end)
+
+	helpers.it("resets the dictionary layer's four leaves and publishes them to the layer as one", function()
+		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\n'
+			.. 'dictionary = { autocorrect = true, completion = true, languages = ["en", "fr"], disabled_apps = ["com.apple.Notes"] }')
+		local f = fixture({ config = config })
+		f.state.dictionary_autocorrect, f.state.dictionary_completion = true, true
+		f.state.dictionary_languages, f.state.dictionary_disabled_apps = { "en", "fr" }, { "com.apple.Notes" }
+		helpers.assert_eq(f.owner.apply("recommended"), true)
+		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = false, completion = false,
+			languages = { "fr" }, disabled_apps = {} }, "the layer runs the recommended leaves")
+		helpers.assert_eq(f.state.dictionary_autocorrect, false)
+		helpers.assert_eq(f.owner.revert(), true)
+		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = true, completion = true,
+			languages = { "en", "fr" }, disabled_apps = { "com.apple.Notes" } }, "the revert publishes the user's leaves again")
 		helpers.assert_eq(f.files.config, config)
 	end)
 

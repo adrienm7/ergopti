@@ -84,6 +84,12 @@ local OWNERS = {
 	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES, language = true },
 	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES_APPS, language = true },
 	{ key = require("settings.engine.keys").LEAF.DISABLED_ENTRIES, language = true },
+	-- « Dictionnaire »: the layer reads its four leaves together
+	-- (dictionary/engine/dictionary_layer.lua), so apply_values publishes them as one.
+	{ key = "dictionary_autocorrect", dictionary = require("settings.engine.keys").LEAF.AUTOCORRECT },
+	{ key = "dictionary_completion", dictionary = require("settings.engine.keys").LEAF.COMPLETION },
+	{ key = "dictionary_languages", dictionary = "languages" },
+	{ key = "dictionary_disabled_apps", dictionary = require("settings.engine.keys").LEAF.DISABLED_APPS },
 }
 local OWNER = {}
 for _, owner in ipairs(OWNERS) do OWNER[owner.key] = owner end
@@ -151,6 +157,7 @@ function M.new(options)
 		"enable_group", "set_delay" }) do
 		assert(type(keymap[name]) == "function", "hotstrings scope keymap port missing: " .. name)
 	end
+	assert(type(keymap.set_dictionary_settings) == "function", "hotstrings scope keymap port missing: set_dictionary_settings")
 	for _, name in ipairs({ "get_terminator_defs", "is_terminator_enabled", "set_terminators_enabled" }) do
 		assert(type(keymap[name]) == "function", "hotstrings scope delimiter port missing: " .. name)
 	end
@@ -314,7 +321,7 @@ function M.new(options)
 		end
 		-- A disabled entry is skipped when its group loads, so a group whose
 		-- entries change state loads again once the new list is published.
-		local language_changed, reload = false, {}
+		local language_changed, dictionary_changed, reload = false, false, {}
 		local DISABLED = require("settings.engine.keys").LEAF.DISABLED_ENTRIES
 		if values[DISABLED] ~= nil then
 			local before, after, groups = {}, {}, {}
@@ -329,7 +336,15 @@ function M.new(options)
 			if values[owner.key] ~= nil then
 				state[owner.key] = clone(values[owner.key])
 				if owner.language then language_changed = true end
+				if owner.dictionary then dictionary_changed = true end
 			end
+		end
+		if dictionary_changed then
+			local dictionary = {}
+			for _, owner in ipairs(OWNERS) do
+				if owner.dictionary then dictionary[owner.dictionary] = state[owner.key] end
+			end
+			if keymap.set_dictionary_settings(dictionary) ~= true then return false end
 		end
 		if language_changed then
 			local LEAF = require("settings.engine.keys").LEAF
