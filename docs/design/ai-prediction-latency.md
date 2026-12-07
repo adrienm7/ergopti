@@ -94,10 +94,15 @@ Each candidate is a full prefill plus decode. Prefill is mostly cached after
 the first request, but each request repeats the template tail described
 above.
 
-The temperature ladder differs on every driver. This is a parity bug,
-independent of latency:
+Since 2026-12-07 every driver sends one temperature ladder, from one
+source of truth: `_shared/ai/engine/policy/temperature.lua` `candidate()`,
+from the user's own temperature, with the steps of
+`_shared/ai/data/inference.json`, pinned by
+`_shared/tests/corpus/llm/candidate_temperature_vectors.json`. The default
+0.1 gives 0.10 / 0.44 / 0.68 everywhere. Before, the drivers differed for the
+same settings:
 
-| Driver  | Temperatures                                                                                      |
+| Driver  | Temperatures before                                                                               |
 | ------- | ------------------------------------------------------------------------------------------------- |
 | Windows | 0.30 / 0.48 / 0.66 (the raised base, then the shared 0.18 step)                                   |
 | Linux   | 0.10 / 0.44 / 0.68 (the user's base)                                                              |
@@ -268,9 +273,8 @@ Each item says whether it is implemented.
    stops on disconnect (`wasted ms` and the next TTFT). Where it does not
    (`mlx_lm.server`), keep one request in flight and drop the stale
    continuation rather than queueing it.
-5. **Fix the three temperature ladders** to the shared
-   `policy/temperature.lua` rule. This is a parity issue; it makes cross-OS
-   comparisons honest.
+5. **Fix the three temperature ladders.** Implemented on 2026-12-07
+   (section 1, Candidates).
 6. **Partial words.** With word-boundary triggers this mostly disappears. A
    prediction fired after a pause inside a word would need token healing:
    back off the last partial token and constrain the first generated token

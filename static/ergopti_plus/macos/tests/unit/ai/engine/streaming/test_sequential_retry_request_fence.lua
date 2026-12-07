@@ -124,7 +124,7 @@ helpers.describe("sequential callbacks revalidate request ownership", function()
 
 				module.fetch_sequential(
 					"full", "tail", "fixture-model", 0.5, 8, 1, {},
-					function() end, function() end, request_id_provider, false, nil)
+					function() end, function() end, request_id_provider, false, nil, function() return 0.5 end)
 				helpers.assert_eq(dispatches, 1)
 				helpers.assert_type(failure_callbacks[1], "function")
 
@@ -140,7 +140,7 @@ helpers.describe("sequential callbacks revalidate request ownership", function()
 				request_id = 43
 				module.fetch_sequential(
 					"full", "tail", "fixture-model", 0.5, 8, 1, {},
-					function() end, function() end, request_id_provider, false, nil)
+					function() end, function() end, request_id_provider, false, nil, function() return 0.5 end)
 				helpers.assert_eq(dispatches, 2)
 				helpers.assert_type(failure_callbacks[2], "function")
 				failure_callbacks[2]()
@@ -167,7 +167,7 @@ helpers.describe("sequential callbacks revalidate request ownership", function()
 				end)
 				local function start()
 					module.fetch_sequential("full", "tail", "fixture-model", 0.5, 8, 1, {},
-						function() end, function() failures = failures + 1 end, function() return 7 end, false, nil)
+						function() end, function() failures = failures + 1 end, function() return 7 end, false, nil, function() return 0.5 end)
 				end
 				start()
 				callbacks[1]({ reason = "http_401", status = 401, message = "" })
@@ -200,7 +200,7 @@ helpers.describe("sequential callbacks revalidate request ownership", function()
 						pending[#pending + 1] = select(10, ...)
 					end)
 					module.fetch_sequential("full", "tail", "fixture-model", 0.5, 8, shape.predictions, {},
-						function() end, function() failures = failures + 1 end, function() return 9 end, false, nil)
+						function() end, function() failures = failures + 1 end, function() return 9 end, false, nil, function() return 0.5 end)
 					local answered = 0
 					while answered < #pending do
 						answered = answered + 1
@@ -238,7 +238,7 @@ helpers.describe("sequential callbacks revalidate request ownership", function()
 					local function request_id_provider() return request_id end
 					local function on_success() publications = publications + 1 end
 					module.fetch_sequential("full", "tail", "fixture-model", 0.5, 8, 1, {},
-						on_success, function() end, request_id_provider, streaming, nil)
+						on_success, function() end, request_id_provider, streaming, nil, function() return 0.5 end)
 					helpers.assert_eq(dispatches, 1)
 					helpers.assert_type(success_callbacks[1], "function")
 
@@ -249,7 +249,7 @@ helpers.describe("sequential callbacks revalidate request ownership", function()
 					helpers.assert_eq(dispatches, 1, "a stale result must not continue its chain")
 
 					module.fetch_sequential("full", "tail", "fixture-model", 0.5, 8, 1, {},
-						on_success, function() end, request_id_provider, streaming, nil)
+						on_success, function() end, request_id_provider, streaming, nil, function() return 0.5 end)
 					success_callbacks[2]({ { text = "current prediction" } })
 					helpers.assert_eq(publications, 2, "a current variant publishes progress and its final result")
 					helpers.assert_eq(dispatches, 2, "a successful current variant needs no retry")

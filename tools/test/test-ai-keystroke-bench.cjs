@@ -78,10 +78,11 @@ async function main() {
 		assert.ok(built.messages[0].content.includes('AT MOST 10 words'));
 		assert.deepStrictEqual(built.messages[1], { role: 'user', content: 'Bonjour Marc, je vous ' });
 		assert.deepStrictEqual(built.stop, app.inference.stop_sequences.line);
-		// 0.1 raised by 0.1 per extra prediction, then the 0.35-or-less step of 0.18
+		// The shared candidate ladder from the user's 0.1: the low-base step of 0.24
+		// from the 0.2 floor (candidate_temperature_vectors.json)
 		assert.deepStrictEqual(
 			built.temperatures.map((value) => Number(value.toFixed(2))),
-			[0.3, 0.48, 0.66]
+			[0.1, 0.44, 0.68]
 		);
 		const long = 'x'.repeat(app.defaults.llm_context_length + 50);
 		assert.strictEqual(request(long, 15, 1).context.length, app.defaults.llm_context_length);

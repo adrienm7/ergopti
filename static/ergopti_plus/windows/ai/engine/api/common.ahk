@@ -368,6 +368,23 @@ LLM_ApiCommon_GetDiversityTemp(base_temp, variant_index, step := "") {
 	return (tempVal > max_val) ? max_val : tempVal
 }
 
+/**
+ * The temperature of candidate ``index`` of a prediction request, the shared
+ * ladder of every driver (_shared/ai/engine/policy/temperature.lua candidate):
+ * from the user's temperature, warmer per candidate when auto_raise is on, the
+ * user's value for every candidate when off. Pinned by
+ * _shared/tests/corpus/llm/candidate_temperature_vectors.json.
+ * @param {number} base_temp - The user's temperature.
+ * @param {number} index - 1-based candidate index.
+ * @param {Integer} auto_raise - llm.generation.auto_raise_temp.
+ * @returns {number} The candidate's temperature.
+ */
+LLM_ApiCommon_CandidateTemp(base_temp, index, auto_raise) {
+	if !(auto_raise is Integer) || (auto_raise != 0 && auto_raise != 1)
+		throw ValueError("auto_raise must be a boolean")
+	return auto_raise ? LLM_ApiCommon_GetDiversityTemp(base_temp, index) : base_temp + 0.0
+}
+
 
 
 

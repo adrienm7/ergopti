@@ -35,7 +35,7 @@ The request is built from the shared sources the drivers read
 - the last 500 characters of context;
 - `max_tokens = max(15, 6 × words + 10)`;
 - the line stop sequences;
-- variant temperatures 0.30 / 0.48 / 0.66.
+- candidate temperatures 0.10 / 0.44 / 0.68, the shared ladder of every driver.
 
 `--api=completions` replays the macOS MLX line mode instead: the bare last
 240 code points sent to `/v1/completions`.

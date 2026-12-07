@@ -1195,8 +1195,7 @@ function M.predict(context, output_context, override, automatic)
 		-- builder's already-raised value heated them twice, and warming with
 		-- the switch off made the switch do nothing.
 		local sent_temperature = is_batch and params.temperature
-			or (auto_raise and Inference.variant_temperature(base_temperature, request_index))
-			or base_temperature
+			or Inference.candidate_temperature(base_temperature, request_index, auto_raise == true)
 		-- A rewrite's budget follows its sentence; the continuation override
 		-- would truncate it and erase text it could not retype.
 		local sent_tokens = require("ai.engine.request_plan.token_budget").for_call(

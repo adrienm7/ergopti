@@ -20,8 +20,10 @@
  *    prompt_builder_core.build_messages, _shared/tests/corpus/llm/prompt_messages_vectors.json):
  *    the template with an empty {context} is the system turn and the typed
  *    text is the user turn, last, so consecutive triggers share the prefix.
- * 4. The variant temperature mirrors _shared/ai/engine/policy/temperature.lua
- *    (variant/step); its two thresholds are that module's LOW_BASE/MEDIUM_BASE.
+ * 4. The candidate temperatures mirror _shared/ai/engine/policy/temperature.lua
+ *    candidate(): the variant ladder from the user's own temperature when
+ *    auto-raise is on (its two thresholds are that module's LOW_BASE and
+ *    MEDIUM_BASE), the user's temperature for every candidate when off.
  * ==============================================================================
  */
 
@@ -92,7 +94,7 @@ function loadAppConfig() {
 /**
  * The temperature of variant `index` (1-based), as temperature.lua computes it.
  * @param {object} policy inference.json diversity_temperature.
- * @param {number} base The request temperature.
+ * @param {number} base The user's temperature.
  * @param {number} index Variant index from 1.
  * @returns {number}
  */
@@ -146,7 +148,9 @@ function buildRequest(config, buffer, options) {
 	const temperatures = [];
 	for (let index = 1; index <= variants; index += 1)
 		temperatures.push(
-			variantTemperature(inference.diversity_temperature, params.temperature, index)
+			defaults.llm_auto_raise_temp
+				? variantTemperature(inference.diversity_temperature, defaults.llm_temperature, index)
+				: defaults.llm_temperature
 		);
 	return {
 		maxTokens: params.max_tokens,

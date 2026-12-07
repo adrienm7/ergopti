@@ -39,6 +39,15 @@ _LSV_Temperature(Vector, Policy) {
 		"expected " . Vector["expected"] . ", got " . Got)
 }
 
+; The shipped ladder every driver sends: the dispatch calls LLM_ApiCommon_CandidateTemp.
+_LSV_CandidateLadder(Vector) {
+	for Index, Expected in Vector["expected"] {
+		Got := LLM_ApiCommon_CandidateTemp(Vector["base"], Index, Vector["auto_raise"] ? true : false)
+		Assert(Abs(Got - Expected) < 0.000000001,
+			Vector["id"] . " candidate " . Index . ": expected " . Expected . ", got " . Got)
+	}
+}
+
 
 
 
@@ -159,6 +168,11 @@ _LSV_Register() {
 		throw Error("The authentication failure corpus requires explicit review.")
 	for Vector in Auth["vectors"]
 		Test("llm shared vectors: authentication failure " . Vector["name"], _LSV_AuthFailure.Bind(Vector))
+	Ladders := JsonParse(FileRead(_SharedDir . "\tests\corpus\llm\candidate_temperature_vectors.json", "UTF-8"))
+	if Ladders["vectors"].Length != 7
+		throw Error("The candidate temperature corpus requires explicit review.")
+	for Vector in Ladders["vectors"]
+		Test("llm shared vectors: candidate ladder " . Vector["id"], _LSV_CandidateLadder.Bind(Vector))
 	Messages := _LSV_MessagesCorpus()
 	if Messages["vectors"].Length != 5
 		throw Error("The prompt message corpus requires explicit review.")

@@ -3543,11 +3543,14 @@ end
 --- diversity step. Useful for variants from a single-prediction profile.
 function M.fetch_sequential(full_text, tail_text, model_name, temperature,
                              max_predict, num_predictions, profile,
-                             on_success, on_fail, request_id_provider, _streaming, _on_partial)
+                             on_success, on_fail, request_id_provider, _streaming, _on_partial,
+                             candidate_temperature)
+	if type(candidate_temperature) ~= "function" then
+		error("fetch_sequential needs the candidate temperature ladder", 2)
+	end
 	local system_prompt          = Profiles.resolve_system_prompt(profile, 1)
 	local t0                     = TimerScheduler.now()
 	local results                = {}
-	local base_temp              = tonumber(temperature) or ApiCommon.DEFAULT_TEMPERATURE
 	local requested_predictions  = math.max(1, math.floor(tonumber(num_predictions) or 1))
 	local max_attempts           = requested_predictions
 	if RETRY_FAILED_PREDICTION then
@@ -3584,7 +3587,7 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 		end
 		local variant_index = attempt_index
 		attempt_index       = attempt_index + 1
-		local variant_temp  = ApiCommon.get_diversity_temperature(base_temp, variant_index, 0.30)
+		local variant_temp  = candidate_temperature(variant_index)
 		local primary_tokens = tonumber(max_predict)
 
 		local function request_variant(attempt, tokens, temp)

@@ -119,7 +119,7 @@ local function run_backend(backend, requested, fail_first)
 			function(...) return post("stream", ...) end)
 		module.fetch_sequential("full", "tail", "model", 0.5, 20, requested, {},
 			function() end, function() end, function() return 1 end, true,
-			function(raw, identity) partials[#partials + 1] = { raw = raw, identity = identity } end)
+			function(raw, identity) partials[#partials + 1] = { raw = raw, identity = identity } end, function() return 0.5 end)
 	end)
 	return dispatches, partials
 end

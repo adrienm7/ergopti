@@ -29,6 +29,7 @@ local core_llm         = require("ai.engine")
 local WarmupController = require("ai.engine.local_servers.warmup_controller")
 local PromptBuilder    = require("ai.engine.prediction.prompt_builder")
 local StreamingHandler = require("ai.engine.api.streaming_handler")
+local ApiCommon        = require("ai.engine.api.common")
 local AppFilter        = require("ai.engine.prediction.app_filter")
 local InfoBar = require("ai.engine.request_plan.info_bar")
 local PredictionTooltipPort = require("ai.adapters.prediction_tooltip_port")
@@ -2245,7 +2246,12 @@ function M.perform_check(force_trigger, profile_name, continuation_guard, reques
 			on_success,
 			on_fail,
 			sequential_mode, force_trigger, current_fetch_id,
-			on_partial, request_profile
+			on_partial, request_profile,
+			-- The candidates climb the shared ladder from the user's own
+			-- temperature, never from the count-raised req_temperature.
+			function(index)
+				return ApiCommon.candidate_temperature(temperature, index, auto_raise_temperature == true)
+			end
 		)
 	end, debug.traceback)
 	if not fetch_ok then

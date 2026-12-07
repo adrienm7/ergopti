@@ -743,6 +743,10 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 		"attempt_index",     1,
 		"max_attempts",      _LLM_Engine_MaxAttempts(n_predictions),
 		"base_temp",         req_temp,
+		; The candidates climb the shared ladder from the user's own temperature
+		; (LLM_ApiCommon_CandidateTemp), never from the count-raised req_temp.
+		"user_temp",         _LLM_Engine["temperature"] + 0.0,
+		"auto_raise",        _LLM_Engine[ConfigLeaf.AUTO_RAISE_TEMP] ? true : false,
 		"dedup_stats",       LLM_ApiCommon_NewDedupStats(),
 		; Slot text → the erasure each rewrite slot needs (LLM_Parser_ParseResponse)
 		"rewrite_edits",     Map(),
@@ -1012,7 +1016,7 @@ _LLM_Engine_DispatchVariant(state) {
 
 	variant_idx := state["attempt_index"]
 	state["attempt_index"] := variant_idx + 1
-	temp := LLM_ApiCommon_GetDiversityTemp(state["base_temp"], variant_idx)
+	temp := LLM_ApiCommon_CandidateTemp(state["user_temp"], variant_idx, state["auto_raise"])
 	Retry := state.Has("retry_call") ? state.Delete("retry_call") : 0
 	if Retry
 		temp := Retry["temp"]

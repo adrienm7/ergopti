@@ -141,6 +141,8 @@ _AHK011_DispatchFixture(ShowAllAtOnce) {
 		"attempt_index", 2,
 		"max_attempts", 4,
 		"base_temp", 0.1,
+		"user_temp", 0.1,
+		"auto_raise", false,
 		"dispatch_fn", (Temp, OnSuccess, OnFail) => 0,
 		"dispatch_stream_fn", "",
 		"streaming", false,
@@ -536,6 +538,8 @@ _EngineVariantFail_RefusedKeyIsNeverRetried() {
 			State["attempt_index"] := 2
 			State["max_attempts"] := 6
 			State["base_temp"] := 0.4
+			State["user_temp"] := 0.4
+			State["auto_raise"] := false
 			State["streaming"] := false
 			State["show_all_at_once"] := true
 			State["dispatch_stream_fn"] := ""
