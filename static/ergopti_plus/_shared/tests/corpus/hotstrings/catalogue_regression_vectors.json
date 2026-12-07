@@ -147,6 +147,50 @@
 			"typed": "bfmtv ",
 			"expected": "BFMTV ",
 			"sections": ["autocorrection.media"]
+		},
+		{
+			"id": "jouions-keeps-its-spelling",
+			"typed": "nous jouions, louions et avouions ",
+			"expected": "nous jouions, louions et avouions ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "pourquio-takes-its-correction",
+			"typed": "pourquio ",
+			"expected": "pourquoi ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "revoyure-keeps-its-spelling",
+			"typed": "à la revoyure, Hiroyuki ",
+			"expected": "à la revoyure, Hiroyuki ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "oyu-still-corrects-a-word-start",
+			"typed": "oyu ",
+			"expected": "you ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "ordi-gives-the-abbreviation-not-the-emoji",
+			"typed": "ordi★ ordinateur★ ",
+			"expected": "ordinateur 💻 ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.text_expansion_emojis"
+			]
+		},
+		{
+			"id": "brain-gives-the-abbreviation-not-the-emoji",
+			"typed": "brain★ cerveau★ ",
+			"expected": "brainstorming 🧠 ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.text_expansion_emojis"
+			]
 		}
 	]
 }

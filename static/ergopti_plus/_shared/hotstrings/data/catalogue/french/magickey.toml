@@ -642,7 +642,6 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "bouche★" = { output = "🤭", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "bougie★" = { output = "🕯️", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
 "boussole★" = { output = "🧭", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"brain★" = { output = "🧠", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "brocoli★" = { output = "🥦", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "burger★" = { output = "🍔", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "caca★" = { output = "💩", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
@@ -790,7 +789,6 @@ text_expansion_emojis = { fr = "Expansion de texte Emojis : voiture★ = 🚗, k
 "olaf★" = { output = "⛄", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "orange★" = { output = "🍊", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "ordinateur★" = { output = "💻", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
-"ordi★" = { output = "💻", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "ouf★" = { output = "😅", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "oups★" = { output = "😅", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
 "ours★" = { output = "🐻", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
