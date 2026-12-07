@@ -127,12 +127,7 @@ end
 --- @param id string Server id.
 --- @return table|nil { running, pids, base_url, port, source, detail }; nil before any scan.
 function M.port_scan(id)
-	local result = port_scans[id]
-	if not result then return nil end
-	local pids = {}
-	for index, pid in ipairs(result.pids or {}) do pids[index] = pid end
-	return { running = result.running, pids = pids, base_url = result.base_url, port = result.port,
-		source = result.source, detail = result.detail }
+	return require("ai.engine.local_servers.ports_core").copy_result(port_scans[id], false)
 end
 
 local function admitted(admit)
