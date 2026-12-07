@@ -40,9 +40,6 @@ local _install = nil
 -- Running pulls by repo: { waiters = { fn }, percent = integer|nil }.
 local _pulls = {}
 
--- The application support folder below the home folder, as app_dirs names it.
-local SUPPORT_RELATIVE = "Library/Application Support/Ergopti"
-
 
 
 
@@ -113,7 +110,7 @@ end
 local function support_dir()
 	local home = host().getenv("HOME")
 	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then return nil end
-	return home .. "/" .. SUPPORT_RELATIVE
+	return home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
 end
 
 --- The venv ensure-mtplx-deps.sh publishes: Application Support under the

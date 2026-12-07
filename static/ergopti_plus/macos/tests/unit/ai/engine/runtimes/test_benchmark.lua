@@ -18,14 +18,14 @@
 
 local helpers = require("tests.helpers")
 
-for _, name in ipairs({ "ai.engine.benchmark.core", "ai.engine.runtimes.benchmark_runner",
-	"ai.engine.runtimes.runtime_control", "ai.engine.runtimes.mtplx", "ai.engine.runtimes.server_lifecycle",
+for _, name in ipairs({ "ai.engine.benchmark_core", "ai.engine.runtimes.benchmark_runner",
+	"ai.engine.runtimes.control", "ai.engine.runtimes.mtplx", "ai.engine.runtimes.server_lifecycle",
 	"ai.ui.benchmark" }) do
 	package.loaded[name] = nil
 end
-local Core = require("ai.engine.benchmark.core")
+local Core = require("ai.engine.benchmark_core")
 local Runner = require("ai.engine.runtimes.benchmark_runner")
-local Control = require("ai.engine.runtimes.runtime_control")
+local Control = require("ai.engine.runtimes.control")
 local Json = require("core.text.engine.json")
 
 local OLLAMA = "http://127.0.0.1:11435"

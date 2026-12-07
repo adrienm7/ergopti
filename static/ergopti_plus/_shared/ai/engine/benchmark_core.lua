@@ -1,4 +1,4 @@
---- _shared/ai/engine/benchmark/core.lua
+--- _shared/ai/engine/benchmark_core.lua
 
 --- ==============================================================================
 --- MODULE: AI Runtime Benchmark Core
@@ -30,11 +30,22 @@
 local M = {}
 
 local Json          = require("core.text.engine.json")
+local LabelValue    = require("core.i18n.engine.label_value")
 local PromptBuilder = require("ai.engine.prediction.prompt_builder_core")
 local Temperature   = require("ai.engine.policy.temperature")
 
 -- The profile the measured request uses: the app's default line prediction.
 M.PROFILE = "basic"
+
+-- Why a runtime and model pair cannot run, as the runtime entry point
+-- (macos/ai/engine/runtimes/control.lua) answers it and the report names it.
+M.SKIP_REASON = {
+	unknown_runtime = "unknown_runtime",
+	unsupported     = "unsupported",
+	runtime_missing = "runtime_missing",
+	model_missing   = "model_missing",
+	no_free_port    = "no_free_port",
+}
 
 -- The locale key of each pair status the report names.
 local STATUS_KEYS = {
@@ -405,7 +416,7 @@ function M.summary(run, t, words)
 					s.tok_s and string.format("%.1f", s.tok_s) or "—")
 			end
 		end
-		lines[#lines + 1] = "• " .. pair.label .. " : " .. text
+		lines[#lines + 1] = "• " .. LabelValue.compose(t, pair.label, text)
 	end
 	return table.concat(lines, "\n")
 end

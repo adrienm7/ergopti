@@ -72,15 +72,15 @@ def _run() -> None:
 
     # ── Ollama sizes come from the tag's registry manifest ───────────────────
     # Regression: the page scraper returned a 6.7 MB template layer (0.01 GB).
-    assert gm.ollama_manifest_url("https://ollama.com/library/qwen3.5:9b") == (
-        "https://registry.ollama.ai/v2/library/qwen3.5/manifests/9b"
+    library = f"https://{gm.HOSTS['ollama']}"
+    registry = f"https://{gm.HOSTS['ollama_registry']}/v2/library"
+    assert gm.ollama_manifest_url(f"{library}/library/qwen3.5:9b") == (
+        f"{registry}/qwen3.5/manifests/9b"
     ), "library tag -> manifest"
-    assert gm.ollama_manifest_url("https://ollama.com/library/qwen3.5") == (
-        "https://registry.ollama.ai/v2/library/qwen3.5/manifests/latest"
+    assert gm.ollama_manifest_url(f"{library}/library/qwen3.5") == (
+        f"{registry}/qwen3.5/manifests/latest"
     ), "untagged library page -> latest"
-    assert gm.ollama_manifest_url("https://ollama.com/someone/model:q4") is None, (
-        "outside the library"
-    )
+    assert gm.ollama_manifest_url(f"{library}/someone/model:q4") is None, "outside the library"
     assert gm.ollama_manifest_url("") is None, "no page"
 
     print("OK — model hardware-requirement calculation invariants hold.")

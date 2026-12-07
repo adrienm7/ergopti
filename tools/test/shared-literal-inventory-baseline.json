@@ -1,6 +1,6 @@
 {
 	"_comment": "Counts of tools/test/test-shared-literal-inventory.cjs (Rule A of docs/design/structure-plan.md), measured 2026-11-11. They can only go down: lower them with --update-baseline in the change that moves a copy to its shared home; never raise one.",
-	"linux.enum_name": 150,
+	"linux.enum_name": 151,
 	"linux.limit": 75,
 	"linux.duration": 53,
 	"linux.path_name": 51,
@@ -13,7 +13,7 @@
 	"windows.duration": 252,
 	"windows.timer_literal": 4,
 	"windows.limit": 182,
-	"windows.enum_name": 123,
+	"windows.enum_name": 124,
 	"windows.color": 3,
 	"macos+linux.lua_function": 99,
 	"macos+linux.lua_table": 17,

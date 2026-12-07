@@ -18,12 +18,12 @@
 local helpers = require("tests.helpers")
 
 for _, name in ipairs({ "ai.engine.runtimes.server_lifecycle", "ai.engine.runtimes.mtplx",
-	"ai.engine.runtimes.runtime_control" }) do
+	"ai.engine.runtimes.control" }) do
 	package.loaded[name] = nil
 end
 local Lifecycle = require("ai.engine.runtimes.server_lifecycle")
 local Mtplx = require("ai.engine.runtimes.mtplx")
-local Control = require("ai.engine.runtimes.runtime_control")
+local Control = require("ai.engine.runtimes.control")
 
 local REPO = "Youssofal/Qwen3.5-9B-MTPLX-Optimized-Speed"
 local LISTING = '{"object":"list","data":[{"id":"mtplx-qwen35-9b-optimized-speed","owned_by":"mtplx","capability":"chat"}]}'
@@ -301,7 +301,7 @@ end)
 -- ==================================
 -- ==================================
 
-helpers.describe("runtime_control — start a (runtime, model) pair", function()
+helpers.describe("runtimes.control — start a (runtime, model) pair", function()
 	helpers.it("resolves a catalogue name to each runtime's own id", function()
 		Control.set_deps({ host = fake_host(), mlx_runtime = function() return false end,
 			ollama_base_url = function() return "http://127.0.0.1:11435" end })

@@ -4,7 +4,7 @@
 --- MODULE: Local Runtime Host Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- The operating-system boundary of the runtimes Ergopti starts on demand
---- (ai/engine/runtimes/mtplx.lua, ai/engine/runtimes/runtime_control.lua): the
+--- (ai/engine/runtimes/mtplx.lua, ai/engine/runtimes/control.lua): the
 --- processor and macOS version, files, child processes, loopback HTTP and
 --- timers. The engine modules hold no hs.* call, and the tests replace this
 --- table with a fake host.
@@ -27,15 +27,14 @@ local Logger         = require("core.logger.engine.logger")
 local TaskLifecycle  = require("core.process.adapters.task_lifecycle")
 local TimerScheduler = require("core.events.timer_scheduler")
 local HttpClient     = require("core.network.adapters.http_client")
+local TableUtil      = require("core.text.engine.table_util")
 local TextUtils      = require("core.text.engine.utils_core")
+local Timings        = require("core.timing.engine.timings")
 
 local LOG = "ai.adapters.runtime_host"
 
 -- Native tasks kept alive until their completion callback ran.
 M._active_tasks = {}
-
--- How long one loopback readiness probe may take.
-local PROBE_TIMEOUT_MS = 5000
 
 
 
@@ -175,11 +174,7 @@ end
 --- @param path string Absolute path.
 --- @return string|nil content
 function M.read_file(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local content = handle:read("*a")
-	handle:close()
-	return content
+	return require("core.fs.adapters.file_system").read(path)
 end
 
 
@@ -223,10 +218,7 @@ function M.spawn(spec, on_exit, on_line)
 	local words = { "exec", TextUtils.shell_quote(spec.command) }
 	for _, argument in ipairs(spec.arguments or {}) do words[#words + 1] = TextUtils.shell_quote(tostring(argument)) end
 	local exports = {}
-	local names = {}
-	for name in pairs(spec.environment or {}) do names[#names + 1] = name end
-	table.sort(names)
-	for _, name in ipairs(names) do
+	for _, name in ipairs(TableUtil.sorted_keys(spec.environment or {})) do
 		if not name:match("^[%a_][%w_]*$") then return nil, "invalid environment name " .. name end
 		exports[#exports + 1] = "export " .. name .. "=" .. TextUtils.shell_quote(tostring(spec.environment[name])) .. "; "
 	end
@@ -286,7 +278,7 @@ end
 --- @param url string Absolute http URL.
 --- @param on_result function Receives (status, body).
 function M.probe(url, on_result)
-	local client = HttpClient.new({ timeout_ms = PROBE_TIMEOUT_MS })
+	local client = HttpClient.new({ timeout_ms = Timings.ms("llm", "owned_runtime_probe_timeout_ms") })
 	client.get(url, {}, function(result)
 		local status = type(result) == "table" and tonumber(result.status) or nil
 		if not status or status < 0 then status = 0 end
@@ -299,7 +291,7 @@ end
 --- @param body string JSON body.
 --- @param on_result function Receives (status, body).
 function M.post(url, body, on_result)
-	local client = HttpClient.new({ timeout_ms = PROBE_TIMEOUT_MS * 60 })
+	local client = HttpClient.new({ timeout_ms = Timings.ms("llm", "owned_runtime_request_timeout_ms") })
 	client.post(url, { ["Content-Type"] = "application/json" }, body, function(result)
 		local status = type(result) == "table" and tonumber(result.status) or nil
 		if not status or status < 0 then status = 0 end

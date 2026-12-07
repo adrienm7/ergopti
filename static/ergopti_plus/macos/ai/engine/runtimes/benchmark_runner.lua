@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- Runs the in-app benchmark: every (runtime, model) pair of
 --- _shared/ai/data/benchmark.json that this Mac can run is admitted (RAM,
---- disk), started through runtime_control, measured by the shared core
---- (_shared/ai/engine/benchmark/core.lua) and stopped before the next one; the
+--- disk), started through runtimes/control, measured by the shared core
+--- (_shared/ai/engine/benchmark_core.lua) and stopped before the next one; the
 --- report goes to <logs folder>/ai-benchmark/<local time>/ as report.md and
 --- report.json.
 ---
@@ -14,7 +14,7 @@
 --- 1. One pair at a time: two models in memory at once would measure the
 ---    memory pressure, not the runtime.
 --- 2. Only what Ergopti started is stopped: each server is the session
----    runtime_control returned, stopped through it (the exact process it
+---    runtimes/control returned, stopped through it (the exact process it
 ---    spawned); nothing is killed by name.
 --- 3. Cancel: cancel() ends the pair after the request in flight, stops its
 ---    server, and the report still lists what was measured.
@@ -26,8 +26,8 @@ local M = {}
 
 local Logger  = require("core.logger.engine.logger")
 local Json    = require("core.text.engine.json")
-local Core    = require("ai.engine.benchmark.core")
-local Control = require("ai.engine.runtimes.runtime_control")
+local Core    = require("ai.engine.benchmark_core")
+local Control = require("ai.engine.runtimes.control")
 
 local LOG = "ai.engine.runtimes.benchmark_runner"
 

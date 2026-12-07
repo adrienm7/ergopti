@@ -39,8 +39,6 @@ local M = {}
 
 local LOG = "dictionary.layer"
 local PLATFORM = "macos"
--- The load runs on the timer turn after the one that asked for it.
-local NEXT_TURN_SEC = 0
 
 --- The setting paths of the layer.
 M.SETTING = {
@@ -231,7 +229,8 @@ end
 --- Asks for the load on its own timer turn, when the layer is on.
 local function schedule_load()
 	if not _ready or _deps == nil or _engine ~= nil or _load_handle ~= nil or not wanted() then return end
-	local handle, committed = _deps.after(NEXT_TURN_SEC, function()
+	-- A zero delay: the load runs on the timer turn after the one that asked for it.
+	local handle, committed = _deps.after(0, function()
 		local ok, err = xpcall(load, debug.traceback)
 		if not ok then Logger.error(LOG, "The dictionary load raised: %s", tostring(err)) end
 	end)

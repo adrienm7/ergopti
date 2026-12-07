@@ -194,7 +194,7 @@ def ollama_manifest_url(ollama_url: Optional[str]) -> Optional[str]:
     """Names the registry manifest of an Ollama library page's tag.
 
     Args:
-            ollama_url: The library page, e.g. https://ollama.com/library/qwen3.5:9b.
+            ollama_url: The library page, e.g. <ollama host>/library/qwen3.5:9b.
 
     Returns:
             The manifest URL, or None for a page outside the official library.
@@ -214,7 +214,7 @@ def get_ollama_size_gb(ollama_url: Optional[str]) -> Optional[float]:
     The library page's first "<n> MB" text is a small layer (the template or
     the license), not the model: scraping it wrote 0.01 GB for qwen3.5:9b. The
     manifest lists every layer the pull downloads, so their sum is exact; it is
-    given in decimal gigabytes, the unit ollama.com displays.
+    given in decimal gigabytes, the unit the Ollama library page displays.
 
     Args:
             ollama_url: The full Ollama library URL.

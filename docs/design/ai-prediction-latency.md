@@ -362,11 +362,11 @@ pair:
 1. checks RAM (the catalogue's `ram_gb` against `admission.ram_share` of the
    memory) and the free disk of the logs folder;
 2. starts it through the runtime entry point
-   (`macos/ai/engine/runtimes/runtime_control.lua`: MTPLX and MLX servers on a
+   (`macos/ai/engine/runtimes/control.lua`: MTPLX and MLX servers on a
    free port of 3470-3479, the owned Ollama loading the tag), and waits until
    it answers;
 3. runs the sweep of `suite.cjs` ported to Lua
-   (`_shared/ai/engine/benchmark/core.lua`): the app's own request (basic
+   (`_shared/ai/engine/benchmark_core.lua`): the app's own request (basic
    profile, `prompt_builder_core.lua`, `policy/temperature.lua`, the line
    stops, thinking off) for 1, 3, 5 and 10 words, `single` and the app's
    `sequential` variants, each after a 1-token primer on the previous words;

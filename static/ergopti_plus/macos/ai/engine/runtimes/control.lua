@@ -1,4 +1,4 @@
---- ai/engine/runtimes/runtime_control.lua
+--- ai/engine/runtimes/control.lua
 
 --- ==============================================================================
 --- MODULE: Local Runtime Control (programmatic entry point)
@@ -31,17 +31,19 @@ local Lifecycle = require("ai.engine.runtimes.server_lifecycle")
 local Catalogue = require("ai.engine.local_servers.model_catalogue")
 local Mtplx     = require("ai.engine.runtimes.mtplx")
 
-local LOG = "ai.engine.runtimes.runtime_control"
+local LOG = "ai.engine.runtimes.control"
 
 -- The runtimes start() accepts, in display order.
 M.RUNTIMES = { "mtplx", "mlx", "ollama" }
 
--- Why a start did not answer (besides server_lifecycle's own reasons)
-M.REASON_UNKNOWN_RUNTIME = "unknown_runtime"
-M.REASON_UNSUPPORTED     = "unsupported"
-M.REASON_RUNTIME_MISSING = "runtime_missing"
-M.REASON_MODEL_MISSING   = "model_missing"
-M.REASON_NO_FREE_PORT    = "no_free_port"
+-- Why a start did not answer (besides server_lifecycle's own reasons), from
+-- the shared benchmark core that names them in its report.
+local SKIP_REASON = require("ai.engine.benchmark_core").SKIP_REASON
+M.REASON_UNKNOWN_RUNTIME = SKIP_REASON.unknown_runtime
+M.REASON_UNSUPPORTED     = SKIP_REASON.unsupported
+M.REASON_RUNTIME_MISSING = SKIP_REASON.runtime_missing
+M.REASON_MODEL_MISSING   = SKIP_REASON.model_missing
+M.REASON_NO_FREE_PORT    = SKIP_REASON.no_free_port
 
 local _deps = nil
 
@@ -224,7 +226,7 @@ end
 ---        { runtime, model, model_id, base_url, openai_base_url, stop = fn(callback) }.
 --- @return boolean started False when the request was refused at once (on_ready already called).
 function M.start(request, on_ready)
-	if type(on_ready) ~= "function" then error("runtime_control.start: on_ready must be a function", 2) end
+	if type(on_ready) ~= "function" then error("runtimes.control.start: on_ready must be a function", 2) end
 	local runtime = type(request) == "table" and request.runtime or nil
 	local known = false
 	for _, id in ipairs(M.RUNTIMES) do if id == runtime then known = true end end

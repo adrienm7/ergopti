@@ -96,6 +96,13 @@ ai_health_watch_ms = 1000
 # enable_admission.lua. AHK: ollama_http.ahk LLM_OllamaIsRunning_Async.
 local_server_probe_timeout_ms = 1500
 
+# macOS: deadline of one readiness probe the owned-runtime host sends to a
+# runtime server it started on the loopback (MTPLX, MLX) while it loads, and
+# of one benchmark request to it, which generates a whole continuation.
+# HS: ai/adapters/runtime_host.lua M.probe and M.post.
+owned_runtime_probe_timeout_ms = 5000
+owned_runtime_request_timeout_ms = 300000
+
 # Linux: how long one admitted ancestor walk of the managed Ollama install
 # answers the per-download file owner's current(). A 64 KiB archive chunk
 # re-admits it about 14 times from separate callbacks, each walk one lstat per

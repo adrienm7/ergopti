@@ -1227,7 +1227,7 @@ local function update_preview_body(buf)
 			-- update_preview stopped the inactivity timer at entry; inside a word
 			-- nothing re-arms it, a chain included: predictions wait for a word end.
 			if llm_on and not ends_word(ai_context) then
-				Logger.trace(LOG, "Matched hotstring inside a word: no LLM timer armed.")
+				Logger.debug(LOG, "Matched hotstring inside a word: no LLM timer armed.")
 				return true
 			end
 			if fire_llm_after_hotstring and llm_on and not shown_together then

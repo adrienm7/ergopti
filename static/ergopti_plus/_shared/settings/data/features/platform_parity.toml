@@ -217,7 +217,7 @@ technical = "Windows and the Linux notification daemons let no application dismi
 
 [reasons."platform_reason.ai_benchmark_runs_on_macos"]
 kind = "not_yet"
-technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/runtime_control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (tools/bench/ai-keystroke measures it from a checkout)."
+technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (tools/bench/ai-keystroke measures it from a checkout)."
 
 [reasons."platform_reason.input_probe_is_autohotkey_specific"]
 kind = "os_concept"

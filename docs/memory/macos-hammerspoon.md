@@ -2493,7 +2493,7 @@ native costs with the report's field plan.
 ### project-macos-runtime-control-is-the-runtime-entry-point
 
 To start one local (runtime, model) pair, wait until it answers and stop it,
-call `require("ai.engine.runtimes.runtime_control")`:
+call `require("ai.engine.runtimes.control")`:
 `start({ runtime = "mtplx"|"mlx"|"ollama", model = <catalogue name, HF repo or
 Ollama tag> }, function(ok, reason, session) … end)`, then
 `stop(session, callback)`. The session is `{ runtime, model, model_id, base_url,
