@@ -567,6 +567,7 @@
 			"foreground",
 			"helper-settlement-contract-missing",
 			"helper-settlement-observer-refused",
+			"host_error",
 			"https_downgrade",
 			"identity_changed",
 			"import_failed",
