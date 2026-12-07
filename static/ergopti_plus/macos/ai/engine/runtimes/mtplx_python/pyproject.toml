@@ -1,4 +1,4 @@
-# static/ergopti_plus/macos/ai/engine/runtimes/mtplx_python/pyproject.toml
+# ai/engine/runtimes/mtplx_python/pyproject.toml
 #
 # Pinned Python dependencies of the MTPLX runtime (pypi.org/project/mtplx,
 # Apache-2.0): exact speculative decoding on Apple silicon with the model's own
