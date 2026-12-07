@@ -31,9 +31,6 @@
 ; =====================================
 ; =====================================
 
-; Items one log line names before folding the rest into « +K more ».
-global HSE_COLLISION_REPORT_LIMIT := 3
-
 ; Whether record A outranks record B under the shared collision order.
 ; @param A {Map}
 ; @param B {Map}
@@ -187,9 +184,12 @@ HSE_CollisionDetect(Records) {
 
 ; Formats a report as one log line.
 ; @param Report {Map} As returned by HSE_CollisionDetect.
-; @param Limit {Integer} Items named before « +K more ».
+; @param Limit {Integer} Items named before « +K more »; the registry's
+;   [hotstrings] collision_report_items when unset.
 ; @returns {String} The line; "" when there is nothing to report.
-HSE_CollisionFormat(Report, Limit := HSE_COLLISION_REPORT_LIMIT) {
+HSE_CollisionFormat(Report, Limit := unset) {
+	if !IsSet(Limit)
+		Limit := TimingsGet("hotstrings", "collision_report_items")
 	Overrides := Report["overrides"]
 	Masks := Report["masks"]
 	Total := Overrides.Length + Masks.Length

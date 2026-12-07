@@ -31,11 +31,12 @@
 --- ==============================================================================
 
 local TextUtils = require("core.text.engine.utils_core")
+local Timings   = require("core.timing.engine.timings")
 
 local M = {}
 
 -- Items one log line names before folding the rest into « +K more ».
-M.DEFAULT_LIMIT = 3
+M.DEFAULT_LIMIT = Timings.count("hotstrings", "collision_report_items")
 
 
 
