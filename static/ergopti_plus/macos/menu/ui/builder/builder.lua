@@ -562,6 +562,8 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua)
 		["hotstring_typed_languages"]     = function() return require("hotstrings.ui.menu.language_rows").typed_languages(ctx) end,
 		["hotstring_disabled_entries"]    = function() return require("hotstrings.ui.menu.language_rows").disabled_entries(ctx) end,
+		-- « Langues du dictionnaire » and « Désactiver dans … » (_shared/dictionary/engine/menu_rows.lua)
+		["hotstring_dictionary_languages"] = function() return require("dictionary.ui.menu_rows").languages(ctx) end,
 		["hotstring_categories_standard"] = function() return std_groups end,
 		["hotstring_languages"]           = function() return language_rows end,
 		-- Provider data straight from menu_hotstrings_custom since 2026-08-07:
@@ -578,6 +580,8 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	}
 
 	local group_builders = {
+		-- « Dictionnaire »: its two switches and its list row (dictionary/ui/menu_rows.lua)
+		["hotstrings_dictionary"] = function() return require("dictionary.ui.menu_rows").group(ctx, ManifestMenu) end,
 		["hotstrings_params"] = function(c)
 			local built = type(menu_mods.hotstrings.build_management) == "function"
 				and Logger.build(LOG, "hotstrings.build_management", menu_mods.hotstrings.build_management, c)

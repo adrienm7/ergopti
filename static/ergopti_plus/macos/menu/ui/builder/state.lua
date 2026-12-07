@@ -382,6 +382,12 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				typed_languages_apps = state.typed_languages_apps,
 				disabled_entries = state.disabled_entries,
 			} },
+			{ fn = "set_dictionary_settings",         val = {
+				autocorrect = state.dictionary_autocorrect,
+				completion = state.dictionary_completion,
+				languages = state.dictionary_languages,
+				disabled_apps = state.dictionary_disabled_apps,
+			} },
 		}) do
 			if type(keymap[item.fn]) == "function" then
 				try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)

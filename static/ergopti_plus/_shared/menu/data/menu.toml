@@ -2770,6 +2770,34 @@ id = "hotstring_typed_languages"
 type = "list"
 id = "hotstring_disabled_entries"
 
+# The offline dictionary layer (docs/design/dictionary-autocorrect.md): its two
+# switches, then a list row whose data is « Langues du dictionnaire » with a
+# checkbox per shipped dictionary and « Désactiver dans <application> » for the
+# window in front. Same rows on the three OS:
+# _shared/dictionary/engine/menu_rows.lua for macOS and Linux,
+# windows/dictionary/ui/menu_rows.ahk.
+[[menu.hotstrings_menu]]
+type = "group"
+id = "hotstrings_dictionary"
+i18n = "menu.hotstrings.dictionary"
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.autocorrect"
+i18n = "menu.hotstrings.dictionary.autocorrect"
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.completion"
+i18n = "menu.hotstrings.dictionary.completion"
+
+[[menu.hotstrings_dictionary_group]]
+type = "---"
+
+[[menu.hotstrings_dictionary_group]]
+type = "list"
+id = "hotstring_dictionary_languages"
+
 # No whole-tree « all sections » row (removed 2026-10-17): it switched on the
 # packs of every language and the programmable hotstrings at once. Each
 # category, language, dynamic, personal and extension submenu owns the bulk

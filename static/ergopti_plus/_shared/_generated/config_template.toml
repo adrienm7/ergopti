@@ -547,6 +547,14 @@ time_activation_seconds = 0.75
 
 
 
+[hotstrings.dictionary]
+autocorrect = false
+completion = false
+languages = ["fr"]
+disabled_apps = []
+
+
+
 
 
 [llm]
@@ -1114,6 +1122,7 @@ sections = [
 	"hotstrings.personal.email_shortcuts",
 	"hotstrings.personal.professional_vocabulary",
 	"hotstrings.personal.test",
+	"hotstrings.dictionary",
 	"llm",
 	"llm.display",
 	"llm.generation",
@@ -1241,6 +1250,7 @@ sections = [
 	"hotstrings.personal.email_shortcuts",
 	"hotstrings.personal.professional_vocabulary",
 	"hotstrings.personal.test",
+	"hotstrings.dictionary",
 	"llm",
 	"llm.display",
 	"llm.generation",
@@ -1361,6 +1371,7 @@ sections = [
 	"hotstrings.personal.email_shortcuts",
 	"hotstrings.personal.professional_vocabulary",
 	"hotstrings.personal.test",
+	"hotstrings.dictionary",
 	"llm",
 	"llm.display",
 	"llm.generation",

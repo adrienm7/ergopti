@@ -2716,6 +2716,54 @@ function M.show_answers(session, answers, expected, on_accept, on_dismiss)
 	return true
 end
 
+--- Shows one suggestion the driver computed itself, with no request: the
+--- dictionary completion (dictionary/engine/dictionary_layer.lua). It is drawn
+--- as a prediction, with the autocorrection tint since no AI wrote it, and
+--- accepting it hands its text to `on_accept`, which types it. It cancels no
+--- debounce: an AI prediction arriving later replaces it. Its dismissal is not
+--- AI telemetry.
+--- @param text string The suggested word.
+--- @param on_accept function Applies the suggestion; returns true when typed.
+--- @return boolean shown
+function M.show_local_suggestion(text, on_accept)
+	if not runtime_available() or not require_state("show_local_suggestion") then return false end
+	if type(text) ~= "string" or text == "" then error("show_local_suggestion: a text is required", 2) end
+	if type(on_accept) ~= "function" then error("show_local_suggestion: on_accept must be a function", 2) end
+	fetch_request_counter = fetch_request_counter + 1
+	local session = fetch_request_counter
+	local predictions = { {
+		deletes = 0, to_type = text, nw = text, chunks = {},
+		has_corrections = false, disable_bold = true, verbatim = true,
+		on_accept = on_accept, local_suggestion = true,
+	} }
+	local shown_ok, shown = xpcall(function()
+		return PredictionTooltipPort.wrap(tooltip).show({
+			predictions = predictions, current_index = 1, enabled = true,
+			shortcut_modifier = format_validation_shortcut(normalize_mods(validation_mods)),
+			indent = prediction_indent, navigation_modifiers = normalize_mods(navigation_mods),
+			background_color = tooltip.tint("hotstring_autocorrect"),
+			loading_text = nil, reserved_count = #predictions, session_id = session,
+			commit_guard = function() return runtime_available() and fetch_request_counter == session end,
+		})
+	end, debug.traceback)
+	if not shown_ok or shown ~= true then
+		Logger.error(LOG, "Local suggestion did not paint (result: %s).", tostring(shown))
+		return false
+	end
+	if fetch_request_counter ~= session then return false end
+	if reset_llm_dismiss_timer() ~= true then return false end
+	pending_predictions = predictions
+	predictions_visible = true
+	return true
+end
+
+--- Whether the tooltip shows a local suggestion (M.show_local_suggestion). O(1).
+--- @return boolean
+function M.local_suggestion_visible()
+	local first = pending_predictions[1]
+	return M.is_visible() and first ~= nil and first.local_suggestion == true
+end
+
 --- Closes an answer surface that ends with no answer, unless the user or a
 --- newer request already replaced it.
 --- @param session number What open_answer_surface returned.
@@ -2939,7 +2987,9 @@ function M.reset(options)
 	-- no-op when nothing is streaming, mirroring stop_timer()'s unconditional cancel (F-L11).
 	cleanup_stage("backend stream cancel", core_llm.cancel_streaming, true)
 
-	if dismissed_predictions and not suppress_telemetry and reset_is_current() then
+	-- A local suggestion is no AI prediction: its dismissal is not AI telemetry.
+	local local_dismissal = dismissed_predictions ~= nil and dismissed_predictions[1].local_suggestion == true
+	if dismissed_predictions and not local_dismissal and not suppress_telemetry and reset_is_current() then
 		-- Persistence performs an open/write/flush in the keystats. reset() is
 		-- reached from the keyDown eventtap, so telemetry must run only after that
 		-- callback returns. Capture the immutable pool before clearing module state.

@@ -2972,6 +2972,11 @@
 			"id": "hotstring_disabled_entries"
 		},
 		{
+			"type": "group",
+			"id": "hotstrings_dictionary",
+			"i18n": "menu.hotstrings.dictionary"
+		},
+		{
 			"type": "---"
 		},
 		{
@@ -3050,6 +3055,25 @@
 				"linux"
 			],
 			"reason_key": "platform_reason.only_linux_rereads_its_catalogue"
+		}
+	],
+	"hotstrings_dictionary_group": [
+		{
+			"type": "feature",
+			"path": "hotstrings.dictionary.autocorrect",
+			"i18n": "menu.hotstrings.dictionary.autocorrect"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.dictionary.completion",
+			"i18n": "menu.hotstrings.dictionary.completion"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_dictionary_languages"
 		}
 	],
 	"personal_hotstring_commands": [

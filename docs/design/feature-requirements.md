@@ -144,6 +144,10 @@ two disagree in either direction.
 | `hotstrings.personal.email_shortcuts`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.personal.professional_vocabulary`                 | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.personal.test`                                    | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.autocorrect`                           | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.completion`                            | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.languages`                             | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.disabled_apps`                         | —               | `evdev`, `uinput`                      | —                    |
 | `llm.enabled`                                                 | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
 | `llm.onboarding_seen`                                         | n/a             | n/a                                    | `ollama`, `webview2` |
 | `llm.app_profile_overrides`                                   | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |

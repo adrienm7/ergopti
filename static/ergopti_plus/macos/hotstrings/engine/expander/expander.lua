@@ -1758,6 +1758,95 @@ function M.try_repeat_feature(chars, is_ignored)
 	return true
 end
 
+-- The keystats variants of the dictionary layer's output: the section names
+-- Windows ledgers them under (category autocorrection).
+local DICTIONARY_CORRECTION_VARIANT = "dictionary"
+local DICTIONARY_COMPLETION_VARIANT = "dictionary_completion"
+
+--- Sends a dictionary correction (dictionary/engine/dictionary_layer.lua) as an
+--- autocorrection hotstring on the end-character path: the typed word is
+--- erased, the correction typed, then the held-back end character replayed;
+--- one Backspace right after it brings the typed word and the end character
+--- back (M.undo_on_backspace), as for any literal hotstring.
+--- @param correction table { word, output, erase } The layer's answer.
+--- @param chars string The end character typed, not on screen yet.
+--- @param char_len number Its code points.
+--- @return boolean fired
+function M.try_dictionary_correction(correction, chars, char_len)
+	if not require_state("try_dictionary_correction") then return false end
+	local word = correction.word
+	local buffer = _state.buffer
+	local start_byte = #buffer - #chars - #word + 1
+	if start_byte < 1 or buffer:sub(start_byte) ~= word .. chars then
+		Logger.error(LOG, "Dictionary correction refused: the buffer no longer ends with the corrected word.")
+		return false
+	end
+	local injection = InjectionPlan.build({
+		path = InjectionPlan.PATH_TERMINATOR, trigger_len = correction.erase, event_len = char_len,
+		event_on_screen = false, nbsp_stripped = false, replacement = correction.output,
+		terminator = chars, consume_terminator = false, final_result = false,
+	})
+	local buffer_before = buffer:sub(1, start_byte - 1)
+	local boundary_before = _state.start_is_word_boundary
+	local replayed = injection.tail
+	local replacement_ok = M.perform_text_replacement(
+		injection.erase,
+		function()
+			local c, s, logical, order_delay = km_utils.emit_text(injection.text)
+			-- The replayed end character is part of this replacement's record, as
+			-- on the hotstring end-character path (try_terminator_expand).
+			if replayed then
+				s = s .. replayed
+				logical = logical .. replayed
+				c = c + char_len
+			end
+			return c, s, logical, order_delay
+		end,
+		function()
+			_state.buffer = buffer_before .. injection.buffer_suffix
+			if _state.llm_context_text ~= nil then
+				LlmContext.replace_tail(_state, correction.erase + char_len, injection.text .. (replayed or ""))
+			end
+		end,
+		false, false, "hotstring", DICTIONARY_CORRECTION_VARIANT, false, injection.replay)
+	if not replacement_ok then return false end
+	remember_undo(true, word, injection.text .. (replayed or ""), replayed, false, true,
+		buffer_before, boundary_before)
+	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
+	return true
+end
+
+--- Types an accepted dictionary completion: the missing letters when the
+--- typed prefix is kept, else the whole word over the prefix (`evene` →
+--- `événements`). Refused when the buffer changed since it was shown.
+--- @param completion table { output, erase, suffix } The layer's answer.
+--- @param shown_buffer string The buffer it was computed for.
+--- @return boolean applied
+function M.apply_dictionary_completion(completion, shown_buffer)
+	if not require_state("apply_dictionary_completion") then return false end
+	if _state.buffer ~= shown_buffer then
+		Logger.warn(LOG, "Dictionary completion refused: the text changed since it was shown.")
+		return false
+	end
+	local deletes, text = 0, completion.suffix
+	if text == nil then deletes, text = completion.erase, completion.output end
+	local next_buffer, splice_error = text_utils.replace_utf8_tail(_state.buffer, deletes, text)
+	if next_buffer == nil then
+		Logger.error(LOG, "Dictionary completion refused: %s.", tostring(splice_error))
+		return false
+	end
+	local applied = M.perform_text_replacement(deletes,
+		function() return km_utils.emit_text(text) end,
+		function()
+			_state.buffer = next_buffer
+			if _state.llm_context_text ~= nil then LlmContext.replace_tail(_state, deletes, text) end
+		end,
+		false, false, "hotstring", DICTIONARY_COMPLETION_VARIANT, false)
+	if applied ~= true then return false end
+	Logger.debug(LOG, "Dictionary completion: typed '%s' (%d deletion(s)).", text, deletes)
+	return true
+end
+
 
 
 

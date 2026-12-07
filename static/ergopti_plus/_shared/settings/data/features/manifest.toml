@@ -146,7 +146,7 @@ platforms = ["ahk", "hs", "linux"]
 [sections.hotstrings]
 description_key = "menu.hotstrings"
 platforms = ["ahk", "hs", "linux"]
-subsections = ["autocorrection", "distances_reduction", "sfbs_reduction", "rolls", "magic_key", "french_distancesreduction", "french_autocorrection", "french_magickey", "english_autocorrection", "english_magickey", "dynamic", "personal"]
+subsections = ["autocorrection", "distances_reduction", "sfbs_reduction", "rolls", "magic_key", "french_distancesreduction", "french_autocorrection", "french_magickey", "english_autocorrection", "english_magickey", "dynamic", "personal", "dictionary"]
 
 [sections.hotstrings.autocorrection]
 description_key = "menu.hotstrings.autocorrection"
@@ -189,6 +189,11 @@ platforms = ["ahk", "hs", "linux"]
 
 [sections.hotstrings.personal]
 description_key = "menu.hotstrings.personal"
+platforms = ["ahk", "hs", "linux"]
+
+# The offline dictionary layer: docs/design/dictionary-autocorrect.md.
+[sections.hotstrings.dictionary]
+description_key = "menu.hotstrings.dictionary"
 platforms = ["ahk", "hs", "linux"]
 
 # Per-category menu orders are presentation preferences, with no expansion toggle.
@@ -1645,6 +1650,62 @@ family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.personal.test"
 
+
+
+
+# =======================================
+# ===== 3.2.8 hotstrings.dictionary =====
+# =======================================
+
+# The offline, deterministic dictionary layer (docs/design/dictionary-autocorrect.md),
+# under the hotstrings and the AI: a hotstring, its preview and an AI prediction
+# always win. Both switches start off (maintainer request of 2026-12-06). The
+# engine is _shared/dictionary/engine/ (macOS, Linux) and its Windows port
+# windows/dictionary/engine/dictionary.ahk, held together by
+# _shared/tests/corpus/dictionary/dictionary_vectors.json.
+[[features.hotstrings.dictionary]]
+id = "autocorrect"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "feature"
+type = "boolean"
+description_key = "menu.hotstrings.dictionary.autocorrect"
+
+[[features.hotstrings.dictionary]]
+id = "completion"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "feature"
+type = "boolean"
+description_key = "menu.hotstrings.dictionary.completion"
+
+# The languages whose words the layer may produce, one per shipped dictionary
+# (_shared/dictionary/data/dictionaries/sources.json). The words of every
+# language of `typed_languages` are never corrected either.
+[[features.hotstrings.dictionary]]
+id = "languages"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = ["fr"]
+recommended = ["fr"]
+family = "setting"
+type = "array"
+enum_values = ["en", "fr"]
+description_key = "menu.hotstrings.dictionary.languages"
+
+# Applications where the layer stays silent, by the identity
+# `typed_languages_apps` uses (the executable on Windows, the bundle identifier
+# on macOS, the WM class or app_id on Linux), on top of the shipped terminals
+# and code editors of _shared/dictionary/data/excluded_apps.json.
+[[features.hotstrings.dictionary]]
+id = "disabled_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.dictionary.disabled_apps"
 
 
 # ===================

@@ -91,6 +91,8 @@ local function _apply_hotstrings_scope(ctx, mode)
 	-- Runs while paused: a pause stops typing, not configuration (EDD-1).
 	local committed = require("hotstrings.engine.catalogue.scope").apply(mode,
 		{ dynamic = ctx.dyn_hotstrings, preview = ctx.tooltip_preview })
+	-- The scope rewrites the hotstrings section, the dictionary leaves included: the layer follows.
+	if committed == true then require("dictionary.engine.dictionary_layer").on_config_changed("hotstrings scope") end
 	if committed == true and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 	return committed
 end
@@ -1044,6 +1046,8 @@ local function _manifest_hotstring_rows(ctx, config)
 		if not committed then
 			SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
 		end
+		-- A language list changed: the dictionary layer may load another dictionary.
+		if committed then require("dictionary.engine.dictionary_layer").on_config_changed("language menu") end
 		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		return committed
 	end
@@ -1057,6 +1061,28 @@ local function _manifest_hotstring_rows(ctx, config)
 				app = app, app_name = app,
 				set_languages = function(list) return language_changed(LanguageSettings.set_languages(list)) end,
 				set_app_languages = function(list) return language_changed(LanguageSettings.set_app_languages(app, list)) end,
+			})
+		end,
+		-- « Langues du dictionnaire » and « Désactiver dans <application> » of the
+		-- dictionary group: the shared rows (_shared/dictionary/engine/menu_rows.lua),
+		-- written through the dictionary settings owner, which the layer then follows.
+		["hotstring_dictionary_languages"] = function()
+			local DictionarySettings = require("dictionary.engine.dictionary_settings")
+			local settings = DictionarySettings.current()
+			local front = LanguageSettings.current_app()
+			local function dictionary_changed(name, list)
+				return language_changed(DictionarySettings.set(name, list))
+			end
+			return require("dictionary.engine.menu_rows").rows({
+				t = i18n_safe,
+				available = require("dictionary.engine").available_languages(
+					require("core.fs.engine.paths").shared("dictionary/data")),
+				languages = settings.languages,
+				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
+				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
+				disabled_apps = settings.disabled_apps,
+				set_languages = function(list) return dictionary_changed("languages", list) end,
+				set_disabled_apps = function(list) return dictionary_changed("disabled_apps", list) end,
 			})
 		end,
 		["hotstring_disabled_entries"] = function()
@@ -1687,6 +1713,29 @@ local function _manifest_hotstring_rows(ctx, config)
 	params_handlers["delays_colors"] = nil
 
 	local group_builders = {
+		-- « Dictionnaire »: the autocorrection and completion switches, drawn where
+		-- the manifest hangs its two `feature` rows, then the languages list.
+		["hotstrings_dictionary"] = function(c)
+			local DictionarySettings = require("dictionary.engine.dictionary_settings")
+			local dictionary_ctx = {}
+			for key, value in pairs(c) do dictionary_ctx[key] = value end
+			dictionary_ctx.feature_rows = {}
+			for key, value in pairs(c.feature_rows or {}) do dictionary_ctx.feature_rows[key] = value end
+			for _, name in ipairs({ "autocorrect", "completion" }) do
+				local path = DictionarySettings.PATH[name]
+				local label = i18n_safe(require("menu.engine.manifest_reader").find_entry_by_path(path).description_key)
+				dictionary_ctx.feature_rows[path] = function()
+					local checked = DictionarySettings.current()[name] == true
+					return { label = label, checked = checked, action = function()
+						local committed = DictionarySettings.set(name, not checked)
+						if committed then require("menu.ui.builder.feature_notice").feature(label, not checked) end
+						-- Reports a refused write and has the layer follow a committed one.
+						return language_changed(committed)
+					end }
+				end
+			end
+			return ManifestMenu.build("hotstrings_dictionary_group", "Hotstrings", nil, nil, dictionary_ctx, providers)
+		end,
 		["hotstrings_params"] = function(c)
 			-- `repeat_key` is a `check` row: the renderer draws it from the
 			-- declaration and this driver supplies only the toggle and the state

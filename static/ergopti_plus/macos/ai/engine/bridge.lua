@@ -43,6 +43,7 @@ local AgentRunner      = require("ai.engine.agent.runner")
 local Registry         = require("hotstrings.engine.expander.registry")
 local hotstrings_config = require("hotstrings.engine.catalogue.config")
 local expander         = require("hotstrings.engine.expander.expander")
+local DictionaryLayer  = require("dictionary.engine.dictionary_layer")
 local TimerScheduler   = require("core.events.timer_scheduler")
 local ManifestReader = require("menu.engine.manifest_reader")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
@@ -395,6 +396,14 @@ function M.note_user_activity(reason)
 		Logger.error(LOG, "Activity cancellation cleanup could not be scheduled (%s).", tostring(reason))
 	end
 	return true
+end
+
+
+--- Whether a hotstring preview is on screen: the dictionary correction never
+--- fires under one. O(1), eventtap-safe.
+--- @return boolean
+function M.is_hotstring_preview_visible()
+	return type(tooltip.is_hotstring_visible) == "function" and tooltip.is_hotstring_visible() == true
 end
 
 
@@ -812,6 +821,35 @@ end
 ---   4. Otherwise → reset predictions and arm the inactivity timer.
 ---
 --- @param buf string The current typed buffer.
+--- Offers the dictionary completion of the word being typed
+--- (dictionary/engine/dictionary_layer.lua) in the prediction tooltip, as a
+--- local suggestion Tab accepts. Called where the preview found no hotstring
+--- for the keystroke; the work runs once the eventtap callback has returned,
+--- behind the dismissals that keystroke queued, and is dropped when a newer
+--- preview or reset came first or something already shows (a hotstring
+--- preview, an AI prediction or its loading row win).
+--- @param buf string The buffer the preview ran for.
+local function offer_dictionary_completion(buf)
+	if not DictionaryLayer.completion_wanted() then return end
+	local generation = _preview_render_generation
+	local state = _state
+	local scheduled_ok, scheduled = xpcall(function()
+		return SyntheticInput.defer_after_callback("dictionary completion", function()
+			if generation ~= _preview_render_generation or _state ~= state or state.buffer ~= buf then return end
+			if not M.is_runtime_available() or tooltip.is_visible() then return end
+			local suggestion = DictionaryLayer.completion_for(buf, state.start_is_word_boundary)
+			if suggestion == nil then return end
+			local shown = engine.show_local_suggestion(suggestion.output, function()
+				return expander.apply_dictionary_completion(suggestion, buf)
+			end)
+			if shown ~= true then Logger.warn(LOG, "Dictionary completion was not shown.") end
+		end)
+	end, debug.traceback)
+	if not scheduled_ok or scheduled ~= true then
+		Logger.error(LOG, "Dictionary completion could not be scheduled: %s.", tostring(scheduled))
+	end
+end
+
 local function update_preview_body(buf)
 	if not require_state("update_preview") then return end
 	local context_generation = _state.llm_context_generation
@@ -851,7 +889,7 @@ local function update_preview_body(buf)
 	-- by is_autocorrect_preview_enabled, so they can't surface a tooltip either.
 	-- Reset predictions (clean up stale state) and return immediately.
 	if not llm_on and not is_star_preview_enabled and not is_autocorrect_preview_enabled then
-		M.reset_predictions()
+		if M.reset_predictions() == true and not empty_buffer then offer_dictionary_completion(buf) end
 		return
 	end
 
@@ -1340,6 +1378,7 @@ local function update_preview_body(buf)
 			return
 		end
 		local reset_committed = M.reset_predictions() == true
+		if reset_committed then offer_dictionary_completion(buf) end
 		-- Inside a word nothing is armed: an automatic prediction waits for a word end.
 		if llm_on and reset_committed and ends_word(ai_context) then
 			local timer_committed = arm_llm_timer("No-match word-end LLM timer", engine.start_timer_word_end)
@@ -1935,6 +1974,10 @@ function M.handle_llm_keys(keyCode, flags, is_ignored)
 	if not engine.is_visible() then return false end
 
 	local preds = engine.get_predictions()
+
+	-- A local dictionary completion is accepted with Tab only: Return, a digit
+	-- or an arrow keeps its meaning and the typing path dismisses the suggestion.
+	if engine.local_suggestion_visible() and keyCode ~= KEYCODE_TAB then return false end
 
 	-- The exact navigation chord moves through several predictions and is
 	-- consumed, so the application never sees it and the main eventtap does not

@@ -92,7 +92,8 @@ _MetaCheckBootDeferredTasks() {
 		"DriverControl_Start()",
 		"DevSourceWatcher_Start(",
 		"FieldRun_Start(",
-		"KL_IngestStart()" ] {
+		"KL_IngestStart()",
+		"TimerArmOneShotMs(DictionaryLayer_BootStart, 1)" ] {
 		Pos := InStr(Body, Probe)
 		Assert(Pos > 0, "ErgoptiPlus.ahk must call '" . Probe . "' at boot")
 		Assert(Pos > ReadyPos,

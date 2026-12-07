@@ -160,6 +160,24 @@
 					"uniqueItems": true,
 					"items": { "type": "string", "pattern": "^[a-z0-9_]+/[a-z0-9_]+/.+$" }
 				},
+				"dictionary": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"autocorrect": { "type": "boolean" },
+						"completion": { "type": "boolean" },
+						"languages": {
+							"type": "array",
+							"uniqueItems": true,
+							"items": { "type": "string", "enum": ["en", "fr"] }
+						},
+						"disabled_apps": {
+							"type": "array",
+							"uniqueItems": true,
+							"items": { "type": "string", "minLength": 1 }
+						}
+					}
+				},
 				"preview_ai_enabled": { "type": "boolean" },
 				"preview_announcements": { "type": "boolean" },
 				"preview_autocorrect_enabled": { "type": "boolean" },

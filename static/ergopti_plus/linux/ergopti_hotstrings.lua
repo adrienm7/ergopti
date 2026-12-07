@@ -1159,6 +1159,9 @@ local function main()
 	-- once at startup and only ever redrawn by the updater's callback, so every
 	-- category the user enabled or disabled kept its old checkmark until restart.
 	hotstrings_config.init(engine, config_path, function()
+		-- A catalogue reload follows a configuration change: the dictionary layer
+		-- reads its switches and languages again.
+		require("dictionary.engine.dictionary_layer").on_config_changed("hotstring catalogue reload")
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
 	-- The delays of earlier builds are absolute; the file now stores them as offsets
@@ -1684,6 +1687,8 @@ local function main()
 		-- The preview describes the buffer as it was; the character being typed
 		-- now changes it. Dismissed here rather than redrawn, because the redraw
 		-- (if any) happens below once the engine has re-evaluated.
+		-- A row on offer before this key keeps the dictionary layer silent on it.
+		local preview_was_showing = tooltip_preview ~= nil and tooltip_preview.is_showing() == true
 		if tooltip_preview and tooltip_preview.is_visible() then tooltip_preview.hide() end
 
 		-- Any keystroke that is not the immediate Backspace ends the undo window.
@@ -1819,6 +1824,21 @@ local function main()
 					is_private      = engine:derives_from_private(repeated.backspace_count),
 				}
 			end
+		end
+
+		-- The dictionary layer when nothing else matched: the word this end
+		-- character finished is corrected as an autocorrection hotstring (same
+		-- burst, Backspace undo and ledger below). A dynamic rule claiming the
+		-- buffer and a preview row on offer both outrank it
+		-- (dictionary/engine/dictionary_layer.lua).
+		if not result and is_terminator and require("dictionary.engine.dictionary_layer").is_ready()
+			and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
+			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
+			result = require("dictionary.engine.dictionary_layer").correction({
+				buffer = engine:current_buffer(), at_boundary = engine:buffer_starts_at_word_boundary(),
+				terminator = ch, app_id = _cached_app_id, is_terminator = terminators_mod.is_terminator,
+				preview_showing = preview_was_showing, blocked = secure_focus_guard.blocks_text(),
+			})
 		end
 
 		-- Ordinary and single-field dynamic expansions share the admitted field.
@@ -2087,6 +2107,18 @@ local function main()
 			end
 		end
 
+		-- The dictionary completion of the word being typed, once the hotstring
+		-- preview and the AI had their turn: either on screen outranks it.
+		if require("dictionary.engine.dictionary_layer").is_ready() then
+			require("dictionary.engine.dictionary_layer").on_key({
+				expanded = result ~= nil, is_terminator = is_terminator,
+				buffer = engine:current_buffer(), at_boundary = engine:buffer_starts_at_word_boundary(),
+				app_id = _cached_app_id, is_terminator_char = terminators_mod.is_terminator,
+				preview_showing = tooltip_preview ~= nil and tooltip_preview.is_showing() == true,
+				blocked = secure_focus_guard.blocks_text(),
+			})
+		end
+
 		-- Finish the triggering character's prediction work before newer input.
 		-- The matcher already reflects the committed expansion, so queued input
 		-- can itself match or chain without reversing the AI's character order.
@@ -2342,6 +2374,8 @@ local function main()
 				function(word) return engine:is_known_trigger(word) end)
 		end
 		if user_hotstring_native then user_hotstring_native.observe_input() end
+		-- A control key moves or edits the text a dictionary completion was offered for.
+		require("dictionary.engine.dictionary_layer").withdraw()
 		-- Forwarded document controls retire the AI's old caret independently of
 		-- the hotstring word-reset options. Consumed offer chords never get here;
 		-- Undo must withdraw before its early return restores the trigger.
@@ -2730,6 +2764,8 @@ local function main()
 		keystats.withdraw_for_pointer(secure_focus_guard.invalidate)
 		-- A click may clear or move the selection a tone step would replace.
 		if prediction_engine then prediction_engine.drop_tone("pointer click") end
+		-- The clicked caret is not where a dictionary completion was offered.
+		require("dictionary.engine.dictionary_layer").withdraw()
 		-- The guard above emptied the buffer at an unknown position. With
 		-- hotstrings.click_resets_word the clicked caret starts a word instead,
 		-- so a word-start hotstring fires on the first word typed there.
@@ -2954,6 +2990,8 @@ local function main()
 			wrap_on_type.end_selection_window()
 			return true
 		end
+		-- A dictionary completion on screen takes a bare Tab before the AI's chords.
+		if require("dictionary.engine.dictionary_layer").handle_shortcut(detail) then return true end
 		if prediction_engine
 			and type(prediction_engine.handle_shortcut) == "function"
 			and prediction_engine.handle_shortcut(detail) == true then
@@ -3557,6 +3595,7 @@ local function main()
 			-- asked stays open (ui/layout_manager/layout_change.lua).
 			reload_layout_extensions = function() return reload_hotstrings("the layout manager") == true end,
 			on_config_changed = function()
+				require("dictionary.engine.dictionary_layer").on_config_changed("a settings window")
 				if rebuild_tray_menu then rebuild_tray_menu() end
 			end,
 			-- A release chosen in the Versions window is installed: the daemon
@@ -4095,6 +4134,45 @@ local function main()
 		if not loaded then
 			Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
 		end
+	end)
+	-- The dictionary layer starts after « ready » and reads its dictionaries on a
+	-- later turn of its own, only when a switch is on: the boot never waits for
+	-- them (docs/design/dictionary-autocorrect.md). A refusal leaves it off.
+	event_loop.defer(function()
+		local started, failure = pcall(function()
+			local Layer = require("dictionary.engine.dictionary_layer")
+			local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
+			local Conflicts = require("hotstrings.engine.language_conflicts")
+			Layer.init({
+				data_dir = require("core.fs.engine.paths").shared("dictionary/data"),
+				dictionary = require("dictionary.engine"),
+				decode_toml = require("core.text.engine.toml_codec.codec").decode,
+				settings = require("dictionary.engine.dictionary_settings"),
+				typed_languages = function(app) return (Conflicts.languages_for(LanguageSettings.current(), "linux", app)) end,
+				typed_language_lists = function()
+					local typed = LanguageSettings.current()
+					local lists = { typed.languages }
+					for _, list in pairs(typed.apps) do lists[#lists + 1] = list end
+					return lists
+				end,
+				defer = event_loop.defer,
+				overlay = llm_overlay,
+				prediction = prediction_engine,
+				translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+				capture_text_owner = function() return secure_focus_guard.capture_text_owner() end,
+				blocks_text = function() return secure_focus_guard.blocks_text() == true end,
+				inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
+				-- An accepted completion joins the typing ledger as the corrections do.
+				record_completion = function(typed, output, erase)
+					keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
+						Layer.GROUP, erase, false)
+				end,
+				engine = engine,
+				dry_run = opts.dry_run == true,
+			})
+			Layer.apply_settings("startup")
+		end)
+		if not started then Logger.error(LOG, "The dictionary layer was not started: %s.", tostring(failure)) end
 	end)
 
 	-- The idle wait's companions, refilled on every wait: one array, so a wait

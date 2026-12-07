@@ -38,6 +38,7 @@ local AppFilter  = require("ai.engine.prediction.app_filter")
 local Registry   = require("hotstrings.engine.expander.registry")
 local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
+local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -577,6 +578,20 @@ function M.set_language_settings(hotstrings)
 		return false
 	end
 	require("hotstrings.engine.expander.language_filter").publish(hotstrings)
+	return true
+end
+
+--- Publishes the dictionary layer's settings (hotstrings.dictionary: autocorrect,
+--- completion, languages, disabled_apps); the layer loads or releases its
+--- dictionaries on a timer turn of its own (dictionary/engine/dictionary_layer.lua).
+--- @param dictionary table The four leaves; an absent one is its manifest default.
+--- @return boolean committed
+function M.set_dictionary_settings(dictionary)
+	local ok, err = pcall(DictionaryLayer.configure, dictionary or {})
+	if not ok then
+		Logger.error(LOG, "Dictionary settings refused: %s", tostring(err))
+		return false
+	end
 	return true
 end
 
@@ -1433,6 +1448,9 @@ local _tc_char_len     = 1
 local _tc_dt           = 0
 local _tc_complex_mult = 1
 local _tc_is_ignored   = false
+-- An unread field admitted plain hotstrings only (km_utils.window_mode_admits):
+-- the dictionary layer needs a field verdict, like the AI.
+local _tc_window_mode  = false
 
 --- Per-mapping delay + group-enable gate, module-level to avoid closure allocation.
 --- @param m table The mapping entry.
@@ -1552,6 +1570,19 @@ local function run_trigger_checks()
 	if (star_allowed == 0 or _tc_dt <= star_allowed)
 		and Expander.try_repeat_feature(chars, is_ignored) then
 		return true
+	end
+
+	-- The dictionary layer comes last: only an end character no hotstring took,
+	-- not even an expired one, and never under a hotstring preview the user
+	-- was shown (docs/design/dictionary-autocorrect.md, Safety and priority).
+	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
+		and Registry.is_terminator(chars) and not Terminators.matches_magic_event(chars, CoreState.magic_key)
+		and not LLMBridge.is_hotstring_preview_visible() then
+		local correction = DictionaryLayer.correction_for(
+			CoreState.buffer:sub(1, #CoreState.buffer - #chars), CoreState.start_is_word_boundary, chars)
+		if correction and Expander.try_dictionary_correction(correction, chars, _tc_char_len) then
+			return true
+		end
 	end
 
 	return false
@@ -2113,6 +2144,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		_tc_char_len = text_utils.utf8_len(chars)
 	end
 	_tc_dt           = dt
+	_tc_window_mode  = window_mode
 	_tc_complex_mult = complex_mult
 	-- The same two values for the cascade's further steps (expander.lua).
 	CoreState.cascade_elapsed      = dt

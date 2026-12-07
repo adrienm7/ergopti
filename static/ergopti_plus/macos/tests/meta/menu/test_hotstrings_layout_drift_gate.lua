@@ -78,6 +78,9 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- « Je tape aussi en » and « Ne plus jamais corriger » (2026-12-04).
 	"list:hotstring_typed_languages",
 	"list:hotstring_disabled_entries",
+	-- The offline dictionary layer (2026-12-07): its two switches and its
+	-- language list, in a group dictionary/ui/menu_rows.lua renders.
+	"group:hotstrings_dictionary",
 	-- No whole-tree « all sections » row since 2026-10-17: it switched on the
 	-- packs of every language at once. Each submenu owns its bulk rows.
 	"---",
@@ -274,6 +277,7 @@ helpers.describe("menu drift gate (macOS): hotstrings_menu/layout_menu manifest 
 		for _, id in ipairs({
 			"hotstring_typed_languages",
 			"hotstring_disabled_entries",
+			"hotstring_dictionary_languages",
 			"hotstring_categories_standard",
 			"hotstring_languages",
 			"hotstring_personal",

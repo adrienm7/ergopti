@@ -1716,6 +1716,66 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.dictionary.autocorrect",
+		"family": "feature",
+		"labels": {
+			"fr": "Corriger les fautes de frappe (dictionnaire hors ligne)",
+			"en": "Correct typos (offline dictionary)"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.dictionary.completion",
+		"family": "feature",
+		"labels": {
+			"fr": "Proposer la fin des mots (Tab)",
+			"en": "Suggest word completions (Tab)"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.dictionary.languages",
+		"family": "setting",
+		"labels": {
+			"fr": "Langues du dictionnaire",
+			"en": "Dictionary languages"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.dictionary.disabled_apps",
+		"family": "setting",
+		"labels": {
+			"fr": "Applications sans dictionnaire",
+			"en": "Applications without the dictionary"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "llm.enabled",
 		"family": "feature",
 		"labels": {

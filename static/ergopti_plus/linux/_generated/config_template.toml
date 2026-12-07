@@ -537,6 +537,14 @@ time_activation_seconds = 0.75
 
 
 
+[hotstrings.dictionary]
+autocorrect = false
+completion = false
+languages = ["fr"]
+disabled_apps = []
+
+
+
 
 
 [llm]

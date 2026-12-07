@@ -116,6 +116,11 @@ local KEY_MAP = {
 	typed_languages_apps                 = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES_APPS      },
 	disabled_entries                     = { sec = "hotstrings", key = LEAF.DISABLED_ENTRIES          },
 	click_resets_word                    = { sec = "hotstrings"                                        },
+	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
+	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
+	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
+	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
+	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
 	arrow_resets_word                    = { sec = "hotstrings"                                        },

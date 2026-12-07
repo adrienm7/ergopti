@@ -2346,6 +2346,18 @@ local keymap_started = keymap.start()
 if keymap_started ~= true then
 	error("keymap.start did not commit")
 end
+-- The dictionary layer's ports; its dictionaries load only once the boot is
+-- complete (mark_ready below), on a timer turn of their own.
+local DictionaryLayer = require("dictionary.engine.dictionary_layer")
+DictionaryLayer.init(DictionaryLayer.production_deps())
+if keymap.set_dictionary_settings({
+	autocorrect = boot_saved_prefs.dictionary_autocorrect,
+	completion = boot_saved_prefs.dictionary_completion,
+	languages = boot_saved_prefs.dictionary_languages,
+	disabled_apps = boot_saved_prefs.dictionary_disabled_apps,
+}) ~= true then
+	error("the dictionary settings did not commit before the keymap ran")
+end
 Boot.mark("Keymap engine started")
 Boot.stage("UI: karabiner.init")
 
@@ -2558,6 +2570,7 @@ end)
 
 Boot.mark("Boot complete (post-init deferrals scheduled)")
 Boot.complete()
+require("dictionary.engine.dictionary_layer").mark_ready()
 -- A release swap that opened this build keeps it only once it reports ready.
 require("infra.updater_boot_ready").report("boot complete")
 -- The reload this boot follows, from its reload call to this boot's end.
