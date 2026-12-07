@@ -842,8 +842,12 @@ held modifiers after a chord. Watchers that ignore F20 by keycode (the tooltip
 dismiss lists) must ignore F19 too.
 
 A sentinel that must keep the hand's modifiers cannot be tagged: the tag is
-read by exact flags, so a hand-held Ctrl spoils it, and claiming the hand's
-modifiers to keep it exact breaks the decision vector
+read by exact Ctrl, Option, Cmd and Shift flags, so a hand-held Ctrl spoils it.
+Fn and Caps Lock are never read: macOS sets the Fn flag on every function-key
+event, F20 included, and reading it made every tag fail on a real Mac (the
+one-shot Shift tap armed nothing). Model a sentinel's Quartz flags with Fn set
+in tests, and never put Fn in a tag. Claiming the hand's modifiers to keep a
+tag exact breaks the decision vector
 `hold_key_tap_keeps_a_modifier_held_before_it`. F21 to F24 are no escape: the
 macOS HID table (IOHIDFamily `Cosmo_USB2ADB.c`) maps them to DEADKEY, so no
 event reaches Quartz. The tap-hold modifier-hold marker is therefore the
