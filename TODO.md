@@ -782,36 +782,21 @@ The decisions are in [maintainer decisions](docs/memory/maintainer-decisions.md)
 optional auto-clicker », « Ctrl+O is the OCR capture »). Done: the screen vision service on the three OS
 ([docs/design/screen-vision.md](docs/design/screen-vision.md)), the shared matcher, text targets, policy, presets and
 session with their corpora (replayed by the three suites), the « Anti-veille » submenu (presets as a radio group, the
-switches, the click counter, the reasons), Ctrl+M running the active preset on the three OS.
+switches, the click counter, the reasons), Ctrl+M running the active preset on the three OS. Done on 2026-12-07: the
+library window's « Ajouter » (empty lists were sent as `{}` on macOS and Linux and the page's redraw failed, so an added
+target never showed; every list is now a JSON array and every failure reaches the status line); the macOS
+ScreenCaptureKit capture from macOS 14 (compiled and its matcher XCTest green on the hosted macOS 15 and 26 cells, run
+47759100333); the Linux region cascade (`platform/system/region_capture.lua`: the desktop's screenshot portal first
+under Wayland, each tool a logged step, Escape ends it, no tool is `capture_tool_missing`); the Linux red tray rows
+for a missing tesseract or X11 capture, reported before a refusal and cleared once the part works; the first hosted
+runs (the macOS launcher and its XCTest, the Windows C# assembly and its corpus replay, the AHK units, all green in run
+47759100333).
 
-- [ ] **First hosted runs to read:** the macOS launcher worker (`ScreenVisionWorker.swift`, typechecked only against
-      stubs here) and the Windows AHK twins, worker and C# (the C# compiled against .NET Framework 4.8 here; the AHK and
-      PowerShell never ran here).
-- [ ] **macOS ScreenCaptureKit:** `CGWindowListCreateImage` is obsoleted from macOS 15; move the capture to
-      `SCScreenshotManager` (macOS 14+) and keep CoreGraphics below it.
-- [ ] **Linux Wayland region capture:** the xdg-desktop-portal Screenshot for a region; today a region needs X11 and
-      the Ctrl+O action uses the screenshot tool cascade (grim and slurp, GNOME, KDE, maim).
-- [ ] **component_status rows, field check on Linux:** a missing tesseract (Ctrl+O, a text target) or X11 capture
-      (auto-click) is a red tray row once a feature asks for it, and the row leaves once the tool is installed. macOS
-      and Windows show the same problems as red rows of the « Anti-veille » submenu (component_status rows are
-      Linux's, platform_reason.component_status_rows_are_linux).
-- [ ] **Library window field checks, one per OS** (done in code: « Anti-veille › Bibliothèque… » opens
-      `_shared/ui/keep_awake_library` on the three OS through one protocol, `keep_awake_library.json`): create, duplicate,
-      rename, delete and activate a preset; « Ajouter un bouton… » on a real Copilot prompt then Ctrl+M clicks it; an
-      imported JPEG, GIF (first frame) and HEIC become library PNGs (Linux needs ImageMagick, HEIC also its libheif);
-      a preset exported on Windows imports on macOS and Linux with its images, and the other way round.
-- [ ] **Ctrl+O « Capture → texte » field checks, one per OS** (done in code: the shared flow
-      `_shared/shortcuts/engine/ocr_capture.lua` and its corpus, Ctrl+B wraps in parentheses on the three OS): draw a
-      two-line region, the clipboard holds both lines; Escape and an empty drag change nothing; a blank region keeps the
-      clipboard with the « aucun texte reconnu » notice. macOS without the Screen Recording grant shows its refusal;
-      Windows at 100 % and 150 % on two monitors (the overlay's rectangle must match the captured pixels); Linux on
-      GNOME Wayland (grim, slurp) and X11 (maim).
-- [ ] **Field checks, one per OS**, with a real VS Code Copilot « Autoriser une fois » / « Allow once » prompt:
-      choose « Anti-veille dans VS Code », Ctrl+M: the prompt is clicked once by its caption (light and dark or red
-      theme), the pointer returns, the counter rises by one; a captured image target is clicked the same way; the
-      same prompt in another app, a system « Allow » dialog, a locked screen and a paused Ergopti are never clicked;
-      the first physical input ends the mode. macOS on a Retina and a 1x screen, Windows at 100 % and 150 %, Linux on
-      X11 and on Wayland with VS Code under XWayland.
+What is left needs a real machine; each check is in the field file of its OS: TODO-tests-macos.md
+(`keep_awake_library_add`, `keep_awake_screencapturekit`, `keep_awake_library_window`, `keep_awake_ocr_capture`,
+`keep_awake_auto_click`), TODO-tests-linux.md (`keep_awake_wayland_region`, `keep_awake_component_status`, and the same
+three window, Ctrl+O and auto-click points) and TODO-tests-windows.md (« Anti-sleep auto-clicker »: the PowerShell
+vision worker's first live run, which no CI step runs, the window, Ctrl+O and auto-click).
 
 ## Dev prerelease numbering (maintainer request, 2026-11-23)
 
@@ -1037,11 +1022,8 @@ green `dev` run that follows the v1.1.1 release.
       `ConfigDirPath` must do nothing). The Swift launcher gets only a regenerated constant (`kMacOSConfigHomeRelativePath`):
       compile it. Boot a Mac with the old folder and read the log lines and the marker
       `<support>/config-moved-to-dot-config.txt`.
-- [ ] **[macOS] ScreenCaptureKit** capture from macOS 14 (`ScreenVisionCaptureKit.swift`, `-weak_framework` link): the
-      first hosted macOS cell must compile; check the pixel size and `sourceRect` on Retina and mixed-density screens.
-      Also compile the Swift matcher port (`ScreenVisionMatcher.swift`, exact ratio) and run `swift test`.
 - [ ] **[Linux] AppImage self-update** on a real AppImage and a real release (FUSE, `$APPIMAGE`, the new daemon reports
-      its pid, rollback to `<file>.old` and `<file>.failed-<pid>`); the Wayland screenshot portal (GNOME and Plasma);
+      its pid, rollback to `<file>.old` and `<file>.failed-<pid>`) (the Wayland screenshot portal is `keep_awake_wayland_region` in TODO-tests-linux.md);
       the display scale read (`GDK_SCALE`, `Xft.dpi`: GNOME text scaling moves `Xft.dpi`, a wrong read means a
       template that never matches, no fallback after a miss: decide whether to add one).
 - [ ] **[Windows] Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\`

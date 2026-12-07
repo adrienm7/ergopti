@@ -311,6 +311,28 @@ eader.sqlite` held open by another program, press Reset: the status line says th
       keep-awake, quit the driver from the tray after 2 min and start it again: the log holds « Keep-awake
       stopped. » after « Exit accepted », and the dashboard counts those 2 min today (they were lost before).
 
+### Anti-sleep auto-clicker
+
+- [ ] **PowerShell vision worker, first live run:** `vendor/ergopti_screen_vision_worker.ps1` never runs in CI (the C#
+      assembly builds and replays the matcher corpus there, run 47759100333). Start Ergopti, open « Anti-veille ›
+      Bibliothèque… »: the log names the worker started under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` and its
+      ready answer (capture and OCR ok); quit Ergopti: no `powershell.exe` of the worker remains (`Get-Process
+  powershell`), and the queue folder holds at most `[screen_vision] capture_keep_requests` captures.
+- [ ] **Anti-sleep library window:** « Anti-veille › Bibliothèque… »: create, duplicate, rename, delete and make
+      active a preset (each change shows « Saved. » and survives a close and reopen); « Ajouter » with a caption on
+      « Simple »: the text row appears at once; « Ajouter un bouton… » on a real Copilot prompt: its thumbnail
+      appears, then Ctrl+M clicks it; an imported JPEG, GIF (first frame) and HEIC become library PNGs; a preset
+      exported here imports on macOS and Linux with its images, and the other way round. A refused edit shows
+      « Not saved: <reason>. », never nothing.
+- [ ] **Ctrl+O « Capture → texte »:** draw a two-line region: the clipboard holds both lines; Escape and an empty
+      drag change nothing; a blank region keeps the clipboard with « aucun texte reconnu ». At 100 % and 150 % on two
+      monitors: the overlay's rectangle matches the captured pixels.
+- [ ] **Anti-sleep auto-click on a real Copilot prompt:** choose « Anti-veille dans VS Code » and press Ctrl+M with
+      a Copilot « Autoriser une fois » / « Allow once » prompt on screen: it is clicked once by its caption (light,
+      dark and red themes), the pointer returns, the counter rises by one; a captured image target is clicked the
+      same way; the same prompt in another app, a UAC or system « Allow » dialog, a locked screen and a paused
+      Ergopti are never clicked; the first physical input ends the mode. At 100 % and 150 %.
+
 ### Pause, startup, updates and network
 
 - [ ] **Silent component failures (fixed 2026-11-25, never run on Windows):** with WebView2 removed or blocked

@@ -1081,6 +1081,30 @@
 			"title": "Anti-sleep library window: « Ajouter » adds a text and a drawn button",
 			"checks": [],
 			"not_testable": "A person types in the window and draws a region with screencapture on a real screen; the add flow through the real window module and a fake capture is unit-tested (test_keep_awake_library_window, keep_awake_library_host_contract) and the page in Chromium (keep-awake-library-add.playwright.cjs)."
+		},
+		{
+			"id": "keep_awake_screencapturekit",
+			"title": "Anti-sleep capture through ScreenCaptureKit on macOS 14+",
+			"checks": [],
+			"not_testable": "The pixels of a real Retina and a 1x screen are needed; the launcher compiles and its matcher XCTest passes in the hosted macOS 15 and 26 cells."
+		},
+		{
+			"id": "keep_awake_library_window",
+			"title": "Anti-sleep library window: presets, imports and cross-OS export",
+			"checks": [],
+			"not_testable": "A person creates, renames and activates presets and imports files on a real desktop; the store, the host and the page are unit-tested (keep_awake_library_host_contract, keep-awake-library-add.playwright.cjs)."
+		},
+		{
+			"id": "keep_awake_ocr_capture",
+			"title": "Ctrl+O « Capture → texte »",
+			"checks": [],
+			"not_testable": "A person draws a region on a real screen and reads the clipboard; the flow replays ocr_capture_vectors.json in the unit suites."
+		},
+		{
+			"id": "keep_awake_auto_click",
+			"title": "Anti-sleep auto-click on a real VS Code Copilot prompt",
+			"checks": [],
+			"not_testable": "A real VS Code Copilot prompt must be on screen and clicked; the matcher, policy and session replay their corpora in the unit suites."
 		}
 	]
 }
