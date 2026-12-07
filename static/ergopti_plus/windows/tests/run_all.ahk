@@ -906,6 +906,7 @@ _LLM_Deps_State := "ready"
 #Include ../ai/engine/prediction/engine.ahk
 #Include unit/ai/prediction/test_engine.ahk
 #Include unit/ai/prediction/test_engine_state.ahk
+#Include unit/ai/prediction/test_concurrent_candidates.ahk
 #Include unit/ai/prediction/test_engine_pointer_dismiss.ahk
 #Include unit/ai/prediction/test_pointer_watch_pause.ahk
 #Include unit/ai/api/test_semantic_config_identity.ahk

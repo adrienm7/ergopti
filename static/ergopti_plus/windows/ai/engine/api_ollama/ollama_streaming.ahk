@@ -42,14 +42,20 @@
  * @param {Func|Integer} CurrentFn - Bounded, non-blocking requester admission, or 0.
  *   May run in the short publication Critical: no file/network/menu I/O or
  *   synchronous callback dispatch. A native focus peek must remain non-blocking.
+ * @param {Integer} Concurrent - True for one candidate of a request the plan
+ *   sends at once (LLM_RequestPlanBatching "concurrent"): it takes its own slot
+ *   beside the others instead of coalescing, so Ollama's parallel slots decode
+ *   the candidates together. False keeps the single-flight coalescing.
  * @returns {Integer} The request id, for correlating log lines. Aborting is
- *                    always all-or-nothing via LLM_OllamaCancelAllAsync — the
- *                    registry holds at most one in-flight slot by design.
+ *                    always all-or-nothing via LLM_OllamaCancelAllAsync, which
+ *                    retires every slot, concurrent candidates included.
  */
-LLM_OllamaGenerate_Async(model, system_prompt, full_text, temperature, on_success, on_fail, stop_sequences := "", max_tokens := "", is_batch := false, tail_text := "", payload := "", CurrentFn := 0) {
+LLM_OllamaGenerate_Async(model, system_prompt, full_text, temperature, on_success, on_fail, stop_sequences := "", max_tokens := "", is_batch := false, tail_text := "", payload := "", CurrentFn := 0, Concurrent := false) {
 	global _LLM_Ollama_AsyncCounter, _LLM_Ollama_Pending, LLM_OLLAMA_BASE_URL
 	if !HasMethod(CurrentFn, "Call") && !(CurrentFn is Integer && CurrentFn == 0)
 		throw TypeError("Ollama requester admission must be callable or 0.")
+	if !(Concurrent is Integer) || (Concurrent != 0 && Concurrent != 1)
+		throw TypeError("Ollama concurrent admission must be a boolean.")
 	if HasMethod(CurrentFn, "Call") {
 		on_success := _LLM_Ollama_InvokeRequesterCurrent.Bind(CurrentFn, on_success, "on_success")
 		on_fail := _LLM_Ollama_InvokeRequesterCurrent.Bind(CurrentFn, on_fail, "on_fail")
@@ -93,7 +99,11 @@ LLM_OllamaGenerate_Async(model, system_prompt, full_text, temperature, on_succes
 	try {
 		if !_LLM_Ollama_RequesterCurrent(CurrentFn)
 			return req_id
-		if (_LLM_Ollama_Async.Count > 0) {
+		; A concurrent candidate never waits behind its siblings: coalescing keeps
+		; one pending job, so the second candidate would displace the first.
+		if Concurrent
+			Entry := _LLM_Ollama_ReserveAsync(job)
+		else if (_LLM_Ollama_Async.Count > 0) {
 			Busy := true
 			if _LLM_Ollama_Pending is Map && _LLM_Ollama_Pending["req_id"] > req_id {
 				; Only a published newer job supersedes this invocation. A refused

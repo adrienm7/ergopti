@@ -1022,12 +1022,22 @@ function M.predict(context, output_context, override, automatic)
 		params.context_tail = Rewrite.sentence_span(params.context)
 		params.max_tokens = Rewrite.max_tokens(params.context_tail)
 	end
-	-- llm.generation.sequential_mode is a plan input on every driver (PPT-03). A
-	-- Linux backend serves one request at a time, so the variants below go one
-	-- after another whatever the plan's `concurrent` says, as every macOS backend does.
-	local batching = require("ai.engine.request_plan.batching").plan(profile.batch == true, requested,
-		Settings.get(require("settings.engine.keys").LEAF.SEQUENTIAL_MODE))
+	-- llm.generation.sequential_mode and the backend are plan inputs on every
+	-- driver (PPT-03, inference.json candidates): Ollama receives every
+	-- candidate's request at once, so they decode together on its parallel slots
+	-- over the shared cached prompt; the API backend, a batch and sequential
+	-- mode keep one request after another.
+	local Batching = require("ai.engine.request_plan.batching")
+	local batching = Batching.plan(profile.batch == true, requested,
+		Settings.get(require("settings.engine.keys").LEAF.SEQUENTIAL_MODE),
+		Batching.backend_overlaps(Inference.candidates(), M.get_backend() == "api" and "remote" or "ollama"))
 	local is_batch = batching.mode == "batch"
+	-- Concurrent candidates: the requests still running, the partial each one
+	-- streams (by attempt index), whether any answered, and whether a refused
+	-- key stopped the refills. The group token tells the transport which
+	-- requests belong to this prediction and may run together.
+	local concurrent = { on = batching.concurrent, inflight = 0, streaming = {}, answered = false,
+		stopped = false, group = {} }
 	local base_temperature = Settings.get("temperature")
 	local auto_raise = Settings.get(require("settings.engine.keys").LEAF.AUTO_RAISE_TEMP) == true
 	local system_prompt = resolve_system_prompt(profile, params, batching.per_call)
@@ -1092,6 +1102,10 @@ function M.predict(context, output_context, override, automatic)
 		local visible = {}
 		for index, candidate in ipairs(candidates) do visible[index] = candidate end
 		if partial then append_unique(visible, partial, 0) end
+		-- Concurrent candidates each stream into their own row, in sending order.
+		for index = 1, request_index do
+			if concurrent.streaming[index] then append_unique(visible, concurrent.streaming[index], 0) end
+		end
 		meta.loading = _predicting
 		-- A preview shown meanwhile keeps the window: nothing is offered, and its
 		-- expiry asks again.
@@ -1130,8 +1144,49 @@ function M.predict(context, output_context, override, automatic)
 		return true
 	end
 
+	--- Ends the request once its last call settled with at least one answer:
+	--- reports the generation, then offers the candidates (or types the first).
+	local function finish_answered()
+		_predicting = false
+		meta.loading = false
+		if _observers.generation then
+			local reported = tokens.prompt ~= nil and {
+				prompt_tokens = tokens.prompt, completion_tokens = tokens.completion,
+				total_tokens = tokens.prompt + tokens.completion, est_cost_usd = tokens.cost } or {}
+			reported.count = #candidates
+			local observed, observe_err = pcall(_observers.generation, _suggestion_context, reported)
+			if not observed then Logger.warn(LOG, "Prediction generation observer failed: %s", require("ai.engine.settings.error_log").describe(observe_err)) end
+		end
+		if #candidates > 0 then
+			publish()
+			-- Inline mode: the finished prediction goes through the same
+			-- acceptance as Tab, which rechecks the request, the focus, the
+			-- pause and privacy. A rewrite, or a correction that erases what
+			-- the user typed, keeps its offer: it is never applied without
+			-- the user's own accept.
+			local first = candidates[1]
+			if inline and not rewrite and (first.deletes or 0) <= trigger_chars and request_current(false) then
+				Logger.info(LOG, "Inline mode: typing the finished prediction (%d byte(s)).", #first.to_type)
+				M.accept(1)
+			elseif inline then
+				Logger.info(LOG, "Inline mode leaves an erasing prediction to the offer.")
+			end
+		else clear_offer() end
+	end
+
+	--- Ends the request after its last call failed: what arrived stays on offer.
+	local function finish_failed()
+		_predicting = false
+		meta.loading = false
+		if #candidates > 0 then publish() else clear_offer() end
+	end
+
 	local dispatch
-	dispatch = function()
+	--- Sends the next call. Concurrent candidates go out together from the first
+	--- call; a refill (a retry or the replacement of a duplicate) goes alone.
+	--- @param retry table|nil The retry policy's { tokens, temperature } for a concurrent retry.
+	--- @param refill boolean|nil True when the call replaces a settled concurrent candidate.
+	dispatch = function(retry, refill)
 		if not request_current(true) then return end
 		local kind = M.get_backend()
 		local now = _clock_ms()
@@ -1201,9 +1256,10 @@ function M.predict(context, output_context, override, automatic)
 		local sent_tokens = require("ai.engine.request_plan.token_budget").for_call(
 			rewrite and params.max_tokens or _max_tokens or params.max_tokens, batching.per_call)
 		-- A retry is not streamed, as on Windows (DispatchVariant) and macOS.
-		local retrying = retry_call ~= nil
-		if retry_call then
-			sent_tokens, sent_temperature = retry_call.tokens, retry_call.temperature
+		local retrying = retry_call ~= nil or retry ~= nil
+		local budget = retry or retry_call
+		if budget then
+			sent_tokens, sent_temperature = budget.tokens, budget.temperature
 			retry_call = nil
 		end
 		--- Gives the next attempt the retry policy's room after this one yielded nothing.
@@ -1215,6 +1271,7 @@ function M.predict(context, output_context, override, automatic)
 		local function attempts_remain()
 			return not is_batch and #candidates < requested and request_index < max_attempts
 		end
+		if concurrent.on then concurrent.inflight = concurrent.inflight + 1 end
 		local dispatched = backend.chat(target, model, messages, {
 			runtime_response = runtime_response,
 			stream = DisplaySettings.get("streaming") == true and not retrying,
@@ -1224,20 +1281,79 @@ function M.predict(context, output_context, override, automatic)
 			-- prompt asks for the two-line correction format or a batch. By id, a
 			-- user's copy of "basic" never got the single-line stops.
 			line_mode = not is_batch and not system_prompt:find("TAIL_CORRECTED", 1, true),
+			-- Joins the other candidates of this prediction in flight instead of replacing them.
+			candidate = concurrent.on and { group = concurrent.group, index = dispatch_index } or nil,
 		}, function(delta)
 			if not request_current(false) then return end
 			streamed = streamed .. think_filter:feed(delta)
 			if DisplaySettings.get("streaming") ~= true then return end
 			if requested > 1 and DisplaySettings.get(require("settings.engine.keys").LEAF.STREAMING_MULTI) ~= true then return end
 			local partials = parse_response(streamed, is_batch, trigger_chars)
+			if concurrent.on then
+				concurrent.streaming[dispatch_index] = partials[#partials]
+				publish()
+				return
+			end
 			publish(partials[#partials])
 		end, function(full_text, err, usage)
 			terminal_seen = true
+			if concurrent.on then
+				concurrent.inflight = concurrent.inflight - 1
+				concurrent.streaming[dispatch_index] = nil
+			end
 			if not request_current(true) then return end
 			if type(usage) == "table" then
 				tokens.prompt = (tokens.prompt or 0) + (tonumber(usage.prompt_tokens) or 0)
 				tokens.completion = (tokens.completion or 0) + (tonumber(usage.completion_tokens) or 0)
 				tokens.cost = (tokens.cost or 0) + (tonumber(usage.est_cost_usd) or 0)
+			end
+			if concurrent.on then
+				-- One candidate of several settled: the others keep running. A
+				-- failed, empty or duplicate one is replaced alone while the
+				-- attempt budget lasts; the request ends with its last call.
+				local refill_budget
+				if err then
+					if err ~= "cancelled" then
+						Logger.warn(LOG, "Prediction candidate %d/%d failed: %s", dispatch_index, max_attempts,
+							require("ai.engine.settings.error_log").describe(err))
+					end
+					if require("ai.engine.policy.failure_class").is_authentication_failure(err) then
+						Logger.warn(LOG, "Prediction stopped: the credential was refused (no retry).")
+						concurrent.stopped = true
+					end
+					if err == "cancelled" then concurrent.stopped = true end
+					local retry_tokens, retry_temperature = Inference.retry_budget(sent_tokens, sent_temperature)
+					refill_budget = { tokens = retry_tokens, temperature = retry_temperature }
+				else
+					concurrent.answered = true
+					local clean = Parser.strip_thinking(full_text)
+					local parsed = parse_response(clean, is_batch, trigger_chars)
+					for _, candidate in ipairs(parsed) do append_unique(candidates, candidate, 0) end
+					-- An empty or unusable answer is retried with more room; a
+					-- duplicate only spends its attempt, since its call was not too short.
+					if #parsed == 0 then
+						local retry_tokens, retry_temperature = Inference.retry_budget(sent_tokens, sent_temperature)
+						refill_budget = { tokens = retry_tokens, temperature = retry_temperature }
+					end
+					Logger.info(LOG, "Prediction candidate %d complete: %d chars, %d candidates.", dispatch_index,
+						#clean, #candidates)
+				end
+				-- What arrived shows while the others run only under progressive
+				-- display, as the sequential variants do; that also withdraws
+				-- the partial a failed candidate streamed.
+				local progressive = DisplaySettings.get(require("settings.engine.keys").LEAF.STREAMING_MULTI) == true
+				if not concurrent.stopped and #candidates + concurrent.inflight < requested
+					and request_index < max_attempts then
+					if progressive then publish() end
+					dispatch(refill_budget, true)
+					return
+				end
+				if concurrent.inflight > 0 then
+					if progressive then publish() end
+					return
+				end
+				if concurrent.answered then finish_answered() else finish_failed() end
+				return
 			end
 			if err then
 				if err ~= "cancelled" then
@@ -1280,35 +1396,27 @@ function M.predict(context, output_context, override, automatic)
 				dispatch()
 				return
 			end
-			_predicting = false
-			meta.loading = false
-			if _observers.generation then
-				local reported = tokens.prompt ~= nil and {
-					prompt_tokens = tokens.prompt, completion_tokens = tokens.completion,
-					total_tokens = tokens.prompt + tokens.completion, est_cost_usd = tokens.cost } or {}
-				reported.count = #candidates
-				local observed, observe_err = pcall(_observers.generation, _suggestion_context, reported)
-				if not observed then Logger.warn(LOG, "Prediction generation observer failed: %s", require("ai.engine.settings.error_log").describe(observe_err)) end
-			end
-			if #candidates > 0 then
-				publish()
-				-- Inline mode: the finished prediction goes through the same
-				-- acceptance as Tab, which rechecks the request, the focus, the
-				-- pause and privacy. A rewrite, or a correction that erases what
-				-- the user typed, keeps its offer: it is never applied without
-				-- the user's own accept.
-				local first = candidates[1]
-				if inline and not rewrite and (first.deletes or 0) <= trigger_chars and request_current(false) then
-					Logger.info(LOG, "Inline mode: typing the finished prediction (%d byte(s)).", #first.to_type)
-					M.accept(1)
-				elseif inline then
-					Logger.info(LOG, "Inline mode leaves an erasing prediction to the offer.")
-				end
-			else clear_offer() end
+			finish_answered()
 		end)
 		-- A backend can refuse admission while its earlier native transport is
 		-- still settling. A synchronous completion may already own the next
 		-- variant, so only an unacknowledged, current dispatch retires loading.
+		if concurrent.on then
+			if dispatched == false and not terminal_seen then
+				-- Refused before sending: this candidate never runs, the others do.
+				concurrent.inflight = concurrent.inflight - 1
+				Logger.warn(LOG, "Prediction candidate %d could not be dispatched: backend unavailable.", dispatch_index)
+				if concurrent.inflight == 0 and request_current(false) then
+					_inflight_backend = nil
+					if concurrent.answered then finish_answered() else finish_failed() end
+				end
+				return
+			end
+			-- The first call sends the remaining candidates at once, without
+			-- waiting for any answer; a refill goes alone.
+			if not refill and request_index < requested and request_current(false) then dispatch() end
+			return
+		end
 		if dispatched == false and not terminal_seen and dispatch_index == request_index and request_current(false) then
 			_inflight_backend = nil
 			_predicting = false

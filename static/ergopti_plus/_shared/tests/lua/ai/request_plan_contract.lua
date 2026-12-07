@@ -117,7 +117,8 @@ function M.run_batching(helpers, corpus_path)
 	helpers.describe("Shared request plan batching transcripts", function()
 		for _, vector in ipairs(corpus.vectors) do
 			helpers.it("transcript '" .. vector.id .. "'", function()
-				local ok, result = pcall(Batching.plan, vector.batch_profile, vector.requested, vector.sequential_mode)
+				local ok, result = pcall(Batching.plan, vector.batch_profile, vector.requested, vector.sequential_mode,
+					vector.overlaps)
 				if vector.expect_error then
 					helpers.assert_eq(ok, false, "must raise")
 					helpers.assert_contains(tostring(result), vector.expect_error)
@@ -127,6 +128,14 @@ function M.run_batching(helpers, corpus_path)
 				end
 			end)
 		end
+
+		helpers.it("the shipped candidates policy names the backends that overlap", function()
+			local inference = read_json(corpus_path:gsub("tests/corpus/llm/[^/]+$", "ai/data/inference.json"))
+			helpers.assert_eq(#corpus.backend_overlaps > 0, true, "the corpus lists backends")
+			for _, case in ipairs(corpus.backend_overlaps) do
+				helpers.assert_eq(Batching.backend_overlaps(inference.candidates, case.backend), case.expect, case.backend)
+			end
+		end)
 	end)
 end
 

@@ -27,19 +27,21 @@ local ApiOllama = require("ai.engine.api.ollama")
 --- @param count number The predictions asked for.
 --- @param sequential_mode boolean|nil The menu's sequential switch.
 --- @return string|nil strategy "batch", "parallel" or "sequential"; nil when nothing was dispatched.
-local function dispatch(profile, count, sequential_mode)
+--- @param api table|nil The backend module the request goes to; Ollama by default.
+local function dispatch(profile, count, sequential_mode, api)
+	api = api or ApiOllama
 	local saved = {
-		fetch_batch = ApiOllama.fetch_batch,
-		fetch_parallel = ApiOllama.fetch_parallel,
-		fetch_sequential = ApiOllama.fetch_sequential,
+		fetch_batch = api.fetch_batch,
+		fetch_parallel = api.fetch_parallel,
+		fetch_sequential = api.fetch_sequential,
 	}
 	local strategy
-	ApiOllama.fetch_batch = function() strategy = "batch" end
-	ApiOllama.fetch_parallel = function() strategy = "parallel" end
-	ApiOllama.fetch_sequential = function() strategy = "sequential" end
+	api.fetch_batch = function() strategy = "batch" end
+	api.fetch_parallel = function() strategy = "parallel" end
+	api.fetch_sequential = function() strategy = "sequential" end
 	local ok, err = pcall(core.fetch_llm_prediction, "context", "tail", "model", 0.1, 20, count,
 		function() end, function() end, sequential_mode, false, nil, nil, profile)
-	for name, fn in pairs(saved) do ApiOllama[name] = fn end
+	for name, fn in pairs(saved) do api[name] = fn end
 	assert(ok, err)
 	return strategy
 end
@@ -58,6 +60,22 @@ helpers.describe("llm core: the fetch strategy of a prediction request", functio
 		helpers.assert_eq(dispatch({ id = "p", batch = false }, 3, true), "sequential")
 		helpers.assert_eq(dispatch({ id = "p", batch = false }, 1), "sequential")
 	end)
+
+	-- Only a backend of inference.json candidates.concurrent_backends (Ollama)
+	-- receives the candidates at once (concurrent-candidates).
+	for _, case in ipairs({
+		{ backend = "mlx", module = "ai.engine.api.mlx" },
+		{ backend = "api", module = "ai.engine.api.remote" },
+	}) do
+		helpers.it("a plain profile on " .. case.backend .. " keeps one candidate after another", function()
+			local previous = core.get_backend()
+			core.set_backend(case.backend)
+			local ok, result = pcall(dispatch, { id = "p", batch = false }, 3, false, require(case.module))
+			core.set_backend(previous)
+			assert(ok, result)
+			helpers.assert_eq(result, "sequential")
+		end)
+	end
 end)
 
 return true

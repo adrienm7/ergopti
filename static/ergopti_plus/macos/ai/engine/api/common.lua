@@ -171,6 +171,14 @@ for _, key in ipairs(Temperature.POLICY_KEYS) do
 end
 Temperature.validate(DIVERSITY_POLICY)
 
+--- Returns the `candidates` section of inference.json: which backends receive
+--- every candidate's request at once (batching.backend_overlaps reads it and
+--- refuses a missing or malformed one, so no driver guesses).
+--- @return table|nil candidates
+function M.candidates_policy()
+	return INFERENCE.candidates
+end
+
 --- Returns the full retry policy, intended for the sequential fetch loop.
 --- @return number max_multiplier, number retry_temperature_step, number retry_extra_tokens
 function M.get_retry_policy()

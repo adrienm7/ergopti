@@ -522,7 +522,8 @@ helpers.describe("LLM retained native release and stop debt", function()
 			helpers.assert_eq(Sandbox.read_bytes(path), candidate)
 			controls.stop_refused = false
 			helpers.assert_eq(scope.retry_restore(), true)
-			helpers.assert_eq(controls.requests, 1)
+			-- The recommended settings ask Ollama for three candidates, sent at once.
+			helpers.assert_eq(controls.requests, 3)
 			restored(engine, controls, path, live)
 		end)
 	end)

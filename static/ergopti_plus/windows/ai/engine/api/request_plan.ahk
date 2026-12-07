@@ -22,6 +22,9 @@
 ;    predict only when the text ends at a word boundary (EndsAtWordBoundary,
 ;    the shared word_boundary vectors); a keystroke inside a word withdraws
 ;    the pending timer and arms nothing.
+; 6. The backend is a batching input: the candidates of a request overlap only
+;    on a backend of inference.json candidates.concurrent_backends (Ollama),
+;    whose parallel slots then decode them together on the cached prefix.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -254,21 +257,46 @@ class LLMRequestPlan {
 }
 
 /**
+ * Whether a backend serves the calls of one request concurrently: the twin of
+ * batching.lua backend_overlaps, read from inference.json
+ * candidates.concurrent_backends so no driver keeps its own list.
+ * @param {String} Kind The backend kind ("ollama", "mlx", "remote", ...).
+ * @param {Array} Backends The concurrent_backends list; omitted, the shipped one.
+ * @returns {Integer} True when the backend overlaps calls.
+ */
+LLM_RequestPlanBackendOverlaps(Kind, Backends := unset) {
+	if !(Kind is String) || Kind == ""
+		throw ValueError("backend must be a non-empty string")
+	if !IsSet(Backends)
+		Backends := _LLM_Common_GetStringArray("candidates", "concurrent_backends")
+	if !(Backends is Array)
+		throw TypeError("the candidates policy needs a concurrent_backends list")
+	for Name in Backends {
+		if Name == Kind
+			return true
+	}
+	return false
+}
+
+/**
  * Plans the backend calls of one prediction request: a batch profile asks once
  * for every variant, any other asks once per variant. llm.generation.sequential_mode
- * decides whether those calls may overlap, as on macOS and Linux (PPT-03).
+ * decides whether those calls may overlap, as on macOS and Linux (PPT-03), and
+ * only on a backend that serves them concurrently (LLM_RequestPlanBackendOverlaps).
  * @param {Boolean} BatchProfile Whether the profile asks for a batch.
  * @param {Integer} Requested Predictions the request asks for (at least 1).
  * @param {Boolean} SequentialMode llm.generation.sequential_mode.
+ * @param {Boolean} Overlaps Whether the backend serves calls concurrently.
  * @returns {Map} mode ("batch" or "sequential"), calls, per_call and concurrent.
  */
-LLM_RequestPlanBatching(BatchProfile, Requested, SequentialMode) {
+LLM_RequestPlanBatching(BatchProfile, Requested, SequentialMode, Overlaps) {
 	_LLM_RequestPlanRequireBool(BatchProfile, "batch_profile")
 	if !(Requested is Integer) || Requested < 1
 		throw ValueError("requested must be a whole number from 1")
 	_LLM_RequestPlanRequireBool(SequentialMode, ConfigLeaf.SEQUENTIAL_MODE)
+	_LLM_RequestPlanRequireBool(Overlaps, "overlaps")
 	if BatchProfile && Requested > 1
 		return Map("mode", "batch", "calls", 1, "per_call", Requested, "concurrent", false)
 	return Map("mode", "sequential", "calls", Requested, "per_call", 1,
-		"concurrent", (Requested > 1 && !SequentialMode) ? true : false)
+		"concurrent", (Requested > 1 && !SequentialMode && Overlaps) ? true : false)
 }

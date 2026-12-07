@@ -75,6 +75,13 @@ function M.candidate_temperature(base, index, auto_raise)
 	return Temperature.candidate(policy().diversity_temperature, base, index, auto_raise)
 end
 
+--- The `candidates` section: which backends receive every candidate's request
+--- at once (batching.backend_overlaps reads it and refuses a malformed one).
+--- @return table
+function M.candidates()
+	return policy().candidates
+end
+
 --- Attempt budget of a sequential multi-prediction: the shared retry policy's
 --- max_multiplier attempts per requested prediction, as on macOS and Windows.
 --- Failed, empty and duplicate answers spend it; nothing else can extend it.

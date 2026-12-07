@@ -812,6 +812,7 @@ return {
 	"tests.unit.ai.engine.remote.test_local_server_fingerprint",
 	"tests.unit.ai.test_local_server_detection_native",
 	"tests.unit.ai.engine.prediction.test_backend",
+	"tests.unit.ai.engine.prediction.test_concurrent_candidates",
 	"tests.unit.ai.engine.prediction.test_control_retirement",
 	"tests.unit.ai.engine.prediction.test_injection_owner",
 	"tests.unit.ai.engine.ollama.test_model_download",

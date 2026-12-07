@@ -93,15 +93,26 @@ text, so only the new words are prefilled again.
 
 ### Candidates
 
-There are 3 candidates by default, and every driver produces them with
-**3 sequential requests**. Each request starts after the previous one
-completes, with up to 2×3 attempts on failure
-(`_shared/ai/engine/request_plan/batching.lua`). The plan's `concurrent`
-flag exists, but no backend overlaps calls.
+There are 3 candidates by default. Until 2026-12-07 every driver produced
+them with **3 sequential requests**, each starting after the previous one
+completed. Since then the plan (`_shared/ai/engine/request_plan/batching.lua`)
+also takes the backend: `concurrent` is true for a backend listed in
+`_shared/ai/data/inference.json` `candidates.concurrent_backends`, today
+Ollama only, and every driver then sends the three requests **at once**:
 
-Each candidate is a full prefill plus decode. Prefill is mostly cached after
-the first request, but each request repeats the template tail described
-above.
+- each candidate keeps its own temperature of the shared ladder, streams into
+  its own row (the first to stream shows first), and a failed one is retried
+  alone within the 2×3 attempt budget;
+- Ollama queues them on its parallel slots (`OLLAMA_NUM_PARALLEL`), where they
+  share the cached prompt prefix; a one-slot server simply serves them in
+  turn, as before;
+- every cancel kills each candidate's curl.
+
+Ollama ignores `n` (measured), so no backend uses it, and top-k branching
+needs `logprobs` on a path the drivers do not use. MLX (`mlx_lm.server`
+answers one connection at a time), remote providers (billed and rate-limited
+per call) and `llm.generation.sequential_mode` keep one request after
+another.
 
 Since 2026-12-07 every driver sends one temperature ladder, from one
 source of truth: `_shared/ai/engine/policy/temperature.lua` `candidate()`,
@@ -271,13 +282,16 @@ Each item says whether it is implemented.
    2026-12-06, implemented on 2026-12-07 (section 1, Trigger).
 
 2. **Context last.** Implemented on 2026-12-07 (section 1, Request).
-3. **One call for the three candidates.** Replace the sequential triple
-   with, in order of preference, whatever the backend supports as measured:
-   `n`, then concurrent requests on parallel slots, then top-k branching.
-   Show the first candidate as soon as it streams. The plan already has the
-   `concurrent` field (`batching.lua`). This is expected to cut the time to
-   the last candidate from about 3× to about 1.2–1.5× one candidate
-   (expectation).
+3. **One round for the three candidates.** Implemented on 2026-12-07 for
+   Ollama as concurrent requests on the cached prefix (section 1,
+   Candidates). On the benchmark's mock (Ollama-like: no `n`, 3 slots,
+   2 ms per prompt token, 15 ms per decode step), the time to the third
+   candidate of an idle 5-word sweep went from 4358 ms (sequential, before)
+   to 1304 ms (concurrent, after), about one candidate's time; the replay's
+   p50 time to all candidates went from 10340 to 3632 ms. The prefix-cache
+   change of item 2 brought the extended/cold TTFT ratio from 0.93 to 0.21
+   on the same mock. These are mock numbers; a real server's ratio is still
+   to be measured.
 4. **Abort at the server.** Verified on the mock on 2026-12-07 (section 1,
    Cancellation): the drivers' kill stops a server that honours the
    disconnect, for every candidate in flight. `mlx_lm.server` keeps one

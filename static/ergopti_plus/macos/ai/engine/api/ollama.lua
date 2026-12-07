@@ -4,6 +4,16 @@
 --- MODULE: LLM API Controller (Ollama)
 --- DESCRIPTION:
 --- Manages communication with the local Ollama API.
+---
+--- FEATURES & RATIONALE:
+--- 1. Candidates at once: when the shared batching plan says `concurrent`
+---    (_shared/ai/data/inference.json candidates), fetch_parallel sends every
+---    candidate's request together, each on its own curl task (streamed) or its
+---    own HTTP owner (not streamed), so Ollama decodes them on its parallel
+---    slots over the shared cached prompt prefix instead of three full
+---    latencies in a row. One stream generation covers the group, and
+---    cancel_streaming terminates every candidate's task, so the server stops
+---    every sequence and no late chunk of a cancelled candidate is painted.
 --- ==============================================================================
 
 local M = {}
@@ -26,6 +36,11 @@ local _warmup_client = require("core.network.adapters.http_client").new()
 local _vision_client = require("core.network.adapters.http_client").new()
 -- The AI agent menu's model listing never supersedes a request in flight
 local _listing_client = require("core.network.adapters.http_client").new()
+-- The HTTP owner of candidate slot N of a request sent at once, when it is not
+-- streamed: an owner replaces its request in flight with the next, so the
+-- candidates cannot share _infer_client. Created on first use.
+local HttpClientAdapter = require("core.network.adapters.http_client")
+local _candidate_clients = {}
 local JsonCodec      = require("core.fs.adapters.json_codec")
 local FileSystem     = require("core.fs.adapters.file_system")
 local TimerScheduler = require("core.events.timer_scheduler")
@@ -114,6 +129,10 @@ local RETRY_FAILED_PREDICTION_MAX_MULTIPLIER = _RETRY_MAX_MULT
 -- Holds the current in-flight hs.task; cancelled when a new streaming request starts.
 -- The streaming flag itself is owned by ai/engine/init.lua and passed per-call.
 local _active_stream_task = nil
+-- The curl tasks of the candidates of one request sent at once (fetch_parallel),
+-- as a set: each is owned until its exact settlement, and cancel_streaming
+-- terminates every one of them, never only the last started.
+local _candidate_tasks = {}
 local _payload_cleanup = nil
 -- Monotonic counter; each new stream gets its own ID so a stale on_done from a
 -- terminated stream does not clobber the active task reference of a newer one.
@@ -967,10 +986,12 @@ end
 --- @return boolean idle
 function M.migration_idle()
 	if _warmup_acquisition_depth > 0 or M.startup_idle() ~= true or _ollama_serve_task ~= nil or _ollama_started == true
-		or _active_stream_task ~= nil or _warmup_active == true
+		or _active_stream_task ~= nil or next(_candidate_tasks) ~= nil or _warmup_active == true
 		or _warmup_resume_pending == true or _warmup_resume_timer ~= nil
 		or next(_warmup_resume_observers) ~= nil or _warmup_client_recovery_token ~= nil then return false end
-	for _, client in ipairs({ _infer_client, _check_client, _warmup_client, _vision_client, _listing_client }) do
+	local clients = { _infer_client, _check_client, _warmup_client, _vision_client, _listing_client }
+	for _, client in pairs(_candidate_clients) do clients[#clients + 1] = client end
+	for _, client in ipairs(clients) do
 		local getter = client.isSettled
 		if type(getter) ~= "function" then return false end
 		local ok, settled = pcall(getter)
@@ -979,7 +1000,7 @@ function M.migration_idle()
 	-- An external predicate can reenter a caller. Recheck local retained slots
 	-- after observing all original client settlement ports.
 	return _warmup_acquisition_depth == 0 and M.startup_idle() == true and _ollama_serve_task == nil and _ollama_started ~= true
-		and _active_stream_task == nil and _warmup_active ~= true
+		and _active_stream_task == nil and next(_candidate_tasks) == nil and _warmup_active ~= true
 		and _warmup_resume_pending ~= true and _warmup_resume_timer == nil
 		and next(_warmup_resume_observers) == nil and _warmup_client_recovery_token == nil
 end
@@ -1191,26 +1212,87 @@ local function stream_task_is_settled(task)
 	return ok == true and settled == true
 end
 
---- Terminates the in-flight streaming task if one is active.
---- Called when a newer request supersedes the current one.
+--- Terminates one owned stream task and reports its exact settlement.
+--- @param task table Exact streaming task handle.
+--- @return boolean settled True once the task physically settled.
+--- @return any detail The refused result or state, for the log.
+local function terminate_stream_task(task)
+	local ok, result, state = xpcall(function() return task.terminate() end, debug.traceback)
+	if not ok or result ~= true or state ~= "settled" or not stream_task_is_settled(task) then
+		return false, state or result
+	end
+	return true
+end
+
+--- Terminates every in-flight streaming task: the one of a sequential request,
+--- or each candidate's of a request sent at once, so the server stops every
+--- sequence. Every non-streamed candidate's HTTP request is revoked as well.
+--- Called when a newer request supersedes the current one, and on every reset.
+--- @return boolean committed True when no stream or candidate request remains owned.
 function M.cancel_streaming()
 	-- Bump generation so any stale on_done from a terminated stream becomes a no-op
 	_stream_generation = _stream_generation + 1
+	local committed = true
 	if _active_stream_task then
 		local task = _active_stream_task
-		local ok, result, state = xpcall(function() return task.terminate() end, debug.traceback)
+		local settled, detail = terminate_stream_task(task)
 		-- An exact completion may revoke the slot inside terminate(), even when
 		-- the native call subsequently throws. An accepted signal alone cannot.
-		if _active_stream_task ~= task then return _active_stream_task == nil end
-		if not ok or result ~= true or state ~= "settled" or not stream_task_is_settled(task) then
+		if _active_stream_task ~= task then
+			if _active_stream_task ~= nil then committed = false end
+		elseif not settled then
 			Logger.error(LOG, "Active Ollama stream cancellation remains unsettled; retained for retry: %s",
-				tostring(state or result))
-			return false
+				tostring(detail))
+			committed = false
+		else
+			_active_stream_task = nil
+			Logger.debug(LOG, "Active Ollama stream cancelled.")
 		end
-		_active_stream_task = nil
-		Logger.debug(LOG, "Active Ollama stream cancelled.")
 	end
-	return true
+	-- A completion may release a candidate while another is terminated: walk a snapshot.
+	local candidates = {}
+	for task in pairs(_candidate_tasks) do candidates[#candidates + 1] = task end
+	for _, task in ipairs(candidates) do
+		if _candidate_tasks[task] then
+			local settled, detail = terminate_stream_task(task)
+			if _candidate_tasks[task] then
+				if settled then
+					_candidate_tasks[task] = nil
+				else
+					Logger.error(LOG, "Ollama candidate stream cancellation remains unsettled; retained for retry: %s",
+						tostring(detail))
+					committed = false
+				end
+			end
+		end
+	end
+	if #candidates > 0 then
+		Logger.debug(LOG, "%d Ollama candidate stream(s) cancelled.", #candidates)
+	end
+	for slot, client in pairs(_candidate_clients) do
+		if client.isActive() then
+			-- A taskless request is revoked at once; its native answer is fenced
+			-- by the owner's generation ("pending" settlement, as for the remote backend).
+			local ok, settled, detail = xpcall(client.cancel, debug.traceback)
+			if not ok or (settled ~= true and detail ~= "pending") then
+				Logger.error(LOG, "Ollama candidate %d request cancellation refused: %s", slot, tostring(settled))
+				committed = false
+			end
+		end
+	end
+	return committed
+end
+
+--- Returns the HTTP owner of one candidate slot, created on first use.
+--- @param slot number 1-based candidate slot.
+--- @return table client
+local function candidate_client(slot)
+	local client = _candidate_clients[slot]
+	if client == nil then
+		client = HttpClientAdapter.new()
+		_candidate_clients[slot] = client
+	end
+	return client
 end
 
 
@@ -1607,9 +1689,10 @@ end
 --- @param on_raw function|nil Receives the model's answer unparsed instead of on_success
 ---        (M.request_raw): a caller that reads its own answer format.
 --- @param force_chat boolean|nil Never line mode: the answer may span several lines.
+--- @param client table|nil The HTTP owner of a candidate sent at once; _infer_client otherwise.
 local function post_and_parse(model_name, system_prompt, full_text, tail_text,
                                temperature, num_predict_tokens, num_predictions, is_batch,
-                               on_success, on_fail, dedup_stats, on_raw, force_chat)
+                               on_success, on_fail, dedup_stats, on_raw, force_chat, client)
     _req_counter = _req_counter + 1
     local req_id = _req_counter
 
@@ -1639,7 +1722,9 @@ local function post_and_parse(model_name, system_prompt, full_text, tail_text,
 		return
 	end
 
-	_infer_client.post(M.get_base_url() .. "/api/chat", { ["Content-Type"] = "application/json" }, encoded,
+	-- A candidate sent at once posts on its own owner, anything else on _infer_client.
+	local post = client and client.post or _infer_client.post
+	post(M.get_base_url() .. "/api/chat", { ["Content-Type"] = "application/json" }, encoded,
 		function(r)
 			local status, body = r.status, r.body
 			-- xpcall, not a bare pcall whose status is discarded. The ENTIRE
@@ -1758,11 +1843,20 @@ end
 --- @param on_fail function Called on error.
 --- @param dedup_stats table
 --- @param on_partial function|nil Called with accumulated raw text as each token arrives.
+--- @param group table|nil { generation } of a request sent at once: this stream joins
+---        the group's other candidates instead of replacing them.
 local function post_and_parse_streaming(model_name, system_prompt, full_text, tail_text,
                                          temperature, num_predict_tokens, num_predictions, is_batch,
-                                         on_success, on_fail, dedup_stats, on_partial)
+                                         on_success, on_fail, dedup_stats, on_partial, group)
+	if group ~= nil then
+		-- The group's generation was taken once for every candidate; a later
+		-- request or a cancellation advanced it, and this candidate is moot.
+		if group.generation ~= _stream_generation then
+			if type(on_fail) == "function" then ApiCommon.protected_call(on_fail, "on_fail") end
+			return
+		end
 	-- Terminate any previous stream so resources are not leaked
-	if _active_stream_task and M.cancel_streaming() ~= true then
+	elseif (_active_stream_task or next(_candidate_tasks) ~= nil) and M.cancel_streaming() ~= true then
 		Logger.error(LOG, "Cannot start Ollama stream while the previous task remains owned.")
 		if type(on_fail) == "function" then ApiCommon.protected_call(on_fail, "on_fail") end
 		return
@@ -1777,8 +1871,11 @@ local function post_and_parse_streaming(model_name, system_prompt, full_text, ta
 		return
 	end
 
-	_stream_generation = _stream_generation + 1
+	if group == nil then _stream_generation = _stream_generation + 1 end
 	local my_generation = _stream_generation
+	-- A candidate whose own start failed is revoked alone: advancing the
+	-- generation would silence its siblings of the same group.
+	local revoked = false
 
 	_req_counter = _req_counter + 1
 	local req_id = _req_counter
@@ -1866,7 +1963,7 @@ local function post_and_parse_streaming(model_name, system_prompt, full_text, ta
 	local function on_chunk(_, chunk, _)
 		-- A nil stdout is Hammerspoon's failed per-chunk UTF-8 decoding, not an
 		-- empty pipe read. The bytes are already lost, so never publish a partial.
-		if my_generation ~= _stream_generation then return false end
+		if revoked or my_generation ~= _stream_generation then return false end
 		if chunk == nil then stream_failed = true; return true end
 		if chunk == "" then return true end
 		if stream_failed then return true end
@@ -1887,12 +1984,13 @@ local function post_and_parse_streaming(model_name, system_prompt, full_text, ta
 		if _active_stream_task == task then
 			_active_stream_task = nil
 		end
+		_candidate_tasks[task] = nil
 		-- Remove the payload temp file as soon as curl exits so it doesn't linger
 		-- for the full STREAM_TMPFILE_CLEANUP_SEC fallback window.
 		retire_payload()
 		-- Generation check: a newer request superseded this stream — don't touch
 		-- shared state (otherwise we untrack the active stream and leak its task)
-		if my_generation ~= _stream_generation then
+		if revoked or my_generation ~= _stream_generation then
 			Logger.debug(LOG, "[%s] #%d STREAM: superseded — discarding on_done.", model_name, req_id)
 			return
 		end
@@ -1981,15 +2079,20 @@ local function post_and_parse_streaming(model_name, system_prompt, full_text, ta
 	task = spawned
 	-- Publish before start(): a very short task may complete synchronously from a
 	-- test/native shim, and on_done must be able to revoke the exact capability.
-	_active_stream_task = task
+	if group ~= nil then _candidate_tasks[task] = true else _active_stream_task = task end
 	local start_ok, start_result = xpcall(function() return task.start() end, debug.traceback)
 	if not start_ok or start_result ~= true then
 		-- A refused start can still retain a native task. Revoke business effects,
 		-- but preserve its exact slot and input until physical settlement.
-		if my_generation == _stream_generation then _stream_generation = _stream_generation + 1 end
+		if group ~= nil then
+			revoked = true
+		elseif my_generation == _stream_generation then
+			_stream_generation = _stream_generation + 1
+		end
 		local function settle_failed_start()
 			if not stream_task_is_settled(task) then return false end
 			if _active_stream_task == task then _active_stream_task = nil end
+			_candidate_tasks[task] = nil
 			retire_payload()
 			return true
 		end
@@ -2002,7 +2105,12 @@ local function post_and_parse_streaming(model_name, system_prompt, full_text, ta
 			if not observed or registered ~= true then
 				Logger.error(LOG, "STREAM settlement observer refused; task and payload retained.")
 			end
-			M.cancel_streaming()
+			if group ~= nil then
+				-- Only this candidate's task: its siblings keep streaming.
+				terminate_stream_task(task)
+			else
+				M.cancel_streaming()
+			end
 			settle_failed_start()
 		end
 		Logger.error(LOG, "[%s] #%d STREAM task start did not commit (result: %s).",
@@ -2281,16 +2389,169 @@ function M.request_chat(body, on_text, on_fail, continuation_check)
 	return request_prebuilt(_vision_client, "Agent", body, on_text, on_fail, continuation_check)
 end
 
---- Dispatches multiple sequential API requests.
+--- Sends every candidate's request at once (the shared plan's `concurrent`).
+--- Each candidate runs at its own ladder temperature, streams into its own row
+--- (a stream identity marked `concurrent`), and keeps the sequential path's
+--- dedup and retry budget: a failed candidate is retried once without streaming,
+--- and a failed or duplicate one leaves its slot to the next variant while
+--- attempts remain. The request finishes when every candidate settled.
+--- @param full_text string The complete tracked context string.
+--- @param tail_text string The most recent segment of the context.
+--- @param model_name string Name of the targeted local model.
+--- @param temperature number Base sampling temperature (the ladder carries each candidate's).
+--- @param max_predict number Maximum allowed output tokens.
+--- @param num_predictions number Request quantity for prediction arrays.
+--- @param profile table Active profile mapping.
+--- @param on_success function Function to execute on success.
+--- @param on_fail function Function to execute on failure.
+--- @param request_id_provider function Callback returning the current request identifier.
 --- @param streaming boolean Whether to use token-by-token streaming.
 --- @param on_partial function|nil Optional token-by-token streaming callback.
+--- @param candidate_temperature function index -> temperature of that candidate.
 function M.fetch_parallel(full_text, tail_text, model_name, temperature,
                           max_predict, num_predictions, profile,
                           on_success, on_fail, request_id_provider, streaming, on_partial,
                           candidate_temperature)
-	return M.fetch_sequential(full_text, tail_text, model_name, temperature,
-		max_predict, num_predictions, profile,
-		on_success, on_fail, request_id_provider, streaming, on_partial, candidate_temperature)
+	if type(candidate_temperature) ~= "function" then
+		error("fetch_parallel needs the candidate temperature ladder", 2)
+	end
+	-- One generation for the whole group, taken after the previous request's
+	-- streams are gone: a successor or a cancellation advances it, and every
+	-- candidate's late chunk and completion is then inert.
+	if M.cancel_streaming() ~= true then
+		Logger.error(LOG, "Cannot send the candidates while a previous request remains owned.")
+		if type(on_fail) == "function" then ApiCommon.protected_call(on_fail, "on_fail") end
+		return
+	end
+	_stream_generation = _stream_generation + 1
+	local group = { generation = _stream_generation }
+
+	local system_prompt = Profiles.resolve_system_prompt(profile, 1)
+	local t0            = TimerScheduler.now()
+	local results       = {}
+	local requested_predictions = math.max(1, math.floor(tonumber(num_predictions) or 1))
+	local max_attempts = requested_predictions
+	if RETRY_FAILED_PREDICTION_ENABLED == true then
+		max_attempts = math.max(requested_predictions, requested_predictions * math.max(1, math.floor(tonumber(RETRY_FAILED_PREDICTION_MAX_MULTIPLIER))))
+	end
+	local primary_tokens = tonumber(max_predict)
+	local dedup_stats    = ApiCommon.new_dedup_stats()
+	local initial_request_id = type(request_id_provider) == "function" and request_id_provider() or nil
+	local attempts_started, in_flight = 0, 0
+	local launches_stopped, finished = false, false
+
+	--- Whether the group still answers the current request.
+	--- @return boolean
+	local function group_current()
+		if group.generation ~= _stream_generation then return false end
+		if type(request_id_provider) == "function" and initial_request_id ~= nil
+			and request_id_provider() ~= initial_request_id then
+			return false
+		end
+		return true
+	end
+
+	--- Finishes the request once every candidate settled.
+	local function settle()
+		if finished or in_flight > 0 then return end
+		finished = true
+		if not group_current() then return end
+		if #results == 0 then
+			if type(on_fail) == "function" then ApiCommon.protected_call(on_fail, "on_fail") end
+			return
+		end
+		ApiCommon.log_prediction_summary(Logger, LOG, "concurrent", requested_predictions, dedup_stats, #results)
+		local ms = math.floor((TimerScheduler.now() - t0) * 1000)
+		if type(on_success) == "function" then ApiCommon.protected_call(on_success, "on_success", results, ms, true) end
+	end
+
+	local launch_next
+
+	--- Sends one attempt of a candidate in its slot.
+	--- @param slot number The candidate slot (its HTTP owner when not streamed).
+	--- @param attempt number 1 for the first attempt, 2 for its quick retry.
+	--- @param tokens number Output token budget.
+	--- @param temp number Sampling temperature.
+	local function launch(slot, attempt, tokens, temp)
+		in_flight = in_flight + 1
+		-- Only the first attempt streams: a retry is a new completion that does
+		-- not extend the failed one's text and would overwrite its growing row.
+		local stream_attempt = streaming and attempt == 1
+		local stream_identity = { concurrent = true, slot = slot }
+		local candidate_partial = (stream_attempt and type(on_partial) == "function")
+			and function(partial_raw) return on_partial(partial_raw, stream_identity) end
+			or nil
+		local settled_once = false
+
+		local function on_answer(preds)
+			if settled_once then return end
+			settled_once = true
+			in_flight = in_flight - 1
+			if not group_current() then return end
+			-- The finished stream leaves its row to the answer that follows.
+			if candidate_partial then ApiCommon.protected_call(on_partial, "on_partial", true, stream_identity) end
+			if type(preds) == "table" and type(preds[1]) == "table" and #results < requested_predictions then
+				ApiCommon.insert_prediction(results, preds[1], dedup_stats, DEDUPLICATION_ENABLED, Logger, LOG)
+				local ms = math.floor((TimerScheduler.now() - t0) * 1000)
+				if type(on_success) == "function" then ApiCommon.protected_call(on_success, "on_success", results, ms, false) end
+			end
+			if not launch_next(slot) then settle() end
+		end
+
+		local function on_failure(failure)
+			if settled_once then return end
+			settled_once = true
+			in_flight = in_flight - 1
+			if not group_current() then return end
+			-- The handler shows a stream's row until told otherwise: withdraw the
+			-- failed one, or Tab types it while the retry runs (AIM-001).
+			if candidate_partial then ApiCommon.protected_call(on_partial, "on_partial", false, stream_identity) end
+			-- A refused key is refused again: no retry and no further candidate.
+			if ApiCommon.is_authentication_failure(failure) then
+				Logger.warn(LOG, "[%s] Candidate %d stopped: the credential was refused (no retry).",
+					tostring(model_name), slot)
+				launches_stopped = true
+				settle()
+				return
+			end
+			-- The quick retry is an attempt of the budget, as in the sequential path.
+			if attempt < 2 and attempts_started < max_attempts and not launches_stopped then
+				attempts_started = attempts_started + 1
+				local retry_tokens = tokens + _RETRY_EXTRA_TOKENS
+				local retry_temp   = math.min(1.30, (tonumber(temp) or ApiCommon.DEFAULT_TEMPERATURE) + _RETRY_TEMP_STEP)
+				Logger.debug(LOG, "[%s] Candidate %d quick retry: tokens=%d temp=%.2f",
+					tostring(model_name), slot, retry_tokens, retry_temp)
+				launch(slot, attempt + 1, retry_tokens, retry_temp)
+				return
+			end
+			if not launch_next(slot) then settle() end
+		end
+
+		if stream_attempt then
+			post_and_parse_streaming(model_name, system_prompt, full_text, tail_text,
+				temp, tokens, 1, false, on_answer, on_failure, dedup_stats, candidate_partial, group)
+		else
+			post_and_parse(model_name, system_prompt, full_text, tail_text,
+				temp, tokens, 1, false, on_answer, on_failure, dedup_stats, nil, nil, candidate_client(slot))
+		end
+	end
+
+	--- Starts the next variant in a free slot while predictions are missing.
+	--- @param slot number The slot its previous candidate left.
+	--- @return boolean started
+	launch_next = function(slot)
+		if finished or launches_stopped or not group_current() then return false end
+		if #results + in_flight >= requested_predictions or attempts_started >= max_attempts then return false end
+		attempts_started = attempts_started + 1
+		launch(slot, 1, primary_tokens, candidate_temperature(attempts_started))
+		return true
+	end
+
+	Logger.debug(LOG, "[%s] Sending %d candidate(s) at once.", tostring(model_name), requested_predictions)
+	for slot = 1, requested_predictions do
+		launch_next(slot)
+	end
+	settle()
 end
 
 --- Dispatches multiple sequential API requests to avoid parallel connection dropping.

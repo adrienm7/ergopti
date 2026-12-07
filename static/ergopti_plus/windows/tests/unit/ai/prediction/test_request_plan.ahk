@@ -73,21 +73,42 @@ Test("LLM request plan: classifies every shared word boundary text", _LReqPlan_R
 
 _LReqPlan_ReplayBatchingVectors() {
 	Corpus := _LReqPlan_Corpus("request_plan_batching_vectors.json")
+	AssertTrue(Corpus["vectors"].Length > 0, "the corpus holds vectors")
 	for Vector in Corpus["vectors"] {
+		; overlaps is a plan input like the others: a vector without it is a stale corpus
+		AssertTrue(Vector.Has("overlaps"), Vector["id"] . ": the vector names whether the backend overlaps")
 		if Vector.Has("expect_error") {
 			Message := ""
-			try LLM_RequestPlanBatching(Vector["batch_profile"], Vector["requested"], Vector["sequential_mode"])
+			try LLM_RequestPlanBatching(Vector["batch_profile"], Vector["requested"], Vector["sequential_mode"],
+				Vector["overlaps"])
 			catch as Err
 				Message := Err.Message
 			AssertContains(Message, Vector["expect_error"], Vector["id"])
 			continue
 		}
-		Plan := LLM_RequestPlanBatching(Vector["batch_profile"], Vector["requested"], Vector["sequential_mode"])
+		Plan := LLM_RequestPlanBatching(Vector["batch_profile"], Vector["requested"], Vector["sequential_mode"],
+			Vector["overlaps"])
 		for Key, Value in Vector["expect"]
 			AssertEqual(Value, Plan[Key], Vector["id"] . ": " . Key)
 	}
 }
 Test("LLM request plan: replays every shared batching vector (par-65)", _LReqPlan_ReplayBatchingVectors)
+
+; The shipped inference.json candidates.concurrent_backends decides which
+; backend overlaps the calls of a request, the same list on every driver.
+_LReqPlan_ReplayBackendOverlaps() {
+	Corpus := _LReqPlan_Corpus("request_plan_batching_vectors.json")
+	AssertTrue(Corpus["backend_overlaps"].Length > 0, "the corpus holds backend cases")
+	for Item in Corpus["backend_overlaps"]
+		AssertEqual(Item["expect"] ? true : false, LLM_RequestPlanBackendOverlaps(Item["backend"]) ? true : false,
+			Item["backend"])
+	Message := ""
+	try LLM_RequestPlanBackendOverlaps("")
+	catch as Err
+		Message := Err.Message
+	AssertContains(Message, "backend", "an empty backend kind is refused")
+}
+Test("LLM request plan: replays every shared backend overlap", _LReqPlan_ReplayBackendOverlaps)
 
 ; PPT-03 (decided by the maintainer on 2026-11-19): the plan reads
 ; llm.generation.sequential_mode from the loaded configuration, as macOS and
@@ -101,8 +122,8 @@ _LReqPlan_SequentialModeFromFeatures() {
 		for Value in [true, false] {
 			Generation[ConfigLeaf.SEQUENTIAL_MODE] := Value
 			AssertEqual(Value, LLM_Engine_SequentialMode(), "the configured switch reaches the plan")
-			AssertEqual(Value ? false : true, LLM_RequestPlanBatching(false, 3, LLM_Engine_SequentialMode())["concurrent"],
-				"the switch decides whether a plain profile's variants may overlap")
+			AssertEqual(Value ? false : true, LLM_RequestPlanBatching(false, 3, LLM_Engine_SequentialMode(),
+				true)["concurrent"], "the switch decides whether a plain profile's variants may overlap")
 		}
 		Generation[ConfigLeaf.SEQUENTIAL_MODE] := "yes"
 		Message := ""

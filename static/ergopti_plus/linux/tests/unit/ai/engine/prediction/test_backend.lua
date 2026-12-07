@@ -330,6 +330,35 @@ helpers.describe("prediction backend: requests are paced, variants are diverse",
 		helpers.assert_eq(sent, 2, "the next variant is already on its way")
 	end)
 
+	-- inference.json candidates: Ollama overlaps the calls of one request, a
+	-- remote provider (billed and rate-limited per call) does not.
+	helpers.it("asks the API for one variant at a time, never before the previous answered", function()
+		local engine, calls, scheduler, restore = load("api", ENTRY, nil, nil, true)
+		local ok, err = pcall(function()
+			engine.predict("Bonjour à tous")
+			scheduler.settle()
+			helpers.assert_eq(#calls.remote, 1, "the API backend does not overlap the variants")
+			helpers.assert_nil(calls.remote[1].opts.candidate, "nor names a candidate group")
+		end)
+		restore()
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("asks Ollama for every candidate at once, in one group", function()
+		local engine, calls, _, restore = load("ollama", ENTRY, nil, nil, true)
+		local ok, err = pcall(function()
+			engine.predict("Bonjour à tous")
+			helpers.assert_eq(#calls.ollama, 3, "every candidate leaves before any answer")
+			for index, call in ipairs(calls.ollama) do
+				helpers.assert_eq(call.opts.candidate.index, index)
+				helpers.assert_true(call.opts.candidate.group == calls.ollama[1].opts.candidate.group,
+					"the candidates of one prediction share their group")
+			end
+		end)
+		restore()
+		if not ok then error(err, 0) end
+	end)
+
 end)
 
 helpers.describe("prediction backend: the model the menu shows profiles for", function()

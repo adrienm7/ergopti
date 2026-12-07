@@ -595,8 +595,11 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 	}
 
 	; ── Cancel stale curl streams only (macOS parity) ──
-	; WinHTTP is single-flight via ``_LLM_Ollama_Pending`` in ../api/ollama.ahk.
-	; ``Abort()`` on stacked /api/chat calls made Ollama return ``content: ""``.
+	; A buffered request coalesces through ``_LLM_Ollama_Pending``
+	; (ollama_streaming.ahk), and a concurrent candidate of a superseded request
+	; retires its own curl at its next poll: its requester check is bound to the
+	; old request id. ``Abort()`` on stacked /api/chat calls made Ollama return
+	; ``content: ""``.
 	global _LLM_Ollama_ActiveStreams
 	if (IsSet(_LLM_Ollama_ActiveStreams) and _LLM_Ollama_ActiveStreams.Length > 0) {
 		try LoggerInfo("LLM", "Cancelling {1} prior Ollama stream(s) — context changed.", _LLM_Ollama_ActiveStreams.Length)
@@ -628,11 +631,12 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 
 	; A batch call returns all N predictions in one response; a sequential-variant
 	; call returns one. Size the per-call token budget accordingly (macOS parity).
-	; llm.generation.sequential_mode is a plan input on every driver (PPT-03). The
-	; WinHTTP client is single flight, so the variants below go one after another
-	; whatever the plan's "concurrent" says, as every macOS backend does.
+	; llm.generation.sequential_mode is a plan input on every driver (PPT-03), and
+	; so is the backend: only one of inference.json candidates.concurrent_backends
+	; (Ollama) receives the candidates at once (_LLM_Engine_DispatchConcurrent).
 	request_batching := LLM_RequestPlanBatching(is_batch_profile ? true : false, n_predictions,
-		LLM_Engine_SequentialMode())
+		LLM_Engine_SequentialMode(), LLM_RequestPlanBackendOverlaps(_LLM_Engine_BackendKind(backend)))
+	request_concurrent := request_batching["concurrent"]
 	preds_per_call := request_batching["per_call"]
 	call_tokens := _LLM_Engine_CallTokenBudget(max_tokens, preds_per_call)
 
@@ -681,8 +685,10 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 		stop_seqs := (profile is Map and profile.Has("stop_sequences") and profile["stop_sequences"] is Array)
 			? profile["stop_sequences"] : ""
 		is_batch := (profile is Map and profile.Has("batch") and profile["batch"] == true)
+		; A concurrent candidate takes its own slot instead of coalescing behind
+		; its siblings; every cancel path still retires all of them at once.
 		dispatch_fn := (temp, on_succ, on_fail, tokens := 0) =>
-			LLM_OllamaGenerate_Async(model_tag, system_prompt, ctx, temp, on_succ, on_fail, stop_seqs, tokens || call_tokens, is_batch, tail, "", request_current)
+			LLM_OllamaGenerate_Async(model_tag, system_prompt, ctx, temp, on_succ, on_fail, stop_seqs, tokens || call_tokens, is_batch, tail, "", request_current, request_concurrent)
 		dispatch_stream_fn := (temp, on_partial, on_succ, on_fail) =>
 			LLM_OllamaGenerate_Streaming(model_tag, system_prompt, ctx, temp, on_partial, on_succ, on_fail, stop_seqs, call_tokens, is_batch, tail)
 	}
@@ -718,14 +724,15 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 		return
 	}
 
-	; ── Multi-variant sequential dispatch ──
-	; Mirrors api_ollama.lua fetch_sequential: one variant at a time so
-	; back-to-back requests don't trip Ollama's small-model concurrency
-	; limit. Each variant uses a diversity-temperature step on top of the
-	; user's base so the predictions don't all collapse to the same answer.
-	; Retry up to MAX_MULT × n_predictions attempts total when a variant
-	; fails. Dedup against the already-collected slots so identical
-	; completions don't fill multiple slots.
+	; ── Multi-variant dispatch ──
+	; One request per variant, each at its rung of the shared temperature
+	; ladder so the predictions don't all collapse to the same answer. A
+	; concurrent plan sends them all at once (Ollama decodes them together on
+	; its parallel slots); any other goes one after another, as
+	; api_ollama.lua fetch_sequential does (MLX and remote providers). Retry up
+	; to MAX_MULT × n_predictions attempts total when a variant fails. Dedup
+	; against the already-collected slots so identical completions don't fill
+	; multiple slots.
 	state := Map(
 		"ctx",               ctx,
 		"ctx_tail",          tail,
@@ -761,7 +768,22 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 		"request_start",     A_TickCount
 	)
 	_LLM_Engine_ShowLoadingTooltip()
-	_LLM_Engine_DispatchVariant(state)
+	if request_concurrent
+		_LLM_Engine_DispatchConcurrent(state)
+	else
+		_LLM_Engine_DispatchVariant(state)
+}
+
+/**
+ * The backend kind the shared candidates policy names: the Windows "api"
+ * backend is a remote provider.
+ * @param {String} Backend The engine's backend setting.
+ * @returns {String} The kind LLM_RequestPlanBackendOverlaps reads.
+ */
+_LLM_Engine_BackendKind(Backend) {
+	if !(Backend is String) || Backend == ""
+		throw ValueError("the engine backend must be a non-empty string")
+	return Backend == "api" ? "remote" : Backend
 }
 
 ; Push footer/display state into the tooltip module before every paint.
@@ -1106,34 +1128,22 @@ _LLM_Engine_OnStreamPartial(state, slot_idx, partial) {
 		return
 	if state.Has("show_all_at_once") and state["show_all_at_once"]
 		return
-	; Strip thinking tags during streaming; an unclosed block shows nothing yet.
-	visible := LLM_Parser_StripThinking(partial, true)
-	if (Trim(visible, " `t`r`n") == "")
-		return
-	stats := "", edits := "", displays := ""
-	parsed := LLM_Parser_ParseResponse(visible, state["ctx"],
-		state.Has("ctx_tail") ? state["ctx_tail"] : state["ctx"],
-		state.Has(ConfigLeaf.MIN_WORDS) ? state[ConfigLeaf.MIN_WORDS] : 1,
-		state.Has(ConfigLeaf.MAX_WORDS) ? state[ConfigLeaf.MAX_WORDS] : 15,
-		state.Has("is_batch") and state["is_batch"], state["requested"],
-		&stats, &edits, &displays)
-	if (parsed.Length == 0)
-		return
+	Row := _LLM_Engine_ParsePartialRow(state, partial)
 	; Parsing can log a refusal and yield: a newer request may own the tooltip.
-	if !_LLM_Engine_IsCurrent(state)
+	if !(Row is Map) || !_LLM_Engine_IsCurrent(state)
 		return
 	preview := []
 	for _, s in state["slots"]
 		preview.Push(s)
 	while (preview.Length < slot_idx - 1)
 		preview.Push("")
-	preview.Push(parsed[parsed.Length])
+	preview.Push(Row["text"])
 	; The erasures of the finished slots, plus the one the partial's accept
 	; performs: a streamed correction is as acceptable as a final one.
 	render_edits := Map()
 	for text, slot_edit in state.Get("rewrite_edits", Map())
 		render_edits[text] := slot_edit
-	for text, slot_edit in edits {
+	for text, slot_edit in Row["edits"] {
 		if !render_edits.Has(text)
 			render_edits[text] := slot_edit
 	}
@@ -1142,6 +1152,30 @@ _LLM_Engine_OnStreamPartial(state, slot_idx, partial) {
 	; produces something sensible.
 	LLM_Engine_OnResults(preview, state["ctx"], slot_idx, false,
 		state["request_id"], state["semantic_signature"], render_edits)
+}
+
+/**
+ * Reads a streamed partial as the prediction parser does: the row offered for
+ * Tab is what accepting it types, never the model's raw format lines.
+ * @param {Map} state The request state.
+ * @param {String} partial The text streamed so far.
+ * @returns {Map|String} Map("text", row, "edits", erasures), or "" while the
+ *     parser cannot read it yet (an unclosed thinking block shows nothing).
+ */
+_LLM_Engine_ParsePartialRow(state, partial) {
+	visible := LLM_Parser_StripThinking(partial, true)
+	if (Trim(visible, " `t`r`n") == "")
+		return ""
+	stats := "", edits := "", displays := ""
+	parsed := LLM_Parser_ParseResponse(visible, state["ctx"],
+		state.Has("ctx_tail") ? state["ctx_tail"] : state["ctx"],
+		state.Has(ConfigLeaf.MIN_WORDS) ? state[ConfigLeaf.MIN_WORDS] : 1,
+		state.Has(ConfigLeaf.MAX_WORDS) ? state[ConfigLeaf.MAX_WORDS] : 15,
+		state.Has("is_batch") and state["is_batch"], state["requested"],
+		&stats, &edits, &displays)
+	if (parsed.Length == 0)
+		return ""
+	return Map("text", parsed[parsed.Length], "edits", edits is Map ? edits : Map())
 }
 
 ; Takes a failed stream's row off offer before the retry answers (macOS
@@ -1173,27 +1207,10 @@ _LLM_Engine_OnVariantSuccess(state, text, meta := "") {
 	; via StrCompare(.., true): AHK v2's ``==`` operator is case-INSENSITIVE
 	; for strings, so without StrCompare two predictions that differ only by
 	; case ("Paris" vs "paris") would collapse into one slot.
-	inserted := false
 	parsed := _LLM_Engine_ParseSlots(text, state)
-	if (parsed.Length > 0) {
-	text := parsed[1]
-	dup := false
-	for _, s in state["slots"] {
-		if (StrCompare(s, text, true) == 0) {
-			dup := true
-			break
-		}
-	}
-		if !dup {
-			state["slots"].Push(text)
-			inserted := true
-		}
-		state["dedup_stats"]["candidates"] += 1
-		if dup
-			state["dedup_stats"]["duplicates"] += 1
-		else
-			state["dedup_stats"]["kept"] += 1
-	} else
+	if (parsed.Length > 0)
+		_LLM_Engine_KeepSlot(state, parsed[1])
+	else
 		_LLM_Engine_ArmRetry(state)
 	; The paint below replaces a streamed row with the finished slots.
 	if state.Has("stream_painted")
@@ -1246,6 +1263,29 @@ _LLM_Engine_OnVariantFail(state, failure := "") {
 	; how often we keep trying.
 	_LLM_Engine_ArmRetry(state)
 	_LLM_Engine_DispatchVariant(state)
+}
+
+/**
+ * Keeps one parsed prediction unless a slot already holds it, counting it in
+ * the dedup stats. StrCompare(.., true) is case-sensitive: AHK's == is not, and
+ * "Paris" and "paris" are two predictions.
+ * @param {Map} state The request state.
+ * @param {String} text The parsed prediction.
+ * @returns {Integer} True when it took a new slot.
+ */
+_LLM_Engine_KeepSlot(state, text) {
+	dup := false
+	for _, s in state["slots"] {
+		if (StrCompare(s, text, true) == 0) {
+			dup := true
+			break
+		}
+	}
+	if !dup
+		state["slots"].Push(text)
+	state["dedup_stats"]["candidates"] += 1
+	state["dedup_stats"][dup ? "duplicates" : "kept"] += 1
+	return !dup
 }
 
 /**
@@ -1901,4 +1941,228 @@ _LLM_Engine_JoinInfoBarParts(Parts) {
 
 _LLM_Engine_BuildInfoBarText(modelName, backend := "", profileName := "") {
 	return _LLM_Engine_JoinInfoBarParts(_LLM_Engine_InfoBarParts(modelName, backend, profileName))
+}
+
+
+
+
+
+; ========================================
+; ========================================
+; ======= 2/ Concurrent Candidates =======
+; ========================================
+; ========================================
+
+/**
+ * Sends every candidate of a request at once, as a concurrent plan says
+ * (LLM_RequestPlanBatching, a backend of candidates.concurrent_backends): three
+ * requests in a row cost three full latencies before the last candidate, at
+ * once Ollama decodes them together on its parallel slots and the shared cached
+ * prefix (on a one-slot server they queue, never worse). Each candidate keeps
+ * its rung of the shared temperature ladder and streams into its own row; a
+ * failed or unusable one is retried within max_attempts, never streamed, and
+ * the request finalizes once every candidate settled. Each candidate is one
+ * entry of the Ollama transport's registries (a stream handle or an async
+ * slot), so every cancel path (LLM_Engine_CancelInflight, StopGeneration)
+ * terminates all of their curl processes, and _LLM_Engine_IsCurrent keeps a
+ * late answer of a cancelled candidate inert.
+ * @param {Map} state The request state _LLM_Engine_DispatchVariant also takes.
+ */
+_LLM_Engine_DispatchConcurrent(state) {
+	if !_LLM_Engine_IsCurrent(state)
+		return
+	state["in_flight"] := 0
+	; Candidate id -> its streamed row, painted beside the finished slots.
+	state["partials"] := Map()
+	; A launch can settle at once (a refused spawn fails synchronously): the
+	; request must not finalize before its last sibling was even sent.
+	state["launching"] := true
+	try {
+		Loop state["requested"] {
+			if !_LLM_Engine_IsCurrent(state)
+				break
+			_LLM_Engine_LaunchCandidate(state, 0)
+		}
+	} finally state["launching"] := false
+	try LoggerDebug("LLM", "Request #{1}: {2} candidates sent at once.", state["request_id"], state["requested"])
+	_LLM_Engine_SettleConcurrent(state)
+}
+
+/**
+ * Sends one candidate: the next rung of the ladder, or a retry's raised budget.
+ * @param {Map} state The request state.
+ * @param {Map|Integer} Retry Map("tokens", "temp") of a retry, or 0.
+ */
+_LLM_Engine_LaunchCandidate(state, Retry) {
+	variant_idx := state["attempt_index"]
+	state["attempt_index"] := variant_idx + 1
+	Streams := !Retry && state["streaming"] && state["dispatch_stream_fn"] != ""
+	cand := Map("id", variant_idx, "settled", false, "streams", Streams,
+		"temp", Retry ? Retry["temp"] : LLM_ApiCommon_CandidateTemp(state["user_temp"], variant_idx, state["auto_raise"]),
+		"tokens", Retry ? Retry["tokens"] : state["call_tokens"])
+	; Counted before the call: a synchronous failure settles it at once.
+	state["in_flight"] += 1
+	OnSuccess := (text, meta := "") => _LLM_Engine_OnCandidateSuccess(state, cand, text, meta)
+	OnFail := (failure := "") => _LLM_Engine_OnCandidateFail(state, cand, failure)
+	if Streams {
+		state["dispatch_stream_fn"].Call(cand["temp"],
+			(partial) => _LLM_Engine_OnCandidatePartial(state, cand, partial), OnSuccess, OnFail)
+		return
+	}
+	if Retry {
+		try LoggerDebug("LLM", "Candidate {1}/{2} retries with {3} tokens at temperature {4}.",
+			variant_idx, state["max_attempts"], Retry["tokens"], Format("{:.2f}", cand["temp"]))
+		state["dispatch_fn"].Call(cand["temp"], OnSuccess, OnFail, Retry["tokens"])
+		return
+	}
+	state["dispatch_fn"].Call(cand["temp"], OnSuccess, OnFail)
+}
+
+/**
+ * Takes the one terminal callback of a candidate of the current request.
+ * @returns {Integer} False for a superseded request or a candidate already settled.
+ */
+_LLM_Engine_ClaimCandidate(state, cand) {
+	if !_LLM_Engine_IsCurrent(state) || cand["settled"]
+		return false
+	cand["settled"] := true
+	state["in_flight"] -= 1
+	return true
+}
+
+; A streamed partial of one candidate takes that candidate's own row.
+_LLM_Engine_OnCandidatePartial(state, cand, partial) {
+	if !_LLM_Engine_IsCurrent(state) || cand["settled"]
+		return
+	if state.Get("show_all_at_once", false)
+		return
+	Row := _LLM_Engine_ParsePartialRow(state, partial)
+	; Parsing can yield: a newer request or this candidate's end may come first.
+	if !(Row is Map) || !_LLM_Engine_IsCurrent(state) || cand["settled"]
+		return
+	state["partials"][cand["id"]] := Row
+	_LLM_Engine_PaintConcurrent(state, cand["id"])
+}
+
+_LLM_Engine_OnCandidateSuccess(state, cand, text, meta := "") {
+	if !_LLM_Engine_ClaimCandidate(state, cand) {
+		try LoggerInfo("LLM", "Candidate success ignored — superseded by newer typing.")
+		return
+	}
+	_LLM_Engine_AccumulateUsage(state, meta)
+	if state["partials"].Has(cand["id"])
+		state["partials"].Delete(cand["id"])
+	Retry := 0
+	parsed := _LLM_Engine_ParseSlots(text, state)
+	if (parsed.Length > 0)
+		_LLM_Engine_KeepSlot(state, parsed[1])
+	else
+		Retry := _LLM_Engine_CandidateRetry(cand)
+	_LLM_Engine_PaintConcurrent(state, 0)
+	_LLM_Engine_ContinueConcurrent(state, Retry)
+}
+
+_LLM_Engine_OnCandidateFail(state, cand, failure := "") {
+	if !_LLM_Engine_ClaimCandidate(state, cand) {
+		try LoggerInfo("LLM", "Candidate failure ignored — superseded by newer typing.")
+		return
+	}
+	; A failed stream's row leaves the offer before the retry answers (AIM-001),
+	; and the remaining attempts are buffered, as on the sequential path.
+	if state["partials"].Has(cand["id"]) {
+		state["partials"].Delete(cand["id"])
+		_LLM_Engine_PaintConcurrent(state, 0)
+	}
+	if cand["streams"] && state["streaming"] {
+		state["streaming"] := false
+		try LoggerInfo("LLM", "Streaming failed — retrying without streaming.")
+	}
+	Reason := ""
+	if (failure is Map and failure.Has("message"))
+		Reason := failure["message"]
+	else if (Type(failure) == "String")
+		Reason := failure
+	try LoggerWarn("LLM", "Candidate {1}/{2} failed (model {3}): {4}.",
+		cand["id"], state["max_attempts"], state["model"], Reason)
+	; A refused key is refused again: no retry and no other candidate.
+	if LLM_ApiCommon_IsAuthenticationFailure(failure) {
+		try LoggerWarn("LLM", "Prediction stopped: the credential was refused (no retry).")
+		state["attempt_index"] := state["max_attempts"] + 1
+		_LLM_Engine_SettleConcurrent(state)
+		return
+	}
+	_LLM_Engine_ContinueConcurrent(state, _LLM_Engine_CandidateRetry(cand))
+}
+
+/**
+ * The retry of a failed or unusable candidate: its own budget plus the
+ * policy's room, its own temperature plus the policy's step.
+ * @returns {Map} Map("tokens", "temp").
+ */
+_LLM_Engine_CandidateRetry(cand) {
+	Policy := LLM_ApiCommon_GetRetryPolicy()
+	return Map("tokens", _LLM_Engine_RetryTokenBudget(cand["tokens"], Policy[3]),
+		"temp", Min(_LLM_Common_Cfg("diversity_temperature", "max_temperature"), cand["temp"] + Policy[2]))
+}
+
+/**
+ * Replaces a settled candidate that left a slot empty (a failure, an unusable
+ * or duplicate answer) while the attempt budget lasts, then finalizes once
+ * nothing is in flight.
+ * @param {Map|Integer} Retry The retry of the settled candidate, or 0 for a
+ *     fresh rung of the ladder.
+ */
+_LLM_Engine_ContinueConcurrent(state, Retry) {
+	if !_LLM_Engine_IsCurrent(state)
+		return
+	if (state["slots"].Length + state["in_flight"] < state["requested"]
+			&& state["attempt_index"] <= state["max_attempts"])
+		_LLM_Engine_LaunchCandidate(state, Retry)
+	_LLM_Engine_SettleConcurrent(state)
+}
+
+; Finalizes the request once, when every candidate settled.
+_LLM_Engine_SettleConcurrent(state) {
+	if !_LLM_Engine_IsCurrent(state)
+		return
+	if state["launching"] || state["in_flight"] > 0 || state.Get("concurrent_done", false)
+		return
+	state["concurrent_done"] := true
+	_LLM_Engine_FinalizeRequest(state)
+}
+
+/**
+ * Paints the finished slots, then every candidate still streaming in its own
+ * row. With nothing left to offer after a painted row was withdrawn, the
+ * loading surface comes back so Tab cannot accept an unfinished call.
+ * @param {Integer} ActiveId The candidate whose row is active, or 0.
+ */
+_LLM_Engine_PaintConcurrent(state, ActiveId) {
+	if state.Get("show_all_at_once", false)
+		return
+	Rows := []
+	for _, s in state["slots"]
+		Rows.Push(s)
+	Active := (state["slots"].Length > 0 && state["slots"].Length < state["requested"]) ? state["slots"].Length : 1
+	Edits := Map()
+	for text, slot_edit in state.Get("rewrite_edits", Map())
+		Edits[text] := slot_edit
+	; Integer keys enumerate in ascending order: the rows keep the send order.
+	for Id, Row in state["partials"] {
+		Rows.Push(Row["text"])
+		if (Id == ActiveId)
+			Active := Rows.Length
+		for text, slot_edit in Row["edits"] {
+			if !Edits.Has(text)
+				Edits[text] := slot_edit
+		}
+	}
+	if (Rows.Length == 0) {
+		if state.Get("concurrent_painted", false)
+			_LLM_Engine_ShowLoadingTooltip(true)
+		return
+	}
+	state["concurrent_painted"] := true
+	LLM_Engine_OnResults(Rows, state["ctx"], Active, false,
+		state["request_id"], state["semantic_signature"], Edits)
 }
