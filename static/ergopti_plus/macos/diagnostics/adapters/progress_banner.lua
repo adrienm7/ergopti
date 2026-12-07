@@ -17,6 +17,10 @@
 --- 2. The banner has no accessibility element, so its first line is spoken
 ---    once through the system announcement; the later ones are not, so a
 ---    screen reader is not interrupted every second while the person types.
+--- 3. Each owner of a held line draws its own banner (M.new): the game chat
+---    badge (platform/system/game_chat_ports.lua) is the same banner, so the
+---    keys keep reaching the game while it is up, and closing one owner's line
+---    never takes another's.
 --- ==============================================================================
 
 local M = {}
@@ -25,13 +29,7 @@ local Logger = require("core.logger.engine.logger")
 
 local LOG = "progress_banner"
 
--- The banner on screen (its handle, nil on a build that returns none), whether
--- one is up, and whether its first line was announced.
-local _alert_id = nil
-local _shown = false
-local _announced = false
-
---- Closes one banner of this module.
+--- Closes one banner.
 --- @param id any Its handle, or nil.
 local function close_banner(id)
 	if id ~= nil then
@@ -41,33 +39,59 @@ local function close_banner(id)
 	end
 end
 
---- Closes the banner of this module, if one is up.
+--- One banner owner: one line on screen at a time.
+--- @return table banner { show = function(text) -> boolean, close = function() }
+function M.new()
+	-- The banner on screen (its handle, nil on a build that returns none),
+	-- whether one is up, and whether its first line was announced.
+	local alert_id, shown, announced = nil, false, false
+	local banner = {}
+
+	--- Closes this owner's banner, if one is up.
+	function banner.close()
+		local id, was_shown = alert_id, shown
+		alert_id, shown, announced = nil, false, false
+		if was_shown then close_banner(id) end
+	end
+
+	--- Shows one line in place of this owner's previous one.
+	--- @param text string The localized line.
+	--- @return boolean shown
+	function banner.show(text)
+		assert(type(text) == "string" and text ~= "", "progress banner: no text")
+		-- Closed first: without a handle the screen-wide close would take the new line too.
+		if shown then close_banner(alert_id) end
+		alert_id, shown = nil, false
+		-- Up until the next line replaces it; the caller closes the last one.
+		local ok, id = pcall(hs.alert.show, text, math.huge)
+		if not ok then
+			Logger.error(LOG, "The banner could not be drawn: %s", tostring(id))
+			return false
+		end
+		alert_id, shown = id, true
+		if not announced then
+			announced = true
+			require("core.ui.adapters.system_accessibility").announce_event(text)
+		end
+		return true
+	end
+
+	return banner
+end
+
+-- The timed Debug tests' banner.
+local _progress = M.new()
+
+--- Closes the timed test banner, if one is up.
 function M.close()
-	local id, shown = _alert_id, _shown
-	_alert_id, _shown, _announced = nil, false, false
-	if shown then close_banner(id) end
+	_progress.close()
 end
 
 --- Shows one progress line in place of the previous one.
 --- @param text string The localized line.
 --- @return boolean shown
 function M.show(text)
-	assert(type(text) == "string" and text ~= "", "progress banner: no text")
-	-- Closed first: without a handle the screen-wide close would take the new line too.
-	if _shown then close_banner(_alert_id) end
-	_alert_id, _shown = nil, false
-	-- Up until the next line replaces it; the caller closes the last one.
-	local ok, id = pcall(hs.alert.show, text, math.huge)
-	if not ok then
-		Logger.error(LOG, "The progress banner could not be drawn: %s", tostring(id))
-		return false
-	end
-	_alert_id, _shown = id, true
-	if not _announced then
-		_announced = true
-		require("core.ui.adapters.system_accessibility").announce_event(text)
-	end
-	return true
+	return _progress.show(text)
 end
 
 return M

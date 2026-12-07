@@ -6,9 +6,8 @@
 --- The native calls of game chat mode (hotstrings/engine/expander/game_chat_mode.lua): the
 --- configuration, the application in front and its activations, the physical
 --- key of an event, right Option, the enabled input sources and their
---- selection, and the chat badge (an hs.alert banner at the top of the
---- screen, which never becomes the key window, so the keys keep reaching the
---- game). The selection and the badge run on the next runloop turn: a chat key
+--- selection, and the chat badge (the driver's banner, which never becomes
+--- the key window, so the keys keep reaching the game). The selection and the badge run on the next runloop turn: a chat key
 --- changes them from inside the keymap event tap, which must never stall.
 --- The owner keeps the rules; this file only calls hs.* and the driver's own
 --- adapters.
@@ -20,39 +19,15 @@ local Logger = require("core.logger.engine.logger")
 
 local LOG = "platform.system.game_chat_ports"
 
--- The badge on screen (its handle, nil on a build that returns none).
+-- The chat badge: the driver's banner (diagnostics/adapters/progress_banner),
+-- which never becomes the key window, so the keys keep reaching the game.
 local _badge = nil
-local _badge_shown = false
--- Small, translucent, at the top edge: seen, never in the way.
-local BADGE_STYLE = {
-	textSize = 13,
-	radius = 6,
-	padding = 6,
-	strokeWidth = 0,
-	fillColor = { white = 0, alpha = 0.55 },
-	textColor = { white = 1, alpha = 0.95 },
-	atScreenEdge = 1,
-	fadeInDuration = 0.05,
-	fadeOutDuration = 0.1,
-}
 
---- Closes the badge, if one is up.
-local function hide_badge()
-	if not _badge_shown then return end
-	local id = _badge
-	_badge, _badge_shown = nil, false
-	if id ~= nil then pcall(hs.alert.closeSpecific, id, 0) else pcall(hs.alert.closeAll, 0) end
-end
-
---- Shows the badge in place of a previous one.
-local function show_badge(text)
-	hide_badge()
-	local ok, id = pcall(hs.alert.show, text, BADGE_STYLE, math.huge)
-	if not ok then
-		Logger.error(LOG, "The chat badge could not be drawn: %s", tostring(id))
-		return
-	end
-	_badge, _badge_shown = id, true
+--- The chat badge's banner, made at its first use.
+--- @return table banner
+local function badge()
+	if _badge == nil then _badge = require("diagnostics.adapters.progress_banner").new() end
+	return _badge
 end
 
 --- Runs fn on the next runloop turn.
@@ -106,8 +81,8 @@ function M.ports(options)
 				if accepted ~= true then Logger.warn(LOG, "Input source %s refused: another switch is running.", tostring(id)) end
 			end)
 		end,
-		show_indicator = function(text) deferred("chat badge", function() show_badge(text) end) end,
-		hide_indicator = function() deferred("chat badge", hide_badge) end,
+		show_indicator = function(text) deferred("chat badge", function() badge().show(text) end) end,
+		hide_indicator = function() deferred("chat badge", function() badge().close() end) end,
 		t = function(key) return require("core.i18n.engine.i18n").get(key) end,
 	}
 end
