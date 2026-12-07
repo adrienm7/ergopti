@@ -3209,19 +3209,20 @@ function M.init(core_state, ports)
 	return true
 end
 
---- Public alias so the expander can re-arm the LLM timer after a text replacement.
---- Without this, the expander's _llm.start_timer() call would throw a nil-function error,
---- causing onKeyDown to return false instead of true, which lets the trigger character
---- through to the app — resulting in one extra character on screen before the expansion.
---- @param delay_override number|nil Optional timer override in seconds.
+--- Arms the timer with an explicit delay: a hotstring chain the bridge admitted
+--- at a word end. A completed word arms through start_timer_word_end; nothing
+--- arms inside a word (word-boundary-only trigger), so a delay is required.
+--- @param delay_override number Timer delay in seconds.
 function M.start_timer(delay_override)
+	if type(delay_override) ~= "number" then
+		error("start_timer needs a delay; a completed word arms through start_timer_word_end", 2)
+	end
 	if not runtime_available() then return false end
 	return start_inactivity_timer(delay_override) == true
 end
 
---- Arms the inactivity timer after a completed word (buffer ends with whitespace).
---- When instant_on_word_end is enabled, bypasses the debounce entirely (delay = 0)
---- so the prediction fires as soon as the word boundary is detected.
+--- Arms the timer after a completed word, the only place an automatic prediction
+--- fires: at once when instant_on_word_end is enabled, else after the debounce.
 function M.start_timer_word_end()
 	if not runtime_available() then return false end
 	return start_inactivity_timer(nil, true) == true

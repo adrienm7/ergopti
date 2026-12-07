@@ -19,20 +19,22 @@ measured.
 ### Trigger
 
 All three drivers follow one plan, `_shared/ai/engine/request_plan/debounce.lua`
-(the Windows twin is `windows/ai/engine/api/request_plan.ahk`):
+(the Windows twin is `windows/ai/engine/api/request_plan.ahk`). Since
+2026-12-07 an automatic prediction fires only at a word boundary:
 
-- A completed word (a space or punctuation after a word character) fires at
-  once, with 0 ms delay (`llm_instant_on_word_end = true`).
-- Any other keystroke re-arms a 500 ms inactivity timer (`llm_debounce_ms`).
-  When that timer expires, a prediction fires **in the middle of a word**.
-- Live mode (`live.json`) fires 80 ms after every keystroke, with no word
-  floor. It is the only mode that predicts **at every letter**.
+- The text must end at a word boundary (`ends_at_word_boundary`: whitespace,
+  punctuation, a closing bracket or guillemet, the ellipsis or a no-break
+  space after a word). The shared `word_boundary` vectors pin the list.
+- A completed word fires at once with `llm_instant_on_word_end = true` (the
+  default), else after `llm_debounce_ms`, now the wait after a word.
+- A keystroke inside a word arms nothing and withdraws the pending timer:
+  there is no mid-word pause trigger any more.
+- Live mode (`live.json`) predicts at every word instead of every letter.
+- A hotstring preview's expiry (Linux) and the hotstring chain (Windows,
+  macOS) ask again only at a word boundary.
 - Automatic sends are at least 300 ms apart (`llm_min_request_interval_ms`).
-  An explicit request is never held.
-
-So the default is word-boundary prediction plus a pause fallback. Per-letter
-prediction happens only in live mode, and mid-word prediction happens after a
-500 ms pause.
+  An explicit request is never held, and an explicit trigger is not gated by
+  the word.
 
 ### Cancellation
 
@@ -247,18 +249,10 @@ detected per run.
 
 ## 5. Changes worth making whatever the backend
 
-These are proposals; none is implemented in this branch.
+Each item says whether it is implemented.
 
 1. **Predict on word boundaries only.** This is the maintainer's decision of
-   2026-12-06.
-   - Remove the mid-word inactivity fire: re-arm the pause timer only when
-     the buffer ends at a word boundary.
-   - Make live mode fire at word end rather than per keystroke.
-
-   A separate commit across the three drivers (`request_plan/debounce.lua`,
-   with the vectors in `_shared/tests/corpus/llm/request_plan_debounce_vectors.json`
-   and the AHK twin) is needed: live mode is a user-visible behaviour with
-   its own vectors, so it is not a trivial change.
+   2026-12-06, implemented on 2026-12-07 (section 1, Trigger).
 
 2. **Context last.** Send the `basic` instructions as the system message and
    the typed text as the last user turn, as Linux already does. Unify macOS

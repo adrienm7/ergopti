@@ -67,7 +67,7 @@ function M.run_debounce(helpers, corpus_path, driver)
 	local corpus = read_json(corpus_path)
 	helpers.describe("Shared request plan debounce transcripts (" .. driver .. ")", function()
 		helpers.it("the corpus declares the one shared behaviour and this driver replays it", function()
-			for _, key in ipairs({ "never", "explicit_requests", "floor", "live_word_end" }) do
+			for _, key in ipairs({ "word_boundary_only", "never", "explicit_requests", "floor", "live_word_end" }) do
 				helpers.assert_eq(type(corpus.shared_behaviour[key]), "string", "shared_behaviour." .. key)
 			end
 			helpers.assert_contains(corpus.drivers[driver], "Replays every vector")
@@ -91,6 +91,14 @@ function M.run_debounce(helpers, corpus_path, driver)
 				end
 			end)
 		end
+
+		helpers.it("the word boundary classifies every shared text", function()
+			helpers.assert_eq(#corpus.word_boundary > 0, true, "the corpus holds word boundary cases")
+			for _, case in ipairs(corpus.word_boundary) do
+				helpers.assert_eq(Debounce.ends_at_word_boundary(case.text), case.expect,
+					"'" .. case.text .. "' (" .. case.why .. ")")
+			end
+		end)
 
 		helpers.it("a plan refuses a missing floor port", function()
 			local ok, err = pcall(Debounce.new, nil)

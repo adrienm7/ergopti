@@ -203,7 +203,8 @@ helpers.describe("Linux terminal LLM scope", function()
 
 	helpers.it("retains refused timer cancellation and blocks its callback from starting a request", function()
 		with_scope(function(owner, engine, controls, path)
-			engine.on_char("d", "Hello world", {})
+			-- A completed word: an automatic prediction is armed at a word boundary only.
+			engine.on_char(" ", "Hello world ", {})
 			helpers.assert_eq(#controls.timers, 1)
 			controls.timer_refused = true
 			helpers.assert_eq(owner.apply("clear"), false)

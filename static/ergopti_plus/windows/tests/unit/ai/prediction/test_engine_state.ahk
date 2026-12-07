@@ -126,12 +126,12 @@ _EngineHighVolumePcallBackendToErrorsSinkUnderPause() {
 	LLM_Engine_Init(Map("model", "test"))
 
 	Loop 200 {
-		LLM_Engine_OnKeystroke("a" . A_Index)
+		LLM_Engine_OnKeystroke("a" . A_Index . " ")
 	}
 
 	AssertTrue(_LLM_Engine["timer_active"],
 		"after a burst the engine must hold exactly one armed timer")
-	AssertEqual("a200", _LLM_Engine["last_buffer"],
+	AssertEqual("a200 ", _LLM_Engine["last_buffer"],
 		"and it must be the LAST buffer — an earlier one would predict against text the user "
 		. "has already typed past")
 

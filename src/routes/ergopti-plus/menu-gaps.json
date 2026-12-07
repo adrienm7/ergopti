@@ -2179,8 +2179,8 @@
 		"path": "llm_trigger_debounce_control.llm_trigger_debounce",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Temps d’inactivité avant suggestion : %s",
-			"en": "Idle time before suggestion: %s"
+			"fr": "Délai après un mot avant suggestion : %s",
+			"en": "Delay after a word before suggestion: %s"
 		},
 		"platforms": { "windows": true, "macos": false, "linux": false },
 		"reasons": {

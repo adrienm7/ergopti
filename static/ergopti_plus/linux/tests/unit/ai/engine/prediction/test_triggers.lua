@@ -4,6 +4,8 @@
 --- MODULE: Linux Automatic LLM Prediction Triggers
 --- DESCRIPTION:
 --- Pins ordinary inactivity, immediate word-end, and post-hotstring scheduling.
+--- An automatic prediction fires only at a word boundary (the shared
+--- ends_at_word_boundary rule), so the tests type completed words.
 --- A setting is not parity if it only persists or ticks a menu row: each test
 --- observes the production timer seam that can actually reach a model request.
 --- ==============================================================================
@@ -64,7 +66,7 @@ helpers.describe("prediction triggers: ordinary typing and word boundaries", fun
 			after = function() return { armed = false, fired = true } end,
 			cancel = function() end,
 		} })
-		helpers.assert_eq(engine.on_hotstring_expired("hello", { app_id = "editor" }), false,
+		helpers.assert_eq(engine.on_hotstring_expired("hello ", { app_id = "editor" }), false,
 			"an unarmed timer must not be reported as a scheduled prediction")
 		helpers.assert_eq(#fired, 0)
 		restore()
@@ -76,21 +78,34 @@ helpers.describe("prediction triggers: ordinary typing and word boundaries", fun
 			after = function(_, callback) callback(); return { armed = true } end,
 			cancel = function() return true end,
 		} })
-		helpers.assert_eq(engine.on_hotstring_expired("hello", { app_id = "editor" }), false)
+		helpers.assert_eq(engine.on_hotstring_expired("hello ", { app_id = "editor" }), false)
 		helpers.assert_eq(engine.is_predicting(), false)
 		helpers.assert_eq(#fired, 0)
 		restore()
 	end)
 
-	helpers.it("debounces every ordinary character and cancels the stale snapshot", function()
+	helpers.it("debounces after a completed word and cancels the stale snapshot", function()
 		local engine, scheduler, fired = fixture({ instant_on_word_end = false })
-		engine.on_char("o", "hello", { app_id = "editor" })
+		engine.on_char(" ", "hello ", { app_id = "editor" })
 		helpers.assert_eq(scheduler.test.advance(0.499), 0)
-		engine.on_char("!", "hello!", { app_id = "editor" })
+		engine.on_char("!", "hello !", { app_id = "editor" })
 		helpers.assert_eq(scheduler.test.advance(0.499), 0)
 		helpers.assert_eq(scheduler.test.advance(0.001), 1)
 		helpers.assert_eq(#fired, 1)
-		helpers.assert_eq(fired[1].context, "hello!")
+		helpers.assert_eq(fired[1].context, "hello !")
+		restore()
+	end)
+
+	helpers.it("arms nothing inside a word and withdraws the word end's timer", function()
+		local engine, scheduler, fired = fixture({ instant_on_word_end = false })
+		engine.on_char("o", "hello", { app_id = "editor" })
+		helpers.assert_eq(scheduler.activeCount(), 0, "a keystroke inside a word arms no timer")
+		engine.on_char(" ", "hello ", { app_id = "editor" })
+		helpers.assert_eq(scheduler.test.advance(0.3), 0)
+		-- The next word started: the pending prediction after "hello " is stale.
+		engine.on_char("w", "hello w", { app_id = "editor" })
+		helpers.assert_eq(scheduler.test.advance(1), 0)
+		helpers.assert_eq(#fired, 0, "no prediction fires in the middle of a word")
 		restore()
 	end)
 
@@ -98,7 +113,7 @@ helpers.describe("prediction triggers: ordinary typing and word boundaries", fun
 		local engine, scheduler = fixture({ instant_on_word_end = false })
 		local cancel, refused = scheduler.cancel, true
 		scheduler.cancel = function(handle) if refused then return false end; return cancel(handle) end
-		engine.on_char("o", "hello", { app_id = "editor" })
+		engine.on_char(" ", "hello ", { app_id = "editor" })
 		helpers.assert_true(scheduler.activeCount() > 0)
 		engine.withdraw()
 		local owner = { pending = function() return false end }
@@ -113,7 +128,7 @@ helpers.describe("prediction triggers: ordinary typing and word boundaries", fun
 		local engine, scheduler = fixture({ instant_on_word_end = false })
 		local original, refused = scheduler.cancel, true
 		scheduler.cancel = function(handle) if refused then return false end; return original(handle) end
-		engine.on_char("o", "hello", { app_id = "editor" })
+		engine.on_char(" ", "hello ", { app_id = "editor" })
 		helpers.assert_eq(engine.shutdown_runtime(), false)
 		helpers.assert_eq(engine.runtime_pending(), true)
 		refused = false
@@ -126,13 +141,13 @@ helpers.describe("prediction triggers: ordinary typing and word boundaries", fun
 		local engine, scheduler, fired = fixture({ instant_on_word_end = false })
 		local original, refused = scheduler.cancel, true
 		scheduler.cancel = function(handle) if refused then return false end; return original(handle) end
-		for index = 1, 20 do engine.on_char("a", string.rep("a", index), { app_id = "editor" }) end
+		for index = 1, 20 do engine.on_char(" ", string.rep("a ", index), { app_id = "editor" }) end
 		helpers.assert_true(scheduler.activeCount() <= 1, "a rejected timer must block allocating successors")
 		refused = false
-		engine.on_char("b", "fresh text", { app_id = "editor" })
+		engine.on_char(" ", "fresh text ", { app_id = "editor" })
 		scheduler.test.advance(0.5)
 		helpers.assert_eq(#fired, 1, "prediction resumes after timer cleanup succeeds")
-		helpers.assert_eq(fired[1].context, "fresh text")
+		helpers.assert_eq(fired[1].context, "fresh text ")
 		engine.withdraw()
 		helpers.assert_eq(engine.runtime_pending(), false)
 		restore()
@@ -147,11 +162,15 @@ helpers.describe("prediction triggers: ordinary typing and word boundaries", fun
 		restore()
 	end)
 
-	helpers.it("does not mistake consecutive boundaries for another word end", function()
+	helpers.it("does not mistake a run of boundaries without a word for a word end", function()
 		local engine, scheduler, fired = fixture()
+		engine.on_char(" ", "  ", { app_id = "editor" })
+		helpers.assert_eq(scheduler.test.advance(1), 0)
+		helpers.assert_eq(#fired, 0, "no word was completed")
+		-- A second boundary after a word still follows it (the shared word_boundary
+		-- vectors: "mot. " ends a word), so it asks at once.
 		engine.on_char(" ", "hello  ", { app_id = "editor" })
-		helpers.assert_eq(scheduler.test.advance(0), 0)
-		helpers.assert_eq(scheduler.test.advance(0.5), 1)
+		helpers.assert_eq(scheduler.test.advance(0), 1)
 		helpers.assert_eq(#fired, 1)
 		restore()
 	end)
@@ -160,53 +179,68 @@ end)
 helpers.describe("prediction triggers: hotstring preview ownership", function()
 	helpers.it("waits for the preview expiry instead of racing its bubble", function()
 		local engine, scheduler, fired = fixture()
-		engine.on_char("w", "btw", {
+		engine.on_char(" ", "btw ", {
 			app_id = "editor",
 			hotstring_preview_visible = true,
 		})
 		helpers.assert_eq(scheduler.test.advance(1), 0)
 		helpers.assert_eq(#fired, 0)
-		helpers.assert_true(engine.on_hotstring_expired("btw", { app_id = "editor" }))
+		helpers.assert_true(engine.on_hotstring_expired("btw ", { app_id = "editor" }))
 		helpers.assert_eq(scheduler.test.advance(0), 1)
-		helpers.assert_eq(fired[1].context, "btw")
+		helpers.assert_eq(fired[1].context, "btw ")
+		restore()
+	end)
+
+	helpers.it("asks nothing when a preview shown inside a word expires", function()
+		local engine, scheduler, fired = fixture()
+		engine.on_char("w", "btw", {
+			app_id = "editor",
+			hotstring_preview_visible = true,
+		})
+		helpers.assert_eq(engine.on_hotstring_expired("btw", { app_id = "editor" }), false,
+			"an expiry inside a word arms no prediction")
+		helpers.assert_eq(scheduler.test.advance(1), 0)
+		helpers.assert_eq(#fired, 0)
 		restore()
 	end)
 
 	helpers.it("never covers the preview when post-hotstring chaining is disabled", function()
 		local engine, scheduler, fired = fixture({ after_hotstring = false })
-		engine.on_char("w", "btw", {
+		engine.on_char(" ", "btw ", {
 			app_id = "editor",
 			hotstring_preview_visible = true,
 		})
 		helpers.assert_eq(scheduler.test.advance(1), 0)
 		helpers.assert_eq(#fired, 0, "waiting is the default: the preview can still expand")
-		helpers.assert_eq(engine.on_hotstring_expired("btw"), false)
+		helpers.assert_eq(engine.on_hotstring_expired("btw "), false)
 		restore()
 	end)
 
 	helpers.it("uses ordinary debounce beside the preview when both are shown", function()
-		local engine, scheduler, fired = fixture({ after_hotstring = false, while_hotstring_tooltip = "both" })
-		engine.on_char("w", "btw", {
+		local engine, scheduler, fired = fixture({ after_hotstring = false, while_hotstring_tooltip = "both",
+			instant_on_word_end = false })
+		engine.on_char(" ", "btw ", {
 			app_id = "editor",
 			hotstring_preview_visible = true,
 		})
-		helpers.assert_eq(scheduler.test.advance(0.5), 1)
+		helpers.assert_eq(scheduler.test.advance(0.499), 0)
+		helpers.assert_eq(scheduler.test.advance(0.001), 1)
 		helpers.assert_eq(#fired, 1)
-		helpers.assert_eq(engine.on_hotstring_expired("btw"), false)
+		helpers.assert_eq(engine.on_hotstring_expired("btw "), false)
 		restore()
 	end)
 
 	helpers.it("drops a debounce armed before the preview appeared", function()
 		local showing = false
 		local engine, scheduler, fired = fixture({ instant_on_word_end = false }, function() return showing end)
-		engine.on_char("t", "bt", { app_id = "editor" })
+		engine.on_char(" ", "bt ", { app_id = "editor" })
 		-- The next keystroke's preview is drawn before its own on_char runs; the
 		-- request armed by "t" must not fire over it.
 		showing = true
 		helpers.assert_eq(scheduler.test.advance(0.5), 1)
 		helpers.assert_eq(#fired, 0, "a request armed earlier waits for the preview too")
 		showing = false
-		helpers.assert_true(engine.on_hotstring_expired("bt", { app_id = "editor" }))
+		helpers.assert_true(engine.on_hotstring_expired("bt ", { app_id = "editor" }))
 		helpers.assert_eq(scheduler.test.advance(0), 1)
 		helpers.assert_eq(#fired, 1, "the preview's expiry asks again")
 		restore()
@@ -215,7 +249,7 @@ helpers.describe("prediction triggers: hotstring preview ownership", function()
 	helpers.it("lets a request armed before the preview fire beside it when both are shown", function()
 		local engine, scheduler, fired = fixture({ instant_on_word_end = false, while_hotstring_tooltip = "both" },
 			function() return true end)
-		engine.on_char("t", "bt", { app_id = "editor" })
+		engine.on_char(" ", "bt ", { app_id = "editor" })
 		helpers.assert_eq(scheduler.test.advance(0.5), 1)
 		helpers.assert_eq(#fired, 1)
 		restore()
@@ -223,10 +257,10 @@ helpers.describe("prediction triggers: hotstring preview ownership", function()
 
 	helpers.it("asks after a word whose first keys showed a preview (ai-inline-preview-hold)", function()
 		-- « b » and « bo » show « b★ → bonjour »; from « bon » no trigger matches,
-		-- so the preview is gone and the pause after the word asks the API.
+		-- so the preview is gone and the end of the word asks the API.
 		local showing = false
 		local engine, scheduler, fired = fixture({}, function() return showing end)
-		local word = "bonjour"
+		local word = "bonjour "
 		for index = 1, #word do
 			showing = index <= 2
 			engine.on_char(word:sub(index, index), word:sub(1, index), {
@@ -235,9 +269,9 @@ helpers.describe("prediction triggers: hotstring preview ownership", function()
 			})
 		end
 		showing = false
-		helpers.assert_eq(scheduler.test.advance(1), 1, "the pause after the word armed one request")
+		helpers.assert_eq(scheduler.test.advance(1), 1, "the end of the word armed one request")
 		helpers.assert_eq(#fired, 1)
-		helpers.assert_eq(fired[1].context, "bonjour")
+		helpers.assert_eq(fired[1].context, "bonjour ")
 		restore()
 	end)
 

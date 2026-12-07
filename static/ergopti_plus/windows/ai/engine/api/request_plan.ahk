@@ -18,6 +18,10 @@
 ;    one value. A difference between drivers is a red vector, not an option.
 ; 4. The floor is a port: the plan asks FloorMsFn (the user's
 ;    llm.trigger.min_request_interval_ms) and never reads the configuration.
+; 5. Word boundaries only: typing, live mode and a hotstring preview's expiry
+;    predict only when the text ends at a word boundary (EndsAtWordBoundary,
+;    the shared word_boundary vectors); a keystroke inside a word withdraws
+;    the pending timer and arms nothing.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -42,6 +46,31 @@ class LLMRequestPlan {
 	static REASON := Map("inactivity", "Inactivity", "word_end", "Word-end", "live", "Live",
 		"explicit_trigger", "Explicit-trigger", "expiry", "Hotstring-expiry",
 		"live_expiry", "Live hotstring-expiry", "override", "Override")
+	; The why of the skip a keystroke inside a word answers.
+	static SKIP_MID_WORD := "mid-word"
+	; The characters that end a word, as _shared/ai/engine/request_plan/debounce.lua
+	; lists them: whitespace, punctuation, closing brackets, the closing guillemet,
+	; the ellipsis and the two no-break spaces.
+	static BOUNDARY_CHARS := " `t`n`r.,;:!?)]}" . Chr(0x00BB) . Chr(0x2026) . Chr(0x00A0) . Chr(0x202F)
+
+	/**
+	 * Whether a text ends at a word boundary: its last character is a boundary
+	 * and some character before it is not, so a bare run of spaces does not.
+	 * @param {String} Text The typed text.
+	 * @returns {Integer} True at a word boundary.
+	 */
+	static EndsAtWordBoundary(Text) {
+		if !(Text is String)
+			throw TypeError("the word boundary needs a string")
+		Index := StrLen(Text)
+		if Index == 0 || !InStr(LLMRequestPlan.BOUNDARY_CHARS, SubStr(Text, Index, 1), true)
+			return false
+		while --Index >= 1 {
+			if !InStr(LLMRequestPlan.BOUNDARY_CHARS, SubStr(Text, Index, 1), true)
+				return true
+		}
+		return false
+	}
 
 	/** @param {Func} FloorMsFn Returns the user's minimum interval, read at each dispatch. */
 	__New(FloorMsFn) {
@@ -109,8 +138,11 @@ class LLMRequestPlan {
 		Live := this.LiveDebounceMs != ""
 		if !this.Enabled
 			return [Map("action", "skip", "why", "disabled")]
-		if Cause == "expiry"
+		if Cause == "expiry" {
+			if Event.Get("ends_word", false) != true
+				return this._SkipMidWord()
 			return this._Arm([], 0, Live ? Reason["live_expiry"] : Reason["expiry"])
+		}
 		if this.DebounceMs == ""
 			throw ValueError("debounce_ms was never configured")
 		if Cause == "explicit_trigger"
@@ -122,12 +154,22 @@ class LLMRequestPlan {
 			_LLM_RequestPlanRequireDelay(Event.Get("delay_ms", ""), "the override delay")
 			return this._Arm([], Event["delay_ms"], Reason["override"])
 		}
-		EndsWord := Event.Get("ends_word", false) == true
-		if Live && !(EndsWord && this.InstantOnWordEnd)
-			return this._Arm([], this.LiveDebounceMs, Reason["live"])
-		if EndsWord && this.InstantOnWordEnd
+		; Inside a word nothing is armed, and the timer a previous word end armed
+		; is withdrawn: the user went on typing the next word.
+		if Event.Get("ends_word", false) != true
+			return this._SkipMidWord()
+		if this.InstantOnWordEnd
 			return this._Arm([], 0, Reason["word_end"])
+		if Live
+			return this._Arm([], this.LiveDebounceMs, Reason["live"])
 		return this._Arm([], this.DebounceMs, Reason["inactivity"])
+	}
+
+	/** @returns {Array} The cancel of the pending timer, if any, then the mid-word skip. */
+	_SkipMidWord() {
+		Decisions := this.OnCancel()
+		Decisions.Push(Map("action", "skip", "why", LLMRequestPlan.SKIP_MID_WORD))
+		return Decisions
 	}
 
 	/** @returns {Array} One cancel of the pending timer, or none. */

@@ -8,8 +8,8 @@
 --- fire_llm_after_hotstring. With chain-after-hotstring OFF (and the LLM on), the
 --- match branch re-armed NOTHING — so AI predictions silently stopped on any
 --- keystroke whose buffer tail matched a hotstring trigger. Fix: an `elseif llm_on`
---- re-arms the inactivity timer (start_timer / start_timer_word_end) just like the
---- no-match branch. update_preview needs the full registry/engine/tooltip stack to
+--- re-arms the timer at a word end (start_timer_word_end) just like the no-match
+--- branch; inside a word nothing is armed (word-boundary-only trigger). update_preview needs the full registry/engine/tooltip stack to
 --- drive end-to-end, so the re-arm is pinned at source.
 --- ==============================================================================
 
@@ -33,8 +33,14 @@ helpers.describe("llm_bridge update_preview re-arms inactivity timer when chain 
 		helpers.assert_true(region:find("elseif llm_on then", 1, true) ~= nil,
 			"the match branch must have an `elseif llm_on` re-arm when chain is off")
 		helpers.assert_true(
-			region:find('arm_llm_timer("Matched word-end LLM timer", engine.start_timer_word_end)', 1, true) ~= nil
-				and region:find('arm_llm_timer("Matched inactivity LLM timer", engine.start_timer)', 1, true) ~= nil,
-			"the elseif must re-arm both paths through the strict timer owner")
+			region:find('arm_llm_timer("Matched word-end LLM timer", engine.start_timer_word_end)', 1, true) ~= nil,
+			"the elseif must re-arm the word end through the strict timer owner")
+		-- Predictions fire at word boundaries only: inside a word nothing re-arms,
+		-- the chain included, so no mid-word inactivity timer remains.
+		helpers.assert_true(region:find("Matched inactivity LLM timer", 1, true) == nil,
+			"no inactivity timer is armed inside a word")
+		local guard = src:find("if llm_on and not ends_word(ai_context) then", 1, true)
+		helpers.assert_true(guard ~= nil and guard < chain,
+			"the word-boundary guard comes before the chain and the re-arm")
 	end)
 end)

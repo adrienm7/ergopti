@@ -1075,7 +1075,8 @@ helpers.describe("ordinary predictions retain their exact native target", functi
 		helpers.it("does not attribute the old buffer to a new window before " .. action .. " dispatch (prediction-native-focus)", function()
 			local engine, calls, scheduler, restore = load("api", ENTRY)
 			local ok, err = pcall(function()
-				engine.on_char("s", "Bonjour à tous")
+				-- The completed word arms the prediction the window switch must retire.
+				engine.on_char(" ", "Bonjour à tous ")
 				calls.focus = "x11:fixture:2"
 				if action == "manual" then helpers.assert_eq(engine.trigger_now(), false) end
 				scheduler.settle()
@@ -1094,13 +1095,13 @@ helpers.describe("buffer-origin ownership follows matcher retirement", function(
 			local engine, calls, scheduler, restore = load("api", ENTRY)
 			local ok, err = pcall(function()
 				calls.focus = origin == "unavailable" and "" or "x11:fixture:1"
-				engine.on_char("s", "Bonjour à tous")
+				engine.on_char(" ", "Bonjour à tous ")
 				-- Escape empties the real matcher before it asks predictions to withdraw.
 				calls.buffer = ""
 				engine.withdraw()
 				calls.focus = "x11:fixture:2"
-				calls.buffer = "Fresh typing in a known target"
-				engine.on_char("t", calls.buffer)
+				calls.buffer = "Fresh typing in a known target "
+				engine.on_char(" ", calls.buffer)
 				scheduler.settle()
 				helpers.assert_eq(#calls.remote, 3, "only the fresh buffer may acquire the recovered native target")
 				helpers.assert_eq(calls.resets, 0, "withdrawal must preserve the caller's matcher edit")
@@ -1116,12 +1117,12 @@ helpers.describe("buffer-origin ownership follows matcher retirement", function(
 			local engine, calls, scheduler, restore = load("api", ENTRY)
 			local ok, err = pcall(function()
 				calls.focus = origin == "unavailable" and "" or "x11:fixture:1"
-				engine.on_char("s", "Bonjour à tous")
+				engine.on_char(" ", "Bonjour à tous ")
 				-- Backspace leaves existing context whose native origin cannot be reassigned.
-				calls.buffer = "Bonjour à tou"
+				calls.buffer = "Bonjour à tous"
 				engine.withdraw()
 				calls.focus = "x11:fixture:2"
-				engine.on_char("s", "Bonjour à tous")
+				engine.on_char(" ", "Bonjour à tous ")
 				scheduler.settle()
 				helpers.assert_eq(#calls.remote, 0, "withdrawal of an offer cannot lend retained text to a different native target")
 				helpers.assert_eq(calls.resets, 0)
@@ -1134,10 +1135,10 @@ helpers.describe("buffer-origin ownership follows matcher retirement", function(
 	helpers.it("continues prediction after Backspace retains text in the same known target (prediction-origin-retirement)", function()
 		local engine, calls, scheduler, restore = load("api", ENTRY)
 		local ok, err = pcall(function()
-			engine.on_char("s", "Bonjour à tous")
-			calls.buffer = "Bonjour à tou"
+			engine.on_char(" ", "Bonjour à tous ")
+			calls.buffer = "Bonjour à tous"
 			engine.withdraw()
-			engine.on_char("s", "Bonjour à tous")
+			engine.on_char(" ", "Bonjour à tous ")
 			scheduler.settle()
 			helpers.assert_eq(#calls.remote, 3)
 			helpers.assert_eq(calls.resets, 0)

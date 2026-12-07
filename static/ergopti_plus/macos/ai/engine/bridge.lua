@@ -50,6 +50,7 @@ local Timings          = require("core.timing.engine.timings")
 local ConfigKeys = require("settings.engine.keys")
 local LlmContext       = require("ai.engine.api.context")
 local ContextBuffer    = require("ai.engine.policy.context_buffer")  -- shared navigation rule of the AI context
+local DebouncePlan     = require("ai.engine.request_plan.debounce")  -- shared word-boundary rule of the trigger
 
 local LOG    = "keymap.llm_bridge"
 local _state = nil  -- Shared CoreState, injected via M.init().
@@ -530,24 +531,13 @@ end
 -- expander.resolve_magic_action, so there is one arbitration result and nothing
 -- left to keep in sync.
 
---- Returns true when the buffer ends with a word-boundary character that signals the
---- user has completed a word: punctuation or whitespace (whitespace is already handled
---- separately by the last_word == nil branch, but punctuation reaches this path).
---- @param buf string The current typed buffer.
+--- Whether the AI typing context ends at a word boundary: the shared rule of
+--- every driver (_shared/ai/engine/request_plan/debounce.lua), so an automatic
+--- prediction never fires inside a word.
+--- @param text string|nil The AI typing context (_state.llm_buffer).
 --- @return boolean
-local function is_word_boundary(buf)
-	if type(buf) ~= "string" or buf == "" then return false end
-	-- Extract the last UTF-8 codepoint rather than the last byte, so that
-	-- multi-byte separators like NBSP (U+00A0, "\194\160") and NNBSP
-	-- (U+202F, "\226\128\175") — produced by French typography hotstrings —
-	-- are recognised as word boundaries instead of looking like stray
-	-- continuation bytes that never match any of the ASCII comparisons.
-	local ok, poff = pcall(utf8.offset, buf, -1)
-	local last = (ok and poff) and buf:sub(poff) or buf:sub(-1)
-	return last == " " or last == "," or last == "." or last == "!"
-		or last == "?" or last == ";" or last == ":" or last == ")"
-		or last == "}" or last == "]" or last == "\n"
-		or last == "\194\160" or last == "\226\128\175"
+local function ends_word(text)
+	return type(text) == "string" and DebouncePlan.ends_at_word_boundary(text)
 end
 
 
@@ -1196,6 +1186,12 @@ local function update_preview_body(buf)
 			-- delay: chaining would show the two one after the other.
 			local shown_together = type(engine.shows_with_hotstring_rows) == "function"
 				and engine.shows_with_hotstring_rows() == true
+			-- update_preview stopped the inactivity timer at entry; inside a word
+			-- nothing re-arms it, a chain included: predictions wait for a word end.
+			if llm_on and not ends_word(ai_context) then
+				Logger.trace(LOG, "Matched hotstring inside a word: no LLM timer armed.")
+				return true
+			end
 			if fire_llm_after_hotstring and llm_on and not shown_together then
 				local chain_delay = (any_enabled and tooltip_timeout < INFINITE_TOOLTIP_SEC)
 					and (tooltip_timeout + HOTSTRING_CHAIN_OFFSET_SEC)
@@ -1207,12 +1203,8 @@ local function update_preview_body(buf)
 				return false
 			elseif llm_on then
 				-- update_preview stopped the inactivity timer at entry, so a matching
-				-- trigger must re-arm it when chain-after-hotstring is disabled.
-				if is_word_boundary(buf) then
-					return arm_llm_timer("Matched word-end LLM timer", engine.start_timer_word_end)
-				else
-					return arm_llm_timer("Matched inactivity LLM timer", engine.start_timer)
-				end
+				-- trigger at a word end must re-arm it when chain-after-hotstring is disabled.
+				return arm_llm_timer("Matched word-end LLM timer", engine.start_timer_word_end)
 			end
 			return true
 		end
@@ -1348,13 +1340,9 @@ local function update_preview_body(buf)
 			return
 		end
 		local reset_committed = M.reset_predictions() == true
-		if llm_on and reset_committed then
-			local timer_committed
-			if is_word_boundary(buf) then
-				timer_committed = arm_llm_timer("No-match word-end LLM timer", engine.start_timer_word_end)
-			else
-				timer_committed = arm_llm_timer("No-match inactivity LLM timer", engine.start_timer)
-			end
+		-- Inside a word nothing is armed: an automatic prediction waits for a word end.
+		if llm_on and reset_committed and ends_word(ai_context) then
+			local timer_committed = arm_llm_timer("No-match word-end LLM timer", engine.start_timer_word_end)
 			if timer_committed then
 				Logger.debug(LOG, "No hotstring for '%s' — LLM timer armed.", tostring(last_word))
 			end
@@ -2198,11 +2186,14 @@ function M.toggle_agent_auto()
 	return AgentRunner.toggle_auto()
 end
 
---- Re-arms the LLM inactivity timer.
---- Called by the expander after a text replacement to trigger a fresh prediction.
+--- Re-arms the LLM timer when the AI typing context ends at a word boundary.
+--- Called by the expander after a text replacement to trigger a fresh prediction;
+--- a replacement that leaves the text inside a word arms nothing.
+--- @return boolean committed True when armed, or when nothing was to be armed.
 function M.start_timer()
 	if not M.is_runtime_available() then return false end
-	return arm_llm_timer("Public inactivity LLM timer", engine.start_timer)
+	if not ends_word(_state.llm_buffer) then return true end
+	return arm_llm_timer("Public word-end LLM timer", engine.start_timer_word_end)
 end
 
 --- Initializes the bridge with the shared CoreState and keymap defaults.

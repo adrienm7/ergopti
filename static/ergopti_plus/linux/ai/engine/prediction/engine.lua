@@ -472,16 +472,12 @@ local function append_unique(target, candidate, extra_deletes)
 	return true
 end
 
-local function is_boundary_char(ch)
-	local boundaries = " \t\n\r.,;:!?" .. "\194\160" .. "\226\128\175"
-	return type(ch) == "string" and ch ~= "" and boundaries:find(ch, 1, true) ~= nil
-end
-
-local function ends_word(buffer, ch)
-	if not is_boundary_char(ch) then return false end
-	local prefix = buffer:sub(1, #buffer - #ch)
-	local previous = prefix:match("([%z\1-\127\194-\244][\128-\191]*)$")
-	return previous ~= nil and not is_boundary_char(previous)
+--- Whether the typed text ends at a word boundary, the shared rule every
+--- driver feeds the plan: an automatic prediction never fires inside a word.
+--- @param text string
+--- @return boolean
+local function ends_word(text)
+	return require("ai.engine.request_plan.debounce").ends_at_word_boundary(text)
 end
 
 --- Parses live.json. Exposed for tests.
@@ -823,11 +819,11 @@ function M.on_char(ch, buffer, output_context)
 		-- The live prompt, count and debounce replace the menu's; a new keystroke
 		-- has already withdrawn the request in flight above.
 		local config = live_config()
-		if config then schedule(buffer, output_context, { cause = "typing", ends_word = ends_word(buffer, ch) }, true)
+		if config then schedule(buffer, output_context, { cause = "typing", ends_word = ends_word(buffer) }, true)
 		else Logger.debug(LOG, "No live prediction asked for this keystroke: live mode has no usable configuration.") end
 		return
 	end
-	schedule(buffer, output_context, { cause = "typing", ends_word = ends_word(buffer, ch) })
+	schedule(buffer, output_context, { cause = "typing", ends_word = ends_word(buffer) })
 end
 
 --- Fires immediately after the current hotstring preview expires.
@@ -854,8 +850,10 @@ function M.on_hotstring_expired(context, output_context)
 		return false
 	end
 	if _predicting or #_suggestions > 0 then M.dismiss() end
-	if _live then return schedule(context, output_context, { cause = "expiry" }, true) end
-	return schedule(context, output_context, { cause = "expiry" })
+	-- A preview shown inside a word expires inside it: the plan arms nothing there.
+	local event = { cause = "expiry", ends_word = type(context) == "string" and ends_word(context) }
+	if _live then return schedule(context, output_context, event, true) end
+	return schedule(context, output_context, event)
 end
 
 -- What {max_words} reads when the user chose no maximum (0). The built-in

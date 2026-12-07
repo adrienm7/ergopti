@@ -759,7 +759,7 @@ helpers.describe("prediction_engine — configuration setters", function()
 	helpers.it("real bridge propagates the real engine debounce refusal and throw", function()
 		local bridge = load_real_setting_bridge()
 		helpers.assert_true(PE.set_llm_enabled(true))
-		helpers.assert_true(PE.start_timer())
+		helpers.assert_true(PE.start_timer_word_end())
 		local inactivity_timer = hs.timer.__timers[#hs.timer.__timers]
 		helpers.assert_true(inactivity_timer ~= nil and inactivity_timer.running == true,
 			"the production engine must own one exact scheduled debounce timer")
@@ -855,8 +855,12 @@ helpers.describe("prediction_engine — timer safety", function()
 		PE.stop_timer()
 	end)
 
-	helpers.it("start_timer does not throw", function()
-		PE.start_timer()
+	helpers.it("start_timer refuses to arm without a delay (word-boundary trigger)", function()
+		-- Nothing arms inside a word: a completed word goes through
+		-- start_timer_word_end, so a delay-less start is a caller bug.
+		local ok, err = pcall(PE.start_timer)
+		helpers.assert_eq(ok, false, "a delay-less start must raise")
+		helpers.assert_contains(tostring(err), "start_timer needs a delay")
 	end)
 
 	helpers.it("start_timer with override does not throw (regression for timer replacement)", function()
