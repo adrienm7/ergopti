@@ -20,6 +20,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local Paths = require("settings.engine.paths")
 local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
+local TableUtil = require("core.text.engine.table_util")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local KEY = require("settings.engine.keys").KEY
@@ -36,9 +37,7 @@ local _last = nil
 --- Whether a value is a list of application identities.
 local function valid_apps(value)
 	if type(value) ~= "table" then return false end
-	local count = 0
-	for _ in pairs(value) do count = count + 1 end
-	if count ~= #value then return false end
+	if TableUtil.count(value) ~= #value then return false end
 	for _, app in ipairs(value) do
 		if type(app) ~= "string" or app == "" then return false end
 	end

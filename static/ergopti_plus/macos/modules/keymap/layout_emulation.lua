@@ -264,7 +264,7 @@ local function physical(e, key_code)
 end
 
 --- The KeyboardEvent.code of a physical key event, for game chat mode
---- (modules/keymap/game_chat_mode.lua), which names its keys by code.
+--- (hotstrings/engine/expander/game_chat_mode.lua), which names its keys by code.
 --- @param e table|userdata The event.
 --- @param key_code integer Its key code.
 --- @return string|nil code nil before M.init or for a key the registry does not name.

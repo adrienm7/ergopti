@@ -1,4 +1,4 @@
---- tests/unit/modules/keymap/test_game_chat_mode.lua
+--- tests/unit/hotstrings/engine/expander/test_game_chat_mode.lua
 
 --- ==============================================================================
 --- MODULE: Game Mode and Chat Mode (Linux)
@@ -133,6 +133,9 @@ helpers.describe("game mode and chat mode (Linux)", function()
 
 	helpers.it("writes a game's chat keys from the menu prompt (game-chat-menu-prompt)", function()
 		local Menu = require("ui.menu.menu_layouts")
+		-- The tray root defines the caption lookup the menu parts share.
+		local original_i18n_safe = rawget(_G, "i18n_safe")
+		rawset(_G, "i18n_safe", function(key) return key end)
 		local settings = { default_keys = { "Enter" }, apps = {}, resync_key = "Backquote" }
 		local written, errors, committed = {}, {}, {}
 		local ports = {
@@ -152,6 +155,7 @@ helpers.describe("game mode and chat mode (Linux)", function()
 		helpers.assert_eq(#errors, 1, "and says why")
 		ports.ask = function() return nil end
 		helpers.assert_eq(Menu.edit_chat_keys("minecraft", settings, changed, ports), nil, "cancelled")
+		rawset(_G, "i18n_safe", original_i18n_safe)
 		helpers.assert_eq(committed, { true, true })
 	end)
 end)

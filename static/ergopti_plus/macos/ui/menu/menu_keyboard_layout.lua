@@ -969,7 +969,7 @@ function M.build(ctx)
 			local mode = require("modules.keymap.layout_emulation").status().active and GameKeys.MODE_EMULATION
 				or GameKeys.MODE_INSTALLED
 			local GameChat = require("layouts.engine.emulation.game_chat")
-			local GameChatMode = require("modules.keymap.game_chat_mode")
+			local GameChatMode = require("hotstrings.engine.expander.game_chat_mode")
 			local app_name = front and require("platform.focus.window_info").frontmost_application_name() or nil
 			local chat = Preferences.game_chat(state)
 			-- A game listed or unlisted: game chat mode reads it at once, and the

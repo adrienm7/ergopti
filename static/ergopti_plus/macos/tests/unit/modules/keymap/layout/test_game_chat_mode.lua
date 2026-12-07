@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Game Chat Mode (macOS)
 --- DESCRIPTION:
---- Drives modules/keymap/game_chat_mode.lua through fake ports: the application
+--- Drives hotstrings/engine/expander/game_chat_mode.lua through fake ports: the application
 --- in front, the input sources, the badge and the key events. In a listed game
 --- a QWERTY source is selected and every key is game mode until the chat key;
 --- chat mode gives the user's source back and shows the badge; Enter and Escape
@@ -24,8 +24,8 @@ local KEYCODE_OF = { Backquote = 50 }
 --- @return table mode The module.
 --- @return table fake The ports' record.
 local function fixture(opts)
-	package.loaded["modules.keymap.game_chat_mode"] = nil
-	local Mode = require("modules.keymap.game_chat_mode")
+	package.loaded["hotstrings.engine.expander.game_chat_mode"] = nil
+	local Mode = require("hotstrings.engine.expander.game_chat_mode")
 	local fake = {
 		config = opts.config, front = opts.front, current = opts.current, selected = {}, badge = {},
 		enabled = opts.enabled or { ids = { "com.apple.keylayout.French", "com.apple.keylayout.ABC" },

@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/catalogue/test_hotstrings_disabled_apps.lua
+--- tests/unit/hotstrings/engine/catalogue/test_disabled_apps.lua
 
 --- ==============================================================================
 --- MODULE: Applications Without Hotstrings (Linux)

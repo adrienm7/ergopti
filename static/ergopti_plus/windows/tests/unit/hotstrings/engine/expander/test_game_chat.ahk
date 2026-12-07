@@ -1,4 +1,4 @@
-﻿; tests/unit/modules/keymap/test_game_chat.ahk
+﻿; tests/unit/hotstrings/engine/expander/test_game_chat.ahk
 
 ; ==============================================================================
 ; MODULE: Game Chat Tests (Windows)

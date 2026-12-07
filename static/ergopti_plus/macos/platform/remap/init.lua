@@ -3232,7 +3232,7 @@ function M.set_script_chords_source(source)
 	return true
 end
 
---- Registers the owner of the listed games (modules/keymap/game_chat_mode.lua
+--- Registers the owner of the listed games (hotstrings/engine/expander/game_chat_mode.lua
 --- listed_games), which each regeneration reads: their bundle identifiers keep
 --- the tap-hold rules off while one of them is in front. Before the
 --- registration a deploy lists no game.

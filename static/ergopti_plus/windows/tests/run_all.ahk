@@ -939,8 +939,8 @@ _LLM_Deps_State := "ready"
 #Include unit/modules/shortcuts/test_accented_shortcuts.ahk
 #Include unit/modules/keymap/test_keylayout_emulation.ahk
 #Include unit/modules/keymap/test_game_keys.ahk
-#Include unit/modules/keymap/test_game_chat.ahk
-#Include unit/modules/keymap/test_game_chat_mode.ahk
+#Include unit/hotstrings/engine/expander/test_game_chat.ahk
+#Include unit/hotstrings/engine/expander/test_game_chat_mode.ahk
 #Include unit/modules/keymap/test_keylayout_altgr_characterization.ahk
 #Include unit/modules/keymap/test_keylayout_canonical_source.ahk
 #Include unit/hotstrings/engine/magic_key/test_source_hotkeys.ahk

@@ -2385,7 +2385,7 @@ if type(karabiner) ~= "table" or karabiner.set_script_chords_source(shortcuts.ka
 end
 -- The games of layout.game_keys_apps keep their keys native: every regeneration
 -- reads them from config.toml through game chat mode, started with the keymap.
-if karabiner.set_game_apps_source(require("modules.keymap.game_chat_mode").listed_games) ~= true then
+if karabiner.set_game_apps_source(require("hotstrings.engine.expander.game_chat_mode").listed_games) ~= true then
 	error("karabiner.set_game_apps_source did not commit")
 end
 -- The virtual keyboard type the deployed karabiner.json carries is the user's

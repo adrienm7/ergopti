@@ -12,7 +12,7 @@
 --- It also owns « Applications sans hotstrings » (hotstrings.disabled_apps): no
 --- hotstring fires while a listed application is in front (M.hotstrings_off,
 --- the shared rule of game_chat.lua app_listed); a game in game mode is gated
---- earlier, by the keymap tap (modules/keymap/game_chat_mode.lua).
+--- earlier, by the keymap tap (hotstrings/engine/expander/game_chat_mode.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. No language typed and no application list: the blocked set is nil and the

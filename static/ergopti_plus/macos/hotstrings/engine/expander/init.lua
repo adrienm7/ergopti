@@ -43,7 +43,7 @@ local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local LayoutEmulation = require("modules.keymap.layout_emulation")
-local GameChatMode = require("modules.keymap.game_chat_mode")
+local GameChatMode = require("hotstrings.engine.expander.game_chat_mode")
 local GameChat = require("layouts.engine.emulation.game_chat")
 local Terminators = require("layouts.engine.layers.terminators")
 local Perf       = require("core.logger.engine.perf")
@@ -1788,7 +1788,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- no application ever receives one, and publish the signal in-process.
 	if ControlSentinels.is_sentinel(keyCode)
 		and ControlSentinels.claim_key(keyCode, true, e:getFlags()) then return true end
-	-- Game mode (modules/keymap/game_chat_mode.lua): in a listed game every key
+	-- Game mode (hotstrings/engine/expander/game_chat_mode.lua): in a listed game every key
 	-- reaches it untouched, as plain QWERTY, until its chat key opens the chat;
 	-- the key that changes the mode follows the mode it was pressed in. The
 	-- resync chord is deleted. A change of mode starts the typed text over.
@@ -3114,7 +3114,7 @@ end
 
 --- Starts the eventtap listeners and attaches them to the OS event queue.
 --- Starts the layout emulation owner (modules/keymap/layout_emulation.lua) and
---- game chat mode (modules/keymap/game_chat_mode.lua) once
+--- game chat mode (hotstrings/engine/expander/game_chat_mode.lua) once
 --- per Lua VM, before the keymap tap: the tap rewrites key-downs through it. The
 --- boot calls it; a layout that cannot be emulated is logged by its owner and
 --- leaves the system layout typing.
@@ -3129,7 +3129,7 @@ function M.start_layout_emulation()
 		typed_text = function() return CoreState.buffer end,
 	})
 	-- Game mode and chat mode in the listed games, read by the keymap tap.
-	GameChatMode.init(require("adapters.game_chat_ports").ports({ read_config = LayoutEmulation.read_config }))
+	GameChatMode.init(require("platform.system.game_chat_ports").ports({ read_config = LayoutEmulation.read_config }))
 	GameChatMode.start()
 	return ok
 end

@@ -82,7 +82,7 @@
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/catalogue/test_language_conflicts.lua",
 				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/engine/test_language_conflicts_match.lua",
-				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/catalogue/test_hotstrings_disabled_apps.lua"
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/catalogue/test_disabled_apps.lua"
 			]
 		},
 		"word_reset": {
@@ -560,8 +560,8 @@
 				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_keys_focus.lua",
 				"static/ergopti_plus/linux/tests/unit/platform/input/keyboard_hook/test_consumed_held_key.lua",
 				"static/ergopti_plus/_shared/layouts/engine/emulation/game_chat.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_chat.lua",
-				"static/ergopti_plus/linux/tests/unit/modules/keymap/test_game_chat_mode.lua"
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat.lua",
+				"static/ergopti_plus/linux/tests/unit/hotstrings/engine/expander/test_game_chat_mode.lua"
 			],
 			"members": [
 				"layout.emulated_layout",

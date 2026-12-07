@@ -1,4 +1,4 @@
---- tests/unit/modules/keymap/test_game_chat.lua
+--- tests/unit/hotstrings/engine/expander/test_game_chat.lua
 
 --- ==============================================================================
 --- MODULE: Shared Game Chat

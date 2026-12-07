@@ -1,4 +1,4 @@
---- modules/keymap/game_chat_mode.lua
+--- hotstrings/engine/expander/game_chat_mode.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Mode (macOS)
@@ -16,7 +16,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One machine, one owner: M.init takes the collaborators once, M.start reads
 ---    the settings and follows the application in front; a second init fails.
---- 2. No OS call here: the ports (adapters/game_chat_ports.lua) read the
+--- 2. No OS call here: the ports (platform/system/game_chat_ports.lua) read the
 ---    configuration, the application in front, the input sources and draw the
 ---    indicator, so the key path costs table lookups only.
 --- 3. The input source is switched by this owner only, and given back: the one
@@ -30,6 +30,7 @@
 local GameChat = require("layouts.engine.emulation.game_chat")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local Logger = require("core.logger.engine.logger")
+local TableUtil = require("core.text.engine.table_util")
 
 local M = {}
 
@@ -312,9 +313,7 @@ end
 --- How many games are listed.
 --- @return integer
 function M.game_count()
-	local count = 0
-	for _ in pairs(_games and _games.apps or {}) do count = count + 1 end
-	return count
+	return TableUtil.count(_games and _games.apps or {})
 end
 
 --- The bundle identifiers of the listed games, sorted (the Karabiner tap-hold
@@ -324,10 +323,7 @@ end
 function M.listed_games()
 	if _deps == nil then error("game_chat_mode.listed_games needs M.init first", 2) end
 	local games = GameKeys.resolve(_deps.read_config(), _deps.default_for, _deps.report_outdated)
-	local ids = {}
-	for app in pairs(games.apps) do ids[#ids + 1] = app end
-	table.sort(ids)
-	return ids
+	return TableUtil.sorted_keys(games.apps)
 end
 
 return M

@@ -34,10 +34,9 @@ local LOG = "ui.menu.menu_layouts"
 --- @param changed function (committed) Called after a write.
 --- @param ports table|nil Test seam: { ask = TextPrompt.ask, show_error, write }.
 --- @return boolean|nil committed nil when cancelled.
-function M.edit_chat_keys(app, chat_settings, changed, ports)
+local function edit_chat_keys(app, chat_settings, changed, ports)
 	ports = ports or {}
 	local GameChat = require("layouts.engine.emulation.game_chat")
-	local i18n_safe = require("core.i18n.engine.i18n").get
 	local ask = ports.ask or require("menu.ui.builder.dialogs").prompt_text
 	local fail = ports.show_error or show_error
 	local write = ports.write or require("infra.layout_emulation_preferences").set_game_chat_keys
@@ -275,7 +274,7 @@ local function _build_layouts(ctx)
 			-- Game mode and chat mode: the front game's chat keys, edited in a prompt.
 			chat = {
 				keys = (GameChat.keys_for(chat_settings, "linux", app)),
-				edit = function() M.edit_chat_keys(app, chat_settings, changed) end,
+				edit = function() edit_chat_keys(app, chat_settings, changed) end,
 				resync_label = Focus.resync_label(),
 				reason_key = Focus.no_qwerty_reason(),
 			},
@@ -390,5 +389,6 @@ local function _build_layouts(ctx)
 end
 
 M.build = _build_layouts
+M.edit_chat_keys = edit_chat_keys
 
 return M

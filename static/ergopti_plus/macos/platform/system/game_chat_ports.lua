@@ -1,9 +1,9 @@
---- adapters/game_chat_ports.lua
+--- platform/system/game_chat_ports.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Ports (Hammerspoon)
 --- DESCRIPTION:
---- The native calls of game chat mode (modules/keymap/game_chat_mode.lua): the
+--- The native calls of game chat mode (hotstrings/engine/expander/game_chat_mode.lua): the
 --- configuration, the application in front and its activations, the physical
 --- key of an event, right Option, the enabled input sources and their
 --- selection, and the chat badge (an hs.alert banner at the top of the
@@ -18,7 +18,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 
-local LOG = "adapters.game_chat_ports"
+local LOG = "platform.system.game_chat_ports"
 
 -- The badge on screen (its handle, nil on a build that returns none).
 local _badge = nil
