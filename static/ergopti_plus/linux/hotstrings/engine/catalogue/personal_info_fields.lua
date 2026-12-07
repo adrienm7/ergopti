@@ -170,12 +170,7 @@ end
 --- @param field string|nil
 --- @return boolean
 function M.is_masked(field)
-	local decl = declaration()
-	local entry = (type(field) == "string") and decl.fields[field] or nil
-	-- Unknown is masked: a field nobody classified is a field nobody decided to
-	-- reveal.
-	if entry == nil then return true end
-	return entry.masked ~= false
+	return Mask.is_field_masked(field, declaration())
 end
 
 --- What a LOG LINE may keep of a value.

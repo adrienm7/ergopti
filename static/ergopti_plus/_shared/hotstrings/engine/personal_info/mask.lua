@@ -157,6 +157,17 @@ function M.mask(value, policy)
 	return table.concat(out)
 end
 
+--- Whether a field is declared a secret. Unknown is masked: a field nobody
+--- classified is a field nobody decided to reveal.
+--- @param field string|nil The personal_info.toml field name.
+--- @param declaration table The parsed fields.toml: { policy = …, fields = … }.
+--- @return boolean
+function M.is_field_masked(field, declaration)
+	local entry = (type(field) == "string") and declaration.fields[field] or nil
+	if entry == nil then return true end
+	return entry.masked ~= false
+end
+
 --- Masks a value only when its field is declared masked.
 ---
 --- The entry point a preview row should call: it takes the field NAME, so the
