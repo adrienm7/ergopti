@@ -125,6 +125,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium renders the app windows in each reading font and spacing in
 	// its own step of Core / js; test-ci-pipeline-wiring.cjs pins that step.
 	'tools/test/browser/app-windows-reading.playwright.cjs',
+	// Real Chromium narrows, zooms and spaces every app window and fixture state
+	// (WCAG 1.4.4, 1.4.10, 1.4.12) in its own step of Core / js.
+	'tools/test/browser/app-windows-zoom.playwright.cjs',
 	// Real Chromium checks delayed host initialization of the prompt editor; the
 	// shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/prompt-editor-initialization.playwright.cjs',
