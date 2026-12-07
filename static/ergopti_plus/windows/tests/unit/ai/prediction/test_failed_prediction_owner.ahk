@@ -976,7 +976,11 @@ _LDP_Native(Mode, Calls, Lines) {
             AssertTrue(NativeStyleConclusive)
             AssertEqual(Mode == "style-password-prefix", NativeStyleSecure)
         }
-        Canary := AllowedOrigin ? "allowed_context_b_canary" : "private_context_a_canary"
+        ; Each canary ends a word: the plan arms only at a word boundary
+        ; (LLMRequestPlan.EndsAtWordBoundary), so a canary ending inside a word
+        ; never armed, the allowed cases sent nothing and the private ones
+        ; passed without their filter being exercised.
+        Canary := AllowedOrigin ? "allowed_context_b_canary " : "private_context_a_canary "
         State.Hook := InputHook("V L0 I1")
         State.Hook.KeyOpt("{All}", "+N")
         State.Hook.OnChar := _LDP_Char.Bind(State)
@@ -1056,7 +1060,7 @@ _LDP_Native(Mode, Calls, Lines) {
             ; Genuine new input rearms from B. The new context may be sent, but
             ; none of the excluded/password A canary may survive that rearm.
             State.TypedHwnd := BHwnd, State.TypedControl := BControl
-            AllowedCanary := "allowed_context_b_canary"
+            AllowedCanary := "allowed_context_b_canary "
             PriorCallbacks := State.InputCallbacks
             AssertFalse(SFD_IsSecureField(), "the exact fresh B Edit has a conclusive genuine plain verdict before injection")
             PreviousSendLevel := A_SendLevel
