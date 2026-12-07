@@ -156,12 +156,7 @@ local CHECK_RELEASES_URL = require_check_releases_url(_defs)
 --- no fallback: a guessed channel list could offer another channel's artifacts.
 --- @return table registry updater.channels interpreter.
 local function load_channel_registry()
-	local path = Paths.shared("updater/data/channels.json")
-	local raw = path and Fs.read(path) or nil
-	if type(raw) ~= "string" then error("the shared update channel registry is unreadable", 0) end
-	local registry, err = Channels.load(Json.decode(raw))
-	if not registry then error("the shared update channel registry is invalid: " .. tostring(err), 0) end
-	return registry
+	return Channels.load_shared(Paths.shared("updater/data/channels.json"), Fs.read, function(text) return (Json.decode(text)) end)
 end
 
 local CHANNELS = load_channel_registry()
