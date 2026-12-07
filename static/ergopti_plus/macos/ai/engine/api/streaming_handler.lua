@@ -31,6 +31,7 @@ local M = {}
 local hs      = hs
 local Parser  = require("ai.engine.api.parser")
 local Logger  = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local i18n    = require("core.i18n.engine.i18n")
 local PredictionTooltipPort = require("ai.adapters.prediction_tooltip_port")
 local TextUtils = require("core.text.engine.utils_core")
@@ -84,11 +85,7 @@ end
 --- @param func_name string Name of the calling function (for the error log).
 --- @return boolean True if dependencies are ready, false otherwise.
 local function require_state(func_name)
-	if not _core_llm or not _tooltip or not _keystats then
-		Logger.error(LOG, "'%s' called before M.init() — dependencies not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _core_llm and _tooltip and _keystats, func_name, "M.init()", "dependencies not initialized")
 end
 
 --- Builds a deduplication key from a prediction's visual diff content.

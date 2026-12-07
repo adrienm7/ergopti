@@ -26,6 +26,7 @@ local text_utils  = require("core.text.engine.utils")
 local HotstringPriority = require("hotstrings.engine.priority")
 local km_utils    = require("hotstrings.engine.expander.utils")
 local Logger      = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local Paths       = require("core.fs.engine.paths")
 local Terminators = require("hotstrings.engine.expander.terminators")
 local Groups      = require("hotstrings.engine.expander.registry_groups")
@@ -61,11 +62,7 @@ local CANONICAL_MAGIC_KEY = utf8.char(0x2605)
 --- @param func_name string Name of the calling function (for error messages).
 --- @return boolean True if _state is ready, false otherwise.
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — shared state not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "shared state not initialized")
 end
 
 -- Collision priority by hotstring SOURCE. Every driver breaks a trigger

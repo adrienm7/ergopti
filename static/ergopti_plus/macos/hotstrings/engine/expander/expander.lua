@@ -33,6 +33,7 @@ local InjectionPlan = require("hotstrings.engine.matcher.injection_plan")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local km_utils   = require("hotstrings.engine.expander.utils")
 local Logger     = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local HotPath    = require("infra.hotpath_profiler")
 local Timings    = require("core.timing.engine.timings")
 local CoreStateM = require("hotstrings.engine.expander.state")
@@ -65,11 +66,7 @@ local _llm      = nil  -- LLMBridge module injected via M.init().
 --- @param func_name string Name of the calling function (for error messages).
 --- @return boolean True when all dependencies are ready.
 local function require_state(func_name)
-	if not _state or not _registry or not _llm then
-		Logger.error(LOG, "'%s' called before M.init() — dependencies not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state and _registry and _llm, func_name, "M.init()", "dependencies not initialized")
 end
 
 

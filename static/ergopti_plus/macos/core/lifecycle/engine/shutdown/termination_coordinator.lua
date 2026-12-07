@@ -48,6 +48,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local EmergencyExit = require("core.lifecycle.engine.shutdown.emergency_exit")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local NumberPolicy = require("core.text.engine.number_policy")
@@ -112,11 +113,7 @@ local function disarm_reload_deadline(transaction)
 end
 
 local function require_state(func_name)
-	if not _deps then
-		Logger.error(LOG, "'%s' called before M.init() — controlled termination unavailable.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _deps, func_name, "M.init()", "controlled termination unavailable")
 end
 
 local function notify_aborted(transaction, detail)

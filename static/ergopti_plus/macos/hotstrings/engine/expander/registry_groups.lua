@@ -23,6 +23,7 @@ local M = {}
 
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PrivateLabel = require("diagnostics.engine.private_label")
@@ -58,11 +59,7 @@ end
 --- @param func_name string Name of the calling function (for error messages).
 --- @return boolean True if _state is ready, false otherwise.
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — shared state not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "shared state not initialized")
 end
 
 --- Receives the shared state and rebuild callbacks from registry.lua.

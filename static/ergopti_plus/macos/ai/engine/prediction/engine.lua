@@ -39,6 +39,7 @@ local Rewrite          = require("ai.engine.prediction.rewrite")
 local RequestSettings  = require("ai.engine.settings.request_settings")
 local PromptAction     = require("ai.engine.prediction.prompt_action")
 local Logger           = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local Timings          = require("core.timing.engine.timings")
 local TimerScheduler   = require("core.events.timer_scheduler")
 local Storage          = require("core.fs.adapters.storage")
@@ -1160,11 +1161,7 @@ end
 --- @param func_name string Name of the calling function (for the error log).
 --- @return boolean True if _state is ready, false if it is nil.
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — shared state not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "shared state not initialized")
 end
 
 --- Normalizes a modifier input (string or table) to a plain array of strings.

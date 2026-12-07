@@ -29,7 +29,7 @@
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "359796a2153c0317e9c2cf47c34a84af1d15a746929fc2186f08c9faed06b2fa"
+			"sha256": "da8927edc20ef6f09e11c00755cf4e9f2b10bd5fc504b4a2546f961429217902"
 		},
 		{
 			"id": "macos-control",
@@ -43,7 +43,7 @@
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "359796a2153c0317e9c2cf47c34a84af1d15a746929fc2186f08c9faed06b2fa"
+			"sha256": "da8927edc20ef6f09e11c00755cf4e9f2b10bd5fc504b4a2546f961429217902"
 		},
 		{
 			"id": "linux-repeat",
@@ -106,14 +106,14 @@
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/modules/keymap/layout_emulation.lua",
 			"symbol": "function M.key_down(e, key_code)",
-			"sha256": "6d541a216cdd74cb37198b2b29176076ba82bad0d04e950b74772635ab2a96fb"
+			"sha256": "ebd82e6d0828667d837cf82d1bda3a41b5db0b186d1988ac74c4ccc80a2c1d20"
 		},
 		{
 			"id": "linux-layout-emulation",
 			"platform": "linux",
 			"file": "static/ergopti_plus/linux/modules/keymap/layout_emulation.lua",
 			"symbol": "function M.on_key(detail)",
-			"sha256": "6224113563cf55b6cf7703a2b4082f7190daa03624ac8c450a752e33e33337d4"
+			"sha256": "57baf6445e6bca219d2a46465ce61ccb4aca54c1bd4566afa12eaa59077411f3"
 		}
 	],
 	"behaviors": [
