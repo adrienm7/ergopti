@@ -28,6 +28,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local LifecycleCallbacks = require("core.process.engine.lifecycle_callbacks")
 -- The focused-window question belongs to one adapter. This file used to answer
 -- it a second time, with its own xdotool calls, and it was the copy that fed the
 -- keystroke path — so teaching WindowInfo about Wayland would have changed
@@ -183,31 +184,19 @@ end
 --- Registers a callback to be fired whenever the focused window changes.
 --- @param callback function Called with (appName: string, windowTitle: string).
 function M.onFocusChange(callback)
-	if type(callback) ~= "function" then
-		Logger.warn(LOG, "onFocusChange(): argument is not a function — ignored.")
-		return
-	end
-	_focus_callbacks[#_focus_callbacks + 1] = callback
+	LifecycleCallbacks.add(_focus_callbacks, callback, Logger, LOG, "onFocusChange")
 end
 
 --- Registers a callback to be fired whenever an application is launched.
 --- @param callback function Called with (appName: string).
 function M.onAppLaunch(callback)
-	if type(callback) ~= "function" then
-		Logger.warn(LOG, "onAppLaunch(): argument is not a function — ignored.")
-		return
-	end
-	_launch_callbacks[#_launch_callbacks + 1] = callback
+	LifecycleCallbacks.add(_launch_callbacks, callback, Logger, LOG, "onAppLaunch")
 end
 
 --- Registers a callback to be fired whenever an application terminates.
 --- @param callback function Called with (appName: string).
 function M.onAppQuit(callback)
-	if type(callback) ~= "function" then
-		Logger.warn(LOG, "onAppQuit(): argument is not a function — ignored.")
-		return
-	end
-	_quit_callbacks[#_quit_callbacks + 1] = callback
+	LifecycleCallbacks.add(_quit_callbacks, callback, Logger, LOG, "onAppQuit")
 end
 
 --- Returns identity information about the currently focused application window.
