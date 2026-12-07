@@ -498,6 +498,12 @@ Left open, by OS:
       a capped-rate template match of that region while the game is focused, chat visible -> chat mode, gone -> game
       mode; the chat key stays the instant trigger. Fullscreen-exclusive capture failures, the macOS Screen Recording
       permission and the Wayland portal fall back to the chat key with a reason.
+- [ ] **[Windows] Game chat: track modifiers from key events** (maintainer, 2026-12-07): reset on focus change,
+      Win+L lock and pause, instead of reading the physical state (`KS_IsDown` in
+      `modules/keymap/keylayout/game_chat_mode.ahk`, kept for the release).
+- [ ] **[Windows] Dedicated chat-mode indicator** (maintainer, 2026-12-07): through the shared notice
+      infrastructure, centred at the top, not competing with the hotstring preview or the AI tooltip (the release
+      draws it with the shared typing tooltip).
 
 ## Layout repeat and magic keys (maintainer choice, 2026-11-25)
 
