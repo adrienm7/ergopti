@@ -6218,7 +6218,7 @@
 	"layout_analysis.error.similarity_empty": "لا يكتب أيّ من التخطيطين أيّ حرف من هذه المدوّنة: اختر مدوّنة بلغتهما لمقارنتهما",
 	"layout_analysis.ideal.refused": "لا يمكن استخدام هذا الحِمل: {reason}",
 	"layout_analysis.shortcuts.title": "حروف الاختصارات",
-	"layout_analysis.shortcuts.help": "يضرب موضع الاختصارات قيمتين إحداهما في الأخرى. الأولى مدى فائدة اختصار Ctrl أو Cmd لكل حرف (من 0 إلى 10). والثانية مدى سهولة الوصول إلى كل مفتاح من مفاتيح اليد اليسرى واليد اليمنى على الفأرة (من 0 إلى 1).",
+	"layout_analysis.shortcuts.help": "يضرب موضع الاختصارات قيمتين إحداهما في الأخرى. الأولى مدى فائدة اختصار Ctrl أو Cmd لكل حرف (من 0 إلى 10). والثانية مدى سهولة الوصول إلى كل مفتاح من مفاتيح اليد اليسرى حين تكون اليد اليمنى على الفأرة (من 0 إلى 1).",
 	"layout_analysis.shortcuts.restore": "استعادة الجدول الافتراضي",
 	"layout_analysis.shortcuts.letters": "فائدة كل حرف",
 	"layout_analysis.shortcuts.ease": "سهولة كل مفتاح",

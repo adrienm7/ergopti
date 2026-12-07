@@ -17,6 +17,18 @@
  * most locales tie that placeholder with a no-break space (U+00A0), is a
  * failure (the 2026-11-25 cut broke « {keys} busiest » that way, which the
  * studio-numbers browser case found).
+ *
+ * Japanese and Chinese put no space between words, so a word count cannot
+ * measure them. Their whole catalogue (the Studio and the app's windows,
+ * menus and messages) is measured in units instead: a CJK character, or a
+ * run of Latin letters and digits (a name, a number, a placeholder), is one
+ * unit. The units per English word were calibrated on the catalogue itself
+ * (CJK_UNITS_PER_WORD, re-measured here so the calibration cannot go stale),
+ * and the English thresholds are carried over with them: a sentence as long
+ * as 30 English words is a row, and so is a clause (the words between two
+ * pauses: a comma, an ideographic comma, a colon, a semicolon, a dash, a
+ * bracket or a quote) as long as LONG_CLAUSE_WORDS English words, which one
+ * English clause in a thousand reaches.
  * ==============================================================================
  */
 
@@ -47,12 +59,24 @@ const STUDIO_KEY = /^(layout_analysis|layout_editor|layout_optimizer|layout_try)
 // Formulas are written with symbols and are not running text.
 const NOT_PROSE = /^layout_analysis\.formula\./;
 
-// Japanese and Chinese put no space between words, so a word count cannot
-// measure them; their review is part of the manual audit.
-const UNSPACED_LOCALES = new Set(['ja', 'zh']);
-
 // The site reading gate's threshold (site-reading.cjs MAX_SENTENCE_WORDS).
 const MAX_SENTENCE_WORDS = 29;
+
+// Japanese and Chinese put no space between words: their sentences are
+// measured in units (cjkUnits), each English word worth this many units.
+// Measured on 2026-12-07 as the catalogue's total units over its English
+// words, on the keys whose English holds 4 words or more (6,000 keys): ja
+// 2.60 (median per key 2.58), zh 1.59 (median 1.58).
+const CJK_UNITS_PER_WORD = Object.freeze({ ja: 2.6, zh: 1.59 });
+// How far the catalogue may drift from that calibration before it must be
+// measured again.
+const CALIBRATION_TOLERANCE = 0.15;
+// English keys shorter than this are labels, not running text, and are left
+// out of the calibration.
+const CALIBRATION_MIN_WORDS = 4;
+// A clause this long in English words is a row: one English clause in a
+// thousand reaches 18 words in the catalogue (2026-12-07), the longest 24.
+const LONG_CLAUSE_WORDS = 18;
 
 /**
  * Cuts a catalogue string into sentences: after a full stop, a question or
@@ -166,15 +190,129 @@ assert.deepEqual(
 	['fr | layout_analysis.a | {keys}']
 );
 
+/**
+ * Counts the units of a Japanese or Chinese text: each Han or kana
+ * character is one, and so is each run of Latin, Greek or Cyrillic letters
+ * and digits (a product name, a number), and each placeholder.
+ * @param {string} text A sentence or a clause.
+ * @returns {number} Its units.
+ */
+function cjkUnits(text) {
+	const units = text
+		.replace(/\{\w+\}/g, 'X')
+		.match(
+			/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u30fc\u3005]|[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}_'’-]+/gu
+		);
+	return units ? units.length : 0;
+}
+
+/**
+ * Cuts a Japanese or Chinese string into sentences: after an ideographic or
+ * full-width stop, after a Latin full stop, question or exclamation mark
+ * followed by a space (a file name such as config.toml is not cut), and at a
+ * line break.
+ * @param {string} text The catalogue string.
+ * @returns {string[]} Its sentences.
+ */
+function cjkSentencesOf(text) {
+	return text
+		.replace(/<[^>]+>/g, ' ')
+		.split(/(?<=[。！？])|(?<=[.!?…])\s+|\n+/u)
+		.map((sentence) => sentence.trim())
+		.filter(Boolean);
+}
+
+/**
+ * Cuts a Japanese or Chinese sentence into clauses at its pauses: a comma,
+ * an ideographic comma, a colon, a semicolon, a dash, a bracket or a quote.
+ * @param {string} sentence One sentence.
+ * @returns {string[]} Its clauses.
+ */
+function cjkClausesOf(sentence) {
+	return sentence
+		.split(/[、，,；;：:—–()（）「」『』“”"«»【】]/u)
+		.map((clause) => clause.trim())
+		.filter(Boolean);
+}
+
+/**
+ * Lists the long sentences and clauses of a Japanese or Chinese catalogue.
+ * @param {Record<string, unknown>} catalogue One locale's flat key map.
+ * @param {number} unitsPerWord The locale's CJK_UNITS_PER_WORD.
+ * @returns {Map<string, number>} Key to its number of long sentences and clauses.
+ */
+function longCjkSentences(catalogue, unitsPerWord) {
+	const sentenceUnits = Math.round((MAX_SENTENCE_WORDS + 1) * unitsPerWord);
+	const clauseUnits = Math.round(LONG_CLAUSE_WORDS * unitsPerWord);
+	const rows = new Map();
+	for (const [key, value] of Object.entries(catalogue)) {
+		if (NOT_PROSE.test(key) || typeof value !== 'string') continue;
+		let long = 0;
+		for (const sentence of cjkSentencesOf(value)) {
+			if (cjkUnits(sentence) >= sentenceUnits) long += 1;
+			long += cjkClausesOf(sentence).filter((clause) => cjkUnits(clause) >= clauseUnits).length;
+		}
+		if (long > 0) rows.set(key, long);
+	}
+	return rows;
+}
+
+/**
+ * The units per English word of a Japanese or Chinese catalogue, over the
+ * keys whose English is running text.
+ * @param {Record<string, unknown>} english The English catalogue.
+ * @param {Record<string, unknown>} catalogue The locale's catalogue.
+ * @returns {number}
+ */
+function unitsPerWord(english, catalogue) {
+	let words = 0;
+	let units = 0;
+	for (const [key, value] of Object.entries(english)) {
+		if (typeof value !== 'string' || typeof catalogue[key] !== 'string') continue;
+		const count = wordCount(value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+		if (count < CALIBRATION_MIN_WORDS) continue;
+		words += count;
+		units += cjkUnits(catalogue[key].replace(/<[^>]+>/g, ' '));
+	}
+	return units / words;
+}
+
+// The CJK detector: a Latin run and a placeholder are one unit each, a long
+// sentence is a row and the same words cut at a stop are none, a file name's
+// dot does not cut, and a long run without a pause is a row of its own.
+assert.equal(
+	cjkUnits('Ergopti+ は {count} 個の配列'),
+	7,
+	'Latin runs and placeholders are one unit'
+);
+assert.deepEqual(cjkSentencesOf('config.toml に保存します。次へ'), [
+	'config.toml に保存します。',
+	'次へ'
+]);
+const LONG_ZH = '这'.repeat(25) + '，' + '那'.repeat(25) + '。';
+assert.deepEqual([...longCjkSentences({ 'menu.a': LONG_ZH }, 1.59)], [['menu.a', 1]]);
+assert.equal(
+	longCjkSentences({ 'menu.a': LONG_ZH.replace('，', '。') }, 1.59).size,
+	0,
+	'a sentence cut at a stop is not a row'
+);
+assert.equal(
+	longCjkSentences({ 'menu.a': '这'.repeat(29) + '。' }, 1.59).get('menu.a'),
+	1,
+	'a clause of 29 units with no pause is a row'
+);
+
 const found = {};
 for (const file of fs
 	.readdirSync(LOCALES_DIR)
 	.filter((f) => f.endsWith('.json'))
 	.sort()) {
 	const locale = path.basename(file, '.json');
-	if (UNSPACED_LOCALES.has(locale)) continue;
 	const catalogue = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, file), 'utf8'));
-	for (const [key, count] of longSentences(catalogue)) found[`${locale} | ${key}`] = count;
+	const rows = Object.hasOwn(CJK_UNITS_PER_WORD, locale)
+		? longCjkSentences(catalogue, CJK_UNITS_PER_WORD[locale])
+		: longSentences(catalogue);
+	for (const [key, count] of rows) found[`${locale} | ${key}`] = count;
 }
 
 const catalogues = {};
@@ -185,6 +323,13 @@ for (const file of fs.readdirSync(LOCALES_DIR).filter((f) => f.endsWith('.json')
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
 const failures = [];
+for (const [locale, calibrated] of Object.entries(CJK_UNITS_PER_WORD)) {
+	const measured = unitsPerWord(catalogues.en, catalogues[locale]);
+	if (Math.abs(measured - calibrated) > CALIBRATION_TOLERANCE)
+		failures.push(
+			`the ${locale} catalogue drifted from its calibration: ${measured.toFixed(2)} units per English word, CJK_UNITS_PER_WORD says ${calibrated}`
+		);
+}
 for (const row of brokenTies(catalogues))
 	failures.push(`a number cut from its word (tie it with U+00A0, as the other locales do): ${row}`);
 for (const [row, count] of Object.entries(found)) {
@@ -202,7 +347,7 @@ for (const english of Object.keys(baseline).filter((row) => /^(en|fr) \| /.test(
 
 if (failures.length > 0) {
 	console.error(
-		'Studio strings with a sentence of 30 words or more (WCAG 3.1.5), or a number cut from its word: fix them as each row says.\n  ' +
+		'Studio strings with a sentence of 30 words or more, Japanese or Chinese strings with a sentence or a clause as long (WCAG 3.1.5), or a number cut from its word: fix them as each row says.\n  ' +
 			failures.join('\n  ')
 	);
 	process.exit(1);

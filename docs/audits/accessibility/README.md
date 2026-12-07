@@ -1622,6 +1622,52 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   dashboard draw their ticks and legends with fixed greys (`ThemeTokens`
   `grey-ccc`, `grey-888`), which no pixel check reads here.
 
+## Eighteenth pass, Japanese and Chinese plain language (2026-12-07, Paris time)
+
+- **The measure.** A word count cannot read Japanese or Chinese, which put no
+  space between words, so `npm run test:studio-plain-language` now measures
+  them in units: each Han or kana character is one, and so is each run of
+  Latin, Greek or Cyrillic letters and digits (a product name, a number) and
+  each placeholder. A sentence ends at « 。！？ », at a Latin stop followed by
+  a space (« config.toml » is not cut) and at a line break; a clause ends at
+  any pause (« 、，：；— », a bracket or a quote). The two locales' whole
+  catalogues are read, the Studio's strings and the app's (windows, menus,
+  messages), not only the Studio's.
+- **Calibrated on the catalogue.** Over the 6,000 keys whose English holds 4
+  words or more, Japanese spends 2.60 units per English word (median per key
+  2.58) and Chinese 1.59 (1.58). The English thresholds are carried over with
+  these ratios (`CJK_UNITS_PER_WORD`): a sentence of 78 units in Japanese or
+  48 in Chinese is as long as the 30 English words the reading gate refuses,
+  and a clause of 47 or 29 units is as long as 18 English words, which one
+  English clause in a thousand reaches in the catalogue (the longest has 24).
+  The test re-measures both ratios on every run and fails if either drifts
+  by more than 0.15, so the calibration cannot go stale silently.
+- **What it found, rewritten by hand** (63 strings: 14 in Japanese, 49 in
+  Chinese, about half of them the app's « reason » rows and menu notes, the
+  rest the Studio's help and captions). Each was cut at its natural
+  boundaries and reread as a whole, keeping every placeholder, tag, number
+  and name; where a cut needed a subject or a connective, it was added
+  (« そのため », « 因此 », « 这五类是 »). Three rewrites also mend the
+  meaning: the Japanese same-finger travel help no longer reads the weight
+  0.26 « together with » the SFB's 5 (it is beside it), the Chinese Linux
+  status rows say that a row is used because a notification alone vanishes
+  (it read as if the rows vanished), and the Chinese tap-hold note names
+  « those two systems » instead of an unclear « there ». The baseline stays
+  empty: any new long sentence or clause in either locale fails the test.
+- **The earlier cuts, looked at again.** The 315 cuts of 2026-11-25 in the 17
+  other locales were compared word by word with what they replaced: 250
+  changed punctuation only, 65 also reworded. Every cut that dropped a word
+  of five letters or more, a number or a placeholder (15) was read in full
+  beside the English, and so were 12 cuts drawn at random among the others
+  (German, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Russian). None
+  lost a fact. Two were mended: the German tabu search said « es sperrt
+  dessen zwei Tasten » with no noun for « es » (now « die Suche sperrt die
+  zwei Tasten dieses Tauschs »), and the Arabic shortcut help read « the keys
+  of the left hand and of the right hand on the mouse », a mistranslation the
+  cut had kept (now « while the right hand is on the mouse »).
+- **Left.** A native speaker's read of the Japanese and Chinese catalogue as a
+  whole; the measure bounds the length of what they read, not its words.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

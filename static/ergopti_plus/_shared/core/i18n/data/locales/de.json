@@ -6403,7 +6403,7 @@
 	"layout_optimizer.method.late_acceptance.info": "Jeder Versuch tauscht zwei Tasten. Der Tausch wird behalten, wenn das Layout nicht schlechter ist als das aktuelle oder als das von vor {history} Versuchen (Late Acceptance Hill Climbing, Burke und Bykov). Eine Einstellung, kein Abkühlplan.",
 	"layout_optimizer.method.tabu.label": "Tabu-Suche",
 	"layout_optimizer.method.tabu.help": "Führt den besten von {candidates} zufälligen Tauschen aus, auch einen schlechteren, und lässt die bewegten Tasten dann eine Weile in Ruhe.",
-	"layout_optimizer.method.tabu.info": "Bewertet {candidates} zufällige Tausche und führt den besten aus, auch wenn er verliert. Dann sperrt es dessen zwei Tasten für einige Züge (die Tabu-Liste), damit die Suche ihn nicht rückgängig macht. Ein Tausch, der das beste gefundene Layout schlägt, ist immer erlaubt.",
+	"layout_optimizer.method.tabu.info": "Bewertet {candidates} zufällige Tausche und führt den besten aus, auch wenn er verliert. Dann sperrt die Suche die zwei Tasten dieses Tauschs für einige Züge (die Tabu-Liste), damit sie ihn nicht rückgängig macht. Ein Tausch, der das beste gefundene Layout schlägt, ist immer erlaubt.",
 	"layout_optimizer.method.genetic.label": "Genetischer Algorithmus",
 	"layout_optimizer.method.genetic.help": "Züchtet eine Population von {population} Layouts: Jedes Kind mischt zwei Eltern und erhält einige zufällige Tausche.",
 	"layout_optimizer.method.genetic.info": "Eine Population von {population} Layouts. Jeder Versuch wählt zwei Eltern per Turnier und mischt sie per Zyklus-Crossover (jede Taste stammt von einem Elternteil, also gelten alle Vorgaben). Dann fügt er zufällige Tausche hinzu, und das Kind ersetzt das schlechteste Layout, wenn es besser ist: Die besten gehen nie verloren.",

@@ -298,8 +298,11 @@ baseline as violations go.
       the dyslexia font in a real window and tray menu on each OS (TODO-tests). The Studio's own strings are measured
       now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
       locale has a sentence of 30 words or more (the 224 rows the other 17 pinned were cut at their natural
-      boundaries; `tools/test/studio-plain-language-baseline.json` is empty). Left: a review of Japanese and Chinese,
-      which a word count cannot measure, and a native reader's look at the cuts.
+      boundaries; `tools/test/studio-plain-language-baseline.json` is empty). Japanese and Chinese, which a word count
+      cannot measure, are measured in units calibrated on the English (2.60 and 1.59 per word) over their whole
+      catalogue, sentences and clauses, since 2026-12-07; the 63 strings it found were rewritten and the earlier cuts
+      spot-checked (two mended), [eighteenth pass](docs/audits/accessibility/README.md#eighteenth-pass-japanese-and-chinese-plain-language-2026-12-07-paris-time).
+      Left: a native speaker's read of the Japanese and Chinese catalogue as a whole.
 - [ ] **Blind and low-vision users.** The Optimiser's result boards have a table view of their own (each key's
       place, what it types on both layouts, whether it changed). Heading order and landmarks are a gate
       (`tools/test/lib/heading-landmarks.cjs`: one h1, no skipped level, one main, every other landmark named): the
