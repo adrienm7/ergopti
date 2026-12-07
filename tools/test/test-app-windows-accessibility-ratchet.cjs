@@ -13,7 +13,9 @@
  * bridge its page really uses, so the fake host answers the right messages.
  * The HTML_CodeSniffer baseline only names audited windows, states, both
  * schemes and HTML_CodeSniffer codes. The shared theme gives every control
- * the 44 px minimum the scan measures (WCAG 2.5.5).
+ * the 44 px minimum the scan measures (WCAG 2.5.5). The zoom and reflow
+ * gate (app-windows-zoom.playwright.cjs) keeps WCAG 1.4.10's sizes and its
+ * baseline names audited windows, states, modes and checks only.
  * ==============================================================================
  */
 
@@ -26,6 +28,8 @@ const scan = require('./browser/app-windows-accessibility.playwright.cjs');
 const { WINDOWS } = require('./browser/app-windows-fixtures.cjs');
 const htmlcs = require('./lib/htmlcs.cjs');
 const targetSize = require('./lib/target-size.cjs');
+const zoom = require('./browser/app-windows-zoom.playwright.cjs');
+const reading = require('./browser/site-reading.cjs');
 
 const UI = path.resolve(__dirname, '../../static/ergopti_plus/_shared/ui');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(UI, 'apps.manifest.json'), 'utf8'));
@@ -265,7 +269,63 @@ function checkTargetMinimum() {
 	);
 }
 
+/**
+ * The zoom and reflow gate (app-windows-zoom.playwright.cjs): its three
+ * modes keep WCAG's sizes, a window smaller than 1280 x 1024 at 400 % is
+ * measured at 320 x 256 rather than below, the spacing mode applies the
+ * 1.4.12 sheet, the ratchet refuses a new or higher row and its baseline
+ * names audited windows, states, modes and checks only.
+ */
+function checkZoom() {
+	assert.deepEqual(Object.keys(zoom.MODES), ['reflow-320', 'zoom-4x', 'spacing']);
+	assert.equal(zoom.REFLOW_WIDTH, 320);
+	assert.equal(zoom.REFLOW_HEIGHT, 256);
+	assert.equal(zoom.ZOOM_FACTOR, 4);
+	assert.deepEqual(zoom.zoomViewport({ width: 1280, height: 1024 }), { width: 320, height: 256 });
+	assert.deepEqual(zoom.zoomViewport({ width: 2000, height: 1600 }), { width: 500, height: 400 });
+	assert.deepEqual(zoom.zoomViewport({ width: 720, height: 155 }), { width: 320, height: 256 });
+	assert.equal(zoom.MODES['zoom-4x'].deviceScaleFactor, 4);
+	assert.deepEqual(zoom.MODES['reflow-320'].viewport({ width: 960, height: 660 }), {
+		width: 320,
+		height: 660
+	});
+	assert.equal(zoom.MODES.spacing.styleSheet, reading.TEXT_SPACING_CSS);
+	assert.deepEqual(zoom.CHECKS, ['reflow', 'text-clipped', 'text-overlap']);
+	for (const reason of Object.values(zoom.TWO_DIMENSIONAL))
+		assert.ok(reason.length > 20, 'Two-dimensional exemption explained');
+	const baseline = { 'error_dialog | filled | zoom-4x | text-clipped': 2 };
+	assert.deepEqual(zoom.compareWithBaseline({ ...baseline }, baseline).regressions, []);
+	assert.equal(
+		zoom.compareWithBaseline({ 'error_dialog | filled | zoom-4x | text-clipped': 3 }, baseline)
+			.regressions.length,
+		1,
+		'A higher count is a regression'
+	);
+	assert.equal(
+		zoom.compareWithBaseline({ 'error_dialog | filled | spacing | reflow': 1 }, {}).regressions
+			.length,
+		1,
+		'A new row is a regression'
+	);
+	assert.deepEqual(
+		zoom.countsOf([
+			{ window: 'a', state: 'filled', mode: 'spacing', check: 'reflow', elements: [] },
+			{ window: 'a', state: 'filled', mode: 'spacing', check: 'text-clipped', elements: ['x'] }
+		]),
+		{ 'a | filled | spacing | text-clipped': 1 },
+		'Rows without an element are left out'
+	);
+	// Every row names a real window, state, mode and check (readBaseline asserts).
+	zoom.readBaseline();
+	assert.throws(
+		() => zoom.readBaseline(path.join(__dirname, 'fixtures', 'missing-zoom-baseline.json')),
+		/ENOENT/,
+		'A missing baseline is an error, not an empty one'
+	);
+}
+
 checkComparison();
+checkZoom();
 checkTargetMinimum();
 checkReadingPreferences();
 checkBaseline();
