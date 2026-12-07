@@ -22,7 +22,8 @@ and makes stale details harder to notice.
   ownership, timers, tasks, clipboard, Karabiner, test isolation, packaging,
   and AppleEvents.
 - [Text input and configuration](text-input-and-config.md) — hotstrings,
-  synthetic input, typing order, TOML, caches, and locale data.
+  the dictionary autocorrection and completion layer, synthetic input, typing
+  order, TOML, caches, and locale data.
 - [Linux, web, and release](linux-web-release.md) — Linux input contracts,
   native port boundaries, CI runner prerequisites, website details,
   deployment, and release assets.

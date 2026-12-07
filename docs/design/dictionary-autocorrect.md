@@ -43,8 +43,10 @@ what the user types is decided at build time:
 - `@frequent`: words of zipf10 ≥ 30 (once per million words or more), grouped
   by zipf10. These are the only words a correction or completion may produce,
   and the only part hashed at load (22k fr, 17k en).
-- `@lexicon`: every word, one line per first-two-letter shard, kept as a
-  string and split the first time a word of that shard is checked.
+- `@lexicon`: every word, one line per first-two-letter shard, kept as one
+  string and searched with a plain find (about 1 µs per check). Splitting a
+  shard into a set on first use cost up to 49 ms under LuaJIT for the largest
+  French shard (`dé`, 116 kB) on the keystroke that first needed it.
 - `@accents`: folded spelling → accented word, only where the accented form
   is at least zipf10 20 and ten times as frequent as any other form of the
   same key (`événement` / `évènement` is ambiguous and absent).
@@ -63,7 +65,10 @@ engine never waits for it.
 ## Correction
 
 Asked only at a word end (an end character the hotstring engine did not
-consume), for the letters typed since the word started:
+consume), for the letters typed since the word started. An apostrophe (`'`,
+`’`) is not a word end for the layer (`jusqu'` would be « corrected »), nor
+are Enter and Tab, which submit or move the focus before the driver could
+correct anything.
 
 1. Refuse a word with a character outside the charset (digit, apostrophe,
    emoji), a mixed case (`iPhone`), fewer than 3 letters, or a word that exists
@@ -89,9 +94,15 @@ On each letter, with at least 3 letters typed: the first word of the bucket
 whose folded form starts with the folded prefix and adds at least 2 letters,
 in the language where it is most frequent, unless the prefix is itself a word
 at least as frequent (`pour` offers nothing, `pourq` offers `pourquoi`). It is
-shown in the driver's existing prediction tooltip, as a local suggestion, and
-accepted with the existing accept key (Tab); any other key behaves as for a
-prediction. Accepting erases the typed prefix only when its accents differ
+shown in a bubble the driver already draws while it types, and accepted with
+Tab, the key that accepts an AI prediction; any other key hides it. Windows
+uses the hotstring preview bubble (its prediction tooltip belongs to the AI
+bridge, which does not run with the AI off), macOS the prediction tooltip
+(its bridge and prediction engine run inside the keymap with the AI off) and
+Linux the prediction overlay, which the daemon owns whether or not the AI is
+on; the layer drives each
+directly, so completion works without any AI configured, and it never covers
+nor accepts an AI offer. Accepting erases the typed prefix only when its accents differ
 (`evene` → `événements`), otherwise it types the missing letters.
 
 ## Languages
@@ -135,6 +146,25 @@ over the same data files. `_shared/tests/corpus/dictionary/dictionary_vectors.js
 holds the decisions against the shipped dictionaries, read by
 `_shared/tests/lua/dictionary/dictionary_contract.lua` (both Lua runners) and
 the AutoHotkey test, so the three drivers correct and complete identically.
+
+## Measurements
+
+Taken on 2026-12-06 on the maintainer's machine while other worktrees ran
+their suites; this CPU runs Lua about five times slower than a typical
+laptop, so read them as upper bounds. Budget: `[logger] hotpath_slow_ms = 5`.
+
+| Measure                              | Windows (AHK) | macOS (Lua 5.4) | Linux (LuaJIT) |
+| ------------------------------------ | ------------- | --------------- | -------------- |
+| Load fr + en (after ready, off boot) | 465–475 ms    | 795 ms          | 355–415 ms     |
+| Memory                               | +12 MB        | n/m             | ≈ 18 MB heap   |
+| Correction, accent hit               | 0.7–0.85 ms   | 0.03 ms         | 0.03 ms        |
+| Correction, one edit, 7–8 letters    | 4.2–4.8 ms    | 3.3–4.4 ms      | 1.7–2.3 ms     |
+| Correction, miss                     | 3.5–4.7 ms    | 4.5 ms          | ≈ 2.6 ms       |
+| Completion, per letter               | 0.1–0.4 ms    | ≈ 0.04 ms       | 0.02–0.06 ms   |
+
+A correction runs once per word end. Long French words with two languages
+selected reach 6.7 ms on Windows here; each driver logs a slow call under
+its own hot-path segment.
 
 ## Known limits
 
