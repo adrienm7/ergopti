@@ -35,6 +35,14 @@ const { spawn, spawnSync } = require('child_process');
 const Bench = require('./bench.cjs');
 const { loadAppConfig, ROOT } = require('./lib/app-request.cjs');
 
+// The external hosts have one declaration, shared with every driver.
+const HOSTS = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'static/ergopti_plus/_shared/core/text/data/identifiers.json'),
+		'utf8'
+	)
+).hosts;
+
 const WORKDIR = path.join(ROOT, '.bench-runtimes');
 const RAM_HEADROOM_GB = 2;
 const READY_TIMEOUT_MS = 45 * 60 * 1000;
@@ -142,7 +150,7 @@ const RUNTIMES = {
 		// The app sends think:false on /api/chat; /v1 takes reasoning_effort (unverified on every version)
 		extraBody: { reasoning_effort: 'none' },
 		readyPath: '/api/version',
-		installHint: 'https://ollama.com/download, or brew install ollama'
+		installHint: `https://${HOSTS.ollama}/download, or brew install ollama`
 	},
 	'llama.cpp': {
 		locate(install) {
@@ -209,7 +217,7 @@ function isCached(entry) {
 		return fs.existsSync(
 			path.join(
 				process.env.OLLAMA_MODELS || path.join(home, '.ollama/models'),
-				'manifests/registry.ollama.ai/library',
+				`manifests/${HOSTS.ollama_registry}/library`,
 				name,
 				tag
 			)
