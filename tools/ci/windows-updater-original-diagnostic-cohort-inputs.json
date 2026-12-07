@@ -70,7 +70,7 @@
 	"diagnostic_only": true,
 	"private_cost_fixture_admitted": false,
 	"role": "candidate",
-	"source_pin_base": "6731f8240c40a0760253f2ad98a692a3b698ec0c",
+	"source_pin_base": "87922e819bdcd3b7a0427fc68ea21e31c2b0e444",
 	"runtime_qualification": "UNRUN",
 	"source_authority": "Pins are data; actual HEAD/Git object/API/artifact receiving remains independently required."
 }
