@@ -24,11 +24,7 @@ end
 --- @param path string
 --- @return table|nil evidence
 local function capture(path)
-	local physical = physical_identity(path)
-	if not physical then return nil end
-	local content, read_status = FileSystem.read_with_status(path)
-	if read_status ~= "ok" or type(content) ~= "string" or physical_identity(path) ~= physical then return nil end
-	return { physical = physical, content = content }
+	return Core.capture(path, physical_identity, FileSystem.read_with_status)
 end
 
 --- Excludes the primary target without granting any linked extra source authority.
