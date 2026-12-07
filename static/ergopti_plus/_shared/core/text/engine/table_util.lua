@@ -4,7 +4,8 @@
 --- MODULE: Table Utilities
 --- DESCRIPTION:
 --- The one owner of the generic table helpers the Lua drivers used to define
---- inline: shallow and deep copies, sorted key lists and entry counts.
+--- inline: shallow and deep copies, sorted key lists, entry counts and
+--- structural comparisons.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Same results as the inline copies they replace: a copy walks pairs(),
@@ -109,6 +110,45 @@ function M.count(source)
 	local count = 0
 	for _ in pairs(source) do count = count + 1 end
 	return count
+end
+
+--- Counts the values a predicate accepts, array and hash parts alike.
+--- @param source table Table to count in.
+--- @param accepts function accepts(value, key) -> truthy for a counted entry.
+--- @return integer count
+function M.count_where(source, accepts)
+	require_table(source, "count_where")
+	if type(accepts) ~= "function" then
+		error("table_util.count_where expects a predicate function, got " .. type(accepts), 2)
+	end
+	local count = 0
+	for key, value in pairs(source) do if accepts(value, key) then count = count + 1 end end
+	return count
+end
+
+--- Compares two values structurally: equal scalars, or tables holding equal
+--- values under the same keys at every depth. Metatables are not compared.
+--- @param left any
+--- @param right any
+--- @return boolean
+function M.deep_equal(left, right)
+	if type(left) ~= type(right) then return false end
+	if type(left) ~= "table" then return left == right end
+	for key, value in pairs(left) do if not M.deep_equal(value, right[key]) then return false end end
+	for key in pairs(right) do if left[key] == nil then return false end end
+	return true
+end
+
+--- Compares two tables one level deep: the same keys holding the same values.
+--- Anything other than two tables is unequal.
+--- @param left any
+--- @param right any
+--- @return boolean
+function M.shallow_equal(left, right)
+	if type(left) ~= "table" or type(right) ~= "table" then return false end
+	for key, value in pairs(left) do if right[key] ~= value then return false end end
+	for key, value in pairs(right) do if left[key] ~= value then return false end end
+	return true
 end
 
 return M

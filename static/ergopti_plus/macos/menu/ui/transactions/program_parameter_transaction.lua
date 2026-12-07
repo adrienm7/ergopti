@@ -20,20 +20,9 @@ local LOG = "menu.program_parameter_transaction"
 
 local copy = TableUtil.shallow_copy
 
-local function equal(left, right)
-	if type(left) ~= "table" or type(right) ~= "table" then return false end
-	for key, value in pairs(left) do if right[key] ~= value then return false end end
-	for key, value in pairs(right) do if left[key] ~= value then return false end end
-	return true
-end
+local equal = TableUtil.shallow_equal
 
-local function deep_equal(left, right)
-	if type(left) ~= type(right) then return false end
-	if type(left) ~= "table" then return left == right end
-	for key, value in pairs(left) do if not deep_equal(value, right[key]) then return false end end
-	for key in pairs(right) do if left[key] == nil then return false end end
-	return true
-end
+local deep_equal = TableUtil.deep_equal
 
 --- Creates one session owner shared by every program selector.
 --- @param options table Existing admission, preference, native and file owners.
