@@ -50,6 +50,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local Json = require("core.text.engine.json")
+local SessionCore = require("diagnostics.engine.field_run.session_core")
 local Report = require("diagnostics.engine.field_check.report")
 local InApp = require("diagnostics.engine.field_run.in_app")
 
@@ -104,15 +105,7 @@ end
 local function fail(message) error("field run: " .. message, 3) end
 
 local function name_set(list, where)
-	if type(list) ~= "table" or #list == 0 then fail(where .. " must be a nonempty list") end
-	local set = {}
-	for _, item in ipairs(list) do
-		if type(item) ~= "string" or not item:match("^[%w_]+$") or set[item] then
-			fail(where .. " holds an invalid or duplicate name")
-		end
-		set[item] = true
-	end
-	return set
+	return SessionCore.name_set(list, where, function(message) error("field run: " .. message, 4) end)
 end
 
 --- Turns a shared `^[class]{1,N}$` rule into a Lua matcher.
@@ -307,40 +300,8 @@ end
 --- @return string|nil reason A declared refusal reason.
 --- @return string|nil echoed_id The request's own valid identifier, when it had one.
 function M.parse_request(spec, text)
-	if type(text) ~= "string" or #text == 0 or #text > spec.max_request_bytes then return nil, "malformed" end
-	local ok, request = pcall(Json.decode, text)
-	if not ok or type(request) ~= "table" then return nil, "malformed" end
-	local echoed = spec.is_request_id(request.request_id) and request.request_id or nil
-	for key in pairs(request) do
-		if not spec.documents.request[key] and not OPTIONAL_REQUEST_KEYS[key] then return nil, "malformed", echoed end
-	end
-	if request.schema ~= spec.schema or not echoed or type(request.steps) ~= "table" or #request.steps == 0 then
-		return nil, "malformed", echoed
-	end
-	local deadline = request.deadline_seconds
-	if deadline == nil then deadline = spec.deadline_seconds.default end
-	if not is_integer(deadline) or deadline < spec.deadline_seconds.min or deadline > spec.deadline_seconds.max then
-		return nil, "bad_deadline", echoed
-	end
-	local seen, names = {}, {}
-	for _, name in ipairs(request.steps) do
-		if type(name) ~= "string" or seen[name] then return nil, "malformed", echoed end
-		seen[name] = true
-		names[#names + 1] = name
-	end
-	local steps = {}
-	if #names == 1 and names[1] == spec.all_steps then
-		for _, step in ipairs(spec.steps) do steps[#steps + 1] = step end
-	else
-		for _, name in ipairs(names) do
-			if not spec.step_by_id[name] then return nil, "unknown_step", echoed end
-		end
-		-- Declaration order, whatever order the request lists them in.
-		for _, step in ipairs(spec.steps) do
-			if seen[step.id] then steps[#steps + 1] = step end
-		end
-	end
-	return { request_id = echoed, steps = steps, deadline_seconds = deadline }
+	return SessionCore.parse_request(spec, text, { all_steps = spec.all_steps, is_request_id = spec.is_request_id,
+		allowed_key = function(key) return (spec.documents.request[key] or OPTIONAL_REQUEST_KEYS[key]) and true or false end })
 end
 
 --- The verdict, codes and report of one field check result.
@@ -374,15 +335,18 @@ Session.__index = Session
 ---   reload this daemon's boot completed (core/timing/engine/reload_timing.lua), nil when it follows none.
 --- @return table session
 function M.new(opts)
-	assert(type(opts) == "table" and type(opts.spec) == "table", "field run needs its declaration")
-	assert(type(opts.folder) == "string" and opts.folder:sub(1, 1) == "/", "field run needs an absolute folder")
-	assert(type(opts.pid) == "number" and opts.pid > 0, "field run needs this process id")
-	assert(type(opts.ports) == "table", "field run needs its ports")
-	assert(opts.reload_ms == nil or (type(opts.reload_ms) == "number" and opts.reload_ms >= 0),
-		"field run needs a reload duration of zero or more milliseconds")
-	return setmetatable({ spec = opts.spec, folder = opts.folder, pid = opts.pid, ports = opts.ports,
-		reload_ms = opts.reload_ms, started = false, active = false, watcher = nil, pending = nil, run = nil }, Session)
+	return SessionCore.new(Session, opts)
 end
+
+-- Session:open_start, close_start, queue_request, handle, next_turn, advance and
+-- finish, shared with the other Lua driver.
+SessionCore.install(Session, {
+	parse = function(session, text) return M.parse_request(session.spec, text) end,
+	busy = function() return false end,
+	publish_done = function(session, path, document) return session:publish("done", path, document) end,
+	publish_ready = function(session, document) return session:publish("ready", session:path("ready"), document) end,
+	logger = Logger, log = LOG, driver = "linux",
+})
 
 function Session:path(kind)
 	return self.folder .. "/" .. self.spec.files[kind]
@@ -442,16 +406,7 @@ end
 
 --- Prepares the folder, closes an interrupted run, then watches for requests.
 function Session:start()
-	if self.started then error("the field run session cannot be started twice", 2) end
-	self.started = true
-	if not self.ports.make_dir(self:path("results")) then error("the field run folder could not be created", 0) end
-	local resumed = self:take_resume()
-	if not resumed then self:close_interrupted() end
-	-- A request left from an earlier session was written for a daemon that is gone.
-	if self.ports.exists(self:path("request")) then
-		Logger.warn(LOG, "A stale field run request was left by an earlier session; removed.")
-		self.ports.remove(self:path("request"))
-	end
+	local resumed = self:open_start("the field run folder could not be created")
 	local request_name = self.spec.files.request
 	local watcher, why = self.ports.watch(self.folder, function(name)
 		if not self.active or self.pending then return end
@@ -459,29 +414,7 @@ function Session:start()
 	end)
 	if not watcher then error("the field run folder watcher did not start: " .. tostring(why), 0) end
 	self.watcher = watcher
-	self.active = true
-	local ids = {}
-	for _, step in ipairs(self.spec.steps) do ids[#ids + 1] = step.id end
-	-- Published last: it is the collector's readiness receipt.
-	if not self:publish("ready", self:path("ready"), { schema = self.spec.schema, driver = "linux", pid = self.pid,
-		steps = Json.array(ids) }) then
-		error("the field run readiness file could not be written", 0)
-	end
-	-- The run a timed reload suspended goes on once this start has returned.
-	if resumed then
-		self.pending = self.ports.after(0, function()
-			self.pending = nil
-			if self.active then self:resume(resumed) end
-		end)
-	end
-end
-
---- Defers one request out of the watcher callback.
-function Session:queue_request()
-	self.pending = self.ports.after(0, function()
-		self.pending = nil
-		if self.active then self:handle() end
-	end)
+	self:close_start(resumed)
 end
 
 --- Stops watching and withdraws the readiness file; a running run is closed as interrupted.
@@ -539,37 +472,6 @@ function Session:interrupt(run, kind)
 	self:notify(run, "finished", { request_id = run.request.request_id, interrupted = true }, run.dir)
 end
 
---- Consumes and admits one request, then starts its run.
---- @return boolean started
-function Session:handle()
-	local request_path = self:path("request")
-	if not self.ports.exists(request_path) then return false end
-	local text = self.ports.read(request_path)
-	if not self.ports.remove(request_path) then
-		self:refuse(nil, "failed")
-		return false
-	end
-	local request, reason, echoed = M.parse_request(self.spec, text)
-	if not request then
-		self:refuse(echoed, reason)
-		return false
-	end
-	if self.run then
-		self:refuse(request.request_id, "busy")
-		return false
-	end
-	local dir = self:results_dir(request.request_id)
-	if self.ports.exists(dir) then
-		self:refuse(request.request_id, "duplicate_request")
-		return false
-	end
-	if not self.ports.make_dir(dir) then
-		self:refuse(request.request_id, "failed")
-		return false
-	end
-	return self:begin(request, dir)
-end
-
 
 
 
@@ -598,23 +500,6 @@ function Session:begin(request, dir, observer)
 		request.deadline_seconds)
 	self:advance(1)
 	return true
-end
-
-function Session:advance(index)
-	local run = self.run
-	if run == nil or run.abandoned then return end
-	local step = run.request.steps[index]
-	if step == nil then return self:guard(index) end
-	self:run_step(index, step, function()
-		-- A fresh turn between steps: a check that settles at once must not
-		-- grow the stack by one frame per step.
-		local handle
-		handle = self.ports.after(0, function()
-			if handle then run.timers[handle] = nil end
-			self:advance(index + 1)
-		end)
-		if handle then run.timers[handle] = true end
-	end)
 end
 
 --- Runs one step under its deadline and records it once.
@@ -832,24 +717,6 @@ function Session:guard(index)
 	self:record(index, { id = self.spec.guard_step, kind = GUARD_KIND },
 		{ verdict = verdict, codes = codes, elapsed_ms = self.ports.now_ms() - started_ms })
 	return self:finish()
-end
-
-function Session:finish()
-	local run, spec = self.run, self.spec
-	local counts = {}
-	for _, verdict in pairs(run.verdicts) do counts[verdict] = (counts[verdict] or 0) + 1 end
-	local written = self:publish("done", run.dir .. "/" .. spec.files.done, {
-		schema = spec.schema, request_id = run.request.request_id, pid = self.pid, interrupted = false,
-		started_at = run.started_at, finished_at = self.ports.iso_now(),
-		elapsed_ms = math.floor(self.ports.now_ms() - run.started_ms),
-		verdicts = run.verdicts, counts = counts, order = Json.array(run.order),
-	})
-	self.ports.remove(self:path("running"))
-	self.run = nil
-	self:notify(run, "finished", { request_id = run.request.request_id, interrupted = false }, run.dir)
-	if written then Logger.success(LOG, "Field run %s finished.", run.request.request_id)
-	else Logger.error(LOG, "Field run %s finished, but its done marker was not written.", run.request.request_id) end
-	return written
 end
 
 M.Session = Session
