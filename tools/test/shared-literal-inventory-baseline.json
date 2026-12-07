@@ -16,7 +16,7 @@
 	"windows.enum_name": 124,
 	"windows.color": 3,
 	"macos+linux.lua_table": 17,
-	"macos+linux.lua_function": 3,
 	"cross_driver_names": 33,
-	"cross_driver_divergent": 11
+	"cross_driver_divergent": 11,
+	"macos+linux.lua_function": 0
 }

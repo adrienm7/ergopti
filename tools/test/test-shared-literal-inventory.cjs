@@ -28,6 +28,19 @@ const Inventory = require('../audit/shared-literal-inventory.cjs');
 
 const BASELINE_FILE = path.join(__dirname, 'shared-literal-inventory-baseline.json');
 
+// Counts held at zero for good: no baseline update or structure step may raise
+// them. A Lua function the macOS and Linux drivers both carry lives once in
+// _shared (maintainer decision of 2026-12-07, docs/memory/maintainer-decisions.md).
+const ZERO_FOREVER = ['macos+linux.lua_function'];
+
+/** The baseline to write: the measurement, every zero entry kept explicit. */
+function written(baseline, measured) {
+	const zeroes = {};
+	for (const [key, value] of Object.entries(baseline))
+		if (!key.startsWith('_') && value === 0 && !(key in measured)) zeroes[key] = 0;
+	return JSON.stringify({ _comment: baseline._comment, ...measured, ...zeroes }, null, '\t') + '\n';
+}
+
 /** Flattens the inventory counts into "tree.kind" numbers. */
 function numbers(counts) {
 	const out = {};
@@ -61,6 +74,15 @@ function main() {
 	const measured = numbers(Inventory.counts(inventory));
 	const baseline = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8'));
 	const failures = [];
+	for (const key of ZERO_FOREVER) {
+		assert.equal(baseline[key], 0, `${key} must stay in the baseline at 0`);
+		if ((measured[key] || 0) > 0) {
+			console.error(
+				`\x1b[31m[ERROR] ${key} is ${measured[key]}: a Lua function both Lua drivers carry belongs in _shared (node tools/audit/shared-literal-inventory.cjs --write lists it).\x1b[0m`
+			);
+			process.exit(1);
+		}
+	}
 	for (const [key, value] of Object.entries(measured)) {
 		const base = baseline[key];
 		if (base === undefined) failures.push(`${key}: ${value} has no baseline entry`);
@@ -85,11 +107,7 @@ function main() {
 			process.argv.includes('--allow-rise') &&
 			process.env.ERGOPTI_STRUCTURE_PHASE === '2'
 		) {
-			fs.writeFileSync(
-				BASELINE_FILE,
-				JSON.stringify({ _comment: baseline._comment, ...measured }, null, '\t') + '\n',
-				'utf8'
-			);
+			fs.writeFileSync(BASELINE_FILE, written(baseline, measured), 'utf8');
 			for (const [key, value] of Object.entries(measured))
 				if (baseline[key] === undefined || value > baseline[key])
 					console.log(`[RISE] Rule A ${key} rose to ${value} (baseline ${baseline[key] ?? 0})`);
@@ -101,11 +119,7 @@ function main() {
 			);
 			process.exit(1);
 		}
-		fs.writeFileSync(
-			BASELINE_FILE,
-			JSON.stringify({ _comment: baseline._comment, ...measured }, null, '\t') + '\n',
-			'utf8'
-		);
+		fs.writeFileSync(BASELINE_FILE, written(baseline, measured), 'utf8');
 		console.log('[OK] shared literal baseline lowered to the measurement.');
 		return;
 	}

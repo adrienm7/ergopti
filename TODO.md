@@ -38,12 +38,10 @@ personal editor, dependabot #117 (filelock), CI fixes.
       while the phone is the default example number (« 6000 » false positive) without changing the feature otherwise.
 - [ ] `fix/autocap-label`: « Majuscule automatique en début de phrase » label is wrong; fix it and its 21 translations,
       audit other hotstring labels.
-- [ ] `refactor/dedupe-lua-functions`: no Lua function duplicated between the macOS and Linux drivers (maintainer
-      decision, 2026-12-07). Each pair the shared-literal inventory lists (`macos+linux.lua_function`, 100 on
-      2026-12-07) moves into one module under `_shared/<feature>/engine/` that both drivers require, OS calls injected
-      by the driver adapters; module by module, one commit per group, the baseline lowered after each batch, then
-      held at 0. A pair that truly differs per OS shares its common part and injects the difference; any pair kept
-      apart needs the maintainer's agreement.
+- [x] `refactor/dedupe-lua-functions`: no Lua function duplicated between the macOS and Linux drivers (maintainer
+      decision, 2026-12-07). The 100 pairs of the shared-literal inventory moved into `_shared` modules both drivers
+      require (OS calls and per-driver words injected); `macos+linux.lua_function` is 0 and
+      `test-shared-literal-inventory.cjs` holds it at 0 for good.
 - [ ] `fix/macos-one-shot-shift`: one-shot Shift on macOS turns off after a delay instead of after the first letter.
 - [x] `fix/download-progress-ui`: live downloaded-file count not updating (AI model download, AI engine install); audit
       every download/progress UI on the three OS. Fixed on `dev`: macOS MLX file count, macOS Ollama bytes across a
