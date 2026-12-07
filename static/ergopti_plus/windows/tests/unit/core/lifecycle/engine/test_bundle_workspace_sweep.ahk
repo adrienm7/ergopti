@@ -169,14 +169,16 @@ Test("bundle: a stamped build recognises its own identity (bundle-stamp-fast-pat
 _BWS_WorkerNeverExtracts() {
 	Body := _DriverFuncBody("Bundle_Init")
 	Assert(Body != "", "Bundle_Init must exist")
+	Assert(InStr(Body, "ReadOnly := IsSet(_DriverIsDetachedWorker) && _DriverIsDetachedWorker"),
+		"Bundle_Init must read the entry point's worker flag")
 	ReadOnlyPos := InStr(Body, "if ReadOnly {")
 	AcquirePos := InStr(Body, "_Bundle_AcquireWorkspace(BundleDir)")
 	Assert(ReadOnlyPos > 0 and AcquirePos > ReadOnlyPos,
 		"the read-only worker branch must return or exit before any workspace is acquired")
 	; Read through the production census, which holds the entry point, so a
 	; move of this test or of the entry file cannot break the check.
-	AssertContains(_DriverSourceConcat(), "`nBundle_Init(_DriverIsDetachedWorker)`n",
-		"the entry point must start a detached worker's bundle read-only")
+	AssertContains(_DriverSourceConcat(), "`nglobal _DriverIsDetachedWorker := ",
+		"the entry point must resolve the worker flag Bundle_Init reads")
 }
 Test("bundle: a detached worker never re-extracts under its driver (bundle-worker-read-only)",
 	_BWS_WorkerNeverExtracts)

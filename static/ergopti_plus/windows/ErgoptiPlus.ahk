@@ -291,7 +291,7 @@ else
 ; from source or from a compiled binary. In dev mode Bundle_Init() is a no-op.
 #Include core/lifecycle/engine/bundle.ahk
 #Include _generated/exe_version_info.ahk
-Bundle_Init(_DriverIsDetachedWorker)
+Bundle_Init()
 ; First of the retroactive boot stamps (core/logger/engine/boot_profiler.ahk). Everything from
 ; here to BootProfile_Begin() used to be one opaque "script parse + load: ~N ms"
 ; number, so a slow start could be attributed to "pre-boot" and no further. A

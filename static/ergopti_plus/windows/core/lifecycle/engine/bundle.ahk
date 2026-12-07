@@ -404,7 +404,8 @@ Bundle_ArmDeferredSweep() {
 	global _BundleBootSweep
 	if !(_BundleBootSweep is Map)
 		return
-	SetTimer(_Bundle_DeferredSweep, -TimingsGet("ui", "bundle_deferred_sweep_ms"))
+	if !TimerArmOneShotMs(_Bundle_DeferredSweep, TimingsGet("ui", "bundle_deferred_sweep_ms"))
+		try LoggerWarn("Bundle", "The second sweep of stale bundle workspaces could not be armed; it runs next boot.")
 }
 
 ; The archive extractor is the bsdtar that Windows ships as System32\tar.exe
@@ -508,11 +509,14 @@ _Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
 ; the bundle its driver installed: it never extracts, because replacing the
 ; tree under a running driver moved the driver's mapped DLLs into a workspace
 ; that could then never be deleted. Disk usage therefore stays at one bundle.
-; @param ReadOnly {Boolean} True for a detached worker of a running driver.
-Bundle_Init(ReadOnly := false) {
+; The entry point resolves _DriverIsDetachedWorker before this call; a
+; worker reads it here, so the boot keeps its one Bundle_Init() boundary.
+Bundle_Init() {
+	global _DriverIsDetachedWorker
 	; Dev mode: nothing to extract — the source tree is already laid out.
 	if !A_IsCompiled
 		return
+	ReadOnly := IsSet(_DriverIsDetachedWorker) && _DriverIsDetachedWorker
 
 	BundleDir := _Bundle_ResolveDir()
 	if (BundleDir == "") {
