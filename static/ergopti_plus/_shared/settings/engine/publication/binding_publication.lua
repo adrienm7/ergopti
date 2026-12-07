@@ -60,4 +60,20 @@ function M.current(domain, module_name, owner)
 	return domains[domain][module_name][owner]()
 end
 
+--- Detaches a slot catalogue's publication for a current owner: its prefix and
+--- the set of its slot ids. A withdrawn owner or an unbuilt catalogue publishes
+--- nothing.
+--- @param domain string Fixed binding family.
+--- @param module_name string Actual native package namespace.
+--- @param owner table|nil Currently loaded native module.
+--- @param catalogue table|nil { prefix, slots = id -> any } the owner built.
+--- @return table|nil publication { prefix, slots = id -> true }.
+function M.slot_publication(domain, module_name, owner, catalogue)
+	if not M.owner_is_current(domain, module_name, owner) then return nil end
+	if catalogue == nil then return nil end
+	local publication = { prefix = catalogue.prefix, slots = {} }
+	for id in pairs(catalogue.slots) do publication.slots[id] = true end
+	return publication
+end
+
 return M

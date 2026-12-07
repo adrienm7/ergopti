@@ -75,11 +75,7 @@ end
 --- This accessor performs no IO or runtime initialization.
 --- @return table|nil catalogue
 function M.published_binding_catalogue()
-	if not BindingPublication.owner_is_current("script", "infra.script_chord_catalogue", M) then return nil end
-	if _binding_catalogue == nil then return nil end
-	local publication = { prefix = _binding_catalogue.prefix, slots = {} }
-	for id in pairs(_binding_catalogue.slots) do publication.slots[id] = true end
-	return publication
+	return BindingPublication.slot_publication("script", "infra.script_chord_catalogue", M, _binding_catalogue)
 end
 
 --- The manifest path of a slot or of the switch.
