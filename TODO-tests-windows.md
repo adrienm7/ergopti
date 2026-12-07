@@ -329,7 +329,7 @@ eader.sqlite` held open by another program, press Reset: the status line says th
       assembly builds and replays the matcher corpus there, run 47759100333). Start Ergopti, open « Anti-veille ›
       Bibliothèque… »: the log names the worker started under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` and its
       ready answer (capture and OCR ok); quit Ergopti: no `powershell.exe` of the worker remains (`Get-Process
-  powershell`), and the queue folder holds at most `[screen_vision] capture_keep_requests` captures.
+powershell`), and the queue folder holds at most `[screen_vision] capture_keep_requests` captures.
 - [ ] **Anti-sleep library window:** « Anti-veille › Bibliothèque… »: create, duplicate, rename, delete and make
       active a preset (each change shows « Saved. » and survives a close and reopen); « Ajouter » with a caption on
       « Simple »: the text row appears at once; « Ajouter un bouton… » on a real Copilot prompt: its thumbnail
