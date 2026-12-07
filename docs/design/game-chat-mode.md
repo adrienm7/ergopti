@@ -96,10 +96,38 @@ platform-specific limits are greyed rows with their `platform_reason.*` text.
   manipulators carry `frontmost_application_unless` with the listed games,
   regenerated when the list changes.
 
-## Phase 2 (planned)
+## Phase 2: chat detection on screen
 
-Optional visual chat detection per game, complementing the chat key: a
-reference image of the game's open chat box captured once through the screen
-vision service of `docs/design/screen-vision.md`, a bounded-rate template match
-of that region while the game is focused (no AI by default), chat visible ->
-chat mode, gone -> game mode. Not built yet.
+The chat key stays the instant trigger (a look comes too late for the first
+keystrokes); seeing the game's open chat box only corrects a state the keys
+lost: the chat opened with the mouse, or closed by the game itself.
+
+- **Reference** (`layout.game_chat_vision`, game identity to
+  `{ image, x, y, width, height, threshold?, detector? }`): the user opens the
+  game's chat and draws a rectangle around its input box from the game's menu
+  row; the PNG goes to the configuration folder's `game_chat/`, the region is
+  stored as fractions of the game window so a moved or resized window keeps it.
+  A region drawn past the window is refused.
+- **Looks**: while that game is in front and in game or chat mode, every
+  `layout.game_chat_vision_interval_ms` (default 200 ms) the driver captures
+  only the reference's region of the game window, enlarged by a quarter of its
+  size and clamped to the window, through the screen vision service of
+  [screen-vision.md](screen-vision.md), and runs its deterministic template
+  match. No AI by default: `detector` names the method, an unknown one is
+  refused with `detector_unavailable`, which leaves the extension point.
+- **No flicker**: `game_chat_vision_confirmations` looks in a row must agree,
+  and for `game_chat_vision_grace_ms` after the keys changed the mode the
+  screen is not trusted (the game draws or erases its chat box late).
+- **Bounded cost**: a look slower than `game_chat_vision_budget_ms` doubles
+  the wait up to `game_chat_vision_max_interval_ms`, cheap looks halve it back
+  to the chosen interval, and a region above `game_chat_vision_max_region_px`
+  is refused. All five live in `[screen_vision]` of the timings registry.
+- **Refusals stop the looks for that game** and show in its menu with the
+  service's reason: an exclusive-fullscreen game on Windows
+  (`platform_reason.game_chat_vision_fullscreen`), the macOS Screen Recording
+  permission, a native Wayland window. The chat key keeps working alone.
+
+Policy: `_shared/layouts/engine/emulation/game_chat_vision.lua` and its twin
+`windows/modules/keymap/keylayout/game_chat_vision.ahk`, pinned by
+`_shared/tests/corpus/layouts/game_chat_vision_vectors.json`; the screen's
+verdict enters the state machine as `GameChat.vision(visible)`.

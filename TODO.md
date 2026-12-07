@@ -520,11 +520,10 @@ Left open, by OS:
       The steps are in the TODO-tests files. Known limits to confirm there: the first key typed within a few
       milliseconds of the chat key may still be QWERTY (Windows InputHook, macOS asynchronous input source), the
       chat indicator may not show over an exclusive-fullscreen game, and Linux shows it as a transient notification.
-- [ ] **[All] Game chat, phase 2: visual chat detection** (maintainer idea, 2026-12-07): per game, a reference image
-      of its open chat box captured once through the screen vision service ([screen-vision.md](docs/design/screen-vision.md)),
-      a capped-rate template match of that region while the game is focused, chat visible -> chat mode, gone -> game
-      mode; the chat key stays the instant trigger. Fullscreen-exclusive capture failures, the macOS Screen Recording
-      permission and the Wayland portal fall back to the chat key with a reason.
+- [ ] **[All] Game chat, phase 2: chat detection on screen, field checks** (maintainer idea, 2026-12-07,
+      [design](docs/design/game-chat-mode.md#phase-2-chat-detection-on-screen)): a reference image of the game's
+      open chat box, looked for in its region of the game window at a capped rate. Steps in the TODO-tests files;
+      the cost of one look is to measure on each OS (skill perf-profiling).
 - [ ] **[Windows] Game chat: track modifiers from key events** (maintainer, 2026-12-07): reset on focus change,
       Win+L lock and pause, instead of reading the physical state (`KS_IsDown` in
       `modules/keymap/keylayout/game_chat_mode.ahk`, kept for the release).

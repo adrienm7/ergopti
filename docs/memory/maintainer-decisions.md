@@ -192,8 +192,11 @@ their meaning. Design: [docs/design/game-chat-mode.md](../design/game-chat-mode.
 machine `_shared/layouts/engine/emulation/game_chat.lua` and its twin
 `windows/modules/keymap/keylayout/game_chat.ahk`, pinned by
 `_shared/tests/corpus/layouts/game_chat_vectors.json`. Optional visual chat
-detection through the screen vision service is the planned phase 2, never a
-replacement for the chat key (it would miss the first keystrokes).
+detection through the screen vision service (phase 2, `layout.game_chat_vision`:
+a reference image of the open chat box, matched in its region of the game
+window at a capped rate, two looks in a row, the keys winning for a grace)
+only corrects the mode, never replaces the chat key (a look would miss the
+first keystrokes).
 
 Action: never gate game mode with the global Suspend (it stops the local
 servers and dozens of subsystems on every chat); each driver asks the shared

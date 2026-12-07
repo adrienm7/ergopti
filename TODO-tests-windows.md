@@ -131,6 +131,15 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
 
 ### Typing, hotstrings and shortcuts
 
+- [ ] **Chat detection on screen (game chat phase 2, maintainer idea of 2026-12-07):** a windowed or borderless game
+      listed with chat keys « T, Enter ». (1) Its submenu › « Détecter son chat à l'écran… »: the hint shows, the game
+      comes back; press T, draw around the chat input box: `<config>\game_chat\<game>.png` exists and
+      `[layout.game_chat_vision]` holds fractions matching the box. (2) Open the chat with the mouse: chat mode and the
+      indicator within about half a second. (3) Let the game close its chat (send with its own button): game mode
+      within about half a second, WASD moves. (4) With the debug log, note one look's time and whether the interval
+      backs off (over 60 ms doubles it up to 2 s). (5) Exclusive fullscreen: the submenu shows the fullscreen reason
+      greyed and the chat key still switches alone. (6) « Ne plus détecter son chat à l'écran » removes the PNG and
+      the setting; the looks stop.
 - [ ] **Game mode and chat mode (maintainer decision, 2026-12-07):** AZERTY with the Ergopti emulation, English
       (US) also installed; list a QWERTY-only game (Minecraft) in « Touches de jeu » and set its chat keys to « T,
       Enter ». (1) Focus the game: the window's layout becomes US, WASD moves, Shift sprints, a key binding records the
