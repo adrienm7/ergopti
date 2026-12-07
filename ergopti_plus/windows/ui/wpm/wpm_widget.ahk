@@ -521,6 +521,13 @@ WPMWidget_HexToRgbInt(Hex) {
 ; WPMWidget_DragEnd (WM_EXITSIZEMOVE) fires when the user releases the button
 ; and saves the final compact-anchor position to config.
 
+; Removes the end-of-move handler when the driver exits, before its variables
+; are freed (MenuPopulation_Shutdown explains why an exit can still dispatch
+; messages).
+WPMWidget_ShutdownHandlers() {
+	OnMessage(0x0232, WPMWidget_DragEnd, 0)
+}
+
 WPMWidget_DragStart(ctrl, info, PostFn := 0, *) {
 		InheritedCritical := Critical("On")
 		try {

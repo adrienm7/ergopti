@@ -87,7 +87,7 @@ function Invoke-OllamaManagedModelPull {
 		if ($functions.Count -eq 0) { throw 'The runtime source exposes no native library functions.' }
 		. ([ScriptBlock]::Create(($functions -join "`n")))
 		$environment = Read-OllamaServeEnvironment $request.environment $request.environment_hash
-		Initialize-OllamaRuntimeObservation
+		Initialize-OllamaRuntimeObservation ([IO.Path]::GetDirectoryName($RuntimeLauncherPath))
 		if ([Ergopti.Ollama.RuntimeObservation]::ActiveProcesses() -ne 1) { throw 'The model worker requires its sole canonical job.' }
 		$root = Open-OllamaManagedRoot $request.root $false
 		if ($root.identity -cne $request.root_identity) { throw 'The originating model root changed.' }

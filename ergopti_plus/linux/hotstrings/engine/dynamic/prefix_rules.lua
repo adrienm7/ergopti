@@ -155,23 +155,29 @@ function M.build(info, is_section_enabled, magic_key)
 	local iban_raw = Engine.strip_prefix_spacing(iban)
 
 	if enabled("phoneprefixes") then
+		-- The first-boot example number completes nothing while typed: « 6000 »
+		-- became « 0600000000 ». Its explicit magic-key trigger stays.
+		local completes = Engine.completes_phone(phone)
 		if TextUtils.utf8_len(phone) >= PHONE_MIN_FOR_SHORT then
 			if type(magic_key) == "string" and magic_key ~= "" then
 				add(out, seen, "phoneprefixes", TextUtils.utf8_sub(phone, 1, PHONE_MIN_FOR_SHORT) .. magic_key, phone, true, "phone_number")
 			end
-			add(out, seen, "phoneprefixes",
-				FRANCE_DIAL_PREFIX .. TextUtils.utf8_sub(phone, 1, PHONE_MIN_FOR_SHORT),
-				international_phone, true, "phone_number")
+			if completes then
+				add(out, seen, "phoneprefixes",
+					FRANCE_DIAL_PREFIX .. TextUtils.utf8_sub(phone, 1, PHONE_MIN_FOR_SHORT),
+					international_phone, true, "phone_number")
+			end
 		end
-		if TextUtils.utf8_len(phone) >= PHONE_MIN_FOR_PLAIN then
+		if completes and TextUtils.utf8_len(phone) >= PHONE_MIN_FOR_PLAIN then
 			add(out, seen, "phoneprefixes", TextUtils.utf8_sub(phone, 1, PHONE_MIN_FOR_PLAIN), phone, true, "phone_number")
 			add(out, seen, "phoneprefixes", Engine.international_prefix(phone, PHONE_MIN_FOR_PLAIN),
 				international_phone, true, "phone_number")
 		end
-		if TextUtils.utf8_len(phone) >= PHONE_MIN_FOR_INNER then
+		if completes and TextUtils.utf8_len(phone) >= PHONE_MIN_FOR_INNER then
 			add(out, seen, "phoneprefixes", TextUtils.utf8_sub(phone, 2, 5), phone, true, "phone_number")
 		end
-		if TextUtils.utf8_len(fphone) >= PHONE_FORMATTED_CHARS then
+		if Engine.completes_phone(fphone, "phone_number_clean")
+			and TextUtils.utf8_len(fphone) >= PHONE_FORMATTED_CHARS then
 			add(out, seen, "phoneprefixes", TextUtils.utf8_sub(fphone, 1, PHONE_FORMATTED_CHARS), fphone, true, "phone_number_clean")
 		end
 	end

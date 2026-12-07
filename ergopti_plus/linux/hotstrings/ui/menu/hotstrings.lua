@@ -16,8 +16,6 @@ local LabelValue = require("core.i18n.engine.label_value")
 local Logger = require("core.logger.engine.shim")
 local Extensions = require("hotstrings.engine.extensions")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
-local SectionOrder = require("hotstrings.engine.section_order")
-local HotstringPreferences = require("hotstrings.engine.matcher.preferences")
 local PersonalFileMenu = require("menu.engine.personal_files")
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")
@@ -35,6 +33,7 @@ if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 local prompt_text = require("menu.ui.builder.dialogs").prompt_text
 local show_error = require("menu.ui.builder.dialogs").show_error
 local ask_yes_no = require("menu.ui.builder.dialogs").ask_yes_no
+local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 
 local LOG = "hotstrings.ui.menu.hotstrings"
 
@@ -43,6 +42,23 @@ local LOG = "hotstrings.ui.menu.hotstrings"
 --- @return string
 local function language_label(code)
 	return Languages.label(code, LocaleTable)
+end
+
+--- Keeps the catalogue order and drops leading, repeated and trailing
+--- separators, so a section drawn elsewhere (an extension's) never leaves an
+--- empty band between two rules.
+--- @param entries table Ordered entries.
+--- @param is_separator function Whether one entry is a separator.
+--- @return table
+local function collapse_separators(entries, is_separator)
+	local result = {}
+	for _, entry in ipairs(entries) do
+		if not is_separator(entry) or #result > 0 and not is_separator(result[#result]) then
+			result[#result + 1] = entry
+		end
+	end
+	if #result > 0 and is_separator(result[#result]) then result[#result] = nil end
+	return result
 end
 
 -- Delays are stored in seconds and typed in milliseconds: seconds is what the
@@ -91,6 +107,8 @@ local function _apply_hotstrings_scope(ctx, mode)
 	-- Runs while paused: a pause stops typing, not configuration (EDD-1).
 	local committed = require("hotstrings.engine.catalogue.scope").apply(mode,
 		{ dynamic = ctx.dyn_hotstrings, preview = ctx.tooltip_preview })
+	-- The scope rewrites the hotstrings section, the dictionary leaves included: the layer follows.
+	if committed == true then require("dictionary.engine.dictionary_layer").on_config_changed("hotstrings scope") end
 	if committed == true and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 	return committed
 end
@@ -298,8 +316,8 @@ local function _manifest_hotstring_rows(ctx, config)
 	--- One checkbox for every section of `ids`, where a « tout activer » / « tout
 	--- désactiver » pair used to be: two rows and two keys for one control, whose
 	--- state the user could only guess. Ticked when all of them are on; a click
-	--- switches them all to the other side in one write, and enabling lifts each
-	--- gate (config.set_categories_sections does it).
+	--- switches them all to the other side in one write, each gate with them
+	--- (config.set_categories_sections does it).
 	--- @param ids table Array of category ids.
 	--- @return table Provider row.
 	local function all_sections_row(ids)
@@ -342,13 +360,12 @@ local function _manifest_hotstring_rows(ctx, config)
 
 		local sub = {}
 
-		local discovered, order_labels = {}, {}
+		local discovered = {}
 		for _, name in ipairs(category and category.sections_order or {}) do
 			local section = (category.sections or {})[name]
 			if name == "-" or section and not section.extension then discovered[#discovered + 1] = name end
 		end
-		local order_snapshot = HotstringPreferences.section_order_snapshot(id)
-		local sections = assert(SectionOrder.resolve(discovered, order_snapshot and order_snapshot.order))
+		local sections = collapse_separators(discovered, function(name) return name == "-" end)
 		if #sections > 0 then
 
 			for _, name in ipairs(sections) do
@@ -401,25 +418,10 @@ local function _manifest_hotstring_rows(ctx, config)
 							return false
 						end,
 					}
-					order_labels[name] = sub[#sub].label
 				end
 				::continue_section::
 			end
 		end
-		local order_rows = SectionOrder.menu(ManifestMenu.template_rows, sections, order_labels, function(order)
-			if not current_source() then return false end
-			if HotstringPreferences.set_section_order(order_snapshot, order) ~= true then
-				SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
-				return false
-			end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-			return true
-		end, function()
-			-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
-			return order_snapshot ~= nil and current_source()
-		end)
-		for _, row in ipairs(order_rows) do sub[#sub + 1] = row end
-
 		local function commit_scope(enabled)
 			local called, committed = pcall(function()
 				if not current_source() then return false end
@@ -1036,7 +1038,94 @@ local function _manifest_hotstring_rows(ctx, config)
 	}
 
 	local personal_choices_admitted = true
+	-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua):
+	-- the languages apply at once through the matcher; a disabled entry reloads the catalogue.
+	local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
+	local LanguageMenu = require("hotstrings.engine.language_menu")
+	local function language_changed(committed)
+		if not committed then
+			SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
+		end
+		-- A language list changed: the dictionary layer may load another dictionary.
+		if committed then require("dictionary.engine.dictionary_layer").on_config_changed("language menu") end
+		if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+		return committed
+	end
+	local function language_name(code) return Languages.name(code, LocaleTable) end
 	local providers = {
+		["hotstring_typed_languages"] = function()
+			local app = LanguageSettings.current_app()
+			return LanguageMenu.typed_languages_rows({
+				t = i18n_safe, settings = LanguageSettings.current(), platform = "linux",
+				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
+				app = app, app_name = app,
+				set_languages = function(list) return language_changed(LanguageSettings.set_languages(list)) end,
+				set_app_languages = function(list) return language_changed(LanguageSettings.set_app_languages(app, list)) end,
+			})
+		end,
+		-- « Langues du dictionnaire » and « Désactiver dans <application> » of the
+		-- dictionary group: the shared rows (_shared/dictionary/engine/menu_rows.lua),
+		-- written through the dictionary settings owner, which the layer then follows.
+		["hotstring_dictionary_languages"] = function()
+			local DictionarySettings = require("dictionary.engine.dictionary_settings")
+			local settings = DictionarySettings.current()
+			local front = LanguageSettings.current_app()
+			local function dictionary_changed(name, list)
+				return language_changed(DictionarySettings.set(name, list))
+			end
+			return require("dictionary.engine.menu_rows").rows({
+				t = i18n_safe,
+				available = require("dictionary.engine").available_languages(
+					require("core.fs.engine.paths").shared("dictionary/data")),
+				languages = settings.languages,
+				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
+				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
+				disabled_apps = settings.disabled_apps,
+				set_languages = function(list) return dictionary_changed("languages", list) end,
+				set_disabled_apps = function(list) return dictionary_changed(require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
+			})
+		end,
+		-- « Applications sans hotstrings » (hotstrings.disabled_apps): the shared
+		-- application list submenu, the application in front addable.
+		["hotstring_disabled_apps"] = function()
+			local AppRows = require("apps.ui.menu.exclusion_rows")
+			local keys = { none = "menu.hotstrings.disabled_apps", counted = "menu.metrics.disabled_in_label" }
+			-- The prompt's title, as the AI trigger's exclusion list names its own.
+			local exclusion_title = i18n_safe("menu.hotstrings.disabled_apps")
+			return { {
+				label = AppRows.caption(#LanguageSettings.disabled_apps(), keys),
+				items = AppRows.rows({
+					get = LanguageSettings.disabled_apps,
+					set = function(list)
+						local committed = LanguageSettings.set_disabled_apps(list)
+						if not committed then
+							SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
+						end
+						return committed
+					end,
+					current = LanguageSettings.current_app,
+					prompt = function(title, text, initial, hidden, choices)
+						return require("core.ui.ui.text_prompt").ask(title,
+							plain_markup(text), initial, hidden, choices)
+					end,
+					title = exclusion_title,
+					changed = function()
+						if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+					end,
+				}),
+			} }
+		end,
+		["hotstring_disabled_entries"] = function()
+			return LanguageMenu.disabled_entries_rows({
+				t = i18n_safe, settings = LanguageSettings.current(), last = LanguageSettings.last_entry(),
+				set_disabled = function(key, disabled)
+					local committed = LanguageSettings.set_entry_disabled(key, disabled)
+					-- The loader skips a disabled entry, so the catalogue is read again.
+					if committed and config.reload then config.reload() end
+					return language_changed(committed)
+				end,
+			})
+		end,
 		["hotstring_categories_standard"] = function()
 			local rows = {}
 			append_class(rows, "standard")
@@ -1096,19 +1185,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- a section, and match_buffer has always taken a predicate to filter on
 			-- it. This driver simply passed nil for it.
 			local families = type(dyn.rule_families) == "function" and dyn.rule_families() or {}
-			local family_ids, family_names, family_rows, order_labels = {}, {}, {}, {}
-			for _, family in ipairs(ManifestMenu.get_dynamic_hotstring_families()) do
-				if family.id then family_ids[family.id] = family.section end
-			end
-			for _, family in ipairs(families) do
-				local name = family.separator and "-" or family_ids[family.id] or family.section
-				family_names[#family_names + 1] = name
-				family_rows[name] = family
-			end
-			local order_snapshot = HotstringPreferences.section_order_snapshot("dynamichotstrings")
-			local family_order = assert(SectionOrder.resolve(family_names, order_snapshot and order_snapshot.order))
-			families = {}
-			for _, name in ipairs(family_order) do families[#families + 1] = family_rows[name] end
+			families = collapse_separators(families, function(family) return family.separator == true end)
 			if #families > 0 then
 				-- The existing shared boundary is the only admitted inert entry.
 				if type(boundaries) ~= "table" or getmetatable(boundaries) ~= nil or #boundaries ~= 1
@@ -1133,7 +1210,6 @@ local function _manifest_hotstring_rows(ctx, config)
 						local family_label = family.count
 							and string.format("%s (%d)", family.label, family.count)
 							or family.label
-						order_labels[family_ids[family.id] or family.section] = family_label
 						sub[#sub + 1] = {
 							-- Resolved by the manager, which owns both the locale key
 							-- and the engine that answers what "{date}" is today.
@@ -1193,19 +1269,6 @@ local function _manifest_hotstring_rows(ctx, config)
 					end
 				end
 			end
-
-			local order_rows = SectionOrder.menu(ManifestMenu.template_rows, family_order, order_labels, function(order)
-				if HotstringPreferences.set_section_order(order_snapshot, order) ~= true then
-					SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
-					return false
-				end
-				if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-				return true
-			end, function()
-				-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
-				return order_snapshot ~= nil
-			end)
-			for _, row in ipairs(order_rows) do sub[#sub + 1] = row end
 
 			local programmable = ProgrammableMenuPolicy.build_entry_rows(ManifestMenu,
 				function() return ProgrammableHotstrings.build(ctx) end)
@@ -1654,6 +1717,29 @@ local function _manifest_hotstring_rows(ctx, config)
 	params_handlers["delays_colors"] = nil
 
 	local group_builders = {
+		-- « Dictionnaire »: the autocorrection and completion switches, drawn where
+		-- the manifest hangs its two `feature` rows, then the languages list.
+		["hotstrings_dictionary"] = function(c)
+			local DictionarySettings = require("dictionary.engine.dictionary_settings")
+			local dictionary_ctx = {}
+			for key, value in pairs(c) do dictionary_ctx[key] = value end
+			dictionary_ctx.feature_rows = {}
+			for key, value in pairs(c.feature_rows or {}) do dictionary_ctx.feature_rows[key] = value end
+			for _, name in ipairs({ "autocorrect", "completion" }) do
+				local path = DictionarySettings.PATH[name]
+				local label = i18n_safe(require("menu.engine.manifest_reader").find_entry_by_path(path).description_key)
+				dictionary_ctx.feature_rows[path] = function()
+					local checked = DictionarySettings.current()[name] == true
+					return { label = label, checked = checked, action = function()
+						local committed = DictionarySettings.set(name, not checked)
+						if committed then require("menu.ui.builder.feature_notice").feature(label, not checked) end
+						-- Reports a refused write and has the layer follow a committed one.
+						return language_changed(committed)
+					end }
+				end
+			end
+			return ManifestMenu.build("hotstrings_dictionary_group", "Hotstrings", nil, nil, dictionary_ctx, providers)
+		end,
 		["hotstrings_params"] = function(c)
 			-- `repeat_key` is a `check` row: the renderer draws it from the
 			-- declaration and this driver supplies only the toggle and the state

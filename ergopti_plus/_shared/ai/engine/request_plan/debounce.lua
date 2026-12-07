@@ -23,6 +23,14 @@
 --- 4. The floor is a port: the plan asks `floor_ms()` (the user's
 ---    llm.trigger.min_request_interval_ms) and never reads the configuration
 ---    itself, so an invalid value fails where the setting lives.
+--- 5. Word boundaries only: an automatic prediction (typing, live mode, the
+---    expiry of a hotstring preview) fires only when the text ends at a word
+---    boundary, never inside a word. A mid-word prediction glued next-word
+---    guesses after an unfinished word and re-ran a full request at every
+---    pause; the configured debounce is now the wait after a completed word,
+---    and live mode predicts at every word instead of every letter. Every
+---    driver classifies the text with M.ends_at_word_boundary, so the rule is
+---    one list of characters, replayed by the `word_boundary` vectors.
 ---
 --- The AutoHotkey twin (windows/ai/engine/prediction/keystats.ahk and
 --- prediction_exec.ahk) replays the same vectors when its side is ported.
@@ -53,6 +61,21 @@ M.CAUSES = {
 	override = true,
 }
 
+-- The characters that end a word: whitespace, sentence and clause punctuation,
+-- closing brackets and guillemets, the ellipsis, and the no-break spaces French
+-- typography inserts (U+00A0, U+202F). Apostrophes and hyphens stay inside a
+-- word ("l'arbre", "peut-être").
+M.BOUNDARY_CHARS = {
+	" ", "\t", "\n", "\r", ".", ",", ";", ":", "!", "?", ")", "]", "}",
+	"\194\187", -- U+00BB right-pointing guillemet
+	"\226\128\166", -- U+2026 horizontal ellipsis
+	"\194\160", -- U+00A0 no-break space
+	"\226\128\175", -- U+202F narrow no-break space
+}
+
+local BOUNDARY_SET = {}
+for _, char in ipairs(M.BOUNDARY_CHARS) do BOUNDARY_SET[char] = true end
+
 -- The log label (the `why` of every arm decision), shared so both drivers log the same words.
 M.REASON = {
 	inactivity = "Inactivity",
@@ -63,6 +86,43 @@ M.REASON = {
 	live_expiry = "Live hotstring-expiry",
 	override = "Override",
 }
+
+-- The `why` of the skip a keystroke inside a word answers.
+M.SKIP_MID_WORD = "mid-word"
+
+--- The UTF-8 character that ends at a byte, read backwards so a keystroke costs
+--- the length of the trailing boundary run, not of the whole buffer.
+--- @param text string UTF-8 text.
+--- @param last integer The byte the character ends at.
+--- @return string char The character.
+--- @return integer first The byte it starts at.
+local function char_ending_at(text, last)
+	local first = last
+	-- Step back over continuation bytes (10xxxxxx), at most three of them.
+	while first > 1 and last - first < 3 do
+		local byte = text:byte(first)
+		if byte < 128 or byte >= 192 then break end
+		first = first - 1
+	end
+	return text:sub(first, last), first
+end
+
+--- Whether a text ends at a word boundary: its last character is one of
+--- M.BOUNDARY_CHARS and some character before it is not, so a completed word
+--- ("mot ", "mot. ", "mot,") qualifies and a bare run of spaces does not.
+--- @param text string The typed text, UTF-8.
+--- @return boolean
+function M.ends_at_word_boundary(text)
+	if type(text) ~= "string" then error("the word boundary needs a string", 2) end
+	if #text == 0 then return false end
+	local char, first = char_ending_at(text, #text)
+	if not BOUNDARY_SET[char] then return false end
+	while first > 1 do
+		char, first = char_ending_at(text, first - 1)
+		if not BOUNDARY_SET[char] then return true end
+	end
+	return false
+end
 
 
 
@@ -173,8 +233,11 @@ end
 
 --- Decides what one input event does to the debounce timer.
 --- @param event table { cause = "typing"|"explicit_trigger"|"expiry"|"override",
----   ends_word = boolean|nil (typing), delay_ms = number|nil (override) }.
---- @return table decisions An `arm` (after a `cancel` of the pending one) or a `skip`.
+---   ends_word = boolean|nil (typing, expiry: M.ends_at_word_boundary of the text),
+---   delay_ms = number|nil (override) }. An override is a request already admitted
+---   (a hotstring chain, a rate-floor deferral), so it is not gated by the word.
+--- @return table decisions An `arm` (after a `cancel` of the pending one), or a `skip`
+---   (after a `cancel` of the pending one when the text ends inside a word).
 function M:on_input(event)
 	local own = self._settings
 	if type(event) ~= "table" or not M.CAUSES[event.cause] then
@@ -183,6 +246,11 @@ function M:on_input(event)
 	local live = own.live_debounce_ms ~= nil
 	if not own.enabled then return { { action = "skip", why = "disabled" } } end
 	if event.cause == "expiry" then
+		if event.ends_word ~= true then
+			local decisions = self:on_cancel()
+			decisions[#decisions + 1] = { action = "skip", why = M.SKIP_MID_WORD }
+			return decisions
+		end
 		return arm(self, {}, 0, live and M.REASON.live_expiry or M.REASON.expiry)
 	end
 	if own.debounce_ms == nil then error("debounce_ms was never configured", 2) end
@@ -195,12 +263,15 @@ function M:on_input(event)
 		require_delay(event.delay_ms, "the override delay")
 		return arm(self, {}, event.delay_ms, M.REASON.override)
 	end
-	if live and not (event.ends_word == true and own.instant_on_word_end) then
-		return arm(self, {}, own.live_debounce_ms, M.REASON.live)
+	-- Inside a word nothing is armed, and the timer a previous word end armed is
+	-- withdrawn: the user went on typing the next word.
+	if event.ends_word ~= true then
+		local decisions = self:on_cancel()
+		decisions[#decisions + 1] = { action = "skip", why = M.SKIP_MID_WORD }
+		return decisions
 	end
-	if event.ends_word == true and own.instant_on_word_end then
-		return arm(self, {}, 0, M.REASON.word_end)
-	end
+	if own.instant_on_word_end then return arm(self, {}, 0, M.REASON.word_end) end
+	if live then return arm(self, {}, own.live_debounce_ms, M.REASON.live) end
 	return arm(self, {}, own.debounce_ms, M.REASON.inactivity)
 end
 

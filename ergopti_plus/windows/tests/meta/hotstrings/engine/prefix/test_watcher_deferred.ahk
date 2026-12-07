@@ -38,8 +38,8 @@ _MetaCheckPrefixWatcherDeferred() {
 	Assert(InStr(WBody, "index build deferred off the boot path"),
 		"HotstringPrefixWatcherInit must defer the trigger-index build off the boot critical path")
 
-	; The index is built ONCE at boot, after the synchronous registration and before
-	; ready (test_hotstrings_ready_contract pins the position). It reads the bundled
+	; The index is built ONCE at boot, by a one-shot timer armed after ready
+	; (maintainer decision, 4 December 2026; test_ready_contract pins it). It reads the bundled
 	; cache and the feature switches, never the registry, so the emoji/symbol rows
 	; that register in slices after ready are already in it: the slices must not
 	; rebuild it again. Body-scoped so an unrelated rebuild call elsewhere in modules/

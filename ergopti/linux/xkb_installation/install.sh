@@ -802,17 +802,16 @@ if [ "$SUFFIX" = "" ]; then
 fi
 printf "${LOG_INDENT}${GREEN}➡️  Variante : $SELECTED_VARIANT_RAW${NO_COLOR}\n"
 
-# Physical form: ISO by default, ANSI behind the flag.
+# Physical form: ISO by default, ANSI behind the flag. The file name is
+# matched exactly: a suffix pattern also matches the Ergopti+ file, so the
+# standard variant then depended on the order find lists the directory in.
+FORM_SUFFIX=""
+[ "$WANT_ANSI" = true ] && FORM_SUFFIX="_ansi"
+EXPECTED_XKB_LOWER="ergopti_${REAL_NAME,,}${SUFFIX}${FORM_SUFFIX}.xkb"
 XKB_FILENAME=""
 while IFS= read -r candidate; do
-    candidate_lower="${candidate,,}"
-    [[ "$candidate_lower" == *_ansi* && "$WANT_ANSI" = false ]] && continue
-    [[ "$candidate_lower" == *_plus_plus* ]] && continue
-    if [ "$WANT_ANSI" = true ]; then
-        [[ "$candidate_lower" == *"${SUFFIX}_ansi.xkb" ]] && { XKB_FILENAME="$candidate"; break; }
-    else
-        [[ "$candidate_lower" == *"ergopti"*"$SUFFIX.xkb" ]] && { XKB_FILENAME="$candidate"; break; }
-    fi
+    candidate_lower=$(basename "${candidate,,}")
+    [[ "$candidate_lower" == "$EXPECTED_XKB_LOWER" ]] && { XKB_FILENAME="$candidate"; break; }
 done <<< "$FILE_LIST"
 
 if [ -z "$XKB_FILENAME" ]; then

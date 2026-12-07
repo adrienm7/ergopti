@@ -531,18 +531,23 @@ local function register_prefix_entries()
 			-- A national trunk zero is not dialled after the French country code,
 			-- matching the Windows and Linux international output.
 			local international_phone = SharedEngine.international_phone(phone)
+			-- The first-boot example number completes nothing while typed: « 6000 »
+			-- became « 0600000000 ». Its explicit magic-key trigger stays.
+			local completes = SharedEngine.completes_phone(phone)
 			if text_utils.utf8_len(phone) >= 2 then
 				add_mapping(text_utils.utf8_sub(phone, 1, 2) .. _trigger, phone, phone_magic_opts)
-				add_mapping(SharedEngine.FRANCE_DIAL_PREFIX .. text_utils.utf8_sub(phone, 1, 2), international_phone, phone_opts)
+				if completes then
+					add_mapping(SharedEngine.FRANCE_DIAL_PREFIX .. text_utils.utf8_sub(phone, 1, 2), international_phone, phone_opts)
+				end
 			end
-			if text_utils.utf8_len(phone) >= 4 then
+			if completes and text_utils.utf8_len(phone) >= 4 then
 				add_mapping(text_utils.utf8_sub(phone, 1, 4), phone, phone_opts)
 				add_mapping(SharedEngine.international_prefix(phone, 4), international_phone, phone_opts)
 			end
-			if text_utils.utf8_len(phone) >= 6 then
+			if completes and text_utils.utf8_len(phone) >= 6 then
 				add_mapping(text_utils.utf8_sub(phone, 2, 5), phone, phone_opts)
 			end
-			if text_utils.utf8_len(fphone) >= 5 then
+			if SharedEngine.completes_phone(fphone, "phone_number_clean") and text_utils.utf8_len(fphone) >= 5 then
 				add_mapping(text_utils.utf8_sub(fphone, 1, 5), fphone, fphone_opts)
 			end
 		end

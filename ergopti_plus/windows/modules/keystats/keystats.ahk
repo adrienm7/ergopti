@@ -160,6 +160,9 @@ class Keystats {
     static _ingest_timer    := unset
     static _midnight_timer  := unset
 	static _initial_ingest_timer := unset
+	; True while KL_Init published the ingest timers unarmed for a boot that arms
+	; them at ready (KL_IngestStart).
+	static _ingest_deferred := false
 
     ; In-RAM queue of entries awaiting ingest. Populated by KL_AppendLog
     ; alongside the JSONL today.log write, drained by KL_IngestOnce.
@@ -1051,7 +1054,13 @@ KL_BootstrapDataSql() {
 ; =============================
 ; =============================
 
-KL_Init(metrics_dir) {
+; @param metrics_dir {String} The metrics folder.
+; @param DeferIngest {Boolean} True for the driver boot: the ingest timers are
+;   published unarmed and KL_IngestStart arms them once the driver is ready.
+;   Armed here, the first ingest replayed the journal into data.sql 250 ms
+;   later, in the middle of the boot, and held its thread on that durable append
+;   for up to 450 ms (field log, 3 December 2026).
+KL_Init(metrics_dir, DeferIngest := false) {
     if Keystats.initialized
 		return true
 
@@ -1141,13 +1150,15 @@ KL_Init(metrics_dir) {
 		; the initial one-shot so a later initialization failure can cancel it too.
 		if !KL_TimerGroupStart(Keystats, [
 			Map("property", "_ingest_timer", "callback", KL_IngestOnce.Bind(),
-				"period", KeystatsConst.INGEST_TICK_MS),
+				"period", KeystatsConst.INGEST_TICK_MS, "arm", !DeferIngest),
 			Map("property", "_midnight_timer", "callback", KL_MidnightCheck.Bind(),
 				"period", KeystatsConst.MIDNIGHT_CHECK_TICK_MS),
 			Map("property", "_initial_ingest_timer",
-				"callback", KL_IngestOnce.Bind(), "period", -250)
+				"callback", KL_IngestOnce.Bind(), "period", -TimingsGet("keystats", "initial_ingest_delay_ms"),
+				"arm", !DeferIngest)
 		], SetTimer, "core")
 			throw Error("keystats timer cleanup debt blocks initialization")
+		Keystats._ingest_deferred := DeferIngest ? true : false
 
 		; Bring data.sql in line with the at-rest posture the config just restored.
 		; A no-op unless they disagree, and deferred either way: the comparison is
@@ -1166,6 +1177,28 @@ KL_Init(metrics_dir) {
 		try LoggerError("Keystats", "Initialization rolled back: {1}.", Err.Message)
 		return false
 	}
+	return true
+}
+
+/**
+ * Arms the ingest timers a boot's KL_Init published unarmed, once the driver is
+ * ready. Events produced before it stay in today.log and the pending queue; the
+ * first ingest replays them as it always did.
+ * @returns {Boolean} False when keystats is not initialized (metrics off).
+ */
+KL_IngestStart() {
+	if !Keystats.initialized
+		return false
+	if !Keystats._ingest_deferred
+		throw Error("keystats ingest is already armed: KL_IngestStart follows only a deferring KL_Init")
+	if !HasMethod(Keystats._ingest_timer, "Call") || !HasMethod(Keystats._initial_ingest_timer, "Call")
+		throw Error("keystats ingest timers were not published by KL_Init")
+	PreviousCritical := Critical("On")
+	try {
+		TimerArmOneShotMs(Keystats._initial_ingest_timer, TimingsGet("keystats", "initial_ingest_delay_ms"))
+		TimerSetCallback(Keystats._ingest_timer, KeystatsConst.INGEST_TICK_MS)
+		Keystats._ingest_deferred := false
+	} finally Critical(PreviousCritical)
 	return true
 }
 

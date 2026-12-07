@@ -116,6 +116,26 @@
 		return exportAssets;
 	}
 
+	/**
+	 * The generic Windows layout installer, fetched when a Windows package is
+	 * built: the site serves it as its own file beside the editor
+	 * (LayoutKbdSetupStub.path under _shared), never inside a script, and the
+	 * package checks it against the recorded size and SHA-256.
+	 * @returns {Promise<Uint8Array>}
+	 */
+	async function loadSetupStub() {
+		const url = new URL(LayoutKbdSetupStub.path, LUA_ROOT);
+		let response;
+		try {
+			response = await fetch(url);
+		} catch {
+			// Offline or refused by the network: the same refusal as a missing file.
+			throw { code: 'kbd_setup_stub_unavailable', path: url.pathname };
+		}
+		if (!response.ok) throw { code: 'kbd_setup_stub_unavailable', path: url.pathname };
+		return new Uint8Array(await response.arrayBuffer());
+	}
+
 	// The site passes ?lang=<code>; i18n.js loads that locale, then English and French.
 	const lang = new URLSearchParams(location.search).get('lang');
 	if (lang && /^[a-z]{2}$/.test(lang)) window._i18n_locale = lang;
@@ -134,6 +154,7 @@
 		saveBinary: download,
 		loadSources: registrySources,
 		exportAssets: loadExportAssets,
+		setupStub: loadSetupStub,
 		// The site's Studio opens on a copy of Ergopti, as the app's does (maintainer, 2026-11-15).
 		startFrom: 'ergopti',
 		workspace,

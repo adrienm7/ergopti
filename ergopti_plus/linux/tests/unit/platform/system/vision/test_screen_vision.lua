@@ -320,6 +320,54 @@ helpers.describe("screen vision service (Linux)", function()
 		if not ok then error(err, 0) end
 	end)
 
+	helpers.it("screen vision: a missing tesseract's red row leaves once it is installed", function()
+		local Service = fresh_service({ DISPLAY = ":0" })
+		local reported = {}
+		local Status = require("core.ui.engine.component_status")
+		local real = Status.report
+		Status.report = function(problem) reported[#reported + 1] = problem; return true end
+		local installed = false
+		ShellRunner._set_runner(function() return installed end)
+		local ok, err = pcall(function()
+			helpers.assert_eq(Service.report_problem("ocr"), true, "the missing engine is reported")
+			helpers.assert_eq(reported[1].active(), true, "the row holds while tesseract is missing")
+			installed = true
+			helpers.assert_eq(reported[1].active(), false, "the row leaves once tesseract is installed")
+		end)
+		ShellRunner._reset_runner()
+		Status.report = real
+		Service.stop()
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("screen vision: a capture that could not bind is a red row that leaves once it binds", function()
+		-- libxcb missing at start: the row must leave once it is installed, not at the next restart.
+		local bound = false
+		local Service = helpers.load_module_with_dependency("platform.system.vision.screen_vision",
+			"platform.system.vision.x11_capture", {
+				bind = function() return bound, not bound and "libxcb is not installed" or nil end,
+				close = function() end,
+			})
+		Service.init({ getenv = function(name) return name == "DISPLAY" and ":0" or nil end,
+			display_scale = function() return nil, "test" end })
+		local reported = {}
+		local Status = require("core.ui.engine.component_status")
+		local real = Status.report
+		Status.report = function(problem) reported[#reported + 1] = problem; return true end
+		local ok, err = pcall(function()
+			helpers.assert_eq(Service.availability().capture.reason, "capture_unavailable", "no capture at start")
+			helpers.assert_eq(Service.report_problem("capture"), true, "the auto-clicker's capture is reported")
+			helpers.assert_eq(reported[1].code, "screen_vision_capture", "under its tray row's code")
+			helpers.assert_eq(reported[1].active(), true, "the row holds while the capture cannot bind")
+			bound = true
+			helpers.assert_eq(reported[1].active(), false, "the row leaves once the capture binds")
+			helpers.assert_eq(Service.availability().capture.ok, true, "and the capture works")
+		end)
+		Status.report = real
+		Service.stop()
+		if not ok then error(err, 0) end
+	end)
+
 	helpers.it("screen vision: scans a window for images and text in one call", function()
 		local Service = fresh_service({ DISPLAY = ":0" })
 		ShellRunner._set_runner(function() return true end)

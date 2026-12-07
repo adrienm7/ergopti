@@ -1,0 +1,253 @@
+{
+	"_comment": "Game mode and chat mode (layout.game_chat_default_keys, layout.game_chat_keys, layout.game_chat_resync_key), replayed by macOS and Linux (_shared/layouts/engine/emulation/game_chat.lua) and Windows (windows/modules/keymap/keylayout/game_chat.ahk). parse: what a person types in the chat-key prompt and the codes it names (null and the bad token when a token names no chat key). format: the codes as the prompt shows them. resolve: the [layout] table of config.toml and the settings it reads (an outdated leaf reads as its default). keys_for: a game's chat keys and whether they are its own. write: the game table after a game's chat keys are set (null: the default keys again). listed: whether an application is in an array of identities (hotstrings.disabled_apps). sequences: events replayed in order on one machine, each with the mode that governs it, whether the mode changed after it and the state after it; focus gives the application in front, whether it is a game and its chat keys; key gives the code (null: a key outside the vocabulary), down and the other held modifiers; resync is the resync shortcut. gates: whether Ergopti runs, the hotstrings run and the game window wants a QWERTY layout, per state.",
+	"parse": [
+		{ "text": "Enter", "codes": ["Enter"] },
+		{ "text": "enter, t", "codes": ["Enter", "KeyT"] },
+		{ "text": "T Y /", "codes": ["KeyT", "KeyY", "Slash"] },
+		{ "text": "KeyT,Slash", "codes": ["KeyT", "Slash"] },
+		{ "text": "  t , ,  ", "codes": ["KeyT", "Comma"] },
+		{ "text": "T, T", "codes": ["KeyT"] },
+		{ "text": "F10 numpadenter", "codes": ["F10", "NumpadEnter"] },
+		{ "text": "T, Escape", "codes": null, "bad": "Escape" },
+		{ "text": "Ctrl", "codes": null, "bad": "Ctrl" },
+		{ "text": "  ", "codes": null, "bad": "" }
+	],
+	"format": [
+		{ "codes": ["Enter"], "text": "Enter" },
+		{ "codes": ["Enter", "KeyT", "Slash", "Backquote"], "text": "Enter, T, /, `" }
+	],
+	"resolve": [
+		{
+			"name": "an empty configuration opens the chat with Enter",
+			"layout": {},
+			"expected": { "default_keys": ["Enter"], "apps": {}, "resync_key": "Backquote" }
+		},
+		{
+			"name": "the default keys, the games and the resync key are read",
+			"layout": {
+				"game_chat_default_keys": ["Enter", "KeyT"],
+				"game_chat_keys": { "minecraft.exe": ["KeyT", "Slash"] },
+				"game_chat_resync_key": "F12"
+			},
+			"expected": {
+				"default_keys": ["Enter", "KeyT"],
+				"apps": { "minecraft.exe": ["KeyT", "Slash"] },
+				"resync_key": "F12"
+			}
+		},
+		{
+			"name": "outdated leaves read as their defaults",
+			"layout": {
+				"game_chat_default_keys": [],
+				"game_chat_keys": { "game.exe": ["Escape"] },
+				"game_chat_resync_key": "Ctrl"
+			},
+			"expected": { "default_keys": ["Enter"], "apps": {}, "resync_key": "Backquote" }
+		}
+	],
+	"keys_for": [
+		{
+			"name": "a game with its own keys, any case on Windows",
+			"platform": "windows",
+			"app": "Minecraft.EXE",
+			"settings": { "default_keys": ["Enter"], "apps": { "minecraft.exe": ["KeyT"] } },
+			"expected": { "codes": ["KeyT"], "own": true }
+		},
+		{
+			"name": "a game without its own keys uses the default",
+			"platform": "linux",
+			"app": "unciv",
+			"settings": { "default_keys": ["Enter"], "apps": { "minecraft": ["KeyT"] } },
+			"expected": { "codes": ["Enter"], "own": false }
+		},
+		{
+			"name": "a macOS bundle identifier is exact",
+			"platform": "macos",
+			"app": "com.mojang.Minecraft",
+			"settings": { "default_keys": ["Enter"], "apps": { "com.mojang.minecraft": ["KeyT"] } },
+			"expected": { "codes": ["Enter"], "own": false }
+		}
+	],
+	"write": [
+		{
+			"name": "a game's own keys are stored under its identity",
+			"platform": "windows",
+			"app": "Minecraft.exe",
+			"codes": ["KeyT", "Enter"],
+			"settings": { "default_keys": ["Enter"], "apps": { "other.exe": ["KeyY"] } },
+			"expected": { "minecraft.exe": ["KeyT", "Enter"], "other.exe": ["KeyY"] }
+		},
+		{
+			"name": "null gives the game the default keys again",
+			"platform": "windows",
+			"app": "minecraft.exe",
+			"codes": null,
+			"settings": { "default_keys": ["Enter"], "apps": { "Minecraft.exe": ["KeyT"] } },
+			"expected": {}
+		}
+	],
+	"listed": [
+		{ "platform": "windows", "app": "Game.EXE", "list": ["game.exe"], "expected": true },
+		{ "platform": "linux", "app": "steam_app_1", "list": ["Steam_App_1"], "expected": true },
+		{ "platform": "macos", "app": "com.a.Game", "list": ["com.a.game"], "expected": false },
+		{ "platform": "windows", "app": null, "list": ["game.exe"], "expected": false },
+		{ "platform": "windows", "app": "game.exe", "list": [], "expected": false }
+	],
+	"sequences": [
+		{
+			"name": "Enter opens the chat, Ergopti types, Enter sends and the game keys come back",
+			"steps": [
+				{
+					"focus": { "app": "game.exe", "game": true, "keys": ["Enter"] },
+					"changed": true,
+					"state": "game"
+				},
+				{ "key": "KeyW", "down": true, "mode": "game", "changed": false, "state": "game" },
+				{ "key": "KeyW", "down": false, "mode": "game", "changed": false, "state": "game" },
+				{ "key": "Enter", "down": true, "mode": "game", "changed": true, "state": "chat" },
+				{ "key": "Enter", "down": false, "mode": "game", "changed": false, "state": "chat" },
+				{ "key": "KeyW", "down": true, "mode": "chat", "changed": false, "state": "chat" },
+				{ "key": "KeyW", "down": false, "mode": "chat", "changed": false, "state": "chat" },
+				{ "key": "Enter", "down": true, "mode": "chat", "changed": true, "state": "game" },
+				{ "key": "Enter", "down": false, "mode": "chat", "changed": false, "state": "game" },
+				{ "key": "KeyW", "down": true, "mode": "game", "changed": false, "state": "game" }
+			]
+		},
+		{
+			"name": "T opens the chat, typing T in it stays in the chat, Escape cancels",
+			"steps": [
+				{
+					"focus": { "app": "minecraft.exe", "game": true, "keys": ["KeyT", "Slash"] },
+					"changed": true,
+					"state": "game"
+				},
+				{ "key": "Enter", "down": true, "mode": "game", "changed": false, "state": "game" },
+				{ "key": "Enter", "down": false, "mode": "game", "changed": false, "state": "game" },
+				{ "key": "KeyT", "down": true, "mode": "game", "changed": true, "state": "chat" },
+				{ "key": "KeyT", "down": true, "mode": "game", "changed": false, "state": "chat" },
+				{ "key": "KeyT", "down": false, "mode": "game", "changed": false, "state": "chat" },
+				{ "key": "KeyT", "down": true, "mode": "chat", "changed": false, "state": "chat" },
+				{ "key": "KeyT", "down": false, "mode": "chat", "changed": false, "state": "chat" },
+				{ "key": "Escape", "down": true, "mode": "chat", "changed": true, "state": "game" },
+				{ "key": "Escape", "down": false, "mode": "chat", "changed": false, "state": "game" }
+			]
+		},
+		{
+			"name": "a chord with the chat key and Shift+Enter in the chat change nothing",
+			"steps": [
+				{
+					"focus": { "app": "game.exe", "game": true, "keys": ["KeyT"] },
+					"changed": true,
+					"state": "game"
+				},
+				{
+					"key": "KeyT",
+					"down": true,
+					"ctrl": true,
+					"mode": "game",
+					"changed": false,
+					"state": "game"
+				},
+				{ "key": "KeyT", "down": false, "mode": "game", "changed": false, "state": "game" },
+				{
+					"key": "KeyT",
+					"down": true,
+					"shift": true,
+					"mode": "game",
+					"changed": true,
+					"state": "chat"
+				},
+				{ "key": "KeyT", "down": false, "mode": "game", "changed": false, "state": "chat" },
+				{
+					"key": "Enter",
+					"down": true,
+					"shift": true,
+					"mode": "chat",
+					"changed": false,
+					"state": "chat"
+				},
+				{ "key": "Enter", "down": false, "mode": "chat", "changed": false, "state": "chat" },
+				{ "key": "NumpadEnter", "down": true, "mode": "chat", "changed": true, "state": "game" },
+				{ "key": null, "down": true, "mode": "game", "changed": false, "state": "game" }
+			]
+		},
+		{
+			"name": "a focus change and the resync shortcut give game mode back",
+			"steps": [
+				{
+					"focus": { "app": "game.exe", "game": true, "keys": ["Enter"] },
+					"changed": true,
+					"state": "game"
+				},
+				{ "key": "Enter", "down": true, "mode": "game", "changed": true, "state": "chat" },
+				{
+					"focus": { "app": "game.exe", "game": true, "keys": ["Enter"] },
+					"changed": false,
+					"state": "chat"
+				},
+				{ "focus": { "app": "discord.exe", "game": false }, "changed": true, "state": "none" },
+				{ "key": "Enter", "down": false, "mode": "game", "changed": false, "state": "none" },
+				{ "key": "Enter", "down": true, "mode": "none", "changed": false, "state": "none" },
+				{ "key": "Enter", "down": false, "mode": "none", "changed": false, "state": "none" },
+				{ "resync": true, "changed": false, "state": "none" },
+				{
+					"focus": { "app": "game.exe", "game": true, "keys": ["Enter"] },
+					"changed": true,
+					"state": "game"
+				},
+				{ "key": "Enter", "down": true, "mode": "game", "changed": true, "state": "chat" },
+				{ "key": "Enter", "down": false, "mode": "game", "changed": false, "state": "chat" },
+				{ "resync": true, "changed": true, "state": "game" },
+				{ "resync": true, "changed": false, "state": "game" },
+				{
+					"focus": { "app": "other.exe", "game": true, "keys": ["KeyY"] },
+					"changed": false,
+					"state": "game"
+				},
+				{ "key": "Enter", "down": true, "mode": "game", "changed": false, "state": "game" }
+			]
+		}
+	],
+	"gates": [
+		{
+			"state": "none",
+			"app": "notepad.exe",
+			"disabled_apps": [],
+			"ergopti": true,
+			"hotstrings": true,
+			"qwerty": false
+		},
+		{
+			"state": "none",
+			"app": "Notepad.exe",
+			"disabled_apps": ["notepad.exe"],
+			"ergopti": true,
+			"hotstrings": false,
+			"qwerty": false
+		},
+		{
+			"state": "game",
+			"app": "game.exe",
+			"disabled_apps": [],
+			"ergopti": false,
+			"hotstrings": false,
+			"qwerty": true
+		},
+		{
+			"state": "chat",
+			"app": "game.exe",
+			"disabled_apps": [],
+			"ergopti": true,
+			"hotstrings": true,
+			"qwerty": false
+		},
+		{
+			"state": "chat",
+			"app": "game.exe",
+			"disabled_apps": ["game.exe"],
+			"ergopti": true,
+			"hotstrings": false,
+			"qwerty": false
+		}
+	]
+}

@@ -432,6 +432,10 @@ _HS_TryLiveToggleV2(V2Path) {
 	global Features
 	if V2Path == ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE
 		return _HS_ToggleProgrammableHotstrings(V2Path)
+	; The dictionary switches are no hotstring section: they load or release the
+	; dictionaries (dictionary/engine/layer.ahk), live.
+	if V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT || V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION
+		return DictionaryLayer_ToggleFeature(V2Path)
 	V2Parts := StrSplit(V2Path, ".")
 	if (V2Parts.Length != 3 or V2Parts[1] != "hotstrings") {
 		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is not a hotstring section → Reload.", V2Path)

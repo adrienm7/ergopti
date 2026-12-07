@@ -17,6 +17,7 @@
 --- sentence. Live mode must reuse the one AI tooltip (never a second
 --- pipeline), yield to hotstrings, leave Tab alone unless its own tooltip is on
 --- screen, and leave the menu's prediction exactly as it was once turned off.
+--- Like every automatic prediction, it asks only when a word is completed.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -28,7 +29,8 @@ local EvdevCodes = require("platform.input.evdev_codes")
 
 local ENTRY = { id = "cerebras-1", provider = "cerebras", label = "Cerebras", token = "k", model = "", base_url = "" }
 local LIVE_JSON = helpers.driver_root() .. "/../_shared/ai/data/live.json"
-local SENTENCE = "on se voit demain"
+-- Ends with a space: live mode asks at word boundaries only, never inside a word.
+local SENTENCE = "on se voit demain "
 
 -- Modules loaded afresh for each scenario, so they bind the scripted boundaries
 local RELOADED = {
@@ -327,14 +329,14 @@ helpers.describe("live mode: the sentence translated as it is typed", function()
 			world.respond(1, "REWRITE: See you tomorrow")
 			local suggestions = world.engine.get_suggestions()
 			helpers.assert_eq(#suggestions, 1, "the binding's one prediction")
-			helpers.assert_eq(suggestions[1].to_type, "See you tomorrow")
+			helpers.assert_eq(suggestions[1].to_type, "See you tomorrow ", "the rewrite keeps the space that ended the sentence")
 			helpers.assert_eq(suggestions[1].deletes, #SENTENCE)
 			helpers.assert_eq(world.showing, true, "the tooltip offers it")
 
 			helpers.assert_true(world.tab(), "Tab accepts the live rewrite")
 			helpers.assert_eq(#world.injected, 1)
 			helpers.assert_eq(world.injected[1].deletes, #SENTENCE, "the whole sentence is erased")
-			helpers.assert_eq(world.injected[1].to_type, "See you tomorrow", "and replaced by its translation")
+			helpers.assert_eq(world.injected[1].to_type, "See you tomorrow ", "and replaced by its translation")
 			helpers.assert_eq(world.showing, false, "the tooltip is gone")
 			assert_menu_untouched(world)
 		end)
@@ -363,11 +365,11 @@ helpers.describe("live mode: the sentence translated as it is typed", function()
 	helpers.it("a live keystroke is automatic: it still waits for the backend's interval (explicit-never-held)", function()
 		scenario({}, function(world)
 			helpers.assert_eq(world.handlers.llm_live_prompt_toggle("tap_3", "translate_en|1"), true)
-			world.type("on")
+			world.type("on ")
 			world.scheduler.test.advance(live_json().debounce_ms / 1000)
 			helpers.assert_eq(#world.posts, 1)
 			world.respond(1, "REWRITE: We")
-			world.type("x")
+			world.type("x ")
 			world.scheduler.test.advance(live_json().debounce_ms / 1000)
 			helpers.assert_eq(#world.posts, 1, "the second live request is inside the interval")
 			world.wait_for(2)
@@ -380,11 +382,11 @@ helpers.describe("live mode: the sentence translated as it is typed", function()
 			helpers.assert_true(require("ai.engine.settings.settings").get("min_words") > 1,
 				"the menu asks for several words")
 			helpers.assert_eq(world.handlers.llm_live_prompt_toggle("tap_3", "translate_en|1"), true)
-			world.type("on")
+			world.type("on ")
 			world.scheduler.test.advance(live_json().debounce_ms / 1000)
 			helpers.assert_eq(#world.posts, 1, "one word is enough")
 			world.respond(1, "REWRITE: We")
-			helpers.assert_eq(world.engine.get_suggestions()[1].to_type, "We", "a one-word rewrite is offered")
+			helpers.assert_eq(world.engine.get_suggestions()[1].to_type, "We ", "a one-word rewrite is offered")
 		end)
 	end)
 
@@ -406,16 +408,16 @@ helpers.describe("live mode: the sentence translated as it is typed", function()
 	helpers.it("ignores the answer of a request a new keystroke superseded", function()
 		scenario({}, function(world)
 			helpers.assert_eq(world.handlers.llm_live_prompt_toggle("tap_3", "translate_en|1"), true)
-			world.type("on se")
+			world.type("on se ")
 			world.wait_for(1)
-			world.type(" voit")
+			world.type("voit ")
 			world.wait_for(2)
-			helpers.assert_eq(#world.posts, 2, "the new keystroke asks again")
-			helpers.assert_eq(user_turn(world.posts[2]), 'PREFIX: "on se voit"\nTAIL: "on se voit"')
+			helpers.assert_eq(#world.posts, 2, "the next word asks again")
+			helpers.assert_eq(user_turn(world.posts[2]), 'PREFIX: "on se voit "\nTAIL: "on se voit "')
 			world.respond(1, "REWRITE: We")
 			helpers.assert_eq(#world.engine.get_suggestions(), 0, "the stale answer is dropped")
 			world.respond(2, "REWRITE: We see")
-			helpers.assert_eq(world.engine.get_suggestions()[1].to_type, "We see", "the current one is offered")
+			helpers.assert_eq(world.engine.get_suggestions()[1].to_type, "We see ", "the current one is offered")
 		end)
 	end)
 
@@ -425,10 +427,10 @@ helpers.describe("live mode: the sentence translated as it is typed", function()
 			helpers.assert_true(world.tab())
 			world.scheduler.test.advance(10)
 			helpers.assert_eq(#world.posts, 1, "nothing is re-requested")
-			world.type(" ok")
+			world.type(" ok ")
 			world.wait_for(2)
-			helpers.assert_eq(#world.posts, 2, "the next keystroke asks again")
-			helpers.assert_eq(user_turn(world.posts[2]), 'PREFIX: " ok"\nTAIL: "ok"',
+			helpers.assert_eq(#world.posts, 2, "the next word asks again")
+			helpers.assert_eq(user_turn(world.posts[2]), 'PREFIX: " ok "\nTAIL: "ok "',
 				"about the text typed since, never the accepted sentence")
 		end)
 	end)
@@ -453,7 +455,7 @@ helpers.describe("live mode: turning it on and off", function()
 			helpers.assert_eq(world.engine.get_live(), nil, "off")
 			helpers.assert_eq(world.notices[2], require("core.i18n.engine.i18n").get("llm.live.off"))
 			helpers.assert_eq(world.live_changes, 2)
-			world.type("Bonjour Marc")
+			world.type("Bonjour Marc ")
 			world.scheduler.test.advance(live_json().debounce_ms / 1000 * 2)
 			helpers.assert_eq(#world.posts, 0, "the live debounce no longer applies")
 			world.scheduler.test.advance(require("ai.engine.settings.trigger_settings").get("debounce_ms") / 1000)
@@ -538,7 +540,7 @@ helpers.describe("live mode: turning it on and off", function()
 			world.paused = false
 			world.engine.on_pause_change(false)
 			helpers.assert_eq(world.engine.get_live(), nil, "still off after resuming")
-			world.type(" encore")
+			world.type(" encore ")
 			world.scheduler.test.advance(live_json().debounce_ms / 1000 * 2)
 			helpers.assert_eq(#world.posts, 1, "typing waits for the menu's debounce again")
 			assert_menu_untouched(world)
@@ -585,20 +587,31 @@ helpers.describe("live mode: hotstrings, Tab and explicit actions", function()
 			world.scheduler.test.advance(5)
 			helpers.assert_eq(#world.posts, 0, "no live tooltip over the hotstring preview")
 			world.preview = false
+			helpers.assert_eq(world.engine.on_hotstring_expired(world.buffer, { app_id = "editor" }), false,
+				"a preview that expires inside a word asks nothing")
+			world.scheduler.test.advance(5)
+			helpers.assert_eq(#world.posts, 0)
+			world.preview = true
+			world.type(" ")
+			world.scheduler.test.advance(5)
+			helpers.assert_eq(#world.posts, 0, "the completed word waits for the preview too")
+			world.preview = false
 			helpers.assert_true(world.engine.on_hotstring_expired(world.buffer, { app_id = "editor" }),
 				"the preview's expiry releases the request")
 			world.scheduler.test.advance(0)
 			helpers.assert_eq(#world.posts, 1)
-			helpers.assert_eq(user_turn(world.posts[1]), 'PREFIX: "on se voit dm"\nTAIL: "on se voit dm"')
+			helpers.assert_eq(user_turn(world.posts[1]), 'PREFIX: "on se voit dm "\nTAIL: "on se voit dm "')
 		end)
 	end)
 
 	helpers.it("an expansion dismisses the live tooltip and asks again about the expanded text", function()
 		scenario({}, function(world)
 			helpers.assert_eq(world.handlers.llm_live_prompt_toggle("tap_3", "translate_en|1"), true)
-			world.type("on se voit dm")
+			-- The live tooltip comes from the last completed word: a keystroke
+			-- inside the next one would dismiss it before any expansion.
+			world.type("on se voit ")
 			world.wait_for(1)
-			world.respond(1, "REWRITE: See you dm")
+			world.respond(1, "REWRITE: See you")
 			helpers.assert_eq(world.showing, true)
 			-- The daemon expands before it feeds the engine: the buffer it passes
 			-- already holds the replacement.
@@ -635,7 +648,7 @@ helpers.describe("live mode: hotstrings, Tab and explicit actions", function()
 			helpers.assert_eq(world.tab({ ctrl = true }), false, "and Ctrl+Tab")
 			helpers.assert_eq(#world.injected, 0)
 			helpers.assert_true(world.press(1), "the validation chord still accepts it")
-			helpers.assert_eq(world.injected[1].to_type, "See you tomorrow")
+			helpers.assert_eq(world.injected[1].to_type, "See you tomorrow ")
 		end)
 	end)
 
@@ -651,7 +664,7 @@ helpers.describe("live mode: hotstrings, Tab and explicit actions", function()
 			helpers.assert_eq(world.tab(), false, "its offer is not live mode's")
 			-- The explicit run is not held by the interval: its next variant is already out.
 			local before_typing = #world.posts
-			world.type(" ?")
+			world.type(" encore ")
 			world.wait_for(before_typing + 1)
 			helpers.assert_eq(#world.posts, before_typing + 1, "typing sends the live request")
 			helpers.assert_true(runs_prompt(world.posts[#world.posts], "translate_en"),

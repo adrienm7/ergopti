@@ -19,6 +19,7 @@ local Timings  = require("core.timing.engine.timings")
 local Geometry = require("gestures.engine.geometry")
 local ContactJoin = require("gestures.engine.contact_join")
 local Direction = require("gestures.engine.direction")
+local Manifest = require("menu.engine.manifest_reader")
 local FrameClock = require("gestures.engine.frame_clock")
 local AccessibilityPermission = require("adapters.accessibility_permission")
 local MouseControl = require("adapters.mouse_control")
@@ -56,7 +57,6 @@ local TAP_MAX_DELTA  = 8.0    -- Units below which a gesture is always treated a
 -- truth); the commit path reads SWIPE_MIN back from there so the direction
 -- classifier and the commit threshold check can never drift apart.
 local SWIPE_MIN      = Geometry.SWIPE_MIN
-local SCALE_DIV      = 3.5
 local LIVE_AXIS_MIN               = 1.0   -- Minimum signed distance to trigger non-scalable horizontal actions live
 local LIVE_REARM_SEC              = Timings.sec("gestures", "live_rearm_ms")          -- Minimum delay between consecutive live axis triggers
 local LIVE_REARM_REVERSE_FAST_SEC = Timings.sec("gestures", "live_rearm_reverse_ms")  -- Faster rearm when user reverses direction strongly
@@ -449,6 +449,17 @@ local function signedDistAxis(pos, axis, slot)
 	return alongAxis(pos.x - gs.startPos.x, pos.y - gs.startPos.y, axis, slot)
 end
 
+--- The step of an incremental slot: its configured sensitivity, or the slot's
+--- manifest default (25 mm horizontal and diagonal, 20 vertical) when the state
+--- carries none. A local 3.5 mm fallback used to stand in for every slot.
+--- @param slot string Resolved swipe slot.
+--- @return number step Millimetres of travel per action after the first.
+local function stepOf(slot)
+	local step = _state.sensitivities and _state.sensitivities[slot]
+	if step ~= nil then return step end
+	return Manifest.default_for("gestures.sensitivities." .. slot)
+end
+
 --- Resolves the slot a classified swipe runs. The explicit direction slot wins;
 --- a straight left or right swipe whose own slot is unbound runs the horizontal
 --- axis slot of its finger count, so one gesture never runs two actions. This is
@@ -620,7 +631,7 @@ local function triggerLiveAxisIfNeeded(slot, pos, now, axis)
 	if not multiFingerAllowed(gs.maxFingers, axis, slot) then return end
 
 	local mode = _state.modes[slot] or "x1"
-	local sensitivity = _state.sensitivities[slot] or SCALE_DIV
+	local sensitivity = stepOf(slot)
 
 	if mode == "incremental" then
 		-- Early reversal detection: if the user has fired in one direction and now
@@ -848,7 +859,7 @@ local function commitGesture(now)
 	if not multiFingerAllowed(mf, dir, slot) then return end
 
 	local mode = _state.modes[slot] or "x1"
-	local sensitivity = _state.sensitivities[slot] or SCALE_DIV
+	local sensitivity = stepOf(slot)
 	Logger.debug(LOG, "commitGesture: slot=%s action=%s mode=%s sensitivity=%.2f", slot, action, mode, sensitivity)
 
 	if mode == "incremental" then

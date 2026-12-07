@@ -1594,6 +1594,9 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		if (Spec == "") {
 				return false
 		}
+		; « Ne plus jamais corriger ce mot » offers the last bundled entry fired, and
+		; the per-application languages name the executable it fired in.
+		LanguageConflicts_NoteFired(Spec)
 		; Raw-callback specs (the natives migrated into the HSE: E-circumflex deadkey,
 		; "..." ellipsis) do all their own conditional, variable-length send/backspace;
 		; route them to _HSE_DispatchRawCallback so the engine never auto-strips a
@@ -1642,6 +1645,12 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 				HotPath_RecordLatency("HSE.Refused.preflight", 0, 5)
 				return false
 		}
+		; A template entry (template/expansion.ahk) is decided here like any entry
+		; (trigger, case, delay), then runs on its own timer turn: its sources may
+		; need a copy, the UIA worker or a file, which the key callback never waits
+		; for. It never chains, and its output is not this Spec's Replacement.
+		if Spec.HasOwnProp("EntryTemplate") && IsObject(Spec.EntryTemplate)
+				return HsTplDispatch(Spec, EndChar, ForceConsumeEndChar, EndCharOnScreen)
 		IsConform := Prepared.IsConform
 		Replacement := Prepared.Replacement
 		OnlyText := Prepared.OnlyText

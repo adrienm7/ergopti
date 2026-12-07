@@ -36,12 +36,24 @@ _UninstallClose(Owner, Cancel) {
 		PLC_CloseNativeHandle(Owner.Get(Key, 0))
 		Owner[Key] := 0
 	}
-	; A random filename is not ownership when create-only copying was refused.
-	if Cancel && Owner.Get("ScriptCopied", false) && FileExist(Owner.Get("Script", "")) {
-		try FileDelete(Owner["Script"])
-		catch as Err
-			LoggerWarn("Uninstall", "Temporary worker cleanup failed: {1}.", Err.Message)
-	}
+}
+
+/**
+ * The removal worker, run in place from the shipped vendor folder. It is never
+ * copied to %TEMP% first: a script staged in a temporary folder and run is the
+ * dropper pattern antivirus heuristics score (tools/ci/shipped-av-surface.json),
+ * and the worker removes only the executable, never the folder it runs from.
+ * Windows PowerShell parses the whole -File script before running it
+ * (tools/test/test-windows-uninstall.cjs proves it survives its folder).
+ * @param {String} VendorDir - The vendor folder of this run.
+ * @returns {String} The worker's path.
+ * @throws {Error} When the shipped worker is missing.
+ */
+UninstallWorkerScript(VendorDir) {
+	Script := VendorDir . "\ergopti_uninstall.ps1"
+	if !FSExists(Script)
+		throw Error("The removal worker is missing: " . Script)
+	return Script
 }
 
 ; A refused or superseded exit revokes the pending removal permanently.
@@ -93,7 +105,7 @@ ShowUninstallErgopti(*) {
 	State := UninstallState()
 	if State.Has("Owner")
 		return false
-	Owner := Map("Phase", "Confirming", "ScriptCopied", false)
+	Owner := Map("Phase", "Confirming")
 	State["Owner"] := Owner
 	try {
 		ExecutableDigest := CryptoSha256Bytes(FileRead(A_ScriptFullPath, "RAW"))
@@ -124,9 +136,7 @@ ShowUninstallErgopti(*) {
 			Nonce .= Format("{:02x}", NumGet(RandomBytes, A_Index - 1, "UChar"))
 		ReadyName := "Local\ErgoptiPlus.Uninstall.Ready." . Nonce
 		CommitName := "Local\ErgoptiPlus.Uninstall.Commit." . Nonce
-		Owner["Script"] := A_Temp . "\ergopti-uninstall-" . Nonce . ".ps1"
-		FileCopy(_VendorDir . "\ergopti_uninstall.ps1", Owner["Script"], false)
-		Owner["ScriptCopied"] := true
+		Owner["Script"] := UninstallWorkerScript(_VendorDir)
 		Owner["Ready"] := PLC_CreateNamedManualResetEvent(ReadyName)
 		Owner["Commit"] := PLC_CreateNamedManualResetEvent(CommitName)
 		Owner["Parent"] := PLC_OpenCurrentProcessHandle(0x100000)

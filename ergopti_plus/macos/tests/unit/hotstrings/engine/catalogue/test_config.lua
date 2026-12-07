@@ -60,11 +60,11 @@ helpers.describe("hotstrings_config: common section migration ownership", functi
 		local ok, detail = pcall(function()
 			local mod = fresh_module(path)
 			helpers.assert_eq(read(path), expected)
-			for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+			for _, section in ipairs(require("tests.lua.common_autocorrection_split_contract").sections(helpers.shared)) do
 				local actual = mod.get_user_override("autocorrection", section)
-				helpers.assert_eq(actual.delay, section == "names" and 0.2 or 0.875)
-				helpers.assert_eq(actual.color, section == "abbreviations" and "#abcdef" or "#123456")
-				helpers.assert_eq(actual.show_tooltip, section == "names")
+				helpers.assert_eq(actual.delay, section == "brands_consumer" and 0.2 or 0.875)
+				helpers.assert_eq(actual.color, section == "acronyms_tech" and "#abcdef" or "#123456")
+				helpers.assert_eq(actual.show_tooltip, section == "brands_consumer")
 				helpers.assert_eq(actual.priority, 23)
 				local resolved = mod.resolve("autocorrection", section)
 				helpers.assert_eq(resolved.delay, actual.delay)
@@ -82,10 +82,10 @@ helpers.describe("hotstrings_config: common section migration ownership", functi
 		local ok, detail = pcall(function()
 			require("core.text.engine.toml_codec.writer").publish_if_unchanged = function() return false, "independent refusal" end
 			local mod = fresh_module(path)
-			helpers.assert_eq(mod.set_override("autocorrection", "names", "delay", 0.4), false)
+			helpers.assert_eq(mod.set_override("autocorrection", "brands_consumer", "delay", 0.4), false)
 			local handle = assert(io.open(path, "rb")); local bytes = handle:read("*a"); assert(handle:close())
 			helpers.assert_eq(bytes, input)
-			helpers.assert_nil(mod.get_user_override("autocorrection", "names"), "unacknowledged candidates never become live")
+			helpers.assert_nil(mod.get_user_override("autocorrection", "brands_consumer"), "unacknowledged candidates never become live")
 		end)
 		require("core.text.engine.toml_codec.writer").publish_if_unchanged = original; os.remove(path)
 		if not ok then error(detail) end
@@ -109,7 +109,7 @@ helpers.describe("hotstrings_config: common section migration ownership", functi
 				Registry.add("foreign", "Preserved foreign", { is_word = true, is_case_sensitive = true, priority = 50 })
 				Registry.set_group_context(nil)
 				local before, sequence = { state.mappings[1] }, state.seq_counter
-				helpers.assert_true(require("core.fs.adapters.storage").set("hotstrings_section_autocorrection_names", true))
+				helpers.assert_true(require("core.fs.adapters.storage").set(require("hotstrings.engine.expander.section_keys").current("autocorrection", "brands_consumer"), true))
 				helpers.assert_eq(Registry.load_toml("autocorrection", helpers.shared("hotstrings/data/catalogue/autocorrection.toml")), false)
 				helpers.assert_eq(state.mappings, before, "the actual native transaction keeps every previous mapping")
 				helpers.assert_eq(state.seq_counter, sequence)
@@ -121,7 +121,7 @@ helpers.describe("hotstrings_config: common section migration ownership", functi
 				helpers.assert_eq(hotfiles, {}, "cold startup never advertises a refused common group")
 				helpers.assert_nil(hotfile_paths.autocorrection)
 				helpers.assert_eq(state.mappings, before, "cold refusal also leaves prior unrelated native rows intact")
-				helpers.assert_true(require("core.fs.adapters.storage").set(require("hotstrings.engine.expander.section_keys").current("french_autocorrection", "names"), true))
+				helpers.assert_true(require("core.fs.adapters.storage").set(require("hotstrings.engine.expander.section_keys").current("french_autocorrection", "proper_names"), true))
 				local french_path = helpers.shared("hotstrings/data/catalogue/french/autocorrection.toml")
 				local admitted = Boot.load(Registry, "french_autocorrection", french_path, nil, hotfiles, hotfile_paths)
 				helpers.assert_eq(admitted, { committed = true, complete = true, unavailable = {} })

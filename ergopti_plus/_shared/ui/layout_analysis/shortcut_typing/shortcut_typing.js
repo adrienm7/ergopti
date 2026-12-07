@@ -30,9 +30,9 @@
  *    hotstrings, never the whole catalogue by default.
  * 5. The engine's cascade and collision priority: an expansion's text may
  *    complete further hotstrings (up to cascade_max_arrows, one net edit),
- *    equal-length triggers are arbitrated by priority (individual > section >
- *    file > source tier), and a final entry that changes nothing blocks the
- *    ones below it, as matcher/init.lua does.
+ *    triggers are arbitrated by priority (individual > section > file >
+ *    source tier), then by length, and an entry that changes nothing (a mask)
+ *    blocks the ones below it, as matcher/init.lua does.
  * ==============================================================================
  */
 
@@ -327,8 +327,8 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			}
 		}
 		// The matcher's buckets: by the trigger's last code point (folded),
-		// longest first, then higher collision priority, then registration order
-		// (matcher/init.lua: length is primary, priority arbitrates a tie).
+		// higher collision priority first, then longest, then registration order
+		// (matcher/init.lua: priority is primary, length arbitrates a tie).
 		const byTail = new Map();
 		// The inverse's: by the output's first two code points (one for a
 		// one-character output), longest output first, then priority, then
@@ -345,7 +345,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		}
 		for (const list of byTail.values())
 			list.sort(
-				(a, b) => b.tcps.length - a.tcps.length || b.priority - a.priority || a.seq - b.seq
+				(a, b) => b.priority - a.priority || b.tcps.length - a.tcps.length || a.seq - b.seq
 			);
 		// The character that completes a trigger without staying in the text: the
 		// magic key when it is one, else the first the user's slots swallow.
@@ -434,10 +434,10 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 
 	/**
 	 * The first variant of a path ending the buffer at `end`, in the matcher's
-	 * order (longest, then priority). A variant whose output is the text it
-	 * would replace fires nothing; when it is a final one, nothing below it fires
-	 * either (best_match_at).
-	 * @returns {{v: object}|{noop: true, length: number}|null}
+	 * order (priority, then longest). A variant whose output is the text it
+	 * would replace is a mask: it wins with no edit and nothing below it fires
+	 * (best_match_at).
+	 * @returns {{v: object, noop: boolean}|null}
 	 */
 	function matchAt(registry, text, start, end, auto) {
 		if (end <= start) return null;
@@ -445,11 +445,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		if (!bucket) return null;
 		for (const v of bucket) {
 			if (v.auto !== auto || !tailMatches(v, text, start, end)) continue;
-			if (v.ocps.length === v.tcps.length && typedIs(v, text, end)) {
-				if (v.final) return { noop: true, length: v.tcps.length };
-				continue;
-			}
-			return { v };
+			return { v, noop: v.ocps.length === v.tcps.length && typedIs(v, text, end) };
 		}
 		return null;
 	}
@@ -457,20 +453,14 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	/**
 	 * Whether a final end-character entry holds an immediate candidate back: the
 	 * auto entry would fire on the last letter, before the end character that
-	 * the final entry of strictly higher priority is waiting for
+	 * the final entry of strictly higher priority, of any length, is waiting for
 	 * (matcher/init.lua final_end_outranks).
 	 */
 	function finalEndOutranks(registry, text, start, end, autoV) {
 		const bucket = registry.byTail.get(lowerChar(text[end - 1]));
 		if (!bucket) return false;
 		for (const v of bucket)
-			if (
-				!v.auto &&
-				v.final &&
-				v.tcps.length >= autoV.tcps.length &&
-				v.priority > autoV.priority &&
-				tailMatches(v, text, start, end)
-			)
+			if (!v.auto && v.final && v.priority > autoV.priority && tailMatches(v, text, start, end))
 				return true;
 		return false;
 	}
@@ -478,7 +468,8 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	/**
 	 * What the matcher fires after the last character of the buffer
 	 * (matcher/init.lua select_match): the immediate path, or an end character's
-	 * path, the strictly longer trigger winning.
+	 * path, the higher priority then the strictly longer trigger winning
+	 * (matcher/init.lua end_beats_auto).
 	 * @param {object} registry - From compile.
 	 * @param {string[]} text - The buffer, its last element the character just typed.
 	 * @param {number} start - Where the buffer starts.
@@ -489,13 +480,9 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	 */
 	function select(registry, text, start, isTerminator, claimed) {
 		const len = text.length;
-		const auto = matchAt(registry, text, start, len, true);
-		let autoV = auto && auto.v ? auto.v : null;
-		if (autoV && finalEndOutranks(registry, text, start, len, autoV)) autoV = null;
-		const autoLength = autoV ? autoV.tcps.length : auto && auto.noop ? auto.length : 0;
-		let endV = null;
-		let endLength = 0;
-		let endNoop = false;
+		let auto = matchAt(registry, text, start, len, true);
+		if (auto && finalEndOutranks(registry, text, start, len, auto.v)) auto = null;
+		let end = null;
 		let stripped = 0;
 		if (isTerminator && !claimed) {
 			const c = text[len - 1];
@@ -506,23 +493,30 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 				body -= 1;
 				stripped = 1;
 			}
-			const found = matchAt(registry, text, start, body, false);
-			if (found && found.noop) {
-				endNoop = true;
-				endLength = found.length;
-			} else if (found) {
-				endV = found.v;
-				endLength = found.v.tcps.length;
-			}
-			if (!endV) stripped = 0;
+			end = matchAt(registry, text, start, body, false);
+			if (!end) stripped = 0;
 		}
-		// A final entry that changes nothing is a winner with no edit.
-		if (auto && auto.noop && !(endV && endLength > autoLength)) return { noop: true };
-		if (endNoop && (!autoV || endLength > autoLength)) return null;
-		if (endV && (!autoV || endLength > autoLength))
-			return { v: endV, viaEnd: true, erase: endLength + stripped + 1 };
-		if (autoV) return { v: autoV, viaEnd: false, erase: autoLength };
+		// A mask (an entry that changes nothing) wins with no edit; only an
+		// immediate final one claims its text against the next end character.
+		if (end && (!auto || endBeatsAuto(end.v, auto.v))) {
+			if (end.noop) return null;
+			return { v: end.v, viaEnd: true, erase: end.v.tcps.length + stripped + 1 };
+		}
+		if (auto) {
+			if (auto.noop) return auto.v.final ? { noop: true } : null;
+			return { v: auto.v, viaEnd: false, erase: auto.v.tcps.length };
+		}
 		return null;
+	}
+
+	/**
+	 * Whether an end-character winner beats the immediate one: a strictly higher
+	 * priority, or an equal one and a strictly longer trigger (matcher/init.lua
+	 * end_beats_auto).
+	 */
+	function endBeatsAuto(endV, autoV) {
+		if (endV.priority !== autoV.priority) return endV.priority > autoV.priority;
+		return endV.tcps.length > autoV.tcps.length;
 	}
 
 	/** The identity of a rule for the cascade's same-spec guard (matcher spec_key). */

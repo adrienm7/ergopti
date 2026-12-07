@@ -312,6 +312,15 @@ hs.reload = function(...)
 		or TerminationCoordinator.is_initialized() ~= true then
 		return _native_hs_reload(...)
 	end
+	-- The language switch, the paths editor and every other direct caller reload
+	-- here: tell the user at once, as the menu's Reload row does, or the click
+	-- looks ignored for the seconds the new VM takes to start.
+	local notified, notify_err = pcall(function()
+		return require("core.ui.engine.notifications").notify(i18n.get("menu.reloading"), nil, "info")
+	end)
+	if not notified then
+		Logger.warn(LOG, "Reload notification failed: %s.", tostring(notify_err))
+	end
 	return TerminationCoordinator.request_reload("hammerspoon_reload", ...)
 end
 
@@ -2112,6 +2121,17 @@ local personal_files = {}
 -- Loading order determines group_order (asc = higher priority), so personal
 -- hotstrings must be registered FIRST to beat same-length common hotstrings.
 keymap.defer_sort()
+-- « Ne plus jamais corriger ce mot »: the loader skips a disabled entry while
+-- it reads the files below, so the saved list is published before the first
+-- group. The menu state publishes the same settings again once it starts.
+if keymap.set_language_settings({
+	typed_languages = boot_saved_prefs.typed_languages,
+	typed_languages_apps = boot_saved_prefs.typed_languages_apps,
+	disabled_entries = boot_saved_prefs.disabled_entries,
+	disabled_apps = boot_saved_prefs.hotstrings_disabled_apps,
+}) ~= true then
+	error("the typed-language settings did not commit before the hotstring groups load")
+end
 Boot.mark("TOML discovery + ordering")
 Boot.stage("Hotstring groups registered (personal + dynamic + common)")
 
@@ -2302,6 +2322,11 @@ local _sort_t0 = hs.timer.secondsSinceEpoch()
 keymap.flush_sort()
 Logger.info(LOG, string.format("Final mapping sort completed in %.1fms.",
 	(hs.timer.secondsSinceEpoch() - _sort_t0) * 1000))
+-- One line names the triggers the loaded sources resolve against each other.
+do
+	local collision_line = keymap.collision_report()
+	if collision_line then Logger.info(LOG, "%s", collision_line) end
+end
 Boot.mark("Final mapping sort + tail-index rebuild")
 Boot.stage("Keymap engine started")
 
@@ -2321,6 +2346,18 @@ keymap.start_layout_emulation()
 local keymap_started = keymap.start()
 if keymap_started ~= true then
 	error("keymap.start did not commit")
+end
+-- The dictionary layer's ports; its dictionaries load only once the boot is
+-- complete (mark_ready below), on a timer turn of their own.
+local DictionaryLayer = require("dictionary.engine.dictionary_layer")
+DictionaryLayer.init(DictionaryLayer.production_deps())
+if keymap.set_dictionary_settings({
+	autocorrect = boot_saved_prefs.dictionary_autocorrect,
+	completion = boot_saved_prefs.dictionary_completion,
+	languages = boot_saved_prefs.dictionary_languages,
+	disabled_apps = boot_saved_prefs.dictionary_disabled_apps,
+}) ~= true then
+	error("the dictionary settings did not commit before the keymap ran")
 end
 Boot.mark("Keymap engine started")
 Boot.stage("UI: karabiner.init")
@@ -2345,6 +2382,11 @@ boot_note("Remap guardian status reported by the launcher: %s.",
 -- for a new one whenever a slot or the chords' switch changes.
 if type(karabiner) ~= "table" or karabiner.set_script_chords_source(shortcuts.karabiner_script_chords) ~= true then
 	error("karabiner.set_script_chords_source did not commit")
+end
+-- The games of layout.game_keys_apps keep their keys native: every regeneration
+-- reads them from config.toml through game chat mode, started with the keymap.
+if karabiner.set_game_apps_source(require("hotstrings.engine.expander.game_chat_mode").listed_games) ~= true then
+	error("karabiner.set_game_apps_source did not commit")
 end
 -- The virtual keyboard type the deployed karabiner.json carries is the user's
 -- choice (config.toml [layout] virtual_keyboard, Automatic by default). It is
@@ -2534,6 +2576,7 @@ end)
 
 Boot.mark("Boot complete (post-init deferrals scheduled)")
 Boot.complete()
+require("dictionary.engine.dictionary_layer").mark_ready()
 -- A release swap that opened this build keeps it only once it reports ready.
 require("infra.updater_boot_ready").report("boot complete")
 -- The reload this boot follows, from its reload call to this boot's end.

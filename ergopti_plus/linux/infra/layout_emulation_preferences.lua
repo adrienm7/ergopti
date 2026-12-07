@@ -6,7 +6,9 @@
 --- Reads and writes the [layout] settings of the layout emulation in
 --- config.toml: which layout is emulated (emulated_layout, ergopti_variant,
 --- ergopti_base), its AltGr layer (ergopti_alt_gr) and its four row switches
---- (emulate_<row>), and « Touches de jeu » (game_keys, game_keys_apps). The
+--- (emulate_<row>), « Touches de jeu » (game_keys, game_keys_apps) and the
+--- chat keys of game mode (game_chat_default_keys, game_chat_keys,
+--- game_chat_resync_key). The
 --- emulation (modules/keymap/layout_emulation.lua) reads them through the
 --- shared resolvers; this module writes them for the menu.
 ---
@@ -26,6 +28,7 @@ local Logger = require("core.logger.engine.shim")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Settings = require("layouts.engine.emulation.settings")
 local GameKeys = require("layouts.engine.emulation.game_keys")
+local GameChat = require("layouts.engine.emulation.game_chat")
 local LOG = "infra.layout_emulation_preferences"
 
 --- Reads config.toml and its exact source.
@@ -108,6 +111,24 @@ end
 --- @return boolean committed
 function M.set_game_keys(app, choice)
 	local values = GameKeys.write_values(M.game_keys(), "linux", app, choice)
+	return values ~= nil and publish(values)
+end
+
+
+--- The chat settings of game mode in force.
+--- @param config table|nil A parsed config.toml already read; read now when nil.
+--- @return table settings layouts/engine/emulation/game_chat.lua's resolve result.
+function M.game_chat(config)
+	return GameChat.resolve(config or (M.snapshot()), Manifest.default_for,
+		function(segments, detail) ConfigOutdated.report(segments, detail, Logger) end)
+end
+
+--- Sets a game's own chat keys.
+--- @param app string The game's WM class or app_id.
+--- @param codes table|nil W3C codes; nil to use the default chat keys again.
+--- @return boolean committed
+function M.set_game_chat_keys(app, codes)
+	local values = GameChat.write_values(M.game_chat(), "linux", app, codes)
 	return values ~= nil and publish(values)
 end
 

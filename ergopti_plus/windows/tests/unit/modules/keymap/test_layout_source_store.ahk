@@ -308,6 +308,26 @@ _LSS_StudioCorpus() {
 }
 Test("Studio layout store: reads only a generated corpus file for the Studio page (studio-corpus-tables)", _LSS_StudioCorpus)
 
+; The generic Windows layout installer is the shipped file itself, handed to
+; the page as base64 (kbd-setup-stub-file): the real file of the checkout, its
+; size the one its metadata script records, and a missing file refused.
+_LSS_StudioSetupStub() {
+	global _SharedDir
+	Settings := StudioStore_SharedSettings()
+	Read := StudioStore_SetupStub(Settings, _SharedDir)
+	AssertTrue(Read["ok"], Read.Get("detail", ""))
+	Meta := FileRead(_SharedDir . "\ui\layout_editor\_generated\kbd_setup_stub.js", "UTF-8")
+	AssertTrue(RegExMatch(Meta, "size: (\d+)", &Size) > 0, "kbd_setup_stub.js records a size")
+	AssertEqual(Ceil(Integer(Size[1]) / 3) * 4, StrLen(Read["data"]), "the bytes of the recorded file")
+	AssertEqual("TVq", SubStr(Read["data"], 1, 3), "an executable (MZ), read from its own file")
+	Missing := StudioStore_SetupStub(Settings, "C:\nonexistent-ergopti-shared")
+	AssertFalse(Missing["ok"])
+	AssertEqual(Settings["failures"]["setup_stub"], Missing["code"])
+	Huge := StudioStore_SetupStub(Settings, _SharedDir, Map("size", (Path) => Settings["max_setup_stub_bytes"] + 1))
+	AssertEqual(Settings["failures"]["setup_stub"], Huge["code"], "a file over its bound is refused")
+}
+Test("Studio layout store: hands the page the shipped Windows installer file (kbd-setup-stub-file)", _LSS_StudioSetupStub)
+
 _LSS_StudioProfile() {
 	Settings := StudioStore_SharedSettings()
 	Files := Map()

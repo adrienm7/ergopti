@@ -1,11 +1,12 @@
 {
-	"_comment": "How many backend calls one prediction request takes, replayed through _shared/ai/engine/request_plan/batching.lua by the macOS and Linux runners and through LLM_RequestPlanBatching by the Windows runner. A batch profile asks once for every variant when more than one is requested; every other case asks once per variant. This is the rule of ai/engine/settings/profile_selector.lua (a batch prompt is a batch only above one prediction). per_call is the number of variants one call returns, which also scales that call's token budget. expect_error is a substring of the message the plan must raise. sequential_mode is llm.generation.sequential_mode (PPT-03): concurrent says whether the calls of one request may overlap, false when it is on, for a single call and for a batch.",
+	"_comment": "How many backend calls one prediction request takes, replayed through _shared/ai/engine/request_plan/batching.lua by the macOS and Linux runners and through LLM_RequestPlanBatching by the Windows runner. A batch profile asks once for every variant when more than one is requested; every other case asks once per variant. This is the rule of ai/engine/settings/profile_selector.lua (a batch prompt is a batch only above one prediction). per_call is the number of variants one call returns, which also scales that call's token budget. expect_error is a substring of the message the plan must raise. sequential_mode is llm.generation.sequential_mode (PPT-03): concurrent says whether the calls of one request may overlap, false when it is on, for a single call and for a batch. overlaps is whether the backend serves calls concurrently (batching.backend_overlaps, from inference.json candidates.concurrent_backends): concurrent needs it too, and then the driver sends every candidate's request at once.",
 	"vectors": [
 		{
 			"id": "a-batch-profile-asks-once-for-every-variant",
 			"batch_profile": true,
 			"requested": 3,
 			"sequential_mode": false,
+			"overlaps": true,
 			"expect": {
 				"mode": "batch",
 				"calls": 1,
@@ -18,6 +19,7 @@
 			"batch_profile": true,
 			"requested": 3,
 			"sequential_mode": true,
+			"overlaps": true,
 			"expect": {
 				"mode": "batch",
 				"calls": 1,
@@ -30,6 +32,7 @@
 			"batch_profile": true,
 			"requested": 1,
 			"sequential_mode": false,
+			"overlaps": true,
 			"expect": {
 				"mode": "sequential",
 				"calls": 1,
@@ -42,6 +45,7 @@
 			"batch_profile": false,
 			"requested": 3,
 			"sequential_mode": false,
+			"overlaps": true,
 			"expect": {
 				"mode": "sequential",
 				"calls": 3,
@@ -54,6 +58,20 @@
 			"batch_profile": false,
 			"requested": 3,
 			"sequential_mode": true,
+			"overlaps": true,
+			"expect": {
+				"mode": "sequential",
+				"calls": 3,
+				"per_call": 1,
+				"concurrent": false
+			}
+		},
+		{
+			"id": "a-backend-that-serves-one-request-at-a-time-keeps-them-apart",
+			"batch_profile": false,
+			"requested": 3,
+			"sequential_mode": false,
+			"overlaps": false,
 			"expect": {
 				"mode": "sequential",
 				"calls": 3,
@@ -66,6 +84,7 @@
 			"batch_profile": false,
 			"requested": 1,
 			"sequential_mode": false,
+			"overlaps": true,
 			"expect": {
 				"mode": "sequential",
 				"calls": 1,
@@ -78,6 +97,7 @@
 			"batch_profile": true,
 			"requested": 2,
 			"sequential_mode": false,
+			"overlaps": true,
 			"expect": {
 				"mode": "batch",
 				"calls": 1,
@@ -90,6 +110,7 @@
 			"batch_profile": "yes",
 			"requested": 1,
 			"sequential_mode": false,
+			"overlaps": true,
 			"expect_error": "batch_profile"
 		},
 		{
@@ -97,6 +118,7 @@
 			"batch_profile": false,
 			"requested": 0,
 			"sequential_mode": false,
+			"overlaps": true,
 			"expect_error": "requested"
 		},
 		{
@@ -104,6 +126,7 @@
 			"batch_profile": false,
 			"requested": 1.5,
 			"sequential_mode": false,
+			"overlaps": true,
 			"expect_error": "requested"
 		},
 		{
@@ -111,7 +134,30 @@
 			"batch_profile": false,
 			"requested": 2,
 			"sequential_mode": "no",
+			"overlaps": true,
 			"expect_error": "sequential_mode"
+		},
+		{
+			"id": "a-non-boolean-overlaps-is-refused",
+			"batch_profile": false,
+			"requested": 2,
+			"sequential_mode": false,
+			"overlaps": "yes",
+			"expect_error": "overlaps"
+		}
+	],
+	"backend_overlaps": [
+		{
+			"backend": "ollama",
+			"expect": true
+		},
+		{
+			"backend": "mlx",
+			"expect": false
+		},
+		{
+			"backend": "remote",
+			"expect": false
 		}
 	]
 }

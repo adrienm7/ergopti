@@ -73,6 +73,29 @@ _KCT_With(Taps, Holds, Body, GateOn := true) {
 	}
 }
 
+; The live state a key-combination scope publishes, saved and put back by the
+; cases that click a scope row.
+_KCT_SaveLiveState() {
+	global KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys, CategoryEnabled
+	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
+	global _KeyCombinationChordsEnabled, GestureActionParameters
+	return { taps: KeyCombinationTaps, holds: KeyCombinationHolds, index: _KeyCombinationFirstKeys,
+		categories: CategoryEnabled, chords: KeyCombinationChords, config: KeyCombinationChordConfig,
+		policy: _KeyCombinationChordPolicy, firsts: _KeyCombinationChordFirsts, enabled: _KeyCombinationChordsEnabled,
+		parameters: IsSet(GestureActionParameters) ? GestureActionParameters : unset }
+}
+
+_KCT_RestoreLiveState(Saved) {
+	global KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys, CategoryEnabled
+	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
+	global _KeyCombinationChordsEnabled, GestureActionParameters
+	KeyCombinationTaps := Saved.taps, KeyCombinationHolds := Saved.holds, _KeyCombinationFirstKeys := Saved.index
+	CategoryEnabled := Saved.categories, KeyCombinationChords := Saved.chords
+	KeyCombinationChordConfig := Saved.config, _KeyCombinationChordPolicy := Saved.policy
+	_KeyCombinationChordFirsts := Saved.firsts, _KeyCombinationChordsEnabled := Saved.enabled
+	GestureActionParameters := Saved.HasOwnProp("parameters") ? Saved.parameters : unset
+}
+
 ; The kinds of the recorded stub effects, joined by "|".
 _KCT_Kinds(Effects) {
 	Joined := ""
@@ -541,13 +564,18 @@ Test("key combinations: the first key's own tap is cancelled, once (key-combinat
 ; ====================================
 
 _KCT_SlotsAreWrittenToTheConfiguration() {
-	global ConfigurationFile
+	global ConfigurationFile, KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys
+	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
 	SavedConfigurationFile := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	SavedSlots := [KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys,
+		KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts]
 	Fixture := _ScopeOwnerFixture()
 	; The real picker writes the selected configuration, not a generic data file.
 	ConfigurationFile := Fixture.path
+	; Each slot is applied live: the "reload" seam is the tray rebuild now.
 	Reloads := []
-	ReloadFn := () => (Reloads.Push("reload"), true)
+	ReloadFn := () => (Reloads.Push("rebuild"), 1)
+	DriverReloadsBefore := _MLA_ReloadCount()
 	Section() {
 		Parsed := TOML_ParseFreshFile(Fixture.path)
 		return Parsed.Has("shortcuts.key_combination_holds") ? Parsed["shortcuts.key_combination_holds"] : Map()
@@ -555,13 +583,16 @@ _KCT_SlotsAreWrittenToTheConfiguration() {
 	try {
 		AssertTrue(SetKeyCombinationHold("left_alt_then_caps_lock", "ctrl+shift", Fixture.path, ReloadFn))
 		AssertEqual("ctrl+shift", Section().Get("left_alt_then_caps_lock", ""), "the hold slot is written")
-		AssertEqual(1, Reloads.Length, "the driver reloads so the pair hotkeys read it")
+		AssertEqual(1, Reloads.Length, "the tray is rebuilt once")
+		AssertEqual("ctrl+shift", KeyCombinationHoldOf("left_alt_then_caps_lock"), "the pair hotkeys read the hold at once")
+		AssertTrue(_KeyCombinationFirstKeys.Has("caps_lock"), "the second key is taken by the pair at once")
 		AssertTrue(SetKeyCombinationHold("left_alt_then_caps_lock", "none", Fixture.path, ReloadFn))
 		AssertFalse(Section().Has("left_alt_then_caps_lock"), "an empty hold slot leaves no key")
+		AssertEqual("none", KeyCombinationHoldOf("left_alt_then_caps_lock"), "the emptied hold is live")
 		AssertThrows(() => SetKeyCombinationHold("left_alt_then_caps_lock", "hyper", Fixture.path, ReloadFn),
 			"a hold the picker does not offer is refused")
 		; The hold slot's shared picker (2026-10-22): its pick is written while
-		; the picker is open, and the reload waits for the picker to close.
+		; the picker is open, and the tray rebuild waits for the picker to close.
 		Opened := []
 		Capture(Title, Current, OnConfirm, ShowNative, BindingId, Slot) {
 			Opened.Push({ OnConfirm: OnConfirm, Slot: Slot })
@@ -572,9 +603,10 @@ _KCT_SlotsAreWrittenToTheConfiguration() {
 		AssertFalse(Section().Has("left_alt_then_caps_lock"), "and writes nothing")
 		AssertEqual(1, Opened[1].OnConfirm.Call("nav"), "the navigation layer is a holdable pick")
 		AssertEqual("nav", Section().Get("left_alt_then_caps_lock", ""), "the picked hold is written")
-		AssertEqual(2, Reloads.Length, "the pick itself does not reload")
+		AssertEqual(2, Reloads.Length, "the pick itself does not rebuild the tray")
+		AssertEqual("nav", KeyCombinationHoldOf("left_alt_then_caps_lock"), "the picked hold is live at once")
 		Opened[1].Slot["after_close"].Call("nav")
-		AssertEqual(3, Reloads.Length, "the driver reloads once the picker has closed")
+		AssertEqual(3, Reloads.Length, "the tray is rebuilt once the picker has closed")
 		AssertEqual(1, Opened[1].OnConfirm.Call("none"), "the none row empties the slot")
 		AssertFalse(Section().Has("left_alt_then_caps_lock"))
 		AssertThrows(() => SetKeyCombinationHold("left_alt_then_left_alt", "ctrl", Fixture.path, ReloadFn),
@@ -587,16 +619,22 @@ _KCT_SlotsAreWrittenToTheConfiguration() {
 		AssertFalse(Taps.Has("space_then_enter"), "the clear row empties the tap slot")
 		AssertEqual("caps_lock", Taps.Get("left_alt_then_caps_lock", ""), "and leaves the other pairs")
 		AssertFalse(Section().Has("space_then_enter"), "the clear row empties the hold slot")
+		AssertEqual("none", KeyCombinationHoldOf("space_then_enter"), "the cleared pair is live at once")
 		AssertTrue(ClearKeyCombination("left_alt_then_caps_lock", Fixture.path, ReloadFn))
 		Parsed := TOML_ParseFreshFile(Fixture.path)
 		Taps := Parsed.Has("shortcuts.key_combination_taps") ? Parsed["shortcuts.key_combination_taps"] : Map()
 		AssertFalse(Taps.Has("left_alt_then_caps_lock"), "a declared pair goes back to its empty default")
+		AssertEqual("none", KeyCombinationTapOf("left_alt_then_caps_lock"), "and its tap is gone at once")
+		AssertEqual(DriverReloadsBefore, _MLA_ReloadCount(), "no pair slot change reloads the driver")
 	} finally {
+		KeyCombinationTaps := SavedSlots[1], KeyCombinationHolds := SavedSlots[2], _KeyCombinationFirstKeys := SavedSlots[3]
+		KeyCombinationChords := SavedSlots[4], KeyCombinationChordConfig := SavedSlots[5]
+		_KeyCombinationChordPolicy := SavedSlots[6], _KeyCombinationChordFirsts := SavedSlots[7]
 		ConfigurationFile := IsSet(SavedConfigurationFile) ? SavedConfigurationFile : unset
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
-Test("key combinations: the slots are written to config.toml and reload the driver (key-combinations-2026-10-01)",
+Test("key combinations: the slots are written to config.toml and applied live (key-combinations-2026-10-01)",
 	_KCT_SlotsAreWrittenToTheConfiguration)
 
 _KCT_ScopeRemovesUndeclaredSlots() {
@@ -838,15 +876,16 @@ _KCT_GroupScope(Mode) {
 		. '[shortcuts.keyboard]`nmeta_b = "copy"`n[category_enabled]`nkey_combinations = false`nshortcuts = false`n'
 		. '[action_parameters]`ncombination__left_alt_then_caps_lock__open_url = "https://pair.test"`n'
 		. 'combination__future_pair__open_url = "keep"`nkeyboard__meta_b__open_url = "keep"`n'
+	global GestureActionParameters, ConfigurationFile
 	Fixture := _ScopeOwnerFixture(Source)
 	Source := Fixture.source
 	Assert(FSWriteDurable(Fixture.path, Source))
-	Bundle := 0, Refusal := 0
-	Launch(_Success, Borrowed, Refused) {
-		Bundle := Borrowed, Refusal := Refused
-		return true
-	}
-	Fixture.options["reload"] := Launch
+	Fixture.options["rebuild"] := () => 1
+	SavedLive := _KCT_SaveLiveState()
+	SavedConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	ConfigurationFile := Fixture.path
+	GestureActionParameters := Map("combination__left_alt_then_caps_lock__open_url", "https://pair.test")
+	ReloadsBefore := _MLA_ReloadCount()
 	Rendered := Menu()
 	try {
 		Commands := _SC_KeyCombinationCommands(Fixture.options)
@@ -855,8 +894,15 @@ _KCT_GroupScope(Mode) {
 			"the shared combination submenu declares its own bulk command")
 		ItemId := DllCall("GetMenuItemID", "ptr", Rendered.Handle, "int", 0, "uint")
 		Receipt := (_MenuDispatchCallbacks[ItemId])()
-		AssertEqual("pending", Receipt["status"])
+		AssertEqual("committed", Receipt["status"], "the scope commits at once")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the scope applies live, without a reload")
 		AssertEqual(Source, FSReadUtf8Exact(Receipt["backup"]), "backup contains the exact previous bytes")
+		for PairId, Action in Map("alt_gr_then_left_alt", "ctrl_backspace", "alt_gr_then_caps_lock", "ctrl_delete",
+				"left_alt_then_caps_lock", "caps_word")
+			AssertEqual(Mode == "recommended" ? Action : "none", KeyCombinationTapOf(PairId), PairId . " is live at once")
+		AssertEqual("none", KeyCombinationHoldOf("space_then_enter"), "the custom hold is gone at once")
+		AssertFalse(GestureActionParameters.Has("combination__left_alt_then_caps_lock__open_url"),
+			"the pair's parameter leaves the live parameters")
 		Parsed := TOML_ParseFreshFile(Fixture.path)
 		Taps := Parsed.Get("shortcuts.key_combination_taps", Map())
 		Holds := Parsed.Get("shortcuts.key_combination_holds", Map())
@@ -876,17 +922,25 @@ _KCT_GroupScope(Mode) {
 		AssertEqual(false, Parsed["category_enabled"]["shortcuts"])
 		AssertEqual(Mode == "recommended", Parsed["category_enabled"].Get("key_combinations",
 			ManifestDefaultFor("category_enabled.key_combinations")), "clear preserves the disabled switch")
-		Refusal.Call("native close refused")
-		AssertEqual("refused", Receipt["status"])
-		AssertEqual(Source, FSReadUtf8Exact(Fixture.path), "late refusal restores the complete owner image")
+		AssertEqual(Mode == "recommended", KeyCombinationsAreOn(), "the group switch is live as written")
+		; A refused commit (the lease held elsewhere) writes, backs up and publishes nothing.
+		Fixture.options["stamp"] := "scope-test-refused"
+		Before := FSReadUtf8Exact(Fixture.path), Tables := KeyCombinationTaps
+		Owner := _ConfigWriteLeaseTryAcquire(Fixture.path, "key-combination-scope-refusal")
+		try Refused := KeyCombinationsApplyScope(Mode == "clear" ? "recommended" : "clear", Fixture.options)
+		finally _ConfigWriteLeaseRelease(Owner)
+		AssertEqual("refused", Refused["status"])
+		AssertEqual(Before, FSReadUtf8Exact(Fixture.path), "a refused scope leaves the file exact")
+		AssertFalse(FileExist(Refused["backup"]), "a refused scope makes no backup")
+		AssertTrue(KeyCombinationTaps == Tables, "a refused scope publishes nothing")
 	} finally {
 		Rendered.Delete()
-		if Bundle is Object
-			_ConfigWriteTerminalRelease(Bundle)
+		_KCT_RestoreLiveState(SavedLive)
+		ConfigurationFile := IsSet(SavedConfig) ? SavedConfig : unset
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
-Test("key combinations: restore the three shared recommendations and recover refusal", _KCT_GroupScope.Bind("recommended"))
+Test("key combinations: restore the three shared recommendations live and refuse cleanly", _KCT_GroupScope.Bind("recommended"))
 Test("key combinations: clear only owned pairs and preserve the group switch", _KCT_GroupScope.Bind("clear"))
 
 ; A standard-family AltGr suffix must reach the same admitted pair

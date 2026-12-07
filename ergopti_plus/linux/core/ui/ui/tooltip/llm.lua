@@ -110,7 +110,10 @@ function M.build_rows(candidates, active_index, meta)
 			prefix_color = active and chrome.colors.cursor or nil,
 			segments = segments,
 			selected = active,
-			label = LlmLine.shortcut_label(entry.index, meta.validation_modifiers, chrome.shortcut_spec),
+			-- A local suggestion accepted by its own key (a dictionary completion
+			-- takes Tab) names that key instead of a digit chord.
+			label = type(entry.candidate.shortcut_label) == "string" and entry.candidate.shortcut_label
+				or LlmLine.shortcut_label(entry.index, meta.validation_modifiers, chrome.shortcut_spec),
 			label_color = chrome.colors.label,
 		}
 	end
@@ -492,6 +495,15 @@ end
 --- @return boolean
 function M.is_showing()
 	return _presenting == nil and companion_ready() and #_candidates > 0
+end
+
+--- Whether these exact candidates are the ones presented: an owner that shows
+--- its own offer (the dictionary completion) recognises it after another
+--- owner may have replaced or hidden it.
+--- @param candidates table The table given to show().
+--- @return boolean
+function M.shows(candidates)
+	return M.is_showing() and rawequal(_candidates, candidates)
 end
 
 --- @return boolean

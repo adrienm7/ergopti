@@ -29,6 +29,11 @@ local READER = "platform.input.evdev_reader"
 -- Device units per millimetre of the fake pad.
 local UNITS = 10
 
+-- The fine step these mechanics cases count in, set on every slot the pump
+-- makes incremental: the shipped steps (20 to 25 mm, the direction matrix's
+-- subject) would leave a single action to count.
+local FINE_STEP = 3.5
+
 --- The evdev events of a three-finger touch following a path of offsets.
 --- @param path table Offsets in millimetres from the landing point, one frame
 ---   each: an x offset, or { x, y } for a path that moves vertically too.
@@ -102,7 +107,10 @@ local function pump(bindings, modes, events, units)
 		manager = helpers.load_module(MANAGER)
 		manager.init({ enabled = false, persist = false })
 		for slot, action in pairs(bindings) do helpers.assert_true(manager.set_action(slot, action)) end
-		for slot, mode in pairs(modes) do helpers.assert_true(manager.set_mode(slot, mode)) end
+		for slot, mode in pairs(modes) do
+			helpers.assert_true(manager.set_mode(slot, mode))
+			if mode == "incremental" then helpers.assert_true(manager.set_sensitivity(slot, FINE_STEP)) end
+		end
 		reader.open("/dev/input/event-fake", reader.TOUCHPAD)
 		manager._test_begin_reading(Decoder.new(), units, units)
 		helpers.assert_true(manager.enable())
@@ -120,13 +128,14 @@ local function count(pressed, combo)
 end
 
 helpers.describe("linux incremental swipes (linux-incremental-gestures)", function()
-	helpers.it("incremental: a 40 mm swipe at a 3.5 mm step fires eleven actions while moving", function()
+	helpers.it("incremental: a 40 mm swipe at a 3.5 mm step fires twelve actions while moving", function()
 		local pressed, M = pump({ swipe_3_left = "tab_prev" }, { swipe_3_left = "incremental" },
 			touch_events(path(-40)), UNITS)
-		helpers.assert_eq(M.get_sensitivity("swipe_3_left"), 3.5, "the shared manifest's step")
-		-- The shared rule: the first action after min(4, 3.5) mm, one more per 3.5 mm.
-		helpers.assert_eq(count(pressed, M.emit_combo_for("tab_prev")), 11)
-		helpers.assert_eq(#pressed, 11, "the completed swipe fires nothing more once it stepped")
+		helpers.assert_eq(M.get_sensitivity("swipe_3_left"), FINE_STEP, "the step the harness set")
+		-- The shared rule: the first action at the swipe minimum (1.5 mm), one
+		-- more per 3.5 mm: 1.5, 5 ... 40.
+		helpers.assert_eq(count(pressed, M.emit_combo_for("tab_prev")), 12)
+		helpers.assert_eq(#pressed, 12, "the completed swipe fires nothing more once it stepped")
 	end)
 
 	helpers.it("incremental: x1 keeps one action for the same swipe", function()
@@ -138,12 +147,13 @@ helpers.describe("linux incremental swipes (linux-incremental-gestures)", functi
 	helpers.it("incremental: coming back from the last fire starts the opposite direction", function()
 		local pressed, M = pump({ swipe_3_left = "tab_prev", swipe_3_right = "tab_next" },
 			{ swipe_3_left = "incremental", swipe_3_right = "incremental" }, touch_events(path(-20, 0)), UNITS)
-		helpers.assert_eq(count(pressed, M.emit_combo_for("tab_prev")), 5, "20 mm left: five steps")
-		-- The last left fire was at -17.5 mm; coming back half a first step
-		-- (1.75 mm) from there rebases at -15.5, and the 15.5 mm back to the
-		-- landing point earn four steps right. Measured from -20 instead, the
-		-- drift before lift-off would count as a reversal.
-		helpers.assert_eq(count(pressed, M.emit_combo_for("tab_next")), 4, "15.5 mm right after the reversal: four steps")
+		helpers.assert_eq(count(pressed, M.emit_combo_for("tab_prev")), 6, "20 mm left: six steps")
+		-- The last left fire was at -19 mm; coming back half a step (1.75 mm)
+		-- from there rebases at -17 (the first half-millimetre frame past it),
+		-- and the 17 mm back to the landing point earn five steps right (1.5, 5
+		-- ... 15.5). Measured from -20 instead, the drift before lift-off would
+		-- count as a reversal.
+		helpers.assert_eq(count(pressed, M.emit_combo_for("tab_next")), 5, "17 mm right after the reversal: five steps")
 	end)
 
 	-- A diagonal is counted along its own axis. Signed by dx + dy, the
@@ -248,6 +258,8 @@ helpers.describe("linux incremental swipes (linux-incremental-gestures)", functi
 		local ok, failure = pcall(function()
 			local M = helpers.load_module(MANAGER)
 			M.init({ persist = true, config_path = tmp })
+			-- Both modes differ from the shipped incremental, so only a value read
+			-- back from the file can answer them.
 			helpers.assert_eq(M.get_mode("swipe_3_left"), "x1", "the saved mode")
 			helpers.assert_eq(M.get_mode("swipe_3_up"), M.DEFAULT_MODES.swipe_3_up, "an invalid mode is left out")
 			helpers.assert_eq(M.get_sensitivity("swipe_3_up"), 12, "the saved step")
@@ -271,7 +283,9 @@ helpers.describe("linux incremental swipes (linux-incremental-gestures)", functi
 		local ok, failure = pcall(function()
 			local M = helpers.load_module(MANAGER)
 			M.init({ persist = true, config_path = tmp })
-			-- Windows' loader admits a case variant and keeps the manifest spelling.
+			-- Windows' loader admits a case variant and keeps the manifest spelling;
+			-- neither value is its slot's shipped mode, so a refused variant
+			-- cannot pass.
 			helpers.assert_eq(M.get_mode("swipe_3_left"), "x1")
 			helpers.assert_eq(M.get_mode("swipe_3_up"), "incremental")
 		end)

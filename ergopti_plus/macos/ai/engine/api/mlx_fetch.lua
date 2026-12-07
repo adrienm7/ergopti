@@ -149,12 +149,13 @@ end
 --- @param on_partial function|nil Optional token-by-token streaming callback.
 function M.fetch_parallel(full_text, tail_text, model_name, temperature,
                           max_predict, num_predictions, profile,
-                          on_success, on_fail, request_id_provider, streaming, on_partial)
+                          on_success, on_fail, request_id_provider, streaming, on_partial,
+                          candidate_temperature)
 	-- MLX can produce unstable outputs under parallel fan-out with some models
 	-- Force sequential dispatch for reliability while keeping the same public API
 	return M.fetch_sequential(full_text, tail_text, model_name, temperature,
 		max_predict, num_predictions, profile,
-		on_success, on_fail, request_id_provider, streaming, on_partial)
+		on_success, on_fail, request_id_provider, streaming, on_partial, candidate_temperature)
 end
 
 --- Dispatches multiple sequential API requests to avoid parallel connection dropping.
@@ -172,7 +173,11 @@ end
 --- @param on_partial function|nil Optional token-by-token streaming callback.
 function M.fetch_sequential(full_text, tail_text, model_name, temperature,
                              max_predict, num_predictions, profile,
-                             on_success, on_fail, request_id_provider, streaming, on_partial)
+                             on_success, on_fail, request_id_provider, streaming, on_partial,
+                             candidate_temperature)
+	if type(candidate_temperature) ~= "function" then
+		error("fetch_sequential needs the candidate temperature ladder", 2)
+	end
 	if not require_ctx("fetch_sequential") then
 		if type(on_fail) == "function" then ApiCommon.protected_call(on_fail, "on_fail") end
 		return
@@ -181,7 +186,6 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 	local system_prompt = Profiles.resolve_system_prompt(profile, 1)
 	local t0            = TimerScheduler.now()
 	local results       = {}
-	local base_temp     = tonumber(temperature) or ApiCommon.DEFAULT_TEMPERATURE
 	local requested_predictions = math.max(1, math.floor(tonumber(num_predictions) or 1))
 	local max_attempts = requested_predictions
 	if RETRY_FAILED_PREDICTION_ENABLED == true then
@@ -216,7 +220,7 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 
 		local variant_index  = attempt_index
 		attempt_index        = attempt_index + 1
-		local variant_temp   = ApiCommon.get_diversity_temperature(base_temp, variant_index, 0.30)
+		local variant_temp   = candidate_temperature(variant_index)
 		local primary_tokens = tonumber(max_predict)
 		-- Each variant streams its tokens via on_partial so the tooltip shows each
 		-- prediction building in its own slot; ../prediction/engine.lua keeps the cursor

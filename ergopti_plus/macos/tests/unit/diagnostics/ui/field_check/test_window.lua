@@ -29,7 +29,8 @@ local function with_window(body)
 		package.loaded["diagnostics.engine.field_check.checks"] = nil
 		package.loaded["diagnostics.ui.field_check"] = nil
 		local Window = require("diagnostics.ui.field_check")
-		local world = { notes = {}, alerts = {}, copies = {}, click = nil, delayed = {} }
+		local world = { notes = {}, alerts = {}, copies = {}, click = nil, delayed = {}, now = 1000, banners = {},
+			closed = 0, ticks = {}, cancelled = 0 }
 		local services = {
 			ports = function()
 				return {
@@ -40,6 +41,7 @@ local function with_window(body)
 					keystats_facts = function() return { credit_source = "legacy", capture_loaded = false, ledger_drained = 0 } end,
 					health_counts = function() return { lease = {} } end,
 					count_keys = function(_, callback) world.finish_keys = callback end,
+					now_ms = function() return world.now end,
 				}
 			end,
 			notify = function(title, body_text, kind) world.notes[#world.notes + 1] = { title, body_text, kind } end,
@@ -49,6 +51,18 @@ local function with_window(body)
 			end,
 			copy = function(text) world.copies[#world.copies + 1] = text; return true end,
 			after = function(_, fn) fn() end,
+			every = function(seconds, fn)
+				world.ticks[#world.ticks + 1] = { seconds = seconds, fn = fn }
+				return world.ticks[#world.ticks]
+			end,
+			cancel = function(handle)
+				if handle == world.ticks[#world.ticks] then world.cancelled = world.cancelled + 1 end
+				return true
+			end,
+			progress = {
+				show = function(text) world.banners[#world.banners + 1] = text; return true end,
+				close = function() world.closed = world.closed + 1 end,
+			},
 		}
 		body(Window, services, world)
 	end)
@@ -137,6 +151,37 @@ helpers.describe("field check window", function()
 			helpers.assert_eq(#world.alerts, 1)
 			helpers.assert_true(Window.run("field_check_lease", services))
 		end)
+	end)
+
+	helpers.it("counts the key watch down in a banner and closes it with the report (test-progress-left)", function()
+		with_window(function(Window, services, world)
+			local Checks = require("diagnostics.engine.field_check.checks")
+			local total = Checks.KEY_ACCOUNTING_SECONDS
+			helpers.assert_true(Window.run("field_check_key_accounting", services))
+			helpers.assert_eq(#world.banners, 1, "the banner opens with the run")
+			helpers.assert_eq(world.banners[1], "[test_progress.left]")
+			helpers.assert_eq(#world.ticks, 1, "one refresh timer")
+			helpers.assert_eq(world.ticks[1].seconds,
+				require("core.timing.engine.timings").sec("ui", "test_progress_refresh_ms"))
+			world.now = world.now + 4500
+			world.ticks[1].fn()
+			helpers.assert_eq(#world.banners, 2, "each refresh redraws the line")
+			helpers.assert_eq(world.closed, 0, "the banner stays while the keys are counted")
+			world.finish_keys({ tap_running = true, presses = 3 })
+			helpers.assert_eq(world.closed, 1, "the report closes the banner")
+			helpers.assert_eq(world.cancelled, 1, "and stops its refresh")
+			helpers.assert_eq(#world.alerts, 1)
+			helpers.assert_true(total > 0)
+		end)
+	end)
+
+	helpers.it("words the countdown from the plan the prompt announced (test-progress-left)", function()
+		local Progress = require("diagnostics.engine.test_progress")
+		local Checks = require("diagnostics.engine.field_check.checks")
+		local plan = { Checks.KEY_ACCOUNTING_SECONDS * 1000 }
+		local text = Progress.text(function() return "{1}" end, plan, 0, 4500)
+		helpers.assert_eq(text, string.format("%d", math.ceil(Checks.KEY_ACCOUNTING_SECONDS - 4.5)))
+		helpers.assert_eq(Progress.seconds_left(plan, 0, 0), Checks.KEY_ACCOUNTING_SECONDS)
 	end)
 
 	helpers.it("rejects an unknown row", function()

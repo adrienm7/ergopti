@@ -237,7 +237,9 @@
 		"dynamic_hotstrings": "DynamicHotstrings",
 		"french_distancesreduction": "FrenchDistancesReduction",
 		"french_autocorrection": "FrenchAutocorrection",
-		"french_magickey": "FrenchMagicKey"
+		"french_magickey": "FrenchMagicKey",
+		"english_autocorrection": "EnglishAutocorrection",
+		"english_magickey": "EnglishMagicKey"
 	},
 	"top_level": [
 		{
@@ -1404,12 +1406,7 @@
 		},
 		{
 			"type": "section_header",
-			"i18n": "menu.debug.header_diagnostics"
-		},
-		{
-			"type": "command",
-			"id": "healthcheck",
-			"i18n": "menu.debug.healthcheck"
+			"i18n": "menu.debug.header_feedback"
 		},
 		{
 			"type": "command",
@@ -1472,6 +1469,15 @@
 		{
 			"type": "---",
 			"id": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.debug.header_diagnostics"
+		},
+		{
+			"type": "command",
+			"id": "healthcheck",
+			"i18n": "menu.debug.healthcheck"
 		},
 		{
 			"type": "command",
@@ -1598,6 +1604,23 @@
 				"hs"
 			],
 			"reason_key": "platform_reason.debug_surface_is_each_drivers_own"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.debug.header_tests_ai"
+		},
+		{
+			"type": "command",
+			"id": "ai_runtime_benchmark",
+			"i18n": "menu.debug.ai_runtime_benchmark",
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "grey",
+			"reason_key": "platform_reason.ai_benchmark_runs_on_macos"
 		}
 	],
 	"shortcuts_menu": [
@@ -2202,44 +2225,6 @@
 		{
 			"type": "list",
 			"id": "hotstring_category_sections"
-		}
-	],
-	"hotstring_order_parent": [
-		{
-			"type": "group",
-			"id": "hotstring_order_children",
-			"i18n": "menu.hotstrings.section_order"
-		}
-	],
-	"hotstring_order_moves": [
-		{
-			"type": "command",
-			"id": "hotstring_order_up",
-			"i18n": "menu.hotstrings.move_up",
-			"disabled_when": [
-				"hotstring_order_up_ready"
-			]
-		},
-		{
-			"type": "command",
-			"id": "hotstring_order_down",
-			"i18n": "menu.hotstrings.move_down",
-			"disabled_when": [
-				"hotstring_order_down_ready"
-			]
-		}
-	],
-	"hotstring_order_footer": [
-		{
-			"type": "---"
-		},
-		{
-			"type": "command",
-			"id": "hotstring_order_reset",
-			"i18n": "hs_config.btn_reset_default",
-			"disabled_when": [
-				"hotstring_order_ready"
-			]
 		}
 	],
 	"key_combination_pair_menu": [
@@ -2941,6 +2926,23 @@
 			"i18n": "menu.hotstrings.params"
 		},
 		{
+			"type": "list",
+			"id": "hotstring_typed_languages"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_disabled_entries"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_disabled_apps"
+		},
+		{
+			"type": "group",
+			"id": "hotstrings_dictionary",
+			"i18n": "menu.hotstrings.dictionary"
+		},
+		{
 			"type": "---"
 		},
 		{
@@ -3019,6 +3021,25 @@
 				"linux"
 			],
 			"reason_key": "platform_reason.only_linux_rereads_its_catalogue"
+		}
+	],
+	"hotstrings_dictionary_group": [
+		{
+			"type": "feature",
+			"path": "hotstrings.dictionary.autocorrect",
+			"i18n": "menu.hotstrings.dictionary.autocorrect"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.dictionary.completion",
+			"i18n": "menu.hotstrings.dictionary.completion"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_dictionary_languages"
 		}
 	],
 	"personal_hotstring_commands": [
@@ -4294,6 +4315,37 @@
 			"type": "command",
 			"id": "layout_emulation_others",
 			"i18n": "menu.layout.emulation_others"
+		}
+	],
+	"game_chat_no_qwerty_frame": [
+		{
+			"type": "label",
+			"id": "game_chat_no_qwerty",
+			"i18n": "platform_reason.game_chat_no_qwerty_layout",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"game_chat_app_keys_controls": [
+		{
+			"type": "---",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "game_chat_app_keys",
+			"i18n": "menu.layout.game_chat_app_keys",
+			"caption_getter": "game_chat_app_keys_caption",
+			"caption_format": "numbered",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
 		}
 	],
 	"layout_user_install_commands": [

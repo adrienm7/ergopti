@@ -263,6 +263,26 @@ local function physical(e, key_code)
 	return nil
 end
 
+--- The KeyboardEvent.code of a physical key event, for game chat mode
+--- (hotstrings/engine/expander/game_chat_mode.lua), which names its keys by code.
+--- @param e table|userdata The event.
+--- @param key_code integer Its key code.
+--- @return string|nil code nil before M.init or for a key the registry does not name.
+function M.code_of(e, key_code)
+	if _deps == nil then return nil end
+	return physical(e, key_code)
+end
+
+--- The macOS key code of a KeyboardEvent.code (its ANSI one), for game chat
+--- mode's resync chord.
+--- @param code string
+--- @return integer|nil key_code nil before M.init or for a code without one.
+function M.keycode_of(code)
+	if _deps == nil then return nil end
+	local key = _deps.registry().keys[code]
+	return type(key) == "table" and type(key.hs) == "number" and key.hs or nil
+end
+
 --- The key code a press's character goes out on under « letters », nil to keep
 --- the physical one. Only a configuration that chose the letters somewhere
 --- reads the front application, so the default costs no lookup per key.
@@ -576,6 +596,16 @@ function M.us_keycode(char, keycodes)
 	return nil
 end
 
+--- Reads config.toml as the emulation and game chat mode read it: an absent
+--- file is an empty configuration, an unreadable one fails.
+--- @return table config
+function M.read_config()
+	local content, status, detail = require("core.text.engine.toml_codec.writer").read_classified(
+		require("settings.engine.paths").get("ConfigTomlPath"), require("core.fs.adapters.file_system"))
+	if status ~= "ok" and status ~= "absent" then error("config.toml is unreadable: " .. tostring(detail)) end
+	return require("core.text.engine.toml_codec").decode(content or "")
+end
+
 --- Initializes the module with the driver's collaborators and loads the layout.
 --- @param ports table { is_paused, typed_text }
 --- @return boolean ok M.reload's answer.
@@ -583,12 +613,7 @@ function M.start(ports)
 	local Registry = require("modules.keymap.layout_registry")
 	local Geometry = require("platform.input.keyboard_geometry")
 	M.init({
-		read_config = function()
-			local content, status, detail = require("core.text.engine.toml_codec.writer").read_classified(
-				require("settings.engine.paths").get("ConfigTomlPath"), require("core.fs.adapters.file_system"))
-			if status ~= "ok" and status ~= "absent" then error("config.toml is unreadable: " .. tostring(detail)) end
-			return require("core.text.engine.toml_codec").decode(content or "")
-		end,
+		read_config = M.read_config,
 		default_for = require("menu.engine.manifest_reader").default_for,
 		report_outdated = function(segments, detail) require("settings.engine.migration.outdated").report(segments, detail, Logger) end,
 		source = function(id)

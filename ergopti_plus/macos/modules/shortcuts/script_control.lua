@@ -1697,6 +1697,8 @@ end
 -- =============================
 
 M.ACTIONS = GestActions.SG_NAMES
+-- The physical key a script chord is held with (M.chord_holder).
+M.CHORD_HOLDER = { RIGHT_OPTION = "right_option", RIGHT_COMMAND = "right_command" }
 M.PAUSE_OWNER_IDS = {
 	"mlx_dependency_bootstrap",
 	"ollama_dependency_bootstrap",
@@ -2126,6 +2128,30 @@ end
 function M.hint_slot(action)
 	local actions, chords_on = chord_state()
 	return ScriptChords.hint_slot(ChordCatalogue.get(), actions, chords_on, action)
+end
+
+--- The physical key a chord is pressed with now, for the menus that name it.
+--- While Ergopti's Karabiner rules are in force, the right Command key is the
+--- right Option key (this driver's AltGr) and, paused, the real Option key
+--- runs the chord: the menus name the right Option key. Without them, only the
+--- physical right Command fallback of handle_key runs a chord.
+--- @return string holder M.CHORD_HOLDER.RIGHT_OPTION or M.CHORD_HOLDER.RIGHT_COMMAND.
+function M.chord_holder()
+	return M.holder_for(_karabiner)
+end
+
+--- The chord key a remap facade's live state gives (M.chord_holder).
+--- @param karabiner table|nil The remap facade script control was started with.
+--- @return string holder M.CHORD_HOLDER.RIGHT_OPTION or M.CHORD_HOLDER.RIGHT_COMMAND.
+function M.holder_for(karabiner)
+	local reader = type(karabiner) == "table" and karabiner.rules_in_force or nil
+	if type(reader) ~= "function" then return M.CHORD_HOLDER.RIGHT_COMMAND end
+	local ok, in_force = pcall(reader)
+	if not ok then
+		Logger.error(LOG, "The Karabiner rule state could not be read: %s.", tostring(in_force))
+		return M.CHORD_HOLDER.RIGHT_COMMAND
+	end
+	return in_force == true and M.CHORD_HOLDER.RIGHT_OPTION or M.CHORD_HOLDER.RIGHT_COMMAND
 end
 
 --- The chord slots in menu order, as catalogue rows (id, hs, karabiner...).

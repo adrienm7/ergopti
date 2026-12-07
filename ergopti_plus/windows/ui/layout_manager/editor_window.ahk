@@ -57,7 +57,7 @@ global LAYOUT_EDITOR_WINDOW_ACTIONS := Map("ready", true, "close", true,
 	"nav_save", true, "keystats_ngrams", true, "open_link", true,
 	"studio_layouts", true, "studio_layout_save", true, "studio_layout_remove", true, "studio_corpus", true,
 	"studio_profile_load", true, "studio_profile_save", true, "studio_workspace_load", true,
-	"studio_workspace_save", true, "lua_export", true)
+	"studio_workspace_save", true, "lua_export", true, "kbd_setup_stub", true)
 
 
 
@@ -107,7 +107,8 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 			"nav_apply", LayMgrJsonBool_Of(true), "emulate", LayMgrJsonBool_Of(true),
 			"source_export", LayMgrJsonBool_Of(true), "keystats", LayMgrJsonBool_Of(true),
 			"studio_store", LayMgrJsonBool_Of(true), "studio_workspace", LayMgrJsonBool_Of(true),
-			"lua_export", LayMgrJsonBool_Of(LayoutEditorWindow_LuaExportHost(Deps["vendor_dir"]) is Map)))
+			"lua_export", LayMgrJsonBool_Of(LayoutEditorWindow_LuaExportHost(Deps["vendor_dir"]) is Map),
+			"setup_stub", LayMgrJsonBool_Of(true)))
 		return LayoutManager_HandleEditorAction("source_open", Map("action", "source_open"), Deps)
 	}
 	if (Action == "close") {
@@ -129,6 +130,10 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 	; when that executable matches its identity; until then the page keeps fengari.
 	if (Action == "lua_export")
 		return LayoutEditorWindow_LuaExport(Payload, Deps)
+	; The Windows package's generic installer is a file of the app, read here
+	; and handed to the page, never bytes inside one of its scripts.
+	if (Action == "kbd_setup_stub")
+		return LayoutEditorWindow_SetupStub(Payload, Deps)
 	; The Studio's analysis panels open their « i » links in the system browser:
 	; an https URL only.
 	if (Action == "open_link") {
@@ -285,6 +290,28 @@ LayoutEditorWindow_StudioCorpus(Payload, Deps) {
 	; WebView2 runs the tables before the push that follows.
 	Deps["run_script"].Call(Result["text"])
 	return Deps["push"].Call("studioCorpus", Map("request", Request, "ok", LayMgrJsonBool_Of(true)))
+}
+
+/**
+ * Answers the editor's request for the generic Windows layout installer
+ * (StudioStore_SetupStub, source_store.ahk) with kbdSetupStub {request, ok,
+ * data} or {request, ok false, code, detail}.
+ * @param {Map} Payload - { request }.
+ * @param {Map} Deps - "push", "shared_dir" and optionally "studio_ports".
+ * @returns {Boolean} Whether the message was accepted.
+ */
+LayoutEditorWindow_SetupStub(Payload, Deps) {
+	Request := Payload.Get("request", 0)
+	if !(Request is Integer) || Request < 1 {
+		LoggerWarn("LayoutEditorWindow", "Refused a Windows installer request without its request number.")
+		return false
+	}
+	Result := StudioStore_SetupStub(StudioStore_SharedSettings(), Deps["shared_dir"], Deps.Get("studio_ports", 0))
+	if !Result["ok"]
+		return Deps["push"].Call("kbdSetupStub", Map("request", Request, "ok", LayMgrJsonBool_Of(false),
+			"code", Result["code"], "detail", Result["detail"]))
+	return Deps["push"].Call("kbdSetupStub", Map("request", Request, "ok", LayMgrJsonBool_Of(true),
+		"data", Result["data"]))
 }
 
 /**

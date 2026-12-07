@@ -52,6 +52,19 @@ local NativePath = require("core.fs.engine.native_path")
 local OutputTokens = require("hotstrings.engine.output_tokens")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local TemplateEntry = require("hotstrings.engine.template.entry")
+local LanguageConflicts = require("hotstrings.engine.language_conflicts")
+
+--- An entry's `conflicts` tag with its unknown codes logged and dropped (the CI
+--- gate refuses them in the bundled catalogue, so one here is a hand edit).
+--- @return table|nil
+local function checked_conflicts(conflicts, group, section)
+	local known, unknown = LanguageConflicts.check_tag(conflicts)
+	if #unknown > 0 then
+		Logger.error("hotstrings.loader", "A hotstring of '%s/%s' names unknown conflict languages: %s.",
+			tostring(group), tostring(section), table.concat(unknown, ", "))
+	end
+	return known
+end
 
 local LOG = "hotstrings.engine.loader"
 
@@ -390,6 +403,11 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 								erase_trigger     = action_fields and action_fields.erase_trigger or nil,
 								-- The compiled output template of a `template = true` entry.
 								template          = admitted.template,
+								-- The languages in which a word fires it, checked against the
+								-- shipped ones (matcher.language_blocked reads it), and the
+								-- trigger as written, which a disabled entry's key names.
+								conflicts         = checked_conflicts(entry.conflicts, group, sec_name),
+								source_trigger    = entry.trigger,
 							}
 						end
 					end

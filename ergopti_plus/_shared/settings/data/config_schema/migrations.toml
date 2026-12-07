@@ -111,7 +111,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 24
+current_version = 26
 unstamped_version = 2
 oldest_version = 20
 
@@ -206,4 +206,62 @@ ops = [
 	{ op = "map_value", section = "shortcuts.keyboard", key = "meta_quote", map = [{ from = "microsoft_bold", to = "none" }] },
 	{ op = "map_value", section = "shortcuts.keyboard", key = "primary_shift_v", map = [{ from = "microsoft_bold", to = "none" }] },
 	{ op = "map_value", section = "shortcuts.keyboard", key = "meta_space", map = [{ from = "microsoft_bold", to = "none" }] },
+]
+
+[steps.v24_to_v25]
+from = 24
+to = 25
+drivers = ["ahk", "hs", "linux"]
+reason = "An incremental swipe stepped every 3.5 mm (25 for the three-finger vertical swipes), so a normal swipe ran two or three actions; the maintainer asked on 2026-12-03 for one action per normal swipe and more only on a long sweep, so the shipped steps become each direction family's: 25 mm horizontal and diagonal, 20 mm vertical."
+# Every config.toml is a copy of the generated template, which wrote the
+# shipped step of every slot explicitly, so changing the manifest defaults
+# alone reached no existing install. Only a value equal to the old shipped one
+# moves; a step the user chose stays, and so does every mode.
+ops = [
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_2_left", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_2_right", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_2_up", map = [{ from = 3.5, to = 20 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_2_down", map = [{ from = 3.5, to = 20 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_2_left_down", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_2_left_up", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_2_right_down", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_2_right_up", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_left", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_right", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_up", map = [{ from = 3.5, to = 20 }, { from = 25, to = 20 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_down", map = [{ from = 3.5, to = 20 }, { from = 25, to = 20 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_left_down", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_left_up", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_right_down", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_right_up", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_left", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_right", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_up", map = [{ from = 3.5, to = 20 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_down", map = [{ from = 3.5, to = 20 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_left_down", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_left_up", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_right_down", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_right_up", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_left", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_right", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_up", map = [{ from = 3.5, to = 20 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_down", map = [{ from = 3.5, to = 20 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_left_down", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_left_up", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_right_down", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_right_up", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_horiz", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_horiz", map = [{ from = 3.5, to = 25 }] },
+	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_horiz", map = [{ from = 3.5, to = 25 }] },
+]
+
+[steps.v25_to_v26]
+from = 25
+to = 26
+drivers = ["ahk", "hs", "linux"]
+reason = "The tray's per-category hotstring section order (move up, move down, restore default) was removed by the maintainer on 2026-12-06: sections show in the order of their catalogue file, so the saved orders leave config.toml."
+# Every driver wrote [hotstrings.order_overrides].<category> from its tray
+# menu; no reader remains. Section priority is a different setting and stays.
+ops = [
+	{ op = "delete", section = "hotstrings.order_overrides" },
 ]

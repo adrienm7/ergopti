@@ -30,7 +30,23 @@ function M.modifiers_for(signal)
 	return result
 end
 
---- Decodes exactly one known modifier tag, ignoring Caps Lock.
+-- The flags a tag is read against. Caps Lock is a lock, not a key the tag
+-- presses, and macOS sets the Fn flag (kCGEventFlagMaskSecondaryFn) on every
+-- function-key event, the F20 sentinel included: read against Fn, every tag
+-- failed on a real Mac, so a one-shot Shift tap armed nothing and was taken
+-- for a navigation-layer entry. No tag uses either flag.
+local TAG_FLAGS = { "ctrl", "alt", "cmd", "shift" }
+do
+	local readable = {}
+	for _, flag in ipairs(TAG_FLAGS) do readable[flag] = true end
+	for signal, tags in pairs(TAGS) do
+		for _, tag in ipairs(tags) do
+			assert(readable[tag.flag], "control signal " .. signal .. " uses a flag its decode ignores")
+		end
+	end
+end
+
+--- Decodes exactly one known modifier tag, ignoring Caps Lock and Fn.
 --- @param flags table|nil Quartz modifier flags.
 --- @return string|nil signal
 function M.decode(flags)
@@ -41,7 +57,7 @@ function M.decode(flags)
 			if flags[tag.flag] ~= true then matches = false end
 			expected[tag.flag] = true
 		end
-		for _, flag in ipairs({ "ctrl", "alt", "cmd", "shift", "fn" }) do
+		for _, flag in ipairs(TAG_FLAGS) do
 			if flags[flag] == true and not expected[flag] then matches = false end
 		end
 		if matches then return signal end

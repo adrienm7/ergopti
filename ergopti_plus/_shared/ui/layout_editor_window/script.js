@@ -24,7 +24,9 @@
 // The downloads the site offers (Linux XKB, Windows KLC and DLL images, macOS
 // bundle) are built here, offline, with the export data the app ships
 // (layout_editor/_generated/export_assets.js); source_export hands their bytes
-// to the host, which writes them to the user's Downloads folder.
+// to the host, which writes them to the user's Downloads folder. The Windows
+// package's generic installer is a file of the app the host reads on request
+// (kbd_setup_stub), never bytes inside a script of this page.
 // ===========================================================================
 
 // ========================================
@@ -55,7 +57,8 @@ const LAYOUT_EDITOR_WINDOW_ACTIONS = Object.freeze([
 	'studio_profile_save',
 	'studio_workspace_load',
 	'studio_workspace_save',
-	'lua_export'
+	'lua_export',
+	'kbd_setup_stub'
 ]);
 
 // Locale strings: the catalogue macOS and Linux seed as window._i18n_strings,
@@ -156,6 +159,8 @@ let _hostEmulates = false;
 let _hostLuaExport = false;
 // Whether the host writes the editor's downloads to the Downloads folder (source_export), from initData.
 let _hostExports = false;
+// Whether the host reads the generic Windows layout installer for the Windows package (kbd_setup_stub), from initData.
+let _hostSetupStub = false;
 // Whether the host keeps the editor's tabs in the user's data folder (studio_workspace_*), from initData.
 let _hostWorkspace = false;
 
@@ -178,6 +183,7 @@ window.initData = function (data) {
 	_hostEmulates = data.emulate === true;
 	_hostExports = data.source_export === true;
 	_hostLuaExport = data.lua_export === true;
+	_hostSetupStub = data.setup_stub === true;
 	_hostWorkspace = data.studio_workspace === true;
 	// « My typing » is the app's default corpus (maintainer, 2026-11-14): the
 	// window reads the local store once when it opens, as the button does; the
@@ -419,6 +425,25 @@ function hostLuaStep(step, input) {
 	);
 }
 
+/**
+ * The generic Windows layout installer the Windows package carries, read by
+ * the host from its own file of the app (kbd_setup_stub, answered by
+ * kbdSetupStub): the macOS and Linux windows load their document inline and
+ * cannot fetch it, and no script of the page carries its bytes. The package
+ * checks it against the recorded size and SHA-256 (LayoutSourceIO.checkSetupStub).
+ * @returns {Promise<Uint8Array>}
+ */
+function hostSetupStub() {
+	return studioRequest('kbd_setup_stub').then(function (result) {
+		if (typeof result.data !== 'string')
+			throw { code: 'kbd_setup_stub_unavailable', path: 'kbd_setup_stub' };
+		const binary = atob(result.data);
+		const bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+		return bytes;
+	});
+}
+
 /** Opens a file in the host's native panel; settles on sourcePicked. */
 function hostPick() {
 	return new Promise(function (resolve, reject) {
@@ -494,6 +519,7 @@ window.sourceData = function (data) {
 		applyNav: _hostAppliesNav ? hostApplyNav : null,
 		saveBinary: _hostExports ? hostSaveBinary : null,
 		exportAssets: _hostExports ? hostExportAssets : null,
+		setupStub: _hostExports && _hostSetupStub ? hostSetupStub : null,
 		workspace: _hostWorkspace ? hostWorkspace : null,
 		startNav: _pendingNavShow,
 		platform: _state && _state.platform,
@@ -708,6 +734,8 @@ window.studioLayoutResult = settleStudio;
 window.studioCorpus = settleStudio;
 /** Called by the host with one export step's result: { request, ok, output | code, detail }. */
 window.luaExportResult = settleStudio;
+/** Called by the host with the generic Windows layout installer: { request, ok, data: base64 | code, detail }. */
+window.kbdSetupStub = settleStudio;
 /** Called by the host with the editor's tabs: { request, ok, workspace: json text | absent }. */
 window.studioWorkspace = settleStudio;
 /** Called by the host once the editor's tabs are saved: { request, ok, code, detail }. */

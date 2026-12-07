@@ -79,7 +79,7 @@ _FMS_FullSnapshotParent(Path, Literal, Scenario := "complete") {
 		; two rows on one path, so the producer settles them (_ConfigLastRowWins).
 		AssertEqual(1, Repeated, "the actual whole-state producer settles an overruled row to one")
 		if Scenario == "late-neutral"
-			Rows.Push({ Section: "hotstrings.autocorrection.names", Key: "enabled", Delete: 1 })
+			Rows.Push({ Section: "hotstrings.autocorrection.brands_consumer", Key: "enabled", Delete: 1 })
 		if Scenario == "source" || Scenario == "absent"
 			Assert(FSWriteDurable(Path, Foreign), "the external successor must reach the real filesystem")
 		return Rows
@@ -90,10 +90,10 @@ _FMS_FullSnapshotParent(Path, Literal, Scenario := "complete") {
 		ApplyBootConfigToml(Target, Path)
 		AssertEqual(0, _ConfigBootRejectedOverrides)
 		Assert(_ConfigBootOutdatedEntries.Has("hotstrings`nautocorrection"), "the actual loader owns the obsolete parent classification")
-		AssertFalse(Target["hotstrings"]["autocorrection"]["names"]["enabled"])
+		AssertFalse(Target["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"])
 		Target["layout"]["ergopti_variant"] := "ergopti_plus"
 		if Scenario == "nonneutral" || Scenario == "late-neutral"
-			Target["hotstrings"]["autocorrection"]["names"]["enabled"] := true
+			Target["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"] := true
 		_I18nLocale := "fr", LOGGER_MIN_LEVEL := "INFO"
 		ScriptInformation := Map("MagicKey", "★", "MagicKeyDefault", "★")
 		ScriptShortcutAssignments := Map(), KeyboardShortcutAssignments := Map()
@@ -112,7 +112,7 @@ _FMS_FullSnapshotParent(Path, Literal, Scenario := "complete") {
 		State["initialized"] := false
 		if Scenario == "repair" {
 			Repair := StrReplace(Original, 'autocorrection = ' . Literal . ' # retained until explicit cleanup`n',
-				'[hotstrings.autocorrection.names]`nenabled = true`n')
+				'[hotstrings.autocorrection.brands_consumer]`nenabled = true`n')
 			Assert(FSWriteDurable(Path, Repair))
 			Expected := StrReplace(Repair, 'ergopti_variant = "ergopti"`n', 'ergopti_variant = "ergopti_plus"`n')
 			Expected := StrReplace(Expected, "enabled = true`n", "")
@@ -217,7 +217,7 @@ _FMS_FullSnapshotParent(Path, Literal, Scenario := "complete") {
 			Doc := TOML_ParseDocument(FSReadUtf8Exact(Path))
 			AssertEqual("ergopti_plus", Doc["layout"]["ergopti_variant"])
 			if Scenario == "repair"
-				Assert(Doc["hotstrings"]["autocorrection"]["names"] is Map && Doc["hotstrings"]["autocorrection"]["names"].Count == 0)
+				Assert(Doc["hotstrings"]["autocorrection"]["brands_consumer"] is Map && Doc["hotstrings"]["autocorrection"]["brands_consumer"].Count == 0)
 			else
 				Assert(TOML_SameValue(TOML_ParseDocument(Original)["hotstrings"], Doc["hotstrings"]), "the obsolete raw model is retained without normalization")
 			Assert(TOML_SameValue(TOML_ParseDocument(Original)["private"], Doc["private"]), "quoted future fields, dates, maximum integers and table-array generations remain unchanged")
@@ -238,7 +238,7 @@ _FMS_FullSnapshotParent(Path, Literal, Scenario := "complete") {
 				ApplyConfigToml(Reloaded, Restart, &Rejected, , &Outdated)
 				AssertEqual(0, Rejected)
 				AssertEqual("ergopti_plus", Reloaded["layout"]["ergopti_variant"])
-				AssertFalse(Reloaded["hotstrings"]["autocorrection"]["names"]["enabled"])
+				AssertFalse(Reloaded["hotstrings"]["autocorrection"]["brands_consumer"]["enabled"])
 				if Scenario != "repair"
 					Assert(Outdated.Has("hotstrings`nautocorrection"))
 				AssertEqual(Expected, FSReadUtf8Exact(Restart))
@@ -320,7 +320,7 @@ _FMS_FullSnapshotScopeAndIndividualStayStrict() {
 	Source := '[hotstrings]`nautocorrection = false # retained`n'
 	AssertEqual(0, ConfigFullSnapshotCaptureObsoleteSource("").Length, "genuine absence retains the existing unstamped admission contract")
 	AssertEqual(1, ConfigFullSnapshotCaptureObsoleteSource(Source).Length, "unstamped source is classified without inventing a migration")
-	Delete := { Section: "hotstrings.autocorrection.names", Key: "enabled", Delete: 1 }
+	Delete := { Section: "hotstrings.autocorrection.brands_consumer", Key: "enabled", Delete: 1 }
 	Repeated := [Delete, Delete.Clone()]
 	AssertThrows(ConfigScopePreserveObsoleteSource.Bind(Source, Repeated), "ordinary scope batches still refuse duplicate effects")
 	AssertEqual(0, ConfigFullSnapshotPreserveObsoleteSource(ConfigFullSnapshotCaptureObsoleteSource(Source), Repeated).Length, "every repeated neutral descendant retains the same obsolete parent")

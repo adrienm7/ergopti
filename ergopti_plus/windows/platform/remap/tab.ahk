@@ -41,8 +41,18 @@
 ; variant that owns the key when no tap-hold does (8.5,
 ; llm-tab-accepts-visible-prediction). The canonical policy only accepts while
 ; Tab is physically down, so the offer happens on the press.
+; A dictionary completion (dictionary/engine/layer.ahk) is accepted the same way
+; when no AI prediction is shown: the completion only appears without one.
 ; @returns {Boolean} True when the press accepted the prediction and is consumed.
 _TabAcceptVisiblePrediction() {
+	if LLM_Tooltip_GetText() == "" && DictionaryLayer_CompletionVisible() {
+		if !DictionaryLayer_CompletionTryAccept()
+			return false
+		_TapHoldClaimPress("tab")
+		try KS_WaitReleased("SC00F", STUCK_MODIFIER_RELEASE_TIMEOUT_SEC)
+		finally _TapHoldEndPressClaim("tab")
+		return true
+	}
 	; Cheap gate first: the policy probes focus, which every ordinary Tab press
 	; must not pay for. A prediction on screen that offers no acceptable text is
 	; traced, since the press then goes to the key's other owner.
@@ -233,8 +243,11 @@ SC00F:: {
 ; variant, so this one is declared after 8.1 to 8.4: a configured tap-hold keeps
 ; the press and offers it to acceptance itself. A refused acceptance keeps the
 ; key's native Tab, like a tap-hold with no tap action
-; (llm-tab-accepts-visible-prediction).
-#HotIf LLM_Tooltip_GetText() != "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
+; (llm-tab-accepts-visible-prediction). A dictionary completion on screen
+; (dictionary/engine/layer.ahk) owns the press through this same variant, so
+; the key keeps one no-tap-hold acceptance owner: _TabAcceptVisiblePrediction
+; picks the completion when no AI prediction is shown.
+#HotIf (LLM_Tooltip_GetText() != "" or DictionaryLayer_CompletionVisible()) and not LayerEnabled and not TapHoldKanaAltGrHeld()
 SC00F:: {
 	if _TabAcceptVisiblePrediction()
 		return

@@ -229,6 +229,27 @@ LLM_OllamaPullPercent(Text) {
 }
 
 /**
+ * The percentage of the runtime archive download from the last transfer line
+ * ollama_download_archive.ps1 printed ({"phase":"transfer","bytes":N,"total":T}),
+ * held at 99 until the verified receipt arrives.
+ * @param {String} Text The tail of the helper's output.
+ * @returns {Integer|String} 0-99, or "" when the text holds no complete line.
+ */
+LLM_OllamaArchivePercent(Text) {
+	if !(Text is String) || Text == ""
+		return ""
+	Percent := "", Pos := 1
+	while (Pos := RegExMatch(Text, '\{"phase":"transfer","bytes":(\d+),"total":(\d+)\}', &Match, Pos)) {
+		Total := Integer(Match[2])
+		if Total <= 0
+			throw ValueError("A runtime download transfer line names no total.")
+		Percent := Min(99, Floor(Integer(Match[1]) * 100 / Total))
+		Pos += Match.Len
+	}
+	return Percent
+}
+
+/**
  * Names why a pull failed from its captured output. Only the CLI's closing
  * "Error:" line counts: a progress frame says "pulling manifest" on every pull.
  * @param {String} Text The pull's output.
@@ -396,7 +417,8 @@ class OllamaManagedBootstrap {
 				"VendorDirectory", Vendor, "VendorSha256", CryptoSha256(Inventory),
 				"ProxyPolicyPath", Policy, "ProxyPolicySha256", this.Sources[Policy],
 				"UpdaterDefaultsPath", Updater, "UpdaterDefaultsSha256", this.Sources[Updater],
-				"ConnectTimeoutMs", ConnectMs, "DeadlineMs", DownloadMs))
+				"ConnectTimeoutMs", ConnectMs, "DeadlineMs", DownloadMs,
+				"ProgressIntervalMs", TimingsGet("llm", "install_progress_poll_ms")))
 		this.Files := OllamaInstallFilesPort(Map("helper", Helper,
 			"download_helper", Directory . "\ollama_download_archive.ps1",
 			"powershell", A_WinDir . "\System32\WindowsPowerShell\v1.0\powershell.exe",
@@ -676,7 +698,42 @@ class OllamaManagedBootstrap {
 		if !(this.Port is Map)
 			Request["DeadlineMs"] := Min(Request["DeadlineMs"], this.Plan["deadline_ms"] - (Request["StartedTick"] - this.StartedTick))
 		this._Ui("ollama.install_subtitle")
-		return this._Run("download", Request, ObjBindMethod(this, "_Downloaded"))
+		if !this._Run("download", Request, ObjBindMethod(this, "_Downloaded"))
+			return false
+		if this.UiShown
+			this._PollArchivePercent(Request["TicketId"], -1)
+		return true
+	}
+
+	/**
+	 * Reads the running runtime download's transfer lines from its helper's
+	 * output and fills the install window's bar with each higher percentage,
+	 * until the download ends. The window used to show its step text alone for
+	 * the whole archive.
+	 * @param {String} Ticket The download's ticket.
+	 * @param {Integer} Told The percentage last shown, -1 before any.
+	 * @returns {Boolean} True while the download still runs.
+	 */
+	_PollArchivePercent(Ticket, Told) {
+		global LLM_PULL_PERCENT_TAIL_BYTES, _LLM_Deps_Epoch
+		if this.Cancelled || this.Failed || this.Epoch != _LLM_Deps_Epoch
+			return false
+		Tail := "", Percent := ""
+		try {
+			Tail := this.Files.OutputTail("download", Ticket, LLM_PULL_PERCENT_TAIL_BYTES)
+			if Tail is String
+				Percent := LLM_OllamaArchivePercent(Tail)
+		} catch as Err
+			LoggerWarn("LLM.managed", "The runtime download's progress could not be read: {1}.", Err.Message)
+		if !(Tail is String)
+			return false
+		; Paused, the window is told nothing.
+		if (!A_IsSuspended && Percent != "" && Percent > Told && this.UiShown) {
+			Told := Percent
+			this._ShowPullPercent(Percent)
+		}
+		this._RearmPercentPoll(TimingsGet("llm", "install_progress_poll_ms"), "_PollArchivePercent", Ticket, Told)
+		return true
 	}
 
 	_Downloaded(Terminal) {
@@ -686,6 +743,9 @@ class OllamaManagedBootstrap {
 		if Receipt.Get("pac_fallback_stage", "") != ""
 			LoggerWarn("LLM.managed", "Automatic proxy configuration unusable at {1}; the download went direct.",
 				Receipt["pac_fallback_stage"])
+		; The transfer lines stop at 99 %: only the verified archive fills the bar.
+		if this.UiShown
+			this._ShowPullPercent(100)
 		Request := this._BaseRequest()
 		Request["TicketId"] := this._Ticket()
 		Request["ArchivePath"] := Receipt["archive"]
@@ -851,7 +911,7 @@ class OllamaManagedBootstrap {
 		this._Ui("ollama.downloading")
 		if this.Port is Map
 			return this.Port["pull"].Call(this.Target.Clone(), this.Model, ObjBindMethod(this, "_PullResult"))
-		return this._NativePull()
+		return this._BootstrapPull()
 	}
 
 	/**
@@ -898,16 +958,18 @@ class OllamaManagedBootstrap {
 		if !this._True(Accepted) && this.MenuPull == Operation
 			return this._MenuPullFail(Operation)
 		if this._True(Accepted) && !(this.Port is Map) && this.PullTask is Map
-			this._PollMenuPullPercent(Operation, this.PullTask, "")
+			this._PollMenuPullPercent(Operation, this.PullTask, -1)
 		return this._True(Accepted)
 	}
 
 	/**
 	 * Reads the running menu pull's percentage from its capture and tells the
-	 * page each new whole one, then "" once the pull ended.
+	 * page each higher whole one, then "" once the pull ended. The CLI prints one
+	 * line per layer and the small layers after the weights start from 0 %: a
+	 * lower percentage is never told, or the page went back to 0 near the end.
 	 * @param {Map} Operation The menu pull.
 	 * @param {Map} PullOwner Its native task owner.
-	 * @param {Integer|String} Told The percentage last told.
+	 * @param {Integer} Told The percentage last told, -1 before any.
 	 */
 	_PollMenuPullPercent(Operation, PullOwner, Told) {
 		global LLM_PULL_PERCENT_LISTENER, LLM_PULL_PERCENT_TAIL_BYTES
@@ -922,15 +984,27 @@ class OllamaManagedBootstrap {
 		Percent := ""
 		try Percent := LLM_OllamaPullPercent(PullOwner["task"].outputTail(LLM_PULL_PERCENT_TAIL_BYTES))
 		; Paused, the page is told nothing; the pull itself keeps running.
-		if (!A_IsSuspended && Percent != "" && Percent != Told && HasMethod(Listener, "Call")) {
+		if (!A_IsSuspended && Percent != "" && Percent > Told && HasMethod(Listener, "Call")) {
 			Told := Percent
 			try Listener.Call(Operation["tag"], Percent)
 			catch as Err
 				LoggerWarn("LLM.managed", "Pull percentage observer raised: {1}.", Err.Message)
 		}
-		SetTimer(ObjBindMethod(this, "_PollMenuPullPercent", Operation, PullOwner, Told),
-			-TimingsGet("llm", "pull_progress_poll_ms"))
+		this._RearmPercentPoll(TimingsGet("llm", "pull_progress_poll_ms"), "_PollMenuPullPercent", Operation, PullOwner, Told)
 		return true
+	}
+
+	/**
+	 * Polls a running download's percentage again after one poll interval: the
+	 * menu and first-use pulls share pull_progress_poll_ms, the runtime archive
+	 * install_progress_poll_ms.
+	 * Each caller reads its own [llm] key, so the registry liveness gate sees it.
+	 * @param {Integer} DelayMs The poll's cadence.
+	 * @param {String} Method The poller to call again.
+	 * @param {Any} Args Its arguments.
+	 */
+	_RearmPercentPoll(DelayMs, Method, Args*) {
+		SetTimer(ObjBindMethod(this, Method, Args*), -DelayMs)
 	}
 
 	/** A menu operation cannot borrow another request or reset its deadline. */
@@ -1022,6 +1096,52 @@ class OllamaManagedBootstrap {
 		return this._MenuPullFail(Operation)
 	}
 
+	/**
+	 * Starts the first-use pull and shows its percentage in the bootstrap window.
+	 * The window used to keep its bar empty for the whole pull: only a menu pull
+	 * read the percentage, and told it to the model selector page alone.
+	 * @returns {Boolean} True when the pull started.
+	 */
+	_BootstrapPull() {
+		if !this._True(this._NativePull())
+			return false
+		if this.UiShown && this.PullTask is Map
+			this._PollBootstrapPullPercent(this.PullTask, -1)
+		return true
+	}
+
+	/**
+	 * Reads the running first-use pull's percentage from its capture and fills
+	 * the bootstrap window's bar with each higher whole one, until the pull ends:
+	 * a later layer's line starting from 0 % never takes the bar back.
+	 * @param {Map} PullOwner The pull's native task owner.
+	 * @param {Integer} Told The percentage last shown, -1 before any.
+	 * @returns {Boolean} True while the pull still runs.
+	 */
+	_PollBootstrapPullPercent(PullOwner, Told) {
+		global LLM_PULL_PERCENT_TAIL_BYTES, _LLM_Deps_Epoch
+		if this.PullTask != PullOwner || !IsObject(PullOwner.Get("task", 0))
+				|| this.Cancelled || this.Failed || this.Epoch != _LLM_Deps_Epoch
+			return false
+		Percent := ""
+		try Percent := LLM_OllamaPullPercent(PullOwner["task"].outputTail(LLM_PULL_PERCENT_TAIL_BYTES))
+		catch as Err
+			LoggerWarn("LLM.managed", "The model pull's percentage could not be read: {1}.", Err.Message)
+		; Paused, the window is told nothing; the pull itself keeps running.
+		if (!A_IsSuspended && Percent != "" && Percent > Told && this.UiShown) {
+			Told := Percent
+			this._ShowPullPercent(Percent)
+		}
+		this._RearmPercentPoll(TimingsGet("llm", "pull_progress_poll_ms"), "_PollBootstrapPullPercent", PullOwner, Told)
+		return true
+	}
+
+	; The one window effect of a download's percentage (the runtime archive or the
+	; first model pull), apart so a test observes it.
+	_ShowPullPercent(Percent) {
+		OllamaWV_SetProgress(Percent)
+	}
+
 	_NativePull(Model := unset, OnDone := 0, SpawnFn := 0) {
 		; Capture logical custody before a native boundary can cancel or retire it.
 		MenuOperation := HasMethod(OnDone, "Call") && this.MenuPull is Map ? this.MenuPull : 0
@@ -1104,7 +1224,7 @@ class OllamaManagedBootstrap {
 			this._LogDigestRetry()
 			if this.Port is Map
 				return this.Port["pull"].Call(this.Target.Clone(), this.Model, ObjBindMethod(this, "_PullResult"))
-			return this._NativePull()
+			return this._BootstrapPull()
 		}
 		return this._Models()
 	}

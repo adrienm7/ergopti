@@ -1,0 +1,22 @@
+Ergopti dictionaries: attribution and licences
+==============================================
+
+The files of this folder are built by tools/build/build-dictionaries.cjs;
+sources.json records their inputs, SHA-256 pins and licences.
+
+fr.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  Adapted from Lexique 4.10 by B. New, C. Pallier, G. Schalchli, J. Bourgin
+  and M. Gimenes, www.lexique.org, distributed under CC BY-SA 4.0. Changes:
+  single-word forms only, frequencies turned into Zipf values, accent
+  restoration and completion indexes added.
+
+en.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  Words from 12dicts 2of12inf by Alan Beale (public domain), with the
+  inflections of AGID by Kevin Atkinson, whose notice is reproduced verbatim
+  in en_agid_licence.txt. Ranked with the word frequencies of Hermit Dave's
+  FrequencyWords (CC BY-SA 4.0), computed from OpenSubtitles2018 via OPUS
+  (P. Lison and J. Tiedemann, 2016). Changes: frequencies turned into Zipf
+  values, completion indexes added.
+
+You may share and adapt these files under the terms of CC BY-SA 4.0: give
+the attribution above and distribute adaptations under the same licence.

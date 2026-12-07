@@ -141,7 +141,7 @@ local function new_handler(spec)
 		for _, method in ipairs({ "composer_open", "composer_save", "composer_remove", "composer_emulate", "source_open",
 			"source_save", "source_export", "studio_list", "studio_save", "studio_remove", "studio_corpus",
 			"studio_profile_load", "studio_profile_save", "studio_workspace_load", "studio_workspace_save",
-			"source_export_step" }) do
+			"source_export_step", "studio_setup_stub" }) do
 			local operation = registry[method]
 			if type(operation) == "function" then
 				owned_registry[method] = function(...)

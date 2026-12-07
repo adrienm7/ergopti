@@ -23,7 +23,6 @@ local Util = require("hotstrings.engine.template.util")
 local M = {}
 
 local SECONDS_PER_DAY = 86400
-local SHORT_NAME_LENGTH = 3
 local THURSDAY = 4
 local DAYS_IN_MONTH = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
 local UNIT_SECONDS = { s = 1, min = 60, h = 3600, d = SECONDS_PER_DAY, w = 7 * SECONDS_PER_DAY }
@@ -156,8 +155,9 @@ local function two(value) return string.format("%02d", value) end
 --- @param time table { year, month, day, hour, min, sec }
 --- @param tokens table The format split by `parse_format`.
 --- @param names table { months, weekdays, months_short?, weekdays_short? }
+--- @param short_chars number Characters of a derived short name (registry limits.short_name_chars).
 --- @return string
-function M.format(time, tokens, names)
+function M.format(time, tokens, names, short_chars)
 	local function short(list, index)
 		local chosen = list[index]
 		return chosen
@@ -178,11 +178,11 @@ function M.format(time, tokens, names)
 			elseif name == "dddd" then text = names.weekdays[M.weekday(time) + 1]
 			elseif name == "ddd" then
 				text = short(names.weekdays_short or {}, M.weekday(time) + 1)
-					or table.concat(Util.chars(names.weekdays[M.weekday(time) + 1]), "", 1, SHORT_NAME_LENGTH)
+					or table.concat(Util.chars(names.weekdays[M.weekday(time) + 1]), "", 1, short_chars)
 			elseif name == "MMMM" then text = names.months[time.month]
 			else
 				text = short(names.months_short or {}, time.month)
-					or table.concat(Util.chars(names.months[time.month]), "", 1, SHORT_NAME_LENGTH)
+					or table.concat(Util.chars(names.months[time.month]), "", 1, short_chars)
 			end
 			out[#out + 1] = text
 		end

@@ -56,6 +56,33 @@ def _run() -> None:
         "unknown params → both None"
     )
 
+    # ── MTPLX requirements exist only for a named MTP pack ───────────────────
+    lookups = {
+        "mlx": lambda url: 5.0,
+        "ollama": lambda url: 6.0,
+        "mtplx": lambda url: 8.0,
+    }
+    without_pack = gm.hardware_for_runtimes({"mlx": "m", "ollama": "o"}, "9B", lookups)
+    assert set(without_pack) == {"mlx", "ollama"}, "no MTPLX row without an MTPLX pack"
+    with_pack = gm.hardware_for_runtimes({"mlx": "m", "ollama": "o", "mtplx": "p"}, "9B", lookups)
+    assert with_pack["mtplx"]["download_gb"] == 8.0, "the MTPLX pack size is its own"
+    assert with_pack["mtplx"]["ram_gb"] >= 8.0, "MTPLX RAM >= its download"
+    estimated = gm.hardware_for_runtimes({"mlx": "", "ollama": ""}, "9B", lookups)
+    assert estimated["mlx"]["download_gb"] is not None, "MLX still gets a parameter estimate"
+
+    # ── Ollama sizes come from the tag's registry manifest ───────────────────
+    # Regression: the page scraper returned a 6.7 MB template layer (0.01 GB).
+    library = f"https://{gm.HOSTS['ollama']}"
+    registry = f"https://{gm.HOSTS['ollama_registry']}/v2/library"
+    assert gm.ollama_manifest_url(f"{library}/library/qwen3.5:9b") == (
+        f"{registry}/qwen3.5/manifests/9b"
+    ), "library tag -> manifest"
+    assert gm.ollama_manifest_url(f"{library}/library/qwen3.5") == (
+        f"{registry}/qwen3.5/manifests/latest"
+    ), "untagged library page -> latest"
+    assert gm.ollama_manifest_url(f"{library}/someone/model:q4") is None, "outside the library"
+    assert gm.ollama_manifest_url("") is None, "no page"
+
     print("OK — model hardware-requirement calculation invariants hold.")
 
 

@@ -15,7 +15,9 @@ local function with_window(test)
 	local state = { callbacks = {}, views = {}, options = {}, writes = 0, errors = {} }
 	local ok, err = xpcall(function()
 		package.loaded["core.logger.engine.logger"] = {
-			debug = function() end, info = function() end,
+			-- The window's state now carries the disabled entries, read through
+			-- the features manifest, whose loader reports with done().
+			debug = function() end, info = function() end, done = function() end, warn = function() end,
 			error = function(_, message, ...)
 				state.errors[#state.errors + 1] = string.format(message, ...)
 				if state.on_error then state.on_error() end

@@ -80,10 +80,10 @@ Test("LLM hotstring tooltip: the manifest default waits (llm-hotstring-tooltip-w
 ; An ordinary request armed before the preview appeared, or answering while it
 ; shows, never covers it; the request goes out once the preview is gone.
 _LHTH_WaitNeverCoversThePreview() {
-	_LHTH_Run("Je vous envoi", "wait", _Body)
+	_LHTH_Run("Je vous envoit", "wait", _Body)
 	_Body(Calls, Lines) {
 		global _TooltipActiveSurface
-		Armed := _LLV_Type("t")
+		Armed := _LLV_Type(" ")
 		_TooltipActiveSurface := {}
 		AssertTrue(TooltipIsVisible(), "precondition: a hotstring tooltip is shown")
 		_LLV_Fire(Armed)
@@ -102,13 +102,14 @@ _LHTH_WaitNeverCoversThePreview() {
 Test("LLM hotstring tooltip: waiting never covers a preview that can still expand (llm-hotstring-tooltip-wait)",
 	_LHTH_WaitNeverCoversThePreview)
 
-; Typing under the preview arms nothing while waiting.
+; Typing under the preview arms nothing while waiting, even a word end, which
+; arms once the preview is gone.
 _LHTH_WaitArmsNothingUnderThePreview() {
-	_LHTH_Run("Je vous envoi", "wait", _Body)
+	_LHTH_Run("Je vous envoit", "wait", _Body)
 	_Body(Calls, Lines) {
 		global _TooltipActiveSurface
 		_TooltipActiveSurface := {}
-		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar("t"))
+		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar(" "))
 		AssertFalse(Captured.Active, "typing under a hotstring tooltip arms nothing")
 		_TooltipActiveSurface := 0
 		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar(" "))
@@ -120,7 +121,7 @@ Test("LLM hotstring tooltip: typing under a preview arms nothing while waiting (
 
 ; The control of the scenario above: without a preview the same answer renders.
 _LHTH_AnswerRendersWithoutAPreview() {
-	_LHTH_Run("Je vous envoit", "wait", _Body)
+	_LHTH_Run("Je vous envoit ", "wait", _Body)
 	_Body(Calls, Lines) {
 		_LLV_Fire(_LLV_Type(""))
 		AssertEqual(1, Calls.Length, "the request is sent")
@@ -151,7 +152,7 @@ Test("LLM hotstring tooltip: a prompt asked for by name is not held (llm-hotstri
 ; prediction already runs beside the preview.
 _LHTH_ChainFollowsTheChoice() {
 	for Choice, Expected in Map("wait", true, "both", false)
-		_LHTH_Run("Je vous envoit", Choice, _LHTH_AssertChain.Bind(Choice, Expected))
+		_LHTH_Run("Je vous envoit ", Choice, _LHTH_AssertChain.Bind(Choice, Expected))
 }
 
 ; One run of the scenario above, for one choice and the chain it expects.
@@ -166,6 +167,14 @@ _LHTH_AssertChain(Choice, Expected, Calls, Lines) {
 Test("LLM hotstring tooltip: the chain after the preview follows the choice (llm-hotstring-tooltip-both)",
 	_LHTH_ChainFollowsTheChoice)
 
+; The chain predicted on the text under the preview once it closed, often a
+; word still being typed: it now asks only when that text ends a word.
+_LHTH_ChainWaitsForAWordEnd() {
+	_LHTH_Run("Je vous envoit", "wait", _LHTH_AssertChain.Bind("wait, inside a word", false))
+}
+Test("LLM hotstring tooltip: the chain after the preview asks nothing inside a word",
+	_LHTH_ChainWaitsForAWordEnd)
+
 
 
 
@@ -178,12 +187,12 @@ Test("LLM hotstring tooltip: the chain after the preview follows the choice (llm
 
 ; Shown together, the keystroke arms and the answer renders beside the preview.
 _LHTH_BothRunsBesideThePreview() {
-	_LHTH_Run("Je vous envoi", "both", _Body)
+	_LHTH_Run("Je vous envoit", "both", _Body)
 	_Body(Calls, Lines) {
 		global _TooltipActiveSurface
 		_TooltipActiveSurface := {}
 		AssertTrue(TooltipIsVisible(), "precondition: a hotstring tooltip is shown")
-		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar("t"))
+		Captured := _LLV_CaptureRealTimer(() => LLM_Bridge_OnChar(" "))
 		AssertTrue(Captured.Active, "typing under the preview arms the prediction")
 		_LLV_Fire(Map("fn", Captured.Fn))
 		AssertEqual(1, Calls.Length, "the request runs while the preview shows")
@@ -201,7 +210,7 @@ _LHTH_LiveAlwaysWaits() {
 	_Body(Calls, Lines) {
 		global _TooltipActiveSurface
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
-		Armed := _LLV_Type(" de")
+		Armed := _LLV_Type(" de ")
 		_TooltipActiveSurface := {}
 		_LLV_Fire(Armed)
 		AssertEqual(0, Calls.Length, "a live request waits for the preview even when both are shown")

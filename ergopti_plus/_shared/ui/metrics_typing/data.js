@@ -611,11 +611,11 @@ function compute_manifest_metrics() {
 	if (global_details) {
 		global_details.innerHTML =
 			`<li style="margin-top:5px;">` +
-			`<strong style="color:var(--kpi-wpm-color);font-size:1.1em;">${format_number(global_raw_chars)}</strong>` +
+			`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(global_raw_chars)}</strong>` +
 			` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.cpm_unit_raw_chars')}</span>` +
 			`</li>` +
 			`<li style="margin-top:3px;">` +
-			`<strong style="color:var(--kpi-wpm-color);font-size:1.1em;">${format_number(global_output_chars)}</strong>` +
+			`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(global_output_chars)}</strong>` +
 			` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.cpm_unit_output_chars')}</span>` +
 			`</li>`;
 	}
@@ -841,11 +841,11 @@ function recompute_speed_kpi() {
 		const output_chars = totals.manual_chars + totals.hs_chars + totals.llm_chars - total_trig;
 		global_details.innerHTML =
 			`<li style="margin-top:5px;">` +
-			`<strong style="color:var(--kpi-wpm-color);font-size:1.1em;">${format_number(totals.manual_chars)}</strong>` +
+			`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(totals.manual_chars)}</strong>` +
 			` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.cpm_unit_raw_chars')}</span>` +
 			`</li>` +
 			`<li style="margin-top:3px;">` +
-			`<strong style="color:var(--kpi-wpm-color);font-size:1.1em;">${format_number(output_chars)}</strong>` +
+			`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(output_chars)}</strong>` +
 			` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.cpm_unit_output_chars')}</span>` +
 			`</li>`;
 	}
@@ -970,7 +970,8 @@ function apply_local_filters() {
 			w_tg: {},
 			w_qg: {},
 			w_pg: {},
-			kc: {}
+			kc: {},
+			kc_physical: {}
 		};
 
 		const merge_source = (source_cache) => {
@@ -1919,7 +1920,7 @@ function render_avg_words_kpi() {
 	}
 
 	sub_el.innerHTML =
-		`<strong style="color:var(--kpi-wpm-color);font-size:1.1em;">${format_number(total_words)}</strong>` +
+		`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(total_words)}</strong>` +
 		` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.unit_words_typed')}</span>`;
 }
 

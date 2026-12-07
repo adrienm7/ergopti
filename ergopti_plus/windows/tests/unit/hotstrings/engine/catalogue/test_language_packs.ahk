@@ -87,7 +87,7 @@ _HLP_EverySectionShipsDisabled() {
 		}
 	}
 	AssertTrue(Built["hotstrings"].Has("french_autocorrection")
-		and Built["hotstrings"]["french_autocorrection"].Has("accents"),
+		and Built["hotstrings"]["french_autocorrection"].Has("circumflex"),
 		"the French sections must be manifest features under their language group")
 	AssertTrue(Checked > 50, "the opt-in contract must be checked over the whole corpus")
 }

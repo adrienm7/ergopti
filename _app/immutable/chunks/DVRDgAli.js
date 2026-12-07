@@ -1,1 +1,0 @@
-var e=new URL(`../assets/ErgoptiPlus.BzINIm_v.ahk`,import.meta.url).href;export{e as default};

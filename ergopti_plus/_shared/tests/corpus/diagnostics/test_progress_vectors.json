@@ -1,0 +1,104 @@
+{
+	"schema_version": 1,
+	"_comment": "The live progress line of a timed Debug test (maintainer request, 2026-12-03: the SendEvent/SendInput check announced about 10 s and then showed nothing until its result). The remaining time is the plan the announcement was made from: the steps not started, plus what the current step has left of its own share, never below zero, shown in whole seconds rounded up and at least 1 while a step remains. The line names the step only when the plan has several. Replayed by _shared/diagnostics/engine/test_progress.lua (macOS and Linux) and windows/diagnostics/engine/test_progress.ahk.",
+	"even_plans": [
+		{
+			"id": "send-comparison",
+			"total_ms": 10000,
+			"count": 8,
+			"plan_ms": [1250, 1250, 1250, 1250, 1250, 1250, 1250, 1250]
+		},
+		{ "id": "remainder-first", "total_ms": 10, "count": 4, "plan_ms": [3, 3, 2, 2] },
+		{ "id": "single-step", "total_ms": 30000, "count": 1, "plan_ms": [30000] }
+	],
+	"cases": [
+		{
+			"id": "first-step-not-started",
+			"plan_ms": [1250, 1250, 1250, 1250, 1250, 1250, 1250, 1250],
+			"done": 0,
+			"elapsed_ms": 0,
+			"remaining_ms": 10000,
+			"seconds": 10,
+			"step": 1,
+			"total": 8
+		},
+		{
+			"id": "third-step-midway",
+			"plan_ms": [1250, 1250, 1250, 1250, 1250, 1250, 1250, 1250],
+			"done": 2,
+			"elapsed_ms": 600,
+			"remaining_ms": 6900,
+			"seconds": 7,
+			"step": 3,
+			"total": 8
+		},
+		{
+			"id": "overrun-holds-at-the-rest",
+			"plan_ms": [1250, 1250, 1250, 1250, 1250, 1250, 1250, 1250],
+			"done": 6,
+			"elapsed_ms": 4000,
+			"remaining_ms": 1250,
+			"seconds": 2,
+			"step": 7,
+			"total": 8
+		},
+		{
+			"id": "last-step-overrun-shows-one",
+			"plan_ms": [1250, 1250, 1250, 1250, 1250, 1250, 1250, 1250],
+			"done": 7,
+			"elapsed_ms": 5000,
+			"remaining_ms": 0,
+			"seconds": 1,
+			"step": 8,
+			"total": 8
+		},
+		{
+			"id": "all-done",
+			"plan_ms": [1250, 1250, 1250, 1250, 1250, 1250, 1250, 1250],
+			"done": 8,
+			"elapsed_ms": 0,
+			"remaining_ms": 0,
+			"seconds": 0,
+			"step": 8,
+			"total": 8
+		},
+		{
+			"id": "single-step-countdown",
+			"plan_ms": [30000],
+			"done": 0,
+			"elapsed_ms": 4500,
+			"remaining_ms": 25500,
+			"seconds": 26,
+			"step": 1,
+			"total": 1
+		},
+		{
+			"id": "uneven-plan",
+			"plan_ms": [3000, 500, 1500],
+			"done": 1,
+			"elapsed_ms": 200,
+			"remaining_ms": 1800,
+			"seconds": 2,
+			"step": 2,
+			"total": 3
+		}
+	],
+	"texts": [
+		{
+			"id": "steps",
+			"plan_ms": [1250, 1250, 1250, 1250, 1250, 1250, 1250, 1250],
+			"done": 2,
+			"elapsed_ms": 600,
+			"key": "test_progress.step_left",
+			"values": [3, 8, 7]
+		},
+		{
+			"id": "single",
+			"plan_ms": [30000],
+			"done": 0,
+			"elapsed_ms": 4500,
+			"key": "test_progress.left",
+			"values": [26]
+		}
+	]
+}

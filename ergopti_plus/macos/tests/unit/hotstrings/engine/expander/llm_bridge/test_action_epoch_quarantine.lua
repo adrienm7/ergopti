@@ -130,8 +130,11 @@ local function load_fixture(reset_result)
 
 	package.loaded["ai.engine.bridge"] = nil
 	local Bridge = require("ai.engine.bridge")
+	-- The AI context ends a word, where the bridge would arm a prediction, so
+	-- "no timer while quarantined" is decided by the quarantine and not by the
+	-- word-boundary rule that arms nothing inside a word.
 	Bridge.init({
-		llm_context_text = "", llm_context_mark = "", llm_buffer = "",
+		llm_context_text = "sig ", llm_context_mark = "", llm_buffer = "sig ",
 		buffer = "",
 		mappings = {},
 		preview_providers = {

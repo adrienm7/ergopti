@@ -823,6 +823,15 @@ _Updater_TakeBalloonClick() {
 	return true
 }
 
+; Removes the notification-click and wake handlers when the driver exits,
+; before its variables are freed (MenuPopulation_Shutdown explains why an exit
+; can still dispatch messages).
+Updater_ShutdownTrayNotifyHandler() {
+	global UPDATER_WM_POWERBROADCAST
+	OnMessage(0x404, _Updater_OnTrayMsg, 0)
+	OnMessage(UPDATER_WM_POWERBROADCAST, _Updater_OnPowerBroadcast, 0)
+}
+
 ; Wires an OnMessage handler so clicking the updater's balloon notification
 ; fires Updater_ShowAvailableUpdate. AHK v2 does not expose a dedicated
 ; TrayTip-click callback, but Windows posts WM_TRAYICON (0x404) with lParam ==

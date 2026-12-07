@@ -613,6 +613,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		script_defaults = script_defaults,
 		karabiner = karabiner,
 		request_reload = function(on_aborted)
+			-- No reload notice here: a notice sent before the request also shows
+			-- when the handoff is refused and the reset rolls back, and nothing
+			-- may run once a committed handoff has returned from hs.reload.
 			return TerminationCoordinator.request_reload_owned(
 				"factory_reset", on_aborted)
 		end,
@@ -984,6 +987,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 				if kbd_layout_mod and type(kbd_layout_mod.schedule_pause_layout_switch) == "function" then
 					pcall(kbd_layout_mod.schedule_pause_layout_switch, is_paused, state)
 				end
+				-- Game chat mode follows the pause: no QWERTY source and no badge while paused.
+				local paused_ok, paused_err = pcall(require("hotstrings.engine.expander.game_chat_mode").set_paused, is_paused == true)
+				if not paused_ok then Logger.error(LOG, "Game chat mode did not follow the pause: %s.", tostring(paused_err)) end
 				-- updateMenu's first statement is pcall(update_icon), so a bare call
 				-- here rendered the icon twice per toggle — off disk, through an
 				-- off-screen canvas — from inside the script-control eventtap callback

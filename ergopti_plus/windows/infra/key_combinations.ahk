@@ -170,9 +170,7 @@ KeyCombinationsReadConfig(Cache) {
 	_KeyCombinationKeysByScanName := KeysByScanName
 	Taps := _KeyCombinationReadSlots(Cache, KEY_COMBINATION_TAP_SECTION, true)
 	Holds := _KeyCombinationReadSlots(Cache, KEY_COMBINATION_HOLD_SECTION, true)
-	KeyCombinationTaps := Taps
-	KeyCombinationHolds := Holds
-	_KeyCombinationFirstKeys := _KeyCombinationIndexFirstKeys(Taps, Holds)
+	_KeyCombinationPublishSlots(Taps, Holds)
 	LoggerInfo("KeyCombinations", "Key combinations read: {1} tap slot(s), {2} hold slot(s).", Taps.Count, Holds.Count)
 	KeyCombinationChordsReadConfig(Cache)
 }
@@ -219,6 +217,34 @@ _KeyCombinationReadSlots(Cache, Section, Warn) {
 		Target[PairId] := Value
 	}
 	return Target
+}
+
+; Publishes both slot tables and the first-key index the pair hotkeys' #HotIf
+; reads, as one memory swap: every pair hotkey is static and asks at each
+; press, so a slot change needs nothing re-registered. A press already taken
+; keeps its own admitted slots (_KeyCombinationPressAssignmentCurrent).
+; @param Taps {Map} Pair id -> action; an empty slot has no entry.
+; @param Holds {Map} Pair id -> hold option; an empty slot has no entry.
+; @returns {Boolean} True.
+_KeyCombinationPublishSlots(Taps, Holds) {
+	global KeyCombinationTaps, KeyCombinationHolds, _KeyCombinationFirstKeys
+	Index := _KeyCombinationIndexFirstKeys(Taps, Holds)
+	KeyCombinationTaps := Taps
+	KeyCombinationHolds := Holds
+	_KeyCombinationFirstKeys := Index
+	return true
+}
+
+; A slot table with one pair set, or emptied by "none".
+_KeyCombinationSlotsWith(Slots, PairId, Value) {
+	global KEY_COMBINATION_NONE
+	Next := Slots.Clone()
+	if (Value == KEY_COMBINATION_NONE) {
+		if Next.Has(PairId)
+			Next.Delete(PairId)
+	} else
+		Next[PairId] := Value
+	return Next
 }
 
 ; Second key id -> first key ids with a slot, in catalogue order.
@@ -628,29 +654,34 @@ _KeyCombinationRunWithKeysUp(Names, Index, RunFn) {
 ; =================================
 
 ; Assigns an action to a pair's tap slot, asking for its parameter first when
-; it takes one, and persists both in one config batch, then reloads, as every
-; other keyboard binding does.
+; it takes one, and persists both in one config batch, live: the pair hotkeys
+; read the published slots at each press.
 ; @param PairId {String} A pair id.
 ; @param ActionName {String} A catalogue action id, or "none".
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
-SetKeyCombinationTap(PairId, ActionName) {
+SetKeyCombinationTap(PairId, ActionName, RebuildFn := 0) {
 	global KeyCombinationTaps, KEY_COMBINATION_TAP_SECTION, KEY_COMBINATION_BINDING_SCOPE
 	if !(KeyCombinationParsePair(PairId) is Map)
 		throw ValueError("Unknown key combination.", -1, PairId)
 	if !GestureAssignConfiguredAction(&KeyCombinationTaps, KEY_COMBINATION_BINDING_SCOPE,
 			KEY_COMBINATION_TAP_SECTION, PairId, ActionName)
 		return false
-	LoggerInfo("KeyCombinations", "Pair '{1}' tap → '{2}'.", PairId, ActionName)
-	return ReloadPreservingSuspend()
+	; The assignment owner stored the slot; an emptied one leaves the table, so
+	; the pair no longer takes its second key.
+	_KeyCombinationPublishSlots(_KeyCombinationSlotsWith(KeyCombinationTaps, PairId, ActionName),
+		KeyCombinationHolds)
+	LoggerInfo("KeyCombinations", "Pair '{1}' tap → '{2}', live.", PairId, ActionName)
+	return MenuFollowLiveChange("KeyCombinations", RebuildFn)
 }
 
-; Assigns a hold to a pair's hold slot and persists it, then reloads.
+; Assigns a hold to a pair's hold slot and persists it, live.
 ; @param PairId {String} A pair id.
 ; @param HoldId {String} A hold option id, or "none".
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
-SetKeyCombinationHold(PairId, HoldId, Path := "", ReloadFn := 0) {
+SetKeyCombinationHold(PairId, HoldId, Path := "", RebuildFn := 0) {
 	global KEY_COMBINATION_HOLD_SECTION, KEY_COMBINATION_NONE, ConfigurationFile
 	if !(KeyCombinationParsePair(PairId) is Map)
 		throw ValueError("Unknown key combination.", -1, PairId)
@@ -659,30 +690,40 @@ SetKeyCombinationHold(PairId, HoldId, Path := "", ReloadFn := 0) {
 	Update := (HoldId == KEY_COMBINATION_NONE)
 		? { Section: KEY_COMBINATION_HOLD_SECTION, Key: PairId, Delete: 1 }
 		: { Section: KEY_COMBINATION_HOLD_SECTION, Key: PairId, Value: HoldId }
+	Holds := _KeyCombinationSlotsWith(KeyCombinationHolds, PairId, HoldId)
 	if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, [Update],
-			"the hold of key combination '" . PairId . "'")
+			"the hold of key combination '" . PairId . "'", 0, 0,
+			() => _KeyCombinationPublishSlots(KeyCombinationTaps, Holds))
 		return false
-	LoggerInfo("KeyCombinations", "Pair '{1}' hold → '{2}'.", PairId, HoldId)
-	return HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend()
+	LoggerInfo("KeyCombinations", "Pair '{1}' hold → '{2}', live.", PairId, HoldId)
+	return MenuFollowLiveChange("KeyCombinations", RebuildFn)
 }
 
-; Empties both slots of a pair in one config batch, then reloads.
+; Empties the slots of a pair (tap, hold and chord) in one config batch, live.
 ; @param PairId {String} A pair id.
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
-ClearKeyCombination(PairId, Path := "", ReloadFn := 0) {
-	global KEY_COMBINATION_TAP_SECTION, KEY_COMBINATION_HOLD_SECTION, ConfigurationFile
+ClearKeyCombination(PairId, Path := "", RebuildFn := 0) {
+	global KEY_COMBINATION_TAP_SECTION, KEY_COMBINATION_HOLD_SECTION, KEY_COMBINATION_NONE, ConfigurationFile
 	if !(KeyCombinationParsePair(PairId) is Map)
 		throw ValueError("Unknown key combination.", -1, PairId)
 	Updates := [KeyCombinationTapClearRow(PairId),
 		{ Section: KEY_COMBINATION_HOLD_SECTION, Key: PairId, Delete: 1 },
 		{ Section: "mod_combos.config." . KeyCombinationChordOwnerPair(PairId), Key: "combo", Delete: 1 }]
+	Taps := _KeyCombinationSlotsWith(KeyCombinationTaps, PairId, KEY_COMBINATION_NONE)
+	Holds := _KeyCombinationSlotsWith(KeyCombinationHolds, PairId, KEY_COMBINATION_NONE)
+	Chords := _KeyCombinationSlotsWith(KeyCombinationChords, KeyCombinationChordOwnerPair(PairId), KEY_COMBINATION_NONE)
+	ChordState := _KeyCombinationChordsCandidate(Chords, KeyCombinationChordCurrentSettings())
+	Publish() {
+		_KeyCombinationPublishSlots(Taps, Holds)
+		return _KeyCombinationChordsSwap(ChordState)
+	}
 	if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, Updates,
-			"key combination '" . PairId . "'")
+			"key combination '" . PairId . "'", 0, 0, Publish)
 		return false
-	LoggerInfo("KeyCombinations", "Pair '{1}' cleared.", PairId)
-	return HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend()
+	LoggerInfo("KeyCombinations", "Pair '{1}' cleared, live.", PairId)
+	return MenuFollowLiveChange("KeyCombinations", RebuildFn)
 }
 
 ; The config row that empties a pair's tap slot: a declared slot goes back to
@@ -715,16 +756,53 @@ KeyCombinationScopeRows() {
 
 
 ; Applies the combination-only scope using fresh disk inventory inside the
-; admitted lifecycle. Unrecognized slots and other shortcut owners stay intact.
+; admitted commit, live: the pair and chord hotkeys are static and read the
+; published tables at each press. Unrecognized slots and other shortcut owners
+; stay intact.
 ; @param Mode {String} "recommended" or "clear".
-; @param Options {Map} Configuration lifecycle ports for tests.
-; @returns {Map} The asynchronous scope receipt.
+; @param Options {Map} Ports for tests ("path", "stamp", "backup", "notify",
+;   "rebuild").
+; @returns {Map} The scope receipt: committed once live, or refused.
 KeyCombinationsApplyScope(Mode, Options := unset) {
 	global ConfigurationFile
 	OwnedOptions := IsSet(Options) ? Options : Map()
 	Path := OwnedOptions.Has("path") ? OwnedOptions["path"] : ConfigurationFile
-	return ConfigScopeCommitOperations("key_combinations", Mode,
-		KeyCombinationScopedOperations.Bind(Mode, Path), OwnedOptions)
+	Receipt := ConfigScopeCommitLive("key_combinations", Mode,
+		KeyCombinationScopedOperations.Bind(Mode, Path), _KeyCombinationScopeState, OwnedOptions)
+	if Receipt["status"] == "committed" {
+		LoggerInfo("KeyCombinations", "Key combinations scope '{1}' applied live, without a reload.", Mode)
+		MenuFollowLiveChange("KeyCombinations", OwnedOptions.Get("rebuild", 0))
+	}
+	return Receipt
+}
+
+; The state a key-combination scope leaves, read by the boot's own readers from
+; the rendered image: the slot tables, the chords with their settings and
+; switch, the group's switch and the remaining action parameters.
+; @param Snapshot {Object} ConfigTomlDecodeSnapshot of the rendered image.
+; @param Updates {Array} The committed rows.
+; @returns {Func} The memory swap.
+_KeyCombinationScopeState(Snapshot, Updates) {
+	global KEY_COMBINATION_TAP_SECTION, KEY_COMBINATION_HOLD_SECTION, CategoryEnabled
+	Taps := _KeyCombinationReadSlots(Snapshot.Cache, KEY_COMBINATION_TAP_SECTION, false)
+	Holds := _KeyCombinationReadSlots(Snapshot.Cache, KEY_COMBINATION_HOLD_SECTION, false)
+	Chords := _KeyCombinationChordsRead(Snapshot.Cache, Snapshot)
+	ConfigTomlBootSnapshotValue(Snapshot, ConfigLeaf.CATEGORY_ENABLED, "key_combinations", &GroupOn)
+	Categories := CategoryEnabled.Clone()
+	Categories["KeyCombinations"] := GroupOn ? true : false
+	Parameters := ConfigScopeLiveParameters(Updates)
+	Enabled := Chords["enabled"]
+	ChordState := _KeyCombinationChordsCandidate(Chords["chords"], Chords["config"], Enabled)
+	Swap() {
+		global CategoryEnabled, GestureActionParameters, _KeyCombinationChordsEnabled
+		_KeyCombinationPublishSlots(Taps, Holds)
+		_KeyCombinationChordsEnabled := Enabled
+		_KeyCombinationChordsSwap(ChordState)
+		CategoryEnabled := Categories
+		GestureActionParameters := Parameters
+		return true
+	}
+	return Swap
 }
 
 ; The pair catalogue owns slot identities; the shared manifest owns presets.
@@ -922,26 +1000,26 @@ KeyCombinationChordPickerItems(Items := 0) {
 
 ; Opens the shared action picker on a pair's hold slot: the shared hold
 ; options, the current one marked, the window titled by the slot and the pair.
-; A pick is committed while the picker is open; the script reloads once it
-; has closed.
+; A pick is committed and applied while the picker is open; the tray is
+; rebuilt once it has closed.
 ; @param PairId {String} A pair id.
 ; @param PairLabel {String} « First + Second ».
 ; @param OpenFn {Func} Replaces ShowActionPicker in tests.
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Any} What the picker returns.
-KeyCombinationShowHoldPicker(PairId, PairLabel, OpenFn := 0, Path := "", ReloadFn := 0) {
+KeyCombinationShowHoldPicker(PairId, PairLabel, OpenFn := 0, Path := "", RebuildFn := 0) {
 	if !(KeyCombinationParsePair(PairId) is Map)
 		throw ValueError("Unknown key combination.", -1, PairId)
 	Slot := Map("items", TapHoldHoldPickerItems(),
-		"after_close", (*) => HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend())
+		"after_close", (*) => MenuFollowLiveChange("KeyCombinations", RebuildFn))
 	Open := HasMethod(OpenFn, "Call") ? OpenFn : ShowActionPicker
 	return Open.Call(t("menu.shortcuts.key_combinations_hold_hold_title_prefix") . PairLabel,
 		KeyCombinationHoldOf(PairId), KeyCombinationCommitHoldPick.Bind(PairId, Path), false, "", Slot)
 }
 
-; Writes a hold picked for a pair, without reloading: the picker reloads
-; once it has closed.
+; Writes and applies a hold picked for a pair, without a tray rebuild: the
+; picker rebuilds it once it has closed.
 ; @param PairId {String} A pair id.
 ; @param Path {String} The config.toml to write; ConfigurationFile when "".
 ; @param PickId {String} The picked id ("none" empties the slot).
@@ -1169,6 +1247,8 @@ global _KeyCombinationChordReplaying := ""
 global _KeyCombinationChordTimerFn := 0
 ; The waiting/queued batch keeps the lifecycle authority admitted before probes.
 global _KeyCombinationChordOwner := 0
+; The private [mod_combos] enabled switch the boot read: off, no chord is armed.
+global _KeyCombinationChordsEnabled := true
 
 ; The production effects of the engine, replaced by recorders in the unit suite.
 _KeyCombinationChordPorts() {
@@ -1217,23 +1297,38 @@ _KeyCombinationChordBootEnabled(Snapshot) {
 }
 
 KeyCombinationChordsReadConfig(Cache) {
-	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
+	global KeyCombinationChordConfig, _KeyCombinationChordsEnabled
+	Read := _KeyCombinationChordsRead(Cache, ConfigTomlBootSnapshot(Cache))
+	KeyCombinationChordConfig := Read["config"]
+	Chords := Read["chords"], Enabled := Read["enabled"]
+	_KeyCombinationChordsEnabled := Enabled
+	_KeyCombinationChordsSwap(_KeyCombinationChordsCandidate(Chords, KeyCombinationChordConfig))
+	if !Enabled || Chords.Count == 0
+		return
+	LoggerInfo("KeyCombinations", "Key chords read: {1} chord(s), {2} ms, symmetric={3}.", Chords.Count,
+		KeyCombinationChordConfig[ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS], KeyCombinationChordConfig[MenuCommand.COMBO_SYMMETRIC])
+}
+
+; Reads the chords, their settings and their private switch from a parsed
+; configuration and its snapshot (0 when the cache has none), reporting what
+; it leaves empty. Publishes nothing.
+; @returns {Map} "chords", "config" and "enabled".
+_KeyCombinationChordsRead(Cache, Snapshot) {
 	global KEY_COMBINATION_NONE, GESTURE_ACTIONS, KEY_COMBINATION_CHORD_REFUSED_ACTIONS
 	Stored := (Cache is Map) && Cache.Has(ConfigLeaf.MOD_COMBOS) ? Cache[ConfigLeaf.MOD_COMBOS] : Map()
 	Delay := Stored.Get(ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS, ManifestDefaultFor(ConfigKey.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS))
 	Symmetric := Stored.Get("symmetric", ManifestDefaultFor(ConfigKey.MOD_COMBOS_SYMMETRIC))
 	Enabled := Stored.Get("enabled", true)
-	Snapshot := ConfigTomlBootSnapshot(Cache)
 	if IsObject(Snapshot) {
 		ConfigTomlBootSnapshotValue(Snapshot, ConfigLeaf.MOD_COMBOS, ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS, &Delay)
 		ConfigTomlBootSnapshotValue(Snapshot, ConfigLeaf.MOD_COMBOS, "symmetric", &Symmetric)
 		Enabled := _KeyCombinationChordBootEnabled(Snapshot)
 	}
-	try KeyCombinationChordConfig := KeyCombinationChordSettings(
+	try Config := KeyCombinationChordSettings(
 		IsNumber(Delay) ? Delay + 0 : Delay, Symmetric ? 1 : 0)
 	catch as Err {
 		LoggerWarn("KeyCombinations", "[mod_combos] is refused ({1}): the declared delay and symmetry apply.", Err.Message)
-		KeyCombinationChordConfig := _KeyCombinationChordDeclaredSettings()
+		Config := _KeyCombinationChordDeclaredSettings()
 	}
 	Chords := Map()
 	if (Cache is Map) {
@@ -1251,30 +1346,70 @@ KeyCombinationChordsReadConfig(Cache) {
 			}
 		}
 	}
-	KeyCombinationChords := Chords
-	_KeyCombinationChordPolicy := 0
-	_KeyCombinationChordFirsts := Map()
-	if !Enabled || Chords.Count == 0
-		return
-	Pairs := []
-	Ids := KeyCombinationKeyIds()
-	for _, First in Ids {
-		for _, Second in Ids {
-			if (First != Second)
-				Pairs.Push(Map("id", KeyCombinationPairId(First, Second), "first", First, "second", Second))
+	return Map("chords", Chords, "config", Config, "enabled", Enabled ? true : false)
+}
+
+; Builds the chord state the engine reads from its chords and settings: the
+; policy and the first keys it can wait on, none while the private switch the
+; boot read is off. Computed before a commit, so the publication is a swap.
+; @param Chords {Map} Owner pair id -> action.
+; @param Config {Map} KeyCombinationChordSettings's shape.
+; @returns {Map} "chords", "config", "policy" and "firsts".
+_KeyCombinationChordsCandidate(Chords, Config, Enabled := unset) {
+	global _KeyCombinationChordsEnabled
+	Policy := 0, Firsts := Map()
+	if (IsSet(Enabled) ? Enabled : _KeyCombinationChordsEnabled) && Chords.Count > 0 {
+		Pairs := []
+		Ids := KeyCombinationKeyIds()
+		for _, First in Ids {
+			for _, Second in Ids {
+				if (First != Second)
+					Pairs.Push(Map("id", KeyCombinationPairId(First, Second), "first", First, "second", Second))
+			}
 		}
-	}
-	_KeyCombinationChordPolicy := KeyCombinationChordPolicy(Pairs, Chords, KeyCombinationChordConfig)
-	for _, First in Ids {
-		for _, Second in Ids {
-			if (First != Second && _KeyCombinationChordPolicy.Choose(First, Second, 0)) {
-				_KeyCombinationChordFirsts[First] := true
-				break
+		Policy := KeyCombinationChordPolicy(Pairs, Chords, Config)
+		for _, First in Ids {
+			for _, Second in Ids {
+				if (First != Second && Policy.Choose(First, Second, 0)) {
+					Firsts[First] := true
+					break
+				}
 			}
 		}
 	}
-	LoggerInfo("KeyCombinations", "Key chords read: {1} chord(s), {2} ms, symmetric={3}.", Chords.Count,
-		KeyCombinationChordConfig[ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS], KeyCombinationChordConfig[MenuCommand.COMBO_SYMMETRIC])
+	return Map("chords", Chords, "config", Config, "policy", Policy, "firsts", Firsts)
+}
+
+; Publishes a chord state as one memory swap; the chord hotkeys ask it at
+; each press, so a chord, its delay or its symmetry needs no reload.
+; @param State {Map} As _KeyCombinationChordsCandidate returns.
+; @returns {Boolean} True.
+_KeyCombinationChordsSwap(State) {
+	global KeyCombinationChords, KeyCombinationChordConfig, _KeyCombinationChordPolicy, _KeyCombinationChordFirsts
+	KeyCombinationChords := State["chords"]
+	KeyCombinationChordConfig := State["config"]
+	_KeyCombinationChordPolicy := State["policy"]
+	_KeyCombinationChordFirsts := State["firsts"]
+	return true
+}
+
+; Commits chord rows and swaps in the state they leave, then rebuilds the tray.
+; @param Path {String} The config.toml to write; ConfigurationFile when "".
+; @param Rows {Array} The config rows.
+; @param Context {String} What the failure notice names.
+; @param Chords {Map} The chords after the rows.
+; @param Config {Map} The settings after the rows.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
+; @returns {Boolean} False when nothing was committed.
+_KeyCombinationChordsCommit(Path, Rows, Context, Chords, Config, RebuildFn) {
+	global ConfigurationFile
+	State := _KeyCombinationChordsCandidate(Chords, Config)
+	if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, Rows, Context, 0, 0,
+			_KeyCombinationChordsSwap.Bind(State))
+		return false
+	LoggerInfo("KeyCombinations", "Key chords applied live: {1} chord(s), {2} ms, symmetric={3}.", Chords.Count,
+		Config[ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS], Config[MenuCommand.COMBO_SYMMETRIC])
+	return MenuFollowLiveChange("KeyCombinations", RebuildFn)
 }
 
 ; Whether a key can be part of a chord on the layout in force (point 5).
@@ -1686,24 +1821,24 @@ _KeyCombinationChordArmPoll(Armed) {
 ; @param PairId {String} A pair id.
 ; @param ActionName {String} A catalogue action id, or "none".
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
-SetKeyCombinationChord(PairId, ActionName, Path := "", ReloadFn := 0) {
-	global KEY_COMBINATION_NONE, GESTURE_ACTIONS, KEY_COMBINATION_CHORD_REFUSED_ACTIONS, ConfigurationFile
+SetKeyCombinationChord(PairId, ActionName, Path := "", RebuildFn := 0) {
+	global KEY_COMBINATION_NONE, GESTURE_ACTIONS, KEY_COMBINATION_CHORD_REFUSED_ACTIONS, KeyCombinationChords
 	if !KeyCombinationChordPairIsAllowed(PairId)
 		throw ValueError("This key combination cannot hold a chord.", -1, PairId)
 	if (ActionName != KEY_COMBINATION_NONE
 			&& (!GESTURE_ACTIONS.Has(ActionName) || KEY_COMBINATION_CHORD_REFUSED_ACTIONS.Has(ActionName)))
 		throw ValueError("This action cannot be a chord.", -1, ActionName)
-	Row := { Section: "mod_combos.config." . KeyCombinationChordOwnerPair(PairId), Key: "combo" }
+	Owner := KeyCombinationChordOwnerPair(PairId)
+	Row := { Section: "mod_combos.config." . Owner, Key: "combo" }
 	if (ActionName == KEY_COMBINATION_NONE)
 		Row.Delete := 1
 	else
 		Row.Value := ActionName
-	if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, [Row], "the chord of key combination '" . PairId . "'")
-		return false
 	LoggerInfo("KeyCombinations", "Pair '{1}' chord → '{2}'.", PairId, ActionName)
-	return HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend()
+	return _KeyCombinationChordsCommit(Path, [Row], "the chord of key combination '" . PairId . "'",
+		_KeyCombinationSlotsWith(KeyCombinationChords, Owner, ActionName), KeyCombinationChordCurrentSettings(), RebuildFn)
 }
 
 ; The pair whose slot holds PairId's chord: itself, or under symmetry the earlier of
@@ -1754,16 +1889,17 @@ _KeyCombinationChordLabel(PairId) {
 	return GestureActionDisplayLabel(Action, KeyCombinationBindingId(KeyCombinationChordOwnerPair(PairId)))
 }
 
-; Flips the symmetry of the chords, then reloads.
+; Flips the symmetry of the chords, live.
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
-KeyCombinationChordToggleSymmetric(Path := "", ReloadFn := 0) {
-	global ConfigurationFile
-	Rows := [ManifestSparseOperation(ConfigKey.MOD_COMBOS_SYMMETRIC, !KeyCombinationChordCurrentSettings()[MenuCommand.COMBO_SYMMETRIC])]
-	if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, Rows, "the symmetry of the key chords")
-		return false
-	return HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend()
+KeyCombinationChordToggleSymmetric(Path := "", RebuildFn := 0) {
+	global KeyCombinationChords
+	Current := KeyCombinationChordCurrentSettings()
+	Symmetric := Current[MenuCommand.COMBO_SYMMETRIC] ? 0 : 1
+	Rows := [ManifestSparseOperation(ConfigKey.MOD_COMBOS_SYMMETRIC, Symmetric ? true : false)]
+	return _KeyCombinationChordsCommit(Path, Rows, "the symmetry of the key chords", KeyCombinationChords,
+		KeyCombinationChordSettings(Current[ConfigLeaf.SIMULTANEOUS_THRESHOLD_MS], Symmetric), RebuildFn)
 }
 
 ; The rows that copy every pair's tap slot into its chord slot, planned from one
@@ -1814,21 +1950,35 @@ KeyCombinationChordCopyRows(Snapshot, AllowedFn := 0) {
 }
 
 ; Reads the configuration only once the commit owns it, so a sibling write
-; cannot slip between the plan and its batch.
+; cannot slip between the plan and its batch; the chords it leaves are swapped
+; in with the write.
 _KeyCombinationBuildChordCopyPlan(Path, Outcome, AllowedFn := 0) {
+	global KeyCombinationChords
 	Content := FileExist(Path) ? FSReadStrict(Path) : ""
 	Rows := KeyCombinationChordCopyRows(ConfigTomlDecodeSnapshot(Content), AllowedFn)
 	Outcome.rows := Rows.Length
-	return Rows.Length ? { updates: Rows } : { noop: true }
+	if !Rows.Length
+		return { noop: true }
+	Chords := KeyCombinationChords.Clone()
+	for Row in Rows {
+		Owner := SubStr(Row.Section, StrLen("mod_combos.config.") + 1)
+		if Row.HasOwnProp("Delete") && Row.Delete {
+			if Chords.Has(Owner)
+				Chords.Delete(Owner)
+		} else
+			Chords[Owner] := Row.Value
+	}
+	return { updates: Rows,
+		publish: _KeyCombinationChordsSwap.Bind(_KeyCombinationChordsCandidate(Chords, KeyCombinationChordCurrentSettings())) }
 }
 
 ; The « Copy tap → combo » command, as on macOS and Linux: every pair's chord
-; slot takes its tap action in one config batch, then the driver reloads.
+; slot takes its tap action in one config batch, live.
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @param AllowedFn {Func} Replaces KeyCombinationChordPairIsAllowed in tests.
 ; @returns {Boolean} False when nothing was committed.
-KeyCombinationCopyTapsToChords(Path := "", ReloadFn := 0, AllowedFn := 0) {
+KeyCombinationCopyTapsToChords(Path := "", RebuildFn := 0, AllowedFn := 0) {
 	global ConfigurationFile
 	Target := Path != "" ? Path : ConfigurationFile
 	Outcome := { rows: 0 }
@@ -1839,8 +1989,8 @@ KeyCombinationCopyTapsToChords(Path := "", ReloadFn := 0, AllowedFn := 0) {
 		LoggerInfo("KeyCombinations", "Every chord already runs its pair's tap: nothing to copy.")
 		return true
 	}
-	LoggerInfo("KeyCombinations", "{1} chord slot(s) copied from their tap.", Outcome.rows)
-	return HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend()
+	LoggerInfo("KeyCombinations", "{1} chord slot(s) copied from their tap, live.", Outcome.rows)
+	return MenuFollowLiveChange("KeyCombinations", RebuildFn)
 }
 
 ; The list provider of the manifest's "combo_timings" entry: the delay of the chords.
@@ -1864,14 +2014,14 @@ KeyCombinationChordPromptDelay() {
 	return KeyCombinationChordCommitDelay(Trim(Box.Value))
 }
 
-; Persists a delay typed by the user, then reloads; anything but a positive number
+; Persists a delay typed by the user, live; anything but a positive number
 ; is reported and changes nothing.
 ; @param Text {String} What was typed.
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @returns {Boolean} False when nothing was committed.
-KeyCombinationChordCommitDelay(Text, Path := "", ReloadFn := 0) {
-	global ConfigurationFile
+KeyCombinationChordCommitDelay(Text, Path := "", RebuildFn := 0) {
+	global KeyCombinationChords
 	; The shared value schema owns the accepted range and its localized refusal.
 	; A blank answer resets the setting to its default (PCK-13).
 	Typed := ValueCheckParseEntry(ValueCheckEntryFor(ConfigKey.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS), Text,
@@ -1882,7 +2032,6 @@ KeyCombinationChordCommitDelay(Text, Path := "", ReloadFn := 0) {
 	}
 	Parsed := Typed["value"]
 	Rows := [ManifestSparseOperation(ConfigKey.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS, Parsed)]
-	if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, Rows, "the delay of the key chords")
-		return false
-	return HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend()
+	return _KeyCombinationChordsCommit(Path, Rows, "the delay of the key chords", KeyCombinationChords,
+		KeyCombinationChordSettings(Parsed, KeyCombinationChordCurrentSettings()[MenuCommand.COMBO_SYMMETRIC]), RebuildFn)
 }

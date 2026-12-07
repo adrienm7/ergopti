@@ -294,68 +294,96 @@ local function shipped_split_registry(only)
 				end
 				helpers.assert_eq(observed, baseline, "loading or disabling current families preserves every foreign mapping field")
 			end
-			for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+			for _, section in ipairs(require("tests.lua.common_autocorrection_split_contract").sections(helpers.shared)) do
 				helpers.assert_true(Storage.set(require("hotstrings.engine.expander.section_keys").current("autocorrection", section), only == nil or section == only))
 			end
 			helpers.assert_true(Registry.load_toml("autocorrection", helpers.shared("hotstrings/data/catalogue/autocorrection.toml")))
 			-- Native registration adds NBSP/NNBSP aliases to these three spaced
 			-- triggers. Name the six expectations explicitly, independently of
 			-- the production variant builder or the captured source reader.
-			local aliases = {
-				["azure devops"] = { "azure" .. utf8.char(0xA0) .. "devops", "azure" .. utf8.char(0x202F) .. "devops" },
-				["data science"] = { "data" .. utf8.char(0xA0) .. "science", "data" .. utf8.char(0x202F) .. "science" },
-				["data scientist"] = { "data" .. utf8.char(0xA0) .. "scientist", "data" .. utf8.char(0x202F) .. "scientist" },
-			}
+			-- Native registration adds an NBSP and an NNBSP alias to each spaced
+			-- trigger. The expectations come from the shipped file through the
+			-- shared parser, not from the production variant builder.
+			local Reader = require("core.text.engine.toml_codec.reader")
+			local shipped = assert(Reader.parse(helpers.shared("hotstrings/data/catalogue/autocorrection.toml")))
+			-- A case-insensitive rule that waits for its terminator (the per-app
+			-- phrases such as « avec excel ») is registered lower, Title and
+			-- UPPER. Those shipped triggers are lowercase ASCII words, so the
+			-- two other forms are written here without the production builder.
+			local function case_forms(entry)
+				local forms = { entry.trigger }
+				if entry.is_case_sensitive ~= false or entry.auto_expand ~= false then return forms end
+				helpers.assert_true(entry.trigger:match("^[a-z ]+$") ~= nil,
+					"the case-form model covers lowercase ASCII words only: " .. entry.trigger)
+				local title, upper = entry.trigger:sub(1, 1):upper() .. entry.trigger:sub(2), entry.trigger:upper()
+				forms[#forms + 1] = title
+				if upper ~= title then forms[#forms + 1] = upper end
+				return forms
+			end
+			local section_of, expected_rows = {}, {}
+			for _, section in ipairs(shipped.sections_order) do
+				-- A "-" is a menu separator, not a section.
+				for _, entry in ipairs(section == "-" and {} or shipped.sections[section].entries) do
+					for _, form in ipairs(case_forms(entry)) do section_of[form] = section end
+					if only == nil or section == only then expected_rows[#expected_rows + 1] = entry end
+				end
+			end
+			local function canonical(trigger)
+				return (trigger:gsub(utf8.char(0xA0), " "):gsub(utf8.char(0x202F), " "))
+			end
 			local mappings, owned_count = {}, 0
 			for _, mapping in ipairs(state.mappings) do
 				if mapping.group == expected.category then
-					helpers.assert_eq(mapping.section, assignment[mapping.trigger:gsub(utf8.char(0xA0), " "):gsub(utf8.char(0x202F), " ")])
+					helpers.assert_eq(mapping.section, section_of[canonical(mapping.trigger)], "the shipped section of " .. mapping.trigger)
 					helpers.assert_nil(mappings[mapping.trigger], "duplicate owned native registration")
 					mappings[mapping.trigger] = mapping
 					owned_count = owned_count + 1
 				end
 			end
-			helpers.assert_eq(owned_count, ({ names = 36, abbreviations = 95, technical_terms = 15 })[only] or 146, "independent section counts include exactly the owned aliases")
+			local expected_count = 0
+			for _, entry in ipairs(expected_rows) do
+				expected_count = expected_count + #case_forms(entry) * (entry.trigger:find(" ", 1, true) and 3 or 1)
+			end
+			helpers.assert_eq(owned_count, expected_count, "each selected rule and exactly its owned aliases")
 			helpers.assert_eq(#state.mappings, baseline_count + owned_count)
 			assert_foreign_preserved()
-			local function assert_mapping(actual, row, trigger, sequence)
+			local function assert_mapping(actual, entry, trigger)
 				helpers.assert_true(actual ~= nil, "the native registry keeps " .. trigger)
 				helpers.assert_eq(actual.trigger, trigger)
 				helpers.assert_eq(actual.group, expected.category)
-				helpers.assert_eq(actual.section, assignment[row.trigger])
-				helpers.assert_eq(actual.repl, row.output)
-				helpers.assert_eq(actual.is_word, row.is_word)
-				helpers.assert_eq(actual.auto, row.auto_expand)
-				helpers.assert_eq(actual.final_result, row.final_result)
+				helpers.assert_eq(actual.section, section_of[entry.trigger])
+				helpers.assert_eq(actual.repl, entry.output)
+				helpers.assert_eq(actual.is_word, entry.is_word)
+				helpers.assert_eq(actual.auto, entry.auto_expand)
+				helpers.assert_eq(actual.final_result, entry.final_result)
 				helpers.assert_eq(actual.is_private, false)
-				helpers.assert_eq(actual.match_mode, "fold")
 				helpers.assert_eq(actual.priority, expected.source_priority)
-				helpers.assert_eq(actual.seq, sequence, "registration order is part of collision precedence")
+				helpers.assert_true(actual.seq > baseline_seq, "every owned rule registers after the foreign one")
 			end
-			local alias_count, canonical_count = 0, 0
+			for _, entry in ipairs(expected_rows) do
+				assert_mapping(mappings[entry.trigger], entry, entry.trigger)
+				if entry.trigger:find(" ", 1, true) then
+					for _, space in ipairs({ utf8.char(0xA0), utf8.char(0x202F) }) do
+						local alias = entry.trigger:gsub(" ", space)
+						assert_mapping(mappings[alias], entry, alias)
+					end
+				end
+			end
+			-- Every captured rule kept neutral keeps its captured output and flags.
 			for _, row in ipairs(expected.entries) do
-				if only == nil or assignment[row.trigger] == only then
-				local sequence = baseline_seq + canonical_count + 1 + alias_count
-				assert_mapping(mappings[row.trigger], row, row.trigger, sequence)
-				canonical_count = canonical_count + 1
-				for index, trigger in ipairs(aliases[row.trigger] or {}) do
-					assert_mapping(mappings[trigger], row, trigger, sequence + index)
-					alias_count = alias_count + 1
-				end
+				local section = assignment[row.trigger]
+				if section and (only == nil or section == only) then
+					local actual = mappings[row.trigger]
+					helpers.assert_eq(actual.repl, row.output)
+					helpers.assert_eq(actual.match_mode, "fold")
 				end
 			end
-			helpers.assert_eq(canonical_count, ({ names = 34, abbreviations = 95, technical_terms = 11 })[only] or 140)
-			helpers.assert_eq(alias_count, ({ names = 2, abbreviations = 0, technical_terms = 4 })[only] or 6)
 			helpers.assert_eq(state.groups.autocorrection.delay_metadata.delay,
 				require("tests.lua.common_autocorrection_split_contract").SHIPPED_DELAY,
 				"the split file's category delay reaches the registry")
 			local Expander = helpers.load_with_stubs("hotstrings.engine.expander.expander")
 			helpers.assert_true(Expander.init(state, Registry, {}))
-			for _, case in ipairs({
-				{ section = "names", trigger = "chatgpt", output = "ChatGPT" },
-				{ section = "abbreviations", trigger = "api", output = "API" },
-				{ section = "technical_terms", trigger = "adaboost", output = "AdaBoost" },
-			}) do
+			for _, case in ipairs(require("tests.lua.common_autocorrection_split_contract").SAMPLES) do
 				local mapping = mappings[case.trigger]
 				if only == nil or only == case.section then
 					helpers.assert_true(mapping ~= nil)
@@ -365,7 +393,7 @@ local function shipped_split_registry(only)
 					helpers.assert_nil(mapping, "unselected families expose no candidate to the native expander")
 				end
 			end
-			for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+			for _, section in ipairs(require("tests.lua.common_autocorrection_split_contract").sections(helpers.shared)) do
 				helpers.assert_true(Storage.set(require("hotstrings.engine.expander.section_keys").current("autocorrection", section), false))
 			end
 			helpers.assert_true(Registry.reload_toml("autocorrection", helpers.shared("hotstrings/data/catalogue/autocorrection.toml")))
@@ -378,8 +406,8 @@ local function shipped_split_registry(only)
 end
 
 helpers.describe("common autocorrection shipped split registry", function()
-	helpers.it("(common-autocorrection-split) registers all three families in independent historical order", function() shipped_split_registry(nil) end)
-	for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+	helpers.it("(common-autocorrection-split) registers every family with its captured rules", function() shipped_split_registry(nil) end)
+	for _, section in ipairs(require("tests.lua.common_autocorrection_split_contract").sections(helpers.shared)) do
 		helpers.it("(common-autocorrection-split) registers and disables only " .. section, function() shipped_split_registry(section) end)
 	end
 end)

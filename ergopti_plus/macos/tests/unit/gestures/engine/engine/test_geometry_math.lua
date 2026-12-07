@@ -53,13 +53,16 @@ helpers.describe("gesture geometry", function()
 	end)
 
 	helpers.it("fires incremental actions at the first and subsequent thresholds", function()
+		-- The first action at the swipe minimum (1.5 mm), each further one a step
+		-- later; a step below the minimum fires after one step.
 		for _, case in ipairs({
-			{ 3.99, 6, 0 }, { 4, 6, 1 }, { 9.99, 6, 1 }, { 10, 6, 2 },
-			{ 1.99, 2, 0 }, { 2, 2, 1 }, { 4, 2, 2 },
+			{ 1.49, 6, 0 }, { 1.5, 6, 1 }, { 7.49, 6, 1 }, { 7.5, 6, 2 },
+			{ 0.99, 1, 0 }, { 1, 1, 1 }, { 2, 1, 2 },
 		}) do
 			helpers.assert_eq(Geometry.incrementalSteps(case[1], case[2]), case[3])
 		end
-		helpers.assert_eq(Geometry.incrementalReverseMin(6, 0.5), 2)
+		-- A reversal needs half the step, never less than the floor.
+		helpers.assert_eq(Geometry.incrementalReverseMin(6, 0.5), 3)
 		helpers.assert_eq(Geometry.incrementalReverseMin(2, 1.5), 1.5)
 		for _, step in ipairs({ 0, -1 }) do
 			helpers.assert_eq(pcall(Geometry.incrementalSteps, 10, step), false)

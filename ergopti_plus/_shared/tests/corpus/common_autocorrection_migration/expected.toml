@@ -5,13 +5,13 @@ owner = "unchanged"
 # Legacy notes survive owned leaf retirement.
 unknown = { preserve = "exact bytes" }
 
-[autocorrection.names]
+[autocorrection.brands_consumer]
 delay = 0.2 # Explicit new choice wins.
 show_tooltip = true
 color = "#123456"
 priority = 23
 
-[autocorrection.abbreviations]
+[autocorrection.acronyms_tech]
 color = "#abcdef"
 delay = 0.875
 priority = 23
@@ -20,7 +20,37 @@ show_tooltip = false
 [[foreign.records]]
 text = "caps is not a migration source here"
 
-[autocorrection.technical_terms]
+[autocorrection.acronyms_general]
+color = "#123456"
+delay = 0.875
+priority = 23
+show_tooltip = false
+
+[autocorrection.brands_dev]
+color = "#123456"
+delay = 0.875
+priority = 23
+show_tooltip = false
+
+[autocorrection.brands_risky]
+color = "#123456"
+delay = 0.875
+priority = 23
+show_tooltip = false
+
+[autocorrection.data_science]
+color = "#123456"
+delay = 0.875
+priority = 23
+show_tooltip = false
+
+[autocorrection.media]
+color = "#123456"
+delay = 0.875
+priority = 23
+show_tooltip = false
+
+[autocorrection.typesetting]
 color = "#123456"
 delay = 0.875
 priority = 23

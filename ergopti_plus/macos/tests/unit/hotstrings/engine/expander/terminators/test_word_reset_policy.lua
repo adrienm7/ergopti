@@ -237,6 +237,21 @@ helpers.describe("hotstrings.idle_reset_seconds: a pause starts a new word", fun
 		end)
 	end)
 
+	-- A new window or title starts a word, as a new focused control does on
+	-- Windows and a focus change on Linux: at an unknown start the mid-word
+	-- `rrê` > `rru` beat its word-start mask `arrê`, so « arrête » typed after
+	-- a window change became « arrute » (maintainer report of 2026-12-06).
+	helpers.it("a window change restarts the buffer at a word start", function()
+		with_keymap(function(f)
+			mid_word(f, 0)
+			require("hotstrings.engine.expander.utils").is_ignored_window = function() return false, 2 end
+			helpers.assert_eq(f.type_char("d"), false, "the letter is typed")
+			helpers.assert_eq(f.state.buffer, "d", "the other window's word is forgotten")
+			helpers.assert_eq(f.state.start_is_word_boundary, true,
+				"a word-start mask such as « arrê » applies to the first word typed there")
+		end)
+	end)
+
 	helpers.it("0 disables the reset whatever the pause", function()
 		with_keymap(function(f)
 			helpers.assert_eq(f.keymap.set_idle_reset_seconds(0), true)

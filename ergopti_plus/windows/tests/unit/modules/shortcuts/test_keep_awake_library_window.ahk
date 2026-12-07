@@ -34,3 +34,24 @@ _TKAL_FreshIds() {
 	AssertEqual("a_b", KeepAwakeLibraryFreshId("a b", (Id) => false), "characters outside an id are replaced")
 }
 Test("keep-awake library: an import never reuses a taken id (keep-awake-library-fresh-id)", _TKAL_FreshIds)
+
+_TKAL_EmptyListsStayArrays() {
+	Preset := Map("id", "simple", "allowed_apps", Map("macos", [], "windows", [], "linux", []), "images", [], "texts", [])
+	Text := KeepAwakeLibraryJson(Preset)
+	AssertTrue(InStr(Text, '"images":[]'), "an empty image list is an array: " . Text)
+	AssertTrue(InStr(Text, '"texts":[]'), "an empty text list is an array: " . Text)
+	AssertTrue(InStr(Text, '"windows":[]'), "an empty app list is an array: " . Text)
+}
+; The macOS and Linux hosts sent these lists as {} and the shared page's redraw
+; failed on them, so an added target never showed; the Windows twin must keep [].
+Test("keep-awake library: empty lists reach the page as arrays (keep-awake-library-empty-arrays)", _TKAL_EmptyListsStayArrays)
+
+_TKAL_UnknownActionAnswered() {
+	Fake := {Calls: []}
+	Fake.DefineProp("Eval", {Call: (Self, Js) => Self.Calls.Push(Js)})
+	_KALMessage(Fake, Map("action", "nope"))
+	AssertEqual(1, Fake.Calls.Length, "the page gets one answer")
+	AssertTrue(InStr(Fake.Calls[1], "window.onFailure(") && InStr(Fake.Calls[1], '"reason":"invalid_request"'),
+		"an unknown action is answered with onFailure: " . Fake.Calls[1])
+}
+Test("keep-awake library: an unknown message is answered, never silent (keep-awake-library-unknown-action)", _TKAL_UnknownActionAnswered)

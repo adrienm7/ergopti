@@ -398,6 +398,20 @@ _TQA_QuitOverLogFlush() {
 Test("quit: a Quit that interrupted a log flush retries itself, with no error (quit-over-log-flush)",
 	_TQA_QuitOverLogFlush)
 
+; Issue #114: the metrics focus callback outlived OnExit. AutoHotkey then frees
+; the statics while it still retrieves messages, and a foreground change ran
+; PerfCount against a released owner: « This static variable has not been
+; assigned a value. Specifically: Owner ».
+_TQA_ExitRetiresFocusHook() {
+	Receipt := _TQA_ExitOverFlush("quit")
+	AssertContains(Receipt, "exited=1 reason=Exit vetoes=1",
+		"the scenario is one refused attempt followed by the accepted exit")
+	AssertContains(Receipt, "focus_stops=1",
+		"the accepted exit retires the focus hook once; the refused attempt keeps it")
+}
+Test("quit: the accepted exit retires the metrics focus hook before AutoHotkey frees its statics (issue-114-quit-static-owner)",
+	_TQA_ExitRetiresFocusHook)
+
 ; A silent quit on 2026-11-01 left a clean teardown and nothing saying what asked for it.
 _TQA_EveryExitSaysWhoAsked() {
 	Quit := _TQA_ExitOverFlush("quit")

@@ -727,9 +727,11 @@ function M.build(ctx)
 		local providers = {
 			["script_control_shortcuts"] = function()
 				local rows = {}
+				-- Named with the key that runs the chords now, as the tray hints are.
+				local holder = script_control.script_chord_holder()
 				for _, slot in ipairs(script_control.script_chord_slots()) do
 					local current = state.script_control_shortcuts[slot.id] or "none"
-					local slot_label = ScriptChordLabels.label(slot.id)
+					local slot_label = ScriptChordLabels.label(slot.id, holder)
 					-- A setting: it runs while paused and takes effect on resume, so the
 					-- chord that resumes stays the one active at pause time (EDD-1, the
 					-- maintainer's decision of 2026-11-14; script_control defers it).

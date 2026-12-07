@@ -84,6 +84,7 @@ helpers.describe("configured shortcut row labels", function()
 						script_control_shortcuts = { script_altgr_enter = "open_url", script_altgr_backspace = "none",
 							script_altgr_delete = "none", script_altgr_escape = "none" } },
 					script_control = { ACTIONS = { "none", "open_url" }, SCRIPT_BINDING_PREFIX = script_prefix,
+						script_chord_holder = function() return "right_option" end,
 						script_chord_slots = function()
 							return { { id = "script_altgr_enter" }, { id = "script_altgr_backspace" },
 								{ id = "script_altgr_delete" }, { id = "script_altgr_escape" } }
@@ -162,6 +163,7 @@ helpers.describe("real script-action catalogue projection", function()
 			local published, saves, updates = {}, 0, 0
 			local control = { ACTIONS = script.ACTIONS, SCRIPT_BINDING_PREFIX = script.BINDING_PREFIX,
 				script_chord_slots = script.slots,
+				script_chord_holder = function() return script.CHORD_HOLDER.RIGHT_OPTION end,
 				set_shortcut_action = function(slot, action) published[#published + 1] = { slot, action }; return true end }
 			local state = { shortcuts = true, script_control_enabled = true, script_control_shortcuts = {} }
 			for _, slot in ipairs(control.script_chord_slots()) do state.script_control_shortcuts[slot.id] = "none" end

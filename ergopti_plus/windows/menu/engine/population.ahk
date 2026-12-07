@@ -831,9 +831,18 @@ MenuPopulation_Resume() {
 		_MenuPopulationPublished.Start()
 }
 
-/** Retires timer and native-menu references when the driver exits. */
+/**
+ * Retires timer and native-menu references when the driver exits.
+ * A reload a successor requests is accepted inside the tray's modal menu loop
+ * when the menu is open; that loop keeps sending WM_INITMENUPOPUP while the
+ * script frees its variables, and every handler it reaches then fails on a
+ * freed static (one error window per submenu). The open menu is closed and the
+ * handler removed before anything is freed.
+ */
 MenuPopulation_Shutdown() {
 	global _MenuPopulationPublished, _MenuDeferredChildren
+	TrayMenuCancelNavigation()
+	OnMessage(0x117, MenuPopulation_OnInitPopup, 0)
 	_MenuDeferredChildren.Clear()
 	if IsSet(_MenuPopulationPublished) && _MenuPopulationPublished is MenuPopulation {
 		_MenuPopulationPublished.Stop()

@@ -441,6 +441,22 @@ Test("dynamic hotstrings: the short +33 trigger of a number stored without its 0
 		Map("phone_number", "612345678", "phone_number_clean", "6 12 34 56 78",
 			"social_security_number", "1 99 99 99 999 999 99", "iban", "FR76 1234 5678 9012 3456 789")))
 
+; The first-boot example number (defaults.json) completes nothing while typed:
+; « 6000 » became « 0600000000 » (maintainer report of 2026-12-06). Its explicit
+; magic-key trigger stays, and a real number keeps every completion.
+_DynHSTest_ExampleNumberCompletesNothingBody() {
+	Defaults := PersonalInfoDefaultInfo()
+	for Typed in ["6000", "600", "60000", "0600", "+3306", "+33600", "06 00", "1990", "2026", "75001"]
+		AssertFalse(IsObject(_DynHSTest_WordFeed(Typed)), "the example number completes nothing on '" . Typed . "'")
+	AssertEqual(Defaults["phone_number"], _DynHSTest_ExpandsTo("06" . Chr(0x2605)),
+		"the explicit magic-key trigger of the example number stays")
+}
+Test("dynamic hotstrings: the first-boot example number registers no typing completion (example-phone)",
+	(*) => _DynHSTest_WithWordRegistry(_DynHSTest_ExampleNumberCompletesNothingBody, [],
+		Map("phone_number", PersonalInfoDefaultInfo()["phone_number"],
+			"phone_number_clean", PersonalInfoDefaultInfo()["phone_number_clean"],
+			"social_security_number", "1 99 99 99 999 999 99", "iban", "FR76 1234 5678 9012 3456 789")))
+
 _DynHSTest_SsnAndIbanReplacementsBody() {
 	AssertEqual("199999999999999", _DynHSTest_ExpandsTo("19999"), "the raw SSN trigger types the SSN without spaces")
 	AssertEqual("1 99 99 99 999 999 99", _DynHSTest_ExpandsTo("1 99 99"), "the spaced SSN trigger types the SSN with spaces")

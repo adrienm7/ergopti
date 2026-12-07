@@ -145,32 +145,21 @@ end
 M.DEFAULT_MODES = {
 }
 
--- Default sensitivity for incremental mode: the distance per action after the
--- first (Geometry.incrementalSteps). Only the axis slots take it; every
--- direction's own default, the 25 of the vertical three-finger swipe included,
--- lives in the shared manifest.
-M.DEFAULT_SENSITIVITY = 3.5
-
 M.DEFAULT_STATE = {
 	gestures = Manifest.default_for(ConfigKeys.KEY.GESTURES_ENABLED),
 	modes = {},
 	sensitivities = {},
 }
 
--- Initialize modes and sensitivities
-for k, v in pairs(M.DEFAULT_GESTURES) do
-	if k:match("swipe") then
-		M.DEFAULT_STATE.modes[k] = "x1"
-		local isIncremental = k:match("swipe_3_left") or k:match("swipe_3_right") or k:match("swipe_3_up") or k:match("swipe_3_down")
-			or k:match("swipe_5_left") or k:match("swipe_5_right")
-		if isIncremental then M.DEFAULT_STATE.modes[k] = "incremental" end
-		-- Per-direction defaults live in the shared manifest; only the axis slots
-		-- (swipe_N_horiz), which it does not declare, take the generic step.
-		if k:match("_horiz$") then
-			M.DEFAULT_STATE.sensitivities[k] = M.DEFAULT_SENSITIVITY
-		else
-			M.DEFAULT_STATE.sensitivities[k] = Manifest.default_for("gestures.sensitivities." .. k)
-		end
+-- Every swipe slot's mode and step come from the shared manifest, as on Linux
+-- and Windows; the axis slots (swipe_N_horiz) are declared there too. A local
+-- table had drifted: it made the vertical three-finger swipes incremental
+-- (the manifest ships x1), matched the diagonals through their prefix and gave
+-- the axis slots a 3.5 mm step of their own.
+for k in pairs(M.DEFAULT_GESTURES) do
+	if k:match("^swipe_") then
+		M.DEFAULT_STATE.modes[k] = Manifest.default_for("gestures.modes." .. k)
+		M.DEFAULT_STATE.sensitivities[k] = Manifest.default_for("gestures.sensitivities." .. k)
 	end
 end
 
@@ -724,10 +713,16 @@ function M.set_mode(slot, mode)
 	return true
 end
 
+--- The manifest default step of a swipe slot.
+--- @param slot string Gesture slot identifier.
+--- @return number|nil step nil for a slot that has no step (a tap).
 local function default_sensitivity(slot)
-	return Sensitivity.coerce(M.DEFAULT_STATE.sensitivities[slot]) or M.DEFAULT_SENSITIVITY
+	return Sensitivity.coerce(M.DEFAULT_STATE.sensitivities[slot])
 end
 
+--- The step of a swipe slot: its stored value, else its manifest default.
+--- @param slot string Gesture slot identifier.
+--- @return number|nil step nil for a slot that has no step (a tap).
 function M.get_sensitivity(slot)
 	return Sensitivity.coerce(CoreState.sensitivities[slot]) or default_sensitivity(slot)
 end
@@ -745,6 +740,10 @@ end
 function M.set_sensitivity(slot, s)
 	if type(slot) ~= "string" or slot == "" then
 		Logger.error(LOG, "set_sensitivity(): slot must be a non-empty string.")
+		return false
+	end
+	if default_sensitivity(slot) == nil then
+		Logger.error(LOG, "set_sensitivity('%s'): the slot has no step (only swipes do).", slot)
 		return false
 	end
 	local n = Sensitivity.coerce(s)

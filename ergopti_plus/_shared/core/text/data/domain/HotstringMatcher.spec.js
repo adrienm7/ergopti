@@ -21,7 +21,8 @@
  * 2. Longest-match-first: candidates are sorted by trigger length descending
  *    (Registry contract). The first candidate whose trigger is a suffix of the
  *    buffer is the match. This prevents a short trigger from shadowing a longer
- *    one that subsumes it.
+ *    one that subsumes it at equal collision priority; the drivers rank a
+ *    higher priority first (maintainer decision 2026-12-04).
  * 3. Word-boundary enforcement: a mapping with is_word=true may only fire when
  *    the character immediately preceding the trigger in the buffer is a non-word
  *    character (space, tab, punctuation, start-of-buffer). The matcher checks

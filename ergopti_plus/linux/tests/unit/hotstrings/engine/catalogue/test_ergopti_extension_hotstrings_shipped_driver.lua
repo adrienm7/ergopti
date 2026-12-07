@@ -77,10 +77,10 @@ end)
 
 
 helpers.describe("Ergopti extension distance reduction", function()
-	helpers.it("(ergopti-distance-ext) loads all 101 reference rules under the historical category and common priority", function()
+	helpers.it("(ergopti-distance-ext) loads all 102 reference rules under the historical category and common priority", function()
 		local catalogue = load(true)
 		local reference = distance_reference()
-		helpers.assert_eq(#reference.entries, 101)
+		helpers.assert_eq(#reference.entries, 102)
 		local category = catalogue.categories.distancesreduction
 		helpers.assert_true(category ~= nil)
 		helpers.assert_eq(category.extension, { id = "ergopti", name = "Ergopti+" })
@@ -192,7 +192,7 @@ helpers.describe("Ergopti extension hotstrings: the user's own copies", function
 		helpers.assert_eq(categories.rolls.sections.mine.count, 1)
 		helpers.assert_eq(categories.rolls.extension, { id = "ergopti", name = "Ergopti+" },
 			"the category is still listed under the extension that binds it")
-		helpers.assert_eq(categories.sfbsreduction.count, 34, "the other bound category still comes from the extension")
+		helpers.assert_eq(categories.sfbsreduction.count, 31, "the other bound category still comes from the extension")
 	end)
 
 	helpers.it("(ergopti-hotstrings-ext) keeps the repeat corrections a user's magickey.toml declares", function()

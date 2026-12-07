@@ -72,15 +72,19 @@ RegisterEmojisSymbolsDeferred() {
 
 ; Registers the magic-key text-expansion sections into the HSE. Shared by the boot
 ; deferred pass and the live rebuild so the two code paths never diverge (mirrors
-; _RegisterEmojisSymbolsSections for the emoji/symbol categories).
+; _RegisterEmojisSymbolsSections for the emoji/symbol categories). Every section
+; the neutral magic-key file and each language pack's declare, in their [_meta]
+; order, except the ones registered elsewhere: the heavy emoji and symbol
+; sections above, deferred at boot, and the repeat corrections, which rank last.
 _RegisterTextExpansionSections() {
-	global Features
-	if Features["hotstrings"]["french_magickey"]["text_expansion"]["enabled"] {
-		LoadHotstringsSection("french_magickey", "text_expansion", Features["hotstrings"]["french_magickey"]["text_expansion"])
-	}
-	if Features["hotstrings"]["french_magickey"]["text_expansion_auto"]["enabled"] {
-		LoadHotstringsSection("french_magickey", "text_expansion_auto", Features["hotstrings"]["french_magickey"]["text_expansion_auto"])
-	}
+	Elsewhere := Map("magickey.repeat_corrections", true)
+	for Entry in _EmojisSymbolsSections()
+		Elsewhere[Entry[1] . "." . Entry[2]] := true
+	Categories := ["magickey"]
+	for Category in HotstringsLanguageCategoriesOfStem("magickey")
+		Categories.Push(Category)
+	for Category in Categories
+		HotstringsRegisterDeclaredSections(Category, Elsewhere, Map())
 }
 
 

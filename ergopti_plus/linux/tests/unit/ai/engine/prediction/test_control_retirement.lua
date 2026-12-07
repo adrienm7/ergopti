@@ -272,23 +272,26 @@ local function scenario(options, body)
 end
 
 local RESPONSE = " ok ok ok ok ok ok"
+-- Every scenario types a completed word: an automatic prediction is armed at a
+-- word boundary only (the shared ends_at_word_boundary rule), never inside one.
 
 helpers.describe("Main feeds the AI its own typing context (llm.generation.reset_on_nav)", function()
 	for _, control in ipairs({ { "left", 105 }, { "enter", 28 }, { "escape", 1 } }) do
 		helpers.it("(ai-context) keeps the sentence across " .. control[1] .. " when navigation is not to reset it", function()
 			scenario({ reset_on_nav = false }, function(s)
-				s.type("hello"); s.control(control[1], control[2])
+				s.type("hello "); s.control(control[1], control[2])
 				helpers.assert_eq(s.matcher:current_buffer(), "", "the hotstring word was forgotten")
-				s.type("x"); s.scheduler.test.advance(.5)
-				helpers.assert_eq(#s.requests, 1, "the typed character still triggers a prediction")
-				helpers.assert_contains(prompt_text(s.submissions[1]), "hellox")
+				s.type("x "); s.scheduler.test.advance(.5)
+				helpers.assert_eq(#s.requests, 1, "the typed word still triggers a prediction")
+				helpers.assert_contains(prompt_text(s.submissions[1]), "hello x ")
 			end)
 		end)
 
 		helpers.it("(ai-context) starts the sentence over after " .. control[1] .. " by default", function()
 			scenario({}, function(s)
-				s.type("hello"); s.control(control[1], control[2])
-				s.type("x"); s.scheduler.test.advance(.5)
+				s.type("hello "); s.control(control[1], control[2])
+				s.type("x "); s.scheduler.test.advance(.5)
+				helpers.assert_true(#s.submissions >= 1, "the typed word must reach a prediction request")
 				for _, submitted in ipairs(s.submissions) do
 					helpers.assert_eq(prompt_text(submitted):find("hello", 1, true), nil,
 						"the sentence left behind the caret must not reach the model")
@@ -310,7 +313,7 @@ end)
 helpers.describe("Main retires AI at forwarded document controls", function()
 	helpers.it("does not submit the pre-Home context after debounce", function()
 		scenario({}, function(s)
-			s.type("hello"); helpers.assert_eq(s.matcher:current_buffer(), "hello")
+			s.type("hello "); helpers.assert_eq(s.matcher:current_buffer(), "hello ")
 			helpers.assert_eq(s.control("home", 102), false)
 			helpers.assert_eq(s.matcher:current_buffer(), "")
 			s.scheduler.test.advance(.5)
@@ -318,7 +321,7 @@ helpers.describe("Main retires AI at forwarded document controls", function()
 			local accepted = s.prediction.accept(1)
 			helpers.assert_eq(#s.requests, 0, "obsolete debounce submitted; accepted=" .. tostring(accepted) .. ", document=" .. s.text)
 			helpers.assert_eq(accepted, false)
-			helpers.assert_eq(s.text, "hello"); helpers.assert_eq(s.caret, 0)
+			helpers.assert_eq(s.text, "hello "); helpers.assert_eq(s.caret, 0)
 		end)
 	end)
 
@@ -327,7 +330,7 @@ helpers.describe("Main retires AI at forwarded document controls", function()
 		{ "insert", 110 }, { "enter", 28, { ctrl = true } }, { "escape", 1 }, { "backspace", 14 } }) do
 		helpers.it("rejects late streaming, completion and acceptance after " .. control[1], function()
 			scenario({}, function(s)
-				s.type("hello"); s.scheduler.test.advance(.5)
+				s.type("hello "); s.scheduler.test.advance(.5)
 				helpers.assert_eq(#s.requests, 1)
 				helpers.assert_eq(s.control(control[1], control[2], control[3]), false)
 				local document, caret = s.text, s.caret
@@ -343,22 +346,22 @@ helpers.describe("Main retires AI at forwarded document controls", function()
 
 	helpers.it("withdraws an already visible prediction before Home can relocate acceptance", function()
 		scenario({}, function(s)
-			s.type("hello"); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
+			s.type("hello "); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
 			helpers.assert_true(s.prediction.has_suggestions() and s.overlay_showing)
 			s.control("home", 102)
 			local offered = s.prediction.has_suggestions(); local accepted = s.prediction.accept(1)
 			helpers.assert_eq(offered, false, "Home kept an obsolete visible offer; accepted=" .. tostring(accepted))
-			helpers.assert_eq(accepted, false); helpers.assert_eq(s.text, "hello"); helpers.assert_eq(s.caret, 0)
+			helpers.assert_eq(accepted, false); helpers.assert_eq(s.text, "hello "); helpers.assert_eq(s.caret, 0)
 		end)
 	end)
 
 	helpers.it("retires a forwarded arrow even when hotstring word reset is off", function()
 		scenario({ arrow_resets_word = false }, function(s)
-			s.type("hello"); s.scheduler.test.advance(.5); s.control("left", 105)
-			helpers.assert_eq(s.matcher:current_buffer(), "hello", "the hotstring preference keeps its original meaning")
+			s.type("hello "); s.scheduler.test.advance(.5); s.control("left", 105)
+			helpers.assert_eq(s.matcher:current_buffer(), "hello ", "the hotstring preference keeps its original meaning")
 			s.respond(1, RESPONSE)
 			helpers.assert_eq(s.prediction.has_suggestions(), false)
-			helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq({ s.text, s.caret }, { "hello", 4 })
+			helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq({ s.text, s.caret }, { "hello ", 5 })
 		end)
 	end)
 
@@ -367,17 +370,17 @@ helpers.describe("Main retires AI at forwarded document controls", function()
 	for _, control in ipairs({ { "f1", 59 }, { "f12", 88 }, { "shortcut", 31, { ctrl = true } } }) do
 		helpers.it("cancels the request in flight and its late offer through " .. control[1], function()
 			scenario({}, function(s)
-				s.type("hello"); s.scheduler.test.advance(.5); s.control(control[1], control[2], control[3])
+				s.type("hello "); s.scheduler.test.advance(.5); s.control(control[1], control[2], control[3])
 				s.respond(1, RESPONSE)
 				helpers.assert_eq(s.prediction.has_suggestions(), false)
 				helpers.assert_eq(s.overlay_showing, false)
-				helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq(s.text, "hello")
+				helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq(s.text, "hello ")
 			end)
 		end)
 
 		helpers.it("hides a shown offer through " .. control[1], function()
 			scenario({}, function(s)
-				s.type("hello"); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
+				s.type("hello "); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
 				helpers.assert_true(s.prediction.has_suggestions() and s.overlay_showing)
 				s.control(control[1], control[2], control[3])
 				helpers.assert_eq(s.prediction.has_suggestions(), false)
@@ -388,7 +391,7 @@ helpers.describe("Main retires AI at forwarded document controls", function()
 
 	helpers.it("does not retire an offer for physical modifiers or locks", function()
 		scenario({}, function(s)
-			s.type("hello"); s.scheduler.test.advance(.5)
+			s.type("hello "); s.scheduler.test.advance(.5)
 			-- The actual hook returns before semantic control dispatch for these keys.
 			for _, code in ipairs({ 42, 29, 58 }) do s.callbacks.physical(code, "modifier", nil, 1) end
 			s.respond(1, RESPONSE)
@@ -399,18 +402,18 @@ helpers.describe("Main retires AI at forwarded document controls", function()
 
 	helpers.it("keeps a genuinely consumed tooltip arrow out of the document-control handler", function()
 		scenario({ count = 2 }, function(s)
-			s.type("hello"); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
+			s.type("hello "); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
 			s.scheduler.test.advance(1); s.respond(2, " ko ko ko ko ko ko")
 			helpers.assert_eq(#s.prediction.get_suggestions(), 2)
 			helpers.assert_true(s.control("left", 105))
-			helpers.assert_eq({ s.controls, s.moves, s.caret, s.text }, { 0, -1, 5, "hello" })
+			helpers.assert_eq({ s.controls, s.moves, s.caret, s.text }, { 0, -1, 6, "hello " })
 			helpers.assert_eq(#s.prediction.get_suggestions(), 2)
 		end)
 	end)
 
 	helpers.it("lets the actual consumed validation chord commit the current offer", function()
 		scenario({}, function(s)
-			s.type("hello"); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
+			s.type("hello "); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
 			helpers.assert_true(s.control("1", 2))
 			helpers.assert_eq(s.controls, 0); helpers.assert_eq(s.text, "hello" .. RESPONSE)
 			helpers.assert_eq(s.outputs, 1); helpers.assert_eq(s.prediction.has_suggestions(), false)
@@ -428,7 +431,7 @@ helpers.describe("Main retires AI at forwarded document controls", function()
 	helpers.it("lets the validation digit accept the offer under the layout emulation (emulation-consume-order)", function()
 		local emulated = {}
 		scenario({ emulation = emulating_everything(emulated) }, function(s)
-			s.type("hello"); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
+			s.type("hello "); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
 			helpers.assert_true(s.control("1", 2), "the digit is the offer's")
 			helpers.assert_eq(s.text, "hello" .. RESPONSE)
 			helpers.assert_eq(emulated, {}, "the emulation never typed the digit")
@@ -452,8 +455,8 @@ helpers.describe("Main retires AI at forwarded document controls", function()
 
 	helpers.it("retires replacement-context work before the hotstring Undo early return", function()
 		scenario({}, function(s)
-			helpers.assert_true(s.matcher:load_mappings({ { trigger = "ab", replacement = "ok", auto_expand = true } }))
-			s.type("ab"); helpers.assert_eq(s.text, "ok")
+			helpers.assert_true(s.matcher:load_mappings({ { trigger = "ab", replacement = "ok ", auto_expand = true } }))
+			s.type("ab"); helpers.assert_eq(s.text, "ok ")
 			s.scheduler.test.advance(.5); helpers.assert_eq(#s.requests, 1)
 			s.control("backspace", 14); helpers.assert_eq(s.text, "ab")
 			s.respond(1, RESPONSE)
@@ -493,20 +496,20 @@ helpers.describe("Main cancels AI on pointer activity (predictions run only whil
 		helpers.it("cancels the request in flight and drops its late answer on " .. vector.label, function()
 			scenario({}, function(s)
 				local on_pointer_event = main_pointer_callback(s.prediction)
-				s.type("hello"); s.scheduler.test.advance(.5)
+				s.type("hello "); s.scheduler.test.advance(.5)
 				helpers.assert_eq(#s.requests, 1)
 				on_pointer_event(vector.kind, vector.code, vector.value, "mouse")
 				s.respond(1, RESPONSE)
 				helpers.assert_eq(s.prediction.has_suggestions(), false)
 				helpers.assert_eq(s.overlay_showing, false)
-				helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq(s.text, "hello")
+				helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq(s.text, "hello ")
 			end)
 		end)
 
 		helpers.it("hides a shown prediction on " .. vector.label, function()
 			scenario({}, function(s)
 				local on_pointer_event = main_pointer_callback(s.prediction)
-				s.type("hello"); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
+				s.type("hello "); s.scheduler.test.advance(.5); s.respond(1, RESPONSE)
 				helpers.assert_true(s.prediction.has_suggestions() and s.overlay_showing)
 				on_pointer_event(vector.kind, vector.code, vector.value, "mouse")
 				helpers.assert_eq(s.prediction.has_suggestions(), false)
@@ -518,7 +521,7 @@ helpers.describe("Main cancels AI on pointer activity (predictions run only whil
 	helpers.it("cancels a debounce still waiting, so no request leaves", function()
 		scenario({}, function(s)
 			local on_pointer_event = main_pointer_callback(s.prediction)
-			s.type("hello")
+			s.type("hello ")
 			on_pointer_event("motion", REL_X, 1, "mouse")
 			s.scheduler.test.advance(.5)
 			helpers.assert_eq(#s.requests, 0, "the pause was interrupted by the pointer")
@@ -528,7 +531,7 @@ helpers.describe("Main cancels AI on pointer activity (predictions run only whil
 	helpers.it("ignores a zero-distance report and frames", function()
 		scenario({}, function(s)
 			local on_pointer_event = main_pointer_callback(s.prediction)
-			s.type("hello"); s.scheduler.test.advance(.5)
+			s.type("hello "); s.scheduler.test.advance(.5)
 			on_pointer_event("motion", REL_X, 0, "mouse")
 			on_pointer_event("frame", 0, 0, "mouse")
 			s.respond(1, RESPONSE)
@@ -552,17 +555,17 @@ helpers.describe("Main retires AI at forwarded standard editing chords", functio
 		for _, phase in ipairs({ "debounce", "late", "visible" }) do
 			helpers.it("editing-chord-owner retires " .. phase .. " through " .. vector.label, function()
 				scenario({}, function(s)
-					s.type("hello")
+					s.type("hello ")
 					if phase ~= "debounce" then s.scheduler.test.advance(.5); helpers.assert_eq(#s.requests, 1) end
 					if phase == "visible" then
 						s.respond(1, RESPONSE)
 						helpers.assert_true(s.prediction.has_suggestions() and s.overlay_showing)
 					end
 					local received = s.shortcut(vector)
-					local expected = vector.effect == "paste" and { "helloPASTED", 11 }
-						or vector.effect == "cut" and { "hel", 3 }
+					local expected = vector.effect == "paste" and { "hello PASTED", 12 }
+						or vector.effect == "cut" and { "hel ", 3 }
 						or vector.effect == "undo" and { "hell", 4 }
-						or vector.effect == "redo" and { "hello!", 6 } or { "hello", 5, { 0, 5 } }
+						or vector.effect == "redo" and { "hello!", 6 } or { "hello ", 6, { 0, 6 } }
 					helpers.assert_eq(received, expected, "the forwarded chord must actually edit the independent receiver")
 					if phase == "debounce" then s.scheduler.test.advance(.5) end
 					if phase ~= "visible" and #s.requests > 0 then s.respond(1, RESPONSE) end
@@ -581,8 +584,8 @@ helpers.describe("Main retires AI at forwarded standard editing chords", functio
 	helpers.it("(ai-context) a paste or undo changes the text by an unknown amount, so navigation retention does not keep it", function()
 		for _, vector in ipairs({ vectors[1], vectors[4] }) do
 			scenario({ reset_on_nav = false }, function(s)
-				s.type("hello"); s.shortcut(vector)
-				s.type("x"); s.scheduler.test.advance(.5)
+				s.type("hello "); s.shortcut(vector)
+				s.type("x "); s.scheduler.test.advance(.5)
 				helpers.assert_true(#s.submissions >= 1, "the control must reach a prediction request")
 				for _, submitted in ipairs(s.submissions) do
 					helpers.assert_eq(prompt_text(submitted):find("hello", 1, true), nil,
@@ -594,9 +597,9 @@ helpers.describe("Main retires AI at forwarded standard editing chords", functio
 
 	helpers.it("editing-chord-owner retires paste even when shortcut word reset is off", function()
 		scenario({ shortcut_resets_word = false }, function(s)
-			s.type("hello"); s.scheduler.test.advance(.5)
+			s.type("hello "); s.scheduler.test.advance(.5)
 			local received = s.shortcut(vectors[1])
-			helpers.assert_eq(s.matcher:current_buffer(), "hello", "the matcher preference remains independent of AI caret retirement")
+			helpers.assert_eq(s.matcher:current_buffer(), "hello ", "the matcher preference remains independent of AI caret retirement")
 			s.respond(1, RESPONSE)
 			helpers.assert_eq(s.prediction.has_suggestions(), false)
 			helpers.assert_eq(s.prediction.accept(1), false)
@@ -616,17 +619,17 @@ helpers.describe("Main retires AI at forwarded standard editing chords", functio
 		-- nothing (2026-11-06), so the request in flight and its answer go.
 		helpers.it("editing-chord-owner keeps the document but cancels the offer through unclassified " .. vector.label, function()
 			scenario({}, function(s)
-				s.type("hello"); s.scheduler.test.advance(.5)
+				s.type("hello "); s.scheduler.test.advance(.5)
 				s.shortcut(vector); s.respond(1, RESPONSE)
 				helpers.assert_eq(s.prediction.has_suggestions(), false)
-				helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq(s.text, "hello")
+				helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq(s.text, "hello ")
 			end)
 		end)
 	end
 
 	helpers.it("editing-chord-owner retires before the dispatch port starts a successor request", function()
 		scenario({ restart_prediction = true }, function(s)
-			s.type("hello"); s.scheduler.test.advance(.5)
+			s.type("hello "); s.scheduler.test.advance(.5)
 			s.shortcut(vectors[1])
 			s.respond(1, RESPONSE); helpers.assert_eq(s.prediction.has_suggestions(), false)
 			-- The actual rate limiter delays a same-tick successor; it must survive
@@ -846,14 +849,16 @@ do
 				end
 			end
 			function state.prepare()
+				-- Each typed run ends a word: an automatic prediction is armed at a
+				-- word boundary only (the shared ends_at_word_boundary rule).
 				if terminal and key == "n" then
 					state.text = "owned latest history "; state.caret = #state.text
 					state.history_saved_draft, state.history_selected = "hello world", true
-					state.type("typed")
+					state.type("typed ")
 				else
 					local before_suffix = terminal and (key == "k" or key == "e" or key == "f" or key == "d")
-					if before_suffix then state.text = " world" end
-					state.type(before_suffix and "hello" or "hello world")
+					if before_suffix then state.text = "world" end
+					state.type(before_suffix and "hello " or "hello world ")
 				end
 				if phase ~= "debounce" then scheduler.test.advance(.5); helpers.assert_eq(#state.requests, 1) end
 				if phase == "visible" then state.requests[1].done(state.response, nil); helpers.assert_true(prediction.has_suggestions()) end
@@ -938,7 +943,8 @@ do
 								elseif terminal and key == "h" then state.text = state.text:sub(1, state.caret - 1) .. state.text:sub(state.caret + 1); state.caret = state.caret - 1
 								elseif terminal and key == "k" then state.text = state.text:sub(1, state.caret)
 								elseif terminal and key == "w" then
-									local start = state.text:sub(1, state.caret):match("^.*()%s%S*$") or 0
+									-- unix-word-rubout also erases the whitespace after the word.
+									local start = state.text:sub(1, state.caret):match("^.*()%s%S+%s*$") or 0
 									state.text = state.text:sub(1, start) .. state.text:sub(state.caret + 1); state.caret = start
 								elseif terminal and key == "b" then state.caret = state.caret - 1
 								elseif terminal and key == "f" then state.caret = state.caret + 1
@@ -964,7 +970,8 @@ do
 								-- bindings; physical Alt-to-terminal transport is not assumed.
 								if key == "b" then
 									local prefix = state.text:sub(1, state.caret)
-									state.caret = assert(prefix:find("%w+$")) - 1
+									-- backward-word skips the separators after the word first.
+									state.caret = assert(prefix:find("%w+%W*$")) - 1
 								elseif key == "f" or key == "d" then
 									local suffix = state.text:sub(state.caret + 1)
 									local _, last = suffix:find("%w+"); assert(last)
@@ -1014,8 +1021,8 @@ do
 	end
 
 	helpers.describe("whole Main retires Readline editing controls", function()
-		local receiver = { u = { text = "", caret = 0 }, h = { text = "hello worl", caret = 10 },
-			k = { text = "hello", caret = 5 }, w = { text = "hello ", caret = 6 } }
+		local receiver = { u = { text = "", caret = 0 }, h = { text = "hello world", caret = 11 },
+			k = { text = "hello ", caret = 6 }, w = { text = "hello ", caret = 6 } }
 		for _, key in ipairs({ "u", "h", "k", "w" }) do
 			for _, phase in ipairs({ "debounce", "late", "visible" }) do
 				for _, reset in ipairs({ false, true }) do
@@ -1056,7 +1063,7 @@ do
 
 		helpers.it("readline-control whole-Main GUI paste still retires", function()
 			whole_main({ key = "v", app = "owned-gui-editor" }, function(s)
-				s.prepare(); s.control(); helpers.assert_eq(s.text, "hello worldPASTED")
+				s.prepare(); s.control(); helpers.assert_eq(s.text, "hello world PASTED")
 				finish_old(s, "late"); helpers.assert_eq(s.prediction.has_suggestions(), false)
 				helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq(s.output, 0)
 			end)
@@ -1090,9 +1097,9 @@ do
 	helpers.describe("whole Main retires Readline caret and text edits", function()
 		-- The native marker receipt establishes these caret positions; X is not
 		-- typed through Main or included in the independent receiving document.
-		local receiver = { b = { text = "hello world", caret = 10 }, f = { text = "hello world", caret = 6 },
-			e = { text = "hello world", caret = 11 }, d = { text = "helloworld", caret = 5 },
-			t = { text = "hello wordl", caret = 11 } }
+		local receiver = { b = { text = "hello world ", caret = 11 }, f = { text = "hello world", caret = 7 },
+			e = { text = "hello world", caret = 11 }, d = { text = "hello orld", caret = 6 },
+			t = { text = "hello worl d", caret = 12 } }
 		for _, key in ipairs({ "b", "f", "e", "d", "t" }) do
 			for _, phase in ipairs({ "debounce", "late", "visible" }) do
 				for _, reset in ipairs({ false, true }) do
@@ -1159,9 +1166,9 @@ do
 							s.prepare(); s.control()
 							helpers.assert_eq(s.forwarded, 1); helpers.assert_eq(s.controls, 1)
 							helpers.assert_eq(s.after_control, receiver[key], "receiver must match the separately measured history/read transition")
-							if key == "n" then helpers.assert_eq(s.before_control.text, "owned latest history typed") end
+							if key == "n" then helpers.assert_eq(s.before_control.text, "owned latest history typed ") end
 							if key == "j" or key == "m" then
-								helpers.assert_eq(s.submitted_line, "hello world"); helpers.assert_eq(s.read_frame, 2)
+								helpers.assert_eq(s.submitted_line, "hello world "); helpers.assert_eq(s.read_frame, 2)
 							end
 							finish_old(s, phase)
 							if phase == "debounce" then helpers.assert_eq(#s.requests, 0, "a pre-transition pending prompt must not dispatch") end
@@ -1210,7 +1217,7 @@ do
 	-- These are conditional Readline receiving profiles, not a claim that every
 	-- terminal translates physical Alt into the measured ESC-word byte bindings.
 	helpers.describe("whole Main retires terminal Alt word edits", function()
-		local receiver = { b = { text = "hello world", caret = 6 }, f = { text = "hello world", caret = 11 }, d = { text = "hello", caret = 5 } }
+		local receiver = { b = { text = "hello world ", caret = 6 }, f = { text = "hello world", caret = 11 }, d = { text = "hello ", caret = 6 } }
 		for _, key in ipairs({ "b", "f", "d" }) do
 			for _, phase in ipairs({ "debounce", "late", "visible" }) do
 				for _, reset in ipairs({ false, true }) do
@@ -1255,7 +1262,7 @@ do
 					s.control(); helpers.assert_eq(s.forwarded, 1)
 					if specimen[2] == "altgr" then
 						helpers.assert_eq(s.controls, 0); helpers.assert_eq(s.chars, 1); helpers.assert_eq(s.last_char, "x")
-						helpers.assert_eq(s.after_control, { text = "hello worldx", caret = 12 })
+						helpers.assert_eq(s.after_control, { text = "hello world x", caret = 13 })
 						callback(s.response, nil)
 						helpers.assert_eq(s.prediction.has_suggestions(), false); helpers.assert_eq(s.visible, false)
 						helpers.assert_eq(s.prediction.accept(1), false); helpers.assert_eq(s.output, 0)
@@ -1303,7 +1310,7 @@ do
 							s.control()
 							helpers.assert_eq(s.forwarded, 1); helpers.assert_eq(s.controls, 1); helpers.assert_eq(s.chars, 0)
 							helpers.assert_eq(s.semantic, { name = "home", mods = {} })
-							helpers.assert_eq(s.after_control, { text = "hello world", caret = 0 })
+							helpers.assert_eq(s.after_control, { text = "hello world ", caret = 0 })
 							helpers.assert_eq(s.matcher:current_buffer(), ""); helpers.assert_eq(s.matcher:buffer_starts_at_word_boundary(), false)
 							helpers.assert_eq(s.resets[#s.resets], { boundary = false, line_start = false }, "real Main must reach the existing unknown Home reset")
 							helpers.assert_eq(s.word_reset(), reset)
@@ -1331,7 +1338,7 @@ do
 				s.prepare(); local buffer, resets = s.matcher:current_buffer(), #s.resets
 				local request, callback = s.requests[1], s.requests[1].done
 				s.control(); helpers.assert_eq(s.controls, 0); helpers.assert_eq(s.chars, 1); helpers.assert_eq(s.last_char, "7")
-				helpers.assert_eq(s.after_control, { text = "hello world7", caret = 12 })
+				helpers.assert_eq(s.after_control, { text = "hello world 7", caret = 13 })
 				helpers.assert_eq(s.matcher:current_buffer(), buffer .. "7"); helpers.assert_eq(#s.resets, resets)
 				callback(s.response, nil); helpers.assert_eq(s.requests[1], request); helpers.assert_eq(request.done, callback)
 				helpers.assert_eq(s.prediction.has_suggestions(), false); helpers.assert_eq(s.output, 0)

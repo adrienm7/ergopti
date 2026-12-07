@@ -35,6 +35,8 @@ class AutoClickOwner {
 	static vision_started := false
 	static ports := 0
 	static timer := 0
+	; The reason of the last refused or unsaved edit, for the library window.
+	static last_refusal := ""
 }
 
 
@@ -110,12 +112,16 @@ AutoClickEdit(EditFn, Args*) {
 	CallArgs := [Doc]
 	CallArgs.Push(Args*)
 	CallArgs.Push(&Reason)
+	AutoClickOwner.last_refusal := ""
 	if !EditFn.Call(CallArgs*) {
 		LoggerWarn("AutoClick", "Preset edit refused: reason={1}.", Reason)
+		AutoClickOwner.last_refusal := Reason
 		return false
 	}
-	if !_AutoClickSave(Doc)
+	if !_AutoClickSave(Doc) {
+		AutoClickOwner.last_refusal := "presets_write_failed"
 		return false
+	}
 	LoggerInfo("AutoClick", "Preset edit saved.")
 	_AutoClickChanged()
 	return true

@@ -97,6 +97,7 @@ helpers.describe("hotstring bulk commands: no whole-tree row, language actions r
 		local enabled_sections = {}
 		local disabled_sections = {}
 		local enabled_groups = {}
+		local disabled_groups = {}
 		local section_on = {}
 		local starts, saves, rebuilds = 0, 0, 0
 		local sections = {
@@ -123,8 +124,10 @@ helpers.describe("hotstring bulk commands: no whole-tree row, language actions r
 							target[#target + 1] = change.name .. "/" .. section
 							section_on[change.name .. "/" .. section] = enabled
 						end
-						if change.enable_group then
+						if change.group_enabled == true then
 							enabled_groups[#enabled_groups + 1] = change.name
+						elseif change.group_enabled == false then
+							disabled_groups[#disabled_groups + 1] = change.name
 						end
 					end
 					return true
@@ -153,6 +156,18 @@ helpers.describe("hotstring bulk commands: no whole-tree row, language actions r
 		helpers.assert_eq(saves, 1, "one bulk click must persist exactly once")
 		helpers.assert_eq(rebuilds, 1, "one bulk click must rebuild the menu exactly once")
 
+		-- « All on » reads all three levels: the language (N), each group gate
+		-- (N+1) and each section (N+2). One closed gate or one section off below
+		-- it leaves the switch unticked, so its click switches everything on.
+		ctx.state.hotstrings.beta = false
+		helpers.assert_eq(language_switch(hotstrings, ctx, { "alpha", "beta" }).checked, false,
+			"one closed group gate is not « all on »")
+		ctx.state.hotstrings.beta = true
+		section_on["alpha/two"] = false
+		helpers.assert_eq(language_switch(hotstrings, ctx, { "alpha", "beta" }).checked, false,
+			"one section off is not « all on »")
+		section_on["alpha/two"] = true
+
 		-- Rebuilt, as the menu is after every click: now ticked, so it disables.
 		switch = language_switch(hotstrings, ctx, { "alpha", "beta" })
 		helpers.assert_eq(switch.checked, true, "every group and section is on after the enabling click")
@@ -160,6 +175,12 @@ helpers.describe("hotstring bulk commands: no whole-tree row, language actions r
 		helpers.assert_eq(table.concat(disabled_sections, ","),
 			"alpha/one,alpha/two,beta/three",
 			"disable-all must visit the same real-section set as enable-all")
+		-- english-pack-menu-zero-2026-12-06: a parent switch sets every switch
+		-- below it, so switching the language off closes each category gate too.
+		helpers.assert_eq(table.concat(disabled_groups, ","), "alpha,beta",
+			"disable-all must close every group gate")
+		helpers.assert_true(ctx.state.hotstrings.alpha == false and ctx.state.hotstrings.beta == false,
+			"the persisted group state must follow the language switch off")
 		helpers.assert_eq(saves, 2, "each bulk click must add exactly one persistence write")
 		helpers.assert_eq(rebuilds, 2, "each bulk click must add exactly one menu rebuild")
 	end)

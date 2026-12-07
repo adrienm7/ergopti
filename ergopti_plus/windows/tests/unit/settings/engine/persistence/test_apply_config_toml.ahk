@@ -72,7 +72,7 @@ TestFMv2_RejectsScalarTypeConfusion() {
 			. "[llm.generation]`r`ncontext_length = " . '"500"' . "`r`n"
 			. "[shortcuts.keyboard]`r`nprimary_b = 7`r`n"
 			. "[llm.navigation]`r`nval_modifiers = " . '"alt"' . "`r`n"
-			. "[hotstrings.french_autocorrection.accents]`r`nenabled = "
+			. "[hotstrings.french_autocorrection.circumflex]`r`nenabled = "
 			. '"false"' . "`r`ntime_activation_seconds = " . '"0.5"' . "`r`n")
 		; The shipped locale is the neutral value (follow the system), so the
 		; boolean is compared with whatever the manifest put there.
@@ -89,7 +89,7 @@ TestFMv2_RejectsScalarTypeConfusion() {
 		Assert(Features["llm"]["generation"]["context_length"] is Integer)
 		Assert(Features["shortcuts"]["keyboard"]["primary_b"] is String)
 		Assert(Features["llm"]["navigation"]["val_modifiers"] is Array)
-		Accents := Features["hotstrings"]["french_autocorrection"]["accents"]
+		Accents := Features["hotstrings"]["french_autocorrection"]["circumflex"]
 		AssertEqual(false, Accents["enabled"],
 			"the string 'false' must leave the shipped (disabled) default in place")
 		Assert(Accents["time_activation_seconds"] is Float)
@@ -111,13 +111,13 @@ TestFMv2_RejectsBooleanIntegerTypeAliasing() {
 		LayoutDefault := Features["layout"]["ergopti_base"]
 		ContextDefault := Features["llm"]["generation"]["context_length"]
 		KanaDefault := Features["script"]["alt_gr_is_kana_remap"]
-		DelayDefault := (Features["hotstrings"]["french_autocorrection"]["accents"]
+		DelayDefault := (Features["hotstrings"]["french_autocorrection"]["circumflex"]
 			["time_activation_seconds"])
 		Path := _FM_WriteFixture("boolean_integer_aliasing",
 			"[layout]`r`nergopti_base = 2`r`n"
 			. "[script]`r`nalt_gr_is_kana_remap = 1`r`n"
 			. "[llm.generation]`r`ncontext_length = true`r`n"
-			. "[hotstrings.french_autocorrection.accents]`r`n"
+			. "[hotstrings.french_autocorrection.circumflex]`r`n"
 			. "time_activation_seconds = true`r`n"
 			. "[hotstrings.personal.audit_alias]`r`n"
 			. "enabled = 2`r`ntime_activation_seconds = true`r`n")
@@ -129,7 +129,7 @@ TestFMv2_RejectsBooleanIntegerTypeAliasing() {
 		AssertEqual(ContextDefault,
 			Features["llm"]["generation"]["context_length"])
 		AssertEqual(DelayDefault,
-			Features["hotstrings"]["french_autocorrection"]["accents"]
+			Features["hotstrings"]["french_autocorrection"]["circumflex"]
 				["time_activation_seconds"])
 		AssertFalse(Features["hotstrings"]["personal"].Has("audit_alias"),
 			"rejected dynamic values must not create an empty feature section")
@@ -166,7 +166,7 @@ TestFMv2_LegacyZeroOneBooleansMigrate() {
 			"[llm]`r`n"
 			. "enabled = 1`r`n"
 			. "onboarding_seen = 1`r`n"
-			. "[hotstrings.french_autocorrection.accents]`r`n"
+			. "[hotstrings.french_autocorrection.circumflex]`r`n"
 			. "enabled = 1`r`n"
 			. "[hotstrings.personal.legacy_alias]`r`n"
 			. "enabled = 0`r`n"
@@ -174,7 +174,7 @@ TestFMv2_LegacyZeroOneBooleansMigrate() {
 			. "context_length = 0`r`n"
 			. "[script]`r`n"
 			. "locale = " . '"' . "es" . '"' . "`r`n"
-			. "[hotstrings.autocorrection.names]`r`n"
+			. "[hotstrings.autocorrection.brands_consumer]`r`n"
 			. "time_activation_seconds = true`r`n")
 		Applied := ApplyConfigToml(Features, Path, &Rejected, , &Outdated)
 		AssertEqual(6, Applied,
@@ -187,7 +187,7 @@ TestFMv2_LegacyZeroOneBooleansMigrate() {
 			"legacy enabled = 1 must switch the feature on, not fall back to default")
 		AssertEqual(true, Features["llm"]["onboarding_seen"])
 		AssertEqual(true,
-			Features["hotstrings"]["french_autocorrection"]["accents"]["enabled"],
+			Features["hotstrings"]["french_autocorrection"]["circumflex"]["enabled"],
 			"legacy enabled = 1 must switch the feature on (default is off)")
 		AssertTrue(Features["hotstrings"]["personal"].Has("legacy_alias"),
 			"a migrated dynamic value must create its section like any valid one")
@@ -229,18 +229,18 @@ TestFMv2_RejectsFeatureValuesOutsideSchemaDomain() {
 	OldFeatures := _FM_BeginIsolated()
 	try {
 		Path := _FM_WriteFixture("feature_domain",
-			"[hotstrings.french_autocorrection.accents]`r`n"
+			"[hotstrings.french_autocorrection.circumflex]`r`n"
 			. "time_activation_seconds = -0.5`r`n")
 		Applied := ApplyConfigToml(Features, Path)
 		AssertEqual(0, Applied,
 			"out-of-domain feature values must never replace manifest defaults")
 		AssertEqual(0.5,
-			Features["hotstrings"]["french_autocorrection"]["accents"]
+			Features["hotstrings"]["french_autocorrection"]["circumflex"]
 				["time_activation_seconds"])
 
 		FileDelete(Path)
 		Path := _FM_WriteFixture("feature_domain_boundaries",
-			"[hotstrings.french_autocorrection.accents]`r`n"
+			"[hotstrings.french_autocorrection.circumflex]`r`n"
 			. "time_activation_seconds = 0`r`n")
 		AssertEqual(1, ApplyConfigToml(Features, Path),
 			"schema boundary values must remain valid")
@@ -295,12 +295,12 @@ TestFMv2_ApplyNestedSubSection() {
 	OldFeatures := _FM_BeginIsolated()
 	try {
 		Path := _FM_WriteFixture("autocorrection_accents",
-			"[hotstrings.french_autocorrection.accents]`r`n"
+			"[hotstrings.french_autocorrection.circumflex]`r`n"
 			. "enabled = true`r`n"
 			. "time_activation_seconds = 1.25`r`n")
 		Applied := ApplyConfigToml(Features, Path)
 		AssertEqual(2, Applied)
-		Entry := Features["hotstrings"]["french_autocorrection"]["accents"]
+		Entry := Features["hotstrings"]["french_autocorrection"]["circumflex"]
 		AssertEqual(true, Entry["enabled"])
 		AssertEqual(1.25, Entry["time_activation_seconds"])
 		FileDelete(Path)

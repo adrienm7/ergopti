@@ -128,6 +128,8 @@ local function make_prediction_engine(fixture)
 		handle_chain_signal = return_false,
 		has_pending_work = return_false,
 		is_visible = function() return fixture.engine_visible == true end,
+		-- The dictionary completion (show_local_suggestion) is never shown here.
+		local_suggestion_visible = return_false,
 		is_chain_pending = return_false,
 		get_predictions = function() return fixture.predictions or {} end,
 		get_current_index = function() return fixture.current_index end,

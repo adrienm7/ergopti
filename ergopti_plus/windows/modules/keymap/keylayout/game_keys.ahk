@@ -24,6 +24,9 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\..\..\..\_generated\game_keys_names.ahk
+; The game chat mode answers for a listed game in front (GameKeys_PassThrough,
+; and LayoutRowIsEmulated beside it): every includer of this module gets it.
+#Include %A_LineFile%\..\game_chat_mode.ahk
 
 
 
@@ -613,6 +616,10 @@ GameKeys_PassThrough(Ports := 0) {
 		return false
 	if !(Ports is Map)
 		Ports := Map()
+	; A listed game's window layout belongs to the game chat mode, which
+	; switches to the installed layout in chat mode on this same route.
+	if !Ports.Has("hwnd") && GameChatMode_OwnsPassThrough(&Owned)
+		return Owned
 	Hwnd := Ports.Has("hwnd") ? Ports["hwnd"].Call() : WIGetForegroundHwnd()
 	if Hwnd == _GK_Pass["hwnd"]
 		return _GK_Pass["passing"]
@@ -648,6 +655,8 @@ GameKeys_Invalidate() {
 	_GK_Pass["hwnd"] := -1
 	_GK_Game := Map("hwnd", -1, "game", false,
 		"settings", GameKeys_Resolve(IsSet(Features) && Features is Map ? Features : Map()))
+	; The game list or a chat key changed: the window in front is decided again.
+	GameChatMode_Refresh()
 }
 
 /** Forgets the held keys, the registration and the foreground (test seam). */

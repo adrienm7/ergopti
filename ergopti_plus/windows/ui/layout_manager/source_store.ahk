@@ -439,8 +439,8 @@ SourceStore_Export(Settings, Payload, Ports := 0) {
  * @returns {Map} folder, file, id_pattern, id_max_length, max_layouts,
  *   max_layout_bytes, corpus_folder, corpus_prefix, corpus_id_pattern,
  *   max_corpus_bytes, profile_file, max_profile_bytes, workspace_file,
- *   max_workspace_bytes and failures
- *   (invalid, write, unreadable, corpus).
+ *   max_workspace_bytes, setup_stub_file, max_setup_stub_bytes and failures
+ *   (invalid, write, unreadable, corpus, setup_stub).
  * @throws {Error} When the table is missing or one of its fields is not valid.
  */
 StudioStore_Settings(LayoutDefaults) {
@@ -462,12 +462,15 @@ StudioStore_Settings(LayoutDefaults) {
 		throw Error("The studio corpus_folder is not a plain relative folder.")
 	if !(Studio.Get("corpus_prefix", 0) is String) || !RegExMatch(Studio["corpus_prefix"], "^[a-z0-9_]+$")
 		throw Error("The studio corpus_prefix is not a plain name.")
+	Stub := Studio.Get("setup_stub_file", 0)
+	if !(Stub is String) || !RegExMatch(Stub, "^[a-z0-9_]+[a-z0-9_/]*/[a-z0-9_.-]+$") || InStr(Stub, "//") || InStr(Stub, "..")
+		throw Error("The studio setup_stub_file is not a plain relative file.")
 	for Field in ["id_max_length", "max_layouts", "max_layout_bytes", "max_corpus_bytes", "max_profile_bytes",
-			"max_workspace_bytes"]
+			"max_workspace_bytes", "max_setup_stub_bytes"]
 		if !(Studio.Get(Field, 0) is Integer) || Studio[Field] <= 0
 			throw Error("The studio " . Field . " is not a positive integer.")
 	Failures := Studio.Get("failures", 0)
-	for Code in ["invalid", "write", "unreadable", "corpus"]
+	for Code in ["invalid", "write", "unreadable", "corpus", "setup_stub"]
 		if !(Failures is Map) || !(Failures.Get(Code, 0) is String) || !RegExMatch(Failures[Code], "^[a-z_]+$")
 			throw Error("The studio failures name no " . Code . " code.")
 	return Map("folder", Source["folder"], "file", Studio["file"], "id_pattern", Studio["id_pattern"],
@@ -477,8 +480,9 @@ StudioStore_Settings(LayoutDefaults) {
 		"max_corpus_bytes", Studio["max_corpus_bytes"], "profile_file", Studio["profile_file"],
 		"max_profile_bytes", Studio["max_profile_bytes"], "workspace_file", Studio["workspace_file"],
 		"max_workspace_bytes", Studio["max_workspace_bytes"],
+		"setup_stub_file", Stub, "max_setup_stub_bytes", Studio["max_setup_stub_bytes"],
 		"failures", Map("invalid", Failures["invalid"], "write", Failures["write"], "unreadable", Failures["unreadable"],
-			"corpus", Failures["corpus"]))
+			"corpus", Failures["corpus"], "setup_stub", Failures["setup_stub"]))
 }
 
 /**
@@ -671,6 +675,41 @@ StudioStore_Corpus(Settings, SharedDir, Payload, Ports := 0) {
 		return Map("ok", false, "code", Settings["failures"]["corpus"], "detail", Path . " could not be read")
 	}
 	return Map("ok", true, "text", Text)
+}
+
+/**
+ * The generic Windows layout installer the editor puts in a Windows package,
+ * read from its own file of the app (setup_stub_file under _shared) and handed
+ * to the page as base64; the page checks it against the size and SHA-256 its
+ * build recorded (_generated/kbd_setup_stub.js). No script carries its bytes:
+ * antivirus heuristics flag an executable encoded in JavaScript.
+ * @param {Map} Settings - From StudioStore_Settings.
+ * @param {String} SharedDir - The _shared folder, without a trailing backslash.
+ * @param {Map} Ports - "exists", "size" (Path) and "read_bytes" (Path); the disk by default.
+ * @returns {Map} ok and data (base64), or ok false, code and detail.
+ */
+StudioStore_SetupStub(Settings, SharedDir, Ports := 0) {
+	Defaults := Map("exists", FSExists, "size", FSSize, "read_bytes", FSReadBytesStrict)
+	if Ports is Map
+		for Name, Port in Ports
+			Defaults[Name] := Port
+	Path := SharedDir . "\" . StrReplace(Settings["setup_stub_file"], "/", "\")
+	Code := Settings["failures"]["setup_stub"]
+	if !Defaults["exists"].Call(Path) {
+		LoggerError("LayoutSource", "The generic Windows layout installer is missing: {1}.", Path)
+		return Map("ok", false, "code", Code, "detail", Path . " does not exist")
+	}
+	Size := Defaults["size"].Call(Path)
+	if (Size <= 0) || (Size > Settings["max_setup_stub_bytes"]) {
+		LoggerError("LayoutSource", "The generic Windows layout installer has no admissible size: {1} ({2}).", Path, Size)
+		return Map("ok", false, "code", Code, "detail", Path . " is empty or larger than its bound")
+	}
+	try Bytes := Defaults["read_bytes"].Call(Path)
+	catch as Err {
+		LoggerError("LayoutSource", "The generic Windows layout installer is unreadable: {1} ({2}).", Path, Err.Message)
+		return Map("ok", false, "code", Code, "detail", Path . " could not be read")
+	}
+	return Map("ok", true, "data", CryptoBase64Encode(Bytes))
 }
 
 StudioStore_ProfilePath(Settings, ConfigDir) => ConfigDir . Settings["folder"] . "\" . Settings["profile_file"]

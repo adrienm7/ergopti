@@ -128,9 +128,9 @@
 		},
 		{
 			"id": "declared_section_delay_beats_the_category_file",
-			"description": "A built-in section waits the delay its manifest row declares (autocorrection.names: 0.5 s), not its category file, whatever the file says for the category or the section (the maintainer's decision of 3 November 2026).",
+			"description": "A built-in section waits the delay its manifest row declares (autocorrection.brands_consumer: 0.5 s), not its category file, whatever the file says for the category or the section (the maintainer's decision of 3 November 2026).",
 			"category": "autocorrection",
-			"section": "names",
+			"section": "brands_consumer",
 			"toml_category": { "delay": 1, "color": "#444444", "show_tooltip": true, "priority": 14 },
 			"toml_section": { "delay": 3 },
 			"expected": {
@@ -145,7 +145,7 @@
 			"id": "user_category_beats_the_declared_delay",
 			"description": "The user's category delay still wins over what a section declares.",
 			"category": "autocorrection",
-			"section": "names",
+			"section": "brands_consumer",
 			"user_category": { "delay": 0.2 },
 			"toml_category": { "delay": 1, "color": "#444444", "show_tooltip": true, "priority": 14 },
 			"expected": {

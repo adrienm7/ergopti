@@ -26,27 +26,22 @@
 ; ====================================================
 
 ; Collision precedence between two candidate Specs of the SAME kind (both star,
-; or both end-char). The longest trigger wins; ties are broken by higher
-; Priority, then by lower Seq (first-registered) for a stable, deterministic
-; result. Returns true when Cand should replace Best.
+; or both end-char). The higher Priority wins, even against a longer trigger;
+; at equal priority the longest trigger wins; ties are broken by GroupOrder,
+; then by lower Seq (first-registered) for a stable, deterministic result
+; (maintainer decision 2026-12-04, the order of the shared Lua engine and the
+; macOS registry). Returns true when Cand should replace Best.
 _HSE_Beats(Cand, Best) {
-		global HSE_PRIORITY_COMMON
 		if (!IsObject(Best)) {
 				return true
 		}
-		if (Cand.Length != Best.Length) {
-				return Cand.Length > Best.Length
-		}
-		; An entry with no Priority property gets the SOURCE DEFAULT, which is
-		; common. This used to read 50 — the personal tier — so a preview entry
-		; carrying no priority silently outranked a real common hotstring, and
-		; disagreed with the macOS comparator, which has always fallen back to
-		; PRIORITY_COMMON. The literal was invisible to the parity gate because
-		; that gate only compared the three constant declarations.
-		CandPrio := Cand.HasOwnProp("Priority") ? Cand.Priority : HSE_PRIORITY_COMMON
-		BestPrio := Best.HasOwnProp("Priority") ? Best.Priority : HSE_PRIORITY_COMMON
+		CandPrio := _HSE_SpecPriority(Cand)
+		BestPrio := _HSE_SpecPriority(Best)
 		if (CandPrio != BestPrio) {
 				return CandPrio > BestPrio
+		}
+		if (Cand.Length != Best.Length) {
+				return Cand.Length > Best.Length
 		}
 		; Guarded like Priority above. The preview's prefix-index entries are built
 		; from the same TOML but carry only the fields the tooltip needs, so they
@@ -65,17 +60,31 @@ _HSE_Beats(Cand, Best) {
 		return CandSeq < BestSeq
 }
 
+; The collision priority of a Spec. An entry with no Priority property gets the
+; SOURCE DEFAULT, which is common. This used to read 50 — the personal tier — so
+; a preview entry carrying no priority silently outranked a real common
+; hotstring, and disagreed with the macOS comparator, which has always fallen
+; back to PRIORITY_COMMON.
+_HSE_SpecPriority(Spec) {
+		global HSE_PRIORITY_COMMON
+		return Spec.HasOwnProp("Priority") ? Spec.Priority : HSE_PRIORITY_COMMON
+}
+
 ; Precedence for an end-char candidate against the current best, which may be a
-; star match carried over from the star path. A star match only yields to a
-; STRICTLY longer end-char trigger — this preserves the long-standing rule that
-; a star trigger wins an equal-length tie against an end-char trigger, so adding
-; priority never silently flips star/end-char outcomes. Among end-char
-; candidates the full _HSE_Beats tie-break (length, priority, Seq) applies.
+; star match carried over from the star path. A star match yields to a STRICTLY
+; higher priority, or at equal priority to a STRICTLY longer end-char trigger: a
+; star trigger keeps a full tie. The shared Lua engine (end_beats_auto) and macOS
+; apply the same rule. Among end-char candidates the full _HSE_Beats order
+; (priority, length, GroupOrder, Seq) applies.
 _HSE_EndCharBeats(Cand, Best, BestIsEndChar) {
 		if (Best == "") {
 				return true
 		}
 		if !BestIsEndChar {
+				CandPrio := _HSE_SpecPriority(Cand)
+				BestPrio := _HSE_SpecPriority(Best)
+				if (CandPrio != BestPrio)
+						return CandPrio > BestPrio
 				return Cand.Length > Best.Length
 		}
 		return _HSE_Beats(Cand, Best)
@@ -102,8 +111,8 @@ _HSE_CaseConformAllows(Buf, Spec, ObservedLength := 0) {
 
 ; Look for a trigger that fires given the just-typed char.
 ;
-; Two paths, both scanned because they can both succeed and longest-match
-; wins across them:
+; Two paths, both scanned because they can both succeed; priority, then length,
+; wins across them (_HSE_EndCharBeats):
 ;
 ;   STAR path — ``Spec.Star`` triggers (immediate). The trigger's last
 ;   char IS the just-typed char; the entire trigger must be a suffix of
@@ -116,7 +125,7 @@ _HSE_CaseConformAllows(Buf, Spec, ObservedLength := 0) {
 ;   final character. The end character (HSE_LastEndChar) is the just-typed
 ;   terminator — it will be backspaced and re-emitted by the dispatcher.
 ;
-; Returns the matching Spec (longest match wins) or "" when nothing
+; Returns the matching Spec (_HSE_Beats order) or "" when nothing
 ; matches. Side-effect: HSE_LastEndChar is set to "" (star match) or to
 ; ``JustTypedChar`` (end-char match).
 ;
@@ -175,9 +184,8 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		; than scan every star trigger in the last-char bucket — ~2100 of them all
 		; ending in the magic key, ~21 ms per press — probe the buffer's OWN suffixes
 		; against the by-trigger index: at most HSE_MaxStarTriggerLen Map lookups.
-		; Ascending suffix length means a longer trigger naturally overrides a shorter
-		; one (the `Length <= BestMatch.Length` skip preserves the old "strictly
-		; longer wins, first-registered breaks ties" semantics). CS map is probed
+		; Every matching suffix is ranked by _HSE_Beats (priority, then length, then
+		; GroupOrder and Seq), so the probe order decides nothing. CS map is probed
 		; before CI, mirroring the old exact-char-bucket-before-lowercased ordering.
 		;
 		; O(1) guards: skip the entire star path when neither index has entries
@@ -282,8 +290,10 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 				HSE_TypoNbspStripped := false
 
 		; Classify the winner's actual effect after arbitration: an identity rule
-		; must still mask lower-priority entries, but can normalize typed casing
-		; or consume a delimiter even when its registered strings are identical.
+		; (`prochaine` > `prochaine`) is a MASK that wins with no edit and blocks
+		; every lower entry, on the three OS (maintainer decision 2026-12-04), but
+		; can normalize typed casing or consume a delimiter even when its
+		; registered strings are identical.
 		if _HSE_IsLiteralNoOp(BestMatch, HSE_Buffer, BestEndChar,
 				HSE_TypoNbspStripped) {
 				HSE_FinalNoOpFound := BestEndChar == ""
@@ -296,16 +306,15 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		return BestMatch
 }
 
-; Whether a final end-character entry of strictly higher priority, at least as
-; long, also ends at the caret: it holds the immediate Star back. The shared Lua
-; engine and macOS apply the same rule (final_end_outranks).
+; Whether a final end-character entry of strictly higher priority, of any length
+; (priority comes before length), also ends at the caret: it holds the immediate
+; Star back. The shared Lua engine and macOS apply the same rule
+; (final_end_outranks).
 _HSE_FinalEndOutranks(Star) {
-		global HSE_Buffer, HSE_PRIORITY_COMMON, HSE_MaxEndTriggerLen, HSE_MAX_BUFFER_LEN
+		global HSE_Buffer, HSE_MaxEndTriggerLen, HSE_MAX_BUFFER_LEN
 		global HSE_EndByTriggerCI, HSE_EndByTriggerCS
-		StarPriority := Star.HasOwnProp("Priority") ? Star.Priority : HSE_PRIORITY_COMMON
+		StarPriority := _HSE_SpecPriority(Star)
 		loop Min(StrLen(HSE_Buffer), HSE_MaxEndTriggerLen, HSE_MAX_BUFFER_LEN) {
-				if (A_Index < Star.Length)
-						continue
 				Suffix := SubStr(HSE_Buffer, -A_Index)
 				LowerSuffix := StrLower(Suffix)
 				for Specs in [HSE_EndByTriggerCS.Get(Suffix, []), HSE_EndByTriggerCI.Get(LowerSuffix, [])] {
@@ -526,6 +535,11 @@ _HSE_RebuildStarTriggerIndex() {
 ; (the AHK ``?`` flag) bypasses the check entirely.
 _HSE_WordBoundaryAllows(Buf, Spec, ObservedLength := 0) {
 		global HSE_StartIsWordBoundary
+		; « Je tape aussi en »: every candidate of the three paths (firing, preview,
+		; cascade) passes this gate, so a language-blocked entry is refused here and
+		; a lower one can still win (hotstrings/engine/catalogue/language_conflicts.ahk).
+		if _HSE_LanguageBlocks(Spec)
+				return false
 		MatchedLength := ObservedLength ? ObservedLength : Spec.Length
 		; HSE_WORD_BOUNDARIES, not HSE_WORD_TERMINATORS. A quote does not terminate
 		; a trigger body but it does open a word, and the preview anchors on exactly
@@ -649,4 +663,18 @@ HSE_SuffixMatches(Buffer, Trigger, CaseSensitive) {
 				return BufSuffix == Trigger
 		}
 		return StrLower(BufSuffix) == StrLower(Trigger)
+}
+
+; Whether a candidate is out for the languages in force: its ConflictMask (only
+; a tagged entry has one) meets the mask of the window in front.
+_HSE_LanguageBlocks(Spec) {
+		if !Spec.HasOwnProp("ConflictMask")
+				return false
+		State := LanguageConflicts_MatchState()
+		if !State.resolve
+				return false
+		Hwnd := DllCall("GetForegroundWindow", "Ptr")
+		if Hwnd != State.hwnd
+				State.mask := State.resolve.Call(Hwnd), State.hwnd := Hwnd
+		return (Spec.ConflictMask & State.mask) != 0
 }

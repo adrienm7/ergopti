@@ -39,6 +39,15 @@ _LSV_Temperature(Vector, Policy) {
 		"expected " . Vector["expected"] . ", got " . Got)
 }
 
+; The shipped ladder every driver sends: the dispatch calls LLM_ApiCommon_CandidateTemp.
+_LSV_CandidateLadder(Vector) {
+	for Index, Expected in Vector["expected"] {
+		Got := LLM_ApiCommon_CandidateTemp(Vector["base"], Index, Vector["auto_raise"] ? true : false)
+		Assert(Abs(Got - Expected) < 0.000000001,
+			Vector["id"] . " candidate " . Index . ": expected " . Expected . ", got " . Got)
+	}
+}
+
 
 
 
@@ -102,9 +111,44 @@ _LSV_AuthFailure(Vector) {
 
 
 
+; =====================================
+; =====================================
+; ======= 4/ Prompt Messages ==========
+; =====================================
+; =====================================
+
+_LSV_MessagesCorpus() {
+	return JsonParse(FileRead(_SharedDir . "\tests\corpus\llm\prompt_messages_vectors.json", "UTF-8"))
+}
+
+/** The Ollama and the remote builders both send the shared shape: the typed text last. */
+_LSV_Messages(Vector) {
+	Sent := _LLM_Ollama_BuildMessages(Vector["template"], Vector["context"], Vector["tail"], "llama3.2:1b")
+	Expect := Vector["expect"]
+	AssertEqual(Expect.Length, Sent.Length, Vector["id"] . ": Ollama message count")
+	for Index, Message in Expect {
+		AssertEqual(Message["role"], Sent[Index]["role"], Vector["id"] . ": Ollama role " . Index)
+		AssertEqual(Message["content"], Sent[Index]["content"], Vector["id"] . ": Ollama content " . Index)
+	}
+	Remote := _LLMRemote_BuildRequestContext(Vector["template"], Vector["context"], Vector["tail"])
+	AssertEqual(Expect.Length == 2 ? Expect[1]["content"] : "", Remote["system"], Vector["id"] . ": remote system")
+	AssertEqual(Expect[Expect.Length]["content"], Remote["user"], Vector["id"] . ": remote user")
+}
+
+; A reasoning model's switch-off goes with the instructions, never after the text.
+_LSV_NoThinkBeforeTheText() {
+	Sent := _LLM_Ollama_BuildMessages("Continue.`n`nUser context: {context}", "du texte ", "texte ", "qwen3.5:0.8b")
+	AssertEqual("Continue.`n`nUser context: `n`n/no_think", Sent[1]["content"])
+	AssertEqual("du texte ", Sent[Sent.Length]["content"], "the typed text stays last")
+}
+
+
+
+
+
 ; =================================
 ; =================================
-; ======= 4/ Registration =========
+; ======= 5/ Registration =========
 ; =================================
 ; =================================
 
@@ -124,5 +168,16 @@ _LSV_Register() {
 		throw Error("The authentication failure corpus requires explicit review.")
 	for Vector in Auth["vectors"]
 		Test("llm shared vectors: authentication failure " . Vector["name"], _LSV_AuthFailure.Bind(Vector))
+	Ladders := JsonParse(FileRead(_SharedDir . "\tests\corpus\llm\candidate_temperature_vectors.json", "UTF-8"))
+	if Ladders["vectors"].Length != 7
+		throw Error("The candidate temperature corpus requires explicit review.")
+	for Vector in Ladders["vectors"]
+		Test("llm shared vectors: candidate ladder " . Vector["id"], _LSV_CandidateLadder.Bind(Vector))
+	Messages := _LSV_MessagesCorpus()
+	if Messages["vectors"].Length != 5
+		throw Error("The prompt message corpus requires explicit review.")
+	for Vector in Messages["vectors"]
+		Test("llm shared vectors: prompt messages " . Vector["id"], _LSV_Messages.Bind(Vector))
+	Test("llm shared vectors: /no_think goes before the typed text", _LSV_NoThinkBeforeTheText)
 }
 _LSV_Register()

@@ -3,12 +3,15 @@
 ; ==============================================================================
 ; MODULE: Hotstrings — Autocorrection
 ; DESCRIPTION:
-; Registers the autocorrection hotstring categories: typographic apostrophe,
-; spelling errors, "ou" → "où" fix, multiple punctuation marks (including the
-; "…" ellipsis raw-callback), suffixes_a_chaining, minus, common families,
-; French names and accents. Extracted from hotstrings/hotstrings.ahk to keep each
-; category readable in isolation.
+; Registers the autocorrection categories: every section each language pack's
+; autocorrection file declares, then the selectable common families. The
+; sections come from the catalogue's [_meta] sections_order, so a section added
+; to the data registers with no list to edit here. Two French sections carry a
+; Windows companion registered right after them: the elision guards and the
+; « … » ellipsis raw callback.
 ; ==============================================================================
+
+#Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 
 
 
@@ -28,144 +31,149 @@ _HS_RegisterAutocorrection() {
 
 
 
+	; ================================================
+	; ===== 3.1) Language packs' autocorrections =====
+	; ================================================
 
-	; ================================
-	; =================================
-	; ======= 3/ AUTOCORRECTION =======
-	; =================================
-	; ================================
-
-
-
-
-	; ==========================================================================
-	; ===== 3.1) Automatic conversion of apostrophe into a typographic one =====
-	; ==========================================================================
-
-	if Features["hotstrings"]["french_autocorrection"]["typographic_apostrophe"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "typographic_apostrophe", Features["hotstrings"]["french_autocorrection"]["typographic_apostrophe"])
-
-		; Create all hotstrings y'a → y'a, y'b → y'b, etc.
-		; This prevents false positives like writing ['key'] ➜ ['key']
-		for _, Letter in StrSplit("abcdefghijklmnopqrstuvwxyz") {
-			CreateCaseSensitiveHotstrings(
-				"*?", "y'" . Letter, "y'" . Letter,
-				Map("TimeActivationSeconds", HotstringsResolve("french_autocorrection", "typographic_apostrophe").Delay)
-			)
-		}
-	}
-
-
-
-
-	; ======================================
-	; ===== 3.2) Errors autocorrection =====
-	; ======================================
-
-	if Features["hotstrings"]["french_autocorrection"]["errors"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "errors", Features["hotstrings"]["french_autocorrection"]["errors"])
-	}
-
-	if Features["hotstrings"]["french_autocorrection"]["ou"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "ou", Features["hotstrings"]["french_autocorrection"]["ou"])
-	}
-
-	if Features["hotstrings"]["french_autocorrection"]["multiple_punctuation_marks"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "multiple_punctuation_marks", Features["hotstrings"]["french_autocorrection"]["multiple_punctuation_marks"])
-
-		; We can't use the TimeActivationSeconds here, as previous character = current character = ".".
-		; Now an HSE raw-callback hotstring (no native Hotstring()): _EllipsisRawCallback
-		; expands "..." → "…" only after a letter (otherwise it breaks code like the JS
-		; spread « [...a, ...b] ») and returns a { Bs, Ins } effect for buffer resync.
-		CreateRawCallbackHotstring("*?", "...", _EllipsisRawCallback,
-			Map("Category", "french_autocorrection", "Section", "multiple_punctuation_marks",
-				"SupportsPreparation", true))
-	}
-
-	if Features["hotstrings"]["french_autocorrection"]["suffixes_a_chaining"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "suffixes_a_chaining", Features["hotstrings"]["french_autocorrection"]["suffixes_a_chaining"])
-	}
-
-
-
-
-	; =============================================
-	; ===== 3.3) Add minus sign automatically =====
-	; =============================================
-
-	if Features["hotstrings"]["french_autocorrection"]["minus"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "minus", Features["hotstrings"]["french_autocorrection"]["minus"])
-	}
-
-	if Features["hotstrings"]["french_autocorrection"]["minus_apostrophe"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "minus_apostrophe", Features["hotstrings"]["french_autocorrection"]["minus_apostrophe"])
-	}
+	for Category in HotstringsLanguageCategoriesOfStem("autocorrection")
+		HotstringsRegisterDeclaredSections(Category, Map(), _HS_AutocorrectionCompanions())
+	try BootProfile_Mark("HS sub: language autocorrection registered")
 
 
 
 
 	; ==========================================================
-	; ===== 3.4) Selectable common autocorrection families =====
+	; ===== 3.2) Selectable common autocorrection families =====
 	; ==========================================================
 
 	CommonSections := Map()
-	for Section in ["names", "abbreviations", "technical_terms"]
-		CommonSections[Section] := Features["hotstrings"]["autocorrection"][Section]
+	for Section in HotstringsDeclaredSections("autocorrection")
+		CommonSections[Section] := HotstringsSectionFeature("autocorrection", Section)
 	CommonRefusal := HotstringsCommonAdmissionRefusal(Features)
 	if CommonRefusal == ""
 		LoadHotstringsCategory("autocorrection", CommonSections)
 	else
 		try LoggerError("Hotstrings", CommonRefusal)
-
-	if CommonRefusal == "" && Features["hotstrings"]["autocorrection"]["names"]["enabled"] {
-
-		; For these apps, we only capitalize them when used in context of apps, and not as English words
-		apps := ["excel", "teams", "word", "office"]
-		prefixes := [
-			"avec",
-			"dans",
-			"en",
-			"et",
-			"fichier",
-			"fichiers",
-			"le",
-			"mon",
-			"sur",
-			"son",
-			"ton",
-		]
-		for _, prefix in prefixes {
-			for _, app in apps {
-				from := prefix . " " . app
-				to := prefix . " " . _Capitalize(app)
-				CreateHotstring("", from, to)
-			}
-		}
-	}
-
-	if Features["hotstrings"]["french_autocorrection"]["names"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "names", Features["hotstrings"]["french_autocorrection"]["names"])
-	}
-	try BootProfile_Mark("HS sub: autocorrection registered (excl. accents)")
-
-	if Features["hotstrings"]["french_autocorrection"]["accents"]["enabled"] {
-		LoadHotstringsSection("french_autocorrection", "accents", Features["hotstrings"]["french_autocorrection"]["accents"])
-	}
-	try BootProfile_Mark("HS sub: autocorrection.accents registered")
+	try BootProfile_Mark("HS sub: common autocorrection registered")
 }
 
 
 
 
 
-; ==============================================
-; ==============================================
-; ======= 2/ Autocorrection helper utils =======
-; ==============================================
-; ==============================================
+; ===================================================
+; ===================================================
+; ======= 2/ Data-driven section registration =======
+; ===================================================
+; ===================================================
 
-; Capitalizes the first character of a string. Defined at module scope so it
-; is not re-created as a new closure on every RegisterAllHotstrings() call.
-_Capitalize(str) {
-	return StrUpper(SubStr(str, 1, 1)) . SubStr(str, 2)
+; The feature group a catalogue category's rows live under: the neutral magic key
+; file is « magickey » on disk and « magic_key » in config.toml; every other
+; category, a language group included, uses one spelling.
+; @param Category The catalogue category ("autocorrection", "french_magickey"…).
+; @returns {String} The key of Features["hotstrings"].
+HotstringsFeatureGroup(Category) {
+	return (Category == "magickey") ? ConfigLeaf.MAGIC_KEY : Category
+}
+
+; The sections a catalogue file declares, in its [_meta] order, without the
+; visual separators.
+; @param Category The catalogue category.
+; @returns {Array} Section names.
+HotstringsDeclaredSections(Category) {
+	Sections := []
+	for Section in ReadTomlSectionsOrder(Category) {
+		if (Section != "-")
+			Sections.Push(Section)
+	}
+	return Sections
+}
+
+; The feature node of one declared section. A section the catalogue declares
+; without a manifest row is a data error the language-pack gate refuses, so it
+; fails here rather than register nothing in silence.
+; @param Category The catalogue category.
+; @param Section The section name.
+; @returns {Map} The section's feature node.
+HotstringsSectionFeature(Category, Section) {
+	global Features
+	Group := HotstringsFeatureGroup(Category)
+	if !Features["hotstrings"].Has(Group) || !Features["hotstrings"][Group].Has(Section)
+		throw Error("Hotstring section " . Category . "." . Section . " has no feature row.")
+	return Features["hotstrings"][Group][Section]
+}
+
+; Every language pack's category built on a neutral stem, in the packs' order
+; (french_autocorrection, english_autocorrection…).
+; @param Stem The neutral category stem.
+; @returns {Array} Category group ids.
+HotstringsLanguageCategoriesOfStem(Stem) {
+	Categories := []
+	for _, Pack in HotstringsLanguagePacks() {
+		for _, PackStem in Pack["categories"] {
+			if (PackStem == Stem)
+				Categories.Push(HotstringsLanguageGroupId(Pack["id"], Stem))
+		}
+	}
+	return Categories
+}
+
+; Registers each enabled section of a category in its declared order, then the
+; Windows companion a section carries, if any.
+; @param Category The catalogue category.
+; @param Skip {Map} "category.section" keys registered elsewhere.
+; @param Companions {Map} "category.section" → function run after that section.
+HotstringsRegisterDeclaredSections(Category, Skip, Companions) {
+	for Section in HotstringsDeclaredSections(Category) {
+		Key := Category . "." . Section
+		if Skip.Has(Key)
+			continue
+		Feature := HotstringsSectionFeature(Category, Section)
+		if !Feature["enabled"]
+			continue
+		LoadHotstringsSection(Category, Section, Feature)
+		if Companions.Has(Key)
+			Companions[Key].Call()
+	}
+}
+
+
+
+
+
+; ====================================================
+; ====================================================
+; ======= 3/ Autocorrection section companions =======
+; ====================================================
+; ====================================================
+
+; The Windows companions of the French autocorrection sections.
+; @returns {Map} "category.section" → companion function.
+_HS_AutocorrectionCompanions() {
+	static Companions := Map(
+		"french_autocorrection.elision", _HS_RegisterElisionGuards,
+		"french_autocorrection.multiple_punctuation_marks", _HS_RegisterEllipsis)
+	return Companions
+}
+
+; Creates all hotstrings y'a → y'a, y'b → y'b, etc. This prevents false
+; positives like writing ['key'] ➜ ['key’].
+_HS_RegisterElisionGuards() {
+	for _, Letter in StrSplit("abcdefghijklmnopqrstuvwxyz") {
+		CreateCaseSensitiveHotstrings(
+			"*?", "y'" . Letter, "y'" . Letter,
+			Map("TimeActivationSeconds", HotstringsResolve("french_autocorrection", "elision").Delay)
+		)
+	}
+}
+
+; We can't use the TimeActivationSeconds here, as previous character = current
+; character = ".". An HSE raw-callback hotstring (no native Hotstring()):
+; _EllipsisRawCallback expands "..." → "…" only after a letter (otherwise it
+; breaks code like the JS spread « [...a, ...b] ») and returns a { Bs, Ins }
+; effect for buffer resync.
+_HS_RegisterEllipsis() {
+	CreateRawCallbackHotstring("*?", "...", _EllipsisRawCallback,
+		Map("Category", "french_autocorrection", "Section", "multiple_punctuation_marks",
+			"SupportsPreparation", true))
 }

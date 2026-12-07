@@ -27,6 +27,9 @@ arrow_resets_word = true
 shortcut_resets_word = true
 tap_hold_resets_word = true
 cascade_max_arrows = 3
+typed_languages = []
+disabled_entries = []
+disabled_apps = []
 expansion_delay = 0.75
 preview_ai_enabled = true
 preview_autocorrect_enabled = true
@@ -34,6 +37,10 @@ preview_colored_tooltips = true
 preview_category_glyphs = true
 preview_announcements = true
 preview_star_enabled = true
+
+
+
+[hotstrings.typed_languages_apps]
 
 
 
@@ -83,19 +90,49 @@ enabled = false
 
 
 
-[hotstrings.autocorrection.names]
+[hotstrings.autocorrection.brands_consumer]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.autocorrection.abbreviations]
+[hotstrings.autocorrection.brands_dev]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.autocorrection.technical_terms]
+[hotstrings.autocorrection.brands_risky]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.acronyms_tech]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.acronyms_general]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.media]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.data_science]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.autocorrection.typesetting]
 enabled = false
 time_activation_seconds = 0.5
 
@@ -298,6 +335,18 @@ time_activation_seconds = 2
 
 
 
+[hotstrings.magic_key.text_expansion_brands]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.magic_key.text_expansion_git]
+enabled = false
+time_activation_seconds = 2
+
+
+
 [hotstrings.magic_key.text_expansion_symbols]
 enabled = false
 time_activation_seconds = 2
@@ -316,25 +365,61 @@ time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.accents]
+[hotstrings.french_autocorrection.circumflex]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.names]
+[hotstrings.french_autocorrection.diaeresis]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.typographic_apostrophe]
+[hotstrings.french_autocorrection.ligature_oe]
 enabled = false
 time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.errors]
+[hotstrings.french_autocorrection.proper_names]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.acronyms]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.circumflex_ambiguous]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.foreign_words]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.elision]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.typos]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.symbol_spacing]
 enabled = false
 time_activation_seconds = 0.5
 
@@ -358,7 +443,13 @@ time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_autocorrection.minus]
+[hotstrings.french_autocorrection.inversion_hyphen]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.imperative_hyphen]
 enabled = false
 time_activation_seconds = 0.5
 
@@ -370,19 +461,49 @@ time_activation_seconds = 0.5
 
 
 
-[hotstrings.french_magickey.text_expansion]
+[hotstrings.french_magickey.abbreviations_everyday]
 enabled = false
 time_activation_seconds = 2
 
 
 
-[hotstrings.french_magickey.text_expansion_auto]
+[hotstrings.french_magickey.abbreviations_work]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.french_magickey.abbreviations_tech]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.french_magickey.ordinals]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.french_magickey.places]
 enabled = false
 time_activation_seconds = 2
 
 
 
 [hotstrings.french_magickey.text_expansion_emojis]
+enabled = false
+time_activation_seconds = 2
+
+
+
+[hotstrings.english_autocorrection.contractions]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.english_magickey.abbreviations]
 enabled = false
 time_activation_seconds = 2
 
@@ -415,6 +536,14 @@ time_activation_seconds = 0.75
 [hotstrings.personal.test]
 enabled = false
 time_activation_seconds = 0.75
+
+
+
+[hotstrings.dictionary]
+autocorrect = false
+completion = false
+languages = ["fr"]
+disabled_apps = []
 
 
 
@@ -641,41 +770,41 @@ swipe_5_horiz = "x1"
 
 
 [gestures.sensitivities]
-swipe_2_left = 3.5
-swipe_2_right = 3.5
-swipe_2_up = 3.5
-swipe_2_down = 3.5
-swipe_2_left_down = 3.5
-swipe_2_left_up = 3.5
-swipe_2_right_down = 3.5
-swipe_2_right_up = 3.5
-swipe_3_left = 3.5
-swipe_3_right = 3.5
-swipe_3_up = 25
-swipe_3_down = 25
-swipe_3_left_down = 3.5
-swipe_3_left_up = 3.5
-swipe_3_right_down = 3.5
-swipe_3_right_up = 3.5
-swipe_4_left = 3.5
-swipe_4_right = 3.5
-swipe_4_up = 3.5
-swipe_4_down = 3.5
-swipe_4_left_down = 3.5
-swipe_4_left_up = 3.5
-swipe_4_right_down = 3.5
-swipe_4_right_up = 3.5
-swipe_5_left = 3.5
-swipe_5_right = 3.5
-swipe_5_up = 3.5
-swipe_5_down = 3.5
-swipe_5_left_down = 3.5
-swipe_5_left_up = 3.5
-swipe_5_right_down = 3.5
-swipe_5_right_up = 3.5
-swipe_3_horiz = 3.5
-swipe_4_horiz = 3.5
-swipe_5_horiz = 3.5
+swipe_2_left = 25
+swipe_2_right = 25
+swipe_2_up = 20
+swipe_2_down = 20
+swipe_2_left_down = 25
+swipe_2_left_up = 25
+swipe_2_right_down = 25
+swipe_2_right_up = 25
+swipe_3_left = 25
+swipe_3_right = 25
+swipe_3_up = 20
+swipe_3_down = 20
+swipe_3_left_down = 25
+swipe_3_left_up = 25
+swipe_3_right_down = 25
+swipe_3_right_up = 25
+swipe_4_left = 25
+swipe_4_right = 25
+swipe_4_up = 20
+swipe_4_down = 20
+swipe_4_left_down = 25
+swipe_4_left_up = 25
+swipe_4_right_down = 25
+swipe_4_right_up = 25
+swipe_5_left = 25
+swipe_5_right = 25
+swipe_5_up = 20
+swipe_5_down = 20
+swipe_5_left_down = 25
+swipe_5_left_up = 25
+swipe_5_right_down = 25
+swipe_5_right_up = 25
+swipe_3_horiz = 25
+swipe_4_horiz = 25
+swipe_5_horiz = 25
 
 
 
@@ -695,6 +824,8 @@ emulate_bottom_row = true
 emulated_layout = ""
 emulated_layout_recents = []
 game_keys = "physical"
+game_chat_default_keys = ["Enter"]
+game_chat_resync_key = "Backquote"
 pause_switch_enabled = false
 on_pause = ""
 on_resume = ""
@@ -702,6 +833,10 @@ on_resume = ""
 
 
 [layout.game_keys_apps]
+
+
+
+[layout.game_chat_keys]
 
 
 
@@ -723,7 +858,7 @@ menubar_icon = "v1"
 
 [tap_holds]
 enabled = false
-lone_modifier_tap_max_ms = 1000
+lone_modifier_tap_max_ms = 500
 sticky_timeout_ms = 2000
 
 

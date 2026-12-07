@@ -502,15 +502,21 @@ _LAY_NumberRowChoose(Expected, WriterFn, RefreshFn, NotifyFn, Value) {
  * the global choice as one single-choice group, each choice greyed with its
  * reason where Windows cannot honour it here and the checked choice's limit
  * beneath, then the application last typed in and its own choice, which makes
- * it a game.
+ * it a game. A game's own submenu ends with the keys that open its chat (game
+ * mode until one of them, modules/keymap/keylayout/game_chat_mode.ahk); the
+ * global level says how a listed game behaves, and why no QWERTY layout can
+ * be switched to when none is installed.
  * @param {Map} FeaturesSource Feature preferences; the live map when omitted.
  * @param {Func} WriteFn Port: WriteFn(Path, Value) persists one leaf, true once written.
  * @param {String} App The application's executable; the one last typed in when omitted.
  * @param {String} Mode "emulation", "installed" or "system"; read live when omitted.
  * @param {String} InstalledKlid The installed Ergopti layout's KLID; read live when omitted.
+ * @param {Func} PromptFn Port: PromptFn(Prompt, Title, Default) returns {Result, Value}, Ui_InputBox by default.
+ * @param {Boolean} LacksQwerty Whether no QWERTY layout is installed; read live when omitted.
  * @returns {Array} One submenu row holding the choices.
  */
-_LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := unset, InstalledKlid := unset) {
+_LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := unset, InstalledKlid := unset,
+		PromptFn := 0, LacksQwerty := unset) {
 	global Features, _GK_Foreground
 	if !IsSet(FeaturesSource)
 		FeaturesSource := Features
@@ -548,6 +554,18 @@ _LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := u
 	}
 	if Note != ""
 		Items.Push(Map("label", t(Note), "disabled", true))
+	; How a listed game behaves, and what Windows cannot do of it here.
+	ChatSettings := GameChat_Resolve(FeaturesSource)
+	Items.Push(Map("label", Format(t("menu.layout.game_chat_help"), "AltGr+" . GameChat_Label(ChatSettings["resync_key"])),
+		"disabled", true))
+	; Why no QWERTY layout can be switched to: the menu manifest's row.
+	if IsSet(LacksQwerty) ? LacksQwerty : GameChatMode_LacksQwerty() {
+		Reason := MenuRenderer_TemplateRows("game_chat_no_qwerty_frame", Map(), Map(), Map())
+		if !(Reason is Array)
+			throw Error("The menu manifest refused game_chat_no_qwerty_frame.")
+		for Row in Reason
+			Items.Push(Row)
+	}
 	if App == "" {
 		NoApp := t("menu.layout.game_keys_no_app")
 		Items.Push(Map("label", NoApp, "disabled", true))
@@ -561,6 +579,18 @@ _LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := u
 				Choose(ConfigKey.LAYOUT_GAME_KEYS_APPS, GameKeys_AppsWith(Settings, "windows", App, Choice)))
 			Row.Delete("route")
 			AppItems.Push(Row)
+		}
+		; A listed game: the keys that open its chat, after a separator, both the
+		; menu manifest's rows; this provider supplies the command and the keys.
+		if Own != "" {
+			ChatKeys := GameChat_Format(GameChat_KeysFor(ChatSettings, "windows", App)["codes"])
+			ChatRows := MenuRenderer_TemplateRows("game_chat_app_keys_controls",
+				Map(MenuCommand.GAME_CHAT_APP_KEYS, (*) => _LAY_GameChatEditKeys(ChatSettings, App, WriteFn, PromptFn)),
+				Map("game_chat_app_keys_caption", (*) => ChatKeys), Map())
+			if !(ChatRows is Array)
+				throw Error("The menu manifest refused game_chat_app_keys_controls.")
+			for Row in ChatRows
+				AppItems.Push(Row)
 		}
 		Shown := Labels[Own]
 		; The row names the application, not its executable file: « windowsterminal »
@@ -580,6 +610,44 @@ _LAY_GameKeysMode(InstalledKlid) {
 	if InstalledKlid != "" && KLS_ActiveId() == InstalledKlid
 		return "installed"
 	return "system"
+}
+
+/**
+ * Asks for the keys that open a game's chat and stores them: an empty answer
+ * gives the game the default keys again, a token that names no chat key is
+ * refused with the reason and asked again.
+ * @param {Map} ChatSettings GameChat_Resolve's result.
+ * @param {String} App The game's executable.
+ * @param {Func} WriteFn WriteFn(Path, Value) persists one leaf.
+ * @param {Func} PromptFn PromptFn(Prompt, Title, Default) returns {Result, Value}; Ui_InputBox when 0.
+ * @returns {Boolean} Whether new keys were stored.
+ */
+_LAY_GameChatEditKeys(ChatSettings, App, WriteFn, PromptFn := 0) {
+	if !HasMethod(PromptFn, "Call")
+		PromptFn := (Prompt, Title, Default) => Ui_InputBox(Prompt, Title, "w420 h170", Default)
+	AppName := RegExReplace(App, "i)\.exe$")
+	Keys := GameChat_KeysFor(ChatSettings, "windows", App)
+	Default := Keys["own"] ? GameChat_Format(Keys["codes"]) : ""
+	Prompt := Format(t("menu.layout.game_chat_prompt"), AppName, GameChat_Format(ChatSettings["default_keys"]))
+	Loop {
+		Answer := PromptFn.Call(Prompt, t("menu.layout.game_chat_keys"), Default)
+		if Answer.Result != "OK"
+			return false
+		if Trim(Answer.Value) == "" {
+			Codes := 0
+			break
+		}
+		Parsed := GameChat_Parse(Answer.Value)
+		if IsObject(Parsed["codes"]) {
+			Codes := Parsed["codes"]
+			break
+		}
+		Prompt := Format(t("menu.layout.game_chat_invalid"), Parsed["bad"]) . "`n`n"
+			. Format(t("menu.layout.game_chat_prompt"), AppName, GameChat_Format(ChatSettings["default_keys"]))
+		Default := Answer.Value
+	}
+	Written := WriteFn.Call(ConfigKey.LAYOUT_GAME_CHAT_KEYS, GameChat_AppsWith(ChatSettings, "windows", App, Codes))
+	return (Written is Integer) && Written == true
 }
 
 ; Persists one « Touches de jeu » leaf, then redraws the menu with it.

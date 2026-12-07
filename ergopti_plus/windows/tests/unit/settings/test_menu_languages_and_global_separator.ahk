@@ -198,8 +198,11 @@ _MLG_RowsFollowTheRequestedOrder() {
 	Debug := ", " . _MLG_Order("debug_menu") . ", "
 	Assert(InStr(Debug, ", header menu.debug.header_logs, detailed_log, show_error_dialog, ---, ") > 0,
 		"the two Logs switches must open the Logs section, before a separator: " . Debug)
-	Assert(InStr(Debug, ", healthcheck, report_bug, ") > 0,
-		"the diagnostics group holds only rows that open a window: " . Debug)
+	; « Retours » first, « Diagnostic » closing the menu (maintainer, 2026-12-03)
+	Assert(InStr(Debug, ", header menu.debug.header_feedback, report_bug, suggest_feature, ---, ") > 0,
+		"the Feedback title heads reporting a bug and suggesting a feature: " . Debug)
+	Assert(InStr(Debug, ", ---, header menu.debug.header_diagnostics, healthcheck, field_report, debug_tests, ") > 0,
+		"the Diagnostic group closes Debug with the diagnostics, the field report and Tests: " . Debug)
 }
 Test("menu layout: Versions, Configuration, Language; the error window opens the Logs (menu-order-2026-11-24)",
 	_MLG_RowsFollowTheRequestedOrder)
@@ -233,11 +236,12 @@ _MLG_AssertCleanSeparators(Labels, State) {
 			State . ": two separators in a row at " . Position)
 }
 
-; debug-tests-submenu (maintainer, 2026-11-03 and 2026-11-24): the built Debug
-; menu shows the user-facing rows first (diagnostics, report a bug, suggest a
-; feature, then the logs), then after a separator the field report row and one
-; « Tests » submenu closing it with every Windows check and probe in its titled
-; topic groups; none of them stays among the rows.
+; debug-tests-submenu (maintainer, 2026-11-03, 2026-11-24 and 2026-12-03): the
+; built Debug menu shows reporting a bug and suggesting a feature first, then
+; the logs, then after a separator the Diagnostic group closing it: its title,
+; the diagnostics window, the field report row and one « Tests » submenu with
+; every Windows check and probe in its titled topic groups; none of them stays
+; among the rows.
 _MLG_DebugTestsCloseTheMenu() {
 	Built := _MI_BuildDebuggingMenu()
 	try {
@@ -247,13 +251,18 @@ _MLG_DebugTestsCloseTheMenu() {
 		Report := _MLG_RowStarting(Built, "menu.debug.report_bug")
 		Suggest := _MLG_RowStarting(Built, "menu.debug.suggest_feature")
 		Logs := _MLG_RowStarting(Built, "menu.debug.detailed_log")
-		AssertTrue(Diagnostics >= 0 && Diagnostics < Report && Report < Suggest && Suggest < Logs,
-			"diagnostics, report and suggest come first, then the logs: " . Diagnostics . " " . Report
-			. " " . Suggest . " " . Logs)
+		AssertTrue(Report >= 0 && Report < Suggest && Suggest < Logs && Logs < Diagnostics,
+			"report and suggest come first, then the logs, then the diagnostics: " . Report . " " . Suggest
+			. " " . Logs . " " . Diagnostics)
 		Last := TrayMenuItemCount(Built) - 1
 		AssertEqual(t("menu.debug.tests"), Labels[Last + 1], "the Tests submenu closes Debug")
 		AssertEqual(t("menu.debug.field_report"), Labels[Last], "the field report row stands just before Tests")
-		AssertEqual("", Labels[Last - 1], "one separator sets the field report and Tests apart")
+		AssertEqual(Last - 2, Diagnostics, "the diagnostics window opens the last group")
+		AssertEqual(MenuSectionTitle(t("menu.debug.header_diagnostics")), Labels[Last - 2],
+			"the Diagnostic title heads the last group")
+		AssertEqual("", Labels[Last - 3], "one separator sets the Diagnostic group apart")
+		AssertEqual(MenuSectionTitle(t("menu.debug.header_feedback")), Labels[Report],
+			"the Feedback title heads reporting a bug")
 		Child := DllCall("GetSubMenu", "ptr", Built.Handle, "int", Last, "ptr")
 		AssertTrue(Child != 0, "Tests opens a submenu")
 		Tests := _MLG_NativeLabels(MenuFromHandle(Child))
@@ -261,8 +270,11 @@ _MLG_DebugTestsCloseTheMenu() {
 		; A group title is drawn through the one section header format; "" is a separator.
 		Expected := [MenuSectionTitle(t("menu.debug.header_tests_network")), t("menu.debug.field_check_network"), "",
 			MenuSectionTitle(t("menu.debug.header_tests_remapping")), t("menu.debug.composer_check"),
-			t("menu.debug.send_probe"), t("menu.debug.hook_probe")]
-		AssertEqual(Expected.Length, Tests.Length, "Tests holds the four Windows checks in two titled groups")
+			t("menu.debug.send_probe"), t("menu.debug.hook_probe"), "",
+			MenuSectionTitle(t("menu.debug.header_tests_ai")),
+			t("menu.debug.ai_runtime_benchmark") . " — " . _MR_ReasonHead(t("platform_reason.ai_benchmark_runs_on_macos"))]
+		AssertEqual(Expected.Length, Tests.Length,
+			"Tests holds the four Windows checks in two titled groups, then the greyed AI benchmark")
 		for Position, Label in Expected
 			AssertEqual(Label, Tests[Position], "Tests keeps the topic order at " . Position)
 		for Key in ["menu.debug.field_check_network", "menu.debug.composer_check", "menu.debug.send_probe",

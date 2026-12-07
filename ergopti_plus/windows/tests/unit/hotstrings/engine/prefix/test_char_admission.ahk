@@ -233,7 +233,7 @@ _PCA_StalePredictionCannotCancel() {
 		_LLM_Engine["enabled"] := true
 		_LLM_Engine["pending_timer"] := Timer
 		_LLM_Engine["timer_active"] := true
-		AssertFalse(LLM_Engine_OnKeystroke("old", "", Schedule, (*) => false))
+		AssertFalse(LLM_Engine_OnKeystroke("old", Schedule, (*) => false))
 		AssertEqual(ObjPtr(Timer), ObjPtr(_LLM_Engine["pending_timer"]))
 		AssertTrue(_LLM_Engine["timer_active"])
 		AssertEqual(10, _LLM_Engine["request_id"], "a refused observer does not invalidate newer work")

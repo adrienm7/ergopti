@@ -62,23 +62,53 @@ _LReqPlan_ReplayDebounceVectors() {
 }
 Test("LLM request plan: replays every shared debounce vector (par-65)", _LReqPlan_ReplayDebounceVectors)
 
+_LReqPlan_ReplayWordBoundary() {
+	Corpus := _LReqPlan_Corpus("request_plan_debounce_vectors.json")
+	AssertTrue(Corpus["word_boundary"].Length > 0, "the corpus holds word boundary cases")
+	for Item in Corpus["word_boundary"]
+		AssertEqual(Item["expect"] ? true : false, LLMRequestPlan.EndsAtWordBoundary(Item["text"]) ? true : false,
+			"'" . Item["text"] . "' (" . Item["why"] . ")")
+}
+Test("LLM request plan: classifies every shared word boundary text", _LReqPlan_ReplayWordBoundary)
+
 _LReqPlan_ReplayBatchingVectors() {
 	Corpus := _LReqPlan_Corpus("request_plan_batching_vectors.json")
+	AssertTrue(Corpus["vectors"].Length > 0, "the corpus holds vectors")
 	for Vector in Corpus["vectors"] {
+		; overlaps is a plan input like the others: a vector without it is a stale corpus
+		AssertTrue(Vector.Has("overlaps"), Vector["id"] . ": the vector names whether the backend overlaps")
 		if Vector.Has("expect_error") {
 			Message := ""
-			try LLM_RequestPlanBatching(Vector["batch_profile"], Vector["requested"], Vector["sequential_mode"])
+			try LLM_RequestPlanBatching(Vector["batch_profile"], Vector["requested"], Vector["sequential_mode"],
+				Vector["overlaps"])
 			catch as Err
 				Message := Err.Message
 			AssertContains(Message, Vector["expect_error"], Vector["id"])
 			continue
 		}
-		Plan := LLM_RequestPlanBatching(Vector["batch_profile"], Vector["requested"], Vector["sequential_mode"])
+		Plan := LLM_RequestPlanBatching(Vector["batch_profile"], Vector["requested"], Vector["sequential_mode"],
+			Vector["overlaps"])
 		for Key, Value in Vector["expect"]
 			AssertEqual(Value, Plan[Key], Vector["id"] . ": " . Key)
 	}
 }
 Test("LLM request plan: replays every shared batching vector (par-65)", _LReqPlan_ReplayBatchingVectors)
+
+; The shipped inference.json candidates.concurrent_backends decides which
+; backend overlaps the calls of a request, the same list on every driver.
+_LReqPlan_ReplayBackendOverlaps() {
+	Corpus := _LReqPlan_Corpus("request_plan_batching_vectors.json")
+	AssertTrue(Corpus["backend_overlaps"].Length > 0, "the corpus holds backend cases")
+	for Item in Corpus["backend_overlaps"]
+		AssertEqual(Item["expect"] ? true : false, LLM_RequestPlanBackendOverlaps(Item["backend"]) ? true : false,
+			Item["backend"])
+	Message := ""
+	try LLM_RequestPlanBackendOverlaps("")
+	catch as Err
+		Message := Err.Message
+	AssertContains(Message, "backend", "an empty backend kind is refused")
+}
+Test("LLM request plan: replays every shared backend overlap", _LReqPlan_ReplayBackendOverlaps)
 
 ; PPT-03 (decided by the maintainer on 2026-11-19): the plan reads
 ; llm.generation.sequential_mode from the loaded configuration, as macOS and
@@ -92,8 +122,8 @@ _LReqPlan_SequentialModeFromFeatures() {
 		for Value in [true, false] {
 			Generation[ConfigLeaf.SEQUENTIAL_MODE] := Value
 			AssertEqual(Value, LLM_Engine_SequentialMode(), "the configured switch reaches the plan")
-			AssertEqual(Value ? false : true, LLM_RequestPlanBatching(false, 3, LLM_Engine_SequentialMode())["concurrent"],
-				"the switch decides whether a plain profile's variants may overlap")
+			AssertEqual(Value ? false : true, LLM_RequestPlanBatching(false, 3, LLM_Engine_SequentialMode(),
+				true)["concurrent"], "the switch decides whether a plain profile's variants may overlap")
 		}
 		Generation[ConfigLeaf.SEQUENTIAL_MODE] := "yes"
 		Message := ""
@@ -116,6 +146,7 @@ _LReqPlan_WithEngine(Debounce, Floor, Body) {
 		_LLM_Engine["enabled"] := true
 		_LLM_Engine["debounce_ms"] := Debounce
 		_LLM_Engine["min_request_interval_ms"] := Floor
+		_LLM_Engine[ConfigLeaf.INSTANT_ON_WORD_END] := false
 		if _LLM_Engine.Has("request_plan")
 			_LLM_Engine.Delete("request_plan")
 		Body.Call()
@@ -129,8 +160,8 @@ _LReqPlan_NeverArmsNothing() {
 	_LReqPlan_WithEngine(-1, 300, Run)
 	Run() {
 		Arms := []
-		LLM_Engine_OnKeystroke("du texte", "", (Timer, Period) => Arms.Push(Period))
-		LLM_Engine_OnKeystroke("du texte ", 0, (Timer, Period) => Arms.Push(Period))
+		LLM_Engine_OnKeystroke("du texte", (Timer, Period) => Arms.Push(Period))
+		LLM_Engine_OnKeystroke("du texte ", (Timer, Period) => Arms.Push(Period))
 		AssertEqual(0, Arms.Length, "a debounce of -1 turns the automatic trigger off")
 		AssertFalse(_LLM_Engine["timer_active"])
 	}
@@ -141,12 +172,40 @@ _LReqPlan_ConfiguredDebounceArms() {
 	_LReqPlan_WithEngine(700, 300, Run)
 	Run() {
 		Arms := []
-		LLM_Engine_OnKeystroke("du texte", "", (Timer, Period) => Arms.Push(Period))
+		LLM_Engine_OnKeystroke("du texte ", (Timer, Period) => Arms.Push(Period))
 		AssertEqual(1, Arms.Length)
-		AssertEqual(-700, Arms[1], "the configured debounce is the delay")
+		AssertEqual(-700, Arms[1], "the configured debounce is the delay after a completed word")
 	}
 }
-Test("LLM request plan: typing arms the configured debounce (par-65)", _LReqPlan_ConfiguredDebounceArms)
+Test("LLM request plan: a completed word arms the configured debounce (par-65)", _LReqPlan_ConfiguredDebounceArms)
+
+; The 500 ms pause inside a word used to fire a prediction glued after the
+; unfinished word: a keystroke inside a word now arms nothing, and withdraws
+; the timer the previous word end armed.
+_LReqPlan_MidWordArmsNothing() {
+	_LReqPlan_WithEngine(700, 300, Run)
+	Run() {
+		Arms := []
+		LLM_Engine_OnKeystroke("du texte ", (Timer, Period) => Arms.Push(Period))
+		AssertTrue(_LLM_Engine["timer_active"], "the completed word armed")
+		LLM_Engine_OnKeystroke("du texte a", (Timer, Period) => Arms.Push(Period))
+		AssertEqual(1, Arms.Length, "a keystroke inside a word arms nothing")
+		AssertFalse(_LLM_Engine["timer_active"], "and the word end's timer is withdrawn")
+	}
+}
+Test("LLM request plan: a keystroke inside a word arms nothing", _LReqPlan_MidWordArmsNothing)
+
+_LReqPlan_InstantWordEndArmsAtOnce() {
+	_LReqPlan_WithEngine(700, 300, Run)
+	Run() {
+		_LLM_Engine[ConfigLeaf.INSTANT_ON_WORD_END] := true
+		Arms := []
+		LLM_Engine_OnKeystroke("du texte,", (Timer, Period) => Arms.Push(Period))
+		AssertEqual(1, Arms.Length)
+		AssertEqual(-1, Arms[1], "an instant word end is a near-immediate one-shot, never SetTimer's period 0")
+	}
+}
+Test("LLM request plan: an instant word end arms at once", _LReqPlan_InstantWordEndArmsAtOnce)
 
 _LReqPlan_FloorHoldsAutomaticOnly() {
 	_LReqPlan_WithEngine(500, 4000, Run)

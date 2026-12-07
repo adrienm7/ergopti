@@ -12,8 +12,9 @@
 --- ROOT CAUSES ENCODED:
 --- 1. The step was one action every 5 units, far below a normal swipe's 15 to
 ---    45, and the first action needed a full step. The slot's default is now
----    25 per action, the first one after Geometry.INCREMENTAL_FIRST_STEP: the
----    actions land at 4, 29, 54 and so on.
+---    its direction family's, 20 per action vertically, the first one at
+---    Geometry.INCREMENTAL_FIRST_STEP, the swipe minimum: the actions land at
+---    1.5, 21.5, 41.5 and so on (incremental-step-by-direction, 2026-12-03).
 --- 2. When the distance shrank below a step boundary (sd 39.78 after 8 steps,
 ---    4.91 after 1) the engine rebased its origin and step count on the current
 ---    point, so the next small move forward fired the same step again.
@@ -200,16 +201,16 @@ helpers.describe("a three-finger swipe switches one tab (three-finger-tab-step)"
 		assert_fires(swipe({ -4.9 }), 1, "tab_prev", "a short swipe must not be lost")
 	end)
 
-	helpers.it("a 26-unit swipe switches exactly one tab", function()
-		assert_fires(swipe({ 26 }), 1, "tab_next", "a normal swipe below the second action")
+	helpers.it("a 21-unit swipe switches exactly one tab", function()
+		assert_fires(swipe({ 21 }), 1, "tab_next", "a normal swipe below the second action")
 	end)
 
 	helpers.it("a 32-unit swipe switches two tabs", function()
-		assert_fires(swipe({ 32 }), 2, "tab_next", "a long swipe past 29")
+		assert_fires(swipe({ 32 }), 2, "tab_next", "a long swipe past 21.5")
 	end)
 
 	helpers.it("a very long 60-unit swipe switches three tabs", function()
-		assert_fires(swipe({ 60 }), 3, "tab_next", "a very long swipe past 54")
+		assert_fires(swipe({ 60 }), 3, "tab_next", "a very long swipe past 41.5")
 	end)
 end)
 
@@ -238,15 +239,16 @@ end)
 helpers.describe("drift around a step boundary holds the tabs fired (three-finger-tab-step)", function()
 	helpers.it("hovering just below the first step does not fire it twice", function()
 		-- 4.91 after one step in the field log: the hand dips under the first
-		-- step, comes back and goes on, then drifts back as it lifts.
-		assert_fires(swipe({ 4.5, 3.8, 4.6, 3.8, 8.5, 7.3 }), 1, "tab_next", "a dip below the step")
+		-- step (1.5), comes back and goes on, then drifts back as it lifts.
+		assert_fires(swipe({ 1.8, 1.2, 1.9, 1.2, 8.5, 7.3 }), 1, "tab_next", "a dip below the step")
 	end)
 
 	helpers.it("hovering just below a later step does not fire it twice", function()
-		-- sd 39.78 after 8 steps at sensitivity 5: the step boundaries are at 4,
-		-- 9, 14 ... 39, 44.
-		local fired = swipe({ 39.5, 38.8, 39.4, 38.8, 43.0 }, 5)
-		assert_fires(fired, 8, "tab_next", "a dip below a later boundary")
+		-- sd 39.78 after 8 steps at sensitivity 5 in the field log; the step
+		-- boundaries are now at 1.5, 6.5, 11.5 ... 41.5, 46.5: the hand hovers
+		-- around the ninth.
+		local fired = swipe({ 41.8, 41.2, 41.9, 41.2, 45.0 }, 5)
+		assert_fires(fired, 9, "tab_next", "a dip below a later boundary")
 	end)
 
 	helpers.it("lift-off drift back does not reverse a short swipe", function()
@@ -254,7 +256,9 @@ helpers.describe("drift around a step boundary holds the tabs fired (three-finge
 	end)
 
 	helpers.it("a real reversal still switches back", function()
-		local fired = swipe({ 20, -6 })
+		-- Back half a step (10) from the last fire at 1.5 rebases at -8.5, and
+		-- the first step (1.5) later the opposite tab runs.
+		local fired = swipe({ 20, -12 })
 		helpers.assert_true(#fired == 2 and fired[1] == "tab_next" and fired[2] == "tab_prev",
 			"a swipe brought back past its start is a reversal; fired: " .. table.concat(fired, ", "))
 	end)

@@ -322,3 +322,34 @@ helpers.describe("ApiCommon.insert_prediction: edge cases", function()
 		helpers.assert_eq(debug_calls, 1)
 	end)
 end)
+
+helpers.describe("ApiCommon.candidate_temperature: the shared ladder of every driver", function()
+	local Json = require("core.text.engine.json")
+	local Paths = require("core.fs.engine.paths")
+	local file = assert(io.open(Paths.shared("tests/corpus/llm/candidate_temperature_vectors.json"), "rb"))
+	local corpus = assert(Json.decode(file:read("*a")))
+	file:close()
+
+	for _, vector in ipairs(corpus.vectors) do
+		helpers.it("ladder '" .. vector.id .. "'", function()
+			for index, expected in ipairs(vector.expected) do
+				local got = ApiCommon.candidate_temperature(vector.base, index, vector.auto_raise)
+				helpers.assert_true(math.abs(got - expected) < 1e-9,
+					vector.id .. " candidate " .. index .. ": expected " .. expected .. ", got " .. got)
+			end
+		end)
+	end
+
+	-- The backends used to warm the count-raised base with an explicit 0.30 step.
+	helpers.it("no backend chooses a candidate temperature of its own", function()
+		for _, name in ipairs({ "ollama", "mlx_fetch", "remote" }) do
+			local source = assert(io.open(helpers.driver_root() .. "ai/engine/api/" .. name .. ".lua", "rb"))
+			local text = source:read("*a")
+			source:close()
+			helpers.assert_true(text:find("get_diversity_temperature(", 1, true) == nil,
+				name .. ".lua takes its candidate temperatures from the shared ladder")
+			helpers.assert_true(text:find("candidate_temperature(variant_index)", 1, true) ~= nil,
+				name .. ".lua reads the ladder per candidate")
+		end
+	end)
+end)

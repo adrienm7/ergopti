@@ -25,9 +25,6 @@ local Flow = require("shortcuts.engine.ocr_capture")
 
 local LOG = "modules.shortcuts.ocr_capture"
 
-local _running = false
-local _ports = nil
-
 --- Lets the user draw a region with screencapture and keeps it as a private PNG.
 --- @param callback function (path|nil, reason): reason "cancelled" on Escape.
 function M.select_region(callback)
@@ -78,27 +75,14 @@ local function default_ports()
 	}
 end
 
+local _owner = Flow.owner(function() return default_ports() end,
+	function(level, message, ...) Logger[level](LOG, message, ...) end)
+
 --- Binds test ports in place of the native ones.
-function M._set_ports(ports)
-	_ports = ports
-	_running = false
-end
+M._set_ports = _owner.set_ports
 
 --- Runs one capture (Ctrl+O).
 --- @return boolean accepted
-function M.run()
-	if _running then
-		Logger.info(LOG, "OCR capture refused: a selection is already open.")
-		return false
-	end
-	_running = true
-	local ok, err = pcall(Flow.run, _ports or default_ports(), function() _running = false end)
-	if not ok then
-		_running = false
-		Logger.error(LOG, "OCR capture raised: %s.", tostring(err))
-		return false
-	end
-	return true
-end
+M.run = _owner.run
 
 return M

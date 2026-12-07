@@ -186,7 +186,8 @@ ManifestValueFor(V2Path, Field) {
 		if !Dot {
 			Dynamic := ManifestDynamicEntry(V2Path)
 			if Dynamic is Map
-				return ManifestCloneValue(Dynamic[Field])
+				return ManifestCloneValue(Field == "recommended"
+					? ManifestDynamicRecommendation(Dynamic, V2Path) : Dynamic[Field])
 			throw Error("Unknown configuration path: " . V2Path)
 		}
 		Suffix.InsertAt(1, SubStr(Prefix, Dot + 1))
@@ -248,6 +249,30 @@ ManifestDynamicEntry(V2Path, SemanticParts := unset) {
 		}
 	}
 	return false
+}
+
+; A dynamic leaf whose definition names `recommended_from` recommends what the
+; declared feature row of the same identity recommends: the Lua spelling
+; hotstrings.modules.<group>.<section> of a catalogue section takes the row
+; hotstrings.<group>.<section>, group ids compared without underscores, as
+; _shared/settings/engine/publication/defaults.lua does. A leaf with no such row
+; keeps the definition's own recommendation.
+; @param Definition {Map} The matching dynamic default definition.
+; @param V2Path {String} The leaf path.
+; @returns The recommended value.
+ManifestDynamicRecommendation(Definition, V2Path) {
+	global _MANIFEST_PATH_INDEX
+	if !Definition.Has("recommended_from")
+		return Definition["recommended"]
+	Tail := SubStr(V2Path, StrLen(Definition["prefix"]) + 2)
+	Wanted := StrReplace(Definition["recommended_from"] . "." . Tail, "_")
+	for EntryPath, Entry in _MANIFEST_PATH_INDEX {
+		if StrCompare(StrReplace(EntryPath, "_"), Wanted, true) != 0
+			continue
+		Value := Entry["recommended"]
+		return (Value is Map) ? Value["enabled"] : Value
+	}
+	return Definition["recommended"]
 }
 
 ; The neutral value is the sole interpretation of an absent setting.
@@ -450,7 +475,7 @@ ManifestScopeOperations(ScopeId, Mode, OwnedPaths := unset, Owners := unset) {
 			Skip := Skip || ManifestPathBelongs(Path, Prefix)
 		if !Skip
 			Rows.Push(Mode == "clear" ? ManifestConfigRow(Path, , true)
-				: ManifestSparseOperation(Path, Definition["recommended"]))
+				: ManifestSparseOperation(Path, ManifestDynamicRecommendation(Definition, Path)))
 		Emitted[Path] := true
 	}
 	return Rows

@@ -807,8 +807,9 @@ global TEST_MODULE_GROUPS := [
 	["config-scope-features", "^unit/settings/engine/scope/"],
 	; Configuration storage, TOML and the updater.
 	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/modules/updater/|^unit/updater/|^unit/test_updater\.ahk$"],
-	; Hotstrings (with their keyboard layout expander), dynamic hotstrings and shortcuts.
-	["hotstrings-shortcuts", "^unit/(hotstrings|modules/shortcuts)/"],
+	; Hotstrings (with their keyboard layout expander), dynamic hotstrings, the
+	; dictionary layer and shortcuts.
+	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|modules/shortcuts)/"],
 	; Keyboard remapping, layouts, gestures and the Take note action a gesture runs.
 	["keymap-gestures", "^unit/(platform/remap|modules/keymap|modules/take_note|gestures)/"],
 	; Keystats capture, storage and metrics.

@@ -274,11 +274,25 @@ _ReloadPreservingSuspendNonCritical(SuccessFn, ExistingBundle, RefusedFn,
 		Launched := SuspendHandoffReload(A_IsSuspended, Path,
 			(MarkerPath) => _SuspendHandoffCarryPausedChords() && _SuspendHandoffPrepareMarker(MarkerPath, Intent), ReloadFn,
 				ReadyFn, ReportStage, _SuspendHandoffCancelMarker)
+		; A reload takes seconds before the successor's tray answers; a caller
+		; with its own quiet stage report (the layout poll) asked for no notice.
+		if (Launched is Integer) && Launched == 1 && !HasMethod(StageFailureFn, "Call")
+			_ReloadAnnounce()
 		return Launched
 	} finally {
 		if OwnBundle && !Launched
 			_ConfigWriteTerminalRelease(OwnerBundle)
 	}
+}
+
+; Shows « Rechargement… » the moment the successor launched. A menu command
+; that still reloads otherwise looked like it did nothing for the seconds the
+; successor takes to boot (maintainer, 2026-12-03). The notifier is absent from
+; an isolated lifecycle fixture, which then shows nothing.
+_ReloadAnnounce() {
+	if !IsSet(NotifierSend)
+		return
+	NotifierSend(t("menu.reloading"), Map("level", "info"))
 }
 
 ; Whether a reload request carries nothing a later retry could not carry: no
@@ -1603,6 +1617,15 @@ Ergopti_OnShutdown(reason, code) {
 			try LoggerError("Lifecycle",
 				"Terminal keystats stop retained persistence debt; exit will continue under the durable journal contract.")
 		try UIASW_Stop("canceled")
+		; The focus WinEvent callback is a Fast one: after OnExit returns, AutoHotkey
+		; frees the statics and keeps retrieving messages, so a foreground change
+		; then runs it against a released PerfCount owner (issue #114).
+		try {
+			if !MF_StopFocusRefresh()
+				LoggerError("Lifecycle", "Metrics focus hook teardown failed.")
+		} catch as Err {
+			try LoggerError("Lifecycle", "Metrics focus hook teardown failed: {1}.", Err.Message)
+		}
 		try {
 			if !SFD_Stop()
 				LoggerError("Lifecycle", "Secure-field focus hook teardown failed.")
@@ -1635,6 +1658,27 @@ Ergopti_OnShutdown(reason, code) {
 		try MenuPopulation_Shutdown()
 		catch as Err
 			try LoggerError("Lifecycle", "Native menu preparation teardown failed: {1}.", Err.Message)
+		try GestureSystemUnwatchMenu()
+		catch as Err
+			try LoggerError("Lifecycle", "Gestures menu watch teardown failed: {1}.", Err.Message)
+		try TrayMenuFont_Uninstall()
+		catch as Err
+			try LoggerError("Lifecycle", "Tray menu font teardown failed: {1}.", Err.Message)
+		; Every other window-message handler goes too: the open tray menu's loop
+		; keeps dispatching whatever reaches the script's windows while the
+		; variables are freed (MenuPopulation_Shutdown).
+		try Updater_ShutdownTrayNotifyHandler()
+		catch as Err
+			try LoggerError("Lifecycle", "Updater notification hook teardown failed: {1}.", Err.Message)
+		try UiStyle_StopWatchingSystemAccessibility()
+		catch as Err
+			try LoggerError("Lifecycle", "System style watch teardown failed: {1}.", Err.Message)
+		try UIASW_ShutdownHandlers()
+		catch as Err
+			try LoggerError("Lifecycle", "UIA worker reply hook teardown failed: {1}.", Err.Message)
+		try WPMWidget_ShutdownHandlers()
+		catch as Err
+			try LoggerError("Lifecycle", "WPM widget move hook teardown failed: {1}.", Err.Message)
 		try MenuStartupCommands_Shutdown()
 		catch as Err
 			try LoggerError("Lifecycle", "Startup menu command teardown failed: {1}.", Err.Message)

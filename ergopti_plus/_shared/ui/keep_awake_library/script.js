@@ -18,7 +18,11 @@
  *    least 44 px tall; the status line is a polite live region.
  * 3. Host protocol (bridge hsKeepAwake): the page posts ready, edit, add_image,
  *    export, import and close; the host calls initData, onDoc, onImage,
- *    onExported and onImported.
+ *    onExported, onImported and onFailure.
+ * 4. Fail fast and visibly: a document whose lists are not arrays is refused
+ *    before it replaces the shown one, and any error of a host callback is
+ *    shown in the status line (an empty list sent as {} once broke the redraw
+ *    silently, so an added target never appeared).
  * ==============================================================================
  */
 
@@ -313,41 +317,90 @@ function refusal(reason) {
 	return _fill(_t('keepawake.library.refused'), [reason || '']);
 }
 
-window.initData = function (data) {
+/**
+ * Throws unless a value is an array.
+ * @param {*} value
+ * @param {string} name What the value is, for the error.
+ */
+function requireArray(value, name) {
+	if (!Array.isArray(value)) throw new Error('the host sent ' + name + ' that is not a list');
+}
+
+/**
+ * Throws unless the host's document has the shape the page draws.
+ * @param {object} doc
+ * @returns {object} doc
+ */
+function checkedDoc(doc) {
+	if (!doc || typeof doc !== 'object') throw new Error('the host sent no document');
+	requireArray(doc.presets, 'presets');
+	doc.presets.forEach(function (preset) {
+		requireArray(preset.images, preset.id + '.images');
+		requireArray(preset.texts, preset.id + '.texts');
+		Object.keys(preset.allowed_apps || {}).forEach(function (os) {
+			requireArray(preset.allowed_apps[os], preset.id + '.allowed_apps.' + os);
+		});
+		preset.texts.forEach((text) => requireArray(text.variants, text.id + '.variants'));
+	});
+	return doc;
+}
+
+/**
+ * Wraps a host callback so that any error shows in the status line.
+ * @param {Function} fn
+ * @returns {Function}
+ */
+function hostCallback(fn) {
+	return function (data) {
+		try {
+			fn(data);
+		} catch (error) {
+			showStatus(refusal(String((error && error.message) || error)), true);
+			throw error;
+		}
+	};
+}
+
+window.initData = hostCallback(function (data) {
 	_strings = data.strings || {};
 	_os = data.os || _os;
 	_defaults = Object.assign(_defaults, data.defaults || {});
-	_doc = data.doc;
-	_thumbnails = data.thumbnails || {};
 	applyDomStrings();
+	_doc = checkedDoc(data.doc);
+	_thumbnails = data.thumbnails || {};
 	render();
-};
+});
 
-window.onDoc = function (data) {
-	_doc = data.doc;
+window.onDoc = hostCallback(function (data) {
+	_doc = checkedDoc(data.doc);
 	_thumbnails = data.thumbnails || _thumbnails;
 	render();
 	if (data.ok === false) showStatus(refusal(data.reason), true);
 	else if (data.ok === true) showStatus(_t('keepawake.library.saved'), false);
-};
+});
 
-window.onImage = function (data) {
+window.onImage = hostCallback(function (data) {
 	if (data.ok) showStatus(_t('keepawake.library.image_added'), false);
-	else if (data.reason !== 'cancelled') showStatus(_t('keepawake.library.image_failed'), true);
-};
+	else if (data.reason !== 'cancelled')
+		showStatus(_t('keepawake.library.image_failed') + ' ' + refusal(data.reason), true);
+});
 
-window.onExported = function (data) {
+window.onFailure = hostCallback(function (data) {
+	showStatus(refusal(data.reason), true);
+});
+
+window.onExported = hostCallback(function (data) {
 	showStatus(data.ok ? _t('keepawake.library.exported') : refusal(data.reason), !data.ok);
-};
+});
 
-window.onImported = function (data) {
+window.onImported = hostCallback(function (data) {
 	if (data.ok) {
 		_selected = data.id;
 		showStatus(_t('keepawake.library.imported'), false);
 	} else {
-		showStatus(_t('keepawake.library.import_failed'), true);
+		showStatus(_t('keepawake.library.import_failed') + ' ' + refusal(data.reason), true);
 	}
-};
+});
 
 // ========================================
 // ========================================
@@ -409,7 +462,12 @@ function wire() {
 			.value.split('|')
 			.map((v) => v.trim())
 			.filter((v) => v !== '');
-		if (!preset || variants.length === 0) return;
+		if (!preset) return;
+		if (variants.length === 0) {
+			// Nothing to add: send the user back to the caption field.
+			document.getElementById('input-variants').focus();
+			return;
+		}
 		const used = new Set(preset.texts.map((t) => t.id).concat(preset.images.map((i) => i.id)));
 		let id = 'text_1';
 		for (let n = 2; used.has(id); n += 1) id = 'text_' + n;

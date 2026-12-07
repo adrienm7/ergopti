@@ -7,8 +7,7 @@
 		"hs": [
 			"Hammerspoon console",
 			"-",
-			"— Diagnostics —",
-			"System diagnostics",
+			"— Feedback —",
 			"Report a bug",
 			"Suggest a feature",
 			"-",
@@ -21,6 +20,8 @@
 			"Open today's errors file",
 			"Export the logs (zip)",
 			"-",
+			"— Diagnostics —",
+			"System diagnostics",
 			"Run the field report (every test)",
 			"Tests"
 		],
@@ -38,11 +39,13 @@
 			"-",
 			"— System and third-party tools —",
 			"Test third-party tools (Shortcuts, Homebrew, timer)",
-			"Show what starts Ergopti at login"
+			"Show what starts Ergopti at login",
+			"-",
+			"— Artificial intelligence —",
+			"Benchmark the AI runtimes"
 		],
 		"linux": [
-			"— Diagnostics —",
-			"System diagnostics",
+			"— Feedback —",
 			"Report a bug",
 			"Suggest a feature",
 			"-",
@@ -55,6 +58,8 @@
 			"Open today's errors file",
 			"Export the logs (zip)",
 			"-",
+			"— Diagnostics —",
+			"System diagnostics",
 			"Run the field report (every test)",
 			"Tests"
 		],
@@ -63,7 +68,10 @@
 			"Test network (PAC, proxy, download)",
 			"-",
 			"— Key remapping —",
-			"Test the composed layout"
+			"Test the composed layout",
+			"-",
+			"— Artificial intelligence —",
+			"Benchmark the AI runtimes — Only on a Mac with Apple silicon"
 		]
 	},
 	"fr": {
@@ -74,8 +82,7 @@
 		"hs": [
 			"Console Hammerspoon",
 			"-",
-			"— Diagnostic —",
-			"Diagnostic système",
+			"— Retours —",
 			"Signaler un bug",
 			"Proposer une fonctionnalité",
 			"-",
@@ -88,6 +95,8 @@
 			"Ouvrir le fichier des erreurs du jour",
 			"Exporter les logs (zip)",
 			"-",
+			"— Diagnostic —",
+			"Diagnostic système",
 			"Lancer le field report (tous les tests)",
 			"Tests"
 		],
@@ -105,11 +114,13 @@
 			"-",
 			"— Système et outils tiers —",
 			"Tester les outils tiers (Raccourcis, Homebrew, minuterie)",
-			"Afficher ce qui lance Ergopti à l’ouverture de session"
+			"Afficher ce qui lance Ergopti à l’ouverture de session",
+			"-",
+			"— Intelligence artificielle —",
+			"Comparer les moteurs IA"
 		],
 		"linux": [
-			"— Diagnostic —",
-			"Diagnostic système",
+			"— Retours —",
 			"Signaler un bug",
 			"Proposer une fonctionnalité",
 			"-",
@@ -122,6 +133,8 @@
 			"Ouvrir le fichier des erreurs du jour",
 			"Exporter les logs (zip)",
 			"-",
+			"— Diagnostic —",
+			"Diagnostic système",
 			"Lancer le field report (tous les tests)",
 			"Tests"
 		],
@@ -130,7 +143,10 @@
 			"Tester le réseau (PAC, proxy, téléchargement)",
 			"-",
 			"— Remappage des touches —",
-			"Tester la disposition composée"
+			"Tester la disposition composée",
+			"-",
+			"— Intelligence artificielle —",
+			"Comparer les moteurs IA — Seulement sur un Mac Apple silicon"
 		]
 	}
 }

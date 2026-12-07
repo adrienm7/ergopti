@@ -347,6 +347,11 @@ _HCWWeb_Dispatch(Payload) {
 			_HCW_ReportWriteFailure(Outcome)
 		return Outcome["ok"]
 	}
+	if (Action == "enable_entry") {
+		Done := _HCWWeb_EnableEntry(Payload.Has("key") ? Payload["key"] : "")
+		_HCWWeb_PushState()
+		return Done
+	}
 
 	CatKey := Payload.Has("category") ? Payload["category"] : ""
 	Entry  := _HCWWeb_FindEntry(CatKey)
@@ -437,6 +442,41 @@ _HCWWeb_SetAllGrey() {
 	return _HCW_RunWriteBatch(Writes, _HCWWeb_ReconcileState.Bind())
 }
 
+/**
+ * Turns a disabled entry back on, through the tray menu's write path. A key
+ * outside the list (a stale page) changes nothing.
+ * @param {String} Key group/section/trigger.
+ * @param {Func} WriteFn Port: WriteFn(Path, Value); _HS_LanguageWrite when 0.
+ * @returns {Boolean} True once written.
+ */
+_HCWWeb_EnableEntry(Key, WriteFn := 0) {
+	Settings := LanguageConflicts_Settings()
+	if !(Key is String) || !Settings["disabled_set"].Has(Key) {
+		try LoggerWarn("Hotstrings", "Entry to turn back on not in the list: {1}.", String(Key))
+		return false
+	}
+	if !HasMethod(WriteFn, "Call")
+		WriteFn := _HS_LanguageWrite
+	return WriteFn.Call(ConfigKey.HOTSTRINGS_DISABLED_ENTRIES, LanguageConflicts_DisabledWith(Settings, Key, false)) == true
+}
+
+/**
+ * « Mots jamais corrigés » for the page: its title, the empty text and one
+ * localized button label per disabled entry.
+ * @param {Map} Settings LanguageConflicts_Resolve's result.
+ * @returns {String} JSON object.
+ */
+_HCWWeb_DisabledEntriesJson(Settings) {
+	Labels := _HS_DisabledLabels(Settings["disabled"])
+	Entries := ""
+	for Key in Settings["disabled"]
+		Entries .= (Entries == "" ? "" : ",") . "{" . _HCWWeb_Kv("key", Key) . ","
+			. _HCWWeb_Kv("label", Format(t("menu.hotstrings.disabled_entry_enable"), Labels[Key])) . "}"
+	return "{" . _HCWWeb_Kv("title", t("menu.hotstrings.disabled_entries")) . ","
+		. _HCWWeb_Kv("none", t("menu.hotstrings.disabled_entries_none")) . ","
+		. '"entries":[' . Entries . "]}"
+}
+
 ; Find a category entry by its unique key (the "name" the frontend echoes back).
 _HCWWeb_FindEntry(Key) {
 	global _HCW_CATEGORY_LIST
@@ -497,7 +537,8 @@ _HCWWeb_BuildStateJson() {
 		. '"categories":[' . Cats . "],"
 		. '"groups":[' . Groups . "],"
 		. '"presets":[' . Presets . "],"
-		. '"global_default_delay_ms":' . GlobalMs
+		. '"global_default_delay_ms":' . GlobalMs . ","
+		. '"disabled_entries":' . _HCWWeb_DisabledEntriesJson(LanguageConflicts_Settings())
 		. "}"
 }
 

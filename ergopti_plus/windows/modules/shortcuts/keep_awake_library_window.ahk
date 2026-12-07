@@ -18,6 +18,8 @@
 ;    imports on macOS and Linux, whose store refuses 1 and 0.
 ; 3. A taken preset id or image name gets a fresh one, so an import never
 ;    overwrites a preset; a file that is not an exported preset is refused.
+; 4. A refusal reaches the page with its reason, and an unknown message is
+;    answered with onFailure, so the window is never silent.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -93,6 +95,8 @@ KeepAwakeLibraryOpen(*) {
 
 _KALPush(Host, Name, Payload) {
 	try Host.Eval("if(window." . Name . ") window." . Name . "(" . KeepAwakeLibraryJson(Payload) . ")")
+	catch as Err
+		LoggerError("KeepAwakeLibrary", "The {1} payload could not reach the page: {2}.", Name, Err.Message)
 }
 
 ; Every library image of the document as base64 PNG, for the thumbnails.
@@ -147,7 +151,10 @@ _KALEdit(Host, Op, Args) {
 		return _KALPushDoc(Host, Map("ok", false, "reason", "invalid_request"))
 	}
 	Ok := AutoClickEdit(Fn, Args*)
-	_KALPushDoc(Host, Map("ok", Ok ? true : false))
+	Answer := Map("ok", Ok ? true : false)
+	if !Ok
+		Answer["reason"] := AutoClickOwner.last_refusal
+	_KALPushDoc(Host, Answer)
 }
 
 
@@ -320,4 +327,5 @@ _KALMessage(Host, Message) {
 		case "close": return Host.Close()
 	}
 	LoggerWarn("KeepAwakeLibrary", "The library window sent an unknown action '{1}'.", Action)
+	_KALPush(Host, "onFailure", Map("reason", "invalid_request"))
 }

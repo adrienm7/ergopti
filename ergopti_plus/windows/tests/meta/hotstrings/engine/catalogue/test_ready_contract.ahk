@@ -15,12 +15,16 @@ Test_HotstringsReadyMeansCompleteRegistryAndPreview() {
 		"optional common refusal remains visible without aborting unrelated app startup")
 	Assert(RegExMatch(Main, 'if _BootHotstringsReceipt\["complete"\]\s+BootProfile_Mark\("Hotstrings registered \(HSE complete\)"\)'),
 		"only a complete cold receipt may announce the complete HSE registry")
-	IndexAt := InStr(Main, "HotstringPrefixWatcherRebuildIndex()", false, RegisterAt)
 	ReadyAt := InStr(Main, 'LoggerSuccess("ErgoptiPlus", "Driver fully initialised — ready.")')
 	Assert(RegisterAt > 0 and RegisterAt < ReadyAt,
 		"every hotstring registers, and the emoji/symbol rank is reserved, before ready")
-	Assert(IndexAt > RegisterAt and IndexAt < ReadyAt,
-		"the prefix preview index must be complete before ready")
+	; The trigger index feeds near-miss analytics, never expansion or the preview
+	; row: it is built once ready (maintainer decision, 4 December 2026).
+	Assert(!InStr(Main, "HotstringPrefixWatcherRebuildIndex()"),
+		"the boot must not build the prefix trigger index synchronously")
+	IndexAt := InStr(Main, "TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)")
+	Assert(IndexAt > ReadyAt,
+		"the prefix trigger index is built by a one-shot timer armed after ready")
 	SlicesAt := InStr(Main, "HSE_DeferredRegistrationStart()")
 	Assert(SlicesAt > ReadyAt,
 		"the emoji/symbol rows register in slices that start after ready")
@@ -37,4 +41,4 @@ Test_HotstringsReadyMeansCompleteRegistryAndPreview() {
 		"the boot pass queues the rows behind a reserved sequence block")
 }
 
-Test("hotstrings: ready publishes the registry and preview index, emoji/symbol rows at their reserved rank", Test_HotstringsReadyMeansCompleteRegistryAndPreview)
+Test("hotstrings: ready publishes the registry, the trigger index follows it, emoji/symbol rows at their reserved rank",Test_HotstringsReadyMeansCompleteRegistryAndPreview)

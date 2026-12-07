@@ -184,7 +184,9 @@ _TLTSH_RequestSourceIsBoundAndPublished() {
 		"_LLM_Engine_OnVariantSuccess",
 			'LLM_Engine_OnResults(state["slots"], state["ctx"], active_idx, false, state["request_id"], state["semantic_signature"], state.Get("rewrite_edits", ""))',
 		"_LLM_Engine_FinalizeRequest",
-			'LLM_Engine_OnResults(state["slots"], state["ctx"], 1, true, state["request_id"], state["semantic_signature"], state.Get("rewrite_edits", ""))'
+			'LLM_Engine_OnResults(state["slots"], state["ctx"], 1, true, state["request_id"], state["semantic_signature"], state.Get("rewrite_edits", ""))',
+		"_LLM_Engine_PaintConcurrent",
+			'LLM_Engine_OnResults(Rows, state["ctx"], Active, false, state["request_id"], state["semantic_signature"], Edits)'
 	)
 	for CallbackName, ExpectedCall in ExpectedCallbackCalls {
 		CallbackBody := _DriverFuncBody(CallbackName)
@@ -231,8 +233,8 @@ _TLTSH_RequestSourceIsBoundAndPublished() {
 	AssertEqual(2, _TLTSH_Count(DriverSrc,
 		"LLM_Engine_FirePrediction.Bind(buffer, AcceptSource, Override)"),
 		"both FirePrediction retry bindings must carry the prompt override, or a retried prompt action runs the menu's prompt")
-	AssertEqual(8, _TLTSH_Count(DriverSrc, "LLM_Engine_OnResults("),
-		"OnResults must have one definition plus exactly the seven enumerated request-owned render call sites")
+	AssertEqual(9, _TLTSH_Count(DriverSrc, "LLM_Engine_OnResults("),
+		"OnResults must have one definition plus exactly the eight enumerated request-owned render call sites")
 }
 
 Test("LLM accept meta: request-bound HWND/control is published by the actual render (AHK-05)",

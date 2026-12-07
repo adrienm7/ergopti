@@ -18,7 +18,7 @@ local Extensions = require("hotstrings.engine.extensions")
 
 -- Independently authored current families: never derive this inventory or the
 -- expected 0.5 s delays from the manifest or the implementation under test.
-local COMMON_FAMILIES = { "names", "abbreviations", "technical_terms" }
+local COMMON_FAMILIES = { "brands_consumer", "acronyms_tech", "acronyms_general" }
 
 local ORIGINAL_CONFIG = table.concat({
 	"[hotstrings]",
@@ -32,9 +32,9 @@ local ORIGINAL_CONFIG = table.concat({
 	"delays = { autocorrection = 3.0, dynamichotstrings = 1.5 }",
 	"",
 	"[hotstrings.modules.autocorrection]",
-	"names = true",
-	"abbreviations = true",
-	"technical_terms = true",
+	"brands_consumer = true",
+	"acronyms_tech = true",
+	"acronyms_general = true",
 	"",
 	"[llm]",
 	"enabled = true",
@@ -47,15 +47,15 @@ local ORIGINAL_OVERRIDES = table.concat({
 	'word_delimiters = " .,"',
 	'consumed_delimiters = "x"',
 	"",
-	"[autocorrection.names]",
+	"[autocorrection.brands_consumer]",
 	"delay = 2.0",
 	'color = "#123456"',
 	"",
-	"[autocorrection.abbreviations]",
+	"[autocorrection.acronyms_tech]",
 	"delay = 2.0",
 	'color = "#123456"',
 	"",
-	"[autocorrection.technical_terms]",
+	"[autocorrection.acronyms_general]",
 	"delay = 2.0",
 	'color = "#123456"',
 	"",
@@ -251,6 +251,14 @@ local function fake_keymap(controls)
 			return false
 		end
 		km.trigger = value
+		return true
+	end
+	function km.set_language_settings(settings)
+		km.language_settings = settings
+		return true
+	end
+	function km.set_dictionary_settings(settings)
+		km.dictionary_settings = settings
 		return true
 	end
 	local SETTERS = { colored = "set_preview_colored_tooltips", glyphs = "set_preview_category_glyphs",
@@ -485,6 +493,44 @@ helpers.describe("macOS hotstrings scope", function()
 		end
 	end)
 
+	helpers.it("resets the typed languages and disabled entries, publishes them and reloads the group they free", function()
+		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\ntyped_languages = ["en"]\n'
+			.. 'typed_languages_apps = { "com.apple.Notes" = ["de"] }\ndisabled_entries = ["autocorrection/acronyms_tech/xq"]')
+		local f = fixture({ config = config })
+		f.state.typed_languages, f.state.typed_languages_apps = { "en" }, { ["com.apple.Notes"] = { "de" } }
+		f.state.disabled_entries = { "autocorrection/acronyms_tech/xq" }
+		local function reloaded() return table.concat(f.km.reloads, ","):find("autocorrection", 1, true) ~= nil end
+		helpers.assert_eq(f.owner.apply("recommended"), true)
+		helpers.assert_eq(f.km.language_settings, { typed_languages = {}, typed_languages_apps = {}, disabled_entries = {},
+			disabled_apps = {} })
+		helpers.assert_true(reloaded(), "the running group that held the re-enabled entry loads again")
+		f.km.reloads = {}
+		helpers.assert_eq(f.owner.revert(), true)
+		helpers.assert_true(reloaded(), "the revert loads the group again without the entry")
+		-- The configuration never listed hotstring-free applications, which reads
+		-- as none: the revert publishes that empty list with the other leaves.
+		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" },
+			typed_languages_apps = { ["com.apple.Notes"] = { "de" } }, disabled_entries = { "autocorrection/acronyms_tech/xq" },
+			disabled_apps = {} })
+		helpers.assert_eq(f.files.config, config)
+	end)
+
+	helpers.it("resets the dictionary layer's four leaves and publishes them to the layer as one", function()
+		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\n'
+			.. 'dictionary = { autocorrect = true, completion = true, languages = ["en", "fr"], disabled_apps = ["com.apple.Notes"] }')
+		local f = fixture({ config = config })
+		f.state.dictionary_autocorrect, f.state.dictionary_completion = true, true
+		f.state.dictionary_languages, f.state.dictionary_disabled_apps = { "en", "fr" }, { "com.apple.Notes" }
+		helpers.assert_eq(f.owner.apply("recommended"), true)
+		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = false, completion = false,
+			languages = { "fr" }, disabled_apps = {} }, "the layer runs the recommended leaves")
+		helpers.assert_eq(f.state.dictionary_autocorrect, false)
+		helpers.assert_eq(f.owner.revert(), true)
+		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = true, completion = true,
+			languages = { "en", "fr" }, disabled_apps = { "com.apple.Notes" } }, "the revert publishes the user's leaves again")
+		helpers.assert_eq(f.files.config, config)
+	end)
+
 	helpers.it("restores recommended choices and scalars, keeping consent and unknown leaves", function()
 		local f = fixture()
 		helpers.assert_eq(f.owner.apply("recommended"), true)
@@ -649,9 +695,9 @@ helpers.describe("macOS hotstrings scope", function()
 
 	helpers.it("clears a case-variant table the reader and the writer both address", function()
 		local f = fixture({ overrides = table.concat({
-			"[AutoCorrection.names]", "delay = 2.0", "",
-			"[AutoCorrection.abbreviations]", "delay = 2.0", "",
-			"[AutoCorrection.technical_terms]", "delay = 2.0", "",
+			"[AutoCorrection.brands_consumer]", "delay = 2.0", "",
+			"[AutoCorrection.acronyms_tech]", "delay = 2.0", "",
+			"[AutoCorrection.acronyms_general]", "delay = 2.0", "",
 		}, "\n") })
 		assert_family_delays(f, 2.0)
 		assert_family_choices(f, true)

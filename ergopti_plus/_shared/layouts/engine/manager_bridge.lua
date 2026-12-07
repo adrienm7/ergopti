@@ -69,11 +69,19 @@
 ---    registry.source_export_step, composer/export_step.lua): the window's
 ---    content policy refuses the page's fengari VM. The page receives
 ---    luaExportResult {request, ok, output} or {request, ok = false, code, detail}.
---- 12. PURE Lua: the driver injects the layout registry client, the push to the
+--- 12. The editor window's Windows package carries the generic Windows layout
+---    installer, a file of the app the page cannot fetch from its inline
+---    document: kbd_setup_stub {request} reads it (registry.studio_setup_stub,
+---    composer/studio_store.lua) and answers kbdSetupStub {request, ok, data}
+---    with its bytes as base64, or {request, ok = false, code, detail}; the
+---    page checks them against the size and SHA-256 its build recorded.
+--- 13. PURE Lua: the driver injects the layout registry client, the push to the
 ---    page, the strings, the URL opener and the window close.
 --- ==============================================================================
 
 local M = {}
+
+local Base64 = require("core.lifecycle.engine.compat.base64")
 
 --- The only actions the page may send (the page declares the same list).
 M.ACTIONS = {
@@ -105,6 +113,7 @@ M.ACTIONS = {
 	studio_workspace_load = true,
 	studio_workspace_save = true,
 	lua_export = true,
+	kbd_setup_stub = true,
 }
 
 -- The extension file both Lua drivers load as a layout's shortcut menu; the
@@ -575,7 +584,8 @@ function M.new(deps)
 				keystats = editor_window and type(deps.read_keystats) == "function",
 				studio_store = editor_window and offers_studio(deps.registry),
 				studio_workspace = editor_window and offers_workspace(deps.registry),
-				lua_export = editor_window and type(deps.registry.source_export_step) == "function" })
+				lua_export = editor_window and type(deps.registry.source_export_step) == "function",
+				setup_stub = editor_window and type(deps.registry.studio_setup_stub) == "function" })
 			-- The editor window lists no catalogue: it needs the platform alone.
 			if not editor_window then deps.registry.refresh(function() push_state() end) end
 			if editor_window then
@@ -624,6 +634,23 @@ function M.new(deps)
 					deps.push("luaExportResult", { request = request, ok = true, output = output_or_code })
 				else
 					deps.push("luaExportResult", { request = request, ok = false, code = tostring(output_or_code),
+						detail = detail ~= nil and tostring(detail) or nil })
+				end
+			end)
+			return true
+		end
+		if action == "kbd_setup_stub" then
+			local request = payload.request
+			if not editor_window or type(deps.registry.studio_setup_stub) ~= "function"
+				or type(request) ~= "number" or request < 1 or request % 1 ~= 0 then
+				deps.log("warn", "Refused a Windows installer request: only the editor window of a host that ships it offers it, with a request number.")
+				return false
+			end
+			deps.registry.studio_setup_stub(function(ok, bytes_or_code, detail)
+				if ok then
+					deps.push("kbdSetupStub", { request = request, ok = true, data = Base64.encode(bytes_or_code) })
+				else
+					deps.push("kbdSetupStub", { request = request, ok = false, code = tostring(bytes_or_code),
 						detail = detail ~= nil and tostring(detail) or nil })
 				end
 			end)

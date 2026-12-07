@@ -18,11 +18,11 @@ local M = {}
 M.version = "2.0.0"
 
 M.section_order = { "script", "hotstrings", "llm", "metrics", "shortcuts", "gestures", "layout", "category_enabled", "ui" }
-M.scopes = { tap_holds = { action_parameters = { domains = { "tap_hold" }, restore = "remove" }, prefixes = { "tap_holds", "category_enabled.tap_holds" }, preset = "tap_hold", restore_exclude = {  }, clear_exclude = { "tap_holds.enabled", "category_enabled.tap_holds" } }, shortcuts = { includes = { "key_combinations" }, action_parameters = { domains = { "keyboard", "script", "tap_key" }, restore = "remove" }, prefixes = { "shortcuts", "mod_combos", "category_enabled.shortcuts", "category_enabled.key_combinations" }, restore_exclude = {  }, dynamic_defaults = { { prefix = "shortcuts.personal", depth = 1, default = false, recommended = false, type = "boolean" }, { prefix = "shortcuts.keyboard", depth = 1, default = "none", recommended = "none", type = "string" } } }, key_combinations = { action_parameters = { domains = { "combination" }, restore = "remove" }, prefixes = { "shortcuts.key_combination_taps", "shortcuts.key_combination_holds", "mod_combos", "category_enabled.key_combinations" }, restore_exclude = {  }, clear_exclude = { "mod_combos.enabled", "category_enabled.key_combinations" }, dynamic_defaults = { { prefix = "shortcuts.key_combination_taps", depth = 1, default = "none", recommended = "none", type = "string" }, { prefix = "shortcuts.key_combination_holds", depth = 1, default = "none", recommended = "none", type = "string" }, { prefix = "mod_combos.config", depth = 2, suffix = "combo", default = "none", recommended = "none", type = "string" } } }, gestures = { action_parameters = { domains = { "gesture" }, restore = "remove" }, prefixes = { "gestures" }, restore_exclude = {  }, clear_exclude = { "gestures.enabled" } }, keyboard_layout = { prefixes = { "layout", "category_enabled.layout", "script.alt_gr_is_kana_remap", "ui" }, restore_exclude = {  } }, hotstrings = { prefixes = { "hotstrings", "category_enabled.hotstrings", "category_enabled.autocorrection", "category_enabled.distances_reduction", "category_enabled.sfbs_reduction", "category_enabled.rolls", "category_enabled.magic_key" }, restore_exclude = { "hotstrings.preview_ai_enabled", "hotstrings.personal", "hotstrings.groups.personal", "hotstrings.modules.personal", "hotstrings.groups.custom", "hotstrings.modules.custom" }, dynamic_defaults = { { prefix = "category_enabled", depth = 1, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.groups", depth = 1, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.modules", depth = 2, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.personal", depth = 2, suffix = "enabled", default = false, recommended = false, type = "boolean" }, { prefix = "hotstrings.personal", depth = 2, suffix = "time_activation_seconds", default = 0, recommended = 0, type = "integer" } } }, llm = { prefixes = { "llm" }, restore_exclude = { "llm.enabled" }, dynamic_defaults = { { prefix = "llm.profiles.shortcuts", depth = 2, suffix = "mods", default = {  }, recommended = {  }, type = "array" }, { prefix = "llm.profiles.shortcuts", depth = 2, suffix = "key", default = "", recommended = "", type = "string" } } }, metrics = { prefixes = { "metrics" }, restore_exclude = { "metrics.enabled" } }, global = { includes = { "tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "llm", "metrics" }, prefixes = { "script" }, restore_exclude = {  } } }
+M.scopes = { tap_holds = { action_parameters = { domains = { "tap_hold" }, restore = "remove" }, prefixes = { "tap_holds", "category_enabled.tap_holds" }, preset = "tap_hold", restore_exclude = {  }, clear_exclude = { "tap_holds.enabled", "category_enabled.tap_holds" } }, shortcuts = { includes = { "key_combinations" }, action_parameters = { domains = { "keyboard", "script", "tap_key" }, restore = "remove" }, prefixes = { "shortcuts", "mod_combos", "category_enabled.shortcuts", "category_enabled.key_combinations" }, restore_exclude = {  }, dynamic_defaults = { { prefix = "shortcuts.personal", depth = 1, default = false, recommended = false, type = "boolean" }, { prefix = "shortcuts.keyboard", depth = 1, default = "none", recommended = "none", type = "string" } } }, key_combinations = { action_parameters = { domains = { "combination" }, restore = "remove" }, prefixes = { "shortcuts.key_combination_taps", "shortcuts.key_combination_holds", "mod_combos", "category_enabled.key_combinations" }, restore_exclude = {  }, clear_exclude = { "mod_combos.enabled", "category_enabled.key_combinations" }, dynamic_defaults = { { prefix = "shortcuts.key_combination_taps", depth = 1, default = "none", recommended = "none", type = "string" }, { prefix = "shortcuts.key_combination_holds", depth = 1, default = "none", recommended = "none", type = "string" }, { prefix = "mod_combos.config", depth = 2, suffix = "combo", default = "none", recommended = "none", type = "string" } } }, gestures = { action_parameters = { domains = { "gesture" }, restore = "remove" }, prefixes = { "gestures" }, restore_exclude = {  }, clear_exclude = { "gestures.enabled" } }, keyboard_layout = { prefixes = { "layout", "category_enabled.layout", "script.alt_gr_is_kana_remap", "ui" }, restore_exclude = {  } }, hotstrings = { prefixes = { "hotstrings", "category_enabled.hotstrings", "category_enabled.autocorrection", "category_enabled.distances_reduction", "category_enabled.sfbs_reduction", "category_enabled.rolls", "category_enabled.magic_key" }, restore_exclude = { "hotstrings.preview_ai_enabled", "hotstrings.personal", "hotstrings.groups.personal", "hotstrings.modules.personal", "hotstrings.groups.custom", "hotstrings.modules.custom" }, dynamic_defaults = { { prefix = "category_enabled", depth = 1, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.groups", depth = 1, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.modules", depth = 2, default = false, recommended = true, recommended_from = "hotstrings", type = "boolean" }, { prefix = "hotstrings.personal", depth = 2, suffix = "enabled", default = false, recommended = false, type = "boolean" }, { prefix = "hotstrings.personal", depth = 2, suffix = "time_activation_seconds", default = 0, recommended = 0, type = "integer" } } }, llm = { prefixes = { "llm" }, restore_exclude = { "llm.enabled" }, dynamic_defaults = { { prefix = "llm.profiles.shortcuts", depth = 2, suffix = "mods", default = {  }, recommended = {  }, type = "array" }, { prefix = "llm.profiles.shortcuts", depth = 2, suffix = "key", default = "", recommended = "", type = "string" } } }, metrics = { prefixes = { "metrics" }, restore_exclude = { "metrics.enabled" } }, global = { includes = { "tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "llm", "metrics" }, prefixes = { "script" }, restore_exclude = {  } } }
 
 M.sections = {
 	["script"] = { description_key = "menu.script", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
-	["hotstrings"] = { description_key = "menu.hotstrings", platforms = { "ahk", "hs", "linux" }, subsections = { "autocorrection", "distances_reduction", "sfbs_reduction", "rolls", "magic_key", "french_distancesreduction", "french_autocorrection", "french_magickey", "dynamic", "personal" } },
+	["hotstrings"] = { description_key = "menu.hotstrings", platforms = { "ahk", "hs", "linux" }, subsections = { "autocorrection", "distances_reduction", "sfbs_reduction", "rolls", "magic_key", "french_distancesreduction", "french_autocorrection", "french_magickey", "english_autocorrection", "english_magickey", "dynamic", "personal" } },
 	["hotstrings.autocorrection"] = { description_key = "menu.hotstrings.autocorrection", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["hotstrings.distances_reduction"] = { description_key = "menu.hotstrings.distances_reduction", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["hotstrings.sfbs_reduction"] = { description_key = "menu.hotstrings.sfbs_reduction", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
@@ -33,7 +33,7 @@ M.sections = {
 	["hotstrings.french_magickey"] = { description_key = "menu.hotstrings.magic_key", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["hotstrings.dynamic"] = { description_key = "menu.hotstrings.dynamic", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["hotstrings.personal"] = { description_key = "menu.hotstrings.personal", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
-	["hotstrings.order_overrides"] = { description_key = "menu.hotstrings", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
+	["hotstrings.dictionary"] = { description_key = "menu.hotstrings.dictionary", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["llm"] = { description_key = "menu.llm", platforms = { "ahk", "hs", "linux" }, subsections = { "display", "generation", "models", "profiles", "trigger", "navigation" } },
 	["llm.display"] = { description_key = "menu.llm.display", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["llm.generation"] = { description_key = "menu.llm.generation", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
@@ -117,6 +117,18 @@ M.features = {
 		path = "hotstrings.cascade_max_arrows", id = "cascade_max_arrows", section = "hotstrings", default = 3, type = "number", description_key = "menu.hotstrings.cascade_max_arrows", platforms = { "ahk", "hs", "linux" }, recommended = 3, family = "setting", preset_values = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 },
 	},
 	{
+		path = "hotstrings.typed_languages", id = "typed_languages", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.typed_languages", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting", enum_values = { "de", "en", "es", "fr", "it" },
+	},
+	{
+		path = "hotstrings.typed_languages_apps", id = "typed_languages_apps", section = "hotstrings", default = {  }, type = "map", description_key = "menu.hotstrings.typed_languages_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
+		path = "hotstrings.disabled_entries", id = "disabled_entries", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.disabled_entries", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
+		path = "hotstrings.disabled_apps", id = "disabled_apps", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
 		path = "hotstrings.expansion_delay", id = "expansion_delay", section = "hotstrings", default = 0.75, type = "number", description_key = "menu.hotstrings.expansion_delay", platforms = { "ahk", "hs", "linux" }, recommended = 0.75, family = "setting",
 	},
 	{
@@ -138,13 +150,28 @@ M.features = {
 		path = "hotstrings.preview_star_enabled", id = "preview_star_enabled", section = "hotstrings", default = true, type = "boolean", description_key = "menu.hotstrings.preview_star_enabled", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting", cleared = false,
 	},
 	{
-		path = "hotstrings.autocorrection.names", id = "names", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.names", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+		path = "hotstrings.autocorrection.brands_consumer", id = "brands_consumer", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.brands_consumer", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
-		path = "hotstrings.autocorrection.abbreviations", id = "abbreviations", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.abbreviations", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+		path = "hotstrings.autocorrection.brands_dev", id = "brands_dev", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.brands_dev", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
-		path = "hotstrings.autocorrection.technical_terms", id = "technical_terms", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.technical_terms", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+		path = "hotstrings.autocorrection.brands_risky", id = "brands_risky", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.brands_risky", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.autocorrection.acronyms_tech", id = "acronyms_tech", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.acronyms_tech", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.autocorrection.acronyms_general", id = "acronyms_general", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.acronyms_general", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.autocorrection.media", id = "media", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.media", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.autocorrection.data_science", id = "data_science", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.data_science", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.autocorrection.typesetting", id = "typesetting", section = "hotstrings.autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.typesetting", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
 		path = "hotstrings.distances_reduction.qu", id = "qu", section = "hotstrings.distances_reduction", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.distances_reduction.qu", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
@@ -255,6 +282,12 @@ M.features = {
 		path = "hotstrings.magic_key.repeat_corrections", id = "repeat_corrections", section = "hotstrings.magic_key", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.magic_key.repeat_corrections", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
 	},
 	{
+		path = "hotstrings.magic_key.text_expansion_brands", id = "text_expansion_brands", section = "hotstrings.magic_key", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.magic_key.text_expansion_brands", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
+	},
+	{
+		path = "hotstrings.magic_key.text_expansion_git", id = "text_expansion_git", section = "hotstrings.magic_key", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.magic_key.text_expansion_git", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
+	},
+	{
 		path = "hotstrings.magic_key.text_expansion_symbols", id = "text_expansion_symbols", section = "hotstrings.magic_key", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.magic_key.text_expansion_symbols", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
 	},
 	{
@@ -264,16 +297,34 @@ M.features = {
 		path = "hotstrings.french_distancesreduction.suffixes_a", id = "suffixes_a", section = "hotstrings.french_distancesreduction", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.distances_reduction.suffixes_a", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
-		path = "hotstrings.french_autocorrection.accents", id = "accents", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.accents", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+		path = "hotstrings.french_autocorrection.circumflex", id = "circumflex", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.circumflex", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
-		path = "hotstrings.french_autocorrection.names", id = "names", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.names", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+		path = "hotstrings.french_autocorrection.diaeresis", id = "diaeresis", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.diaeresis", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
-		path = "hotstrings.french_autocorrection.typographic_apostrophe", id = "typographic_apostrophe", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.typographic_apostrophe", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+		path = "hotstrings.french_autocorrection.ligature_oe", id = "ligature_oe", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.ligature_oe", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
-		path = "hotstrings.french_autocorrection.errors", id = "errors", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.errors", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+		path = "hotstrings.french_autocorrection.proper_names", id = "proper_names", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.proper_names", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.acronyms", id = "acronyms", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.acronyms", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.circumflex_ambiguous", id = "circumflex_ambiguous", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.circumflex_ambiguous", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.foreign_words", id = "foreign_words", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.foreign_words", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.elision", id = "elision", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.elision", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.typos", id = "typos", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.typos", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.symbol_spacing", id = "symbol_spacing", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.symbol_spacing", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
 		path = "hotstrings.french_autocorrection.ou", id = "ou", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.ou", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
@@ -285,19 +336,37 @@ M.features = {
 		path = "hotstrings.french_autocorrection.suffixes_a_chaining", id = "suffixes_a_chaining", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.suffixes_a_chaining", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
-		path = "hotstrings.french_autocorrection.minus", id = "minus", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.minus", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+		path = "hotstrings.french_autocorrection.inversion_hyphen", id = "inversion_hyphen", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.inversion_hyphen", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.imperative_hyphen", id = "imperative_hyphen", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.imperative_hyphen", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
 		path = "hotstrings.french_autocorrection.minus_apostrophe", id = "minus_apostrophe", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.autocorrection.minus_apostrophe", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
-		path = "hotstrings.french_magickey.text_expansion", id = "text_expansion", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.magic_key.text_expansion", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
+		path = "hotstrings.french_magickey.abbreviations_everyday", id = "abbreviations_everyday", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.abbreviations_everyday", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
 	},
 	{
-		path = "hotstrings.french_magickey.text_expansion_auto", id = "text_expansion_auto", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.magic_key.text_expansion_auto", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
+		path = "hotstrings.french_magickey.abbreviations_work", id = "abbreviations_work", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.abbreviations_work", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_magickey.abbreviations_tech", id = "abbreviations_tech", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.abbreviations_tech", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_magickey.ordinals", id = "ordinals", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.ordinals", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_magickey.places", id = "places", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.places", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
 	},
 	{
 		path = "hotstrings.french_magickey.text_expansion_emojis", id = "text_expansion_emojis", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.magic_key.text_expansion_emojis", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
+	},
+	{
+		path = "hotstrings.english_autocorrection.contractions", id = "contractions", section = "hotstrings.english_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.english_autocorrection.contractions", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.english_magickey.abbreviations", id = "abbreviations", section = "hotstrings.english_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.english_magickey.abbreviations", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
 	},
 	{
 		path = "hotstrings.dynamic.date", id = "date", section = "hotstrings.dynamic", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.dynamic.date", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false }, family = "feature",
@@ -337,6 +406,18 @@ M.features = {
 	},
 	{
 		path = "hotstrings.personal.test", id = "test", section = "hotstrings.personal", default = { enabled = false, time_activation_seconds = 0.75 }, type = "feature", description_key = "menu.hotstrings.personal.test", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.75 }, family = "feature",
+	},
+	{
+		path = "hotstrings.dictionary.autocorrect", id = "autocorrect", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.autocorrect", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
+	},
+	{
+		path = "hotstrings.dictionary.completion", id = "completion", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.completion", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
+	},
+	{
+		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "fr" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "fr" }, family = "setting", enum_values = { "en", "fr" },
+	},
+	{
+		path = "hotstrings.dictionary.disabled_apps", id = "disabled_apps", section = "hotstrings.dictionary", default = {  }, type = "array", description_key = "menu.hotstrings.dictionary.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
 	},
 	{
 		path = "llm.enabled", id = "enabled", section = "llm", default = false, type = "boolean", description_key = "menu.llm.enabled", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
@@ -942,100 +1023,100 @@ M.features = {
 		path = "gestures.modes.swipe_5_right_up", id = "swipe_5_right_up", section = "gestures.modes", default = "incremental", type = "enum", description_key = "menu.gestures.modes.swipe_5_right_up", platforms = { "hs", "linux" }, recommended = "incremental", family = "setting", enum_values = { "x1", "incremental" }, reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_2_left", id = "swipe_2_left", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_left", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_2_left", id = "swipe_2_left", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_left", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_2_right", id = "swipe_2_right", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_right", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_2_right", id = "swipe_2_right", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_right", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_2_up", id = "swipe_2_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_2_up", id = "swipe_2_up", section = "gestures.sensitivities", default = 20, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_up", platforms = { "hs", "linux" }, recommended = 20, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_2_down", id = "swipe_2_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_2_down", id = "swipe_2_down", section = "gestures.sensitivities", default = 20, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_down", platforms = { "hs", "linux" }, recommended = 20, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_2_left_down", id = "swipe_2_left_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_left_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_2_left_down", id = "swipe_2_left_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_left_down", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_2_left_up", id = "swipe_2_left_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_left_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_2_left_up", id = "swipe_2_left_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_left_up", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_2_right_down", id = "swipe_2_right_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_right_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_2_right_down", id = "swipe_2_right_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_right_down", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_2_right_up", id = "swipe_2_right_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_right_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_2_right_up", id = "swipe_2_right_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_2_right_up", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_left", id = "swipe_3_left", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_left", platforms = { "ahk", "hs", "linux" }, recommended = 3.5, family = "setting",
+		path = "gestures.sensitivities.swipe_3_left", id = "swipe_3_left", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_left", platforms = { "ahk", "hs", "linux" }, recommended = 25, family = "setting",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_right", id = "swipe_3_right", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_right", platforms = { "ahk", "hs", "linux" }, recommended = 3.5, family = "setting",
+		path = "gestures.sensitivities.swipe_3_right", id = "swipe_3_right", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_right", platforms = { "ahk", "hs", "linux" }, recommended = 25, family = "setting",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_up", id = "swipe_3_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_up", platforms = { "ahk", "hs", "linux" }, recommended = 25, family = "setting",
+		path = "gestures.sensitivities.swipe_3_up", id = "swipe_3_up", section = "gestures.sensitivities", default = 20, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_up", platforms = { "ahk", "hs", "linux" }, recommended = 20, family = "setting",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_down", id = "swipe_3_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_down", platforms = { "ahk", "hs", "linux" }, recommended = 25, family = "setting",
+		path = "gestures.sensitivities.swipe_3_down", id = "swipe_3_down", section = "gestures.sensitivities", default = 20, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_down", platforms = { "ahk", "hs", "linux" }, recommended = 20, family = "setting",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_left_down", id = "swipe_3_left_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_left_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_3_left_down", id = "swipe_3_left_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_left_down", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_left_up", id = "swipe_3_left_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_left_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_3_left_up", id = "swipe_3_left_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_left_up", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_right_down", id = "swipe_3_right_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_right_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_3_right_down", id = "swipe_3_right_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_right_down", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_right_up", id = "swipe_3_right_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_right_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_3_right_up", id = "swipe_3_right_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_3_right_up", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_left", id = "swipe_4_left", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_left", platforms = { "ahk", "hs", "linux" }, recommended = 3.5, family = "setting",
+		path = "gestures.sensitivities.swipe_4_left", id = "swipe_4_left", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_left", platforms = { "ahk", "hs", "linux" }, recommended = 25, family = "setting",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_right", id = "swipe_4_right", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_right", platforms = { "ahk", "hs", "linux" }, recommended = 3.5, family = "setting",
+		path = "gestures.sensitivities.swipe_4_right", id = "swipe_4_right", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_right", platforms = { "ahk", "hs", "linux" }, recommended = 25, family = "setting",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_up", id = "swipe_4_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_up", platforms = { "ahk", "hs", "linux" }, recommended = 3.5, family = "setting",
+		path = "gestures.sensitivities.swipe_4_up", id = "swipe_4_up", section = "gestures.sensitivities", default = 20, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_up", platforms = { "ahk", "hs", "linux" }, recommended = 20, family = "setting",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_down", id = "swipe_4_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_down", platforms = { "ahk", "hs", "linux" }, recommended = 3.5, family = "setting",
+		path = "gestures.sensitivities.swipe_4_down", id = "swipe_4_down", section = "gestures.sensitivities", default = 20, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_down", platforms = { "ahk", "hs", "linux" }, recommended = 20, family = "setting",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_left_down", id = "swipe_4_left_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_left_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_4_left_down", id = "swipe_4_left_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_left_down", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_left_up", id = "swipe_4_left_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_left_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_4_left_up", id = "swipe_4_left_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_left_up", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_right_down", id = "swipe_4_right_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_right_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_4_right_down", id = "swipe_4_right_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_right_down", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_right_up", id = "swipe_4_right_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_right_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_4_right_up", id = "swipe_4_right_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_4_right_up", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_left", id = "swipe_5_left", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_left", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_left", id = "swipe_5_left", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_left", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_right", id = "swipe_5_right", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_right", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_right", id = "swipe_5_right", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_right", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_up", id = "swipe_5_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_up", id = "swipe_5_up", section = "gestures.sensitivities", default = 20, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_up", platforms = { "hs", "linux" }, recommended = 20, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_down", id = "swipe_5_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_down", id = "swipe_5_down", section = "gestures.sensitivities", default = 20, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_down", platforms = { "hs", "linux" }, recommended = 20, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_left_down", id = "swipe_5_left_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_left_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_left_down", id = "swipe_5_left_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_left_down", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_left_up", id = "swipe_5_left_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_left_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_left_up", id = "swipe_5_left_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_left_up", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_right_down", id = "swipe_5_right_down", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_right_down", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_right_down", id = "swipe_5_right_down", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_right_down", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_right_up", id = "swipe_5_right_up", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_right_up", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_right_up", id = "swipe_5_right_up", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities.swipe_5_right_up", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
 		path = "gestures.modes.swipe_3_horiz", id = "swipe_3_horiz", section = "gestures.modes", default = "x1", type = "enum", description_key = "menu.gestures.modes", platforms = { "hs", "linux" }, recommended = "x1", family = "setting", enum_values = { "x1", "incremental" }, reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
@@ -1047,13 +1128,13 @@ M.features = {
 		path = "gestures.modes.swipe_5_horiz", id = "swipe_5_horiz", section = "gestures.modes", default = "x1", type = "enum", description_key = "menu.gestures.modes", platforms = { "hs", "linux" }, recommended = "x1", family = "setting", enum_values = { "x1", "incremental" }, reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_3_horiz", id = "swipe_3_horiz", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_3_horiz", id = "swipe_3_horiz", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_4_horiz", id = "swipe_4_horiz", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_4_horiz", id = "swipe_4_horiz", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
-		path = "gestures.sensitivities.swipe_5_horiz", id = "swipe_5_horiz", section = "gestures.sensitivities", default = 3.5, type = "number", description_key = "menu.gestures.sensitivities", platforms = { "hs", "linux" }, recommended = 3.5, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
+		path = "gestures.sensitivities.swipe_5_horiz", id = "swipe_5_horiz", section = "gestures.sensitivities", default = 25, type = "number", description_key = "menu.gestures.sensitivities", platforms = { "hs", "linux" }, recommended = 25, family = "setting", reason_key = "platform_reason.windows_touchpad_slots_are_three_and_four_fingers",
 	},
 	{
 		path = "layout.ergopti_base", id = "ergopti_base", section = "layout", default = true, type = "boolean", description_key = "menu.layout.ergopti_base", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "feature",
@@ -1098,6 +1179,15 @@ M.features = {
 		path = "layout.game_keys_apps", id = "game_keys_apps", section = "layout", default = {  }, type = "map", description_key = "menu.layout.game_keys_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
 	},
 	{
+		path = "layout.game_chat_default_keys", id = "game_chat_default_keys", section = "layout", default = { "Enter" }, type = "array", description_key = "menu.layout.game_chat_default_keys", platforms = { "ahk", "hs", "linux" }, recommended = { "Enter" }, family = "setting",
+	},
+	{
+		path = "layout.game_chat_keys", id = "game_chat_keys", section = "layout", default = {  }, type = "map", description_key = "menu.layout.game_chat_keys", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
+		path = "layout.game_chat_resync_key", id = "game_chat_resync_key", section = "layout", default = "Backquote", type = "string", description_key = "menu.layout.game_chat_resync_key", platforms = { "ahk", "hs", "linux" }, recommended = "Backquote", family = "setting",
+	},
+	{
 		path = "category_enabled.hotstrings", section = "category_enabled", platforms = { "ahk" },
 	},
 	{
@@ -1122,7 +1212,7 @@ M.features = {
 		path = "tap_holds.enabled", id = "enabled", section = "tap_holds", default = false, type = "boolean", description_key = "menu.tap_holds", platforms = { "hs", "linux" }, recommended = true, family = "feature", reason_key = "platform_reason.category_master_is_a_gate_on_windows",
 	},
 	{
-		path = "tap_holds.lone_modifier_tap_max_ms", id = "lone_modifier_tap_max_ms", section = "tap_holds", default = 1000, type = "number", description_key = "menu.tapholds.lone_tap_title", platforms = { "ahk", "hs", "linux" }, recommended = 1000, family = "setting", preset_values = { 0, 500, 750, 1000, 1500 },
+		path = "tap_holds.lone_modifier_tap_max_ms", id = "lone_modifier_tap_max_ms", section = "tap_holds", default = 500, type = "number", description_key = "menu.tapholds.lone_tap_title", platforms = { "ahk", "hs", "linux" }, recommended = 500, family = "setting", preset_values = { 0, 500, 750, 1000, 1500 },
 	},
 	{
 		path = "tap_holds.sticky_timeout_ms", id = "sticky_timeout_ms", section = "tap_holds", default = 2000, type = "number", description_key = "menu.tapholds.sticky_title", platforms = { "ahk", "hs", "linux" }, recommended = 2000, family = "setting",

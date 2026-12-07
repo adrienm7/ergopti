@@ -126,12 +126,12 @@ _EngineHighVolumePcallBackendToErrorsSinkUnderPause() {
 	LLM_Engine_Init(Map("model", "test"))
 
 	Loop 200 {
-		LLM_Engine_OnKeystroke("a" . A_Index)
+		LLM_Engine_OnKeystroke("a" . A_Index . " ")
 	}
 
 	AssertTrue(_LLM_Engine["timer_active"],
 		"after a burst the engine must hold exactly one armed timer")
-	AssertEqual("a200", _LLM_Engine["last_buffer"],
+	AssertEqual("a200 ", _LLM_Engine["last_buffer"],
 		"and it must be the LAST buffer — an earlier one would predict against text the user "
 		. "has already typed past")
 
@@ -645,7 +645,8 @@ Test("LLM_Engine_FirePrediction: does not cancel in-flight Ollama WinHTTP",
 _OnVariantFail_FallsBackFromStreaming() {
 	state := Map("request_id", 1, "semantic_signature", "variant-test", "streaming", true, "attempt_index", 2,
 		"max_attempts", 4, "model", "qwen3.5:0.8b", "slots", [], "requested", 1,
-		"dispatch_fn", (*) => "", "base_temp", 0.1, "ctx", "some context")
+		"dispatch_fn", (*) => "", "base_temp", 0.1, "user_temp", 0.1, "auto_raise", false,
+		"ctx", "some context")
 	global _LLM_Engine
 	_LLM_Engine["request_id"] := 1
 	_LLM_Engine["active_request_signature"] := "variant-test"
@@ -672,7 +673,8 @@ _RetryPolicy_ReachesTheNextCall() {
 			"attempt_index", 1, "max_attempts", 6, "model", "fixture", "slots", [], "requested", 3,
 			"dispatch_fn", (Temp, OnSuccess, OnFail, Tokens := 0) => Calls.Push(Map("temp", Temp,
 				"tokens", Tokens, "ok", OnSuccess, "fail", OnFail)),
-			"dispatch_stream_fn", "", "call_tokens", 40, "base_temp", 0.4, "ctx", "ctx",
+			"dispatch_stream_fn", "", "call_tokens", 40, "base_temp", 0.4, "user_temp", 0.4,
+			"auto_raise", false, "ctx", "ctx",
 			"dedup_stats", LLM_ApiCommon_NewDedupStats(), "show_all_at_once", true)
 		_LLM_Engine_DispatchVariant(state)
 		AssertEqual(0, Calls[1]["tokens"], "a first attempt keeps the planned budget")
@@ -710,7 +712,8 @@ _RetryPolicy_NeverStreams() {
 			"attempt_index", 2, "max_attempts", 6, "model", "fixture", "slots", [], "requested", 3,
 			"dispatch_fn", (Temp, OnSuccess, OnFail, Tokens := 0) => Plain += 1,
 			"dispatch_stream_fn", (Temp, OnPartial, OnSuccess, OnFail) => Streamed += 1,
-			"call_tokens", 40, "sent_tokens", 40, "sent_temp", 0.4, "base_temp", 0.4, "ctx", "ctx",
+			"call_tokens", 40, "sent_tokens", 40, "sent_temp", 0.4, "base_temp", 0.4,
+			"user_temp", 0.4, "auto_raise", false, "ctx", "ctx",
 			"dedup_stats", LLM_ApiCommon_NewDedupStats(), "show_all_at_once", true)
 		_LLM_Engine_ArmRetry(state)
 		_LLM_Engine_DispatchVariant(state)
@@ -798,7 +801,8 @@ _LESP_WithStream(Body) {
 			"dispatch_fn", (Temp, OnSuccess, OnFail, Tokens := 0) => 0,
 			"dispatch_stream_fn", (Temp, OnPartial, OnSuccess, OnFail) => Streams.Push(
 				Map("partial", OnPartial, "success", OnSuccess, "fail", OnFail)),
-			"call_tokens", 40, "base_temp", 0.4, "ctx", Ctx, "ctx_tail", Ctx,
+			"call_tokens", 40, "base_temp", 0.4, "user_temp", 0.4, "auto_raise", false,
+			"ctx", Ctx, "ctx_tail", Ctx,
 			ConfigLeaf.MIN_WORDS, 1, ConfigLeaf.MAX_WORDS, 15, "is_batch", false,
 			"dedup_stats", LLM_ApiCommon_NewDedupStats(), "rewrite_edits", Map(),
 			"show_all_at_once", false)

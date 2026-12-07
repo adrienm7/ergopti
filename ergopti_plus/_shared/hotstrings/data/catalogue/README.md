@@ -10,11 +10,15 @@ generated code is committed), and the Hammerspoon driver consumes it directly.
 ```
 _shared/hotstrings/data/catalogue/
   _index.toml              Category order, and the [languages] packs
-  autocorrection.toml      Common autocorrections
-  magickey.toml            Common symbols and native section-order markers
+  autocorrection.toml      Brands, acronyms, media, data science, LaTeX
+  magickey.toml            Brands and Git with ★, symbols, section-order markers
   french/                  French language pack (declared in _index.toml)
-    autocorrection.toml      accents, names, elisions, hyphens, typos
-    magickey.toml            French abbreviations and emoji names
+    autocorrection.toml      circumflex, diaeresis, œ, names, acronyms, elisions,
+                             hyphens, typos
+    magickey.toml            French abbreviations, ordinals, places, emoji names
+  english/                 English language pack
+    autocorrection.toml      contractions (it’s, I’m, …)
+    magickey.toml            English abbreviations (idk★, ty★, …)
   defaults.toml            Delay and colour fallbacks
   priority.json            Collision priority tiers
   schema.md                Schema documentation for all TOML files
@@ -57,7 +61,15 @@ data only: the folder, its `[languages.<id>]` table, and its manifest rows plus
 a `[menu.hotstring_category_keys]` gate (`npm run test:hotstring-language-packs`
 checks that nothing is missing).
 
-Every bundled hotstring section ships **disabled**; the user opts in.
+Every bundled hotstring section ships **disabled**; the user opts in. Its
+manifest row says whether « Restore recommended » turns it on: the maintainer
+ships the risky, niche or second-language sections recommended off (the
+taxonomy of 2026-12-04), and the Lua drivers read that row through the
+`recommended_from` field of their `hotstrings.modules` dynamic default.
+
+Every rule file is sorted in French collation by `tools/format_toml.py`
+(accented letters with their base letter, œ as « oe »); CI runs it with
+`--check` on every file it discovers here and in the layout extensions.
 
 ## TOML file schema
 

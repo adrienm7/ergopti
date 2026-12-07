@@ -29,6 +29,10 @@ global UIASW_MAX_TEXT_CHARS := 8192
 ; request typed probes while 1..UIASW_MAX_TEXT_CHARS remain selection requests.
 global UIASW_PASSWORD_REQUEST_CODE := UIASW_MAX_TEXT_CHARS + 1
 global UIASW_BOUNDS_REQUEST_CODE := UIASW_MAX_TEXT_CHARS + 2
+; The address of the foreground browser window, read from its address bar (a
+; hotstring template's {url}): Chromium's omnibox (Chrome, Edge, Brave) and
+; Firefox's urlbar input. A value without a scheme is never completed into one.
+global UIASW_URL_REQUEST_CODE := UIASW_MAX_TEXT_CHARS + 3
 
 class UIASWWorkerState {
 	; A ready send can arrive while the parent is temporarily uninterruptible.
@@ -179,7 +183,7 @@ UIASW_WorkerMain() {
 
 UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, ReceiverHwnd) {
 	global UIASW_MAX_TEXT_CHARS, UIASW_PASSWORD_REQUEST_CODE
-	global UIASW_BOUNDS_REQUEST_CODE
+	global UIASW_BOUNDS_REQUEST_CODE, UIASW_URL_REQUEST_CODE
 	try RequestCode := Integer(RequestCode)
 	catch {
 		UIASW_WorkerSendResult(ParentHwnd, RequestGeneration,
@@ -193,8 +197,16 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 	try {
 		if !IsSet(UIA)
 			throw Error("UIA library is unavailable.")
-		Element := UIA.GetFocusedElement()
-		if (RequestCode = UIASW_PASSWORD_REQUEST_CODE) {
+		; The one focused-element read of the worker. The address request reads the
+		; browser window instead: its address bar is not focused while the user
+		; types in the page.
+		Element := (RequestCode = UIASW_URL_REQUEST_CODE) ? 0 : UIA.GetFocusedElement()
+		if (RequestCode = UIASW_URL_REQUEST_CODE) {
+			Body := UIASW_WorkerBrowserAddress(StartHwnd)
+			Status := (Body == "denied") ? "denied" : (Body == "" ? "no_url" : "ok")
+			if (Status == "denied")
+				Body := ""
+		} else if (RequestCode = UIASW_PASSWORD_REQUEST_CODE) {
 			ElementId := Element.RuntimeId
 			if !(ElementId is String) || ElementId = ""
 				throw Error("Focused UIA element has no RuntimeId.")
@@ -238,6 +250,43 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 	Payload := Status . "`n" . StartHwnd . "`n" . StartControl . "`n" . Body
 	UIASW_WorkerSendResult(ParentHwnd, RequestGeneration, Payload)
 	return 0
+}
+
+; The address of the page a browser window shows: "" when there is none,
+; "denied" when Windows refuses the window to this process (an elevated browser).
+; The address bar first (Edge and Firefox show the scheme there). Chrome hides
+; it ("example.com/x"): the address is then the web document's own, read once
+; Chromium's page accessibility is on, and kept only when it holds what the bar
+; shows, so a dialog's document is never taken and no scheme is ever guessed.
+; @param {Integer} Hwnd The browser's top-level window.
+; @returns {String}
+UIASW_WorkerBrowserAddress(Hwnd) {
+	static SchemePattern := "i)^[a-z][a-z0-9+.\-]*:\S"
+	try {
+		; No Chromium accessibility activation: the address bar belongs to the
+		; browser's own views, which UIA reads without it (and without its wait).
+		Root := UIA.ElementFromHandle(Hwnd, , false)
+		Condition := UIA.CreateOrCondition(
+			UIA.CreatePropertyCondition(UIA.Property.ClassName, "OmniboxViewViews"),
+			UIA.CreatePropertyCondition(UIA.Property.AutomationId, "urlbar-input"))
+		Shown := Root.FindFirst(Condition).GetPropertyValue(UIA.Property.ValueValue)
+		if !(Shown is String) || Shown == ""
+			return ""
+		if RegExMatch(Shown, SchemePattern)
+			return Shown
+		Page := UIA.ElementFromHandle(Hwnd, , true)
+		for Document in Page.FindAll(UIA.CreatePropertyCondition(UIA.Property.ControlType, UIA.Type.Document)) {
+			try Address := Document.GetPropertyValue(UIA.Property.ValueValue)
+			catch
+				continue
+			if (Address is String) && RegExMatch(Address, SchemePattern) && InStr(Address, Shown, true)
+				return Address
+		}
+	} catch as Err {
+		; E_ACCESSDENIED: UIPI keeps an elevated window from a normal process.
+		return InStr(Err.Message, "0x80070005") ? "denied" : ""
+	}
+	return ""
 }
 
 UIASW_WorkerSendResult(ParentHwnd, RequestGeneration, Payload) {

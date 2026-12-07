@@ -1,0 +1,53 @@
+{
+	"description": "The word dictionaries of the offline autocorrection and word completion layer (docs/design/dictionary-autocorrect.md), built by tools/build/build-dictionaries.cjs. Each record names its inputs (pinned by SHA-256), its SPDX licence and the attribution NOTICE.txt repeats; `output` pins the committed file. A dictionary is adapted material of its inputs and carries the strictest of their licences.",
+	"dictionaries": [
+		{
+			"language": "fr",
+			"path": "static/ergopti_plus/_shared/dictionary/data/dictionaries/fr.txt",
+			"title": "French word forms and subtitle frequencies of Lexique 4.10",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "Lexique 4 by B. New, C. Pallier, G. Schalchli, J. Bourgin and M. Gimenes, www.lexique.org (CC BY-SA 4.0); adapted by Ergopti (single-word forms, Zipf frequencies, accent and completion indexes)",
+			"inputs": [
+				{
+					"name": "Lexique4.1.tsv",
+					"url": "https://www.lexique.org/databases/Lexique410/Lexique4.1.zip",
+					"archive_sha256": "d6d7b99801e1f0aeab90ed1623a83ba45b8333b6a646ee33f524a6c047ff4b23",
+					"sha256": "f112ad487334c8ab702e6b95cf08110b2ac534d1896e1643f9c669f91a139a84",
+					"licence": "CC BY-SA 4.0, read in the archive's README-Lexique.txt (« CC BY SA40.0 ») on 2026-12-06, as static/corpus/register.json records for the Lexique count table",
+					"columns": "1_Mot (word form), 11_FreqOrtho (occurrences per million of the form)"
+				}
+			],
+			"output": {
+				"sha256": "11dcc8f52d64c9c314d89a99512475f74293b397068267a94131990740bad982",
+				"bytes": 2573110,
+				"words": 165511
+			}
+		},
+		{
+			"language": "en",
+			"path": "static/ergopti_plus/_shared/dictionary/data/dictionaries/en.txt",
+			"title": "English words of 12dicts 2of12inf ranked by OpenSubtitles 2018 frequencies",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "12dicts by Alan Beale (public domain) with AGID inflections by Kevin Atkinson (notice in en_agid_licence.txt); frequencies from Hermit Dave's FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"inputs": [
+				{
+					"name": "2of12inf",
+					"path": "tools/data/wordlists/en_12dicts_2of12inf.txt",
+					"sha256": "55d23dfc4b2058cd317a86b368d0d95b743e1f3a0acaec5cbb310f54f6f9c254",
+					"licence": "Public domain (12dicts); AGID notice reproduced in en_agid_licence.txt"
+				},
+				{
+					"name": "en_50k",
+					"path": "static/corpus/frequency/opensubtitles_2018/en_50k.txt",
+					"sha256": "5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458",
+					"licence": "CC BY-SA 4.0"
+				}
+			],
+			"output": {
+				"sha256": "cb1ef7951034015862765bd1e037abf6e83fab997dc374264e5276eefab169db",
+				"bytes": 1196908,
+				"words": 81883
+			}
+		}
+	]
+}

@@ -125,3 +125,14 @@ _CorpusDynHS_SpacedPrefixMatchesCorpus() {
 	Assert(Mismatches == "", "SpacedPrefix mismatches against the corpus:" . Mismatches)
 }
 Test("dynamic hotstrings prefix corpus — SpacedPrefix matches every spaced_prefix_vector", _CorpusDynHS_SpacedPrefixMatchesCorpus)
+
+; The first-boot example number registers no typing completion; the Lua drivers
+; replay the same vectors on the shared completes_phone.
+_CorpusDynHS_CompletesPhoneMatchesCorpus() {
+	Corpus := JsonParse(FileRead(_CorpusDynHS_Root(), "UTF-8"))
+	Assert(Corpus.Has("placeholder_phone_vectors") && Corpus["placeholder_phone_vectors"].Length > 0,
+		"corpus must contain placeholder_phone_vectors")
+	for Vector in Corpus["placeholder_phone_vectors"]
+		AssertEqual(Vector["completes"], _DynHS_CompletesPhone(Vector["value"], Vector["field"]), Vector["id"])
+}
+Test("dynamic hotstrings prefix corpus — _DynHS_CompletesPhone matches every placeholder_phone_vector", _CorpusDynHS_CompletesPhoneMatchesCorpus)

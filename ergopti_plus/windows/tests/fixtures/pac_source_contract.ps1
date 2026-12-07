@@ -52,10 +52,10 @@ trap {
     }
     break
 }
-$Definition = [IO.File]::ReadAllText($WorkerPath, [Text.UTF8Encoding]::new($false, $true))
-$Match = [regex]::Match($Definition, "Add-Type -TypeDefinition @'\n([\s\S]*?)\n'@")
-if (-not $Match.Success) { throw 'Production PAC executor definition was refused.' }
-Add-Type -TypeDefinition $Match.Groups[1].Value -IgnoreWarnings -WarningAction SilentlyContinue
+# The worker's own assembly, built from windows/native/script_assemblies (assemblies.json).
+[void][Reflection.Assembly]::LoadFrom((Join-Path (Split-Path -Parent $WorkerPath) 'ergopti_network_pac.dll'))
+$SourcePath = Join-Path (Split-Path -Parent (Split-Path -Parent $WorkerPath)) 'native\script_assemblies\ergopti_network_pac.cs'
+$Definition = [IO.File]::ReadAllText($SourcePath, [Text.UTF8Encoding]::new($false, $true))
 $Flags = [Reflection.BindingFlags]'NonPublic,Static'
 $Same = [ErgoptiNetworkPac].GetMethod('SameAuthority', $Flags)
 if ($null -eq $Same) { throw 'Production credential scope method is missing.' }
@@ -143,7 +143,7 @@ foreach ($Case in @(
         $Controls++
     } finally { $Request.Abort() }
 }
-$FetchBody = [regex]::Match($Match.Groups[1].Value,'private static byte\[\] Fetch([\s\S]*?)public static Result Execute').Value
+$FetchBody = [regex]::Match($Definition,'private static byte\[\] Fetch([\s\S]*?)public static Result Execute').Value
 if ($FetchBody -notmatch 'HttpWebRequest request=CreateSourceRequest\(initial,current\);' -or
     $FetchBody -match 'request\.Credentials\s*=' -or $FetchBody -match 'WebRequest\.Create\(') {
     throw 'Fetch bypassed the actual credential-scoped request constructor.'

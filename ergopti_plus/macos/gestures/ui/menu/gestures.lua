@@ -16,6 +16,7 @@ local M = {}
 
 local gestures_mod  = require("gestures.engine")
 local Sensitivity = require("gestures.engine.sensitivity")
+local Manifest = require("menu.engine.manifest_reader")
 local MenuUtils = require("menu.ui.builder.utils")
 local dialog        = require("core.ui.engine.dialog_util")
 local i18n          = require("core.i18n.engine.i18n")
@@ -354,7 +355,9 @@ function M.build(ctx)
 	local function slotItem(slot)
 		local current     = type(gestures.get_action) == "function" and gestures.get_action(slot) or nil
 		local currentMode = type(gestures.get_mode) == "function" and gestures.get_mode(slot) or "x1"
-		local currentSens = type(gestures.get_sensitivity) == "function" and gestures.get_sensitivity(slot) or 3.5
+		-- A swipe's step and its manifest default; a tap has neither.
+		local currentSens = type(gestures.get_sensitivity) == "function" and gestures.get_sensitivity(slot) or nil
+		local defaultSens = slot:match("^swipe_") and Manifest.default_for("gestures.sensitivities." .. slot) or nil
 
 		local slotLbl   = slot_label(slot)
 		local actionLbl = type(gestures.get_action_label) == "function" and gestures.get_action_label(current)
@@ -411,7 +414,7 @@ function M.build(ctx)
 		local sensitivities = Sensitivity.options()
 		for _, s in ipairs(sensitivities) do
 			local label = string.format("%.1f", s)
-			if s == 3.5 then label = label .. " " .. i18n.get("menu.gestures.default_sensitivity") end
+			if s == defaultSens then label = label .. " " .. i18n.get("menu.gestures.default_sensitivity") end
 
 			table.insert(sensSubmenu, {
 				label = label,
@@ -439,7 +442,7 @@ function M.build(ctx)
 		local slot_getters = {
 			["gesture_slot_choice_ready"] = function() return state.gestures == true end,
 			["gesture_mode_current_label"] = function() return mode_display end,
-			["gesture_sensitivity_current_label"] = function() return string.format("%.1f", currentSens) end,
+			["gesture_sensitivity_current_label"] = function() return currentSens and string.format("%.1f", currentSens) or "" end,
 			["gesture_mode_incremental_ready"] = function() return currentMode == "incremental" end,
 		}
 

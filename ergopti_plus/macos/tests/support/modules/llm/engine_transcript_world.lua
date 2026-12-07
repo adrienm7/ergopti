@@ -17,6 +17,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 local PromptBuilder = require("ai.engine.prediction.prompt_builder_core")
 local InfoBar = require("ai.engine.request_plan.info_bar")
+local DebouncePlan = require("ai.engine.request_plan.debounce")
 
 local M = {}
 
@@ -186,6 +187,8 @@ function M.with_world(config, body)
 	engine.set_llm_num_predictions(config.count)
 	engine.set_llm_sequential_mode(false)
 	engine.set_llm_debounce(config.debounce_ms / 1000)
+	-- A completed word waits the menu's debounce, as the corpus expects.
+	engine.set_llm_instant_on_word_end(false)
 	engine.set_llm_min_words(0)
 	package.loaded["hotstrings.engine.expander"] = {
 		request_prompt_prediction = engine.request_prompt_prediction,
@@ -193,12 +196,17 @@ function M.with_world(config, body)
 		toggle_live_prompt = engine.toggle_live_prompt,
 	}
 
+	--- A keystroke as the keymap bridge reports it: it cancels the pending
+	--- request, and only a keystroke that ends a word (the shared rule, as the
+	--- Linux replay of the same corpus) arms the typing trigger.
 	function world.keystroke(text)
 		world.clock = world.clock + 10
 		state.buffer = text
 		state.llm_buffer = text
 		helpers.assert_eq(engine.stop_timer(), true, "the keystroke cancels the pending request")
-		helpers.assert_eq(engine.start_timer(), true, "the keystroke arms the typing trigger")
+		if DebouncePlan.ends_at_word_boundary(text) then
+			helpers.assert_eq(engine.start_timer_word_end(), true, "the completed word arms the typing trigger")
+		end
 	end
 	--- Time passing: the running watched timers that fall due fire, shortest first.
 	function world.elapse(ms)

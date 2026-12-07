@@ -42,6 +42,7 @@ local Extensions = require("hotstrings.engine.extensions")
 local ConfigSchema = require("hotstrings.engine.catalogue.config_schema")
 local Logger = require("core.logger.engine.logger")
 local TableUtil = require("core.text.engine.table_util")
+local Conflicts = require("hotstrings.engine.language_conflicts")
 
 local LOG = "menu.hotstrings_scope"
 
@@ -78,6 +79,19 @@ local OWNERS = {
 		setter = "set_user_code_time_activation", getter = "user_code_time_activation" },
 	{ key = "dynamichotstrings_user_code_enabled", native = "dynamic",
 		setter = "set_user_code_enabled", getter = "user_code_is_enabled" },
+	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »: the expander
+	-- reads the four together, so apply_values publishes them as one.
+	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES, language = true },
+	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES_APPS, language = true },
+	{ key = require("settings.engine.keys").LEAF.DISABLED_ENTRIES, language = true },
+	-- « Applications sans hotstrings », published with them (language_filter.lua).
+	{ key = "hotstrings_disabled_apps", language = true },
+	-- « Dictionnaire »: the layer reads its four leaves together
+	-- (dictionary/engine/dictionary_layer.lua), so apply_values publishes them as one.
+	{ key = "dictionary_autocorrect", dictionary = require("settings.engine.keys").LEAF.AUTOCORRECT },
+	{ key = "dictionary_completion", dictionary = require("settings.engine.keys").LEAF.COMPLETION },
+	{ key = "dictionary_languages", dictionary = "languages" },
+	{ key = "dictionary_disabled_apps", dictionary = require("settings.engine.keys").LEAF.DISABLED_APPS },
 }
 local OWNER = {}
 for _, owner in ipairs(OWNERS) do OWNER[owner.key] = owner end
@@ -145,6 +159,7 @@ function M.new(options)
 		"enable_group", "set_delay" }) do
 		assert(type(keymap[name]) == "function", "hotstrings scope keymap port missing: " .. name)
 	end
+	assert(type(keymap.set_dictionary_settings) == "function", "hotstrings scope keymap port missing: set_dictionary_settings")
 	for _, name in ipairs({ "get_terminator_defs", "is_terminator_enabled", "set_terminators_enabled" }) do
 		assert(type(keymap[name]) == "function", "hotstrings scope delimiter port missing: " .. name)
 	end
@@ -306,8 +321,44 @@ function M.new(options)
 			if enabled == nil then enabled = current("dynamichotstrings_user_code_enabled") end
 			if Dynamic.user_code_scope_adopt(programmable, seconds, enabled) ~= true then return false end
 		end
+		-- A disabled entry is skipped when its group loads, so a group whose
+		-- entries change state loads again once the new list is published.
+		local language_changed, dictionary_changed, reload = false, false, {}
+		local DISABLED = require("settings.engine.keys").LEAF.DISABLED_ENTRIES
+		if values[DISABLED] ~= nil then
+			local before, after, groups = {}, {}, {}
+			for _, key in ipairs(state[DISABLED] or {}) do before[key] = true end
+			for _, key in ipairs(values[DISABLED]) do after[key] = true end
+			for key in pairs(before) do if not after[key] then groups[Conflicts.parse_entry_key(key) or ""] = true end end
+			for key in pairs(after) do if not before[key] then groups[Conflicts.parse_entry_key(key) or ""] = true end end
+			groups[""] = nil
+			reload = TableUtil.sorted_keys(groups)
+		end
 		for _, owner in ipairs(OWNERS) do
-			if values[owner.key] ~= nil then state[owner.key] = clone(values[owner.key]) end
+			if values[owner.key] ~= nil then
+				state[owner.key] = clone(values[owner.key])
+				if owner.language then language_changed = true end
+				if owner.dictionary then dictionary_changed = true end
+			end
+		end
+		if dictionary_changed then
+			local dictionary = {}
+			for _, owner in ipairs(OWNERS) do
+				if owner.dictionary then dictionary[owner.dictionary] = state[owner.key] end
+			end
+			if keymap.set_dictionary_settings(dictionary) ~= true then return false end
+		end
+		if language_changed then
+			local LEAF = require("settings.engine.keys").LEAF
+			if keymap.set_language_settings({
+				[LEAF.TYPED_LANGUAGES] = state[LEAF.TYPED_LANGUAGES],
+				[LEAF.TYPED_LANGUAGES_APPS] = state[LEAF.TYPED_LANGUAGES_APPS],
+				[DISABLED] = state[DISABLED],
+				[LEAF.DISABLED_APPS] = state.hotstrings_disabled_apps,
+			}) ~= true then
+				return false
+			end
+			if not reload_groups(reload) then return false end
 		end
 		local engine = values[ENGINE_KEY]
 		if engine ~= nil and engine ~= state[ENGINE_KEY] then

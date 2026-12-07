@@ -270,10 +270,11 @@ helpers.describe("the real Linux tray reads as text", function()
 	-- (271) »: section ids, where macOS and Windows show the catalogue's own
 	-- description. Every row of a realistic tray, in French and in English, is
 	-- judged by the shared rule and against every id of the catalogue.
+	-- The split renamed text_expansion; abbreviations_everyday leads it now.
 	for _, locale in ipairs({ "fr", "en" }) do
 		helpers.it("a realistic tray shows no id, key, empty or unnamed row in " .. locale, function()
 			local context, ids = realistic_context()
-			helpers.assert_true(ids.text_expansion and ids.text_expansion_emojis, "the walk reaches the reported sections")
+			helpers.assert_true(ids.abbreviations_everyday and ids.text_expansion_emojis, "the walk reaches the reported sections")
 			local rows = tray(locale, context)
 			local decode = require("core.text.engine.json").decode
 			local defects, count = check.defects(rows, SHARED_ROOT, decode, locale, ids)

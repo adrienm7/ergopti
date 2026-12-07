@@ -68,6 +68,30 @@ helpers.describe("anti-sleep auto-clicker module (Linux)", function()
 		end)
 	end)
 
+	helpers.it("auto-click module: a refused run still names its broken capture and OCR as tray rows", function()
+		-- The rows were reported after the refusal check, so a run refused for a
+		-- missing xdotool or a Wayland session never showed them.
+		with_config_dir(function(AutoClick)
+			local ShellRunner = require("core.process.adapters.shell_runner")
+			local parts = {}
+			local saved = package.loaded["platform.system.vision.session"]
+			package.loaded["platform.system.vision.session"] = { service = function()
+				return { report_problem = function(part) parts[#parts + 1] = part; return true end }
+			end }
+			ShellRunner._set_runner(function() return false end)
+			local ok, err = pcall(function()
+				local started, reason = AutoClick.start({ auto_click = true, templates = {},
+					text_targets = { { id = "allow", variants = { "Allow" }, max_distance = 1 } } })
+				helpers.assert_eq(started, false, "no xdotool or a Wayland session refuses the run")
+				helpers.assert_true(reason == "auto_click_tool_missing" or reason == "auto_click_wayland", tostring(reason))
+				helpers.assert_eq(table.concat(parts, ","), "capture,ocr", "both parts were checked for the tray")
+			end)
+			ShellRunner._reset_runner()
+			package.loaded["platform.system.vision.session"] = saved
+			if not ok then error(err, 0) end
+		end)
+	end)
+
 	helpers.it("auto-click module: a session clicks through its ports and stops", function()
 		with_config_dir(function(AutoClick)
 			AutoClick.edit("set_active", "vscode")

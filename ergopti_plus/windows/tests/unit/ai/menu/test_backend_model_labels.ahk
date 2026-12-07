@@ -286,17 +286,20 @@ _LBMD_PullPercentWiring() {
 	Told := []
 	try {
 		LLM_PULL_PERCENT_LISTENER := (Tag, Percent) => Told.Push(Tag . ":" . Percent)
-		Frames := ["pulling manifest", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  40% ▕███▏"]
+		; windows-pull-monotonic: the template layer after the weights starts from 0 %.
+		Frames := ["pulling manifest", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  40% ▕███▏",
+			"pulling 6a07: 100% ▕███▏", "pulling 966d:   0% ▕   ▏"]
 		Task := { outputTail: (Self, MaxBytes) => Frames.RemoveAt(1) }
 		Probe := _LBMD_PullProbe()
 		Operation := Map("tag", "qwen3:4b"), PullOwner := Map("task", Task)
 		Probe.MenuPull := Operation, Probe.PullTask := PullOwner
-		Last := ""
-		loop 4 {
+		Last := -1
+		loop 6 {
 			AssertTrue(Probe._PollMenuPullPercent(Operation, PullOwner, Last), "the running pull keeps polling")
-			Last := Told.Length > 0 ? Integer(StrSplit(Told[Told.Length], ":")[3]) : ""
+			Last := Told.Length > 0 ? Integer(StrSplit(Told[Told.Length], ":")[3]) : -1
 		}
-		AssertEqual("qwen3:4b:12,qwen3:4b:40", _LBMD_Join(Told), "each new whole percentage is told once")
+		AssertEqual("qwen3:4b:12,qwen3:4b:40,qwen3:4b:100", _LBMD_Join(Told),
+			"each higher whole percentage is told once, a later layer's 0 % never")
 		Probe.MenuPull := 0
 		AssertFalse(Probe._PollMenuPullPercent(Operation, PullOwner, 40), "a settled pull stops polling")
 		AssertEqual("qwen3:4b:", Told[Told.Length], "and tells its end")
@@ -312,6 +315,114 @@ _LBMD_PullPercentWiring() {
 }
 Test("model-selector-progress: a menu pull's percentage reaches the page row of its tag",
 	_LBMD_PullPercentWiring)
+
+; The first-use pull runs under the bootstrap window, whose bar stayed empty for
+; the whole download: only a menu pull read the percentage, for the page alone.
+class _LBMD_BootstrapPullProbe extends OllamaManagedBootstrap {
+	__New() {
+		global _LLM_Deps_Epoch
+		this.Shown := []
+		this.Cancelled := false, this.Failed := false, this.UiShown := true
+		this.Epoch := _LLM_Deps_Epoch
+	}
+
+	_ShowPullPercent(Percent) {
+		this.Shown.Push(Percent)
+	}
+}
+
+_LBMD_BootstrapPullPercent() {
+	Frames := ["pulling manifest", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  12% ▕█  ▏",
+		"pulling 6a07:  40% ▕███▏", "pulling 6a07: 100% ▕███▏", "pulling 966d:   0% ▕   ▏"]
+	Task := { outputTail: (Self, MaxBytes) => Frames.RemoveAt(1) }
+	Probe := _LBMD_BootstrapPullProbe()
+	PullOwner := Map("task", Task)
+	Probe.PullTask := PullOwner
+	Last := -1
+	loop 6 {
+		AssertTrue(Probe._PollBootstrapPullPercent(PullOwner, Last), "the running pull keeps polling")
+		Last := Probe.Shown.Length > 0 ? Probe.Shown[Probe.Shown.Length] : -1
+	}
+	AssertEqual("12,40,100", _LBMD_Join(Probe.Shown),
+		"the window's bar takes each higher whole percentage once, a later layer's 0 % never")
+	Probe.PullTask := 0
+	AssertFalse(Probe._PollBootstrapPullPercent(PullOwner, 40), "a settled pull stops polling")
+	; Both first-use starts, the first pull and its digest retry, go through the
+	; polled start; the menu pull keeps its own poll for the page.
+	Source := _DriverSourceNoComments()
+	AssertEqual(2, _LBMD_Count(Source, "return this._BootstrapPull()"), "every first-use pull is polled")
+	AssertEqual(0, _LBMD_Count(Source, "return this._NativePull()"), "no first-use pull starts unpolled")
+	AssertEqual(1, _LBMD_Count(Source, "this._PollBootstrapPullPercent(this.PullTask, -1)"),
+		"the polled start arms the poll")
+	AssertEqual(1, _LBMD_Count(Source, "this._PollMenuPullPercent(Operation, this.PullTask, -1)"),
+		"the menu pull's poll starts below every percentage")
+	AssertEqual(1, _LBMD_Count(Source, "OllamaWV_SetProgress(Percent)"), "the percentage fills the bootstrap bar")
+}
+
+_LBMD_Count(Haystack, Needle) {
+	Count := 0, Pos := 1
+	while (Pos := InStr(Haystack, Needle, true, Pos)) {
+		Count += 1
+		Pos += StrLen(Needle)
+	}
+	return Count
+}
+Test("bootstrap-pull-progress: the first-use pull fills the bootstrap window's bar",
+	_LBMD_BootstrapPullPercent)
+
+; The runtime archive download showed its step text and no bar: the native
+; transfer printed nothing until its receipt. Its helper now prints transfer
+; lines, which the install window's bar follows without ever going back.
+_LBMD_ArchivePercentParse() {
+	Line := (Bytes) => '{"phase":"transfer","bytes":' . Bytes . ',"total":1000}`n'
+	AssertEqual("", LLM_OllamaArchivePercent(""), "no output, no percentage")
+	AssertEqual("", LLM_OllamaArchivePercent('{"ticket":"ab","creation_wal_identity":"x"}`n'),
+		"the creation receipt holds no percentage")
+	AssertEqual(45, LLM_OllamaArchivePercent(Line(10) . Line(456)), "the last transfer line counts")
+	AssertEqual(45, LLM_OllamaArchivePercent(Line(456) . '{"phase":"transfer","bytes":9'),
+		"a line still being written is not read")
+	AssertEqual(99, LLM_OllamaArchivePercent(Line(1000)), "only the verified receipt fills the bar")
+}
+Test("install-archive-progress: the runtime download's percentage is its last transfer line",
+	_LBMD_ArchivePercentParse)
+
+class _LBMD_ArchiveFilesProbe {
+	__New(Frames) {
+		this.Frames := Frames
+		this.Running := true
+	}
+
+	OutputTail(Action, TicketId, MaxBytes) {
+		AssertEqual("download", Action, "the poll reads the download helper")
+		AssertEqual("t1", TicketId, "the poll reads its own ticket")
+		return this.Running && this.Frames.Length ? this.Frames.RemoveAt(1) : false
+	}
+}
+
+_LBMD_ArchivePollPercent() {
+	Line := (Bytes) => '{"phase":"transfer","bytes":' . Bytes . ',"total":200}`n'
+	; A redirect's body then the archive restarted at zero: the bar never goes back.
+	Files := _LBMD_ArchiveFilesProbe(["", Line(0), Line(24), Line(2), Line(24) . Line(90), Line(150)])
+	Probe := _LBMD_BootstrapPullProbe()
+	Probe.Files := Files
+	Told := -1
+	loop 6 {
+		AssertTrue(Probe._PollArchivePercent("t1", Told), "the running download keeps polling")
+		Told := Probe.Shown.Length > 0 ? Probe.Shown[Probe.Shown.Length] : -1
+	}
+	AssertEqual("0,12,45,75", _LBMD_Join(Probe.Shown), "the bar takes each higher percentage once")
+	Files.Running := false
+	AssertFalse(Probe._PollArchivePercent("t1", Told), "a settled download stops polling")
+	; The download's start arms the poll and its verified receipt fills the bar.
+	Source := _DriverSourceNoComments()
+	AssertEqual(1, _LBMD_Count(Source, 'this._PollArchivePercent(Request["TicketId"], -1)'),
+		"the download start arms the poll")
+	AssertEqual(1, _LBMD_Count(Source, "this._ShowPullPercent(100)"), "the verified archive fills the bar")
+	AssertEqual(1, _LBMD_Count(Source, '"ProgressIntervalMs", TimingsGet("llm", "install_progress_poll_ms")'),
+		"the helper measures the archive at the shared interval")
+}
+Test("install-archive-progress: the runtime download fills the install window's bar",
+	_LBMD_ArchivePollPercent)
 
 _LBMD_Join(Items) {
 	Text := ""

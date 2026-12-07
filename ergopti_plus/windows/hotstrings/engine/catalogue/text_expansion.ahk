@@ -100,7 +100,7 @@ _HS_RegisterTextExpansionAndDynamic(DeferHeavy := false) {
 					.Set("PreviewFields", [InfoTagField]).Set("PreviewValues", [InfoTagValue]))
 		}
 
-		; Map a letter to a value (n ➜ Nom, t ➜ 0606060606, etc.)
+		; Map a letter to a value (n ➜ Nom, t ➜ 0600000000, etc.)
 		; Declared global at the top of RegisterAllHotstrings — re-init it on every run.
 		PersonalInformationHotstrings := Map()
 		for InfoKey, InfoValue in PersonalInformationLetters {

@@ -128,23 +128,55 @@ helpers.describe("Ollama model download: streaming transaction", function()
 		if not ok then error(err) end
 	end)
 
+	helpers.it("(linux-pull-layer-sum) the bar counts every layer and never drops after the weights", function()
+		local Download, transport, window = load_fixture()
+		local told = {}
+		local ok, err = xpcall(function()
+			Download.set_progress_listener(function(_, percent) told[#told + 1] = tostring(percent) end)
+			helpers.assert_true(Download.start("http://127.0.0.1:11434", "qwen:2b", "Qwen 2B"))
+			local frame = function(digest, completed, total)
+				transport.starts[1].on_chunk(string.format(
+					'{"status":"pulling %s","digest":"%s","completed":%d,"total":%d}\n', digest, digest, completed, total))
+			end
+			frame("sha256:weights", 0, 900)
+			frame("sha256:weights", 450, 900)
+			frame("sha256:weights", 900, 900)
+			-- The template layer starts from zero after the weights.
+			frame("sha256:template", 0, 100)
+			frame("sha256:template", 100, 100)
+			transport.starts[1].on_chunk('{"status":"success"}\n')
+			transport.starts[1].on_done({ ok = true })
+			local shown = {}
+			for _, update in ipairs(window.updates) do
+				if update[2] ~= nil then shown[#shown + 1] = tostring(math.floor(update[2])) end
+			end
+			helpers.assert_eq(table.concat(shown, ","), "0,50,100,100,100",
+				"the window's percentage is the pull's, summed over its layers, never lower")
+			helpers.assert_eq(table.concat(told, ","), "0,50,100,nil")
+		end, debug.traceback)
+		Download.set_progress_listener(nil)
+		restore()
+		if not ok then error(err) end
+	end)
+
 	helpers.it("keeps oversized progress finite and bounded for both views", function()
 		local Download, transport, window = load_fixture()
 		local told = {}
 		local ok, err = xpcall(function()
 			Download.set_progress_listener(function(_, percent) told[#told + 1] = percent end)
 			helpers.assert_true(Download.start("http://127.0.0.1:11434", "qwen:2b", "Qwen 2B"))
+			-- Numeric strings count; the bar never goes back, so they come first.
+			transport.starts[1].on_chunk('{"status":"pulling","completed":"25","total":"100"}\n')
+			helpers.assert_eq(told[1], 25)
+			helpers.assert_eq(window.updates[1][2], 25)
 			transport.starts[1].on_chunk('{"status":"pulling","completed":1e308,"total":1e308}\n')
-			helpers.assert_eq(told[1], 100)
-			helpers.assert_eq(window.updates[1][2], 100)
+			helpers.assert_eq(told[2], 100)
+			helpers.assert_eq(window.updates[2][2], 100)
 			transport.starts[1].on_chunk('{"status":"pulling","completed":1e309,"total":1e309}\n')
 			transport.starts[1].on_chunk('{"status":"pulling","completed":-1,"total":100}\n')
-			helpers.assert_eq(#told, 1)
-			helpers.assert_eq(window.updates[2][2], nil)
+			helpers.assert_eq(#told, 2)
 			helpers.assert_eq(window.updates[3][2], nil)
-			transport.starts[1].on_chunk('{"status":"pulling","completed":"25","total":"100"}\n')
-			helpers.assert_eq(told[2], 25)
-			helpers.assert_eq(window.updates[4][2], 25)
+			helpers.assert_eq(window.updates[4][2], nil)
 		end, debug.traceback)
 		Download.set_progress_listener(nil)
 		restore()

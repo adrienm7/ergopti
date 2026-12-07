@@ -88,10 +88,35 @@ function M.new(manifest)
 			end
 		end
 	end
+	-- A dynamic leaf whose definition names `recommended_from` recommends what
+	-- the declared feature row of the same identity recommends: the Lua drivers
+	-- spell a catalogue section hotstrings.modules.<group>.<section>, the
+	-- manifest declares it hotstrings.<group>.<section>, and the maintainer
+	-- ships some sections recommended off (decision of 2026-12-04). Group ids
+	-- are compared without underscores (« magickey » is the row « magic_key »).
+	local folded_rows = nil
+	local function folded(text) return (text:gsub("_", "")) end
+	local function dynamic_recommendation(definition, path)
+		if type(definition.recommended_from) ~= "string" then return definition.recommended end
+		if not folded_rows then
+			folded_rows = {}
+			for entry_path, entry in pairs(index) do folded_rows[folded(entry_path)] = entry end
+		end
+		local tail = path:sub(#definition.prefix + 2)
+		local entry = folded_rows[folded(definition.recommended_from .. "." .. tail)]
+		if entry == nil then return definition.recommended end
+		local value = entry.recommended
+		if type(value) == "table" then value = value.enabled end
+		assert(type(value) == type(definition.recommended), "a row recommendation has the dynamic leaf type: " .. path)
+		return value
+	end
 	local function project(path, field)
 		assert(type(path) == "string", "configuration path must be a string")
 		local dynamic = dynamic_entry(path)
-		if dynamic then return clone(dynamic[field]) end
+		if dynamic then
+			if field == "recommended" then return clone(dynamic_recommendation(dynamic, path)) end
+			return clone(dynamic[field])
+		end
 		local prefix, suffix = path, {}
 		while not index[prefix] do
 			local parent, key = prefix:match("^(.*)%.([^%.]+)$")
@@ -218,7 +243,7 @@ function M.new(manifest)
 					operations[#operations + 1] = row(path, nil, true)
 					emitted[path] = true
 				elseif definition and dynamic_definitions[definition] then
-					emit(path, definition.recommended)
+					emit(path, dynamic_recommendation(definition, path))
 					emitted[path] = true
 				end
 			end

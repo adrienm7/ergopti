@@ -239,19 +239,32 @@ TestHSE_GroupTogglesRejectMetadataIdentityCollisions() {
 Test("HSE group toggles preserve foreign specs despite repeated caller sequence metadata (hotstring-sequence-owner)",
     TestHSE_GroupTogglesRejectMetadataIdentityCollisions)
 
-TestHSE_LongerBeatsHigherPriority() {
+TestHSE_HigherPriorityBeatsLonger() {
     HSE_TestReset()
-    ; Length stays primary: a longer trigger wins even with far lower priority.
+    ; Priority is primary (maintainer decision 2026-12-04): a shorter trigger of
+    ; higher priority wins against a longer one.
     HSE_Register("*?", "x",  () => 0, Map("group", "short", "Priority", 99))
     HSE_Register("*?", "vx", () => 0, Map("group", "long",  "Priority", 1))
     HSE_FeedReset(true)
     HSE_FeedChar("v")
     Match := HSE_FeedChar("x")
-    AssertEqual("long", Match.Group,
-        "longest-match must stay primary — a longer trigger beats a shorter higher-priority one")
+    AssertEqual("short", Match.Group,
+        "priority must be primary — a shorter higher-priority trigger beats a longer one")
 }
-Test("HSE longest match still wins over a shorter higher-priority trigger",
-    TestHSE_LongerBeatsHigherPriority)
+Test("HSE a shorter higher-priority trigger wins over a longer one",
+    TestHSE_HigherPriorityBeatsLonger)
+
+TestHSE_EqualPriorityLongerWins() {
+    HSE_TestReset()
+    HSE_Register("*?", "x",  () => 0, Map("group", "short", "Priority", 30))
+    HSE_Register("*?", "vx", () => 0, Map("group", "long",  "Priority", 30))
+    HSE_FeedReset(true)
+    HSE_FeedChar("v")
+    Match := HSE_FeedChar("x")
+    AssertEqual("long", Match.Group, "at equal priority the longer trigger wins")
+}
+Test("HSE at equal priority the longer trigger wins",
+    TestHSE_EqualPriorityLongerWins)
 
 ; Source-default priorities and the CreateHotstring -> HSE pass-
 ; through. The ranking personal > package > common is the user-facing contract —

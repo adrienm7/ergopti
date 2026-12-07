@@ -285,6 +285,9 @@ ReadScriptConfig(Cache) {
 		HSE_PreviewSwitches := Map()
 		for PreviewKey in HSE_PreviewSwitchKeys()
 				HSE_PreviewSwitches[PreviewKey] := _FeatureStateWordResetFlag(Cache, PreviewKey)
+		; « Je tape aussi en » and the disabled entries, before any section registers.
+		if IsSet(LanguageConflicts_Publish)
+				LanguageConflicts_Publish(LanguageConflicts_SectionOfCache(Cache))
 		if IsSet(HSE_AdvanceRuntimeDecisionGeneration)
 				HSE_AdvanceRuntimeDecisionGeneration()
 		; Paths are always derived from _ConfigDir at startup and are never persisted.

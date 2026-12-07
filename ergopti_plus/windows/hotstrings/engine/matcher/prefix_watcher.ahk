@@ -12,6 +12,8 @@
 ;   preview_switches.ahk    — the four preview-bubble switches and the family rule.
 ;   ../catalogue/personal_info_mask.ahk    — the shared masking policy, ported.
 ;   ../catalogue/personal_info_preview.ahk — the @-trigger candidate source.
+;   ../../../dictionary/engine/layer.ahk — the dictionary correction and completion
+;     the watcher asks when no hotstring answers.
 ;
 ; The personal-info pair is loaded from here rather than from the entry point so
 ; the provider is registered wherever the watcher is: the headless test harness
@@ -24,3 +26,4 @@
 #Include preview_switches.ahk
 #Include ../catalogue/personal_info_mask.ahk
 #Include ../catalogue/personal_info_preview.ahk
+#Include ../../../dictionary/engine/layer.ahk

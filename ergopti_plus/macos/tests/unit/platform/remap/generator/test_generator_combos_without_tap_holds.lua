@@ -71,8 +71,9 @@ local TAP_HOLDS_ON_PINS = {
 	-- sequence (script-chord-sequence). Then for the maintainer decisions of
 	-- 2026-11-21: left Command's Backspace tap gains its modifier variants
 	-- (THD-4) and the pair taps under the layer left Command holds lift it
-	-- around their action (THD-1).
-	recommended = { rules = 28, digest = "1fac3e4662bedc89" },
+	-- around their action (THD-1). Then for the lone tap window's new 500 ms
+	-- default and recommendation (issue #115): the modifier keys' tap timeout.
+	recommended = { rules = 28, digest = "60337140ecc14d31" },
 }
 
 --- Returns the key codes an engine posted at key_down, in order, with the

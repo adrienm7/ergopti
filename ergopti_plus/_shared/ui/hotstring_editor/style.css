@@ -633,7 +633,8 @@ body {
 }
 
 .fg input[type='text'],
-.fg input[type='number'] {
+.fg input[type='number'],
+.fg select {
 	background: var(--surface);
 	border: 1.5px solid var(--border);
 	border-radius: 7px;
@@ -649,17 +650,55 @@ body {
 }
 
 .fg input[type='text']:focus,
-.fg input[type='number']:focus {
+.fg input[type='number']:focus,
+.fg select:focus {
 	border-color: var(--accent);
 	box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
 	.fg input[type='text'],
-	.fg input[type='number'] {
+	.fg input[type='number'],
+	.fg select {
 		background: var(--theme-gray4-dark);
 		border-color: var(--theme-hue-5a5a5c);
 	}
+}
+
+/* The action box groups its fields for assistive technology; the eye reads
+   its legend as a field label, with no frame drawn around it. */
+.fg-action {
+	border: none;
+	margin-inline: 0;
+	min-inline-size: 0;
+	padding: 0;
+}
+
+.fg-action > legend {
+	color: var(--sub);
+	font-size: 11px;
+	font-weight: 500;
+	margin-bottom: 3px;
+	padding: 0;
+}
+
+.fg-action > p {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+
+.fg-action select {
+	flex: 1;
+}
+
+.fg-action label {
+	font-size: 12px;
+}
+
+.fg-action input[type='checkbox'] {
+	accent-color: var(--accent);
 }
 
 /* Priority is a small bounded integer, so keep its field compact rather than
@@ -681,11 +720,15 @@ body {
 	margin-bottom: 13px;
 }
 
+/* The theme centres a checkbox label's content to give it a 44 px target;
+   here the box, its name and its description start at the left edge. */
 .cb-item {
+	align-items: flex-start;
 	cursor: pointer;
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
+	justify-content: flex-start;
 }
 
 .cb-row {
@@ -794,10 +837,13 @@ body {
 /* =================================== */
 /* =================================== */
 
+/* The trigger field and the magic key button read as one control: one
+   height (the 44 px target every button keeps) and one shared border. */
 .trig-row {
-	align-items: center;
+	align-items: stretch;
 	display: flex;
-	gap: 6px;
+	gap: 0;
+	height: var(--theme-target-min);
 }
 
 /* ================================ */
@@ -805,20 +851,22 @@ body {
 /* ================================ */
 
 .trig-editor {
+	align-content: center;
 	background: var(--surface);
 	border: 1.5px solid var(--border);
 	border-radius: 7px;
+	border-end-end-radius: 0;
+	border-start-end-radius: 0;
 	color: var(--text);
 	cursor: text;
 	flex: 1;
 	font-family: inherit;
 	font-size: 13px;
 	line-height: 1.4;
-	max-height: 2.2em;
 	min-width: 0;
 	outline: none;
 	overflow: hidden;
-	padding: 5px 10px;
+	padding: 0 10px;
 	transition:
 		border-color 0.15s,
 		box-shadow 0.15s;
@@ -851,8 +899,11 @@ body {
 	align-items: center;
 	align-self: stretch;
 	background: var(--tag-bg);
-	border: 1px solid var(--border);
+	border: 1.5px solid var(--border);
+	border-end-start-radius: 0;
+	border-inline-start: none;
 	border-radius: 7px;
+	border-start-start-radius: 0;
 	color: var(--text);
 	cursor: pointer;
 	display: flex;
@@ -868,7 +919,13 @@ body {
 		filter 0.1s,
 		border-color 0.15s;
 	white-space: nowrap;
-	width: 32px;
+	width: var(--theme-target-min);
+}
+
+@media (prefers-color-scheme: dark) {
+	.magic-btn {
+		border-color: var(--theme-hue-5a5a5c);
+	}
 }
 
 .magic-btn:hover {
@@ -1083,11 +1140,23 @@ body {
 /* ================================ */
 /* ================================ */
 
+/* A disclosure bar is drawn 28 px tall while its summary keeps the 44 px
+   target: the summary overflows the bar by 8 px above and below, and the gap
+   between two bars leaves room for both overflows. */
+:root {
+	--disclosure-bar: 28px;
+	--disclosure-overflow: calc(var(--theme-target-min) / 2 - var(--disclosure-bar) / 2);
+	--disclosure-gap: calc(var(--theme-target-min) - var(--disclosure-bar) + 2px);
+}
+
 details.cmd-help {
 	background: var(--tag-bg);
 	border-radius: 7px;
-	margin-bottom: 10px;
-	padding: 7px 10px;
+	/* Room above for the summary's overflow: this margin collapses with the
+	   10 px under the field before, so it carries the overflow plus that gap. */
+	margin-block-start: calc(var(--disclosure-overflow) + 10px);
+	margin-bottom: var(--disclosure-gap);
+	padding: 0 10px;
 }
 
 details.cmd-help summary {
@@ -1099,6 +1168,13 @@ details.cmd-help summary {
 	font-weight: 500;
 	gap: 4px;
 	list-style: none;
+	margin-block: calc(var(--disclosure-bar) / 2 - var(--theme-target-min) / 2);
+	min-height: var(--theme-target-min);
+}
+
+details.cmd-help[open],
+details.tpl-panel[open] {
+	padding-block-end: 10px;
 }
 
 details.cmd-help summary::-webkit-details-marker {
@@ -1106,12 +1182,22 @@ details.cmd-help summary::-webkit-details-marker {
 }
 
 details.cmd-help summary::before {
-	content: '›';
+	border-block-end: 1.5px solid currentColor;
+	border-inline-end: 1.5px solid currentColor;
+	content: '';
+	flex-shrink: 0;
+	height: 6px;
+	margin-inline-end: 4px;
+	transform: rotate(-45deg);
 	transition: transform 0.15s;
+	/* Centred on the capitals each summary starts with, not on the
+	   lowercase letters the line box centres. */
+	translate: 0 -1.5px;
+	width: 6px;
 }
 
 details.cmd-help[open] summary::before {
-	transform: rotate(90deg);
+	transform: rotate(45deg);
 }
 
 .cmd-block {
@@ -1148,7 +1234,8 @@ details.cmd-help[open] summary::before {
 	display: flex;
 	flex-direction: column;
 	font: inherit;
-	gap: 2px;
+	gap: 3px;
+	justify-content: center;
 	padding: 6px 3px;
 	transition:
 		background 0.1s,
@@ -1160,28 +1247,27 @@ details.cmd-help[open] summary::before {
 	background-color: var(--cmd-hover-bg);
 }
 
+/* Every key face sits in the same box, centred, so the tiles line up
+   whatever the glyph: one size for the symbols (arrows, ⇥, ⌫, ⌦, ↵), one
+   for the key names written as words (Home, End, Esc). No per-key size:
+   a correction tuned for one system's font is wrong on the others. */
 .cmd-ref .cmd-sym {
+	align-items: center;
+	display: flex;
 	font-family:
 		system-ui,
 		-apple-system,
 		'Helvetica Neue',
 		sans-serif;
 	font-size: 18px;
-	font-weight: 400;
-	line-height: 1.1;
+	font-weight: 500;
+	height: 22px;
+	justify-content: center;
+	line-height: 1;
 }
 
-/* Several symbol glyphs (the ⌦ Delete sign, the ⇥ Tab arrow and the ←→↑↓
-   arrows) render noticeably smaller/lighter than the text symbols
-   (Home/End/Esc) and ⌫ in system-ui, so bump them up to visually match their
-   siblings in the grid. */
-.cmd-ref .cmd-sym[data-tok='Delete'],
-.cmd-ref .cmd-sym[data-tok='Tab'],
-.cmd-ref .cmd-sym[data-tok='Left'],
-.cmd-ref .cmd-sym[data-tok='Right'],
-.cmd-ref .cmd-sym[data-tok='Up'],
-.cmd-ref .cmd-sym[data-tok='Down'] {
-	font-size: 22px;
+.cmd-ref .cmd-sym.cmd-sym-word {
+	font-size: 13px;
 	font-weight: 600;
 }
 
@@ -1305,8 +1391,11 @@ details.cmd-help[open] summary::before {
 details.tpl-panel {
 	background: var(--tag-bg);
 	border-radius: 7px;
-	margin-bottom: 10px;
-	padding: 7px 10px;
+	/* Room above for the summary's overflow: this margin collapses with the
+	   10 px under the field before, so it carries the overflow plus that gap. */
+	margin-block-start: calc(var(--disclosure-overflow) + 10px);
+	margin-bottom: var(--disclosure-gap);
+	padding: 0 10px;
 }
 
 details.tpl-panel summary {
@@ -1318,7 +1407,8 @@ details.tpl-panel summary {
 	font-weight: 500;
 	gap: 4px;
 	list-style: none;
-	min-height: 44px;
+	margin-block: calc(var(--disclosure-bar) / 2 - var(--theme-target-min) / 2);
+	min-height: var(--theme-target-min);
 }
 
 details.tpl-panel summary::-webkit-details-marker {
@@ -1326,12 +1416,22 @@ details.tpl-panel summary::-webkit-details-marker {
 }
 
 details.tpl-panel summary::before {
-	content: '›';
+	border-block-end: 1.5px solid currentColor;
+	border-inline-end: 1.5px solid currentColor;
+	content: '';
+	flex-shrink: 0;
+	height: 6px;
+	margin-inline-end: 4px;
+	transform: rotate(-45deg);
 	transition: transform 0.15s;
+	/* Centred on the capitals each summary starts with, not on the
+	   lowercase letters the line box centres. */
+	translate: 0 -1.5px;
+	width: 6px;
 }
 
 details.tpl-panel[open] summary::before {
-	transform: rotate(90deg);
+	transform: rotate(45deg);
 }
 
 details.tpl-panel.tpl-disabled {

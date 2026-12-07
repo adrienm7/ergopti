@@ -228,12 +228,12 @@ return function(helpers)
 		-- 1.0 s and the restore wrote 0.5 s for each.
 		helpers.it("inherits every declared delay, so a restore writes none", function()
 			local changes, recommendations = plan("recommended")
-			for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+			for _, section in ipairs({ "brands_consumer", "acronyms_tech", "data_science" }) do
 				helpers.assert_eq(inherited("autocorrection", section), 0.5, section .. " waits its declared delay")
 			end
-			helpers.assert_eq(inherited("french_autocorrection", "accents"), 0.5)
+			helpers.assert_eq(inherited("french_autocorrection", "circumflex"), 0.5)
 			helpers.assert_eq(inherited("magickey", "repeat_corrections"), 2.0)
-			helpers.assert_eq(inherited("french_magickey", "text_expansion"), 2.0)
+			helpers.assert_eq(inherited("french_magickey", "abbreviations_everyday"), 2.0)
 			for _, change in ipairs(changes) do
 				if change.field == "delay" then
 					helpers.assert_nil(change.value,
@@ -356,7 +356,7 @@ return function(helpers)
 			refused({ groups = { { id = "rolls", override = { "rolls" }, sections = { "" }, bundled = true } } })
 			refused({ groups = { { id = "rolls", override = { "rolls" }, sections = {}, bundled = true },
 				{ id = "rolls", override = { "rolls" }, sections = {}, bundled = true } } })
-			for _, section in ipairs({ "names", "abbreviations", "technical_terms" }) do
+			for _, section in ipairs({ "brands_consumer", "acronyms_tech", "data_science" }) do
 				helpers.assert_eq(pcall(Planner.plan, { mode = "recommended", features = Manifest.features(),
 					groups = { { id = "autocorrection", override = { "autocorrection" }, sections = { section }, bundled = true } },
 					inherited = function() return nil end }), false, "an unknown inheritance cannot be compared: " .. section)

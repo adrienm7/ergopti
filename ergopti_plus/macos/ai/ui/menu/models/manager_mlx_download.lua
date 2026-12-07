@@ -1223,12 +1223,15 @@ function M.install(ctx)
 			py:write("_model_cache = os.path.join(_hub_dir, " .. string.format("%q", safe_repo_bash) .. ")\n")
 			-- Snapshot existing blobs before the download starts so the watcher only counts NEW ones.
 			-- This prevents pre-cached or previously-downloaded blobs from inflating the counter.
-			py:write("_WEIGHT_EXTS = ('.safetensors', '.bin', '.gguf')\n")
+			-- huggingface_hub writes each file to blobs/<hash>.incomplete and renames it to
+			-- blobs/<hash> once complete: only a name without that suffix is a finished file.
 			py:write("_blobs_dir = os.path.join(_model_cache, 'blobs')\n")
+			py:write("def _finished_blob(_fn):\n")
+			py:write("    return not _fn.endswith('.lock') and not _fn.endswith('.incomplete')\n")
 			py:write("_initial_blobs = set()\n")
 			py:write("if os.path.isdir(_blobs_dir):\n")
 			py:write("    for _fn in os.listdir(_blobs_dir):\n")
-			py:write("        if not _fn.endswith('.lock'):\n")
+			py:write("        if _finished_blob(_fn):\n")
 			py:write("            _fp = os.path.join(_blobs_dir, _fn)\n")
 			py:write("            if not os.path.islink(_fp):\n")
 			py:write("                try:\n")
@@ -1246,18 +1249,20 @@ function M.install(ctx)
 			py:write("                        try: _total += os.path.getsize(_fp)\n")
 			py:write("                        except: pass\n")
 			py:write("            print('__BYTES__:' + str(_total), flush=True)\n")
-			-- Count only NEW blobs (not in _initial_blobs): completed files + in-progress temp files
-			-- (size > 0). +1 gives the 1-based index of the file currently being downloaded.
+			-- Count only NEW finished blobs. snapshot_download fetches eight files at a
+			-- time, so counting the in-progress .incomplete files as well (plus one, as
+			-- if files came one by one) reached the total within seconds and the
+			-- window's file count then stood still for the whole download.
 			py:write("            _done_blobs = 0\n")
 			py:write("            if os.path.isdir(_blobs_dir):\n")
 			py:write("                for _fn in os.listdir(_blobs_dir):\n")
-			py:write("                    if not _fn.endswith('.lock') and _fn not in _initial_blobs:\n")
+			py:write("                    if _finished_blob(_fn) and _fn not in _initial_blobs:\n")
 			py:write("                        _fp = os.path.join(_blobs_dir, _fn)\n")
 			py:write("                        if not os.path.islink(_fp):\n")
 			py:write("                            try:\n")
 			py:write("                                if os.path.getsize(_fp) > 0: _done_blobs += 1\n")
 			py:write("                            except: pass\n")
-			py:write("            print('__FILECOUNT__:' + str(_done_blobs + 1), flush=True)\n")
+			py:write("            print('__FILECOUNT__:' + str(_done_blobs), flush=True)\n")
 			py:write("        except Exception as _e:\n")
 			py:write("            print('__BYTES__:ERROR:' + str(_e), flush=True)\n")
 			py:write("        if _stop_evt.wait(2): break\n")

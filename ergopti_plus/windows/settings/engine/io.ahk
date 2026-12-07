@@ -1240,12 +1240,12 @@ _IsLiveHotstringCategory(Category) {
 		return Live.Has(Category)
 }
 
-ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0) {
+ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0) {
 	global ConfigurationFile
 	InheritedCritical := A_IsCritical
 	if InheritedCritical {
 		Critical("Off")
-		try return ToggleCategoryAllFeatures(Category, Value, WriterFn, NotifyFn, ApplyFn)
+		try return ToggleCategoryAllFeatures(Category, Value, WriterFn, NotifyFn, ApplyFn, RebuildFn)
 		finally Critical(InheritedCritical)
 	}
 	Bool := (Value = true or Value = 1)
@@ -1259,6 +1259,12 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 		RebuildHotstringsLive()
 		LoggerSuccess("Menu", "Live category toggle applied for {1}.", Category)
 		return true
+	}
+	; The key combination hotkeys are static and ask KeyCombinationsAreOn, which
+	; reads the gate just published, at each press: nothing to rebuild but the menu.
+	if (Category == "KeyCombinations") {
+		LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
+		return MenuFollowLiveChange("Menu", RebuildFn)
 	}
 	return ReloadPreservingSuspend()
 }
@@ -1343,7 +1349,8 @@ ToggleDynamicAllSections(Enable, Options := unset) {
 		"the dynamic-hotstring section toggle", IsSet(Options) ? Options : Map())
 }
 
-; Select one language pack in a single transaction without changing its masters.
+; Select one language pack, its sections and its category gates, in a single
+; transaction. The Hotstrings master above it is never changed.
 ToggleLanguageAllSections(Pack, Enable, Options := unset) {
 	return _ConfigCommitHotstringIntent("language", Pack, Enable,
 		"the '" . Pack["id"] . "' language toggle", IsSet(Options) ? Options : Map())
@@ -1418,12 +1425,13 @@ _HS_CategoryOwnSectionPaths(V1Cat) {
  * Whether the in-process rebuild applies every switched path, as it does for
  * one section's checkbox; a gate flip follows ToggleCategoryAllFeatures' rule.
  * @param {Array} Paths Switched v2 section paths.
- * @param {String} FlippedGate Category whose gate changes, or "".
+ * @param {Array} FlippedGates Categories whose gate changes.
  * @returns {Integer} True when no path needs a reload.
  */
-_HS_SelectionAppliesLive(Paths, FlippedGate := "") {
-	if FlippedGate != "" && !_IsLiveHotstringCategory(FlippedGate)
-		return false
+_HS_SelectionAppliesLive(Paths, FlippedGates) {
+	for Gate in FlippedGates
+		if !_IsLiveHotstringCategory(Gate)
+			return false
 	for Path in Paths {
 		Parts := StrSplit(Path, ".")
 		if Parts.Length != 3 || Parts[1] != "hotstrings" || Path == ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE
@@ -1466,7 +1474,7 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 	global Features, TapHold, CategoryEnabled, _LegacyTopCategoryMap, ScriptInformation
 	Desired := _HSDeepCloneMap(MasterGateDesiredFeatures(Features))
 	Entries := []
-	Gate := ""
+	Gates := []
 	switch Kind {
 		case "category":
 			; The submenu's own sections and its gate, which the shared category
@@ -1474,7 +1482,7 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 			; tick, which no tray can click.
 			for Path in _HS_CategoryOwnSectionPaths(Selector)
 				Entries.Push(Map("path", Path, "value", Bool))
-			Gate := Selector
+			Gates.Push(Selector)
 		case "dynamic":
 			; Discover the canonical families inside the admitted lease, independent
 			; of a menu preview or the mixed legacy tray map. There is no extra gate.
@@ -1483,10 +1491,14 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 				if Entry["path"] != ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE
 					Entries.Push(Map("path", Entry["path"], "value", Bool))
 		case "language":
-			; Each category's own sections, as its submenu draws them.
+			; Each category's own sections, as its submenu draws them, and each
+			; category gate: a parent switch sets every switch below it, as the
+			; shared scope plans a multi-category selection (bulk_scope_vectors
+			; « enable-language »). Sections alone left a closed gate showing 0.
 			for Category in Selector["categories"] {
 				for Path in _HS_CategoryOwnSectionPaths(Category["v1"])
 					Entries.Push(Map("path", Path, "value", Bool))
+				Gates.Push(Category["v1"])
 			}
 		case "personal":
 			PersonalPath := ScriptInformation.Get("PersonalTomlPath", "")
@@ -1521,14 +1533,15 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 	Updates := []
 	if _ConfigStageFeatureEntries(Desired, Entries, Updates) != Entries.Length
 		throw Error("A hotstring scope feature could not be resolved.")
-	CandidateCategories := 0, FlippedGate := ""
-	if Gate != "" {
+	CandidateCategories := 0, FlippedGates := []
+	for Gate in Gates {
 		if !CategoryEnabled.Has(Gate)
 			throw Error("Unknown category gate: " . Gate)
 		if CategoryEnabled[Gate] != Bool {
-			CandidateCategories := CategoryEnabled.Clone()
+			if !(CandidateCategories is Map)
+				CandidateCategories := CategoryEnabled.Clone()
 			CandidateCategories[Gate] := Bool
-			FlippedGate := Gate
+			FlippedGates.Push(Gate)
 			Updates.Push(_ConfigSparseOperation(ConfigLeaf.CATEGORY_ENABLED, _CategoryEnabledKey(Gate), Bool))
 		}
 	}
@@ -1560,7 +1573,7 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 	}
 	if NewPersonalRoot
 		RuntimePatches.Push({ target: Features["hotstrings"], key: "personal", value: CandidateFeatures["hotstrings"]["personal"] })
-	if FlippedGate != "" {
+	for FlippedGate in FlippedGates {
 		; A gate zeroes or restores every section of its category, the ones an
 		; extension draws included, exactly as ToggleCategoryAllFeatures projects.
 		Root := SubStr(_LegacyTopCategoryMap[FlippedGate], StrLen("hotstrings.") + 1)
@@ -1571,7 +1584,7 @@ _ConfigBuildHotstringIntentPlan(Kind, Selector, Bool) {
 	Paths := []
 	for Entry in Entries
 		Paths.Push(Entry["path"])
-	return { updates: Updates, paths: Paths, live: _HS_SelectionAppliesLive(Paths, FlippedGate),
+	return { updates: Updates, paths: Paths, live: _HS_SelectionAppliesLive(Paths, FlippedGates),
 		publish: _ConfigPublishDesiredState.Bind(Desired, RuntimePatches, CandidateCategories) }
 }
 
@@ -2362,10 +2375,10 @@ global SCRIPT_SHORTCUT_SUSPEND_ALLOWED := Map(
 ; The script chords live when the pause began (the maintainer's decision of
 ; 2026-11-14): a chord changed while paused is saved at once and takes effect
 ; only on resume, so the chord that resumes stays the one active at pause time.
-; Every Windows chord change reloads, and a reload while paused is born
-; suspended with the new configuration, so the chords of pause time travel in a
-; file beside the suspend marker. Map("assignments", Map, "on", Boolean) while
-; paused, 0 otherwise.
+; A chord change applies live and this map keeps answering until the resume;
+; any reload while paused is born suspended with the new configuration, so the
+; chords of pause time travel in a file beside the suspend marker.
+; Map("assignments", Map, "on", Boolean) while paused, 0 otherwise.
 global ScriptShortcutPausedChords := 0
 ; Set by the boot's marker restore: the pause it replays takes its chords from
 ; the file the reload wrote, not from the configuration just loaded.
@@ -2572,12 +2585,42 @@ RunScriptShortcutAction(Slot) {
 		GestureInvokeAction(ScriptShortcutLiveChords()["assignments"][Slot], GestureBindingId("script", Slot))
 }
 
-SetScriptShortcutAction(Slot, ActionName) {
+; Assigns an action to a script slot, live. The assignment owner publishes the
+; map once the file is durable, and every chord asks it at press time (its
+; #HotIf runs ScriptShortcutSlotRunsAction, its dispatch RunScriptShortcutAction):
+; the hotkeys stay registered, so only the menu has to follow. A reload here
+; used to take ten seconds, and the user took the unchanged chord for a failure.
+; @param Slot {String} A SCRIPT_SHORTCUT_SLOTS id.
+; @param ActionName {String} A catalogue action id, or "none".
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
+; @return {Boolean} False when nothing was committed.
+SetScriptShortcutAction(Slot, ActionName, RebuildFn := 0) {
 		global ScriptShortcutAssignments
 		if !GestureAssignConfiguredAction(&ScriptShortcutAssignments,
 				"script", ConfigKey.SHORTCUTS_SCRIPT_CONTROL, Slot, ActionName)
 				return false
-		return ReloadPreservingSuspend()
+		LoggerInfo("Shortcuts", "Script slot '{1}' runs '{2}' from now on, without a reload.", Slot, ActionName)
+		return ScriptShortcutsMenuFollow(RebuildFn)
+}
+
+; Rebuilds the tray after a live script chord change: the slot rows, the
+; switch's tick and the chord hints beside « Suspendre », « Recharger » and
+; « Quitter » all read the live chords.
+; @param RebuildFn {Func} Replaces RebuildTrayMenu in tests.
+; @return {Boolean} True: the change is live; a refused rebuild is logged.
+ScriptShortcutsMenuFollow(RebuildFn := 0) {
+		return MenuFollowLiveChange("Shortcuts", RebuildFn)
+}
+
+; Rebuilds the tray after a setting was applied live, so every row reads it.
+; @param Source {String} The logger source of the change.
+; @param RebuildFn {Func} Replaces RebuildTrayMenu in tests.
+; @return {Boolean} True: the change is live; a refused rebuild is logged.
+MenuFollowLiveChange(Source, RebuildFn := 0) {
+		Rebuilt := HasMethod(RebuildFn, "Call") ? RebuildFn.Call() : RebuildTrayMenu()
+		if !((Rebuilt is Integer) && Rebuilt == 1)
+				LoggerError(Source, "The setting changed live, but the tray rebuild was refused; the menu shows it at its next rebuild.")
+		return true
 }
 
 ; Whether the script chords' switch is on ([shortcuts.script_control] chords_enabled).
@@ -2587,19 +2630,28 @@ ScriptShortcutChordsAreOn() {
 		return ScriptShortcutChordsOn ? true : false
 }
 
-; Turns the script chords' switch on or off, then reloads so every chord's
-; criterion and the menu read it. The slots keep their actions either way.
+; Turns the script chords' switch on or off, live: the switch is published
+; with the durable write, and every chord's criterion reads it at press time.
+; The slots keep their actions either way.
 ; @param On {Boolean} The new state.
 ; @param Path {String} The config.toml to write; ConfigurationFile by default.
-; @param ReloadFn {Func} Replaces the reload in tests.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
 ; @return {Boolean} False when the write was refused.
-SetScriptShortcutChordsOn(On, Path := "", ReloadFn := 0) {
+SetScriptShortcutChordsOn(On, Path := "", RebuildFn := 0) {
 		global ConfigurationFile
 		Row := ManifestSparseOperation("shortcuts.script_control.chords_enabled", On ? true : false)
-		if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, [Row], "the script chords switch")
+		if !ConfigCommitUpdates(Path != "" ? Path : ConfigurationFile, [Row], "the script chords switch", 0, 0,
+				_ScriptShortcutChordsOnPublish.Bind(On ? true : false))
 				return false
 		NotifyFeature(t("notify.script_control"), On ? true : false)
-		return HasMethod(ReloadFn, "Call") ? ReloadFn.Call() : ReloadPreservingSuspend()
+		return ScriptShortcutsMenuFollow(RebuildFn)
+}
+
+; The memory swap of the switch, run under the write's lease.
+_ScriptShortcutChordsOnPublish(On) {
+		global ScriptShortcutChordsOn
+		ScriptShortcutChordsOn := On
+		return true
 }
 
 ; The rows that put « Raccourcis de gestion du script » back to its preset
@@ -2629,14 +2681,93 @@ ScriptShortcutScopeRows(Mode) {
 		return Rows
 }
 
-; Restores or clears the script chords the way every scope row does: a backup,
-; one conditional write, then the reload that reads it (no question asked).
+; Restores or clears the script chords live. Like every scope row it backs the
+; file up first and asks no question; then the rows are written in one targeted
+; commit and published in memory under its lease, and the chords read them at
+; press time. The terminal scope transaction (journal, settlement, reload) cost
+; about ten seconds for a change confined to config.toml, which an atomic
+; single-file commit already covers (menu-live-apply-2026-12-03).
 ; @param Mode {String} "recommended" or "clear".
-; @param Options {Map} Scope ports (path, reload...) for tests.
-; @return {Map} The scope receipt.
+; @param Options {Map} Ports for tests: "path", "stamp", "backup", "notify",
+;   "rebuild".
+; @return {Boolean} False when nothing was committed.
 ScriptShortcutsApplyScope(Mode, Options := unset) {
-		return ConfigScopeCommitOperations("shortcuts", Mode, ScriptShortcutScopeRows.Bind(Mode),
-				IsSet(Options) ? Options : Map())
+		global ConfigurationFile
+		Owned := IsSet(Options) ? Options : Map()
+		Path := Owned.Get("path", ConfigurationFile)
+		Stamp := Owned.Get("stamp", FormatTime(A_Now, "yyyyMMdd-HHmmss") . "-" . A_TickCount)
+		Backup := Owned.Get("backup", FSWriteCreateDurable)
+		Started := PhaseStats_Now()
+		Committed := ConfigCommitBuilt(Path, "the script chords scope '" . Mode . "'",
+				_ScriptShortcutScopePlan.Bind(Mode, Path, Stamp, Backup), 0, Owned.Get("notify", 0))
+		if (Committed != true)
+				return false
+		LoggerInfo("Shortcuts", "Script chords scope '{1}' live in {2} ms, without a reload.", Mode,
+				Format("{:.1f}", PhaseStats_Stop("shortcuts.script_scope_live", Started)))
+		return ScriptShortcutsMenuFollow(Owned.Get("rebuild", 0))
+}
+
+; The built plan of a script scope, under the path lease: the exclusive backup
+; of the admitted source, the rows, and the memory swap of their candidate.
+_ScriptShortcutScopePlan(Mode, Path, Stamp, BackupFn) {
+		Source := FileExist(Path) ? FSReadUtf8Exact(Path) : ""
+		if !(Source is String)
+				throw Error("The script chords scope could not read its source.")
+		BackupPath := ConfigUnusedKeysBackupPath(Path, Stamp)
+		BackedUp := BackupFn.Call(BackupPath, Source)
+		if !(BackedUp is Integer) || BackedUp != 1 || !FSUtf8ExactMatches(BackupPath, Source)
+				throw Error("The exclusive script chords scope backup could not be created and verified.")
+		; Memory follows exactly the rows written: an obsolete entry the source
+		; keeps drops its row from both.
+		Updates := ConfigScopePreserveObsoleteSource(Source, ScriptShortcutScopeRows(Mode))
+		return {
+				updates: Updates,
+				publish: _ScriptShortcutScopeSwap.Bind(ScriptShortcutScopeCandidate(Updates)),
+		}
+}
+
+; Builds, from the rows a script scope writes, the state they leave in memory:
+; a slot row sets that slot, the switch row the switch, a deleted entry its
+; manifest default, and a deleted script binding parameter leaves the live
+; parameters.
+; @param Rows {Array} The rows of ScriptShortcutScopeRows.
+; @return {Map} "assignments", "on" and "parameters".
+ScriptShortcutScopeCandidate(Rows) {
+		global ScriptShortcutAssignments, ScriptShortcutChordsOn, GestureActionParameters
+		if !(Rows is Array)
+				throw TypeError("The script scope has no rows to apply.")
+		Assignments := ScriptShortcutAssignments.Clone()
+		ChordsOn := ScriptShortcutChordsOn ? true : false
+		Parameters := GestureActionParameters.Clone()
+		for Row in Rows {
+				Deleted := Row.HasOwnProp("Delete") && Row.Delete
+				if (Row.Section == "action_parameters") {
+						if !Deleted
+								throw ValueError("A script scope row may only remove a parameter.", -1, Row.Key)
+						if Parameters.Has(Row.Key)
+								Parameters.Delete(Row.Key)
+						continue
+				}
+				if (Row.Section != ConfigKey.SHORTCUTS_SCRIPT_CONTROL)
+						throw ValueError("A script scope row left its section.", -1, Row.Section)
+				Value := Deleted ? ManifestDefaultFor(Row.Section . "." . Row.Key) : Row.Value
+				if (Row.Key == "chords_enabled")
+						ChordsOn := Value ? true : false
+				else if Assignments.Has(Row.Key)
+						Assignments[Row.Key] := Value
+				else
+						throw ValueError("Unknown script shortcut slot.", -1, Row.Key)
+		}
+		return Map("assignments", Assignments, "on", ChordsOn, "parameters", Parameters)
+}
+
+; The memory swap of a committed script scope, run under the write's lease.
+_ScriptShortcutScopeSwap(Candidate) {
+		global ScriptShortcutAssignments, ScriptShortcutChordsOn, GestureActionParameters
+		ScriptShortcutAssignments := Candidate["assignments"]
+		ScriptShortcutChordsOn := Candidate["on"]
+		GestureActionParameters := Candidate["parameters"]
+		return true
 }
 
 ; The four slot rows of « Raccourcis de gestion du script », each opening the
@@ -2905,17 +3036,22 @@ KeyboardShortcutsBindAll() {
 		for Slot, Action in KeyboardShortcutAssignments {
 				if Slot == StarSlot()["id"]
 						continue
-				if StarSlotRecordOrdinaryPhysical(Slot, Action)
+				if StarSlotRecordOrdinaryPhysical(Slot, Action) {
+						_KeyboardShortcutRecordBinding(Slot, "broker")
 						continue
+				}
 				if Action == "none"
 						continue
 				; A physical slot is the delivery owner's (modules/shortcuts/physical_delivery.ahk).
-				if PhysicalSlots.IsNamespace(Slot)
+				if PhysicalSlots.IsNamespace(Slot) {
+						_KeyboardShortcutRecordBinding(Slot, "physical")
 						continue
+				}
 				IsWinSlot := SubStr(Slot, 1, 5) == "meta_"
 				Scan := IsWinSlot ? KeyboardSlotWinScan(Slot) : KeyboardSlotLayoutScan(Slot)
 				if Scan != "" && IsWinSlot && KeyboardSlotPhysicalScan("meta_" . Scan) != "" {
 						StarSlotRecordOrdinaryScan(Scan, Slot, Action)
+						_KeyboardShortcutRecordBinding(Slot, "broker")
 						Bound++
 						continue
 				}
@@ -2931,6 +3067,7 @@ KeyboardShortcutsBindAll() {
 				Variant := _KeyboardSlotLayoutVariant(Slot, Scan, Chord)
 				if Variant != "" {
 						_KeyboardShortcutLayoutChords()[Variant] := Slot
+						_KeyboardShortcutRecordBinding(Slot, "layout")
 						LoggerDebug("KeyboardShortcuts", "Hotkey '{1}' → '{2}' shares the layout's {3}.", Slot, Action, Variant)
 						Bound++
 						continue
@@ -2943,11 +3080,104 @@ KeyboardShortcutsBindAll() {
 				LoggerDebug("KeyboardShortcuts", "Hotkey '{1}' → '{2}' registered.", Slot, Action)
 				StarSlotRecordOrdinaryHandle(Slot, Handle)
 				KeyboardShortcutRecordHandle(Slot, Action, Handle)
+				_KeyboardShortcutRecordBinding(Slot, "handle", Handle)
 				Bound++
 		}
 		LoggerSuccess("KeyboardShortcuts", "Configurable hotkeys registered ({1} active).", Bound)
 		Bound += PhysicalShortcutDelivery.BindAll()
 		return Bound
+}
+
+; How each slot is bound, by slot: "handle" (its own registrar hotkey, with
+; "handle"), "layout" (a layout variant), "broker" (the physical Win broker) or
+; "physical" (the physical delivery owner). A function, not a global: the boot
+; binds the slots before this file's include.
+; @returns {Map}
+_KeyboardShortcutBindings() {
+		static Bindings := Map()
+		return Bindings
+}
+
+_KeyboardShortcutRecordBinding(Slot, Kind, Handle := "") {
+		_KeyboardShortcutBindings()[Slot] := Map("kind", Kind, "handle", Handle)
+}
+
+/**
+ * Applies a slot's new action to the running hotkeys, as the boot would bind it.
+ * Every press asks the slot's action (RunKeyboardShortcutAction, the layout
+ * variant, the broker's winner), so a slot already bound only needs its own
+ * hotkey turned off on "none", back on for an action, or held off for an AI
+ * action while the AI is off; an unbound slot taking its first action is bound
+ * now. The Win broker and the physical delivery owner build their claims once
+ * at start: a slot they would have to take in is reported for a reload.
+ * @param {String} Slot The keyboard slot.
+ * @param {String} Action Its new action, already published.
+ * @param {Func} SetEnabledFn Test seam; HotkeyRegistrarSetEnabled by default.
+ * @param {Func} BindFn Test seam; HotkeyRegistrarBind by default.
+ * @returns {Boolean} True when the action is live, false when it needs a reload.
+ */
+KeyboardShortcutApplyLive(Slot, Action, SetEnabledFn := 0, BindFn := 0) {
+		SetEnabled := HasMethod(SetEnabledFn, "Call") ? SetEnabledFn : HotkeyRegistrarSetEnabled
+		if Slot == StarSlot()["id"]
+				return true
+		Binding := _KeyboardShortcutBindings().Get(Slot, 0)
+		if (Binding is Map) {
+				Kind := Binding["kind"]
+				if (Kind == "layout" || Kind == "broker")
+						return true
+				if (Kind != "handle")
+						return false
+				Handle := Binding["handle"]
+				if AiActionIsAi(Action)
+						_KeyboardShortcutAiHandles()[Slot] := Handle
+				; The broker keeps the hotkey of a slot it took disabled.
+				if StarSlotOwnsOrdinarySlot(Slot)
+						return true
+				Wanted := Action != "none" && !AiActionBlocked(Action)
+				if (SetEnabled.Call(Handle, Wanted) == true)
+						return true
+				LoggerError("KeyboardShortcuts", "Slot '{1}' could not be turned {2} live.", Slot, Wanted ? "on" : "off")
+				return false
+		}
+		if (Action == "none")
+				return true
+		return _KeyboardShortcutBindLive(Slot, Action, SetEnabled, BindFn)
+}
+
+; Binds a slot that held no action at start, by the boot's own rules.
+_KeyboardShortcutBindLive(Slot, Action, SetEnabled, BindFn) {
+		; The Win broker and the physical owner were acquired once, with their
+		; collision handoffs: a new Win or physical slot joins them at the reload.
+		if (SubStr(Slot, 1, 5) == "meta_" || PhysicalSlots.IsNamespace(Slot))
+				return false
+		; The boot binds nothing while the category is off; switching it on reloads.
+		if !IsCategoryGated("Shortcuts")
+				return true
+		Scan := KeyboardSlotLayoutScan(Slot)
+		Chord := _KeyboardSlotBoundChord(Slot, Scan)
+		if (Chord == "") {
+				LoggerWarn("KeyboardShortcuts", "Slot '{1}' skipped — chord not resolvable.", Slot)
+				return true
+		}
+		Variant := _KeyboardSlotLayoutVariant(Slot, Scan, Chord)
+		if (Variant != "") {
+				_KeyboardShortcutLayoutChords()[Variant] := Slot
+				_KeyboardShortcutRecordBinding(Slot, "layout")
+				return true
+		}
+		Bind := HasMethod(BindFn, "Call") ? BindFn : HotkeyRegistrarBind
+		Handle := Bind.Call(Chord, ((_s) => (*) => RunKeyboardShortcutAction(_s))(Slot))
+		if (Handle == "") {
+				LoggerWarn("KeyboardShortcuts", "Failed to register hotkey '{1}' ({2}).", Slot, Chord)
+				return true
+		}
+		KeyboardShortcutRecordHandle(Slot, Action, Handle)
+		_KeyboardShortcutRecordBinding(Slot, "handle", Handle)
+		if AiActionBlocked(Action) && (SetEnabled.Call(Handle, false) != true) {
+				LoggerError("KeyboardShortcuts", "Slot '{1}' could not be held back while the AI is off.", Slot)
+				return false
+		}
+		return true
 }
 
 ; The slots set on a Ctrl or Alt variant the layout owns, by native spec. A function,
@@ -3046,13 +3276,25 @@ KeyboardShortcutsFollowAiSwitch(SetEnabledFn := 0) {
 		return Settled
 }
 
-SetKeyboardShortcutAction(SlotId, ActionName) {
+; Assigns an action to a keyboard slot and applies it to the running hotkeys
+; (KeyboardShortcutApplyLive); only a slot the Win broker or the physical
+; delivery owner would have to take in still reloads.
+; @param SlotId {String} The keyboard slot.
+; @param ActionName {String} A catalogue action id, or "none".
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
+; @returns {Boolean} False when nothing was committed.
+SetKeyboardShortcutAction(SlotId, ActionName, RebuildFn := 0) {
 		global KeyboardShortcutAssignments
 		if !GestureAssignConfiguredAction(&KeyboardShortcutAssignments,
 				"keyboard", ConfigKey.SHORTCUTS_KEYBOARD, SlotId, ActionName)
 				return false
 		StarSlotConfigurationChanged()
-		return ReloadPreservingSuspend()
+		if !KeyboardShortcutApplyLive(SlotId, ActionName) {
+				LoggerInfo("KeyboardShortcuts", "Slot '{1}' joins the Win broker or the physical owner: reloading.", SlotId)
+				return ReloadPreservingSuspend()
+		}
+		LoggerInfo("KeyboardShortcuts", "Slot '{1}' runs '{2}' from now on, without a reload.", SlotId, ActionName)
+		return MenuFollowLiveChange("KeyboardShortcuts", RebuildFn)
 }
 
 _MakeKeyboardShortcutHandler(SlotId, ActionName) {

@@ -377,6 +377,18 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			{ fn = "set_preview_category_glyphs",     val = state.preview_category_glyphs },
 			{ fn = "set_preview_announcements",       val = state.preview_announcements },
 			{ fn = "set_trigger_char",                val = state.trigger_char },
+			{ fn = "set_language_settings",           val = {
+				typed_languages = state.typed_languages,
+				typed_languages_apps = state.typed_languages_apps,
+				disabled_entries = state.disabled_entries,
+				disabled_apps = state.hotstrings_disabled_apps,
+			} },
+			{ fn = "set_dictionary_settings",         val = {
+				autocorrect = state.dictionary_autocorrect,
+				completion = state.dictionary_completion,
+				languages = state.dictionary_languages,
+				disabled_apps = state.dictionary_disabled_apps,
+			} },
 		}) do
 			if type(keymap[item.fn]) == "function" then
 				try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)

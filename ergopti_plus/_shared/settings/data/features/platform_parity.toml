@@ -215,6 +215,10 @@ technical = "Apple Shortcuts run through the macOS shortcuts command; Windows an
 kind = "os_api"
 technical = "Windows and the Linux notification daemons let no application dismiss another application's notifications; the equivalent action opens the notification centre."
 
+[reasons."platform_reason.ai_benchmark_runs_on_macos"]
+kind = "not_yet"
+technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (tools/bench/ai-keystroke measures it from a checkout)."
+
 [reasons."platform_reason.input_probe_is_autohotkey_specific"]
 kind = "os_concept"
 technical = "These checks measure AutoHotkey's synthetic key sending and its low-level keyboard hook, which only the Windows driver runs."
@@ -383,6 +387,14 @@ token = "function M.is_section_enabled(group_name, section_name)"
 file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
+[section_owners.macos."hotstrings.english_autocorrection"]
+file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+token = "function M.is_section_enabled(group_name, section_name)"
+
+[section_owners.macos."hotstrings.english_magickey"]
+file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
+token = "function M.is_section_enabled(group_name, section_name)"
+
 [section_owners.macos."hotstrings.personal"]
 file = "static/ergopti_plus/macos/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
@@ -415,9 +427,47 @@ token = "function M.is_section_enabled(category, section)"
 file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
+[section_owners.linux."hotstrings.english_autocorrection"]
+file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+token = "function M.is_section_enabled(category, section)"
+
+[section_owners.linux."hotstrings.english_magickey"]
+file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+token = "function M.is_section_enabled(category, section)"
+
 [section_owners.linux."hotstrings.personal"]
 file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
+
+[section_owners.linux."hotstrings.autocorrection"]
+file = "static/ergopti_plus/linux/hotstrings/engine/catalogue/config.lua"
+token = "function M.is_section_enabled(category, section)"
+
+# The Windows driver registers each catalogue section in its file's [_meta]
+# order (2026-12-04), so no file spells the sections one by one either.
+[section_owners.windows."hotstrings.autocorrection"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+token = "HotstringsSectionFeature(Category, Section) {"
+
+[section_owners.windows."hotstrings.french_autocorrection"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+token = "HotstringsSectionFeature(Category, Section) {"
+
+[section_owners.windows."hotstrings.english_autocorrection"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+token = "HotstringsSectionFeature(Category, Section) {"
+
+[section_owners.windows."hotstrings.magic_key"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+token = "_RegisterTextExpansionSections() {"
+
+[section_owners.windows."hotstrings.french_magickey"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+token = "_RegisterTextExpansionSections() {"
+
+[section_owners.windows."hotstrings.english_magickey"]
+file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/helpers.ahk"
+token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.personal"]
 file = "static/ergopti_plus/windows/hotstrings/engine/catalogue/personal.ahk"

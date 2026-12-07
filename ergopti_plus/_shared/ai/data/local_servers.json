@@ -13,6 +13,7 @@
 		"docker_model_runner",
 		"exo",
 		"vllm",
+		"mtplx",
 		"tabbyapi"
 	],
 	"thinking_dialect": {
@@ -201,6 +202,22 @@
 				"command_lines": ["vllm serve", "vllm.entrypoints.openai.api_server"],
 				"port_flags": ["--port"],
 				"_source": "The vllm console script (vllm serve <model>) and python -m vllm.entrypoints.openai.api_server, both with --port (cli_args.py); a Python console script runs as python, so its command line is matched. Its optional --config file is YAML at no default path."
+			}
+		},
+		"mtplx": {
+			"label": "MTPLX",
+			"base_url": "http://127.0.0.1:8000/v1",
+			"_source": "pypi.org/project/mtplx 2.13.3: mtplx/cli.py (serve --host default 127.0.0.1, --port default 8000; a key from --api-key, --api-key-file or ~/.mtplx/api-key unless --no-auth) and mtplx/server/openai.py (GET /v1/models, POST /v1/chat/completions). On macOS Apple silicon Ergopti also runs its own MTPLX on a port of _shared/ai/data/mtplx_runtime.json, found here by its command line like a server the user started.",
+			"auth": "optional",
+			"fingerprint": {
+				"model_field": "owned_by",
+				"equals": "mtplx",
+				"_source": "pypi.org/project/mtplx 2.13.3 mtplx/server/openai.py (the /v1/models entries carry owned_by 'mtplx')."
+			},
+			"discovery": {
+				"command_lines": ["mtplx.server.openai", "mtplx serve"],
+				"port_flags": ["--port"],
+				"_source": "mtplx serve execs (or, with MTPLX_APP_PARENT_PID, supervises) python -P -m mtplx.server.openai --host <host> --port <port> (mtplx/commands/public.py cmd_serve_public), so both command lines carry --port. Its ~/.mtplx/config.toml is TOML, which this reader does not parse."
 			}
 		},
 		"tabbyapi": {

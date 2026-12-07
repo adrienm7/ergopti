@@ -98,12 +98,12 @@ global HSE_RebuildInProgress := false
 ; HSE_WORD_TERMINATORS have any effect here.
 global HSE_CONSUMED_DELIMITERS := ""
 
-; Default collision priority by hotstring SOURCE (see Spec.Priority). Higher wins
-; an equal-length tie. The cascade is individual > section > file > these source
-; defaults, so a user can always override. Bundled "common" hotstrings sit
-; lowest, third-party "package" (extension TOML) in the middle, and the user's
-; own "personal" hotstrings highest — so personal beats a package beats a common
-; trigger of the same length without any manual tuning.
+; Default collision priority by hotstring SOURCE (see Spec.Priority). Higher wins,
+; even against a longer trigger (_HSE_Beats). The cascade is individual > section >
+; file > these source defaults, so a user can always override. Bundled "common"
+; hotstrings sit lowest, third-party "package" (extension TOML) in the middle, and
+; the user's own "personal" hotstrings highest — so personal beats a package beats
+; a common trigger without any manual tuning.
 ; SINGLE SOURCE OF TRUTH: _shared/hotstrings/data/catalogue/priority.json. These literals are
 ; held identical to it (and to the macOS PRIORITY_* in registry.lua) by the gate
 ; tools/test/test-priority-parity.cjs — change the JSON and all three together.
@@ -520,7 +520,7 @@ HSE_Register(Flags, Trigger, Callback, Meta := unset) {
 				StarBaseTail:  (StarBase != "") ? SubStr(StarBase, -1) : "",
 				Group:         Group,
 				GroupOrder:    GroupOrder,
-				; Collision precedence among EQUAL-LENGTH triggers. Higher wins. Defaults
+				; Collision precedence, before trigger length. Higher wins. Defaults
 				; to the common-source value; the loader overrides it via Meta with the
 				; resolved cascade (individual > section > file > source default). When no
 				; registration sets distinct priorities every Spec shares this value, so
@@ -812,6 +812,8 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 		HSE_SeqRelease(Job.Reservation)
 		LoggerSuccess("Hotstrings", "{1}: {2} row(s) registered in {3} slice(s), {4} ms of work over {5} ms.",
 			Job.Name, Job.RowCount, Job.Slices, Round(Job.BusyMs), Job.Started ? TickElapsed(Job.Started) : 0)
+		; The registry is complete: one line names its collisions (matcher/collisions.ahk).
+		TimerArmOneShotMs(HSE_LogCollisions, 1)
 		return true
 }
 
@@ -828,7 +830,8 @@ _HSE_DeferredRowsDone(Job) {
 }
 
 ; Return all active mappings whose trigger ends with TailChar, sorted
-; longest-trigger-first (then GroupOrder ascending, then Seq ascending).
+; highest-priority first, then longest-trigger-first (then GroupOrder
+; ascending, then Seq ascending): the _HSE_Beats order.
 ; Mirrors Registry.spec.js mappingsForTail(tailChar).
 ;
 ; CONTRACT ACCESSOR — NOT ON THE MATCH PATH. It has zero production callers; it
@@ -855,9 +858,8 @@ HSE_MappingsForTail(TailChar) {
 						Out.Push(Spec)
 				}
 		}
-		; Sort: longest trigger first, then Priority desc, then GroupOrder asc, then
-		; Seq asc. Priority slots in right after length so it mirrors the
-		; HSE_FindMatchAtEnd tie-break exactly.
+		; Sort: Priority desc, then longest trigger first, then GroupOrder asc, then
+		; Seq asc, which mirrors the HSE_FindMatchAtEnd order (_HSE_Beats) exactly.
 		Len := Out.Length
 		loop (Len - 1) {
 				i := A_Index
@@ -870,14 +872,14 @@ HSE_MappingsForTail(TailChar) {
 						APrio := A.HasOwnProp("Priority") ? A.Priority : HSE_PRIORITY_COMMON
 						BPrio := B.HasOwnProp("Priority") ? B.Priority : HSE_PRIORITY_COMMON
 						Swap := false
-						if (A.Length < B.Length) {
+						if (APrio < BPrio) {
 								Swap := true
-						} else if (A.Length == B.Length) {
-								if (APrio < BPrio) {
+						} else if (APrio == BPrio) {
+								if (A.Length < B.Length) {
 										Swap := true
-								} else if (APrio == BPrio and A.GroupOrder > B.GroupOrder) {
+								} else if (A.Length == B.Length and A.GroupOrder > B.GroupOrder) {
 										Swap := true
-								} else if (APrio == BPrio and A.GroupOrder == B.GroupOrder and A.Seq > B.Seq) {
+								} else if (A.Length == B.Length and A.GroupOrder == B.GroupOrder and A.Seq > B.Seq) {
 										Swap := true
 								}
 						}
@@ -1820,6 +1822,10 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 		return IsObject(Decision) ? Decision.Spec : ""
 }
 
+; match.ahk filters candidates by the typed languages and dispatch.ahk notes the
+; entry each fire produced, so the matcher owns that dependency instead of
+; relying on the catalogue loader having been included first.
+#Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk

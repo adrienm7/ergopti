@@ -26,7 +26,7 @@ calls:core core/lifecycle/engine/boot.ahk 1
 calls:core core/lifecycle/engine/bundle.ahk 2
 calls:core core/lifecycle/engine/dev_source.ahk 2
 calls:core core/lifecycle/engine/master_gates.ahk 1
-calls:core core/lifecycle/engine/shutdown/uninstall.ahk 4
+calls:core core/lifecycle/engine/shutdown/uninstall.ahk 2
 calls:core core/logger/engine/boot_profiler.ahk 3
 calls:core core/logger/engine/logger.ahk 9
 calls:core core/logger/engine/wall_clock.ahk 1

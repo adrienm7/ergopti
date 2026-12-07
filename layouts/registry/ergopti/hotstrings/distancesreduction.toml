@@ -113,6 +113,7 @@ space_around_symbols ={ fr = "Ajouter un espace avant et après les symboles obt
 "êd" = { output = "★", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 "êÈ" = { output = "Í", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 "êè" = { output = "í", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
+"ÊÉ" = { output = "Œ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 "êÉ" = { output = "Œ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 "êé" = { output = "œ", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 "êÊ" = { output = "Á", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
@@ -183,13 +184,13 @@ space_around_symbols ={ fr = "Ajouter un espace avant et après les symboles obt
 # ==================
 
 [[qu]]
-"q'" = { output = "qu’", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"qa" = { output = "qua", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"q'" = { output = "qu’", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["fr"] }
+"qa" = { output = "qua", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "en", "es", "fr", "it"] }
 "qà" = { output = "quà", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"qe" = { output = "que", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qe" = { output = "que", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "qè" = { output = "què", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "qé" = { output = "qué", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "qê" = { output = "quê", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"qi" = { output = "qui", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"qo" = { output = "quo", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"q’" = { output = "qu’", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qi" = { output = "qui", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "fr", "it"] }
+"qo" = { output = "quo", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+"q’" = { output = "qu’", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["fr"] }

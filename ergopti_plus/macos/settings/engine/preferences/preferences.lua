@@ -110,7 +110,19 @@ local KEY_MAP = {
 	expansion_delay                      = { sec = "hotstrings"                                        },
 	idle_reset_seconds                   = { sec = "hotstrings"                                        },
 	cascade_max_arrows                   = { sec = "hotstrings"                                        },
+	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »
+	-- (hotstrings/engine/expander/language_filter.lua).
+	typed_languages                      = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES           },
+	typed_languages_apps                 = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES_APPS      },
+	disabled_entries                     = { sec = "hotstrings", key = LEAF.DISABLED_ENTRIES          },
+	-- « Applications sans hotstrings » (language_filter.lua).
+	hotstrings_disabled_apps             = { sec = "hotstrings", key = LEAF.DISABLED_APPS             },
 	click_resets_word                    = { sec = "hotstrings"                                        },
+	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
+	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
+	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
+	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
+	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
 	arrow_resets_word                    = { sec = "hotstrings"                                        },
@@ -213,6 +225,11 @@ local KEY_MAP = {
 	-- and the bundle identifiers with their own.
 	layout_game_keys                     = { sec = "layout", key = LEAF.GAME_KEYS, enum = true   },
 	layout_game_keys_apps                = { sec = "layout", key = LEAF.GAME_KEYS_APPS           },
+	-- Game mode and chat mode (layouts/engine/emulation/game_chat.lua): the chat
+	-- keys of a game without its own, each game's own and the resync key.
+	layout_game_chat_default_keys        = { sec = "layout", key = LEAF.GAME_CHAT_DEFAULT_KEYS   },
+	layout_game_chat_keys                = { sec = "layout", key = LEAF.GAME_CHAT_KEYS           },
+	layout_game_chat_resync_key          = { sec = "layout", key = LEAF.GAME_CHAT_RESYNC_KEY     },
 	layout_pause_switch_enabled          = { sec = "layout", key = ConfigKeys.LEAF.PAUSE_SWITCH_ENABLED    },
 	layout_on_pause                      = { sec = "layout", key = ConfigKeys.LEAF.ON_PAUSE                },
 	layout_on_resume                     = { sec = "layout", key = ConfigKeys.LEAF.ON_RESUME               },
@@ -258,7 +275,6 @@ local NESTED_KEY_MAP = {
 	section_states           = { sec = "hotstrings", key = "modules"                   },
 	terminator_states        = { sec = "hotstrings", key = "terminator_states"          },
 	terminator_consume       = { sec = "hotstrings", key = "terminator_consume"         },
-	sections_order_overrides = { sec = "hotstrings", key = ConfigKeys.LEAF.ORDER_OVERRIDES            },
 	custom_terminators       = { sec = "hotstrings", key = "terminators"                },
 	custom_delimiters        = { sec = "hotstrings", key = "delimiters"                 },
 	-- Metrics nested tables
@@ -502,54 +518,6 @@ local function partition_section_choices(prefix, modules, mark)
 	return kept
 end
 
---- Distinguishes the settings namespace from arrays using actual source evidence.
---- @param value any Section-order namespace.
---- @param shapes table|nil Canonical document receipt.
---- @return boolean
-local function section_orders_are_map(value, shapes)
-	if type(value) ~= "table" then return false end
-	local origin = require("core.text.engine.toml_codec.leaf_rows").source_origin(value)
-	if origin then return not origin.array end
-	if shapes then return shapes.arrays[value] ~= true end
-	return #value == 0
-end
-
---- Checks intrinsic section-order shape without judging unpublished group ids.
---- @param value any Persisted per-category section order.
---- @param shapes table|nil Canonical receipt of the original document.
---- @return boolean fits
---- @return string|nil detail
-local function section_order_fits(value, shapes)
-	if type(value) ~= "table" then return false, "section order is not a list" end
-	local origin = require("core.text.engine.toml_codec.leaf_rows").source_origin(value)
-	if (origin and not origin.array) or (shapes and shapes.arrays[value] ~= true) then
-		return false, "section order is not an array"
-	end
-	local count = 0
-	for index, entry in pairs(value) do
-		if type(index) ~= "number" or index < 1 or index ~= math.floor(index) then
-			return false, "section order is not a dense list"
-		end
-		if type(entry) ~= "string" then return false, "section order entries are not text" end
-		count = count + 1
-	end
-	for index = 1, count do
-		if value[index] == nil then return false, "section order is not a dense list" end
-	end
-	return true
-end
-
---- Owner check of one [hotstrings.order_overrides] entry's category.
---- @param id string Category id.
---- @param value any Persisted section order.
---- @param shapes table|nil Canonical document receipt.
---- @return boolean known
---- @return string|nil detail
-local function section_order_choice(id, value, shapes)
-	if ChoiceCatalogue.retired(id) then return false, "no loaded hotstring category has this id" end
-	return section_order_fits(value, shapes)
-end
-
 --- Set of known top-level section names for fast lookup.
 local _known_sections = {}
 for _, s in ipairs(SECTIONS) do _known_sections[s] = true end
@@ -754,7 +722,9 @@ end
 
 --- Lua type a stored value has for the manifest entry types whose name is not
 --- a Lua type: a feature row and an array both persist as TOML tables.
-local VALUE_LUA_TYPE = { array = "table", feature = "table" }
+-- A map (layout.game_keys_apps, hotstrings.typed_languages_apps) is a table too:
+-- without it every stored map was refused as « a map is expected here ».
+local VALUE_LUA_TYPE = { array = "table", feature = "table", map = "table" }
 
 --- Whether a persisted scalar has the type and value its manifest entry
 --- declares. load() and current_view() both admit values through this one
@@ -1092,14 +1062,6 @@ local function flatten_from_disk(grouped, mark, shapes)
 								category_choice, mark)
 						elseif nested_fk == "section_states" then
 							flat[nested_fk] = partition_section_choices({ sec_name, disk_key }, owned, mark)
-						elseif nested_fk == "sections_order_overrides" then
-							if not section_orders_are_map(disk_val, shapes) then
-								ConfigOutdated.report({ sec_name, disk_key }, "section orders are not a table of settings")
-								flat[nested_fk] = {}
-							else
-								flat[nested_fk] = ConfigOutdated.partition({ sec_name, disk_key }, owned,
-									function(id, value) return section_order_choice(id, value, shapes) end, mark)
-							end
 						elseif nested_fk == "delays" then
 							-- A retired delay was ignored by set_delay and saved back
 							-- at every save, never offered.
@@ -1221,7 +1183,6 @@ end
 function M.build_initial_state(hotfiles, menu_mods, core_mods)
 	local state = {
 		hotstrings               = {},
-		sections_order_overrides = {},
 		terminator_states        = {},
 		terminator_consume       = {},
 		delays                   = {},
@@ -1849,78 +1810,11 @@ function M.prepare_shortcut_updates(source, updates, containers)
 	return prepare_inline_updates(source, updates, "shortcuts")
 end
 
---- Preserves obsolete order rows while admitting only owned order mutations.
---- No catalogue is inferred from a namespace or a currently missing group.
---- @param source table Exact classified source snapshot.
---- @param updates table Proposed leaf operations.
---- @return table updates Source-preserving operations.
-local function prepare_order_updates(source, updates)
-	local KeyPath = require("core.text.engine.toml_codec.key_path")
-	local relevant = false
-	for _, row in ipairs(updates) do
-		local path = KeyPath.parse(row.section, true)
-		if path then path[#path + 1] = row.key end
-		if path and path[1] == "hotstrings" and path[2] == require("settings.engine.keys").LEAF.ORDER_OVERRIDES then relevant = true end
-	end
-	if not relevant then return updates end
-	local document, shapes = require("core.text.engine.toml_codec.leaf_rows").decode_source(source.content or "")
-	local hotstrings = type(document.hotstrings) == "table" and document.hotstrings or {}
-	local orders = hotstrings.order_overrides
-	local malformed_parent = orders ~= nil and not section_orders_are_map(orders, shapes)
-	local bad = {}
-	if not malformed_parent then
-		for id, value in pairs(orders or {}) do
-			if type(id) ~= "string" or id == "" or not section_order_fits(value, shapes) then bad[id] = true end
-		end
-	end
-	local function refuse(path)
-		error("Obsolete section order '" .. KeyPath.render(path) .. "' requires manual source cleanup before replacement", 0)
-	end
-	local prepared = {}
-	for _, row in ipairs(updates) do
-		local path = KeyPath.parse(row.section, true)
-		if path then path[#path + 1] = row.key end
-		if path and path[1] == "hotstrings" and path[2] == require("settings.engine.keys").LEAF.ORDER_OVERRIDES and #path == 2 and not row.delete then
-			assert(section_orders_are_map(row.value), "section orders candidate is not a table of settings")
-		end
-		if not path or path[1] ~= "hotstrings" or path[2] ~= require("settings.engine.keys").LEAF.ORDER_OVERRIDES then
-			prepared[#prepared + 1] = row
-		elseif #path == 2 and (row.delete or type(row.value) == "table" and next(row.value) == nil) then
-			if not malformed_parent and next(bad) == nil then
-				prepared[#prepared + 1] = row
-			elseif not malformed_parent then
-				for id in pairs(orders) do
-					if not bad[id] then prepared[#prepared + 1] = { section = ConfigKeys.KEY.HOTSTRINGS_ORDER_OVERRIDES, key = id, delete = true } end
-				end
-			end
-		elseif malformed_parent or #path == 2 and next(bad) ~= nil or bad[path[3]] then
-			if not row.delete then refuse(malformed_parent and { "hotstrings", require("settings.engine.keys").LEAF.ORDER_OVERRIDES } or path) end
-		else
-			assert(#path <= 3, "section order mutations must address a whole text list")
-			if not row.delete then
-				if #path == 2 then
-					assert(section_orders_are_map(row.value), "section orders candidate is not a table of settings")
-					for id, value in pairs(row.value) do
-						assert(type(id) == "string" and id ~= "", "section order identity is not a nonempty text key")
-						assert(section_order_fits(value), "section order candidate is not a text list")
-					end
-				else
-					assert(type(path[3]) == "string" and path[3] ~= "", "section order identity is not a nonempty text key")
-					assert(section_order_fits(row.value), "section order candidate is not a text list")
-				end
-			end
-			prepared[#prepared + 1] = row
-		end
-	end
-	return prepared
-end
-
 --- Preserves unowned hotstring neighbors while changing declared inline leaves.
 --- @param source table Exact classified source.
 --- @param updates table Owned leaf operations.
 --- @return table Prepared writer operations.
 function M.prepare_hotstring_updates(source, updates)
-	updates = prepare_order_updates(source, updates)
 	local personal = {}
 	for _, row in ipairs(updates) do
 		local path = require("core.text.engine.toml_codec.key_path").parse(row.section, true)
@@ -2286,9 +2180,9 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 	local model_operation
 	local proposed_count = 0
 	local ok, updates = pcall(function()
-		local document, shapes
+		local document
 		if expected_source.status == "ok" then
-			document, shapes = require("core.text.engine.toml_codec.leaf_rows").decode_source(expected_source.content)
+			document = require("core.text.engine.toml_codec.leaf_rows").decode_source(expected_source.content)
 		end
 		stage("decode")
 		local source_parameters = document and type(document.gestures) == "table" and document.gestures.action_parameters
@@ -2301,29 +2195,6 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 			assert(type(existing.llm_user_models) == "table" and next(existing.llm_user_models) == nil,
 				"Obsolete user model list 'llm.models.user_models' requires manual source cleanup before replacement")
 		end
-		local hotstrings = document and type(document.hotstrings) == "table" and document.hotstrings or {}
-		local orders, desired = hotstrings.order_overrides, existing.sections_order_overrides
-		local cleared_orders = {}
-		assert(desired == nil or section_orders_are_map(desired), "section orders candidate is not a table of settings")
-		if type(desired) == "table" then
-			for id, value in pairs(desired) do
-				assert(type(id) == "string" and id ~= "", "section order identity is not a nonempty text key")
-				local old
-				if type(orders) == "table" then old = orders[id] end
-				assert(orders == nil or section_orders_are_map(orders, shapes),
-					"Obsolete section orders in '" .. prefs_file .. "' require manual source cleanup")
-				assert(old == nil or section_order_fits(old, shapes),
-					"Obsolete section order '" .. require("core.text.engine.toml_codec.key_path").render({ "hotstrings", require("settings.engine.keys").LEAF.ORDER_OVERRIDES, id })
-						.. "' in '" .. prefs_file .. "' requires manual source cleanup before replacement")
-				assert(section_order_fits(value), "section order candidate is not a text list")
-				-- Sparse array encoding omits an empty list. A user who clears an
-				-- existing order must remove it, while a carried source [] keeps its
-				-- exact kind and is not silently replaced by an empty map.
-				if old ~= nil and next(old) ~= nil and next(value) == nil then
-					cleared_orders[#cleared_orders + 1] = { section = ConfigKeys.KEY.HOTSTRINGS_ORDER_OVERRIDES, key = id, delete = true }
-				end
-			end
-		end
 		if existing.llm_user_models ~= nil then
 			model_operation = RecordList.prepare(expected_source.content or "", existing.llm_user_models, prefs_file)
 		end
@@ -2331,7 +2202,6 @@ function M.save(prefs_file, state, hotfiles, core_mods, snapshot_view, on_error,
 		local leaves = {}
 		local proposed = sparse_updates(existing)
 		stage("sparse")
-		for _, row in ipairs(cleared_orders) do proposed[#proposed + 1] = row end
 		for _, row in ipairs(WrapPreferences.prepare(expected_source.content or "", existing)) do
 			proposed[#proposed + 1] = row
 		end

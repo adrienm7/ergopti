@@ -1,0 +1,35 @@
+{
+	"$comment": "First-boot personal_info.toml values on every driver. Placeholders only, never a real person's data. tools/codegen/codegen-personal-info-defaults.cjs emits _shared/hotstrings/engine/personal_info/defaults.lua and windows/_generated/personal_info_defaults.ahk from this file; the phone prefixes compare the stored number with phone_number here and register no typing completion for this example number.",
+	"info": {
+		"first_name": "Prénom",
+		"last_name": "Nom",
+		"date_of_birth": "01/01/1990",
+		"email_address": "prenom.nom@exemple.fr",
+		"work_email_address": "prenom.nom@entreprise.fr",
+		"phone_number": "0600000000",
+		"phone_number_clean": "06 00 00 00 00",
+		"street_address": "1 Rue de la Paix",
+		"city": "Paris",
+		"country": "France",
+		"postal_code": "75001",
+		"iban": "FR00 0000 0000 0000 0000 0000 000",
+		"bic": "ABCDFRPP",
+		"credit_card": "0000 0000 0000 0000",
+		"social_security_number": "0 00 00 00 000 000 00"
+	},
+	"letters": {
+		"a": "street_address",
+		"b": "bic",
+		"c": "credit_card",
+		"d": "date_of_birth",
+		"e": "email_address",
+		"f": "phone_number_clean",
+		"i": "iban",
+		"m": "email_address",
+		"n": "last_name",
+		"p": "first_name",
+		"s": "social_security_number",
+		"t": "phone_number",
+		"w": "work_email_address"
+	}
+}

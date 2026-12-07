@@ -117,33 +117,33 @@ helpers.describe("TOML source shape publication ownership", function()
 
 	for _, kind in ipairs({ "source-owned", "explicit-literal" }) do
 		helpers.it("keeps " .. kind .. " final dotted identity independent of actual Manifest sparse defaults", function()
-			local source = '[hotstrings]\n"autocorrection.names"={enabled=true,time_activation_seconds=0.5}\n[hotstrings.autocorrection]\nnames={enabled=true,time_activation_seconds=0.75}\n'
+			local source = '[hotstrings]\n"autocorrection.brands_consumer"={enabled=true,time_activation_seconds=0.5}\n[hotstrings.autocorrection]\nbrands_consumer={enabled=true,time_activation_seconds=0.75}\n'
 			with_source(source, function(path, writer, files, rows)
 				local manifest = require("menu.engine.manifest_reader")
-				helpers.assert_true(manifest.has_default("hotstrings.autocorrection.names"), "actual declared default is the aliasing prerequisite")
+				helpers.assert_true(manifest.has_default("hotstrings.autocorrection.brands_consumer"), "actual declared default is the aliasing prerequisite")
 				writer.set_sparse_defaults(path, manifest)
 				local neutral = { enabled = false, time_activation_seconds = 0.5 }
 				local prepared = kind == "source-owned" and rows.prepare(source,
-					{ { path = { "hotstrings", "autocorrection.names" }, value = neutral } })
-					or { { section = "hotstrings", key = "autocorrection.names", literal_key = true, value = neutral } }
+					{ { path = { "hotstrings", "autocorrection.brands_consumer" }, value = neutral } })
+					or { { section = "hotstrings", key = "autocorrection.brands_consumer", literal_key = true, value = neutral } }
 				helpers.assert_eq(writer.batch_write(path, prepared, files, { status = "ok", content = source }), true)
 				local document = require("core.text.engine.toml_codec").decode(read(path))
-				helpers.assert_eq(document.hotstrings["autocorrection.names"], neutral, "literal final dot must not become a semantic deletion")
-				helpers.assert_eq(document.hotstrings.autocorrection.names, { enabled = true, time_activation_seconds = 0.75 }, "independent nested source remains intact")
+				helpers.assert_eq(document.hotstrings["autocorrection.brands_consumer"], neutral, "literal final dot must not become a semantic deletion")
+				helpers.assert_eq(document.hotstrings.autocorrection.brands_consumer, { enabled = true, time_activation_seconds = 0.75 }, "independent nested source remains intact")
 			end)
 		end)
 	end
 	helpers.it("retains ordinary nested direct-row Manifest neutral deletion", function()
-		local source = '[hotstrings]\n"autocorrection.names"={enabled=true,time_activation_seconds=0.75}\n[hotstrings.autocorrection]\nnames={enabled=true,time_activation_seconds=0.75}\n'
+		local source = '[hotstrings]\n"autocorrection.brands_consumer"={enabled=true,time_activation_seconds=0.75}\n[hotstrings.autocorrection]\nbrands_consumer={enabled=true,time_activation_seconds=0.75}\n'
 		with_source(source, function(path, writer, files)
 			local manifest = require("menu.engine.manifest_reader")
-			helpers.assert_true(manifest.has_default("hotstrings.autocorrection.names"))
+			helpers.assert_true(manifest.has_default("hotstrings.autocorrection.brands_consumer"))
 			writer.set_sparse_defaults(path, manifest)
-			helpers.assert_eq(writer.batch_write(path, { { section = "hotstrings.autocorrection", key = "names",
+			helpers.assert_eq(writer.batch_write(path, { { section = "hotstrings.autocorrection", key = "brands_consumer",
 				value = { enabled = false, time_activation_seconds = 0.5 } } }, files), true)
 			local document = require("core.text.engine.toml_codec").decode(read(path))
-			helpers.assert_nil(document.hotstrings.autocorrection.names, "existing ordinary nested default is still sparse")
-			helpers.assert_eq(document.hotstrings["autocorrection.names"], { enabled = true, time_activation_seconds = 0.75 })
+			helpers.assert_nil(document.hotstrings.autocorrection.brands_consumer, "existing ordinary nested default is still sparse")
+			helpers.assert_eq(document.hotstrings["autocorrection.brands_consumer"], { enabled = true, time_activation_seconds = 0.75 })
 		end)
 	end)
 end)

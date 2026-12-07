@@ -324,25 +324,27 @@ swipe_5_down = "x1"
 # ===== 6.3 gestures.sensitivities =====
 # ======================================
 
-# Per-direction activation sensitivity (centimetres of travel before firing).
+# Per-direction step of an incremental swipe: millimetres of travel per action
+# after the first, which fires once the swipe is recognised (25 horizontal, 20
+# vertical by default).
 
 [gestures.sensitivities]
-swipe_2_left = 3.5
-swipe_2_right = 3.5
-swipe_2_up = 3.5
-swipe_2_down = 3.5
-swipe_3_left = 3.5
-swipe_3_right = 3.5
-swipe_3_up = 3.5
-swipe_3_down = 3.5
-swipe_4_left = 3.5
-swipe_4_right = 3.5
-swipe_4_up = 3.5
-swipe_4_down = 3.5
-swipe_5_left = 3.5
-swipe_5_right = 3.5
-swipe_5_up = 3.5
-swipe_5_down = 3.5
+swipe_2_left = 25
+swipe_2_right = 25
+swipe_2_up = 20
+swipe_2_down = 20
+swipe_3_left = 25
+swipe_3_right = 25
+swipe_3_up = 20
+swipe_3_down = 20
+swipe_4_left = 25
+swipe_4_right = 25
+swipe_4_up = 20
+swipe_4_down = 20
+swipe_5_left = 25
+swipe_5_right = 25
+swipe_5_up = 20
+swipe_5_down = 20
 
 
 

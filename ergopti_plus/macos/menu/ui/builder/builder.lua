@@ -559,6 +559,13 @@ local function build_hotstrings_rows(ctx, menu_mods)
 			if not holds.focus_unchecked then return {} end
 			return ManifestMenu.status_rows("hotstrings_menu", "hotstrings_focus_unchecked", "focus_unchecked") or {}
 		end,
+		-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua)
+		["hotstring_typed_languages"]     = function() return require("hotstrings.ui.menu.language_rows").typed_languages(ctx) end,
+		["hotstring_disabled_entries"]    = function() return require("hotstrings.ui.menu.language_rows").disabled_entries(ctx) end,
+		-- « Applications sans hotstrings » (hotstrings.disabled_apps)
+		["hotstring_disabled_apps"]       = function() return require("hotstrings.ui.menu.language_rows").disabled_apps(ctx) end,
+		-- « Langues du dictionnaire » and « Désactiver dans … » (_shared/dictionary/engine/menu_rows.lua)
+		["hotstring_dictionary_languages"] = function() return require("dictionary.menu_rows").languages(ctx) end,
 		["hotstring_categories_standard"] = function() return std_groups end,
 		["hotstring_languages"]           = function() return language_rows end,
 		-- Provider data straight from menu_hotstrings_custom since 2026-08-07:
@@ -575,6 +582,8 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	}
 
 	local group_builders = {
+		-- « Dictionnaire »: its two switches and its list row (dictionary/menu_rows.lua)
+		["hotstrings_dictionary"] = function() return require("dictionary.menu_rows").group(ctx, ManifestMenu) end,
 		["hotstrings_params"] = function(c)
 			local built = type(menu_mods.hotstrings.build_management) == "function"
 				and Logger.build(LOG, "hotstrings.build_management", menu_mods.hotstrings.build_management, c)
@@ -900,6 +909,7 @@ function M.generate(ctx, menu_mods, actions)
 				[COMMAND.FIELD_CHECK_LOGIN_ITEMS] = function() require("diagnostics.ui.field_check").run(COMMAND.FIELD_CHECK_LOGIN_ITEMS) end,
 				[COMMAND.FIELD_CHECK_KEY_ACCOUNTING] = function() require("diagnostics.ui.field_check").run(COMMAND.FIELD_CHECK_KEY_ACCOUNTING) end,
 				[COMMAND.COMPOSER_CHECK] = function() require("diagnostics.ui.field_check").run(COMMAND.COMPOSER_CHECK) end,
+				[COMMAND.AI_RUNTIME_BENCHMARK] = function() require("ai.ui.benchmark").run() end,
 				[require("settings.engine.keys").COMMAND.REPORT_BUG]      = function() require("diagnostics.ui.healthcheck.report").report_bug({ state = ctx.state }) end,
 				[require("settings.engine.keys").COMMAND.SUGGEST_FEATURE] = function() require("diagnostics.ui.healthcheck.report").suggest_feature() end,
 				[require("settings.engine.keys").LEAF.SHOW_ERROR_DIALOG] = actions.toggle_error_dialog,
@@ -1031,7 +1041,7 @@ function M.generate(ctx, menu_mods, actions)
 	end
 
 	-- After the root compositions above, which admit string titles only.
-	ShortcutHint.decorate(rendered, ctx.script_control)
+	ShortcutHint.decorate(rendered, ctx.script_control, ctx.updateMenu)
 
 	-- Last: every title, a hint row's styled one included, takes the face.
 	if reading_font ~= nil then

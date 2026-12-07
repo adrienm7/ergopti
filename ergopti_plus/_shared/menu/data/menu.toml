@@ -219,6 +219,8 @@ dynamic_hotstrings = "DynamicHotstrings"
 french_distancesreduction = "FrenchDistancesReduction"
 french_autocorrection = "FrenchAutocorrection"
 french_magickey = "FrenchMagicKey"
+english_autocorrection = "EnglishAutocorrection"
+english_magickey = "EnglishMagicKey"
 
 # The order is the approved one and every driver builds it from here: the
 # keyboard and trackpad features, then what is about typing (layout,
@@ -1202,19 +1204,13 @@ reason_key = "platform_reason.debug_surface_is_each_drivers_own"
 type = "---"
 id = "---"
 
-# The user-facing rows come first, the same on every driver (maintainer,
-# 2026-11-03): the diagnostics window, then reporting a bug or suggesting a
-# feature from it, then the logs. Every check and probe lives in the one Tests
-# submenu at the bottom, never among these rows. The diagnostics header titles
-# these rows, the logs header the next group.
+# The same groups on every driver, each under its title (maintainer,
+# 2026-12-03): « Retours » (reporting a bug, suggesting a feature), then the
+# logs, then « Diagnostic » last, which holds the diagnostics window, the field
+# report and the one Tests submenu where every check and probe lives.
 [[menu.debug_menu]]
 type = "section_header"
-i18n = "menu.debug.header_diagnostics"
-
-[[menu.debug_menu]]
-type = "command"
-id = "healthcheck"
-i18n = "menu.debug.healthcheck"
+i18n = "menu.debug.header_feedback"
 
 [[menu.debug_menu]]
 type = "command"
@@ -1285,6 +1281,17 @@ i18n = "menu.debug.export_logs"
 [[menu.debug_menu]]
 type = "---"
 id = "---"
+
+# « Diagnostic », the last group: the diagnostics window, then the field report
+# and Tests (maintainer, 2026-12-03).
+[[menu.debug_menu]]
+type = "section_header"
+i18n = "menu.debug.header_diagnostics"
+
+[[menu.debug_menu]]
+type = "command"
+id = "healthcheck"
+i18n = "menu.debug.healthcheck"
 
 # « Run the field report (every test) », just before « Tests » (maintainer
 # decision, 2026-11-24): one click hands the driver's own field run session its
@@ -1411,6 +1418,25 @@ id = "field_check_login_items"
 i18n = "menu.debug.field_check_login_items"
 platforms = ["hs"]
 reason_key = "platform_reason.debug_surface_is_each_drivers_own"
+
+# The AI runtime benchmark (2026-12-07): starts each runtime and model pair of
+# _shared/ai/data/benchmark.json through the runtime entry point, measures it
+# with the app's own requests, stops it, and writes its report to the logs
+# folder. MTPLX and MLX run only on Apple silicon, so Windows and Linux grey it.
+[[menu.debug_tests_menu]]
+type = "---"
+
+[[menu.debug_tests_menu]]
+type = "section_header"
+i18n = "menu.debug.header_tests_ai"
+
+[[menu.debug_tests_menu]]
+type = "command"
+id = "ai_runtime_benchmark"
+i18n = "menu.debug.ai_runtime_benchmark"
+platforms = ["hs"]
+unavailable = "grey"
+reason_key = "platform_reason.ai_benchmark_runs_on_macos"
 
 [[menu.shortcuts_menu]]
 type = "toggle"
@@ -1974,33 +2000,6 @@ type = "---"
 [[menu.hotstring_category_menu]]
 type = "list"
 id = "hotstring_category_sections"
-
-# Section order is a menu preference, independent of expansion priority.
-[[menu.hotstring_order_parent]]
-type = "group"
-id = "hotstring_order_children"
-i18n = "menu.hotstrings.section_order"
-
-[[menu.hotstring_order_moves]]
-type = "command"
-id = "hotstring_order_up"
-i18n = "menu.hotstrings.move_up"
-disabled_when = ["hotstring_order_up_ready"]
-
-[[menu.hotstring_order_moves]]
-type = "command"
-id = "hotstring_order_down"
-i18n = "menu.hotstrings.move_down"
-disabled_when = ["hotstring_order_down_ready"]
-
-[[menu.hotstring_order_footer]]
-type = "---"
-
-[[menu.hotstring_order_footer]]
-type = "command"
-id = "hotstring_order_reset"
-i18n = "hs_config.btn_reset_default"
-disabled_when = ["hotstring_order_ready"]
 
 # The menu one pair of « Combinaisons de touches » opens on Windows, shown at
 # the pointer when its row is clicked: 182 pairs each carrying their slots and
@@ -2727,6 +2726,59 @@ unavailable = "hide"
 type = "group"
 id = "hotstrings_params"
 i18n = "menu.hotstrings.params"
+
+# « Je tape aussi en » and « Ne plus jamais corriger ce mot » (maintainer
+# decisions of 2026-12-04). The first row is one submenu: a checkbox per
+# language a bundled entry can conflict with, then the application in front and
+# its own list. The second is the command acting on the last correction (the
+# preview bubble cannot be clicked on Windows or macOS, so the tray carries it),
+# then « Mots jamais corrigés », the entries to turn back on. Same rows on the
+# three OS: _shared/hotstrings/engine/language_menu.lua for macOS and Linux,
+# windows/menu/ui/builder/language_rows.ahk.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_typed_languages"
+
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_disabled_entries"
+
+# « Applications sans hotstrings » (hotstrings.disabled_apps): one submenu
+# editing the list, its caption counting the applications, the application in
+# front addable. Each driver reuses its application picker: Linux
+# apps/ui/menu/exclusion_rows.lua, macOS AppPickerLib, Windows the metrics
+# exclusion picker. A game in game mode is gated without being listed.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_disabled_apps"
+
+# The offline dictionary layer (docs/design/dictionary-autocorrect.md): its two
+# switches, then a list row whose data is « Langues du dictionnaire » with a
+# checkbox per shipped dictionary and « Désactiver dans <application> » for the
+# window in front. Same rows on the three OS:
+# _shared/dictionary/engine/menu_rows.lua for macOS and Linux,
+# windows/dictionary/ui/menu_rows.ahk.
+[[menu.hotstrings_menu]]
+type = "group"
+id = "hotstrings_dictionary"
+i18n = "menu.hotstrings.dictionary"
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.autocorrect"
+i18n = "menu.hotstrings.dictionary.autocorrect"
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.completion"
+i18n = "menu.hotstrings.dictionary.completion"
+
+[[menu.hotstrings_dictionary_group]]
+type = "---"
+
+[[menu.hotstrings_dictionary_group]]
+type = "list"
+id = "hotstring_dictionary_languages"
 
 # No whole-tree « all sections » row (removed 2026-10-17): it switched on the
 # packs of every language and the programmable hotstrings at once. Each
@@ -3824,6 +3876,31 @@ type = "---"
 type = "command"
 id = "layout_emulation_others"
 i18n = "menu.layout.emulation_others"
+
+# Game keys on Windows (ui/menu/menu_layout.ahk _LAY_GameKeysRows composes
+# them into its provider rows): why no QWERTY layout can be switched to, and a
+# listed game's chat keys after a separator. macOS and Linux draw the same rows
+# from the shared layouts/engine/emulation/menu.lua game_keys_rows.
+[[menu.game_chat_no_qwerty_frame]]
+type = "label"
+id = "game_chat_no_qwerty"
+i18n = "platform_reason.game_chat_no_qwerty_layout"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.game_chat_app_keys_controls]]
+type = "---"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.game_chat_app_keys_controls]]
+type = "command"
+id = "game_chat_app_keys"
+i18n = "menu.layout.game_chat_app_keys"
+caption_getter = "game_chat_app_keys_caption"
+caption_format = "numbered"
+platforms = ["ahk"]
+unavailable = "hide"
 
 # The commands of Layout's Ergopti rows (Linux): install and activate it when it
 # is not installed, activate or uninstall it once it is.

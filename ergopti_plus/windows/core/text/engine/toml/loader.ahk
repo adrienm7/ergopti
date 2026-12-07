@@ -21,6 +21,7 @@
 
 #Include %A_LineFile%\..\..\..\..\..\_generated\config_keys.ahk
 #Include ../../../../hotstrings/engine/catalogue/common_autocorrection_migration.ahk
+#Include ../../../../hotstrings/engine/catalogue/language_conflicts.ahk
 
 ; Holds the raw UTF-8 content of every TOML file that has been read this
 ; session, keyed by absolute file path. Large category files (autocorrection.toml,
@@ -41,7 +42,7 @@ global _TomlFileSectionCounts := Map()
 ; 6 final_result, 7 is_case_sensitive_strict, 8 priority (built by
 ; HS_EntryPattern, which HS_PREFIX_ENTRY_PATTERN in hotstring_registry.ahk shares).
 ; The pattern recognises `template = true|false` so a template entry is seen as
-; an entry, then refused by HS_EntryApplyAction (never typed with its braces).
+; an entry; HS_EntryApplyAction then admits it (HsTplAdmitEntry) or skips it.
 global _HOTSTRING_ENTRY_PATTERN := HS_EntryPattern(["is_word", "auto_expand",
 	"is_case_sensitive", "final_result", "is_case_sensitive_strict", "priority"])
 
@@ -65,13 +66,6 @@ global _HOTSTRING_SIMPLE_ENTRY_PATTERN :=
 ; other half, the GRAMMAR, and a shared constant is what stops it drifting again.
 global HS_TOML_SECTION_HEADER_PATTERN := "^\[+([^\[\]]+)\]+$"
 
-; Why a `template = true` entry is not registered on Windows: the template
-; executor is not ported yet (docs/design/hotstring-templates.md, Windows
-; follow-up). The reason is the shared loader vocabulary of
-; hotstrings/engine/template/entry.lua, so every driver says the same word
-; ("executor_missing", typed where it is logged: it is a word of that vocabulary,
-; not a Windows constant).
-
 
 
 
@@ -91,7 +85,10 @@ HS_EntryPattern(CapturedKeys) {
 	Member := '(?:output\s*=\s*"' . StrBody . '"'
 		. '|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\s*=\s*(?:true|false)'
 		. '|priority\s*=\s*[0-9]+|template\s*=\s*(?:true|false)'
-		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false))'
+		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false)'
+		; A bundled entry's language tag (tools/build/tag-hotstring-conflicts.cjs),
+		; read by HS_EntryLineConflicts.
+		. '|conflicts\s*=\s*\[\s*(?:"[a-z]{2}"\s*(?:,\s*"[a-z]{2}"\s*)*)?\])'
 	Skip := '\{\s*(?:' . Member . '\s*,\s*)*?'
 	; The output when there is one, then the proof the entry types or runs something.
 	Pattern := 'i)^(?|"(' . StrBody . ')"|([A-Za-z0-9_\-]+))\s*=\s*'
@@ -132,6 +129,30 @@ HS_EntryActionFields(Entry, &Refusal := "") {
 }
 
 /**
+ * The language tag of an entry line the entry pattern matched: the languages in
+ * which a word fires it (`conflicts = ["de", "en"]`), read through the typed
+ * document reader so a `conflicts =` spelled inside the output is never the key.
+ * An unknown code is logged and dropped (the CI gate refuses one in the bundled
+ * catalogue, so it is a hand edit).
+ * @param {String} Line The entry line.
+ * @returns {String} The known codes joined by commas ("de,en"), "" when none.
+ */
+HS_EntryLineConflicts(Line) {
+	if !InStr(Line, "conflicts")
+		return ""
+	Delimiter := _TOML_AssignmentDelimiter(Line)
+	if !Delimiter
+		return ""
+	Value := _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1)))
+	if !(Value is Map) || !Value.Has("conflicts")
+		return ""
+	Known := LanguageConflicts_CheckTag(Value["conflicts"], &Unknown)
+	if Unknown.Length
+		try LoggerError("TomlLoader", "Hotstring entry ignores unknown conflicts languages: {1}.", LanguageConflicts_Join(Unknown, ", "))
+	return LanguageConflicts_Join(Known, ",")
+}
+
+/**
  * Whether an entry line the entry pattern matched is a template entry, read
  * through the typed document reader so a `template =` spelled inside the output
  * is never the key. Fails closed: a line that cannot be read as an inline table
@@ -157,6 +178,39 @@ HS_EntryLineTemplate(Line) {
 		return true
 	}
 	return false
+}
+
+/**
+ * Admits a template entry line (HsTplAdmitEntry), read through the typed
+ * document reader so its output and flags are the TOML values.
+ * @param {String} Line The entry line.
+ * @param {Map} Refusal Set to Map(reason, pos, name) when refused.
+ * @returns {Map|Integer} The compiled template, or 0.
+ */
+HS_EntryLineAdmitTemplate(Line, &Refusal := 0) {
+	; A line the typed reader cannot read as a table fails closed, refused like a
+	; flag that is no boolean (HsTplAdmitEntry names the reason; the loader logs it).
+	try {
+		Delimiter := _TOML_AssignmentDelimiter(Line)
+		Value := Delimiter ? _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1))) : 0
+	} catch {
+		Value := 0
+	}
+	if !(Value is Map)
+		return HsTplAdmitEntry("", "", false, &Refusal)
+	Template := ""
+	Output := ""
+	HasAction := false
+	for Key, Member in Value {
+		Lower := StrLower(Key)
+		if (Lower == "template")
+			Template := (Member is TOML_Bool) ? (Member.Value ? 1 : 0) : ""
+		else if (Lower == "output")
+			Output := Member
+		else if (Lower == "action" || Lower == "workflow")
+			HasAction := true
+	}
+	return HsTplAdmitEntry(Output, Template, HasAction, &Refusal)
 }
 
 /**
@@ -195,9 +249,17 @@ HS_EntryLineAction(Line, &Refusal := "") {
 HS_EntryApplyAction(Line, Options, Where) {
 	Refusal := ""
 	if HS_EntryLineTemplate(Line) {
-		try LoggerWarn("TomlLoader", "Section [{1}]: a template entry is skipped ({2}); it is never typed with its braces.",
-			Where, "executor_missing")
-		return false
+		Compiled := HS_EntryLineAdmitTemplate(Line, &TemplateRefusal)
+		if !IsObject(Compiled) {
+			try LoggerWarn("TomlLoader", "Section [{1}]: a template entry is skipped ({2} at {3}, {4}); it is never typed with its braces.",
+				Where, TemplateRefusal["reason"], TemplateRefusal["pos"], TemplateRefusal["name"] != "" ? TemplateRefusal["name"] : "-")
+			return false
+		}
+		; The template is the output: never parsed as {Key} tokens, never a cascade.
+		Options["Template"] := Compiled
+		Options["OnlyText"] := true
+		Options["FinalResult"] := true
+		return true
 	}
 	try Fields := HS_EntryLineAction(Line, &Refusal)
 	catch as Err
@@ -763,6 +825,15 @@ LoadHotstringsSection(CategoryName, SectionName, FeatureConfig, ExtraOptions := 
 				Options["Priority"] := EntryPriority
 				if !HS_EntryApplyAction(Line, Options, HotstringCategoryLogName(CategoryName) . "." . SectionName)
 						continue
+				; « Ne plus jamais corriger ce mot », and the entry's language tag: the
+				; same two steps as the cache registrar (_HsCacheRegisterRows).
+				if LanguageConflicts_IsDisabled(CategoryName, SectionName, UnescapeTomlString(Match[1]))
+						continue
+				Conflicts := HS_EntryLineConflicts(Line)
+				if Conflicts != ""
+						Options["ConflictMask"] := LanguageConflicts_TagMask(StrSplit(Conflicts, ","))
+				if StrLower(CategoryName) != "personal"
+						Options["SourceTrigger"] := UnescapeTomlString(Match[1])
 
 				HSE_RegisterFromTomlFlags(IsCaseSens, Flags, Trigger, Output, Options)
 				Loaded += 1

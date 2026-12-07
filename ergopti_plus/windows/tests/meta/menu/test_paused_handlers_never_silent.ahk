@@ -157,7 +157,7 @@ _PHNS_ConfigurationHandlersReadNoPause() {
 			"_ActPickWeb_OnWebMessage", "_ActPickWeb_Confirm", "_ActPickWeb_ProgramCapture",
 			"_LLM_MBW_OnWebMessage", "_LLM_MBW_RunAction", "_LLM_MBW_ApplyModel",
 			"_LLM_Menu_PromptDeleteCachedModel", "_LLM_Menu_DeleteConfirmationCurrent",
-			"_LLM_ApplyScope", "_HS_OrderCommit", "_HS_OrderClick", "_HS_OrderMenu"]
+			"_LLM_ApplyScope"]
 		AssertEqual(0, InStr(_StripFullLineComments(_DriverFuncBody(Fn)), "A_IsSuspended"),
 			Fn . " is a configuration path: a paused driver still applies it (EDD-1)")
 }

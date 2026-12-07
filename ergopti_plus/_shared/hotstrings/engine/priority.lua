@@ -3,9 +3,10 @@
 --- ==============================================================================
 --- MODULE: Hotstring Collision Priority (shared)
 --- DESCRIPTION:
---- Resolves the collision priority of a hotstring entry. When two triggers of
---- equal length both match, the higher priority wins; this module owns the
---- cascade that produces that number.
+--- Resolves the collision priority of a hotstring entry. When two triggers both
+--- match, the higher priority wins, even against a longer trigger, and length
+--- only arbitrates an equal priority; this module owns the cascade that
+--- produces that number.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One cascade: individual > section > file > source default. It existed

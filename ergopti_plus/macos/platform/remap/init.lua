@@ -3232,6 +3232,26 @@ function M.set_script_chords_source(source)
 	return true
 end
 
+--- Registers the owner of the listed games (hotstrings/engine/expander/game_chat_mode.lua
+--- listed_games), which each regeneration reads: their bundle identifiers keep
+--- the tap-hold rules off while one of them is in front. Before the
+--- registration a deploy lists no game.
+--- @param source function Returns a list of bundle identifiers.
+--- @return boolean registered
+function M.set_game_apps_source(source)
+	if type(source) ~= "function" then
+		error("platform.remap.set_game_apps_source(): source must be a function", 2)
+	end
+	if M._game_apps_source ~= nil then
+		Logger.error(LOG, "The listed games' source is already registered; keeping the first one.")
+		return false
+	end
+	-- Private to this module (a field: the main chunk has no local slot left).
+	M._game_apps_source = source
+	Logger.debug(LOG, "Listed games' source registered.")
+	return true
+end
+
 function M.set_approval_presenter(present)
 	if type(present) ~= "function" then
 		error("platform.remap.set_approval_presenter(): present must be a function", 2)
@@ -3678,6 +3698,21 @@ function M.lease_phase()
 	local ok, phase = pcall(LeaseController.status, { before_init = "uninitialized" })
 	if not ok or type(phase) ~= "string" then return GUARDIAN_STATE_UNKNOWN end
 	return phase
+end
+
+--- Whether Ergopti's Karabiner rules are in force now, read from memory: the
+--- integration is on, no rule an older release left blocks the deploy, and the
+--- engine this boot runs has them applied (Ergopti's own runtime ready, or the
+--- shared runtime's lease active). Only then does the physical right Command
+--- key act as the right Option key and run the script chords through their
+--- sentinels; otherwise script control takes the physical right Command key.
+--- @return boolean in_force
+function M.rules_in_force()
+	if not _state or _state.enabled ~= true then return false end
+	if M.legacy_rule_conflicts() ~= nil then return false end
+	local owned = M.owned_runtime_status()
+	if owned ~= nil then return owned.state == "ready" end
+	return M.lease_phase() == "active"
 end
 
 --- Enables or disables the Karabiner integration and persists the choice.
@@ -6518,6 +6553,15 @@ function M.regenerate(
 			return fail("script-chords-unavailable")
 		end
 		_state.script_chords = chords
+	end
+	-- The listed games, read like the chords for every build: their tap-holds stay off.
+	if M._game_apps_source ~= nil then
+		local ok_games, games = pcall(M._game_apps_source)
+		if not ok_games or type(games) ~= "table" then
+			Logger.error(LOG, "The listed games could not be read: %s.", tostring(games))
+			return fail("game-apps-unavailable")
+		end
+		_state.game_apps = games
 	end
 
 	Phases.stop("karabiner.inputs", stage_started)

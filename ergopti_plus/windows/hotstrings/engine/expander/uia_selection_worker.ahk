@@ -95,6 +95,16 @@ UIASW_EnsureHandlers() {
 	UIASWState.handlers_registered := true
 }
 
+; Removes the worker reply handler when the driver exits, before its variables
+; are freed (MenuPopulation_Shutdown explains why an exit can still dispatch
+; messages).
+UIASW_ShutdownHandlers() {
+	if !UIASWState.handlers_registered
+		return
+	OnMessage(0x004A, UIASW_OnCopyData, 0)
+	UIASWState.handlers_registered := false
+}
+
 UIASW_IsReady() {
 	return IsObject(UIASWState.handle) && UIASWState.worker_hwnd != 0
 }
@@ -555,7 +565,7 @@ UIASW_OnStartDeadline(WorkerGeneration) {
 	return true
 }
 
-_UIASW_Request(Context, OnTerminal, RequestCode) {
+_UIASW_Request(Context, OnTerminal, RequestCode, DeadlineMs := 0) {
 	global UIASW_DEADLINE_MS
 	if A_IsSuspended || !(Context is Map) || !IsObject(OnTerminal)
 		return false
@@ -581,8 +591,15 @@ _UIASW_Request(Context, OnTerminal, RequestCode) {
 		"on_terminal", OnTerminal,
 		"deadline_fn", DeadlineFn
 	)
-	try SetTimer(DeadlineFn, -UIASW_DEADLINE_MS)
-	catch as Err {
+	; A caret probe keeps the fixed owner budget. Only the browser-address
+	; request (UIASW_RequestUrl) names its own bound: it walks a whole window and
+	; nothing waits on it, but its worker is still killed when the bound passes.
+	try {
+		if (DeadlineMs > 0)
+			SetTimer(DeadlineFn, -DeadlineMs)
+		else
+			SetTimer(DeadlineFn, -UIASW_DEADLINE_MS)
+	} catch as Err {
 		Critical(PreviousCritical ? PreviousCritical : "Off")
 		UIASW_Complete(RequestGeneration, WorkerGeneration, "failed",
 			Map("Error", Err.Message), true)
@@ -618,6 +635,20 @@ UIASW_RequestPassword(Context, OnTerminal) {
 UIASW_RequestBounds(Context, OnTerminal) {
 	global UIASW_BOUNDS_REQUEST_CODE
 	return _UIASW_Request(Context, OnTerminal, UIASW_BOUNDS_REQUEST_CODE)
+}
+
+; The address of the foreground browser window (a hotstring template's {url}).
+; Walking a browser window takes longer than a caret probe, so the caller gives
+; what remains of its own deadline; the worker is stopped past it.
+; @param {Integer} DeadlineMs The bound of this request.
+UIASW_RequestUrl(Context, OnTerminal, DeadlineMs) {
+	global UIASW_URL_REQUEST_CODE
+	return _UIASW_Request(Context, OnTerminal, UIASW_URL_REQUEST_CODE, DeadlineMs)
+}
+
+; Whether a probe can be requested now: a ready worker with no pending request.
+UIASW_IsIdle() {
+	return UIASW_IsReady() && !IsObject(UIASWState.pending)
 }
 
 UIASW_PostRequest(WorkerHwnd, RequestGeneration, MaxTextChars) {
@@ -784,7 +815,7 @@ UIASW_OnCopyData(WorkerHwnd, CopyDataPtr, Msg, ReceiverHwnd) {
 }
 
 UIASW_ParsePayload(Payload) {
-	static Allowed := Map("ok", 1, "empty", 1, "no_text_pattern", 1,
+	static Allowed := Map("ok", 1, "empty", 1, "no_text_pattern", 1, "no_url", 1, "denied", 1,
 		"stale", 1, "failed", 1)
 	First := InStr(Payload, "`n")
 	Second := First ? InStr(Payload, "`n", , First + 1) : 0

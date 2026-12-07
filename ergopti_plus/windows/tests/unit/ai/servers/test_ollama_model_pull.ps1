@@ -43,7 +43,7 @@ try {
 	Case 'actual function-only launcher import has no mandatory CLI prompt' {
 		Assert-Model ($functions.Count -gt 0) 'The actual verified source exposes definitions.'
 		Initialize-OllamaManagedNative
-		Initialize-OllamaRuntimeObservation
+		Initialize-OllamaRuntimeObservation $directory
 		Assert-Model ($null -ne ('Ergopti.Ollama.ManagedNative' -as [type])) 'Actual file library initialized.'
 		Assert-Model ($null -ne ('Ergopti.Ollama.RuntimeObservation' -as [type])) 'Actual runtime library initialized.'
 		# These functions use native observation; standalone PowerShell normally

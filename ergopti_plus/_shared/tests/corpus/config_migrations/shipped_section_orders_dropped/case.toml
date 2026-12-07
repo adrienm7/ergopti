@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_section_orders_dropped/case.toml
+
+[case]
+description = "v26 deletes every per-category hotstring section order the removed tray submenu saved; the other hotstring settings stay."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 25
+to_version = 26

@@ -194,6 +194,33 @@ helpers.describe("prefix expansions: what is built", function()
 		helpers.assert_eq(spaced.ibanprefixes, 2)
 	end)
 
+	-- The first-boot example number completes nothing while typed: « 6000 »
+	-- became « 0600000000 » (maintainer report of 2026-12-06). Its explicit
+	-- magic-key trigger stays, and a real number keeps every completion.
+	helpers.it("registers no typing completion for the first-boot example number (example-phone)", function()
+		local Defaults = require("hotstrings.engine.personal_info.defaults")
+		local mappings = Prefix.build(Defaults.info, nil, "\\")
+		local function typed(text)
+			local engine = require("hotstrings.engine.matcher").new()
+			engine:load_mappings(mappings)
+			engine:reset(true)
+			local fired = nil
+			for ch in text:gmatch(".") do
+				local result = engine:on_char(ch, { is_terminator = ch == " " })
+				if result then fired = result.replacement; break end
+			end
+			return fired
+		end
+		for _, text in ipairs({ "6000", "600", "60000", "0600", "+3306", "+33600", "06 00", "1990", "2026", "75001" }) do
+			helpers.assert_nil(typed(text), "the example number completes nothing on '" .. text .. "'")
+		end
+		helpers.assert_eq(typed("06\\"), Defaults.info.phone_number,
+			"the explicit magic-key trigger of the example number stays")
+		helpers.assert_eq(Prefix.counts(Defaults.info).phoneprefixes, 1,
+			"the menu announces the one trigger that exists")
+		helpers.assert_not_nil(by_trigger("0750"), "a real number keeps its four-digit completion")
+	end)
+
 	helpers.it("builds nothing at all from an empty personal_info", function()
 		helpers.assert_eq(#Prefix.build({}, nil), 0,
 			"a user who has filled in nothing gets no mappings, not mappings that "

@@ -117,7 +117,10 @@ _HCPT_Assets(Root) {
 	for Pair in [
 		[_SharedDir . "\diagnostics\data\collection.json", Root . "\shared\diagnostics\data\collection.json"],
 		[_SharedDir . "\core\timing\data\constants.toml", Root . "\shared\core\timing\data\constants.toml"],
-		[_VendorDir . "\ergopti_diagnostics.ps1", Root . "\vendor\ergopti_diagnostics.ps1"]] {
+		[_VendorDir . "\ergopti_diagnostics.ps1", Root . "\vendor\ergopti_diagnostics.ps1"],
+		; The worker's C#, built at build time and loaded from beside it.
+		[_VendorDir . "\ergopti_diagnostics_file_identity.dll", Root . "\vendor\ergopti_diagnostics_file_identity.dll"],
+		[_VendorDir . "\ergopti_diagnostics_uia_proxy.dll", Root . "\vendor\ergopti_diagnostics_uia_proxy.dll"]] {
 		FileCopy(Pair[1], Pair[2], false)
 		AssertEqual(CryptoSha256Bytes(FSReadBytesStrict(Pair[1])), CryptoSha256Bytes(FSReadBytesStrict(Pair[2])),
 			"The actual collection worker and contract must retain their bytes.")
