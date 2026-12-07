@@ -62,7 +62,7 @@ extensions = [".lua"]
 skip = ["tests/", "_generated/", "vendor/", "native/"]
 
 # Read only: the Windows driver is AutoHotkey-native and spawns its runtimes
-# from AHK modules and their PowerShell workers.
+# from AHK modules and their .ps1 workers.
 [drivers.windows]
 root = "windows"
 extensions = [".ahk", ".ps1"]

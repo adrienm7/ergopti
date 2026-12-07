@@ -38,7 +38,7 @@ function Start-OllamaArchiveProgress([string]$Path, [int64]$Total, [int]$Interva
 			$ErrorActionPreference = 'Stop'
 			$told = -1
 			while ($true) {
-				# PowerShell reads a failed property as $null: a missing capture would
+				# A failed property reads as $null here: a missing capture would
 				# print an empty size instead of stopping.
 				$capture = [IO.FileInfo]::new($Path)
 				if (-not $capture.Exists) { throw 'The archive capture is missing.' }
