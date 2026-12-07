@@ -244,6 +244,9 @@ global TapHold := Map("keys", Map())
 ; short-circuits to false instead of throwing; HotstringEngineInit() resolves the
 ; real value (auto-probe + TOML override) later in boot.
 global _ALTGR_KANA_FIXUP := False
+; The game chat controller, read by the number row's parse-time #HotIf
+; (NumberRowEffectiveMode -> GameChatMode_InGameMode): 0 until GameChatMode_Init.
+global _GCM := 0
 ; Personal hotkeys become callable before layout registration finishes. Their
 ; callbacks may emit text while the auto-execute thread is still pumping, so the
 ; registry read by _EmitReachedScreen must already exist. The entries are global
