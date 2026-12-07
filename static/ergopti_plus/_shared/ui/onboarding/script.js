@@ -861,6 +861,11 @@ function _renderMagicKey(page, state) {
 	var input = document.createElement('input');
 	input.type = 'text';
 	input.className = 'magic-input';
+	// The field sits in the custom row's <label>, which names its radio: it
+	// takes the row's visible words as its own name (WCAG 2.5.3, 3.3.2).
+	var rowLabel = custom.querySelector('.radio-label');
+	rowLabel.id = 'magic-custom-label';
+	input.setAttribute('aria-labelledby', rowLabel.id);
 	// maxlength counts UTF-16 code units; one accepted Unicode scalar may need two.
 	input.maxLength = choice.max_characters * 2;
 	input.value = isPreset

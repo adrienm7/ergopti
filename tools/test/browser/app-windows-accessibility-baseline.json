@@ -22,6 +22,5 @@
 	"metrics_typing | light | tab-sc | visible-label": 3,
 	"metrics_typing | light | tab-w | visible-label": 3,
 	"model_browser | light | filled | visible-label": 3,
-	"model_browser | light | unfolded | visible-label": 3,
-	"onboarding | light | hotstrings-yes | visible-label": 1
+	"model_browser | light | unfolded | visible-label": 3
 }
