@@ -48,8 +48,8 @@ local Registry      = require("layouts.engine.registry.registry_core")
 local Catalogue     = require("layouts.engine.composer.catalogue")
 local Extension     = require("layouts.engine.composer.extension")
 local Composer      = require("layouts.engine.composer.composer")
-local SourceStore   = require("layouts.engine.composer.source_store")
 local RegistryStore = require("layouts.engine.registry.store")
+local RegistryEntries = require("layouts.engine.registry.entries")
 
 local M = {}
 local TextUtils = require("core.text.engine.utils_core")
@@ -213,24 +213,8 @@ end
 -- The last decode of each shared JSON file, with the exact text it came from:
 -- the settings are resolved for every registry call (twice per keyboard-layout
 -- menu rebuild), and identical bytes decode to the identical, read-only value.
-local _shared_json = {}
-
---- Reads and decodes one shared JSON file.
---- @param rel string Path under _shared/.
---- @return table|nil value
---- @return string|nil error
-local function read_shared_json(rel)
-	local path = Paths.shared(rel)
-	local raw = type(path) == "string" and FileSystem.read(path) or nil
-	if type(raw) ~= "string" then return nil, "_shared/" .. rel .. " is unreadable" end
-	local known = _shared_json[path]
-	if known ~= nil and known.raw == raw then return known.decoded, nil end
-	-- The shared core/text/engine/json.lua answers nil to invalid JSON rather than raising.
-	local ok, decoded = pcall(Json.decode, raw)
-	if not ok or type(decoded) ~= "table" then return nil, "_shared/" .. rel .. " is not valid JSON" end
-	_shared_json[path] = { raw = raw, decoded = decoded }
-	return decoded, nil
-end
+local read_shared_json = require("core.fs.engine.shared_json").revalidating(
+	function(rel) return Paths.shared(rel) end, function(path) return FileSystem.read(path) end)
 
 -- M.FAILURE_<NAME> resolves registry.failures.<name>; a name the defaults do
 -- not declare raises, so a typo is a crash at its first use, never a nil code.
@@ -529,16 +513,23 @@ function M.install_python(confirm, on_done)
 	managed_python(confirm)(on_done)
 end
 
---- Resolves the collaborators, the production ones by default.
---- @param deps table|nil
---- @return table|nil deps
---- @return string|nil error
-local function resolve_deps(deps)
-	if deps ~= nil then return scoped_deps(deps), nil end
-	local settings, settings_err = M.settings()
-	if not settings then return nil, settings_err end
-	return scoped_deps(default_deps(settings)), nil
-end
+-- The entries shared with macOS; this module keeps its own install and select flows.
+local _entries = RegistryEntries.install(M, {
+	store = Store, read_shared_json = read_shared_json, logger = Logger, tag = LOG, platform = PLATFORM,
+	settings = function() return M.settings() end,
+	default_deps = default_deps,
+	scope = scoped_deps,
+	config_dir = function() return ConfigPaths.config("") .. "/" end,
+	copies_dir = function(deps) return deps.local_dir end,
+	composer = function()
+		return {
+			-- XKB has one level for every chord modifier: Ctrl, Alt and Win share it.
+			shortcuts = "single",
+			active_id = function() return _active end,
+		}
+	end,
+})
+local resolve_deps = _entries.resolve_deps
 
 
 
@@ -762,16 +753,7 @@ function M.refresh(on_done, deps)
 	if _stopping then return false end
 	local epoch, receive = _epoch, on_done
 	on_done = function(...) if current(epoch) and receive then return receive(...) end end
-	local resolved, deps_err = resolve_deps(deps)
-	if not resolved then
-		Logger.error(LOG, "The layout registry is unusable: %s.", tostring(deps_err))
-		if on_done then on_done({ index = nil, source = Catalogue.SOURCE_NONE,
-			error = { code = Catalogue.ERROR_INVALID_INDEX, detail = deps_err } }) end
-		return false
-	end
-	deps = resolved
-	Store.refresh(deps, function() return current(epoch) end, on_done)
-	return true
+	return _entries.refresh(on_done, deps, function() return current(epoch) end)
 end
 
 --- What the layout manager shows: the last catalogue, the installed layouts,
@@ -884,14 +866,8 @@ function M.install(id, on_done, deps)
 	local function finish(ok, code_or_detail, detail)
 		if not current(epoch) then return end
 		_busy = nil
-		if ok then
-			Logger.success(LOG, "Installed the '%s' layout, version %s, from the %s copy (verified: %s).", id,
-				tostring(code_or_detail.entry.version), code_or_detail.source, tostring(code_or_detail.verified))
-			on_done(true, code_or_detail)
-			return
-		end
-		Logger.error(LOG, "The '%s' layout was not installed (%s): %s.", id, tostring(code_or_detail), tostring(detail))
-		on_done(false, code_or_detail, detail, user_message(deps, code_or_detail))
+		RegistryEntries.log_install(Logger, LOG, id, ok, code_or_detail, detail, true)
+		if ok then on_done(true, code_or_detail) else on_done(false, code_or_detail, detail, user_message(deps, code_or_detail)) end
 	end
 	Logger.start(LOG, "Installing the '%s' layout…", id)
 	-- The record is read before anything is written: a layout installed that
@@ -1386,14 +1362,8 @@ function M.install_local(entry, text, on_done, deps)
 	local function finish(ok, code_or_detail, detail)
 		if not current(epoch) then return end
 		_busy = nil
-		if ok then
-			Logger.success(LOG, "Installed the composed '%s' layout.", id)
-			on_done(true, code_or_detail)
-			return
-		end
-		Logger.error(LOG, "The composed '%s' layout was not installed (%s): %s.", id, tostring(code_or_detail),
-			tostring(detail))
-		on_done(false, code_or_detail, detail, user_message(deps, code_or_detail))
+		RegistryEntries.log_composed_install(Logger, LOG, id, ok, code_or_detail, detail)
+		if ok then on_done(true, code_or_detail) else on_done(false, code_or_detail, detail, user_message(deps, code_or_detail)) end
 	end
 	Logger.start(LOG, "Installing the composed '%s' layout…", id)
 	local _, record_problem = read_installed(deps)
@@ -1441,55 +1411,7 @@ function M.install_local(entry, text, on_done, deps)
 	return true
 end
 
---- The composer's ports over this module (see layouts/engine/composer/composer.lua).
---- @param deps table Resolved collaborators.
---- @return table|nil operations
---- @return string|nil error
-local function composer_operations(deps)
-	local layout_defaults, defaults_err = read_shared_json("layouts/data/defaults.json")
-	if not layout_defaults then return nil, defaults_err end
-	local settings, settings_err = Composer.settings(layout_defaults)
-	if not settings then return nil, settings_err end
-	local function installed()
-		local record = read_installed(deps)
-		return record and record.layouts or {}
-	end
-	return Composer.new({
-		settings = settings,
-		max_file_bytes = deps.settings.max_file_bytes,
-		platform = PLATFORM,
-		-- XKB has one level for every chord modifier: Ctrl, Alt and Win share it.
-		shortcuts = "single",
-		config_dir = deps.config_dir or (ConfigPaths.config("") .. "/"),
-		decode_json = deps.decode_json,
-		-- The page may save an Ergopti layout source in place of a composition.
-		decode_toml = TomlCodec.decode,
-		read = deps.read,
-		exists = deps.exists,
-		delete = deps.delete,
-		write = function(path, content) return write_file(deps, path, content) end,
-		sha256 = deps.transport.sha256,
-		installed = installed,
-		active_id = function() return _active end,
-		sources_env = function()
-			return {
-				platform = PLATFORM,
-				composer_id = settings.id,
-				bundled_index = bundled_index(deps),
-				bundled_dir = deps.bundled_dir,
-				local_dir = deps.local_dir,
-				installed = installed(),
-				read = deps.read,
-				sha256 = deps.transport.sha256,
-				log = function(level, message, ...) Logger[level](LOG, message, ...) end,
-			}
-		end,
-		install = function(entry, text, on_done) return M.install_local(entry, text, on_done, deps) end,
-		uninstall = function(id, on_done) return M.uninstall(id, on_done, deps) end,
-		select = function(id, on_done) return M.select(id, on_done, deps) end,
-		log = function(level, message, ...) Logger[level](LOG, message, ...) end,
-	})
-end
+local composer_operations = _entries.composer_operations
 
 --- Runs one composer operation over the resolved collaborators.
 --- @param deps table|nil
@@ -1519,19 +1441,6 @@ function M.composer_settings()
 	return Composer.settings(layout_defaults)
 end
 
---- The emulation table stored with the composed layout's source, for the layout
---- emulation; nil when the composed layout has none.
---- @param deps table|nil
---- @return table|nil table_
---- @return string|nil error
-function M.composer_emulation(deps)
-	local settings, settings_err = M.composer_settings()
-	if not settings then return nil, settings_err end
-	local resolved, deps_err = resolve_deps(deps)
-	if not resolved then return nil, deps_err end
-	return Composer.read_emulation(settings, resolved.config_dir or (ConfigPaths.config("") .. "/"), resolved)
-end
-
 --- The composed layout stored for the emulation alone (composer_emulate), for
 --- the layout emulation while the composed layout is not installed.
 --- @param deps table|nil
@@ -1541,54 +1450,6 @@ function M.composer_copy(deps)
 	local resolved, deps_err = resolve_deps(deps)
 	if not resolved then return nil, deps_err end
 	return Composer.registry_copy((M.composer_settings()), resolved.config_dir or (ConfigPaths.config("") .. "/"), resolved, TomlCodec.decode)
-end
-
---- The text of an installed layout's copy, for the Debug check of the composer.
---- @param id string Layout id.
---- @param deps table|nil
---- @return string|nil text
---- @return string|nil error
-function M.read_local_copy(id, deps)
-	local resolved, deps_err = resolve_deps(deps)
-	if not resolved then return nil, deps_err end
-	local text = resolved.read(resolved.local_dir .. id .. ".keylayout")
-	if type(text) ~= "string" then return nil, "the installed copy of '" .. tostring(id) .. "' is unreadable" end
-	return text, nil
-end
-
---- The text and index entry of a layout the app ships, read from the shipped
---- registry the offline install uses (the layout emulation's source of a layout
---- the layout manager has not installed). macOS has the same function.
---- @param id string Registry id.
---- @param deps table|nil
---- @return table|nil shipped { entry, text }
---- @return string|nil error
-function M.shipped_layout(id, deps)
-	local resolved, deps_err = resolve_deps(deps)
-	if not resolved then return nil, deps_err end
-	local index = bundled_index(resolved)
-	for _, entry in ipairs(type(index) == "table" and index.layouts or {}) do
-		if entry.id == id then
-			local text = type(resolved.bundled_dir) == "string" and resolved.read(resolved.bundled_dir .. entry.file) or nil
-			if type(text) ~= "string" then return nil, "the shipped " .. id .. " layout is unreadable" end
-			return { entry = entry, text = text }, nil
-		end
-	end
-	return nil, "the app ships no " .. tostring(id) .. " layout"
-end
-
---- The digest of a text, through the driver's own digest port (the Debug check of
---- the composer compares an installed copy with its record).
---- @param text string
---- @param on_done function on_done(digest|nil, error|nil)
---- @param deps table|nil
-function M.sha256_text(text, on_done, deps)
-	local resolved, deps_err = resolve_deps(deps)
-	if not resolved then
-		on_done(nil, deps_err)
-		return
-	end
-	resolved.transport.sha256(text, on_done)
 end
 
 --- Sends the composer page its sources and stored composition.
@@ -1629,47 +1490,7 @@ function M.composer_remove(on_done, deps)
 		function(detail) on_done(false, M.FAILURE_WRITE, detail) end)
 end
 
---- The layout editor's file store over this module (see layouts/engine/composer/source_store.lua).
---- @param deps table Resolved collaborators.
---- @return table|nil operations
---- @return string|nil error
-local function source_operations(deps)
-	local layout_defaults, defaults_err = read_shared_json("layouts/data/defaults.json")
-	if not layout_defaults then return nil, defaults_err end
-	local settings, settings_err = SourceStore.settings(layout_defaults)
-	if not settings then return nil, settings_err end
-	return SourceStore.new({
-		settings = settings,
-		config_dir = deps.config_dir or (ConfigPaths.config("") .. "/"),
-		read = deps.read,
-		read_bounded = deps.read_bounded,
-		exists = deps.exists,
-		write = function(path, content) return write_file(deps, path, content) end,
-		log = function(level, message, ...) Logger[level](LOG, message, ...) end,
-		-- The editor's downloads land where the metrics export does.
-		downloads_dir = deps.downloads_dir or function()
-			return require("metrics.engine.maintenance").downloads_dir(os.getenv)
-		end,
-	})
-end
-
---- Runs a layout editor file operation, or refuses it when the store is unusable.
---- @param deps table|nil
---- @param run function run(operations)
---- @param refuse function refuse(detail)
---- @return boolean dispatched
-local function with_source(deps, run, refuse)
-	local resolved, deps_err = resolve_deps(deps)
-	local operations, operations_err
-	if resolved then operations, operations_err = source_operations(resolved) end
-	if not operations then
-		Logger.error(LOG, "The layout editor store is unusable: %s.", tostring(deps_err or operations_err))
-		refuse(deps_err or operations_err)
-		return false
-	end
-	run(operations)
-	return true
-end
+local with_source = _entries.with_source
 
 --- Sends the layout editor the last source it saved.
 --- @param on_done function on_done({ text, filename, folder })
@@ -1701,45 +1522,7 @@ function M.source_export(payload, on_done, deps)
 		function(detail) on_done(false, M.FAILURE_WRITE, detail, nil) end)
 end
 
---- Ergopti Studio's personal layouts over this module (see layouts/engine/composer/studio_store.lua).
---- @param deps table Resolved collaborators.
---- @return table|nil operations
---- @return string|nil error
-local function studio_operations(deps)
-	local layout_defaults, defaults_err = read_shared_json("layouts/data/defaults.json")
-	if not layout_defaults then return nil, defaults_err end
-	local StudioStore = require("layouts.engine.composer.studio_store")
-	local settings, settings_err = StudioStore.settings(layout_defaults)
-	if not settings then return nil, settings_err end
-	return StudioStore.new({
-		settings = settings,
-		config_dir = deps.config_dir or (ConfigPaths.config("") .. "/"),
-		-- The root of _shared, where the built-in corpus tables are generated.
-		shared_dir = deps.shared_dir or (Paths.shared_root() and Paths.shared_root() .. "/"),
-		read_bounded = deps.read_bounded,
-		exists = deps.exists,
-		write = function(path, content) return write_file(deps, path, content) end,
-		log = function(level, message, ...) Logger[level](LOG, message, ...) end,
-	})
-end
-
---- Runs an Ergopti Studio layout operation, or refuses it when the store is unusable.
---- @param deps table|nil
---- @param run function run(operations)
---- @param refuse function refuse(detail)
---- @return boolean dispatched
-local function with_studio(deps, run, refuse)
-	local resolved, deps_err = resolve_deps(deps)
-	local operations, operations_err
-	if resolved then operations, operations_err = studio_operations(resolved) end
-	if not operations then
-		Logger.error(LOG, "The Ergopti Studio layout store is unusable: %s.", tostring(deps_err or operations_err))
-		refuse(deps_err or operations_err)
-		return false
-	end
-	run(operations)
-	return true
-end
+local with_studio = _entries.with_studio
 
 --- Lists Ergopti Studio's personal layouts, as the JSON texts the page saved.
 --- @param on_done function on_done(ok, texts_or_code, detail)
@@ -1823,17 +1606,6 @@ function M._reset()
 	Store.reset()
 	_busy = nil
 	_active = ""
-end
-
---- Roots of committed extension generations, without changing activation choices.
---- @param deps table|nil Optional filesystem collaborators.
---- @return table
-function M.extension_roots(deps)
-	local resolved, reason = resolve_deps(deps)
-	if not resolved then error(reason, 0) end
-	local record, err = read_installed(resolved)
-	if not record then error(err, 0) end
-	return Extension.roots(resolved.local_dir, record)
 end
 
 --- The extension root of the Ergopti family the driver ships, installed by shipping.
