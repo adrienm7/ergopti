@@ -733,6 +733,17 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
+- [ ] **[CI] Intermittent double free at AppImage boot on ubuntu:24.04** (CI run 47882699395, job
+      « Linux / Install and launch (AppImage package) », 2026-12-07; the same job passed on runs 47912132713 and
+      47846037748). The boot logged « Dynamic hotstrings initialised (29 rule(s)). » then glibc aborted with
+      `free(): double free detected in tcache 2`, and the harness reported « The AppImage exited before its status
+      window appeared. »; the other ten images (Arch, Fedora, openSUSE, Debian, ubuntu:26.04…) passed. Just before,
+      `adapters.keyboard_layout` could not enumerate the keymap (`xkbcomp -xkb "$DISPLAY"` unavailable in the
+      container), so the suspects are the next boot stages after the dynamic hotstrings: the native keymap/XKB
+      bindings (libxkbcommon FFI handles freed twice when the layout is unresolved) and the bundled lgi/GLib objects
+      on glibc 2.39. Reproduce by looping the AppImage boot in an ubuntu:24.04 container with `MALLOC_CHECK_=3` and
+      a core dump, then fix the owner that frees twice.
+
 - [ ] **[FIELD] Arch Linux, KDE Plasma 6 Wayland: « rien ne marche à part le tray » (Discord report, 2026-11-25).**
       User system: Arch, Plasma 6.8.3, Frameworks 6.32, Qt 6.12, kernel 7.3.5, ThinkPad X270 (HD 520), AppImage and
       the GitHub install, stable v1.0.9. Fixed on `fix/linux-arch-core-inactive-v2`: the AppImage carries its own
