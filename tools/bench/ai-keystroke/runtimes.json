@@ -1,0 +1,82 @@
+{
+	"_comment": "Runtime and model pairs the suite (suite.cjs) benchmarks one after another. catalogue names a models.json entry whose hardware_requirements[backend] gives the download and RAM sizes; size gives them for a model the catalogue does not list yet (an estimate, labelled so in the report). Model repositories marked unverified were not checked to exist on 2026-12-07; the suite reports a failed start instead of guessing another one.",
+	"runtimes": [
+		{
+			"id": "mtplx-qwen3.5-4b",
+			"runtime": "mtplx",
+			"platforms": ["darwin"],
+			"model": "Youssofal/Qwen3.5-4B-MTPLX-Optimized-Speed",
+			"size": { "download_gb": 3.0, "ram_gb": 5.0, "source": "estimate for a 4-bit 4B model" },
+			"port": 8000,
+			"metrics": true
+		},
+		{
+			"id": "mtplx-qwen3.5-4b-no-mtp",
+			"runtime": "mtplx",
+			"platforms": ["darwin"],
+			"model": "Youssofal/Qwen3.5-4B-MTPLX-Optimized-Speed",
+			"size": { "download_gb": 3.0, "ram_gb": 5.0, "source": "estimate for a 4-bit 4B model" },
+			"port": 8000,
+			"args": ["--no-mtp"],
+			"metrics": true,
+			"_comment": "Same weights, plain decoding: the cleanest MTP on/off pair. --no-mtp is documented for AR-only models; whether it applies to an MTP build is unverified."
+		},
+		{
+			"id": "mlx-lm-qwen3.5-4b",
+			"runtime": "mlx-lm",
+			"platforms": ["darwin"],
+			"model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+			"catalogue": { "name": "Qwen3.5-4B", "backend": "mlx" },
+			"port": 8081
+		},
+		{
+			"id": "ollama-qwen3.5-4b",
+			"runtime": "ollama",
+			"platforms": ["darwin", "linux", "win32"],
+			"model": "qwen3.5:4b",
+			"catalogue": { "name": "Qwen3.5-4B", "backend": "ollama" },
+			"port": 11436
+		},
+		{
+			"id": "llama.cpp-qwen3.5-4b",
+			"runtime": "llama.cpp",
+			"platforms": ["darwin", "linux", "win32"],
+			"model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M",
+			"size": { "download_gb": 2.8, "ram_gb": 4.5, "source": "estimate; repository unverified" },
+			"port": 8082,
+			"metrics": true
+		},
+		{
+			"id": "app-mlx-gemma-4-e2b",
+			"runtime": "mlx-lm",
+			"platforms": ["darwin"],
+			"model": "mlx-community/gemma-4-e2b-it-mxfp4",
+			"catalogue": { "name": "gemma-4-E2B-it", "backend": "mlx" },
+			"port": 8083,
+			"api": "completions",
+			"_comment": "The macOS default: mlx backend, gemma-4-E2B-it, line-mode /v1/completions."
+		},
+		{
+			"id": "mtplx-gemma4",
+			"runtime": "mtplx",
+			"platforms": ["darwin"],
+			"model": "Youssofal/Gemma4-MTPLX-Optimized-Speed",
+			"size": {
+				"download_gb": 4.0,
+				"ram_gb": 6.0,
+				"source": "estimate; the Gemma 4 variant it builds on is unverified"
+			},
+			"port": 8000,
+			"metrics": true
+		},
+		{
+			"id": "app-ollama-qwen3.5-0.8b",
+			"runtime": "ollama",
+			"platforms": ["darwin", "linux", "win32"],
+			"model": "qwen3.5:0.8b",
+			"catalogue": { "name": "Qwen3.5-0.8B", "backend": "ollama" },
+			"port": 11436,
+			"_comment": "The Windows and Linux default model."
+		}
+	]
+}

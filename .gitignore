@@ -43,6 +43,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+# Runtimes, server logs and reports of tools/bench/ai-keystroke/suite.cjs
+/.bench-runtimes/
 
 
 
