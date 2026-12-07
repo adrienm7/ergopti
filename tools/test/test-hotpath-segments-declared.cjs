@@ -66,6 +66,10 @@ const INVENTORY = {
 		'the O(database-size) SQLite backup paid before an incremental metrics projection can publish atomically',
 	'KLR.CandidateOverlay':
 		'the copy-on-write overlay of the shared reader image a worker refreshes instead of copying it',
+	'Dictionary.Correct':
+		'the offline dictionary lookup that corrects the word just ended, run on the end key before it is replayed',
+	'Dictionary.Complete':
+		'the offline dictionary prefix search that offers a completion after a letter of the word being typed',
 	'Tooltip.Build': 'building the tooltip GUI rows',
 	'Tooltip.ResolvePos': 'resolving where the tooltip goes, including the UIA path',
 	'Tooltip.Present':
