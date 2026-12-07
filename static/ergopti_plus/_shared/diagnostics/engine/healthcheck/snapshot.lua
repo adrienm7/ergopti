@@ -380,4 +380,46 @@ function M.check_fields(snapshot, schema)
 	return undeclared, missing
 end
 
+--- The issues section: the session's warning and error counters and the
+--- recent issues of the day, read through the driver's logger.
+--- @param ports table { limits_path() -> path, errors_path() -> path, ring() -> lines|nil,
+---   session_issues() -> { warn_count, err_count, last_error }, logger, tag }.
+--- @return table { warn_count, err_count, last_error, recent_source, recent }
+function M.issues_section(ports)
+	local recent, source = {}, "unavailable"
+	local ok, err = pcall(function()
+		local limits = M.load_recent_issue_limits(ports.limits_path())
+		recent, source = M.collect_recent_issues(ports.errors_path(), ports.ring() or {}, limits)
+	end)
+	if not ok then ports.logger.error(ports.tag, "Recent issues could not be collected: %s.", tostring(err)) end
+	local issues = ports.session_issues()
+	return {
+		warn_count    = issues.warn_count,
+		err_count     = issues.err_count,
+		last_error    = issues.last_error,
+		recent_source = source,
+		recent        = recent,
+	}
+end
+
+--- The diagnostics page's first message: its configuration and the first snapshot.
+--- @param session table The page session; its snapshot gets its first export revision.
+--- @param documents table The diagnostics configuration documents.
+--- @param context function context() -> the redaction context.
+--- @return table
+function M.init_message(session, documents, context)
+	session.snapshot.export_revision = session.snapshot.export_revision or 1
+	return {
+		type = "init",
+		config = {
+			schema    = documents.schema,
+			redaction = documents.redaction,
+			context   = context(),
+			-- The guided diagnostic collection is a Windows host action only.
+			capabilities = { diagnostic_collection = false },
+		},
+		snapshot = session.snapshot,
+	}
+end
+
 return M

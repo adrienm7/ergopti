@@ -510,22 +510,13 @@ end
 --- newest entries of today's errors file (the ring before it exists).
 --- @return table
 local function collect_issues()
-	local lines = require("core.logger.engine").ring_buffer_snapshot() or {}
-	local issues = require("core.logger.engine").session_issues()
-	local recent, source = {}, "unavailable"
-	local ok, err = pcall(function()
-		local limits = Snapshot.load_recent_issue_limits(
-			require("core.fs.engine.paths").shared("diagnostics/data/recent_issues.json"))
-		recent, source = Snapshot.collect_recent_issues(LoggerSink.errors_log_path(), lines, limits)
-	end)
-	if not ok then Logger.error(LOG, "Recent issues could not be collected: %s.", tostring(err)) end
-	return {
-		warn_count    = issues.warn_count,
-		err_count     = issues.err_count,
-		last_error    = issues.last_error,
-		recent_source = source,
-		recent        = recent,
-	}
+	return Snapshot.issues_section({
+		limits_path = function() return require("core.fs.engine.paths").shared("diagnostics/data/recent_issues.json") end,
+		errors_path = function() return LoggerSink.errors_log_path() end,
+		ring = function() return require("core.logger.engine").ring_buffer_snapshot() end,
+		session_issues = function() return require("core.logger.engine").session_issues() end,
+		logger = Logger, tag = LOG,
+	})
 end
 
 --- The daemon parts, the log level and the in-memory log.
@@ -738,19 +729,8 @@ end
 --- @param session table
 --- @return table
 local function init_message(session)
-	local documents = M.config()
-	session.snapshot.export_revision = session.snapshot.export_revision or 1
-	return {
-		type = "init",
-		config = {
-			schema    = documents.schema,
-			redaction = documents.redaction,
-			context   = require("diagnostics.ui.healthcheck.report").redaction_context(),
-			-- The guided diagnostic collection is a Windows host action only.
-			capabilities = { diagnostic_collection = false },
-		},
-		snapshot = session.snapshot,
-	}
+	return Snapshot.init_message(session, M.config(),
+		function() return require("diagnostics.ui.healthcheck.report").redaction_context() end)
 end
 
 
