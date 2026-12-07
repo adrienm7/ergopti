@@ -39,8 +39,27 @@ personal editor, dependabot #117 (filelock), CI fixes.
 - [ ] `fix/autocap-label`: « Majuscule automatique en début de phrase » label is wrong; fix it and its 21 translations,
       audit other hotstring labels.
 - [ ] `fix/macos-one-shot-shift`: one-shot Shift on macOS turns off after a delay instead of after the first letter.
-- [ ] `fix/download-progress-ui`: live downloaded-file count not updating (AI model download, AI engine install); audit
-      every download/progress UI on the three OS.
+- [x] `fix/download-progress-ui`: live downloaded-file count not updating (AI model download, AI engine install); audit
+      every download/progress UI on the three OS. Fixed on `dev`: macOS MLX file count, macOS Ollama bytes across a
+      status-only chunk, Windows first-use model pull bar, Windows Ollama runtime install bar (the archive helper
+      prints transfer lines), Ollama model pull summed over its layers and never going back (Linux, macOS; Windows
+      CLI percentage held monotonic).
+- [ ] Download progress still missing (audit 2026-12-07, no live counter at all, only step text or nothing; errors are
+      shown in every case unless noted):
+  - macOS first-run Karabiner-Elements DMG (~46 MB, `macos/platform/remap/onboarding.lua` `ensure_dmg_cached`): one
+    « downloading » notification, no bar; curl runs without a progress port.
+  - Linux managed Python (~30 MB, first layout install, `linux/modules/keymap/managed_python.lua` `install`): nothing
+    shown after the consent dialog; `HttpClient.download` has no progress callback; failures all collapse into
+    `layouts.linux_needs_python` without the cause.
+  - macOS Versions-window release install (`_shared/updater/engine/release_install.lua`, `macos/ui/changelog`): phases
+    only (`downloading`, `installing`…); the download port has no progress callback. Normal macOS updates go through
+    Sparkle's own window.
+  - Linux Ollama runtime install (`_shared/ai/engine/ollama/install_phase.lua` via `runtime_composition.lua`): no
+    window kind, no progress; the model page shows « running » only; on failure `on_changed` is not called, so an open
+    model page keeps « running », and the failure notice is skipped when the diagnostic source is no longer current
+    (`linux/ai/engine/prediction/engine.lua` ~3925–3950).
+  - Linux `app_update` and the model pull show a percentage but no size or speed (`bridge.lua` always passes
+    `update(p,null,null,null,null)`).
 - [ ] `feat/dictionary-autocorrect`: deterministic, non-AI dictionary autocorrection and completion (fr + en first,
       redistributable dictionaries, off by default, per language/app, hotstrings win).
 - [ ] `feat/mtplx-backend`: launch every runtime from Ergopti (MLX, Ollama, MTP…): add MTPLX as a managed macOS Apple
