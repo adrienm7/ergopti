@@ -240,4 +240,37 @@ function M.source(id, ports)
 		family = shipped.entry.family }, nil
 end
 
+--- Publishes one switch through the driver, or refuses an unknown switch or a
+--- non-boolean value with one error line.
+--- @param path string One of M.SWITCHES.
+--- @param value boolean
+--- @param publish function publish(values) -> committed, the driver's preference write.
+--- @param logger table The driver's logger.
+--- @param tag string The driver's log tag.
+--- @return boolean committed
+function M.set_switch(path, value, publish, logger, tag)
+	if M.SWITCHES[path] == nil or type(value) ~= "boolean" then
+		logger.error(tag, "Refused layout emulation switch %s = %s.", tostring(path), tostring(value))
+		return false
+	end
+	return publish({ [path] = value })
+end
+
+--- Publishes the choice of the emulated layout (M.choice_values) through the
+--- driver, or refuses an unknown choice with one error line.
+--- @param choice string
+--- @param recents table The current recent layouts.
+--- @param publish function publish(values) -> committed.
+--- @param logger table The driver's logger.
+--- @param tag string The driver's log tag.
+--- @return boolean committed
+function M.choose(choice, recents, publish, logger, tag)
+	local values = M.choice_values(choice, recents)
+	if values == nil then
+		logger.error(tag, "Refused emulated layout choice %s.", tostring(choice))
+		return false
+	end
+	return publish(values)
+end
+
 return M

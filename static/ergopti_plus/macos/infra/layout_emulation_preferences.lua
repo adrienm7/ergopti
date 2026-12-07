@@ -82,11 +82,7 @@ end
 --- @param value boolean
 --- @return boolean committed
 function M.set_switch(state, save_prefs, path, value)
-	if Settings.SWITCHES[path] == nil or type(value) ~= "boolean" then
-		Logger.error(LOG, "Refused layout emulation switch %s = %s.", tostring(path), tostring(value))
-		return false
-	end
-	return publish(state, save_prefs, { [path] = value })
+	return Settings.set_switch(path, value, function(values) return publish(state, save_prefs, values) end, Logger, LOG)
 end
 
 --- Chooses the emulated layout: "none", a built-in Ergopti variant or a registry id.
@@ -96,12 +92,8 @@ end
 --- @param choice string
 --- @return boolean committed
 function M.choose(state, save_prefs, choice)
-	local values = Settings.choice_values(choice, M.settings(state).recents)
-	if values == nil then
-		Logger.error(LOG, "Refused emulated layout choice %s.", tostring(choice))
-		return false
-	end
-	return publish(state, save_prefs, values)
+	return Settings.choose(choice, M.settings(state).recents,
+		function(values) return publish(state, save_prefs, values) end, Logger, LOG)
 end
 
 --- The « Touches de jeu » settings the menu state holds.
