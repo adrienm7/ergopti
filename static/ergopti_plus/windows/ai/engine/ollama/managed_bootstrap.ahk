@@ -928,9 +928,18 @@ class OllamaManagedBootstrap {
 			catch as Err
 				LoggerWarn("LLM.managed", "Pull percentage observer raised: {1}.", Err.Message)
 		}
-		SetTimer(ObjBindMethod(this, "_PollMenuPullPercent", Operation, PullOwner, Told),
-			-TimingsGet("llm", "pull_progress_poll_ms"))
+		this._RearmPullPercentPoll("_PollMenuPullPercent", Operation, PullOwner, Told)
 		return true
+	}
+
+	/**
+	 * Polls a running pull's percentage again after one poll interval; the menu
+	 * and the first-use pollers share this one cadence.
+	 * @param {String} Method The poller to call again.
+	 * @param {Any} Args Its arguments.
+	 */
+	_RearmPullPercentPoll(Method, Args*) {
+		SetTimer(ObjBindMethod(this, Method, Args*), -TimingsGet("llm", "pull_progress_poll_ms"))
 	}
 
 	/** A menu operation cannot borrow another request or reset its deadline. */
@@ -1057,8 +1066,7 @@ class OllamaManagedBootstrap {
 			Told := Percent
 			this._ShowPullPercent(Percent)
 		}
-		SetTimer(ObjBindMethod(this, "_PollBootstrapPullPercent", PullOwner, Told),
-			-TimingsGet("llm", "pull_progress_poll_ms"))
+		this._RearmPullPercentPoll("_PollBootstrapPullPercent", PullOwner, Told)
 		return true
 	}
 
