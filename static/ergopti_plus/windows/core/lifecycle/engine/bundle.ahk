@@ -99,10 +99,6 @@ global _BundleDir := ""
 ; pass retries them. The boot pass result is kept for the deferred pass to log.
 global _BundleRetryRoots := []
 global _BundleBootSweep := ""
-; Delay before the second sweep pass: long enough for the replaced driver's
-; images and WebView2 children to be released, short enough to free the disk
-; in the same session.
-global BUNDLE_DEFERRED_SWEEP_MS := 60000
 
 ; CNG constants must be initialized before the first compiled asset check.
 ; Bootstrap errors use OutputDebug because the central logger is not ready yet.
@@ -397,7 +393,18 @@ _Bundle_SweepAtBoot(BundleDir) {
 	global _BundleBootSweep, _BundleRetryRoots
 	_BundleBootSweep := _Bundle_SweepStaleWorkspaces(BundleDir, PLC_CurrentProcessIdStrict(), _BundleRetryRoots)
 	_BundleRetryRoots := []
-	SetTimer(_Bundle_DeferredSweep, -BUNDLE_DEFERRED_SWEEP_MS)
+}
+
+/**
+ * Arms the second sweep pass once the timing registry is loaded (the boot
+ * pass runs inside Bundle_Init, before it). Nothing to arm when no boot sweep
+ * ran, as in a detached worker that reads its bundle only.
+ */
+Bundle_ArmDeferredSweep() {
+	global _BundleBootSweep
+	if !(_BundleBootSweep is Map)
+		return
+	SetTimer(_Bundle_DeferredSweep, -TimingsGet("ui", "bundle_deferred_sweep_ms"))
 }
 
 ; The archive extractor is the bsdtar that Windows ships as System32\tar.exe

@@ -1068,6 +1068,13 @@ suspend_pending_poll_ms = 25
 # AHK: core/lifecycle/engine/reload/terminal_handoff.ahk.
 reload_successor_deadline_ms = 30000
 
+# Windows: the delay before the second sweep of stale bundle workspaces, long
+# enough for the replaced driver's images and WebView2 children to be released,
+# short enough to free the disk in the same session. Armed once the registry is
+# loaded: the boot sweep itself runs before it, inside Bundle_Init.
+# AHK: core/lifecycle/engine/bundle.ahk Bundle_ArmDeferredSweep.
+bundle_deferred_sweep_ms = 60000
+
 # Windows: the quiet time a burst of many saved sources (a pull, a checkout, a
 # sync) needs before the developer source watcher reloads. Pinned to
 # BULK_SETTLE_SEC of _shared/core/lifecycle/engine/reload/gate.lua, the macOS
