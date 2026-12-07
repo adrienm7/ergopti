@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of the dictionary layer (docs/design/dictionary-autocorrect.md), read against the shipped dictionaries by _shared/tests/lua/dictionary/dictionary_contract.lua (macOS and Linux runners) and windows/tests/unit/dictionary/test_dictionary.ahk. A setup names the layer's languages (`selected`) and the languages typed in the window (`typed`); `reason` is why nothing is offered. Regenerate an entry only after checking the new decision by hand.",
+	"description": "Shared decisions of the dictionary layer (docs/design/dictionary-autocorrect.md), read against the shipped dictionaries by _shared/tests/lua/hotstrings/dictionary_contract.lua (macOS and Linux runners) and windows/tests/unit/dictionary/test_dictionary.ahk. A setup names the layer's languages (`selected`) and the languages typed in the window (`typed`); `reason` is why nothing is offered. Regenerate an entry only after checking the new decision by hand.",
 	"setups": {
 		"fr": { "selected": ["fr"], "typed": [] },
 		"en": { "selected": ["en"], "typed": [] },

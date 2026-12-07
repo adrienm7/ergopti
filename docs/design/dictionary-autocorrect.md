@@ -144,7 +144,7 @@ macOS and Linux run `_shared/dictionary/engine/` (charset, store, engine).
 Windows runs the AutoHotkey port `windows/dictionary/engine/dictionary.ahk`
 over the same data files. `_shared/tests/corpus/dictionary/dictionary_vectors.json`
 holds the decisions against the shipped dictionaries, read by
-`_shared/tests/lua/dictionary/dictionary_contract.lua` (both Lua runners) and
+`_shared/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
 the AutoHotkey test, so the three drivers correct and complete identically.
 
 ## Measurements

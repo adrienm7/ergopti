@@ -135,7 +135,6 @@
 	"tree:diagnostics/ui": "linux+macos+windows",
 	"tree:dictionary": "linux+macos+windows",
 	"tree:dictionary/engine": "linux+macos+windows",
-	"tree:dictionary/ui": "macos+windows",
 	"tree:gestures": "linux+macos+windows",
 	"tree:gestures/adapters": "linux+macos+windows",
 	"tree:gestures/engine": "linux+macos+windows",

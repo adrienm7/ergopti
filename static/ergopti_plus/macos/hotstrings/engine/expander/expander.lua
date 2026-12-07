@@ -1758,17 +1758,13 @@ function M.try_repeat_feature(chars, is_ignored)
 	return true
 end
 
--- The keystats variants of the dictionary layer's output: the section names
--- Windows ledgers them under (category autocorrection).
-local DICTIONARY_CORRECTION_VARIANT = "dictionary"
-local DICTIONARY_COMPLETION_VARIANT = "dictionary_completion"
-
 --- Sends a dictionary correction (dictionary/engine/dictionary_layer.lua) as an
 --- autocorrection hotstring on the end-character path: the typed word is
 --- erased, the correction typed, then the held-back end character replayed;
 --- one Backspace right after it brings the typed word and the end character
 --- back (M.undo_on_backspace), as for any literal hotstring.
---- @param correction table { word, output, erase } The layer's answer.
+--- @param correction table { word, output, erase, section } The layer's answer; its
+---   section ([ledger] of _shared/dictionary/data/constants.toml) is the keystats variant.
 --- @param chars string The end character typed, not on screen yet.
 --- @param char_len number Its code points.
 --- @return boolean fired
@@ -1808,7 +1804,7 @@ function M.try_dictionary_correction(correction, chars, char_len)
 				LlmContext.replace_tail(_state, correction.erase + char_len, injection.text .. (replayed or ""))
 			end
 		end,
-		false, false, "hotstring", DICTIONARY_CORRECTION_VARIANT, false, injection.replay)
+		false, false, "hotstring", correction.section, false, injection.replay)
 	if not replacement_ok then return false end
 	remember_undo(true, word, injection.text .. (replayed or ""), replayed, false, true,
 		buffer_before, boundary_before)
@@ -1819,7 +1815,7 @@ end
 --- Types an accepted dictionary completion: the missing letters when the
 --- typed prefix is kept, else the whole word over the prefix (`evene` →
 --- `événements`). Refused when the buffer changed since it was shown.
---- @param completion table { output, erase, suffix } The layer's answer.
+--- @param completion table { output, erase, suffix, section } The layer's answer.
 --- @param shown_buffer string The buffer it was computed for.
 --- @return boolean applied
 function M.apply_dictionary_completion(completion, shown_buffer)
@@ -1841,7 +1837,7 @@ function M.apply_dictionary_completion(completion, shown_buffer)
 			_state.buffer = next_buffer
 			if _state.llm_context_text ~= nil then LlmContext.replace_tail(_state, deletes, text) end
 		end,
-		false, false, "hotstring", DICTIONARY_COMPLETION_VARIANT, false)
+		false, false, "hotstring", completion.section, false)
 	if applied ~= true then return false end
 	Logger.debug(LOG, "Dictionary completion: typed '%s' (%d deletion(s)).", text, deletes)
 	return true

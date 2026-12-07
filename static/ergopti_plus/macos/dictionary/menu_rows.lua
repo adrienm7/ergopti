@@ -1,4 +1,4 @@
---- dictionary/ui/menu_rows.lua
+--- dictionary/menu_rows.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Menu Rows (macOS)
@@ -90,7 +90,7 @@ function M.languages(ctx)
 		app_name = front and WindowInfo.frontmost_application_name() or nil,
 		disabled_apps = settings.disabled_apps,
 		set_languages = function(list) return commit(ctx, "languages", list) end,
-		set_disabled_apps = function(list) return commit(ctx, "disabled_apps", list) end,
+		set_disabled_apps = function(list) return commit(ctx, require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
 	})
 end
 

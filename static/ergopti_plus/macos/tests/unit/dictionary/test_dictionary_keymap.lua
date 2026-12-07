@@ -47,6 +47,7 @@ Layer.init({
 	end,
 	cancel = function() return true end,
 	now_ns = function() return 0 end,
+	elapsed_ms = function() return 0 end,
 	front = {
 		read = function() return true, "com.example.Notes", "Notes" end,
 		watch = function(callback)

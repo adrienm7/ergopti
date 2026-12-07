@@ -39,7 +39,6 @@ local M = {}
 
 local LOG = "dictionary.layer"
 local PLATFORM = "macos"
-local NS_PER_MS = 1e6
 -- The load runs on the timer turn after the one that asked for it.
 local NEXT_TURN_SEC = 0
 
@@ -111,8 +110,8 @@ local function normalised(raw)
 	if languages == nil then languages = default_of("languages") end
 	out.languages = string_list(languages, "languages")
 	local apps = raw.disabled_apps
-	if apps == nil then apps = default_of("disabled_apps") end
-	out.disabled_apps, out.disabled_set = string_list(apps, "disabled_apps")
+	if apps == nil then apps = default_of(ConfigKeys.LEAF.DISABLED_APPS) end
+	out.disabled_apps, out.disabled_set = string_list(apps, ConfigKeys.LEAF.DISABLED_APPS)
 	return out
 end
 
@@ -226,7 +225,7 @@ local function load()
 	end
 	start_front_tracking()
 	Logger.success(LOG, "Dictionaries loaded in %.0f ms (%s).",
-		(_deps.now_ns() - started) / NS_PER_MS, table.concat(_available, ", "))
+		_deps.elapsed_ms(started), table.concat(_available, ", "))
 end
 
 --- Asks for the load on its own timer turn, when the layer is on.
@@ -245,14 +244,15 @@ end
 
 --- Gives the layer its ports. Once per driver life.
 --- @param deps table { data_dir, read_file(path), after(sec, fn) -> handle, committed,
----   cancel(handle), now_ns(), front = { read() -> ok, bundle_id, name; watch(fn) -> watcher } }
+---   cancel(handle), now_ns(), elapsed_ms(start_ns), front = { read() -> ok, bundle_id, name; watch(fn) -> watcher } }
 function M.init(deps)
 	if _deps ~= nil then error("dictionary layer: init called twice", 2) end
 	if type(deps) ~= "table" or type(deps.data_dir) ~= "string" or type(deps.read_file) ~= "function"
 		or type(deps.after) ~= "function" or type(deps.cancel) ~= "function" or type(deps.now_ns) ~= "function"
+		or type(deps.elapsed_ms) ~= "function"
 		or type(deps.front) ~= "table" or type(deps.front.read) ~= "function"
 		or type(deps.front.watch) ~= "function" then
-		error("dictionary layer: init needs data_dir, read_file, after, cancel, now_ns and front ports", 2)
+		error("dictionary layer: init needs data_dir, read_file, after, cancel, now_ns, elapsed_ms and front ports", 2)
 	end
 	Logger.start(LOG, "Initializing the dictionary layer…")
 	_deps = deps
@@ -357,7 +357,8 @@ function M.correction_for(before, start_is_word_boundary, end_chars)
 	if word == nil then return nil, "no_word" end
 	local result, reason = _engine:correct(word, active_languages())
 	if result == nil then return nil, reason end
-	return { word = word, output = result.output, erase = result.erase, kind = result.kind, language = result.language }
+	return { word = word, output = result.output, erase = result.erase, kind = result.kind, language = result.language,
+		section = result.section }
 end
 
 --- Whether a completion may be asked for now (cheap, eventtap-safe).
@@ -379,7 +380,7 @@ function M.completion_for(buffer, start_is_word_boundary)
 	local result, reason = _engine:complete(word, active_languages())
 	if result == nil then return nil, reason end
 	return { word = word, output = result.output, erase = result.erase, suffix = result.suffix,
-		language = result.language }
+		language = result.language, section = result.section }
 end
 
 
@@ -404,6 +405,8 @@ function M.production_deps()
 		after = TimerScheduler.after,
 		cancel = TimerScheduler.cancel,
 		now_ns = TimerScheduler.now_ns,
+		-- The same monotonic clock as now_ns, read in milliseconds by its owner.
+		elapsed_ms = require("infra.hotpath_profiler").elapsed_ms,
 		front = { read = FrontApplication.frontmost_identity, watch = FrontApplication.watch },
 	}
 end

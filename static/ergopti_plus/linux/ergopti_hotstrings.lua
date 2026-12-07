@@ -4163,9 +4163,9 @@ local function main()
 				blocks_text = function() return secure_focus_guard.blocks_text() == true end,
 				inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
 				-- An accepted completion joins the typing ledger as the corrections do.
-				record_completion = function(typed, output, erase)
+				record_completion = function(typed, output, erase, category)
 					keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
-						Layer.GROUP, erase, false)
+						category, erase, false)
 				end,
 				engine = engine,
 				dry_run = opts.dry_run == true,

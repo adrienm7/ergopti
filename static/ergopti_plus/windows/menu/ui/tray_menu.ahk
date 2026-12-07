@@ -107,7 +107,7 @@ global _DYNAMIC_HOTSTRINGS_ORDER := _MR_DynamicHotstringsOrder()
 #Include ../../hotstrings/ui/menu/switches.ahk
 #Include builder/submenus.ahk
 #Include builder/language_rows.ahk
-#Include ../../dictionary/ui/menu_rows.ahk
+#Include ../../dictionary/menu_rows.ahk
 #Include ../../ui/menu/menu_shortcuts.ahk
 #Include ../../ui/menu/menu_taphold.ahk
 #Include ../../apps/ui/menu/apps.ahk

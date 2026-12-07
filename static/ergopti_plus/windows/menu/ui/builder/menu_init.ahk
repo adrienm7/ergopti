@@ -378,7 +378,7 @@ _MI_StageHotstrings() {
 		; « Je tape aussi en » and « Ne plus jamais corriger » (language_rows.ahk).
 		"hotstring_typed_languages",     (*) => _HS_TypedLanguageRows(),
 		"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),
-		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/ui/menu_rows.ahk).
+		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/menu_rows.ahk).
 		"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and
 		; position — is the renderer's now; the submenu hanging off each one is

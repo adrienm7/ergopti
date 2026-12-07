@@ -1082,7 +1082,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
 				disabled_apps = settings.disabled_apps,
 				set_languages = function(list) return dictionary_changed("languages", list) end,
-				set_disabled_apps = function(list) return dictionary_changed("disabled_apps", list) end,
+				set_disabled_apps = function(list) return dictionary_changed(require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
 			})
 		end,
 		["hotstring_disabled_entries"] = function()

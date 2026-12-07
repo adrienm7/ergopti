@@ -406,6 +406,7 @@ _Dictionary_CheckedConstants(Constants) {
 			"cost_adjacent_substitution", "cost_transposition", "cost_doubled_letter", "cost_other_edit"],
 		"completion", ["min_prefix_length", "min_extra_letters", "min_zipf10"],
 		"build", ["completion_bucket_length"])
+	static Ledger := ["category", "correction_section", "completion_section", "accept_label_key"]
 	if !(Constants is Map)
 		throw Error("Dictionary constants are not a table.")
 	for Section, Keys in Required {
@@ -415,6 +416,11 @@ _Dictionary_CheckedConstants(Constants) {
 			if !Constants[Section].Has(Key) || !(Constants[Section][Key] is Number)
 				throw Error("Dictionary constants: [" . Section . "] " . Key . " missing.")
 	}
+	if !Constants.Has("ledger") || !(Constants["ledger"] is Map)
+		throw Error("Dictionary constants: [ledger] missing.")
+	for Key in Ledger
+		if !Constants["ledger"].Has(Key) || Type(Constants["ledger"][Key]) != "String" || Constants["ledger"][Key] == ""
+			throw Error("Dictionary constants: [ledger] " . Key . " missing.")
 	return Constants
 }
 
@@ -634,10 +640,10 @@ _Dictionary_Frequency(Engine, Word, Languages, &BestLanguage := "") {
 ; =============================
 ; =============================
 
-; Whether a candidate is at least Floor in one of several frequent tables.
-_Dictionary_AnyAbove(Tables, Candidate, Floor) {
+; Whether a candidate is at least MinZipf in one of several frequent tables.
+_Dictionary_AnyAbove(Tables, Candidate, MinZipf) {
 	for Table in Tables
-		if Table.Get(Candidate, 0) >= Floor
+		if Table.Get(Candidate, 0) >= MinZipf
 			return true
 	return false
 }
@@ -660,7 +666,7 @@ _Dictionary_Edits(Engine, Lower, Alphabet, Languages) {
 	Near := Engine.Neighbours, Folds := Engine.Charset.Folds
 	Adjacent := C["cost_adjacent_substitution"], Doubled := C["cost_doubled_letter"]
 	Other := C["cost_other_edit"], Transposition := C["cost_transposition"]
-	Floor := C["min_candidate_zipf10"]
+	MinZipf := C["min_candidate_zipf10"]
 	Tables := []
 	for Language in Languages
 		Tables.Push(_Dictionary_Dict(Engine, Language).Frequent)
@@ -689,7 +695,7 @@ _Dictionary_Edits(Engine, Lower, Alphabet, Languages) {
 		NearCh := Near.Get(Ch, "")
 		; Deletion: the typed letter I is extra.
 		Candidate := Prefix[I] . Suffix[I + 1]
-		if First.Get(Candidate, 0) >= Floor || (Second && (Second.Get(Candidate, 0) >= Floor || (Rest && _Dictionary_AnyAbove(Tables, Candidate, Floor)))) {
+		if First.Get(Candidate, 0) >= MinZipf || (Second && (Second.Get(Candidate, 0) >= MinZipf || (Rest && _Dictionary_AnyAbove(Tables, Candidate, MinZipf)))) {
 			if Ch == PrevCh || Ch == NextCh
 				Cost := Doubled
 			else if IsObject(NearCh) && ((PrevCh != "" && NearCh.Has(PrevCh)) || (NextCh != "" && NearCh.Has(NextCh)))
@@ -701,14 +707,14 @@ _Dictionary_Edits(Engine, Lower, Alphabet, Languages) {
 		; Transposition of letters I and I + 1.
 		if I < N && Ch !== NextCh {
 			Candidate := Prefix[I] . NextCh . Ch . Suffix[I + 2]
-			if First.Get(Candidate, 0) >= Floor || (Second && (Second.Get(Candidate, 0) >= Floor || (Rest && _Dictionary_AnyAbove(Tables, Candidate, Floor))))
+			if First.Get(Candidate, 0) >= MinZipf || (Second && (Second.Get(Candidate, 0) >= MinZipf || (Rest && _Dictionary_AnyAbove(Tables, Candidate, MinZipf))))
 				_Dictionary_Record(Costs, Candidate, Transposition)
 		}
 		; Substitution of letter I.
 		Head := Prefix[I], Tail := Suffix[I + 1]
 		for Letter in Alphabet {
 			Candidate := Head . Letter . Tail
-			if Letter !== Ch && (First.Get(Candidate, 0) >= Floor || (Second && (Second.Get(Candidate, 0) >= Floor || (Rest && _Dictionary_AnyAbove(Tables, Candidate, Floor)))))
+			if Letter !== Ch && (First.Get(Candidate, 0) >= MinZipf || (Second && (Second.Get(Candidate, 0) >= MinZipf || (Rest && _Dictionary_AnyAbove(Tables, Candidate, MinZipf)))))
 				_Dictionary_Record(Costs, Candidate,
 					((IsObject(NearCh) && NearCh.Has(Letter)) || Folds[Ch] == Folds.Get(Letter, "")) ? Adjacent : Other)
 		}
@@ -719,7 +725,7 @@ _Dictionary_Edits(Engine, Lower, Alphabet, Languages) {
 		Head := Prefix[I], Tail := Suffix[I]
 		for Letter in Alphabet {
 			Candidate := Head . Letter . Tail
-			if First.Get(Candidate, 0) >= Floor || (Second && (Second.Get(Candidate, 0) >= Floor || (Rest && _Dictionary_AnyAbove(Tables, Candidate, Floor))))
+			if First.Get(Candidate, 0) >= MinZipf || (Second && (Second.Get(Candidate, 0) >= MinZipf || (Rest && _Dictionary_AnyAbove(Tables, Candidate, MinZipf))))
 				_Dictionary_Record(Costs, Candidate,
 					((I > 1 && Letter == Lower[I - 1]) || (I <= N && Letter == Lower[I])) ? Doubled : Other)
 		}
@@ -769,7 +775,8 @@ Dictionary_Correct(Engine, Typed, Active, &Reason := "") {
 	}
 	if Best != ""
 		return { Output: Dictionary_ApplyCase(Engine.Charset, Best, Word.Shape), Erase: Word.Chars.Length,
-			Kind: "accent", Language: BestLanguage }
+			Kind: "accent", Language: BestLanguage, Category: Engine.Constants["ledger"]["category"],
+			Section: Engine.Constants["ledger"]["correction_section"] }
 
 	; 2. One edit away.
 	if N < C["min_edit_word_length"] {
@@ -804,7 +811,8 @@ Dictionary_Correct(Engine, Typed, Active, &Reason := "") {
 		return ""
 	}
 	return { Output: Dictionary_ApplyCase(Engine.Charset, First, Word.Shape), Erase: Word.Chars.Length,
-		Kind: "edit", Language: FirstLanguage }
+		Kind: "edit", Language: FirstLanguage, Category: Engine.Constants["ledger"]["category"],
+		Section: Engine.Constants["ledger"]["correction_section"] }
 }
 
 
@@ -873,5 +881,6 @@ Dictionary_Complete(Engine, Typed, Active, &Reason := "") {
 	}
 	Output := Dictionary_ApplyCase(Engine.Charset, Best, Word.Shape)
 	Suffix := SubStr(Output, 1, StrLen(Typed)) == Typed ? SubStr(Output, StrLen(Typed) + 1) : ""
-	return { Output: Output, Erase: Word.Chars.Length, Suffix: Suffix, Language: BestLanguage }
+	return { Output: Output, Erase: Word.Chars.Length, Suffix: Suffix, Language: BestLanguage,
+		Category: Engine.Constants["ledger"]["category"], Section: Engine.Constants["ledger"]["completion_section"] }
 }

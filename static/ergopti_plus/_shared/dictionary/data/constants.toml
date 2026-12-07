@@ -38,6 +38,16 @@ min_extra_letters = 2
 # A completion is never rarer than this.
 min_zipf10 = 30
 
+[ledger]
+# What the typing ledger and the keystats record a dictionary output under: an
+# autocorrection, in sections of its own so the layer's work can be told apart
+# from the catalogue's. Read by the three drivers through the engine's results.
+category = "autocorrection"
+correction_section = "dictionary"
+completion_section = "dictionary_completion"
+# The i18n key naming the key that accepts a completion, for the bubble.
+accept_label_key = "ui_typing.key_tab"
+
 [build]
 # The words hashed at load: every word a correction or a completion may
 # produce. It must not exceed min_candidate_zipf10 nor [completion]

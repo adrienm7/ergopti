@@ -34,19 +34,10 @@ local LEAF = require("settings.engine.keys").LEAF
 
 local LOG = "dictionary.layer"
 
--- A correction is logged and ledgered as an autocorrection of the dictionary
--- section, a completion of the dictionary_completion section, as on Windows.
-M.GROUP = "autocorrection"
-M.SECTION = LEAF.DICTIONARY
-M.COMPLETION_SECTION = LEAF.DICTIONARY .. "_completion"
-
 -- End characters that never finish a word to correct, as on Windows: an
 -- apostrophe joins an elision to the next word (« jusqu' », « aujourd'hui »),
 -- and Enter or Tab submit or move instead of ending prose.
 local NOT_WORD_ENDS = { ["'"] = true, ["’"] = true, ["\n"] = true, ["\r"] = true, ["\t"] = true }
-
--- The label of the accept key in the overlay's shortcut column.
-local ACCEPT_LABEL_KEY = "ui_typing.key_tab"
 
 -- One UTF-8 code point.
 local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
@@ -91,12 +82,12 @@ end
 ---   overlay = core/ui/ui/tooltip/llm or nil, prediction = the AI prediction engine or nil,
 ---   translate = function(key) -> text, capture_text_owner = function() -> destination|nil,
 ---   blocks_text = function() -> boolean, inject = function(erase, text, destination) -> delivery,
----   record_completion = function(typed, output, erase) ledgers an accepted completion,
+---   record_completion = function(typed, output, erase, category) ledgers an accepted completion,
 ---   engine = the hotstring engine, dry_run = boolean }
 function M.init(ports)
 	if _ports ~= nil then error("the dictionary layer is already initialised", 2) end
 	if type(ports) ~= "table" then error("the dictionary layer needs its ports", 2) end
-	for _, name in ipairs({ "typed_languages", "typed_language_lists", "defer", "translate",
+	for _, name in ipairs({ LEAF.TYPED_LANGUAGES, "typed_language_lists", "defer", "translate",
 		"capture_text_owner", "blocks_text", "inject", "decode_toml", "record_completion" }) do
 		if type(ports[name]) ~= "function" then error("the dictionary layer needs the " .. name .. " port", 2) end
 	end
@@ -305,8 +296,9 @@ function M.correction(ctx)
 		consume_terminator = false,
 		replay_terminator  = ctx.terminator,
 		final_result       = false,
-		group              = M.GROUP,
-		section            = M.SECTION,
+		-- The category and section of _shared/dictionary/data/constants.toml [ledger].
+		group              = correction.category,
+		section            = correction.section,
 		is_private         = false,
 		dictionary         = { kind = correction.kind, language = correction.language },
 	}
@@ -354,7 +346,7 @@ function M.on_key(ctx)
 				and { { type = "equal", text = word }, { type = "insert", text = completion.suffix } }
 				or { { type = "insert", text = completion.output } }
 			local candidates = { { to_type = completion.output, chunks = chunks,
-				shortcut_label = _ports.translate(ACCEPT_LABEL_KEY) } }
+				shortcut_label = _ports.translate(completion.accept_label_key) } }
 			-- Someone else's overlay content (an AI answer arriving) is never replaced.
 			local mine = _offer ~= nil and _ports.overlay.shows(_offer.candidates)
 			if not mine and _ports.overlay.is_showing() then
@@ -407,7 +399,7 @@ function M.handle_shortcut(detail)
 	if called and type(delivery) == "table" and delivery.ok == true then
 		-- The field holds the accepted word: the buffer follows it as after an expansion.
 		_ports.engine:apply_expansion({ backspace_count = erase, replacement = text })
-		_ports.record_completion(offer.typed, completion.output, erase)
+		_ports.record_completion(offer.typed, completion.output, erase, completion.category)
 		Logger.debug(LOG, "Completion accepted (%s): %d char(s) erased, %d typed.",
 			completion.language, erase, codepoints(text))
 		return true

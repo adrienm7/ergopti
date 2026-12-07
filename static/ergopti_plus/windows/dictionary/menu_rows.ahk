@@ -1,4 +1,4 @@
-﻿; dictionary/ui/menu_rows.ahk
+﻿; dictionary/menu_rows.ahk
 
 ; ==============================================================================
 ; MODULE: Dictionary Menu Rows
@@ -20,7 +20,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\_generated\config_keys.ahk
 
 /**
  * A list with a value added or removed, sorted (menu_rows.lua toggled).

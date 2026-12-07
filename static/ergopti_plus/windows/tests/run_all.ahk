@@ -259,7 +259,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../menu/ui/builder/submenus.ahk
 ; The « Je tape aussi en » and disabled-entry rows (test_language_rows.ahk).
 #Include ../menu/ui/builder/language_rows.ahk
-#Include ../dictionary/ui/menu_rows.ahk
+#Include ../dictionary/menu_rows.ahk
 #Include ../_generated/features_manifest.ahk
 #Include ../menu/engine/manifest_reader.ahk
 ; Native manifest-built menu rows use the same pure label owner as tray boot.

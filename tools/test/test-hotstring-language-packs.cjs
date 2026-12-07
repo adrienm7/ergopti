@@ -42,6 +42,10 @@ const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.jso
 
 // Rows under hotstrings.* that are not hotstring sections: the J→★ key remap.
 const NOT_A_HOTSTRING = new Set(['hotstrings.magic_key.replace']);
+// Groups under hotstrings.* that hold no hotstring section: the offline
+// dictionary layer's switches and lists (docs/design/dictionary-autocorrect.md),
+// whose switches start off as plain booleans.
+const NOT_A_HOTSTRING_GROUP = new Set(['dictionary']);
 
 const errors = [];
 const tomlOwnData = require('./fixtures/toml-own-data.cjs');
@@ -380,7 +384,8 @@ for (const lang of languages) {
 
 // Opt-in: every bundled or dynamic hotstring section ships disabled.
 for (const [category, rows] of Object.entries(featureRows)) {
-	if (!Array.isArray(rows) || category === 'personal') continue;
+	if (!Array.isArray(rows) || category === 'personal' || NOT_A_HOTSTRING_GROUP.has(category))
+		continue;
 	for (const row of rows) {
 		const p = `hotstrings.${category}.${row.id}`;
 		if (NOT_A_HOTSTRING.has(p)) continue;

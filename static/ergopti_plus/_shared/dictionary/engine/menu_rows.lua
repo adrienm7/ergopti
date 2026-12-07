@@ -7,7 +7,7 @@
 --- list row of _shared/menu/data/menu.toml: « Langues du dictionnaire » with a
 --- checkbox per shipped dictionary, then « Désactiver dans <application> » for
 --- the window in front. Windows builds the same rows in
---- windows/dictionary/ui/menu_rows.ahk.
+--- windows/dictionary/menu_rows.ahk.
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
 

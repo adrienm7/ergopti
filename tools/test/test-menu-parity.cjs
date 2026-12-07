@@ -818,6 +818,7 @@ const OPENS_SUBMENU = {
 		}
 	],
 	hotstrings_params: 'hotstrings_params_group',
+	hotstrings_dictionary: 'hotstrings_dictionary_group',
 	word_expanders: [
 		'word_expanders_menu',
 		{
@@ -5927,7 +5928,9 @@ if (unreasoned.length < UNREASONED_BASELINE) {
 // (debug_tests_menu, 7ba86d9506) render through the shared renderer.
 // hs 24 → 25, linux 23 → 24: the « Rangées émulées » group (layout_emulated_rows_group)
 // renders its four rows through the shared renderer on both.
-const RENDERED_THROUGH_SHARED = { hs: 25, linux: 25 };
+// hs 25 → 26, linux 25 → 26: the « Dictionnaire » group (hotstrings_dictionary_group)
+// renders its two switches and its language list through the shared renderer.
+const RENDERED_THROUGH_SHARED = { hs: 26, linux: 26 };
 
 const DRIVER_ROOTS = {
 	hs: path.join(SP, 'macos'),

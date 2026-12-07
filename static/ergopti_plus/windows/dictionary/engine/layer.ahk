@@ -45,11 +45,6 @@ global DICTIONARY_WORD_JOINERS := Chr(0x27) . Chr(0x2019)
 ; editing the text behind them could change what was already sent.
 global DICTIONARY_HELD_END_KEYS := "`r`n`t"
 
-; The category and sections a dictionary fire is logged under: a correction is
-; an autocorrection, as the design sends it.
-global DICTIONARY_FIRE_CATEGORY := "autocorrection"
-global DICTIONARY_CORRECTION_SECTION := "dictionary"
-global DICTIONARY_COMPLETION_SECTION := "dictionary_completion"
 
 
 
@@ -376,8 +371,9 @@ DictionaryLayer_CorrectionSpec(Char) {
 		OnlyText: true,
 		FinalResult: false,
 		IsPrivate: false,
-		Category: DICTIONARY_FIRE_CATEGORY,
-		Section: DICTIONARY_CORRECTION_SECTION
+		; The category and section come from constants.toml [ledger], through the engine.
+		Category: Result.Category,
+		Section: Result.Section
 	}
 }
 
@@ -422,12 +418,13 @@ DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGenerati
 	HotPath_LogIfSlow("Dictionary.Complete", Started, "letters=" . StrLen(Word))
 	if !IsObject(Result)
 		return ""
-	Offer := { Word: Word, Output: Result.Output, Suffix: Result.Suffix, Buffer: HSE_Buffer,
+	Offer := { Word: Word, Output: Result.Output, Suffix: Result.Suffix, Category: Result.Category,
+		Section: Result.Section, Buffer: HSE_Buffer,
 		ContentGeneration: ContentGeneration, InputGeneration: InputGeneration, Surface: 0 }
 	Layer.Offer := Offer
 	Layer.TabKeyDownSeen := false
 	return [{ Text: Result.Output, TriggerLabel: KeyNameComboLabel(UI_LLM_HINT_ACCEPT_KEY), Glyph: "",
-		GlyphNameKey: "", ColorHex: "", DurationSec: 0, Trigger: Word, Category: DICTIONARY_FIRE_CATEGORY,
+		GlyphNameKey: "", ColorHex: "", DurationSec: 0, Trigger: Word, Category: Result.Category,
 		IsDimmed: false, IsPrivate: false, DictionaryOffer: Offer }]
 }
 
@@ -526,8 +523,8 @@ DictionaryLayer_CompletionTryAccept() {
 		OnlyText: true,
 		FinalResult: false,
 		IsPrivate: false,
-		Category: DICTIONARY_FIRE_CATEGORY,
-		Section: DICTIONARY_COMPLETION_SECTION
+		Category: Offer.Category,
+		Section: Offer.Section
 	}
 	PreviousCritical := Critical("On")
 	try {
@@ -543,7 +540,7 @@ DictionaryLayer_CompletionTryAccept() {
 			return false
 		}
 		_PrefixCommitPostFireEffect(Effect)
-		_HSE_QueueFireLog(Offer.Word, Offer.Output, "star", DICTIONARY_FIRE_CATEGORY, DICTIONARY_COMPLETION_SECTION)
+		_HSE_QueueFireLog(Offer.Word, Offer.Output, "star", Offer.Category, Offer.Section)
 		LoggerDebug("Dictionary", "Completion accepted ({1}).", Erases ? "rewritten" : "suffix")
 		return true
 	} finally Critical(PreviousCritical)

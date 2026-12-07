@@ -15,16 +15,20 @@ local Dictionary = require("dictionary.engine")
 local LAYER = "dictionary.engine.dictionary_layer"
 local TAB = require("platform.input.evdev_codes").KEY_TAB
 
---- A shared engine double: one accent correction and two completions.
+--- A shared engine double: one accent correction and two completions, with the
+--- [ledger] fields the shared engine adds to its answers.
 local function scripted_engine()
 	return {
 		correct = function(_, word)
-			if word == "tres" then return { output = "très", erase = 4, kind = "accent", language = "fr" } end
+			if word == "tres" then return { output = "très", erase = 4, kind = "accent", language = "fr",
+				category = "autocorrection", section = "dictionary" } end
 			return nil, "no_candidate"
 		end,
 		complete = function(_, word)
-			if word == "bonj" then return { output = "bonjour", erase = 4, suffix = "our", language = "fr" } end
-			if word == "evene" then return { output = "événement", erase = 5, language = "fr" } end
+			if word == "bonj" then return { output = "bonjour", erase = 4, suffix = "our", language = "fr",
+				category = "autocorrection", section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" } end
+			if word == "evene" then return { output = "événement", erase = 5, language = "fr",
+				category = "autocorrection", section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" } end
 			return nil, "no_candidate"
 		end,
 	}

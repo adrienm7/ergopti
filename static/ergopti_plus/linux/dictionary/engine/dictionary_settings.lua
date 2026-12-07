@@ -28,6 +28,7 @@ local Codec = require("core.text.engine.toml_codec")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local KEY = require("settings.engine.keys").KEY
 local LEAF = require("settings.engine.keys").LEAF
+local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "dictionary.settings"
 
@@ -61,9 +62,7 @@ end
 --- Whether a value is a list of non-empty strings.
 local function is_string_list(value)
 	if type(value) ~= "table" then return false end
-	local count = 0
-	for _ in pairs(value) do count = count + 1 end
-	if count ~= #value then return false end
+	if TableUtil.count(value) ~= #value then return false end
 	for _, item in ipairs(value) do
 		if type(item) ~= "string" or item == "" then return false end
 	end

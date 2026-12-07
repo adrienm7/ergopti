@@ -6,7 +6,7 @@
 ; Replays every section of
 ; _shared/tests/corpus/dictionary/dictionary_vectors.json against the
 ; AutoHotkey port (dictionary/engine/dictionary.ahk) over the shipped
-; dictionaries, as _shared/tests/lua/dictionary/dictionary_contract.lua does for
+; dictionaries, as _shared/tests/lua/hotstrings/dictionary_contract.lua does for
 ; the shared Lua engine on macOS and Linux, so the three drivers correct and
 ; complete identically. A malformed file is refused.
 ; ==============================================================================

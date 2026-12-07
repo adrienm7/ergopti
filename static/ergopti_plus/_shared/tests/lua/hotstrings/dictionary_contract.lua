@@ -1,4 +1,4 @@
---- _shared/tests/lua/dictionary/dictionary_contract.lua
+--- _shared/tests/lua/hotstrings/dictionary_contract.lua
 
 --- The shared dictionary layer answers every vector of
 --- _shared/tests/corpus/dictionary/dictionary_vectors.json against the shipped

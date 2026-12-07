@@ -34,6 +34,7 @@ local function fresh_layer()
 		end,
 		cancel = function() return true end,
 		now_ns = function() return 0 end,
+		elapsed_ms = function() return 0 end,
 		front = {
 			read = function()
 				ports.reads = ports.reads + 1

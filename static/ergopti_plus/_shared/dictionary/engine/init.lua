@@ -58,6 +58,11 @@ local function checked_constants(constants)
 		completion = { "min_prefix_length", "min_extra_letters", "min_zipf10" },
 		build = { "completion_bucket_length" },
 	}
+	assert(type(constants.ledger) == "table", "dictionary constants: [ledger] missing")
+	for _, key in ipairs({ "category", "correction_section", "completion_section", "accept_label_key" }) do
+		assert(type(constants.ledger[key]) == "string" and constants.ledger[key] ~= "",
+			"dictionary constants: [ledger] " .. key .. " missing")
+	end
 	for section, keys in pairs(required) do
 		assert(type(constants[section]) == "table", "dictionary constants: [" .. section .. "] missing")
 		for _, key in ipairs(keys) do
@@ -266,7 +271,7 @@ end
 --- The correction of a finished word, or nil and the reason there is none.
 --- @param typed string The word as typed, without its end character.
 --- @param active table Result of M.active_languages.
---- @return table|nil, string|nil { output, erase, kind, language }
+--- @return table|nil, string|nil { output, erase, kind, language, category, section }
 function Engine:correct(typed, active)
 	if not active.autocorrect then return nil, active.reason end
 	local c = self.constants.correction
@@ -289,7 +294,8 @@ function Engine:correct(typed, active)
 	end
 	if best then
 		return { output = Charset.apply_case(self.charset, best, word.shape), erase = #word.chars,
-			kind = "accent", language = best_language }
+			kind = "accent", language = best_language,
+			category = self.constants.ledger.category, section = self.constants.ledger.correction_section }
 	end
 
 	-- 2. One edit away.
@@ -315,7 +321,8 @@ function Engine:correct(typed, active)
 	local first, second = scores[1], scores[2]
 	if second and first.score - second.score < c.edit_margin_zipf10 then return nil, "ambiguous" end
 	return { output = Charset.apply_case(self.charset, first.word, word.shape), erase = #word.chars,
-		kind = "edit", language = first.language }
+		kind = "edit", language = first.language,
+		category = self.constants.ledger.category, section = self.constants.ledger.correction_section }
 end
 
 
@@ -330,7 +337,7 @@ end
 --- The completion of a word being typed, or nil and the reason there is none.
 --- @param typed string The letters typed so far.
 --- @param active table Result of M.active_languages.
---- @return table|nil, string|nil { output, erase, suffix, language }
+--- @return table|nil, string|nil { output, erase, suffix, language, category, section, accept_label_key }
 function Engine:complete(typed, active)
 	local c = self.constants.completion
 	local word, reason = self:_read(typed)
@@ -362,7 +369,9 @@ function Engine:complete(typed, active)
 	local output = Charset.apply_case(self.charset, best, word.shape)
 	local suffix = nil
 	if output:sub(1, #typed) == typed then suffix = output:sub(#typed + 1) end
-	return { output = output, erase = #word.chars, suffix = suffix, language = best_language }
+	return { output = output, erase = #word.chars, suffix = suffix, language = best_language,
+		category = self.constants.ledger.category, section = self.constants.ledger.completion_section,
+		accept_label_key = self.constants.ledger.accept_label_key }
 end
 
 return M
