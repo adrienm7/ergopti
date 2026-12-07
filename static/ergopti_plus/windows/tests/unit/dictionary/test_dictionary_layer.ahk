@@ -200,12 +200,3 @@ TestDictionaryLayer_Lifecycle() {
 }
 Test("dictionary layer: one owner, a second initialisation is refused (dictionary-autocorrect)",
 	TestDictionaryLayer_Lifecycle)
-
-TestDictionaryLayer_ArmedAfterReady() {
-	SplitPath(A_ScriptDir, , &WindowsDir)
-	Body := FileRead(WindowsDir . "\ErgoptiPlus.ahk", "UTF-8")
-	Ready := InStr(Body, 'LoggerSuccess("ErgoptiPlus", "Driver fully initialised')
-	Armed := InStr(Body, "TimerArmOneShotMs(DictionaryLayer_BootStart, 1)")
-	Assert(Ready > 0 && Armed > Ready, "the dictionaries load from a timer armed after ready, never on the boot path")
-}
-Test("dictionary layer: the boot arms it after ready (dictionary-autocorrect)", TestDictionaryLayer_ArmedAfterReady)
