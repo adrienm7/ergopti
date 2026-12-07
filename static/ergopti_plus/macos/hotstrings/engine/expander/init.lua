@@ -1576,7 +1576,7 @@ local function run_trigger_checks()
 	-- not even an expired one, and never under a hotstring preview the user
 	-- was shown (docs/design/dictionary-autocorrect.md, Safety and priority).
 	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
-		and Registry.is_terminator(chars) and not Terminators.matches_magic_event(chars, CoreState.magic_key)
+		and Registry.is_terminator(chars) and not star_validated
 		and not LLMBridge.is_hotstring_preview_visible() then
 		local correction = DictionaryLayer.correction_for(
 			CoreState.buffer:sub(1, #CoreState.buffer - #chars), CoreState.start_is_word_boundary, chars)
