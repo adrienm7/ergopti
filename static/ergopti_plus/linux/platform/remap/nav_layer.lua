@@ -11,6 +11,7 @@
 
 local M = {}
 local Layers = require("layouts.engine.layers.layers")
+local SourceObservation = require("layouts.engine.layers.source_observation")
 local Json = require("core.text.engine.json")
 local Toml = require("core.text.engine.toml_codec")
 local Writer = require("core.text.engine.toml_codec.writer")
@@ -228,25 +229,17 @@ end
 ---   classified user-file failures; every later load remains strict.
 --- @return table layer Native chords for the navigation layer.
 function M.load(opts)
-	local sources, eligible = {}, source_ports_current()
+	local sources, tracker = {}, SourceObservation.tracker(source_ports_current)
 	-- A legacy caller may deliberately replace a port (including a throwing
 	-- compiler). Preserve that load behavior, but never issue source provenance.
-	local observing = eligible
+	local observing = tracker.eligible
 	local reader = observing and original_read or Writer.read_classified
 	local json_decode = observing and original_json or Json.decode
 	local toml_decode = observing and original_toml or Toml.decode
 	local load_context = observing and layer_ports.load_context or Layers.load_context
 	local load_user_file = observing and layer_ports.load_user_file or Layers.load_user_file
 	local compile = observing and original_compile or M.compile
-	local function rejoin()
-		if not source_ports_current() then eligible = false end
-	end
-	local function invoke(port, ...)
-		rejoin()
-		local result = port(...)
-		rejoin()
-		return result
-	end
+	local rejoin, invoke = tracker.rejoin, tracker.invoke
 	local function remember(path, bytes, status)
 		rejoin()
 		sources[#sources + 1] = { path = path, bytes = bytes, status = status }
@@ -292,7 +285,7 @@ function M.load(opts)
 			or source.status == "absent" and source.bytes == nil) then complete = false end
 	end
 	local fields, plain = copy_fields(map)
-	if complete and eligible and source_ports_current() and plain then
+	if complete and tracker.eligible and source_ports_current() and plain then
 		observation = {}
 		-- The weak value contains the real map, never its observation key.
 		source_records[observation] = { map = map, fields = fields, sources = sources,
@@ -316,14 +309,7 @@ function M.capture_source_observation(map, observation, shared_root, config_dir)
 		return source_ports_current() and getmetatable(observation) == nil and next(observation) == nil
 			and rawequal(source_records[observation], record) and same_fields(map, record.fields)
 	end
-	local function current()
-		if not sealed() then return false end
-		for _, source in ipairs(record.sources) do
-			local bytes, status = original_read(source.path)
-			if bytes ~= source.bytes or status ~= source.status or not sealed() then return false end
-		end
-		return sealed()
-	end
+	local function current() return SourceObservation.sources_current(record.sources, original_read, sealed, "bytes") end
 	if not sealed() then return nil end
 	return { current = current, sealed = sealed }
 end
