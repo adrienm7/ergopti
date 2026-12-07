@@ -10,13 +10,17 @@
  * and that each measurement can see what it claims to measure (an aborted
  * request reaches the server, n and logprobs are detected as unsupported,
  * multi-token decoding raises the decode rate and the acceptance, a cached
- * prefix shortens the prefill).
+ * prefix shortens the prefill). It also replays the drivers' cancellation on
+ * Ollama's /api/chat: every driver streams through a curl process and cancels
+ * by killing it, which must stop the server's work for every candidate in
+ * flight, so the next trigger is not queued behind a stale generation.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('assert');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -44,6 +48,84 @@ async function check(name, body) {
 	} catch (error) {
 		results.push([name, error]);
 	}
+}
+
+/**
+ * Streams one Ollama /api/chat request through curl, as the three drivers do
+ * (Windows System32 curl.exe, macOS hs.task curl, Linux a curl process group).
+ * @param {object} mock startMock() result.
+ * @param {object} body The /api/chat body.
+ * @returns {Promise<{child: object, firstByte: Promise<number>, started: number}>}
+ */
+async function curlStream(mock, body) {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-cancel-'));
+	const file = path.join(folder, 'body.json');
+	fs.writeFileSync(file, JSON.stringify(body));
+	const curl =
+		process.platform === 'win32'
+			? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'curl.exe')
+			: 'curl';
+	const started = Date.now();
+	const child = spawn(
+		curl,
+		[
+			'-s',
+			'-N',
+			'-X',
+			'POST',
+			'-H',
+			'Content-Type: application/json',
+			'--data-binary',
+			`@${file}`,
+			`${mock.url}/api/chat`
+		],
+		{
+			stdio: ['ignore', 'pipe', 'ignore'],
+			detached: process.platform !== 'win32',
+			windowsHide: true
+		}
+	);
+	const firstByte = new Promise((resolve, reject) => {
+		child.stdout.once('data', () => resolve(Date.now() - started));
+		child.once('error', reject);
+	});
+	child.once('exit', () => fs.rmSync(folder, { recursive: true, force: true }));
+	return { child, firstByte, started };
+}
+
+/**
+ * Kills a curl the way its driver cancels it: the process group on POSIX (Linux
+ * kills the group, macOS terminates the task), TerminateProcess on Windows.
+ * @param {object} child The curl process.
+ * @returns {Promise<void>} Resolves once it exited.
+ */
+function killCurl(child) {
+	const exited = new Promise((resolve) => child.once('exit', resolve));
+	if (process.platform === 'win32') child.kill();
+	else process.kill(-child.pid, 'SIGTERM');
+	return exited;
+}
+
+/** The app's Ollama body for one candidate, with a long budget a cancel must cut. */
+function ollamaBody(temperature) {
+	const built = request('Bonjour Marc, je vous ', 15, 3);
+	return {
+		model: 'mock',
+		messages: built.messages,
+		stream: true,
+		think: false,
+		options: { temperature, num_predict: 400, stop: built.stop }
+	};
+}
+
+/** Waits until the server saw every disconnect and stopped decoding. */
+async function settled(mock, aborted) {
+	for (
+		let tries = 0;
+		tries < 200 && (mock.stats.aborted < aborted || mock.stats.active > 0);
+		tries += 1
+	)
+		await new Promise((resolve) => setTimeout(resolve, 10));
 }
 
 /**
@@ -226,6 +308,76 @@ async function main() {
 			fs.rmSync(folder, { recursive: true, force: true });
 		}
 	});
+
+	await check('killing the curl of every candidate stops the server for all of them', async () => {
+		const mock = await startMock({ decodeMsPerStep: 10, prefillMsPerToken: 0, slots: 3 });
+		try {
+			const built = request('Bonjour Marc, je vous ', 15, 3);
+			const streams = [];
+			for (const temperature of built.temperatures)
+				streams.push(await curlStream(mock, ollamaBody(temperature)));
+			await Promise.all(streams.map((stream) => stream.firstByte));
+			assert.strictEqual(mock.stats.active, 3, 'the three candidates decode at once');
+			await Promise.all(streams.map((stream) => killCurl(stream.child)));
+			await settled(mock, 3);
+			assert.strictEqual(mock.stats.aborted, 3, 'the server saw every candidate go');
+			assert.strictEqual(mock.stats.active, 0, 'and stopped decoding all of them');
+			const decodedAtCancel = mock.stats.decodedTokens;
+			await new Promise((resolve) => setTimeout(resolve, 100));
+			assert.strictEqual(
+				mock.stats.decodedTokens,
+				decodedAtCancel,
+				'nothing is decoded afterwards'
+			);
+			assert.ok(
+				decodedAtCancel < (3 * 400) / 4,
+				`${decodedAtCancel} tokens: the budget was cut short`
+			);
+			assert.deepStrictEqual(
+				mock.bodies.map((body) => body.options.temperature).sort((a, b) => a - b),
+				built.temperatures,
+				'each candidate carries its own temperature of the shared ladder'
+			);
+		} finally {
+			await mock.close();
+		}
+	});
+
+	await check(
+		'a cancel frees the slot: the next trigger is not queued behind the stale one',
+		async () => {
+			const nextTtft = async (abortOnDisconnect) => {
+				const mock = await startMock({
+					decodeMsPerStep: 5,
+					prefillMsPerToken: 0,
+					slots: 1,
+					abortOnDisconnect
+				});
+				try {
+					const stale = await curlStream(mock, ollamaBody(0.1));
+					await stale.firstByte;
+					await killCurl(stale.child);
+					const next = await curlStream(mock, ollamaBody(0.1));
+					const ttft = await next.firstByte;
+					await killCurl(next.child);
+					return { ttft, wasted: mock.stats.wastedTokens };
+				} finally {
+					await mock.close();
+				}
+			};
+			const stopping = await nextTtft(true);
+			const continuing = await nextTtft(false);
+			// A server that keeps decoding a closed stream (mlx_lm.server) queues the
+			// next trigger behind about 400 tokens of nothing; the drivers' kill is
+			// the only cancel there is, so it pays only where the server honours it.
+			assert.ok(continuing.wasted > 300, `${continuing.wasted} tokens wasted without the abort`);
+			assert.ok(stopping.wasted <= 3, `${stopping.wasted} tokens wasted with the abort`);
+			assert.ok(
+				stopping.ttft * 3 < continuing.ttft,
+				`next TTFT ${stopping.ttft} ms after an abort, ${continuing.ttft} ms without`
+			);
+		}
+	);
 
 	await check('the command line rejects incoherent options', async () => {
 		assert.throws(() => Bench.parseArgs(['--bogus'], app), /Unknown option/);

@@ -13,12 +13,17 @@
  * 1. One slot by default, serving one request at a time like Ollama with
  *    OLLAMA_NUM_PARALLEL=1, so a stale request that is not aborted delays the
  *    next one and the benchmark can see it.
- * 2. A client disconnect stops generation, as llama.cpp and Ollama do.
+ * 2. A client disconnect stops generation, as llama.cpp and Ollama do; with
+ *    abortOnDisconnect false it keeps decoding, as mlx_lm.server does, and
+ *    stats.wastedTokens counts what was decoded for nobody.
  * 3. Supports n, logprobs/top_logprobs and a trailing assistant message, the
  *    three features the variant strategies depend on; each can be switched off
  *    to test the benchmark's "unsupported" detection.
  * 4. Exposes /metrics with draft/accepted counters, the shape the benchmark
  *    diffs for speculative servers.
+ * 5. Serves Ollama's /api/chat (NDJSON stream, options.num_predict, no n)
+ *    besides the OpenAI routes, so the drivers' exact request and their
+ *    cancellation (killing the curl that holds the stream) can be replayed.
  * ==============================================================================
  */
 
@@ -32,7 +37,7 @@ const CHARS_PER_TOKEN = 4;
 /**
  * Starts the mock.
  * @param {object} options { prefillMsPerToken, decodeMsPerStep, mtpDepth,
- *   mtpAcceptance, slots, supportsN, supportsLogprobs, port }.
+ *   mtpAcceptance, slots, supportsN, supportsLogprobs, abortOnDisconnect, port }.
  * @returns {Promise<{url: string, close: Function, stats: object, bodies: object[]}>}
  */
 async function startMock(options = {}) {
@@ -44,9 +49,23 @@ async function startMock(options = {}) {
 		slots: 1,
 		supportsN: true,
 		supportsLogprobs: true,
+		// Ollama and llama.cpp stop a sequence whose client disconnected; a server
+		// that does not (mlx_lm.server) keeps decoding it to the end.
+		abortOnDisconnect: true,
 		...options
 	};
-	const stats = { requests: 0, aborted: 0, drafted: 0, accepted: 0, prefillTokens: 0 };
+	const stats = {
+		requests: 0,
+		aborted: 0,
+		drafted: 0,
+		accepted: 0,
+		prefillTokens: 0,
+		decodedTokens: 0,
+		// Tokens decoded for a client that had already gone away
+		wastedTokens: 0,
+		// Requests whose decoding is under way, to see a cancel stop them all
+		active: 0
+	};
 	const bodies = [];
 	const slotCache = [];
 	let busy = 0;
@@ -70,6 +89,7 @@ async function startMock(options = {}) {
 			route === 'completions'
 				? String(body.prompt)
 				: body.messages.map((message) => message.content).join('\n');
+		const ollama = route === 'api/chat';
 		await acquire();
 		let closed = false;
 		response.on('close', () => {
@@ -94,13 +114,31 @@ async function startMock(options = {}) {
 			const newTokens = Math.ceil((promptText.length - best) / CHARS_PER_TOKEN);
 			stats.prefillTokens += newTokens;
 			await sleep(newTokens * config.prefillMsPerToken);
-			const n = config.supportsN ? Math.max(1, body.n || 1) : 1;
-			const maxTokens = body.max_tokens || 16;
-			response.writeHead(200, { 'Content-Type': 'text/event-stream' });
+			// Ollama has no n (measured on 0.33.3) and reads its budget from options.num_predict
+			const n = config.supportsN && !ollama ? Math.max(1, body.n || 1) : 1;
+			const maxTokens = (ollama ? body.options && body.options.num_predict : body.max_tokens) || 16;
+			const streaming = !ollama || body.stream !== false;
+			response.writeHead(200, {
+				'Content-Type': ollama ? 'application/x-ndjson' : 'text/event-stream'
+			});
 			const id = `mock-${stats.requests}`;
-			const send = (payload) => response.write(`data: ${JSON.stringify({ id, ...payload })}\n\n`);
+			let whole = '';
+			const send = (payload) => {
+				if (!ollama) {
+					response.write(`data: ${JSON.stringify({ id, ...payload })}\n\n`);
+					return;
+				}
+				const content = payload.choices.map((choice) => choice.delta.content).join('');
+				if (!streaming) whole += content;
+				else
+					response.write(
+						`${JSON.stringify({ model: body.model, message: { role: 'assistant', content }, done: false })}\n`
+					);
+			};
 			const produced = new Array(n).fill(0);
-			while (!closed && produced.some((count) => count < maxTokens)) {
+			const keepDecoding = () => !closed || !config.abortOnDisconnect;
+			stats.active += 1;
+			while (keepDecoding() && produced.some((count) => count < maxTokens)) {
 				await sleep(config.decodeMsPerStep);
 				// One verified token per pass plus the accepted share of the drafted ones
 				const accepted = 1 + Math.round((config.mtpDepth - 1) * config.mtpAcceptance);
@@ -113,6 +151,8 @@ async function startMock(options = {}) {
 					for (let token = 0; token < take; token += 1)
 						text += ` ${WORDS[(produced[index] + token + index) % WORDS.length]}`;
 					produced[index] += take;
+					stats.decodedTokens += take;
+					if (closed) stats.wastedTokens += take;
 					const choice =
 						route === 'completions' ? { index, text } : { index, delta: { content: text } };
 					if (produced[index] === 1 && config.supportsLogprobs && body.logprobs) {
@@ -133,13 +173,19 @@ async function startMock(options = {}) {
 					if (!closed) send({ choices: [choice] });
 				}
 			}
-			if (!closed) {
+			stats.active -= 1;
+			const promptTokens = Math.ceil(promptText.length / CHARS_PER_TOKEN);
+			const completionTokens = produced.reduce((sum, count) => sum + count, 0);
+			if (!closed && ollama) {
+				const done = { model: body.model, done: true, done_reason: 'length' };
+				done.prompt_eval_count = promptTokens;
+				done.eval_count = completionTokens;
+				if (!streaming) done.message = { role: 'assistant', content: whole };
+				response.end(`${JSON.stringify(done)}\n`);
+			} else if (!closed) {
 				send({
 					choices: [],
-					usage: {
-						prompt_tokens: Math.ceil(promptText.length / CHARS_PER_TOKEN),
-						completion_tokens: produced.reduce((sum, count) => sum + count, 0)
-					}
+					usage: { prompt_tokens: promptTokens, completion_tokens: completionTokens }
 				});
 				response.end('data: [DONE]\n\n');
 			}
@@ -162,7 +208,12 @@ async function startMock(options = {}) {
 			response.end(JSON.stringify({ data: [{ id: 'mock' }] }));
 			return;
 		}
-		const route = request.url === '/v1/completions' ? 'completions' : 'chat/completions';
+		const route =
+			request.url === '/v1/completions'
+				? 'completions'
+				: request.url === '/api/chat'
+					? 'api/chat'
+					: 'chat/completions';
 		let raw = '';
 		request.on('data', (chunk) => (raw += chunk));
 		request.on('end', () => {

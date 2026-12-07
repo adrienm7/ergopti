@@ -53,6 +53,15 @@ property of the server, not of the app:
 - Ollama and llama.cpp are expected to stop. This is unverified per version.
   The replay phase measures it: a server that keeps going delays the next
   trigger's time to first token (TTFT).
+- Killing the curl that holds the stream is the cancel every driver has, and
+  it is enough for a server that honours the disconnect. Since 2026-12-07
+  `tools/test/test-ai-keystroke-bench.cjs` replays it on the mock's
+  `/api/chat` with each driver's kill (the process group on POSIX,
+  TerminateProcess on Windows): the server sees every candidate go, decodes
+  nothing afterwards, and the next trigger is served at once. The same test
+  with a server that keeps decoding (`abortOnDisconnect: false`, the
+  `mlx_lm.server` behaviour) wastes the whole budget and queues the next
+  trigger behind it, so the check can fail.
 - `mlx_lm.server` serves one request at a time. A comment in the macOS engine
   says an unreleased stream blocks the next prediction there.
 
@@ -269,10 +278,12 @@ Each item says whether it is implemented.
    `concurrent` field (`batching.lua`). This is expected to cut the time to
    the last candidate from about 3× to about 1.2–1.5× one candidate
    (expectation).
-4. **Abort at the server.** Check with the replay phase that each backend
-   stops on disconnect (`wasted ms` and the next TTFT). Where it does not
-   (`mlx_lm.server`), keep one request in flight and drop the stale
-   continuation rather than queueing it.
+4. **Abort at the server.** Verified on the mock on 2026-12-07 (section 1,
+   Cancellation): the drivers' kill stops a server that honours the
+   disconnect, for every candidate in flight. `mlx_lm.server` keeps one
+   request in flight (its candidates stay one after another, see item 3).
+   Whether a given Ollama version stops needs the replay phase on a real
+   server.
 5. **Fix the three temperature ladders.** Implemented on 2026-12-07
    (section 1, Candidates).
 6. **Partial words.** With word-boundary triggers this mostly disappears. A
