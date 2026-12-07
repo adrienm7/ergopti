@@ -9,16 +9,23 @@
 --- application watcher, never read from NSWorkspace on a keystroke) and the set
 --- of blocked languages for it, which M.blocks reads on every candidate through
 --- expander.would_fire, the one gate firing, the preview and the cascade share.
+--- It also owns « Applications sans hotstrings » (hotstrings.disabled_apps): no
+--- hotstring fires while a listed application is in front (M.hotstrings_off,
+--- the shared rule of game_chat.lua app_listed); a game in game mode is gated
+--- earlier, by the keymap tap (modules/keymap/game_chat_mode.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. No language typed and no application list: the blocked set is nil and the
 ---    watcher is not running, so the default costs one nil test per candidate.
---- 2. The set is recomputed on an activation and on a settings change only.
+--- 2. The set and the per-application switch are recomputed on an activation
+---    and on a settings change only.
 --- 3. Disabled entries are read by the TOML loader (registry_groups.load_toml);
 ---    a change reloads the hotstring groups through the menu's commit.
 --- ==============================================================================
 
 local Conflicts = require("hotstrings.engine.language_conflicts")
+local GameChat = require("layouts.engine.emulation.game_chat")
+local LEAF = require("settings.engine.keys").LEAF
 local Manifest = require("menu.engine.manifest_reader")
 local Logger = require("core.logger.engine.logger")
 local PrivateLabel = require("diagnostics.engine.private_label")
@@ -33,6 +40,9 @@ local _settings = nil
 local _front = nil
 local _blocked = nil
 local _watcher = nil
+-- hotstrings.disabled_apps, and whether the application in front is one of them.
+local _disabled_apps = {}
+local _off_here = false
 -- The last bundled entry fired ({ key, trigger }), which the menu offers to turn off.
 local _last = nil
 
@@ -46,6 +56,7 @@ end
 --- Recomputes the blocked set for the application in front.
 local function refresh()
 	_blocked = Conflicts.blocked_set((Conflicts.languages_for(current(), "macos", _front)))
+	_off_here = GameChat.app_listed(_disabled_apps, "macos", _front)
 end
 
 --- Records the application now in front (watcher callback and test seam).
@@ -70,15 +81,26 @@ local function stop_watcher()
 end
 
 --- Publishes the settings of the menu state (keymap setters call it).
---- @param hotstrings table The [hotstrings] leaves (typed_languages, typed_languages_apps, disabled_entries).
+--- @param hotstrings table The [hotstrings] leaves (typed_languages, typed_languages_apps,
+---   disabled_entries, disabled_apps).
 function M.publish(hotstrings)
 	_settings = Conflicts.resolve({ hotstrings = hotstrings or {} }, Manifest.default_for, function(segments, detail)
 		require("settings.engine.migration.outdated").report(segments, detail)
 	end)
-	if next(_settings.apps) ~= nil then start_watcher() else stop_watcher() end
+	local apps = type(hotstrings) == "table" and hotstrings[LEAF.DISABLED_APPS] or nil
+	if apps == nil then apps = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_DISABLED_APPS) end
+	if type(apps) ~= "table" then
+		require("settings.engine.migration.outdated").report({ "hotstrings", LEAF.DISABLED_APPS }, "the value is not a list of applications")
+		apps = {}
+	end
+	_disabled_apps = {}
+	for _, app in ipairs(apps) do
+		if type(app) == "string" and app ~= "" then _disabled_apps[#_disabled_apps + 1] = app end
+	end
+	if next(_settings.apps) ~= nil or #_disabled_apps > 0 then start_watcher() else stop_watcher() end
 	refresh()
-	Logger.debug(LOG, "Typed languages: %d, applications with their own: %s, disabled entries: %d.",
-		#_settings.languages, next(_settings.apps) and "yes" or "no", #_settings.disabled)
+	Logger.debug(LOG, "Typed languages: %d, applications with their own: %s, disabled entries: %d, applications without hotstrings: %d.",
+		#_settings.languages, next(_settings.apps) and "yes" or "no", #_settings.disabled, #_disabled_apps)
 end
 
 --- The settings in force.
@@ -93,6 +115,20 @@ end
 function M.blocks(conflicts)
 	if _blocked == nil or conflicts == nil then return false end
 	return Conflicts.blocked(conflicts, _blocked)
+end
+
+--- Whether no hotstring fires in the application in front (hot path).
+--- @return boolean
+function M.hotstrings_off()
+	return _off_here
+end
+
+--- The applications without hotstrings (hotstrings.disabled_apps), a copy.
+--- @return table
+function M.disabled_apps()
+	local copy = {}
+	for index, app in ipairs(_disabled_apps) do copy[index] = app end
+	return copy
 end
 
 --- Whether a bundled entry is turned off.

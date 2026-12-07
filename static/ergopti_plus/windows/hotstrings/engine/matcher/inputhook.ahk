@@ -1467,6 +1467,13 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			_PrefixRecordMagicOutcome(Char, "paused")
 			return
 		}
+		; A game in game mode: no hotstring, no AI mirror, no dictionary
+		; (modules/keymap/keylayout/game_chat_mode.ahk).
+		if !GameChatMode_TypingOn() {
+			_PrefixRevokeIncompleteFragments()
+			_PrefixRecordMagicOutcome(Char, "game_mode")
+			return
+		}
 		; A partial native SendInput can already have delivered a replay prefix while
 		; the remaining physical edges stay owned for retry. Retain those deferred
 		; callbacks without mutating either canonical buffer; the successful retry
@@ -1558,7 +1565,8 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		; The Hotstrings gate comes after the wrap: wrapping a selection is a
 		; shortcut of its own, and with an OS layout it worked only while
 		; Hotstrings was also on (selection-wrap-without-hotstrings).
-		if !IsCategoryGated("Hotstrings") {
+		; hotstrings.disabled_apps turns them off in the application in front.
+		if !IsCategoryGated("Hotstrings") || !GameChatMode_HotstringsOn() {
 			_PrefixRecordMagicOutcome(Char, "disabled")
 			return
 		}
@@ -1935,7 +1943,8 @@ _OnPrefixKeyDown(IH, VK, SC) {
 ; @returns {Boolean} True when this key press would fire an end-character entry.
 HotstringEndKeyCompletes(Char) {
 	global HSE_Buffer
-	if (A_IsSuspended or !IsSet(HSE_Buffer) or HSE_Buffer == "" or !IsCategoryGated("Hotstrings"))
+	if (A_IsSuspended or !IsSet(HSE_Buffer) or HSE_Buffer == "" or !IsCategoryGated("Hotstrings")
+			or !GameChatMode_HotstringsOn())
 		return false
 	; Enter's and Tab's own word reset applies to any key that takes no expansion.
 	Decision := HSE_PreviewNextDecision(HSE_Buffer, Char)

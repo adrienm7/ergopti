@@ -105,7 +105,9 @@ function M.register(helpers, shared)
 		helpers.it("draws the global choice, its reason, its limit and the application's own (game-keys-menu)", function()
 			local Rows = require("layouts.engine.emulation.menu")
 			local chosen = {}
-			local rows = Rows.game_keys_rows({
+			local edited = 0
+			local chat = { keys = { "Enter", "KeyT" }, resync_label = "AltGr+`", edit = function() edited = edited + 1 end }
+			local rows = Rows.game_keys_rows({ chat = chat,
 				t = function(key) return key end,
 				settings = { choice = "physical", apps = {} }, app = "unciv", app_choice = nil,
 				route = function(choice, game) return GameKeys.route("linux", "emulation", choice, { game = game }) end,
@@ -118,16 +120,50 @@ function M.register(helpers, shared)
 			helpers.assert_true(items[1].disabled, "no installed Ergopti layout on Linux: greyed")
 			helpers.assert_eq(items[1].disabled_reason_key, "platform_reason.game_keys_physical_needs_installed_layout")
 			helpers.assert_true(not items[2].disabled, "the letters are honoured")
-			local own = items[3].items
+			helpers.assert_eq(items[3].label, "menu.layout.game_chat_help", "how a listed game behaves")
+			helpers.assert_true(items[3].disabled, "the help row is greyed")
+			local own = items[4].items
 			helpers.assert_eq(#own, 3, "like the others, then the two choices")
 			helpers.assert_true(own[1].checked, "no own choice yet")
 			own[3].action()
 			items[2].action()
 			helpers.assert_eq(table.concat(chosen, " "), "app:letters global:letters")
-			local none = Rows.game_keys_rows({ t = function(key) return key end, settings = { choice = "letters", apps = {} },
+			local game = Rows.game_keys_rows({ chat = chat, t = function(key) return key end,
+				settings = { choice = "physical", apps = { unciv = "letters" } }, app = "unciv", app_choice = "letters",
+				route = function(choice, g) return GameKeys.route("linux", "emulation", choice, { game = g }) end,
+				choose = function() end, choose_app = function() end })
+			local game_own = game[1].items[#game[1].items].items
+			helpers.assert_eq(#game_own, 5, "a listed game adds a separator and its chat keys")
+			helpers.assert_true(game_own[4].separator, "the chat keys stand apart")
+			helpers.assert_eq(game_own[5].label, "menu.layout.game_chat_app_keys", "the chat-key row")
+			local shown = Rows.game_keys_rows({ chat = chat,
+				t = function(key) return key == "menu.layout.game_chat_app_keys" and "Chat keys: {1}" or key end,
+				settings = { choice = "physical", apps = { unciv = "letters" } }, app = "unciv", app_choice = "letters",
+				route = function(choice, g) return GameKeys.route("linux", "emulation", choice, { game = g }) end,
+				choose = function() end, choose_app = function() end })
+			local keys_row = shown[1].items[#shown[1].items].items[5]
+			helpers.assert_eq(keys_row.label, "Chat keys: Enter, T", "the game's chat keys as a person reads them")
+			keys_row.action()
+			helpers.assert_eq(edited, 1, "the row opens the chat-key prompt")
+			local reasoned = Rows.game_keys_rows({ t = function(key) return key end,
+				chat = { keys = { "Enter" }, resync_label = "x", edit = function() end,
+					reason_key = "platform_reason.game_chat_no_qwerty_layout" },
+				settings = { choice = "letters", apps = {} },
 				route = function(choice) return GameKeys.route("windows", "emulation", choice, {}) end,
 				choose = function() end, choose_app = function() end })
-			local named = Rows.game_keys_rows({ t = function(key) return key == "menu.layout.game_keys_app" and "For {1}" or key end,
+			local found = false
+			for _, row in ipairs(reasoned[1].items) do
+				if row.label == "platform_reason.game_chat_no_qwerty_layout" and row.disabled then found = true end
+			end
+			helpers.assert_true(found, "the part the OS cannot do is a greyed reason")
+			helpers.assert_true(not pcall(Rows.game_keys_rows, { t = function(key) return key end,
+				settings = { choice = "letters", apps = {} },
+				route = function(choice) return GameKeys.route("windows", "emulation", choice, {}) end,
+				choose = function() end, choose_app = function() end }), "the chat port is required")
+			local none = Rows.game_keys_rows({ chat = chat, t = function(key) return key end, settings = { choice = "letters", apps = {} },
+				route = function(choice) return GameKeys.route("windows", "emulation", choice, {}) end,
+				choose = function() end, choose_app = function() end })
+			local named = Rows.game_keys_rows({ chat = chat, t = function(key) return key == "menu.layout.game_keys_app" and "For {1}" or key end,
 				settings = { choice = "letters", apps = {} }, app = "com.example.Game", app_name = "Game",
 				route = function(choice) return GameKeys.route("macos", "emulation", choice, {}) end,
 				choose = function() end, choose_app = function() end })

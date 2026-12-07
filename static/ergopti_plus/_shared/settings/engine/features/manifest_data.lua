@@ -126,6 +126,9 @@ M.features = {
 		path = "hotstrings.disabled_entries", id = "disabled_entries", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.disabled_entries", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
 	},
 	{
+		path = "hotstrings.disabled_apps", id = "disabled_apps", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
 		path = "hotstrings.expansion_delay", id = "expansion_delay", section = "hotstrings", default = 0.75, type = "number", description_key = "menu.hotstrings.expansion_delay", platforms = { "ahk", "hs", "linux" }, recommended = 0.75, family = "setting",
 	},
 	{
@@ -1174,6 +1177,15 @@ M.features = {
 	},
 	{
 		path = "layout.game_keys_apps", id = "game_keys_apps", section = "layout", default = {  }, type = "map", description_key = "menu.layout.game_keys_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
+		path = "layout.game_chat_default_keys", id = "game_chat_default_keys", section = "layout", default = { "Enter" }, type = "array", description_key = "menu.layout.game_chat_default_keys", platforms = { "ahk", "hs", "linux" }, recommended = { "Enter" }, family = "setting",
+	},
+	{
+		path = "layout.game_chat_keys", id = "game_chat_keys", section = "layout", default = {  }, type = "map", description_key = "menu.layout.game_chat_keys", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
+		path = "layout.game_chat_resync_key", id = "game_chat_resync_key", section = "layout", default = "Backquote", type = "string", description_key = "menu.layout.game_chat_resync_key", platforms = { "ahk", "hs", "linux" }, recommended = "Backquote", family = "setting",
 	},
 	{
 		path = "category_enabled.hotstrings", section = "category_enabled", platforms = { "ahk" },

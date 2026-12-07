@@ -3,9 +3,10 @@
 --- ==============================================================================
 --- MODULE: Hotstring Language Menu Rows (macOS)
 --- DESCRIPTION:
---- The data of the hotstrings menu's hotstring_typed_languages and
---- hotstring_disabled_entries rows (_shared/hotstrings/engine/language_menu.lua
---- draws them) and their writes: the menu state is saved, then published to
+--- The data of the hotstrings menu's hotstring_typed_languages,
+--- hotstring_disabled_entries (_shared/hotstrings/engine/language_menu.lua
+--- draws them) and hotstring_disabled_apps rows (the application picker) and
+--- their writes: the menu state is saved, then published to
 --- the expander (hotstrings/engine/expander/language_filter.lua). A language
 --- applies at once; a disabled entry reloads the one group that holds it.
 --- ==============================================================================
@@ -43,6 +44,7 @@ local function commit(ctx, field, value, after)
 		[LEAF.TYPED_LANGUAGES] = ctx.state[LEAF.TYPED_LANGUAGES],
 		[LEAF.TYPED_LANGUAGES_APPS] = ctx.state[LEAF.TYPED_LANGUAGES_APPS],
 		[LEAF.DISABLED_ENTRIES] = ctx.state[LEAF.DISABLED_ENTRIES],
+		[LEAF.DISABLED_APPS] = ctx.state.hotstrings_disabled_apps,
 	}) ~= true then
 		Logger.error(LOG, "hotstrings.%s was saved but not applied.", field)
 		return false
@@ -110,6 +112,36 @@ function M.disabled_entries(ctx)
 		t = i18n.get, settings = Filter.settings(), last = Filter.last_entry(),
 		set_disabled = function(key, disabled) return set_disabled(ctx, key, disabled) end,
 	})
+end
+
+--- « Applications sans hotstrings » (hotstrings.disabled_apps): the picker of
+--- the metrics exclusion, a bundle identifier per application, the caption
+--- counting them.
+--- @param ctx table Menu context.
+--- @return table rows One row holding the picker.
+function M.disabled_apps(ctx)
+	local current = require("hotstrings.engine.expander.language_filter").disabled_apps()
+	local count = #current
+	local label = count > 0
+		and string.format(i18n.get("menu.metrics.disabled_in_label"), count, count > 1 and "s" or "")
+		or i18n.get("menu.hotstrings.disabled_apps")
+	local items = require("apps.engine.picker").build_menu(current, function(list)
+		-- The picker hands back what it shows: an identifier kept, a chosen
+		-- application as its record. The setting holds bundle identifiers.
+		local ids, seen = {}, {}
+		for _, entry in ipairs(type(list) == "table" and list or {}) do
+			local id = type(entry) == "string" and entry or (type(entry) == "table" and entry.bundleID or nil)
+			if type(id) ~= "string" or id == "" then
+				Logger.warn(LOG, "An application without a bundle identifier cannot lose its hotstrings: %s.",
+					tostring(type(entry) == "table" and entry.name or entry))
+			elseif not seen[id] then
+				seen[id] = true
+				ids[#ids + 1] = id
+			end
+		end
+		return commit(ctx, "hotstrings_disabled_apps", ids)
+	end, i18n.get("menu.hotstrings.disabled_apps"))
+	return { { label = label, items = items } }
 end
 
 --- « Mots jamais corrigés » for the hotstring settings window.

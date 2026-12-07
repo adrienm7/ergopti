@@ -987,6 +987,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 				if kbd_layout_mod and type(kbd_layout_mod.schedule_pause_layout_switch) == "function" then
 					pcall(kbd_layout_mod.schedule_pause_layout_switch, is_paused, state)
 				end
+				-- Game chat mode follows the pause: no QWERTY source and no badge while paused.
+				local paused_ok, paused_err = pcall(require("modules.keymap.game_chat_mode").set_paused, is_paused == true)
+				if not paused_ok then Logger.error(LOG, "Game chat mode did not follow the pause: %s.", tostring(paused_err)) end
 				-- updateMenu's first statement is pcall(update_icon), so a bare call
 				-- here rendered the icon twice per toggle — off disk, through an
 				-- off-screen canvas — from inside the script-control eventtap callback

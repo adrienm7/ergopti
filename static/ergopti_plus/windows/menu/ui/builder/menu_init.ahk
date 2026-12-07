@@ -378,6 +378,8 @@ _MI_StageHotstrings() {
 		; « Je tape aussi en » and « Ne plus jamais corriger » (language_rows.ahk).
 		"hotstring_typed_languages",     (*) => _HS_TypedLanguageRows(),
 		"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),
+		; « Applications sans hotstrings » (hotstring_app_rows.ahk).
+		"hotstring_disabled_apps",       (*) => _HS_DisabledAppRows(),
 		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/menu_rows.ahk).
 		"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and

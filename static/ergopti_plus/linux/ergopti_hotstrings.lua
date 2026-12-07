@@ -1637,6 +1637,9 @@ local function main()
 			return
 		end
 		if script_actions.is_paused() then return end
+		-- A game in game mode types plain QWERTY: no Ergopti layer reads its keys
+		-- (modules/keymap/game_keys_focus.lua, the shared game_chat.lua).
+		if require("modules.keymap.game_keys_focus").gaming(scancode) then return end
 
 		-- A checked CapsWord delimiter ends CapsWord before anything else reads
 		-- the character, the bare Tab included (it returns just below).
@@ -1793,13 +1796,19 @@ local function main()
 		})
 
 		if result and not within_delay(result) then result = nil end
+		-- hotstrings.disabled_apps: the matcher keeps the word (the dictionary
+		-- and the AI read it) but nothing expands, the repeat and the dynamic
+		-- rules included.
+		local hotstrings_on = require("modules.keymap.game_keys_focus").hotstrings_on(scancode,
+			require("hotstrings.engine.catalogue.language_settings").disabled_apps(), _cached_app_id)
+		if not hotstrings_on then result = nil end
 
 		-- The magic-key repeat, when nothing else matched: `po★` gives `poo`. A real
 		-- match always wins, which is why this is tested against `result` being nil
 		-- rather than run before the engine.
 		-- A dynamic rule the magic key completes (« dt★ », « @p★ ») is a match the
 		-- dynamic engine owns below: the repeat must not claim it first.
-		if not result and RepeatKey.is_enabled() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
+		if not result and hotstrings_on and RepeatKey.is_enabled() and not (dyn_hotstrings and dyn_hotstrings.is_enabled()
 			and dyn_hotstrings.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary())) then
 			local repeated = RepeatKey.resolve(engine:current_buffer(), MagicKey.get(), engine:buffer_starts_at_word_boundary())
 			-- The repeat answers the magic key within its category's window, the
@@ -2061,7 +2070,7 @@ local function main()
 			-- @-tag expansion (e.g. "@p★" → first name, "td★" → date).
 			-- Must run AFTER the static hotstring matcher so explicit triggers
 			-- take precedence over dynamic expansions.
-			if not opts.dry_run and dyn_hotstrings and dyn_hotstrings.is_enabled() and not result then
+			if not opts.dry_run and hotstrings_on and dyn_hotstrings and dyn_hotstrings.is_enabled() and not result then
 				-- The built-in dates, @-tags and @-combos honour the expansion delay
 				-- like every other source: the tail they would erase, the trigger
 				-- included, is timed by this engine and judged by the same gate.
@@ -2200,6 +2209,15 @@ local function main()
 		function(scancode, _key_name, _char, value)
 			if value == InputEvent.VALUE_DOWN then capture_owned_scancodes[scancode] = true end
 		end)
+	do
+		-- Game mode and chat mode follow every physical press and release, a
+		-- capture's included: the chat opens whatever the gate admits.
+		local guarded_physical = on_physical
+		on_physical = function(scancode, key_name, char, value, source)
+			require("modules.keymap.game_keys_focus").on_physical(scancode, value)
+			return guarded_physical(scancode, key_name, char, value, source)
+		end
+	end
 
 	-- 8.6) Initialise the LLM prediction engine if available. The context
 	-- length is read from its settings, which the menu writes.
@@ -2968,7 +2986,12 @@ local function main()
 		return true
 	end
 	local on_consume = input_capture_gate.guard(function(detail)
+		-- AltGr+the resync key in a game: game mode is back (game_keys_focus).
+		if require("modules.keymap.game_keys_focus").consume_resync(detail) then return true end
 		if script_chords.on_key(detail) then return true end
+		-- A game in game mode gets its keys as they are: no shortcut, tap key,
+		-- AI chord or emulation of Ergopti reads them.
+		if require("modules.keymap.game_keys_focus").gaming(detail.code) then return false end
 		-- Ctrl+é as Ctrl+C on a layout whose accents are not shortcut letters,
 		-- under the Shortcuts master like the keyboard slots, on the keys whose
 		-- chords no emulated layout decides, as on Windows.
@@ -3735,7 +3758,14 @@ local function main()
 
 	if process_lifecycle then
 		-- « Touches de jeu »: a game's keys follow it from the first focus change.
-		require("modules.keymap.game_keys_focus").start()
+		require("modules.keymap.game_keys_focus").start({
+			-- The chat-mode indicator: a desktop notification that expires by itself.
+			notify = function(text)
+				if notifier then notifier.send(text, { level = "info" }) end
+			end,
+		})
+		-- Game mode leaves the number row native too.
+		keyboard_hook.set_number_row_native_gate(function() return require("modules.keymap.game_keys_focus").gaming() end)
 		process_lifecycle.onFocusChange(function(appName, windowTitle)
 			keystats.discard_roi()
 			wrap_on_type.end_selection_window()

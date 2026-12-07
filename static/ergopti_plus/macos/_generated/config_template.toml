@@ -29,6 +29,7 @@ tap_hold_resets_word = true
 cascade_max_arrows = 3
 typed_languages = []
 disabled_entries = []
+disabled_apps = []
 expansion_delay = 0.75
 preview_ai_enabled = true
 preview_autocorrect_enabled = true
@@ -823,6 +824,8 @@ emulate_bottom_row = true
 emulated_layout = ""
 emulated_layout_recents = []
 game_keys = "physical"
+game_chat_default_keys = ["Enter"]
+game_chat_resync_key = "Backquote"
 pause_switch_enabled = false
 on_pause = ""
 on_resume = ""
@@ -830,6 +833,10 @@ on_resume = ""
 
 
 [layout.game_keys_apps]
+
+
+
+[layout.game_chat_keys]
 
 
 

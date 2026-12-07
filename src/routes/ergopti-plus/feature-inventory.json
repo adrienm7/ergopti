@@ -321,6 +321,21 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.disabled_apps",
+		"family": "setting",
+		"labels": {
+			"fr": "Applications sans hotstrings",
+			"en": "Applications without hotstrings"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.expansion_delay",
 		"family": "setting",
 		"labels": {
@@ -6011,6 +6026,51 @@
 		"labels": {
 			"fr": "Touches de jeu par application",
 			"en": "Game keys per application"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "layout.game_chat_default_keys",
+		"family": "setting",
+		"labels": {
+			"fr": "Touches qui ouvrent le chat d’un jeu",
+			"en": "Keys that open a game’s chat"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "layout.game_chat_keys",
+		"family": "setting",
+		"labels": {
+			"fr": "Touches de chat par jeu",
+			"en": "Chat keys per game"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "layout.game_chat_resync_key",
+		"family": "setting",
+		"labels": {
+			"fr": "Touche qui rend le mode jeu (avec AltGr)",
+			"en": "Key that gives game mode back (with AltGr)"
 		},
 		"platforms": {
 			"windows": true,

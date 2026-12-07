@@ -381,6 +381,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				typed_languages = state.typed_languages,
 				typed_languages_apps = state.typed_languages_apps,
 				disabled_entries = state.disabled_entries,
+				disabled_apps = state.hotstrings_disabled_apps,
 			} },
 			{ fn = "set_dictionary_settings",         val = {
 				autocorrect = state.dictionary_autocorrect,

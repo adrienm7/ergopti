@@ -6,8 +6,9 @@
 --- Reads and writes the [layout] settings of the layout emulation through the
 --- menu's preference state (settings/engine/preferences/preferences.lua flat keys layout_emulated_layout,
 --- layout_ergopti_variant, layout_ergopti_base, layout_ergopti_alt_gr,
---- layout_emulate_<row> and the « Touches de jeu » layout_game_keys and
---- layout_game_keys_apps), so the keyboard-layout scope's restore and clear, the
+--- layout_emulate_<row>, the « Touches de jeu » layout_game_keys and
+--- layout_game_keys_apps, and game chat mode's layout_game_chat_default_keys,
+--- layout_game_chat_keys and layout_game_chat_resync_key), so the keyboard-layout scope's restore and clear, the
 --- session demotions and every save see them like any other row. The emulation
 --- (modules/keymap/layout_emulation.lua) reads config.toml through the shared
 --- resolver after each save.
@@ -18,6 +19,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local Logger = require("core.logger.engine.logger")
 local Settings = require("layouts.engine.emulation.settings")
 local GameKeys = require("layouts.engine.emulation.game_keys")
+local GameChat = require("layouts.engine.emulation.game_chat")
 local ConfigKeys = require("settings.engine.keys")
 local LOG = "infra.layout_emulation_preferences"
 
@@ -122,6 +124,32 @@ end
 --- @return boolean committed
 function M.set_game_keys(state, save_prefs, app, choice)
 	local values = GameKeys.write_values(M.game_keys(state), "macos", app, choice)
+	return values ~= nil and publish(state, save_prefs, values)
+end
+
+--- The game chat settings the menu state holds.
+--- @param state table The menu preference state.
+--- @return table settings layouts/engine/emulation/game_chat.lua's resolve result.
+function M.game_chat(state)
+	local layout = {}
+	if type(state) == "table" then
+		for _, leaf in ipairs({ "GAME_CHAT_DEFAULT_KEYS", "GAME_CHAT_KEYS", "GAME_CHAT_RESYNC_KEY" }) do
+			layout[ConfigKeys.LEAF[leaf]] = state[flat_key(ConfigKeys.KEY["LAYOUT_" .. leaf])]
+		end
+	end
+	return GameChat.resolve({ layout = layout }, Manifest.default_for, function(segments, detail)
+		require("settings.engine.migration.outdated").report(segments, detail, Logger)
+	end)
+end
+
+--- Saves a game's own chat keys.
+--- @param state table
+--- @param save_prefs function
+--- @param app string The game's bundle identifier.
+--- @param codes table|nil Its chat keys; nil to use the default keys again.
+--- @return boolean committed
+function M.set_game_chat_keys(state, save_prefs, app, codes)
+	local values = GameChat.write_values(M.game_chat(state), "macos", app, codes)
 	return values ~= nil and publish(state, save_prefs, values)
 end
 

@@ -717,6 +717,19 @@ family = "setting"
 type = "array"
 description_key = "menu.hotstrings.disabled_entries"
 
+# Applications where no hotstring fires: application identity (the executable
+# on Windows, the bundle identifier on macOS, the WM class or app_id on Linux).
+# Each driver gates its matcher on the application in front; a game in game
+# mode (layout.game_keys_apps) is gated the same way without being listed.
+[[features.hotstrings]]
+id = "disabled_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.disabled_apps"
+
 [[features.hotstrings]]
 id = "expansion_delay"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -4836,6 +4849,49 @@ recommended = {}
 family = "setting"
 type = "map"
 description_key = "menu.layout.game_keys_apps"
+
+# Game mode and chat mode (maintainer decision of 2026-12-07): in a game listed
+# in game_keys_apps the keyboard is plain QWERTY at its physical places (Ergopti
+# off) until the game's chat key opens its chat; Ergopti then types until Enter
+# (sent) or Escape (cancelled) or a focus change. game_chat_keys maps a game's
+# identity to its own chat keys, W3C KeyboardEvent.code names of physical keys
+# (_shared/layouts/data/keycodes/physical_keys.json, named after their QWERTY
+# place: "KeyT", "Slash"); a game absent from it uses game_chat_default_keys.
+# The state machine is _shared/layouts/engine/emulation/game_chat.lua (Windows
+# twin modules/keymap/keylayout/game_chat.ahk), pinned by
+# _shared/tests/corpus/layouts/game_chat_vectors.json.
+[[features.layout]]
+id = "game_chat_default_keys"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev"], windows = [] }
+default = ["Enter"]
+recommended = ["Enter"]
+family = "setting"
+type = "array"
+description_key = "menu.layout.game_chat_default_keys"
+
+[[features.layout]]
+id = "game_chat_keys"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev"], windows = [] }
+default = {}
+recommended = {}
+family = "setting"
+type = "map"
+description_key = "menu.layout.game_chat_keys"
+
+# The key that, held with AltGr (the right Option key on macOS), forces game
+# mode back in a game whose chat state Ergopti lost (the chat closed by the
+# game itself, a click). A physical key's W3C code, as the chat keys.
+[[features.layout]]
+id = "game_chat_resync_key"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev"], windows = [] }
+default = "Backquote"
+recommended = "Backquote"
+family = "setting"
+type = "string"
+description_key = "menu.layout.game_chat_resync_key"
 
 
 

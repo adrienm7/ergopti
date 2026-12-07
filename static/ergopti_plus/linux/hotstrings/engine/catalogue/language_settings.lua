@@ -8,7 +8,9 @@
 --- reads and writes hotstrings.typed_languages, typed_languages_apps and
 --- disabled_entries in config.toml, and tells the shared matcher which
 --- languages are blocked for the application in front (follow_focus, called by
---- the daemon's focus callback, so a switch costs no reload).
+--- the daemon's focus callback, so a switch costs no reload). Also owns
+--- hotstrings.disabled_apps, the applications where no hotstring fires
+--- (M.app_disabled, read by the daemon's character path with game mode).
 --- ==============================================================================
 
 local M = {}
@@ -31,6 +33,18 @@ local _front = nil
 local _last = nil
 
 --- Resolves the three leaves of a decoded configuration.
+--- Whether a value is a list of application identities.
+local function valid_apps(value)
+	if type(value) ~= "table" then return false end
+	local count = 0
+	for _ in pairs(value) do count = count + 1 end
+	if count ~= #value then return false end
+	for _, app in ipairs(value) do
+		if type(app) ~= "string" or app == "" then return false end
+	end
+	return true
+end
+
 local function resolve_settings(document, mark)
 	local section = ConfigOutdated.settings_table(document.hotstrings, { "hotstrings" }, Logger) or {}
 	local reported = {}
@@ -38,8 +52,18 @@ local function resolve_settings(document, mark)
 		reported[segments[2]] = true
 		ConfigOutdated.report(segments, detail, Logger)
 	end)
+	-- hotstrings.disabled_apps, beside the language leaves: one reader of the section.
+	local apps = section[LEAF.DISABLED_APPS]
+	if apps ~= nil and not valid_apps(apps) then
+		reported[LEAF.DISABLED_APPS] = true
+		ConfigOutdated.report({ "hotstrings", LEAF.DISABLED_APPS }, "the value is not a list of applications", Logger)
+		apps = nil
+	end
+	local disabled_apps = {}
+	for index, app in ipairs(apps or Manifest.default_for(KEY.HOTSTRINGS_DISABLED_APPS)) do disabled_apps[index] = app end
+	settings.disabled_apps = disabled_apps
 	if mark then
-		for _, leaf in ipairs({ LEAF.TYPED_LANGUAGES, LEAF.TYPED_LANGUAGES_APPS, LEAF.DISABLED_ENTRIES }) do
+		for _, leaf in ipairs({ LEAF.TYPED_LANGUAGES, LEAF.TYPED_LANGUAGES_APPS, LEAF.DISABLED_ENTRIES, LEAF.DISABLED_APPS }) do
 			if section[leaf] ~= nil and not reported[leaf] then mark(KEY.HOTSTRINGS, leaf) end
 		end
 	end
@@ -100,6 +124,19 @@ end
 --- @return string|nil
 function M.current_app()
 	return _front
+end
+
+--- The applications where no hotstring fires (hotstrings.disabled_apps).
+--- @return table list
+function M.disabled_apps()
+	return M.current().disabled_apps or {}
+end
+
+--- Whether the hotstrings are off in an application (hotstrings.disabled_apps).
+--- @param app string|nil
+--- @return boolean
+function M.app_disabled(app)
+	return require("layouts.engine.emulation.game_chat").app_listed(M.disabled_apps(), "linux", app)
 end
 
 --- Whether a bundled entry is turned off.
@@ -182,6 +219,17 @@ function M.set_entry_disabled(key, disabled)
 		return false
 	end
 	return persist(KEY.HOTSTRINGS_DISABLED_ENTRIES, list)
+end
+
+--- Sets the applications where no hotstring fires.
+--- @param list table Application identities.
+--- @return boolean committed
+function M.set_disabled_apps(list)
+	if not valid_apps(list) then
+		Logger.warn(LOG, "Applications without hotstrings refused: not a list of applications.")
+		return false
+	end
+	return persist(KEY.HOTSTRINGS_DISABLED_APPS, list)
 end
 
 --- Adopts resolved settings without reading config.toml (test seam).

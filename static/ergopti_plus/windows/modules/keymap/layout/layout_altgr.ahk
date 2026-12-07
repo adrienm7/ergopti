@@ -294,6 +294,10 @@ AltGrShiftDispatch(SC, Table, *) {
     if !Table.Has(SC) {
         return
     }
+    ; In a listed game the resync chord (AltGr + layout.game_chat_resync_key) is
+    ; the game chat mode's, whichever variant of the hotkey won the press.
+    if GameChatMode_TryResyncChord(SC)
+        return
     ; Regression guard-rail (kept on purpose for future debugging): the AltGr
     ; layer must only ever dispatch while SC138 is PHYSICALLY held. The hotkey
     ; criterion checks that authority on both layout families; this second check

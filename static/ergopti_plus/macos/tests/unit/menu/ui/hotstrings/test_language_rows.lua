@@ -80,4 +80,27 @@ helpers.describe("macOS hotstrings: the language rows write through the menu sta
 			helpers.assert_eq(#seen.published, 0)
 		end)
 	end)
+
+	helpers.it("(hotstrings-disabled-apps-rows) the picker saves bundle identifiers and publishes them", function()
+		local picked = nil
+		package.loaded["apps.engine.picker"] = {
+			build_menu = function(current, on_change) picked = { current = current, on_change = on_change } return {} end,
+		}
+		local ok, err = pcall(with_rows, function(Rows, Filter)
+			local ctx, seen = context(true)
+			local rows = Rows.disabled_apps(ctx)
+			helpers.assert_eq(#rows, 1, "one row holding the picker")
+			helpers.assert_eq(#picked.current, 0)
+			helpers.assert_eq(picked.on_change({ "com.apple.Terminal", { name = "Game", bundleID = "com.valve.cs2" },
+				{ name = "No identity" }, "com.apple.Terminal" }), true)
+			helpers.assert_eq(table.concat(ctx.state.hotstrings_disabled_apps, ","), "com.apple.Terminal,com.valve.cs2")
+			helpers.assert_eq(table.concat(seen.published[1].disabled_apps, ","), "com.apple.Terminal,com.valve.cs2",
+				"published to the expander with the other hotstring settings")
+			helpers.assert_eq(#Filter.disabled_apps(), 2)
+			Rows.disabled_apps(ctx)
+			helpers.assert_eq(#picked.current, 2, "the picker lists the saved applications")
+		end)
+		package.loaded["apps.engine.picker"] = nil
+		if not ok then error(err, 0) end
+	end)
 end)

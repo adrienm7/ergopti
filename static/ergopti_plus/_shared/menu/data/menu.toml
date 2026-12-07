@@ -2743,6 +2743,15 @@ id = "hotstring_typed_languages"
 type = "list"
 id = "hotstring_disabled_entries"
 
+# « Applications sans hotstrings » (hotstrings.disabled_apps): one submenu
+# editing the list, its caption counting the applications, the application in
+# front addable. Each driver reuses its application picker: Linux
+# apps/ui/menu/exclusion_rows.lua, macOS AppPickerLib, Windows the metrics
+# exclusion picker. A game in game mode is gated without being listed.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstring_disabled_apps"
+
 # The offline dictionary layer (docs/design/dictionary-autocorrect.md): its two
 # switches, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the

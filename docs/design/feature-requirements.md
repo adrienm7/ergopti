@@ -51,6 +51,7 @@ two disagree in either direction.
 | `hotstrings.typed_languages`                                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.typed_languages_apps`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.disabled_entries`                                 | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.disabled_apps`                                    | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.expansion_delay`                                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.preview_ai_enabled`                               | —               | `evdev`, `uinput`, `xdotool`           | —                    |
 | `hotstrings.preview_autocorrect_enabled`                      | —               | `evdev`, `uinput`, `xdotool`           | —                    |
@@ -401,6 +402,9 @@ two disagree in either direction.
 | `layout.emulated_layout_recents`                              | —               | —                                      | —                    |
 | `layout.game_keys`                                            | —               | —                                      | —                    |
 | `layout.game_keys_apps`                                       | —               | —                                      | —                    |
+| `layout.game_chat_default_keys`                               | —               | `evdev`                                | —                    |
+| `layout.game_chat_keys`                                       | —               | `evdev`                                | —                    |
+| `layout.game_chat_resync_key`                                 | —               | `evdev`                                | —                    |
 | `category_enabled.hotstrings`                                 | n/a             | n/a                                    | —                    |
 | `category_enabled.layout`                                     | n/a             | n/a                                    | —                    |
 | `category_enabled.shortcuts`                                  | n/a             | n/a                                    | —                    |

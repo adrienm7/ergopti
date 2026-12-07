@@ -7,7 +7,8 @@
 --- macOS (test_would_fire_single_source.lua). A mapping tagged `conflicts`
 --- must be absent there while one of its languages is in force for the bundle
 --- identifier in front, present otherwise, and the list must follow an
---- activation without a reload. Replays the `match` languages of
+--- activation without a reload; no mapping fires at all in an application of
+--- hotstrings.disabled_apps. Replays the `match` languages of
 --- language_conflicts_vectors.json on a real expander mapping shape.
 --- ==============================================================================
 
@@ -54,5 +55,20 @@ helpers.describe("macOS hotstrings: typed languages gate would_fire", function()
 		helpers.assert_eq(LanguageFilter.is_disabled("french_autocorrection", "accents", "diner"), true)
 		helpers.assert_eq(LanguageFilter.is_disabled("french_autocorrection", "accents", "cote"), false)
 		LanguageFilter.publish({})
+	end)
+
+	helpers.it("(hotstrings-disabled-apps) no mapping fires in an application without hotstrings", function()
+		local m = mapping("chaine", "chaîne")
+		LanguageFilter.publish({ disabled_apps = { "com.apple.Terminal" } })
+		LanguageFilter.set_front("com.apple.Terminal")
+		helpers.assert_eq(LanguageFilter.hotstrings_off(), true)
+		helpers.assert_eq(Expander.would_fire(m, "chaine"), nil, "Terminal is listed: nothing fires")
+		LanguageFilter.set_front("com.apple.terminal")
+		helpers.assert_eq(Expander.would_fire(m, "chaine"), "chaîne", "a bundle identifier is exact on macOS")
+		LanguageFilter.set_front("com.apple.TextEdit")
+		helpers.assert_eq(Expander.would_fire(m, "chaine"), "chaîne", "other applications keep their hotstrings")
+		LanguageFilter.set_front(nil)
+		LanguageFilter.publish({})
+		helpers.assert_eq(#LanguageFilter.disabled_apps(), 0)
 	end)
 end)

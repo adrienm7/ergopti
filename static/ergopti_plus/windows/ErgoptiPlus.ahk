@@ -1426,6 +1426,9 @@ DigitRow_RegisterBindings()
 ; The release of every key the emulation holds (« Touches de jeu »), before any
 ; other release hotkey of those keys: each held down gets its up.
 GameKeys_RegisterReleases()
+; Game mode and chat mode in a listed game (modules/keymap/keylayout/game_chat_mode.ahk):
+; its key observer joins the HookDispatcher, its resync chord registers here.
+GameChatMode_Init()
 ; Before modules/keymap/layout.ahk: AHK fires the earliest-created hotkey variant
 ; whose criterion holds, so the registry layout emulation must register first to
 ; own its keys over every Ergopti layer. A no-op when no registry layout is chosen.

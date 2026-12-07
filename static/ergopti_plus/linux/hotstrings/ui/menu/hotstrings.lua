@@ -1084,6 +1084,34 @@ local function _manifest_hotstring_rows(ctx, config)
 				set_disabled_apps = function(list) return dictionary_changed(require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
 			})
 		end,
+		-- « Applications sans hotstrings » (hotstrings.disabled_apps): the shared
+		-- application list submenu, the application in front addable.
+		["hotstring_disabled_apps"] = function()
+			local AppRows = require("apps.ui.menu.exclusion_rows")
+			local keys = { none = "menu.hotstrings.disabled_apps", counted = "menu.metrics.disabled_in_label" }
+			return { {
+				label = AppRows.caption(#LanguageSettings.disabled_apps(), keys),
+				items = AppRows.rows({
+					get = LanguageSettings.disabled_apps,
+					set = function(list)
+						local committed = LanguageSettings.set_disabled_apps(list)
+						if not committed then
+							SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
+						end
+						return committed
+					end,
+					current = LanguageSettings.current_app,
+					prompt = function(title, text, initial, hidden, choices)
+						return require("core.ui.ui.text_prompt").ask(title,
+							require("menu.ui.builder.dialogs").plain_markup(text), initial, hidden, choices)
+					end,
+					title = i18n_safe("menu.hotstrings.disabled_apps"),
+					changed = function()
+						if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+					end,
+				}),
+			} }
+		end,
 		["hotstring_disabled_entries"] = function()
 			return LanguageMenu.disabled_entries_rows({
 				t = i18n_safe, settings = LanguageSettings.current(), last = LanguageSettings.last_entry(),

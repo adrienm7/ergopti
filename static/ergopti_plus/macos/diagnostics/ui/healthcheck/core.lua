@@ -635,6 +635,12 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
+		id       = "adapters.game_chat_ports",
+		contract = { "ports" },
+		-- Game chat mode's collaborators, built when the keymap starts (hotstrings/engine/expander/init.lua).
+		wired    = true,
+	},
+	{
 		id       = "adapters.input_source_broker",
 		contract = { "subscribe", "unsubscribe", "is_subscribed" },
 		wired    = true,

@@ -115,6 +115,8 @@ local KEY_MAP = {
 	typed_languages                      = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES           },
 	typed_languages_apps                 = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES_APPS      },
 	disabled_entries                     = { sec = "hotstrings", key = LEAF.DISABLED_ENTRIES          },
+	-- « Applications sans hotstrings » (language_filter.lua).
+	hotstrings_disabled_apps             = { sec = "hotstrings", key = LEAF.DISABLED_APPS             },
 	click_resets_word                    = { sec = "hotstrings"                                        },
 	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
 	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
@@ -223,6 +225,11 @@ local KEY_MAP = {
 	-- and the bundle identifiers with their own.
 	layout_game_keys                     = { sec = "layout", key = LEAF.GAME_KEYS, enum = true   },
 	layout_game_keys_apps                = { sec = "layout", key = LEAF.GAME_KEYS_APPS           },
+	-- Game mode and chat mode (layouts/engine/emulation/game_chat.lua): the chat
+	-- keys of a game without its own, each game's own and the resync key.
+	layout_game_chat_default_keys        = { sec = "layout", key = LEAF.GAME_CHAT_DEFAULT_KEYS   },
+	layout_game_chat_keys                = { sec = "layout", key = LEAF.GAME_CHAT_KEYS           },
+	layout_game_chat_resync_key          = { sec = "layout", key = LEAF.GAME_CHAT_RESYNC_KEY     },
 	layout_pause_switch_enabled          = { sec = "layout", key = ConfigKeys.LEAF.PAUSE_SWITCH_ENABLED    },
 	layout_on_pause                      = { sec = "layout", key = ConfigKeys.LEAF.ON_PAUSE                },
 	layout_on_resume                     = { sec = "layout", key = ConfigKeys.LEAF.ON_RESUME               },

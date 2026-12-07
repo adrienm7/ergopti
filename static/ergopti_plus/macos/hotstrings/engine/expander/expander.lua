@@ -592,6 +592,8 @@ end
 --- @return boolean is_noop True when it matched but replaces the text with itself.
 function M.would_fire(m, buffer)
 	if type(buffer) ~= "string" or type(m) ~= "table" then return nil end
+	-- « Applications sans hotstrings »: none fires in a listed application.
+	if LanguageFilter.hotstrings_off() then return nil end
 	-- « Je tape aussi en »: a mapping whose tag meets the languages in force is
 	-- absent here, so a lower candidate can still win (language_filter.lua).
 	if m.conflicts ~= nil and LanguageFilter.blocks(m.conflicts) then return nil end

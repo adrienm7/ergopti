@@ -2934,6 +2934,10 @@
 			"id": "hotstring_disabled_entries"
 		},
 		{
+			"type": "list",
+			"id": "hotstring_disabled_apps"
+		},
+		{
 			"type": "group",
 			"id": "hotstrings_dictionary",
 			"i18n": "menu.hotstrings.dictionary"

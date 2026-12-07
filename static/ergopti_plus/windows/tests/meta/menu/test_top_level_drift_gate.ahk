@@ -419,6 +419,7 @@ _DG_DeclaredBuilderExpected(Id) {
 			'"preview_bubbles",               (*) => _HS_PreviewBubbleRows(),',
 			'"hotstring_typed_languages",     (*) => _HS_TypedLanguageRows(),',
 			'"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),',
+			'"hotstring_disabled_apps",       (*) => _HS_DisabledAppRows(),',
 			'"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),',
 			'"hotstring_categories_standard", (*) => _HS_CategoryRowsStandard(),',
 			'"hotstring_categories_dynamic",  (*) => _HS_CategoryRowsDynamic(),',

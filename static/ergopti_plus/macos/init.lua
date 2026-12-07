@@ -2128,6 +2128,7 @@ if keymap.set_language_settings({
 	typed_languages = boot_saved_prefs.typed_languages,
 	typed_languages_apps = boot_saved_prefs.typed_languages_apps,
 	disabled_entries = boot_saved_prefs.disabled_entries,
+	disabled_apps = boot_saved_prefs.hotstrings_disabled_apps,
 }) ~= true then
 	error("the typed-language settings did not commit before the hotstring groups load")
 end
@@ -2381,6 +2382,11 @@ boot_note("Remap guardian status reported by the launcher: %s.",
 -- for a new one whenever a slot or the chords' switch changes.
 if type(karabiner) ~= "table" or karabiner.set_script_chords_source(shortcuts.karabiner_script_chords) ~= true then
 	error("karabiner.set_script_chords_source did not commit")
+end
+-- The games of layout.game_keys_apps keep their keys native: every regeneration
+-- reads them from config.toml through game chat mode, started with the keymap.
+if karabiner.set_game_apps_source(require("modules.keymap.game_chat_mode").listed_games) ~= true then
+	error("karabiner.set_game_apps_source did not commit")
 end
 -- The virtual keyboard type the deployed karabiner.json carries is the user's
 -- choice (config.toml [layout] virtual_keyboard, Automatic by default). It is

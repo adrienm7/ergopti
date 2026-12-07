@@ -27,6 +27,40 @@ local LOG = "ui.menu.menu_layouts"
 --- it resolves keycodes through, so a menu that enumerates it by hand goes stale
 --- the day a third one is added, and says nothing about which the driver can
 --- actually decode.
+--- Asks for a game's chat keys and writes them: empty gives it the default
+--- keys again, a token naming no key is refused with why.
+--- @param app string The game's WM class or app_id.
+--- @param chat_settings table game_chat.lua's resolve result.
+--- @param changed function (committed) Called after a write.
+--- @param ports table|nil Test seam: { ask = TextPrompt.ask, show_error, write }.
+--- @return boolean|nil committed nil when cancelled.
+function M.edit_chat_keys(app, chat_settings, changed, ports)
+	ports = ports or {}
+	local GameChat = require("layouts.engine.emulation.game_chat")
+	local i18n_safe = require("core.i18n.engine.i18n").get
+	local ask = ports.ask or require("menu.ui.builder.dialogs").prompt_text
+	local fail = ports.show_error or show_error
+	local write = ports.write or require("infra.layout_emulation_preferences").set_game_chat_keys
+	local own, is_own = GameChat.keys_for(chat_settings, "linux", app)
+	local prompt = i18n_safe("menu.layout.game_chat_prompt"):gsub("{1}", function() return app end)
+		:gsub("{2}", function() return GameChat.format(chat_settings.default_keys) end)
+	local title = i18n_safe("menu.layout.game_chat_app_keys"):gsub("{1}", function() return GameChat.format(own) end)
+	local answer = ask(title, prompt, is_own and GameChat.format(own) or "")
+	if type(answer) ~= "string" then return nil end
+	local codes = nil
+	if answer:match("%S") then
+		local bad
+		codes, bad = GameChat.parse(answer)
+		if codes == nil then
+			fail((i18n_safe("menu.layout.game_chat_invalid"):gsub("{1}", function() return bad end)))
+			return false
+		end
+	end
+	local committed = write(app, codes) == true
+	changed(committed)
+	return committed
+end
+
 local function _build_layouts(ctx)
 	local receive = ManifestMenu and ManifestMenu.group_receiver("top_level", "keyboard_layout")
 	if not receive then return nil end
@@ -212,6 +246,8 @@ local function _build_layouts(ctx)
 		local Focus = require("modules.keymap.game_keys_focus")
 		local GameKeys = require("layouts.engine.emulation.game_keys")
 		local settings = Preferences.game_keys(current_layout_config())
+		local GameChat = require("layouts.engine.emulation.game_chat")
+		local chat_settings = Preferences.game_chat(current_layout_config())
 		local app = Focus.is_initialised() and Focus.current_app() or nil
 		local own, overridden = GameKeys.choice_for(settings, "linux", app)
 		local function changed(committed)
@@ -236,6 +272,13 @@ local function _build_layouts(ctx)
 			end,
 			choose = function(choice) changed(Preferences.set_game_keys(nil, choice)) end,
 			choose_app = function(choice) changed(Preferences.set_game_keys(app, choice)) end,
+			-- Game mode and chat mode: the front game's chat keys, edited in a prompt.
+			chat = {
+				keys = (GameChat.keys_for(chat_settings, "linux", app)),
+				edit = function() M.edit_chat_keys(app, chat_settings, changed) end,
+				resync_label = Focus.resync_label(),
+				reason_key = Focus.no_qwerty_reason(),
+			},
 		})
 	end
 	-- Layout on pause / resume: the shared frames macOS draws, listing the

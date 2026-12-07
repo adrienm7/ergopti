@@ -43,6 +43,8 @@ local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local LayoutEmulation = require("modules.keymap.layout_emulation")
+local GameChatMode = require("modules.keymap.game_chat_mode")
+local GameChat = require("layouts.engine.emulation.game_chat")
 local Terminators = require("layouts.engine.layers.terminators")
 local Perf       = require("core.logger.engine.perf")
 local HotPath    = require("infra.hotpath_profiler")
@@ -1786,6 +1788,16 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- no application ever receives one, and publish the signal in-process.
 	if ControlSentinels.is_sentinel(keyCode)
 		and ControlSentinels.claim_key(keyCode, true, e:getFlags()) then return true end
+	-- Game mode (modules/keymap/game_chat_mode.lua): in a listed game every key
+	-- reaches it untouched, as plain QWERTY, until its chat key opens the chat;
+	-- the key that changes the mode follows the mode it was pressed in. The
+	-- resync chord is deleted. A change of mode starts the typed text over.
+	if not internal_loopback then
+		local game_consumed, game_mode, game_changed = GameChatMode.key_down(e, keyCode)
+		if game_changed then invalidate_observed_context() end
+		if game_consumed then return true end
+		if game_mode == GameChat.GAME then return false end
+	end
 	-- A key that waited behind the main thread may already be in the application
 	-- (SyntheticInput.STALE_PHYSICAL_EVENT_MS): an expansion or a repeat built on
 	-- it now would delete or retype text the user never saw that way. It passes
@@ -2442,6 +2454,15 @@ loopback_keyup_tap = eventtap.new({ eventtap.event.types.keyUp }, function(e)
 		if ok and ControlSentinels.claim_key(keycode, false) then return true, fence_events end
 		-- The layout source emulation's held keys (custom modifiers, tap-holds) end
 		-- here, and a key-down it rewrote to another key releases that key.
+		-- A release follows its press's game or chat mode (game_chat_mode.lua).
+		if ok then
+			local followed, follow_err = pcall(GameChatMode.key_up, e, keycode)
+			if not followed then
+				SyntheticInput.defer_after_callback("game chat release failure", function()
+					Logger.error(LOG, "Game chat release failed: %s.", tostring(follow_err))
+				end)
+			end
+		end
 		if ok then
 			local settled, consumed = pcall(LayoutEmulation.key_up, e, keycode)
 			if not settled then
@@ -3092,7 +3113,8 @@ function M.tap_copy_statistics()
 end
 
 --- Starts the eventtap listeners and attaches them to the OS event queue.
---- Starts the layout emulation owner (modules/keymap/layout_emulation.lua) once
+--- Starts the layout emulation owner (modules/keymap/layout_emulation.lua) and
+--- game chat mode (modules/keymap/game_chat_mode.lua) once
 --- per Lua VM, before the keymap tap: the tap rewrites key-downs through it. The
 --- boot calls it; a layout that cannot be emulated is logged by its owner and
 --- leaves the system layout typing.
@@ -3100,11 +3122,16 @@ end
 function M.start_layout_emulation()
 	if _layout_emulation_started then error("the layout emulation is already started", 2) end
 	_layout_emulation_started = true
-	return LayoutEmulation.start({
-		is_paused = function() return CoreState.processing_paused == true end,
+	local ok = LayoutEmulation.start({
+		-- Game mode leaves every key to macOS, as a pause does (game_chat_mode.lua).
+		is_paused = function() return CoreState.processing_paused == true or not GameChatMode.ergopti_on() end,
 		-- What a layout's own repeat and magic keys read: the hotstrings' buffer.
 		typed_text = function() return CoreState.buffer end,
 	})
+	-- Game mode and chat mode in the listed games, read by the keymap tap.
+	GameChatMode.init(require("adapters.game_chat_ports").ports({ read_config = LayoutEmulation.read_config }))
+	GameChatMode.start()
+	return ok
 end
 
 function M.start()

@@ -80,10 +80,12 @@ local OWNERS = {
 	{ key = "dynamichotstrings_user_code_enabled", native = "dynamic",
 		setter = "set_user_code_enabled", getter = "user_code_is_enabled" },
 	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »: the expander
-	-- reads the three together, so apply_values publishes them as one.
+	-- reads the four together, so apply_values publishes them as one.
 	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES, language = true },
 	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES_APPS, language = true },
 	{ key = require("settings.engine.keys").LEAF.DISABLED_ENTRIES, language = true },
+	-- « Applications sans hotstrings », published with them (language_filter.lua).
+	{ key = "hotstrings_disabled_apps", language = true },
 	-- « Dictionnaire »: the layer reads its four leaves together
 	-- (dictionary/engine/dictionary_layer.lua), so apply_values publishes them as one.
 	{ key = "dictionary_autocorrect", dictionary = require("settings.engine.keys").LEAF.AUTOCORRECT },
@@ -352,6 +354,7 @@ function M.new(options)
 				[LEAF.TYPED_LANGUAGES] = state[LEAF.TYPED_LANGUAGES],
 				[LEAF.TYPED_LANGUAGES_APPS] = state[LEAF.TYPED_LANGUAGES_APPS],
 				[DISABLED] = state[DISABLED],
+				[LEAF.DISABLED_APPS] = state.hotstrings_disabled_apps,
 			}) ~= true then
 				return false
 			end

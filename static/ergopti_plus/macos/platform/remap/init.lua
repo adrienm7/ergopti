@@ -3232,6 +3232,26 @@ function M.set_script_chords_source(source)
 	return true
 end
 
+--- Registers the owner of the listed games (modules/keymap/game_chat_mode.lua
+--- listed_games), which each regeneration reads: their bundle identifiers keep
+--- the tap-hold rules off while one of them is in front. Before the
+--- registration a deploy lists no game.
+--- @param source function Returns a list of bundle identifiers.
+--- @return boolean registered
+function M.set_game_apps_source(source)
+	if type(source) ~= "function" then
+		error("platform.remap.set_game_apps_source(): source must be a function", 2)
+	end
+	if M._game_apps_source ~= nil then
+		Logger.error(LOG, "The listed games' source is already registered; keeping the first one.")
+		return false
+	end
+	-- Private to this module (a field: the main chunk has no local slot left).
+	M._game_apps_source = source
+	Logger.debug(LOG, "Listed games' source registered.")
+	return true
+end
+
 function M.set_approval_presenter(present)
 	if type(present) ~= "function" then
 		error("platform.remap.set_approval_presenter(): present must be a function", 2)
@@ -6533,6 +6553,15 @@ function M.regenerate(
 			return fail("script-chords-unavailable")
 		end
 		_state.script_chords = chords
+	end
+	-- The listed games, read like the chords for every build: their tap-holds stay off.
+	if M._game_apps_source ~= nil then
+		local ok_games, games = pcall(M._game_apps_source)
+		if not ok_games or type(games) ~= "table" then
+			Logger.error(LOG, "The listed games could not be read: %s.", tostring(games))
+			return fail("game-apps-unavailable")
+		end
+		_state.game_apps = games
 	end
 
 	Phases.stop("karabiner.inputs", stage_started)
