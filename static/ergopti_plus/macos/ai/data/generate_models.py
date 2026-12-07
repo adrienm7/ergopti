@@ -11,6 +11,13 @@ FEATURES & RATIONALE:
 1. Automated Metadata Fetching: Scrapes tags, parameter sizes, and updates.
 2. Hardware Estimation: Intelligently calculates RAM and download sizes.
 3. Failsafe Parsing: Gracefully handles network timeouts and missing data.
+4. One row per runtime: urls.mlx, urls.ollama and urls.mtplx name the build
+   each runtime runs; MLX and Ollama always get an estimate, MTPLX (exact
+   speculative decoding with the model's own MTP heads) only when a pack is
+   named, so its requirements never describe a build that does not exist.
+5. Targeted refresh: --only NAME... rebuilds those models and keeps every
+   other entry of the existing output byte for byte, so adding one model does
+   not re-scrape (and churn) the whole catalogue.
 ==============================================================================
 """
 
@@ -22,7 +29,6 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
 import requests
-from bs4 import BeautifulSoup
 
 # The hosts are declared once in _shared/core/text/data/identifiers.json.
 _IDENTIFIERS = Path(__file__).resolve().parents[3] / "_shared/core/text/data/identifiers.py"
@@ -184,57 +190,54 @@ def get_hf_repo_size_gb(repo_url: Optional[str]) -> Optional[float]:
         return None
 
 
-def get_ollama_size_gb(ollama_url: Optional[str]) -> Optional[float]:
-    """Scrapes the model size in Gigabytes from an Ollama model page.
+def ollama_manifest_url(ollama_url: Optional[str]) -> Optional[str]:
+    """Names the registry manifest of an Ollama library page's tag.
 
     Args:
-            ollama_url: The full Ollama repository URL.
+            ollama_url: The library page, e.g. https://ollama.com/library/qwen3.5:9b.
 
     Returns:
-            The extracted size in GB, or None if parsing fails.
+            The manifest URL, or None for a page outside the official library.
     """
     if not ollama_url or HOSTS["ollama"] not in ollama_url:
         return None
+    match = re.search(r"/library/([^/:?#]+)(?::([^/?#]+))?$", ollama_url)
+    if not match:
+        return None
+    tag = match.group(2) or "latest"
+    return f"https://{HOSTS['ollama_registry']}/v2/library/{match.group(1)}/manifests/{tag}"
 
+
+def get_ollama_size_gb(ollama_url: Optional[str]) -> Optional[float]:
+    """Reads the download size of an Ollama tag from its registry manifest.
+
+    The library page's first "<n> MB" text is a small layer (the template or
+    the license), not the model: scraping it wrote 0.01 GB for qwen3.5:9b. The
+    manifest lists every layer the pull downloads, so their sum is exact; it is
+    given in decimal gigabytes, the unit ollama.com displays.
+
+    Args:
+            ollama_url: The full Ollama library URL.
+
+    Returns:
+            The download size in GB, or None when the manifest is unavailable.
+    """
+    manifest_url = ollama_manifest_url(ollama_url)
+    if not manifest_url:
+        return None
     try:
-        # Spoofing the User-Agent to prevent 403 Forbidden or bot-blocks from Ollama's CDN
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-        }
-        response = requests.get(ollama_url, headers=headers, timeout=REQUEST_TIMEOUT)
-        soup = BeautifulSoup(response.text, "html.parser")
-
-        # Look into standard text containers for an exact size match
-        for tag in soup.find_all(["span", "div", "p", "a"]):
-            text = tag.get_text(strip=True)
-            if re.match(r"^\d+(?:\.\d+)?\s*(GB|MB)$", text, re.IGNORECASE):
-                size_matches = re.findall(r"\d+\.\d+|\d+", text)
-                if size_matches:
-                    size = float(size_matches[0])
-                    if "MB" in text.upper():
-                        size /= 1024
-                    return round(size, 2)
-
-        # Fallback: scan the entire text for something like "8B • 4.7 GB"
-        full_text = soup.get_text(separator=" ")
-        fallback_match = re.search(
-            r"(?:^|\s|•|-)(\d+(?:\.\d+)?)\s*(GB|MB)\b", full_text, re.IGNORECASE
+        response = requests.get(
+            manifest_url,
+            headers={"Accept": "application/vnd.docker.distribution.manifest.v2+json"},
+            timeout=REQUEST_TIMEOUT,
         )
-        if fallback_match:
-            size = float(fallback_match.group(1))
-            if fallback_match.group(2).upper() == "MB":
-                size /= 1024
-            return round(size, 2)
-
-    except Exception as e:
+        response.raise_for_status()
+        layers = response.json().get("layers", [])
+        total_bytes = sum(layer.get("size", 0) for layer in layers if isinstance(layer, dict))
+        return round(total_bytes / 1e9, 2) if total_bytes > 0 else None
+    except (requests.RequestException, ValueError) as e:
         print(f"Erreur de récupération pour Ollama ({ollama_url}): {e}")
-
     return None
-
-
-# ==================================
-# ===== 2.1) Parameter Parsing =====
-# ==================================
 
 
 def extract_active_params(model_name: str, readme_text: str, total_params: str) -> str:
@@ -394,15 +397,124 @@ def estimate_speed(active_params_str: str) -> Dict[str, Union[int, str]]:
 # =======================================
 
 
-def build_final_json(v0_filepath: str, output_filepath: str) -> None:
+# Runtimes whose requirements are estimated even without a build URL; the
+# others appear only when the catalogue names their build.
+ALWAYS_ESTIMATED_RUNTIMES = ("mlx", "ollama")
+OPTIONAL_RUNTIMES = ("mtplx",)
+
+
+def hardware_for_runtimes(
+    urls: Dict[str, Any], total_params: str, size_lookup: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Computes the hardware requirements of every runtime a model has.
+
+    Args:
+            urls: The model's urls block (hf, mlx, ollama, mtplx...).
+            total_params: The total parameter count, e.g. "9B".
+            size_lookup: Runtime id -> function(url) returning the download size in GB or None.
+
+    Returns:
+            Runtime id -> {download_gb, ram_gb}; an optional runtime without a URL is absent.
+    """
+    hardware: Dict[str, Any] = {}
+    for runtime in ALWAYS_ESTIMATED_RUNTIMES + OPTIONAL_RUNTIMES:
+        url = urls.get(runtime)
+        if not url and runtime in OPTIONAL_RUNTIMES:
+            continue
+        download_gb = size_lookup[runtime](url) if url else None
+        hardware[runtime] = calculate_hardware_requirements(download_gb, total_params)
+    return hardware
+
+
+def build_model_entry(model_item: Dict[str, Any]) -> Dict[str, Any]:
+    """Enriches one models_v0.json model with its metadata and requirements.
+
+    Args:
+            model_item: The source model ({name, type, urls}).
+
+    Returns:
+            The models.json entry.
+    """
+    model_name = model_item.get("name", "Unknown Model")
+    print(f"Traitement en cours : {model_name}…")
+
+    urls = model_item.get("urls", {})
+    hf_meta = get_hf_metadata(urls.get("hf"))
+
+    total_p = hf_meta["total_params"]
+
+    # Smart fallback: Parse model name if HuggingFace API lacks the parameter count
+    if total_p in ("N/A", "0.0B", "0B"):
+        match_b = re.search(r"(?i)(\d+(?:\.\d+)?(?:x\d+(?:\.\d+)?)?)B", model_name)
+        if match_b:
+            total_p = f"{match_b.group(1).upper()}B"
+        else:
+            match_m = re.search(r"(?i)(\d+(?:\.\d+)?)M", model_name)
+            if match_m:
+                mb = float(match_m.group(1))
+                total_p = f"{round(mb / 1000, 2):g}B"
+
+    active_p = extract_active_params(model_name, hf_meta["readme"], total_p)
+
+    if active_p in ("N/A", "0.0B", "0B"):
+        active_p = total_p
+
+    speed_data = estimate_speed(active_p)
+    model_type = model_item.get("type", "chat")
+    hardware = hardware_for_runtimes(
+        urls,
+        total_p,
+        {"mlx": get_hf_repo_size_gb, "ollama": get_ollama_size_gb, "mtplx": get_hf_repo_size_gb},
+    )
+
+    return {
+        "name": model_name,
+        "type": model_type,
+        "last_updated": hf_meta["last_updated"],
+        "parameters": {"total": total_p, "active": active_p},
+        "capabilities": {
+            "speed_tok_s": speed_data["speed_tok_s"],
+            "speed_tier": speed_data["speed_tier"],
+            "tags": hf_meta["tags"] if hf_meta["tags"] else ["dense", "text"],
+        },
+        "hardware_requirements": hardware,
+        "urls": urls,
+    }
+
+
+def build_final_json(v0_filepath: str, output_filepath: str, only: Optional[set] = None) -> None:
     """Reads the initial JSON, processes data, and writes the enriched JSON.
 
     Args:
             v0_filepath: The path to the source JSON file.
             output_filepath: The path where the enriched JSON will be saved.
+            only: Model names to rebuild; every other model keeps its existing
+                    output entry. None rebuilds the whole catalogue.
     """
     with open(v0_filepath, "r", encoding="utf-8") as f:
         v0_data = json.load(f)
+
+    existing: Dict[str, Any] = {}
+    if only is not None:
+        with open(output_filepath, "r", encoding="utf-8") as f:
+            for provider in json.load(f):
+                for family in provider.get("families", []):
+                    for model in family.get("models", []):
+                        existing[model["name"]] = model
+        unknown = sorted(
+            name
+            for name in only
+            if not any(
+                model.get("name") == name
+                for provider in v0_data
+                for family in provider.get("families", [])
+                for model in family.get("models", [])
+            )
+        )
+        if unknown:
+            raise SystemExit(
+                f"--only names models absent from models_v0.json: {', '.join(unknown)}"
+            )
 
     final_output = []
 
@@ -415,63 +527,21 @@ def build_final_json(v0_filepath: str, output_filepath: str) -> None:
             new_family = {"label": family_name, "models": []}
 
             for model_item in family_block.get("models", []):
-                model_name = model_item.get("name", "Unknown Model")
-                print(f"Traitement en cours : {model_name}…")
-
-                urls = model_item.get("urls", {})
-                hf_meta = get_hf_metadata(urls.get("hf"))
-
-                total_p = hf_meta["total_params"]
-
-                # Smart fallback: Parse model name if HuggingFace API lacks the parameter count
-                if total_p in ("N/A", "0.0B", "0B"):
-                    match_b = re.search(r"(?i)(\d+(?:\.\d+)?(?:x\d+(?:\.\d+)?)?)B", model_name)
-                    if match_b:
-                        total_p = f"{match_b.group(1).upper()}B"
-                    else:
-                        match_m = re.search(r"(?i)(\d+(?:\.\d+)?)M", model_name)
-                        if match_m:
-                            mb = float(match_m.group(1))
-                            total_p = f"{round(mb / 1000, 2):g}B"
-
-                active_p = extract_active_params(model_name, hf_meta["readme"], total_p)
-
-                if active_p in ("N/A", "0.0B", "0B"):
-                    active_p = total_p
-
-                speed_data = estimate_speed(active_p)
-                model_type = model_item.get("type", "chat")
-                hardware = {}
-
-                mlx_url = urls.get("mlx")
-                mlx_dl = get_hf_repo_size_gb(mlx_url) if mlx_url else None
-                hardware["mlx"] = calculate_hardware_requirements(mlx_dl, total_p)
-
-                ollama_url = urls.get("ollama")
-                ollama_dl = get_ollama_size_gb(ollama_url) if ollama_url else None
-                hardware["ollama"] = calculate_hardware_requirements(ollama_dl, total_p)
-
-                new_family["models"].append(
-                    {
-                        "name": model_name,
-                        "type": model_type,
-                        "last_updated": hf_meta["last_updated"],
-                        "parameters": {"total": total_p, "active": active_p},
-                        "capabilities": {
-                            "speed_tok_s": speed_data["speed_tok_s"],
-                            "speed_tier": speed_data["speed_tier"],
-                            "tags": hf_meta["tags"] if hf_meta["tags"] else ["dense", "text"],
-                        },
-                        "hardware_requirements": hardware,
-                        "urls": urls,
-                    }
-                )
+                name = model_item.get("name", "Unknown Model")
+                if only is not None and name not in only:
+                    if name not in existing:
+                        raise SystemExit(
+                            f"{name} has no entry in {output_filepath}: list it in --only"
+                        )
+                    new_family["models"].append(existing[name])
+                    continue
+                new_family["models"].append(build_model_entry(model_item))
 
             new_provider["families"].append(new_family)
 
         final_output.append(new_provider)
 
-    with open(output_filepath, "w", encoding="utf-8") as f:
+    with open(output_filepath, "w", encoding="utf-8", newline="\n") as f:
         json.dump(final_output, f, indent=4, ensure_ascii=False)
 
     print(f"\nSuccès ! Sauvegardé dans {output_filepath}")
@@ -485,4 +555,11 @@ if __name__ == "__main__":
     v0_path = os.path.join(shared_llm_dir, "models_v0.json")
     final_path = os.path.join(shared_llm_dir, "models.json")
 
-    build_final_json(v0_path, final_path)
+    # --only NAME... rebuilds those models and keeps every other entry.
+    arguments = sys.argv[1:]
+    only_names = None
+    if arguments:
+        if arguments[0] != "--only" or len(arguments) < 2:
+            raise SystemExit("Usage: generate_models.py [--only MODEL_NAME...]")
+        only_names = set(arguments[1:])
+    build_final_json(v0_path, final_path, only_names)
