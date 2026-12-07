@@ -548,6 +548,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-llm-provider-retirements.cjs"],
 			"repro": "node tools/test/test-llm-provider-retirements.cjs"
+		},
+		{
+			"id": "js-ai-keystroke-bench",
+			"ordinal": 762,
+			"name": "AI keystroke benchmark sends the app's prediction request and measures what it claims, against its mock server",
+			"cmd": "node",
+			"args": ["tools/test/test-ai-keystroke-bench.cjs"],
+			"repro": "npm run test:ai-keystroke-bench"
 		}
 	]
 }
