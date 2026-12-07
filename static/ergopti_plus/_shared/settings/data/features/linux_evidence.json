@@ -598,6 +598,29 @@
 				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
 				"static/ergopti_plus/linux/tests/unit/modules/shortcuts/keyboard/test_accented_shortcuts.lua"
 			]
+		},
+		"dictionary": {
+			"members": [
+				"hotstrings.dictionary.autocorrect",
+				"hotstrings.dictionary.completion",
+				"hotstrings.dictionary.languages",
+				"hotstrings.dictionary.disabled_apps"
+			],
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"static/ergopti_plus/linux/dictionary/engine/dictionary_layer.lua",
+				"static/ergopti_plus/linux/dictionary/engine/dictionary_settings.lua",
+				"static/ergopti_plus/linux/ergopti_hotstrings.lua",
+				"static/ergopti_plus/linux/tests/unit/dictionary/test_dictionary_layer.lua",
+				"static/ergopti_plus/linux/tests/unit/dictionary/test_dictionary_settings.lua",
+				"static/ergopti_plus/linux/tests/unit/dictionary/test_dictionary_daemon.lua"
+			]
 		}
 	},
 	"overrides": {
