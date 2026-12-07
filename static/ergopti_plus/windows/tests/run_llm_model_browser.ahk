@@ -89,10 +89,10 @@ _LLM_DefaultFor(Key, Default := "") => (Key == "llm_ollama_owned_port" ? 11435 :
 _LLM_Menu_ApiEntryPageRows(Rows, Models, Listings := 0) => ""
 LLM_Menu_LocalServersLiveRows() => []
 _LLM_Menu_ConfigBlockReason() => ""
-LLM_GetBackendBrands() => Map(
-	"ollama", Map("brand", "Ollama", "emoji", "o", "kind", "local"),
-	"mlx", Map("brand", "MLX", "emoji", "m", "kind", "local"),
-	"api", Map("brand", "API", "emoji", "a", "kind", "remote"))
+; The brands come from the shared backends.json itself, not a copy: a hand-kept
+; table here missed the MTPLX backend the payload lists, and every catalogue
+; test then failed on its absent brand.
+LLM_GetBackendBrands() => JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\ai\data\backends.json", "UTF-8"))["backends"]
 
 ; Minimal WebView2 stand-in so the class reference in the (never-called here)
 ; ShowWeb path loads. The tests never create a webview.
