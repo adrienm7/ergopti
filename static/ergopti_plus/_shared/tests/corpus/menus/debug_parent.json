@@ -41,7 +41,7 @@
 			"Test third-party tools (Shortcuts, Homebrew, timer)",
 			"Show what starts Ergopti at login",
 			"-",
-			"— AI —",
+			"— Artificial intelligence —",
 			"Benchmark the AI runtimes"
 		],
 		"linux": [
@@ -70,7 +70,7 @@
 			"— Key remapping —",
 			"Test the composed layout",
 			"-",
-			"— AI —",
+			"— Artificial intelligence —",
 			"Benchmark the AI runtimes — Only on a Mac with Apple silicon"
 		]
 	},
@@ -116,7 +116,7 @@
 			"Tester les outils tiers (Raccourcis, Homebrew, minuterie)",
 			"Afficher ce qui lance Ergopti à l’ouverture de session",
 			"-",
-			"— IA —",
+			"— Intelligence artificielle —",
 			"Comparer les moteurs IA"
 		],
 		"linux": [
@@ -145,7 +145,7 @@
 			"— Remappage des touches —",
 			"Tester la disposition composée",
 			"-",
-			"— IA —",
+			"— Intelligence artificielle —",
 			"Comparer les moteurs IA — Seulement sur un Mac Apple silicon"
 		]
 	}
