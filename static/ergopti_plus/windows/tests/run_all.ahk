@@ -2522,6 +2522,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/catalogue/test_activate_hotstrings_commits_synchronously.ahk
 #Include unit/core/text/toml/test_cache_builder_strips_header_comment.ahk
 #Include unit/core/lifecycle/engine/test_bundle_skip_validation.ahk
+#Include unit/core/lifecycle/engine/test_bundle_workspace_sweep.ahk
 #Include unit/core/lifecycle/engine/test_startup_smoke_receipt.ahk
 #Include unit/modules/shortcuts/test_clipboard_history_paste.ahk
 #Include unit/modules/updater/test_changelog_request_epoch.ahk

@@ -291,24 +291,30 @@ Test("bundle: native cleanup refusal retains authority until retry (bundle-acqui
 
 _BundleAcquire_ActualConnection() {
 	Body := _DriverFuncBody("Bundle_Init")
-	AssertTrue(Body != "", "the compiled bootstrap owner must exist")
+	InstallBody := _DriverFuncBody("_Bundle_InstallArchive")
+	AssertTrue(Body != "" && InstallBody != "", "the compiled bootstrap and its install transaction must exist")
 	Code := _DriverMaskNonCode(&Body)
+	InstallCode := _DriverMaskNonCode(&InstallBody)
 	AcquireAt := InStr(Code, "Workspace := _Bundle_AcquireWorkspace(BundleDir)")
+	ZipAt := InStr(Code, 'TmpZip := Workspace[')
 	InstallAt := InStr(Body, 'FileInstall("build\static_bundle.zip", TmpZip, 0)')
-	CommitAt := InStr(Code, "DirMove(StagingDir, BundleDir, 0)")
-	CleanupAt := InStr(Code, "_Bundle_CleanupWorkspace(Workspace, true)")
-	AssertTrue(AcquireAt > 0 && InstallAt > AcquireAt, "actual bootstrap must acquire before installing its literal archive without overwrite")
+	TransactionAt := InStr(Code, "_Bundle_InstallArchive(BundleDir, Workspace)")
+	AssertTrue(AcquireAt > 0 && ZipAt > AcquireAt && InstallAt > ZipAt, "actual bootstrap must acquire before installing its literal archive without overwrite")
 	AssertEqual("FileInstall(", SubStr(Code, InstallAt, 12), "the literal archive installation must be executable code")
+	AssertTrue(TransactionAt > InstallAt, "the install transaction must run on the archive just installed")
 	for Assignment in ['StagingDir := Workspace["staging"]', 'TmpZip := Workspace["zip"]', 'RollbackDir := Workspace["rollback"]'] {
-		At := InStr(Body, Assignment)
-		AssertTrue(At > AcquireAt && At < InstallAt, "every actual transport path must derive from the acquired workspace")
+		At := InStr(InstallBody, Assignment)
+		AssertTrue(At > 0, "every actual transport path must derive from the acquired workspace")
 		PrefixLength := InStr(Assignment, "[")
-		AssertEqual(SubStr(Assignment, 1, PrefixLength), SubStr(Code, At, PrefixLength),
+		AssertEqual(SubStr(Assignment, 1, PrefixLength), SubStr(InstallCode, At, PrefixLength),
 			"the owned-path assignment must be executable code")
 	}
-	AssertTrue(CommitAt > InstallAt && CleanupAt > CommitAt, "committed cleanup must follow the actual publication attempt")
-	AssertTrue(InStr(Code, "_Bundle_RestoreRollback(Workspace, BundleDir)") > CommitAt, "failed publication must reach the tested recovery owner")
+	CommitAt := InStr(InstallCode, "DirMove(StagingDir, BundleDir, 0)")
+	CleanupAt := InStr(InstallCode, "_Bundle_RetireWorkspace(Workspace, true)")
+	AssertTrue(CommitAt > 0 && CleanupAt > CommitAt, "committed cleanup must follow the actual publication attempt")
+	AssertTrue(InStr(InstallCode, "_Bundle_RestoreRollback(Workspace, BundleDir)") > CommitAt, "failed publication must reach the tested recovery owner")
 	AssertEqual(0, InStr(Code, "DirDelete("), "bootstrap may clean only through acquired workspace authority")
+	AssertEqual(0, InStr(InstallCode, "DirDelete("), "the transaction may clean only through acquired workspace authority")
 }
 Test("bundle: actual bootstrap delegates acquisition and cleanup authority (bundle-acquisition)", _BundleAcquire_ActualConnection)
 

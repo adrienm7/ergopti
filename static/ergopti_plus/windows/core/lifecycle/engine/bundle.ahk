@@ -28,10 +28,10 @@
 ;    other folder does not pollute its host directory with ``static/`` and
 ;    ``vendor/`` siblings. Users keep their download folder clean.
 ; 2. Single ``bundle/`` directory: one extraction location regardless of
-;    version. On version change the directory is wiped before re-extraction
-;    so orphan files from the previous version cannot accumulate, and disk
-;    usage stays bounded at ~one bundle worth (~10-20 MB) instead of growing
-;    linearly with every release.
+;    version. On version change a staged tree replaces it, and every
+;    ``bundle.workspace-<pid>-<tick>`` sibling no running driver owns is swept,
+;    so disk usage stays at about one bundle instead of growing with every
+;    launch.
 ; 3. Build-aware skip: a marker under the bundle dir holds the version and
 ;    source commit; if both match the compiled build the extraction is skipped,
 ;    so the .exe boots without paying the ~250ms unzip cost on every launch.
@@ -94,6 +94,15 @@ global BUNDLE_CHANNEL := "__BUNDLE_CHANNEL__"
 ; must fall back to A_ScriptDir-derived paths), versioned LocalAppData path
 ; in compiled mode. Exposed as a global so every module can read it.
 global _BundleDir := ""
+
+; Workspace roots of this process whose deletion was refused; the next sweep
+; pass retries them. The boot pass result is kept for the deferred pass to log.
+global _BundleRetryRoots := []
+global _BundleBootSweep := ""
+; Delay before the second sweep pass: long enough for the replaced driver's
+; images and WebView2 children to be released, short enough to free the disk
+; in the same session.
+global BUNDLE_DEFERRED_SWEEP_MS := 60000
 
 ; CNG constants must be initialized before the first compiled asset check.
 ; Bootstrap errors use OutputDebug because the central logger is not ready yet.
@@ -278,6 +287,119 @@ _Bundle_RestoreRollback(Workspace, BundleDir) {
 	}
 }
 
+; Retires a workspace without ever failing the boot. Its rollback can hold an
+; image another process still maps (the previous driver's DLLs, a detached
+; worker's), which refuses deletion long after the rename succeeded; the
+; leftover is recorded and reclaimed by the stale-workspace sweep instead of
+; escaping as an exception that left the whole tree behind on every launch.
+; @param Workspace {Map} The acquired workspace.
+; @param Committed {Boolean} True once the staged tree is the live bundle.
+; @return {Boolean} True when the workspace no longer exists.
+_Bundle_RetireWorkspace(Workspace, Committed := false) {
+	global _BundleRetryRoots
+	try {
+		_Bundle_CleanupWorkspace(Workspace, Committed)
+		return true
+	} catch as Err {
+		OutputDebug("[bundle] Workspace retirement deferred for " . Workspace["root"] . ": " . Err.Message)
+		_BundleRetryRoots.Push(Workspace["root"])
+		return false
+	}
+}
+
+; Whether a workspace owner is a running driver. Only a live process running
+; this executable (or the shipped driver image) keeps its workspace: a dead PID
+; or a reused PID now naming another program cannot finish its transaction.
+; An owner whose image cannot be read is kept, since keeping a dead workspace
+; costs one more boot while deleting a live one breaks its extraction.
+; @param Pid {Integer} The PID encoded in the workspace name.
+; @return {Boolean} True when the workspace may still be in use.
+_Bundle_WorkspaceOwnerAlive(Pid) {
+	if ProcessExist(Pid) != Pid
+		return false
+	try OwnerImage := ProcessGetName(Pid)
+	catch
+		return true
+	try SelfImage := ProcessGetName(PLC_CurrentProcessIdStrict())
+	catch
+		SelfImage := ""
+	return OwnerImage = Identifiers.App.EXE or (SelfImage != "" and OwnerImage = SelfImage)
+}
+
+; Removes the ``<BundleDir>.workspace-<pid>-<tick>`` siblings no running driver
+; owns, so disk usage stays at one bundle. Each workspace holds a complete
+; bundle; before this sweep one leaked on almost every launch and the folder
+; grew to tens of gigabytes. Best effort: a refusal is reported and retried on
+; the next pass, and nothing here throws into the boot.
+; @param BundleDir {String} The live bundle directory, never touched itself.
+; @param CurrentPid {Integer} This process; its own workspaces are kept unless
+;     listed in ``OwnRoots`` (retired ones whose deletion was refused).
+; @param OwnRoots {Array} This process's retired workspace roots to retry.
+; @return {Map} "removed" count, "kept" count and "failed" (Array of "path: reason").
+_Bundle_SweepStaleWorkspaces(BundleDir, CurrentPid, OwnRoots := []) {
+	Result := Map("removed", 0, "kept", 0, "failed", [])
+	Retired := Map()
+	for Root in OwnRoots
+		Retired[StrLower(Root)] := true
+	; A Windows file name cannot hold the backslash that would end \Q early.
+	Pattern := "i)^\Q" . _Bundle_BaseName(BundleDir) . "\E\.workspace-([1-9]\d{0,9})-\d+$"
+	try {
+		Loop Files BundleDir . ".workspace-*", "D" {
+			if !RegExMatch(A_LoopFileName, Pattern, &Match)
+				continue
+			Pid := Integer(Match[1])
+			Own := Retired.Has(StrLower(A_LoopFileFullPath))
+			if !Own and (Pid == CurrentPid or _Bundle_WorkspaceOwnerAlive(Pid)) {
+				Result["kept"] += 1
+				continue
+			}
+			; A linked workspace points outside this transaction's ownership.
+			if InStr(A_LoopFileAttrib, "L") {
+				Result["failed"].Push(A_LoopFileFullPath . ": reparse point left untouched")
+				continue
+			}
+			try {
+				DirDelete(A_LoopFileFullPath, true)
+				Result["removed"] += 1
+			} catch as Err
+				Result["failed"].Push(A_LoopFileFullPath . ": " . Err.Message)
+		}
+	} catch as Err
+		Result["failed"].Push(BundleDir . ".workspace-*: " . Err.Message)
+	for Failure in Result["failed"]
+		OutputDebug("[bundle] Stale workspace kept for a later pass: " . Failure)
+	return Result
+}
+
+; @param Path {String} An absolute path without a trailing backslash.
+; @return {String} Its last component.
+_Bundle_BaseName(Path) {
+	return SubStr(Path, InStr(Path, "\", , -1) + 1)
+}
+
+; Second sweep pass, once the driver has booted and its logger is writable:
+; a previous driver's mapped images and WebView2 children have released the
+; rollback by then. It also reports the boot pass, which ran before logging.
+_Bundle_DeferredSweep() {
+	global _BundleDir, _BundleRetryRoots, _BundleBootSweep
+	Boot := _BundleBootSweep
+	Retry := _Bundle_SweepStaleWorkspaces(_BundleDir, PLC_CurrentProcessIdStrict(), _BundleRetryRoots)
+	_BundleRetryRoots := []
+	for Failure in Retry["failed"]
+		try LoggerWarn("Bundle", "Stale bundle workspace could not be removed; retried next boot: {1}.", Failure)
+	try LoggerInfo("Bundle", "Stale bundle workspaces removed: {1} at boot, {2} after boot; {3} kept for a running owner.",
+		Boot is Map ? Boot["removed"] : 0, Retry["removed"], Retry["kept"])
+}
+
+; Runs the boot pass and arms the deferred one. Called only once the live
+; bundle is verified, so no recovery tree is needed any more.
+_Bundle_SweepAtBoot(BundleDir) {
+	global _BundleBootSweep, _BundleRetryRoots
+	_BundleBootSweep := _Bundle_SweepStaleWorkspaces(BundleDir, PLC_CurrentProcessIdStrict(), _BundleRetryRoots)
+	_BundleRetryRoots := []
+	SetTimer(_Bundle_DeferredSweep, -BUNDLE_DEFERRED_SWEEP_MS)
+}
+
 ; The archive extractor is the bsdtar that Windows ships as System32\tar.exe
 ; since Windows 10 version 1803; it reads the deflated ZIP natively. A hidden
 ; ``powershell -ExecutionPolicy Bypass`` child on the very first launch is
@@ -327,16 +449,60 @@ _Bundle_Unzip(ZipPath, DestDir) {
 ; ===== 1.3) Public entry point =====
 ; ===================================
 
+; Replaces the live bundle with the archive at ``Workspace["zip"]``: unzip into
+; staging, verify, preserve the live tree, commit, then retire the workspace.
+; The live bundle remains intact until the archive and marker have both been
+; verified. The workspace is retired on every outcome except a refused
+; restoration, whose recovery bytes must survive; a refused retirement is left
+; to the stale-workspace sweep and never fails the install.
+; @param BundleDir {String} The live bundle directory.
+; @param Workspace {Map} A workspace acquired for this install.
+; @param Inventory {Array} Optional inventory; the compiled one by default.
+; @return {String} "" on success, otherwise the user-facing failure stage.
+_Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
+	StagingDir := Workspace["staging"]
+	RollbackDir := Workspace["rollback"]
+	TmpZip := Workspace["zip"]
+	if !_Bundle_Unzip(TmpZip, StagingDir) {
+		_Bundle_RetireWorkspace(Workspace)
+		return _Bundle_TarPath()
+			. " is missing or returned non-zero (Windows 10 version 1803 or later is required)."
+	}
+	FileDelete(TmpZip)
+	if !_Bundle_VerifyStaging(StagingDir, Inventory?) or !_Bundle_WriteMarker(StagingDir) {
+		_Bundle_RetireWorkspace(Workspace)
+		return "staging verification."
+	}
+	; Preserve the known-good runtime until the new tree has been fully staged.
+	if DirExist(BundleDir) {
+		try DirMove(BundleDir, RollbackDir, 0)
+		catch as Err {
+			_Bundle_RetireWorkspace(Workspace)
+			return "could not preserve current bundle: " . Err.Message
+		}
+	}
+	try DirMove(StagingDir, BundleDir, 0)
+	catch as Err {
+		_Bundle_RestoreRollback(Workspace, BundleDir)
+		_Bundle_RetireWorkspace(Workspace)
+		return "commit: " . Err.Message
+	}
+	_Bundle_RetireWorkspace(Workspace, true)
+	return ""
+}
+
 ; Ensures the runtime assets are present and resolves ``_BundleDir``. Must be
 ; called before any code reads from ``_StaticDir`` or ``_VendorDir``. In dev
 ; mode it is a no-op and ``_BundleDir`` stays empty (callers must fall back
 ; to A_ScriptDir-derived paths).
 ;
-; The extraction strategy is "skip if marker matches, otherwise wipe + rewrite".
-; Wiping before re-extracting prevents stale files from a previous version
-; lingering (tar merges into the destination, it does not prune orphan
-; entries). Disk usage therefore stays bounded at ~one bundle worth.
-Bundle_Init() {
+; The extraction strategy is "skip if marker matches, otherwise stage + swap".
+; A detached worker (keystats prefetch, UIA selection, bundled app) only reads
+; the bundle its driver installed: it never extracts, because replacing the
+; tree under a running driver moved the driver's mapped DLLs into a workspace
+; that could then never be deleted. Disk usage therefore stays at one bundle.
+; @param ReadOnly {Boolean} True for a detached worker of a running driver.
+Bundle_Init(ReadOnly := false) {
 	; Dev mode: nothing to extract — the source tree is already laid out.
 	if !A_IsCompiled
 		return
@@ -351,8 +517,18 @@ Bundle_Init() {
 	}
 	global _BundleDir := BundleDir
 
+	Existing := _Bundle_ReadMarker(BundleDir)
+	if ReadOnly {
+		; The driver that spawned this worker verified the tree at its boot; a
+		; worker of another build exits instead of swapping assets under it.
+		if (Existing == _Bundle_BuildMarker())
+			return
+		OutputDebug("[bundle] Detached worker found another build's bundle — exiting without extraction.")
+		ExitApp(0)
+	}
+
 	; Ensure the parent dir exists. The bundle dir itself is (re)created
-	; below by either the skip branch or the wipe-and-extract branch.
+	; below by either the skip branch or the stage-and-swap branch.
 	ParentDir := SubStr(BundleDir, 1, InStr(BundleDir, "\", , -1) - 1)
 	if !DirExist(ParentDir) {
 		try DirCreate(ParentDir)
@@ -360,24 +536,21 @@ Bundle_Init() {
 	; A matching marker is metadata, not proof that the prior extraction is
 	; complete. Verify the live tree before accepting the fast path so a partial
 	; or externally damaged bundle repairs itself on the next compiled boot.
-	Existing := _Bundle_ReadMarker(BundleDir)
 	if _Bundle_LiveTreeCanSkip(BundleDir, Existing) {
 		OutputDebug("[bundle] Marker matches '" . BUNDLE_VERSION . "' — skipping extraction.")
+		_Bundle_SweepAtBoot(BundleDir)
 		return
 	}
 	if (Existing != "" and Existing == _Bundle_BuildMarker())
 		OutputDebug("[bundle] Marker matches but the live tree failed verification — rebuilding.")
 
-	; Extract into a sibling staging directory. The live bundle remains intact
-	; until the archive and marker have both been verified.
+	; Extract into a sibling staging directory.
 	try Workspace := _Bundle_AcquireWorkspace(BundleDir)
 	catch as Err {
 		; Fatal pre-boot errors precede i18n: its locale assets require this bundle.
 		Ui_MsgBox("Bundle extraction failed (workspace acquisition): " . Err.Message, "", "Icon!")
 		ExitApp(1)
 	}
-	StagingDir := Workspace["staging"]
-	RollbackDir := Workspace["rollback"]
 	TmpZip := Workspace["zip"]
 	try {
 		; Literal source path — Ahk2Exe scans this token at compile time to
@@ -385,43 +558,16 @@ Bundle_Init() {
 		FileInstall("build\static_bundle.zip", TmpZip, 0)
 	} catch as Err {
 		; The archive is private; a refused write must not adopt existing bytes.
-		_Bundle_CleanupWorkspace(Workspace)
+		_Bundle_RetireWorkspace(Workspace)
 		Ui_MsgBox("Bundle extraction failed (FileInstall): " . Err.Message,
 			"", "Icon!")
 		ExitApp(1)
 	}
-
-	if !_Bundle_Unzip(TmpZip, StagingDir) {
-		_Bundle_CleanupWorkspace(Workspace)
-		Ui_MsgBox("Bundle extraction failed: " . _Bundle_TarPath()
-			. " is missing or returned non-zero (Windows 10 version 1803 or later is required).",
-			"", "Icon!")
+	Failure := _Bundle_InstallArchive(BundleDir, Workspace)
+	if (Failure != "") {
+		Ui_MsgBox("Bundle extraction failed: " . Failure, "", "Icon!")
 		ExitApp(1)
 	}
-
-	FileDelete(TmpZip)
-	if !_Bundle_VerifyStaging(StagingDir) or !_Bundle_WriteMarker(StagingDir) {
-		_Bundle_CleanupWorkspace(Workspace)
-		Ui_MsgBox("Bundle extraction failed (staging verification).", "", "Icon!")
-		ExitApp(1)
-	}
-	; Preserve the known-good runtime until the new tree has been fully staged.
-	if DirExist(BundleDir) {
-		try DirMove(BundleDir, RollbackDir, 0)
-		catch as Err {
-			_Bundle_CleanupWorkspace(Workspace)
-			Ui_MsgBox("Bundle extraction failed (could not preserve current bundle): " . Err.Message,
-				"", "Icon!")
-			ExitApp(1)
-		}
-	}
-	try DirMove(StagingDir, BundleDir, 0)
-	catch as Err {
-		_Bundle_RestoreRollback(Workspace, BundleDir)
-		_Bundle_CleanupWorkspace(Workspace)
-		Ui_MsgBox("Bundle extraction failed (commit): " . Err.Message, "", "Icon!")
-		ExitApp(1)
-	}
-	_Bundle_CleanupWorkspace(Workspace, true)
 	OutputDebug("[bundle] Extracted bundle version '" . BUNDLE_VERSION . "' to " . BundleDir)
+	_Bundle_SweepAtBoot(BundleDir)
 }

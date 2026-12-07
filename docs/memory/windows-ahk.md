@@ -340,6 +340,18 @@ of the launched process, never by a wall clock. Before tightening the launch
 smoke's hang bound, re-measure from the `OK: ... after N s` lines of recent
 step logs; the `windows-launch-evidence` artifact expires after 7 days.
 
+### project-bundle-stamp-rewrites-every-placeholder-copy
+
+The CI stamp replaces every literal `__BUNDLE_*__` in `bundle.ahk`, so a
+comparison against a placeholder became `BUNDLE_VERSION == "<version>"` in
+every release: the fast path never held, every launch and every detached
+worker re-extracted, and each left a whole-bundle `bundle.workspace-<pid>-<tick>`
+(79 GB in one field report) because the rollback held DLLs the running
+driver mapped. Action: build a placeholder needle at runtime
+(`_Bundle_IsStamped`), keep detached workers read-only (`Bundle_Init(ReadOnly)`),
+and let the boot sweep reclaim workspaces of dead owners; the stamp-encoding
+JS test rejects a second literal copy.
+
 ### project-compiled-exe-is-scanned-as-plain-text
 
 Ahk2Exe stores the compiled script as an uncompressed RCDATA resource, so
