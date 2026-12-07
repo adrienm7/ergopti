@@ -35,7 +35,7 @@ local TextUtils = require("core.text.engine.utils_core")
 local quote = TextUtils.shell_quote
 
 -- The byte counts of a SHA-256 digest and of its HMAC block.
-local DIGEST_BYTES = 32
+local HMAC_BYTES = 32
 local HMAC_BLOCK_BYTES = 64
 
 
@@ -60,7 +60,7 @@ function M.load_format(path)
 	assert(type(format) == "table" and type(format.magic) == "string" and type(format.envelope_magic) == "string"
 		and type(format.version) == "number" and type(format.kdf_id) == "number"
 		and type(format.iterations) == "number" and type(format.salt_bytes) == "number"
-		and type(format.iv_bytes) == "number" and format.mac == "hmac-sha256" and format.mac_bytes == DIGEST_BYTES
+		and type(format.iv_bytes) == "number" and format.mac == "hmac-sha256" and format.mac_bytes == HMAC_BYTES
 		and type(format.mac_key_info) == "string"
 		and type(format.cipher) == "string" and type(format.kdf_digest) == "string"
 		and type(format.encrypted_extension) == "string" and type(format.decrypted_fallback_suffix) == "string"
@@ -221,7 +221,7 @@ local function hmac(context, key, producer)
 			.. quote(digest_path) .. " 2>/dev/null") then return nil end
 		if read_bytes(failed_path) then return nil end
 		local bytes = read_bytes(digest_path)
-		if not bytes or #bytes ~= DIGEST_BYTES then return nil end
+		if not bytes or #bytes ~= HMAC_BYTES then return nil end
 		return bytes
 	end
 	local function pad(value)
