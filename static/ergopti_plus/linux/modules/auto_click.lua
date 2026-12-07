@@ -270,17 +270,19 @@ end
 function M.start(plan)
 	if _session then return true end
 	if not plan.auto_click then return false, "auto_click_off" end
+	if not _ports then
+		-- The parts this run asks for are red tray rows while they do not work,
+		-- reported before any refusal so a refused run still names them.
+		local Vision = M.vision()
+		Vision.report_problem("capture")
+		if #plan.text_targets > 0 then Vision.report_problem("ocr") end
+	end
 	local reason = not _ports and M.unavailable_reason() or nil
 	if reason then
 		Logger.warn(LOG, "Auto-click refused: reason=%s.", reason)
 		return false, reason
 	end
 	local ports = _ports or default_ports()
-	if not _ports then
-		local Vision = M.vision()
-		Vision.report_problem("capture")
-		if #plan.text_targets > 0 then Vision.report_problem("ocr") end
-	end
 	local base_click = ports.on_click
 	ports.on_click = function(count, target)
 		_clicks_total = _clicks_total + 1

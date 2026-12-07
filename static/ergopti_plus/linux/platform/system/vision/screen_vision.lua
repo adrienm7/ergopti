@@ -22,9 +22,12 @@
 ---    "capture_wayland_region"; a region the user draws (Ctrl+O, « Ajouter un
 ---    bouton… ») goes through platform/system/region_capture.lua, whose file
 ---    recognize_file reads.
---- 4. Matching and text targets are the shared modules, so a hit means the
+--- 4. A capture that could not bind (libxcb missing) binds again on the next
+---    availability() call, so its red tray row leaves once the library is
+---    installed, without a restart; tesseract is looked up on each call too.
+--- 5. Matching and text targets are the shared modules, so a hit means the
 ---    same thing on the three OS.
---- 5. Every capture carries the display scale of the session (display_scale.lua,
+--- 6. Every capture carries the display scale of the session (display_scale.lua,
 ---    nil when unknown), and a library image that recorded the scale it was
 ---    captured at is matched at their one exact ratio.
 --- ==============================================================================
@@ -44,6 +47,7 @@ local LOG = "platform.system.vision.screen_vision"
 
 local _initialized = false
 local _capture_reason = nil
+local _transport_option = nil
 local _environment = os.getenv
 local _display_scale_reader = nil
 local _display_scale = nil
@@ -73,6 +77,7 @@ function M.init(options)
 	assert(not _initialized, "the screen vision service is already initialised")
 	options = options or {}
 	if options.getenv then _environment = options.getenv end
+	_transport_option = options.transport
 	_display_scale_reader = options.display_scale or function()
 		local ports = DisplayScale.native_ports()
 		ports.getenv = _environment
@@ -103,7 +108,7 @@ end
 function M.stop()
 	if not _initialized then return end
 	Capture.close()
-	_initialized, _capture_reason, _environment = false, nil, os.getenv
+	_initialized, _capture_reason, _environment, _transport_option = false, nil, os.getenv, nil
 	_display_scale_reader, _display_scale = nil, nil
 	Logger.info(LOG, "Screen vision service stopped.")
 end
@@ -121,10 +126,20 @@ end
 -- =========================================
 -- =========================================
 
+-- Binds the capture again when it could not bind before (a library installed since).
+local function rebind_capture()
+	if _capture_reason ~= "capture_unavailable" then return end
+	local bound = Capture.bind(_transport_option)
+	if not bound then return end
+	_capture_reason = nil
+	Logger.info(LOG, "Screen capture available again.")
+end
+
 --- What works now.
 --- @return table { capture = { ok, reason }, region = { ok, reason }, ocr = { ok, reason } }
 function M.availability()
 	require_init()
+	rebind_capture()
 	local ocr_ok, ocr_reason = Ocr.available()
 	local region_ok, region_reason = _capture_reason == nil, _capture_reason
 	if region_ok and is_wayland() then region_ok, region_reason = false, "capture_wayland_region" end
