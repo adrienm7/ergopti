@@ -841,6 +841,13 @@ under another configuration path.
 		text-align: center;
 	}
 
+	/* The command breaks at any character in a 320 px window (400 % zoom,
+	   WCAG 1.4.10) instead of passing the card's clipped edge. */
+	.cta-brew code {
+		overflow-wrap: anywhere;
+		white-space: normal;
+	}
+
 	.cta-foot {
 		color: var(--ink-faint);
 		font-size: 0.85rem;
