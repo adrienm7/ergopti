@@ -270,7 +270,7 @@ physical size`); X and Y match the pad's width and height (logical span over mil
       Backspace word start, Versions Retry, pair popup).
 - [ ] Review the machine translations of 1 November (curl, proxy, token exchange, WebView2, chord and case-twin keys).
 
-- [ ] **Accessibility with Narrator and NVDA** ([audit](docs/audits/accessibility/README.md)): 1. Tray: Win+B
+- [ ] **Accessibility with Narrator and NVDA** ([audit](docs/audits/accessibility/README.md)): CI now covers the web windows and the native windows' names, roles and states (NVDA in `accessibility.yml`, UI Automation and MSAA in `test_native_keyboard_walk.ahk`) and NVDA hearing the preview notice; this check keeps what needs the running driver: the tray, the real previews while typing, and Narrator's voice. 1. Tray: Win+B
       reaches the icon; its name is « Ergopti+ », and « Ergopti+ (paused) » after a pause from the menu and after
       a pause taken while CapsLock holds the navigation layer; the menu opens with Shift+F10 or the menu key; every
       item and submenu is read and runs from the keyboard. 2. Open Studio, the metrics, the hotstring settings and

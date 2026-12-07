@@ -32,11 +32,14 @@ checked by: [aaa-criteria.md](aaa-criteria.md)). The public statement is the sit
   settings dialog has no violation of its own, a setting applies to the page,
   reaches the Studio frame, survives a reload and resets, and the narrow-screen
   menu opens from the keyboard and hides its links when closed.
-- **Not covered yet.** Automated tools find roughly a third of WCAG failures.
-  No screen-reader run, no 400 % zoom or 320 px reflow walk and no native
-  window (UI Automation, NSAccessibility, AT-SPI) has been recorded; these are
-  the « Manual audit » item of TODO.md. Non-text contrast (WCAG 1.4.11) is not
-  checked by axe.
+- **Readers, zoom, fonts and native windows** (nineteenth pass): real screen
+  readers (NVDA, VoiceOver, Orca) read the site, the Studio and the app
+  windows in CI (`.github/workflows/accessibility.yml`); 400 % zoom and
+  320 px reflow are measured on every page, Studio frame and app window; every
+  app window is drawn in OpenDyslexic and measured; the Windows native windows
+  are read through UI Automation and MSAA, and its preview bubble and tray rows
+  are measured on their pixels. What is left to a person is listed at the end
+  of that pass. Non-text contrast (WCAG 1.4.11) is not checked by axe.
 
 Local run: `npx vite build`, then
 `node tools/test/browser/site-accessibility.playwright.cjs build ""`
@@ -1726,6 +1729,149 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   drawings' white labels on the finger colours (4.7:1 to 5.5:1). Reaching
   7:1 needs a darker background end and lighter text gradients (or dark ink
   on the cyan buttons): a change of the site's look, proposed in TODO.md.
+
+## Nineteenth pass, the hand checks automated (2026-12-07, Paris time)
+
+The maintainer asked (2026-12-07) for the remaining hand checks of « Full
+accessibility » to be automated: he is neither blind nor dyslexic and cannot
+judge a screen-reader run or the dyslexia font by eye. Each check below is a
+gate; where a run needs a CI host, it is named.
+
+### Real screen readers (WCAG 1.3.1, 2.4.6, 2.4.10, 4.1.2, 4.1.3)
+
+`tools/test/screen-reader/run.cjs` starts a real screen reader through
+Guidepup (0.40.0, MIT; the last release that runs on the pinned Node 22)
+beside a headed browser: NVDA with Chromium on the Windows runner, VoiceOver
+with Chromium on the macOS 15 runner, Orca with Firefox on the Ubuntu 26.04
+runner (Guidepup's Orca build needs it; the locked Playwright's 24.04
+Firefox runs there). It walks the four Studio pages, the 24 WebView windows of
+Ergopti+ (fake host, fixture data, English) and every page of the built site,
+and judges what the reader SAID against the page's accessibility tree
+(Playwright's aria snapshot; `tools/test/screen-reader/phrases.cjs`):
+
+- the next-heading walk announces each heading with its level and name, in
+  order (a heading the reader adds, a frame's, is allowed);
+- the next-landmark walk announces each landmark with its name (not on
+  VoiceOver, whose command is the auto web spot);
+- the first 12 Tab stops are announced with their name, a role word and their
+  checked, expanded, pressed or disabled state;
+- each fixture state that changes a live region (status, alert, progress line)
+  is said without a focus move;
+- NVDA also hears the Windows driver's own notice of a hotstring preview,
+  through the production `A11ySystem_Announce`
+  (`tools/test/screen-reader/windows-live-region.ahk`), and Windows must report
+  the reader as running, since the driver announces nothing otherwise.
+
+The three readers word one fact differently, so a phrase is matched on its
+words: it holds the name (or its first 48 characters) and one of the reader's
+words for the role and state; `test-screen-reader-phrases.cjs` (JS suite)
+proves a wrong name, level, role, state or order and a silent live region
+are refused. Problems are ratcheted per reader and target in
+`tools/test/screen-reader/baseline.json`; a new row must come back on a
+second walk of the target, so a reader's timing hiccup does not fail the
+run, and a target where the reader says nothing fails outright. A tree reader
+(`--reader=dry`, which speaks the aria snapshot) runs the same walk first on
+any host: locally it walked the 28 targets in 5 minutes and found one row, the
+hotstring editor's template count (`#tpl-count`, a status region filled
+while its panel is still hidden, so no reader hears it).
+
+The readers run in their own workflow, not in CI's lanes: a run takes tens of
+minutes and depends on the reader builds Guidepup publishes, so it neither
+lengthens nor gates a release; a red run is still the branch's red. JAWS
+cannot run on a CI runner (licence, no automation API); its share is held by
+the UI Automation and MSAA reads below, which are what JAWS reads on Win32
+controls, and by the aria snapshot for web content.
+
+### Native windows and tray menus
+
+- **Windows.** The keyboard walk (`test_native_keyboard_walk.ahk`) reads each
+  of the nine native windows it opens (gesture backend picker, manual gesture
+  setup, composer check report, ChatGPT link editor, application picker,
+  keyboard slot picker, new delimiter prompt, bundled app question, Encryptor
+  drop window) through UI Automation (Narrator's view) and MSAA (NVDA's and
+  JAWS's), from a helper process (`tests/support/native_a11y_reader.ahk`: a read
+  from the windows' own thread hangs). Every reachable control has a name in
+  both views that holds its visible label, a type and role matching its class,
+  and the states of the control; the window is named by its title; two cases
+  prove a nameless control and a name that is not the label are refused. It
+  found two nameless read-only boxes (the manual gesture instructions and the
+  composer check report), which now have a caption. The tray rows in the
+  reading fonts are painted by the production owner-draw routine into a
+  bitmap (`test_menu_font_pixels.ahk`): the face asked for is the face drawn,
+  no ink leaves the row, text holds 7:1 normal (19.95:1) and highlighted
+  (12.40:1).
+- **macOS.** The update panel, the one native window the driver draws, is read
+  through AppKit's accessibility tree and walked with Full Keyboard Access on
+  (`UpdatePromptAccessibilityTests.swift`, the launcher XCTest cell): window
+  named by its caption, message as static text, each answer a button named by
+  its label, the progress bar named by its step; Tab meets each button once in
+  order and comes back, Shift+Tab retraces it. The menu-bar menu is AppKit's
+  and is not drawn on a runner.
+- **Linux.** The GTK dialogs keep their real-key walk on Xvfb (2026-11-25);
+  Orca reads the web content above. The tray menu is the desktop's
+  (dbusmenu), which carries no font and no drawing of ours.
+
+### Zoom and reflow (WCAG 1.4.4, 1.4.10)
+
+`site-reading.cjs` has a 400 % mode (320 × 256 CSS px at device scale 4, the
+1280 × 1024 window 1.4.10 names) measuring reflow, clipped and overlapping
+text and the sticky header's cover on every page and Studio frame; it found
+50 elements (the editor's key legends and the Homebrew command, now wrapped).
+`app-windows-zoom.playwright.cjs` (`npm run test:browser:app-zoom`, Core /
+js) opens each app window in each fixture state at 320 px, at a 400 % zoom of
+its manifest size (never below 320 × 256) and with the 1.4.12 spacing sheet;
+drawings, charts and data tables may scroll both ways, as 1.4.10 allows, and
+a box that scrolls sideways for text is a reflow failure. It found 2 797
+elements; five windows (changelog, action picker, download, hotstring
+settings, prompt editor) now grow and scroll below their opening size and
+wrap their rows, and the baseline holds 2 650, 2 517 of them in the two
+metrics dashboards (their fixed toolbars, cards and tables at 320 px).
+
+### The dyslexia font in every window (WCAG 1.4.8, 1.4.12)
+
+`app-windows-reading.playwright.cjs` now draws every window and fixture state
+in OpenDyslexic with the wide spacing, as the Windows host links it and as the
+macOS and Linux builders inline it: every visible text is in that face, a
+loaded face serves each weight and style in use and a probe in it measures
+unlike the fallback faces (a face the browser replaced fails), each text gets
+the 1.4.12 increments over the font's own base, paragraphs 2 em apart, and
+clipped or overlapping text is ratcheted (468 elements, most in the metrics
+dashboards). CI keeps a screenshot of each window and state with an index
+(artifact `app-windows-reading-shots`) for a visual review; the assertions
+are the gate. The preview bubble's category glyphs are measured on the
+Windows pixels (`test_preview_bubble_pixels.ahk`): each chip where the layout
+puts it, glyph ink that is not the missing-glyph box, and 7:1 between ink and
+chip. The ✓ glyph measured 5.39:1; the shared chip grey
+(`glyph_badge_white`, all three drivers) went from 0.667 to 0.82, and the
+four glyphs now measure 8.20, 11.21, 10.17 and 10.46:1.
+
+### Cognitive checks (WCAG 2.2.1, 2.2.3, 2.2.4, 2.5.3, 3.2.3, 3.2.4, 3.3.2)
+
+`tools/test/lib/cognitive-checks.cjs` runs in the site and app window gates:
+the header's and footer's links keep their order and names on every page of
+one language; every control shows a label (a `<label>`, a visible
+`aria-labelledby` target or the text beside it) that its accessible name
+holds; a notice, alert, dialog or live region hidden by a timer of a second
+or more, or a meta refresh, is counted. `test-cognitive-checks.cjs` proves
+each judge fails and refuses a page script of the shared UI that hides,
+closes or empties something on a timer unless a reviewed entry says why it
+is no time limit. It found the hotstring editor's « Enregistré » notice
+leaving after 1.4 s (it now stays until the reader's next key or click), the
+onboarding's custom trigger field with no name (now named by its row's
+words), and 18 site controls and 46 app window controls (counted per state) without a visible label,
+ratcheted.
+
+### What is left to a person
+
+- How a reader's voice sounds and the order of what it says beyond names,
+  roles, states, headings, landmarks and live regions; JAWS itself.
+- VoiceOver reading the macOS menu-bar menu and the previews' AppleScript
+  announcements, and Orca reading the Linux tray and previews: these need the
+  running driver on a desktop session the runners do not offer.
+- Whether a text is plain enough to read, beyond the sentence length gates;
+  the Japanese and Chinese wording.
+- Colour choices inside the app windows beyond contrast, and animations seen
+  in motion (2.3.x).
 
 ## What remains
 

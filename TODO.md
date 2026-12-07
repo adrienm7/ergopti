@@ -270,16 +270,24 @@ The site and the Studio pages are scanned by axe-core in CI (tools/test/browser/
 ratchet baseline beside it, findings in [docs/audits/accessibility/](docs/audits/accessibility/README.md)); lower the
 baseline as violations go.
 
-- [ ] **Manual audit.** A checklist per page and per native window (keyboard walk, NVDA, JAWS, Narrator, VoiceOver,
-      Orca, 400 % zoom and 320 px reflow), recorded in docs/audits/accessibility/. The axe scan covers the app's own
-      WebView windows since the fifth pass (21 windows, `npm run test:browser:app-accessibility`, fake host and
-      fixture data); the layout manager's contrast nodes are gone too (0 in both schemes, 2026-11-24).
+- [ ] **[CI] Manual audit, automated (maintainer, 2026-12-07).** The hand checks are gates since the [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time):
+      NVDA, VoiceOver and Orca read the site, the Studio and the 24 app windows through Guidepup in
+      `.github/workflows/accessibility.yml` (headings, landmarks, Tab stops with name, role and state, live regions,
+      and NVDA hears the Windows preview notice), against `tools/test/screen-reader/baseline.json`; 400 % zoom and
+      320 px reflow on every page, Studio frame and app window; the Windows native windows read through UI
+      Automation and MSAA (JAWS's view; JAWS cannot run in CI). Left: the first complete run of each reader on a
+      hosted runner, its baseline seeded from the run's report, then its findings fixed; then only the person-only
+      checks the pass lists (a reader's voice and order beyond the tree, VoiceOver and Orca on the running drivers'
+      menus and previews).
 - [ ] **Colour vision.** The onboarding, download window and hotstring palette review is done (fourth pass,
       [audit](docs/audits/accessibility/README.md#colour-vision-review)). The preview rows now carry a glyph per
       category beside the trigger label on the three drivers (✓ autocorrection, ✦ magic key, ✎ personal, • other;
       the maintainer's decision of 2026-11-19 in docs/memory/maintainer-decisions.md), read by the screen-reader
-      notice and hidden by `hotstrings.preview_category_glyphs`. Left: a look at the glyph in a real bubble on
-      each OS (the unit tests check the drawn label's text and font, not its pixels).
+      notice and hidden by `hotstrings.preview_category_glyphs`. The Windows bubble is measured on its pixels
+      (`test_preview_bubble_pixels.ahk`: each glyph inked, not a missing-glyph box, 7:1 on its chip; the shared chip
+      grey went to 0.82 for the three drivers, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: the macOS (hs.canvas) and Linux (cairo) bubbles,
+      which a runner does not draw with the driver running; their glyph and chip colours come from the same shared
+      constants.
 - [ ] **Dyslexia and reading, what is left.** Every site page and every Studio frame it holds (the Comparer, the
       editor, the Optimiser, the model browser and the release notes) is measured at 200 % zoom with the WCAG 1.4.12
       spacing and at the site's 200 % text with wide spacing (`tools/test/browser/site-reading.cjs`, in the site
@@ -305,8 +313,13 @@ baseline as violations go.
       and the wizard, as the Windows and the inline hosts deliver them). The tray menus take the reading font too (maintainer decision
       2026-11-24): macOS restyles the titles in faces the launcher registers for the session, Windows owner-draws
       the rows, Linux cannot (dbusmenu carries no font) and its row says so; proof `test_reading_font_titles.lua`,
-      `MenuFontRegistrationTests`, `test_menu_font.ahk`, `test-menu-font-faces.cjs`. Left: a look at
-      the dyslexia font in a real window and tray menu on each OS (TODO-tests). The Studio's own strings are measured
+      `MenuFontRegistrationTests`, `test_menu_font.ahk`, `test-menu-font-faces.cjs`. Every app window and state
+      is now drawn in OpenDyslexic with the wide spacing and measured (face really drawn, 1.4.12 increments,
+      clipping ratcheted, screenshots kept as the CI artifact `app-windows-reading-shots`), and the Windows tray rows
+      in the reading fonts are painted and measured on their pixels (`test_menu_font_pixels.ahk`), [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time).
+      Left: the macOS menu-bar menu in the reading font on a Mac (AppKit draws it; TODO-tests-macos.md
+      `tray_reading_font`), and the 468 clipped or overlapping elements of `app-windows-reading-baseline.json` and the
+      2 650 of `app-windows-zoom-baseline.json` (2 517 in the two metrics dashboards) to bring down. The Studio's own strings are measured
       now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
       locale has a sentence of 30 words or more (the 224 rows the other 17 pinned were cut at their natural
       boundaries; `tools/test/studio-plain-language-baseline.json` is empty). Japanese and Chinese, which a word count
@@ -320,16 +333,19 @@ baseline as violations go.
       three Studio pages in the Studio keyboard walk, which they pass, and the 21 app windows in their scan's
       ratchet, which they all pass since the apps dashboard's tabs became tab panels with their own headings
       ([tenth pass](docs/audits/accessibility/README.md#tenth-pass-semantic-markup-and-keyboard-operability-of-the-app-windows-2026-11-19-paris-time)).
-      Left: screen-reader runs.
-- [ ] **Keyboard and motor.** The Studio, the 21 app WebView windows, the Windows driver's 14 native windows and,
+      Screen-reader runs are automated (« Manual audit, automated » above). Left: their first green run.
+- [ ] **Keyboard and motor.** The Studio, the 24 app WebView windows, the Windows driver's 9 native windows and,
       since 2026-11-25, the Linux driver's owned GTK dialogs (`tests/hardware/run_dialog_keyboard_walk.lua`, real
       Tab, Shift+Tab and Escape on Xvfb) are walked in CI; none traps the keyboard
       ([audit](docs/audits/accessibility/README.md#keyboard-walk-of-the-native-windows-linux-2026-11-25-paris-time)).
       Left: macOS, whose one native window of its own is the Swift update panel (the others are AppKit's and
       Hammerspoon's system dialogs): it closes with Escape as its close button does (« no choice », no download;
-      `testEscapeClosesThePromptAsItsCloseButtonDoes`, proved by the macOS launcher XCTest CI cell). Left: the walk
-      with Full Keyboard Access (TODO-tests-macos.md `accessibility_voiceover`).
-- [ ] **Cognitive.** Consistent navigation; every metric and setting has its help text. Error messages: the
+      `testEscapeClosesThePromptAsItsCloseButtonDoes`, proved by the macOS launcher XCTest CI cell), and its walk
+      with Full Keyboard Access and its accessibility tree are an XCTest too
+      (`UpdatePromptAccessibilityTests.swift`, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: that XCTest's first green macOS CI cell.
+- [ ] **Cognitive.** Consistent navigation, visible labels and timed notices are gates since the nineteenth pass
+      (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates; 18 site controls and the app windows'
+      `visible-label` rows ratcheted, to bring down); every metric and setting has its help text. Error messages: the
       about 60 shown on Windows or in the shared pages without a next step now say one, 63 of them pinned by
       `tools/test/test-error-messages-say-how-to-recover.cjs`
       ([audit](docs/audits/accessibility/README.md#error-messages-wcag-333)); the `layout_editor.error.*` codes

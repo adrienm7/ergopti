@@ -276,14 +276,13 @@ Hands needed:
       Logs, Caches and `ergopti_plus` support folders are gone, the stale `ErgoptiPlus/` entries are deleted after the
       next login and `ErgoptiPlus/karabiner` is kept; the migration is removed only once the maintainer's machines
       pass.
-- [ ] <!-- field-point: accessibility_voiceover --> **Accessibility with VoiceOver** ([audit](docs/audits/accessibility/README.md)): 1. The menu-bar item
+- [ ] <!-- field-point: accessibility_voiceover --> **Accessibility with VoiceOver** ([audit](docs/audits/accessibility/README.md)): CI now covers the web windows (VoiceOver in `accessibility.yml`) and the update panel's tree and Full Keyboard Access walk (`UpdatePromptAccessibilityTests.swift`); this check keeps the menu-bar item and the running driver's announcements. 1. The menu-bar item
       (VO+M then the extras): VO says « Ergopti+ », and « Ergopti+ (en pause) » once paused (its tooltip, set
       since the third pass); the first menu row (the canvas pill) is read by its text, « Ergopti+ » or
       « Ergopti+ ⏸ » (its tooltip); every row runs from the keyboard. 2. Studio, metrics, hotstring settings, onboarding and the
       update panel: VO reads the window title, the focus starts in the page, Tab and VO keys walk every control;
-      the update panel's progress bar is named by its step message (checking, downloading) and VO announces each
-      new step; with Full Keyboard Access on, Tab walks the update offer's buttons; note whether Escape closes it
-      (its code binds no Escape yet, see TODO.md « Keyboard and motor »). 3. With VoiceOver on and VoiceOver Utility > General > « Allow VoiceOver to be controlled with
+      VO announces each new step of the update panel (its names, buttons and Full Keyboard Access walk are
+      the XCTest's). 3. With VoiceOver on and VoiceOver Utility > General > « Allow VoiceOver to be controlled with
       AppleScript » checked: a hotstring preview and an AI prediction are spoken once each in VO's voice (the
       struck-through alternatives are not), nothing is spoken with VoiceOver off, and with the box unchecked a
       single warning reaches the log. 4. Same VoiceOver set-up: the mouse spotlight shortcut (and a screen

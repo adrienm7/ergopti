@@ -279,7 +279,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       `~/.local/share/ergopti_plus` gone, the daemon log listing each move, the old
       `~/.cache/ergopti_updater_etag_*.txt` files deleted); the migration is removed only once the maintainer's
       machines pass.
-- [ ] <!-- field-point: accessibility_orca --> **Accessibility with Orca** ([audit](docs/audits/accessibility/README.md)): 1. The AppIndicator icon and
+- [ ] <!-- field-point: accessibility_orca --> **Accessibility with Orca** ([audit](docs/audits/accessibility/README.md)): CI now covers the web windows (Orca in `accessibility.yml`) and the GTK dialogs' keyboard walk; this check keeps the AppIndicator menu and the running driver's announcements. 1. The AppIndicator icon and
       menu from the keyboard (GNOME with its extension, KDE): Orca reads « Ergopti+ », and « Ergopti+ (en pause) »
       once paused (the icon's description, set since the third pass); every item runs. 2. The GTK dialogs (text
       entry, entry with choices, list): Orca reads each field with its caption, and a dialog opened without a
