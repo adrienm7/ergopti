@@ -128,6 +128,7 @@ _TestResultsBeginRun()
 #Include support/receiving_profile.ahk
 #Include support/native_keyboard_walk.ahk
 #Include support/pixel_probe.ahk
+#Include support/native_a11y_tree.ahk
 #Include support/child_receipt.ahk
 
 ; Stubs second — they define ScriptInformation, Features, SendNewResult,
