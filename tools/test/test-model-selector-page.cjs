@@ -261,9 +261,9 @@ function groupHead(p, id) {
 	return body.children[0];
 }
 
-/** A group's toggle: the first child of its header cell, the tools the second. */
+/** A group's toggle: inside the heading that opens its header cell, the tools after it. */
 function toggleOf(p, id) {
-	return groupHead(p, id).children[0].children[0];
+	return groupHead(p, id).children[0].children[0].children[0];
 }
 
 function rowNames(p) {
@@ -291,6 +291,12 @@ for (const id of ['mlx', 'ollama', 'api']) {
 	const toggle = toggleOf(page, id);
 	// A native button: the keyboard reaches it without a role or a tabindex.
 	assert.equal(toggle.tagName, 'BUTTON', `${id} header is a button`);
+	// H43: a data cell holding a level 2 heading, not a rowgroup header cell
+	// HTML_CodeSniffer would read as a header of every row below it.
+	const cell = groupHead(page, id).children[0];
+	assert.equal(cell.tagName, 'TD', `${id} header row holds a data cell`);
+	assert.equal(cell.getAttribute('scope'), null, `${id} header cell has no scope`);
+	assert.equal(cell.children[0].tagName, 'H2', `${id} header is a level 2 heading`);
 	assert.equal(toggle.type, 'button', `${id} header submits nothing`);
 	assert.equal(toggle.getAttribute('role'), null, `${id} header needs no role`);
 	assert.equal(toggle.getAttribute('aria-expanded'), 'false', `${id} starts collapsed`);
@@ -851,13 +857,13 @@ page.context.injectModels(payload);
 			.children.filter((tr) => tr.className.includes('section'));
 	const sectionToggle = (provider) =>
 		sectionsOf()
-			.map((tr) => tr.children[0].children[0])
+			.map((tr) => tr.children[0].children[0].children[0])
 			.find((el) => el.getAttribute('data-section') === `ollama\u0000${provider}`);
 	assert.equal(sectionsOf().length, 0, 'a collapsed backend draws no section');
 	toggleOf(sectioned, 'ollama').onclick();
 	assert.deepEqual(
 		sectionsOf().map(
-			(tr) => tr.children[0].children[0].getAttribute('data-section').split('\u0000')[1]
+			(tr) => tr.children[0].children[0].children[0].getAttribute('data-section').split('\u0000')[1]
 		),
 		['Alibaba', 'BigScience', 'Google', 'mistral'],
 		'sections sort alphabetically, whatever their case'
@@ -868,6 +874,11 @@ page.context.injectModels(payload);
 		'the own models stay out of the sections; only the current model section opens'
 	);
 	assert.equal(sectionToggle('Alibaba').getAttribute('aria-expanded'), 'true');
+	assert.equal(
+		sectionsOf()[0].children[0].children[0].tagName,
+		'H3',
+		'a provider section is a level 3 heading under its backend'
+	);
 	assert.equal(sectionToggle('Google').getAttribute('aria-expanded'), 'false');
 	assert.ok(sectionToggle('Alibaba').innerHTML.includes(countText(2, 2)), 'it counts its models');
 	assert.ok(!sectionToggle('Alibaba').innerHTML.includes('group-active'));

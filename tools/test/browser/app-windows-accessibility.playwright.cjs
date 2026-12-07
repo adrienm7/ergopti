@@ -483,10 +483,13 @@ async function auditWindows(chromium, windows, family, port) {
 /**
  * HTML_CodeSniffer's contrast and rendering (lib/htmlcs.cjs): a color-mix()
  * text and a translucent text are measured, black text on a translucent wash
- * passes once composited, an SVG label is measured on the pixels it covers
+ * passes once composited, text on a translucent layer over a gradient is
+ * measured on its pixels (black over a darkening gradient fails, over a light
+ * one passes, and a pale link inside it is read on its own glyphs), glyphs
+ * painted by a background-clip: text gradient are read in its colours, an SVG label is measured on the pixels it covers
  * (a failing one counts, a passing one and a large one at 4.5:1 do not, a
  * label over a gradient is read where it is drawn, one under an inert
- * subtree is not read), and an empty heading in
+ * subtree or clipped away by an overflow is not read), and an empty heading in
  * a hidden section counts until a scan of the same group renders it.
  * @param {object} browser - A launched Playwright browser.
  * @returns {Promise<void>}
@@ -498,6 +501,13 @@ async function htmlcsSelfCheck(browser) {
 		<p id="mixed" style="color: color-mix(in srgb, #777 50%, #888)">Mixed grey</p>
 		<p id="faint" style="color: rgba(0, 0, 0, 0.3)">Faint text</p>
 		<p id="wash" style="color: #000; background: rgba(255, 0, 0, 0.1)">On a wash</p>
+		<div style="background: linear-gradient(90deg, #fff, #000); width: 220px"><p id="dusk" style="color: #000; background: rgba(255, 255, 255, 0.2); margin: 0; padding: 4px">Over a darkening gradient</p></div>
+		<div style="background: linear-gradient(90deg, #fff, #eee)"><p id="day" style="color: #000; background: rgba(255, 255, 255, 0.2); margin: 0; padding: 4px">Over a light gradient <a href="#x" style="color: #777">pale link</a></p></div>
+		<p style="margin: 0; width: max-content; background: linear-gradient(90deg, #000, #333); -webkit-background-clip: text; background-clip: text; color: transparent">Dark gradient glyphs</p>
+		<p style="margin: 0; width: max-content; background: linear-gradient(90deg, #888, #ddd); -webkit-background-clip: text; background-clip: text; color: transparent">Pale gradient glyphs</p>
+		<div style="background: #123"><p style="margin: 0; width: max-content; background: linear-gradient(90deg, #fff, #eee); -webkit-background-clip: text; background-clip: text; color: #fff">White over its own clipped gradient</p></div>
+		<p style="margin: 0; background: linear-gradient(90deg, #fff, #eee)">🌱</p>
+		<div style="background: linear-gradient(90deg, #fff, #eee)"><label>Pick <select style="color: #000; background: transparent"><option>One</option><option>Two</option></select></label></div>
 		<svg role="img" aria-label="Keys" width="320" height="60" style="display: block">
 			<defs><linearGradient id="fade"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
 			<rect width="320" height="60" fill="#fff"/>
@@ -511,6 +521,7 @@ async function htmlcsSelfCheck(browser) {
 			<text id="faded" x="282" y="30" font-size="16" fill="#fff">Over</text>
 		</svg>
 		<div inert><svg width="80" height="30" style="display: block"><text x="2" y="20" font-size="16" fill="#ccc">Behind</text></svg></div>
+		<div style="height: 10px; overflow: hidden"><div style="height: 40px"></div><svg width="80" height="30" style="display: block"><rect width="80" height="30" fill="#000"/><text x="2" y="20" font-size="16" fill="#ccc">Clipped</text></svg></div>
 		<section hidden><h2 id="later"></h2></section></main></body></html>`);
 	const { errors, others, rendered } = await htmlcs.scanHtmlcs(page, htmlcs.htmlcsSource());
 	const targetsOf = (rule) => errors.find((row) => row.rule === rule)?.targets ?? [];
@@ -519,6 +530,31 @@ async function htmlcsSelfCheck(browser) {
 		targetsOf(measured),
 		['p#mixed', 'p#faint'],
 		'A color-mix() and a translucent text are measured; black on a wash passes'
+	);
+	const washes = targetsOf(measured + htmlcs.PIXELS_SUFFIX);
+	assert.ok(
+		washes.some((line) => line.startsWith('«Over a darkening gradient»')),
+		'Black text on a translucent layer over a darkening gradient fails on its pixels'
+	);
+	assert.ok(
+		washes.some((line) => line.startsWith('«pale link»')),
+		'A grey link inside a passing paragraph is measured on its own glyphs'
+	);
+	assert.ok(
+		!washes.some((line) => line.startsWith('«Over a light gradient»')),
+		'Black text over a light gradient passes, its link not counted against it'
+	);
+	assert.ok(
+		washes.some((line) => line.startsWith('«Pale gradient glyphs»')),
+		'Pale glyphs painted by a background-clip: text gradient fail on their pixels'
+	);
+	assert.ok(
+		!washes.some((line) => line.startsWith('«Dark gradient glyphs»')),
+		'Dark glyphs painted by a gradient pass'
+	);
+	assert.ok(
+		!washes.some((line) => line.startsWith('«White over its own clipped gradient»')),
+		'White glyphs over a gradient clipped under them are read against what lies behind'
 	);
 	const pixels = targetsOf(measured + htmlcs.SVG_PIXELS_SUFFIX);
 	assert.ok(
@@ -541,10 +577,14 @@ async function htmlcsSelfCheck(browser) {
 		!pixels.some((line) => line.startsWith('«Behind»')),
 		'A label in an inert subtree (the page behind a modal dialog) is an inactive component'
 	);
+	assert.ok(
+		!pixels.some((line) => line.startsWith('«Clipped»')),
+		'A label an overflow clips away is not read against the page that shows through'
+	);
 	assert.deepEqual(
 		errors.filter((row) => row.rule.endsWith(htmlcs.UNMEASURED_SUFFIX)),
 		[],
-		'No SVG label is left unmeasured'
+		'No SVG label, no layer over a gradient, no emoji (a picture) and no option of a closed list is left unmeasured'
 	);
 	// The empty heading is hidden here: it counts, and a scan that renders it settles it.
 	const hiddenRow = errors.find(

@@ -1668,6 +1668,65 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
 - **Left.** A native speaker's read of the Japanese and Chinese catalogue as a
   whole; the measure bounds the length of what they read, not its words.
 
+## Nineteenth pass, what HTML_CodeSniffer could not measure (2026-12-07, Paris time)
+
+- **Headings at the level they are read (G141).** A release body's headings
+  were read at their level through `aria-level`, which the tool ignores.
+  `markdown.js` now builds each heading as the tag it is read at (a « ### »
+  under the window's h1 is an `h2`) and keeps its Markdown level as a class
+  (`md-h1` to `md-h6`) that the changelog, release notes and update windows
+  style, so each heading keeps its look.
+- **The model browser's groups (H43).** Its backend and provider headers were
+  rows of `th scope="rowgroup"`; the tool reads every header above a cell as
+  one of its headers and asked for `headers` naming every backend on every
+  row. Each header row now holds a data cell with a heading (backends at
+  level 2 under the window's h1, providers at 3), which a screen reader lists
+  and jumps to. App windows: the 4 `G141` and 4 `H43` rows are gone and
+  `app-windows-htmlcs-baseline.json` is empty.
+- **Contrast measured on the pixels.** HTML_CodeSniffer read « NaN:1 » for
+  text over a gradient or an image, and for a translucent layer over a
+  gradient it compared the text with the layer's colour alone and passed it.
+  `tools/test/lib/htmlcs.cjs` (`measureOnPixels`) now measures every rendered
+  text with an image or a gradient behind it, and every element of the tool's
+  « NaN:1 » rows, the way the SVG labels already were: the page is shot with
+  the glyphs and with them hidden, and the text's colour is compared with
+  every pixel its glyphs cover (7:1, 4.5:1 for large text; failures count
+  under `.Pixels`). Glyphs painted by a `background-clip: text` gradient are
+  read from a third shot that paints the gradient over its whole box; an
+  emoji is a picture and a visually hidden heading or the options of a
+  closed list are not shown, so none is held to a ratio. The measure scrolls
+  instantly, waits for the fade a scroll starts, holds endless animations at
+  their start, re-reads a frame's place on the page at each step and shoots a
+  batch again when the page moved; a target clipped by an overflow is not
+  read against the page showing through. The app windows gate's
+  `--self-check` proves each case (a darkening gradient fails, a light one
+  passes, a pale link is read on its own glyphs, pale and dark gradient
+  glyphs, white glyphs over their own clipped gradient, an emoji, a closed
+  list, a label an overflow clips). Two full local scans gave the same count
+  on every row.
+- **Fixed at their source:** the Ergopti+ pages' soft and faint inks (white
+  at 74 % and 52 %, 6.7:1 and 4.6:1 on their lightest blue) are 92 % and
+  88 %, the hero's « → » no longer fades to 55 %, the comparison tables' « — »
+  takes the faint ink, and the dev banner's gradient is deep red to burnt
+  orange (its orange end read 2.8:1 under white).
+- **Counts.** Site: the 6,516 rendered elements left « unmeasured » are
+  measured; 2 are left unread (the sticky download bar's version tag on the
+  FAQ, covered at its centre). 1,122 texts fail on their pixels, now counted
+  per page, scheme and frame in `site-htmlcs-baseline.json` (9,734 errors in
+  114 rows, of which 8,562 are hidden elements, nearly all the hotstrings
+  page's folded table, unrendered and so still unmeasured, as before).
+- **What the 1,122 are, left for a palette decision.** The site's background
+  gradient ends at hsl(207 100% 32%), where white reads 7.02:1 and no other
+  colour reaches 7:1, so every coloured text over that end fails: the
+  gradient-filled `strong`, `em` and `.link` (`--gradient-blue`,
+  `--gradient-purple`, 4.2:1 to 5.8:1 on the darker blue), the brand name's
+  gradient (`.namecolor`, down to 1.2:1), the header's and sub-navigation's
+  gradient titles, the cyan call-to-action buttons under white text (1.0:1
+  to 2.8:1), and the keyboard
+  drawings' white labels on the finger colours (4.7:1 to 5.5:1). Reaching
+  7:1 needs a darker background end and lighter text gradients (or dark ink
+  on the cyan buttons): a change of the site's look, proposed in TODO.md.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

@@ -668,10 +668,6 @@ FEATURES & RATIONALE:
 		color: var(--ink);
 	}
 
-	.pager-arrow {
-		opacity: 0.55;
-	}
-
 	.pager-output {
 		font-weight: 700;
 	}

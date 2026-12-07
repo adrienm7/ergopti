@@ -31,9 +31,12 @@ scheme, frame (or state) and code, in a ratchet of their own
 written `htmlcs:<code>`). HTML_CodeSniffer 2.5.1 reads only `rgb()` and hex
 colours and no alpha below 1: the scan hands it the browser's conversion of
 `color(srgb …)` and `oklab(…)` and composites a translucent colour over what
-is behind it (fifteenth pass). A contrast it still cannot compute (a layer
-over an image or a gradient) is counted under its code suffixed `.Unmeasured`,
-still gated, so that a measured ratio below 7:1 keeps a row of its own. SVG
+is behind it (fifteenth pass). Text it cannot measure (over an image or a
+gradient, or a translucent layer over one, which it passed) is measured on
+the pixels (nineteenth pass): shot with its glyphs and without, its colour
+(or the gradient clipped to its glyphs) is compared with every pixel they
+cover, and a failure counts under `.Pixels`; one no shot can read is still
+counted under `.Unmeasured`. SVG
 text is measured on the pixels instead (seventeenth pass): the page is shot
 with its labels and with them hidden, and each label's colour is compared
 with every pixel its glyphs cover, 7:1 (4.5:1 for large text); a failing label

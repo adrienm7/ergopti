@@ -250,10 +250,21 @@ site, Ergopti+ and every app window); every new page or window is held to it fro
       belong to the manual audit below. HTML_CodeSniffer's AAA errors (its own ratchet, fifteenth pass of the audit)
       now measure what axe skipped: the contrast it read as « NaN:1 » is measured through the browser's colours, and
       the real failures it then found (one-letter key chips, the typing dashboard's errors, chips and badges, the
-      diagnostics' « checking ») hold 7:1. Left there, each a limit of the tool rather than of the page: contrast it
-      cannot measure (SVG key labels over their key shapes, translucent layers over a gradient or an image), a
-      release body's headings read at their level through `aria-level` (G141) and the model browser's row groups
-      (`scope="rowgroup"`, H43).
+      diagnostics' « checking ») hold 7:1. Since 2026-12-07 (nineteenth pass) the tool's limits are gone: release
+      bodies build their headings as the tags they are read at (G141), the model browser's groups are headings in
+      data cells (H43), and the contrast it could not compute (text over a gradient or an image, translucent layers
+      over one, glyphs painted by a gradient) is measured on the pixels (`.Pixels`); the app windows' baseline is
+      empty. Left: 1,122 texts on the site that fail on their pixels, all from the site's palette (next item).
+- [ ] **[DECISION] The site's palette at 7:1 (2026-12-07).** The page's background gradient ends at
+      hsl(207 100% 32%), where white reads 7.02:1 and no colour reaches 7:1, so every coloured text over that end
+      fails: the gradient-filled `strong`, `em` and `.link` (`--gradient-blue`, `--gradient-purple`), the brand
+      name's gradient (`.namecolor`), the header's and sub-navigation's gradient titles, the cyan call-to-action
+      buttons under white text (1.0:1 to 2.8:1) and the keyboard drawings' white labels on the finger colours (4.7:1
+      to 5.5:1) ([nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-what-html_codesniffer-could-not-measure-2026-12-07-paris-time)).
+      Proposed: a darker end for the background (about hsl(207 100% 20%)), lighter text gradients (a luminance of
+      0.57 or more, for example `#a3cfff` to `#8ff3ff`), dark ink on the cyan buttons, and black or white labels
+      chosen per key colour as the typing heat map does (`readable_key_paint`); the rows in
+      `site-htmlcs-baseline.json` then go to zero.
 
 The site and the Studio pages are scanned by axe-core in CI (tools/test/browser/site-accessibility.playwright.cjs,
 ratchet baseline beside it, findings in [docs/audits/accessibility/](docs/audits/accessibility/README.md)); lower the

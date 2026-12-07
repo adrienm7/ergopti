@@ -32,10 +32,16 @@
  * is therefore given the browser's own conversion (resolveColours): a colour
  * the browser accepts is painted on a one-pixel canvas and read back as the
  * sRGB bytes the screen shows. A string the browser does not accept as a
- * colour keeps HTML_CodeSniffer's own parser, and an error that still reads
- * NaN is counted under its code suffixed with UNMEASURED_SUFFIX, apart from
- * a measured ratio below 7:1. A contrast error on SVG text is not taken from
- * HTML_CodeSniffer at all: its glyphs are painted with their fill over
+ * colour keeps HTML_CodeSniffer's own parser. Text painted over a background
+ * image or gradient is beyond it: it reads « NaN:1 » for some, and for a
+ * translucent layer over the gradient it compares the text with the layer's
+ * colour alone and passes it. Those texts (its NaN rows' elements and every
+ * rendered text with an image or a gradient behind it) are measured on the
+ * pixels instead (measureOnPixels), as the SVG labels below: one below its
+ * threshold counts under its G17 or G18 code suffixed with PIXELS_SUFFIX,
+ * one the shots cannot read (covered, or painted with a gradient clipped to
+ * its glyphs) under UNMEASURED_SUFFIX. A contrast error on SVG text is not
+ * taken from HTML_CodeSniffer at all: its glyphs are painted with their fill over
  * sibling shapes (a heatmap's keys), while HTML_CodeSniffer compares the CSS
  * colour with the parents' backgrounds. Every rendered SVG text is measured
  * on the pixels instead (scanSvgText): the page is shot with the labels and
@@ -60,8 +66,13 @@ const HTMLCS_STANDARD = 'WCAG2AAA';
 const HTMLCS_RULE_PREFIX = 'htmlcs:';
 // HTML_CodeSniffer's message types (HTMLCS.ERROR, WARNING and NOTICE).
 const MESSAGE_TYPES = Object.freeze({ 1: 'error', 2: 'warning', 3: 'notice' });
-// The suffix of a contrast error whose ratio HTML_CodeSniffer could not compute.
+// The suffix of a contrast error whose ratio neither HTML_CodeSniffer nor the
+// pixel check (measureOnPixels) could read.
 const UNMEASURED_SUFFIX = '.Unmeasured';
+// The suffix of a contrast error HTML_CodeSniffer could not compute (a
+// translucent layer over a gradient or an image), measured on the pixels
+// (measureOnPixels) below its threshold.
+const PIXELS_SUFFIX = '.Pixels';
 // The contrast techniques (1.4.3 and 1.4.6, G17 and G18) whose message carries the ratio.
 const CONTRAST_CODE = /\.1_4_[36]\.G1[78]\b/;
 // The suffix of an error on an element the page does not render (inside a
@@ -81,12 +92,28 @@ const BOLD_WEIGHT = 700;
 // The HTML_CodeSniffer codes of the two thresholds (G17: 7:1, G18: large text).
 const CODE_NORMAL = 'WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail';
 const CODE_LARGE = 'WCAG2AAA.Principle1.Guideline1_4.1_4_6.G18.Fail';
-// A pixel is ink when a channel differs by this much between the shot with the labels and the shot without.
+// A pixel is ink when a channel differs by this much between the shot with the glyphs and the shot without.
 const INK_THRESHOLD = 24;
-// The id of the style that hides every SVG label for the shot without them.
-const SVG_PROBE_STYLE_ID = 'ergopti-svg-label-probe';
-// Labels listed per failing code in a report row.
-const SVG_TARGETS = 8;
+// The id of the style that hides the measured glyphs for the shot without them.
+const INK_PROBE_STYLE_ID = 'ergopti-ink-probe';
+// The attribute that marks the HTML elements whose glyphs that style hides.
+const INK_PROBE_ATTRIBUTE = 'data-ergopti-ink-probe';
+// The attribute that marks the element whose background-clip: text gradient
+// paints a measured text, for the shot of that gradient over its whole box.
+const INK_OWNER_ATTRIBUTE = 'data-ergopti-ink-owner';
+// What probeInk needs to find the probe style and the marked elements.
+const INK_PROBE = Object.freeze({
+	id: INK_PROBE_STYLE_ID,
+	attribute: INK_PROBE_ATTRIBUTE,
+	ownerAttribute: INK_OWNER_ATTRIBUTE
+});
+// The longest wait for the animations a scroll starts (a section fading in).
+const SETTLE_TIMEOUT_MS = 3000;
+// Batches shot again because the page moved under the shots, before the
+// measure gives up.
+const MAX_INK_MOVES = 20;
+// Texts listed per failing code in a report row.
+const INK_TARGETS = 8;
 // Elements described per code in a report row; the count holds them all.
 const TARGETS_PER_ROW = 5;
 
@@ -106,6 +133,12 @@ function htmlcsSource() {
 		elementPath.toString() +
 		', isRendered: ' +
 		isRendered.toString() +
+		', inkOf: ' +
+		inkOf.toString() +
+		', colourReader: ' +
+		colourReader.toString() +
+		', visuallyHidden: ' +
+		visuallyHidden.toString() +
 		' };'
 	);
 }
@@ -259,9 +292,11 @@ function isRendered(element) {
  * this module's scope except what the bundle's installer put on window.
  * Contrast errors on SVG text are left out: scanSvgText measures them.
  * @param {{standard: string, types: Object<number, string>, perRow: number, contrastCode: string, unmeasured: string, unrendered: string}} options
- * @returns {Promise<{rows: Array<{type: string, code: string, help: string, nodes: number, targets: string[], elements: Array<{path: string, target: string}>}>, rendered: string[]}>}
+ * @returns {Promise<{rows: Array<{type: string, code: string, help: string, nodes: number, targets: string[], elements: Array<{path: string, target: string}>, measure: string[]}>, rendered: string[]}>}
  *   elements: the unrendered rows' elements, every one, for settleUnrendered;
- *   rendered: the selectors of the elements the page renders now.
+ *   measure: the rendered elements of an unmeasured contrast row, every one,
+ *   for measureOnPixels; rendered: the selectors of the elements the page
+ *   renders now.
  */
 function runHtmlcs({ standard, types, perRow, contrastCode, unmeasured, unrendered }) {
 	const contrast = new RegExp(contrastCode);
@@ -294,11 +329,20 @@ function runHtmlcs({ standard, types, perRow, contrastCode, unmeasured, unrender
 					if (hidden) code += unrendered;
 					const key = type + ' ' + code;
 					if (!rows.has(key))
-						rows.set(key, { type, code, help: message.msg, nodes: 0, targets: [], elements: [] });
+						rows.set(key, {
+							type,
+							code,
+							help: message.msg,
+							nodes: 0,
+							targets: [],
+							elements: [],
+							measure: []
+						});
 					const row = rows.get(key);
 					row.nodes += 1;
 					if (row.targets.length < perRow) row.targets.push(describe(element));
 					if (hidden) row.elements.push({ path: pathOf(element), target: describe(element) });
+					else if (code.endsWith(unmeasured)) row.measure.push(pathOf(element));
 				}
 				const rendered = [];
 				for (const element of document.body.querySelectorAll('*'))
@@ -311,24 +355,78 @@ function runHtmlcs({ standard, types, perRow, contrastCode, unmeasured, unrender
 }
 
 /**
- * Lists the SVG labels the page renders, with what the pixel check needs.
- * Runs in the page, so it uses nothing from this module's scope.
- * @param {number} boldWeight - The font weight from which a label is bold.
- * @returns {Array<{path: string, text: string, red: number, green: number, blue: number, alpha: number, px: number, bold: boolean}>}
+ * The colour, opacity and size of a text target, as the pixel check reads
+ * them. Runs in the page (inside collectSvgText and collectHtmlText).
+ * @param {Element} element
+ * @param {function(string): {red: number, green: number, blue: number, alpha: number}} toBytes
+ * @param {number} boldWeight - The font weight from which a text is bold.
+ * @param {string} paint - The computed property that paints its glyphs.
+ * @returns {{red: number, green: number, blue: number, alpha: number, px: number, bold: boolean}}
  */
-function collectSvgText(boldWeight) {
-	const pathOf = window.ErgoptiHtmlcs.elementPath;
+function inkOf(element, toBytes, boldWeight, paint) {
+	const style = getComputedStyle(element);
+	const colour = toBytes(style[paint]);
+	let alpha = colour.alpha * (paint === 'fill' ? Number.parseFloat(style.fillOpacity) || 0 : 1);
+	for (let node = element; node && node.nodeType === 1; node = node.parentElement)
+		alpha *= Number.parseFloat(getComputedStyle(node).opacity);
+	const matrix = paint === 'fill' ? element.getScreenCTM() : null;
+	const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 1;
+	return {
+		red: colour.red,
+		green: colour.green,
+		blue: colour.blue,
+		alpha,
+		px: Number.parseFloat(style.fontSize) * scale,
+		bold: Number.parseInt(style.fontWeight, 10) >= boldWeight
+	};
+}
+
+/**
+ * Whether an element's text is visually hidden: it or an ancestor is clipped
+ * to nothing (the screen-reader-only pattern: clip rect(0 0 0 0), clip-path
+ * inset(50%), or a 1 px box that hides its overflow). Runs in the page.
+ * @param {Element} element
+ * @returns {boolean}
+ */
+function visuallyHidden(element) {
+	for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+		const style = getComputedStyle(node);
+		if (style.clipPath === 'inset(50%)' || style.clip === 'rect(0px, 0px, 0px, 0px)') return true;
+		const box = node.getBoundingClientRect();
+		if (box.width <= 1 && box.height <= 1 && style.overflow === 'hidden') return true;
+	}
+	return false;
+}
+
+/**
+ * A one-pixel canvas that reads any CSS colour back as the sRGB bytes the
+ * screen shows. Runs in the page.
+ * @returns {function(string): {red: number, green: number, blue: number, alpha: number}}
+ */
+function colourReader() {
 	const canvas = document.createElement('canvas');
 	canvas.width = 1;
 	canvas.height = 1;
 	const context = canvas.getContext('2d', { willReadFrequently: true });
-	const toBytes = (text) => {
+	return (text) => {
 		context.clearRect(0, 0, 1, 1);
 		context.fillStyle = text;
 		context.fillRect(0, 0, 1, 1);
 		const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data;
 		return { red, green, blue, alpha: alpha / 255 };
 	};
+}
+
+/**
+ * Lists the SVG labels the page renders, with what the pixel check needs.
+ * Runs in the page; it reads the helpers the bundle's installer put on
+ * window.ErgoptiHtmlcs.
+ * @param {number} boldWeight - The font weight from which a label is bold.
+ * @returns {Array<{path: string, text: string, red: number, green: number, blue: number, alpha: number, px: number, bold: boolean}>}
+ */
+function collectSvgText(boldWeight) {
+	const { elementPath: pathOf, inkOf: readInk, colourReader: reader } = window.ErgoptiHtmlcs;
+	const toBytes = reader();
 	const labels = [];
 	for (const element of document.querySelectorAll('svg text')) {
 		const text = (element.textContent || '').replace(/\s+/g, ' ').trim();
@@ -339,94 +437,237 @@ function collectSvgText(boldWeight) {
 			!element.checkVisibility({ checkVisibilityCSS: true })
 		)
 			continue;
-		const style = getComputedStyle(element);
-		if (style.fill === 'none') continue;
+		if (getComputedStyle(element).fill === 'none') continue;
 		const bounds = element.getBoundingClientRect();
 		if (bounds.width <= 0 || bounds.height <= 0) continue;
-		const fill = toBytes(style.fill);
-		let alpha = fill.alpha * (Number.parseFloat(style.fillOpacity) || 0);
-		for (let node = element; node && node.nodeType === 1; node = node.parentElement)
-			alpha *= Number.parseFloat(getComputedStyle(node).opacity);
-		if (alpha <= 0) continue;
-		const matrix = element.getScreenCTM();
-		const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 1;
-		labels.push({
-			path: pathOf(element),
-			text,
-			red: fill.red,
-			green: fill.green,
-			blue: fill.blue,
-			alpha,
-			px: Number.parseFloat(style.fontSize) * scale,
-			bold: Number.parseInt(style.fontWeight, 10) >= boldWeight
-		});
+		const ink = readInk(element, toBytes, boldWeight, 'fill');
+		if (ink.alpha <= 0) continue;
+		labels.push({ path: pathOf(element), text, ...ink });
 	}
 	return labels;
 }
 
 /**
- * Where the labels stand now, in the frame's viewport, after scrolling the
- * first of them to the centre. Runs in the page.
- * @param {[string[], string]} arguments - The labels still to measure and the
- *   path to scroll to.
- * @returns {Array<{left: number, top: number, width: number, height: number, hit: boolean}|null>}
- *   hit: whether the label is the topmost thing in its svg at its centre
- *   (false when an overflow clips it or another element covers it).
+ * Describes the HTML elements whose contrast HTML_CodeSniffer could not
+ * compute (a translucent layer over a gradient or an image), for the pixel
+ * check, and marks them with the probe attribute that hides their text in
+ * the shot without it. Runs in the page.
+ * @param {{paths: string[], boldWeight: number, attribute: string, ownerAttribute: string}} options -
+ *   attribute marks each element with its kind; ownerAttribute marks the
+ *   element whose background-clip: text gradient paints a clip target.
+ * @returns {Array<{path: string, text: string, kind: string, red: number, green: number, blue: number, alpha: number, px: number, bold: boolean}|null>}
+ *   In the paths' order. kind: « color », glyphs painted with the colour;
+ *   « clip », painted by a background-clip: text gradient. null for an
+ *   element that is gone or paints its glyphs some other way (a text fill
+ *   colour of its own), which this check cannot read: it stays unmeasured.
  */
-function locateSvgText([paths, first]) {
-	document.querySelector(first)?.scrollIntoView({ block: 'center', inline: 'center' });
+function collectHtmlText({ paths, boldWeight, attribute, ownerAttribute }) {
+	const { inkOf: readInk, colourReader: reader } = window.ErgoptiHtmlcs;
+	const toBytes = reader();
 	return paths.map((path) => {
 		const element = document.querySelector(path);
 		if (!element) return null;
-		const bounds = element.getBoundingClientRect();
-		const top = document.elementFromPoint(
-			bounds.left + bounds.width / 2,
-			bounds.top + bounds.height / 2
-		);
-		return {
-			left: bounds.left,
-			top: bounds.top,
-			width: bounds.width,
-			height: bounds.height,
-			hit: Boolean(top) && (top === element || element.ownerSVGElement?.contains(top) === true)
-		};
+		const style = getComputedStyle(element);
+		const fill = toBytes(style.webkitTextFillColor);
+		const colour = toBytes(style.color);
+		// A gradient clipped to the glyphs (background-clip: text) paints them,
+		// on the element or on an ancestor whose text it is: its glyphs are
+		// read from a shot with that gradient over its whole box.
+		let owner = null;
+		for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+			const clip = getComputedStyle(node);
+			if (clip.backgroundClip === 'text' || clip.webkitBackgroundClip === 'text') {
+				owner = node;
+				break;
+			}
+		}
+		// A select shows its value, the text of its chosen option.
+		const text = (
+			element.matches('select')
+				? [...element.selectedOptions].map((option) => option.textContent)
+				: [...element.childNodes]
+						.filter((node) => node.nodeType === 3)
+						.map((node) => node.nodeValue)
+		)
+			.join(' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+		// A closed list draws only its value, with the select's own colour: its
+		// options are not on the page (the open list is the system's).
+		if (element.matches('option, optgroup')) return { path, text, kind: 'hidden' };
+		// Text clipped to nothing (a visually hidden heading) is not shown.
+		if (window.ErgoptiHtmlcs.visuallyHidden(element)) return { path, text, kind: 'hidden' };
+		// Emoji are pictures drawn in their own colours, not text in a colour.
+		if (/^[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\s]+$/u.test(text))
+			return { path, text, kind: 'picture' };
+		const sameFill = ['red', 'green', 'blue', 'alpha'].every((key) => fill[key] === colour[key]);
+		// « cover »: glyphs in their own colour over a gradient clipped to them,
+		// which lies under them, not behind them: hidden with them.
+		const kind = owner && fill.alpha === 0 ? 'clip' : sameFill ? (owner ? 'cover' : 'color') : null;
+		if (!kind) return null;
+		element.setAttribute(attribute, kind);
+		if (owner) owner.setAttribute(ownerAttribute, '');
+		return { path, text, kind, ...readInk(element, toBytes, boldWeight, 'color') };
 	});
 }
 
 /**
- * Hides, or shows again, every SVG label for the shot without them. Runs in
- * the page and waits two frames so the shot sees the change.
- * @param {{hide: boolean, id: string}} options
+ * Scrolls a target to the centre of the frame's viewport and waits for what
+ * that starts to end: a page that reveals its sections on scroll fades them
+ * in, and their glyphs must be shot, and their colour read, once shown.
+ * Runs in the page.
+ * @param {{path: string, timeout: number}} options - The target, and the
+ *   longest wait for the animations (an endless one is not waited for but
+ *   held at its start).
  * @returns {Promise<void>}
  */
-function probeSvgText({ hide, id }) {
+async function settleInk({ path, timeout }) {
+	// Instant: a page that scrolls smoothly would still be moving at the shots.
+	document
+		.querySelector(path)
+		?.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
+	const frame = () =>
+		new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+	await frame();
+	const finite = document
+		.getAnimations()
+		.filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+		.map((animation) => animation.finished.catch(() => undefined));
+	await Promise.race([Promise.all(finite), new Promise((resolve) => setTimeout(resolve, timeout))]);
+	// An endless animation (a glow, a shimmer) is held at its start, so every
+	// shot and every run sees the same frame; probeInk plays it again at the end.
+	window.ErgoptiHtmlcs.held = window.ErgoptiHtmlcs.held || [];
+	for (const animation of document.getAnimations())
+		if (
+			animation.effect?.getComputedTiming().endTime === Infinity &&
+			animation.playState === 'running'
+		) {
+			animation.currentTime = 0;
+			animation.pause();
+			window.ErgoptiHtmlcs.held.push(animation);
+		}
+	await frame();
+}
+
+/**
+ * Where the targets' glyphs stand now, in the frame's viewport, and the
+ * colour they are painted in now. Runs in the page.
+ * @param {{paths: string[], boldWeight: number, attribute: string}} options -
+ *   The targets still to measure, and the probe attribute that names a clip
+ *   target (its glyphs take its gradient: only its opacity is read).
+ * @returns {Array<{rects: Array<{left: number, top: number, width: number, height: number}>, hit: boolean, ink: object}|null>}
+ *   rects: an SVG label's box, or the line boxes of an element's own text
+ *   (not its children's, measured on their own); hit: whether the target is
+ *   the topmost thing at its first box's centre (false when an overflow
+ *   clips it or another element, a sticky header, covers it); ink: its
+ *   colour and opacity now (inkOf), after a fade the scroll started.
+ */
+function locateInk({ paths, boldWeight, attribute }) {
+	const { inkOf: readInk, colourReader: reader } = window.ErgoptiHtmlcs;
+	const toBytes = reader();
+	const boxes = (element) => {
+		if (element instanceof SVGElement) return [element.getBoundingClientRect()];
+		const rects = [];
+		for (const node of element.childNodes) {
+			if (node.nodeType !== 3 || !node.nodeValue.trim()) continue;
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			for (const rect of range.getClientRects())
+				if (rect.width > 0 && rect.height > 0) rects.push(rect);
+		}
+		return rects.length ? rects : [element.getBoundingClientRect()];
+	};
+	return paths.map((path) => {
+		const element = document.querySelector(path);
+		if (!element) return null;
+		const rects = boxes(element).map((rect) => ({
+			left: rect.left,
+			top: rect.top,
+			width: rect.width,
+			height: rect.height
+		}));
+		const centre = rects[0];
+		const top = document.elementFromPoint(
+			centre.left + centre.width / 2,
+			centre.top + centre.height / 2
+		);
+		// Only the target, its content or its own SVG count: an ancestor on top
+		// means an overflow clips the target there (the page shows through).
+		const hit =
+			Boolean(top) &&
+			(top === element || element.contains(top) || element.ownerSVGElement?.contains(top) === true);
+		const ink = readInk(
+			element,
+			toBytes,
+			boldWeight,
+			element instanceof SVGElement ? 'fill' : 'color'
+		);
+		if (element.getAttribute(attribute) === 'clip') {
+			ink.alpha = 1;
+			for (let node = element; node && node.nodeType === 1; node = node.parentElement)
+				ink.alpha *= Number.parseFloat(getComputedStyle(node).opacity);
+		}
+		return { rects, hit, ink };
+	});
+}
+
+/**
+ * Hides, or shows again, the glyphs of every SVG label and of every element
+ * carrying the probe attribute, for the shot without them (hide), or paints
+ * each background-clip: text gradient over its whole box, for the shot of
+ * the colours its glyphs take (paint). Runs in the page and waits two frames
+ * so the shot sees the change.
+ * @param {{hide: boolean, paint: boolean, id: string, attribute: string, ownerAttribute: string, done: boolean}} options -
+ *   done: the measure is over, the probe attributes are removed too.
+ * @returns {Promise<void>}
+ */
+function probeInk({ hide, paint, id, attribute, ownerAttribute, done }) {
 	document.getElementById(id)?.remove();
-	if (hide) {
+	if (done) {
+		for (const name of [attribute, ownerAttribute])
+			for (const element of document.querySelectorAll('[' + name + ']'))
+				element.removeAttribute(name);
+		for (const animation of window.ErgoptiHtmlcs.held || []) animation.play();
+		window.ErgoptiHtmlcs.held = [];
+	}
+	if (hide || paint) {
 		const style = document.createElement('style');
 		style.id = id;
-		style.textContent =
-			'svg text, svg tspan { fill-opacity: 0 !important; stroke: none !important; transition: none !important; }';
+		style.textContent = hide
+			? 'svg text, svg tspan { fill-opacity: 0 !important; stroke: none !important; transition: none !important; }\n' +
+				'[' +
+				attribute +
+				'="color"] { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; transition: none !important; }\n' +
+				'[' +
+				attribute +
+				'="clip"], [' +
+				attribute +
+				'="cover"] { visibility: hidden !important; transition: none !important; }'
+			: '[' +
+				ownerAttribute +
+				'] { -webkit-background-clip: border-box !important; background-clip: border-box !important; transition: none !important; }';
 		document.head.appendChild(style);
 	}
 	return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 }
 
 /**
- * Compares the shot with the labels and the shot without them, per label.
- * Runs in a blank page that decodes both PNGs on canvases. For each label the
- * ink pixels (the ones its glyphs changed) are read from the shot without the
- * labels, which is what lies behind them, and the label's colour, composited
- * with its opacity, is compared with each: the lowest ratio is the label's.
- * A label with no ink is read against every pixel of its box when it is the
- * topmost thing at its centre (a colour too close to its backdrop to show),
- * and skipped when something clips or covers it.
- * @param {{with: string, without: string, scale: number, labels: object[], threshold: number}} options -
- *   Base64 PNGs, the device pixels per CSS pixel, the labels with their
- *   rectangles in the shot, and the channel difference that marks ink.
+ * Compares the shot with the glyphs and the shot without them, per target.
+ * Runs in a blank page that decodes both PNGs on canvases. For each target
+ * the ink pixels (the ones its glyphs changed) are read from the shot without
+ * them, which is what lies behind them, and the target's colour, composited
+ * with its opacity, is compared with each: the lowest ratio is the target's.
+ * A target with no ink is read against every pixel of its boxes when it is
+ * the topmost thing at its centre (a colour too close to its backdrop to
+ * show), and skipped when something clips or covers it.
+ * @param {{with: string, without: string, paint: string|null, scale: number, targets: object[], threshold: number}} options -
+ *   Base64 PNGs (paint: the shot of the clip gradients, when a target is
+ *   one), the device pixels per CSS pixel, the targets with their boxes in
+ *   the shot, and the channel difference that marks ink.
  * @returns {Promise<Array<{ratio: number, behind: number[]|null}|null>>} behind: the
  *   backdrop pixel of the lowest ratio; null: skipped.
  */
-async function compareSvgShots({ with: withLabels, without, scale, labels, threshold }) {
+async function compareInkShots({ with: withInk, without, paint, scale, targets, threshold }) {
 	const decode = async (base64) => {
 		const image = new Image();
 		image.src = 'data:image/png;base64,' + base64;
@@ -438,7 +679,8 @@ async function compareSvgShots({ with: withLabels, without, scale, labels, thres
 		context.drawImage(image, 0, 0);
 		return context;
 	};
-	const [shown, hidden] = [await decode(withLabels), await decode(without)];
+	const [shown, hidden] = [await decode(withInk), await decode(without)];
+	const painted = paint ? await decode(paint) : null;
 	const luminance = (red, green, blue) => {
 		const channel = (value) => {
 			const unit = value / 255;
@@ -446,42 +688,48 @@ async function compareSvgShots({ with: withLabels, without, scale, labels, thres
 		};
 		return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue);
 	};
-	return labels.map((label) => {
-		const left = Math.max(0, Math.floor(label.left * scale));
-		const top = Math.max(0, Math.floor(label.top * scale));
-		const width = Math.min(shown.canvas.width - left, Math.ceil(label.width * scale) + 1);
-		const height = Math.min(shown.canvas.height - top, Math.ceil(label.height * scale) + 1);
-		if (width <= 0 || height <= 0) return null;
-		const a = shown.getImageData(left, top, width, height).data;
-		const b = hidden.getImageData(left, top, width, height).data;
+	return targets.map((target) => {
 		const lowest = {
 			ink: { ratio: Infinity, behind: null },
 			all: { ratio: Infinity, behind: null }
 		};
-		for (let at = 0; at < a.length; at += 4) {
-			const ink = Math.max(
-				Math.abs(a[at] - b[at]),
-				Math.abs(a[at + 1] - b[at + 1]),
-				Math.abs(a[at + 2] - b[at + 2])
-			);
-			const mix = (own, behind) => Math.round(label.alpha * own + (1 - label.alpha) * behind);
-			const text = luminance(
-				mix(label.red, b[at]),
-				mix(label.green, b[at + 1]),
-				mix(label.blue, b[at + 2])
-			);
-			const back = luminance(b[at], b[at + 1], b[at + 2]);
-			const ratio = (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
-			for (const [name, counted] of [
-				['ink', ink >= threshold],
-				['all', true]
-			])
-				if (counted && ratio < lowest[name].ratio)
-					lowest[name] = { ratio, behind: [b[at], b[at + 1], b[at + 2]] };
+		const mix = (own, behind) => Math.round(target.alpha * own + (1 - target.alpha) * behind);
+		for (const rect of target.rects) {
+			const left = Math.max(0, Math.floor(rect.left * scale));
+			const top = Math.max(0, Math.floor(rect.top * scale));
+			const width = Math.min(shown.canvas.width - left, Math.ceil(rect.width * scale) + 1);
+			const height = Math.min(shown.canvas.height - top, Math.ceil(rect.height * scale) + 1);
+			if (width <= 0 || height <= 0) continue;
+			const a = shown.getImageData(left, top, width, height).data;
+			const b = hidden.getImageData(left, top, width, height).data;
+			// A clip target's glyph colour at each pixel: its gradient, painted alone.
+			const g = target.kind === 'clip' ? painted.getImageData(left, top, width, height).data : null;
+			for (let at = 0; at < a.length; at += 4) {
+				const ink = Math.max(
+					Math.abs(a[at] - b[at]),
+					Math.abs(a[at + 1] - b[at + 1]),
+					Math.abs(a[at + 2] - b[at + 2])
+				);
+				const text = g
+					? luminance(g[at], g[at + 1], g[at + 2])
+					: luminance(
+							mix(target.red, b[at]),
+							mix(target.green, b[at + 1]),
+							mix(target.blue, b[at + 2])
+						);
+				const back = luminance(b[at], b[at + 1], b[at + 2]);
+				const ratio = (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05);
+				for (const [name, counted] of [
+					['ink', ink >= threshold],
+					['all', true]
+				])
+					if (counted && ratio < lowest[name].ratio)
+						lowest[name] = { ratio, behind: [b[at], b[at + 1], b[at + 2]] };
+			}
 		}
 		if (lowest.ink.ratio !== Infinity) return lowest.ink;
-		// A label too close to its backdrop to leave ink is read against all of it.
-		return label.hit ? lowest.all : null;
+		// A target too close to its backdrop to leave ink is read against all of it.
+		return target.hit && lowest.all.ratio !== Infinity ? lowest.all : null;
 	});
 }
 
@@ -500,90 +748,202 @@ async function frameBox(frame) {
 }
 
 /**
- * Measures every rendered SVG label on its pixels (WCAG 1.4.6): the labels
- * are measured a viewport at a time, the first unmeasured one scrolled to the
- * centre, with a shot of the page as it shows and one with every label
- * hidden. A label that does not fit its viewport throws, as the measure
- * could not read it.
+ * Where a target stands in the top page's viewport, the frame's place
+ * included, as one string to compare.
  * @param {object} frame - A Playwright page or frame.
- * @returns {Promise<Array<{rule: string, impact: string, help: string, nodes: number, targets: string[]}>>}
- *   Counted rows, one per threshold code that has a failing label.
+ * @param {string} path - The target's selector.
+ * @returns {Promise<string>}
  */
-async function scanSvgText(frame) {
-	const labels = await frame.evaluate(collectSvgText, BOLD_WEIGHT);
-	if (!labels.length) return [];
+async function inkAnchor(frame, path) {
+	const box = await frameBox(frame);
+	const rect = await frame.evaluate((selector) => {
+		const bounds = document.querySelector(selector)?.getBoundingClientRect();
+		return bounds ? [bounds.left, bounds.top, bounds.width, bounds.height] : null;
+	}, path);
+	return JSON.stringify([box && [box.x, box.y], rect]);
+}
+
+/**
+ * Measures text targets on their pixels (WCAG 1.4.6), a viewport at a time:
+ * the first unmeasured target is scrolled to the centre, the page is shot as
+ * it shows and with every target's glyphs hidden (probeInk), and each target
+ * that fits the viewport uncovered is compared (compareInkShots). The first
+ * target is measured even when covered or too large for the viewport, so the
+ * walk always moves on: covered, it reads as skipped (null) unless its glyphs
+ * left ink; too large, it throws, as the measure could not read it.
+ * @param {object} frame - A Playwright page or frame.
+ * @param {Array<{path: string}>} targets - From collectSvgText or collectHtmlText.
+ * @returns {Promise<Map<string, {ratio: number, behind: number[]|null}|null>>}
+ *   Per path; null: skipped.
+ */
+async function measureInk(frame, targets) {
+	const results = new Map();
+	if (!targets.length) return results;
 	const page = typeof frame.page === 'function' ? frame.page() : frame;
-	const offset = await frameBox(frame);
 	const viewport = await page.mainFrame().evaluate(() => ({
 		width: document.documentElement.clientWidth,
 		height: document.documentElement.clientHeight
 	}));
-	const room = offset || { x: 0, y: 0, width: viewport.width, height: viewport.height };
+	const frameElement = (await frameBox(frame)) ? await frame.frameElement() : null;
 	const decoding = await page.context().browser().newContext();
 	const decoder = await decoding.newPage();
-	const results = new Map();
 	try {
-		let pending = labels;
+		let pending = targets;
+		let moves = 0;
 		while (pending.length) {
-			const located = await frame.evaluate(locateSvgText, [
-				pending.map((label) => label.path),
-				pending[0].path
-			]);
+			await frame.evaluate(settleInk, { path: pending[0].path, timeout: SETTLE_TIMEOUT_MS });
+			const located = await frame.evaluate(locateInk, {
+				paths: pending.map((target) => target.path),
+				boldWeight: BOLD_WEIGHT,
+				attribute: INK_PROBE_ATTRIBUTE
+			});
 			await page
 				.mainFrame()
 				.evaluate(
 					() =>
 						new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 				);
+			// Read again each time: scrolling inside a frame scrolls the page
+			// that holds it too, which moves the frame in the shot.
+			const offset = await frameBox(frame);
+			const room = offset || { x: 0, y: 0, width: viewport.width, height: viewport.height };
+			// Inside a frame, the page must show the frame at each target's
+			// centre: an overflow of the page can clip the frame itself.
+			const shown = frameElement
+				? await page.mainFrame().evaluate(
+						([element, points]) =>
+							points.map(
+								(point) => !point || document.elementFromPoint(point.x, point.y) === element
+							),
+						[
+							frameElement,
+							located.map((box) =>
+								box
+									? {
+											x: room.x + box.rects[0].left + box.rects[0].width / 2,
+											y: room.y + box.rects[0].top + box.rects[0].height / 2
+										}
+									: null
+							)
+						]
+					)
+				: located.map(() => true);
 			const batch = [];
-			pending.forEach((label, index) => {
+			pending.forEach((target, index) => {
 				const box = located[index];
-				// The frame's own viewport is the room the label must fit.
+				// The glyphs must fit the frame's own viewport and the page's.
 				const fits =
 					box &&
-					box.left >= 0 &&
-					box.top >= 0 &&
-					box.left + box.width <= room.width &&
-					box.top + box.height <= room.height;
-				if (fits) batch.push({ ...label, ...box, left: box.left + room.x, top: box.top + room.y });
+					box.rects.every(
+						(rect) =>
+							rect.left >= 0 &&
+							rect.top >= 0 &&
+							rect.left + rect.width <= room.width &&
+							rect.top + rect.height <= room.height &&
+							room.x + rect.left >= 0 &&
+							room.y + rect.top >= 0 &&
+							room.x + rect.left + rect.width <= viewport.width &&
+							room.y + rect.top + rect.height <= viewport.height
+					);
+				if (box) box.hit = box.hit && shown[index];
+				if (fits && box.ink.alpha <= 0 && box.hit)
+					// Shown with no opacity at all: nothing is painted to read.
+					results.set(target.path, null);
+				else if (fits && (box.hit || index === 0))
+					batch.push({
+						...target,
+						red: box.ink.red,
+						green: box.ink.green,
+						blue: box.ink.blue,
+						alpha: box.ink.alpha,
+						hit: box.hit,
+						rects: box.rects.map((rect) => ({
+							...rect,
+							left: rect.left + room.x,
+							top: rect.top + room.y
+						}))
+					});
+				else if (!box && index === 0) results.set(target.path, null);
 			});
-			assert.ok(
-				batch.some((label) => label.path === pending[0].path),
-				'SVG label does not fit the viewport: ' + pending[0].text
-			);
-			const withLabels = (await page.screenshot({ type: 'png' })).toString('base64');
-			await frame.evaluate(probeSvgText, { hide: true, id: SVG_PROBE_STYLE_ID });
+			if (located[0]) {
+				assert.ok(
+					results.has(pending[0].path) || batch.some((target) => target.path === pending[0].path),
+					'Text does not fit the viewport: ' + pending[0].text
+				);
+			}
+			// Where the batch stands, read again after the shots: a page that
+			// moved meanwhile (a smooth scroll still running, a late layout)
+			// would compare glyphs with what lies elsewhere, so the batch is
+			// shot again.
+			if (!batch.length) {
+				// The first target is gone: it was recorded as unread.
+				pending = pending.filter((target) => !results.has(target.path));
+				continue;
+			}
+			const anchor = batch[0].path;
+			const before = await inkAnchor(frame, anchor);
+			const withInk = (await page.screenshot({ type: 'png' })).toString('base64');
+			await frame.evaluate(probeInk, { ...INK_PROBE, hide: true });
 			const without = (await page.screenshot({ type: 'png' })).toString('base64');
-			await frame.evaluate(probeSvgText, { hide: false, id: SVG_PROBE_STYLE_ID });
+			await frame.evaluate(probeInk, INK_PROBE);
+			let paint = null;
+			if (batch.some((target) => target.kind === 'clip')) {
+				await frame.evaluate(probeInk, { ...INK_PROBE, paint: true });
+				paint = (await page.screenshot({ type: 'png' })).toString('base64');
+				await frame.evaluate(probeInk, INK_PROBE);
+			}
+			if (before !== (await inkAnchor(frame, anchor))) {
+				moves += 1;
+				assert.ok(
+					moves <= MAX_INK_MOVES,
+					'The page keeps moving under the shots: ' + batch[0].text
+				);
+				continue;
+			}
 			const scale = await page.mainFrame().evaluate(() => window.devicePixelRatio);
-			const measured = await decoder.evaluate(compareSvgShots, {
-				with: withLabels,
+			const measured = await decoder.evaluate(compareInkShots, {
+				with: withInk,
 				without,
+				paint,
 				scale,
-				labels: batch,
+				targets: batch,
 				threshold: INK_THRESHOLD
 			});
-			batch.forEach((label, index) => results.set(label.path, measured[index]));
-			const done = new Set(batch.map((label) => label.path));
-			pending = pending.filter((label) => !done.has(label.path));
+			batch.forEach((target, index) => results.set(target.path, measured[index]));
+			pending = pending.filter((target) => !results.has(target.path));
 		}
 	} finally {
+		await frame.evaluate(probeInk, { ...INK_PROBE, done: true });
 		await decoding.close();
 	}
+	return results;
+}
+
+/**
+ * Counts the measured targets below their threshold, one row per code: 7:1
+ * (G17), or 4.5:1 for large text (G18), suffixed with the measure's suffix.
+ * @param {object[]} targets - With their colour, size and weight.
+ * @param {Map<string, object|null>} results - From measureInk.
+ * @param {string} suffix - SVG_PIXELS_SUFFIX or PIXELS_SUFFIX.
+ * @param {string} what - The kind of text, for the row's help.
+ * @returns {Array<{rule: string, impact: string, help: string, nodes: number, targets: string[], elements: object[]}>}
+ */
+function failingRows(targets, results, suffix, what) {
 	const failing = new Map();
-	for (const label of labels) {
-		const measured = results.get(label.path);
+	for (const target of targets) {
+		const measured = results.get(target.path);
 		if (!measured) continue;
-		const large = label.px >= LARGE_TEXT_PX || (label.bold && label.px >= LARGE_BOLD_TEXT_PX);
+		const large = target.px >= LARGE_TEXT_PX || (target.bold && target.px >= LARGE_BOLD_TEXT_PX);
 		const needed = large ? AAA_LARGE_RATIO : AAA_RATIO;
 		if (measured.ratio >= needed) continue;
-		const code = (large ? CODE_LARGE : CODE_NORMAL) + SVG_PIXELS_SUFFIX;
+		const code = (large ? CODE_LARGE : CODE_NORMAL) + suffix;
 		if (!failing.has(code))
 			failing.set(code, {
 				rule: HTMLCS_RULE_PREFIX + code,
 				impact: 'error',
 				help:
-					'SVG text needs a contrast ratio of ' +
+					what +
+					' needs a contrast ratio of ' +
 					needed +
 					':1 against what it is painted over, measured on the pixels',
 				nodes: 0,
@@ -592,21 +952,137 @@ async function scanSvgText(frame) {
 			});
 		const row = failing.get(code);
 		row.nodes += 1;
-		if (row.targets.length < SVG_TARGETS)
+		row.elements.push({ path: target.path, ratio: measured.ratio });
+		if (row.targets.length < INK_TARGETS)
 			row.targets.push(
 				'«' +
-					label.text +
+					target.text +
 					'» ' +
 					measured.ratio.toFixed(2) +
 					':1 (needs ' +
 					needed +
-					':1) rgb(' +
-					[label.red, label.green, label.blue].join(',') +
-					') on ' +
+					':1) ' +
+					(target.kind === 'clip'
+						? 'gradient'
+						: 'rgb(' + [target.red, target.green, target.blue].join(',') + ')') +
+					' on ' +
 					(measured.behind ? 'rgb(' + measured.behind.join(',') + ')' : 'no ink')
 			);
 	}
 	return [...failing.values()];
+}
+
+/**
+ * Measures every rendered SVG label on its pixels (WCAG 1.4.6).
+ * @param {object} frame - A Playwright page or frame.
+ * @returns {Promise<Array<{rule: string, impact: string, help: string, nodes: number, targets: string[]}>>}
+ *   Counted rows, one per threshold code that has a failing label.
+ */
+async function scanSvgText(frame) {
+	const labels = await frame.evaluate(collectSvgText, BOLD_WEIGHT);
+	const results = await measureInk(frame, labels);
+	return failingRows(labels, results, SVG_PIXELS_SUFFIX, 'SVG text');
+}
+
+/**
+ * The rendered elements whose own text is painted over a background image or
+ * gradient, which HTML_CodeSniffer cannot measure: walking up from the
+ * element, a background image is met before an opaque background colour.
+ * HTML_CodeSniffer reads « NaN:1 » for some of them and, for a translucent
+ * layer over the gradient, compares the text with the layer's colour alone
+ * and passes it. Runs in the page.
+ * @returns {string[]} Their selectors.
+ */
+function collectOverImages() {
+	const { elementPath: pathOf, colourReader: reader } = window.ErgoptiHtmlcs;
+	const toBytes = reader();
+	const skipped = 'script, style, noscript, template, title, option, optgroup, svg, svg *';
+	const overImage = (element) => {
+		for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+			const style = getComputedStyle(node);
+			if (style.backgroundImage !== 'none') return true;
+			if (toBytes(style.backgroundColor).alpha === 1) return false;
+		}
+		return false;
+	};
+	const paths = [];
+	for (const element of document.body.querySelectorAll('*')) {
+		if (element.matches(skipped) || element.closest('[inert]')) continue;
+		// A select has no text of its own: it draws its value, measured in its box.
+		const ownText =
+			element.matches('select') ||
+			[...element.childNodes].some((node) => node.nodeType === 3 && node.nodeValue.trim() !== '');
+		if (!ownText || !element.checkVisibility({ visibilityProperty: true })) continue;
+		if (window.ErgoptiHtmlcs.visuallyHidden(element)) continue;
+		if (overImage(element)) paths.push(pathOf(element));
+	}
+	return paths;
+}
+
+/**
+ * Measures on the pixels the text HTML_CodeSniffer cannot measure: the
+ * rendered elements of its « NaN:1 » rows and every rendered text painted
+ * over a background image or gradient (collectOverImages). A text below its
+ * threshold is counted under its G17 or G18 code suffixed with PIXELS_SUFFIX;
+ * one the check cannot read (covered, gone, or painted with a gradient
+ * clipped to its glyphs) is counted under its row's code, or G17's, suffixed
+ * with UNMEASURED_SUFFIX.
+ * @param {object} frame - A Playwright page or frame.
+ * @param {Array<{rule: string, measure: string[]}>} rows - The scan's unmeasured rows.
+ * @returns {Promise<object[]>} The rows to count in their place.
+ */
+async function measureOnPixels(frame, rows) {
+	// A picture (an emoji) or text clipped to nothing is not text shown in a colour.
+	const unshown = (target) => target.kind === 'picture' || target.kind === 'hidden';
+	const measurable = (target) => Boolean(target) && !unshown(target);
+	const overImages = await frame.evaluate(collectOverImages);
+	const paths = [...new Set([...rows.flatMap((row) => row.measure), ...overImages])];
+	if (!paths.length) return [];
+	let described;
+	let results;
+	try {
+		described = await frame.evaluate(collectHtmlText, {
+			paths,
+			boldWeight: BOLD_WEIGHT,
+			attribute: INK_PROBE_ATTRIBUTE,
+			ownerAttribute: INK_OWNER_ATTRIBUTE
+		});
+		results = await measureInk(frame, described.filter(measurable));
+	} finally {
+		// The probe attribute must not outlive this measure: left on an element,
+		// it would hide that element's colour (and its SVG's currentColor) in
+		// the next shots without glyphs, the SVG labels' among them.
+		await frame.evaluate(probeInk, { ...INK_PROBE, done: true });
+	}
+	const targets = described.filter(measurable);
+	const counted = failingRows(targets, results, PIXELS_SUFFIX, 'Text');
+	const unread = new Map();
+	const leave = (rule, help, path) => {
+		if (!unread.has(rule))
+			unread.set(rule, { rule, impact: 'error', help, nodes: 0, targets: [], elements: [] });
+		const left = unread.get(rule);
+		left.nodes += 1;
+		if (left.targets.length < TARGETS_PER_ROW) left.targets.push(path);
+	};
+	// A picture (emoji) is no text to hold to a ratio: read as such.
+	const read = (path) => {
+		const target = described[paths.indexOf(path)];
+		return Boolean(target && (unshown(target) || results.get(path)));
+	};
+	const fromRows = new Set();
+	for (const row of rows)
+		for (const path of row.measure) {
+			fromRows.add(path);
+			if (!read(path)) leave(row.rule, row.help, path);
+		}
+	for (const path of overImages)
+		if (!fromRows.has(path) && !read(path))
+			leave(
+				HTMLCS_RULE_PREFIX + CODE_NORMAL + UNMEASURED_SUFFIX,
+				'Text over a background image or gradient the pixel check could not read',
+				path
+			);
+	return [...counted, ...unread.values()];
 }
 
 /**
@@ -685,17 +1161,24 @@ async function scanHtmlcs(frame, source) {
 	});
 	const errors = [];
 	const others = [];
-	for (const row of rows)
-		if (row.type === 'error')
-			errors.push({
-				rule: HTMLCS_RULE_PREFIX + row.code,
-				impact: 'error',
-				help: row.help,
-				nodes: row.nodes,
-				targets: row.targets,
-				elements: row.elements
-			});
-		else others.push({ ...row, elements: undefined });
+	const unmeasured = [];
+	for (const row of rows) {
+		if (row.type !== 'error') {
+			others.push({ ...row, elements: undefined, measure: undefined });
+			continue;
+		}
+		const counted = {
+			rule: HTMLCS_RULE_PREFIX + row.code,
+			impact: 'error',
+			help: row.help,
+			nodes: row.nodes,
+			targets: row.targets,
+			elements: row.elements
+		};
+		if (row.measure.length) unmeasured.push({ ...counted, measure: row.measure });
+		else errors.push(counted);
+	}
+	errors.push(...(await measureOnPixels(frame, unmeasured)));
 	errors.push(...(await scanSvgText(frame)));
 	return { errors, others, rendered };
 }
@@ -707,6 +1190,7 @@ module.exports = {
 	UNMEASURED_SUFFIX,
 	UNRENDERED_SUFFIX,
 	SVG_PIXELS_SUFFIX,
+	PIXELS_SUFFIX,
 	CONTRAST_CODE,
 	htmlcsSource,
 	resolveColours,
@@ -714,7 +1198,10 @@ module.exports = {
 	isRendered,
 	runHtmlcs,
 	collectSvgText,
+	collectHtmlText,
 	scanSvgText,
+	collectOverImages,
+	measureOnPixels,
 	settleUnrendered,
 	renderedPaths,
 	scanHtmlcs

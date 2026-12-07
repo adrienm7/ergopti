@@ -489,12 +489,14 @@ function checkAtomFallbackRendering() {
 	const body = page.el('release-body');
 	const text = body.textContent;
 	expect(
-		byTag(body, 'h2').some((h) => h.textContent === 'Ergopti 0.0.0-dev.130'),
-		'feed h2 must render as h2'
+		byTag(body, 'h3').some(
+			(h) => h.className === 'md-h2' && h.textContent === 'Ergopti 0.0.0-dev.130'
+		),
+		'feed h2 must render under the release h2: an h3 styled as md-h2'
 	);
 	expect(
-		byTag(body, 'h3').some((h) => h.textContent === 'Fix'),
-		'feed h3 must render as h3'
+		byTag(body, 'h4').some((h) => h.className === 'md-h3' && h.textContent === 'Fix'),
+		'feed h3 must render one level below it: an h4 styled as md-h3'
 	);
 	expect(
 		byTag(body, 'strong').some(

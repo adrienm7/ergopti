@@ -50,8 +50,11 @@
 .ep-root {
 	/* Ink & surfaces */
 	--ink: #ffffff;
-	--ink-soft: rgba(255, 255, 255, 0.74);
-	--ink-faint: rgba(255, 255, 255, 0.52);
+	/* The softer inks still read at 7:1 on the page's lightest blue,
+	   rgb(0, 72, 143) (WCAG 1.4.6, measured on the pixels by the site gate):
+	   0.74 and 0.52 read 6.7:1 and 4.6:1 there. */
+	--ink-soft: rgba(255, 255, 255, 0.92);
+	--ink-faint: rgba(255, 255, 255, 0.88);
 	--surface: rgba(255, 255, 255, 0.04);
 	--surface-strong: rgba(255, 255, 255, 0.07);
 	--border: rgba(255, 255, 255, 0.1);

@@ -517,7 +517,7 @@ under another configuration path.
 	}
 
 	.cell.off {
-		color: rgba(255, 255, 255, 0.25);
+		color: var(--ink-faint);
 	}
 
 	.behavior-note {
@@ -543,7 +543,7 @@ under another configuration path.
 		color: #4ade80;
 	}
 	.lg.off {
-		color: rgba(255, 255, 255, 0.35);
+		color: var(--ink-faint);
 	}
 
 	/* ─── Per-OS bonuses ────────────────────────────────────── */

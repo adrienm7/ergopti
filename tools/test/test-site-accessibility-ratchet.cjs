@@ -115,6 +115,13 @@ function checkHtmlcs() {
 	// on the pixels, so the tool's own verdict on them is dropped.
 	assert.equal(htmlcs.UNRENDERED_SUFFIX, '.Unrendered');
 	assert.equal(htmlcs.SVG_PIXELS_SUFFIX, '.SvgPixels');
+	// Text over a gradient or an image is measured on the pixels too: its
+	// failures count under their own suffix, and the scan runs that measure.
+	assert.equal(htmlcs.PIXELS_SUFFIX, '.Pixels');
+	assert.match(
+		fs.readFileSync(path.join(__dirname, 'lib', 'htmlcs.cjs'), 'utf8'),
+		/errors\.push\(\.\.\.\(await measureOnPixels\(frame, unmeasured\)\)\)/
+	);
 	const hidden = (path) => ({
 		rule: htmlcs.HTMLCS_RULE_PREFIX + 'WCAG2AAA.X' + htmlcs.UNRENDERED_SUFFIX,
 		nodes: 1,

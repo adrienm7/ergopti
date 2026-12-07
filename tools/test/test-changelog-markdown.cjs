@@ -110,8 +110,8 @@ function checkRendering() {
 		'release notes must no longer be dumped as one raw preformatted block'
 	);
 	expect(
-		byTag(body, 'h2').some((h) => h.textContent === 'What changed'),
-		'an ATX heading must render as an h2 element without its # marker'
+		byTag(body, 'h3').some((h) => h.className === 'md-h2' && h.textContent === 'What changed'),
+		'an ATX « ## » heading must render, under the release h2, as an h3 element styled as md-h2, without its # marker'
 	);
 	expect(!text.includes('## What changed'), 'heading markers must not leak into the text');
 	expect(
@@ -384,7 +384,7 @@ function checkFenceInsideFold() {
 
 /**
  * A release body's « ### » sections read as level 2 under the window's h1
- * (topLevel), each deeper level one below, the tags (and their look) kept;
+ * (topLevel), each deeper level one below, built as those tags (the look kept by class);
  * the changelog page passes topLevel 3 for its release bodies (under the
  * release's h2).
  */
@@ -396,15 +396,20 @@ function checkHeadingLevels() {
 	});
 	const read = elements(root)
 		.filter((node) => /^h\d$/.test(node.tagName))
-		.map((node) => `${node.tagName}:${node.getAttribute('aria-level')}`);
+		.map((node) => `${node.tagName}.${node.className}:${node.getAttribute('aria-level')}`);
 	expect(
-		JSON.stringify(read) === JSON.stringify(['h3:2', 'h5:3', 'h3:2']),
-		`headings read from level 2 without a gap: ${read.join(', ')}`
+		JSON.stringify(read) === JSON.stringify(['h2.md-h3:null', 'h3.md-h5:null', 'h2.md-h3:null']),
+		`headings built from level 2 without a gap, their look kept by class: ${read.join(', ')}`
+	);
+	expect(
+		byTag(root, 'h2')[0].textContent === 'New',
+		'a heading built at its read level keeps its text'
 	);
 	const plain = document.createElement('div');
 	sandbox.renderMarkdownInto(plain, '### New', {});
 	expect(
-		byTag(plain, 'h3')[0].getAttribute('aria-level') === null,
+		byTag(plain, 'h3')[0].className === 'md-h3' &&
+			byTag(plain, 'h3')[0].getAttribute('aria-level') === null,
 		'without topLevel a heading keeps its own level'
 	);
 	let refused = false;

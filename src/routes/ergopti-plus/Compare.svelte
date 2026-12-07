@@ -144,7 +144,7 @@ whole experience — free, local, unified across OSes — with no scripting."
 	}
 
 	.cell.off {
-		color: rgba(255, 255, 255, 0.25);
+		color: var(--ink-faint);
 	}
 
 	.cell.note {

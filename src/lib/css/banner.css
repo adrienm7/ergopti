@@ -5,7 +5,9 @@
 .banner {
 	align-items: center;
 	background-color: #a40606;
-	background-image: linear-gradient(0, #c80000 0%, #ff6f00 100%);
+	/* Deep red to burnt orange: the white text holds 7:1 along the whole
+	   gradient (WCAG 1.4.6; the orange end was 2.8:1). */
+	background-image: linear-gradient(0, #8f0000 0%, #963500 100%);
 	border: 2px solid white;
 	bottom: 5vw;
 	box-shadow:
