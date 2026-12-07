@@ -1,4 +1,4 @@
---- tests/support/modules/keymap/game_keys_focus_fixture.lua
+--- tests/support/game_keys_focus_fixture.lua
 
 --- ==============================================================================
 --- MODULE: Game Keys Focus Fixture

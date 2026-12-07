@@ -13,7 +13,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fixture = require("tests.support.modules.keymap.game_keys_focus_fixture")
+local Fixture = require("tests.support.game_keys_focus_fixture")
 local KEY = Fixture.KEY
 
 local AZERTY_WITH_US = {
