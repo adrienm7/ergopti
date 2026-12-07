@@ -194,6 +194,12 @@ const SOURCE_PINS = [
 		file: 'macos/core/network/adapters/http_client.lua',
 		pattern: /^local HTTP_CLIENT_DEFAULT_TIMEOUT_MS\s*=\s*(\d+)\s*$/gm
 	},
+	{
+		section: 'hotstrings',
+		key: 'collision_report_items',
+		file: '_shared/hotstrings/engine/matcher/collisions.lua',
+		pattern: /^M\.DEFAULT_LIMIT = (\d+)$/gm
+	},
 	...[
 		['hotstring_editor_focus_delay_ms', /\bconst FOCUS_DELAY_MS = (\d+);/g],
 		['hotstring_editor_edit_focus_delay_ms', /\bconst EDIT_FOCUS_DELAY_MS = (\d+);/g],

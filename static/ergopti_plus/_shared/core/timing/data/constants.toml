@@ -941,7 +941,8 @@ complex_key_delay_multiplier = 2
 
 # How many collisions the one per-load log line names before folding the rest
 # into « +K more ». A plain count, not a duration.
-# Lua: _shared/hotstrings/engine/matcher/collisions.lua; AHK: hotstrings/engine/matcher/collisions.ahk.
+# AHK: hotstrings/engine/matcher/collisions.ahk. Lua canon pinned to this key:
+# _shared/hotstrings/engine/matcher/collisions.lua M.DEFAULT_LIMIT.
 collision_report_items = 3
 
 # How long after a complex keystroke the widening still carries to the next one:
