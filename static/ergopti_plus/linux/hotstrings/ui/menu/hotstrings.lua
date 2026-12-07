@@ -1090,6 +1090,8 @@ local function _manifest_hotstring_rows(ctx, config)
 		["hotstring_disabled_apps"] = function()
 			local AppRows = require("apps.ui.menu.exclusion_rows")
 			local keys = { none = "menu.hotstrings.disabled_apps", counted = "menu.metrics.disabled_in_label" }
+			-- The prompt's title, as the AI trigger's exclusion list names its own.
+			local exclusion_title = i18n_safe("menu.hotstrings.disabled_apps")
 			return { {
 				label = AppRows.caption(#LanguageSettings.disabled_apps(), keys),
 				items = AppRows.rows({
@@ -1106,7 +1108,7 @@ local function _manifest_hotstring_rows(ctx, config)
 						return require("core.ui.ui.text_prompt").ask(title,
 							plain_markup(text), initial, hidden, choices)
 					end,
-					title = i18n_safe("menu.hotstrings.disabled_apps"),
+					title = exclusion_title,
 					changed = function()
 						if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 					end,

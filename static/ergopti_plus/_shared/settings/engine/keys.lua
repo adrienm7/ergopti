@@ -462,6 +462,7 @@ M.COMMAND = strict("COMMAND", {
 	FILTER_PRIVATE = "filter_private",
 	FILTER_SECURE = "filter_secure",
 	FILTER_SYSAUTH = "filter_sysauth",
+	GAME_CHAT_APP_KEYS = "game_chat_app_keys",
 	GESTURES_TOGGLE = "gestures_toggle",
 	GESTURE_MODE_INCREMENTAL = "gesture_mode_incremental",
 	GESTURE_MODE_SINGLE = "gesture_mode_single",

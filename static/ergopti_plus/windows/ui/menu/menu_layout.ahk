@@ -558,8 +558,14 @@ _LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := u
 	ChatSettings := GameChat_Resolve(FeaturesSource)
 	Items.Push(Map("label", Format(t("menu.layout.game_chat_help"), "AltGr+" . GameChat_Label(ChatSettings["resync_key"])),
 		"disabled", true))
-	if IsSet(LacksQwerty) ? LacksQwerty : GameChatMode_LacksQwerty()
-		Items.Push(Map("label", t("platform_reason.game_chat_no_qwerty_layout"), "disabled", true))
+	; Why no QWERTY layout can be switched to: the menu manifest's row.
+	if IsSet(LacksQwerty) ? LacksQwerty : GameChatMode_LacksQwerty() {
+		Reason := MenuRenderer_TemplateRows("game_chat_no_qwerty_frame", Map(), Map(), Map())
+		if !(Reason is Array)
+			throw Error("The menu manifest refused game_chat_no_qwerty_frame.")
+		for Row in Reason
+			Items.Push(Row)
+	}
 	if App == "" {
 		NoApp := t("menu.layout.game_keys_no_app")
 		Items.Push(Map("label", NoApp, "disabled", true))
@@ -574,12 +580,17 @@ _LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := u
 			Row.Delete("route")
 			AppItems.Push(Row)
 		}
-		; A listed game: the keys that open its chat.
+		; A listed game: the keys that open its chat, after a separator, both the
+		; menu manifest's rows; this provider supplies the command and the keys.
 		if Own != "" {
-			AppItems.Push(Map("separator", true))
-			AppItems.Push(Map("label", Format(t("menu.layout.game_chat_app_keys"),
-				GameChat_Format(GameChat_KeysFor(ChatSettings, "windows", App)["codes"])),
-				"action", (*) => _LAY_GameChatEditKeys(ChatSettings, App, WriteFn, PromptFn)))
+			ChatKeys := GameChat_Format(GameChat_KeysFor(ChatSettings, "windows", App)["codes"])
+			ChatRows := MenuRenderer_TemplateRows("game_chat_app_keys_controls",
+				Map(MenuCommand.GAME_CHAT_APP_KEYS, (*) => _LAY_GameChatEditKeys(ChatSettings, App, WriteFn, PromptFn)),
+				Map("game_chat_app_keys_caption", (*) => ChatKeys), Map())
+			if !(ChatRows is Array)
+				throw Error("The menu manifest refused game_chat_app_keys_controls.")
+			for Row in ChatRows
+				AppItems.Push(Row)
 		}
 		Shown := Labels[Own]
 		; The row names the application, not its executable file: « windowsterminal »

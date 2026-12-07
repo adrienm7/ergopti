@@ -4317,6 +4317,37 @@
 			"i18n": "menu.layout.emulation_others"
 		}
 	],
+	"game_chat_no_qwerty_frame": [
+		{
+			"type": "label",
+			"id": "game_chat_no_qwerty",
+			"i18n": "platform_reason.game_chat_no_qwerty_layout",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"game_chat_app_keys_controls": [
+		{
+			"type": "---",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "command",
+			"id": "game_chat_app_keys",
+			"i18n": "menu.layout.game_chat_app_keys",
+			"caption_getter": "game_chat_app_keys_caption",
+			"caption_format": "numbered",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		}
+	],
 	"layout_user_install_commands": [
 		{
 			"type": "command",

@@ -446,6 +446,7 @@ class MenuCommand {
 	static FILTER_PRIVATE := "filter_private"
 	static FILTER_SECURE := "filter_secure"
 	static FILTER_SYSAUTH := "filter_sysauth"
+	static GAME_CHAT_APP_KEYS := "game_chat_app_keys"
 	static GESTURES_TOGGLE := "gestures_toggle"
 	static GESTURE_MODE_INCREMENTAL := "gesture_mode_incremental"
 	static GESTURE_MODE_SINGLE := "gesture_mode_single"

@@ -3877,6 +3877,31 @@ type = "command"
 id = "layout_emulation_others"
 i18n = "menu.layout.emulation_others"
 
+# Game keys on Windows (ui/menu/menu_layout.ahk _LAY_GameKeysRows composes
+# them into its provider rows): why no QWERTY layout can be switched to, and a
+# listed game's chat keys after a separator. macOS and Linux draw the same rows
+# from the shared layouts/engine/emulation/menu.lua game_keys_rows.
+[[menu.game_chat_no_qwerty_frame]]
+type = "label"
+id = "game_chat_no_qwerty"
+i18n = "platform_reason.game_chat_no_qwerty_layout"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.game_chat_app_keys_controls]]
+type = "---"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.game_chat_app_keys_controls]]
+type = "command"
+id = "game_chat_app_keys"
+i18n = "menu.layout.game_chat_app_keys"
+caption_getter = "game_chat_app_keys_caption"
+caption_format = "numbered"
+platforms = ["ahk"]
+unavailable = "hide"
+
 # The commands of Layout's Ergopti rows (Linux): install and activate it when it
 # is not installed, activate or uninstall it once it is.
 [[menu.layout_user_install_commands]]

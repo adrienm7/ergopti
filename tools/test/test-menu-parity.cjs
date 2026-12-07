@@ -145,6 +145,14 @@ const OPENS_SUBMENU = {
 			linux: 'linux/ui/menu/menu_layouts.lua'
 		}
 	},
+	// Game keys: Windows composes its no-QWERTY reason and a game's chat keys
+	// from the manifest; macOS and Linux draw them from the shared Lua builder.
+	layout_game_keys: ['game_chat_no_qwerty_frame', 'game_chat_app_keys_controls'].map((menu) => ({
+		menu,
+		platforms: ['ahk'],
+		kind: 'compose',
+		native_sources: { ahk: 'windows/ui/menu/menu_layout.ahk' }
+	})),
 	apps_installed: {
 		menu: 'apps_empty_rows',
 		platforms: ['hs'],
