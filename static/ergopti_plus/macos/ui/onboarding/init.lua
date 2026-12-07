@@ -70,7 +70,6 @@ local _config_path  = nil
 local _config_path_unresolved = false
 
 -- The generated catalogue of this driver, loaded by the first run.
-local _catalogue = nil
 
 -- Publication custody survives native view disposal and wizard reruns.
 local _publication = nil
@@ -218,13 +217,7 @@ end
 --- Raises when the file is missing or malformed: the wizard cannot ask or
 --- validate anything without it.
 --- @return table index From onboarding_answers.load.
-local function catalogue()
-	if _catalogue then return _catalogue end
-	local text, detail = read_shared(Answers.CATALOGUE_PATH)
-	if not text then error("the onboarding catalogue is unreadable: " .. tostring(detail)) end
-	_catalogue = Answers.load(text, CATALOGUE_DRIVER)
-	return _catalogue
-end
+local catalogue = Answers.catalogue_loader(read_shared, CATALOGUE_DRIVER)
 
 --- The complete string table of a locale, straight from its locale file: the
 --- page resolves every label the catalogue names, so no hand-kept subset can
