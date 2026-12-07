@@ -69,7 +69,6 @@ local _last_list = nil
 local _install_session = nil
 -- The tray menu's redraw, told when a release starts or stops waiting for its restart.
 local _pending_observer = nil
-local _failure_contract = nil
 local _daemon_state = nil
 local _page_epoch, _page_document = nil, nil
 
@@ -391,10 +390,7 @@ end
 --- The newest restorable pre-install backup as the page describes it, or nil.
 --- @return table|nil
 local function restorable_backup()
-	local owner = backup_owner()
-	local latest = owner and owner.latest("pre_install") or nil
-	if not latest then return nil end
-	return { id = latest.id, created_at = latest.created_at, tag = latest.tag }
+	return ReleaseInstall.restorable_backup(backup_owner())
 end
 
 --- What this build can install, for the page's buttons and restore banner.
@@ -483,14 +479,8 @@ local function trusted_page_epoch(context)
 	return host.current_epoch(APP_NAME) == context.epoch and host.is_visible(APP_NAME) == true and context.epoch or nil
 end
 
-local function failure_contract()
-	if _failure_contract then return _failure_contract end
-	local path = Paths.shared("core/network/data/managed_network.json")
-	local raw = type(path) == "string" and FileSystem.read(path) or nil
-	assert(type(raw) == "string", "the canonical managed network policy is unreadable")
-	_failure_contract = NetworkFailure.new(Json.decode(raw))
-	return _failure_contract
-end
+local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
+	function(path) return FileSystem.read(path) end)
 
 --- Captures actual admitted document and pause owners, privately.
 local function failure_owner()

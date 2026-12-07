@@ -542,4 +542,13 @@ function M.new(ports)
 	return session
 end
 
+--- The newest restorable pre-install backup as the Versions page describes it.
+--- @param owner table|nil The configuration backup owner.
+--- @return table|nil { id, created_at, tag }
+function M.restorable_backup(owner)
+	local latest = owner and owner.latest("pre_install") or nil
+	if not latest then return nil end
+	return { id = latest.id, created_at = latest.created_at, tag = latest.tag }
+end
+
 return M

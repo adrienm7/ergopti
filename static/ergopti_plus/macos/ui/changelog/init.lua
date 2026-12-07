@@ -186,7 +186,6 @@ local _channel_owner = nil
 local _last_list = nil
 -- The install session (created on the first request).
 local _install_session = nil
-local _failure_contract = nil
 -- The menu session's redraw, told when a release starts or stops waiting for its restart.
 local _pending_observer = nil
 
@@ -506,10 +505,7 @@ end
 --- The newest restorable pre-install backup as the page describes it, or nil.
 --- @return table|nil
 local function restorable_backup()
-	local owner = deps().backup.owner()
-	local latest = owner and owner.latest("pre_install") or nil
-	if not latest then return nil end
-	return { id = latest.id, created_at = latest.created_at, tag = latest.tag }
+	return ReleaseInstall.restorable_backup(deps().backup.owner())
 end
 
 --- Finds a release in the list the page shows.
@@ -534,14 +530,8 @@ end
 --- The install session, over the configuration backup, the release installer
 --- and the controlled quit.
 --- @return table session
-local function failure_contract()
-	if _failure_contract then return _failure_contract end
-	local path = Paths.shared("core/network/data/managed_network.json")
-	local raw = type(path) == "string" and FileSystem.read(path) or nil
-	assert(type(raw) == "string", "the canonical managed network policy is unreadable")
-	_failure_contract = NetworkFailure.new(Json.decode(raw))
-	return _failure_contract
-end
+local failure_contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end,
+	function(path) return FileSystem.read(path) end)
 
 local function install_session()
 	if _install_session then return _install_session end
