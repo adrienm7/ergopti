@@ -1,4 +1,4 @@
---- _shared/core/i18n/engine/locale_scope.lua
+--- _shared/core/i18n/engine/scope.lua
 
 --- ==============================================================================
 --- MODULE: Locale Scope

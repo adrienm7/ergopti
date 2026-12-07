@@ -605,7 +605,7 @@ function M.section(key)
 	return M.decorate_section(M.get(key))
 end
 
-local LocaleScope = require("core.i18n.engine.locale_scope")
+local LocaleScope = require("core.i18n.engine.scope")
 
 local function scope_known(value)
 	return is_known(value)
