@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_neutral_section_orders_dropped_on_windows/case.toml
+
+[case]
+description = "A Windows 1.0.9 configuration's neutral section orders, first copied to the French group ids by v21, all leave config.toml at v26."
+drivers = ["ahk"]
+outcome = "migrated"
+from_version = 20
+to_version = 26

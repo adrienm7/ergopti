@@ -89,7 +89,6 @@
 			"section hotstrings.french_autocorrection",
 			"section hotstrings.dynamic",
 			"section hotstrings.personal",
-			"section hotstrings.order_overrides",
 			"section llm",
 			"section llm.display",
 			"section llm.generation",

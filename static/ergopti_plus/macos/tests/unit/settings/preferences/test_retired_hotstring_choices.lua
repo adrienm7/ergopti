@@ -28,10 +28,6 @@ local SOURCE = table.concat({
 	"[hotstrings.modules.removed]",
 	"anything = true",
 	"",
-	"[hotstrings.order_overrides]",
-	'removed = ["a", "b"]',
-	'autocorrection = ["names"]',
-	"",
 }, "\n")
 
 --- Loads a private config.toml through the real preferences owner.
@@ -99,7 +95,6 @@ helpers.describe("retired hotstring choices (hotstring-choice-retired-2026-10-23
 			helpers.assert_eq(status, "ok")
 			helpers.assert_eq(state.hotstrings.removed, true, "an unpublished catalogue keeps every category choice")
 			helpers.assert_eq(state.section_states.removed.anything, true)
-			helpers.assert_true(state.sections_order_overrides.removed ~= nil)
 			helpers.assert_eq(names(warnings, "removed"), false, "no retired entry is reported before the catalogue exists")
 		end)
 	end)
@@ -113,11 +108,8 @@ helpers.describe("retired hotstring choices (hotstring-choice-retired-2026-10-23
 			helpers.assert_nil(state.section_states.removed, "a retired category's section choices read as absent")
 			helpers.assert_nil(state.section_states.autocorrection.gone, "a retired section choice reads as absent")
 			helpers.assert_eq(state.section_states.autocorrection.names, false, "a shipped section choice is kept")
-			helpers.assert_nil(state.sections_order_overrides.removed, "a retired category's order reads as absent")
-			helpers.assert_true(state.sections_order_overrides.autocorrection ~= nil)
 			helpers.assert_true(names(warnings, "hotstrings.groups.removed"), "the category is reported: " .. table.concat(warnings, " | "))
 			helpers.assert_true(names(warnings, "hotstrings.modules.autocorrection.gone"), "the section is reported")
-			helpers.assert_true(names(warnings, "hotstrings.order_overrides.removed"), "the order is reported")
 		end)
 	end)
 
@@ -149,8 +141,6 @@ helpers.describe("retired hotstring choices (hotstring-choice-retired-2026-10-23
 				"the retired category choice stays for the cleanup to offer: " .. text)
 			helpers.assert_true(text:find("anything = true", 1, true) ~= nil, "the retired section choices stay")
 			helpers.assert_true(text:find("gone = true", 1, true) ~= nil, "the retired section choice stays")
-			helpers.assert_true(text:find("order_overrides", 1, true) ~= nil and text:find("removed", 1, true) ~= nil,
-				"the retired order stays")
 		end)
 	end)
 

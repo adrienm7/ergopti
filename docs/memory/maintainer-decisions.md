@@ -26,6 +26,18 @@ agent's, to review by the maintainer (`docs/design/dictionary-autocorrect.md`):
 - Never in secure fields, terminals, code editors (`excluded_apps.json`) or the
   applications of `hotstrings.dictionary.disabled_apps`.
 
+## Hotstring sections keep their catalogue order (2026-12-06)
+
+Decided by the maintainer on 2026-12-06: the tray no longer lets a user
+reorder the sections of a hotstring category (the « Ordre des sections »
+submenu with Monter, Descendre and Revenir au défaut, saved under
+`[hotstrings.order_overrides]`). It added code on three drivers for no
+value. Every driver now shows the sections in the order their catalogue file
+declares (its `sections_order` array, the source order), and config v26
+deletes any saved `[hotstrings.order_overrides]` table on every OS. Section
+and file priority is a separate feature and is unchanged. Do not bring the
+reordering back, as a menu, a setting or an editor control.
+
 ## The prefix trigger index is built after ready (2026-12-04)
 
 Decided by the maintainer on 2026-12-04: the Windows boot builds the prefix

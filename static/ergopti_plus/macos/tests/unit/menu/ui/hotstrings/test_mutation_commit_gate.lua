@@ -77,7 +77,6 @@ local function click_category_scope(outcome)
 	local state = {
 		hotstrings = { alpha = true },
 		keymap = true,
-		sections_order_overrides = {},
 	}
 	local ctx = {
 		paused = false,

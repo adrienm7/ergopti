@@ -9,8 +9,6 @@
 --- ==============================================================================
 
 return {
-	"tests.unit.menu.hotstrings.test_section_order",
-	"tests.unit.menu.hotstrings.test_section_order_persistence",
 	"tests.unit.apps.test_bundled_apps_launcher",
 	"tests.unit.apps.test_cloner_core",
 	"tests.unit.apps.test_encryptor_core",

@@ -1,4 +1,4 @@
-# _shared/tests/corpus/config_migrations/shipped_language_section_order_kept_on_linux/input.toml
+# _shared/tests/corpus/config_migrations/shipped_language_section_orders_dropped_on_macos/input.toml
 
 [_meta]
 schema_version = 20

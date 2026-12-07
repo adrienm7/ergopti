@@ -110,7 +110,7 @@ helpers.describe("Shipped Ergopti menu without a physical replacement", function
 				-- The Hotstrings master on: an off category greys every row of its
 				-- submenu (category-off rule), the extension's included.
 				state = { hotstrings = { magickey = true, french_distancesreduction = true }, keymap = true,
-					sections_order_overrides = {}, delays = {} }, paused = false,
+					delays = {} }, paused = false,
 				config = { log_level = 2 }, base_dir = helpers.driver_root(),
 				get_group_name = function(name) return name end,
 				build_language_menu_items = function() return {} end,

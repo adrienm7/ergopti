@@ -37,7 +37,7 @@ local function context(sections_on, group_on, files)
 		paused = false,
 		hotfiles = files or { "alpha.toml" },
 		get_group_name = function(path) return (path:gsub("%.toml$", "")) end,
-		state = { hotstrings = {}, keymap = true, sections_order_overrides = {} },
+		state = { hotstrings = {}, keymap = true },
 		applyTriggerChar = function(value) return value end,
 		keymap = {
 			is_group_enabled = function() return group_on end,
@@ -423,8 +423,7 @@ helpers.describe("common hotstring sections consume the genuine shared boundary"
 			local rows = f.build()
 			helpers.assert_eq(#rows, 1)
 			local children = assert(rows[1].submenu)
-			helpers.assert_eq(#children, 7)
-			helpers.assert_eq(children[7].title, "menu.hotstrings.section_order")
+			helpers.assert_eq(#children, 6)
 			helpers.assert_eq(children[4].title, "Independent One (1)")
 			helpers.assert_eq(children[5].title, "-")
 			helpers.assert_eq(children[6].title, "Independent Two (2)")
@@ -621,40 +620,29 @@ helpers.describe("personal-info editor original declared leaf (Mac)", function()
 end)
 
 
-helpers.describe("hotstring section order native menu", function()
-	helpers.it("hotstring-section-order: original menu moves, rolls back and rejects a stale click", function()
+helpers.describe("hotstring sections follow their catalogue order", function()
+	helpers.it("offers no section-order submenu and keeps the source order", function()
 		local hotstrings = helpers.load_with_stubs("hotstrings.ui.menu.hotstrings")
 		local ctx = context(true, true)
-		ctx.keymap.get_sections = function() return { { name = "one" }, { name = "two" } } end
-		ctx.is_paused = function() return false end
-		local saved, refreshed, accepted = 0, 0, false
-		ctx.save_prefs = function() saved = saved + 1; return accepted end
-		ctx.updateMenu = function() refreshed = refreshed + 1 end
-		local function find(rows, title)
+		ctx.keymap.get_sections = function() return {
+			{ name = "two", description = "Second" }, { name = "-" }, { name = "one", description = "First" }, { name = "-" },
+		} end
+		local titles = {}
+		local function walk(rows)
 			for _, row in ipairs(rows or {}) do
-				if row.title == title or row.label == title then return row end
-				local child = find(row.menu or row.submenu or row.items, title)
-				if child then return child end
+				titles[#titles + 1] = row.title or row.label or (row.separator and "-") or ""
+				walk(row.menu or row.submenu or row.items)
 			end
 		end
-		local rows = hotstrings.build_groups(ctx, nil, { group_counts = {} })
-		local parent = assert(find(rows, "menu.hotstrings.section_order"))
-		local entries = parent.menu or parent.submenu or parent.items
-		local up = assert(find(entries[2].menu or entries[2].submenu or entries[2].items, "menu.hotstrings.move_up"))
-		local click = up.fn or up.action
-		local before = ctx.state.sections_order_overrides
-		helpers.assert_eq(click(), false)
-		helpers.assert_true(rawequal(before, ctx.state.sections_order_overrides))
-		helpers.assert_eq(refreshed, 0)
-		accepted = true
-		helpers.assert_eq(click(), true)
-		helpers.assert_eq(ctx.state.sections_order_overrides.alpha, { "two", "one" })
-		helpers.assert_eq({ saved, refreshed }, { 2, 1 })
-		helpers.assert_eq(click(), false, "the retained old menu no longer owns this order")
-		helpers.assert_eq(saved, 2)
-		local next_rows = hotstrings.build_groups(ctx, nil, { group_counts = {} })
-		local next_parent = assert(find(next_rows, "menu.hotstrings.section_order"))
-		local next_entries = next_parent.menu or next_parent.submenu or next_parent.items
-		helpers.assert_eq(next_entries[1].title or next_entries[1].label, "two")
+		walk(hotstrings.build_groups(ctx, nil, { group_counts = {} }))
+		local second, first
+		for index, title in ipairs(titles) do
+			helpers.assert_nil(tostring(title):find("section_order", 1, true), "no section-order row: " .. tostring(title))
+			helpers.assert_nil(tostring(title):find("move_up", 1, true), "no move row: " .. tostring(title))
+			helpers.assert_nil(tostring(title):find("move_down", 1, true), "no move row: " .. tostring(title))
+			if title == "Second" then second = index elseif title == "First" then first = index end
+		end
+		helpers.assert_true(second ~= nil and first ~= nil and second < first, "sections keep the catalogue order")
+		helpers.assert_eq(titles[first + 1] == "-", false, "a trailing source separator is not drawn")
 	end)
 end)

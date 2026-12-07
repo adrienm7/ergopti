@@ -196,11 +196,6 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.dictionary"
 platforms = ["ahk", "hs", "linux"]
 
-# Per-category menu orders are presentation preferences, with no expansion toggle.
-[sections.hotstrings.order_overrides]
-description_key = "menu.hotstrings"
-platforms = ["ahk", "hs", "linux"]
-
 
 
 # ===================

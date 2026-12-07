@@ -79,7 +79,6 @@ InitSubMenus() {
 					if EntryBySectionId.Has(SecId) {
 						Row := MenuRowFromManifest(EntryBySectionId[SecId], V1Cat)
 						if (Row != "") {
-							Row["section_order_id"] := SecId
 							Rows.Push(Row)
 							_PrevWasSep := false
 						}
@@ -95,15 +94,17 @@ InitSubMenus() {
 					}
 					Row := MenuRowFromManifest(Entry, V1Cat)
 					if (Row != "") {
-						Row["section_order_id"] := Parts[Parts.Length]
 						Rows.Push(Row)
 					}
 				}
 			}
 		}
+		; A boundary is drawn only between two sections; the last declared group
+		; can end in sections an extension draws elsewhere.
+		if Rows.Length && Rows[Rows.Length].Get("separator", false)
+			Rows.Pop()
 		PerfStage_End("Menu.cat.rows", _perfCat, Rows.Length)
 		_perfRender := PerfStage_Begin()
-		Rows := _HS_OrderRows(V1Cat, Rows)
 		_HS_CategoryMenu(V1Cat, TomlPath, Rows, , Target)
 		PerfStage_End("Menu.cat.render", _perfRender, Rows.Length)
 	}
@@ -241,17 +242,14 @@ _BuildDynamicHotstringsSubmenu(Options := unset, TargetMenu := unset) {
 			continue
 		}
 		Row := MenuRowFromManifest(Entry, "DynamicHotstrings")
-		if (Row != "") {
-			Row["section_order_id"] := StrLower(V1Id)
+		if (Row != "")
 			Rows.Push(Row)
-		}
 		if (V1Id == "TextExpansionPersonalInformation") {
 			Rows.Push(Map(
 				"label",  t("menu.shortcuts.edit_personal_info"),
 				"action", PersonalInformationEditor))
 		}
 	}
-	Rows := _HS_OrderRows("DynamicHotstrings", Rows)
 	return _HS_CategoryMenu("DynamicHotstrings", "", Rows,
 		(_Targets, Enabled) => _HS_SelectionNotice(GetCategoryTitle("DynamicHotstrings"), Enabled,
 			ToggleDynamicAllSections(Enabled, Options)), IsSet(TargetMenu) ? TargetMenu : unset)

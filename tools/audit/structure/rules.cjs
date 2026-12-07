@@ -539,7 +539,7 @@ const SPLITS = {
 			],
 			[
 				'builder',
-				/^(builder|engine|init|rebuild|submenus|state|utils|watchers|actions|about|configuration|debug|dialogs|language|quit|reload|branch_rows|canvas_badge|click_gate|rebuild_owner|timed_build|feature_notice|hotstring_order|hotstring_switches)/
+				/^(builder|engine|init|rebuild|submenus|state|utils|watchers|actions|about|configuration|debug|dialogs|language|quit|reload|branch_rows|canvas_badge|click_gate|rebuild_owner|timed_build|feature_notice|hotstring_switches)/
 			]
 		]
 	},

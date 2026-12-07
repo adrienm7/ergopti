@@ -825,13 +825,45 @@ helpers.describe("personal-info editor original declared leaf (Linux)", function
 end)
 
 
-helpers.describe("hotstring section order native menu", function()
-	helpers.it("hotstring-section-order: original Linux menu persists and reloads the chosen order", function()
+helpers.describe("hotstring sections keep the catalogue order", function()
+	--- Whether any row of `rows` opens a submenu that lists `title`: the shape the
+	--- retired section-order control had (one child per section to move).
+	--- @param rows table
+	--- @param title string
+	--- @return boolean
+	local function nested_listing(rows, title)
+		for _, row in ipairs(rows or {}) do
+			for _, child in ipairs(type(row.menu) == "table" and row.menu or {}) do
+				if child.title == title then return true end
+			end
+		end
+		return false
+	end
+
+	--- Index of the row titled `title` in `rows`.
+	--- @param rows table
+	--- @param title string
+	--- @return number|nil
+	local function index_of(rows, title)
+		for index, row in ipairs(rows or {}) do if row.title == title then return index end end
+		return nil
+	end
+
+	helpers.it("retired-section-order: a stale override neither reorders nor adds a submenu, and nothing is written", function()
 		local preferences = require("hotstrings.engine.matcher.preferences")
+		helpers.assert_nil(rawget(preferences, "section_order_snapshot"), "preferences no longer read a section order")
+		helpers.assert_nil(rawget(preferences, "set_section_order"), "preferences no longer write a section order")
+		local stale = '[hotstrings.order_overrides]\nautocorrection = ["second", "-", "first"]\ndynamichotstrings = ["tags", "dates"]\n'
 		local path = os.tmpname()
-		local file = assert(io.open(path, "wb")); file:write(""); file:close()
+		local file = assert(io.open(path, "wb")); file:write(stale); file:close()
 		local ok, detail = xpcall(function()
 			preferences._set_file_for_test(path)
+			local marked = {}
+			preferences.mark_config_reads(require("core.text.engine.toml_codec").decode(stale), function(...)
+				marked[#marked + 1] = table.concat({ ... }, ".")
+			end)
+			helpers.assert_eq(marked, {}, "a stale order is not claimed as a read leaf, so the cleanup offers it")
+
 			local config = fake_config(true, true)
 			local get_category = config.get_category
 			config.get_category = function(id)
@@ -839,28 +871,20 @@ helpers.describe("hotstring section order native menu", function()
 				if id == "autocorrection" then category.sections_order = { "first", "-", "second" } end
 				return category
 			end
-			local menu = hotstrings_menu(config)
+			local menu = assert(hotstrings_menu(config))
 			local category = assert(row_for(menu, "category.autocorrection") or row_for(menu, "autocorrection"))
-			local parent = assert(row_for(category.menu, "menu.hotstrings.section_order"))
-			local up = assert(row_for(parent.menu[2].menu, "menu.hotstrings.move_up"))
-			helpers.assert_eq(up.fn(), true)
-			local written = assert(io.open(path, "rb")); local content = written:read("*a"); written:close()
-			helpers.assert_eq(require("core.text.engine.toml_codec").decode(content).hotstrings.order_overrides.autocorrection, { "second", "-", "first" })
-			menu = hotstrings_menu(config)
-			category = assert(row_for(menu, "category.autocorrection") or row_for(menu, "autocorrection"))
-			parent = assert(row_for(category.menu, "menu.hotstrings.section_order"))
-			helpers.assert_eq(parent.menu[1].title, "second (2)")
-			local first_section
-			for index, row in ipairs(category.menu) do if row.title == "second (2)" then first_section = index end end
-			helpers.assert_not_nil(first_section)
-			helpers.assert_eq(category.menu[first_section + 1].title, "-", "the declared boundary survives a move")
-			helpers.assert_eq(category.menu[first_section + 2].title, "first (1)")
+			local first = assert(index_of(category.menu, "first (1)"), "the first section is drawn")
+			helpers.assert_eq(category.menu[first + 1].title, "-", "the declared boundary stays in place")
+			helpers.assert_eq(category.menu[first + 2].title, "second (2)", "the catalogue order wins over the stale override")
+			helpers.assert_eq(nested_listing(category.menu, "first (1)"), false, "no submenu lists the sections to move")
+
 			local dynamic = assert(row_for(menu, "category.dynamic_hotstrings"))
-			local dynamic_order = assert(row_for(dynamic.menu, "menu.hotstrings.section_order"))
-			local move = assert(row_for(dynamic_order.menu[2].menu, "menu.hotstrings.move_up"))
-			helpers.assert_eq(move.fn(), true)
-			local dynamic_file = assert(io.open(path, "rb")); local source = dynamic_file:read("*a"); dynamic_file:close()
-			helpers.assert_eq(require("core.text.engine.toml_codec").decode(source).hotstrings.order_overrides.dynamichotstrings, { "tags", "dates" })
+			local dates = assert(index_of(dynamic.menu, "Dates"), "the dates family is drawn")
+			helpers.assert_eq(dynamic.menu[dates + 1].title, "Tags", "families keep the manager's order")
+			helpers.assert_eq(nested_listing(dynamic.menu, "Dates"), false, "no submenu lists the families to move")
+
+			local written = assert(io.open(path, "rb")); local content = written:read("*a"); written:close()
+			helpers.assert_eq(content, stale, "building the menu writes nothing")
 		end, debug.traceback)
 		preferences._set_file_for_test(nil)
 		os.remove(path)

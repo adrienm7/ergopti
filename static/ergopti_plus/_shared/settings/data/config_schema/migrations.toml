@@ -111,7 +111,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 25
+current_version = 26
 unstamped_version = 2
 oldest_version = 20
 
@@ -253,4 +253,15 @@ ops = [
 	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_3_horiz", map = [{ from = 3.5, to = 25 }] },
 	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_4_horiz", map = [{ from = 3.5, to = 25 }] },
 	{ op = "map_value", section = "gestures.sensitivities", key = "swipe_5_horiz", map = [{ from = 3.5, to = 25 }] },
+]
+
+[steps.v25_to_v26]
+from = 25
+to = 26
+drivers = ["ahk", "hs", "linux"]
+reason = "The tray's per-category hotstring section order (move up, move down, restore default) was removed by the maintainer on 2026-12-06: sections show in the order of their catalogue file, so the saved orders leave config.toml."
+# Every driver wrote [hotstrings.order_overrides].<category> from its tray
+# menu; no reader remains. Section priority is a different setting and stays.
+ops = [
+	{ op = "delete", section = "hotstrings.order_overrides" },
 ]

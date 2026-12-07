@@ -184,14 +184,6 @@
 				"preview_category_glyphs": { "type": "boolean" },
 				"preview_colored_tooltips": { "type": "boolean" },
 				"preview_star_enabled": { "type": "boolean" },
-				"order_overrides": {
-					"type": "object",
-					"propertyNames": { "minLength": 1 },
-					"additionalProperties": {
-						"type": "array",
-						"items": { "type": "string" }
-					}
-				},
 
 				"autocorrection": { "$ref": "#/$defs/feature_group" },
 				"distances_reduction": { "$ref": "#/$defs/feature_group" },

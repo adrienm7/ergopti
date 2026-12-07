@@ -622,7 +622,6 @@ function closedModuleExport(unit, lex, rootPositions) {
 		Logger: 'core.logger.engine.shim',
 		Extensions: 'hotstrings.engine.extensions',
 		PersonalFiles: 'hotstrings.engine.catalogue.personal_files',
-		SectionOrder: 'hotstrings.engine.section_order',
 		HotstringPreferences: 'hotstrings.engine.matcher.preferences',
 		PersonalFileMenu: 'menu.engine.personal_files',
 		Languages: 'hotstrings.engine.languages',

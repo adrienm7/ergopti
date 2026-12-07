@@ -16,8 +16,6 @@ local LabelValue = require("core.i18n.engine.label_value")
 local Logger = require("core.logger.engine.shim")
 local Extensions = require("hotstrings.engine.extensions")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
-local SectionOrder = require("hotstrings.engine.section_order")
-local HotstringPreferences = require("hotstrings.engine.matcher.preferences")
 local PersonalFileMenu = require("menu.engine.personal_files")
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")
@@ -43,6 +41,23 @@ local LOG = "hotstrings.ui.menu.hotstrings"
 --- @return string
 local function language_label(code)
 	return Languages.label(code, LocaleTable)
+end
+
+--- Keeps the catalogue order and drops leading, repeated and trailing
+--- separators, so a section drawn elsewhere (an extension's) never leaves an
+--- empty band between two rules.
+--- @param entries table Ordered entries.
+--- @param is_separator function Whether one entry is a separator.
+--- @return table
+local function collapse_separators(entries, is_separator)
+	local result = {}
+	for _, entry in ipairs(entries) do
+		if not is_separator(entry) or #result > 0 and not is_separator(result[#result]) then
+			result[#result + 1] = entry
+		end
+	end
+	if #result > 0 and is_separator(result[#result]) then result[#result] = nil end
+	return result
 end
 
 -- Delays are stored in seconds and typed in milliseconds: seconds is what the
@@ -344,13 +359,12 @@ local function _manifest_hotstring_rows(ctx, config)
 
 		local sub = {}
 
-		local discovered, order_labels = {}, {}
+		local discovered = {}
 		for _, name in ipairs(category and category.sections_order or {}) do
 			local section = (category.sections or {})[name]
 			if name == "-" or section and not section.extension then discovered[#discovered + 1] = name end
 		end
-		local order_snapshot = HotstringPreferences.section_order_snapshot(id)
-		local sections = assert(SectionOrder.resolve(discovered, order_snapshot and order_snapshot.order))
+		local sections = collapse_separators(discovered, function(name) return name == "-" end)
 		if #sections > 0 then
 
 			for _, name in ipairs(sections) do
@@ -403,25 +417,10 @@ local function _manifest_hotstring_rows(ctx, config)
 							return false
 						end,
 					}
-					order_labels[name] = sub[#sub].label
 				end
 				::continue_section::
 			end
 		end
-		local order_rows = SectionOrder.menu(ManifestMenu.template_rows, sections, order_labels, function(order)
-			if not current_source() then return false end
-			if HotstringPreferences.set_section_order(order_snapshot, order) ~= true then
-				SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
-				return false
-			end
-			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-			return true
-		end, function()
-			-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
-			return order_snapshot ~= nil and current_source()
-		end)
-		for _, row in ipairs(order_rows) do sub[#sub + 1] = row end
-
 		local function commit_scope(enabled)
 			local called, committed = pcall(function()
 				if not current_source() then return false end
@@ -1155,19 +1154,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- a section, and match_buffer has always taken a predicate to filter on
 			-- it. This driver simply passed nil for it.
 			local families = type(dyn.rule_families) == "function" and dyn.rule_families() or {}
-			local family_ids, family_names, family_rows, order_labels = {}, {}, {}, {}
-			for _, family in ipairs(ManifestMenu.get_dynamic_hotstring_families()) do
-				if family.id then family_ids[family.id] = family.section end
-			end
-			for _, family in ipairs(families) do
-				local name = family.separator and "-" or family_ids[family.id] or family.section
-				family_names[#family_names + 1] = name
-				family_rows[name] = family
-			end
-			local order_snapshot = HotstringPreferences.section_order_snapshot("dynamichotstrings")
-			local family_order = assert(SectionOrder.resolve(family_names, order_snapshot and order_snapshot.order))
-			families = {}
-			for _, name in ipairs(family_order) do families[#families + 1] = family_rows[name] end
+			families = collapse_separators(families, function(family) return family.separator == true end)
 			if #families > 0 then
 				-- The existing shared boundary is the only admitted inert entry.
 				if type(boundaries) ~= "table" or getmetatable(boundaries) ~= nil or #boundaries ~= 1
@@ -1192,7 +1179,6 @@ local function _manifest_hotstring_rows(ctx, config)
 						local family_label = family.count
 							and string.format("%s (%d)", family.label, family.count)
 							or family.label
-						order_labels[family_ids[family.id] or family.section] = family_label
 						sub[#sub + 1] = {
 							-- Resolved by the manager, which owns both the locale key
 							-- and the engine that answers what "{date}" is today.
@@ -1252,19 +1238,6 @@ local function _manifest_hotstring_rows(ctx, config)
 					end
 				end
 			end
-
-			local order_rows = SectionOrder.menu(ManifestMenu.template_rows, family_order, order_labels, function(order)
-				if HotstringPreferences.set_section_order(order_snapshot, order) ~= true then
-					SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
-					return false
-				end
-				if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
-				return true
-			end, function()
-				-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
-				return order_snapshot ~= nil
-			end)
-			for _, row in ipairs(order_rows) do sub[#sub + 1] = row end
 
 			local programmable = ProgrammableMenuPolicy.build_entry_rows(ManifestMenu,
 				function() return ProgrammableHotstrings.build(ctx) end)
