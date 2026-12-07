@@ -119,9 +119,12 @@ corpora.
 
 - **Linux** (built): X11 GetImage through libxcb on the window's own drawable,
   so an XWayland window (VS Code's default) is captured under Wayland too; a
-  screen region needs X11, so the Ctrl+O action uses the screenshot tool
-  cascade (grim and slurp under Wayland, then the desktop's screenshot portal through
-  `gdbus`, which draws the selector on GNOME 42+ and Plasma 6) and reads its file. OCR is the optional `tesseract`
+  given rectangle of the screen needs X11, so Ctrl+O and « Ajouter un bouton… »
+  let the user draw the region through `platform/system/region_capture.lua`: under
+  Wayland the desktop's screenshot portal first (through `gdbus`; it draws the selector
+  on GNOME 42+ and Plasma 6), then grim and slurp, GNOME's and KDE's tools; under X11
+  GNOME's, KDE's and maim. Each tool is one logged step; Escape ends the cascade, and
+  no tool is `capture_tool_missing`, never a silent cancel. OCR is the optional `tesseract`
   command (TSV output), with the interface language and English when
   installed; without it the text options are greyed with `ocr_engine_missing`.
 - **macOS**: capture, matching and Vision OCR run in the signed launcher
@@ -145,8 +148,8 @@ corpora.
 `set_clipboard`, `notify` and `remove`. Its outcomes are `copied`,
 `nothing_recognised` (the clipboard is left unchanged), `cancelled` (no
 notice) and `failed`; the text is never logged, only its line and character
-counts. The selection is screencapture's own on macOS, the screenshot region
-cascade on Linux, and an overlay (`platform/system/vision/region_select.ahk`) on
+counts. The selection is screencapture's own on macOS, the region cascade
+(`platform/system/region_capture.lua`) on Linux, and an overlay (`platform/system/vision/region_select.ahk`) on
 Windows, whose rectangle `ScreenVisionCaptureRegion` captures. Pinned by
 `_shared/tests/corpus/keep_awake/ocr_capture_vectors.json`.
 

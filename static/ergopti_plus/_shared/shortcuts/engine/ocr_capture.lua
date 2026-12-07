@@ -116,4 +116,37 @@ function M.run(ports, done)
 	end)
 end
 
+--- One driver's Ctrl+O owner: one run at a time (two selectors would fight
+--- for the pointer), the native ports unless a test bound its own.
+--- @param default_ports function () -> ports, the driver's native ports.
+--- @param log function (level, message, ...) The driver's logger.
+--- @return table owner { run() -> boolean accepted, set_ports(ports|nil) }
+function M.owner(default_ports, log)
+	assert(type(default_ports) == "function" and type(log) == "function", "an OCR capture owner needs its ports and log")
+	local owner, running, bound = {}, false, nil
+
+	--- Binds test ports in place of the native ones.
+	function owner.set_ports(ports)
+		bound, running = ports, false
+	end
+
+	--- Runs one capture (Ctrl+O).
+	function owner.run()
+		if running then
+			log("info", "OCR capture refused: a selection is already open.")
+			return false
+		end
+		running = true
+		local ok, err = pcall(M.run, bound or default_ports(), function() running = false end)
+		if not ok then
+			running = false
+			log("error", "OCR capture raised: %s.", tostring(err))
+			return false
+		end
+		return true
+	end
+
+	return owner
+end
+
 return M

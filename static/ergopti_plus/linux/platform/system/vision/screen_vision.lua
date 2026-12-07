@@ -19,8 +19,9 @@
 --- 3. Wayland: a window is captured through XWayland (VS Code's default), a
 ---    region of the screen is not: the root window of XWayland shows nothing
 ---    of native Wayland windows, so capture_region refuses with
----    "capture_wayland_region" and the Ctrl+O action keeps the screenshot tool
----    cascade, whose file recognize_file reads.
+---    "capture_wayland_region"; a region the user draws (Ctrl+O, « Ajouter un
+---    bouton… ») goes through platform/system/region_capture.lua, whose file
+---    recognize_file reads.
 --- 4. Matching and text targets are the shared modules, so a hit means the
 ---    same thing on the three OS.
 --- 5. Every capture carries the display scale of the session (display_scale.lua,

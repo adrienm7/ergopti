@@ -70,20 +70,25 @@ size, curl exposing no byte count. Action: keep AppImage asset selection
 behind `_select_release_assets`, never test `kind == "standalone"` for an
 update.
 
-### project-linux-the-portal-is-the-last-region-step
+### project-linux-the-portal-draws-the-region-first
 
 GNOME 42+ and Plasma 6 ship neither `gnome-screenshot`, `spectacle`, `grim`
 nor `slurp` by default, so a region capture ended « no tool » there.
-`platform/system/portal_screenshot.lua` is the cascade's last Wayland step
-(before `maim`, which reads nothing under Wayland): `gdbus` asks
+`platform/system/portal_screenshot.lua` is the first Wayland step of the
+explicit region cascade (`platform/system/region_capture.lua`, Ctrl+O and the
+library's « Ajouter un bouton… »; maim is left out under Wayland, where it
+reads nothing of native windows). Each step answers 0 (capture), 3 (Escape:
+the cascade stops, no second selector opens), 127 (tool absent) or another
+code (failed, next step), and is logged. The user's own region screenshot
+action (`screenshot_region_save`) keeps the `||` chain with the portal before
+maim. `gdbus` asks
 `org.freedesktop.portal.Screenshot` with `interactive` set (the desktop draws
 the selector), the Response signal is read from a `gdbus monitor` started
 before the call, the picture is copied with `gio copy` (which decodes the file
-URI) and the portal's own copy removed. It is in the region cascades
-(`screenshot_region_save`, Ctrl+O, the library's « Ajouter un bouton… ») and
-in `screen_capture.lua`'s region and full modes; the instant full capture of
+URI) and the portal's own copy removed. It is also in `screen_capture.lua`'s
+region and full modes; the instant full capture of
 the number-row key keeps its four pinned candidates. Proven against stand-in
-`gdbus` and `gio` (`test_portal_screenshot.lua`); not proven against a real
+`gdbus` and `gio` (`test_portal_screenshot.lua`, `test_region_capture.lua`); not proven against a real
 GNOME or Plasma portal. `capture_region(rect)` of the vision service still
 needs X11: a portal answer is a user-drawn region, never a given rectangle.
 

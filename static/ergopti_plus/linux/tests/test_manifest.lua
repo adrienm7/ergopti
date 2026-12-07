@@ -655,6 +655,7 @@ return {
 	"tests.unit.modules.updater.install.test_updater_restart",
 	"tests.unit.modules.updater.install.test_appimage_update",
 	"tests.unit.platform.system.test_portal_screenshot",
+	"tests.unit.platform.system.test_region_capture",
 	"tests.unit.modules.updater.check.test_updater_manager_appimage",
 	"tests.unit.modules.updater.install.test_install_origin",
 	"tests.unit.modules.updater.install.test_updater_successor_watch",
