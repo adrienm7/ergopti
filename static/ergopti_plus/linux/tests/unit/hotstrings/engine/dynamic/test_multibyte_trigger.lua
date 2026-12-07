@@ -93,7 +93,7 @@ local function daemon_source()
 end
 
 helpers.describe("Linux owned unknown-context reset boundaries", function()
-	helpers.it("four actual reset prefixes cannot donate a beginning-of-word grant", function()
+	helpers.it("three actual reset prefixes cannot donate a beginning-of-word grant; a focus change starts a word", function()
 		local retained = require("hotstrings.engine.dynamic.core")
 		local retained_rules = retained.get_rules()
 		local completed, failure = xpcall(function()
@@ -106,8 +106,9 @@ helpers.describe("Linux owned unknown-context reset boundaries", function()
 				local gate_clears, wrap_clears = 0, 0
 				local privacy_owners = { end_wrap_selection = function() gate_clears = gate_clears + 1 end }
 				local wrap_on_type = { end_selection_window = function() wrap_clears = wrap_clears + 1 end }
+				local focus_marker = "process_lifecycle.onFocusChange(function(appName, windowTitle)"
 				for _, marker in ipairs({ "on_text_injected = function()", "reset_text = function()",
-					"on_block = function()", "process_lifecycle.onFocusChange(function(appName, windowTitle)" }) do
+					"on_block = function()", focus_marker }) do
 					local start = assert(source:find(marker, 1, true), "actual callback must exist") + #marker
 					local prefix = assert(source:sub(start):match("^(.-engine:reset%b())"), "callback reset must exist")
 					local compile = loadstring or load
@@ -117,14 +118,20 @@ helpers.describe("Linux owned unknown-context reset boundaries", function()
 					helpers.assert_true(engine:load_mappings({ { trigger = "date", replacement = "owned-result", is_word = true } }))
 					engine:reset(false)
 					callback(engine, privacy_owners, wrap_on_type)
-					helpers.assert_eq(engine:buffer_starts_at_word_boundary(), false, marker)
+					-- A focus change starts a word, as a new focused control does on
+					-- Windows: at an unknown start a mid-word rule beat its word-start
+					-- mask (« arrête » became « arrute »). The other resets stay unknown.
+					local starts_word = marker == focus_marker
+					helpers.assert_eq(engine:buffer_starts_at_word_boundary(), starts_word, marker)
 					for _, character in ipairs({ "d", "a", "t", "e" }) do engine:on_char(character) end
 					local ordinary = engine:candidates()
-					helpers.assert_eq(#ordinary, 1, "ordinary preview retains its explanatory blocked row")
-					helpers.assert_eq(ordinary[1].blocked, true, "ordinary matcher also retains the unknown context")
-					helpers.assert_eq(ordinary[1].fires, false)
-					helpers.assert_nil(Dynamic.match_buffer(engine:current_buffer(), "dynamic", nil,
-						engine:buffer_starts_at_word_boundary()), "dynamic matcher consumes the same exact boundary")
+					helpers.assert_eq(#ordinary, 1, "ordinary preview keeps the one candidate row")
+					helpers.assert_eq(ordinary[1].blocked, not starts_word,
+						"ordinary matcher follows the reset's word start: " .. marker)
+					if not starts_word then helpers.assert_eq(ordinary[1].fires, false) end
+					local dynamic = Dynamic.match_buffer(engine:current_buffer(), "dynamic", nil,
+						engine:buffer_starts_at_word_boundary())
+					helpers.assert_eq(dynamic ~= nil, starts_word, "dynamic matcher consumes the same exact boundary: " .. marker)
 					count = count + 1
 				end
 				helpers.assert_eq(count, 4)
@@ -245,9 +252,12 @@ helpers.describe("Linux reviewed unknown-context resets (unknown-context-resets)
 				helpers.assert_true(allowed, "a plain reset outside a known word start, near byte " .. first)
 				plain = plain + 1
 			else
+				-- A focus change is the one explicit word start (focus-word-start).
+				local context = source:sub(math.max(1, first - 1200), first)
 				helpers.assert_true(inner == "false" or inner == "at_word_start"
-					or inner == 'at_word_start, nil, "navigation"',
-					"a reset argument must be false or the click setting, got " .. inner)
+					or inner == 'at_word_start, nil, "navigation"'
+					or (inner == "true" and context:find("process_lifecycle.onFocusChange(", 1, true) ~= nil),
+					"a reset argument must be false, the click setting or a focus change's word start, got " .. inner)
 				explicit = explicit + 1
 			end
 		end
