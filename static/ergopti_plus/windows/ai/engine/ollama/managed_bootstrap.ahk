@@ -958,16 +958,18 @@ class OllamaManagedBootstrap {
 		if !this._True(Accepted) && this.MenuPull == Operation
 			return this._MenuPullFail(Operation)
 		if this._True(Accepted) && !(this.Port is Map) && this.PullTask is Map
-			this._PollMenuPullPercent(Operation, this.PullTask, "")
+			this._PollMenuPullPercent(Operation, this.PullTask, -1)
 		return this._True(Accepted)
 	}
 
 	/**
 	 * Reads the running menu pull's percentage from its capture and tells the
-	 * page each new whole one, then "" once the pull ended.
+	 * page each higher whole one, then "" once the pull ended. The CLI prints one
+	 * line per layer and the small layers after the weights start from 0 %: a
+	 * lower percentage is never told, or the page went back to 0 near the end.
 	 * @param {Map} Operation The menu pull.
 	 * @param {Map} PullOwner Its native task owner.
-	 * @param {Integer|String} Told The percentage last told.
+	 * @param {Integer} Told The percentage last told, -1 before any.
 	 */
 	_PollMenuPullPercent(Operation, PullOwner, Told) {
 		global LLM_PULL_PERCENT_LISTENER, LLM_PULL_PERCENT_TAIL_BYTES
@@ -982,7 +984,7 @@ class OllamaManagedBootstrap {
 		Percent := ""
 		try Percent := LLM_OllamaPullPercent(PullOwner["task"].outputTail(LLM_PULL_PERCENT_TAIL_BYTES))
 		; Paused, the page is told nothing; the pull itself keeps running.
-		if (!A_IsSuspended && Percent != "" && Percent != Told && HasMethod(Listener, "Call")) {
+		if (!A_IsSuspended && Percent != "" && Percent > Told && HasMethod(Listener, "Call")) {
 			Told := Percent
 			try Listener.Call(Operation["tag"], Percent)
 			catch as Err
@@ -1103,15 +1105,16 @@ class OllamaManagedBootstrap {
 		if !this._True(this._NativePull())
 			return false
 		if this.UiShown && this.PullTask is Map
-			this._PollBootstrapPullPercent(this.PullTask, "")
+			this._PollBootstrapPullPercent(this.PullTask, -1)
 		return true
 	}
 
 	/**
 	 * Reads the running first-use pull's percentage from its capture and fills
-	 * the bootstrap window's bar with each new whole one, until the pull ends.
+	 * the bootstrap window's bar with each higher whole one, until the pull ends:
+	 * a later layer's line starting from 0 % never takes the bar back.
 	 * @param {Map} PullOwner The pull's native task owner.
-	 * @param {Integer|String} Told The percentage last shown.
+	 * @param {Integer} Told The percentage last shown, -1 before any.
 	 * @returns {Boolean} True while the pull still runs.
 	 */
 	_PollBootstrapPullPercent(PullOwner, Told) {
@@ -1124,7 +1127,7 @@ class OllamaManagedBootstrap {
 		catch as Err
 			LoggerWarn("LLM.managed", "The model pull's percentage could not be read: {1}.", Err.Message)
 		; Paused, the window is told nothing; the pull itself keeps running.
-		if (!A_IsSuspended && Percent != "" && Percent != Told && this.UiShown) {
+		if (!A_IsSuspended && Percent != "" && Percent > Told && this.UiShown) {
 			Told := Percent
 			this._ShowPullPercent(Percent)
 		}

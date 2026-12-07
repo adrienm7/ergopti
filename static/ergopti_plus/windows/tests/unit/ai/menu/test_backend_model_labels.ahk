@@ -286,17 +286,20 @@ _LBMD_PullPercentWiring() {
 	Told := []
 	try {
 		LLM_PULL_PERCENT_LISTENER := (Tag, Percent) => Told.Push(Tag . ":" . Percent)
-		Frames := ["pulling manifest", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  40% ▕███▏"]
+		; windows-pull-monotonic: the template layer after the weights starts from 0 %.
+		Frames := ["pulling manifest", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  40% ▕███▏",
+			"pulling 6a07: 100% ▕███▏", "pulling 966d:   0% ▕   ▏"]
 		Task := { outputTail: (Self, MaxBytes) => Frames.RemoveAt(1) }
 		Probe := _LBMD_PullProbe()
 		Operation := Map("tag", "qwen3:4b"), PullOwner := Map("task", Task)
 		Probe.MenuPull := Operation, Probe.PullTask := PullOwner
-		Last := ""
-		loop 4 {
+		Last := -1
+		loop 6 {
 			AssertTrue(Probe._PollMenuPullPercent(Operation, PullOwner, Last), "the running pull keeps polling")
-			Last := Told.Length > 0 ? Integer(StrSplit(Told[Told.Length], ":")[3]) : ""
+			Last := Told.Length > 0 ? Integer(StrSplit(Told[Told.Length], ":")[3]) : -1
 		}
-		AssertEqual("qwen3:4b:12,qwen3:4b:40", _LBMD_Join(Told), "each new whole percentage is told once")
+		AssertEqual("qwen3:4b:12,qwen3:4b:40,qwen3:4b:100", _LBMD_Join(Told),
+			"each higher whole percentage is told once, a later layer's 0 % never")
 		Probe.MenuPull := 0
 		AssertFalse(Probe._PollMenuPullPercent(Operation, PullOwner, 40), "a settled pull stops polling")
 		AssertEqual("qwen3:4b:", Told[Told.Length], "and tells its end")
@@ -330,17 +333,18 @@ class _LBMD_BootstrapPullProbe extends OllamaManagedBootstrap {
 
 _LBMD_BootstrapPullPercent() {
 	Frames := ["pulling manifest", "pulling 6a07:  12% ▕█  ▏", "pulling 6a07:  12% ▕█  ▏",
-		"pulling 6a07:  40% ▕███▏"]
+		"pulling 6a07:  40% ▕███▏", "pulling 6a07: 100% ▕███▏", "pulling 966d:   0% ▕   ▏"]
 	Task := { outputTail: (Self, MaxBytes) => Frames.RemoveAt(1) }
 	Probe := _LBMD_BootstrapPullProbe()
 	PullOwner := Map("task", Task)
 	Probe.PullTask := PullOwner
-	Last := ""
-	loop 4 {
+	Last := -1
+	loop 6 {
 		AssertTrue(Probe._PollBootstrapPullPercent(PullOwner, Last), "the running pull keeps polling")
-		Last := Probe.Shown.Length > 0 ? Probe.Shown[Probe.Shown.Length] : ""
+		Last := Probe.Shown.Length > 0 ? Probe.Shown[Probe.Shown.Length] : -1
 	}
-	AssertEqual("12,40", _LBMD_Join(Probe.Shown), "the window's bar takes each new whole percentage once")
+	AssertEqual("12,40,100", _LBMD_Join(Probe.Shown),
+		"the window's bar takes each higher whole percentage once, a later layer's 0 % never")
 	Probe.PullTask := 0
 	AssertFalse(Probe._PollBootstrapPullPercent(PullOwner, 40), "a settled pull stops polling")
 	; Both first-use starts, the first pull and its digest retry, go through the
@@ -348,8 +352,10 @@ _LBMD_BootstrapPullPercent() {
 	Source := _DriverSourceNoComments()
 	AssertEqual(2, _LBMD_Count(Source, "return this._BootstrapPull()"), "every first-use pull is polled")
 	AssertEqual(0, _LBMD_Count(Source, "return this._NativePull()"), "no first-use pull starts unpolled")
-	AssertEqual(1, _LBMD_Count(Source, "this._PollBootstrapPullPercent(this.PullTask, " . Chr(34) . Chr(34) . ")"),
+	AssertEqual(1, _LBMD_Count(Source, "this._PollBootstrapPullPercent(this.PullTask, -1)"),
 		"the polled start arms the poll")
+	AssertEqual(1, _LBMD_Count(Source, "this._PollMenuPullPercent(Operation, this.PullTask, -1)"),
+		"the menu pull's poll starts below every percentage")
 	AssertEqual(1, _LBMD_Count(Source, "OllamaWV_SetProgress(Percent)"), "the percentage fills the bootstrap bar")
 }
 
