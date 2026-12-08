@@ -110,15 +110,30 @@ const DISMISSAL_WINDOW_MS = 60000;
  * window's content. Also reads whether the element shows a focus indicator:
  * its outline, shadow, border, background or underline while focused,
  * compared with the same element blurred (the focus is put back at once, and
- * stays keyboard-visible). Each read waits two frames: under reduced motion
- * theme.css still runs every transition for 0.01 ms, and a read in the same
- * frame as the focus change sees the start value (an outline 0 px wide).
+ * stays keyboard-visible). Each read waits two frames, then for the
+ * element's and its wrapper's CSS transitions to end: under reduced motion
+ * theme.css still runs every transition for 0.01 ms, and a read before it
+ * ends sees the start value (an outline 0 px wide). Two frames alone do not
+ * bound it in the light pass: page.clock fakes requestAnimationFrame there,
+ * so its callbacks no longer wait for a painted frame, and a field whose
+ * ring is a box-shadow transition read the same look focused and blurred.
  */
 async function focusedStop() {
 	const element = document.activeElement;
 	if (!element || element === document.body || element === document.documentElement) return null;
-	const settle = () =>
-		new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+	// A ring drawn on the wrapper (:focus-within, the action picker's search
+	// bar) is the field's indicator too.
+	const ring = element.parentElement;
+	const settle = async () => {
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		const transitions = [element, ring]
+			.filter(Boolean)
+			.flatMap((node) => node.getAnimations())
+			.filter((animation) => animation instanceof CSSTransition);
+		// A transition the next focus change replaces is cancelled, and its
+		// finished promise rejects: the look is read after its replacement.
+		await Promise.all(transitions.map((animation) => animation.finished.catch(() => null)));
+	};
 	const all = Array.from(document.querySelectorAll('*'));
 	const order = all.indexOf(element);
 	const label = (
@@ -152,9 +167,6 @@ async function focusedStop() {
 			css.backgroundColor,
 			css.textDecorationLine
 		].join('|');
-	// A ring drawn on the wrapper (:focus-within, the action picker's search
-	// bar) is the field's indicator too.
-	const ring = element.parentElement;
 	const around = () => (ring ? '#' + look(getComputedStyle(ring)) : '');
 	// A focus that scrolls its element into view can paint its ring a few
 	// frames late (a scrolling table box): the focused look is read until it
