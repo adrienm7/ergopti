@@ -11,6 +11,51 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Handover 2026-12-08 (Windows session, read first; quota nearly out)
+
+State: v1.1.2 is released (main = 948314d97a, 2026-12-07 20:36 Paris). `dev` is close to green (run 48028561752 on
+608e661929: 107 jobs green, the two site Install and launch jobs pending). **v1.1.3** is ready to cut from `dev` once
+CI is green AND the macOS fix below is on `dev`: the `Release-As: 1.1.3` trailer is already in `dev` (c066a26b60), so
+fast-forward `main` to the green `dev` head (`git push origin <sha>:refs/heads/main`), watch main's CI (re-run jobs
+cancelled for lack of macOS arm64 runners), then dispatch `deploy-site.yml` with that run id if the site deploy was
+skipped. Worktrees in flight: `fix/macos-physical-capture` (agent running), `a11y/automated-audit` and
+`a11y/tool-limits-plain-language` (local commits held by a short freeze: rebase on dev and push after the release).
+
+- [ ] **[macOS, release-blocking] v1.1.2 capture → Karabiner chain** (maintainer field log 2026-12-08 10:00):
+      `keystats.physical_capture` « Physical clock task settled before start » (`physical_capture.lua:310`,
+      clock_start_refused) → `adapters.installed_physical_source` « native owner refused to be acquired » (error
+      window) → `remap.runtime_owner` capture_lost → Karabiner lease not admitted, « Regenerate skipped ». Also « Wake
+      refresh could not renew the exact Karabiner lease liveness » and `keystats` « M.start() called while already
+      running ». Find the regression since v1.1.1 (suspect the Lua dedupe wave 582595e41c..09233b51c1), add a retry so
+      a refusal never leaves Karabiner un-admitted. Branch `fix/macos-physical-capture`.
+- [ ] **[macOS] Enabling « Dictionnaire › autocorrection » fails** (2026-12-08 11:24): `[preferences] Cannot
+  atomically replace '<config>/hammerspoon/config.toml' — settings NOT saved: the batch cannot address the
+  destination without ambiguous TOML keys`, then `[menu] Preference save did not commit` and
+      `[dictionary.menu_rows] hotstrings.dictionary.autocorrect was not saved`. The dictionary keys
+      (`hotstrings.dictionary.*`) collide with an existing TOML table/key shape; fix the key layout or the batch
+      writer, test enabling each dictionary switch on all three OS.
+- [ ] **Retired hotstring section keys are ignored, not migrated** (config_outdated warnings): autocorrection.
+      abbreviations/names/technical_terms, french_autocorrection.accents/typographic_apostrophe/errors/names/minus,
+      french_magickey.text_expansion/\_auto. Extend the shared config migration to map each to its new sections (see the
+      restructure's assignment file) on all OS.
+- [ ] **[macOS] Slow ignored-window probe** 280–500 ms (`focused_window`), `/Library/Keyboard Layouts` pathwatcher
+      failure, `focus_unreadable` warning: perf fix or log once.
+- [ ] **Metrics windows zoom**: wrap the « — » cells, « Hold »/« Application » headers and split labels at 320 px / 400 %,
+      then lower the 29 zoom rows raised in ead7e196f0 (accepted only for v1.1.3).
+- [ ] **Windows game chat follow-ups**: track modifiers from key events (reset on focus change, Win+L, pause) instead
+      of KS_IsDown; dedicated centred chat-mode indicator through the shared notice infrastructure.
+- [ ] **No hidden downloads audit, rest**: macOS/Linux managed Python, MLX and Ollama scripts (start with Linux
+      `modules/keymap/managed_python.lua`), updater keeping old downloads, Windows
+      `vendor/ergopti_screen_vision_worker.ps1`; add a gate that nothing heavy downloads with AI off.
+- [ ] **Linux AppImage intermittent `free(): double free`** at boot on ubuntu:24.04 (see the Linux section item).
+- [ ] **GitHub issues**: after v1.1.3, answer and close #114, #115, #113 (`{clipboard}` syntax:
+      `https://docs.google.com/spreadsheets/d/{clipboard|trim}/`) and #106 — maintainer approval needed before posting.
+- [ ] **Field checks waiting on a real Mac**: one-shot Shift (tap thumb Shift, wait 1 s, type « ab » → « Ab »),
+      anti-sleep library « Ajouter », Encryptor on LibreSSL and `main.scpt` recompile, MTPLX runtime + Debug › Tests ›
+      « Benchmark the AI runtimes », game chat visual detection, dictionary layer. Steps are in TODO-tests-macos.md.
+- [ ] **Bundle workspace leak** (fixed on dev, 82b927faa7/b8653f8b73 + sweep fix): confirm on the reporter's PC after
+      v1.1.3 that the ~1,900 `bundle.workspace-*` folders (79 GB) are swept and no new ones appear.
+
 ## Handover 2026-12-06 (Windows session, read first)
 
 Maintainer workflow rules: land every finished branch on `dev` immediately (rebase, reseal, push), then delete its
