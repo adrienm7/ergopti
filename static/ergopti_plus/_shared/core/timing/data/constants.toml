@@ -1650,6 +1650,12 @@ hook_restart_stable_ms = 60000
 # Linux: restart attempts the hook supervisor makes before it gives up and
 # keeps the run-time failure exit.
 hook_restart_attempts = 5
+# macOS: the owned runtime capture asks the native owner again this often, at
+# most this many times, while the owner of a reloaded Lua VM still retires its
+# capture child; their total stays inside the runtime owner's 30 s readiness
+# budget. HS: diagnostics/adapters/runtime_capture_port.lua.
+capture_acquire_retry_ms = 1000
+capture_acquire_attempts = 15
 # Linux: a click on the tray rebuilds its menu on a later turn, so the field
 # run's tray check reads the menu again this often, at most this many times,
 # and looks this many submenus deep under a group for a row.

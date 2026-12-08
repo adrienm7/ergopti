@@ -37,6 +37,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local Timings = require("core.timing.engine.timings")
 
 local LOG = "diagnostics.adapters.runtime_capture_port"
 
@@ -44,10 +45,10 @@ local LOG = "diagnostics.adapters.runtime_capture_port"
 M.PIN_FIELDS = { "requirement", "batch_limit", "frame_limit", "history_capacity" }
 
 --- Seconds between two acquisition attempts of the native owner.
-M.ACQUIRE_RETRY_SEC = 1
+M.ACQUIRE_RETRY_SEC = Timings.sec("adapters", "capture_acquire_retry_ms")
 --- Attempts before a refused acquisition is reported as a loss. Their total stays
 --- well inside the runtime owner's 30 s readiness budget.
-M.ACQUIRE_ATTEMPTS = 15
+M.ACQUIRE_ATTEMPTS = Timings.count("adapters", "capture_acquire_attempts")
 
 local STARTING = { prepared = true, starting = true, waiting = true, suspended = true, suspending = true }
 
