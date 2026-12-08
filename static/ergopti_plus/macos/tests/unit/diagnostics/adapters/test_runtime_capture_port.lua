@@ -8,13 +8,17 @@
 --- bundle-bound launcher reach the session, a managed session is single-use, its
 --- status is normalized to what the runtime owner understands, a refusal after
 --- the start is pushed once, and a stop keeps one observer identity however many
---- times the owner retries it.
+--- times the owner retries it. A refused native acquisition is retried before
+--- any session is prepared.
 ---
 --- ROOT CAUSES ENCODED: (a) the runtime owner retries a pending stop with a new
 --- closure each time, but the session accepts one observer identity, so a naive
 --- pass-through would silently drop the settlement; (b) the history policy has
 --- many internal states and the owner must not learn them; (c) a caller-chosen
---- executable or role would let anything run as the capture.
+--- executable or role would let anything run as the capture; (d) the native
+--- module refuses its owner while a previous reload's capture still retires, and
+--- that refusal failed the clock step and left Karabiner unadmitted for the
+--- whole VM (field report 2026-12-08).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -45,7 +49,8 @@ local function load_port(tweak)
 	package.loaded["diagnostics.adapters.runtime_capture_port"] = nil
 	package.loaded["adapters.installed_physical_source"] = nil
 	local world = { prepared = {}, started = {}, stops = {}, shutdowns = 0, state = "prepared", retired = false,
-		available = true, start_result = true, prepare_refused = false, closed_value = true }
+		available = true, start_result = true, prepare_refused = false, closed_value = true,
+		acquire_results = {}, acquisitions = 0, timers = {}, timer_commits = true }
 	if tweak then tweak(world) end
 	local manager = {}
 	function manager.start(options)
@@ -63,6 +68,12 @@ local function load_port(tweak)
 		available = function() return world.available, world.available_reason end,
 		launcher = function() return LAUNCHER end,
 		spawn = function() error("only the session spawns through this port") end,
+		acquire = function()
+			world.acquisitions = world.acquisitions + 1
+			local result = table.remove(world.acquire_results, 1)
+			if result == nil or result == true then return true end
+			return false, result
+		end,
 		shutdown = function() world.shutdowns = world.shutdowns + 1 end,
 		closed = function() return world.closed_value end,
 	}
@@ -72,7 +83,27 @@ local function load_port(tweak)
 		return manager
 	end }
 	world.source = source
-	local port = require("diagnostics.adapters.runtime_capture_port").new({ source = source, history = history })
+	local timer = {
+		after = function(seconds, callback)
+			local handle = { seconds = seconds, callback = callback }
+			if world.timer_commits then world.timers[#world.timers + 1] = handle end
+			return handle, world.timer_commits
+		end,
+		cancel = function(handle)
+			for index, armed in ipairs(world.timers) do
+				if armed == handle then table.remove(world.timers, index); return true end
+			end
+			return false
+		end,
+	}
+	--- Fires the oldest armed timer.
+	function world.fire()
+		local handle = table.remove(world.timers, 1)
+		assert(handle, "no timer is armed")
+		handle.callback()
+	end
+	local port = require("diagnostics.adapters.runtime_capture_port").new({ source = source, history = history,
+		timer = timer })
 	return port, world
 end
 
@@ -268,5 +299,82 @@ helpers.describe("runtime capture port: stop", function()
 		helpers.assert_eq(port.closed(), true)
 		world.closed_value = false
 		helpers.assert_eq(port.closed(), false)
+	end)
+end)
+
+
+
+
+
+-- ===================================
+-- ===================================
+-- ======= 4/ Native Ownership =======
+-- ===================================
+-- ===================================
+
+helpers.describe("runtime capture port: native owner acquisition", function()
+	local REFUSED = "the native owner refused to be acquired"
+
+	helpers.it("retries a refused acquisition and prepares the session only once the owner is held", function()
+		local port, world = load_port(function(w) w.acquire_results = { REFUSED, REFUSED, true } end)
+		helpers.assert_eq(port.start(PIN), true, "a transient refusal keeps the start accepted")
+		helpers.assert_eq(#world.prepared, 0, "no session is prepared without the native owner")
+		helpers.assert_eq(port.status(), { state = "starting" })
+		world.fire()
+		helpers.assert_eq(#world.prepared, 0)
+		helpers.assert_eq(port.status(), { state = "starting" })
+		world.fire()
+		helpers.assert_eq(world.acquisitions, 3)
+		helpers.assert_eq(#world.prepared, 1)
+		helpers.assert_eq(#world.started, 1)
+		helpers.assert_eq(#world.timers, 0)
+	end)
+
+	helpers.it("reports one loss once the attempts are exhausted, and then accepts a new start", function()
+		local Port = require("diagnostics.adapters.runtime_capture_port")
+		local port, world = load_port(function(w)
+			for index = 1, Port.ACQUIRE_ATTEMPTS do w.acquire_results[index] = REFUSED end
+		end)
+		local seen = {}
+		port.on_lost(function(reason) seen[#seen + 1] = reason end)
+		helpers.assert_eq(port.start(PIN), true)
+		for _ = 2, Port.ACQUIRE_ATTEMPTS do world.fire() end
+		helpers.assert_eq(world.acquisitions, Port.ACQUIRE_ATTEMPTS)
+		helpers.assert_eq(#world.timers, 0)
+		helpers.assert_eq(#seen, 1)
+		helpers.assert_true(seen[1]:find(REFUSED, 1, true) ~= nil)
+		helpers.assert_eq(port.status(), { state = "stopped" })
+		helpers.assert_eq(#world.prepared, 0)
+		helpers.assert_eq(port.start(PIN), true, "nothing was prepared, so a later start may try again")
+		helpers.assert_eq(#world.prepared, 1)
+	end)
+
+	helpers.it("fails at once when the source names another reason than the module's refusal", function()
+		local port, world = load_port(function(w) w.acquire_results = { "no bundle" } end)
+		helpers.assert_eq(port.start(PIN), false)
+		helpers.assert_eq(#world.timers, 0)
+		helpers.assert_eq(#world.prepared, 0)
+	end)
+
+	helpers.it("refuses the start when the retry cannot be scheduled", function()
+		local port, world = load_port(function(w) w.acquire_results = { REFUSED }; w.timer_commits = false end)
+		helpers.assert_eq(port.start(PIN), false)
+		helpers.assert_eq(port.status(), { state = "stopped" })
+	end)
+
+	helpers.it("refuses a second start while the acquisition is pending", function()
+		local port, world = load_port(function(w) w.acquire_results = { REFUSED } end)
+		helpers.assert_eq(port.start(PIN), true)
+		helpers.assert_eq(port.start(PIN), false)
+		helpers.assert_eq(#world.timers, 1)
+	end)
+
+	helpers.it("settles a stop at once during the acquisition and cancels the retry", function()
+		local port, world = load_port(function(w) w.acquire_results = { REFUSED } end)
+		port.start(PIN)
+		helpers.assert_eq(port.stop(function() end), true)
+		helpers.assert_eq(#world.timers, 0)
+		helpers.assert_eq(port.status(), { state = "stopped" })
+		helpers.assert_eq(world.shutdowns, 0)
 	end)
 end)

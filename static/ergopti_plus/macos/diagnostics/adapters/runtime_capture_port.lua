@@ -22,9 +22,16 @@
 ---    the runtime owner understands (starting, admitted, stopped), so the owner
 ---    never depends on the history policy's vocabulary.
 --- 4. Loss Is Pushed: a refusal of the session after it started reaches the owner
----    once through the registered callback; nothing here retries.
+---    once through the registered callback; nothing retries a started session.
 --- 5. Final Release: once the session is retired the native owner is asked to
 ---    shut down, so the launcher image and publisher lease are released.
+--- 6. Acquisition Is Retried: the native owner is acquired before the session is
+---    prepared. The module refuses it, without a reason, while the owner of a
+---    previous Lua VM of this process still retires its capture child after a
+---    reload; the clock step then failed and left Karabiner unadmitted until the
+---    next reload (field report 2026-12-08). A refusal is retried on a timer
+---    within the runtime owner's readiness budget, and the session is prepared
+---    only once the owner is held, so it stays single-use.
 --- ==============================================================================
 
 local M = {}
@@ -35,6 +42,12 @@ local LOG = "diagnostics.adapters.runtime_capture_port"
 
 --- The fields a pinned capture declaration must carry.
 M.PIN_FIELDS = { "requirement", "batch_limit", "frame_limit", "history_capacity" }
+
+--- Seconds between two acquisition attempts of the native owner.
+M.ACQUIRE_RETRY_SEC = 1
+--- Attempts before a refused acquisition is reported as a loss. Their total stays
+--- well inside the runtime owner's 30 s readiness budget.
+M.ACQUIRE_ATTEMPTS = 15
 
 local STARTING = { prepared = true, starting = true, waiting = true, suspended = true, suspending = true }
 
@@ -58,15 +71,17 @@ end
 
 --- Creates the capture port.
 --- @param dependencies table|nil Optional test seams: source (installed-source port with
----   available, launcher, spawn, shutdown, closed), history (prepare_managed_metrics).
+---   available, launcher, acquire, spawn, shutdown, closed), history (prepare_managed_metrics),
+---   timer (after, cancel).
 --- @return table port { start, stop, status, on_lost, closed }.
 function M.new(dependencies)
 	dependencies = dependencies or {}
 	local Source = require("adapters.installed_physical_source")
 	local source = dependencies.source or Source.new()
 	local history = dependencies.history or require("modules.keystats.physical_history_session")
+	local timer = dependencies.timer or require("core.events.timer_scheduler")
 	local manager, lost_observer, lost_reported, finalized = nil, nil, false, false
-	local stop_target
+	local stop_target, acquiring
 
 	--- Tells the owner, once, that the session is gone.
 	--- @param reason any Reason text.
@@ -95,38 +110,11 @@ function M.new(dependencies)
 		if stop_target then stop_target(true) end
 	end
 
-	local port = {}
-
-	--- Registers the one loss observer.
-	--- @param observer function fn(reason).
-	function port.on_lost(observer)
-		assert(type(observer) == "function", "Invalid capture loss observer")
-		lost_observer = observer
-	end
-
-	--- Prepares and starts the managed session from the pinned declaration.
-	--- @param pin table { requirement, batch_limit, frame_limit, history_capacity }.
-	--- @return boolean accepted
-	function port.start(pin)
-		local valid, why = validate_pin(pin)
-		if not valid then
-			Logger.error(LOG, "Physical capture not started: %s.", why)
-			return false
-		end
-		if manager ~= nil then
-			Logger.error(LOG, "Physical capture not started: a managed session is single-use in one Lua VM; reload to restart.")
-			return false
-		end
-		local available, unavailable = source.available()
-		if not available then
-			Logger.error(LOG, "Physical capture not started: the installed source is unavailable (%s).", tostring(unavailable))
-			return false
-		end
-		local launcher, launcher_reason = source.launcher()
-		if not launcher then
-			Logger.error(LOG, "Physical capture not started: no launcher (%s).", tostring(launcher_reason))
-			return false
-		end
+	--- Prepares and starts the managed session once the native owner is held.
+	--- @param pin table Validated pinned declaration.
+	--- @param launcher string Bundle-bound launcher.
+	--- @return boolean started
+	local function open_session(pin, launcher)
 		local prepared, reason = history.prepare_managed_metrics(pin.history_capacity, report_loss, source.spawn)
 		if prepared == nil then
 			Logger.error(LOG, "Physical capture not started: the managed session was refused (%s).", tostring(reason))
@@ -149,11 +137,109 @@ function M.new(dependencies)
 		return true
 	end
 
+	local retry_acquisition
+
+	--- Arms the next acquisition attempt.
+	--- @return boolean armed
+	local function schedule_acquisition()
+		local handle, committed = timer.after(M.ACQUIRE_RETRY_SEC, retry_acquisition)
+		if committed ~= true then
+			Logger.error(LOG, "The native capture owner's next acquisition could not be scheduled.")
+			return false
+		end
+		acquiring.handle = handle
+		return true
+	end
+
+	--- One retried acquisition; opens the session once the owner is held.
+	retry_acquisition = function()
+		local pending = acquiring
+		if pending == nil then return end
+		pending.handle = nil
+		local held, why = source.acquire()
+		if held == true then
+			acquiring = nil
+			Logger.info(LOG, "The native capture owner was acquired after %d attempts.", pending.attempts + 1)
+			if not open_session(pending.pin, pending.launcher) then report_loss("the physical capture did not start") end
+			return
+		end
+		pending.attempts = pending.attempts + 1
+		if why ~= Source.ACQUIRE_REFUSED or pending.attempts >= M.ACQUIRE_ATTEMPTS then
+			acquiring = nil
+			report_loss(tostring(why) .. " after " .. tostring(pending.attempts) .. " attempts; quitting and"
+				.. " reopening ErgoptiPlus releases an owner an earlier capture of this process still holds")
+			return
+		end
+		if not schedule_acquisition() then
+			acquiring = nil
+			report_loss("the native capture owner's acquisition could not be retried")
+		end
+	end
+
+	local port = {}
+
+	--- Registers the one loss observer.
+	--- @param observer function fn(reason).
+	function port.on_lost(observer)
+		assert(type(observer) == "function", "Invalid capture loss observer")
+		lost_observer = observer
+	end
+
+	--- Prepares and starts the managed session from the pinned declaration.
+	--- @param pin table { requirement, batch_limit, frame_limit, history_capacity }.
+	--- @return boolean accepted
+	function port.start(pin)
+		local valid, why = validate_pin(pin)
+		if not valid then
+			Logger.error(LOG, "Physical capture not started: %s.", why)
+			return false
+		end
+		if manager ~= nil then
+			Logger.error(LOG, "Physical capture not started: a managed session is single-use in one Lua VM; reload to restart.")
+			return false
+		end
+		if acquiring ~= nil then
+			Logger.error(LOG, "Physical capture not started: the native owner's acquisition is already pending.")
+			return false
+		end
+		local available, unavailable = source.available()
+		if not available then
+			Logger.error(LOG, "Physical capture not started: the installed source is unavailable (%s).", tostring(unavailable))
+			return false
+		end
+		local launcher, launcher_reason = source.launcher()
+		if not launcher then
+			Logger.error(LOG, "Physical capture not started: no launcher (%s).", tostring(launcher_reason))
+			return false
+		end
+		-- Nothing was prepared yet: a new attempt may report its own loss.
+		lost_reported = false
+		local held, why = source.acquire()
+		if held == true then return open_session(pin, launcher) end
+		if why ~= Source.ACQUIRE_REFUSED then
+			Logger.error(LOG, "Physical capture not started: %s.", tostring(why))
+			return false
+		end
+		Logger.warn(LOG, "The native capture owner is still held, likely by the capture of the previous reload;"
+			.. " retrying every %s s.", tostring(M.ACQUIRE_RETRY_SEC))
+		acquiring = { pin = pin, launcher = launcher, attempts = 1 }
+		if not schedule_acquisition() then
+			acquiring = nil
+			return false
+		end
+		return true
+	end
+
 	--- Stops the session. `on_settled(true)` is delivered once it is retired.
 	--- @param on_settled function|nil fn(true).
 	--- @return boolean settled True only when the session is already retired.
 	function port.stop(on_settled)
 		assert(on_settled == nil or type(on_settled) == "function", "Invalid capture stop observer")
+		if acquiring ~= nil then
+			-- Nothing is held or prepared while the owner is still being acquired.
+			if acquiring.handle then timer.cancel(acquiring.handle) end
+			acquiring = nil
+		end
 		if manager == nil then return true end
 		-- The session keeps one observer identity for its whole stop, while the
 		-- owner retries with a new closure each time; the target follows the latest.
@@ -169,6 +255,7 @@ function M.new(dependencies)
 	--- The normalized state of the session.
 	--- @return table status { state = starting|admitted|stopped }.
 	function port.status()
+		if acquiring ~= nil then return { state = "starting" } end
 		if manager == nil then return { state = "stopped" } end
 		local state = manager.status().state
 		if state == "admitted" then return { state = "admitted" } end
