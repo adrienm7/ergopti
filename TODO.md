@@ -427,12 +427,6 @@ Left open, by OS:
 - [ ] **[macOS] Field check:** « letters » rewrites the key code a keyCode game (SDL) binds, down, repeat and up
       alike, over the emulation and over the installed Ergopti layout; « physical » leaves it; GameController games
       keep the physical place (the greyed note).
-- [ ] **[Windows] Game chat: track modifiers from key events** (maintainer, 2026-12-07): reset on focus change,
-      Win+L lock and pause, instead of reading the physical state (`KS_IsDown` in
-      `modules/keymap/keylayout/game_chat_mode.ahk`, kept for the release).
-- [ ] **[Windows] Dedicated chat-mode indicator** (maintainer, 2026-12-07): through the shared notice
-      infrastructure, centred at the top, not competing with the hotstring preview or the AI tooltip (the release
-      draws it with the shared typing tooltip).
 
 ## Layout repeat and magic keys (maintainer choice, 2026-11-25)
 
