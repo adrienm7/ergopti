@@ -81,7 +81,7 @@ const NOTICE_SELECTOR = [
  * order, each with its address (origin and trailing slash removed) and its
  * accessible name, and the region's language.
  * @param {Object<string, string>} regions - Region name to selector.
- * @returns {Object<string, {lang: string, links: Array<{href: string, name: string}>}|null>}
+ * @returns {Object<string, {lang: string, links: Array<{href: string, name: string, lang: string}>}|null>}
  */
 function collectNavigation(regions) {
 	const text = (node) => {
@@ -118,7 +118,11 @@ function collectNavigation(regions) {
 				const local = url.origin === location.origin;
 				let href = local ? url.pathname + url.search + url.hash : url.href;
 				if (href.length > 1) href = href.replace(/\/(?=$|[?#])/, '');
-				return { href, name: nameOf(link) };
+				// A link inside a part written in another language (the settings
+				// dialog follows the Ergopti+ pages' language in the French header)
+				// carries that language: its name is compared in it.
+				const own = link.closest('[lang]');
+				return { href, name: nameOf(link), lang: own ? own.getAttribute('lang') : '' };
 			})
 		};
 	}
@@ -129,9 +133,12 @@ function collectNavigation(regions) {
  * The navigation problems of a set of pages: per language and region, each
  * page is compared with the first page of that language. A link both pages
  * hold must sit in the same relative order (3.2.3) and carry the same name
- * (3.2.4); a page may leave a region out. Links only one page holds (the
- * other language's address of the page itself) are free.
- * @param {Array<{route: string, regions: Object<string, ?{lang: string, links: Array<{href: string, name: string}>}>}>} pages
+ * (3.2.4) when both read it in the same language; a page may leave a region
+ * out. Links only one page holds (the other language's address of the page
+ * itself) are free, and so is the name of a link written in another language
+ * here than there (the settings dialog follows the visitor's Ergopti+ pages
+ * language), whose translation is not a different identification.
+ * @param {Array<{route: string, regions: Object<string, ?{lang: string, links: Array<{href: string, name: string, lang?: string}>}>}>} pages
  * @returns {Array<{route: string, region: string, problem: string}>}
  */
 function navigationProblems(pages) {
@@ -152,7 +159,7 @@ function navigationProblems(pages) {
 			if (reference.route === page.route) continue;
 			const first = (links) => {
 				const seen = new Map();
-				for (const link of links) if (!seen.has(link.href)) seen.set(link.href, link.name);
+				for (const link of links) if (!seen.has(link.href)) seen.set(link.href, link);
 				return seen;
 			};
 			const theirs = first(reference.links);
@@ -173,16 +180,19 @@ function navigationProblems(pages) {
 						expected.join(', ')
 				});
 			for (const href of expected)
-				if (theirs.get(href) !== mine.get(href))
+				if (
+					(theirs.get(href).lang ?? found.lang) === (mine.get(href).lang ?? found.lang) &&
+					theirs.get(href).name !== mine.get(href).name
+				)
 					problems.push({
 						route: page.route,
 						region,
 						problem:
 							href +
 							' is named « ' +
-							mine.get(href) +
+							mine.get(href).name +
 							' » here and « ' +
-							theirs.get(href) +
+							theirs.get(href).name +
 							' » on ' +
 							reference.route
 					});

@@ -77,6 +77,37 @@ function checkNavigation() {
 	]);
 	assert.equal(renamed.length, 1, 'A renamed link is refused (3.2.4)');
 	assert.match(renamed[0].problem, /named « La disposition »/);
+	// The settings dialog follows the visitor's Ergopti+ pages language inside
+	// the French header: its link translated there is the same identification.
+	const statement = (name, lang) => ({
+		route: '/',
+		regions: {
+			header: {
+				lang: 'fr',
+				links: [...home, ['/accessibilite', name]].map(([href, label]) => ({
+					href,
+					name: label,
+					lang: href === '/accessibilite' ? lang : 'fr'
+				}))
+			}
+		}
+	});
+	assert.deepEqual(
+		cognitive.navigationProblems([
+			statement('Déclaration d’accessibilité', 'fr'),
+			{ ...statement('Accessibility statement', 'en'), route: '/ergopti-plus' }
+		]),
+		[],
+		'A link written in another language on one page is not renamed'
+	);
+	assert.equal(
+		cognitive.navigationProblems([
+			statement('Déclaration d’accessibilité', 'fr'),
+			{ ...statement('Déclaration', 'fr'), route: '/ergopti-plus' }
+		]).length,
+		1,
+		'A link renamed in the same language is still refused'
+	);
 	assert.deepEqual(
 		cognitive.navigationProblems([
 			page('/', home),
