@@ -119,8 +119,10 @@ check("production layout digest collaborator forwards its owner and completes it
 		error("production collaborator not found: " .. name)
 	end
 	local Registry = require("modules.keymap.layout_registry")
-	local resolve = upvalue(Registry.refresh, "resolve_deps")
-	local deps = upvalue(resolve, "default_deps")
+	-- The shared registry entries resolve the driver's collaborators through the
+	-- context this module installs them with (layouts/engine/registry/entries.lua).
+	local resolve = upvalue(Registry.snapshot, "resolve_deps")
+	local deps = upvalue(resolve, "ctx").default_deps
 	local factory = upvalue(deps, "file_sha256")
 	local hash = factory(directory .. "/", 2000)
 	paths[#paths + 1] = directory .. "/.digest.tmp"
