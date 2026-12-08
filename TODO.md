@@ -29,8 +29,8 @@ skipped. Worktrees in flight: `fix/macos-physical-capture` (agent running), `a11
       running ». Find the regression since v1.1.1 (suspect the Lua dedupe wave 582595e41c..09233b51c1), add a retry so
       a refusal never leaves Karabiner un-admitted. Branch `fix/macos-physical-capture`.
 - [ ] **[macOS] Enabling « Dictionnaire › autocorrection » fails** (2026-12-08 11:24): `[preferences] Cannot
-  atomically replace '<config>/hammerspoon/config.toml' — settings NOT saved: the batch cannot address the
-  destination without ambiguous TOML keys`, then `[menu] Preference save did not commit` and
+atomically replace '<config>/hammerspoon/config.toml' — settings NOT saved: the batch cannot address the
+destination without ambiguous TOML keys`, then `[menu] Preference save did not commit` and
       `[dictionary.menu_rows] hotstrings.dictionary.autocorrect was not saved`. The dictionary keys
       (`hotstrings.dictionary.*`) collide with an existing TOML table/key shape; fix the key layout or the batch
       writer, test enabling each dictionary switch on all three OS.
@@ -396,6 +396,9 @@ baseline as violations go.
       2026-12-08).** Wrap the « — » cells, the « Hold » and « Application » headers and the split labels of the
       typing and apps metrics windows at 320 px and 400 % zoom, then lower the 29 zoom rows raised to the Linux
       runner's counts in ead7e196f0 back down (`tools/test/browser/app-windows-zoom-baseline.json`).
+- [ ] **[CODE] Scan the site in both French and English (2026-12-08).** 8e63c1d907 pinned the site gate's browser to
+      French (`SCAN_LOCALE` in `tools/test/browser/site-accessibility.playwright.cjs`), so the English Ergopti+ pages
+      are no longer scanned: scan the site in the fr and en locales with a baseline per locale.
 - [ ] **Cognitive.** Consistent navigation, visible labels and timed notices are gates since the nineteenth pass
       (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates; 18 site controls and the app windows'
       `visible-label` rows ratcheted, to bring down); every metric and setting has its help text. Error messages: the
