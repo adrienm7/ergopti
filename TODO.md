@@ -21,25 +21,33 @@ cancelled for lack of macOS arm64 runners), then dispatch `deploy-site.yml` with
 skipped. Worktrees in flight: `fix/macos-physical-capture` (agent running), `a11y/automated-audit` and
 `a11y/tool-limits-plain-language` (local commits held by a short freeze: rebase on dev and push after the release).
 
-- [ ] **[macOS, release-blocking] v1.1.2 capture → Karabiner chain** (maintainer field log 2026-12-08 10:00):
+- [x] **[macOS, release-blocking] v1.1.2 capture → Karabiner chain** (maintainer field log 2026-12-08 10:00):
       `keystats.physical_capture` « Physical clock task settled before start » (`physical_capture.lua:310`,
       clock_start_refused) → `adapters.installed_physical_source` « native owner refused to be acquired » (error
       window) → `remap.runtime_owner` capture_lost → Karabiner lease not admitted, « Regenerate skipped ». Also « Wake
       refresh could not renew the exact Karabiner lease liveness » and `keystats` « M.start() called while already
       running ». Find the regression since v1.1.1 (suspect the Lua dedupe wave 582595e41c..09233b51c1), add a retry so
       a refusal never leaves Karabiner un-admitted. Branch `fix/macos-physical-capture`.
-- [ ] **[macOS] Enabling « Dictionnaire › autocorrection » fails** (2026-12-08 11:24): `[preferences] Cannot
+      Done (b387d80db6): no Lua regression since v1.1.1; the native owner outlives a reload and refuses until the
+      previous VM's capture child retires, and the port latched that refusal. The capture port now acquires first and
+      retries 15 × 1 s. Field check: reload twice on the Mac and confirm Karabiner is admitted. The keystats
+      « M.start() called while already running » line was not investigated.
+- [x] **[macOS] Enabling « Dictionnaire › autocorrection » fails** (2026-12-08 11:24): `[preferences] Cannot
 atomically replace '<config>/hammerspoon/config.toml' — settings NOT saved: the batch cannot address the
 destination without ambiguous TOML keys`, then `[menu] Preference save did not commit` and
       `[dictionary.menu_rows] hotstrings.dictionary.autocorrect was not saved`. The dictionary keys
       (`hotstrings.dictionary.*`) collide with an existing TOML table/key shape; fix the key layout or the batch
       writer, test enabling each dictionary switch on all three OS.
-- [ ] **Retired hotstring section keys are ignored, not migrated** (config_outdated warnings): autocorrection.
+      Done (1ce7538f19): the Lua batch writer appended a second definition of a table dotted keys already define;
+      the key now joins its dotted siblings (Windows already fell back that way). Field check: toggle both switches.
+- [x] **Retired hotstring section keys are ignored, not migrated** (config_outdated warnings): autocorrection.
       abbreviations/names/technical_terms, french_autocorrection.accents/typographic_apostrophe/errors/names/minus,
       french_magickey.text_expansion/\_auto. Extend the shared config migration to map each to its new sections (see the
-      restructure's assignment file) on all OS.
-- [ ] **[macOS] Slow ignored-window probe** 280–500 ms (`focused_window`), `/Library/Keyboard Layouts` pathwatcher
-      failure, `focus_unreadable` warning: perf fix or log once.
+      restructure's assignment file) on all OS. Done (ee09b506ce): config v27 fans each out to its successors.
+- [x] **[macOS] Slow ignored-window probe** 280–500 ms (`focused_window`), `/Library/Keyboard Layouts` pathwatcher
+      failure, `focus_unreadable` warning: perf fix or log once. Done: the probe is off the tap and its TTL is a
+      safety fence (rejected_proposals.md); the pathwatcher refusal was a userdata check bug (7834cab6a6); the
+      window-mode notice is INFO once (e6c81e61c5).
 - [ ] **Metrics windows zoom**: wrap the « — » cells, « Hold »/« Application » headers and split labels at 320 px / 400 %,
       then lower the 29 zoom rows raised in ead7e196f0 (accepted only for v1.1.3).
 - [ ] **Windows game chat follow-ups**: track modifiers from key events (reset on focus change, Win+L, pause) instead
