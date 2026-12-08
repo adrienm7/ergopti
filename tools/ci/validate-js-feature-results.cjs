@@ -105,7 +105,16 @@ function selectUnitJobs(plan, jobs, identity) {
 		const named =
 			typeof job.name === 'string' &&
 			Object.values(STAGE_JOBS).some((stage) => job.name.startsWith(stage.prefix));
-		if (named || carriesWriter) fail(expected.has(job.name), 'foreign Unit name or writer');
+		// A stage skipped before its matrix expanded (its Unit predecessor failed)
+		// is listed under its bare name with no steps; a later attempt keeps that
+		// row (run 48110011159). It ran nothing, and a lot that never ran is
+		// refused below as missing.
+		const unexpanded =
+			job.conclusion === 'skipped' &&
+			!carriesWriter &&
+			Object.values(STAGE_JOBS).some((stage) => job.name === stage.prefix);
+		if ((named || carriesWriter) && !unexpanded)
+			fail(expected.has(job.name), 'foreign Unit name or writer');
 	}
 	const selected = {};
 	for (const [name, row] of expected) {

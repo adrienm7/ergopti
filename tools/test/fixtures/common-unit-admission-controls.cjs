@@ -191,6 +191,31 @@ async function run() {
 	];
 	assert.equal(selectUnitJobs(plan, rerun, identity).menus.run_attempt, '2');
 	controls++;
+	// Run 48110011159: attempt 1's Integration stage, skipped before its matrix
+	// expanded, stayed listed under its bare name with no steps beside the lots
+	// attempt 2 ran. It is not a foreign lot; a bare row that ran is.
+	const unexpanded = {
+		id: 97,
+		run_id: 123,
+		run_attempt: 1,
+		head_sha: context.source,
+		name: 'Common / Integration tests',
+		status: 'completed',
+		conclusion: 'skipped',
+		steps: []
+	};
+	assert.equal(Object.keys(selectUnitJobs(plan, [...jobs, unexpanded], identity)).length, 5);
+	for (const ran of [
+		{ ...unexpanded, conclusion: 'success' },
+		{ ...unexpanded, steps: [{ name: 'Run shared integration suite', status: 'completed' }] },
+		{ ...unexpanded, name: 'Common / Unit tests (foreign)' }
+	])
+		assert.throws(() => selectUnitJobs(plan, [...jobs, ran], identity), /foreign Unit name/);
+	assert.throws(
+		() => selectUnitJobs(plan, [...jobs.slice(0, -1), unexpanded], identity),
+		/missing Unit lot/
+	);
+	controls++;
 	// Retain the refused API status with the exact role and highest attempt.
 	for (const [status, conclusion] of [
 		['queued', null],
