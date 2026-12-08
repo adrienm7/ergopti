@@ -137,14 +137,23 @@ report(
 	),
 	'_HC_InitJson must send capabilities.diagnostic_collection = true'
 );
+// The Lua hosts send the init message the shared snapshot module composes.
+report(
+	'_shared/diagnostics/engine/healthcheck/snapshot.lua: the Lua init message states it runs no guided collection',
+	/capabilities = \{ diagnostic_collection = false \}/.test(
+		read('_shared/diagnostics/engine/healthcheck/snapshot.lua')
+	),
+	'the shared init message must send capabilities.diagnostic_collection = false'
+);
 for (const host of [
 	'linux/diagnostics/ui/healthcheck/bridge.lua',
 	'macos/diagnostics/ui/healthcheck/core.lua'
 ])
 	report(
-		`${host}: the host states it runs no guided collection`,
-		/capabilities = \{ diagnostic_collection = false \}/.test(read(host)),
-		'the init message must send capabilities.diagnostic_collection = false'
+		`${host}: the host sends the shared init message`,
+		/local Snapshot = require\("diagnostics\.engine\.healthcheck\.snapshot"\)/.test(read(host)) &&
+			/return Snapshot\.init_message\(session,/.test(read(host)),
+		'the host must send Snapshot.init_message, which declares no guided collection'
 	);
 report(
 	'Shared: the page follows a dark system appearance',
