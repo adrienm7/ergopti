@@ -322,7 +322,7 @@ do
 	local file = assert(io.open(require("core.fs.engine.paths").shared("tests/corpus/toml/batch_write_vectors.json"), "rb"))
 	local corpus = assert(Json.decode_lossless(file:read("*a")))
 	file:close()
-	require("tests.lua.settings.toml_batch_write_vectors_contract")(helpers, corpus, 144)
+	require("tests.lua.settings.toml_batch_write_vectors_contract")(helpers, corpus, 146)
 end
 require("tests.lua.settings.toml_leaf_rows_contract")(helpers)
 do
