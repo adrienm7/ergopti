@@ -7,6 +7,13 @@
 // role and name, the progress bar's name), and the keyboard walk with Full
 // Keyboard Access on (Tab reaches every button once, in order, and comes
 // back to the first; Shift+Tab retraces it; no button keeps the focus).
+//
+// Two AppKit facts shape the harness. A control that draws through a cell
+// (NSButton, NSTextField) can hand its accessibility element to that cell,
+// so the tests read whichever of the two AppKit exposes, as VoiceOver does.
+// And AppKit caches Full Keyboard Access per process: the setting is written
+// where System Settings writes it (the global domain) and announced with the
+// notification System Settings posts, then the test waits for AppKit to see it.
 
 import AppKit
 import XCTest
@@ -16,27 +23,56 @@ import XCTest
 final class UpdatePromptAccessibilityTests: XCTestCase {
 	/// The system setting Full Keyboard Access writes (« Keyboard navigation »
 	/// in System Settings): bit 1 lets Tab reach every control.
-	private static let keyboardUIModeKey = "AppleKeyboardUIMode"
+	private static let keyboardUIModeKey = "AppleKeyboardUIMode" as CFString
 	private static let fullKeyboardAccess = 2
+	/// The distributed notification System Settings posts after changing the
+	/// setting; AppKit refreshes its cached Full Keyboard Access on it.
+	private static let keyboardUIModeDidChange = Notification.Name("com.apple.KeyboardUIModeDidChange")
+	/// How long AppKit gets to see the changed setting.
+	private static let keyboardUIModeSettleTimeout: TimeInterval = 5
 	/// The virtual key code of Tab (kVK_Tab, Carbon HIToolbox Events.h).
 	private static let tabKeyCode: UInt16 = 0x30
 
-	private var savedKeyboardUIMode: Any?
+	private var savedKeyboardUIMode: CFPropertyList?
 
 	override func setUp() async throws {
 		try await super.setUp()
 		_ = NSApplication.shared
-		savedKeyboardUIMode = UserDefaults.standard.object(forKey: Self.keyboardUIModeKey)
-		UserDefaults.standard.set(Self.fullKeyboardAccess, forKey: Self.keyboardUIModeKey)
+		savedKeyboardUIMode = CFPreferencesCopyValue(Self.keyboardUIModeKey, kCFPreferencesAnyApplication,
+			kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
 	}
 
 	override func tearDown() async throws {
-		if let savedKeyboardUIMode {
-			UserDefaults.standard.set(savedKeyboardUIMode, forKey: Self.keyboardUIModeKey)
-		} else {
-			UserDefaults.standard.removeObject(forKey: Self.keyboardUIModeKey)
-		}
+		Self.writeKeyboardUIMode(savedKeyboardUIMode)
 		try await super.tearDown()
+	}
+
+	/// Writes the setting in the global domain, where System Settings keeps
+	/// it, and announces the change as System Settings does (nil removes it).
+	private static func writeKeyboardUIMode(_ value: CFPropertyList?) {
+		CFPreferencesSetValue(keyboardUIModeKey, value, kCFPreferencesAnyApplication,
+			kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+		CFPreferencesSynchronize(kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+		DistributedNotificationCenter.default().postNotificationName(keyboardUIModeDidChange, object: nil,
+			userInfo: nil, deliverImmediately: true)
+	}
+
+	/// Turns Full Keyboard Access on and spins the run loop until AppKit,
+	/// which caches the setting, reports it on.
+	private func enableFullKeyboardAccess() {
+		Self.writeKeyboardUIMode(NSNumber(value: Self.fullKeyboardAccess))
+		let deadline = Date(timeIntervalSinceNow: Self.keyboardUIModeSettleTimeout)
+		while !NSApplication.shared.isFullKeyboardAccessEnabled && Date() < deadline {
+			_ = RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05))
+		}
+	}
+
+	/// The element VoiceOver reads for a control: the control itself, or the
+	/// cell it draws through when AppKit exposes the cell instead.
+	private func accessibleElement(of control: NSControl) -> NSAccessibilityProtocol? {
+		if control.isAccessibilityElement() { return control }
+		if let cell = control.cell, cell.isAccessibilityElement() { return cell }
+		return nil
 	}
 
 	/// The new native panel the presenter opened.
@@ -85,14 +121,15 @@ final class UpdatePromptAccessibilityTests: XCTestCase {
 			"the window is named by its caption, not « untitled »")
 		let content = try XCTUnwrap(panel.contentView)
 		let texts = views(in: content).compactMap { $0 as? NSTextField }
-		XCTAssertTrue(texts.contains { $0.accessibilityRole() == .staticText && $0.stringValue == "Ergopti+ 9.9.9 est prête." },
-			"the message is static text VoiceOver reads in the window")
+		XCTAssertTrue(texts.contains {
+			accessibleElement(of: $0)?.accessibilityRole() == .staticText && $0.stringValue == "Ergopti+ 9.9.9 est prête."
+		}, "the message is static text VoiceOver reads in the window")
 		let found = try buttons(of: panel)
 		XCTAssertEqual(found.map(\.title), titles, "one button per answer, in order")
 		for button in found {
-			XCTAssertTrue(button.isAccessibilityElement(), "\(button.title) is exposed to VoiceOver")
-			XCTAssertEqual(button.accessibilityRole(), .button, "\(button.title) is read as a button")
-			let name = button.accessibilityTitle() ?? button.accessibilityLabel() ?? ""
+			let element = try XCTUnwrap(accessibleElement(of: button), "\(button.title) is exposed to VoiceOver")
+			XCTAssertEqual(element.accessibilityRole(), .button, "\(button.title) is read as a button")
+			let name = element.accessibilityTitle() ?? element.accessibilityLabel() ?? ""
 			XCTAssertEqual(name, button.title, "VoiceOver says the visible label (WCAG 2.5.3)")
 			XCTAssertTrue(button.isEnabled, "\(button.title) can be pressed")
 		}
@@ -113,6 +150,7 @@ final class UpdatePromptAccessibilityTests: XCTestCase {
 	}
 
 	func testFullKeyboardAccessTabReachesEveryButtonOnceAndShiftTabRetracesIt() throws {
+		enableFullKeyboardAccess()
 		XCTAssertTrue(NSApplication.shared.isFullKeyboardAccessEnabled,
 			"the walk runs with Full Keyboard Access on, as its users have it")
 		let titles = ["Installer", "Plus tard", "Ignorer cette version"]
