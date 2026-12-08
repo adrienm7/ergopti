@@ -25,9 +25,9 @@ keyboard_hook_reinstall_interval_ms`, only when the physical idle time reached
 `keyboard_hook_reinstall_idle_ms` (a held key repeats and resets that clock),
 the driver holds no key synthetically (its tap-hold and game-key ledgers are
 empty) and no dead key, expansion or suppressing input hook is in flight. The
-guard must not poll the key state: one more `GetAsyncKeyState` or `GetKeyState`
-call breaks the compiled script's antivirus ceiling
-(`tools/ci/windows-exe-av-surface.json`, `key_state_polling`). The reinstall
+guard must not poll the key state: every `GetAsyncKeyState` or `GetKeyState`
+read is an antivirus keylogger signal, admitted only by name and reason in
+`tools/ci/windows-exe-key-state-sites.json`, and the guard has no reason to. The reinstall
 rebuilds the hook's own key state, so never run it under a held key; a removed
 hook sees no input, so its idle clock grows and the guard repairs it unaided.
 It is unproven on a real Windows desktop (no AutoHotkey in the cloud

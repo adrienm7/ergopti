@@ -1,5 +1,5 @@
 {
-	"$comment": "Antivirus-facing surface of ErgoptiPlus.exe, checked by tools/ci/windows-exe-av-surface.cjs on every Windows build. forbidden patterns must not occur; a ceiling may not be exceeded and is lowered when a count drops, so it is the string surface of the last measured build (node tools/ci/windows-exe-av-surface.cjs --breakdown --sources static/ergopti_plus/windows <exe> prints the per-file origin of every count). Patterns are case-insensitive JavaScript regular expressions. PowerShell stages are bundled scripts run with -File, never encoded commands or code compiled from transported text. See docs/tooling/windows-exe-flagged-by-proxy.md.",
+	"$comment": "Antivirus-facing surface of ErgoptiPlus.exe, checked by tools/ci/windows-exe-av-surface.cjs on every Windows build. forbidden patterns must not occur; a ceiling may not be exceeded and is lowered when a count drops, so it is the string surface of the last measured build (node tools/ci/windows-exe-av-surface.cjs --breakdown --sources static/ergopti_plus/windows <exe> prints the per-file origin of every count). A reported pattern is printed, never gated here: key_state_polling is gated site by site in tools/test/test-windows-exe-av-surface.cjs against the named ledger windows-exe-key-state-sites.json. Patterns are case-insensitive JavaScript regular expressions. PowerShell stages are bundled scripts run with -File, never encoded commands or code compiled from transported text. See docs/tooling/windows-exe-flagged-by-proxy.md.",
 	"schema": 1,
 	"script": {
 		"forbidden": {
@@ -24,10 +24,6 @@
 			"elevated_run": { "pattern": "\\*RunAs", "max": 3 },
 			"powershell_mentions": { "pattern": "powershell", "max": 44 },
 			"keyboard_hook_api": { "pattern": "SetWindowsHookEx", "max": 2 },
-			"key_state_polling": {
-				"pattern": "GetAsyncKeyState|GetKeyState|GetKeyboardState",
-				"max": 58
-			},
 			"clipboard_listener": {
 				"pattern": "AddClipboardFormatListener|SetClipboardViewer|OnClipboardChange",
 				"max": 3
@@ -43,6 +39,9 @@
 				"max": 11
 			},
 			"screen_capture_api": { "pattern": "BitBlt|CopyFromScreen|PrintWindow", "max": 1 }
+		},
+		"reported": {
+			"key_state_polling": "GetAsyncKeyState|GetKeyState|GetKeyboardState"
 		}
 	},
 	"bundle": {

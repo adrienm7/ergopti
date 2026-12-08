@@ -226,6 +226,61 @@ function readSourceFiles(directory) {
 }
 
 /**
+ * Strips what Ahk2Exe leaves out of the compiled script: comments and
+ * #Include lines. A block comment may close at the end of its opening line
+ * (a one-line doc block), and a line comment needs whitespace before its semicolon.
+ * @param {string} text AutoHotkey source.
+ * @returns {string} The code, line structure kept.
+ */
+function stripAhkComments(text) {
+	return text
+		.replace(/^\s*\/\*[\s\S]*?(?:^\s*\*\/|\*\/[ \t]*$)/gm, '')
+		.split('\n')
+		.map((line) => (/^\s*#Include\b/i.test(line) ? '' : line.replace(/(^|\s);.*$/, '')))
+		.join('\n');
+}
+
+const AHK_KEYWORDS = /^(if|while|for|loop|switch|catch|return|until|else|try|throw|not|and|or)$/i;
+const AHK_DEFINITION = /^\s*(?:static\s+)?([A-Za-z_]\w*)\s*\((.*?)\)\s*(\{|=>|$)/;
+const AHK_HOTKEY = /^\s*([^\s;"'(]+?)::/;
+const AHK_GLOBAL = /^global\s+([A-Za-z_]\w*)/i;
+
+/**
+ * Names every occurrence of a pattern in AutoHotkey sources by its file and
+ * its owner: the enclosing function, hotkey, #HotIf criterion or top-level
+ * global, read lexically from the nearest preceding definition. Comments are
+ * stripped first, as Ahk2Exe does, so a site is code the compiled script holds.
+ * @param {Array<{name: string, text: string}>} files The scanned sources.
+ * @param {string} pattern A policy pattern (case-insensitive).
+ * @returns {string[]} One "file owner" identity per occurrence, in source order.
+ */
+function ahkPatternSites(files, pattern) {
+	const sites = [];
+	for (const file of files) {
+		const lines = stripAhkComments(file.text).split('\n');
+		let owner = '(top level)';
+		lines.forEach((line, index) => {
+			let site = null;
+			let match;
+			if (/^\s*#HotIf\b/i.test(line)) site = '#HotIf';
+			else if ((match = line.match(AHK_GLOBAL))) {
+				owner = '(top level)';
+				site = `global ${match[1]}`;
+			} else if ((match = line.match(AHK_HOTKEY))) owner = `hotkey ${match[1]}`;
+			else if (
+				(match = line.match(AHK_DEFINITION)) &&
+				!AHK_KEYWORDS.test(match[1]) &&
+				(match[3] !== '' || /^\s*\{/.test(lines[index + 1] ?? ''))
+			)
+				owner = match[1];
+			for (let hit = count(line, pattern); hit > 0; hit -= 1)
+				sites.push(`${file.name} ${site ?? owner}`);
+		});
+	}
+	return sites;
+}
+
+/**
  * Checks one scanned text against a policy section.
  * @param {string} label "script" or "bundle".
  * @param {string} text The scanned text.
@@ -320,6 +375,8 @@ module.exports = {
 	countSection,
 	breakdownFiles,
 	readSourceFiles,
+	stripAhkComments,
+	ahkPatternSites,
 	validatePolicy,
 	scanExecutable,
 	POLICY_PATH,

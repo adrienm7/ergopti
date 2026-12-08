@@ -21,11 +21,14 @@ const {
 	countSection,
 	breakdownFiles,
 	readSourceFiles,
+	stripAhkComments,
+	ahkPatternSites,
 	validatePolicy,
 	scanExecutable,
 	POLICY_PATH,
 	TEXT_MEMBER
 } = require('../ci/windows-exe-av-surface.cjs');
+const { compareKnownDebt, withOrdinals } = require('./lib/known-debt.cjs');
 
 const root = path.resolve(__dirname, '../..');
 
@@ -452,13 +455,7 @@ assert.deepEqual(
 // e14155d93f6 build failed when the owner-drawn tray menu added a BitBlt, and
 // the 2026-11-25 dev build when two hidden PowerShell workers and the workflow
 // shortcut parser raised the policy, window-style and SendInput counts. A
-// block comment may close at the end of its opening line (`/** ... */`).
-const stripAhkComments = (text) =>
-	text
-		.replace(/^\s*\/\*[\s\S]*?(?:^\s*\*\/|\*\/[ \t]*$)/gm, '')
-		.split('\n')
-		.map((line) => (/^\s*#Include\b/i.test(line) ? '' : line.replace(/(^|\s);.*$/, '')))
-		.join('\n');
+// block comment may close at the end of its opening line.
 assert.equal(
 	stripAhkComments('/** doc */\nA := "-File"\n/*\nB := 1\n*/\n#Include x.ahk\nC := 2 ; note\n'),
 	'\nA := "-File"\n\n\nC := 2\n',
@@ -475,6 +472,78 @@ assert.deepEqual(
 	}).errors,
 	[],
 	'the shipped Windows sources stay under every script ceiling'
+);
+
+// 13b. Key-state reads are antivirus keylogger heuristics, so each one the
+// compiled script holds is named, by file and owner, in a ledger that gives
+// the file's reason. A bare ceiling of 58 failed every fix that added a
+// legitimate read and passed one that swapped a removed read for a new one.
+const keyStatePattern = policy.script.reported.key_state_polling;
+assert.ok(keyStatePattern, 'key_state_polling is a reported script pattern');
+assert.equal(
+	policy.script.ceilings.key_state_polling,
+	undefined,
+	'key_state_polling is gated by its site ledger, not by a count'
+);
+assert.deepEqual(
+	ahkPatternSites(
+		[
+			{
+				name: 'a.ahk',
+				text: [
+					'; GetKeyState in a comment is not code',
+					'global _Down := (Name) => GetKeyState(Name)',
+					'#HotIf GetKeyState("CapsLock", "T")',
+					'SC039:: {',
+					'\tif GetKeyState("Shift", "P")',
+					'}',
+					'Outer(Key)',
+					'{',
+					'\tif (Key) {',
+					'\t\treturn GetKeyState(Key) or GetAsyncKeyState(Key)',
+					'\t}',
+					'}',
+					'Inline() => GetKeyboardState(0)'
+				].join('\n')
+			}
+		],
+		keyStatePattern
+	),
+	[
+		'a.ahk global _Down',
+		'a.ahk #HotIf',
+		'a.ahk hotkey SC039',
+		'a.ahk Outer',
+		'a.ahk Outer',
+		'a.ahk Inline'
+	],
+	'every key-state read is named by its function, hotkey, criterion or global, comments skipped'
+);
+const keyStateLedger = JSON.parse(
+	fs.readFileSync(path.join(root, 'tools/ci/windows-exe-key-state-sites.json'), 'utf8')
+);
+assert.equal(keyStateLedger.schema, 1, 'the key-state ledger declares schema 1');
+const admittedKeyStateSites = {};
+for (const [file, { reason, sites }] of Object.entries(keyStateLedger.files)) {
+	assert.ok(
+		typeof reason === 'string' && reason.trim() !== '',
+		`${file} needs the reason it reads the key state`
+	);
+	assert.ok(Array.isArray(sites) && sites.length > 0, `${file} lists its key-state sites`);
+	for (const site of sites) admittedKeyStateSites[`${file} ${site}`] = reason;
+}
+const keyStateSites = withOrdinals(
+	ahkPatternSites(readSourceFiles(path.join(root, 'static/ergopti_plus/windows')), keyStatePattern)
+);
+assert.ok(
+	keyStateSites.some((site) => site.startsWith('platform/input/key_state.ahk KS_IsDown')),
+	'the site scan reaches the key-state wrapper'
+);
+assert.deepEqual(
+	compareKnownDebt(keyStateSites, admittedKeyStateSites),
+	{ added: [], fixed: [] },
+	'every key-state read in the shipped sources is named in tools/ci/windows-exe-key-state-sites.json ' +
+		'(added: a new read, name it with its reason or use platform/input/key_state.ahk; fixed: drop its entry)'
 );
 // Every PowerShell stage takes its execution policy from the shell runner's
 // argv builder, the one spelling of the switch, and that policy is

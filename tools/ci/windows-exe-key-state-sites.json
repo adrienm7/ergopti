@@ -1,0 +1,139 @@
+{
+	"_comment": "Every key-state read (GetAsyncKeyState, GetKeyState, GetKeyboardState) the compiled ErgoptiPlus.exe script holds, named by its source file and owner, with the reason that file reads the keyboard state. Antivirus engines score key-state polling as keylogger behaviour, so a new read fails tools/test/test-windows-exe-av-surface.cjs until it is named here with its reason, and a removed one fails until its entry goes. Read the state through platform/input/key_state.ahk where you can. The pattern is key_state_polling in windows-exe-av-surface.json.",
+	"schema": 1,
+	"files": {
+		"ErgoptiPlus.ahk": {
+			"reason": "The layout-change poll waits while Space or Alt is physically held, so a swap never lands mid-chord.",
+			"sites": [
+				"CheckKeyboardLayoutChange",
+				"CheckKeyboardLayoutChange #2",
+				"CheckKeyboardLayoutChange #3"
+			]
+		},
+		"ai/adapters/nav_event_owner.ahk": {
+			"reason": "The terminal route reads the CapsLock toggle to type the case the user sees.",
+			"sites": ["_LLM_NavEventOwnerTerminalRouteSource"]
+		},
+		"ai/engine/bridge.ahk": {
+			"reason": "The prediction accept snapshot records which modifiers are physically held when Tab accepts.",
+			"sites": [
+				"_LLM_Accept_ReadInputSnapshot",
+				"_LLM_Accept_ReadInputSnapshot #2",
+				"_LLM_Accept_ReadInputSnapshot #3",
+				"_LLM_Accept_ReadInputSnapshot #4",
+				"_LLM_Accept_ReadInputSnapshot #5",
+				"_LLM_Accept_ReadInputSnapshot #6"
+			]
+		},
+		"ai/ui/menu/tab_accept.ahk": {
+			"reason": "The prediction navigation chords default their modifier reader to GetKeyState; tests inject their own.",
+			"sites": ["LLM_Menu_NavCycleChordIsOwned", "LLM_Menu_NavShiftTabSide"]
+		},
+		"core/lifecycle/engine/lifecycle.ahk": {
+			"reason": "Suspend waits until no custom-combo prefix key is physically held, and names the held one.",
+			"sites": ["_SuspendPrefixesAreClear", "_SuspendHeldPrefixKeys"]
+		},
+		"diagnostics/engine/reports/crash_reporter.ahk": {
+			"reason": "A crash report lists the modifiers physically held when it was written.",
+			"sites": ["_CrashReport_StuckModifiers"]
+		},
+		"diagnostics/engine/reports/error_net.ahk": {
+			"reason": "The error net releases a modifier left logically down but physically up, and snapshots the held ones.",
+			"sites": ["_ShouldReleaseModifier", "_ShouldReleaseModifier #2", "_CrashReport_CheapSnapshot"]
+		},
+		"diagnostics/ui/healthcheck/collection.ahk": {
+			"reason": "The health check observes which modifiers are physically held.",
+			"sites": ["ObserveModifiers"]
+		},
+		"diagnostics/ui/healthcheck/helpers.ahk": {
+			"reason": "The health check reports the CapsLock toggle.",
+			"sites": ["_HealthCheck_Input"]
+		},
+		"gestures/engine/init.ahk": {
+			"reason": "A gesture releases only the carrier modifiers that are still down; GetKeyState is the default reader.",
+			"sites": ["GestureReleaseOwnedCarrierModifiers"]
+		},
+		"hotstrings/engine/matcher/inputhook.ahk": {
+			"reason": "The prefix matcher reads whether a modifier is down, through a global tests replace.",
+			"sites": ["global _PrefixModifierIsDown", "global _PrefixModifierIsDown #2"]
+		},
+		"hotstrings/engine/matcher/send.ahk": {
+			"reason": "A hotstring key under Shift or Alt is complex and is not expanded inline.",
+			"sites": ["HSE_KeyIsComplex", "HSE_KeyIsComplex #2", "HSE_KeyIsComplex #3"]
+		},
+		"infra/altgr_family.ahk": {
+			"reason": "The AltGr family is busy while the physical AltGr is held.",
+			"sites": ["AltGrFamilyIsBusy", "AltGrFamilyIsBusy #2"]
+		},
+		"infra/nav_layer_helpers.ahk": {
+			"reason": "The navigation layer key is down only while it is physically held.",
+			"sites": ["_TapHoldLayerKeyIsDown"]
+		},
+		"infra/script_altgr_hotkeys.ahk": {
+			"reason": "A script AltGr chord runs only when the AltGr and the suffix are physical, never synthetic.",
+			"sites": [
+				"_ScriptAltGrIsPhysical",
+				"_ScriptAltGrIsPhysical #2",
+				"_ScriptAltGrIsPhysical #3",
+				"_ScriptAltGrIsPhysical #4"
+			]
+		},
+		"infra/suppressive_inputhook_ownership.ahk": {
+			"reason": "A suppressing input hook captures and restores the logical state of the custom modifier it holds.",
+			"sites": ["_SIHO_CustomModifierCapture", "_SIHO_CustomModifierReplay"]
+		},
+		"modules/keymap/layout/layout_altgr.ahk": {
+			"reason": "AltGr dispatch tells the physical AltGr from Ctrl+Alt and from the Kana remap.",
+			"sites": [
+				"ScriptAltGrKanaChordRunsSlot",
+				"ScriptAltGrPausedChordRunsSlot",
+				"AltGrShiftDispatch",
+				"AltGrShiftDispatch #2",
+				"IsCtrlAltNotAltGr"
+			]
+		},
+		"modules/keystats/keystats_clipboard.ahk": {
+			"reason": "Keystats counts a paste only when Ctrl is logically down for the V key.",
+			"sites": ["_KL_Clip_KeyIsLogicallyDown"]
+		},
+		"modules/shortcuts/win.ahk": {
+			"reason": "Keep-awake cancels on a keypress only when no modifier or AltGr is held.",
+			"sites": [
+				"AwakeCancelOnKeypress",
+				"AwakeCancelOnKeypress #2",
+				"AwakeCancelOnKeypress #3",
+				"AwakeCancelOnKeypress #4",
+				"AwakeCancelOnKeypress #5"
+			]
+		},
+		"platform/input/key_state.ahk": {
+			"reason": "The key-state wrapper: physical down and up, and the CapsLock toggle, for the tap-hold engine.",
+			"sites": ["KS_IsDown", "KS_IsUp", "KS_CapsLockToggleState"]
+		},
+		"platform/input/text_sender.ahk": {
+			"reason": "The text sender records held keys in clipboard diagnostics and reads the logical modifiers it must lift.",
+			"sites": [
+				"_TextSenderReadClipboardDiagnosticState",
+				"_TextSenderReadClipboardDiagnosticState #2",
+				"global _TextSenderKeyIsDown"
+			]
+		},
+		"platform/remap/constants.ahk": {
+			"reason": "The tap-hold engine reads its modifier keys, through globals tests replace.",
+			"sites": [
+				"_TapHoldModifierKeyIsDown",
+				"global _TapHoldKeyIsDown",
+				"global _TapHoldKeyIsDown #2",
+				"global _TapHoldModifierIsHeld"
+			]
+		},
+		"platform/system/vision/region_select.ahk": {
+			"reason": "Region selection tracks the drag while the left button is physically held.",
+			"sites": ["_RegionSelectTrack"]
+		},
+		"ui/menu/menu_layout.ahk": {
+			"reason": "The number-row menu row shows the case the CapsLock toggle gives.",
+			"sites": ["_LAY_NumberRowRuntime"]
+		}
+	}
+}
