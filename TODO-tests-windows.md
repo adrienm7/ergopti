@@ -233,19 +233,15 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
 - [ ] Hold LCtrl through Ctrl+Alt+Del or UAC, come back, press AltGr: it stays AltGr. Confirm raw 0x21D in the log for an
       AltGr press: it unblocks the `left_ctrl` + `alt_gr` pair and the terminal recipe alias.
 - [ ] Item 49: the terminal-capture hardware list. Item 91: held-alone-then-joined order, AltGr hook provenance.
-- [ ] Physical shortcut delivery (`ui/physical_shortcuts/delivery.ahk`, `test_physical_shortcut_delivery.ahk` and
-      `test_physical_shortcut_host.ahk` pass natively): `PhysicalShortcutDeliveryAvailable()` stays false until steps
-      (2) to (7) pass, in an isolated driver only: (2) flip the getter and open the editor from the tray: the page
-      shows positions by name (A, 1, Pavé num. 7), never `KeyA` or `SC01E`; (3) capture a key with Ctrl, Shift, Win
-      and none held, on an ISO and an ANSI board, with AZERTY and Ergopti layouts: the captured position is the
-      physical key, AltGr is refused, a key sent by another program (SendInput) is not captured, and the key still
-      types in the focused app; (4) save an action, then edit, move and remove it: config.toml gets one backup and one
-      write each, the reload keeps it, and an external edit of config.toml between opening and saving shows
-      « Configuration changed »; (5) press the bound key: the action runs once, the key's character is not typed,
-      nothing runs while paused, after the driver quit, with AltGr held, or for the same key sent synthetically; (6)
-      bind a position a tap-hold, a tap key, a key combination, a script shortcut or the layout emulation already
-      holds: the save is refused with `collision`; (7) close the window during a capture and while the picker is
-      open: no capture survives, no draft is saved.
+- [ ] Physical shortcut delivery (`modules/shortcuts/physical_delivery.ahk`; its 9 tests in
+      `tests/unit/modules/shortcuts/test_physical_shortcut_delivery.ahk` pass on 2026-12-09). The editor window is
+      removed (maintainer decision of 2026-12-01), so a binding is a `physical_<mods>_<code>` key written by hand
+      under `[shortcuts.keyboard]`. `PhysicalShortcutDeliveryAvailable()` stays false until these pass, in an
+      isolated driver with the getter flipped: (1) press the bound key on an ISO and an ANSI board, with AZERTY and
+      Ergopti layouts: the action runs once and the key's character is not typed; nothing runs while paused, after
+      the driver quit, with AltGr held, or for the same key sent synthetically; (2) bind a position a tap-hold, a tap
+      key, a key combination, a script shortcut or the layout emulation already holds: the boot refuses it with
+      `collision` in the log.
 - [ ] Sticky keys, `run_command` in a console, `open_path` through both pickers, the vision backend list, and a real
       vLLM on port 8000.
 
