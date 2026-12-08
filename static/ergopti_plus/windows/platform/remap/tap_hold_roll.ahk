@@ -343,12 +343,12 @@ _TapHoldRollResolve(Decision, OnlyKeyId := "", Ports := 0, ExpectedOwner := 0) {
 }
 
 ; The modifiers logically held now, as the bits a queued key carries.
-; @param IsDownFn {Func} (Name) -> logical state; GetKeyState by default.
+; @param IsDownFn {Func} (Name) -> logical state; _TapHoldModifierIsHeld by default.
 ; @returns {Integer}
 TapHoldRollHeldModifiers(IsDownFn := 0) {
-	global TAPHOLD_ROLL_MODIFIER_BITS
+	global TAPHOLD_ROLL_MODIFIER_BITS, _TapHoldModifierIsHeld
 	if !HasMethod(IsDownFn, "Call")
-		IsDownFn := GetKeyState
+		IsDownFn := _TapHoldModifierIsHeld
 	Bits := 0
 	for Modifier in TAPHOLD_ROLL_MODIFIER_BITS
 		if IsDownFn.Call(Modifier[2])
