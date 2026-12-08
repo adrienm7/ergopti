@@ -2076,7 +2076,10 @@ complete, the Accessibility wait or onboarding), then checks that pid after a
 0.75 s probation. A build that never reports, reports garbage or quits is
 stopped (its pid, else every `$app/Contents/` process except the rename-lock
 role), moved to `$app.failed-<pid>` and the previous app is put back and opened
-(exit 9). Deliberately lower than Windows: the rollback relaunch is not checked
+(exit 9). A build that reports a healthy start makes `$app.previous` a
+superseded download: the swap deletes it, as the Windows swap deletes its
+`.bak`, or every later install refused with « Move the existing backup ».
+Deliberately lower than Windows: the rollback relaunch is not checked
 (the previous build can predate the token), and a chosen release without the
 reporter file is only opened, so changing that file's path breaks the
 capability probe. Five rename boundaries now exist; the concurrent probe pins

@@ -23,7 +23,9 @@
 --- 3. Replaced only after the app quits: a detached child waits for the
 ---    launcher to exit, moves the installed app aside (kept as
 ---    ErgoptiPlus.app.previous), moves the verified one in and opens it; when
----    the move fails the previous app is put back and opened.
+---    the move fails the previous app is put back and opened. Once the new app
+---    reports a healthy start the previous one is a superseded download and is
+---    deleted, as the Windows swap deletes its backup.
 --- 4. No shell interpolation of release data: every value reaches the scripts
 ---    as an argument, never inside the script text.
 --- ==============================================================================
@@ -175,7 +177,14 @@ M.SWAP_SCRIPT = table.concat({
 	'		exit 0',
 	'	fi',
 	'	successor=; failure=; kept=',
-	'	if open_until_ready; then echo "The installed app reported a healthy start."; exit 0; fi',
+	'	if open_until_ready; then',
+	'		echo "The installed app reported a healthy start."',
+	'		# The previous app is now a superseded download: keep no copy of it, as the',
+	'		# Windows swap deletes its .bak, so the next install finds the backup path free.',
+	'		if /bin/rm -rf -- "$previous"; then echo "The superseded app $previous is removed."',
+	'		else echo "The superseded app $previous could not be removed."; fi',
+	'		exit 0',
+	'	fi',
 	'	if [ -n "$kept" ]; then echo "The installed app was quit $kept: it stays installed and nothing is opened."; exit 0; fi',
 	'	stop_successor "$successor"',
 	'	failed_app="$app.failed-$$"',

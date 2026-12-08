@@ -550,13 +550,17 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 
 	-- The Windows swap keeps a new build only once it signals boot-ready and
 	-- survives its probation; the macOS swap only renamed and opened.
-	helpers.it("keeps the chosen app once its boot reports ready and survives the probation", function()
+	-- The previous app kept after a healthy start was a superseded download that
+	-- also refused every later install (« Move the existing backup »).
+	helpers.it("(update-superseded-deleted) keeps the chosen app once its boot reports ready and deletes the previous one", function()
 		local result = swap_with_live_pid({ ready_capable = true })
 		helpers.assert_eq(result.status, 0, result.output)
 		helpers.assert_eq(result.app, "chosen")
-		helpers.assert_eq(result.previous, "installed")
+		helpers.assert_nil(result.previous, "the superseded app is deleted after a healthy start")
+		helpers.assert_eq(result.previous_link, false)
 		helpers.assert_eq(result.opened, "ready " .. result.app_path .. "\n", "opened once, with the boot-ready token")
 		helpers.assert_contains(result.output, "reported a healthy start")
+		helpers.assert_contains(result.output, "is removed")
 	end)
 
 	helpers.it("puts the previous app back when the chosen one never reports its boot", function()
