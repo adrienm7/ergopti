@@ -401,10 +401,17 @@ FEATURES & RATIONALE:
 	.mode-tabs {
 		background: var(--surface);
 		border: 1px solid var(--border);
-		border-radius: 999px;
+		/* Half the height of one row, a pill until the tabs wrap; a 999 px
+		   radius would round a wrapped two-row box into its corner tabs. */
+		border-radius: 22px;
 		display: flex;
+		/* At 400 % zoom the three tabs are wider than the figure: they wrap
+		   inside it instead of running past the page's edge. */
+		flex-wrap: wrap;
 		gap: 2px;
+		justify-content: center;
 		margin: 0 auto 18px;
+		max-inline-size: 100%;
 		padding: 4px;
 		width: fit-content;
 	}
