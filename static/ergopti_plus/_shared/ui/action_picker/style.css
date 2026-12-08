@@ -374,11 +374,12 @@ body {
 	cursor: pointer;
 	display: block;
 	font: inherit;
-	overflow: hidden;
+	/* A long heading wraps instead of ending in an ellipsis: the drawer is
+	   narrow, and with wide letter and word spacing its end was cut (WCAG
+	   1.4.12). */
+	overflow-wrap: anywhere;
 	padding: 7px 10px;
 	text-align: start;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 	width: 100%;
 }
 .toc-item:hover {
