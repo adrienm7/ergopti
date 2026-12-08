@@ -667,6 +667,23 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       bindings (libxkbcommon FFI handles freed twice when the layout is unresolved) and the bundled lgi/GLib objects
       on glibc 2.39. Reproduce by looping the AppImage boot in an ubuntu:24.04 container with `MALLOC_CHECK_=3` and
       a core dump, then fix the owner that frees twice.
+      Investigated 2026-12-08, not reproduced, cause not pinned. It is the only occurrence in the last 200 workflow
+      runs (every « Install and launch » failure log and the Linux job logs of the last eight CI runs searched). The
+      v1.1.2 AppImage, run in an ubuntu:24.04 chroot with the CI's packages, Xvfb and stalonetray, takes the CI path
+      exactly (layout unresolved with « inverse-desktop-source-unavailable », since the image has `xkbcomp` but not
+      `libxkbcommon-x11.so.0`; the same « Cannot enumerate » line), and 1,070 fresh-home boots there plus 40 on
+      Debian 13 never aborted. A boot under valgrind memcheck had no invalid free through the tray and seven idle
+      minutes, and 60 boots with an `LD_PRELOAD` quarantine (every `free` held back and re-checked) found no double
+      free. What this rules out: luajit has one thread until the tray starts GTK (`pool-spawner`, `gmain`, `gdbus`
+      appear afterwards), so no thread races at the abort point; the AppImage runtime is static musl and cannot print
+      a glibc message; `xkb_capture.lua` frees its `identity` string once per load. What remains: a glibc process in
+      that chain (luajit, `su`, `dbus-run-session`, `dbus-daemon`) frees twice on a path that depends on the run, e.g.
+      a finaliser whose timing follows address-hashed table order under ASLR, or the runner's host (Docker
+      overlayfs, kernel, CPU count). Do not try `MALLOC_CHECK_=3`: it needs `libc_malloc_debug.so`, which
+      crashes on the first legitimate free of a libxkbcommon string. Next step: make the next occurrence name its
+      process and native stack. Build a 20-line `SIGABRT` handler that prints the pid, `comm` and
+      `backtrace_symbols_fd`, compile it on the runner, `LD_PRELOAD` it in `appimage-distro-check.sh`, and print the
+      whole `app.log`, not its last 25 lines.
 
 - [ ] **[FIELD] Arch Linux, KDE Plasma 6 Wayland: « rien ne marche à part le tray » (Discord report, 2026-11-25).**
       User system: Arch, Plasma 6.8.3, Frameworks 6.32, Qt 6.12, kernel 7.3.5, ThinkPad X270 (HD 520), AppImage and
