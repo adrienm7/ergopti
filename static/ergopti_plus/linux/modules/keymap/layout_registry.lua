@@ -407,6 +407,7 @@ local function managed_python(confirm)
 		end,
 		delete = FileSystem.delete,
 		rename = require("core.fs.engine.no_replace_move").move,
+		list = require("core.fs.engine.native_directory").entries,
 	}
 	return function(callback) require("modules.keymap.managed_python").ensure(deps, callback) end
 end

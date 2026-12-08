@@ -22,6 +22,11 @@
 ---    outcome instead of starting a second download.
 --- 4. Every effect is a dependency, so the suite replays the whole transaction
 ---    without network, archive or dialog.
+--- 5. One build on disk: once a new pin is published, the versioned folders
+---    of earlier pins for this machine are superseded downloads (about 100 MB
+---    each) that nothing runs again, so they are removed and each removal is
+---    logged. Staging folders are never touched: one may belong to another
+---    installation still downloading.
 --- ==============================================================================
 
 local M = {}
@@ -109,6 +114,50 @@ local function settle(ok, value, detail)
 	end
 end
 
+--- Removes the published builds of earlier pins for this machine, then
+--- settles the install. A folder that cannot be listed or removed is logged
+--- and kept: the new interpreter is installed either way.
+--- @param deps table
+--- @param key string Archive key.
+--- @param root string The folder just published.
+local function retire_superseded(deps, key, root)
+	local parent, current = root:match("^(.*)/([^/]+)$")
+	local listed, entries, list_err = pcall(deps.list, parent)
+	if not listed or type(entries) ~= "table" then
+		Logger.error(LOG, "Earlier Python builds in %s cannot be listed: %s.", parent, tostring(listed and list_err or entries))
+		settle(true, root .. "/" .. M.INTERPRETER, nil)
+		return
+	end
+	local superseded = {}
+	for _, entry in ipairs(entries) do
+		local name = type(entry) == "table" and entry.name or nil
+		if type(name) == "string" and name ~= current and entry.kind == "directory"
+			and name:match("^cpython%-") and name:sub(-#key - 1) == "-" .. key
+			and not name:find(".staging", 1, true) then
+			superseded[#superseded + 1] = parent .. "/" .. name
+		end
+	end
+	local index = 0
+	local function next_folder()
+		index = index + 1
+		local folder = superseded[index]
+		if folder == nil then
+			settle(true, root .. "/" .. M.INTERPRETER, nil)
+			return
+		end
+		Logger.start(LOG, "Removing the superseded Python build %s…", folder)
+		deps.remove_tree(folder, function(removed)
+			if removed then
+				Logger.success(LOG, "Superseded Python build %s removed.", folder)
+			else
+				Logger.error(LOG, "The superseded Python build %s could not be removed.", folder)
+			end
+			next_folder()
+		end)
+	end
+	next_folder()
+end
+
 --- Runs the verified download, unpack and publication of one archive.
 --- @param deps table
 --- @param key string Archive key.
@@ -164,7 +213,7 @@ local function install(deps, key, archive)
 						return
 					end
 					Logger.success(LOG, "Ergopti's Python %s installed in %s.", deps.pin.version, root)
-					settle(true, root .. "/" .. M.INTERPRETER, nil)
+					retire_superseded(deps, key, root)
 				end)
 			end)
 		end
@@ -205,7 +254,7 @@ end
 --- Calls on_done(true, interpreter) with Ergopti's Python, installing it first
 --- when the user agrees, or on_done(false, failure_code, detail).
 --- @param deps table { pin, data_dir, machine, exists, confirm, download, size,
----   sha256, unpack, create_stage, remove_tree, delete, rename }
+---   sha256, unpack, create_stage, remove_tree, delete, rename, list }
 --- @param on_done function
 function M.ensure(deps, on_done)
 	local installed = M.installed(deps)
