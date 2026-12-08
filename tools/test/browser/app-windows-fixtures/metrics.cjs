@@ -337,7 +337,11 @@ module.exports = [
 				// Escape hides it, and the next card's opens (WCAG 1.4.13).
 				name: 'card-tip',
 				enter: async (page) => {
-					await page.click('.tab-btn[data-tab-target="apps"]');
+					// Reached with the keyboard alone: a click leaves the pointer where
+					// the page scrolls a card under it, and Escape also dismisses the
+					// hovered card's explanation, so the next card's stayed hidden
+					// depending on the window's size.
+					await showsAppsTab(page, 'apps', 2);
 					const shown = (id) =>
 						page.evaluate((tip) => {
 							const node = document.getElementById(tip);
