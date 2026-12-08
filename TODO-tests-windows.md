@@ -388,6 +388,12 @@ powershell`), and the queue folder holds at most `[screen_vision] capture_keep_r
       dark and red themes), the pointer returns, the counter rises by one; a captured image target is clicked the
       same way; the same prompt in another app, a UAC or system « Allow » dialog, a locked screen and a paused
       Ergopti are never clicked; the first physical input ends the mode. At 100 % and 150 %.
+- [ ] **Auto-click across display scales:** the C# matcher (`native/ergopti_screen_vision_matcher.cs`) builds and
+      replays its 9 base, 10 fractional, 17 resize and 54 ratio vectors on 2026-12-09, but `DisplayScaleAt`
+      (`MonitorFromPoint` and `GetDpiForMonitor`) has never read a real monitor. Capture a button into the library at
+      125 %, switch the display to 150 % (and the other way round, then 100 % against 150 %): the worker's ready answer
+      names the new `display_scale`, the image's `capture_scale` is kept, and Ctrl+M still clicks the button once; on
+      two monitors at different scales, the button is found on each.
 
 ### Pause, startup, updates and network
 
