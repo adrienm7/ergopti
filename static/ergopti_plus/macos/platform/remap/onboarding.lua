@@ -18,7 +18,8 @@
 ---    SHA-256 verified against the version pinned in vendor/karabiner-elements/
 ---    manifest.lua, then auto-installed via the macOS admin-prompt pipeline.
 ---    Repo stays light, version is reproducible, and the cache makes future
----    reinstalls offline-capable.
+---    reinstalls offline-capable. Only the pinned DMG stays: an earlier pin's
+---    is deleted once the pinned one is verified.
 --- 3. Async-only pipeline (hs.task): the 46 MB download and the privileged
 ---    installer step run as subprocesses with completion callbacks so
 ---    Hammerspoon's main loop is never blocked. The user can keep using HS
@@ -167,6 +168,47 @@ end
 --- @return string cache_path
 function M.get_cache_dmg_path(manifest)
 	return CACHE_DIR .. manifest.file_name
+end
+
+--- Deletes the DMGs of earlier pins from the cache. Once the pinned DMG is
+--- verified, an older one (about 46 MB each) is a superseded download that no
+--- install reads again; attempt partials (.part) are never touched.
+--- @param manifest table Output of M.load_manifest().
+--- @param cache_path string The verified DMG, from M.get_cache_dmg_path().
+--- @param ports table|nil { list(dir) -> names|nil, err, remove(path) -> ok, err };
+---   Hammerspoon's folder listing and os.remove by default.
+--- @return number removed How many superseded DMGs were deleted.
+function M.retire_superseded_dmgs(manifest, cache_path, ports)
+	ports = ports or {}
+	local dir = cache_path:match("^(.*/)[^/]+$")
+	local current = cache_path:sub(#dir + 1)
+	local list = ports.list or function(path)
+		local names = {}
+		local listed, iterator, state = pcall(hs.fs.dir, path)
+		if not listed or type(iterator) ~= "function" then return nil, tostring(iterator) end
+		for name in iterator, state do names[#names + 1] = name end
+		return names
+	end
+	local remove = ports.remove or os.remove
+	local names, list_err = list(dir)
+	if type(names) ~= "table" then
+		Logger.error(LOG, "The Karabiner DMG cache %s cannot be listed: %s.", dir, tostring(list_err))
+		return 0
+	end
+	local removed = 0
+	for _, name in ipairs(names) do
+		if type(name) == "string" and name ~= current and name ~= manifest.file_name
+			and name:match("^Karabiner%-Elements%-.+%.dmg$") then
+			local ok, err = remove(dir .. name)
+			if ok then
+				removed = removed + 1
+				Logger.success(LOG, "Superseded Karabiner DMG %s removed from the cache.", name)
+			else
+				Logger.error(LOG, "The superseded Karabiner DMG %s could not be removed: %s.", name, tostring(err))
+			end
+		end
+	end
+	return removed
 end
 
 --- True when the manifest still has TODO placeholders, i.e. the maintainer
@@ -1124,6 +1166,7 @@ function M.install_karabiner_elements(callback)
 			finish_install_owner(owner, callback, false, err_cache)
 			return
 		end
+		M.retire_superseded_dmgs(manifest, cache_path)
 
 		Logger.trace(LOG, "Mounting DMG…")
 		mount_dmg_async(owner, cache_path, function(ok_mount, mount_or_err)
