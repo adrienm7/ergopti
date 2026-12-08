@@ -9,7 +9,7 @@ named constraint changes; a change of mind comes from the maintainer.
 
 Decided by the maintainer on 2026-12-07: the `macos+linux.lua_function`
 count of `tools/audit/shared-literal-inventory.cjs` (100 that day, held by
-`tools/test/shared-literal-inventory-baseline.json`) goes to 0 and stays
+`tools/test/shared-literal-inventory-ledger.json`) goes to 0 and stays
 there. A function both Lua drivers carry lives once under
 `static/ergopti_plus/_shared/<feature>/engine/` and both drivers require it;
 OS calls stay in the driver adapters and are injected into the shared

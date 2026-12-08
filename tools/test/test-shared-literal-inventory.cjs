@@ -7,15 +7,16 @@
  * Holds the hand-typed values the drivers declare instead of reading them
  * from _shared (durations, sizes and limits, colours, file and enum names,
  * bare timer delays) and the Lua logic macOS and Linux both carry, to the
- * counts measured when the structure plan was written
- * (docs/design/structure-plan.md, Rule A). The measurement is
+ * named ledger shared-literal-inventory-ledger.json (docs/design/
+ * structure-plan.md, Rule A). The measurement is
  * tools/audit/shared-literal-inventory.cjs.
  *
- * Counts, not lines: the detectors are lexical and over-report, so a line
- * list would churn with every edit. A count per driver and kind still fails
- * on the thing Rule A forbids, a new hand-typed copy, and the migration of
- * one copy lowers it. A count that falls fails until the baseline is lowered
- * in the same change (`--update-baseline`, which refuses to raise anything).
+ * Names, not counts: each admitted copy is its constant (or timer call, or
+ * Lua table) name within its driver and kind, so a file move or an edit
+ * around it does not churn the ledger, a new hand-typed copy fails by name
+ * with its file and line, and a migrated copy fails until its entry goes
+ * (`--update-baseline`, which only ever drops entries). A bare count let a
+ * migration and a new copy cancel out and named neither.
  * ==============================================================================
  */
 
@@ -25,30 +26,67 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Inventory = require('../audit/shared-literal-inventory.cjs');
+const { compareKnownDebt, readJsonLedger, withOrdinals } = require('./lib/known-debt.cjs');
 
-const BASELINE_FILE = path.join(__dirname, 'shared-literal-inventory-baseline.json');
+const LEDGER_FILE = path.join(__dirname, 'shared-literal-inventory-ledger.json');
 
-// Counts held at zero for good: no baseline update or structure step may raise
+// Sections held empty for good: no ledger update or structure step may fill
 // them. A Lua function the macOS and Linux drivers both carry lives once in
 // _shared (maintainer decision of 2026-12-07, docs/memory/maintainer-decisions.md).
-const ZERO_FOREVER = ['macos+linux.lua_function'];
+const EMPTY_FOREVER = ['macos+linux.lua_function'];
 
-/** The baseline to write: the measurement, every zero entry kept explicit. */
-function written(baseline, measured) {
-	const zeroes = {};
-	for (const [key, value] of Object.entries(baseline))
-		if (!key.startsWith('_') && value === 0 && !(key in measured)) zeroes[key] = 0;
-	return JSON.stringify({ _comment: baseline._comment, ...measured, ...zeroes }, null, '\t') + '\n';
+const SECTION_REASONS = {
+	cross_driver_names:
+		'A constant name two or three drivers each declare, measured when Rule A was written; it moves to _shared once.',
+	cross_driver_divergent:
+		'A constant name the drivers declare with different values, measured when Rule A was written; reconcile it, then share it.'
+};
+
+/** The reason a new section of the measurement gets when the runner writes it. */
+function reasonOf(section) {
+	if (SECTION_REASONS[section]) return SECTION_REASONS[section];
+	const [tree, kind] = section.split('.');
+	return `A hand-typed ${kind} the ${tree} tree declares instead of reading it from _shared, measured when Rule A was written.`;
 }
 
-/** Flattens the inventory counts into "tree.kind" numbers. */
-function numbers(counts) {
+/**
+ * Names every offender of the inventory, per ledger section.
+ * @param {object} inventory The result of Inventory.inventory().
+ * @returns {Record<string, Array<{id: string, where: string}>>} Offenders per
+ *   "tree.kind" section (and the two cross-driver sections), in scan order;
+ *   ids repeat-ranked (" #2") within a section.
+ */
+function offenders(inventory) {
+	const raw = {};
+	const add = (section, id, where) => (raw[section] ||= []).push({ id, where });
+	for (const item of inventory.items)
+		add(`${item.tree}.${item.kind}`, item.name, `${item.file}:${item.line}`);
+	for (const duplicate of inventory.duplicates) {
+		const where = duplicate.decls.map((d) => `${d.file}:${d.line}`).join(', ');
+		add('cross_driver_names', duplicate.name, where);
+		if (duplicate.divergent) add('cross_driver_divergent', duplicate.name, where);
+	}
 	const out = {};
-	for (const [tree, kinds] of Object.entries(counts)) {
-		if (typeof kinds === 'number') out[tree] = kinds;
-		else for (const [kind, n] of Object.entries(kinds)) out[`${tree}.${kind}`] = n;
+	for (const [section, list] of Object.entries(raw)) {
+		const ids = withOrdinals(list.map((entry) => entry.id));
+		out[section] = list.map((entry, index) => ({ id: ids[index], where: entry.where }));
 	}
 	return out;
+}
+
+/** Writes the measurement as the ledger, every empty section kept explicit. */
+function writeLedger(ledger, found) {
+	const out = { _comment: ledger._comment };
+	for (const section of [...new Set([...Object.keys(found), ...Object.keys(ledger)])].sort()) {
+		if (section.startsWith('_')) continue;
+		out[section] = {
+			reason: ledger[section]?.reason ?? reasonOf(section),
+			entries: (found[section] || []).map((entry) => entry.id)
+		};
+	}
+	fs.writeFileSync(LEDGER_FILE, JSON.stringify(out, null, '\t') + '\n', 'utf8');
+	// The format gate holds the ledger like any other tracked JSON.
+	require('../lint/format.cjs').prettierWrite([LEDGER_FILE]);
 }
 
 /** The classifiers recognise what the inventory is about, and nothing else. */
@@ -65,74 +103,107 @@ function selfTest() {
 		"a sentence is the i18n gate's, not this one"
 	);
 	assert.equal(Inventory.valueOf('compute(1)'), null, 'a computed value is not a literal');
+	// Two copies of one name in one driver are two entries, and a cross-driver
+	// duplicate names every declaration.
+	const named = offenders({
+		items: [
+			{ tree: 'linux', kind: 'limit', name: 'MAX_ROWS', file: 'linux/a.lua', line: 3 },
+			{ tree: 'linux', kind: 'limit', name: 'MAX_ROWS', file: 'linux/b.lua', line: 9 }
+		],
+		duplicates: [
+			{
+				name: 'MAX_ROWS',
+				divergent: false,
+				decls: [
+					{ file: 'linux/a.lua', line: 3 },
+					{ file: 'macos/a.lua', line: 4 }
+				]
+			}
+		]
+	});
+	assert.deepEqual(
+		named['linux.limit'].map((entry) => entry.id),
+		['MAX_ROWS', 'MAX_ROWS #2']
+	);
+	assert.deepEqual(named.cross_driver_names, [
+		{ id: 'MAX_ROWS', where: 'linux/a.lua:3, macos/a.lua:4' }
+	]);
+	assert.equal(named.cross_driver_divergent, undefined);
 }
 
 function main() {
 	selfTest();
 	const inventory = Inventory.inventory();
 	assert.ok(inventory.files > 1000, `the scan read only ${inventory.files} driver files`);
-	const measured = numbers(Inventory.counts(inventory));
-	const baseline = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8'));
-	const failures = [];
-	for (const key of ZERO_FOREVER) {
-		assert.equal(baseline[key], 0, `${key} must stay in the baseline at 0`);
-		if ((measured[key] || 0) > 0) {
+	const found = offenders(inventory);
+	const ledger = JSON.parse(fs.readFileSync(LEDGER_FILE, 'utf8'));
+	for (const section of EMPTY_FOREVER) {
+		assert.deepEqual(ledger[section]?.entries, [], `${section} must stay in the ledger, empty`);
+		for (const entry of found[section] || []) {
 			console.error(
-				`\x1b[31m[ERROR] ${key} is ${measured[key]}: a Lua function both Lua drivers carry belongs in _shared (node tools/audit/shared-literal-inventory.cjs --write lists it).\x1b[0m`
+				`\x1b[31m[ERROR] ${section}: ${entry.id} (${entry.where}): a Lua function both Lua drivers carry belongs in _shared (node tools/audit/shared-literal-inventory.cjs --write lists it).\x1b[0m`
 			);
-			process.exit(1);
+			process.exitCode = 1;
 		}
 	}
-	for (const [key, value] of Object.entries(measured)) {
-		const base = baseline[key];
-		if (base === undefined) failures.push(`${key}: ${value} has no baseline entry`);
-		else if (value > base) failures.push(`${key} rose to ${value} (baseline ${base})`);
-		else if (value < base)
-			failures.push(
-				`${key} fell to ${value} (baseline ${base}): lower the baseline in this change (--update-baseline)`
-			);
+	if (process.exitCode) return;
+
+	const added = [];
+	const fixed = [];
+	const sections = [...new Set([...Object.keys(found), ...Object.keys(ledger)])]
+		.filter((section) => !section.startsWith('_'))
+		.sort();
+	for (const section of sections) {
+		const admitted = ledger[section] ? readJsonLedger(LEDGER_FILE, section) : {};
+		const list = found[section] || [];
+		const where = new Map(list.map((entry) => [entry.id, entry.where]));
+		const result = compareKnownDebt(
+			list.map((entry) => entry.id),
+			admitted
+		);
+		for (const id of result.added) added.push(`${section}: new ${id} (${where.get(id)})`);
+		for (const id of result.fixed) fixed.push(`${section}: ${id} is gone`);
 	}
-	for (const key of Object.keys(baseline))
-		if (!key.startsWith('_') && !(key in measured) && baseline[key] !== 0)
-			failures.push(`${key} fell to 0: lower the baseline (--update-baseline)`);
 
 	if (process.argv.includes('--update-baseline')) {
-		const rising = failures.filter((f) => / rose to |has no baseline/.test(f));
 		// The structure phase 2 runner only: a step that brings two drivers'
 		// copies of one function to the same spelling exposes a duplicate the
-		// tree already had. The rise moves the baseline and is named in the
+		// tree already had. The rise moves the ledger and is named in the
 		// step's commit, one [RISE] line each, never taken silently.
 		if (
-			rising.length > 0 &&
+			added.length > 0 &&
 			process.argv.includes('--allow-rise') &&
 			process.env.ERGOPTI_STRUCTURE_PHASE === '2'
 		) {
-			fs.writeFileSync(BASELINE_FILE, written(baseline, measured), 'utf8');
-			for (const [key, value] of Object.entries(measured))
-				if (baseline[key] === undefined || value > baseline[key])
-					console.log(`[RISE] Rule A ${key} rose to ${value} (baseline ${baseline[key] ?? 0})`);
+			writeLedger(ledger, found);
+			for (const line of added) console.log(`[RISE] Rule A ${line}`);
 			return;
 		}
-		if (rising.length > 0) {
+		if (added.length > 0) {
 			console.error(
-				'[ERROR] refusing to raise the shared literal baseline:\n    - ' + rising.join('\n    - ')
+				'[ERROR] refusing to add to the shared literal ledger:\n    - ' + added.join('\n    - ')
 			);
 			process.exit(1);
 		}
-		fs.writeFileSync(BASELINE_FILE, written(baseline, measured), 'utf8');
-		console.log('[OK] shared literal baseline lowered to the measurement.');
+		writeLedger(ledger, found);
+		console.log(`[OK] shared literal ledger: ${fixed.length} entr(ies) dropped.`);
 		return;
 	}
-	if (failures.length > 0) {
+	if (added.length > 0 || fixed.length > 0) {
 		console.error('\x1b[31m[ERROR] shared literal inventory (Rule A):\x1b[0m');
-		for (const f of failures) console.error('    - ' + f);
-		console.error(
-			'    Read the value from its shared home (docs/design/structure-plan.md, Rule A) instead of typing it.'
-		);
+		for (const line of [...added, ...fixed]) console.error('    - ' + line);
+		if (added.length > 0)
+			console.error(
+				'    Read the value from its shared home (docs/design/structure-plan.md, Rule A) instead of typing it.'
+			);
+		if (fixed.length > 0)
+			console.error(
+				'    Drop the entries of copies that are gone: node tools/test/test-shared-literal-inventory.cjs --update-baseline'
+			);
 		process.exit(1);
 	}
 	console.log(
-		`\x1b[32m[OK] shared literal inventory (Rule A): ${inventory.items.length} item(s), every count at its baseline.\x1b[0m`
+		`\x1b[32m[OK] shared literal inventory (Rule A): ${inventory.items.length} item(s), every one named in the ledger.\x1b[0m`
 	);
 }
 

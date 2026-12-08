@@ -89,8 +89,8 @@ and put detail in the message; adding a value is a deliberate vocabulary edit.
 
 ### project-no-lua-function-is-written-twice
 
-`macos+linux.lua_function` in `tools/test/shared-literal-inventory-baseline.json`
-is 0 since 2026-12-07 (maintainer decision): a function the macOS and Linux
+`macos+linux.lua_function` in `tools/test/shared-literal-inventory-ledger.json`
+is empty since 2026-12-07 (maintainer decision): a function the macOS and Linux
 drivers both need lives once under `_shared/<feature>/engine/` and both
 require it. The shape that worked for the 100 pairs removed: the shared
 function takes what differs as parameters (the driver's logger and tag, its

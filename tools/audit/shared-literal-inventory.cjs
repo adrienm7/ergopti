@@ -13,8 +13,9 @@
  *
  * It is a measurement for docs/design/structure-plan.md, not a gate: the
  * detectors are lexical and over-report on purpose, so the ratchet
- * (tools/test/test-shared-literal-inventory.cjs) holds the counts per driver
- * and kind, which can only go down, rather than each line.
+ * (tools/test/test-shared-literal-inventory.cjs) holds each copy by its name
+ * within its driver and kind, a ledger that can only shrink, rather than each
+ * line.
  *
  * USAGE:
  *   node tools/audit/shared-literal-inventory.cjs            print the summary
@@ -471,7 +472,7 @@ function gateInventory() {
 		const text = fs.readFileSync(path.join(dir, name), 'utf8');
 		const desc = (text.match(/MODULE:\s*([^\n]+)/) || [, ''])[1].trim();
 		const baselines = [
-			...new Set([...text.matchAll(/['"]([\w-]+-baseline\.json)['"]/g)].map((m) => m[1]))
+			...new Set([...text.matchAll(/['"]([\w-]+-(?:baseline|ledger)\.json)['"]/g)].map((m) => m[1]))
 		];
 		let entries = 0;
 		for (const b of baselines) {
@@ -480,9 +481,12 @@ function gateInventory() {
 			);
 			if (!file) continue;
 			const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+			// A named ledger section counts its entries, a baseline key counts once.
 			entries += Array.isArray(data)
 				? data.length
-				: Object.keys(data).filter((k) => !k.startsWith('_')).length;
+				: Object.entries(data)
+						.filter(([k]) => !k.startsWith('_'))
+						.reduce((n, [, v]) => n + (Array.isArray(v?.entries) ? v.entries.length : 1), 0);
 		}
 		const ratchet = /BASELINE_[A-Z_]+\s*=\s*\d+/.test(text);
 		rows.push({

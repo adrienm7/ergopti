@@ -146,10 +146,10 @@ all of them. The leniencies that matter for Rule A:
   until 2026-11-24); it does not see folder sizes.
 
 The ratchet `tools/test/test-shared-literal-inventory.cjs` (`js-0508`) holds
-the hand-typed values per driver and kind and the macOS/Linux logic pairs
-(baseline
-[shared-literal-inventory-baseline.json](../../tools/test/shared-literal-inventory-baseline.json));
-no count may rise, and one that falls must be lowered in the same change.
+the hand-typed values per driver and kind and the macOS/Linux logic pairs, each
+by name (ledger
+[shared-literal-inventory-ledger.json](../../tools/test/shared-literal-inventory-ledger.json));
+no entry may be added, and a migrated copy drops its entry in the same change.
 
 ### Rule A order of work
 
