@@ -52,6 +52,8 @@ const htmlcs = require('../lib/htmlcs.cjs');
 const AUDITED_ROUTES = Object.freeze([...SITE_ROUTES, '/studio/optimiser', '/accessibilite']);
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
+// The browser language of every scan (withContext).
+const SCAN_LOCALE = 'fr-FR';
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 // The Studio bar's reflow widths: the smallest phone, a common phone, a tablet.
@@ -770,7 +772,10 @@ async function exerciseHeroPause(context, origin, basePath, inflight) {
 /**
  * Open a browser context on the served site, with the same inert fixtures as
  * the structure gate (the scan never depends on the network), and track its
- * requests so a page can wait for its network to settle.
+ * requests so a page can wait for its network to settle. The browser reads
+ * French, the site's language: the Ergopti+ pages follow the browser's
+ * language, so an English runner scanned other text (« Not a screenshot »,
+ * « 1,079 ») against a baseline counted in French and failed on it.
  * @param {object} browser
  * @param {string} origin
  * @param {object} options - Extra newContext options (viewport, deviceScaleFactor).
@@ -779,6 +784,7 @@ async function exerciseHeroPause(context, origin, basePath, inflight) {
 async function withContext(browser, origin, options, visit) {
 	const context = await browser.newContext({
 		serviceWorkers: 'block',
+		locale: SCAN_LOCALE,
 		viewport: { ...VIEWPORT },
 		...options
 	});
