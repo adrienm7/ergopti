@@ -28,9 +28,6 @@ local Logger = require("core.logger.engine.shim")
 
 local LOG = "platform.system.auto_click_ports"
 
--- The keep-awake session's own provenance: its watcher ignores it.
-local CLICK_OWNER = "shortcuts.keep_awake"
-
 local NANOSECONDS_PER_MILLISECOND = 1000000
 
 --- @return table native The Hammerspoon adapter.
@@ -72,7 +69,9 @@ function M.ports(vision, native, clicker)
 		scan = function(window, request, callback) vision().scan_window(window, request, callback) end,
 		click = function(x, y)
 			local ok_pos, origin = pcall(native.mouse_position)
-			local clicked, detail = clicker.click_as(CLICK_OWNER, x, y, "left", 1)
+			local clicked, detail = clicker.click_as(
+				-- The keep-awake session's own provenance: its watcher ignores it.
+				"shortcuts.keep_awake", x, y, "left", 1)
 			if clicked ~= true then
 				Logger.warn(LOG, "An automatic click at (%s, %s) was not sent: %s.", tostring(x), tostring(y), tostring(detail))
 			end
