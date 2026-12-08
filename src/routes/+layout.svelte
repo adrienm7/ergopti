@@ -64,6 +64,13 @@
 			scrollSmoothDuration: 300,
 			orderedList: false
 		});
+		// AOS reads where each section stands when it starts. A page that grows
+		// afterwards (late data, images, frames) moved its sections past the
+		// points that reveal them, and they stayed invisible however far one
+		// scrolled (the benchmarks page grew from 14,800 to 19,800 px).
+		const relayout = new ResizeObserver(() => AOS.refresh());
+		relayout.observe(document.body);
+		return () => relayout.disconnect();
 	});
 
 	afterUpdate(() => {
