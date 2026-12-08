@@ -1126,6 +1126,14 @@ async function main(args = process.argv.slice(2)) {
 				improvements.join('\n  ')
 		);
 	printReading(scanned.reading, new Set(read.regressions.map((line) => line.split(':')[0])));
+	// A row over its baseline names its nodes, so a failure on the runner
+	// can be read without reproducing it.
+	const regressed = new Set(
+		[...axe.regressions, ...sniff.regressions].map((line) => line.slice(0, line.lastIndexOf(': ')))
+	);
+	for (const finding of [...findings, ...scanned.htmlcs])
+		if (regressed.has(rowKey(finding)))
+			console.log('  ' + rowKey(finding) + ': ' + finding.targets.join(', '));
 	assert.deepEqual(
 		axe.regressions,
 		[],
