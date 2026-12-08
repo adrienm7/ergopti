@@ -26,7 +26,16 @@ per-application row, which already made it a game) runs in two modes:
   line). A focus change always returns to game mode.
 
 A small indicator (`menu.layout.game_chat_indicator`) shows while chat mode is
-on. AltGr (the right Option key on macOS) + `layout.game_chat_resync_key`
+on, on a surface of its own that never takes the focus: the driver's banner on
+macOS (centred on the screen), a notice banner centred at the top of the game's
+monitor on Windows, in the shared tooltip look and beside the hotstring preview
+and the AI tooltip, and a transient desktop notification on Linux, where the
+daemon owns no other surface it could hold for a whole chat. A pause takes the
+Windows banner down until the resume. Shift+Enter reads the modifiers from the
+key events themselves: macOS from each event's flags, Linux from the evdev
+stream, Windows from the down and up events its key observer saw, forgotten on
+a focus change, a session lock (Win+L) and a pause or resume, whose releases
+the observer never sees. AltGr (the right Option key on macOS) + `layout.game_chat_resync_key`
 (default the key left of 1, `Backquote`) forces game mode back when Ergopti
 lost the chat state (the game closed its chat by itself, a click).
 

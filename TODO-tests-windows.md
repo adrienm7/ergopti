@@ -176,8 +176,11 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       it with the mouse, press AltGr+`: game mode comes back. (7) Remove US: the menu shows the no-QWERTY reason and
       the keys keep their physical place. (8) With « physical » and the Ergopti system layout installed, chat mode
       switches the window to the Ergopti layout and game mode to US. (9) An application added to « Applications sans
-      hotstrings » expands nothing while the emulation types. Note whether a key typed right after the chat key is
-      still QWERTY and whether the label shows over an exclusive-fullscreen game.
+      hotstrings » expands nothing while the emulation types. (10) In the chat, a hotstring preview or an AI
+      suggestion shows beside the label, which stays centred at the top; Shift+Enter (left or right Shift) makes a
+      new line; Win+L with the chat open, unlock, Enter: the message is sent (no Win left held); pause then resume
+      with the chat open: the label goes with the pause and comes back. Note whether a key typed right after the chat
+      key is still QWERTY and whether the label shows over an exclusive-fullscreen game.
 - [ ] Windows Security prompt (2026-11-19, SFC-01): open a credential prompt (`\\<host>\share` for an unknown host
       in Explorer), type a hotstring trigger in its user-name box: nothing expands, no AI suggestion shows and
       keystats records nothing; the same trigger in Notepad expands.

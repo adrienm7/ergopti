@@ -178,6 +178,11 @@ const ALLOWLIST = [
 		reason: 'not an overlay: Gui_Create names AlwaysOnTop only to refuse it for every window'
 	},
 	{
+		file: 'windows/core/ui/adapters/notice_banner.ahk',
+		kinds: { 'win.alwaysOnTop': 1 },
+		reason: 'held notice banner (the game chat badge): click-through, never activated'
+	},
+	{
 		file: 'windows/core/ui/ui/spotlight/init.ahk',
 		kinds: { 'win.alwaysOnTop': 1 },
 		reason: 'mouse spotlight: a click-through locator overlay dismissed on mouse move'

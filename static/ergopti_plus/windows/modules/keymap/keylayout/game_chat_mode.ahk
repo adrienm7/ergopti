@@ -27,12 +27,17 @@
 ;    for an installed QWERTY layout when the active one is not QWERTY; chat mode
 ;    gives the user's layout back, or the installed Ergopti layout when the
 ;    game's « physical » route switches to it (GameKeys_PassThrough defers here).
-; 5. The shared typing tooltip shows chat mode for the whole chat: a hotstring
-;    preview may take its place, and the next key release in the chat shows it
-;    again once the surface is free. The resync chord forces game mode back
-;    when a chat closed without Ergopti seeing it.
-; 6. The OS and binding calls live in platform/system/game_chat_ports.ahk; the
-;    modifiers held come from the KeyState adapter (platform/input/key_state.ahk).
+; 5. Chat mode shows on its own notice banner (core/ui/adapters/notice_banner.ahk),
+;    centred at the top of the game's monitor for the whole chat, beside the
+;    hotstring preview and the AI tooltip, never in their place. A pause takes
+;    it down and the resume shows it again. The resync chord forces game mode
+;    back when a chat closed without Ergopti seeing it.
+; 6. The OS and binding calls live in platform/system/game_chat_ports.ahk.
+;    The modifiers a chat decision reads (Shift+Enter) are the ones the same
+;    key observer saw go down and not yet up, so a decision follows the event
+;    order, not a state polled later. What the observer cannot see is
+;    forgotten: on a focus change, a session lock or unlock (Win+L) and a
+;    pause or resume, whose key releases never reach it.
 ;
 ; 7. A game with a chat reference (layout.game_chat_vision) is also looked at
 ;    (game_chat_vision_loop.ahk): its open chat box seen or gone corrects the
@@ -143,11 +148,11 @@ GameChatMode_OwnsPassThrough(&Passing) {
  *   layouts as KLS_Choices gives them), "active" (the active KLID), "select"
  *   (KLID -> truthy once requested), "qwerty" (HKL -> whether it types QWERTY
  *   letters), "installed" (the installed Ergopti KLID, "" for none), "route"
- *   (App, InstalledKlid -> GameKeys_EmulationRoute's Map), "indicator" (Visible
- *   -> shows or hides the chat indicator; called again with true on a key release
- *   in the chat), "subscribe" (registers the key
- *   observer), "register" (Sc -> registers the resync hotkey), "hwnd" (the
- *   foreground window), "vision" (the ports of GameChatVisionLoop_Init).
+ *   (App, InstalledKlid -> GameKeys_EmulationRoute's Map), "indicator" (Visible,
+ *   Hwnd -> shows the chat indicator on the game window's monitor or hides it),
+ *   "subscribe" (registers the key observer), "lock" (Callback -> calls it on a
+ *   session lock or unlock), "register" (Sc -> registers the resync hotkey),
+ *   "hwnd" (the foreground window), "vision" (the ports of GameChatVisionLoop_Init).
  */
 GameChatMode_Init(Ports := 0) {
 	global _GCM
@@ -166,6 +171,7 @@ GameChatMode_Init(Ports := 0) {
 		"route", (App, Klid) => GameKeys_EmulationRoute(App, Klid),
 		"indicator", _GCM_ShowIndicator,
 		"subscribe", _GCM_Subscribe,
+		"lock", GameChatPorts_WatchSessionLock,
 		"register", _GCM_RegisterResync,
 		"hwnd", () => WIGetForegroundHwnd())
 	for Name, Default in Defaults
@@ -175,9 +181,13 @@ GameChatMode_Init(Ports := 0) {
 	_GCM := Map("ports", Ports, "machine", GameChat_New(), "app", "", "chat", 0, "games", 0,
 		ConfigLeaf.DISABLED_APPS, [], "previous", "", "switched", "", "installed", "", "no_qwerty", false,
 		"no_qwerty_logged", false, "resync_scans", Map(), "indicator", false, "hwnd", 0, "game_hwnd", 0,
-		"game_app", "")
+		"game_app", "", "held", Map(), "paused", false)
 	GameChatVisionLoop_Init(Ports.Has("vision") ? Ports["vision"] : 0)
 	Ports["subscribe"].Call()
+	; Without the lock notice a Win+L leaves Win held until its next release.
+	try Ports["lock"].Call(() => GameChatMode_ForgetModifiers("session lock"))
+	catch as Err
+		LoggerError("GameChat", "The session lock is not watched; a lock may leave a modifier held until its release: {1}.", Err.Message)
 	GameChatMode_Refresh()
 	try LoggerSuccess("GameChat", "Game and chat modes started.")
 }
@@ -212,6 +222,8 @@ GameChatMode_OnForeground() {
 	global _GCM
 	if !IsObject(_GCM)
 		return
+	; The releases made in the previous window may never come back to the observer.
+	GameChatMode_ForgetModifiers("focus change")
 	try _GCM_Focus(_GCM["ports"]["app"].Call())
 	catch as Err
 		LoggerError("GameChat", "The game chat mode could not follow the foreground window: {1}.", Err.Message)
@@ -279,35 +291,78 @@ _GCM_CodeOf(Sc) {
  * One key event from the observer (or a test).
  * @param {Integer} Sc The scan code (0x11C for the numpad Enter).
  * @param {Boolean} Down
- * @param {Map} Mods "shift", "ctrl", "alt", "meta"; read from the KeyState
- *   adapter when omitted.
  * @returns {String} The mode that governed the event.
  */
-GameChatMode_OnKey(Sc, Down, Mods := 0) {
+GameChatMode_OnKey(Sc, Down) {
 	global _GCM
 	if !IsObject(_GCM)
 		return GameKeysName.ChatState.NONE
 	Machine := _GCM["machine"]
 	if Machine["state"] == GameKeysName.ChatState.NONE
 		return GameKeysName.ChatState.NONE
-	if !(Mods is Map)
-		Mods := _GCM_HeldMods()
-	Result := GameChat_Key(Machine, _GCM_CodeOf(Sc), Down, Mods)
+	if _GCM_IsModifier(Sc) {
+		if Down
+			_GCM["held"][Sc] := true
+		else if _GCM["held"].Has(Sc)
+			_GCM["held"].Delete(Sc)
+	}
+	Result := GameChat_Key(Machine, _GCM_CodeOf(Sc), Down, GameChatMode_HeldMods())
 	if Result["changed"] {
 		GameChatVisionLoop_KeyChanged()
 		_GCM_Apply()
-	} else if !Down && _GCM["indicator"]
-		_GCM_KeepIndicator()
+	}
 	return Result["mode"]
 }
 
-; What else the hand holds, physically. Right Alt counts as Alt: in game mode
-; the window types QWERTY, where it is no AltGr.
-_GCM_HeldMods() {
-	return Map("shift", KS_IsDown("Shift") ? true : false,
-		"ctrl", (KS_IsDown("LCtrl") || KS_IsDown("RCtrl")) && !KS_IsDown("SC138") ? true : false,
-		"alt", KS_IsDown("LAlt") ? true : false,
-		"meta", KS_IsDown("LWin") || KS_IsDown("RWin") ? true : false)
+; The modifier scan codes the observer tracks: both Shifts, both Ctrls, both
+; Alts and both Win keys.
+_GCM_IsModifier(Sc) {
+	static Scans := Map(0x2A, true, 0x36, true, 0x1D, true, 0x11D, true, 0x38, true, 0x138, true,
+		0x15B, true, 0x15C, true)
+	return Scans.Has(Sc)
+}
+
+/**
+ * The modifiers the observer saw go down and not yet up, as GameChat_Key
+ * reads them. Right Alt counts as no Ctrl (the left Ctrl Windows adds to AltGr)
+ * and as no Alt: in game mode the window types QWERTY, in chat mode it is AltGr.
+ * @returns {Map} "shift", "ctrl", "alt", "meta"; all false before init.
+ */
+GameChatMode_HeldMods() {
+	global _GCM
+	Held := IsObject(_GCM) ? _GCM["held"] : Map()
+	AltGr := Held.Has(0x138)
+	return Map("shift", Held.Has(0x2A) || Held.Has(0x36),
+		"ctrl", (Held.Has(0x1D) || Held.Has(0x11D)) && !AltGr,
+		"alt", Held.Has(0x38),
+		"meta", Held.Has(0x15B) || Held.Has(0x15C))
+}
+
+/**
+ * Forgets every modifier the observer saw go down: the releases it cannot see
+ * (another window, the lock screen, a pause) must not leave one held.
+ * @param {String} Reason What made the releases unseen, for the log.
+ */
+GameChatMode_ForgetModifiers(Reason) {
+	global _GCM
+	if !IsObject(_GCM) || _GCM["held"].Count == 0
+		return
+	_GCM["held"] := Map()
+	try LoggerDebug("GameChat", "Held modifiers forgotten after a {1}.", Reason)
+}
+
+/**
+ * The driver pauses or resumes: the observer is deaf while paused, so the
+ * modifiers are forgotten both ways, and the chat indicator is down for the pause.
+ * @param {Boolean} Paused
+ */
+GameChatMode_OnPause(Paused) {
+	global _GCM
+	if !IsObject(_GCM)
+		return
+	GameChatMode_ForgetModifiers(Paused ? "pause" : "resume")
+	_GCM["paused"] := Paused ? true : false
+	_GCM_SyncIndicator()
 }
 
 ; The HookDispatcher's single visible InputHook sees every key, hotkeys
@@ -352,7 +407,8 @@ GameChatMode_TryResyncChord(Sc) {
 }
 
 ; The resync hotkey's criterion: a listed game in front, this key the resync
-; key, AltGr physically held.
+; key, AltGr physically held. Read from the key state, not from the observer:
+; the hook asks before the observer's callback for the AltGr press may have run.
 _GCM_ResyncCriterion(Sc, *) {
 	global _GCM
 	return IsObject(_GCM) && _GCM["machine"]["state"] != GameKeysName.ChatState.NONE
@@ -439,35 +495,27 @@ _GCM_Apply() {
 	} catch as Err {
 		LoggerError("GameChat", "The game window's layout could not be switched: {1}.", Err.Message)
 	}
-	Visible := _GCM["machine"]["state"] == GameKeysName.ChatState.CHAT
-	if Visible != _GCM["indicator"] {
-		_GCM["indicator"] := Visible
-		try Ports["indicator"].Call(Visible)
-		catch as Err
-			LoggerError("GameChat", "The chat indicator could not be updated: {1}.", Err.Message)
-	}
+	_GCM_SyncIndicator()
 	GameChatVisionLoop_OnMode(_GCM["machine"]["state"], _GCM["app"])
 }
 
-; Shows the chat indicator again after a hotstring preview took the shared
-; tooltip surface: the indicator stays for the whole chat.
-_GCM_KeepIndicator() {
+; Shows the chat indicator in chat mode, unless paused, and hides it otherwise;
+; a state already shown is not drawn again.
+_GCM_SyncIndicator() {
 	global _GCM
-	try _GCM["ports"]["indicator"].Call(true)
+	Visible := _GCM["machine"]["state"] == GameKeysName.ChatState.CHAT && !_GCM["paused"]
+	if Visible == _GCM["indicator"]
+		return
+	_GCM["indicator"] := Visible
+	try _GCM["ports"]["indicator"].Call(Visible, _GCM["hwnd"])
 	catch as Err
-		LoggerError("GameChat", "The chat indicator could not be shown again: {1}.", Err.Message)
+		LoggerError("GameChat", "The chat indicator could not be updated: {1}.", Err.Message)
 }
 
-; The chat indicator on the shared typing tooltip, which owns its look and never
-; takes the focus. Shown while the surface is free, so a hotstring preview
-; keeps its place; no auto-hide, as it lasts the chat.
-_GCM_ShowIndicator(Visible) {
-	if !Visible {
-		TooltipHide("GameChat")
-		return
-	}
-	if !TooltipIsVisible()
-		TooltipShow(t("menu.layout.game_chat_indicator"), 0, false)
+; The chat indicator on its own notice banner, centred at the top of the game
+; window's monitor; no auto-hide, as it lasts the chat.
+_GCM_ShowIndicator(Visible, Hwnd) {
+	GameChatPorts_Badge(Visible, Visible ? t("menu.layout.game_chat_indicator") : "", Hwnd)
 }
 
 /** Forgets the controller (test seam). */
