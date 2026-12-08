@@ -609,9 +609,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       re-checked since). Convert the remaining reloading commands: restore/clear scope rows of the other categories
       through `ConfigScopeCommitLive`, feature and category switches, tap-hold commands, new Win and physical slots;
       keep reloads only for language, paths, factory reset, restore from backup and updater channel.
-- [ ] **[CODE] Linux template counters file format.** macOS writes `{"counters":…,"version":1}`, Linux
-      (`linux/hotstrings/engine/template/counters.lua`) still a flat object: align Linux on macOS.
-
 - [ ] **User workflows, what is left (maintainer request, 2026-11-25; branch `feat/user-workflows`).** On macOS and
       Linux the model, runner, `run_workflow` action and editor window are built
       ([data README](static/ergopti_plus/_shared/shortcuts/data/workflows/README.md)). Left, in this order:
