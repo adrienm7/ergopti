@@ -119,6 +119,22 @@ helpers.describe("updated daemon start watch (linux-update-successor-ready)", fu
 		cleanup(s)
 	end)
 
+	-- Every failed start used to leave its whole build aside, one more per failure.
+	helpers.it("(update-failed-latest) keeps only the latest build that did not start and deletes earlier ones", function()
+		local s = scenario({})
+		local older = s.root .. ".failed-12345"
+		assert(os.execute("mkdir -p " .. quote(older)))
+		write(older .. "/marker", "older")
+		watch("relay", s, { launcher(s, nil) })
+		local log = read(s.log) or ""
+		local failed = log:match("the new one is at (%S+)%.\n")
+		helpers.assert_true(failed ~= nil, log)
+		helpers.assert_eq(read(failed .. "/marker"), "new", "the latest failed build is kept")
+		helpers.assert_nil(read(older .. "/marker"), "an earlier failed build is deleted")
+		helpers.assert_contains(log, "The earlier failed build " .. older .. " is removed.")
+		cleanup(s)
+	end)
+
 	helpers.it("(update-successor-watch) rolls back a daemon that quits during the probation or reports garbage", function()
 		for _, case in ipairs({ { "999999999", "quit during the probation" }, { "x1", "an invalid boot report" } }) do
 			local s = scenario({})

@@ -99,7 +99,9 @@ watcher (`WATCH_SCRIPT`), the Windows boot-ready and probation contract: the
 daemon reports its pid to a one-shot token (`infra/updater_boot_ready.lua`, after
 `BootProfiler.complete()`), and a daemon that does not within 60 s, reports
 garbage or dies in 0.75 s is stopped, its tree moved to `<root>.failed-<pid>`,
-`<root>.old` put back and the previous daemon started. The relay runs the
+`<root>.old` put back and the previous daemon started; only that latest
+`<root>.failed-*` is kept, earlier ones are deleted (decision 2026-12-08,
+same on macOS and Windows). The relay runs the
 watcher itself; under systemd it is a `systemd-run --user --collect` transient
 unit (the service's cgroup would kill it), the token goes through
 `systemctl --user set-environment`, and a refused restart or a Quit

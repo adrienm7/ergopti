@@ -18,7 +18,8 @@
 --- one-shot token (infra/updater_boot_ready.lua), keeps the installation once
 --- the daemon reports its pid there and survives 0.75 s, and otherwise stops
 --- it, moves the installation to <root>.failed-<pid>, puts <root>.old back and
---- starts the previous daemon. Under the unit the watcher is a transient
+--- starts the previous daemon. Only that latest failed build is kept: earlier
+--- <root>.failed-* builds are deleted, each deletion logged. Under the unit the watcher is a transient
 --- systemd-run unit, since the service's cgroup would kill it on restart.
 --- The watcher's wait is the new daemon's startup, so a Quit lands in that
 --- daemon: it writes `quit` to the token (infra/updater_boot_ready.lua) and the
@@ -175,6 +176,14 @@ M.WATCH_SCRIPT = table.concat({
 	'	note "The previous installation could not be restored: it stays at $root.old, the new one at $failed."',
 	'	finish; exit 1',
 	'fi',
+	-- Only the latest build that did not start is kept for diagnosis (maintainer
+	-- decision 2026-12-08); earlier ones are superseded downloads.
+	'for older in "$root".failed-*; do',
+	'	[ "$older" = "$failed" ] && continue',
+	'	[ -e "$older" ] || [ -L "$older" ] || continue',
+	'	if rm -rf -- "$older"; then note "The earlier failed build $older is removed."',
+	'	else note "The earlier failed build $older could not be removed."; fi',
+	'done',
 	'note "The updated daemon did not start ($failure): the previous installation is back and the new one is at $failed."',
 	'finish',
 	'[ "$mode" = systemd ] && { systemctl --user start "$unit"; exit 9; }',
