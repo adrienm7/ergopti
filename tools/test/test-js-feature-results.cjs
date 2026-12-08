@@ -509,7 +509,7 @@ console.log(
 require('./fixtures/common-unit-admission-controls.cjs')
 	.run()
 	.then((count) => {
-		assert.equal(count, 69, 'complete source plan, Unit writer admission and refusal diagnostics');
+		assert.equal(count, 70, 'complete source plan, Unit writer admission and refusal diagnostics');
 	})
 	.catch((error) => {
 		console.error(error);

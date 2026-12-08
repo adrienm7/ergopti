@@ -174,10 +174,16 @@ function selectUnitJobs(plan, jobs, identity) {
 			if (writerLags) error.writerStepLag = true;
 			throw error;
 		}
+		// A lot a partial rerun did not execute again is listed as a copy under the
+		// new attempt; its journal names the attempt that really ran it.
+		const { producingAttempt } = require('./site-deploy-admission.cjs');
 		selected[row.feature] = {
 			suite: row.suite,
 			job_id: String(job.id),
-			run_attempt: String(latest)
+			run_attempt: producingAttempt(
+				job,
+				found.map((candidate) => ({ job: candidate }))
+			)
 		};
 	}
 	return selected;

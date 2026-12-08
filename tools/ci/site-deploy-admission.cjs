@@ -641,6 +641,7 @@ module.exports = {
 	collect,
 	readCurrentRun,
 	selectSiteJobs,
+	producingAttempt,
 	admitProducer,
 	producerConclusionAdmitted,
 	PRODUCER_CONCLUSIONS,

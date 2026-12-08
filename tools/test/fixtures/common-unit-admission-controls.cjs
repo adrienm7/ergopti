@@ -173,6 +173,24 @@ async function run() {
 	const older = { ...structuredClone(jobs[0]), id: 99, run_attempt: 1, conclusion: 'failure' };
 	assert.equal(selectUnitJobs(plan, [...jobs, older], identity).menus.run_attempt, '2');
 	controls++;
+	// Run 48094052678: gh run rerun --failed listed the lots it did not run
+	// again as copies under attempt 2, with attempt 1's times; their journals
+	// name attempt 1, the attempt that really ran them.
+	const times = { started_at: '2026-12-08T15:40:00Z', completed_at: '2026-12-08T15:52:00Z' };
+	const ran = { ...structuredClone(jobs[0]), id: 98, run_attempt: 1, ...times };
+	const copied = [{ ...structuredClone(jobs[0]), ...times }, ...jobs.slice(1), ran];
+	assert.equal(selectUnitJobs(plan, copied, identity).menus.run_attempt, '1');
+	const rerun = [
+		{
+			...structuredClone(jobs[0]),
+			started_at: '2026-12-08T16:40:00Z',
+			completed_at: times.completed_at
+		},
+		...jobs.slice(1),
+		ran
+	];
+	assert.equal(selectUnitJobs(plan, rerun, identity).menus.run_attempt, '2');
+	controls++;
 	// Retain the refused API status with the exact role and highest attempt.
 	for (const [status, conclusion] of [
 		['queued', null],
