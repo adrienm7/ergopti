@@ -21,6 +21,8 @@ class _THR_World {
 	Now := 1000
 	Events := []
 	Script := []
+	; The modifier bits held when a key is struck (TapHoldRollHeldModifiers).
+	Modifiers := 0
 
 	Log(Text) => this.Events.Push(Text)
 
@@ -45,6 +47,7 @@ class _THR_World {
 			"is_down", (Sc) => World.Down.Has(Sc),
 			"tick", () => World.Now,
 			"sleep", Step,
+			"modifiers", () => World.Modifiers,
 			"replay", (ScanCodes) => World.Log("replay:" . _THR_Join(ScanCodes)))
 	}
 }
@@ -144,6 +147,33 @@ _THR_NestedIsAHold() {
 }
 Test("tap-hold roll: a key struck and let go under it is typed under its hold (tap-hold-roll-is-a-tap-2026-10-01)",
 	_THR_NestedIsAHold)
+
+; A keyboard macro's Ctrl+V struck under Space held as Shift: Ctrl down, V down
+; and up, Ctrl up, all within a few milliseconds, before Space decides. The V
+; is sent again after its Ctrl came up, so the replay must carry the Ctrl it
+; was struck under, or it types « V » instead of Ctrl+Shift+V (tester report,
+; 2026-12-08).
+_THR_MacroCtrlSurvivesTheReplay() {
+	World := _THR_World()
+	Sent := []
+	Inside(W) {
+		W.Modifiers := TapHoldRollHeldModifiers((Name) => Name == "Ctrl")
+		W.Down[0x2F] := true
+		W.Script := [(X) => (X.Down.Delete(0x2F), X.Modifiers := 0)]
+		Ports := W.KeyPorts()
+		Ports["replay"] := (Keys) => _TapHoldRollReplay(Keys, (Text) => Sent.Push(Text))
+		TapHoldRollOtherKey("*SC02F", Ports)
+	}
+	_THR_Run(World, Inside, true)
+	AssertEqual(1, Sent.Length, "the V is sent again once")
+	AssertEqual("{Blind}^{SC02F}", Sent[1],
+		"the V is sent again under the Ctrl it was struck with, even though that Ctrl came up before the replay")
+	AssertEqual("{Blind}{SC010}", TapHoldRollReplayKeys(0x10), "a key struck with no modifier is sent bare")
+	AssertEqual("{Blind}^+{SC02F}", TapHoldRollReplayKeys(0x2F | TapHoldRollHeldModifiers((Name) => Name == "Ctrl" || Name == "Shift")),
+		"every modifier held at the strike is carried")
+}
+Test("tap-hold roll: a key struck under a modifier is sent again under it after that modifier came up (roll-replay-keeps-strike-modifiers)",
+	_THR_MacroCtrlSurvivesTheReplay)
 
 _THR_ThresholdIsAHold() {
 	World := _THR_World()

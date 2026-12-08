@@ -56,6 +56,15 @@ global TAPHOLD_ROLL_KEYS := _TapHoldReadRollKeys()
 global TAPHOLD_ROLL_POLL_MS := 5
 global TAPHOLD_ROLL_REPLAY_SEND_LEVEL := 4
 
+; A waiting key is queued with the modifiers held when it was struck, as bits
+; above its scan code, and sent again under them. The replay used to read the
+; modifiers live: a keyboard macro's Ctrl+V (Ctrl down, V down and up, Ctrl up
+; within a few ms) struck under an undecided Space held as Shift was sent again
+; after its Ctrl had come up, and typed « V » instead of Ctrl+Shift+V.
+global TAPHOLD_ROLL_SC_MASK := 0xFFFF
+global TAPHOLD_ROLL_MODIFIER_BITS := [[0x10000, "Ctrl", "^"], [0x20000, "Alt", "!"],
+	[0x40000, "LWin", "#"], [0x80000, "RWin", "#"], [0x100000, "Shift", "+"]]
+
 ; The undecided key and the keys waiting for it. "generation" tells one press
 ; from the next; "outcomes" holds, per key, what was decided and whether the
 ; hold was pressed, until the key's owner reads it. Owned here and reached
@@ -333,10 +342,39 @@ _TapHoldRollResolve(Decision, OnlyKeyId := "", Ports := 0, ExpectedOwner := 0) {
 		_TapHoldRollPort(Ports, "replay", (Keys) => _TapHoldRollReplay(Keys, SendEvent, Owner)).Call(Queue)
 }
 
+; The modifiers logically held now, as the bits a queued key carries.
+; @param IsDownFn {Func} (Name) -> logical state; GetKeyState by default.
+; @returns {Integer}
+TapHoldRollHeldModifiers(IsDownFn := 0) {
+	global TAPHOLD_ROLL_MODIFIER_BITS
+	if !HasMethod(IsDownFn, "Call")
+		IsDownFn := GetKeyState
+	Bits := 0
+	for Modifier in TAPHOLD_ROLL_MODIFIER_BITS
+		if IsDownFn.Call(Modifier[2])
+			Bits |= Modifier[1]
+	return Bits
+}
+
+; The Send text of one queued key: its scan code under the modifiers it was
+; struck with. {Blind} leaves a modifier still down as it is and presses, for
+; this key only, one that came up since.
+; @param Entry {Integer} Scan code, with TAPHOLD_ROLL_MODIFIER_BITS above it.
+; @returns {String}
+TapHoldRollReplayKeys(Entry) {
+	global TAPHOLD_ROLL_SC_MASK, TAPHOLD_ROLL_MODIFIER_BITS
+	Prefix := ""
+	for Modifier in TAPHOLD_ROLL_MODIFIER_BITS
+		if (Entry & Modifier[1]) && !InStr(Prefix, Modifier[3])
+			Prefix .= Modifier[3]
+	return "{Blind}" . Prefix . "{" . Format("SC{:03X}", Entry & TAPHOLD_ROLL_SC_MASK) . "}"
+}
+
 ; Sends keys again as the keys they are, press and release: the hook suppresses
 ; the release of a key whose press a hotkey suppressed, and a key still held
 ; types on through its own auto-repeat.
-; @param ScanCodes {Array} Scan codes, extended ones above 0x100.
+; @param ScanCodes {Array} Scan codes, extended ones above 0x100, each with the
+;        modifier bits it was struck under (TapHoldRollReplayKeys).
 ; @param SendFn {Func} Keystroke sender; injectable without typing into the OS.
 _TapHoldRollReplay(ScanCodes, SendFn := SendEvent, Owner := 0) {
 	if !IsObject(Owner)
@@ -351,7 +389,7 @@ _TapHoldRollReplay(ScanCodes, SendFn := SendEvent, Owner := 0) {
 			; SendEvent may yield between keys: a pause interrupts this same thread.
 			if A_IsSuspended || !TapHoldOwnerCurrent(Owner)
 				return
-			SendFn.Call("{Blind}{" . Format("SC{:03X}", Sc) . "}")
+			SendFn.Call(TapHoldRollReplayKeys(Sc))
 		}
 	} finally SendLevel(PreviousLevel)
 }
@@ -360,9 +398,11 @@ _TapHoldRollReplay(ScanCodes, SendFn := SendEvent, Owner := 0) {
 ; the decision the order of the keys gives.
 ; @param HotkeyName {String} The hotkey that fired; A_ThisHotkey by default.
 ; @param Ports {Map} Test seams: "is_down"(ScanCode), "tick"(), "sleep"(Ms),
-;        "replay"(ScanCodes).
+;        "replay"(ScanCodes), "modifiers"() (TapHoldRollHeldModifiers).
 TapHoldRollOtherKey(HotkeyName := unset, Ports := 0) {
 	global TAPHOLD_ROLL_POLL_MS
+	; Read first, while a macro's modifier is likeliest to still be down.
+	Held := _TapHoldRollPort(Ports, "modifiers", TapHoldRollHeldModifiers).Call()
 	Observer := TapHoldNewOwner()
 	if A_IsSuspended
 		return
@@ -370,6 +410,7 @@ TapHoldRollOtherKey(HotkeyName := unset, Ports := 0) {
 	if !RegExMatch(Name, "i)SC([0-9A-F]{3})$", &Found)
 		throw ValueError("A typing-key roll hotkey must be named by its scan code.", -1, Name)
 	Sc := Integer("0x" . Found[1])
+	Entry := Sc | Held
 	global _KeyCombinationChordBusy
 	if KeyCombinationChordIsBusy() {
 		KeyCombinationChordInterrupt(Sc)
@@ -390,7 +431,7 @@ TapHoldRollOtherKey(HotkeyName := unset, Ports := 0) {
 			; output is out (TapHoldRollUndecided).
 			Undecided := false
 			if (State["tapping"] != "") {
-				State["late"].Push(Sc)
+				State["late"].Push(Entry)
 				Late := true
 			}
 		} else {
@@ -401,7 +442,7 @@ TapHoldRollOtherKey(HotkeyName := unset, Ports := 0) {
 			; The undecided key's own auto-repeat belongs to its owner.
 			if (Sc == State["sc"])
 				return
-			State["queue"].Push(Sc)
+			State["queue"].Push(Entry)
 			Second := State["waiting"]
 			State["waiting"] := true
 			Generation := State["generation"]
@@ -412,7 +453,7 @@ TapHoldRollOtherKey(HotkeyName := unset, Ports := 0) {
 		if Late
 			return
 		if TapHoldOwnerCurrent(Observer) && !A_IsSuspended
-			_TapHoldRollPort(Ports, "replay", (Keys) => _TapHoldRollReplay(Keys, SendEvent, Observer)).Call([Sc])
+			_TapHoldRollPort(Ports, "replay", (Keys) => _TapHoldRollReplay(Keys, SendEvent, Observer)).Call([Entry])
 		return
 	}
 	; A second key struck before either came up: typing rolling on.

@@ -71,6 +71,11 @@ destination without ambiguous TOML keys`, then `[menu] Preference save did not c
       ask the tester to retry, and on failure to send Débogage › Historique des touches after RCtrl+←. Follow-up:
       LAlt (hold = Alt) and Win (hold = Win) still re-send a synthetic modifier; a pass-through there needs the
       menu mask so a tap neither opens the menu bar nor the Start menu.
+- [ ] **[Windows] Shift + firmware Ctrl+V macro typed « V »** (same tester): the macro sends Ctrl down, V down/up,
+      Ctrl up within a few ms. Under Space held as Shift (an undecided roll key) the V waits and is sent again
+      after the decision, which read the modifiers live: Ctrl had come up, so Shift+V. A queued key now carries
+      the modifiers held when it was struck (`TapHoldRollReplayKeys`). Field check: Shift (Space) + macro key
+      pastes as plain text.
 
 ## Handover 2026-12-06 (Windows session, read first)
 
