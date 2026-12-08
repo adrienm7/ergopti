@@ -176,6 +176,8 @@ export const ERGOPTI_PLUS_ANCHORS = Object.freeze({
  */
 export const LEGACY_PAGES = Object.freeze({
 	'/benchmarks': Object.freeze({ target: '/ergopti/benchmarks', anchors: Object.freeze({}) }),
+	'/editeur': Object.freeze({ target: '/studio', anchors: Object.freeze({}) }),
+	'/ergopti-plus-old': Object.freeze({ target: '/ergopti-plus', anchors: Object.freeze({}) }),
 	'/informations': Object.freeze({ target: '/ergopti/informations', anchors: Object.freeze({}) }),
 	'/utilisation': Object.freeze({
 		target: '/ergopti/installation',

@@ -417,6 +417,15 @@ async function expectStudioWorkspace(page, origin, basePath, route) {
 async function exerciseRedirects(page, origin, basePath) {
 	for (const [from, to] of REDIRECTS) {
 		const target = origin + basePath + to;
+		// The meta refresh is for visitors without JavaScript: outside a
+		// noscript it fires once the redirect page has loaded and races the
+		// script's own navigation, which WebKit failed as an internal error.
+		const html = await (await fetch(origin + basePath + from)).text();
+		assert.doesNotMatch(
+			html.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''),
+			/http-equiv=["']?refresh/i,
+			'Former address ' + from + ' refreshes only without JavaScript'
+		);
 		// The redirect replaces the location while the first page is still
 		// loading; a long-lived page then sometimes never settled its next
 		// navigation, so each former address opens in a page of its own.

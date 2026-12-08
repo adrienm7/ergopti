@@ -48,6 +48,17 @@ query added after it.
 			'ipt>'
 	);
 
+	// The meta refresh is for visitors without JavaScript only, so it sits in
+	// a noscript: parsed after the script's location.replace, it also fired
+	// once the small redirect page had loaded and started a second navigation
+	// that cancelled the first (WebKit then failed the redirect outright).
+	// Raw HTML like the script above, so hydration never walks into it.
+	let noScriptRefresh = $derived(
+		'<noscript><meta http-equiv="refresh" content="0;url=' +
+			resolveWithQuery(legacy.target, resolve).replaceAll('&', '&amp;').replaceAll('"', '&quot;') +
+			'" /></noscript>'
+	);
+
 	onMount(() => {
 		if (window.__ergoptiLegacyRedirect) return;
 		const [route, anchor] = legacyTarget(legacy, location.hash).split('#');
@@ -59,7 +70,7 @@ query added after it.
 	<title>Page déplacée</title>
 	<meta name="robots" content="noindex" />
 	{@html forward}
-	<meta http-equiv="refresh" content={'0;url=' + resolveWithQuery(legacy.target, resolve)} />
+	{@html noScriptRefresh}
 </svelte:head>
 
 <section class="bloc-introduction">
