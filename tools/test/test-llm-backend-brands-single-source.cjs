@@ -106,9 +106,16 @@ for (const [rel, needle] of Object.entries(READERS)) {
 	assert.ok(source.includes(needle), `${rel} reads the shared brand file`);
 }
 
-// The three button builders put the emoji first, then one space, then the model.
+// The three button builders put the emoji first, then one space, then the model:
+// the two Lua drivers through the shared caption, Windows in its own port.
+const shared = fs.readFileSync(path.join(SP, '_shared/ai/engine/selector_caption.lua'), 'utf8');
+assert.match(shared, /return emoji \.\. " " \.\. model_text/, 'shared Lua button: emoji first');
 const mac = fs.readFileSync(path.join(SP, READERS_KEY('macos')), 'utf8');
-assert.match(mac, /return emoji \.\. " " \.\. model_text/, 'macOS button: emoji first');
+assert.match(
+	mac,
+	/return require\("ai\.engine\.selector_caption"\)\.compose\(emoji, model_text\)/,
+	'macOS button: the shared caption'
+);
 const win = fs.readFileSync(path.join(SP, 'windows/ai/engine/settings/models.ahk'), 'utf8');
 assert.match(
 	win,
@@ -118,8 +125,8 @@ assert.match(
 const lin = fs.readFileSync(path.join(SP, 'linux/ai/engine/api/backend_brands.lua'), 'utf8');
 assert.match(
 	lin,
-	/return M\.emoji\(backend\) \.\. " " \.\. model_text/,
-	'Linux button: emoji first'
+	/return require\("ai\.engine\.selector_caption"\)\.compose\(M\.emoji\(backend\), model_text\)/,
+	'Linux button: the shared caption'
 );
 
 // The page draws what the driver injects; it types no emoji of its own.
