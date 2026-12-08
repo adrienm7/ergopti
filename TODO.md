@@ -607,9 +607,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
     ~3925–3950).
   - Linux `app_update` and the model pull show a percentage but no size or speed (`bridge.lua` always passes
     `update(p,null,null,null,null)`).
-- [ ] **[CODE] No hidden downloads, the rest.** macOS and Linux managed Python, MLX and Ollama scripts (start with
-      Linux `modules/keymap/managed_python.lua`), the updater keeping old downloads, Windows
-      `vendor/ergopti_screen_vision_worker.ps1`; then a gate that nothing heavy downloads with AI off.
 - [ ] **[CODE] Live tray commands, the rest** (2026-12-04 branch `perf/menu-live-apply-*`; the keyboard slots, tap
       keys, key combinations, gesture slots and script chords apply live since 15a4518d0b..23bc9869aa; the rest not
       re-checked since). Convert the remaining reloading commands: restore/clear scope rows of the other categories
