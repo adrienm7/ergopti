@@ -5,4 +5,4 @@ description = "v26 deletes every per-category hotstring section order the remove
 drivers = ["ahk", "hs", "linux"]
 outcome = "migrated"
 from_version = 25
-to_version = 26
+to_version = 27

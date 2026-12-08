@@ -1,0 +1,43 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_sections_fan_out_on_windows/expected.toml
+
+[_meta]
+schema_version = 27
+
+[hotstrings.french_autocorrection.circumflex_ambiguous]
+enabled = true
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.circumflex]
+enabled = false
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.diaeresis]
+enabled = false
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.ligature_oe]
+enabled = false
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.foreign_words]
+enabled = false
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.proper_names]
+enabled = false
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.elision]
+enabled = true
+
+[hotstrings.autocorrection.brands_consumer]
+enabled = true
+
+[hotstrings.autocorrection.brands_dev]
+enabled = true
+
+[hotstrings.autocorrection.brands_risky]
+enabled = true
+
+[hotstrings.french_autocorrection.acronyms]
+enabled = true

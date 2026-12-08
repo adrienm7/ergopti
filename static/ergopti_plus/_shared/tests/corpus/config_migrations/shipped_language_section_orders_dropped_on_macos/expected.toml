@@ -1,7 +1,7 @@
 # _shared/tests/corpus/config_migrations/shipped_language_section_orders_dropped_on_macos/expected.toml
 
 [_meta]
-schema_version = 26
+schema_version = 27
 
 [script]
 locale = "fr"

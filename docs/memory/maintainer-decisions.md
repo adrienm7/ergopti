@@ -3648,10 +3648,13 @@ Answers to the decisions the agents had taken and left « to review »; each sta
 ## The hotstring taxonomy of 2026-12-04
 
 The bundled hotstrings are split by meaning, each section one menu checkbox on
-the three drivers (`[hotstrings.<group>.<id>] enabled`), with no migration of
-the retired keys (`names`, `abbreviations`, `technical_terms`, `accents`,
+the three drivers (`[hotstrings.<group>.<id>] enabled`). Since 2026-12-08 the
+retired keys (`names`, `abbreviations`, `technical_terms`, `accents`,
 `errors`, `minus`, `typographic_apostrophe`, `text_expansion`,
-`text_expansion_auto`). Neutral autocorrection: `brands_consumer`,
+`text_expansion_auto`) fan out to every section their entries moved into
+through config step `v26_to_v27` of the shared `migrations.toml`, on all three
+drivers; a choice already stored for a successor wins, and the retired key is
+then deleted. Neutral autocorrection: `brands_consumer`,
 `brands_dev`, `acronyms_tech`, `acronyms_general` on; `brands_risky`, `media`,
 `data_science`, `typesetting` off. Neutral ★: `text_expansion_brands` on (the
 brand's own casing), `text_expansion_git` off. French autocorrection:
