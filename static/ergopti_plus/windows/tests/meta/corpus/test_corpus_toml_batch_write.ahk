@@ -30,7 +30,7 @@
 ; =====================================
 ; =====================================
 
-global _CTBW_VECTOR_COUNT := 144
+global _CTBW_VECTOR_COUNT := 146
 
 _CTBW_CorpusText() {
 	static Text := FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\toml\batch_write_vectors.json", "UTF-8")

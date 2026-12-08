@@ -837,6 +837,34 @@ _TOML_ConfigPathUnder(Parts, Prefix) {
 	return true
 }
 
+; The index of the last retained record that is a dotted line of the same table as
+; a new leaf below its owner header (its key has more parts than the leaf's own
+; name), or 0. A record the batch removes or cannot address is never chosen, so
+; the line after it is always written.
+_TOML_ConfigLastDottedSibling(Records, Parts, OwnerLength, Dropped, Expected) {
+	Found := 0
+	if Parts.Length - OwnerLength < 2
+		return 0
+	for Index, Record in Records {
+		Path := Record.Path
+		if Path.Length != Parts.Length || _TOML_ConfigPathDropped(Path, Dropped)
+			continue
+		Same := true
+		loop Parts.Length - 1 {
+			if Path[A_Index] !== Parts[A_Index] {
+				Same := false
+				break
+			}
+		}
+		if !Same
+			continue
+		Desired := _TOML_DocumentLookup(Expected, Path)
+		if Desired["found"] && !Desired["blocked"]
+			Found := Index
+	}
+	return Found
+}
+
 _TOML_ConfigPathDropped(Parts, Prefixes) {
 	for Prefix in Prefixes {
 		if _TOML_ConfigPathUnder(Parts, Prefix)
@@ -1334,6 +1362,8 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	}
 	Pending := Map()
 	Pending.CaseSense := "On"
+	; New dotted lines placed right after their last sibling record, by its index.
+	AfterRecord := Map()
 	NewTables := Map()
 	NewTables.CaseSense := "On"
 	HeaderAdmission := Map()
@@ -1406,14 +1436,24 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 					&& _TOML_ConfigPathUnder(Parts, Header)
 				Owner := Header
 		}
-		Identity := _TOML_ConfigPathName(Owner)
-		if !Pending.Has(Identity)
-			Pending[Identity] := []
 		Relative := []
 		loop Parts.Length - Owner.Length
 			Relative.Push(Parts[Owner.Length + A_Index])
-		Pending[Identity].Push(_TOML_ConfigPathName(Relative) . " = "
-			. TOML_RenderValue(Desired["value"]) . "`n")
+		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . "`n"
+		; A table dotted keys already define takes the new key as one more dotted
+		; line after its last sibling, as the shared writer does
+		; (_shared/core/text/engine/toml_codec/writer.lua), not at its header.
+		Sibling := _TOML_ConfigLastDottedSibling(Records, Parts, Owner.Length, Dropped, Expected)
+		if Sibling {
+			if !AfterRecord.Has(Sibling)
+				AfterRecord[Sibling] := []
+			AfterRecord[Sibling].Push(Line)
+			continue
+		}
+		Identity := _TOML_ConfigPathName(Owner)
+		if !Pending.Has(Identity)
+			Pending[Identity] := []
+		Pending[Identity].Push(Line)
 	}
 	Content := "", Current := "", RecordIndex := 0
 	Append(Text) {
@@ -1465,6 +1505,9 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 						. TOML_RenderValue(Desired["value"])
 						. (TOML_EndsWithLineBreak(PhysicalRecord.Text) ? "`n" : ""))
 				}
+				if AfterRecord.Has(RecordIndex)
+					for Text in AfterRecord[RecordIndex]
+						Append(Text)
 			default:
 				Append(PhysicalRecord.Text)
 		}

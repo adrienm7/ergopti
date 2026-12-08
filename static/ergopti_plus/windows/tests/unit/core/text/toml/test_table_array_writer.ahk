@@ -407,12 +407,14 @@ Test("toml config document writer: new sections share one header admission (toml
 	_TBUI_NewSectionsShareOneAdmission)
 
 ; A header the source has already closed (a dotted key owns the namespace)
-; still falls back to its physical owner while its siblings get headers.
+; still falls back to its physical owner while its siblings get headers: the
+; new key joins its dotted sibling as one more line after it, as the shared
+; writer places it (batch_write_vectors.json, *-gains-new-keys-beside-its-siblings).
 _TBUI_RefusedHeaderFallsBackPerSection() {
 	Source := "[a]`nb.c = 1`n"
 	Updates := [{ Section: "a.b", Key: "d", Value: 2 }, { Section: "z", Key: "k", Value: 3 }]
 	Result := TOML_BuildConfigDocumentCandidate(Source, Updates, [])
-	AssertEqual("[a]`nb.d = 2`nb.c = 1`n[z]`nk = 3`n", Result["content"])
+	AssertEqual("[a]`nb.c = 1`nb.d = 2`n[z]`nk = 3`n", Result["content"])
 	AssertEqual(3, Result["header_admission_parses"],
 		"the refused batch parse is followed by one parse per candidate header")
 }
