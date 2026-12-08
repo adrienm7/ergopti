@@ -89,7 +89,14 @@ every maintainer request here.
       smoke names the owners of the boot's repeated work (`BOOT_WORK_OWNERS`), the Studio speed checks time the
       analysers against a reference table walk (`tools/test/lib/table-walk-speed.cjs`), row counts read their
       declaration, count ratchets compare named ledgers (`tools/test/lib/known-debt.cjs`) and the TOML cost tests
-      compare two input sizes. Left, each needing a measurement or a design first:
+      compare two input sizes. On 2026-12-09 the antivirus surface names each key-state read by file and owner with
+      its file's reason (`tools/ci/windows-exe-key-state-sites.json`, the exe gate only reports the total, formerly
+      a ceiling of 58), and the Rule A literals (`shared-literal-inventory-ledger.json`, by constant name per driver
+      and kind) and the Rule B folders (`structure-folder-bounds-ledger.json`, by folder) are named ledgers instead
+      of nineteen and eighteen bare counts. Left, each needing a measurement or a design first:
+  - The other script ceilings of `tools/ci/windows-exe-av-surface.json` (`send_input_api` 73, `powershell_mentions`
+    44, `injection_wording` 11, the bundle's `send_input_api` 127 and `powershell_mentions` 10) are still bare
+    counts; `ahkPatternSites` names script sites the same way, the bundle needs a per-member identity first.
   - `unit/ai/api/test_post_save_owner.ahk` still caps one API save at 400 registry deep compares for the owners
     its `_WAPO_GUARD_COMPARE_OWNERS` table does not name yet. Since 2026-11-24 the two anonymous transition guards
     (104 of the 152 compares measured 2026-11-22) are bounded by their traced unit instead,
