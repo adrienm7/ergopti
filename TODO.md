@@ -347,6 +347,10 @@ baseline as violations go.
       `testEscapeClosesThePromptAsItsCloseButtonDoes`, proved by the macOS launcher XCTest CI cell), and its walk
       with Full Keyboard Access and its accessibility tree are an XCTest too
       (`UpdatePromptAccessibilityTests.swift`, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: that XCTest's first green macOS CI cell.
+- [ ] **[CODE] Metrics windows: wrap the cut text at 320 px and 400 % (maintainer condition for v1.1.3,
+      2026-12-08).** Wrap the « — » cells, the « Hold » and « Application » headers and the split labels of the
+      typing and apps metrics windows at 320 px and 400 % zoom, then lower the 29 zoom rows raised to the Linux
+      runner's counts in ead7e196f0 back down (`tools/test/browser/app-windows-zoom-baseline.json`).
 - [ ] **Cognitive.** Consistent navigation, visible labels and timed notices are gates since the nineteenth pass
       (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates; 18 site controls and the app windows'
       `visible-label` rows ratcheted, to bring down); every metric and setting has its help text. Error messages: the
