@@ -723,7 +723,11 @@ it back with `io.open(path, "rb")`; never parse the frames from task stdout.
 `hs.pathwatcher:start()` returns the watcher object and hides the underlying
 `FSEventStreamStart` Boolean. Lua tests can prove the exposed startup transaction
 and rollback contract, but an actual native start refusal requires a macOS
-binding-level or fault-injection test.
+binding-level or fault-injection test. That object is userdata: a
+`type(watcher) ~= "table"` check refused every real watcher and left the layout
+sources cache unarmed on every Mac (2026-12-08), while table fakes passed. Check
+for a callable `stop` on userdata or table, and give a test a userdata fake
+(`debug.setmetatable` on a closed `io.tmpfile()`).
 
 ## Keyboard and OS integration
 
@@ -2476,6 +2480,24 @@ Karabiner runtime starts (`diagnostics/adapters/runtime_capture_port.lua`, dorma
 `[karabiner] runtime = "owned"`; checked 2026-10-31). Action: native position
 capture on macOS is item 31's production capture owner; do not plan it as
 separate work.
+
+### project-hs-installed-source-owner-outlives-the-lua-vm
+
+The signed module `installed_physical_source.so` keeps its acquired owner in a
+process-global (`active_owner`), which a reload does not reset: a new Lua VM
+gets `acquire() == nil`, with no reason, until the previous owner reports
+`closed()`, i.e. its final request was made (the userdata's `__gc` at
+`lua_close` makes it) and its capture child exited with 0, 74 or 77. A reload
+that boots before that child retires saw « the native owner refused to be
+acquired », the clock step failed (`clock_start_refused`) and Karabiner stayed
+unadmitted (2026-12-08). The capture port therefore acquires the owner before
+preparing its single-use session and retries a refusal (`ACQUIRE_ATTEMPTS` ×
+`ACQUIRE_RETRY_SEC`, inside the runtime owner's 30 s readiness budget); the
+installed-source port never latches a refusal. A child that died any other way
+keeps the owner unclosed until ErgoptiPlus quits, and the final loss says so.
+Action: a reason from the native `acquire` needs an owned runtime rebuild
+(`tools/build/owned_runtime_product_build.py`); until then read the day log's
+reload breadcrumb to tell a retiring owner from a refused identity.
 
 ### project-macos-boot-stages-measure-off-mac
 

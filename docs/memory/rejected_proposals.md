@@ -255,3 +255,16 @@ layout serial, lease token and epoch it was validated against. The Lua loop is
 not the cost (1-2 ms for the layout actions under the stub harness): the field
 phase lines `karabiner.layout_actions.keyboard_form` and `.key_codes` name the
 native half to reduce instead.
+
+## Caching the macOS ignored-window probe past its TTL for a slow application
+
+Do not stretch `IGNORED_WIN_TTL_SEC` (5 s) or reuse the last classification
+while a slow application stays in front to hide « Slow ignored-window probe »
+lines (2026-12-08: `focused_window` 284-501 ms, every other stage 0-1 ms). The
+probe never runs on the CGEventTap: watcher invalidations and the TTL timer run
+it on a timer turn, and the one cost is `hs.window.focusedWindow`, a synchronous
+Accessibility read that no Hammerspoon API makes asynchronous and that the
+0.5 s messaging timeout and the shared unanswered cooldown already bound. The
+TTL is the fail-closed fence for a missed focus or title event in a password
+context, so a longer cache trades that safety for less main-thread time.
+Reconsider only with a native asynchronous focused-window source.
