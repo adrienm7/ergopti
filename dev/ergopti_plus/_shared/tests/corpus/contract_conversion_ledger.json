@@ -153,6 +153,13 @@
 					"contract": "static/ergopti_plus/_shared/tests/lua/settings/toml_dotted_keys_contract.lua",
 					"moved": [
 						{
+							"case": "adds a new key as one more dotted line beside the dotted keys that already define its table",
+							"vectors": [
+								"section-dotted-table-gains-new-keys-beside-its-siblings",
+								"root-dotted-table-gains-new-keys-beside-its-siblings"
+							]
+						},
+						{
 							"case": "unchanged dotted value keeps every original byte",
 							"vectors": ["dotted-section-unchanged-value-keeps-every-byte"]
 						},

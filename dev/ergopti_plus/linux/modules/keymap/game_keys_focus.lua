@@ -11,7 +11,10 @@
 --- place; the game's chat key opens chat mode, where Ergopti types again (over
 --- the installed Ergopti XKB layout for a « physical » game when one is listed,
 --- maintainer decision of 2026-11-26, else through the emulation); Enter,
---- Escape, a focus change or AltGr+the resync key give game mode back.
+--- Escape, a focus change or AltGr+the resync key give game mode back. A game
+--- with a reference of its chat box (layout.game_chat_vision) is also looked
+--- at (hotstrings/engine/expander/game_chat_look.lua): the screen corrects a chat state the
+--- keys lost.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One owner of the session layout in games: the layout before the first
@@ -37,7 +40,8 @@ local LOG = "keymap.game_keys_focus"
 local KEY_RIGHTALT = 100
 
 local REQUIRED_DEPS = { "settings", "chat_settings", "emulation", "switcher", "set_game", "registry",
-	"held_modifiers", "indicator" }
+	"held_modifiers", "indicator", "look" }
+local LOOK_METHODS = { "update", "key_changed", "settings_changed", "stop", "refused" }
 
 -- XKB layout names whose letters are QWERTY, and variants that are not.
 local QWERTY_LAYOUTS = { us = 1, gb = 2, ie = 3, au = 4, ca = 5, es = 6, latam = 7, it = 8, pt = 9, br = 10,
@@ -68,7 +72,8 @@ local _listed = false
 ---   status), switcher = fn() -> an input_source_switch switcher, nil when the desktop has
 ---   none, set_game = fn(boolean) the tap-hold owner told whether a game has the focus,
 ---   registry = fn() -> decoded physical_keys.json, held_modifiers = fn() -> the keyboard
----   hook's held modifiers, indicator = { show = fn(), hide = fn() } the chat-mode indicator }
+---   hook's held modifiers, indicator = { show = fn(), hide = fn() } the chat-mode indicator,
+---   look = a hotstrings/engine/expander/game_chat_look.lua loop (its visible port calls M.on_vision) }
 function M.init(deps)
 	if _deps ~= nil then error("game_keys_focus: already initialized", 2) end
 	if type(deps) ~= "table" then error("game_keys_focus.init needs its collaborators", 2) end
@@ -76,6 +81,10 @@ function M.init(deps)
 		local dep = deps[name]
 		local valid = type(dep) == "function"
 		if name == "indicator" then valid = type(dep) == "table" and type(dep.show) == "function" and type(dep.hide) == "function" end
+		if name == "look" then
+			valid = type(dep) == "table"
+			for _, method in ipairs(LOOK_METHODS) do valid = valid and type(dep[method]) == "function" end
+		end
 		if not valid then error("game_keys_focus.init needs " .. name, 2) end
 	end
 	local registry = deps.registry()
@@ -275,11 +284,14 @@ local function apply_layout()
 	end)
 end
 
---- Applies a state change: the indicator, then the layout.
-local function state_changed()
+--- Applies a state change: the indicator, the layout, then the looks.
+--- @param by_keys boolean|nil The keys changed it: the screen waits out its grace.
+local function state_changed(by_keys)
 	if _machine.state == GameChat.CHAT then _deps.indicator.show() else _deps.indicator.hide() end
 	Logger.info(LOG, "Game chat state of %s: %s.", tostring(_app), _machine.state)
 	apply_layout()
+	if by_keys then _deps.look.key_changed() end
+	_deps.look.update(_app, _machine.state)
 end
 
 --- Follows a focus change, or the settings of the application in front.
@@ -317,7 +329,35 @@ function M.on_focus(app)
 		state_changed()
 	else
 		apply_layout()
+		_deps.look.update(app, _machine.state)
 	end
+end
+
+--- What the screen shows of the focused game's chat (game_chat_look.lua, once
+--- its confirmations agree): the same effects as a change by the keys.
+--- @param visible boolean
+function M.on_vision(visible)
+	if _deps == nil then return end
+	if GameChat.vision(_machine, visible) then state_changed() end
+end
+
+--- The references changed (a menu edit): the focused game is looked at afresh.
+function M.vision_changed()
+	if _deps ~= nil then _deps.look.settings_changed() end
+end
+
+--- Why the chat looks of a game stopped, nil while they run or never ran.
+--- @param app string|nil
+--- @return string|nil reason
+function M.vision_refused(app)
+	return _deps ~= nil and _deps.look.refused(app) or nil
+end
+
+--- A pause stops the looks; the resume looks again at the game in front.
+--- @param paused boolean
+function M.on_pause_change(paused)
+	if _deps == nil then return end
+	if paused then _deps.look.stop() else _deps.look.update(_app, _machine.state) end
 end
 
 --- M.on_focus once the owner is started: the daemon's focus callback runs in
@@ -353,7 +393,7 @@ function M.on_physical(evdev, value)
 	local held = _deps.held_modifiers() or {}
 	local _, changed = GameChat.key(_machine, _evdev_to_code[evdev], value ~= 0,
 		{ shift = held.shift == true, ctrl = held.ctrl == true, alt = held.alt == true, meta = held.meta == true })
-	if changed then state_changed() end
+	if changed then state_changed(true) end
 end
 
 --- The mode a key event belongs to: the mode its press was made in.
@@ -395,7 +435,7 @@ function M.consume_resync(detail)
 	end
 	if _evdev_to_code[detail.code] ~= settings.resync_key then return false end
 	Logger.info(LOG, "Resync chord in %s: back to game mode.", tostring(_app))
-	if GameChat.resync(_machine) then state_changed() end
+	if GameChat.resync(_machine) then state_changed(true) end
 	return true
 end
 
@@ -478,6 +518,7 @@ function M.production_deps(ports)
 		-- A desktop notification, the one transient surface the daemon owns
 		-- outside the hotstring preview: it expires by itself, so leaving chat
 		-- mode has nothing to take down.
+		look = require("hotstrings.engine.expander.game_chat_look").new(M.look_ports()),
 		indicator = {
 			show = function()
 				if notify == nil then return end
@@ -487,6 +528,74 @@ function M.production_deps(ports)
 			end,
 			hide = function() end,
 		},
+	}
+end
+
+--- The daemon's ports of the chat looks (hotstrings/engine/expander/game_chat_look.lua):
+--- the shared vision policy's settings and limits, the X focus and the screen
+--- vision service's window capture, the reference PNG decoded once per content.
+--- @return table ports
+function M.look_ports()
+	local Look = require("hotstrings.engine.expander.game_chat_look")
+	local Vision = require("layouts.engine.emulation.game_chat_vision")
+	local Timers = require("core.events.timer_scheduler")
+	local decoded, defaults = {}, nil
+	-- One session starts the screen vision service for every caller.
+	local function service()
+		return require("platform.system.vision.session").service()
+	end
+	-- The matcher options (auto_click_defaults.json), read once.
+	local function matcher_defaults()
+		if defaults == nil then
+			defaults = require("core.text.engine.json").decode(require("core.fs.adapters.file_system").read(
+				require("core.fs.engine.paths").shared("shortcuts/data/auto_click_defaults.json")))
+			if type(defaults) ~= "table" then error("auto_click_defaults.json is unreadable") end
+		end
+		return defaults
+	end
+	return {
+		settings = function() return require("infra.layout_emulation_preferences").game_chat_vision() end,
+		limits = function() return Vision.limits(require("core.timing.engine.timings")) end,
+		state = function() return _machine.state end,
+		now_ms = require("core.logger.engine.monotonic").now_ms,
+		after = function(ms, callback)
+			local handle = Timers.after(ms / 1000, callback)
+			return { stop = function() Timers.cancel(handle) end }
+		end,
+		window = function(app)
+			local Focus = require("platform.focus.x11_focus")
+			local window = Focus.query()
+			-- A native Wayland window has no X window: the screen cannot be read silently there.
+			local class = window and Focus.window_class(window) or nil
+			if window == nil or type(class) ~= "string" or class:lower() ~= tostring(app):lower() then
+				if os.getenv("WAYLAND_DISPLAY") ~= nil and os.getenv("WAYLAND_DISPLAY") ~= "" then
+					return nil, "capture_wayland_region"
+				end
+				return nil
+			end
+			return window
+		end,
+		frame = function(window) return service().window_frame(window) end,
+		capture = function(window, part, callback) service().capture_window_part(window, part, callback) end,
+		template = function(ref)
+			local path = require("settings.engine.paths").config(Look.FOLDER .. "/" .. ref.image)
+			local bytes = require("core.fs.adapters.file_system").read(path)
+			if type(bytes) ~= "string" then return nil, "template_unreadable" end
+			if decoded[path] ~= nil and decoded[path].bytes == bytes then return decoded[path].image end
+			local Json = require("core.text.engine.json")
+			local steps = Json.decode(require("core.fs.adapters.file_system").read(
+				require("core.fs.engine.paths").shared("shortcuts/data/workflows/steps.json")))
+			local image, reason = require("platform.system.vision.png_codec").decode_gray(bytes,
+				steps.limits.template_pixels_max)
+			if image == nil then return nil, reason or "template_unreadable" end
+			decoded[path] = { bytes = bytes, image = image }
+			return image
+		end,
+		match = function(image, template, callback)
+			service().match(image, { template }, matcher_defaults(), function(hits) callback(hits[1]) end)
+		end,
+		threshold = function() return matcher_defaults().threshold end,
+		visible = function(visible) M.on_vision(visible) end,
 	}
 end
 

@@ -16,7 +16,6 @@
 // is pinned to its [ui] key by tools/test/test-keystats-timings-single-source.cjs.
 const FOCUS_DELAY_MS = 80; // [ui] hotstring_editor_focus_delay_ms
 const EDIT_FOCUS_DELAY_MS = 50; // [ui] hotstring_editor_edit_focus_delay_ms
-const TOAST_MS = 1400; // [ui] hotstring_editor_toast_ms
 const ADD_ENTRY_DELAY_MS = 300; // [ui] hotstring_editor_add_entry_delay_ms
 
 function _t(key) {
@@ -1773,9 +1772,20 @@ function persist() {
 	toLua('save', payload);
 	render();
 
-	const t = document.getElementById('save-toast');
-	t.classList.add('show');
-	setTimeout(() => t.classList.remove('show'), TOAST_MS);
+	showSavedNotice();
+}
+
+/**
+ * Shows the « saved » notice until the reader's next key or click. A timer
+ * hid it after 1.4 s, before a slow reader had read it (WCAG 2.2.3): it now
+ * leaves only when the reader moves on.
+ */
+function showSavedNotice() {
+	const notice = document.getElementById('save-toast');
+	notice.classList.add('show');
+	const hide = () => notice.classList.remove('show');
+	for (const type of ['keydown', 'pointerdown'])
+		document.addEventListener(type, hide, { capture: true, once: true });
 }
 
 window.initData = function (d) {

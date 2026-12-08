@@ -224,9 +224,25 @@ local function ensure_connected()
 	return true
 end
 
---- Captures a window, or a rectangle of the root window.
---- @param target table { window = id }, { root = true } (the whole screen) or
----   { rect = { x, y, width, height } } in root coordinates.
+--- The frame of a window in root coordinates.
+--- @param window string|number The X window id.
+--- @return table|nil frame { x, y, width, height }; nil with a reason.
+--- @return string|nil reason
+function M.window_frame(window)
+	if not _transport then return nil, "capture_unavailable" end
+	local connected = ensure_connected()
+	if not connected then return nil, "capture_unavailable" end
+	local id = tonumber(window)
+	if not id or id == 0 then return nil, "no_foreground_window" end
+	local fx, fy, fw, fh = _transport.geometry(id)
+	if not fx then return nil, "no_foreground_window" end
+	return { x = fx, y = fy, width = fw, height = fh }
+end
+
+--- Captures a window, a part of a window, or a rectangle of the root window.
+--- @param target table { window = id }, { window = id, part = { x, y, width, height } }
+---   (window coordinates, clipped to the window: a part never reads outside it),
+---   { root = true } (the whole screen) or { rect = { x, y, width, height } } in root coordinates.
 --- @param gray function (r, g, b) -> integer, the shared rounding.
 --- @return table|nil image The screen vision image; nil with a reason.
 --- @return string|nil reason
@@ -243,7 +259,13 @@ function M.capture(target, gray)
 		local fx, fy, fw, fh = _transport.geometry(id)
 		if not fx then return nil, "no_foreground_window" end
 		drawable, x, y, width, height = id, 0, 0, fw, fh
-		frame = { x = fx, y = fy, width = fw, height = fh }
+		local part = target.part
+		if part ~= nil then
+			x, y = math.max(0, part.x), math.max(0, part.y)
+			width = math.min(fw, part.x + part.width) - x
+			height = math.min(fh, part.y + part.height) - y
+		end
+		frame = { x = fx + x, y = fy + y, width = width, height = height }
 	elseif target.root then
 		local root = _transport.root()
 		local _, _, fw, fh = _transport.geometry(root)

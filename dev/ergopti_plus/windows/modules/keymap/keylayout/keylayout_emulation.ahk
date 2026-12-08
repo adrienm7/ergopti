@@ -34,6 +34,7 @@
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\game_keys.ahk
 #Include %A_LineFile%\..\game_chat.ahk
+#Include %A_LineFile%\..\game_chat_vision.ahk
 #Include %A_LineFile%\..\game_chat_mode.ahk
 
 

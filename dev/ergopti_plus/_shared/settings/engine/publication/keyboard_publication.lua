@@ -147,4 +147,20 @@ function M.compose(logical, physical)
 	return Identity.keyboard_binding_catalogue(ids)
 end
 
+--- Whether the publication facade a native owner captured at load is still the
+--- genuine, unmodified module registered under its name, and the owner still
+--- current. The owner captures this function too, so a later replacement of the
+--- module's fields cannot vouch for itself.
+--- @param captured table { module, compose, owner_is_current } the owner captured at load.
+--- @param owner table The native module asking.
+--- @return boolean current
+function M.facade_current(captured, owner)
+	local module, compose, owner_current = captured.module, captured.compose, captured.owner_is_current
+	return rawequal(rawget(package.loaded, "settings.engine.publication.keyboard_publication"), module)
+		and getmetatable(module) == nil and type(compose) == "function" and type(owner_current) == "function"
+		and rawequal(rawget(module, "compose"), compose)
+		and rawequal(rawget(module, "owner_is_current"), owner_current)
+		and owner_current(owner) == true
+end
+
 return M

@@ -25,11 +25,12 @@
 --- ==============================================================================
 
 local Identifiers = require("core.text.engine.identifiers")
+local DevSourceRoot = require("core.lifecycle.engine.dev_source_root")
 
 local M = {}
 
 --- Environment variable naming the clone root, set only by a developer launcher.
-M.ENVIRONMENT = Identifiers.dev_source.environment
+M.ENVIRONMENT = DevSourceRoot.ENVIRONMENT
 --- The driver folder inside a clone or a bundle's Resources.
 M.DRIVER_SUBPATH = "/static/ergopti_plus/macos"
 
@@ -70,16 +71,7 @@ end
 --- @param driver_dir string|nil Absolute folder of the running driver.
 --- @return string|nil root Clone root, or nil for an ordinary runtime.
 function M.resolve(getenv, driver_dir)
-	local root = getenv(M.ENVIRONMENT)
-	if root == nil or root == "" then return nil end
-	if type(root) ~= "string" or root:sub(1, 1) ~= "/" or root:sub(-1) == "/" then
-		error(M.ENVIRONMENT .. " is not a plain absolute clone path", 0)
-	end
-	if driver_dir ~= root .. M.DRIVER_SUBPATH then
-		error(string.format("%s names the clone %s, but this driver runs from %s",
-			M.ENVIRONMENT, root, tostring(driver_dir)), 0)
-	end
-	return root
+	return DevSourceRoot.resolve(getenv, driver_dir, M.DRIVER_SUBPATH)
 end
 
 --- Returns the clone root of this process, or nil when it is not a developer runtime.

@@ -1,0 +1,228 @@
+{
+	"_comment": "Game chat detection on screen (layout.game_chat_vision, layout.game_chat_vision_interval_ms), replayed by macOS and Linux (_shared/layouts/engine/emulation/game_chat_vision.lua) and Windows (windows/modules/keymap/keylayout/game_chat_vision.ahk). limits stands for the [screen_vision] game_chat_vision_* timings. valid: whether a value is a game's reference. resolve: the [layout] table and the settings read (an outdated leaf reads as its default). ref_for: a game's reference, case ignored off macOS. write: the game table after a reference is set (null removes it). image_name: the PNG file name of a game's reference. selection: the reference of a region drawn over the game window (null with the reason when it is not inside). region: the screen rectangle looked at, the reference's region enlarged by a quarter of its size on each side and kept inside the window (null with the reason). detector: whether the reference's detector exists. reason_keys: the locale key of each refusal's text, the screen being unreadable for any other. trackers: steps on one tracker created with interval; key_changed is the keys changing the mode at now; a look gives what the screen showed (visible) or the service's refusal (reason) in a state at now and the outcome; delay gives how long a look took and the wait before the next one.",
+	"limits": {
+		"budget_ms": 60,
+		"max_interval_ms": 2000,
+		"grace_ms": 800,
+		"confirmations": 2,
+		"max_region_px": 200000
+	},
+	"valid": [
+		{
+			"ref": { "image": "game.exe.png", "x": 0.1, "y": 0.8, "width": 0.3, "height": 0.05 },
+			"expected": true
+		},
+		{
+			"ref": {
+				"image": "game.exe.png",
+				"x": 0,
+				"y": 0,
+				"width": 1,
+				"height": 1,
+				"threshold": 0.9,
+				"detector": "template"
+			},
+			"expected": true
+		},
+		{
+			"ref": { "image": "../x.png", "x": 0, "y": 0, "width": 0.5, "height": 0.5 },
+			"expected": false
+		},
+		{
+			"ref": { "image": "game.png", "x": 0.8, "y": 0, "width": 0.5, "height": 0.5 },
+			"expected": false
+		},
+		{
+			"ref": { "image": "game.png", "x": 0, "y": 0, "width": 0, "height": 0.5 },
+			"expected": false
+		},
+		{
+			"ref": { "image": "game.png", "x": 0, "y": 0, "width": 0.5, "height": 0.5, "threshold": 0.2 },
+			"expected": false
+		},
+		{ "ref": "game.png", "expected": false }
+	],
+	"resolve": [
+		{
+			"name": "an empty configuration looks at no game, every 200 ms",
+			"layout": {},
+			"expected": { "apps": {}, "interval_ms": 200 }
+		},
+		{
+			"name": "the references and the interval are read",
+			"layout": {
+				"game_chat_vision": {
+					"game.exe": { "image": "game.exe.png", "x": 0.1, "y": 0.8, "width": 0.3, "height": 0.05 }
+				},
+				"game_chat_vision_interval_ms": 500
+			},
+			"expected": {
+				"apps": {
+					"game.exe": { "image": "game.exe.png", "x": 0.1, "y": 0.8, "width": 0.3, "height": 0.05 }
+				},
+				"interval_ms": 500
+			}
+		},
+		{
+			"name": "outdated leaves read as their defaults",
+			"layout": {
+				"game_chat_vision": { "game.exe": { "image": "game.exe.png" } },
+				"game_chat_vision_interval_ms": 7
+			},
+			"expected": { "apps": {}, "interval_ms": 200 }
+		}
+	],
+	"ref_for": [
+		{
+			"platform": "windows",
+			"app": "Game.EXE",
+			"apps": { "game.exe": { "image": "game.exe.png", "x": 0, "y": 0, "width": 1, "height": 1 } },
+			"expected": "game.exe.png"
+		},
+		{
+			"platform": "macos",
+			"app": "com.a.Game",
+			"apps": {
+				"com.a.game": { "image": "com.a.game.png", "x": 0, "y": 0, "width": 1, "height": 1 }
+			},
+			"expected": null
+		}
+	],
+	"write": [
+		{
+			"name": "a game's reference is stored under its identity",
+			"platform": "windows",
+			"app": "Game.exe",
+			"ref": { "image": "game.exe.png", "x": 0, "y": 0, "width": 1, "height": 1 },
+			"apps": {
+				"other.exe": { "image": "other.exe.png", "x": 0, "y": 0, "width": 1, "height": 1 }
+			},
+			"expected": ["game.exe", "other.exe"]
+		},
+		{
+			"name": "null removes it, whatever its case",
+			"platform": "linux",
+			"app": "unciv",
+			"ref": null,
+			"apps": { "Unciv": { "image": "unciv.png", "x": 0, "y": 0, "width": 1, "height": 1 } },
+			"expected": []
+		}
+	],
+	"image_name": [
+		{ "platform": "windows", "app": "Game.exe", "expected": "game.exe.png" },
+		{ "platform": "linux", "app": "steam app/1", "expected": "steam_app_1.png" },
+		{ "platform": "macos", "app": "com.Mojang.Minecraft", "expected": "com.Mojang.Minecraft.png" }
+	],
+	"selection": [
+		{
+			"name": "a region inside the window becomes fractions of it",
+			"selection": { "x": 200, "y": 700, "width": 400, "height": 40 },
+			"frame": { "x": 100, "y": 100, "width": 800, "height": 800 },
+			"expected": { "image": "g.png", "x": 0.125, "y": 0.75, "width": 0.5, "height": 0.05 }
+		},
+		{
+			"name": "a region past the window is refused",
+			"selection": { "x": 50, "y": 700, "width": 400, "height": 40 },
+			"frame": { "x": 100, "y": 100, "width": 800, "height": 800 },
+			"expected": null,
+			"reason": "outside_window"
+		}
+	],
+	"region": [
+		{
+			"name": "the region follows the window and gets a margin",
+			"ref": { "image": "g.png", "x": 0.125, "y": 0.75, "width": 0.5, "height": 0.05 },
+			"frame": { "x": 0, "y": 0, "width": 1600, "height": 1000 },
+			"expected": { "x": 0, "y": 737, "width": 1200, "height": 76 }
+		},
+		{
+			"name": "the margin never leaves the window",
+			"ref": { "image": "g.png", "x": 0, "y": 0.9, "width": 0.2, "height": 0.1 },
+			"frame": { "x": 100, "y": 50, "width": 1000, "height": 500 },
+			"expected": { "x": 100, "y": 487, "width": 250, "height": 63 }
+		},
+		{
+			"name": "a region larger than the cap is refused",
+			"ref": { "image": "g.png", "x": 0, "y": 0, "width": 1, "height": 1 },
+			"frame": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
+			"expected": null,
+			"reason": "region_too_large"
+		}
+	],
+	"detector": [
+		{ "ref": { "image": "g.png", "x": 0, "y": 0, "width": 1, "height": 1 }, "ok": true },
+		{
+			"ref": { "image": "g.png", "x": 0, "y": 0, "width": 1, "height": 1, "detector": "ai" },
+			"ok": false,
+			"reason": "detector_unavailable"
+		}
+	],
+	"reason_keys": [
+		{
+			"reason": "capture_permission_missing",
+			"key": "keepawake.reason.capture_permission_missing"
+		},
+		{ "reason": "capture_fullscreen", "key": "platform_reason.game_chat_vision_fullscreen" },
+		{ "reason": "region_too_large", "key": "menu.layout.game_chat_vision_reason.region_too_large" },
+		{
+			"reason": "capture_wayland_region",
+			"key": "menu.layout.game_chat_vision_reason.capture_wayland_region"
+		},
+		{ "reason": "something_new", "key": "keepawake.reason.capture_unavailable" }
+	],
+	"trackers": [
+		{
+			"name": "two looks in a row change the mode, after the grace",
+			"interval": 200,
+			"steps": [
+				{ "key_changed": 1000 },
+				{ "look": { "visible": true }, "state": "game", "now": 1200, "expected": {} },
+				{ "look": { "visible": true }, "state": "game", "now": 1400, "expected": {} },
+				{
+					"look": { "visible": true },
+					"state": "game",
+					"now": 1900,
+					"expected": { "visible": true }
+				},
+				{ "look": { "visible": false }, "state": "chat", "now": 2100, "expected": {} },
+				{ "look": { "visible": true }, "state": "chat", "now": 2300, "expected": {} },
+				{ "look": { "visible": false }, "state": "chat", "now": 2500, "expected": {} },
+				{
+					"look": { "visible": false },
+					"state": "chat",
+					"now": 2700,
+					"expected": { "visible": false }
+				},
+				{ "look": { "visible": false }, "state": "none", "now": 2900, "expected": {} }
+			]
+		},
+		{
+			"name": "a refusal stops the looks",
+			"interval": 200,
+			"steps": [
+				{
+					"look": { "reason": "capture_permission_missing" },
+					"state": "game",
+					"now": 0,
+					"expected": { "stop": "capture_permission_missing" }
+				}
+			]
+		},
+		{
+			"name": "a slow look doubles the wait up to the cap, cheap looks bring it back",
+			"interval": 200,
+			"steps": [
+				{ "delay": 20, "expected": 200 },
+				{ "delay": 90, "expected": 400 },
+				{ "delay": 90, "expected": 800 },
+				{ "delay": 90, "expected": 1600 },
+				{ "delay": 90, "expected": 2000 },
+				{ "delay": 90, "expected": 2000 },
+				{ "delay": 10, "expected": 1000 },
+				{ "delay": 10, "expected": 500 },
+				{ "delay": 10, "expected": 250 },
+				{ "delay": 10, "expected": 200 }
+			]
+		}
+	]
+}

@@ -21,6 +21,7 @@
 
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local i18n   = require("core.i18n.engine.i18n")
 local SecureFieldDetector = require("platform.focus.secure_field_detector")
 local TimerScheduler = require("core.events.timer_scheduler")
@@ -78,11 +79,7 @@ end
 --- @param func_name string The calling function name for the error message.
 --- @return boolean False if state is not ready, true otherwise.
 local function require_state(func_name)
-	if not _state or not _log_manager or not _is_paused then
-		Logger.error(LOG, "'%s' called before M.init() — dependencies not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state and _log_manager and _is_paused, func_name, "M.init()", "dependencies not initialized")
 end
 
 --- Revokes a candidate fragment when an already observed context crosses a boundary.

@@ -1,5 +1,5 @@
 {
-	"_comment": "Game mode and chat mode (layout.game_chat_default_keys, layout.game_chat_keys, layout.game_chat_resync_key), replayed by macOS and Linux (_shared/layouts/engine/emulation/game_chat.lua) and Windows (windows/modules/keymap/keylayout/game_chat.ahk). parse: what a person types in the chat-key prompt and the codes it names (null and the bad token when a token names no chat key). format: the codes as the prompt shows them. resolve: the [layout] table of config.toml and the settings it reads (an outdated leaf reads as its default). keys_for: a game's chat keys and whether they are its own. write: the game table after a game's chat keys are set (null: the default keys again). listed: whether an application is in an array of identities (hotstrings.disabled_apps). sequences: events replayed in order on one machine, each with the mode that governs it, whether the mode changed after it and the state after it; focus gives the application in front, whether it is a game and its chat keys; key gives the code (null: a key outside the vocabulary), down and the other held modifiers; resync is the resync shortcut. gates: whether Ergopti runs, the hotstrings run and the game window wants a QWERTY layout, per state.",
+	"_comment": "Game mode and chat mode (layout.game_chat_default_keys, layout.game_chat_keys, layout.game_chat_resync_key), replayed by macOS and Linux (_shared/layouts/engine/emulation/game_chat.lua) and Windows (windows/modules/keymap/keylayout/game_chat.ahk). parse: what a person types in the chat-key prompt and the codes it names (null and the bad token when a token names no chat key). format: the codes as the prompt shows them. resolve: the [layout] table of config.toml and the settings it reads (an outdated leaf reads as its default). keys_for: a game's chat keys and whether they are its own. write: the game table after a game's chat keys are set (null: the default keys again). listed: whether an application is in an array of identities (hotstrings.disabled_apps). sequences: events replayed in order on one machine, each with the mode that governs it, whether the mode changed after it and the state after it; focus gives the application in front, whether it is a game and its chat keys; key gives the code (null: a key outside the vocabulary), down and the other held modifiers; resync is the resync shortcut; vision is what the screen shows after game_chat_vision.lua confirmed it. gates: whether Ergopti runs, the hotstrings run and the game window wants a QWERTY layout, per state.",
 	"parse": [
 		{ "text": "Enter", "codes": ["Enter"] },
 		{ "text": "enter, t", "codes": ["Enter", "KeyT"] },
@@ -205,6 +205,23 @@
 					"state": "game"
 				},
 				{ "key": "Enter", "down": true, "mode": "game", "changed": false, "state": "game" }
+			]
+		},
+		{
+			"name": "the screen opens and closes the chat the keys missed",
+			"steps": [
+				{ "vision": true, "changed": false, "state": "none" },
+				{
+					"focus": { "app": "game.exe", "game": true, "keys": ["KeyT"] },
+					"changed": true,
+					"state": "game"
+				},
+				{ "vision": false, "changed": false, "state": "game" },
+				{ "vision": true, "changed": true, "state": "chat" },
+				{ "vision": true, "changed": false, "state": "chat" },
+				{ "key": "KeyW", "down": true, "mode": "chat", "changed": false, "state": "chat" },
+				{ "vision": false, "changed": true, "state": "game" },
+				{ "key": "KeyW", "down": false, "mode": "chat", "changed": false, "state": "game" }
 			]
 		}
 	],

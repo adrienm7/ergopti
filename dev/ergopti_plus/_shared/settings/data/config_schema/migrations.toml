@@ -111,7 +111,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 26
+current_version = 27
 unstamped_version = 2
 oldest_version = 20
 
@@ -264,4 +264,158 @@ reason = "The tray's per-category hotstring section order (move up, move down, r
 # menu; no reader remains. Section priority is a different setting and stays.
 ops = [
 	{ op = "delete", section = "hotstrings.order_overrides" },
+]
+
+[steps.v26_to_v27]
+from = 26
+to = 27
+drivers = ["ahk", "hs", "linux"]
+reason = "The hotstring catalogue of 2026-12-04 split ten sections into focused ones; the maintainer asked on 2026-12-08 that each retired section's choices reach the sections its entries moved into instead of being reported as outdated."
+# Each retired section fans out to every section that received its entries in
+# 101f95d04d, on both stored shapes: macOS and Linux keep a section's switch as
+# [hotstrings.modules.<group>] <section> = true|false, Windows as
+# [hotstrings.<group>.<section>] enabled and time_activation_seconds (the
+# neutral magic-key group is "magickey" in the first, "magic_key" in the
+# second). A choice already stored for a successor wins (copy_if_absent). A
+# destination fed by several retired sections takes first the choice of the one
+# that gave it the most entries, so their order below matters. A delay moves
+# only between sections of the same kind: an autocorrection delay (0.5 s by
+# default) means nothing to a magic-key section (2 s), so the ★ text_expansion_auto
+# passes only its switch to the autocorrection elision. The retired source is
+# deleted last, so the outdated-entry report no longer names it.
+ops = [
+	# french_autocorrection.names
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "names", to_key = "proper_names" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.names", key = "enabled", to_section = "hotstrings.french_autocorrection.proper_names" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.names", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.proper_names" },
+	{ op = "delete", section = "hotstrings.modules.french_autocorrection", key = "names" },
+	{ op = "delete", section = "hotstrings.french_autocorrection.names" },
+	# french_autocorrection.accents
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "accents", to_key = "circumflex" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "enabled", to_section = "hotstrings.french_autocorrection.circumflex" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.circumflex" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "accents", to_key = "diaeresis" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "enabled", to_section = "hotstrings.french_autocorrection.diaeresis" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.diaeresis" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "accents", to_key = "ligature_oe" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "enabled", to_section = "hotstrings.french_autocorrection.ligature_oe" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.ligature_oe" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "accents", to_key = "circumflex_ambiguous" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "enabled", to_section = "hotstrings.french_autocorrection.circumflex_ambiguous" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.circumflex_ambiguous" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "accents", to_key = "foreign_words" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "enabled", to_section = "hotstrings.french_autocorrection.foreign_words" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.foreign_words" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "accents", to_key = "proper_names" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "enabled", to_section = "hotstrings.french_autocorrection.proper_names" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.accents", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.proper_names" },
+	{ op = "delete", section = "hotstrings.modules.french_autocorrection", key = "accents" },
+	{ op = "delete", section = "hotstrings.french_autocorrection.accents" },
+	# french_autocorrection.errors
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "errors", to_key = "typos" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.errors", key = "enabled", to_section = "hotstrings.french_autocorrection.typos" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.errors", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.typos" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "errors", to_key = "symbol_spacing" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.errors", key = "enabled", to_section = "hotstrings.french_autocorrection.symbol_spacing" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.errors", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.symbol_spacing" },
+	{ op = "delete", section = "hotstrings.modules.french_autocorrection", key = "errors" },
+	{ op = "delete", section = "hotstrings.french_autocorrection.errors" },
+	# french_autocorrection.minus
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "minus", to_key = "inversion_hyphen" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.minus", key = "enabled", to_section = "hotstrings.french_autocorrection.inversion_hyphen" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.minus", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.inversion_hyphen" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "minus", to_key = "imperative_hyphen" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.minus", key = "enabled", to_section = "hotstrings.french_autocorrection.imperative_hyphen" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.minus", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.imperative_hyphen" },
+	{ op = "delete", section = "hotstrings.modules.french_autocorrection", key = "minus" },
+	{ op = "delete", section = "hotstrings.french_autocorrection.minus" },
+	# french_autocorrection.typographic_apostrophe
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "typographic_apostrophe", to_key = "elision" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.typographic_apostrophe", key = "enabled", to_section = "hotstrings.french_autocorrection.elision" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.typographic_apostrophe", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.elision" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_autocorrection", key = "typographic_apostrophe", to_section = "hotstrings.modules.english_autocorrection", to_key = "contractions" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.typographic_apostrophe", key = "enabled", to_section = "hotstrings.english_autocorrection.contractions" },
+	{ op = "copy_if_absent", section = "hotstrings.french_autocorrection.typographic_apostrophe", key = "time_activation_seconds", to_section = "hotstrings.english_autocorrection.contractions" },
+	{ op = "delete", section = "hotstrings.modules.french_autocorrection", key = "typographic_apostrophe" },
+	{ op = "delete", section = "hotstrings.french_autocorrection.typographic_apostrophe" },
+	# french_magickey.text_expansion
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion", to_key = "abbreviations_everyday" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "enabled", to_section = "hotstrings.french_magickey.abbreviations_everyday" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "time_activation_seconds", to_section = "hotstrings.french_magickey.abbreviations_everyday" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion", to_key = "abbreviations_work" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "enabled", to_section = "hotstrings.french_magickey.abbreviations_work" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "time_activation_seconds", to_section = "hotstrings.french_magickey.abbreviations_work" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion", to_key = "abbreviations_tech" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "enabled", to_section = "hotstrings.french_magickey.abbreviations_tech" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "time_activation_seconds", to_section = "hotstrings.french_magickey.abbreviations_tech" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion", to_key = "ordinals" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "enabled", to_section = "hotstrings.french_magickey.ordinals" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "time_activation_seconds", to_section = "hotstrings.french_magickey.ordinals" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion", to_key = "places" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "enabled", to_section = "hotstrings.french_magickey.places" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "time_activation_seconds", to_section = "hotstrings.french_magickey.places" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion", to_section = "hotstrings.modules.magickey", to_key = "text_expansion_brands" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "enabled", to_section = "hotstrings.magic_key.text_expansion_brands" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "time_activation_seconds", to_section = "hotstrings.magic_key.text_expansion_brands" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion", to_section = "hotstrings.modules.magickey", to_key = "text_expansion_git" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "enabled", to_section = "hotstrings.magic_key.text_expansion_git" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "time_activation_seconds", to_section = "hotstrings.magic_key.text_expansion_git" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion", to_section = "hotstrings.modules.english_magickey", to_key = "abbreviations" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "enabled", to_section = "hotstrings.english_magickey.abbreviations" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion", key = "time_activation_seconds", to_section = "hotstrings.english_magickey.abbreviations" },
+	{ op = "delete", section = "hotstrings.modules.french_magickey", key = "text_expansion" },
+	{ op = "delete", section = "hotstrings.french_magickey.text_expansion" },
+	# french_magickey.text_expansion_auto
+	{ op = "copy_if_absent", section = "hotstrings.modules.french_magickey", key = "text_expansion_auto", to_section = "hotstrings.modules.french_autocorrection", to_key = "elision" },
+	{ op = "copy_if_absent", section = "hotstrings.french_magickey.text_expansion_auto", key = "enabled", to_section = "hotstrings.french_autocorrection.elision" },
+	{ op = "delete", section = "hotstrings.modules.french_magickey", key = "text_expansion_auto" },
+	{ op = "delete", section = "hotstrings.french_magickey.text_expansion_auto" },
+	# autocorrection.technical_terms
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "technical_terms", to_key = "data_science" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.technical_terms", key = "enabled", to_section = "hotstrings.autocorrection.data_science" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.technical_terms", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.data_science" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "technical_terms", to_key = "typesetting" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.technical_terms", key = "enabled", to_section = "hotstrings.autocorrection.typesetting" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.technical_terms", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.typesetting" },
+	{ op = "delete", section = "hotstrings.modules.autocorrection", key = "technical_terms" },
+	{ op = "delete", section = "hotstrings.autocorrection.technical_terms" },
+	# autocorrection.abbreviations
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "abbreviations", to_key = "acronyms_tech" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "enabled", to_section = "hotstrings.autocorrection.acronyms_tech" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.acronyms_tech" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "abbreviations", to_key = "acronyms_general" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "enabled", to_section = "hotstrings.autocorrection.acronyms_general" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.acronyms_general" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "abbreviations", to_section = "hotstrings.modules.french_autocorrection", to_key = "acronyms" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "enabled", to_section = "hotstrings.french_autocorrection.acronyms" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.acronyms" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "abbreviations", to_key = "brands_risky" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "enabled", to_section = "hotstrings.autocorrection.brands_risky" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.brands_risky" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "abbreviations", to_key = "media" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "enabled", to_section = "hotstrings.autocorrection.media" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.media" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "abbreviations", to_key = "data_science" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "enabled", to_section = "hotstrings.autocorrection.data_science" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.abbreviations", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.data_science" },
+	{ op = "delete", section = "hotstrings.modules.autocorrection", key = "abbreviations" },
+	{ op = "delete", section = "hotstrings.autocorrection.abbreviations" },
+	# autocorrection.names
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "names", to_key = "brands_consumer" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "enabled", to_section = "hotstrings.autocorrection.brands_consumer" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.brands_consumer" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "names", to_key = "brands_dev" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "enabled", to_section = "hotstrings.autocorrection.brands_dev" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.brands_dev" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "names", to_key = "brands_risky" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "enabled", to_section = "hotstrings.autocorrection.brands_risky" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "time_activation_seconds", to_section = "hotstrings.autocorrection.brands_risky" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "names", to_section = "hotstrings.modules.french_autocorrection", to_key = "acronyms" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "enabled", to_section = "hotstrings.french_autocorrection.acronyms" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.acronyms" },
+	{ op = "copy_if_absent", section = "hotstrings.modules.autocorrection", key = "names", to_section = "hotstrings.modules.french_autocorrection", to_key = "proper_names" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "enabled", to_section = "hotstrings.french_autocorrection.proper_names" },
+	{ op = "copy_if_absent", section = "hotstrings.autocorrection.names", key = "time_activation_seconds", to_section = "hotstrings.french_autocorrection.proper_names" },
+	{ op = "delete", section = "hotstrings.modules.autocorrection", key = "names" },
+	{ op = "delete", section = "hotstrings.autocorrection.names" },
 ]

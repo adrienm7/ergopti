@@ -34,7 +34,6 @@ local Shell = require("core.process.adapters.shell_runner")
 local Writer = require("core.text.engine.toml_codec.writer")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 local DelayResolver = require("hotstrings.engine.delay_resolver")
-local CategoryGlyph = require("hotstrings.engine.category_glyph")
 local Priority = require("hotstrings.engine.priority")
 local Extensions = require("hotstrings.engine.extensions")
 local ConfigPaths = require("settings.engine.paths")
@@ -367,36 +366,16 @@ local function load_shared_defaults()
 		error("[hotstrings_config] shared defaults not readable: " .. tostring(path))
 	end
 
-	--- @param section string
-	--- @param key string
-	--- @return any
-	local function require_key(section, key)
-		local s = sections[section]
-		if type(s) ~= "table" or s[key] == nil then
-			error(string.format("[hotstrings_config] missing key [%s].%s in %s", section, key, path))
-		end
-		return s[key]
-	end
-
-	GLOBAL_DEFAULT_DELAY = tonumber(ManifestReader.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY))
-	GLOBAL_DEFAULT_COLOR = require_key("colors", "global_default")
-	NEUTRAL_COLOR        = require_key("colors", "neutral")
-	CATEGORY_DEFAULT_COLORS.personal = require_key("colors", "personal")
-	GLYPH_MAX_CODEPOINTS = tonumber(require_key("glyphs", "max_codepoints"))
-	DEFAULT_GLYPH          = require_key("glyphs", "global_default")
-	DEFAULT_GLYPH_NAME_KEY = require_key("glyphs", "global_default_name_key")
-	CATEGORY_DEFAULT_GLYPHS.personal = {
-		glyph = require_key("glyphs", "personal"), name_key = require_key("glyphs", "personal_name_key") }
-	for _, entry in ipairs({ { glyph = DEFAULT_GLYPH, name_key = DEFAULT_GLYPH_NAME_KEY }, CATEGORY_DEFAULT_GLYPHS.personal }) do
-		if not CategoryGlyph.is_glyph(entry.glyph, GLYPH_MAX_CODEPOINTS) or not CategoryGlyph.is_name_key(entry.name_key) then
-			error(string.format("[hotstrings_config] [glyphs] in %s holds an invalid glyph or name key: '%s', '%s'",
-				path, tostring(entry.glyph), tostring(entry.name_key)))
-		end
-	end
-
-	if type(GLOBAL_DEFAULT_DELAY) ~= "number" then
-		error("[hotstrings_config] hotstrings.expansion_delay must be a number in the feature manifest")
-	end
+	local delay_text = ManifestReader.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY)
+	local defaults = require("hotstrings.engine.catalogue.shared_defaults").read(sections, path, delay_text)
+	GLOBAL_DEFAULT_DELAY = defaults.delay
+	GLOBAL_DEFAULT_COLOR = defaults.global_color
+	NEUTRAL_COLOR        = defaults.neutral_color
+	CATEGORY_DEFAULT_COLORS.personal = defaults.personal_color
+	GLYPH_MAX_CODEPOINTS = defaults.glyph_max_codepoints
+	DEFAULT_GLYPH          = defaults.glyph
+	DEFAULT_GLYPH_NAME_KEY = defaults.glyph_name_key
+	CATEGORY_DEFAULT_GLYPHS.personal = defaults.personal_glyph
 end
 
 load_shared_defaults()

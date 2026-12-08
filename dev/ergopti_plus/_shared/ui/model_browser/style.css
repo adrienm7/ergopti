@@ -325,16 +325,18 @@ tbody tr.active .name-cell::after {
 	padding: 8px 14px;
 }
 
-tbody tr.group th {
+tbody tr.group > td {
 	background: var(--bg-head);
+	border-bottom: 0;
 	color: var(--text);
 	font-size: 12px;
+	font-weight: 700;
 	padding: 8px 10px;
 	text-align: start;
 }
 
 /* The whole header opens and closes its group; only its controls keep their cursor. */
-tbody tr.group th,
+tbody tr.group > td,
 tbody tr.group .group-toggle {
 	cursor: pointer;
 }
@@ -353,6 +355,13 @@ tbody tr.group .group-add {
 tbody tr.group .group-tools:empty,
 tbody tr.group .group-add:empty {
 	display: none;
+}
+
+/* The heading around a header's toggle keeps the header's text size and weight. */
+tbody tr.group .group-heading {
+	font-size: inherit;
+	font-weight: inherit;
+	margin: 0;
 }
 
 /* A button that reads as the header's text. */
@@ -377,7 +386,7 @@ tbody tr.group small {
 }
 
 /* A provider inside a backend: a step in from the backend's own header. */
-tbody tr.group.section th {
+tbody tr.group.section > td {
 	background: var(--bg-alt);
 	font-weight: 400;
 	padding: 5px 10px 5px 24px;
@@ -419,7 +428,7 @@ tbody.group-separator td {
 	padding: 0;
 }
 
-tbody tr.group.unavailable th,
+tbody tr.group.unavailable > td,
 tbody tr.unavailable {
 	color: var(--text-dim);
 }
@@ -435,7 +444,7 @@ tbody tr.missing {
 	cursor: default;
 }
 
-tbody tr.unavailable td {
+tbody tr.unavailable:not(.group) td {
 	opacity: 0.55;
 }
 

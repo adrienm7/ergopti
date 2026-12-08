@@ -29,6 +29,7 @@ local M = {}
 -- =========================================
 
 local Logger   = require("core.logger.engine.shim")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local Metrics  = require("metrics.engine.metrics")
 local Timings  = require("core.timing.engine.timings")
 
@@ -81,11 +82,7 @@ local _state = nil
 --- @param func_name string Name of the calling function (for the log message).
 --- @return boolean
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — shared state not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "shared state not initialized")
 end
 
 

@@ -404,30 +404,36 @@ body {
 /* ===== 3.1) Release Notes ========= */
 /* ================================= */
 
-#release-body h1,
-#release-body h2,
-#release-body h3,
-#release-body h4 {
+/* A rendered heading's tag is the level it is read at (markdown.js, topLevel);
+   its class md-h1 to md-h6 is its Markdown level, which its look follows. */
+#release-body .md-h1,
+#release-body .md-h2,
+#release-body .md-h3,
+#release-body .md-h4,
+#release-body .md-h5,
+#release-body .md-h6 {
 	color: var(--theme-white);
 	font-weight: 600;
 	line-height: 1.3;
 	margin: 20px 0 8px;
 }
 
-#release-body h1 {
+#release-body .md-h1 {
 	font-size: 20px;
 	margin-top: 0;
 }
-#release-body h2 {
+#release-body .md-h2 {
 	border-bottom: 1px solid var(--theme-gray5-dark);
 	font-size: 16px;
 	padding-bottom: 6px;
 }
-#release-body h3 {
+#release-body .md-h3 {
 	color: var(--theme-hue-d0d0d4);
 	font-size: 14px;
 }
-#release-body h4 {
+#release-body .md-h4,
+#release-body .md-h5,
+#release-body .md-h6 {
 	color: var(--theme-grey-ccc);
 	font-size: 13px;
 }
@@ -704,4 +710,59 @@ body {
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 8px;
+}
+
+/* ================================ */
+/* ================================ */
+/* ======= 5/ Narrow Window ======= */
+/* ================================ */
+/* ================================ */
+
+/* A window narrowed or zoomed to 320 CSS px (WCAG 1.4.10, 400 % of a
+   1280 px window) has no room for the release list beside the notes: the
+   list goes above them, the document grows with its content and scrolls, and
+   the release's name and the buttons wrap instead of passing the content's
+   hidden edge (tools/test/browser/app-windows-zoom). */
+@media (max-width: 600px) {
+	html,
+	body {
+		height: auto;
+		min-height: 100%;
+		overflow: visible;
+	}
+
+	body {
+		flex-direction: column;
+	}
+
+	#sidebar {
+		border-block-end: 1px solid var(--theme-gray5-dark);
+		border-inline-end: none;
+		max-height: 35vh;
+		min-width: 0;
+		width: auto;
+	}
+
+	#content {
+		overflow: visible;
+	}
+
+	#release-tag,
+	#install-text,
+	#restore-text {
+		overflow-wrap: anywhere;
+	}
+
+	/* The page now scrolls: the overlays cover the window, not the page. */
+	#loading-overlay,
+	#error-overlay {
+		position: fixed;
+	}
+
+	#content-header button,
+	#restore-banner button,
+	#subscribe-banner button,
+	#install-panel button {
+		white-space: normal;
+	}
 }

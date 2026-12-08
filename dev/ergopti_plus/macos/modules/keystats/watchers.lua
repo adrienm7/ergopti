@@ -26,6 +26,7 @@ local M = {}
 
 local hs      = hs
 local Logger  = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local Timings = require("core.timing.engine.timings")
 local TaskLifecycle = require("core.process.adapters.task_lifecycle")
 local TimerScheduler = require("core.events.timer_scheduler")
@@ -116,11 +117,7 @@ local _last_system_load_poll_ms = 0
 --- @param func_name string The calling function name for the error message.
 --- @return boolean False if dependencies are not ready, true otherwise.
 local function require_state(func_name)
-	if not _state or not _is_paused then
-		Logger.error(LOG, "'%s' called before M.init() — dependencies not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state and _is_paused, func_name, "M.init()", "dependencies not initialized")
 end
 
 --- Returns whether one hardware callback still belongs to the live runtime.

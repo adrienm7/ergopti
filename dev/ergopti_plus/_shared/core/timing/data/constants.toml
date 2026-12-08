@@ -633,6 +633,21 @@ region_select_timeout_ms = 120000
 # AHK: platform/system/vision/region_select.ahk.
 region_select_track_ms = 15
 
+# Game chat detection (layout.game_chat_vision): a look at the game's chat
+# region that takes longer than the budget doubles the wait before the next one,
+# up to the cap, and the wait comes back to the chosen interval once looks are
+# cheap again; after the chat key or Enter changed the mode, what is on screen
+# is not trusted for the grace (the game draws or erases its chat box late).
+# Not durations: how many looks in a row must agree before the mode changes,
+# and the largest region in pixels a look may capture.
+# LX, HS: _shared/layouts/engine/emulation/game_chat_vision.lua.
+# AHK: modules/keymap/keylayout/game_chat_vision.ahk.
+game_chat_vision_budget_ms = 60
+game_chat_vision_max_interval_ms = 2000
+game_chat_vision_grace_ms = 800
+game_chat_vision_confirmations = 2
+game_chat_vision_max_region_px = 200000
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Keystats
@@ -1053,6 +1068,13 @@ suspend_pending_poll_ms = 25
 # AHK: core/lifecycle/engine/reload/terminal_handoff.ahk.
 reload_successor_deadline_ms = 30000
 
+# Windows: the delay before the second sweep of stale bundle workspaces, long
+# enough for the replaced driver's images and WebView2 children to be released,
+# short enough to free the disk in the same session. Armed once the registry is
+# loaded: the boot sweep itself runs before it, inside Bundle_Init.
+# AHK: core/lifecycle/engine/bundle.ahk Bundle_ArmDeferredSweep.
+bundle_deferred_sweep_ms = 60000
+
 # Windows: the quiet time a burst of many saved sources (a pull, a checkout, a
 # sync) needs before the developer source watcher reloads. Pinned to
 # BULK_SETTLE_SEC of _shared/core/lifecycle/engine/reload/gate.lua, the macOS
@@ -1387,9 +1409,6 @@ hotstring_editor_focus_delay_ms = 80
 # The same delay for the trigger field when an existing entry is edited.
 hotstring_editor_edit_focus_delay_ms = 50
 
-# How long the hotstring editor toast stays visible.
-hotstring_editor_toast_ms = 1400
-
 # Delay before the hotstring editor opens the new entry form after a section was
 # created.
 hotstring_editor_add_entry_delay_ms = 300
@@ -1631,6 +1650,12 @@ hook_restart_stable_ms = 60000
 # Linux: restart attempts the hook supervisor makes before it gives up and
 # keeps the run-time failure exit.
 hook_restart_attempts = 5
+# macOS: the owned runtime capture asks the native owner again this often, at
+# most this many times, while the owner of a reloaded Lua VM still retires its
+# capture child; their total stays inside the runtime owner's 30 s readiness
+# budget. HS: diagnostics/adapters/runtime_capture_port.lua.
+capture_acquire_retry_ms = 1000
+capture_acquire_attempts = 15
 # Linux: a click on the tray rebuilds its menu on a later turn, so the field
 # run's tray check reads the menu again this often, at most this many times,
 # and looks this many submenus deep under a group for a row.

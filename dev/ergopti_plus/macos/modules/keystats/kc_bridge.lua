@@ -29,6 +29,7 @@ local M = {}
 
 local hs      = hs
 local Logger  = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local NativePath = require("core.fs.engine.native_path")
 local Timings = require("core.timing.engine.timings")
 local TimerScheduler = require("core.events.timer_scheduler")
@@ -346,11 +347,7 @@ end
 --- @param func_name string The calling function name for the error message.
 --- @return boolean False if _state is not initialized yet, true otherwise.
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — bridge not functional.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "bridge not functional")
 end
 
 

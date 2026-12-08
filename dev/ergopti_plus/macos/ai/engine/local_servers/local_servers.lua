@@ -306,12 +306,7 @@ end
 --- @return table|nil { running, pids, base_url, port, source, detail, api_key };
 ---        nil before any scan. api_key is the server's settings-file key.
 function M.port_scan(id)
-	local result = _port_scans[id]
-	if not result then return nil end
-	local pids = {}
-	for index, pid in ipairs(result.pids or {}) do pids[index] = pid end
-	return { running = result.running, pids = pids, base_url = result.base_url, port = result.port,
-		source = result.source, detail = result.detail, api_key = result.api_key }
+	return PortPolicy.copy_result(_port_scans[id], true)
 end
 
 --- Returns every server's last scan, for matching a keyless request to the

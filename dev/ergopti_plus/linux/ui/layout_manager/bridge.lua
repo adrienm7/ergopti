@@ -54,18 +54,9 @@ end
 --- @param strings_file string The page's strings.json under _shared.
 --- @return table
 local function page_strings(i18n, strings_file)
-	local path = Paths.shared(strings_file)
-	local raw = type(path) == "string" and FileSystem.read(path) or nil
-	local ok, doc = pcall(Json.decode, raw or "")
-	local strings = {}
-	if not ok or type(doc) ~= "table" or type(doc.keys) ~= "table" then
-		Logger.error(LOG, "The layout window strings list %s is unreadable.", tostring(path))
-		return strings
-	end
-	for _, key in ipairs(doc.keys) do
-		strings[key] = type(i18n) == "table" and type(i18n.get) == "function" and i18n.get(key) or key
-	end
-	return strings
+	return ManagerBridge.page_strings(Paths.shared(strings_file), FileSystem.read, function(key)
+		return type(i18n) == "table" and type(i18n.get) == "function" and i18n.get(key) or key
+	end, Logger, LOG)
 end
 
 -- The module, declared before the handlers: the manager window's « Layout

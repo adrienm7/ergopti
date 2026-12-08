@@ -16,6 +16,7 @@ local helpers = require("tests.helpers")
 require("tests.lua.settings.migrate_contract").register(helpers, { driver = "hs" })
 require("tests.lua.settings.migrate_records_contract").register(helpers, { driver = "hs" })
 require("tests.lua.common_autocorrection_migration_contract").register(helpers, helpers.shared)
+require("tests.lua.settings.retired_hotstring_sections_contract").register(helpers, { driver = "hs", shared = helpers.shared })
 
 --- Returns root init.lua with line comments removed.
 local function init_code()

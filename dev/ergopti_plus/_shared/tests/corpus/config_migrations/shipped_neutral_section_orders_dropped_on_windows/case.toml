@@ -5,4 +5,4 @@ description = "A Windows 1.0.9 configuration's neutral section orders, first cop
 drivers = ["ahk"]
 outcome = "migrated"
 from_version = 20
-to_version = 26
+to_version = 27

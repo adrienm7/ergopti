@@ -108,10 +108,7 @@ end
 function M.selector_caption(backend, model_text)
 	local emoji = M.emoji(backend)
 	if not emoji then error("backend_labels.selector_caption: unknown backend " .. tostring(backend)) end
-	if type(model_text) ~= "string" or model_text == "" then
-		error("backend_labels.selector_caption: model text must be a non-empty string")
-	end
-	return emoji .. " " .. model_text
+	return require("ai.engine.selector_caption").compose(emoji, model_text)
 end
 
 --- The label of a backend's option in the Backend submenu.

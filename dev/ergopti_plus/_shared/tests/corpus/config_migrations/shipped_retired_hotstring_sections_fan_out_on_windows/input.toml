@@ -1,0 +1,18 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_sections_fan_out_on_windows/input.toml
+
+[_meta]
+schema_version = 26
+
+[hotstrings.autocorrection.names]
+enabled = true
+
+[hotstrings.french_autocorrection.accents]
+enabled = false
+time_activation_seconds = 0.75
+
+[hotstrings.french_autocorrection.circumflex_ambiguous]
+enabled = true
+
+[hotstrings.french_magickey.text_expansion_auto]
+enabled = true
+time_activation_seconds = 3

@@ -277,6 +277,9 @@ body.is-error #bootstrap-bar-fill::-webkit-progress-value {
 
 .btn-row {
 	display: flex;
+	/* A window narrowed or zoomed to 320 CSS px puts the buttons on more rows
+	   rather than cutting them at its hidden edge (WCAG 1.4.10). */
+	flex-wrap: wrap;
 	gap: 8px;
 	-webkit-app-region: no-drag;
 }
@@ -380,4 +383,23 @@ button {
 #log-area::-webkit-scrollbar-thumb {
 	background: var(--theme-grey-444);
 	border-radius: 2px;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 6/ Small Window ======= */
+/* =============================== */
+/* =============================== */
+
+/* A window narrowed to 320 CSS px or zoomed to 400 % (WCAG 1.4.10), below
+   every size the app opens it at, cannot hold its fixed panes: the document grows with its content and scrolls,
+   rather than cutting what passes the window's hidden edge
+   (tools/test/browser/app-windows-zoom). */
+@media (max-width: 400px), (max-height: 300px) {
+	html,
+	body {
+		height: auto;
+		min-height: 100%;
+		overflow: visible;
+	}
 }

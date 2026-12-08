@@ -11,13 +11,7 @@ local LOG = "menu_llm.scope"
 
 local clone = TableUtil.deep_copy
 
-local function equal(left, right)
-	if type(left) ~= type(right) then return false end
-	if type(left) ~= "table" then return left == right end
-	for key, value in pairs(left) do if not equal(value, right[key]) then return false end end
-	for key in pairs(right) do if left[key] == nil then return false end end
-	return true
-end
+local equal = TableUtil.deep_equal
 
 --- Creates synchronous configuration ports; readiness stays owned by warmup.
 --- @param ctx table State, core, keymap, shortcuts, admission and label owners.

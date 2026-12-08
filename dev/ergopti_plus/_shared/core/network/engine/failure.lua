@@ -137,4 +137,21 @@ function M.new(policy)
 	return contract
 end
 
+--- A loader of the canonical failure contract, read once from the shared
+--- managed network policy (core/network/data/managed_network.json).
+--- @param resolve function resolve(rel) -> absolute path of a shared file.
+--- @param read function read(path) -> string|nil
+--- @return function contract() -> the M.new contract; raises when the policy is unreadable.
+function M.canonical_loader(resolve, read)
+	local contract = nil
+	return function()
+		if contract then return contract end
+		local path = resolve("core/network/data/managed_network.json")
+		local raw = type(path) == "string" and read(path) or nil
+		assert(type(raw) == "string", "the canonical managed network policy is unreadable")
+		contract = M.new(require("core.text.engine.json").decode(raw))
+		return contract
+	end
+end
+
 return M

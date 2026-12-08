@@ -281,9 +281,10 @@ body {
 
 .row-label {
 	flex: 1;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	/* A long name wraps instead of ending in an ellipsis: cut, its end was
+	   lost to a reader who zooms or narrows the window (WCAG 1.4.10). */
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 /* The current action's tick, drawn; the row's hidden words say it too. */
@@ -323,9 +324,8 @@ body {
 	flex-shrink: 0;
 	font-size: 11px;
 	max-width: 45%;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	/* Wrapped like the row's name, never cut (WCAG 1.4.10). */
+	overflow-wrap: anywhere;
 }
 
 #empty {
@@ -374,11 +374,12 @@ body {
 	cursor: pointer;
 	display: block;
 	font: inherit;
-	overflow: hidden;
+	/* A long heading wraps instead of ending in an ellipsis: the drawer is
+	   narrow, and with wide letter and word spacing its end was cut (WCAG
+	   1.4.12). */
+	overflow-wrap: anywhere;
 	padding: 7px 10px;
 	text-align: start;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 	width: 100%;
 }
 .toc-item:hover {
@@ -408,6 +409,8 @@ body {
 	align-items: center;
 	border-top: 1px solid var(--border);
 	display: flex;
+	/* The count and the buttons take more rows in a narrow window. */
+	flex-wrap: wrap;
 	gap: 12px;
 	justify-content: space-between;
 	padding: 10px 20px;
@@ -568,4 +571,23 @@ body {
 	display: flex;
 	gap: 8px;
 	margin-bottom: 8px;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 7/ Small Window ======= */
+/* =============================== */
+/* =============================== */
+
+/* A window narrowed to 320 CSS px or zoomed to 400 % (WCAG 1.4.10), below
+   every size the app opens it at, cannot hold its fixed panes: the document grows with its content and scrolls,
+   rather than cutting what passes the window's hidden edge
+   (tools/test/browser/app-windows-zoom). */
+@media (max-width: 400px), (max-height: 300px) {
+	html,
+	body {
+		height: auto;
+		min-height: 100%;
+		overflow: visible;
+	}
 }

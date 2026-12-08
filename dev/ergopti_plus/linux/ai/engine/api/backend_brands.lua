@@ -77,10 +77,7 @@ function M.kind(backend) return entry(backend).kind end
 --- @param model_text string
 --- @return string
 function M.selector_caption(backend, model_text)
-	if type(model_text) ~= "string" or model_text == "" then
-		error("backend_brands.selector_caption: model text must be a non-empty string", 0)
-	end
-	return M.emoji(backend) .. " " .. model_text
+	return require("ai.engine.selector_caption").compose(M.emoji(backend), model_text)
 end
 
 --- Test seam: forgets the parsed file.

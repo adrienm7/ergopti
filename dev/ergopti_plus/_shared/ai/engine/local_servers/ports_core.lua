@@ -649,6 +649,20 @@ end
 -- =====================================
 -- =====================================
 
+--- Copies one result for a caller outside the scan, so it cannot change the
+--- scan's own record.
+--- @param result table|nil A M.resolve result.
+--- @param with_key boolean Whether the copy carries the settings-file api_key
+---        (only a driver that matches keyless requests to it hands it out).
+--- @return table|nil { running, pids, base_url, port, source, detail[, api_key] }.
+function M.copy_result(result, with_key)
+	if not result then return nil end
+	local pids = {}
+	for index, pid in ipairs(result.pids or {}) do pids[index] = pid end
+	return { running = result.running, pids = pids, base_url = result.base_url, port = result.port,
+		source = result.source, detail = result.detail, api_key = with_key and result.api_key or nil }
+end
+
 --- Describes one result for the log.
 --- @param result table
 --- @return string

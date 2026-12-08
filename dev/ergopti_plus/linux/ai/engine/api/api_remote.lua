@@ -54,6 +54,7 @@ local LocalCatalogue = require("ai.engine.local_servers.catalogue")
 local ProviderConfig = require("ai.engine.policy.provider_config_policy")
 local UrlTemplate = require("ai.engine.api.url_template")
 local TokenExchange = require("ai.engine.api.token_exchange")
+local AccessTokens = require("ai.engine.api.access_tokens")
 
 local LOG = "ai.engine.api.api_remote"
 
@@ -352,26 +353,7 @@ end
 --- could smuggle a credential or change every endpoint appended to it.
 --- @param raw any
 --- @return string|nil normalized, string reason
-function M.normalize_base_url(raw)
-	if type(raw) ~= "string" or raw == "" then return nil, "base URL is empty" end
-	if raw:find("[%c%s\\]") then return nil, "base URL contains whitespace, a control character or a backslash" end
-	local scheme, authority, suffix = raw:match("^([%a][%w+%.%-]*)://([^/?#]+)(.*)$")
-	if not scheme then return nil, "base URL must include a scheme and host" end
-	scheme = scheme:lower()
-	if scheme ~= "http" and scheme ~= "https" then return nil, "base URL scheme must be http or https" end
-	if authority:find("@", 1, true) then return nil, "base URL must not contain userinfo" end
-	if suffix:find("[?#]") then return nil, "base URL must not contain a query or fragment" end
-	local host, port = authority:match("^(%[[%x:%.]+%]):(%d+)$")
-	if not host then host, port = authority:match("^([^:]+):(%d+)$") end
-	host = host or authority
-	if not host:match("^[%w%._%-]+$") and not host:match("^%[[%x:%.]+%]$") then
-		return nil, "base URL host is invalid"
-	end
-	if port and (tonumber(port) < 1 or tonumber(port) > 65535) then
-		return nil, "base URL port is outside 1..65535"
-	end
-	return (scheme .. "://" .. authority .. suffix):gsub("/+$", ""), "ok"
-end
+M.normalize_base_url = require("ai.engine.api.base_url").normalize
 
 --- Percent-encodes every byte outside the unreserved set.
 local percent_encode = TextUtils.percent_encode
@@ -393,29 +375,25 @@ local function model_of(entry, provider)
 end
 
 -- Access tokens of the providers that exchange the stored key (auth in
--- api_providers.json), per provider and key: { token, expires_at, pending,
--- waiters, failure, retry_at }. In memory only, and never logged.
-local _access = {}
--- Seconds before a failed exchange is tried again, so a refused key does
--- not reach the token service on every keystroke
-local ACCESS_RETRY_SECONDS = 60
+-- api_providers.json), per provider and key, owned by the shared access-token
+-- slots. In memory only, and never logged.
+local _access = AccessTokens.new({
+	now = function() return Monotonic.now_sec() end,
+	decode = function(text) return Json.decode(text) end,
+	post = function(...) return HttpClient.post(...) end,
+	-- One slice of a signed assertion per tick of the event loop
+	-- (api_token_exchange.drive).
+	schedule = function(fn) return require("core.events.timer_scheduler").after(0, fn).armed == true end,
+	logger = Logger, tag = LOG,
+	notify = function(waiter, ok, reason)
+		if not pcall(waiter, ok, reason) then Logger.error(LOG, "Access token waiter failed.") end
+	end,
+})
 
 --- The access slot of an entry.
 --- @param entry table
 --- @return table
-local function access_slot(entry)
-	local key = tostring(entry.provider) .. "\0" .. tostring(entry.token)
-	_access[key] = _access[key] or { waiters = {} }
-	return _access[key]
-end
-
---- Arms fn for the next tick of the event loop: one slice of a signed
---- assertion (api_token_exchange.drive).
---- @param fn function
---- @return boolean armed
-local function schedule_access_slice(fn)
-	return require("core.events.timer_scheduler").after(0, fn).armed == true
-end
+local function access_slot(entry) return _access.slot(entry.provider, entry.token) end
 
 --- Exchanges an entry's stored key for an access token, once at a time;
 --- on_done(ok, reason) runs when the exchange settles.
@@ -423,80 +401,7 @@ end
 --- @param entry table
 --- @param on_done function|nil
 local function refresh_access(provider, entry, on_done)
-	local slot = access_slot(entry)
-	if type(on_done) == "function" then slot.waiters[#slot.waiters + 1] = on_done end
-	if slot.pending then return end
-	local function notify_waiters(ok, reason)
-		local waiters = slot.waiters
-		slot.waiters = {}
-		for _, waiter in ipairs(waiters) do
-			local called = pcall(waiter, ok, reason)
-			if not called then Logger.error(LOG, "Access token waiter failed.") end
-		end
-	end
-	local function settle(ok, reason)
-		slot.pending = false
-		notify_waiters(ok, reason)
-	end
-	slot.pending = true
-	-- A service-account key's assertion is signed one slice per tick
-	-- (api_token_exchange.drive), so the key remapper's loop is never held
-	TokenExchange.drive(TokenExchange.begin(provider.auth, entry.token, os.time()), schedule_access_slice,
-		function(request, reason)
-			if not request then
-				slot.failure, slot.retry_at = reason, Monotonic.now_sec() + ACCESS_RETRY_SECONDS
-				Logger.error(LOG, "Access token of provider '%s' cannot be asked: %s.", provider.id, reason)
-				return settle(false, reason)
-			end
-			Logger.start(LOG, "Exchanging the key of provider '%s' for an access token…", provider.id)
-			local constructing, received, staged_received, staged = true, false, false, nil
-			local function answer(result)
-				if received or slot.uncertain then return end
-				if constructing then
-					if not staged_received then staged_received, staged = true, result end
-					return
-				end
-				received = true
-				result = type(result) == "table" and result or {}
-				local raw = type(result.body) == "string" and result.body ~= "" and result.body or result.error_body
-				local decoded_ok, decoded = pcall(Json.decode, type(raw) == "string" and raw or "")
-				local token, why = TokenExchange.read(provider.auth, result.status, decoded_ok and decoded or nil,
-					Monotonic.now_sec())
-				if token then
-					slot.token, slot.expires_at, slot.failure, slot.retry_at = token.token, token.expires_at, nil, nil
-					slot.failure_status = nil
-					Logger.success(LOG, "Access token of provider '%s' received (valid %d s).", provider.id,
-						math.floor(token.expires_at - Monotonic.now_sec()))
-					return settle(true, nil)
-				end
-				slot.failure, slot.retry_at = why, Monotonic.now_sec() + ACCESS_RETRY_SECONDS
-				-- The exchange's own HTTP status, for the requests it fails (access_failure).
-				local status = tonumber(result.status)
-				slot.failure_status = status and status ~= 200 and { status = status, reason = why } or nil
-				Logger.error(LOG, "Access token of provider '%s' refused: %s.", provider.id, why)
-				return settle(false, why)
-			end
-			local called, dispatched = pcall(HttpClient.post, request.url, request.headers, request.body, answer)
-			constructing = false
-			if not called then
-				-- A constructor may throw after acquiring transport resources. Without
-				-- its owner no retry can prove the previous request is retired.
-				slot.uncertain, slot.failure = true, "the token exchange transport state is unknown"
-				Logger.error(LOG, "Access token of provider '%s' cannot be asked: transport state is unknown.", provider.id)
-				notify_waiters(false, slot.failure)
-				return
-			end
-			if staged_received and (dispatched == true or type(staged) ~= "table" or staged.status ~= 200) then
-				return answer(staged)
-			end
-			if not dispatched then
-				received = true
-				slot.failure = "the token exchange could not be sent"
-				slot.retry_at = Monotonic.now_sec() + ACCESS_RETRY_SECONDS
-				Logger.error(LOG, "Access token of provider '%s' cannot be asked: the request was not sent.", provider.id)
-				return settle(false, slot.failure)
-			end
-		end)
+	_access.refresh(entry.provider, provider.auth, entry.token, on_done)
 end
 
 --- The access token an entry's requests carry now, refreshing it in the
@@ -523,14 +428,7 @@ local function access_failure(entry, reason)
 end
 
 local function access_token(provider, entry)
-	local slot = access_slot(entry)
-	local now = Monotonic.now_sec()
-	local usable, refresh = TokenExchange.state(provider.auth, slot.token and slot or nil, now)
-	if refresh and not slot.pending and (slot.retry_at == nil or now >= slot.retry_at) then
-		refresh_access(provider, entry)
-	end
-	if usable then return slot.token, nil end
-	return nil, slot.failure or "the access token is being fetched: try again in a moment"
+	return _access.token(entry.provider, provider.auth, entry.token)
 end
 
 --- Fetches an entry's access token when its provider exchanges keys, then
@@ -791,17 +689,7 @@ local _capabilities = {}
 --- @param model string
 --- @return function|nil lacks (kind, level, template) -> boolean
 local function capability_lacks(provider_id, model)
-	local config = thinking_families().capability
-	if not config or not config.providers[provider_id] then return nil end
-	local record = ModelCapabilities.record(ModelCapabilities.records(_capabilities, provider_id), model)
-	if not record then return nil end
-	return function(kind, level, template)
-		local lacking = ModelCapabilities.lacks(record, kind, level, template)
-		if lacking then
-			Logger.debug(LOG, "Model %s of provider '%s' lacks the %s control (its listing): skipped.", model, provider_id, kind)
-		end
-		return lacking
-	end
+	return ModelCapabilities.lacks_checker(thinking_families().capability, _capabilities, provider_id, model, Logger, LOG)
 end
 
 --- Completes a request body for a provider: a local server's request_fields
@@ -842,19 +730,8 @@ end
 --- @return boolean retry True when a refused field was removed.
 function M.thinking_refusal(provider_id, model, result, added, body)
 	if type(result) ~= "table" then return false end
-	local field = ThinkingOff.refused_field(result.status, M.server_message(result.error_body), added)
-	if not field then return false end
-	if not ThinkingOff.record_refusal(thinking_refused(), provider_id, model, field, os.time()) then
-		-- Skipped for this session all the same; only the restart forgets it
-		_thinking_refused[provider_id .. "|" .. model] = { [field] = os.time() }
-		Logger.warn(LOG, "The refused thinking fields are full: '%s' for model %s is not remembered.", field, model)
-	elseif not save_thinking_refused() then
-		Logger.error(LOG, "The refused thinking fields could not be saved; they hold until the next restart.")
-	end
-	ThinkingOff.strip(body, added, field)
-	Logger.warn(LOG, "Provider '%s' refused the thinking field '%s' for model %s: sent once more without it, and never again.",
-		provider_id, field, model)
-	return true
+	return ThinkingOff.handle_refusal(thinking_refused, save_thinking_refused, Logger, LOG, provider_id, model,
+		result.status, M.server_message(result.error_body), added, body)
 end
 
 --- Builds one chat completion request for an entry (openai, anthropic and
@@ -1640,7 +1517,7 @@ function M._reset_for_test(thinking_refused_file)
 	end
 	_assistants = {}
 	_capabilities = {}
-	_access = {}
+	_access.reset()
 end
 
 --- Hands in the HttpClient that sends and cancels inference requests (engine init).

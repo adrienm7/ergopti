@@ -443,7 +443,24 @@
 						"items": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$" }
 					}
 				},
-				"game_chat_resync_key": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$" }
+				"game_chat_resync_key": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]+$" },
+				"game_chat_vision": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["image", "x", "y", "width", "height"],
+						"properties": {
+							"image": { "type": "string", "pattern": "^[A-Za-z0-9._-]+\\.png$" },
+							"x": { "type": "number", "minimum": 0, "maximum": 1 },
+							"y": { "type": "number", "minimum": 0, "maximum": 1 },
+							"width": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+							"height": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+							"threshold": { "type": "number", "minimum": 0.5, "maximum": 1 }
+						}
+					}
+				},
+				"game_chat_vision_interval_ms": { "type": "integer", "minimum": 100, "maximum": 1000 }
 			}
 		},
 

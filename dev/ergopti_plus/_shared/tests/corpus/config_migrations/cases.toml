@@ -107,5 +107,7 @@ cases = [
 	"shipped_language_section_orders_dropped_on_linux",
 	"shipped_language_section_orders_dropped_on_macos",
 	"shipped_neutral_section_orders_dropped_on_windows",
-	"shipped_language_section_orders_dropped_on_windows"
+	"shipped_language_section_orders_dropped_on_windows",
+	"shipped_retired_hotstring_sections_fan_out_on_lua",
+	"shipped_retired_hotstring_sections_fan_out_on_windows"
 ]

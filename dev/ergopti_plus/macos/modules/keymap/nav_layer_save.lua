@@ -27,7 +27,6 @@ local i18n        = require("core.i18n.engine.i18n")
 local Paths       = require("core.fs.engine.paths")
 local ConfigPaths = require("settings.engine.paths")
 local FileSystem  = require("core.fs.adapters.file_system")
-local Json        = require("core.text.engine.json")
 local TomlCodec   = require("core.text.engine.toml_codec")
 local Layers      = require("layouts.engine.layers.layers")
 local LayerEditor = require("layouts.engine.layers.editor")
@@ -52,12 +51,7 @@ local LOG = "keymap.nav_layer_save"
 --- The layer loader's context, read from the shipped registry and vocabulary.
 --- @return table ctx
 function M.load_context()
-	return Layers.load_context({
-		shared_root = Paths.shared_root(),
-		json_decode = Json.decode,
-		toml_decode = TomlCodec.decode,
-		read_file   = LayerEditor.read_shipped,
-	})
+	return LayerEditor.load_context(Paths.shared_root())
 end
 
 --- Hands the saved layer's wheel bindings, which Hammerspoon runs rather than

@@ -13,27 +13,23 @@ local helpers = require("tests.helpers")
 
 local PORTS = "platform.system.auto_click_ports"
 local TEXT_PORTS = "platform.system.screen_text_ports"
-local SYNTHETIC = "platform.input.synthetic_input"
 local SECURE = "platform.focus.secure_field_detector"
 local CONTROL = "modules.shortcuts.script_control"
 
---- Loads the auto-click ports with stubbed collaborators.
+--- Loads the auto-click ports with stubbed collaborators and a recording click owner.
 local function with_ports(overrides, fn)
-	local posted = {}
-	helpers.with_fresh_modules({ PORTS, SYNTHETIC, SECURE, CONTROL }, function()
-		package.loaded[SYNTHETIC] = {
-			prepare_mouse_event = function(source, event_type, point)
-				return { source = source, type = event_type, point = point }
-			end,
-			post_mouse_event = function(prepared)
-				posted[#posted + 1] = prepared
-				return overrides.post_ok ~= false
-			end,
-		}
+	local clicks = {}
+	local clicker = {
+		click_as = function(owner, x, y, button, count)
+			clicks[#clicks + 1] = { owner = owner, x = x, y = y, button = button, count = count }
+			if overrides.click_ok == false then return false, "refused" end
+			return true
+		end,
+	}
+	helpers.with_fresh_modules({ PORTS, SECURE, CONTROL }, function()
 		package.loaded[SECURE] = { isSecureField = overrides.secure or function() return false end }
 		package.loaded[CONTROL] = { is_paused = overrides.paused or function() return false end }
-		package.loaded[PORTS] = nil
-		fn(require(PORTS), posted)
+		fn(require(PORTS), clicks, clicker)
 	end)
 end
 
@@ -43,7 +39,6 @@ local function native(extra)
 		session_properties = function() return { CGSSessionScreenIsLocked = false } end,
 		mouse_position = function() return { x = 5, y = 6 } end,
 		set_mouse_position = function() end,
-		left_click_types = function() return { down = "down", up = "up" } end,
 		absolute_time_ns = function() return 3500000 end,
 		preferred_languages = function() return { "fr-FR" } end,
 	}
@@ -92,26 +87,29 @@ helpers.describe("auto-click ports (macOS, pure)", function()
 		end)
 	end)
 
-	helpers.it("a click posts down then up and returns the pointer", function()
-		with_ports({}, function(Ports, posted)
+	helpers.it("a click is one left click of the keep-awake owner and returns the pointer", function()
+		with_ports({}, function(Ports, clicks, clicker)
 			local moved = {}
 			local ports = Ports.ports(function() end,
-				native({ set_mouse_position = function(point) moved[#moved + 1] = point end }))
+				native({ set_mouse_position = function(point) moved[#moved + 1] = point end }), clicker)
 			helpers.assert_eq(ports.click(10, 20), true, "clicked")
-			helpers.assert_eq(#posted, 2, "two events")
-			helpers.assert_eq(posted[1].type, "down", "down first")
-			helpers.assert_eq(posted[2].type, "up", "then up")
-			helpers.assert_eq(posted[1].source, "shortcuts.keep_awake", "its own provenance")
-			helpers.assert_eq(posted[1].point.x, 10, "x")
+			helpers.assert_eq(#clicks, 1, "one click")
+			helpers.assert_eq(clicks[1].owner, "shortcuts.keep_awake", "its own provenance")
+			helpers.assert_eq(clicks[1].button, "left", "left button")
+			helpers.assert_eq(clicks[1].count, 1, "a single click")
+			helpers.assert_eq(clicks[1].x, 10, "x")
+			helpers.assert_eq(clicks[1].y, 20, "y")
 			helpers.assert_eq(moved[1].x, 5, "the pointer goes back")
 		end)
 	end)
 
-	helpers.it("a refused down event posts no up and the click fails", function()
-		with_ports({ post_ok = false }, function(Ports, posted)
-			local ports = Ports.ports(function() end, native())
+	helpers.it("a refused click fails and still returns the pointer", function()
+		with_ports({ click_ok = false }, function(Ports, _, clicker)
+			local moved = {}
+			local ports = Ports.ports(function() end,
+				native({ set_mouse_position = function(point) moved[#moved + 1] = point end }), clicker)
 			helpers.assert_eq(ports.click(1, 2), false, "not clicked")
-			helpers.assert_eq(#posted, 1, "no up after a refused down")
+			helpers.assert_eq(moved[1].x, 5, "the pointer goes back")
 		end)
 	end)
 

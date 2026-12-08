@@ -11,7 +11,8 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. MoveFileExW with MOVEFILE_REPLACE_EXISTING replaces a destination the user
-;    approved only once its successor is complete, as macOS's mv -f does.
+;    approved only once its successor is complete, as macOS's mv -f does;
+;    without that flag it publishes a file that must never replace another.
 ; 2. Shortcuts go through the Windows Script Host's IShellLink wrapper, the one
 ;    a .lnk with arguments, a working folder and an icon needs.
 ; 3. A command line is quoted by CommandLineToArgvW's rules, so a program
@@ -68,6 +69,18 @@ BundledAppsNative_Copy(Destination, Source, Count) {
 BundledAppsNative_ReplaceFile(Stage, Target) {
 	return DllCall("Kernel32\MoveFileExW", "Str", Stage, "Str", Target,
 		"UInt", BUNDLED_APPS_MOVEFILE_REPLACE_EXISTING | BUNDLED_APPS_MOVEFILE_WRITE_THROUGH, "Int") != 0
+}
+
+/**
+ * Moves the complete file Stage to Target only if nothing exists there: the
+ * check and the move are one system call, so a file created meanwhile is kept.
+ * @param {String} Stage
+ * @param {String} Target
+ * @returns {Boolean} False when Target exists or the move failed (A_LastError says which).
+ */
+BundledAppsNative_PublishNew(Stage, Target) {
+	return DllCall("Kernel32\MoveFileExW", "Str", Stage, "Str", Target,
+		"UInt", BUNDLED_APPS_MOVEFILE_WRITE_THROUGH, "Int") != 0
 }
 
 

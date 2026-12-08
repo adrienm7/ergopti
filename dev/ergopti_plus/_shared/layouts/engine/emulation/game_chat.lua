@@ -308,6 +308,18 @@ function M.resync(machine)
 	return set_state(machine, M.GAME)
 end
 
+--- What the screen shows (game_chat_vision.lua, after its confirmations): the
+--- chat box seen in game mode opens chat mode, gone in chat mode gives game
+--- mode back. Outside a game it changes nothing.
+--- @param machine table
+--- @param visible boolean
+--- @return boolean changed
+function M.vision(machine, visible)
+	if machine.state == M.GAME and visible == true then return set_state(machine, M.CHAT) end
+	if machine.state == M.CHAT and visible == false then return set_state(machine, M.GAME) end
+	return false
+end
+
 --- Whether Ergopti remaps, emulates and runs its typing layers in this state.
 --- @param state string
 --- @return boolean

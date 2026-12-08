@@ -6,7 +6,9 @@
 --- Drives the workflow click owner against a recording synthetic input: a
 --- double click posts two down/up pairs with click states 1 and 2, the middle
 --- button carries its button number, a refused up is replaced by a cleanup
---- release, and a click is refused while a gesture holds a button down.
+--- release, a click is refused while a gesture holds a button down, and
+--- click_as tags every event with its caller's owner (the anti-sleep
+--- auto-clicker's).
 ---
 --- ROOT CAUSE ENCODED:
 --- A workflow's « click at coordinates » step was refused on macOS: nothing
@@ -91,5 +93,17 @@ helpers.describe("synthetic click (workflow-click)", function()
 		helpers.assert_eq(clicked, false)
 		helpers.assert_eq(detail, "button_held")
 		helpers.assert_eq(#posted, 0)
+	end)
+
+	helpers.it("click_as tags every event, the cleanup included, with the caller's owner (workflow-click)", function()
+		local Click = require("platform.input.synthetic_click")
+		local deps, posted = world(2)
+		helpers.assert_eq(Click.click_as("shortcuts.keep_awake", 3, 4, "left", 1, deps), false)
+		helpers.assert_eq(#posted, 3)
+		for index, event in ipairs(posted) do
+			helpers.assert_eq(event.owner, "shortcuts.keep_awake", "event " .. index .. " owner")
+		end
+		helpers.assert_eq(posted[1].phase, "down")
+		helpers.assert_eq(posted[3].cleanup, true)
 	end)
 end)

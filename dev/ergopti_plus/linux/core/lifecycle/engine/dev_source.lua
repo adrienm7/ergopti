@@ -22,12 +22,12 @@
 ---    parameters, so every branch is tested without a daemon.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local DevSourceRoot = require("core.lifecycle.engine.dev_source_root")
 
 local M = {}
 
 --- Environment variable naming the clone root, set only by the developer launcher.
-M.ENVIRONMENT = Identifiers.dev_source.environment
+M.ENVIRONMENT = DevSourceRoot.ENVIRONMENT
 --- The driver folder inside a clone.
 M.DRIVER_SUBPATH = "/static/ergopti_plus/linux"
 --- The shared Lua tree inside a clone, reloaded like the driver's own sources.
@@ -53,16 +53,7 @@ local _resolved = nil
 --- @param driver_root string|nil Absolute folder of the running driver.
 --- @return string|nil root Clone root, or nil for an ordinary daemon.
 function M.resolve(getenv, driver_root)
-	local root = getenv(M.ENVIRONMENT)
-	if root == nil or root == "" then return nil end
-	if type(root) ~= "string" or root:sub(1, 1) ~= "/" or root:sub(-1) == "/" then
-		error(M.ENVIRONMENT .. " is not a plain absolute clone path", 0)
-	end
-	if driver_root ~= root .. M.DRIVER_SUBPATH then
-		error(string.format("%s names the clone %s, but this driver runs from %s",
-			M.ENVIRONMENT, root, tostring(driver_root)), 0)
-	end
-	return root
+	return DevSourceRoot.resolve(getenv, driver_root, M.DRIVER_SUBPATH)
 end
 
 --- Returns the clone root of this process, or nil when it is not a developer run.

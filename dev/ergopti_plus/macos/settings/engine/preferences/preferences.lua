@@ -230,6 +230,10 @@ local KEY_MAP = {
 	layout_game_chat_default_keys        = { sec = "layout", key = LEAF.GAME_CHAT_DEFAULT_KEYS   },
 	layout_game_chat_keys                = { sec = "layout", key = LEAF.GAME_CHAT_KEYS           },
 	layout_game_chat_resync_key          = { sec = "layout", key = LEAF.GAME_CHAT_RESYNC_KEY     },
+	-- Chat detection on screen (layouts/engine/emulation/game_chat_vision.lua):
+	-- each game's reference and the interval between two looks.
+	layout_game_chat_vision              = { sec = "layout", key = LEAF.GAME_CHAT_VISION         },
+	layout_game_chat_vision_interval_ms  = { sec = "layout", key = LEAF.GAME_CHAT_VISION_INTERVAL_MS },
 	layout_pause_switch_enabled          = { sec = "layout", key = ConfigKeys.LEAF.PAUSE_SWITCH_ENABLED    },
 	layout_on_pause                      = { sec = "layout", key = ConfigKeys.LEAF.ON_PAUSE                },
 	layout_on_resume                     = { sec = "layout", key = ConfigKeys.LEAF.ON_RESUME               },

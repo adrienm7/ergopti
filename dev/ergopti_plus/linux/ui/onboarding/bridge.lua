@@ -46,7 +46,6 @@ local CONFIG_FILE = "config.toml"
 local WINDOW_TITLE_KEY = "onboarding.window_title"
 
 -- The generated catalogue of this driver, loaded by the first use.
-local _catalogue = nil
 
 -- This exact request owner outlives view disposal and daemon-state replacement.
 local _publication = nil
@@ -132,13 +131,7 @@ end
 --- The wizard catalogue of this driver, read once from the generated file.
 --- Raises when it is missing or malformed: nothing can be asked or validated.
 --- @return table index From onboarding_answers.load.
-local function catalogue()
-	if _catalogue then return _catalogue end
-	local text = read_shared(Answers.CATALOGUE_PATH)
-	if not text then error("the onboarding catalogue is unreadable") end
-	_catalogue = Answers.load(text, CATALOGUE_DRIVER)
-	return _catalogue
-end
+local catalogue = Answers.catalogue_loader(read_shared, CATALOGUE_DRIVER)
 
 --- The configured value of every wizard path of a decoded config.toml. The
 --- wizard reads the file on a re-run, so the unused-key cleanup marks what it

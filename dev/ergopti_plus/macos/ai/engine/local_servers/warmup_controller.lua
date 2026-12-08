@@ -24,6 +24,7 @@
 local M = {}
 
 local Logger         = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local Timings        = require("core.timing.engine.timings")
 local TimerScheduler = require("core.events.timer_scheduler")
 
@@ -94,11 +95,7 @@ local _deferred_unresolved_reason = nil
 --- @param func_name string Name of the calling function (for the error log).
 --- @return boolean True if dependencies are ready, false otherwise.
 local function require_state(func_name)
-	if not _core_llm or not _get_llm_enabled then
-		Logger.error(LOG, "'%s' called before M.init() — dependencies not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _core_llm and _get_llm_enabled, func_name, "M.init()", "dependencies not initialized")
 end
 
 --- Cancels the exact warmup timer without losing a refused native handle.

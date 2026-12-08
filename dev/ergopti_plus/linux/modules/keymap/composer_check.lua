@@ -18,14 +18,10 @@
 ---    wiring without a desktop session or a home folder.
 --- ==============================================================================
 
-local Paths       = require("core.fs.engine.paths")
 local FileSystem  = require("core.fs.adapters.file_system")
 local Report      = require("diagnostics.engine.field_check.report")
 
 local M = {}
-
--- Where the shipped check composition lives, under the shared tree.
-local FIXTURE_DIR = "layouts/data/composer_check/"
 
 --- Builds the shared check's env over this driver.
 --- @param overrides table|nil Replacements for tests: registry, deps, read, exists,
@@ -56,25 +52,7 @@ function M.env(overrides)
 		prerequisite_name = "Ergopti's Python",
 	}
 
-	function env.snapshot() return Registry.snapshot(deps) end
-
-	function env.read_fixture()
-		if overrides.read_fixture then return overrides.read_fixture() end
-		local declaration_path = Paths.shared(FIXTURE_DIR .. "composition.json")
-		local keylayout_path = Paths.shared(FIXTURE_DIR .. "composed.keylayout")
-		if type(declaration_path) ~= "string" or type(keylayout_path) ~= "string" then
-			return nil, "the shared tree is unreachable"
-		end
-		local declaration, keylayout = read(declaration_path), read(keylayout_path)
-		if type(declaration) ~= "string" or type(keylayout) ~= "string" then
-			return nil, "the shipped check composition is unreadable"
-		end
-		return { declaration = declaration, keylayout = keylayout }
-	end
-
-	function env.read_copy() return (Registry.read_local_copy(settings.id, deps)) end
-
-	function env.sha256(text, callback) Registry.sha256_text(text, callback, deps) end
+	require("layouts.engine.composer.check_core").registry_reads(env, Registry, deps, settings.id, read, overrides.read_fixture)
 
 	--- @param info table|nil The install's result ({ verified }), nil for an existing composition.
 	function env.host_ready(info)

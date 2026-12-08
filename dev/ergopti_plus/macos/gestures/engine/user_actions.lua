@@ -170,23 +170,10 @@ local function finish_hidden(result, fields, max_typed)
 		M.notify("user_actions.command_timeout", string.format("%.0f", M.RUN_COMMAND_TIMEOUT_SEC))
 		return
 	end
-	if result.overflow then
-		Logger.error(LOG, "The command of a run_command binding printed more than %d bytes and was stopped.",
-			M.MAX_OUTPUT_BYTES)
-		M.notify("user_actions.command_output_too_large", M.MAX_OUTPUT_BYTES)
-		return
-	end
+	if result.overflow then return Parameter.report_output_overflow(Logger, LOG, M.notify, M.MAX_OUTPUT_BYTES) end
 	if result.code ~= 0 then
-		-- The exit code is logged; the stderr line may quote the command, so it
-		-- goes only to the user's own notification
 		Logger.error(LOG, "The command of a run_command binding exited with code %s.", tostring(result.code))
-		local line = Parameter.first_line(result.stderr, Parameter.NOTICE_LINE_BYTES)
-		if line then
-			M.notify("user_actions.command_failed_detail", tostring(result.code), line)
-		else
-			M.notify("user_actions.command_failed", tostring(result.code))
-		end
-		return
+		return Parameter.notify_command_failed(M.notify, tostring(result.code), result.stderr)
 	end
 	Logger.success(LOG, "The command of a run_command binding exited with code 0.")
 	M.deliver_output(result.stdout, fields.output, max_typed, "The command of a run_command binding")

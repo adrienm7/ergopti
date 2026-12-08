@@ -227,19 +227,25 @@ button.link {
 	overflow-wrap: anywhere;
 }
 
-#release-notes h1,
-#release-notes h2,
-#release-notes h3,
-#release-notes h4 {
+/* A rendered heading's tag is the level it is read at (markdown.js, topLevel);
+   its class md-h1 to md-h6 is its Markdown level, which its look follows. */
+#release-notes .md-h1,
+#release-notes .md-h2,
+#release-notes .md-h3,
+#release-notes .md-h4,
+#release-notes .md-h5,
+#release-notes .md-h6 {
 	font-size: 1.05em;
 	line-height: 1.3;
 	margin: 0.7em 0 0.3em;
 }
 
-#release-notes h1:first-child,
-#release-notes h2:first-child,
-#release-notes h3:first-child,
-#release-notes h4:first-child {
+#release-notes .md-h1:first-child,
+#release-notes .md-h2:first-child,
+#release-notes .md-h3:first-child,
+#release-notes .md-h4:first-child,
+#release-notes .md-h5:first-child,
+#release-notes .md-h6:first-child {
 	margin-top: 0;
 }
 

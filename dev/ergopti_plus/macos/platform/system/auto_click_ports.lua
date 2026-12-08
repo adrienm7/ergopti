@@ -14,9 +14,11 @@
 --- FEATURES & RATIONALE:
 --- 1. Fail closed: a state that cannot be read counts as locked, paused or
 ---    secure, so an unanswered question never lets a click through.
---- 2. The click is two Ergopti-tagged mouse events through
----    platform/input/synthetic_input.lua, so the keep-awake watcher never takes
----    it for the user's input; the pointer then goes back where it was.
+--- 2. The click is platform/input/synthetic_click.lua's left click, two
+---    Ergopti-tagged mouse events with their phase and click state, so the
+---    keep-awake watcher never takes it for the user's input and a refused up
+---    is released by the owner's cleanup; the pointer then goes back where it
+---    was. A click that is not sent is logged with the refusal's detail.
 --- 3. The native is injectable, so the policy is proved without Hammerspoon.
 --- ==============================================================================
 
@@ -42,27 +44,14 @@ function M.languages(native)
 	return ok and type(languages) == "table" and languages or {}
 end
 
---- Posts one tagged mouse event at a point.
-local function post_mouse(event_type, point)
-	local SyntheticInput = require("platform.input.synthetic_input")
-	local prepared, detail = SyntheticInput.prepare_mouse_event(
-		-- The keep-awake session's own provenance: its watcher ignores it.
-		"shortcuts.keep_awake", event_type, point)
-	if not prepared then
-		Logger.warn(LOG, "An automatic click could not be prepared: %s.", tostring(detail))
-		return false
-	end
-	local posted, post_detail = SyntheticInput.post_mouse_event(prepared)
-	if not posted then Logger.warn(LOG, "An automatic click could not be posted: %s.", tostring(post_detail)) end
-	return posted == true
-end
-
 --- The session ports.
 --- @param vision function Returns the started screen vision service.
 --- @param native table|nil Injected native, the Hammerspoon adapter by default.
+--- @param clicker table|nil Injected click owner, platform/input/synthetic_click.lua by default.
 --- @return table ports
-function M.ports(vision, native)
+function M.ports(vision, native, clicker)
 	native = native or default_native()
+	clicker = clicker or require("platform.input.synthetic_click")
 	local Secure = require("platform.focus.secure_field_detector")
 	return {
 		foreground = function()
@@ -80,11 +69,14 @@ function M.ports(vision, native)
 		scan = function(window, request, callback) vision().scan_window(window, request, callback) end,
 		click = function(x, y)
 			local ok_pos, origin = pcall(native.mouse_position)
-			local point = { x = x, y = y }
-			local types = native.left_click_types()
-			local clicked = post_mouse(types.down, point) and post_mouse(types.up, point)
+			local clicked, detail = clicker.click_as(
+				-- The keep-awake session's own provenance: its watcher ignores it.
+				"shortcuts.keep_awake", x, y, "left", 1)
+			if clicked ~= true then
+				Logger.warn(LOG, "An automatic click at (%s, %s) was not sent: %s.", tostring(x), tostring(y), tostring(detail))
+			end
 			if ok_pos and origin then pcall(native.set_mouse_position, origin) end
-			return clicked
+			return clicked == true
 		end,
 		now_ms = function() return math.floor(native.absolute_time_ns() / NANOSECONDS_PER_MILLISECOND) end,
 		log = function(level, message, ...) Logger[level](LOG, message, ...) end,

@@ -978,6 +978,7 @@ emulated_layout_recents = []
 game_keys = "physical"
 game_chat_default_keys = ["Enter"]
 game_chat_resync_key = "Backquote"
+game_chat_vision_interval_ms = 200
 pause_switch_enabled = false
 on_pause = ""
 on_resume = ""
@@ -989,6 +990,10 @@ on_resume = ""
 
 
 [layout.game_chat_keys]
+
+
+
+[layout.game_chat_vision]
 
 
 
@@ -1159,6 +1164,7 @@ sections = [
 	"layout",
 	"layout.game_keys_apps",
 	"layout.game_chat_keys",
+	"layout.game_chat_vision",
 	"category_enabled",
 	"network",
 	"tap_holds",
@@ -1280,6 +1286,7 @@ sections = [
 	"layout",
 	"layout.game_keys_apps",
 	"layout.game_chat_keys",
+	"layout.game_chat_vision",
 	"category_enabled",
 	"ui",
 	"tap_holds",
@@ -1408,6 +1415,7 @@ sections = [
 	"layout",
 	"layout.game_keys_apps",
 	"layout.game_chat_keys",
+	"layout.game_chat_vision",
 	"category_enabled",
 	"tap_holds",
 ]

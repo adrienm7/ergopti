@@ -141,7 +141,10 @@ end
 ---   choose = function(choice), choose_app = function(choice|nil),
 ---   chat = { keys = the front game's chat keys (game_chat.lua keys_for), edit = function() opening
 ---   the chat-key prompt, resync_label = the resync chord as a person reads it ("AltGr+`"),
----   reason_key = a platform_reason.* key greying a part the OS cannot do here, or nil } }
+---   reason_key = a platform_reason.* key greying a part the OS cannot do here, or nil,
+---   vision = nil, or the front game's chat detection: { has_ref = boolean, capture = function(),
+---   remove = function(), can_capture = boolean (its window was seen in front), refused_key = the
+---   locale key of why its looks stopped (game_chat_vision.lua reason_key), or nil } } }
 --- @return table rows One row holding the choices.
 function M.game_keys_rows(opts)
 	if type(opts.choose) ~= "function" or type(opts.choose_app) ~= "function" or type(opts.route) ~= "function" then
@@ -186,6 +189,21 @@ function M.game_keys_rows(opts)
 			local keys_label = GameChat.format(chat.keys)
 			own[#own + 1] = { label = t("menu.layout.game_chat_app_keys"):gsub("{1}", function() return keys_label end),
 				action = chat.edit }
+			-- Its chat detection on screen (phase 2): why the looks stopped, then
+			-- capture its chat box or remove it.
+			local vision = chat.vision
+			if type(vision) == "table" then
+				if vision.refused_key ~= nil then
+					own[#own + 1] = { label = t("menu.layout.game_chat_vision_refused") .. " — " .. t(vision.refused_key),
+						disabled = true }
+				end
+				if vision.has_ref then
+					own[#own + 1] = { label = t("menu.layout.game_chat_vision_remove"), action = vision.remove }
+				else
+					own[#own + 1] = { label = t("menu.layout.game_chat_vision_capture"), action = vision.capture,
+						disabled = vision.can_capture ~= true }
+				end
+			end
 		end
 		local app_name = opts.app_name or opts.app
 		local title = t("menu.layout.game_keys_app"):gsub("{1}", function() return app_name end)

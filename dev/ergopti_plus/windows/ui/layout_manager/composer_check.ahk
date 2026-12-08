@@ -499,6 +499,9 @@ ComposerCheck_ShowText(Text, ShowFn := 0, TitleKey := "menu.debug.composer_check
 
 _ComposerCheck_ShowWindow(Title, Text, TitleKey := "menu.debug.composer_check") {
 	Window := Gui("", WindowTitle(Title))
+	; The report box takes its accessible name from the caption before it: a
+	; screen reader read a nameless box without one (a11y-tree-2026-12-07).
+	Window.AddText("w560", Title)
 	Window.AddEdit("w560 r10 ReadOnly -Wrap", Text)
 	Copy := Window.AddButton("w140 Default", t("field_check.copy"))
 	Close := Window.AddButton("x+10 w140", t("field_check.close"))

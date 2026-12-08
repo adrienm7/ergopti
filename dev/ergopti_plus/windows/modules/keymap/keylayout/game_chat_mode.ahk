@@ -33,11 +33,16 @@
 ;    when a chat closed without Ergopti seeing it.
 ; 6. The OS and binding calls live in platform/system/game_chat_ports.ahk; the
 ;    modifiers held come from the KeyState adapter (platform/input/key_state.ahk).
+;
+; 7. A game with a chat reference (layout.game_chat_vision) is also looked at
+;    (game_chat_vision_loop.ahk): its open chat box seen or gone corrects the
+;    mode; a key-driven change starts the looks' grace.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\game_chat.ahk
 #Include %A_LineFile%\..\..\..\..\platform\system\game_chat_ports.ahk
+#Include %A_LineFile%\..\game_chat_vision_loop.ahk
 
 
 
@@ -141,7 +146,8 @@ GameChatMode_OwnsPassThrough(&Passing) {
  *   (App, InstalledKlid -> GameKeys_EmulationRoute's Map), "indicator" (Visible
  *   -> shows or hides the chat indicator; called again with true on a key release
  *   in the chat), "subscribe" (registers the key
- *   observer), "register" (Sc -> registers the resync hotkey).
+ *   observer), "register" (Sc -> registers the resync hotkey), "hwnd" (the
+ *   foreground window), "vision" (the ports of GameChatVisionLoop_Init).
  */
 GameChatMode_Init(Ports := 0) {
 	global _GCM
@@ -160,14 +166,17 @@ GameChatMode_Init(Ports := 0) {
 		"route", (App, Klid) => GameKeys_EmulationRoute(App, Klid),
 		"indicator", _GCM_ShowIndicator,
 		"subscribe", _GCM_Subscribe,
-		"register", _GCM_RegisterResync)
+		"register", _GCM_RegisterResync,
+		"hwnd", () => WIGetForegroundHwnd())
 	for Name, Default in Defaults
 		if !Ports.Has(Name)
 			Ports[Name] := Default
 	try LoggerStart("GameChat", "Starting the game and chat modes…")
 	_GCM := Map("ports", Ports, "machine", GameChat_New(), "app", "", "chat", 0, "games", 0,
 		ConfigLeaf.DISABLED_APPS, [], "previous", "", "switched", "", "installed", "", "no_qwerty", false,
-		"no_qwerty_logged", false, "resync_scans", Map(), "indicator", false)
+		"no_qwerty_logged", false, "resync_scans", Map(), "indicator", false, "hwnd", 0, "game_hwnd", 0,
+		"game_app", "")
+	GameChatVisionLoop_Init(Ports.Has("vision") ? Ports["vision"] : 0)
 	Ports["subscribe"].Call()
 	GameChatMode_Refresh()
 	try LoggerSuccess("GameChat", "Game and chat modes started.")
@@ -187,6 +196,7 @@ GameChatMode_Refresh() {
 	Hotstrings := (FeaturesSource.Has("hotstrings") && (FeaturesSource["hotstrings"] is Map)) ? FeaturesSource["hotstrings"] : Map()
 	Disabled := Hotstrings.Get(ConfigLeaf.DISABLED_APPS, [])
 	_GCM[ConfigLeaf.DISABLED_APPS] := (Disabled is Array) ? Disabled : []
+	GameChatVisionLoop_Settings(FeaturesSource)
 	ResyncSc := GameKeysName.ChatScans[_GCM["chat"]["resync_key"]]
 	if !_GCM["resync_scans"].Has(ResyncSc) {
 		_GCM["ports"]["register"].Call(ResyncSc)
@@ -213,8 +223,24 @@ _GCM_Focus(App) {
 	Game := App != "" && GameKeys_IsGame(_GCM["games"], "windows", App)
 	Keys := Game ? GameChat_KeysFor(_GCM["chat"], "windows", App)["codes"] : 0
 	_GCM["app"] := App
+	_GCM["hwnd"] := _GCM["ports"]["hwnd"].Call()
+	; The last game in front, for the menu: opening the tray takes the focus.
+	if Game
+		_GCM["game_hwnd"] := _GCM["hwnd"], _GCM["game_app"] := App
 	if GameChat_Focus(_GCM["machine"], App, Game, Keys)
 		_GCM_Apply()
+	GameChatVisionLoop_Sync(_GCM["machine"]["state"], App, _GCM["hwnd"])
+}
+
+/**
+ * The last listed game that was in front and its window, for the menu.
+ * @returns {Map} "app" and "hwnd" ("" and 0 before any).
+ */
+GameChatMode_LastGame() {
+	global _GCM
+	if !IsObject(_GCM)
+		return Map("app", "", "hwnd", 0)
+	return Map("app", _GCM["game_app"], "hwnd", _GCM["game_hwnd"])
 }
 
 ; The foreground executable, lower case, "" when unreadable.
@@ -267,9 +293,10 @@ GameChatMode_OnKey(Sc, Down, Mods := 0) {
 	if !(Mods is Map)
 		Mods := _GCM_HeldMods()
 	Result := GameChat_Key(Machine, _GCM_CodeOf(Sc), Down, Mods)
-	if Result["changed"]
+	if Result["changed"] {
+		GameChatVisionLoop_KeyChanged()
 		_GCM_Apply()
-	else if !Down && _GCM["indicator"]
+	} else if !Down && _GCM["indicator"]
 		_GCM_KeepIndicator()
 	return Result["mode"]
 }
@@ -301,6 +328,7 @@ GameChatMode_Resync() {
 	Changed := GameChat_Resync(_GCM["machine"])
 	if Changed {
 		try LoggerInfo("GameChat", "Game mode forced back in {1}.", _GCM["app"])
+		GameChatVisionLoop_KeyChanged()
 		_GCM_Apply()
 	}
 	return Changed
@@ -418,6 +446,7 @@ _GCM_Apply() {
 		catch as Err
 			LoggerError("GameChat", "The chat indicator could not be updated: {1}.", Err.Message)
 	}
+	GameChatVisionLoop_OnMode(_GCM["machine"]["state"], _GCM["app"])
 }
 
 ; Shows the chat indicator again after a hotstring preview took the shared
@@ -445,4 +474,5 @@ _GCM_ShowIndicator(Visible) {
 _GameChatMode_ResetForTest() {
 	global _GCM
 	_GCM := 0
+	_GameChatVisionLoop_ResetForTest()
 }

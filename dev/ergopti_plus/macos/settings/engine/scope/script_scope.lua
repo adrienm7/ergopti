@@ -67,13 +67,8 @@ end
 --- @return boolean committed
 function M.rewrite_configured(path, value)
 	assert(ALIAS_NAMES[path] ~= nil, "not a native script row: " .. tostring(path))
-	local committed, detail = require("settings.engine.scope.script_config_authority").rewrite({
-		path = require("settings.engine.paths").get("ConfigTomlPath"),
-		file_adapter = require("core.fs.adapters.file_system"), manifest = Manifest, key = path, value = value })
-	if committed ~= true then
-		require("core.logger.engine.logger").error("script_scope", "%s was not changed: %s.", path, tostring(detail))
-	end
-	return committed == true
+	return require("settings.engine.scope.script_config_authority").rewrite_logged({ path = require("settings.engine.paths").get("ConfigTomlPath"), file_adapter = require("core.fs.adapters.file_system"), manifest = Manifest, key = path, value = value },
+		require("core.logger.engine.logger"), "script_scope")
 end
 
 --- Rewrites one configured row and retains its exact inverse for its caller.

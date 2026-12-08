@@ -389,6 +389,33 @@ CryptoSha256Digest(Data) {
 	}
 }
 
+; The HMAC-SHA256 of some bytes, through CNG's one-shot keyed hash.
+; @param {Buffer} Key The secret key (any length; CNG hashes one above 64 bytes).
+; @param {Integer} DataPtr The bytes' address.
+; @param {Integer} DataLen The byte count.
+; @return {Buffer} 32 bytes; throws when CNG refuses.
+CryptoHmacSha256(Key, DataPtr, DataLen) {
+	HashAlg := 0
+	try {
+		if DllCall("bcrypt\BCryptOpenAlgorithmProvider", "Ptr*", &HashAlg, "WStr", CRYPTO_BCRYPT_SHA256_ALG, "Ptr", 0,
+				"UInt", CRYPTO_BCRYPT_HMAC_FLAG, "UInt")
+			throw OSError(0, -1, "no HMAC-SHA256 provider")
+		; CNG refuses a NULL input address even for zero bytes
+		if DataLen == 0 {
+			Empty := Buffer(1, 0)
+			DataPtr := Empty.Ptr
+		}
+		Digest := Buffer(32)
+		if DllCall("bcrypt\BCryptHash", "Ptr", HashAlg, "Ptr", Key, "UInt", Key.Size, "Ptr", DataPtr, "UInt", DataLen,
+				"Ptr", Digest, "UInt", Digest.Size, "UInt")
+			throw OSError(0, -1, "HMAC-SHA256 refused")
+		return Digest
+	} finally {
+		if HashAlg
+			DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", HashAlg, "UInt", 0, "UInt")
+	}
+}
+
 ; What CryptoRsaPkcs1SignSha256 answers instead of a signature.
 global CRYPTO_RSA_NO_PROVIDER := "no_provider"
 global CRYPTO_RSA_KEY_REFUSED := "key_refused"

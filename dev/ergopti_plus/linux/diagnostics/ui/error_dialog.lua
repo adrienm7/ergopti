@@ -38,7 +38,6 @@ M.bridge_name = "error_dialog"
 local Logger      = require("core.logger.engine.shim")
 local Policy      = require("diagnostics.engine.reports.error_policy")
 local DialogCore  = require("core.ui.engine.error_dialog_core")
-local Redact      = require("diagnostics.engine.reports.redact")
 local ConfigKeys = require("settings.engine.keys")
 
 local LOG = "bridge.error_dialog"
@@ -100,18 +99,20 @@ M.defer = function(fn, delay_ms) return require("core.events.loop").defer(fn, de
 -- =================================
 -- =================================
 
+--- Keeps the loaded policy and the setting.
+--- @return boolean enabled
+local function adopt_policy(policy, decisions)
+	_policy, _decisions = policy, decisions
+	_enabled = M.is_enabled()
+	return _enabled
+end
+
 --- Loads the policy and the Debug menu setting. Called once by the daemon,
 --- before the logger's error observer is installed.
 --- @return boolean initialised
 function M.init()
 	if not _scope.admit_change() then return false end
-	return DialogCore.init(Logger, LOG, _policy ~= nil,
-		function() return require("core.fs.engine.paths").shared("diagnostics/data/error_policy.json") end,
-		function(policy, decisions)
-			_policy, _decisions = policy, decisions
-			_enabled = M.is_enabled()
-			return _enabled
-		end)
+	return DialogCore.init_shared(Logger, LOG, _policy ~= nil, adopt_policy)
 end
 
 --- Whether the Debug menu's "Show a window for every error" is ticked.
@@ -122,20 +123,27 @@ function M.is_enabled()
 		function(path) return require("menu.engine.manifest_reader").default_for(path) end, SETTING)
 end
 
---- Ticks or unticks "Show a window for every error", durably.
---- @param enabled boolean
+--- Admits and saves a change of the switch through the script scope.
+--- @param enabled any
 --- @return boolean saved
-function M.set_enabled(enabled)
+local function persist_enabled(enabled)
 	if type(enabled) ~= "boolean" then return false end
 	local script_scope = require("settings.engine.scope.script_scope")
 	if not script_scope.retry_edit(SETTING) or not _scope.admit_change() then return false end
 	if not script_scope.edit_setting(SETTING, enabled) then return false end
-	if not enabled and _scheduled ~= nil then
-		_scheduled = nil
-		_busy, _folded, _pending = false, 0, nil
-	end
-	Logger.debug(LOG, "Error window %s.", enabled and "enabled" or "disabled")
 	return true
+end
+
+--- Drops a window scheduled while the switch is turned off.
+local function retire_scheduled()
+	if _scheduled ~= nil then _scheduled, _busy, _folded, _pending = nil, false, 0, nil end
+end
+
+--- Ticks or unticks "Show a window for every error", durably.
+--- @param enabled boolean
+--- @return boolean saved
+function M.set_enabled(enabled)
+	return DialogCore.set_enabled(Logger, LOG, enabled, persist_enabled, retire_scheduled)
 end
 
 
@@ -168,47 +176,24 @@ local function build_report(record)
 	}
 end
 
+-- The ports of this window's GitHub report (DialogCore.report).
+local REPORT_PORTS = { module = M, build = build_report, logger = Logger, log = LOG,
+	context = function(fields) return fields.context end }
+
 --- Reports one failure on GitHub exactly as this window's Report button does,
 --- for a window that shows a failure of its own (the update-check window): the
 --- same diagnostics report, redacted, the same prefilled issue form.
 --- @param record table { kind = "error", module, message, time }
 --- @return table|nil cancellable report; completion receives its actual outcome.
 function M.report(record, complete, current)
-	assert(type(complete) == "function" and type(current) == "function", "Error report needs its completion owner")
-	local generation = _scope.generation()
-	local function owned()
-		return current() == true and generation == _scope.generation() and _scope.idle()
-			and package.loaded["diagnostics.ui.error_dialog"] == M
-	end
-	if not owned() then return nil end
-	local ok_report, fields = pcall(build_report, record)
-	if not owned() then return nil end
-	if not ok_report then
-		Logger.error(LOG, "The report of '%s' could not be built: %s.", tostring(record and record.module), tostring(fields))
-		if owned() then complete(false) end
-		return nil
-	end
-	local shared = require("diagnostics.engine.healthcheck.share").document(fields.snapshot, fields.documents.schema,
-		require("core.i18n.engine.i18n").get(fields.documents.schema.share_policy.notice_key))
-	if not owned() then return nil end
-	return require("diagnostics.ui.healthcheck.report").perform(
-		{ action = "report", text = shared.text, fields = shared.fields },
-		fields.paths, fields.documents, fields.context, nil, fields.snapshot, {
-			current = owned, complete = function(result) if owned() then complete(result.ok == true, result.missing == true) end end,
-		})
+	return DialogCore.report(REPORT_PORTS, record, complete, current, _scope)
 end
 
 --- The page's first message: the error and its report, already redacted.
 --- @param session table
 --- @return table
 local function init_message(session)
-	local rules = session.documents.redaction
-	local function redact(text) return Redact.apply(text, rules, session.context) end
-	local message = DialogCore.init_message(session.record, session.report, session.log_path, _folded, redact)
-	-- This pane promises the exact projected document used by Copy and Report.
-	message.text = require("diagnostics.engine.healthcheck.share").document(session.snapshot, session.documents.schema,
-		require("core.i18n.engine.i18n").get(session.documents.schema.share_policy.notice_key)).text
-	return message
+	return DialogCore.page_message(session, _folded, session.documents.redaction, session.context)
 end
 
 

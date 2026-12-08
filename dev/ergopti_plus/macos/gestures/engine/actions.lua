@@ -34,7 +34,6 @@ local ScreenshotSave = require("modules.shortcuts.actions.screenshot_save")
 local WrapPair      = require("keyboard.engine.wrap_pair")
 local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local SendInput     = require("platform.input.send_input")
-local AppParameter  = require("apps.engine.parameter")
 local ProgramParameter = require("settings.engine.program_parameter")
 local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
 local _program_revision = 0
@@ -2565,33 +2564,25 @@ local function fill_placeholder(template, detail)
 	return template:sub(1, at - 1) .. detail .. template:sub(at + 3)
 end
 
+-- What this driver owns of the parameter validation
+-- (shortcuts/engine/actions/parameter_validation.lua).
+local PARAMETER_PORTS = {
+	wrap_pair = function(value) return (M.wrap_pair_for(value)) ~= nil end,
+	send_input = function(spec, value)
+		if not SendInput.KINDS[spec] then return nil end
+		return SendInput.parse(spec, value, M.send_vocabulary()) ~= nil
+	end,
+	translation_valid = function(target) return require("ai.engine.prediction.selection_translation").is_valid(target) end,
+	unknown = function(spec) error("gestures/actions: no validator for parameter kind '" .. tostring(spec) .. "'.") end,
+}
+
+--- Whether a value is a valid parameter for an action.
+--- @param action string Action name.
+--- @param value any Candidate parameter.
+--- @return boolean valid
 function M.validate_action_parameter(action, value)
-	local spec = M.get_action_parameter_spec(action)
-	if not spec then return true end
-	if spec == "wrap_pair" then return (M.wrap_pair_for(value)) ~= nil end
-	-- Syntax only: whether the profile still exists is checked when the action runs,
-	-- so deleting a custom prompt does not wipe the bindings that name it
-	if spec == "llm_prompt" then
-		local parsed = PromptAction.parse(value)
-		return parsed ~= nil and (parsed.translation_target == nil
-			or require("ai.engine.prediction.selection_translation").is_valid(parsed.translation_target))
-	end
-	-- Syntax only too: whether the provider exists is checked when the action runs
-	if spec == "llm_vision" then return Vision.is_valid(value) end
-	if spec == "llm_language" then return require("ai.engine.prediction.selection_translation").is_valid(value) end
-	-- Syntax only: whether the application is installed is checked when it opens
-	if spec == "app" then return AppParameter.is_valid(value) end
-	if spec == "program" then return ProgramParameter.parse(value, "posix") ~= nil end
-	-- Syntax only: whether the path or the shortcut still exists is checked when it runs
-	if UserActionParameter.KINDS[spec] then return UserActionParameter.parse(spec, value) ~= nil end
-	if SendInput.KINDS[spec] then return SendInput.parse(spec, value, M.send_vocabulary()) ~= nil end
-	if type(value) ~= "string" or not value:match("^https?://%S+$") then return false end
-	if spec == "search_url" then
-		local _, placeholders = value:gsub("%%s", "")
-		return placeholders == 1
-	end
-	if spec == "url" then return true end
-	error("gestures/actions: no validator for parameter kind '" .. tostring(spec) .. "'.")
+	return require("shortcuts.engine.actions.parameter_validation").validate(M.get_action_parameter_spec(action),
+		value, PARAMETER_PORTS)
 end
 
 --- The text a binding editor shows to ask for an action's parameter. The

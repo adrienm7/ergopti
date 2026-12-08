@@ -47,6 +47,10 @@ M.SOURCE_PUMP_INTERVAL_SEC = 0.025
 --- The native module refuses a single acknowledgement larger than this.
 M.ACKNOWLEDGEMENT_LIMIT = 65536
 
+--- The refusal the native module gives without a reason. It is transient while
+--- an owner acquired by an earlier Lua VM of this process is still retiring.
+M.ACQUIRE_REFUSED = "the native owner refused to be acquired"
+
 local LAUNCHER_SUFFIX = "/Contents/MacOS/ErgoptiPlus"
 
 
@@ -365,14 +369,14 @@ end
 --- Creates the installed-source task port.
 --- @param dependencies table|nil Optional test seams: resolve() -> { launcher, native }|nil, reason;
 ---   timer (after, every, cancel); shell (spawn); codec (encode).
---- @return table port { spawn, available, launcher, shutdown, closed }.
+--- @return table port { acquire, spawn, available, launcher, shutdown, closed }.
 function M.new(dependencies)
 	dependencies = dependencies or {}
 	local timer = dependencies.timer or require("core.events.timer_scheduler")
 	local shell = dependencies.shell or require("core.process.adapters.shell_runner")
 	local codec = dependencies.codec or require("core.fs.adapters.json_codec")
 	local resolve = dependencies.resolve or resolve_real
-	local resolved, owner, acquired
+	local resolved, owner
 
 	--- Loads the module once.
 	--- @return table|nil resolved
@@ -388,16 +392,17 @@ function M.new(dependencies)
 	end
 
 	--- Acquires the native owner once; it is reused by every lease of this VM.
+	--- A refusal holds nothing, so a later call may ask again: the module refuses
+	--- while the owner a previous Lua VM of this process acquired is still
+	--- retiring its capture child, which a reload leaves behind for a moment.
 	--- @return table|nil owner
 	--- @return string|nil reason
 	local function native_owner()
 		if owner then return owner end
 		local value, reason = resolution()
 		if not value then return nil, reason end
-		if acquired then return nil, "the native owner was acquired and then lost" end
-		acquired = true
 		local candidate = value.native.acquire()
-		if candidate == nil then return nil, "the native owner refused to be acquired" end
+		if candidate == nil then return nil, M.ACQUIRE_REFUSED end
 		owner = candidate
 		return owner
 	end
@@ -410,6 +415,15 @@ function M.new(dependencies)
 	function port.available()
 		local value, reason = resolution()
 		return value ~= nil, reason
+	end
+
+	--- Acquires the native owner before any task needs it, so a refusal can be
+	--- retried by the caller instead of failing the capture's clock step.
+	--- @return boolean acquired True once this port holds the native owner.
+	--- @return string|nil reason Why it is not held; `M.ACQUIRE_REFUSED` may pass.
+	function port.acquire()
+		local source, why = native_owner()
+		return source ~= nil, why
 	end
 
 	--- The `spawn` port physical_capture expects.

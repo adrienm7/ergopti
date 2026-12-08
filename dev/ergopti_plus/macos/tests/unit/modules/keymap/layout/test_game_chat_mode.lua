@@ -8,6 +8,9 @@
 --- a QWERTY source is selected and every key is game mode until the chat key;
 --- chat mode gives the user's source back and shows the badge; Enter and Escape
 --- close the chat, a focus change and the resync chord give game mode back.
+--- The chat detection on screen runs on fake timers, captures and matches: two
+--- looks in a row change the mode, the keys' grace holds it, a refusal stops
+--- the looks, a slow look backs off, and only the game window's region is read.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -19,8 +22,55 @@ local KEY = { W = 13, T = 17, RETURN = 36, ESCAPE = 53, GRAVE = 50 }
 local CODE_OF = { [13] = "KeyW", [17] = "KeyT", [36] = "Enter", [53] = "Escape", [50] = "Backquote" }
 local KEYCODE_OF = { Backquote = 50 }
 
+--- Fake chat detection ports: timers fired by hand, a clock, captures and matches
+--- answered from a script of looks ({ visible, elapsed, reason }).
+local function fake_vision(looks)
+	local v = { timers = {}, clock = 0, captures = {}, looks = looks or {}, index = 0,
+		frame = { x = 100, y = 50, width = 1000, height = 800 },
+		limits = { budget_ms = 60, max_interval_ms = 2000, grace_ms = 800, confirmations = 2, max_region_px = 200000 } }
+	local function current() return v.looks[v.index] or { visible = false } end
+	v.ports = {
+		window = function() return v.frame end,
+		capture_region = function(rect, callback)
+			v.captures[#v.captures + 1] = rect
+			v.index = v.index + 1
+			local step = current()
+			v.clock = v.clock + (step.elapsed or 10)
+			if step.reason then callback(nil, step.reason) else callback({ width = rect.width, height = rect.height }) end
+		end,
+		match = function(_, templates, _, callback)
+			v.templates = templates
+			callback(current().visible and { { x = 1, y = 1, width = 5, height = 5 } } or {}, {})
+		end,
+		reference_path = function(image) return "/cfg/game_chat/" .. image end,
+		after = function(ms, fn)
+			local handle = { ms = ms, fn = fn }
+			v.timers[#v.timers + 1] = handle
+			return handle
+		end,
+		cancel = function(handle) handle.cancelled = true end,
+		now = function() return v.clock end,
+		limits = function() return v.limits end,
+		matcher_options = function() return { threshold = 0.92 } end,
+	}
+	--- The pending timer, nil when none is armed.
+	function v.pending()
+		local last = v.timers[#v.timers]
+		if last == nil or last.cancelled or last.fired then return nil end
+		return last
+	end
+	--- Fires the pending timer: one look.
+	function v.tick()
+		local handle = assert(v.pending(), "no look is armed")
+		handle.fired = true
+		v.clock = v.clock + handle.ms
+		handle.fn()
+	end
+	return v
+end
+
 --- A fresh module and its fake ports.
---- @param opts table { config, front, current, enabled = { ids, names } }
+--- @param opts table { config, front, current, enabled = { ids, names }, vision = fake_vision() }
 --- @return table mode The module.
 --- @return table fake The ports' record.
 local function fixture(opts)
@@ -49,6 +99,7 @@ local function fixture(opts)
 		show_indicator = function(text) fake.badge[#fake.badge + 1] = "show " .. text end,
 		hide_indicator = function() fake.badge[#fake.badge + 1] = "hide" end,
 		t = function(key) return key end,
+		vision = (opts.vision or fake_vision()).ports,
 	})
 	Mode.start()
 	return Mode, fake
@@ -61,6 +112,12 @@ end
 
 local GAME_CONFIG = { layout = { game_keys_apps = { ["com.mojang.minecraft"] = "physical" },
 	game_chat_keys = { ["com.mojang.minecraft"] = { "KeyT" } } } }
+
+-- The same game with its chat reference: the bottom-left input box.
+local VISION_CONFIG = { layout = { game_keys_apps = { ["com.mojang.minecraft"] = "physical" },
+	game_chat_keys = { ["com.mojang.minecraft"] = { "KeyT" } },
+	game_chat_vision = { ["com.mojang.minecraft"] = { image = "com.mojang.minecraft.png", x = 0.05, y = 0.9,
+		width = 0.4, height = 0.05 } } } }
 
 helpers.describe("game chat mode (macOS)", function()
 	helpers.it("leaves an unlisted application alone (game-chat-mode-none)", function()
@@ -157,6 +214,76 @@ helpers.describe("game chat mode (macOS)", function()
 		helpers.assert_eq(Mode.state(), GameChat.GAME, "resumed in the game: game mode")
 		helpers.assert_eq(fake.current, "com.apple.keylayout.ABC")
 		helpers.assert_eq(pcall(Mode.set_paused, "yes"), false)
+		Mode._reset_for_test()
+	end)
+
+	helpers.it("opens and closes the chat it sees on screen, two looks in a row (game-chat-vision-looks)", function()
+		local vision = fake_vision({ { visible = true }, { visible = true }, { visible = false }, { visible = false } })
+		local Mode, fake = fixture({ config = VISION_CONFIG, front = "com.mojang.minecraft",
+			current = "com.apple.keylayout.French", vision = vision })
+		helpers.assert_eq(vision.pending().ms, 200, "a look every layout.game_chat_vision_interval_ms")
+		vision.tick()
+		helpers.assert_eq(Mode.state(), GameChat.GAME, "one look is not enough")
+		vision.tick()
+		helpers.assert_eq(Mode.state(), GameChat.CHAT, "the chat seen twice opens chat mode")
+		helpers.assert_eq(fake.badge[#fake.badge], "show menu.layout.game_chat_indicator")
+		helpers.assert_eq(fake.current, "com.apple.keylayout.French", "the user's source comes back")
+		helpers.assert_eq(vision.templates[1].path, "/cfg/game_chat/com.mojang.minecraft.png")
+		helpers.assert_eq(vision.templates[1].threshold, 0.92, "the anti-sleep matcher's threshold")
+		vision.tick()
+		vision.tick()
+		helpers.assert_eq(Mode.state(), GameChat.GAME, "the chat gone twice gives game mode back")
+		for _, rect in ipairs(vision.captures) do
+			helpers.assert_true(rect.x >= 100 and rect.y >= 50 and rect.x + rect.width <= 1100
+				and rect.y + rect.height <= 850, "only the game window's region is read")
+		end
+		fake.on_front("com.apple.Safari")
+		helpers.assert_eq(vision.pending(), nil, "no look outside the game")
+		Mode._reset_for_test()
+	end)
+
+	helpers.it("trusts the keys over the screen for the grace (game-chat-vision-grace)", function()
+		local vision = fake_vision({ { visible = false }, { visible = false }, { visible = false },
+			{ visible = false }, { visible = false } })
+		local Mode = fixture({ config = VISION_CONFIG, front = "com.mojang.minecraft",
+			current = "com.apple.keylayout.French", vision = vision })
+		Mode.key_down(event(), KEY.T)
+		Mode.key_up(event(), KEY.T)
+		helpers.assert_eq(Mode.state(), GameChat.CHAT)
+		vision.tick()
+		vision.tick()
+		vision.tick()
+		helpers.assert_eq(Mode.state(), GameChat.CHAT, "the chat box is drawn late: no switch within the grace")
+		vision.tick()
+		vision.tick()
+		helpers.assert_eq(Mode.state(), GameChat.GAME, "after the grace, the chat gone twice is game mode")
+		Mode._reset_for_test()
+	end)
+
+	helpers.it("stops on a refusal, says why, and backs off a slow look (game-chat-vision-refusal)", function()
+		local vision = fake_vision({ { visible = false, elapsed = 90 }, { reason = "capture_permission_missing" } })
+		local Mode, fake = fixture({ config = VISION_CONFIG, front = "com.mojang.minecraft",
+			current = "com.apple.keylayout.French", vision = vision })
+		vision.tick()
+		helpers.assert_eq(vision.pending().ms, 400, "a look past the budget doubles the wait")
+		vision.tick()
+		helpers.assert_eq(vision.pending(), nil, "a refusal stops the looks")
+		helpers.assert_eq(Mode.vision_refusal("com.mojang.minecraft"), "capture_permission_missing")
+		helpers.assert_eq(Mode.state(), GameChat.GAME, "the chat key keeps working alone")
+		fake.on_front("com.apple.Safari")
+		fake.on_front("com.mojang.minecraft")
+		helpers.assert_eq(Mode.vision_refusal("com.mojang.minecraft"), nil, "back in front, the game may look again")
+		helpers.assert_true(vision.pending() ~= nil, "and it does")
+		Mode._reset_for_test()
+	end)
+
+	helpers.it("looks at no game without a reference (game-chat-vision-none)", function()
+		local vision = fake_vision()
+		local Mode = fixture({ config = GAME_CONFIG, front = "com.mojang.minecraft",
+			current = "com.apple.keylayout.French", vision = vision })
+		helpers.assert_eq(Mode.state(), GameChat.GAME)
+		helpers.assert_eq(vision.pending(), nil)
+		helpers.assert_eq(#vision.captures, 0)
 		Mode._reset_for_test()
 	end)
 

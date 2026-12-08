@@ -84,6 +84,7 @@ local Json           = require("core.text.engine.json")
 local ApiModelListing = require("ai.engine.api.model_listing")
 local UrlTemplate    = require("ai.engine.api.url_template")
 local TokenExchange  = require("ai.engine.api.token_exchange")
+local AccessTokens   = require("ai.engine.api.access_tokens")
 local LOG            = "llm.api_remote"
 -- One probe client per local server, created at its first sweep with the
 -- registry's local_server_probe_timeout_ms and pinned for the life of the
@@ -985,32 +986,26 @@ function M.get_active_entry()
 end
 
 -- Access tokens of the providers that exchange the stored key (auth in
--- api_providers.json), per provider and cleartext key: { token, expires_at,
--- pending, waiters, failure, retry_at }. In memory only, and never logged.
-local _access = {}
+-- api_providers.json), per provider and cleartext key, owned by the shared
+-- access-token slots. In memory only, and never logged.
 local _access_client = _http_adapter.new(_http_options)
--- Seconds before a failed exchange is tried again, so a refused key does
--- not reach the token service on every keystroke
-local ACCESS_RETRY_SECONDS = 60
+local _access = AccessTokens.new({
+	now = function() return TimerScheduler.now() end,
+	decode = function(text) return JsonCodec.decode(text) end,
+	post = function(...) return _access_client.post(...) end,
+	-- One slice of a signed assertion per timer tick (api_token_exchange.drive).
+	schedule = function(fn)
+		local _, committed = TimerScheduler.after(0, fn)
+		return committed == true
+	end,
+	logger = Logger, tag = LOG, notify = invoke_token_callback,
+})
 
 --- The access slot of a provider and cleartext key.
 --- @param provider_id string
 --- @param key string
 --- @return table
-local function access_slot(provider_id, key)
-	local id = tostring(provider_id) .. "\0" .. tostring(key)
-	_access[id] = _access[id] or { waiters = {} }
-	return _access[id]
-end
-
---- Arms fn for the next timer tick: one slice of a signed assertion
---- (api_token_exchange.drive).
---- @param fn function
---- @return boolean committed
-local function schedule_access_slice(fn)
-	local _, committed = TimerScheduler.after(0, fn)
-	return committed == true
-end
+local function access_slot(provider_id, key) return _access.slot(provider_id, key) end
 
 --- Exchanges a cleartext key for an access token, once at a time;
 --- on_done(ok, reason) runs when the exchange settles.
@@ -1018,93 +1013,15 @@ end
 --- @param key string The cleartext stored key.
 --- @param on_done function|nil
 local function refresh_access(provider_id, key, on_done)
-	local provider = M.PROVIDERS[provider_id]
-	local slot = access_slot(provider_id, key)
-	if type(on_done) == "function" then slot.waiters[#slot.waiters + 1] = on_done end
-	if slot.pending then return end
-	local function settle(ok, reason)
-		slot.pending = false
-		local waiters = slot.waiters
-		slot.waiters = {}
-		for _, waiter in ipairs(waiters) do invoke_token_callback(waiter, ok, reason) end
-	end
-	slot.pending = true
-	-- A service-account key's assertion is signed one slice per timer tick
-	-- (api_token_exchange.drive): the pure-Lua signature takes a few hundred
-	-- milliseconds, which would otherwise hold the keyboard's event taps
-	TokenExchange.drive(TokenExchange.begin(provider.auth, key, os.time()), schedule_access_slice,
-		function(request, reason)
-			if not request then
-				slot.failure, slot.retry_at = reason, TimerScheduler.now() + ACCESS_RETRY_SECONDS
-				Logger.error(LOG, "Access token of provider '%s' cannot be asked: %s.", tostring(provider_id), reason)
-				return settle(false, reason)
-			end
-			Logger.start(LOG, "Exchanging the key of provider '%s' for an access token…", tostring(provider_id))
-			local constructing, received, staged_received, staged = true, false, false, nil
-			local function answer(r)
-				if received or slot.uncertain then return end
-				if constructing then
-					if not staged_received then staged_received, staged = true, r end
-					return
-				end
-				received = true
-				r = type(r) == "table" and r or {}
-				local raw = type(r.body) == "string" and r.body ~= "" and r.body or r.error_body
-				local decoded_ok, decoded = pcall(JsonCodec.decode, type(raw) == "string" and raw or "")
-				local token, why = TokenExchange.read(provider.auth, r.status, decoded_ok and decoded or nil,
-					TimerScheduler.now())
-				if token then
-					slot.token, slot.expires_at, slot.failure, slot.retry_at = token.token, token.expires_at, nil, nil
-					Logger.success(LOG, "Access token of provider '%s' received (valid %d s).", tostring(provider_id),
-						math.floor(token.expires_at - TimerScheduler.now()))
-					return settle(true, nil)
-				end
-				slot.failure, slot.retry_at = why, TimerScheduler.now() + ACCESS_RETRY_SECONDS
-				Logger.error(LOG, "Access token of provider '%s' refused: %s.", tostring(provider_id), why)
-				return settle(false, why)
-			end
-			local called, dispatched = pcall(_access_client.post, request.url, request.headers, request.body, answer)
-			constructing = false
-			if not called then
-				slot.uncertain, slot.failure = true, "the token exchange transport state is unknown"
-				Logger.error(LOG, "Access token of provider '%s' cannot be asked: transport state is unknown.", tostring(provider_id))
-				local waiters = slot.waiters
-				slot.waiters = {}
-				for _, waiter in ipairs(waiters) do
-					local notified = pcall(waiter, false, slot.failure)
-					if not notified then Logger.error(LOG, "Access token waiter failed.") end
-				end
-				return
-			end
-			if staged_received and (dispatched == true or type(staged) ~= "table" or staged.status ~= 200) then
-				return answer(staged)
-			end
-			if not dispatched then
-				received = true
-				slot.failure = "the token exchange could not be sent"
-				slot.retry_at = TimerScheduler.now() + ACCESS_RETRY_SECONDS
-				Logger.error(LOG, "Access token of provider '%s' cannot be asked: the request was not sent.",
-					tostring(provider_id))
-				return settle(false, slot.failure)
-			end
-		end)
+	_access.refresh(provider_id, M.PROVIDERS[provider_id].auth, key, on_done)
 end
 
---- The access token a provider's requests carry now for a cleartext key,
---- refreshed in the background when it nears its end.
+--- The usable access token of a provider and cleartext key.
 --- @param provider_id string
 --- @param key string
 --- @return string|nil token, string|nil reason
 local function access_token(provider_id, key)
-	local provider = M.PROVIDERS[provider_id]
-	local slot = access_slot(provider_id, key)
-	local now = TimerScheduler.now()
-	local usable, refresh = TokenExchange.state(provider.auth, slot.token and slot or nil, now)
-	if refresh and not slot.pending and (slot.retry_at == nil or now >= slot.retry_at) then
-		refresh_access(provider_id, key)
-	end
-	if usable then return slot.token, nil end
-	return nil, slot.failure or "the access token is being fetched: try again in a moment"
+	return _access.token(provider_id, M.PROVIDERS[provider_id].auth, key)
 end
 
 --- Fetches the access token of a provider and cleartext key when the
@@ -1389,81 +1306,8 @@ end
 -- =======================================
 -- =======================================
 
---- Trim a trailing slash if present. Lua's string.gsub returns the count too,
---- so we drop it with a parenthesised expression for cleanliness.
-local function rtrim_slash(s)
-	return (tostring(s or ""):gsub("/+$", ""))
-end
-
---- Validates and normalizes one remote provider base URL without logging it.
---- Userinfo, query strings, fragments, and whitespace are refused because they
---- can smuggle credentials or alter every endpoint appended by this module.
---- @param raw any Candidate base URL.
---- @return string|nil normalized Valid HTTP(S) base without trailing slashes.
---- @return string reason Privacy-safe refusal reason.
-local function normalize_base_url(raw)
-	if type(raw) ~= "string" or raw == "" then
-		return nil, "base URL is empty"
-	end
-	if raw:find("[%c%s]") then
-		return nil, "base URL contains whitespace or control characters"
-	end
-	if raw:find("\\", 1, true) then
-		return nil, "base URL contains a backslash"
-	end
-
-	local scheme, authority, suffix = raw:match("^([%a][%w+%.%-]*)://([^/?#]+)(.*)$")
-	if not scheme or not authority then
-		return nil, "base URL must include a scheme and host"
-	end
-	scheme = scheme:lower()
-	if scheme ~= "http" and scheme ~= "https" then
-		return nil, "base URL scheme must be http or https"
-	end
-	if authority:find("@", 1, true) then
-		return nil, "base URL authority must not contain userinfo"
-	end
-	if suffix:find("?", 1, true) or suffix:find("#", 1, true) then
-		return nil, "base URL must not contain a query or fragment"
-	end
-
-	local host = authority
-	local port
-	if authority:sub(1, 1) == "[" then
-		local bracket_host, remainder = authority:match("^(%[[^%]]+%])(.*)$")
-		local bracket_value = bracket_host and bracket_host:sub(2, -2) or ""
-		if bracket_value == ""
-			or not bracket_value:match("^[%w:%.%%%-]+$")
-			or not bracket_value:find(":", 1, true)
-			or not bracket_value:find("[%x]") then
-			return nil, "base URL host is invalid"
-		end
-		host = bracket_host
-		if remainder ~= "" then
-			port = remainder:match("^:(%d+)$")
-			if not port then return nil, "base URL port is invalid" end
-		end
-	else
-		local host_with_port, port_text = authority:match("^([^:]+):(%d+)$")
-		if host_with_port then
-			host = host_with_port
-			port = port_text
-		elseif authority:find(":", 1, true) then
-			return nil, "base URL port is invalid"
-		end
-		if not host:match("^[%w%._%-]+$") or not host:find("[%w]") then
-			return nil, "base URL host is invalid"
-		end
-	end
-	if port then
-		local numeric_port = tonumber(port)
-		if not numeric_port or numeric_port < 1 or numeric_port > 65535 then
-			return nil, "base URL port is outside 1..65535"
-		end
-	end
-
-	return rtrim_slash(scheme .. "://" .. authority .. suffix), "ok"
-end
+-- The shared base URL boundary (_shared/ai/engine/api/base_url.lua).
+local normalize_base_url = require("ai.engine.api.base_url").normalize
 
 --- Resolves and validates the effective base URL for one entry/provider pair.
 --- @param entry table Active remote entry.
@@ -1798,18 +1642,7 @@ local _capabilities = {}
 --- @param model string
 --- @return function|nil lacks (kind, level, template) -> boolean
 local function capability_lacks(provider_id, model)
-	local config = THINKING_FAMILIES.capability
-	if not config or not config.providers[provider_id] then return nil end
-	local record = ModelCapabilities.record(ModelCapabilities.records(_capabilities, provider_id), tostring(model))
-	if not record then return nil end
-	return function(kind, level, template)
-		local lacking = ModelCapabilities.lacks(record, kind, level, template)
-		if lacking then
-			Logger.debug(LOG, "Model %s of provider '%s' lacks the %s control (its listing): skipped.",
-				tostring(model), tostring(provider_id), kind)
-		end
-		return lacking
-	end
+	return ModelCapabilities.lacks_checker(THINKING_FAMILIES.capability, _capabilities, provider_id, model, Logger, LOG)
 end
 
 --- Fetches a provider's capability listing when it is missing or stale: on a
@@ -1904,19 +1737,8 @@ end
 --- @param body table The request body, changed in place.
 --- @return boolean retry True when a refused field was removed.
 local function thinking_refusal(provider_id, model, status, response_body, added, body)
-	local field = ThinkingOff.refused_field(status, extract_server_message(response_body), added)
-	if not field then return false end
-	if not ThinkingOff.record_refusal(thinking_refused(), tostring(provider_id), tostring(model), field, os.time()) then
-		-- Skipped for this session all the same; only the restart forgets it
-		_thinking_refused[tostring(provider_id) .. "|" .. tostring(model)] = { [field] = os.time() }
-		Logger.warn(LOG, "The refused thinking fields are full: '%s' for model %s is not remembered.", field, tostring(model))
-	elseif Storage.set(M.THINKING_REFUSED_KEY, _thinking_refused) ~= true then
-		Logger.error(LOG, "The refused thinking fields could not be saved; they hold until the next restart.")
-	end
-	ThinkingOff.strip(body, added, field)
-	Logger.warn(LOG, "Provider '%s' refused the thinking field '%s' for model %s: sent once more without it, and never again.",
-		tostring(provider_id), field, tostring(model))
-	return true
+	return ThinkingOff.handle_refusal(thinking_refused, function() return Storage.set(M.THINKING_REFUSED_KEY, _thinking_refused) == true end,
+		Logger, LOG, provider_id, model, status, extract_server_message(response_body), added, body)
 end
 M.__thinking_refused_for_test = function() return thinking_refused() end
 M.__apply_thinking_off_for_test = apply_thinking_off

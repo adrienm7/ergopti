@@ -5,4 +5,4 @@ description = "v25 moves the shipped incremental swipe steps (3.5, and 25 for th
 drivers = ["ahk", "hs", "linux"]
 outcome = "migrated"
 from_version = 24
-to_version = 26
+to_version = 27

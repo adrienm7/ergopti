@@ -41,6 +41,21 @@ local function find_upvalue(fn, target, seen)
 	return nil
 end
 
+--- The backend's access HTTP client, reached through the shared access-token
+--- owner (ai.engine.api.access_tokens): the owner keeps the backend's ports,
+--- and its post port forwards to that client.
+--- @param api table The loaded remote backend.
+--- @return table client
+local function access_client(api)
+	local owner = find_upvalue(api.prepare_access, "_access")
+	assert(type(owner) == "table" and type(owner.refresh) == "function", "the access-token owner must be reachable")
+	local ports = find_upvalue(owner.refresh, "ports")
+	assert(type(ports) == "table" and type(ports.post) == "function", "the access-token ports must be reachable")
+	local client = find_upvalue(ports.post, "_access_client")
+	assert(type(client) == "table", "_access_client must be reachable")
+	return client
+end
+
 --- Loads the real remote backend with an access-token provider and faked clients.
 --- @return table api, table posts
 local function load_api()
@@ -57,8 +72,7 @@ local function load_api()
 		})),
 	}
 	local posts = {}
-	local access = find_upvalue(api.prepare_access, "_access_client")
-	assert(type(access) == "table", "_access_client must be reachable")
+	local access = access_client(api)
 	access.post = function(url, headers, body, callback)
 		posts[#posts + 1] = { client = "access", url = url, headers = headers, body = body, callback = callback }
 		return true
@@ -128,7 +142,7 @@ local SPEC = { system_prompt = "Reply with exactly: OK", user_text = "ping", tem
 helpers.describe("Access-token providers (macOS)", function()
 	helpers.it("refuses synchronous success when access dispatch returns false", function()
 		local api = load_api()
-		local access = assert(find_upvalue(api.prepare_access, "_access_client"))
+		local access = access_client(api)
 		local calls = 0
 		access.post = function(_, _, _, callback)
 			calls = calls + 1
@@ -145,7 +159,7 @@ helpers.describe("Access-token providers (macOS)", function()
 	helpers.it("quarantines a throwing access transport even after a callback", function()
 		for _, early in ipairs({ false, true }) do
 			local api = load_api()
-			local access = assert(find_upvalue(api.prepare_access, "_access_client"))
+			local access = access_client(api)
 			local calls, callback = 0, nil
 			access.post = function(_, _, _, done)
 				calls, callback = calls + 1, done

@@ -430,6 +430,27 @@ helpers.describe("ignored-window cache lifecycle: unreadable focused element (wi
 		helpers.assert_eq(reason, "focus_unreadable")
 	end)
 
+	-- Field report 2026-12-08: the expected window mode reached the errors log as
+	-- a WARNING; it is named once, at INFO.
+	helpers.it("window mode: names its unreadable focus once, at INFO", function()
+		local f = new_fixture()
+		local Logger = package.loaded["core.logger.engine.logger"]
+		local warnings, notes = {}, {}
+		Logger.warn = function(_, message) warnings[#warnings + 1] = message end
+		Logger.info = function(_, message) notes[#notes + 1] = message end
+		f.state.secure_read_fail = true
+		probed(f)
+		f.Utils.prewarm_ignored_win_watchers(f.titles, f.patterns)
+		local named = 0
+		for _, message in ipairs(notes) do
+			if message:find("without a password-field check", 1, true) then named = named + 1 end
+		end
+		for _, message in ipairs(warnings) do
+			helpers.assert_nil(message:find("without a password-field check", 1, true), message)
+		end
+		helpers.assert_eq(named, 1)
+	end)
+
 	helpers.it("window mode: a readable ordinary field is the field mode, not the window mode", function()
 		local f = new_fixture()
 		probed(f)

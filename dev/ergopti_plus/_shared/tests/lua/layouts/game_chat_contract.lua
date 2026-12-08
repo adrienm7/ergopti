@@ -95,6 +95,8 @@ function M.register(helpers, shared)
 					if step.focus then
 						local changed = GameChat.focus(machine, step.focus.app, step.focus.game, step.focus.keys)
 						helpers.assert_eq(changed, step.changed, name)
+					elseif step.vision ~= nil then
+						helpers.assert_eq(GameChat.vision(machine, step.vision), step.changed, name)
 					elseif step.resync then
 						helpers.assert_eq(GameChat.resync(machine), step.changed, name)
 					else

@@ -91,6 +91,8 @@ _GCT_ReplaysSequences() {
 				Focus := Step["focus"]
 				Changed := GameChat_Focus(Machine, Focus["app"], Focus["game"] ? true : false, Focus.Get("keys", 0))
 				AssertEqual(Step["changed"] ? true : false, Changed, Name)
+			} else if Step.Has("vision") {
+				AssertEqual(Step["changed"] ? true : false, GameChat_Vision(Machine, Step["vision"] ? true : false), Name)
 			} else if Step.Has("resync") {
 				AssertEqual(Step["changed"] ? true : false, GameChat_Resync(Machine), Name)
 			} else {

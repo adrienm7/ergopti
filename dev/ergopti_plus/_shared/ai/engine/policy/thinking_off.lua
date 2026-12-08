@@ -490,4 +490,37 @@ function M.record_refusal(refused, provider, model, field, now)
 	return true
 end
 
+--- Handles a provider's refusal of a thinking field the request added: when
+--- the HTTP status and server message name one, remembers it as refused for
+--- the provider and model (saved through the driver's own storage) and removes
+--- it from the body, so the caller sends the request once more without it.
+--- @param load_refusals function load_refusals() -> the driver's refusals, loaded on first need.
+--- @param save function save() -> boolean, persisting refusals.
+--- @param logger table The driver's logger.
+--- @param tag string The driver's log tag.
+--- @param provider_id any
+--- @param model any
+--- @param status any HTTP status.
+--- @param message string|nil The provider's server message.
+--- @param added table The paths the request added.
+--- @param body table The request body, changed in place.
+--- @return boolean retry True when a refused field was removed.
+function M.handle_refusal(load_refusals, save, logger, tag, provider_id, model, status, message, added, body)
+	local field = M.refused_field(status, message, added)
+	if not field then return false end
+	local provider, name = tostring(provider_id), tostring(model)
+	local refusals = load_refusals()
+	if not M.record_refusal(refusals, provider, name, field, os.time()) then
+		-- Skipped for this session all the same; only the restart forgets it
+		refusals[provider .. "|" .. name] = { [field] = os.time() }
+		logger.warn(tag, "The refused thinking fields are full: '%s' for model %s is not remembered.", field, name)
+	elseif not save() then
+		logger.error(tag, "The refused thinking fields could not be saved; they hold until the next restart.")
+	end
+	M.strip(body, added, field)
+	logger.warn(tag, "Provider '%s' refused the thinking field '%s' for model %s: sent once more without it, and never again.",
+		provider, field, name)
+	return true
+end
+
 return M

@@ -55,14 +55,7 @@ end
 --- channel list could point the launcher at another channel's feed.
 --- @return table registry updater.channels interpreter.
 local function load_channel_registry()
-	local path = Paths.shared("updater/data/channels.json")
-	local raw = type(path) == "string" and path ~= "" and FileSystem.read(path) or nil
-	if type(raw) ~= "string" then error("the shared update channel registry is unreadable", 0) end
-	local decoded, decode_err = JsonCodec.decode(raw)
-	if decode_err then error("the shared update channel registry is not JSON: " .. tostring(decode_err), 0) end
-	local registry, load_err = Channels.load(decoded)
-	if not registry then error("the shared update channel registry is invalid: " .. tostring(load_err), 0) end
-	return registry
+	return Channels.load_shared(Paths.shared("updater/data/channels.json"), FileSystem.read, JsonCodec.decode)
 end
 
 local github = load_github_identity()

@@ -1,0 +1,1 @@
+import"../chunks/CFanQ2AK.js";import"../chunks/DrgYvoPP.js";import{t as e}from"../chunks/DESS__qI.js";function t(t){e(t,{from:`/ergopti-plus-old`})}export{t as component};

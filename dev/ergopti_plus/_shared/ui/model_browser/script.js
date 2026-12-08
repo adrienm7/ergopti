@@ -710,9 +710,7 @@ function buildSectionHead(b, section, open, searching) {
 	var head = document.createElement('tr');
 	head.className =
 		'group section' + (b.available === false ? ' unavailable' : '') + (open ? ' expanded' : '');
-	var th = document.createElement('th');
-	th.setAttribute('scope', 'rowgroup');
-	th.setAttribute('colspan', String(COLUMNS.length));
+	var cell = groupHeadCell();
 	var total = _models.filter(function (m) {
 		return m.backend === b.id && m.provider === section.provider;
 	}).length;
@@ -737,7 +735,7 @@ function buildSectionHead(b, section, open, searching) {
 				_escHtml(_fmt('model_browser.current_label', { model: current.name })) +
 				'</small>'
 			: '');
-	bindHeaderToggle(th, toggle, function () {
+	bindHeaderToggle(cell, toggle, function () {
 		if (_catalogueOwner === catalogueOwner) toggleGroup(section.key, searching, open);
 	});
 	var activate = toggle.onkeydown;
@@ -750,9 +748,38 @@ function buildSectionHead(b, section, open, searching) {
 		activate(ev);
 	};
 	_toggles[section.key] = toggle;
-	th.appendChild(toggle);
-	head.appendChild(th);
+	cell.appendChild(groupHeading('h3', toggle));
+	head.appendChild(cell);
 	return head;
+}
+
+/**
+ * The cell of a backend's or a provider's header row, across every column: a
+ * data cell holding a heading, not a header cell. HTML_CodeSniffer reads every
+ * header cell above a cell in its column as one of that cell's headers, so a
+ * header row inside the body (th scope="rowgroup") made it ask for headers
+ * attributes naming every backend on every row (H43), which would misname
+ * the rows. A heading gives each group a level a screen reader lists and
+ * jumps to: backends at 2 under the window's h1, their providers at 3.
+ * @returns {Element} A td spanning the table.
+ */
+function groupHeadCell() {
+	var cell = document.createElement('td');
+	cell.setAttribute('colspan', String(COLUMNS.length));
+	return cell;
+}
+
+/**
+ * A group header's heading around its toggle.
+ * @param {string} tag - h2 for a backend, h3 for a provider inside it.
+ * @param {Element} toggle - The button that opens or closes the group.
+ * @returns {Element}
+ */
+function groupHeading(tag, toggle) {
+	var heading = document.createElement(tag);
+	heading.className = 'group-heading';
+	heading.appendChild(toggle);
+	return heading;
 }
 
 /** The thin line between the local backends and the remote ones. */
@@ -860,9 +887,7 @@ function buildGroupHead(b, rows, expanded, narrowed) {
 	var head = document.createElement('tr');
 	head.className =
 		'group' + (b.available === false ? ' unavailable' : '') + (expanded ? ' expanded' : '');
-	var th = document.createElement('th');
-	th.setAttribute('scope', 'rowgroup');
-	th.setAttribute('colspan', String(COLUMNS.length));
+	var cell = groupHeadCell();
 	var reason = b.available === false && b.reason_key ? _t(b.reason_key) : '';
 	var total = _models.filter(function (m) {
 		return m.backend === b.id;
@@ -891,9 +916,9 @@ function buildGroupHead(b, rows, expanded, narrowed) {
 	var toggleHere = function () {
 		if (_catalogueOwner === catalogueOwner) toggleGroup(b.id, narrowedWithRows);
 	};
-	bindHeaderToggle(th, toggle, toggleHere);
+	bindHeaderToggle(cell, toggle, toggleHere);
 	_toggles[b.id] = toggle;
-	th.appendChild(toggle);
+	cell.appendChild(groupHeading('h2', toggle));
 	// The header's two lines of controls: the install and the backend's own
 	// actions, then the fields that add a model or a provider.
 	var tools = document.createElement('p');
@@ -1002,9 +1027,9 @@ function buildGroupHead(b, rows, expanded, narrowed) {
 		adders.appendChild(providerBtn);
 	}
 
-	th.appendChild(tools);
-	th.appendChild(adders);
-	head.appendChild(th);
+	cell.appendChild(tools);
+	cell.appendChild(adders);
+	head.appendChild(cell);
 	return head;
 }
 

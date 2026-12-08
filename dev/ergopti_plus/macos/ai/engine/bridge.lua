@@ -31,6 +31,7 @@ local SyntheticInput   = require("platform.input.synthetic_input")
 local text_utils       = require("core.text.engine.utils")
 local core_llm         = require("ai.engine")
 local Logger           = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local PhaseStats       = require("infra.phase_stats")
 local Keycodes         = require("platform.input.keycodes")
 local keystats        = require("modules.keystats")
@@ -519,11 +520,7 @@ end
 --- @param func_name string Name of the calling function.
 --- @return boolean
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — shared state not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "shared state not initialized")
 end
 
 --- Returns true when buf ends with the trigger (with optional word-boundary check).
