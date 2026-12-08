@@ -1,0 +1,177 @@
+{
+	"_comment": "Named ledger of tools/test/test-structure-folder-bounds.cjs (Rule B of docs/design/structure-plan.md): every out-of-bounds driver folder, per tree and kind, and every top-level folder present on one or two drivers only. It only shrinks: drop the entries of fixed folders with --update-baseline in the change that fixes them; only the structure phase 2 runner may add one, naming it in its commit.",
+	"windows.code_oversized": {
+		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
+		"entries": ["windows/infra", "windows/modules/keystats", "windows/platform/remap"]
+	},
+	"windows.code_singleton": {
+		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
+		"entries": ["windows/native/keyboard_layout"]
+	},
+	"windows.tests_oversized": {
+		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
+		"entries": [
+			"windows/tests/fixtures",
+			"windows/tests/meta/gestures",
+			"windows/tests/meta/modules/keystats",
+			"windows/tests/unit/ai/api",
+			"windows/tests/unit/ai/servers",
+			"windows/tests/unit/hotstrings/engine/engine",
+			"windows/tests/unit/modules/keystats",
+			"windows/tests/unit/modules/keystats/metrics",
+			"windows/tests/unit/modules/keystats/reader",
+			"windows/tests/unit/modules/updater",
+			"windows/tests/unit/settings/engine/persistence"
+		]
+	},
+	"windows.tests_singleton": {
+		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
+		"entries": [
+			"windows/tests/meta/core/fs",
+			"windows/tests/meta/ui/menu",
+			"windows/tests/startup",
+			"windows/tests/support/git_refusal",
+			"windows/tests/unit/core/crypto",
+			"windows/tests/unit/updater"
+		]
+	},
+	"macos.code_oversized": {
+		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
+		"entries": [
+			"macos/adapters",
+			"macos/ai/engine",
+			"macos/modules/keystats",
+			"macos/platform/remap"
+		]
+	},
+	"macos.code_singleton": {
+		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
+		"entries": []
+	},
+	"macos.tests_oversized": {
+		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
+		"entries": ["macos/tests/support", "macos/tests/unit/modules/keystats/storage"]
+	},
+	"macos.tests_singleton": {
+		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
+		"entries": [
+			"macos/tests/fixtures/bundles/Ergopti_v2.2.1.bundle",
+			"macos/tests/fixtures/bundles/Ergopti_v2.3.0.bundle",
+			"macos/tests/fixtures/llm_responses",
+			"macos/tests/fixtures/toml_samples",
+			"macos/tests/stubs",
+			"macos/tests/support/adapters/contracts",
+			"macos/tests/support/adapters/file_system",
+			"macos/tests/support/adapters/network",
+			"macos/tests/support/adapters/runtime",
+			"macos/tests/support/apps",
+			"macos/tests/support/infra/preferences",
+			"macos/tests/support/keymap",
+			"macos/tests/support/modules/gestures",
+			"macos/tests/support/modules/keymap",
+			"macos/tests/support/modules/keymap/registry",
+			"macos/tests/support/modules/keystats/aggregation",
+			"macos/tests/support/modules/llm/core",
+			"macos/tests/support/modules/llm/mlx",
+			"macos/tests/support/modules/llm/ollama",
+			"macos/tests/support/modules/shortcuts/script_control",
+			"macos/tests/support/modules/shortcuts/star_slot",
+			"macos/tests/support/network",
+			"macos/tests/support/platform",
+			"macos/tests/support/platform/remap/generator",
+			"macos/tests/support/platform/remap/lease",
+			"macos/tests/support/ui/menu/menu_llm/api_panel",
+			"macos/tests/support/ui/menu/menu_llm/backend",
+			"macos/tests/support/ui/menu/menu_llm/mlx",
+			"macos/tests/support/ui/menu/menu_llm/ollama",
+			"macos/tests/support/ui/menu/menu_llm/settings",
+			"macos/tests/support/ui/menu/scope",
+			"macos/tests/support/ui/menu/shortcuts_and_gestures",
+			"macos/tests/support/ui/metrics",
+			"macos/tests/unit/adapters/installed_source",
+			"macos/tests/unit/adapters/karabiner_coexistence",
+			"macos/tests/unit/platform/remap/layout/retirement",
+			"macos/tests/unit/platform/remap/runtime_activation",
+			"macos/tests/unit/platform/remap/runtime_approval_watch",
+			"macos/tests/unit/platform/remap/runtime_manifest",
+			"macos/tests/unit/platform/remap/runtime_vhid_update",
+			"macos/tests/unit/ui/action_picker",
+			"macos/tests/unit/ui/download_window/lifecycle",
+			"macos/tests/unit/ui/metrics/lifecycle"
+		]
+	},
+	"linux.code_oversized": {
+		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
+		"entries": []
+	},
+	"linux.code_singleton": {
+		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
+		"entries": ["linux/bin"]
+	},
+	"linux.tests_oversized": {
+		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
+		"entries": ["linux/tests/fixtures", "linux/tests/hardware", "linux/tests/support"]
+	},
+	"linux.tests_singleton": {
+		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
+		"entries": [
+			"linux/tests/hardware/fixtures/wayland",
+			"linux/tests/support/adapters/network",
+			"linux/tests/support/adapters/storage",
+			"linux/tests/support/e2e",
+			"linux/tests/support/fixtures",
+			"linux/tests/support/infra/config",
+			"linux/tests/support/infra/preferences",
+			"linux/tests/support/modules/diagnostics",
+			"linux/tests/support/modules/gestures",
+			"linux/tests/support/modules/gestures/config",
+			"linux/tests/support/modules/hotstrings/catalogue",
+			"linux/tests/support/modules/hotstrings/terminators",
+			"linux/tests/support/modules/keystats/aggregation",
+			"linux/tests/support/modules/llm/settings",
+			"linux/tests/support/modules/shortcuts/actions",
+			"linux/tests/support/modules/shortcuts/keyboard",
+			"linux/tests/support/modules/updater/check",
+			"linux/tests/support/platform",
+			"linux/tests/support/ui/editors",
+			"linux/tests/support/ui/menu/shortcuts",
+			"linux/tests/unit/infra/updater",
+			"linux/tests/unit/ui/composer_check"
+		]
+	},
+	"_shared.code_oversized": {
+		"reason": "_shared.code_oversized, recorded by a structure step.",
+		"entries": ["_shared/ai/data", "_shared/ui"]
+	},
+	"_shared.code_singleton": {
+		"reason": "_shared.code_singleton, recorded by a structure step.",
+		"entries": [
+			"_shared/apps/data/app_cloner",
+			"_shared/apps/data/encryptor",
+			"_shared/core/crypto/data",
+			"_shared/core/crypto/data/crypto",
+			"_shared/core/fs/data",
+			"_shared/core/fs/data/paths",
+			"_shared/diagnostics/data/control",
+			"_shared/keyboard/data",
+			"_shared/metrics/data/db/migrations",
+			"_shared/metrics/engine/aggregator",
+			"_shared/metrics/engine/apps",
+			"_shared/metrics/engine/journal",
+			"_shared/metrics/engine/walker",
+			"_shared/onboarding"
+		]
+	},
+	"_shared.tests_oversized": {
+		"reason": "_shared.tests_oversized, recorded by a structure step.",
+		"entries": ["_shared/tests/lua"]
+	},
+	"_shared.tests_singleton": {
+		"reason": "_shared.tests_singleton, recorded by a structure step.",
+		"entries": ["_shared/tests/fixtures/keystats"]
+	},
+	"drivers.mismatched_top_level": {
+		"reason": "A top-level folder present on one or two drivers only, measured when the structure plan was written; the plan gives every driver the same top level.",
+		"entries": ["bin (on linux)", "data (on macos)", "install (on linux)", "launcher (on macos)"]
+	}
+}

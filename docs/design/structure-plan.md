@@ -572,9 +572,9 @@ references it rewrites.
 
 ### Rule B gate
 
-`tools/test/test-structure-folder-bounds.cjs` (`js-0507`, baseline
-[structure-folder-bounds-baseline.json](../../tools/test/structure-folder-bounds-baseline.json))
-ratchets per tree the oversized and one-entry folders, code and tests apart,
+`tools/test/test-structure-folder-bounds.cjs` (`js-0507`, ledger
+[structure-folder-bounds-ledger.json](../../tools/test/structure-folder-bounds-ledger.json))
+names per tree the oversized and one-entry folders, code and tests apart,
 and the top-level folders on one or two drivers. It was rebaselined on
 679ee405, where Windows test folders had grown past the first baseline, and on
 a85f2f75, when the GNOME Shell and KWin package layouts became exempt. The
