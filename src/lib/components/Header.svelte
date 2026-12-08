@@ -351,9 +351,12 @@
 		overflow-wrap: break-word;
 	}
 
+	/* Below the 44 px selects of the title row: at no margin its glyphs ran
+	   6 px into their bottom borders (measured by the site gate's pixel
+	   contrast check, WCAG 1.4.6). */
 	#ergopti-header #ergopti-subtitle {
 		font-size: 0.85em;
-		margin: 0;
+		margin: 0.45em 0 0;
 	}
 
 	.min-width-300,

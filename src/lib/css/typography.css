@@ -117,6 +117,8 @@ code {
 	font-family: 'Fira Code', 'Fira Mono', 'Courier New', Courier, monospace;
 	font-size: 0.9em;
 	line-height: 1em;
+	/* A little room aside: the glyph before or after it drew over its border. */
+	margin: 0 2px;
 	padding: 0.1em 0.3em;
 	word-wrap: break-word;
 }

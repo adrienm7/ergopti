@@ -1876,6 +1876,59 @@ ratcheted.
 - Colour choices inside the app windows beyond contrast, and animations seen
   in motion (2.3.x).
 
+## Twentieth pass, the site's palette at 7:1 (2026-12-08, Paris time)
+
+- **The decision.** The maintainer approved on 2026-12-07 the palette
+  proposed in the nineteenth pass (docs/memory/maintainer-decisions.md, « The
+  site's palette reads at 7:1 »): the same hues and shapes, at values every
+  text reads at 7:1 on.
+- **The colours.** The page background ends at hsl(207 100% 20%) instead of
+  32 %, where white read 7.02:1 and no colour reached 7:1. The text gradients
+  are lighter (`--gradient-blue` #accff8 to #62dee9, `--gradient-purple`
+  #f2dfff to #f1b9ff, the brand name `.namecolor` #a1d1ff to #ffbbbb), and the
+  current tab they fill takes dark ink. The cyan call-to-action buttons take
+  dark ink on a lighter gradient (#6cabf2 to #02c9db). The keyboard drawings
+  keep their white labels and finger hues, the bright hues at a lower
+  lightness; their mode colours (no colour, AZERTY, Ergopti, frequency) and
+  the keyboard controls' gradient words follow. The Ergopti+ pages' accent
+  words (section kickers, link blue, orange, pink and grey labels) are mixed
+  with white or lightened. The heat scale every count figure shares (the
+  Studio editor's key colours among them) takes black ink and a lighter red
+  end (#ff6e6e), and `test-heat-scale.cjs` holds every point of it to 7:1
+  instead of 4.5:1; the editor's dead-key legends take the heat ink on a heat
+  colour, and its score words the text colour.
+- **What the measure also found, fixed at the source.** The benchmarks page
+  grew after AOS had read where its sections stand (14,800 to 19,800 px), so
+  several sections never faded in however far one scrolled: AOS now refreshes
+  when the page's size changes. The header subtitle's glyphs ran 6 px into the
+  bottom borders of the 44 px selects above it. Punctuation set right after a
+  key glyph or inline code drew over their border, and a link on the
+  Ergopti+ pages took the browser's own dark-scheme blue (#9e9eff, 6.6:1).
+- **The measure, made to follow the page.** Fixing these showed where the
+  pixel measure could misread, each now handled and most proved by the app
+  windows gate's `--self-check`: a gradient clipped under another gradient's
+  text, glyphs drawn by a sharp text-shadow over a transparent fill, an
+  antialiased edge or a neighbour's glow spilling into a line's box, a
+  fixed banner or bar over part of a line (only the uncovered strips are
+  read, and none within reach of a fixed layer's shadow), sections that fade
+  in on scroll (read once shown, never half-faded), a script typing between
+  the shots (two shots with the glyphs, pixels that changed are not read; the
+  targets are hidden by their place as well as by an attribute a rewrite
+  drops), a border in `currentColor` (the glyphs are hidden by their fill), a
+  fixed bar shown only past the hero or by keyboard focus, and the options of
+  a closed list. Two full local scans agree on every row.
+- **Counts.** Site: the 1,122 texts that failed on their pixels and the 4
+  left unread are at zero; `site-htmlcs-baseline.json` keeps only its
+  `.Unrendered` rows (8,610 errors in 44 rows, nearly all the hotstrings
+  page's folded table). App windows: no HTML_CodeSniffer error, the baseline
+  stays empty. The axe baseline gains one row the scan did not reach before:
+  the metrics window framed in the Ergopti+ features page loads lazily and is
+  scanned now that the measure scrolls the page; its three settings lists
+  have no visible label (`visible-label`, TODO.md).
+- **Before and after.** Screenshots of the home, Ergopti, Ergopti+ and Studio
+  pages at 1440 by 900, dark scheme, were taken from the local build before
+  and after this pass (kept outside the repository).
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

@@ -22,13 +22,16 @@
 	-webkit-text-fill-color: transparent;
 	-moz-background-clip: text;
 	-moz-text-fill-color: transparent;
+	/* The brand's blue, cyan, lavender, pink and red, each light enough to
+	   read at 7:1 on the page (WCAG 1.4.6, maintainer decision of
+	   2026-12-07; the ends were #0084ff, #ff40fc and #ff2a2a). */
 	background-image: linear-gradient(
 		to right,
-		#0084ff 0%,
+		#a1d1ff 0%,
 		#4af0ff 30%,
 		#c1d6ff 50%,
-		#ff40fc 70%,
-		#ff2a2a 100%
+		#ffb3fe 70%,
+		#ffbbbb 100%
 	);
 }
 

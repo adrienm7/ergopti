@@ -18,6 +18,28 @@ shared and the difference injected; a pair is never merged when its meaning
 differs, and keeping one apart needs the maintainer's agreement. Renaming a
 copy so the lexical detector stops matching it is not a deduplication.
 
+## The site's palette reads at 7:1 (2026-12-07)
+
+Approved by the maintainer on 2026-12-07, after the site gate's pixel
+contrast check (`tools/test/lib/htmlcs.cjs`, `measureOnPixels`) measured
+1,122 texts below WCAG 1.4.6: the page background's lightest end let white
+read only 7.02:1 and no colour reach 7:1. The site keeps its identity (the
+same hues, gradients and shapes), with these values, which future colours
+must hold to:
+
+- The page background ends at hsl(207 100% 20%), not 32 % (`global.css`).
+- Text gradients are light: `--gradient-blue` #accff8 to #62dee9,
+  `--gradient-purple` #f2dfff to #f1b9ff, the brand name `.namecolor`
+  #a1d1ff, #4af0ff, #c1d6ff, #ffb3fe, #ffbbbb; any new text colour on the
+  page needs a luminance of 0.57 or more. Where `--gradient-purple` fills a
+  current tab, its text is dark (#2a0a3a).
+- The cyan call-to-action buttons take dark ink (#00162b) on a lighter
+  gradient (#6cabf2 to #02c9db).
+- The keyboard drawings keep white labels and their finger hues; the bright
+  hues (orange, yellow, green, cyan) take a lower lightness (`Keyboard.css`).
+- The heat scale's ink is black and its red end #ff6e6e
+  (`test-heat-scale.cjs` holds every point of the scale to 7:1).
+
 ## The Encryptor container is authenticated (2026-12-07)
 
 Decided by the maintainer on 2026-12-07, after a flaky Encryptor test showed

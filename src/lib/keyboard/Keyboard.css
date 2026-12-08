@@ -170,7 +170,11 @@ p samp.kbd-output {
 ======================
 */
 
-/* Key colors by finger and hand */
+/* Key colors by finger and hand. Each key's tint is dark enough for its
+   white label to read at 7:1 over the page (WCAG 1.4.6, maintainer decision
+   of 2026-12-07): the bright hues (orange, yellow, green, cyan) take a lower
+   lightness than the 70 % of the red, blue and purple ones, which already
+   read 7.3:1 to 8:1. */
 /* They are not split at an exact 45-degree angle, as this provides a better visual rendering */
 .keyboard-drawing {
 	--color-left-index-finger: 0deg;
@@ -189,14 +193,17 @@ p samp.kbd-output {
 
 .keyboard-key[data-hand='left'][data-finger='majeur'] {
 	--key-color-hue: var(--color-left-middle-finger);
+	--key-color-luminosity: 46%;
 }
 
 .keyboard-key[data-hand='left'][data-finger='annulaire'] {
 	--key-color-hue: var(--color-left-ring-finger);
+	--key-color-luminosity: 30%;
 }
 
 .keyboard-key[data-hand='left'][data-finger='auriculaire'] {
 	--key-color-hue: var(--color-left-little-finger);
+	--key-color-luminosity: 33%;
 }
 
 .keyboard-key[data-hand='right'][data-finger='index'] {
@@ -209,10 +216,12 @@ p samp.kbd-output {
 
 .keyboard-key[data-hand='right'][data-finger='annulaire'] {
 	--key-color-hue: var(--color-right-ring-finger);
+	--key-color-luminosity: 68%;
 }
 
 .keyboard-key[data-hand='right'][data-finger='auriculaire'] {
 	--key-color-hue: var(--color-right-little-finger);
+	--key-color-luminosity: 30%;
 }
 
 /* === Color configurations === */
@@ -225,12 +234,13 @@ p samp.kbd-output {
 
 .keyboard-drawing[data-color='no'] .keyboard-key {
 	--key-color-hue: 190 !important;
-	--key-color-luminosity: 70%;
+	--key-color-luminosity: 35%;
 	--key-opacity: 35%;
 }
 
 .keyboard-drawing[data-color='azerty'] .keyboard-key {
 	--key-color-hue: 200 !important;
+	--key-color-luminosity: 43%;
 }
 .keyboard-drawing[data-color='azerty'] .keyboard-legend {
 	color: hsl(200, 100%, 80%);
@@ -238,13 +248,14 @@ p samp.kbd-output {
 
 .keyboard-drawing[data-color='ergopti'] .keyboard-key {
 	--key-color-hue: 300 !important;
+	--key-color-luminosity: 68%;
 }
 .keyboard-drawing[data-color='ergopti'] .keyboard-legend {
 	color: hsl(300, 100%, 85%);
 }
 
 .keyboard-drawing[data-color='freq'] .keyboard-key {
-	--key-color-luminosity: 100%;
+	--key-color-luminosity: 35%;
 	--key-color-saturation: 0%;
 }
 
@@ -253,7 +264,9 @@ p samp.kbd-output {
 .keyboard-drawing[data-color='freq'] .keyboard-key[data-type='ponctuation'] {
 	--key-color-hue: calc(180deg * (1 - var(--frequency_normalized)));
 	--key-color-saturation: 90%;
-	--key-color-luminosity: 70%;
+	/* The frequency scale runs through every bright hue: at 27 % lightness
+	   white labels read 7:1 on all of them (WCAG 1.4.6). */
+	--key-color-luminosity: 27%;
 	--key-opacity: 45%;
 	background-color: hsla(
 		var(--key-color-hue),
@@ -323,8 +336,9 @@ output-hold {
 	display: block;
 }
 
+/* A light blue, 7:1 on the keys (WCAG 1.4.6; rgb(0, 128, 226) read 2.8:1). */
 output-tap {
-	color: rgb(0, 128, 226);
+	color: #9ccfff;
 }
 
 .keyboard-drawing[data-plus='yes'][data-type='iso'] .keyboard-key[data-key='Tab'] tap-hold,

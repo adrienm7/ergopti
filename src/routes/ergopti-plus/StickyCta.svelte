@@ -79,15 +79,11 @@ never competes with the final call-to-action nor covers the footer's links. OS-a
 <style>
 	.sticky-cta {
 		align-items: center;
-		background: linear-gradient(
-			135deg,
-			var(--accent-blue-deep, #1f6feb),
-			var(--accent-cyan, #02c9db)
-		);
+		background: linear-gradient(135deg, var(--accent-blue-deep), var(--accent-cyan));
 		border-radius: 999px;
 		bottom: 22px;
 		box-shadow: 0 12px 34px -10px rgba(2, 201, 219, 0.7);
-		color: #fff;
+		color: var(--cta-ink);
 		display: inline-flex;
 		font-size: 0.9rem;
 		font-weight: 700;
@@ -115,7 +111,7 @@ never competes with the final call-to-action nor covers the footer's links. OS-a
 	}
 
 	.scta-tag {
-		background: rgba(255, 255, 255, 0.18);
+		background: rgba(255, 255, 255, 0.35);
 		border-radius: 999px;
 		font-size: 0.72rem;
 		font-weight: 700;

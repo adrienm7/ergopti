@@ -187,19 +187,14 @@ site, Ergopti+ and every app window); every new page or window is held to it fro
       bodies build their headings as the tags they are read at (G141), the model browser's groups are headings in
       data cells (H43), and the contrast it could not compute (text over a gradient or an image, translucent layers
       over one, glyphs painted by a gradient) is measured on the pixels (`.Pixels`); the app windows' baseline is
-      empty. Left: 1,122 texts on the site that fail on their pixels, all from the site's palette (next item).
-- [ ] **[DECISION] The site's palette at 7:1 (2026-12-07).** The page's background gradient ends at
-      hsl(207 100% 32%), where white reads 7.02:1 and no colour reaches 7:1, so every coloured text over that end
-      fails: the gradient-filled `strong`, `em` and `.link` (`--gradient-blue`, `--gradient-purple`), the brand
-      name's gradient (`.namecolor`), the header's and sub-navigation's gradient titles, the cyan call-to-action
-      buttons under white text (1.0:1 to 2.8:1) and the keyboard drawings' white labels on the finger colours (4.7:1
-      to 5.5:1) ([nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-what-html_codesniffer-could-not-measure-2026-12-07-paris-time)).
-      Proposed: a darker end for the background (about hsl(207 100% 20%)), lighter text gradients (a luminance of
-      0.57 or more, for example `#a3cfff` to `#8ff3ff`), dark ink on the cyan buttons, and black or white labels
-      chosen per key colour as the typing heat map does (`readable_key_paint`); the rows in
-      `site-htmlcs-baseline.json` then go to zero. A local proposal is on branch `a11y/tool-limits-plain-language`
-      (6c8809725b « carry the site's palette to 7:1 », not on `dev` on 2026-12-09): the maintainer reviews it, then it
-      lands after v1.1.3.
+      empty. The 1,122 site texts that then failed on their pixels, all from the site's palette, read at 7:1 since
+      2026-12-08 with the palette the maintainer approved (twentieth pass, docs/memory/maintainer-decisions.md):
+      the contrast rows of `site-htmlcs-baseline.json` are at zero, only its unrendered rows are left.
+- [ ] **[CODE] Visible labels in the metrics window (2026-12-08).** Framed in the Ergopti+ features page, the
+      typing metrics window is scanned since the pixel contrast check scrolls the page (it loaded lazily before): its
+      period shortcut, pause threshold and a third settings list show no visible label (`visible-label`, WCAG 3.3.2
+      and 2.5.3), pinned in `site-accessibility-baseline.json`
+      ([twentieth pass](docs/audits/accessibility/README.md#twentieth-pass-the-sites-palette-at-71-2026-12-08-paris-time)).
 
 The site and the Studio pages are scanned by axe-core in CI (tools/test/browser/site-accessibility.playwright.cjs,
 ratchet baseline beside it, findings in [docs/audits/accessibility/](docs/audits/accessibility/README.md)); lower the

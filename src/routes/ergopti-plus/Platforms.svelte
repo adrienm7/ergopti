@@ -673,7 +673,7 @@ under another configuration path.
 	.app-monogram {
 		align-items: center;
 		background: linear-gradient(135deg, var(--accent-blue-deep), var(--accent-cyan));
-		color: #fff;
+		color: var(--cta-ink);
 		display: flex;
 		font-size: 1.5rem;
 		font-weight: 800;

@@ -41,18 +41,21 @@
 ===================================
 */
 
+/* Each gradient's darker end is light enough to read at 7:1 on the dark
+   buttons (WCAG 1.4.6, maintainer decision of 2026-12-07; the dark green,
+   red and purple ends read 3:1 to 6:1). */
 .ergodox-text-gradient {
-	background: linear-gradient(to top, #0e6700 0%, #1aff00 70%);
+	background: linear-gradient(to top, #6fe05a 0%, #1aff00 70%);
 	font-weight: bold;
 }
 
 .color-text-gradient {
-	background: linear-gradient(to top, rgb(255, 47, 0) 0%, rgb(255, 174, 0) 70%);
+	background: linear-gradient(to top, #ff9a70 0%, rgb(255, 174, 0) 70%);
 	font-weight: bold;
 }
 
 .keyboard-control-layer select {
-	background: linear-gradient(to top, #b661eb 25%, #ff53f4 50%);
+	background: linear-gradient(to top, #d9a4ff 25%, #ff9df8 50%);
 	font-weight: bold;
 	max-width: 30vw;
 }

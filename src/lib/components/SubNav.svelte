@@ -159,10 +159,12 @@ where the current tab is brought into view.
 		border-color: rgba(255, 255, 255, 0.5);
 	}
 
+	/* Dark ink on the light purple of the current tab, 10:1 or more (WCAG
+	   1.4.6; white read 1.3:1 on it). */
 	.subnav a[aria-current='page'] {
 		background: linear-gradient(var(--gradient-purple));
 		border-color: transparent;
-		color: white;
+		color: #2a0a3a;
 		font-weight: bold;
 	}
 

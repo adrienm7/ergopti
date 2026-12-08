@@ -15,7 +15,8 @@
  *    light to dark, and the editor's key colours had their own green-to-red
  *    hsl() formula: two scales, and neither the warm-to-cool one asked for.
  * 2. A multi-hue scale is light in its middle and darker at its ends, so the
- *    heat ink must stay at 4.5:1 on every point of it, not only at its stops.
+ *    heat ink must stay at 7:1 (WCAG 1.4.6) on every point of it, not only at
+ *    its stops.
  * 3. Colour is never the only cue: the keys keep their edge against the
  *    surface, and each heat figure keeps its legend from 0 to its largest value.
  * ==============================================================================
@@ -31,7 +32,7 @@ const THEME = fs.readFileSync(shared('ui', 'theme.css'), 'utf8');
 const STUDIO_CSS = fs.readFileSync(shared('ui', 'layout_analysis', 'style.css'), 'utf8');
 const EDITOR_CSS = fs.readFileSync(shared('ui', 'layout_editor', 'style.css'), 'utf8');
 const COMPARER = fs.readFileSync(shared('ui', 'layout_analysis', 'comparer_page.js'), 'utf8');
-const TEXT_CONTRAST = 4.5;
+const TEXT_CONTRAST = 7;
 const NON_TEXT_CONTRAST = 3;
 // Adjacent stops of a continuous scale: told apart at a glance (the categorical
 // hues of the chart look need 15, being read without their order).

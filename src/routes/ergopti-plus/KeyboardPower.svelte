@@ -375,7 +375,7 @@ FEATURES & RATIONALE:
 		background: rgba(251, 140, 0, 0.15);
 		border: 1px solid rgba(251, 140, 0, 0.4);
 		border-radius: 999px;
-		color: #ffb45e;
+		color: #ffcb94;
 		flex-shrink: 0;
 		font-size: 0.64rem;
 		font-weight: 800;
@@ -456,7 +456,7 @@ FEATURES & RATIONALE:
 	}
 
 	.nav-glyph {
-		color: #ffb45e;
+		color: #ffcb94;
 		font-size: 0.95rem;
 		font-weight: 700;
 	}
@@ -483,7 +483,7 @@ FEATURES & RATIONALE:
 	}
 
 	.power-icon {
-		color: #ffb45e;
+		color: #ffcb94;
 		display: inline-block;
 		font-size: 1.3rem;
 		margin-bottom: 10px;
@@ -623,7 +623,7 @@ FEATURES & RATIONALE:
 	.axis-tag {
 		background: rgba(251, 140, 0, 0.15);
 		border-radius: 999px;
-		color: #ffb45e;
+		color: #ffcb94;
 		font-size: 0.62rem;
 		font-weight: 700;
 		margin-left: 5px;

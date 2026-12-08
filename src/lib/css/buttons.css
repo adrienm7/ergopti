@@ -61,13 +61,16 @@ kbd-non {
 	box-shadow:
 		rgba(0, 0, 0, 0.3) 5px 3px 5px,
 		0 calc(0.6 * 0.25vw) 0 hsla(100deg, 0%, calc(100% - 20%), 70%);
+	/* The key's raised edge in a dark grey: text set next to a key ran over
+	   the light grey edge at 5.7:1 (WCAG 1.4.6). */
 	box-shadow:
 		rgba(0, 0, 0, 0.4) 1px 1px 1px,
-		0 calc(0.6 * 0.25vw) 0 hsla(100deg, 0%, calc(100% - 20%), 70%);
+		0 calc(0.6 * 0.25vw) 0 hsla(100deg, 0%, 40%, 70%);
 	/* width: calc(calc(0.6 * 100vw / 15) * 1 - 2 * calc(0.6 * 0.35vw));
 	height: calc(calc(0.6 * 100vw / 15) - 2 * calc(0.6 * 0.35vw)); */
 	color: hsla(0, 100%, 100%, 90%);
-	margin: 1px 0;
+	/* A pixel aside: a comma set right after a key drew over its border. */
+	margin: 1px 2px;
 	padding: 1px 5px 2px 5px;
 }
 

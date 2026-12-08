@@ -568,7 +568,7 @@ FEATURES & RATIONALE:
 	}
 
 	.lg-gray {
-		color: #9a9a9a;
+		color: #c4c4c4;
 		font-weight: 600;
 	}
 	.lg-green {
@@ -624,7 +624,7 @@ FEATURES & RATIONALE:
 		background: rgba(236, 64, 122, 0.15);
 		border: 1px solid rgba(236, 64, 122, 0.4);
 		border-radius: 50%;
-		color: #ff8ab5;
+		color: #ffb3cf;
 		display: inline-flex;
 		flex-shrink: 0;
 		font-size: 0.85rem;
@@ -867,7 +867,7 @@ FEATURES & RATIONALE:
 		background: rgba(236, 64, 122, 0.15);
 		border: 1px solid rgba(236, 64, 122, 0.4);
 		border-radius: 999px;
-		color: #ff8ab5;
+		color: #ffb3cf;
 		font-size: 0.66rem;
 		font-weight: 700;
 		letter-spacing: 0.06em;

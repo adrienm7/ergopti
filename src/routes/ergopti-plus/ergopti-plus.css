@@ -31,6 +31,14 @@
  * not the global hidden: hidden makes the element a scroll container and
  * position:sticky then sticks to IT instead of the viewport. */
 #main-content.ep-shell {
+	/* Brand accents shared with the sticky download bar, which sits outside
+	   .ep-root. The call-to-action gradient runs from this blue to the cyan
+	   under dark ink, 7.6:1 at its blue end (WCAG 1.4.6, maintainer decision
+	   of 2026-12-07; white on #3088ed and the cyan read 1.0:1 to 2.8:1). */
+	--accent-blue-deep: #6cabf2;
+	--accent-cyan: #02c9db;
+	--cta-ink: #00162b;
+
 	margin: 0 auto;
 	overflow-x: clip;
 	width: 100%;
@@ -61,9 +69,9 @@
 	--border-strong: rgba(255, 255, 255, 0.18);
 
 	/* Brand accents (site palette) */
-	--accent-blue: rgb(49, 190, 255);
-	--accent-blue-deep: #3088ed;
-	--accent-cyan: #02c9db;
+	/* The site blue, light enough for text at 7:1 (WCAG 1.4.6; it was
+	   rgb(49, 190, 255), 6.7:1 on the page's lightest blue). */
+	--accent-blue: #7fd7ff;
 
 	/* Tooltip family colors — mirror the driver's real tints */
 	--family-magic: #e53935;
@@ -85,6 +93,12 @@
 	color: var(--ink);
 	font-feature-settings: 'cv11', 'ss01';
 	overflow-x: clip;
+}
+
+/* A plain link in running text: the site blue, not the browser's default
+ * link colour (#9e9eff in a dark scheme, 6.6:1 on the page; WCAG 1.4.6). */
+.ep-root a:not([class]) {
+	color: var(--accent-blue);
 }
 
 /* Content measure — every section constrains itself through this wrap */
@@ -194,7 +208,8 @@
 	font-size: 0.85em;
 	font-weight: 600;
 	line-height: 1.2;
-	margin: 0;
+	/* A little room aside: punctuation set right after a key drew over its edge. */
+	margin: 0 2px;
 	padding: 2px 7px 3px;
 	position: static;
 	vertical-align: baseline;
@@ -311,8 +326,10 @@
 	text-align: center;
 }
 
+/* The section's accent, mixed with white until any accent reads at 7:1 on
+   the page (WCAG 1.4.6; the red, pink and green accents read 4 to 5:1). */
 .ep-root .section-head .kicker {
-	color: var(--section-accent, var(--accent-blue));
+	color: color-mix(in oklab, var(--section-accent, var(--accent-blue)) 30%, white);
 	font-size: 0.8rem;
 	font-weight: 700;
 	letter-spacing: 0.12em;
@@ -437,7 +454,7 @@
 	box-shadow:
 		0 8px 28px -10px rgba(48, 136, 237, 0.65),
 		inset 0 1px 0 rgba(255, 255, 255, 0.25);
-	color: #fff;
+	color: var(--cta-ink);
 }
 
 .ep-root .btn-primary:hover {
