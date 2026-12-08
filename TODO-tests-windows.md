@@ -129,6 +129,32 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       image.
 - [ ] Composed layout on a real keyboard (Debug > "Test the composed layout").
 
+### From the 2026-12-08 handover
+
+- [ ] **Right Ctrl held as Ctrl** (tester, v1.1.2, mechanical keyboard; 17c495468e): with « Ctrl droite : tap = Suppr.
+      / hold = Ctrl », RCtrl+← and RCtrl+→ move by word as LCtrl does. Ask the tester to retry; on a failure, send
+      Débogage › Historique des touches after RCtrl+←.
+- [ ] **Left Alt and Win held as themselves** (a10c94f9fd): LAlt tap = Backspace / hold = Alt: Alt+Tab, Alt+F4, and a
+      lone tap in Notepad opens no menu; Win tap = action / hold = Win: Win+E, Win+←, Win+Shift+S, and a lone tap
+      opens no Start menu.
+- [ ] **Firmware Ctrl+V macro under Space held as Shift** (same tester; 9b1f313471, d3cee21065): Shift (Space) + the
+      macro key pastes as plain text, never « V ».
+- [ ] **Bundle workspace leak** (82b927faa7, b8653f8b73, 4c611d370c): on the reporter's PC after v1.1.3, the ~1,900
+      `bundle.workspace-*` folders (79 GB) are swept and no new one appears per launch.
+- [ ] **Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` kept
+      every `capture-N.png`; it is bounded now (`[screen_vision] capture_keep_requests`, dead-process queues swept at
+      start, the queue folder deleted at stop). Confirm with the reporter which subfolder weighed 16 GB, and that no
+      other file in `%LOCALAPPDATA%\Ergopti` grows without bound.
+- [ ] **Keyboard hook reinstall guard** (`platform/input/keyboard_hook_guard.ahk`): a held modifier survives a
+      reinstall tick; a hook removed on purpose comes back (the hook's key-state reset on reinstall is unproven).
+- [ ] **Auto-click at the exact scale ratio:** at 125 % and 150 % display scale, a button captured at the other scale
+      is found and clicked (`AutoClickRatio`, C# `DisplayScaleAt`, the worker's `display_scale`).
+- [ ] **Magic key text bound:** a magic press typing 256 characters (`magic_types_max`) does not make Windows drop
+      the keyboard hook (`LowLevelHooksTimeout`).
+- [ ] **Hotstring output templates** (issue #113): a template with `{clipboard}` and `{date:YYYY-MM-DD}` in a
+      browser, in Notepad and in a secure field (refused); `{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}`; `{wait:2s}`;
+      `{url}` in Chrome, Edge, Firefox and Brave.
+
 ### Typing, hotstrings and shortcuts
 
 - [ ] **Chat detection on screen (game chat phase 2, maintainer idea of 2026-12-07):** a windowed or borderless game

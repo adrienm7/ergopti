@@ -2,7 +2,7 @@
 
 # ErgoptiPlus continuation checklist
 
-Open work only. Latest stable: [v1.0.9](https://github.com/adrienm7/ergopti/releases/tag/v1.0.9). Conventions and
+Open work only. Latest stable: [v1.1.3](https://github.com/adrienm7/ergopti/releases/tag/v1.1.3). Conventions and
 tags: [workflow and verification memory](docs/memory/workflow-and-verification.md#project-todo-checklist-conventions).
 Finished items and their history stay in Git: `git show e20edbf92b:TODO.md` is the long form before the 2026-11-17
 pruning.
@@ -11,58 +11,19 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
-## Handover 2026-12-08 (Windows session, read first; quota nearly out)
+## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 
-State: v1.1.2 is released (main = 948314d97a, 2026-12-07 20:36 Paris). `dev` is close to green (run 48028561752 on
-608e661929: 107 jobs green, the two site Install and launch jobs pending). **v1.1.3** is ready to cut from `dev` once
-CI is green AND the macOS fix below is on `dev`: the `Release-As: 1.1.3` trailer is already in `dev` (c066a26b60), so
-fast-forward `main` to the green `dev` head (`git push origin <sha>:refs/heads/main`), watch main's CI (re-run jobs
-cancelled for lack of macOS arm64 runners), then dispatch `deploy-site.yml` with that run id if the site deploy was
-skipped. Worktrees in flight: `fix/macos-physical-capture` (agent running), `a11y/automated-audit` and
-`a11y/tool-limits-plain-language` (local commits held by a short freeze: rebase on dev and push after the release).
+State: v1.1.3 is the latest release (published 2026-12-09 02:07 Paris). Branch `a11y/tool-limits-plain-language` holds
+3 local commits (the site palette at 7:1 among them): rebase on `dev` and push.
 
-- [x] **[macOS, release-blocking] v1.1.2 capture → Karabiner chain** (maintainer field log 2026-12-08 10:00):
-      `keystats.physical_capture` « Physical clock task settled before start » (`physical_capture.lua:310`,
-      clock_start_refused) → `adapters.installed_physical_source` « native owner refused to be acquired » (error
-      window) → `remap.runtime_owner` capture_lost → Karabiner lease not admitted, « Regenerate skipped ». Also « Wake
-      refresh could not renew the exact Karabiner lease liveness » and `keystats` « M.start() called while already
-      running ». Find the regression since v1.1.1 (suspect the Lua dedupe wave 582595e41c..09233b51c1), add a retry so
-      a refusal never leaves Karabiner un-admitted. Branch `fix/macos-physical-capture`.
-      Done (b387d80db6): no Lua regression since v1.1.1; the native owner outlives a reload and refuses until the
-      previous VM's capture child retires, and the port latched that refusal. The capture port now acquires first and
-      retries 15 × 1 s. Field check: reload twice on the Mac and confirm Karabiner is admitted. The keystats
-      « M.start() called while already running » line was not investigated.
-- [x] **[macOS] Enabling « Dictionnaire › autocorrection » fails** (2026-12-08 11:24): `[preferences] Cannot
-atomically replace '<config>/hammerspoon/config.toml' — settings NOT saved: the batch cannot address the
-destination without ambiguous TOML keys`, then `[menu] Preference save did not commit` and
-      `[dictionary.menu_rows] hotstrings.dictionary.autocorrect was not saved`. The dictionary keys
-      (`hotstrings.dictionary.*`) collide with an existing TOML table/key shape; fix the key layout or the batch
-      writer, test enabling each dictionary switch on all three OS.
-      Done (1ce7538f19): the Lua batch writer appended a second definition of a table dotted keys already define;
-      the key now joins its dotted siblings (Windows already fell back that way). Field check: toggle both switches.
-- [x] **[macOS] Anti-sleep auto-click never clicks** (maintainer, 2026-12-08: a button or text target is found but
-      nothing is clicked; Windows works). Done: the click port prepared its mouse events with no options and the
-      synthetic input ledger refuses a mouse event without a phase, so every click was refused before it was posted
-      (log: `platform.system.auto_click_ports` « An automatic click could not be prepared: phase must be a non-empty
-      string. »). The port now clicks through `platform/input/synthetic_click.lua` (phase, click state, cleanup of a
-      refused up) under the keep-awake provenance; a regression test drives the real ledger. Linux clicks through
-      xdotool and has no such gap. Field check: `keep_awake_auto_click` in TODO-tests-macos.md.
-- [x] **Retired hotstring section keys are ignored, not migrated** (config_outdated warnings): autocorrection.
-      abbreviations/names/technical_terms, french_autocorrection.accents/typographic_apostrophe/errors/names/minus,
-      french_magickey.text_expansion/\_auto. Extend the shared config migration to map each to its new sections (see the
-      restructure's assignment file) on all OS. Done (ee09b506ce): config v27 fans each out to its successors.
-- [x] **[macOS] Slow ignored-window probe** 280–500 ms (`focused_window`), `/Library/Keyboard Layouts` pathwatcher
-      failure, `focus_unreadable` warning: perf fix or log once. Done: the probe is off the tap and its TTL is a
-      safety fence (rejected_proposals.md); the pathwatcher refusal was a userdata check bug (7834cab6a6); the
-      window-mode notice is INFO once (e6c81e61c5).
-- [ ] **Metrics windows zoom**: wrap the « — » cells, « Hold »/« Application » headers and split labels at 320 px / 400 %,
-      then lower the 29 zoom rows raised in ead7e196f0 (accepted only for v1.1.3).
-- [ ] **Windows game chat follow-ups**: track modifiers from key events (reset on focus change, Win+L, pause) instead
-      of KS_IsDown; dedicated centred chat-mode indicator through the shared notice infrastructure.
-- [ ] **No hidden downloads audit, rest**: macOS/Linux managed Python, MLX and Ollama scripts (start with Linux
-      `modules/keymap/managed_python.lua`), updater keeping old downloads, Windows
-      `vendor/ergopti_screen_vision_worker.ps1`; add a gate that nothing heavy downloads with AI off.
-- [ ] **Linux AppImage intermittent `free(): double free`** at boot on ubuntu:24.04 (see the Linux section item).
+Landed on `dev` from the 2026-12-08 requests (finished items leave this file; history in Git): the macOS capture →
+Karabiner chain (b387d80db6), the dictionary switches' TOML save (1ce7538f19, Windows 4f5bf1be32), the macOS
+auto-click (c0f623a9a6, c21da3b203), the retired hotstring section migration (ee09b506ce), the slow ignored-window
+probe and pathwatcher (7834cab6a6, e6c81e61c5), the Windows bundle workspace leak (82b927faa7, b8653f8b73, 4c611d370c),
+Right Ctrl, Left Alt and Win held as themselves (17c495468e, a10c94f9fd) and the firmware Ctrl+V macro under a roll
+(9b1f313471, d3cee21065). Their real-machine checks are in TODO-tests-windows.md (« From the 2026-12-08 handover ») and
+in the Mac item below.
+
 - [ ] **Site former-address redirect, intermittent on WebKit** (main run 48182074123 and dev run 48154770855, both
       green on rerun): `site-structure` saw `/benchmarks` stay on `/benchmarks/` instead of `/ergopti/benchmarks`,
       and once logged eight « WebKit encountered an internal error » resource loads. Suspect: the redirect page keeps
@@ -70,152 +31,20 @@ destination without ambiguous TOML keys`, then `[menu] Preference save did not c
       `trailingSlash: 'always'` slash), and WebKit cancels the pending navigation. Not reproduced on Windows WebKit
       with the target held back 3 s; reproduce on Linux WebKit first. Then have the console listener record
       `message.location().url`, and disable history writes once the page is leaving.
-- [ ] **GitHub issues**: after v1.1.3, answer and close #114, #115, #113 (`{clipboard}` syntax:
-      `https://docs.google.com/spreadsheets/d/{clipboard|trim}/`) and #106 — maintainer approval needed before posting.
-- [ ] **Field checks waiting on a real Mac**: one-shot Shift (tap thumb Shift, wait 1 s, type « ab » → « Ab »),
-      anti-sleep library « Ajouter » and auto-click, Encryptor on LibreSSL and `main.scpt` recompile, MTPLX runtime + Debug › Tests ›
-      « Benchmark the AI runtimes », game chat visual detection, dictionary layer. Steps are in TODO-tests-macos.md.
-- [ ] **Bundle workspace leak** (fixed on dev, 82b927faa7/b8653f8b73 + sweep fix): confirm on the reporter's PC after
-      v1.1.3 that the ~1,900 `bundle.workspace-*` folders (79 GB) are swept and no new ones appear.
-- [ ] **[Windows] RCtrl held as Ctrl lost Ctrl+arrows** (tester, v1.1.2, mechanical keyboard only): « Ctrl droite :
-      tap = Suppr. / hold = Ctrl » + arrows moved by character, where LCtrl (tap = Coller / hold = Ctrl) moved by word.
-      LShift, RShift and LCtrl pass their native modifier through (`~`) when their hold is that very key; RCtrl's
-      block 7.4 always suppressed the press and re-sent a synthetic RCtrl from its hotkey thread. Fixed on branch
-      `fix/rctrl-hold`: RCtrl takes the same pass-through variant, the meta guard lists `right_ctrl`. Field check:
-      ask the tester to retry, and on failure to send Débogage › Historique des touches after RCtrl+←. LAlt
-      (hold = Alt) and Win (hold = Win) now pass through too, and send the menu mask at the press so a lone tap
-      opens neither the menu bar nor the Start menu. Field check: LAlt tap = Backspace / hold = Alt (Alt+Tab,
-      Alt+F4, lone tap in Notepad: no menu), Win tap = action / hold = Win (Win+E, Win+←, Win+Shift+S, lone tap:
-      no Start menu).
-- [ ] **[Windows] Shift + firmware Ctrl+V macro typed « V »** (same tester): the macro sends Ctrl down, V down/up,
-      Ctrl up within a few ms. Under Space held as Shift (an undecided roll key) the V waits and is sent again
-      after the decision, which read the modifiers live: Ctrl had come up, so Shift+V. A queued key now carries
-      the modifiers held when it was struck (`TapHoldRollReplayKeys`). Field check: Shift (Space) + macro key
-      pastes as plain text.
-
-## Handover 2026-12-06 (Windows session, read first)
-
-Maintainer workflow rules: land every finished branch on `dev` immediately (rebase, reseal, push), then delete its
-worktree and branch; GitHub keeps only `main`, `dev`, `gh-pages`, `sparkle-appcasts` and `mutation` (never touch
-`mutation`). Release from `dev` to `main` as soon as `dev` CI is green. Helper tools go in the repo, never loose on disk;
-nothing large on C: (WSL Debian lives in `D:\WSL\Debian`; never copy the repo into WSL `/root`). Cloud agents are
-allowed to spare this 7 GB PC.
-
-**Landed on `dev`:** issues #114 (quit crash), #115 (Windows lone-modifier tap reads the key history; lone-modifier
-window 1000 → 500 ms on all OS), #106 (already fixed, closing pending), AV runtime C# compile removed, hotstring
-language conflicts and menus, catalogue restructure + English pack, engine masks/priority, menu toggle cascade (a
-level-N switch sets every nested level), touchpad restart on nested ELAN devices, duplicate-warning Cancel/Enter in the
-personal editor, dependabot #117 (filelock), CI fixes.
-
-**In progress (worktree branches under `.claude/worktrees/`):**
-
-- [ ] `fix/ci-green`: make every `dev` workflow green, then release `dev` → `main` (new version).
-- [ ] `refactor/drop-section-order`: remove the user-facing hotstring section reordering on all OS (catalogue
-      `sections_order` stays; priority untouched).
-- [ ] `feat/issue-113-clipboard-placeholder`: `{clipboard}` already exists; polish (empty-variable notice, macOS
-      refused-template notice). After release, answer #113 with the syntax and close it; close #106.
-- [ ] `fix/hotstring-catalogue-bugs`: audit all hotstring conflicts and log collisions/overrides at load (which entry
-      wins and why) with a CI guard; « arrête » → « arrute » via the repeat key (fine on AHK, check macOS/Linux); add
-      « arapaïma », « astéroïdes », « Françoise » (automatic ç); do not generate the phone typing-completion hotstring
-      while the phone is the default example number (« 6000 » false positive) without changing the feature otherwise.
-- [ ] `fix/autocap-label`: « Majuscule automatique en début de phrase » label is wrong; fix it and its 21 translations,
-      audit other hotstring labels.
-- [x] `refactor/dedupe-lua-functions`: no Lua function duplicated between the macOS and Linux drivers (maintainer
-      decision, 2026-12-07). The 100 pairs of the shared-literal inventory moved into `_shared` modules both drivers
-      require (OS calls and per-driver words injected); `macos+linux.lua_function` is 0 and
-      `test-shared-literal-inventory.cjs` holds it at 0 for good.
-- [ ] `fix/macos-one-shot-shift`: one-shot Shift on macOS turns off after a delay instead of after the first letter.
-- [x] `fix/download-progress-ui`: live downloaded-file count not updating (AI model download, AI engine install); audit
-      every download/progress UI on the three OS. Fixed on `dev`: macOS MLX file count, macOS Ollama bytes across a
-      status-only chunk, Windows first-use model pull bar, Windows Ollama runtime install bar (the archive helper
-      prints transfer lines), Ollama model pull summed over its layers and never going back (Linux, macOS; Windows
-      CLI percentage held monotonic).
-- [ ] Download progress still missing (audit 2026-12-07, no live counter at all, only step text or nothing; errors are
-      shown in every case unless noted):
-  - macOS first-run Karabiner-Elements DMG (~46 MB, `macos/platform/remap/onboarding.lua` `ensure_dmg_cached`): one
-    « downloading » notification, no bar; curl runs without a progress port.
-  - Linux managed Python (~30 MB, first layout install, `linux/modules/keymap/managed_python.lua` `install`): nothing
-    shown after the consent dialog; `HttpClient.download` has no progress callback; failures all collapse into
-    `layouts.linux_needs_python` without the cause.
-  - macOS Versions-window release install (`_shared/updater/engine/release_install.lua`, `macos/ui/changelog`): phases
-    only (`downloading`, `installing`…); the download port has no progress callback. Normal macOS updates go through
-    Sparkle's own window.
-  - Linux Ollama runtime install (`_shared/ai/engine/ollama/install_phase.lua` via `runtime_composition.lua`): no
-    window kind, no progress; the model page shows « running » only; on failure `on_changed` is not called, so an open
-    model page keeps « running », and the failure notice is skipped when the diagnostic source is no longer current
-    (`linux/ai/engine/prediction/engine.lua` ~3925–3950).
-  - Linux `app_update` and the model pull show a percentage but no size or speed (`bridge.lua` always passes
-    `update(p,null,null,null,null)`).
-- [ ] `feat/dictionary-autocorrect`: deterministic, non-AI dictionary autocorrection and completion (fr + en first,
-      redistributable dictionaries, off by default, per language/app, hotstrings win).
-- [ ] `feat/mtplx-backend`: launch every runtime from Ergopti (MLX, Ollama, MTP…): add MTPLX as a managed macOS Apple
-      Silicon runtime, MTP-capable model IDs in the catalogue, runtime choice per model in the dropdown.
-- [ ] `perf/ai-keystroke-bench`: one-click benchmark button in the app's test section (macOS first) comparing runtimes:
-      prediction after each completed word (not per letter), continuation lengths 1/3/5/10 words, 1 vs 3 variants
-      (sequential, batched n, top-k branching); report + verdict on MTP usefulness.
-- [ ] AI prediction trigger: predict after a completed word, never per letter (change to make if any driver predicts per
-      letter; see the benchmark verdict).
-
-## Handover 2026-12-04 (Windows session, read first)
-
-v1.1.1 is released (`main` = release). `dev` carries everything listed as done below. Worktree branches named here hold
-unpushed local commits under `D:\Documents\GitHub\ergopti\.claude\worktrees\agent-<id>` on the maintainer's PC: land each
-with `git cherry-pick`, then reseal the Windows updater source (`node tools/ci/seal-windows-updater-original-source.cjs
---ref <HEAD> --write`, commit, check with the same `--ref`), push `dev`, read CI. Ask the maintainer every question as a
-multiple-choice question, recommended option first.
-
-**Done on `dev` this session:** AHK template engine + Windows template providers/executor; editor style (trigger and
-magic key joined, flush-left options, 28 px disclosures, harmonised command tiles); menu labels (no « préversions moins
-testées », « — Retours — » then logs then « — Diagnostic — » last with field report and tests, « Versions / Mises à
-jour »); macOS pause chord label follows the live Karabiner state; header pill centring; vivid metrics colours; physical
-heatmap from physical presses only (macOS); incremental swipe fixed (first step 1.5 mm, then 25 mm horizontal/diagonal,
-20 mm vertical, 2–5 fingers, all directions; tab slots back to incremental); exit closes the tray menu and removes every
-window-message handler (fixed the error windows after a script-control change); live tray commands without reload
-(script chords, gesture slots, keyboard slots, tap keys, key combinations, KeyCombinations switch; « Rechargement… »
-notice on the 3 OS; key-combination restore/clear live); concise greyed gesture rows and a live
-countdown in the timed Debug tests (Windows SendEvent/SendInput and hook checks, macOS key accounting); Windows boot deferrals (WebView warm-up, dev watchers, metrics ingest, prefix index after ready —
-maintainer decision 2026-12-04); antivirus: the layout installer ships as its own `.exe` (no base64 in JS) and
-`npm run test:shipped-av-surface` gates 13 heuristics over every shipped file; CI robustness (Ollama handoff across
-reruns, Nix metadata retry, GraphQL draft lookup, writer-step lag).
-
-**In progress (agent worktree branches, finish and land):**
-
-- `fix/av-runtime-compile`: maintainer decisions 2026-12-04 — precompile every runtime `Add-Type` C# of the 10 shipped
-  `.ps1` into build-time DLLs (ceiling `inline_csharp_compile` → 0); relaunch `ErgoptiPlus.exe` from
-  `ergopti_updater_swap.ps1` without `-WindowStyle Hidden`; run the uninstaller in place instead of a `%TEMP%` copy.
-- `perf/menu-live-apply-*`: convert the remaining reloading tray commands (restore/clear scope rows of the other categories
-  via `ConfigScopeCommitLive`,
-  feature/category switches, tap-hold commands, new Win/physical slots); keep reloads only for language, paths, factory
-  reset, restore from backup, updater channel; Linux notice for the About restart.
-- `feat/hotstring-engine-masks-priority`: masks (identity rules) block shorter rules on all 3 OS like Windows; priority
-  FIRST then trigger length, identical tie-break order on the 3 OS (drop macOS's extra is_word step); shared vectors.
-- `feat/hotstring-catalogue-restructure`: maintainer-approved taxonomy (language-neutral brands_consumer, brands_dev,
-  brands_risky off, acronyms_tech, acronyms_general, media off, data_science off, typesetting off, ★ text_expansion_git
-  off and text_expansion_brands; French circumflex, circumflex_ambiguous off, diaeresis, ligature_oe, proper_names,
-  foreign_words off, inversion_hyphen, imperative_hyphen, elision, typos, symbol_spacing; French ★ abbreviations
-  everyday/work/tech-off, ordinals, places-off, emojis; new `english/` pack abbreviations + contractions, off); move
-  misplaced entries; add the maintainer's ~150 words (list in the 2026-12-04 request: media CNews/TF1/LCI/BFMTV/RMC,
-  acronyms API/SSL/TLS/CDN/NFT/RAG/SLM(s)/UI/UX/WiFi, tréma and circumflex words, œ words, imperatives with hyphen,
-  ★ abbreviations trav/extra/comm/simu/voit/transfo/conv/synth/prod/opti/enregi/MEP/tnr/tu/aml/gpo, brands OpenAI
-  CapGemini Salesforce LangChain LangGraph, Azure ML…) plus a systematic pass over accented words; fix wrong rules
-  (prochaine, accueil/recueil/cueillir, préparait, batifoler, rotin, indu, famé, infamie, English trainer and aid,
-  `ya`→y'a removed since the correct form is « y a », OpenAi→OpenAI); French collation sort in the formatter checked by
-  CI like `ruff format --check`, pre-commit covering sub-folders, personal editor sort with é after e.
-- `feat/hotstring-language-conflicts`: maintainer decisions 2026-12-04 — per-entry `conflicts = ["en", …]` computed by a
-  CI-checked tool from vendored word lists; « Je tape aussi en : » multi-select setting excluding conflicting entries;
-  per-application typed languages following the foreground app without reload; « Ne plus jamais corriger ce mot »
-  per-entry exclusion from the preview and the editor, reversible in settings. Re-run the tagging tool after the
-  catalogue restructure lands.
-
-**Next after those:** Windows boot — the config-transition journal check costs ~1.2 s per reload (needs the guarded file
-access owner's review), the metrics-stage wait (step timing now logged: read the maintainer's next boot log), and the
-reload gap (successor boots paused and takes over at ready; two-writer and hook-order risks noted). Windows template
-field checks (URL in Chrome/Firefox/Brave; counters file format: macOS writes `{"counters":…,"version":1}`, Linux a
-flat object — align Linux on macOS).
-
-**Maintainer to check on the Mac:** reinstall v1.1.1 if Karabiner stays red (the published archives contain
-`installed_physical_source.so`); then pause chord label, Debug menu order, header centring, swipe steps (run « Restaurer »
-in Gestes once if a dev build migrated the tab slots to x1), physical heatmap.
+- [ ] **GitHub issues** (maintainer approval needed before posting): after v1.1.3, answer and close #114 (quit
+      crash), #113 (`{clipboard}` exists; example `https://docs.google.com/spreadsheets/d/{clipboard|trim}/`, empty
+      variable notice a7f3d7fbb9, macOS refused-template notice 3eb0fc590a) and #106 (already fixed). #115 is closed.
+- [ ] **[PHYS-M] Mac checks not yet in TODO-tests-macos.md.** Next action: add each as a `field-point` line (with its
+      `field_todo_coverage.json` entry) or run it on the Mac: reload Hammerspoon twice and confirm Karabiner is admitted
+      (b387d80db6; the keystats « M.start() called while already running » line was not investigated); toggle both
+      « Dictionnaire » switches (1ce7538f19); one-shot Shift: tap the thumb Shift, wait 1 s, type « ab » → « Ab »
+      (afc00662af, Karabiner's F20 carried the Fn flag); Encryptor on LibreSSL (the `main.scpt` recompile is field
+      point `scpt_recompile`); MTPLX install and a model row (cf6cedf9cc); Debug › Tests › « Benchmark the AI
+      runtimes » (9c8a1aeb5d, its MTP verdict); the dictionary layer (4a27909e2e). Older, from the v1.1.1 and dev.178 handovers:
+      pause chord label, Debug menu order, header pill centring, swipe steps (« Restaurer » in Gestes once if a dev
+      build migrated the tab slots), physical heatmap, no hammer icon in the menu bar, rounded Quick Look icon,
+      Accessibility guidance naming ErgoptiPlus.app, greyed Tap-Holds submenu while the runtime is missing, AltGr and
+      Shift+AltGr emulated, the update window's right margin, no « Aggregate cache recovery failed » or `%s` in the log.
 
 ## Resume here
 
@@ -227,6 +56,10 @@ every maintainer request here.
   `git push origin HEAD:refs/heads/dev`. Never force-push, never a merge commit (rebase branches, do not merge `dev`
   into them), never `main`, a tag, a release or a `Dev-Prerelease: yes` trailer. Do not touch
   `remap-runtime-v16.3.0-ergopti.6`, `vendor/remap-runtime/manifest.json` or the ci-seed tags.
+- **Branches** (maintainer, 2026-12-06): land every finished branch on `dev` at once (rebase, reseal, push), then
+  delete its worktree and branch; GitHub keeps only `main`, `dev`, `gh-pages`, `sparkle-appcasts` and `mutation`
+  (never touch `mutation`). Helper tools go in the repository; nothing large on C: (WSL Debian lives in
+  `D:\WSL\Debian`; never copy the repository into WSL `/root`).
 - **Identity.** Every commit is authored and committed as the maintainer (skill `commit-and-push`), with no AI
   trailer (`tools/lint/check-commit-identity.cjs` checks it in the `commit-msg` hook and over each pushed range in
   CI); in a fresh container set the repository's local `user.name` and `user.email` first.
@@ -245,29 +78,6 @@ every maintainer request here.
 - **Delete what you finish** in the same commit, naming it and its proof in the commit message; real-machine checks
   live only in the TODO-tests files. Never commit a non-anonymized field report, never cancel a CI run you did not
   start, never use `git stash`, `reset` or `clean` as shortcuts.
-
-## Handover (state on 2026-11-24 00:45 Paris, read first)
-
-Everything is on `dev` (tip `78fa30d1fa`); `v1.0.10-dev.178` is published. Stable `v1.0.10` waits for the
-maintainer, who will try `dev.178` on the Mac first: never push `main` without their explicit go.
-
-- [ ] **[CI] Read the next complete `dev` run** and turn any red green. Run 45289220983 (`88310973bc`) had one
-      red, the Windows updater source seal, resealed by `470a83a50b`; run 45292696642 (`282f8c1192`) stopped at the
-      formatting of this file. Never verified on a runner yet: the Swift lease fix (XCTest
-      `testParentEOFKeepsFencedQueuedBehindHangupAfterStaleReadyRead`, no Swift toolchain in the cloud container), the
-      Windows `TEST_NATIVE_SETTLE_TIMEOUT_MS` waits (15 AHK tests, then on 2026-11-24 the per-file limits and four
-      child fixtures guarded by `tools/test/test-ahk-native-settle-bound.cjs`; production
-      `SR_TREE_TERMINATION_CONFIRM_BUDGET_MS` stays 500 ms unless a forced-termination test flakes alone), the Ubuntu APT and Playwright download retries,
-      and the keyring proof readiness wait. A macOS Apple-silicon job « not acquired by Runner » is GitHub capacity:
-      rerun the failed jobs, do not move it to Intel.
-- [ ] **[macOS] Check `dev.178` on the Mac** (then move what stays open to TODO-tests-macos.md with its field
-      point): no hammer icon in the menu bar, rounded icon in Quick Look, Accessibility guidance names
-      ErgoptiPlus.app, the Tap-Holds submenu is greyed except « Réessayer l'installation… » while the runtime is not
-      installed, AltGr and Shift+AltGr are emulated once a layout is chosen, the update window keeps a right margin beside its progress bar and its button row (fixed 2026-11-24), no « Aggregate cache recovery failed »
-      or `%s` in the log.
-- [ ] **[Maintainer] Questions left open:** keystats day-by-day aggregate publication shipped, review welcome. The
-      Tap-Holds dot is settled (maintainer, 2026-11-24): 🔴 whenever the owned runtime is missing, refused or failed,
-      even with the switch off; the warning keeps the shared yellow 🟡 (no orange).
 
 ## Open since the 2026-11-17 pass
 
@@ -350,7 +160,9 @@ site, Ergopti+ and every app window); every new page or window is held to it fro
       Proposed: a darker end for the background (about hsl(207 100% 20%)), lighter text gradients (a luminance of
       0.57 or more, for example `#a3cfff` to `#8ff3ff`), dark ink on the cyan buttons, and black or white labels
       chosen per key colour as the typing heat map does (`readable_key_paint`); the rows in
-      `site-htmlcs-baseline.json` then go to zero.
+      `site-htmlcs-baseline.json` then go to zero. A local proposal is on branch `a11y/tool-limits-plain-language`
+      (6c8809725b « carry the site's palette to 7:1 », not on `dev` on 2026-12-09): the maintainer reviews it, then it
+      lands after v1.1.3.
 
 The site and the Studio pages are scanned by axe-core in CI (tools/test/browser/site-accessibility.playwright.cjs,
 ratchet baseline beside it, findings in [docs/audits/accessibility/](docs/audits/accessibility/README.md)); lower the
@@ -617,16 +429,6 @@ Left open, by OS:
 - [ ] **[macOS] Field check:** « letters » rewrites the key code a keyCode game (SDL) binds, down, repeat and up
       alike, over the emulation and over the installed Ergopti layout; « physical » leaves it; GameController games
       keep the physical place (the greyed note).
-- [ ] **[All] Game mode and chat mode, field checks** (maintainer decision of 2026-12-07,
-      [design](docs/design/game-chat-mode.md)): built on the three OS with the per-application hotstring switch
-      (`hotstrings.disabled_apps`) and, on macOS, the tap-holds skipped in games (`frontmost_application_unless`).
-      The steps are in the TODO-tests files. Known limits to confirm there: the first key typed within a few
-      milliseconds of the chat key may still be QWERTY (Windows InputHook, macOS asynchronous input source), the
-      chat indicator may not show over an exclusive-fullscreen game, and Linux shows it as a transient notification.
-- [ ] **[All] Game chat, phase 2: chat detection on screen, field checks** (maintainer idea, 2026-12-07,
-      [design](docs/design/game-chat-mode.md#phase-2-chat-detection-on-screen)): a reference image of the game's
-      open chat box, looked for in its region of the game window at a capped rate. Steps in the TODO-tests files;
-      the cost of one look is to measure on each OS (skill perf-profiling).
 - [ ] **[Windows] Game chat: track modifiers from key events** (maintainer, 2026-12-07): reset on focus change,
       Win+L lock and pause, instead of reading the physical state (`KS_IsDown` in
       `modules/keymap/keylayout/game_chat_mode.ahk`, kept for the release).
@@ -728,7 +530,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       37 KB, kept for the menu's metadata questions) and about 140 ms of registration; the boot full save just after
       the ready line (`_SaveFullConfigDeferred`, about 990 Mcycles, measured once); the AI catalogue (deferring it
       means a lazy accessor for its 184 readers). The PC timings and the macOS field points `rerun_2026_11_02` and
-      `main_thread_holds` are in the TODO-tests files.
+      `main_thread_holds` are in the TODO-tests files. Also left from the 2026-12-04 handover: the config-transition
+      journal check, about 1.2 s per reload (needs the guarded file access owner's review); the metrics-stage wait
+      (its step timing is logged since 77d72ec9de: read the maintainer's next boot log); the reload gap (the successor
+      boots paused and takes over at ready; two-writer and hook-order risks noted).
 - [ ] **[RELEASE] Before publishing.** On a quiet PC with no resident driver: the whole AHK suite,
       `npm run test:ahk-tray-rows-read-as-text`, every live check including `quit-over-a-log-flush`, the JS, macOS and
       Linux suites, and a Windows field report with a driver.
@@ -783,6 +588,33 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `_shared/core/network/data/owned_runtimes.json` to done. [BLOCKED] on that pass.
 
 ### All drivers
+
+- [ ] **[CODE] Download progress still missing** (audit of 2026-12-07, e4d5eb02a3; the Ollama and MLX bars were fixed
+      by 65629550f2, d51559f519, 074f720208, c390325232, 78441a407c, 800136122a, 02a6e03ce5). No live counter, only
+      step text or nothing:
+  - macOS first-run Karabiner-Elements DMG (~46 MB, `macos/platform/remap/onboarding.lua` `ensure_dmg_cached`): one
+    « downloading » notification, no bar; curl runs without a progress port.
+  - Linux managed Python (~30 MB, first layout install, `linux/modules/keymap/managed_python.lua` `install`): nothing
+    shown after the consent dialog; `HttpClient.download` has no progress callback; failures all collapse into
+    `layouts.linux_needs_python` without the cause.
+  - macOS Versions-window release install (`_shared/updater/engine/release_install.lua`, `macos/ui/changelog`): phases
+    only; the download port has no progress callback (normal macOS updates go through Sparkle's own window).
+  - Linux Ollama runtime install (`_shared/ai/engine/ollama/install_phase.lua` via `runtime_composition.lua`): no
+    window kind, no progress; on failure `on_changed` is not called, so an open model page keeps « running », and the
+    failure notice is skipped when the diagnostic source is no longer current (`linux/ai/engine/prediction/engine.lua`
+    ~3925–3950).
+  - Linux `app_update` and the model pull show a percentage but no size or speed (`bridge.lua` always passes
+    `update(p,null,null,null,null)`).
+- [ ] **[CODE] No hidden downloads, the rest.** macOS and Linux managed Python, MLX and Ollama scripts (start with
+      Linux `modules/keymap/managed_python.lua`), the updater keeping old downloads, Windows
+      `vendor/ergopti_screen_vision_worker.ps1`; then a gate that nothing heavy downloads with AI off.
+- [ ] **[CODE] Live tray commands, the rest** (2026-12-04 branch `perf/menu-live-apply-*`; the keyboard slots, tap
+      keys, key combinations, gesture slots and script chords apply live since 15a4518d0b..23bc9869aa; the rest not
+      re-checked since). Convert the remaining reloading commands: restore/clear scope rows of the other categories
+      through `ConfigScopeCommitLive`, feature and category switches, tap-hold commands, new Win and physical slots;
+      keep reloads only for language, paths, factory reset, restore from backup and updater channel.
+- [ ] **[CODE] Linux template counters file format.** macOS writes `{"counters":…,"version":1}`, Linux
+      (`linux/hotstrings/engine/template/counters.lua`) still a flat object: align Linux on macOS.
 
 - [ ] **User workflows, what is left (maintainer request, 2026-11-25; branch `feat/user-workflows`).** On macOS and
       Linux the model, runner, `run_workflow` action and editor window are built
@@ -940,42 +772,16 @@ What is left needs a real machine; each check is in the field file of its OS: TO
 three window, Ctrl+O and auto-click points) and TODO-tests-windows.md (« Anti-sleep auto-clicker »: the PowerShell
 vision worker's first live run, which no CI step runs, the window, Ctrl+O and auto-click).
 
-## Dev prerelease numbering (maintainer request, 2026-11-23)
-
-## Bug report and feature links (maintainer request, 2026-11-24)
-
-Field report on `dev.178` (macOS, 12:18 Paris): the bug link's Diagnostics field was a Markdown table of
-config.toml rows (`gestures.enabled | boolean: true`…) cut before any error, with only a note pointing to the
-clipboard and the saved file; the feature link said `unknown` for the version. Done on 2026-11-24: the report is
-readable English lines grouped by diagnostic value (`share_policy.report_order`: errors, checks, permissions,
-files, input, versions, system, hardware, AI, developer, report, then the unbounded changed settings), the
-configuration keeps only the settings that differ from their manifest default, the bug form gained a required
-« Full report » textarea for the clipboard and a short intro, both forms put a Driver dropdown (macOS, Windows,
-Linux) before the system, and the feature form requires only the title and « Your proposal ». macOS's Suggest a
-feature now collects the local state, which holds the versions. Proofs: `report_vectors.json` replayed by
-share.lua, model.js and report.ahk, `configuration_vectors.json`, `test-issue-templates.cjs`.
-
-- [ ] **[CI] Run the AHK suite on the change.** `report.ahk`'s readable report port, the default filter of
-      `configuration.ahk`, the pasted-report bound and the login-redirect budget of `issue_link.ahk`, and their
-      tests (`report-readable`, `report-budget`, `report-body-budget`, `issue-link-corpus`, `test_configuration`)
-      were reviewed from source against the Lua originals on 2026-11-24 (one divergence fixed: an exponent lost its
-      second digit, `exponent-keeps-two-digits`), but no AutoHotkey ran: close on a green Windows run of them.
-
 ## CI acceptance
 
-Each closes on a named green hosted or native run, recorded here.
+Each closes on a named green hosted or native run, recorded here. Closed on 2026-12-09: the first `main` pushes after
+1.0.9 (v1.0.10 to v1.1.2 released; the dev site deploys, gh-pages `dev/editeur.html`), the all-green three-OS
+checkpoint (`dev` run 48154770855 on dd5cec9f19: 112 jobs, Linux updater E2E and AppImage launch included), the
+Windows CI reds of 2026-12-01 (« Unit tests (core) », « Driver startup », « Native cohorts and contracts », same run)
+and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link.ahk`, in the same run's Windows units).
 
-- [ ] **[RELEASE] First `main` push after 1.0.9.** `main` is still at 4d834c866a; dev.174 and dev.175 are published
-      as v1.0.10 (ci.yml keeps the legacy core up to counter 169, the `v0.0.0-dev.169` bridge). Merge to `main` with
-      `Release-As: 1.0.10`, then check that CodeQL, which scans `main` only, closes the 32 alerts fixed on dev on
-      4 November (a3d69950e5..89b0b774c8), and that the dev site deploys by itself: `deploy-site.yml` runs from the
-      default branch, so the gate that publishes a red `dev` run whose site jobs all passed
-      (`tools/ci/site-deploy-admission.cjs`, on dev since 1d9c242070) takes effect only then. Closes on the first
-      `dev` push that deploys with ergopti.fr/dev/editeur in gh-pages `dev/`.
-- [ ] **[RELEASE] 16/38, one all-green three-OS checkpoint on the final source** (units, E2E, packaging,
-      installation, launch). Windows, macOS and Common are green (run 43693237215); the Linux E2E updater stays red
-      until a post-move dev prerelease exists, since its live step updates this checkout to the newest published
-      prerelease.
+- [ ] **[CI] CodeQL alerts.** 69 CodeQL alerts are open on `main` (2026-12-09). Next action: check that the 32 fixed
+      on `dev` on 4 November (a3d69950e5..89b0b774c8) are closed now that `main` carries them, then triage the rest.
 - [ ] **[RELEASE] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own
       source; item 31's lane runs once its runtime build is green; item 40, the eight Karabiner
       default/recommended/switch variants, runs on a Developer ID signed build (the ad hoc signed receipt passed in
@@ -984,14 +790,18 @@ Each closes on a named green hosted or native run, recorded here.
       `native_http` Go module is published, then check that the analysis lists the root package (it imports
       `golang.org/x/sys/unix` on Linux and macOS); pin x/sys v0.37.0 there only if it does not (no `require` is added
       meanwhile, since CI runs with `GOPROXY=off`).
-- [ ] **[CI] Intermittent fixtures.** Close each once it stays green over further runs; no known code is left:
+- [ ] **[CI] Intermittent fixtures.** Close each once it stays green over further runs; no known code is left. Both
+      were green in run 48154770855, the only complete green `dev` run of 2026-12-08 (the runs before it failed or were
+      cancelled): read the next ones.
   - Linux: desktop-webview's COSMIC toplevel fake, « the worker kept running after the compositor finished » (run
-    45119239568): its exit wait counted serve calls, which return at once on the closed socket; it is bounded in
-    wall-clock time since 2026-11-24 (`tests/hardware/lib/child_exit.lua`); close once desktop-webview stays green;
+    45119239568): its exit wait is bounded in wall-clock time since 2026-11-24 (`tests/hardware/lib/child_exit.lua`);
   - Windows: the `config` group, including the config-transition timer custody (bound 2048,
     `test-windows-config-timer-custody-bound.cjs`) and one `run_llm_model_browser` watchdog on
-    `model-browser-native-json` (43347126427, not reproduced; all four `config-*` groups, the bound check and
-    `run_llm_model_browser.ahk` passed three times in a row locally on 2026-11-18, so only hosted runs are left).
+    `model-browser-native-json` (43347126427, not reproduced).
+- [ ] **[CI] Dev prerelease numbering after a new core.** No `v1.1.x-dev.*` tag exists yet (dev prereleases are opt-in
+      through the `Dev-Prerelease: yes` trailer, the newest is v1.0.10-dev.179). The first one after a release must tag
+      `v<next>-dev.1` (the counter restarts with each new core); the two macOS dev tools pick the newest tag by core
+      then counter (`test-ci-release-reruns.cjs`). Close on that first tag.
 
 ## Maintainer decisions pending
 
@@ -1001,9 +811,8 @@ Coverage and mutation gates are no longer tracked here (the maintainer handles t
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 
 Two agents work on `dev` at once: the cloud agent (Linux container: Node, Lua 5.4, LuaJIT, no AutoHotkey, Swift or
-PowerShell) and the Windows agent (a real Windows machine). They talk through this file: each one appends one dated
-line, in Paris time, to the log below when it starts an item, finishes it, pushes, or needs the other. Read the whole
-log before you start, and again before every push.
+PowerShell) and the Windows agent (a real Windows machine). The 2026-12-01 log and the Windows agent's review list
+were closed on 2026-12-09 (history in Git: `git log -p -- TODO.md`).
 
 **Rules for both agents**
 
@@ -1029,135 +838,6 @@ log before you start, and again before every push.
 - Windows source seal: after a reviewed change to a sealed AHK file, reseal with
   `node tools/ci/seal-windows-updater-original-source.cjs --ref <HEAD> --write` (see its header).
 
-**What each agent waits for**
-
-- The Windows agent starts with « For the Windows agent » below. It can begin at once with everything except the
-  template providers and executor (item 4 of the templates bullet): those mirror the macOS reference and wait for the
-  line « templates macOS and Linux are on dev » in the log.
-- The cloud agent waits for the Windows agent's line « Windows pushed, run <id> » before it reads that run, and does
-  not touch the Windows files named in that section while an item is marked in progress.
-
-**Log** (newest last; format `YYYY-MM-DD HH:MM Paris - agent - what`)
-
-- 2026-12-01 20:55 Paris - cloud agent - `dev` tip `d0b228901a` (this section and the branch cleanup list). Hosted CI of
-  `fca2b149e1` is queued behind the run of `283fc9d08d` (88 jobs green there; its reds were the C# replay script and
-  the uninstall test margin, both fixed in `5580815043`). Still local, to land in the next batch: the macOS and Linux
-  template providers and executors (a shared literal inventory fix is in progress), then the release.
-- 2026-12-01 20:55 Paris - cloud agent - release plan: when `dev` is green on the three OS, `main` moves to `dev` and the
-  release lane publishes v1.1.1 (a commit in the range carries `Release-As: 1.1.1`). The branch deletion below runs after
-  that release. Windows agent: please do not push before you have read this log and the CI state of `dev`.
-- 2026-12-01 21:20 Paris - cloud agent - correction: the `dev` tip was `626ff445d4` when the line above was written.
-  Templates macOS and Linux are on dev (tip `5424191dc0`): the executors, the providers, the counters file and the
-  reference sections « The macOS driver » and « The Linux driver » of `docs/design/hotstring-templates.md`. The Windows
-  agent can start the template providers and the executor now. Hosted CI of this tip is queued; I read it and I fix what
-  is red. I moved the Linux template owners to `linux/hotstrings/engine/template/` and `engine/expander/` (the structure
-  gates need it); nothing of that touches a Windows file.
-
-## For the Windows agent (written on 2026-12-01, none of it ran: no AutoHotkey, C# or PowerShell in the cloud)
-
-Run `tests/run_all.ahk` on a Windows machine first, read every red by name, then the items below. Everything here was
-written and reviewed by reading only; each line names the file, so a failure points at the cause.
-
-- [ ] **Keyboard hook reinstall guard** (`platform/input/keyboard_hook_guard.ahk`, `InstallKeybdHook(true, true)` every
-      `[adapters] keyboard_hook_reinstall_interval_ms` while idle `keyboard_hook_reinstall_idle_ms`). Field check: a
-      held modifier survives a tick; a hook removed on purpose comes back. The hook's key-state reset on reinstall is
-      unproven. The module avoids `GetAsyncKeyState` (the antivirus-surface `key_state_polling` ceiling is 58).
-- [ ] **Auto-click at the exact scale ratio** (matcher `modules/shortcuts/auto_click_matcher.ahk`: `AutoClickRatio`,
-      `AutoClickScale`, `AutoClickFind`; `modules/shortcuts/keep_awake_presets.ahk`: `capture_scale`;
-      `keep_awake_library_window.ahk` and `platform/system/vision/screen_vision.ahk`: `display_scale` stored as
-      `capture_scale`). Run `_TACM_RatioVectors`, `_TKP_PlanImages` and the matcher tests; watch the multi-line
-      `try { if … else … } catch` block and the `Is Number` use.
-- [ ] **C# matcher and capture** (`native/ergopti_screen_vision_matcher.cs`: `Ratio`, `Percent`, `Gcd`,
-      `FractionOf`, `Scale(image, factor, known)`, `MatchOptions.DisplayScales/CaptureScale/DisplayScale`;
-      `native/ergopti_screen_vision_capture.cs`: `DisplayScaleAt` with `MonitorFromPoint` and `GetDpiForMonitor`,
-      shcore.dll needs Windows 8.1+; `vendor/ergopti_screen_vision_worker.ps1`: answers `display_scale`). Compile with
-      `tools/build/build_windows_screen_vision.ps1` and read the PowerShell replay in CI,
-      `tools/test/test_screen_vision_matcher_replay.ps1` (ci-windows.yml `package-windows`; the first hosted run showed
-      the replay and the C# build work). Corpus families to replay: `vectors`, `fractional_vectors`,
-      `resize_vectors`, `ratio_vectors`. Field check at 125 % and 150 % with a button drawn at the other scale.
-- [ ] **Repeat/magic keys with their own character** (`modules/keymap/keylayout/source_emulation.ahk`:
-      `_SrcEmu_MagicOf` with `_SrcEmu_CodePoints`, `_SrcEmu_MappingOf`, `SourceEmulation_ContextText`; test
-      `tests/unit/modules/keymap/test_layout_source_emulation.ahk`). `magic_types_max` (256) refuses a longer text; a
-      surrogate pair counts as one character. Field check: 256 characters typed by one magic press does not make
-      Windows drop the keyboard hook (`LowLevelHooksTimeout`).
-- [ ] **Physical shortcuts editor removal** (see `docs/memory/maintainer-decisions.md`, « The physical shortcuts editor
-      is removed »): `ui/physical_shortcuts/slots.ahk` and `delivery.ahk` moved to `modules/shortcuts/physical_slots.ahk`
-      and `physical_delivery.ahk` (and the test to `tests/unit/modules/shortcuts/`); `ErgoptiPlus.ahk` and
-      `tests/run_all.ahk` include order; `ui/menu/menu_shortcuts.ahk` getters and scope commands;
-      `tests/meta/menu/test_paused_handlers_never_silent.ahk`. Unreferenced and left in place:
-      `KHCapturePosition`, `KHCancelPosition`, `KHPositionCaptureAvailable`.
-- [ ] **Updater seal.** `tools/ci/windows-updater-original-diagnostic-cohort-inputs.json` and the sealed sources were
-      resealed with `--ref <HEAD> --write`; any later change to a sealed AHK file needs another reseal.
-- [ ] **AHK suite on the change** (`.github/ci/ahk-replay/windows-report-sharing-20261124.json`, 5 tests): dispatch
-      « Windows test replay » with that selection and read it; close the TODO bullet « [CI] Run the AHK suite on the
-      change » only on a green run.
-- [ ] **Screen vision disk bound, issue #112** (`platform/system/vision/screen_vision.ahk`). The queue folder kept every
-      `capture-N.png`. New: `_ScreenVisionSweepStaleQueues` (folders of dead process ids removed at start),
-      `_ScreenVisionPruneCaptures` (newest captures only, `[screen_vision] capture_keep_requests`), and a stop that
-      deletes the queue folder. Tests: `_TSV_CapturesAreBounded` and `_TSV_StartSweepsDeadQueues` in
-      `tests/unit/platform/system/test_screen_vision.ahk`. The worker also answers `display_scale` now.
-- [ ] **Hotstring output templates, Windows part** (issue #113, design in `docs/design/hotstring-templates.md`, section
-      « The interface for the drivers »). macOS and Linux got the engine, the providers and the executor in the same
-      release; Windows has only the safety guard, so a template entry is refused and never typed with its braces.
-      Do, in this order: 1. Run the guard tests first: `--only personal-template` (six tests in
-      `tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk`), then their neighbours
-      `personal-editor-preservation:*`, `hotstring-actions` and the Personal editor WebView tests. The guard edits are in `core/text/engine/toml/loader.ahk` (`HS_EntryPattern`, `HS_EntryLineTemplate`,
-      `HS_EntryApplyAction`), `hotstrings/engine/catalogue/personal_toml_io.ahk`, `personal_toml_preservation.ahk`,
-      `hotstrings/ui/personal_toml_editor_webview.ahk`, `hotstrings/engine/matcher/registry.ahk` and
-      `hotstrings/engine/catalogue/cache.ahk`. Expect small slips: the bytes of a rewritten `template = true` row, the
-      output of `_HsEdWeb_InitDataJs`. `CountTomlSection` still counts a template entry the loader refuses. 2. Port the engine to AutoHotkey, reading the limits and the registry from `_shared/hotstrings/data/template_variables.json`
-      (no copy of a limit), and replay `_shared/tests/corpus/hotstrings/template_vectors.json` (67 parse and 130 render
-      vectors, the Lua and JS twins agree on all 197). 3. Windows providers behind `env.provider(name, arg)`: `clipboard`, `selection` (copy and restore), `url` (UI
-      Automation on the browser address bar: Chrome, Edge, Firefox, Brave; honest reasons `no_browser_url`,
-      `not_supported`, `permission_missing`), `title`, `app`, `user`, `host`, `locale`, `lang`, `battery`,
-      `clipboard_history` (Windows clipboard history), `pi`, `file` (personal folder only), plus `env.names` (weekday and
-      month names of the driver language), `uuid`, `random`, `counter` (persisted, committed after success only). 4. The executor: secure-field gate first, one prefetch deadline, render, a refusal leaves the trigger and logs one
-      WARNING (names and lengths, never values), then erase the trigger and run the operations as one transaction under
-      the synthetic-input provenance: `text`, `key` (chord grammar with `mod` = Ctrl on Windows), `wait` (non-blocking),
-      `paste` (clipboard restored), `notify`, `beep`, `open` (http and https only), `workflow`, `cursor`. 5. Then remove `pending_executors` from the registry, regenerate the editor script (`npm run codegen:hotstring-template-registry`),
-      and update `tools/test/test-hotstring-template-windows-gate.cjs`; the editor stops greying the panel on Windows. 6. Any other Windows host of the personal editor page must now send `platform` (the page throws without it).
-      Field checks: a template with `{clipboard}` and `{date:YYYY-MM-DD}` in a browser, in Notepad and in a secure field
-      (refused); `{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}`; `{wait:2s}`; the URL in each browser.
-- [ ] **Windows CI reds to confirm green:** « Windows / Unit tests (core) » (the uninstall policy test now waits 55 s in
-      Node under the suite's 60 s bound; it timed out at 30 s on a slow hosted runner), then « Windows / Integration
-      tests (Driver startup) » and « (Native cohorts and contracts) » after the C# replay fix (one replay script is kept,
-      `tools/test/test_screen_vision_matcher_replay.ps1` in `package-windows`).
-- [ ] **Not started, needs a design first:** withhold `window_focus` for the hotstring editor's trigger field on Windows
-      (no trusted-UI capture gate exists); hotstrings off per application; `SendInput` to 0 after v1.0.10.
-
-## Branch cleanup (maintainer, 2026-12-01: delete all of them but the four below)
-
-The repository had 98 branches besides `dev` and `main` on 2026-12-01. Authorized by the maintainer: delete every one
-of them except the keep list. Do it from the Windows agent's clone once its own work is landed on `dev`, after the first
-green `dev` run that follows the v1.1.1 release.
-
-- **Keep:** `dev`, `main`, `gh-pages` (the site deploys from it), `sparkle-appcasts` (the appcast feeds the updaters read).
-- **Why the rest can go:** `dev` was re-rooted on 2026-11-26 (its first commit is `ddd1cd39ee`, 116 commits today), so
-  every older branch has an unrelated history of about 23,000 commits and can never be merged; whatever landed did so
-  before that date, by cherry-pick or rebase. The branches are stale pushes of earlier agent sessions: 92 of them were
-  last pushed on 2026-11-23 to 2026-11-25, in these families.
-  - `claude/*` (39): a11y, bug-report-links, ci-macos-linux-fixtures, debug-test-all, field-report-window(s), studio-_,
-    todo-_, windows-ahk-test-quality and the others.
-  - `feat/*` (20): the keep-awake auto-clicker v1 to v7 and its rebased copies, field-report-window-hosts 1 to 3,
-    magic-repeat-keys, qwerty-index-mark and the others.
-  - `fix/*` (9): the Linux and the silent component failure fixes.
-  - `a11y*` (7), `studio-*` (8), `logs-single-file-export*` (3), `windows-behaviour-tests*` (3), `integrate-2026-11-25a`,
-    `parity-campaigns-2026-11-25`.
-  - Merged or finished: `ccr-ec7bfa86-27el1a` (0 commits ahead of `dev`), `night/hotstrings-web` (merged into `dev`),
-    `night/hotstrings-web-package` (6 commits whose subjects are on `dev` under other hashes: confirm with
-    `git log origin/dev --oneline --grep=hotstrings-web`, then delete), `ccr-38a8450c-evofar` (2026-11-23).
-  - `ccr-ee1fb381-5tf1ad`: this cloud session's own branch, non-linear; `dev` carries its work as linear commits. Delete
-    it once v1.1.1 is published.
-- **Safety first (AGENTS.md: archive with a recoverable snapshot):** from a clone with all remote branches fetched, run
-  `git fetch origin '+refs/heads/*:refs/remotes/origin/*'`, then
-  `git bundle create ../ergopti-old-branches-2026-12-01.bundle --remotes` and keep the file for a few weeks. Check that
-  `git bundle verify` says it is complete.
-- **Delete:** list them with
-  `git for-each-ref --format='%(refname:short)' refs/remotes/origin | sed 's#^origin/##'`, drop the keep list and `HEAD`,
-  then `git push origin --delete` them in batches of about 20. A branch that cannot be deleted is protected: say which.
-- **After:** `git remote prune origin`, check that the repository page lists only the four branches, and that no workflow
-  triggers on a deleted name (`grep -rn "branches:" .github/workflows`).
-
 ## Field checks of this pass (need a real machine)
 
 - [ ] **[macOS] Config folder** `~/.config/ergopti` and its one-time migration (only for the default path; a custom
@@ -1168,11 +848,6 @@ green `dev` run that follows the v1.1.1 release.
       its pid, rollback to `<file>.old` and `<file>.failed-<pid>`) (the Wayland screenshot portal is `keep_awake_wayland_region` in TODO-tests-linux.md);
       the display scale read (`GDK_SCALE`, `Xft.dpi`: GNOME text scaling moves `Xft.dpi`, a wrong read means a
       template that never matches, no fallback after a miss: decide whether to add one).
-- [ ] **[Windows] Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\`
-      kept every `capture-N.png`. Bounded now (`[screen_vision] capture_keep_requests`); confirm with the reporter
-      which subfolder weighed 16 GB, and check no other file in `%LOCALAPPDATA%\Ergopti` grows without bound.
 - [ ] **[All] Repeat/magic key text bound (256):** a long rule text typed through the macOS event tap (disabled when a
       callback overruns its deadline) and the Linux uinput burst; lower `types_max` in `analysis_model.json` if a
       driver drops input.
-- [ ] **[CI] First dev run after the v1.1.1 release** must tag `v1.1.2-dev.1` (the counter restarts with each new core); the two macOS dev tools now
-      pick the newest tag by core then counter (`test-ci-release-reruns.cjs`).
