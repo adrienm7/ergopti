@@ -451,6 +451,11 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 		elseif opts.previous == "symlink" then
 			assert(sh("ln -s missing " .. quote(previous)) == 0)
 		end
+		local older_failed = app .. ".failed-12345"
+		if opts.older_failed then
+			assert(sh("mkdir -p " .. quote(older_failed)) == 0)
+			write(older_failed .. "/marker", "older")
+		end
 
 		if opts.ready_capable then
 			local capability = staged .. Installer.BOOT_READY_CAPABILITY
@@ -496,6 +501,7 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 			previous_file = read(previous), previous_link = sh("test -L " .. quote(previous)) == 0,
 			app_path = app,
 			failed = read(app .. ".failed-" .. (output:match("new one is at .-%.failed%-(%d+)") or "none") .. "/marker"),
+			older_failed = read(older_failed .. "/marker"),
 		}
 		sh("rm -rf " .. quote(dir))
 		return result
@@ -571,6 +577,16 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 		helpers.assert_eq(result.opened, "ready " .. result.app_path .. "\n" .. result.app_path .. "\n",
 			"the chosen app was opened with its token, then the previous one")
 		helpers.assert_contains(result.output, "did not start (no boot report)")
+	end)
+
+	-- Every failed start used to keep its whole app aside, one more per failure.
+	helpers.it("(update-failed-latest) keeps only the latest build that did not start and deletes earlier ones", function()
+		local result = swap({ ready_capable = true, older_failed = true })
+		helpers.assert_eq(result.status, 9, result.output)
+		helpers.assert_eq(result.app, "installed")
+		helpers.assert_eq(result.failed, "chosen", "the latest failed build is kept")
+		helpers.assert_nil(result.older_failed, "an earlier failed build is deleted")
+		helpers.assert_contains(result.output, "The earlier failed build")
 	end)
 
 	helpers.it("puts the previous app back when the chosen one quits during the probation", function()

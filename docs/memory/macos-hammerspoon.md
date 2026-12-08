@@ -2076,7 +2076,8 @@ complete, the Accessibility wait or onboarding), then checks that pid after a
 0.75 s probation. A build that never reports, reports garbage or quits is
 stopped (its pid, else every `$app/Contents/` process except the rename-lock
 role), moved to `$app.failed-<pid>` and the previous app is put back and opened
-(exit 9). A build that reports a healthy start makes `$app.previous` a
+(exit 9); only that latest `$app.failed-*` is kept, earlier ones are deleted
+(decision 2026-12-08). A build that reports a healthy start makes `$app.previous` a
 superseded download: the swap deletes it, as the Windows swap deletes its
 `.bak`, or every later install refused with « Move the existing backup ».
 Deliberately lower than Windows: the rollback relaunch is not checked

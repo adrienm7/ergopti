@@ -25,7 +25,8 @@
 ---    ErgoptiPlus.app.previous), moves the verified one in and opens it; when
 ---    the move fails the previous app is put back and opened. Once the new app
 ---    reports a healthy start the previous one is a superseded download and is
----    deleted, as the Windows swap deletes its backup.
+---    deleted, as the Windows swap deletes its backup. A build that does not
+---    start is kept as ErgoptiPlus.app.failed-<pid>, the latest one only.
 --- 4. No shell interpolation of release data: every value reaches the scripts
 ---    as an argument, never inside the script text.
 --- ==============================================================================
@@ -201,6 +202,13 @@ M.SWAP_SCRIPT = table.concat({
 	'		echo "The previous app could not be restored: it remains at $previous, the new one at $failed_app."',
 	'		exit 8',
 	'	fi',
+	'	# Only the latest build that did not start is kept for diagnosis; earlier ones are superseded downloads.',
+	'	for older in "$app".failed-*; do',
+	'		[ "$older" = "$failed_app" ] && continue',
+	'		[ -e "$older" ] || [ -L "$older" ] || continue',
+	'		if /bin/rm -rf -- "$older"; then echo "The earlier failed build $older is removed."',
+	'		else echo "The earlier failed build $older could not be removed."; fi',
+	'	done',
 	'	echo "The installed app did not start ($failure): the previous one is back and the new one is at $failed_app."',
 	'	/usr/bin/open -- "$app"',
 	'	exit 9',
