@@ -63,6 +63,14 @@ destination without ambiguous TOML keys`, then `[menu] Preference save did not c
       « Benchmark the AI runtimes », game chat visual detection, dictionary layer. Steps are in TODO-tests-macos.md.
 - [ ] **Bundle workspace leak** (fixed on dev, 82b927faa7/b8653f8b73 + sweep fix): confirm on the reporter's PC after
       v1.1.3 that the ~1,900 `bundle.workspace-*` folders (79 GB) are swept and no new ones appear.
+- [ ] **[Windows] RCtrl held as Ctrl lost Ctrl+arrows** (tester, v1.1.2, mechanical keyboard only): « Ctrl droite :
+      tap = Suppr. / hold = Ctrl » + arrows moved by character, where LCtrl (tap = Coller / hold = Ctrl) moved by word.
+      LShift, RShift and LCtrl pass their native modifier through (`~`) when their hold is that very key; RCtrl's
+      block 7.4 always suppressed the press and re-sent a synthetic RCtrl from its hotkey thread. Fixed on branch
+      `fix/rctrl-hold`: RCtrl takes the same pass-through variant, the meta guard lists `right_ctrl`. Field check:
+      ask the tester to retry, and on failure to send Débogage › Historique des touches after RCtrl+←. Follow-up:
+      LAlt (hold = Alt) and Win (hold = Win) still re-send a synthetic modifier; a pass-through there needs the
+      menu mask so a tap neither opens the menu bar nor the Start menu.
 
 ## Handover 2026-12-06 (Windows session, read first)
 

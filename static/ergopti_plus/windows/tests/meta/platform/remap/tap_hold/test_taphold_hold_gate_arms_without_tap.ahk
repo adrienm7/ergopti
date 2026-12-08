@@ -180,7 +180,11 @@ _THG_NativeModifierHoldsKeepPhysicalEdges() {
 		{Id: "right_shift", Resolver: "_RShiftHoldModKey", Handler: "_RShiftHandleHold",
 			Sc: "SC036", Native: "RShift"},
 		{Id: "left_ctrl", Resolver: "_LCtrlHoldModKey", Handler: "_LCtrlHandleHold",
-			Sc: "SC01D", Native: "LCtrl"}
+			Sc: "SC01D", Native: "LCtrl"},
+		; Right Ctrl held as Ctrl was the forgotten sibling: its synthetic RCtrl
+		; lost Ctrl+arrows on a mechanical keyboard while Left Ctrl kept them.
+		{Id: "right_ctrl", Resolver: "_RCtrlHoldModKey", Handler: "_RCtrlHandleHold",
+			Sc: "SC11D", Native: "RCtrl"}
 	]
 	for Item in Cases {
 		Gate := '#HotIf ' . Item.Resolver . '() == "' . Item.Native . '"'
