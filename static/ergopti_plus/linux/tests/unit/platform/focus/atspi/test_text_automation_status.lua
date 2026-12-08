@@ -44,6 +44,25 @@ helpers.describe("text automation status", function()
 		helpers.assert_eq(pcall(Status.bind, function() return state end), false, "a second bind is refused")
 	end)
 
+	-- Field report 2026-12-08 (macOS, same contract): the expected window mode
+	-- filled the errors log; it is named once per reason, at INFO.
+	helpers.it("(text-automation-visible) names a window-mode reason once, at INFO", function()
+		local Status = fresh()
+		local logger = package.loaded["core.logger.engine.shim"]
+		local warnings, notes = 0, 0
+		logger.warn = function(_, message)
+			if message:find("without a password-field check", 1, true) then warnings = warnings + 1 end
+		end
+		logger.info = function(_, message)
+			if message:find("without a password-field check", 1, true) then notes = notes + 1 end
+		end
+		Status.publish("window", "no_accessible_window")
+		Status.publish("field", "field_admitted")
+		Status.publish("window", "no_accessible_window")
+		helpers.assert_eq(notes, 1)
+		helpers.assert_eq(warnings, 0)
+	end)
+
 	helpers.it("(text-automation-visible) a lasting window-mode reason becomes one red tray row", function()
 		local Status, reports = fresh()
 		local rebuilt = 0
