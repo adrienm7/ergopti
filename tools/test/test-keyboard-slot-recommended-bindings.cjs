@@ -132,6 +132,20 @@ function validate(input) {
 			!/ManifestRecommendedFor/.test(body),
 		'windows-projection: section entries must resolve defaults, never recommendations'
 	);
+	// The shared assignment owner projects the manifest's keyboard defaults for
+	// both Lua drivers; each driver only delegates to it.
+	const shared = stripComments(input.shared, '.lua');
+	const sharedBody =
+		(shared.match(/^function M\.manifest_defaults\(features\)([\s\S]*?)^end/m) || [])[1] || '';
+	check(
+		sharedBody !== '' &&
+			/ipairs\(features\)/.test(sharedBody) &&
+			/entry\.section == "shortcuts\.keyboard"/.test(sharedBody) &&
+			/defaults\[entry\.id\] = entry\.default\b/.test(sharedBody) &&
+			/return defaults/.test(sharedBody) &&
+			!/entry\.recommended/.test(sharedBody),
+		'shared-defaults: the shared projection must resolve keyboard defaults, never recommendations'
+	);
 	for (const [platform, raw] of Object.entries(input.lua)) {
 		const source = stripComments(raw, '.lua');
 		const body =
@@ -160,13 +174,8 @@ function validate(input) {
 				new RegExp(`_assignments\\s*=\\s*${candidate}\\b`).test(loader));
 		const overwritten = candidate && new RegExp(`^\\s*${candidate}\\s*=`, 'm').test(loader);
 		check(
-			/local KEYBOARD_SECTION = "shortcuts\.keyboard"/.test(source) &&
-				body !== '' &&
-				/ipairs\(Manifest\.features\(\)\)/.test(body) &&
-				/entry\.section == KEYBOARD_SECTION/.test(body) &&
-				/defaults\[entry\.id\] = entry\.default/.test(body) &&
-				/return defaults/.test(body) &&
-				!/entry\.recommended/.test(body) &&
+			/^local Assignment = require\("shortcuts\.engine\.assignment"\)$/m.test(source) &&
+				body.trim() === 'return Assignment.manifest_defaults(Manifest.features())' &&
 				loader !== '' &&
 				Boolean(published) &&
 				!overwritten,
@@ -185,6 +194,7 @@ const manifest = toml.parse(
 const input = {
 	slots: (manifest.entries || []).filter((entry) => entry.path_prefix === 'shortcuts.keyboard'),
 	ahk: read('windows/settings/engine/preferences/feature_state.ahk'),
+	shared: read('_shared/shortcuts/engine/assignment.lua'),
 	lua: {
 		hs: read('macos/modules/shortcuts/keyboard_shortcuts.lua'),
 		linux: read('linux/modules/shortcuts/keyboard_shortcuts.lua')
@@ -262,12 +272,30 @@ const mutations = [
 			);
 		}
 	],
+	[
+		'shared-defaults',
+		(copy) => {
+			copy.shared = copy.shared.replace(
+				'defaults[entry.id] = entry.default',
+				'defaults[entry.id] = entry.recommended'
+			);
+		}
+	],
+	[
+		'shared-defaults',
+		(copy) => {
+			copy.shared = copy.shared.replace(
+				'entry.section == "shortcuts.keyboard" and',
+				'entry.section ~= nil and'
+			);
+		}
+	],
 	...Object.keys(input.lua).map((platform) => [
 		`${platform}-owner`,
 		(copy) => {
 			copy.lua[platform] = copy.lua[platform].replace(
-				'defaults[entry.id] = entry.default',
-				'defaults[entry.id] = entry.recommended'
+				'return Assignment.manifest_defaults(Manifest.features())',
+				'return {}'
 			);
 		}
 	]),
