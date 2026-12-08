@@ -51,6 +51,8 @@ const VERSION_SELECTOR = Object.freeze({
 });
 // The floating button that shows the Ergopti layout belongs to the layout
 // pages only (maintainer, 2026-11-14).
+// How long a former address may take to land on its new page.
+const REDIRECT_TIMEOUT_MS = 15000;
 const REFERENCE_KEYBOARD = Object.freeze({
 	present: ['/ergopti', '/ergopti/presentation', '/ergopti/benchmarks', '/ergopti/informations'],
 	absent: [
@@ -432,11 +434,19 @@ async function exerciseRedirects(page, origin, basePath) {
 		const fresh = await page.context().newPage();
 		try {
 			await fresh.goto(origin + basePath + from, { waitUntil: 'commit' });
-			// The load event of a replaced page can be lost: the URL is read
-			// at commit and the page's own menu proves it rendered.
-			await fresh.waitForURL(target, { waitUntil: 'commit' });
+			// WebKit can lose the events of the replaced navigation: its load,
+			// and once on the runner the commit waitForURL waited 15 s for. The
+			// document itself is asked where it stands until it names the target,
+			// and the page's own menu proves it rendered.
+			const deadline = Date.now() + REDIRECT_TIMEOUT_MS;
+			let landed = '';
+			while (landed !== target && Date.now() < deadline) {
+				// A document being replaced has no context left to answer: asked again.
+				landed = await fresh.evaluate(() => location.href).catch(() => landed);
+				if (landed !== target) await new Promise((resolve) => setTimeout(resolve, 100));
+			}
+			assert.equal(landed, target, 'Former address ' + from);
 			await fresh.locator('#menu-pages').waitFor({ state: 'attached' });
-			assert.equal(fresh.url(), target, 'Former address ' + from);
 		} finally {
 			await fresh.close();
 		}
