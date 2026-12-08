@@ -191,6 +191,11 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       second AutoHotkey script that installs a keyboard hook running, roll an expanding trigger straight into a
       letter, Backspace and a letter, then into Ctrl+Left: the Backspace erases the letter typed before it and the
       caret moves after the expansion, never inside it.
+- [ ] Repeat and magic keys with their own text (`modules/keymap/keylayout/source_emulation.ahk`, its 12 AHK tests
+      pass on 2026-12-09): in a composed layout, a magic rule whose text is 256 characters (an emoji with a surrogate
+      pair among them) types it whole in Notepad and in Edge with one press, and the keys typed right after still
+      reach Ergopti (Windows did not drop the hook for `LowLevelHooksTimeout`); a repeat key with its own character
+      types it at the start of a field, where there is nothing to repeat.
 - [ ] Keyboard hook reinstall guard (`platform/input/keyboard_hook_guard.ahk`, its six AHK tests and the Node
       contract pass on 2026-12-09): with the debug log, hold LShift past one
       `[adapters] keyboard_hook_reinstall_interval_ms` tick: no reinstall is logged and the Shift still holds; leave
