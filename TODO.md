@@ -36,15 +36,17 @@ in the Mac item below.
       variable notice a7f3d7fbb9, macOS refused-template notice 3eb0fc590a) and #106 (already fixed). #115 is closed.
 - [ ] **[PHYS-M] Mac checks not yet in TODO-tests-macos.md.** Next action: add each as a `field-point` line (with its
       `field_todo_coverage.json` entry) or run it on the Mac: reload Hammerspoon twice and confirm Karabiner is admitted
-      (b387d80db6; the keystats « M.start() called while already running » line was not investigated); toggle both
-      « Dictionnaire » switches (1ce7538f19); one-shot Shift: tap the thumb Shift, wait 1 s, type « ab » → « Ab »
-      (afc00662af, Karabiner's F20 carried the Fn flag); Encryptor on LibreSSL (the `main.scpt` recompile is field
-      point `scpt_recompile`); MTPLX install and a model row (cf6cedf9cc); Debug › Tests › « Benchmark the AI
-      runtimes » (9c8a1aeb5d, its MTP verdict); the dictionary layer (4a27909e2e). Older, from the v1.1.1 and dev.178 handovers:
-      pause chord label, Debug menu order, header pill centring, swipe steps (« Restaurer » in Gestes once if a dev
-      build migrated the tab slots), physical heatmap, no hammer icon in the menu bar, rounded Quick Look icon,
-      Accessibility guidance naming ErgoptiPlus.app, greyed Tap-Holds submenu while the runtime is missing, AltGr and
-      Shift+AltGr emulated, the update window's right margin, no « Aggregate cache recovery failed » or `%s` in the log.
+      (b387d80db6); refuse a save with Metrics ON, or toggle Metrics OFF right after a reload, and confirm keystats no
+      longer logs « M.start() called while already running » (85cad81077: menu sync, scope restore and the queued boot
+      start only start a stopped engine); toggle both « Dictionnaire » switches (1ce7538f19); one-shot Shift: tap the
+      thumb Shift, wait 1 s, type « ab » → « Ab » (afc00662af, Karabiner's F20 carried the Fn flag); Encryptor on
+      LibreSSL (the `main.scpt` recompile is field point `scpt_recompile`); MTPLX install and a model row (cf6cedf9cc);
+      Debug › Tests › « Benchmark the AI runtimes » (9c8a1aeb5d, its MTP verdict); the dictionary layer (4a27909e2e).
+      Older, from the v1.1.1 and dev.178 handovers: pause chord label, Debug menu order, header pill centring, swipe
+      steps (« Restaurer » in Gestes once if a dev build migrated the tab slots), physical heatmap, no hammer icon in
+      the menu bar, rounded Quick Look icon, Accessibility guidance naming ErgoptiPlus.app, greyed Tap-Holds submenu
+      while the runtime is missing, AltGr and Shift+AltGr emulated, the update window's right margin, no « Aggregate
+      cache recovery failed » or `%s` in the log.
 
 ## Resume here
 
