@@ -191,6 +191,12 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       second AutoHotkey script that installs a keyboard hook running, roll an expanding trigger straight into a
       letter, Backspace and a letter, then into Ctrl+Left: the Backspace erases the letter typed before it and the
       caret moves after the expansion, never inside it.
+- [ ] Keyboard hook reinstall guard (`platform/input/keyboard_hook_guard.ahk`, its six AHK tests and the Node
+      contract pass on 2026-12-09): with the debug log, hold LShift past one
+      `[adapters] keyboard_hook_reinstall_interval_ms` tick: no reinstall is logged and the Shift still holds; leave
+      the PC idle past `keyboard_hook_reinstall_idle_ms`: one reinstall per tick, and a tap-hold or AltGr key held
+      right after it behaves as before; make Windows drop the hook (suspend the driver's process for 10 s in
+      Process Explorer while typing, then resume): typing comes back at the next idle tick.
 - [ ] Items 34, 37, 102 and 129: the Windows native cases of native delimiter transactions and packaging with both
       extension TOML files.
 - [ ] Immediate-Backspace restoration in Windows Terminal: `sru` + Space then Backspace types `sru ` back (the
