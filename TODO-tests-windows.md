@@ -191,6 +191,12 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       second AutoHotkey script that installs a keyboard hook running, roll an expanding trigger straight into a
       letter, Backspace and a letter, then into Ctrl+Left: the Backspace erases the letter typed before it and the
       caret moves after the expansion, never inside it.
+- [ ] Hotstring output templates (issue #113; the AHK engine, providers and executor landed on 2026-12-03, and the
+      202 corpus replays and the executor, source, counter and chord tests pass on 2026-12-09): a personal entry with
+      `{clipboard}` and `{date:YYYY-MM-DD}` expands in Notepad and in a browser field, and is refused in a password
+      field (the trigger stays, one WARNING); `{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}` cuts and pastes back;
+      `{wait:2s}` waits without freezing typing elsewhere; `{url}` and `{domain}` in Chrome, Edge, Firefox and Brave;
+      `{counter:x}` rises once per success and not after a refusal.
 - [ ] Repeat and magic keys with their own text (`modules/keymap/keylayout/source_emulation.ahk`, its 12 AHK tests
       pass on 2026-12-09): in a composed layout, a magic rule whose text is 256 characters (an emoji with a surrogate
       pair among them) types it whole in Notepad and in Edge with one press, and the keys typed right after still
