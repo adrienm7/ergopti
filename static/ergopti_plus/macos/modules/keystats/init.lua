@@ -2351,8 +2351,17 @@ function M.prepare_start(on_ready)
 	return HostSignature.prefetch(on_ready)
 end
 
+--- Reports whether the engine is started. The lifecycle owners read it before
+--- asking for a start: a preference rollback re-applies the saved state, and
+--- asking a running engine to start again was a duplicate initialization.
+--- @return boolean running True between a committed start and the next teardown.
+function M.is_running()
+	return CoreState.is_enabled == true
+end
+
 --- Starts the keystats engine and all background daemons.
---- Idempotent: calling it a second time while running is a no-op.
+--- A second call while running is a caller bug: it is refused with a warning
+--- and leaves the running engine untouched.
 --- @param script_control table The module used to check expansion pauses.
 function M.start(script_control)
 	return _physical_lifecycle.run("start", function()
