@@ -1,0 +1,500 @@
+{
+	"$comment": "Every driver source that can start a heavy download, checked by tools/ci/download-sites.cjs (tools/test/test-download-sites.cjs in the JS suite). primitives: the download calls, as case-sensitive JavaScript regular expressions; a match in a source under static/ergopti_plus (tests excluded) that sites does not name fails. sites: one entry per source, its exact count per primitive, the trigger that admits it (user_action: a menu row or window button the user clicks; consent: a question the user answers before any byte; ai_enabled: only while the user has AI enabled, itself behind a consent), the guard pattern that enforces that trigger in the source (or in guard_path) and why. ai_off: the boot gates that keep every AI download unreachable while AI is disabled, at least one per OS. default_ai: the shared default that leaves AI disabled.",
+	"schema": 1,
+	"primitives": [
+		{
+			"id": "owned_http_download",
+			"pattern": "\\b(?:HttpClient|http)\\.download\\s*\\(|\\bfunction M\\.download\\s*\\(|\\bdownload_output_owned\\b",
+			"why": "the Linux owned HTTP client writing a response body to a file, its definitions and its injected callers"
+		},
+		{
+			"id": "curl_to_file",
+			"pattern": "\\bcurl\\b(?:[^\\n]*\\\\\\n)*[^\\n]*\\s(?:-o|--output)\\s|[\"']--output[\"']",
+			"why": "curl writing a response to a file, on one line, across continuation lines, or as an argv element"
+		},
+		{
+			"id": "native_download_cli",
+			"pattern": "--managed-bootstrap-download\\b",
+			"why": "the macOS launcher's owned download command"
+		},
+		{
+			"id": "ollama_pull",
+			"pattern": "/api/pull\\b|\\bollama\\b[^\\n]*\\bpull\\b",
+			"why": "an Ollama model pull, several GB"
+		},
+		{
+			"id": "python_package_install",
+			"pattern": "\\buv\\s+(?:sync|pip\\s+install|python\\s+install)\\b|\\bpip\\s+install\\b",
+			"why": "uv or pip fetching an interpreter or packages from the network"
+		},
+		{
+			"id": "hf_snapshot",
+			"pattern": "\\bsnapshot_download\\b|\\bhf_hub_download\\b",
+			"why": "a Hugging Face model download (MLX), several GB"
+		},
+		{
+			"id": "windows_download",
+			"pattern": "Invoke-WebRequest|\\.DownloadFile\\s*\\(|-OutFile\\b|\\bInvoke-ErgoptiUpdaterArtifactDownload\\b|\\bInvoke-OllamaManagedArchiveDownload\\b|(?<![\\w.$-])Download\\(",
+			"why": "PowerShell's and AutoHotkey's downloads and the Windows driver's owned artifact transports"
+		},
+		{
+			"id": "swift_download",
+			"pattern": "\\bdownloadTask\\s*\\(|URLSession[^\\n]*\\.download\\s*\\(",
+			"why": "a URLSession download task"
+		},
+		{
+			"id": "sparkle_updater",
+			"pattern": "\\bSPUUpdater\\s*\\(",
+			"why": "Sparkle, which downloads macOS updates"
+		}
+	],
+	"sites": [
+		{
+			"path": "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_pull.py",
+			"counts": {
+				"ollama_pull": 1
+			},
+			"trigger": "consent",
+			"guard": "function obj\\.pull_model\\(",
+			"guard_path": "static/ergopti_plus/macos/ai/ui/menu/models/manager_ollama.lua",
+			"why": "the macOS managed Ollama pull helper; only manager_ollama.lua's pull_model starts it, from a model the user chose"
+		},
+		{
+			"path": "static/ergopti_plus/_shared/ai/adapters/python/managed_ollama_runtime.py",
+			"counts": {
+				"ollama_pull": 1
+			},
+			"trigger": "consent",
+			"guard": "function obj\\.pull_model\\(",
+			"guard_path": "static/ergopti_plus/macos/ai/ui/menu/models/manager_ollama.lua",
+			"why": "the relay policy naming /api/pull among the admitted routes; the pull itself is the chosen model above"
+		},
+		{
+			"path": "static/ergopti_plus/_shared/ai/engine/ollama/archive_installer.lua",
+			"counts": {
+				"owned_http_download": 2
+			},
+			"trigger": "consent",
+			"guard": "No model installation, daemon startup, preference write or automatic consent",
+			"why": "the Linux Ollama runtime archive, installed only through runtime_repair.lua with explicit_consent"
+		},
+		{
+			"path": "static/ergopti_plus/_shared/ai/engine/ollama/install_phase.lua",
+			"counts": {
+				"owned_http_download": 2
+			},
+			"trigger": "consent",
+			"guard": "explicit_consent~=true or \\(action~='download' and action~='start'\\)",
+			"guard_path": "static/ergopti_plus/_shared/ai/engine/local_servers/runtime_repair.lua",
+			"why": "the Linux runtime install phase; runtime_repair.lua starts it only for an explicit download choice"
+		},
+		{
+			"path": "static/ergopti_plus/linux/ai/engine/bridge.lua",
+			"counts": {
+				"ollama_pull": 1
+			},
+			"trigger": "user_action",
+			"guard": "M\\.OLLAMA_PULL_PATH = \"/api/pull\"",
+			"why": "the endpoint constant model_download.lua posts to"
+		},
+		{
+			"path": "static/ergopti_plus/linux/ai/engine/local_servers/model_download.lua",
+			"counts": {
+				"ollama_pull": 2
+			},
+			"trigger": "user_action",
+			"guard": "@param admission function\\|nil Current consent",
+			"why": "a model pull from the model browser, the local model offer or a repair of a model the user installed, each while AI is enabled"
+		},
+		{
+			"path": "static/ergopti_plus/linux/core/network/adapters/curl_http_client.lua",
+			"counts": {
+				"owned_http_download": 1,
+				"curl_to_file": 1
+			},
+			"trigger": "user_action",
+			"guard": "function M\\.download\\(",
+			"why": "the curl transport behind HttpClient.download; every caller is registered here"
+		},
+		{
+			"path": "static/ergopti_plus/linux/core/network/adapters/http_client.lua",
+			"counts": {
+				"owned_http_download": 2
+			},
+			"trigger": "user_action",
+			"guard": "function M\\.download_output_owned\\(",
+			"why": "the owned HTTP client definitions; every caller is registered here"
+		},
+		{
+			"path": "static/ergopti_plus/linux/modules/keymap/layout_registry.lua",
+			"counts": {
+				"owned_http_download": 1
+			},
+			"trigger": "consent",
+			"guard": "confirm = confirm or confirm_python_download",
+			"why": "Ergopti's own Python (about 30 MB), downloaded only after the layout install's yes/no question"
+		},
+		{
+			"path": "static/ergopti_plus/linux/modules/updater/appimage_update.lua",
+			"counts": {
+				"owned_http_download": 1
+			},
+			"trigger": "user_action",
+			"guard": "Downloads, verifies and stages the release's AppImage",
+			"why": "an AppImage update the user started from the update notice or the Versions window"
+		},
+		{
+			"path": "static/ergopti_plus/linux/modules/updater/archive_transfer.lua",
+			"counts": {
+				"owned_http_download": 1
+			},
+			"trigger": "user_action",
+			"guard": "One immutable updater download transaction",
+			"why": "a tarball update the user started from the update notice or the Versions window"
+		},
+		{
+			"path": "static/ergopti_plus/linux/vendor/fetch_vendor.sh",
+			"counts": {
+				"curl_to_file": 1
+			},
+			"trigger": "user_action",
+			"guard": "Usage: bash vendor/fetch_vendor\\.sh",
+			"why": "a developer script run by hand to vendor Lua libraries; the driver never runs it"
+		},
+		{
+			"path": "static/ergopti_plus/macos/adapters/release_stage.sh",
+			"counts": {
+				"curl_to_file": 1,
+				"native_download_cli": 1
+			},
+			"trigger": "user_action",
+			"guard": "Downloads and verifies one declared release archive",
+			"why": "a release the user chose in the Versions window"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/api/backend_detector.lua",
+			"counts": {
+				"python_package_install": 1
+			},
+			"trigger": "ai_enabled",
+			"guard": "uv sync then failed",
+			"why": "a comment on the MLX install; no download here"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/api/mlx.lua",
+			"counts": {
+				"hf_snapshot": 1
+			},
+			"trigger": "ai_enabled",
+			"guard": "snapshot_download",
+			"why": "a comment on the offline MLX server; no download here"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/api/mlx_discovery.lua",
+			"counts": {
+				"hf_snapshot": 1
+			},
+			"trigger": "ai_enabled",
+			"guard": "snapshot_download",
+			"why": "a comment on the offline MLX server; no download here"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/api/mlx_inference.lua",
+			"counts": {
+				"hf_snapshot": 2
+			},
+			"trigger": "ai_enabled",
+			"guard": "snapshot_download",
+			"why": "comments on the offline MLX server; no download here"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/ensure-managed-pyobjc.sh",
+			"counts": {
+				"python_package_install": 1
+			},
+			"trigger": "consent",
+			"guard": "cloner_python_offer",
+			"guard_path": "static/ergopti_plus/macos/apps/ui/menu/apps.lua",
+			"why": "the App Cloner's PyObjC wheels, installed only after the cloner's Python offer"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/ensure-mlx-deps.sh",
+			"counts": {
+				"python_package_install": 7
+			},
+			"trigger": "consent",
+			"guard": "runs it only when the user selects the\\s*\\n# MLX backend, never at startup or after an update",
+			"why": "the MLX runtime, provisioned only under the grant of an MLX backend selection (mlx_deps_checker.lua)"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/ensure-mtplx-deps.sh",
+			"counts": {
+				"python_package_install": 1
+			},
+			"trigger": "user_action",
+			"guard": "\"Install MTPLX\" on the model page, never at startup",
+			"why": "the MTPLX runtime, installed from its model page button"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/managed_bootstrap_http.py",
+			"counts": {
+				"curl_to_file": 1
+			},
+			"trigger": "consent",
+			"guard": "asset\\.add_argument\\(\"--output\", required=True\\)",
+			"why": "the managed bootstrap downloader the AI runtime installs and the App Cloner offer call; it has no trigger of its own"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/network-retry.sh",
+			"counts": {
+				"native_download_cli": 2
+			},
+			"trigger": "consent",
+			"guard": "--managed-bootstrap-download",
+			"why": "the shared download helper of the consented install scripts (MLX, MTPLX, PyObjC, managed Python)"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/engine/ollama/managed_ollama_runtime.py",
+			"counts": {
+				"curl_to_file": 1
+			},
+			"trigger": "consent",
+			"guard": "Stream one explicit relay request",
+			"why": "the managed Ollama runtime install, offered by runtime_install_offer.lua and installed only on the user's choice"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/ui/menu/models/manager_mlx_download.lua",
+			"counts": {
+				"hf_snapshot": 3
+			},
+			"trigger": "user_action",
+			"guard": "function obj\\.pull_model\\(",
+			"why": "an MLX model the user chose in the model menu or the model browser, while AI is enabled"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/ui/menu/models/manager_mlx_server.lua",
+			"counts": {
+				"hf_snapshot": 4
+			},
+			"trigger": "ai_enabled",
+			"guard": "HF_HUB_OFFLINE=1",
+			"why": "the MLX server runs offline so it never downloads; the matches are comments on that"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ai/ui/menu/models/manager_ollama.lua",
+			"counts": {
+				"ollama_pull": 2
+			},
+			"trigger": "user_action",
+			"guard": "function obj\\.pull_model\\(",
+			"why": "an Ollama model the user chose, while AI is enabled"
+		},
+		{
+			"path": "static/ergopti_plus/macos/core/network/adapters/native_ollama_api.py",
+			"counts": {
+				"ollama_pull": 1
+			},
+			"trigger": "user_action",
+			"guard": "\"/api/pull\"",
+			"why": "the native Ollama API route list; the pull is the chosen model above"
+		},
+		{
+			"path": "static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift",
+			"counts": {
+				"native_download_cli": 1
+			},
+			"trigger": "consent",
+			"guard": "static let flag = \"--managed-bootstrap-download\"",
+			"why": "the launcher download command the consented scripts call; it has no trigger of its own"
+		},
+		{
+			"path": "static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift",
+			"counts": {
+				"ollama_pull": 1
+			},
+			"trigger": "user_action",
+			"guard": "path == \"/api/pull\"",
+			"why": "the native Ollama worker admitting the chosen model pull"
+		},
+		{
+			"path": "static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/main.swift",
+			"counts": {
+				"sparkle_updater": 1
+			},
+			"trigger": "user_action",
+			"guard": "sparkle\\.automaticallyChecksForUpdates = false",
+			"why": "Sparkle never checks or downloads by itself; UpdateConsentPolicy.swift refuses automatic downloads"
+		},
+		{
+			"path": "static/ergopti_plus/macos/platform/remap/onboarding.lua",
+			"counts": {
+				"curl_to_file": 1
+			},
+			"trigger": "consent",
+			"guard": "function M\\.install_karabiner_elements\\(",
+			"why": "the Karabiner-Elements DMG, fetched by the onboarding install the user starts"
+		},
+		{
+			"path": "static/ergopti_plus/macos/platform/remap/runtime_artifact_fetch.lua",
+			"counts": {
+				"curl_to_file": 1
+			},
+			"trigger": "consent",
+			"guard": "after the user\\s*\\n--- confirmed it",
+			"guard_path": "static/ergopti_plus/macos/platform/remap/runtime_install.lua",
+			"why": "the owned Karabiner runtime artifact, installed after the user confirmed it"
+		},
+		{
+			"path": "static/ergopti_plus/macos/platform/remap/runtime_vhid_update.lua",
+			"counts": {
+				"curl_to_file": 1
+			},
+			"trigger": "consent",
+			"guard": "after the user confirmed it",
+			"why": "the VirtualHID driver update, after the user confirmed it"
+		},
+		{
+			"path": "static/ergopti_plus/macos/ui/download_window/init.lua",
+			"counts": {
+				"ollama_pull": 2
+			},
+			"trigger": "user_action",
+			"guard": "ollama pull ",
+			"why": "the terminal command a download window shows for the pull the user started"
+		},
+		{
+			"path": "static/ergopti_plus/windows/ai/engine/api_ollama/ollama_warmup.ahk",
+			"counts": {
+				"ollama_pull": 1
+			},
+			"trigger": "ai_enabled",
+			"guard": "_LLM_Ollama_RepairedModels\\.Has\\(Name\\)",
+			"why": "a repair pull, once per session, of a model the user installed and Ollama cannot load, while AI is enabled; notified and logged"
+		},
+		{
+			"path": "static/ergopti_plus/windows/ai/engine/ollama/managed_bootstrap.ahk",
+			"counts": {
+				"ollama_pull": 3
+			},
+			"trigger": "consent",
+			"guard": "if !this\\._Consent\\(\"model\", this\\.Model\\)",
+			"why": "the first model pull and menu pulls ask _Consent(\"model\"); the silent boot flow consents only to start"
+		},
+		{
+			"path": "static/ergopti_plus/windows/ai/engine/ollama/ollama-model-pull.ps1",
+			"counts": {
+				"ollama_pull": 1
+			},
+			"trigger": "consent",
+			"guard": "if !this\\._Consent\\(\"model\", this\\.Model\\)",
+			"guard_path": "static/ergopti_plus/windows/ai/engine/ollama/managed_bootstrap.ahk",
+			"why": "the pull helper managed_bootstrap.ahk starts after the model consent"
+		},
+		{
+			"path": "static/ergopti_plus/windows/ai/engine/ollama/ollama_download_archive.ps1",
+			"counts": {
+				"windows_download": 1
+			},
+			"trigger": "consent",
+			"guard": "if !this\\._Consent\\(\"install\"\\)",
+			"guard_path": "static/ergopti_plus/windows/ai/engine/ollama/managed_bootstrap.ahk",
+			"why": "the Ollama runtime archive, downloaded after the install consent"
+		},
+		{
+			"path": "static/ergopti_plus/windows/ai/engine/ollama/ollama_managed_acquisition.ps1",
+			"counts": {
+				"windows_download": 2
+			},
+			"trigger": "consent",
+			"guard": "if !this\\._Consent\\(\"install\"\\)",
+			"guard_path": "static/ergopti_plus/windows/ai/engine/ollama/managed_bootstrap.ahk",
+			"why": "the Ollama runtime archive transport, after the install consent"
+		},
+		{
+			"path": "static/ergopti_plus/windows/ai/ui/menu/models/models.ahk",
+			"counts": {
+				"ollama_pull": 3
+			},
+			"trigger": "user_action",
+			"guard": "menu\\.llm\\.download_model",
+			"why": "the model menu row the user clicks"
+		},
+		{
+			"path": "static/ergopti_plus/windows/ai/ui/model_browser/init.ahk",
+			"counts": {
+				"ollama_pull": 1
+			},
+			"trigger": "user_action",
+			"guard": "Model added via the selector page",
+			"why": "the model browser button the user clicks"
+		},
+		{
+			"path": "static/ergopti_plus/windows/vendor/ergopti_updater_download.ps1",
+			"counts": {
+				"windows_download": 1
+			},
+			"trigger": "user_action",
+			"guard": "Request := _Updater_NewRequestContext\\(UPDATER_REQUEST_ORIGIN_MANUAL\\)",
+			"guard_path": "static/ergopti_plus/windows/modules/updater/self_update.ahk",
+			"why": "an update the user installs from the update prompt or the Versions window"
+		},
+		{
+			"path": "static/ergopti_plus/windows/vendor/ergopti_updater_staging.ps1",
+			"counts": {
+				"windows_download": 1
+			},
+			"trigger": "user_action",
+			"guard": "Request := _Updater_NewRequestContext\\(UPDATER_REQUEST_ORIGIN_MANUAL\\)",
+			"guard_path": "static/ergopti_plus/windows/modules/updater/self_update.ahk",
+			"why": "the staging worker of that user-started update"
+		}
+	],
+	"ai_off": [
+		{
+			"os": "windows",
+			"path": "static/ergopti_plus/windows/ai/ui/menu/backend_lifecycle.ahk",
+			"pattern": "if !Intent\\[\"enabled\"\\]\\s*\\n\\s*return false",
+			"why": "the boot backend lifecycle does nothing while AI is disabled"
+		},
+		{
+			"os": "windows",
+			"path": "static/ergopti_plus/windows/ai/engine/ollama/managed_bootstrap.ahk",
+			"pattern": "if this\\.Silent\\s*\\n\\s*return Kind == \"start\"",
+			"why": "the silent boot flow consents only to start an installed runtime, never to install one or pull a model"
+		},
+		{
+			"os": "macos",
+			"path": "static/ergopti_plus/macos/init.lua",
+			"pattern": "if boot_llm_enabled then",
+			"why": "the LLM bootstrap runs only when AI is enabled"
+		},
+		{
+			"os": "macos",
+			"path": "static/ergopti_plus/macos/ai/ui/menu/startup_controller.lua",
+			"pattern": "if state\\.llm_enabled ~= true then\\s*\\n\\s*_reattach_awaits_enable = true",
+			"why": "with AI off no download is reattached at startup"
+		},
+		{
+			"os": "macos",
+			"path": "static/ergopti_plus/macos/ai/engine/local_servers/mlx_deps_checker.lua",
+			"pattern": "if installed or not install_allowed then",
+			"why": "the boot check never provisions a missing MLX runtime without a selection grant"
+		},
+		{
+			"os": "linux",
+			"path": "static/ergopti_plus/_shared/ai/engine/local_servers/runtime_repair.lua",
+			"pattern": "if explicit_consent~=true or \\(action~='download' and action~='start'\\)",
+			"why": "the Ollama runtime installs only on an explicit download choice"
+		},
+		{
+			"os": "linux",
+			"path": "static/ergopti_plus/linux/ai/engine/prediction/engine.lua",
+			"pattern": "local runtime_action = replacement and runtime_choices\\[replacement\\]",
+			"why": "the runtime choice comes only from the user's answer to the enable dialog"
+		}
+	],
+	"default_ai": {
+		"path": "static/ergopti_plus/_shared/ai/data/defaults.json",
+		"key": "llm_enabled"
+	}
+}

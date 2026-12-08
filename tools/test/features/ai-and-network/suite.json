@@ -556,6 +556,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ai-keystroke-bench.cjs"],
 			"repro": "npm run test:ai-keystroke-bench"
+		},
+		{
+			"id": "download-sites",
+			"ordinal": 767,
+			"name": "every driver download is registered with the user action, consent or enabled AI that admits it, and no AI download is reachable with AI off and the default configuration",
+			"cmd": "node",
+			"args": ["tools/test/test-download-sites.cjs"],
+			"repro": "npm run test:download-sites"
 		}
 	]
 }
