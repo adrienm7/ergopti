@@ -68,9 +68,11 @@ destination without ambiguous TOML keys`, then `[menu] Preference save did not c
       LShift, RShift and LCtrl pass their native modifier through (`~`) when their hold is that very key; RCtrl's
       block 7.4 always suppressed the press and re-sent a synthetic RCtrl from its hotkey thread. Fixed on branch
       `fix/rctrl-hold`: RCtrl takes the same pass-through variant, the meta guard lists `right_ctrl`. Field check:
-      ask the tester to retry, and on failure to send Débogage › Historique des touches after RCtrl+←. Follow-up:
-      LAlt (hold = Alt) and Win (hold = Win) still re-send a synthetic modifier; a pass-through there needs the
-      menu mask so a tap neither opens the menu bar nor the Start menu.
+      ask the tester to retry, and on failure to send Débogage › Historique des touches after RCtrl+←. LAlt
+      (hold = Alt) and Win (hold = Win) now pass through too, and send the menu mask at the press so a lone tap
+      opens neither the menu bar nor the Start menu. Field check: LAlt tap = Backspace / hold = Alt (Alt+Tab,
+      Alt+F4, lone tap in Notepad: no menu), Win tap = action / hold = Win (Win+E, Win+←, Win+Shift+S, lone tap:
+      no Start menu).
 - [ ] **[Windows] Shift + firmware Ctrl+V macro typed « V »** (same tester): the macro sends Ctrl down, V down/up,
       Ctrl up within a few ms. Under Space held as Shift (an undecided roll key) the V waits and is sent again
       after the decision, which read the modifiers live: Ctrl had come up, so Shift+V. A queued key now carries

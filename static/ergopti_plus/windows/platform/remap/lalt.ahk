@@ -266,14 +266,21 @@ SC11D & SC038:: {
 ; symptom. This mirrors block 4.7 but fires the backspace tap via BackSpaceLogic()
 ; instead of _LAltDispatch(), preserving the Ctrl+BS / Shift+Del tap semantics
 ; while honouring the configured hold modifier (CapsLock/Win already work this way).
-#HotIf TapHoldTapAction(TapHold, "left_alt") == "backspace" and TapHoldHoldModifier(TapHold, "left_alt") != "" and not LayerEnabled
+;
+; Held as Alt, Left Alt keeps its native Alt on the physical edge, as Left Ctrl
+; does (native-modifier-passthrough-race): a synthetic Alt sent from the hotkey
+; thread can come up before a chord's key arrives. 4.6 and 4.7 own every other
+; hold. No closing #HotIf after 4.6: 4.7 opens its own context next, which
+; keeps this file within its binding-line ratchet.
+#HotIf _LAltHoldModKey() == "LAlt" and not LayerEnabled
+~*$SC038:: _LAltHandleHold(true)
+#HotIf TapHoldTapAction(TapHold, "left_alt") == "backspace" and TapHoldHoldModifier(TapHold, "left_alt") != "" and _LAltHoldModKey() != "LAlt" and not LayerEnabled
 *$SC038:: {
 	Result := TapHoldOwnImmediateModifier("left_alt", "SC038",
 		_LAltHoldModKey(), TapHoldDuration(TapHold, "left_alt"))
 	if Result["tap"]
 		TapHoldDispatchTap("left_alt", _LAltBackspaceTap)
 }
-#HotIf
 
 
 
@@ -295,7 +302,7 @@ SC11D & SC038:: {
 ; the conjunct (CapsLock, Space, Escape, Enter, Backspace, Delete, Win) already
 ; do. The tap branch below is safe with no action configured:
 ; _TapHoldInvokeConfiguredAction logs a native pass-through and returns.
-#HotIf TapHoldTapAction(TapHold, "left_alt") != "backspace" and TapHoldHoldModifier(TapHold, "left_alt") != "" and not LayerEnabled
+#HotIf TapHoldTapAction(TapHold, "left_alt") != "backspace" and TapHoldHoldModifier(TapHold, "left_alt") != "" and _LAltHoldModKey() != "LAlt" and not LayerEnabled
 *$SC038:: {
 	Result := TapHoldOwnImmediateModifier("left_alt", "SC038",
 		_LAltHoldModKey(), TapHoldDuration(TapHold, "left_alt"))
@@ -303,6 +310,26 @@ SC11D & SC038:: {
 		_LAltDispatch()
 }
 #HotIf
+
+; Own one Left Alt press held as its native Alt, then dispatch its tap.
+; @param PhysicalModifierPassthrough {Boolean} True: the press reached the
+;        system (~) and is the whole hold, so the owner presses nothing.
+_LAltHandleHold(PhysicalModifierPassthrough) {
+	; The release is passed before any thread runs: a lone Alt would put the
+	; focused window's menu bar in menu mode and the tap would land there. The
+	; mask goes out now, while Alt is still down, as for a lone right Alt.
+	if PhysicalModifierPassthrough && !TextSendMenuMask()
+		try LoggerError("TapHoldDispatch", "Menu mask for a lone left Alt could not be sent; its release may open the window menu.")
+	Result := TapHoldOwnImmediateModifier("left_alt", "SC038",
+		_LAltHoldModKey(), TapHoldDuration(TapHold, "left_alt"),
+		,,,,,, PhysicalModifierPassthrough)
+	if !Result["tap"]
+		return
+	if (TapHoldTapAction(TapHold, "left_alt") == "backspace")
+		TapHoldDispatchTap("left_alt", _LAltBackspaceTap)
+	else
+		_LAltDispatch()
+}
 
 
 
