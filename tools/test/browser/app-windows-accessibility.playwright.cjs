@@ -606,6 +606,9 @@ async function htmlcsSelfCheck(browser) {
 		<p style="margin: 0; width: max-content; background: linear-gradient(90deg, #000, #333); -webkit-background-clip: text; background-clip: text; color: transparent">Dark gradient glyphs</p>
 		<p style="margin: 0; width: max-content; background: linear-gradient(90deg, #888, #ddd); -webkit-background-clip: text; background-clip: text; color: transparent">Pale gradient glyphs</p>
 		<div style="background: #123"><p style="margin: 0; width: max-content; background: linear-gradient(90deg, #fff, #eee); -webkit-background-clip: text; background-clip: text; color: #fff">White over its own clipped gradient</p></div>
+		<div style="background: #123"><p style="margin: 0; width: max-content; background: linear-gradient(90deg, #fff, #eee); -webkit-background-clip: text; background-clip: text; color: transparent">Light outer <span style="background: linear-gradient(90deg, #fff, #ddd); -webkit-background-clip: text; background-clip: text">light inner</span></p></div>
+		<div style="background: linear-gradient(90deg, #123, #134)"><p style="margin: 0; -webkit-text-fill-color: transparent; text-shadow: 0 0 0 #fff, 0 0 12px #39f">Shadow-drawn glyphs</p></div>
+		<div style="position: relative; background: linear-gradient(90deg, #123, #134)"><p style="margin: 0; color: #fff">Partly covered white line</p><div style="position: absolute; left: 60px; top: 0; width: 50px; height: 100%; background: rgba(255, 255, 255, 0.8)"></div></div>
 		<p style="margin: 0; background: linear-gradient(90deg, #fff, #eee)">🌱</p>
 		<div style="background: linear-gradient(90deg, #fff, #eee)"><label>Pick <select style="color: #000; background: transparent"><option>One</option><option>Two</option></select></label></div>
 		<svg role="img" aria-label="Keys" width="320" height="60" style="display: block">
@@ -655,6 +658,18 @@ async function htmlcsSelfCheck(browser) {
 	assert.ok(
 		!washes.some((line) => line.startsWith('«White over its own clipped gradient»')),
 		'White glyphs over a gradient clipped under them are read against what lies behind'
+	);
+	assert.ok(
+		!washes.some((line) => /^«Light (outer|inner)»/.test(line)),
+		'Gradient glyphs inside gradient text are read against what lies behind both'
+	);
+	assert.ok(
+		!washes.some((line) => line.startsWith('«Shadow-drawn glyphs»')),
+		'Glyphs drawn by a sharp white text-shadow over a transparent fill read white, their glow aside'
+	);
+	assert.ok(
+		!washes.some((line) => line.startsWith('«Partly covered white line»')),
+		'Glyphs a box covers are not compared with that box'
 	);
 	const pixels = targetsOf(measured + htmlcs.SVG_PIXELS_SUFFIX);
 	assert.ok(

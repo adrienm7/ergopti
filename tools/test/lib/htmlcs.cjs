@@ -39,8 +39,15 @@
  * rendered text with an image or a gradient behind it) are measured on the
  * pixels instead (measureOnPixels), as the SVG labels below: one below its
  * threshold counts under its G17 or G18 code suffixed with PIXELS_SUFFIX,
- * one the shots cannot read (covered, or painted with a gradient clipped to
- * its glyphs) under UNMEASURED_SUFFIX. A contrast error on SVG text is not
+ * one the shots cannot read (covered, or never shown) under
+ * UNMEASURED_SUFFIX. Glyphs a background-clip: text gradient paints are read
+ * in that gradient's colours; emoji, visually hidden text and the options of
+ * a closed list are not held to a ratio. The measure follows the page as a
+ * reader sees it: it scrolls instantly, waits for the fades a scroll starts,
+ * holds endless animations still, shows a fixed layer by scrolling or by
+ * focus, reads only the parts of a line nothing covers, ignores the pixels a
+ * script changed between two shots, and shoots again when the page moved.
+ * A contrast error on SVG text is not
  * taken from HTML_CodeSniffer at all: its glyphs are painted with their fill over
  * sibling shapes (a heatmap's keys), while HTML_CodeSniffer compares the CSS
  * colour with the parents' backgrounds. Every rendered SVG text is measured
@@ -107,6 +114,14 @@ const INK_PROBE = Object.freeze({
 	attribute: INK_PROBE_ATTRIBUTE,
 	ownerAttribute: INK_OWNER_ATTRIBUTE
 });
+// The width of the strips of a text line tested for what covers them.
+const STRIP_PX = 4;
+// How far a fixed or sticky layer's shadow may reach over text it does not
+// cover: a strip that close to one is left to a later shot.
+const OVERLAY_SHADOW_PX = 8;
+// How long a scroll-triggered reveal may take to start (AOS throttles its
+// scroll handler to 99 ms).
+const REVEAL_DELAY_MS = 150;
 // The longest wait for the animations a scroll starts (a section fading in).
 const SETTLE_TIMEOUT_MS = 3000;
 // Batches shot again because the page moved under the shots, before the
@@ -139,6 +154,8 @@ function htmlcsSource() {
 		colourReader.toString() +
 		', visuallyHidden: ' +
 		visuallyHidden.toString() +
+		', sharpShadow: ' +
+		sharpShadow.toString() +
 		' };'
 	);
 }
@@ -365,7 +382,11 @@ function runHtmlcs({ standard, types, perRow, contrastCode, unmeasured, unrender
  */
 function inkOf(element, toBytes, boldWeight, paint) {
 	const style = getComputedStyle(element);
-	const colour = toBytes(style[paint]);
+	const shadow =
+		paint === 'color' && toBytes(style.webkitTextFillColor).alpha === 0
+			? window.ErgoptiHtmlcs.sharpShadow(style)
+			: null;
+	const colour = toBytes(shadow || style[paint]);
 	let alpha = colour.alpha * (paint === 'fill' ? Number.parseFloat(style.fillOpacity) || 0 : 1);
 	for (let node = element; node && node.nodeType === 1; node = node.parentElement)
 		alpha *= Number.parseFloat(getComputedStyle(node).opacity);
@@ -396,6 +417,22 @@ function visuallyHidden(element) {
 		if (box.width <= 1 && box.height <= 1 && style.overflow === 'hidden') return true;
 	}
 	return false;
+}
+
+/**
+ * The colour of a text-shadow with no offset and no blur, which paints a
+ * copy of the glyphs over themselves; null when there is none. Runs in the
+ * page.
+ * @param {CSSStyleDeclaration} style - The element's computed style.
+ * @returns {?string}
+ */
+function sharpShadow(style) {
+	if (!style.textShadow || style.textShadow === 'none') return null;
+	for (const layer of style.textShadow.split(/,(?![^(]*\))/)) {
+		const match = layer.trim().match(/^(rgba?\([^)]*\)) 0px 0px 0px$/);
+		if (match) return match[1];
+	}
+	return null;
 }
 
 /**
@@ -473,14 +510,14 @@ function collectHtmlText({ paths, boldWeight, attribute, ownerAttribute }) {
 		// A gradient clipped to the glyphs (background-clip: text) paints them,
 		// on the element or on an ancestor whose text it is: its glyphs are
 		// read from a shot with that gradient over its whole box.
-		let owner = null;
+		// Every such gradient around the glyphs: the nearest paints them, the
+		// others are clipped to the same glyphs under them, not behind them.
+		const owners = [];
 		for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
 			const clip = getComputedStyle(node);
-			if (clip.backgroundClip === 'text' || clip.webkitBackgroundClip === 'text') {
-				owner = node;
-				break;
-			}
+			if (clip.backgroundClip === 'text' || clip.webkitBackgroundClip === 'text') owners.push(node);
 		}
+		const owner = owners[0] || null;
 		// A select shows its value, the text of its chosen option.
 		const text = (
 			element.matches('select')
@@ -501,12 +538,16 @@ function collectHtmlText({ paths, boldWeight, attribute, ownerAttribute }) {
 		if (/^[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\s]+$/u.test(text))
 			return { path, text, kind: 'picture' };
 		const sameFill = ['red', 'green', 'blue', 'alpha'].every((key) => fill[key] === colour[key]);
+		// A transparent fill under a sharp text-shadow (no offset, no blur): the
+		// shadow is what paints the glyphs, in its colour; a glow around it is not.
+		const shadow = fill.alpha === 0 ? window.ErgoptiHtmlcs.sharpShadow(style) : null;
 		// « cover »: glyphs in their own colour over a gradient clipped to them,
 		// which lies under them, not behind them: hidden with them.
-		const kind = owner && fill.alpha === 0 ? 'clip' : sameFill ? (owner ? 'cover' : 'color') : null;
+		const own = owner ? 'cover' : 'color';
+		const kind = shadow ? own : owner && fill.alpha === 0 ? 'clip' : sameFill ? own : null;
 		if (!kind) return null;
 		element.setAttribute(attribute, kind);
-		if (owner) owner.setAttribute(ownerAttribute, '');
+		for (const node of owners) node.setAttribute(ownerAttribute, '');
 		return { path, text, kind, ...readInk(element, toBytes, boldWeight, 'color') };
 	});
 }
@@ -516,12 +557,17 @@ function collectHtmlText({ paths, boldWeight, attribute, ownerAttribute }) {
  * that starts to end: a page that reveals its sections on scroll fades them
  * in, and their glyphs must be shot, and their colour read, once shown.
  * Runs in the page.
- * @param {{path: string, timeout: number}} options - The target, and the
- *   longest wait for the animations (an endless one is not waited for but
- *   held at its start).
- * @returns {Promise<void>}
+ * @param {{path: string, timeout: number, revealMs: number}} options - The
+ *   target, the longest wait for the animations (an endless one is not
+ *   waited for but held at its start), and how long a scroll-triggered
+ *   reveal may take to start.
+ * @returns {Promise<boolean>} Whether a control was focused to show the
+ *   target (the page then shows a layer it does not show otherwise).
  */
-async function settleInk({ path, timeout }) {
+async function settleInk({ path, timeout, revealMs }) {
+	// A control focused to show the previous target is let go first.
+	window.ErgoptiHtmlcs.focused?.blur();
+	window.ErgoptiHtmlcs.focused = null;
 	// Instant: a page that scrolls smoothly would still be moving at the shots.
 	document
 		.querySelector(path)
@@ -529,6 +575,44 @@ async function settleInk({ path, timeout }) {
 	const frame = () =>
 		new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 	await frame();
+	// A scroll-triggered reveal (AOS) starts its fade from a throttled handler.
+	await new Promise((resolve) => setTimeout(resolve, revealMs));
+	const target = document.querySelector(path);
+	const shown = () => {
+		let opacity = 1;
+		for (let node = target; node && node.nodeType === 1; node = node.parentElement)
+			opacity *= Number.parseFloat(getComputedStyle(node).opacity);
+		return opacity > 0;
+	};
+	const pinned = () => {
+		for (let node = target; node && node.nodeType === 1; node = node.parentElement)
+			if (getComputedStyle(node).position === 'fixed') return true;
+		return false;
+	};
+	// A fixed layer the page shows only at some scroll (a download bar past the
+	// hero): the page is scrolled until it appears.
+	if (target && pinned() && !shown()) {
+		const room = document.documentElement.scrollHeight - window.innerHeight;
+		for (const share of [0.25, 0.5, 0.75, 0.1, 0.9]) {
+			window.scrollTo({ top: share * room, behavior: 'instant' });
+			await frame();
+			await new Promise((resolve) => setTimeout(resolve, revealMs));
+			await Promise.all(
+				document
+					.getAnimations()
+					.filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+					.map((animation) => animation.finished.catch(() => undefined))
+			);
+			if (shown()) break;
+		}
+		// One that only the keyboard's focus shows (:focus-visible) is focused.
+		const control = shown() ? null : target.closest('a[href], button, [tabindex]');
+		if (control) {
+			control.focus({ focusVisible: true });
+			window.ErgoptiHtmlcs.focused = control;
+			await frame();
+		}
+	}
 	const finite = document
 		.getAnimations()
 		.filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
@@ -547,26 +631,47 @@ async function settleInk({ path, timeout }) {
 			window.ErgoptiHtmlcs.held.push(animation);
 		}
 	await frame();
+	// Whether a control was focused to show the target: then it is read alone,
+	// the layer it shows lying over the rest of the page.
+	return Boolean(window.ErgoptiHtmlcs.focused);
 }
 
 /**
  * Where the targets' glyphs stand now, in the frame's viewport, and the
  * colour they are painted in now. Runs in the page.
- * @param {{paths: string[], boldWeight: number, attribute: string}} options -
- *   The targets still to measure, and the probe attribute that names a clip
- *   target (its glyphs take its gradient: only its opacity is read).
+ * @param {{paths: string[], boldWeight: number, attribute: string, stripPx: number}} options -
+ *   The targets still to measure, the probe attribute that names a clip
+ *   target (its glyphs take its gradient: only its opacity is read), and
+ *   the width of the strips tested for what covers a line of text, and how
+ *   far a fixed or sticky layer's shadow may reach.
  * @returns {Array<{rects: Array<{left: number, top: number, width: number, height: number}>, hit: boolean, ink: object}|null>}
- *   rects: an SVG label's box, or the line boxes of an element's own text
- *   (not its children's, measured on their own); hit: whether the target is
+ *   rects: an SVG label's box, or the parts nothing covers of the line boxes
+ *   of an element's own text (not its children's, measured on their own); hit: whether the target is
  *   the topmost thing at its first box's centre (false when an overflow
  *   clips it or another element, a sticky header, covers it); ink: its
  *   colour and opacity now (inkOf), after a fade the scroll started.
  */
-function locateInk({ paths, boldWeight, attribute }) {
+function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx }) {
 	const { inkOf: readInk, colourReader: reader } = window.ErgoptiHtmlcs;
 	const toBytes = reader();
 	const boxes = (element) => {
 		if (element instanceof SVGElement) return [element.getBoundingClientRect()];
+		// A select draws its value inside its border and padding.
+		if (element.matches('select')) {
+			const box = element.getBoundingClientRect();
+			const style = getComputedStyle(element);
+			const side = (name) => Number.parseFloat(style[name]) || 0;
+			const left = side('borderLeftWidth') + side('paddingLeft');
+			const top = side('borderTopWidth') + side('paddingTop');
+			return [
+				{
+					left: box.left + left,
+					top: box.top + top,
+					width: box.width - left - side('borderRightWidth') - side('paddingRight'),
+					height: box.height - top - side('borderBottomWidth') - side('paddingBottom')
+				}
+			];
+		}
 		const rects = [];
 		for (const node of element.childNodes) {
 			if (node.nodeType !== 3 || !node.nodeValue.trim()) continue;
@@ -577,9 +682,58 @@ function locateInk({ paths, boldWeight, attribute }) {
 		}
 		return rects.length ? rects : [element.getBoundingClientRect()];
 	};
+	// Only the target, its content or its own SVG count: an ancestor on top
+	// means an overflow clips the target there (the page shows through).
+	const owns = (element, x, y) => {
+		const top = document.elementFromPoint(x, y);
+		return (
+			Boolean(top) &&
+			(top === element || element.contains(top) || element.ownerSVGElement?.contains(top) === true)
+		);
+	};
+	// Whether a fixed or sticky layer other than the target's own lies at a
+	// point: its shadow may darken text it does not cover (a banner, a bar).
+	const overlayAt = (element, x, y) => {
+		for (let node = document.elementFromPoint(x, y); node; node = node.parentElement) {
+			const position = getComputedStyle(node).position;
+			if (position === 'fixed' || position === 'sticky') return !node.contains(element);
+		}
+		return false;
+	};
+	// The parts of a line of text nothing covers, in strips STRIP_PX wide: a
+	// fixed banner or bar over part of the line hides those glyphs, which are
+	// not compared with it.
+	const uncovered = (element, rect) => {
+		const strips = [];
+		for (let x = rect.left; x < rect.left + rect.width; x += stripPx) {
+			const width = Math.min(stripPx, rect.left + rect.width - x);
+			// Both edges and the middle, at three heights: a strip half covered is dropped.
+			const shown =
+				[0.25, 0.5, 0.75].every((at) =>
+					[0.5, width / 2, width - 0.5].every((dx) =>
+						owns(element, x + dx, rect.top + rect.height * at)
+					)
+				) &&
+				[
+					[x - shadowPx, rect.top - shadowPx],
+					[x + width + shadowPx, rect.top - shadowPx],
+					[x - shadowPx, rect.top + rect.height + shadowPx],
+					[x + width + shadowPx, rect.top + rect.height + shadowPx]
+				].every(([px, py]) => !overlayAt(element, px, py));
+			const last = strips[strips.length - 1];
+			if (!shown) continue;
+			if (last && Math.abs(last.left + last.width - x) < 0.01) last.width += width;
+			else strips.push({ left: x, top: rect.top, width, height: rect.height });
+		}
+		return strips;
+	};
 	return paths.map((path) => {
 		const element = document.querySelector(path);
 		if (!element) return null;
+		// Hit-testing reads the target even where the page lets the pointer through it.
+		const pointer = element.style.getPropertyValue('pointer-events');
+		const priority = element.style.getPropertyPriority('pointer-events');
+		element.style.setProperty('pointer-events', 'auto', 'important');
 		const rects = boxes(element).map((rect) => ({
 			left: rect.left,
 			top: rect.top,
@@ -587,15 +741,11 @@ function locateInk({ paths, boldWeight, attribute }) {
 			height: rect.height
 		}));
 		const centre = rects[0];
-		const top = document.elementFromPoint(
-			centre.left + centre.width / 2,
-			centre.top + centre.height / 2
-		);
-		// Only the target, its content or its own SVG count: an ancestor on top
-		// means an overflow clips the target there (the page shows through).
-		const hit =
-			Boolean(top) &&
-			(top === element || element.contains(top) || element.ownerSVGElement?.contains(top) === true);
+		const hit = owns(element, centre.left + centre.width / 2, centre.top + centre.height / 2);
+		const shownRects =
+			element instanceof SVGElement ? rects : rects.flatMap((rect) => uncovered(element, rect));
+		if (pointer) element.style.setProperty('pointer-events', pointer, priority);
+		else element.style.removeProperty('pointer-events');
 		const ink = readInk(
 			element,
 			toBytes,
@@ -607,7 +757,22 @@ function locateInk({ paths, boldWeight, attribute }) {
 			for (let node = element; node && node.nodeType === 1; node = node.parentElement)
 				ink.alpha *= Number.parseFloat(getComputedStyle(node).opacity);
 		}
-		return { rects, hit, ink };
+		// A fade or a move still running on it or around it: read once it ends.
+		let moving = false;
+		for (let node = element; node && node.nodeType === 1 && !moving; node = node.parentElement)
+			moving = node
+				.getAnimations()
+				.some(
+					(animation) =>
+						animation.playState === 'running' &&
+						animation.effect?.getComputedTiming().endTime !== Infinity
+				);
+		return {
+			rects: shownRects.length ? shownRects : rects,
+			hit: hit && shownRects.length > 0,
+			ink,
+			moving
+		};
 	});
 }
 
@@ -621,29 +786,48 @@ function locateInk({ paths, boldWeight, attribute }) {
  *   done: the measure is over, the probe attributes are removed too.
  * @returns {Promise<void>}
  */
-function probeInk({ hide, paint, id, attribute, ownerAttribute, done }) {
+function probeInk({ hide, paint, id, attribute, ownerAttribute, done, kinds = {} }) {
 	document.getElementById(id)?.remove();
 	if (done) {
 		for (const name of [attribute, ownerAttribute])
 			for (const element of document.querySelectorAll('[' + name + ']'))
 				element.removeAttribute(name);
 		for (const animation of window.ErgoptiHtmlcs.held || []) animation.play();
+		window.ErgoptiHtmlcs.focused?.blur();
+		window.ErgoptiHtmlcs.focused = null;
 		window.ErgoptiHtmlcs.held = [];
 	}
 	if (hide || paint) {
 		const style = document.createElement('style');
 		style.id = id;
+		// Each kind's targets, by the probe attribute and by their path: a script
+		// that rewrites a target's text (a typing demo) drops the attribute, not
+		// the place.
+		const of = (kind) => ['[' + attribute + '="' + kind + '"]', ...(kinds[kind] || [])].join(', ');
+		// The other glyphs go in both shots: only the target's own glyphs, or its
+		// gradient, may differ from what lies behind it.
+		// The glyphs go by their fill, not their colour: a border or a shadow in
+		// currentColor stays, or it would read as ink beside them.
+		const others =
+			'svg text, svg tspan { fill-opacity: 0 !important; stroke: none !important; transition: none !important; }' +
+			'\n' +
+			of('color') +
+			' { -webkit-text-fill-color: transparent !important; text-shadow: none !important; transition: none !important; }' +
+			'\n' +
+			of('cover') +
+			' { visibility: hidden !important; transition: none !important; }' +
+			'\n';
 		style.textContent = hide
-			? 'svg text, svg tspan { fill-opacity: 0 !important; stroke: none !important; transition: none !important; }\n' +
+			? others +
+				of('clip') +
+				' { visibility: hidden !important; transition: none !important; }' +
+				'\n' +
+				// A gradient clipped to text lies under the glyphs it is clipped to.
 				'[' +
-				attribute +
-				'="color"] { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; transition: none !important; }\n' +
+				ownerAttribute +
+				'] { background-image: none !important; }'
+			: others +
 				'[' +
-				attribute +
-				'="clip"], [' +
-				attribute +
-				'="cover"] { visibility: hidden !important; transition: none !important; }'
-			: '[' +
 				ownerAttribute +
 				'] { -webkit-background-clip: border-box !important; background-clip: border-box !important; transition: none !important; }';
 		document.head.appendChild(style);
@@ -660,14 +844,22 @@ function probeInk({ hide, paint, id, attribute, ownerAttribute, done }) {
  * A target with no ink is read against every pixel of its boxes when it is
  * the topmost thing at its centre (a colour too close to its backdrop to
  * show), and skipped when something clips or covers it.
- * @param {{with: string, without: string, paint: string|null, scale: number, targets: object[], threshold: number}} options -
- *   Base64 PNGs (paint: the shot of the clip gradients, when a target is
- *   one), the device pixels per CSS pixel, the targets with their boxes in
+ * @param {{with: string, again: string, without: string, paint: string|null, scale: number, targets: object[], threshold: number}} options -
+ *   Base64 PNGs (again: a second shot with the glyphs, after the others;
+ *   paint: the shot of the clip gradients, when a target is one), the device pixels per CSS pixel, the targets with their boxes in
  *   the shot, and the channel difference that marks ink.
  * @returns {Promise<Array<{ratio: number, behind: number[]|null}|null>>} behind: the
  *   backdrop pixel of the lowest ratio; null: skipped.
  */
-async function compareInkShots({ with: withInk, without, paint, scale, targets, threshold }) {
+async function compareInkShots({
+	with: withInk,
+	again,
+	without,
+	paint,
+	scale,
+	targets,
+	threshold
+}) {
 	const decode = async (base64) => {
 		const image = new Image();
 		image.src = 'data:image/png;base64,' + base64;
@@ -681,6 +873,7 @@ async function compareInkShots({ with: withInk, without, paint, scale, targets, 
 	};
 	const [shown, hidden] = [await decode(withInk), await decode(without)];
 	const painted = paint ? await decode(paint) : null;
+	const repeated = await decode(again);
 	const luminance = (red, green, blue) => {
 		const channel = (value) => {
 			const unit = value / 255;
@@ -702,9 +895,31 @@ async function compareInkShots({ with: withInk, without, paint, scale, targets, 
 			if (width <= 0 || height <= 0) continue;
 			const a = shown.getImageData(left, top, width, height).data;
 			const b = hidden.getImageData(left, top, width, height).data;
+			const c = repeated.getImageData(left, top, width, height).data;
 			// A clip target's glyph colour at each pixel: its gradient, painted alone.
 			const g = target.kind === 'clip' ? painted.getImageData(left, top, width, height).data : null;
 			for (let at = 0; at < a.length; at += 4) {
+				// A pixel that changed between the two shots with the glyphs moves
+				// on its own (a script typing, a caret): it is not read.
+				if (
+					Math.max(
+						Math.abs(a[at] - c[at]),
+						Math.abs(a[at + 1] - c[at + 1]),
+						Math.abs(a[at + 2] - c[at + 2])
+					) >= threshold
+				)
+					continue;
+				// A clip target's glyphs are its gradient: a pixel its painted box
+				// does not cover is an antialiased edge spilling past the box.
+				if (
+					g &&
+					Math.max(
+						Math.abs(g[at] - b[at]),
+						Math.abs(g[at + 1] - b[at + 1]),
+						Math.abs(g[at + 2] - b[at + 2])
+					) < threshold
+				)
+					continue;
 				const ink = Math.max(
 					Math.abs(a[at] - b[at]),
 					Math.abs(a[at + 1] - b[at + 1]),
@@ -785,17 +1000,27 @@ async function measureInk(frame, targets) {
 		height: document.documentElement.clientHeight
 	}));
 	const frameElement = (await frameBox(frame)) ? await frame.frameElement() : null;
+	// Every HTML target's path, by kind, for the probe style.
+	const kinds = {};
+	for (const target of targets)
+		if (target.kind) (kinds[target.kind] = kinds[target.kind] || []).push(target.path);
 	const decoding = await page.context().browser().newContext();
 	const decoder = await decoding.newPage();
 	try {
 		let pending = targets;
 		let moves = 0;
 		while (pending.length) {
-			await frame.evaluate(settleInk, { path: pending[0].path, timeout: SETTLE_TIMEOUT_MS });
+			const alone = await frame.evaluate(settleInk, {
+				path: pending[0].path,
+				timeout: SETTLE_TIMEOUT_MS,
+				revealMs: REVEAL_DELAY_MS
+			});
 			const located = await frame.evaluate(locateInk, {
 				paths: pending.map((target) => target.path),
 				boldWeight: BOLD_WEIGHT,
-				attribute: INK_PROBE_ATTRIBUTE
+				attribute: INK_PROBE_ATTRIBUTE,
+				stripPx: STRIP_PX,
+				shadowPx: OVERLAY_SHADOW_PX
 			});
 			await page
 				.mainFrame()
@@ -846,10 +1071,15 @@ async function measureInk(frame, targets) {
 							room.y + rect.top + rect.height <= viewport.height
 					);
 				if (box) box.hit = box.hit && shown[index];
-				if (fits && box.ink.alpha <= 0 && box.hit)
-					// Shown with no opacity at all: nothing is painted to read.
-					results.set(target.path, null);
-				else if (fits && (box.hit || index === 0))
+				// No opacity at all: a target the scroll settled for is not shown, one
+				// still waiting for its own scroll may fade in then.
+				if (box && box.ink.alpha <= 0) {
+					if (index === 0) results.set(target.path, null);
+				} else if (box && box.moving && index !== 0) {
+					// Left for its own turn, when the scroll settles for it.
+				} else if (alone && index !== 0) {
+					// Left for a shot without the layer the focus showed.
+				} else if (fits && (box.hit || index === 0))
 					batch.push({
 						...target,
 						red: box.ink.red,
@@ -883,15 +1113,18 @@ async function measureInk(frame, targets) {
 			const anchor = batch[0].path;
 			const before = await inkAnchor(frame, anchor);
 			const withInk = (await page.screenshot({ type: 'png' })).toString('base64');
-			await frame.evaluate(probeInk, { ...INK_PROBE, hide: true });
+			await frame.evaluate(probeInk, { ...INK_PROBE, kinds, hide: true });
 			const without = (await page.screenshot({ type: 'png' })).toString('base64');
 			await frame.evaluate(probeInk, INK_PROBE);
 			let paint = null;
 			if (batch.some((target) => target.kind === 'clip')) {
-				await frame.evaluate(probeInk, { ...INK_PROBE, paint: true });
+				await frame.evaluate(probeInk, { ...INK_PROBE, kinds, paint: true });
 				paint = (await page.screenshot({ type: 'png' })).toString('base64');
 				await frame.evaluate(probeInk, INK_PROBE);
 			}
+			// Shot again with the glyphs: a pixel a script changed meanwhile (a
+			// typing demo) is not read.
+			const again = (await page.screenshot({ type: 'png' })).toString('base64');
 			if (before !== (await inkAnchor(frame, anchor))) {
 				moves += 1;
 				assert.ok(
@@ -903,6 +1136,7 @@ async function measureInk(frame, targets) {
 			const scale = await page.mainFrame().evaluate(() => window.devicePixelRatio);
 			const measured = await decoder.evaluate(compareInkShots, {
 				with: withInk,
+				again,
 				without,
 				paint,
 				scale,
