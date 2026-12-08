@@ -206,6 +206,31 @@ function checkProgressFailureAndRetry() {
 		'the host phase must be shown'
 	);
 	expect(!page.shown('btn-install-retry'), 'no Retry while the install runs');
+	expect(page.el('install-bar').hidden === true, 'no bar before the host counts a byte');
+
+	// The host's download port counts the bytes it received: the page shows
+	// the size and the bar, not only « Downloading » for the whole transfer.
+	page.sandbox.setInstallProgress({
+		tag: 'v1.4.1-dev.139',
+		phase: 'downloading',
+		bytes_done: 12500000,
+		bytes_total: 50000000
+	});
+	const counted = page.el('install-text').textContent;
+	expect(
+		counted.startsWith(fill('changelog_window.install_downloading', { tag: 'v1.4.1-dev.139' })) &&
+			counted.includes('13 MB / 50 MB'),
+		`a counted download must show its size (got ${counted})`
+	);
+	expect(
+		page.el('install-bar').hidden === false && page.el('install-bar').value === 25,
+		`the install bar must follow the bytes (got ${page.el('install-bar').value})`
+	);
+	page.sandbox.setInstallProgress({ tag: 'v1.4.1-dev.139', phase: 'downloading', bytes_done: 1 });
+	expect(
+		page.el('install-text').textContent.includes('13 MB / 50 MB'),
+		'a late frame must not take back the bytes shown'
+	);
 
 	page.sandbox.setInstallProgress({
 		tag: 'v1.4.1-dev.139',

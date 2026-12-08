@@ -22,6 +22,9 @@ let globalDoneSucceeded = null;
 // already implements resolve_gated (models_manager_mlx_download.lua), but no
 // JS trigger ever posted "resolve", so that flow was permanently unreachable.
 let globalErrorKind = null;
+// The meter of the transfer on screen (transfer_progress.js); a new operation
+// or a retry starts a fresh one so its speed never averages over the last.
+let transferMeter = null;
 
 function _t(key) {
 	return (window._i18n_strings && window._i18n_strings[key]) || null;
@@ -62,7 +65,9 @@ const KIND_TITLE_KEYS = {
 	ollama_install: 'download_window.kind_ollama_install',
 	mlx_model: 'download_window.kind_mlx_model',
 	ollama_model: 'download_window.kind_ollama_model',
-	app_update: 'download_window.kind_app_update'
+	app_update: 'download_window.kind_app_update',
+	karabiner_install: 'download_window.kind_karabiner_install',
+	python_install: 'download_window.kind_python_install'
 };
 
 const KIND_MODES = {
@@ -70,14 +75,16 @@ const KIND_MODES = {
 	ollama_install: 'bootstrap',
 	mlx_model: 'download',
 	ollama_model: 'download',
-	app_update: 'download'
+	app_update: 'download',
+	karabiner_install: 'bootstrap',
+	python_install: 'bootstrap'
 };
 
 /**
  * Switches the body class set so the right "kind" accent and "mode" layout
  * are applied. Called by the Lua side at show() time and again whenever the
  * caller re-issues show() with a different kind.
- * @param {string} kind - One of mlx_install, ollama_install, mlx_model, ollama_model, app_update.
+ * @param {string} kind - A key of KIND_MODES.
  * @param {string|null} title - Override for the H2 title (null = use default for kind).
  * @param {string|null} subtitle - Override for the subtitle line (bootstrap mode only).
  * @param {number} [session] - Positive safe integer identifying the host operation.
@@ -90,6 +97,7 @@ function setKind(kind, title, subtitle, session) {
 	if (window.clearNetworkFailure) window.clearNetworkFailure();
 	globalDoneState = false;
 	globalDoneSucceeded = null;
+	transferMeter = null;
 	bridgeSession = session;
 	const mode = KIND_MODES[kind];
 	// Clear previous kind/mode classes before applying the fresh ones
@@ -101,6 +109,8 @@ function setKind(kind, title, subtitle, session) {
 		'kind-mlx_model',
 		'kind-ollama_model',
 		'kind-app_update',
+		'kind-karabiner_install',
+		'kind-python_install',
 		'is-error'
 	);
 	document.body.classList.add('mode-' + mode, 'kind-' + kind);
@@ -211,6 +221,7 @@ function resetUI() {
 	globalDoneState = false;
 	globalDoneSucceeded = null;
 	globalErrorKind = null;
+	transferMeter = null;
 
 	const barFill = document.getElementById('bar-fill');
 	barFill.value = 0;
@@ -314,6 +325,41 @@ function update(percentage, downloadedSize, speed, eta, fileCount) {
 	} else {
 		etaContainer.style.display = 'none';
 	}
+}
+
+/**
+ * Shows a transfer from its raw counts: every host sends the bytes it
+ * received and the page words them (transfer_progress.js), so a download looks
+ * the same on the three systems. A download kind fills the size, speed and
+ * time-left lines; an install kind fills its bar and its detail line.
+ * @param {number} done - Bytes received so far.
+ * @param {?number} total - Bytes expected, or null when the source gave none.
+ * @param {?number} [filesDone] - Files finished, for a multi-file download.
+ * @param {?number} [filesTotal] - Files expected.
+ */
+function updateTransfer(done, total, filesDone, filesTotal) {
+	if (globalDoneState) return;
+	if (!transferMeter) transferMeter = TransferProgress.create();
+	const frame = transferMeter.sample(done, total);
+	const files =
+		Number.isSafeInteger(filesDone) && Number.isSafeInteger(filesTotal) && filesTotal > 0
+			? Math.min(filesDone, filesTotal) + '/' + filesTotal
+			: null;
+	let percent = frame.percent;
+	if (percent === null && files !== null) percent = Math.floor((filesDone * 100) / filesTotal);
+	if (document.body.classList.contains('mode-bootstrap')) {
+		setProgress(percent);
+		const parts = [];
+		const sizeLabel = label('download_window.size_label');
+		if (sizeLabel && frame.size) parts.push(sizeLabel + frame.size);
+		const speedLabel = frame.speed ? label('download_window.speed_label') : null;
+		if (speedLabel) parts.push(speedLabel + frame.speed);
+		const etaLabel = frame.eta ? label('download_window.eta_label') : null;
+		if (etaLabel) parts.push(etaLabel + ' ' + frame.eta);
+		setDetail(parts.join(' — '));
+		return;
+	}
+	update(percent === null ? 0 : percent, frame.size, frame.speed, frame.eta, files);
 }
 
 /**

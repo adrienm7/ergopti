@@ -1509,6 +1509,8 @@
 	"download_window.kind_ollama_install": "⚙️ Instalação do motor IA (Ollama)",
 	"download_window.kind_ollama_model": "📥 Download do modelo Ollama",
 	"download_window.kind_app_update": "📥 Transferência da atualização do ErgoptiPlus",
+	"download_window.kind_karabiner_install": "📥 Transferência do Karabiner-Elements",
+	"download_window.kind_python_install": "📥 Transferência do Python do Ergopti",
 	"download_window.preparing": "Preparando…",
 	"download_window.size_label": "📦 Tamanho: ",
 	"download_window.speed_label": "⚡ Velocidade: ",

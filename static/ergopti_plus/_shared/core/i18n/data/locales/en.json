@@ -1504,6 +1504,8 @@
 	"download_window.kind_ollama_install": "⚙️ AI engine installation (Ollama)",
 	"download_window.kind_ollama_model": "📥 Ollama model download",
 	"download_window.kind_app_update": "📥 ErgoptiPlus update download",
+	"download_window.kind_karabiner_install": "📥 Karabiner-Elements download",
+	"download_window.kind_python_install": "📥 Ergopti’s Python download",
 	"download_window.preparing": "Preparing…",
 	"download_window.size_label": "📦 Size: ",
 	"download_window.speed_label": "⚡ Speed: ",

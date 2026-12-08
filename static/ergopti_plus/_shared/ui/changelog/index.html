@@ -23,6 +23,7 @@
 		<script src="../_generated/update_channel_registry.js"></script>
 		<script src="../update_channels.js"></script>
 		<script src="../version_order.js"></script>
+		<script src="../transfer_progress.js"></script>
 	</head>
 	<body>
 		<h1 class="theme-sr-only" id="changelog-title" data-i18n="changelog_window.window_title"></h1>
@@ -56,6 +57,13 @@
 			<p id="install-note" style="display: none"></p>
 			<section id="install-panel" style="display: none">
 				<p id="install-text" aria-live="polite"></p>
+				<progress
+					id="install-bar"
+					max="100"
+					value="0"
+					aria-labelledby="install-text"
+					hidden
+				></progress>
 				<button id="btn-install-retry" type="button"></button>
 				<button id="btn-install-restart" type="button" style="display: none"></button>
 				<p id="install-failure-actions" style="display: none"></p>

@@ -829,6 +829,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-cognitive-checks.cjs"],
 			"repro": "npm run test:cognitive-checks"
+		},
+		{
+			"id": "transfer-progress",
+			"ordinal": 767,
+			"name": "the shared transfer meter words raw byte counts as size, speed and time left in the page language, never goes back, and fills the download window's download and install kinds",
+			"cmd": "node",
+			"args": ["tools/test/test-transfer-progress.cjs"],
+			"repro": "npm run test:transfer-progress"
 		}
 	]
 }

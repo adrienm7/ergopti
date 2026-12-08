@@ -137,8 +137,10 @@ var _installedVersion = _hostString(window.__installed_version);
 // system package), or '' when it can.
 var _installBlockedKey = _hostKey(window.__install_blocked_key, INSTALL_BLOCKED_KEY);
 // The install the page asked for or the host reports:
-// { tag, channel, phase, reasonKey, backupPath }, or null.
+// { tag, channel, phase, reasonKey, backupPath, transfer }, or null.
 var _install = null;
+// The meter of the install download on screen ({ tag, meter }), or null.
+var _installMeter = null;
 // The pre-install backup the host can restore ({ id, createdAt, tag }), or null.
 var _restorable = _hostBackup(window.__restorable_backup);
 // An installed release the host holds for its restart, seeded before the page runs.
@@ -1108,8 +1110,12 @@ function _installStatusText() {
 		return _fillInstall('changelog_window.install_handed_off', tag, path);
 	if (_install.phase === 'requested' || _install.phase === 'backing_up')
 		return _fillInstall('changelog_window.install_backing_up', tag, path);
-	if (_install.phase === 'downloading')
-		return _fillInstall('changelog_window.install_downloading', tag, path);
+	if (_install.phase === 'downloading') {
+		var downloading = _fillInstall('changelog_window.install_downloading', tag, path);
+		var transfer = _install.transfer;
+		if (!transfer) return downloading;
+		return [downloading, transfer.size, transfer.speed].filter(Boolean).join(' — ');
+	}
 	if (_install.phase === 'installing')
 		return _fillInstall('changelog_window.install_installing', tag, path);
 	if (_install.phase === 'restarting')
@@ -1165,6 +1171,12 @@ function _renderInstallControls() {
 	if (panel) panel.style.display = _install ? 'flex' : 'none';
 	if (panel) panel.className = _install && _install.phase === 'failed' ? 'failed' : '';
 	if (text) text.textContent = _install ? _installStatusText() : '';
+	var bar = document.getElementById('install-bar');
+	if (bar) {
+		var percent = _install && _install.transfer ? _install.transfer.percent : null;
+		bar.hidden = !(_install && _install.phase === 'downloading' && percent !== null);
+		bar.value = percent === null ? 0 : Math.min(percent, 99);
+	}
 	if (retryButton) {
 		retryButton.textContent = _t('changelog_window.retry') || '';
 		retryButton.style.display =
@@ -1278,6 +1290,7 @@ function setInstallProgress(message) {
 	if (!message || typeof message !== 'object') return;
 	var tag = _hostString(message.tag);
 	if (!tag || !INSTALL_PHASES[message.phase]) return;
+	var transfer = _installTransfer(tag, message);
 	_install = {
 		tag: tag,
 		channel: _install && _install.tag === tag ? _install.channel : _currentChannel,
@@ -1296,9 +1309,34 @@ function setInstallProgress(message) {
 				: 0,
 		managedFailure:
 			message.phase === 'failed' && (message.managed_failure === true || !!message.failure_report),
-		failureReport: message.phase === 'failed' ? _installFailureReport(message) : null
+		failureReport: message.phase === 'failed' ? _installFailureReport(message) : null,
+		transfer: transfer
 	};
 	_renderInstallControls();
+}
+
+/**
+ * Measures the download of an install from the raw byte counts its host sends
+ * with the downloading phase ({ bytes_done, bytes_total? }), through the
+ * shared transfer meter, so the Versions window shows the same size, speed and
+ * percentage as the download window on every system.
+ * @param {string} tag - Release being installed.
+ * @param {Object} message - Host phase message.
+ * @return {?Object} The transfer frame, or null outside a measured download.
+ */
+function _installTransfer(tag, message) {
+	var done = message.bytes_done;
+	if (message.phase !== 'downloading' || typeof done !== 'number' || !isFinite(done) || done < 0) {
+		if (message.phase !== 'downloading') _installMeter = null;
+		return _install && _install.tag === tag && message.phase === 'downloading'
+			? _install.transfer || null
+			: null;
+	}
+	if (!_installMeter || _installMeter.tag !== tag) {
+		_installMeter = { tag: tag, meter: TransferProgress.create() };
+	}
+	var total = typeof message.bytes_total === 'number' ? message.bytes_total : null;
+	return _installMeter.meter.sample(done, total);
 }
 
 /** Accepts only the translated public report, never native failure metadata. */

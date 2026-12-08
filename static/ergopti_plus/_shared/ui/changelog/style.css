@@ -355,6 +355,16 @@ body {
 	white-space: pre-line;
 }
 
+/* The install download's bar takes its own line under the status text. */
+#install-bar {
+	flex-basis: 100%;
+	height: 6px;
+}
+
+#install-bar[hidden] {
+	display: none;
+}
+
 #install-failure-actions button,
 #btn-install-retry,
 #btn-install-restart,

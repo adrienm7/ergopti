@@ -1509,6 +1509,8 @@
 	"download_window.kind_ollama_install": "⚙️ Installation av AI-motor (Ollama)",
 	"download_window.kind_ollama_model": "📥 Hämtning av Ollama-modell",
 	"download_window.kind_app_update": "📥 Nedladdning av ErgoptiPlus-uppdatering",
+	"download_window.kind_karabiner_install": "📥 Hämtar Karabiner-Elements",
+	"download_window.kind_python_install": "📥 Hämtar Ergoptis Python",
 	"download_window.preparing": "Förbereder…",
 	"download_window.size_label": "📦 Storlek: ",
 	"download_window.speed_label": "⚡ Hastighet: ",

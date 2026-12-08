@@ -1509,6 +1509,8 @@
 	"download_window.kind_ollama_install": "⚙️ تثبيت محرك الذكاء الاصطناعي (Ollama)",
 	"download_window.kind_ollama_model": "📥 تنزيل نموذج Ollama",
 	"download_window.kind_app_update": "📥 تنزيل تحديث ErgoptiPlus",
+	"download_window.kind_karabiner_install": "📥 تنزيل Karabiner-Elements",
+	"download_window.kind_python_install": "📥 تنزيل Python الخاص بـ Ergopti",
 	"download_window.preparing": "جارٍ التحضير…",
 	"download_window.size_label": "📦 الحجم: ",
 	"download_window.speed_label": "⚡ السرعة: ",

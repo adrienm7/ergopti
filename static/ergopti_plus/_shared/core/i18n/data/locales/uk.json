@@ -1509,6 +1509,8 @@
 	"download_window.kind_ollama_install": "⚙️ Встановлення двигуна ШІ (Ollama)",
 	"download_window.kind_ollama_model": "📥 Завантаження моделі Ollama",
 	"download_window.kind_app_update": "📥 Завантаження оновлення ErgoptiPlus",
+	"download_window.kind_karabiner_install": "📥 Завантаження Karabiner-Elements",
+	"download_window.kind_python_install": "📥 Завантаження Python для Ergopti",
 	"download_window.preparing": "Підготовка…",
 	"download_window.size_label": "📦 Розмір: ",
 	"download_window.speed_label": "⚡ Швидкість: ",
