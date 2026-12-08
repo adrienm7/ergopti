@@ -95,10 +95,13 @@ final class UpdatePromptAccessibilityTests: XCTestCase {
 
 	/// Sends one Tab (or Shift+Tab) to the panel's first responder, as the
 	/// window server delivers a key press, and returns the new first responder.
+	/// Shift is the one modifier charactersIgnoringModifiers keeps, so a real
+	/// Shift+Tab carries the backtab character there too, and AppKit reads it.
 	private func tab(_ panel: NSPanel, backward: Bool = false) throws -> NSResponder? {
+		let typed = backward ? "\u{19}" : "\t"
 		let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero,
 			modifierFlags: backward ? [.shift] : [], timestamp: 0, windowNumber: panel.windowNumber,
-			context: nil, characters: backward ? "\u{19}" : "\t", charactersIgnoringModifiers: "\t",
+			context: nil, characters: typed, charactersIgnoringModifiers: typed,
 			isARepeat: false, keyCode: Self.tabKeyCode))
 		panel.sendEvent(event)
 		return panel.firstResponder
