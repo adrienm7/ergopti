@@ -364,14 +364,29 @@ function measureReading(options) {
 					? [first.element, second.element]
 					: [second.element, first.element];
 			const top = depth(upper);
-			if (top === -1) return false;
-			const bottom = depth(lower) === -1 ? stack.length : depth(lower);
-			for (const node of stack.slice(top, bottom)) {
-				if (node.contains(lower) || !opaque(node)) continue;
-				const overlay = overlayOf(node);
-				if (overlay && !overlay.contains(lower)) return true;
+			if (top !== -1) {
+				const bottom = depth(lower) === -1 ? stack.length : depth(lower);
+				for (const node of stack.slice(top, bottom)) {
+					if (node.contains(lower) || !opaque(node)) continue;
+					const overlay = overlayOf(node);
+					if (overlay && !overlay.contains(lower)) return true;
+				}
 			}
-			return false;
+			// A line's glyphs can pass its own element's box (a colour emoji
+			// drawn taller than its line), so the point where two lines meet
+			// can miss the element on top. The lower line is still hidden when
+			// an opaque overlay holding the other line, and not this one, is
+			// stacked above it there.
+			const coveredBy = (above, below) => {
+				const bottom = depth(below);
+				if (bottom === -1) return false;
+				return stack.slice(0, bottom).some((node) => {
+					if (node.contains(below) || !opaque(node)) return false;
+					const overlay = overlayOf(node);
+					return Boolean(overlay) && overlay.contains(above) && !overlay.contains(below);
+				});
+			};
+			return coveredBy(first.element, second.element) || coveredBy(second.element, first.element);
 		};
 		lines.sort((a, b) => a.rect.top - b.rect.top);
 		// One entry per pair of elements, so a report names both sides.
