@@ -186,14 +186,95 @@ function declaredMacTopLevelPublication(builderSource) {
 	);
 }
 
+// The tray builder's renderer custody: the shared FacadeCapture module captures
+// the imported facade and its four functions at load, and the guard delegates to
+// its captured `current`. Declaration order is the load order these reads need.
 const DECLARED_NATIVE_FACADE_LOCALS = {
-	separator_modules: 'package.loaded',
-	separator_factory:
-		'type(ManifestMenu) == "table" and rawget(ManifestMenu, "top_level_separator_receiver")',
-	separator_render: 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")',
-	separator_array: 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_array")',
-	separator_root: 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_root")'
+	FacadeCapture: 'require("core.lifecycle.engine.facade_capture")',
+	facade_current: 'FacadeCapture.current',
+	SEPARATOR_FACADE:
+		'FacadeCapture.capture("menu.engine.manifest_menu", ManifestMenu, { "top_level_separator_receiver", "render_rows", "get_array", "get_root" })',
+	separator_factory: 'SEPARATOR_FACADE.fns.top_level_separator_receiver',
+	separator_render: 'SEPARATOR_FACADE.fns.render_rows',
+	separator_array: 'SEPARATOR_FACADE.fns.get_array',
+	separator_root: 'SEPARATOR_FACADE.fns.get_root'
 };
+const DECLARED_NATIVE_FACADE_GUARD =
+	'local function separator_facade_current()\n\treturn facade_current(SEPARATOR_FACADE)\nend';
+// The checks the builders once spelled inline now live in the shared module; the
+// proof pins them there so a weakened capture or check is still refused.
+const FACADE_CAPTURE_CAPTURE_BODY = `
+	local captured = { modules = package.loaded, module_name = module_name, module = module, fields = fields, fns = {} }
+	for _, field in ipairs(fields) do
+		captured.fns[field] = type(module) == "table" and rawget(module, field)
+	end
+	return captured`;
+const FACADE_CAPTURE_CURRENT_BODY = `
+	local module = captured.module
+	if not (type(module) == "table" and getmetatable(module) == nil
+		and rawget(package, "loaded") == captured.modules
+		and rawget(captured.modules, captured.module_name) == module) then return false end
+	for _, field in ipairs(captured.fields) do
+		local fn = captured.fns[field]
+		if type(fn) ~= "function" or rawget(module, field) ~= fn then return false end
+	end
+	return true`;
+const FACADE_CAPTURE_PATH = require('node:path').join(
+	__dirname,
+	'../../static/ergopti_plus/_shared/core/lifecycle/engine/facade_capture.lua'
+);
+
+/** The shared FacadeCapture module still performs every raw custody check, unshadowed. */
+function facadeCaptureModuleSound(moduleSource) {
+	const { lex, positions, rootPositions, body } = luaPublicationParser();
+	const unit = lex(moduleSource);
+	if (!unit) return false;
+	// Only `local M = {}` may bind a name the checks read; no builtin is shadowed.
+	for (const name of ['package', 'rawget', 'getmetatable', 'type', 'ipairs', '_ENV', 'M']) {
+		const allowed = name === 'M' ? 1 : 0;
+		if (
+			positions(unit, 'local ' + name).length !== allowed ||
+			positions(unit, name + ' =').length !== allowed
+		)
+			return false;
+	}
+	for (const [signature, expected] of [
+		['function M.capture(module_name, module, fields)', FACADE_CAPTURE_CAPTURE_BODY],
+		['function M.current(captured)', FACADE_CAPTURE_CURRENT_BODY]
+	]) {
+		const actual = body(unit, signature),
+			pinned = lex(expected);
+		if (
+			!actual ||
+			!pinned ||
+			!isDeepStrictEqual(
+				actual.tokens.map((t) => [t.kind, t.value]),
+				pinned.tokens.map((t) => [t.kind, t.value])
+			)
+		)
+			return false;
+	}
+	// The module table is exported whole and never rebinds either entry point.
+	return (
+		rootPositions(unit, 'local M = {}').length === 1 &&
+		rootPositions(unit, 'return M').length === 1 &&
+		unit.tokens.at(-1)?.value === 'M' &&
+		positions(unit, 'M.capture =').length === 0 &&
+		positions(unit, 'M.current =').length === 0 &&
+		positions(unit, 'M[').length === 0 &&
+		positions(unit, 'setmetatable').length === 0 &&
+		positions(unit, 'rawset').length === 0
+	);
+}
+
+let facadeCaptureVerdict;
+/** Reads and judges the actual shared FacadeCapture module once per process. */
+function facadeCaptureModuleCurrent() {
+	facadeCaptureVerdict ??= facadeCaptureModuleSound(
+		require('node:fs').readFileSync(FACADE_CAPTURE_PATH, 'utf8')
+	);
+	return facadeCaptureVerdict;
+}
 
 const LINUX_HEADER_VERSION_SOURCE =
 	'local function _version_text(version)\n\tlocal v = tostring(version)\n\tif v:match("^%d") then return "v" .. v end\n\treturn v\nend';
@@ -264,44 +345,61 @@ function declaredLinuxHeaderOwner(unit) {
 	return true;
 }
 
-/** The actual imported raw facade and its named functions retain custody of root projection. */
+/** The actual imported raw facade and its named functions retain custody of root projection.
+ * Each capture is declared once, in load order, and never reassigned; the capture
+ * record and its module are read nowhere but in those declarations and the guard,
+ * so no field of the record can be rewritten; the guard delegates to the module's
+ * captured `current`, whose raw checks facadeCaptureModuleSound pins.
+ */
 function declaredFacadeOwner(builder, parser) {
 	const { lex, positions, rootPositions, body } = parser;
-	for (const [name, expression] of [
-		['separator_modules', 'package.loaded'],
-		[
-			'separator_factory',
-			'type(ManifestMenu) == "table" and rawget(ManifestMenu, "top_level_separator_receiver")'
-		],
-		['separator_render', 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")'],
-		['separator_array', 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_array")'],
-		['separator_root', 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_root")']
-	])
-		if (
-			rootPositions(builder, 'local ' + name + ' = ' + expression).length !== 1 ||
-			positions(builder, name + ' =').length !== 1
-		)
+	if (!builder || !facadeCaptureModuleCurrent()) return false;
+	const fragments = [
+		...Object.entries(DECLARED_NATIVE_FACADE_LOCALS).map(
+			([name, value]) => 'local ' + name + ' = ' + value
+		),
+		DECLARED_NATIVE_FACADE_GUARD
+	];
+	const custody = new Set(['FacadeCapture', 'facade_current', 'SEPARATOR_FACADE']);
+	const allowed = new Set();
+	let previous = -1;
+	for (const fragment of fragments) {
+		const found = rootPositions(builder, fragment);
+		if (found.length !== 1 || positions(builder, fragment).length !== 1 || found[0] <= previous)
 			return false;
-	const actual = body(builder, 'local function separator_facade_current()');
-	const expected = lex(`
-		return type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil
-			and rawget(package, "loaded") == separator_modules
-			and rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu
-			and type(separator_factory) == "function" and rawget(ManifestMenu, "top_level_separator_receiver") == separator_factory
-			and type(separator_render) == "function" and rawget(ManifestMenu, "render_rows") == separator_render
-			and type(separator_array) == "function" and rawget(ManifestMenu, "get_array") == separator_array
-			and type(separator_root) == "function" and rawget(ManifestMenu, "get_root") == separator_root
-	`);
-	return (
+		previous = found[0];
+		const wanted = scriptTokens(fragment, '.lua');
+		for (let offset = 0; offset < wanted.length; offset++)
+			if (wanted[offset].kind === 'identifier' && custody.has(wanted[offset].value))
+				allowed.add(found[0] + offset);
+	}
+	for (const name of Object.keys(DECLARED_NATIVE_FACADE_LOCALS))
+		if (positions(builder, name + ' =').length !== 1) return false;
+	const actual = body(builder, 'local function separator_facade_current()'),
+		expected = body(lex(DECLARED_NATIVE_FACADE_GUARD), 'local function separator_facade_current()');
+	return !!(
 		actual &&
 		expected &&
-		rootPositions(builder, 'local function separator_facade_current()').length === 1 &&
 		positions(builder, 'separator_facade_current =').length === 0 &&
 		isDeepStrictEqual(
 			actual.tokens.map((t) => [t.kind, t.value]),
 			expected.tokens.map((t) => [t.kind, t.value])
+		) &&
+		builder.tokens.every(
+			(token, at) =>
+				token.kind !== 'identifier' ||
+				!custody.has(token.value) ||
+				['.', ':'].includes(builder.tokens[at - 1]?.value) ||
+				allowed.has(at)
 		)
 	);
+}
+
+/** The tray builder source retains the actual shared facade custody (see declaredFacadeOwner). */
+function declaredNativeFacadeCustody(builderSource) {
+	if (typeof builderSource !== 'string') return false;
+	const parser = luaPublicationParser();
+	return declaredFacadeOwner(parser.lex(builderSource), parser);
 }
 
 /** Children finish before the retained render owner, with the actual cohort checked on both sides. */
@@ -571,7 +669,10 @@ function declaredLinuxUninstallCaptionOwner(unit) {
 		LINUX_UNINSTALL_CAPTION_FACADE_SOURCE,
 		LINUX_UNINSTALL_CAPTION_COMMAND_SOURCE
 	];
+	// The tray builder now holds its renderer custody through FacadeCapture, so the
+	// package-table local is About's alone and stays closed with its captions.
 	const names = new Set([
+		'separator_modules',
 		...Object.keys(LINUX_UNINSTALL_CAPTION_LOCALS),
 		'uninstall_caption_facade_current',
 		'_uninstall_command'
@@ -694,6 +795,12 @@ function closedModuleExport(unit, lex, rootPositions) {
 			if (name.value === 'ok_mm') {
 				at = take(at, 'local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")');
 			} else {
+				if (name.value === 'separator_modules') {
+					if (!declaredLinuxUninstallCaptionOwner(unit)) return false;
+					at = take(at, 'local separator_modules = package.loaded');
+					if (at === null) return false;
+					continue;
+				}
 				if (Object.hasOwn(LINUX_UNINSTALL_CAPTION_LOCALS, name.value)) {
 					if (!declaredLinuxUninstallCaptionOwner(unit)) return false;
 					at = take(at, 'local ' + name.value + ' = ' + LINUX_UNINSTALL_CAPTION_LOCALS[name.value]);
@@ -2915,5 +3022,10 @@ module.exports = {
 	nativeTopLevelProjection,
 	declaredMacTopLevelPublication,
 	declaredLinuxTopLevelPublication,
-	nativeLinuxHeaderPublication
+	nativeLinuxHeaderPublication,
+	declaredNativeFacadeCustody,
+	facadeCaptureModuleSound,
+	FACADE_CAPTURE_PATH,
+	DECLARED_NATIVE_FACADE_LOCALS,
+	DECLARED_NATIVE_FACADE_GUARD
 };

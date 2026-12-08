@@ -41,18 +41,32 @@ local function with_boundary_owner(helpers, platform, source, top_level, body)
 		logger = {error = function() end, warn = function() end}}))
 	helpers.assert_eq(renderer.get_root().top_level, top_level,
 		"the native source excerpt consumes the same complete canonical input as the original actor contract")
-	local start = assert(source:find("local separator_modules = package.loaded", 1, true))
+	local start = assert(source:find('local FacadeCapture = require("core.lifecycle.engine.facade_capture")', 1, true))
 	local current_start = assert(source:find("local function separator_facade_current()", start, true))
 	local finish = assert(source:find("\nend\n", current_start, true)) + #"\nend\n" - 1
 	local imported = source:sub(start, finish)
 	local modules, previous = package.loaded, rawget(package.loaded, "menu.engine.manifest_menu")
 	local outcome = pack_values(xpcall(function()
 		rawset(modules, "menu.engine.manifest_menu", renderer)
-		-- Compile the unchanged actual import/custody function, not a ready stub.
+		-- Compile the unchanged actual import/custody function, not a ready stub; the
+		-- real require hands it the shared FacadeCapture that holds the raw checks.
 		local current, factory = assert(compile_source("local ManifestMenu = actual_renderer\n" .. imported
 			.. "\nreturn separator_facade_current, separator_factory", "@actual-boundary-facade",
-			{actual_renderer = renderer, package = package, rawget = rawget, type = type, getmetatable = getmetatable}))()
+			{actual_renderer = renderer, require = require, package = package, rawget = rawget, type = type,
+				getmetatable = getmetatable}))()
 		helpers.assert_true(current(), "the actual imported native facade is admitted")
+		-- A replaced registration or a replaced captured function is refused, and
+		-- restoring the actual owner restores admission.
+		rawset(modules, "menu.engine.manifest_menu", setmetatable({}, {__index = renderer}))
+		helpers.assert_true(not current(), "a replaced registered facade is refused")
+		rawset(modules, "menu.engine.manifest_menu", renderer)
+		helpers.assert_true(current(), "the restored registered facade is admitted")
+		local render_rows = rawget(renderer, "render_rows")
+		rawset(renderer, "render_rows", function() return {} end)
+		local replaced = current()
+		rawset(renderer, "render_rows", render_rows)
+		helpers.assert_true(not replaced, "a replaced captured render function is refused")
+		helpers.assert_true(current(), "the restored captured render function is admitted")
 		return body(renderer, current, factory)
 	end, debug.traceback))
 	rawset(modules, "menu.engine.manifest_menu", previous)

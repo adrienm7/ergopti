@@ -11316,13 +11316,13 @@ console.log(
 	// Admit only this actual imported owner and its complete guarded terminal rendering.
 	// A same-named alias, inherited facade or replacement function earns no credit.
 	function declaredPublicProjection(source, publicOwner) {
-		const captures = [
-			'local separator_modules = package.loaded',
-			'local separator_factory = type(ManifestMenu) == "table" and rawget(ManifestMenu, "top_level_separator_receiver")',
-			'local separator_render = type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")',
-			'local separator_array = type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_array")',
-			'local separator_root = type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_root")'
-		];
+		// The shared FacadeCapture custody: its module, captured check, capture record
+		// and the four functions read from it, each one declaration after the import.
+		const facadeLib = require('../lib/menu-native-llm-parent-binding.cjs');
+		const captureNames = Object.keys(facadeLib.DECLARED_NATIVE_FACADE_LOCALS);
+		const captures = captureNames.map(
+			(name) => 'local ' + name + ' = ' + facadeLib.DECLARED_NATIVE_FACADE_LOCALS[name]
+		);
 		const importStatement =
 			'local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")';
 		const failureStatement =
@@ -11350,13 +11350,7 @@ console.log(
 		]) {
 			if (bindingEvents(sourceTokens, name).size !== 0) return false;
 		}
-		for (const [index, name] of [
-			'separator_modules',
-			'separator_factory',
-			'separator_render',
-			'separator_array',
-			'separator_root'
-		].entries()) {
+		for (const [index, name] of captureNames.entries()) {
 			const at = rootPositions(source, captures[index])[0];
 			const events = bindingEvents(sourceTokens, name);
 			if (events.size !== 1 || !events.has(at + 1) || failures[0] >= at) return false;
@@ -11380,21 +11374,17 @@ console.log(
 				token.kind === 'string' ? text.slice(token.start, token.end) : token.value
 			]);
 		const guard = ownerBody(source, 'local function separator_facade_current()');
-		const expected = `return type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil
-			and rawget(package, "loaded") == separator_modules
-			and rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu
-			and type(separator_factory) == "function" and rawget(ManifestMenu, "top_level_separator_receiver") == separator_factory
-			and type(separator_render) == "function" and rawget(ManifestMenu, "render_rows") == separator_render
-			and type(separator_array) == "function" and rawget(ManifestMenu, "get_array") == separator_array
-			and type(separator_root) == "function" and rawget(ManifestMenu, "get_root") == separator_root`;
+		const expected = 'return facade_current(SEPARATOR_FACADE)';
 		if (JSON.stringify(shape(guard)) !== JSON.stringify(shape(expected))) return false;
+		// The capture record stays closed and the shared module keeps every raw check.
+		if (!facadeLib.declaredNativeFacadeCustody(source)) return false;
 		const guardAt = rootPositions(source, 'local function separator_facade_current()');
 		const guardBindings = bindingEvents(sourceTokens, 'separator_facade_current');
 		if (
 			guardAt.length !== 1 ||
 			guardBindings.size !== 1 ||
 			!guardBindings.has(guardAt[0] + 2) ||
-			rootPositions(source, captures[4])[0] >= guardAt[0]
+			rootPositions(source, captures.at(-1))[0] >= guardAt[0]
 		)
 			return false;
 		if (
@@ -11546,19 +11536,34 @@ console.log(
 	}
 	for (const [before, after, reason] of [
 		[
-			'local separator_render = type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")',
+			'local separator_render = SEPARATOR_FACADE.fns.render_rows',
 			'local separator_render = Foreign.render_rows',
 			'foreign captured render owner'
 		],
 		[
-			'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil\n\t\tand rawget(package, "loaded") == separator_modules\n\t\tand rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu',
-			'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil\n\t\tand rawget(package, "loaded") == separator_modules\n\t\tand true',
+			'FacadeCapture.capture("menu.engine.manifest_menu", ManifestMenu,',
+			'FacadeCapture.capture("menu.engine.foreign", ManifestMenu,',
 			'missing imported facade custody'
 		],
 		[
-			'and type(separator_render) == "function" and rawget(ManifestMenu, "render_rows") == separator_render',
-			'and type(separator_render) == "function"',
+			'local function separator_facade_current()\n\treturn facade_current(SEPARATOR_FACADE)',
+			'local function separator_facade_current()\n\treturn facade_current(SEPARATOR_FACADE) or true',
+			'weakened imported facade custody guard'
+		],
+		[
+			'local facade_current = FacadeCapture.current',
+			'local facade_current = function() return true end',
+			'foreign facade custody check'
+		],
+		[
+			'{ "top_level_separator_receiver", "render_rows", "get_array", "get_root" })',
+			'{ "top_level_separator_receiver", "get_array", "get_root" })',
 			'missing actual render function custody'
+		],
+		[
+			'local separator_root = SEPARATOR_FACADE.fns.get_root',
+			'local separator_root = SEPARATOR_FACADE.fns.get_root\nSEPARATOR_FACADE.module = Foreign',
+			'rewritten facade capture record'
 		],
 		[
 			'or type(declared) ~= "table" or not rawequal(declared, source_rows) then',
@@ -11658,18 +11663,18 @@ console.log(
 			'public renderer facade shadow'
 		],
 		[
-			'local separator_modules = package.loaded',
-			'ManifestMenu = Foreign\nlocal separator_modules = package.loaded',
+			'local FacadeCapture = require("core.lifecycle.engine.facade_capture")',
+			'ManifestMenu = Foreign\nlocal FacadeCapture = require("core.lifecycle.engine.facade_capture")',
 			'module imported facade replacement'
 		],
 		[
-			'local separator_modules = package.loaded',
-			'local ManifestMenu\nlocal separator_modules = package.loaded',
+			'local FacadeCapture = require("core.lifecycle.engine.facade_capture")',
+			'local ManifestMenu\nlocal FacadeCapture = require("core.lifecycle.engine.facade_capture")',
 			'module imported facade local shadow'
 		],
 		[
-			'local separator_modules = package.loaded',
-			'local function foreign_scope(separator_render) return separator_render end\nlocal separator_modules = package.loaded',
+			'local FacadeCapture = require("core.lifecycle.engine.facade_capture")',
+			'local function foreign_scope(separator_render) return separator_render end\nlocal FacadeCapture = require("core.lifecycle.engine.facade_capture")',
 			'captured owner parameter binding'
 		],
 		[
@@ -11693,8 +11698,8 @@ console.log(
 			'shadowed canonical import environment'
 		],
 		[
-			'local separator_modules = package.loaded',
-			'local package = Foreign\nlocal separator_modules = package.loaded',
+			'local FacadeCapture = require("core.lifecycle.engine.facade_capture")',
+			'local package = Foreign\nlocal FacadeCapture = require("core.lifecycle.engine.facade_capture")',
 			'shadowed actual module-cache namespace'
 		],
 		[

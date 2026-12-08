@@ -2097,16 +2097,32 @@ const {
 			'local function foreign_separator_facade_current()'
 		],
 		[
-			'local separator_render = type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")',
-			'local separator_render = type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")\nseparator_facade_current = function() return true end'
+			'local separator_render = SEPARATOR_FACADE.fns.render_rows',
+			'local separator_render = SEPARATOR_FACADE.fns.render_rows\nseparator_facade_current = function() return true end'
 		],
 		['local receive, declared = separator_factory()', 'local receive, declared = ForeignFactory()'],
 		[
-			'local separator_render = type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")',
+			'local separator_render = SEPARATOR_FACADE.fns.render_rows',
 			'local separator_render = Foreign.render_rows'
 		],
-		['rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu', 'true'],
-		['rawget(ManifestMenu, "top_level_separator_receiver") == separator_factory', 'true'],
+		// The registered-module check reads the name the capture records.
+		[
+			'FacadeCapture.capture("menu.engine.manifest_menu", ManifestMenu,',
+			'FacadeCapture.capture("menu.engine.foreign", ManifestMenu,'
+		],
+		// The receiver's identity check covers only the fields the capture lists.
+		[
+			'{ "top_level_separator_receiver", "render_rows", "get_array", "get_root" })',
+			'{ "render_rows", "get_array", "get_root" })'
+		],
+		[
+			'local facade_current = FacadeCapture.current',
+			'local facade_current = function() return true end'
+		],
+		[
+			'local separator_root = SEPARATOR_FACADE.fns.get_root',
+			'local separator_root = SEPARATOR_FACADE.fns.get_root\nSEPARATOR_FACADE.fns.top_level_separator_receiver = Foreign'
+		],
 		['local children = builders[id]() or {}', 'local children = {}'],
 		[
 			'local children = builders[id]() or {}',
@@ -3230,13 +3246,13 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 	}
 	const declaredRootControls = [
 		[
-			'rawget(ManifestMenu, "top_level_separator_receiver")',
-			'rawget(ManifestMenu, "foreign_receiver")',
+			'{ "top_level_separator_receiver", "render_rows",',
+			'{ "foreign_receiver", "render_rows",',
 			'declared root owner withdrawn'
 		],
 		[
-			'rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu',
-			'true',
+			'FacadeCapture.capture("menu.engine.manifest_menu", ManifestMenu,',
+			'FacadeCapture.capture("menu.engine.foreign", ManifestMenu,',
 			'declared root module custody withdrawn'
 		],
 		[
@@ -3256,12 +3272,9 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		]
 	];
 	for (const [before, after, reason] of declaredRootControls) {
-		// Both raw facade capture and equality intentionally read the same member.
-		assert.equal(
-			builder.split(before).length - 1,
-			reason === 'declared root owner withdrawn' ? 2 : 1,
-			reason + ': genuine source coordinates'
-		);
+		// The capture list names each member once; the shared module reads it for
+		// both the capture and the later identity check.
+		assert.equal(builder.split(before).length - 1, 1, reason + ': genuine source coordinates');
 		const candidate = builder.replaceAll(before, after);
 		assert.notEqual(candidate, builder, reason + ': source actually changes');
 		assert.equal(withBuilder(candidate), false, reason);
@@ -3815,8 +3828,8 @@ require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 				'declared source identity refusal withdrawn'
 			],
 			[
-				'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil\n\t\tand rawget(package, "loaded") == separator_modules\n\t\tand rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu',
-				'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil\n\t\tand rawget(package, "loaded") == separator_modules\n\t\tand true',
+				'FacadeCapture.capture("menu.engine.manifest_menu", ManifestMenu,',
+				'FacadeCapture.capture("menu.engine.foreign", ManifestMenu,',
 				'actual module custody withdrawn'
 			],
 			[
@@ -3830,8 +3843,8 @@ require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 				'separator reinstated right above Quit'
 			],
 			[
-				'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil',
-				'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and true',
+				'local function separator_facade_current()\n\treturn facade_current(SEPARATOR_FACADE)',
+				'local function separator_facade_current()\n\treturn facade_current(SEPARATOR_FACADE) or getmetatable(ManifestMenu) ~= nil',
 				'facade metatable refusal withdrawn'
 			]
 		]) {
@@ -7631,21 +7644,74 @@ function languageParentSource(source, driver) {
 		true,
 		'the actual captured Linux root has its retained source and renderer'
 	);
+	// The raw custody checks the builders delegate now live in the shared
+	// FacadeCapture module: withdrawing any of them there is refused too.
+	const {
+		facadeCaptureModuleSound,
+		FACADE_CAPTURE_PATH
+	} = require('../lib/menu-native-llm-parent-binding.cjs');
+	const captureModule = readSourceFile(FACADE_CAPTURE_PATH);
+	assert.equal(facadeCaptureModuleSound(captureModule), true, 'the shared facade capture is sound');
 	for (const [before, after, reason] of [
 		[
-			'local separator_render = type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")',
+			'type(module) == "table" and getmetatable(module) == nil',
+			'type(module) == "table"',
+			'withdrawn facade metatable refusal'
+		],
+		['and rawget(package, "loaded") == captured.modules', '', 'withdrawn module-cache identity'],
+		[
+			'and rawget(captured.modules, captured.module_name) == module',
+			'',
+			'withdrawn registered facade identity'
+		],
+		[
+			'if type(fn) ~= "function" or rawget(module, field) ~= fn',
+			'if type(fn) ~= "function"',
+			'withdrawn captured function identity'
+		],
+		['rawget(module, field) ~= fn', 'module[field] ~= fn', 'metamethod-reachable function read'],
+		[
+			'for _, field in ipairs(captured.fields) do',
+			'for _, field in ipairs({}) do',
+			'captured fields left unchecked'
+		],
+		[
+			'captured.fns[field] = type(module) == "table" and rawget(module, field)',
+			'captured.fns[field] = module[field]',
+			'metamethod-reachable capture'
+		],
+		['modules = package.loaded,', 'modules = {},', 'foreign module cache captured'],
+		['local M = {}', 'local M = {}\nlocal rawget = function() return nil end', 'shadowed raw read'],
+		['return M', 'M.current = function() return true end\nreturn M', 'replaced captured check'],
+		[
+			'return M',
+			'setmetatable(M, { __index = Foreign })\nreturn M',
+			'module table given a metatable'
+		]
+	]) {
+		assert.equal(captureModule.split(before).length - 1, 1, reason + ': exact module preimage');
+		assert.equal(facadeCaptureModuleSound(captureModule.replace(before, after)), false, reason);
+	}
+	for (const [before, after, reason] of [
+		[
+			'local separator_render = SEPARATOR_FACADE.fns.render_rows',
 			'local separator_render = Foreign.render_rows',
 			'foreign captured root renderer'
 		],
 		[
-			'local separator_factory = type(ManifestMenu) == "table" and rawget(ManifestMenu, "top_level_separator_receiver")',
+			'local separator_factory = SEPARATOR_FACADE.fns.top_level_separator_receiver',
 			'local separator_factory = Foreign.receiver',
 			'foreign captured source receiver'
 		],
 		[
-			'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil',
-			'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and true',
+			'local function separator_facade_current()\n\treturn facade_current(SEPARATOR_FACADE)',
+			'local function separator_facade_current()\n\treturn facade_current(SEPARATOR_FACADE) or getmetatable(ManifestMenu) ~= nil',
 			'withdrawn genuine facade metatable refusal'
+		],
+		[
+			'local separator_root = SEPARATOR_FACADE.fns.get_root',
+			'local separator_root = SEPARATOR_FACADE.fns.get_root\nSEPARATOR_FACADE.module = Foreign',
+			'rewritten captured facade record'
 		],
 		[
 			'local declared = ManifestMenu.get_array("top_level")',
@@ -7851,7 +7917,10 @@ module.exports.receivingParser = luaPublicationParser;
 				'./script-source.cjs',
 				'./_generated/config_keys.cjs',
 				'./menu-native-personal-info-binding.cjs',
-				'node:util'
+				'node:util',
+				// Locates and reads the shared FacadeCapture module the facade proof pins.
+				'node:path',
+				'node:fs'
 			].includes(name),
 			'producer receiving refuses an unreviewed import: ' + name
 		);

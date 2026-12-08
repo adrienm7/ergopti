@@ -996,32 +996,21 @@ function luaDeclaredHotstringsParent(native, source, child, platform) {
 
 /** The actual Linux root keeps its imported raw facade and receiving cohort around all children. */
 function luaDeclaredLinuxRoot(source, topGraph) {
-	const expectedFacade = `return type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil
-		and rawget(package, "loaded") == separator_modules
-		and rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu
-		and type(separator_factory) == "function" and rawget(ManifestMenu, "top_level_separator_receiver") == separator_factory
-		and type(separator_render) == "function" and rawget(ManifestMenu, "render_rows") == separator_render
-		and type(separator_array) == "function" and rawget(ManifestMenu, "get_array") == separator_array
-		and type(separator_root) == "function" and rawget(ManifestMenu, "get_root") == separator_root`;
+	// The shared FacadeCapture custody: the guard delegates to the captured check,
+	// each capture is one declaration, and the record and module stay closed.
+	const facade = require('./menu-native-llm-parent-binding.cjs');
+	const expectedFacade = 'return facade_current(SEPARATOR_FACADE)';
 	const shape = (text) => scriptTokens(text, '.lua').map((t) => [t.kind, t.value]);
 	if (
 		!isDeepStrictEqual(
 			shape(owner(source, 'local function separator_facade_current()', '.lua')),
 			shape(expectedFacade)
 		) ||
-		bindings(source, '.lua', 'separator_facade_current').length
+		bindings(source, '.lua', 'separator_facade_current').length ||
+		!facade.declaredNativeFacadeCustody(source)
 	)
 		return false;
-	for (const [name, value] of [
-		['separator_modules', 'package.loaded'],
-		[
-			'separator_factory',
-			'type(ManifestMenu) == "table" and rawget(ManifestMenu, "top_level_separator_receiver")'
-		],
-		['separator_render', 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "render_rows")'],
-		['separator_array', 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_array")'],
-		['separator_root', 'type(ManifestMenu) == "table" and rawget(ManifestMenu, "get_root")']
-	])
+	for (const [name, value] of Object.entries(facade.DECLARED_NATIVE_FACADE_LOCALS))
 		if (
 			ranges(source, 'local ' + name + ' = ' + value, '.lua').length !== 1 ||
 			bindings(source, '.lua', name).length !== 1

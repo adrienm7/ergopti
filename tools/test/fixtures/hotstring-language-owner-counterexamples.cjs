@@ -276,12 +276,9 @@ module.exports = function verifyHotstringLanguageOwners(base, manifest) {
 					'captured root renderer withdrawn'
 				],
 				[
-					platform === 'hs'
-						? 'rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu'
-						: 'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil\n\t\tand rawget(package, "loaded") == separator_modules\n\t\tand rawget(separator_modules, "menu.engine.manifest_menu") == ManifestMenu',
-					platform === 'hs'
-						? 'true'
-						: 'local function separator_facade_current()\n\treturn type(ManifestMenu) == "table" and getmetatable(ManifestMenu) == nil\n\t\tand rawget(package, "loaded") == separator_modules\n\t\tand true',
+					// The registered-module check now reads the name the capture records.
+					'FacadeCapture.capture("menu.engine.manifest_menu", ManifestMenu,',
+					'FacadeCapture.capture("menu.engine.foreign", ManifestMenu,',
 					'native facade custody withdrawn'
 				],
 				[
