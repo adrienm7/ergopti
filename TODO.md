@@ -219,7 +219,7 @@ baseline as violations go.
       in the reading fonts are painted and measured on their pixels (`test_menu_font_pixels.ahk`), [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time).
       Left: the macOS menu-bar menu in the reading font on a Mac (AppKit draws it; TODO-tests-macos.md
       `tray_reading_font`), and the 468 clipped or overlapping elements of `app-windows-reading-baseline.json` and the
-      2 650 of `app-windows-zoom-baseline.json` (2 517 in the two metrics dashboards) to bring down. The Studio's own strings are measured
+      2 059 of `app-windows-zoom-baseline.json` (1 926 in the two metrics dashboards) to bring down. The Studio's own strings are measured
       now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
       locale has a sentence of 30 words or more (the 224 rows the other 17 pinned were cut at their natural
       boundaries; `tools/test/studio-plain-language-baseline.json` is empty). Japanese and Chinese, which a word count
@@ -243,10 +243,6 @@ baseline as violations go.
       `testEscapeClosesThePromptAsItsCloseButtonDoes`, proved by the macOS launcher XCTest CI cell), and its walk
       with Full Keyboard Access and its accessibility tree are an XCTest too
       (`UpdatePromptAccessibilityTests.swift`, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: that XCTest's first green macOS CI cell.
-- [ ] **[CODE] Metrics windows: wrap the cut text at 320 px and 400 % (maintainer condition for v1.1.3,
-      2026-12-08).** Wrap the « — » cells, the « Hold » and « Application » headers and the split labels of the
-      typing and apps metrics windows at 320 px and 400 % zoom, then lower the 29 zoom rows raised to the Linux
-      runner's counts in ead7e196f0 back down (`tools/test/browser/app-windows-zoom-baseline.json`).
 - [x] **[CODE] Scan the site in both French and English (2026-12-08).** The site gate scans every page, scheme and
       reading mode with the browser in `en-US` and in `fr-FR` (`SCAN_LOCALES`), each language judged by its own
       three baselines (`*-baseline.json` for English, `*-baseline.fr.json` for French); the exercises walk their

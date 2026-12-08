@@ -1024,7 +1024,9 @@ th {
 	/* Top-align so every header title sits at the same vertical position regardless
 	   of whether the cell has one line (Occurrences) or two (Séquence with input) */
 	vertical-align: top;
-	white-space: nowrap;
+	/* A title wraps once the table no longer fits its row (320 px, 400 % zoom,
+	   WCAG 1.4.10): the auto table layout keeps it on one line while it fits. */
+	white-space: normal;
 	z-index: 10;
 }
 
@@ -1558,13 +1560,19 @@ th .tooltip .tooltiptext {
 /* ======================================= */
 /* ======================================= */
 
+/* The columns share one line while their longest words fit, then wrap onto
+   further lines (320 px, 400 % zoom, WCAG 1.4.10): a basis of 0 floored at
+   min-content lets a column move to the next line only when its longest
+   word no longer has room, so the window's usual layout keeps one line. */
 .stat-details-split {
 	border-radius: 6px;
 	display: flex;
+	flex-wrap: wrap;
 	font-size: 0.95em;
 	justify-content: space-around;
 	margin-bottom: 15px;
 	padding: 8px 0;
+	row-gap: 8px;
 	width: 100%;
 }
 
@@ -1623,7 +1631,9 @@ th .tooltip .tooltiptext {
 }
 
 .split-col {
-	flex: 1;
+	flex: 1 1 0;
+	min-width: min-content;
+	overflow-wrap: break-word;
 	text-align: center;
 }
 
