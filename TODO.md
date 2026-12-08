@@ -40,6 +40,13 @@ destination without ambiguous TOML keys`, then `[menu] Preference save did not c
       writer, test enabling each dictionary switch on all three OS.
       Done (1ce7538f19): the Lua batch writer appended a second definition of a table dotted keys already define;
       the key now joins its dotted siblings (Windows already fell back that way). Field check: toggle both switches.
+- [x] **[macOS] Anti-sleep auto-click never clicks** (maintainer, 2026-12-08: a button or text target is found but
+      nothing is clicked; Windows works). Done: the click port prepared its mouse events with no options and the
+      synthetic input ledger refuses a mouse event without a phase, so every click was refused before it was posted
+      (log: `platform.system.auto_click_ports` « An automatic click could not be prepared: phase must be a non-empty
+      string. »). The port now clicks through `platform/input/synthetic_click.lua` (phase, click state, cleanup of a
+      refused up) under the keep-awake provenance; a regression test drives the real ledger. Linux clicks through
+      xdotool and has no such gap. Field check: `keep_awake_auto_click` in TODO-tests-macos.md.
 - [x] **Retired hotstring section keys are ignored, not migrated** (config_outdated warnings): autocorrection.
       abbreviations/names/technical_terms, french_autocorrection.accents/typographic_apostrophe/errors/names/minus,
       french_magickey.text_expansion/\_auto. Extend the shared config migration to map each to its new sections (see the
@@ -59,7 +66,7 @@ destination without ambiguous TOML keys`, then `[menu] Preference save did not c
 - [ ] **GitHub issues**: after v1.1.3, answer and close #114, #115, #113 (`{clipboard}` syntax:
       `https://docs.google.com/spreadsheets/d/{clipboard|trim}/`) and #106 — maintainer approval needed before posting.
 - [ ] **Field checks waiting on a real Mac**: one-shot Shift (tap thumb Shift, wait 1 s, type « ab » → « Ab »),
-      anti-sleep library « Ajouter », Encryptor on LibreSSL and `main.scpt` recompile, MTPLX runtime + Debug › Tests ›
+      anti-sleep library « Ajouter » and auto-click, Encryptor on LibreSSL and `main.scpt` recompile, MTPLX runtime + Debug › Tests ›
       « Benchmark the AI runtimes », game chat visual detection, dictionary layer. Steps are in TODO-tests-macos.md.
 - [ ] **Bundle workspace leak** (fixed on dev, 82b927faa7/b8653f8b73 + sweep fix): confirm on the reporter's PC after
       v1.1.3 that the ~1,900 `bundle.workspace-*` folders (79 GB) are swept and no new ones appear.

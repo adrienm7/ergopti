@@ -3,10 +3,11 @@
 --- ==============================================================================
 --- MODULE: Synthetic Click
 --- DESCRIPTION:
---- Clicks at screen coordinates for a workflow's « click » step: count pairs of
---- down and up events of one button, each tagged by the synthetic input owner so
---- Ergopti's own taps recognise them, with the click state Quartz needs to read
---- a double or triple click as one.
+--- Clicks at screen coordinates for a workflow's « click » step and the
+--- anti-sleep auto-clicker: count pairs of down and up events of one button,
+--- each tagged by the synthetic input owner so Ergopti's own taps recognise
+--- them, with the click state Quartz needs to read a double or triple click as
+--- one.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One owner of the native events: prepare and post go through
@@ -49,8 +50,8 @@ end
 --- @param state integer The click state.
 --- @return boolean posted
 --- @return string|nil detail
-local function post(deps, kind, spec, position, state)
-	local event, detail = deps.synthetic.prepare_mouse_event(OWNER, deps.synthetic.mouse_event_type(spec[kind]), position,
+local function post(deps, owner, kind, spec, position, state)
+	local event, detail = deps.synthetic.prepare_mouse_event(owner, deps.synthetic.mouse_event_type(spec[kind]), position,
 		{ phase = kind, click_state = state, button_number = spec.number })
 	if event == nil then return false, detail end
 	return deps.synthetic.post_mouse_event(event)
@@ -60,16 +61,51 @@ end
 --- @param deps table
 --- @param spec table A BUTTONS entry.
 --- @param position table { x, y }.
-local function release(deps, spec, position)
-	local event, detail = deps.synthetic.prepare_mouse_cleanup_event(OWNER, deps.synthetic.mouse_event_type(spec.up), position,
+local function release(deps, owner, spec, position)
+	local event, detail = deps.synthetic.prepare_mouse_cleanup_event(owner, deps.synthetic.mouse_event_type(spec.up), position,
 		{ phase = "up", button_number = spec.number })
 	local released = event ~= nil and deps.synthetic.post_mouse_event(event) == true
 	if not released then
-		Logger.error(LOG, "A workflow click's button may stay held: its release was refused (%s).", tostring(detail))
+		Logger.error(LOG, "A %s click's button may stay held: its release was refused (%s).", owner, tostring(detail))
 	end
 end
 
---- Clicks count times with one button at (x, y).
+--- Clicks count times with one button at (x, y), tagged with a producer's owner.
+--- @param owner string Stable producer owner the events are tagged with.
+--- @param x integer Screen x.
+--- @param y integer Screen y.
+--- @param button string left, right or middle.
+--- @param count integer At least 1.
+--- @param deps table|nil { synthetic, held } (tests).
+--- @return boolean clicked
+--- @return string|nil detail Why it did not.
+function M.click_as(owner, x, y, button, count, deps)
+	assert(type(owner) == "string" and owner ~= "", "synthetic_click: owner must be a non-empty string")
+	local spec = BUTTONS[button]
+	assert(spec ~= nil, "synthetic_click: unknown button")
+	assert(math.tointeger(count) ~= nil and count >= 1, "synthetic_click: count must be a positive integer")
+	deps = deps or default_deps()
+	if deps.held() then
+		Logger.warn(LOG, "A %s click was refused: a gesture holds a mouse button down.", owner)
+		return false, "button_held"
+	end
+	local position = { x = x, y = y }
+	for state = 1, count do
+		local down_ok, down_detail = post(deps, owner, "down", spec, position, state)
+		if not down_ok then
+			release(deps, owner, spec, position)
+			return false, down_detail
+		end
+		local up_ok, up_detail = post(deps, owner, "up", spec, position, state)
+		if not up_ok then
+			release(deps, owner, spec, position)
+			return false, up_detail
+		end
+	end
+	return true
+end
+
+--- Clicks count times with one button at (x, y) for a workflow step.
 --- @param x integer Screen x.
 --- @param y integer Screen y.
 --- @param button string left, right or middle.
@@ -78,28 +114,7 @@ end
 --- @return boolean clicked
 --- @return string|nil detail Why it did not.
 function M.click(x, y, button, count, deps)
-	local spec = BUTTONS[button]
-	assert(spec ~= nil, "synthetic_click: unknown button")
-	assert(math.tointeger(count) ~= nil and count >= 1, "synthetic_click: count must be a positive integer")
-	deps = deps or default_deps()
-	if deps.held() then
-		Logger.warn(LOG, "A workflow click was refused: a gesture holds a mouse button down.")
-		return false, "button_held"
-	end
-	local position = { x = x, y = y }
-	for state = 1, count do
-		local down_ok, down_detail = post(deps, "down", spec, position, state)
-		if not down_ok then
-			release(deps, spec, position)
-			return false, down_detail
-		end
-		local up_ok, up_detail = post(deps, "up", spec, position, state)
-		if not up_ok then
-			release(deps, spec, position)
-			return false, up_detail
-		end
-	end
-	return true
+	return M.click_as(OWNER, x, y, button, count, deps)
 end
 
 return M

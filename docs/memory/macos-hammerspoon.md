@@ -736,6 +736,16 @@ for a callable `stop` on userdata or table, and give a test a userdata fake
 Every synthetic keyboard event goes through one adapter with an exact provenance
 tag and destination transaction. PID, timing, and text equality are not identity.
 
+### project-hs-synthetic-clicks-go-through-synthetic-click
+
+`SyntheticInput.prepare_mouse_event` refuses a mouse event whose options carry
+no `phase` ("phase must be a non-empty string"); the anti-sleep auto-clicker
+posted its clicks with no options and never clicked anything on macOS, while
+its port test used a double that accepted any call. Action: a producer that
+clicks calls `platform/input/synthetic_click.lua` (`click_as(owner, …)` sets
+phase and click state and releases a refused up), and a click port's test
+drives the real synthetic input ledger on the hs stub, not a permissive double.
+
 ### project-hs-physical-fence-pairs-key-ups
 
 `SyntheticInput.claim_physical_fence` consumes a physical event that arrives

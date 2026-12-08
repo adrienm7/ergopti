@@ -264,7 +264,7 @@ local ADAPTER_SPECS = {
 	-- Reachable interfaces only; native execution and consent are checked separately.
 	{
 		id       = "adapters.auto_click_native",
-		contract = { "frontmost", "session_properties", "mouse_position", "set_mouse_position", "left_click_types",
+		contract = { "frontmost", "session_properties", "mouse_position", "set_mouse_position",
 			"absolute_time_ns", "preferred_languages" },
 		-- The pure auto-click ports (platform/system/auto_click_ports.lua) are built when Ctrl+M starts the mode.
 		wired    = true,
