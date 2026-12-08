@@ -57,6 +57,16 @@ function M.invalidate(reason)
 	_entry = nil
 end
 
+--- Whether a started pathwatcher can be stopped. Hammerspoon hands back userdata.
+--- @param value any What start() returned.
+--- @return boolean watcher
+local function is_watcher(value)
+	local kind = type(value)
+	if kind ~= "userdata" and kind ~= "table" then return false end
+	local ok, stop = pcall(function() return value.stop end)
+	return ok and type(stop) == "function"
+end
+
 --- The owner of a cache that serves nothing: every read stays fresh.
 --- @param owner table
 --- @return table owner
@@ -113,7 +123,9 @@ function M.start(dirs)
 				if _owner == owner then M.invalidate("files changed under " .. path) end
 			end):start()
 		end)
-		if not ok or type(watcher) ~= "table" or type(watcher.stop) ~= "function" then
+		-- A real watcher is userdata: a table-only check refused every one of them
+		-- and left the cache unarmed on every Mac (field report 2026-12-08).
+		if not ok or not is_watcher(watcher) then
 			Logger.warn(LOG, "Keyboard layout sources read fresh at each rebuild: no watcher on %s (%s).",
 				path, tostring(watcher))
 			stop_all()

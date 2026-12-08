@@ -16,7 +16,8 @@ local MODULES = { "modules.keymap.layout_sources_cache", "core.fs.adapters.file_
 --- A fresh cache over fake folders and recording watchers.
 --- @param folders table { [path] = true } the folders that exist.
 --- @param refuse_watch boolean|nil Whether hs.pathwatcher.new raises.
-local function fixture(folders, refuse_watch)
+--- @param as_userdata boolean|nil Whether watchers are userdata, as Hammerspoon's are.
+local function fixture(folders, refuse_watch, as_userdata)
 	local watchers = {}
 	local saved = {}
 	for _, name in ipairs(MODULES) do saved[name] = package.loaded[name] end
@@ -35,6 +36,16 @@ local function fixture(folders, refuse_watch)
 		function watcher:start() self.running = true; return self end
 		function watcher:stop() self.running = false; return self end
 		watchers[#watchers + 1] = watcher
+		if as_userdata then
+			-- A full userdata with its own metatable, like hs.pathwatcher's objects.
+			local handle = io.tmpfile()
+			handle:close()
+			debug.setmetatable(handle, { __index = {
+				start = function(self) watcher:start(); return self end,
+				stop = function(self) watcher:stop(); return self end,
+			} })
+			return handle
+		end
 		return watcher
 	end } }
 	local Cache = require("modules.keymap.layout_sources_cache")
@@ -69,6 +80,24 @@ helpers.describe("layout sources cache (menu_keyboard_layout.sources)", function
 			helpers.assert_true(Cache.read(read) == first, "a rebuild with nothing changed reads nothing")
 			helpers.assert_eq(reads(), 1)
 			helpers.assert_true(owner:stop())
+		end)
+		restore()
+		helpers.assert_true(ok, tostring(err))
+	end)
+
+	-- Field report 2026-12-08: hs.pathwatcher:start() returns userdata, and a
+	-- table-only check logged "no watcher" and kept every rebuild reading the disk.
+	helpers.it("arms with Hammerspoon's userdata watchers", function()
+		local Cache, watchers, restore = fixture(BOTH, false, true)
+		local ok, err = pcall(function()
+			local owner = Cache.start(DIRS)
+			helpers.assert_true(Cache.is_armed(), "a userdata watcher is a watcher")
+			local read, reads = counting_read()
+			Cache.read(read)
+			Cache.read(read)
+			helpers.assert_eq(reads(), 1)
+			helpers.assert_true(owner:stop())
+			helpers.assert_eq(watchers[1].running, false)
 		end)
 		restore()
 		helpers.assert_true(ok, tostring(err))
