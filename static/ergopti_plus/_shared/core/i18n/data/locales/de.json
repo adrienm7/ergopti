@@ -285,7 +285,6 @@
 	"field_check.copied": "Bericht in die Zwischenablage kopiert.",
 	"field_check.keys_prompt": "Tippen Sie {1} Sekunden lang normal. Gezählt wird nur die Anzahl der Tastenanschläge, nie welche Tasten.",
 	"field_check.busy": "Eine Prüfung läuft bereits.",
-	"field_check.all.started": "{1} Prüfungen laufen nacheinander; der Bericht öffnet sich nach der letzten.",
 	"field_check.all.verdict_pass": "Alle automatischen Prüfungen waren erfolgreich.",
 	"field_check.all.verdict_fail": "Mindestens eine automatische Prüfung ist fehlgeschlagen.",
 	"field_check.all.separate_header": "Separat ausführen (sie brauchen Sie):",

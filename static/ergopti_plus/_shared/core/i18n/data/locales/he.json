@@ -285,7 +285,6 @@
 	"field_check.copied": "הדוח הועתק ללוח.",
 	"field_check.keys_prompt": "הקלידו כרגיל במשך {1} שניות. נספר רק מספר הלחיצות, אף פעם לא אילו מקשים.",
 	"field_check.busy": "בדיקה כבר פועלת.",
-	"field_check.all.started": "{1} בדיקות רצות בזו אחר זו; הדוח נפתח בסיום האחרונה.",
 	"field_check.all.verdict_pass": "כל הבדיקות האוטומטיות עברו.",
 	"field_check.all.verdict_fail": "לפחות בדיקה אוטומטית אחת נכשלה.",
 	"field_check.all.separate_header": "הרץ בנפרד (הן זקוקות לך):",

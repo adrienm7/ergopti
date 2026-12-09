@@ -285,7 +285,6 @@
 	"field_check.copied": "Relatório copiado para a área de transferência.",
 	"field_check.keys_prompt": "Escreva normalmente durante {1} segundos. Só o número de toques é contado, nunca quais teclas.",
 	"field_check.busy": "Já existe uma verificação em curso.",
-	"field_check.all.started": "{1} verificações são executadas uma após a outra; o relatório abre quando a última termina.",
 	"field_check.all.verdict_pass": "Todas as verificações automáticas passaram.",
 	"field_check.all.verdict_fail": "Pelo menos uma verificação automática falhou.",
 	"field_check.all.separate_header": "Executar separadamente (precisam de você):",

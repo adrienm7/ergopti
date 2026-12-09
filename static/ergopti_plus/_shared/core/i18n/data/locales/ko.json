@@ -285,7 +285,6 @@
 	"field_check.copied": "보고서를 클립보드에 복사했습니다.",
 	"field_check.keys_prompt": "{1}초 동안 평소처럼 입력하세요. 키를 누른 횟수만 집계하며 어떤 키인지는 기록하지 않습니다.",
 	"field_check.busy": "점검이 이미 실행 중입니다.",
-	"field_check.all.started": "검사 {1}개가 차례로 실행되며, 마지막 검사가 끝나면 보고서가 열립니다.",
 	"field_check.all.verdict_pass": "모든 자동 검사를 통과했습니다.",
 	"field_check.all.verdict_fail": "자동 검사가 하나 이상 실패했습니다.",
 	"field_check.all.separate_header": "따로 실행하세요(직접 조작이 필요합니다):",

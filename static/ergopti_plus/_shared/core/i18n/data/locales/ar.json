@@ -285,7 +285,6 @@
 	"field_check.copied": "تم نسخ التقرير إلى الحافظة.",
 	"field_check.keys_prompt": "اكتب بشكل طبيعي لمدة {1} ثانية. يُحتسب عدد الضغطات فقط، وليس المفاتيح نفسها أبدًا.",
 	"field_check.busy": "يوجد فحص قيد التشغيل بالفعل.",
-	"field_check.all.started": "تعمل {1} فحوصات واحدًا تلو الآخر، ويُفتح التقرير عند انتهاء آخرها.",
 	"field_check.all.verdict_pass": "نجحت جميع الفحوصات التلقائية.",
 	"field_check.all.verdict_fail": "فشل فحص تلقائي واحد على الأقل.",
 	"field_check.all.separate_header": "شغّلها على حدة (تحتاج إليك):",

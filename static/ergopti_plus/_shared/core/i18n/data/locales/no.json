@@ -285,7 +285,6 @@
 	"field_check.copied": "Rapporten er kopiert til utklippstavlen.",
 	"field_check.keys_prompt": "Skriv som vanlig i {1} sekunder. Bare antall tastetrykk telles, aldri hvilke taster.",
 	"field_check.busy": "En sjekk kjører allerede.",
-	"field_check.all.started": "{1} kontroller kjøres etter hverandre; rapporten åpnes når den siste er ferdig.",
 	"field_check.all.verdict_pass": "Alle automatiske kontroller besto.",
 	"field_check.all.verdict_fail": "Minst én automatisk kontroll mislyktes.",
 	"field_check.all.separate_header": "Kjør separat (de trenger deg):",

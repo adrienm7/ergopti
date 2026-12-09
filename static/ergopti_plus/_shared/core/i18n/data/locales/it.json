@@ -285,7 +285,6 @@
 	"field_check.copied": "Rapporto copiato negli appunti.",
 	"field_check.keys_prompt": "Scrivi normalmente per {1} secondi. Viene contato solo il numero di pressioni, mai quali tasti.",
 	"field_check.busy": "Un controllo è già in corso.",
-	"field_check.all.started": "{1} verifiche vengono eseguite una dopo l’altra; il rapporto si apre al termine dell’ultima.",
 	"field_check.all.verdict_pass": "Tutte le verifiche automatiche sono riuscite.",
 	"field_check.all.verdict_fail": "Almeno una verifica automatica non è riuscita.",
 	"field_check.all.separate_header": "Da eseguire separatamente (richiedono il tuo intervento):",

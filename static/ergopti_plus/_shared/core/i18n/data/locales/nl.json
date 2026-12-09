@@ -285,7 +285,6 @@
 	"field_check.copied": "Rapport naar het klembord gekopieerd.",
 	"field_check.keys_prompt": "Typ {1} seconden lang gewoon door. Alleen het aantal toetsaanslagen wordt geteld, nooit welke toetsen.",
 	"field_check.busy": "Er loopt al een controle.",
-	"field_check.all.started": "{1} controles lopen na elkaar; het rapport opent wanneer de laatste klaar is.",
 	"field_check.all.verdict_pass": "Alle automatische controles zijn geslaagd.",
 	"field_check.all.verdict_fail": "Ten minste één automatische controle is mislukt.",
 	"field_check.all.separate_header": "Apart uitvoeren (ze hebben u nodig):",

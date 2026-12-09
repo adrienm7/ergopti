@@ -285,7 +285,6 @@
 	"field_check.copied": "レポートをクリップボードにコピーしました。",
 	"field_check.keys_prompt": "{1}秒間、普通に入力してください。数えるのはキーを押した回数だけで、どのキーかは記録されません。",
 	"field_check.busy": "チェックはすでに実行中です。",
-	"field_check.all.started": "{1} 件のチェックを順に実行します。最後のチェックが終わるとレポートが開きます。",
 	"field_check.all.verdict_pass": "すべての自動チェックに合格しました。",
 	"field_check.all.verdict_fail": "少なくとも 1 件の自動チェックが失敗しました。",
 	"field_check.all.separate_header": "個別に実行してください（操作が必要です）：",

@@ -285,7 +285,6 @@
 	"field_check.copied": "Informe copiado al portapapeles.",
 	"field_check.keys_prompt": "Escriba con normalidad durante {1} segundos. Solo se cuenta el número de pulsaciones, nunca qué teclas.",
 	"field_check.busy": "Ya hay una comprobación en curso.",
-	"field_check.all.started": "{1} comprobaciones se ejecutan una tras otra; el informe se abre al terminar la última.",
 	"field_check.all.verdict_pass": "Todas las comprobaciones automáticas han superado la prueba.",
 	"field_check.all.verdict_fail": "Al menos una comprobación automática ha fallado.",
 	"field_check.all.separate_header": "Ejecutar por separado (le necesitan):",

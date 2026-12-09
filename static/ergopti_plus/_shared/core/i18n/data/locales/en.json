@@ -285,7 +285,6 @@
 	"field_check.copied": "Report copied to the clipboard.",
 	"field_check.keys_prompt": "Type normally for {1} seconds. Only the number of key presses is counted, never which keys.",
 	"field_check.busy": "A check is already running.",
-	"field_check.all.started": "{1} checks run one after the other; the report opens when the last one is done.",
 	"field_check.all.verdict_pass": "Every automatic check passed.",
 	"field_check.all.verdict_fail": "At least one automatic check failed.",
 	"field_check.all.separate_header": "Run separately (they need you):",

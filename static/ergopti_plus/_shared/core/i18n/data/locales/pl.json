@@ -285,7 +285,6 @@
 	"field_check.copied": "Raport skopiowano do schowka.",
 	"field_check.keys_prompt": "Pisz normalnie przez {1} sekund. Liczy się tylko liczba naciśnięć, nigdy które klawisze.",
 	"field_check.busy": "Kontrola już trwa.",
-	"field_check.all.started": "{1} kontroli uruchamia się jedna po drugiej; raport otworzy się po ostatniej.",
 	"field_check.all.verdict_pass": "Wszystkie automatyczne kontrole zakończyły się powodzeniem.",
 	"field_check.all.verdict_fail": "Co najmniej jedna automatyczna kontrola nie powiodła się.",
 	"field_check.all.separate_header": "Uruchom osobno (wymagają Twojego udziału):",
