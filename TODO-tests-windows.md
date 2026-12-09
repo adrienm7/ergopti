@@ -50,6 +50,19 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       `KL_LogHotstring: trigger='`: no match). The old `ErgoptiPlus_<topic>.log` files are gone from
       `%LOCALAPPDATA%\Ergopti\logs` after the first start.
 
+### Typing latency and window switches (field report, 2026-12-09)
+
+- [ ] **No native key after a window switch (tester, v1.1.3, AZERTY with the Ergopti emulation):** with Space,
+      Left Shift, Left Ctrl, Left Alt, AltGr and Right Ctrl as tap-holds, switch window (Alt+Tab, a click, the taskbar)
+      and type at once, twenty times in a row and across several applications (browser, Word, Explorer, a terminal):
+      no AZERTY character appears (« :p » for p), and no key is late. A window that runs elevated or is still opening
+      types the same. Then Débogage › « Exporter les logs (zip) » and send the zip: look for
+      `[HotPath] Slow GameKeys.ForegroundDecide` (the decision of a new window, now outside the keyboard hook) and any
+      other `[HotPath] Slow` line.
+- [ ] **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
+      ★ hotstring fires, the key beside P types j, AltGr+Shift on that key starts the ¨ dead key (¨ then e gives ë);
+      with « Ergopti », the first key types j and the second starts ¨.
+
 ### Layouts and Ergopti Studio
 
 - [ ] **User workflows (maintainer, 2026-11-25):** Shortcuts › « Workflows personnalisés… » opens the workflow window; create a workflow (type text, wait 500 ms, send Ctrl+A, notification), test-run it (each step is highlighted in turn), assign it to a shortcut slot, a gesture and a tap-hold key, and to a hotstring « ;wf1 » (the trigger is erased, the workflow runs); Escape stops a running « wait 10 s »; pressing the shortcut twice runs it once; add a shell step: it runs with no prompt; export it, delete it, import the file: its shell step is refused with a notice until « Approve » in the editor (or an edit of the step); a step that fails (open a missing file) stops with a notice naming it. With Narrator on, the window is usable from the keyboard alone.

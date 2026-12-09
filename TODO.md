@@ -503,6 +503,18 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- **Typing latency and leaked native keys (tester's field report, 2026-12-09, v1.1.3 AZERTY with the Ergopti
+  emulation).** « :p » for p, often right after a window switch: the native key passed while AutoHotkey still sent
+  the remapped one, the signature of a keyboard hook held past Windows' LowLevelHooksTimeout. Fixed: since v1.0.10
+  every tap-hold criterion and every layout-row criterion decided a new foreground window inside its `#HotIf` (the
+  process name, the installed layout, a layout switch); that decision now runs from the foreground WinEvent or a
+  one-shot timer (`GameKeys_OnForeground`), and an undecided window stays emulated. Measured in an isolated driver
+  booted on the maintainer's configuration: 0.12 to 0.34 ms per criterion, so the field machine's slow query was not
+  reproduced here; `GameKeys.ForegroundDecide` now logs it when slow. Left: the tester's logs after the fix, and a
+  hook-health signal for a stall the profiler cannot see (the `#HotIf` criteria are outside `[HotPath]`).
+- **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
+  the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
+  the ¨ key, ¨ on AltGr+Shift).
 - **SendInput to 0 in the compiled script (maintainer choice, 2026-11-25: after the v1.0.10 release).** The exe
   AV surface counts 73 `SendInput` occurrences (`tools/ci/windows-exe-av-surface.json`). Rewrite the `SendInput()`
   calls as `Send()` where no other `SendMode` is active, rename the internal wrappers (`_AHK_SendInput`,
