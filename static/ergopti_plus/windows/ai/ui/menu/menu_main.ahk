@@ -623,6 +623,9 @@ _LLM_ScopeCommands(Options := unset) {
 	return Map(MenuCommand.SCOPE_RESTORE, (*) => _LLM_ApplyScope("recommended", OwnedOptions))
 }
 
+; Still the reloading transaction: the restore can change the backend, model,
+; port and AI hotkeys, which LLM_Menu_Init restores once per process
+; (_LLM_Menu_RestoreSavedOptsOnce) and LLM_Menu_ActivateRuntime starts from.
 _LLM_ApplyScope(Mode, Options) {
 	global ConfigurationFile
 	; A retained row callback rechecks what greyed the row when it was built: a

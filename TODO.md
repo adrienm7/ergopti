@@ -526,17 +526,19 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `p ?`). The same-window reset still drops the start of the word (« ab » of « abc★ » in an address bar): a
       personal « abc★ » typed through such a reset does not expand there; keeping the buffer across a retitle is open.
 
-- [ ] **[CODE] Live tray commands, the rest** (2026-12-09: on Windows the tap-hold commands, the Gestures switch,
-      the TapHolds, MagicKey and Personal categories, the hotstring categories whose reload-only section is off,
-      and new Win and physical slots apply live, and the Win broker is acquired again after every slot change; on
-      macOS the magic key, repeat key and word-reset rows; Linux restarts only for the Reload row, paths,
-      onboarding and the updater). Still reloading on Windows, each for a registration made once at start, stated
-      in the code: restore/clear scope rows of Gestures, Shortcuts,
-      LLM, TapHolds and Hotstrings (their state is rebuilt by boot readers that do not read a snapshot yet:
-      `ConfigScopeCommitLive` needs one per owner, as `KeyCombinationsApplyScope` has), the Layout and Shortcuts
-      categories and the Hotstrings master, the letter pickers and the switches outside the live hotstring rebuild,
-      and the metrics menu preferences (`_MetricsReloadAfterCommit`). macOS keeps a reload for an installed or
-      removed layout extension (read once at boot).
+- [ ] **[CODE] Live tray commands, the rest** (2026-12-09: on Windows the tap-hold commands, the Gestures switch, the
+      TapHolds, MagicKey and Personal categories, the hotstring categories and the Hotstrings master while their
+      reload-only sections are off, new Win and physical slots, the Gestures restore and clear, the letter pickers, the
+      AltGr layer, emulated-row and selection-wrap switches and the metrics filters, excluded applications and
+      encryption apply live; on macOS the magic key, repeat key and word-reset rows; Linux restarts only for the Reload
+      row, paths, onboarding and the updater). Still reloading on Windows, each reason stated in the code: restore/clear
+      of Shortcuts (it holds switches registered at start), LLM (the backend, model, port and AI hotkeys are restored
+      once by `LLM_Menu_Init` and activated from them), TapHolds and Hotstrings (they rewrite tap_hold.toml or the
+      overrides and personal files with config.toml in one terminal journal), the Layout and Shortcuts categories and
+      the Ergopti emulation switch (remaps registered with no criterion, keyboard slots bound only while Shortcuts is on
+      at start), a hotstring switch with a reload-only section, and the metrics master (`KL_Init` opens the journal and
+      capture modules once; their stop is the shutdown drain). macOS keeps a reload for an installed or removed layout
+      extension (its packs set the registry's tier order, which only a boot builds).
 - [ ] **User workflows, what is left (maintainer request, 2026-11-25; branch `feat/user-workflows`).** On macOS and
       Linux the model, runner, `run_workflow` action and editor window are built
       ([data README](static/ergopti_plus/_shared/shortcuts/data/workflows/README.md)). Left, in this order:

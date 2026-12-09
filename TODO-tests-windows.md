@@ -39,6 +39,12 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       gesture behaves accordingly at the next press. Then give Win+★ (or another Win slot on a remapped key) a new
       action, assign a new Win slot, and press Win+★ again: it still opens its action (before, the first live slot
       change left every Win broker chord dead until the next reload).
+- [ ] **More tray commands without a reload (2026-12-09):** with the driver running, use Gestures › « Rétablir les
+      recommandations » then « Tout effacer », pick a letter for « è » and then « Désactivé », switch the AltGr layer,
+      an emulated row and « Encadrer la sélection », the three metrics filters, the excluded applications, the
+      at-rest encryption and the Hotstrings master (with the dead key ê and the multiple punctuation off): no
+      « Rechargement… » notice, the tray shows the change at once and the next gesture, Ctrl+è chord, key or
+      keystroke follows it; with the emulation off (AZERTY), Ctrl+è sends the picked letter at once too.
 
 ### Logs
 
