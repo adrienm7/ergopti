@@ -250,11 +250,6 @@ baseline as violations go.
       `testEscapeClosesThePromptAsItsCloseButtonDoes`, proved by the macOS launcher XCTest CI cell), and its walk
       with Full Keyboard Access and its accessibility tree are an XCTest too
       (`UpdatePromptAccessibilityTests.swift`, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: that XCTest's first green macOS CI cell.
-- [x] **[CODE] Scan the site in both French and English (2026-12-08).** The site gate scans every page, scheme and
-      reading mode with the browser in `en-US` and in `fr-FR` (`SCAN_LOCALES`), each language judged by its own
-      three baselines (`*-baseline.json` for English, `*-baseline.fr.json` for French); the exercises walk their
-      states once, in English, and `--locale=fr` scans one language. French has the same axe, label and reading
-      rows as English; only HTML_CodeSniffer's pixel-measured contrast rows differ, listed below.
 - [ ] **[CODE] French-only contrast rows of the site (2026-12-09).** Seeded in `site-htmlcs-baseline.fr.json` from a
       Windows run, each `.Pixels` row raised by the gap between that run and the Linux runner in English: lower
       them to the runner's counts with `--update-baseline --locale=fr` after the first CI run. The French text
