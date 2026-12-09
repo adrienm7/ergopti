@@ -31,6 +31,15 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
    family, the terminator a Backspace gives back, a migration read before the boot's save) and were fixed;
    `backspace-restore-rules` and TIM-01 in `reload-command` are new.
 
+### Live tray commands (2026-12-09)
+
+- [ ] **Tray commands without a reload:** with the driver running, change a tap-hold key's tap, hold and delay, the
+      lone tap window, the one-shot Shift timeout, « Désactiver » on one key and on all, the Gestures switch and the
+      TapHolds category switch: no « Rechargement… » notice, the tray shows the change at once and the key or
+      gesture behaves accordingly at the next press. Then give Win+★ (or another Win slot on a remapped key) a new
+      action, assign a new Win slot, and press Win+★ again: it still opens its action (before, the first live slot
+      change left every Win broker chord dead until the next reload).
+
 ### Logs
 
 - [ ] **« Exporter les logs (zip) » (maintainer, 2026-11-25):** to send logs, use only Débogage › « Exporter les logs

@@ -550,11 +550,17 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
-- [ ] **[CODE] Live tray commands, the rest** (2026-12-04 branch `perf/menu-live-apply-*`; the keyboard slots, tap
-      keys, key combinations, gesture slots and script chords apply live since 15a4518d0b..23bc9869aa; the rest not
-      re-checked since). Convert the remaining reloading commands: restore/clear scope rows of the other categories
-      through `ConfigScopeCommitLive`, feature and category switches, tap-hold commands, new Win and physical slots;
-      keep reloads only for language, paths, factory reset, restore from backup and updater channel.
+- [ ] **[CODE] Live tray commands, the rest** (2026-12-09: on Windows the tap-hold commands, the Gestures switch,
+      the TapHolds, MagicKey and Personal categories, the hotstring categories whose reload-only section is off,
+      and new Win and physical slots apply live, and the Win broker is acquired again after every slot change; on
+      macOS the magic key, repeat key and word-reset rows; Linux restarts only for the Reload row, paths,
+      onboarding and the updater). Still reloading on Windows, each for a registration made once at start, stated
+      in the code: restore/clear scope rows of Gestures, Shortcuts,
+      LLM, TapHolds and Hotstrings (their state is rebuilt by boot readers that do not read a snapshot yet:
+      `ConfigScopeCommitLive` needs one per owner, as `KeyCombinationsApplyScope` has), the Layout and Shortcuts
+      categories and the Hotstrings master, the letter pickers and the switches outside the live hotstring rebuild,
+      and the metrics menu preferences (`_MetricsReloadAfterCommit`). macOS keeps a reload for an installed or
+      removed layout extension (read once at boot).
 - [ ] **User workflows, what is left (maintainer request, 2026-11-25; branch `feat/user-workflows`).** On macOS and
       Linux the model, runner, `run_workflow` action and editor window are built
       ([data README](static/ergopti_plus/_shared/shortcuts/data/workflows/README.md)). Left, in this order:
@@ -715,11 +721,11 @@ other »). The hotstring editor page reports only its trigger field's focus (`_s
 Linux holds the capture gate, macOS the keymap's per-field claim (`set_recording_field`, the editor's
 `publish_focus`), Windows `platform/input/recording_field.ahk` (read by the layout rows, the dead keys, the number
 row and the hotstring watcher, next to the game mode gate). The Linux magic key prompt is asynchronous
-(`text_prompt.ask_async`), so the emulation and the hotstrings type in it. Open:
+(`text_prompt.ask_async`), and so is every other tray text prompt since 2026-12-09 (`text_prompt.run` and
+`await` for the multi-dialog ones), so the emulation and the hotstrings type in them. Still blocking, outside the
+tray: the application dashboard's category and score prompts (`ui/metrics_apps/bridge.lua`, answered inside the
+flush-guarded request) and the AI agent's command dialog (`ergopti_hotstrings.lua` `ask_text`). Open:
 
-- Linux: the other tray prompts still use the blocking `text_prompt.ask` under `core/ui/ui/modal.lua` (the delay,
-  idle reset, Backspace undo window, word expander delimiter, gesture action parameter, application exclusion,
-  user code delay and AI prompts); move each to `ask_async` with its continuation.
 - macOS field check: the recording claim withholds the keymap tap (hotstrings, magic key, tap emulation); confirm
   on the Mac that a Karabiner-driven layout does not remap the trigger field's keys either.
 
