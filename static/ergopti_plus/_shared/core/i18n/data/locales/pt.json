@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "o driver está em pausa",
 	"input_probe.reason.foreground": "a janela de verificação não conseguiu manter o foco do teclado",
 	"input_probe.reason.keys_held": "uma tecla modificadora ou o Caps Lock está ativo",
+	"input_probe.reason.skipped": "você a ignorou na janela dela",
 	"input_probe.scenario.expansion": "Expansão",
 	"input_probe.scenario.paste": "Colar",
 	"input_probe.scenario.prediction": "Previsão",

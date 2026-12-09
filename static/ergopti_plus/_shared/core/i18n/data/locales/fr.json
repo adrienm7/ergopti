@@ -2815,6 +2815,7 @@
 	"input_probe.reason.paused": "le pilote est en pause",
 	"input_probe.reason.foreground": "la fenêtre de vérification n'a pas gardé le focus clavier",
 	"input_probe.reason.keys_held": "une touche de modification ou Verr. Maj est active",
+	"input_probe.reason.skipped": "vous l’avez passée depuis sa fenêtre",
 	"input_probe.scenario.expansion": "Expansion",
 	"input_probe.scenario.paste": "Collage",
 	"input_probe.scenario.prediction": "Prédiction",

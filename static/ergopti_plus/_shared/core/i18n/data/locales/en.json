@@ -2815,6 +2815,7 @@
 	"input_probe.reason.paused": "the driver is paused",
 	"input_probe.reason.foreground": "the check window could not keep the keyboard focus",
 	"input_probe.reason.keys_held": "a modifier key or Caps Lock is on",
+	"input_probe.reason.skipped": "you skipped it from its window",
 	"input_probe.scenario.expansion": "Expansion",
 	"input_probe.scenario.paste": "Paste",
 	"input_probe.scenario.prediction": "Prediction",

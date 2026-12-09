@@ -26,7 +26,7 @@ _ERNH_Owners() {
 		{ Marker: "CallbackCreate(_MF_FocusWinEvent", Stop: "MF_StopFocusRefresh()" },
 		{ Marker: "CallbackCreate(KL_PasswordFocusEventCallback", Stop: "KL_Stop()" },
 		{ Marker: "CallbackCreate(SFD_FocusEventCallback", Stop: "SFD_Stop()" },
-		{ Marker: "CallbackCreate(_IP_HookProc", Stop: "FieldRun_Stop()" },
+		{ Marker: "CallbackCreate(_IP_HookProc", Stop: "FieldRun_Stop(" },
 		{ Marker: "WIInstallEventHook(Event, Callback) {", Stop: "" },
 		{ Marker: "InputProbeNativeHookInstall(Callback) {", Stop: "" }
 	]

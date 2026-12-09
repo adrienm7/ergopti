@@ -223,7 +223,11 @@ check('the Windows driver implements the protocol from the declarations', () => 
 		path.join(ROOT, WINDOWS, 'core/lifecycle/engine/lifecycle.ahk'),
 		'utf8'
 	);
-	assert.match(lifecycle, /try FieldRun_Stop\(\)/, 'stopped with the driver');
+	assert.match(
+		lifecycle,
+		/try FieldRun_Stop\(FieldRun_ShutdownCause\(reason\)\)/,
+		'stopped with the driver, naming the cause'
+	);
 	assert.match(code, /TimingsGet\("ui", "field_run_poll_ms"\)/);
 });
 

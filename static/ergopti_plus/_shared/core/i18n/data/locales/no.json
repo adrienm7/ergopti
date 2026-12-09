@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "driveren er satt på pause",
 	"input_probe.reason.foreground": "kontrollvinduet klarte ikke å beholde tastaturfokus",
 	"input_probe.reason.keys_held": "en modifikatortast eller Caps Lock er aktiv",
+	"input_probe.reason.skipped": "du hoppet over den fra vinduet",
 	"input_probe.scenario.expansion": "Utvidelse",
 	"input_probe.scenario.paste": "Lim inn",
 	"input_probe.scenario.prediction": "Forslag",

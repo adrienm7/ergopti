@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "el controlador está en pausa",
 	"input_probe.reason.foreground": "la ventana de comprobación no pudo conservar el foco del teclado",
 	"input_probe.reason.keys_held": "hay una tecla modificadora o Bloq Mayús activa",
+	"input_probe.reason.skipped": "la omitiste desde su ventana",
 	"input_probe.scenario.expansion": "Expansión",
 	"input_probe.scenario.paste": "Pegado",
 	"input_probe.scenario.prediction": "Predicción",

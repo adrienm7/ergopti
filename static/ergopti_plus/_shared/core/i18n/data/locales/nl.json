@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "het stuurprogramma is gepauzeerd",
 	"input_probe.reason.foreground": "het controlevenster kon de toetsenbordfocus niet behouden",
 	"input_probe.reason.keys_held": "een modifier-toets of Caps Lock staat aan",
+	"input_probe.reason.skipped": "u hebt deze overgeslagen vanuit het venster",
 	"input_probe.scenario.expansion": "Uitbreiding",
 	"input_probe.scenario.paste": "Plakken",
 	"input_probe.scenario.prediction": "Voorspelling",

@@ -25,11 +25,22 @@
 ;    linux/diagnostics/ui/field_check/field_report.lua): a page that loads late
 ;    gets the step states so far; the page names actions only; « Create a
 ;    GitHub issue » goes through HealthCheck_ReportFieldRun (the evidence line
-;    in the form, the redacted report on the clipboard); closing the window
-;    during the run cancels it (CancelInApp, closed as interrupted). Without
-;    WebView2 the run goes on and its report opens in the one-click dialog.
-; 3. Nothing is pushed or committed: the results stay in the session folder.
-; 4. One run at a time: a click while it runs only says so.
+;    in the form, the redacted report on the clipboard).
+; 3. The window is the run's only view, so a run never goes on without it
+;    (field report 2026-12-09, macOS: one key on the focused « Fermer » button
+;    cancelled the run and closed the window with nothing said). During the
+;    run, Close, Escape and the close box ask first (« Continuer » is the
+;    default): stopping closes the run as interrupted (CancelInApp), continuing
+;    keeps the window where it is, and a window closed by something else opens
+;    again with every state replayed. A window that cannot open, or open again,
+;    stops the run, whose report then opens in the one-click dialog.
+; 4. Each step brings the window back in front, except the input probes that
+;    need their own window's focus.
+; 5. A run its driver died under (a reload, a quit, a crash) is told once at
+;    the next start (FieldReport_ShowInterruptedRun): the step it stopped at,
+;    why, and the folder of its partial report.
+; 6. Nothing is pushed or committed: the results stay in the session folder.
+; 7. One run at a time: a click while it runs only says so.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -62,6 +73,13 @@ FieldReport_RowChecks() {
 	return Map(MenuCommand.FIELD_CHECK_NETWORK, "network", MenuCommand.COMPOSER_CHECK, "composer",
 		MenuCommand.SEND_PROBE, "send_probe", MenuCommand.HOOK_PROBE, "hook_probe") ; config-key-literal-ok: check names
 }
+
+; The checks that type into a window of their own, which needs the focus: the
+; field report window is not raised over them.
+global FIELD_REPORT_TYPING_CHECKS := Map("send_probe", true, "hook_probe", true) ; config-key-literal-ok: check names
+
+; The causes of an interrupted run the notice names; another reads as unknown.
+global FIELD_REPORT_INTERRUPTED_CAUSES := Map("reload", true, "exit", true, "lost", true)
 
 
 
@@ -215,9 +233,12 @@ FieldReport_InitJson(Run, States, TitleFn) {
 			. JsonStringLiteral(States.Get(Step["id"], "pending")) . "}"
 	}
 	NotRun := ""
-	for Item in Run["not_run"]
-		NotRun .= (NotRun == "" ? "" : ",") . '{"id":' . JsonStringLiteral(Item["step"]) . ',"reason":'
+	for Item in Run["not_run"] {
+		Title := TitleFn.Call(Map("id", Item["step"]))
+		NotRun .= (NotRun == "" ? "" : ",") . '{"id":' . JsonStringLiteral(Item["step"]) . ',"title":'
+			. JsonStringLiteral(Title == "" ? Item["step"] : Title) . ',"reason":'
 			. JsonStringLiteral(Item["reason"]) . "}"
+	}
 	return '{"type":"init","steps":[' . Steps . '],"not_run":[' . NotRun
 		. '],"open_key":"field_report.open_explorer"}'
 }
@@ -260,14 +281,22 @@ class FieldReportProgress {
 	 *   "issue" (Line, Text) -> Boolean (HealthCheck_ReportFieldRun).
 	 * @param {Func} TitleFn - Step -> localized title, or "".
 	 * @param {Func} CancelFn - () -> Boolean, the session's CancelInApp.
+	 * @param {Map} Ports - "confirm_stop" (Done) asking whether to stop the running
+	 *   run, Done(true) to stop; "reopen" () -> Boolean opening the window again;
+	 *   "raise" (Step) bringing the window in front as a step starts.
 	 */
-	__New(Effects, TitleFn, CancelFn) {
+	__New(Effects, TitleFn, CancelFn, Ports) {
 		for Name in ["open_folder", "copy", "issue"]
 			if !Effects.Has(Name)
 				throw ValueError("Field report window: no effect.", -1, Name)
+		for Name in ["confirm_stop", "reopen", "raise"]
+			if !(Ports is Map) || !Ports.Has(Name)
+				throw ValueError("Field report window: no port.", -1, Name)
 		this.Effects := Effects
 		this.TitleFn := TitleFn
 		this.CancelFn := CancelFn
+		this.Ports := Ports
+		this.Asking := false
 		this.Run := 0
 		this.States := Map()
 		this.Done := ""
@@ -310,6 +339,13 @@ class FieldReportProgress {
 	Started(Step) {
 		this.States[Step["id"]] := "running"
 		this._Push(FieldReport_StepJson(Step["id"], "running"))
+		if IsObject(this.Window)
+			this.Ports["raise"].Call(Step)
+	}
+
+	; Whether the run is still going on.
+	Running() {
+		return (this.Done == "") && IsObject(this.Run)
 	}
 
 	Recorded(Id, Verdict) {
@@ -334,22 +370,82 @@ class FieldReportProgress {
 			this._Push(this.Done)
 	}
 
-	; The window closed (its close box, its button or a replacement).
+	; The window closed (by its owner after a stop, or by something else): a
+	; run still going asks whether to stop, and opens it again otherwise.
 	OnClosed() {
 		global FIELD_REPORT_TAG
 		if !IsObject(this.Window)
 			return
 		this.Window := 0
 		this.Ready := false
-		if this._CancelRun()
-			LoggerInfo(FIELD_REPORT_TAG, "The field report window closed during the run, which is cancelled.")
 		LoggerInfo(FIELD_REPORT_TAG, "Field report window closed.")
+		if this.Running()
+			this._AskStop(true)
+	}
+
+	; The window could not open, or open again: the run never goes on unseen,
+	; so it stops.
+	Lost(Why) {
+		global FIELD_REPORT_TAG
+		this.Window := 0
+		this.Ready := false
+		if this._CancelRun()
+			LoggerWarn(FIELD_REPORT_TAG, "The field report run stopped: its window is gone ({1}).", Why)
+	}
+
+	/**
+	 * Asks the person whether to stop the running run, once at a time.
+	 * @param {Boolean} WindowGone - True when the window is already closed.
+	 */
+	_AskStop(WindowGone) {
+		if this.Asking
+			return
+		this.Asking := true
+		this.Ports["confirm_stop"].Call(ObjBindMethod(this, "_Answered", WindowGone))
+	}
+
+	; The person's answer to _AskStop.
+	_Answered(WindowGone, Stop) {
+		global FIELD_REPORT_TAG
+		this.Asking := false
+		if !this.Running()
+			return
+		if Stop {
+			LoggerInfo(FIELD_REPORT_TAG, "The person stopped the field report run from its window.")
+			Window := this.Window
+			this.Window := 0
+			this.Ready := false
+			this._CancelRun()
+			if IsObject(Window)
+				Window.Close()
+		} else if WindowGone {
+			this._Reopen()
+		} else {
+			LoggerInfo(FIELD_REPORT_TAG, "The person kept the field report run going.")
+		}
+	}
+
+	; Opens the window again for the running run; the run stops when it cannot.
+	_Reopen() {
+		global FIELD_REPORT_TAG
+		if !this.Running()
+			return
+		Opened := false
+		try Opened := this.Ports["reopen"].Call() ? true : false
+		catch as Err
+			LoggerError(FIELD_REPORT_TAG, "The field report window raised as it opened again: {1}", Err.Message)
+		if Opened {
+			LoggerInfo(FIELD_REPORT_TAG, "Field report window opened again; the run goes on.")
+			return
+		}
+		LoggerError(FIELD_REPORT_TAG, "The field report window could not open again; the run stops.")
+		this.Lost("reopen_failed")
 	}
 
 	; Cancels the run while it goes on.
 	_CancelRun() {
 		global FIELD_REPORT_TAG
-		if (this.Done != "") || !IsObject(this.Run)
+		if !this.Running()
 			return false
 		Cancelled := this.CancelFn.Call() ? true : false
 		if !Cancelled
@@ -384,6 +480,11 @@ class FieldReportProgress {
 				this._CancelRun()
 				return true
 			case "close":
+				; During the run Close asks first and the window stays meanwhile
+				if this.Running() {
+					this._AskStop(false)
+					return true
+				}
 				Window := this.Window
 				this.OnClosed()
 				if IsObject(Window)
@@ -462,7 +563,7 @@ class FieldReportWindow extends WebViewHost {
 			Built := false
 		}
 		if !Built {
-			; The run goes on without it, and its report opens in the one-click dialog
+			; The caller stops the run (Lost), whose report opens in the one-click dialog
 			Owner.Detach(Host)
 			Host.Close()
 			LoggerError(FIELD_REPORT_TAG, "The field report window could not open.")
@@ -481,6 +582,16 @@ class FieldReportWindow extends WebViewHost {
 			return false
 		WMPresentWindow(Current.Gui)
 		return true
+	}
+
+	; The close box during the run asks first and keeps the window where it is
+	; (the base class would destroy it); after the run it closes as any window.
+	_OnClose(*) {
+		if IsObject(this.Owner) && !this.ResetDone && !this.CloseRequested && this.Owner.Running() {
+			this.Owner.OnAction("close")
+			return true
+		}
+		return super._OnClose()
 	}
 
 	; Calls the owner while this window is still its own.
@@ -527,10 +638,10 @@ _FieldReport_DefaultDeps() {
 	global FIELD_REPORT_TITLE
 	return Map(
 		"session", FieldRun_StartInApp,
-		"notify", (Text) => NotifierSend(Text, Map("title", t(FIELD_REPORT_TITLE))),
 		"busy", (Text) => Ui_MsgBox(Text, t(FIELD_REPORT_TITLE), "Icon!"),
 		"window", (Owner) => FieldReportWindow.Open(Owner),
 		"front", () => FieldReportWindow.BringToFront(),
+		"ask", FieldReport_Ask,
 		"show", 0,
 		"effects", Map(
 			"open_folder", _FieldReport_OpenFolder,
@@ -549,6 +660,50 @@ _FieldReport_OpenFolder(Dir) {
 	return true
 }
 
+/**
+ * A question with two labelled buttons that does not wait: the first is the
+ * default; Escape and the close box answer "". It stays above the field report
+ * window, which each step brings in front.
+ * @param {String} Title - Brandless caption.
+ * @param {String} Text
+ * @param {String} First - The default button's label.
+ * @param {String} Second
+ * @param {Func} Done - (Label) once, with the clicked label or "".
+ */
+FieldReport_Ask(Title, Text, First, Second, Done) {
+	State := {Answered: false}
+	Window := Gui("+AlwaysOnTop -MinimizeBox", WindowTitle(Title))
+	Gui_SetFont(Window, "s10")
+	Window.AddText("w440", Text)
+	FirstButton := Window.AddButton("Default w210", First)
+	SecondButton := Window.AddButton("x+20 w210", Second)
+	Answer := _FieldReport_AskAnswer.Bind(State, Window, Done)
+	FirstButton.OnEvent("Click", Answer.Bind(First))
+	SecondButton.OnEvent("Click", Answer.Bind(Second))
+	Window.OnEvent("Close", Answer.Bind(""))
+	Window.OnEvent("Escape", Answer.Bind(""))
+	Window.Show()
+	WMPresentWindow(Window)
+}
+
+; One answer of FieldReport_Ask: the first one closes it and is told.
+_FieldReport_AskAnswer(State, Window, Done, Label, *) {
+	if State.Answered
+		return
+	State.Answered := true
+	Window.Destroy()
+	Done.Call(Label)
+}
+
+; Asks whether to stop the running field report: « Continuer » is the default,
+; and Escape or the close box keeps it going.
+_FieldReport_ConfirmStop(Ask, Done) {
+	global FIELD_REPORT_TITLE
+	Stop := t("field_report.confirm_stop.stop")
+	Ask.Call(t(FIELD_REPORT_TITLE), t("field_report.confirm_stop.body"), t("field_report.confirm_stop.continue"),
+		Stop, (Label) => Done.Call(Label == Stop))
+}
+
 ; A step reads as its own localized title in the window, never its id (field
 ; report 2026-12-09, macOS: most steps showed their raw id).
 _FieldReport_StepTitle(Step) {
@@ -559,8 +714,8 @@ _FieldReport_StepTitle(Step) {
  * Debug menu: « Lancer le field report (tous les tests) ». Hands the field run
  * session its steps and follows the run in the progress window.
  * @param {Map} Deps - Collaborators (tests) over the real ones: "session" (() ->
- *   session), "notify" (Text), "busy" (Text), "window" (Owner -> Boolean), "front"
- *   (() -> Boolean), "show" (Title, Text), "effects" (the window's).
+ *   session), "busy" (Text), "window" (Owner -> Boolean), "front" (() -> Boolean),
+ *   "ask" (FieldReport_Ask's), "show" (Title, Text), "effects" (the window's).
  * @returns {Boolean} False when nothing started.
  */
 FieldReport_Command(Deps := 0, *) {
@@ -582,7 +737,14 @@ FieldReport_Command(Deps := 0, *) {
 		return false
 	}
 	State := {Results: [], Run: 0, Windowed: false}
-	Progress := FieldReportProgress(Real["effects"], _FieldReport_StepTitle, () => Session.CancelInApp())
+	Progress := 0
+	Ports := Map(
+		; From a fresh thread: the close box and the page's message would wait on it
+		"confirm_stop", (Done) => SetTimer(_FieldReport_ConfirmStop.Bind(Real["ask"], Done), -1),
+		"reopen", () => (State.Windowed := Real["window"].Call(Progress) ? true : false),
+		; An input probe takes its own window's focus: raising this one would steal it
+		"raise", (Step) => (FIELD_REPORT_TYPING_CHECKS.Has(Step.Get("check", "")) ? false : Real["front"].Call()))
+	Progress := FieldReportProgress(Real["effects"], _FieldReport_StepTitle, () => Session.CancelInApp(), Ports)
 	Observer := Map(
 		"step_started", (Index, Step) => Progress.Started(Step),
 		"step_recorded", (Index, Step, Result) => (State.Results.Push(Result),
@@ -600,8 +762,9 @@ FieldReport_Command(Deps := 0, *) {
 	Progress.Attach(State.Run)
 	State.Windowed := Real["window"].Call(Progress) ? true : false
 	if !State.Windowed {
-		LoggerWarn(FIELD_REPORT_TAG, "The field report window could not open; the run goes on without it.")
-		Real["notify"].Call(StrReplace(t("field_check.all.started"), "{1}", State.Run["steps"].Length))
+		; Never unseen: the run stops, and its end opens the report dialog
+		LoggerError(FIELD_REPORT_TAG, "The field report window could not open; the run stops.")
+		Progress.Lost("window_unavailable")
 	}
 	return true
 }
@@ -640,4 +803,68 @@ _FieldReport_Busy(Value := unset) {
 ; Sets the busy flag of the one run.
 _FieldReport_SetBusy(Value) {
 	_FieldReport_Busy(Value)
+}
+
+
+
+
+
+; ================================================
+; ================================================
+; ======= 7/ The run its driver died under =======
+; ================================================
+; ================================================
+
+/**
+ * The text of the notice of a run its driver died under.
+ * @param {Map} Run - From FieldRun_TakeInterruptedInApp.
+ * @param {Func} TranslateFn - Locale key -> text.
+ * @returns {String}
+ */
+FieldReport_InterruptedText(Run, TranslateFn) {
+	global FIELD_REPORT_INTERRUPTED_CAUSES
+	Step := Run["step"] != "" ? TranslateFn.Call("field_report.step_title." . Run["step"])
+		: TranslateFn.Call("field_report.interrupted.no_step")
+	Kind := FIELD_REPORT_INTERRUPTED_CAUSES.Has(Run["kind"]) ? Run["kind"] : "unknown"
+	Cause := TranslateFn.Call("field_report.interrupted.cause." . Kind) . " (" . Run["reason"] . ")"
+	return Format(TranslateFn.Call("field_report.interrupted.body"), Run["index"] > 0 ? Run["index"] : "?",
+		Run["total"], Step, Cause, Run["dir"])
+}
+
+/**
+ * Tells the person, once, about the in-app run a reload, a quit or a crash
+ * cut short: the step it stopped at, why, and the folder of its partial
+ * report, with a button that shows it in Explorer. Called at boot.
+ * @param {Map} Deps - Collaborators (tests) over the real ones: "interrupted"
+ *   (() -> Run or 0), "ask" (FieldReport_Ask's), "open_folder" (Dir -> Boolean).
+ * @returns {Boolean} Whether a notice was shown.
+ */
+FieldReport_ShowInterruptedRun(Deps := 0) {
+	global FIELD_REPORT_TAG
+	Real := Map("interrupted", () => FieldRun_TakeInterruptedInApp(), "ask", FieldReport_Ask,
+		"open_folder", _FieldReport_OpenFolder)
+	if (Deps is Map)
+		for Key, Value in Deps
+			Real[Key] := Value
+	try Run := Real["interrupted"].Call()
+	catch as Err {
+		LoggerError(FIELD_REPORT_TAG, "The interrupted field report could not be read: {1}", Err.Message)
+		return false
+	}
+	if !IsObject(Run)
+		return false
+	Open := t("field_report.open_explorer")
+	Real["ask"].Call(t("field_report.interrupted.title"), FieldReport_InterruptedText(Run, t), Open,
+		t("field_check.close"), _FieldReport_InterruptedAnswer.Bind(Real["open_folder"], Run["dir"], Open))
+	LoggerInfo(FIELD_REPORT_TAG, "The interrupted field report {1} is told.", Run["request_id"])
+	return true
+}
+
+; Shows the partial report's folder when the person asked for it.
+_FieldReport_InterruptedAnswer(OpenFn, Dir, Open, Label) {
+	global FIELD_REPORT_TAG
+	if Label != Open
+		return
+	if !OpenFn.Call(Dir)
+		LoggerError(FIELD_REPORT_TAG, "The interrupted field report folder could not be shown.")
 }

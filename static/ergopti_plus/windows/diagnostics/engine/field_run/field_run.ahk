@@ -252,13 +252,16 @@ _FieldRun_RunInputProbe(Probe, CodesFn, Spec, Done) {
 }
 
 ; The probe itself, once the notice was shown. A probe that could not start
-; (busy, paused, keys held, no focus) is a skip with its reason.
+; (busy, paused, keys held, no focus) is a skip with its reason; one the person
+; skipped from its window (« Passer ce test ») is a skip that says so.
 _FieldRun_InputProbeAfterNotice(Probe, CodesFn, Done) {
 	try Result := Probe.Call()
 	catch as Err {
 		LoggerError(FIELD_RUN_TAG, "Field run input probe raised: {1}", Err.Message)
 		return Done.Call("fail", ["raised"])
 	}
+	if Result["state"] != "done" && Result["reason"] == "skipped"
+		return Done.Call("skip", ["skipped_by_person"])
 	if Result["state"] != "done"
 		return Done.Call("skip", ["not_started_" . Result["reason"]])
 	Done.Call(Result["pass"] ? "pass" : "fail", CodesFn.Call(Result))
@@ -402,8 +405,11 @@ class FieldRunSession {
 			SetTimer(ObjBindMethod(this, "Resume"), -1)
 	}
 
-	/** Stops watching; a running run is closed as interrupted, unless its own reload stops it. */
-	Stop() {
+	/**
+	 * Stops watching; a running run is closed as interrupted, unless its own reload stops it.
+	 * @param {Map|Integer} Cause - "kind", "reason" of the teardown (FieldRun_ShutdownCause); 0 when unknown.
+	 */
+	Stop(Cause := 0) {
 		if this.PollTimer
 			SetTimer(this.PollTimer, 0)
 		this.PollTimer := 0
@@ -415,7 +421,7 @@ class FieldRunSession {
 			LoggerInfo(FIELD_RUN_TAG, "Field run {1} suspended for its timed reload.", this.Run.Request["request_id"])
 			this.Run := 0
 		} else if IsObject(this.Run)
-			this.Finish(true, "teardown")
+			this.Finish(true, (Cause is Map) ? Cause : Map("kind", "unknown", "reason", "teardown"))
 		; A successor may already have published its own readiness: only ours is withdrawn.
 		ReadyPid := 0
 		try {
@@ -720,10 +726,16 @@ class FieldRunSession {
 		SetTimer(ObjBindMethod(this, "Next"), -1)
 	}
 
-	/** Publishes the done marker and frees the session for the next request. */
-	Finish(Interrupted, Cause := "") {
+	/**
+	 * Publishes the done marker and frees the session for the next request.
+	 * @param {Boolean} Interrupted
+	 * @param {Map|Integer} Cause - "kind", "reason" of an interrupted run; the done
+	 *   marker names it with the step it stopped at, as macOS and Linux write it.
+	 */
+	Finish(Interrupted, Cause := 0) {
 		Active := this.Run
 		this.Run := 0
+		StepId := (Active.ActiveStep && !Active.ActiveStep.Settled) ? Active.ActiveStep.Step["id"] : "none"
 		if Active.ActiveStep && Active.ActiveStep.Timer
 			SetTimer(Active.ActiveStep.Timer, 0)
 		Counts := Map()
@@ -733,12 +745,17 @@ class FieldRunSession {
 			"interrupted", FieldRunJsonLiteral(Interrupted ? "true" : "false"), "started_at", Active.StartedAt,
 			"finished_at", _FieldRun_IsoNow(), "elapsed_ms", TickElapsed(Active.StartTick),
 			"verdicts", Active.Verdicts, "counts", Counts, "order", Active.Order)
-		if Interrupted
-			Done["cause"] := Cause
+		if Interrupted {
+			if !(Cause is Map)
+				throw ValueError("An interrupted field run needs its cause.")
+			Done["cause"] := Map("kind", FieldRun_Code(this.Spec, Cause["kind"]),
+				"reason", FieldRun_Code(this.Spec, Cause["reason"]), "step", StepId)
+		}
 		this.Publish(Active.Dir . "\" . this.Spec["files"]["done"], Done)
 		FSDelete(this.Path("running"))
 		if Interrupted
-			LoggerWarn(FIELD_RUN_TAG, "Field run {1} cut short by a {2}; closed as interrupted.", Active.Request["request_id"], Cause)
+			LoggerWarn(FIELD_RUN_TAG, "Field run {1} cut short by a {2} ({3}) during step '{4}'; closed as interrupted.",
+				Active.Request["request_id"], Done["cause"]["kind"], Done["cause"]["reason"], StepId)
 		else
 			LoggerSuccess(FIELD_RUN_TAG, "Field run {1} finished.", Active.Request["request_id"])
 		this.Notify(Active, "finished", Map("request_id", Active.Request["request_id"], "interrupted", Interrupted),
@@ -798,20 +815,30 @@ class FieldRunSession {
 		if !IsObject(this.Run) || !(this.Run.Observer is Map)
 			return false
 		Id := this.Run.Request["request_id"]
-		this.Finish(true, "cancelled")
+		this.Finish(true, Map("kind", "cancelled", "reason", "user_cancelled"))
 		LoggerInfo(FIELD_RUN_TAG, "In-app field run {1} cancelled by the person.", Id)
 		return true
 	}
 
 	; Each file is replaced whole, so the collector never reads half a document.
 	Publish(Target, Document) {
-		Stage := Target . ".tmp-" . this.Pid
-		if !FSWriteDurable(Stage, FieldRun_Json(Document) . "`n")
-			throw Error("The field run file could not be staged: " . Target)
-		if !FSAtomicMoveReplace(Stage, Target, &NativeError) {
-			FSDelete(Stage)
-			throw OSError(NativeError, -1, "The field run file could not be published: " . Target)
-		}
+		_FieldRun_Publish(Target, Document, this.Pid)
+	}
+}
+
+/**
+ * Replaces one field run file whole: a staged copy, then one rename.
+ * @param {String} Target
+ * @param {Map} Document
+ * @param {Integer} Pid - The writer, which names the staged copy.
+ */
+_FieldRun_Publish(Target, Document, Pid) {
+	Stage := Target . ".tmp-" . Pid
+	if !FSWriteDurable(Stage, FieldRun_Json(Document) . "`n")
+		throw Error("The field run file could not be staged: " . Target)
+	if !FSAtomicMoveReplace(Stage, Target, &NativeError) {
+		FSDelete(Stage)
+		throw OSError(NativeError, -1, "The field run file could not be published: " . Target)
 	}
 }
 
@@ -864,13 +891,7 @@ FieldRun_StartInApp() {
 	Spec := FieldRun_LoadProtocol(_SharedDir . "\diagnostics\data\field_run_protocol.json")
 	Runners := FieldRun_Runners()
 	Steps := FieldRun_LoadSteps(_DriverDir . "\diagnostics\data\field_run_steps.json", Spec, Runners)
-	Installed := Spec["folder"]["windows"]
-	Base := EnvGet(Installed["base"])
-	if Base == ""
-		throw Error("The in-app field run folder is unresolved: %" . Installed["base"] . "% is empty.")
-	Folder := Base
-	for Segment in Installed["segments"]
-		Folder .= "\" . Segment
+	Folder := _FieldRun_InstalledFolder(Spec)
 	Session := FieldRunSession(Spec, Steps, Folder, ProcessExist(),
 		Map("poll_ms", TimingsGet("ui", "field_run_poll_ms"), "runners", Runners,
 			"reload", () => ReloadPreservingSuspend(), "reload_ms", ReloadTimingResult))
@@ -880,12 +901,181 @@ FieldRun_StartInApp() {
 	return Session
 }
 
-/** Retires the developer field run. */
-FieldRun_Stop() {
+/**
+ * The installed field run folder the shared protocol declares (folder.windows).
+ * @param {Map} Spec - The protocol.
+ * @returns {String}
+ * @throws {Error} When its base variable is empty.
+ */
+_FieldRun_InstalledFolder(Spec) {
+	Installed := Spec["folder"]["windows"]
+	Base := EnvGet(Installed["base"])
+	if Base == ""
+		throw Error("The in-app field run folder is unresolved: %" . Installed["base"] . "% is empty.")
+	Folder := Base
+	for Segment in Installed["segments"]
+		Folder .= "\" . Segment
+	return Folder
+}
+
+/**
+ * The cause a run cut short by this driver's exit is closed with, as macOS and
+ * Linux name it: a reload, else an exit, with AutoHotkey's exit reason.
+ * @param {String} Reason - The OnExit reason (Reload, Exit, Menu, Logoff, …).
+ * @returns {Map} "kind", "reason".
+ */
+FieldRun_ShutdownCause(Reason) {
+	Code := (Reason is String) ? StrLower(Reason) : ""
+	if !RegExMatch(Code, "^[a-z]{1,32}$")
+		Code := "unknown"
+	return Map("kind", Code == "reload" ? "reload" : "exit", "reason", Code)
+}
+
+/**
+ * Retires the field run; a run still going is closed as interrupted with Cause.
+ * @param {Map|Integer} Cause - From FieldRun_ShutdownCause; 0 when unknown.
+ */
+FieldRun_Stop(Cause := 0) {
 	global _FieldRun
 	if !IsObject(_FieldRun)
 		return
-	_FieldRun.Stop()
+	_FieldRun.Stop(Cause)
 	_FieldRun := 0
 	LoggerInfo(FIELD_RUN_TAG, "Developer field run retired.")
+}
+
+
+
+
+
+; =========================================
+; =========================================
+; ======= 5/ Interrupted in-app run =======
+; =========================================
+; =========================================
+
+; The causes a run is not told for at the next start: the person stopped it
+; and saw its end in the window.
+global FIELD_RUN_QUIET_CAUSES := Map("cancelled", true)
+
+/**
+ * The in-app run a reload, a quit or a crash cut short that nobody was told
+ * about yet, as _shared/diagnostics/engine/field_run/in_app.lua interrupted_run
+ * finds it: the latest in-app results folder whose done marker is absent, or
+ * interrupted and not yet reported. The step it stopped at is the one its
+ * done marker names, else the first accepted step without a result file. A
+ * done marker without a cause (closed by the next session, CloseInterrupted)
+ * or none at all is a run lost without a teardown.
+ * @param {String} Results - The results folder.
+ * @param {Map} Spec - The protocol.
+ * @returns {Map|Integer} "request_id", "dir", "index", "step", "total", "kind",
+ *   "reason", "done" (the parsed done marker or 0); 0 when there is none to tell.
+ */
+FieldRun_InterruptedRun(Results, Spec) {
+	Latest := ""
+	Prefix := Spec["in_app_prefix"]
+	if DirExist(Results)
+		Loop Files Results . "\*", "D"
+			if (SubStr(A_LoopFileName, 1, StrLen(Prefix)) == Prefix) && (Latest == "" || StrCompare(A_LoopFileName, Latest) > 0)
+				Latest := A_LoopFileName
+	if Latest == ""
+		return 0
+	Dir := Results . "\" . Latest
+	Accepted := _FieldRun_ReadDocument(Dir . "\" . Spec["files"]["accepted"])
+	if !(Accepted is Map) || !(Accepted.Get("steps", 0) is Array)
+		return 0
+	Done := 0
+	if FileExist(Dir . "\" . Spec["files"]["done"]) {
+		Done := _FieldRun_ReadDocument(Dir . "\" . Spec["files"]["done"])
+		if !(Done is Map) || Done.Get("interrupted", 0) != true || Done.Get("reported", 0) == true
+			return 0
+	}
+	Cause := (Done is Map) && (Done.Get("cause", 0) is Map) ? Done["cause"]
+		: Map("kind", "lost", "reason", "no_teardown")
+	if FIELD_RUN_QUIET_CAUSES.Has(Cause.Get("kind", ""))
+		return 0
+	Index := 0, Step := ""
+	for Position, Id in Accepted["steps"] {
+		if !FileExist(Format("{1}\{2:02d}_{3}.json", Dir, Position, Id)) {
+			Index := Position, Step := Id
+			break
+		}
+	}
+	Named := Cause.Get("step", "")
+	if (Named is String) && Named != "" && Named != "none"
+		for Position, Id in Accepted["steps"]
+			if Id == Named
+				Index := Position, Step := Id
+	return Map("request_id", Latest, "dir", Dir, "index", Index, "step", Step, "total", Accepted["steps"].Length,
+		"kind", Cause.Get("kind", "lost"), "reason", Cause.Get("reason", "no_teardown"), "done", Done)
+}
+
+; One field run document, or 0 when it is absent or does not parse.
+_FieldRun_ReadDocument(Path) {
+	try Text := FSReadUtf8Exact(Path)
+	catch
+		return 0
+	if !(Text is String)
+		return 0
+	try return JsonParse(Text)
+	catch
+		return 0
+}
+
+/**
+ * The done marker that marks an interrupted run reported, so it is told once:
+ * its own marker with reported set, or, for a run that has none, an
+ * interrupted one with its lost cause.
+ * @param {Map} Run - From FieldRun_InterruptedRun.
+ * @param {Map} Spec - The protocol.
+ * @param {Integer} Pid - This process.
+ * @returns {Map}
+ */
+FieldRun_ReportedDone(Run, Spec, Pid) {
+	Document := Map()
+	if Run["done"] is Map {
+		for Key, Value in Run["done"]
+			Document[Key] := Value
+		; The parse made JSON true a number, and may read an empty list as an object
+		Document["interrupted"] := FieldRunJsonLiteral("true")
+		for Key in ["verdicts", "counts"]
+			if Document.Has(Key) && !(Document[Key] is Map)
+				Document[Key] := Map()
+		if !(Document.Get("order", 0) is Array)
+			Document["order"] := []
+	} else {
+		Document := Map("schema", Spec["schema"], "request_id", Run["request_id"], "pid", Pid,
+			"interrupted", FieldRunJsonLiteral("true"),
+			"cause", Map("kind", Run["kind"], "reason", Run["reason"], "step", Run["step"] == "" ? "none" : Run["step"]),
+			"finished_at", _FieldRun_IsoNow(), "verdicts", Map(), "order", [])
+	}
+	Document["reported"] := FieldRunJsonLiteral("true")
+	return Document
+}
+
+/**
+ * Takes the in-app run its driver died under from a field run folder and marks
+ * its done marker reported, so the next start tells it once. Read at boot,
+ * before any run of this lifecycle: the window of that run died with its driver.
+ * @param {String} Folder - The field run folder; "" for the running session's,
+ *   else the installed one (folder.windows).
+ * @returns {Map|Integer} From FieldRun_InterruptedRun, 0 when there is none.
+ */
+FieldRun_TakeInterruptedInApp(Folder := "") {
+	global _FieldRun, _SharedDir
+	Spec := IsObject(_FieldRun) ? _FieldRun.Spec
+		: FieldRun_LoadProtocol(_SharedDir . "\diagnostics\data\field_run_protocol.json")
+	if Folder == ""
+		Folder := IsObject(_FieldRun) ? _FieldRun.Folder : _FieldRun_InstalledFolder(Spec)
+	Run := FieldRun_InterruptedRun(Folder . "\" . Spec["files"]["results"], Spec)
+	if !IsObject(Run)
+		return 0
+	try _FieldRun_Publish(Run["dir"] . "\" . Spec["files"]["done"], FieldRun_ReportedDone(Run, Spec, ProcessExist()),
+		ProcessExist())
+	catch as Err
+		LoggerError(FIELD_RUN_TAG, "The interrupted field run {1} could not be marked reported: {2}", Run["request_id"],
+			Err.Message)
+	LoggerWarn(FIELD_RUN_TAG, "In-app field run {1} was cut short at step {2} ({3}: {4}).", Run["request_id"],
+		Run["step"] == "" ? "none" : Run["step"], Run["kind"], Run["reason"])
+	return Run
 }

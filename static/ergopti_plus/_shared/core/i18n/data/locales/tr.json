@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "sürücü duraklatıldı",
 	"input_probe.reason.foreground": "denetim penceresi klavye odağını koruyamadı",
 	"input_probe.reason.keys_held": "bir değiştirici tuş veya Caps Lock açık",
+	"input_probe.reason.skipped": "penceresinden atladınız",
 	"input_probe.scenario.expansion": "Genişletme",
 	"input_probe.scenario.paste": "Yapıştırma",
 	"input_probe.scenario.prediction": "Tahmin",

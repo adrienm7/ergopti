@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "מנהל ההתקן מושהה",
 	"input_probe.reason.foreground": "חלון הבדיקה לא שמר על מיקוד המקלדת",
 	"input_probe.reason.keys_held": "מקש משנה או Caps Lock פעילים",
+	"input_probe.reason.skipped": "דילגת עליה מהחלון שלה",
 	"input_probe.scenario.expansion": "הרחבה",
 	"input_probe.scenario.paste": "הדבקה",
 	"input_probe.scenario.prediction": "חיזוי",

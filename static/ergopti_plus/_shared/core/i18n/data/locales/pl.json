@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "sterownik jest wstrzymany",
 	"input_probe.reason.foreground": "okno testu nie utrzymało fokusu klawiatury",
 	"input_probe.reason.keys_held": "aktywny jest klawisz modyfikujący lub Caps Lock",
+	"input_probe.reason.skipped": "pominięto go w jego oknie",
 	"input_probe.scenario.expansion": "Rozwinięcie",
 	"input_probe.scenario.paste": "Wklejanie",
 	"input_probe.scenario.prediction": "Podpowiedź",

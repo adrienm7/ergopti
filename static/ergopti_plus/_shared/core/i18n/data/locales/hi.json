@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "ड्राइवर रुका हुआ है",
 	"input_probe.reason.foreground": "जाँच विंडो कीबोर्ड फ़ोकस नहीं रख सकी",
 	"input_probe.reason.keys_held": "कोई मॉडिफ़ायर कुंजी या Caps Lock चालू है",
+	"input_probe.reason.skipped": "आपने इसे इसकी विंडो से छोड़ दिया",
 	"input_probe.scenario.expansion": "विस्तार",
 	"input_probe.scenario.paste": "पेस्ट",
 	"input_probe.scenario.prediction": "अनुमान",

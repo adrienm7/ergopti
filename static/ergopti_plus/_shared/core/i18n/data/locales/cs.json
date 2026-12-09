@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "ovladač je pozastaven",
 	"input_probe.reason.foreground": "okno kontroly neudrželo fokus klávesnice",
 	"input_probe.reason.keys_held": "je aktivní modifikační klávesa nebo Caps Lock",
+	"input_probe.reason.skipped": "přeskočili jste ji v jejím okně",
 	"input_probe.scenario.expansion": "Rozbalení",
 	"input_probe.scenario.paste": "Vložení",
 	"input_probe.scenario.prediction": "Predikce",

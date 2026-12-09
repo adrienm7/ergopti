@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "драйвер призупинено",
 	"input_probe.reason.foreground": "вікно перевірки не втримало фокус клавіатури",
 	"input_probe.reason.keys_held": "натиснуто клавішу-модифікатор або ввімкнено Caps Lock",
+	"input_probe.reason.skipped": "ви пропустили її у її вікні",
 	"input_probe.scenario.expansion": "Розгортання",
 	"input_probe.scenario.paste": "Вставлення",
 	"input_probe.scenario.prediction": "Підказка",

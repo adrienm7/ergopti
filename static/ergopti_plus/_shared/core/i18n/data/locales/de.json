@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "der Treiber ist pausiert",
 	"input_probe.reason.foreground": "das Prüffenster konnte den Tastaturfokus nicht behalten",
 	"input_probe.reason.keys_held": "eine Zusatztaste oder die Feststelltaste ist aktiv",
+	"input_probe.reason.skipped": "Sie haben sie in ihrem Fenster übersprungen",
 	"input_probe.scenario.expansion": "Expansion",
 	"input_probe.scenario.paste": "Einfügen",
 	"input_probe.scenario.prediction": "Vorhersage",

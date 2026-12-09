@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "ドライバーが一時停止中です",
 	"input_probe.reason.foreground": "チェック用ウィンドウがキーボードフォーカスを保持できませんでした",
 	"input_probe.reason.keys_held": "修飾キーまたは Caps Lock がオンです",
+	"input_probe.reason.skipped": "ウィンドウからスキップしました",
 	"input_probe.scenario.expansion": "展開",
 	"input_probe.scenario.paste": "貼り付け",
 	"input_probe.scenario.prediction": "予測",

@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "برنامج التشغيل متوقف مؤقتًا",
 	"input_probe.reason.foreground": "لم تحتفظ نافذة الفحص بتركيز لوحة المفاتيح",
 	"input_probe.reason.keys_held": "مفتاح تعديل أو Caps Lock مفعّل",
+	"input_probe.reason.skipped": "تخطيته من نافذته",
 	"input_probe.scenario.expansion": "التوسيع",
 	"input_probe.scenario.paste": "اللصق",
 	"input_probe.scenario.prediction": "التنبؤ",

@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "il driver è in pausa",
 	"input_probe.reason.foreground": "la finestra del controllo non ha mantenuto il focus della tastiera",
 	"input_probe.reason.keys_held": "un tasto modificatore o Bloc Maiusc è attivo",
+	"input_probe.reason.skipped": "l’hai saltato dalla sua finestra",
 	"input_probe.scenario.expansion": "Espansione",
 	"input_probe.scenario.paste": "Incolla",
 	"input_probe.scenario.prediction": "Previsione",

@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "驱动已暂停",
 	"input_probe.reason.foreground": "检查窗口未能保持键盘焦点",
 	"input_probe.reason.keys_held": "有修饰键或 Caps Lock 处于开启状态",
+	"input_probe.reason.skipped": "你已在其窗口中跳过",
 	"input_probe.scenario.expansion": "展开",
 	"input_probe.scenario.paste": "粘贴",
 	"input_probe.scenario.prediction": "预测",

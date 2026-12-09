@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "drivrutinen är pausad",
 	"input_probe.reason.foreground": "kontrollfönstret kunde inte behålla tangentbordsfokus",
 	"input_probe.reason.keys_held": "en modifierartangent eller Caps Lock är aktiv",
+	"input_probe.reason.skipped": "du hoppade över den från dess fönster",
 	"input_probe.scenario.expansion": "Expansion",
 	"input_probe.scenario.paste": "Klistra in",
 	"input_probe.scenario.prediction": "Förslag",

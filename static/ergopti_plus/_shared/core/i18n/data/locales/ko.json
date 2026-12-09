@@ -2820,6 +2820,7 @@
 	"input_probe.reason.paused": "드라이버가 일시 중지되어 있습니다",
 	"input_probe.reason.foreground": "검사 창이 키보드 포커스를 유지하지 못했습니다",
 	"input_probe.reason.keys_held": "수정 키 또는 Caps Lock이 켜져 있습니다",
+	"input_probe.reason.skipped": "창에서 건너뛰었습니다",
 	"input_probe.scenario.expansion": "확장",
 	"input_probe.scenario.paste": "붙여넣기",
 	"input_probe.scenario.prediction": "예측",
