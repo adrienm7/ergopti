@@ -1,4 +1,4 @@
---- layouts/engine/composer/studio_corpus_text.lua
+--- _shared/layouts/engine/composer/studio_corpus_text.lua
 
 --- ==============================================================================
 --- MODULE: Ergopti Studio Built-in Corpus Texts

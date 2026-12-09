@@ -22,9 +22,6 @@ local M = {}
 local StudioHotstrings = require("hotstrings.engine.studio_hotstrings")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 
--- The category the main personal file loads as.
-local PERSONAL_CATEGORY = "personal"
-
 
 
 
@@ -47,8 +44,11 @@ function M.ports(deps)
 		section_enabled = function(group, section) return config.is_section_enabled(group, section) == true end,
 		personal_sources = function()
 			local sources = {}
+			-- The scope owner names the category personal.toml loads as; read here
+			-- only, so loading these ports stays light.
+			local personal = require("hotstrings.engine.catalogue.scope").PERSONAL_CATEGORY
 			for id, category in pairs(config.get_categories()) do
-				if (id == PERSONAL_CATEGORY or PersonalFiles.components(id) ~= nil)
+				if (id == personal or PersonalFiles.components(id) ~= nil)
 					and type(category) == "table" and type(category.path) == "string" then
 					sources[#sources + 1] = { group = id, path = category.path }
 				end

@@ -435,26 +435,26 @@ LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports := 0) {
 		for Name, Port in Ports
 			Defaults[Name] := Port
 	Folder := Defaults["cache_dir"].Call() . Settings["cache_folder"] . "\"
-	File := Folder . Text["sha256"] . "." . Text["ext"]
-	if _LayEdWin_CorpusWaiting.Has(File) {
-		_LayEdWin_CorpusWaiting[File].Push(OnDone)
+	CachePath := Folder . Text["sha256"] . "." . Text["ext"]
+	if _LayEdWin_CorpusWaiting.Has(CachePath) {
+		_LayEdWin_CorpusWaiting[CachePath].Push(OnDone)
 		return
 	}
-	if !Text["refresh"] && FSSize(File) == Text["bytes"] {
+	if !Text["refresh"] && FSSize(CachePath) == Text["bytes"] {
 		try {
-			Bytes := FSReadBytesStrict(File)
+			Bytes := FSReadBytesStrict(CachePath)
 			if Bytes.Size == Text["bytes"] {
 				OnDone.Call(true, CryptoBase64Encode(Bytes))
 				return
 			}
 		} catch as Err
-			LoggerWarn("LayoutEditorWindow", "The cached built-in corpus text {1} is unreadable: {2}.", File, Err.Message)
-		LoggerWarn("LayoutEditorWindow", "The cached built-in corpus text {1} is downloaded again.", File)
+			LoggerWarn("LayoutEditorWindow", "The cached built-in corpus text {1} is unreadable: {2}.", CachePath, Err.Message)
+		LoggerWarn("LayoutEditorWindow", "The cached built-in corpus text {1} is downloaded again.", CachePath)
 	}
-	_LayEdWin_CorpusWaiting[File] := [OnDone]
+	_LayEdWin_CorpusWaiting[CachePath] := [OnDone]
 	Settle(Ok, DataOrDetail) {
 		global _LayEdWin_CorpusWaiting
-		Waiting := _LayEdWin_CorpusWaiting.Has(File) ? _LayEdWin_CorpusWaiting.Delete(File) : []
+		Waiting := _LayEdWin_CorpusWaiting.Has(CachePath) ? _LayEdWin_CorpusWaiting.Delete(CachePath) : []
 		for Callback in Waiting {
 			if Ok
 				Callback.Call(true, DataOrDetail)
@@ -467,12 +467,12 @@ LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports := 0) {
 		Settle(false, Detail)
 	}
 	Url := Defaults["url"].Call(Settings["folder"], Text["path"])
-	Partial := File . ".download"
+	Partial := CachePath . ".download"
 	LoggerStart("LayoutEditorWindow", "Downloading the built-in corpus text {1}.", Text["path"])
 	try {
 		DirCreate(Folder)
-		if !FSDelete(File) || !FSDelete(Partial)
-			throw Error("cannot clear the previous copy of " . File)
+		if !FSDelete(CachePath) || !FSDelete(Partial)
+			throw Error("cannot clear the previous copy of " . CachePath)
 	} catch as Err {
 		Fail(Err.Message)
 		return
@@ -483,13 +483,13 @@ LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports := 0) {
 		Size := FSSize(OutputOwner.Path)
 		if (Size != Text["bytes"])
 			return Fail(Format("{1} has {2} bytes instead of {3}", Url, Size, Text["bytes"]))
-		if !OutputOwner.Publish(File)
-			return Fail("cannot rename the download into " . File)
-		try Bytes := FSReadBytesStrict(File)
+		if !OutputOwner.Publish(CachePath)
+			return Fail("cannot rename the download into " . CachePath)
+		try Bytes := FSReadBytesStrict(CachePath)
 		catch as ReadErr
-			return Fail(File . " could not be read: " . ReadErr.Message)
+			return Fail(CachePath . " could not be read: " . ReadErr.Message)
 		if (Bytes.Size != Text["bytes"])
-			return Fail(File . " changed after its download")
+			return Fail(CachePath . " changed after its download")
 		LoggerSuccess("LayoutEditorWindow", "Downloaded the built-in corpus text {1} ({2} bytes).", Text["path"], Bytes.Size)
 		Settle(true, CryptoBase64Encode(Bytes))
 	}
@@ -813,7 +813,7 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 	if !(HSE_CascadeMaxArrows is Integer)
 		throw Error("the cascade bound is not a whole number")
 	return Map("sections", Enabled, "personal", Personal, "terminators", _LayEdWin_StudioTerminators(),
-		"cascade_max_arrows", HSE_CascadeMaxArrows)
+		ConfigLeaf.CASCADE_MAX_ARROWS, HSE_CascadeMaxArrows)
 }
 
 /**

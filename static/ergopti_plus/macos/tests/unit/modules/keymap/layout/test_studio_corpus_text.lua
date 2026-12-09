@@ -35,9 +35,8 @@ end, Registry.raw_url(located, ""))
 
 helpers.describe("Studio corpus text ports (macOS)", function()
 	helpers.it("fills every port the shared read needs from the driver (studio-corpus-text)", function()
-		local source = assert(io.open(helpers.driver_root() .. "/modules/keymap/layout_registry.lua", "rb"))
-		local text = source:read("*a")
-		source:close()
+		-- Found by what it declares, not by its path, so a move keeps the check.
+		local text = assert(helpers.read_driver_unit("studio_corpus_text = {"))
 		local body = text:match("studio_corpus_text = {(.-)\n\t\t},\n")
 		helpers.assert_true(body ~= nil, "the default collaborators carry studio_corpus_text")
 		for _, port in ipairs({ "cache_dir", "size", "ensure_dir", "rename", "download" }) do
