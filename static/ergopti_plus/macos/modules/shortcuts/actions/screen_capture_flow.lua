@@ -303,9 +303,13 @@ function M.settle(capture)
 		logger().info(LOG, "screencapture sent the image to the clipboard (Control held).")
 		return M.OUTCOME_COPIED
 	end
-	-- Whether the capture was interactive and what screencapture printed tell
-	-- an Escape that macOS reports as success from a capture it refused (field
-	-- log 2026-10-30 10:15: one interactive region capture, nothing else known).
+	-- An Escape during an interactive capture: macOS exits 0, writes no file and
+	-- prints nothing (field report 2026-12-09: the maintainer pressed Escape and
+	-- got exactly interactive=true, stderr=empty). A capture macOS refuses prints
+	-- its reason, and a full-screen capture has no Escape, so both stay failures.
+	if capture.interactive == true and stderr == "" then
+		return M.OUTCOME_CANCELLED
+	end
 	return M.OUTCOME_FAILED, string.format(
 		"screencapture exited with code 0 but produced no image (interactive=%s, stderr=%s)",
 		tostring(capture.interactive == true), stderr ~= "" and stderr or "empty")
