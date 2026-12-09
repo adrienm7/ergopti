@@ -39,6 +39,8 @@ const INVENTORY = {
 		'the first stage of every keystroke: two tap-hold trackers plus the whole EVT_KB_DOWN fan-out, inside the hook callback',
 	'Hook.KeyUp': 'the release half of the same path — a slow release is a stuck-feeling key',
 	RemapEmit: 'the layout remap that turns a physical key into the emitted one',
+	'GameKeys.ForegroundDecide':
+		'the game keys decision of a new window in front (its process, the installed layout, a layout switch), moved out of the #HotIf criteria where a slow query let keys through unremapped',
 	OnChar: 'the character event both the hotstring engine and the LLM bridge consume',
 	'HSE.FeedChar': 'the hotstring engine consuming one character',
 	'HSE.Dispatch': 'the hotstring engine deciding and firing an expansion',

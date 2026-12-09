@@ -268,6 +268,11 @@ _AltGrFamilyOnForeground(HWinEventHook, Event, Hwnd, IdObject, IdChild, IdEventT
 	; A listed game in front enters game mode (and may switch its layout) first.
 	if IsSet(GameChatMode_OnForeground)
 		GameChatMode_OnForeground()
+	; The game keys decide the new window here, never inside a key's #HotIf.
+	if IsSet(GameKeys_OnForeground)
+		try GameKeys_OnForeground()
+		catch as Err
+			LoggerError("AltGrDetect", "The game keys could not decide the window in front: {1}.", Err.Message)
 	AltGrFamilyFollow(GetForegroundKeyboardLayout())
 	; This hook is the driver's one foreground-change owner: switching window is
 	; user activity, so a pending AI prediction stops (2026-11-06).
