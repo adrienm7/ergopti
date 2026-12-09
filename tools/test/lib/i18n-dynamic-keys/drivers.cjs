@@ -79,6 +79,7 @@ const WIN_PROXY_PARSE = ROOT + 'windows/core/network/adapters/proxy_override.ahk
 const WIN_BRIGHTNESS = ROOT + 'windows/adapters/screen_brightness.ahk';
 const WIN_TAP_HOLD_WRITER = ROOT + 'windows/platform/remap/tap_hold_writer.ahk';
 const WIN_FIELD_REPORT = ROOT + 'windows/diagnostics/ui/field_check/field_report.ahk';
+const WIN_FIELD_RUN_STEPS = ROOT + 'windows/diagnostics/data/field_run_steps.json';
 const WIN_CONFIG_KEYS = ROOT + 'windows/_generated/config_keys.ahk';
 
 // ==========================================
@@ -408,7 +409,7 @@ module.exports = [
 	},
 	{
 		prefix: 'menu.debug.',
-		files: [DEBUG_REPORT, WIN_FIELD_REPORT],
+		files: [DEBUG_REPORT],
 		source:
 			'the debug menu rows of the menu_slots table, and the Tests rows of FieldReport_RowChecks',
 		keys: () =>
@@ -416,6 +417,17 @@ module.exports = [
 				...ctx.keysOf('menu.debug.', Object.keys(ctx.literal(DEBUG_REPORT, 'menu_slots'))),
 				...ctx.keysOf('menu.debug.', fieldReportRows())
 			].filter((key, index, keys) => keys.indexOf(key) === index)
+	},
+	{
+		prefix: 'field_report.step_title.',
+		files: [WIN_FIELD_REPORT],
+		source:
+			'the step ids of the Windows field run declaration (windows/diagnostics/data/field_run_steps.json)',
+		keys: () =>
+			ctx.keysOf(
+				'field_report.step_title.',
+				ctx.json(WIN_FIELD_RUN_STEPS).steps.map((step) => step.id)
+			)
 	},
 	{
 		prefix: 'menu.hotstrings.user_code.problem_',

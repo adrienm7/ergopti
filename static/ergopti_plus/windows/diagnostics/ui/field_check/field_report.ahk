@@ -549,13 +549,10 @@ _FieldReport_OpenFolder(Dir) {
 	return true
 }
 
-; A step reads as the Tests row that also runs its check alone, else its id.
+; A step reads as its own localized title in the window, never its id (field
+; report 2026-12-09, macOS: most steps showed their raw id).
 _FieldReport_StepTitle(Step) {
-	Check := Step.Get("check", "")
-	for Row, RowCheck in FieldReport_RowChecks()
-		if (RowCheck != "") && (RowCheck == Check)
-			return t("menu.debug." . Row)
-	return ""
+	return t("field_report.step_title." . Step["id"])
 }
 
 /**

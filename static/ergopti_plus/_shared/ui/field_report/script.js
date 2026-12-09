@@ -160,7 +160,7 @@
 		run.not_run.forEach(function (step) {
 			var reason = REASON_KEYS[step.reason];
 			stepLine(
-				step.id,
+				step.title || step.id,
 				'not_run',
 				t('field_report.state.not_run') + (reason ? ' — ' + t(reason) : '')
 			);
