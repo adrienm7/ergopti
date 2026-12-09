@@ -530,8 +530,10 @@ Test("menu live apply: category switches follow live where their content allows 
 ; A hotstring category with a reload-only section flips live while it is off.
 _MLA_GuardedCategoryFollowsItsSection() {
 	global Features
-	Loc := FeatureDesiredLocateV2(Features, "hotstrings.autocorrection.multiple_punctuation_marks")
-	Assert(Loc is Map, "the multiple-punctuation section resolves")
+	Loc := FeatureDesiredLocateV2(Features, "hotstrings.french_autocorrection.multiple_punctuation_marks")
+	if !(Loc is Map)
+		Loc := FeatureDesiredLocateV2(Features, "hotstrings.autocorrection.multiple_punctuation_marks")
+	Assert(Loc is Map, "the multiple-punctuation section resolves under one of its spellings")
 	Node := Loc["v2_node"], Key := Loc["key"]
 	Saved := Node[Key]
 	try {
@@ -539,15 +541,15 @@ _MLA_GuardedCategoryFollowsItsSection() {
 		if (Node[Key] is Map) {
 			SavedEnabled := Node[Key].Get("enabled", false)
 			Node[Key]["enabled"] := false
-			AssertTrue(_IsLiveHotstringCategory("Autocorrection"), "off: the category flips live")
+			AssertTrue(_IsLiveHotstringCategory("FrenchAutocorrection"), "off: the category flips live")
 			Node[Key]["enabled"] := true
-			AssertFalse(_IsLiveHotstringCategory("Autocorrection"), "on: the category still reloads")
+			AssertFalse(_IsLiveHotstringCategory("FrenchAutocorrection"), "on: the category still reloads")
 			Node[Key]["enabled"] := SavedEnabled
 		} else {
 			Node[Key] := false
-			AssertTrue(_IsLiveHotstringCategory("Autocorrection"), "off: the category flips live")
+			AssertTrue(_IsLiveHotstringCategory("FrenchAutocorrection"), "off: the category flips live")
 			Node[Key] := true
-			AssertFalse(_IsLiveHotstringCategory("Autocorrection"), "on: the category still reloads")
+			AssertFalse(_IsLiveHotstringCategory("FrenchAutocorrection"), "on: the category still reloads")
 		}
 	} finally Node[Key] := Saved
 }

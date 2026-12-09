@@ -1241,15 +1241,26 @@ _ConfigCandidateCategoryEnabled(CategoryTarget, Category) {
 ; gates all of these at once and still reloads.
 _IsLiveHotstringCategory(Category) {
 		static Live := Map("Rolls", true, "SFBsReduction", true, "MagicKey", true, "Personal", true)
+		; The multiple-punctuation rule moved to the French pack: both spellings
+		; are read, and the one the running Features resolves decides.
+		static Punctuation := ["hotstrings.french_autocorrection.multiple_punctuation_marks",
+				"hotstrings.autocorrection.multiple_punctuation_marks"]
 		static Guarded := Map(
-				"DistancesReduction", "hotstrings.distances_reduction.dead_key_e_circumflex",
-				"Autocorrection", "hotstrings.autocorrection.multiple_punctuation_marks",
-				"DynamicHotstrings", ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE)
+				"DistancesReduction", ["hotstrings.distances_reduction.dead_key_e_circumflex"],
+				"Autocorrection", Punctuation,
+				"FrenchAutocorrection", Punctuation,
+				"DynamicHotstrings", [ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE])
 		if Live.Has(Category)
 				return true
 		if !Guarded.Has(Category)
 				return false
-		return !ReadFeatureStateV2(Guarded[Category]).Get("enabled", false)
+		for Path in Guarded[Category] {
+				State := ReadFeatureStateV2(Path)
+				if State.Has("enabled")
+						return !State["enabled"]
+		}
+		; A section that resolves nowhere cannot be proven off: reload.
+		return false
 }
 
 ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0) {
