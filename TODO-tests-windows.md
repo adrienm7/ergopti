@@ -145,15 +145,6 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       every `capture-N.png`; it is bounded now (`[screen_vision] capture_keep_requests`, dead-process queues swept at
       start, the queue folder deleted at stop). Confirm with the reporter which subfolder weighed 16 GB, and that no
       other file in `%LOCALAPPDATA%\Ergopti` grows without bound.
-- [ ] **Keyboard hook reinstall guard** (`platform/input/keyboard_hook_guard.ahk`): a held modifier survives a
-      reinstall tick; a hook removed on purpose comes back (the hook's key-state reset on reinstall is unproven).
-- [ ] **Auto-click at the exact scale ratio:** at 125 % and 150 % display scale, a button captured at the other scale
-      is found and clicked (`AutoClickRatio`, C# `DisplayScaleAt`, the worker's `display_scale`).
-- [ ] **Magic key text bound:** a magic press typing 256 characters (`magic_types_max`) does not make Windows drop
-      the keyboard hook (`LowLevelHooksTimeout`).
-- [ ] **Hotstring output templates** (issue #113): a template with `{clipboard}` and `{date:YYYY-MM-DD}` in a
-      browser, in Notepad and in a secure field (refused); `{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}`; `{wait:2s}`;
-      `{url}` in Chrome, Edge, Firefox and Brave.
 
 ### Typing, hotstrings and shortcuts
 
