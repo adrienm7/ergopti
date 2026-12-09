@@ -414,9 +414,25 @@ powershell`), and the queue folder holds at most `[screen_vision] capture_keep_r
       « not run here » with their reason. At the end: the verdict, the counts and « Saved in: » the results folder;
       « Show in File Explorer » opens that folder, « Copy report » puts the complete report on the clipboard, « Create a
       GitHub issue » opens the bug form with the version, Driver « Windows » and the `check=field_report` line, and
-      Ctrl+V into Full report pastes the complete report. Run it again and click « Stop the run », and once more and
-      close the window with its close box during the run: the log says « cancelled by the person » and the report
-      is interrupted. The window follows the Configuration menu's reading font and light or dark appearance.
+      Ctrl+V into Full report pastes the complete report. Run it again and click « Stop the run »: the log says
+      « cancelled by the person » and the report is interrupted. The window follows the Configuration menu's reading
+      font and light or dark appearance.
+- [ ] **Field report never goes on unseen (2026-12-09):** during « Lancer le field report », press Escape, then
+      click « Fermer », then the window's close box: each time a question « Le field report est encore en cours.
+      L'arrêter ? » appears above it with « Continuer » focused, and the window stays where it is. Press Enter: the
+      run goes on. Ask once more and click « Arrêter le field report »: the window closes and the log says « The
+      person stopped the field report run from its window ». During a run, put another window in front: at the next
+      step (not an input probe) the field report window comes back in front.
+- [ ] **Interrupted field report told at the next start (2026-12-09):** start « Lancer le field report » and, during
+      the run, choose « Recharger » in the tray (or quit Ergopti, or end its process in the Task Manager). At the next
+      start a window « Field report interrompu » says « Le field report s'est arrêté au test N sur M (step title) : »
+      with the cause (reloaded, quit, or stopped without closing the run) and the folder of the partial report;
+      « Afficher dans l'Explorateur » opens that folder. Reload once more: nothing is shown again. A run you stopped
+      yourself is never told.
+- [ ] **Input probe window explains and can be skipped (2026-12-09):** during « Lancer le field report », the «
+      Vérification de la saisie » window says that Ergopti types a short test by itself, counts down, and has «
+      Passer ce test » underneath; clicking it ends the step as skipped (`skipped_by_person` in the report) without
+      a dialog, and the run goes on. From the Tests menu the same click closes the check without a message.
 - [ ] **Input probes inside the field report (2026-11-24):** during « Lancer le field report », a notification
       « Une mesure de saisie démarre dans quelques secondes… » appears about 4 s before each of `field_send_probe` and
       `field_hook_probe`; without touching the keyboard both pass (or the hook one fails with `rehook_no` when another

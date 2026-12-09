@@ -585,27 +585,30 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       collector, and follows it in the shared progress window (`_shared/ui/field_report/`; hosts
       `macos/diagnostics/ui/field_check/field_report_window.lua` over `field_report_progress.lua`,
       `linux/diagnostics/ui/field_check/field_report.lua`, `FieldReportWindow` in `field_report.ahk`): each step as it
-      goes, Stop and the close box cancelling the run, then one report
+      goes, Stop cancelling the run and Close or the close box asking first, then one report
       (`_shared/diagnostics/engine/field_check/field_report.lua`), its folder in Finder, Explorer or the file manager,
       the report on the clipboard and « Create a GitHub issue » (the shared runner's `report_field_run` on macOS and
       Linux, `HealthCheck_ReportFieldRun` on Windows: the bug form with the version, OS, driver and the run's evidence
-      line, the redacted report on the clipboard); without a window the report opens in the one-click dialog. The
+      line, the redacted report on the clipboard); a window that cannot open stops the run, whose report opens in the
+      one-click dialog. The
       real windows are the « Field report progress window » lines of the three TODO-tests files. The report holds the
       verdict counts, each step with its TODO-tests field points, the steps not run here with their reason (guided: a
       person; reload, AI downloads, diagnostics, signed install: the collector), the Tests rows run separately and the
       folder of the result files to attach to an issue. An installed Mac app or Windows driver starts its session on demand on `folder.macos`
       or `folder.windows` of the shared protocol. Left:
-  - **Field report window vanished, run stopped silently (maintainer's Mac, v1.1.3, 2026-12-09).** Fixed on macOS
-    and Linux: Close or the close box during a run now asks first (one key on the focused « Fermer » button cancelled
+  - **Field report window vanished, run stopped silently (maintainer's Mac, v1.1.3, 2026-12-09).** Fixed on the
+    three drivers: Close or the close box during a run now asks first (one key on the focused « Fermer » button cancelled
     the run and closed the window with nothing said), continuing opens the window again at the same place, a window
     that cannot open stops the run (it never goes on unseen), each step brings the window back in front (macOS,
     except the typing steps), and a run its driver died under (reload, quit, crash) is told at the next start with
     its step, cause and partial report folder (`InApp.take_interrupted`, done file marked `reported`). Every step of
     the three drivers has a `field_report.step_title.<id>` and every literal step value a `field_check.value.*` in
     every locale (`tools/test/test-field-report-row.cjs`). The typing steps' scratch window says what it types,
-    counts down and has « Passer ce test ». Left: Windows shows the step titles but still cancels on Close without
-    asking and has no next-start notice (AutoHotkey host `field_report.ahk`, its own controller; not done here
-    because the AHK suite could not run in this pass); `hotstring_roundtrip` failed on the maintainer's Mac while
+    counts down and has « Passer ce test ». Windows (`field_report.ahk`, its own controller): Close, Escape and the
+    close box ask while the window stays in place, a window closed otherwise opens again, each step but the input
+    probes raises it, the teardown writes the shared `cause` (`FieldRun_ShutdownCause`) and the next start tells the
+    run (`FieldRun_TakeInterruptedInApp`, `FieldReport_ShowInterruptedRun`); the input probe window says what it
+    types and has « Passer ce test » (`skipped_by_person`). Left: `hotstring_roundtrip` failed on the maintainer's Mac while
     hotstrings worked by hand: the step now reports the keymap gate's refusal (`selftest_gate`) and `field_empty`,
     read them from the next report before changing the gate.
   - **Field points still without an automatic driver step.** Linux: done. The collector's four probe steps are now
