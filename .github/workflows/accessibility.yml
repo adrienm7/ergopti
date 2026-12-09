@@ -29,9 +29,13 @@ on:
 permissions:
   contents: read
 
+# A reader run takes most of an hour and dev moves faster: a push waits for
+# the running walk instead of cancelling it (only a waiting run is replaced),
+# a manual run keeps a group of its own, and a pull request supersedes its
+# older runs.
 concurrency:
-  group: accessibility-${{ github.ref }}
-  cancel-in-progress: true
+  group: accessibility-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dry:
