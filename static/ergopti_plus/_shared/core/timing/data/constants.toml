@@ -1639,6 +1639,22 @@ keyboard_hook_reinstall_interval_ms = 60000
 # reinstalls the hook, so no key is held or about to arrive while the hook's
 # key state is rebuilt. AHK: platform/input/keyboard_hook_guard.ahk.
 keyboard_hook_reinstall_idle_ms = 3000
+# Windows: the period of the keyboard hook stall watchdog. A #HotIf criterion
+# runs on the main thread while the hook thread waits for it, so a main thread
+# held past LowLevelHooksTimeout lets the native key through and may get the
+# hook removed. A tick that comes late by more than that timeout measured such a
+# stall. A short period narrows the uncertainty of the measured stall (one
+# period) at the cost of one timer tick and one counter read.
+# AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_watchdog_interval_ms = 100
+# Windows: LowLevelHooksTimeout when HKCU\Control Panel\Desktop has no such
+# value (the system default the stall watchdog compares with).
+# AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_timeout_default_ms = 300
+# Windows: the largest LowLevelHooksTimeout Windows honours (Windows 10 1709
+# and later cap a larger registry value at one second).
+# AHK: platform/input/keyboard_hook_guard.ahk.
+keyboard_hook_timeout_max_ms = 1000
 # Windows: the poll of the keyboard-layout registry watch's change events
 # (RegNotifyChangeKeyValue): a change of the installed layouts is captured
 # within this delay rather than at the next one-second layout poll.

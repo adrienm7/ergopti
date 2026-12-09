@@ -30,6 +30,14 @@ read is an antivirus keylogger signal, admitted only by name and reason in
 `tools/ci/windows-exe-key-state-sites.json`, and the guard has no reason to. The reinstall
 rebuilds the hook's own key state, so never run it under a held key; a removed
 hook sees no input, so its idle clock grows and the guard repairs it unaided.
+The same guard owns the stall watchdog: every `keyboard_hook_watchdog_interval_ms`
+it reads the performance counter, and a tick late by LowLevelHooksTimeout or more
+measured a main thread that could not answer the hook (the `#HotIf` criteria run
+there while the hook thread waits, outside `[HotPath]`). It logs `[HotPath]
+Keyboard hook stall` naming `HotPath_TakeStallCulprit` (the slow segment with the
+most own time over that interval) and, when input arrived, makes a reinstall due
+at the first idle watchdog tick. Look for that line, not only `[HotPath] Slow`,
+when a native key leaked.
 It is unproven on a real Windows desktop (no AutoHotkey in the cloud
 container): confirm that a held modifier survives a tick and that a hook
 removed on purpose comes back.

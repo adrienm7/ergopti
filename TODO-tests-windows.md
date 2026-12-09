@@ -59,6 +59,14 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       types the same. Then Débogage › « Exporter les logs (zip) » and send the zip: look for
       `[HotPath] Slow GameKeys.ForegroundDecide` (the decision of a new window, now outside the keyboard hook) and any
       other `[HotPath] Slow` line.
+- [ ] **Keyboard hook stall alarm (`platform/input/keyboard_hook_guard.ahk`, its AHK tests with a simulated slow
+      callback and the Node contract):** the start line of `KeyboardHookGuard` states LowLevelHooksTimeout (300 ms
+      without a registry value, else the value capped at 1000 ms). Suspend the driver's process for 2 s in Process
+      Explorer while typing, then resume: one `[HotPath]` ERROR « Keyboard hook stall » with the held range, the
+      timeout and a culprit (« no [HotPath] segment » here), then « reinstalled (after a stall) » within
+      `keyboard_hook_reinstall_idle_ms` of the next pause rather than at the next minute's tick; the same suspension
+      without typing logs a WARNING « no key leaked » and no reinstall. In the tester's zip after a « :p », read the
+      stall line's culprit.
 - [ ] **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
       ★ hotstring fires, the key beside P types j, AltGr+Shift on that key starts the ¨ dead key (¨ then e gives ë);
       with « Ergopti », the first key types j and the second starts ¨.

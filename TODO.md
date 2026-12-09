@@ -466,8 +466,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   process name, the installed layout, a layout switch); that decision now runs from the foreground WinEvent or a
   one-shot timer (`GameKeys_OnForeground`), and an undecided window stays emulated. Measured in an isolated driver
   booted on the maintainer's configuration: 0.12 to 0.34 ms per criterion, so the field machine's slow query was not
-  reproduced here; `GameKeys.ForegroundDecide` now logs it when slow. Left: the tester's logs after the fix, and a
-  hook-health signal for a stall the profiler cannot see (the `#HotIf` criteria are outside `[HotPath]`).
+  reproduced here; `GameKeys.ForegroundDecide` now logs it when slow. A stall the profiler cannot see (a `#HotIf`
+  criterion, a Critical section, a native call) is now caught by the keyboard hook guard's watchdog: a tick late by
+  more than LowLevelHooksTimeout logs `[HotPath] Keyboard hook stall` with the culprit segment and reinstalls the hook
+  at the first idle moment. Left: the tester's logs after the fix.
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).

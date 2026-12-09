@@ -103,6 +103,39 @@ check(
 );
 check(/TimerSetCallback/.test(guard), 'the guard must schedule through the owned timer wrapper');
 
+// The stall watchdog: its period and the timeout bounds are registry integers,
+// the timeout is read from the registry value Windows applies, and a stall is a
+// [HotPath] line naming the profiler's culprit.
+const watch = registry.adapters.keyboard_hook_watchdog_interval_ms;
+const timeoutDefault = registry.adapters.keyboard_hook_timeout_default_ms;
+const timeoutMax = registry.adapters.keyboard_hook_timeout_max_ms;
+check(
+	Number.isInteger(watch) && watch > 0 && watch < timeoutDefault,
+	'the watchdog period must be a positive integer below the default hook timeout'
+);
+check(
+	Number.isInteger(timeoutDefault) && Number.isInteger(timeoutMax) && timeoutDefault <= timeoutMax,
+	'the hook timeout default must be an integer no larger than its cap'
+);
+for (const key of [
+	'keyboard_hook_watchdog_interval_ms',
+	'keyboard_hook_timeout_default_ms',
+	'keyboard_hook_timeout_max_ms'
+]) {
+	check(
+		guard.includes(`TimingsGet("adapters", "${key}")`),
+		`the guard must read ${key} from the registry`
+	);
+}
+check(
+	/RegRead\("HKCU\\Control Panel\\Desktop",\s*"LowLevelHooksTimeout"/.test(guard),
+	'the watchdog must read LowLevelHooksTimeout from the registry'
+);
+check(
+	/LoggerError\("HotPath"/.test(guard) && /HotPath_TakeStallCulprit/.test(guard),
+	'a stall must be a [HotPath] line naming the profiler culprit'
+);
+
 const entry = stripAhkComments(read(path.join(WIN, 'ErgoptiPlus.ahk')));
 check(/^KeyboardHookGuard_Start\(\)/m.test(entry), 'boot must start the guard');
 check(
