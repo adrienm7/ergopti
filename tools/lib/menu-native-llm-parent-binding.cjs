@@ -2030,7 +2030,7 @@ function closedPublicationCalls(unit, role, builder) {
 						error: 1,
 						require: 1,
 						build: 1,
-						ask: 1,
+						ask_async: 1,
 						plain_markup: 2,
 						show_error: 1
 					}
@@ -2051,7 +2051,8 @@ function closedPublicationCalls(unit, role, builder) {
 		if (t.value === 'get_array' || t.value === 'render_rows') {
 			if (unit.tokens[at - 2]?.value !== 'ManifestMenu') return false;
 		}
-		if (t.value === 'ask' && unit.tokens[at - 2]?.value !== 'TextPrompt') return false;
+		// The agent's prompt is asynchronous (the daemon keeps reading the keyboard).
+		if (t.value === 'ask_async' && unit.tokens[at - 2]?.value !== 'TextPrompt') return false;
 	}
 	return isDeepStrictEqual(found, expected);
 }
@@ -2485,7 +2486,7 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 			!closedNativeControl(producer, 'agent') ||
 			!terminal(
 				caller,
-				'return require("ai.ui.menu.agent_rows").build(ctx, { prompt = function(title, text, initial, hidden, choices) return TextPrompt.ask(title, plain_markup(text), initial, hidden, choices) end, error = function(text) show_error(plain_markup(text)) end, })'
+				'return require("ai.ui.menu.agent_rows").build(ctx, { prompt = function(title, text, initial, hidden, choices, on_answer) return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer) end, error = function(text) show_error(plain_markup(text)) end, })'
 			) ||
 			!one(producer, 'local ManifestMenu = require("menu.engine.manifest_menu")') ||
 			!one(producer, 'local NativeParent = require("ai.ui.menu.parent")') ||
