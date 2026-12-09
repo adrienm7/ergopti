@@ -182,7 +182,7 @@
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "476f439bfc40612b9876d87f9221d00ad55edffcf871671674815498db9f1ab6"
+					"sha256": "a439e56189494563aa53ebcbe7a879d08b270bd85fbd772a7871e72148fc8a1d"
 				},
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
@@ -237,7 +237,7 @@
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "476f439bfc40612b9876d87f9221d00ad55edffcf871671674815498db9f1ab6"
+					"sha256": "a439e56189494563aa53ebcbe7a879d08b270bd85fbd772a7871e72148fc8a1d"
 				},
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
@@ -284,7 +284,7 @@
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "476f439bfc40612b9876d87f9221d00ad55edffcf871671674815498db9f1ab6"
+					"sha256": "a439e56189494563aa53ebcbe7a879d08b270bd85fbd772a7871e72148fc8a1d"
 				},
 				{
 					"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
