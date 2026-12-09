@@ -674,3 +674,61 @@ _MLA_LetterPickerIsLive() {
 	}
 }
 Test("menu live apply: a letter picker is live (menu-live-apply-2026-12-09)", _MLA_LetterPickerIsLive)
+
+; The Gestures restore and clear apply live: the next gesture reads the
+; assignments the scope leaves. Before, both reloaded the driver.
+_MLA_GestureScopeIsLive() {
+	global GestureAssignments, GestureActionParameters, Features, ConfigurationFile
+	Fixture := _ScopeOwnerFixture('[gestures]`nenabled = true`ntap_4 = "open_url"`n')
+	OldConfig := ConfigurationFile
+	SavedAssignments := GestureAssignments.Clone()
+	SavedParameters := GestureActionParameters
+	; The whole manifest tree, as the driver boots it: the suite's own may lack it.
+	SavedFeatures := Features
+	Features := ManifestBuildFeaturesMap()
+	Rebuilds := 0, Followed := []
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		Notices := ""
+		Fixture.options["notify"] := (Message, *) => (Notices .= " | " . String(Message), 0)
+		Fixture.options["rebuild"] := CountRebuild
+		Fixture.options["touchpad"] := (On) => Followed.Push(On)
+		Fixture.options["backup"] := FSWriteCreateDurable
+		Features["gestures"]["enabled"] := true
+		GestureAssignments["tap_4"] := "open_url"
+		; Every row either scope writes names a setting memory holds: a row
+		; naming none would refuse the scope before it is written.
+		for Mode in ["recommended", "clear"] {
+			Rows := ManifestScopePlan("gestures", Mode).operations
+			for Row in GestureScopeResetOperations("gestures", Mode)
+				Rows.Push(Row)
+			AssertTrue(HasMethod(_GES_ScopeState(0, 0, Rows), "Call"), Mode . ": the scope's state is readable")
+		}
+		ReloadsBefore := _MLA_ReloadCount()
+		Fixture.options["stamp"] := "gesture-restore"
+		Receipt := _GES_ApplyScope("recommended", Fixture.options)
+		AssertEqual("committed", Receipt["status"], "the restore is committed" . Notices)
+		AssertEqual("alt_tab_monitor", GestureAssignments["tap_4"], "the next gesture runs the recommended action")
+		Fixture.options["stamp"] := "gesture-clear"
+		Receipt := _GES_ApplyScope("clear", Fixture.options)
+		AssertEqual("committed", Receipt["status"], "the clear is committed" . Notices)
+		AssertEqual(ManifestDefaultFor("gestures.tap_4"), GestureAssignments["tap_4"], "the clear empties the assignment")
+		AssertTrue(Features["gestures"]["enabled"], "the clear keeps the switch")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the Gestures scope never reloads")
+		AssertEqual(2, Rebuilds, "the tray follows each scope")
+		AssertTrue(Fixture.touchpad.Length >= 1, "the clear still restores the touchpad")
+		Parsed := TOML_ParseFreshFile(Fixture.path)
+		AssertFalse(Parsed["gestures"].Has("tap_4"), "the clear is durable")
+	} finally {
+		GestureAssignments := SavedAssignments
+		GestureActionParameters := SavedParameters
+		Features := SavedFeatures
+		ConfigurationFile := OldConfig
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the Gestures restore and clear are live (menu-live-apply-2026-12-09)", _MLA_GestureScopeIsLive)
