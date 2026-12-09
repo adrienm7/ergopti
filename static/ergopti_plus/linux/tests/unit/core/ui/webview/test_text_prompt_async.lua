@@ -145,13 +145,15 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 	helpers.it("(own-fields-async-prompts) no tray prompt blocks the daemon's loop", function()
 		local Directory = require("core.fs.engine.native_directory")
 		local root = require("tests.runner_root")
-		local allowed = { ["ergopti_hotstrings.lua"] = true, ["ui/metrics_apps/bridge.lua"] = true,
-			["core/ui/ui/text_prompt.lua"] = true }
+		-- Keyed by module name, as the code requires it, not by path.
+		local allowed = { ["ergopti_hotstrings"] = true, ["ui.metrics_apps.bridge"] = true,
+			["core.ui.ui.text_prompt"] = true }
 		local offenders = {}
 		Directory.walk(root, nil, function(path, kind)
 			if kind ~= "file" or not path:match("%.lua$") then return end
 			local relative = path:sub(#root + 2)
-			if relative:match("^tests/") or allowed[relative] then return end
+			local module = relative:gsub("%.lua$", ""):gsub("/", ".")
+			if relative:match("^tests/") or allowed[module] then return end
 			local file = assert(io.open(path, "rb"))
 			local source = file:read("*a")
 			file:close()
