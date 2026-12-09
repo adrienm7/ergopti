@@ -336,9 +336,19 @@ local function run_fixture(options, scenario)
 			sha256 = TEST_SHA,
 			source_url = "https://example.invalid/Karabiner-Elements.dmg",
 			version = "99.0.0",
+			bytes = 4000,
 		}
 	end
 	onboarding.get_cache_dmg_path = function() return CACHE_PATH end
+	-- The download window owns its own timer; lifecycle scenarios count only the
+	-- installer's. test_download_progress.lua runs the real window port.
+	calls.progress = {}
+	if options.real_progress ~= true then
+		onboarding.open_download_progress = function(_, partial_path)
+			calls.progress[#calls.progress + 1] = { path = partial_path }
+			return { downloaded = noop, finished = noop }
+		end
+	end
 	function calls.fire_next_timer()
 		for _, timer in ipairs(calls.timers) do
 			if timer.timer ~= nil and timer.cancelled ~= true

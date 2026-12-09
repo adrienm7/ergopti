@@ -21,6 +21,8 @@ class ManifestTests(unittest.TestCase):
                 ("source_url", "http://example.invalid/test.dmg"),
                 ("source_url", "https://example.invalid/other.dmg"),
                 ("version", "1.2.3\tbad"),
+                ("bytes", 0),
+                ("bytes", "48587193"),
             ):
                 path.write_text(json.dumps(dict(good, **{field: value})), encoding="utf-8")
                 with self.subTest(field=field, value=value), self.assertRaises(ValueError):

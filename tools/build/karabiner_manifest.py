@@ -16,6 +16,9 @@ MANIFEST = (
     / "static/ergopti_plus/macos/vendor/karabiner-elements/manifest.json"
 )
 FIELDS = ("version", "file_name", "sha256", "source_url")
+# The DMG's size in bytes: onboarding shows the download's progress against it
+# and refuses a transfer of any other size before its checksum runs.
+SIZE_FIELD = "bytes"
 
 
 def read_manifest(path=MANIFEST):
@@ -23,7 +26,10 @@ def read_manifest(path=MANIFEST):
     manifest = json.loads(Path(path).read_text(encoding="utf-8"))
     if (
         not isinstance(manifest, dict)
-        or set(manifest) != set(FIELDS)
+        or set(manifest) != set(FIELDS) | {SIZE_FIELD}
+        or not isinstance(manifest[SIZE_FIELD], int)
+        or isinstance(manifest[SIZE_FIELD], bool)
+        or manifest[SIZE_FIELD] <= 0
         or any(
             not isinstance(manifest[key], str)
             or not manifest[key]

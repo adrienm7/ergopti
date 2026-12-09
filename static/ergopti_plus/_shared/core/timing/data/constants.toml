@@ -1369,6 +1369,14 @@ download_window_flush_safety_ms = 1000
 # HS: ui/download_window.
 download_window_hide_delay_ms = 4000
 
+# Linux and macOS: the least time between two frames a download sends its
+# progress page, so a fast transfer does not flood the page with one call per
+# received chunk while its bar and speed stay live.
+# LX: ui/update_check/bridge.lua, modules/keymap/layout_registry.lua,
+# ai/engine/local_servers/runtime_composition.lua.
+# HS: platform/remap/onboarding.lua, modules/updater/release_installer.lua.
+download_progress_frame_ms = 250
+
 # macOS: how long the warm-up webview is held so WebKit fully initialises.
 # HS: core/ui/ui/builder.lua.
 webkit_warmup_hold_ms = 5000
