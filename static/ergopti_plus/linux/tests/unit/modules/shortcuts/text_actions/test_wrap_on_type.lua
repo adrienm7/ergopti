@@ -820,7 +820,7 @@ local function with_daemon_wrap(body, options)
 		end }
 		env.wrap_on_type = evaluate(span('local wrap_on_type = require("modules.shortcuts.wrap_on_type").new({',
 			"\n\t-- The script-management chords") .. "\nreturn wrap_on_type", env)
-		local focus = assert(source:match("process_lifecycle%.onFocusChange%((function%(appName, windowTitle%).-\n\t\tend)%)"))
+		local focus = assert(source:match("process_lifecycle%.onFocusChange%((function%(appName, windowTitle, moved%).-\n\t\tend)%)"))
 		state.focus = evaluate("return " .. focus, env)
 		state.click = evaluate(span("local function on_click(code)", "\n\t-- 8.7b) Restore") .. "\nreturn on_click", env)
 		state.consume = evaluate(span("local on_consume = input_capture_gate.guard(function(detail)",
