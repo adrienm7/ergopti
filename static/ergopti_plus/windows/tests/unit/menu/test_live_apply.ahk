@@ -61,7 +61,8 @@ Test("menu live apply: a gesture slot's new action is live without a reload (men
 _MLA_ConvertedCommandsDoNotReload() {
 	for Name in ["SetScriptShortcutAction", "SetScriptShortcutChordsOn", "ScriptShortcutsApplyScope",
 			"_ScriptShortcutScopePlan", "ScriptShortcutsMenuFollow", "SetGestureSlotAction",
-			"SetTapKeyAction", "MenuFollowLiveChange", "KeyboardShortcutApplyLive", "_KeyboardShortcutBindLive"] {
+			"SetTapKeyAction", "MenuFollowLiveChange", "KeyboardShortcutApplyLive", "_KeyboardShortcutBindLive",
+			"KeyboardShortcutsFollowBroker", "StarSlotRestartLive"] {
 		Body := _StripFullLineComments(_DriverFuncBody(Name))
 		Assert(Body != "", Name . " must exist for this scan to mean anything")
 		AssertEqual(0, InStr(Body, "ReloadPreservingSuspend"), Name . " applies live and must not reload")
@@ -123,17 +124,126 @@ _MLA_KeyboardHandleFollowsAction() {
 Test("menu live apply: a keyboard slot's hotkey follows its new action live (menu-live-apply-2026-12-04)",
 	_MLA_KeyboardHandleFollowsAction)
 
-; An unbound Win slot taking its first action must join the Win broker, which
-; acquired its keys once at start: that one case is reported for a reload.
-_MLA_KeyboardNewWinSlotNeedsReload() {
+; An unbound Win slot on a physical key taking its first action is the broker's:
+; it binds no hotkey of its own and joins the cohort KeyboardShortcutsFollowBroker
+; acquires again. Before, it was reported for a reload.
+_MLA_KeyboardNewWinSlotIsLive() {
 	Bindings := _KeyboardShortcutBindings()
-	AssertFalse(Bindings.Has("meta_live_test"), "the probe slot starts unbound")
-	AssertFalse(KeyboardShortcutApplyLive("meta_live_test", "tab_next", (*) => true, (*) => AssertTrue(false, "no bind")),
-		"a new Win slot waits for the broker's reload")
-	AssertTrue(KeyboardShortcutApplyLive("meta_live_test", "none", (*) => true), "clearing an unbound slot changes nothing")
+	AssertFalse(Bindings.Has("meta_SC027"), "the probe slot starts unbound")
+	AssertTrue(KeyboardShortcutApplyLive("meta_SC027", "tab_next", (*) => true, (*) => AssertTrue(false, "no bind")),
+		"a new Win slot on a physical key waits for the broker, not for a reload")
+	AssertTrue(KeyboardShortcutApplyLive("meta_SC027", "none", (*) => true), "clearing an unbound slot changes nothing")
 }
-Test("menu live apply: only a new Win slot still needs a reload (menu-live-apply-2026-12-04)",
-	_MLA_KeyboardNewWinSlotNeedsReload)
+Test("menu live apply: a new Win slot needs no reload (menu-live-apply-2026-12-09)",
+	_MLA_KeyboardNewWinSlotIsLive)
+
+; A physical slot follows the delivery owner live instead of reloading.
+_MLA_KeyboardPhysicalSlotIsLive() {
+	Bindings := _KeyboardShortcutBindings()
+	Slot := PhysicalSlots.PREFIX . "live_probe"
+	Saved := Bindings.Get(Slot, 0)
+	Seen := []
+	try {
+		_KeyboardShortcutRecordBinding(Slot, "physical")
+		Follow(S, A) {
+			Seen.Push(S . "=" . A)
+			return true
+		}
+		AssertTrue(KeyboardShortcutApplyLive(Slot, "tab_next", (*) => true, 0, Follow),
+			"a physical slot's new action is live")
+		AssertEqual(Slot . "=tab_next", Seen.Length ? Seen[1] : "", "the delivery owner follows the slot")
+	} finally {
+		if (Saved is Map)
+			Bindings[Slot] := Saved
+		else if Bindings.Has(Slot)
+			Bindings.Delete(Slot)
+	}
+}
+Test("menu live apply: a physical slot follows the delivery owner live (menu-live-apply-2026-12-09)",
+	_MLA_KeyboardPhysicalSlotIsLive)
+
+; While physical delivery is not qualified the boot binds nothing: a physical
+; slot's change has nothing to follow and never touches a hotkey.
+_MLA_PhysicalFollowWithoutDelivery() {
+	AssertTrue(PhysicalShortcutDelivery.Follow("physical_any", "tab_next",
+		Map("available", (*) => false, "unbind", (*) => AssertTrue(false, "nothing to unbind"))),
+		"an unqualified delivery owner follows by doing nothing")
+}
+Test("menu live apply: an unqualified physical owner has nothing to follow (menu-live-apply-2026-12-09)",
+	_MLA_PhysicalFollowWithoutDelivery)
+
+; Every keyboard slot change advances the configuration generation each Win
+; broker variant was acquired with. Without a new cohort, Win+★ and every Win
+; slot the broker serves stopped answering after the first live slot change.
+_MLA_BrokerRestartsAfterSlotChange() {
+	State := StarSlotState(), Saved := State.Clone()
+	Calls := []
+	try {
+		State["initialized"] := true
+		State["native_handles"] := Map("SC027", "native-old")
+		State["ordinary_claim"] := Map("slot", "meta_x", "slots", ["meta_x"])
+		State["ordinary_handles"] := Map("meta_x", "own-x")
+		State["ordinary_restore"] := Map()
+		Generation := State["configuration_generation"]
+		StarSlotConfigurationChanged()
+		AssertFalse(_StarSlotBrokerCriterion("SC027", Generation, State["source_generation"]),
+			"a variant of the old generation no longer admits its key")
+		Record() {
+			Calls.Push("record:" . (State["initialized"] ? "open" : "closed"))
+		}
+		Start(Present) {
+			Calls.Push("start:" . Present.Count)
+			State["initialized"] := true
+		}
+		Ports := Map("retire", (H) => (Calls.Push("retire:" . H), true),
+			"set_enabled", (H, On) => (Calls.Push("enable:" . H . "=" . (On ? 1 : 0)), true), "start", Start)
+		AssertTrue(StarSlotRestartLive(Record, Map("meta_x", "copy"), Ports), "the cohort is acquired again")
+		AssertEqual("retire:native-old,enable:own-x=1,record:closed,start:1",
+			_MLA_Join(Calls), "the old cohort is retired and handed back before the new one is recorded and started")
+		AssertEqual(0, State["native_handles"].Count, "no handle of the old cohort survives")
+		AssertTrue(State["initialized"], "the broker admits again")
+		Body := _StripFullLineComments(_DriverFuncBody("SetKeyboardShortcutAction"))
+		Assert(Body != "", "SetKeyboardShortcutAction must exist for this scan to mean anything")
+		Assert(InStr(Body, "KeyboardShortcutsFollowBroker(") > InStr(Body, "StarSlotConfigurationChanged()"),
+			"every slot change acquires the broker's cohort again after advancing its generation")
+	} finally {
+		State.Clear()
+		for Key, Value in Saved
+			State[Key] := Value
+	}
+}
+Test("menu live apply: the Win broker is acquired again after a slot change (menu-live-apply-2026-12-09)",
+	_MLA_BrokerRestartsAfterSlotChange)
+
+; A cohort that cannot be retired keeps its debt and asks for the reload.
+_MLA_BrokerRestartRefusalKeepsDebt() {
+	State := StarSlotState(), Saved := State.Clone()
+	try {
+		State["initialized"] := true
+		State["native_handles"] := Map("SC027", "native-stuck")
+		State["ordinary_claim"] := 0
+		State["ordinary_handles"] := Map()
+		State["ordinary_restore"] := Map()
+		Ports := Map("retire", (*) => false, "set_enabled", (*) => true,
+			"start", (*) => AssertTrue(false, "no start over retained debt"))
+		AssertFalse(StarSlotRestartLive((*) => 0, Map(), Ports), "a stuck cohort reports the reload")
+		AssertEqual("native-stuck", State["native_handles"]["SC027"], "custody of the stuck handle is kept")
+		AssertFalse(State["initialized"], "the broker stays closed")
+	} finally {
+		State.Clear()
+		for Key, Value in Saved
+			State[Key] := Value
+	}
+}
+Test("menu live apply: a broker that cannot retire its cohort keeps the debt (menu-live-apply-2026-12-09)",
+	_MLA_BrokerRestartRefusalKeepsDebt)
+
+_MLA_Join(Items) {
+	Out := ""
+	for Item in Items
+		Out .= (Out == "" ? "" : ",") . Item
+	return Out
+}
 
 ; End to end: the slot's action is published with the durable write and the
 ; command returns without a reload.

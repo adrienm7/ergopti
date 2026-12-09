@@ -301,17 +301,27 @@ _StarSlotCurrentSource(Generation, Keycodes, Hkl) {
 	return StarSlotProbeSource(Hkl, Generation, Keycodes, 0, _StarSlotEffectivePlain.Bind(Map()))
 }
 
-/** Resolves only present ordinary Win settings against one exact native source. */
-_StarSlotExplicitClaim(Source, Hkl) {
+/**
+ * Resolves only present ordinary Win settings against one exact native source.
+ * @param {Map} Source The probed ★ source.
+ * @param {Integer} Hkl Exact keyboard layout.
+ * @param {Map|Integer} Present The slots config.toml holds; the boot's read when 0.
+ */
+_StarSlotExplicitClaim(Source, Hkl, Present := 0) {
 	global _IniCache, KeyboardShortcutAssignments
-	if !(Source is Map) || !IsSet(_IniCache) || !_IniCache.Has(ConfigKey.SHORTCUTS_KEYBOARD)
+	if !(Present is Map) {
+		if !IsSet(_IniCache) || !_IniCache.Has(ConfigKey.SHORTCUTS_KEYBOARD)
+			return 0
+		Present := _IniCache[ConfigKey.SHORTCUTS_KEYBOARD]
+	}
+	if !(Source is Map)
 		return 0
 	Resolver := HotkeyRegistrarNativeKeyResolverSnapshot(Map("get_layout", (*) => Hkl))
 	if !HasMethod(Resolver, "Call")
 		throw Error("The ordinary Win source identity could not be resolved.")
 	SourceVk := KS_ScancodeToVk(Source["native_code"], Hkl)
 	Selected := 0, Slots := []
-	for Slot in _IniCache[ConfigKey.SHORTCUTS_KEYBOARD] {
+	for Slot in Present {
 		if SubStr(Slot, 1, 5) != "meta_" || !KeyboardShortcutAssignments.Has(Slot)
 			continue
 		Chord := ChordParse(_KeyboardSlotChord(Slot))
@@ -448,7 +458,7 @@ _StarSlotBrokerDispatch(Scan, ConfigurationGeneration, SourceGeneration, *) {
  * ordinary settings remain under their existing lease and WAL persistence owner.
  * @returns {Integer} Number of owned physical Win variants.
  */
-StarSlotStart() {
+StarSlotStart(Present := 0) {
 	global ScriptInformation, KeyboardShortcutAssignments, GESTURE_ACTIONS
 	State := StarSlotState()
 	if State["initialized"]
@@ -464,7 +474,7 @@ StarSlotStart() {
 		Known[Key["code"]] := true
 	Source := _StarSlotCurrentSource(State["source_generation"], Keycodes, State["hkl"])
 	Selected := StarSlotSelectSource(Source, Known)
-	State["ordinary_claim"] := _StarSlotExplicitClaim(Selected["source"], State["hkl"])
+	State["ordinary_claim"] := _StarSlotExplicitClaim(Selected["source"], State["hkl"], Present)
 	Claims := Map()
 	if Selected["source"] is Map {
 		Identity := Selected["source"]["identity"]
@@ -612,6 +622,66 @@ StarSlotSettleCohortDebt(Handles, RestoreDebt, Ports) {
 	for Item in Debt
 		Detail .= (Detail == "" ? "" : "; ") . Item
 	return Map("status", Handles.Count || RestoreDebt.Count ? "retained" : "settled", "detail", Detail)
+}
+
+/**
+ * Acquires the Win cohort again from the slots and the layout as they are now,
+ * without a reload. The broker's criteria are bound to the configuration and
+ * source generations of their acquisition, so a slot change (which advances the
+ * configuration generation) or a layout switch retires every variant: the
+ * successor of a reload acquired a fresh cohort, a live change must do the same.
+ * The old cohort is retired and the ordinary hotkeys it held disabled are handed
+ * back first; then the keyboard owner records its slots by the boot's own rules
+ * and the cohort is acquired as at start (menu-live-apply-2026-12-09).
+ * @param {Func} RecordFn Records the ordinary slots into the stopped broker.
+ * @param {Map} Present The keyboard slots config.toml holds now.
+ * @param {Map} Ports Test seams: "retire", "set_enabled", "start".
+ * @returns {Integer} True once the new cohort is acquired, or when none was
+ *   acquired yet; false when the old one could not be retired or the new one
+ *   refused, which only a reload settles.
+ */
+StarSlotRestartLive(RecordFn, Present, Ports := unset) {
+	State := StarSlotState()
+	Ports := IsSet(Ports) ? Ports : Map()
+	if !State["initialized"] {
+		; Not started yet: the boot acquires the cohort from the slots as they are.
+		if !State["native_handles"].Count && !State["ordinary_restore"].Count
+			return true
+		LoggerError("StarSlot", "The physical Win broker still owns a cohort it could not settle.")
+		return false
+	}
+	Handback := Map()
+	Claim := State["ordinary_claim"]
+	if Claim is Map {
+		for SlotId in Claim["slots"] {
+			if State["ordinary_handles"].Has(SlotId)
+				Handback[State["ordinary_handles"][SlotId]] := true
+		}
+	}
+	; Admission closes first: every criterion answers false while uninitialized.
+	State["initialized"] := false
+	Settled := StarSlotSettleCohortDebt(State["native_handles"], Handback, Map(
+		"retire", Ports.Get("retire", HotkeyRegistrarUnbind),
+		"set_enabled", Ports.Get("set_enabled", HotkeyRegistrarSetEnabled)))
+	if Settled["status"] != "settled" {
+		; Kept as boot-time debt: StarSlotStart refuses until it is settled.
+		for Handle in Handback
+			State["ordinary_restore"][Handle] := true
+		LoggerError("StarSlot", "The previous Win cohort could not be retired: {1}.", Settled["detail"])
+		return false
+	}
+	State["ordinary_physical"] := Map()
+	State["ordinary_handles"] := Map()
+	State["ordinary_claim"] := 0
+	State["decision"] := 0
+	try {
+		RecordFn.Call()
+		Ports.Get("start", StarSlotStart).Call(Present)
+	} catch as Err {
+		LoggerError("StarSlot", "The Win cohort could not be acquired again: {1}.", Err.Message)
+		return false
+	}
+	return true
 }
 
 /** Reloads the physical cohort on an actual native input-source switch. */
