@@ -427,7 +427,9 @@ _APD_NativeRefusedPicker(Mode) {
 		AssertEqual(1, State.Calls, "The actual callback must reach the genuine durable metrics producer")
 		AssertEqual(1, State.Results.Length)
 		if Mode == "apply-refused" {
-			AssertFalse(State.Results[1], "The historical combined callback still reports refused apply")
+			; The exclusion applies live (ff7df786b9): only the tray rebuild follows, and
+			; a refused rebuild is logged and shown at the next one, not a failed save.
+			AssertTrue(State.Results[1], "A live change stays applied when only the tray rebuild is refused")
 			AssertEqual(1, State.ApplyCalls, "The actual callback must reach its isolated postcommit apply port once")
 			AssertFalse(FSUtf8ExactMatches(ConfigurationFile, Fixture.source), "This control must really acknowledge changed durable bytes")
 			Fresh := ParseTomlFile(ConfigurationFile), Apps := IniCacheGet(Fresh, "metrics", "disabled_apps")
