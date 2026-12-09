@@ -2059,23 +2059,49 @@ format `text` or `tsv`, whose catalogue entry carries `text` (its path under
 `LAYOUT_ANALYSIS_FILES.builtinText` fetches the file and reads it with
 `sourceText`, the rule the codegen counts the tables with (byte order marks,
 dead-key pairs, sentence numbers, the TSV column), one source for both. The
-app ships the tables only, so there a built-in corpus is refused as
-`corpus_text_unavailable` for now; a count table has no text (`corpus_has_no_text`).
+app ships the tables only, so there its host downloads the text (below); a
+count table has no text (`corpus_has_no_text`).
 
 **Built-in texts in the app** (agent decision, 2026-12-09, to review by the
 maintainer). Measured on 2026-12-09: the 30 corpora of format `text` or `tsv`
 hold 27.2 MB of text (9.9 MB gzip -9; the 5 word lists add 3.3 MB). Shipping
 them would add that to every installer for an option few users open, and a host
-reading a file « when present » has none in an installed app. The chosen design
-downloads a text on demand: `LAYOUT_ANALYSIS_HOST.loadCorpusText(id)`, offered
-only when initData says the host answers it, asks the host for the corpus's
-`text.path`; the host fetches it from the site through its managed HTTP owner
-(Windows WinHTTP, macOS `managed_http`, Linux `http_client`, so a company proxy
-behaves as for the updater) into its cache folder, and the page checks the
-bytes against the SHA-256 and size the codegen pins per text in
-`analysis_data.js` before `sourceText` reads them. A failed download or a wrong
-digest refuses with `corpus_text_unavailable`, never a silent fallback. Not
-built yet: TODO.md, « Frappe avec les raccourcis Ergopti+ ».
+reading a file « when present » has none in an installed app. So the host
+downloads a text on demand:
+
+- The codegen pins each text's `sha256` and `bytes` in its `analysis_data.js`
+  entry and refuses a text past `studio.max_corpus_text_bytes` of
+  `_shared/layouts/data/defaults.json`, the one bound of every host.
+- The editor window defines `LAYOUT_ANALYSIS_HOST.loadCorpusText(corpus)` only
+  when initData says `studio_corpus_text`; `builtinText` then uses it in place of
+  `fetch`. It posts `studio_corpus_text {request, path, sha256, bytes, refresh}`
+  and receives `studioCorpusText {request, ok, data}` (the bytes as base64) or
+  `{request, ok: false, code: corpus_text_unavailable, detail}`. Bytes whose size
+  or SHA-256 does not match are asked once more with `refresh: true`, then
+  refused.
+- The host accepts a path `corpus/….txt` or `.tsv` (no `..`, no `//`), a lower
+  case SHA-256 and a whole size within the bound, and keeps the text in its cache
+  folder as `studio.corpus_text_cache_folder/<sha256>.<ext>` (Windows
+  `%LOCALAPPDATA%\Ergopti\cache\`, macOS `~/Library/Caches/Ergopti/`, Linux
+  `$XDG_CACHE_HOME/ergopti/`). Without `refresh` a cached file of the right size
+  is read as it is. Otherwise it downloads the text from
+  `studio.corpus_text_folder` (`static`) of the repository through
+  `registry.raw_url_template`, on the branch the host resolves for the layout
+  registry, to a temporary file, checks its size and renames it into place;
+  two reads of one text share one download.
+- macOS and Linux share the read
+  (`_shared/layouts/engine/composer/studio_corpus_text.lua`, reached through the
+  layout registry's `studio_corpus_text` entry and the editor window's
+  `read_corpus_text`), over
+  the layout registry's HTTP owner (macOS `core.network.adapters.http_client`,
+  Linux `HttpClient.download`); Windows' `LayoutEditorWindow_StudioCorpusText`
+  (`editor_window.ahk`) downloads through `LayoutRegistry_Request` (WinHTTP).
+  A company proxy therefore behaves as for the layout registry.
+- A failed download, a wrong size or a malformed request refuses with
+  `corpus_text_unavailable` and its reason, logged; nothing falls back to
+  another text. The shared contract is
+  `_shared/tests/lua/layouts/studio_corpus_text_contract.lua`.
+
 A word list (`word_frequencies`, « word count » lines, read by
 `parseWordList`, the rule the codegen counts with) types each word alone,
 followed by the space that ends it in running text, as often as the list says

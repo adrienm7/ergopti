@@ -294,6 +294,13 @@ comparer is embedded were decided by the agent, to be reviewed by the maintainer
   characters and cascade bound) or `{ok: false, code}` (`hotstrings_request_invalid`, `hotstrings_unreadable`).
   Windows `LayoutEditorWindow_StudioHotstrings`, macOS and Linux `hotstrings/engine/catalogue/studio_ports.lua`
   over `_shared/hotstrings/engine/studio_hotstrings.lua` (docs/design/layout-analysis.md).
+- A built-in corpus's text: `LAYOUT_ANALYSIS_HOST.loadCorpusText(corpus)` posts `studio_corpus_text {request, path,
+sha256, bytes, refresh}`, defined only when initData offers `studio_corpus_text`; the host reads the text from its
+  cache folder or downloads it from the repository's static folder, and answers `studioCorpusText {request, ok,
+data}` (base64) or `{ok: false, code: corpus_text_unavailable, detail}`. The page checks the size and SHA-256 the
+  codegen pinned and asks once more with `refresh` before it refuses. Windows `LayoutEditorWindow_StudioCorpusText`,
+  macOS and Linux `_shared/layouts/engine/composer/studio_corpus_text.lua` through the layout registry
+  (docs/design/layout-analysis.md, « Built-in texts in the app »).
 - Fingering profile: the comparer's « Doigté » profile is `store.loadProfile()` / `store.saveProfile(profile)`
   (`studio_profile_load`, `studio_profile_save` with `text` or `reset`). Each user has one profile, kept in
   `layout_sources/studio_profile.json` as the JSON text the page sent, separately from the layouts; `null` (reset)
