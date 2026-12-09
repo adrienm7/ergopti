@@ -837,6 +837,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-transfer-progress.cjs"],
 			"repro": "npm run test:transfer-progress"
+		},
+		{
+			"id": "site-directory-redirect",
+			"ordinal": 769,
+			"name": "the site test server redirects /x to /x/ only for a directory of the built site, never to a path echoed from the request such as //host",
+			"cmd": "node",
+			"args": ["tools/test/test-site-directory-redirect.cjs"],
+			"repro": "npm run test:site-directory-redirect"
 		}
 	]
 }

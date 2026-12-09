@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 
 // Header menu: the three products, in the maintainer's order.
@@ -424,7 +425,7 @@ async function exerciseRedirects(page, origin, basePath) {
 		// script's own navigation, which WebKit failed as an internal error.
 		const html = await (await fetch(origin + basePath + from)).text();
 		assert.doesNotMatch(
-			html.replace(/<noscript>[\s\S]*?<\/noscript>/g, ''),
+			stripHtmlBlocks(html, ['noscript']),
 			/http-equiv=["']?refresh/i,
 			'Former address ' + from + ' refreshes only without JavaScript'
 		);
@@ -859,27 +860,63 @@ async function exerciseSiteStructure(page, origin, basePath) {
 /**
  * GitHub Pages answers /x with a 301 to /x/ when the site has x/index.html and
  * no x.html; the former pages are written that way so both forms reach them.
+ * The targets are listed from the built site once, so a redirect only ever
+ * names one of its own directories: a requested path such as "//host" (with
+ * the empty base path) is no target, where echoing it would send the browser
+ * to another host.
+ * @param {string} site Built site directory.
+ * @param {string} basePath "" or "/dev".
+ * @returns {Map<string, string>} Decoded path under the base, to its address with the slash.
+ */
+function directorySlashTargets(site, basePath) {
+	const targets = new Map();
+	const walk = (relative) => {
+		for (const entry of fs.readdirSync(path.join(site, relative), { withFileTypes: true })) {
+			if (!entry.isDirectory()) continue;
+			const child = relative === '' ? entry.name : relative + '/' + entry.name;
+			if (
+				!path.posix.extname(child) &&
+				fs.existsSync(path.join(site, child, 'index.html')) &&
+				!fs.existsSync(path.join(site, child + '.html'))
+			)
+				targets.set(
+					child,
+					basePath + '/' + child.split('/').map(encodeURIComponent).join('/') + '/'
+				);
+			walk(child);
+		}
+	};
+	walk('');
+	return targets;
+}
+
+/**
+ * The address a request is redirected to, if any.
+ * @param {Map<string, string>} targets directorySlashTargets() result.
+ * @param {string} basePath "" or "/dev".
+ * @param {string} raw Request URL, path and query.
  * @returns {string|null} The address to redirect to, if any.
  */
-function directorySlash(site, basePath, raw) {
+function directorySlash(targets, basePath, raw) {
 	const [pathname, query] = raw.split('?');
-	if (
-		!pathname.startsWith(basePath + '/') ||
-		pathname.endsWith('/') ||
-		path.posix.extname(pathname)
-	)
+	if (!pathname.startsWith(basePath + '/')) return null;
+	let relative;
+	try {
+		relative = decodeURIComponent(pathname.slice(basePath.length + 1));
+	} catch {
 		return null;
-	const relative = decodeURIComponent(pathname.slice(basePath.length + 1));
-	const directory = path.join(site, relative, 'index.html');
-	if (!fs.existsSync(directory) || fs.existsSync(path.join(site, relative + '.html'))) return null;
-	return pathname + '/' + (query === undefined ? '' : '?' + query);
+	}
+	const target = targets.get(relative);
+	if (target === undefined) return null;
+	return query === undefined ? target : target + '?' + query;
 }
 
 /** Serve the built site on loopback and run the structure checks in one engine. */
 async function runEngine(engine, site, basePath) {
 	const serverErrors = [];
+	const slashTargets = directorySlashTargets(site, basePath);
 	const server = http.createServer((request, response) => {
-		const slash = directorySlash(site, basePath, request.url);
+		const slash = directorySlash(slashTargets, basePath, request.url);
 		if (slash) {
 			response.writeHead(301, { Location: slash });
 			response.end();
@@ -967,6 +1004,8 @@ module.exports = {
 	exerciseSiteStructure,
 	exerciseGeneratedKeyboard,
 	exerciseOtherLayoutKeyboard,
+	directorySlash,
+	directorySlashTargets,
 	runEngine,
 	main
 };
