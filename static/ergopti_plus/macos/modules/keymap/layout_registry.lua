@@ -216,8 +216,9 @@ local function default_deps(settings)
 		studio_corpus_text = {
 			cache_dir = function() return ConfigPaths.cache_dir() .. "/" end,
 			size = function(path)
-				local ok, attributes = pcall(hs.fs.attributes, path)
-				return ok and type(attributes) == "table" and attributes.mode == "file" and attributes.size or nil
+				local status, attributes = FileSystem.path_status(path)
+				if status ~= "present" or type(attributes) ~= "table" or attributes.mode ~= "file" then return nil end
+				return attributes.size
 			end,
 			ensure_dir = function(dir)
 				if ConfigPaths.ensure_dir(dir) then return true, nil end
