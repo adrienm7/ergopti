@@ -264,6 +264,9 @@ SetFeatureLetter(V2Path, Letter) {
 	]
 	if (WriteFeatureBatchV2(Features, Entries) != Entries.Length)
 		return ConfigReportPersistenceFailure("the feature-letter selection")
+	; Still a reload: the accented-letter chords are registered at start only on
+	; the keys whose shortcut is on (AccentedShortcuts_Register), and the base
+	; layer bakes each letter into its remap (ErgoptiBaseMapping).
 	return ReloadPreservingSuspend()
 }
 
@@ -274,6 +277,7 @@ SetFeatureLetterOff(V2Path) {
 	global Features
 	if !WriteFeatureV2(Features, V2Path, false)
 		return ConfigReportPersistenceFailure("the feature-letter disable")
+	; Still a reload, for the base layer's baked letter (see SetFeatureLetter).
 	return ReloadPreservingSuspend()
 }
 
@@ -419,6 +423,9 @@ ToggleFeatureV2(V2Path, Label := "") {
 		return ConfigReportPersistenceFailure("the feature toggle '" . V2Path . "'")
 	; Before the reload: its tray icon goes with the process.
 	NotifyFeature(Label, NewValue)
+	; Still a reload: a switch outside the live hotstring rebuild (a layout or
+	; shortcut feature, a reload-only hotstring section) is read by hotkeys the
+	; boot registers once from it.
 	return ReloadPreservingSuspend()
 }
 

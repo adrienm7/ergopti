@@ -36,4 +36,4 @@ Maps user-configurable gesture slots (3-finger tap, 4-finger tap, left/right/up/
 #Include gestures/engine/init.ahk
 ```
 
-Slot assignments are read from `Features["gestures"][slot]` at startup. Changing a slot in the menu reloads the driver to re-register the hotkeys.
+Slot assignments are read from `Features["gestures"][slot]` at startup. Changing a slot or the Gestures switch in the menu applies live: `GestureRunSlotAction` reads both at each gesture.

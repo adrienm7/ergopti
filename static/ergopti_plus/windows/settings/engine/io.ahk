@@ -1230,14 +1230,26 @@ _ConfigCandidateCategoryEnabled(CategoryTarget, Category) {
 }
 
 ; Hotstring sub-categories whose entire content the live rebuild can apply, so
-; flipping their master gate rebuilds in-process instead of Reloading. Only Rolls
-; and SFBsReduction qualify: every other gated hotstring category holds a feature
-; the rebuild can't apply (DistancesReduction -> the E-circumflex deadkey,
-; Autocorrection -> the multiple-punctuation rule, MagicKey -> the J-to-star layout
-; remap) or is the Hotstrings master that gates those too.
+; flipping their master gate rebuilds in-process instead of Reloading. Rolls,
+; SFBsReduction, MagicKey (its J-to-star layout remap is retired) and Personal
+; always qualify. DistancesReduction, Autocorrection and DynamicHotstrings each
+; hold one section the rebuild does not apply (the E-circumflex dead key and the
+; multiple-punctuation rule, kept reload-only in hotstrings/engine/matcher/
+; live_toggle.ahk, and the programmable hotstrings with their own start owner):
+; their gate flips live while that section is off, since the flip then changes
+; nothing the rebuild misses (menu-live-apply-2026-12-09). The Hotstrings master
+; gates all of these at once and still reloads.
 _IsLiveHotstringCategory(Category) {
-		static Live := Map("Rolls", true, "SFBsReduction", true)
-		return Live.Has(Category)
+		static Live := Map("Rolls", true, "SFBsReduction", true, "MagicKey", true, "Personal", true)
+		static Guarded := Map(
+				"DistancesReduction", "hotstrings.distances_reduction.dead_key_e_circumflex",
+				"Autocorrection", "hotstrings.autocorrection.multiple_punctuation_marks",
+				"DynamicHotstrings", ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE)
+		if Live.Has(Category)
+				return true
+		if !Guarded.Has(Category)
+				return false
+		return !ReadFeatureStateV2(Guarded[Category]).Get("enabled", false)
 }
 
 ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0) {
@@ -1266,6 +1278,20 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 		LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
 		return MenuFollowLiveChange("Menu", RebuildFn)
 	}
+	; The commit published the projected TapHold: every tap-hold hotkey asks it at
+	; each press, as after a tap-hold command.
+	if (Category == "TapHolds") {
+		LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
+		return _TH_FollowTapHoldMenu("category_switch", "", RebuildFn)
+	}
+	; Still reloading, each for a registration made once at start from the gate:
+	; Layout (the emulation, the number row and the ★ source the boot registers
+	; from it), Shortcuts (the accented-letter chords and the base layer's letter
+	; aliases, registered only for the shortcuts on at start), the Hotstrings
+	; master (the reload-only sections of every category at once) and a hotstring
+	; category whose reload-only section is on (_IsLiveHotstringCategory).
+	LoggerInfo("Menu", "Category {1} switched {2}: its registrations are made at start, reloading.",
+		Category, Bool ? "on" : "off")
 	return ReloadPreservingSuspend()
 }
 

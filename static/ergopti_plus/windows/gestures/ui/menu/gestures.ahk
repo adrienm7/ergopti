@@ -255,8 +255,13 @@ SetGestureSlotAction(Slot, ActionName, RebuildFn := 0) {
 	return true
 }
 
-; Toggles the Gestures enabled state and reloads.
-ToggleGesturesEnabled() {
+; Toggles the Gestures enabled state live. GestureRunSlotAction reads the switch
+; at each gesture; only the raw touchpad reader, which the boot starts while
+; gestures are on for the incremental swipes, follows it (menu-live-apply-2026-12-09).
+; @param TouchpadFn {Func} Replaces the reader's start or stop in tests, given the new state.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
+; @returns {Boolean} False when nothing was committed.
+ToggleGesturesEnabled(TouchpadFn := 0, RebuildFn := 0) {
 	global Features
 	NewVal := !_GES_IsEnabled()
 	; v2-native write via the canonical manifest path — no v1->v2 translation.
@@ -265,7 +270,28 @@ ToggleGesturesEnabled() {
 	if !WriteFeatureV2(Features, ConfigKey.GESTURES_ENABLED, NewVal)
 		return ConfigReportPersistenceFailure("the gestures enable toggle")
 	NotifyFeature(t("menu.gestures.notify_title"), NewVal)
-	return ReloadPreservingSuspend()
+	if HasMethod(TouchpadFn, "Call")
+		TouchpadFn.Call(NewVal)
+	else
+		_GES_FollowRawTouchpad(NewVal)
+	LoggerInfo("Gestures", "Gestures switched {1} live, without a reload.", NewVal ? "on" : "off")
+	return MenuFollowLiveChange("Gestures", RebuildFn)
+}
+
+; Starts or stops the raw touchpad reader with the switch, as the boot does:
+; never in the headless test runner, which must not own raw input.
+; @param Enabled {Boolean} The new state.
+_GES_FollowRawTouchpad(Enabled) {
+	global _RawTouchpadOwner, _GestureRawTouchpad, _AHK_DRY_RUN
+	if IsSet(_AHK_DRY_RUN)
+		return
+	if !Enabled {
+		RawTouchpadStop()
+		_GestureRawTouchpad := false
+		return
+	}
+	if !IsObject(_RawTouchpadOwner)
+		_GestureRawTouchpad := RawTouchpadStart()
 }
 
 

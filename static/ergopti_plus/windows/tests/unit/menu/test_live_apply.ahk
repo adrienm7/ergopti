@@ -470,3 +470,86 @@ _MLA_TapHoldHoldRegistersNewLayer() {
 }
 Test("menu live apply: a hold's new navigation layer is registered live (menu-live-apply-2026-12-09)",
 	_MLA_TapHoldHoldRegistersNewLayer)
+
+; The Gestures switch is read at each gesture: it is applied live and only the
+; raw touchpad reader follows it. Before, it reloaded the driver.
+_MLA_GesturesSwitchIsLive() {
+	global ConfigurationFile, Features
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	Saved := Features["gestures"]["enabled"]
+	Seen := []
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		ReloadsBefore := _MLA_ReloadCount()
+		Features["gestures"]["enabled"] := false
+		AssertTrue(ToggleGesturesEnabled((On) => Seen.Push(On), CountRebuild), "the switch is committed")
+		AssertTrue(Features["gestures"]["enabled"], "the next gesture reads it on")
+		AssertTrue(ToggleGesturesEnabled((On) => Seen.Push(On), CountRebuild), "and back off")
+		AssertFalse(Features["gestures"]["enabled"], "the next gesture reads it off")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the Gestures switch never reloads")
+		AssertEqual("1,0", _MLA_Join(Seen), "the raw touchpad reader follows the switch")
+		AssertEqual(2, Rebuilds, "the tray is rebuilt for each switch")
+	} finally {
+		Features["gestures"]["enabled"] := Saved
+		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the Gestures switch is live (menu-live-apply-2026-12-09)", _MLA_GesturesSwitchIsLive)
+
+; The TapHolds category, MagicKey and Personal flip live; a hotstring category
+; holding a reload-only section flips live only while that section is off.
+_MLA_CategorySwitchesAreLive() {
+	for Category in ["Rolls", "SFBsReduction", "MagicKey", "Personal"]
+		AssertTrue(_IsLiveHotstringCategory(Category), Category . " flips live")
+	AssertFalse(_IsLiveHotstringCategory("Hotstrings"), "the Hotstrings master still reloads")
+	Applied := 0
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	Writer(*) => 1
+	ReloadsBefore := _MLA_ReloadCount()
+	Body := _StripFullLineComments(_DriverFuncBody("ToggleCategoryAllFeatures"))
+	Assert(Body != "", "ToggleCategoryAllFeatures must exist for this scan to mean anything")
+	TapHolds := InStr(Body, 'Category == "TapHolds"')
+	Assert(TapHolds > 0 && InStr(Body, "_TH_FollowTapHoldMenu(", , TapHolds) > TapHolds
+		&& InStr(Body, "_TH_FollowTapHoldMenu(", , TapHolds) < InStr(Body, "ReloadPreservingSuspend()"),
+		"the TapHolds category follows live before the reload fallback")
+}
+Test("menu live apply: category switches follow live where their content allows (menu-live-apply-2026-12-09)",
+	_MLA_CategorySwitchesAreLive)
+
+; A hotstring category with a reload-only section flips live while it is off.
+_MLA_GuardedCategoryFollowsItsSection() {
+	global Features
+	Loc := FeatureDesiredLocateV2(Features, "hotstrings.autocorrection.multiple_punctuation_marks")
+	Assert(Loc is Map, "the multiple-punctuation section resolves")
+	Node := Loc["v2_node"], Key := Loc["key"]
+	Saved := Node[Key]
+	try {
+		Node[Key] := (Node[Key] is Map) ? Node[Key] : false
+		if (Node[Key] is Map) {
+			SavedEnabled := Node[Key].Get("enabled", false)
+			Node[Key]["enabled"] := false
+			AssertTrue(_IsLiveHotstringCategory("Autocorrection"), "off: the category flips live")
+			Node[Key]["enabled"] := true
+			AssertFalse(_IsLiveHotstringCategory("Autocorrection"), "on: the category still reloads")
+			Node[Key]["enabled"] := SavedEnabled
+		} else {
+			Node[Key] := false
+			AssertTrue(_IsLiveHotstringCategory("Autocorrection"), "off: the category flips live")
+			Node[Key] := true
+			AssertFalse(_IsLiveHotstringCategory("Autocorrection"), "on: the category still reloads")
+		}
+	} finally Node[Key] := Saved
+}
+Test("menu live apply: a category with a reload-only section flips live while it is off (menu-live-apply-2026-12-09)",
+	_MLA_GuardedCategoryFollowsItsSection)
