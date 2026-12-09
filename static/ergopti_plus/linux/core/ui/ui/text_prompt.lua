@@ -123,7 +123,9 @@ function M.run(fn)
 	local co = coroutine.create(fn)
 	local ok, result = coroutine.resume(co)
 	if not ok then
-		Logger.error(LOG, "A prompt sequence raised: %s.", tostring(result))
+		-- The detail is withheld: a sequence handles what the user typed (an API
+		-- key, a provider URL), and its exception can carry it (model-selector-private-error).
+		Logger.error(LOG, "A prompt sequence raised an error (detail withheld).")
 		return false, result
 	end
 	if coroutine.status(co) == "dead" then return true, result end
@@ -146,7 +148,9 @@ function M.await(title, prompt, initial, hidden, choices)
 		answered, value = true, answer
 		if not suspended then return end
 		local ok, err = coroutine.resume(co)
-		if not ok then Logger.error(LOG, "A prompt sequence raised after '%s': %s.", tostring(title), tostring(err)) end
+		if not ok then
+			Logger.error(LOG, "A prompt sequence raised after '%s' (detail withheld): %s.", tostring(title), type(err))
+		end
 	end)
 	if not opened then return nil end
 	if not answered then
