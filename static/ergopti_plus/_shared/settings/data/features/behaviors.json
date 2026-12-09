@@ -15,7 +15,7 @@
 			"platform": "windows",
 			"file": "static/ergopti_plus/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "1c3ecc5400bdec5cd158ce4009d6976f5aad20830d783164847b653b1187e155"
+			"sha256": "29532b2d9403951d663953e384c6a58048d8f226113d418cd16c1ce5aad6e43b"
 		},
 		{
 			"id": "windows-undo",
@@ -36,7 +36,7 @@
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "0b20ed1079671687b9d43541c5da4d1c8a256476dfe3f25a72d7f20b0f9800ca"
+			"sha256": "117bbe57a342617795a14117b7a37b65d8c6384f85bc8919a856c616f706b028"
 		},
 		{
 			"id": "macos-undo",
@@ -71,14 +71,14 @@
 			"platform": "windows",
 			"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
 			"symbol": "KeylayoutEmulation_PressNative",
-			"sha256": "be458ea36b1216a55be9d8c6fcda88e919b2989fe04d5ef766e9d5495305c298"
+			"sha256": "b6a5539dab9f80c86e81d480e33968f778af83e88d2abe0f0e98bd1e0980619a"
 		},
 		{
 			"id": "macos-dead-native",
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "0b20ed1079671687b9d43541c5da4d1c8a256476dfe3f25a72d7f20b0f9800ca"
+			"sha256": "117bbe57a342617795a14117b7a37b65d8c6384f85bc8919a856c616f706b028"
 		},
 		{
 			"id": "linux-dead-capture",
@@ -99,7 +99,7 @@
 			"platform": "windows",
 			"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
 			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-			"sha256": "be458ea36b1216a55be9d8c6fcda88e919b2989fe04d5ef766e9d5495305c298"
+			"sha256": "b6a5539dab9f80c86e81d480e33968f778af83e88d2abe0f0e98bd1e0980619a"
 		},
 		{
 			"id": "macos-layout-emulation",
