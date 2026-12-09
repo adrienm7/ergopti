@@ -175,7 +175,7 @@ local function consume_line(request, line)
 	if message.status == "success" then request.saw_success = true end
 	local completed = tonumber(message.completed)
 	local total = tonumber(message.total)
-	local percentage = nil
+	local percentage, transfer = nil, nil
 	if NumberPolicy.is_finite(completed) and NumberPolicy.is_finite(total)
 		and completed >= 0 and total > 0 then
 		-- Each frame counts one layer: the weights, then the small template,
@@ -192,12 +192,14 @@ local function consume_line(request, line)
 		if NumberPolicy.is_finite(size) then
 			percentage = math.max(done / size * 100, request.shown_percentage)
 			request.shown_percentage = percentage
+			-- The page words the bytes (size, speed, time left), not only the bar.
+			transfer = { done = math.floor(done), total = math.floor(size) }
 		end
 	end
 	if not current(request, request.attempt) or _active ~= request then return end
 	if percentage then tell(request, percentage) end
 	DownloadWindow.update(request.session_id, percentage,
-		translated("ollama.downloading"), type(message.status) == "string" and message.status or nil)
+		translated("ollama.downloading"), type(message.status) == "string" and message.status or nil, transfer)
 end
 
 local function consume_chunk(request, chunk, flush)

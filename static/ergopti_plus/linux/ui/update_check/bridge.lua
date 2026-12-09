@@ -228,14 +228,23 @@ function M.download_offered(updater, release, ctx)
 		end
 		-- The download's progress reaches its window (UPD-07): a percentage of the
 		-- size GitHub declares, or only « Downloading… » without one
-		local last_percent = nil
+		-- The bytes go along, so the page shows the size and the speed too, at
+		-- most one frame per ui.download_progress_frame_ms, so a release without
+		-- a declared size still counts up without a call per received chunk.
+		local Monotonic = require("core.logger.engine.monotonic")
+		local frame_ms = require("core.timing.engine.timings").ms("ui", "download_progress_frame_ms")
+		local last_frame = nil
 		local function progress(bytes)
-			if session_id == nil or attempt ~= owner.attempt or owner.terminal or type(bytes) ~= "number" then return end
+			if session_id == nil or attempt ~= owner.attempt or owner.terminal or type(bytes) ~= "number"
+				or bytes < 0 or bytes % 1 ~= 0 then return end
+			local now = Monotonic.now_ms()
+			if last_frame ~= nil and now - last_frame < frame_ms then return end
+			last_frame = now
 			local size = tonumber(release.size)
-			local percent = size and size > 0 and math.floor(math.min(bytes / size, 1) * 100) or nil
-			if percent ~= nil and percent == last_percent then return end
-			last_percent = percent
-			DownloadWindow.update(session_id, percent, I18n.get("menu.about.update_downloading"))
+			local known = size and size > 0 and size % 1 == 0
+			local percent = known and math.floor(math.min(bytes / size, 1) * 100) or nil
+			DownloadWindow.update(session_id, percent, I18n.get("menu.about.update_downloading"), nil,
+				{ done = bytes, total = known and size or nil })
 		end
 		local started
 		if retry then started = updater.download_release(release, done, nil, progress)

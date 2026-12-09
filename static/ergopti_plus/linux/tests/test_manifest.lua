@@ -1015,6 +1015,7 @@ return {
 	"tests.unit.ui.downloads.test_managed_download_failure_callers",
 	"tests.unit.ui.downloads.test_document_lease_contract",
 	"tests.unit.ui.downloads.test_download_presentation_owner",
+	"tests.unit.ui.downloads.test_download_transfer_progress",
 	"tests.unit.ui.downloads.test_managed_document",
 	"tests.unit.ui.downloads.test_managed_document_retirement",
 	"tests.unit.core.ui.editors.test_config_cleanup_bridge",
