@@ -278,8 +278,10 @@ FEATURES & RATIONALE:
 		font-weight: 600;
 	}
 
+	/* The family's colour mixed with white: its green, red and blue read 2.5:1
+	   to 3:1 on the page (WCAG 1.4.6). */
 	.family-count {
-		color: var(--accent);
+		color: color-mix(in oklab, var(--accent) 30%, white);
 		font-size: 1.05rem;
 		font-variant-numeric: tabular-nums;
 		font-weight: 800;

@@ -187,9 +187,11 @@ site, Ergopti+ and every app window); every new page or window is held to it fro
       bodies build their headings as the tags they are read at (G141), the model browser's groups are headings in
       data cells (H43), and the contrast it could not compute (text over a gradient or an image, translucent layers
       over one, glyphs painted by a gradient) is measured on the pixels (`.Pixels`); the app windows' baseline is
-      empty. The 1,122 site texts that then failed on their pixels, all from the site's palette, read at 7:1 since
-      2026-12-08 with the palette the maintainer approved (twentieth pass, docs/memory/maintainer-decisions.md):
-      the contrast rows of `site-htmlcs-baseline.json` are at zero, only its unrendered rows are left.
+      empty. The site texts that then failed on their pixels, all from the site's palette (1,132 in English and 1,140
+      in French on the Linux runner), read at 7:1 locally since 2026-12-09 with the palette the maintainer approved
+      (twentieth pass, docs/memory/maintainer-decisions.md). Left: lower the contrast rows of
+      `site-htmlcs-baseline.json` and `site-htmlcs-baseline.fr.json` to the counts of the first CI run that scans
+      it (`--update-baseline`, both locales), down to their unrendered rows.
 - [ ] **[CODE] Visible labels in the metrics window (2026-12-08).** Framed in the Ergopti+ features page, the
       typing metrics window is scanned since the pixel contrast check scrolls the page (it loaded lazily before): its
       period shortcut, pause threshold and a third settings list show no visible label (`visible-label`, WCAG 3.3.2
@@ -273,14 +275,6 @@ baseline as violations go.
       `testEscapeClosesThePromptAsItsCloseButtonDoes`, proved by the macOS launcher XCTest CI cell), and its walk
       with Full Keyboard Access and its accessibility tree are an XCTest too
       (`UpdatePromptAccessibilityTests.swift`, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: that XCTest's first green macOS CI cell.
-- [ ] **[CODE] French-only contrast rows of the site (2026-12-09).** Seeded in `site-htmlcs-baseline.fr.json` from a
-      Windows run, each `.Pixels` row raised by the gap between that run and the Linux runner in English: lower
-      them to the runner's counts with `--update-baseline --locale=fr` after the first CI run. The French text
-      over gradients and images adds rows the English text does not have: « Des actions qui règlent de vraies
-      galères. » (`/ergopti-plus/fonctionnalites`, G18, 1.19:1), the French model and provider cards of
-      `/ergopti-plus/ia` (two more G17 rows), and one more G17 row each on `/ergopti-plus`,
-      `/ergopti-plus/presentation` and `/accessibilite`; `/ergopti-plus/hotstrings` has fewer in French. They go
-      with the palette and contrast work.
 - [ ] **Cognitive.** Consistent navigation, visible labels and timed notices are gates since the nineteenth pass
       (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates; 18 site controls and the app windows'
       `visible-label` rows ratcheted, to bring down); every metric and setting has its help text. Error messages: the

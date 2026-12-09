@@ -1892,8 +1892,9 @@ ratcheted.
   lightness; their mode colours (no colour, AZERTY, Ergopti, frequency) and
   the keyboard controls' gradient words follow. The Ergopti+ pages' accent
   words (section kickers, link blue, orange, pink and grey labels) are mixed
-  with white or lightened. The heat scale every count figure shares (the
-  Studio editor's key colours among them) takes black ink and a lighter red
+  with white or lightened, the hotstrings page's family counters too. The
+  heat scale every count figure shares (the Studio editor's key colours among
+  them) takes black ink and a lighter red
   end (#ff6e6e), and `test-heat-scale.cjs` holds every point of it to 7:1
   instead of 4.5:1; the editor's dead-key legends take the heat ink on a heat
   colour, and its score words the text colour.
@@ -1917,14 +1918,16 @@ ratcheted.
   drops), a border in `currentColor` (the glyphs are hidden by their fill), a
   fixed bar shown only past the hero or by keyboard focus, and the options of
   a closed list. Two full local scans agree on every row.
-- **Counts.** Site: the 1,122 texts that failed on their pixels and the 4
-  left unread are at zero; `site-htmlcs-baseline.json` keeps only its
-  `.Unrendered` rows (8,610 errors in 44 rows, nearly all the hotstrings
-  page's folded table). App windows: no HTML_CodeSniffer error, the baseline
-  stays empty. The axe baseline gains one row the scan did not reach before:
-  the metrics window framed in the Ergopti+ features page loads lazily and is
-  scanned now that the measure scrolls the page; its three settings lists
-  have no visible label (`visible-label`, TODO.md).
+- **Counts.** Before, on the Linux runner: 1,132 contrast errors in 70 rows
+  in English and 1,140 in 70 rows in French (`site-htmlcs-baseline.json`,
+  `site-htmlcs-baseline.fr.json`). Two full local English scans then left
+  none, and a local bilingual scan four, all on the hotstrings page (its
+  family counters, fixed since, and two overlay timings). The local scans
+  stopped finishing on this machine, so both locales' baselines are lowered
+  from the first CI run's counts, not raised. App windows: no HTML_CodeSniffer
+  error, the baseline stays empty. The scan now reaches the metrics window
+  framed in the Ergopti+ features page, which loads lazily; its three settings
+  lists have no visible label (`visible-label`, TODO.md).
 - **Before and after.** Screenshots of the home, Ergopti, Ergopti+ and Studio
   pages at 1440 by 900, dark scheme, were taken from the local build before
   and after this pass (kept outside the repository).
