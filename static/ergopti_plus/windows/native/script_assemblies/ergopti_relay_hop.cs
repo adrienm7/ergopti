@@ -24,8 +24,13 @@ public sealed class ErgoptiRelayHop {
     private const string NotAllowed = "HTTP/1.1 405 Method Not Allowed\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
     private const string Established = "HTTP/1.1 200 Connection established\r\n\r\n";
 
+    private const byte SocksVersion = 5;
+    private const byte SocksNoAuth = 0;
+    private const byte SocksUsername = 2;
+
     private readonly string scheme, relayHost, user, password;
     private readonly int relayPort, timeoutMs;
+    private readonly byte[] usernameRequest;
     private TcpListener listener;
 
     public int Port { get; private set; }
@@ -33,6 +38,7 @@ public sealed class ErgoptiRelayHop {
     public ErgoptiRelayHop(string scheme, string relayHost, int relayPort, string user, string password, int timeoutMs) {
         this.scheme = scheme; this.relayHost = relayHost; this.relayPort = relayPort;
         this.user = user; this.password = password; this.timeoutMs = timeoutMs;
+        usernameRequest = UsernameRequest(user, password);
     }
 
     public void Start() {
@@ -129,21 +135,37 @@ public sealed class ErgoptiRelayHop {
 
     private static void Send(Stream stream, byte[] data) { stream.Write(data, 0, data.Length); }
 
-    // RFC 1928 with the username method of RFC 1929.
+    // The RFC 1929 username request for the configured credentials, built once
+    // from the hop's own settings: null without credentials, or when a part
+    // exceeds the protocol's 255 bytes, so no proxy answer can ever make the
+    // hop build or send one it was not configured with.
+    private static byte[] UsernameRequest(string name, string secretText) {
+        if (name == null || secretText == null) return null;
+        byte[] nameBytes = Encoding.UTF8.GetBytes(name), secretBytes = Encoding.UTF8.GetBytes(secretText);
+        if (nameBytes.Length > 255 || secretBytes.Length > 255) return null;
+        MemoryStream frame = new MemoryStream();
+        frame.WriteByte(1); frame.WriteByte((byte)nameBytes.Length); frame.Write(nameBytes, 0, nameBytes.Length);
+        frame.WriteByte((byte)secretBytes.Length); frame.Write(secretBytes, 0, secretBytes.Length);
+        return frame.ToArray();
+    }
+
+    // RFC 1928 with the username method of RFC 1929. The hop offers "no
+    // authentication", plus the username method when it holds credentials;
+    // the proxy must pick one of the offered methods (RFC 1928 section 3), so
+    // any other answer, 0xFF ("no acceptable method") included, is refused
+    // before anything else is sent.
     private bool ConnectThroughSocks(Stream stream, string authority) {
-        Send(stream, user != null ? new byte[] { 5, 2, 0, 2 } : new byte[] { 5, 1, 0 });
+        byte[] offered = user != null ? new byte[] { SocksNoAuth, SocksUsername } : new byte[] { SocksNoAuth };
+        MemoryStream greeting = new MemoryStream();
+        greeting.WriteByte(SocksVersion); greeting.WriteByte((byte)offered.Length); greeting.Write(offered, 0, offered.Length);
+        Send(stream, greeting.ToArray());
         byte[] chosen = ReadExact(stream, 2);
-        if (chosen[0] != 5) return false;
-        if (chosen[1] == 2) {
-            if (user == null) return false;
-            byte[] name = Encoding.UTF8.GetBytes(user), secret = Encoding.UTF8.GetBytes(password);
-            if (name.Length > 255 || secret.Length > 255) return false;
-            MemoryStream login = new MemoryStream();
-            login.WriteByte(1); login.WriteByte((byte)name.Length); login.Write(name, 0, name.Length);
-            login.WriteByte((byte)secret.Length); login.Write(secret, 0, secret.Length);
-            Send(stream, login.ToArray());
+        if (chosen[0] != SocksVersion || Array.IndexOf(offered, chosen[1]) < 0) return false;
+        if (chosen[1] == SocksUsername) {
+            if (usernameRequest == null) return false;
+            Send(stream, usernameRequest);
             if (ReadExact(stream, 2)[1] != 0) return false;
-        } else if (chosen[1] != 0) return false;
+        }
         string host; int port;
         SplitAuthority(authority, out host, out port);
         MemoryStream request = new MemoryStream();

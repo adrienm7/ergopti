@@ -564,6 +564,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-download-sites.cjs"],
 			"repro": "npm run test:download-sites"
+		},
+		{
+			"id": "windows-relay-hop-socks-methods",
+			"ordinal": 770,
+			"name": "the Windows relay hop offers the SOCKS username method only with credentials and goes on only with a method it offered (RFC 1928), refusing 0xFF and any other answer",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-relay-hop-socks-methods.cjs"],
+			"repro": "npm run test:windows-relay-hop-socks-methods"
 		}
 	]
 }

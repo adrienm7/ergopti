@@ -68,6 +68,17 @@ function copyAssemblies(names, directory) {
 }
 
 /**
+ * Builds one assembly from its unchanged checkout source into a test's own
+ * folder, never into the checkout, for a test that drives the shipped code.
+ * @param {string} name Assembly file name.
+ * @param {string} directory Folder the assembly is written to (as `name`).
+ * @returns {string} The assembly's path.
+ */
+function buildAssembly(name, directory) {
+	return compile(name, path.join(SOURCE_DIR, entry(name).source), directory);
+}
+
+/**
  * Builds a test double of one assembly from its source changed by `patch`,
  * with the same compiler and references as the shipped build.
  * @param {string} name Assembly file name.
@@ -76,12 +87,24 @@ function copyAssemblies(names, directory) {
  * @returns {string} The double's path.
  */
 function buildDouble(name, patch, directory) {
-	const item = entry(name);
-	const original = fs.readFileSync(path.join(SOURCE_DIR, item.source), 'utf8');
+	const original = fs.readFileSync(path.join(SOURCE_DIR, entry(name).source), 'utf8');
 	const changed = patch(original);
 	if (changed === original) throw new Error(`The ${name} test double changed nothing`);
 	const source = path.join(directory, `${path.parse(name).name}.double.cs`);
 	fs.writeFileSync(source, changed);
+	return compile(name, source, directory);
+}
+
+/**
+ * Compiles one C# source with the compiler and references of the shipped build.
+ * @param {string} name Assembly file name, which selects the references.
+ * @param {string} source Path of the C# source.
+ * @param {string} directory Folder the assembly is written to (as `name`).
+ * @returns {string} The assembly's path.
+ * @throws {Error} When the source does not compile.
+ */
+function compile(name, source, directory) {
+	const item = entry(name);
 	const framework = path.join(
 		process.env.WINDIR || 'C:\\Windows',
 		'Microsoft.NET',
@@ -109,8 +132,16 @@ function buildDouble(name, patch, directory) {
 		{ encoding: 'utf8' }
 	);
 	if (run.status !== 0 || !fs.existsSync(output))
-		throw new Error(`The ${name} test double did not compile: ${run.stdout}${run.stderr}`);
+		throw new Error(`${name} did not compile from ${source}: ${run.stdout}${run.stderr}`);
 	return output;
 }
 
-module.exports = { MANIFEST, SOURCE_DIR, entry, assembliesOf, copyAssemblies, buildDouble };
+module.exports = {
+	MANIFEST,
+	SOURCE_DIR,
+	entry,
+	assembliesOf,
+	copyAssemblies,
+	buildAssembly,
+	buildDouble
+};
