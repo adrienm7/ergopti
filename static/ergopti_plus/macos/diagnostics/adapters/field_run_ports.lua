@@ -481,6 +481,8 @@ local function build(declaration)
 		write = function(path, text) return FileSystem.write(path, text) == true end,
 		remove = FileSystem.delete,
 		exists = function(path) return FileSystem.exists(path) == true end,
+		-- The entry names of a folder; empty when it is absent or unreadable
+		list = function(path) return (require("core.fs.engine.dir").try_entries_quiet(path)) end,
 		make_dir = make_dir,
 		watch = function(path, callback) return hs.pathwatcher.new(path, callback) end,
 		after = Timer.after,

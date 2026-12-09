@@ -2623,6 +2623,15 @@ if type(field_run_root) == "string" and field_run_root ~= "" then
 		pid = assert(tonumber(hs.processInfo.processID), "hs.processInfo.processID is unavailable"),
 	})
 end
+-- An in-app field report its driver died under (a reload, a quit, a crash)
+-- is told now, with the step it stopped at and its partial report's folder:
+-- its window died with the previous state.
+do
+	local told, told_error = pcall(function()
+		return require("diagnostics.ui.field_check").show_interrupted_run()
+	end)
+	if not told then Logger.error(LOG, "The interrupted field report notice failed: %s.", tostring(told_error)) end
+end
 -- Trigger the first Karabiner deploy HERE, after init.lua fully completes.
 -- hs.timer callbacks scheduled during module init do not fire reliably;
 -- calling regenerate() from this top-level context guarantees the event loop

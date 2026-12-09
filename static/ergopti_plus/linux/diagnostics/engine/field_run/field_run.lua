@@ -757,6 +757,16 @@ local function native_ports()
 			return ok ~= nil or code == "ENOENT"
 		end,
 		exists = function(path) return uv.fs_stat(path) ~= nil end,
+		-- The entry names of a folder; empty when it is absent or unreadable
+		list = function(path)
+			local names, handle = {}, uv.fs_scandir(path)
+			while handle do
+				local name = uv.fs_scandir_next(handle)
+				if not name then break end
+				names[#names + 1] = name
+			end
+			return names
+		end,
 		make_dir = function(path)
 			local parts, current = {}, ""
 			for part in path:gmatch("[^/]+") do parts[#parts + 1] = part end
@@ -821,6 +831,14 @@ function M.start(opts)
 	_current = session_or_err
 	Logger.success(LOG, "Field run session ready.")
 	return session_or_err
+end
+
+--- Takes the in-app run the previous daemon died under (a reload, a quit, a
+--- crash) from the started session's folder, marked reported so it is told once.
+--- @return table|nil run From InApp.interrupted_run.
+function M.take_interrupted_in_app()
+	if _current == nil then return nil end
+	return InApp.take_interrupted(_current, Json, Logger, LOG)
 end
 
 --- The started session, for the menu's in-app run.

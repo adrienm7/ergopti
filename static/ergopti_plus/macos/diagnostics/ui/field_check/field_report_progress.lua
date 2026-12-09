@@ -19,9 +19,16 @@
 ---    through the diagnostics runner (diagnostics/ui/healthcheck/report.lua
 ---    report_field_run): the bug form carries the evidence line, the clipboard
 ---    the redacted report.
---- 3. Closing the window, by its button or its close box, during the run
----    cancels it: the session closes it as interrupted.
---- 4. PURE Lua: the host supplies the native window and the side effects.
+--- 3. The window is the run's only view, so a run never goes on without it.
+---    Closing it during the run, by its button or its close box, asks first:
+---    stopping closes the run as interrupted, continuing opens the window
+---    again at the same place (every state is replayed). A window that cannot
+---    open again stops the run. A single Space or Return on a focused button
+---    once closed the window and cancelled the run silently (field report
+---    2026-12-09).
+--- 4. Each step brings the window back in front (opts.raise), so another
+---    application's window never hides the run.
+--- 5. PURE Lua: the host supplies the native window and the side effects.
 --- ==============================================================================
 
 local FieldReport = require("diagnostics.engine.field_check.field_report")
@@ -56,7 +63,8 @@ function M.init_message(run, states, title_of, open_key)
 		steps[#steps + 1] = { id = step.id, title = title_of(step) or step.id, state = states[step.id] or "pending" }
 	end
 	for _, item in ipairs(run.not_run or {}) do
-		not_run[#not_run + 1] = { id = item.step, reason = item.reason }
+		not_run[#not_run + 1] = { id = item.step, title = title_of({ id = item.step }) or item.step,
+			reason = item.reason }
 	end
 	return { type = "init", steps = #steps > 0 and steps or nil, not_run = #not_run > 0 and not_run or nil,
 		open_key = open_key }
@@ -105,6 +113,9 @@ end
 ---   cancel = fn() → boolean, the session's cancel_in_app,
 ---   effects = { open_folder = fn(dir, done(ok)), copy = fn(text) → boolean,
 ---     issue = fn(line, text, done(ok)), the diagnostics runner's report_field_run },
+---   confirm_stop = fn(done(stop)) asking whether to stop the running run,
+---   reopen = fn() → boolean opening the window again for this controller,
+---   raise = fn(step) bringing the window in front as a step starts (optional),
 ---   logger = the driver's logger, log = its tag }
 --- @return table controller
 function M.new(opts)
@@ -113,8 +124,11 @@ function M.new(opts)
 	end
 	assert(type(opts.cancel) == "function" and type(opts.title_of) == "function",
 		"field report window: needs cancel and title_of")
+	assert(type(opts.confirm_stop) == "function" and type(opts.reopen) == "function",
+		"field report window: needs confirm_stop and reopen")
 	local Logger, LOG = opts.logger, opts.log
-	local self = { run = nil, states = {}, done = nil, summary = nil, text = nil, window = nil, ready = false }
+	local self = { run = nil, states = {}, done = nil, summary = nil, text = nil, window = nil, ready = false,
+		asking = false }
 
 	--- Pushes one message when the page is up; it is replayed at ready otherwise.
 	local function push(message)
@@ -127,9 +141,14 @@ function M.new(opts)
 		push(M.action_message(action, ok))
 	end
 
+	--- Whether the run is still going on.
+	local function running()
+		return self.done == nil and self.run ~= nil
+	end
+
 	--- Cancels the run while it goes on.
 	local function cancel_run()
-		if self.done ~= nil or self.run == nil then return false end
+		if not running() then return false end
 		local cancelled = opts.cancel() == true
 		if not cancelled then Logger.warn(LOG, "The field report run could not be cancelled: it is not going on.") end
 		return cancelled
@@ -160,6 +179,7 @@ function M.new(opts)
 	function self.started(step)
 		self.states[step.id] = "running"
 		push(M.step_message(step.id, "running"))
+		if self.window ~= nil and type(opts.raise) == "function" then opts.raise(step) end
 	end
 
 	--- The observer's step_recorded.
@@ -187,12 +207,55 @@ function M.new(opts)
 		if self.done ~= nil then push(self.done) end
 	end
 
+	--- Opens the window again for the running run; the run stops when it cannot.
+	local function reopen()
+		if not running() then return end
+		local ok, opened = pcall(opts.reopen)
+		if ok and opened == true then
+			Logger.info(LOG, "Field report window opened again; the run goes on.")
+			return
+		end
+		Logger.error(LOG, "The field report window could not open again (%s); the run stops.",
+			tostring(ok and opened or opened))
+		cancel_run()
+	end
+
+	--- Asks the person whether to stop the running run, once at a time.
+	--- @param window_gone boolean True when the window is already closed.
+	local function ask_stop(window_gone)
+		if self.asking then return end
+		self.asking = true
+		opts.confirm_stop(function(stop)
+			self.asking = false
+			if not running() then return end
+			if stop == true then
+				Logger.info(LOG, "The person stopped the field report run from its window.")
+				local window = self.window
+				self.window, self.ready = nil, false
+				cancel_run()
+				if window ~= nil then window.close() end
+			elseif window_gone then
+				reopen()
+			else
+				Logger.info(LOG, "The person kept the field report run going.")
+			end
+		end)
+	end
+
 	--- The native window closed by its close box (or the host closed it).
 	function self.on_closed()
 		if self.window == nil then return end
 		self.window, self.ready = nil, false
-		if cancel_run() then Logger.info(LOG, "The field report window closed during the run, which is cancelled.") end
 		Logger.info(LOG, "Field report window closed.")
+		if running() then ask_stop(true) end
+	end
+
+	--- The window could not open, or vanished without a close: the run never
+	--- goes on unseen, so it stops.
+	--- @param why string
+	function self.lost(why)
+		self.window, self.ready = nil, false
+		if cancel_run() then Logger.warn(LOG, "The field report run stopped: its window is gone (%s).", tostring(why)) end
 	end
 
 	local ACTIONS = {}
@@ -202,6 +265,8 @@ function M.new(opts)
 	end
 
 	function ACTIONS.close()
+		-- During the run the button asks first and the window stays meanwhile
+		if running() then return ask_stop(false) end
 		local window = self.window
 		self.on_closed()
 		if window ~= nil then window.close() end

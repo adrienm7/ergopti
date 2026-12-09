@@ -11,7 +11,10 @@
 ---    holds the report with each Tests row title, the rows a person runs
 ---    separately and the results folder; a second click brings the window back,
 ---    a busy session and a missing session only notify; without a window the
----    run goes on and its report opens in the one-click checks' dialog.
+---    run stops and its report opens in the one-click checks' dialog (a run
+---    never goes on unseen); every step reads as its own title;
+--- 4. closing the window during the run asks first; a run its driver died
+---    under is told at the next start with its step, cause and folder.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -79,9 +82,9 @@ local function with_report(session, body)
 		local world = { notes = {}, pushed = {}, copies = {}, windows = 0, alerts = {}, fronts = 0 }
 		local services = {
 			notify = function(_, text) table.insert(world.notes, text) end,
-			alert = function(title, text)
-				table.insert(world.alerts, { title = title, text = text })
-				return "close"
+			alert = function(title, text, first)
+				table.insert(world.alerts, { title = title, text = text, first = first })
+				return world.answer or "close"
 			end,
 			after = function(_, fn) fn() end,
 			bring_to_front = function() world.fronts = world.fronts + 1; return true end,
@@ -118,18 +121,22 @@ helpers.describe("field report: the macOS run", function()
 			helpers.assert_eq(world.fronts, 1, "a second click brings the window back")
 			helpers.assert_eq(#world.notes, 0)
 			session.observer.step_started(1, { id = "field_lease", check = "lease" })
+			helpers.assert_eq(world.fronts, 2, "each step brings the window back in front")
 			world.owner.on_ready()
 			local init = world.pushed[1]
 			helpers.assert_eq(init.type, "init")
 			helpers.assert_eq(init.open_key, "field_report.open_finder")
-			helpers.assert_eq(init.steps[1].title, "[menu.debug.field_check_lease]")
+			helpers.assert_eq(init.steps[1].title, "[field_report.step_title.field_lease]")
 			helpers.assert_eq(init.steps[1].state, "running", "the step started before the page loaded")
-			helpers.assert_eq(init.steps[2].title, "key_accounting")
+			helpers.assert_eq(init.steps[2].title, "[field_report.step_title.key_accounting]",
+				"a step without a Tests row reads as its own title, never its id")
 			helpers.assert_eq(init.not_run[1].id, "guided_menus")
+			helpers.assert_eq(init.not_run[1].title, "[field_report.step_title.guided_menus]")
 			session.observer.step_recorded(1, {}, { step = "field_lease", verdict = "pass", codes = {},
 				report = { check = "lease", passed = true, steps = { { id = "cli_present", state = "pass" } } } })
 			helpers.assert_eq(world.pushed[2].state, "pass")
 			session.observer.step_started(2, { id = "key_accounting", check = "typing_selftest" })
+			helpers.assert_eq(world.fronts, 2, "a typing step keeps the focus on its own scratch window")
 			session.observer.step_recorded(2, {}, { step = "key_accounting", verdict = "fail", codes = { "fail_x" },
 				report = { check = "typing_selftest", passed = false, steps = { { id = "x", state = "fail" } } } })
 			session.observer.finished({ request_id = "app-1", interrupted = false }, "/Users/u/fr/results/app-1")
@@ -140,8 +147,8 @@ helpers.describe("field report: the macOS run", function()
 			world.owner.on_action("copy")
 			local text = world.copies[1]
 			helpers.assert_contains(text, "[field_check.all.verdict_fail]")
-			helpers.assert_contains(text, "✅ [menu.debug.field_check_lease] — field_lease, lease_117_140\n    ✅ [field_check.step.cli_present]")
-			helpers.assert_contains(text, "❌ key_accounting\n    ❌ x")
+			helpers.assert_contains(text, "✅ [field_report.step_title.field_lease] — field_lease, lease_117_140\n    ✅ [field_check.step.cli_present]")
+			helpers.assert_contains(text, "❌ [field_report.step_title.key_accounting]")
 			helpers.assert_contains(text, "➖ guided_menus : [field_check.all.reason.needs_person]")
 			-- The key accounting row's own check needs a person; the run's typing self-test does not replace the row
 			helpers.assert_contains(text, "[field_check.all.separate_header]\n➖ [menu.debug.field_check_key_accounting]")
@@ -157,32 +164,68 @@ helpers.describe("field report: the macOS run", function()
 		end)
 	end)
 
-	helpers.it("cancels the run when its window closes during it", function()
+	helpers.it("asks before closing the window stops the run", function()
 		local session = fake_session()
 		with_report(session, function(Window, services, world)
 			helpers.assert_true(Window.run_field_report(services))
 			world.owner.on_action("close")
-			helpers.assert_eq(session.cancelled, 1, "closing the window during the run cancels it")
+			helpers.assert_eq(#world.alerts, 1, "the person is asked")
+			helpers.assert_eq(world.alerts[1].text, "[field_report.confirm_stop.body]")
+			helpers.assert_eq(world.alerts[1].first, "[field_report.confirm_stop.continue]",
+				"Return keeps the run: continue is the default button")
+			helpers.assert_eq(session.cancelled, 0, "continue keeps the run")
+			helpers.assert_true(not world.closed)
+			world.answer = "[field_report.confirm_stop.stop]"
+			world.owner.on_action("close")
+			helpers.assert_eq(session.cancelled, 1, "stop cancels the run")
 			helpers.assert_true(world.closed)
+			world.alerts = {}
 			session.observer.finished({ request_id = "app-1", interrupted = true }, "/Users/u/fr/results/app-1")
 			helpers.assert_eq(#world.alerts, 0, "a window the person closed opens no dialog")
 		end)
 	end)
 
-	helpers.it("without a window, goes on and shows its report in the dialog", function()
+	helpers.it("without a window, stops the run and shows its report in the dialog", function()
 		local session = fake_session()
 		with_report(session, function(Window, services, world)
 			world.refuse_window = true
 			helpers.assert_true(Window.run_field_report(services))
-			helpers.assert_eq(world.notes[1], "[field_check.all.started]2")
-			helpers.assert_true(not Window.run_field_report(services))
-			helpers.assert_eq(world.fronts, 0, "no window to bring back")
-			helpers.assert_eq(world.notes[2], "[field_check.busy]")
-			session.observer.finished({ request_id = "app-1", interrupted = false }, "/Users/u/fr/results/app-1")
+			helpers.assert_eq(session.cancelled, 1, "a run never goes on unseen")
+			session.observer.finished({ request_id = "app-1", interrupted = true }, "/Users/u/fr/results/app-1")
 			helpers.assert_eq(#world.alerts, 1)
 			helpers.assert_eq(world.alerts[1].title, "[menu.debug.field_report]")
 			helpers.assert_contains(world.alerts[1].text, "saved /Users/u/fr/results/app-1")
+		end)
+	end)
+
+	helpers.it("opens the window again when its close box is answered by continue", function()
+		local session = fake_session()
+		with_report(session, function(Window, services, world)
+			helpers.assert_true(Window.run_field_report(services))
+			local owner = world.owner
+			owner.on_closed()
+			helpers.assert_eq(world.windows, 2, "the window opens again at the same run")
 			helpers.assert_eq(session.cancelled, 0)
+		end)
+	end)
+
+	helpers.it("tells at the next start where a run its driver died under stopped", function()
+		with_report(nil, function(Window, services, world)
+			services.interrupted_run = function()
+				return { request_id = "app-9", dir = "/Users/u/fr/results/app-9", index = 27, total = 36,
+					step = "field_physical_shortcuts", kind = "reload", reason = "watcher" }
+			end
+			package.loaded["core.i18n.engine.i18n"].has = function(key) return key == "field_report.interrupted.cause.reload" end
+			world.answer = "[field_report.open_finder]"
+			helpers.assert_true(Window.show_interrupted_run(services))
+			helpers.assert_eq(#world.alerts, 1)
+			helpers.assert_eq(world.alerts[1].title, "[field_report.interrupted.title]")
+			helpers.assert_eq(world.alerts[1].text, "[field_report.interrupted.body]27,36,"
+				.. "[field_report.step_title.field_physical_shortcuts],[field_report.interrupted.cause.reload] (watcher),"
+				.. "/Users/u/fr/results/app-9")
+			helpers.assert_eq(world.folder, "/Users/u/fr/results/app-9", "its button shows the partial report")
+			services.interrupted_run = function() return nil end
+			helpers.assert_true(not Window.show_interrupted_run(services), "nothing to tell, nothing shown")
 		end)
 	end)
 

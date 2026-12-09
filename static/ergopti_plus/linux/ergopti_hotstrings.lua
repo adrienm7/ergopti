@@ -4153,6 +4153,16 @@ local function main()
 	-- A timed reload step resumes here, in the successor, with the reload just measured.
 	privacy_owners.field_run = require("diagnostics.engine.field_run.field_run").start({ pid = require("luv").os_getpid(),
 		reload = perform_reload, reload_ms = reload_ms })
+	-- An in-app field report the previous daemon died under is told now, with
+	-- the step it stopped at and its partial report's folder.
+	do
+		local told, told_error = pcall(function()
+			return require("diagnostics.ui.field_check.field_report").show_interrupted_run()
+		end)
+		if not told then
+			Logger.error(LOG, "The interrupted field report notice failed: %s.", tostring(told_error))
+		end
+	end
 	if not privacy_owners.startup_checkpoint() then return end
 	privacy_owners.finish_startup()
 	if not privacy_owners.startup_checkpoint() then return end

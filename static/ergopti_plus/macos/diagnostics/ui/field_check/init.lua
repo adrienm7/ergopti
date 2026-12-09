@@ -19,8 +19,14 @@
 --- 4. « Lancer le field report » runs this app's own field run in-app in the
 ---    shared progress window (diagnostics/ui/field_check/field_report_window.lua,
 ---    M.run_field_report): each step as it goes, then the report, its folder in
----    Finder, the report on the clipboard and the GitHub issue form. Without a
----    window the finished report opens in the dialog above, as on Linux.
+---    Finder, the report on the clipboard and the GitHub issue form. The run
+---    never goes on unseen: a window that cannot open stops it, and its report
+---    opens in the dialog above.
+--- 5. Every step reads as its own localized title (field_report.step_title.<id>,
+---    _shared/core/i18n), never as its id.
+--- 6. A run its driver died under (a reload, a quit, a crash) is told at the
+---    next start (M.show_interrupted_run): the step it stopped at, why, and the
+---    folder of its partial report.
 --- ==============================================================================
 
 local M = {}
@@ -105,6 +111,7 @@ local function native()
 		session = in_app_session,
 		coverage = coverage,
 		window = function(owner) return require("diagnostics.ui.field_check.field_report_window").open(owner) end,
+		interrupted_run = function() return require("diagnostics.engine.field_run.field_run").take_interrupted_in_app() end,
 		bring_to_front = function() return require("diagnostics.ui.field_check.field_report_window").bring_to_front() end,
 		effects = {
 			open_folder = function(dir, done)
@@ -187,6 +194,9 @@ function M.run(row_id, services)
 	return started
 end
 
+--- The checks that type into their own scratch window, which needs the focus.
+M.TYPING_CHECKS = { typing_selftest = true, hotstring_roundtrip = true, prediction_tooltip = true }
+
 -- True while the in-app field report runs, and whether its window opened.
 local _report_running = false
 local _report_windowed = false
@@ -205,16 +215,24 @@ local function separate_rows(steps)
 	return rows
 end
 
---- The Tests row title of a check, or nil for a developer field run check.
---- @param check string|nil
---- @return string|nil key
-local function title_key_of(check)
-	for _, rows in ipairs({ M.ROWS, M.SHARED_ROWS }) do
-		for _, row in pairs(rows) do
-			if row.check == check then return row.title end
-		end
-	end
-	return nil
+--- The locale key of a field run step's title.
+--- @param step_id string
+--- @return string key
+function M.step_title_key(step_id)
+	return "field_report.step_title." .. step_id
+end
+
+--- Asks, from a fresh turn, whether to stop the running field report.
+--- @param env table Native services.
+--- @param done function fn(stop) with true to stop the run.
+local function confirm_stop(env, done)
+	env.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"), function()
+		local stop_label, continue_label = I18n.get("field_report.confirm_stop.stop"),
+			I18n.get("field_report.confirm_stop.continue")
+		local clicked = env.alert(I18n.get(M.FIELD_REPORT_TITLE), I18n.get("field_report.confirm_stop.body"),
+			continue_label, stop_label)
+		done(clicked == stop_label)
+	end)
 end
 
 --- Débogage's « Lancer le field report (tous les tests) »: hands this app's
@@ -242,16 +260,22 @@ function M.run_field_report(services)
 		return false
 	end
 	local coverage = env.coverage()
-	local results, checks = {}, {}
-	-- A step reads as the Tests row that also runs its check alone, else its id
-	local function title_of(check)
-		local key = title_key_of(check)
-		return key and I18n.get(key) or nil
+	local results = {}
+	local function title_of(step_id)
+		return I18n.get(M.step_title_key(step_id))
 	end
-	local window = FieldReportProgress.new({
+	local window
+	window = FieldReportProgress.new({
 		open_key = "field_report.open_finder",
-		title_of = function(step) return title_of(step.check) end,
+		title_of = function(step) return title_of(step.id) end,
 		cancel = function() return session:cancel_in_app() end,
+		confirm_stop = function(done) confirm_stop(env, done) end,
+		reopen = function() return env.window(window) == true end,
+		-- A typing step focuses its own scratch window: raising this one then
+		-- would take the focus its keys need
+		raise = function(step)
+			if not M.TYPING_CHECKS[step.check] then env.bring_to_front() end
+		end,
 		effects = env.effects,
 		logger = Logger,
 		log = LOG,
@@ -264,7 +288,6 @@ function M.run_field_report(services)
 	local run
 	run, why = session:submit_in_app({
 		step_started = function(_, step)
-			checks[step.id] = step.check
 			window.started(step)
 		end,
 		step_recorded = function(_, step, result)
@@ -278,7 +301,7 @@ function M.run_field_report(services)
 			Logger.evidence(LOG, "Field report result: %s", FieldReport.format_log_line(summary))
 			Logger.success(LOG, "In-app field report finished: %s.",
 				summary.interrupted and "interrupted" or summary.passed and "pass" or "fail")
-			local text = FieldReport.format_text(summary, I18n.get, function(step) return title_of(checks[step]) end)
+			local text = FieldReport.format_text(summary, I18n.get, function(step) return title_of(step) end)
 			window.finished(summary, text)
 			if not windowed then
 				Logger.warn(LOG, "The field report window is not open; the report opens in a dialog.")
@@ -297,9 +320,47 @@ function M.run_field_report(services)
 	windowed = env.window(window) == true
 	_report_windowed = windowed
 	if not windowed then
-		Logger.warn(LOG, "The field report window could not open; the run goes on without it.")
-		env.notify(I18n.get(M.FIELD_REPORT_TITLE), I18n.format("field_check.all.started", #run.steps), "info")
+		-- Never unseen: the run stops, and its end opens the report dialog
+		Logger.error(LOG, "The field report window could not open; the run stops.")
+		window.lost("window_unavailable")
 	end
+	return true
+end
+
+--- The text of the notice of a run its driver died under.
+--- @param run table From field_run.take_interrupted_in_app.
+--- @return string text
+function M.interrupted_text(run)
+	local step = run.step and I18n.get(M.step_title_key(run.step)) or I18n.get("field_report.interrupted.no_step")
+	local cause_key = "field_report.interrupted.cause." .. tostring(run.kind)
+	local cause = I18n.get(I18n.has(cause_key) and cause_key or "field_report.interrupted.cause.unknown")
+	return I18n.format("field_report.interrupted.body", tostring(run.index or "?"), tostring(run.total or "?"), step,
+		cause .. " (" .. tostring(run.reason) .. ")", run.dir)
+end
+
+--- Tells the person, once, about the in-app run a reload, a quit or a crash
+--- cut short: the step it stopped at, why, and the folder of its partial
+--- report, with a button that shows it in Finder. Called at boot.
+--- @param services table|nil Test doubles for native services.
+--- @return boolean shown
+function M.show_interrupted_run(services)
+	local env = services or native()
+	local ok, run = pcall(env.interrupted_run)
+	if not ok then
+		Logger.error(LOG, "The interrupted field report could not be read: %s.", tostring(run))
+		return false
+	end
+	if run == nil then return false end
+	local text = M.interrupted_text(run)
+	env.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"), function()
+		local open_label, close_label = I18n.get("field_report.open_finder"), I18n.get("field_check.close")
+		local clicked = env.alert(I18n.get("field_report.interrupted.title"), text, open_label, close_label)
+		if clicked == open_label then
+			env.effects.open_folder(run.dir, function(opened)
+				if not opened then Logger.error(LOG, "The interrupted field report folder could not be shown.") end
+			end)
+		end
+	end)
 	return true
 end
 
