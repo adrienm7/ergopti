@@ -60,9 +60,12 @@ function guidepupReader(name, reader, hooks) {
 		start: () => reader.start({ capture: 'initial' }),
 		stop: () => reader.stop(),
 		toContent: (page) => hooks.toContent(page),
-		nextHeading: () => said(() => reader.nextHeading()),
-		nextLandmark: () => said(() => reader.nextLandmark()),
-		tab: () => said(() => reader.press('Tab')),
+		// Full capture: Orca says a heading's name and its role as two
+		// utterances and echoes the Tab key before the focused control, which
+		// the default capture of the first utterance cut off.
+		nextHeading: () => said(() => reader.nextHeading({ capture: true })),
+		nextLandmark: () => said(() => reader.nextLandmark({ capture: true })),
+		tab: () => said(() => reader.press('Tab', { capture: true })),
 		async during(action) {
 			const before = (await reader.spokenPhraseLog()).length;
 			await action();
@@ -111,6 +114,17 @@ function nvdaReader() {
 			await nvda.perform(NVDAKeyCodeCommands.toggleBetweenBrowseAndFocusMode, { capture: false });
 			await nvda.perform(NVDAKeyCodeCommands.toggleBetweenBrowseAndFocusMode, { capture: false });
 			await nvda.perform(NVDAKeyCodeCommands.exitFocusMode, { capture: false });
+			// Browse mode, or the walk's H and D keys are typed into the field
+			// that has the focus: no element keeps it, and NVDA says which mode a
+			// toggle leaves it in, so a second toggle fixes a focus mode.
+			await page.evaluate(() => document.activeElement?.blur());
+			await nvda.perform(NVDAKeyCodeCommands.toggleBetweenBrowseAndFocusMode, { capture: true });
+			if (/focus mode/i.test(await nvda.lastSpokenPhrase()))
+				await nvda.perform(NVDAKeyCodeCommands.toggleBetweenBrowseAndFocusMode, {
+					capture: true
+				});
+			if (!/browse mode/i.test(await nvda.lastSpokenPhrase()))
+				throw new Error('NVDA did not enter browse mode: ' + (await nvda.lastSpokenPhrase()));
 			await nvda.perform(toTop, { capture: false });
 			await nvda.perform(NVDAKeyCodeCommands.stopSpeech, { capture: false });
 		}

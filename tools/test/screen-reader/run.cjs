@@ -95,7 +95,7 @@ const last = (said) => (said.length ? said[said.length - 1] : '');
 /** Whether a move's phrases say the walk reached its end. */
 const ended = (said, previous) =>
 	said.length === 0 ||
-	/\bno (next|more) (heading|landmark)s?\b/i.test(said.join(' ')) ||
+	/\bno (next|more) (heading|landmark)s?\b|\bwrapping to (top|bottom)\b/i.test(said.join(' ')) ||
 	(previous !== null && last(said) === previous);
 
 /**
@@ -424,8 +424,10 @@ async function main(args = process.argv.slice(2)) {
 			const liveSkipped = [];
 			if (target.kind === 'window')
 				for (const state of target.window.states || []) {
-					const { context, page } = await open();
+					let context = null;
 					try {
+						let page;
+						({ context, page } = await open());
 						await reader.toContent(page);
 						const live = await liveTarget(reader, page, state);
 						liveTexts += live.texts.length;
@@ -434,7 +436,7 @@ async function main(args = process.argv.slice(2)) {
 					} catch (error) {
 						liveSkipped.push(state.name + ': ' + error.message.split('\n')[0]);
 					} finally {
-						await context.close();
+						if (context) await context.close();
 					}
 				}
 			results[target.id] = walked.problems;
