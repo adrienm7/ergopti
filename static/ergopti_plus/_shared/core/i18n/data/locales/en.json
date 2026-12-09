@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "Unavailable: Ergopti+ windows need lgi (Lua GObject Introspection), which this system does not provide. The red row of this menu says how to install it.",
 	"platform_reason.windows_need_webkit": "Unavailable: Ergopti+ windows need WebKitGTK 4.1, which this system does not provide. The red row of this menu says how to install it.",
 	"platform_reason.number_row_live_session": "Unavailable: Only an X11 session, or GNOME, KDE or Hyprland on Wayland, applies this live. This desktop keeps its current layout; your choice is saved.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Limited on macOS: Caps Lock cannot hold a level of the emulated layout (such as Neo's Mod3), because macOS reports Caps Lock only as a lock it has already switched. The layout's other keys hold that level.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Limited on macOS: Caps Lock holds a level of the emulated layout (such as Neo's Mod3) only while the Karabiner integration is on, because macOS reports Caps Lock only as a lock it has already switched. Without it, the layout's other keys hold that level.",
 	"platform_reason.number_row_live_no_layout": "Unavailable: Install an ErgoptiPlus keyboard layout first; this choice changes the layout you use.",
 	"layouts.linux_rows_not_applied": "The number-row choice is saved, but the running keyboard layout could not be updated.",
 	"layouts.linux_ergopti_title": "Ergopti layout",

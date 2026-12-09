@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "غير متاح: تحتاج نوافذ Ergopti+ إلى lgi (Lua GObject Introspection)، وهو غير متوفر في هذا النظام. يشرح السطر الأحمر في هذه القائمة كيفية تثبيته.",
 	"platform_reason.windows_need_webkit": "غير متاح: تحتاج نوافذ Ergopti+ إلى WebKitGTK 4.1، وهو غير متوفر في هذا النظام. يشرح السطر الأحمر في هذه القائمة كيفية تثبيته.",
 	"platform_reason.number_row_live_session": "غير متاح: لا تطبّق هذا فورًا إلا جلسة X11، أو GNOME أو KDE أو Hyprland على Wayland. يحتفظ سطح المكتب هذا بتخطيطه الحالي، وقد تم حفظ اختيارك.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "محدود على macOS: لا يمكن لمفتاح Caps Lock الإبقاء على مستوى من التخطيط المحاكى (مثل Mod3 في Neo)، لأن macOS لا يُبلغ عن Caps Lock إلا كقفل سبق تبديله. تُبقي المفاتيح الأخرى في التخطيط على هذا المستوى.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "محدود على macOS: لا يُبقي مفتاح Caps Lock على مستوى من التخطيط المحاكى (مثل Mod3 في Neo) إلا أثناء تشغيل تكامل Karabiner، لأن macOS لا يُبلغ عن Caps Lock إلا كقفل سبق تبديله. بدونه، تُبقي المفاتيح الأخرى في التخطيط على هذا المستوى.",
 	"platform_reason.number_row_live_no_layout": "غير متاح: ثبّت أولًا تخطيط ErgoptiPlus للوحة المفاتيح؛ فهذا الاختيار يغيّر التخطيط الذي تستخدمه.",
 	"layouts.linux_rows_not_applied": "تم حفظ اختيار صف الأرقام، لكن تعذّر تحديث تخطيط لوحة المفاتيح الجاري استخدامه.",
 	"layouts.linux_ergopti_title": "تخطيط Ergopti",

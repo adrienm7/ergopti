@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "No disponible: las ventanas de Ergopti+ necesitan lgi (Lua GObject Introspection), que este sistema no tiene. La fila roja de este menú explica cómo instalarlo.",
 	"platform_reason.windows_need_webkit": "No disponible: las ventanas de Ergopti+ necesitan WebKitGTK 4.1, que este sistema no tiene. La fila roja de este menú explica cómo instalarlo.",
 	"platform_reason.number_row_live_session": "No disponible: Solo una sesión X11, o GNOME, KDE o Hyprland en Wayland, lo aplica al instante. Este escritorio conserva su disposición actual; tu elección está guardada.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Limitado en macOS: Bloq Mayús no puede mantener un nivel de la distribución emulada (como el Mod3 de Neo), porque macOS solo comunica Bloq Mayús como un bloqueo ya conmutado. Las demás teclas de la distribución mantienen ese nivel.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Limitado en macOS: Bloq Mayús solo mantiene un nivel de la distribución emulada (como el Mod3 de Neo) con la integración de Karabiner activada, porque macOS solo comunica Bloq Mayús como un bloqueo ya conmutado. Sin ella, las demás teclas de la distribución mantienen ese nivel.",
 	"platform_reason.number_row_live_no_layout": "No disponible: Instala primero una disposición ErgoptiPlus: esta opción modifica la disposición que usas.",
 	"layouts.linux_rows_not_applied": "La elección de la fila de números está guardada, pero no se pudo actualizar la disposición de teclado en uso.",
 	"layouts.linux_ergopti_title": "Distribución Ergopti",

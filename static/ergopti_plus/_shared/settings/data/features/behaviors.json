@@ -106,7 +106,7 @@
 			"platform": "macos",
 			"file": "static/ergopti_plus/macos/modules/keymap/layout_emulation.lua",
 			"symbol": "function M.key_down(e, key_code)",
-			"sha256": "ebd82e6d0828667d837cf82d1bda3a41b5db0b186d1988ac74c4ccc80a2c1d20"
+			"sha256": "9f665db2cd73cd61d963d19495a0b112f146de4ceddd7a88492e74844ce0c870"
 		},
 		{
 			"id": "linux-layout-emulation",

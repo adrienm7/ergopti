@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "Niedostępne: okna Ergopti+ wymagają lgi (Lua GObject Introspection), którego brakuje w tym systemie. Czerwony wiersz tego menu wyjaśnia, jak go zainstalować.",
 	"platform_reason.windows_need_webkit": "Niedostępne: okna Ergopti+ wymagają WebKitGTK 4.1, którego brakuje w tym systemie. Czerwony wiersz tego menu wyjaśnia, jak go zainstalować.",
 	"platform_reason.number_row_live_session": "Niedostępne: Tylko sesja X11 albo GNOME, KDE lub Hyprland w Waylandzie stosuje to od razu. To środowisko zachowuje obecny układ; Twój wybór został zapisany.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Ograniczone w macOS: Caps Lock nie może przytrzymać poziomu emulowanego układu (np. Mod3 układu Neo), ponieważ macOS zgłasza Caps Lock tylko jako już przełączoną blokadę. Pozostałe klawisze układu przytrzymują ten poziom.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Ograniczone w macOS: Caps Lock przytrzymuje poziom emulowanego układu (np. Mod3 układu Neo) tylko przy włączonej integracji z Karabiner, ponieważ macOS zgłasza Caps Lock tylko jako już przełączoną blokadę. Bez niej ten poziom przytrzymują pozostałe klawisze układu.",
 	"platform_reason.number_row_live_no_layout": "Niedostępne: Najpierw zainstaluj układ ErgoptiPlus; ten wybór zmienia układ, którego używasz.",
 	"layouts.linux_rows_not_applied": "Wybór rzędu cyfr został zapisany, ale nie udało się zaktualizować aktywnego układu klawiatury.",
 	"layouts.linux_ergopti_title": "Układ Ergopti",

@@ -2396,6 +2396,22 @@ end
 if karabiner.set_game_apps_source(require("hotstrings.engine.expander.game_chat_mode").listed_games) ~= true then
 	error("karabiner.set_game_apps_source did not commit")
 end
+-- An emulated layout's custom modifier on Caps Lock (Neo 2's Mod3) is held
+-- only through Karabiner, which relays Caps Lock to the emulation: every
+-- regeneration reads the emulation's state, and a reload that changes it asks
+-- for a new one while the integration is on.
+do
+	local LayoutEmulation = require("modules.keymap.layout_emulation")
+	if karabiner.set_caps_lock_level_source(LayoutEmulation.caps_lock_level) ~= true then
+		error("karabiner.set_caps_lock_level_source did not commit")
+	end
+	LayoutEmulation.set_caps_lock_relay({
+		relayed = karabiner.get_enabled,
+		changed = function()
+			if karabiner.get_enabled() then karabiner.regenerate() end
+		end,
+	})
+end
 -- The virtual keyboard type the deployed karabiner.json carries is the user's
 -- choice (config.toml [layout] virtual_keyboard, Automatic by default). It is
 -- read from the file on every regeneration, so a choice persisted by the menu is

@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "Indisponible : les fenêtres d’Ergopti+ ont besoin de lgi (Lua GObject Introspection), absent de ce système. La ligne rouge de ce menu indique comment l’installer.",
 	"platform_reason.windows_need_webkit": "Indisponible : les fenêtres d’Ergopti+ ont besoin de WebKitGTK 4.1, absent de ce système. La ligne rouge de ce menu indique comment l’installer.",
 	"platform_reason.number_row_live_session": "Indisponible : seules les sessions X11, et GNOME, KDE ou Hyprland sous Wayland, l’appliquent en direct. Ce bureau garde sa disposition actuelle ; votre choix est enregistré.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Limité sur macOS : Verr. Maj ne peut pas maintenir un niveau de la disposition émulée (comme le Mod3 de Neo), car macOS ne signale Verr. Maj que comme un verrou déjà basculé. Les autres touches de la disposition maintiennent ce niveau.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Limité sur macOS : Verr. Maj ne maintient un niveau de la disposition émulée (comme le Mod3 de Neo) que si l'intégration Karabiner est activée, car macOS ne signale Verr. Maj que comme un verrou déjà basculé. Sans elle, les autres touches de la disposition maintiennent ce niveau.",
 	"platform_reason.number_row_live_no_layout": "Indisponible : installez d’abord une disposition ErgoptiPlus : ce choix modifie la disposition que vous utilisez.",
 	"layouts.linux_rows_not_applied": "Le choix de la rangée des nombres est enregistré, mais la disposition de clavier en cours n’a pas pu être mise à jour.",
 	"layouts.linux_ergopti_title": "Disposition Ergopti",

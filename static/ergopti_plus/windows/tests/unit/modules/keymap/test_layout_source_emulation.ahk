@@ -158,8 +158,8 @@ _LSE_NeoLevelsCase() {
 	for Platform in Vectors["platforms"] {
 		Model := SourceEmulation_Compile(Tables[Platform])
 		AssertTrue(SourceEmulation_HoldsModifierKey(Model, "AltRight"), Platform . ": AltGr holds Mod4")
-		AssertEqual(Platform != "macos", SourceEmulation_HoldsModifierKey(Model, "CapsLock"),
-			Platform . ": Caps Lock holds Mod3 where the hook sees it held")
+		AssertTrue(SourceEmulation_HoldsModifierKey(Model, "CapsLock"),
+			Platform . ": Caps Lock holds Mod3 (on macOS through the Karabiner relay)")
 		for Vector in Vectors["cases"] {
 			if Vector.Has("platforms") {
 				Listed := false

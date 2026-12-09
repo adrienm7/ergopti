@@ -530,10 +530,20 @@ system keys. A custom modifier may be held on Caps Lock and AltGr (`CapsLock`,
 does not toggle and AltGr selects no system level (Windows suppresses SC03A
 and SC138 and ignores the LCtrl an AltGr layout adds; Linux keeps the grabbed
 evdev key from XKB, `onHeldModifierKey`; macOS deletes right Option's
-flagsChanged edges and clears the Option flag from the keys under it). macOS
-cannot hold one on Caps Lock: an event tap sees only the lock flag change on a
-press, never the release (`modifier_key_not_holdable_on_macos`,
-`platform_reason.caps_lock_level_not_held_on_macos`). When an emulated layer or
+flagsChanged edges and clears the Option flag from the keys under it). On
+macOS an event tap sees only Caps Lock's lock flag change on a press, never the
+release, so the table lists the key under `requires` with the integration that
+holds it (`{ path, requirement = "karabiner_integration" }`,
+`platform_reason.caps_lock_level_needs_karabiner_on_macos`): while the
+Karabiner integration is on, the generator deploys a managed rule turning Caps
+Lock into keypad =, pressed and released with it, which the emulation takes as
+Caps Lock and deletes (no lock toggle, no light). CapsWord's Caps Lock triggers
+(AltGr or the layer with Caps Lock, Caps Lock ending an active CapsWord) and a
+tap or hold the user assigned to Caps Lock come first, as the Linux tap-hold
+remapper runs before the emulation; the rule follows the layout and the
+integration at every regeneration and skips the listed games. Without the
+integration Caps Lock stays macOS's lock. A table without such a key carries
+no `requires`. When an emulated layer or
 a tap types a dead key, the table adds `dead_keys` (every dead key it reaches
 and its rules, `inputs` by typed text and `dead_inputs` by dead key),
 `compose_keys` on each native layer (what its keys answer a rule with: their

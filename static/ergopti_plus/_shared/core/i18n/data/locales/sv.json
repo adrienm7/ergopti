@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "Inte tillgängligt: Ergopti+ fönster behöver lgi (Lua GObject Introspection), som saknas i det här systemet. Den röda raden i den här menyn visar hur du installerar det.",
 	"platform_reason.windows_need_webkit": "Inte tillgängligt: Ergopti+ fönster behöver WebKitGTK 4.1, som saknas i det här systemet. Den röda raden i den här menyn visar hur du installerar det.",
 	"platform_reason.number_row_live_session": "Inte tillgängligt: Bara en X11-session, eller GNOME, KDE eller Hyprland på Wayland, tillämpar detta direkt. Det här skrivbordet behåller sin nuvarande layout; ditt val är sparat.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Begränsat på macOS: Caps Lock kan inte hålla en nivå i den emulerade layouten (som Neos Mod3), eftersom macOS bara rapporterar Caps Lock som ett lås som redan har växlats. Layoutens andra tangenter håller den nivån.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Begränsat på macOS: Caps Lock håller bara en nivå i den emulerade layouten (som Neos Mod3) när Karabiner-integrationen är på, eftersom macOS bara rapporterar Caps Lock som ett lås som redan har växlats. Utan den håller layoutens andra tangenter den nivån.",
 	"platform_reason.number_row_live_no_layout": "Inte tillgängligt: Installera först en ErgoptiPlus-layout; det här valet ändrar den layout du använder.",
 	"layouts.linux_rows_not_applied": "Valet för siffraden är sparat, men den aktiva tangentbordslayouten kunde inte uppdateras.",
 	"layouts.linux_ergopti_title": "Ergopti-layout",

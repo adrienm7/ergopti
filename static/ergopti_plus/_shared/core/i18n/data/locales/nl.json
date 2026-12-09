@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "Niet beschikbaar: de vensters van Ergopti+ hebben lgi (Lua GObject Introspection) nodig, dat dit systeem niet heeft. De rode regel van dit menu legt uit hoe je het installeert.",
 	"platform_reason.windows_need_webkit": "Niet beschikbaar: de vensters van Ergopti+ hebben WebKitGTK 4.1 nodig, dat dit systeem niet heeft. De rode regel van dit menu legt uit hoe je het installeert.",
 	"platform_reason.number_row_live_session": "Niet beschikbaar: Alleen een X11-sessie, of GNOME, KDE of Hyprland onder Wayland, past dit direct toe. Deze desktop behoudt zijn huidige indeling; je keuze is opgeslagen.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Beperkt op macOS: Caps Lock kan geen niveau van de geëmuleerde indeling vasthouden (zoals Mod3 van Neo), omdat macOS Caps Lock alleen meldt als een al omgeschakelde vergrendeling. De andere toetsen van de indeling houden dat niveau vast.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Beperkt op macOS: Caps Lock houdt alleen een niveau van de geëmuleerde indeling vast (zoals Mod3 van Neo) als de Karabiner-integratie aan staat, omdat macOS Caps Lock alleen meldt als een al omgeschakelde vergrendeling. Zonder die integratie houden de andere toetsen van de indeling dat niveau vast.",
 	"platform_reason.number_row_live_no_layout": "Niet beschikbaar: Installeer eerst een ErgoptiPlus-indeling; deze keuze wijzigt de indeling die je gebruikt.",
 	"layouts.linux_rows_not_applied": "De keuze voor de cijferrij is opgeslagen, maar de actieve toetsenbordindeling kon niet worden bijgewerkt.",
 	"layouts.linux_ergopti_title": "Ergopti-indeling",

@@ -113,6 +113,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	virtual_keyboard_product  = { "layout.virtual_keyboard" }, -- config-key-literal-ok: a manifest feature selector
 	nav_layer                 = { why = "layers.toml is deployed whenever the integration is on; it has no manifest switch, and the features that enter it reach Karabiner on their own" },
 	game_apps                 = { why = "the games of layout.game_keys_apps only narrow the tap-hold rules tap_holds.enabled owns (frontmost_application_unless); game mode itself runs in Hammerspoon and needs no Karabiner" },
+	caps_lock_level           = { why = "an emulated layout's level on Caps Lock only adds a relay rule while the integration is on; the emulation runs in Hammerspoon without Karabiner, degraded on Caps Lock (platform_reason.caps_lock_level_needs_karabiner_on_macos)" },
 }
 
 -- The modules that reach Karabiner without this generator: through the remap
@@ -207,6 +208,9 @@ local LAYER_EXIT_SENTINEL_NAME = Keycodes.to_name(Keycodes.F19_LAYER_NAV_EXITED)
 -- tap-hold key (tap_hold_modifier_marker). Read from the platform-neutral
 -- registry: hs.keycodes.map names no keycode 110, so to_name() cannot.
 local TAP_HOLD_MODIFIER_SENTINEL_NAME = require("platform.input.keycodes.core").CONTEXT_MENU_KARABINER_NAME
+-- The key Caps Lock is relayed on while the emulated layout holds a custom
+-- modifier there (caps_lock_level_rule), deleted by the macOS layout emulation.
+local CAPS_LOCK_LEVEL_RELAY_NAME = require("platform.input.keycodes.core").KEYPAD_EQUAL_KARABINER_NAME
 
 -- The tap-hold keys the navigation layer swallows while another key holds it,
 -- by key id, with the tap that makes them so (their hold being the layer):
@@ -2181,6 +2185,48 @@ end
 -- ==========================================
 -- ==========================================
 
+--- The rule relaying Caps Lock to the macOS layout emulation while the
+--- emulated layout holds a custom modifier there (Neo 2's Mod3): an event tap
+--- never sees Caps Lock held, because macOS toggles the lock and reports only
+--- the flag change on a press. Caps Lock goes out as keypad =, pressed and
+--- released with it, which the emulation takes as Caps Lock's press and
+--- release and deletes (modules/keymap/layout_emulation.lua); no caps_lock
+--- event is posted, so neither the lock nor its light changes. Any held
+--- modifier passes through, as on the other drivers. The physical ledger
+--- credits Caps Lock to the metrics, as the tap-hold rules do.
+--- @param game_patterns table Bundle patterns of the listed games, where the
+---   emulation pauses and Caps Lock stays macOS's.
+--- @return table rule
+local function caps_lock_level_rule(game_patterns)
+	local manipulator = {
+		type = "basic",
+		from = { key_code = "caps_lock", modifiers = { optional = { ANY_MODIFIER } } },
+		to = { physical_kc_ledger_event("caps_lock", false), { key_code = CAPS_LOCK_LEVEL_RELAY_NAME } },
+		to_after_key_up = { physical_kc_ledger_event("caps_lock", true) },
+	}
+	if #game_patterns > 0 then
+		local patterns = {}
+		for index, pattern in ipairs(game_patterns) do patterns[index] = pattern end
+		manipulator.conditions = { { type = "frontmost_application_unless", bundle_identifiers = patterns } }
+	end
+	return {
+		description = "Emulated layout: Caps Lock holds its custom modifier (relayed as keypad =)",
+		manipulators = { manipulator },
+	}
+end
+
+--- Whether the user's tap-hold takes Caps Lock: a tap or a hold assigned while
+--- the Tap-Holds switch is on. It wins over the layout's level on Caps Lock, as
+--- the Linux tap-hold remapper runs before the layout emulation.
+--- @param state table Generator state.
+--- @param tap_holds_on boolean The Tap-Holds switch.
+--- @return boolean
+local function caps_lock_tap_hold_in_use(state, tap_holds_on)
+	if not tap_holds_on then return false end
+	local cfg = state.tap_hold_config["caps_lock"] or {}
+	return (cfg.tap or "none") ~= "none" or (cfg.hold or "none") ~= "none"
+end
+
 --- Returns the modifier flags a held key's rule keeps down: each held entry's
 --- modifier key and every modifier it carries (Cmd+Shift holds both), fn
 --- included.
@@ -2777,6 +2823,29 @@ function M.build_karabiner_json(
 			end
 		end
 		Logger.info(LOG, "Tap-holds skipped in %d game(s): %d rule(s) narrowed.", #game_patterns, narrowed)
+	end
+
+	-- The emulated layout's custom modifier on Caps Lock (caps_lock_level_rule),
+	-- after the capture above: no older release deployed it. CapsWord comes
+	-- first and keeps its own Caps Lock triggers (AltGr or the layer with Caps
+	-- Lock turns it on, Caps Lock ends an active one); a tap or hold the user
+	-- assigned to Caps Lock wins over the level, which is then not generated.
+	-- Otherwise the rule takes the place of Caps Lock's passthrough rule.
+	if state.caps_lock_level == true then
+		if caps_lock_tap_hold_in_use(state, tap_holds_on) then
+			Logger.info(LOG, "Caps Lock keeps its tap-hold: the emulated layout's level there is not relayed.")
+		else
+			local passthrough = tap_hold_rule_of["caps_lock"] and tap_hold_rule_of["caps_lock"].rule
+			local relay = caps_lock_level_rule(game_patterns)
+			local placed = {}
+			for _, rule in ipairs(all_rules) do
+				if rule == passthrough then placed[#placed + 1] = relay end
+				placed[#placed + 1] = rule
+			end
+			if #placed == #all_rules then placed[#placed + 1] = relay end
+			all_rules = placed
+			Logger.info(LOG, "Caps Lock relays the emulated layout's custom modifier (keypad =).")
+		end
 	end
 
 	-- A running chord is right Option pressed, then its key, with no key

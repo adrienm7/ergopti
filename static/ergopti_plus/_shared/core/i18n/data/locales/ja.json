@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "利用不可：Ergopti+ のウィンドウには lgi (Lua GObject Introspection) が必要ですが、このシステムにはありません。このメニューの赤い行にインストール方法があります。",
 	"platform_reason.windows_need_webkit": "利用不可：Ergopti+ のウィンドウには WebKitGTK 4.1 が必要ですが、このシステムにはありません。このメニューの赤い行にインストール方法があります。",
 	"platform_reason.number_row_live_session": "利用不可: 即時に適用されるのは X11 セッション、または Wayland 上の GNOME、KDE、Hyprland のみです。このデスクトップは現在のレイアウトを維持し、選択内容は保存されます。",
-	"platform_reason.caps_lock_level_not_held_on_macos": "macOS では制限あり: Caps Lock ではエミュレートされた配列のレベル（Neo の Mod3 など）を保持できません。macOS は Caps Lock を切り替え済みのロックとしてしか報告しないためです。配列の他のキーではそのレベルを保持できます。",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "macOS では制限あり: Caps Lock でエミュレートされた配列のレベル（Neo の Mod3 など）を保持できるのは、Karabiner 連携がオンのときだけです。macOS は Caps Lock を切り替え済みのロックとしてしか報告しないためです。連携がない場合は、配列の他のキーでそのレベルを保持できます。",
 	"platform_reason.number_row_live_no_layout": "利用不可: 先に ErgoptiPlus のキーボードレイアウトをインストールしてください。この選択は使用中のレイアウトを変更します。",
 	"layouts.linux_rows_not_applied": "数字列の選択は保存されましたが、実行中のキーボードレイアウトを更新できませんでした。",
 	"layouts.linux_ergopti_title": "Ergopti 配列",

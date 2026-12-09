@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "Недоступно: окнам Ergopti+ нужен lgi (Lua GObject Introspection), которого нет в этой системе. Красная строка этого меню объясняет, как его установить.",
 	"platform_reason.windows_need_webkit": "Недоступно: окнам Ergopti+ нужен WebKitGTK 4.1, которого нет в этой системе. Красная строка этого меню объясняет, как его установить.",
 	"platform_reason.number_row_live_session": "Недоступно: Сразу это применяют только сеанс X11 либо GNOME, KDE или Hyprland в Wayland. Это окружение сохраняет текущую раскладку; ваш выбор сохранён.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Ограничено в macOS: Caps Lock не может удерживать уровень эмулируемой раскладки (например, Mod3 раскладки Neo), потому что macOS сообщает о Caps Lock только как об уже переключённой блокировке. Остальные клавиши раскладки удерживают этот уровень.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Ограничено в macOS: Caps Lock удерживает уровень эмулируемой раскладки (например, Mod3 раскладки Neo) только при включённой интеграции с Karabiner, потому что macOS сообщает о Caps Lock только как об уже переключённой блокировке. Без неё этот уровень удерживают остальные клавиши раскладки.",
 	"platform_reason.number_row_live_no_layout": "Недоступно: Сначала установите раскладку ErgoptiPlus: этот выбор изменяет используемую вами раскладку.",
 	"layouts.linux_rows_not_applied": "Выбор для ряда цифр сохранён, но текущую раскладку клавиатуры обновить не удалось.",
 	"layouts.linux_ergopti_title": "Раскладка Ergopti",

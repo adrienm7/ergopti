@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "Indisponível: as janelas do Ergopti+ precisam de lgi (Lua GObject Introspection), que este sistema não fornece. A linha vermelha deste menu explica como instalá-lo.",
 	"platform_reason.windows_need_webkit": "Indisponível: as janelas do Ergopti+ precisam de WebKitGTK 4.1, que este sistema não fornece. A linha vermelha deste menu explica como instalá-lo.",
 	"platform_reason.number_row_live_session": "Indisponível: Apenas uma sessão X11, ou GNOME, KDE ou Hyprland em Wayland, o aplica de imediato. Este ambiente de trabalho mantém a disposição atual; a sua escolha está guardada.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Limitado no macOS: Caps Lock não pode manter um nível do layout emulado (como o Mod3 do Neo), porque o macOS só informa Caps Lock como um bloqueio já alternado. As outras teclas do layout mantêm esse nível.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Limitado no macOS: Caps Lock só mantém um nível do layout emulado (como o Mod3 do Neo) com a integração com o Karabiner ativada, porque o macOS só informa Caps Lock como um bloqueio já alternado. Sem ela, as outras teclas do layout mantêm esse nível.",
 	"platform_reason.number_row_live_no_layout": "Indisponível: Instale primeiro uma disposição ErgoptiPlus: esta opção altera a disposição que utiliza.",
 	"layouts.linux_rows_not_applied": "A escolha da fila de números está guardada, mas não foi possível atualizar a disposição de teclado em uso.",
 	"layouts.linux_ergopti_title": "Layout Ergopti",

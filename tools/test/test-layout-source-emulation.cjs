@@ -323,8 +323,8 @@ let neoReplayed = 0;
 		assert.equal(Engine.holdsModifierKey(model, 'AltRight'), true, `${platform}: AltGr holds Mod4`);
 		assert.equal(
 			Engine.holdsModifierKey(model, 'CapsLock'),
-			platform !== 'macos',
-			`${platform}: Caps Lock holds Mod3 where the hook sees it held`
+			true,
+			`${platform}: Caps Lock holds Mod3 (on macOS through the Karabiner relay)`
 		);
 		for (const vector of neoVectors.cases) {
 			if (vector.platforms && !vector.platforms.includes(platform)) continue;
@@ -332,16 +332,25 @@ let neoReplayed = 0;
 			neoReplayed++;
 		}
 	}
+	// macOS holds Mod3 on Caps Lock only through the Karabiner rule that relays
+	// the key to its event tap (caps-lock-level-karabiner-relay): the table names
+	// that requirement, and no other platform's table carries one.
 	assert.deepEqual(
-		neoGolden.macos.not_emulated.map((entry) => `${entry.path}:${entry.reason}`),
-		['modifiers.mod3.keys[0]:modifier_key_not_holdable_on_macos'],
-		'macOS names Caps Lock, the one key it cannot hold Mod3 on'
+		neoGolden.macos.requires,
+		[{ path: 'modifiers.mod3.keys[0]', requirement: 'karabiner_integration' }],
+		'macOS names Caps Lock, the one key it holds Mod3 on through Karabiner'
 	);
-	for (const platform of ['linux', 'windows'])
+	for (const platform of ['macos', 'linux', 'windows'])
 		assert.deepEqual(
 			neoGolden[platform].not_emulated,
 			[],
 			`${platform}: every Neo level is emulated`
+		);
+	for (const platform of ['linux', 'windows'])
+		assert.equal(
+			neoGolden[platform].requires,
+			undefined,
+			`${platform}: no integration is required`
 		);
 	assert(neoReplayed >= 3 * 16, 'every Neo vector is replayed on the three platforms');
 	checks++;
@@ -469,6 +478,7 @@ let contextReplayed = 0;
 		for (const [platform, table] of Object.entries(tables)) {
 			const where = `${file} on ${platform}`;
 			assert.equal(table.dead_keys, undefined, `${where}: no dead key is emulated`);
+			assert.equal(table.requires, undefined, `${where}: no integration is required`);
 			const model = Engine.compile(table);
 			for (const key of ['CapsLock', 'AltRight']) {
 				assert.equal(Engine.holdsModifierKey(model, key), false, `${where}: ${key} keeps its role`);

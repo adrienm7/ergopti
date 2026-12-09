@@ -334,12 +334,10 @@ for (const entry of levelLosses.concat(dof.unmapped))
 
 	for (const platform of ['windows', 'macos', 'linux']) {
 		const table = plain(IO.emulationTable(reloaded.doc, platform));
-		// macOS never reports Caps Lock held to an event tap (platform_parity.toml).
-		const mod3Keys = platform === 'macos' ? ['Backslash'] : ['CapsLock', 'Backslash'];
 		assert.deepEqual(
 			table.modifiers,
 			[
-				{ id: 'mod3', mode: 'held', keys: mod3Keys },
+				{ id: 'mod3', mode: 'held', keys: ['CapsLock', 'Backslash'] },
 				{ id: 'mod4', mode: 'held', keys: ['IntlBackslash', 'AltRight'] }
 			],
 			`${platform}: the drivers hold Mod3 and Mod4 on Neo's keys, Caps Lock and AltGr included`
@@ -355,12 +353,15 @@ for (const entry of levelLosses.concat(dof.unmapped))
 			`${platform}: the emulated Mod4 layer types its dead ¨`
 		);
 		assert(table.dead_keys.diaeresis, `${platform}: the table holds the dead ¨ and its rules`);
+		assert.deepEqual(table.not_emulated, [], `${platform}: every Neo level is emulated`);
+		// macOS never reports Caps Lock held to an event tap: only the Karabiner
+		// rule the driver generates relays it (platform_parity.toml).
 		assert.deepEqual(
-			table.not_emulated.map((entry) => [entry.path, entry.reason]),
+			table.requires,
 			platform === 'macos'
-				? [['modifiers.mod3.keys[0]', 'modifier_key_not_holdable_on_macos']]
-				: [],
-			`${platform}: only what the platform cannot hold is listed`
+				? [{ path: 'modifiers.mod3.keys[0]', requirement: 'karabiner_integration' }]
+				: undefined,
+			`${platform}: Caps Lock needs the Karabiner integration on macOS only`
 		);
 	}
 	// The committed Neo 2 fixture the drivers replay is what the editor writes.

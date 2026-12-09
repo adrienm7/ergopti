@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "Nedostupné: okna Ergopti+ potřebují lgi (Lua GObject Introspection), který tento systém nemá. Červený řádek této nabídky vysvětluje, jak ho nainstalovat.",
 	"platform_reason.windows_need_webkit": "Nedostupné: okna Ergopti+ potřebují WebKitGTK 4.1, který tento systém nemá. Červený řádek této nabídky vysvětluje, jak ho nainstalovat.",
 	"platform_reason.number_row_live_session": "Nedostupné: Okamžitě to použije jen relace X11 nebo GNOME, KDE či Hyprland na Waylandu. Toto prostředí si ponechá současné rozložení; vaše volba je uložena.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "Omezeno v macOS: Caps Lock nemůže držet úroveň emulovaného rozložení (například Mod3 rozložení Neo), protože macOS hlásí Caps Lock jen jako již přepnutý zámek. Ostatní klávesy rozložení tuto úroveň drží.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "Omezeno v macOS: Caps Lock drží úroveň emulovaného rozložení (například Mod3 rozložení Neo) jen se zapnutou integrací Karabiner, protože macOS hlásí Caps Lock jen jako již přepnutý zámek. Bez ní tuto úroveň drží ostatní klávesy rozložení.",
 	"platform_reason.number_row_live_no_layout": "Nedostupné: Nejprve nainstalujte rozložení ErgoptiPlus; tato volba mění rozložení, které používáte.",
 	"layouts.linux_rows_not_applied": "Volba číselné řady je uložena, ale aktivní rozložení klávesnice se nepodařilo aktualizovat.",
 	"layouts.linux_ergopti_title": "Rozložení Ergopti",

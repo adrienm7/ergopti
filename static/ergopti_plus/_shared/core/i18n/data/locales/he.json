@@ -5488,7 +5488,7 @@
 	"platform_reason.windows_need_lgi": "לא זמין: החלונות של Ergopti+ צריכים את lgi (Lua GObject Introspection), שאינו קיים במערכת זו. השורה האדומה בתפריט זה מסבירה איך להתקין אותו.",
 	"platform_reason.windows_need_webkit": "לא זמין: החלונות של Ergopti+ צריכים את WebKitGTK 4.1, שאינו קיים במערכת זו. השורה האדומה בתפריט זה מסבירה איך להתקין אותו.",
 	"platform_reason.number_row_live_session": "לא זמין: רק הפעלת X11, או GNOME, KDE או Hyprland ב-Wayland, מחילים זאת מיד. שולחן עבודה זה שומר על הפריסה הנוכחית שלו; הבחירה שלך נשמרה.",
-	"platform_reason.caps_lock_level_not_held_on_macos": "מוגבל ב-macOS: Caps Lock אינו יכול להחזיק רמה של הפריסה המדומה (כמו Mod3 של Neo), כי macOS מדווח על Caps Lock רק כנעילה שכבר הוחלפה. שאר המקשים של הפריסה מחזיקים את הרמה הזו.",
+	"platform_reason.caps_lock_level_needs_karabiner_on_macos": "מוגבל ב-macOS: Caps Lock מחזיק רמה של הפריסה המדומה (כמו Mod3 של Neo) רק כששילוב Karabiner פעיל, כי macOS מדווח על Caps Lock רק כנעילה שכבר הוחלפה. בלעדיו, שאר המקשים של הפריסה מחזיקים את הרמה הזו.",
 	"platform_reason.number_row_live_no_layout": "לא זמין: התקינו תחילה פריסת ErgoptiPlus; בחירה זו משנה את הפריסה שבה אתם משתמשים.",
 	"layouts.linux_rows_not_applied": "בחירת שורת הספרות נשמרה, אך לא ניתן היה לעדכן את פריסת המקלדת הפעילה.",
 	"layouts.linux_ergopti_title": "פריסת Ergopti",
