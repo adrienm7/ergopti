@@ -416,7 +416,7 @@ GameKeys_OnForeground(Ports := 0) {
 
 ; Arms one decision of the window in front, on the main thread once it is free.
 _GameKeys_DecideLater() {
-	TimerArmOneShotMs(_GameKeys_DecideNow, 1)
+	TimerArmNextTick(_GameKeys_DecideNow)
 }
 
 _GameKeys_DecideNow() {
@@ -739,6 +739,6 @@ _GameKeys_ResetForTest() {
 	_GK_Foreground := Map("hwnd", -1, "app", "")
 	_GK_Switched := Map("active", false, "previous", "")
 	; A decision a criterion armed earlier must not run on the real window mid-test.
-	TimerSetCallback(_GameKeys_DecideNow, 0)
+	TimerCancelNextTick(_GameKeys_DecideNow)
 	GameKeys_Invalidate()
 }
