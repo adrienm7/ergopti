@@ -34,6 +34,9 @@ const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
+const SCRIPT_OPEN = '<script>';
+const SCRIPT_CLOSE = '</script>';
+
 const UI = shared('ui');
 const PAGE_DIR = path.join(UI, 'layout_try');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
@@ -223,7 +226,11 @@ test('the site lists the tab, frames the page and redirects the former page ther
 	const forward = (from, href) => {
 		const legacy = nav.LEGACY_PAGES[from];
 		const tag = vm.runInNewContext(expression[1], { JSON, from, legacy });
-		const code = tag.replace(/^<script>/, '').replace(/<\/script>$/, '');
+		assert.ok(
+			tag.startsWith(SCRIPT_OPEN) && tag.endsWith(SCRIPT_CLOSE),
+			`the redirect is one inline script: ${tag}`
+		);
+		const code = tag.slice(SCRIPT_OPEN.length, -SCRIPT_CLOSE.length);
 		const url = new URL(href);
 		let replaced = null;
 		const location = {

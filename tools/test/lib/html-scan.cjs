@@ -11,46 +11,15 @@
  * 1. HTML rules, not lookalikes: tag names match in any case, an end tag may
  *    carry whitespace before its ">", and a comment closes at "-->", "--!>",
  *    or abruptly at "<!-->" and "<!--->", as the HTML tokenizer reads them.
- * 2. One pass: comments are removed by a left-to-right scan, so removing one
- *    cannot splice its neighbours into a new "<!--".
- * 3. Fail fast: an unclosed comment is refused instead of hiding the rest of
- *    the page from the harness.
+ * 2. One comment scanner: comments are removed by tools/lib/html-strip.cjs,
+ *    the left-to-right scan the tools share, so removing one cannot splice
+ *    its neighbours into a new "<!--", and an unclosed one is refused.
  * ==============================================================================
  */
 
 'use strict';
 
-/**
- * Removes every comment of an HTML text.
- * @param {string} html Page text.
- * @returns {string} The text without its comments.
- * @throws {Error} When a comment is never closed.
- */
-function stripHtmlComments(html) {
-	const parts = [];
-	let position = 0;
-	for (;;) {
-		const start = html.indexOf('<!--', position);
-		if (start === -1) break;
-		parts.push(html.slice(position, start));
-		const body = start + 4;
-		if (html.startsWith('>', body)) {
-			position = body + 1;
-			continue;
-		}
-		if (html.startsWith('->', body)) {
-			position = body + 2;
-			continue;
-		}
-		const close = /--!?>/g;
-		close.lastIndex = body;
-		const end = close.exec(html);
-		if (!end) throw new Error(`unclosed HTML comment at offset ${start}`);
-		position = end.index + end[0].length;
-	}
-	parts.push(html.slice(position));
-	return parts.join('');
-}
+const { stripHtmlComments } = require('../../lib/html-strip.cjs');
 
 // A script element: the start tag, its raw text, then the first end tag, which
 // HTML reads as "</script" followed by whitespace, "/" or ">".

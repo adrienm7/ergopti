@@ -432,10 +432,32 @@ function checkHeadingLevels() {
 	);
 }
 
+/** HTML comments: each closed one hides, in one scan; an unclosed one stays text. */
+function checkComments() {
+	const { sandbox, document } = runPage();
+	const render = (source) => {
+		const root = document.createElement('div');
+		sandbox.renderMarkdownInto(root, source, {});
+		return root.textContent;
+	};
+	expect(render('a<!-- x -->b<!--\ny\n-->c') === 'abc', 'closed comments hide, across lines too');
+	expect(render('a<!-- note') === 'a<!-- note', 'an unclosed comment stays literal, as before');
+	expect(
+		render('<!<!-- x -->-- y -->') === '<!-- y -->',
+		'the text left around a removed comment is not scanned again'
+	);
+}
+
 try {
 	checkHeadingLevels();
 } catch (error) {
 	expect(false, `the heading levels raised: ${error.message}`);
+}
+
+try {
+	checkComments();
+} catch (error) {
+	expect(false, `the comment removal raised: ${error.message}`);
 }
 
 try {

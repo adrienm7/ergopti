@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium, webkit } = require('playwright');
+const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
 const ui = path.resolve(__dirname, '../../../static/ergopti_plus/_shared/ui/model_browser');
 (async () => {
 	for (const name of (process.env.ERGOPTI_MODEL_BROWSER_BROWSERS || 'chromium,webkit').split(',')) {
@@ -18,9 +19,10 @@ const ui = path.resolve(__dirname, '../../../static/ergopti_plus/_shared/ui/mode
 		});
 		try {
 			const page = await browser.newPage();
-			const html = fs
-				.readFileSync(path.join(ui, 'index.html'), 'utf8')
-				.replace(/<script\b[^>]*><\/script>/g, '');
+			// The page's scripts are injected below, after the host bridge stub.
+			const html = stripHtmlBlocks(fs.readFileSync(path.join(ui, 'index.html'), 'utf8'), [
+				'script'
+			]);
 			await page.setContent(html);
 			await page.evaluate(() => {
 				window.messages = [];

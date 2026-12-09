@@ -60,6 +60,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 const { parse } = require('acorn');
 const { argumentsAt, tokens } = require('../lint/audit-gui-titles.cjs');
 
@@ -586,10 +587,6 @@ function isMarkupProse(text) {
  * @param {RegExp} pattern Global pattern of the parts to blank.
  * @returns {string} The page without those parts.
  */
-function blankOut(source, pattern) {
-	return source.replace(pattern, (part) => part.replace(/[^\n]/g, ' '));
-}
-
 /**
  * Finds the hard-coded visible text of one HTML page: the title, placeholder,
  * aria-label and alt attributes of its elements, and the text between its
@@ -600,10 +597,7 @@ function blankOut(source, pattern) {
  * @returns {{sink: string, text: string, line: number}[]} Findings.
  */
 function scanHtml(source) {
-	const page = blankOut(
-		blankOut(blankOut(source, /<!--[\s\S]*?-->/g), /<script\b[\s\S]*?<\/script>/gi),
-		/<style\b[\s\S]*?<\/style>/gi
-	);
+	const page = stripHtmlBlocks(source, ['script', 'style'], { blank: true });
 	const findings = [];
 	const lineAt = (index) => page.slice(0, index).split('\n').length;
 	let textStart = 0;

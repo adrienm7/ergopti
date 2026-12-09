@@ -666,10 +666,7 @@
 		if (settings.topLevel !== undefined) _checkTopLevel(settings.topLevel);
 		var text = typeof source === 'string' ? source : '';
 		// HTML comments are invisible on GitHub; everything else stays literal.
-		text = text
-			.replace(/\r\n?/g, '\n')
-			.replace(/<!--[\s\S]*?-->/g, '')
-			.replace(/\t/g, '    ');
+		text = _withoutComments(text.replace(/\r\n?/g, '\n')).replace(/\t/g, '    ');
 		var lines = text.split('\n');
 		container.replaceChildren();
 		_renderBlocks(lines, container, settings, false);
@@ -685,6 +682,30 @@
 		leveled.headingTag = headingTag;
 		container.replaceChildren();
 		_renderBlocks(lines, container, leveled, false);
+	}
+
+	/**
+	 * Removes each closed HTML comment in one left-to-right scan, which resumes
+	 * after the comment it removed: the text left around a comment is never
+	 * read again, so removing one cannot join its neighbours into a new comment
+	 * that would be hidden too. An unclosed "<!--" stays literal text, like the
+	 * rest of the body, which only ever reaches the page through text nodes.
+	 * @param {string} text - Markdown source with "\n" line ends.
+	 * @returns {string} The source without its comments.
+	 */
+	function _withoutComments(text) {
+		var parts = [];
+		var position = 0;
+		for (;;) {
+			var start = text.indexOf('<!--', position);
+			if (start === -1) break;
+			var end = text.indexOf('-->', start + 4);
+			if (end === -1) break;
+			parts.push(text.slice(position, start));
+			position = end + 3;
+		}
+		parts.push(text.slice(position));
+		return parts.join('');
 	}
 
 	/** Refuses a topLevel that is not a heading level. */

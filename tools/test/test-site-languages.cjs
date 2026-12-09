@@ -41,6 +41,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SRC = path.join(ROOT, 'src');
@@ -152,11 +153,7 @@ function englishWord(word) {
 
 /** The markup of a component without its script, style and comments. */
 function markup(source) {
-	return source
-		.replace(/<script[\s\S]*?<\/script>/g, '')
-		.replace(/<style[\s\S]*?<\/style>/g, '')
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/<svelte:head>[\s\S]*?<\/svelte:head>/g, '');
+	return stripHtmlBlocks(source, ['script', 'style', 'svelte:head']);
 }
 
 /** Markup with every Svelte expression `{…}` emptied (nested braces and strings included). */

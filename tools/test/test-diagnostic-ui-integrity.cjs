@@ -24,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { scriptElements } = require('./lib/html-scan.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
@@ -99,7 +100,12 @@ console.log('\n=== Diagnostic UI Integrity Validation ===');
 const html = read('_shared/ui/healthcheck/index.html');
 const script = read('_shared/ui/healthcheck/script.js');
 const style = read('_shared/ui/healthcheck/style.css');
-const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+const scripts = scriptElements(html).map(({ attributes, body }) => {
+	const src = /^\s+src="([^"]+)"$/.exec(attributes);
+	if (!src || body !== '')
+		throw new Error(`healthcheck page: an inline script or a script with ${attributes}`);
+	return src[1];
+});
 const needed = [
 	// The reading preferences come first, before the first paint.
 	'../a11y_prefs.js',

@@ -30,6 +30,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SRC = path.join(ROOT, 'src');
@@ -82,10 +83,7 @@ function staticPathOf(src) {
  */
 function checkSource(source, readStatic) {
 	const problems = [];
-	const markup = source.replace(
-		/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g,
-		''
-	);
+	const markup = stripHtmlBlocks(source, ['script', 'style']);
 	const ids = new Set(Array.from(markup.matchAll(/\sid\s*=\s*["']([^"']+)["']/g), (m) => m[1]));
 	const transcriptLinks = new Set(
 		Array.from(markup.matchAll(/\sdata-transcript-for\s*=\s*["']([^"']+)["']/g), (m) => m[1])

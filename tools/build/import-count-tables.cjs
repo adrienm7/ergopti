@@ -57,7 +57,11 @@ const zlib = require('node:zlib');
 const readline = require('node:readline');
 const { spawn, spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const { stripHtmlBlocks, stripTags } = require('../lib/html-strip.cjs');
 const Analysis = require('../codegen/codegen-layout-analysis-data-js.cjs');
+
+// A CoMeRe anonymisation block: its content is no text of the post.
+const ANONYMISATION = /^<fs\s+type="anonymisation"\s*>$/;
 
 const CORPUS_DIR = path.join(REPO_ROOT, 'static', 'corpus');
 const SOURCES_PATH = path.join(CORPUS_DIR, 'count_table_sources.json');
@@ -402,9 +406,10 @@ const XML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 function comereCounts(text, engine) {
 	const posts = [];
 	for (const match of text.matchAll(/<post\b[^>]*>([\s\S]*?)<\/post>/g)) {
-		const body = match[1].replace(/<fs\s+type="anonymisation"\s*>[\s\S]*?<\/fs>/g, '');
-		const line = body
-			.replace(/<[^>]*>/g, '')
+		const body = stripHtmlBlocks(match[1], (name, tag) => ANONYMISATION.test(tag), {
+			names: ['fs']
+		});
+		const line = stripTags(body)
 			.replace(/&(#x[0-9a-fA-F]+|#\d+|\w+);/g, (entity, name) => {
 				if (name[0] !== '#') {
 					if (!Object.hasOwn(XML_ENTITIES, name)) throw new Error(`unknown XML entity ${entity}`);

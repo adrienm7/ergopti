@@ -51,6 +51,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT } = require('../lib/paths.cjs');
+const { stripHtmlBlocks, stripTags } = require('../lib/html-strip.cjs');
 
 const CORPUS_DIR = path.join(REPO_ROOT, 'static', 'corpus');
 const SOURCES_PATH = path.join(CORPUS_DIR, 'text_sources.json');
@@ -139,6 +140,19 @@ function decodeEntities(text) {
 }
 
 /**
+ * Whether an element of a Wikisource paragraph shows no text of the work: a
+ * footnote call or a hidden verse indent.
+ * @param {string} name - Lower-case element name.
+ * @param {string} tag - The element's start tag.
+ * @returns {boolean}
+ */
+function notShown(name, tag) {
+	return name === 'sup'
+		? /\sclass="[^"]*\breference\b[^"]*"/.test(tag)
+		: /visibility:\s*hidden/.test(tag);
+}
+
+/**
  * The paragraphs of a Wikisource page's parse output.
  * @param {string} html - The parser's HTML.
  * @returns {string[]} Each paragraph's text, on one line, empty ones left out.
@@ -146,16 +160,12 @@ function decodeEntities(text) {
 function wikisourceText(html) {
 	const paragraphs = [];
 	// Template styles sit inside paragraphs: their CSS is no text of the work.
-	const body = html.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, '');
+	const body = stripHtmlBlocks(html, ['style', 'script']);
 	for (const match of body.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/g)) {
-		const text = decodeEntities(
-			match[1]
-				.replace(/<sup\b[^>]*class="[^"]*\breference\b[^"]*"[^>]*>[\s\S]*?<\/sup>/g, '')
-				// Verse indents are hidden underscores (« ____ »), no text either.
-				.replace(/<span\b[^>]*visibility:\s*hidden[^>]*>[^<]*<\/span>/g, '')
-				.replace(/<br\s*\/?>/g, ' ')
-				.replace(/<[^>]*>/g, '')
-		)
+		// Footnote calls are no text of the work, and verse indents are hidden
+		// underscores (« ____ »), no text either.
+		const shown = stripHtmlBlocks(match[1], notShown, { names: ['sup', 'span'] });
+		const text = decodeEntities(stripTags(shown.replace(/<br\s*\/?>/g, ' ')))
 			.replace(/[\u200b-\u200d\u00ad\ufeff]/g, '')
 			.replace(/[ \t\r\n]+/g, ' ')
 			.trim();

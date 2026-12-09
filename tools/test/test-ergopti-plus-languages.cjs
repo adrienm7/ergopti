@@ -32,6 +32,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DIR = path.join(ROOT, 'src', 'routes', 'ergopti-plus');
@@ -58,11 +59,7 @@ const I18N_IMPORT = /i18n\.svelte\.js/;
 
 /** The markup of a component without its script, style, head and comments. */
 function markup(source) {
-	return source
-		.replace(/<script[\s\S]*?<\/script>/g, '')
-		.replace(/<style[\s\S]*?<\/style>/g, '')
-		.replace(/<svelte:head>[\s\S]*?<\/svelte:head>/g, '')
-		.replace(/<!--[\s\S]*?-->/g, '');
+	return stripHtmlBlocks(source, ['script', 'style', 'svelte:head']);
 }
 
 /** The opening tags at depth 0 of a component's markup. */
