@@ -2015,8 +2015,12 @@ function scanFile(file, text, ctx) {
 	// stops reading them, and a widened one reads their siblings. Nested homes
 	// are read once, through the outer folder.
 	const dirScans = [];
+	// Each gap between arguments has one parse (whitespace, then an optional
+	// comma and whitespace), so an unclosed call fails in linear time.
 	if (file.endsWith('.ahk') && inTree === 'windows')
-		for (const m of text.matchAll(/\b_DriverDirs?Concat\(((?:\s*"[\w./-]+"\s*,?)+)\)/g)) {
+		for (const m of text.matchAll(
+			/\b_DriverDirs?Concat\((\s*"[\w./-]+"(?:\s*(?:,\s*)?"[\w./-]+")*\s*(?:,\s*)?)\)/g
+		)) {
 			dirScans.push([m.index, m.index + m[0].length]);
 			const folders = [...m[1].matchAll(/"([\w./-]+)"/g)].map((a) => a[1].replace(/\/+$/, ''));
 			const reads = [];

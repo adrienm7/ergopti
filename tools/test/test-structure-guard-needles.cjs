@@ -17,6 +17,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const Apply = require('../audit/structure/apply-step.cjs');
 
 const READER = 'ergopti_plus/macos/core/zz_probe/reader.py';
@@ -71,6 +72,21 @@ function run() {
 		() => Apply.followGuardNeedles(text, () => ({ before, after: lost })),
 		/has no single rewritten line/
 	);
+	// An unclosed needle list whose entries are separated by whitespace alone
+	// once backtracked over every split of each gap (CodeQL js/redos). A child
+	// bounds the rewrite so a regression fails instead of hanging.
+	const unclosed = `reader: '${READER}', needles: [${"\t''".repeat(40)}`;
+	const follow = spawnSync(
+		process.execPath,
+		[
+			'-e',
+			`const Apply = require(${JSON.stringify(require.resolve('../audit/structure/apply-step.cjs'))});` +
+				`Apply.followGuardNeedles(${JSON.stringify(unclosed)}, () => null);`
+		],
+		{ encoding: 'utf8', timeout: 10000 }
+	);
+	assert.equal(follow.error, undefined, 'an unclosed needle list is read in linear time');
+	assert.equal(follow.status, 0, follow.stderr);
 	console.log('[OK] a payload guard quoting its reader follows the reader a step rewrites.');
 }
 

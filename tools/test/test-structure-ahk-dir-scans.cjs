@@ -17,6 +17,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 
@@ -67,6 +68,21 @@ function run() {
 	// A folder the step leaves alone keeps its scan.
 	const text = 'Src := _DriverDirConcat("zz_other")\n';
 	assert.equal(rewrite(text, map), text);
+	// An unclosed call whose arguments are separated by whitespace alone once
+	// backtracked over every split of each gap (CodeQL js/redos): forty
+	// arguments never finished. A child bounds the scan so a regression fails.
+	const unclosed = `Src := _DriverDirConcat(${'\t"-"'.repeat(40)}\n`;
+	const scan = spawnSync(
+		process.execPath,
+		[
+			'-e',
+			`const Plan = require(${JSON.stringify(require.resolve('../audit/structure/plan.cjs'))});` +
+				`Plan.scanFile(${JSON.stringify(FILE)}, ${JSON.stringify(unclosed)}, Plan.referenceContext(new Map()));`
+		],
+		{ encoding: 'utf8', timeout: 10000 }
+	);
+	assert.equal(scan.error, undefined, 'an unclosed folder scan is read in linear time');
+	assert.equal(scan.status, 0, scan.stderr);
 	console.log('[OK] a Windows folder scan keeps reading every file it read before the step.');
 }
 

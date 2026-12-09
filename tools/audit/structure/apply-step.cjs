@@ -535,8 +535,10 @@ function followGuardNeedles(guardText, readerTexts) {
 	const quote = (x) => `'${x.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 	const unquote = (x) => x.replace(/\\(.)/g, '$1');
 	return guardText.replace(
-		// The list is a run of quoted strings: a needle may hold brackets.
-		/(reader:\s*'([^']+)',\s*needles:\s*\[)((?:\s*'(?:[^'\\]|\\.)*'\s*,?)*\s*)\]/g,
+		// The list is a run of quoted strings: a needle may hold brackets. Each
+		// gap between strings has one parse (whitespace, then an optional comma
+		// and whitespace), so an unclosed list fails in linear time.
+		/(reader:\s*'([^']+)',\s*needles:\s*\[)(\s*(?:'(?:[^'\\]|\\.)*'(?:\s*(?:,\s*)?'(?:[^'\\]|\\.)*')*\s*(?:,\s*)?)?)\]/g,
 		(whole, head, reader, list) => {
 			const texts = readerTexts(reader);
 			if (!texts) return whole;
