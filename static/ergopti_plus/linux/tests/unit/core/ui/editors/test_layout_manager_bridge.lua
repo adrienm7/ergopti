@@ -442,6 +442,46 @@ helpers.describe("Ergopti Studio personal layouts (Linux bridge)", function()
 			daemon_state).handled == false, "only the Studio window reads the hotstrings")
 	end)
 
+	helpers.it("answers a built-in corpus text from the layout registry, as base64 (studio-corpus-text)", function()
+		local Bridge, state, daemon_state = bridge()
+		daemon_state.layout_registry.source_open = function(on_done) on_done({ filename = "mine.toml", text = "x" }) end
+		daemon_state.layout_registry.source_save = function() end
+		local asked = {}
+		daemon_state.layout_registry.studio_corpus_text = function(payload, done)
+			asked[#asked + 1] = payload
+			if payload.refresh then return done(false, "corpus_text_unavailable", "HTTP 404") end
+			done(true, "Longtemps")
+			return true
+		end
+		local Editor = Bridge.editor
+		Editor._reset()
+		local ok, err = pcall(function()
+			helpers.assert_true(Editor.on_message({ action = "ready" }, daemon_state).handled)
+			helpers.assert_contains(state.pushes[1].js, '"studio_corpus_text":true')
+			helpers.assert_true(Editor.on_message({ action = "studio_corpus_text", request = 5,
+				path = "corpus/original/fr/swann.txt", sha256 = string.rep("a", 64), bytes = 9, refresh = false },
+				daemon_state).handled)
+			helpers.assert_eq(asked[1], { path = "corpus/original/fr/swann.txt", sha256 = string.rep("a", 64),
+				bytes = 9, refresh = false })
+			helpers.assert_contains(state.pushes[#state.pushes].js, "window.studioCorpusText(")
+			helpers.assert_contains(state.pushes[#state.pushes].js, '"data":"TG9uZ3RlbXBz"')
+			helpers.assert_true(Editor.on_message({ action = "studio_corpus_text", request = 6,
+				path = "corpus/original/fr/swann.txt", sha256 = string.rep("a", 64), bytes = 9, refresh = true },
+				daemon_state).handled)
+			helpers.assert_contains(state.pushes[#state.pushes].js, '"code":"corpus_text_unavailable"')
+			helpers.assert_true(Editor.on_message({ action = "studio_corpus_text" }, daemon_state).handled == false,
+				"a request number is required")
+		end)
+		Editor._reset()
+		helpers.assert_true(ok, tostring(err))
+		local Manager = Bridge
+		helpers.assert_true(Manager.on_message({ action = "ready" }, daemon_state).handled)
+		helpers.assert_contains(state.pushes[#state.pushes - 1].js .. state.pushes[#state.pushes].js,
+			'"studio_corpus_text":false')
+		helpers.assert_true(Manager.on_message({ action = "studio_corpus_text", request = 1 },
+			daemon_state).handled == false, "only the Studio window reads the corpus texts")
+	end)
+
 	helpers.it("forwards the editor's workspace to the registry with the page's request number (studio-editor-workspace)", function()
 		local Bridge, state, daemon_state = bridge()
 		daemon_state.layout_registry.source_open = function(on_done) on_done({ filename = "mine.toml", text = "x" }) end

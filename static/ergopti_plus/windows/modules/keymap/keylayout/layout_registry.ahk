@@ -159,13 +159,23 @@ LayoutRegistry_IsValidId(Id) {
  * @returns {string}
  */
 LayoutRegistry_RawUrl(RelativePath) {
+	return LayoutRegistry_RawUrlIn(LayoutRegistry_Settings()["folder"], RelativePath)
+}
+
+/**
+ * Download URL of a file of another folder of the registry's repository, on
+ * the registry's branch: Ergopti Studio's built-in corpus texts (static/corpus).
+ * @param {string} Folder - Repository folder ("static").
+ * @param {string} RelativePath - Path inside that folder.
+ * @returns {string}
+ */
+LayoutRegistry_RawUrlIn(Folder, RelativePath) {
 	global _LayoutRegistryGithub
 	if !IsObject(_LayoutRegistryGithub)
 		_LayoutRegistryGithub := _LayoutRegistryReadJson("updater\data\defaults.json")["github"]
-	Settings := LayoutRegistry_Settings()
-	Url := Settings["raw_url_template"]
+	Url := LayoutRegistry_Settings()["raw_url_template"]
 	for Name, Value in Map("owner", _LayoutRegistryGithub["owner"], "repo", _LayoutRegistryGithub["repo"],
-		"branch", _Updater_InstalledChannel(), "folder", Settings["folder"], "path", RelativePath)
+		"branch", _Updater_InstalledChannel(), "folder", Folder, "path", RelativePath)
 		Url := StrReplace(Url, "{" . Name . "}", Value)
 	return Url
 }

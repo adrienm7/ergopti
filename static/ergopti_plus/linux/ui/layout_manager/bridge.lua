@@ -284,6 +284,15 @@ local function new_handler(spec)
 					if current() then done(...) end
 				end)
 			end or nil,
+			-- The same option reads a built-in corpus's text, downloaded into the
+			-- cache folder by the layout registry (composer/studio_corpus_text.lua).
+			read_corpus_text = spec.editor_window and type(registry.studio_corpus_text) == "function"
+				and function(payload, done)
+					if not current() then return false end
+					return registry.studio_corpus_text(payload, function(...)
+						if current() then done(...) end
+					end)
+				end or nil,
 			-- « Emulate without installing »: the composed layout becomes the emulated
 			-- one, as the menu's « Layout to emulate » stores it, and the emulation
 			-- reloads at once (modules/keymap/layout_emulation.lua).

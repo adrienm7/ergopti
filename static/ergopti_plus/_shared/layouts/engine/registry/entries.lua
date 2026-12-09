@@ -24,6 +24,7 @@
 local Catalogue = require("layouts.engine.composer.catalogue")
 local Composer = require("layouts.engine.composer.composer")
 local Extension = require("layouts.engine.composer.extension")
+local Registry = require("layouts.engine.registry.registry_core")
 local SourceStore = require("layouts.engine.composer.source_store")
 local TomlCodec = require("core.text.engine.toml_codec")
 
@@ -232,6 +233,53 @@ function M.install(R, ctx)
 	local with_studio = with_store(studio_operations, function(detail)
 		logger.error(tag, "The Ergopti Studio layout store is unusable: %s.", detail)
 	end)
+
+	--- Reads the text of a built-in corpus for Ergopti Studio, from the cache
+	--- folder or downloaded from this repository on the registry's branch
+	--- (layouts/engine/composer/studio_corpus_text.lua). The driver's deps carry
+	--- studio_corpus_text = { cache_dir(), size, ensure_dir, rename, download }.
+	--- @param payload table { path, sha256, bytes, refresh }
+	--- @param on_done function on_done(true, bytes) or on_done(false, code, detail)
+	--- @param deps table|nil
+	--- @return boolean dispatched
+	function R.studio_corpus_text(payload, on_done, deps)
+		local CorpusText = require("layouts.engine.composer.studio_corpus_text")
+		-- The shipped defaults name the refusal code: without them there is no
+		-- code to answer, a broken build that raises.
+		local layout_defaults, defaults_err = read_shared_json(DEFAULTS_JSON)
+		if not layout_defaults then error("studio_corpus_text: " .. tostring(defaults_err), 0) end
+		local settings, settings_err = CorpusText.settings(layout_defaults)
+		if not settings then error("studio_corpus_text: " .. settings_err, 0) end
+		local resolved, deps_err = resolve_deps(deps)
+		local ports = resolved and resolved.studio_corpus_text or nil
+		if type(ports) ~= "table" then
+			local detail = tostring(deps_err or "the driver has no corpus text ports")
+			logger.error(tag, "The built-in corpus texts are unavailable: %s.", detail)
+			on_done(false, settings.failure, detail)
+			return false
+		end
+		local registry = resolved.settings
+		CorpusText.new({
+			settings = settings,
+			cache_dir = ports.cache_dir(),
+			-- The texts live in the static folder of the repository the registry
+			-- is downloaded from, on the same branch.
+			url = function(path)
+				local located = {}
+				for key, value in pairs(registry) do located[key] = value end
+				located.folder = settings.folder
+				return Registry.raw_url(located, path)
+			end,
+			size = ports.size,
+			read_bounded = resolved.read_bounded,
+			ensure_dir = ports.ensure_dir,
+			delete = resolved.delete,
+			rename = ports.rename,
+			download = ports.download,
+			log = log,
+		}).read(payload, on_done)
+		return true
+	end
 
 	--- The emulation table stored with the composed layout's source, for the
 	--- layout emulation; nil when the composed layout has none.

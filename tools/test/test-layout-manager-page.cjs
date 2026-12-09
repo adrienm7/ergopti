@@ -1197,6 +1197,72 @@ check(
 );
 
 check(
+	'(studio-corpus-text) the app reads a built-in text through its host and checks its digest',
+	async () => {
+		const quiet = loadEditorPage();
+		quiet.window.initData({ strings: {}, state: { platform: 'linux' }, studio_store: true });
+		assert.equal(typeof quiet.window.LAYOUT_ANALYSIS_HOST.loadCorpusText, 'undefined');
+
+		const { window, messages } = loadEditorPage();
+		window.initData({
+			strings: {},
+			state: { platform: 'linux' },
+			studio_store: true,
+			studio_corpus_text: true
+		});
+		// index.html loads the editor's SHA-256 (layout_editor/source_io.js) before script.js.
+		const sha256Hex = (bytes) => require('crypto').createHash('sha256').update(bytes).digest('hex');
+		window.LayoutSourceIO = { sha256Hex };
+		const body = Buffer.from('Longtemps, je me suis couché de bonne heure.', 'utf8');
+		const text = {
+			path: 'corpus/original/fr/swann.txt',
+			sha256: sha256Hex(body),
+			bytes: body.length
+		};
+		const reading = window.LAYOUT_ANALYSIS_HOST.loadCorpusText({ id: 'fr_swann', text });
+		await new Promise((resolve) => setImmediate(resolve));
+		const ask = messages[messages.length - 1];
+		assert.deepEqual(plain(ask), {
+			action: 'studio_corpus_text',
+			request: ask.request,
+			path: text.path,
+			sha256: text.sha256,
+			bytes: text.bytes,
+			refresh: false
+		});
+		window.studioCorpusText({ request: ask.request, ok: true, data: body.toString('base64') });
+		assert.equal(await reading, 'Longtemps, je me suis couché de bonne heure.');
+
+		// A text that does not match is asked again past the cache, then refused.
+		const wrong = window.LAYOUT_ANALYSIS_HOST.loadCorpusText({ id: 'fr_swann', text });
+		await new Promise((resolve) => setImmediate(resolve));
+		window.studioCorpusText({
+			request: messages[messages.length - 1].request,
+			ok: true,
+			data: Buffer.from('tampered').toString('base64')
+		});
+		await new Promise((resolve) => setImmediate(resolve));
+		const again = messages[messages.length - 1];
+		assert.equal(again.refresh, true, 'the second ask skips the host cache');
+		window.studioCorpusText({
+			request: again.request,
+			ok: true,
+			data: Buffer.from('tampered').toString('base64')
+		});
+		await assert.rejects(wrong, (error) => error.code === 'corpus_text_unavailable');
+
+		const failed = window.LAYOUT_ANALYSIS_HOST.loadCorpusText({ id: 'fr_swann', text });
+		await new Promise((resolve) => setImmediate(resolve));
+		window.studioCorpusText({
+			request: messages[messages.length - 1].request,
+			ok: false,
+			code: 'corpus_text_unavailable'
+		});
+		await assert.rejects(failed, (error) => error.code === 'corpus_text_unavailable');
+	}
+);
+
+check(
 	'Ergopti Studio keeps the Comparer layouts in the host and runs corpus tables on request',
 	async () => {
 		const { window, byId, messages } = loadEditorPage();

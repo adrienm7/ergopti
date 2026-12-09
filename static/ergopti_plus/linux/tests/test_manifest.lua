@@ -797,6 +797,7 @@ return {
 	"tests.unit.infra.updater.test_asset_signature",
 	"tests.unit.modules.keymap.test_layout_selection_owner",
 	"tests.unit.modules.keymap.test_layout_registry_channel",
+	"tests.unit.modules.keymap.test_studio_corpus_text",
 	"tests.unit.ai.engine.settings.test_settings",
 	"tests.unit.ai.engine.prediction.test_messages",
 	"tests.unit.ai.engine.prediction.test_parser_spacing",

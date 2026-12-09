@@ -531,6 +531,38 @@ local function default_deps(settings)
 		installer = M.installer_path(driver_root, FileSystem.exists),
 		keycodes = Paths.shared("layouts/data/mac_keycodes.json"),
 		translate = I18n.get,
+		-- Ergopti Studio's built-in corpus texts, downloaded into the cache folder
+		-- by the registry's own HTTP owner (layouts/engine/composer/studio_corpus_text.lua).
+		studio_corpus_text = {
+			cache_dir = function() return ConfigPaths.cache("") .. "/" end,
+			size = function(path)
+				local stat = require("luv").fs_stat(path)
+				return stat and stat.type == "file" and stat.size or nil
+			end,
+			ensure_dir = function(dir)
+				if ensure_dir(dir) then return true, nil end
+				return false, "mkdir failed"
+			end,
+			rename = require("core.fs.engine.no_replace_move").move,
+			download = function(url, path, max_bytes, done)
+				-- A refused dispatch may also answer its callback: done runs once.
+				local answered = false
+				local function answer(ok, detail)
+					if answered then return end
+					answered = true
+					done(ok, detail)
+				end
+				local dispatched = HttpClient.download(url, {}, path, { timeout_ms = settings.timeout_ms,
+					max_download_bytes = max_bytes, owner = REQUEST_OWNER, https_only = true }, function(result)
+					if type(result) == "table" and result.ok == true then
+						answer(true, nil)
+					else
+						answer(false, type(result) == "table" and tostring(result.error) or "the request failed")
+					end
+				end)
+				if dispatched ~= true then answer(false, "the download was not dispatched") end
+			end,
+		},
 	}
 end
 

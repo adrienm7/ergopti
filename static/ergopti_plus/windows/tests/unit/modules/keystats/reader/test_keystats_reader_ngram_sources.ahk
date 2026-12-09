@@ -787,6 +787,105 @@ _KLRSource_StudioHotstringsGate() {
 Test("Layout editor window: a Studio section counts only when Features enables it (studio-host-hotstrings)",
 	_KLRSource_StudioHotstringsGate)
 
+; The Studio window answers a built-in corpus text with its bytes as base64,
+; and refuses a malformed request before any read.
+_KLRSource_StudioCorpusTextMessages() {
+	Pushed := []
+	Asked := []
+	Reader(Settings, Text, OnDone) {
+		Asked.Push(Text)
+		if Text["refresh"]
+			return OnDone.Call(false, Settings["failure"], "HTTP 404")
+		OnDone.Call(true, "TG9uZ3RlbXBz")
+	}
+	Deps := Map("read_corpus_text", Reader,
+		"push", (Name, Payload) => (Pushed.Push(Name . " " . _LayMgrWeb_Json(Payload)), true))
+	Sha := Format("{:064}", 0)
+	AssertTrue(LAYOUT_EDITOR_WINDOW_ACTIONS.Has("studio_corpus_text"), "the page's action is allowlisted")
+	AssertTrue(LayoutEditorWindow_HandleMessage(Map("action", "studio_corpus_text", "request", 2,
+		"path", "corpus/original/fr/swann.txt", "sha256", Sha, "bytes", 9, "refresh", false), Deps))
+	AssertEqual(1, Asked.Length)
+	AssertEqual("txt", Asked[1]["ext"])
+	AssertEqual('studioCorpusText {"data":"TG9uZ3RlbXBz","ok":true,"request":2}', Pushed[1])
+	AssertTrue(LayoutEditorWindow_HandleMessage(Map("action", "studio_corpus_text", "request", 3,
+		"path", "corpus/original/fr/swann.txt", "sha256", Sha, "bytes", 9, "refresh", true), Deps))
+	AssertContains(Pushed[2], '"code":"corpus_text_unavailable"')
+	AssertContains(Pushed[2], '"detail":"HTTP 404"')
+	for Bad in [Map("path", "corpus/../config.toml"), Map("path", "corpus/original/fr/swann.exe"),
+			Map("path", "corpus//swann.txt"), Map("sha256", "AB" . SubStr(Sha, 3)), Map("sha256", "abc"),
+			Map("bytes", 0), Map("bytes", 16777217), Map("refresh", "yes")] {
+		Payload := Map("action", "studio_corpus_text", "request", 4, "path", "corpus/original/fr/swann.txt",
+			"sha256", Sha, "bytes", 9, "refresh", false)
+		for Key, Value in Bad
+			Payload[Key] := Value
+		AssertTrue(LayoutEditorWindow_HandleMessage(Payload, Deps))
+		AssertContains(Pushed[Pushed.Length], '"code":"corpus_text_unavailable"')
+	}
+	AssertEqual(2, Asked.Length, "a malformed request never reaches the reader")
+	AssertFalse(LayoutEditorWindow_HandleMessage(Map("action", "studio_corpus_text", "path", "corpus/a.txt"), Deps),
+		"a request number is required")
+}
+Test("Layout editor window: Ergopti Studio reads a built-in corpus text (studio-corpus-text)",
+	_KLRSource_StudioCorpusTextMessages)
+
+; The download goes to a temporary file, is checked for its size and renamed
+; into the cache folder under its SHA-256; a cached text is read without one.
+_KLRSource_StudioCorpusTextCache() {
+	Dir := A_Temp . "\ergopti_studio_corpus_" . A_TickCount
+	DirCreate(Dir)
+	Served := Map("body", "Longtemps", "status", 200)
+	Requests := []
+	Request(Url, Partial, Headers, TimeoutMs, Transport, OnSettled) {
+		Requests.Push(Map("url", Url, "partial", Partial))
+		if Served["status"] != 200
+			return OnSettled.Call(Served["status"], "", "", 0)
+		FileAppend(Served["body"], Partial, "UTF-8-RAW")
+		Owner := { Path: Partial }
+		Owner.DefineProp("Publish", { Call: (This, Destination) => (FileMove(This.Path, Destination, 1), true) })
+		OnSettled.Call(200, "", "", Owner)
+	}
+	Ports := Map("cache_dir", () => Dir . "\", "url", (Folder, Path) => "https://site.test/" . Folder . "/" . Path,
+		"request", Request)
+	Settings := LayoutEditorWindow_CorpusTextSettings()
+	Sha := Format("{:064}", 0)
+	Text := Map("path", "corpus/original/fr/swann.txt", "sha256", Sha, "bytes", 9, "ext", "txt", "refresh", false)
+	Answers := []
+	OnDone(Args*) => Answers.Push(Args)
+	File := Dir . "\" . Settings["cache_folder"] . "\" . Sha . ".txt"
+	try {
+		LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports)
+		AssertEqual(1, Requests.Length)
+		AssertEqual("https://site.test/static/corpus/original/fr/swann.txt", Requests[1]["url"])
+		AssertEqual(File . ".download", Requests[1]["partial"])
+		AssertTrue(Answers[1][1], "the downloaded text is answered")
+		AssertEqual("TG9uZ3RlbXBz", Answers[1][2])
+		AssertEqual(9, FileGetSize(File), "the text is kept under its SHA-256")
+		AssertFalse(FileExist(File . ".download"), "the temporary file is renamed")
+		LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports)
+		AssertEqual(1, Requests.Length, "a cached text of the right size is read without a download")
+		AssertEqual("TG9uZ3RlbXBz", Answers[2][2])
+		Text["refresh"] := true
+		LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports)
+		AssertEqual(2, Requests.Length, "refresh downloads again")
+		Text["refresh"] := false
+		Served["body"] := "Longtemps, je me suis couché"
+		FileDelete(File)
+		LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports)
+		AssertFalse(Answers[4][1], "a text of the wrong size is refused")
+		AssertEqual("corpus_text_unavailable", Answers[4][2])
+		AssertContains(Answers[4][3], "bytes instead of 9")
+		Served["status"] := 404
+		LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports)
+		AssertFalse(Answers[5][1])
+		AssertContains(Answers[5][3], "HTTP 404")
+		AssertFalse(FileExist(File), "a refused download keeps no text")
+	} finally {
+		DirDelete(Dir, true)
+	}
+}
+Test("Layout editor window: a built-in corpus text is downloaded once into the cache folder (studio-corpus-text)",
+	_KLRSource_StudioCorpusTextCache)
+
 ; The Studio window keeps the editor's workspace (its tabs) with the page's request numbers.
 _KLRSource_StudioWorkspaceMessages() {
 	Files := Map()

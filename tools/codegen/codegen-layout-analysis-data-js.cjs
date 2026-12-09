@@ -37,6 +37,7 @@
 
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -82,6 +83,7 @@ const CREDITS_PATH = shared('layouts', 'data', 'analysis', 'layout_credits.json'
 const INFO_SOURCES_PATH = shared('layouts', 'data', 'analysis', 'sources.json');
 // The repository and the host a repository document is linked on (one source each).
 const REPOSITORY_DEFAULTS_PATH = shared('updater', 'data', 'defaults.json');
+const LAYOUT_DEFAULTS_PATH = shared('layouts', 'data', 'defaults.json');
 const IDENTIFIERS_PATH = shared('core', 'text', 'data', 'identifiers.json');
 const BOARDS_PATH = shared('layouts', 'data', 'analysis', 'board_geometries.json');
 // The values the « i » popovers explain besides the metrics.
@@ -971,6 +973,9 @@ function buildCorpora(engine, scores) {
 				? {
 						text: {
 							path: path.posix.relative('static', corpus.file),
+							// The app downloads the text from the site and checks it
+							// against these (LAYOUT_ANALYSIS_HOST.loadCorpusText).
+							...fileDigest(path.join(REPO_ROOT, corpus.file)),
 							format,
 							restore_dead_key_pairs: corpus.restore_dead_key_pairs === true,
 							strip_sentence_numbers: corpus.strip_sentence_numbers === true,
@@ -982,6 +987,23 @@ function buildCorpora(engine, scores) {
 		});
 	}
 	return { catalogue, tables };
+}
+
+/**
+ * The SHA-256 and byte size of a file, as the app checks a downloaded text.
+ * @param {string} file - Absolute path.
+ * @returns {{sha256: string, bytes: number}}
+ */
+function fileDigest(file) {
+	const data = fs.readFileSync(file);
+	// The hosts refuse a text past the layout defaults' bound (studio.max_corpus_text_bytes).
+	const bound = JSON.parse(fs.readFileSync(LAYOUT_DEFAULTS_PATH, 'utf8')).studio
+		.max_corpus_text_bytes;
+	if (!Number.isInteger(bound) || data.length > bound)
+		throw new Error(
+			`${file} has ${data.length} bytes, past studio.max_corpus_text_bytes (${bound})`
+		);
+	return { sha256: crypto.createHash('sha256').update(data).digest('hex'), bytes: data.length };
 }
 
 /**

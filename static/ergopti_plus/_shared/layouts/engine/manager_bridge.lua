@@ -82,7 +82,14 @@
 ---    cascade bound (hotstrings/engine/studio_hotstrings.lua); the page receives
 ---    studioHotstrings {request, ok, hotstrings} or {request, ok = false, code,
 ---    detail}. Editor window only; initData studio_hotstrings offers it.
---- 14. PURE Lua: the driver injects the layout registry client, the push to the
+--- 14. The same option reads a built-in corpus's text, which the app does not
+---    ship: studio_corpus_text {request, path, sha256, bytes, refresh} asks the
+---    host's deps.read_corpus_text, which downloads it into its cache folder
+---    (composer/studio_corpus_text.lua); the page receives studioCorpusText
+---    {request, ok, data} with its bytes as base64, or {request, ok = false,
+---    code, detail}, and checks them against the size and SHA-256 the codegen
+---    pinned. Editor window only; initData studio_corpus_text offers it.
+--- 15. PURE Lua: the driver injects the layout registry client, the push to the
 ---    page, the strings, the URL opener and the window close.
 --- ==============================================================================
 
@@ -120,6 +127,7 @@ M.ACTIONS = {
 	studio_workspace_load = true,
 	studio_workspace_save = true,
 	studio_hotstrings = true,
+	studio_corpus_text = true,
 	lua_export = true,
 	kbd_setup_stub = true,
 }
@@ -531,6 +539,10 @@ end
 ---   for Ergopti Studio (hotstrings/engine/studio_hotstrings.lua read):
 ---   on_done(true, answer) or on_done(false, code, detail). Only the editor
 ---   window offers it; elsewhere studio_hotstrings is refused.
+--- deps.read_corpus_text(payload, on_done) optionally reads the text of a
+---   built-in corpus for Ergopti Studio (composer/studio_corpus_text.lua read):
+---   on_done(true, bytes) or on_done(false, code, detail). Only the editor
+---   window offers it; elsewhere studio_corpus_text is refused.
 --- deps.push(function_name, payload) evaluates window.<function_name>(payload).
 --- deps.run_script(text) optionally runs a built-in corpus's generated tables in
 ---   the editor window's page (studio_corpus); false when the page refused it.
@@ -598,7 +610,8 @@ function M.new(deps)
 				studio_workspace = editor_window and offers_workspace(deps.registry),
 				lua_export = editor_window and type(deps.registry.source_export_step) == "function",
 				setup_stub = editor_window and type(deps.registry.studio_setup_stub) == "function",
-				studio_hotstrings = editor_window and type(deps.read_hotstrings) == "function" })
+				studio_hotstrings = editor_window and type(deps.read_hotstrings) == "function",
+				studio_corpus_text = editor_window and type(deps.read_corpus_text) == "function" })
 			-- The editor window lists no catalogue: it needs the platform alone.
 			if not editor_window then deps.registry.refresh(function() push_state() end) end
 			if editor_window then
@@ -703,6 +716,24 @@ function M.new(deps)
 					deps.push("studioHotstrings", { request = request, ok = true, hotstrings = answer_or_code })
 				else
 					deps.push("studioHotstrings", { request = request, ok = false, code = tostring(answer_or_code),
+						detail = detail ~= nil and tostring(detail) or nil })
+				end
+			end)
+			return true
+		end
+		if action == "studio_corpus_text" then
+			local request = payload.request
+			if not editor_window or type(deps.read_corpus_text) ~= "function"
+				or type(request) ~= "number" or request < 1 or request % 1 ~= 0 then
+				deps.log("warn", "Refused a built-in corpus text read: only the editor window of a host that downloads them offers it, with a request number.")
+				return false
+			end
+			deps.read_corpus_text({ path = payload.path, sha256 = payload.sha256, bytes = payload.bytes,
+				refresh = payload.refresh }, function(ok, bytes_or_code, detail)
+				if ok then
+					deps.push("studioCorpusText", { request = request, ok = true, data = Base64.encode(bytes_or_code) })
+				else
+					deps.push("studioCorpusText", { request = request, ok = false, code = tostring(bytes_or_code),
 						detail = detail ~= nil and tostring(detail) or nil })
 				end
 			end)

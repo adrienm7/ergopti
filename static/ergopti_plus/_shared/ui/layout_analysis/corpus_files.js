@@ -326,7 +326,8 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 * The text of a built-in corpus, read as its tables were counted
 	 * (LAYOUT_SHORTCUT_TYPING.sourceText), for typing it with the user's
 	 * Ergopti+ shortcuts. The site serves the texts; the app ships the tables
-	 * only, so there the text is refused as unavailable.
+	 * only, so there its host downloads the text and checks it
+	 * (LAYOUT_ANALYSIS_HOST.loadCorpusText), and a host without it refuses.
 	 * @param {{id: string, text?: object}} corpus - An entry of LAYOUT_ANALYSIS_DATA.corpora.
 	 * @returns {Promise<string>} The text.
 	 * @throws {Error} corpus_has_no_text (counts only, a word list), or
@@ -334,6 +335,19 @@ var LAYOUT_ANALYSIS_FILES = (function () {
 	 */
 	async function builtinText(corpus) {
 		if (!corpus.text) throw failure('corpus_has_no_text');
+		const host = window.LAYOUT_ANALYSIS_HOST || {};
+		if (typeof host.loadCorpusText === 'function') {
+			let raw;
+			try {
+				raw = await host.loadCorpusText(corpus);
+			} catch {
+				throw failure('corpus_text_unavailable');
+			}
+			return window.LAYOUT_SHORTCUT_TYPING.sourceText(
+				raw,
+				Object.assign({ id: corpus.id }, corpus.text)
+			);
+		}
 		if (!BASE || typeof fetch !== 'function') throw failure('corpus_text_unavailable');
 		let response;
 		try {
