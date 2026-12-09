@@ -31,7 +31,7 @@
  *
  * Usage: node tools/test/screen-reader/run.cjs --reader=nvda|voiceover|orca|dry
  *   [--site=<built site folder>] [--only=<target,…>] [--report=<file.json>]
- *   [--update-baseline]
+ *   [--update-baseline] [--baseline-from=<a CI run's report.json>]
  * The dry reader speaks the aria snapshot itself: it proves the walk on any
  * machine, without a reader, and is what the JS gate runs.
  * ==============================================================================
@@ -311,11 +311,26 @@ async function main(args = process.argv.slice(2)) {
 	const flag = (name) => args.find((arg) => arg.startsWith('--' + name + '='))?.split('=')[1];
 	for (const arg of args)
 		assert.ok(
-			/^--(reader|site|only|report|ahk)=/.test(arg) || arg === '--update-baseline',
+			/^--(reader|site|only|report|ahk|baseline-from)=/.test(arg) || arg === '--update-baseline',
 			'Unknown argument ' + arg
 		);
 	const readerName = flag('reader');
 	assert.ok(readerName, '--reader=nvda|voiceover|orca|dry is required');
+	// A reader's run on a hosted runner seeds its baseline: the rows of its
+	// report, which a new row had to show on two walks to enter.
+	if (flag('baseline-from')) {
+		const walked = JSON.parse(fs.readFileSync(path.resolve(flag('baseline-from')), 'utf8'));
+		const problems = {};
+		for (const [target, entry] of Object.entries(walked))
+			if (entry.problems) problems[target] = entry.problems;
+		const baseline = readBaseline();
+		baseline[readerName] = rowsOf(problems);
+		fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, '\t') + '\n');
+		console.log(
+			`screen-reader (${readerName}): baseline seeded with ${baseline[readerName].length} row(s).`
+		);
+		return;
+	}
 	const only = flag('only') ? flag('only').split(',') : null;
 	const site = flag('site') ? path.resolve(flag('site')) : null;
 	const ahk = flag('ahk') || null;
