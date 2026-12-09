@@ -167,6 +167,48 @@ h.describe("Ergopti's own Python (managed-python)", function()
 		h.assert_true(world.files[ROOT_GNU .. "/python/bin/python3"], "the new build stays")
 	end)
 
+	-- The download was a silent wait of about 30 MB after the consent, and any
+	-- failure reached the user only as the generic « needs Ergopti's Python ».
+	h.it("(managed-python-progress) the window follows the growing archive, each step and the outcome", function()
+		local deps, world, archive = machine({ hold = true })
+		local events, grow = {}, nil
+		deps.progress = function(total)
+			events[#events + 1] = "open " .. total
+			return {
+				transfer = function(done, size) events[#events + 1] = "bytes " .. done .. "/" .. size end,
+				step = function(name) events[#events + 1] = "step " .. name end,
+				finished = function(ok, code) events[#events + 1] = "end " .. tostring(ok) .. " " .. tostring(code) end,
+			}
+		end
+		local stopped = 0
+		deps.watch_size = function(path, on_bytes)
+			h.assert_eq(path, ROOT_GNU .. ".staging.fixture/archive.tar.gz", "the size watched is the archive's")
+			grow = on_bytes
+			return function() stopped = stopped + 1 end
+		end
+		local result = ensure(deps)
+		grow(1000); grow(archive.bytes + 5)
+		world.pending()
+		h.assert_true(result.ok)
+		h.assert_eq(stopped, 1, "the watch stops once the transfer settled")
+		local B = tostring(archive.bytes)
+		h.assert_eq(events, { "open " .. B, "step download", "bytes 0/" .. B, "bytes 1000/" .. B,
+			"bytes " .. B .. "/" .. B, "step verify", "step unpack", "end true " .. ROOT_GNU .. "/python/bin/python3" })
+	end)
+
+	h.it("(managed-python-progress) a failed check reaches the window with its code", function()
+		local deps, _, archive = machine({ digest = string.rep("0", 64) })
+		local ended = nil
+		deps.progress = function()
+			return { transfer = function() end, step = function() end,
+				finished = function(ok, code) ended = { ok, code } end }
+		end
+		local result, Managed = ensure(deps)
+		h.assert_eq(result.value, Managed.FAILURE_CHECKSUM)
+		h.assert_eq(ended, { false, Managed.FAILURE_CHECKSUM }, "the window is told why, not left waiting")
+		h.assert_true(archive.bytes > 0)
+	end)
+
 	h.it("preserves a pre-existing staging directory owned by another installation", function()
 		local deps, world = machine()
 		local marker = ROOT_GNU .. ".staging/another-owner"
