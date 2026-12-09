@@ -171,6 +171,15 @@ check(() => {
 		assert.ok(xml.includes(element), `the metainfo must carry ${element}`);
 	const lint = spawnSync('xmllint', ['--noout', '-'], { input: xml, encoding: 'utf8' });
 	if (!lint.error) assert.equal(lint.status, 0, lint.stderr);
+	// The one escaper also fills double-quoted attributes: a quote cannot end one.
+	const quoted = metadata.appstreamMetainfo(
+		{ id: 'org.ergopti.Ergopti', desktopId: 'x.desktop' },
+		{ ...meta, summary: 'a "b" <c> & d' }
+	);
+	assert.ok(
+		quoted.includes('<summary>a &quot;b&quot; &lt;c&gt; &amp; d</summary>'),
+		'a double quote is escaped like the other markup characters'
+	);
 	const copyright = metadata.debianCopyright(2026, meta);
 	assert.match(
 		copyright,

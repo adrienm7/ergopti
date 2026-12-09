@@ -174,9 +174,16 @@ function copyrightNotice(endYear, meta = readMetadata()) {
 	return `Copyright © ${copyrightYears(endYear, meta)} ${meta.holder}. ${meta.licenseName}.`;
 }
 
-/** Escapes text for an XML element. */
+/**
+ * Escapes text for an XML element or a double-quoted attribute: the metainfo
+ * writes both through this one helper.
+ */
 function xml(text) {
-	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+	return text
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;');
 }
 
 /**
