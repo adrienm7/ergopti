@@ -756,14 +756,6 @@
 			"repro": "node tools/test/test-hotstring-editor-trailing-enter.cjs"
 		},
 		{
-			"id": "js-hotstring-editor-template-tokens",
-			"ordinal": 771,
-			"name": "hotstring editor keeps template tokens in the template spelling",
-			"cmd": "node",
-			"args": ["tools/test/test-hotstring-editor-template-tokens.cjs"],
-			"repro": "node tools/test/test-hotstring-editor-template-tokens.cjs"
-		},
-		{
 			"id": "js-hotstring-editor-token-literals",
 			"ordinal": 582,
 			"name": "hotstring editor preserves literal brace groups and prototype names",
@@ -930,6 +922,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-dictionaries.cjs"],
 			"repro": "npm run test:dictionaries"
+		},
+		{
+			"id": "js-hotstring-editor-template-tokens",
+			"ordinal": 771,
+			"name": "hotstring editor keeps template tokens in the template spelling",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-editor-template-tokens.cjs"],
+			"repro": "node tools/test/test-hotstring-editor-template-tokens.cjs"
 		}
 	]
 }
