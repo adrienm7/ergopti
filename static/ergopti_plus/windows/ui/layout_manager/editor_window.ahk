@@ -57,7 +57,10 @@ global LAYOUT_EDITOR_WINDOW_ACTIONS := Map("ready", true, "close", true,
 	"nav_save", true, "keystats_ngrams", true, "open_link", true,
 	"studio_layouts", true, "studio_layout_save", true, "studio_layout_remove", true, "studio_corpus", true,
 	"studio_profile_load", true, "studio_profile_save", true, "studio_workspace_load", true,
-	"studio_workspace_save", true, "lua_export", true, "kbd_setup_stub", true)
+	"studio_workspace_save", true, "studio_hotstrings", true, "lua_export", true, "kbd_setup_stub", true)
+; A catalogue section id the Studio sends (« group.section »), and how many one read may name.
+global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN := "^[a-z0-9_]+\.[a-z0-9_]+$"
+global LAYOUT_EDITOR_STUDIO_MAX_SECTIONS := 1000
 
 
 
@@ -108,7 +111,7 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 			"source_export", LayMgrJsonBool_Of(true), "keystats", LayMgrJsonBool_Of(true),
 			"studio_store", LayMgrJsonBool_Of(true), "studio_workspace", LayMgrJsonBool_Of(true),
 			"lua_export", LayMgrJsonBool_Of(LayoutEditorWindow_LuaExportHost(Deps["vendor_dir"]) is Map),
-			"setup_stub", LayMgrJsonBool_Of(true)))
+			"setup_stub", LayMgrJsonBool_Of(true), "studio_hotstrings", LayMgrJsonBool_Of(true)))
 		return LayoutManager_HandleEditorAction("source_open", Map("action", "source_open"), Deps)
 	}
 	if (Action == "close") {
@@ -125,6 +128,8 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 		return LayoutEditorWindow_StudioProfile(Action, Payload, Deps)
 	if (Action == "studio_workspace_load" || Action == "studio_workspace_save")
 		return LayoutEditorWindow_StudioWorkspace(Action, Payload, Deps)
+	if (Action == "studio_hotstrings")
+		return LayoutEditorWindow_StudioHotstrings(Payload, Deps)
 	; The downloads' export adapter runs in the host's Lua, as on macOS and Linux:
 	; here the shipped export step executable. initData offers lua_export only
 	; when that executable matches its identity; until then the page keeps fengari.
@@ -528,6 +533,158 @@ _LayEdWin_RemoveExportInput(Path) {
 	} catch as Err {
 		LoggerWarn("LayoutEditorWindow", "The export step folder {1} could not be removed: {2}.", Folder, Err.Message)
 	}
+}
+
+
+/**
+ * Answers « Typed with the Ergopti+ shortcuts »: which of the catalogue's
+ * sections the page sent are enabled, and the user's personal hotstrings, end
+ * characters and cascade bound (docs/design/layout-analysis.md), as the macOS
+ * and Linux hosts do (_shared/hotstrings/engine/studio_hotstrings.lua).
+ * @param {Map} Payload - { request, sections: catalogue section ids }.
+ * @param {Map} Deps - "push" and optionally "read_hotstrings" (Sections) -> Map,
+ *   which throws when the hotstrings cannot be read.
+ * @returns {Boolean} Whether the message was accepted.
+ */
+LayoutEditorWindow_StudioHotstrings(Payload, Deps) {
+	global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN, LAYOUT_EDITOR_STUDIO_MAX_SECTIONS
+	Request := Payload.Get("request", 0)
+	if !(Request is Integer) || Request < 1 {
+		LoggerWarn("LayoutEditorWindow", "Refused a Studio hotstrings read without its request number.")
+		return false
+	}
+	Sections := Payload.Get("sections", 0)
+	Valid := Sections is Array && Sections.Length <= LAYOUT_EDITOR_STUDIO_MAX_SECTIONS
+	if Valid {
+		for Id in Sections {
+			if !(Id is String) || !RegExMatch(Id, LAYOUT_EDITOR_STUDIO_SECTION_PATTERN) {
+				Valid := false
+				break
+			}
+		}
+	}
+	if !Valid
+		return Deps["push"].Call("studioHotstrings", Map("request", Request, "ok", LayMgrJsonBool_Of(false),
+			"code", "hotstrings_request_invalid", "detail", "the section ids are invalid"))
+	Reader := Deps.Get("read_hotstrings", LayoutEditorWindow_ReadHotstrings)
+	try Hotstrings := Reader.Call(Sections)
+	catch as Err {
+		LoggerError("LayoutEditorWindow", "The Studio could not read the hotstrings: {1}", Err.Message)
+		return Deps["push"].Call("studioHotstrings", Map("request", Request, "ok", LayMgrJsonBool_Of(false),
+			"code", "hotstrings_unreadable", "detail", Err.Message))
+	}
+	return Deps["push"].Call("studioHotstrings", Map("request", Request, "ok", LayMgrJsonBool_Of(true),
+		"hotstrings", Hotstrings))
+}
+
+/**
+ * The user's hotstrings for the Studio, from the driver's own state: the
+ * effective Features gates (master and category gates applied), the personal
+ * file (ReadPersonalToml) and the adopted personal files (PersonalFileControls),
+ * the end characters (HotstringsTerminatorStrings' sources) and HSE_CascadeMaxArrows.
+ * @param {Array} Sections - Checked catalogue section ids, « group.section ».
+ * @returns {Map} { sections, personal, terminators, cascade_max_arrows }.
+ */
+LayoutEditorWindow_ReadHotstrings(Sections) {
+	global Features, HSE_CascadeMaxArrows
+	Enabled := []
+	for Id in Sections {
+		Parts := StrSplit(Id, ".")
+		if _LayEdWin_FeatureEnabled(Parts[1], Parts[2])
+			Enabled.Push(Id)
+	}
+	Personal := []
+	Document := ReadPersonalToml()
+	for Section in Document["sections_order"] {
+		if !Document["sections"].Has(Section) || !_LayEdWin_FeatureEnabled("personal", Section)
+			continue
+		Inherited := _LayEdWin_PersonalPriority(Section)
+		for Entry in Document["sections"][Section]["entries"] {
+			if !Entry.Has("trigger") || !Entry.Has("output") || Entry.Has("template") || Entry.Has("action")
+					|| Entry.Get("is_private", false)
+				continue
+			Personal.Push(_LayEdWin_StudioEntry(Entry["trigger"], Entry["output"], Entry["is_word"],
+				Entry["auto_expand"], Entry["is_case_sensitive"], Entry["is_case_sensitive_strict"],
+				Entry["final_result"], Entry["priority"] != "" ? Entry["priority"] : Inherited))
+		}
+	}
+	for Id, Owner in PersonalFileControls.owners {
+		for Section in Owner.counts {
+			if !Owner.Enabled(Section)
+				continue
+			Inherited := Owner.Resolve(Section).Priority
+			for Row in HotstringsSectionEntries(Owner.path, Owner.parsedContent, Section) {
+				; An action, a template or a private entry types no fixed text.
+				if RegExMatch(Row.Line, '\b(action|template|is_private)\s*=\s*(true|")')
+					continue
+				M := Row.Match
+				Personal.Push(_LayEdWin_StudioEntry(UnescapeTomlString(M[1]), UnescapeTomlString(M[2]),
+					M[3] == "true", M[4] == "true", M[5] == "true", M[7] == "true", M[6] == "true",
+					_ParseEntryPriority(Row.Line, Inherited)))
+			}
+		}
+	}
+	if !(HSE_CascadeMaxArrows is Integer)
+		throw Error("the cascade bound is not a whole number")
+	return Map("sections", Enabled, "personal", Personal, "terminators", _LayEdWin_StudioTerminators(),
+		"cascade_max_arrows", HSE_CascadeMaxArrows)
+}
+
+/** Whether Features enables one hotstring section (gates already applied). */
+_LayEdWin_FeatureEnabled(Group, Section) {
+	global Features
+	if !Features.Has("hotstrings") || !Features["hotstrings"].Has(Group)
+		return false
+	Node := Features["hotstrings"][Group]
+	if !(Node is Map) || !Node.Has(Section) || !(Node[Section] is Map)
+		return false
+	return Node[Section].Get("enabled", false) ? true : false
+}
+
+/** The priority a personal-file entry without its own inherits (section, file, personal tier). */
+_LayEdWin_PersonalPriority(Section) {
+	Resolved := HotstringsResolve("personal", Section)
+	return (Resolved.HasOwnProp("Priority") && Resolved.Priority != "") ? Resolved.Priority
+		: _HSE_SourcePriority("personal")
+}
+
+/** One personal hotstring as the page reads it (shortcut_typing.js personalMappings). */
+_LayEdWin_StudioEntry(Trigger, Output, IsWord, AutoExpand, CaseSensitive, Strict, FinalResult, Priority) {
+	if !(Priority is Number)
+		throw Error("a personal hotstring has no numeric priority")
+	return Map("trigger", Trigger, "output", Output, "is_word", LayMgrJsonBool_Of(IsWord),
+		"auto_expand", LayMgrJsonBool_Of(AutoExpand), "is_case_sensitive", LayMgrJsonBool_Of(CaseSensitive),
+		"is_case_sensitive_strict", LayMgrJsonBool_Of(Strict), "final_result", LayMgrJsonBool_Of(FinalResult),
+		"priority", Priority)
+}
+
+/**
+ * The enabled end characters, each swallowed or kept, built-in then the user's
+ * own; the magic key's slot is written ★, the marker the Studio's stream types.
+ */
+_LayEdWin_StudioTerminators() {
+	global HSE_Terminators, _HotstringsTerminatorRecords
+	Owner := _HotstringsTerminatorRecords
+	Out := []
+	for Definition in HSE_Terminators.all() {
+		if Definition.Get("type", "") == "separator" || !Definition.Has("key")
+			continue
+		if Owner is Object && Owner.Builtin.Has(Definition["key"])
+			State := Owner.Builtin[Definition["key"]]
+		else
+			State := { Enabled: !!Definition["default_enabled"], Consume: !!Definition["consume"] }
+		if !State.Enabled
+			continue
+		Chars := Definition["key"] == "star" ? ["★"] : Definition["chars"].Clone()
+		Out.Push(Map("chars", Chars, "consume", LayMgrJsonBool_Of(State.Consume)))
+	}
+	if Owner is Object {
+		for Record in Owner.Records {
+			if Record.Enabled
+				Out.Push(Map("chars", [Record.Char], "consume", LayMgrJsonBool_Of(Record.Consume)))
+		}
+	}
+	return Out
 }
 
 

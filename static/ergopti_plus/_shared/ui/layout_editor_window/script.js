@@ -57,6 +57,7 @@ const LAYOUT_EDITOR_WINDOW_ACTIONS = Object.freeze([
 	'studio_profile_save',
 	'studio_workspace_load',
 	'studio_workspace_save',
+	'studio_hotstrings',
 	'lua_export',
 	'kbd_setup_stub'
 ]);
@@ -193,6 +194,7 @@ window.initData = function (data) {
 		loadKeystats(true);
 	}
 	settleStudioStore(data.studio_store === true);
+	offerHostHotstrings(data.studio_hotstrings === true);
 	window.updateState(data.state);
 };
 
@@ -744,6 +746,31 @@ window.studioWorkspaceResult = settleStudio;
 window.studioProfile = settleStudio;
 /** Called by the host once the fingering profile is saved or reset: { request, ok, code, detail }. */
 window.studioProfileResult = settleStudio;
+/** Called by the host with the user's hotstrings: { request, ok, hotstrings | code, detail }. */
+window.studioHotstrings = settleStudio;
+
+/**
+ * Offers the Comparer the user's own hotstrings when the host reads them
+ * (initData studio_hotstrings): « Typed with the Ergopti+ shortcuts » then
+ * types with the sections enabled in their configuration and their personal
+ * hotstrings instead of asking for tick boxes. The host answers which of the
+ * catalogue's sections are on, so it never repeats the codegen's list.
+ * @param {boolean} offered
+ */
+function offerHostHotstrings(offered) {
+	if (!offered) {
+		delete window.LAYOUT_ANALYSIS_HOST.loadHotstrings;
+		return;
+	}
+	window.LAYOUT_ANALYSIS_HOST.loadHotstrings = function () {
+		const sections = window.LAYOUT_HOTSTRING_CATALOGUE.sections.map(function (section) {
+			return section.id;
+		});
+		return studioRequest('studio_hotstrings', { sections: sections }).then(function (result) {
+			return result.hotstrings;
+		});
+	};
+}
 
 // The Comparer lists the stored layouts as soon as it mounts, which can come
 // before the host's initData says whether it keeps them: every call waits

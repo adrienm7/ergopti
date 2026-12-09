@@ -323,9 +323,6 @@ waits for the maintainer's review).
       (`trigger_not_typeable`), the site reading the built-in texts, the 21 locales, and the gates
       (`npm run test:shortcut-typing`, studio-controls `plus-typing`); `docs/design/layout-analysis.md`, « Typed
       with the Ergopti+ shortcuts ». Left, in this order:
-  - The app hosts' `LAYOUT_ANALYSIS_HOST.loadHotstrings()` on Windows, macOS and Linux: the sections enabled in the
-    user's configuration and their personal hotstrings files, read by the loader each driver already uses. Until
-    then the app window asks the user to tick the sections, as the site does.
   - Built-in corpora in the app: their texts are not shipped (the tables are), so the app refuses them as
     `corpus_text_unavailable`; ship or stream the texts, or let the host read them.
 

@@ -404,6 +404,44 @@ helpers.describe("Ergopti Studio personal layouts (Linux bridge)", function()
 		helpers.assert_true(ok, tostring(err))
 	end)
 
+	helpers.it("answers the Studio's hotstrings read from the daemon's own state (studio-host-hotstrings)", function()
+		local Bridge, state, daemon_state = bridge()
+		daemon_state.layout_registry.source_open = function(on_done) on_done({ filename = "mine.toml", text = "x" }) end
+		daemon_state.layout_registry.source_save = function() end
+		local asked = {}
+		daemon_state.studio_hotstrings = {
+			read = function(sections, done)
+				asked[#asked + 1] = sections
+				if #sections == 0 then return done(false, "hotstrings_unreadable", "no file") end
+				done(true, require("core.text.engine.json").array({}))
+			end,
+		}
+		local Editor = Bridge.editor
+		Editor._reset()
+		local ok, err = pcall(function()
+			helpers.assert_true(Editor.on_message({ action = "ready" }, daemon_state).handled)
+			helpers.assert_contains(state.pushes[1].js, '"studio_hotstrings":true')
+			helpers.assert_true(Editor.on_message({ action = "studio_hotstrings", request = 7,
+				sections = { "magic_key.base" } }, daemon_state).handled)
+			helpers.assert_eq(asked[1], { "magic_key.base" })
+			helpers.assert_contains(state.pushes[#state.pushes].js, "window.studioHotstrings(")
+			helpers.assert_contains(state.pushes[#state.pushes].js, '"hotstrings":[]')
+			helpers.assert_contains(state.pushes[#state.pushes].js, '"request":7')
+			helpers.assert_true(Editor.on_message({ action = "studio_hotstrings", request = 8, sections = {} },
+				daemon_state).handled)
+			helpers.assert_contains(state.pushes[#state.pushes].js, '"code":"hotstrings_unreadable"')
+			helpers.assert_true(Editor.on_message({ action = "studio_hotstrings" }, daemon_state).handled == false,
+				"a request number is required")
+		end)
+		Editor._reset()
+		helpers.assert_true(ok, tostring(err))
+		local Manager = Bridge
+		helpers.assert_true(Manager.on_message({ action = "ready" }, daemon_state).handled)
+		helpers.assert_contains(state.pushes[#state.pushes - 1].js .. state.pushes[#state.pushes].js, '"studio_hotstrings":false')
+		helpers.assert_true(Manager.on_message({ action = "studio_hotstrings", request = 1, sections = {} },
+			daemon_state).handled == false, "only the Studio window reads the hotstrings")
+	end)
+
 	helpers.it("forwards the editor's workspace to the registry with the page's request number (studio-editor-workspace)", function()
 		local Bridge, state, daemon_state = bridge()
 		daemon_state.layout_registry.source_open = function(on_done) on_done({ filename = "mine.toml", text = "x" }) end

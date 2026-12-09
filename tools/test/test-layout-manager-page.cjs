@@ -1136,6 +1136,67 @@ check(
 );
 
 check(
+	'(studio-host-hotstrings) the Comparer types with the hotstrings the host reads, only when it offers them',
+	async () => {
+		// A host that does not answer studio_hotstrings leaves the tick boxes.
+		const quiet = loadEditorPage();
+		quiet.window.initData({ strings: {}, state: { platform: 'linux' }, studio_store: true });
+		assert.equal(typeof quiet.window.LAYOUT_ANALYSIS_HOST.loadHotstrings, 'undefined');
+
+		const { window, messages } = loadEditorPage();
+		window.LAYOUT_HOTSTRING_CATALOGUE = {
+			sections: [{ id: 'magic_key.base' }, { id: 'rolls.chevron_equal' }]
+		};
+		window.initData({
+			strings: {},
+			state: { platform: 'linux' },
+			studio_store: true,
+			studio_hotstrings: true
+		});
+		const answer = {
+			sections: ['magic_key.base'],
+			personal: [
+				{
+					trigger: 'gm',
+					output: 'gmail',
+					is_word: true,
+					auto_expand: false,
+					is_case_sensitive: false,
+					is_case_sensitive_strict: false,
+					final_result: false,
+					priority: 50
+				}
+			],
+			terminators: [{ chars: [' '], consume: false }],
+			cascade_max_arrows: 2
+		};
+		const reading = window.LAYOUT_ANALYSIS_HOST.loadHotstrings();
+		await new Promise((resolve) => setImmediate(resolve));
+		const read = messages[messages.length - 1];
+		assert.deepEqual(plain(read), {
+			action: 'studio_hotstrings',
+			request: read.request,
+			sections: ['magic_key.base', 'rolls.chevron_equal']
+		});
+		window.studioHotstrings({ request: read.request, ok: true, hotstrings: answer });
+		assert.deepEqual(
+			plain(await reading),
+			answer,
+			'the Comparer receives the host answer as it is'
+		);
+
+		const refused = window.LAYOUT_ANALYSIS_HOST.loadHotstrings();
+		await new Promise((resolve) => setImmediate(resolve));
+		window.studioHotstrings({
+			request: messages[messages.length - 1].request,
+			ok: false,
+			code: 'hotstrings_unreadable'
+		});
+		await assert.rejects(refused, (error) => error.code === 'hotstrings_unreadable');
+	}
+);
+
+check(
 	'Ergopti Studio keeps the Comparer layouts in the host and runs corpus tables on request',
 	async () => {
 		const { window, byId, messages } = loadEditorPage();

@@ -154,6 +154,8 @@ local function new_handler(spec)
 		if keystats_reader and type(keystats_reader.read_studio_ngrams) ~= "function" then keystats_reader = nil end
 		local studio_snapshot = dependency(state, "studio_snapshot", "modules.keystats.studio_snapshot")
 		if studio_snapshot and type(studio_snapshot.ports) ~= "function" then studio_snapshot = nil end
+		local studio_hotstrings = dependency(state, "studio_hotstrings", "hotstrings.engine.catalogue.studio_ports")
+		if studio_hotstrings and type(studio_hotstrings.read) ~= "function" then studio_hotstrings = nil end
 		local event_loop = dependency(state, "event_loop", "core.events.loop")
 		if event_loop and type(event_loop.defer) ~= "function" then event_loop = nil end
 		local config_paths = dependency(state, "config_paths", "settings.engine.paths")
@@ -271,6 +273,15 @@ local function new_handler(spec)
 					end or nil,
 				}, function(result)
 					if current() then done(result) end
+				end)
+			end or nil,
+			-- « Typed with the Ergopti+ shortcuts » types with the user's own
+			-- hotstrings: the daemon's gates and the personal files it loaded
+			-- (hotstrings/engine/catalogue/studio_ports.lua).
+			read_hotstrings = spec.editor_window and studio_hotstrings and function(sections, done)
+				if not current() then return false end
+				studio_hotstrings.read(sections, function(...)
+					if current() then done(...) end
 				end)
 			end or nil,
 			-- « Emulate without installing »: the composed layout becomes the emulated

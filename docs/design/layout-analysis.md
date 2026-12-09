@@ -1923,10 +1923,25 @@ is_case_sensitive, is_case_sensitive_strict, final_result, priority?}, …],
 terminators?: [{chars, consume}, …], cascade_max_arrows?: 1 to 10}` (the last
 two default to the catalogue's: the user's own end characters and cascade
 bound); the page
-then says how many it read. Without one (the site, and the app until its hosts
-answer, below), the page says it cannot read them and lists the sections to
-tick (`plusSections`), none ticked by default; with nothing enabled the text
-is typed as written.
+then says how many it read. Without one (the site), the page says it cannot
+read them and lists the sections to tick (`plusSections`), none ticked by
+default; with nothing enabled the text is typed as written.
+
+The app's three hosts define it (`studio_hotstrings`, offered by initData
+`studio_hotstrings`; docs/design/layout-editor.md). The page sends the ids of
+its generated catalogue, so no host repeats the codegen's choice of groups, and
+the host answers which of them its engine has on (the section and its group,
+master gates applied: Windows `Features`, macOS the expander's gates, Linux
+`config.is_section_enabled`), the literal entries of the enabled sections of
+the personal files it loaded (Windows `ReadPersonalToml` and
+`PersonalFileControls`, the Lua drivers the shared TOML reader over the files
+`personal_hotstrings.lua` or the catalogue manager loaded), each with its
+resolved priority (`priority.lua` cascade), its enabled end characters (the
+magic key's slot written ★, the stream's marker) and its cascade bound. A
+template, an action or a private entry types no fixed text and is left out.
+The Lua drivers share the read (`_shared/hotstrings/engine/studio_hotstrings.lua`,
+its contract `_shared/tests/lua/hotstrings/studio_hotstrings_contract.lua`);
+an unreadable personal file refuses the whole read (`hotstrings_unreadable`).
 
 **Registration and expansion**, as the shared Lua engine
 (`hotstrings/engine/matcher`) does: `is_case_sensitive_strict` compares

@@ -732,6 +732,61 @@ _KLRSource_StudioProfileMessages() {
 Test("Layout editor window: Ergopti Studio keeps the Comparer's fingering profile (studio-fingering-profile)",
 	_KLRSource_StudioProfileMessages)
 
+; The Studio window answers « Typed with the Ergopti+ shortcuts » with the
+; user's hotstrings, from the reader, for checked catalogue ids only.
+_KLRSource_StudioHotstringsMessages() {
+	Pushed := []
+	Asked := []
+	Reader(Sections) {
+		Asked.Push(Sections)
+		if Sections.Length && Sections[1] == "broken.file"
+			throw Error("no file")
+		Entry := _LayEdWin_StudioEntry("gm★", "gmail", true, false, false, false, false, 50)
+		return Map("sections", ["magic_key.base"], "personal", [Entry], "terminators", [],
+			"cascade_max_arrows", 3)
+	}
+	Deps := Map("read_hotstrings", Reader,
+		"push", (Name, Payload) => (Pushed.Push(Name . " " . _LayMgrWeb_Json(Payload)), true))
+	AssertTrue(LAYOUT_EDITOR_WINDOW_ACTIONS.Has("studio_hotstrings"), "the page's action is allowlisted")
+	AssertTrue(LayoutEditorWindow_HandleMessage(Map("action", "studio_hotstrings", "request", 2,
+		"sections", ["magic_key.base", "rolls.hashtag_quote"]), Deps))
+	AssertEqual(1, Asked.Length)
+	AssertContains(Pushed[1], 'studioHotstrings {')
+	AssertContains(Pushed[1], '"ok":true')
+	AssertContains(Pushed[1], '"sections":["magic_key.base"]')
+	AssertContains(Pushed[1], '"is_word":true')
+	AssertContains(Pushed[1], '"priority":50')
+	AssertTrue(LayoutEditorWindow_HandleMessage(Map("action", "studio_hotstrings", "request", 3,
+		"sections", ["broken.file"]), Deps))
+	AssertContains(Pushed[2], '"code":"hotstrings_unreadable"')
+	AssertTrue(LayoutEditorWindow_HandleMessage(Map("action", "studio_hotstrings", "request", 4,
+		"sections", ["Magic Key"]), Deps))
+	AssertContains(Pushed[3], '"code":"hotstrings_request_invalid"')
+	AssertEqual(2, Asked.Length, "a malformed id never reaches the reader")
+	AssertFalse(LayoutEditorWindow_HandleMessage(Map("action", "studio_hotstrings", "sections", []), Deps),
+		"a request number is required")
+}
+Test("Layout editor window: Ergopti Studio reads the user's hotstrings (studio-host-hotstrings)",
+	_KLRSource_StudioHotstringsMessages)
+
+; A section counts only when Features enables it, gates applied.
+_KLRSource_StudioHotstringsGate() {
+	global Features
+	Saved := IsSet(Features) ? Features : 0
+	try {
+		Features := Map("hotstrings", Map("magic_key", Map("base", Map("enabled", true),
+			"other", Map("enabled", false))))
+		AssertTrue(_LayEdWin_FeatureEnabled("magic_key", "base"))
+		AssertFalse(_LayEdWin_FeatureEnabled("magic_key", "other"))
+		AssertFalse(_LayEdWin_FeatureEnabled("magic_key", "absent"))
+		AssertFalse(_LayEdWin_FeatureEnabled("rolls", "base"))
+	} finally {
+		Features := Saved
+	}
+}
+Test("Layout editor window: a Studio section counts only when Features enables it (studio-host-hotstrings)",
+	_KLRSource_StudioHotstringsGate)
+
 ; The Studio window keeps the editor's workspace (its tabs) with the page's request numbers.
 _KLRSource_StudioWorkspaceMessages() {
 	Files := Map()

@@ -629,6 +629,47 @@ helpers.describe("Ergopti Studio personal layouts through the controller (studio
 		helpers.assert_true(manager.on_message({ action = "studio_layouts", request = 1 }) == false)
 	end)
 
+	helpers.it("reads the user's hotstrings through the Studio window only (studio-host-hotstrings)", function()
+		local registry = {
+			snapshot = function() return { platform = "macos", installed = {} } end,
+			refresh = function(on_done) on_done({}) end,
+			source_open = function(on_done) on_done({}) end,
+			source_save = function(_, on_done) on_done(true) end,
+		}
+		local asked = {}
+		local function controller(editor_window)
+			local pushes = {}
+			local instance = ManagerBridge.new({ registry = registry, editor_window = editor_window,
+				push = function(name, payload) pushes[#pushes + 1] = { name = name, payload = payload }; return true end,
+				strings = function() return {} end, open_url = function() end, close = function() end,
+				log = function() end,
+				read_hotstrings = function(sections, on_done)
+					asked[#asked + 1] = sections
+					if sections[1] == "broken.file" then return on_done(false, "hotstrings_unreadable", "no file") end
+					on_done(true, { sections = sections, personal = {}, terminators = {}, cascade_max_arrows = 3 })
+				end })
+			return instance, pushes
+		end
+		local instance, pushes = controller(true)
+		helpers.assert_true(instance.on_message({ action = "ready" }) == true)
+		helpers.assert_true(pushes[1].payload.studio_hotstrings == true)
+		helpers.assert_true(instance.on_message({ action = "studio_hotstrings", request = 3,
+			sections = { "magic_key.base" } }) == true)
+		helpers.assert_eq(asked[1], { "magic_key.base" })
+		helpers.assert_eq(pushes[#pushes], { name = "studioHotstrings", payload = { request = 3, ok = true,
+			hotstrings = { sections = { "magic_key.base" }, personal = {}, terminators = {}, cascade_max_arrows = 3 } } })
+		helpers.assert_true(instance.on_message({ action = "studio_hotstrings", request = 4,
+			sections = { "broken.file" } }) == true)
+		helpers.assert_eq(pushes[#pushes], { name = "studioHotstrings",
+			payload = { request = 4, ok = false, code = "hotstrings_unreadable", detail = "no file" } })
+		helpers.assert_true(instance.on_message({ action = "studio_hotstrings", sections = {} }) == false,
+			"a request number is required")
+		local manager, manager_pushes = controller(false)
+		helpers.assert_true(manager.on_message({ action = "ready" }) == true)
+		helpers.assert_true(manager_pushes[1].payload.studio_hotstrings == false)
+		helpers.assert_true(manager.on_message({ action = "studio_hotstrings", request = 1, sections = {} }) == false)
+	end)
+
 	helpers.it("keeps the editor's workspace through the Studio window only (studio-editor-workspace)", function()
 		local saved = {}
 		local registry = {
