@@ -110,21 +110,16 @@ function nvdaReader() {
 			await page.locator('body').focus();
 			await page.locator('body').click({ position: { x: 1, y: 1 } });
 			await page.locator('body').blur();
-			await nvda.perform(NVDAKeyCodeCommands.readNextFocusableItem, { capture: false });
-			await nvda.perform(NVDAKeyCodeCommands.toggleBetweenBrowseAndFocusMode, { capture: false });
-			await nvda.perform(NVDAKeyCodeCommands.toggleBetweenBrowseAndFocusMode, { capture: false });
+			// Browse mode, or the walk's H and D keys are typed into a field: NVDA
+			// leaves browse mode on its own when the focus lands in a field (the
+			// guidepup helper's Tab put it in the try page's layout list). Escape
+			// leaves such a focus mode, and no element keeps the focus after it, so
+			// NVDA stays in the document's browse mode; NVDA does not say its mode
+			// to the capture, so the page's focus is what is checked.
 			await nvda.perform(NVDAKeyCodeCommands.exitFocusMode, { capture: false });
-			// Browse mode, or the walk's H and D keys are typed into the field
-			// that has the focus: no element keeps it, and NVDA says which mode a
-			// toggle leaves it in, so a second toggle fixes a focus mode.
 			await page.evaluate(() => document.activeElement?.blur());
-			await nvda.perform(NVDAKeyCodeCommands.toggleBetweenBrowseAndFocusMode, { capture: true });
-			if (/focus mode/i.test(await nvda.lastSpokenPhrase()))
-				await nvda.perform(NVDAKeyCodeCommands.toggleBetweenBrowseAndFocusMode, {
-					capture: true
-				});
-			if (!/browse mode/i.test(await nvda.lastSpokenPhrase()))
-				throw new Error('NVDA did not enter browse mode: ' + (await nvda.lastSpokenPhrase()));
+			const focused = await page.evaluate(() => document.activeElement?.tagName || 'BODY');
+			if (focused !== 'BODY') throw new Error('A field kept the focus before the walk: ' + focused);
 			await nvda.perform(toTop, { capture: false });
 			await nvda.perform(NVDAKeyCodeCommands.stopSpeech, { capture: false });
 		}
