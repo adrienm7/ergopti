@@ -12,7 +12,9 @@ extern "C" {
 #include <fcntl.h>
 #include <libproc.h>
 #include <mach/mach_time.h>
+#include <signal.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 #include <unordered_map>
 
@@ -22,6 +24,12 @@ namespace {
 constexpr size_t chunk_limit = 4096;
 constexpr size_t acknowledgement_limit = 65536;
 constexpr const char *metatable_name = "ergopti.installed_source.native_owner";
+// Each Lua VM of this process stamps its registry once; an owner remembers the
+// stamp of the VM that acquired it, so a later VM proves the holder's VM is gone.
+constexpr const char *generation_key = "ergopti.installed_source.vm_generation";
+// A capture child an earlier VM left has had SIGTERM and stdin EOF; past this
+// grace it ignored both and only its exact, identity-checked process is killed.
+constexpr uint64_t orphan_kill_grace_ns = 5ull * 1000ull * 1000ull * 1000ull;
 NSString *const app_identifier = @"com.ergoptiplus.app";
 NSString *const module_identifier = @"com.ergoptiplus.app.installed-physical-source";
 
@@ -112,14 +120,21 @@ bool nonblocking(int descriptor) {
 @property(nonatomic) BOOL failed;
 @property(nonatomic) BOOL closeAttempted;
 @property(nonatomic) BOOL closeRefused;
+@property(nonatomic) lua_Integer generation;
+@property(nonatomic) BOOL orphaned;
+@property(nonatomic) uint64_t orphanedAt;
+@property(nonatomic) BOOL killSent;
 + (instancetype)acquire;
 - (BOOL)current;
 - (BOOL)streamCurrent;
 - (BOOL)start;
 - (void)requestStop;
+- (BOOL)closeTransport;
 - (BOOL)retired;
 - (void)shutdown;
 - (BOOL)closed;
+- (void)orphan;
+- (const char *)reclaim;
 @end
 
 @implementation ErgoptiInstalledSourceOwner
@@ -239,6 +254,13 @@ bool nonblocking(int descriptor) {
       // Any uncontrolled death or explicit debt outcome remains unresolved.
       if (status != 0 && status != 74 && status != 77) return NO;
     }
+    return [self closeTransport];
+  }
+}
+
+// Closes this process's ends of the three pipes once. A refused close is sticky.
+- (BOOL)closeTransport {
+  @synchronized(self) {
     if (!_closeAttempted) {
       _closeAttempted = YES;
       @try {
@@ -255,6 +277,54 @@ bool nonblocking(int descriptor) {
       } @catch (NSException *) { _closeRefused = YES; }
     }
     return !_closeRefused;
+  }
+}
+
+// The Lua VM that held this owner is gone: nothing will ever drain its pipes or
+// ask for its retirement again. Its child gets SIGTERM and, through the closed
+// pipes, stdin EOF and EPIPE, so a bridge blocked on a full stdout still ends.
+- (void)orphan {
+  @synchronized(self) {
+    if (_orphaned) return;
+    _orphaned = YES;
+    _orphanedAt = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW);
+    _finalRequested = YES;
+    [self requestStop];
+    [self closeTransport];
+  }
+}
+
+// Drops the custody of an owner whose Lua VM is gone, once its exact child is
+// proven gone: NSTask reaped it and no process carries its pid and birth time.
+// Its exit status no longer matters: whatever debt it parked died with it, and
+// the next bridge re-proves the Core, the Console and the image on its own.
+// @return nullptr once dropped, else the stable reason it is still held.
+- (const char *)reclaim {
+  @synchronized(self) {
+    [self orphan];
+    if (_started) {
+      proc_bsdinfo now{};
+      const pid_t pid = _task.processIdentifier;
+      const bool alive = _task.running || (process_identity(pid, now) && same_birth(now, _taskIdentity));
+      if (alive) {
+        if (!_killSent && clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) - _orphanedAt >= orphan_kill_grace_ns
+            && process_identity(pid, now) && same_birth(now, _taskIdentity) && now.pbi_ppid == (uint32_t)getpid()) {
+          _killSent = YES;
+          kill(pid, SIGKILL);
+        }
+        return "retiring";
+      }
+    }
+    if (![self closeTransport]) return "reclaim_refused";
+    if (!_imageCloseAttempted) {
+      _imageCloseAttempted = YES;
+      if (_image >= 0) {
+        if (close(_image) != 0) _imageCloseRefused = YES;
+        _image = -1;
+      }
+      if (!_publisher || !_publisher->release()) _imageCloseRefused = YES;
+    }
+    return _imageCloseRefused ? "reclaim_refused" : nullptr;
   }
 }
 
@@ -300,13 +370,42 @@ ErgoptiInstalledSourceOwner *owner_at(lua_State *state, int count = 1) {
   return found->second;
 }
 
+// The generation luaopen stamped into this VM's registry.
+lua_Integer vm_generation(lua_State *state) {
+  lua_getfield(state, LUA_REGISTRYINDEX, generation_key);
+  const lua_Integer generation = lua_isinteger(state, -1) ? lua_tointeger(state, -1) : 0;
+  lua_pop(state, 1);
+  return generation;
+}
+
+// A refusal is nil plus a stable reason: `held` (this VM already holds the
+// owner), `retiring` (the capture child of an earlier VM has not ended yet),
+// `reclaim_refused` (closing what an earlier VM left was refused), `identity`
+// (the signed bundle, runtime or running process failed its proof) or
+// `allocation` (the Lua handle could not be made).
+int refuse(lua_State *state, const char *reason) {
+  lua_pushnil(state);
+  lua_pushstring(state, reason);
+  return 2;
+}
+
 int acquire(lua_State *state) {
   if (lua_gettop(state) != 0) return luaL_error(state, "Installed source acquisition accepts no arguments");
-  if (active_owner && ![active_owner closed]) { lua_pushnil(state); return 1; }
+  const lua_Integer generation = vm_generation(state);
+  if (generation <= 0) return luaL_error(state, "Installed source module was not opened in this Lua VM");
+  if (active_owner && ![active_owner closed]) {
+    // An owner of this very VM is still live: that is the caller's own custody.
+    if (!active_owner.orphaned && active_owner.generation == generation) return refuse(state, "held");
+    // An earlier VM of this process acquired it and is gone (collected, or a
+    // newer generation asks); a reload never called its final shutdown.
+    if (const char *held = [active_owner reclaim]) return refuse(state, held);
+  }
+  active_owner = nil;
   ErgoptiInstalledSourceOwner *owner = nil;
   try {
     owner = [ErgoptiInstalledSourceOwner acquire];
-    if (!owner) { lua_pushnil(state); return 1; }
+    if (!owner) return refuse(state, "identity");
+    owner.generation = generation;
     // Retain native custody before allocation can refuse the public registry entry.
     active_owner = owner;
     void *address = lua_newuserdatauv(state, sizeof(void *), 0);
@@ -315,7 +414,7 @@ int acquire(lua_State *state) {
     return 1;
   } catch (...) {
     if (owner) { active_owner = owner; [owner shutdown]; }
-    lua_pushnil(state); return 1;
+    return refuse(state, "allocation");
   }
 }
 
@@ -385,13 +484,25 @@ int clock_information(lua_State *state) {
 int collect(lua_State *state) {
   void *address = lua_touserdata(state, 1);
   auto found = registry.find(address);
-  if (found != registry.end()) { [found->second shutdown]; registry.erase(found); }
+  // Collection happens when the owning Lua VM closes (a reload or a quit): that
+  // VM will never drain or retire this owner, so it is orphaned at once.
+  if (found != registry.end()) { [found->second orphan]; registry.erase(found); }
   return 0;
 }
 } // namespace
 
 extern "C" int luaopen_ergopti_installed_source_native(lua_State *state) {
   if (lua_version(state) != 504) return luaL_error(state, "Installed native source requires the original Lua 5.4 ABI");
+  // The process-global owner outlives every Lua VM, so each VM is stamped once;
+  // opening the module again in the same VM keeps its stamp.
+  static lua_Integer generations = 0;
+  lua_getfield(state, LUA_REGISTRYINDEX, generation_key);
+  const bool stamped = lua_isinteger(state, -1);
+  lua_pop(state, 1);
+  if (!stamped) {
+    lua_pushinteger(state, ++generations);
+    lua_setfield(state, LUA_REGISTRYINDEX, generation_key);
+  }
   luaL_newmetatable(state, metatable_name);
   lua_pushcfunction(state, collect); lua_setfield(state, -2, "__gc");
   lua_newtable(state);

@@ -27,6 +27,17 @@ From the 2026-12-09 requests: Escape during a macOS screenshot is a silent cance
 auto-click app list clicks in every app on the three OS (25f1cb9bb6); field checks `screenshot_escape_silent` and
 `keep_awake_empty_apps` in TODO-tests-macos.md.
 
+- [x] **[macOS, release-blocking for v1.1.4] Every reload refuses the capture owner** (maintainer field log
+      2026-12-09 10:53–11:04, v1.1.3): 15 × 1 s retries then capture_lost and « Ergopti Karabiner lease preparation
+      failed » at every reload of the session. Root cause: the native module's owner is process-global and only a
+      strict retirement released it (capture child exit 0, 74 or 77, after a final shutdown). A child of an earlier
+      VM that ended otherwise (exit 70 or a signal) or blocked on its unread stdout kept it forever, and every refusal
+      was the same reasonless nil. Fix: each Lua VM is stamped with a generation, a collected owner is orphaned (its
+      pipes closed, SIGTERM), acquisition reclaims an earlier VM's owner once its exact child (pid + birth time) is
+      gone (SIGKILL on that exact child after 5 s), each refusal is named and only `retiring` is retried;
+      hs.shutdownCallback asks for the final retirement. Needs the rebuilt native module (next release), then the
+      `owned_karabiner_runtime` reload-takeover steps in TODO-tests-macos.md. The 10:53:54 lines (no retry warning,
+      outdated hotstring keys) match v1.1.2 code still running then.
 - [ ] **Site former-address redirect, intermittent on WebKit** (main run 48182074123 and dev run 48154770855, both
       green on rerun): `site-structure` saw `/benchmarks` stay on `/benchmarks/` instead of `/ergopti/benchmarks`,
       and once logged eight « WebKit encountered an internal error » resource loads. Suspect: the redirect page keeps

@@ -2507,11 +2507,19 @@ acquired », the clock step failed (`clock_start_refused`) and Karabiner stayed
 unadmitted (2026-12-08). The capture port therefore acquires the owner before
 preparing its single-use session and retries a refusal (`ACQUIRE_ATTEMPTS` ×
 `ACQUIRE_RETRY_SEC`, inside the runtime owner's 30 s readiness budget); the
-installed-source port never latches a refusal. A child that died any other way
-keeps the owner unclosed until ErgoptiPlus quits, and the final loss says so.
-Action: a reason from the native `acquire` needs an owned runtime rebuild
-(`tools/build/owned_runtime_product_build.py`); until then read the day log's
-reload breadcrumb to tell a retiring owner from a refused identity.
+installed-source port never latches a refusal. That retry was not enough
+(2026-12-09, v1.1.3: every reload of a session refused): a child that ended
+any other way (exit 70, a signal) or blocked on its unread stdout kept the owner
+unclosed for the whole process. The module now stamps each Lua VM with a
+generation in its registry, orphans an owner whose userdata is collected
+(SIGTERM, pipes closed), and `acquire` reclaims an earlier VM's owner once its
+exact child (pid + birth time) is gone, SIGKILLing that exact child after 5 s;
+every refusal is `nil, reason` (`held`, `retiring`, `reclaim_refused`,
+`identity`, `allocation`) and only `retiring` is retried. hs.shutdownCallback
+calls `M.shutdown_all()`. The module is compiled by every app build
+(`build_macos_app.sh`), not by the runtime build. Action: keep a strict
+retirement for an owner of the live VM; relax it only for a proven-gone child
+of an earlier generation.
 
 ### project-macos-boot-stages-measure-off-mac
 

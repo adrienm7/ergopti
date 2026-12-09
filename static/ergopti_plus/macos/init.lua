@@ -1134,6 +1134,14 @@ end
 -- the retryable local teardown only after STOPPED. Native SIGTERM instead closes
 -- the process promptly; the worker's stdin EOF is then the authoritative fence.
 local function shutdown_all_resources()
+	-- The installed-source native owner is process-global and outlives this VM:
+	-- ask for its final retirement on every exit path, controlled or not, so the
+	-- next VM's capture does not wait on it (field report 2026-12-09). A native
+	-- request that logs nothing, so it may run before the inert early return.
+	local installed_source = rawget(package.loaded, "adapters.installed_physical_source")
+	if type(installed_source) == "table" and type(installed_source.shutdown_all) == "function" then
+		pcall(installed_source.shutdown_all)
+	end
 	-- A controlled reload has already fenced the lease, stopped every local owner,
 	-- drained the exact native log queue and closed its socket. This callback must
 	-- be strictly inert: any Logger call here would reopen the synchronous sink.
