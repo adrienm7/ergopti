@@ -588,22 +588,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
-- [ ] **[CODE] Download progress still missing** (audit of 2026-12-07, e4d5eb02a3; the Ollama and MLX bars were fixed
-      by 65629550f2, d51559f519, 074f720208, c390325232, 78441a407c, 800136122a, 02a6e03ce5). No live counter, only
-      step text or nothing:
-  - macOS first-run Karabiner-Elements DMG (~46 MB, `macos/platform/remap/onboarding.lua` `ensure_dmg_cached`): one
-    « downloading » notification, no bar; curl runs without a progress port.
-  - Linux managed Python (~30 MB, first layout install, `linux/modules/keymap/managed_python.lua` `install`): nothing
-    shown after the consent dialog; `HttpClient.download` has no progress callback; failures all collapse into
-    `layouts.linux_needs_python` without the cause.
-  - macOS Versions-window release install (`_shared/updater/engine/release_install.lua`, `macos/ui/changelog`): phases
-    only; the download port has no progress callback (normal macOS updates go through Sparkle's own window).
-  - Linux Ollama runtime install (`_shared/ai/engine/ollama/install_phase.lua` via `runtime_composition.lua`): no
-    window kind, no progress; on failure `on_changed` is not called, so an open model page keeps « running », and the
-    failure notice is skipped when the diagnostic source is no longer current (`linux/ai/engine/prediction/engine.lua`
-    ~3925–3950).
-  - Linux `app_update` and the model pull show a percentage but no size or speed (`bridge.lua` always passes
-    `update(p,null,null,null,null)`).
 - [ ] **[CODE] Live tray commands, the rest** (2026-12-04 branch `perf/menu-live-apply-*`; the keyboard slots, tap
       keys, key combinations, gesture slots and script chords apply live since 15a4518d0b..23bc9869aa; the rest not
       re-checked since). Convert the remaining reloading commands: restore/clear scope rows of the other categories
