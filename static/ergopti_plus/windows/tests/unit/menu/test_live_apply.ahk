@@ -632,3 +632,45 @@ _MLA_MetricsEncryptionIsLive() {
 }
 Test("menu live apply: the at-rest encryption row is live (menu-live-apply-2026-12-09)",
 	_MLA_MetricsEncryptionIsLive)
+
+; A letter picker applies live: the write publishes the letter the chords read
+; at each press, the key's RemappedList entry follows and the tray is rebuilt.
+; Before, each pick reloaded the driver.
+_MLA_LetterPickerIsLive() {
+	global ConfigurationFile, Features, RemappedList
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := ConfigurationFile
+	; The whole manifest tree, as the driver boots it: the suite's own may lack it.
+	SavedFeatures := Features
+	Features := ManifestBuildFeaturesMap()
+	SavedRemapped := RemappedList.Clone()
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		Features["shortcuts"]["a_grave"] := Map("enabled", true, "letter", "v")
+		ErgoptiShortcutKeyRecord("a_grave", "SC0FE", "v", Chr(0xE0))
+		RemappedList["v"] := "SC0FE"
+		if RemappedList.Has("q")
+			RemappedList.Delete("q")
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(SetFeatureLetter("shortcuts.a_grave", "q", CountRebuild), "the pick is committed")
+		AssertEqual("q", ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "the next chord sends the new letter")
+		AssertEqual("SC0FE", RemappedList.Get("q", ""), "the key's letter entry follows")
+		AssertFalse(RemappedList.Has("v"), "the old letter no longer names the key")
+		AssertTrue(SetFeatureLetterOff("shortcuts.a_grave", CountRebuild), "the switch-off is committed")
+		AssertEqual(Chr(0xE0), ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "off: the chord sends the accented letter")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a letter pick never reloads")
+		AssertEqual(2, Rebuilds, "the tray follows each pick")
+		AssertTrue(InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"') > 0, "the letter is durable")
+	} finally {
+		Features := SavedFeatures
+		RemappedList := SavedRemapped
+		ConfigurationFile := OldConfig
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: a letter picker is live (menu-live-apply-2026-12-09)", _MLA_LetterPickerIsLive)

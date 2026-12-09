@@ -627,6 +627,55 @@ _ErgoptiLetterOr(Key, Fallback) {
 	return Entry["letter"]
 }
 
+/**
+ * The letter an accented key's modified presses send, read at each press.
+ * @param Feature {String} The key's shortcut id ("e_acute"...).
+ * @param Fallback {String} The letter the key types, for a shortcut that is off.
+ * @returns {String}
+ */
+ErgoptiShortcutLetter(Feature, Fallback) => _ErgoptiLetterOr(Feature, Fallback)
+
+; The scan code each accented key was registered on, with the letter
+; RemappedList holds for it, so a letter picked later moves that entry. A
+; function static: the boot registers keys before this file's globals may run.
+_ErgoptiShortcutKeys() {
+	static Keys := Map()
+	return Keys
+}
+
+/**
+ * Records the key an accented shortcut was registered on.
+ * @param Feature {String} The shortcut id.
+ * @param ScanCode {String} "SCxxx".
+ * @param Letter {String} The letter RemappedList maps to it.
+ * @param Fallback {String} The letter the key types, sent while its shortcut is off.
+ */
+ErgoptiShortcutKeyRecord(Feature, ScanCode, Letter, Fallback) {
+	_ErgoptiShortcutKeys()[Feature] := { scan: ScanCode, letter: Letter, fallback: Fallback }
+}
+
+/**
+ * Moves an accented key's RemappedList entry to the letter its shortcut now
+ * picks: the slot validation and the shortcut helpers find a letter's key there.
+ * @param Feature {String} The shortcut id.
+ * @returns {Boolean} True when the emulation registered that key.
+ */
+ErgoptiShortcutLetterFollow(Feature) {
+	global RemappedList
+	Keys := _ErgoptiShortcutKeys()
+	if !Keys.Has(Feature)
+		return false
+	Key := Keys[Feature]
+	Letter := ErgoptiShortcutLetter(Feature, Key.fallback)
+	if RemappedList.Has(Key.letter) && RemappedList[Key.letter] == Key.scan
+		RemappedList.Delete(Key.letter)
+	; A letter some other key types keeps that key: the chord only borrows it.
+	if !RemappedList.Has(Letter)
+		RemappedList[Letter] := Key.scan
+	Key.letter := Letter
+	return true
+}
+
 _ErgoptiScanCodeNumber(Sc) => Integer("0x" . SubStr(Sc, 3))
 
 /**
@@ -661,7 +710,8 @@ ErgoptiBaseMapping() {
 			continue
 		Text := Descriptor["text"]
 		Out[_ErgoptiScanCodeNumber(Sc)] := Descriptor.Has("shortcut_feature")
-			? { c: _ErgoptiLetterOr(Descriptor["shortcut_feature"], Text), alt: Text }
+			? { c: _ErgoptiLetterOr(Descriptor["shortcut_feature"], Text), alt: Text,
+				feature: Descriptor["shortcut_feature"] }
 			: Text
 	}
 	return Out
