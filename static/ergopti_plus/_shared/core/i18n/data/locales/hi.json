@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "इतालवी समाचार — 10 लाख वाक्य (गणनाएँ)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — सभी इतालवी वाक्य (गणनाएँ)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "इतालवी विकिपीडिया — 10 लाख वाक्य (गणनाएँ)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "डच विकिपीडिया — 10 लाख वाक्य (गणनाएँ)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "पुर्तगाली विकिपीडिया — 10 लाख वाक्य (गणनाएँ)",
 	"layout_analysis.corpus.my_typing": "मेरी टाइपिंग",
 	"layout_analysis.corpus.group_mine": "इस पीसी पर",
 	"layout_analysis.corpus.group_texts": "अंतर्निहित पाठ",

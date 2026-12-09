@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Notizie in italiano — 1 milione di frasi (conteggi)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — tutte le frasi in italiano (conteggi)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Wikipedia in italiano — 1 milione di frasi (conteggi)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Wikipedia in olandese — 1 milione di frasi (conteggi)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Wikipedia in portoghese — 1 milione di frasi (conteggi)",
 	"layout_analysis.corpus.my_typing": "La mia digitazione",
 	"layout_analysis.corpus.group_mine": "Su questo PC",
 	"layout_analysis.corpus.group_texts": "Testi integrati",

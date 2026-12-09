@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "意大利语新闻 — 100 万句（计数）",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — 全部意大利语句子（计数）",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "意大利语维基百科 — 100 万句（计数）",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "荷兰语维基百科 — 100 万句（计数）",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "葡萄牙语维基百科 — 100 万句（计数）",
 	"layout_analysis.corpus.my_typing": "我的输入",
 	"layout_analysis.corpus.group_mine": "本机",
 	"layout_analysis.corpus.group_texts": "内置文本",

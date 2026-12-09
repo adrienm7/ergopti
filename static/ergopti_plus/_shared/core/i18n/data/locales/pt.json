@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Notícias em italiano — 1 milhão de frases (contagens)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — todas as frases em italiano (contagens)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Wikipédia em italiano — 1 milhão de frases (contagens)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Wikipédia em neerlandês — 1 milhão de frases (contagens)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Wikipédia em português — 1 milhão de frases (contagens)",
 	"layout_analysis.corpus.my_typing": "A minha digitação",
 	"layout_analysis.corpus.group_mine": "Neste PC",
 	"layout_analysis.corpus.group_texts": "Textos incluídos",

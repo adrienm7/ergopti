@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Presse en italien — 1 million de phrases (comptages)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — toutes les phrases en italien (comptages)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Wikipédia en italien — 1 million de phrases (comptages)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Wikipédia en néerlandais — 1 million de phrases (comptages)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Wikipédia en portugais — 1 million de phrases (comptages)",
 	"layout_analysis.corpus.my_typing": "Ma frappe",
 	"layout_analysis.corpus.group_mine": "Sur ce PC",
 	"layout_analysis.corpus.group_texts": "Textes intégrés",

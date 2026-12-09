@@ -312,12 +312,6 @@ Design: [layout-editor.md](docs/design/layout-editor.md), [layout-analysis.md](d
 analyser study is [docs/audits/layout-analysers/report.md](docs/audits/layout-analysers/report.md) (its section 15
 waits for the maintainer's review).
 
-- [ ] **[LATER] More Leipzig languages.** Google Books' French, English, German, Spanish and Italian 1-grams ship
-      (`static/corpus/frequency/google_books`, pinned in `static/corpus/count_table_sources.json`). Left: Portuguese
-      and Dutch (Leipzig `por_wikipedia_2021_1M` and `nld_wikipedia_2021_1M`, Google Books has no Dutch export) need
-      a `layout_optimizer.language.<code>` string in the 21 locales and a library layout of the language before their
-      corpus can be listed; then add each to `count_table_sources.json`, its register entry and corpus with a
-      `title_key`, and run `tools/build/import-count-tables.cjs`.
 - [ ] **Neo-family levels on the installed and emulated layouts, what is left (2026-11-25), needs a Mac.** Built:
       every level on the Comparer's boards, the exports naming what they leave out, the editor's seven levels, and
       the drivers' emulation holding Mod3 and Mod4 on Caps Lock and AltGr on Windows and Linux, on AltGr on macOS

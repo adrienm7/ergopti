@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Новости на итальянском — 1 миллион предложений (частоты)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — все предложения на итальянском (частоты)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Википедия на итальянском — 1 миллион предложений (частоты)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Википедия на нидерландском — 1 миллион предложений (частоты)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Википедия на португальском — 1 миллион предложений (частоты)",
 	"layout_analysis.corpus.my_typing": "Мой набор",
 	"layout_analysis.corpus.group_mine": "На этом ПК",
 	"layout_analysis.corpus.group_texts": "Встроенные тексты",

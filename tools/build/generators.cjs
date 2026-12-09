@@ -332,6 +332,8 @@ const GENERATORS = [
 			'static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_de_wikipedia_1m.js',
 			'static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_es_wikipedia_1m.js',
 			'static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_it_wikipedia_1m.js',
+			'static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_pt_wikipedia_1m.js',
+			'static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_nl_wikipedia_1m.js',
 			'static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_de_news_1m.js',
 			'static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_es_news_1m.js',
 			'static/ergopti_plus/_shared/ui/layout_analysis/_generated/corpus_it_news_1m.js',

@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "أخبار بالإيطالية — مليون جملة (إحصاءات)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — كل الجمل بالإيطالية (إحصاءات)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "ويكيبيديا الإيطالية — مليون جملة (إحصاءات)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "ويكيبيديا الهولندية — مليون جملة (إحصاءات)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "ويكيبيديا البرتغالية — مليون جملة (إحصاءات)",
 	"layout_analysis.corpus.my_typing": "كتابتي",
 	"layout_analysis.corpus.group_mine": "على هذا الحاسوب",
 	"layout_analysis.corpus.group_texts": "نصوص مدمجة",

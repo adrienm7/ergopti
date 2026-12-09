@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Italian news — 1 million sentences (counts)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — all Italian sentences (counts)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Italian Wikipedia — 1 million sentences (counts)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Dutch Wikipedia — 1 million sentences (counts)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Portuguese Wikipedia — 1 million sentences (counts)",
 	"layout_analysis.corpus.my_typing": "My typing",
 	"layout_analysis.corpus.group_mine": "On this PC",
 	"layout_analysis.corpus.group_texts": "Built-in texts",

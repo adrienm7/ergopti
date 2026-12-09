@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "İtalyanca haberler — 1 milyon cümle (sayımlar)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — tüm İtalyanca cümleler (sayımlar)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "İtalyanca Vikipedi — 1 milyon cümle (sayımlar)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Felemenkçe Vikipedi — 1 milyon cümle (sayımlar)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Portekizce Vikipedi — 1 milyon cümle (sayımlar)",
 	"layout_analysis.corpus.my_typing": "Benim yazımım",
 	"layout_analysis.corpus.group_mine": "Bu bilgisayarda",
 	"layout_analysis.corpus.group_texts": "Yerleşik metinler",

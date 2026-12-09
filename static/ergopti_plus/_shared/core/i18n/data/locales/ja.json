@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "イタリア語ニュース — 100万文（集計）",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — イタリア語の全文（集計）",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "イタリア語版ウィキペディア — 100万文（集計）",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "オランダ語版ウィキペディア — 100万文（集計）",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "ポルトガル語版ウィキペディア — 100万文（集計）",
 	"layout_analysis.corpus.my_typing": "自分の入力",
 	"layout_analysis.corpus.group_mine": "このPC",
 	"layout_analysis.corpus.group_texts": "組み込みテキスト",

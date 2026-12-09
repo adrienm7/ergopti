@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Italienska nyheter — 1 miljon meningar (frekvenser)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — alla italienska meningar (frekvenser)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Italienska Wikipedia — 1 miljon meningar (frekvenser)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Nederländska Wikipedia — 1 miljon meningar (frekvenser)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Portugisiska Wikipedia — 1 miljon meningar (frekvenser)",
 	"layout_analysis.corpus.my_typing": "Mitt skrivande",
 	"layout_analysis.corpus.group_mine": "På den här datorn",
 	"layout_analysis.corpus.group_texts": "Inbyggda texter",

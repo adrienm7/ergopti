@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "이탈리아어 뉴스 — 100만 문장 (집계)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — 모든 이탈리아어 문장 (집계)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "이탈리아어 위키백과 — 100만 문장 (집계)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "네덜란드어 위키백과 — 100만 문장 (집계)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "포르투갈어 위키백과 — 100만 문장 (집계)",
 	"layout_analysis.corpus.my_typing": "내 타이핑",
 	"layout_analysis.corpus.group_mine": "이 PC",
 	"layout_analysis.corpus.group_texts": "기본 제공 텍스트",

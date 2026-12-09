@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Wiadomości w języku włoskim — 1 milion zdań (zliczenia)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — wszystkie zdania w języku włoskim (zliczenia)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Wikipedia w języku włoskim — 1 milion zdań (zliczenia)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Wikipedia w języku niderlandzkim — 1 milion zdań (zliczenia)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Wikipedia w języku portugalskim — 1 milion zdań (zliczenia)",
 	"layout_analysis.corpus.my_typing": "Moje pisanie",
 	"layout_analysis.corpus.group_mine": "Na tym komputerze",
 	"layout_analysis.corpus.group_texts": "Wbudowane teksty",

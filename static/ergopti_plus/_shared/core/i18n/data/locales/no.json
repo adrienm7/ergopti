@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Italienske nyheter — 1 million setninger (tellinger)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — alle italienske setninger (tellinger)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Italiensk Wikipedia — 1 million setninger (tellinger)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Nederlandsk Wikipedia — 1 million setninger (tellinger)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Portugisisk Wikipedia — 1 million setninger (tellinger)",
 	"layout_analysis.corpus.my_typing": "Min skriving",
 	"layout_analysis.corpus.group_mine": "På denne PC-en",
 	"layout_analysis.corpus.group_texts": "Innebygde tekster",

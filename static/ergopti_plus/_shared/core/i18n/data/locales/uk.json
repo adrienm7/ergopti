@@ -6279,6 +6279,8 @@
 	"layout_analysis.corpus.name.it_news_1m": "Новини італійською — 1 мільйон речень (частоти)",
 	"layout_analysis.corpus.name.it_tatoeba_all": "Tatoeba — усі речення італійською (частоти)",
 	"layout_analysis.corpus.name.it_wikipedia_1m": "Вікіпедія італійською — 1 мільйон речень (частоти)",
+	"layout_analysis.corpus.name.nl_wikipedia_1m": "Вікіпедія нідерландською — 1 мільйон речень (частоти)",
+	"layout_analysis.corpus.name.pt_wikipedia_1m": "Вікіпедія португальською — 1 мільйон речень (частоти)",
 	"layout_analysis.corpus.my_typing": "Мій набір",
 	"layout_analysis.corpus.group_mine": "На цьому ПК",
 	"layout_analysis.corpus.group_texts": "Вбудовані тексти",
