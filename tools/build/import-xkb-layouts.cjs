@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: XKB Layout Import
  * DESCRIPTION:
- * Re-encodes the Neo family (Neo 2, Bone, KOY, AdNW, Noted, Mine) and
- * Optimot 1.8.0 into the layout library of the layout analysis
+ * Re-encodes the Neo family (Neo 2, Bone, KOY, AdNW, Noted, Mine), Optimot
+ * 1.8.0 and the Italian QWERTY into the layout library of the layout analysis
  * (_shared/layouts/data/analysis/layout_library.json) from their official
- * files: xkeyboard-config's `symbols/de` (and the `latin`, `level3`,
+ * files: xkeyboard-config's `symbols/de` and `symbols/it` (and the `latin`, `level3`,
  * `level5` and `shift` files the variants include), dl.neo-layout.org's
  * `mine_2.39` and XCompose, optimot.fr's Linux XKB and XCompose (in
  * Optimot_Linux_ISO_18.zip), the libX11 en_US.UTF-8 Compose table and
@@ -59,6 +59,7 @@ const MODEL_PATH = shared('layouts', 'data', 'analysis', 'analysis_model.json');
 const SOURCE_FILES = {
 	// xkeyboard-config f4d3ed8bb830e4b695408fe1df5b3cb038b97926, symbols/.
 	'symbols/de': '6a67c83d10e13651d15028d5b64ff55af48d486ff0cca6bc92dccdd70f647d65',
+	'symbols/it': '260bcbb28179f3eff5d37bc8e031700b94bd6dbba217eae225f9e0ef5216444a',
 	'symbols/level3': 'cdeddada22f8593f89cb8693d728dc02a24abef92d62cf0ce61c4f947b6d47d0',
 	'symbols/level5': '8009418071d2bc55d0f5d38522fc9552a910af4e930945b261a7cdfc2ea7e750',
 	'symbols/shift': 'f78597c70f29261bf49c2254e36e9d11718cc0c3665fb47bf0218d9761ed1605',
@@ -81,6 +82,7 @@ const SOURCE_FILES = {
 // The XKB file each include name reads.
 const SYMBOL_FILES = {
 	de: 'symbols/de',
+	it: 'symbols/it',
 	level3: 'symbols/level3',
 	level5: 'symbols/level5',
 	shift: 'symbols/shift',
@@ -111,7 +113,9 @@ const LAYOUTS = [
 		variant: 'optimot_iso_18',
 		shape: 'altgr',
 		compose: 'optimot/Optimot_Linux_ISO_18.XCompose'
-	}
+	},
+	// x-keyboard's it.json types « û » where this file types « ù ».
+	{ id: 'qwerty_it', file: 'it', variant: 'basic', shape: 'national', compose: null }
 ];
 // The Neo levels kept, XKB levels 1 to 7 (the eighth holds no character).
 const NEO_LEVELS = [
@@ -129,9 +133,14 @@ const DEFAULT_LEVELS = 4;
 // AltRight) and what the XKB levels after them hold.
 const SHAPES = {
 	// A character there is a level the import does not know: it fails.
-	neo: { levels: NEO_LEVELS, beyond: null },
+	neo: { levels: NEO_LEVELS, beyond: null, pc_space: false },
 	// Optimot's « FOUR_LEVEL_CONTROL » types: its Ctrl shortcut letters.
-	altgr: { levels: null, beyond: 'ctrl' }
+	altgr: { levels: null, beyond: 'ctrl', pc_space: false },
+	// A national layout's four levels: a character beyond them fails. Its
+	// space bar is xkeyboard-config's symbols/pc « key <SPCE> { [ space ] } »,
+	// which the full keymap (pc+it) puts under it: one level, so Shift types a
+	// space too, as the library's other xkeyboard-config layouts hold it.
+	national: { levels: null, beyond: null, pc_space: true }
 };
 // The keysym on a key that holds each modifier (xkeyboard-config's level3 and level5).
 const MODIFIER_KEYSYMS = { ISO_Level3_Shift: 'mod3', ISO_Level5_Shift: 'mod4' };
@@ -401,6 +410,10 @@ function encode(layout, ctx) {
 		}
 		if (cells.some((cell) => cell !== null)) rows[ctx.codes[xkb]] = cells;
 	}
+	if (shape.pc_space) {
+		if (rows.Space) throw new Error(`import-xkb-layouts: ${layout.id} states its own space bar`);
+		rows.Space = [' ', ' '].concat(Array(width - 2).fill(null));
+	}
 	const tree = ctx.tree(layout.compose);
 	if (!shape.levels) {
 		// The default levels: AltGr on the model's key, nothing on a Mod4 key.
@@ -524,10 +537,13 @@ function importContext(dir) {
 		codes: formats.XKB_KEYS,
 		typing: new Set(Object.keys(model.fingerings.standard)),
 		keysyms: keysymTable(texts.get('keysymdef.h')),
-		// libX11's table, then the layout's file over it.
+		// libX11's table, then the layout's file over it, when it has one.
 		tree: (file) => {
 			if (!trees.has(file))
-				trees.set(file, composeTree([texts.get('Compose.pre'), texts.get(file)]));
+				trees.set(
+					file,
+					composeTree([texts.get('Compose.pre')].concat(file === null ? [] : [texts.get(file)]))
+				);
 			return trees.get(file);
 		},
 		accents: formats.ACCENTS,

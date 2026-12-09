@@ -155,6 +155,7 @@ const CREDITED_SOURCES = [
 	'ergol_repo',
 	'erglace_cmoinard',
 	'erglace_lysquid',
+	'erglace_ng_cyxae',
 	'ergaie_macdamien',
 	'colemak_french_touch',
 	'ergopti_kalamine'
@@ -174,6 +175,8 @@ const KALAMINE_FRENCH = [
 	'erglace_jf_0_6_14',
 	'erglace_jf_0_6_13',
 	'erglace_0_1',
+	'erglace_ng',
+	'erglace_ng_hummingbird',
 	'ergaie_miroir',
 	'ergol_0_7',
 	'ergol_0_5',
@@ -3257,6 +3260,12 @@ if (typeof E.layoutSimilarity === 'function' && typeof E.similarMarkGap === 'fun
 		['erglace_jf_0_6_14', 'KeyT', 0, 'z'],
 		['erglace_jf_0_6_13', 'KeyQ', 0, 'x'],
 		['erglace_0_1', 'KeyY', 0, 'b'],
+		// cyxae's Erglace-ng 0.9.0 « q c l d w » and its Hummingbird 0.10.0
+		// « w c l d b » on the top row (2026-12-09).
+		['erglace_ng', 'KeyQ', 0, 'q'],
+		['erglace_ng', 'KeyT', 0, 'w'],
+		['erglace_ng_hummingbird', 'KeyQ', 0, 'w'],
+		['erglace_ng_hummingbird', 'KeyT', 0, 'b'],
 		['ergaie_miroir', 'KeyW', 0, 'dead:odk'],
 		['ergaie_miroir', 'KeyR', 0, 'f'],
 		['ergol_0_7', 'KeyW', 0, 'c'],
@@ -3280,6 +3289,19 @@ if (typeof E.layoutSimilarity === 'function' && typeof E.similarMarkGap === 'fun
 		['azerty_be', 'BracketLeft', 0, 'dead:circumflex'],
 		['qwertz_ch_fr', 'BracketLeft', 0, 'è'],
 		['qwertz_ch_fr', 'KeyY', 0, 'z'],
+		// x-keyboard's other national layouts (2026-12-09): Swiss German « ü è »
+		// right of p, Italian « ò ç @ » right of l and « ù » (xkeyboard-config's:
+		// x-keyboard's file types « û » there), Norwegian « ø » and Swedish
+		// « ö » right of l, Portuguese « ç », and the Brazilian ABNT2's « / » on
+		// Ro, the ABNT board's own key.
+		['qwertz_ch', 'BracketLeft', 0, 'ü'],
+		['qwertz_ch', 'BracketLeft', 1, 'è'],
+		['qwerty_it', 'Semicolon', 2, '@'],
+		['qwerty_it', 'Backslash', 0, 'ù'],
+		['qwerty_no', 'Semicolon', 0, 'ø'],
+		['qwerty_se', 'Semicolon', 0, 'ö'],
+		['qwerty_pt', 'Semicolon', 0, 'ç'],
+		['qwerty_br', 'IntlRo', 0, '/'],
 		// Colemak French Touch 0.4 (its author's): AltGr dead caron on A.
 		['colemak_french_touch', 'KeyA', 3, 'dead:caron'],
 		// cyanophage.github.io (b02780b39d), its 3 × 11 strings: Gallium
@@ -3754,6 +3776,22 @@ if (typeof E.layoutSimilarity === 'function' && typeof E.similarMarkGap === 'fun
 		check(
 			Object.keys(result.coverage.unsupportedChars).join('') === '',
 			`collections: ${id} cannot type ${Object.keys(result.coverage.unsupportedChars).join('')}`
+		);
+	}
+	// x-keyboard's other national layouts type their language, dead keys
+	// included; the Brazilian ABNT2 types « / » on the ABNT board's Ro only.
+	for (const [id, text, keyboard] of [
+		['qwertz_ch', 'Grüezi: Müller, Bär, Öl, Ärger, café.', 'iso'],
+		['qwerty_it', 'Città, perché è così: però più.', 'iso'],
+		['qwerty_no', 'Blåbær, øl og Ærø.', 'iso'],
+		['qwerty_se', 'Smörgåsbord, älg och Öland.', 'iso'],
+		['qwerty_pt', 'Ação, não é? Coração: pão, avó.', 'iso'],
+		['qwerty_br', 'Ação, não é? Coração: pão, avó / sim.', 'abnt']
+	]) {
+		const result = E.analyse(byId.get(id), E.ngramsFromText(text), { keyboard });
+		check(
+			byId.get(id) !== undefined && Object.keys(result.coverage.unsupportedChars).join('') === '',
+			`collections: ${id} cannot type ${Object.keys(result.coverage.unsupportedChars).join('')} on ${keyboard}`
 		);
 	}
 	// cyanophage's Hands Down Vibranium types its R with its left thumb.

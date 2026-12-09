@@ -987,6 +987,24 @@ var LAYOUT_ANALYSIS = (function () {
 	}
 
 	/**
+	 * The keys only some row-staggered boards add to the standard fingering
+	 * (the JIS and ABNT boards' Yen and Ro, their extra_fingers but the thumb
+	 * keys), measured on those boards only: a library layout that types there
+	 * (the Brazilian ABNT2's « / ? » on Ro) keeps its rows on them.
+	 * @param {object} [model] - analysis_model.json; the loaded data's when absent.
+	 * @returns {string[]} KeyboardEvent codes, each once, in the model's order.
+	 */
+	function boardExtraCodes(model) {
+		const m = model || data().model;
+		const thumbs = new Set(m.thumb_keys);
+		const extra = new Set();
+		for (const spec of Object.values(m.keyboards))
+			for (const code of Object.keys(spec.extra_fingers || {}))
+				if (!thumbs.has(code)) extra.add(code);
+		return Array.from(extra);
+	}
+
+	/**
 	 * The thumbs' own keys beside the space bar (the model's thumb_keys), which
 	 * only the boards that have them physically measure.
 	 * @returns {string[]} A copy, in the model's order.
@@ -9630,6 +9648,7 @@ var LAYOUT_ANALYSIS = (function () {
 		levelsOf,
 		layoutFromComposerSource,
 		typingCodes,
+		boardExtraCodes,
 		thumbKeys: thumbKeyCodes,
 		modTapThumbKeys: modTapThumbKeyCodes,
 		spareThumbKeys,

@@ -9,8 +9,10 @@
  * (_shared/layouts/data/analysis/layout_library.json): the keymaps of
  * Nuclear-Squid/ergol (WTFPL) and the earlier Ergo-L versions its history
  * keeps, and the Erglace, Ergaie and Colemak French Touch versions their
- * authors' repositories publish, x-keyboard's Belgian and Swiss French
- * layouts, and this repository's own Kalamine builds of earlier Ergopti
+ * authors' repositories publish (cyxae's Erglace-ng among them), x-keyboard's national layouts (Belgian,
+ * Swiss French and German, Norwegian, Portuguese, Brazilian and Swedish;
+ * its Italian types « û » for « ù », so tools/build/import-xkb-layouts.cjs
+ * reads that one), and this repository's own Kalamine builds of earlier Ergopti
  * versions (read from this checkout). Each file is read at a pinned commit
  * and checked against its SHA-256.
  * USAGE: node tools/build/import-kalamine-layouts.cjs <folder of checkouts>
@@ -57,12 +59,15 @@ const LIBRARY_PATH = shared('layouts', 'data', 'analysis', 'layout_library.json'
 const LEVELS = 4;
 const GITHUB = `https://${identifiers.hosts.github}`;
 const DEAD_TYPED = 'dead:';
+// The Ergo-L family's language, of every layout that names none.
+const FAMILY_LANGUAGE = 'fr';
 
 // Each repository: its clone URL and the library source its layouts belong to.
 const REPOSITORIES = {
 	ergol: { url: `${GITHUB}/Nuclear-Squid/ergol.git`, source: 'ergol_repo' },
 	erglace_cmoinard: { url: `${GITHUB}/cmoinard/Erglace.git`, source: 'erglace_cmoinard' },
 	erglace_lysquid: { url: `${GITHUB}/Lysquid/Erglace.git`, source: 'erglace_lysquid' },
+	erglace_ng: { url: `${GITHUB}/cyxae/erglace-ng.git`, source: 'erglace_ng_cyxae' },
 	ergaie: { url: `${GITHUB}/MacDamien/Ergaie.git`, source: 'ergaie_macdamien' },
 	colemak_french_touch: {
 		url: 'https://codeberg.org/cedricr/colemak-french-touch.git',
@@ -98,6 +103,14 @@ const SOURCES = {
 		date: '2024-02-17',
 		licence:
 			'no licence published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
+	},
+	erglace_ng_cyxae: {
+		name: 'Erglace-ng (cyxae)',
+		url: `${GITHUB}/cyxae/erglace-ng/tree/cda815539f8a8872b8a51bbbf437dd2808b52061`,
+		commit: 'cda815539f',
+		date: '2025-11-04',
+		licence:
+			'no licence published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
 	},
 	ergaie_macdamien: {
 		name: 'Ergaie (MacDamien)',
@@ -139,6 +152,8 @@ const ERGOL_2025 = 'e561e4b30545525af1958740a52f159e254c5e3d';
 // Its layouts of 2024-11-11 (#268), before the keymaps/ folder.
 const ERGOL_2024 = 'e078a83b74a9fd9c704185d4608e179d541d53bb';
 const CMOINARD = '5ec95161ace6f3757222050c6ef99ce5a8be3fdd';
+// cyxae/erglace-ng's last commit; the repository is archived.
+const ERGLACE_NG = 'cda815539f8a8872b8a51bbbf437dd2808b52061';
 const LYSQUID_V010 = '285a77409df8b8e10f90979d81c4a2845c014367';
 const ERGAIE = '4bb64d98eb7b9b5f1478810e03934e14908d77bb';
 const CFT = 'e3bfbd43853a1584ec9a24c619e22df8b36a4b33';
@@ -214,6 +229,24 @@ const LAYOUTS = [
 		commit: ERGOL_HEAD,
 		path: 'keymaps/fr.contrib/ergaie.json',
 		sha256: 'eb4026164aab0ff63947bad83390b8ada35b4644b40553b16e4919a54a3d821b'
+	},
+	{
+		id: 'erglace_ng',
+		name: 'Erglace-ng',
+		version: '0.9.0',
+		repository: 'erglace_ng',
+		commit: ERGLACE_NG,
+		path: 'erglace-ng.toml',
+		sha256: 'd27f86dd6b212dcfac0829b6360e02fc5e895206e861d30bc24051e0b8035d43'
+	},
+	{
+		id: 'erglace_ng_hummingbird',
+		name: 'Erglace-ng (Hummingbird)',
+		version: '0.10.0',
+		repository: 'erglace_ng',
+		commit: ERGLACE_NG,
+		path: 'erglace-ng-hum.toml',
+		sha256: '3297c7a8cbc3e4ee97d0c99f932261563b013f3b095be98d75a32dfead96a07a'
 	},
 	{
 		id: 'erglace_jf',
@@ -407,7 +440,53 @@ const LAYOUTS = [
 		commit: X_KEYBOARD,
 		path: 'layouts/ch(fr).json',
 		sha256: 'e6917c3f89e066876e1b5d36479ed17993348437a4b44e65d5ad249b0b7eaee4'
-	}
+	},
+	...[
+		[
+			'qwertz_ch',
+			'QWERTZ (Swiss German)',
+			'de',
+			'ch',
+			'398df019246b453ced444e78bca31766e9117c3716984f515f4ffa0f0115a3da'
+		],
+		[
+			'qwerty_no',
+			'QWERTY (Norwegian)',
+			'no',
+			'no',
+			'42dbc3c2d2d95624e58d5bb4d733417c2918ee32ad271c46e766a9332587a994'
+		],
+		[
+			'qwerty_pt',
+			'QWERTY (Portuguese)',
+			'pt',
+			'pt',
+			'b4d7331e7e1d4ec8a1f0237603b12eb25e581ffbeb73325cd41fb232681a0507'
+		],
+		[
+			'qwerty_br',
+			'QWERTY (Brazilian ABNT2)',
+			'pt',
+			'br',
+			'5dcebedae6c4921baa070772e163a3f06e6c18de6f6d5cf5b692719010e30811'
+		],
+		[
+			'qwerty_se',
+			'QWERTY (Swedish)',
+			'sv',
+			'se',
+			'057439e7b18203d94931453b63ba03ffebb2568f5c5d334b6495dcedf2343b4d'
+		]
+	].map(([id, name, language, file, sha256]) => ({
+		id,
+		name,
+		version: '2019-06-05',
+		language,
+		repository: 'x_keyboard',
+		commit: X_KEYBOARD,
+		path: `layouts/${file}.json`,
+		sha256
+	}))
 ];
 // Versions with the letters and digits of a layout above, which holds them.
 const DUPLICATES = [
@@ -676,14 +755,15 @@ function merge(library, entries, notImported) {
  */
 function importInto(folder) {
 	const { F, E } = loadReaders();
-	const codes = E.typingCodes();
+	// The JIS and ABNT boards' own keys too: the Brazilian ABNT2's « / ? » on Ro.
+	const codes = E.typingCodes().concat(E.boardExtraCodes());
 	if (LAYOUTS.some((spec) => !spec.path.endsWith('.json'))) checkKalamine(folder);
 	const entries = LAYOUTS.map((spec) =>
 		entryFrom(
 			readSource(folder, spec),
 			{
 				...spec,
-				language: 'fr',
+				language: spec.language || FAMILY_LANGUAGE,
 				source: REPOSITORIES[spec.repository].source,
 				source_path: sourcePath(spec)
 			},

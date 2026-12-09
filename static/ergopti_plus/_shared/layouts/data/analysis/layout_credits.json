@@ -2509,6 +2509,20 @@
 			"checked": "2026-11-25",
 			"evidence": "cmoinard/Erglace 5ec95161ac, erglace.toml: « author = Lysquid », « version = 0.6.19 », in cmoinard's repository; Nuclear-Squid/ergol's erglace_jf.toml (0.6.17) names « author = cmoinard », and its www/content/alternatives/erglace/index.md calls it JF's variant."
 		},
+		"erglace_ng": {
+			"authors": ["cyxae"],
+			"url": "https://github.com/cyxae/erglace-ng",
+			"basis": "source",
+			"checked": "2026-12-09",
+			"evidence": "cyxae/erglace-ng cda815539f, erglace-ng.toml: « author = \"cyxae\" », « version = \"0.9.0\" », in cyxae's own repository (« A keyboard layout for French, English and programming »)."
+		},
+		"erglace_ng_hummingbird": {
+			"authors": ["cyxae"],
+			"url": "https://github.com/cyxae/erglace-ng",
+			"basis": "source",
+			"checked": "2026-12-09",
+			"evidence": "cyxae/erglace-ng cda815539f, erglace-ng-hum.toml: « author = \"cyxae\" », « version = \"0.10.0\" »; its commit 6cab35721e is « erglace-ng: add hummingbird variant »."
+		},
 		"erglace_nuke": {
 			"authors": ["Nuclear-Squid"],
 			"url": "https://github.com/Nuclear-Squid",

@@ -590,7 +590,7 @@ function buildLibrary(model) {
 			throw new Error(`${entry.id}: a library entry has either keys or rows`);
 		out.push(
 			entry.rows
-				? fromWholeRows(entry, codes, formats)
+				? fromWholeRows(entry, codes.concat(engine.boardExtraCodes(model)), formats)
 				: fromAlphaBlock(entry, composer.REFERENCE.qwerty.rows)
 		);
 	}
