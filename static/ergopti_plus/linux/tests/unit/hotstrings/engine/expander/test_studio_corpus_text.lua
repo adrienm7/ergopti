@@ -1,4 +1,4 @@
---- tests/unit/modules/keymap/test_studio_corpus_text.lua
+--- tests/unit/hotstrings/engine/expander/test_studio_corpus_text.lua
 
 --- ==============================================================================
 --- MODULE: Studio Corpus Text Tests (Linux)
