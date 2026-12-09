@@ -38,6 +38,15 @@ auto-click app list clicks in every app on the three OS (25f1cb9bb6); field chec
       hs.shutdownCallback asks for the final retirement. Needs the rebuilt native module (next release), then the
       `owned_karabiner_runtime` reload-takeover steps in TODO-tests-macos.md. The 10:53:54 lines (no retry warning,
       outdated hotstring keys) match v1.1.2 code still running then.
+- [x] **[macOS] `hotstrings.typed_languages_apps` reported outdated** (same field log, 10:53:52): the sparse preferences
+      save split app-keyed maps into one row per app and wrote the bundle id bare (`com.apple.Safari = ["en"]`), a
+      dotted key read back as nested tables; removing an app or emptying the map never persisted either (also
+      `layout.game_keys_apps` and `game_chat_*`). Manifest maps are now saved as one value, as on Linux and Windows
+      (Windows quotes its keys). The retired `hotstrings.modules.*` keys of that boot were reported by v1.1.2 (no v27
+      step yet): v27 migrates the macOS header shape, no reload of v1.1.3 reported them.
+- [ ] **Config v27 misses hand-edited shapes**: retired hotstring switches stored as dotted keys under
+      `[hotstrings.modules]` or `[hotstrings]`, inline tables or quoted header segments are stamped 27 without being
+      moved (no driver writes them). Teach the migration ops those spellings, on all three interpreters.
 - [ ] **Site former-address redirect, intermittent on WebKit** (main run 48182074123 and dev run 48154770855, both
       green on rerun): `site-structure` saw `/benchmarks` stay on `/benchmarks/` instead of `/ergopti/benchmarks`,
       and once logged eight « WebKit encountered an internal error » resource loads. Suspect: the redirect page keeps

@@ -687,6 +687,10 @@ layouts' packs are skipped with an ERROR on all three drivers.
 
 A macOS menu save sends the whole preference state as one sparse batch, so a
 key the shared writer cannot address fails every menu action, not one feature.
+A manifest `map` (typed*languages_apps, game_keys_apps, game_chat*\*) is keyed
+by a bundle identifier, so the batch carries it as one whole value: a row per
+member wrote `com.apple.Safari` as a bare dotted key, read back as nested
+tables and reported outdated (macOS 1.1.3), and never removed a member.
 Older macOS builds wrote config.toml whole through `codec.encode`, which gives
 every empty map its own header (`[hotstrings.delays]`,
 `[llm.models.user_models]`), and today's saves still write structured values
