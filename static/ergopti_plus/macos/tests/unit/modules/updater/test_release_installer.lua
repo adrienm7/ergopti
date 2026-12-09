@@ -163,6 +163,41 @@ helpers.describe("release_installer: staging and replacement dispatch", function
 		helpers.assert_nil(results[4][1])
 	end)
 
+	-- The Versions window read « Downloading » for the whole transfer: the
+	-- download port had no progress callback.
+	helpers.it("(release-install-progress) the growing archive reaches the progress observer", function()
+		local done_callback, ticks, cancelled = nil, {}, 0
+		Installer._spawn = function(_, _, on_done)
+			done_callback = on_done
+			return { start = function() return true end }
+		end
+		Installer._every = function(_, fn) ticks[#ticks + 1] = fn; return {} end
+		Installer._cancel = function() cancelled = cancelled + 1 end
+		local sizes = { 100, 100, 900 }
+		Installer._file_size = function(path)
+			helpers.assert_true(path:match("/release%.zip$") ~= nil, "the size read is the archive's: " .. path)
+			return table.remove(sizes, 1)
+		end
+		local asset = { tag = TAG, version = "0.0.0-dev.139", url = URL, digest = DIGEST, format = "zip", size = 800 }
+		local told = {}
+		helpers.assert_true(Installer.stage(asset, function() end,
+			function(done, total) told[#told + 1] = done .. "/" .. tostring(total) end))
+		helpers.assert_eq(#ticks, 1, "one size poll per download")
+		ticks[1](); ticks[1](); ticks[1]()
+		helpers.assert_eq(told, { "100/800", "800/800" }, "a new size each frame, capped at the declared one")
+		done_callback(10, "FAILED native:offline\n", "")
+		helpers.assert_eq(cancelled, 1, "the poll stops with the download")
+	end)
+
+	helpers.it("(release-install-progress) the declared asset size travels with the asset", function()
+		local asset = Installer.find_asset({ tag_name = TAG, assets = { { name = IDS.asset, browser_download_url = URL,
+			digest = "sha256:" .. DIGEST, size = 1234 } } }, IDS)
+		helpers.assert_eq(asset.size, 1234)
+		asset = Installer.find_asset({ tag_name = TAG, assets = { { name = IDS.asset, browser_download_url = URL,
+			digest = "sha256:" .. DIGEST, size = -1 } } }, IDS)
+		helpers.assert_nil(asset.size, "an invalid size is dropped, not shown")
+	end)
+
 	helpers.it("refuses a stage receipt naming a different application", function()
 		local callback, result
 		Installer._spawn = function(_, _, on_done)

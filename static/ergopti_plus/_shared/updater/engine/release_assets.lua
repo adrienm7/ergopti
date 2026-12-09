@@ -66,7 +66,7 @@ end
 --- Select the first present archive; corruption never means absence.
 --- @param release table GitHub release object.
 --- @param identity table Result of resolve().
---- @return table|nil asset { tag, version, url, digest, format }
+--- @return table|nil asset { tag, version, url, digest, format, size? }
 --- @return string|nil reason Closed selection refusal.
 function M.select(release, identity)
 	if type(release) ~= "table" or type(identity) ~= "table" then return nil, "invalid-release" end
@@ -100,8 +100,12 @@ function M.select(release, identity)
 			if found.browser_download_url ~= expected or not digest or #digest ~= 64 then
 				return nil, "invalid-archive-integrity"
 			end
+			-- The size GitHub declares lets the Versions window show the
+			-- download's progress; an absent or invalid one shows bytes only.
+			local size = found.size
+			if type(size) ~= "number" or size <= 0 or size % 1 ~= 0 or size >= 2 ^ 53 then size = nil end
 			return { tag = tag, version = tag:gsub("^v", ""), url = expected,
-				digest = digest:lower(), format = candidate.format }
+				digest = digest:lower(), format = candidate.format, size = size }
 		end
 	end
 	return nil, "absent-archive"

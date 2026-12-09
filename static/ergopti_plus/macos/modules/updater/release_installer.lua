@@ -59,6 +59,14 @@ local APP_NAME = Identifiers.app.bundle
 M._run = function(...) return ShellRunner.run(...) end
 M._spawn = function(...) return ShellRunner.spawn(...) end
 M._getenv = os.getenv
+-- The archive's size, read while the staging script's curl writes it, is the
+-- download's progress (curl reports no count to this process).
+M._every = function(...) return require("core.events.timer_scheduler").every(...) end
+M._cancel = function(...) return require("core.events.timer_scheduler").cancel(...) end
+M._file_size = function(path)
+	local ok, size = pcall(hs.fs.attributes, path, "size")
+	return ok and type(size) == "number" and size or nil
+end
 
 
 
@@ -352,8 +360,9 @@ end
 --- staging script removes that folder on any failure.
 --- @param asset table M.find_asset() result.
 --- @param done function fn(staged_app|nil, stage "download"|"verify"|"signature", detail, failure_receipt|nil).
+--- @param on_progress function|nil fn(bytes_done, bytes_total|nil) while the archive downloads.
 --- @return boolean dispatched
-function M.stage(asset, done)
+function M.stage(asset, done, on_progress)
 	local app = M.app_bundle()
 	local parent = app and NativePath.dirname(app)
 	if not app or type(parent) ~= "string" then
@@ -404,8 +413,14 @@ function M.stage(asset, done)
 	environment.ERGOPTI_RELEASE_STAGE_TIMEOUT_MS = string.format("%d", limits.absolute_ms)
 	environment.ERGOPTI_RELEASE_STAGE_IDLE_MS = string.format("%d", limits.idle_ms)
 	Logger.start(LOG, "Downloading and verifying %s into %s…", asset.tag, stage_dir)
+	local poll, finished = nil, false
+	local function stop_poll()
+		finished = true
+		if poll then M._cancel(poll); poll = nil end
+	end
 	local handle = M._spawn("/bin/sh", { "-c", M.STAGE_SCRIPT, "stage", asset.url, asset.digest,
 		stage_dir, asset.version, app, asset.format, APP_NAME }, function(exit_code, stdout, stderr)
+		stop_poll()
 		local expected = stage_dir .. "/app/" .. APP_NAME
 		local staged = exit_code == 0 and type(stdout) == "string"
 			and stdout == "READY " .. expected .. "\n" and expected or nil
@@ -423,7 +438,19 @@ function M.stage(asset, done)
 		-- in the Versions window, never an empty one (UPD-11)
 		done(nil, stage, detail, stage == "download" and M.failure_receipt(stdout) or nil)
 	end, nil, environment)
-	return type(handle) == "table" and handle.start() == true
+	local started = type(handle) == "table" and handle.start() == true
+	if started and not finished and type(on_progress) == "function" then
+		local archive = stage_dir .. "/release." .. asset.format
+		local last = nil
+		poll = M._every(require("core.timing.engine.timings").sec("ui", "download_progress_frame_ms"), function()
+			local size = M._file_size(archive)
+			if not size or size == last then return end
+			last = size
+			local told, err = pcall(on_progress, asset.size and math.min(size, asset.size) or size, asset.size)
+			if not told then Logger.error(LOG, "The release download progress observer raised: %s.", tostring(err)) end
+		end)
+	end
+	return started
 end
 
 --- Asynchronously arms replacement after the launcher quits. Dispatch alone is

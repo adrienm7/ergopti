@@ -87,7 +87,9 @@ for _, key in pairs(M.REASON) do KNOWN_REASON[key] = true end
 ---   find_release(tag, channel) -> release|nil, reason_key,
 ---   backup(release) -> record|nil, error (record.path is shown to the user),
 ---   resolve_asset(release, native_owner?) -> asset|nil,
----   download(asset, release, done(path|nil, reason_key, detail, failure_receipt?), native_owner?) -> dispatched,
+---   download(asset, release, done(path|nil, reason_key, detail, failure_receipt?), native_owner?,
+---     progress(bytes_done, bytes_total|nil)) -> dispatched; progress is told the bytes
+---     received so far and reaches the page with the downloading phase,
 ---   install?(path, release, asset) -> true | false, reason_key, detail,
 ---   install_async?(path, release, asset, done(completed, reason, detail, receipt?), native_owner?) -> admitted,
 ---   restart(release) -> true | false,
@@ -499,7 +501,18 @@ function M.new(ports)
 			if constructing then early = { path = path, reason = reason, detail = detail, receipt = failure_receipt }
 			elseif admitted then finish_download(path, reason, detail, failure_receipt) end
 		end
-		local ok_dispatch, dispatched = pcall(ports.download, asset, release, done, current.native_owner)
+		-- The bytes received go to the page with the downloading phase, so the
+		-- Versions window counts the transfer instead of one fixed line.
+		local function progress(bytes_done, bytes_total)
+			if settled or not execution_current() then return end
+			if type(bytes_done) ~= "number" or bytes_done < 0 or bytes_done % 1 ~= 0 then return end
+			if bytes_total ~= nil and (type(bytes_total) ~= "number" or bytes_total <= 0 or bytes_total % 1 ~= 0) then
+				bytes_total = nil
+			end
+			report({ tag = tag, phase = "downloading", backup_path = backup.path,
+				bytes_done = bytes_done, bytes_total = bytes_total }, current)
+		end
+		local ok_dispatch, dispatched = pcall(ports.download, asset, release, done, current.native_owner, progress)
 		admitted = ok_dispatch and dispatched == true
 		constructing = false
 		if not admitted then
