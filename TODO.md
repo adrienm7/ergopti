@@ -312,33 +312,6 @@ Design: [layout-editor.md](docs/design/layout-editor.md), [layout-analysis.md](d
 analyser study is [docs/audits/layout-analysers/report.md](docs/audits/layout-analysers/report.md) (its section 15
 waits for the maintainer's review).
 
-- [ ] **Layout formats, what is left (2026-11-19).** The ErgoDox model is complete (maintainer, « Complete the
-      model »): 75 of the 91 files left out for its keys came in, the library holds 811 layouts
-      (`docs/audits/layout-analysers/report.md` section 13, « Every ErgoDox key »). To review by the maintainer: the
-      board-only codes, the Shift keys and AltGr's key read as QMK's mod-tap (`docs/design/layout-analysis.md`,
-      « ErgoDox keys »; the thumb rule was settled on 2026-11-21, « The left thumb types on one key »). Since
-      2026-11-25 KLAnext's VCKB and VCKB2 are in, complete on the ErgoDox: their d and l on AltGr's key read as
-      its tapped character (`RightThumbOuter`, see « Maintainer decisions pending »).
-- [ ] **[LATER] Layout library credits, what is left.** The credits were read on their authors' pages on 2026-11-17
-      (`checked` and `evidence` in `layout_credits.json`). Still « knowledge »: QWERTY (US patent 207,559 is Sholes's,
-      but its text names no letter order: read its drawings or another primary source) and KOY (neo-layout.org names
-      no author, adnw.de has no page for it). The 53 « collection » credits come from KLA's « author » field, which
-      can name the person who submitted the layout: check each against its author's page, first the doubtful ones
-      (Klausler « Kaimakides »: deskthority's « Keyboard layouts » page names neither; CarpalxQ and QWERTY Wide Mod
-      « Dave Ferree »: the CarpalxQ post, « jumpedthesynapse » 2007-07, names no author and credits Martin Krzywinski
-      for « 75-85% of this layout »; Arensito, KLA's « Dave Ferree », at Håkon Hallingstad's pvv.ntnu.no page,
-      which answered 502 on 2026-11-24). Neo 2 is credited from neo-layout.org's history since 2026-11-24. The
-      Ergo-L family's credits were read again on 2026-11-25 (Erglace (Nuke) is Nuclear-Squid's, from ergol.org's
-      Erglace page); Kazerty stays « knowledge » (Fabien Cazenave): its file names no author, and only the commit
-      that added it (Nuclear-Squid/ergol #379) is his.
-- [ ] **[LATER] Ergo-L family, what is left (2026-11-25).** The family is re-encoded from its upstreams by
-      `tools/build/import-kalamine-layouts.cjs` (report section 13, inventory table). Left, each needing a source:
-      Wismill's Erglace with the 1DK under a thumb (ergol.org names it, no file found), Hypergol (a Kanata and QMK
-      configuration with combos and a magic key, no letter layout file), Adextre from its author (adextre.fr answered
-      403; the library holds KLAnext's ErgoDox copy), a French Engram (none found), and x-keyboard's Brazilian,
-      Swiss German, Italian, Norwegian, Portuguese and Swedish layouts (best read from xkeyboard-config once the
-      Comparer lists their languages). Rerun the import when
-      cmoinard/Erglace or the Ergo-L repository publishes a new version: bump the commit and SHA-256 in `LAYOUTS`.
 - [ ] **[LATER] More Leipzig languages.** Google Books' French, English, German, Spanish and Italian 1-grams ship
       (`static/corpus/frequency/google_books`, pinned in `static/corpus/count_table_sources.json`). Left: Portuguese
       and Dutch (Leipzig `por_wikipedia_2021_1M` and `nld_wikipedia_2021_1M`, Google Books has no Dutch export) need
@@ -366,13 +339,6 @@ waits for the maintainer's review).
       34 to 40 s. Left: the replay of each touched app-day, still whole (`docs/memory/windows-ahk.md`, « A refresh
       clears and replays whole affected app-days », says why less is not exact). Read the next Studio reads in the
       store's `prefetch.log` to confirm the gain on the real store.
-- [ ] **Library layouts that lose their own characters, what is left (2026-11-22).** BEO is still Oxeylyzer's
-      letter block, without è ê ç ù (0.99 % of Swann unsupported, with ; and ?): its `beo.dof` is the only file
-      found (Oxeylyzer's forks copy it; no author page, no cmini or oxeylyzer-2 entry). Re-encode it once a fuller
-      source appears, then empty `KNOWN_GAPS` of `test-layout-analysis-engine.cjs` (« library-block-own-letters »),
-      which checks that every letter block types its language's letters (`docs/audits/layout-analysers/report.md`,
-      « Layout library »). Not a loss: Russian JCUKEN's 80 % unsupported on a French text. Searched again on
-      2026-11-25 (GitHub code search for `beo.dof`, its repositories, the web): no other source.
 - [ ] **Neo-family levels on the installed and emulated layouts, what is left (2026-11-25), needs a Mac.** Built:
       every level on the Comparer's boards, the exports naming what they leave out, the editor's seven levels, and
       the drivers' emulation holding Mod3 and Mod4 on Caps Lock and AltGr on Windows and Linux, on AltGr on macOS
@@ -391,10 +357,6 @@ waits for the maintainer's review).
       its `.json`) into `windows/vendor` with their `required` entries in `tools/build/windows_bundle_manifest.json`;
       then `test-windows-lua-export-identity.cjs` checks them and the Windows lane runs the byte-equality proof.
 
-- [ ] **Layouts Wiki playground ideas, what is left (2026-11-25).** Every idea of
-      `docs/audits/layout-analysers/layouts-wiki-playground.md` is built (its feature table says where), magic and
-      repeat keys included since 2026-11-25 (`docs/design/magic-and-repeat-keys.md`; their field checks are under
-      « Layout repeat and magic keys »), but dockable panes (not built, see the decision of 2026-11-25 there).
 - [ ] **« Frappe avec les raccourcis Ergopti+ », what is left (maintainer request, 2026-11-26).** Built: the pure
       transform `_shared/ui/layout_analysis/shortcut_typing.js` (clean text to the keys typed, fewest keystrokes,
       undone misfires, `expand` giving the text back), the generated `_generated/hotstring_catalogue.js`, the
@@ -413,24 +375,6 @@ waits for the maintainer's review).
     characters and `terminator_consume`, the dynamic hotstrings; a keystroke counted as one character, not as the
     presses of the analysed layout.
   - Run the transform off the main thread: about 1 s per 300,000 characters (Swann, every section).
-
-## Layout analysis: best way of typing and bonuses (maintainer request, 2026-11-16)
-
-Design: [docs/design/layout-analysis.md](docs/design/layout-analysis.md), « Ways of typing » and « Coverage and
-simplicity bonuses ».
-
-- [ ] **To review by the maintainer** (decided by the agent on 2026-11-16):
-  - the choice of ways uses the default weights, not the user's, so live weight editing (`rescore`) stays exact;
-  - a dead key closed by the space bar (any level) is never a context alternative: the pair metrics leave thumb keys
-    out, so it hid SFBs behind an extra press (bépo typed « . » that way 6,936 times on Nemolivier);
-  - `coverage_cap` 1,000 and the weights `coverage_bonus` 0.05, `simplicity` 0.03 (each bonus worth less than one
-    point of SFB);
-  - `char_coverage` (share of `reference_characters`, weight 0.1) is kept beside the new coverage bonus: retire it,
-    or keep both;
-  - simplicity rules left out as not objective: shifted sign related to its base sign, consistent layer logic, few
-    mechanisms;
-  - the trigram metrics of a layout with choices complete a fourth character as a Markov chain (SFS within 0.04
-    points of the text’s own stream on Swann and Nemolivier).
 
 ## Touches de jeu (maintainer decision, 2026-11-26, for v1.0.10)
 
@@ -473,11 +417,6 @@ typing paths, the trace and the boards' labels; `tools/test/test-layout-context-
       look on each OS at a real layout with a repeat and a magic key (the AutoHotkey cases are written from source,
       never run here; the buffer is what each driver last saw typed, so a click or a navigation key that resets it
       makes the key type nothing until a character is typed).
-- [ ] **chogalyzer's and the Layouts Wiki playground's formats, once licensed.** Built on 2026-11-25: Kawalyzer's
-      « Clever Keys » file read into a magic table (GPL-3.0 `nbodinripert/kawalyzer`; `fromKawalyzerRules`) and the
-      key panel's repeat and magic keys with their table of rules (`docs/design/magic-and-repeat-keys.md`,
-      « Importers », « Key panel »). Left: chogalyzer (`Lenchog/chogalyzer`) and the playground publish no licence
-      (checked on 2026-11-25), so their formats are not read; ask their authors, or wait for a licence.
 
 ## Layout generator from an Ergopti TOML source
 

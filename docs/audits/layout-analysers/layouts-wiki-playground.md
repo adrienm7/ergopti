@@ -93,7 +93,7 @@ Legend: ● full, ◐ partial, ○ absent.
 | User metrics as queries, editable metric views           | ● since 2026-11-25: « Your metrics » (`windowMetrics()`), queries over pairs, skipgrams, trigrams  | No editable metric views as files (a list kept in the browser)                                    | Low for most users, high for designers                                                          | High         |
 | Saved versions of a layout with a branch graph           | ● since 2026-11-25: editor « Versions » (named snapshots beside undo, diff, restore)               | Closed (each version under the one it came from, its origin said)                                 | Medium                                                                                          | Medium       |
 | Corpus blends with weights                               | ● since 2026-11-25: « Blend corpora » (built-in and own texts, kept, linked when built-in)         | Closed                                                                                            | Medium: French and English or prose and code in one score                                       | Medium       |
-| Dockable panes, several views side by side               | ○ (tabs)                                                                                           | Not built: tabs kept (TODO.md, maintainer decision pending)                                       | Low: our tabs are keyboard-simple; panes are hard to make accessible                            | High         |
+| Dockable panes, several views side by side               | ○ (tabs)                                                                                           | Not built: tabs kept (maintainer-decisions.md, « Dockable panes are not built »)                  | Low: our tabs are keyboard-simple; panes are hard to make accessible                            | High         |
 | Share link with the state                                | ● since 2026-11-25: the tab, Pareto values and trace text too                                      | Closed                                                                                            | Medium: a link to a Pareto or a trace opens on it                                               | Low          |
 | In-app documentation                                     | ● since 2026-11-25: « Help » in the Comparer, the editor and the Optimiser, an « i » per metric    | Closed (the query language in Help, its names under the metrics)                                  | Medium                                                                                          | Medium       |
 | Typing test                                              | ● « Essayer »                                                                                      | —                                                                                                 | —                                                                                               | —            |
@@ -125,11 +125,13 @@ Legend: ● full, ◐ partial, ○ absent.
 6. **Movement table** (done, 2026-11-25): each pair class over adjacent pairs
    and over skipgrams, with the compared layout and the difference
    (`movementTable()`, « One layout »), shown and never scored.
-7. **Corpus blends**: a weighted mix of built-in corpora. Left in TODO.md.
-8. **Magic and repeat keys**: an engine model, a source format and the drivers'
-   emulation. Left in TODO.md (a design first: Ergopti's own drivers would
-   need to emulate them, `cross-driver-parity`).
-9. **Saved layout versions** and **in-app task help**: left in TODO.md.
+7. **Corpus blends** (done, 2026-11-25): a weighted mix of built-in corpora
+   and own texts, « Blend corpora ».
+8. **Magic and repeat keys** (done, 2026-11-25): an engine model, a source
+   format and the drivers' emulation
+   ([magic-and-repeat-keys.md](../../design/magic-and-repeat-keys.md)).
+9. **Saved layout versions** and **in-app task help** (done, 2026-11-25): the
+   editor's « Versions » and « Help » with an « i » per metric.
 
 ## Kawalyzer, from its description
 
@@ -137,8 +139,8 @@ Kawalyzer (named in the maintainer's Discord excerpt, not opened in this
 session) advertises full support of one dead key (1DK), magic and repeat
 keys, « Clever Keys » and drag and drop. Ergopti already models 1DK (Ergo-L's
 dead key twice, `dead:<state>`) and drag-and-drop swaps; magic, repeat and
-Clever Keys (context-dependent outputs) are the same gap as item 8, left in
-TODO.md with a design first.
+Clever Keys (context-dependent outputs) are item 8, built since 2026-11-25
+(Kawalyzer's « Clever Keys » file is read into a magic table).
 
 The scoring is untouched: the views read the engine's metrics and the score
 settings as they are (QWERTY index 100, the decided weights and thresholds).

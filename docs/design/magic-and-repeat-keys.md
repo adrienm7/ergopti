@@ -167,8 +167,9 @@ copied, the reader written from the format's description and its examples:
 - **chogalyzer** (`Lenchog/chogalyzer`, commit 874b8ba, 2026-06-06) and the
   **Layouts Wiki playground** (layouts.wiki, its site and its author's
   repositories): no licence is published, so neither format is read. An
-  importer waits for a licence that allows it (TODO.md, « Layout repeat and
-  magic keys »).
+  importer waits for a licence that allows it (checked again on 2026-12-09;
+  [maintainer decisions](../memory/maintainer-decisions.md), « Formats
+  without a licence are not read »).
 
 ## Key panel
 

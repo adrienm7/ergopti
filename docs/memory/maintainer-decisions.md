@@ -502,6 +502,78 @@ open until the maintainer confirms or changes it.
   carries one (its cache refuses the row); an action entry of a personal or
   extension file may leave out its output and flags, read as "" and false.
 
+### Ergopti Studio (moved from TODO.md on 2026-12-09)
+
+The first three were decided by the agent to proceed and stay as built
+until the maintainer confirms or changes them; the last two wait on third
+parties (a licence, a source) and need no work until one appears.
+
+- **ErgoDox keys** (2026-11-19 to 2026-11-25; `docs/design/layout-analysis.md`,
+  « ErgoDox keys »). The keys with no KeyboardEvent code take analysis-only
+  board codes (`board_only_keys`), never F13–F24, Tab or CapsLock. A letter on
+  an ErgoDox Shift key reads as QMK's mod-tap (`LSFT_T`): tapped it types on
+  `LeftOuterBottom` or `RightOuterBottom`, held it is Shift. A letter on
+  AltGr's 2-unit key (75), when the right thumb has no free code left, reads
+  as `RALT_T` on `RightThumbOuter` (KLAnext's VCKB and VCKB2, whose d or l sit
+  there). Changing any of these moves the ErgoDox values of the layouts that
+  use them, and the KLA reader and writer (`LAYOUT_FORMATS.KLA_KEYS.ergodox`,
+  `KLA_THUMB_BOARDS.ergodox.modTap`).
+- **Best way of typing and the bonuses** (2026-11-16; `docs/design/
+layout-analysis.md`, « Ways of typing » and « Coverage and simplicity
+  bonuses »):
+  - the choice of ways uses the default weights, not the user's, so live
+    weight editing (`rescore`) stays exact;
+  - a dead key closed by the space bar is never a context alternative (the
+    pair metrics leave thumb keys out, so it hid SFBs behind an extra press:
+    bépo typed « . » that way 6,936 times on Nemolivier);
+  - `coverage_cap` 1,000, `coverage_bonus` 0.05 and `simplicity` 0.03, each
+    bonus worth less than one point of SFB;
+  - `char_coverage` (weight 0.1) is kept beside the coverage bonus; the
+    choice left open is to retire it or keep both;
+  - three simplicity rules are left out as not objective: a shifted sign
+    related to its base sign, a consistent layer logic, few mechanisms;
+  - the trigram metrics of a layout with choices complete a fourth character
+    as a Markov chain (SFS within 0.04 points of the text's own stream on
+    Swann and Nemolivier).
+- **Dockable panes are not built; the Studio keeps its tabs** (2026-12-09).
+  The Layouts Wiki playground's docked, draggable panes were the one idea of
+  `docs/audits/layout-analysers/layouts-wiki-playground.md` left: rated low
+  value and high cost there, and a drag-docked workspace is hard to make
+  keyboard-operable and AAA (« AAA everywhere »), where the tabs already are.
+  Building them is a maintainer call, not an open task.
+- **Formats without a licence are not read** (checked again on 2026-12-09).
+  chogalyzer (`Lenchog/chogalyzer`: no licence file, no `license` in its
+  `Cargo.toml`) and the Layouts Wiki playground (no licence, copyright or
+  source link on its page, no public repository found) publish none, so their
+  layout and magic-key formats stay unread; the Studio reads Kawalyzer's
+  (GPL-3.0). Reading either waits for a licence or its author's permission.
+- **Layout sources that do not exist yet** (searched again on 2026-12-09). Each
+  is re-encoded the day a source appears; nothing else is left of it:
+  - BEO is Oxeylyzer's letter block without è ê ç ù (`beo.dof`, the only file
+    found; no author page, cmini or oxeylyzer-2 entry). With a fuller source,
+    re-encode it and empty `KNOWN_GAPS` of `test-layout-analysis-engine.cjs`
+    (« library-block-own-letters »).
+  - In the Ergo-L family: Wismill's Erglace with the 1DK under a thumb
+    (ergol.org names it, no file), Hypergol (a Kanata and QMK configuration
+    with combos and a magic key, no letter layout file), Adextre from its
+    author (adextre.fr is now a personal blog that publishes no layout; the
+    library holds KLAnext's ErgoDox copy) and a French Engram (none
+    published). cyxae's Erglace-ng and x-keyboard's national layouts came in
+    on 2026-12-09. When cmoinard/Erglace or the Ergo-L repository publishes
+    a new version (both were at their pinned commits on 2026-12-09), bump its commit and SHA-256 in `LAYOUTS` of
+    `tools/build/import-kalamine-layouts.cjs` and run it again.
+  - Credits: KOY stays « knowledge » (« Neo community »: neo-layout.org and
+    adnw.de name no author), Kazerty stays « knowledge » (Fabien Cazenave:
+    only the commit that added it, Nuclear-Squid/ergol #379, is his). The
+    « collection » credits are KLA's « author » field, shown as such; each is
+    checked against its author's page when one is found. On 2026-12-09
+    QWERTY (Sholes, patent 207,559's Fig. 3), Klausler (Peter Klausler's
+    « Evolved » page, not KLA's « Kaimakides ») and KLA's Arensito (Håkon
+    Hallingstad's page) became « source ». CarpalxQ and QWERTY Wide Mod keep
+    KLA's « Dave Ferree »: the CarpalxQ post (« jumpedthesynapse »,
+    2007-07-20) is unsigned and names Martin Krzywinski's Carpalx as its
+    base, and no page of either names another author.
+
 ## The reading font draws the tray menus too (2026-11-24)
 
 The reading font chosen in Configuration › Accessibilité
