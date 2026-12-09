@@ -278,7 +278,9 @@ Test("runtime: a lifecycle request can name its requester from the call stack", 
 _TDL_RuntimeSitesLog() {
 	Toggle := _DriverFuncBody("ToggleFeatureV2")
 	Assert(Toggle != "", "ToggleFeatureV2 must exist")
-	Assert(InStr(Toggle, "toggled to {2}; reloading to apply"), "a menu toggle logs its id and new state")
+	; A toggle applied live and one that reloads each log their id and new state.
+	Assert(InStr(Toggle, "toggled live to {2}."), "a live menu toggle logs its id and new state")
+	Assert(InStr(Toggle, "toggled to {2}; {3}."), "a menu toggle that reloads logs its id, new state and outcome")
 	Reload := _DriverFuncBody("ReloadPreservingSuspend")
 	Assert(Reload != "", "ReloadPreservingSuspend must exist")
 	Assert(InStr(Reload, "Reload requested by {1}"), "a reload names its requester")

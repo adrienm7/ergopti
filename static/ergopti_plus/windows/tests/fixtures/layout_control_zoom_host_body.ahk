@@ -75,8 +75,9 @@ _LRCZ_Emit(Name, Kind, Text, NativeScan := "") {
 _LRCZ_Check() {
 	global _LRCZ_Mode, _LRCZ_Sc, Features
 	Plan := _LRCC_Plan()
-	_LRCZ_Require(Plan[2]["name"] == "*^SC00C" && Plan[3]["name"] == "*^SC00D"
-		&& Plan[4]["name"] == "*^SC00C" && Plan[5]["name"] == "*^SC00D",
+	; Ctrl+V and Ctrl+Shift+V come first (layout_row_control_body.ahk), then the zoom keys.
+	_LRCZ_Require(Plan[3]["name"] == "*^SC00C" && Plan[4]["name"] == "*^SC00D"
+		&& Plan[5]["name"] == "*^SC00C" && Plan[6]["name"] == "*^SC00D",
 		"the genuine ordinary and Microsoft callbacks must keep their same-name source order")
 	Office := _LRCZ_Mode == "word" || _LRCZ_Mode == "excel"
 	_LRCZ_Require(MicrosoftApps() == Office, "the genuine host classifier must match the independent executable vector")
