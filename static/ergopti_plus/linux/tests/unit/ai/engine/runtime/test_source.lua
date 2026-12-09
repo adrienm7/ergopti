@@ -384,26 +384,35 @@ diagnostic_test('runtime diagnostic cannot revive a retired notice source from n
 end)
 
 for _, stale in ipairs({ false, true }) do
-	diagnostic_test('runtime diagnostic exact failure caller '..(stale and 'withholds stale notice' or 'delivers current notice'),function(v)
+	diagnostic_test('runtime diagnostic exact failure caller '..(stale and 'still notifies after a source change' or 'delivers current notice'),function(v)
 		diagnostic_origin(v,'original');v.reads=0
 		if stale then v.on_read=function(count)if count==2 then v.bytes=v.bytes..'# external source edit\n'end end end
-		local notices, logs=0,0
+		local notices, logs, stale_logs, redraws=0,0,0,0
 		package.loaded['platform.system.notifier']={send=function(_,options)
 			notices=notices+1;eq(options.level,'error');return true
 		end}
 		v.on_log=function(template)
 			if template:find('Local Ollama repair refused',1,true)then logs=logs+1 end
+			if template:find('failed after its source changed',1,true)then stale_logs=stale_logs+1 end
 		end
 		-- modules/llm/prediction_engine, selected by a declaration unique to it.
 		local text=assert(helpers.read_driver_unit('local function SYSTEM_CLOCK('))
 		local callback=assert(text:match('request:on_result%((function%(result%).-\n\t\t\t\tend)%)'), 'actual production runtime failure observer')
+		-- The request the observer belongs to is still the live one, so an open
+		-- model page is redrawn from the repair state.
+		local owner={source=v.source}
+		local frame={cancelled=false,epoch=1}
 		local env={type=type,tostring=tostring,require=require,Logger=logger,LOG='runtime-notice-test',
-			owner={source=v.source},handle=v.handle,I18n=require('core.i18n.engine.i18n')}
+			owner=owner,handle=v.handle,I18n=require('core.i18n.engine.i18n'),frame=frame,
+			_runtime_request=frame,_runtime_owner=owner,_runtime_app_epoch=1,
+			on_changed=function()redraws=redraws+1 end}
 		local chunk
 		if setfenv then chunk=assert(loadstring('return '..callback));setfenv(chunk,env)
 		else chunk=assert(load('return '..callback,'actual-runtime-error-observer','t',env))end
 		chunk()({ok=false,error='fixture_runtime_refusal'})
-		eq(notices,stale and 0 or 1);eq(v.reads,2)
+		-- A failure is always told; a source edited since the repair started
+		-- only adds a warning (download progress audit of 2026-12-07).
+		eq(notices,1);eq(v.reads,2);eq(redraws,1);eq(stale_logs,stale and 1 or 0)
 		-- This change owns the notifier lifetime, not the existing error log.
 		eq(logs,1)
 	end)
