@@ -30,6 +30,11 @@ local MODULE_NAMES = {
 	-- and the scheduler admits delays through these pure owners.
 	"core.i18n.engine.label_value",
 	"core.fs.engine.native_path",
+	-- The DMG cache listing and the partial download's size go through the
+	-- filesystem owners: the listing loads fresh over this fixture's hs, and the
+	-- size reads the hs stub's lstat through a thin path_status.
+	"core.fs.engine.dir",
+	"core.fs.adapters.file_system",
 	"core.text.engine.number_policy",
 	"platform.remap.ke_paths",
 	"platform.remap.network_download",
@@ -325,6 +330,14 @@ local function run_fixture(options, scenario)
 			local args = { "-c", 'exec /usr/bin/curl "$@"', tag }
 			for _, value in ipairs(curl_args) do args[#args + 1] = value end
 			return "/bin/sh", args, function() return nil end
+		end,
+	}
+	package.loaded["core.fs.engine.dir"] = nil
+	package.loaded["core.fs.adapters.file_system"] = {
+		path_status = function(path)
+			local attributes = type(hs.fs.symlinkAttributes) == "function" and hs.fs.symlinkAttributes(path) or nil
+			if type(attributes) == "table" then return "present", attributes end
+			return "absent"
 		end,
 	}
 	package.loaded["core.process.adapters.task_lifecycle"] = nil
