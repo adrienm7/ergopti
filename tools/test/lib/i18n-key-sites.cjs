@@ -26,6 +26,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { escapeRegExp } = require('../../lib/text-escape.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const DRIVERS_DIR = path.join(REPO_ROOT, 'static', 'ergopti_plus');
@@ -402,8 +403,8 @@ function sitesOf(file) {
 		ext === '.js' ? prefixedAccessors(text, constants) : Object.assign(new Map(), { spans: [] });
 	const names = ACCESSORS[ext].filter((name) => name !== '*.t');
 	const member = ACCESSORS[ext].includes('*.t');
-	const escaped = names.map((name) => name.replace(/[.$]/g, '\\$&'));
-	const alternatives = [...escaped, ...[...prefixed.keys()].map((n) => n.replace(/\$/g, '\\$'))];
+	const escaped = names.map(escapeRegExp);
+	const alternatives = [...escaped, ...[...prefixed.keys()].map(escapeRegExp)];
 	const head = member
 		? `(?:${alternatives.join('|')}|[A-Za-z_$][\\w$]*\\.t)`
 		: `(?:${alternatives.join('|')})`;

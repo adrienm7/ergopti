@@ -32,6 +32,7 @@ const assert = require('node:assert/strict');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 const Edits = require('../audit/structure/edits.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -968,7 +969,7 @@ function run() {
 		const line =
 			'P := RegExMatch(E, "im)^#Include\\s+\\.\\./_shared/modules/features/layout_rows_policy\\.ahk\\s*$")\n';
 		const out = Apply.rewriteText(line, Plan.scanFile(ahk, line, fullCtx), moved, ahk);
-		const spelled = `\\.\\./${full.get(policy).replace(/\./g, '\\.')}`;
+		const spelled = `\\.\\./${escapeRegExp(full.get(policy))}`;
 		assert.ok(out.includes(spelled), `an AutoHotkey include regex follows its file: ${out}`);
 	}
 	// [IO.Path]::Combine($SharedRoot, 'data', 'identifiers.json') with

@@ -111,7 +111,7 @@ function capture(text, pattern, where) {
  */
 function functionBody(rel, header) {
 	const text = ctx.read(rel);
-	const start = text.search(new RegExp('^' + header.replace(/[.()$]/g, '\\$&'), 'm'));
+	const start = text.search(new RegExp('^' + ctx.escapeRegExp(header), 'm'));
 	if (start < 0) throw new Error(`${rel} defines no ${header}`);
 	const close = rel.endsWith('.lua') ? /^end\b/m : /^\}/m;
 	const end = text.slice(start).search(close);

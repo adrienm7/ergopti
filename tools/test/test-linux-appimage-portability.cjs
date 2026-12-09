@@ -35,6 +35,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const Ceiling = require('../build/check-elf-glibc-ceiling.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const APPIMAGE_ASSET = 'ErgoptiPlus-x86_64.AppImage';
 let passed = 0;
@@ -404,7 +405,7 @@ assert.match(
 	])
 		assert.match(
 			step,
-			new RegExp(`\\s${pkg.replace(/[.]/g, '\\.')}(\\s|$)`),
+			new RegExp(`\\s${escapeRegExp(pkg)}(\\s|$)`),
 			`the staging runner installs ${pkg}`
 		);
 }

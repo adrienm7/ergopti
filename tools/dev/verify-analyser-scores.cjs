@@ -86,6 +86,7 @@ const vm = require('vm');
 const https = require('https');
 const { spawn, spawnSync } = require('child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const UI = shared('ui', 'layout_analysis');
 const SCRIPTS = ['_generated/analysis_data.js', 'analysis_engine.js', 'analyser_scores.js'];
@@ -421,10 +422,9 @@ ${out.slice(-600)}`
 				gaps.push(ours.value - scores[k]);
 				addGap(metricGaps, 'score', ours.value, scores[k]);
 				for (const [label, part] of Object.entries(OXEYLYZER_PARTS)) {
-					const m = new RegExp(
-						`^${label.replace(/[()]/g, '\\$&')}:\\s+(-?[0-9.]+)%?\\s*$`,
-						'm'
-					).exec(blocks[k]);
+					const m = new RegExp(`^${escapeRegExp(label)}:\\s+(-?[0-9.]+)%?\\s*$`, 'm').exec(
+						blocks[k]
+					);
 					if (!m) throw new Error(`Oxeylyzer on ${id}, ${layout}: no « ${label} » line`);
 					addGap(metricGaps, part, ours.parts[part], Number(m[1]));
 					if (verbose)

@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const RENAMED = 'windows/adapters/network_info.ahk';
@@ -80,7 +81,7 @@ function run() {
 		const regex = '\t\t|| !RegExMatch(Entry, "im)^#Include\\s+infra/bundle\\.ahk\\s*$")\n';
 		const regexRows = Plan.scanFile(source, regex, Plan.referenceContext(bundleMap));
 		const regexOut = Apply.rewriteText(regex, regexRows, new Map(), source);
-		const moved = map.get(BUNDLE).slice('windows/'.length).replace(/\./g, '\\.');
+		const moved = escapeRegExp(map.get(BUNDLE).slice('windows/'.length));
 		assert.ok(regexOut.includes(`#Include\\s+${moved}\\s*$`), regexOut);
 	}
 	// A regular expression over a suite entry's #Include climbs out of
@@ -96,7 +97,7 @@ function run() {
 			'"shared", "(?im)^#Include[ \\t]+\\.\\./infra/app_state\\.ahk(?=[ \\t]*\\r?$)",\n';
 		const patternRows = Plan.scanFile(meta, pattern, Plan.referenceContext(stateMap));
 		const patternOut = Apply.rewriteText(pattern, patternRows, new Map(), meta);
-		const fresh = map.get(APP_STATE).slice('windows/'.length).replace(/\./g, '\\.');
+		const fresh = escapeRegExp(map.get(APP_STATE).slice('windows/'.length));
 		assert.ok(patternOut.includes(`\\.\\./${fresh}(?=`), patternOut);
 	}
 	console.log(`[OK] a Windows base-name lookup follows the file ${step.id} renames.`);

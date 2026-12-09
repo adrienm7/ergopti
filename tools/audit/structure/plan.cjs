@@ -30,6 +30,7 @@ const Census = require('./census.cjs');
 const Rules = require('./rules.cjs');
 const Edits = require('./edits.cjs');
 const { stripComments } = require('../../lib/script-source.cjs');
+const { escapeRegExp, escapeRegExpLiteral } = require('../../lib/text-escape.cjs');
 
 // A feature's sub-folders: a one-file sub-folder folds into the feature and
 // its file keeps its own name (clipboard/engine/x.lua → clipboard/x.lua).
@@ -1934,7 +1935,7 @@ function scanFile(file, text, ctx) {
 			if (!base || !target || target === PREFIX || target === SPLIT) continue;
 			if (!target.startsWith(`${base}/`) || target === owners[0]) continue;
 			const rel = target.slice(base.length + 1);
-			add('path-regex', m[0], rel.replace(/\./g, '\\.').replace(/\//g, '\\/'), {
+			add('path-regex', m[0], escapeRegExpLiteral(rel), {
 				oldRepo: owners[0],
 				newRepo: target
 			});
@@ -1954,7 +1955,7 @@ function scanFile(file, text, ctx) {
 			if (!target || target === PREFIX || target === SPLIT || target === owners[0]) continue;
 			if (!target.startsWith(`${PREFIX}windows/`)) continue;
 			const rel = target.slice(`${PREFIX}windows/`.length);
-			add('path-regex', m[0], rel.replace(/\./g, '\\.'), { oldRepo: owners[0], newRepo: target });
+			add('path-regex', m[0], escapeRegExp(rel), { oldRepo: owners[0], newRepo: target });
 		}
 	// SPEC_ONLY = { 'modules/tooltip/tint.js': … } in a tool: a bare path that
 	// names a file under _shared and nothing else follows that file.
@@ -2529,7 +2530,7 @@ function scanFile(file, text, ctx) {
 			const rel = suite
 				? `${'../'.repeat(climb)}${target.slice(base.length + 1)}`
 				: path.posix.relative(base, target);
-			add('path-regex', m[0], rel.replace(/\./g, '\\.'), { oldRepo: named, newRepo: target });
+			add('path-regex', m[0], escapeRegExp(rel), { oldRepo: named, newRepo: target });
 		}
 	// /\\modules\\llm\\x\.json"/ in a tool: an AutoHotkey path, joined onto
 	// _SharedDir (or the driver's own folder), checked with a regular expression.
@@ -2555,7 +2556,7 @@ function scanFile(file, text, ctx) {
 			const target = byRepoPath.get(base + plain);
 			if (!target || target === PREFIX || !target.startsWith(`${base}/`)) continue;
 			const rel = target.slice(base.length);
-			const spelled = rel.replace(/\./g, '\\.').replace(/\//g, '\\\\');
+			const spelled = rel.split('/').map(escapeRegExp).join('\\\\');
 			add('path-regex', m[0], lead ? lead + spelled.replace(/^\\\\/, '') : spelled, {
 				oldRepo: base + plain,
 				newRepo: target
@@ -2575,7 +2576,7 @@ function scanFile(file, text, ctx) {
 			if (stems.size !== 1) continue;
 			const fresh = [...stems][0];
 			const spelled = stem.startsWith(PREFIX) ? fresh : fresh.slice(PREFIX.length);
-			add('path-regex', m[1], spelled.replace(/\//g, '\\/'), { oldRepo: repo, newRepo: fresh });
+			add('path-regex', m[1], escapeRegExpLiteral(spelled), { oldRepo: repo, newRepo: fresh });
 		}
 	// A Lua module name in a tool's regular expression: /tap_hold\.hold_options/.test(src).
 	// Tools only: a page's /^network\.failure\./ matches a locale key.
@@ -2590,7 +2591,7 @@ function scanFile(file, text, ctx) {
 					byLuaName.get(`_shared|${name}`) ||
 					(new Set(own.map((h) => h[2])).size === 1 ? own[0] : null);
 				if (hit && hit[2] && hit[2] !== name)
-					add('path-regex', m[0], hit[2].replace(/\./g, '\\.'), { oldRepo: PREFIX + hit[0] });
+					add('path-regex', m[0], escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
 			}
 	// The feature requirements' content patterns: a quoted, regex-escaped Lua
 	// module name ('"adapters\.uinput_writer"') under [detection.<driver>.…]
@@ -2616,7 +2617,7 @@ function scanFile(file, text, ctx) {
 			const hit = hits[0];
 			if (!hit || !hit[2] || hit[2] === name) continue;
 			if (drivers.size > 1) add('dir-split', token, '(split)', { oldRepo: PREFIX + hit[0] });
-			else add('path-regex', token, hit[2].replace(/\./g, '\\.'), { oldRepo: PREFIX + hit[0] });
+			else add('path-regex', token, escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
 		}
 	}
 	// A path in a regular expression: /static\/ergopti_plus\/_shared\/x\.json/.
@@ -2650,7 +2651,7 @@ function scanFile(file, text, ctx) {
 					: hit.form === 'shared'
 						? path.posix.relative(`${PREFIX}_shared`, hit.newRepo)
 						: hit.newRepo.slice(PREFIX.length);
-			add('path-regex', m[0], spelled.replace(/\./g, '\\.').replace(/\//g, '\\/'), hit);
+			add('path-regex', m[0], escapeRegExpLiteral(spelled), hit);
 		}
 	// A_ScriptDir . "\..\adapters\x.ahk" in a test run_all.ahk includes: the
 	// script is run_all.ahk, so the climb starts at windows/tests, not at the
@@ -3091,11 +3092,11 @@ function scanFile(file, text, ctx) {
 		// quotes, inside a stand-in for the runtime that requires it, where the
 		// file checks that require in another spelling.
 		for (const m of text.matchAll(/\\(['"])([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)\\\1/g)) {
-			const escaped = m[2].replace(/\./g, '\\.');
+			const escaped = escapeRegExp(m[2]);
 			if (
-				!new RegExp(
-					`require[\\s\\S]{0,12}['"](?:${m[2]}|${escaped.replace(/\\/g, '\\\\')})['"]`
-				).test(text)
+				!new RegExp(`require[\\s\\S]{0,12}['"](?:${escaped}|${escapeRegExp(escaped)})['"]`).test(
+					text
+				)
 			)
 				continue;
 			const hit = byLuaName.get(`_shared|${m[2]}`);

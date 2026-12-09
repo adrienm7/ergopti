@@ -25,6 +25,7 @@
 
 'use strict';
 
+const { escapeRegExp } = require('../../lib/text-escape.cjs');
 const GENERIC = Object.freeze(['div', 'span']);
 // Every element HTML, SVG and MathML define that a page here may write; any
 // other plain name is unknown to the browser (HTMLUnknownElement) and, like a
@@ -414,8 +415,8 @@ function interactiveCalls(source) {
 		/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:document\.)?(?:createElement|el)\(\s*(['"`])(div|span)\2/g;
 	for (const match of text.matchAll(declared)) {
 		const [, name, , tag] = match;
-		const scope = variableScope(text, name.replace(/\$/g, '\\$'), match.index);
-		const escaped = name.replace(/\$/g, '\\$');
+		const escaped = escapeRegExp(name);
+		const scope = variableScope(text, escaped, match.index);
 		const listener = new RegExp(
 			'\\b' + escaped + '\\.addEventListener\\(\\s*[\'"`](' + POINTER_EVENTS.join('|') + ')'
 		).exec(scope);
@@ -472,7 +473,7 @@ function imageProblems(source, kind) {
 			/\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*document\.createElement(NS)?\(\s*(?:[^,()]+,\s*)?(['"`])(img|svg)\3/g;
 		for (const match of text.matchAll(made)) {
 			const [, name, , , tag] = match;
-			const escaped = name.replace(/\$/g, '\\$');
+			const escaped = escapeRegExp(name);
 			const scope = variableScope(text, escaped, match.index);
 			const named =
 				tag === 'img'

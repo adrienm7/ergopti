@@ -373,6 +373,28 @@ function run() {
 		'a registry key that shares a module spelling in a tool stays'
 	);
 
+	// A dotted name in escaped quotes, inside a stand-in for the runtime, moves
+	// only when the file also requires it, in the plain or the regex-escaped
+	// spelling; a name the file never requires stays.
+	{
+		const sh = 'static/ergopti_plus/linux/tests/hardware/stub_probe.sh';
+		const ctx = Plan.referenceContext(MAP);
+		const quoted = (spelled) =>
+			`case "$*" in *"\\'keymap.terminators\\'"*) ;; esac\nnode -e "/require\\(['${spelled}']/"\n`;
+		const kinds = (text) =>
+			Plan.scanFile(sh, text, ctx)
+				.filter((r) => r.kind === 'lua-module-quoted')
+				.map((r) => r.new);
+		assert.deepEqual(kinds(quoted('keymap.terminators')), ["\\'layouts.engine.terminators\\'"]);
+		assert.deepEqual(kinds(quoted('keymap\\.terminators')), ["\\'layouts.engine.terminators\\'"]);
+		assert.deepEqual(kinds(quoted('keymap\\xterminators')), [], 'a backslash is no wildcard');
+		assert.deepEqual(
+			kinds(`case "$*" in *"\\'keymap.terminators\\'"*) ;; esac\n`),
+			[],
+			'an unrequired name stays'
+		);
+	}
+
 	// Words that share a module's spelling stay words.
 	for (const keep of [
 		'local kinds = { "json", "toml" }',

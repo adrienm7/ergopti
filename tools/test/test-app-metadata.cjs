@@ -27,6 +27,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const metadata = require('../lib/app-metadata.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -222,10 +223,7 @@ check(() => {
 		version: '1.2.3',
 		sha256: 'a'.repeat(64)
 	});
-	assert.match(
-		pkgbuild,
-		new RegExp(`^# Maintainer: ${meta.maintainer.replace(/[+.]/g, '\\$&')}$`, 'm')
-	);
+	assert.match(pkgbuild, new RegExp(`^# Maintainer: ${escapeRegExp(meta.maintainer)}$`, 'm'));
 	assert.match(pkgbuild, new RegExp(`^pkgdesc="${meta.summary}"$`, 'm'));
 	assert.match(pkgbuild, new RegExp(`^url="${meta.homepage}"$`, 'm'));
 	assert.match(pkgbuild, new RegExp(`^Comment=${meta.summary}$`, 'm'));

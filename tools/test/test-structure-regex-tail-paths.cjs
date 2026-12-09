@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
+const { escapeRegExpLiteral } = require('../lib/text-escape.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const DIGEST = 'linux/infra/openssl_digest.lua';
@@ -38,17 +39,16 @@ function run() {
 		[...map].map(([o, t]) => [o, step.moves.some(([so]) => so === o) ? t : o])
 	);
 	const fresh = map.get(DIGEST).slice('linux/'.length);
-	const escape = (p) => p.replace(/\./g, '\\.').replace(/\//g, '\\/');
-	const text = `assert.match(src, /path\\.join\\(driver, '${escape('infra/openssl_digest.lua')}'\\)/);\n`;
+	const text = `assert.match(src, /path\\.join\\(driver, '${escapeRegExpLiteral('infra/openssl_digest.lua')}'\\)/);\n`;
 	const rows = Plan.scanFile(FILE, text, Plan.referenceContext(stepMap));
 	assert.ok(!rows.some((r) => Plan.REFUSED_KINDS.has(r.kind)), JSON.stringify(rows));
 	const out = Apply.rewriteText(text, rows, new Map(), FILE);
-	assert.ok(out.includes(`'${escape(fresh)}'`), out);
+	assert.ok(out.includes(`'${escapeRegExpLiteral(fresh)}'`), out);
 	// The expression's own syntax after the path (\s*$) ends the path.
-	const anchored = `assert.match(src, /^#Include ${escape('infra/openssl_digest.lua')}\\s*$/m);\n`;
+	const anchored = `assert.match(src, /^#Include ${escapeRegExpLiteral('infra/openssl_digest.lua')}\\s*$/m);\n`;
 	const anchoredRows = Plan.scanFile(FILE, anchored, Plan.referenceContext(stepMap));
 	const anchoredOut = Apply.rewriteText(anchored, anchoredRows, new Map(), FILE);
-	assert.ok(anchoredOut.includes(`#Include ${escape(fresh)}\\s*$`), anchoredOut);
+	assert.ok(anchoredOut.includes(`#Include ${escapeRegExpLiteral(fresh)}\\s*$`), anchoredOut);
 	// A tail no file ends with, or that several files end with, stays.
 	const loose = "assert.match(src, /'zz_probe\\/nothing\\.lua'|'init\\.lua'/);\n";
 	const looseRows = Plan.scanFile(FILE, loose, Plan.referenceContext(stepMap));

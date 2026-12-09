@@ -19,11 +19,12 @@
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const Apply = require('../audit/structure/apply-step.cjs');
+const { escapeSingleQuoted } = require('../lib/text-escape.cjs');
 
 const READER = 'ergopti_plus/macos/core/zz_probe/reader.py';
 
 function guard(...needles) {
-	const list = needles.map((n) => `\t\t'${n.replace(/'/g, "\\'")}'`).join(',\n');
+	const list = needles.map((n) => `\t\t'${escapeSingleQuoted(n)}'`).join(',\n');
 	return `const X = [\n\t{\n\t\treader: '${READER}',\n\t\tneedles: [\n${list}\n\t\t],\n\t\twhy: 'w'\n\t}\n];\n`;
 }
 

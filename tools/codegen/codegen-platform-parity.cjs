@@ -21,6 +21,7 @@ const toml = require('smol-toml');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
 const { withSectionReasons } = require('./codegen-feature-inventory.cjs');
 const Parity = require('../lib/platform-parity.cjs');
+const { escapeTableCell } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = 'static/ergopti_plus/_shared';
@@ -69,7 +70,7 @@ function loadCatalogues() {
 
 /** @param {string} text Cell text. @returns {string} Text safe inside a Markdown table. */
 function cell(text) {
-	return String(text).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+	return escapeTableCell(text);
 }
 
 /** @param {object} row Table row. @param {object} en English locale. @returns {string} Label. */

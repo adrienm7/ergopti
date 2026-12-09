@@ -19,6 +19,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { parse: parseToml } = require('smol-toml');
 const { blankComments, REPO_ROOT } = require('../i18n-key-sites.cjs');
+const { escapeRegExp } = require('../../../lib/text-escape.cjs');
 
 const LOCALES = path.join('static', 'ergopti_plus', '_shared', 'core', 'i18n', 'data', 'locales');
 const cache = new Map();
@@ -75,7 +76,7 @@ function toml(rel) {
 function literal(rel, name) {
 	const ext = path.extname(rel);
 	const text = blankComments(read(rel), ext);
-	const escaped = name.replace(/[.$]/g, '\\$&');
+	const escaped = escapeRegExp(name);
 	const pattern =
 		ext === '.lua'
 			? new RegExp(`(?:^|[\\s;])(?:local\\s+)?${escaped}\\s*=\\s*`, 'm')
@@ -169,7 +170,7 @@ function matches(rel, pattern) {
  */
 function callArguments(rel, name) {
 	const text = blankComments(read(rel), path.extname(rel));
-	const escaped = name.replace(/[.$]/g, '\\$&');
+	const escaped = escapeRegExp(name);
 	const found = [];
 	for (const m of text.matchAll(new RegExp(`(?<![\\w$.])${escaped}\\(\\s*([^,)]*)`, 'g'))) {
 		const before = text.slice(Math.max(0, m.index - 10), m.index);
@@ -192,4 +193,4 @@ function keysOf(prefix, ids) {
 	return [...new Set([...ids].map((id) => prefix + id))];
 }
 
-module.exports = { callArguments, json, keysOf, literal, matches, page, read, toml };
+module.exports = { callArguments, escapeRegExp, json, keysOf, literal, matches, page, read, toml };

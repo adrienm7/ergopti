@@ -21,6 +21,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -89,7 +90,7 @@ check(
 		assert.match(
 			release,
 			new RegExp(
-				`for asset in ErgoptiPlus\\.exe\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${NAME.replace(/\./g, '\\.')}\\.sig; do`
+				`for asset in ErgoptiPlus\\.exe\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${escapeRegExp(NAME)}\\.sig; do`
 			),
 			'the signature is required whenever the signing policy expects signatures'
 		);

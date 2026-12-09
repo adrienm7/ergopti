@@ -29,6 +29,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { stripComments } = require('../lib/script-source.cjs');
+const { escapeTableCell } = require('../lib/text-escape.cjs');
 const Census = require('./structure/census.cjs');
 const Rules = require('./structure/rules.cjs');
 
@@ -416,7 +417,7 @@ function main() {
 	for (const d of inv.duplicates) {
 		const vals = d.values
 			.slice(0, 4)
-			.map((v) => `\`${String(v).replace(/\|/g, '\\|')}\``)
+			.map((v) => `\`${escapeTableCell(String(v))}\``)
 			.join(', ');
 		lines.push(
 			`| \`${d.name}\` | ${d.kind} | ${d.trees.join(' + ')} | ${vals}${d.divergent ? ' **(divergent)**' : ''} | ${HOMES[d.kind].home} |`

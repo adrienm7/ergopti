@@ -57,6 +57,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { escapeRegExp } = require('../lib/text-escape.cjs');
 const nativeRuntimeGenerator = require('../codegen/codegen-linux-native-runtime.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -582,7 +583,7 @@ for (const requirement of [
 	'/usr/bin/secret-tool',
 	'/usr/bin/pkexec'
 ]) {
-	if (!new RegExp(`^Requires:\\s+${requirement.replace(/[()./]/g, '\\$&')}$`, 'm').test(rpmSrc))
+	if (!new RegExp(`^Requires:\\s+${escapeRegExp(requirement)}$`, 'm').test(rpmSrc))
 		errors.push(`the RPM spec does not require ${requirement} (Fedora and openSUSE)`);
 }
 for (const fedoraOnly of ['libsecret', 'polkit', 'libxkbcommon-utils', 'systemd-udev']) {

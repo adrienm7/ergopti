@@ -5,11 +5,12 @@
  * MODULE: Text Escapes
  * DESCRIPTION:
  * The escapes tools apply before they splice literal text into a regular
- * expression or a Markdown table cell.
+ * expression, a regular-expression literal, a quoted JavaScript string or a
+ * Markdown table cell.
  *
  * FEATURES & RATIONALE:
- * 1. Complete: the escape character itself is escaped first, so a literal
- *    ending in a backslash cannot cancel the escape added after it.
+ * 1. Complete: the escape character itself is escaped with the others, so a
+ *    literal ending in a backslash cannot cancel the escape added after it.
  * 2. One spelling: tools import these instead of repeating a partial
  *    `.replace(/\./g, ...)` that covers only the characters seen so far.
  * ==============================================================================
@@ -27,6 +28,30 @@ function escapeRegExp(text) {
 }
 
 /**
+ * Escapes a literal for the source of a regular-expression literal
+ * (`/.../`): every metacharacter, plus the slash that would end the literal.
+ * @param {string} text Literal text.
+ * @returns {string} Source to write between two `/` delimiters.
+ */
+function escapeRegExpLiteral(text) {
+	return String(text).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+}
+
+/**
+ * Escapes text for the inside of a single-quoted JavaScript string literal:
+ * the backslash first, then the quote, so no input ends the literal early.
+ * @param {string} text Raw text without line breaks.
+ * @returns {string} Text to write between two `'` delimiters.
+ * @throws {Error} When the text holds a line break, which no such literal holds.
+ */
+function escapeSingleQuoted(text) {
+	const value = String(text);
+	if (/[\r\n\u2028\u2029]/.test(value))
+		throw new Error(`no line break fits a quoted literal: ${JSON.stringify(value)}`);
+	return value.replace(/[\\']/g, '\\$&');
+}
+
+/**
  * Escapes a Markdown table cell and folds its line breaks. A GFM table row
  * reads `\x` as one escaped pair, so only a pipe and the backslashes right
  * before it can end a cell early: each such backslash is doubled and the pipe
@@ -41,4 +66,4 @@ function escapeTableCell(text) {
 		.replace(/\r?\n/g, ' ');
 }
 
-module.exports = { escapeRegExp, escapeTableCell };
+module.exports = { escapeRegExp, escapeRegExpLiteral, escapeSingleQuoted, escapeTableCell };

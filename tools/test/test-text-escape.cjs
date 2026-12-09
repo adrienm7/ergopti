@@ -5,7 +5,8 @@
  * MODULE: Text Escapes Test
  * DESCRIPTION:
  * Holds tools/lib/text-escape.cjs to complete escapes: a literal spliced into
- * a regular expression matches only itself, and a Markdown table cell never
+ * a regular expression or a regex literal matches only itself, a quoted
+ * string reads back unchanged, and a Markdown table cell never
  * ends early, even when its text holds a backslash right before a pipe.
  * ==============================================================================
  */
@@ -13,7 +14,13 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { escapeRegExp, escapeTableCell } = require('../lib/text-escape.cjs');
+const vm = require('node:vm');
+const {
+	escapeRegExp,
+	escapeRegExpLiteral,
+	escapeSingleQuoted,
+	escapeTableCell
+} = require('../lib/text-escape.cjs');
 
 // =====================================
 // ===== 1/ Regular expressions ========
@@ -30,8 +37,29 @@ assert.ok(
 );
 assert.ok(!new RegExp(`^${escapeRegExp('a.b')}$`).test('axb'), 'a dot is not a wildcard');
 
+// A regular-expression literal also ends at its first unescaped slash.
+for (const literal of ['infra/openssl_digest.lua', 'a\\/b', 'x/(y)+/', 'ends with \\']) {
+	const pattern = vm.runInNewContext(`/^${escapeRegExpLiteral(literal)}$/`);
+	assert.ok(pattern.test(literal), `${JSON.stringify(literal)} matches itself as a literal`);
+}
+assert.equal(
+	escapeRegExpLiteral('a/b.lua'),
+	'a\\/b\\.lua',
+	'a plain path keeps its usual spelling'
+);
+
+// =========================================
+// ===== 2/ Single-quoted JS strings =======
+// =========================================
+
+for (const text of ["it's", 'C:\\temp\\', "\\'", 'plain', "a\\\\'b"]) {
+	const value = vm.runInNewContext(`'${escapeSingleQuoted(text)}'`);
+	assert.equal(value, text, `${JSON.stringify(text)} reads back unchanged`);
+}
+assert.throws(() => escapeSingleQuoted('two\nlines'), /line break/);
+
 // ======================================
-// ===== 2/ Markdown table cells ========
+// ===== 3/ Markdown table cells ========
 // ======================================
 
 /**
@@ -63,4 +91,6 @@ assert.equal(
 );
 assert.equal(escapeTableCell('one\r\ntwo\nthree'), 'one two three', 'line breaks fold to spaces');
 
-console.log('[OK] text escapes: regular expressions and Markdown table cells.');
+console.log(
+	'[OK] text escapes: regular expressions, regex literals, quoted strings and table cells.'
+);

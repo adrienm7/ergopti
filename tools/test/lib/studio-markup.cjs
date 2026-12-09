@@ -31,6 +31,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { escapeRegExp } = require('../../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const UI = 'static/ergopti_plus/_shared/ui/';
@@ -146,7 +147,7 @@ function assignedVariable(before) {
 
 /** The lines a variable is followed through, up to FOLLOW_LINES or its next declaration. */
 function followedText(lines, start, name) {
-	const escaped = name.replace(/[.$]/g, '\\$&');
+	const escaped = escapeRegExp(name);
 	const redeclared = new RegExp(`\\b(?:const|let|var)\\s+${escaped}\\b`);
 	const taken = [lines[start]];
 	for (let i = start + 1; i < Math.min(lines.length, start + FOLLOW_LINES); i++) {
@@ -161,7 +162,7 @@ function followedText(lines, start, name) {
  * @returns {{classes: string[], id: string|null, role: string|null|undefined, tabindex: string|null|undefined, handlers: string[]}}
  */
 function builtParts(className, object, followed, variable) {
-	const v = variable ? variable.replace(/[.$]/g, '\\$&') : null;
+	const v = variable ? escapeRegExp(variable) : null;
 	const pick = (regex, text) => (text ? regex.exec(text) : null);
 	const classes = classTokens(className);
 	const objectClass = pick(/\b(?:class|className)['"]?\s*:\s*(['"`])([^'"`]*)\1/, object);
