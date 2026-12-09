@@ -582,11 +582,9 @@ local SCRATCH_CLASSIFIED_POLLS = 3
 local SCRATCH_FOCUS_POLLS = 40
 local SCRATCH_REFOCUS_POLLS = 10
 
--- The scratch page's bridge, its skip message and its size. The page says
--- what happens, counts its bound down and offers a skip: an empty field with
--- no word left the person wondering what to type (field report 2026-12-09).
-local SCRATCH_BRIDGE = "field_scratch"
-local SCRATCH_SKIP = "skip"
+-- The scratch page's size. The page says what happens, counts its bound down
+-- and offers a skip: an empty field with no word left the person wondering
+-- what to type (field report 2026-12-09).
 local SCRATCH_WIDTH, SCRATCH_HEIGHT = 420, 170
 
 --- Escapes text for an HTML text node or attribute.
@@ -602,8 +600,10 @@ end
 --- takes no focus, so a typed Space can never press it.
 --- @param seconds integer The step's bound.
 --- @param translate function key -> localized text.
+--- @param bridge string The channel the skip button posts to; the page posts
+---   nothing else there, so any message on it is the skip.
 --- @return string html
-function M.scratch_html(seconds, translate)
+function M.scratch_html(seconds, translate, bridge)
 	local countdown = html_escape(translate("field_check.scratch.countdown"))
 	return table.concat({
 		'<!doctype html><html><body style="margin:12px;font:13px -apple-system">',
@@ -618,8 +618,8 @@ function M.scratch_html(seconds, translate)
 		'draw();setInterval(function(){left-=1;draw();},1000);',
 		'var f=document.getElementById("field");f.focus();',
 		'var b=document.getElementById("skip");b.addEventListener("mousedown",function(e){e.preventDefault();});',
-		'b.addEventListener("click",function(){try{window.webkit.messageHandlers.', SCRATCH_BRIDGE,
-		'.postMessage("', SCRATCH_SKIP, '");}catch(e){}});})();</script></body></html>',
+		'b.addEventListener("click",function(){try{window.webkit.messageHandlers.', bridge,
+		'.postMessage("skip");}catch(e){}});})();</script></body></html>',
 	})
 end
 
@@ -776,9 +776,11 @@ local function scratch_typing(keys, callback, options)
 	end
 	local ok, err = pcall(function()
 		local screen = hs.screen.mainScreen():frame()
-		usercontent = assert(require("core.ui.adapters.webview_channel").new(SCRATCH_BRIDGE))
+		-- The page's own channel: its skip button is the only thing posting there.
+		local bridge = "field_scratch"
+		usercontent = assert(require("core.ui.adapters.webview_channel").new(bridge))
 		usercontent:setCallback(function(message)
-			if type(message) == "table" and message.body == SCRATCH_SKIP then
+			if type(message) == "table" then
 				require("core.logger.engine.logger").info("diagnostics.adapters.field_probe_ports",
 					"The person skipped the typing step.")
 				settle("skipped_by_person")
@@ -797,7 +799,7 @@ local function scratch_typing(keys, callback, options)
 		for _, step in ipairs(UiBuilder.window_chrome_steps(view)) do step.apply() end
 		local I18n = require("core.i18n.engine.i18n")
 		view:windowTitle(I18n.get("field_check.scratch.title")):allowTextEntry(true)
-			:html(M.scratch_html(options.bound_seconds or SCRATCH_BOUND_SECONDS, I18n.get)):show()
+			:html(M.scratch_html(options.bound_seconds or SCRATCH_BOUND_SECONDS, I18n.get, bridge)):show()
 		UiBuilder.force_focus(view, true)
 	end)
 	if not ok then
