@@ -828,17 +828,17 @@ FieldReport_ShowInterruptedRun(Deps := 0) {
 	if (Deps is Map)
 		for Key, Value in Deps
 			Real[Key] := Value
-	try Run := Real["interrupted"].Call()
+	try Interrupted := Real["interrupted"].Call()
 	catch as Err {
 		LoggerError(FIELD_REPORT_TAG, "The interrupted field report could not be read: {1}", Err.Message)
 		return false
 	}
-	if !IsObject(Run)
+	if !IsObject(Interrupted)
 		return false
 	Open := t("field_report.open_explorer")
-	Real["ask"].Call(t("field_report.interrupted.title"), FieldReport_InterruptedText(Run, t), Open,
-		t("field_check.close"), _FieldReport_InterruptedAnswer.Bind(Real["open_folder"], Run["dir"], Open))
-	LoggerInfo(FIELD_REPORT_TAG, "The interrupted field report {1} is told.", Run["request_id"])
+	Real["ask"].Call(t("field_report.interrupted.title"), FieldReport_InterruptedText(Interrupted, t), Open,
+		t("field_check.close"), _FieldReport_InterruptedAnswer.Bind(Real["open_folder"], Interrupted["dir"], Open))
+	LoggerInfo(FIELD_REPORT_TAG, "The interrupted field report {1} is told.", Interrupted["request_id"])
 	return true
 }
 

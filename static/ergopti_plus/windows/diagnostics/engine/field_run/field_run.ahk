@@ -1067,15 +1067,15 @@ FieldRun_TakeInterruptedInApp(Folder := "") {
 		: FieldRun_LoadProtocol(_SharedDir . "\diagnostics\data\field_run_protocol.json")
 	if Folder == ""
 		Folder := IsObject(_FieldRun) ? _FieldRun.Folder : _FieldRun_InstalledFolder(Spec)
-	Run := FieldRun_InterruptedRun(Folder . "\" . Spec["files"]["results"], Spec)
-	if !IsObject(Run)
+	Interrupted := FieldRun_InterruptedRun(Folder . "\" . Spec["files"]["results"], Spec)
+	if !IsObject(Interrupted)
 		return 0
-	try _FieldRun_Publish(Run["dir"] . "\" . Spec["files"]["done"], FieldRun_ReportedDone(Run, Spec, ProcessExist()),
+	try _FieldRun_Publish(Interrupted["dir"] . "\" . Spec["files"]["done"], FieldRun_ReportedDone(Interrupted, Spec, ProcessExist()),
 		ProcessExist())
 	catch as Err
-		LoggerError(FIELD_RUN_TAG, "The interrupted field run {1} could not be marked reported: {2}", Run["request_id"],
+		LoggerError(FIELD_RUN_TAG, "The interrupted field run {1} could not be marked reported: {2}", Interrupted["request_id"],
 			Err.Message)
-	LoggerWarn(FIELD_RUN_TAG, "In-app field run {1} was cut short at step {2} ({3}: {4}).", Run["request_id"],
-		Run["step"] == "" ? "none" : Run["step"], Run["kind"], Run["reason"])
-	return Run
+	LoggerWarn(FIELD_RUN_TAG, "In-app field run {1} was cut short at step {2} ({3}: {4}).", Interrupted["request_id"],
+		Interrupted["step"] == "" ? "none" : Interrupted["step"], Interrupted["kind"], Interrupted["reason"])
+	return Interrupted
 }
