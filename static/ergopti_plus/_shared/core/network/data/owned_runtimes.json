@@ -1411,7 +1411,7 @@
 			"tool": "`ergopti_lua_export.exe`",
 			"programs": ["ergopti_lua_export.exe"],
 			"used_for": "The layout editor's export steps in Lua 5.4.6 (`windows/vendor/ergopti_lua_export.exe`, `windows/vendor/ergopti_lua_export.json`, `windows/ui/layout_manager/editor_window.ahk`)",
-			"today": "Built by the Windows CI with its licence; until it is committed the editor builds its downloads with fengari",
+			"today": "Built by the Windows CI from the pinned Lua archive and committed in windows/vendor with its identity and licence (tools/test/test-windows-lua-export-identity.cjs)",
 			"current_class": "PIN",
 			"version_needed": "pinned",
 			"if_missing": "The editor's downloads are built in the page (fengari)",

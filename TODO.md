@@ -330,12 +330,6 @@ waits for the maintainer's review).
       (`custom_modifier_not_in_xkb`), no lossless Neo KLC exists (50 chained dead-key states with an empty
       terminator, two DEADTRANS conflicts, four results of two UTF-16 units: probed on 2026-11-25), and the DLL
       package states its losses (`no_windows_column`). The real-machine checks are in the three TODO-tests files.
-- [ ] **[RELEASE] Windows export step in native Lua.** The restricted host `windows/native/ergopti_lua_export.c`
-      (pinned Lua 5.4.6, built by `tools/build/build_windows_lua_export.ps1` in package-windows) is done. Left: once a
-      dev run builds « Windows / Build », commit its artifact `windows-lua-export-*` (`ergopti_lua_export.exe` and
-      its `.json`) into `windows/vendor` with their `required` entries in `tools/build/windows_bundle_manifest.json`;
-      then `test-windows-lua-export-identity.cjs` checks them and the Windows lane runs the byte-equality proof.
-
 - [ ] **« Frappe avec les raccourcis Ergopti+ », what is left (maintainer request, 2026-11-26).** Built: the pure
       transform `_shared/ui/layout_analysis/shortcut_typing.js` (clean text to the keys typed, fewest keystrokes,
       undone misfires, `expand` giving the text back), the generated `_generated/hotstring_catalogue.js`, the

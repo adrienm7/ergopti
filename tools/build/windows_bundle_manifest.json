@@ -362,6 +362,14 @@
 			"dest": "vendor/ergopti_lua_export.LICENSE.txt"
 		},
 		{
+			"source": "static/ergopti_plus/windows/vendor/ergopti_lua_export.exe",
+			"dest": "vendor/ergopti_lua_export.exe"
+		},
+		{
+			"source": "static/ergopti_plus/windows/vendor/ergopti_lua_export.json",
+			"dest": "vendor/ergopti_lua_export.json"
+		},
+		{
 			"source": "static/ergopti_plus/windows/vendor/ergopti-proxy-relay.exe",
 			"dest": "vendor/ergopti-proxy-relay.exe"
 		},
