@@ -40,7 +40,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
-const { SYSTEM_BASH, bashExecutable, gitForWindowsRoot } = require('../lib/git-bash.cjs');
+const {
+	SYSTEM_BASH,
+	bashExecutable,
+	gitForWindowsRoot,
+	spawnBashScript
+} = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TOOLS = path.join(ROOT, 'tools');
@@ -80,6 +85,24 @@ if (process.platform === 'win32') {
 } else {
 	assert.equal(bash, fs.existsSync(SYSTEM_BASH) ? SYSTEM_BASH : 'bash');
 	assert.notEqual(kernel, '', 'bash printed no kernel name');
+}
+
+// A script given as text gets its arguments as positional parameters only:
+// shell syntax inside one is never run, and the private file is removed.
+{
+	const hostile = '$(echo injected); echo injected';
+	const scripted = spawnBashScript('printf "%s|%s|%s" "$#" "$1" "$2"', [hostile, 'a b'], {
+		encoding: 'utf8',
+		timeout: 30000
+	});
+	assert.equal(scripted.status, 0, scripted.stderr);
+	assert.equal(scripted.stdout, `2|${hostile}|a b`, 'arguments stay literal parameters');
+	const named = spawnBashScript('printf %s "$0"', [], { encoding: 'utf8', timeout: 30000 });
+	assert.match(named.stdout, /ergopti-bash-[^/\\]+[/\\]script\.sh$/);
+	assert.ok(
+		!fs.existsSync(path.dirname(named.stdout.replace(/^\/([a-z])\//, '$1:/'))),
+		'the private script directory is removed after the run'
+	);
 }
 
 // ==================================================

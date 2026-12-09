@@ -27,7 +27,9 @@
  *    here as it would for users, even when Homebrew's bash comes first on
  *    PATH. A host with no /bin/bash (NixOS) has no bash the shebangs could
  *    name, and takes PATH's bash.
- * 4. Run as a script (`node tools/lib/git-bash.cjs <script.sh> [args...]`) it
+ * 4. A script given as text runs from a private file (spawnBashScript), so
+ *    its arguments stay positional parameters and never become shell code.
+ * 5. Run as a script (`node tools/lib/git-bash.cjs <script.sh> [args...]`) it
  *    runs that script with the same bash. npm hands every script line to
  *    cmd.exe on Windows, so an npm script that starts a bare "bash" reaches
  *    WSL from PowerShell; the npm scripts start their bash scripts this way.
@@ -37,6 +39,7 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
@@ -98,6 +101,30 @@ function bashPath(value) {
 }
 
 /**
+ * Runs a bash script given as text with bashExecutable(). The text is written
+ * to a private temporary file that bash runs, so every argument reaches the
+ * script as a positional parameter ("$1"...) and no argument is ever part of
+ * the text bash parses, unlike `bash -c <text> <name> <args>`. "$0" is that
+ * file's path.
+ * @param {string} script Script text.
+ * @param {string[]} args Positional parameters, already spelled for bash.
+ * @param {import('child_process').SpawnSyncOptions} [options] spawnSync options.
+ * @returns {import('child_process').SpawnSyncReturns<string|Buffer>} The run.
+ */
+function spawnBashScript(script, args, options = {}) {
+	if (typeof script !== 'string') throw new TypeError('A bash script must be a string.');
+	if (!Array.isArray(args)) throw new TypeError('Bash script arguments must be an array.');
+	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-bash-'));
+	try {
+		const file = path.join(directory, 'script.sh');
+		fs.writeFileSync(file, script, { mode: 0o600 });
+		return spawnSync(bashExecutable(), [bashPath(file), ...args], options);
+	} finally {
+		fs.rmSync(directory, { recursive: true, force: true });
+	}
+}
+
+/**
  * Runs a bash script with bashExecutable(), inheriting stdio.
  * @param {string[]} argv The script path, then its arguments.
  * @returns {number} Process exit code: the script's, or 1 when it could not
@@ -123,4 +150,11 @@ function runScript(argv) {
 
 if (require.main === module) process.exitCode = runScript(process.argv.slice(2));
 
-module.exports = { SYSTEM_BASH, bashExecutable, bashPath, gitForWindowsRoot, runScript };
+module.exports = {
+	SYSTEM_BASH,
+	bashExecutable,
+	bashPath,
+	gitForWindowsRoot,
+	runScript,
+	spawnBashScript
+};

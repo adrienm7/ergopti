@@ -16,7 +16,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath, spawnBashScript } = require('../lib/git-bash.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -467,12 +467,9 @@ try {
 		const unrelated = path.join(sandbox, 'unrelated-payload');
 		fs.mkdirSync(unrelated);
 		fs.symlinkSync(path.join(sandbox, 'missing-target'), path.join(unrelated, 'personal-link'));
-		const check = spawnSync(
-			bashExecutable(),
+		const check = spawnBashScript(
+			`${helper[0]}\nDRIVERS_ROOT="$1"\n_install_payload_links_clear "$2" "$3" linux`,
 			[
-				'-c',
-				`${helper[0]}\nDRIVERS_ROOT="$1"\n_install_payload_links_clear "$2" "$3" linux`,
-				'probe',
 				bashPath(path.join(ROOT, 'static/ergopti_plus')),
 				bashPath(unrelated),
 				bashPath(path.join(ROOT, 'static/ergopti_plus/linux'))
@@ -494,15 +491,9 @@ try {
 		fs.writeFileSync(planForeign, 'personal');
 		fs.linkSync(planForeign, path.join(planDest, 'unrelated'));
 		const checkCp = () =>
-			spawnSync(
-				bashExecutable(),
-				[
-					'-c',
-					`${helper[0]}\n_install_payload_links_clear "$1" "$2" cp`,
-					'probe',
-					bashPath(planDest),
-					bashPath(planSource)
-				],
+			spawnBashScript(
+				`${helper[0]}\n_install_payload_links_clear "$1" "$2" cp`,
+				[bashPath(planDest), bashPath(planSource)],
 				{ encoding: 'utf8', timeout: 10000 }
 			);
 		assert.equal(checkCp().status, 0, 'ordinary collision and unrelated hard link remain allowed');
@@ -516,15 +507,9 @@ try {
 		const inaccessible = path.join(unrelated, 'private');
 		fs.mkdirSync(inaccessible, { mode: 0o000 });
 		try {
-			const privateCheck = spawnSync(
-				bashExecutable(),
-				[
-					'-c',
-					`${helper[0]}\n_install_payload_links_clear "$1" "$2"`,
-					'probe',
-					bashPath(unrelated),
-					bashPath(path.join(ROOT, 'static/ergopti_plus/linux'))
-				],
+			const privateCheck = spawnBashScript(
+				`${helper[0]}\n_install_payload_links_clear "$1" "$2"`,
+				[bashPath(unrelated), bashPath(path.join(ROOT, 'static/ergopti_plus/linux'))],
 				{ encoding: 'utf8', timeout: 10000 }
 			);
 			assert.equal(privateCheck.status, 0, privateCheck.stderr);

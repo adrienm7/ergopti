@@ -28,7 +28,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const metadata = require('../lib/app-metadata.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashPath, spawnBashScript } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -123,9 +123,7 @@ check(() => {
 	const assignments = script.split('\n').filter((line) => /^APP_(COPYRIGHT|CATEGORY)=/.test(line));
 	assert.equal(assignments.length, 2, 'the build resolves the copyright and the category once');
 	const shell = `set -eu; REPO_ROOT="$1"; ${assignments.join('; ')}; printf '%s|%s' "$APP_COPYRIGHT" "$APP_CATEGORY"`;
-	const run = spawnSync(bashExecutable(), ['-c', shell, '_', bashPath(ROOT)], {
-		encoding: 'utf8'
-	});
+	const run = spawnBashScript(shell, [bashPath(ROOT)], { encoding: 'utf8' });
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(
 		run.stdout,

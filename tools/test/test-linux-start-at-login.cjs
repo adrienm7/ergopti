@@ -17,7 +17,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { createHash } = require('node:crypto');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable, spawnBashScript } = require('../lib/git-bash.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 
 const root = path.resolve(__dirname, '../..');
@@ -88,15 +88,9 @@ try {
 		UNIT_FRAGMENT: posix(fragment)
 	};
 	const run = (action, extra = {}, cwd = sandbox) =>
-		spawnSync(
-			bashExecutable(),
-			[
-				'-c',
-				'export PATH="${TEST_PATH:-$TEST_STUBS:/usr/bin:/bin}"; exec bash "$1" "$2"',
-				'startup-test',
-				posix(script),
-				action
-			],
+		spawnBashScript(
+			'export PATH="${TEST_PATH:-$TEST_STUBS:/usr/bin:/bin}"; exec bash "$1" "$2"',
+			[posix(script), action],
 			{ encoding: 'utf8', timeout: 10000, cwd, env: { ...env, ...extra } }
 		);
 	let result = run('status');
@@ -134,15 +128,9 @@ try {
 		assert.match(fs.readFileSync(unit, 'utf8'), /\/other\/installation/);
 		assert.match(fs.readFileSync(desktop, 'utf8'), /^Hidden=true$/m);
 		const ownLauncher = path.resolve(installed, '../../../../bin/ergopti-hotstrings');
-		const ownExec = spawnSync(
-			bashExecutable(),
-			[
-				'-c',
-				'source "$1"; ergopti_systemd_exec "$2"',
-				'unit',
-				posix(path.join(installed, 'desktop_entry.sh')),
-				posix(ownLauncher)
-			],
+		const ownExec = spawnBashScript(
+			'source "$1"; ergopti_systemd_exec "$2"',
+			[posix(path.join(installed, 'desktop_entry.sh')), posix(ownLauncher)],
 			{ encoding: 'utf8' }
 		);
 		assert.equal(ownExec.status, 0, ownExec.stderr);
