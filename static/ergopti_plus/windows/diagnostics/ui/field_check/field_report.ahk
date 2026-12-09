@@ -662,8 +662,9 @@ _FieldReport_OpenFolder(Dir) {
 
 /**
  * A question with two labelled buttons that does not wait: the first is the
- * default; Escape and the close box answer "". It stays above the field report
- * window, which each step brings in front.
+ * default; Escape and the close box answer "". The open field report window owns
+ * it, so a step that brings that window in front never hides it, and nothing is
+ * kept on top (core/ui/adapters/choice_question.ahk).
  * @param {String} Title - Brandless caption.
  * @param {String} Text
  * @param {String} First - The default button's label.
@@ -671,28 +672,9 @@ _FieldReport_OpenFolder(Dir) {
  * @param {Func} Done - (Label) once, with the clicked label or "".
  */
 FieldReport_Ask(Title, Text, First, Second, Done) {
-	State := {Answered: false}
-	Window := Gui("+AlwaysOnTop -MinimizeBox", WindowTitle(Title))
-	Gui_SetFont(Window, "s10")
-	Window.AddText("w440", Text)
-	FirstButton := Window.AddButton("Default w210", First)
-	SecondButton := Window.AddButton("x+20 w210", Second)
-	Answer := _FieldReport_AskAnswer.Bind(State, Window, Done)
-	FirstButton.OnEvent("Click", Answer.Bind(First))
-	SecondButton.OnEvent("Click", Answer.Bind(Second))
-	Window.OnEvent("Close", Answer.Bind(""))
-	Window.OnEvent("Escape", Answer.Bind(""))
-	Window.Show()
-	WMPresentWindow(Window)
-}
-
-; One answer of FieldReport_Ask: the first one closes it and is told.
-_FieldReport_AskAnswer(State, Window, Done, Label, *) {
-	if State.Answered
-		return
-	State.Answered := true
-	Window.Destroy()
-	Done.Call(Label)
+	Current := FieldReportWindow.Current
+	Owner := (IsObject(Current) && !Current.ResetDone && Current.Gui) ? Current.Gui : 0
+	ChoiceQuestion_Ask(Title, Text, First, Second, Done, Owner)
 }
 
 ; Asks whether to stop the running field report: « Continuer » is the default,
@@ -740,7 +722,7 @@ FieldReport_Command(Deps := 0, *) {
 	Progress := 0
 	Ports := Map(
 		; From a fresh thread: the close box and the page's message would wait on it
-		"confirm_stop", (Done) => SetTimer(_FieldReport_ConfirmStop.Bind(Real["ask"], Done), -1),
+		"confirm_stop", (Done) => TimerArmOneShotMs(_FieldReport_ConfirmStop.Bind(Real["ask"], Done), 1),
 		"reopen", () => (State.Windowed := Real["window"].Call(Progress) ? true : false),
 		; An input probe takes its own window's focus: raising this one would steal it
 		"raise", (Step) => (FIELD_REPORT_TYPING_CHECKS.Has(Step.Get("check", "")) ? false : Real["front"].Call()))

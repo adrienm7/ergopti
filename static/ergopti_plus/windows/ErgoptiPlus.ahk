@@ -1411,6 +1411,7 @@ BootProfile_Mark("Metrics/keystats started")
 #Include ui/layout_manager/composer_check.ahk
 #Include ui/layout_manager/source_store.ahk
 #Include diagnostics/ui/field_check/network_check.ahk
+#Include core/ui/adapters/choice_question.ahk
 #Include diagnostics/ui/field_check/field_report.ahk
 #Include core/network/proxy_override.ahk
 #Include hotstrings/ui/personal_info_editor/init.ahk

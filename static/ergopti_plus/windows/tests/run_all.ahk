@@ -966,6 +966,7 @@ _LLM_Deps_State := "ready"
 #Include ../ui/layout_manager/source_store.ahk
 #Include ../ui/layout_manager/kbd_register_core.ahk
 #Include ../diagnostics/ui/field_check/network_check.ahk
+#Include ../core/ui/adapters/choice_question.ahk
 #Include ../diagnostics/ui/field_check/field_report.ahk
 #Include ../core/network/proxy_override.ahk
 #Include ../ui/menu/menu_layout.ahk
