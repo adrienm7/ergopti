@@ -59,13 +59,13 @@ _NoticeBanner_WorkArea(Hwnd) {
 		Loop MonitorGetCount() {
 			MonitorGet(A_Index, &MonL, &MonT, &MonR, &MonB)
 			if (CentreX >= MonL && CentreX < MonR && CentreY >= MonT && CentreY < MonB) {
-				MonitorGetWorkArea(A_Index, &L, &T, &R, &B)
-				return { L: L, T: T, R: R, B: B }
+				MonitorGetWorkArea(A_Index, &WorkL, &WorkT, &WorkR, &WorkB)
+				return { L: WorkL, T: WorkT, R: WorkR, B: WorkB }
 			}
 		}
 	}
-	MonitorGetWorkArea(MonitorGetPrimary(), &L, &T, &R, &B)
-	return { L: L, T: T, R: R, B: B }
+	MonitorGetWorkArea(MonitorGetPrimary(), &WorkL, &WorkT, &WorkR, &WorkB)
+	return { L: WorkL, T: WorkT, R: WorkR, B: WorkB }
 }
 
 
