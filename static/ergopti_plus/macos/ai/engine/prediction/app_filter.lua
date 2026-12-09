@@ -206,6 +206,28 @@ function M.focused_app_id()
 end
 
 
+--- How many characters a browser field's inline completion holds selected after
+--- the caret. An address bar completes the typed text and selects the rest
+--- (« abc » shows « abc|def.com »); the first Backspace of an expansion then only
+--- clears that selection and the trigger keeps its first character. Only a known
+--- browser is asked, with the cheap NSWorkspace read first, so other applications
+--- pay no Accessibility round-trip in the key callback.
+--- @return integer length 0 when nothing is selected or the field cannot be read.
+function M.inline_completion_length()
+	local ok_front, front = pcall(hs.application.frontmostApplication)
+	if not ok_front or not front then return 0 end
+	local ok_bid, bid = pcall(function() return front:bundleID() end)
+	if not ok_bid or not M.is_browser_bundle(bid) then return 0 end
+	local focused = get_focused_element(front)
+	if not focused then return 0 end
+	local ok_range, range = pcall(function() return focused:attributeValue("AXSelectedTextRange") end)
+	if not ok_range or type(range) ~= "table" or type(range.length) ~= "number" or range.length < 1 then
+		return 0
+	end
+	return math.floor(range.length)
+end
+
+
 --- =============================================
 --- =============================================
 --- ======= 3/ Public Filter ===================
