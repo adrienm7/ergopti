@@ -35,6 +35,8 @@ const FRAMELESS_BY_DESIGN = {
 	windows: {
 		'core/ui/ui/tooltip/helpers.ahk': 'typing tooltip and its border overlay',
 		'core/ui/ui/tooltip/llm.ahk': 'LLM suggestion tooltip',
+		'core/ui/adapters/notice_banner.ahk':
+			'click-through notice banner (game chat indicator) drawn with the tooltip look',
 		'ui/wpm/wpm_widget.ahk': 'floating WPM widget and graph',
 		'platform/system/vision/region_select.ahk':
 			'full-screen region selection overlay and its frame (Ctrl+O, « Ajouter un bouton… »)'
