@@ -194,6 +194,13 @@ local function run_action(mode, outcome, language)
 					state.editor_char = char
 				end,
 			},
+			-- The dynamic hotstrings take the magic key in the same mutation.
+			personal_info = {
+				set_trigger_char = function(char)
+					state.dynamic_char = char
+					return true
+				end,
+			},
 			applyTriggerChar = function(value) return value end,
 			do_reload = function() effects.reloads = effects.reloads + 1 end,
 			notify_feature = function() end,
@@ -290,10 +297,13 @@ helpers.describe("custom terminator and magic-key input validation", function()
 	helpers.it("commits one valid multibyte magic-key scalar", function()
 		local fixture = run_action("valid_magic")
 		helpers.assert_eq(fixture.state.trigger_char, "§")
+		helpers.assert_eq(fixture.state.dynamic_char, "§", "the dynamic hotstrings take it too")
 		helpers.assert_eq(fixture.effects.keymap_sets, 1)
 		helpers.assert_eq(fixture.effects.editor_sets, 1)
 		helpers.assert_eq(fixture.effects.saves, 1)
-		helpers.assert_eq(fixture.effects.reloads, 1)
+		-- Applied live (menu-live-apply-2026-12-09): the menu follows, no reload.
+		helpers.assert_eq(fixture.effects.reloads, 0)
+		helpers.assert_eq(fixture.effects.updates, 1)
 	end)
 end)
 
@@ -307,7 +317,7 @@ helpers.describe("declared Magic trigger native provider", function()
 			helpers.assert_eq(fixture.effects.keymap_sets, 1)
 			helpers.assert_eq(fixture.effects.editor_sets, 1)
 			helpers.assert_eq(fixture.effects.saves, 1)
-			helpers.assert_eq(fixture.effects.reloads, 1)
+			helpers.assert_eq(fixture.effects.reloads, 0)
 		end)
 		helpers.it("keeps the actual paused row with no action in " .. language, function()
 			local fixture = run_action("paused_magic", nil, language)
