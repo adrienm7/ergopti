@@ -587,7 +587,9 @@ def main():
         report["daemon_spans"] = daemon_spans(session.log_text())
 
         # The tray: a fresh daemon under a panel, walked lazily then warm.
-        ready = pathlib.Path(tempfile.mktemp(prefix="ergopti-bench-tray-"))
+        # The session's private mkdtemp root holds the marker: a name reserved
+        # by tempfile.mktemp in the shared /tmp could be taken by another user.
+        ready = session.root / "tray.ready"
         tray = subprocess.Popen(
             [python, "-c", TRAY_PROBE, str(ready), str(args.tray_rounds), "3"],
             env=session.env,
