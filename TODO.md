@@ -529,6 +529,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
+- [ ] **[CODE] Catalogue gate against no-op entries** (maintainer report 2026-12-09, « c → c »; the shown row was
+      in fact « c → c’est » mid-word, fixed by `focus_moved_since`). Fail CI on a shipped entry whose output equals
+      its trigger without its ★, and on an identity entry that is not a listed mask (`arrê`, `emmê`, `honnê`,
+      `p ?`). The same-window reset still drops the start of the word (« ab » of « abc★ » in an address bar): a
+      personal « abc★ » typed through such a reset does not expand there; keeping the buffer across a retitle is open.
+
 - [ ] **[CODE] Live tray commands, the rest** (2026-12-09: on Windows the tap-hold commands, the Gestures switch,
       the TapHolds, MagicKey and Personal categories, the hotstring categories whose reload-only section is off,
       and new Win and physical slots apply live, and the Win broker is acquired again after every slot change; on

@@ -449,17 +449,22 @@ end
 --- Severs text ownership at a focus/title boundary without replaying an old-app
 --- terminator into the new app. Reconciliation stays closed until AX says the
 --- destination is known-normal; ignored/unknown destinations never reopen LLM.
---- The next run starts a word, as on Windows (a new focused control,
---- _PrefixEnsureInputContext) and Linux (onFocusChange): an unknown start let a
---- mid-word rule beat the word-start mask that guards it, so « arrête » typed
---- after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
-local function invalidate_window_context()
+--- After another application or window the next run starts a word, as on
+--- Windows (a new focused control, _PrefixEnsureInputContext): an unknown start
+--- let a mid-word rule beat the word-start mask that guards it, so « arrête »
+--- typed after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
+--- Any other context change (a title, a focused element, the cache's TTL)
+--- leaves the caret where it was, possibly mid-word: a browser's address bar
+--- raises them while a word is typed, and a word start there made « ab »,
+--- reset, « c » offer and fire « c’est » (maintainer report of 2026-12-09).
+--- @param focus_moved boolean Whether the focus moved to another app or window.
+local function invalidate_window_context(focus_moved)
 	CoreState.undoable = nil
 	CoreState.buffer = ""
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
-	CoreState.start_is_word_boundary = true
+	CoreState.start_is_word_boundary = focus_moved == true
 	CoreState.start_is_line_start = false
 	TerminatorReplay.discard_pending("window context changed", true)
 	LLMBridge.set_runtime_quarantined(true)
@@ -1870,11 +1875,12 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	if type(window_generation) == "number"
 		and window_generation ~= _last_window_context_generation
 	then
+		local focus_moved = km_utils.focus_moved_since(_last_window_context_generation)
 		_last_window_context_generation = window_generation
 		-- A focus/title transition severs every relationship between the rolling
 		-- buffer and the new cursor. Keep a held physical terminator untouched here:
 		-- replaying it after focus moved would inject the old app's key into the new.
-		invalidate_window_context()
+		invalidate_window_context(focus_moved)
 	end
 	if is_ignored ~= false then
 		return internal_loopback == true

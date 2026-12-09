@@ -125,8 +125,13 @@ start, where a word-start mask cannot match (`collision_priority_vectors`
 correction `rrê` > `rru` beat its mask `arrê` and « arrête » typed after a
 window or title change became « arrute ». A reset that may land mid-word (a
 paused script, a stale or unreadable event, a failed output) keeps the unknown
-start. `test_word_reset_policy.lua` (macOS) and `test_daemon_smoke.lua` (Linux)
-pin it.
+start. So does a context change that keeps the window: a title, a focused
+element, the macOS classification TTL, the ignore rules (macOS
+`focus_moved_since`, Linux `onFocusChange`'s `moved`). A browser's address bar
+raises them while a word is typed; a known start there made « ab », reset,
+« c★ » offer and type « c’est » mid-word (maintainer, macOS, 2026-12-09).
+`test_word_reset_policy.lua`, `test_focus_moved_since.lua` (macOS),
+`test_lifecycle.lua` and `test_daemon_smoke.lua` (Linux) pin it.
 
 ### project-backspace-steps-per-host
 

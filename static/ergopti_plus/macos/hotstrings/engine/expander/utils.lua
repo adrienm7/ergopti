@@ -1166,6 +1166,12 @@ local _secure_field_focus_owner = nil
 local _ignored_win_titles_ref   = nil
 local _ignored_win_patterns_ref = nil
 local _ignored_win_context_generation = 0
+-- The context generation of the last advance that moved the focus to another
+-- application or window. Every other advance (a title, a focused element, the
+-- cache's TTL, an unreadable AX answer, the ignore rules) keeps the caret where
+-- it may be mid-word: in a browser's address bar these fire while a word is
+-- typed, and a word start declared there let « ab », reset, « c★ » expand.
+local _ignored_win_focus_generation = 0
 -- Tracking is opened explicitly by keymap.start(). Keeping the module closed
 -- before that lifecycle edge prevents a stray caller from arming AX callbacks
 -- before the owning event taps exist.
@@ -1259,6 +1265,9 @@ local function invalidate_ignored_win_cache(source)
 	_secure_field_cache_value = nil
 	_text_destination = nil
 	_ignored_win_context_generation = _ignored_win_context_generation + 1
+	if source == "app" or source == "window" then
+		_ignored_win_focus_generation = _ignored_win_context_generation
+	end
 	-- Every scheduled refresh carries this epoch. If native timer cancellation
 	-- fails, the old callback can still run but may not publish its stale probe.
 	_ignored_win_refresh_generation = _ignored_win_refresh_generation + 1
@@ -1561,6 +1570,10 @@ local function observe_ignored_win_identity(win, app_name, title)
 	end
 	if changed then
 		_ignored_win_context_generation = _ignored_win_context_generation + 1
+		-- Another window or application, unless only the title moved on.
+		if _ignored_win_last_window_key ~= nil and window_key ~= _ignored_win_last_window_key then
+			_ignored_win_focus_generation = _ignored_win_context_generation
+		end
 	end
 	_ignored_win_last_identity = identity
 	_ignored_win_last_window_key = window_key
@@ -2010,6 +2023,15 @@ function M.ignored_window_activity()
 	for source, count in pairs(_ignored_win_activity.invalidations) do invalidations[source] = count end
 	return { probes = _ignored_win_activity.probes, retitle = _ignored_win_activity.retitle,
 		invalidations = invalidations }
+end
+
+--- Whether the focus moved to another application or window after the context
+--- generation `since`: only such a move puts the caret at a known word start.
+--- @param since integer A context generation the caller already handled.
+--- @return boolean moved
+function M.focus_moved_since(since)
+	assert(type(since) == "number", "focus_moved_since needs a context generation")
+	return _ignored_win_focus_generation > since
 end
 
 --- Invalidates a clean classification after the runtime ignore rules mutate.
