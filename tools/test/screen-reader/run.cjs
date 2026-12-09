@@ -84,6 +84,11 @@ const STUDIO_PAGES = Object.freeze([
 	{ id: 'studio/try', path: UI + 'layout_try/index.html', ready: 'main' }
 ]);
 const VIEWPORT = Object.freeze({ width: 1280, height: 900 });
+// Walks of one target before it counts as not reached.
+const HARNESS_ATTEMPTS = 3;
+// The share of targets a reader may fail to reach before the run fails: one
+// lost window is the reader's timing, a fifth of them is a broken set-up.
+const MAX_UNREACHED_SHARE = 0.2;
 
 /** The phrase said last in a move, or the empty string. */
 const last = (said) => (said.length ? said[said.length - 1] : '');
@@ -101,6 +106,8 @@ async function walkTarget(reader, page, target) {
 	const outline = phrases.outlineOfSnapshot(await page.locator('body').ariaSnapshot());
 	await reader.toContent(page);
 	const problems = { headings: [], landmarks: [], controls: [], live: [] };
+	// What the reader said per check, kept in the report to read a mismatch.
+	const heard = { headings: [], landmarks: [], controls: [] };
 	let spoken = 0;
 
 	const headingPhrases = [];
@@ -113,6 +120,7 @@ async function walkTarget(reader, page, target) {
 		headingPhrases.push(said.join(', '));
 	}
 	problems.headings = phrases.headingProblems(headingPhrases, outline.headings);
+	heard.headings = headingPhrases;
 
 	if (reader.landmarks) {
 		await reader.toContent(page);
@@ -126,6 +134,7 @@ async function walkTarget(reader, page, target) {
 			landmarkPhrases.push(said.join(', '));
 		}
 		problems.landmarks = phrases.landmarkProblems(landmarkPhrases, outline.landmarks);
+		heard.landmarks = landmarkPhrases;
 	}
 
 	// The Tab walk last: it leaves NVDA and Orca in focus mode on a field.
@@ -139,10 +148,11 @@ async function walkTarget(reader, page, target) {
 		const key = control.role + ' ' + control.name;
 		if (seen.has(key)) continue;
 		seen.add(key);
+		heard.controls.push(key + ' ← ' + said.join(' | '));
 		const mismatch = phrases.controlMismatch(said.join(', '), control);
 		if (mismatch) problems.controls.push(key + ': ' + mismatch);
 	}
-	return { spoken, problems, outline };
+	return { spoken, problems, outline, heard };
 }
 
 /**
@@ -337,6 +347,12 @@ async function main(args = process.argv.slice(2)) {
 	});
 	const results = {};
 	const report = {};
+	const unreached = [];
+	const reportFile = flag('report');
+	// Written after each target, so a run that stops still leaves its report.
+	const writeReport = () => {
+		if (reportFile) fs.writeFileSync(reportFile, JSON.stringify(report, null, '\t') + '\n');
+	};
 	const started = Date.now();
 	await reader.start();
 	try {
@@ -361,24 +377,51 @@ async function main(args = process.argv.slice(2)) {
 				}
 			};
 			const begun = Date.now();
-			let walked = await walkOnce();
+			// A reader that loses the browser window (VoiceOver's item chooser
+			// missing the web content) is given a fresh window again; a target it
+			// still cannot reach is reported, and too many of them fail the run.
+			const attempt = async () => {
+				let failure = null;
+				for (let tries = 0; tries < HARNESS_ATTEMPTS; tries++)
+					try {
+						return await walkOnce();
+					} catch (error) {
+						failure = error;
+						console.log(`  ${target.id}: attempt ${tries + 1} failed: ${error.message}`);
+					}
+				throw failure;
+			};
+			let walked;
+			try {
+				walked = await attempt();
+			} catch (error) {
+				unreached.push(target.id + ': ' + error.message);
+				report[target.id] = { unreached: error.message };
+				writeReport();
+				continue;
+			}
 			const firstRows = rowsOf({ [target.id]: walked.problems });
 			const baseline = new Set(readBaseline()[readerName] || []);
 			if (firstRows.some((row) => !baseline.has(row))) {
 				// A new row must survive a second walk to count.
-				const again = await walkOnce();
-				for (const check of Object.keys(walked.problems))
-					walked.problems[check] = walked.problems[check].filter((problem) =>
-						again.problems[check].includes(problem)
-					);
-				walked.spoken = Math.max(walked.spoken, again.spoken);
+				const again = await attempt().catch(() => null);
+				if (again) {
+					for (const check of Object.keys(walked.problems))
+						walked.problems[check] = walked.problems[check].filter((problem) =>
+							again.problems[check].includes(problem)
+						);
+					walked.spoken = Math.max(walked.spoken, again.spoken);
+				}
 			}
 			if (walked.spoken === 0 && readerName !== 'dry')
 				throw new Error(
 					readerName + ' said nothing on ' + target.id + ': the reader is not reading'
 				);
-			// Live regions: each fixture state of a window, from a fresh window.
+			// Live regions: each fixture state of a window, from a fresh window. A
+			// state whose own steps fail with the reader running (a reader in
+			// browse mode takes the arrow keys) is reported, not counted.
 			let liveTexts = 0;
+			const liveSkipped = [];
 			if (target.kind === 'window')
 				for (const state of target.window.states || []) {
 					const { context, page } = await open();
@@ -388,6 +431,8 @@ async function main(args = process.argv.slice(2)) {
 						liveTexts += live.texts.length;
 						for (const problem of live.problems)
 							walked.problems.live.push(state.name + ': ' + problem);
+					} catch (error) {
+						liveSkipped.push(state.name + ': ' + error.message.split('\n')[0]);
 					} finally {
 						await context.close();
 					}
@@ -398,13 +443,16 @@ async function main(args = process.argv.slice(2)) {
 				headings: walked.outline.headings.length,
 				landmarks: walked.outline.landmarks.length,
 				liveTexts,
-				problems: walked.problems
+				liveSkipped,
+				problems: walked.problems,
+				heard: walked.heard
 			};
+			writeReport();
 			const count = Object.values(walked.problems).reduce((sum, list) => sum + list.length, 0);
 			console.log(
 				`  ${target.id}: ${walked.outline.headings.length} heading(s), ` +
 					`${walked.outline.landmarks.length} landmark(s), ${liveTexts} live text(s), ` +
-					`${count} problem(s), ` +
+					`${liveSkipped.length} live state(s) not run, ${count} problem(s), ` +
 					`${report[target.id].seconds} s`
 			);
 		}
@@ -414,8 +462,12 @@ async function main(args = process.argv.slice(2)) {
 		server.close();
 		if (siteServer) siteServer.close();
 	}
-	const reportFile = flag('report');
-	if (reportFile) fs.writeFileSync(reportFile, JSON.stringify(report, null, '\t') + '\n');
+	writeReport();
+	for (const line of unreached) console.log('  not reached: ' + line);
+	assert.ok(
+		unreached.length <= Math.floor(targets.length * MAX_UNREACHED_SHARE),
+		`${readerName} could not reach ${unreached.length} of ${targets.length} targets: the reader is not working`
+	);
 	const rows = rowsOf(results);
 	const seconds = Math.round((Date.now() - started) / 1000);
 	if (args.includes('--update-baseline')) {

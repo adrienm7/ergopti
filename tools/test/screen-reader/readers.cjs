@@ -126,7 +126,9 @@ function orcaReader() {
 		async toContent(page) {
 			const title = cleanTitle(await page.title());
 			for (let attempt = 0; ; attempt++) {
-				await orca.perform(orcaKeyCodeCommands.PresentTitle, { capture: 'initial' });
+				await orca.perform(orcaKeyCodeCommands.WhereAmIPresenter.PresentTitle, {
+					capture: 'initial'
+				});
 				if (cleanTitle(await orca.lastSpokenPhrase()).includes(title)) break;
 				if (attempt === MAX_FOCUS_ATTEMPTS)
 					throw new Error('Orca could not reach the browser window « ' + title + ' »');
@@ -137,7 +139,7 @@ function orcaReader() {
 			await page.locator('body').focus();
 			await page.locator('body').click({ position: { x: 1, y: 1 } });
 			await page.locator('body').blur();
-			await orca.perform(orcaKeyCodeCommands.StartOfFile, { capture: false });
+			await orca.perform(orcaKeyCodeCommands.CaretNavigator.StartOfFile, { capture: false });
 		}
 	});
 }
