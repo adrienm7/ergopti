@@ -110,6 +110,24 @@ test("ordered receipts wait for every native retirement", function()
 	expect(f.calls[1].options.owner == http.owner and f.calls[9].options.owner == http.owner, "all native ports share the exact named transaction owner")
 end)
 
+-- The install window showed no counter: the archive download had no port to
+-- tell it the bytes received.
+test("(ollama-install-progress) the archive download tells its bytes and size", function()
+	local f = fixture()
+	local told = {}
+	f.options.on_progress = function(done, total) told[#told + 1] = done .. "/" .. total end
+	f.start()
+	f.through(5)
+	local http = f.calls[6].options
+	expect(type(http.on_progress) == "function", "the download carries a progress port")
+	http.on_progress(1000); http.on_progress(1438364593 + 7)
+	expect(table.concat(told, ",") == "1000/1438364593,1438364593/1438364593",
+		"bytes are capped at the pinned size: " .. table.concat(told, ","))
+	local quiet = fixture()
+	quiet.start(); quiet.through(5)
+	expect(quiet.calls[6].options.on_progress == nil, "no observer, no port")
+end)
+
 test("authorizer cannot mutate admitted official asset scalars", function()
 	local f = fixture()
 	local changed

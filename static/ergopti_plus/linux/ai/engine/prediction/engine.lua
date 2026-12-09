@@ -4048,12 +4048,19 @@ function M.enable(on_changed)
 					local message_key, install_class = require("ai.engine.ollama.install_error_messages").for_result(result)
 					Logger.error(LOG, "Local Ollama repair refused; its native cleanup owner remains retained until acknowledgment: %s (install class %s: %s).",
 						tostring(result.error), tostring(install_class), tostring(result.install_failure))
-					if owner.source.diagnostic_current(handle) then
-						local delivered = require("platform.system.notifier").send(I18n.get(message_key), {
-							title = I18n.get("ollama.fail_title"), level = "error",
-						})
-						if delivered ~= true then Logger.warn(LOG, "The local Ollama failure notice was not delivered.") end
+					-- An open model page showed « running » after a failure: it is
+					-- redrawn from the repair state noted above.
+					if not frame.cancelled and _runtime_request == frame and _runtime_owner == owner
+						and frame.epoch == _runtime_app_epoch and type(on_changed) == "function" then on_changed() end
+					-- A failure is always told: a source that changed since the repair
+					-- started (a newer config) does not make the install succeed.
+					if not owner.source.diagnostic_current(handle) then
+						Logger.warn(LOG, "The local Ollama repair failed after its source changed; the failure is still shown.")
 					end
+					local delivered = require("platform.system.notifier").send(I18n.get(message_key), {
+						title = I18n.get("ollama.fail_title"), level = "error",
+					})
+					if delivered ~= true then Logger.warn(LOG, "The local Ollama failure notice was not delivered.") end
 				end)
 				return nil
 			end
