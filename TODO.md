@@ -328,12 +328,6 @@ waits for the maintainer's review).
     then the app window asks the user to tick the sections, as the site does.
   - Built-in corpora in the app: their texts are not shipped (the tables are), so the app refuses them as
     `corpus_text_unavailable`; ship or stream the texts, or let the host read them.
-  - Word lists (`word_frequencies`) are not typed (each word would be typed alone, weighted by its count).
-  - The same option in the editor's analysis panel and in the Optimiser.
-  - Not modelled yet: the cascade of `cascade_max_arrows`, the collision priority tiers, the user's own end
-    characters and `terminator_consume`, the dynamic hotstrings; a keystroke counted as one character, not as the
-    presses of the analysed layout.
-  - Run the transform off the main thread: about 1 s per 300,000 characters (Swann, every section).
 
 ## Touches de jeu (maintainer decision, 2026-11-26, for v1.0.10)
 
