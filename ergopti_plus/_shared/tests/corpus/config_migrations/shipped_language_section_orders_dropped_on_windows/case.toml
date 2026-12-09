@@ -5,4 +5,4 @@ description = "A Windows 1.0.9 configuration's section orders already under a Fr
 drivers = ["ahk"]
 outcome = "migrated"
 from_version = 20
-to_version = 26
+to_version = 27

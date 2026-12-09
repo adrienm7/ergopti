@@ -164,4 +164,16 @@ function M.read_shipped(path)
 	return content
 end
 
+--- The shipped registry and action vocabulary every layer edit validates against.
+--- @param shared_root string The _shared tree.
+--- @return table ctx Layers.load_context result; raises on a broken shipped file.
+function M.load_context(shared_root)
+	return Layers.load_context({
+		shared_root = shared_root,
+		json_decode = require("core.text.engine.json").decode,
+		toml_decode = require("core.text.engine.toml_codec").decode,
+		read_file   = M.read_shipped,
+	})
+end
+
 return M

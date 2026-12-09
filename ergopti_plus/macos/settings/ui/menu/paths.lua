@@ -28,6 +28,7 @@ local NativePath = require("core.fs.engine.native_path")
 local WebviewResult = require("core.ui.adapters.webview_result")
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local DeferredWork = require("core.timing.engine.deferred_work")
 local text_utils = require("core.text.engine.utils")
 local i18n   = require("core.i18n.engine.i18n")
@@ -67,11 +68,7 @@ local _opening_webview = false
 
 
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — path editor not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "path editor not initialized")
 end
 
 --- Initializes the path editor and the resolver behind it.

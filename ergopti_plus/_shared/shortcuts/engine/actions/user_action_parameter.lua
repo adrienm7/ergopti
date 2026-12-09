@@ -261,4 +261,25 @@ function M.first_line(text, maximum)
 	return nil
 end
 
+--- Reports a run_command binding whose output passed the byte cap.
+--- @param logger table The driver's logger.
+--- @param tag string The driver's log tag.
+--- @param notify function The driver's user notice notify(key, ...).
+--- @param max_bytes integer The cap.
+function M.report_output_overflow(logger, tag, notify, max_bytes)
+	logger.error(tag, "The command of a run_command binding printed more than %d bytes and was stopped.", max_bytes)
+	notify("user_actions.command_output_too_large", max_bytes)
+end
+
+--- Tells the user a run_command binding failed. The stderr line may quote the
+--- command, so it goes only to the user's own notification, never to the log.
+--- @param notify function The driver's user notice notify(key, ...).
+--- @param code string The exit code or the failure.
+--- @param stderr string|nil The command's error output.
+function M.notify_command_failed(notify, code, stderr)
+	local line = M.first_line(stderr, M.NOTICE_LINE_BYTES)
+	if line then notify("user_actions.command_failed_detail", code, line)
+	else notify("user_actions.command_failed", code) end
+end
+
 return M

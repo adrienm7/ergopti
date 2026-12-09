@@ -11,6 +11,9 @@
 ; reaches another program. Shift is set in this thread's keyboard state only.
 ; The window stays off screen and without the activation it would take from
 ; the desktop; every window the capture shows is closed before it returns.
+; Given an accessibility reader (tests/support/native_a11y_tree.ahk), the walk
+; also checks what a screen reader is told of the window and of each control
+; Tab reaches.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -104,9 +107,13 @@ _NativeWalk_Press(Focused, Backward) {
 ; the focus comes back to the first one.
 ; @returns {Map} "order" (top-level hwnds met), "closed" (back at the start),
 ;   "stuck" (the hwnd a press could not leave, else 0), "left" (focus outside).
-_NativeWalk_Direction(GuiObj, Start, Backward, Bound) {
+; @param OnStop {Func|Integer} Called with the focused handle at each stop
+;   reached, the first one included; 0 for none.
+_NativeWalk_Direction(GuiObj, Start, Backward, Bound, OnStop := 0) {
 	Result := Map("order", [Start], "closed", false, "stuck", 0, "left", false)
 	DllCall("SetFocus", "Ptr", Start)
+	if OnStop
+		OnStop.Call(DllCall("GetFocus", "Ptr"))
 	loop Bound {
 		Focused := DllCall("GetFocus", "Ptr")
 		Before := _NativeWalk_TopChild(GuiObj.Hwnd, Focused)
@@ -125,18 +132,29 @@ _NativeWalk_Direction(GuiObj, Start, Backward, Bound) {
 			return Result
 		}
 		Result["order"].Push(After)
+		if OnStop
+			OnStop.Call(DllCall("GetFocus", "Ptr"))
 	}
 	return Result
 }
 
 ; Walks GuiObj, which must be shown, and names every keyboard failure.
 ; @param GuiObj {Gui}
+; @param Reader {NativeA11yReader|Integer} Also reads the accessibility tree
+;   and the focus at each forward stop; 0 walks the keyboard only.
 ; @returns {Map} "title", "stops" (expected count), "forward", "backward"
-;   (hwnd arrays) and "problems" (an empty Array when the walk is clean).
-NativeKeyboardWalk(GuiObj) {
+;   (hwnd arrays), "problems" (an empty Array when the walk is clean) and,
+;   with a reader, "a11y" (NativeA11yTree_Audit's result).
+NativeKeyboardWalk(GuiObj, Reader := 0) {
 	Title := WinGetTitle("ahk_id " . GuiObj.Hwnd)
 	Stops := NativeWalk_ExpectedStops(GuiObj)
 	Walk := Map("title", Title, "stops", Stops.Length, "forward", [], "backward", [], "problems", [])
+	OnStop := 0
+	if Reader {
+		Tree := NativeA11yTree_Audit(GuiObj, Reader)
+		Walk["a11y"] := Tree
+		OnStop := (Focused) => NativeA11yTree_CheckFocus(Tree, Reader, Focused)
+	}
 	Problems := Walk["problems"]
 	if Stops.Length == 0
 		return Walk
@@ -150,7 +168,7 @@ NativeKeyboardWalk(GuiObj) {
 	Bound := Stops.Length + 1
 	for Direction in [false, true] {
 		Name := Direction ? "Shift+Tab" : "Tab"
-		Pass := _NativeWalk_Direction(GuiObj, Start, Direction, Bound)
+		Pass := _NativeWalk_Direction(GuiObj, Start, Direction, Bound, Direction ? 0 : OnStop)
 		Walk[Direction ? "backward" : "forward"] := Pass["order"]
 		if Pass["left"]
 			Problems.Push(Title . ": " . Name . " moves the focus out of the window")
@@ -207,8 +225,9 @@ _NativeWalk_OpenerWaits(Stack) {
 ; A window Open waits on is walked on the first timer turn of that wait; one
 ; it leaves open is walked once Open returns.
 ; @param Open {Func} Opens one or more native windows.
+; @param Reader {NativeA11yReader|Integer} As NativeKeyboardWalk.
 ; @returns {Array} The walks, one per window shown.
-NativeKeyboardWalk_Capture(Open) {
+NativeKeyboardWalk_Capture(Open, Reader := 0) {
 	Walks := []
 	Pending := []
 	Shown := []
@@ -240,7 +259,7 @@ NativeKeyboardWalk_Capture(Open) {
 			Hwnd := Entry["hwnd"]
 			if !DllCall("IsWindow", "Ptr", Hwnd)
 				continue
-			Walks.Push(NativeKeyboardWalk(Entry["gui"]))
+			Walks.Push(NativeKeyboardWalk(Entry["gui"], Reader))
 			PostMessage(0x0010, 0, 0, , "ahk_id " . Hwnd)    ; WM_CLOSE
 			Sleep(-1)
 		}

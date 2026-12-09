@@ -57,6 +57,8 @@ body {
 	align-items: flex-start;
 	border-bottom: 1px solid var(--border);
 	display: flex;
+	/* The buttons go under the title in a narrow window (WCAG 1.4.10). */
+	flex-wrap: wrap;
 	gap: 16px;
 	justify-content: space-between;
 	padding: 16px 20px;
@@ -81,6 +83,7 @@ body {
 
 .topbar .actions {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	list-style: none;
 	-webkit-app-region: no-drag;
@@ -119,6 +122,8 @@ body {
 	background: var(--surface-2);
 	border-bottom: 1px solid var(--border);
 	display: flex;
+	/* The label goes above the list in a narrow window (WCAG 1.4.10). */
+	flex-wrap: wrap;
 	gap: 8px;
 	padding: 8px 20px;
 }
@@ -204,6 +209,8 @@ main {
 .row {
 	align-items: center;
 	display: flex;
+	/* The fields take more rows in a narrow window (WCAG 1.4.10). */
+	flex-wrap: wrap;
 	gap: 16px;
 	list-style: none;
 }
@@ -333,4 +340,29 @@ main {
 	list-style: none;
 	margin: 0;
 	padding: 0;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 1/ Small Window ======= */
+/* =============================== */
+/* =============================== */
+
+/* A window narrowed to 320 CSS px or zoomed to 400 % (WCAG 1.4.10), below
+   every size the app opens it at, cannot hold its fixed panes: the document grows with its content and scrolls,
+   rather than cutting what passes the window's hidden edge
+   (tools/test/browser/app-windows-zoom). */
+@media (max-width: 400px), (max-height: 300px) {
+	html,
+	body {
+		height: auto;
+		min-height: 100%;
+		overflow: visible;
+	}
+
+	/* A group's or a section's fields go under its title. */
+	.cat-head,
+	.sec {
+		grid-template-columns: 1fr;
+	}
 }

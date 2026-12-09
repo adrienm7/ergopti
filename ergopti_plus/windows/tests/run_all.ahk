@@ -127,6 +127,8 @@ _TestResultsBeginRun()
 #Include support/native_cli_diagnostics.ahk
 #Include support/receiving_profile.ahk
 #Include support/native_keyboard_walk.ahk
+#Include support/pixel_probe.ahk
+#Include support/native_a11y_tree.ahk
 #Include support/child_receipt.ahk
 
 ; Stubs second — they define ScriptInformation, Features, SendNewResult,
@@ -940,7 +942,9 @@ _LLM_Deps_State := "ready"
 #Include unit/modules/keymap/test_keylayout_emulation.ahk
 #Include unit/modules/keymap/test_game_keys.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat.ahk
+#Include unit/hotstrings/engine/expander/test_game_chat_vision.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_mode.ahk
+#Include unit/hotstrings/engine/expander/test_game_chat_vision_loop.ahk
 #Include unit/modules/keymap/test_keylayout_altgr_characterization.ahk
 #Include unit/modules/keymap/test_keylayout_canonical_source.ahk
 #Include unit/hotstrings/engine/magic_key/test_source_hotkeys.ahk
@@ -1494,6 +1498,7 @@ global _AhkSubDir := ""
 #Include unit/platform/system/test_native_keyboard_walk.ahk
 #Include unit/tray/test_notify_icon.ahk
 #Include unit/tray/test_menu_font.ahk
+#Include unit/tray/test_menu_font_pixels.ahk
 #Include unit/modules/keystats/test_keystats_network_transitions.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
@@ -2517,6 +2522,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/catalogue/test_activate_hotstrings_commits_synchronously.ahk
 #Include unit/core/text/toml/test_cache_builder_strips_header_comment.ahk
 #Include unit/core/lifecycle/engine/test_bundle_skip_validation.ahk
+#Include unit/core/lifecycle/engine/test_bundle_workspace_sweep.ahk
 #Include unit/core/lifecycle/engine/test_startup_smoke_receipt.ahk
 #Include unit/modules/shortcuts/test_clipboard_history_paste.ahk
 #Include unit/modules/updater/test_changelog_request_epoch.ahk
@@ -2608,6 +2614,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/remap/tap_hold/test_tap_hold_global_transaction.ahk
 #Include unit/platform/remap/tap_hold/test_tap_hold_duration_transaction.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
+#Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include meta/core/lifecycle/engine/test_boot_profile_retroactive_stamps.ahk
 #Include meta/modules/shortcuts/test_clipboard_history_paste_wiring.ahk
 #Include meta/suite/test_fast_timer_inventory.ahk

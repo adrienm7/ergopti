@@ -187,4 +187,95 @@ function M.init_message(record, report, log_path, more, redact)
 	}
 end
 
+
+--- Loads the error policy from the shared tree and the Debug menu setting.
+--- @param logger table The driver's logger.
+--- @param log string The driver's log tag.
+--- @param initialised boolean Whether the driver already holds a policy.
+--- @param adopt function adopt(policy, decisions) -> enabled, keeping them in the driver.
+--- @return boolean initialised
+function M.init_shared(logger, log, initialised, adopt)
+	return M.init(logger, log, initialised,
+		function() return require("core.fs.engine.paths").shared("diagnostics/data/error_policy.json") end, adopt)
+end
+
+--- Changes the Debug menu switch through the driver's persistence, then ends
+--- the change (M.enabled_changed).
+--- @param logger table The driver's logger.
+--- @param log string The driver's log tag.
+--- @param enabled any The requested value.
+--- @param persist function persist(enabled) -> boolean, the driver's admission and save.
+--- @param retire function retire() drops the scheduled window, when there is one.
+--- @return boolean saved
+function M.set_enabled(logger, log, enabled, persist, retire)
+	if not persist(enabled) then return false end
+	return M.enabled_changed(logger, log, enabled, retire)
+end
+
+--- Ends a change of the Debug menu switch once it is saved: a window scheduled
+--- while the switch is turned off is dropped, and the change is logged.
+--- @param logger table The driver's logger.
+--- @param log string The driver's log tag.
+--- @param enabled any The saved value.
+--- @param retire function retire() drops the scheduled window, when there is one.
+--- @return boolean saved Always true.
+function M.enabled_changed(logger, log, enabled, retire)
+	if not enabled then retire() end
+	logger.debug(log, "Error window %s.", enabled and "enabled" or "disabled")
+	return true
+end
+
+--- Reports one failure on GitHub exactly as the window's Report button does:
+--- the same diagnostics report, redacted, the same prefilled issue form. Every
+--- step re-checks that its owner, the window's scope generation and the module
+--- are still current; a stale report does nothing.
+--- @param o table The driver's ports { module = the error window module, build(record) -> fields,
+---   context(fields) -> redaction context, logger, log }; the report is performed by
+---   the driver's diagnostics.ui.healthcheck.report.
+--- @param record table { kind = "error", module, message, time }
+--- @param complete function complete(ok, missing) with the actual report outcome.
+--- @param current function current() -> boolean, the originating action owner.
+--- @param scope table The window's scope { idle, generation }.
+--- @return table|nil request Cancellable report request.
+function M.report(o, record, complete, current, scope)
+	assert(type(current) == "function" and type(complete) == "function",
+		"Error reporting needs its current owner and completion")
+	local generation = scope.generation()
+	local function owned()
+		return current() == true and generation == scope.generation() and scope.idle() and package.loaded["diagnostics.ui.error_dialog"] == o.module
+	end
+	if not owned() then return nil end
+	local ok_report, fields = pcall(o.build, record)
+	if not owned() then return nil end
+	if not ok_report then
+		o.logger.error(o.log, "The report of '%s' could not be built: %s.", tostring(record and record.module), tostring(fields))
+		if owned() then complete(false) end
+		return nil
+	end
+	local shared = require("diagnostics.engine.healthcheck.share").document(fields.snapshot, fields.documents.schema,
+		require("core.i18n.engine.i18n").get(fields.documents.schema.share_policy.notice_key))
+	if not owned() then return nil end
+	return require("diagnostics.ui.healthcheck.report").perform({ action = "report", text = shared.text, fields = shared.fields },
+		fields.paths, fields.documents, o.context(fields), nil, fields.snapshot, {
+			current = owned,
+			complete = function(result) if owned() then complete(result.ok == true, result.missing == true) end end,
+		})
+end
+
+--- The page's first message, its details pane holding the exact share document
+--- Copy and Report use, built from the same captured snapshot.
+--- @param session table { record, report, log_path, snapshot, documents }.
+--- @param more integer Errors folded into this window so far.
+--- @param rules table The redaction rules.
+--- @param context table The redaction context.
+--- @return table message
+function M.page_message(session, more, rules, context)
+	local Redact = require("diagnostics.engine.reports.redact")
+	local function redact(text) return Redact.apply(text, rules, context) end
+	local message = M.init_message(session.record, session.report, session.log_path, more, redact)
+	message.text = require("diagnostics.engine.healthcheck.share").document(session.snapshot, session.documents.schema,
+		require("core.i18n.engine.i18n").get(session.documents.schema.share_policy.notice_key)).text
+	return message
+end
+
 return M

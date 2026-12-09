@@ -1276,8 +1276,11 @@ GestureShowManualTutorialDialog() {
 		tg.MarginX := 18
 		tg.MarginY := 14
 		
-		; Instructions in a read-only Edit (selectable text).
+		; Instructions in a read-only Edit (selectable text), under a caption: a
+		; screen reader names an edit by the text just before it, and without
+		; one it read a nameless box (a11y-tree-2026-12-07).
 		; Sized to fit the 10 slots without a scrollbar (h380).
+		tg.AddText("w480", t("onboarding.gestures.register_manual"))
 		instructions := GestureBuildSetupInstructions()
 		hEdit := tg.AddEdit("ReadOnly w480 h380 -Wrap", instructions)
 		

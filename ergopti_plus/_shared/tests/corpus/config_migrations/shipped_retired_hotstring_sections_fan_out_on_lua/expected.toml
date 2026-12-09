@@ -1,0 +1,49 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_sections_fan_out_on_lua/expected.toml
+
+[_meta]
+schema_version = 27
+
+[hotstrings.groups]
+french_autocorrection = true
+
+[hotstrings.modules.autocorrection]
+data_science = true
+typesetting = true
+acronyms_tech = false
+acronyms_general = false
+brands_risky = false
+media = false
+brands_consumer = true
+brands_dev = true
+
+[hotstrings.modules.french_autocorrection]
+circumflex_ambiguous = true
+ou = false
+proper_names = true
+circumflex = false
+diaeresis = false
+ligature_oe = false
+foreign_words = false
+typos = true
+symbol_spacing = true
+inversion_hyphen = false
+imperative_hyphen = false
+elision = true
+acronyms = false
+
+[hotstrings.modules.english_autocorrection]
+contractions = true
+
+[hotstrings.modules.french_magickey]
+abbreviations_everyday = true
+abbreviations_work = true
+abbreviations_tech = true
+ordinals = true
+places = true
+
+[hotstrings.modules.magickey]
+text_expansion_brands = true
+text_expansion_git = true
+
+[hotstrings.modules.english_magickey]
+abbreviations = true

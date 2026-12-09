@@ -184,7 +184,7 @@ content = [
 "platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "modules/keystats/" = ["metrics.**"]
 # Game mode and chat mode: the state machine reads the keys and the held modifiers behind the grab.
-"modules/keymap/game_keys_focus.lua" = ["layout.game_chat_default_keys", "layout.game_chat_keys", "layout.game_chat_resync_key"]
+"modules/keymap/game_keys_focus.lua" = ["layout.game_chat_default_keys", "layout.game_chat_keys", "layout.game_chat_resync_key", "layout.game_chat_vision", "layout.game_chat_vision_interval_ms"]
 # The touchpad reader and the gesture actions; gestures/ui/ is the menu.
 "gestures/engine/" = ["gestures.**"]
 

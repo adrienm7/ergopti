@@ -470,7 +470,13 @@
 
 			var heading = HEADING.exec(line);
 			if (heading) {
-				var h = document.createElement('h' + heading[1].length);
+				// The tag is the level a screen reader reads (options.headingTag, from
+				// topLevel); the class keeps the Markdown level, which the look follows.
+				var level = heading[1].length;
+				var h = document.createElement(
+					'h' + (options.headingTag ? options.headingTag(level) : level)
+				);
+				h.className = 'md-h' + level;
 				_parseInline(heading[2] || '', h, options, false);
 				parent.appendChild(h);
 				i++;
@@ -647,51 +653,75 @@
 	 * @param {{allow: function(string): boolean, open: function(string)}} options
 	 *   allow() decides which https: URLs become clickable; open() receives the
 	 *   URL of a clicked link. Without them every link renders as plain text.
-	 *   topLevel (1 to 6), when given, is the level a screen reader reads the
-	 *   shallowest heading at, the others following (aria-level, so the look of
-	 *   each heading stays): a release body's « ### » under the window's h1.
+	 *   topLevel (1 to 6), when given, is the level the shallowest heading is
+	 *   built at, the others following without a gap: a release body's « ### »
+	 *   becomes an h2 under the window's h1. The tag is the level read
+	 *   (HTML_CodeSniffer's G141 and the screen readers read the tag, not an
+	 *   aria-level); the class md-h1 to md-h6 keeps the Markdown level, which
+	 *   the pages' styles follow, so each heading keeps its look.
 	 */
 	function renderMarkdownInto(container, source, options) {
 		if (!container) throw new Error('renderMarkdownInto requires a container element');
+		var settings = options || {};
+		if (settings.topLevel !== undefined) _checkTopLevel(settings.topLevel);
 		var text = typeof source === 'string' ? source : '';
 		// HTML comments are invisible on GitHub; everything else stays literal.
 		text = text
 			.replace(/\r\n?/g, '\n')
 			.replace(/<!--[\s\S]*?-->/g, '')
 			.replace(/\t/g, '    ');
+		var lines = text.split('\n');
 		container.replaceChildren();
-		_renderBlocks(text.split('\n'), container, options || {}, false);
-		if (options && options.topLevel !== undefined) _levelHeadings(container, options.topLevel);
+		_renderBlocks(lines, container, settings, false);
+		if (settings.topLevel === undefined) return;
+		// The first pass finds the levels the body uses; the second builds each
+		// heading at the level it is read at.
+		var headingTag = _headingTags(container, settings.topLevel);
+		if (!headingTag) return;
+		var leveled = {};
+		for (var name in settings) {
+			if (Object.prototype.hasOwnProperty.call(settings, name)) leveled[name] = settings[name];
+		}
+		leveled.headingTag = headingTag;
+		container.replaceChildren();
+		_renderBlocks(lines, container, leveled, false);
 	}
 
-	/** Reads the container's headings from topLevel down, keeping their gaps closed. */
-	function _levelHeadings(container, topLevel) {
+	/** Refuses a topLevel that is not a heading level. */
+	function _checkTopLevel(topLevel) {
 		if (!(topLevel >= 1 && topLevel <= 6 && topLevel % 1 === 0))
 			throw new Error('renderMarkdownInto topLevel must be an integer from 1 to 6');
-		var headings = [];
+	}
+
+	/**
+	 * Maps each Markdown level the container's headings use to the level it is
+	 * read at: from topLevel down, keeping their gaps closed.
+	 * @param {Element} container - The body rendered at its Markdown levels.
+	 * @param {number} topLevel - The level of the shallowest heading.
+	 * @returns {?function(number): number} Null when the body has no heading.
+	 */
+	function _headingTags(container, topLevel) {
+		var levels = [];
 		(function collect(node) {
 			// children: the elements (a test double may list its text nodes there too).
 			var kids = node.children || node.childNodes;
 			for (var c = 0; c < kids.length; c++) {
 				var child = kids[c];
 				if (child.nodeType !== 1) continue;
-				if (/^h[1-6]$/i.test(child.tagName)) headings.push(child);
+				if (/^h[1-6]$/i.test(child.tagName)) levels.push(Number(child.tagName.slice(1)));
 				else collect(child);
 			}
 		})(container);
-		if (!headings.length) return;
-		var levels = [];
-		for (var k = 0; k < headings.length; k++) levels.push(Number(headings[k].tagName.slice(1)));
+		if (!levels.length) return null;
 		// Each distinct level, shallowest first, takes the next level from topLevel.
 		var distinct = levels
 			.filter(function (level, index) {
 				return levels.indexOf(level) === index;
 			})
 			.sort();
-		for (var j = 0; j < headings.length; j++) {
-			var read = Math.min(6, topLevel + distinct.indexOf(levels[j]));
-			if (read !== levels[j]) headings[j].setAttribute('aria-level', String(read));
-		}
+		return function (level) {
+			return Math.min(6, topLevel + distinct.indexOf(level));
+		};
 	}
 
 	global.renderMarkdownInto = renderMarkdownInto;

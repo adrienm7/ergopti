@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- The only Hammerspoon calls of the anti-sleep auto-clicker's session ports
 --- (platform/system/auto_click_ports.lua owns their logic): the frontmost
---- window, the login session properties, the pointer, the mouse event types,
---- the monotonic clock and the preferred languages.
+--- window, the login session properties, the pointer, the monotonic clock and
+--- the preferred languages.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Raw answers, no policy: every function may raise; the pure port decides
@@ -43,13 +43,6 @@ end
 --- @param point table { x, y }
 function M.set_mouse_position(point)
 	hs.mouse.absolutePosition(point)
-end
-
---- The event types of a left click.
---- @return table types { down, up }
-function M.left_click_types()
-	local types = hs.eventtap.event.types
-	return { down = types.leftMouseDown, up = types.leftMouseUp }
 end
 
 --- The monotonic clock.

@@ -68,10 +68,8 @@ end
 --- @return boolean committed
 function M.rewrite_configured(path, value)
 	assert(ALIAS_NAMES[path] ~= nil, "not a native script row: " .. tostring(path))
-	local committed, detail = require("settings.engine.scope.script_config_authority").rewrite({
-		path = require("settings.engine.paths").config("config.toml"), manifest = Manifest, key = path, value = value })
-	if committed ~= true then Logger.error("settings.engine.scope.script_scope", "%s was not changed: %s.", path, tostring(detail)) end
-	return committed == true
+	return require("settings.engine.scope.script_config_authority").rewrite_logged({ path = require("settings.engine.paths").config("config.toml"),
+		manifest = Manifest, key = path, value = value }, Logger, "settings.engine.scope.script_scope")
 end
 
 function M.rewrite_configured_owned(path, value)

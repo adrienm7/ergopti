@@ -1219,11 +1219,7 @@ local function replay_pending_layout_refresh()
 end
 
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — module not initialized.", func_name)
-		return false
-	end
-	return true
+	return require("core.lifecycle.engine.init_guard").ready(Logger, LOG, _state, func_name, "M.init()", "module not initialized")
 end
 
 --- Runs work originating at an async Hammerspoon boundary and file-logs failures.
@@ -5703,13 +5699,7 @@ end
 		end
 		return result
 	end
-	local function equal(left, right)
-		if type(left) ~= type(right) then return false end
-		if type(left) ~= "table" then return left == right end
-		for key, value in pairs(left) do if not equal(value, right[key]) then return false end end
-		for key in pairs(right) do if left[key] == nil then return false end end
-		return true
-	end
+	local equal = require("core.text.engine.table_util").deep_equal
 
 	local function capture_metadata()
 		local taps, combos, noncanonical, actions = M.TAP_HOLD_KEYS, M.MOD_COMBOS, M.NON_CANONICAL_COMBOS, M.AVAILABLE_ACTIONS

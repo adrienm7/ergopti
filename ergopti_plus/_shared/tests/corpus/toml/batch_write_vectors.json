@@ -2618,6 +2618,64 @@
 				"status": "ok",
 				"content": "[a]\nchild.setting=false\nchild.future=[]\n# successor\n"
 			}
+		},
+		{
+			"id": "section-dotted-table-gains-new-keys-beside-its-siblings",
+			"group": "toml-section-dotted-scalar",
+			"source": "[hotstrings]\nenabled = true\ndictionary.languages = [\"fr\"]\n\n[llm]\nenabled = false\n",
+			"rows": [
+				{
+					"section": "hotstrings.dictionary",
+					"key": "autocorrect",
+					"value": true
+				},
+				{
+					"section": "hotstrings.dictionary",
+					"key": "completion",
+					"value": true
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[hotstrings]\nenabled = true\ndictionary.languages = [\"fr\"]\ndictionary.autocorrect = true\ndictionary.completion = true\n\n[llm]\nenabled = false\n",
+				"decoded": [
+					{
+						"path": ["hotstrings", "dictionary", "autocorrect"],
+						"value": true
+					},
+					{
+						"path": ["hotstrings", "dictionary", "languages"],
+						"value": ["fr"]
+					}
+				]
+			}
+		},
+		{
+			"id": "root-dotted-table-gains-new-keys-beside-its-siblings",
+			"group": "toml-dotted-keys",
+			"source": "hotstrings.dictionary.languages = [\"fr\"]\n\n[llm]\nenabled = false\n",
+			"rows": [
+				{
+					"section": "hotstrings.dictionary",
+					"key": "autocorrect",
+					"value": true
+				},
+				{
+					"section": "hotstrings.dictionary",
+					"key": "completion",
+					"value": true
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "hotstrings.dictionary.languages = [\"fr\"]\nhotstrings.dictionary.autocorrect = true\nhotstrings.dictionary.completion = true\n\n[llm]\nenabled = false\n",
+				"decoded": [
+					{
+						"path": ["hotstrings", "dictionary", "completion"],
+						"value": true
+					}
+				]
+			}
 		}
 	]
 }

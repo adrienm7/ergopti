@@ -377,4 +377,23 @@ function M.tap_hold_values(index, report)
 	return values
 end
 
+--- A loader of a driver's wizard catalogue, read once from the generated file.
+--- It raises when the file is missing or malformed: the wizard cannot ask or
+--- validate anything without it.
+--- @param read function read(rel) -> text|nil, detail|nil, from the shared tree.
+--- @param driver string The driver the catalogue is loaded for.
+--- @return function catalogue() -> index (M.load).
+function M.catalogue_loader(read, driver)
+	local index = nil
+	return function()
+		if index then return index end
+		local text, detail = read(M.CATALOGUE_PATH)
+		if not text then
+			error("the onboarding catalogue is unreadable" .. (detail ~= nil and (": " .. tostring(detail)) or ""))
+		end
+		index = M.load(text, driver)
+		return index
+	end
+end
+
 return M

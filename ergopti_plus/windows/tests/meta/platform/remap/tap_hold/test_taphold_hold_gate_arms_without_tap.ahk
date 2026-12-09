@@ -180,7 +180,17 @@ _THG_NativeModifierHoldsKeepPhysicalEdges() {
 		{Id: "right_shift", Resolver: "_RShiftHoldModKey", Handler: "_RShiftHandleHold",
 			Sc: "SC036", Native: "RShift"},
 		{Id: "left_ctrl", Resolver: "_LCtrlHoldModKey", Handler: "_LCtrlHandleHold",
-			Sc: "SC01D", Native: "LCtrl"}
+			Sc: "SC01D", Native: "LCtrl"},
+		; Right Ctrl held as Ctrl was the forgotten sibling: its synthetic RCtrl
+		; lost Ctrl+arrows on a mechanical keyboard while Left Ctrl kept them.
+		{Id: "right_ctrl", Resolver: "_RCtrlHoldModKey", Handler: "_RCtrlHandleHold",
+			Sc: "SC11D", Native: "RCtrl"},
+		; Alt and Win held as themselves were synthetic too; a lone tap of either
+		; must mask its release, or the menu bar or the Start menu opens.
+		{Id: "left_alt", Resolver: "_LAltHoldModKey", Handler: "_LAltHandleHold",
+			Sc: "SC038", Native: "LAlt", Mask: true},
+		{Id: "win", Resolver: "_WinHoldModKey", Handler: "_WinHandleHold",
+			Sc: "SC15B", Native: "LWin", Mask: true}
 	]
 	for Item in Cases {
 		Gate := '#HotIf ' . Item.Resolver . '() == "' . Item.Native . '"'
@@ -197,6 +207,9 @@ _THG_NativeModifierHoldsKeepPhysicalEdges() {
 		Assert(InStr(HandlerBody, "TapHoldOwnImmediateModifier(") > 0
 			and InStr(HandlerBody, "PhysicalModifierPassthrough") > 0,
 			Item.Id . " native and remapped variants must share one owner wrapper with an explicit pass-through verdict")
+		if Item.HasOwnProp("Mask")
+			Assert(InStr(HandlerBody, "TextSendMenuMask(") > 0,
+				Item.Id . " native variant must mask its release so a lone tap opens no menu")
 	}
 }
 Test("tap-holds: native modifier holds preserve their physical chord edge (native-modifier-passthrough-race)",

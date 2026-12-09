@@ -16,6 +16,8 @@ local helpers = require("tests.helpers")
 require("tests.lua.settings.migrate_contract").register(helpers, { driver = "linux" })
 require("tests.lua.settings.migrate_records_contract").register(helpers, { driver = "linux" })
 require("tests.lua.common_autocorrection_migration_contract").register(helpers, require("core.fs.engine.paths").shared)
+require("tests.lua.settings.retired_hotstring_sections_contract").register(helpers,
+	{ driver = "linux", shared = require("core.fs.engine.paths").shared })
 
 --- The daemon entry point with line comments removed: main() cannot run
 --- headless, so its order is read from the source.

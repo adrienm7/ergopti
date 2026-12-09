@@ -52,9 +52,6 @@ local ProgramOwner = require("gestures.engine.program_owner")
 local UserActions = require("gestures.engine.user_actions")
 local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
 local WindowSwitch = require("adapters.window_switch")
-local PromptAction = require("ai.engine.prediction.prompt_action")
-local Vision = require("ai.engine.prediction.vision")
-local AppParameter = require("apps.engine.parameter")
 local TomlCodec = require("core.text.engine.toml_codec")
 local i18n = require("core.i18n.engine.i18n")
 local KeyNames = require("platform.input.keycodes.key_names")
@@ -1508,41 +1505,29 @@ local function send_vocabulary()
 	return Shortcuts.send_vocabulary()
 end
 
-function M.validate_action_parameter(action_name, value)
-	local spec = M.get_action_parameter_spec(action_name)
-	if not spec then return true end
-	if spec == "wrap_pair" then
+-- What this driver owns of the parameter validation
+-- (shortcuts/engine/actions/parameter_validation.lua).
+local PARAMETER_PORTS = {
+	wrap_pair = function(value)
 		local Shortcuts = shortcuts_manager()
 		return Shortcuts ~= nil and (Shortcuts.resolve_wrap_pair(value)) ~= nil
-	end
-	if SEND_INPUT_KINDS[spec] then
+	end,
+	send_input = function(spec, value)
+		if not SEND_INPUT_KINDS[spec] then return nil end
 		local Shortcuts = shortcuts_manager()
 		return Shortcuts ~= nil and Shortcuts.parse_send_input(spec, value) ~= nil
-	end
-	-- Syntax only: whether the named prompt still exists is checked when the
-	-- action runs, so deleting a custom prompt does not drop its bindings.
-	if spec == "llm_prompt" then
-		local parsed = PromptAction.parse(value)
-		return parsed ~= nil and (parsed.translation_target == nil
-			or require("ai.engine.prediction.translation").is_valid(parsed.translation_target))
-	end
-	-- Syntax only as well: whether the provider exists, has a key and a
-	-- default model is checked when the action runs.
-	if spec == "llm_vision" then return Vision.is_valid(value) end
-	-- An admitted per-binding language name or retained locale code (translate.lua).
-	if spec == "llm_language" then return require("ai.engine.prediction.translation").is_valid(value) end
-	-- Syntax only: whether the desktop entry exists is gtk-launch's to say.
-	if spec == "app" then return AppParameter.is_valid(value) end
-	if spec == "program" then return ProgramParameter.parse(value, "posix") ~= nil end
-	-- Syntax only: whether the path still exists is checked when it opens.
-	if UserActionParameter.KINDS[spec] then return UserActionParameter.parse(spec, value) ~= nil end
-	if type(value) ~= "string" or not value:match("^https?://%S+$") then return false end
-	if spec == "search_url" then
-		local _, placeholders = value:gsub("%%s", "")
-		return placeholders == 1
-	end
-	if spec == "url" then return true end
-	error("no validator for parameter kind '" .. tostring(spec) .. "'")
+	end,
+	translation_valid = function(target) return require("ai.engine.prediction.translation").is_valid(target) end,
+	unknown = function(spec) error("no validator for parameter kind '" .. tostring(spec) .. "'") end,
+}
+
+--- Whether a value is a valid parameter for an action.
+--- @param action_name string Action name.
+--- @param value any Candidate parameter.
+--- @return boolean valid
+function M.validate_action_parameter(action_name, value)
+	return require("shortcuts.engine.actions.parameter_validation").validate(M.get_action_parameter_spec(action_name),
+		value, PARAMETER_PORTS)
 end
 
 --- The text a binding editor shows to ask for an action's parameter. The

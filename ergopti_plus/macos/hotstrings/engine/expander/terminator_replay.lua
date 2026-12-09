@@ -39,6 +39,7 @@
 local M = {}
 
 local Logger         = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local TextSender     = require("platform.input.text_sender")
 local TimerScheduler = require("core.events.timer_scheduler")
 local SyntheticInput = require("platform.input.synthetic_input")
@@ -190,11 +191,7 @@ end
 --- @param func_name string Name of the calling function (for error messages).
 --- @return boolean True when the dependencies are ready.
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.init() — shared state not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "shared state not initialized")
 end
 
 

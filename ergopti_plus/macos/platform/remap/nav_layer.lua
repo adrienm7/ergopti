@@ -55,6 +55,7 @@ local LOG = "karabiner.nav_layer"
 local Json = require("core.text.engine.json")
 local TomlCodec = require("core.text.engine.toml_codec")
 local Layers = require("layouts.engine.layers.layers")
+local SourceObservation = require("layouts.engine.layers.source_observation")
 local Writer = require("core.text.engine.toml_codec.writer")
 local TableUtil = require("core.text.engine.table_util")
 local original_read, original_json, original_toml = Writer.read_classified, Json.decode, TomlCodec.decode
@@ -594,20 +595,14 @@ end
 --- @return table layer { bindings = key code -> resolution for macOS, registry =
 ---   physical_keys.json, wheel = M.wheel_slots of the bindings }
 function M.load(opts)
-	local eligible, sources = source_ports_current(), {}
-	local observing = eligible
+	local tracker, sources = SourceObservation.tracker(source_ports_current), {}
+	local observing = tracker.eligible
 	local reader = observing and original_read or Writer.read_classified
 	local json_decode = observing and original_json or Json.decode
 	local toml_decode = observing and original_toml or TomlCodec.decode
 	local load_context = observing and layer_ports.load_context or Layers.load_context
 	local load_user_file = observing and layer_ports.load_user_file or Layers.load_user_file
-	local function rejoin() if not source_ports_current() then eligible = false end end
-	local function invoke(port, ...)
-		rejoin()
-		local result = port(...)
-		rejoin()
-		return result
-	end
+	local rejoin, invoke = tracker.rejoin, tracker.invoke
 	local function remember(path, content, status)
 		rejoin()
 		sources[#sources + 1] = { path = path, content = content, status = status }
@@ -654,7 +649,7 @@ function M.load(opts)
 	Logger.success(LOG, "Navigation layer loaded: %d key(s) bound.", count)
 	local layer = { bindings = bindings, registry = ctx.registry, wheel = wheel }
 	local observation
-	if eligible and source_ports_current() and #sources == 3
+	if tracker.eligible and source_ports_current() and #sources == 3
 		and sources[1].path == NativePath.without_trailing_separators(shared_root) .. "/layouts/data/keycodes/physical_keys.json"
 		and sources[2].path == NativePath.without_trailing_separators(shared_root) .. "/layouts/data/layer_actions.toml"
 		and sources[3].path == result.path then
@@ -664,7 +659,7 @@ function M.load(opts)
 				or source.status == "absent" and source.content == nil) then complete = false end
 		end
 		local projected, inputs, codes = pcall(project_configured_inputs, layer)
-		if complete and projected and inputs ~= nil and eligible and source_ports_current() then
+		if complete and projected and inputs ~= nil and tracker.eligible and source_ports_current() then
 			observation = {}
 			source_records[observation] = { layer = layer, sources = sources, inputs = inputs, codes = codes }
 		end
@@ -695,14 +690,7 @@ function M.capture_configured_inputs(layer, observation)
 		for code in pairs(actual) do if inputs[code] == nil then return false end end
 		return true
 	end
-	local function current()
-		if not sealed() then return false end
-		for _, source in ipairs(record.sources) do
-			local content, status = original_read(source.path)
-			if content ~= source.content or status ~= source.status or not sealed() then return false end
-		end
-		return sealed()
-	end
+	local function current() return SourceObservation.sources_current(record.sources, original_read, sealed, "content") end
 	if not current() then return nil end
 	return { codes = codes, current = current, sealed = sealed }
 end

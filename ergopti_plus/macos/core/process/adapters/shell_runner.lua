@@ -33,7 +33,6 @@ local PhaseStats = require("infra.phase_stats")
 local DeferredWork = require("core.timing.engine.deferred_work")
 local TaskEnvironment = require("core.process.adapters.task_environment")
 local RuntimeLog = require("diagnostics.engine.runtime_log")
-local TableUtil = require("core.text.engine.table_util")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 
 local LOG = "core.process.adapters.shell_runner"
@@ -314,31 +313,7 @@ end
 --- @param executable any Expected: a non-empty string path.
 --- @param args any Expected: a pure array of strings; nil means "no arguments".
 --- @return string Empty when admissible, otherwise the refusal reason.
-function M.validate_spawn_args(executable, args)
-	if type(executable) ~= "string" or executable == "" then
-		return "executable must be a non-empty string"
-	end
-	-- NSTask passes every argv element to execve(2) as a C string: an embedded
-	-- NUL would launch a shorter word than composed. Name the slot, never bytes.
-	if executable:find("\0", 1, true) then return "executable must not contain NUL" end
-	if args == nil then return "" end
-	if type(args) ~= "table" then
-		return "args must be a table, got " .. type(args)
-	end
-	if TableUtil.count(args) ~= #args then
-		return "args must be a pure array, not a keyed or sparse table"
-	end
-	for index = 1, #args do
-		if type(args[index]) ~= "string" then
-			return string.format("argument %d must be a string, got %s",
-				index, type(args[index]))
-		end
-		if args[index]:find("\0", 1, true) then
-			return string.format("argument %d must not contain NUL", index)
-		end
-	end
-	return ""
-end
+M.validate_spawn_args = require("core.process.engine.spawn_args").validate
 
 --- The inert handle returned when a spawn request is refused. It answers the
 --- whole production handle contract so a caller cannot tell a refusal apart from

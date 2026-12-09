@@ -1,7 +1,7 @@
 # _shared/tests/corpus/config_migrations/shipped_swipe_steps_follow_their_direction/expected.toml
 
 [_meta]
-schema_version = 26
+schema_version = 27
 
 [gestures.modes]
 swipe_3_left = "incremental"

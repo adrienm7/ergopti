@@ -339,4 +339,21 @@ function M.resolve(spec, text, own_pid, now, json_decode)
 	return nil
 end
 
+--- Writes one result for this process through the driver's writer. A failure
+--- (an inconsistent result, a file that could not be written) is logged, never
+--- raised: the reload it answers has already been decided.
+--- @param spec table The validated declaration.
+--- @param pid number This process id, stamped as driver_pid.
+--- @param fields table The result fields, completed in place.
+--- @param write function write(text) raising when the file could not be written.
+--- @param logger table The driver's logger.
+--- @param tag string The driver's log tag.
+--- @return boolean written
+function M.report(spec, pid, fields, write, logger, tag)
+	fields.driver_pid = pid
+	local ok, err = pcall(function() write(M.result_text(spec, fields)) end)
+	if not ok then logger.error(tag, "The reload result could not be written: %s.", tostring(err)) end
+	return ok
+end
+
 return M

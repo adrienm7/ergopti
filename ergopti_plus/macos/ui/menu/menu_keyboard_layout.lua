@@ -1022,6 +1022,39 @@ function M.build(ctx)
 				end
 			end
 			local KeyNames = require("platform.input.keycodes.key_names")
+			-- « Détecter son chat à l'écran… »: the game's chat reference, captured,
+			-- saved and read by game chat mode at once.
+			local GameChatCapture = require("hotstrings.engine.expander.game_chat_capture")
+			local vision = Preferences.game_chat_vision(state)
+			local function vision_saved(committed)
+				if committed then
+					GameChatMode.reload_if_started()
+				else
+					pcall(notifications.notify, i18n.get("menu.layout.emulation_not_saved"), nil, "error")
+				end
+				schedule_menu_refresh(update_menu)
+			end
+			local function capture_chat()
+				local ports = require("platform.system.game_chat_ports").capture_ports(function(ref)
+					return Preferences.set_game_chat_vision(state, save_prefs, app, ref)
+				end)
+				GameChatCapture.run(ports, app, function(ok, reason)
+					if ok then return vision_saved(true) end
+					if reason == "cancelled" then return end
+					pcall(notifications.notify, i18n.get(GameChatCapture.reason_key(reason)), nil, "error")
+				end)
+			end
+			local function remove_chat()
+				local ref = require("layouts.engine.emulation.game_chat_vision").ref_for(vision, "macos", app)
+				local committed = Preferences.set_game_chat_vision(state, save_prefs, app, nil)
+				if committed and ref ~= nil then
+					require("core.fs.adapters.file_system").remove_exact(
+						require("platform.system.game_chat_ports").vision_ports().reference_path(ref.image))
+				end
+				vision_saved(committed)
+			end
+			local GameChatVision = require("layouts.engine.emulation.game_chat_vision")
+			local refusal = GameChatMode.vision_refusal(app)
 			return EmulationRows.game_keys_rows({
 				t = i18n.get, settings = settings, app = app, app_name = app_name,
 				app_choice = overridden and own or nil,
@@ -1033,6 +1066,14 @@ function M.build(ctx)
 					edit = edit_chat_keys,
 					resync_label = KeyNames.label("right_option", "macos", i18n.get) .. " + " .. GameChat.label(chat.resync_key),
 					reason_key = GameChatMode.qwerty_missing() and "platform_reason.game_chat_no_qwerty_layout" or nil,
+					-- « Détecter son chat à l'écran… »: the game's chat reference.
+					vision = overridden and {
+						has_ref = GameChatVision.ref_for(vision, "macos", app) ~= nil,
+						refused_key = refusal and GameChatVision.reason_key(refusal) or nil,
+						can_capture = true,
+						capture = capture_chat,
+						remove = remove_chat,
+					} or nil,
 				},
 			})
 		end,

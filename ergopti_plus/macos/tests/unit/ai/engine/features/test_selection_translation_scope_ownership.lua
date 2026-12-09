@@ -17,6 +17,10 @@ require("core.fs.engine.ports") -- the file-system owner checks itself against i
 require("core.lifecycle.engine.dev_source") -- the updater identity reads it; it only caches this process's mode
 require("ai.engine.api.url_template") -- pure: the remote backend fills per-account addresses with it
 require("ai.engine.api.token_exchange") -- pure: the remote backend reads auth blocks with it
+require("ai.engine.api.access_tokens") -- stateless: each remote backend builds its own token slots with it
+require("ai.engine.api.base_url") -- pure: the remote backend normalizes a provider's base URL with it
+require("core.lifecycle.engine.init_guard") -- pure: owners refuse a call made before their init with it
+require("core.process.engine.spawn_args") -- pure: the process runner validates its argument vector with it
 require("ai.engine.policy.failure_class") -- pure: every LLM backend asks it whether a refused key failed the call
 require("ai.engine.settings.request_settings") -- pure: the prediction engine compares a request's settings with it
 require("core.logger.engine.perf_budget") -- pure: the remote backend judges its request time with it

@@ -396,4 +396,19 @@ function M.load(decoded)
 	return R
 end
 
+--- Loads the shared update channel registry (updater/data/channels.json).
+--- @param path string|nil Its absolute path.
+--- @param read function read(path) -> string|nil
+--- @param decode function decode(text) -> value, error|nil
+--- @return table registry; raises when it is unreadable, not JSON or invalid.
+function M.load_shared(path, read, decode)
+	local raw = type(path) == "string" and path ~= "" and read(path) or nil
+	if type(raw) ~= "string" then error("the shared update channel registry is unreadable", 0) end
+	local decoded, decode_err = decode(raw)
+	if decode_err then error("the shared update channel registry is not JSON: " .. tostring(decode_err), 0) end
+	local registry, load_err = M.load(decoded)
+	if not registry then error("the shared update channel registry is invalid: " .. tostring(load_err), 0) end
+	return registry
+end
+
 return M

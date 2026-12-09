@@ -8,7 +8,8 @@
 --- layout_ergopti_variant, layout_ergopti_base, layout_ergopti_alt_gr,
 --- layout_emulate_<row>, the « Touches de jeu » layout_game_keys and
 --- layout_game_keys_apps, and game chat mode's layout_game_chat_default_keys,
---- layout_game_chat_keys and layout_game_chat_resync_key), so the keyboard-layout scope's restore and clear, the
+--- layout_game_chat_keys and layout_game_chat_resync_key, and its chat detection's
+--- layout_game_chat_vision and layout_game_chat_vision_interval_ms), so the keyboard-layout scope's restore and clear, the
 --- session demotions and every save see them like any other row. The emulation
 --- (modules/keymap/layout_emulation.lua) reads config.toml through the shared
 --- resolver after each save.
@@ -20,6 +21,7 @@ local Logger = require("core.logger.engine.logger")
 local Settings = require("layouts.engine.emulation.settings")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local GameChat = require("layouts.engine.emulation.game_chat")
+local GameChatVision = require("layouts.engine.emulation.game_chat_vision")
 local ConfigKeys = require("settings.engine.keys")
 local LOG = "infra.layout_emulation_preferences"
 
@@ -80,11 +82,7 @@ end
 --- @param value boolean
 --- @return boolean committed
 function M.set_switch(state, save_prefs, path, value)
-	if Settings.SWITCHES[path] == nil or type(value) ~= "boolean" then
-		Logger.error(LOG, "Refused layout emulation switch %s = %s.", tostring(path), tostring(value))
-		return false
-	end
-	return publish(state, save_prefs, { [path] = value })
+	return Settings.set_switch(path, value, function(values) return publish(state, save_prefs, values) end, Logger, LOG)
 end
 
 --- Chooses the emulated layout: "none", a built-in Ergopti variant or a registry id.
@@ -94,12 +92,8 @@ end
 --- @param choice string
 --- @return boolean committed
 function M.choose(state, save_prefs, choice)
-	local values = Settings.choice_values(choice, M.settings(state).recents)
-	if values == nil then
-		Logger.error(LOG, "Refused emulated layout choice %s.", tostring(choice))
-		return false
-	end
-	return publish(state, save_prefs, values)
+	return Settings.choose(choice, M.settings(state).recents,
+		function(values) return publish(state, save_prefs, values) end, Logger, LOG)
 end
 
 --- The « Touches de jeu » settings the menu state holds.
@@ -151,6 +145,32 @@ end
 function M.set_game_chat_keys(state, save_prefs, app, codes)
 	local values = GameChat.write_values(M.game_chat(state), "macos", app, codes)
 	return values ~= nil and publish(state, save_prefs, values)
+end
+
+--- The chat detection settings the menu state holds.
+--- @param state table The menu preference state.
+--- @return table settings layouts/engine/emulation/game_chat_vision.lua's resolve result.
+function M.game_chat_vision(state)
+	local layout = {}
+	if type(state) == "table" then
+		for _, leaf in ipairs({ "GAME_CHAT_VISION", "GAME_CHAT_VISION_INTERVAL_MS" }) do
+			layout[ConfigKeys.LEAF[leaf]] = state[flat_key(ConfigKeys.KEY["LAYOUT_" .. leaf])]
+		end
+	end
+	return GameChatVision.resolve({ layout = layout }, Manifest.default_for, function(segments, detail)
+		require("settings.engine.migration.outdated").report(segments, detail, Logger)
+	end)
+end
+
+--- Saves or removes a game's chat reference.
+--- @param state table
+--- @param save_prefs function
+--- @param app string The game's bundle identifier.
+--- @param ref table|nil Its reference; nil to stop detecting its chat.
+--- @return boolean committed
+function M.set_game_chat_vision(state, save_prefs, app, ref)
+	return GameChatVision.set_reference(M.game_chat_vision(state), "macos", app, ref,
+		function(values) return publish(state, save_prefs, values) end, Logger, LOG)
 end
 
 return M

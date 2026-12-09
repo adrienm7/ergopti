@@ -14,13 +14,7 @@ local _constructing = false
 
 local copy = TableUtil.deep_copy
 
-local function equal(left, right)
-	if type(left) ~= type(right) then return false end
-	if type(left) ~= "table" then return left == right end
-	for key, value in pairs(left) do if not equal(value, right[key]) then return false end end
-	for key in pairs(right) do if left[key] == nil then return false end end
-	return true
-end
+local equal = TableUtil.deep_equal
 
 --- Builds a conditional publication using existing preference and dispatch owners.
 --- @param options table Exact binding, scalar, optional action (default run_program), path, backup, pause and native file ports.

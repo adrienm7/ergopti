@@ -45,17 +45,7 @@ local clone_value = TableUtil.deep_copy_with_keys
 --- @param left any First value.
 --- @param right any Second value.
 --- @return boolean equal
-local function deep_equal(left, right)
-	if type(left) ~= type(right) then return false end
-	if type(left) ~= "table" then return left == right end
-	for key, value in pairs(left) do
-		if not deep_equal(value, right[key]) then return false end
-	end
-	for key in pairs(right) do
-		if left[key] == nil then return false end
-	end
-	return true
-end
+local deep_equal = TableUtil.deep_equal
 
 --- Creates the session owner of the factory reset and the global writer fence.
 --- @param deps table Exact runtime, persistence, settings, file, and reload ports.

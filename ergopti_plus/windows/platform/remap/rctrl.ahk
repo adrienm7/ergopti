@@ -178,14 +178,31 @@ _RCtrlHoldModKey() {
 ; + hold=<modifier> match no variant at all, and the hold the user just picked
 ; did nothing. A hold must arm on the hold alone, as CapsLock, Space, Escape,
 ; Enter, Backspace, Delete and Win already do.
-#HotIf TapHoldHoldModifier(TapHold, "right_ctrl") != "" and not LayerEnabled
-*$SC11D:: {
+;
+; Held as Ctrl, Right Ctrl keeps its native Ctrl on the physical edge, as Left
+; Ctrl and both Shifts do. A suppressed press replaced by a synthetic RCtrl
+; leaves Ctrl to a hotkey thread: an arrow admitted before that thread sends
+; its Down, or a switch bounce that ends the owner mid-hold while the next
+; press finds the thread still busy, reaches the system without Ctrl. RCtrl
+; held + arrows then moved by character, where LCtrl moved by word.
+;
+; No closing #HotIf: a function is not bound by a #HotIf context and block 7.5
+; opens its own next, which keeps this file within its binding-line ratchet.
+#HotIf _RCtrlHoldModKey() == "RCtrl" and not LayerEnabled
+~*$SC11D:: _RCtrlHandleHold(true)
+#HotIf TapHoldHoldModifier(TapHold, "right_ctrl") != "" and _RCtrlHoldModKey() != "RCtrl" and not LayerEnabled
+*$SC11D:: _RCtrlHandleHold(false)
+
+; Own one RCtrl press held as a modifier, then dispatch its tap.
+; @param PhysicalModifierPassthrough {Boolean} True when the press reached the
+;        system (~) and is the whole hold: the owner presses nothing itself.
+_RCtrlHandleHold(PhysicalModifierPassthrough) {
 	Result := TapHoldOwnImmediateModifier("right_ctrl", "SC11D",
-		_RCtrlHoldModKey(), TapHoldDuration(TapHold, "right_ctrl"))
+		_RCtrlHoldModKey(), TapHoldDuration(TapHold, "right_ctrl"),
+		,,,,,, PhysicalModifierPassthrough)
 	if Result["tap"]
 		_RCtrlDispatchOwnedTap()
 }
-#HotIf
 
 
 

@@ -119,6 +119,25 @@ function M.new_slow_gate()
 	end
 end
 
+-- The WARNING line of one slow segment, the same on both Lua drivers
+-- (tools/dev/field-log-analyse.py reads it).
+M.SLOW_LINE = "Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line)."
+
+--- Creates the slow-segment reporter a nesting tracker calls: one WARNING per
+--- slow segment, rate limited per segment by a fresh slow gate.
+--- @param warn function warn(fmt, ...) writing through the driver's logger.
+--- @return function report(report, now_ms) for M.new_nesting.
+function M.new_slow_reporter(warn)
+	assert(type(warn) == "function", "the slow-segment reporter needs its warning writer")
+	local admit = M.new_slow_gate()
+	return function(report, now_ms)
+		local admitted, skipped = admit(report.segment, now_ms)
+		if admitted then
+			warn(M.SLOW_LINE, report.segment, report.own_ms, report.total_ms, report.parent, skipped)
+		end
+	end
+end
+
 -- Deepest nesting a tracker follows. Segments nest a few levels deep (loop tick,
 -- dispatch, character, match); a deeper stack is a clock read never closed.
 M.MAX_NESTING_DEPTH = 32

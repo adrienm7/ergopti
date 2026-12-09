@@ -35,12 +35,9 @@
 local M = {}
 
 local Logger      = require("core.logger.engine.shim")
-local IssueLink   = require("diagnostics.engine.reports.issue_link")
 local Redact      = require("diagnostics.engine.reports.redact")
-local Share       = require("diagnostics.engine.healthcheck.share")
 local ReportRunner = require("diagnostics.engine.healthcheck.report")
 local ReportPage  = require("diagnostics.engine.healthcheck.report_page")
-local ConfigKeys = require("settings.engine.keys")
 
 local LOG = "diagnostics.engine.healthcheck.report"
 local EEXIST = 17 -- Linux exclusive-create collision receipt.
@@ -110,25 +107,14 @@ local DEFAULT_EFFECTS = {
 --- Merges test overrides over the production effects.
 --- @param overrides table|nil
 --- @return table
-local function effects_with(overrides)
-	local effects = {}
-	for name, fn in pairs(DEFAULT_EFFECTS) do effects[name] = fn end
-	for name, fn in pairs(overrides or {}) do effects[name] = fn end
-	return effects
-end
+local effects_with = ReportRunner.effects_merger(DEFAULT_EFFECTS)
 
 --- What identifies this machine in paths and text, for redaction. Linux file
 --- systems compare paths case-sensitively.
 --- @param overrides table|nil Replacement side effects (tests only).
 --- @return table { home, user, config_dir, case_insensitive }
 function M.redaction_context(overrides)
-	local identity = effects_with(overrides).identity()
-	-- Without the home folder nothing would remove it, and every path under it
-	-- would be published
-	if type(identity.home) ~= "string" or identity.home == "" then
-		error("the home folder is unknown, so nothing could be redacted")
-	end
-	return { home = identity.home, user = identity.user, config_dir = identity.config_dir, case_insensitive = false }
+	return ReportRunner.redaction_context(effects_with(overrides).identity(), false)
 end
 
 
@@ -193,15 +179,8 @@ end
 --- @param complete function|nil Receives true once the form opened.
 --- @return table|nil cancellable request
 function M.report_bug(overrides, complete)
-	return menu_request(ConfigKeys.COMMAND.REPORT_BUG, overrides, complete, function(owner)
-		local snapshot, documents = menu_snapshot(true)
-		assert(type(snapshot) == "table" and type(snapshot.sections) == "table"
-			and type(snapshot.sections.paths) == "table", "the diagnostics snapshot has no paths section")
-		local document = Share.document(snapshot, documents.schema,
-			require("core.i18n.engine.i18n").get(documents.schema.share_policy.notice_key))
-		return M.perform({ action = "report", text = document.text, fields = document.fields },
-			snapshot.sections.paths, documents, M.redaction_context(overrides), overrides, snapshot, owner)
-	end)
+	return Runner.report_bug(function() return menu_snapshot(true) end,
+		function() return M.redaction_context(overrides) end, overrides, complete)
 end
 
 --- Opens the bug form for a finished field report
@@ -252,13 +231,7 @@ end
 --- @param complete function|nil Receives true once the form opened.
 --- @return table|nil cancellable request; completion receives the child outcome.
 function M.suggest_feature(overrides, complete)
-	return menu_request(ConfigKeys.COMMAND.SUGGEST_FEATURE, overrides, complete, function(owner)
-		local snapshot, documents = menu_snapshot()
-		local document = Share.document(snapshot, documents.schema,
-			require("core.i18n.engine.i18n").get(documents.schema.share_policy.notice_key))
-		local url = IssueLink.build_url(documents.templates, documents.repository, "feature", document.fields)
-		return M.perform({ action = ConfigKeys.COMMAND.SUGGEST_FEATURE, url = url }, {}, documents, {}, overrides, nil, owner)
-	end)
+	return Runner.suggest_feature(function() return menu_snapshot() end, overrides, complete)
 end
 
 return M

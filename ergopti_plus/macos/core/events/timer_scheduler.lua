@@ -413,17 +413,14 @@ function M.cancelAll()
 	return all_stopped
 end
 
+-- A live handle still holds its native timer.
+local function holds_timer(handle) return handle and handle.timer ~= nil end
+
 --- Returns the number of currently live (non-cancelled, non-fired) timers
 --- tracked by this adapter instance. Intended for diagnostics and tests.
 --- @return integer Count of active timer handles.
 function M.activeCount()
-	local count = 0
-	for _, handle in pairs(_live_timers) do
-		if handle and handle.timer ~= nil then
-			count = count + 1
-		end
-	end
-	return count
+	return require("core.text.engine.table_util").count_where(_live_timers, holds_timer)
 end
 
 --- Returns the current wall-clock time in seconds since the Unix epoch.

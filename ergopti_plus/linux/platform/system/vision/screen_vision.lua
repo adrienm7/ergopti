@@ -202,6 +202,36 @@ function M.capture_window(window, callback)
 	callback(with_display_scale(Capture.capture({ window = window }, Matcher.gray)))
 end
 
+--- Captures a part of one window: what a game's chat detection looks at
+--- (layouts/engine/emulation/game_chat_vision.lua). Through the window's own
+--- drawable, so an XWayland window is captured under Wayland too, and clipped
+--- to the window, so nothing outside it is ever read.
+--- @param window string|number The X window id.
+--- @param part table { x, y, width, height } in window coordinates.
+--- @param callback function (image|nil, reason), called before this returns on Linux.
+function M.capture_window_part(window, part, callback)
+	require_init()
+	if _capture_reason then callback(nil, _capture_reason); return end
+	callback(with_display_scale(Capture.capture({ window = window, part = part }, Matcher.gray)))
+end
+
+--- The frame of a window in root coordinates, as a capture of it would report.
+--- @param window string|number The X window id.
+--- @return table|nil frame { x, y, width, height }; nil with a reason.
+--- @return string|nil reason
+function M.window_frame(window)
+	require_init()
+	if _capture_reason then return nil, _capture_reason end
+	return Capture.window_frame(window)
+end
+
+--- The display scale of the session, as the captures carry it (nil when unknown).
+--- @return number|nil
+function M.display_scale()
+	require_init()
+	return _display_scale
+end
+
 --- Captures a rectangle of the screen, in root coordinates.
 --- @param rect table { x, y, width, height }
 --- @param callback function (image|nil, reason)

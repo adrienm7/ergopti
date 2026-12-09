@@ -1520,7 +1520,10 @@ local function publish_automation_mode(mode, reason)
 	_automation_since_ns = TimerScheduler.now_ns()
 	if mode == "window" and not _automation_logged[reason] then
 		_automation_logged[reason] = true
-		Logger.warn(LOG, "Hotstrings expand without a password-field check: macOS Accessibility does not say "
+		-- Expected wherever an application keeps its focused element from
+		-- Accessibility; the Hotstrings title's red dot is the user's signal, so
+		-- the log names it once at INFO instead of filling the errors log.
+		Logger.info(LOG, "Hotstrings expand without a password-field check: macOS Accessibility does not say "
 			.. "which field has focus (%s). Password managers and private windows still withhold them; "
 			.. "metrics and AI stay closed there.", reason)
 	end

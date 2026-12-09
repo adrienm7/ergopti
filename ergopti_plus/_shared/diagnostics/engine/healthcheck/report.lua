@@ -28,6 +28,7 @@
 local IssueLink = require("diagnostics.engine.reports.issue_link")
 local Redact = require("diagnostics.engine.reports.redact")
 local Share = require("diagnostics.engine.healthcheck.share")
+local ConfigKeys = require("settings.engine.keys")
 
 local M = {}
 
@@ -278,7 +279,70 @@ function M.new(ports)
 		end)
 	end
 
+
+	--- Reports a bug exactly as the diagnostics page's report button does,
+	--- without the window: the approved report of a fresh snapshot is copied,
+	--- saved and shown, then the bug form opens with the host version, OS and driver.
+	--- @param collect function collect() -> snapshot, documents of a fresh run.
+	--- @param context function context() -> the redaction context.
+	--- @param overrides table|nil Replacement side effects (tests only).
+	--- @param complete function|nil Receives true once the form opened.
+	--- @return table|nil cancellable request
+	function runner.report_bug(collect, context, overrides, complete)
+		return menu_request(ConfigKeys.COMMAND.REPORT_BUG, overrides, complete, function(owner)
+			local snapshot, documents = collect()
+			assert(type(snapshot) == "table" and type(snapshot.sections) == "table"
+				and type(snapshot.sections.paths) == "table", "the diagnostics snapshot has no paths section")
+			local document = Share.document(snapshot, documents.schema,
+				require("core.i18n.engine.i18n").get(documents.schema.share_policy.notice_key))
+			return perform({ action = "report", text = document.text, fields = document.fields },
+				snapshot.sections.paths, documents, context(), overrides, snapshot, owner)
+		end)
+	end
+
+	--- Opens the GitHub feature form with the version and the system prefilled.
+	--- @param collect function collect() -> snapshot, documents; the versions are
+	---   the local_state probe's, else the form says "unknown" for the version.
+	--- @param overrides table|nil Replacement side effects (tests only).
+	--- @param complete function|nil Receives true once the form opened.
+	--- @return table|nil cancellable request; completion receives the child outcome.
+	function runner.suggest_feature(collect, overrides, complete)
+		return menu_request(ConfigKeys.COMMAND.SUGGEST_FEATURE, overrides, complete, function(owner)
+			local snapshot, documents = collect()
+			local document = Share.document(snapshot, documents.schema,
+				require("core.i18n.engine.i18n").get(documents.schema.share_policy.notice_key))
+			local url = IssueLink.build_url(documents.templates, documents.repository, "feature", document.fields)
+			return perform({ action = ConfigKeys.COMMAND.SUGGEST_FEATURE, url = url }, {}, documents, {}, overrides, nil, owner)
+		end)
+	end
+
 	return runner
+end
+
+--- Merges test overrides over a driver's production effects.
+--- @param defaults table The driver's production effects.
+--- @return function effects_with(overrides) -> table
+function M.effects_merger(defaults)
+	return function(overrides)
+		local effects = {}
+		for name, fn in pairs(defaults) do effects[name] = fn end
+		for name, fn in pairs(overrides or {}) do effects[name] = fn end
+		return effects
+	end
+end
+
+--- What identifies this machine in paths and text, for redaction.
+--- @param identity table { home, user, config_dir } from the driver's effects.
+--- @param case_insensitive boolean Whether the file system compares paths without case.
+--- @return table { home, user, config_dir, case_insensitive }
+function M.redaction_context(identity, case_insensitive)
+	-- Without the home folder nothing would remove it, and every path under it
+	-- would be published
+	if type(identity.home) ~= "string" or identity.home == "" then
+		error("the home folder is unknown, so nothing could be redacted", 2)
+	end
+	return { home = identity.home, user = identity.user, config_dir = identity.config_dir,
+		case_insensitive = case_insensitive }
 end
 
 return M

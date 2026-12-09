@@ -8,6 +8,12 @@
 	},
 	"points": [
 		{
+			"id": "game_chat_vision",
+			"title": "Chat detection on screen in a listed game",
+			"checks": [],
+			"not_testable": "Needs a real game window, its chat opened and closed by hand and the capture permission of the session, which no run drives: follow the steps; the policy, the look loop and the menu rows are unit-tested (game_chat_vision_contract, test_game_chat_look or test_game_chat_mode)."
+		},
+		{
 			"id": "game_chat_mode",
 			"title": "Game mode and chat mode in a listed game",
 			"checks": [],

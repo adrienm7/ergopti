@@ -2,11 +2,17 @@
 #Requires AutoHotkey v2.0
 
 _BUT_StagesBeforeReplacingLiveBundle() {
-	Body := _DriverFuncBody("Bundle_Init")
-	Assert(Body != "", "Bundle_Init must exist")
-	StagePos := InStr(Body, "Workspace := _Bundle_AcquireWorkspace(BundleDir)")
+	InitBody := _DriverFuncBody("Bundle_Init")
+	Body := _DriverFuncBody("_Bundle_InstallArchive")
+	Assert(InitBody != "" and Body != "", "Bundle_Init and its install transaction must exist")
+	Assert(InStr(InitBody, "Workspace := _Bundle_AcquireWorkspace(BundleDir)")
+		< InStr(InitBody, "_Bundle_InstallArchive(BundleDir, Workspace)"),
+		"Bundle_Init must acquire its workspace before the install transaction")
+	Assert(InStr(InitBody, "DirDelete(BundleDir, true)") = 0,
+		"Bundle_Init must never delete the live bundle")
+	StagePos := 1
 	UnzipPos := InStr(Body, "_Bundle_Unzip(TmpZip, StagingDir)")
-	VerifyPos := InStr(Body, "_Bundle_VerifyStaging(StagingDir)")
+	VerifyPos := InStr(Body, "_Bundle_VerifyStaging(StagingDir,")
 	PreservePos := InStr(Body, "DirMove(BundleDir, RollbackDir")
 	CommitPos := InStr(Body, "DirMove(StagingDir, BundleDir")
 	Assert(StagePos > 0 and UnzipPos > StagePos and VerifyPos > UnzipPos and PreservePos > VerifyPos and CommitPos > PreservePos,

@@ -105,7 +105,8 @@ on load_ui(loc, locales_dir)
 		btn_overwrite: my json_get(json_path, "apps.encryptor.btn_overwrite", "Overwrite"), ¬
 		lbl_file: my json_get(json_path, "apps.encryptor.lbl_file", "File:"), ¬
 		reason_destination_folder: my json_get(json_path, "apps.encryptor.reason_destination_folder", "The destination is a folder."), ¬
-		reason_cannot_write: my json_get(json_path, "apps.encryptor.reason_cannot_write", "The file could not be written in this folder.")}
+		reason_cannot_write: my json_get(json_path, "apps.encryptor.reason_cannot_write", "The file could not be written in this folder."), ¬
+		err_legacy_keeps_destination: my json_get(json_path, "apps.encryptor.err_legacy_keeps_destination", "This file was encrypted by an earlier Encryptor, which cannot confirm the password, so its result never replaces an existing file. Move or rename the file below, then decrypt again.")}
 end load_ui
 
 -- Hardcoded English strings used only when the locales directory is unavailable.
@@ -132,7 +133,8 @@ on hardcoded_en_strings()
 		btn_overwrite: "Overwrite", ¬
 		lbl_file: "File:", ¬
 		reason_destination_folder: "The destination is a folder.", ¬
-		reason_cannot_write: "The file could not be written in this folder."}
+		reason_cannot_write: "The file could not be written in this folder.", ¬
+		err_legacy_keeps_destination: "This file was encrypted by an earlier Encryptor, which cannot confirm the password, so its result never replaces an existing file. Move or rename the file below, then decrypt again."}
 end hardcoded_en_strings
 
 -- Resolve the absolute path to the locales directory.
@@ -325,8 +327,9 @@ on process_file(file_path, is_encrypt, s)
 		end if
 	end repeat
 
-	-- Run openssl through encryptor_convert.sh.
-	-- AES-256-CBC with PBKDF2 key derivation (-pbkdf2 -iter 600000).
+	-- Run openssl through encryptor_convert.sh, which writes and reads the
+	-- authenticated container (AES-256-CBC, PBKDF2 -iter 600000, HMAC-SHA256)
+	-- and replaces the destination only once the tag matched.
 	-- -pbkdf2 is supported by the LibreSSL shipped with macOS 10.15+ and
 	-- by any OpenSSL 1.1.1+; it eliminates the legacy MD5 key derivation
 	-- warning and dramatically increases brute-force cost.
@@ -358,6 +361,14 @@ on process_file(file_path, is_encrypt, s)
 		end try
 	end if
 
+	if convert_status is 65 then
+		-- A file in the former, untagged container: nothing proves its
+		-- password, so its result never replaces the existing destination.
+		-- Not a failure message: the password may well be right.
+		display alert ((err_legacy_keeps_destination of s) & return & return & dest_path) as critical ¬
+			buttons {btn_close of s} default button 1
+		return
+	end if
 	if not openssl_ok then
 		set failure_msg to err_decrypt_failed of s
 		if is_encrypt then set failure_msg to err_encrypt_failed of s

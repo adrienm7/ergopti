@@ -59,9 +59,8 @@ for name in pairs(Segments.for_driver("macos")) do
 	end
 end
 
--- Rate limiter of the WARNING (window shared with Linux); PhaseStats keeps
--- counting every slow occurrence.
-local _admit_slow = Segments.new_slow_gate()
+-- Writes one slow-segment WARNING; a logger failure never reaches the hot path.
+local function warn_slow(fmt, ...) pcall(Logger.warn, LOG, fmt, ...) end
 
 -- Nanoseconds per millisecond.
 local NS_PER_MS = 1e6
@@ -73,20 +72,11 @@ local function threshold_of(label)
 	return _segment_slow_ms[label] or _slow_ms
 end
 
---- Logs one slow segment, rate limited per segment.
---- @param report table { segment, parent, total_ms, own_ms } from the nesting tracker.
---- @param now_ms number
-local function report_slow(report, now_ms)
-	local admitted, skipped = _admit_slow(report.segment, now_ms)
-	if admitted then
-		pcall(Logger.warn, LOG, "Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line).",
-			report.segment, report.own_ms, report.total_ms, report.parent, skipped)
-	end
-end
-
 -- Open segments, in nesting order. Stamps are nanoseconds; the tracker works in
 -- milliseconds, and the division of one stamp always yields the same number.
-local _nesting = Segments.new_nesting(threshold_of, report_slow)
+-- Rate limiter of the WARNING (window shared with Linux) lives in the reporter;
+-- PhaseStats keeps counting every slow occurrence.
+local _nesting = Segments.new_nesting(threshold_of, Segments.new_slow_reporter(warn_slow))
 
 
 
@@ -182,8 +172,7 @@ end
 
 --- Forgets every open frame and the rate limiter. Tests only.
 function M._reset_for_test()
-	_nesting = Segments.new_nesting(threshold_of, report_slow)
-	_admit_slow = Segments.new_slow_gate()
+	_nesting = Segments.new_nesting(threshold_of, Segments.new_slow_reporter(warn_slow))
 end
 
 return M

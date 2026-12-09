@@ -141,54 +141,26 @@ function M.reload()
 	local settings = Settings.resolve(config, _deps.default_for, _deps.report_outdated)
 	if _extras ~= nil then M.reset() end
 	_extras = nil
-	if not Settings.active(settings) then
-		_session = nil
-		_status = { active = false, id = settings.id, error = nil }
-		Logger.info(LOG, "Layout emulation off: the system layout types every key.")
-		return true
-	end
-	local source, source_err = _deps.source(settings.id)
-	if source == nil then
-		_session = nil
-		_status = { active = false, id = settings.id, error = tostring(source_err) }
-		Logger.error(LOG, "Layout '%s' cannot be emulated: %s — the system layout types every key.",
-			settings.id, tostring(source_err))
-		return false
-	end
-	local extras = nil
-	local ok, built = pcall(function()
-		local model = Emulation.load(source.text, _deps.keycodes(), source.convention, { composer = source.composer })
-		local session = Emulation.new_session(model, Emulation.row_map(_deps.registry(), require("core.text.engine.json").is_null))
+	local ok, state = require("layouts.engine.emulation.reload").build(_deps, settings, {
 		-- Ergopti's own layouts read the four accented-letter choices, as Windows.
-		local accented = nil
-		if source.family ~= nil and source.family == _deps.ergopti_family() then
-			local Accented = require("modules.shortcuts.accented_shortcuts")
-			accented = Emulation.accented_choices(Accented.resolve(config), Accented.LETTERS)
-		end
-		Emulation.configure(session, { base = settings.base, alt_gr = settings.alt_gr, layout = settings.layout,
-			number_row = settings.number_row, edges = settings.edges, accented = accented })
-		if source.emulation ~= nil then extras = SourceEmulation.new_session(SourceEmulation.compile(source.emulation)) end
-		return session
-	end)
-	if not ok then
-		_session = nil
-		_status = { active = false, id = settings.id, error = tostring(built) }
-		Logger.error(LOG, "Layout '%s' cannot be emulated: %s — the system layout types every key.",
-			settings.id, tostring(built))
-		return false
-	end
-	_session, _extras = built, extras
-	-- Whether the installed Ergopti layout types what this emulation types
-	-- (modules/keymap/game_keys_focus.lua): a layout of the Ergopti family.
-	local family_ok, family = pcall(_deps.ergopti_family)
-	if not family_ok then
-		Logger.warn(LOG, "The Ergopti family is unreadable (%s): the installed layout is not offered to games.", tostring(family))
-	end
-	_status = { active = true, id = settings.id, error = nil,
-		ergopti = family_ok and source.family ~= nil and source.family == family }
-	Logger.info(LOG, "Layout emulation of '%s' on (base %s, AltGr %s, source records %s).", settings.id,
-		tostring(settings.base), tostring(settings.alt_gr), tostring(extras ~= nil))
-	return true
+		configure = function(options, source)
+			if source.family ~= nil and source.family == _deps.ergopti_family() then
+				local Accented = require("modules.shortcuts.accented_shortcuts")
+				options.accented = Emulation.accented_choices(Accented.resolve(config), Accented.LETTERS)
+			end
+		end,
+		-- Whether the installed Ergopti layout types what this emulation types
+		-- (modules/keymap/game_keys_focus.lua): a layout of the Ergopti family.
+		status = function(status, source)
+			local family_ok, family = pcall(_deps.ergopti_family)
+			if not family_ok then
+				Logger.warn(LOG, "The Ergopti family is unreadable (%s): the installed layout is not offered to games.", tostring(family))
+			end
+			status.ergopti = family_ok and source.family ~= nil and source.family == family
+		end,
+	}, Logger, LOG)
+	_session, _extras, _status = state.session, state.extras, state.status
+	return ok
 end
 
 --- Reloads after a settings change made outside the emulation (a menu row, a
@@ -514,18 +486,9 @@ end
 -- ================================
 
 --- Reads and decodes one shared JSON file once.
-local _json_cache = {}
-local function shared_json(rel, lossless)
-	if _json_cache[rel] == nil then
-		local Json = require("core.text.engine.json")
-		local text = require("core.fs.adapters.file_system").read(require("core.fs.engine.paths").shared(rel))
-		if type(text) ~= "string" then error("layout_emulation: " .. rel .. " is unreadable") end
-		local decoded = lossless and Json.decode_lossless(text) or Json.decode(text)
-		if type(decoded) ~= "table" then error("layout_emulation: " .. rel .. " is not valid JSON") end
-		_json_cache[rel] = decoded
-	end
-	return _json_cache[rel]
-end
+local shared_json = require("core.fs.engine.shared_json").strict("layout_emulation",
+	function(rel) return require("core.fs.engine.paths").shared(rel) end,
+	function(path) return require("core.fs.adapters.file_system").read(path) end)
 
 --- The daemon's collaborators for M.init, built from its ports.
 --- @param ports table { injector, is_paused, dispatch_char, dry_run, typed_text }

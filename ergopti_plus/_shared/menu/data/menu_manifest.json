@@ -4348,6 +4348,45 @@
 			"unavailable": "hide"
 		}
 	],
+	"game_chat_vision_refused_frame": [
+		{
+			"type": "label",
+			"id": "game_chat_vision_refused",
+			"i18n": "menu.layout.game_chat_vision_refused",
+			"caption_getter": "game_chat_vision_refused_caption",
+			"caption_layout": "suffix",
+			"caption_joiner": " — ",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"game_chat_vision_capture_controls": [
+		{
+			"type": "command",
+			"id": "game_chat_vision_capture",
+			"i18n": "menu.layout.game_chat_vision_capture",
+			"disabled_when": [
+				"game_chat_vision_window_known"
+			],
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"game_chat_vision_remove_controls": [
+		{
+			"type": "command",
+			"id": "game_chat_vision_remove",
+			"i18n": "menu.layout.game_chat_vision_remove",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		}
+	],
 	"layout_user_install_commands": [
 		{
 			"type": "command",

@@ -154,10 +154,7 @@ function Session:publish(kind, text)
 end
 
 function Session:report(fields)
-	fields.driver_pid = self.pid
-	local ok, err = pcall(function() self:publish("result", Policy.result_text(self.spec, fields)) end)
-	if not ok then Logger.error(LOG, "The reload result could not be written: %s.", tostring(err)) end
-	return ok
+	return Policy.report(self.spec, self.pid, fields, function(text) self:publish("result", text) end, Logger, LOG)
 end
 
 --- Completes a pending request naming this process, then publishes the session.

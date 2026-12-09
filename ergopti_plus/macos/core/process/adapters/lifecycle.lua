@@ -21,6 +21,7 @@ local M = {}
 
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
+local LifecycleCallbacks = require("core.process.engine.lifecycle_callbacks")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 
 local LOG = "core.process.adapters.lifecycle"
@@ -145,41 +146,25 @@ end
 --- Registers a callback to be fired whenever the focused window changes.
 --- @param callback function Called with an application name and window title.
 function M.onFocusChange(callback)
-	if type(callback) ~= "function" then
-		Logger.warn(LOG, "onFocusChange(): argument is not a function — ignored.")
-		return
-	end
-	_focus_callbacks[#_focus_callbacks + 1] = callback
+	LifecycleCallbacks.add(_focus_callbacks, callback, Logger, LOG, "onFocusChange")
 end
 
 --- Registers a callback to be fired whenever an application is launched.
 --- @param callback function Called with the application name.
 function M.onAppLaunch(callback)
-	if type(callback) ~= "function" then
-		Logger.warn(LOG, "onAppLaunch(): argument is not a function — ignored.")
-		return
-	end
-	_launch_callbacks[#_launch_callbacks + 1] = callback
+	LifecycleCallbacks.add(_launch_callbacks, callback, Logger, LOG, "onAppLaunch")
 end
 
 --- Registers a callback to be fired whenever an application terminates.
 --- @param callback function Called with the application name.
 function M.onAppQuit(callback)
-	if type(callback) ~= "function" then
-		Logger.warn(LOG, "onAppQuit(): argument is not a function — ignored.")
-		return
-	end
-	_quit_callbacks[#_quit_callbacks + 1] = callback
+	LifecycleCallbacks.add(_quit_callbacks, callback, Logger, LOG, "onAppQuit")
 end
 
 --- Registers a callback for application activation with the native app object.
 --- @param callback function Called with the application name and object.
 function M.onAppActivate(callback)
-	if type(callback) ~= "function" then
-		Logger.warn(LOG, "onAppActivate(): argument is not a function — ignored.")
-		return
-	end
-	_activate_callbacks[#_activate_callbacks + 1] = callback
+	LifecycleCallbacks.add(_activate_callbacks, callback, Logger, LOG, "onAppActivate")
 end
 
 --- Returns identity information about the currently focused application window.

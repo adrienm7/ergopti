@@ -253,4 +253,18 @@ function M.preferences(record, choices)
 	return enabled, sections
 end
 
+--- Reads one file together with its physical identity, refusing a file that
+--- was replaced while it was read.
+--- @param path string Absolute path.
+--- @param identity_of function identity_of(path) -> string|nil, the driver's device and inode.
+--- @param read function read(path) -> content, status ("ok" on success).
+--- @return table|nil { physical, content }
+function M.capture(path, identity_of, read)
+	local physical = identity_of(path)
+	if not physical then return nil end
+	local content, status = read(path)
+	if status ~= "ok" or type(content) ~= "string" or identity_of(path) ~= physical then return nil end
+	return { physical = physical, content = content }
+end
+
 return M

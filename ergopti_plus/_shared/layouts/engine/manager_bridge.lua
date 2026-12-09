@@ -800,4 +800,23 @@ function M.new(deps)
 	return controller
 end
 
+--- The translated strings a layout window page shows, from its strings.json.
+--- @param path string|nil Absolute path of the page's strings.json.
+--- @param read function read(path) -> string|nil
+--- @param translate function translate(key) -> text
+--- @param logger table The driver's logger.
+--- @param tag string The driver's log tag.
+--- @return table key -> text; empty when the list is unreadable.
+function M.page_strings(path, read, translate, logger, tag)
+	local raw = type(path) == "string" and read(path) or nil
+	local ok, doc = pcall(require("core.text.engine.json").decode, raw or "")
+	local strings = {}
+	if not ok or type(doc) ~= "table" or type(doc.keys) ~= "table" then
+		logger.error(tag, "The layout window strings list %s is unreadable.", tostring(path))
+		return strings
+	end
+	for _, key in ipairs(doc.keys) do strings[key] = translate(key) end
+	return strings
+end
+
 return M

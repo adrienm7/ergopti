@@ -282,4 +282,27 @@ function M.records(cache, provider)
 	return entry and entry.records or nil
 end
 
+--- The checker of the thinking controls a listed model lacks, for a provider
+--- whose listing reports capabilities; nil when there is nothing to check.
+--- @param config table|nil The thinking families' capability block.
+--- @param cache table The capability cache.
+--- @param provider_id any
+--- @param model any
+--- @param logger table The driver's logger.
+--- @param tag string The driver's log tag.
+--- @return function|nil lacks(kind, level, template) -> boolean
+function M.lacks_checker(config, cache, provider_id, model, logger, tag)
+	if not config or not config.providers[provider_id] then return nil end
+	local record = M.record(M.records(cache, provider_id), tostring(model))
+	if not record then return nil end
+	return function(kind, level, template)
+		local lacking = M.lacks(record, kind, level, template)
+		if lacking then
+			logger.debug(tag, "Model %s of provider '%s' lacks the %s control (its listing): skipped.",
+				tostring(model), tostring(provider_id), kind)
+		end
+		return lacking
+	end
+end
+
 return M

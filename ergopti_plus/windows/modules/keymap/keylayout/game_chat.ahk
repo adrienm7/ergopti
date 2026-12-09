@@ -364,6 +364,22 @@ GameChat_Resync(Machine) {
 }
 
 /**
+ * What the screen shows (game_chat_vision.ahk, after its confirmations): the
+ * chat box seen in game mode opens chat mode, gone in chat mode gives game
+ * mode back. Outside a game it changes nothing.
+ * @param {Map} Machine
+ * @param {Boolean} Visible
+ * @returns {Boolean} Whether the state changed.
+ */
+GameChat_Vision(Machine, Visible) {
+	if Machine["state"] == GameKeysName.ChatState.GAME && Visible
+		return _GameChat_Set(Machine, GameKeysName.ChatState.CHAT)
+	if Machine["state"] == GameKeysName.ChatState.CHAT && !Visible
+		return _GameChat_Set(Machine, GameKeysName.ChatState.GAME)
+	return false
+}
+
+/**
  * Whether Ergopti remaps, emulates and runs its typing layers in a state.
  * @param {String} State
  * @returns {Boolean}

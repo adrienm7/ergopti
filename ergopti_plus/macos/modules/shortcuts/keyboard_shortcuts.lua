@@ -41,6 +41,8 @@ local STAR_SLOT_ID = require("shortcuts.engine.star_slot_core").slot("macos").id
 local KeyboardPublication = require("settings.engine.publication.keyboard_publication")
 local KeyboardComposition = KeyboardPublication.compose
 local KeyboardOwnerCurrent = KeyboardPublication.owner_is_current
+local KeyboardFacadeCurrent = KeyboardPublication.facade_current
+local KEYBOARD_FACADE = { module = KeyboardPublication, compose = KeyboardComposition, owner_is_current = KeyboardOwnerCurrent }
 local Assignment = require("shortcuts.engine.assignment")
 local SlotRoles = require("shortcuts.engine.slot_roles")
 local PhysicalSlots = require("shortcuts.engine.physical_slots")
@@ -161,14 +163,7 @@ local KEYBOARD_SECTION = ConfigKeys.KEY.SHORTCUTS_KEYBOARD
 --- generated manifest lists only this driver's entries with their defaults).
 --- @return table slot_id → action_id
 local function manifest_defaults()
-	local defaults = {}
-	for _, entry in ipairs(Manifest.features()) do
-		if entry.section == KEYBOARD_SECTION and type(entry.id) == "string"
-			and type(entry.default) == "string" then
-			defaults[entry.id] = entry.default
-		end
-	end
-	return defaults
+	return Assignment.manifest_defaults(Manifest.features())
 end
 
 
@@ -308,21 +303,7 @@ local function walk_assignments(decoded, consume, candidate)
 		assert(decoded.shortcuts == nil or decoded.shortcuts.keyboard == nil
 			or type(decoded.shortcuts.keyboard) == "table", "keyboard assignments must be a table")
 	end
-	local shortcuts = ConfigOutdated.settings_table(decoded.shortcuts, { "shortcuts" }, Logger)
-	if shortcuts == nil then return end
-	local assignments = ConfigOutdated.settings_table(shortcuts.keyboard, { "shortcuts", "keyboard" }, Logger)
-	if assignments == nil then return end
-	for slot, action in pairs(assignments) do
-		if owns_slot(slot) then consume(slot, action)
-		elseif PhysicalSlots.is_namespace(slot) then
-			assert(not candidate, "physical keyboard candidate contains an invalid slot")
-			ConfigOutdated.report({ "shortcuts", "keyboard", slot }, "invalid physical shortcut identity", Logger)
-		else
-			-- A key no slot owns (an id a past build used, a typo) used to vanish
-			-- without a word. It is named once and offered by the cleanup.
-			ConfigOutdated.report({ "shortcuts", "keyboard", slot }, ConfigOutdated.UNKNOWN_SLOT, Logger)
-		end
-	end
+	Assignment.walk(decoded, consume, owns_slot, candidate, Logger)
 end
 
 --- Loads a complete canonical candidate before replacing desired assignments.
@@ -909,13 +890,7 @@ end
 --- Lists actual user entries; explicit None remains an editable reservation.
 function M.physical_assignments()
 	ensure_loaded()
-	local slots, result = {}, {}
-	for slot in pairs(_explicit_actions) do
-		if PhysicalSlots.is_namespace(slot) then slots[#slots + 1] = slot end
-	end
-	table.sort(slots)
-	for _, slot in ipairs(slots) do result[#result + 1] = { id = slot, label = slot_label(slot), action = _explicit_actions[slot] } end
-	return result
+	return Assignment.physical_rows(_explicit_actions, slot_label)
 end
 
 --- Captures private live keyboard assignment and lifecycle across native callbacks.
@@ -1276,14 +1251,8 @@ end
 --- Returns a detached complete native publication without reading or binding input.
 --- @return table|nil catalogue Unavailable or withdrawn sources remain unjudged.
 function M.published_binding_catalogue()
-	if not rawequal(rawget(package.loaded, "settings.engine.publication.keyboard_publication"), KeyboardPublication)
-		or getmetatable(KeyboardPublication) ~= nil or type(KeyboardComposition) ~= "function"
-		or type(KeyboardOwnerCurrent) ~= "function"
-		or not rawequal(rawget(KeyboardPublication, "compose"), KeyboardComposition)
-		or not rawequal(rawget(KeyboardPublication, "owner_is_current"), KeyboardOwnerCurrent)
-		or not KeyboardOwnerCurrent(M)
-		or _binding_publication == nil or _physical_binding_publication == nil
-		or type(_catalogue) ~= "table" then return nil end
+	if not KeyboardFacadeCurrent(KEYBOARD_FACADE, M) or _binding_publication == nil
+		or _physical_binding_publication == nil or type(_catalogue) ~= "table" then return nil end
 	return KeyboardComposition(_binding_publication(rawget(_catalogue, "keys"), SLOT_MODS, STAR_SLOT_ID),
 		_physical_binding_publication(_physical_model))
 end

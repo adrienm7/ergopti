@@ -13,6 +13,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local InitGuard = require("core.lifecycle.engine.init_guard")
 local Storage = require("core.fs.adapters.storage")
 local Groups = require("hotstrings.engine.expander.registry_groups")
 local i18n   = require("core.i18n.engine.i18n")
@@ -33,11 +34,7 @@ local _repeat_enabled = ManifestReader.default_for(ConfigKeys.KEY.HOTSTRINGS_REP
 --- @param func_name string Name of the calling function (for error messages).
 --- @return boolean True if _state is ready, false otherwise.
 local function require_state(func_name)
-	if not _state then
-		Logger.error(LOG, "'%s' called before M.setup() — shared state not initialized.", func_name)
-		return false
-	end
-	return true
+	return InitGuard.ready(Logger, LOG, _state, func_name, "M.setup()", "shared state not initialized")
 end
 
 --- Injects the shared CoreState so state-dependent functions become live.

@@ -43,14 +43,31 @@ _WinHoldModKey() {
 ; ===========================================
 ; ===========================================
 
-#HotIf TapHoldHoldModifier(TapHold, "win") != "" and not LayerEnabled
-*$SC15B:: {
+; Held as Win, the key keeps its native Win on the physical edge, as Left Ctrl
+; does (native-modifier-passthrough-race): Win+E, Win+arrows and Win+Shift+S
+; reach the system with the key itself, never a synthetic Win a hotkey thread
+; sends late. No closing #HotIf: 12.2 opens its own context next, which keeps
+; this file within its binding-line ratchet.
+#HotIf _WinHoldModKey() == "LWin" and not LayerEnabled
+~*$SC15B:: _WinHandleHold(true)
+#HotIf TapHoldHoldModifier(TapHold, "win") != "" and _WinHoldModKey() != "LWin" and not LayerEnabled
+*$SC15B:: _WinHandleHold(false)
+
+; Own one Win press held as a modifier, then dispatch its tap.
+; @param PhysicalModifierPassthrough {Boolean} True: the press reached the
+;        system (~) and is the whole hold, so the owner presses nothing.
+_WinHandleHold(PhysicalModifierPassthrough) {
+	; A lone Win released opens the Start menu, and the tap would land there.
+	; The release is passed before any thread runs, so the mask goes out now,
+	; while Win is still down.
+	if PhysicalModifierPassthrough && !TextSendMenuMask()
+		try LoggerError("TapHoldDispatch", "Menu mask for a lone Win could not be sent; its release may open the Start menu.")
 	Result := TapHoldOwnImmediateModifier("win", "LWin",
-		_WinHoldModKey(), TapHoldDuration(TapHold, "win"))
+		_WinHoldModKey(), TapHoldDuration(TapHold, "win"),
+		,,,,,, PhysicalModifierPassthrough)
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("win"))
 		_WinDispatch()
 }
-#HotIf
 
 
 

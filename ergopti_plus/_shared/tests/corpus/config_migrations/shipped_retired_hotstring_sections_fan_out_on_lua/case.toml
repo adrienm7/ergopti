@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_sections_fan_out_on_lua/case.toml
+
+[case]
+description = "v27 hands each retired [hotstrings.modules.<group>] section switch macOS and Linux stored to every section its entries moved into: an off accents turns circumflex, diaeresis, ligature_oe and foreign_words off, an explicit circumflex_ambiguous keeps its own choice, French ★ text_expansion reaches the neutral and English magic-key sections, and every retired key is gone."
+drivers = ["hs", "linux"]
+outcome = "migrated"
+from_version = 26
+to_version = 27

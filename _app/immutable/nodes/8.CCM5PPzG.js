@@ -1,0 +1,1 @@
+import"../chunks/CFanQ2AK.js";import"../chunks/DrgYvoPP.js";import{t as e}from"../chunks/B02N_la2.js";function t(t){e(t,{from:`/editeur`})}export{t as component};

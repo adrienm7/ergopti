@@ -1523,11 +1523,52 @@ local function prepare_batch_checked(path, updates, file_adapter, expected_sourc
 			end
 		end
 	end
+	-- A table no header names may still be defined by dotted keys, in a parent
+	-- section (`[hotstrings]` `dictionary.completion = true`) or at the root. A
+	-- new `[section]` header would define it a second time and the file would no
+	-- longer parse, so the new key joins its siblings as one more dotted line
+	-- after the last of them (field report 2026-12-08: enabling the dictionary
+	-- autocorrection was refused for every such file).
+	local dotted_insertions = {}
+	for section, entries in pairs(pending) do
+		local target = entries[1].segments
+		local owner, base = nil, nil
+		for _, record in ipairs(scanned.records) do
+			local record_base = nil
+			if record.addressable and not removed[record.first] then
+				record_base = record.header.segments
+			elseif record.header == nil and record.key_segments then
+				record_base = {}
+			end
+			if record_base and #record_base < #target and #record_base + #record.key_segments > #target then
+				local full = {}
+				for _, segment in ipairs(record_base) do full[#full + 1] = segment end
+				for _, segment in ipairs(record.key_segments) do full[#full + 1] = segment end
+				if has_prefix(full, target, false) then owner, base = record, record_base end
+			end
+		end
+		if owner then
+			local at = dotted_insertions[owner.last] or {}
+			for _, u in ipairs(entries) do
+				local path = {}
+				for index = #base + 1, #target do path[#path + 1] = target[index] end
+				path[#path + 1] = u.key
+				at[#at + 1] = KeyPath.render(path) .. " = " .. to_toml_value(u) .. "\n"
+			end
+			dotted_insertions[owner.last] = at
+			pending[section] = nil
+		end
+	end
 	for index, line in ipairs(scanned.lines) do
 		if replacements[index] then lines[#lines + 1] = replacements[index]
 		elseif not removed[index] then lines[#lines + 1] = line.text .. line.eol end
+		local ended = line.eol ~= ""
+		if dotted_insertions[index] then
+			if not ended then lines[#lines + 1] = "\n"; ended = true end
+			for _, row in ipairs(dotted_insertions[index]) do lines[#lines + 1] = row end
+		end
 		if insertions[index] then
-			if line.eol == "" then lines[#lines + 1] = "\n" end
+			if not ended then lines[#lines + 1] = "\n" end
 			for _, u in ipairs(insertions[index]) do
 				lines[#lines + 1] = key_text(u.key, u.literal_key) .. " = " .. to_toml_value(u) .. "\n"
 			end

@@ -141,6 +141,31 @@ function M.register(helpers, shared)
 				settings = { choice = "physical", apps = { unciv = "letters" } }, app = "unciv", app_choice = "letters",
 				route = function(choice, g) return GameKeys.route("linux", "emulation", choice, { game = g }) end,
 				choose = function() end, choose_app = function() end })
+			local captured, removed = 0, 0
+			local function vision_rows(vision)
+				local built = Rows.game_keys_rows({ t = function(key) return key end,
+					chat = { keys = { "Enter" }, resync_label = "x", edit = function() end, vision = vision },
+					settings = { choice = "physical", apps = { unciv = "letters" } }, app = "unciv", app_choice = "letters",
+					route = function(choice, g) return GameKeys.route("linux", "emulation", choice, { game = g }) end,
+					choose = function() end, choose_app = function() end })
+				return built[1].items[#built[1].items].items
+			end
+			local fresh = vision_rows({ has_ref = false, can_capture = true,
+				capture = function() captured = captured + 1 end, remove = function() end })
+			helpers.assert_eq(fresh[6].label, "menu.layout.game_chat_vision_capture", "a game without a reference")
+			helpers.assert_true(not fresh[6].disabled, "its window was seen: the capture is offered")
+			fresh[6].action()
+			helpers.assert_eq(captured, 1, "the row captures the chat box")
+			local unseen = vision_rows({ has_ref = false, can_capture = false, capture = function() end, remove = function() end })
+			helpers.assert_true(unseen[6].disabled, "no window seen yet: greyed")
+			local refused = vision_rows({ has_ref = true, refused_key = "keepawake.reason.capture_permission_missing",
+				capture = function() end, remove = function() removed = removed + 1 end })
+			helpers.assert_eq(refused[6].label, "menu.layout.game_chat_vision_refused — keepawake.reason.capture_permission_missing",
+				"why the looks stopped, greyed, first")
+			helpers.assert_true(refused[6].disabled)
+			helpers.assert_eq(refused[7].label, "menu.layout.game_chat_vision_remove", "a game with a reference")
+			refused[7].action()
+			helpers.assert_eq(removed, 1, "the row removes the reference")
 			local keys_row = shown[1].items[#shown[1].items].items[5]
 			helpers.assert_eq(keys_row.label, "Chat keys: Enter, T", "the game's chat keys as a person reads them")
 			keys_row.action()

@@ -111,14 +111,13 @@ local function _rollback_timer(timer)
 	return _close_timer(timer)
 end
 
+-- A live handle whose timer is actually armed.
+local function is_armed(handle) return handle and handle.armed == true end
+
 --- Number of timers that are actually armed.
 --- @return integer
 function M.activeCount()
-	local count = 0
-	for _, handle in pairs(_live_timers) do
-		if handle and handle.armed == true then count = count + 1 end
-	end
-	return count
+	return require("core.text.engine.table_util").count_where(_live_timers, is_armed)
 end
 
 

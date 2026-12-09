@@ -137,7 +137,9 @@ function M.publish(mode, reason)
 	Logger.debug(LOG, "Text automation %s (%s).", tostring(mode), tostring(reason))
 	if mode == "window" and not _logged[reason] then
 		_logged[reason] = true
-		Logger.warn(LOG, "Hotstrings expand without a password-field check: %s. "
+		-- Expected on a desktop without the focused field on the bus; the tray
+		-- row is the user's signal, so the log names it once at INFO.
+		Logger.info(LOG, "Hotstrings expand without a password-field check: %s. "
 			.. "The password-app list still applies; metrics and AI stay closed in such windows.",
 			LOG_HINTS[reason] or tostring(reason))
 	elseif mode == "closed" and M.NOTICES[reason] and not _logged[reason] then
