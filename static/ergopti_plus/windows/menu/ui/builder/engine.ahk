@@ -461,11 +461,11 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 FeatureSwitchIsReadAtPress(V2Path) {
 	static Live := Map(
 		"layout." . ConfigLeaf.ERGOPTI_ALT_GR, true,
-		"layout.emulate_number_row", true,
-		"layout.emulate_top_row", true,
-		"layout.emulate_home_row", true,
-		"layout.emulate_bottom_row", true,
-		"shortcuts.wrap_text_if_selected", true)
+		ConfigKey.LAYOUT_EMULATE_NUMBER_ROW, true,
+		ConfigKey.LAYOUT_EMULATE_TOP_ROW, true,
+		ConfigKey.LAYOUT_EMULATE_HOME_ROW, true,
+		ConfigKey.LAYOUT_EMULATE_BOTTOM_ROW, true,
+		ConfigKey.SHORTCUTS_WRAP_TEXT_IF_SELECTED, true)
 	return Live.Has(V2Path)
 }
 
