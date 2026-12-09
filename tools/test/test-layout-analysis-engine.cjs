@@ -3158,6 +3158,14 @@ if (typeof E.layoutSimilarity === 'function' && typeof E.similarMarkGap === 'fun
 			!credits.neo2_new.authors.includes('Julian Asamer'),
 		`collections: Neo 2 is credited to ${credits.neo2_new.authors.join(', ')} (${credits.neo2_new.basis})`
 	);
+	// (klausler-credit-2026-12-09) KLA's « author » of Klausler, Kaimakides,
+	// is not on Peter Klausler's « Evolved » page, whose best layout it is.
+	check(
+		credits.klausler.basis === 'source' &&
+			credits.klausler.authors.join() === 'Peter Klausler' &&
+			typeof credits.klausler.checked === 'string',
+		`collections: Klausler is credited to ${credits.klausler.authors.join(', ')} (${credits.klausler.basis})`
+	);
 	// Key cells as each collection's official file states them.
 	const cell = (id, code, level) => {
 		const layout = byId.get(id);
