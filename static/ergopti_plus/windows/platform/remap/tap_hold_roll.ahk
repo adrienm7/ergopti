@@ -356,6 +356,23 @@ TapHoldRollHeldModifiers(IsDownFn := 0) {
 	return Bits
 }
 
+; The modifiers a hotkey's name requires, as the bits a queued key carries. The
+; hook chose that variant with the modifiers held at key-down, so they hold even
+; when a keyboard macro let its Ctrl go before the thread ran and read nothing
+; live (macro-ctrl-shift-v). A wildcard or bare name requires none.
+; @param HotkeyName {String} The hotkey that fired, "^+SC02F" for example.
+; @returns {Integer}
+TapHoldRollHotkeyModifiers(HotkeyName) {
+	global TAPHOLD_ROLL_MODIFIER_BITS
+	if !RegExMatch(HotkeyName, "i)^([~*$^!+#<>]*)SC[0-9A-F]{3}$", &Found)
+		throw ValueError("A typing-key roll hotkey must be named by its scan code.", -1, HotkeyName)
+	Bits := 0
+	for Modifier in TAPHOLD_ROLL_MODIFIER_BITS
+		if Modifier[2] != "RWin" && InStr(Found[1], Modifier[3])
+			Bits |= Modifier[1]
+	return Bits
+}
+
 ; The Send text of one queued key: its scan code under the modifiers it was
 ; struck with. {Blind} leaves a modifier still down as it is and presses, for
 ; this key only, one that came up since.
@@ -410,10 +427,11 @@ TapHoldRollOtherKey(HotkeyName := unset, Ports := 0) {
 	if !RegExMatch(Name, "i)SC([0-9A-F]{3})$", &Found)
 		throw ValueError("A typing-key roll hotkey must be named by its scan code.", -1, Name)
 	Sc := Integer("0x" . Found[1])
-	Entry := Sc | Held
+	Entry := Sc | Held | TapHoldRollHotkeyModifiers(Name)
 	global _KeyCombinationChordBusy
 	if KeyCombinationChordIsBusy() {
-		KeyCombinationChordInterrupt(Sc)
+		; The chord queue sends it again under the same modifiers.
+		KeyCombinationChordInterrupt(Entry)
 		return
 	}
 	IsDown := _TapHoldRollPort(Ports, "is_down", _TapHoldRollScIsDown)

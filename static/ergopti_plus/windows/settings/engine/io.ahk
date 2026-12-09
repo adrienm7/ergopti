@@ -3319,14 +3319,15 @@ _KeyboardShortcutLayoutChords() {
 ; @param Slot {String} The slot.
 ; @param Scan {String} Its layout scan, "" when the host layout answers.
 ; @param Chord {String} Its bound chord.
-; @returns {String} "^SCnnn" or "!SCnnn", or "" when the slot takes its own hotkey.
+; @returns {String} A LAYOUT_REMAP_CHORD_PREFIXES chord ("^SCnnn", "^+SCnnn",
+;          "!SCnnn" or "!+SCnnn"), or "" when the slot takes its own hotkey.
 _KeyboardSlotLayoutVariant(Slot, Scan, Chord) {
 		global RemappedList
 		if Scan == "" || !RemappedList.Has(SlotRoleChordKey(SlotRoleNative(Slot)["key"]))
 				return ""
 		Parsed := ChordParse(Chord)
 		Spec := HotkeyRegistrarNativeSpec(Parsed["mods"], Parsed["key"])
-		return RegExMatch(Spec, "^[\^!]SC[0-9A-F]{3}$") ? Spec : ""
+		return RegExMatch(Spec, "^[\^!]\+?SC[0-9A-F]{3}$") ? Spec : ""
 }
 
 ; Runs the slot set on a layout variant. An unassigned slot and an AI action held

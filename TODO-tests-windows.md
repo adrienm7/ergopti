@@ -173,8 +173,12 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
 - [ ] **Left Alt and Win held as themselves** (a10c94f9fd): LAlt tap = Backspace / hold = Alt: Alt+Tab, Alt+F4, and a
       lone tap in Notepad opens no menu; Win tap = action / hold = Win: Win+E, Win+←, Win+Shift+S, and a lone tap
       opens no Start menu.
-- [ ] **Firmware Ctrl+V macro under Space held as Shift** (same tester; 9b1f313471, d3cee21065): Shift (Space) + the
-      macro key pastes as plain text, never « V ».
+- [ ] **Firmware Ctrl+V macro under any Shift** (same tester, still « V » in v1.1.3 with every Shift, the laptop's
+      own included; `macro-ctrl-shift-v`): AZERTY with the Ergopti emulation, Left Ctrl tap « Coller » hold Ctrl. In a
+      text editor holding rich text in the clipboard, hold each of left Shift, right Shift, the laptop's Shift and Space
+      held as Shift, and press the macro key: each pastes as plain text (Ctrl+Shift+V), never « V », and nothing is
+      pasted twice (no « Coller » tap). The macro key alone still pastes. With the debug log, the V shows the `^+`
+      variant, not `*`.
 - [ ] **Bundle workspace leak** (82b927faa7, b8653f8b73, 4c611d370c): on the reporter's PC after v1.1.3, the ~1,900
       `bundle.workspace-*` folders (79 GB) are swept and no new one appears per launch.
 - [ ] **Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` kept

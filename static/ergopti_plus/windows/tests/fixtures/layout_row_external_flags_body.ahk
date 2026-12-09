@@ -137,7 +137,7 @@ _LRNX_Main() {
 		_LRNX.Observer.OnChar := _LRNX_ObservedChar
 		_LRNX.Observer.Start()
 		_LRNX_Require(_LayoutRowPassthroughCriterion("SC010", "+SC010"), "The genuine disabled-row criterion must admit its native variant.")
-		_LRNX_Require(RegisterLayoutRowPassthrough(_LRNX_Register, HotIf) == 240, "The real native registrar must install every original row variant.")
+		_LRNX_Require(RegisterLayoutRowPassthrough(_LRNX_Register, HotIf) == 48 * LAYOUT_ROW_PASSTHROUGH_PREFIXES.Length, "The real native registrar must install every original row variant.")
 		SetTimer(_LRNX_Inject, -1)
 		Started := A_TickCount
 		while !_LRNX_ObserveReceipt() && !IsObject(_LRNX.Failure) && A_TickCount - Started < 2500

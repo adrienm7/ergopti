@@ -237,6 +237,22 @@ for _LRPW_Row in ["number", "top", "home", "bottom"]
 		Test("layout Win fallback: " . _LRPW_Row . " row " . _LRPW_Mode . " (layout-row-win-fallback)",
 			_LRPS_LevelCustody.Bind(0, false, _LRPW_ChildSource, [_LRPW_Row, _LRPW_Mode], "PASS row-win-fallback"))
 
+; A firmware macro key sends Ctrl down, V down and up, Ctrl up within a few ms.
+; Under any held Shift, the remap's wildcard variant sent {Blind}v after that
+; Ctrl had come up and typed « V »; manual Ctrl+Shift+V worked (tester, v1.1.3).
+_LMCV_ChildSource() {
+	global _DriverDir
+	Definition := _DriverFuncBody("RemapKey")
+	AssertTrue(Definition != "", "the real built-in registrar must be exercised")
+	return _LRPS_ChildSource("layout_macro_ctrl_shift_v_body.ahk",
+		"#Include " . _DriverDir . "\infra\star_slot.ahk`n" . Definition . "`n"
+		. _DriverFuncBody("_RemapWinCriterion") . "`n"
+		. _DriverFuncBody("_RemapHeldEmit") . "`n"
+		. _DriverFuncBody("_RemapChordEmit") . "`nKeyboardShortcutRunLayoutChord(*) => false`n")
+}
+Test("layout chords: Shift + a macro's Ctrl+V released before its thread runs delivers Ctrl+Shift+V (macro-ctrl-shift-v)",
+	_LRPS_LevelCustody.Bind(0, false, _LMCV_ChildSource, [], "PASS macro-ctrl-shift-v"))
+
 
 ; The existing real registration test supplies its captured Win broker rows.
 ; Unlike native HotIf, the broker invokes these predicates with no arguments.

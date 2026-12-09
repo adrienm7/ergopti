@@ -1220,6 +1220,19 @@ Action: a module that registers an exact hotkey on a tap-hold key's scan code
 needs no gate of its own, but a new native tap-hold key needs the sixteen
 labels; `test_tap_hold_owned_repeat_identities.ahk` holds both.
 
+### project-ahk-wildcard-blind-reads-modifiers-late
+
+The hook picks a hotkey variant with the modifiers held at key-down, but a
+`{Blind}` send in that variant's thread takes the modifiers held when it runs,
+which can be several milliseconds later behind another hotkey thread (the
+left Ctrl tap-hold's). A keyboard macro's Ctrl+V (Ctrl down, V down and up,
+Ctrl up within a few ms) under a held Shift fell to the emulation's `*` variant
+and typed « V »: by then the Ctrl was up. Action: a chord whose output must
+keep a modifier is its own exact variant sending that modifier explicitly
+(`LAYOUT_REMAP_CHORD_PREFIXES`, as the registry emulation's
+`KLE_SHORTCUT_PREFIXES`); never rely on `{Blind}` to carry a short-lived
+modifier (`macro-ctrl-shift-v`).
+
 ### project-ahk-synthetic-hold-leaves-the-users-key
 
 Windows keeps one down bit per key, so a synthetic hold's Up also lifts the
@@ -1371,9 +1384,11 @@ let go under it is its hold) is taken in the interrupting thread, from the
 physical key states (`TapHoldRollOtherKey`), and read by the owner when it
 resumes. The next key must be a hotkey for that: `tap_hold_roll_keys.ahk`
 declares every text key, static, under `#HotIf TapHoldRollUndecided()`,
-bare, `*` and `+` (an exact chord beats the wildcard, and the emulation's
-Shift layer is exact), included before every key file so it is the
-earliest-created variant. The waiting key is then sent again by scan code
+bare, `*`, `+`, `^` and `^+` (an exact chord beats the wildcard, and the
+emulation's Shift layer and Ctrl chords are exact), included before every key
+file so it is the earliest-created variant. A queued key carries the
+modifiers its hotkey's name requires (`TapHoldRollHotkeyModifiers`), not only
+those still down when its thread runs. The waiting key is then sent again by scan code
 with SendEvent at SendLevel 4, above every hotkey of the driver (the
 emulation's Alt chords are at 3), as press and release: the hook
 suppresses the release of a key whose press a hotkey suppressed. Never add

@@ -314,16 +314,18 @@ RemapKey(ScanCode, Character, AlternativeCharacter := "") {
 	; The same happens for Win shortcuts, where we can get the shortcut on the QWERTY layer and not emulated Ergopti layer
 	; A keyboard slot on the same chord asks here: it cannot take a variant the
 	; layout owns (KeyboardShortcutsBindAll).
-	Hotkey(
-		"^" ScanCode,
-		_RemapChordEmit.Bind("^" . StrUpper(ScanCode), "^" Character, Character),
-		InputLevel
-	)
-	Hotkey(
-		"!" ScanCode,
-		_RemapChordEmit.Bind("!" . StrUpper(ScanCode), "!" Character, Character),
-		"I3" ; Needs to be higher to keep the Alt shortcuts
-	)
+	; Each chord is its own exact variant, chosen by the hook with the modifiers
+	; held at key-down: under the wildcard above, Ctrl+Shift sent {Blind} with the
+	; modifiers held when the thread ran, after a keyboard macro had already let
+	; its Ctrl go, and typed « V » for Ctrl+Shift+V (macro-ctrl-shift-v).
+	global LAYOUT_REMAP_CHORD_PREFIXES
+	for Prefix in LAYOUT_REMAP_CHORD_PREFIXES {
+		Hotkey(
+			Prefix ScanCode,
+			_RemapChordEmit.Bind(Prefix . StrUpper(ScanCode), Prefix Character, Character),
+			SubStr(Prefix, 1, 1) == "!" ? "I3" : InputLevel ; Alt needs to be higher to keep the Alt shortcuts
+		)
+	}
 	; Win variants share a broker, so the earlier row passthrough cannot win
 	; their arbitration. Keep the same live row admission and magic exception
 	; on this fallback without withdrawing independent shortcut assignments.
@@ -1152,6 +1154,9 @@ RegisterAltGrLayer()
 ; down itself when its row belongs to the OS, including modified zoom chords.
 #HotIf IsSet(Features) and Features["layout"][ConfigLeaf.ERGOPTI_BASE] and LayoutRowIsEmulatedHotkey(A_ThisHotkey)
 ^SC02F:: _RemapEmit("^v", "v")
+; With Shift too it pastes as plain text, as Ctrl+Shift on Ergopti's V does: a
+; keyboard macro sending Ctrl+V on this position under a held Shift.
+^+SC02F:: _RemapEmit("^+v", "v")
 
 ; The first eligible context wins: leave the general zoom to non-Office hosts
 ; so the Wheel variants below can handle Word, Excel and the other Office apps.
