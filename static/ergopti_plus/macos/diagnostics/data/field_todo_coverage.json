@@ -1083,6 +1083,18 @@
 			"not_testable": "The window is the person's: Debug > « Lancer le field report (tous les tests) » opened, then its Stop, its close box and its end buttons clicked, and the issue form looked at in a browser. The page, the observer's messages and each action are unit-tested (test_field_report_window, test_field_report_progress, field-report-window.playwright.cjs)."
 		},
 		{
+			"id": "field_report_window_stays",
+			"title": "Field report window stays visible (2026-12-09)",
+			"checks": [],
+			"not_testable": "Another application's window clicked during the run, the Close button and the close box answered in a dialog, and the typing window looked at: a person's clicks on real windows. The controller's raise, the question, the reopening and the scratch page are unit-tested (test_field_report_progress, test_field_report, test_field_probe_ports_scratch_typing)."
+		},
+		{
+			"id": "field_report_interrupted_notice",
+			"title": "Interrupted field report told at the next start (2026-12-09)",
+			"checks": [],
+			"not_testable": "Needs Ergopti quit or reloaded during a run and the next start's window looked at; the run that would check it is the one cut short. Finding the step and cause from the results folder is unit-tested (test_interrupted_in_app, test_field_report)."
+		},
+		{
 			"id": "user_workflows",
 			"title": "User workflows window, assignment, hotstring and shell approval",
 			"checks": [],

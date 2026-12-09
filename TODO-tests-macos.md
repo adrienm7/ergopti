@@ -350,6 +350,24 @@ Hands needed:
       « not run here » with their reason. At the end: the verdict, the counts and « Saved in: » the results folder;
       « Show in Finder » opens that folder, « Copy report » puts the complete report on the clipboard, « Create a
       GitHub issue » opens the bug form with the version, Driver « macOS » and the `check=field_report` line, and
-      Cmd+V into Full report pastes the complete report. Run it again and click « Stop the run », and once more and
-      close the window with its close box during the run: the log says « cancelled by the person » and the report
-      is interrupted. The window follows the Configuration menu's reading font and light or dark appearance.
+      Cmd+V into Full report pastes the complete report. Run it again and click « Stop the run »: the log says
+      « cancelled by the person » and the report is interrupted. Every step, and every step not run here, reads as
+      a sentence (« Mesurer le temps de démarrage »…), never an id such as `field_boot_cost`, and the states read
+      « réussi », « échoué », « ignoré », « non lancé ici ». The window follows the Configuration menu's reading font
+      and light or dark appearance.
+- [ ] <!-- field-point: field_report_window_stays --> **Field report window stays visible (2026-12-09):** start the
+      field report, then click another application's window during the run: the field report window comes back in
+      front at the next step (except while « Ergopti field report : test de frappe automatique » types). During the
+      run click « Fermer »: a dialog asks whether to stop the field report, « Continuer » is the default (Return)
+      and keeps the run and the window; answer « Arrêter le field report »: the run ends interrupted. Run it again,
+      close the window with its close box, answer « Continuer »: the window opens again with the past steps and
+      the run goes on. The typing steps' small window says what Ergopti types, counts « Se ferme toute seule dans
+      N s au plus » down and « Passer ce test » ends the step as skipped. If `hotstring_roundtrip` fails, its
+      report names `selftest_gate` (why the keymap refused the test keys, or « acceptées ») and `field_empty` when
+      the field stayed empty: send that step's lines.
+- [ ] <!-- field-point: field_report_interrupted_notice --> **Interrupted field report told at the next start
+      (2026-12-09):** start the field report and, during a step, quit Ergopti from the menu (or Hammerspoon's
+      « Reload Config »). At the next start a « Field report interrompu » window names the step it stopped at
+      (« test N sur M »), the cause (rechargé, quitté, or « plantage ou arrêt forcé ») and the folder of the partial
+      report; « Afficher dans le Finder » opens it (`~/Library/Application Support/Ergopti/field-run/results/app-…`).
+      Restart once more: the window does not come back.

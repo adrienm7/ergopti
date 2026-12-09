@@ -656,6 +656,19 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       person; reload, AI downloads, diagnostics, signed install: the collector), the Tests rows run separately and the
       folder of the result files to attach to an issue. An installed Mac app or Windows driver starts its session on demand on `folder.macos`
       or `folder.windows` of the shared protocol. Left:
+  - **Field report window vanished, run stopped silently (maintainer's Mac, v1.1.3, 2026-12-09).** Fixed on macOS
+    and Linux: Close or the close box during a run now asks first (one key on the focused « Fermer » button cancelled
+    the run and closed the window with nothing said), continuing opens the window again at the same place, a window
+    that cannot open stops the run (it never goes on unseen), each step brings the window back in front (macOS,
+    except the typing steps), and a run its driver died under (reload, quit, crash) is told at the next start with
+    its step, cause and partial report folder (`InApp.take_interrupted`, done file marked `reported`). Every step of
+    the three drivers has a `field_report.step_title.<id>` and every literal step value a `field_check.value.*` in
+    every locale (`tools/test/test-field-report-row.cjs`). The typing steps' scratch window says what it types,
+    counts down and has « Passer ce test ». Left: Windows shows the step titles but still cancels on Close without
+    asking and has no next-start notice (AutoHotkey host `field_report.ahk`, its own controller; not done here
+    because the AHK suite could not run in this pass); `hotstring_roundtrip` failed on the maintainer's Mac while
+    hotstrings worked by hand: the step now reports the keymap gate's refusal (`selftest_gate`) and `field_empty`,
+    read them from the next report before changing the gate.
   - **Field points still without an automatic driver step.** Linux: done. The collector's four probe steps are now
     the daemon's field run step `field_setup` (check `setup`, `linux/diagnostics/engine/field_check/setup_check.lua`:
     `/dev/uinput` writable, an evdev node readable, the systemd user unit enabled, a polkit agent running, the
