@@ -17,7 +17,7 @@ const expr = body
 	.trim()
 	.replace(/\)\s*$/, '');
 function emit(message) {
-	const tokens = expr.match(/'(?:`.|[^'])*'|\bMessage\b|\.|\s+/g);
+	const tokens = expr.match(/'(?:`.|[^'`])*'|\bMessage\b|\.|\s+/g);
 	assert(tokens && tokens.join('') === expr, 'entire actual AHK expression tokenized');
 	return tokens
 		.map((t) =>

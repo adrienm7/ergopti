@@ -61,3 +61,5 @@ Run `python3 -B docs/audits/platform-parity/2026-11-05-native-ui/validate.py` fo
 Proof runners retain original checkout/toolchain paths. Rebind copies into owned scratch with the pinned source and genuine Lua5.4/LuaJIT/PowerShell/Node toolchain. Some programs create private fixtures and overwrite their own logs: never replay into published immutable evidence. Native suites remain a separate receiving qualification task.
 
 See [delivery validation](delivery-validation.md) and the [independent root receipt index](root/replay-summary.json).
+
+Evidence hardened on 2026-12-09: both copies of the Windows WebView refusal probe (`windows-webview/probes/refusal-script.cjs` and `root/replays/windows-webview/probes/refusal-script.cjs`) tokenized single-quoted AutoHotkey strings with a pattern whose two alternatives both matched a backtick, which CodeQL reported as exponential backtracking (js/redos). A backtick is now only an escape, never a plain string character. Replayed on the audited source, the probe's output is byte-identical to the archived one.
