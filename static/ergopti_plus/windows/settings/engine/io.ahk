@@ -1238,7 +1238,7 @@ _ConfigCandidateCategoryEnabled(CategoryTarget, Category) {
 ; live_toggle.ahk, and the programmable hotstrings with their own start owner):
 ; their gate flips live while that section is off, since the flip then changes
 ; nothing the rebuild misses (menu-live-apply-2026-12-09). The Hotstrings master
-; gates all of these at once and still reloads.
+; gates all of these at once, so it flips live only while all of them are off.
 _IsLiveHotstringCategory(Category) {
 		static Live := Map("Rolls", true, "SFBsReduction", true, "MagicKey", true, "Personal", true)
 		; The multiple-punctuation rule moved to the French pack: both spellings
@@ -1252,14 +1252,29 @@ _IsLiveHotstringCategory(Category) {
 				"DynamicHotstrings", [ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE])
 		if Live.Has(Category)
 				return true
+		; The Hotstrings master gates every category at once: it flips live while
+		; every reload-only section is off in the user's own choice, which the
+		; master neither changes nor hides (menu-live-apply-2026-12-09).
+		if (Category == "Hotstrings") {
+				for Name, _ in Guarded
+						if !_IsGuardedSectionOff(Guarded[Name])
+								return false
+				return true
+		}
 		if !Guarded.Has(Category)
 				return false
-		for Path in Guarded[Category] {
+		return _IsGuardedSectionOff(Guarded[Category])
+}
+
+; Whether a reload-only section is off in the desired state, reading the first
+; of its spellings the running Features resolves. A section that resolves
+; nowhere cannot be proven off.
+_IsGuardedSectionOff(Paths) {
+		for Path in Paths {
 				State := ReadFeatureStateV2(Path)
 				if State.Has("enabled")
 						return !State["enabled"]
 		}
-		; A section that resolves nowhere cannot be proven off: reload.
 		return false
 }
 
@@ -1296,11 +1311,12 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 		return _TH_FollowTapHoldMenu("category_switch", "", RebuildFn)
 	}
 	; Still reloading, each for a registration made once at start from the gate:
-	; Layout (the emulation, the number row and the ★ source the boot registers
-	; from it), Shortcuts (the accented-letter chords and the base layer's letter
-	; aliases, registered only for the shortcuts on at start), the Hotstrings
-	; master (the reload-only sections of every category at once) and a hotstring
-	; category whose reload-only section is on (_IsLiveHotstringCategory).
+	; Layout (the emulation's remaps, dead keys and row passthrough, registered
+	; with no criterion only when it is on at start, or the accented-letter
+	; chords in their place), Shortcuts (KeyboardShortcutsBindAll binds no
+	; keyboard slot while it is off at start), and the Hotstrings
+	; master or a hotstring category while a reload-only section it gates is on
+	; (_IsLiveHotstringCategory).
 	LoggerInfo("Menu", "Category {1} switched {2}: its registrations are made at start, reloading.",
 		Category, Bool ? "on" : "off")
 	return ReloadPreservingSuspend()

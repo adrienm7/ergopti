@@ -407,7 +407,8 @@ _ApplyMenuLabelDynamicSubstitutions(Label, V2Path) {
 ; @param V2Path {String} Canonical v2 path of the switch.
 ; @param Label {String} The row's label for the notice; its manifest title when
 ;   a caller holds none.
-ToggleFeatureV2(V2Path, Label := "") {
+; @param RebuildFn {Func} Replaces the tray rebuild of a live switch in tests.
+ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 	global Features
 	if (Label == "")
 		Label := GetMenuTitleByPath(V2Path)
@@ -430,18 +431,42 @@ ToggleFeatureV2(V2Path, Label := "") {
 	CurrentState := ReadFeatureStateV2(V2Path)
 	CurrentEnabled := CurrentState.Has("enabled") and CurrentState["enabled"]
 	NewValue := !CurrentEnabled
-	try LoggerInfo("Menu", "Feature '{1}' toggled to {2}; reloading to apply.", V2Path,
-		NewValue ? "enabled" : "disabled")
+	Live := FeatureSwitchIsReadAtPress(V2Path)
+	try LoggerInfo("Menu", "Feature '{1}' toggled to {2}; {3}.", V2Path,
+		NewValue ? "enabled" : "disabled", Live ? "applied live, without a reload" : "reloading to apply")
 
 	Batch := [Map("path", V2Path, "value", NewValue)]
 	if (WriteFeatureBatchV2(Features, Batch) != Batch.Length)
 		return ConfigReportPersistenceFailure("the feature toggle '" . V2Path . "'")
-	; Before the reload: its tray icon goes with the process.
+	; Before a reload: its tray icon goes with the process.
 	NotifyFeature(Label, NewValue)
-	; Still a reload: a switch outside the live hotstring rebuild (a layout or
-	; shortcut feature, a reload-only hotstring section) is read by hotkeys the
-	; boot registers once from it.
+	if Live
+		return MenuFollowLiveChange("Menu", RebuildFn)
+	; Still a reload: a switch outside the live hotstring rebuild and outside
+	; FeatureSwitchIsReadAtPress (the Ergopti emulation, a reload-only hotstring
+	; section, a personal shortcut) is read by hotkeys the boot registers once
+	; from it.
 	return ReloadPreservingSuspend()
+}
+
+; Whether every reader of a switch reads it at the press, so that the write,
+; which publishes Features, is all it takes. The AltGr layer's hotkeys are
+; registered whatever its switch (RegisterAltGrLayer) and ask it in their
+; criteria; the emulated rows are asked by LayoutRowSwitches in every row
+; criterion; the selection wrap is asked at each symbol and by its poll
+; (census of 2026-12-09, menu-live-apply-2026-12-09). The Ergopti emulation
+; itself is not: its remaps are registered at start only when it is on.
+; @param V2Path {String} Canonical v2 path of the switch.
+; @returns {Boolean}
+FeatureSwitchIsReadAtPress(V2Path) {
+	static Live := Map(
+		"layout." . ConfigLeaf.ERGOPTI_ALT_GR, true,
+		"layout.emulate_number_row", true,
+		"layout.emulate_top_row", true,
+		"layout.emulate_home_row", true,
+		"layout.emulate_bottom_row", true,
+		"shortcuts.wrap_text_if_selected", true)
+	return Live.Has(V2Path)
 }
 
 ; v2-native live-toggle classifier + applier — the no-translation counterpart of

@@ -508,7 +508,6 @@ Test("menu live apply: the Gestures switch is live (menu-live-apply-2026-12-09)"
 _MLA_CategorySwitchesAreLive() {
 	for Category in ["Rolls", "SFBsReduction", "MagicKey", "Personal"]
 		AssertTrue(_IsLiveHotstringCategory(Category), Category . " flips live")
-	AssertFalse(_IsLiveHotstringCategory("Hotstrings"), "the Hotstrings master still reloads")
 	Applied := 0
 	Rebuilds := 0
 	CountRebuild() {
@@ -732,3 +731,85 @@ _MLA_GestureScopeIsLive() {
 	}
 }
 Test("menu live apply: the Gestures restore and clear are live (menu-live-apply-2026-12-09)", _MLA_GestureScopeIsLive)
+
+; Sets a desired section on or off, whatever its node's shape, and returns the
+; undo; "" when the path resolves nowhere.
+_MLA_SetSection(Path, On) {
+	global Features
+	Loc := FeatureDesiredLocateV2(Features, Path)
+	if !(Loc is Map)
+		return ""
+	Node := Loc["v2_node"], Key := Loc["key"]
+	if (Node[Key] is Map) {
+		Saved := Node[Key].Get("enabled", false)
+		Node[Key]["enabled"] := On
+		return () => (Node[Key]["enabled"] := Saved)
+	}
+	Saved := Node[Key]
+	Node[Key] := On
+	return () => (Node[Key] := Saved)
+}
+
+; The Hotstrings master flips live while every reload-only section is off in
+; the user's choice, and still reloads while one is on. Before, it always
+; reloaded.
+_MLA_HotstringsMasterFollowsItsSections() {
+	global Features
+	Undo := []
+	SavedFeatures := Features
+	Features := ManifestBuildFeaturesMap()
+	try {
+		for Path in ["hotstrings.distances_reduction.dead_key_e_circumflex",
+				"hotstrings.french_autocorrection.multiple_punctuation_marks",
+				"hotstrings.autocorrection.multiple_punctuation_marks",
+				ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE] {
+			Restore := _MLA_SetSection(Path, false)
+			if (Restore != "")
+				Undo.Push(Restore)
+		}
+		Assert(Undo.Length >= 3, "the reload-only sections resolve")
+		AssertTrue(_IsLiveHotstringCategory("Hotstrings"), "every reload-only section off: the master flips live")
+		Undo.Push(_MLA_SetSection("hotstrings.distances_reduction.dead_key_e_circumflex", true))
+		AssertFalse(_IsLiveHotstringCategory("Hotstrings"), "the dead key on: the master still reloads")
+	} finally {
+		loop Undo.Length
+			Undo[Undo.Length - A_Index + 1].Call()
+		Features := SavedFeatures
+	}
+}
+Test("menu live apply: the Hotstrings master flips live while its reload-only sections are off (menu-live-apply-2026-12-09)",
+	_MLA_HotstringsMasterFollowsItsSections)
+
+; A switch every reader asks at the press (the AltGr layer, an emulated row,
+; the selection wrap) applies live; the Ergopti emulation, registered at start
+; only when on, still reloads. Before, every one of them reloaded.
+_MLA_PressReadSwitchesAreLive() {
+	global ConfigurationFile, Features
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := ConfigurationFile
+	SavedFeatures := Features
+	Features := ManifestBuildFeaturesMap()
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		for Path in ["layout.ergopti_alt_gr", "layout.emulate_number_row", "layout.emulate_top_row",
+				"layout.emulate_home_row", "layout.emulate_bottom_row", "shortcuts.wrap_text_if_selected"]
+			AssertTrue(FeatureSwitchIsReadAtPress(Path), Path . " is read at the press")
+		AssertFalse(FeatureSwitchIsReadAtPress("layout.ergopti_base"), "the emulation is registered at start")
+		ConfigurationFile := Fixture.path
+		ReloadsBefore := _MLA_ReloadCount()
+		Was := ReadFeatureStateV2("layout.emulate_top_row").Get("enabled", false)
+		AssertTrue(ToggleFeatureV2("layout.emulate_top_row", "top row", CountRebuild), "the switch is committed")
+		AssertEqual(!Was, ReadFeatureStateV2("layout.emulate_top_row").Get("enabled", false), "the next press reads it")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a press-read switch never reloads")
+		AssertEqual(1, Rebuilds, "the tray follows")
+	} finally {
+		Features := SavedFeatures
+		ConfigurationFile := OldConfig
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: a switch read at the press is live (menu-live-apply-2026-12-09)", _MLA_PressReadSwitchesAreLive)
