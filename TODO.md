@@ -749,16 +749,17 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 ## Ergopti's own fields: emulation and hotstrings everywhere, recording fields raw (maintainer decision, 2026-11-25)
 
 The decision is in [maintainer decisions](docs/memory/maintainer-decisions.md) (« Ergopti's own fields type like any
-other »). Done on Linux: the hotstring editor page holds the capture gate only while its trigger field has the focus
-(`_shared/ui/hotstring_editor/script.js`, `tools/test/test-hotstring-editor-trigger-capture.cjs`). Open:
+other »). The hotstring editor page reports only its trigger field's focus (`_shared/ui/hotstring_editor/script.js`):
+Linux holds the capture gate, macOS the keymap's per-field claim (`set_recording_field`, the editor's
+`publish_focus`), Windows `platform/input/recording_field.ahk` (read by the layout rows, the dead keys, the number
+row and the hotstring watcher, next to the game mode gate). The Linux magic key prompt is asynchronous
+(`text_prompt.ask_async`), so the emulation and the hotstrings type in it. Open:
 
-- macOS: the editor's `window_focus` sets `_is_focused` and calls `_on_focus_change`, which nothing sets, so a
-  trigger typed in the trigger field can expand there; wire it to withhold the expander and the emulation while the
-  trigger field is focused.
-- Windows: `personal_toml_editor_webview.ahk` ignores `window_focus`; the same withholding is missing.
-- The tray's native prompts (the magic key's, `core/ui/ui/text_prompt.lua`) block the Linux daemon's loop, so
-  `core/ui/ui/modal.lua` hands the keyboard to the desktop and no emulation types in them; they need an
-  asynchronous dialog.
+- Linux: the other tray prompts still use the blocking `text_prompt.ask` under `core/ui/ui/modal.lua` (the delay,
+  idle reset, Backspace undo window, word expander delimiter, gesture action parameter, application exclusion,
+  user code delay and AI prompts); move each to `ask_async` with its continuation.
+- macOS field check: the recording claim withholds the keymap tap (hotstrings, magic key, tap emulation); confirm
+  on the Mac that a Karabiner-driven layout does not remap the trigger field's keys either.
 
 ## Anti-sleep auto-clicker (maintainer request, 2026-11-25)
 

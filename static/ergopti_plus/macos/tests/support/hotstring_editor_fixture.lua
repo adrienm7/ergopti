@@ -83,9 +83,12 @@ local function with_editor(test)
 		}
 		package.loaded["hotstrings.ui.hotstring_editor"] = nil
 		local editor = require("hotstrings.ui.hotstring_editor")
+		state.recording = {}
 		editor.init("/virtual/source.toml", { reload_toml = function()
 			state.reloads = state.reloads + 1
 			return true
+		end, set_recording_field = function(owner, held)
+			state.recording[#state.recording + 1] = owner .. "=" .. tostring(held)
 		end }, nil, nil, {
 			actions = function() return { { value = "select_all", label = "Select all" } } end,
 			workflows = function() return { { value = "wf_1", label = "Morning" } } end,

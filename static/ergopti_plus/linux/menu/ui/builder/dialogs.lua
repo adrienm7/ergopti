@@ -69,6 +69,17 @@ local function prompt_text(title, prompt, initial, hidden)
 	return TextPrompt.ask(title, prompt, initial, hidden)
 end
 
+--- Asks the user for a line of text without blocking the daemon's event loop,
+--- so the emulation and the hotstrings type in the dialog like in any window.
+--- @param title string Window title.
+--- @param prompt string The question.
+--- @param initial string|nil Pre-filled value.
+--- @param on_answer function Receives the entered text, or nil when cancelled.
+--- @return boolean opened False when the dialog could not start (logged).
+local function prompt_text_async(title, prompt, initial, on_answer)
+	return TextPrompt.ask_async(title, prompt, initial, false, nil, on_answer)
+end
+
 --- Shows a message the user must acknowledge.
 --- @param message string Already-localised text.
 --- @param title string|nil Already-localised window title.
@@ -266,6 +277,7 @@ M._fill = _fill
 M.shell_quote = shell_quote
 M.succeeded = succeeded
 M.prompt_text = prompt_text
+M.prompt_text_async = prompt_text_async
 M.show_error = show_error
 M.show_info = show_info
 M.plain_markup = plain_markup

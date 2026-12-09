@@ -34,6 +34,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\..\platform\input\recording_field.ahk
 
 
 
@@ -456,8 +457,9 @@ NumberRowEffectiveMode(Hkl := unset, Caps := unset) {
 			|| !IsSet(CategoryEnabled) || !(CategoryEnabled is Map) || !CategoryEnabled.Has("Layout")
 			|| !(CategoryEnabled["Layout"] is Integer) || CategoryEnabled["Layout"] != true
 		return "native"
-	; A game in game mode types its own number row (game_chat_mode.ahk).
-	if GameChatMode_InGameMode()
+	; A game in game mode types its own number row (game_chat_mode.ahk), and a
+	; recording field records it raw (platform/input/recording_field.ahk).
+	if GameChatMode_InGameMode() || RecordingFieldHeld()
 		return "native"
 	Mode := NumberRowPolicyMode(Features["layout"].Get(ConfigLeaf.DIRECT_ACCESS_DIGITS, ""))
 	if Mode == "" || Mode == "native"

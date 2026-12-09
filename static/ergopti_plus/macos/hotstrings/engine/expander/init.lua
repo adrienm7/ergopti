@@ -880,6 +880,38 @@ function M.is_processing_paused()
 	return CoreState.processing_paused
 end
 
+-- The Ergopti fields that record raw keys and have the focus now (owner -> true).
+local _recording_fields = {}
+
+--- Withholds the layout emulation and the hotstrings while an Ergopti field
+--- that records a trigger, a key or a shortcut has the focus (maintainer
+--- decision of 2026-11-25): that field receives the raw keys, every other
+--- Ergopti field types like any other application. Each field holds its own
+--- claim, so one field losing the focus never frees another's.
+--- @param owner string The recording field, e.g. "hotstring_editor".
+--- @param held boolean Whether that field has the focus.
+function M.set_recording_field(owner, held)
+	assert(type(owner) == "string" and owner ~= "", "set_recording_field: owner must be a non-empty string")
+	assert(type(held) == "boolean", "set_recording_field: held must be a boolean")
+	_recording_fields[owner] = held or nil
+	local any_held = next(_recording_fields) ~= nil
+	if any_held == CoreState.recording_field_held then return end
+	CoreState.recording_field_held = any_held
+	-- The typed text before or during the recording is not the text the next
+	-- key continues, and a dead key pending in the emulation must not compose
+	-- into the recorded keys.
+	LayoutEmulation.drop_pending_dead_key()
+	discard_paused_text_context()
+	Logger.debug(LOG, "Recording field %s: emulation and hotstrings %s.", owner,
+		any_held and "withheld" or "restored")
+end
+
+--- Whether an Ergopti recording field has the focus.
+--- @return boolean
+function M.is_recording_field_held()
+	return CoreState.recording_field_held == true
+end
+
 --- Returns the opaque input lifecycle shared by callback-owned hotstring work.
 --- Registry changes and stop/pause revoke it even when settings return to their prior values.
 --- @return table token Current immutable generation identity.
@@ -1798,6 +1830,10 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		if game_consumed then return true end
 		if game_mode == GameChat.GAME then return false end
 	end
+	-- An Ergopti field that records a trigger, a key or a shortcut has the
+	-- focus (M.set_recording_field): the key reaches it raw, with neither the
+	-- emulation nor the hotstrings.
+	if not internal_loopback and CoreState.recording_field_held == true then return false end
 	-- A key that waited behind the main thread may already be in the application
 	-- (SyntheticInput.STALE_PHYSICAL_EVENT_MS): an expansion or a repeat built on
 	-- it now would delete or retype text the user never saw that way. It passes

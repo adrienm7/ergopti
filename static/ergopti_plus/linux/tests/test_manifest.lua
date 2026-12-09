@@ -951,6 +951,7 @@ return {
 	"tests.unit.core.ui.webview.test_native_dialog_titles",
 	"tests.unit.core.ui.webview.test_every_app_window_title",
 	"tests.unit.core.ui.webview.test_text_prompt_exit_status",
+	"tests.unit.core.ui.webview.test_text_prompt_async",
 	"tests.unit.core.ui.webview.test_asset_inlining_is_loud",
 	"tests.unit.core.ui.webview.test_error_dialog_bridge",
 	"tests.unit.core.ui.webview.test_error_dialog_core",

@@ -29,6 +29,7 @@
 
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\reading_preferences.ahk
+#Include %A_LineFile%\..\..\..\platform\input\recording_field.ahk
 
 ; Virtual host mapped to the _shared tree so the editor loads from a stable
 ; origin (https://<host>/…) instead of an opaque file:// origin — file:// pages
@@ -60,6 +61,8 @@ global _HsEdWeb_NavSub     := unset
 ; makes the second call a true no-op instead of reaching that ComCall at all.
 global _HsEdWeb_ResetDone  := false
 global _HsEdWeb_SessionEpoch := 0
+; The recording-field claim the trigger field holds (platform/input/recording_field.ahk).
+global HSED_RECORDING_OWNER := "hotstring_editor"
 global _HsEdWeb_OpeningSource := false
 
 
@@ -283,9 +286,25 @@ _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_SavePref, Data), -1)
 	} else if (Action == "close") {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_Close), -1)
+	} else if (Action == "window_focus") {
+		; Set at once, not deferred: the next key typed in the trigger field must
+		; already reach it raw. It only flips a claim, no COM or file work.
+		_HsEdWeb_SetRecording(Data)
 	}
-	; window_focus is intentionally ignored on Windows (the host has no
-	; focus-driven behaviour to mirror).
+}
+
+; The page sends window_focus for its trigger field only
+; (_shared/ui/hotstring_editor/script.js): while that field has the focus it
+; records a trigger, so the emulation and the hotstrings are withheld and an
+; existing trigger typed there is never expanded. Every other field of the
+; editor types like any application (maintainer decision of 2026-11-25).
+; @param Data {Map} The message data, { focused: Boolean }.
+_HsEdWeb_SetRecording(Data) {
+	if !(Data is Map) || !Data.Has("focused") {
+		LoggerWarn("HotstringEditor", "A trigger field focus message without its state was ignored.")
+		return
+	}
+	RecordingFieldSet(HSED_RECORDING_OWNER, _HsEdWeb_Truthy(Data["focused"]))
 }
 
 ; Pushes the initial editor data once the page has loaded. Deferred out of the
@@ -713,6 +732,9 @@ _HsEdWeb_Reset(ExpectedEpoch := unset, ExpectedWindow := unset) {
 		_HsEdWeb_Controller := unset
 		_HsEdWeb_WebView := unset
 	} finally Critical(PreviousCritical)
+
+	; A closed editor's trigger field records nothing: give the keys back.
+	RecordingFieldSet(HSED_RECORDING_OWNER, false)
 
 	; Release subscriptions while their exact controller is still alive. These
 	; callouts may open another editor; no old frame writes globals afterward.

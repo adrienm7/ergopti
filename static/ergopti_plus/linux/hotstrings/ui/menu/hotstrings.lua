@@ -31,6 +31,7 @@ local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 local prompt_text = require("menu.ui.builder.dialogs").prompt_text
+local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 local show_error = require("menu.ui.builder.dialogs").show_error
 local ask_yes_no = require("menu.ui.builder.dialogs").ask_yes_no
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
@@ -960,22 +961,25 @@ local function _manifest_hotstring_rows(ctx, config)
 			local customised = MagicKey.is_customised()
 			local change = function()
 					-- The prompt names the default as every UI shows the magic key.
-					local chosen = prompt_text(
+					-- Asynchronous: the daemon keeps reading the keyboard, so the
+					-- emulation types in the dialog like in any window.
+					prompt_text_async(
 						i18n_safe("dialog.magic_key.title"),
 						require("platform.input.keycodes.key_names").fill("dialog.magic_key.prompt",
 							MagicKey.display(MagicKey.default()), i18n_safe),
-						current)
-					-- nil is a cancelled dialog, which must change nothing. An empty
-					-- string is a user who cleared the box and pressed OK, and that is
-					-- refused by validate() with its own message rather than silently
-					-- treated as a cancel.
-					if chosen == nil then return end
-					local ok, reason = MagicKey.set(chosen)
-					if not ok then
-						show_error(i18n_safe(reason or "dialog.magic_key.error_empty"))
-						return
-					end
-					if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+						current, function(chosen)
+							-- nil is a cancelled dialog, which must change nothing. An empty
+							-- string is a user who cleared the box and pressed OK, and that is
+							-- refused by validate() with its own message rather than silently
+							-- treated as a cancel.
+							if chosen == nil then return end
+							local ok, reason = MagicKey.set(chosen)
+							if not ok then
+								show_error(i18n_safe(reason or "dialog.magic_key.error_empty"))
+								return
+							end
+							if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+						end)
 				end
 			local reset = function()
 						if not MagicKey.reset() then
