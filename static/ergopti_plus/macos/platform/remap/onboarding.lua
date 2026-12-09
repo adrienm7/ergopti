@@ -41,6 +41,8 @@ local M = {}
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
 local NativePath = require("core.fs.engine.native_path")
+local FsDir = require("core.fs.engine.dir")
+local FileSystem = require("core.fs.adapters.file_system")
 local i18n   = require("core.i18n.engine.i18n")
 local LabelValue = require("core.i18n.engine.label_value")
 local text_utils = require("core.text.engine.utils")
@@ -177,17 +179,15 @@ end
 --- @param manifest table Output of M.load_manifest().
 --- @param cache_path string The verified DMG, from M.get_cache_dmg_path().
 --- @param ports table|nil { list(dir) -> names|nil, err, remove(path) -> ok, err };
----   Hammerspoon's folder listing and os.remove by default.
+---   core/fs/engine/dir.lua's listing and os.remove by default.
 --- @return number removed How many superseded DMGs were deleted.
 function M.retire_superseded_dmgs(manifest, cache_path, ports)
 	ports = ports or {}
 	local dir = cache_path:match("^(.*/)[^/]+$")
 	local current = cache_path:sub(#dir + 1)
 	local list = ports.list or function(path)
-		local names = {}
-		local listed, iterator, state = pcall(hs.fs.dir, path)
-		if not listed or type(iterator) ~= "function" then return nil, tostring(iterator) end
-		for name in iterator, state do names[#names + 1] = name end
+		local names, listed, list_err = FsDir.try_entries(path)
+		if listed ~= true then return nil, list_err end
 		return names
 	end
 	local remove = ports.remove or os.remove
@@ -1040,8 +1040,9 @@ function M.open_download_progress(manifest, partial_path, owner)
 	local session = DownloadWindow.session_id()
 	local function current() return DownloadWindow.session_id() == session end
 	local function size()
-		local ok, bytes = pcall(hs.fs.attributes, partial_path, "size")
-		return ok and type(bytes) == "number" and bytes or nil
+		local status, attributes = FileSystem.path_status(partial_path)
+		if status ~= "present" or type(attributes) ~= "table" then return nil end
+		return type(attributes.size) == "number" and attributes.size or nil
 	end
 	DownloadWindow.transfer(0, manifest.bytes)
 	local timer = nil

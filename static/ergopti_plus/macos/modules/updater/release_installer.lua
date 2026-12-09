@@ -64,8 +64,9 @@ M._getenv = os.getenv
 M._every = function(...) return require("core.events.timer_scheduler").every(...) end
 M._cancel = function(...) return require("core.events.timer_scheduler").cancel(...) end
 M._file_size = function(path)
-	local ok, size = pcall(hs.fs.attributes, path, "size")
-	return ok and type(size) == "number" and size or nil
+	local status, attributes = FileSystem.path_status(path)
+	if status ~= "present" or type(attributes) ~= "table" then return nil end
+	return type(attributes.size) == "number" and attributes.size or nil
 end
 
 

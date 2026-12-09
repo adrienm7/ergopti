@@ -33,7 +33,8 @@ local function with_window(run)
 	local ok, err = pcall(Fixture.with_fixture, { real_progress = true }, function(onboarding, calls)
 		local size = 0
 		hs.fs = hs.fs or {}
-		hs.fs.attributes = function(_, field) return field == "size" and size or nil end
+		-- The partial file as core/fs/adapters/file_system.lua lstats it.
+		hs.fs.symlinkAttributes = function() return { mode = "file", size = size } end
 		run(onboarding, calls, window, function(bytes) size = bytes end)
 	end)
 	package.loaded["ui.download_window"] = saved.window
