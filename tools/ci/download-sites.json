@@ -128,11 +128,11 @@
 		{
 			"path": "static/ergopti_plus/linux/modules/keymap/layout_registry.lua",
 			"counts": {
-				"owned_http_download": 1
+				"owned_http_download": 2
 			},
 			"trigger": "consent",
 			"guard": "confirm = confirm or confirm_python_download",
-			"why": "Ergopti's own Python (about 30 MB), downloaded only after the layout install's yes/no question"
+			"why": "Ergopti's own Python (about 30 MB), downloaded only after the layout install's yes/no question; and a built-in corpus text of Ergopti Studio, fetched from the repository's static folder only when the user asks the Studio to type it (studio_corpus_text)"
 		},
 		{
 			"path": "static/ergopti_plus/linux/modules/updater/appimage_update.lua",
