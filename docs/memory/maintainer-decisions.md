@@ -285,7 +285,7 @@ auto-click (off by default), persisted through the single defaults source
   images with their tolerance, their switch and the allowed apps.
 - Scope: allowed apps only, VS Code and VS Code Insiders by default (bundle id
   on macOS, executable on Windows, WM class on Linux), inside that window's
-  bounds; never when the screen is locked, Ergopti is paused or a secure field
+  bounds; an empty list allows every app (maintainer, 2026-12-09); never when the screen is locked, Ergopti is paused or a secure field
   has the focus (`_shared/shortcuts/engine/keep_awake/auto_click_policy.lua`).
 - Matching: deterministic normalised cross-correlation on grayscale with a
   tolerance per image (default 0.92), resized by the exact ratio of the

@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Nie usypiaj komputera",
 	"keepawake.library.auto_click": "Klikaj monity automatycznie",
 	"keepawake.library.apps_heading": "Dozwolone aplikacje na tym komputerze",
-	"keepawake.library.apps_hint": "Jedna aplikacja w wierszu: identyfikator pakietu w macOS, plik wykonywalny w Windows, klasa okna w Linuksie. Żadna inna aplikacja nigdy nie jest klikana.",
+	"keepawake.library.apps_hint": "Jedna aplikacja w wierszu: identyfikator pakietu w macOS, plik wykonywalny w Windows, klasa okna w Linuksie. Pozostaw listę pustą, aby klikać we wszystkich aplikacjach.",
 	"keepawake.library.images_heading": "Przyciski (obrazy)",
 	"keepawake.library.images_empty": "Brak przycisków: dodaj przycisk, rysując go na ekranie.",
 	"keepawake.library.add_button": "Dodaj przycisk…",

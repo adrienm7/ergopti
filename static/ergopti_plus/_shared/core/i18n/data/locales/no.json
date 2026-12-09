@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Hold datamaskinen våken",
 	"keepawake.library.auto_click": "Klikk på forespørsler automatisk",
 	"keepawake.library.apps_heading": "Tillatte apper på denne datamaskinen",
-	"keepawake.library.apps_hint": "Én app per linje: pakke-ID på macOS, den kjørbare filen på Windows, vindusklassen på Linux. Ingen annen app blir noen gang klikket.",
+	"keepawake.library.apps_hint": "Én app per linje: pakke-ID på macOS, den kjørbare filen på Windows, vindusklassen på Linux. La listen stå tom for å klikke i alle apper.",
 	"keepawake.library.images_heading": "Knapper (bilder)",
 	"keepawake.library.images_empty": "Ingen knapp ennå: legg til en ved å tegne den på skjermen.",
 	"keepawake.library.add_button": "Legg til en knapp…",

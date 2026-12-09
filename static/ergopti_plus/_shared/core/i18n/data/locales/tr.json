@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Bilgisayarı uyanık tut",
 	"keepawake.library.auto_click": "İstemleri otomatik tıkla",
 	"keepawake.library.apps_heading": "Bu bilgisayarda izin verilen uygulamalar",
-	"keepawake.library.apps_hint": "Her satıra bir uygulama: macOS’ta paket kimliği, Windows’ta yürütülebilir dosya, Linux’ta pencere sınıfı. Başka hiçbir uygulamaya asla tıklanmaz.",
+	"keepawake.library.apps_hint": "Her satıra bir uygulama: macOS’ta paket kimliği, Windows’ta yürütülebilir dosya, Linux’ta pencere sınıfı. Tüm uygulamalarda tıklamak için listeyi boş bırakın.",
 	"keepawake.library.images_heading": "Düğmeler (görüntüler)",
 	"keepawake.library.images_empty": "Henüz düğme yok: ekranda çizerek bir düğme ekleyin.",
 	"keepawake.library.add_button": "Düğme ekle…",

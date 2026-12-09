@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Keep the computer awake",
 	"keepawake.library.auto_click": "Click the prompts automatically",
 	"keepawake.library.apps_heading": "Allowed apps on this computer",
-	"keepawake.library.apps_hint": "One app per line: the bundle id on macOS, the executable on Windows, the window class on Linux. No other app is ever clicked.",
+	"keepawake.library.apps_hint": "One app per line: the bundle id on macOS, the executable on Windows, the window class on Linux. Leave the list empty to click in every app.",
 	"keepawake.library.images_heading": "Buttons (images)",
 	"keepawake.library.images_empty": "No button yet: add one by drawing it on screen.",
 	"keepawake.library.add_button": "Add a button…",

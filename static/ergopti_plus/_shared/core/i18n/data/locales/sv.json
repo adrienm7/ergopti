@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Håll datorn vaken",
 	"keepawake.library.auto_click": "Klicka på uppmaningar automatiskt",
 	"keepawake.library.apps_heading": "Tillåtna appar på den här datorn",
-	"keepawake.library.apps_hint": "En app per rad: paket-id på macOS, den körbara filen på Windows, fönsterklassen på Linux. Ingen annan app klickas någonsin.",
+	"keepawake.library.apps_hint": "En app per rad: paket-id på macOS, den körbara filen på Windows, fönsterklassen på Linux. Lämna listan tom för att klicka i alla appar.",
 	"keepawake.library.images_heading": "Knappar (bilder)",
 	"keepawake.library.images_empty": "Ingen knapp än: lägg till en genom att rita den på skärmen.",
 	"keepawake.library.add_button": "Lägg till en knapp…",

@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Nenechat počítač usnout",
 	"keepawake.library.auto_click": "Automaticky klikat na výzvy",
 	"keepawake.library.apps_heading": "Povolené aplikace na tomto počítači",
-	"keepawake.library.apps_hint": "Jedna aplikace na řádek: ID balíčku v macOS, spustitelný soubor ve Windows, třída okna v Linuxu. Na žádnou jinou aplikaci se nikdy neklikne.",
+	"keepawake.library.apps_hint": "Jedna aplikace na řádek: ID balíčku v macOS, spustitelný soubor ve Windows, třída okna v Linuxu. Ponechte seznam prázdný, aby se klikalo ve všech aplikacích.",
 	"keepawake.library.images_heading": "Tlačítka (obrázky)",
 	"keepawake.library.images_empty": "Zatím žádné tlačítko: přidejte ho nakreslením na obrazovce.",
 	"keepawake.library.add_button": "Přidat tlačítko…",

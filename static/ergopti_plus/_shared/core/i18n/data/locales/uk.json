@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Не давати комп’ютеру заснути",
 	"keepawake.library.auto_click": "Натискати запити автоматично",
 	"keepawake.library.apps_heading": "Дозволені застосунки на цьому комп’ютері",
-	"keepawake.library.apps_hint": "Один застосунок у рядку: ідентифікатор пакета в macOS, виконуваний файл у Windows, клас вікна в Linux. Жоден інший застосунок ніколи не натискається.",
+	"keepawake.library.apps_hint": "Один застосунок у рядку: ідентифікатор пакета в macOS, виконуваний файл у Windows, клас вікна в Linux. Залиште список порожнім, щоб натискати в усіх застосунках.",
 	"keepawake.library.images_heading": "Кнопки (зображення)",
 	"keepawake.library.images_empty": "Кнопок ще немає: додайте кнопку, обвівши її на екрані.",
 	"keepawake.library.add_button": "Додати кнопку…",

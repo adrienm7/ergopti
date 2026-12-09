@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "コンピュータをスリープさせない",
 	"keepawake.library.auto_click": "確認を自動でクリック",
 	"keepawake.library.apps_heading": "このコンピュータで許可するアプリ",
-	"keepawake.library.apps_hint": "1 行に 1 つのアプリ：macOS ではバンドル ID、Windows では実行ファイル、Linux ではウインドウクラス。ほかのアプリがクリックされることはありません。",
+	"keepawake.library.apps_hint": "1 行に 1 つのアプリ：macOS ではバンドル ID、Windows では実行ファイル、Linux ではウインドウクラス。すべてのアプリでクリックするには、リストを空のままにします。",
 	"keepawake.library.images_heading": "ボタン（画像）",
 	"keepawake.library.images_empty": "ボタンはまだありません。画面上で囲んで追加してください。",
 	"keepawake.library.add_button": "ボタンを追加…",

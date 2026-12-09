@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "कंप्यूटर को जागा रखें",
 	"keepawake.library.auto_click": "संकेतों पर अपने-आप क्लिक करें",
 	"keepawake.library.apps_heading": "इस कंप्यूटर पर अनुमत ऐप्स",
-	"keepawake.library.apps_hint": "हर पंक्ति में एक ऐप: macOS पर बंडल आईडी, Windows पर निष्पादन योग्य फ़ाइल, Linux पर विंडो क्लास। किसी अन्य ऐप पर कभी क्लिक नहीं होता।",
+	"keepawake.library.apps_hint": "हर पंक्ति में एक ऐप: macOS पर बंडल आईडी, Windows पर निष्पादन योग्य फ़ाइल, Linux पर विंडो क्लास। सभी ऐप में क्लिक करने के लिए सूची खाली छोड़ दें।",
 	"keepawake.library.images_heading": "बटन (छवियाँ)",
 	"keepawake.library.images_empty": "अभी कोई बटन नहीं: स्क्रीन पर बनाकर एक बटन जोड़ें।",
 	"keepawake.library.add_button": "बटन जोड़ें…",

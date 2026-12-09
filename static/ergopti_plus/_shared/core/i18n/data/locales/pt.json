@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Manter o computador acordado",
 	"keepawake.library.auto_click": "Clicar automaticamente nos pedidos",
 	"keepawake.library.apps_heading": "Apps permitidas neste computador",
-	"keepawake.library.apps_hint": "Uma app por linha: o identificador do pacote no macOS, o executável no Windows, a classe da janela no Linux. Nenhuma outra app é alguma vez clicada.",
+	"keepawake.library.apps_hint": "Uma app por linha: o identificador do pacote no macOS, o executável no Windows, a classe da janela no Linux. Deixe a lista vazia para clicar em todas as apps.",
 	"keepawake.library.images_heading": "Botões (imagens)",
 	"keepawake.library.images_empty": "Ainda sem botões: adicione um desenhando-o no ecrã.",
 	"keepawake.library.add_button": "Adicionar um botão…",

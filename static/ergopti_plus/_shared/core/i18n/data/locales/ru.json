@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Не давать компьютеру уснуть",
 	"keepawake.library.auto_click": "Нажимать запросы автоматически",
 	"keepawake.library.apps_heading": "Разрешённые приложения на этом компьютере",
-	"keepawake.library.apps_hint": "По одному приложению в строке: идентификатор пакета в macOS, исполняемый файл в Windows, класс окна в Linux. Никакое другое приложение никогда не нажимается.",
+	"keepawake.library.apps_hint": "По одному приложению в строке: идентификатор пакета в macOS, исполняемый файл в Windows, класс окна в Linux. Оставьте список пустым, чтобы нажимать во всех приложениях.",
 	"keepawake.library.images_heading": "Кнопки (изображения)",
 	"keepawake.library.images_empty": "Кнопок пока нет: добавьте кнопку, обведя её на экране.",
 	"keepawake.library.add_button": "Добавить кнопку…",

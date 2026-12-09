@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "إبقاء الحاسوب مستيقظًا",
 	"keepawake.library.auto_click": "النقر على المطالبات تلقائيًا",
 	"keepawake.library.apps_heading": "التطبيقات المسموح بها على هذا الحاسوب",
-	"keepawake.library.apps_hint": "تطبيق واحد في كل سطر: معرّف الحزمة في macOS، والملف التنفيذي في Windows، وفئة النافذة في Linux. لا يُنقر أبدًا على أي تطبيق آخر.",
+	"keepawake.library.apps_hint": "تطبيق واحد في كل سطر: معرّف الحزمة في macOS، والملف التنفيذي في Windows، وفئة النافذة في Linux. اترك القائمة فارغة للنقر في جميع التطبيقات.",
 	"keepawake.library.images_heading": "الأزرار (صور)",
 	"keepawake.library.images_empty": "لا توجد أزرار بعد: أضف زرًا برسمه على الشاشة.",
 	"keepawake.library.add_button": "إضافة زر…",

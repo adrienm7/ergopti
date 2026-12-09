@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Den Computer wach halten",
 	"keepawake.library.auto_click": "Aufforderungen automatisch anklicken",
 	"keepawake.library.apps_heading": "Erlaubte Apps auf diesem Computer",
-	"keepawake.library.apps_hint": "Eine App pro Zeile: die Bundle-ID unter macOS, die ausführbare Datei unter Windows, die Fensterklasse unter Linux. Keine andere App wird je angeklickt.",
+	"keepawake.library.apps_hint": "Eine App pro Zeile: die Bundle-ID unter macOS, die ausführbare Datei unter Windows, die Fensterklasse unter Linux. Lassen Sie die Liste leer, um in jeder App zu klicken.",
 	"keepawake.library.images_heading": "Schaltflächen (Bilder)",
 	"keepawake.library.images_empty": "Noch keine Schaltfläche: Fügen Sie eine hinzu, indem Sie sie auf dem Bildschirm aufziehen.",
 	"keepawake.library.add_button": "Schaltfläche hinzufügen…",

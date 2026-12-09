@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "De computer wakker houden",
 	"keepawake.library.auto_click": "Meldingen automatisch aanklikken",
 	"keepawake.library.apps_heading": "Toegestane apps op deze computer",
-	"keepawake.library.apps_hint": "Eén app per regel: de bundel-ID op macOS, het uitvoerbare bestand op Windows, de vensterklasse op Linux. Geen andere app wordt ooit aangeklikt.",
+	"keepawake.library.apps_hint": "Eén app per regel: de bundel-ID op macOS, het uitvoerbare bestand op Windows, de vensterklasse op Linux. Laat de lijst leeg om in elke app te klikken.",
 	"keepawake.library.images_heading": "Knoppen (afbeeldingen)",
 	"keepawake.library.images_empty": "Nog geen knop: voeg er een toe door hem op het scherm te tekenen.",
 	"keepawake.library.add_button": "Knop toevoegen…",

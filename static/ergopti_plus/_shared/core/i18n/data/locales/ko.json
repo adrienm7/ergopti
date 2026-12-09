@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "컴퓨터를 깨어 있게 유지",
 	"keepawake.library.auto_click": "확인 창을 자동으로 클릭",
 	"keepawake.library.apps_heading": "이 컴퓨터에서 허용된 앱",
-	"keepawake.library.apps_hint": "한 줄에 앱 하나: macOS에서는 번들 ID, Windows에서는 실행 파일, Linux에서는 창 클래스. 다른 앱은 절대 클릭되지 않습니다.",
+	"keepawake.library.apps_hint": "한 줄에 앱 하나: macOS에서는 번들 ID, Windows에서는 실행 파일, Linux에서는 창 클래스. 모든 앱에서 클릭하려면 목록을 비워 두세요.",
 	"keepawake.library.images_heading": "버튼(이미지)",
 	"keepawake.library.images_empty": "아직 버튼이 없습니다. 화면에서 영역을 그려 추가하세요.",
 	"keepawake.library.add_button": "버튼 추가…",

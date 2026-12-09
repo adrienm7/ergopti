@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "להשאיר את המחשב ער",
 	"keepawake.library.auto_click": "ללחוץ על בקשות אוטומטית",
 	"keepawake.library.apps_heading": "יישומים מותרים במחשב זה",
-	"keepawake.library.apps_hint": "יישום אחד בכל שורה: מזהה החבילה ב-macOS, קובץ ההפעלה ב-Windows, מחלקת החלון ב-Linux. אף יישום אחר לא נלחץ לעולם.",
+	"keepawake.library.apps_hint": "יישום אחד בכל שורה: מזהה החבילה ב-macOS, קובץ ההפעלה ב-Windows, מחלקת החלון ב-Linux. השאירו את הרשימה ריקה כדי ללחוץ בכל היישומים.",
 	"keepawake.library.images_heading": "כפתורים (תמונות)",
 	"keepawake.library.images_empty": "אין עדיין כפתורים: הוסיפו כפתור על ידי סימונו על המסך.",
 	"keepawake.library.add_button": "הוספת כפתור…",

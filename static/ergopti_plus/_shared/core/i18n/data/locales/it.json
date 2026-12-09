@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "Tieni il computer attivo",
 	"keepawake.library.auto_click": "Clicca automaticamente le richieste",
 	"keepawake.library.apps_heading": "App consentite su questo computer",
-	"keepawake.library.apps_hint": "Un’app per riga: l’identificativo del pacchetto su macOS, l’eseguibile su Windows, la classe della finestra su Linux. Nessun’altra app viene mai cliccata.",
+	"keepawake.library.apps_hint": "Un’app per riga: l’identificativo del pacchetto su macOS, l’eseguibile su Windows, la classe della finestra su Linux. Lascia l’elenco vuoto per cliccare in tutte le app.",
 	"keepawake.library.images_heading": "Pulsanti (immagini)",
 	"keepawake.library.images_empty": "Ancora nessun pulsante: aggiungine uno disegnandolo sullo schermo.",
 	"keepawake.library.add_button": "Aggiungi un pulsante…",

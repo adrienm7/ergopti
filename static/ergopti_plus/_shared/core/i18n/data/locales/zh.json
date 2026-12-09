@@ -6929,7 +6929,7 @@
 	"keepawake.library.keep_awake": "保持电脑唤醒",
 	"keepawake.library.auto_click": "自动点击提示",
 	"keepawake.library.apps_heading": "此电脑上允许的应用",
-	"keepawake.library.apps_hint": "每行一个应用：macOS 上为软件包 ID，Windows 上为可执行文件，Linux 上为窗口类。绝不会点击其他应用。",
+	"keepawake.library.apps_hint": "每行一个应用：macOS 上为软件包 ID，Windows 上为可执行文件，Linux 上为窗口类。将列表留空即可在所有应用中点击。",
 	"keepawake.library.images_heading": "按钮（图像）",
 	"keepawake.library.images_empty": "还没有按钮：在屏幕上框选即可添加。",
 	"keepawake.library.add_button": "添加按钮…",
