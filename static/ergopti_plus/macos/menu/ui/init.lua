@@ -1765,6 +1765,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end)
 	-- The extension catalogue is read once per boot: a layout whose extension
 	-- was installed or removed loads or drops its hotstrings through a reload.
+	-- Unavoidable: a pack routes whole bundled categories and sections to its
+	-- own files and registers its groups between the personal and the bundled
+	-- tiers, an order the registry takes only from a boot; a layout change that
+	-- leaves the packs as they are applies in place (_reload_extensions).
 	require("ui.layout_manager").set_extension_reloader(function()
 		return do_reload("menu") == true
 	end)
