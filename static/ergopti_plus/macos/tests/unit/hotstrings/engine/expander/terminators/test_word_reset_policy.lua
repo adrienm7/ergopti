@@ -97,6 +97,7 @@ local function load_keymap()
 		clock_hs = scheduler_hs,
 		now = function() return scheduler.hotstring_time() end,
 		type_char = function(chars) return keydown(event(types.keyDown, 0, chars)) end,
+		press = function(keycode, chars) return keydown(event(types.keyDown, keycode, chars)) end,
 		backspace = function() return keydown(event(types.keyDown, 51, "")) end,
 		click = function() return mouse(event(types.leftMouseDown, 0)) end,
 		cleanup = function()
@@ -276,6 +277,33 @@ helpers.describe("hotstrings.idle_reset_seconds: a pause starts a new word", fun
 				"the caret did not move: « c » may be the end of « abc »")
 			helpers.assert_nil(Expander.resolve_magic_action(f.state.buffer),
 				"« abc » must not offer « c’est », in the preview or on the magic key")
+		end)
+	end)
+
+	-- Tab and Shift+Tab move to the next field of a form: the key itself starts
+	-- a word, and the focused-element change that follows it is that move, so
+	-- « ab », Tab, « c★ » still gives « c’est » (maintainer, 2026-12-09).
+	helpers.it("Tab starts a word, also across the focus change it causes (tab-starts-a-word)", function()
+		with_keymap(function(f)
+			local Registry = require("hotstrings.engine.expander.registry")
+			local Expander = require("hotstrings.engine.expander.expander")
+			local Keycodes = require("platform.input.keycodes")
+			Registry.add("c" .. f.state.magic_key, "c’est", { auto_expand = true, is_word = true })
+			Registry.sort_mappings()
+			f.type_char("a")
+			f.type_char("b")
+			f.press(Keycodes.TAB, "\t")
+			helpers.assert_eq(f.state.buffer, "", "Tab forgets the previous field's word")
+			helpers.assert_eq(f.state.start_is_word_boundary, true, "Tab starts a word by itself")
+			local Utils = require("hotstrings.engine.expander.utils")
+			Utils.is_ignored_window = function() return false, 2 end
+			Utils.focus_moved_since = function() return false end
+			f.type_char("c")
+			helpers.assert_eq(f.state.start_is_word_boundary, true,
+				"the focused-element change after Tab is the move to the next field")
+			local resolution = Expander.resolve_magic_action(f.state.buffer)
+			helpers.assert_not_nil(resolution, "« ab », Tab, « c★ » offers « c’est »")
+			helpers.assert_eq(resolution.winner.eff_plain, "c’est")
 		end)
 	end)
 

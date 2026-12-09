@@ -129,7 +129,11 @@ start. So does a context change that keeps the window: a title, a focused
 element, the macOS classification TTL, the ignore rules (macOS
 `focus_moved_since`, Linux `onFocusChange`'s `moved`). A browser's address bar
 raises them while a word is typed; a known start there made « ab », reset,
-« c★ » offer and type « c’est » mid-word (maintainer, macOS, 2026-12-09).
+« c★ » offer and type « c’est » mid-word (maintainer, macOS, 2026-12-09). A
+focus change right after Tab, Shift+Tab, Return or a word-starting click is
+that navigation landing in the next field and starts a word (macOS
+`_last_input_navigated`, Linux `_navigation`); Tab itself empties the macOS
+buffer at a word start.
 `test_word_reset_policy.lua`, `test_focus_moved_since.lua` (macOS),
 `test_lifecycle.lua` and `test_daemon_smoke.lua` (Linux) pin it.
 

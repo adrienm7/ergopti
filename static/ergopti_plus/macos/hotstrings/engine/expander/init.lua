@@ -218,6 +218,12 @@ local _context_reconcile_quiet = false
 local _context_reconcile_generation = 0
 local _window_context_reconcile_pending = false
 local _last_window_context_generation = 0
+-- Whether the last input was a navigation the user made: Tab, Shift+Tab,
+-- Return, Enter, or a click while hotstrings.click_resets_word is on. A
+-- focused-element change that follows one is that navigation landing in the
+-- next field, a word start; one that follows a letter is spontaneous (an
+-- address bar autocompleting) and keeps the run mid-word.
+local _last_input_navigated = false
 
 
 --- Checks the native diagnostic pump without trusting the local owner latch.
@@ -1876,12 +1882,14 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		and window_generation ~= _last_window_context_generation
 	then
 		local focus_moved = km_utils.focus_moved_since(_last_window_context_generation)
+			or _last_input_navigated
 		_last_window_context_generation = window_generation
 		-- A focus/title transition severs every relationship between the rolling
 		-- buffer and the new cursor. Keep a held physical terminator untouched here:
 		-- replaying it after focus moved would inject the old app's key into the new.
 		invalidate_window_context(focus_moved)
 	end
+	_last_input_navigated = keyCode == Keycodes.TAB or keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER
 	if is_ignored ~= false then
 		return internal_loopback == true
 	end
@@ -2225,6 +2233,13 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	if keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER or keyCode == Keycodes.TAB then
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
+	end
+	-- Tab and Shift+Tab move to another field or cell in a form: whatever the
+	-- end characters say, the next run is a new word (maintainer, 2026-12-09).
+	if keyCode == Keycodes.TAB then
+		CoreState.buffer = ""
+		CoreState.start_is_word_boundary = true
+		CoreState.start_is_line_start = false
 	end
 
 	-- A bare Return in a terminal submits the line: the prompt that follows is
@@ -2735,6 +2750,7 @@ mouse_tap = eventtap.new(
 		-- by default the next run is a new word, as on the other drivers.
 		CoreState.start_is_word_boundary = CoreState.click_resets_word == true
 		CoreState.start_is_line_start = false
+		_last_input_navigated = CoreState.click_resets_word == true
 		cancel_action_preview_recovery()
 		LLMBridge.set_runtime_quarantined(true)
 		local scheduled = SyntheticInput.defer_after_callback("keymap mouse reset",

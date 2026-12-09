@@ -1296,6 +1296,11 @@ local function main()
 	-- accessibility context): the window mode's policy reads it, since a
 	-- window without a field verdict has no joined context to name it.
 	local _polled_window = { app = nil, title = nil }
+	-- Whether the last input was a navigation the user made (Tab, Shift+Tab,
+	-- Return, or a click that starts a word): a focus change that follows one
+	-- lands in the next field, a word start; one that follows a letter is a
+	-- retitle of the same window and keeps the run mid-word.
+	local _navigation = { last = false }
 	-- Whether the keystroke being handled may feed the metrics: false in the
 	-- focus guard's window mode, where only text automation is admitted.
 	local _metrics_admitted = false
@@ -2154,6 +2159,7 @@ local function main()
 		local Perf = require("core.logger.engine.perf_counters")
 		local guarded_char = on_char
 		on_char = function(ch, scancode)
+			_navigation.last = ch == "\t" or ch == "\n" or ch == "\r"
 			local started = Perf.clock()
 			-- A blocked gate answers (nil, reason); both values go back unchanged.
 			local result, reason = guarded_char(ch, scancode)
@@ -2790,6 +2796,7 @@ local function main()
 		-- hotstrings.click_resets_word the clicked caret starts a word instead,
 		-- so a word-start hotstring fires on the first word typed there.
 		local at_word_start = WordReset.click_resets_word()
+		_navigation.last = at_word_start
 		-- A click is a navigation for the AI context, whatever the word option says.
 		engine:reset(at_word_start, nil, "navigation")
 		Logger.debug(LOG, "Pointer click — text privacy state invalidated, buffer reset (word start: %s).",
@@ -3787,7 +3794,7 @@ local function main()
 			_undoable = nil
 			if tooltip_preview then tooltip_preview.hide() end
 			if llm_overlay then llm_overlay.hide() end
-			engine:reset(moved == true)
+			engine:reset(moved == true or _navigation.last)
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)
