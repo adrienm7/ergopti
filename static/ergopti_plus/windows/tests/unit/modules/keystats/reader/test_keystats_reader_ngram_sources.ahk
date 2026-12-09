@@ -787,6 +787,29 @@ _KLRSource_StudioHotstringsGate() {
 Test("Layout editor window: a Studio section counts only when Features enables it (studio-host-hotstrings)",
 	_KLRSource_StudioHotstringsGate)
 
+; An adopted personal file's short « trigger = "output" » entries reach the
+; Studio as the loader registers them, in file order with the inline ones.
+_KLRSource_StudioHotstringsShortEntries() {
+	Owner := { parsedContent: '[_meta]`npriority = 60`n`n[[Mail]]`n"gm" = "gmail"  # short`n'
+		. '"adr" = { output = "1 rue", is_word = true, auto_expand = true, is_case_sensitive = false, '
+		. 'final_result = false }`nsig = "Signature"`n`n[[other]]`n"zz" = "never"`n' }
+	Rows := _LayEdWin_PersonalFileRows(Owner, "mail")
+	AssertEqual(3, Rows.Length, "the short entries are read with the inline one")
+	AssertTrue(Rows[1].Short)
+	AssertEqual("gm", Rows[1].Match[1])
+	AssertEqual("gmail", Rows[1].Match[3])
+	AssertFalse(Rows[2].Short)
+	AssertEqual("adr", Rows[2].Match[1])
+	AssertTrue(Rows[3].Short)
+	AssertEqual("sig", Rows[3].Match[2], "a bare key is a trigger too")
+	AssertEqual(1, _LayEdWin_PersonalFileRows(Owner, "other").Length)
+	Body := _DriverFuncBody("LayoutEditorWindow_ReadHotstrings")
+	AssertTrue(Body != "", "LayoutEditorWindow_ReadHotstrings is found")
+	AssertContains(Body, "_LayEdWin_PersonalFileRows(Owner, Section)", "the Studio reads the adopted files' rows")
+}
+Test("Layout editor window: the Studio reads an adopted file's short hotstrings (studio-host-hotstrings)",
+	_KLRSource_StudioHotstringsShortEntries)
+
 ; The Studio window answers a built-in corpus text with its bytes as base64,
 ; and refuses a malformed request before any read.
 _KLRSource_StudioCorpusTextMessages() {

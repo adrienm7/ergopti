@@ -791,11 +791,19 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 			if !Owner.Enabled(Section)
 				continue
 			Inherited := Owner.Resolve(Section).Priority
-			for Row in HotstringsSectionEntries(Owner.path, Owner.parsedContent, Section) {
+			for Row in _LayEdWin_PersonalFileRows(Owner, Section) {
+				M := Row.Match
+				; A short « trigger = "output" » entry, with the loader's flags
+				; (LoadExtTomlFile): a whole word, expanded by an end character,
+				; any case, the section's priority.
+				if Row.Short {
+					Personal.Push(_LayEdWin_StudioEntry(UnescapeTomlString(M[1] != "" ? M[1] : M[2]),
+						UnescapeTomlString(M[3]), true, false, false, false, true, Inherited))
+					continue
+				}
 				; An action, a template or a private entry types no fixed text.
 				if RegExMatch(Row.Line, '\b(action|template|is_private)\s*=\s*(true|")')
 					continue
-				M := Row.Match
 				Personal.Push(_LayEdWin_StudioEntry(UnescapeTomlString(M[1]), UnescapeTomlString(M[2]),
 					M[3] == "true", M[4] == "true", M[5] == "true", M[7] == "true", M[6] == "true",
 					_ParseEntryPriority(Row.Line, Inherited)))
@@ -806,6 +814,36 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 		throw Error("the cascade bound is not a whole number")
 	return Map("sections", Enabled, "personal", Personal, "terminators", _LayEdWin_StudioTerminators(),
 		"cascade_max_arrows", HSE_CascadeMaxArrows)
+}
+
+/**
+ * The entries of one section of an adopted personal file, in file order, as the
+ * loader reads them (LoadExtTomlFile): the inline-table entries, and the short
+ * « trigger = "output" » ones the inline-table pattern misses.
+ * @param {Object} Owner - A PersonalFileControls owner (parsedContent).
+ * @param {String} Section - The section name, as PersonalFileControls.SectionName gives it.
+ * @returns {Array} { Line, Match, Short } per entry.
+ */
+_LayEdWin_PersonalFileRows(Owner, Section) {
+	global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
+	Rows := []
+	Current := ""
+	loop parse, Owner.parsedContent, "`n", "`r" {
+		Line := Trim(A_LoopField, " `t")
+		if (Line == "") || (SubStr(Line, 1, 1) == "#")
+			continue
+		if RegExMatch(TOML_StripInlineComment(Line), HS_TOML_SECTION_HEADER_PATTERN, &Header) {
+			Current := PersonalFileControls.SectionName(Header[1])
+			continue
+		}
+		if (Current != Section)
+			continue
+		if RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
+			Rows.Push({ Line: Line, Match: Match, Short: false })
+		else if RegExMatch(TOML_StripInlineComment(Line), _HOTSTRING_SIMPLE_ENTRY_PATTERN, &Simple)
+			Rows.Push({ Line: Line, Match: Simple, Short: true })
+	}
+	return Rows
 }
 
 /** Whether Features enables one hotstring section (gates already applied). */
