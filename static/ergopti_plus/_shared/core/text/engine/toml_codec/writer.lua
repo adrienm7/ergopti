@@ -378,9 +378,19 @@ local TOKEN_CANONICAL = {
 --- Escapes a value for TOML double-quoted strings.
 --- Also normalizes literal newlines to {Enter} and token aliases.
 --- @param s string The input string to escape.
+--- @param template boolean|nil The value is a template output: its tokens stay as written.
 --- @return string The escaped and normalized string.
-local function esc(s)
+local function esc(s, template)
 	if type(s) ~= "string" then s = tostring(s or "") end
+
+	-- A template's braces are its own grammar (docs/design/hotstring-templates.md):
+	-- its tokens are lowercase ({enter}, {tab}, {key:left}), so the command
+	-- aliases below would rename {enter} to {Enter}, an unknown variable that
+	-- refuses the entry. A raw line break or tab gets the template's own token.
+	if template == true then
+		s = s:gsub("\r\n", "{enter}"):gsub("\r", "{enter}"):gsub("\n", "{enter}"):gsub("\t", "{tab}")
+		return BasicString.escape_body(s)
+	end
 
 	-- Normalize literal newlines → {Enter} and tabs → {Tab} so the on-disk
 	-- format never mixes raw \n / \t with {Enter} / {Tab} for the same kind
@@ -677,7 +687,7 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 						local line = string.format(
 							"\"%s\" = { output = \"%s\", is_word = %s, auto_expand = %s, is_case_sensitive = %s, final_result = %s",
 							esc(e.trigger),
-							esc(e.output),
+							esc(e.output, e.template == true),
 							e.is_word           and "true" or "false",
 							e.auto_expand       and "true" or "false",
 							e.is_case_sensitive and "true" or "false",
@@ -707,7 +717,7 @@ function M.write(path, data, file_adapter, create_only, expected_source, preserv
 	if preserve_source == true then
 		local detail
 		payload, detail = require("hotstrings.engine.catalogue.personal_model").prepare(expected_source, data,
-			function(value) return BasicString.unescape_body(esc(value)) end)
+			function(value, template) return BasicString.unescape_body(esc(value, template)) end)
 		if payload == nil then return false, detail end
 	end
 	local published, publish_err

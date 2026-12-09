@@ -216,6 +216,11 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       field (the trigger stays, one WARNING); `{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}` cuts and pastes back;
       `{wait:2s}` waits without freezing typing elsewhere; `{url}` and `{domain}` in Chrome, Edge, Firefox and Brave;
       `{counter:x}` rises once per success and not after a refusal.
+- [ ] A template with a line break saves and reopens (fixed 2026-12-09: the save renamed `{enter}` to `{Enter}`,
+      which the editor then refused, so the entry could never be saved): write « Bonjour », Enter, « {clipboard} »,
+      tick « Modèle (variables et actions) », save, reopen: the field shows the line break, no error, and
+      `hotstrings.toml` holds `{enter}`; a ticked entry written with the Tab or arrow command chips becomes `{tab}`
+      and `{key:left}`.
 - [ ] Repeat and magic keys with their own text (`modules/keymap/keylayout/source_emulation.ahk`, its 12 AHK tests
       pass on 2026-12-09): in a composed layout, a magic rule whose text is 256 characters (an emoji with a surrogate
       pair among them) types it whole in Notepad and in Edge with one press, and the keys typed right after still

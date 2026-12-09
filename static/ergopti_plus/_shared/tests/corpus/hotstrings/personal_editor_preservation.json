@@ -567,6 +567,42 @@
 				"delay = 0.75"
 			],
 			"refusal": "ambiguous-personal-metadata"
+		},
+		{
+			"name": "a template keeps its lowercase tokens while a plain entry gets the command spelling",
+			"source": "[_meta]\nsections_order = [\"words\"]\n[[words]]\n\"tpl\" = { output = \"x\", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, template = true }\n",
+			"model": {
+				"sections_order": ["words"],
+				"sections": {
+					"words": {
+						"description": "Words",
+						"entries": [
+							{
+								"trigger": "tpl",
+								"output": "Hi{enter}{tab}{key:left}{clipboard}",
+								"is_word": false,
+								"auto_expand": true,
+								"is_case_sensitive": false,
+								"final_result": false,
+								"template": true
+							},
+							{
+								"trigger": "plain",
+								"output": "a{enter}b{tab}",
+								"is_word": false,
+								"auto_expand": true,
+								"is_case_sensitive": false,
+								"final_result": false
+							}
+						]
+					}
+				}
+			},
+			"decoded": {
+				"words.1.tpl.output": "Hi{enter}{tab}{key:left}{clipboard}",
+				"words.1.tpl.template": true,
+				"words.1.plain.output": "a{Enter}b{Tab}"
+			}
 		}
 	]
 }

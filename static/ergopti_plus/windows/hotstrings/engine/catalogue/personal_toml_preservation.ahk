@@ -119,7 +119,7 @@ _PersonalTomlRenderEntry(Entry, Original := 0) {
 	Value := _PersonalTomlEntryValue(Entry, Previous)
 	if Original is Object && TOML_SameValue(Value, Previous)
 		return Original.Text
-	Value["output"] := NormaliseOutput(Value["output"])
+	Value["output"] := NormaliseOutput(Value["output"], Entry.Get("template", false) ? true : false)
 	; Known fields keep the native reader's canonical order. Unknown fields
 	; remain typed data, including nested inline tables and literal dotted keys.
 	Members := []
@@ -353,7 +353,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 					throw ValueError("personal-projection-mismatch")
 			}
 			if !(Entry["output"] == Actual[Index]["output"])
-					&& !(NormaliseOutput(Entry["output"]) == Actual[Index]["output"])
+					&& !(NormaliseOutput(Entry["output"], Entry.Get("template", false) ? true : false) == Actual[Index]["output"])
 				throw ValueError("personal-projection-mismatch")
 			if Entry.Get("is_case_sensitive_strict", false) != Actual[Index].Get("is_case_sensitive_strict", false)
 					|| (Entry.Get("template", false) ? true : false) != (Actual[Index].Get("template", false) ? true : false)

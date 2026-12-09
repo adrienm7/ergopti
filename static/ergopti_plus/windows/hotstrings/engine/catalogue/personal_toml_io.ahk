@@ -76,8 +76,17 @@ EscapeTomlValue(s) {
 ; {Tab}, and {alias} tokens are canonicalised to their proper AHK {Token}
 ; form. Keeping newline/tab handling here as well as in EscapeTomlValue means
 ; outputs read from any source (textarea, legacy TOML, paste) end up with the
-; same tokenised representation before serialisation.
-NormaliseOutput(s) {
+; same tokenised representation before serialisation. A template output
+; (Template true) keeps its own lowercase tokens ({enter}, {tab}, {key:left}):
+; renaming {enter} to the command {Enter} would make it an unknown template
+; variable, refused at load and in the editor (docs/design/hotstring-templates.md).
+NormaliseOutput(s, Template := false) {
+	if Template {
+		s := StrReplace(s, "`r`n", "{enter}")
+		s := StrReplace(s, "`r", "{enter}")
+		s := StrReplace(s, "`n", "{enter}")
+		return StrReplace(s, "`t", "{tab}")
+	}
 	s := StrReplace(s, "`r`n", "{Enter}")
 	s := StrReplace(s, "`r", "{Enter}")
 	s := StrReplace(s, "`n", "{Enter}")

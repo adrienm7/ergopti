@@ -576,6 +576,7 @@ refusals and commit rule (`template-expansion`). The personal TOML path, in
 - `personal-template: the writer refuses a template that is not a boolean (personal-template)`
 - `personal-template: a template row round-trips byte for byte and the flag toggles (personal-template)`
 - `personal-template: an untouched template = false row keeps its text (personal-template)`
+- `personal-template: a saved template keeps its lowercase tokens (personal-template)`
 - `personal-template: the editor bridge sends the flag back to the page (personal-template)`
 
 `tools/test/test-hotstring-template-windows-gate.cjs` pins the shipped state

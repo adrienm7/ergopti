@@ -231,10 +231,16 @@ end
 -- ================================
 
 --- Normalizes the output string by replacing line breaks and parsing alias tokens.
+--- A template output keeps its own lowercase tokens ({enter}, {tab}): renaming
+--- {enter} to the command {Enter} makes it an unknown template variable.
 --- @param s string The raw output string.
+--- @param template boolean The entry is an output template.
 --- @return string The normalized string with explicit {Token} syntax.
-local function normalise_output(s)
+local function normalise_output(s, template)
 	if type(s) ~= "string" then return "" end
+	if template == true then
+		return (s:gsub("\r\n", "{enter}"):gsub("\r", "{enter}"):gsub("\n", "{enter}"):gsub("\t", "{tab}"))
+	end
 	
 	s = s:gsub("\r\n", "{Enter}"):gsub("\r", "{Enter}"):gsub("\n", "{Enter}"):gsub("\t", "{Tab}")
 	
@@ -298,7 +304,7 @@ local function load_js_data(open_mode)
 					for _, e in ipairs(sec.entries) do
 						table.insert(entries, {
 							trigger           = type(e.trigger) == "string" and e.trigger or "",
-							output            = normalise_output(e.output),
+							output            = normalise_output(e.output, e.template == true),
 							is_word           = (e.is_word == true),
 							auto_expand       = (e.auto_expand == true),
 							is_case_sensitive = (e.is_case_sensitive == true),

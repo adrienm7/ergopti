@@ -39,7 +39,7 @@ local function record_tail(scan, record)
 end
 
 local function normalized(entry, normalize)
-	local result = { output = normalize(entry.output) }
+	local result = { output = normalize(entry.output, entry.template == true) }
 	for _, field in ipairs(FLAGS) do result[field] = entry[field] == true end
 	if entry.priority ~= nil then result.priority = entry.priority end
 	-- The opt-in output template is written only when set.
@@ -90,6 +90,7 @@ end
 --- Explicit deletions own projected rows, never hidden assignments or metadata.
 --- @param source table Exact classified source receipt.
 --- @param model table Validated editor sections and order.
+--- @param normalize function|nil (output, is_template) -> the output as the writer stores it.
 --- @return string|nil candidate
 --- @return string|nil refusal
 function M.prepare(source, model, normalize)
@@ -338,7 +339,7 @@ function M.prepare(source, model, normalize)
 			local expected = entry
 			if actual.entries[index].output ~= entry.output then
 				expected = {}; for field, value in pairs(entry) do expected[field] = value end
-				expected.output = normalize(entry.output)
+				expected.output = normalize(entry.output, entry.template == true)
 			end
 			if actual.entries[index].trigger ~= entry.trigger or not same_entry(actual.entries[index], expected) then
 				return nil, "personal-projection-mismatch"

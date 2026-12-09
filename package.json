@@ -686,6 +686,7 @@
 		"test:metrics-app-unicode-search": "node ./tools/test/test-metrics-app-unicode-search.cjs",
 		"test:token-prompt-focus": "node ./tools/test/test-token-prompt-focus.cjs",
 		"test:hotstring-editor-trailing-enter": "node ./tools/test/test-hotstring-editor-trailing-enter.cjs",
+		"test:hotstring-editor-template-tokens": "node ./tools/test/test-hotstring-editor-template-tokens.cjs",
 		"test:hotstring-editor-token-literals": "node ./tools/test/test-hotstring-editor-token-literals.cjs",
 		"test:editors-ime-keyboard": "node ./tools/test/test-editors-ime-keyboard.cjs",
 		"test:hotstrings-config-zero-delay": "node ./tools/test/test-hotstrings-config-zero-delay.cjs",
