@@ -2060,7 +2060,22 @@ format `text` or `tsv`, whose catalogue entry carries `text` (its path under
 `sourceText`, the rule the codegen counts the tables with (byte order marks,
 dead-key pairs, sentence numbers, the TSV column), one source for both. The
 app ships the tables only, so there a built-in corpus is refused as
-`corpus_text_unavailable`; a count table has no text (`corpus_has_no_text`).
+`corpus_text_unavailable` for now; a count table has no text (`corpus_has_no_text`).
+
+**Built-in texts in the app** (agent decision, 2026-12-09, to review by the
+maintainer). Measured on 2026-12-09: the 30 corpora of format `text` or `tsv`
+hold 27.2 MB of text (9.9 MB gzip -9; the 5 word lists add 3.3 MB). Shipping
+them would add that to every installer for an option few users open, and a host
+reading a file « when present » has none in an installed app. The chosen design
+downloads a text on demand: `LAYOUT_ANALYSIS_HOST.loadCorpusText(id)`, offered
+only when initData says the host answers it, asks the host for the corpus's
+`text.path`; the host fetches it from the site through its managed HTTP owner
+(Windows WinHTTP, macOS `managed_http`, Linux `http_client`, so a company proxy
+behaves as for the updater) into its cache folder, and the page checks the
+bytes against the SHA-256 and size the codegen pins per text in
+`analysis_data.js` before `sourceText` reads them. A failed download or a wrong
+digest refuses with `corpus_text_unavailable`, never a silent fallback. Not
+built yet: TODO.md, « Frappe avec les raccourcis Ergopti+ ».
 A word list (`word_frequencies`, « word count » lines, read by
 `parseWordList`, the rule the codegen counts with) types each word alone,
 followed by the space that ends it in running text, as often as the list says

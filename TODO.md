@@ -324,7 +324,10 @@ waits for the maintainer's review).
       (`npm run test:shortcut-typing`, studio-controls `plus-typing`); `docs/design/layout-analysis.md`, « Typed
       with the Ergopti+ shortcuts ». Left, in this order:
   - Built-in corpora in the app: their texts are not shipped (the tables are), so the app refuses them as
-    `corpus_text_unavailable`; ship or stream the texts, or let the host read them.
+    `corpus_text_unavailable`. Decided (docs/design/layout-analysis.md, « Built-in texts in the app »; 27.2 MB of
+    text, 9.9 MB gzipped, too much to ship): the codegen pins each text's SHA-256 and size in `analysis_data.js`,
+    the page offers `LAYOUT_ANALYSIS_HOST.loadCorpusText(id)` when initData says so and checks the digest, and
+    each host downloads the text from the site through its managed HTTP owner into its cache folder.
 
 ## Touches de jeu (maintainer decision, 2026-11-26, for v1.0.10)
 
