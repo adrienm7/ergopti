@@ -92,4 +92,76 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 			helpers.assert_eq(answered, false)
 		end)
 	end)
+
+	helpers.it("(own-fields-async-prompts) a prompt sequence waits for each answer without blocking", function()
+		local pending = {}
+		with_async_dialog(function(_, args, _, callback)
+			pending[#pending + 1] = { text = args[4], callback = callback }
+			return { cancel = function() end, on_settled = function() end }
+		end, function(modal)
+			local seen
+			local ok, result = TextPrompt.run(function()
+				local first = TextPrompt.await("T", "First", "")
+				local second = TextPrompt.await("T", "Second", "")
+				seen = { first, second }
+				return "done"
+			end)
+			helpers.assert_eq(ok, true)
+			helpers.assert_eq(result, true, "a waiting sequence reports that it waits")
+			helpers.assert_eq(#pending, 1, "only the first dialog is open")
+			helpers.assert_eq(modal.calls, 0, "the keyboard is never handed to the desktop")
+			pending[1].callback({ ok = true, code = 0, stdout = "one\n" })
+			helpers.assert_eq(#pending, 2, "the second dialog opens once the first answered")
+			helpers.assert_eq(pending[2].text, "--text=Second")
+			pending[2].callback({ ok = false, code = NativeDialog.EXIT_CANCELLED, error = "exit code 1" })
+			helpers.assert_eq(seen, { "one", nil }, "each answer reaches its await, a cancel as nil")
+		end)
+	end)
+
+	helpers.it("(own-fields-async-prompts) a sequence answered at once finishes in the call", function()
+		with_async_dialog(function(_, _, _, callback)
+			callback({ ok = true, code = 0, stdout = "now\n" })
+			return { cancel = function() end, on_settled = function() end }
+		end, function()
+			local ok, result = TextPrompt.run(function() return TextPrompt.await("T", "P", "") end)
+			helpers.assert_eq(ok, true)
+			helpers.assert_eq(result, "now", "the result of a sequence that never waited")
+		end)
+	end)
+
+	helpers.it("(own-fields-async-prompts) await outside a sequence fails fast", function()
+		with_async_dialog(function() error("no dialog may open") end, function()
+			local ok = pcall(TextPrompt.await, "T", "P", "")
+			helpers.assert_eq(ok, false)
+		end)
+	end)
+
+	-- Every tray prompt the user types in must be asynchronous: a blocking one
+	-- (text_prompt.ask through core/ui/ui/modal.lua) hands the keyboard to the
+	-- desktop, so the emulation and the hotstrings do not type in it. The two
+	-- left are not tray prompts: the AI agent's command dialog, opened by a key
+	-- or a gesture from the prediction engine's synchronous action, and the
+	-- application dashboard's category edit, answered inside one page request.
+	helpers.it("(own-fields-async-prompts) no tray prompt blocks the daemon's loop", function()
+		local Directory = require("core.fs.engine.native_directory")
+		local root = require("tests.runner_root")
+		local allowed = { ["ergopti_hotstrings.lua"] = true, ["ui/metrics_apps/bridge.lua"] = true,
+			["core/ui/ui/text_prompt.lua"] = true }
+		local offenders = {}
+		Directory.walk(root, nil, function(path, kind)
+			if kind ~= "file" or not path:match("%.lua$") then return end
+			local relative = path:sub(#root + 2)
+			if relative:match("^tests/") or allowed[relative] then return end
+			local file = assert(io.open(path, "rb"))
+			local source = file:read("*a")
+			file:close()
+			for line in source:gmatch("[^\n]+") do
+				if not line:match("^%s*%-%-") and (line:find("TextPrompt.ask(", 1, true)
+					or line:find('text_prompt").ask(', 1, true) or line:find("prompt_text(", 1, true)) then
+					offenders[#offenders + 1] = relative .. ": " .. line:gsub("^%s+", "")
+				end
+			end
+		end, function(path, message) error(path .. ": " .. tostring(message), 0) end)
+		helpers.assert_eq(offenders, {}, "every tray prompt is asynchronous")
+	end)
 end)

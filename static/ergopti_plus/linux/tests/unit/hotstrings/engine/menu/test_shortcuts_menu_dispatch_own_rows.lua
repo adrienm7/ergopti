@@ -130,12 +130,14 @@ helpers.describe("shortcuts menu: this driver's own rows", function()
 		helpers.assert_eq(log.wrap_states["("], true)
 		local answers = { "§", "" }
 		local TextPrompt = require("core.ui.ui.text_prompt")
-		local original = TextPrompt.ask
-		TextPrompt.ask = function() return table.remove(answers, 1) end
+		local original, original_async = TextPrompt.ask, TextPrompt.ask_async
+		-- The wrap symbols are typed in asynchronous prompts (own-fields-async-prompts).
+		TextPrompt.ask = function() error("a wrap symbol prompt must not block the daemon's loop", 0) end
+		TextPrompt.ask_async = function(_, _, _, _, _, on_answer) on_answer(table.remove(answers, 1)); return true end
 		local ok, detail = pcall(function()
 			assert(find_row(wrap(), i18n.get("menu.shortcuts.wrap_symbols_add_custom"))).fn()
 		end)
-		TextPrompt.ask = original
+		TextPrompt.ask, TextPrompt.ask_async = original, original_async
 		assert(ok, detail)
 		helpers.assert_eq(log.wrap_custom, { { left = "§", right = "§" } }, "an empty closing symbol is symmetric")
 		local custom = assert(find_row(wrap(), "§ (" .. i18n.get("menu.shortcuts.wrap_symbols_custom_label") .. ")"))

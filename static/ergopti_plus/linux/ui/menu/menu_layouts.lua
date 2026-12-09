@@ -17,7 +17,7 @@ local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 local show_error = require("menu.ui.builder.dialogs").show_error
-local prompt_text = require("menu.ui.builder.dialogs").prompt_text
+local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 
 local LOG = "ui.menu.menu_layouts"
 
@@ -29,36 +29,39 @@ local LOG = "ui.menu.menu_layouts"
 --- the day a third one is added, and says nothing about which the driver can
 --- actually decode.
 --- Asks for a game's chat keys and writes them: empty gives it the default
---- keys again, a token naming no key is refused with why.
+--- keys again, a token naming no key is refused with why. Asynchronous: the
+--- daemon keeps reading the keyboard, so the emulation types in the dialog.
 --- @param app string The game's WM class or app_id.
 --- @param chat_settings table game_chat.lua's resolve result.
 --- @param changed function (committed) Called after a write.
---- @param ports table|nil Test seam: { ask = TextPrompt.ask, show_error, write }.
---- @return boolean|nil committed nil when cancelled.
+--- @param ports table|nil Test seam: { ask = prompt_text_async(title, prompt, initial,
+---   on_answer), show_error, write }; on_answer returns the outcome (nil when cancelled).
+--- @return boolean opened
 local function edit_chat_keys(app, chat_settings, changed, ports)
 	ports = ports or {}
 	local GameChat = require("layouts.engine.emulation.game_chat")
-	local ask = ports.ask or prompt_text
+	local ask = ports.ask or prompt_text_async
 	local fail = ports.show_error or show_error
 	local write = ports.write or require("infra.layout_emulation_preferences").set_game_chat_keys
 	local own, is_own = GameChat.keys_for(chat_settings, "linux", app)
 	local prompt = i18n_safe("menu.layout.game_chat_prompt"):gsub("{1}", function() return app end)
 		:gsub("{2}", function() return GameChat.format(chat_settings.default_keys) end)
 	local title = i18n_safe("menu.layout.game_chat_app_keys"):gsub("{1}", function() return GameChat.format(own) end)
-	local answer = ask(title, prompt, is_own and GameChat.format(own) or "")
-	if type(answer) ~= "string" then return nil end
-	local codes = nil
-	if answer:match("%S") then
-		local bad
-		codes, bad = GameChat.parse(answer)
-		if codes == nil then
-			fail((i18n_safe("menu.layout.game_chat_invalid"):gsub("{1}", function() return bad end)))
-			return false
+	return ask(title, prompt, is_own and GameChat.format(own) or "", function(answer)
+		if type(answer) ~= "string" then return nil end
+		local codes = nil
+		if answer:match("%S") then
+			local bad
+			codes, bad = GameChat.parse(answer)
+			if codes == nil then
+				fail((i18n_safe("menu.layout.game_chat_invalid"):gsub("{1}", function() return bad end)))
+				return false
+			end
 		end
-	end
-	local committed = write(app, codes) == true
-	changed(committed)
-	return committed
+		local committed = write(app, codes) == true
+		changed(committed)
+		return committed
+	end) == true
 end
 
 --- The front game's chat detection port of the shared game_keys_rows: its

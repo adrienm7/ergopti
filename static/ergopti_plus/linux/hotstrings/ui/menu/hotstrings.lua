@@ -30,7 +30,6 @@ local COMMAND = require("settings.engine.keys").COMMAND
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
-local prompt_text = require("menu.ui.builder.dialogs").prompt_text
 local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 local show_error = require("menu.ui.builder.dialogs").show_error
 local ask_yes_no = require("menu.ui.builder.dialogs").ask_yes_no
@@ -582,30 +581,35 @@ local function _manifest_hotstring_rows(ctx, config)
 		return ms .. " ms"
 	end
 
-	--- Asks for a delay in milliseconds and returns it in seconds.
+	--- Asks for a delay in milliseconds and hands it on in seconds. Asynchronous:
+	--- the daemon keeps reading the keyboard, so the emulation and the hotstrings
+	--- type in the dialog like in any window.
 	--- @param title string Already-translated dialog title.
 	--- @param current_sec number
 	--- @param key string Declaration of the shared value schema.
 	--- @param default number|table|nil Seconds a blank answer resets to (PCK-13),
 	---   or ValueCheck.INHERIT, given back for an override's blank answer.
-	--- @return number|table|nil Seconds, the INHERIT marker, or nil when cancelled or refused.
-	local function prompt_delay(title, current_sec, key, default)
-		local raw = prompt_text(
+	--- @param on_value function Receives the seconds or the INHERIT marker and
+	---   returns the commit's outcome; never called when the dialog is cancelled
+	---   or the answer refused (the answer's continuation then returns nil).
+	--- @return boolean opened
+	local function prompt_delay(title, current_sec, key, default, on_value)
+		return prompt_text_async(
 			title,
 			i18n_safe("menu.hotstrings.delay_prompt"),
-			tostring(math.floor(current_sec * MS_PER_SEC + 0.5)))
-		if raw == nil then return nil end
-		-- Refused rather than clamped, by the shared value schema: a negative or
-		-- fractional millisecond is a typo, and the refusal names the accepted range.
-		local ValueCheck = require("settings.engine.value_check")
-		local typed = ValueCheck.parse_entry(ValueCheck.declaration(key), raw, default)
-		if not typed.ok then
-			Logger.warn(LOG, "Typed delay '%s' for %s refused (%s).", tostring(raw), key, typed.reason)
-			show_error(ValueCheck.refusal_text(key, typed, i18n_safe), i18n_safe("dialog.value_check.title"))
-			return nil
-		end
-		if typed.inherit then return ValueCheck.INHERIT end
-		return typed.value
+			tostring(math.floor(current_sec * MS_PER_SEC + 0.5)), function(raw)
+				if raw == nil then return end
+				-- Refused rather than clamped, by the shared value schema: a negative or
+				-- fractional millisecond is a typo, and the refusal names the accepted range.
+				local ValueCheck = require("settings.engine.value_check")
+				local typed = ValueCheck.parse_entry(ValueCheck.declaration(key), raw, default)
+				if not typed.ok then
+					Logger.warn(LOG, "Typed delay '%s' for %s refused (%s).", tostring(raw), key, typed.reason)
+					show_error(ValueCheck.refusal_text(key, typed, i18n_safe), i18n_safe("dialog.value_check.title"))
+					return
+				end
+				return on_value(typed.inherit and ValueCheck.INHERIT or typed.value)
+			end) == true
 	end
 
 	--- Contains the existing durable delay owner's receipt before repainting.
@@ -645,9 +649,8 @@ local function _manifest_hotstring_rows(ctx, config)
 				.. (overridden and "" or i18n_safe("menu.settings.default_indicator")),
 			action = function()
 				local key = require("settings.engine.value_check").KEY.HOTSTRINGS_EXPANSION_DELAY
-				local chosen = prompt_delay(title, current, key, require("menu.engine.manifest_reader").default_for(key))
-				if chosen == nil then return end
-				return commit_delay(config.set_base_delay, chosen)
+				return prompt_delay(title, current, key, require("menu.engine.manifest_reader").default_for(key),
+					function(chosen) return commit_delay(config.set_base_delay, chosen) end)
 			end,
 		}
 	end
@@ -684,14 +687,15 @@ local function _manifest_hotstring_rows(ctx, config)
 				.. (overridden and "" or i18n_safe("menu.settings.default_indicator")),
 			action = function()
 				local ValueCheck = require("settings.engine.value_check")
-				local chosen = prompt_delay(title, current, ValueCheck.KEY.HOTSTRINGS_CONFIG_ANY_DELAY, ValueCheck.INHERIT)
-				if chosen == nil then return end
-				-- A blank answer removes the category's own delay, so the inherited
-				-- delay applies again (maintainer decision of 2026-11-22).
-				if rawequal(chosen, ValueCheck.INHERIT) then
-					return commit_delay(config.clear_override, category, nil, "delay")
-				end
-				return commit_delay(config.set_override, category, nil, "delay", chosen)
+				return prompt_delay(title, current, ValueCheck.KEY.HOTSTRINGS_CONFIG_ANY_DELAY, ValueCheck.INHERIT,
+					function(chosen)
+						-- A blank answer removes the category's own delay, so the inherited
+						-- delay applies again (maintainer decision of 2026-11-22).
+						if rawequal(chosen, ValueCheck.INHERIT) then
+							return commit_delay(config.clear_override, category, nil, "delay")
+						end
+						return commit_delay(config.set_override, category, nil, "delay", chosen)
+					end)
 			end,
 		}
 	end
@@ -885,49 +889,56 @@ local function _manifest_hotstring_rows(ctx, config)
 
 			local catalogue_rows = sub
 			sub = {}
+			--- Validates and stores a delimiter typed in its dialog.
+			--- @param char string|nil The answer; nil when the dialog was cancelled.
+			--- @return boolean committed
+			local function add_delimiter(char)
+				if not word_expanders_ready() then return false end
+				if char == nil then return false end
+
+				-- Codepoints, not bytes: "…" is three bytes and one character, so
+				-- a byte-length check would refuse most of what a user would pick.
+				local codepoints = 0
+				for _ in char:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+					codepoints = codepoints + 1
+				end
+				if codepoints ~= 1 then
+					show_error(i18n_safe("dialog.magic_key.error_length"))
+					return false
+				end
+
+				local consume = ask_yes_no(
+					i18n_safe("dialog.hotstrings.consume_title"),
+					i18n_safe("dialog.hotstrings.consume_body"),
+					i18n_safe("dialog.hotstrings.consume_yes"),
+					i18n_safe("dialog.hotstrings.consume_no"))
+				-- nil is "nobody could be asked", which must not be stored as a No.
+				if not word_expanders_ready() then return false end
+				if consume == nil then return false end
+
+				local saved = snapshot()
+				if Terminators.add_custom_terminator("custom_" .. char, char, char, consume) ~= true then
+					local _, reason = Terminators.validate_custom_terminator("custom_" .. char, char, char, consume)
+					if reason == "character_collision" or reason == "key_collision" then
+						local message = string.format(i18n_safe("editor.hotstrings.err_id_exists"), char)
+						show_error(require("core.ui.ui.native_dialog").plain_markup(message), i18n_safe("dialog.hotstrings.invalid_title"))
+					elseif reason == "invalid_character" then
+						show_error(i18n_safe("dialog.hotstrings.invalid_body"), i18n_safe("dialog.hotstrings.invalid_title"))
+					else
+						SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
+					end
+					return false
+				end
+				return commit(saved) == true
+			end
 			local add_row = ManifestMenu.command_row("word_expander_custom_menu", require("settings.engine.keys").COMMAND.WORD_EXPANDER_ADD, {
 				[require("settings.engine.keys").COMMAND.WORD_EXPANDER_ADD] = function()
-					local char = prompt_text(
+					-- Asynchronous: the daemon keeps reading the keyboard, so the
+					-- emulation types the delimiter in the dialog like in any window.
+					return prompt_text_async(
 						i18n_safe("dialog.hotstrings.new_delimiter_title"),
 						i18n_safe("dialog.hotstrings.new_delimiter_prompt"),
-						"")
-					if not word_expanders_ready() then return false end
-					if char == nil then return false end
-
-					-- Codepoints, not bytes: "…" is three bytes and one character, so
-					-- a byte-length check would refuse most of what a user would pick.
-					local codepoints = 0
-					for _ in char:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-						codepoints = codepoints + 1
-					end
-					if codepoints ~= 1 then
-						show_error(i18n_safe("dialog.magic_key.error_length"))
-						return false
-					end
-
-					local consume = ask_yes_no(
-						i18n_safe("dialog.hotstrings.consume_title"),
-						i18n_safe("dialog.hotstrings.consume_body"),
-						i18n_safe("dialog.hotstrings.consume_yes"),
-						i18n_safe("dialog.hotstrings.consume_no"))
-					-- nil is "nobody could be asked", which must not be stored as a No.
-					if not word_expanders_ready() then return false end
-					if consume == nil then return false end
-
-					local saved = snapshot()
-					if Terminators.add_custom_terminator("custom_" .. char, char, char, consume) ~= true then
-						local _, reason = Terminators.validate_custom_terminator("custom_" .. char, char, char, consume)
-						if reason == "character_collision" or reason == "key_collision" then
-							local message = string.format(i18n_safe("editor.hotstrings.err_id_exists"), char)
-							show_error(require("core.ui.ui.native_dialog").plain_markup(message), i18n_safe("dialog.hotstrings.invalid_title"))
-						elseif reason == "invalid_character" then
-							show_error(i18n_safe("dialog.hotstrings.invalid_body"), i18n_safe("dialog.hotstrings.invalid_title"))
-						else
-							SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
-						end
-						return false
-					end
-					return commit(saved) == true
+						"", add_delimiter) == true
 				end,
 			}, { ["word_expanders_ready"] = word_expanders_ready })
 			if add_row then sub[#sub + 1] = add_row end
@@ -1108,9 +1119,9 @@ local function _manifest_hotstring_rows(ctx, config)
 						return committed
 					end,
 					current = LanguageSettings.current_app,
-					prompt = function(title, text, initial, hidden, choices)
-						return require("core.ui.ui.text_prompt").ask(title,
-							plain_markup(text), initial, hidden, choices)
+					prompt = function(title, text, initial, hidden, choices, on_answer)
+						return require("core.ui.ui.text_prompt").ask_async(title,
+							plain_markup(text), initial, hidden, choices, on_answer)
 					end,
 					title = exclusion_title,
 					changed = function()
@@ -1783,10 +1794,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			params_ctx.commands[require("settings.engine.keys").COMMAND.IDLE_RESET] = function(seconds)
 				return word_reset_changed(WordReset.set_idle_seconds(seconds))
 			end
-			params_ctx.commands["idle_reset_custom"] = function()
-				local answer = prompt_text(i18n_safe("menu.hotstrings.idle_reset_title"),
-					i18n_safe("menu.hotstrings.idle_reset_prompt"),
-					string.format("%g", WordReset.idle_seconds()))
+			--- Commits a typed idle delay once its asynchronous prompt answers.
+			--- @param answer string|nil The answer; nil when cancelled.
+			--- @return boolean committed
+			local function commit_idle_answer(answer)
 				if answer == nil then return false end
 				-- The shared value schema owns the accepted range and its refusal text.
 				local ValueCheck = require("settings.engine.value_check")
@@ -1801,6 +1812,12 @@ local function _manifest_hotstring_rows(ctx, config)
 				end
 				local seconds = typed.value
 				return word_reset_changed(WordReset.set_idle_seconds(seconds))
+			end
+			-- Asynchronous, as every tray prompt: the emulation types in the dialog.
+			params_ctx.commands["idle_reset_custom"] = function()
+				return prompt_text_async(i18n_safe("menu.hotstrings.idle_reset_title"),
+					i18n_safe("menu.hotstrings.idle_reset_prompt"),
+					string.format("%g", WordReset.idle_seconds()), commit_idle_answer) == true
 			end
 			params_ctx.commands[COMMAND.CASCADE_MAX_ARROWS] = function(arrows)
 				return word_reset_changed(WordReset.set_cascade_max_arrows(arrows))
@@ -1826,10 +1843,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			params_ctx.commands[require("settings.engine.keys").COMMAND.BACKSPACE_RESTORE_WINDOW] = function(window_ms)
 				return word_reset_changed(WordReset.set_backspace_restore_window_ms(window_ms))
 			end
-			params_ctx.commands["backspace_restore_window_custom"] = function()
-				local answer = prompt_text(i18n_safe("menu.hotstrings.backspace_restore_window_title"),
-					i18n_safe("menu.hotstrings.backspace_restore_window_prompt"),
-					string.format("%d", WordReset.backspace_restore_window_ms()))
+			--- Commits a typed Backspace undo window once its prompt answers.
+			--- @param answer string|nil The answer; nil when cancelled.
+			--- @return boolean committed
+			local function commit_backspace_window_answer(answer)
 				if answer == nil then return false end
 				local ValueCheck = require("settings.engine.value_check")
 				local key = ValueCheck.KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS
@@ -1842,6 +1859,11 @@ local function _manifest_hotstring_rows(ctx, config)
 					return false
 				end
 				return word_reset_changed(WordReset.set_backspace_restore_window_ms(typed.value))
+			end
+			params_ctx.commands["backspace_restore_window_custom"] = function()
+				return prompt_text_async(i18n_safe("menu.hotstrings.backspace_restore_window_title"),
+					i18n_safe("menu.hotstrings.backspace_restore_window_prompt"),
+					string.format("%d", WordReset.backspace_restore_window_ms()), commit_backspace_window_answer) == true
 			end
 			params_ctx.state_getters["hotstrings_backspace_restore_enabled"] = function()
 				return WordReset.backspace_restore_enabled()

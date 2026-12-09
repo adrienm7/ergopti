@@ -253,12 +253,16 @@ end
 local function build_menu(world, answers)
 	local prompts = {}
 	local previous = package.loaded["core.ui.ui.text_prompt"]
+	-- The agent's prompts are asynchronous (own-fields-async-prompts): a blocking
+	-- ask starves the daemon's loop, so the emulation could not type in it.
 	package.loaded["core.ui.ui.text_prompt"] = {
-		ask = function(title, prompt, initial, hidden, choices)
+		ask = function() error("an agent prompt must not block the daemon's loop", 0) end,
+		ask_async = function(title, prompt, initial, hidden, choices, on_answer)
 			prompts[#prompts + 1] = { title = title, prompt = prompt, initial = initial, choices = choices }
 			local answer = table.remove(answers, 1)
-			if answer == false then return nil end
-			return answer
+			if answer == false then answer = nil end
+			on_answer(answer)
+			return true
 		end,
 	}
 	local ok, rows = pcall(function()
@@ -882,7 +886,7 @@ helpers.describe("Agent model physical-source ownership (agent-system-model)", f
 				local changes = 0
 				local menu = require("ai.ui.menu.agent_rows").build({
 					on_menu_changed = function() changes = changes + 1 end,
-				}, { prompt = function() return "changed-model" end })
+				}, { prompt = function(_, _, _, _, _, on_answer) on_answer("changed-model"); return true end })
 				local children = menu.submenu[3].menu
 				local retained = children[#children]
 				local owner = { pending = function() return false end }
@@ -1234,7 +1238,9 @@ helpers.describe("Linux Agent complete excluded-applications frame (agent-disabl
 				local ok, err = pcall(function()
 					helpers.assert_nil(parent.menu[1].fn())
 					helpers.assert_nil(parent.menu[3].fn())
-					helpers.assert_nil(parent.menu[4].fn())
+					-- The typed application is asked asynchronously: the row reports the
+					-- open dialog, and the answer's refused write is observed below.
+					helpers.assert_eq(parent.menu[4].fn(), true)
 					helpers.assert_eq(observed, { {}, { "editor", "terminal" }, { "editor", "another" } })
 					helpers.assert_eq(world.preferences.get("llm.agent_disabled_apps"), { "editor" })
 					helpers.assert_eq(world.redraws or 0, 0)

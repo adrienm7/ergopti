@@ -25,7 +25,7 @@ local function with_editor(body, options)
 		write(config_path, "[tap_holds]\nenabled = " .. tostring(not options.file_off) .. "\n")
 	end
 	local Prompt = require("core.ui.ui.text_prompt")
-	local ask, execute, open = Prompt.ask, os.execute, io.open
+	local ask, ask_async, execute, open = Prompt.ask, Prompt.ask_async, os.execute, io.open
 	local FileWriter = require("core.fs.engine.regular_file_writer")
 	local writer_open = FileWriter.open
 	local manager
@@ -92,7 +92,18 @@ local function with_editor(body, options)
 		end
 		assert(s.tap and s.delay, "actual tap and delay callbacks")
 		s.pause = function(value) s.paused = value; assert(manager.set_paused(value)) end
-		s.prompt = function(callback) Prompt.ask = function() callback(); return "450" end end
+		-- The delay prompt is asynchronous (own-fields-async-prompts): the row opens
+		-- it, the callback runs while it is open, then the answer commits.
+		s.prompt = function(callback)
+			Prompt.ask = function() error("the delay prompt must not block the daemon's loop", 0) end
+			Prompt.ask_async = function(_, _, _, _, _, on_answer) s.answer = on_answer; return true end
+			s.before_answer = callback
+		end
+		s.delay_answer = function()
+			helpers.assert_eq(s.delay(), true, "the row opens the dialog")
+			s.before_answer()
+			return s.answer("450")
+		end
 		s.stage = function(callback)
 			FileWriter.open = function(filename, mode)
 				local f, detail, code, remove_owned, current_image = writer_open(filename, mode)
@@ -105,7 +116,7 @@ local function with_editor(body, options)
 		end
 		body(s)
 	end, debug.traceback)
-	Prompt.ask, os.execute, io.open = ask, execute, open
+	Prompt.ask, Prompt.ask_async, os.execute, io.open = ask, ask_async, execute, open
 	FileWriter.open = writer_open
 	if manager then manager._reset_for_test() end
 	for _, name in ipairs(MODULES) do package.loaded[name] = saved[name] end
@@ -129,7 +140,7 @@ helpers.describe("TapHold deferred configuration owner", function()
 					end
 					local accepted
 					if route == "tap" then s.tap(); assert(s.confirm); retire(); accepted = s.confirm("backspace")
-					else s.prompt(retire); accepted = s.delay() end
+					else s.prompt(retire); accepted = s.delay_answer() end
 					helpers.assert_eq(accepted, false)
 					helpers.assert_eq(read(s.path), before, "retired editors preserve current bytes")
 					helpers.assert_eq(read(s.path .. ".tmp"), nil)
@@ -149,7 +160,7 @@ helpers.describe("TapHold deferred configuration owner", function()
 					end)
 					local accepted
 					if route == "tap" then s.tap(); accepted = s.confirm("backspace")
-					else s.prompt(function() end); accepted = s.delay() end
+					else s.prompt(function() end); accepted = s.delay_answer() end
 					helpers.assert_true(s.staged, "the change was retired after the staging file closed")
 					helpers.assert_eq(accepted, false)
 					helpers.assert_eq(read(s.path), before)
@@ -161,7 +172,7 @@ helpers.describe("TapHold deferred configuration owner", function()
 			with_editor(function(s)
 				local accepted
 				if route == "tap" then s.tap(); accepted = s.confirm("backspace")
-				else s.prompt(function() end); accepted = s.delay() end
+				else s.prompt(function() end); accepted = s.delay_answer() end
 				helpers.assert_eq(accepted, true); helpers.assert_eq(s.notices, 0)
 				local fields = s.manager.keys().caps_lock
 				helpers.assert_eq(route == "tap" and fields.tap_action or fields.time_activation_seconds, route == "tap" and "backspace" or 0.45)
@@ -176,7 +187,7 @@ helpers.describe("TapHold deferred configuration owner", function()
 				s.pause(true)
 				local accepted
 				if route == "tap" then s.tap(); accepted = s.confirm("backspace")
-				else s.prompt(function() end); accepted = s.delay() end
+				else s.prompt(function() end); accepted = s.delay_answer() end
 				helpers.assert_eq(accepted, true); helpers.assert_eq(s.notices, 0)
 				local fields = s.manager.keys().caps_lock
 				helpers.assert_eq(route == "tap" and fields.tap_action or fields.time_activation_seconds,

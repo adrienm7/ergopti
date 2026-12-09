@@ -140,6 +140,7 @@ helpers.describe("custom delimiter Add uses shared declaration and native acknow
 		helpers.it("keeps exact owner publication semantics after " .. mode, function()
 			local observed = observe_add_command(mode)
 			local acknowledged = mode == "ack" or mode == "consume_no" or mode:find("pause", 1, true) ~= nil
+			helpers.assert_eq(observed.opened, true, "the row opens the asynchronous prompt")
 			helpers.assert_eq(observed.result, acknowledged)
 			helpers.assert_eq(observed.present, acknowledged)
 			helpers.assert_eq(observed.writes, 1)
@@ -156,6 +157,7 @@ helpers.describe("custom delimiter Add uses shared declaration and native acknow
 		helpers.it("refuses held native Add without publication after " .. mode, function()
 			local observed = observe_add_command(mode)
 			helpers.assert_eq(observed.present, false)
+			helpers.assert_eq(observed.opened, true, "the row opens the asynchronous prompt")
 			helpers.assert_eq(observed.result, false)
 			helpers.assert_eq(observed.source, SOURCE)
 			helpers.assert_eq(observed.writes, 0)

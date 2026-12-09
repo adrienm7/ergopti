@@ -19,7 +19,11 @@
 ---    window, with the emulation and the hotstrings (maintainer decision of
 ---    2026-11-25: Ergopti's own fields type like any other). The tray's prompts
 ---    use it.
---- 4. Every value reaches the dialog (core/ui/ui/native_dialog.lua) as one quoted
+--- 4. M.run and M.await let a sequence of prompts (the model selector page's
+---    API entry: address, key, model) read like straight-line code without
+---    blocking: M.await suspends the sequence's coroutine until its dialog
+---    answers, while the loop keeps reading the keyboard.
+--- 5. Every value reaches the dialog (core/ui/ui/native_dialog.lua) as one quoted
 ---    shell word, or as one argument of a child started without a shell.
 --- ==============================================================================
 
@@ -106,6 +110,50 @@ function M.ask_async(title, prompt, initial, hidden, choices, on_answer)
 		return false
 	end
 	return true
+end
+
+--- Runs a function as a prompt sequence: each M.await inside it suspends the
+--- sequence until its dialog answers, without blocking the daemon's loop.
+--- @param fn function The sequence.
+--- @return boolean ok False when the sequence raised (logged).
+--- @return any result The sequence's result once it finished at once, or true
+---   while it waits for an answer.
+function M.run(fn)
+	assert(type(fn) == "function", "text_prompt.run: fn must be a function")
+	local co = coroutine.create(fn)
+	local ok, result = coroutine.resume(co)
+	if not ok then
+		Logger.error(LOG, "A prompt sequence raised: %s.", tostring(result))
+		return false, result
+	end
+	if coroutine.status(co) == "dead" then return true, result end
+	return true, true
+end
+
+--- Asks for a line of text inside M.run, suspending the sequence until the
+--- dialog answers; the daemon's loop keeps running meanwhile.
+--- @param title string Window title.
+--- @param prompt string The question (Pango markup: escape user data first).
+--- @param initial string|nil Pre-filled value.
+--- @param hidden boolean|nil Mask the typed text (an API key).
+--- @param choices table|nil Values offered in the entry's drop-down list.
+--- @return string|nil The entered text, or nil when cancelled or not opened.
+function M.await(title, prompt, initial, hidden, choices)
+	local co, main = coroutine.running()
+	assert(co ~= nil and main ~= true, "text_prompt.await: call it inside text_prompt.run")
+	local answered, value, suspended = false, nil, false
+	local opened = M.ask_async(title, prompt, initial, hidden, choices, function(answer)
+		answered, value = true, answer
+		if not suspended then return end
+		local ok, err = coroutine.resume(co)
+		if not ok then Logger.error(LOG, "A prompt sequence raised after '%s': %s.", tostring(title), tostring(err)) end
+	end)
+	if not opened then return nil end
+	if not answered then
+		suspended = true
+		coroutine.yield()
+	end
+	return value
 end
 
 return M

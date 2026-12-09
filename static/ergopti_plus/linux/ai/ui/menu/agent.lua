@@ -28,8 +28,10 @@ local function _build_agent(ctx)
 		return nil
 	end
 	return require("ai.ui.menu.agent_rows").build(ctx, {
-		prompt = function(title, text, initial, hidden, choices)
-			return TextPrompt.ask(title, plain_markup(text), initial, hidden, choices)
+		-- Asynchronous: the daemon keeps reading the keyboard, so the emulation
+		-- and the hotstrings type in the dialog like in any window.
+		prompt = function(title, text, initial, hidden, choices, on_answer)
+			return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer)
 		end,
 		error = function(text) show_error(plain_markup(text)) end,
 	})

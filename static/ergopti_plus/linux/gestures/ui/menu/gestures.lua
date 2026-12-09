@@ -64,16 +64,27 @@ local function _build_gestures(ctx)
 	end
 
 	local function assign_action(slot, action, picked)
+		--- Shows the slot's conflicts once its assignment is committed.
+		local function followed(committed)
+			if committed and action ~= "none" then
+				local group = slot:match("^(%a+_%d+)")
+				if group then require("gestures.ui.conflicts").show({ key = group, slot = slot }) end
+			end
+			if committed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+		end
+		local pending = false
 		local committed = assign_parameterized_action(
 			ctx,
 			ge,
 			slot,
 			action,
 			function() return ge.set_action(slot, action) end,
-			picked
+			picked,
+			-- A typed parameter completes later, in its dialog's answer.
+			function(done) pending = true; followed(done) end
 		)
-		if committed and action ~= "none" then
-			local group = slot:match("^(%a+_%d+)")
+		if not pending then
+			local group = committed and action ~= "none" and slot:match("^(%a+_%d+)") or nil
 			if group then require("gestures.ui.conflicts").show({ key = group, slot = slot }) end
 		end
 		return committed
