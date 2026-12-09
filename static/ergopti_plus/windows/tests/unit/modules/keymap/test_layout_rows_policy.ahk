@@ -404,7 +404,7 @@ _LRCC_ChildSource(BodyName := "layout_row_control_body.ahk", AdditionalSource :=
 		}
 	}
 	AssertEqual(3, Gates, "all three actual control-layer contexts must be exercised")
-	AssertEqual(5, Plan.Length, "all five actual control-layer callbacks must be exercised")
+	AssertEqual(6, Plan.Length, "all six actual control-layer callbacks must be exercised")
 	Items := ""
 	for Item in Plan
 		Items .= (Items == "" ? "" : ",") . Item
@@ -417,7 +417,7 @@ _LRCC_ChildSource(BodyName := "layout_row_control_body.ahk", AdditionalSource :=
 	return _LRPS_ChildSource(BodyName, Extra . AdditionalSource)
 }
 
-for _LRCC_Entry in [1, 2, 3, 4, 5]
+for _LRCC_Entry in [1, 2, 3, 4, 5, 6]
 	for _LRCC_Enabled in [false, true]
 		Test("layout controls: cohort " . _LRCC_Entry . " row " . (_LRCC_Enabled ? "on" : "off")
 			. " preserves native shortcuts and live admission (layout-row-control-admission)",

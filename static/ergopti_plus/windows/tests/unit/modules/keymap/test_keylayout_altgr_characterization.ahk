@@ -42,10 +42,14 @@ _KLT_PlusOutputMatrixCase() {
 			}
 		}
 	}
+	; SC01B joined both plus levels with Ergopti+'s own base keys (2026-12-09):
+	; Ergopti+ moves the ¨ dead key there, which the hand-written tables this
+	; matrix records never had. Every historical key stays checked.
 	for Level in ["altgr_plus", "altgr_plus_shift"] {
-		AssertEqual(3, Golden[Level].Count, "the historical plus level has three keys")
+		AssertEqual(4, Golden[Level].Count, "the three historical plus keys and the moved ¨ dead key")
 		for Scan in Golden[Level]
-			AssertTrue(Seen.Has(Level . ":" . Scan), "no legacy plus entry may be omitted")
+			if Scan != "SC01B"
+				AssertTrue(Seen.Has(Level . ":" . Scan), "no legacy plus entry may be omitted")
 	}
 	AssertEqual(12, Observed, "each independent output runs with both Caps states")
 	AssertEqual(4, TextDifferences, "both Shift deviations remain distinct with Caps off and on")

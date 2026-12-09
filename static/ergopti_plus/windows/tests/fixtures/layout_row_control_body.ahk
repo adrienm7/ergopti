@@ -61,12 +61,15 @@ _LRCC_Exercise(Entry, Sc, Expected, UseNative) {
 _LRCC_Check() {
 	global _LRCC_Index, _LRCC_Row, _LRCC_Microsoft, Features
 	Plan := _LRCC_Plan()
-	Names := ["^SC02F", "*^SC00C", "*^SC00D", "*^SC00C", "*^SC00D"]
-	Outputs := ["^v", "^{NumpadSub}", "^{NumpadAdd}", "^{WheelDown}", "^{WheelUp}"]
+	; Ctrl+V and Ctrl+Shift+V (a macro's paste as plain text) on Ergopti's V,
+	; then the zoom keys outside and inside Microsoft hosts.
+	Names := ["^SC02F", "^+SC02F", "*^SC00C", "*^SC00D", "*^SC00C", "*^SC00D"]
+	Outputs := ["^v", "^+v", "^{NumpadSub}", "^{NumpadAdd}", "^{WheelDown}", "^{WheelUp}"]
 	Entry := Plan[_LRCC_Index]
 	_LRCC_Require(Entry["name"] == Names[_LRCC_Index], "the real declaration must retain its modifier/scancode identity")
-	Sc := _LRCC_Index == 1 ? "SC02F" : (Mod(_LRCC_Index, 2) == 0 ? "SC00C" : "SC00D")
-	Row := _LRCC_Index == 1 ? "bottom_row" : "number_row"
+	Paste := _LRCC_Index <= 2
+	Sc := Paste ? "SC02F" : (Mod(_LRCC_Index, 2) == 1 ? "SC00C" : "SC00D")
+	Row := Paste ? "bottom_row" : "number_row"
 	_LRCC_Require(LayoutRowOf(Sc) == Row, "the independent physical-row vector must match the genuine registry")
 	for Other in ["number_row", "top_row", "home_row", "bottom_row"]
 		Features["layout"]["emulate_" . Other] := Other == Row ? _LRCC_Row : false
@@ -75,9 +78,9 @@ _LRCC_Check() {
 		Loop 2 {
 			Enabled := A_Index == 1 ? _LRCC_Row : !_LRCC_Row
 			Features["layout"]["emulate_" . Row] := Enabled
-			AdmittedHost := _LRCC_Index == 1 || (_LRCC_Index <= 3 ? !Microsoft : Microsoft)
+			AdmittedHost := Paste || (_LRCC_Index <= 4 ? !Microsoft : Microsoft)
 			Expected := !Enabled ? ["native", Sc]
-				: (AdmittedHost ? [_LRCC_Index == 1 ? "event" : "final", Outputs[_LRCC_Index]] : "")
+				: (AdmittedHost ? [Paste ? "event" : "final", Outputs[_LRCC_Index]] : "")
 			; For the wildcard zoom declarations the physical stroke includes
 			; Shift+Ctrl, where the less-specific row wildcard cannot win first.
 			; We test each real context's admission, not a second hook resolver.

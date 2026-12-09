@@ -450,7 +450,10 @@ _EKT_PlusLegacyActionsCase() {
 		LastSentCharacterKeyTime := LastSentCharacterKeyTime.Clone()
 		_LSC_RING := _LSC_RING.Clone()
 		_BuildAltGrTables()
-		AssertEqual(3, ALTGR_PLUS_OVERRIDES.Count, "the actual published legacy table contains all three keys")
+		; The three legacy keys, and SC01B where Ergopti+ moves the ¨ dead key
+		; (its base_plus table, 2026-12-09); the matrix below covers the legacy three.
+		AssertEqual(4, ALTGR_PLUS_OVERRIDES.Count, "the actual published table contains the three legacy keys and the moved ¨ key")
+		AssertTrue(ALTGR_PLUS_OVERRIDES.Has("SC01B"), "the moved ¨ dead key is published")
 		Matrix := _EKT_PlusMatrix()
 		AssertEqual(6, Matrix["rows"].Length)
 		Observed := 0
