@@ -70,6 +70,24 @@ helpers.describe("macOS hotstrings: the language rows write through the menu sta
 		end)
 	end)
 
+	helpers.it("(menu-live-apply-2026-12-09) an entry of a group this session did not load applies without a reload",
+		function()
+			with_rows(function(Rows, Filter)
+				local ctx, seen = context(true)
+				ctx.hotfile_paths = {}
+				local reloads = 0
+				ctx.do_reload = function() reloads = reloads + 1; return true end
+				Filter.publish({ disabled_entries = ctx.state.disabled_entries })
+				Rows.disabled_entries(ctx)
+				helpers.assert_eq(Rows.enable_entry("french_autocorrection/accents/diner"), true)
+				helpers.assert_eq(Filter.settings().disabled_set["french_autocorrection/accents/diner"], nil,
+					"published to the expander, which the group reads when it loads")
+				helpers.assert_eq(reloads, 0, "Hammerspoon is not reloaded")
+				helpers.assert_eq(#seen.reloaded, 0, "no group is loaded again")
+				helpers.assert_eq(seen.updates, 1, "the menu is redrawn")
+			end)
+		end)
+
 	helpers.it("(language-rows-rollback) a refused save keeps the previous list and publishes nothing", function()
 		with_rows(function(Rows, Filter)
 			local ctx, seen = context(false)
