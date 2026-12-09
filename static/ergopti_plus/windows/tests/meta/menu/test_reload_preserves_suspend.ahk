@@ -127,8 +127,9 @@ _MRS_NoBareReloadAnywhereReachable() {
 	Routed := _MRS_CountRouted(Src)
 	; Four hotstring bulk wrappers share one reload site; category admission adds
 	; one inherited-Critical wrapper. The tray commands applied live since
-	; 2026-12-04 (tap keys, key combinations and chords) left 21 audited routed calls.
-	Assert(Routed >= 21,
+	; 2026-12-04 (tap keys, key combinations and chords) and 2026-12-09 (tap-hold
+	; commands, the Gestures switch) left 18 audited routed calls.
+	Assert(Routed >= 18,
 		"the driver must still reload through ReloadPreservingSuspend at its persist-and-restart sites -- a scan "
 		. "that found none would pass the assertion above vacuously (found " . Routed . ")")
 }
