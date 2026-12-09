@@ -174,6 +174,15 @@ local function is_url_bar_focused(front, resolve_focused)
 	return false
 end
 
+--- The frontmost application, by the cheap NSWorkspace read (no Accessibility call).
+--- @return userdata|nil hs.application object, or nil on failure.
+--- @return boolean failed True when the read raised.
+local function frontmost_app()
+	local ok_front, front = pcall(hs.application.frontmostApplication)
+	if not ok_front then return nil, true end
+	return front, false
+end
+
 --- Returns the application that currently has keyboard focus.
 --- Prefers the app owning the focused window because floating-panel launchers
 --- (e.g. Raycast) accept keyboard input without becoming the macOS frontmost
@@ -188,9 +197,7 @@ local function get_focused_app()
 		if not ok_app or not app then return nil, true end
 		return app, false
 	end
-	local ok_front, front = pcall(hs.application.frontmostApplication)
-	if not ok_front then return nil, true end
-	return front, false
+	return frontmost_app()
 end
 
 
@@ -214,8 +221,8 @@ end
 --- pay no Accessibility round-trip in the key callback.
 --- @return integer length 0 when nothing is selected or the field cannot be read.
 function M.inline_completion_length()
-	local ok_front, front = pcall(hs.application.frontmostApplication)
-	if not ok_front or not front then return 0 end
+	local front = frontmost_app()
+	if not front then return 0 end
 	local ok_bid, bid = pcall(function() return front:bundleID() end)
 	if not ok_bid or not M.is_browser_bundle(bid) then return 0 end
 	local focused = get_focused_element(front)
