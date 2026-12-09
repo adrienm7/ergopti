@@ -920,7 +920,8 @@ function M.transfer(done, total)
         return false
     end
     note_progress(string.format("t|%d", done))
-    if total then tell_percent(math.min(99, math.floor(done * 100 / total))) end
+    -- Capped as in M.update: 100% is reserved for done().
+    if total then tell_percent(math.min(math.floor(done * 100 / total), 99)) end
     eval(string.format("updateTransfer(%d,%s)", done, total and string.format("%d", total) or "null"), "updateTransfer")
 end
 
