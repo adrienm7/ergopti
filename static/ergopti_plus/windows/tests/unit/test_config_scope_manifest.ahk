@@ -255,7 +255,7 @@ _SGM_LabelAt(TargetMenu, Position) {
 ; conseillées », « Tout effacer », then a separator (menu-first-group), and a
 ; click on either scope row runs the gesture scope owner over the fixture.
 _ScopeGestureMenuOwnsParameters() {
-	global GestureActionParameters, GestureAssignments, _MenuDispatchCallbacks, Features
+	global GestureActionParameters, GestureAssignments, _MenuDispatchCallbacks, Features, ConfigurationFile
 	SavedParameters := GestureActionParameters
 	; The scope applies live and publishes the assignments of every slot it
 	; writes (menu-live-apply-2026-12-09): each slot has its runtime entry.
@@ -267,13 +267,18 @@ _ScopeGestureMenuOwnsParameters() {
 	; greys its restore and clear (category-off rule).
 	HadGestures := Features.Has("gestures")
 	SavedGestures := HadGestures ? Features["gestures"] : 0
-	ShownGestures := HadGestures ? SavedGestures.Clone() : Map()
+	; The whole Gestures node as the boot builds it from the manifest (its modes
+	; and sensitivities tables): the live scope patches each row's leaf there.
+	ShownGestures := ManifestBuildFeaturesMap()["gestures"]
 	ShownGestures["enabled"] := true
 	Features["gestures"] := ShownGestures
 	Source := '[gestures]`nenabled = true`ntap_4 = "open_url"`n[action_parameters]`ngesture__tap_4__open_url = "https://example.com/old"`nkeyboard__meta_a__open_url = "https://example.com/keep"`nunknown_user_key = "keep"`n[llm]`nenabled = true`n'
 	Fixture := _ScopeOwnerFixture(Source)
 	Source := Fixture.source
 	Assert(FSWriteDurable(Fixture.path, Source))
+	; The live commit writes the configuration file the driver reads, as at run time.
+	SavedConfig := ConfigurationFile
+	ConfigurationFile := Fixture.path
 	GestureActionParameters := Map("gesture__tap_4__open_url", "https://example.com/old",
 		"keyboard__meta_a__open_url", "https://example.com/keep", "unknown_user_key", "keep")
 	; Live: the tray is rebuilt and the raw touchpad reader follows the switch,
@@ -345,6 +350,7 @@ _ScopeGestureMenuOwnsParameters() {
 	} finally {
 		GestureActionParameters := SavedParameters
 		GestureAssignments := SavedAssignments
+		ConfigurationFile := SavedConfig
 		if HadGestures
 			Features["gestures"] := SavedGestures
 		else
