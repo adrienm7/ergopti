@@ -232,9 +232,11 @@ _APG_MetricsDelayedOwnerCannotOverwriteNewerCommit() {
 		_APG_ReloadResult := 0
 		ReceiptA := AppPicker_IssueReceipt("metrics:disabled_apps", [])
 		ReceiptB := AppPicker_IssueReceipt("metrics:disabled_apps", [])
-		AssertFalse(_MetricsSaveAppPickerAndReload(["x.exe"], _APG_Writer,
+		; The newer commit is live at once: the tray follows it, with no reload
+		; (menu-live-apply-2026-12-09).
+		AssertTrue(_MetricsSaveAppPickerLive(["x.exe"], _APG_Writer,
 			_APG_Notify, _APG_Reload, ReceiptB))
-		AssertFalse(_MetricsSaveAppPickerAndReload([], _APG_Writer,
+		AssertFalse(_MetricsSaveAppPickerLive([], _APG_Writer,
 			_APG_Notify, _APG_Reload, ReceiptA))
 		AssertEqual(1, _APG_WriterCalls)
 		AssertEqual(1, _APG_ReloadCalls)
@@ -346,7 +348,7 @@ _APD_ApplyRefused(State) {
 _APD_NativeCommit(State, Selected, Receipt) {
 	State.Calls += 1
 	Committed := State.Mode == "apply-refused"
-		? _MetricsSaveAppPickerAndReload(Selected, 0, _APD_NativeNotify.Bind(State), _APD_ApplyRefused.Bind(State), Receipt)
+		? _MetricsSaveAppPickerLive(Selected, 0, _APD_NativeNotify.Bind(State), _APD_ApplyRefused.Bind(State), Receipt)
 		: MF_CommitDisabledApps(Selected, 0, _APD_NativeNotify.Bind(State), Receipt)
 	State.Results.Push(Committed)
 	return Committed

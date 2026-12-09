@@ -133,12 +133,12 @@ _MPGB_UnrelatedTerminalRefusesEveryPreferenceBeforeEffects() {
 		AssertTrue(Bundle is Object)
 
 		for Prop in ["private_browsing", "secure_field", "system_auth"] {
-			AssertFalse(_MetricsToggleFilterAndReload(Prop, _MPGB_Writer,
+			AssertFalse(_MetricsToggleFilterLive(Prop, _MPGB_Writer,
 				_MPGB_Notify, _MPGB_Reload))
 		}
-		AssertFalse(_MetricsToggleEncryptionAndReload(_MPGB_Writer,
+		AssertFalse(_MetricsToggleEncryptionLive(_MPGB_Writer,
 			_MPGB_Notify, _MPGB_Reload))
-		AssertFalse(_MetricsSaveAppPickerAndReload(["candidate.exe"],
+		AssertFalse(_MetricsSaveAppPickerLive(["candidate.exe"],
 			_MPGB_Writer, _MPGB_Notify, _MPGB_Reload))
 		AssertFalse(_MetricsSetEnabledAndReload(true, _MPGB_Writer,
 			_MPGB_Notify, _MPGB_Reload))
@@ -242,7 +242,7 @@ _MPGB_EncryptionUnavailableIsVisibleWithoutSideEffects() {
 		_SaveFullConfigReady := true
 		MetricsFilters.encrypt := false
 		_MPGB_ResetFakes()
-		AssertFalse(_MetricsToggleEncryptionAndReload(_MPGB_Writer,
+		AssertFalse(_MetricsToggleEncryptionLive(_MPGB_Writer,
 			_MPGB_Notify, _MPGB_Reload, _MPGB_UnexpectedEncryptionApply,
 			_MPGB_EncryptionUnavailable))
 		AssertEqual(0, _MPGB_WriteCalls,
@@ -290,7 +290,7 @@ _MPGB_EncryptionUnavailableNotifierFailureIsConfined() {
 		_SaveFullConfigReady := true
 		MetricsFilters.encrypt := false
 		_MPGB_ResetFakes()
-		AssertFalse(_MetricsToggleEncryptionAndReload(_MPGB_Writer,
+		AssertFalse(_MetricsToggleEncryptionLive(_MPGB_Writer,
 			_MPGB_ThrowingNotify, _MPGB_Reload,
 			_MPGB_UnexpectedEncryptionApply, _MPGB_EncryptionUnavailable))
 		AssertEqual(1, _MPGB_NotifyCalls,

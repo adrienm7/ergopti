@@ -676,7 +676,7 @@ _MCDF_PrivateFilterBody(Fixture) {
 	SavedReady := HadReady ? _SaveFullConfigReady : false
 	SavedPrivate := MetricsFilters.private_browsing
 	Scope := 0, RowMenu := 0, Lease := 0
-	Effects := {Reloads: 0, Notices: 0}
+	Effects := {Rebuilds: 0, Notices: 0}
 	Title := "New tab - Mozilla Firefox Private Browsing"
 	try {
 		AssertTrue(_ConfigWriteLeaseRelease(Fixture.Lease), "this case owns its own writer on the real config")
@@ -687,8 +687,8 @@ _MCDF_PrivateFilterBody(Fixture) {
 		AssertTrue(MF_ShouldFilterFor("firefox.exe", Title), "the filter starts on")
 		CheckedFn := MenuRenderer_ResolveCheckedWhen.Bind("metrics_menu", "filter_private", _MET_STATE_GETTERS)
 		AssertTrue(CheckedFn.Call(), "the row starts checked")
-		Command := (*) => _MetricsToggleFilterAndReload("private_browsing", 0,
-			(*) => (Effects.Notices += 1, 1), (*) => (Effects.Reloads += 1, 1))
+		Command := (*) => _MetricsToggleFilterLive("private_browsing", 0,
+			(*) => (Effects.Notices += 1, 1), (*) => (Effects.Rebuilds += 1, 1))
 		RowMenu := Menu()
 		AssertEqual(1, RegisterMenuItem(RowMenu, "private", Command, "", CheckedFn))
 		ItemId := _MenuItemIdAtPosition(RowMenu, 0)
@@ -701,11 +701,11 @@ _MCDF_PrivateFilterBody(Fixture) {
 		Lease := 0
 		; Both retries run from real one-shot timers; let the second one fire too.
 		Deadline := A_TickCount + 5000
-		while Effects.Reloads == 0 && Effects.Notices == 0 && A_TickCount < Deadline
+		while Effects.Rebuilds == 0 && Effects.Notices == 0 && A_TickCount < Deadline
 			Sleep(10)
 		Sleep(4 * MENU_COMMAND_DEFERRAL_RETRY_MS)
 		AssertEqual(0, Effects.Notices, "no click is refused")
-		AssertEqual(1, Effects.Reloads, "one commit, one reload")
+		AssertEqual(1, Effects.Rebuilds, "one commit, one live tray follow")
 		AssertFalse(MetricsFilters.private_browsing, "the runtime value is the one the clicks asked for")
 		AssertFalse(CheckedFn.Call(), "the row's checkmark reads unchecked")
 		AssertFalse(MF_ShouldFilterFor("firefox.exe", Title), "private windows are no longer filtered")

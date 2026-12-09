@@ -555,3 +555,80 @@ _MLA_GuardedCategoryFollowsItsSection() {
 }
 Test("menu live apply: a category with a reload-only section flips live while it is off (menu-live-apply-2026-12-09)",
 	_MLA_GuardedCategoryFollowsItsSection)
+
+; The metrics privacy filters and excluded applications are read at each
+; keystroke, so their rows apply live; before, each click reloaded the driver.
+_MLA_MetricsFiltersAreLive() {
+	global ConfigurationFile, _SaveFullConfigReady
+	Fixture := _ScopeOwnerFixture('[metrics]`nprivate_filter_enabled = true`n')
+	OldConfig := ConfigurationFile
+	HadReady := IsSet(_SaveFullConfigReady)
+	SavedReady := HadReady ? _SaveFullConfigReady : false
+	SavedPrivate := MetricsFilters.private_browsing
+	SavedApps := MetricsFilters.disabled_apps
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		_SaveFullConfigReady := true
+		MetricsFilters.private_browsing := true
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(_MetricsToggleFilterLive("private_browsing", 0, 0, CountRebuild), "the filter is committed")
+		AssertFalse(MetricsFilters.private_browsing, "the next keystroke reads the filter off")
+		AssertTrue(_MetricsSaveAppPickerLive(["notepad.exe"], 0, 0, CountRebuild), "the exclusions are committed")
+		AssertTrue(MetricsFilters.disabled_apps.Has("notepad.exe"), "the next keystroke reads the exclusion")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a metrics filter row never reloads")
+		AssertEqual(2, Rebuilds, "the tray follows each row once")
+		Parsed := TOML_ParseFreshFile(Fixture.path)
+		AssertFalse(Parsed["metrics"]["private_filter_enabled"], "the filter is durable")
+	} finally {
+		MetricsFilters.private_browsing := SavedPrivate
+		MetricsFilters.disabled_apps := SavedApps
+		ConfigurationFile := OldConfig
+		_SaveFullConfigReady := HadReady ? SavedReady : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the metrics filters and excluded applications are live (menu-live-apply-2026-12-09)",
+	_MLA_MetricsFiltersAreLive)
+
+; The encryption row switches the cipher with its commit and asks for the
+; stored rows' conversion in the background, without a reload.
+_MLA_MetricsEncryptionIsLive() {
+	global ConfigurationFile, _SaveFullConfigReady
+	Fixture := _ScopeOwnerFixture('[metrics]`nencrypt = true`n')
+	OldConfig := ConfigurationFile
+	HadReady := IsSet(_SaveFullConfigReady)
+	SavedReady := HadReady ? _SaveFullConfigReady : false
+	SavedEncrypt := MetricsFilters.encrypt
+	Syncs := 0, Rebuilds := 0
+	CountSync() {
+		Syncs += 1
+	}
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		_SaveFullConfigReady := true
+		MetricsFilters.encrypt := true
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(_MetricsToggleEncryptionLive(0, 0, CountRebuild, (*) => 1, (*) => 1, CountSync),
+			"switching encryption off is committed")
+		AssertFalse(MetricsFilters.encrypt, "the new rows are written in clear")
+		AssertEqual(1, Syncs, "the stored rows' conversion is requested once")
+		AssertEqual(1, Rebuilds, "the tray follows")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the encryption row never reloads")
+	} finally {
+		MetricsFilters.encrypt := SavedEncrypt
+		ConfigurationFile := OldConfig
+		_SaveFullConfigReady := HadReady ? SavedReady : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the at-rest encryption row is live (menu-live-apply-2026-12-09)",
+	_MLA_MetricsEncryptionIsLive)
