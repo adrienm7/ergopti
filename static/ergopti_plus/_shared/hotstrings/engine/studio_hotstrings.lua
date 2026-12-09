@@ -35,8 +35,8 @@ local Priority = require("hotstrings.engine.priority")
 M.MARKER = "★"
 -- The refusal codes the page reads (comparer_page.js hotstrings_unreadable).
 M.CODES = { request_invalid = "hotstrings_request_invalid", unreadable = "hotstrings_unreadable" }
--- The most section ids one request may name: the catalogue holds about a hundred.
-local MAX_CANDIDATES = 1000
+-- The bound every host holds a request to, read once from its shared file.
+local LIMITS_PATH = "hotstrings/data/studio_hotstrings.json"
 -- A catalogue section id: « group.section ».
 local ID_PATTERN = "^([a-z0-9_]+)%.([a-z0-9_]+)$"
 -- The terminator slot of the magic key, whose character is the user's key.
@@ -51,11 +51,24 @@ local STAR_KEY = "star"
 -- ===================================
 -- ===================================
 
+--- The most section ids one request may name (_shared/hotstrings/data/studio_hotstrings.json).
+--- @return integer max_sections
+local function max_candidates()
+	local path = require("core.fs.engine.paths").shared(LIMITS_PATH)
+	local file = assert(io.open(path, "rb"), "the Studio hotstrings limits are unreadable: " .. tostring(path))
+	local raw = file:read("*a")
+	file:close()
+	local limits = Json.decode_shared(path, raw)
+	local max = type(limits) == "table" and limits.max_sections or nil
+	assert(type(max) == "number" and max >= 1 and max % 1 == 0, "the Studio hotstrings bound is not a whole number")
+	return max
+end
+
 --- The candidate ids, checked.
 --- @param candidates any
 --- @return table|nil list
 local function checked_candidates(candidates)
-	if type(candidates) ~= "table" or #candidates > MAX_CANDIDATES then return nil end
+	if type(candidates) ~= "table" or #candidates > max_candidates() then return nil end
 	local list = {}
 	for index = 1, #candidates do
 		local id = candidates[index]

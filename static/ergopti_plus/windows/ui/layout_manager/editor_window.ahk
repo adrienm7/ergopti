@@ -64,9 +64,9 @@ global LAYOUT_EDITOR_WINDOW_ACTIONS := Map("ready", true, "close", true,
 	"studio_profile_load", true, "studio_profile_save", true, "studio_workspace_load", true,
 	"studio_workspace_save", true, "studio_hotstrings", true, "studio_corpus_text", true, "lua_export", true,
 	"kbd_setup_stub", true)
-; A catalogue section id the Studio sends (« group.section »), and how many one read may name.
+; A catalogue section id the Studio sends (« group.section »); how many one read may
+; name is _shared/hotstrings/data/studio_hotstrings.json's max_sections.
 global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN := "^[a-z0-9_]+\.[a-z0-9_]+$"
-global LAYOUT_EDITOR_STUDIO_MAX_SECTIONS := 1000
 ; The reads waiting for one built-in corpus text download, by cache file: Path -> [OnDone, ...].
 global _LayEdWin_CorpusWaiting := Map()
 
@@ -714,6 +714,20 @@ _LayEdWin_RemoveExportInput(Path) {
 }
 
 
+; The most section ids one Studio hotstrings read may name, the bound the
+; macOS and Linux hosts read from the same file.
+_LayEdWin_StudioMaxSections() {
+	global _SharedDir
+	Path := _SharedDir . "hotstringsdatastudio_hotstrings.json"
+	Text := FSRead(Path)
+	if !(Text is String)
+		throw Error("Cannot read " . Path)
+	Max := JsonParse(Text)["max_sections"]
+	if !(Max is Integer) || Max < 1
+		throw ValueError("The Studio hotstrings bound in " . Path . " is not a positive whole number.")
+	return Max
+}
+
 /**
  * Answers « Typed with the Ergopti+ shortcuts »: which of the catalogue's
  * sections the page sent are enabled, and the user's personal hotstrings, end
@@ -725,14 +739,15 @@ _LayEdWin_RemoveExportInput(Path) {
  * @returns {Boolean} Whether the message was accepted.
  */
 LayoutEditorWindow_StudioHotstrings(Payload, Deps) {
-	global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN, LAYOUT_EDITOR_STUDIO_MAX_SECTIONS
+	global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN
+	static MaxSections := _LayEdWin_StudioMaxSections()
 	Request := Payload.Get("request", 0)
 	if !(Request is Integer) || Request < 1 {
 		LoggerWarn("LayoutEditorWindow", "Refused a Studio hotstrings read without its request number.")
 		return false
 	}
 	Sections := Payload.Get("sections", 0)
-	Valid := Sections is Array && Sections.Length <= LAYOUT_EDITOR_STUDIO_MAX_SECTIONS
+	Valid := Sections is Array && Sections.Length <= MaxSections
 	if Valid {
 		for Id in Sections {
 			if !(Id is String) || !RegExMatch(Id, LAYOUT_EDITOR_STUDIO_SECTION_PATTERN) {
