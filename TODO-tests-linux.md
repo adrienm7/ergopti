@@ -226,6 +226,10 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       0600), restart the driver, type a few words, reopen the Studio: « Ma frappe » is the chosen corpus within a
       second (the saved read), then its counts change a little when the fresh read lands, without changing a corpus
       picked meanwhile. After the dashboard's « Purge » or cache reset, the next Studio open shows no saved read.
+      Measure (moved from TODO.md, 2026-12-09): the first open after a restart still reads the whole store on the
+      driver's main loop, after the saved read is shown (0.75 s warm and 4.5 s with a cold page cache on a 1.1 GB
+      Windows image); time how long typing stalls then on the largest store at hand, warm and after
+      `echo 3 > /proc/sys/vm/drop_caches`. Past about one second, open an issue to move the read off the main loop.
 - [ ] <!-- field-point: direct_xkb_levels --> Direct XKB compiler: the XKB export of
       `_shared/tests/corpus/layouts/source/direct_levels.toml` installed with the user layout installer types a, α
       (Right Ctrl, XKB's fifth level), æ (AltGr) and β (Right Ctrl) on a real GNOME or KDE session.

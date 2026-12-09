@@ -246,7 +246,11 @@ Hands needed:
       keystats cache folder), reload Hammerspoon, type a few words, reopen the Studio: « Ma frappe » is the chosen
       corpus within a second (the saved read), then its counts change a little when the fresh read lands, without
       changing a corpus picked meanwhile; note how long the menu bar stays busy on a large store. After the
-      dashboard's « Purge » or cache reset, the next Studio open shows no saved read.
+      dashboard's « Purge » or cache reset, the next Studio open shows no saved read. Measure (moved from TODO.md,
+      2026-12-09): the first open after a restart still reads the whole store on the main thread, after the saved
+      read is shown (the same SQL took 0.75 s warm and 4.5 s with a cold page cache on a 1.1 GB Windows image); time
+      that freeze on the largest store at hand, warm and after a reboot. Past about one second, open an issue to
+      move the read off the main thread (`hs.task` over the shared Lua projection).
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (worker A, 2026-11-13): the sticky delay row accepts 0 and shows « no time limit », the
       one-shot Shift and a gesture-armed `sticky_*` then never auto-cancel; a Karabiner tap-hold key set to tap
       `sticky_altgr` and hold Option types one Option-level character after a tap.

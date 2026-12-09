@@ -139,6 +139,12 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       the chosen corpus of « Comparer » and « Analyse de la disposition » within a second (the saved read), then its
       counts change a little when the worker ends (30 s or more on a 1 GB store) without changing a corpus picked
       meanwhile. After the dashboard's « Purge », the next Studio open shows no saved read before the worker's.
+      Fresh read (moved from TODO.md, 2026-12-09): read the next Studio reads in the store's `prefetch.log` and note
+      each catch-up's time; since 2026-11-20 a worker writes through a copy-on-write overlay
+      (`SQLite_OpenCopyOnWrite`) and replays only the app-days the tail changed (`KLR_ReplayScopeBegin`), so a
+      catch-up of a small tail should take about 35 to 40 s on a 1.1 GB store instead of 94 to 140 s, and the
+      image save should no longer delay the window. The replay of each touched app-day stays whole by design
+      (`docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
 - [ ] KLC with Kana and Roya columns (direct KLC compiler): the `export-klc` of
       `static/ergopti_plus/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
       shift states 8, 9, 16 and 17 with F12 on `VK_KANA` and Caps Lock on `VK_OEM_FJ_ROYA`. Check that MSKLC's

@@ -318,27 +318,6 @@ waits for the maintainer's review).
       a `layout_optimizer.language.<code>` string in the 21 locales and a library layout of the language before their
       corpus can be listed; then add each to `count_table_sources.json`, its register entry and corpus with a
       `title_key`, and run `tools/build/import-count-tables.cjs`.
-- [ ] **« Ma frappe » saved read on macOS and Linux, field check (2026-11-21).** macOS and Linux now save each
-      complete Studio read beside their store, in the Windows format (`_shared/metrics/data/studio_ngrams.json`,
-      `snapshot`; vectors in `_shared/tests/corpus/metrics/studio_ngrams_snapshot_vectors.json`), show it at once and
-      read the store on the next turn; the purge and the dashboard reset remove it. Left: the first open after a
-      restart still reads the whole store on the main thread (the same SQL took 0.75 s warm and 4.5 s with a cold
-      page cache on the maintainer's 1.1 GB image), now after the saved read is shown. Measure it on a large macOS
-      store and on Linux (the « Ma frappe » at once checks of TODO-tests-macos.md and TODO-tests-linux.md) before
-      moving the read off the main thread.
-- [ ] **« Ma frappe » fresh read on Windows (2026-11-18).** The Studio now shows the saved read at once (its marker
-      keys made every tab refuse it before) and its SQL projection takes 1.7 s instead of 3.8 s on the maintainer's
-      1.1 GB reader image, and the read reaches the window as soon as the worker writes its stage, before the
-      image save (`KLPF_PollStudioStage`). Measured in the store's own `prefetch.log` (8 Studio reads, 2026-11-17
-      to 19): the save took 5.7 to 26 s (16 s in the 45 s read of 2026-11-18 20:00), now off the wait. Since
-      2026-11-20 the catch-up no longer copies the image: a worker writes through a copy-on-write overlay of the
-      shared file (`SQLite_OpenCopyOnWrite`), and replays only the app-days the tail changed, a whole day only when
-      it touches `events_system` (`KLR_ReplayScopeBegin`). Measured on a synthetic 1.1 GB image of 595 days with
-      a 53 KB tail of one app on a heavy day (3 runs, a loaded machine): the copy took 20 to 29 s, the overlay 9 to
-      14 ms; the replay took 65 to 98 s for 167 rows, 30 to 35 s for that app's 75; the catch-up 94 to 140 s, now
-      34 to 40 s. Left: the replay of each touched app-day, still whole (`docs/memory/windows-ahk.md`, « A refresh
-      clears and replays whole affected app-days », says why less is not exact). Read the next Studio reads in the
-      store's `prefetch.log` to confirm the gain on the real store.
 - [ ] **Neo-family levels on the installed and emulated layouts, what is left (2026-11-25), needs a Mac.** Built:
       every level on the Comparer's boards, the exports naming what they leave out, the editor's seven levels, and
       the drivers' emulation holding Mod3 and Mod4 on Caps Lock and AltGr on Windows and Linux, on AltGr on macOS
