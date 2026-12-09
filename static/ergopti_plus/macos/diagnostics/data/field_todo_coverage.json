@@ -1141,6 +1141,12 @@
 			"title": "Escape during a screenshot selection stays silent",
 			"checks": [],
 			"not_testable": "A person presses Escape in the real screencapture selection; the settle verdict is unit-tested (test_interactive_screenshot_clipboard, test_screenshot_save_capture_verdicts)."
+		},
+		{
+			"id": "address_bar_word_start",
+			"title": "No word-start hotstring mid-word in a browser's address bar",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar while it retitles and completes inline; the same-window decision is unit-tested (test_focus_moved_since, test_word_reset_policy)."
 		}
 	]
 }
