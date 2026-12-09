@@ -227,6 +227,7 @@
 		"no_selection",
 		"no_signature",
 		"no_source_layout",
+		"no_teardown",
 		"noop",
 		"noop_final",
 		"not-initialized",
