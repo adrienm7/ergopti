@@ -62,14 +62,14 @@ function checkComparison() {
 	);
 }
 
-/** The committed baseline only names audited pages, both schemes and positive counts. */
+/** Each language's baseline only names audited pages, both schemes and positive counts. */
 function checkBaseline() {
-	const baseline = scan.readBaseline();
-	for (const key of Object.keys(baseline)) {
-		const [route, scheme] = key.split(' | ');
-		assert.ok(scan.AUDITED_ROUTES.includes(route), 'Baseline names an unaudited page: ' + key);
-		assert.ok(scan.COLOR_SCHEMES.includes(scheme), 'Baseline names an unknown scheme: ' + key);
-	}
+	for (const files of Object.values(scan.BASELINE_FILES))
+		for (const key of Object.keys(scan.readBaseline(files.axe))) {
+			const [route, scheme] = key.split(' | ');
+			assert.ok(scan.AUDITED_ROUTES.includes(route), 'Baseline names an unaudited page: ' + key);
+			assert.ok(scan.COLOR_SCHEMES.includes(scheme), 'Baseline names an unknown scheme: ' + key);
+		}
 	assert.deepEqual([...scan.COLOR_SCHEMES], ['light', 'dark']);
 	// The target is WCAG 2.2 AAA (maintainer, 2026-11-23): every level of every version.
 	for (const tag of ['wcag22aa', 'wcag2aaa', 'wcag21aaa', 'wcag22aaa'])
@@ -145,12 +145,12 @@ function checkHtmlcs() {
 	assert.ok(htmlcs.CONTRAST_CODE.test('WCAG2AAA.Principle1.Guideline1_4.1_4_6.G17.Fail'));
 	assert.ok(htmlcs.CONTRAST_CODE.test('WCAG2AAA.Principle1.Guideline1_4.1_4_6.G18.Fail'));
 	assert.ok(!htmlcs.CONTRAST_CODE.test('WCAG2AAA.Principle1.Guideline1_1.1_1_1.H37'));
-	const baseline = scan.readHtmlcsBaseline();
-	for (const key of Object.keys(baseline)) {
-		const [route, scheme] = key.split(' | ');
-		assert.ok(scan.AUDITED_ROUTES.includes(route), 'HTML_CodeSniffer baseline page: ' + key);
-		assert.ok(scan.COLOR_SCHEMES.includes(scheme), 'HTML_CodeSniffer baseline scheme: ' + key);
-	}
+	for (const files of Object.values(scan.BASELINE_FILES))
+		for (const key of Object.keys(scan.readHtmlcsBaseline(files.htmlcs))) {
+			const [route, scheme] = key.split(' | ');
+			assert.ok(scan.AUDITED_ROUTES.includes(route), 'HTML_CodeSniffer baseline page: ' + key);
+			assert.ok(scan.COLOR_SCHEMES.includes(scheme), 'HTML_CodeSniffer baseline scheme: ' + key);
+		}
 	const row = scan.compareWithBaseline(
 		{ ['/ | dark | page | ' + htmlcs.HTMLCS_RULE_PREFIX + 'WCAG2AAA.X']: 1 },
 		{}
@@ -509,7 +509,10 @@ function checkReadingRatchet() {
 	}
 	assert.deepEqual(reading.frameChecks('text'), ['text-clipped', 'text-overlap', 'justified-text']);
 	assert.throws(() => reading.frameChecks('huge'), /Unknown reading mode/);
-	for (const key of Object.keys(scan.readBaseline(scan.READING_BASELINE_PATH, 4))) {
+	const readingKeys = Object.values(scan.BASELINE_FILES).flatMap((files) =>
+		Object.keys(scan.readBaseline(files.reading, 4))
+	);
+	for (const key of readingKeys) {
 		const [route, mode, frame, check] = key.split(' | ');
 		assert.ok(
 			scan.AUDITED_ROUTES.includes(route),
@@ -613,15 +616,19 @@ function checkCognitive() {
 		lang: 'fr',
 		links: names.map((name) => ({ href: '/' + name, name }))
 	});
-	const rows = scan.navigationFindings([
-		{ route: '/', regions: { header: links(['a', 'b']), footer: links(['c']) } },
-		{ route: '/x', regions: { header: links(['b', 'a']), footer: null } }
-	]);
+	const rows = scan.navigationFindings(
+		[
+			{ route: '/', regions: { header: links(['a', 'b']), footer: links(['c']) } },
+			{ route: '/x', regions: { header: links(['b', 'a']), footer: null } }
+		],
+		'fr'
+	);
 	assert.equal(rows.length, 1, 'One row for the page whose header moved');
 	assert.deepEqual(
-		[rows[0].route, rows[0].scheme, rows[0].frame, rows[0].rule, rows[0].nodes],
-		['/x', 'light', 'page', 'consistent-navigation', 1]
+		[rows[0].locale, rows[0].route, rows[0].scheme, rows[0].frame, rows[0].rule, rows[0].nodes],
+		['fr', '/x', 'light', 'page', 'consistent-navigation', 1]
 	);
+	assert.throws(() => scan.navigationFindings([], 'de'), /Unknown scan locale/);
 	const source = fs.readFileSync(
 		path.join(__dirname, 'browser', 'site-accessibility.playwright.cjs'),
 		'utf8'
@@ -632,12 +639,73 @@ function checkCognitive() {
 		'cognitive.observeDismissals',
 		'cognitive.readDismissals',
 		'cognitive.collectNavigation',
-		'navigationFindings(navigation)'
+		'navigationFindings(navigation, locale)'
 	])
 		assert.ok(source.includes(needle), 'The site gate runs ' + needle);
 }
 
+/**
+ * Both languages of the site are scanned (maintainer, 2026-12-08): every
+ * page, scheme and reading mode in English and in French, each judged by its
+ * own committed baselines, so a row only one language shows (an injected
+ * French violation) fails the gate even when the other language's baseline
+ * holds the same key.
+ */
+function checkLocales() {
+	assert.deepEqual(scan.SCAN_LOCALES, { en: 'en-US', fr: 'fr-FR' });
+	assert.ok(Object.hasOwn(scan.SCAN_LOCALES, scan.EXERCISE_LOCALE));
+	assert.deepEqual(Object.keys(scan.BASELINE_FILES), Object.keys(scan.SCAN_LOCALES));
+	const files = Object.values(scan.BASELINE_FILES).flatMap((each) => Object.values(each));
+	assert.equal(new Set(files).size, files.length, 'Each language has its own baseline files');
+	for (const file of files) assert.ok(fs.existsSync(file), 'Committed baseline ' + file);
+	assert.equal(scan.BASELINE_FILES.en.axe, scan.BASELINE_PATH);
+	const key = '/ | light | page | color-contrast-enhanced';
+	const row = (locale, nodes) => ({
+		locale,
+		route: '/',
+		scheme: 'light',
+		frame: 'page',
+		rule: 'color-contrast-enhanced',
+		nodes
+	});
+	const scanned = {
+		findings: [row('en', 2), row('fr', 3)],
+		reading: [],
+		htmlcs: []
+	};
+	assert.deepEqual(scan.localeCounts(scanned, 'fr').axe, { [key]: 3 });
+	const baselines = { en: { [key]: 3 }, fr: { [key]: 2 } };
+	const judged = scan.compareLocales(scanned, ['en', 'fr'], (locale) => ({
+		axe: baselines[locale],
+		reading: {},
+		htmlcs: {}
+	}));
+	assert.deepEqual(
+		judged.axe.regressions,
+		['fr | ' + key + ': 3 node(s), baseline 2'],
+		'A French-only violation fails, whatever the English baseline allows'
+	);
+	assert.deepEqual(judged.axe.improvements, ['en | ' + key + ': 2 < 3']);
+	const unscanned = scan.compareLocales(
+		{ findings: [row('fr', 1)], reading: [], htmlcs: [] },
+		['en'],
+		() => ({ axe: {}, reading: {}, htmlcs: {} })
+	);
+	assert.deepEqual(unscanned.axe.regressions, [], 'A language is judged only when scanned');
+	const source = fs.readFileSync(
+		path.join(__dirname, 'browser', 'site-accessibility.playwright.cjs'),
+		'utf8'
+	);
+	assert.match(source, /locale: SCAN_LOCALES\[locale\],/, 'The context reads the scanned language');
+	assert.match(
+		source,
+		/locales = Object\.keys\(SCAN_LOCALES\)\n\) \{/,
+		'The site scan covers every language by default'
+	);
+}
+
 checkComparison();
+checkLocales();
 checkCognitive();
 checkTargetMinimum();
 checkBaseline();
@@ -651,5 +719,5 @@ checkReadingRatchet();
 checkNoJustifiedText();
 checkHeaderOffset();
 console.log(
-	'ok - site accessibility ratchet, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text, header offset and cognitive checks'
+	'ok - site accessibility ratchet, both languages, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text, header offset and cognitive checks'
 );

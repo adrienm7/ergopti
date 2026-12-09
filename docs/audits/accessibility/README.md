@@ -21,7 +21,10 @@ checked by: [aaa-criteria.md](aaa-criteria.md)). The public statement is the sit
   schemes, with reduced motion emulated so that reveal animations do not hide
   content from the scan. Headless Chromium only.
 - **Ratchet.** Each violation is counted in nodes per page, scheme, frame and
-  rule in `tools/test/browser/site-accessibility-baseline.json`. CI runs the
+  rule in `tools/test/browser/site-accessibility-baseline.json`. Every page is
+  scanned with the browser in English and in French (the Ergopti+ pages and
+  the Studio frames follow its language); each language has its own three
+  baselines, the French ones named `*-baseline.fr.json`. CI runs the
   scan on the received production site (job « Install and launch ») and fails
   on a new row or a higher count; a lower count asks for
   `--update-baseline`. `tools/test/test-site-accessibility-ratchet.cjs`

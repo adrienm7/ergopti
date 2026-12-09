@@ -433,9 +433,19 @@ baseline as violations go.
       2026-12-08).** Wrap the « — » cells, the « Hold » and « Application » headers and the split labels of the
       typing and apps metrics windows at 320 px and 400 % zoom, then lower the 29 zoom rows raised to the Linux
       runner's counts in ead7e196f0 back down (`tools/test/browser/app-windows-zoom-baseline.json`).
-- [ ] **[CODE] Scan the site in both French and English (2026-12-08).** The site gate's browser is pinned to English
-      (`SCAN_LOCALE` in `tools/test/browser/site-accessibility.playwright.cjs`), so the French Ergopti+ pages are
-      not scanned: scan the site in the fr and en locales with a baseline per locale.
+- [x] **[CODE] Scan the site in both French and English (2026-12-08).** The site gate scans every page, scheme and
+      reading mode with the browser in `en-US` and in `fr-FR` (`SCAN_LOCALES`), each language judged by its own
+      three baselines (`*-baseline.json` for English, `*-baseline.fr.json` for French); the exercises walk their
+      states once, in English, and `--locale=fr` scans one language. French has the same axe, label and reading
+      rows as English; only HTML_CodeSniffer's pixel-measured contrast rows differ, listed below.
+- [ ] **[CODE] French-only contrast rows of the site (2026-12-09).** Seeded in `site-htmlcs-baseline.fr.json` from a
+      Windows run, each `.Pixels` row raised by the gap between that run and the Linux runner in English: lower
+      them to the runner's counts with `--update-baseline --locale=fr` after the first CI run. The French text
+      over gradients and images adds rows the English text does not have: « Des actions qui règlent de vraies
+      galères. » (`/ergopti-plus/fonctionnalites`, G18, 1.19:1), the French model and provider cards of
+      `/ergopti-plus/ia` (two more G17 rows), and one more G17 row each on `/ergopti-plus`,
+      `/ergopti-plus/presentation` and `/accessibilite`; `/ergopti-plus/hotstrings` has fewer in French. They go
+      with the palette and contrast work.
 - [ ] **Cognitive.** Consistent navigation, visible labels and timed notices are gates since the nineteenth pass
       (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates; 18 site controls and the app windows'
       `visible-label` rows ratcheted, to bring down); every metric and setting has its help text. Error messages: the

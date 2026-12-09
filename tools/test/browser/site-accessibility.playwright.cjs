@@ -27,6 +27,10 @@
  * (lib/htmlcs.cjs), right after axe in the same document: its errors are
  * counted per page, scheme, frame and code in a third ratchet
  * (site-htmlcs-baseline.json); its warnings and notices only go to the report.
+ * The pages and the reading checks are scanned in both languages of the site,
+ * English and French (SCAN_LOCALES): the Ergopti+ pages and the Studio frames
+ * follow the browser's language, so each language has its own three
+ * baselines (BASELINE_FILES) and neither can regress unseen.
  * ==============================================================================
  */
 
@@ -52,22 +56,45 @@ const htmlcs = require('../lib/htmlcs.cjs');
 const AUDITED_ROUTES = Object.freeze([...SITE_ROUTES, '/studio/optimiser', '/accessibilite']);
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
-// The browser language of every scan (withContext).
-const SCAN_LOCALE = 'en-US';
+// The site's languages, each scanned with its own baselines: the browser
+// language of the context (withContext) that the Ergopti+ pages and the
+// Studio frames follow.
+const SCAN_LOCALES = Object.freeze({ en: 'en-US', fr: 'fr-FR' });
+// The language of the behaviour checks (the exercises), which read their
+// controls by name: they walk states, not languages, so they run once.
+const EXERCISE_LOCALE = 'en';
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 // The Studio bar's reflow widths: the smallest phone, a common phone, a tablet.
 const STUDIO_BAR_WIDTHS = Object.freeze([320, 375, 768]);
-const BASELINE_PATH = path.join(__dirname, 'site-accessibility-baseline.json');
 // The site's repeated navigation regions (WCAG 3.2.3, 3.2.4): the header
 // and, but on the Studio pages, the footer.
 const NAVIGATION_REGIONS = Object.freeze({ header: '#page > header', footer: '#page > footer' });
-// The reading checks' ratchet (site-reading.cjs): offending elements per page,
-// reading mode and check.
-const READING_BASELINE_PATH = path.join(__dirname, 'site-reading-baseline.json');
-// The HTML_CodeSniffer ratchet (lib/htmlcs.cjs): error messages per page,
-// scheme, frame and code, the rule written « htmlcs:<code> ».
-const HTMLCS_BASELINE_PATH = path.join(__dirname, 'site-htmlcs-baseline.json');
+// The three ratchets of each language: axe and the behaviour checks (nodes
+// per page, scheme, frame and rule), the reading checks (site-reading.cjs:
+// offending elements per page, reading mode, frame and check) and
+// HTML_CodeSniffer (lib/htmlcs.cjs: error messages per page, scheme, frame and
+// code, the rule written « htmlcs:<code> »). The English files keep the plain
+// names, the French ones carry « .fr ».
+const BASELINE_FILES = Object.freeze(
+	Object.fromEntries(
+		Object.keys(SCAN_LOCALES).map((locale) => {
+			const suffix = locale === 'en' ? '' : '.' + locale;
+			const file = (name) => path.join(__dirname, name + '-baseline' + suffix + '.json');
+			return [
+				locale,
+				Object.freeze({
+					axe: file('site-accessibility'),
+					reading: file('site-reading'),
+					htmlcs: file('site-htmlcs')
+				})
+			];
+		})
+	)
+);
+const BASELINE_PATH = BASELINE_FILES.en.axe;
+const READING_BASELINE_PATH = BASELINE_FILES.en.reading;
+const HTMLCS_BASELINE_PATH = BASELINE_FILES.en.htmlcs;
 // Where a11y_prefs.js keeps the visitor's settings (the « text » reading mode).
 const PREFERENCES_KEY = 'ergopti-a11y-preferences';
 // A frame that settles its scripts after load (the Studio pages build their
@@ -157,12 +184,13 @@ function readBaseline(file = BASELINE_PATH, parts = 4) {
 }
 
 /**
- * Read the HTML_CodeSniffer baseline: rows keyed like the axe ones, each rule
+ * Read an HTML_CodeSniffer baseline: rows keyed like the axe ones, each rule
  * an HTML_CodeSniffer code (lib/htmlcs.cjs), so an axe row cannot hide there.
+ * @param {string} [file] - The English baseline by default.
  * @returns {Object<string, number>}
  */
-function readHtmlcsBaseline() {
-	const baseline = readBaseline(HTMLCS_BASELINE_PATH, 4);
+function readHtmlcsBaseline(file = HTMLCS_BASELINE_PATH) {
+	const baseline = readBaseline(file, 4);
 	for (const key of Object.keys(baseline))
 		assert.ok(
 			key.split(' | ')[3].startsWith(htmlcs.HTMLCS_RULE_PREFIX),
@@ -185,7 +213,9 @@ function frameName(frame, page, origin, basePath) {
 /**
  * The group of scans that settle one another's hidden elements (lib/htmlcs.cjs):
  * a page is one document per route, while a Studio frame is one app whichever
- * route embeds it, so its states pool across routes.
+ * route embeds it, so its states pool across routes. Both languages render
+ * the same elements and the exercises walk their states once
+ * (EXERCISE_LOCALE), so the groups pool across languages too.
  * @param {string} route - The route the page was opened on.
  * @param {string} name - The frame's name (frameName).
  * @returns {string}
@@ -245,7 +275,7 @@ async function scanFrame(frame, axeSource, selector = null) {
  *   scanSite once every state has been walked), and its warnings and
  *   notices (reported, not counted).
  */
-async function scanRoute(context, origin, basePath, route, scheme, inflight, sources) {
+async function scanRoute(context, origin, basePath, route, scheme, inflight, sources, locale) {
 	const page = await context.newPage();
 	try {
 		await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
@@ -268,24 +298,25 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 				timeout: BUSY_TIMEOUT_MS
 			});
 			for (const violation of await scanFrame(frame, sources.axe))
-				findings.push({ route, scheme, frame: name, ...violation });
+				findings.push({ locale, route, scheme, frame: name, ...violation });
 			// Contrast depends on the scheme: both schemes, like axe.
 			const sniffed = await htmlcs.scanHtmlcs(frame, sources.htmlcs);
 			// Whether an element is rendered does not depend on the scheme: both
 			// schemes of a document settle together (lib/htmlcs.cjs).
 			htmlcsScans.push({
 				group: scanGroup(route, name),
-				where: { route, scheme, frame: name },
+				where: { locale, route, scheme, frame: name },
 				errors: sniffed.errors,
 				rendered: sniffed.rendered
 			});
 			for (const other of sniffed.others)
-				htmlcsOthers.push({ route, scheme, frame: name, ...other });
+				htmlcsOthers.push({ locale, route, scheme, frame: name, ...other });
 			// The sizes do not depend on the colours: once per page and frame.
 			if (scheme !== 'light') continue;
 			const small = await frame.evaluate(targetSize.targetSizeProblems, targetSize.MINIMUM_PX);
 			if (small.length)
 				findings.push({
+					locale,
 					route,
 					scheme,
 					frame: name,
@@ -301,6 +332,7 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 			);
 			if (unlabelled.length)
 				findings.push({
+					locale,
 					route,
 					scheme,
 					frame: name,
@@ -315,6 +347,7 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 			const timed = cognitive.dismissalProblems(await frame.evaluate(cognitive.readDismissals));
 			if (timed.length)
 				findings.push({
+					locale,
 					route,
 					scheme,
 					frame: name,
@@ -349,19 +382,22 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 }
 
 /**
- * The navigation rows of the scanned pages: per page, the links of its
- * header and footer moved or renamed against the first page of the same
- * language (lib/cognitive-checks.cjs), counted in the light scheme.
+ * The navigation rows of the pages scanned in one browser language: per page,
+ * the links of its header and footer moved or renamed against the first page
+ * of the same language (lib/cognitive-checks.cjs), counted in the light scheme.
  * @param {Array<{route: string, regions: object}>} pages
+ * @param {string} locale - The browser language of the scan (SCAN_LOCALES key).
  * @returns {object[]}
  */
-function navigationFindings(pages) {
+function navigationFindings(pages, locale) {
+	assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
 	const perRoute = new Map();
 	for (const problem of cognitive.navigationProblems(pages)) {
 		if (!perRoute.has(problem.route)) perRoute.set(problem.route, []);
 		perRoute.get(problem.route).push(problem.region + ': ' + problem.problem);
 	}
 	return Array.from(perRoute, ([route, targets]) => ({
+		locale,
 		route,
 		scheme: 'light',
 		frame: 'page',
@@ -529,7 +565,7 @@ async function exerciseUndo(comparer, page) {
 async function exerciseStudioBar(browser, origin, basePath) {
 	for (const preferences of [null, reading.READING_MODES.text.preferences])
 		for (const colorScheme of COLOR_SCHEMES)
-			await withContext(browser, origin, { colorScheme }, async (context) => {
+			await withContext(browser, origin, EXERCISE_LOCALE, { colorScheme }, async (context) => {
 				if (preferences)
 					await context.addInitScript(
 						([key, value]) => window.localStorage.setItem(key, value),
@@ -773,18 +809,19 @@ async function exerciseHeroPause(context, origin, basePath, inflight) {
  * Open a browser context on the served site, with the same inert fixtures as
  * the structure gate (the scan never depends on the network), and track its
  * requests so a page can wait for its network to settle. The browser reads
- * English, as the runner's does: the Ergopti+ pages follow the browser's
- * language, and the pixel contrast rows were counted in it; a French browser
- * measured other text and eight more hotstrings nodes.
+ * the given language (SCAN_LOCALES), which the Ergopti+ pages and the Studio
+ * frames follow: each language measures its own text, so its own rows.
  * @param {object} browser
  * @param {string} origin
+ * @param {string} locale - The browser language (a SCAN_LOCALES key).
  * @param {object} options - Extra newContext options (viewport, deviceScaleFactor).
  * @param {function(object, Set): Promise<void>} visit - Receives the context and its in-flight requests.
  */
-async function withContext(browser, origin, options, visit) {
+async function withContext(browser, origin, locale, options, visit) {
+	assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
 	const context = await browser.newContext({
 		serviceWorkers: 'block',
-		locale: SCAN_LOCALE,
+		locale: SCAN_LOCALES[locale],
 		viewport: { ...VIEWPORT },
 		...options
 	});
@@ -830,14 +867,16 @@ async function withContext(browser, origin, options, visit) {
  * frame reads the same stored settings (a11y_prefs.js, same origin) and gets
  * the same style sheet; it has no site header, so « header-cover » is
  * measured in the page alone (FRAME_SKIPPED_CHECKS).
- * @returns {Promise<Array<{route: string, mode: string, frame: string, check: string, elements: string[]}>>}
+ * @param {string} locale - The browser language (a SCAN_LOCALES key).
+ * @returns {Promise<Array<{locale: string, route: string, mode: string, frame: string, check: string, elements: string[]}>>}
  */
-async function scanReading(browser, origin, basePath, routes, mode) {
+async function scanReading(browser, origin, basePath, routes, mode, locale) {
 	const settings = reading.READING_MODES[mode];
 	const findings = [];
 	await withContext(
 		browser,
 		origin,
+		locale,
 		{ viewport: { ...settings.viewport }, deviceScaleFactor: settings.deviceScaleFactor },
 		async (context, inflight) => {
 			if (settings.preferences)
@@ -897,7 +936,7 @@ async function scanReading(browser, origin, basePath, routes, mode) {
 					if (settings.checks.includes('header-cover'))
 						measured['header-cover'] = await page.evaluate(reading.measureHeaderCover, options);
 					for (const check of settings.checks)
-						findings.push({ route, mode, frame: 'page', check, elements: measured[check] });
+						findings.push({ locale, route, mode, frame: 'page', check, elements: measured[check] });
 					for (const frame of frames) {
 						const name = frameName(frame, page, origin, basePath);
 						await frame.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
@@ -909,7 +948,7 @@ async function scanReading(browser, origin, basePath, routes, mode) {
 							exclude: reading.pendingSelectors(name, reading.frameChecks(mode))
 						});
 						for (const check of reading.frameChecks(mode))
-							findings.push({ route, mode, frame: name, check, elements: inFrame[check] });
+							findings.push({ locale, route, mode, frame: name, check, elements: inFrame[check] });
 					}
 				} finally {
 					await page.close();
@@ -923,7 +962,8 @@ async function scanReading(browser, origin, basePath, routes, mode) {
 /**
  * Serve the built site on loopback and scan every audited page in Chromium:
  * axe and HTML_CodeSniffer in both colour schemes and the behaviour checks,
- * unless readingOnly, then the reading checks in every reading mode.
+ * unless readingOnly, then the reading checks in every reading mode, each in
+ * every given browser language. Every row carries its language.
  * @returns {Promise<{findings: object[], reading: object[], htmlcs: object[], htmlcsOthers: object[]}>}
  */
 async function scanSite(
@@ -932,8 +972,11 @@ async function scanSite(
 	chromium,
 	routes = AUDITED_ROUTES,
 	readingOnly = false,
-	readingModes = Object.keys(reading.READING_MODES)
+	readingModes = Object.keys(reading.READING_MODES),
+	locales = Object.keys(SCAN_LOCALES)
 ) {
+	for (const locale of locales)
+		assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
 	const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 	const sources = { axe: axeSource, htmlcs: htmlcs.htmlcsSource() };
 	// Resource integrity is the artifact smoke and structure gates' job; this
@@ -952,37 +995,49 @@ async function scanSite(
 			const findings = [];
 			const htmlcsScans = [];
 			const htmlcsOthers = [];
-			const navigation = [];
-			if (!readingOnly)
-				await withContext(browser, origin, {}, async (context, inflight) => {
-					for (const route of routes)
-						for (const scheme of COLOR_SCHEMES) {
-							const scanned = await scanRoute(
-								context,
-								origin,
-								basePath,
-								route,
-								scheme,
-								inflight,
-								sources
-							);
-							findings.push(...scanned.findings);
-							if (scanned.navigation) navigation.push({ route, regions: scanned.navigation });
-							htmlcsScans.push(...scanned.htmlcsScans);
-							htmlcsOthers.push(...scanned.htmlcsOthers);
-						}
-					// The states the exercises walk settle the hidden elements of their
-					// frames' scans (lib/htmlcs.cjs).
-					findings.push(...navigationFindings(navigation));
-					const walked = { htmlcsSource: sources.htmlcs, scans: htmlcsScans };
-					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
-					await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
-					await exerciseHeroPause(context, origin, basePath, inflight);
-				});
-			if (!readingOnly) await exerciseStudioBar(browser, origin, basePath);
+			// The states the exercises walk settle the hidden elements of their
+			// frames' scans (lib/htmlcs.cjs), in every language (scanGroup).
+			const exercise = async (context, inflight) => {
+				const walked = { htmlcsSource: sources.htmlcs, scans: htmlcsScans };
+				await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
+				await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
+				await exerciseHeroPause(context, origin, basePath, inflight);
+			};
+			if (!readingOnly) {
+				for (const locale of locales)
+					await withContext(browser, origin, locale, {}, async (context, inflight) => {
+						const navigation = [];
+						for (const route of routes)
+							for (const scheme of COLOR_SCHEMES) {
+								const scanned = await scanRoute(
+									context,
+									origin,
+									basePath,
+									route,
+									scheme,
+									inflight,
+									sources,
+									locale
+								);
+								findings.push(...scanned.findings);
+								if (scanned.navigation) navigation.push({ route, regions: scanned.navigation });
+								htmlcsScans.push(...scanned.htmlcsScans);
+								htmlcsOthers.push(...scanned.htmlcsOthers);
+							}
+						findings.push(...navigationFindings(navigation, locale));
+						if (locale === EXERCISE_LOCALE) await exercise(context, inflight);
+					});
+				// A scan of the other language alone still walks the same states.
+				if (!locales.includes(EXERCISE_LOCALE))
+					await withContext(browser, origin, EXERCISE_LOCALE, {}, exercise);
+				await exerciseStudioBar(browser, origin, basePath);
+			}
 			const readingFindings = [];
-			for (const mode of readingModes)
-				readingFindings.push(...(await scanReading(browser, origin, basePath, routes, mode)));
+			for (const locale of locales)
+				for (const mode of readingModes)
+					readingFindings.push(
+						...(await scanReading(browser, origin, basePath, routes, mode, locale))
+					);
 			const settled = htmlcs.settleUnrendered(htmlcsScans);
 			const htmlcsFindings = htmlcsScans.flatMap((scan, index) =>
 				settled[index].map((error) => ({ ...scan.where, ...error, elements: undefined }))
@@ -1010,21 +1065,91 @@ function printSummary(findings, routes) {
 		}
 }
 
-/** Print each reading finding with its elements, the rows a reader fixes. */
+/**
+ * Print each reading finding of the given keys (all by default) with its
+ * elements, the rows a reader fixes, under its language.
+ * @param {object[]} findings
+ * @param {?Set<string>} keys - Language-prefixed reading keys.
+ */
 function printReading(findings, keys = null) {
-	for (const finding of findings)
-		if (keys === null || keys.has(readingKey(finding)))
-			for (const element of finding.elements)
-				console.log('  ' + readingKey(finding) + ': ' + element);
+	for (const finding of findings) {
+		const key = finding.locale + ' | ' + readingKey(finding);
+		if (keys === null || keys.has(key))
+			for (const element of finding.elements) console.log('  ' + key + ': ' + element);
+	}
+}
+
+/**
+ * The counts of one language's rows, in its three baselines' shape.
+ * @param {{findings: object[], reading: object[], htmlcs: object[]}} scanned
+ * @param {string} locale - A SCAN_LOCALES key.
+ * @returns {{axe: Object<string, number>, reading: Object<string, number>, htmlcs: Object<string, number>}}
+ */
+function localeCounts(scanned, locale) {
+	assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
+	const mine = (rows) => rows.filter((row) => row.locale === locale);
+	return {
+		axe: countsOf(mine(scanned.findings)),
+		reading: readingCountsOf(mine(scanned.reading)),
+		htmlcs: countsOf(mine(scanned.htmlcs))
+	};
+}
+
+/**
+ * Compare each scanned language with its own baselines (BASELINE_FILES): a row
+ * of one language is never allowed by the other's baseline. Each regression
+ * and improvement is prefixed with its language.
+ * @param {{findings: object[], reading: object[], htmlcs: object[]}} scanned
+ * @param {string[]} locales - The scanned languages.
+ * @param {function(string): {axe: ?Object<string, number>, reading: Object<string, number>, htmlcs: ?Object<string, number>}} baselinesOf
+ *   A language's baselines; axe and htmlcs are null when they were not scanned.
+ * @returns {{axe: {regressions: string[], improvements: string[]}, read: {regressions: string[], improvements: string[]}, sniff: {regressions: string[], improvements: string[]}}}
+ */
+function compareLocales(scanned, locales, baselinesOf) {
+	const judged = { axe: [], read: [], sniff: [] };
+	const merged = (parts) => ({
+		regressions: parts.flatMap((part) => part.regressions),
+		improvements: parts.flatMap((part) => part.improvements)
+	});
+	for (const locale of locales) {
+		const counts = localeCounts(scanned, locale);
+		const baselines = baselinesOf(locale);
+		const prefixed = (result) => ({
+			regressions: result.regressions.map((line) => locale + ' | ' + line),
+			improvements: result.improvements.map((line) => locale + ' | ' + line)
+		});
+		const none = { regressions: [], improvements: [] };
+		judged.axe.push(
+			baselines.axe ? prefixed(compareWithBaseline(counts.axe, baselines.axe)) : none
+		);
+		judged.read.push(prefixed(compareWithBaseline(counts.reading, baselines.reading)));
+		judged.sniff.push(
+			baselines.htmlcs ? prefixed(compareWithBaseline(counts.htmlcs, baselines.htmlcs)) : none
+		);
+	}
+	return { axe: merged(judged.axe), read: merged(judged.read), sniff: merged(judged.sniff) };
+}
+
+/** Sum of a baseline-shaped count table. */
+function totalOf(counts) {
+	return Object.values(counts).reduce((sum, count) => sum + count, 0);
+}
+
+/** Key of a row with its language, as the regressions name it. */
+function localeRowKey(row) {
+	return row.locale + ' | ' + rowKey(row);
 }
 
 /**
  * Usage: site-directory base-path [--update-baseline] [--report=file.json]
- * [--only=route,…] [--reading-only] [--reading-mode=mode,…]. The report holds every finding with its
- * impact and first targets, the raw material of docs/audits/accessibility/.
- * --reading-only skips axe and the behaviour checks and compares the reading
- * baseline alone. --reading-mode measures only the named reading modes and,
- * like --only, reports without comparing.
+ * [--only=route,…] [--reading-only] [--reading-mode=mode,…] [--locale=en,fr].
+ * The report holds every finding with its language, impact and first
+ * targets, the raw material of docs/audits/accessibility/. --reading-only
+ * skips axe and the behaviour checks and compares the reading baselines
+ * alone. --reading-mode measures only the named reading modes and, like
+ * --only, reports without comparing. --locale scans only the named
+ * languages and compares, or writes, only their baselines: each language's
+ * baselines are complete on their own.
  */
 async function main(args = process.argv.slice(2)) {
 	const flags = args.filter((arg) => arg.startsWith('--'));
@@ -1036,7 +1161,7 @@ async function main(args = process.argv.slice(2)) {
 		assert.ok(
 			flag === '--update-baseline' ||
 				flag === '--reading-only' ||
-				/^--(report|only|reading-mode)=/.test(flag),
+				/^--(report|only|reading-mode|locale)=/.test(flag),
 			'Unknown flag ' + flag
 		);
 	// --only=route[,route] scans a subset while fixing a page; it reports
@@ -1047,6 +1172,12 @@ async function main(args = process.argv.slice(2)) {
 		: Object.keys(reading.READING_MODES);
 	for (const mode of readingModes)
 		assert.ok(Object.hasOwn(reading.READING_MODES, mode), 'Unknown reading mode ' + mode);
+	const localeFlag = flags.find((flag) => flag.startsWith('--locale='));
+	const locales = localeFlag
+		? localeFlag.slice('--locale='.length).split(',')
+		: Object.keys(SCAN_LOCALES);
+	for (const locale of locales)
+		assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown locale ' + locale);
 	const only = flags.find((flag) => flag.startsWith('--only=')) || modeFlag;
 	const readingOnly = flags.includes('--reading-only');
 	const routeFlag = flags.find((flag) => flag.startsWith('--only='));
@@ -1062,7 +1193,8 @@ async function main(args = process.argv.slice(2)) {
 		require('playwright').chromium,
 		routes,
 		readingOnly,
-		readingModes
+		readingModes,
+		locales
 	);
 	const findings = scanned.findings;
 	const report = flags.find((flag) => flag.startsWith('--report='));
@@ -1079,18 +1211,23 @@ async function main(args = process.argv.slice(2)) {
 				'\t'
 			) + '\n'
 		);
-	const current = countsOf(findings);
-	const total = Object.values(current).reduce((sum, nodes) => sum + nodes, 0);
-	const currentReading = readingCountsOf(scanned.reading);
-	const readingTotal = Object.values(currentReading).reduce((sum, count) => sum + count, 0);
-	const currentHtmlcs = countsOf(scanned.htmlcs);
-	const htmlcsTotal = Object.values(currentHtmlcs).reduce((sum, count) => sum + count, 0);
-	if (!readingOnly) printSummary(findings, routes);
+	const counts = Object.fromEntries(
+		locales.map((locale) => [locale, localeCounts(scanned, locale)])
+	);
+	const total = (kind) => locales.reduce((sum, locale) => sum + totalOf(counts[locale][kind]), 0);
+	if (!readingOnly)
+		for (const locale of locales) {
+			console.log(' ' + locale + ':');
+			printSummary(
+				findings.filter((finding) => finding.locale === locale),
+				routes
+			);
+		}
 	if (only) {
 		for (const finding of [...findings, ...scanned.htmlcs])
 			console.log(
 				'  ' +
-					rowKey(finding) +
+					localeRowKey(finding) +
 					' [' +
 					finding.impact +
 					'] ' +
@@ -1102,29 +1239,32 @@ async function main(args = process.argv.slice(2)) {
 		return;
 	}
 	if (flags.includes('--update-baseline')) {
-		if (!readingOnly) {
-			fs.writeFileSync(BASELINE_PATH, JSON.stringify(current, null, '\t') + '\n');
-			fs.writeFileSync(HTMLCS_BASELINE_PATH, JSON.stringify(currentHtmlcs, null, '\t') + '\n');
+		const write = (file, table) => fs.writeFileSync(file, JSON.stringify(table, null, '\t') + '\n');
+		for (const locale of locales) {
+			if (!readingOnly) {
+				write(BASELINE_FILES[locale].axe, counts[locale].axe);
+				write(BASELINE_FILES[locale].htmlcs, counts[locale].htmlcs);
+			}
+			write(BASELINE_FILES[locale].reading, counts[locale].reading);
 		}
-		fs.writeFileSync(READING_BASELINE_PATH, JSON.stringify(currentReading, null, '\t') + '\n');
 		console.log(
-			'Site accessibility: baseline(s) written (' +
+			'Site accessibility: baseline(s) written for ' +
+				locales.join(', ') +
+				' (' +
 				(readingOnly
 					? 'axe and HTML_CodeSniffer not scanned'
-					: total + ' node(s), ' + htmlcsTotal + ' HTML_CodeSniffer error(s)') +
+					: total('axe') + ' node(s), ' + total('htmlcs') + ' HTML_CodeSniffer error(s)') +
 				', ' +
-				readingTotal +
+				total('reading') +
 				' reading element(s)).'
 		);
 		return;
 	}
-	const axe = readingOnly
-		? { regressions: [], improvements: [] }
-		: compareWithBaseline(current, readBaseline());
-	const read = compareWithBaseline(currentReading, readBaseline(READING_BASELINE_PATH, 4));
-	const sniff = readingOnly
-		? { regressions: [], improvements: [] }
-		: compareWithBaseline(currentHtmlcs, readHtmlcsBaseline());
+	const { axe, read, sniff } = compareLocales(scanned, locales, (locale) => ({
+		axe: readingOnly ? null : readBaseline(BASELINE_FILES[locale].axe),
+		reading: readBaseline(BASELINE_FILES[locale].reading, 4),
+		htmlcs: readingOnly ? null : readHtmlcsBaseline(BASELINE_FILES[locale].htmlcs)
+	}));
 	const improvements = [...axe.improvements, ...read.improvements, ...sniff.improvements];
 	if (improvements.length)
 		console.log(
@@ -1138,8 +1278,8 @@ async function main(args = process.argv.slice(2)) {
 		[...axe.regressions, ...sniff.regressions].map((line) => line.slice(0, line.lastIndexOf(': ')))
 	);
 	for (const finding of [...findings, ...scanned.htmlcs])
-		if (regressed.has(rowKey(finding)))
-			console.log('  ' + rowKey(finding) + ': ' + finding.targets.join(', '));
+		if (regressed.has(localeRowKey(finding)))
+			console.log('  ' + localeRowKey(finding) + ': ' + finding.targets.join(', '));
 	assert.deepEqual(
 		axe.regressions,
 		[],
@@ -1156,9 +1296,13 @@ async function main(args = process.argv.slice(2)) {
 		'New reading problems: clipped, overlapping, justified or too long text (the ratchet only goes down)'
 	);
 	console.log(
-		'Site accessibility: ' +
-			(readingOnly ? '' : total + ' node(s), ' + htmlcsTotal + ' HTML_CodeSniffer error(s) and ') +
-			readingTotal +
+		'Site accessibility (' +
+			locales.join(', ') +
+			'): ' +
+			(readingOnly
+				? ''
+				: total('axe') + ' node(s), ' + total('htmlcs') + ' HTML_CodeSniffer error(s) and ') +
+			total('reading') +
 			' reading element(s), within the baseline(s), PASS in Chromium.'
 	);
 }
@@ -1171,6 +1315,9 @@ module.exports = {
 	BASELINE_PATH,
 	READING_BASELINE_PATH,
 	HTMLCS_BASELINE_PATH,
+	SCAN_LOCALES,
+	EXERCISE_LOCALE,
+	BASELINE_FILES,
 	NAVIGATION_REGIONS,
 	navigationFindings,
 	rowKey,
@@ -1178,6 +1325,8 @@ module.exports = {
 	readingKey,
 	readingCountsOf,
 	compareWithBaseline,
+	localeCounts,
+	compareLocales,
 	readBaseline,
 	readHtmlcsBaseline,
 	scanSite,
