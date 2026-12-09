@@ -1095,11 +1095,15 @@ async function measureInk(frame, targets) {
 					});
 				else if (!box && index === 0) results.set(target.path, null);
 			});
-			if (located[0]) {
-				assert.ok(
-					results.has(pending[0].path) || batch.some((target) => target.path === pending[0].path),
-					'Text does not fit the viewport: ' + pending[0].text
-				);
+			// Text that cannot fit the viewport even scrolled to (larger than it, or
+			// held off-screen) cannot be shot whole: it is left unread, and counted.
+			// An SVG label left unread would count nowhere: it fails here instead.
+			if (
+				!results.has(pending[0].path) &&
+				!batch.some((target) => target.path === pending[0].path)
+			) {
+				assert.ok(pending[0].kind, 'SVG label does not fit the viewport: ' + pending[0].text);
+				results.set(pending[0].path, null);
 			}
 			// Where the batch stands, read again after the shots: a page that
 			// moved meanwhile (a smooth scroll still running, a late layout)
@@ -1145,6 +1149,8 @@ async function measureInk(frame, targets) {
 			});
 			batch.forEach((target, index) => results.set(target.path, measured[index]));
 			pending = pending.filter((target) => !results.has(target.path));
+			// Counted per batch: a page that moves once in a while is shot again.
+			moves = 0;
 		}
 	} finally {
 		await frame.evaluate(probeInk, { ...INK_PROBE, done: true });
