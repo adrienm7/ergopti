@@ -33,6 +33,59 @@ const http = require('http');
 
 const WORDS = 'que tout est prêt pour la réunion de demain matin avec toute l’équipe'.split(' ');
 const CHARS_PER_TOKEN = 4;
+// Bounds of one request: far above what the benchmark sends (a few
+// candidates, a few dozen tokens), and low enough that a malformed body is
+// refused instead of sizing an array or a decode loop from it.
+const MAX_BODY_BYTES = 1024 * 1024;
+const MAX_CHOICES = 64;
+const MAX_COMPLETION_TOKENS = 4096;
+const MAX_TOP_LOGPROBS = 20;
+
+/**
+ * Reads an optional count of a request body within its bounds.
+ * @param {*} value The field, undefined when the request leaves it out.
+ * @param {number} fallback The count when the field is left out.
+ * @param {number} max The largest count served.
+ * @param {string} name Field name, for the error.
+ * @returns {number} The count.
+ * @throws {RangeError} When the field is not an integer from 1 to max.
+ */
+function boundedCount(value, fallback, max, name) {
+	if (value === undefined || value === null) return fallback;
+	if (!Number.isInteger(value) || value < 1 || value > max)
+		throw new RangeError(
+			`${name} must be an integer from 1 to ${max}, got ${JSON.stringify(value)}`
+		);
+	return value;
+}
+
+/**
+ * The counts one request asks for, each checked against its bound.
+ * @param {object} body Parsed request body.
+ * @param {boolean} ollama Whether the request came through /api/chat.
+ * @param {boolean} supportsN Whether the mock serves n.
+ * @returns {{n: number, maxTokens: number, topLogprobs: number}}
+ * @throws {RangeError} When a count is out of bounds.
+ */
+function requestBudget(body, ollama, supportsN) {
+	if (!body || typeof body !== 'object') throw new RangeError('the body must be a JSON object');
+	const n = boundedCount(body.n, 1, MAX_CHOICES, 'n');
+	const maxTokens = boundedCount(
+		ollama ? body.options && body.options.num_predict : body.max_tokens,
+		16,
+		MAX_COMPLETION_TOKENS,
+		ollama ? 'options.num_predict' : 'max_tokens'
+	);
+	const logprobs = typeof body.logprobs === 'number' ? body.logprobs : undefined;
+	const topLogprobs = boundedCount(
+		body.top_logprobs ?? logprobs,
+		1,
+		MAX_TOP_LOGPROBS,
+		'top_logprobs'
+	);
+	// Ollama has no n (measured on 0.33.3) and reads its budget from options.num_predict
+	return { n: supportsN && !ollama ? n : 1, maxTokens, topLogprobs };
+}
 
 /**
  * Starts the mock.
@@ -84,7 +137,7 @@ async function startMock(options = {}) {
 	};
 	const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-	const generate = async (request, response, body, route) => {
+	const generate = async (request, response, body, route, budget) => {
 		const promptText =
 			route === 'completions'
 				? String(body.prompt)
@@ -114,9 +167,7 @@ async function startMock(options = {}) {
 			const newTokens = Math.ceil((promptText.length - best) / CHARS_PER_TOKEN);
 			stats.prefillTokens += newTokens;
 			await sleep(newTokens * config.prefillMsPerToken);
-			// Ollama has no n (measured on 0.33.3) and reads its budget from options.num_predict
-			const n = config.supportsN && !ollama ? Math.max(1, body.n || 1) : 1;
-			const maxTokens = (ollama ? body.options && body.options.num_predict : body.max_tokens) || 16;
+			const { n, maxTokens } = budget;
 			const streaming = !ollama || body.stream !== false;
 			response.writeHead(200, {
 				'Content-Type': ollama ? 'application/x-ndjson' : 'text/event-stream'
@@ -156,7 +207,7 @@ async function startMock(options = {}) {
 					const choice =
 						route === 'completions' ? { index, text } : { index, delta: { content: text } };
 					if (produced[index] === 1 && config.supportsLogprobs && body.logprobs) {
-						const top = Math.max(1, body.top_logprobs || body.logprobs || 1);
+						const top = budget.topLogprobs;
 						choice.logprobs = {
 							content: [
 								{
@@ -215,12 +266,32 @@ async function startMock(options = {}) {
 					? 'api/chat'
 					: 'chat/completions';
 		let raw = '';
-		request.on('data', (chunk) => (raw += chunk));
+		let refused = false;
+		const refuse = (status, message) => {
+			refused = true;
+			response.writeHead(status, { 'Content-Type': 'text/plain' });
+			response.end(message);
+		};
+		request.on('data', (chunk) => {
+			if (refused) return;
+			raw += chunk;
+			if (Buffer.byteLength(raw) > MAX_BODY_BYTES)
+				refuse(413, `a body over ${MAX_BODY_BYTES} bytes`);
+		});
 		request.on('end', () => {
-			const body = JSON.parse(raw);
+			if (refused) return;
+			let body;
+			let budget;
+			try {
+				body = JSON.parse(raw);
+				budget = requestBudget(body, route === 'api/chat', config.supportsN);
+			} catch (error) {
+				refuse(400, String(error.message));
+				return;
+			}
 			stats.requests += 1;
 			bodies.push(body);
-			generate(request, response, body, route).catch((error) => {
+			generate(request, response, body, route, budget).catch((error) => {
 				if (!response.headersSent) response.writeHead(500);
 				response.end(String(error));
 			});

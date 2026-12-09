@@ -212,6 +212,38 @@ async function main() {
 		}
 	});
 
+	await check('the mock refuses a request it would size from untrusted counts', async () => {
+		const mock = await startMock({ decodeMsPerStep: 1, prefillMsPerToken: 0 });
+		try {
+			const post = (body) =>
+				fetch(`${mock.url}/v1/chat/completions`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: typeof body === 'string' ? body : JSON.stringify(body)
+				});
+			const messages = [{ role: 'user', content: 'Salut' }];
+			for (const [field, value] of [
+				['n', 1e9],
+				['n', 0],
+				['max_tokens', 1e9],
+				['max_tokens', 2.5],
+				['top_logprobs', 1e6]
+			]) {
+				const refused = await post({ messages, logprobs: true, [field]: value });
+				assert.strictEqual(refused.status, 400, `${field}=${value} is refused`);
+				assert.match(await refused.text(), new RegExp(field));
+			}
+			const huge = await post(`{"messages":[],"pad":"${'x'.repeat(2 * 1024 * 1024)}"}`);
+			assert.strictEqual(huge.status, 413, 'a body over the cap is refused');
+			assert.strictEqual(mock.stats.requests, 0, 'no refused request reaches the slots');
+			const served = await post({ messages, n: 2, max_tokens: 2, stream: true });
+			assert.strictEqual(served.status, 200);
+			await served.text();
+		} finally {
+			await mock.close();
+		}
+	});
+
 	await check('branch strategy forks the top first tokens', async () => {
 		const mock = await startMock({ decodeMsPerStep: 1 });
 		try {
