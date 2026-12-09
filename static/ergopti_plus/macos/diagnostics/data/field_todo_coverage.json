@@ -1117,6 +1117,18 @@
 			"title": "Anti-sleep auto-click on a real VS Code Copilot prompt",
 			"checks": [],
 			"not_testable": "A real VS Code Copilot prompt must be on screen and clicked; the matcher, policy and session replay their corpora in the unit suites."
+		},
+		{
+			"id": "keep_awake_empty_apps",
+			"title": "Anti-sleep auto-click with an empty allowed-apps list",
+			"checks": [],
+			"not_testable": "A person empties a preset's list and watches a real prompt in another app get clicked; the policy replays the two empty-list vectors of auto_click_policy_vectors.json in the three suites."
+		},
+		{
+			"id": "screenshot_escape_silent",
+			"title": "Escape during a screenshot selection stays silent",
+			"checks": [],
+			"not_testable": "A person presses Escape in the real screencapture selection; the settle verdict is unit-tested (test_interactive_screenshot_clipboard, test_screenshot_save_capture_verdicts)."
 		}
 	]
 }

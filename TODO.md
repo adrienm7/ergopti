@@ -23,6 +23,9 @@ probe and pathwatcher (7834cab6a6, e6c81e61c5), the Windows bundle workspace lea
 Right Ctrl, Left Alt and Win held as themselves (17c495468e, a10c94f9fd) and the firmware Ctrl+V macro under a roll
 (9b1f313471, d3cee21065). Their real-machine checks are in TODO-tests-windows.md (« From the 2026-12-08 handover ») and
 in the Mac item below.
+From the 2026-12-09 requests: Escape during a macOS screenshot is a silent cancel (08b1163d20) and an empty
+auto-click app list clicks in every app on the three OS (25f1cb9bb6); field checks `screenshot_escape_silent` and
+`keep_awake_empty_apps` in TODO-tests-macos.md.
 
 - [ ] **Site former-address redirect, intermittent on WebKit** (main run 48182074123 and dev run 48154770855, both
       green on rerun): `site-structure` saw `/benchmarks` stay on `/benchmarks/` instead of `/ergopti/benchmarks`,
