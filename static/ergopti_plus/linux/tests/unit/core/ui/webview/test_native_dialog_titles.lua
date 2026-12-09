@@ -333,7 +333,9 @@ end)
 h.describe("native caption consumer inventory", function()
 	h.it("(linux-native-titles) every production CLI caption remains in the independently bounded owner inventory", function()
 		local expected = {
-			["core.ui.ui.text_prompt"] = 1,
+			-- The blocking and the asynchronous entry compose their caption;
+			-- test_text_prompt_async proves the asynchronous one.
+			["core.ui.ui.text_prompt"] = 2,
 			-- The picker, its verification error and the open_path picker retain
 			-- their composed caption; test_app_chooser proves the error dialog.
 			["apps.ui.chooser"] = 3,

@@ -52,6 +52,8 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 			helpers.assert_eq(started.executable, "/usr/bin/luajit")
 			helpers.assert_eq(started.args[1], "/driver/core/ui/ui/dialog_host.lua")
 			helpers.assert_eq(started.args[2], "--entry")
+			helpers.assert_eq(started.args[3], "--title=" .. require("core.ui.engine.window_titles").compose("Magic key"),
+				"the dialog carries the composed Ergopti caption")
 			helpers.assert_eq(started.args[4], "--text=Which key?")
 			helpers.assert_eq(started.args[5], "--entry-text=★")
 			helpers.assert_eq(table.concat(started.args, " ", 6), "-- a b")
