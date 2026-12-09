@@ -21,8 +21,17 @@
 
 #Requires AutoHotkey v2.0
 
-; Recording fields that have the focus now (owner -> true).
-global _RecordingFields := Map()
+/**
+ * The recording fields that have the focus now (owner -> true). A function
+ * static, not a global: a parse-time #HotIf reaches RecordingFieldHeld through
+ * NumberRowEffectiveMode before any top-level assignment runs (a key pressed
+ * during Bundle_Init's extraction), and the static exists from the first call.
+ * @returns {Map}
+ */
+_RecordingFieldClaims() {
+	static Claims := Map()
+	return Claims
+}
 
 /**
  * Holds or releases one recording field's claim on the raw keys.
@@ -30,17 +39,17 @@ global _RecordingFields := Map()
  * @param {Boolean} Held Whether that field has the focus.
  */
 RecordingFieldSet(Owner, Held) {
-	global _RecordingFields
+	Claims := _RecordingFieldClaims()
 	if !(Owner is String) || Owner == ""
 		throw ValueError("RecordingFieldSet: the owner must be a non-empty string.", -1)
 	if !(Held == true || Held == false)
 		throw ValueError("RecordingFieldSet: held must be a boolean.", -1)
-	WasHeld := _RecordingFields.Count > 0
+	WasHeld := Claims.Count > 0
 	if Held
-		_RecordingFields[Owner] := true
-	else if _RecordingFields.Has(Owner)
-		_RecordingFields.Delete(Owner)
-	if (WasHeld != (_RecordingFields.Count > 0))
+		Claims[Owner] := true
+	else if Claims.Has(Owner)
+		Claims.Delete(Owner)
+	if (WasHeld != (Claims.Count > 0))
 		LoggerDebug("RecordingField", "Recording field {1}: emulation and hotstrings {2}.", Owner,
 			Held ? "withheld" : "restored")
 }
@@ -50,9 +59,5 @@ RecordingFieldSet(Owner, Held) {
  * @returns {Boolean}
  */
 RecordingFieldHeld() {
-	global _RecordingFields
-	; A parse-time #HotIf reaches this through NumberRowEffectiveMode before the
-	; declaration above runs (a key pressed during Bundle_Init's extraction):
-	; no field can hold a claim then, so an unset map means none is held.
-	return IsSet(_RecordingFields) && _RecordingFields.Count > 0
+	return _RecordingFieldClaims().Count > 0
 }

@@ -16,10 +16,24 @@
 ; A WebView2 message argument carrying one JSON payload.
 _RFT_Message(Json) => { TryGetWebMessageAsString: (*) => Json }
 
+; Empties the claims for one case and returns what they held, for _RFT_Restore.
+_RFT_Isolate() {
+	Claims := _RecordingFieldClaims()
+	Saved := Claims.Clone()
+	Claims.Clear()
+	return Saved
+}
+
+; Puts back the claims _RFT_Isolate saved.
+_RFT_Restore(Saved) {
+	Claims := _RecordingFieldClaims()
+	Claims.Clear()
+	for Owner, Held in Saved
+		Claims[Owner] := Held
+}
+
 _RFT_ClaimPerField() {
-	global _RecordingFields
-	Saved := _RecordingFields
-	_RecordingFields := Map()
+	Saved := _RFT_Isolate()
 	try {
 		AssertFalse(RecordingFieldHeld(), "no field records at first")
 		RecordingFieldSet("hotstring_editor", true)
@@ -34,17 +48,16 @@ _RFT_ClaimPerField() {
 			Threw := true
 		AssertTrue(Threw, "a claim without an owner is refused")
 	} finally {
-		_RecordingFields := Saved
+		_RFT_Restore(Saved)
 	}
 }
 Test("recording field: each field holds its own claim (own-fields-recording)", _RFT_ClaimPerField)
 
 _RFT_EditorTriggerField() {
-	global _RecordingFields, _HsEdWeb_SessionEpoch, _HsEdWeb_ResetDone, _HsEdWeb_Gui, _HsEdWeb_OpeningSource
-	Saved := _RecordingFields
+	global _HsEdWeb_SessionEpoch, _HsEdWeb_ResetDone, _HsEdWeb_Gui, _HsEdWeb_OpeningSource
+	Saved := _RFT_Isolate()
 	SavedEpoch := _HsEdWeb_SessionEpoch, SavedDone := _HsEdWeb_ResetDone
 	SavedGui := _HsEdWeb_Gui, SavedSource := _HsEdWeb_OpeningSource
-	_RecordingFields := Map()
 	try {
 		_HsEdWeb_ResetDone := false
 		_HsEdWeb_OnWebMessage(_HsEdWeb_SessionEpoch, 0,
@@ -61,7 +74,7 @@ _RFT_EditorTriggerField() {
 		AssertTrue(_HsEdWeb_Reset(), "the editor tears down")
 		AssertFalse(RecordingFieldHeld(), "a closed editor gives the keys back")
 	} finally {
-		_RecordingFields := Saved
+		_RFT_Restore(Saved)
 		_HsEdWeb_SessionEpoch := SavedEpoch, _HsEdWeb_ResetDone := SavedDone
 		_HsEdWeb_Gui := SavedGui, _HsEdWeb_OpeningSource := SavedSource
 	}

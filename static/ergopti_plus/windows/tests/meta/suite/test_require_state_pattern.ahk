@@ -93,11 +93,7 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	; projection, keyed by the keystats folder stamp. It starts empty at its
 	; declaration and the editor window fills it after a complete worker read;
 	; an empty cache only means the next read starts a worker.
-	"ui/layout_manager/editor_window.ahk", true,
-	; _RecordingFields — the set of recording fields focused now, not injected
-	; state. It starts empty at its declaration and only the fields' own focus
-	; messages fill and empty it; there is no init for a guard to wait on.
-	"platform/input/recording_field.ahk", true
+	"ui/layout_manager/editor_window.ahk", true
 )
 
 ; Captured 2026-07-21 after excluding UPPER_SNAKE constants from the state
