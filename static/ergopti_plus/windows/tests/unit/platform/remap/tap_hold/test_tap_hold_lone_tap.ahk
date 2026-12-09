@@ -82,6 +82,7 @@ _THLT_ChoiceCommitsTheSparseOperation() {
 	FileAppend("", Path, "UTF-8-RAW")
 	Reloads := 0
 	Reload := () => (Reloads += 1, "reloaded")
+	SavedMs := TapHoldLoneTapMaxMs()
 	; 750, not the 500 ms default: a sparse commit of the default writes no row.
 	try {
 		Owner := _ConfigWriteLeaseTryAcquire(Path, "lone-tap-refusal")
@@ -93,16 +94,20 @@ _THLT_ChoiceCommitsTheSparseOperation() {
 		AssertEqual(false, _TH_CommitLoneTapMaxMs(-1, Path, Reload), "a negative window changes nothing")
 		AssertEqual(0, Reloads, "a refused window never reloads")
 		AssertEqual("reloaded", _TH_CommitLoneTapMaxMs(750, Path, Reload), "a commit answers with its reload")
-		AssertEqual(1, Reloads, "a commit reloads once")
+		AssertEqual(1, Reloads, "a commit follows once")
+		AssertEqual(750, TapHoldLoneTapMaxMs(), "the committed window is in force at once, without a reload")
 		Parsed := TOML_ParseFreshFile(Path)
 		Assert(Parsed.Has(ConfigLeaf.TAP_HOLDS), "the commit writes [tap_holds]")
 		AssertEqual(750, Parsed[ConfigLeaf.TAP_HOLDS][ConfigLeaf.LONE_MODIFIER_TAP_MAX_MS], "the chosen window reaches the file")
 		AssertEqual("reloaded", _TH_CommitLoneTapMaxMs(0, Path, Reload), "off commits too")
 		Parsed := TOML_ParseFreshFile(Path)
 		AssertEqual(0, Parsed[ConfigLeaf.TAP_HOLDS][ConfigLeaf.LONE_MODIFIER_TAP_MAX_MS], "off reaches the file as 0")
-	} finally FileDelete(Path)
+	} finally {
+		TapHoldSetLoneTapMaxMs(SavedMs)
+		FileDelete(Path)
+	}
 }
-Test("tap-hold menu: a choice commits its sparse operation, then reloads once (lone-tap-window)",
+Test("tap-hold menu: a choice commits its sparse operation and is in force live (lone-tap-window, menu-live-apply-2026-12-09)",
 	_THLT_ChoiceCommitsTheSparseOperation)
 
 _RBC_WithActualBootCache(Extra, Body) {

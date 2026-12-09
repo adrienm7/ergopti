@@ -174,6 +174,13 @@ TapHoldOneShotTimeoutReadConfig(Cache) {
 	LoggerInfo("TapHold", "One-shot Shift timeout read: {1} ms.", Ms)
 }
 
+; Puts a committed one-shot Shift timeout in force: the next one-shot wait reads it.
+; @param Ms {Integer} 0 (no time limit) or a positive whole number of milliseconds.
+TapHoldSetOneShotTimeoutMs(Ms) {
+	global ONE_SHOT_SHIFT_TIMEOUT_SEC
+	ONE_SHOT_SHIFT_TIMEOUT_SEC := TapHoldValidOneShotTimeoutMs(Ms) / 1000
+}
+
 ; The one-shot Shift timeout in force, in milliseconds.
 ; @returns {Integer}
 TapHoldOneShotTimeoutMs() {

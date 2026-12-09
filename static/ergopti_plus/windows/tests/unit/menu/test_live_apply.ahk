@@ -387,3 +387,86 @@ _MLA_LiveTimings() {
 }
 Test("menu live apply: the converted commands are live in well under a second (menu-live-apply-2026-12-04)",
 	_MLA_LiveTimings)
+
+; A tap-hold change is followed live: every tap-hold hotkey asks TapHold at each
+; press and the writer published it, so only the tray is rebuilt. Before, every
+; tap, hold, delay and disable command reloaded the driver.
+_MLA_TapHoldFollowIsLive() {
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	ReloadsBefore := _MLA_ReloadCount()
+	AssertEqual(1, _TH_FollowTapHoldMenu("tap_set", "space", CountRebuild), "the change is live")
+	AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a tap-hold change never reloads")
+	AssertEqual(1, Rebuilds, "the tray is rebuilt once")
+	for Name in ["_TH_ApplyTap", "_TH_DisableAll", "_TH_AfterHoldPick", "_TH_CommitLoneTapMaxMs",
+			"_TH_CommitOneShotTimeoutMs", "_TH_PromptGlobalDelay", "_TH_ResetKeyDelay", "_TH_PromptKeyDelay",
+			"_TH_FollowTapHoldReset"] {
+		Body := _StripFullLineComments(_DriverFuncBody(Name))
+		Assert(Body != "", Name . " must exist for this scan to mean anything")
+		AssertEqual(0, InStr(Body, "ReloadPreservingSuspend"), Name . " follows live and must not reload")
+	}
+}
+Test("menu live apply: a tap-hold change is followed live (menu-live-apply-2026-12-09)",
+	_MLA_TapHoldFollowIsLive)
+
+; Resetting the tap-holds deletes tap_hold.toml; what the boot would read
+; then is put in force at once.
+_MLA_TapHoldResetPublishesDefaults() {
+	global TapHold, _SharedDir
+	Saved := TapHold
+	Gate := MasterGateState()
+	SavedDesired := Gate["tap_hold"]
+	Path := A_Temp . "\ergopti_mla_reset_" . A_TickCount . ".toml"
+	AssertFalse(FileExist(Path), "the reset target is absent, as after the delete")
+	try {
+		TapHold := Map("keys", Map("probe_key", Map("tap_action", "tab_next")))
+		if Gate["initialized"]
+			Gate["tap_hold"] := TapHold
+		AssertEqual(1, _TH_FollowTapHoldReset(Path, (*) => 1), "the reset is followed live")
+		Defaults := LoadTapHoldToml(Path, _SharedDir . "\tap_hold\data\defaults.toml")
+		Desired := Gate["initialized"] ? Gate["tap_hold"] : TapHold
+		AssertFalse(Desired["keys"].Has("probe_key"), "the deleted file's keys are no longer in force")
+		AssertEqual(Defaults["keys"].Count, Desired["keys"].Count, "what the boot reads is in force")
+	} finally {
+		TapHold := Saved
+		Gate["tap_hold"] := SavedDesired
+	}
+}
+Test("menu live apply: a tap-hold reset puts the defaults in force live (menu-live-apply-2026-12-09)",
+	_MLA_TapHoldResetPublishesDefaults)
+
+; A hold that brought the recommended navigation layer along created the
+; layers.toml the boot found absent: the layer is registered now.
+_MLA_TapHoldHoldRegistersNewLayer() {
+	global _NavLayerRegistrationAttempted, _ConfigDir, _SharedDir
+	SavedAttempted := _NavLayerRegistrationAttempted, SavedDir := _ConfigDir
+	Dir := A_Temp . "\ergopti_mla_layers_" . A_TickCount
+	DirCreate(Dir)
+	Seen := []
+	try {
+		_ConfigDir := Dir
+		_NavLayerRegistrationAttempted := false
+		Init(Shared, Folder) {
+			Seen.Push(Folder)
+			return 3
+		}
+		AssertEqual(0, _TH_FollowNavLayer(Init), "no layers.toml, nothing to register")
+		LayersPath := KeymapLayers_UserFilePathFromVocabulary(_SharedDir, Dir)
+		SplitPath(LayersPath, , &LayersDir)
+		DirCreate(LayersDir)
+		FileAppend("", LayersPath, "UTF-8-RAW")
+		AssertEqual(3, _TH_FollowNavLayer(Init), "the new layers.toml is registered live")
+		AssertEqual(Dir, Seen.Length ? Seen[1] : "", "from the configuration folder")
+		_NavLayerRegistrationAttempted := true
+		AssertEqual(0, _TH_FollowNavLayer(Init), "a layer registered at start keeps its table")
+	} finally {
+		_NavLayerRegistrationAttempted := SavedAttempted
+		_ConfigDir := SavedDir
+		DirDelete(Dir, true)
+	}
+}
+Test("menu live apply: a hold's new navigation layer is registered live (menu-live-apply-2026-12-09)",
+	_MLA_TapHoldHoldRegistersNewLayer)
