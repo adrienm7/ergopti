@@ -532,14 +532,6 @@ token = 'local function path_of(id, leaf) return "shortcuts." .. id .. "." .. le
 file = "static/ergopti_plus/windows/modules/keymap/layout/accented_shortcuts.ahk"
 token = '"star", "★"'
 
-[owners.windows."layout.emulate_*"]
-file = "static/ergopti_plus/_shared/settings/data/features/layout_rows_policy.ahk"
-token = 'Layout.Get("emulate_" . Row, "")'
-
-[owners.windows."layout_emulated_rows_group.layout.emulate_*"]
-file = "static/ergopti_plus/_shared/settings/data/features/layout_rows_policy.ahk"
-token = 'Layout.Get("emulate_" . Row, "")'
-
 [owners.windows."layout.pause_switch_enabled"]
 file = "static/ergopti_plus/windows/modules/keymap/pause_layout_switch.ahk"
 token = "PauseSwitchPolicyTarget(PauseLayoutSwitch_Settings(Features), Event)"
