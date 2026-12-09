@@ -141,7 +141,7 @@ families:core menu/engine/population.ahk 9
 families:core menu/engine/startup_commands.ahk 1
 families:core modules/keymap/keylayout/keylayout_emulation.ahk 1
 families:core modules/keymap/keylayout/layout_registry.ahk 1
-families:core modules/keymap/layout.ahk 25
+families:core modules/keymap/layout.ahk 24
 families:core modules/keymap/layout/layout_altgr.ahk 5
 families:core modules/keymap/layout/layout_shift_caps.ahk 17
 families:core modules/keystats/keystats.ahk 3
