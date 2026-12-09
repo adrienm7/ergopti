@@ -793,8 +793,19 @@ checkpoint (`dev` run 48154770855 on dd5cec9f19: 112 jobs, Linux updater E2E and
 Windows CI reds of 2026-12-01 (« Unit tests (core) », « Driver startup », « Native cohorts and contracts », same run)
 and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link.ahk`, in the same run's Windows units).
 
-- [ ] **[CI] CodeQL alerts.** 69 CodeQL alerts are open on `main` (2026-12-09). Next action: check that the 32 fixed
-      on `dev` on 4 November (a3d69950e5..89b0b774c8) are closed now that `main` carries them, then triage the rest.
+- [ ] **[CI] 69 open CodeQL alerts (#107 to #175), triaged on 9 December (the 32 fixed on dev on 4 November,
+      a3d69950e5..89b0b774c8, closed on 26 November) against `main` dd5cec9f19, whose files dev had not changed.** Fixed
+      on dev: #107 (bench `tempfile.mktemp`), #111 and #112 (structure plan ReDoS), #160 (metainfo attribute quote);
+      they close on the first `main` analysis that holds the fixes. The other 65 are false positives awaiting the
+      maintainer's dismissal (no alert is dismissed through the API without him): #108 is a fake API key in a disposable
+      container fixture; #109 and #110 are archived audit probes that nothing runs; #113 to #117 pass every path to
+      `bash -c` as a positional argument; #118 is the loopback test server's directory redirect, under the site's base
+      path; #119 to #125 and #161 to #171 strip script, style and comment blocks from repository HTML or downloaded
+      corpus pages to read text, never to render it; #126 to #159, #172 escape regex or table text built from repository
+      paths and identifiers that hold no backslash (the plan's path-regex rows reproduce the source's own spelling, so a
+      full escape would break their match); #173 is the SOCKS5 method the user's own proxy picks (RFC 1928); #174 is the
+      local benchmark's mock server, fed by the benchmark itself; #175 is the Markdown renderer, which builds the DOM
+      through createTextNode only. Closes when the four fixed alerts close and the rest are dismissed.
 - [ ] **[RELEASE] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own
       source; item 31's lane runs once its runtime build is green; item 40, the eight Karabiner
       default/recommended/switch variants, runs on a Developer ID signed build (the ad hoc signed receipt passed in
