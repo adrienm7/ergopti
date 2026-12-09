@@ -51,5 +51,8 @@ RecordingFieldSet(Owner, Held) {
  */
 RecordingFieldHeld() {
 	global _RecordingFields
-	return _RecordingFields.Count > 0
+	; A parse-time #HotIf reaches this through NumberRowEffectiveMode before the
+	; declaration above runs (a key pressed during Bundle_Init's extraction):
+	; no field can hold a claim then, so an unset map means none is held.
+	return IsSet(_RecordingFields) && _RecordingFields.Count > 0
 }
