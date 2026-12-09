@@ -63,6 +63,13 @@ destination without ambiguous TOML keys`, then `[menu] Preference save did not c
       `modules/keymap/managed_python.lua`), updater keeping old downloads, Windows
       `vendor/ergopti_screen_vision_worker.ps1`; add a gate that nothing heavy downloads with AI off.
 - [ ] **Linux AppImage intermittent `free(): double free`** at boot on ubuntu:24.04 (see the Linux section item).
+- [ ] **Site former-address redirect, intermittent on WebKit** (main run 48182074123 and dev run 48154770855, both
+      green on rerun): `site-structure` saw `/benchmarks` stay on `/benchmarks/` instead of `/ergopti/benchmarks`,
+      and once logged eight « WebKit encountered an internal error » resource loads. Suspect: the redirect page keeps
+      loading after its inline `location.replace`, SvelteKit boots and writes history (`history.replaceState`, the
+      `trailingSlash: 'always'` slash), and WebKit cancels the pending navigation. Not reproduced on Windows WebKit
+      with the target held back 3 s; reproduce on Linux WebKit first. Then have the console listener record
+      `message.location().url`, and disable history writes once the page is leaving.
 - [ ] **GitHub issues**: after v1.1.3, answer and close #114, #115, #113 (`{clipboard}` syntax:
       `https://docs.google.com/spreadsheets/d/{clipboard|trim}/`) and #106 — maintainer approval needed before posting.
 - [ ] **Field checks waiting on a real Mac**: one-shot Shift (tap thumb Shift, wait 1 s, type « ab » → « Ab »),
