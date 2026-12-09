@@ -421,7 +421,7 @@ class FieldRunSession {
 			LoggerInfo(FIELD_RUN_TAG, "Field run {1} suspended for its timed reload.", this.Run.Request["request_id"])
 			this.Run := 0
 		} else if IsObject(this.Run)
-			this.Finish(true, (Cause is Map) ? Cause : Map("kind", "unknown", "reason", "teardown"))
+			this.Finish(true, (Cause is Map) ? Cause : Map("kind", "unknown", "reason", "unknown"))
 		; A successor may already have published its own readiness: only ours is withdrawn.
 		ReadyPid := 0
 		try {
