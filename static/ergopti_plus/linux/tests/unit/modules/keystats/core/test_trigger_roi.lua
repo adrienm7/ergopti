@@ -233,6 +233,7 @@ Home.it("Linux trigger ROI: actual daemon callbacks exclude synthetic output and
 			WordReset = { observe_key = function() return false end, backspace_restore_enabled = function() return false end, cascade_max_arrows = function() return 0 end,
 				click_resets_word = function() return false end },
 			terminators_mod = { is_terminator = function() return false end },
+			_navigation = { last = false },
 		}, { __index = _G })
 		local handle = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
 		local source = assert(handle:read("*a")); assert(handle:close())

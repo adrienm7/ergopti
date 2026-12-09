@@ -800,6 +800,7 @@ local function with_daemon_wrap(body, options)
 		local reset_text = evaluate("return function" .. reset .. "\nend", env)
 		state.reset_text = reset_text
 		env._polled_window = {}
+		env._navigation = { last = false }
 		env.secure_focus_guard = { blocks_text = function() return false end, prime = reset_text,
 			text_automation = function() return true, "field", "field_admitted" end, window_changed = function() end,
 			capture_text_owner = function() return { current = function() return true end, cached = function() return true end } end,
