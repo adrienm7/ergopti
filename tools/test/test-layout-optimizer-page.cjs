@@ -59,6 +59,11 @@ const SCRIPTS = [
 	'../layout_analysis/_generated/analysis_data.js',
 	'../layout_analysis/analysis_engine.js',
 	'../layout_analysis/pdf_text.js',
+	// « Typed with the Ergopti+ shortcuts »: the hotstring sections, the
+	// transform and the option the Comparer shares.
+	'../layout_analysis/_generated/hotstring_catalogue.js',
+	'../layout_analysis/shortcut_typing/shortcut_typing.js',
+	'../layout_analysis/shortcut_typing/shortcut_option.js',
 	// The fingering profiles the score reads, and what they need.
 	'../layout_analysis/info_popover.js',
 	'../layout_analysis/undo_offer.js',

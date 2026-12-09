@@ -44,6 +44,10 @@
  * 11. Best swaps (best_swaps.js): on a page that gives onSwap, the single
  *    swaps that most improve the score under the panel's settings, searched
  *    in slices on demand, each applied in one click.
+ * 12. « Typed with the Ergopti+ shortcuts » (shortcut_option.js, the
+ *    Comparer's own logic): the edited layout and the ranked ones type the
+ *    corpus as an Ergopti+ user types it, each with its magic key character,
+ *    and the report gives the presses the edited layout saves.
  * 9. Score chip: onResult listeners get each analysis's score, rank and
  *    change since the last analysis of the same layout (null when nothing is
  *    analysed), so the editor shows them beside the board; reveal() unfolds
@@ -61,6 +65,8 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 	const INFO = window.LAYOUT_ANALYSIS_INFO;
 	const FILES = window.LAYOUT_ANALYSIS_FILES;
 	const SCORES = window.LAYOUT_ANALYSER_SCORES;
+	// « Typed with the Ergopti+ shortcuts », shared with the Comparer.
+	const SHORTCUT_OPTION = window.LAYOUT_SHORTCUT_OPTION;
 	const t = INFO.t;
 	// How many corpus words the drill-down of a worst n-gram names.
 	const WORDS_SHOWN = 12;
@@ -236,6 +242,19 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			keyboard: KEYBOARDS.includes(saved.keyboard) ? saved.keyboard : SOURCE_BOARD,
 			heat: HEAT_CHOICES.includes(saved.heat) ? saved.heat : HEAT_SCORE,
 			rank: RANK_CHOICES.includes(saved.rank) ? saved.rank : RANK_LIBRARY,
+			// The corpus typed with the Ergopti+ shortcuts, and the sections ticked
+			// where no host reads the user's own (the Comparer's until chosen here).
+			plusTyping: saved.plusTyping === true,
+			plusSections: SHORTCUT_OPTION.knownSections(
+				Array.isArray(saved.plusSections)
+					? saved.plusSections
+					: readStorage(FILES.SETTINGS_KEY).plusSections
+			),
+			// The hotstrings last read, why the corpus could not be typed with them
+			// (a SHORTCUT_OPTION.REFUSALS code), and the corpus typed (the typer's).
+			shortcutSource: null,
+			shortcutRefusal: null,
+			shortcutTyped: null,
 			doc: null,
 			// The layout the document belongs to (update's lineage): a change of
 			// metric is measured only against an earlier analysis of the same one.
@@ -396,6 +415,39 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		const fingeringView = window.LAYOUT_ANALYSIS_FINGERING.mount(fingering, {
 			keyboard: () => state.keyboard
 		});
+		// « Typed with the Ergopti+ shortcuts » under the settings (a constant
+		// markup of shortcut_option.js, no user data).
+		const shortcutBox = el('div', 'la-panel-shortcuts');
+		shortcutBox.innerHTML = SHORTCUT_OPTION.markup('la-panel-shortcuts', {
+			muted: 'la-panel-note',
+			check: 'la-panel-check',
+			list: 'la-panel-sections'
+		});
+		controls.after(shortcutBox);
+		const shortcutTyper = SHORTCUT_OPTION.createTyper();
+		const shortcutView = SHORTCUT_OPTION.view(shortcutBox, {
+			prefix: 'la-panel-shortcuts',
+			check: 'la-panel-check',
+			host: window.LAYOUT_ANALYSIS_HOST,
+			ticked: () => state.plusSections,
+			onTicked: (ids) => {
+				state.plusSections = ids;
+				changed();
+			},
+			onToggle: (on) => {
+				state.plusTyping = on;
+				changed();
+			}
+		});
+		/** A shortcut choice changed: every measure and the ranking change. */
+		function changed() {
+			state.previous = null;
+			state.drawn = null;
+			persist();
+			showShortcuts(null, null);
+			schedule();
+		}
+		showShortcuts(null, null);
 
 		function persist() {
 			try {
@@ -406,6 +458,8 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 						keyboard: state.keyboard,
 						heat: state.heat,
 						rank: state.rank,
+						plusTyping: state.plusTyping,
+						plusSections: state.plusSections,
 						open: node.open
 					})
 				);
@@ -453,6 +507,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				})
 			);
 			heatSelect.value = state.heat;
+			shortcutView.label();
 			rankLabel.textContent = t('layout_analysis.panel.rank.label');
 			rankNote.textContent = t('layout_analysis.panel.rank.none_ticked');
 			rankSelect.replaceChildren(
@@ -489,10 +544,68 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			return (raw && raw.words) || null;
 		}
 
+		/**
+		 * The tables each layout types on the chosen corpus: one table for all,
+		 * or, typed with the shortcuts, each layout's own (its magic key
+		 * character). Sets state.shortcutTyped and state.shortcutSource.
+		 * @returns {Promise<function(object): object>} layout → prepared tables.
+		 * @throws {Error} A SHORTCUT_OPTION refusal, or a corpus that failed to load.
+		 */
 		async function tables() {
 			const corpus = corpora.find((c) => c.id === state.corpus);
-			if (corpus.host) return E.prepareNgrams(FILES.plainTables(corpus.host, textMode()));
-			return E.prepareNgrams(await FILES.builtinTables(corpus.builtin));
+			state.shortcutTyped = null;
+			if (state.plusTyping) {
+				const { active, typed } = await shortcutTyper.type({
+					id: corpus.id,
+					corpus: { host: Boolean(corpus.host), builtin: corpus.builtin },
+					host: window.LAYOUT_ANALYSIS_HOST,
+					ticked: state.plusSections
+				});
+				state.shortcutSource = active;
+				if (typed) {
+					state.shortcutTyped = typed;
+					return (layout) => SHORTCUT_OPTION.tablesFor(typed, layout);
+				}
+			}
+			const prepared = corpus.host
+				? E.prepareNgrams(FILES.plainTables(corpus.host, textMode()))
+				: E.prepareNgrams(await FILES.builtinTables(corpus.builtin));
+			return () => prepared;
+		}
+
+		// A serial per corpus typed with the shortcuts, so the ranking follows it.
+		const typedSerials = new WeakMap();
+		let typedSerial = 0;
+		function typedKey() {
+			const typed = state.shortcutTyped;
+			if (!typed) return 0;
+			if (!typedSerials.has(typed)) typedSerials.set(typed, ++typedSerial);
+			return typedSerials.get(typed);
+		}
+
+		/**
+		 * The option's state: its report, the magic key presses the edited layout
+		 * leaves out and the presses it saves (its own presses of the text as
+		 * written against the keys typed), or none before an analysis.
+		 * @param {object|null} layout - The edited layout analysed.
+		 * @param {object|null} result - Its analysis on the keys typed.
+		 * @param {object|null} [plain] - Its analysis on the text typed as written.
+		 */
+		function showShortcuts(layout, result, plain) {
+			const typed = state.shortcutTyped;
+			const missing = typed && result ? SHORTCUT_OPTION.untypeable(layout, result) : null;
+			const saving =
+				typed && result && plain
+					? SHORTCUT_OPTION.layoutSaving(layout, result, plain, typed.report)
+					: null;
+			shortcutView.show({
+				on: state.plusTyping,
+				active: state.shortcutSource,
+				refusal: state.shortcutRefusal,
+				typed: result ? typed : null,
+				missing: missing ? [missing] : [],
+				savings: saving ? [saving] : []
+			});
 		}
 
 		/**
@@ -521,6 +634,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			return JSON.stringify([
 				state.corpus,
 				textMode(),
+				typedKey(),
 				state.keyboard,
 				keyboardFormat(),
 				settings,
@@ -532,12 +646,12 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		 * The ranked layouts' standings on these settings (whether each is
 		 * complete, and its score: what E.rankOrder compares), computed once.
 		 */
-		function libraryScores(prepared, settings) {
+		function libraryScores(tablesOf, settings) {
 			const pool = rankPool();
 			const libraryIds = new Set(E.libraryLayouts().map((layout) => layout.id));
 			const key = rankKey(settings, pool);
 			if (state.libraryKey !== key) {
-				state.library = E.compare(pool, prepared, {
+				const options = {
 					keyboard: state.keyboard,
 					format: keyboardFormat(),
 					weights: settings.weights,
@@ -547,7 +661,12 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 					shortcuts: settings.shortcuts,
 					formWeights: settings.formWeights,
 					profile: settings.profile
-				}).map((r) => ({
+				};
+				// Each layout on its own tables (its magic key character, when typed
+				// with the shortcuts), as the Comparer ranks them.
+				state.library = E.rank(
+					pool.map((layout) => E.analyse(layout, tablesOf(layout), options))
+				).map((r) => ({
 					incomplete: r.incomplete,
 					// A library layout (not the user's own): the percentiles' references.
 					library: libraryIds.has(r.layout.id),
@@ -598,6 +717,8 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				state.lineage,
 				layout,
 				state.corpus,
+				state.plusTyping,
+				state.plusSections,
 				state.keyboard,
 				keyboardFormat(),
 				state.heat,
@@ -627,14 +748,24 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				);
 				return;
 			}
-			let prepared;
+			let tablesOf;
+			state.shortcutRefusal = null;
 			try {
-				prepared = await tables();
-			} catch {
+				tablesOf = await tables();
+			} catch (error) {
+				if (mine !== state.generation) return;
+				// A corpus that cannot be typed with the shortcuts says why beside the option.
+				if (SHORTCUT_OPTION.isRefusal(error)) {
+					state.shortcutRefusal = error.code;
+					showShortcuts(null, null);
+					showError(t(SHORTCUT_OPTION.REFUSALS[error.code]));
+					return;
+				}
 				showError(t('layout_analysis.status.corpus_failed'));
 				return;
 			}
 			if (mine !== state.generation) return;
+			const prepared = tablesOf(layout);
 			const settings = comparerSettings(state.keyboard);
 			const result = E.analyse(layout, prepared, {
 				keyboard: state.keyboard,
@@ -658,7 +789,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			// The first ranking of a corpus takes a moment: let the page paint first.
 			await new Promise((resolve) => setTimeout(resolve, 0));
 			if (mine !== state.generation) return;
-			const scores = libraryScores(prepared, settings);
+			const scores = libraryScores(tablesOf, settings);
 			// A complete layout ranks before an incomplete one, then by score.
 			const rank = 1 + scores.filter((other) => E.rankOrder(other, result) < 0).length;
 			headline.className = 'la-panel-score';
@@ -681,7 +812,13 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			// state of the same layout, on the same corpus, keyboard and settings.
 			// The same keys analysed again (a render, a rename, another key colour)
 			// keep the comparison they had instead of showing no change.
-			const context = JSON.stringify([state.corpus, state.keyboard, keyboardFormat(), settings]);
+			const context = JSON.stringify([
+				state.corpus,
+				typedKey(),
+				state.keyboard,
+				keyboardFormat(),
+				settings
+			]);
 			const keys = JSON.stringify([layout.rows, layout.dead, layout.command]);
 			const previous =
 				state.previous && state.previous.lineage === lineage && state.previous.context === context
@@ -714,6 +851,17 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				change: before ? result.score.mark - before.score : null
 			});
 			drawTyping(result, layout);
+			showShortcuts(
+				layout,
+				result,
+				state.shortcutTyped
+					? E.analyse(
+							layout,
+							SHORTCUT_OPTION.plainTables(state.shortcutTyped),
+							swapContext.analysis
+						)
+					: null
+			);
 			tellHighlight(null);
 			const words = corpusWords();
 			window.LAYOUT_ANALYSIS_WORST.draw(ngrams, {

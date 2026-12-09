@@ -329,11 +329,18 @@ check('run types a text or a word list as toTyped and toTypedWords do', () => {
 	const job = T.run({ text, wordList: false, mappings, options }, count);
 	assert.strictEqual(job.ngrams.typed, direct.typed);
 	same(job.report, direct.report);
+	// The text as written, the reference of each layout's presses saved.
+	assert.strictEqual(job.plain.typed, text);
 	const list = 'mais 4\nc’est 2';
-	same(
-		T.run({ text: list, wordList: true, mappings, options }, count),
-		T.toTypedWords(T.parseWordList(list), reg)
-	);
+	const words = T.run({ text: list, wordList: true, mappings, options }, count);
+	const typedWords = T.toTypedWords(T.parseWordList(list), reg);
+	same(words.ngrams, typedWords.ngrams);
+	same(words.report, typedWords.report);
+	// The words as written, each followed by its space, counted by the same
+	// rule as the keys typed: the reference of each layout's presses saved.
+	same(words.plain.chars, { m: 4, a: 4, i: 4, s: 6, ' ': 6, c: 2, '’': 2, e: 2, t: 2 });
+	assert.strictEqual(words.plain.bigrams[' m'], words.ngrams.bigrams[' m']);
+	assert.strictEqual(words.plain.trigrams['ais'], 4);
 });
 
 check('the worker answers a job and reports a refusal with its code', () => {
@@ -370,8 +377,156 @@ check('undo without a fire is refused', () => {
 	assert.throws(() => T.expand('ab', registry([], []), [0]), /undo_without_fire/);
 });
 
-if (failures) {
-	console.error(`test-shortcut-typing: ${failures} failure(s)`);
-	process.exit(1);
+// 10/ The option the Comparer, the editor's panel and the Optimiser share
+// (shortcut_option.js): the hotstrings read, the refusals, and each layout's
+// presses saved.
+const OPTION_FILES = [
+	'_generated/analysis_data.js',
+	'analysis_engine.js',
+	'_generated/hotstring_catalogue.js',
+	'shortcut_typing/shortcut_typing.js',
+	'shortcut_typing/shortcut_option.js'
+];
+const page = {};
+page.window = page;
+// No worker in a vm: the typer runs the job on the « page », as an inlined one does.
+page.LAYOUT_ANALYSIS_FILES = { siblingUrl: () => null };
+vm.createContext(page);
+for (const file of OPTION_FILES)
+	vm.runInContext(fs.readFileSync(path.join(SHARED, 'ui/layout_analysis', file), 'utf8'), page, {
+		filename: file
+	});
+const O = vm.runInContext('LAYOUT_SHORTCUT_OPTION', page);
+const E = vm.runInContext('LAYOUT_ANALYSIS', page);
+const libraryLayout = (id) => E.libraryLayouts().find((layout) => layout.id === id);
+const pending = [];
+function checkAsync(name, fn) {
+	pending.push(
+		fn().then(
+			() => console.log(`  ok  ${name}`),
+			(error) => {
+				failures += 1;
+				console.error(`  FAIL ${name}: ${error.message}`);
+			}
+		)
+	);
 }
-console.log('test-shortcut-typing: all checks passed');
+const refusalOf = async (promise) => {
+	try {
+		await promise;
+	} catch (error) {
+		return error.code;
+	}
+	return null;
+};
+
+checkAsync(
+	'the option reads the host, or the ticked sections, with the same refusals',
+	async () => {
+		const ticked = ['not.a_section', 'french_magickey.abbreviations_everyday'];
+		const visitor = await O.activeHotstrings({}, ticked);
+		same(
+			visitor.sections,
+			['french_magickey.abbreviations_everyday'],
+			'unknown sections are dropped'
+		);
+		assert.strictEqual(visitor.fromHost, false);
+		const host = await O.activeHotstrings(
+			{
+				loadHotstrings: async () => ({ sections: ['english_magickey.abbreviations'], personal: [] })
+			},
+			ticked
+		);
+		same(host.sections, ['english_magickey.abbreviations'], 'a host overrides the ticks');
+		assert.strictEqual(host.cascadeMaxArrows, C.cascade_max_arrows);
+		const failing = {
+			loadHotstrings: async () => {
+				throw new Error('down');
+			}
+		};
+		assert.strictEqual(await refusalOf(O.activeHotstrings(failing, [])), 'hotstrings_unreadable');
+		const malformed = { loadHotstrings: async () => ({ sections: 'all' }) };
+		assert.strictEqual(await refusalOf(O.activeHotstrings(malformed, [])), 'hotstrings_unreadable');
+		assert.strictEqual(await refusalOf(O.corpusText({ host: true })), 'corpus_already_typed');
+		assert.strictEqual(await refusalOf(O.corpusText({ text: '  ' })), 'corpus_text_unavailable');
+		const typer = O.createTyper();
+		const none = await typer.type({
+			id: 'custom',
+			corpus: { text: 'Mais oui' },
+			host: {},
+			ticked: []
+		});
+		assert.strictEqual(none.typed, null, 'no section enabled types as written');
+	}
+);
+
+checkAsync('each layout saves its own presses, magic key and modifiers included', async () => {
+	const typer = O.createTyper();
+	// A trigger and its output need not cost the same presses as their
+	// characters: Ergopti types its magic key ★ with a modifier.
+	const text = 'C’est vrai. Mais c’est cool, c’est sûr.';
+	const { typed } = await typer.type({
+		id: 'custom',
+		corpus: { text },
+		host: {},
+		ticked: ['french_magickey.abbreviations_everyday']
+	});
+	assert.ok(typed.report.saved > 0, 'nothing replaced');
+	const again = await typer.type({
+		id: 'custom',
+		corpus: { text },
+		host: {},
+		ticked: ['french_magickey.abbreviations_everyday']
+	});
+	assert.strictEqual(again.typed, typed, 'the same text and hotstrings are not typed again');
+	const options = { keyboard: 'iso' };
+	const savingOf = (layout) => {
+		const result = E.analyse(layout, O.tablesFor(typed, layout), options);
+		const plain = E.analyse(layout, O.plainTables(typed), options);
+		return { result, plain, saving: O.layoutSaving(layout, result, plain, typed.report) };
+	};
+	const azerty = libraryLayout('azerty');
+	assert.strictEqual(O.magicCharOf(azerty), 'ù');
+	const a = savingOf(azerty);
+	assert.strictEqual(O.untypeable(azerty, a.result), null);
+	assert.strictEqual(
+		a.saving.saved,
+		a.plain.coverage.presses - a.result.coverage.presses - typed.report.undos
+	);
+	const ergopti = libraryLayout('ergopti');
+	assert.strictEqual(O.magicCharOf(ergopti), '★');
+	const e = savingOf(ergopti);
+	assert.ok(
+		e.saving.saved > 0 && e.saving.saved !== typed.report.saved,
+		`the presses saved on Ergopti (${e.saving.saved}) are the characters saved (${typed.report.saved})`
+	);
+	// QWERTY types the magic key with « ; »: typeable, its own saving.
+	const qwerty = libraryLayout('qwerty');
+	assert.strictEqual(O.magicCharOf(qwerty), ';');
+	const q = savingOf(qwerty);
+	assert.ok(q.saving && q.saving.saved > 0);
+	// A layout without the magic key's character: its left-out presses would
+	// count as saved, so it has no saving and is named instead.
+	const bare = Object.assign({}, qwerty, {
+		id: 'bare',
+		name: 'Bare',
+		rows: Object.fromEntries(
+			Object.entries(qwerty.rows).map(([code, cells]) => [
+				code,
+				cells.map((c) => (c === ';' ? null : c))
+			])
+		)
+	});
+	bare.rows.KeyQ = qwerty.rows.KeyQ;
+	const b = savingOf(E.layoutFromRows(bare));
+	same(O.untypeable(bare, b.result), { name: 'Bare', char: ';', count: typed.report.replaced });
+	assert.strictEqual(b.saving, null);
+});
+
+Promise.all(pending).then(() => {
+	if (failures) {
+		console.error(`test-shortcut-typing: ${failures} failure(s)`);
+		process.exit(1);
+	}
+	console.log('test-shortcut-typing: all checks passed');
+});

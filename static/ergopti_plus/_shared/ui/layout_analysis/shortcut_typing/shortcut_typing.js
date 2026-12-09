@@ -886,13 +886,21 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	 *   personalMappings gave, structured-clone safe).
 	 * @param {function(string): object} countNgrams - The engine's
 	 *   ngramsFromText (the module has no engine of its own).
-	 * @returns {{ngrams: object, report: object}} As toTyped and toTypedWords.
+	 * @returns {{ngrams: object, plain: object, report: object}} As toTyped and
+	 *   toTypedWords, with `plain`, the counts of the same text typed as written
+	 *   by the same rule (a word list's words each followed by its space), which
+	 *   a layout's presses saved are measured against.
 	 */
 	function run(job, countNgrams) {
 		const registry = compile(job.mappings, job.options);
-		if (job.wordList) return toTypedWords(parseWordList(job.text), registry);
+		if (job.wordList) {
+			const entries = parseWordList(job.text);
+			const out = toTypedWords(entries, registry);
+			const plain = toTypedWords(entries, compile([], job.options)).ngrams;
+			return { ngrams: out.ngrams, plain, report: out.report };
+		}
 		const out = toTyped(job.text, registry);
-		return { ngrams: countNgrams(out.typed), report: out.report };
+		return { ngrams: countNgrams(out.typed), plain: countNgrams(job.text), report: out.report };
 	}
 
 	// ====================================

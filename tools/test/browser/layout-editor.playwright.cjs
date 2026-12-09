@@ -4445,6 +4445,8 @@ async function exerciseComparerLink(browser, origin) {
 		await studioControls.exerciseRestoredStartName(browser, origin);
 		await studioControls.exerciseCorpusFileButton(browser, origin);
 		await studioControls.exercisePlusTyping(browser, origin);
+		await studioControls.exercisePanelPlusTyping(browser, origin);
+		await studioControls.exerciseOptimizerPlusTyping(browser, origin);
 		await studioControls.exerciseOptimizerButtons(browser, origin);
 		await exerciseWorkspace(browser, origin);
 		await exerciseAppWorkspace(browser, origin);

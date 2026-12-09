@@ -98,19 +98,9 @@
 	// The score settings every Studio score reads (score_settings.js).
 	const SCORE_SETTINGS = window.LAYOUT_ANALYSIS_SCORE_SETTINGS;
 	const UNDO = window.LAYOUT_ANALYSIS_UNDO;
-	// The corpus typed with the user's Ergopti+ shortcuts (shortcut_typing.js)
-	// and the hotstring sections a user can enable (_generated/hotstring_catalogue.js).
-	const SHORTCUT_TYPING = window.LAYOUT_SHORTCUT_TYPING;
-	const HOTSTRINGS = window.LAYOUT_HOTSTRING_CATALOGUE;
-	// Why a corpus cannot be typed with the shortcuts, in words.
-	const SHORTCUT_REFUSALS = {
-		corpus_has_no_text: 'layout_analysis.plus_typing.error.corpus_has_no_text',
-		corpus_text_unavailable: 'layout_analysis.plus_typing.error.corpus_text_unavailable',
-		corpus_already_typed: 'layout_analysis.plus_typing.error.corpus_already_typed',
-		hotstrings_unreadable: 'layout_analysis.plus_typing.error.hotstrings_unreadable'
-	};
-	// How many of the most used triggers the report lists.
-	const SHORTCUT_TOP = 10;
+	// « Typed with the Ergopti+ shortcuts », shared with the editor's panel and
+	// the Optimiser (shortcut_typing/shortcut_option.js).
+	const SHORTCUT_OPTION = window.LAYOUT_SHORTCUT_OPTION;
 	const infoButton = INFO.button;
 	const STORAGE_KEY = window.LAYOUT_ANALYSIS_FILES.SETTINGS_KEY;
 	const CUSTOM_ID = 'custom';
@@ -531,21 +521,8 @@
 		<select id="la-corpus"></select>
 		<p id="la-corpus-info" class="la-muted"></p>
 	</div>
-	<div class="la-field la-shortcuts">
-		<label class="la-check" data-i18n-text="layout_analysis.plus_typing.label">
-			<input id="la-shortcuts" type="checkbox" aria-describedby="la-shortcuts-help" />
-		</label>
-		<p id="la-shortcuts-help" class="la-muted" data-i18n="layout_analysis.plus_typing.help"></p>
-		<p id="la-shortcuts-source" class="la-muted" hidden></p>
-		<details id="la-shortcuts-sections" hidden>
-			<summary id="la-shortcuts-sections-name" data-i18n="layout_analysis.plus_typing.sections"></summary>
-			<fieldset id="la-shortcuts-list" class="la-column-list" aria-labelledby="la-shortcuts-sections-name"></fieldset>
-		</details>
-		<p id="la-shortcuts-report" class="la-muted" hidden></p>
-		<details id="la-shortcuts-top" hidden>
-			<summary data-i18n="layout_analysis.plus_typing.top"></summary>
-			<ul id="la-shortcuts-top-list"></ul>
-		</details>
+	<div id="la-shortcuts-box" class="la-field la-shortcuts">
+		${SHORTCUT_OPTION.markup('la-shortcuts', { muted: 'la-muted', check: 'la-check', list: 'la-column-list' })}
 	</div>
 	<div class="la-corpus-file">
 		<label class="la-file la-file-button la-file-primary" data-i18n-text="layout_analysis.corpus.file">
@@ -1518,13 +1495,9 @@
 			// Whether the corpus is typed with the user's Ergopti+ shortcuts, and the
 			// sections the visitor ticked where no host reads the user's own.
 			plusTyping: saved.plusTyping === true,
-			plusSections: Array.isArray(saved.plusSections)
-				? saved.plusSections.filter((id) =>
-						HOTSTRINGS.sections.some((section) => section.id === id)
-					)
-				: [],
+			plusSections: SHORTCUT_OPTION.knownSections(saved.plusSections),
 			// The hotstrings last typed with ({sections, personal, fromHost}), and why
-			// the corpus could not be typed with them (a SHORTCUT_REFUSALS code).
+			// the corpus could not be typed with them (a SHORTCUT_OPTION.REFUSALS code).
 			shortcutSource: null,
 			shortcutRefusal: null,
 			tables: null,
@@ -1932,9 +1905,15 @@
 			const corpus = corpora.find((c) => c.id === state.corpus);
 			shortcutTyped = null;
 			if (state.plusTyping) {
-				const typed = await typedWithShortcuts(corpus);
+				const { active, typed } = await shortcutTyper.type({
+					id: corpus.id,
+					corpus: { host: Boolean(corpus.host), builtin: corpus.builtin, text: $('la-text').value },
+					host: HOST,
+					ticked: state.plusSections
+				});
+				state.shortcutSource = active;
 				if (typed) {
-					shortcutTyped = { ngrams: typed.ngrams, report: typed.report, byChar: new Map() };
+					shortcutTyped = typed;
 					return { plain: E.prepareNgrams(typed.ngrams), raw: null };
 				}
 			}
@@ -1960,137 +1939,14 @@
 			return { plain: state.custom ? E.prepareNgrams(state.custom.tables) : null, raw: null };
 		}
 
-		// The corpus typed with the shortcuts as last analysed: its n-gram counts
-		// (the magic key written ★), the transform's report, and the prepared
-		// tables by the magic key's character; null when not typed so.
+		// The corpus typed with the shortcuts as last analysed (the typer's
+		// {ngrams, plain, report}), null when not typed so; the typer keeps the
+		// last transform, so a weight or a layout change does not run it again.
 		let shortcutTyped = null;
-		// The last transform, so a weight or a layout change does not run it again.
-		let shortcutCache = null;
-
-		/**
-		 * The hotstrings to type with: the user's enabled sections and personal
-		 * hotstrings, read from their host (the app); on the site, which cannot
-		 * read them, the sections the visitor ticked.
-		 * @returns {Promise<{sections: string[], personal: object[], terminators: object[],
-		 *   cascadeMaxArrows: number, fromHost: boolean}>}
-		 */
-		async function activeHotstrings() {
-			if (typeof HOST.loadHotstrings !== 'function')
-				return {
-					sections: state.plusSections.slice(),
-					personal: [],
-					terminators: HOTSTRINGS.terminators,
-					cascadeMaxArrows: HOTSTRINGS.cascade_max_arrows,
-					fromHost: false
-				};
-			let read;
-			try {
-				read = await HOST.loadHotstrings();
-			} catch {
-				throw Object.assign(new Error('hotstrings unreadable'), { code: 'hotstrings_unreadable' });
-			}
-			if (!read || !Array.isArray(read.sections) || !Array.isArray(read.personal))
-				throw Object.assign(new Error('hotstrings malformed'), { code: 'hotstrings_unreadable' });
-			return {
-				sections: read.sections,
-				personal: read.personal,
-				terminators: read.terminators === undefined ? HOTSTRINGS.terminators : read.terminators,
-				cascadeMaxArrows:
-					read.cascade_max_arrows === undefined
-						? HOTSTRINGS.cascade_max_arrows
-						: read.cascade_max_arrows,
-				fromHost: true
-			};
-		}
-
-		/**
-		 * The chosen corpus typed with the user's shortcuts: its n-gram counts and
-		 * the transform's report; null when no hotstring is enabled. The text is
-		 * the pasted or imported one, or a built-in corpus's file.
-		 * @throws {Error} With a SHORTCUT_REFUSALS code when the corpus has no text here.
-		 */
-		async function typedWithShortcuts(corpus) {
-			const refuse = (code) => Object.assign(new Error(code), { code });
-			let text;
-			if (corpus.host) throw refuse('corpus_already_typed');
-			if (corpus.builtin) text = await window.LAYOUT_ANALYSIS_FILES.builtinText(corpus.builtin);
-			else {
-				text = $('la-text').value.trim();
-				if (text === '') throw refuse('corpus_text_unavailable');
-			}
-			const active = await activeHotstrings();
-			state.shortcutSource = active;
-			if (active.sections.length === 0 && active.personal.length === 0) return null;
-			const key = JSON.stringify([
-				corpus.id,
-				E.hashText(text),
-				active.sections,
-				active.personal,
-				active.terminators,
-				active.cascadeMaxArrows
-			]);
-			if (shortcutCache && shortcutCache.key === key) return shortcutCache.value;
-			const value = await typeOffThread({
-				text,
-				wordList: Boolean(corpus.builtin && corpus.builtin.format === 'word_frequencies'),
-				mappings: SHORTCUT_TYPING.catalogueMappings(HOTSTRINGS, active.sections).concat(
-					SHORTCUT_TYPING.personalMappings(active.personal, HOTSTRINGS.priority_tiers)
-				),
-				options: { terminators: active.terminators, cascadeMaxArrows: active.cascadeMaxArrows }
-			});
-			shortcutCache = { key, value };
-			return value;
-		}
-
-		/**
-		 * Types a corpus with the shortcuts (LAYOUT_SHORTCUT_TYPING.run) in a Web
-		 * Worker, so a corpus of millions of characters leaves the page
-		 * responsive; on the page itself where no worker can start (a page a host
-		 * inlines has no URL to load one from, as the Optimiser's).
-		 * @param {object} job - run's job.
-		 * @returns {Promise<{ngrams: object, report: object}>}
-		 * @throws {Error} The transform's refusal (its code), or a worker that failed.
-		 */
-		function typeOffThread(job) {
-			const url = window.LAYOUT_ANALYSIS_FILES.siblingUrl(
-				'shortcut_typing/shortcut_typing_worker.js'
-			);
-			let worker = null;
-			try {
-				if (url === null || typeof Worker !== 'function') throw new Error('no worker');
-				worker = new Worker(url);
-			} catch {
-				return Promise.resolve(SHORTCUT_TYPING.run(job, E.ngramsFromText));
-			}
-			return new Promise((resolve, reject) => {
-				worker.onmessage = (event) => {
-					worker.terminate();
-					const { result, error } = event.data;
-					if (error) reject(Object.assign(new Error(error.message), { code: error.code }));
-					else resolve(result);
-				};
-				worker.onerror = (event) => {
-					event.preventDefault();
-					worker.terminate();
-					reject(new Error(event.message || 'shortcut typing worker failed'));
-				};
-				worker.postMessage({ id: 1, job });
-			});
-		}
-
-		/** A layout's base character on a key, or null. */
-		function baseCharacter(layout, code) {
-			const cells = layout.rows && layout.rows[code];
-			return cells && typeof cells[0] === 'string' ? cells[0] : null;
-		}
-
-		/** The character a layout types the magic key with (magic_key.json). */
-		function magicCharOf(layout) {
-			return SHORTCUT_TYPING.layoutMagicChar(
-				(code) => baseCharacter(layout, code),
-				HOTSTRINGS.magic_key
-			);
-		}
+		const shortcutTyper = SHORTCUT_OPTION.createTyper();
+		// Each compared layout's presses of the text typed as written, by id,
+		// for its saving (SHORTCUT_OPTION.layoutSaving).
+		const plainResults = new Map();
 
 		/**
 		 * The tables a layout types: the corpus typed with the shortcuts takes the
@@ -2098,117 +1954,56 @@
 		 */
 		function layoutTables(layout, tables) {
 			if (!shortcutTyped || tables !== state.tables) return tables;
-			const char = magicCharOf(layout);
-			if (!shortcutTyped.byChar.has(char))
-				shortcutTyped.byChar.set(
-					char,
-					char === SHORTCUT_TYPING.MARKER
-						? tables
-						: E.prepareNgrams(SHORTCUT_TYPING.withMagicChar(shortcutTyped.ngrams, char))
-				);
-			return shortcutTyped.byChar.get(char);
+			return SHORTCUT_OPTION.tablesFor(shortcutTyped, layout);
 		}
 
-		/**
-		 * The layouts that cannot type the magic key, by name, with how many of
-		 * its presses they leave out (`trigger_not_typeable`), never counted silently.
-		 */
-		function triggerNotTypeable(results) {
-			if (!shortcutTyped) return [];
-			const out = [];
-			for (const result of results) {
-				const layout = layoutOf(result.layout.id);
-				const char = magicCharOf(layout);
-				const missing = (result.coverage.unsupportedChars || {})[char] || 0;
-				if (missing > 0) out.push({ name: layout.name, char, count: missing });
-			}
-			return out;
-		}
+		// The option's controls (shortcut_option.js), bound once the markup is in.
+		let shortcutView = null;
 
 		/** The shortcut option: its source, its section choice and its report. */
 		function showShortcuts() {
-			const on = state.plusTyping;
-			$('la-shortcuts').checked = on;
-			const fromHost = typeof HOST.loadHotstrings === 'function';
-			const source = $('la-shortcuts-source');
-			const active = state.shortcutSource;
-			source.textContent = fromHost
-				? active && active.fromHost
-					? t('layout_analysis.plus_typing.source_host', {
-							sections: active.sections.length,
-							personal: active.personal.length
-						})
-					: ''
-				: t('layout_analysis.plus_typing.source_choice');
-			source.hidden = !on || source.textContent === '';
-			$('la-shortcuts-sections').hidden = !on || fromHost;
-			const report = $('la-shortcuts-report');
-			const top = $('la-shortcuts-top');
-			report.hidden = !on;
-			top.hidden = true;
-			if (!on) return;
-			if (state.shortcutRefusal) {
-				report.textContent = t(SHORTCUT_REFUSALS[state.shortcutRefusal]);
-				return;
-			}
-			if (!shortcutTyped) {
-				report.textContent = t('layout_analysis.plus_typing.none');
-				return;
-			}
-			const r = shortcutTyped.report;
-			let text = t('layout_analysis.plus_typing.report', {
-				replaced: format(r.replaced, 0),
-				saved: format(r.saved, 0),
-				share: format(r.characters ? (100 * r.saved) / r.characters : 0, 1),
-				undos: format(r.undos, 0)
+			const typedResults = shortcutTyped ? state.results.filter((r) => byId.has(r.layout.id)) : [];
+			shortcutView.show({
+				on: state.plusTyping,
+				active: state.shortcutSource,
+				refusal: state.shortcutRefusal,
+				typed: shortcutTyped,
+				missing: typedResults
+					.map((r) => SHORTCUT_OPTION.untypeable(layoutOf(r.layout.id), r))
+					.filter(Boolean),
+				savings: typedResults
+					.filter((r) => plainResults.has(r.layout.id))
+					.map((r) =>
+						SHORTCUT_OPTION.layoutSaving(
+							layoutOf(r.layout.id),
+							r,
+							plainResults.get(r.layout.id),
+							shortcutTyped.report
+						)
+					)
+					.filter(Boolean)
 			});
-			const missing = triggerNotTypeable(state.results);
-			if (missing.length)
-				text += ` ${t('layout_analysis.plus_typing.trigger_not_typeable', {
-					layouts: missing.map((m) => `${m.name} (${m.char} ×${format(m.count, 0)})`).join(', ')
-				})}`;
-			report.textContent = text;
-			$('la-shortcuts-top-list').replaceChildren(
-				...r.triggers
-					.slice(0, SHORTCUT_TOP)
-					.map((use) => el('li', '', `${use.trigger} → ${use.output} ×${format(use.count, 0)}`))
-			);
-			top.hidden = r.triggers.length === 0;
 		}
 
-		/** The section boxes the visitor ticks where no host reads the user's hotstrings. */
-		function fillShortcutSections() {
-			const list = $('la-shortcuts-list');
-			const lang = INFO.locale();
-			const labelOf = (section) => {
-				if (section.label_key) return t(section.label_key);
-				if (typeof section.label === 'string') return section.label;
-				return section.label[lang] || section.label.en || section.label.fr || section.id;
-			};
-			list.replaceChildren(
-				// A rule the drivers apply in code has no entries to type with.
-				...HOTSTRINGS.sections
-					.filter((section) => !section.driver_rule)
-					.map((section) => {
-						const label = el('label', 'la-check');
-						const box = el('input');
-						box.type = 'checkbox';
-						box.value = section.id;
-						box.checked = state.plusSections.includes(section.id);
-						box.addEventListener('change', () => {
-							const ticked = new Set(
-								Array.from(list.querySelectorAll('input:checked'), (input) => input.value)
-							);
-							state.plusSections = HOTSTRINGS.sections
-								.map((s) => s.id)
-								.filter((id) => ticked.has(id));
-							save();
-							analyse();
-						});
-						label.append(box, labelOf(section));
-						return label;
-					})
-			);
+		/** Binds the option's controls (shortcut_option.js) once the markup is in. */
+		function bindShortcuts() {
+			shortcutView = SHORTCUT_OPTION.view($('la-shortcuts-box'), {
+				prefix: 'la-shortcuts',
+				check: 'la-check',
+				host: HOST,
+				ticked: () => state.plusSections,
+				onTicked: (ids) => {
+					state.plusSections = ids;
+					save();
+					analyse();
+				},
+				onToggle: (on) => {
+					state.plusTyping = on;
+					showShortcuts();
+					save();
+					analyse();
+				}
+			});
 		}
 
 		/**
@@ -2359,11 +2154,11 @@
 				if (mine !== generation) return;
 				setBusy(false);
 				// A corpus that cannot be typed with the shortcuts says why beside the option.
-				if (error && SHORTCUT_REFUSALS[error.code]) {
+				if (SHORTCUT_OPTION.isRefusal(error)) {
 					state.shortcutRefusal = error.code;
 					state.results = [];
 					showShortcuts();
-					showStatus(t(SHORTCUT_REFUSALS[error.code]));
+					showStatus(t(SHORTCUT_OPTION.REFUSALS[error.code]));
 					render();
 					return;
 				}
@@ -2403,10 +2198,18 @@
 			const scored = [];
 			let drawn = start;
 			let drawEvery = PARTIAL_RENDER_MS;
+			plainResults.clear();
 			for (let at = 0; at < pending.length; at += ANALYSE_SLICE) {
 				try {
-					for (const [layout, table] of pending.slice(at, at + ANALYSE_SLICE))
+					for (const [layout, table] of pending.slice(at, at + ANALYSE_SLICE)) {
 						scored.push(E.analyse(layout, table, options));
+						// Its presses of the text typed as written: its own saving.
+						if (shortcutTyped && table !== raw)
+							plainResults.set(
+								layout.id,
+								E.analyse(layout, SHORTCUT_OPTION.plainTables(shortcutTyped), options)
+							);
+					}
 				} catch (error) {
 					if (!markRefused(error)) throw error;
 					setBusy(false);
@@ -8524,12 +8327,6 @@
 				save();
 				analyse();
 			});
-			$('la-shortcuts').addEventListener('change', (event) => {
-				state.plusTyping = event.target.checked;
-				showShortcuts();
-				save();
-				analyse();
-			});
 			// Every keyboard of the model: the row-staggered boards, then the split,
 			// ortholinear and column-staggered ones.
 			$('la-keyboard').replaceChildren(
@@ -9081,8 +8878,8 @@
 
 		function start() {
 			applyStrings();
+			bindShortcuts();
 			fillCorpora();
-			fillShortcutSections();
 			showTextMode();
 			fillLayouts();
 			fillWeights();

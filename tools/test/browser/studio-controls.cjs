@@ -28,6 +28,12 @@
  *    text as written, a ticked section replaces what it writes by its
  *    triggers and the report lists them; an unticked section's trigger never
  *    appears.
+ * 6. (panel-plus-typing) The same option in the editor's analysis panel on
+ *    a built-in text: the ticked section's triggers are listed, and the
+ *    presses the edited layout saves are counted in its own presses.
+ * 7. (optimizer-plus-typing) The same option in the Optimiser on a pasted
+ *    text: a run says the report, the magic key character of the start
+ *    layout and the presses it saves; « My typing » is refused in words.
  * 4. (no-colon-button) colonButtons lists every button, disclosure, tab and
  *    button-styled label whose text holds a colon (a drawn key typing « : »
  *    and a button naming a layout aside), for the 21-locale loops of the
@@ -500,6 +506,15 @@ async function exercisePlusTyping(browser, origin) {
 	assert.ok(/^4 replacements, \d+ keystrokes saved/.test(report), report);
 	const top = await page.textContent('#la-shortcuts-top-list');
 	assert.ok(top.includes('Qqch★ → Quelque chose'), top);
+	// Each compared layout's presses saved, counted in its own presses.
+	const savings = await page.$$eval('#la-shortcuts-savings-list li', (items) =>
+		items.map((item) => item.textContent)
+	);
+	assert.ok(savings.length > 0, 'no layout says the presses it saves');
+	assert.ok(
+		savings.every((line) => /: -?[\d,]+ key presses saved \(-?[\d.]+\u00a0%\)$/.test(line)),
+		savings.join(' | ')
+	);
 	assert.ok(!/\bqe\b|\bqi\b/.test(top), `an unticked section's trigger: ${top}`);
 	// The transform ran off the page's thread.
 	assert.ok(
@@ -507,6 +522,137 @@ async function exercisePlusTyping(browser, origin) {
 			url.endsWith('/ui/layout_analysis/shortcut_typing/shortcut_typing_worker.js')
 		),
 		`the transform ran in its worker (${workers.join(', ')})`
+	);
+	assert.deepEqual(errors, [], 'page errors');
+	await context.close();
+}
+
+/** Serves a built-in corpus's text (static/corpus/…), which the shared tree lacks. */
+async function routeCorpusTexts(context) {
+	await context.route('**/corpus/**', (route) => {
+		const file = path.join(ROOT, 'static', new URL(route.request().url()).pathname);
+		if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
+		return route.fulfill({ contentType: 'text/plain', body: fs.readFileSync(file) });
+	});
+}
+
+/**
+ * (panel-plus-typing) « Typed with the Ergopti+ shortcuts » in the editor's
+ * analysis panel, on a built-in text, without a host.
+ * @param {import('playwright').Browser} browser
+ * @param {string} origin
+ */
+async function exercisePanelPlusTyping(browser, origin) {
+	const en = stringsOf('en');
+	const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+	await routeRegistry(context);
+	await routeCorpusTexts(context);
+	const page = await context.newPage();
+	const errors = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await page.goto(`${origin}/ui/layout_editor/index.html?lang=en`);
+	await page.waitForFunction(
+		() => /of \d+/.test((document.querySelector('.la-panel-score') || {}).textContent || ''),
+		null,
+		{ timeout: 120000 }
+	);
+	await page.selectOption('#la-panel-corpus', 'fr_philippe_bubu');
+	await page.check('#la-panel-shortcuts');
+	await page.waitForFunction(
+		(none) => document.getElementById('la-panel-shortcuts-report').textContent === none,
+		en['layout_analysis.plus_typing.none'],
+		{ timeout: 120000 }
+	);
+	assert.equal(
+		await page.isVisible('#la-panel-shortcuts-sections'),
+		true,
+		'the panel asks for the sections'
+	);
+	await page.click('#la-panel-shortcuts-sections summary');
+	await page.check(
+		'#la-panel-shortcuts-list input[value="french_magickey.abbreviations_everyday"]'
+	);
+	await page.waitForFunction(
+		() => document.querySelectorAll('#la-panel-shortcuts-savings-list li').length === 1,
+		null,
+		{ timeout: 120000 }
+	);
+	const report = await page.textContent('#la-panel-shortcuts-report');
+	assert.ok(/^[\d,]+ replacements, [\d,]+ keystrokes saved/.test(report), report);
+	const top = await page.textContent('#la-panel-shortcuts-top-list');
+	assert.ok(top.includes('★ →'), top);
+	const saving = await page.textContent('#la-panel-shortcuts-savings-list li');
+	assert.ok(/: [\d,]+ key presses saved/.test(saving), saving);
+	assert.ok(
+		/of \d+/.test(await page.textContent('.la-panel-score')),
+		'the edited layout still ranks among the library'
+	);
+	// Kept for the next visit, like the panel's other choices.
+	const saved = await page.evaluate(() =>
+		JSON.parse(localStorage.getItem('ergopti.layout_analysis.panel.v1'))
+	);
+	assert.equal(saved.plusTyping, true);
+	assert.deepEqual(saved.plusSections, ['french_magickey.abbreviations_everyday']);
+	assert.deepEqual(errors, [], 'page errors');
+	await context.close();
+}
+
+/**
+ * (optimizer-plus-typing) « Typed with the Ergopti+ shortcuts » in the
+ * Optimiser on a pasted text, without a host.
+ * @param {import('playwright').Browser} browser
+ * @param {string} origin
+ */
+async function exerciseOptimizerPlusTyping(browser, origin) {
+	const en = stringsOf('en');
+	const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+	const page = await context.newPage();
+	const errors = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await page.goto(`${origin}/ui/layout_optimizer/index.html?lang=en`);
+	await page.waitForFunction(() => document.querySelector('#lo-corpus option'));
+	await page.selectOption('#lo-corpus', 'custom');
+	await page.fill(
+		'#lo-text',
+		'C’est vrai, c’est cool. Mais quelque chose manque, parce que tout change. '.repeat(6)
+	);
+	// The budget is folded: a one-second run.
+	await page.$eval('#lo-seconds', (input) => {
+		input.value = '1';
+	});
+	await page.check('#lo-shortcuts');
+	await page.click('#lo-shortcuts-sections summary');
+	await page.check('#lo-shortcuts-list input[value="french_magickey.abbreviations_everyday"]');
+	await page.click('#lo-run');
+	await page.waitForFunction(
+		() => document.querySelectorAll('#lo-shortcuts-savings-list li').length === 1,
+		null,
+		{ timeout: 60000 }
+	);
+	const report = await page.textContent('#lo-shortcuts-report');
+	assert.ok(/^[\d,]+ replacements, [\d,]+ keystrokes saved/.test(report), report);
+	const magic = await page.textContent('#lo-shortcuts-magic');
+	assert.ok(magic.startsWith('The search types the magic key with '), magic);
+	await page.waitForFunction(() => !document.getElementById('lo-run').disabled, null, {
+		timeout: 60000
+	});
+	// « My typing » already holds the keys typed: refused in words.
+	await page.evaluate(() =>
+		document.dispatchEvent(
+			new CustomEvent('studio-ngrams', {
+				detail: { chars: { a: 300, ' ': 60 }, bigrams: { aa: 200 }, trigrams: {} }
+			})
+		)
+	);
+	await page.selectOption('#lo-corpus', 'my_typing');
+	await page.click('#lo-run');
+	await page.waitForFunction(
+		(text) => document.getElementById('lo-status').textContent === text,
+		en['layout_analysis.plus_typing.error.corpus_already_typed']
+	);
+	assert.equal(
+		await page.textContent('#lo-shortcuts-report'),
+		en['layout_analysis.plus_typing.error.corpus_already_typed']
 	);
 	assert.deepEqual(errors, [], 'page errors');
 	await context.close();
@@ -565,6 +711,8 @@ async function main() {
 		await exerciseRestoredStartName(browser, origin);
 		await exerciseCorpusFileButton(browser, origin);
 		await exercisePlusTyping(browser, origin);
+		await exercisePanelPlusTyping(browser, origin);
+		await exerciseOptimizerPlusTyping(browser, origin);
 		await exerciseOptimizerButtons(browser, origin);
 	} finally {
 		await browser.close();
@@ -584,6 +732,8 @@ module.exports = {
 	exerciseRestoredStartName,
 	exerciseCorpusFileButton,
 	exercisePlusTyping,
+	exercisePanelPlusTyping,
+	exerciseOptimizerPlusTyping,
 	exerciseOptimizerButtons,
 	colonButtons
 };

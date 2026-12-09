@@ -64,6 +64,13 @@
 			"reason": "The ideal-load mark drawn across a finger's bar, inside its aria-hidden track; a positioned visual line, said in words in the value's cell."
 		},
 		{
+			"file": "static/ergopti_plus/_shared/ui/layout_analysis/analysis_panel.js",
+			"element": "div.la-panel-shortcuts",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The Ergopti+ shortcuts field (shortcut_option.js markup): its checkbox paragraph, its help, source and report paragraphs and the sections, top triggers and savings disclosures; a p cannot hold a p, a details or a list."
+		},
+		{
 			"file": "static/ergopti_plus/_shared/ui/layout_analysis/board/best_swaps.js",
 			"element": "span.la-swap-arrow",
 			"count": 3,
@@ -727,6 +734,13 @@
 			"count": 1,
 			"kind": "decorative",
 			"reason": "A decorative bar of the gain over the start, hidden from assistive technology; the gain is said in the facts line."
+		},
+		{
+			"file": "static/ergopti_plus/_shared/ui/layout_optimizer/optimizer_page.js",
+			"element": "div.lo-field",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The Ergopti+ shortcuts field (shortcut_option.js markup and the magic key note): its checkbox paragraph, its help, source, report and note paragraphs and the sections, top triggers and savings disclosures; a p cannot hold a p, a details or a list."
 		}
 	],
 	"svelteIgnores": []

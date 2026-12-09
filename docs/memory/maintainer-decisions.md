@@ -3775,3 +3775,20 @@ rule (« Lois », laws, opens sentences); « RAG » is ★ only. Proper names ar
 case-conformed and non-final, so « Dubai » that opens a sentence gives
 « Dubaï » and the cascade may continue from it, except a name some other rule
 could fire on. `catalogue_regression_vectors.json` pins the corrected misfires.
+
+## Typed with the Ergopti+ shortcuts: settled scope (2026-12-09)
+
+The Studio's « Typed with the Ergopti+ shortcuts » (Comparer, editor's analysis panel, Optimiser; one module,
+`shortcut_typing/shortcut_option.js`) keeps these limits; do not reopen them without new evidence.
+
+- **The choice counts one keystroke as one character** (maintainer, 2026-12-01). One stream serves every layout: a
+  choice per layout would run the 1.5 to 2 s transform once per compared layout and rank layouts on different keys.
+  What a layout saves is measured on it: its own presses (`coverage.presses`, modifiers and dead keys included) of
+  the text typed as written, less those of the keys typed, less one Backspace per undo (`layoutSaving`). A layout
+  that cannot type its magic key character gets no saving, only `trigger_not_typeable`.
+- **The dynamic hotstrings are not modelled**: dates, personal information and its prefixes, and programmable rules
+  compute their output when they fire, so no catalogue holds a text to find in a corpus.
+- **The expansion delays are not modelled**: a corpus has no key timings. Planned triggers are typed at once, and a
+  hotstring the text typed as written fires is undone with Backspace (the worst case).
+- **The Optimiser types the magic key with the start layout's character for the whole run**: its search reads fixed
+  tables, and the page says which character.

@@ -3095,6 +3095,9 @@ var LAYOUT_ANALYSIS = (function () {
 					)
 					.sort(),
 				typed: c.chars,
+				// Every press of the stream, modifiers and dead keys included: what
+				// a text costs on this layout (the shortcuts' saving per layout).
+				presses: m.allPresses,
 				unsupported: c.unsupported,
 				unsupportedChars,
 				bigrams: c.bigrams,

@@ -120,6 +120,28 @@
 	max-width: 60ch;
 }
 
+/* « Typed with the Ergopti+ shortcuts » (shortcut_option.js): its box, then
+   the sections to tick in a grid that wraps in a narrow panel. */
+.la-panel-shortcuts {
+	margin: 0 0 8px;
+}
+
+.la-panel-check {
+	align-items: center;
+	display: inline-flex;
+	gap: 6px;
+}
+
+.la-panel-sections {
+	border: 0;
+	display: grid;
+	gap: 4px 12px;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+	margin: 0;
+	min-inline-size: 0;
+	padding: 0;
+}
+
 /* An incomplete layout says so in words, in the refusal colour. */
 .la-panel-incomplete {
 	color: var(--theme-bad-text);

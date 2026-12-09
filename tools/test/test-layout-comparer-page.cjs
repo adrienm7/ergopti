@@ -76,6 +76,8 @@ const SCRIPTS = [
 	// shortcuts », which corpus_files.js and the Comparer read.
 	'_generated/hotstring_catalogue.js',
 	'shortcut_typing/shortcut_typing.js',
+	// The option's logic and markup, shared with the editor's panel and the Optimiser.
+	'shortcut_typing/shortcut_option.js',
 	'corpus_files.js',
 	// The score settings every Studio score reads (the Comparer's own, shared).
 	'score_settings.js',

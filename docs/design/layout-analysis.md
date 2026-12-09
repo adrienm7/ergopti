@@ -21,6 +21,7 @@ definition and of the default weights, is
 | `static/ergopti_plus/_shared/layouts/data/analysis/sources.json`                    | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
 | `static/ergopti_plus/_shared/tests/corpus/layout_analysis/metric_vectors.json`      | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
 | `static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js` | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
+| `static/ergopti_plus/_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js` | The option the Comparer, the editor's panel and the Optimiser share (same section).                                         |
 | `static/ergopti_plus/_shared/ui/layout_analysis/_generated/hotstring_catalogue.js`  | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
 
 Key geometry comes from `_shared/layouts/data/keycodes/physical_keys.json`; the
@@ -157,8 +158,8 @@ shortcut_key_ease}`; `shortcuts(table)` → `table` checked (the model's
     trigramClasses: {roll3_in, roll3_out, alternation, redirect, roll_mixed, same_finger},
     keys: {KeyE: {presses, sfb, sfs, lsb, scissors, redirect, cost: {metric: part},
                   worst: {event: [[[codes], %], ...]}}, ...},
-    coverage: {typed, unsupported, unsupportedChars: {char: count}, bigrams, trigrams,
-               missingKeys, missingRequired: [char, ...]},
+    coverage: {typed, presses, unsupported, unsupportedChars: {char: count}, bigrams,
+               trigrams, missingKeys, missingRequired: [char, ...]},  // presses: every press, modifiers included
     incomplete: false,               // a required character missing (below)
     typing: {mode, cost, alternatives, changed, paths, chords},  // Ways of typing
     simplicity: {accents, pairs, digits},  // each {value, measured} or null
@@ -1890,7 +1891,17 @@ and `studio-headers.cjs` hold this in the rendered pages.
 `plusTyping`; maintainer, 2026-11-26) beside the corpus picker types any
 corpus with a text as an Ergopti+ user types it: each part of the text one of
 the user's hotstrings writes is replaced by its trigger (« C’était très cool,
-c’est vrai » becomes « Ct★ t★ cool, c★ vrai »), the rest is kept as written.
+c’est vrai » becomes « Ct★ t★ cool, c★ vrai »), the rest is kept as written. The editor's analysis panel
+(`#la-panel-shortcuts`, saved with the panel's choices) and the Optimiser
+(`#lo-shortcuts`, saved with its choices and in its undo history) offer the
+same option; the three pages share one module,
+`_shared/ui/layout_analysis/shortcut_typing/shortcut_option.js` (global
+`LAYOUT_SHORTCUT_OPTION`): the hotstrings read (`activeHotstrings`, the host's
+`loadHotstrings` or the ticked sections, which the panel and the Optimiser
+take from the Comparer until ticked there), the refusals, the transform and
+its cache (`createTyper`), each layout's tables (`tablesFor`, `countsFor`),
+its presses saved (`layoutSaving`), and the option's markup and report
+(`markup`, `view`).
 The transform is one pure module, `_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js`
 (global `LAYOUT_SHORTCUT_TYPING`, also `require`-able), and the hotstrings
 come from `_generated/hotstring_catalogue.js` (`LAYOUT_HOTSTRING_CATALOGUE`,
@@ -1952,14 +1963,28 @@ mask) fires nothing and blocks the entries below it. `compile` therefore takes t
 cascade bound, and registers beside each hotstring what its expansion becomes
 once the chain has run on it alone (`addCascaded`), so the planner can find a
 trigger whose net output is the wanted text (`gm` giving `gmail`, then `Gmail.com`);
-the stream is proven again where it is used. Not modelled (decided by the
-agent on 2026-11-26, to review by the maintainer): the expansion delays, the
-dynamic hotstrings, and outputs that press a key (`{Enter}`, a line break or a
-tab; such a hotstring is left out and counted in `skipped`). Measured on 300,000
-characters of Swann with every section: 1.6 to 2 s (1.3 s without the cascade
-and the tiers), the cascade changing nothing of the shipped catalogue's total
-(its tables hold almost no chain); the golden vectors (`cascade_*`,
-`priority_*`, `own_end_*`) prove each rule.
+the stream is proven again where it is used. Out of scope (settled on
+2026-12-09, [maintainer decisions](../memory/maintainer-decisions.md#typed-with-the-ergopti-shortcuts-settled-scope-2026-12-09)):
+
+- **The dynamic hotstrings** (`hotstrings.dynamic`: the dates, the personal
+  information and its IBAN, phone and social security prefixes, the user's
+  programmable rules): their output is computed when they fire (today's date,
+  what the user stored, what their code returns), so no catalogue holds a text
+  to look for in a corpus; the codegen lists no such group
+  (`NON_CATALOGUE_GROUPS`).
+- **The expansion delays** (`hotstrings.expansion_delay` and each entry's
+  `delay`): a delay only refuses an expansion when the expander comes too long
+  after the last letter, and a corpus carries no key timings. The model types
+  every planned trigger at once, as a typist who means it does; and the
+  hotstrings a text typed as written fires are undone with Backspace, the worst
+  case, since a slow typist the delay would have spared cannot be told apart.
+- **Outputs that press a key** (`{Enter}`, a line break or a tab): such a
+  hotstring is left out and counted in `skipped`.
+
+Measured on 300,000 characters of Swann with every section: 1.6 to 2 s (1.3 s
+without the cascade and the tiers), the cascade changing nothing of the shipped
+catalogue's total (its tables hold almost no chain); the golden vectors
+(`cascade_*`, `priority_*`, `own_end_*`) prove each rule.
 
 **Choice.** `toTyped(text, registry)` picks, by a dynamic programme over the
 text, the replacements that save the most keystrokes in all, never
@@ -1967,8 +1992,11 @@ overlapping: an output is replaced only where its trigger fires (word
 boundary, and for a trigger that waits for an end character, the next
 character is one, or else the trigger is typed with ★), and only when it
 saves at least one keystroke, so a same-length correction (« c' » for « c’ »,
-an accent) is not typed (decided by the agent on 2026-11-26: keystrokes are
-counted as characters, layout-free). On a tie the longest output wins, then
+an accent) is not typed. The choice counts keystrokes as characters,
+layout-free (settled on 2026-12-09): one stream for every layout, so one
+transform per corpus (1.5 to 2 s per 300,000 characters) rather than one per
+compared layout, and the ranking compares the layouts on the same keys typed.
+What a layout saves is measured on it instead (below). On a tie the longest output wins, then
 catalogue order. The stream is then typed through `expand` as it is built: a
 replacement that would not give the text back (a longer trigger reaching into
 the text before it, an expansion firing inside the trigger) is typed as
@@ -1979,6 +2007,25 @@ undos)` always gives the text back. The report gives the characters, the
 keystrokes (Backspaces included), the keystrokes saved, the undos, and each
 trigger used with its count and saving, most saving first; the page shows the
 totals and the ten most used.
+
+**Presses saved per layout.** A character is not a press: a capital costs
+Shift, an accent a dead key, the magic key AltGr on some layouts. `run` also
+counts the text typed as written by the same rule (`plain`: the text, or each
+word of a list followed by its space), and each layout is analysed on both:
+its presses saved are its `coverage.presses` (every press, modifiers and dead
+keys included) on the text as written, less those on the keys typed, less one
+Backspace per undo, with their share of the first (`layoutSaving`). A layout
+that cannot type its magic key character has none (its left-out presses would
+count as saved) and is named by `trigger_not_typeable` instead. The Comparer
+lists every compared layout's (one more analysis per layout while the option
+is on), the panel the edited layout's, the Optimiser the start layout's.
+
+**In the Optimiser** the search's tables are fixed for a run: the magic key is
+typed with the character the start layout gives it for the whole run, which
+the page says (`layout_optimizer.plus_typing.magic_char`), and the library
+comparison after the run reads the same tables. A built-in text needs its
+file (the refusals above), « My typing » is refused as in the Comparer, and a
+pasted or opened text keeps the page's size limits.
 
 **The magic key on each layout.** The stream writes ★. Each layout types it
 with the character its drivers give the magic key (`layoutMagicChar`, the
@@ -2020,8 +2067,13 @@ disabled section, a personal hotstring, a folded case, a key token), checks
 that only the enabled sections and the personal hotstrings are used, a seeded
 property test and a 40,000-character slice of Swann with every section
 expanding back to the text, the magic key rule, and that the generated
-catalogue is current; `tools/test/browser/studio-controls.cjs`
-(`plus-typing`) drives the option on a pasted text in Chromium.
+catalogue is current, and the shared option (`shortcut_option.js`: the host or
+the ticked sections, the refusals, the cache, each layout's presses saved and
+a layout without its magic key character left out);
+`tools/test/browser/studio-controls.cjs` drives the option in Chromium on a
+pasted text in the Comparer (`plus-typing`, with each layout's presses saved),
+on a built-in text in the editor's panel (`panel-plus-typing`) and on a pasted
+text in the Optimiser, « My typing » refused (`optimizer-plus-typing`).
 
 ### Text modes
 

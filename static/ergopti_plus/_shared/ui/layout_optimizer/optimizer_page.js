@@ -62,6 +62,11 @@
  *    « Éditer », which runs them from its export tool (the app's host
  *    exportLayout, the site's hand-off, which only downloads); a host that
  *    cannot do one says why.
+ * 19. « Typed with the Ergopti+ shortcuts » (shortcut_option.js, the
+ *    Comparer's own logic): the search types the corpus as an Ergopti+ user
+ *    types it, the magic key on the character the start layout gives it for
+ *    the whole run (the search's tables are fixed), and the status says the
+ *    presses the start layout saves.
  * 13. Progress in sight: a live chart draws the best score over the
  *    run's time above the start's score, with the evaluations per second, the
  *    same said in words and as a table (the drawing is hidden from assistive
@@ -81,6 +86,8 @@
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
 	// The Comparer's score settings, the one source of every Studio score.
 	const SCORE_SETTINGS = window.LAYOUT_ANALYSIS_SCORE_SETTINGS;
+	// « Typed with the Ergopti+ shortcuts », shared with the Comparer.
+	const SHORTCUT_OPTION = window.LAYOUT_SHORTCUT_OPTION;
 	const PREFIX = 'layout_optimizer.';
 	// The constraint switches the page offers, in the core's order (DEFAULT_OPTIONS).
 	const SWITCHES = [
@@ -235,6 +242,9 @@
 			<input id="lo-file" type="file" accept=".txt,.md,.csv,.tsv,.html,.htm,.json,.tex,.docx,.odt,.pdf" /></p>
 		<p id="lo-text-status" class="lo-muted" role="status" aria-live="polite"></p>
 	</fieldset>
+	<div id="lo-shortcuts-box" class="lo-field lo-shortcuts">
+		<p id="lo-shortcuts-magic" class="lo-muted" hidden></p>
+	</div>
 	<fieldset class="lo-radios">
 		<legend data-i18n="layout_optimizer.start.mode"></legend>
 		<input type="radio" name="lo-start-mode" id="lo-start-mode-layout" value="layout" checked />
@@ -764,8 +774,76 @@
 			// The best distinct layouts reported, best first: [{layout, score, key}].
 			shelf: [],
 			// The library scan after a run (scanLibrary): {runner}, or null.
-			library: null
+			library: null,
+			// The corpus typed with the Ergopti+ shortcuts, the sections ticked where
+			// no host reads the user's own, the hotstrings last read and why the
+			// corpus could not be typed with them (a SHORTCUT_OPTION.REFUSALS code).
+			plusTyping: false,
+			// The Comparer's ticked sections until the reader ticks them here.
+			plusSections: SHORTCUT_OPTION.knownSections(
+				(readStored(FILES.SETTINGS_KEY) || {}).plusSections
+			),
+			shortcutSource: null,
+			shortcutRefusal: null
 		};
+		// The user's hotstrings: this page's host, else the Studio's (the app).
+		const HOTSTRING_HOST =
+			typeof HOST.loadHotstrings === 'function' ? HOST : window.LAYOUT_ANALYSIS_HOST || {};
+		// The option's own markup (shortcut_option.js, a constant: no user data).
+		$('lo-shortcuts-box').insertAdjacentHTML(
+			'afterbegin',
+			SHORTCUT_OPTION.markup('lo-shortcuts', {
+				muted: 'lo-muted',
+				check: 'lo-check',
+				list: 'lo-sections'
+			})
+		);
+		const shortcutTyper = SHORTCUT_OPTION.createTyper();
+		const shortcutView = SHORTCUT_OPTION.view($('lo-shortcuts-box'), {
+			prefix: 'lo-shortcuts',
+			check: 'lo-check',
+			host: HOTSTRING_HOST,
+			ticked: () => state.plusSections,
+			onTicked: (ids) => {
+				// The page saves on every change (its root's listener).
+				state.plusSections = ids;
+				showShortcuts(null);
+			},
+			onToggle: (on) => {
+				state.plusTyping = on;
+				showShortcuts(null);
+			}
+		});
+
+		/**
+		 * The option's state; after a run's start, its report, the magic key
+		 * character the run types and the presses the start layout saves.
+		 * @param {{typed: object, start: object, result: object, plain: object}|null} run
+		 *   - The corpus typed, the start layout, its analysis on the keys typed
+		 *   and on the text typed as written.
+		 */
+		function showShortcuts(run) {
+			const missing = run ? SHORTCUT_OPTION.untypeable(run.start, run.result) : null;
+			const saving = run
+				? SHORTCUT_OPTION.layoutSaving(run.start, run.result, run.plain, run.typed.report)
+				: null;
+			shortcutView.show({
+				on: state.plusTyping,
+				active: state.shortcutSource,
+				refusal: state.shortcutRefusal,
+				typed: run ? run.typed : null,
+				missing: missing ? [missing] : [],
+				savings: saving ? [saving] : []
+			});
+			const magic = $('lo-shortcuts-magic');
+			magic.hidden = !run;
+			magic.textContent = run
+				? t(`${PREFIX}plus_typing.magic_char`, {
+						char: SHORTCUT_OPTION.magicCharOf(run.start),
+						layout: run.start.name
+					})
+				: '';
+		}
 
 		function startLayouts() {
 			return state.editorLayouts.map(E.layoutFromRows).concat(library);
@@ -1486,6 +1564,36 @@
 			$('lo-status').classList.toggle('lo-error', Boolean(error));
 		}
 
+		/**
+		 * The counts a run types on a corpus: its own, or, typed with the
+		 * shortcuts, the keys typed with the magic key on the start layout's
+		 * character (the search's tables are fixed for the run).
+		 * @param {string} id - The corpus chosen.
+		 * @param {object} start - The start layout.
+		 * @returns {Promise<{tables: object, typed: object|null}>}
+		 * @throws {Error} text_missing, a SHORTCUT_OPTION refusal, or a corpus that failed.
+		 */
+		async function runTables(id, start) {
+			const tables = await loadTables(id);
+			state.shortcutSource = null;
+			state.shortcutRefusal = null;
+			if (!state.plusTyping) return { tables, typed: null };
+			const hosted = state.hostCorpora.some((corpus) => corpus.id === id);
+			const { active, typed } = await shortcutTyper.type({
+				id,
+				corpus: {
+					host: hosted,
+					builtin: id === CUSTOM_ID || hosted ? undefined : DATA.corpora.find((c) => c.id === id),
+					text: id === CUSTOM_ID ? $('lo-text').value : undefined
+				},
+				host: HOTSTRING_HOST,
+				ticked: state.plusSections
+			});
+			state.shortcutSource = active;
+			if (!typed) return { tables, typed: null };
+			return { tables: SHORTCUT_OPTION.countsFor(typed, start), typed };
+		}
+
 		async function loadTables(id) {
 			if (id === CUSTOM_ID) {
 				if (!state.custom) throw Object.assign(new Error('no text'), { code: 'text_missing' });
@@ -1581,9 +1689,17 @@
 			// A text typed just now is read before the run, not after its pause.
 			if ($('lo-corpus').value === CUSTOM_ID) useText($('lo-text').value);
 			let tables;
+			let typed;
 			try {
-				tables = await loadTables($('lo-corpus').value);
+				({ tables, typed } = await runTables($('lo-corpus').value, start));
 			} catch (error) {
+				// A corpus the shortcuts cannot type says why beside the option.
+				if (SHORTCUT_OPTION.isRefusal(error)) {
+					state.shortcutRefusal = error.code;
+					showShortcuts(null);
+					setStatus(t(SHORTCUT_OPTION.REFUSALS[error.code]), true);
+					return;
+				}
 				// A missing text is the reader's to give, not a failure to retry.
 				if (error.code !== 'text_missing') throw error;
 				setStatus(errorText(error.code, error.message), true);
@@ -1595,6 +1711,16 @@
 				name: t(`${PREFIX}result.name`, { name: start.name })
 			};
 			state.startResult = E.analyse(start, tables, analysis);
+			showShortcuts(
+				typed
+					? {
+							typed,
+							start,
+							result: state.startResult,
+							plain: E.analyse(start, SHORTCUT_OPTION.plainTables(typed), analysis)
+						}
+					: null
+			);
 			state.best = null;
 			state.bestLayout = null;
 			state.tablesInUse = tables;
@@ -2611,6 +2737,8 @@
 				changeWeight: $('lo-change-weight').value,
 				changeLimit: $('lo-change-limit').checked,
 				changeMax: $('lo-change-max').value,
+				plusTyping: state.plusTyping,
+				plusSections: state.plusSections,
 				exportFormat: $('lo-get-format').value
 			});
 			// Every change of a setting passes here (the fields, the switches, the boards).
@@ -2627,7 +2755,7 @@
 		// change penalty. The place tab shown and the download format are views,
 		// and the user's text keeps its own field's undo.
 		const HISTORY_PARTS = [
-			['corpus', ['corpus']],
+			['corpus', ['corpus', 'plusTyping', 'plusSections']],
 			['start', ['start', 'startMode']],
 			['keyboard', ['keyboard']],
 			['moves', ['switches']],
@@ -2657,6 +2785,8 @@
 				zones[char] = [...state.zones.get(char)].sort();
 			return {
 				corpus: $('lo-corpus').value,
+				plusTyping: state.plusTyping,
+				plusSections: state.plusSections.slice(),
 				start: $('lo-start').value,
 				startMode: root.querySelector('input[name="lo-start-mode"]:checked').value,
 				keyboard: $('lo-keyboard').value,
@@ -2694,6 +2824,10 @@
 			for (const id of SWITCHES.concat(THUMB_SWITCH))
 				$(`lo-switch-${id}`).checked = next.switches[id];
 			state.savedStart = null;
+			state.plusTyping = next.plusTyping;
+			state.plusSections = next.plusSections.slice();
+			shortcutView.label();
+			showShortcuts(null);
 			state.pinnedCodes = new Set(next.pinnedCodes);
 			state.qwertyPins = new Set(next.qwertyPins);
 			state.shortcutMode = next.shortcutMode;
@@ -2739,6 +2873,11 @@
 				Array.isArray(list) ? list.filter((item) => typeof item === 'string') : [];
 			choose('lo-corpus', saved.corpus);
 			syncCorpus();
+			state.plusTyping = saved.plusTyping === true;
+			if (Array.isArray(saved.plusSections))
+				state.plusSections = SHORTCUT_OPTION.knownSections(saved.plusSections);
+			shortcutView.label();
+			showShortcuts(null);
 			// A layout open in « Éditer » may arrive after the mount: it is chosen then.
 			state.savedStart = typeof saved.start === 'string' ? saved.start : null;
 			choose('lo-start', saved.start);
@@ -2891,6 +3030,7 @@
 			fillPresets();
 			fillChangePresets();
 			fillFormats();
+			shortcutView.label();
 			drawSettings();
 			drawGet();
 			if (state.chart) drawChart();
