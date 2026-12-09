@@ -133,9 +133,6 @@ local function invoke_controller(label, callback, ...)
 	Logger.callback(LOG, label, callback, ...)
 end
 
--- The claim this editor holds on the keymap while its trigger field records.
-local RECORDING_OWNER = "hotstring_editor"
-
 --- Publishes whether the trigger field records the keys. The page reports the
 --- trigger field only (_shared/ui/hotstring_editor/script.js): while it has the
 --- focus the keymap withholds the emulation and the hotstrings, so typing an
@@ -146,7 +143,9 @@ local function publish_focus(focused)
 	if type(_keymap) ~= "table" or type(_keymap.set_recording_field) ~= "function" then
 		Logger.error(LOG, "The trigger field cannot record raw keys: the keymap has no recording-field claim.")
 	else
-		_keymap.set_recording_field(RECORDING_OWNER, focused)
+		-- The claim is held under the editor's own name, its apps.manifest.json
+		-- id, as the Linux bridge holds it under APP_NAME.
+		_keymap.set_recording_field(LOG, focused)
 	end
 	invoke_controller("Hotstring focus change", _on_focus_change, focused)
 end

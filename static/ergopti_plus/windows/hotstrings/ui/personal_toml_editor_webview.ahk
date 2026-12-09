@@ -61,8 +61,6 @@ global _HsEdWeb_NavSub     := unset
 ; makes the second call a true no-op instead of reaching that ComCall at all.
 global _HsEdWeb_ResetDone  := false
 global _HsEdWeb_SessionEpoch := 0
-; The recording-field claim the trigger field holds (platform/input/recording_field.ahk).
-global HSED_RECORDING_OWNER := "hotstring_editor"
 global _HsEdWeb_OpeningSource := false
 
 
@@ -304,7 +302,9 @@ _HsEdWeb_SetRecording(Data) {
 		LoggerWarn("HotstringEditor", "A trigger field focus message without its state was ignored.")
 		return
 	}
-	RecordingFieldSet(HSED_RECORDING_OWNER, _HsEdWeb_Truthy(Data["focused"]))
+	; The claim (platform/input/recording_field.ahk) is held under the editor's
+	; own manifest vhost, as the Linux bridge holds it under its app name.
+	RecordingFieldSet(HSED_VHOST, _HsEdWeb_Truthy(Data["focused"]))
 }
 
 ; Pushes the initial editor data once the page has loaded. Deferred out of the
@@ -734,7 +734,7 @@ _HsEdWeb_Reset(ExpectedEpoch := unset, ExpectedWindow := unset) {
 	} finally Critical(PreviousCritical)
 
 	; A closed editor's trigger field records nothing: give the keys back.
-	RecordingFieldSet(HSED_RECORDING_OWNER, false)
+	RecordingFieldSet(HSED_VHOST, false)
 
 	; Release subscriptions while their exact controller is still alive. These
 	; callouts may open another editor; no old frame writes globals afterward.
