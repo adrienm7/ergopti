@@ -653,7 +653,7 @@
 		{
 			"id": "js-text-escape",
 			"ordinal": 575,
-			"name": "the shared text escapes keep a spliced literal exact in a regular expression and inside one Markdown table cell",
+			"name": "the shared text escapes keep a spliced literal exact in a regular expression, a regex literal, a single-quoted string and one Markdown table cell",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-text-escape.cjs"],
 			"repro": "npm run test:text-escape"
@@ -661,7 +661,7 @@
 		{
 			"id": "js-html-scan",
 			"ordinal": 576,
-			"name": "the harness HTML scan reads tags in any case, every end-tag and comment form, and refuses an unclosed comment",
+			"name": "the HTML scan and strip read tags in any case, every end-tag and comment form, remove blocks without splicing new ones, and refuse an unclosed comment, element or tag",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-html-scan.cjs"],
 			"repro": "npm run test:html-scan"
