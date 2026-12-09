@@ -582,10 +582,46 @@ local SCRATCH_CLASSIFIED_POLLS = 3
 local SCRATCH_FOCUS_POLLS = 40
 local SCRATCH_REFOCUS_POLLS = 10
 
--- The scratch page: one text field that takes the focus itself.
-local SCRATCH_HTML = [[<!doctype html><html><body style="margin:12px;font:14px -apple-system">
-<textarea id="field" rows="2" cols="30" autofocus></textarea>
-<script>document.getElementById("field").focus();</script></body></html>]]
+-- The scratch page's bridge, its skip message and its size. The page says
+-- what happens, counts its bound down and offers a skip: an empty field with
+-- no word left the person wondering what to type (field report 2026-12-09).
+local SCRATCH_BRIDGE = "field_scratch"
+local SCRATCH_SKIP = "skip"
+local SCRATCH_WIDTH, SCRATCH_HEIGHT = 420, 170
+
+--- Escapes text for an HTML text node or attribute.
+--- @param text string
+--- @return string
+local function html_escape(text)
+	return (tostring(text):gsub("[&<>\"']", { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;",
+		['"'] = "&quot;", ["'"] = "&#39;" }))
+end
+
+--- The scratch page: what the step does, a countdown to its bound, the field
+--- that takes the focus itself and a button that skips the step. The button
+--- takes no focus, so a typed Space can never press it.
+--- @param seconds integer The step's bound.
+--- @param translate function key -> localized text.
+--- @return string html
+function M.scratch_html(seconds, translate)
+	local countdown = html_escape(translate("field_check.scratch.countdown"))
+	return table.concat({
+		'<!doctype html><html><body style="margin:12px;font:13px -apple-system">',
+		'<p id="instruction" style="margin:0 0 6px">', html_escape(translate("field_check.scratch.instruction")), '</p>',
+		'<textarea id="field" rows="2" cols="40" autofocus></textarea>',
+		'<p style="margin:6px 0 0;display:flex;justify-content:space-between;align-items:center">',
+		'<span id="countdown" data-template="', countdown, '"></span>',
+		'<button id="skip" type="button" tabindex="-1">', html_escape(translate("field_check.scratch.skip")), '</button></p>',
+		'<script>(function(){var left=', tostring(math.floor(seconds)), ';',
+		'var c=document.getElementById("countdown");',
+		'function draw(){c.textContent=c.dataset.template.replace("{1}",String(Math.max(left,0)));}',
+		'draw();setInterval(function(){left-=1;draw();},1000);',
+		'var f=document.getElementById("field");f.focus();',
+		'var b=document.getElementById("skip");b.addEventListener("mousedown",function(e){e.preventDefault();});',
+		'b.addEventListener("click",function(){try{window.webkit.messageHandlers.', SCRATCH_BRIDGE,
+		'.postMessage("', SCRATCH_SKIP, '");}catch(e){}});})();</script></body></html>',
+	})
+end
 
 --- True while the prediction engine shows predictions, read without starting it.
 --- @return boolean shown
@@ -681,7 +717,7 @@ local function scratch_typing(keys, callback, options)
 	options = options or {}
 	local outcome = { focused = false, posted = 0 }
 	local previous = hs.application.frontmostApplication()
-	local view, settled, bound, started, publication = nil, false, nil, nil, nil
+	local view, settled, bound, started, publication, usercontent = nil, false, nil, nil, nil, nil
 	local function settle(aborted)
 		if settled then return end
 		settled = true
@@ -690,6 +726,13 @@ local function scratch_typing(keys, callback, options)
 		-- Retracted before the window closes: no selftest key is decoded as
 		-- typing once the scratch field is gone.
 		if publication then
+			-- The keymap gate's first refusal of this publication names why
+			-- typed keys never reached the field
+			local gate = package.loaded["hotstrings.engine.expander.selftest_gate"]
+			if type(gate) == "table" and type(gate.refusal) == "function" then
+				local read, refusal = pcall(gate.refusal, publication)
+				if read then outcome.gate_refusal = refusal end
+			end
 			local retracted, err = pcall(Selftest.retract, publication)
 			if not retracted then
 				require("core.logger.engine.logger").error("diagnostics.adapters.field_probe_ports", "The selftest window was not retracted: %s.",
@@ -698,6 +741,7 @@ local function scratch_typing(keys, callback, options)
 			publication = nil
 		end
 		if view then pcall(function() view:delete() end) end
+		if usercontent then pcall(usercontent.setCallback, usercontent, nil) end
 		if previous then pcall(function() previous:activate() end) end
 		Timer.after(SCRATCH_READ_SECONDS, function()
 			local front = hs.application.frontmostApplication()
@@ -732,8 +776,16 @@ local function scratch_typing(keys, callback, options)
 	end
 	local ok, err = pcall(function()
 		local screen = hs.screen.mainScreen():frame()
-		view = hs.webview.new({ x = screen.x + screen.w / 2 - 180, y = screen.y + 80, w = 360, h = 90 },
-			{ developerExtrasEnabled = false })
+		usercontent = assert(require("core.ui.adapters.webview_channel").new(SCRATCH_BRIDGE))
+		usercontent:setCallback(function(message)
+			if type(message) == "table" and message.body == SCRATCH_SKIP then
+				require("core.logger.engine.logger").info("diagnostics.adapters.field_probe_ports",
+					"The person skipped the typing step.")
+				settle("skipped_by_person")
+			end
+		end)
+		view = hs.webview.new({ x = screen.x + screen.w / 2 - SCRATCH_WIDTH / 2, y = screen.y + 80,
+			w = SCRATCH_WIDTH, h = SCRATCH_HEIGHT }, { developerExtrasEnabled = false }, usercontent)
 		-- Bound before the window shows, so its first focus report is seen
 		view:windowCallback(function(action, _, state)
 			if action == "focusChange" then native_focus = state == true end
@@ -743,7 +795,9 @@ local function scratch_typing(keys, callback, options)
 		-- would only leave it above the windows the user opens meanwhile
 		local UiBuilder = require("core.ui.ui.builder")
 		for _, step in ipairs(UiBuilder.window_chrome_steps(view)) do step.apply() end
-		view:windowTitle("Ergopti field run"):allowTextEntry(true):html(SCRATCH_HTML):show()
+		local I18n = require("core.i18n.engine.i18n")
+		view:windowTitle(I18n.get("field_check.scratch.title")):allowTextEntry(true)
+			:html(M.scratch_html(options.bound_seconds or SCRATCH_BOUND_SECONDS, I18n.get)):show()
 		UiBuilder.force_focus(view, true)
 	end)
 	if not ok then

@@ -36,6 +36,11 @@ M._ports = nil
 -- The publication generation whose first refusal was already logged.
 local _logged_generation = nil
 
+-- The first refusal of each publication, which the typing step reports:
+-- only logged, an empty scratch field read as a typing failure with no
+-- cause (field report 2026-12-09, hotstring_roundtrip).
+local _refused_generation, _refused_reason = nil, nil
+
 --- The system reads, resolved at call time so the keymap loads none of them.
 --- @return table ports { field_run_running(), focused_own_window_id() }
 local function ports()
@@ -55,6 +60,7 @@ end
 --- @param reason string Closed refusal token.
 local function report_refusal(reason)
 	local generation = FieldRunSelftest.generation()
+	if _refused_generation ~= generation then _refused_generation, _refused_reason = generation, reason end
 	if _logged_generation == generation then return end
 	_logged_generation = generation
 	local called, scheduled = pcall(SyntheticInput.defer_after_callback, "keymap selftest refusal", function()
@@ -86,6 +92,14 @@ function M.admits(provenance)
 		return false, reason
 	end
 	return true, nil
+end
+
+--- The first refusal of one publication, nil when every key of it was admitted.
+--- @param generation integer The publication's generation.
+--- @return string|nil reason
+function M.refusal(generation)
+	if generation ~= nil and generation == _refused_generation then return _refused_reason end
+	return nil
 end
 
 return M
