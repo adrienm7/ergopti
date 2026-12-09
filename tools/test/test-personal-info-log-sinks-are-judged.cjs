@@ -142,6 +142,12 @@ const JUDGED = [
 		why: 'the call deliberately withholds the resolver exception and interpolates no trigger or replacement content.'
 	},
 	{
+		file: 'hotstrings/ui/personal_toml_editor_webview.ahk',
+		match: 'A trigger field focus message without its state was ignored.',
+		verdict: 'not-personal',
+		why: 'a constant sentence: "trigger field" names the editor input whose focus message was malformed, and the call interpolates nothing.'
+	},
+	{
 		file: 'hotstrings/engine/matcher/dispatch.ahk',
 		match: 'Undo: restored a private trigger (content withheld).',
 		verdict: 'not-personal',
