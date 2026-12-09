@@ -718,14 +718,14 @@ _LayEdWin_RemoveExportInput(Path) {
 ; macOS and Linux hosts read from the same file.
 _LayEdWin_StudioMaxSections() {
 	global _SharedDir
-	Path := _SharedDir . "hotstringsdatastudio_hotstrings.json"
+	Path := _SharedDir . "\hotstrings\data\studio_hotstrings.json"
 	Text := FSRead(Path)
 	if !(Text is String)
 		throw Error("Cannot read " . Path)
-	Max := JsonParse(Text)["max_sections"]
-	if !(Max is Integer) || Max < 1
+	Bound := JsonParse(Text)["max_sections"]
+	if !(Bound is Integer) || Bound < 1
 		throw ValueError("The Studio hotstrings bound in " . Path . " is not a positive whole number.")
-	return Max
+	return Bound
 }
 
 /**
