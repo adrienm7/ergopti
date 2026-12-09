@@ -558,8 +558,10 @@ helpers.it("same-window-reset-mid-word: a title-only change is reported as no fo
 			title = "ab - Search"; lifecycle.tick(2)
 			native = "x11:2"; lifecycle.tick(3)
 			app = "editor"; lifecycle.tick(4)
-			helpers.assert_eq(moves, { true, false, true, true },
-				"the first window and every other window move the focus, a retitle does not")
+			-- start() takes the window in front as its baseline: the first tick
+			-- reports nothing, and the first retitle after it is no move.
+			helpers.assert_eq(moves, { false, true, true },
+				"every other window moves the focus, a retitle does not")
 		end)
 	end)
 	package.loaded["platform.focus.window_info"] = original

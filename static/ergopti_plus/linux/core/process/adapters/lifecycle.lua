@@ -225,9 +225,12 @@ function M.start()
 	_running = true
 	_generation = _generation + 1
 	local generation = _generation
-	local focus_key = _focus_key(_focused_identity())
+	local app_name, title, native = _focused_identity()
 	if not _running or generation ~= _generation then return end
-	_last_focus_key = focus_key
+	_last_focus_key = _focus_key(app_name, title, native)
+	-- The window too: without it the first retitle after start read as a move
+	-- to another window and started a word mid-word (same-window-reset-mid-word).
+	_last_window_key = _focus_key(app_name, "", native)
 	-- The daemon subscribes only to focus. Enumerating the whole machine has
 	-- no consumer until a launch/quit observer explicitly asks for it.
 	local seed
