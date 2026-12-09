@@ -871,6 +871,23 @@ flagsChanged tap, not a second key. Add any new keycode sentinel to the same
 four sibling lists (tooltip dismiss lists, LLM activity-neutral keys, keystats
 silent keys) as the claim table.
 
+### project-karabiner-caps-lock-level-relay
+
+An event tap never sees Caps Lock held (macOS toggles the lock and reports
+only the alphaShift change on a press), so a layout's custom modifier there
+(Neo 2's Mod3) is held only through Karabiner: while the emulation table
+lists it under `requires` and the integration is on, the generator's
+`caps_lock_level_rule` sends keypad = (keycode 81, held, last `to` entry) in
+place of Caps Lock, and `layout_emulation.lua` takes its press and release
+as Caps Lock and deletes both. Keypad = was chosen because F13 to F20 and
+keycode 110 are taken, F21 to F24 reach no tap, and a held signal key cannot
+carry a modifier tag; it is on no laptop or compact Apple keyboard, and the
+emulation claims it only while the relay is registered and the layout holds
+the level. CapsWord's rules and a user tap or hold on Caps Lock come first.
+Action: keep the relay key out of the physical-key registry, and regenerate
+through `layout_emulation.set_caps_lock_relay`'s `changed`, never by reading
+the layout in the generator.
+
 ### project-hs-layer-wheel-is-a-derived-owner
 
 Karabiner takes no wheel input, so the navigation layer's wheel bindings

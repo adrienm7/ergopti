@@ -304,18 +304,6 @@ Design: [layout-editor.md](docs/design/layout-editor.md), [layout-analysis.md](d
 analyser study is [docs/audits/layout-analysers/report.md](docs/audits/layout-analysers/report.md) (its section 15
 waits for the maintainer's review).
 
-- [ ] **Neo-family levels on the installed and emulated layouts, what is left (2026-11-25), needs a Mac.** Built:
-      every level on the Comparer's boards, the exports naming what they leave out, the editor's seven levels, and
-      the drivers' emulation holding Mod3 and Mod4 on Caps Lock and AltGr on Windows and Linux, on AltGr on macOS
-      (`docs/design/layout-analysis.md`, « Layout file formats »; `neo2_vectors.json`). Left, on a Mac: a generated
-      Karabiner rule holding Mod3 on Caps Lock, which an event tap never sees held
-      (`platform_reason.caps_lock_level_not_held_on_macos`). It changes Caps Lock for every user of the owned
-      Karabiner runtime (`macos/platform/remap/generator.lua`, its leases and sentinels), so it is written and
-      checked on a real Mac: the lock and its light off, a tap-hold on Caps Lock, CapsWord. The native files stay
-      as they are by design: no `.keylayout` holds a custom modifier, XKB holds Mod3 and lists Mod4
-      (`custom_modifier_not_in_xkb`), no lossless Neo KLC exists (50 chained dead-key states with an empty
-      terminator, two DEADTRANS conflicts, four results of two UTF-16 units: probed on 2026-11-25), and the DLL
-      package states its losses (`no_windows_column`). The real-machine checks are in the three TODO-tests files.
 - [ ] **« Frappe avec les raccourcis Ergopti+ », what is left (maintainer request, 2026-11-26).** Built: the pure
       transform `_shared/ui/layout_analysis/shortcut_typing.js` (clean text to the keys typed, fewest keystrokes,
       undone misfires, `expand` giving the text back), the generated `_generated/hotstring_catalogue.js`, the
