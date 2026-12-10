@@ -2108,7 +2108,17 @@ async function exerciseComparerPicker(browser, origin) {
 			const labels = groups.map((g) => g.label);
 			assert.deepEqual(
 				labels,
-				['On this PC', 'French', 'English', 'German', 'Italian', 'Spanish', 'Source code'],
+				[
+					'On this PC',
+					'French',
+					'English',
+					'German',
+					'Italian',
+					'Spanish',
+					'Dutch',
+					'Portuguese',
+					'Source code'
+				],
 				'the user’s texts, then one group per language, most texts first, code last'
 			);
 			assert.deepEqual(
