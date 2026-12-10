@@ -795,7 +795,8 @@
 			SHORTCUT_OPTION.markup('lo-shortcuts', {
 				muted: 'lo-muted',
 				check: 'lo-check',
-				list: 'lo-sections'
+				list: 'lo-sections',
+				srOnly: 'lo-sr-only'
 			})
 		);
 		const shortcutTyper = SHORTCUT_OPTION.createTyper();

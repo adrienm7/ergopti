@@ -522,7 +522,7 @@
 		<p id="la-corpus-info" class="la-muted"></p>
 	</div>
 	<div id="la-shortcuts-box" class="la-field la-shortcuts">
-		${SHORTCUT_OPTION.markup('la-shortcuts', { muted: 'la-muted', check: 'la-check', list: 'la-column-list' })}
+		${SHORTCUT_OPTION.markup('la-shortcuts', { muted: 'la-muted', check: 'la-check', list: 'la-column-list', srOnly: 'la-sr-only' })}
 	</div>
 	<div class="la-corpus-file">
 		<label class="la-file la-file-button la-file-primary" data-i18n-text="layout_analysis.corpus.file">

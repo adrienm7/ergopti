@@ -286,7 +286,8 @@ var LAYOUT_SHORTCUT_OPTION = (function () {
 	 * the sections to tick, the report, the most used triggers and the savings
 	 * by layout. Its strings are data-i18n keys; view().label() fills them.
 	 * @param {string} prefix - The id of the box; every other id starts with it.
-	 * @param {{muted: string, check: string, list: string}} classes - The page's classes.
+	 * @param {{muted: string, check: string, list: string, srOnly: string}} classes - The
+	 *   page's classes; srOnly hides the sections' legend, which repeats their summary.
 	 * @returns {string}
 	 */
 	function markup(prefix, classes) {
@@ -298,7 +299,7 @@ var LAYOUT_SHORTCUT_OPTION = (function () {
 		<p id="${prefix}-source" class="${classes.muted}" hidden></p>
 		<details id="${prefix}-sections" hidden>
 			<summary id="${prefix}-sections-name" data-i18n="layout_analysis.plus_typing.sections"></summary>
-			<fieldset id="${prefix}-list" class="${classes.list}" aria-labelledby="${prefix}-sections-name"></fieldset>
+			<fieldset id="${prefix}-list" class="${classes.list}"><legend class="${classes.srOnly}" data-i18n="layout_analysis.plus_typing.sections"></legend></fieldset>
 		</details>
 		<p id="${prefix}-report" class="${classes.muted}" role="status" hidden></p>
 		<details id="${prefix}-top" hidden>
@@ -347,6 +348,8 @@ var LAYOUT_SHORTCUT_OPTION = (function () {
 			};
 			const ticked = new Set(options.ticked());
 			list.replaceChildren(
+				// The group's legend stays first (WCAG H71); the boxes follow it.
+				list.querySelector(':scope > legend'),
 				// A rule the drivers apply in code has no entries to type with.
 				...HOTSTRINGS.sections
 					.filter((section) => !section.driver_rule)

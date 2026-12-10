@@ -421,7 +421,8 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		shortcutBox.innerHTML = SHORTCUT_OPTION.markup('la-panel-shortcuts', {
 			muted: 'la-panel-note',
 			check: 'la-panel-check',
-			list: 'la-panel-sections'
+			list: 'la-panel-sections',
+			srOnly: 'la-sr-only'
 		});
 		controls.after(shortcutBox);
 		const shortcutTyper = SHORTCUT_OPTION.createTyper();
