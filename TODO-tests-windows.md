@@ -437,6 +437,10 @@ powershell`), and the queue folder holds at most `[screen_vision] capture_keep_r
       dark and red themes), the pointer returns, the counter rises by one; a captured image target is clicked the
       same way; the same prompt in another app, a UAC or system « Allow » dialog, a locked screen and a paused
       Ergopti are never clicked; the first physical input ends the mode. At 100 % and 150 %.
+- [ ] **Keep-awake texts name no key (maintainer, 2026-12-10):** press Ctrl+M: the tray balloon reads « ☕ Anti-veille
+      actif » with no shortcut; move the action to another shortcut, start it from there: the same balloon. The
+      metrics window's keep-awake tips, the « Anti-veille › Bibliothèque… » subtitle and its « Utiliser pour
+      l’anti-veille » button name no key either.
 - [ ] **Auto-click across display scales:** the C# matcher (`native/ergopti_screen_vision_matcher.cs`) builds and
       replays its 9 base, 10 fractional, 17 resize and 54 ratio vectors on 2026-12-09, but `DisplayScaleAt`
       (`MonitorFromPoint` and `GetDpiForMonitor`) has never read a real monitor. Capture a button into the library at

@@ -617,13 +617,13 @@ function M.toggle_awake()
 		math.randomseed(os.time())
 
 		close_awake_alert()
-		local _ok_alert, _alert_id = pcall(hs.alert.show, i18n.get("shortcuts.keep_awake_on"), math.huge)
+		local _ok_alert, _alert_id = pcall(hs.alert.show, i18n.get("keepawake.started"), math.huge)
 		if _ok_alert then
 			awake_alert_id    = _alert_id
 			-- Record that a banner is up even when the build gave us no id, so the
 			-- teardown can still reach it via the no-handle fallback.
 			awake_alert_shown = true
-			SystemA11y.announce_event(i18n.get("shortcuts.keep_awake_on"))
+			SystemA11y.announce_event(i18n.get("keepawake.started"))
 		end
 
 		-- Record the current mouse position as the jitter origin

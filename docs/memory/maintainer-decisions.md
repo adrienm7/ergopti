@@ -1031,6 +1031,18 @@ cause: its logind inhibitor does not move the pointer. The retired keys
 `keepawake.stopped` and `shortcuts.keep_awake_off` must not come back. The
 three suites replay `_shared/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json`.
 
+## Keep-awake texts never name its binding (2026-12-10)
+
+Decided by the maintainer on 2026-12-10: keep-awake is an action whose
+default binding (Ctrl+M) the user can move to another shortcut or a gesture,
+or remove, so no user-facing text names a key for it. The start notice says
+only that the mode is on, `keepawake.started` (« ☕ Anti-veille actif »), on
+the three OS (Windows tray balloon, macOS banner, Linux notification), with
+no « — <key> pour désactiver » or « relancez cette action » clause. The
+retired keys `shortcuts.keep_awake_on` and `shortcuts.keep_awake_inhibitor_on`
+must not come back; `tools/test/test-keep-awake-text-names-no-key.cjs` fails
+on either and on any locale string naming Ctrl+M.
+
 ## The take-note folder ships empty, meaning the Desktop (2026-11-21)
 
 Decided by the maintainer on 2026-11-21 (SNU-10 in the small native units

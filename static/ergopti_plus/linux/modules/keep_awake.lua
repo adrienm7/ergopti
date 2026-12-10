@@ -139,7 +139,7 @@ function M.new(ports)
 				if session.output == READY then
 					session.active, session.active_since_ms = true, now_ms()
 					Logger.info(LOG, "Session idle inhibitor acquired.")
-					notify("shortcuts.keep_awake_inhibitor_on")
+					notify("keepawake.started")
 				end
 			end,
 		}, function() end)

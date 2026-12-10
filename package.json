@@ -642,6 +642,7 @@
 		"test:ahk-not-executed": "node ./tools/test/test-ahk-not-executed.cjs",
 		"test:script-source": "node ./tools/test/test-script-source.cjs",
 		"test:locale-hints-quote-live-labels": "node ./tools/test/test-locale-hints-quote-live-labels.cjs",
+		"test:keep-awake-text-names-no-key": "node ./tools/test/test-keep-awake-text-names-no-key.cjs",
 		"test:magic-key-single-source": "node ./tools/test/test-magic-key-single-source.cjs",
 		"test:capsword-fixed-exits-single-source": "node ./tools/test/test-capsword-fixed-exits-single-source.cjs",
 		"test:chord-refused-actions-single-source": "node ./tools/test/test-chord-refused-actions-single-source.cjs",

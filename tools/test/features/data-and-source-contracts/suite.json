@@ -1034,6 +1034,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-layout-capability-contract.cjs"],
 			"repro": "npm run test:layout-capability-contract"
+		},
+		{
+			"id": "js-0554",
+			"ordinal": 772,
+			"name": "no locale string names Ctrl+M, and the keep-awake start notice names no key on the three OS",
+			"cmd": "node",
+			"args": ["tools/test/test-keep-awake-text-names-no-key.cjs"],
+			"repro": "npm run test:keep-awake-text-names-no-key"
 		}
 	]
 }

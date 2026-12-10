@@ -55,7 +55,7 @@ helpers.describe("Linux idle inhibition (linux-keep-awake)", function()
 		f.options.on_output("ERGOPTI_", "stdout")
 		f.options.on_output("INHIBITED\n", "stdout")
 		helpers.assert_true(f.owner.is_active())
-		helpers.assert_eq(f.notices, { "shortcuts.keep_awake_inhibitor_on" })
+		helpers.assert_eq(f.notices, { "keepawake.started" })
 		helpers.assert_eq(f.owner.toggle(), false, "native retirement remains pending")
 		helpers.assert_true(f.cancelled and f.input_closed)
 		local settled = false
@@ -192,7 +192,7 @@ helpers.describe("Linux idle inhibition (linux-keep-awake)", function()
 				operation = Process.start("sh", { "-c", args[#args] }, options, callback)
 				return operation
 			end,
-			notify = function(key) if key == "shortcuts.keep_awake_inhibitor_on" then active = true end end,
+			notify = function(key) if key == "keepawake.started" then active = true end end,
 		})
 		local function await(predicate)
 			local deadline = uv.hrtime() + 3000000000

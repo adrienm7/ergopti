@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 -- The only banners allowed: the locale keys of short transient confirmations.
 -- Keep-awake confirms a toggle for a moment; it explains nothing.
 local ALLOWED_BANNER_KEYS = {
-	["shortcuts.keep_awake_on"] = true,
+	["keepawake.started"] = true,
 	["shortcuts.keep_awake_ended"] = true,
 }
 
