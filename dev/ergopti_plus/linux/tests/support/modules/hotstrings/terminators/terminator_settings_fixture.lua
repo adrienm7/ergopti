@@ -243,13 +243,20 @@ local function observe_add_command(mode)
 		local prior_writer = Writer.batch_write
 		local context, effects
 		local observed = { prompts = 0, questions = 0, errors = 0, writes = 0 }
-		package.loaded["core.ui.ui.text_prompt"] = { ask = function()
-			observed.prompts = observed.prompts + 1
-			if mode == "pause_after_prompt" then context.paused = true end
-			if mode == "input_cancel" then return nil end
-			if mode == "input_empty" then return "" end
-			return corpus.target.char
-		end }
+		-- The Add prompt is asynchronous (own-fields-async-prompts): the row only
+		-- opens it, and the answer's continuation reports the commit.
+		package.loaded["core.ui.ui.text_prompt"] = {
+			ask = function() error("the Add prompt must not block the daemon's loop", 0) end,
+			ask_async = function(_, _, _, _, _, on_answer)
+				observed.prompts = observed.prompts + 1
+				if mode == "pause_after_prompt" then context.paused = true end
+				local answer = corpus.target.char
+				if mode == "input_cancel" then answer = nil end
+				if mode == "input_empty" then answer = "" end
+				observed.result = on_answer(answer)
+				return true
+			end,
+		}
 		os.execute = function(command)
 			if command:find("dialog_host.lua' --question", 1, true) ~= nil then
 				observed.questions = observed.questions + 1
@@ -279,7 +286,7 @@ local function observe_add_command(mode)
 			rows, context, effects = menu_controls(Settings, false)
 			local row = assert(custom_delete_row(rows, corpus.i18n), "the actual Add provider must be accessible")
 			if mode == "late_pause" then context.paused = true end
-			observed.result = row.fn()
+			observed.opened = row.fn()
 			observed.source = sandbox.read_bytes(path)
 			observed.present = has_custom(Terminators, corpus.target.linux_key)
 			observed.redraws = effects.redraws

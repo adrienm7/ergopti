@@ -48,8 +48,11 @@ function M.build(ctx)
 		reload = function() return current() and native.reload_user_code() == true end,
 		create = function() return current() and native.create_user_code_example() == true end,
 		problem = function() return current() and native.user_code_problem() or nil end,
-		prompt = function(milliseconds)
-			return Prompt.ask(I18n.get("menu.hotstrings.user_code.title"), I18n.get("menu.hotstrings.delay_prompt"), tostring(milliseconds))
+		-- Asynchronous: the daemon keeps reading the keyboard, so the emulation
+		-- types in the dialog like in any window.
+		prompt = function(milliseconds, on_answer)
+			return Prompt.ask_async(I18n.get("menu.hotstrings.user_code.title"), I18n.get("menu.hotstrings.delay_prompt"),
+				tostring(milliseconds), false, nil, on_answer)
 		end,
 		refusal = function(message)
 			Logger.warn("programmable_hotstrings", "Typed activation delay refused.")

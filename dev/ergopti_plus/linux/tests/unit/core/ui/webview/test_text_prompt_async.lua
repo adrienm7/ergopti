@@ -1,0 +1,169 @@
+--- tests/unit/core/ui/webview/test_text_prompt_async.lua
+
+--- ==============================================================================
+--- MODULE: Asynchronous Text Prompt
+--- DESCRIPTION:
+--- The tray's prompts must not block the daemon's event loop: a blocking dialog
+--- hands the grabbed keyboard to the desktop, so neither the emulation nor the
+--- hotstrings type in it (maintainer decision of 2026-11-25, Ergopti's own
+--- fields type like any other). Drives text_prompt.ask_async through the shell
+--- owner's asynchronous test seam: the dialog host is started without a shell
+--- and without core/ui/ui/modal.lua, and its answer arrives later.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local Shell, NativeDialog, Modal, TextPrompt
+
+--- Runs one case with the dialog host and the asynchronous runner faked.
+--- @param runner function The asynchronous runner (executable, args, options, callback).
+--- @param body function The assertions; receives the modal call counter.
+local function with_async_dialog(runner, body)
+	-- The prompt is loaded fresh over the owners faked here, never over a copy
+	-- another suite left in package.loaded.
+	package.loaded["core.ui.ui.text_prompt"] = nil
+	Shell = require("core.process.adapters.shell_runner")
+	NativeDialog = require("core.ui.ui.native_dialog")
+	Modal = require("core.ui.ui.modal")
+	TextPrompt = require("core.ui.ui.text_prompt")
+	local held_argv, held_run = NativeDialog.argv, Modal.run
+	local modal = { calls = 0 }
+	NativeDialog.argv = function() return "/usr/bin/luajit", "/driver/core/ui/ui/dialog_host.lua" end
+	Modal.run = function(fn, ...) modal.calls = modal.calls + 1; return fn(...) end
+	Shell._set_async_runner(runner)
+	local ok, err = pcall(body, modal)
+	Shell._reset_async_runner()
+	NativeDialog.argv, Modal.run = held_argv, held_run
+	if not ok then error(err, 0) end
+end
+
+helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", function()
+	helpers.it("opens the dialog without blocking and answers later (own-fields-recording)", function()
+		local started
+		with_async_dialog(function(executable, args, options, callback)
+			started = { executable = executable, args = args, options = options, callback = callback }
+			return { cancel = function() end, on_settled = function() end }
+		end, function(modal)
+			local answers = {}
+			local opened = TextPrompt.ask_async("Magic key", "Which key?", "★", false, { "a", "b" },
+				function(value) answers[#answers + 1] = value end)
+			helpers.assert_eq(opened, true)
+			helpers.assert_eq(modal.calls, 0, "the keyboard is never handed to the desktop")
+			helpers.assert_eq(#answers, 0, "the loop goes on while the dialog is open")
+			helpers.assert_eq(started.executable, "/usr/bin/luajit")
+			helpers.assert_eq(started.args[1], "/driver/core/ui/ui/dialog_host.lua")
+			helpers.assert_eq(started.args[2], "--entry")
+			helpers.assert_eq(started.args[3], "--title=" .. require("core.ui.engine.window_titles").compose("Magic key"),
+				"the dialog carries the composed Ergopti caption")
+			helpers.assert_eq(started.args[4], "--text=Which key?")
+			helpers.assert_eq(started.args[5], "--entry-text=★")
+			helpers.assert_eq(table.concat(started.args, " ", 6), "-- a b")
+			helpers.assert_true(type(started.options.timeout_ms) == "number" and started.options.timeout_ms > 0)
+			started.callback({ ok = true, code = 0, stdout = "§\n" })
+			helpers.assert_eq(answers[1], "§", "the answer is the entry without its newline")
+		end)
+	end)
+
+	helpers.it("answers nil when the dialog is cancelled (own-fields-recording)", function()
+		with_async_dialog(function(_, _, _, callback)
+			callback({ ok = false, code = NativeDialog.EXIT_CANCELLED, error = "exit code 1" })
+			return { cancel = function() end, on_settled = function() end }
+		end, function()
+			local answered, value = false, "unset"
+			TextPrompt.ask_async("T", "P", "", false, nil, function(v) answered, value = true, v end)
+			helpers.assert_true(answered)
+			helpers.assert_nil(value)
+		end)
+	end)
+
+	helpers.it("reports a dialog that cannot start and never answers (own-fields-recording)", function()
+		with_async_dialog(function() return nil, "asynchronous execution needs libuv" end, function()
+			local answered = false
+			local opened
+			local Logger = require("core.logger.engine.shim")
+			local held, errors = Logger.error, 0
+			Logger.error = function() errors = errors + 1 end
+			local ok, err = pcall(function()
+				opened = TextPrompt.ask_async("T", "P", "", false, nil, function() answered = true end)
+			end)
+			Logger.error = held
+			if not ok then error(err, 0) end
+			helpers.assert_eq(errors, 1, "the refusal is logged, never silent")
+			helpers.assert_eq(opened, false)
+			helpers.assert_eq(answered, false)
+		end)
+	end)
+
+	helpers.it("(own-fields-async-prompts) a prompt sequence waits for each answer without blocking", function()
+		local pending = {}
+		with_async_dialog(function(_, args, _, callback)
+			pending[#pending + 1] = { text = args[4], callback = callback }
+			return { cancel = function() end, on_settled = function() end }
+		end, function(modal)
+			local seen
+			local ok, result = TextPrompt.run(function()
+				local first = TextPrompt.await("T", "First", "")
+				local second = TextPrompt.await("T", "Second", "")
+				seen = { first, second }
+				return "done"
+			end)
+			helpers.assert_eq(ok, true)
+			helpers.assert_eq(result, true, "a waiting sequence reports that it waits")
+			helpers.assert_eq(#pending, 1, "only the first dialog is open")
+			helpers.assert_eq(modal.calls, 0, "the keyboard is never handed to the desktop")
+			pending[1].callback({ ok = true, code = 0, stdout = "one\n" })
+			helpers.assert_eq(#pending, 2, "the second dialog opens once the first answered")
+			helpers.assert_eq(pending[2].text, "--text=Second")
+			pending[2].callback({ ok = false, code = NativeDialog.EXIT_CANCELLED, error = "exit code 1" })
+			helpers.assert_eq(seen, { "one", nil }, "each answer reaches its await, a cancel as nil")
+		end)
+	end)
+
+	helpers.it("(own-fields-async-prompts) a sequence answered at once finishes in the call", function()
+		with_async_dialog(function(_, _, _, callback)
+			callback({ ok = true, code = 0, stdout = "now\n" })
+			return { cancel = function() end, on_settled = function() end }
+		end, function()
+			local ok, result = TextPrompt.run(function() return TextPrompt.await("T", "P", "") end)
+			helpers.assert_eq(ok, true)
+			helpers.assert_eq(result, "now", "the result of a sequence that never waited")
+		end)
+	end)
+
+	helpers.it("(own-fields-async-prompts) await outside a sequence fails fast", function()
+		with_async_dialog(function() error("no dialog may open") end, function()
+			local ok = pcall(TextPrompt.await, "T", "P", "")
+			helpers.assert_eq(ok, false)
+		end)
+	end)
+
+	-- Every tray prompt the user types in must be asynchronous: a blocking one
+	-- (text_prompt.ask through core/ui/ui/modal.lua) hands the keyboard to the
+	-- desktop, so the emulation and the hotstrings do not type in it. The two
+	-- left are not tray prompts: the AI agent's command dialog, opened by a key
+	-- or a gesture from the prediction engine's synchronous action, and the
+	-- application dashboard's category edit, answered inside one page request.
+	helpers.it("(own-fields-async-prompts) no tray prompt blocks the daemon's loop", function()
+		local Directory = require("core.fs.engine.native_directory")
+		local root = require("tests.runner_root")
+		-- Keyed by module name, as the code requires it, not by path.
+		local allowed = { ["ergopti_hotstrings"] = true, ["ui.metrics_apps.bridge"] = true,
+			["core.ui.ui.text_prompt"] = true }
+		local offenders = {}
+		Directory.walk(root, nil, function(path, kind)
+			if kind ~= "file" or not path:match("%.lua$") then return end
+			local relative = path:sub(#root + 2)
+			local module = relative:gsub("%.lua$", ""):gsub("/", ".")
+			if relative:match("^tests/") or allowed[module] then return end
+			local file = assert(io.open(path, "rb"))
+			local source = file:read("*a")
+			file:close()
+			for line in source:gmatch("[^\n]+") do
+				if not line:match("^%s*%-%-") and (line:find("TextPrompt.ask(", 1, true)
+					or line:find('text_prompt").ask(', 1, true) or line:find("prompt_text(", 1, true)) then
+					offenders[#offenders + 1] = relative .. ": " .. line:gsub("^%s+", "")
+				end
+			end
+		end, function(path, message) error(path .. ": " .. tostring(message), 0) end)
+		helpers.assert_eq(offenders, {}, "every tray prompt is asynchronous")
+	end)
+end)

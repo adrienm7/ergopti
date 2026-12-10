@@ -61,6 +61,9 @@ local _running          = false
 local _generation       = 0
 local _polling          = false
 local _last_focus_key   = nil
+-- The application and native window of the last focus key, without its title:
+-- whether a change moved the focus or only retitled the same window.
+local _last_window_key  = nil
 local _last_processes   = {}   -- set: process_name -> true
 -- Whether _last_processes came from a real snapshot. Without a baseline the
 -- first successful read would report every running process as launched.
@@ -182,7 +185,8 @@ end
 -- =========================================
 
 --- Registers a callback to be fired whenever the focused window changes.
---- @param callback function Called with (appName: string, windowTitle: string).
+--- @param callback function Called with (appName: string, windowTitle: string,
+---   moved: boolean), `moved` false when only the title of the same window changed.
 function M.onFocusChange(callback)
 	LifecycleCallbacks.add(_focus_callbacks, callback, Logger, LOG, "onFocusChange")
 end
@@ -221,9 +225,12 @@ function M.start()
 	_running = true
 	_generation = _generation + 1
 	local generation = _generation
-	local focus_key = _focus_key(_focused_identity())
+	local app_name, title, native = _focused_identity()
 	if not _running or generation ~= _generation then return end
-	_last_focus_key = focus_key
+	_last_focus_key = _focus_key(app_name, title, native)
+	-- The window too: without it the first retitle after start read as a move
+	-- to another window and started a word mid-word (same-window-reset-mid-word).
+	_last_window_key = _focus_key(app_name, "", native)
 	-- The daemon subscribes only to focus. Enumerating the whole machine has
 	-- no consumer until a launch/quit observer explicitly asks for it.
 	local seed
@@ -264,6 +271,7 @@ function M.stop()
 	_running = false
 	_generation = _generation + 1
 	_last_focus_key = nil
+	_last_window_key = nil
 	_last_processes = {}
 	_have_proc_baseline = false
 	Logger.debug(LOG, "stop(): polling adapters stopped.")
@@ -285,10 +293,13 @@ local function tick_once(tick_count)
 		if not current() then return end
 		local key = _focus_key(app_name, title, native)
 		if key ~= _last_focus_key then
+			local window_key = _focus_key(app_name, "", native)
+			local moved = window_key ~= _last_window_key
 			_last_focus_key = key
+			_last_window_key = window_key
 			for _, cb in ipairs(_focus_callbacks) do
 				if not current() then return end
-				pcall(cb, app_name, title)
+				pcall(cb, app_name, title, moved)
 			end
 		end
 	end)

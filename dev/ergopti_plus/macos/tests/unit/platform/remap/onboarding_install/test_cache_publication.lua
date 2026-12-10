@@ -144,4 +144,23 @@ helpers.describe("HS-011 onboarding cache publication", function()
 			helpers.assert_true(onboarding.stop() == true)
 		end)
 	end)
+
+	-- A bumped pin used to leave every earlier DMG (about 46 MB each) in the
+	-- cache forever: a superseded download nothing installs again.
+	helpers.it("(karabiner-superseded-dmg) a verified cache deletes earlier pins' DMGs, never a partial", function()
+		with_fixture({ files = { [CACHE_PATH] = true } }, function(onboarding, calls)
+			local superseded = "Karabiner-Elements-15.3.0.dmg"
+			local partial = "Karabiner-Elements-15.3.0.dmg.0123.part"
+			hs.fs.__set_entries("/cache/", { "Karabiner-Elements.dmg", superseded, partial, "notes.txt" })
+			helpers.assert_true(onboarding.install_karabiner_elements(function() end) ~= false)
+			tasks_for_stage(calls, "checksum")[1]:complete(0, TEST_SHA .. "  cached.dmg\n", "")
+			helpers.assert_eq(count_path(calls.removes, "/cache/" .. superseded), 1,
+				"the superseded DMG is deleted once the pinned one is verified")
+			helpers.assert_eq(count_path(calls.removes, CACHE_PATH), 0, "the pinned DMG is kept")
+			helpers.assert_eq(count_path(calls.removes, "/cache/" .. partial), 0, "a partial is never swept")
+			helpers.assert_eq(count_path(calls.removes, "/cache/notes.txt"), 0)
+			helpers.assert_eq(#tasks_for_stage(calls, "mount"), 1)
+			hs.fs.__reset_entries()
+		end)
+	end)
 end)

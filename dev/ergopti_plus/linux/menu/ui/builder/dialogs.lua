@@ -53,20 +53,15 @@ local function succeeded(status)
 	return status == true or status == 0
 end
 
---- Asks the user for a line of text (core/ui/ui/text_prompt.lua, shared with the AI
---- agent's command dialog).
----
---- Declared here, above every closure that calls it: a `local` declared after a
---- closure that uses it is captured as a nil GLOBAL, and the call fails at click
---- time rather than at load time — which is the shape of three bugs already fixed
---- in this driver.
+--- Asks the user for a line of text without blocking the daemon's event loop,
+--- so the emulation and the hotstrings type in the dialog like in any window.
 --- @param title string Window title.
 --- @param prompt string The question.
 --- @param initial string|nil Pre-filled value.
---- @param hidden boolean|nil Mask the typed text (an API key).
---- @return string|nil The entered text, or nil when the dialog was cancelled.
-local function prompt_text(title, prompt, initial, hidden)
-	return TextPrompt.ask(title, prompt, initial, hidden)
+--- @param on_answer function Receives the entered text, or nil when cancelled.
+--- @return boolean opened False when the dialog could not start (logged).
+local function prompt_text_async(title, prompt, initial, on_answer)
+	return TextPrompt.ask_async(title, prompt, initial, false, nil, on_answer)
 end
 
 --- Shows a message the user must acknowledge.
@@ -106,6 +101,12 @@ local function plain_markup(text)
 end
 
 --- Prompts and persists the parameter required by one action before binding it.
+---
+--- A parameter typed as text is asked asynchronously (text_prompt.ask_async):
+--- the daemon keeps reading the keyboard, so the emulation and the hotstrings
+--- type in the dialog like in any window. The assignment then completes in the
+--- dialog's answer, and `on_done` learns its outcome; until then the call only
+--- reports that the dialog opened.
 --- @param ctx table Menu context with an optional prompt test boundary.
 --- @param gestures table Shared action catalogue and parameter store.
 --- @param binding string Exact binding identity used during dispatch.
@@ -113,8 +114,11 @@ end
 --- @param assign function Publishes the binding only after its parameter is durable.
 --- @param picked string|nil A value the action picker's own editor collected: it
 ---   is validated and stored without a prompt.
---- @return boolean assigned True only when the whole user-visible assignment succeeded.
-local function assign_parameterized_action(ctx, gestures, binding, action, assign, picked)
+--- @param on_done function|nil Receives the outcome of an assignment completed
+---   after an asynchronous prompt (true when committed, false otherwise).
+--- @return boolean assigned True when the whole user-visible assignment succeeded,
+---   or, for a typed parameter, when its dialog opened.
+local function assign_parameterized_action(ctx, gestures, binding, action, assign, picked, on_done)
 	local spec = type(gestures.get_action_parameter_spec) == "function"
 		and gestures.get_action_parameter_spec(action) or nil
 	local bindings = package.loaded["settings.engine.preferences.program_binding_transaction"]
@@ -124,49 +128,64 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 	end
 	if not spec then return assign() == true end
 
+	--- Validates the collected value and commits the binding with it.
+	--- @param value string|nil The parameter; nil when nothing was chosen.
+	--- @return boolean committed
+	local function finish(value)
+		if value == nil or (spec == "llm_language" and value == "") then return false end
+		if type(gestures.validate_action_parameter) ~= "function"
+			or not gestures.validate_action_parameter(action, value)
+		then
+			Logger.warn(LOG, "Invalid parameter for binding '%s' action '%s'.",
+				tostring(binding), tostring(action))
+			show_error(plain_markup(gestures.get_action_parameter_error(action)))
+			return false
+		end
+		-- A rejected assignment cannot leave its parameter durably changed.
+		return require("settings.engine.preferences.program_binding_transaction").apply(binding, value, ctx.is_paused, action)
+	end
+
 	local prior = type(gestures.get_action_parameter) == "function"
 		and gestures.get_action_parameter(binding, action) or ""
-	local value
-	if type(picked) == "string" then
-		value = picked
-	elseif type(ctx.prompt_action_parameter) == "function" then
-		value = ctx.prompt_action_parameter(binding, action, spec, prior)
-	elseif spec == "app" then
-		-- An application is picked among the desktop entries, never typed.
-		local chosen, why = require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"),
-			gestures.get_action_parameter_prompt(action))
-		if not chosen then Logger.info(LOG, "No application chosen for '%s': %s.", tostring(binding), tostring(why)) end
-		value = chosen
-	elseif require("ui.user_action_editor").KINDS[spec] then
-		-- A command is typed then its options chosen; a path is picked.
-		local label = type(gestures.get_action_label) == "function"
-			and gestures.get_action_label(action) or action
-		value = require("ui.user_action_editor").ask(spec, _fill(i18n_safe("dialog.gestures.param_title"), "{1}", label),
-			gestures.get_action_parameter_prompt(action), prior)
-	else
+	if type(picked) == "string" then return finish(picked) end
+	if type(ctx.prompt_action_parameter) == "function" then
+		return finish(ctx.prompt_action_parameter(binding, action, spec, prior))
+	end
+	--- Collects the parameter inside a prompt sequence: a typed value waits for
+	--- its dialog (text_prompt.await) without blocking the daemon's loop.
+	--- @return string|nil value
+	local function collect()
+		if spec == "app" then
+			-- An application is picked among the desktop entries, never typed.
+			local chosen, why = require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"),
+				gestures.get_action_parameter_prompt(action))
+			if not chosen then Logger.info(LOG, "No application chosen for '%s': %s.", tostring(binding), tostring(why)) end
+			return chosen
+		end
 		local label = type(gestures.get_action_label) == "function"
 			and gestures.get_action_label(action) or action
 		local title = _fill(i18n_safe("dialog.gestures.param_title"), "{1}", label)
-		if spec == "llm_vision" then
-			-- A backend is picked from a list, as on the action picker page.
-			value = require("ai.ui.vision_parameter_prompt").ask(title, prior)
-		else
-			-- The prompt belongs to the parameter kind (the gestures manager owns it).
-			-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.
-			value = prompt_text(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
+		if require("ui.user_action_editor").KINDS[spec] then
+			-- A command is typed then its options chosen; a path is picked.
+			return require("ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
 		end
+		-- A backend is picked from a list, as on the action picker page.
+		if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
+		-- The prompt belongs to the parameter kind (the gestures manager owns it).
+		-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.
+		return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
 	end
-	if value == nil or (spec == "llm_language" and value == "") then return false end
-	if type(gestures.validate_action_parameter) ~= "function"
-		or not gestures.validate_action_parameter(action, value)
-	then
-		Logger.warn(LOG, "Invalid parameter for binding '%s' action '%s'.",
-			tostring(binding), tostring(action))
-		show_error(plain_markup(gestures.get_action_parameter_error(action)))
-		return false
-	end
-	-- A rejected assignment cannot leave its parameter durably changed.
-	return require("settings.engine.preferences.program_binding_transaction").apply(binding, value, ctx.is_paused, action)
+	local waiting, outcome = false, nil
+	local ran = TextPrompt.run(function()
+		local committed = finish(collect())
+		outcome = committed
+		if waiting and type(on_done) == "function" then on_done(committed) end
+		return committed
+	end)
+	waiting = true
+	if not ran then return false end
+	if outcome ~= nil then return outcome end
+	return true
 end
 
 --- Opens the shared searchable action catalogue for one current assignment.
@@ -265,7 +284,7 @@ end
 M._fill = _fill
 M.shell_quote = shell_quote
 M.succeeded = succeeded
-M.prompt_text = prompt_text
+M.prompt_text_async = prompt_text_async
 M.show_error = show_error
 M.show_info = show_info
 M.plain_markup = plain_markup

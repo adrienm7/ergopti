@@ -106,6 +106,22 @@ M.CONTEXT_MENU_TAP_HOLD_MODIFIER = 110
 --- names no keycode 110, so the generator cannot derive it through to_name().
 M.CONTEXT_MENU_KARABINER_NAME = "application"
 
+--- Keypad = (keycode 81, HID keypad usage 0x67, Karabiner "keypad_equal_sign")
+--- — Karabiner-emitted in place of Caps Lock, held while Caps Lock is held,
+--- when the emulated layout holds a custom modifier there (Neo 2's Mod3). An
+--- event tap never sees Caps Lock held: macOS toggles the lock and reports only
+--- the flag change on a press. The macOS layout emulation takes this key's
+--- press and release as Caps Lock's and deletes both, so no application, lock
+--- or light sees it (modules/keymap/layout_emulation.lua). F13 to F20 and the
+--- context-menu key are taken, F21 to F24 reach no application, and an untagged
+--- held key cannot carry a tag; keypad = is on no laptop or compact Apple
+--- keyboard and is absent from the physical-key registry, so no layout maps it.
+M.KEYPAD_EQUAL_CAPS_LOCK_LEVEL = 81
+
+--- Karabiner key_code name of KEYPAD_EQUAL_CAPS_LOCK_LEVEL (hs.keycodes.map
+--- names keycode 81 "pad=", which Karabiner does not take).
+M.KEYPAD_EQUAL_KARABINER_NAME = "keypad_equal_sign"
+
 --- The constant naming the sentinel Karabiner emits for each script chord slot
 --- (_shared/shortcuts/data/actions/script_chords.json): written by the rules of
 --- platform/remap/script_chord_rules.lua and read by

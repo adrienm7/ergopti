@@ -166,6 +166,35 @@ _ACS_RegistrationCase() {
 	} finally _AccentedShortcutRegistered := Saved
 }
 
+; A shortcut that is off at start is registered too: its criterion reads the
+; switch at each press, so turning it on later needs no reload; before, only the
+; keys whose shortcut was on at start had chords (menu-live-apply-2026-12-09).
+_ACS_OffShortcutStillRegistered() {
+	global _AccentedShortcutRegistered
+	Saved := _AccentedShortcutRegistered
+	_AccentedShortcutRegistered := false
+	Names := []
+	try {
+		Count := AccentedShortcuts_Register([1], (Name, *) => Names.Push(Name), (Args*) => 0, _ACS_KeysPerLayout)
+		AssertEqual(24, Count, "the three AZERTY accented keys, é's included, times eight chords")
+		AssertEqual("", AccentedShortcutResolve("^SC003", _ACS_KeysPerLayout(1)),
+			"off: the criterion lets the native Ctrl+é through")
+	} finally _AccentedShortcutRegistered := Saved
+}
+Test("accented shortcuts: a key whose shortcut is off at start is registered for later (menu-live-apply-2026-12-09)", () =>
+	_ACS_WithShortcuts(_ACS_DefaultConfig("e_acute"), _ACS_OffShortcutStillRegistered))
+
+; With the emulation, the modified presses of an accented key read the picked
+; letter at each press rather than the one registered at start.
+Test("accented shortcuts: the emulated chords read the picked letter at each press (menu-live-apply-2026-12-09)", () =>
+	_ACS_WithShortcuts(_ACS_DefaultConfig(), () => (
+		AssertEqual("v", ErgoptiShortcutLetter("a_grave", _ACS_AGrave())),
+		Features["shortcuts"]["a_grave"]["letter"] := "q",
+		AssertEqual("q", ErgoptiShortcutLetter("a_grave", _ACS_AGrave()), "a new pick is read at the next press"),
+		Features["shortcuts"]["a_grave"]["enabled"] := false,
+		AssertEqual(_ACS_AGrave(), ErgoptiShortcutLetter("a_grave", _ACS_AGrave()), "off: the accented letter itself")
+	)))
+
 Test("accented shortcuts: Ergopti emulation honours Disabled (accented-shortcut-disable-ignored)", () =>
 	_ACS_WithShortcuts(_ACS_DefaultConfig("e_acute"), () => (
 		AssertEqual(_ACS_EAcute(), _ErgoptiLetterOr("e_acute", _ACS_EAcute()),

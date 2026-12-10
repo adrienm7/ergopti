@@ -190,10 +190,11 @@ _GKT_PassThrough() {
 			ConfigLeaf.GAME_KEYS_APPS, Map("game.exe", "physical")))
 		Ports := Map("hwnd", () => 0x51A0, "app", () => "game.exe", "klid", () => "A000040C",
 			"active", () => "0000040C", "select", (Klid) => (Selected.Push(Klid), true))
-		AssertTrue(GameKeys_PassThrough(Ports), "a game keeps its keys at their place on the installed layout")
+		AssertTrue(GameKeys_PassThroughDecide(Ports), "a game keeps its keys at their place on the installed layout")
 		AssertEqual("A000040C", Selected.Length ? Selected[1] : "", "its window is switched to Ergopti")
+		AssertTrue(GameKeys_PassThrough(Ports), "the criterion reads the decision made for the window")
 		Ports["hwnd"] := () => 0x51A1, Ports["app"] := () => "notepad.exe"
-		AssertFalse(GameKeys_PassThrough(Ports), "another application stays emulated")
+		AssertFalse(GameKeys_PassThroughDecide(Ports), "another application stays emulated")
 		AssertEqual("0000040C", Selected.Length >= 2 ? Selected[2] : "", "the previous layout comes back")
 	} finally {
 		Features := SavedFeatures, KLE_Model := SavedModel, KLE_Ergopti := SavedErgopti
@@ -202,6 +203,68 @@ _GKT_PassThrough() {
 }
 Test("game keys: « physical » in a game switches to the installed layout and back (game-keys-switch-installed)",
 	_GKT_PassThrough)
+
+; The #HotIf criteria never wait for the window in front to be decided: a
+; process query right after a window switch can be slow, and a criterion that
+; overran Windows' LowLevelHooksTimeout let the key reach the application
+; unremapped (":p" for p on AZERTY, field report 2026-12-09). An undecided
+; window stays emulated and keeps its tap-holds; its decision is armed for the
+; main thread (keyboard-hook-foreground-query).
+_GKT_CriteriaNeverQueryTheWindow() {
+	global Features, KLE_Model, KLE_Ergopti, _GK_Game
+	SavedFeatures := Features, SavedModel := KLE_Model, SavedErgopti := KLE_Ergopti
+	_GameKeys_ResetForTest()
+	Queried := 0, Deferred := 0
+	try {
+		GameKeys_RegisterReleases((*) => 0, (*) => 0)
+		KLE_Model := Map(), KLE_Ergopti := true
+		Features := Map("layout", Map(ConfigLeaf.GAME_KEYS, "physical",
+			ConfigLeaf.GAME_KEYS_APPS, Map("game.exe", "physical")))
+		SlowApp := () => (Queried += 1, Sleep(400), "game.exe")
+		Ports := Map("hwnd", () => 0x51A2, "app", SlowApp, "klid", () => "A000040C",
+			"active", () => "0000040C", "select", (Klid) => true, "defer", () => (Deferred += 1))
+		Started := A_TickCount
+		Passing := GameKeys_PassThrough(Ports)
+		Elapsed := A_TickCount - Started
+		AssertFalse(Passing, "an undecided window stays emulated: the key is remapped, never leaked")
+		AssertEqual(0, Queried, "the criterion asks Windows for no process")
+		AssertEqual(1, Deferred, "the decision is armed for the main thread")
+		Assert(Elapsed < 100, "the criterion answers within the hook budget, took " . Elapsed . " ms")
+		_GK_Game := Map("hwnd", -1, "game", false, "settings", GameKeys_Resolve(Features))
+		Started := A_TickCount
+		AssertFalse(GameKeys_ForegroundIsGame(), "an undecided window keeps its tap-holds")
+		Assert(A_TickCount - Started < 100, "the tap-hold criterion reads no process either")
+		; It armed the real decision: cancelled, it would read this test's real window.
+		SetTimer(_GameKeys_DecideNow, 0)
+		AssertEqual(-1, _GK_Game["hwnd"], "the criterion records no decision itself")
+		GameKeys_OnForeground(Ports)
+		AssertEqual(1, Queried, "the decision reads the process once, outside the criterion")
+		AssertTrue(_GK_Game["game"], "the decision finds the game")
+		AssertTrue(GameKeys_PassThrough(Ports), "the criterion then reads the decision")
+		AssertEqual(1, Queried, "a decided window is not queried again")
+	} finally {
+		Features := SavedFeatures, KLE_Model := SavedModel, KLE_Ergopti := SavedErgopti
+		_GameKeys_ResetForTest()
+	}
+}
+Test("game keys: no #HotIf criterion waits for the window in front (keyboard-hook-foreground-query)",
+	_GKT_CriteriaNeverQueryTheWindow)
+
+; The same rule on the source: the two criteria the tap-holds and the layout
+; rows ask on every press read decisions only, whatever their seams.
+_GKT_CriteriaReadNoWindowSource() {
+	for Name in ["GameKeys_PassThrough", "GameKeys_ForegroundIsGame"] {
+		Body := _DriverFuncBody(Name)
+		Assert(Body != "", Name . " exists")
+		for Call in ["GameKeys_ForegroundApp(", "WIGetProcessName(", "WinGetProcessName(", "GameKeys_InstalledKlid(",
+			"KLS_Select", "KLS_ActiveId(", "GameKeys_PassThroughDecide("]
+			AssertFalse(InStr(Body, Call), Name . " must not call " . Call . " inside a #HotIf criterion")
+	}
+	AssertTrue(InStr(_DriverFuncBody("_AltGrFamilyOnForeground"), "GameKeys_OnForeground()") > 0,
+		"the foreground WinEvent decides the new window before its first key")
+}
+Test("game keys: the per-press criteria read no window source (keyboard-hook-foreground-query)",
+	_GKT_CriteriaReadNoWindowSource)
 
 _GKT_MenuRows() {
 	Written := []
@@ -276,6 +339,9 @@ _GKT_ForegroundGameSnapshot() {
 			ConfigLeaf.GAME_KEYS_APPS, App == "" ? Map() : Map(App, "letters")))
 		GameKeys_Invalidate()
 		AssertTrue(_GK_Game["settings"] is Map, "the registration and a choice change publish the settings")
+		AssertFalse(GameKeys_ForegroundIsGame(), "a window not decided yet keeps its tap-holds")
+		SetTimer(_GameKeys_DecideNow, 0)
+		GameKeys_OnForeground()
 		AssertEqual(App != "", GameKeys_ForegroundIsGame(), "the application in front is a game when it has its own choice")
 	} finally {
 		Features := HadFeatures ? SavedFeatures : unset

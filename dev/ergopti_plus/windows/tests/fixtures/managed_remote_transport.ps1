@@ -230,7 +230,8 @@ function Publish-State {
     } else {
     try {
     if ($null -ne $Fixture) {
-        $State.server_tls_backend = 'native_openssl3'
+        $State.server_tls_backend = 'native_openssl'
+        $State.server_tls_major = $Fixture.NativeTls.Major
         $State.server_tls_version = $Fixture.NativeTls.Version
         $State.server_tls_ssl_image_sha256 = $Fixture.NativeTls.SslImageHash
         $State.server_tls_crypto_image_sha256 = $Fixture.NativeTls.CryptoImageHash
@@ -453,6 +454,7 @@ public sealed class ErgoptiFixtureOpenSsl : IDisposable
     private ClearErrorCall clearError;
     private LastErrorCall lastError;
     public readonly uint Version;
+    public readonly int Major;
     public readonly bool KeyEphemeral;
     public readonly string SslImageHash;
     public readonly string CryptoImageHash;
@@ -510,6 +512,25 @@ public sealed class ErgoptiFixtureOpenSsl : IDisposable
         }
         if (selected == null)
             throw new InvalidOperationException("Native Git installation prefix is unavailable.");
+        return selected;
+    }
+    // Git for Windows moved from OpenSSL 3 to OpenSSL 4 in 2.56.1(2); the
+    // in-memory TLS calls below are identical in both ABIs.
+    private static int ResolveOpenSslMajor(string directory)
+    {
+        int selected = 0;
+        foreach (int major in new int[] { 3, 4 }) {
+            bool crypto = File.Exists(Path.Combine(directory, "libcrypto-" + major + "-x64.dll"));
+            bool ssl = File.Exists(Path.Combine(directory, "libssl-" + major + "-x64.dll"));
+            if (crypto != ssl)
+                throw new InvalidOperationException("Native OpenSSL image pair is incomplete.");
+            if (!crypto) continue;
+            if (selected != 0)
+                throw new InvalidOperationException("Native OpenSSL major version is ambiguous.");
+            selected = major;
+        }
+        if (selected == 0)
+            throw new InvalidOperationException("Native OpenSSL images are unavailable.");
         return selected;
     }
     private static void VerifyDirectory(string path)
@@ -684,8 +705,9 @@ public sealed class ErgoptiFixtureOpenSsl : IDisposable
         systemDirectory = Path.GetFullPath(Environment.GetFolderPath(Environment.SpecialFolder.System));
         initializationPhase = "directories";
         VerifyDirectory(nativeDirectory);
-        string cryptoPath = Path.Combine(nativeDirectory, "libcrypto-3-x64.dll");
-        string sslPath = Path.Combine(nativeDirectory, "libssl-3-x64.dll");
+        Major = ResolveOpenSslMajor(nativeDirectory);
+        string cryptoPath = Path.Combine(nativeDirectory, "libcrypto-" + Major + "-x64.dll");
+        string sslPath = Path.Combine(nativeDirectory, "libssl-" + Major + "-x64.dll");
         byte[] privateDer = null;
         try {
             initializationPhase = "source_fences";
@@ -703,8 +725,8 @@ public sealed class ErgoptiFixtureOpenSsl : IDisposable
             VersionCall major = Export<VersionCall>(cryptoModule, "OPENSSL_version_major");
             VersionCall version = Export<VersionCall>(cryptoModule, "OpenSSL_version_num");
             Version = version();
-            if (major() != 3 || Version < 0x30000000u || Version >= 0x40000000u)
-                throw new InvalidOperationException("Native OpenSSL3 identity refused.");
+            if (major() != Major || (Version >> 28) != (uint)Major)
+                throw new InvalidOperationException("Native OpenSSL identity refused.");
             initializationPhase = "initialize";
             InitializeCall initialize = Export<InitializeCall>(sslModule, "OPENSSL_init_ssl");
             if (initialize(0x00000080ul, IntPtr.Zero) != 1)

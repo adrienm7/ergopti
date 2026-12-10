@@ -149,8 +149,10 @@ local function with_menu(body, public_chords)
 			open_hold_picker=function(label,current,items,confirm)
 				s.hold_picker={label=label,current=current,items=items,confirm=confirm};return true
 			end,
-			prompt_delay=function(current,declared)
-				s.delay_prompt={current,declared};if s.on_delay then s.on_delay() end;return s.delay_selection
+			-- Asynchronous on Linux: the answer arrives through the continuation,
+			-- whose outcome this double returns as the row's result.
+			prompt_delay=function(current,declared,on_answer)
+				s.delay_prompt={current,declared};if s.on_delay then s.on_delay() end;return on_answer(s.delay_selection)
 			end,
 			open_picker=function(label,current,binding,confirm,items)
 				s.picker={label=label,current=current,binding=binding,confirm=confirm,items=items};return true

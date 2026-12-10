@@ -218,6 +218,12 @@ local _context_reconcile_quiet = false
 local _context_reconcile_generation = 0
 local _window_context_reconcile_pending = false
 local _last_window_context_generation = 0
+-- Whether the last input was a navigation the user made: Tab, Shift+Tab,
+-- Return, Enter, or a click while hotstrings.click_resets_word is on. A
+-- focused-element change that follows one is that navigation landing in the
+-- next field, a word start; one that follows a letter is spontaneous (an
+-- address bar autocompleting) and keeps the run mid-word.
+local _last_input_navigated = false
 
 
 --- Checks the native diagnostic pump without trusting the local owner latch.
@@ -449,17 +455,22 @@ end
 --- Severs text ownership at a focus/title boundary without replaying an old-app
 --- terminator into the new app. Reconciliation stays closed until AX says the
 --- destination is known-normal; ignored/unknown destinations never reopen LLM.
---- The next run starts a word, as on Windows (a new focused control,
---- _PrefixEnsureInputContext) and Linux (onFocusChange): an unknown start let a
---- mid-word rule beat the word-start mask that guards it, so « arrête » typed
---- after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
-local function invalidate_window_context()
+--- After another application or window the next run starts a word, as on
+--- Windows (a new focused control, _PrefixEnsureInputContext): an unknown start
+--- let a mid-word rule beat the word-start mask that guards it, so « arrête »
+--- typed after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
+--- Any other context change (a title, a focused element, the cache's TTL)
+--- leaves the caret where it was, possibly mid-word: a browser's address bar
+--- raises them while a word is typed, and a word start there made « ab »,
+--- reset, « c » offer and fire « c’est » (maintainer report of 2026-12-09).
+--- @param focus_moved boolean Whether the focus moved to another app or window.
+local function invalidate_window_context(focus_moved)
 	CoreState.undoable = nil
 	CoreState.buffer = ""
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
-	CoreState.start_is_word_boundary = true
+	CoreState.start_is_word_boundary = focus_moved == true
 	CoreState.start_is_line_start = false
 	TerminatorReplay.discard_pending("window context changed", true)
 	LLMBridge.set_runtime_quarantined(true)
@@ -878,6 +889,38 @@ end
 --- @return boolean
 function M.is_processing_paused()
 	return CoreState.processing_paused
+end
+
+-- The Ergopti fields that record raw keys and have the focus now (owner -> true).
+local _recording_fields = {}
+
+--- Withholds the layout emulation and the hotstrings while an Ergopti field
+--- that records a trigger, a key or a shortcut has the focus (maintainer
+--- decision of 2026-11-25): that field receives the raw keys, every other
+--- Ergopti field types like any other application. Each field holds its own
+--- claim, so one field losing the focus never frees another's.
+--- @param owner string The recording field, e.g. "hotstring_editor".
+--- @param held boolean Whether that field has the focus.
+function M.set_recording_field(owner, held)
+	assert(type(owner) == "string" and owner ~= "", "set_recording_field: owner must be a non-empty string")
+	assert(type(held) == "boolean", "set_recording_field: held must be a boolean")
+	_recording_fields[owner] = held or nil
+	local any_held = next(_recording_fields) ~= nil
+	if any_held == CoreState.recording_field_held then return end
+	CoreState.recording_field_held = any_held
+	-- The typed text before or during the recording is not the text the next
+	-- key continues, and a dead key pending in the emulation must not compose
+	-- into the recorded keys.
+	LayoutEmulation.drop_pending_dead_key()
+	discard_paused_text_context()
+	Logger.debug(LOG, "Recording field %s: emulation and hotstrings %s.", owner,
+		any_held and "withheld" or "restored")
+end
+
+--- Whether an Ergopti recording field has the focus.
+--- @return boolean
+function M.is_recording_field_held()
+	return CoreState.recording_field_held == true
 end
 
 --- Returns the opaque input lifecycle shared by callback-owned hotstring work.
@@ -1798,6 +1841,10 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		if game_consumed then return true end
 		if game_mode == GameChat.GAME then return false end
 	end
+	-- An Ergopti field that records a trigger, a key or a shortcut has the
+	-- focus (M.set_recording_field): the key reaches it raw, with neither the
+	-- emulation nor the hotstrings.
+	if not internal_loopback and CoreState.recording_field_held == true then return false end
 	-- A key that waited behind the main thread may already be in the application
 	-- (SyntheticInput.STALE_PHYSICAL_EVENT_MS): an expansion or a repeat built on
 	-- it now would delete or retype text the user never saw that way. It passes
@@ -1834,12 +1881,15 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	if type(window_generation) == "number"
 		and window_generation ~= _last_window_context_generation
 	then
+		local focus_moved = km_utils.focus_moved_since(_last_window_context_generation)
+			or _last_input_navigated
 		_last_window_context_generation = window_generation
 		-- A focus/title transition severs every relationship between the rolling
 		-- buffer and the new cursor. Keep a held physical terminator untouched here:
 		-- replaying it after focus moved would inject the old app's key into the new.
-		invalidate_window_context()
+		invalidate_window_context(focus_moved)
 	end
+	_last_input_navigated = keyCode == Keycodes.TAB or keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER
 	if is_ignored ~= false then
 		return internal_loopback == true
 	end
@@ -2183,6 +2233,13 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	if keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER or keyCode == Keycodes.TAB then
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
+	end
+	-- Tab and Shift+Tab move to another field or cell in a form: whatever the
+	-- end characters say, the next run is a new word (maintainer, 2026-12-09).
+	if keyCode == Keycodes.TAB then
+		CoreState.buffer = ""
+		CoreState.start_is_word_boundary = true
+		CoreState.start_is_line_start = false
 	end
 
 	-- A bare Return in a terminal submits the line: the prompt that follows is
@@ -2693,6 +2750,7 @@ mouse_tap = eventtap.new(
 		-- by default the next run is a new word, as on the other drivers.
 		CoreState.start_is_word_boundary = CoreState.click_resets_word == true
 		CoreState.start_is_line_start = false
+		_last_input_navigated = CoreState.click_resets_word == true
 		cancel_action_preview_recovery()
 		LLMBridge.set_runtime_quarantined(true)
 		local scheduled = SyntheticInput.defer_after_callback("keymap mouse reset",

@@ -98,8 +98,8 @@ function M.register(helpers, shared)
 			for _, platform in ipairs(neo_vectors.platforms) do
 				local model = Engine.compile(neo[platform])
 				helpers.assert_true(Engine.holds_modifier_key(model, "AltRight"), platform .. ": AltGr holds Mod4")
-				helpers.assert_eq(Engine.holds_modifier_key(model, "CapsLock"), platform ~= "macos",
-					platform .. ": Caps Lock holds Mod3 where the hook sees it held")
+				helpers.assert_true(Engine.holds_modifier_key(model, "CapsLock"),
+					platform .. ": Caps Lock holds Mod3 (on macOS through the Karabiner relay)")
 				for _, case in ipairs(neo_vectors.cases) do
 					local listed = case.platforms == nil
 					for _, name in ipairs(case.platforms or {}) do listed = listed or name == platform end

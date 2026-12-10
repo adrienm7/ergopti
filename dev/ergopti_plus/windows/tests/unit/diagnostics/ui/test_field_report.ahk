@@ -15,11 +15,15 @@
 ;    reason, the rows to run separately and the folder; its evidence line
 ;    follows the macOS and Linux grammar;
 ; 5. the progress window: a page that loads late gets the step states so far,
-;    each change and the end reach the page, closing it during the run cancels
-;    the run, and its buttons open the run's folder, copy its report and file
-;    its issue with the evidence line; the command opens it, a second click
-;    brings it back, and without a window the run goes on and its report opens
-;    in the one-click dialog.
+;    each change and the end reach the page, and its buttons open the run's
+;    folder, copy its report and file its issue with the evidence line; the
+;    command opens it, a second click brings it back;
+; 6. the run never goes on unseen (field report 2026-12-09): Close and the
+;    close box during the run ask first, continuing keeps the window or opens
+;    it again, a window that cannot open stops the run and its report opens in
+;    the one-click dialog, and each step but the input probes raises it;
+; 7. a run its driver died under is told once at the next start, with its
+;    step, its cause and its folder; the input probes' window can be skipped.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -172,7 +176,10 @@ _TFR_CancelClosesTheRun() {
 		AssertFalse(Session.CancelInApp(), "nothing is left to cancel")
 		DoneText := FSReadUtf8Exact(Run["dir"] . "\" . Session.Spec["files"]["done"])
 		AssertContains(DoneText, '"interrupted":true', "a cancelled run is closed as interrupted")
-		AssertContains(DoneText, '"cause":"cancelled"', "its cause is named")
+		Done := JsonParse(DoneText)
+		AssertEqual("cancelled", Done["cause"]["kind"], "its cause is named as macOS and Linux name it")
+		AssertEqual("user_cancelled", Done["cause"]["reason"])
+		AssertEqual("field_network", Done["cause"]["step"], "with the step it stopped at")
 		AssertEqual(1, Finished.Length, "the observer is told once")
 		AssertTrue(Finished[1]["interrupted"])
 	} finally {
@@ -279,23 +286,36 @@ _TFR_JoinCodes(Codes) {
 	return Joined
 }
 
-; A progress over recording effects, bound to a recording window.
+; A progress over recording effects, bound to a recording window. The stop
+; question is held in Box.Asked until the test answers it; a reopen binds a
+; fresh recording window unless Box.ReopenOk is false.
 _TFR_Progress(Box, CopyOk := true, IssueOk := true) {
 	Effects := Map(
 		"open_folder", (Dir) => (Box.Opened.Push(Dir), true),
 		"copy", (Text) => (Box.Copies.Push(Text), CopyOk),
 		"issue", (Line, Text) => (Box.Issues.Push(Line . "|" . Text), IssueOk))
-	Progress := FieldReportProgress(Effects, (Step) => (Step["check"] == "network" ? "Network" : ""),
-		() => (Box.Cancelled += 1, true))
-	Window := {Pushed: Box.Pushed}
-	Window.Push := (Self, Json) => (Self.Pushed.Push(Json), true)
-	Window.Close := (Self) => (Box.Closed += 1)
-	Progress.Bind(Window)
+	Progress := 0
+	Ports := Map(
+		"confirm_stop", (Done) => Box.Asked.Push(Done),
+		"reopen", () => (Box.Reopened += 1, Box.ReopenOk ? (Progress.Bind(_TFR_Window(Box)), true) : false),
+		"raise", (Step) => Box.Raised.Push(Step["id"]))
+	Progress := FieldReportProgress(Effects, (Step) => (Step.Get("check", "") == "network" ? "Network" : ""),
+		() => (Box.Cancelled += 1, true), Ports)
+	Progress.Bind(_TFR_Window(Box))
 	return Progress
 }
 
+; A recording window.
+_TFR_Window(Box) {
+	Window := {Pushed: Box.Pushed}
+	Window.Push := (Self, Json) => (Self.Pushed.Push(Json), true)
+	Window.Close := (Self) => (Box.Closed += 1)
+	return Window
+}
+
 _TFR_Box() {
-	return {Pushed: [], Opened: [], Copies: [], Issues: [], Cancelled: 0, Closed: 0}
+	return {Pushed: [], Opened: [], Copies: [], Issues: [], Cancelled: 0, Closed: 0, Asked: [], Reopened: 0,
+		ReopenOk: true, Raised: []}
 }
 
 _TFR_ProgressRun() {
@@ -360,25 +380,99 @@ _TFR_ProgressCancels() {
 	Progress.Attach(_TFR_ProgressRun())
 	Progress.OnAction("cancel")
 	AssertEqual(1, Box.Cancelled, "Stop cancels the run")
-	Progress.OnAction("close")
-	AssertEqual(2, Box.Cancelled, "closing the window during the run cancels it")
-	AssertEqual(1, Box.Closed)
-	Boxed := _TFR_Box()
-	BoxedProgress := _TFR_Progress(Boxed)
-	BoxedProgress.Attach(_TFR_ProgressRun())
-	BoxedProgress.OnClosed()
-	BoxedProgress.OnClosed()
-	AssertEqual(1, Boxed.Cancelled, "the close box cancels the run once")
 	Ended := _TFR_Box()
 	EndedProgress := _TFR_Progress(Ended)
 	EndedProgress.Attach(_TFR_ProgressRun())
 	EndedProgress.Finished(_TFR_ProgressSummary(), "the report")
 	EndedProgress.OnAction("close")
+	AssertEqual(0, Ended.Asked.Length, "a finished run closes without a question")
 	AssertEqual(0, Ended.Cancelled, "a finished run is not cancelled")
 	AssertEqual(1, Ended.Closed)
 }
-Test("field report: closing the progress window during the run cancels it (field-report-window)",
+Test("field report: Stop cancels the run and Close after the end closes the window (field-report-window)",
 	_TFR_ProgressCancels)
+
+; Field report 2026-12-09: one key on the focused Close button cancelled the
+; run and closed its window with nothing said.
+_TFR_CloseAsksFirst() {
+	Box := _TFR_Box()
+	Progress := _TFR_Progress(Box)
+	Progress.Attach(_TFR_ProgressRun())
+	Progress.OnAction("close")
+	AssertEqual(1, Box.Asked.Length, "Close during the run asks first")
+	AssertEqual(0, Box.Cancelled, "nothing is cancelled before the answer")
+	AssertEqual(0, Box.Closed, "the window stays while it asks")
+	Progress.OnAction("close")
+	AssertEqual(1, Box.Asked.Length, "one question at a time")
+	Box.Asked[1].Call(false)
+	AssertEqual(0, Box.Cancelled, "« Continuer » keeps the run going")
+	AssertEqual(0, Box.Closed)
+	AssertTrue(IsObject(Progress.Window), "and its window")
+	Progress.OnAction("close")
+	Box.Asked[2].Call(true)
+	AssertEqual(1, Box.Cancelled, "stopping cancels the run")
+	AssertEqual(1, Box.Closed, "and closes its window")
+	; The close box (or anything else) closed the window during the run
+	Gone := _TFR_Box()
+	GoneProgress := _TFR_Progress(Gone)
+	GoneProgress.Attach(_TFR_ProgressRun())
+	GoneProgress.OnClosed()
+	GoneProgress.OnClosed()
+	AssertEqual(1, Gone.Asked.Length, "a closed window asks once")
+	AssertEqual(0, Gone.Cancelled)
+	Gone.Asked[1].Call(false)
+	AssertEqual(1, Gone.Reopened, "continuing opens the window again")
+	AssertEqual(0, Gone.Cancelled)
+	GoneProgress.OnReady()
+	AssertEqual("init", JsonParse(Gone.Pushed[Gone.Pushed.Length])["type"], "the page opened again gets every state")
+	Lost := _TFR_Box()
+	Lost.ReopenOk := false
+	LostProgress := _TFR_Progress(Lost)
+	LostProgress.Attach(_TFR_ProgressRun())
+	LostProgress.OnClosed()
+	Lost.Asked[1].Call(false)
+	AssertEqual(1, Lost.Cancelled, "a window that cannot open again stops the run: never unseen")
+	Late := _TFR_Box()
+	LateProgress := _TFR_Progress(Late)
+	LateProgress.Attach(_TFR_ProgressRun())
+	LateProgress.OnAction("close")
+	LateProgress.Finished(_TFR_ProgressSummary(), "the report")
+	Late.Asked[1].Call(true)
+	AssertEqual(0, Late.Cancelled, "an answer after the end cancels nothing")
+}
+Test("field report: Close and the close box during the run ask before stopping it (field-report-window)",
+	_TFR_CloseAsksFirst)
+
+_TFR_RaisesEachStep() {
+	Box := _TFR_Box()
+	Progress := _TFR_Progress(Box)
+	Progress.Attach(_TFR_ProgressRun())
+	Progress.Started(Map("id", "field_network", "check", "network"))
+	AssertEqual(1, Box.Raised.Length, "a step raises the window")
+	Progress.Detach(Progress.Window)
+	Progress.Started(Map("id", "field_composer", "check", "composer"))
+	AssertEqual(1, Box.Raised.Length, "no window, nothing to raise")
+	Fronts := {Count: 0}
+	Fake := {Observer: 0}
+	Run := Map("request_id", "app-1", "dir", "C:\fr", "steps", [Map("id", "field_network", "check", "network"),
+		Map("id", "field_send_probe", "check", "send_probe")], "not_run", [])
+	Fake.SubmitInApp := (Self, Observer, &Reason) => (Self.Observer := Observer, Reason := "", Run)
+	Fake.CancelInApp := (Self) => true
+	Owner := {Value: 0}
+	Deps := Map("session", () => Fake, "notify", (Text) => 0, "busy", (Text) => 0,
+		"window", (Progress) => (Owner.Value := Progress, Progress.Bind(_TFR_Window(_TFR_Box())), true),
+		"front", () => (Fronts.Count += 1, true), "show", (Title, Text) => 0, "ask", (*) => 0,
+		"effects", Map("open_folder", (Dir) => true, "copy", (Text) => true, "issue", (Line, Text) => true))
+	try {
+		AssertTrue(FieldReport_Command(Deps))
+		Fake.Observer["step_started"].Call(1, Run["steps"][1])
+		AssertEqual(1, Fronts.Count, "a step brings the window in front")
+		Fake.Observer["step_started"].Call(2, Run["steps"][2])
+		AssertEqual(1, Fronts.Count, "an input probe keeps its own window's focus")
+	} finally _FieldReport_SetBusy(false)
+}
+Test("field report: each step but the input probes brings the window in front (field-report-window)",
+	_TFR_RaisesEachStep)
 
 _TFR_ProgressActions() {
 	Box := _TFR_Box()
@@ -453,20 +547,33 @@ _TFR_WindowHost() {
 	Progress.Detach(Progress.Window)
 	Progress.OnClosed()
 	AssertEqual(0, Box.Cancelled, "a detached window cancels nothing")
+	AssertEqual(0, Box.Asked.Length, "nor asks")
 	Progress.OnReady()
 	AssertEqual(0, Box.Pushed.Length, "a detached window takes no push")
+	; The close box during the run asks and keeps the window
+	Asked := {Count: 0}
+	Running := {}
+	Running.Running := (Self) => true
+	Running.OnAction := (Self, Name) => (Asked.Count += (Name == "close"))
+	Boxed := FieldReportWindow()
+	Boxed.Owner := Running
+	AssertTrue(Boxed._OnClose(), "the close box during the run is held")
+	AssertEqual(1, Asked.Count, "and asks through Close")
+	AssertTrue(IsObject(Boxed.Owner), "the window keeps its owner")
 }
 Test("field report: the progress window is a WebViewHost that tells its owner once (field-report-window)",
 	_TFR_WindowHost)
 
 _TFR_Command() {
 	Box := {Refusals: [], Notes: [], Shown: [], Windows: 0, Fronts: 0, Owner: 0, RefuseWindow: false, Cancelled: 0}
+	Fake := {Observer: 0}
 	Run := Map("request_id", "app-1", "dir", "C:\fr\results\app-1",
 		"steps", [Map("id", "field_network", "check", "network")], "not_run", [])
-	Fake := {Observer: 0}
 	Fake.SubmitInApp := (Self, Observer, &Reason) => (Self.Observer := Observer, Reason := "", Run)
-	Fake.CancelInApp := (Self) => (Box.Cancelled += 1, true)
-	Deps := Map("session", () => Fake,
+	; As the session does: the cancelled run ends at once and tells its observer
+	Fake.CancelInApp := (Self) => (Box.Cancelled += 1,
+		Self.Observer["finished"].Call(Map("request_id", "app-1", "interrupted", true), Run["dir"]), true)
+	Deps := Map("session", () => Fake, "ask", (*) => 0,
 		"notify", (Text) => Box.Notes.Push(Text),
 		"busy", (Text) => Box.Refusals.Push(Text),
 		"window", (Owner) => (Box.Windows += 1, Box.Owner := Owner, !Box.RefuseWindow),
@@ -487,16 +594,169 @@ _TFR_Command() {
 		AssertTrue(InStr(Box.Owner.Text, "C:\fr\results\app-1") > 0, "the report names its folder")
 		AssertEqual("C:\fr\results\app-1", Box.Owner.Summary["dir"])
 		AssertEqual(0, Box.Shown.Length, "the report stays in its window")
-		Box.RefuseWindow := true
-		AssertTrue(FieldReport_Command(Deps), "without a window the run still starts")
-		AssertEqual(1, Box.Notes.Length, "the start is announced")
-		AssertFalse(FieldReport_Command(Deps), "a second click starts nothing")
-		AssertEqual(1, Box.Refusals.Length, "with no window to bring back, it is refused")
-		Fake.Observer["finished"].Call(Map("request_id", "app-1", "interrupted", false), Run["dir"])
-		AssertEqual(1, Box.Shown.Length, "the report opens in the one-click dialog")
-		AssertTrue(InStr(Box.Shown[1], t("menu.debug.field_report") . "|") == 1, Box.Shown[1])
 		AssertEqual(0, Box.Cancelled, "no run was cancelled")
+		; Field report 2026-12-09: a run never goes on unseen
+		Box.RefuseWindow := true
+		AssertTrue(FieldReport_Command(Deps), "the run was handed to the session")
+		AssertEqual(1, Box.Cancelled, "without a window the run stops")
+		AssertEqual(0, Box.Notes.Length, "it does not go on behind a notice")
+		AssertEqual(1, Box.Shown.Length, "its report opens in the one-click dialog")
+		AssertTrue(InStr(Box.Shown[1], t("menu.debug.field_report") . "|") == 1, Box.Shown[1])
+		AssertFalse(_FieldReport_Busy(), "the next click may start a run")
 	} finally _FieldReport_SetBusy(false)
 }
-Test("field report: the command opens the progress window, or the dialog without one (field-report-window)",
+Test("field report: the command opens the progress window, and stops the run without one (field-report-window)",
 	_TFR_Command)
+
+
+
+
+
+; ================================================
+; ================================================
+; ======= 5/ The run its driver died under =======
+; ================================================
+; ================================================
+
+; Writes one field run document under the results folder.
+_TFR_Write(Results, Path, Text) {
+	Full := Results . "\" . Path
+	SplitPath(Full, , &Dir)
+	DirCreate(Dir)
+	FileAppend(Text, Full, "UTF-8-RAW")
+}
+
+_TFR_InterruptedRuns() {
+	global _SharedDir
+	Spec := FieldRun_LoadProtocol(_SharedDir . "\diagnostics\data\field_run_protocol.json")
+	Folder := _TFR_Folder()
+	Results := Folder . "\results"
+	Accepted := '{"schema":1,"steps":["field_boot_cost","field_network","field_composer"]}'
+	try {
+		AssertFalse(IsObject(FieldRun_TakeInterruptedInApp(Folder)), "no run, nothing to tell")
+		; An older run, finished; a collector's run is never told
+		_TFR_Write(Results, "app-20261208T100000Z\accepted.json", Accepted)
+		_TFR_Write(Results, "app-20261208T100000Z\done.json", '{"interrupted":false}')
+		_TFR_Write(Results, "zz-collector\accepted.json", Accepted)
+		AssertFalse(IsObject(FieldRun_TakeInterruptedInApp(Folder)), "a finished run is not told")
+		; A crash: no done marker; the step is the first without a result
+		_TFR_Write(Results, "app-20261209T095000Z\accepted.json", Accepted)
+		_TFR_Write(Results, "app-20261209T095000Z\01_field_boot_cost.json", '{"verdict":"pass"}')
+		Run := FieldRun_TakeInterruptedInApp(Folder)
+		Assert(IsObject(Run), "the latest run its driver died under is found")
+		AssertEqual("app-20261209T095000Z", Run["request_id"])
+		AssertEqual(2, Run["index"])
+		AssertEqual("field_network", Run["step"])
+		AssertEqual(3, Run["total"])
+		AssertEqual("lost", Run["kind"])
+		AssertEqual("no_teardown", Run["reason"])
+		Done := JsonParse(FSReadUtf8Exact(Run["dir"] . "\done.json"))
+		AssertTrue(Done["reported"] == true && Done["interrupted"] == true, "it is marked reported")
+		AssertEqual("lost", Done["cause"]["kind"])
+		AssertFalse(IsObject(FieldRun_TakeInterruptedInApp(Folder)), "and told once")
+		; A reload's teardown names its cause and step
+		_TFR_Write(Results, "app-20261209T110000Z\accepted.json", Accepted)
+		_TFR_Write(Results, "app-20261209T110000Z\done.json", '{"schema":1,"request_id":"app-20261209T110000Z",'
+			. '"pid":1,"interrupted":true,"finished_at":"x","verdicts":{},"order":[],'
+			. '"cause":{"kind":"reload","reason":"reload","step":"field_composer"}}')
+		Run := FieldRun_TakeInterruptedInApp(Folder)
+		AssertEqual("reload", Run["kind"])
+		AssertEqual(3, Run["index"], "the step its teardown named")
+		AssertEqual("field_composer", Run["step"])
+		Text := FSReadUtf8Exact(Run["dir"] . "\done.json")
+		AssertContains(Text, '"interrupted":true', "JSON true stays true")
+		AssertContains(Text, '"reported":true')
+		AssertContains(Text, '"order":[]', "an empty order stays a list")
+		; The person's own stop is not told
+		_TFR_Write(Results, "app-20261209T120000Z\accepted.json", Accepted)
+		_TFR_Write(Results, "app-20261209T120000Z\done.json",
+			'{"interrupted":true,"cause":{"kind":"cancelled","reason":"user_cancelled","step":"none"}}')
+		AssertFalse(IsObject(FieldRun_TakeInterruptedInApp(Folder)), "a cancelled run is not told")
+	} finally try DirDelete(Folder, true)
+}
+Test("field report: the next start finds the in-app run its driver died under, once (field-report-interrupted)",
+	_TFR_InterruptedRuns)
+
+; The teardown closes a running in-app run with the reload or exit cause the
+; next start tells.
+_TFR_TeardownNamesItsCause() {
+	Folder := _TFR_Folder()
+	Session := 0
+	Runners := Map("network", (Spec, Done) => true, "composer", (Spec, Done) => Done.Call("pass", []))
+	try {
+		Session := _TFR_Session(Folder, Runners)
+		Run := Session.SubmitInApp(Map(), &Reason)
+		Session.Stop(FieldRun_ShutdownCause("Reload"))
+		Session := 0
+		Done := JsonParse(FSReadUtf8Exact(Run["dir"] . "\done.json"))
+		AssertEqual("reload", Done["cause"]["kind"])
+		AssertEqual("reload", Done["cause"]["reason"])
+		AssertEqual("field_network", Done["cause"]["step"])
+		AssertEqual("exit", FieldRun_ShutdownCause("Logoff")["kind"])
+		AssertEqual("logoff", FieldRun_ShutdownCause("Logoff")["reason"])
+		AssertEqual("unknown", FieldRun_ShutdownCause("")["reason"])
+		Told := FieldRun_TakeInterruptedInApp(Folder . "\run")
+		Assert(IsObject(Told), "a run cut short by a reload is told")
+		AssertEqual(1, Told["index"])
+	} finally {
+		if IsObject(Session)
+			try Session.Stop()
+		try DirDelete(Folder, true)
+	}
+}
+Test("field report: a run cut short by a reload or an exit names its cause (field-report-interrupted)",
+	_TFR_TeardownNamesItsCause)
+
+_TFR_InterruptedNotice() {
+	Run := Map("request_id", "app-1", "dir", "C:\fr\app-1", "index", 2, "step", "field_network", "total", 6,
+		"kind", "reload", "reason", "reload")
+	Translate := (Key) => (Key == "field_report.interrupted.body" ? "{1}/{2} {3}: {4} in {5}" : "[" . Key . "]")
+	AssertEqual("2/6 [field_report.step_title.field_network]: [field_report.interrupted.cause.reload] (reload)"
+		. " in C:\fr\app-1", FieldReport_InterruptedText(Run, Translate))
+	Odd := Map("request_id", "app-1", "dir", "C:\fr", "index", 0, "step", "", "total", 6, "kind", "weird",
+		"reason", "x")
+	AssertEqual("?/6 [field_report.interrupted.no_step]: [field_report.interrupted.cause.unknown] (x) in C:\fr",
+		FieldReport_InterruptedText(Odd, Translate))
+	Box := {Asked: [], Opened: []}
+	Deps := Map("interrupted", () => Run,
+		"ask", (Title, Text, First, Second, Done) => Box.Asked.Push({Title: Title, First: First, Done: Done}),
+		"open_folder", (Dir) => (Box.Opened.Push(Dir), true))
+	AssertTrue(FieldReport_ShowInterruptedRun(Deps), "the run is told")
+	AssertEqual(t("field_report.interrupted.title"), Box.Asked[1].Title)
+	AssertEqual(t("field_report.open_explorer"), Box.Asked[1].First, "its first button shows the folder")
+	Box.Asked[1].Done.Call("")
+	AssertEqual(0, Box.Opened.Length, "closing it opens nothing")
+	Box.Asked[1].Done.Call(Box.Asked[1].First)
+	AssertEqual("C:\fr\app-1", Box.Opened[1], "the partial report's folder")
+	Deps["interrupted"] := () => 0
+	AssertFalse(FieldReport_ShowInterruptedRun(Deps), "nothing to tell, no notice")
+	AssertTrue(InStr(FileRead(_DriverDir . "\ErgoptiPlus.ahk", "UTF-8"), "try FieldReport_ShowInterruptedRun()") > 0,
+		"the boot tells it")
+	AssertTrue(InStr(_DriverFuncBody("Ergopti_OnShutdown"), "FieldRun_Stop(FieldRun_ShutdownCause(reason))") > 0,
+		"the teardown names its cause")
+}
+Test("field report: the notice tells the step, the cause and the folder (field-report-interrupted)",
+	_TFR_InterruptedNotice)
+
+; « Passer ce test » in the input probe window ends the step as skipped.
+_TFR_InputProbeSkip() {
+	Settled := []
+	_FieldRun_InputProbeAfterNotice(() => Map("state", "aborted", "reason", "skipped"), _FieldRun_SendProbeCodes,
+		(Verdict, Codes) => Settled.Push(Verdict . ":" . _TFR_JoinCodes(Codes)))
+	AssertEqual("skip:skipped_by_person", Settled[1])
+	Owner := {Active: true, Retired: false, Skipped: false}
+	AssertTrue(_IP_TargetSkip(Owner), "the skip retires the target")
+	AssertTrue(Owner.Retired && Owner.Skipped)
+	AssertFalse(_IP_TargetSkip(Owner), "once")
+	Result := Map("state", "aborted", "reason", "foreground", "pass", false)
+	_IP_SkippedReason(Map("owner", Owner), Result)
+	AssertEqual("skipped", Result["reason"], "a check stopped by the skip says so")
+	Finished := Map("state", "done", "reason", "", "pass", true)
+	_IP_SkippedReason(Map("owner", Owner), Finished)
+	AssertEqual("", Finished["reason"], "a finished check keeps its result")
+	Body := _DriverFuncBody("_IP_OpenTarget")
+	AssertTrue(InStr(Body, 't("field_check.scratch.instruction")') > 0, "the window says what it does")
+	AssertTrue(InStr(Body, 't("field_check.scratch.skip")') > 0, "and offers « Passer ce test »")
+}
+Test("field report: an input probe can be skipped from its window (field-report-input-probes)",
+	_TFR_InputProbeSkip)

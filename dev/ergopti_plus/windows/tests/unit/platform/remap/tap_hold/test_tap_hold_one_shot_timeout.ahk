@@ -84,13 +84,15 @@ _THOS_CommitWritesTheLeaf() {
 	FileAppend("", Path, "UTF-8-RAW")
 	Reloads := 0
 	Reload := () => (Reloads += 1, "reloaded")
+	SavedMs := TapHoldOneShotTimeoutMs()
 	try {
 		for _, Bad in [-1, 2.5, "3000", 2147483648]
 			AssertEqual(false, _TH_CommitOneShotTimeoutMs(Bad, Path, Reload), "refused: " . String(Bad))
 		AssertEqual(0, Reloads, "a refused timeout never reloads")
 		AssertEqual("", FileRead(Path, "UTF-8"), "a refused timeout writes nothing")
 		AssertEqual("reloaded", _TH_CommitOneShotTimeoutMs(3000, Path, Reload), "a commit answers with its reload")
-		AssertEqual(1, Reloads, "a commit reloads once")
+		AssertEqual(1, Reloads, "a commit follows once")
+		AssertEqual(3000, TapHoldOneShotTimeoutMs(), "the committed timeout is in force at once, without a reload")
 		Parsed := TOML_ParseFreshFile(Path)
 		AssertEqual(3000, Parsed[ConfigLeaf.TAP_HOLDS][ConfigLeaf.STICKY_TIMEOUT_MS], "the timeout reaches the file")
 		Answer := { Result: "OK", Value: "4000" }
@@ -110,7 +112,10 @@ _THOS_CommitWritesTheLeaf() {
 		Parsed := TOML_ParseFreshFile(Path)
 		Section := Parsed.Has(ConfigLeaf.TAP_HOLDS) ? Parsed[ConfigLeaf.TAP_HOLDS] : Map()
 		AssertFalse(Section.Has(ConfigLeaf.STICKY_TIMEOUT_MS), "the default is an absent leaf, as on macOS")
-	} finally FileDelete(Path)
+	} finally {
+		TapHoldSetOneShotTimeoutMs(SavedMs)
+		FileDelete(Path)
+	}
 }
-Test("tap-hold menu: the one-shot timeout commits its leaf, then reloads once (one-shot-timeout-setting)",
+Test("tap-hold menu: the one-shot timeout commits its leaf and is in force live (one-shot-timeout-setting, menu-live-apply-2026-12-09)",
 	_THOS_CommitWritesTheLeaf)

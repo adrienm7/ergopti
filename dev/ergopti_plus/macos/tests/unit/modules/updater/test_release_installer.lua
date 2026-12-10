@@ -163,6 +163,41 @@ helpers.describe("release_installer: staging and replacement dispatch", function
 		helpers.assert_nil(results[4][1])
 	end)
 
+	-- The Versions window read « Downloading » for the whole transfer: the
+	-- download port had no progress callback.
+	helpers.it("(release-install-progress) the growing archive reaches the progress observer", function()
+		local done_callback, ticks, cancelled = nil, {}, 0
+		Installer._spawn = function(_, _, on_done)
+			done_callback = on_done
+			return { start = function() return true end }
+		end
+		Installer._every = function(_, fn) ticks[#ticks + 1] = fn; return {} end
+		Installer._cancel = function() cancelled = cancelled + 1 end
+		local sizes = { 100, 100, 900 }
+		Installer._file_size = function(path)
+			helpers.assert_true(path:match("/release%.zip$") ~= nil, "the size read is the archive's: " .. path)
+			return table.remove(sizes, 1)
+		end
+		local asset = { tag = TAG, version = "0.0.0-dev.139", url = URL, digest = DIGEST, format = "zip", size = 800 }
+		local told = {}
+		helpers.assert_true(Installer.stage(asset, function() end,
+			function(done, total) told[#told + 1] = done .. "/" .. tostring(total) end))
+		helpers.assert_eq(#ticks, 1, "one size poll per download")
+		ticks[1](); ticks[1](); ticks[1]()
+		helpers.assert_eq(told, { "100/800", "800/800" }, "a new size each frame, capped at the declared one")
+		done_callback(10, "FAILED native:offline\n", "")
+		helpers.assert_eq(cancelled, 1, "the poll stops with the download")
+	end)
+
+	helpers.it("(release-install-progress) the declared asset size travels with the asset", function()
+		local asset = Installer.find_asset({ tag_name = TAG, assets = { { name = IDS.asset, browser_download_url = URL,
+			digest = "sha256:" .. DIGEST, size = 1234 } } }, IDS)
+		helpers.assert_eq(asset.size, 1234)
+		asset = Installer.find_asset({ tag_name = TAG, assets = { { name = IDS.asset, browser_download_url = URL,
+			digest = "sha256:" .. DIGEST, size = -1 } } }, IDS)
+		helpers.assert_nil(asset.size, "an invalid size is dropped, not shown")
+	end)
+
 	helpers.it("refuses a stage receipt naming a different application", function()
 		local callback, result
 		Installer._spawn = function(_, _, on_done)
@@ -451,6 +486,11 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 		elseif opts.previous == "symlink" then
 			assert(sh("ln -s missing " .. quote(previous)) == 0)
 		end
+		local older_failed = app .. ".failed-12345"
+		if opts.older_failed then
+			assert(sh("mkdir -p " .. quote(older_failed)) == 0)
+			write(older_failed .. "/marker", "older")
+		end
 
 		if opts.ready_capable then
 			local capability = staged .. Installer.BOOT_READY_CAPABILITY
@@ -496,6 +536,7 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 			previous_file = read(previous), previous_link = sh("test -L " .. quote(previous)) == 0,
 			app_path = app,
 			failed = read(app .. ".failed-" .. (output:match("new one is at .-%.failed%-(%d+)") or "none") .. "/marker"),
+			older_failed = read(older_failed .. "/marker"),
 		}
 		sh("rm -rf " .. quote(dir))
 		return result
@@ -550,13 +591,17 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 
 	-- The Windows swap keeps a new build only once it signals boot-ready and
 	-- survives its probation; the macOS swap only renamed and opened.
-	helpers.it("keeps the chosen app once its boot reports ready and survives the probation", function()
+	-- The previous app kept after a healthy start was a superseded download that
+	-- also refused every later install (« Move the existing backup »).
+	helpers.it("(update-superseded-deleted) keeps the chosen app once its boot reports ready and deletes the previous one", function()
 		local result = swap_with_live_pid({ ready_capable = true })
 		helpers.assert_eq(result.status, 0, result.output)
 		helpers.assert_eq(result.app, "chosen")
-		helpers.assert_eq(result.previous, "installed")
+		helpers.assert_nil(result.previous, "the superseded app is deleted after a healthy start")
+		helpers.assert_eq(result.previous_link, false)
 		helpers.assert_eq(result.opened, "ready " .. result.app_path .. "\n", "opened once, with the boot-ready token")
 		helpers.assert_contains(result.output, "reported a healthy start")
+		helpers.assert_contains(result.output, "is removed")
 	end)
 
 	helpers.it("puts the previous app back when the chosen one never reports its boot", function()
@@ -567,6 +612,16 @@ helpers.describe("release_installer: the replacement script under /bin/sh", func
 		helpers.assert_eq(result.opened, "ready " .. result.app_path .. "\n" .. result.app_path .. "\n",
 			"the chosen app was opened with its token, then the previous one")
 		helpers.assert_contains(result.output, "did not start (no boot report)")
+	end)
+
+	-- Every failed start used to keep its whole app aside, one more per failure.
+	helpers.it("(update-failed-latest) keeps only the latest build that did not start and deletes earlier ones", function()
+		local result = swap({ ready_capable = true, older_failed = true })
+		helpers.assert_eq(result.status, 9, result.output)
+		helpers.assert_eq(result.app, "installed")
+		helpers.assert_eq(result.failed, "chosen", "the latest failed build is kept")
+		helpers.assert_nil(result.older_failed, "an earlier failed build is deleted")
+		helpers.assert_contains(result.output, "The earlier failed build")
 	end)
 
 	helpers.it("puts the previous app back when the chosen one quits during the probation", function()

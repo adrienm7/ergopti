@@ -156,19 +156,30 @@ helpers.describe("word delimiter admission", function()
 		end
 		local add = find(menu)
 		helpers.assert_true(add ~= nil)
+		-- The entry is asynchronous (the daemon keeps reading the keyboard while it
+		-- is open): its answer arrives later; the question and the error are modal.
+		local Shell = require("core.process.adapters.shell_runner")
 		local modal = require("core.ui.ui.modal")
-		local previous, execute, calls, command = modal.run, os.execute, 0, nil
+		local previous, execute, calls, command, answer = modal.run, os.execute, 0, nil, nil
 		os.execute = function(text) command = text; return true end
 		modal.run = function(fn)
 			calls = calls + 1
-			if calls == 1 then return true, "," end
-			if calls == 3 then return fn() end
+			if calls == 2 then return fn() end
 			return true
 		end
-		local ok, err = pcall(add.fn)
+		Shell._set_async_runner(function(_, _, _, callback)
+			answer = callback
+			return { cancel = function() end, on_settled = function() end }
+		end)
+		local ok, err = pcall(function()
+			helpers.assert_true(add.fn(), "the entry dialog opens")
+			helpers.assert_type(answer, "function", "the entry answers through its callback")
+			answer({ ok = true, code = 0, stdout = ",\n" })
+		end)
+		Shell._reset_async_runner()
 		modal.run, os.execute = previous, execute
 		assert(ok, err)
-		helpers.assert_eq(calls, 3, "entry, consumption question, then error dialog")
+		helpers.assert_eq(calls, 2, "consumption question, then error dialog")
 		helpers.assert_true(command:find(string.format(require("core.i18n.engine.i18n").get("editor.hotstrings.err_id_exists"), ","), 1, true) ~= nil)
 	end)
 end)

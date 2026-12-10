@@ -169,7 +169,8 @@ function M.new(options)
 			assert(type(native[name]) == "function", "hotstrings scope native port missing: " .. name)
 		end
 	end
-	for _, name in ipairs({ "user_code_scope_snapshot", "user_code_scope_adopt", "user_code_scope_restore" }) do
+	for _, name in ipairs({ "user_code_scope_snapshot", "user_code_scope_adopt", "user_code_scope_restore",
+		"set_trigger_char" }) do
 		assert(type(Dynamic[name]) == "function", "hotstrings scope dynamic port missing: " .. name)
 	end
 	assert(type(keymap.DELAY_KEY_TO_CATEGORY) == "table", "hotstrings scope needs the legacy delay owners")
@@ -311,7 +312,13 @@ function M.new(options)
 			local value = values[owner.key]
 			if value ~= nil and owner.native ~= "dynamic" and owner.setter and current(owner.key) ~= value then
 				if keymap[owner.setter](value) ~= true then return false end
-				if owner.key == require("settings.engine.keys").LEAF.TRIGGER_CHAR and options.editor then options.editor.set_trigger_char(value) end
+				if owner.key == require("settings.engine.keys").LEAF.TRIGGER_CHAR then
+					-- The dynamic engines hold their own copy of the magic key, which
+					-- only the boot synchronisation used to give them: the scope is
+					-- live, so it hands them the new key itself.
+					if Dynamic.set_trigger_char(value) ~= true then return false end
+					if options.editor then options.editor.set_trigger_char(value) end
+				end
 			end
 		end
 		if programmable then

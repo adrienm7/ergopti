@@ -277,6 +277,37 @@ body:has(> main.layout-optimizer) {
 	max-width: 100%;
 }
 
+/* « Typed with the Ergopti+ shortcuts » (shortcut_option.js): its box with
+   its label beside it, the sections to tick in a grid that wraps. */
+.lo-shortcuts {
+	margin: var(--lo-space-4) 0 0;
+}
+
+.lo-shortcuts p {
+	margin: 0;
+}
+
+.lo-check {
+	align-items: center;
+	display: inline-flex;
+	font-weight: 600;
+	gap: var(--lo-space-2);
+}
+
+.lo-sections {
+	border: 0;
+	display: grid;
+	gap: var(--lo-space-1) var(--lo-space-3);
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+	margin: 0;
+	min-inline-size: 0;
+	padding: 0;
+}
+
+.lo-sections .lo-check {
+	font-weight: normal;
+}
+
 /* A field beside buttons: its label on the same line (the zone's character). */
 .lo-field.lo-inline {
 	align-items: center;

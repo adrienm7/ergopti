@@ -23,6 +23,7 @@ class _GCMT_World {
 		this.Selected := []
 		this.Shown := []
 		this.Registered := []
+		this.Lock := 0
 		this.Route := "held_base_key"
 		this.Installed := ""
 		this.Choices := IsObject(Choices) ? Choices : [Map("id", "0000040C", "hkl", 0x040C040C),
@@ -41,8 +42,9 @@ class _GCMT_World {
 			"qwerty", (Hkl) => Hkl == 0x04090409,
 			"installed", () => World.Installed,
 			"route", (App, Klid) => Map("strategy", World.Route),
-			"indicator", (Visible) => World.Shown.Push(Visible),
+			"indicator", (Visible, Hwnd) => World.Shown.Push(Visible),
 			"subscribe", () => 0,
+			"lock", (Callback) => World.Lock := Callback,
 			"register", (Sc) => World.Registered.Push(Sc))
 	}
 	Focus(App) {
@@ -69,33 +71,33 @@ _GCMT_GameAndChat() {
 		AssertFalse(LayoutRowIsEmulated("SC010"), "no row is Ergopti's in game mode")
 		AssertFalse(GameChatMode_TypingOn(), "no hotstring watcher, AI mirror or dictionary in game mode")
 		AssertFalse(GameChatMode_HotstringsOn())
-		AssertEqual("game", GameChatMode_OnKey(0x11, true, Map()), "W reaches the game in game mode")
-		GameChatMode_OnKey(0x11, false, Map())
-		AssertEqual("game", GameChatMode_OnKey(0x14, true, Map()), "the chat key itself reaches the game")
+		AssertEqual("game", GameChatMode_OnKey(0x11, true), "W reaches the game in game mode")
+		GameChatMode_OnKey(0x11, false)
+		AssertEqual("game", GameChatMode_OnKey(0x14, true), "the chat key itself reaches the game")
 		AssertEqual("chat", GameChatMode_State(), "the chat key opens chat mode")
 		AssertEqual("0000040C", _GCMT_Last(World.Selected), "chat mode gives the user's layout back")
 		AssertEqual(true, _GCMT_Last(World.Shown), "the chat indicator shows")
 		ShownBefore := World.Shown.Length
 		AssertTrue(GameChatMode_TypingOn() && GameChatMode_HotstringsOn(), "Ergopti types in the chat")
-		AssertEqual("game", GameChatMode_OnKey(0x14, false, Map()), "its release belongs to game mode")
-		AssertEqual(ShownBefore + 1, World.Shown.Length, "a key release in the chat shows the indicator again")
-		AssertEqual(true, _GCMT_Last(World.Shown), "the indicator stays for the whole chat")
-		GameChatMode_OnKey(0x14, true, Map()), GameChatMode_OnKey(0x14, false, Map())
+		AssertEqual("game", GameChatMode_OnKey(0x14, false), "its release belongs to game mode")
+		AssertEqual(ShownBefore, World.Shown.Length, "the indicator's own surface is drawn once for the chat")
+		GameChatMode_OnKey(0x14, true), GameChatMode_OnKey(0x14, false)
 		AssertEqual("chat", GameChatMode_State(), "typing T in the chat stays in the chat")
-		AssertEqual("chat", GameChatMode_OnKey(0x1C, true, Map("shift", true)), "Shift+Enter is a new line")
-		GameChatMode_OnKey(0x1C, false, Map())
+		GameChatMode_OnKey(0x2A, true)
+		AssertEqual("chat", GameChatMode_OnKey(0x1C, true), "Shift+Enter is a new line")
+		GameChatMode_OnKey(0x1C, false), GameChatMode_OnKey(0x2A, false)
 		AssertEqual("chat", GameChatMode_State())
-		AssertEqual("chat", GameChatMode_OnKey(0x1C, true, Map()), "Enter is typed by Ergopti")
+		AssertEqual("chat", GameChatMode_OnKey(0x1C, true), "Enter is typed by Ergopti")
 		AssertEqual("game", GameChatMode_State(), "Enter sends and gives game mode back")
 		AssertEqual("00000409", _GCMT_Last(World.Selected), "QWERTY again")
 		AssertEqual(false, _GCMT_Last(World.Shown), "the indicator hides")
-		GameChatMode_OnKey(0x1C, false, Map())
-		GameChatMode_OnKey(0x14, true, Map()), GameChatMode_OnKey(0x14, false, Map())
+		GameChatMode_OnKey(0x1C, false)
+		GameChatMode_OnKey(0x14, true), GameChatMode_OnKey(0x14, false)
 		AssertEqual("chat", GameChatMode_State())
 		AssertFalse(GameChatMode_TryResyncChord("SC010"), "another AltGr chord is the layer's")
 		AssertTrue(GameChatMode_TryResyncChord("SC029"), "AltGr + Backquote is the resync")
 		AssertEqual("game", GameChatMode_State(), "the resync forces game mode back")
-		GameChatMode_OnKey(0x14, true, Map()), GameChatMode_OnKey(0x14, false, Map())
+		GameChatMode_OnKey(0x14, true), GameChatMode_OnKey(0x14, false)
 		World.Focus("discord.exe")
 		AssertEqual("none", GameChatMode_State(), "another window is no game")
 		AssertEqual("0000040C", _GCMT_Last(World.Selected), "the user's layout comes back")
@@ -113,6 +115,108 @@ _GCMT_GameAndChat() {
 }
 Test("game chat mode: a listed game switches between game mode and chat mode (game-chat-mode-controller)",
 	_GCMT_GameAndChat)
+
+; Opens the chat in game.exe and holds Shift through the observer.
+_GCMT_ChatWithShiftHeld(World) {
+	World.Focus("game.exe")
+	GameChatMode_OnKey(0x14, true), GameChatMode_OnKey(0x14, false)
+	AssertEqual("chat", GameChatMode_State())
+	GameChatMode_OnKey(0x36, true)
+	AssertTrue(GameChatMode_HeldMods()["shift"], "the observer saw Right Shift go down")
+}
+
+_GCMT_ModifiersFromEvents() {
+	World := _GCMT_World()
+	_GameChatMode_ResetForTest()
+	try {
+		GameChatMode_Init(World.Ports())
+		Assert(IsObject(World.Lock), "the controller watches the session lock")
+		_GCMT_ChatWithShiftHeld(World)
+		GameChatMode_OnKey(0x1C, true)
+		AssertEqual("chat", GameChatMode_State(), "Shift+Enter seen through the events stays in the chat")
+		GameChatMode_OnKey(0x1C, false), GameChatMode_OnKey(0x36, false)
+		AssertFalse(GameChatMode_HeldMods()["shift"], "its release is seen too")
+		; AltGr is no Ctrl and no Alt: the left Ctrl Windows adds to it is ignored.
+		GameChatMode_OnKey(0x138, true), GameChatMode_OnKey(0x1D, true)
+		Mods := GameChatMode_HeldMods()
+		AssertFalse(Mods["ctrl"] || Mods["alt"], "AltGr holds neither Ctrl nor Alt")
+		GameChatMode_OnKey(0x1D, false), GameChatMode_OnKey(0x138, false)
+		GameChatMode_OnKey(0x1C, true)
+		AssertEqual("game", GameChatMode_State(), "Enter alone sends")
+		GameChatMode_OnKey(0x1C, false)
+		; In game mode a chord on the chat key is the game's, not the chat.
+		GameChatMode_OnKey(0x15C, true)
+		AssertTrue(GameChatMode_HeldMods()["meta"], "Right Win is meta")
+		GameChatMode_OnKey(0x14, true), GameChatMode_OnKey(0x14, false), GameChatMode_OnKey(0x15C, false)
+		AssertEqual("game", GameChatMode_State(), "Win+T opens no chat")
+		GameChatMode_OnKey(0x11D, true)
+		GameChatMode_OnKey(0x14, true), GameChatMode_OnKey(0x14, false), GameChatMode_OnKey(0x11D, false)
+		AssertEqual("game", GameChatMode_State(), "Right Ctrl+T opens no chat")
+
+		; A focus change: the release happens in another window, unseen.
+		_GCMT_ChatWithShiftHeld(World)
+		World.Focus("discord.exe")
+		AssertFalse(GameChatMode_HeldMods()["shift"], "a focus change forgets the held modifiers")
+		World.Focus("game.exe")
+		GameChatMode_OnKey(0x14, true), GameChatMode_OnKey(0x14, false)
+		GameChatMode_OnKey(0x1C, true)
+		AssertEqual("game", GameChatMode_State(), "back in the game, Enter sends: no Shift stuck")
+		GameChatMode_OnKey(0x1C, false)
+
+		; Win+L: the lock screen takes Win's release.
+		GameChatMode_OnKey(0x14, true), GameChatMode_OnKey(0x14, false)
+		GameChatMode_OnKey(0x15B, true), GameChatMode_OnKey(0x26, true)
+		World.Lock.Call()
+		AssertFalse(GameChatMode_HeldMods()["meta"], "a session lock forgets Win")
+		GameChatMode_OnKey(0x1C, true)
+		AssertEqual("game", GameChatMode_State(), "after the unlock, Enter sends")
+		GameChatMode_OnKey(0x1C, false)
+
+		; A pause: the observer is deaf, and the indicator is down meanwhile.
+		_GCMT_ChatWithShiftHeld(World)
+		AssertEqual(true, _GCMT_Last(World.Shown))
+		GameChatMode_OnPause(true)
+		AssertFalse(GameChatMode_HeldMods()["shift"], "a pause forgets the held modifiers")
+		AssertEqual(false, _GCMT_Last(World.Shown), "the indicator is down for the pause")
+		GameChatMode_OnKey(0x2A, true)
+		GameChatMode_OnPause(false)
+		AssertFalse(GameChatMode_HeldMods()["shift"], "a resume forgets what the pause hid")
+		AssertEqual(true, _GCMT_Last(World.Shown), "the resume shows the chat indicator again")
+		GameChatMode_OnKey(0x1C, true)
+		AssertEqual("game", GameChatMode_State(), "Enter sends after the resume")
+		AssertEqual(false, _GCMT_Last(World.Shown))
+	} finally {
+		_GameChatMode_ResetForTest()
+	}
+}
+Test("game chat mode: the modifiers come from the observed key events (game-chat-mode-modifiers)",
+	_GCMT_ModifiersFromEvents)
+
+; The indicator has its own surface: the shared typing tooltip stays the
+; hotstring preview's and the AI's. Source scans, guarded against a rename.
+_GCMT_IndicatorSurface() {
+	Body := _DriverFuncBody("_GCM_ShowIndicator")
+	Assert(Body != "", "_GCM_ShowIndicator exists")
+	AssertTrue(InStr(Body, "GameChatPorts_Badge(") > 0, "the indicator is the chat badge")
+	AssertFalse(InStr(Body, "Tooltip") > 0, "the indicator never takes the typing tooltip")
+	Badge := _DriverFuncBody("GameChatPorts_Badge")
+	Assert(Badge != "", "GameChatPorts_Badge exists")
+	AssertTrue(InStr(Badge, "NoticeBanner()") > 0, "the badge is a notice banner")
+	; Centred at the top of the work area, inside it.
+	At := NoticeBanner_Place(200, 40, 0, 0, 1920, 1040, 8)
+	AssertEqual(860, At.X, "centred")
+	AssertEqual(8, At.Y, "the shared margin below the top")
+	At := NoticeBanner_Place(200, 40, 1920, 100, 3840, 1180, 8)
+	AssertEqual(2780, At.X, "on the game's own monitor")
+	AssertEqual(108, At.Y)
+	At := NoticeBanner_Place(3000, 40, 0, 0, 1920, 1040, 8)
+	AssertEqual(0, At.X, "a line wider than the screen starts at its left edge")
+	Hold := _DriverFuncBody("GameChatMode_HeldMods")
+	Assert(Hold != "", "GameChatMode_HeldMods exists")
+	AssertFalse(InStr(Hold, "KS_IsDown") > 0, "the chat decisions read no polled key state")
+}
+Test("game chat mode: the chat indicator has its own centred banner (game-chat-mode-indicator)",
+	_GCMT_IndicatorSurface)
 
 _GCMT_DisabledApps() {
 	World := _GCMT_World()
@@ -169,7 +273,7 @@ _GCMT_Layouts() {
 		GameChatMode_Init(World.Ports())
 		World.Focus("game.exe")
 		AssertTrue(GameChatMode_OwnsPassThrough(&Passing) && !Passing, "game mode lets nothing through")
-		GameChatMode_OnKey(0x1C, true, Map())
+		GameChatMode_OnKey(0x1C, true)
 		AssertEqual("chat", GameChatMode_State())
 		AssertEqual("A000040C", _GCMT_Last(World.Selected), "chat mode types with the installed Ergopti layout")
 		AssertTrue(GameChatMode_OwnsPassThrough(&Passing) && Passing, "its keys pass through")

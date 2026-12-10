@@ -37,7 +37,9 @@ function M.ask(title, prior, deps)
 	deps = deps or {}
 	local choices = (deps.choices or require("ai.engine.prediction.vision_request").backend_choices)()
 	local pick = deps.pick or ChoicePrompt.pick
-	local ask = deps.ask or TextPrompt.ask
+	-- Inside a prompt sequence (text_prompt.run): the model is typed in a dialog
+	-- the daemon keeps reading the keyboard for, so the emulation types in it.
+	local ask = deps.ask or TextPrompt.await
 	local parsed = type(prior) == "string" and Vision.parse(prior) or nil
 	local backend = pick(title, I18n.get("dialog.action_picker.vision_provider_label"), choices,
 		parsed and parsed.backend or nil)

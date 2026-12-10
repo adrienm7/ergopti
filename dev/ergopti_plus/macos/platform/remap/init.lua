@@ -3248,6 +3248,27 @@ function M.set_game_apps_source(source)
 	return true
 end
 
+--- Registers the owner of the emulated layout's level on Caps Lock
+--- (modules/keymap/layout_emulation.lua caps_lock_level), which each
+--- regeneration reads: while it holds a custom modifier there (Neo 2's Mod3)
+--- the generator relays Caps Lock to it. Before the registration a deploy
+--- relays nothing.
+--- @param source function Returns a boolean.
+--- @return boolean registered
+function M.set_caps_lock_level_source(source)
+	if type(source) ~= "function" then
+		error("platform.remap.set_caps_lock_level_source(): source must be a function", 2)
+	end
+	if M._caps_lock_level_source ~= nil then
+		Logger.error(LOG, "The Caps Lock level's source is already registered; keeping the first one.")
+		return false
+	end
+	-- Private to this module (a field: the main chunk has no local slot left).
+	M._caps_lock_level_source = source
+	Logger.debug(LOG, "Caps Lock level's source registered.")
+	return true
+end
+
 function M.set_approval_presenter(present)
 	if type(present) ~= "function" then
 		error("platform.remap.set_approval_presenter(): present must be a function", 2)
@@ -6552,6 +6573,15 @@ function M.regenerate(
 			return fail("game-apps-unavailable")
 		end
 		_state.game_apps = games
+	end
+	-- The emulated layout's level on Caps Lock, read like the games for every build.
+	if M._caps_lock_level_source ~= nil then
+		local ok_level, level = pcall(M._caps_lock_level_source)
+		if not ok_level or type(level) ~= "boolean" then
+			Logger.error(LOG, "The Caps Lock level could not be read: %s.", tostring(level))
+			return fail("caps-lock-level-unavailable")
+		end
+		_state.caps_lock_level = level
 	end
 
 	Phases.stop("karabiner.inputs", stage_started)

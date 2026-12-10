@@ -35,6 +35,9 @@
 ;    6 s left », redrawn between repetitions and only when its text changes.
 ;    It is a static text: the field the check types into keeps the keyboard,
 ;    and nothing is redrawn while a key is being sent or judged.
+; 6. Skip: the window says what it does and offers « Passer ce test », a
+;    static text that never takes the focus; a click stops the check at its
+;    next admission with the reason "skipped" (field report 2026-12-09).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -325,17 +328,26 @@ _IP_OpenTarget() {
 	if A_IsSuspended
 		return 0
 	Window := Gui("", WindowTitle(t("input_probe.title")))
+	; What happens, before anything is typed (field report 2026-12-09)
+	Window.AddText("w560", t("field_check.scratch.instruction"))
 	; A screen reader names an Edit by the text just before it.
 	Window.AddText("w560", t("input_probe.field_label"))
 	Field := Window.AddEdit("w560 r6")
 	; The progress line: a static text, so redrawing it never moves the focus.
 	Status := Window.AddText("w560", "")
-	Owner := { Active: true, Retired: false, Gui: Window, Edit: Field, Hwnd: Window.Hwnd, CloseCallback: 0 }
-	Target := Map("gui", Window, "edit", Field, "owner", Owner, "status", Status)
+	; « Passer ce test »: a static text with a click, so it never takes the
+	; focus the typed keys need, as the macOS scratch window's button does not.
+	Skip := Window.AddText("w560", t("field_check.scratch.skip"))
+	Skip.SetFont("underline")
+	Owner := { Active: true, Retired: false, Skipped: false, Gui: Window, Edit: Field, Hwnd: Window.Hwnd,
+		CloseCallback: 0, SkipCallback: 0 }
+	Target := Map("gui", Window, "edit", Field, "owner", Owner, "status", Status, "skip", Skip)
 	Owner.CloseCallback := _IP_TargetClose.Bind(Owner)
+	Owner.SkipCallback := _IP_TargetSkip.Bind(Owner)
 	Accepted := false
 	try {
 		Window.OnEvent("Close", Owner.CloseCallback)
+		Skip.OnEvent("Click", Owner.SkipCallback)
 		if A_IsSuspended || !_IP_TargetOwnerCurrent(Owner)
 			return 0
 		Window.Show("w600")
@@ -385,6 +397,34 @@ _IP_TargetClose(Owner, GuiObj, *) {
 	return true
 }
 
+; « Passer ce test »: the person skips the check, which stops at its next
+; admission and reports the reason "skipped" (_IP_SkippedReason).
+; @param Owner {Object}
+_IP_TargetSkip(Owner, *) {
+	PreviousCritical := Critical("On")
+	try {
+		if !Owner.Active || Owner.Retired
+			return false
+		Owner.Skipped := true
+		Owner.Retired := true
+	} finally {
+		Critical(PreviousCritical)
+	}
+	try LoggerInfo(INPUT_PROBE_TAG, "The person skipped the input probe from its window.")
+	return true
+}
+
+; The reason a check that did not finish reports: "skipped" when the person
+; skipped it from its window, else the reason it stopped with.
+; @param Target {Map|Integer}
+; @param Result {Map} state, reason.
+_IP_SkippedReason(Target, Result) {
+	if IsObject(Target) && Target["owner"].Skipped && Result["state"] != "done" {
+		Result["reason"] := "skipped"
+		Result["pass"] := false
+	}
+}
+
 ; Break the event/owner cycle before disposing only the retained native target.
 ; @param Target {Map}
 _IP_DestroyTarget(Target) {
@@ -392,9 +432,13 @@ _IP_DestroyTarget(Target) {
 	Owner.Active := false
 	CloseCallback := Owner.CloseCallback
 	Owner.CloseCallback := 0
+	SkipCallback := Owner.SkipCallback
+	Owner.SkipCallback := 0
 	try {
 		if IsObject(CloseCallback)
 			Target["gui"].OnEvent("Close", CloseCallback, 0)
+		if IsObject(SkipCallback) && Target.Has("skip")
+			Target["skip"].OnEvent("Click", SkipCallback, 0)
 	} finally {
 		Target["gui"].Destroy()
 	}
@@ -786,6 +830,7 @@ InputProbe_RunSendComparison(Reps := 0) {
 		try LoggerSuccess(INPUT_PROBE_TAG, "Send comparison finished (pass={1}).", Result["pass"] ? 1 : 0)
 		return Result
 	} finally {
+		_IP_SkippedReason(Target, Result)
 		if IsObject(Target)
 			_IP_DestroyTarget(Target)
 		_InputProbeBusy := false
@@ -1021,6 +1066,7 @@ InputProbe_RunHookOrder() {
 		if HotkeyOn {
 			InputProbeNativeHotkeyOff(INPUT_PROBE_HOOK_HOTKEY)
 		}
+		_IP_SkippedReason(Target, Result)
 		if IsObject(Target)
 			_IP_DestroyTarget(Target)
 		_InputProbeBusy := false
@@ -1088,6 +1134,9 @@ InputProbe_SendComparisonCommand(*) {
 	if (Ui_MsgBox(Format(t("input_probe.confirm"), _IP_AnnouncedSeconds(TimingsGet("adapters", "input_probe_send_estimate_ms"))), t("input_probe.title"), "YesNo Icon?") != "Yes")
 		return
 	Result := InputProbe_RunSendComparison()
+	; A check the person skipped from its window needs no word
+	if (Result["state"] != "done" && Result["reason"] == "skipped")
+		return
 	if (Result["state"] != "done") {
 		Ui_MsgBox(_IP_AbortText(Result["reason"]), t("input_probe.title"), "Icon!")
 		return
@@ -1100,6 +1149,8 @@ InputProbe_HookOrderCommand(*) {
 	if (Ui_MsgBox(Format(t("input_probe.confirm"), _IP_AnnouncedSeconds(TimingsGet("adapters", "input_probe_hook_estimate_ms"))), t("input_probe.title"), "YesNo Icon?") != "Yes")
 		return
 	Result := InputProbe_RunHookOrder()
+	if (Result["state"] != "done" && Result["reason"] == "skipped")
+		return
 	if (Result["state"] != "done") {
 		Ui_MsgBox(_IP_AbortText(Result["reason"]), t("input_probe.title"), "Icon!")
 		return

@@ -22,7 +22,6 @@ if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 local _fill = require("menu.ui.builder.dialogs")._fill
 local succeeded = require("menu.ui.builder.dialogs").succeeded
-local prompt_text = require("menu.ui.builder.dialogs").prompt_text
 local show_error = require("menu.ui.builder.dialogs").show_error
 local show_info = require("menu.ui.builder.dialogs").show_info
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
@@ -400,8 +399,8 @@ local function _build_llm(ctx)
 				get = TriggerSettings.disabled_apps,
 				set = function(list) return ready() and TriggerSettings.set_disabled_apps(list) end,
 				current = type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app or function() return nil end,
-				prompt = function(title, text, initial, hidden, choices)
-					return TextPrompt.ask(title, plain_markup(text), initial, hidden, choices)
+				prompt = function(title, text, initial, hidden, choices, on_answer)
+					return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer)
 				end,
 				title = exclusion_title,
 				changed = function()
@@ -857,10 +856,12 @@ local function _build_llm(ctx)
 	end
 
 	-- The dialogs the model selector page's transactions open: the menu owns
-	-- them, so they never fight the keyboard grab (core/ui/ui/modal.lua).
+	-- them, so they never fight the keyboard grab (core/ui/ui/modal.lua). A text
+	-- prompt waits inside the page action's sequence (the bridge runs each one
+	-- through text_prompt.run), so the emulation types in it.
 	local page_dialogs = {
 		prompt = function(title, text, initial, hidden, choices)
-			return prompt_text(title, plain_markup(text), initial, hidden, choices)
+			return TextPrompt.await(title, plain_markup(text), initial, hidden, choices)
 		end,
 		error = function(message, title)
 			return show_error(plain_markup(message), title, "Model selector error dialog unavailable.")

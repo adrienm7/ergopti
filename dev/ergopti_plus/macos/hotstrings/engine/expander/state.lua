@@ -133,6 +133,9 @@ function M.new(defaults, delays_default)
 		preview_providers          = {},
 		shift_side                 = nil,
 		processing_paused          = false,
+		-- True while an Ergopti field that records a trigger, a key or a shortcut
+		-- has the focus (M.set_recording_field): its keys reach it raw.
+		recording_field_held       = false,
 		last_key_time              = 0,
 		last_key_was_complex       = false,
 		no_rescan_until            = 0,

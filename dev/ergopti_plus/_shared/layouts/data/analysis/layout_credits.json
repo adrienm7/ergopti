@@ -5,9 +5,9 @@
 		"qwerty": {
 			"authors": ["Christopher Latham Sholes"],
 			"year": 1873,
-			"basis": "knowledge",
-			"evidence": "US patent 207,559 (C. L. Sholes, 1878) is Sholes's; its text names no letter order, and the drawings were not read.",
-			"checked": "2026-11-17",
+			"basis": "source",
+			"evidence": "US patent 207,559 (C. L. Sholes, « Type-Writing Machine », 1878), signed « C. Latham Sholes »: its Fig. 3 (sheet 2) draws the keyboard with the letter rows « Q W E R T Y U I O P », « A S D F G H J K L M » and « Z C X V B N » (signs between them), the QWERTY letter order but M on the home row and C before X. The text itself names no letter order.",
+			"checked": "2026-12-09",
 			"url": "https://patents.google.com/patent/US207559A/en"
 		},
 		"dvorak": {
@@ -276,9 +276,12 @@
 			"basis": "collection"
 		},
 		"klausler": {
-			"authors": ["Kaimakides"],
-			"url": "http://deskthority.net/wiki/Keyboard_layouts#Custom_layout-generators",
-			"basis": "collection"
+			"authors": ["Peter Klausler"],
+			"year": 2002,
+			"basis": "source",
+			"evidence": "Peter Klausler's « Evolved » page (visi.com/~pmk/evolved.html, read through the Internet Archive, 2002-10-04; ~pmk is his home page, « Peter Klausler »): his evolution program's « Best evolved layout », « k , u y p w l m f c / o a e i d r n t h s / q . ' ; z x v g b j », the library's letters. KLA's « Kaimakides » is not named there.",
+			"checked": "2026-12-09",
+			"url": "http://www.visi.com/~pmk/evolved.html"
 		},
 		"minimak_12": {
 			"authors": ["Ted Lilley"],
@@ -2506,6 +2509,20 @@
 			"checked": "2026-11-25",
 			"evidence": "cmoinard/Erglace 5ec95161ac, erglace.toml: « author = Lysquid », « version = 0.6.19 », in cmoinard's repository; Nuclear-Squid/ergol's erglace_jf.toml (0.6.17) names « author = cmoinard », and its www/content/alternatives/erglace/index.md calls it JF's variant."
 		},
+		"erglace_ng": {
+			"authors": ["cyxae"],
+			"url": "https://github.com/cyxae/erglace-ng",
+			"basis": "source",
+			"checked": "2026-12-09",
+			"evidence": "cyxae/erglace-ng cda815539f, erglace-ng.toml: « author = \"cyxae\" », « version = \"0.9.0\" », in cyxae's own repository (« A keyboard layout for French, English and programming »)."
+		},
+		"erglace_ng_hummingbird": {
+			"authors": ["cyxae"],
+			"url": "https://github.com/cyxae/erglace-ng",
+			"basis": "source",
+			"checked": "2026-12-09",
+			"evidence": "cyxae/erglace-ng cda815539f, erglace-ng-hum.toml: « author = \"cyxae\" », « version = \"0.10.0\" »; its commit 6cab35721e is « erglace-ng: add hummingbird variant »."
+		},
 		"erglace_nuke": {
 			"authors": ["Nuclear-Squid"],
 			"url": "https://github.com/Nuclear-Squid",
@@ -3178,9 +3195,11 @@
 			"basis": "collection"
 		},
 		"arensito_kla": {
-			"authors": ["Dave Ferree"],
+			"authors": ["Håkon Hallingstad"],
 			"url": "http://web.archive.org/web/20050306181446/http://www.pvv.org/~hakonhal/keyboard/",
-			"basis": "collection"
+			"basis": "source",
+			"checked": "2026-12-09",
+			"evidence": "Håkon Hallingstad's « The Arensito Keyboard Layout » (pvv.org/~hakonhal/keyboard, the page KLA's file links, read through the Internet Archive, 2005-03-06), signed « Håkon Hallingstad »: « I have been using the arensito letter layout since 1. of January 2001 ». KLA's « Dave Ferree » submitted the file."
 		},
 		"bvofrak1_kla": {
 			"authors": ["Hugues Dumez"],

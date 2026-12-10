@@ -14,68 +14,98 @@
 
 
 
-; Filter preferences publish from the configuration gateway only after the
-; candidate is durable. Reload is a second, strictly gated side effect: a
-; terminal transition that refuses the commit must never receive a nested
-; Reload request from the losing menu callback.
-_MetricsReloadAfterCommit(Committed, ReloadFn := 0) {
+; Metrics preferences publish from the configuration gateway only after the
+; candidate is durable. A refused commit never reaches the follow-up effect: a
+; terminal transition that refuses it must not receive a nested request from
+; the losing menu callback.
+; @param Committed {Integer} The gateway's result.
+; @param EffectFn {Func} The follow-up effect; its result must be exactly 1.
+; @param What {String} The effect, for the log.
+; @returns {Boolean} True once the follow-up effect ran.
+_MetricsEffectAfterCommit(Committed, EffectFn, What) {
 	InheritedCritical := A_IsCritical
 	if InheritedCritical {
 		Critical("Off")
-		try return _MetricsReloadAfterCommit(Committed, ReloadFn)
+		try return _MetricsEffectAfterCommit(Committed, EffectFn, What)
 		finally Critical(InheritedCritical)
 	}
 	if !(Committed is Integer) || Committed != 1
 		return false
-	try {
-		Reloaded := HasMethod(ReloadFn, "Call")
-			? ReloadFn.Call()
-			: ReloadPreservingSuspend()
-	} catch as Err {
+	try Done := EffectFn.Call()
+	catch as Err {
 		try LoggerError("MetricsMenu",
-			"Could not reload after the durable metrics preference commit: {1}.",
-			Err.Message)
+			"Could not {1} after the durable metrics preference commit: {2}.",
+			What, Err.Message)
 		return false
 	}
-	return (Reloaded is Integer) && Reloaded == 1
+	return (Done is Integer) && Done == 1
 }
 
-_MetricsToggleFilterAndReload(Prop, WriterFn := 0, NotifyFn := 0,
-		ReloadFn := 0) {
+; Only the metrics master switch still reloads (see ToggleMetricsEnabled).
+_MetricsReloadAfterCommit(Committed, ReloadFn := 0) {
+	return _MetricsEffectAfterCommit(Committed,
+		HasMethod(ReloadFn, "Call") ? ReloadFn : () => ReloadPreservingSuspend(), "reload")
+}
+
+; Every other metrics preference is read where it is used, so its commit is
+; live: the privacy filters and the excluded applications at each keystroke
+; (MF_ShouldFilterFor, the keystats context stamp), the cipher by the
+; finalized KL_Enc_SetEnabled. Only the tray follows (menu-live-apply-2026-12-09).
+_MetricsFollowAfterCommit(Committed, RebuildFn := 0) {
+	return _MetricsEffectAfterCommit(Committed,
+		() => (MenuFollowLiveChange("MetricsMenu", RebuildFn) ? 1 : 0), "rebuild the tray")
+}
+
+_MetricsToggleFilterLive(Prop, WriterFn := 0, NotifyFn := 0,
+		RebuildFn := 0) {
 	Committed := MF_CommitFilterToggle(Prop, WriterFn, NotifyFn)
-	return _MetricsReloadAfterCommit(Committed, ReloadFn)
+	if (Committed is Integer) && Committed == 1
+		LoggerInfo("MetricsMenu", "Metrics filter '{1}' switched {2} live, without a reload.",
+			Prop, MetricsFilters.%Prop% ? "on" : "off")
+	return _MetricsFollowAfterCommit(Committed, RebuildFn)
 }
 
 ToggleFilterPrivate(*) {
-	return _MetricsToggleFilterAndReload("private_browsing")
+	return _MetricsToggleFilterLive("private_browsing")
 }
 
 ToggleFilterSecureField(*) {
-	return _MetricsToggleFilterAndReload("secure_field")
+	return _MetricsToggleFilterLive("secure_field")
 }
 
 ToggleFilterSystemAuth(*) {
-	return _MetricsToggleFilterAndReload("system_auth")
+	return _MetricsToggleFilterLive("system_auth")
 }
 
 ; At-rest encryption of the typed-text columns. Refuses to enable when no key can
 ; be derived on this machine — a box that reports encryption while nothing
 ; encrypts is exactly the macOS defect this feature set out to fix.
 ;
-; The rows ALREADY in data.sql are converted too, but not from here: this handler
-; ends in a reload, which would kill any pass started on this stack. The reload
-; comes back, restores the setting from the INI and reaches
-; KL_Mig_SyncToPosture, which compares the ledger's recorded posture against the
-; new one and starts the rewrite there.
+; The commit's finalizer already switches the cipher; the rows ALREADY in
+; data.sql are converted by the posture sync the boot also requests, armed here
+; on a timer so the pass never runs on this menu stack. Before, the handler
+; reloaded and the successor's boot requested that sync.
 ToggleAtRestEncryption(*) {
-	return _MetricsToggleEncryptionAndReload()
+	return _MetricsToggleEncryptionLive()
 }
 
-_MetricsToggleEncryptionAndReload(WriterFn := 0, NotifyFn := 0,
-		ReloadFn := 0, ApplyFn := 0, AvailableFn := 0) {
+; @param SyncFn {Func} Replaces the posture sync request in tests.
+_MetricsToggleEncryptionLive(WriterFn := 0, NotifyFn := 0,
+		RebuildFn := 0, ApplyFn := 0, AvailableFn := 0, SyncFn := 0) {
+	Was := !!MetricsFilters.encrypt
 	Committed := MF_CommitEncryptionToggle(WriterFn, NotifyFn, ApplyFn,
 		AvailableFn)
-	return _MetricsReloadAfterCommit(Committed, ReloadFn)
+	if !(Committed is Integer) || Committed != 1
+		return false
+	if (!!MetricsFilters.encrypt != Was) {
+		LoggerInfo("MetricsMenu", "At-rest encryption switched {1} live; the stored rows follow in the background.",
+			MetricsFilters.encrypt ? "on" : "off")
+		if HasMethod(SyncFn, "Call")
+			SyncFn.Call()
+		else if Keystats.initialized
+			KL_Mig_RequestPostureSync(1)
+	}
+	return _MetricsFollowAfterCommit(Committed, RebuildFn)
 }
 
 ; WPM commands persist first, then let the shared renderer rebuild the tray.
@@ -263,15 +293,15 @@ OpenMetricsAppPicker(*) {
 }
 
 OnMetricsAppPickerSave(Selected, Receipt) {
-	return _MetricsSaveAppPickerAndReload(Selected, 0, 0, 0, Receipt)
+	return _MetricsSaveAppPickerLive(Selected, 0, 0, 0, Receipt)
 }
 
-_MetricsSaveAppPickerAndReload(Selected, WriterFn := 0, NotifyFn := 0,
-		ReloadFn := 0, Receipt := 0) {
+_MetricsSaveAppPickerLive(Selected, WriterFn := 0, NotifyFn := 0,
+		RebuildFn := 0, Receipt := 0) {
 	; The picker result is normalized into a detached Map by the owned builder;
 	; the live exclusion lookup remains unchanged while config.toml is written.
 	Committed := MF_CommitDisabledApps(Selected, WriterFn, NotifyFn, Receipt)
-	Applied := _MetricsReloadAfterCommit(Committed, ReloadFn)
+	Applied := _MetricsFollowAfterCommit(Committed, RebuildFn)
 	Outcome := Receipt is Map && Receipt.Get("durable_mode", false) ? AppPicker_DurableResult(Receipt) : 0
 	if Outcome is Map
 		Outcome["applied"] := Applied
@@ -291,9 +321,10 @@ _MetricsSetEnabledAndReload(Target, WriterFn := 0, NotifyFn := 0,
 }
 
 ; Flip the global keystats feature with a warning dialog before enabling.
-; Persisted via metrics_shortcuts.ini and applied on Reload (the keystats
-; can only initialise its file IO at boot, not mid-session, mirroring the
-; Hammerspoon behaviour where toggling the feature triggers HS reload).
+; Still a reload, the one metrics row that needs it: KL_Init opens the journal,
+; the SQL ledger and ten capture modules once per process, and their only stop
+; is the shutdown drain, which latches the process into shutdown
+; (KL_BeginShutdown), so neither direction can run in place.
 ToggleMetricsEnabled() {
 	if MetricsShortcuts.enabled {
 		; Disabling — no warning needed, just confirm.

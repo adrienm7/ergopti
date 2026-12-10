@@ -212,6 +212,41 @@ _PTT_UntouchedFalseKeepsText() {
 Test("personal-template: an untouched template = false row keeps its text (personal-template)",
 	_PTT_UntouchedFalseKeepsText)
 
+; Field bug (v1.1.3): saving a template ran the command alias normaliser, which
+; renamed {enter} to {Enter}; the reopened entry was refused as an unknown
+; variable and could never be saved. A template keeps its lowercase tokens; a
+; plain entry still gets its canonical command spelling.
+_PTT_SavedTemplateKeepsItsTokens() {
+	global ScriptInformation, _ReadPersonalTomlCache
+	Path := A_Temp . "\ergopti_template_tokens_" . A_ScriptHwnd . "_" . A_TickCount . ".toml"
+	OldPath := ScriptInformation["PersonalTomlPath"], OldCache := _ReadPersonalTomlCache
+	Wanted := "Hi{enter}{tab}{key:left}{clipboard}"
+	try {
+		try FileDelete(Path)
+		ScriptInformation["PersonalTomlPath"] := Path
+		_ReadPersonalTomlCache := false
+		AssertTrue(FSWriteDurable(Path, "[[words]]`n" . _PTT_Line(", template = true") . "`n"
+			. '"zz" = { output = "plain", is_word = false, auto_expand = true'
+			. ', is_case_sensitive = false, final_result = false }' . "`n"))
+		Data := ReadPersonalToml(true)
+		Data["sections"]["words"]["entries"][1]["output"] := Wanted
+		Data["sections"]["words"]["entries"][2]["output"] := "a{enter}b"
+		AssertTrue(WritePersonalToml(Data), "the writer publishes the template")
+		_ReadPersonalTomlCache := false
+		Saved := ReadPersonalToml(true)["sections"]["words"]["entries"]
+		AssertEqual(Wanted, Saved[1]["output"], "a template keeps {enter} and {tab} as written")
+		AssertEqual("a{Enter}b", Saved[2]["output"], "a plain entry still gets the command spelling")
+		AssertEqual("a{enter}b{tab}c", NormaliseOutput("a`nb`tc", true), "a raw break in a template is {enter}")
+	} finally {
+		try FileDelete(Path)
+		_PersonalTomlInvalidateCaches(Path)
+		ScriptInformation["PersonalTomlPath"] := OldPath
+		_ReadPersonalTomlCache := OldCache
+	}
+}
+Test("personal-template: a saved template keeps its lowercase tokens (personal-template)",
+	_PTT_SavedTemplateKeepsItsTokens)
+
 _PTT_EditorBridgeCarriesFlag() {
 	global ScriptInformation, _ReadPersonalTomlCache
 	Path := A_Temp . "\ergopti_template_bridge_" . A_ScriptHwnd . "_" . A_TickCount . ".toml"

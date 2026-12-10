@@ -21,6 +21,8 @@
 ; Included by hotstrings/engine/matcher/prefix_watcher.ahk.
 ; ==============================================================================
 
+#Include %A_LineFile%\..\..\..\..\platform\input\recording_field.ahk
+
 ; Auxiliary file catalogue built at boot. Map(lowerPrefix -> Array of entries),
 ; where each entry is { Trigger, Output, Category, Section, Length }. It is kept
 ; for catalogue diagnostics/tests only; visible candidate selection belongs to
@@ -1474,6 +1476,13 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			_PrefixRecordMagicOutcome(Char, "game_mode")
 			return
 		}
+		; A focused recording field takes the raw keys: a trigger typed there is
+		; recorded, never expanded (platform/input/recording_field.ahk).
+		if RecordingFieldHeld() {
+			_PrefixRevokeIncompleteFragments()
+			_PrefixRecordMagicOutcome(Char, "recording_field")
+			return
+		}
 		; A partial native SendInput can already have delivered a replay prefix while
 		; the remaining physical edges stay owned for retry. Retain those deferred
 		; callbacks without mutating either canonical buffer; the successful retry
@@ -1944,7 +1953,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 HotstringEndKeyCompletes(Char) {
 	global HSE_Buffer
 	if (A_IsSuspended or !IsSet(HSE_Buffer) or HSE_Buffer == "" or !IsCategoryGated("Hotstrings")
-			or !GameChatMode_HotstringsOn())
+			or !GameChatMode_HotstringsOn() or RecordingFieldHeld())
 		return false
 	; Enter's and Tab's own word reset applies to any key that takes no expansion.
 	Decision := HSE_PreviewNextDecision(HSE_Buffer, Char)

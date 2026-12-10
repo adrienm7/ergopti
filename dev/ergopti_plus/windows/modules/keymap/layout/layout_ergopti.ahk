@@ -15,7 +15,7 @@
 ; 1. Read once at boot (ErgoptiLayout_Init), never on the typing path, from
 ;    the registry folder shipped with the driver, verified against its
 ;    index.json first. ergopti.keylayout gives every layer and dead key;
-;    ergopti_plus.keylayout gives the AltGr keys Ergopti+ changes.
+;    ergopti_plus.keylayout gives the base and AltGr keys Ergopti+ changes.
 ; 2. The .keylayout decides what each key types. The Ergopti overlays below add
 ;    what a layout file cannot express: the French-typography keys commit the
 ;    pending hotstring first, symbols wrap the selection, a word typed by one
@@ -345,6 +345,25 @@ ErgoptiLayout_BuildSpec(ErgoptiModel, PlusModel, KeyCodes, WrapPairs, KeyDeviati
 	}
 	Spec["base"] := Base
 
+	; Ergopti+ moves two base keys: the magic key ★ where Ergopti has j (KeyC),
+	; and j where Ergopti has the ¨ dead key, which goes to AltGr+Shift (below).
+	; The magic key itself stays a configured hotstring character; this is the
+	; key the Ergopti+ layout types (maintainer decision of 2026-11-22, « an
+	; emulated Ergopti+ layout types its own ★ on KeyC »). Without it the
+	; emulated Ergopti+ typed Ergopti's j there.
+	BasePlus := Map()
+	for Sc, Entry in PlusLevels["base"] {
+		if ERGOPTI_NUMBER_ROW.Has(Sc)
+			continue
+		if Levels["base"].Has(Sc) && _ErgoptiSameOutput(Entry, Levels["base"][Sc])
+			continue
+		Descriptor := _ErgoptiDescribe(Entry, NoWrap, false, false, Names, Pairs)
+		if Descriptor.Has("text") && ShortcutFeatures.Has(Descriptor["text"])
+			Descriptor["shortcut_feature"] := ShortcutFeatures[Descriptor["text"]]
+		BasePlus[Sc] := Descriptor
+	}
+	Spec["base_plus"] := BasePlus
+
 	Shift := Map()
 	for Sc, Entry in Levels["shift"]
 		Shift[Sc] := _ErgoptiDescribe(Entry, ShiftWrap, true, false, Names, Pairs)
@@ -374,12 +393,18 @@ ErgoptiLayout_BuildSpec(ErgoptiModel, PlusModel, KeyCodes, WrapPairs, KeyDeviati
 	Spec["altgr_rows"] := Built[1]
 	Spec["altgr_rows_shift"] := Built[2]
 
-	; Ergopti+ changes the AltGr keys whose AltGr output differs from Ergopti's;
-	; the magic key it also moves belongs to the magic-key feature.
+	; Ergopti+ changes the AltGr keys whose AltGr or AltGr+Shift output differs
+	; from Ergopti's: the ¨ dead key its base level gave up lands on AltGr+Shift.
 	PlusKeys := []
-	for Sc, Entry in PlusLevels["altgr"] {
-		if !Levels["altgr"].Has(Sc) || !_ErgoptiSameOutput(Entry, Levels["altgr"][Sc])
-			PlusKeys.Push(Sc)
+	for Sc in KeyCodes {
+		for Level in ["altgr", "altgr_shift"] {
+			Plus := PlusLevels[Level].Has(Sc) ? PlusLevels[Level][Sc] : 0
+			Own := Levels[Level].Has(Sc) ? Levels[Level][Sc] : 0
+			if (IsObject(Plus) != IsObject(Own)) || (IsObject(Plus) && !_ErgoptiSameOutput(Plus, Own)) {
+				PlusKeys.Push(Sc)
+				break
+			}
+		}
 	}
 	Built := _ErgoptiAltGrTables(PlusLevels["altgr"], PlusLevels["altgr_shift"], PlusKeys, AltGrWrap, Names, Pairs)
 	Spec["altgr_plus"] := Built[1]
@@ -602,7 +627,73 @@ _ErgoptiLetterOr(Key, Fallback) {
 	return Entry["letter"]
 }
 
+/**
+ * The letter an accented key's modified presses send, read at each press.
+ * @param Feature {String} The key's shortcut id ("e_acute"...).
+ * @param Fallback {String} The letter the key types, for a shortcut that is off.
+ * @returns {String}
+ */
+ErgoptiShortcutLetter(Feature, Fallback) => _ErgoptiLetterOr(Feature, Fallback)
+
+; The scan code each accented key was registered on, with the letter
+; RemappedList holds for it, so a letter picked later moves that entry. A
+; function static: the boot registers keys before this file's globals may run.
+_ErgoptiShortcutKeys() {
+	static Keys := Map()
+	return Keys
+}
+
+/**
+ * Records the key an accented shortcut was registered on.
+ * @param Feature {String} The shortcut id.
+ * @param ScanCode {String} "SCxxx".
+ * @param Letter {String} The letter RemappedList maps to it.
+ * @param Fallback {String} The letter the key types, sent while its shortcut is off.
+ */
+ErgoptiShortcutKeyRecord(Feature, ScanCode, Letter, Fallback) {
+	_ErgoptiShortcutKeys()[Feature] := { scan: ScanCode, letter: Letter, fallback: Fallback }
+}
+
+/**
+ * Moves an accented key's RemappedList entry to the letter its shortcut now
+ * picks: the slot validation and the shortcut helpers find a letter's key there.
+ * @param Feature {String} The shortcut id.
+ * @returns {Boolean} True when the emulation registered that key.
+ */
+ErgoptiShortcutLetterFollow(Feature) {
+	global RemappedList
+	Keys := _ErgoptiShortcutKeys()
+	if !Keys.Has(Feature)
+		return false
+	Key := Keys[Feature]
+	Letter := ErgoptiShortcutLetter(Feature, Key.fallback)
+	if RemappedList.Has(Key.letter) && RemappedList[Key.letter] == Key.scan
+		RemappedList.Delete(Key.letter)
+	; A letter some other key types keeps that key: the chord only borrows it.
+	if !RemappedList.Has(Letter)
+		RemappedList[Letter] := Key.scan
+	Key.letter := Letter
+	return true
+}
+
 _ErgoptiScanCodeNumber(Sc) => Integer("0x" . SubStr(Sc, 3))
+
+/**
+ * The base level of the variant in force: Ergopti's, with the keys Ergopti+
+ * moves when Ergopti+ is the selected variant. Read at registration, which a
+ * change of variant redoes through its reload.
+ * @param {Map} FeaturesSource Effective features; the live map when omitted.
+ * @returns {Map} Scan code name -> descriptor.
+ */
+ErgoptiLayout_BaseLevel(FeaturesSource := unset) {
+	Levels := ErgoptiLayout_Spec()["levels"]
+	if !(IsSet(FeaturesSource) ? ErgoptiLayout_PlusIsActive(FeaturesSource) : ErgoptiLayout_PlusIsActive())
+		return Levels["base"]
+	Base := Levels["base"].Clone()
+	for Sc, Descriptor in Levels["base_plus"]
+		Base[Sc] := Descriptor
+	return Base
+}
 
 /**
  * Scan code (number) -> what the base layer types, for every remapped key.
@@ -614,12 +705,13 @@ _ErgoptiScanCodeNumber(Sc) => Integer("0x" . SubStr(Sc, 3))
 ErgoptiBaseMapping() {
 	PerfCount("ergopti_layout.base_mapping_build")
 	Out := Map()
-	for Sc, Descriptor in ErgoptiLayout_Spec()["levels"]["base"] {
+	for Sc, Descriptor in ErgoptiLayout_BaseLevel() {
 		if !Descriptor.Has("text")
 			continue
 		Text := Descriptor["text"]
 		Out[_ErgoptiScanCodeNumber(Sc)] := Descriptor.Has("shortcut_feature")
-			? { c: _ErgoptiLetterOr(Descriptor["shortcut_feature"], Text), alt: Text }
+			? { c: _ErgoptiLetterOr(Descriptor["shortcut_feature"], Text), alt: Text,
+				feature: Descriptor["shortcut_feature"] }
 			: Text
 	}
 	return Out
@@ -634,7 +726,7 @@ ErgoptiBaseDeadKeys() {
 	PerfCount("ergopti_layout.base_dead_keys_build")
 	Spec := ErgoptiLayout_Spec()
 	Out := Map()
-	for Sc, Descriptor in Spec["levels"]["base"] {
+	for Sc, Descriptor in ErgoptiLayout_BaseLevel() {
 		if Descriptor.Has("dead")
 			Out[Sc] := Map("chain", Spec["terminators"][Descriptor["dead"]],
 				"table", Spec["dead_keys"][Descriptor["dead"]])

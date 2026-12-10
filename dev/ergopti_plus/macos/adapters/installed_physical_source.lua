@@ -25,6 +25,12 @@
 --- 5. Settlement Is Native: a handle is settled only when the module says the
 ---    exact child, its pipes and its image are retired, never when a timer
 ---    elapses or a stop was merely requested.
+--- 6. Reload Takeover: the native owner is process-global and outlives a Lua VM.
+---    The module stamps each VM; a later VM reclaims the owner an earlier one
+---    left once that capture child is proven gone (pid and birth time), and
+---    names every refusal, so only `retiring` is retried. hs.shutdownCallback asks
+---    for the final retirement through M.shutdown_all (field report 2026-12-09:
+---    every reload of a session refused the owner and Karabiner stayed off).
 --- ==============================================================================
 
 local M = {}
@@ -47,11 +53,25 @@ M.SOURCE_PUMP_INTERVAL_SEC = 0.025
 --- The native module refuses a single acknowledgement larger than this.
 M.ACKNOWLEDGEMENT_LIMIT = 65536
 
---- The refusal the native module gives without a reason. It is transient while
---- an owner acquired by an earlier Lua VM of this process is still retiring.
+--- The refusal of a module that names no reason, or a reason this port does not know.
 M.ACQUIRE_REFUSED = "the native owner refused to be acquired"
+--- The one transient refusal: the capture child an earlier Lua VM of this process
+--- left is still ending. The module reclaims that owner by itself once the child
+--- is gone (field reports 2026-12-08 and 2026-12-09), so the caller retries.
+M.ACQUIRE_RETIRING = "the capture of an earlier reload of this process is still ending"
+--- The native refusal reasons and the text each one is reported with.
+M.ACQUIRE_REASONS = {
+	retiring = M.ACQUIRE_RETIRING,
+	held = "this Lua VM already holds the native owner",
+	reclaim_refused = "the descriptors an earlier reload left could not be closed",
+	identity = "the signed app, its installed runtime or this running process failed the identity proof",
+	allocation = "the native owner's Lua handle could not be allocated",
+}
 
 local LAUNCHER_SUFFIX = "/Contents/MacOS/ErgoptiPlus"
+
+--- Every native owner a port of this Lua VM holds, for the VM's final shutdown.
+local live_owners = setmetatable({}, { __mode = "k" })
 
 
 
@@ -393,17 +413,25 @@ function M.new(dependencies)
 
 	--- Acquires the native owner once; it is reused by every lease of this VM.
 	--- A refusal holds nothing, so a later call may ask again: the module refuses
-	--- while the owner a previous Lua VM of this process acquired is still
-	--- retiring its capture child, which a reload leaves behind for a moment.
+	--- with `retiring` while the capture child of an earlier Lua VM of this
+	--- process is still ending, then reclaims that VM's owner by itself.
 	--- @return table|nil owner
 	--- @return string|nil reason
+	--- @return boolean transient True when a later attempt may succeed.
 	local function native_owner()
 		if owner then return owner end
 		local value, reason = resolution()
-		if not value then return nil, reason end
-		local candidate = value.native.acquire()
-		if candidate == nil then return nil, M.ACQUIRE_REFUSED end
+		if not value then return nil, reason, false end
+		local candidate, code = value.native.acquire()
+		if candidate == nil then
+			local text = M.ACQUIRE_REASONS[code]
+			if text == nil then
+				text = code == nil and M.ACQUIRE_REFUSED or (M.ACQUIRE_REFUSED .. " (" .. tostring(code) .. ")")
+			end
+			return nil, text, code == "retiring"
+		end
 		owner = candidate
+		live_owners[owner] = true
 		return owner
 	end
 
@@ -420,10 +448,12 @@ function M.new(dependencies)
 	--- Acquires the native owner before any task needs it, so a refusal can be
 	--- retried by the caller instead of failing the capture's clock step.
 	--- @return boolean acquired True once this port holds the native owner.
-	--- @return string|nil reason Why it is not held; `M.ACQUIRE_REFUSED` may pass.
+	--- @return string|nil reason Why it is not held, from `M.ACQUIRE_REASONS` or the resolution.
+	--- @return boolean transient True only for `M.ACQUIRE_RETIRING`, which a later attempt may pass.
 	function port.acquire()
-		local source, why = native_owner()
-		return source ~= nil, why
+		local source, why, transient = native_owner()
+		if source ~= nil then return true end
+		return false, why, transient == true
 	end
 
 	--- The `spawn` port physical_capture expects.
@@ -478,6 +508,21 @@ function M.new(dependencies)
 	end
 
 	return port
+end
+
+--- Asks every native owner this Lua VM holds for its final retirement. Bound to
+--- hs.shutdownCallback: a reload that bypasses the controlled teardown would
+--- otherwise leave the owner to the VM's garbage collection, and the next VM's
+--- acquisition would wait for it. A native request only; it logs nothing, since
+--- the callback runs after the logger may be closed.
+--- @return integer count Owners asked to shut down.
+function M.shutdown_all()
+	local count = 0
+	for held in pairs(live_owners) do
+		held:shutdown()
+		count = count + 1
+	end
+	return count
 end
 
 return M

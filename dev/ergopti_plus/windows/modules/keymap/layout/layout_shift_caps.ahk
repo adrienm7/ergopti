@@ -34,6 +34,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\..\platform\input\recording_field.ahk
 
 
 
@@ -259,9 +260,19 @@ NumberRowEmulatedBase(Sc) {
 	return Row.Has(Sc) && Row[Sc].Has("text") ? Row[Sc]["text"] : ""
 }
 
+; The shortcut chords the built-in emulation registers on each remapped key, as
+; the registry emulation does (KLE_SHORTCUT_PREFIXES; Win goes through its
+; broker, Ctrl+Alt is AltGr). Each is decided by the hook at key-down, so a chord
+; whose modifier comes up before its thread runs keeps it: the wildcard variant
+; sends {Blind} and reads the modifiers then. A keyboard macro's Ctrl+V (Ctrl
+; down, V down and up, Ctrl up within a few ms) under any held Shift typed « V »
+; through it (macro-ctrl-shift-v).
+global LAYOUT_REMAP_CHORD_PREFIXES := ["^", "^+", "!", "!+"]
+
 ; The hotkey names a built-in layer registers on one key: plain (CapsLock and
-; the accented alternatives), any modifier (the base remap), Shift, Ctrl, Alt.
-global LAYOUT_ROW_PASSTHROUGH_PREFIXES := ["", "*", "+", "^", "!"]
+; the accented alternatives), any modifier (the base remap), Shift, and the
+; shortcut chords.
+global LAYOUT_ROW_PASSTHROUGH_PREFIXES := Array("", "*", "+", LAYOUT_REMAP_CHORD_PREFIXES*)
 
 /**
  * Lets the keys of a row switched off reach the OS layout under the built-in
@@ -285,7 +296,7 @@ RegisterLayoutRowPassthrough(HotkeyFn := Hotkey, HotIfFn := HotIf) {
 			for Sc in Keys {
 				HotIfFn.Call(_LayoutRowPassthroughCriterion.Bind(Sc))
 				for Prefix in LAYOUT_ROW_PASSTHROUGH_PREFIXES {
-					HotkeyFn.Call("~" . Prefix . Sc, _LayoutRowPassthrough.Bind(Sc), Prefix == "!" ? "I3" : "I2")
+					HotkeyFn.Call("~" . Prefix . Sc, _LayoutRowPassthrough.Bind(Sc), SubStr(Prefix, 1, 1) == "!" ? "I3" : "I2")
 					Count += 1
 				}
 			}
@@ -456,8 +467,9 @@ NumberRowEffectiveMode(Hkl := unset, Caps := unset) {
 			|| !IsSet(CategoryEnabled) || !(CategoryEnabled is Map) || !CategoryEnabled.Has("Layout")
 			|| !(CategoryEnabled["Layout"] is Integer) || CategoryEnabled["Layout"] != true
 		return "native"
-	; A game in game mode types its own number row (game_chat_mode.ahk).
-	if GameChatMode_InGameMode()
+	; A game in game mode types its own number row (game_chat_mode.ahk), and a
+	; recording field records it raw (platform/input/recording_field.ahk).
+	if GameChatMode_InGameMode() || RecordingFieldHeld()
 		return "native"
 	Mode := NumberRowPolicyMode(Features["layout"].Get(ConfigLeaf.DIRECT_ACCESS_DIGITS, ""))
 	if Mode == "" || Mode == "native"

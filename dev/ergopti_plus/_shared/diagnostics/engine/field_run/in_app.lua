@@ -16,6 +16,10 @@
 --- 2. The run is the session's own: the caller's begin() writes the same
 ---    accepted, result and done files as a collector's request.
 --- 3. An observer that raises is logged and never stops the run.
+--- 4. A run its driver died under (a reload, a quit, a crash) is found at the
+---    next start from its results folder alone, told once with the step it
+---    stopped at and why, then marked reported in its done file (field report
+---    2026-12-09: the window vanished and nothing was ever said).
 --- ==============================================================================
 
 local M = {}
@@ -64,6 +68,110 @@ function M.submit(session, observer, opts)
 	session:begin({ request_id = request_id, steps = steps, deadline_seconds = session.spec.deadline_seconds.default },
 		dir, observer)
 	return { request_id = request_id, dir = dir, steps = steps, not_run = not_run }
+end
+
+--- The causes a run is not reported for at the next start: the person stopped
+--- it themselves and saw its end in the window.
+M.QUIET_CAUSES = { cancelled = true }
+
+--- The cause of a run its driver died under without a teardown: no done file,
+--- or the one the next start wrote without a cause (Session:close_interrupted).
+M.LOST_CAUSE = { kind = "lost", reason = "no_teardown" }
+
+--- The in-app run a reload, a quit or a crash cut short that nobody was told
+--- about yet: the latest in-app results folder whose done file is absent, or
+--- interrupted and not yet reported. The step it stopped at is the one its
+--- teardown named, else the first accepted step without a result file.
+--- @param ports table { list = fn(dir) -> names, read = fn(path) -> text|nil }.
+--- @param results string The results folder.
+--- @param files table The protocol's file names (accepted, done).
+--- @param decode function text -> table|nil, never raising.
+--- @return table|nil run { request_id, dir, index, step, total, kind, reason, done }
+function M.interrupted_run(ports, results, files, decode)
+	local latest = nil
+	for _, name in ipairs(ports.list(results) or {}) do
+		if name:sub(1, #M.PREFIX) == M.PREFIX and (latest == nil or name > latest) then latest = name end
+	end
+	if latest == nil then return nil end
+	local dir = results .. "/" .. latest
+	local accepted = decode(ports.read(dir .. "/" .. files.accepted))
+	if type(accepted) ~= "table" or type(accepted.steps) ~= "table" then return nil end
+	local done_text = ports.read(dir .. "/" .. files.done)
+	local done = done_text and decode(done_text) or nil
+	if done_text and type(done) ~= "table" then return nil end
+	if done ~= nil and (done.interrupted ~= true or done.reported == true) then return nil end
+	local cause = done and type(done.cause) == "table" and done.cause or M.LOST_CAUSE
+	if M.QUIET_CAUSES[cause.kind] then return nil end
+	local present = {}
+	for _, name in ipairs(ports.list(dir) or {}) do present[name] = true end
+	local index, step = nil, nil
+	for position, id in ipairs(accepted.steps) do
+		if not present[string.format("%02d_%s.json", position, tostring(id))] then
+			index, step = position, id
+			break
+		end
+	end
+	if type(cause.step) == "string" and cause.step ~= "none" then
+		for position, id in ipairs(accepted.steps) do
+			if id == cause.step then index, step = position, id end
+		end
+	end
+	return { request_id = latest, dir = dir, index = index, step = step, total = #accepted.steps,
+		kind = cause.kind or M.LOST_CAUSE.kind, reason = cause.reason or M.LOST_CAUSE.reason, done = done }
+end
+
+--- The done document that marks an interrupted run as reported, so it is
+--- told once: the run's own done document with reported set, or, for a run
+--- that has none, an interrupted one with its lost cause.
+--- @param run table From M.interrupted_run.
+--- @param base table { schema, pid, finished_at } for a run without a done file.
+--- @return table document
+function M.reported_done(run, base)
+	local document = {}
+	if run.done then
+		for key, value in pairs(run.done) do document[key] = value end
+		-- A decoded empty list would come back as an object
+		if type(document.order) ~= "table" or next(document.order) == nil then document.order = base.empty_array end
+	else
+		document = { schema = base.schema, request_id = run.request_id, pid = base.pid, interrupted = true,
+			cause = { kind = run.kind, reason = run.reason, step = run.step or "none" },
+			finished_at = base.finished_at, verdicts = {}, order = base.empty_array }
+	end
+	document.reported = true
+	return document
+end
+
+--- Takes the in-app run its driver died under from a session's folder and
+--- marks its done file reported, so it is told once.
+--- @param session table { spec, folder, pid, ports = { list, read, write, iso_now } }; it need not be started.
+--- @param json table { encode, decode, array } of the driver's JSON codec.
+--- @param logger table The driver's logger.
+--- @param log string Its tag.
+--- @return table|nil run From M.interrupted_run.
+function M.take_interrupted(session, json, logger, log)
+	local ports, spec = session.ports, session.spec
+	local function decode(text)
+		if type(text) ~= "string" then return nil end
+		local ok, value = pcall(json.decode, text)
+		return ok and value or nil
+	end
+	local run = M.interrupted_run({
+		list = ports.list,
+		read = function(path)
+			local text = ports.read(path)
+			return type(text) == "string" and text or nil
+		end,
+	}, session.folder .. "/" .. spec.files.results, spec.files, decode)
+	if run == nil then return nil end
+	local document = M.reported_done(run, { schema = spec.schema, pid = session.pid or 0,
+		finished_at = ports.iso_now(), empty_array = json.array({}) })
+	local ok, written = pcall(ports.write, run.dir .. "/" .. spec.files.done, json.encode(document) .. "\n")
+	if not ok or written ~= true then
+		logger.error(log, "The interrupted field run %s could not be marked reported.", run.request_id)
+	end
+	logger.warn(log, "In-app field run %s was cut short at step %s (%s: %s).", run.request_id,
+		tostring(run.step), run.kind, run.reason)
+	return run
 end
 
 --- Tells a run's observer about one event.

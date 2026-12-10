@@ -69,6 +69,20 @@ helpers.describe("keymap selftest gate", function()
 		end)
 	end)
 
+	-- Field report 2026-12-09: the refusal was only logged, so the typing step
+	-- could not name why its field stayed empty
+	helpers.it("keeps each publication's first refusal for its typing step", function()
+		with_gate({ running = true, focused = 7 }, function(Gate, Publisher)
+			local generation = Publisher.publish(SCRATCH_WINDOW)
+			helpers.assert_nil(Gate.refusal(generation), "nothing refused yet")
+			Gate.admits(selftest_key())
+			helpers.assert_eq(Gate.refusal(generation), "other_window")
+			Publisher.retract(generation)
+			local next_generation = Publisher.publish(SCRATCH_WINDOW)
+			helpers.assert_nil(Gate.refusal(next_generation), "a later publication starts clean")
+		end)
+	end)
+
 	helpers.it("refuses while no field run is running", function()
 		with_gate({ running = false, focused = SCRATCH_WINDOW }, function(Gate, Publisher)
 			Publisher.publish(SCRATCH_WINDOW)

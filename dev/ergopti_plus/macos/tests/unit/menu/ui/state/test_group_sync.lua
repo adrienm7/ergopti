@@ -260,6 +260,7 @@ helpers.describe("menu_state: keystats start is deferred off the boot path", fun
 		local fake_kl = {
 			set_options       = function() end,
 			set_disabled_apps = function() end,
+			is_running        = function() return false end,
 			start             = function() started.count = started.count + 1; return true end,
 			stop              = function() return true end,
 		}
@@ -299,6 +300,7 @@ helpers.describe("menu_state: keystats start is deferred off the boot path", fun
 			core_mods = { keystats = {
 				set_options = function() end,
 				set_disabled_apps = function() end,
+				is_running = function() return false end,
 				start = function() started = started + 1; return true end,
 				stop = function() return true end,
 			} },
@@ -326,6 +328,7 @@ helpers.describe("menu_state: keystats start is deferred off the boot path", fun
 			core_mods = { keystats = {
 				set_options = function() end,
 				set_disabled_apps = function() end,
+				is_running = function() return false end,
 				start = function() return false end,
 			} },
 		})
@@ -361,6 +364,7 @@ helpers.describe("menu_state: keystats start is deferred off the boot path", fun
 				core_mods = { keystats = {
 					set_options = function() end,
 					set_disabled_apps = function() end,
+					is_running = function() return false end,
 					start = function()
 						if outcome == "start_throw" then error("injected start refusal") end
 						return false

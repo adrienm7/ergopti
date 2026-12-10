@@ -581,8 +581,10 @@ body {
 	text-align: left;
 }
 
+/* The score chip's words in the text colour: the secondary grey read 6.4:1 on
+   the chip (WCAG 1.4.6). */
 .le-score-label {
-	color: var(--le-sub);
+	color: var(--le-text);
 	font-size: 0.85em;
 	font-weight: 600;
 	letter-spacing: 0.04em;
@@ -598,7 +600,7 @@ body {
 }
 
 .le-score-rank {
-	color: var(--le-sub);
+	color: var(--le-text);
 	/* A small element: the rank keeps the chip's size. */
 	font-size: inherit;
 }
@@ -793,7 +795,10 @@ body {
 	color: var(--theme-chart-heat-ink);
 }
 
-.le-key.le-heat .le-code {
+/* On a heat colour every legend takes the heat ink, a dead key's accent too:
+   the accent blue read 1.2:1 to 4:1 on the scale (WCAG 1.4.6). */
+.le-key.le-heat .le-code,
+.le-key.le-heat .le-legend.key-legend-dead {
 	color: inherit;
 }
 

@@ -401,20 +401,40 @@ class HotPathSlowGate {
 /** Static ownership: a message-pumping Bundle_Init reaches the profiler before this file's initializers. */
 _HotPathNestingOwner() {
 	static Owner := { Tracker: HotPathNesting(_HotPathReportSlow, 1000.0 / PerfClockFrequency()),
-		Gate: HotPathSlowGate() }
+		Gate: HotPathSlowGate(), Culprit: 0 }
 	return Owner
 }
 
 ; Writes one slow segment, in the line macOS and Linux write. The caller's context
 ; (the sub-steps of Tooltip.Present, a redacted trigger) follows on its own line.
+; The segment with the most own time is also kept for the keyboard hook guard's
+; stall alarm, before the rate limiter: a stall must name its culprit even when
+; the slow line itself is rate-limited.
 _HotPathReportSlow(Report, NowMs) {
-	Skipped := _HotPathNestingOwner().Gate.Admit(Report.Segment, NowMs)
+	Owner := _HotPathNestingOwner()
+	if !IsObject(Owner.Culprit) || (Report.OwnMs > Owner.Culprit.OwnMs)
+		Owner.Culprit := { Segment: Report.Segment, OwnMs: Report.OwnMs, TotalMs: Report.TotalMs, Parent: Report.Parent }
+	Skipped := Owner.Gate.Admit(Report.Segment, NowMs)
 	if (Skipped < 0)
 		return
 	try LoggerWarn("HotPath", "Slow {1}: {2:.2f} ms own, {3:.2f} ms total, parent {4} ({5} similar since the last line).",
 		Report.Segment, Report.OwnMs, Report.TotalMs, Report.Parent, Skipped)
 	if (Report.Detail != "")
 		try LoggerWarn("HotPath", "Slow {1} detail: {2}.", Report.Segment, Report.Detail)
+}
+
+/**
+ * Hands over the slow segment with the most own time reported since the last
+ * call, and forgets it: the keyboard hook guard names it as the culprit of a
+ * main-thread stall it measured over the same interval.
+ * @returns {Object|Integer} { Segment, OwnMs, TotalMs, Parent }, or 0 when no
+ *   segment was slow since the last call.
+ */
+HotPath_TakeStallCulprit() {
+	Owner := _HotPathNestingOwner()
+	Culprit := Owner.Culprit
+	Owner.Culprit := 0
+	return Culprit
 }
 
 /**
@@ -430,6 +450,7 @@ _HotPathResetForTest() {
 		Owner.Tracker.Nested[A_Index] := 0
 	}
 	Owner.Gate.Reset()
+	Owner.Culprit := 0
 }
 
 

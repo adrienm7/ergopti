@@ -105,4 +105,20 @@ helpers.describe("hotstring editor native owners", function()
 			helpers.assert_eq(editor.is_open(), true)
 		end)
 	end)
+
+	helpers.it("the trigger field holds the keymap's recording claim while it has the focus (own-fields-recording)", function()
+		with_editor(function(editor, state)
+			helpers.assert_eq(editor.open(), true)
+			local bridge = state.callbacks[1]
+			bridge({ body = { action = "window_focus", data = { focused = true } } })
+			helpers.assert_eq(table.concat(state.recording, ","), "hotstring_editor=true",
+				"the focused trigger field withholds the emulation and the hotstrings")
+			bridge({ body = { action = "window_focus", data = { focused = false } } })
+			helpers.assert_eq(table.concat(state.recording, ","), "hotstring_editor=true,hotstring_editor=false")
+			bridge({ body = { action = "window_focus", data = { focused = true } } })
+			state.options[1].on_close()
+			helpers.assert_eq(state.recording[#state.recording], "hotstring_editor=false",
+				"closing the window gives the keys back")
+		end)
+	end)
 end)

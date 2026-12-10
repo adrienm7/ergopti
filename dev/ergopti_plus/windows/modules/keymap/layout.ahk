@@ -290,17 +290,48 @@ _RemapWinCriterion(ScanCode) {
 	return WinCriteria[ScanCode]
 }
 
-RemapKey(ScanCode, Character, AlternativeCharacter := "") {
+; The modified presses of an accented key send the letter its shortcut picks,
+; read at each press from Features["shortcuts"] (ErgoptiShortcutLetter), so a
+; letter picker applies live; before, the letter was baked in at registration
+; and each pick reloaded the driver (menu-live-apply-2026-12-09).
+_RemapHeldLetterEmit(ScanCode, Feature, Fallback, *) {
+	Letter := ErgoptiShortcutLetter(Feature, Fallback)
+	_RemapHeldEmit(ScanCode, "{Blind}" . Letter, Letter)
+}
+
+_RemapChordLetterEmit(Variant, Modifier, Feature, Fallback, *) {
+	Letter := ErgoptiShortcutLetter(Feature, Fallback)
+	_RemapChordEmit(Variant, Modifier . Letter, Letter)
+}
+
+_RemapLetterEmit(Modifier, Feature, Fallback, *) {
+	Letter := ErgoptiShortcutLetter(Feature, Fallback)
+	_RemapEmit(Modifier . Letter, Letter)
+}
+
+; Registers a remapped key.
+; @param ScanCode {String} "SCxxx".
+; @param Character {String} What its modified presses send; for an accented key,
+;   the letter its shortcut picks at registration.
+; @param AlternativeCharacter {String} What its plain press types, or "".
+; @param Feature {String} The accented key's shortcut id, or "": its modified
+;   presses then read the picked letter at each press.
+RemapKey(ScanCode, Character, AlternativeCharacter := "", Feature := "") {
 	global RemappedList
 	InputLevel := "I2"
+	; An accented key falls back on the letter it types when its shortcut is off.
+	Fallback := AlternativeCharacter
 
 	Hotkey(
 		"*" ScanCode,
-		_RemapHeldEmit.Bind(ScanCode, "{Blind}" Character, Character),
+		Feature != "" ? _RemapHeldLetterEmit.Bind(ScanCode, Feature, Fallback)
+			: _RemapHeldEmit.Bind(ScanCode, "{Blind}" Character, Character),
 		InputLevel
 	)
 
 	RemappedList[Character] := ScanCode
+	if (Feature != "")
+		ErgoptiShortcutKeyRecord(Feature, ScanCode, Character, Fallback)
 	if AlternativeCharacter != "" {
 		Hotkey(
 			ScanCode,
@@ -314,22 +345,26 @@ RemapKey(ScanCode, Character, AlternativeCharacter := "") {
 	; The same happens for Win shortcuts, where we can get the shortcut on the QWERTY layer and not emulated Ergopti layer
 	; A keyboard slot on the same chord asks here: it cannot take a variant the
 	; layout owns (KeyboardShortcutsBindAll).
-	Hotkey(
-		"^" ScanCode,
-		_RemapChordEmit.Bind("^" . StrUpper(ScanCode), "^" Character, Character),
-		InputLevel
-	)
-	Hotkey(
-		"!" ScanCode,
-		_RemapChordEmit.Bind("!" . StrUpper(ScanCode), "!" Character, Character),
-		"I3" ; Needs to be higher to keep the Alt shortcuts
-	)
+	; Each chord is its own exact variant, chosen by the hook with the modifiers
+	; held at key-down: under the wildcard above, Ctrl+Shift sent {Blind} with the
+	; modifiers held when the thread ran, after a keyboard macro had already let
+	; its Ctrl go, and typed « V » for Ctrl+Shift+V (macro-ctrl-shift-v).
+	global LAYOUT_REMAP_CHORD_PREFIXES
+	for Prefix in LAYOUT_REMAP_CHORD_PREFIXES {
+		Hotkey(
+			Prefix ScanCode,
+			Feature != "" ? _RemapChordLetterEmit.Bind(Prefix . StrUpper(ScanCode), Prefix, Feature, Fallback)
+				: _RemapChordEmit.Bind(Prefix . StrUpper(ScanCode), Prefix Character, Character),
+			SubStr(Prefix, 1, 1) == "!" ? "I3" : InputLevel ; Alt needs to be higher to keep the Alt shortcuts
+		)
+	}
 	; Win variants share a broker, so the earlier row passthrough cannot win
 	; their arbitration. Keep the same live row admission and magic exception
 	; on this fallback without withdrawing independent shortcut assignments.
 	; The magic-key producer may register this scan again: retain one context
 	; identity so its later callback replaces the earlier layout fallback.
-	StarSlotRecordLayoutFallback(ScanCode, Character == "l" ? _LockWorkstationEmit
+	StarSlotRecordLayoutFallback(ScanCode, Feature != "" ? _RemapLetterEmit.Bind("#", Feature, Fallback)
+		: Character == "l" ? _LockWorkstationEmit
 		: _RemapEmit.Bind("#" Character, Character), _RemapWinCriterion(ScanCode))
 }
 
@@ -895,7 +930,8 @@ if Features["layout"][ConfigLeaf.ERGOPTI_BASE] {
 			RemapKey(_BaseRemapSc, _BaseRemapEntry)
 		} else if IsObject(_BaseRemapEntry) {
 			_BaseRemapAlt := _BaseRemapEntry.HasOwnProp("alt") ? _BaseRemapEntry.alt : ""
-			RemapKey(_BaseRemapSc, _BaseRemapEntry.c, _BaseRemapAlt)
+			RemapKey(_BaseRemapSc, _BaseRemapEntry.c, _BaseRemapAlt,
+				_BaseRemapEntry.HasOwnProp("feature") ? _BaseRemapEntry.feature : "")
 		}
 	}
 	; Dead keys (¨ and ^ on Ergopti) — their behaviour goes through DeadKey()
@@ -1152,6 +1188,9 @@ RegisterAltGrLayer()
 ; down itself when its row belongs to the OS, including modified zoom chords.
 #HotIf IsSet(Features) and Features["layout"][ConfigLeaf.ERGOPTI_BASE] and LayoutRowIsEmulatedHotkey(A_ThisHotkey)
 ^SC02F:: _RemapEmit("^v", "v")
+; With Shift too it pastes as plain text, as Ctrl+Shift on Ergopti's V does: a
+; keyboard macro sending Ctrl+V on this position under a held Shift.
+^+SC02F:: _RemapEmit("^+v", "v")
 
 ; The first eligible context wins: leave the general zoom to non-Office hosts
 ; so the Wheel variants below can handle Word, Excel and the other Office apps.

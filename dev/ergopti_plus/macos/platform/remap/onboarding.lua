@@ -18,7 +18,8 @@
 ---    SHA-256 verified against the version pinned in vendor/karabiner-elements/
 ---    manifest.lua, then auto-installed via the macOS admin-prompt pipeline.
 ---    Repo stays light, version is reproducible, and the cache makes future
----    reinstalls offline-capable.
+---    reinstalls offline-capable. Only the pinned DMG stays: an earlier pin's
+---    is deleted once the pinned one is verified.
 --- 3. Async-only pipeline (hs.task): the 46 MB download and the privileged
 ---    installer step run as subprocesses with completion callbacks so
 ---    Hammerspoon's main loop is never blocked. The user can keep using HS
@@ -40,6 +41,8 @@ local M = {}
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
 local NativePath = require("core.fs.engine.native_path")
+local FsDir = require("core.fs.engine.dir")
+local FileSystem = require("core.fs.adapters.file_system")
 local i18n   = require("core.i18n.engine.i18n")
 local LabelValue = require("core.i18n.engine.label_value")
 local text_utils = require("core.text.engine.utils")
@@ -153,8 +156,9 @@ function M.load_manifest()
 	if type(manifest.version) ~= "string"
 		or type(manifest.file_name) ~= "string"
 		or type(manifest.sha256) ~= "string"
-		or type(manifest.source_url) ~= "string" then
-		Logger.error(LOG, "Vendor manifest missing required fields (version/file_name/sha256/source_url).")
+		or type(manifest.source_url) ~= "string"
+		or type(manifest.bytes) ~= "number" or manifest.bytes <= 0 or manifest.bytes % 1 ~= 0 then
+		Logger.error(LOG, "Vendor manifest missing required fields (version/file_name/sha256/source_url/bytes).")
 		return nil
 	end
 	Logger.debug(LOG, "Manifest loaded: version=%s file=%s.", manifest.version, manifest.file_name)
@@ -167,6 +171,45 @@ end
 --- @return string cache_path
 function M.get_cache_dmg_path(manifest)
 	return CACHE_DIR .. manifest.file_name
+end
+
+--- Deletes the DMGs of earlier pins from the cache. Once the pinned DMG is
+--- verified, an older one (about 46 MB each) is a superseded download that no
+--- install reads again; attempt partials (.part) are never touched.
+--- @param manifest table Output of M.load_manifest().
+--- @param cache_path string The verified DMG, from M.get_cache_dmg_path().
+--- @param ports table|nil { list(dir) -> names|nil, err, remove(path) -> ok, err };
+---   core/fs/engine/dir.lua's listing and os.remove by default.
+--- @return number removed How many superseded DMGs were deleted.
+function M.retire_superseded_dmgs(manifest, cache_path, ports)
+	ports = ports or {}
+	local dir = cache_path:match("^(.*/)[^/]+$")
+	local current = cache_path:sub(#dir + 1)
+	local list = ports.list or function(path)
+		local names, listed, list_err = FsDir.try_entries(path)
+		if listed ~= true then return nil, list_err end
+		return names
+	end
+	local remove = ports.remove or os.remove
+	local names, list_err = list(dir)
+	if type(names) ~= "table" then
+		Logger.error(LOG, "The Karabiner DMG cache %s cannot be listed: %s.", dir, tostring(list_err))
+		return 0
+	end
+	local removed = 0
+	for _, name in ipairs(names) do
+		if type(name) == "string" and name ~= current and name ~= manifest.file_name
+			and name:match("^Karabiner%-Elements%-.+%.dmg$") then
+			local ok, err = remove(dir .. name)
+			if ok then
+				removed = removed + 1
+				Logger.success(LOG, "Superseded Karabiner DMG %s removed from the cache.", name)
+			else
+				Logger.error(LOG, "The superseded Karabiner DMG %s could not be removed: %s.", name, tostring(err))
+			end
+		end
+	end
+	return removed
 end
 
 --- True when the manifest still has TODO placeholders, i.e. the maintainer
@@ -977,6 +1020,68 @@ local function run_pkg_with_sudo_async(owner, pkg_path, callback)
 	start_owned_task(owner, task, "install", "Karabiner package install", callback, start_gate)
 end
 
+--- Shows the DMG download in the shared download page (karabiner_install
+--- kind): curl writes the file itself and gives no count, so the partial
+--- file's size is read each ui.download_progress_frame_ms against the pinned
+--- size. A window that cannot open leaves the download running, still
+--- announced by its notification.
+--- @param manifest table The pin, with its bytes.
+--- @param partial_path string The file curl writes.
+--- @param owner table Installer lifecycle owner; a stopped install closes the window.
+--- @return table progress { downloaded(), finished(ok, message) }
+function M.open_download_progress(manifest, partial_path, owner)
+	local DownloadWindow = require("ui.download_window")
+	local idle = { downloaded = function() end, finished = function() end }
+	local shown_ok, shown = pcall(DownloadWindow.show, { kind = "karabiner_install" })
+	if not shown_ok or shown ~= true then
+		Logger.error(LOG, "The Karabiner download window did not open: %s.", tostring(shown))
+		return idle
+	end
+	local session = DownloadWindow.session_id()
+	local function current() return DownloadWindow.session_id() == session end
+	local function size()
+		local status, attributes = FileSystem.path_status(partial_path)
+		if status ~= "present" or type(attributes) ~= "table" then return nil end
+		return type(attributes.size) == "number" and attributes.size or nil
+	end
+	DownloadWindow.transfer(0, manifest.bytes)
+	local timer = nil
+	local function stop()
+		if timer then TimerScheduler.cancel(timer); timer = nil end
+	end
+	-- A stopped install settles without a callback: its window must not stay.
+	local function watched()
+		if install_owner_is_current(owner) then return true end
+		stop()
+		if current() then DownloadWindow.hide() end
+		return false
+	end
+	timer = TimerScheduler.every(require("core.timing.engine.timings").sec("ui", "download_progress_frame_ms"),
+		function()
+			local bytes = watched() and current() and size() or nil
+			if bytes then DownloadWindow.transfer(math.min(bytes, manifest.bytes), manifest.bytes) end
+		end)
+	return {
+		downloaded = function()
+			stop()
+			if not current() then return end
+			DownloadWindow.transfer(manifest.bytes, manifest.bytes)
+			DownloadWindow.set_step(i18n.get("download_window.preparing"))
+		end,
+		finished = function(ok, message)
+			stop()
+			if not current() then return end
+			if ok then
+				DownloadWindow.set_progress(100)
+				DownloadWindow.set_step(i18n.get("download_window.done_success"))
+				DownloadWindow.complete(true)
+			else
+				DownloadWindow.set_error(message)
+			end
+		end,
+	}
+end
+
 --- Ensures the DMG is present in the cache and matches the manifest SHA-256.
 --- If the cached file is missing or the hash mismatches, downloads fresh and
 --- re-verifies. Calls callback(true) only when the cache file is verified good.
@@ -1001,6 +1106,12 @@ function M.ensure_dmg_cached(manifest, cache_path, callback, owner)
 		owner.unique_partial = partial_path
 		Logger.start(LOG, "Downloading KE DMG (~46 MB) from %s…", manifest.source_url)
 		notify(i18n.get("karabiner.downloading"), "info")
+		local progress = M.open_download_progress(manifest, partial_path, owner)
+		local caller = callback
+		callback = function(ok_result, detail)
+			progress.finished(ok_result, detail)
+			caller(ok_result, detail)
+		end
 		download_async(owner, manifest.source_url, partial_path, function(ok_dl, err_dl)
 			if not ok_dl then
 				Logger.error(LOG, "Download failed: %s.", err_dl)
@@ -1008,6 +1119,7 @@ function M.ensure_dmg_cached(manifest, cache_path, callback, owner)
 				callback(false, string.format(i18n.get("karabiner.download_failed"), tostring(err_dl)))
 				return
 			end
+			progress.downloaded()
 			if not install_owner_is_current(owner) then
 				settle_stopped_install_owner(owner, "download successor fence")
 				return
@@ -1124,6 +1236,7 @@ function M.install_karabiner_elements(callback)
 			finish_install_owner(owner, callback, false, err_cache)
 			return
 		end
+		M.retire_superseded_dmgs(manifest, cache_path)
 
 		Logger.trace(LOG, "Mounting DMG…")
 		mount_dmg_async(owner, cache_path, function(ok_mount, mount_or_err)

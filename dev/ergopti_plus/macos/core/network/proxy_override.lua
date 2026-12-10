@@ -32,10 +32,11 @@ function M.run()
 	return Override.edit(setting, {
 		get = function(key) return Storage.get(key, nil) end,
 		set = Storage.set,
-		prompt = function(title, text, initial)
+		-- A modal dialog: the continuation runs before it returns.
+		prompt = function(title, text, initial, on_answer)
 			local button, value = Dialog.text_prompt(title, text, initial, ok_label, cancel_label)
-			if button == ok_label then return value end
-			return nil
+			on_answer(button == ok_label and value or nil)
+			return true
 		end,
 		error = function(title, text) Dialog.block_alert(title, text, ok_label, nil, "critical") end,
 		info = function(title, text) Dialog.block_alert(title, text, ok_label) end,

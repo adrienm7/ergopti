@@ -60,7 +60,9 @@ local OUTPUT_OPTIONS = {
 --- @return string|nil value
 function M.ask_command(title, prompt, prior, deps)
 	deps = deps or {}
-	local pick, ask = deps.pick or ChoicePrompt.pick, deps.ask or TextPrompt.ask
+	-- Inside a prompt sequence (text_prompt.run): the command is typed in a dialog
+	-- the daemon keeps reading the keyboard for, so the emulation types in it.
+	local pick, ask = deps.pick or ChoicePrompt.pick, deps.ask or TextPrompt.await
 	local stored = Parameter.parse("command", prior) or {}
 	local command = ask(title, markup_plain(prompt), stored.command or "")
 	if command == nil then return nil end

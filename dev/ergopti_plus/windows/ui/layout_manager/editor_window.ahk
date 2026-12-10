@@ -30,6 +30,11 @@
 ;    refusal codes of _shared/metrics/data/studio_ngrams.json. The last complete
 ;    read is saved in the keystats cache folder (KLR_StudioSnapshotWrite) and
 ;    pushed at once when a window opens, before the worker's fresh read.
+; 6. « Typed with the Ergopti+ shortcuts » reads a built-in corpus's text, which
+;    the app does not ship: the host downloads it from the repository's static
+;    folder through the layout registry's WinHTTP owner into its cache folder,
+;    named by its SHA-256, and the page checks it (studio_corpus_text, as the
+;    macOS and Linux hosts do with _shared/layouts/engine/composer/studio_corpus_text.lua).
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\_generated\identifiers.ahk
@@ -57,7 +62,13 @@ global LAYOUT_EDITOR_WINDOW_ACTIONS := Map("ready", true, "close", true,
 	"nav_save", true, "keystats_ngrams", true, "open_link", true,
 	"studio_layouts", true, "studio_layout_save", true, "studio_layout_remove", true, "studio_corpus", true,
 	"studio_profile_load", true, "studio_profile_save", true, "studio_workspace_load", true,
-	"studio_workspace_save", true, "lua_export", true, "kbd_setup_stub", true)
+	"studio_workspace_save", true, "studio_hotstrings", true, "studio_corpus_text", true, "lua_export", true,
+	"kbd_setup_stub", true)
+; A catalogue section id the Studio sends (« group.section »); how many one read may
+; name is _shared/hotstrings/data/studio_hotstrings.json's max_sections.
+global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN := "^[a-z0-9_]+\.[a-z0-9_]+$"
+; The reads waiting for one built-in corpus text download, by cache file: Path -> [OnDone, ...].
+global _LayEdWin_CorpusWaiting := Map()
 
 
 
@@ -108,7 +119,8 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 			"source_export", LayMgrJsonBool_Of(true), "keystats", LayMgrJsonBool_Of(true),
 			"studio_store", LayMgrJsonBool_Of(true), "studio_workspace", LayMgrJsonBool_Of(true),
 			"lua_export", LayMgrJsonBool_Of(LayoutEditorWindow_LuaExportHost(Deps["vendor_dir"]) is Map),
-			"setup_stub", LayMgrJsonBool_Of(true)))
+			"setup_stub", LayMgrJsonBool_Of(true), "studio_hotstrings", LayMgrJsonBool_Of(true),
+			"studio_corpus_text", LayMgrJsonBool_Of(true)))
 		return LayoutManager_HandleEditorAction("source_open", Map("action", "source_open"), Deps)
 	}
 	if (Action == "close") {
@@ -125,6 +137,11 @@ LayoutEditorWindow_HandleMessage(Payload, Deps) {
 		return LayoutEditorWindow_StudioProfile(Action, Payload, Deps)
 	if (Action == "studio_workspace_load" || Action == "studio_workspace_save")
 		return LayoutEditorWindow_StudioWorkspace(Action, Payload, Deps)
+	if (Action == "studio_hotstrings")
+		return LayoutEditorWindow_StudioHotstrings(Payload, Deps)
+	; The app ships no corpus text: the host downloads the one the Studio asks for.
+	if (Action == "studio_corpus_text")
+		return LayoutEditorWindow_StudioCorpusText(Payload, Deps)
 	; The downloads' export adapter runs in the host's Lua, as on macOS and Linux:
 	; here the shipped export step executable. initData offers lua_export only
 	; when that executable matches its identity; until then the page keeps fengari.
@@ -312,6 +329,172 @@ LayoutEditorWindow_SetupStub(Payload, Deps) {
 			"code", Result["code"], "detail", Result["detail"]))
 	return Deps["push"].Call("kbdSetupStub", Map("request", Request, "ok", LayMgrJsonBool_Of(true),
 		"data", Result["data"]))
+}
+
+/**
+ * The built-in corpus text fields of the studio table of the layout defaults,
+ * checked as the macOS and Linux hosts check them (studio_corpus_text.lua).
+ * @returns {Map} folder, cache_folder, max_bytes and failure.
+ */
+LayoutEditorWindow_CorpusTextSettings() {
+	static Settings := 0
+	if Settings is Map
+		return Settings
+	Studio := _LayoutRegistryReadJson("layouts\data\defaults.json")["studio"]
+	for Field in ["corpus_text_folder", "corpus_text_cache_folder"]
+		if !(Studio.Get(Field, 0) is String) || !RegExMatch(Studio[Field], "^[a-z0-9_]+$")
+			throw ValueError("layouts defaults: studio." . Field . " is not a plain name")
+	MaxBytes := Studio.Get("max_corpus_text_bytes", 0)
+	if !(MaxBytes is Integer) || MaxBytes <= 0
+		throw ValueError("layouts defaults: studio.max_corpus_text_bytes is not a positive integer")
+	Failure := Studio["failures"].Get("corpus_text", "")
+	if !(Failure is String) || !RegExMatch(Failure, "^[a-z_]+$")
+		throw ValueError("layouts defaults: studio.failures.corpus_text names no refusal code")
+	Settings := Map("folder", Studio["corpus_text_folder"], "cache_folder", Studio["corpus_text_cache_folder"],
+		"max_bytes", MaxBytes, "failure", Failure)
+	return Settings
+}
+
+/**
+ * Checks one built-in corpus text request of the page: a .txt or .tsv file
+ * under corpus/, a lower case SHA-256 and a size within the defaults' bound.
+ * @param {Map} Settings - From LayoutEditorWindow_CorpusTextSettings.
+ * @param {Map} Payload - { path, sha256, bytes, refresh }.
+ * @returns {Map|String} Map(path, sha256, bytes, ext, refresh), or why it is refused.
+ */
+LayoutEditorWindow_CheckCorpusText(Settings, Payload) {
+	Path := Payload.Get("path", 0)
+	if !(Path is String) || !RegExMatch(Path, "^corpus/[A-Za-z0-9_\-/.]+\.(txt|tsv)$", &Match)
+			|| InStr(Path, "..") || InStr(Path, "//")
+		return "the path does not name a corpus text"
+	Sha256 := Payload.Get("sha256", 0)
+	if !(Sha256 is String) || !RegExMatch(Sha256, "^[0-9a-f]{64}$")
+		return "the SHA-256 is not 64 lower case hex digits"
+	Bytes := Payload.Get("bytes", 0)
+	if !(Bytes is Integer) || Bytes < 1 || Bytes > Settings["max_bytes"]
+		return "the size is not a whole number within the corpus text bound"
+	Refresh := Payload.Get("refresh", false)
+	if !(Refresh is Integer) || (Refresh != 0 && Refresh != 1)
+		return "refresh is not a boolean"
+	return Map("path", Path, "sha256", Sha256, "bytes", Bytes, "ext", Match[1], "refresh", Refresh == 1)
+}
+
+/**
+ * Answers the Studio's request for a built-in corpus's text (the Comparer's
+ * LAYOUT_ANALYSIS_HOST.loadCorpusText) with studioCorpusText {request, ok, data}
+ * (base64) or {request, ok false, code, detail}; the page checks the bytes
+ * against the size and SHA-256 the codegen pinned.
+ * @param {Map} Payload - { request, path, sha256, bytes, refresh }.
+ * @param {Map} Deps - "push" and optionally "read_corpus_text" (Settings, Text,
+ *   OnDone) and "corpus_ports" (LayoutEditorWindow_ReadCorpusText's ports).
+ * @returns {Boolean} Whether the message was accepted.
+ */
+LayoutEditorWindow_StudioCorpusText(Payload, Deps) {
+	Request := Payload.Get("request", 0)
+	if !(Request is Integer) || Request < 1 {
+		LoggerWarn("LayoutEditorWindow", "Refused a built-in corpus text request without its request number.")
+		return false
+	}
+	Settings := LayoutEditorWindow_CorpusTextSettings()
+	Answer(Ok, DataOrCode, Detail := "") {
+		if Ok
+			return Deps["push"].Call("studioCorpusText", Map("request", Request, "ok", LayMgrJsonBool_Of(true),
+				"data", DataOrCode))
+		return Deps["push"].Call("studioCorpusText", Map("request", Request, "ok", LayMgrJsonBool_Of(false),
+			"code", DataOrCode, "detail", Detail))
+	}
+	Text := LayoutEditorWindow_CheckCorpusText(Settings, Payload)
+	if !(Text is Map) {
+		LoggerWarn("LayoutEditorWindow", "Refused a built-in corpus text request: {1}.", Text)
+		return Answer(false, Settings["failure"], Text)
+	}
+	if Deps.Has("read_corpus_text")
+		Deps["read_corpus_text"].Call(Settings, Text, Answer)
+	else
+		LayoutEditorWindow_ReadCorpusText(Settings, Text, Answer, Deps.Get("corpus_ports", 0))
+	return true
+}
+
+/**
+ * Reads a built-in corpus's text: the cache file of the right size
+ * (<cache>\<cache_folder>\<sha256>.<ext>), else (or with refresh) a download
+ * from the repository's static folder on the registry's branch to a temporary
+ * file, checked for its size and renamed into place. Two reads of one text
+ * share one download.
+ * @param {Map} Settings - From LayoutEditorWindow_CorpusTextSettings.
+ * @param {Map} Text - From LayoutEditorWindow_CheckCorpusText.
+ * @param {Func} OnDone - OnDone(true, Base64) or OnDone(false, Code, Detail).
+ * @param {Map} Ports - "cache_dir" () => folder with its trailing backslash,
+ *   "url" (Folder, Path) and "request" (LayoutRegistry_Request's arguments);
+ *   the cache folder, LayoutRegistry_RawUrlIn and LayoutRegistry_Request by default.
+ */
+LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports := 0) {
+	global _LayEdWin_CorpusWaiting, LAYOUT_REGISTRY_USER_AGENT
+	Defaults := Map("cache_dir", AppFoldersCacheDir, "url", LayoutRegistry_RawUrlIn, "request", LayoutRegistry_Request)
+	if Ports is Map
+		for Name, Port in Ports
+			Defaults[Name] := Port
+	Folder := Defaults["cache_dir"].Call() . Settings["cache_folder"] . "\"
+	CachePath := Folder . Text["sha256"] . "." . Text["ext"]
+	if _LayEdWin_CorpusWaiting.Has(CachePath) {
+		_LayEdWin_CorpusWaiting[CachePath].Push(OnDone)
+		return
+	}
+	if !Text["refresh"] && FSSize(CachePath) == Text["bytes"] {
+		try {
+			Bytes := FSReadBytesStrict(CachePath)
+			if Bytes.Size == Text["bytes"] {
+				OnDone.Call(true, CryptoBase64Encode(Bytes))
+				return
+			}
+		} catch as Err
+			LoggerWarn("LayoutEditorWindow", "The cached built-in corpus text {1} is unreadable: {2}.", CachePath, Err.Message)
+		LoggerWarn("LayoutEditorWindow", "The cached built-in corpus text {1} is downloaded again.", CachePath)
+	}
+	_LayEdWin_CorpusWaiting[CachePath] := [OnDone]
+	Settle(Ok, DataOrDetail) {
+		global _LayEdWin_CorpusWaiting
+		Waiting := _LayEdWin_CorpusWaiting.Has(CachePath) ? _LayEdWin_CorpusWaiting.Delete(CachePath) : []
+		for Callback in Waiting {
+			if Ok
+				Callback.Call(true, DataOrDetail)
+			else
+				Callback.Call(false, Settings["failure"], DataOrDetail)
+		}
+	}
+	Fail(Detail) {
+		LoggerError("LayoutEditorWindow", "The built-in corpus text {1} was not downloaded: {2}.", Text["path"], Detail)
+		Settle(false, Detail)
+	}
+	Url := Defaults["url"].Call(Settings["folder"], Text["path"])
+	Partial := CachePath . ".download"
+	LoggerStart("LayoutEditorWindow", "Downloading the built-in corpus text {1}.", Text["path"])
+	try {
+		DirCreate(Folder)
+		if !FSDelete(CachePath) || !FSDelete(Partial)
+			throw Error("cannot clear the previous copy of " . CachePath)
+	} catch as Err {
+		Fail(Err.Message)
+		return
+	}
+	Downloaded(Status, Etag, Err, OutputOwner) {
+		if (Status != 200)
+			return Fail((Status == 0 ? Err : "HTTP " . Status) . " (" . Url . ")")
+		Size := FSSize(OutputOwner.Path)
+		if (Size != Text["bytes"])
+			return Fail(Format("{1} has {2} bytes instead of {3}", Url, Size, Text["bytes"]))
+		if !OutputOwner.Publish(CachePath)
+			return Fail("cannot rename the download into " . CachePath)
+		try Bytes := FSReadBytesStrict(CachePath)
+		catch as ReadErr
+			return Fail(CachePath . " could not be read: " . ReadErr.Message)
+		if (Bytes.Size != Text["bytes"])
+			return Fail(CachePath . " changed after its download")
+		LoggerSuccess("LayoutEditorWindow", "Downloaded the built-in corpus text {1} ({2} bytes).", Text["path"], Bytes.Size)
+		Settle(true, CryptoBase64Encode(Bytes))
+	}
+	Defaults["request"].Call(Url, Partial, Map("User-Agent", LAYOUT_REGISTRY_USER_AGENT),
+		LayoutRegistry_Settings()["download_timeout_sec"] * 1000, 0, Downloaded)
 }
 
 /**
@@ -528,6 +711,211 @@ _LayEdWin_RemoveExportInput(Path) {
 	} catch as Err {
 		LoggerWarn("LayoutEditorWindow", "The export step folder {1} could not be removed: {2}.", Folder, Err.Message)
 	}
+}
+
+
+; The most section ids one Studio hotstrings read may name, the bound the
+; macOS and Linux hosts read from the same file.
+_LayEdWin_StudioMaxSections() {
+	global _SharedDir
+	Path := _SharedDir . "\hotstrings\data\studio_hotstrings.json"
+	Text := FSRead(Path)
+	if !(Text is String)
+		throw Error("Cannot read " . Path)
+	Bound := JsonParse(Text)["max_sections"]
+	if !(Bound is Integer) || Bound < 1
+		throw ValueError("The Studio hotstrings bound in " . Path . " is not a positive whole number.")
+	return Bound
+}
+
+/**
+ * Answers « Typed with the Ergopti+ shortcuts »: which of the catalogue's
+ * sections the page sent are enabled, and the user's personal hotstrings, end
+ * characters and cascade bound (docs/design/layout-analysis.md), as the macOS
+ * and Linux hosts do (_shared/hotstrings/engine/studio_hotstrings.lua).
+ * @param {Map} Payload - { request, sections: catalogue section ids }.
+ * @param {Map} Deps - "push" and optionally "read_hotstrings" (Sections) -> Map,
+ *   which throws when the hotstrings cannot be read.
+ * @returns {Boolean} Whether the message was accepted.
+ */
+LayoutEditorWindow_StudioHotstrings(Payload, Deps) {
+	global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN
+	static MaxSections := _LayEdWin_StudioMaxSections()
+	Request := Payload.Get("request", 0)
+	if !(Request is Integer) || Request < 1 {
+		LoggerWarn("LayoutEditorWindow", "Refused a Studio hotstrings read without its request number.")
+		return false
+	}
+	Sections := Payload.Get("sections", 0)
+	Valid := Sections is Array && Sections.Length <= MaxSections
+	if Valid {
+		for Id in Sections {
+			if !(Id is String) || !RegExMatch(Id, LAYOUT_EDITOR_STUDIO_SECTION_PATTERN) {
+				Valid := false
+				break
+			}
+		}
+	}
+	if !Valid
+		return Deps["push"].Call("studioHotstrings", Map("request", Request, "ok", LayMgrJsonBool_Of(false),
+			"code", "hotstrings_request_invalid", "detail", "the section ids are invalid"))
+	Reader := Deps.Get("read_hotstrings", LayoutEditorWindow_ReadHotstrings)
+	try Hotstrings := Reader.Call(Sections)
+	catch as Err {
+		LoggerError("LayoutEditorWindow", "The Studio could not read the hotstrings: {1}", Err.Message)
+		return Deps["push"].Call("studioHotstrings", Map("request", Request, "ok", LayMgrJsonBool_Of(false),
+			"code", "hotstrings_unreadable", "detail", Err.Message))
+	}
+	return Deps["push"].Call("studioHotstrings", Map("request", Request, "ok", LayMgrJsonBool_Of(true),
+		"hotstrings", Hotstrings))
+}
+
+/**
+ * The user's hotstrings for the Studio, from the driver's own state: the
+ * effective Features gates (master and category gates applied), the personal
+ * file (ReadPersonalToml) and the adopted personal files (PersonalFileControls),
+ * the end characters (HotstringsTerminatorStrings' sources) and HSE_CascadeMaxArrows.
+ * @param {Array} Sections - Checked catalogue section ids, « group.section ».
+ * @returns {Map} { sections, personal, terminators, cascade_max_arrows }.
+ */
+LayoutEditorWindow_ReadHotstrings(Sections) {
+	global Features, HSE_CascadeMaxArrows
+	Enabled := []
+	for Id in Sections {
+		Parts := StrSplit(Id, ".")
+		if _LayEdWin_FeatureEnabled(Parts[1], Parts[2])
+			Enabled.Push(Id)
+	}
+	Personal := []
+	Document := ReadPersonalToml()
+	for Section in Document["sections_order"] {
+		if !Document["sections"].Has(Section) || !_LayEdWin_FeatureEnabled("personal", Section)
+			continue
+		Inherited := _LayEdWin_PersonalPriority(Section)
+		for Entry in Document["sections"][Section]["entries"] {
+			if !Entry.Has("trigger") || !Entry.Has("output") || Entry.Has("template") || Entry.Has("action")
+					|| Entry.Get("is_private", false)
+				continue
+			Personal.Push(_LayEdWin_StudioEntry(Entry["trigger"], Entry["output"], Entry["is_word"],
+				Entry["auto_expand"], Entry["is_case_sensitive"], Entry["is_case_sensitive_strict"],
+				Entry["final_result"], Entry["priority"] != "" ? Entry["priority"] : Inherited))
+		}
+	}
+	for Id, Owner in PersonalFileControls.owners {
+		for Section in Owner.counts {
+			if !Owner.Enabled(Section)
+				continue
+			Inherited := Owner.Resolve(Section).Priority
+			for Row in _LayEdWin_PersonalFileRows(Owner, Section) {
+				M := Row.Match
+				; A short « trigger = "output" » entry, with the loader's flags
+				; (LoadExtTomlFile): a whole word, expanded by an end character,
+				; any case, the section's priority.
+				if Row.Short {
+					Personal.Push(_LayEdWin_StudioEntry(UnescapeTomlString(M[1] != "" ? M[1] : M[2]),
+						UnescapeTomlString(M[3]), true, false, false, false, true, Inherited))
+					continue
+				}
+				; An action, a template or a private entry types no fixed text.
+				if RegExMatch(Row.Line, '\b(action|template|is_private)\s*=\s*(true|")')
+					continue
+				Personal.Push(_LayEdWin_StudioEntry(UnescapeTomlString(M[1]), UnescapeTomlString(M[2]),
+					M[3] == "true", M[4] == "true", M[5] == "true", M[7] == "true", M[6] == "true",
+					_ParseEntryPriority(Row.Line, Inherited)))
+			}
+		}
+	}
+	if !(HSE_CascadeMaxArrows is Integer)
+		throw Error("the cascade bound is not a whole number")
+	return Map("sections", Enabled, "personal", Personal, "terminators", _LayEdWin_StudioTerminators(),
+		ConfigLeaf.CASCADE_MAX_ARROWS, HSE_CascadeMaxArrows)
+}
+
+/**
+ * The entries of one section of an adopted personal file, in file order, as the
+ * loader reads them (LoadExtTomlFile): the inline-table entries, and the short
+ * « trigger = "output" » ones the inline-table pattern misses.
+ * @param {Object} Owner - A PersonalFileControls owner (parsedContent).
+ * @param {String} Section - The section name, as PersonalFileControls.SectionName gives it.
+ * @returns {Array} { Line, Match, Short } per entry.
+ */
+_LayEdWin_PersonalFileRows(Owner, Section) {
+	global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
+	Rows := []
+	Current := ""
+	loop parse, Owner.parsedContent, "`n", "`r" {
+		Line := Trim(A_LoopField, " `t")
+		if (Line == "") || (SubStr(Line, 1, 1) == "#")
+			continue
+		if RegExMatch(TOML_StripInlineComment(Line), HS_TOML_SECTION_HEADER_PATTERN, &Header) {
+			Current := PersonalFileControls.SectionName(Header[1])
+			continue
+		}
+		if (Current != Section)
+			continue
+		if RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
+			Rows.Push({ Line: Line, Match: Match, Short: false })
+		else if RegExMatch(TOML_StripInlineComment(Line), _HOTSTRING_SIMPLE_ENTRY_PATTERN, &Simple)
+			Rows.Push({ Line: Line, Match: Simple, Short: true })
+	}
+	return Rows
+}
+
+/** Whether Features enables one hotstring section (gates already applied). */
+_LayEdWin_FeatureEnabled(Group, Section) {
+	global Features
+	if !Features.Has("hotstrings") || !Features["hotstrings"].Has(Group)
+		return false
+	Node := Features["hotstrings"][Group]
+	if !(Node is Map) || !Node.Has(Section) || !(Node[Section] is Map)
+		return false
+	return Node[Section].Get("enabled", false) ? true : false
+}
+
+/** The priority a personal-file entry without its own inherits (section, file, personal tier). */
+_LayEdWin_PersonalPriority(Section) {
+	Resolved := HotstringsResolve("personal", Section)
+	return (Resolved.HasOwnProp("Priority") && Resolved.Priority != "") ? Resolved.Priority
+		: _HSE_SourcePriority("personal")
+}
+
+/** One personal hotstring as the page reads it (shortcut_typing.js personalMappings). */
+_LayEdWin_StudioEntry(Trigger, Output, IsWord, AutoExpand, CaseSensitive, Strict, FinalResult, Priority) {
+	if !(Priority is Number)
+		throw Error("a personal hotstring has no numeric priority")
+	return Map("trigger", Trigger, "output", Output, "is_word", LayMgrJsonBool_Of(IsWord),
+		"auto_expand", LayMgrJsonBool_Of(AutoExpand), "is_case_sensitive", LayMgrJsonBool_Of(CaseSensitive),
+		"is_case_sensitive_strict", LayMgrJsonBool_Of(Strict), "final_result", LayMgrJsonBool_Of(FinalResult),
+		"priority", Priority)
+}
+
+/**
+ * The enabled end characters, each swallowed or kept, built-in then the user's
+ * own; the magic key's slot is written ★, the marker the Studio's stream types.
+ */
+_LayEdWin_StudioTerminators() {
+	global HSE_Terminators, _HotstringsTerminatorRecords
+	Owner := _HotstringsTerminatorRecords
+	Out := []
+	for Definition in HSE_Terminators.all() {
+		if Definition.Get("type", "") == "separator" || !Definition.Has("key")
+			continue
+		if Owner is Object && Owner.Builtin.Has(Definition["key"])
+			State := Owner.Builtin[Definition["key"]]
+		else
+			State := { Enabled: !!Definition["default_enabled"], Consume: !!Definition["consume"] }
+		if !State.Enabled
+			continue
+		Chars := Definition["key"] == "star" ? ["★"] : Definition["chars"].Clone()
+		Out.Push(Map("chars", Chars, "consume", LayMgrJsonBool_Of(State.Consume)))
+	}
+	if Owner is Object {
+		for Record in Owner.Records {
+			if Record.Enabled
+				Out.Push(Map("chars", [Record.Char], "consume", LayMgrJsonBool_Of(Record.Consume)))
+		}
+	}
+	return Out
 }
 
 

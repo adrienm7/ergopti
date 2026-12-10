@@ -373,6 +373,25 @@ TimerArmOneShotMs(Callback, DelayMs) {
 	}
 }
 
+; Arms a callback once, on the main thread's next free moment, keeping its
+; identity so a second arm coalesces. It reads none of this file's constants: a
+; parse-time #HotIf may call it during Bundle_Init's extraction, before they are
+; assigned (hotif-globals-boot-safe), where the fixed shortest delay needs no check.
+TimerArmNextTick(Callback) {
+	if !HasMethod(Callback, "Call")
+		throw TypeError("TimerArmNextTick requires a callable callback")
+	_TimerAdapterSetNative(Callback, -1)
+	return true
+}
+
+; Cancels a callback TimerArmNextTick armed; a callback not armed is left as is.
+TimerCancelNextTick(Callback) {
+	if !HasMethod(Callback, "Call")
+		throw TypeError("TimerCancelNextTick requires a callable callback")
+	_TimerAdapterCancelNative(Callback)
+	return true
+}
+
 ; Returns the count of currently live (non-fired, non-cancelled) timer handles
 ; tracked by this adapter. Intended for diagnostics and tests.
 ; @return {Integer} Number of active timer handles.

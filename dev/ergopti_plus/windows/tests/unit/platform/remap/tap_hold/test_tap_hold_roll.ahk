@@ -175,6 +175,33 @@ _THR_MacroCtrlSurvivesTheReplay() {
 Test("tap-hold roll: a key struck under a modifier is sent again under it after that modifier came up (roll-replay-keeps-strike-modifiers)",
 	_THR_MacroCtrlSurvivesTheReplay)
 
+; The same macro when its thread runs only after the macro's Ctrl came up: the
+; live read sees nothing, but the hook chose the roll's exact Ctrl variant at
+; key-down, and its name carries the Ctrl (macro-ctrl-shift-v).
+_THR_MacroCtrlReadFromTheHotkey() {
+	World := _THR_World()
+	Sent := []
+	Inside(W) {
+		W.Modifiers := 0
+		W.Down[0x23] := true
+		W.Script := [(X) => X.Down.Delete(0x23)]
+		Ports := W.KeyPorts()
+		Ports["replay"] := (Keys) => _TapHoldRollReplay(Keys, (Text) => Sent.Push(Text))
+		TapHoldRollOtherKey("^SC023", Ports)
+	}
+	_THR_Run(World, Inside, true)
+	AssertEqual(1, Sent.Length, "the V is sent again once")
+	AssertEqual("{Blind}^{SC023}", Sent[1],
+		"the V is sent again under the Ctrl its hotkey was chosen with, though no Ctrl was down when its thread ran")
+	AssertEqual(TapHoldRollHeldModifiers((Name) => Name == "Ctrl" || Name == "Shift"),
+		TapHoldRollHotkeyModifiers("^+SC023"), "Ctrl+Shift from the name")
+	AssertEqual(0, TapHoldRollHotkeyModifiers("*SC023"), "the wildcard names no modifier")
+	AssertEqual(0, TapHoldRollHotkeyModifiers("SC023"), "nor the bare key")
+	AssertEqual(TapHoldRollHeldModifiers((Name) => Name == "Shift"), TapHoldRollHotkeyModifiers("+SC023"))
+}
+Test("tap-hold roll: a key queued by its Ctrl variant keeps the Ctrl its hotkey was chosen with (macro-ctrl-shift-v)",
+	_THR_MacroCtrlReadFromTheHotkey)
+
 _THR_ThresholdIsAHold() {
 	World := _THR_World()
 	Inside(W) {
@@ -235,7 +262,9 @@ _THR_OwnRepeatAndLateKey() {
 
 	World := _THR_World()
 	TapHoldRollOtherKey("+SC010", World.KeyPorts())
-	AssertEqual("replay:10", World.Joined(), "a key whose hotkey fired after the decision is sent again at once")
+	; Under its Shift: the hook chose the +SC010 variant with Shift down.
+	AssertEqual("replay:" . Format("{:X}", 0x10 | TapHoldRollHotkeyModifiers("+SC010")), World.Joined(),
+		"a key whose hotkey fired after the decision is sent again at once, under the Shift its variant names")
 	AssertThrows(() => TapHoldRollOtherKey("a", World.KeyPorts()), "a roll hotkey is named by its scan code")
 }
 Test("tap-hold roll: the key's own repeat and a key that arrives after the decision (tap-hold-roll-is-a-tap-2026-10-01)",
@@ -366,8 +395,10 @@ _THR_Wiring() {
 		"the character keys wait only while a key is undecided, and stand down under the layer")
 	NativeAt := InStr(Roll, "#HotIf TapHoldRollUndecided() and not LayerEnabled and not TapHoldKanaAltGrHeld()`n")
 	Assert(NativeAt > 0, "the six native keys also stand down under the Kana AltGr")
-	for Sc in ["SC010", "SC002", "SC035", "SC056"] {
-		for Prefix in ["*", "", "+"] {
+	; The Ctrl chords too: the emulation declares them exact, and an exact chord
+	; beats the wildcard (macro-ctrl-shift-v).
+	for Sc in ["SC010", "SC002", "SC023", "SC035", "SC056"] {
+		for Prefix in ["*", "", "+", "^", "^+"] {
 			At := InStr(Roll, "`n" . Prefix . Sc . "::`n")
 			Assert(At > 0 and At < NativeAt, Prefix . Sc . " must wait for the decision")
 		}

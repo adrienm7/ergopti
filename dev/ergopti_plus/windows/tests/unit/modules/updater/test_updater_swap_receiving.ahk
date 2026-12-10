@@ -155,9 +155,21 @@ _PWRU_RunSwap(Scenario) {
 				"the terminal receipt names the refused boot")
 		}
 		Leftovers := []
-		loop files, Dir . "\*.exe*"
-			if (A_LoopFileName != "ErgoptiPlus.exe")
-				Leftovers.Push(A_LoopFileName)
+		KeptFailed := ""
+		loop files, Dir . "\*.exe*" {
+			if (A_LoopFileName == "ErgoptiPlus.exe")
+				continue
+			; A refused boot keeps the build that did not start, for diagnosis.
+			if (Scenario == "refuses" && KeptFailed == ""
+				&& RegExMatch(A_LoopFileName, "^ErgoptiPlus\.exe\.[0-9a-fA-F]{32}\.failed\.exe$")) {
+				KeptFailed := A_LoopFileFullPath
+				continue
+			}
+			Leftovers.Push(A_LoopFileName)
+		}
+		if (Scenario == "refuses")
+			AssertEqual("NEW", KeptFailed != "" ? _PWRU_ImageLabel(KeptFailed) : "",
+				"the build that did not start is kept as the one failed image")
 		AssertEqual("", _PWRU_Join(Leftovers), "no backup, candidate, recovery or claim is left beside the canonical image")
 	} catch as Err {
 		Failure := Err

@@ -19,6 +19,7 @@ Exit 0 = every assertion held; 1 = a failure; 2 = no environment.
 
 import json
 import os
+import secrets
 import sys
 import time
 
@@ -62,7 +63,6 @@ LETTERS = {
 }
 LETTERS[" "], LETTERS["/"] = KEY_SPACE, KEY_SLASH
 REPLY = "que tout le monde va bien"
-API_KEY = "container-proof-key"
 PORT = 18000 + os.getpid() % 1000
 
 PREPARE = r"""
@@ -74,6 +74,33 @@ assert(require("ai.engine.preferences").set_many({ ["llm.trigger.inline_autotype
 def type_text(session, text):
     for char in text:
         session.tap(KEYBOARD, LETTERS[char])
+
+
+def write_api_entries(config, bearer):
+    """Writes the daemon's API entry file, private from its creation.
+
+    The entry's key is a fresh random value of this run, not a fixed string a
+    copy of the file would carry to another run; the file is created with mode
+    0600 rather than chmod-ed after the key was written under the umask.
+    """
+    entries = {
+        "version": 1,
+        "active_id": "proof",
+        "entries": [
+            {
+                "id": "proof",
+                "provider": "openai_compat",
+                "label": "Proof",
+                "token": bearer,
+                "model": "proof-model",
+                "base_url": "http://127.0.0.1:%d/v1" % PORT,
+            }
+        ],
+    }
+    path = config / "api_keys.json"
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+        json.dump(entries, handle)
 
 
 def requests(log):
@@ -106,25 +133,8 @@ def proof():
             raise RuntimeError("ENVIRONMENT: the fake LLM API never started")
         session.env["ERGOPTI_LIVE_LLM_PORT"] = str(PORT)
         config = session.prepare(PREPARE)
-        (config / "api_keys.json").write_text(
-            json.dumps(
-                {
-                    "version": 1,
-                    "active_id": "proof",
-                    "entries": [
-                        {
-                            "id": "proof",
-                            "provider": "openai_compat",
-                            "label": "Proof",
-                            "token": API_KEY,
-                            "model": "proof-model",
-                            "base_url": "http://127.0.0.1:%d/v1" % PORT,
-                        }
-                    ],
-                }
-            )
-        )
-        os.chmod(config / "api_keys.json", 0o600)
+        bearer = secrets.token_hex(16)
+        write_api_entries(config, bearer)
         session.start_daemon()
         cs.check(
             session.editor(session.root / "inline.txt"),
@@ -145,6 +155,10 @@ def proof():
             print("  editor holds: %r" % (session.editor_state()[0],))
         cs.check(
             len(requests(log)) > before, "the pause after the word asked the API for a prediction"
+        )
+        cs.check(
+            all(row["authorization"] == "Bearer " + bearer for row in requests(log)),
+            "every request carries this run's key from the entry file",
         )
         cs.check(
             state is not None, "the finished prediction was typed into mousepad: %r" % expected

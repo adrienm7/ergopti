@@ -70,7 +70,7 @@ _PTIO_PreservationVector(Vector) {
 }
 
 _PTIO_PreservationCorpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\personal_editor_preservation.json", "UTF-8"))["vectors"]
-AssertEqual(23, _PTIO_PreservationCorpus.Length, "the native replay must cover the independently authored preservation inventory")
+AssertEqual(24, _PTIO_PreservationCorpus.Length, "the native replay must cover the independently authored preservation inventory")
 for _PTIO_PreservationCase in _PTIO_PreservationCorpus
 	Test("personal-editor-preservation: " . _PTIO_PreservationCase["name"],
 		_PTIO_PreservationVector.Bind(_PTIO_PreservationCase))

@@ -32,9 +32,11 @@ function M.run(helpers, manifest, Logger)
 				return true
 			end,
 			changed = function() f.calls.changed = f.calls.changed + 1 end,
-			prompt = function()
+			-- The answer arrives through the continuation (asynchronous on Linux).
+			prompt = function(_, on_answer)
 				if f.on_prompt then f.on_prompt() end
-				return f.selected
+				on_answer(f.selected)
+				return true
 			end,
 			problem = function() return f.problem end,
 			refusal = function(message) f.refusals[#f.refusals + 1] = message end }

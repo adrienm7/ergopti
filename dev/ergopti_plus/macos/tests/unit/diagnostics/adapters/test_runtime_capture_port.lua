@@ -72,7 +72,8 @@ local function load_port(tweak)
 			world.acquisitions = world.acquisitions + 1
 			local result = table.remove(world.acquire_results, 1)
 			if result == nil or result == true then return true end
-			return false, result
+			if type(result) == "table" then return false, result[1], result[2] end
+			return false, result, result == "the capture of an earlier reload of this process is still ending"
 		end,
 		shutdown = function() world.shutdowns = world.shutdowns + 1 end,
 		closed = function() return world.closed_value end,
@@ -313,7 +314,7 @@ end)
 -- ===================================
 
 helpers.describe("runtime capture port: native owner acquisition", function()
-	local REFUSED = "the native owner refused to be acquired"
+	local REFUSED = "the capture of an earlier reload of this process is still ending"
 
 	helpers.it("retries a refused acquisition and prepares the session only once the owner is held", function()
 		local port, world = load_port(function(w) w.acquire_results = { REFUSED, REFUSED, true } end)
@@ -343,6 +344,7 @@ helpers.describe("runtime capture port: native owner acquisition", function()
 		helpers.assert_eq(#world.timers, 0)
 		helpers.assert_eq(#seen, 1)
 		helpers.assert_true(seen[1]:find(REFUSED, 1, true) ~= nil)
+		helpers.assert_true(seen[1]:find("quit", 1, true) == nil, "the loss never asks the user to quit")
 		helpers.assert_eq(port.status(), { state = "stopped" })
 		helpers.assert_eq(#world.prepared, 0)
 		helpers.assert_eq(port.start(PIN), true, "nothing was prepared, so a later start may try again")
@@ -354,6 +356,23 @@ helpers.describe("runtime capture port: native owner acquisition", function()
 		helpers.assert_eq(port.start(PIN), false)
 		helpers.assert_eq(#world.timers, 0)
 		helpers.assert_eq(#world.prepared, 0)
+	end)
+
+	-- Field report 2026-12-09: a refusal that cannot pass by waiting was retried
+	-- for 15 s and then blamed on an earlier reload.
+	helpers.it("reports a refusal that is not transient at once, with its native reason", function()
+		local identity = "the signed app, its installed runtime or this running process failed the identity proof"
+		local port, world = load_port(function(w) w.acquire_results = { { identity, false } } end)
+		helpers.assert_eq(port.start(PIN), false)
+		helpers.assert_eq(#world.timers, 0)
+		helpers.assert_eq(#world.prepared, 0)
+		local retried, later = load_port(function(w) w.acquire_results = { REFUSED, { identity, false } } end)
+		local seen = {}
+		retried.on_lost(function(reason) seen[#seen + 1] = reason end)
+		helpers.assert_eq(retried.start(PIN), true)
+		later.fire()
+		helpers.assert_eq(seen, { identity })
+		helpers.assert_eq(#later.timers, 0)
 	end)
 
 	helpers.it("refuses the start when the retry cannot be scheduled", function()

@@ -243,7 +243,7 @@ _KSNR_CtrlSlotSharesTheLayoutChord() {
 	Chords := _KeyboardShortcutLayoutChords()
 	Ran := []
 	GESTURE_ACTIONS["ksnr_probe"] := { Fn: (*) => Ran.Push(1), Ai: false, Platforms: ["ahk"] }
-	RemappedList := Map("b", "SC014")
+	RemappedList := Map("b", "SC014", "v", "SC023")
 	KeyboardShortcutAssignments := Map("primary_b", "ksnr_probe")
 	Captured := []
 	LoggerSetTestSink((Line) => Captured.Push(Line))
@@ -258,8 +258,11 @@ _KSNR_CtrlSlotSharesTheLayoutChord() {
 		KeyboardShortcutAssignments["primary_b"] := "none"
 		AssertFalse(KeyboardShortcutRunLayoutChord("^SC014"), "an emptied slot leaves the chord to the layout")
 		AssertFalse(KeyboardShortcutRunLayoutChord("^SC015"), "another key is the layout's")
-		AssertEqual("", _KeyboardSlotLayoutVariant("primary_shift_v", "SC02F", "Ctrl+Shift+Sc02f"),
-			"a chord the layout does not register takes its own hotkey")
+		; The layout registers Ctrl+Shift too (macro-ctrl-shift-v): the slot joins it.
+		AssertEqual("^+SC02F", _KeyboardSlotLayoutVariant("primary_shift_v", "SC02F", "Ctrl+Shift+Sc02f"),
+			"a Ctrl+Shift slot shares the layout's own Ctrl+Shift variant")
+		AssertEqual("", _KeyboardSlotLayoutVariant("primary_shift_v", "SC02F", "Ctrl+Alt+Sc02f"),
+			"a chord the layout does not register (Ctrl+Alt is AltGr) takes its own hotkey")
 	} finally {
 		LoggerClearTestSink()
 		Chords.Clear()
@@ -271,10 +274,14 @@ _KSNR_CtrlSlotSharesTheLayoutChord() {
 Test("neutral slots: a Ctrl slot on a remapped key shares the layout's chord (ctrl-slot-on-layout-chord)", _KSNR_CtrlSlotSharesTheLayoutChord)
 
 _KSNR_LayoutChordsAskTheSlots() {
+	global LAYOUT_REMAP_CHORD_PREFIXES
 	Remap := _DriverFuncBody("RemapKey")
-	for Prefix in ["^", "!"]
-		AssertTrue(InStr(Remap, '_RemapChordEmit.Bind("' . Prefix . '" . StrUpper(ScanCode)') > 0,
-			"RemapKey's " . Prefix . " variant asks the slots first")
+	AssertTrue(RegExMatch(Remap, "s)for Prefix in LAYOUT_REMAP_CHORD_PREFIXES \{.*_RemapChordEmit\.Bind\(Prefix \. StrUpper\(ScanCode\)") > 0,
+		"every chord variant RemapKey registers asks the slots first")
+	Registered := ""
+	for Prefix in LAYOUT_REMAP_CHORD_PREFIXES
+		Registered .= "|" . Prefix
+	AssertEqual("|^|^+|!|!+", Registered, "RemapKey registers Ctrl, Ctrl+Shift, Alt and Alt+Shift")
 	AssertTrue(InStr(_DriverFuncBody("_RemapChordEmit"), "KeyboardShortcutRunLayoutChord(Variant)") > 0, "at each press")
 }
 Test("neutral slots: the layout's Ctrl and Alt variants ask the slots (ctrl-slot-on-layout-chord)", _KSNR_LayoutChordsAskTheSlots)

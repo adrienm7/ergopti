@@ -106,18 +106,19 @@ helpers.describe("Linux owned unknown-context reset boundaries", function()
 				local gate_clears, wrap_clears = 0, 0
 				local privacy_owners = { end_wrap_selection = function() gate_clears = gate_clears + 1 end }
 				local wrap_on_type = { end_selection_window = function() wrap_clears = wrap_clears + 1 end }
-				local focus_marker = "process_lifecycle.onFocusChange(function(appName, windowTitle)"
+				local focus_marker = "process_lifecycle.onFocusChange(function(appName, windowTitle, moved)"
 				for _, marker in ipairs({ "on_text_injected = function()", "reset_text = function()",
 					"on_block = function()", focus_marker }) do
 					local start = assert(source:find(marker, 1, true), "actual callback must exist") + #marker
 					local prefix = assert(source:sub(start):match("^(.-engine:reset%b())"), "callback reset must exist")
 					local compile = loadstring or load
-					local callback = assert(compile("return function(engine, privacy_owners, wrap_on_type)\nlocal keystats = require(\"modules.keystats.keystats\")\nlocal _undoable, _last_offered, tooltip_preview, llm_overlay\n"
+					local callback = assert(compile("return function(engine, privacy_owners, wrap_on_type, moved, _navigation)\nlocal keystats = require(\"modules.keystats.keystats\")\nlocal _undoable, _last_offered, tooltip_preview, llm_overlay\n"
 						.. prefix .. "\nend", "@actual-unknown-reset-prefix"))()
 					local engine = Core.new()
 					helpers.assert_true(engine:load_mappings({ { trigger = "date", replacement = "owned-result", is_word = true } }))
 					engine:reset(false)
-					callback(engine, privacy_owners, wrap_on_type)
+					-- The focus case is a move to another window (moved), which starts a word.
+					callback(engine, privacy_owners, wrap_on_type, true, { last = false })
 					-- A focus change starts a word, as a new focused control does on
 					-- Windows: at an unknown start a mid-word rule beat its word-start
 					-- mask (« arrête » became « arrute »). The other resets stay unknown.
@@ -256,7 +257,8 @@ helpers.describe("Linux reviewed unknown-context resets (unknown-context-resets)
 				local context = source:sub(math.max(1, first - 1200), first)
 				helpers.assert_true(inner == "false" or inner == "at_word_start"
 					or inner == 'at_word_start, nil, "navigation"'
-					or (inner == "true" and context:find("process_lifecycle.onFocusChange(", 1, true) ~= nil),
+					or ((inner == "true" or inner == "moved == true or _navigation.last")
+						and context:find("process_lifecycle.onFocusChange(", 1, true) ~= nil),
 					"a reset argument must be false, the click setting or a focus change's word start, got " .. inner)
 				explicit = explicit + 1
 			end

@@ -36,6 +36,7 @@
 #Include %A_LineFile%\..\game_chat.ahk
 #Include %A_LineFile%\..\game_chat_vision.ahk
 #Include %A_LineFile%\..\game_chat_mode.ahk
+#Include %A_LineFile%\..\..\..\..\platform\input\recording_field.ahk
 
 
 
@@ -217,6 +218,9 @@ LayoutRowIsEmulated(Sc) {
 	; A game in game mode types plain QWERTY: no row is Ergopti's (game_chat_mode.ahk).
 	if GameChatMode_InGameMode()
 		return false
+	; A focused recording field takes the raw keys (platform/input/recording_field.ahk).
+	if RecordingFieldHeld()
+		return false
 	; « Touches de jeu » at their physical place in a game, with the Ergopti
 	; system layout installed: that layout types there (GameKeys_PassThrough).
 	if GameKeys_PassThrough()
@@ -302,8 +306,9 @@ _KLE_BaseCriterion(Sc, Shift, ForegroundFn := 0, *) {
 	global KLE_State, KEYLAYOUT_NEUTRAL_STATE
 	if !KeylayoutEmulation_IsActive()
 		return false
-	; Game mode: not even a pending dead key takes the game's keys.
-	if GameChatMode_InGameMode()
+	; Game mode: not even a pending dead key takes the game's keys. Nor a
+	; recording field's (platform/input/recording_field.ahk).
+	if GameChatMode_InGameMode() || RecordingFieldHeld()
 		return false
 	if KLE_State != KEYLAYOUT_NEUTRAL_STATE
 		return true

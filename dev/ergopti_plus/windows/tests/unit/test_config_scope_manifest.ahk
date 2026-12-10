@@ -255,21 +255,36 @@ _SGM_LabelAt(TargetMenu, Position) {
 ; conseillées », « Tout effacer », then a separator (menu-first-group), and a
 ; click on either scope row runs the gesture scope owner over the fixture.
 _ScopeGestureMenuOwnsParameters() {
-	global GestureActionParameters, _MenuDispatchCallbacks, Features
+	global GestureActionParameters, GestureAssignments, _MenuDispatchCallbacks, Features, ConfigurationFile
 	SavedParameters := GestureActionParameters
+	; The scope applies live and publishes the assignments of every slot it
+	; writes (menu-live-apply-2026-12-09): each slot has its runtime entry.
+	SavedAssignments := GestureAssignments
+	GestureAssignments := Map()
+	for Slot in GestureSlotIds()
+		GestureAssignments[Slot] := "none"
 	; The menu reads Gestures on, as the fixture's file says: an off category
 	; greys its restore and clear (category-off rule).
 	HadGestures := Features.Has("gestures")
 	SavedGestures := HadGestures ? Features["gestures"] : 0
-	ShownGestures := HadGestures ? SavedGestures.Clone() : Map()
+	; The whole Gestures node as the boot builds it from the manifest (its modes
+	; and sensitivities tables): the live scope patches each row's leaf there.
+	ShownGestures := ManifestBuildFeaturesMap()["gestures"]
 	ShownGestures["enabled"] := true
 	Features["gestures"] := ShownGestures
 	Source := '[gestures]`nenabled = true`ntap_4 = "open_url"`n[action_parameters]`ngesture__tap_4__open_url = "https://example.com/old"`nkeyboard__meta_a__open_url = "https://example.com/keep"`nunknown_user_key = "keep"`n[llm]`nenabled = true`n'
 	Fixture := _ScopeOwnerFixture(Source)
 	Source := Fixture.source
 	Assert(FSWriteDurable(Fixture.path, Source))
+	; The live commit writes the configuration file the driver reads, as at run time.
+	SavedConfig := ConfigurationFile
+	ConfigurationFile := Fixture.path
 	GestureActionParameters := Map("gesture__tap_4__open_url", "https://example.com/old",
 		"keyboard__meta_a__open_url", "https://example.com/keep", "unknown_user_key", "keep")
+	; Live: the tray is rebuilt and the raw touchpad reader follows the switch,
+	; through these fakes rather than the real tray and reader.
+	Fixture.options["rebuild"] := (*) => true
+	Fixture.options["touchpad"] := (*) => true
 	Refusal := 0, Bundle := 0
 	Launch(_Success, Borrowed, Refused) {
 		Bundle := Borrowed
@@ -298,7 +313,7 @@ _ScopeGestureMenuOwnsParameters() {
 				GMenu.Delete()
 				MenuDispatcher_PruneMenu(GMenu)
 			}
-			AssertEqual(Receipt["status"], "pending")
+			AssertEqual("committed", Receipt["status"], "the scope is applied live, without a reload")
 			Parsed := TOML_ParseFreshFile(Fixture.path)
 			Assert(!Parsed["action_parameters"].Has("gesture__tap_4__open_url"), "old binding parameters leave with their scope")
 			AssertEqual(Parsed["action_parameters"]["keyboard__meta_a__open_url"], "https://example.com/keep")
@@ -322,14 +337,20 @@ _ScopeGestureMenuOwnsParameters() {
 				AssertEqual(0, Fixture.touchpad.Length, "a restore of the recommendations leaves the touchpad alone")
 				AssertFalse(Receipt.Has("touchpad"))
 			}
-			AssertEqual(GestureActionParameters["gesture__tap_4__open_url"], "https://example.com/old",
-				"pending reload preserves current runtime authority")
-			Refusal.Call("refused")
-			AssertEqual(Receipt["status"], "refused")
-			AssertEqual(FSReadUtf8Exact(Fixture.path), Source)
+			; Applied live: the next gesture reads the parameters the scope leaves.
+			Assert(!GestureActionParameters.Has("gesture__tap_4__open_url"),
+				"the live commit retires the old binding's parameter at once")
+			AssertEqual(GestureActionParameters["keyboard__meta_a__open_url"], "https://example.com/keep")
+			; The next mode starts from the fixture's file and runtime again.
+			Assert(FSWriteDurable(Fixture.path, Source))
+			GestureActionParameters := Map("gesture__tap_4__open_url", "https://example.com/old",
+				"keyboard__meta_a__open_url", "https://example.com/keep", "unknown_user_key", "keep")
+			Fixture.touchpad.Length := 0
 		}
 	} finally {
 		GestureActionParameters := SavedParameters
+		GestureAssignments := SavedAssignments
+		ConfigurationFile := SavedConfig
 		if HadGestures
 			Features["gestures"] := SavedGestures
 		else

@@ -159,6 +159,20 @@ helpers.describe("Ollama model download: streaming transaction", function()
 		if not ok then error(err) end
 	end)
 
+	helpers.it("(linux-pull-transfer) the window receives the pull's bytes, not only its percentage", function()
+		local Download, transport, window = load_fixture()
+		local ok, err = xpcall(function()
+			helpers.assert_true(Download.start("http://127.0.0.1:11434", "qwen:2b", "Qwen 2B"))
+			transport.starts[1].on_chunk('{"status":"pulling w","digest":"w","completed":300,"total":900}\n')
+			transport.starts[1].on_chunk('{"status":"pulling t","digest":"t","completed":50,"total":100}\n')
+			local first, second = window.updates[1][5], window.updates[2][5]
+			helpers.assert_eq(first, { done = 300, total = 900 }, "the bytes of the first layer")
+			helpers.assert_eq(second, { done = 350, total = 1000 }, "the bytes summed over the layers")
+		end, debug.traceback)
+		restore()
+		if not ok then error(err) end
+	end)
+
 	helpers.it("keeps oversized progress finite and bounded for both views", function()
 		local Download, transport, window = load_fixture()
 		local told = {}

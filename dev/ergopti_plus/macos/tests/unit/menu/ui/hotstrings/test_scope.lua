@@ -322,6 +322,8 @@ local function fixture(options)
 		user_code_scope_restore = User.scope_restore, set_user_code_time_activation = User.set_time_activation,
 		user_code_time_activation = User.time_activation, set_user_code_enabled = User.set_enabled,
 		user_code_is_enabled = User.is_enabled }
+	-- The dynamic engines' own copy of the magic key (date, prefix, personal information).
+	function dynamic.set_trigger_char(value) dynamic.trigger = value; return true end
 	local family_choices = Codec.decode(files.config).hotstrings.modules.autocorrection
 	for _, family in ipairs(COMMON_FAMILIES) do
 		assert(type(family_choices[family]) == "boolean", "the fixture explicitly owns each family choice")
@@ -391,7 +393,8 @@ local function fixture(options)
 		remove = function(path) removed[#removed + 1] = path; files[path] = nil; return true end,
 	})
 	return { owner = owner, files = files, controls = controls, km = km, config = Config, state = state,
-		prefs = prefs, save = save, engine = engine, editor = editor, removed = removed, User = User }
+		prefs = prefs, save = save, engine = engine, editor = editor, removed = removed, User = User,
+		dynamic = dynamic }
 end
 
 --- Returns the only file whose name starts with a prefix, or nil.
@@ -551,6 +554,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.km.repeat_enabled, true)
 		helpers.assert_eq(f.km.trigger, "★")
 		helpers.assert_eq(f.editor.trigger, "★")
+		helpers.assert_eq(f.dynamic.trigger, "★", "the dynamic hotstrings take the restored magic key live")
 		helpers.assert_eq(f.km.base, 0.75)
 		helpers.assert_eq(f.km.idle_reset, 3, "restore applies the recommended idle reset")
 		helpers.assert_eq(f.km.cascade, 3, "restore applies the recommended cascade arrow count (3)")
@@ -728,6 +732,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.km.tap_hold_resets, false, "revert restores the tap-hold reset")
 		helpers.assert_eq(f.km.trigger, "§")
 		helpers.assert_eq(f.editor.trigger, "§")
+		helpers.assert_eq(f.dynamic.trigger, "§", "the revert gives the dynamic hotstrings their key back")
 		helpers.assert_eq(f.state.delays, { autocorrection = 3.0, dynamichotstrings = 1.5 })
 		helpers.assert_eq(f.owner.pending(), false)
 		helpers.assert_eq(f.owner.revert(), false, "one commit has one inverse")

@@ -141,11 +141,11 @@ _THGTM_ResetSharesBarrierAndGatesReload() {
 	AuthorizePos := InStr(Body, "_TH_AuthorizeTapHoldCommit(OwnerToken")
 	DeletePos := InStr(Body, "FSDeleteStrict(BoundPath)")
 	ReleasePos := InStr(Body, "_ConfigWriteLeaseRelease(OwnerToken)")
-	ReloadPos := InStr(Body, "_TH_ReloadTapHoldMenu(")
+	ReloadPos := InStr(Body, "_TH_FollowTapHoldReset(")
 	Assert(BoundPos > 0 && LeasePos > BoundPos
 		&& AuthorizePos > LeasePos && DeletePos > AuthorizePos
 		&& ReleasePos > DeletePos && ReloadPos > ReleasePos,
-		"reset must own and authorize the exact path through strict delete, release it, then Reload")
+		"reset must own and authorize the exact path through strict delete, release it, then follow live")
 	Assert(InStr(Body, "(Deleted is Integer)") > 0
 		&& InStr(Body, "Deleted == 1") > 0,
 		"reset must accept only the strict Integer 1 delete result")
@@ -160,10 +160,10 @@ _THGTM_ResetSharesBarrierAndGatesReload() {
 		"disable-all must not Reload after a refused writer")
 	Assert(InStr(ApplyTap, "if !WriteTapHoldTap(KeyId, ActionId)") > 0,
 		"tap selection must not Reload after a refused writer")
-	ReloadBody := _DriverFuncBody("_TH_ReloadTapHoldMenu")
+	ReloadBody := _DriverFuncBody("_TH_FollowTapHoldMenu")
 	Assert(ReloadBody != "" && InStr(ReloadBody, "A_IsCritical") > 0
 		&& InStr(ReloadBody, 'Critical("Off")') > 0,
-		"the post-commit Reload boundary must also defuse inherited Critical")
+		"the post-commit live boundary must also defuse inherited Critical")
 }
 Test("tap-hold transaction meta: reset and menu callers gate destructive effects "
 	. "(tap-hold-global-transaction-meta)",

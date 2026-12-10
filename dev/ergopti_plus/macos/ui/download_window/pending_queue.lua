@@ -17,6 +17,7 @@ local STATE_KEYS = {
 	setKind = true,
 	setModel = true,
 	update = true,
+	updateTransfer = true,
 	showLog = true,
 	done = true,
 	setStep = true,

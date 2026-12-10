@@ -10,9 +10,11 @@
 --- 3. a click hands the daemon's field run session its steps in-process and
 ---    opens the field report window, which receives each step's state, then
 ---    the summary; its buttons copy the report, open the folder and create the
----    issue; Stop, Close and the close box cancel the run;
---- 4. without a window the finished report opens in the one-click dialog; a
----    busy session and a daemon with no session only say so.
+---    issue; Stop cancels the run, Close and the close box ask first
+---    (field report 2026-12-09); every step reads as its own title;
+--- 4. without a window the run stops and its report opens in the one-click
+---    dialog; a busy session and a daemon with no session only say so;
+--- 5. a run the previous daemon died under is told at the next start.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -79,12 +81,15 @@ local function with_report(session, body, opts)
 			return "[" .. key .. "]"
 		end,
 		notify = function(message) table.insert(world.notes, message) end,
-		dialog = function(title, text) table.insert(world.dialogs, { title = title, text = text }); return true end,
+		dialog = function(title, text, first)
+			table.insert(world.dialogs, { title = title, text = text, first = first })
+			if world.answer ~= nil then return world.answer end
+			return true
+		end,
 		copy = function(text) table.insert(world.copies, text); return true end,
 		defer = function(fn) table.insert(world.deferred, fn) end,
 		session = function() return session end,
 		coverage = function() return { points = { { id = "pac_real", checks = { { step = "field_network" } } } } } end,
-		title_key = function(check) return check == "network" and "menu.debug.field_check_network" or nil end,
 		locale = function() return "fr" end,
 		window = {
 			show = function(app) world.shown = world.shown + 1; world.app = app; return opts.windowless ~= true end,
@@ -125,10 +130,12 @@ helpers.describe("field report: the Linux window", function()
 			local init = messages[#messages]
 			helpers.assert_eq(init.type, "init")
 			helpers.assert_eq(init.open_key, "field_report.open_files")
-			helpers.assert_eq(init.steps[1], { id = "field_network", title = "[menu.debug.field_check_network]",
+			helpers.assert_eq(init.steps[1], { id = "field_network", title = "[field_report.step_title.field_network]",
 				state = "running" })
-			helpers.assert_eq(init.steps[2], { id = "field_composer", title = "field_composer", state = "pending" })
-			helpers.assert_eq(init.not_run, { { id = "driver_reload", reason = "needs_collector" } })
+			helpers.assert_eq(init.steps[2], { id = "field_composer", title = "[field_report.step_title.field_composer]",
+				state = "pending" }, "every step reads as its own title, never its id")
+			helpers.assert_eq(init.not_run, { { id = "driver_reload", title = "[field_report.step_title.driver_reload]",
+				reason = "needs_collector" } })
 			helpers.assert_true(not Ui.run(services), "a second click starts nothing")
 			helpers.assert_eq(world.fronts, 1, "it brings the window back")
 			helpers.assert_eq(Ui.on_message({ action = "copy" }).ok, false, "nothing to copy before the end")
@@ -152,7 +159,7 @@ helpers.describe("field report: the Linux window", function()
 			settle(session)
 			local answer = Ui.on_message({ action = "copy" })
 			helpers.assert_eq(answer, { type = "action", action = "copy", ok = true })
-			helpers.assert_contains(world.copies[1], "✅ [menu.debug.field_check_network] — field_network, pac_real")
+			helpers.assert_contains(world.copies[1], "✅ [field_report.step_title.field_network] — field_network, pac_real")
 			helpers.assert_contains(world.copies[1], "saved /run/fr/results/app-1")
 			helpers.assert_eq(Ui.on_message({ action = "open_folder" }), nil, "the opener answers later")
 			helpers.assert_eq(world.opened, { "/run/fr/results/app-1" }, "only the run's own folder")
@@ -171,12 +178,20 @@ helpers.describe("field report: the Linux window", function()
 		end)
 	end)
 
-	helpers.it("Stop, Close and the close box cancel the run (field-report-window)", function()
+	helpers.it("Stop cancels the run; Close and the close box ask first (field-report-window)", function()
 		for _, close in ipairs({ "cancel", "close", "box" }) do
 			local session = fake_session()
 			with_report(session, function(Ui, services, world)
 				Ui.run(services)
 				if close == "box" then Ui.on_window_closed(1) else Ui.on_message({ action = close }) end
+				if close ~= "cancel" then
+					helpers.assert_eq(session.cancelled, 0, close .. " alone never stops the run")
+					world.answer = false
+					table.remove(world.deferred, 1)()
+					helpers.assert_eq(world.dialogs[1].text, "[field_report.confirm_stop.body]")
+					helpers.assert_eq(world.dialogs[1].first, "[field_report.confirm_stop.continue]")
+					world.dialogs = {}
+				end
 				helpers.assert_eq(session.cancelled, 1, close .. " stops the run")
 				helpers.assert_true(not Ui.is_running())
 				if close == "cancel" then
@@ -188,12 +203,24 @@ helpers.describe("field report: the Linux window", function()
 		end
 	end)
 
-	helpers.it("shows the report in the dialog without a window (field-report-window)", function()
+	helpers.it("keeps the run and opens its window again when the close box is answered by continue", function()
+		local session = fake_session()
+		with_report(session, function(Ui, services, world)
+			Ui.run(services)
+			Ui.on_window_closed(1)
+			world.answer = true
+			table.remove(world.deferred, 1)()
+			helpers.assert_eq(session.cancelled, 0)
+			helpers.assert_eq(world.shown, 2, "the window opens again")
+			helpers.assert_true(Ui.is_running())
+		end)
+	end)
+
+	helpers.it("stops the run and shows the report in the dialog without a window (field-report-window)", function()
 		local session = fake_session()
 		with_report(session, function(Ui, services, world)
 			helpers.assert_true(Ui.run(services))
-			helpers.assert_eq(world.notes[1], "started 2", "without the window a notice says the run started")
-			settle(session)
+			helpers.assert_eq(session.cancelled, 1, "a run never goes on unseen")
 			helpers.assert_eq(#world.js, 0)
 			world.deferred[1]()
 			helpers.assert_eq(world.dialogs[1].title, "[menu.debug.field_report]")
@@ -202,6 +229,22 @@ helpers.describe("field report: the Linux window", function()
 			-- revealed by itself (field-report-windowless)
 			helpers.assert_eq(world.opened, { "/run/fr/results/app-1" }, "the result folder is revealed")
 		end, { windowless = true })
+	end)
+
+	helpers.it("tells at the next start where a run the previous daemon died under stopped", function()
+		with_report(nil, function(Ui, services, world)
+			services.interrupted_run = function()
+				return { dir = "/run/fr/results/app-9", index = 2, total = 5, step = "field_tray", kind = "lost",
+					reason = "no_teardown" }
+			end
+			helpers.assert_true(Ui.show_interrupted_run(services))
+			world.deferred[1]()
+			helpers.assert_eq(world.dialogs[1].title, "[field_report.interrupted.title]")
+			helpers.assert_eq(world.dialogs[1].first, "[field_report.open_files]")
+			helpers.assert_eq(world.opened, { "/run/fr/results/app-9" }, "its button opens the partial report")
+			services.interrupted_run = function() return nil end
+			helpers.assert_true(not Ui.show_interrupted_run(services))
+		end)
 	end)
 
 	helpers.it("answers the manager's windowless delivery itself (field-report-windowless)", function()

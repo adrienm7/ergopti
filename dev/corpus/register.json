@@ -153,6 +153,26 @@
 			"prune_ratio": 5e-8,
 			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2021 Italian Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below)."
 		},
+		"frequency/leipzig/pt_wikipedia_2021_1M.json": {
+			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Portuguese Wikipedia, 2021",
+			"source": "Leipzig Corpora Collection (por_wikipedia_2021_1M), counted by tools/build/import-count-tables.cjs",
+			"url": "https://downloads.wortschatz-leipzig.de/corpora/por_wikipedia_2021_1M.tar.gz",
+			"licence": "CC BY 4.0",
+			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
+			"status": "ship",
+			"prune_ratio": 2e-8,
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2021 Portuguese Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below). Its prune_ratio is 2e-8, not the other tables’ 5e-8: at 5e-8 pruning moved dvorak hand_run by 0.073, over the importer’s tolerance."
+		},
+		"frequency/leipzig/nl_wikipedia_2021_1M.json": {
+			"title": "Character, bigram and trigram counts and word table of 1,000,000 sentences of Dutch Wikipedia, 2021",
+			"source": "Leipzig Corpora Collection (nld_wikipedia_2021_1M), counted by tools/build/import-count-tables.cjs",
+			"url": "https://downloads.wortschatz-leipzig.de/corpora/nld_wikipedia_2021_1M.tar.gz",
+			"licence": "CC BY 4.0",
+			"attribution": "Leipzig Corpora Collection; D. Goldhahn, T. Eckart, U. Quasthoff (LREC 2012); Wikipedia contributors (CC BY-SA)",
+			"status": "ship",
+			"prune_ratio": 2e-8,
+			"note": "Shipped under CC BY 4.0 by the maintainer’s choice (2026-11-15: Ergopti is non-commercial; docs/memory/maintainer-decisions.md, « Corpora »), like the other Leipzig tables; the Leipzig licence page answers automated clients with an anti-bot challenge (Anubis) and the archive carries no licence file. The sentences are 2021 Dutch Wikipedia text (CC BY-SA 3.0): its contributors are credited. Only the counts and the 1,000 most frequent words ship, never a sentence: each line’s « number<TAB> » is removed and the rest counted by the analysis engine, so bigrams and trigrams cross words; n-grams rarer than prune_ratio of their table are dropped (pruned_below). Its prune_ratio is 2e-8, not the other tables’ 5e-8: at 5e-8 pruning moved bepo hand_run by 0.059, over the importer’s tolerance."
+		},
 		"frequency/lexique/fr_lexique_4_10.json": {
 			"title": "Character, bigram and trigram counts and word table of the French word forms of Lexique 4.10",
 			"source": "Lexique 4.10 (Lexique4.1.tsv, column 10_FreqMot), counted by tools/build/import-count-tables.cjs",

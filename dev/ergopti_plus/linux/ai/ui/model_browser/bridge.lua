@@ -372,7 +372,10 @@ function M.on_message(payload, state, context)
 	local function run(key)
 		local fn = frame.runs[key]
 		if type(fn) ~= "function" or not projection_current(frame) then return false end
-		local ok, result = pcall(fn)
+		-- A prompt sequence: the page's dialogs (core/ui/ui/text_prompt.lua await)
+		-- wait for their answers without blocking the daemon's loop, so the
+		-- emulation types in them; a waiting sequence reads as accepted.
+		local ok, result = require("core.ui.ui.text_prompt").run(fn)
 		if not ok then Logger.error(LOG, "Model selector action %s raised an error.", payload.action) end
 		return ok and result ~= false
 	end

@@ -79,6 +79,22 @@ end
 -- ====================================
 -- ====================================
 
+--- The Backspaces an erase of `deletes` characters needs in the focused field.
+--- A browser's inline completion leaves its proposed suffix selected after the
+--- typed trigger: the first Backspace only clears that selection, so the trigger
+--- kept its first character (« abc★ » left « ab », maintainer, 2026-12-09). One
+--- more Backspace clears the selection first; a field with nothing selected
+--- keeps the exact count.
+--- @param deletes integer Characters of typed text to erase.
+--- @return integer backspaces
+function M.erase_count_for_field(deletes)
+	if deletes < 1 then return deletes end
+	local selected = require("ai.engine.prediction.app_filter").inline_completion_length()
+	if selected < 1 then return deletes end
+	Logger.debug(LOG, "An inline completion of %d character(s) is selected: one more Backspace clears it.", selected)
+	return deletes + 1
+end
+
 --- Issues backspaces, fires the emit callback, updates the buffer, and
 --- re-arms the LLM timer. This is the single choke-point through which
 --- every expansion passes, ensuring consistent logging and side-effects.
@@ -97,6 +113,9 @@ end
 function M.perform_text_replacement(deletes, emit_action, buffer_action, is_final, is_ignored,
 	source_type, source_variant, is_private, terminator_spec, terminal_target_override, publication)
 	if not require_state("perform_text_replacement") then return false end
+	-- Counted once, on the outer call: the terminal branch below re-enters with
+	-- its target and the already counted Backspaces.
+	if terminal_target_override == nil then deletes = M.erase_count_for_field(deletes) end
 	local discovered_terminal = terminal_target_override
 	if discovered_terminal == nil and deletes > 0
 		and type(TextSender.terminalInputTarget) == "function" then

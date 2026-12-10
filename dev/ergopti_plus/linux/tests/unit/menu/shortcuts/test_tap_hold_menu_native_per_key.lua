@@ -18,18 +18,26 @@ local helpers, WRITER, build, restore, key_rows, find =
 
 
 
+-- The delay prompt is asynchronous (own-fields-async-prompts): the row opens it,
+-- and the answer's continuation reports the commit in `answered`.
+local answered
+local function answering(TextPrompt, text)
+	TextPrompt.ask = function() error("the delay prompt must not block the daemon's loop", 0) end
+	TextPrompt.ask_async = function(_, _, _, _, _, on_answer) answered = on_answer(text); return true end
+end
+
 helpers.describe("native per-key delay acknowledgement", function()
 	for _, receipt in ipairs({ { name = "false", value = false }, { name = "nil" },
 		{ name = "truthy", value = "accepted" }, { name = "throw", throws = true } }) do
 		helpers.it("refuses " .. receipt.name .. " and retries the retained native owner (tap-hold-key-delay)", function()
 			local section, Manager = build({}, {})
 			local TextPrompt = require("core.ui.ui.text_prompt")
-			local original_ask, original_execute = TextPrompt.ask, os.execute
+			local original_ask, original_async, original_execute = TextPrompt.ask, TextPrompt.ask_async, os.execute
 			local i18n = require("core.i18n.engine.i18n")
 			local calls, notices = {}, 0
 			local current = receipt
 			local ok, err = pcall(function()
-				TextPrompt.ask = function() return "376" end
+				answering(TextPrompt, "376")
 				os.execute = function(command)
 					if command:find("dialog_host.lua' --error", 1, true) then notices = notices + 1; return 1 end
 					return original_execute(command)
@@ -40,7 +48,7 @@ helpers.describe("native per-key delay acknowledgement", function()
 					return current.value
 				end
 				local key = assert(find(key_rows(section), i18n.get("key_name.left_shift")))
-				local callback = key.menu[6].fn
+				local callback = function() helpers.assert_eq(key.menu[6].fn(), true); return answered end
 				helpers.assert_eq(callback(), false)
 				helpers.assert_eq(calls, { { "left_shift", 0.376 } })
 				helpers.assert_eq(notices, 1, "the existing native failure notification remains visible")
@@ -49,7 +57,7 @@ helpers.describe("native per-key delay acknowledgement", function()
 				helpers.assert_eq(calls, { { "left_shift", 0.376 }, { "left_shift", 0.376 } })
 				helpers.assert_eq(notices, 1, "accepted retry adds no false failure notification")
 			end)
-			TextPrompt.ask, os.execute = original_ask, original_execute
+			TextPrompt.ask, TextPrompt.ask_async, os.execute = original_ask, original_async, original_execute
 			restore(Manager)
 			if not ok then error(err, 0) end
 		end)
@@ -58,20 +66,21 @@ helpers.describe("native per-key delay acknowledgement", function()
 		local calls = {}
 		local section, Manager = build(calls, {})
 		local TextPrompt = require("core.ui.ui.text_prompt")
-		local original_ask, original_execute = TextPrompt.ask, os.execute
+		local original_ask, original_async, original_execute = TextPrompt.ask, TextPrompt.ask_async, os.execute
 		local command
 		local ok, err = pcall(function()
-			TextPrompt.ask = function() return "<invalid & value>" end
+			answering(TextPrompt, "<invalid & value>")
 			os.execute = function(value) command = value; return 0 end
 			local key = assert(find(key_rows(section), require("core.i18n.engine.i18n").get("key_name.left_shift")))
-			helpers.assert_eq(key.menu[6].fn(), false)
+			helpers.assert_eq(key.menu[6].fn(), true, "the row opens the dialog")
+			helpers.assert_eq(answered, false)
 			-- The refusal names the accepted range (1 to 10000 ms) and never echoes
 			-- the typed markup into the dialog.
 			helpers.assert_contains(command, "10000")
 			helpers.assert_true(not command:find("<invalid", 1, true), "typed markup never reaches the dialog")
 			helpers.assert_eq(#calls, 0)
 		end)
-		TextPrompt.ask, os.execute = original_ask, original_execute
+		TextPrompt.ask, TextPrompt.ask_async, os.execute = original_ask, original_async, original_execute
 		restore(Manager)
 		if not ok then error(err, 0) end
 	end)
@@ -81,18 +90,19 @@ helpers.describe("native per-key delay acknowledgement", function()
 			local calls = {}
 			local section, Manager = build(calls, {})
 			local TextPrompt = require("core.ui.ui.text_prompt")
-			local original_ask, original_execute = TextPrompt.ask, os.execute
+			local original_ask, original_async, original_execute = TextPrompt.ask, TextPrompt.ask_async, os.execute
 			local ok, err = pcall(function()
-				TextPrompt.ask = function() return value end
+				answering(TextPrompt, value)
 				os.execute = function(command)
 					if command:find("dialog_host.lua' --error", 1, true) then return 1 end
 					return original_execute(command)
 				end
 				local key = assert(find(key_rows(section), require("core.i18n.engine.i18n").get("key_name.left_shift")))
-				helpers.assert_eq(key.menu[6].fn(), false)
+				helpers.assert_eq(key.menu[6].fn(), true, "the row opens the dialog")
+				helpers.assert_eq(answered, false)
 				helpers.assert_eq(#calls, 0, "invalid input reaches no mutation owner")
 			end)
-			TextPrompt.ask, os.execute = original_ask, original_execute
+			TextPrompt.ask, TextPrompt.ask_async, os.execute = original_ask, original_async, original_execute
 			restore(Manager)
 			if not ok then error(err, 0) end
 		end)

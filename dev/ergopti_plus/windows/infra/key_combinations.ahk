@@ -1625,7 +1625,8 @@ KeyCombinationChordHandle(KeyId, Ports := 0) {
 }
 
 ; A character struck while the chords are busy: it follows the keys before it.
-; @param Sc {Integer} Its scan code.
+; @param Sc {Integer} Its scan code, with the modifier bits it was struck under
+;        (TapHoldRollReplayKeys).
 ; @param Ports {Map} Test seams, _KeyCombinationChordPorts by default.
 KeyCombinationChordInterrupt(Sc, Ports := 0) {
 	global _KeyCombinationChordQueue, _KeyCombinationChordBusy
@@ -1737,7 +1738,9 @@ KeyCombinationChordDrain(Ports := 0) {
 					return
 				PreviousLevel := A_SendLevel
 				SendLevel(KEY_COMBINATION_CHORD_REPLAY_LEVEL)
-				try Ports["send"].Call("{Blind}{" . Format("SC{:03X}", Item) . "}")
+				; A queued key carries the modifiers it was struck under
+				; (TapHoldRollReplayKeys); a key struck bare is sent bare.
+				try Ports["send"].Call(TapHoldRollReplayKeys(Item))
 				finally SendLevel(PreviousLevel)
 			} finally Critical(PreviousCritical)
 			continue

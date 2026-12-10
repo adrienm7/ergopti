@@ -11,7 +11,7 @@ local M = {}
 function M.run(helpers, corpus)
 	local Writer = require("core.text.engine.toml_codec.writer")
 	local Codec = require("core.text.engine.toml_codec")
-	assert(#corpus.vectors == 23, "personal editor preservation inventory must contain twenty-three vectors")
+	assert(#corpus.vectors == 24, "personal editor preservation inventory must contain twenty-four vectors")
 	helpers.describe("personal editor source preservation", function()
 		for _, vector in ipairs(corpus.vectors) do
 			helpers.it("(personal-editor-preservation) " .. vector.name, function()

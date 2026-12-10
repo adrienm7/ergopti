@@ -25,9 +25,13 @@ local _contract = nil
 -- The page's kinds (_shared/ui/download_window/script.js) a Linux producer
 -- uses: its heading and layout, and the line a cancel leaves in the window
 -- (UPD-02: an app update cancelled read « Ollama download cancelled »)
+-- An install kind lays the page out as a step line, a detail line and a bar
+-- (no log, no buttons), so its text and outcome go to those lines.
 local KINDS = {
-	ollama_model = { cancelled = "ollama.download_cancelled" },
-	app_update   = { cancelled = "updater.download_cancelled" },
+	ollama_model   = { cancelled = "ollama.download_cancelled" },
+	app_update     = { cancelled = "updater.download_cancelled" },
+	ollama_install = { cancelled = "ollama.install_error.cancelled", install = true },
+	python_install = { cancelled = "mlx.download_cancelled", install = true },
 }
 
 local function manager()
@@ -44,6 +48,51 @@ local function literal(value)
 	if value == nil then return "null" end
 	local ok, encoded = pcall(Json.encode, value)
 	return ok and type(encoded) == "string" and encoded or "null"
+end
+
+--- The page call writing the session's current text.
+--- @param session table
+--- @return string
+local function text_code(session)
+	return (KINDS[session.kind].install and "setStep(" or "setDetail(") .. literal(session.detail) .. ");"
+end
+
+--- The page calls settling the session: an install kind shows its outcome on
+--- its step line and bar, which its layout keeps visible.
+--- @param session table
+--- @return string
+local function done_code(session)
+	local code = "done(" .. tostring(session.succeeded == true) .. "," .. literal(session.final_message) .. ",null);"
+	if not KINDS[session.kind].install then return code end
+	return code .. (session.succeeded and ("setProgress(100);setStep(" .. literal(session.final_message) .. ");")
+		or ("setError(" .. literal(session.final_message) .. ");"))
+end
+
+--- The page call drawing the session's progress: the raw byte counts when a
+--- producer measured its transfer (the shared page words them,
+--- _shared/ui/transfer_progress.js), else the bare percentage.
+--- @param session table
+--- @return string
+local function progress_code(session)
+	local transfer = session.transfer
+	if transfer then
+		return "updateTransfer(" .. string.format("%d", transfer.done) .. ","
+			.. (transfer.total and string.format("%d", transfer.total) or "null") .. ");"
+	end
+	return "update(" .. tostring(session.progress) .. ",null,null,null,null);"
+end
+
+--- A producer's transfer counts, or nil when it sent none or an invalid one.
+--- @param transfer any { done = bytes received, total = bytes expected|nil }
+--- @return table|nil
+local function valid_transfer(transfer)
+	if type(transfer) ~= "table" then return nil end
+	local done, total = transfer.done, transfer.total
+	local function count(value)
+		return type(value) == "number" and value >= 0 and value < 2 ^ 53 and value % 1 == 0
+	end
+	if not count(done) or (total ~= nil and (not count(total) or total == 0)) then return nil end
+	return { done = done, total = total }
 end
 
 local function document_current(session)
@@ -213,12 +262,11 @@ local function push_initial(session)
 		"setModel(" .. literal(session.label) .. ");",
 		"var terminalButton=document.getElementById('btn-term');",
 		"if(terminalButton)terminalButton.style.display='none';",
-		"setDetail(" .. literal(session.detail) .. ");",
-		"update(" .. tostring(session.progress) .. ",null,null,null,null);",
+		text_code(session),
+		progress_code(session),
 	}
 	if session.terminal then
-		statements[#statements + 1] = "done(" .. tostring(session.succeeded == true) .. ","
-			.. literal(session.final_message) .. ",null);" .. failure_code(session)
+		statements[#statements + 1] = done_code(session) .. failure_code(session)
 	end
 	statements[#statements + 1] = "}"
 	return evaluate(table.concat(statements), session)
@@ -302,17 +350,30 @@ end
 --- @param percentage number|nil
 --- @param detail string|nil
 --- @param log_line string|nil
+--- @param transfer table|nil { done, total? } bytes of a measured transfer;
+---   the page then shows its size, speed and time left, not only a percentage.
 --- @return boolean
-function M.update(session_id, percentage, detail, log_line)
+function M.update(session_id, percentage, detail, log_line, transfer)
 	local session = _session
 	if not session or session.id ~= session_id or session.terminal or session.retired then return false end
+	if transfer ~= nil then
+		local counted = valid_transfer(transfer)
+		if not counted then
+			Logger.warn(LOG, "Refused invalid transfer counts for the download window.")
+			return false
+		end
+		local previous = session.transfer
+		-- A late frame never takes back the bytes shown.
+		if previous and counted.done < previous.done then counted.done = previous.done end
+		if previous and counted.total == nil then counted.total = previous.total end
+		session.transfer = counted
+	end
 	if type(percentage) == "number" then
 		session.progress = math.max(0, math.min(99, math.floor(percentage)))
 	end
 	if type(detail) == "string" and detail ~= "" then session.detail = detail end
 	if not session.ready then return true end
-	local code = "update(" .. tostring(session.progress) .. ",null,null,null,null);"
-		.. "setDetail(" .. literal(session.detail) .. ");"
+	local code = text_code(session) .. progress_code(session)
 	if type(log_line) == "string" and log_line ~= "" then
 		code = code .. "addLog(" .. literal(log_line) .. ");"
 	end
@@ -344,8 +405,7 @@ function M.complete(session_id, succeeded, message, failure_receipt)
 	end
 	if _session ~= session or session.retired then return false end
 	if not session.ready then return true end
-	return evaluate("done(" .. tostring(session.succeeded) .. ","
-		.. literal(final_message) .. ",null);" .. failure_code(session), session)
+	return evaluate(done_code(session) .. failure_code(session), session)
 end
 
 --- Reopens or focuses the page owned by an existing background session.

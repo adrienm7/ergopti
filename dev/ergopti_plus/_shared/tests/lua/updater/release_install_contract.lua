@@ -99,6 +99,32 @@ function M.register(helpers)
 			helpers.assert_eq(last(seen).backup_path, "/cfg/backups/pre-install-x-v0.0.0-dev.139")
 		end)
 
+		-- The Versions window read « Downloading » for the whole transfer: the
+		-- download port had no way to tell the page the bytes received.
+		helpers.it("(release-install-progress) the download's bytes reach the page with its phase", function()
+			local ports, seen = recording({ download = "pending" })
+			local told
+			ports.download = function(_, _, done, _, progress)
+				seen.pending, told = done, progress
+				return true
+			end
+			local session = Install.new(ports)
+			helpers.assert_eq(session.install("v1", "main"), true)
+			helpers.assert_eq(type(told), "function", "the download port receives a progress callback")
+			told(250, 1000)
+			helpers.assert_eq(last(seen).phase, "downloading")
+			helpers.assert_eq(last(seen).bytes_done, 250)
+			helpers.assert_eq(last(seen).bytes_total, 1000)
+			helpers.assert_eq(last(seen).backup_path, "/cfg/backups/pre-install-x-v1")
+			local count = #seen.reports
+			told(-1, 1000)
+			helpers.assert_eq(#seen.reports, count, "an invalid count is not reported")
+			seen.pending("/tmp/verified")
+			count = #seen.reports
+			told(1000, 1000)
+			helpers.assert_eq(#seen.reports, count, "no progress after the download settled")
+		end)
+
 		helpers.it("does not install an inline completion when download admission fails", function()
 			for _, mode in ipairs({ "refuse", "throw" }) do
 				local ports, seen = recording()

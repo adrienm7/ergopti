@@ -55,6 +55,20 @@
 			"member": "ita_wikipedia_2021_1M/ita_wikipedia_2021_1M-sentences.txt"
 		},
 		{
+			"output": "frequency/leipzig/pt_wikipedia_2021_1M.json",
+			"kind": "leipzig_sentences",
+			"url": "https://downloads.wortschatz-leipzig.de/corpora/por_wikipedia_2021_1M.tar.gz",
+			"sha256": "9668811a0aa0bf5ec64be1156687d33534c437b8e6633c97606e21d076d89bdf",
+			"member": "por_wikipedia_2021_1M/por_wikipedia_2021_1M-sentences.txt"
+		},
+		{
+			"output": "frequency/leipzig/nl_wikipedia_2021_1M.json",
+			"kind": "leipzig_sentences",
+			"url": "https://downloads.wortschatz-leipzig.de/corpora/nld_wikipedia_2021_1M.tar.gz",
+			"sha256": "4205c6638ee85ab29644402d9237cd5d3df1ece4e152d1b453134fec80588aee",
+			"member": "nld_wikipedia_2021_1M/nld_wikipedia_2021_1M-sentences.txt"
+		},
+		{
 			"output": "frequency/leipzig/de_news_2024_1M.json",
 			"kind": "leipzig_sentences",
 			"url": "https://downloads.wortschatz-leipzig.de/corpora/deu_news_2024_1M.tar.gz",

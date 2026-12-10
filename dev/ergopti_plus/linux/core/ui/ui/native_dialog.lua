@@ -48,17 +48,28 @@ local DEFAULT_DEPS = {
 -- ================================
 -- ================================
 
---- The shell words that start the owned dialog host; append its arguments.
---- @param deps table|nil { exepath, driver_root, quote }; a test seam.
---- @return string command Two quoted words: the interpreter and the host script.
-function M.command(deps)
+--- The program and the first argument that start the owned dialog host,
+--- unquoted, for a child started without a shell (an asynchronous dialog).
+--- @param deps table|nil { exepath, driver_root }; a test seam.
+--- @return string interpreter Absolute path of the daemon's interpreter.
+--- @return string host Absolute path of the host script.
+function M.argv(deps)
 	deps = deps or DEFAULT_DEPS
 	local interpreter = deps.exepath()
 	assert(type(interpreter) == "string" and interpreter:sub(1, 1) == "/",
 		"the native dialog needs the daemon's interpreter path")
 	local root = deps.driver_root()
 	assert(type(root) == "string" and root:sub(1, 1) == "/", "the native dialog needs the driver root")
-	return deps.quote(interpreter) .. " " .. deps.quote(root .. "/" .. M.HOST)
+	return interpreter, root .. "/" .. M.HOST
+end
+
+--- The shell words that start the owned dialog host; append its arguments.
+--- @param deps table|nil { exepath, driver_root, quote }; a test seam.
+--- @return string command Two quoted words: the interpreter and the host script.
+function M.command(deps)
+	deps = deps or DEFAULT_DEPS
+	local interpreter, host = M.argv(deps)
+	return deps.quote(interpreter) .. " " .. deps.quote(host)
 end
 
 --- The exit code of an os.execute result on either interpreter: LuaJIT returns

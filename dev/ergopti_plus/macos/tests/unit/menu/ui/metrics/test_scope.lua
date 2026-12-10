@@ -55,6 +55,7 @@ local function fixture(demoted)
 	end
 	core.stop = function() native.enabled = false; return control.stop_result or true end
 	core.start = function() starts = starts + 1; native.enabled = true; return control.restore_result or true end
+	core.is_running = function() return native.enabled == true end
 	local bar = { running = not demoted, colors = false }
 	local widget = { running = not demoted, colors = false, graph = false }
 	local function display(value)

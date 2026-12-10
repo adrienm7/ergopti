@@ -211,6 +211,41 @@ local function default_deps(settings)
 		confirm_source = InputSources.confirm_enabled_async,
 		pending = require("modules.keymap.pending_layout_activation"),
 		bundle_names = Install.bundle_keylayout_names,
+		-- Ergopti Studio's built-in corpus texts, downloaded into the Caches folder
+		-- by the registry's own HTTP client (layouts/engine/composer/studio_corpus_text.lua).
+		studio_corpus_text = {
+			cache_dir = function() return ConfigPaths.cache_dir() .. "/" end,
+			size = function(path)
+				local status, attributes = FileSystem.path_status(path)
+				if status ~= "present" or type(attributes) ~= "table" or attributes.mode ~= "file" then return nil end
+				return attributes.size
+			end,
+			ensure_dir = function(dir)
+				if ConfigPaths.ensure_dir(dir) then return true, nil end
+				return false, "the folder could not be created"
+			end,
+			rename = function(from, to) return os.rename(from, to) end,
+			download = function(url, path, max_bytes, done)
+				client.get(url, {}, function(result)
+					local body = type(result) == "table" and result.body or nil
+					if type(result) ~= "table" or result.status ~= 200 or type(body) ~= "string" then
+						done(false, "HTTP " .. tostring(type(result) == "table" and result.status or nil)
+							.. " " .. tostring(type(result) == "table" and result.error or ""))
+						return
+					end
+					if #body > max_bytes then
+						done(false, string.format("the response has %d bytes, more than %d", #body, max_bytes))
+						return
+					end
+					local written, write_err = FileSystem.write(path, body)
+					if not written then
+						done(false, "cannot write " .. path .. ": " .. tostring(write_err))
+						return
+					end
+					done(true, nil)
+				end)
+			end,
+		},
 	}
 end
 

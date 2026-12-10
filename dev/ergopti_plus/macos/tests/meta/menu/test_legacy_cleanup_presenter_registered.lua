@@ -29,7 +29,9 @@ helpers.describe("the boot registers the legacy rules cleanup (karabiner-legacy-
 		local body = without_comments(unit)
 		local init_at = body:find("karabiner.init(file_system)", 1, true)
 		local register_at = body:find("karabiner.set_legacy_cleanup_presenter(function()", 1, true)
-		local deploy_at = body:find("karabiner.regenerate()", 1, true)
+		-- The boot deploy is the first regeneration after the bridge init: a relay
+		-- callback defined above it (Caps Lock level) regenerates only later.
+		local deploy_at = init_at and body:find("karabiner.regenerate()", init_at, true)
 		helpers.assert_true(init_at ~= nil and register_at ~= nil and deploy_at ~= nil,
 			"the bridge init, the registration and the boot deploy must all be found")
 		helpers.assert_true(init_at < register_at and register_at < deploy_at,

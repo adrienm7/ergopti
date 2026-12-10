@@ -122,7 +122,7 @@ _LRNF_Main() {
 		_LRNF.Observer.Start()
 		_LRNF_Require(_LayoutRowPassthroughCriterion("SC010", "+SC010"), "The real disabled-row criterion must admit the native variant.")
 		OnMessage(0x100, _LRNF_Receive)
-		_LRNF_Require(RegisterLayoutRowPassthrough(_LRNF_Register, HotIf) == 240, "The genuine native registrar must install all original variants.")
+		_LRNF_Require(RegisterLayoutRowPassthrough(_LRNF_Register, HotIf) == 48 * LAYOUT_ROW_PASSTHROUGH_PREFIXES.Length, "The genuine native registrar must install all original variants.")
 		SetTimer(_LRNF_Inject, -1)
 		Started := A_TickCount
 		while _LRNF.Received.Length == 0 && !IsObject(_LRNF.Failure) && A_TickCount - Started < 2000

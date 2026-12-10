@@ -146,6 +146,13 @@ local PRESETS = {
 		default_subtitle = i18n.get("ollama.download_subtitle"),
 		accent           = NativeTheme.download_accent.ollama_model,
 	},
+	-- The first-run Karabiner-Elements DMG (platform/remap/onboarding.lua).
+	karabiner_install = {
+		mode             = "bootstrap",
+		default_title    = i18n.get("download_window.kind_karabiner_install"),
+		default_subtitle = i18n.get("karabiner.downloading"),
+		accent           = NativeTheme.download_accent.mlx_install,
+	},
 }
 
 -- Auto-dismiss delay applied after set_error before the window fades. Keeps
@@ -896,6 +903,26 @@ function M.set_progress(pct)
     -- The model selector page shows a runtime install's progress in its group.
     if pct ~= nil and pct < 100 then tell_percent(math.floor(pct)) end
     eval(string.format("setProgress(%s)", pct == nil and "null" or tostring(pct)), "setProgress")
+end
+
+--- Shows a transfer from its raw byte counts: the shared page words them
+--- (_shared/ui/transfer_progress.js) as on every system, filling the bar and
+--- the detail line of an install kind or the size, speed and time-left lines
+--- of a download kind.
+--- @param done number Bytes received so far.
+--- @param total number|nil Bytes expected, nil when unknown.
+--- @return boolean|nil sent False when refused.
+function M.transfer(done, total)
+    if not require_active_operation() then return false end
+    local function count(value) return type(value) == "number" and value >= 0 and value % 1 == 0 and value < 2 ^ 53 end
+    if not count(done) or (total ~= nil and (not count(total) or total == 0)) then
+        Logger.warn(LOG, "Invalid transfer counts were refused.")
+        return false
+    end
+    note_progress(string.format("t|%d", done))
+    -- Capped as in M.update: 100% is reserved for done().
+    if total then tell_percent(math.min(math.floor(done * 100 / total), 99)) end
+    eval(string.format("updateTransfer(%d,%s)", done, total and string.format("%d", total) or "null"), "updateTransfer")
 end
 
 --- Switches the UI to "error" presentation: red accent, error step color,

@@ -126,6 +126,32 @@ function normToken(name) {
 }
 
 /**
+ * A command token in the template language, whose keys are its own lowercase
+ * tags: {Enter} becomes {enter} and {Left} {key:left}. Read when the template
+ * box is ticked; an unknown token keeps its braces as written.
+ * @param {string} token - A normalized command token, such as "Enter".
+ * @returns {string} The template spelling, braces included.
+ */
+function templateSpellingOf(token) {
+	if (token === 'Enter' || token === 'Tab') return '{' + token.toLowerCase() + '}';
+	if (TOKEN_NAMES.includes(token)) return '{key:' + token.toLowerCase() + '}';
+	return '{' + token + '}';
+}
+
+/**
+ * The reverse of templateSpellingOf for a template whose box is cleared: a bare
+ * {key:left} becomes the command {Left}; {enter} and {tab} already are commands.
+ * @param {string} text - A template output.
+ * @returns {string} The output with the command keys spelled as commands.
+ */
+function commandsFromTemplate(text) {
+	return text.replace(/\{key:([a-z]+)\}/g, (whole, key) => {
+		const token = TOKEN_NAMES.find((name) => name.toLowerCase() === key);
+		return token ? '{' + token + '}' : whole;
+	});
+}
+
+/**
  * How the configured magic key is shown: the marker alone when it is the marker.
  * @param {string} char - Configured magic key.
  * @returns {string} « ★ » or « ★ (char) ».
@@ -489,7 +515,7 @@ function serializeEditor(el, plain) {
 	nodes.forEach((n) => {
 		if (n.nodeType === 3) s += toCanonical(n.textContent);
 		else if (n.nodeType === 1 && n.classList.contains('token-chip'))
-			s += '{' + n.dataset.token + '}';
+			s += plain ? templateSpellingOf(n.dataset.token) : '{' + n.dataset.token + '}';
 		else if (n.nodeType === 1 && n.tagName === 'BR') s += plain ? '{enter}' : '{Enter}';
 		else s += toCanonical(n.textContent || '');
 	});
@@ -1978,7 +2004,10 @@ function refreshTemplateState() {
 function onTemplateToggle() {
 	const ed = document.getElementById('e-out');
 	const on = isTemplateMode();
-	const text = serializeEditor(ed, !on);
+	// Read the field in the language it is changing to: a command chip or an
+	// Enter line break becomes the template's own {enter} or {key:left}, never a
+	// {Enter} the template refuses as an unknown variable.
+	const text = on ? serializeEditor(ed, true) : commandsFromTemplate(serializeEditor(ed, false));
 	setEditorContent(ed, text, on);
 	clearFieldError('e-out', 'out-err');
 	updateCbDescs();

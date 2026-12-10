@@ -722,17 +722,21 @@ helpers.describe("declared complete per-key delay tail", function()
 		local path = Manager.user_path()
 		local reloads, refreshes, notices = 0, 0, 0
 		local TextPrompt = require("core.ui.ui.text_prompt")
-		local previous_ask, previous_execute = TextPrompt.ask, os.execute
-		local answer, prompts, during_prompt = "375", {}, nil
+		local previous_ask, previous_ask_async, previous_execute = TextPrompt.ask, TextPrompt.ask_async, os.execute
+		local answer, prompts, during_prompt, outcome = "375", {}, nil, nil
 		local function write(text) local file = assert(io.open(path, "w")); file:write(text); file:close() end
 		local function read() local file = assert(io.open(path, "r")); local text = file:read("*a"); file:close(); return text end
 		local ok, err = pcall(function()
 			Writer.init({ path = path, reload = function() reloads = reloads + 1; return Manager.reload() end,
 				is_tap_action = function() return true end, canonical_hold = function() return nil end })
-			TextPrompt.ask = function(title, prompt, initial)
+			-- The delay prompt is asynchronous (own-fields-async-prompts): the row
+			-- opens it, and the answer's continuation reports the commit.
+			TextPrompt.ask = function() error("the delay prompt must not block the daemon's loop", 0) end
+			TextPrompt.ask_async = function(title, prompt, initial, _, _, on_answer)
 				prompts[#prompts + 1] = { title, prompt, initial }
 				if during_prompt then write(during_prompt); during_prompt = nil end
-				return answer
+				outcome = on_answer(answer)
+				return true
 			end
 			os.execute = function(command)
 				if command:find("dialog_host.lua' --error", 1, true) then notices = notices + 1; return 1 end
@@ -745,7 +749,11 @@ helpers.describe("declared complete per-key delay tail", function()
 			local section = assert(find(items, i18n.get("menu.tapholds.title")))
 			local ctrl = assert(find(key_rows(section), i18n.get("key_name.left_ctrl")))
 			helpers.assert_nil(ctrl.menu[6].menu, "the delay row opens the prompt itself")
-			local callback = ctrl.menu[6].fn
+			local row_callback = ctrl.menu[6].fn
+			local function callback()
+				helpers.assert_eq(row_callback(), true, "the row opens the dialog")
+				return outcome
+			end
 			local malformed = "[tap_hold.keys.left_ctrl\n"
 			during_prompt = malformed
 			helpers.assert_eq(callback(), false, "refused native duration has an explicit refusal receipt")
@@ -784,7 +792,7 @@ helpers.describe("declared complete per-key delay tail", function()
 			helpers.assert_eq(document.future.keep, "neighbour")
 			helpers.assert_eq(notices, 2, "a blank answer is no refusal")
 		end)
-		TextPrompt.ask, os.execute = previous_ask, previous_execute
+		TextPrompt.ask, TextPrompt.ask_async, os.execute = previous_ask, previous_ask_async, previous_execute
 		Writer._reset_for_test(); os.remove(path); restore(Manager)
 		if not ok then error(err, 0) end
 	end)
