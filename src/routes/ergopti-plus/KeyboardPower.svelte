@@ -491,10 +491,12 @@ FEATURES & RATIONALE:
 
 	/* ─── Standout actions ──────────────────────────────────── */
 
+	/* Columns sized in rem: the site's largest text drops to fewer columns
+	   instead of pushing a long word out of its card (WCAG 1.4.4). */
 	.super-actions {
 		display: grid;
 		gap: 14px;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 		margin-bottom: clamp(30px, 4.5vw, 48px);
 	}
 
@@ -511,6 +513,10 @@ FEATURES & RATIONALE:
 		line-height: 1.15;
 	}
 
+	.sa-text {
+		min-width: 0;
+	}
+
 	.sa-text h3 {
 		font-size: 1rem;
 		margin: 0 0 4px;
@@ -518,18 +524,6 @@ FEATURES & RATIONALE:
 
 	.sa-text p {
 		font-size: 0.88rem;
-	}
-
-	@media (max-width: 900px) {
-		.super-actions {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
-
-	@media (max-width: 560px) {
-		.super-actions {
-			grid-template-columns: 1fr;
-		}
 	}
 
 	/* ─── Action catalog ────────────────────────────────────── */
