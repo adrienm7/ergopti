@@ -18,9 +18,9 @@
  * formatter shows them; one written by String(), a template or toFixed()
  * keeps ASCII digits. So any ASCII digit left in the reading is a bypass,
  * once the texts that hold digits of their own are left out: layout and
- * corpus names, the analysers' names, the locale's own strings (« 3-key
- * rolls »), Unicode code points, key codes and the characters a key or an
- * n-gram types.
+ * corpus names, the analysers' and hotstring sections' names, the locale's
+ * own strings (« 3-key rolls »), Unicode code points, key codes and the
+ * characters a key or an n-gram types.
  *
  * WHAT ELSE IS CHECKED:
  * 1. A number and the unit or counted word after it are tied by a no-break
@@ -145,6 +145,12 @@ function ownTexts() {
 		);
 	if (window.LAYOUT_ANALYSER_SCORES)
 		for (const analyser of window.LAYOUT_ANALYSER_SCORES.analysers()) texts.add(analyser.name);
+	// The hotstring sections' names are catalogue data (« corrige 2 SFBs »).
+	if (window.LAYOUT_HOTSTRING_CATALOGUE)
+		for (const section of window.LAYOUT_HOTSTRING_CATALOGUE.sections)
+			if (section.label && typeof section.label === 'object')
+				for (const name of Object.values(section.label)) texts.add(String(name).trim());
+			else if (typeof section.label === 'string') texts.add(section.label.trim());
 	for (const value of Object.values(window._i18n_strings || {}))
 		if (typeof value === 'string')
 			for (const part of value.split(/\{[a-z_]+\}/)) texts.add(part.trim());
