@@ -3,13 +3,15 @@
 ; The restart copy exercises the real marker reader and consumer without arming
 ; a native timer or touching PrecisionTouchPad registry settings.
 _GestureClearBootMarker(Scope, Mode, Outcome := "complete") {
-	global _PersonalShortcutsRegistry, KeyboardShortcutAssignments, GestureActionParameters, _SharedDir
+	global _PersonalShortcutsRegistry, KeyboardShortcutAssignments, GestureActionParameters, _SharedDir, Features
+	global GestureAssignments
 	global GESTURE_AUTO_CONFIGURE_BOOT_DELAY_MS
 	global ConfigurationFile
 	OldRegistry := IsSet(_PersonalShortcutsRegistry) ? _PersonalShortcutsRegistry : unset
 	OldKeyboard := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
 	OldParameters := IsSet(GestureActionParameters) ? GestureActionParameters : unset
 	OldConfigurationFile := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	OldFeatures := Features, OldAssignments := GestureAssignments.Clone()
 	; Supply queued intent before the real current-schema cohort boots.
 	QueuedGestureSource := '[gestures]`nenabled = true`ntap_4 = "open_url"`nauto_configure_on_next_start = true`nunknown_user = "keep"`n'
 	Fixture := _HotstringsScopeFixture(1, QueuedGestureSource)
@@ -39,12 +41,20 @@ _GestureClearBootMarker(Scope, Mode, Outcome := "complete") {
 		AssertContains(Original, QueuedGestureSource, "boot retains the exact original queued gesture bytes")
 		_PersonalShortcutsRegistry := Map("__Order", [])
 		KeyboardShortcutAssignments := Map(), GestureActionParameters := Map()
+		; The live Gestures scope reads and writes the driver's own configuration
+		; and publishes into the manifest tree the driver boots with.
+		ConfigurationFile := Fixture.path
+		Features := ManifestBuildFeaturesMap()
 		Receipt := Scope == "global" ? ConfigGlobalScopeApply(Mode, Fixture.options)
 			: _GES_ApplyScope(Mode, Fixture.options)
 		Assert(Backups > 0, "the actual admitted writer must reach its backup boundary")
 		if Outcome == "backup" {
 			AssertEqual(0, Launches)
 			AssertEqual("refused", Receipt["status"])
+		} else if Scope == "gestures" {
+			; The Gestures scope applies live (menu-live-apply-2026-12-09).
+			AssertEqual(0, Launches, "the Gestures scope never reloads")
+			AssertEqual("committed", Receipt["status"])
 		} else {
 			AssertEqual(1, Launches)
 			AssertEqual("pending", Receipt["status"])
@@ -104,6 +114,7 @@ _GestureClearBootMarker(Scope, Mode, Outcome := "complete") {
 		_PersonalShortcutsRegistry := IsSet(OldRegistry) ? OldRegistry : unset
 		KeyboardShortcutAssignments := IsSet(OldKeyboard) ? OldKeyboard : unset
 		GestureActionParameters := IsSet(OldParameters) ? OldParameters : unset
+		Features := OldFeatures, GestureAssignments := OldAssignments
 		_ScopeOwnerCleanup(Fixture)
 	}
 }
@@ -111,7 +122,6 @@ Test("gesture-clear-boot: completed Gestures Clear cancels queued native setup",
 Test("gesture-clear-boot: completed global Clear cancels queued native setup", _GestureClearBootMarker.Bind("global", "clear"))
 Test("gesture-clear-boot: explicit Gestures Restore preserves queued authorization", _GestureClearBootMarker.Bind("gestures", "recommended"))
 Test("gesture-clear-boot: explicit global Restore preserves queued authorization", _GestureClearBootMarker.Bind("global", "recommended"))
-Test("gesture-clear-boot: native refusal restores the queued Gestures intent", _GestureClearBootMarker.Bind("gestures", "clear", "refused"))
 Test("gesture-clear-boot: backup refusal preserves the queued global intent", _GestureClearBootMarker.Bind("global", "clear", "backup"))
 Test("gesture-clear-boot: native refusal restores the queued global intent", _GestureClearBootMarker.Bind("global", "clear", "refused"))
 Test("gesture-clear-boot: backup refusal preserves the queued Gestures intent", _GestureClearBootMarker.Bind("gestures", "clear", "backup"))

@@ -294,7 +294,7 @@ _EKT_PublishedCase() {
 	AssertEqual(8, CAPSLOCK_SYMBOLS.Count)
 	AssertEqual(36, ALTGR_BASE_ROWS.Count)
 	AssertEqual(13, ALTGR_NUMBER_ROW.Count)
-	AssertEqual(3, ALTGR_PLUS_OVERRIDES.Count)
+	AssertEqual(4, ALTGR_PLUS_OVERRIDES.Count, "the three AltGr keys Ergopti+ changes and its diaeresis on AltGr+Shift")
 	AssertEqual(Chr(0xE2), DeadkeyMappingCircumflex["a"])
 	AssertEqual(Chr(0xEB), DeadkeyMappingDiaresis["e"])
 	Mapping := ErgoptiBaseMapping()
@@ -450,7 +450,10 @@ _EKT_PlusLegacyActionsCase() {
 		LastSentCharacterKeyTime := LastSentCharacterKeyTime.Clone()
 		_LSC_RING := _LSC_RING.Clone()
 		_BuildAltGrTables()
-		AssertEqual(3, ALTGR_PLUS_OVERRIDES.Count, "the actual published legacy table contains all three keys")
+		; The three legacy keys, and SC01B where Ergopti+ moves the ¨ dead key
+		; (its base_plus table, 2026-12-09); the matrix below covers the legacy three.
+		AssertEqual(4, ALTGR_PLUS_OVERRIDES.Count, "the actual published table contains the three legacy keys and the moved ¨ key")
+		AssertTrue(ALTGR_PLUS_OVERRIDES.Has("SC01B"), "the moved ¨ dead key is published")
 		Matrix := _EKT_PlusMatrix()
 		AssertEqual(6, Matrix["rows"].Length)
 		Observed := 0
@@ -670,7 +673,10 @@ _EKT_RegisteredPlusCase() {
 		AssertEqual(0, Criterion, "the actual registration producer always resets the process-wide criterion")
 		AssertEqual(ALTGR_PLUS_OVERRIDES.Count + ALTGR_NUMBER_ROW.Count + CTRL_ALT_NUMPAD.Count + ALTGR_BASE_ROWS.Count,
 			Registrations.Length, "every original layer registration remains present")
-		AssertEqual(3, ALTGR_PLUS_OVERRIDES.Count, "three-key-only legacy intent does not turn on unrelated layers")
+		; The three legacy keys, and the diaeresis dead key Ergopti+ moves to AltGr+Shift
+		; when its base level gives that key j (ergopti-plus-base-level).
+		AssertEqual(4, ALTGR_PLUS_OVERRIDES.Count, "Ergopti+ overrides only the keys its .keylayout changes")
+		AssertTrue(ALTGR_PLUS_OVERRIDES.Has("SC01B"), "the dead key Ergopti+ moves off its base level")
 		for Index in [1, 2, 3] {
 			Registration := Registrations[Index]
 			AssertEqual("I2", Registration.Options)
@@ -735,6 +741,34 @@ _EKT_RegisteredPlusCase() {
 }
 Test("Ergopti variant: actual registrar criteria and descriptors preserve three-key legacy intent (todo96-helper-variant)",
 	_EKT_RegisteredPlusCase)
+
+; Ergopti+ types its own star (U+2605) where Ergopti has j (KeyC) and j where Ergopti has
+; the diaeresis dead key (maintainer decision of 2026-11-22). The base level read only
+; Ergopti's file, so the emulated Ergopti+ typed j on its star key (maintainer's
+; report of 2026-12-09): this fails on that code.
+_EKT_PlusBaseLevelCase() {
+	_TestEnsureErgoptiLayout()
+	Plus := Map("layout", Map("ergopti_variant", "ergopti_plus", "ergopti_base", true,
+		"ergopti_alt_gr", true, "emulated_layout", ""))
+	Ergopti := Map("layout", Map("ergopti_variant", "ergopti", "ergopti_base", true,
+		"ergopti_alt_gr", true, "emulated_layout", ""))
+	Star := Chr(0x2605)
+	PlusBase := ErgoptiLayout_BaseLevel(Plus)
+	AssertEqual(Star, PlusBase["SC02E"].Get("text", ""), "Ergopti+ types its star on KeyC")
+	AssertEqual("star", PlusBase["SC02E"].Get("shortcut_feature", ""), "its chords follow the star key's shortcut letter")
+	AssertEqual("j", PlusBase["SC01B"].Get("text", ""), "Ergopti+ types j where Ergopti has the diaeresis dead key")
+	AssertFalse(PlusBase["SC01B"].Has("dead"), "that key starts no dead key on Ergopti+")
+	OwnBase := ErgoptiLayout_BaseLevel(Ergopti)
+	AssertEqual("j", OwnBase["SC02E"].Get("text", ""), "Ergopti keeps j on KeyC")
+	AssertEqual("Diaresis", OwnBase["SC01B"].Get("dead", ""), "Ergopti keeps its diaeresis dead key")
+	for Sc, Descriptor in PlusBase
+		if Sc != "SC02E" && Sc != "SC01B"
+			AssertEqual(_EKT_Describe(OwnBase[Sc]), _EKT_Describe(Descriptor), "Ergopti+ moves no other base key: " . Sc)
+	Shifted := ErgoptiLayout_Spec()["levels"]["altgr_plus_shift"]
+	AssertEqual("Diaresis", Shifted["SC01B"].Get("dead", ""), "Ergopti+ puts the diaeresis dead key on AltGr+Shift")
+}
+Test("Ergopti variant: Ergopti+ types its own star and j on the base level (ergopti-plus-base-level)",
+	_EKT_PlusBaseLevelCase)
 
 _EKT_NeutralVariantCase() {
 	AssertEqual("none", ManifestDefaultFor("layout.ergopti_variant"))

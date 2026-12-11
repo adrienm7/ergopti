@@ -1,5 +1,5 @@
 {
-	"description": "What the Windows Ergopti emulation typed before its tables were read from the .keylayout: every key of the base, Shift, CapsLock, AltGr and AltGr+Shift layers (the AltGr ones split like the emulation registers them: number row, the other rows, and the Ergopti+ changes) and every dead-key table, captured by running the hand-written tables of commit f4d0bfd633ab7af50044199917e1e3db4241d8be (modules/keymap/layout.ahk and modules/keymap/layout/*.ahk) with recording stand-ins. An entry types 'text' (after committing the pending hotstring when 'hotstrings' is true), types 'word' followed by the space-around-symbols setting, wraps the selection ('wrap' when nothing is selected, else 'left' + selection + 'right'), starts the dead key 'dead' (typing 'chain' instead inside a dead-key sequence), or does nothing ('none'). 'shortcut_feature' names the Features[\"shortcuts\"] entry whose letter a Ctrl/Alt/Win chord sends. dead_keys map the character typed after a dead key to the result, an empty result typing nothing. Consumed by tests/unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk: the tables built from the .keylayout must equal this file key by key.",
+	"description": "What the Windows Ergopti emulation typed before its tables were read from the .keylayout: every key of the base, Shift, CapsLock, AltGr and AltGr+Shift layers (the AltGr ones split like the emulation registers them: number row, the other rows, and the Ergopti+ changes) and every dead-key table, captured by running the hand-written tables of commit f4d0bfd633ab7af50044199917e1e3db4241d8be (modules/keymap/layout.ahk and modules/keymap/layout/*.ahk) with recording stand-ins. An entry types 'text' (after committing the pending hotstring when 'hotstrings' is true), types 'word' followed by the space-around-symbols setting, wraps the selection ('wrap' when nothing is selected, else 'left' + selection + 'right'), starts the dead key 'dead' (typing 'chain' instead inside a dead-key sequence), or does nothing ('none'). 'shortcut_feature' names the Features[\"shortcuts\"] entry whose letter a Ctrl/Alt/Win chord sends. dead_keys map the character typed after a dead key to the result, an empty result typing nothing. Consumed by tests/unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk: the tables built from the .keylayout must equal this file key by key. The base_plus table is not from those tables: it holds the base keys Ergopti+ moves (its ★ on KeyC, its j where Ergopti has the ¨ dead key, which goes to AltGr+Shift), read from ergopti_plus.keylayout after the maintainer decision of 2026-11-22.",
 	"levels": {
 		"base": {
 			"SC010": { "text": "è", "shortcut_feature": "e_grave" },
@@ -249,12 +249,18 @@
 		"altgr_plus": {
 			"SC012": { "wrap": "%", "left": "%", "right": "%" },
 			"SC013": { "word": "où" },
-			"SC018": { "wrap": "!", "left": "!", "right": "!" }
+			"SC018": { "wrap": "!", "left": "!", "right": "!" },
+			"SC01B": { "text": "-" }
 		},
 		"altgr_plus_shift": {
 			"SC012": { "text": "Œ" },
 			"SC013": { "word": "Où" },
-			"SC018": { "text": " !" }
+			"SC018": { "text": " !" },
+			"SC01B": { "dead": "Diaresis" }
+		},
+		"base_plus": {
+			"SC01B": { "text": "j" },
+			"SC02E": { "text": "★", "shortcut_feature": "star" }
 		}
 	},
 	"dead_keys": {

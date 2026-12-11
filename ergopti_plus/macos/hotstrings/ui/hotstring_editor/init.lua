@@ -133,6 +133,23 @@ local function invoke_controller(label, callback, ...)
 	Logger.callback(LOG, label, callback, ...)
 end
 
+--- Publishes whether the trigger field records the keys. The page reports the
+--- trigger field only (_shared/ui/hotstring_editor/script.js): while it has the
+--- focus the keymap withholds the emulation and the hotstrings, so typing an
+--- existing trigger there never expands it, while every other field of the
+--- editor types like any application (maintainer decision of 2026-11-25).
+--- @param focused boolean Whether the trigger field has the focus.
+local function publish_focus(focused)
+	if type(_keymap) ~= "table" or type(_keymap.set_recording_field) ~= "function" then
+		Logger.error(LOG, "The trigger field cannot record raw keys: the keymap has no recording-field claim.")
+	else
+		-- The claim is held under the editor's own name, its apps.manifest.json
+		-- id, as the Linux bridge holds it under APP_NAME.
+		_keymap.set_recording_field(LOG, focused)
+	end
+	invoke_controller("Hotstring focus change", _on_focus_change, focused)
+end
+
 -- UI Preferences
 local _prefs = {
 	trigger_char    = STAR_CANONICAL,
@@ -214,10 +231,16 @@ end
 -- ================================
 
 --- Normalizes the output string by replacing line breaks and parsing alias tokens.
+--- A template output keeps its own lowercase tokens ({enter}, {tab}): renaming
+--- {enter} to the command {Enter} makes it an unknown template variable.
 --- @param s string The raw output string.
+--- @param template boolean The entry is an output template.
 --- @return string The normalized string with explicit {Token} syntax.
-local function normalise_output(s)
+local function normalise_output(s, template)
 	if type(s) ~= "string" then return "" end
+	if template == true then
+		return (s:gsub("\r\n", "{enter}"):gsub("\r", "{enter}"):gsub("\n", "{enter}"):gsub("\t", "{tab}"))
+	end
 	
 	s = s:gsub("\r\n", "{Enter}"):gsub("\r", "{Enter}"):gsub("\n", "{Enter}"):gsub("\t", "{Tab}")
 	
@@ -281,7 +304,7 @@ local function load_js_data(open_mode)
 					for _, e in ipairs(sec.entries) do
 						table.insert(entries, {
 							trigger           = type(e.trigger) == "string" and e.trigger or "",
-							output            = normalise_output(e.output),
+							output            = normalise_output(e.output, e.template == true),
 							is_word           = (e.is_word == true),
 							auto_expand       = (e.auto_expand == true),
 							is_case_sensitive = (e.is_case_sensitive == true),
@@ -531,7 +554,7 @@ local function handle_message(msg, owner)
 
 	if action == "window_focus" then
 		_is_focused = (type(data) == "table" and data.focused == true)
-		invoke_controller("Hotstring focus change", _on_focus_change, _is_focused)
+		publish_focus(_is_focused)
 		return
 	end
 
@@ -637,7 +660,7 @@ function M.open(open_mode)
 				if _webview == webview then _webview = nil end
 				_is_focused = false
 				M.close()
-				invoke_controller("Hotstring focus change", _on_focus_change, false)
+				publish_focus(false)
 			end,
 		})
 	end, debug.traceback)
@@ -707,7 +730,7 @@ function M.close()
 		_usercontent = nil
 	end
 	if _owner == owner then _owner = nil end
-	if webview then invoke_controller("Hotstring focus change", _on_focus_change, false) end
+	if webview then publish_focus(false) end
 	return true
 end
 
@@ -746,7 +769,7 @@ function M.is_open()
 	return _webview ~= nil and owner_is_current(_owner)
 end
 
---- Checks if the editor window currently has the system focus.
+--- Checks if the editor's trigger field currently has the focus.
 --- @return boolean True if focused, false otherwise.
 function M.is_editor_focused()
 	return _is_focused
@@ -760,7 +783,7 @@ function M.set_update_menu(fn)     _update_menu = fn     end
 --- @param fn function The callback function.
 function M.set_update_pref(fn)     _update_pref = fn     end
 
---- Sets the callback triggered when the window focus changes.
+--- Sets an observer of the trigger field's focus, called after the keymap claim.
 --- @param fn function The callback function taking a boolean (focused).
 function M.set_on_focus_change(fn) _on_focus_change = fn end
 

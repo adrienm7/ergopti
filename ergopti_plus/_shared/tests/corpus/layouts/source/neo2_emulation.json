@@ -9,6 +9,7 @@
 				"id": "mod3",
 				"mode": "held",
 				"keys": [
+					"CapsLock",
 					"Backslash"
 				]
 			},
@@ -958,10 +959,11 @@
 		"shortcuts": [],
 		"tap_holds": [],
 		"remaps": [],
-		"not_emulated": [
+		"not_emulated": [],
+		"requires": [
 			{
 				"path": "modifiers.mod3.keys[0]",
-				"reason": "modifier_key_not_holdable_on_macos"
+				"requirement": "karabiner_integration"
 			}
 		],
 		"dead_keys": {

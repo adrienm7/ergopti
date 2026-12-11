@@ -55,10 +55,12 @@ function M.build(ctx)
 		changed = function() ctx.updateMenu() end,
 		open = open, reload = User.reload_user_code, create = User.create_user_code_example,
 		problem = User.user_code_problem,
-		prompt = function(milliseconds)
+		-- A modal dialog: the continuation runs before it returns.
+		prompt = function(milliseconds, on_answer)
 			local button, value = Dialog.text_prompt(I18n.get("menu.hotstrings.user_code.title"),
 				I18n.get("menu.hotstrings.delay_prompt"), tostring(milliseconds), I18n.get("common.ok"), I18n.get("common.cancel"))
-			if button == I18n.get("common.ok") then return value end
+			on_answer(button == I18n.get("common.ok") and value or nil)
+			return true
 		end,
 		refusal = function(message)
 			Logger.warn("programmable_hotstrings", "Typed activation delay refused.")

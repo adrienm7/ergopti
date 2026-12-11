@@ -79,16 +79,19 @@ function M.build(ctx,ui)
 			local rows=kind=="combo" and {Features.sparse_operation("mod_combos.config."..pair..".combo",action)}
 				or {{section=Shared.TAP_SECTION,key=pair,value=action}}
 			local spec=actions.get_action_parameter_spec(action)
-			if spec then
-				local value=picked
-				if type(value)~="string" then value=ui.parameter(ctx,actions,binding,action,spec) end
+			if not spec then return edit(rows,source) end
+			-- Commits the pair with its parameter. A typed parameter arrives later,
+			-- from an asynchronous prompt the emulation types in (ui.parameter).
+			local function complete(value)
 				if value==nil then return false end
 				if actions.validate_action_parameter(action,value)~=true then return feedback(false) end
 				local update=actions.action_parameter_update(binding,action,value)
 				if type(update)~="table" then return feedback(false) end
 				rows[#rows+1]=update
+				return edit(rows,source)
 			end
-			return edit(rows,source)
+			if type(picked)=="string" then return complete(picked) end
+			return ui.parameter(ctx,actions,binding,action,spec,complete)
 		end,items)
 	end
 	-- The hold slot opens the shared action picker on the shared hold options;
@@ -194,20 +197,22 @@ function M.build(ctx,ui)
 		return {{label=string.format(t("menu.tapholds.simultaneous_title"),tostring(settings.simultaneous_threshold_ms).." ms"),
 			disabled=not editable,action=function()
 				local source=snapshot();if not source or type(ui.prompt_delay)~="function" then return feedback(false) end
-				local selected=ui.prompt_delay(settings.simultaneous_threshold_ms,delay_entry.default)
-				if selected==nil then return false end
-				-- The shared value check names the accepted range; a refusal writes nothing.
-				local ValueCheck=require("settings.engine.value_check")
-				local key=require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS
-				-- A blank answer resets it to its default (maintainer decision PCK-13).
-				local typed=ValueCheck.parse_entry(ValueCheck.declaration(key),selected,delay_entry.default)
-				if not typed.ok then
-					ui.error(ValueCheck.refusal_text(key,typed,t),t("dialog.value_check.title"))
-					return false
-				end
-				local delay=typed.value
-				if source.guard()~=true then return feedback(false) end
-				return feedback(Scope.set_chord_settings({simultaneous_threshold_ms=delay,combo_symmetric=settings.combo_symmetric},source))
+				-- Asynchronous: the emulation types in the dialog; the answer commits.
+				return ui.prompt_delay(settings.simultaneous_threshold_ms,delay_entry.default,function(selected)
+					if selected==nil then return false end
+					-- The shared value check names the accepted range; a refusal writes nothing.
+					local ValueCheck=require("settings.engine.value_check")
+					local key=require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS
+					-- A blank answer resets it to its default (maintainer decision PCK-13).
+					local typed=ValueCheck.parse_entry(ValueCheck.declaration(key),selected,delay_entry.default)
+					if not typed.ok then
+						ui.error(ValueCheck.refusal_text(key,typed,t),t("dialog.value_check.title"))
+						return false
+					end
+					local delay=typed.value
+					if source.guard()~=true then return feedback(false) end
+					return feedback(Scope.set_chord_settings({simultaneous_threshold_ms=delay,combo_symmetric=settings.combo_symmetric},source))
+				end)==true
 			end}}
 	end
 	return renderer.build("key_combinations_group","KeyCombinations",nil,nil,render,{

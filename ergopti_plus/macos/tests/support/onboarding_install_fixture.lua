@@ -30,6 +30,11 @@ local MODULE_NAMES = {
 	-- and the scheduler admits delays through these pure owners.
 	"core.i18n.engine.label_value",
 	"core.fs.engine.native_path",
+	-- The DMG cache listing and the partial download's size go through the
+	-- filesystem owners: the listing loads fresh over this fixture's hs, and the
+	-- size reads the hs stub's lstat through a thin path_status.
+	"core.fs.engine.dir",
+	"core.fs.adapters.file_system",
 	"core.text.engine.number_policy",
 	"platform.remap.ke_paths",
 	"platform.remap.network_download",
@@ -327,6 +332,14 @@ local function run_fixture(options, scenario)
 			return "/bin/sh", args, function() return nil end
 		end,
 	}
+	package.loaded["core.fs.engine.dir"] = nil
+	package.loaded["core.fs.adapters.file_system"] = {
+		path_status = function(path)
+			local attributes = type(hs.fs.symlinkAttributes) == "function" and hs.fs.symlinkAttributes(path) or nil
+			if type(attributes) == "table" then return "present", attributes end
+			return "absent"
+		end,
+	}
 	package.loaded["core.process.adapters.task_lifecycle"] = nil
 	package.loaded["platform.remap.onboarding"] = nil
 	onboarding = require("platform.remap.onboarding")
@@ -336,9 +349,19 @@ local function run_fixture(options, scenario)
 			sha256 = TEST_SHA,
 			source_url = "https://example.invalid/Karabiner-Elements.dmg",
 			version = "99.0.0",
+			bytes = 4000,
 		}
 	end
 	onboarding.get_cache_dmg_path = function() return CACHE_PATH end
+	-- The download window owns its own timer; lifecycle scenarios count only the
+	-- installer's. test_download_progress.lua runs the real window port.
+	calls.progress = {}
+	if options.real_progress ~= true then
+		onboarding.open_download_progress = function(_, partial_path)
+			calls.progress[#calls.progress + 1] = { path = partial_path }
+			return { downloaded = noop, finished = noop }
+		end
+	end
 	function calls.fire_next_timer()
 		for _, timer in ipairs(calls.timers) do
 			if timer.timer ~= nil and timer.cancelled ~= true

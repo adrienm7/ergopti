@@ -278,6 +278,22 @@ _KCCE_TypingBody(World, Ports) {
 Test("key chord engine: characters struck during the wait follow the key, in order (item2-roll)",
 	_KCCE_TypingKeepsItsOrder)
 
+; A keyboard macro's Ctrl+V struck while a chord waits: its Ctrl came up before
+; the queue is sent, so the queued V must carry the Ctrl it was struck under
+; (macro-ctrl-shift-v).
+_KCCE_QueuedChordKeepsItsCtrl() {
+	_KCCE_With(Map("space_then_tab", "copy"), false, _KCCE_QueuedChordBody)
+}
+_KCCE_QueuedChordBody(World, Ports) {
+	AssertEqual("wait", _KCCE_Press(World, Ports, "space"))
+	KeyCombinationChordInterrupt(0x023 | TapHoldRollHotkeyModifiers("^+SC023"), Ports)
+	KeyCombinationChordDrain(Ports)
+	AssertEqual("{Blind}^+{SC023}", World.Sends[2], "the V is sent again under the Ctrl and Shift it was struck with")
+	AssertEqual(0, World.Actions.Length, "no chord ran")
+}
+Test("key chord engine: a key queued under Ctrl+Shift is sent again under them (macro-ctrl-shift-v)",
+	_KCCE_QueuedChordKeepsItsCtrl)
+
 _KCCE_OtherCatalogueKeyEndsTheWait() {
 	_KCCE_With(Map("caps_lock_then_tab", "copy"), false, _KCCE_OtherBody)
 }

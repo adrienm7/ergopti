@@ -70,6 +70,14 @@ function M.start(ports, options, callback)
 	end
 	local timeout = type(options) == "table" and options.timeout_ms or nil
 	local helper_timeout = type(options) == "table" and options.helper_timeout_ms or nil
+	-- Told the archive bytes received and the archive's size while it downloads,
+	-- so the install window counts the transfer instead of a fixed step label.
+	local progress = type(options) == "table" and rawget(options, "on_progress") or nil
+	local function received(bytes)
+		if type(progress) ~= "function" or type(bytes) ~= "number" then return end
+		local told, err = pcall(progress, math.min(bytes, asset.bytes), asset.bytes)
+		if not told then error("install progress observer raised: " .. tostring(err)) end
+	end
 
 	local function current()
 		if cancelled or terminal or type(source) ~= "function" then return false end
@@ -246,6 +254,7 @@ function M.start(ports, options, callback)
 				return ports.http.download_output_owned(asset.url, {}, target, {
 					owner = native_owner, authorized = current, absolute_deadline_ms = deadline,
 					follow_redirects = true, https_only = true, max_download_bytes = asset.bytes, timeout_ms = timeout,
+					on_progress = progress and received or nil,
 				}, delivered)
 			end,
 			admit = function(result, completion)
@@ -312,6 +321,7 @@ function M.start(ports, options, callback)
 			return ports.http.get_owned(asset.url, {}, {
 				owner = native_owner, output_path = paths.archive, follow_redirects = true, https_only = true,
 				max_download_bytes = asset.bytes, timeout_ms = timeout,
+				on_progress = progress and received or nil,
 			}, delivered)
 		end,
 		admit = function(result)

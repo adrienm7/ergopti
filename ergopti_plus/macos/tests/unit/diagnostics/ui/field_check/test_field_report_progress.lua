@@ -7,8 +7,12 @@
 --- (diagnostics/ui/field_check/field_report_progress.lua):
 --- 1. a page that loads late gets the init message with the states so far,
 ---    then the end; each step change and the end reach a loaded page;
---- 2. Stop, Close and the close box stop a run still going on, never a
----    finished one;
+--- 2. Stop stops a run still going on; Close and the close box ask first
+---    (field report 2026-12-09: one key on the focused Close button cancelled
+---    the run and closed its window silently): stopping cancels it, keeping it
+---    keeps the window or opens it again, and a window that cannot open again
+---    stops the run, which never goes on unseen;
+--- 2b. each step raises the window, and not-run steps carry their titles;
 --- 3. the folder, the copy and the issue act on the run's own folder and
 ---    report, the issue with the run's evidence line; an unknown action is
 ---    refused and a failing one answered.
@@ -31,7 +35,8 @@ local SUMMARY = {
 
 --- A progress over recording effects, with its window bound.
 local function fixture(overrides)
-	local world = { pushed = {}, cancelled = 0, copies = {}, opened = {}, issues = {}, closed = 0 }
+	local world = { pushed = {}, cancelled = 0, copies = {}, opened = {}, issues = {}, closed = 0,
+		asked = {}, reopened = 0, raised = {}, reopen_ok = true }
 	local effects = {
 		open_folder = function(dir, done) table.insert(world.opened, dir); done(true) end,
 		copy = function(text) table.insert(world.copies, text); return true end,
@@ -42,6 +47,9 @@ local function fixture(overrides)
 		open_key = "field_report.open_finder",
 		title_of = function(step) return step.check == "network" and "Network" or nil end,
 		cancel = function() world.cancelled = world.cancelled + 1; return true end,
+		confirm_stop = function(done) table.insert(world.asked, done) end,
+		reopen = function() world.reopened = world.reopened + 1; return world.reopen_ok end,
+		raise = function(step) table.insert(world.raised, step.id) end,
 		effects = effects, logger = helpers.make_logger_stub(), log = "test",
 	})
 	progress.bind({
@@ -70,6 +78,7 @@ helpers.describe("field report progress: the page messages", function()
 		helpers.assert_eq(init.steps[2].state, "pending")
 		helpers.assert_eq(init.not_run[1].id, "driver_reload")
 		helpers.assert_eq(init.not_run[1].reason, "needs_collector")
+		helpers.assert_eq(init.not_run[1].title, "driver_reload", "a step left out carries its title too")
 		progress.recorded("field_network", "pass")
 		helpers.assert_eq(last(world).type, "step")
 		helpers.assert_eq(last(world).id, "field_network")
@@ -102,20 +111,76 @@ helpers.describe("field report progress: the page messages", function()
 end)
 
 helpers.describe("field report progress: the actions", function()
-	helpers.it("cancels a run still going on, by Stop, Close or the close box", function()
+	helpers.it("cancels a run still going on by Stop", function()
 		local progress, world = fixture()
 		progress.attach(RUN)
 		progress.on_action("cancel")
 		helpers.assert_eq(world.cancelled, 1)
+	end)
+
+	helpers.it("asks before Close stops a running run, and keeps the window when told to", function()
+		local progress, world = fixture()
+		progress.attach(RUN)
 		progress.on_action("close")
-		helpers.assert_eq(world.cancelled, 2, "closing during the run cancels it")
-		helpers.assert_eq(world.closed, 1)
-		local boxed, boxed_world = fixture()
-		boxed.attach(RUN)
-		boxed.on_closed()
-		helpers.assert_eq(boxed_world.cancelled, 1, "the close box cancels the run too")
-		boxed.on_closed()
-		helpers.assert_eq(boxed_world.cancelled, 1, "a second close notice is inert")
+		helpers.assert_eq(world.cancelled, 0, "Close alone never cancels a running run")
+		helpers.assert_eq(world.closed, 0, "the window stays while the person is asked")
+		helpers.assert_eq(#world.asked, 1)
+		progress.on_action("close")
+		helpers.assert_eq(#world.asked, 1, "one question at a time")
+		world.asked[1](false)
+		helpers.assert_eq(world.cancelled, 0, "continuing keeps the run")
+		helpers.assert_eq(world.closed, 0, "and its window")
+		progress.on_action("close")
+		world.asked[2](true)
+		helpers.assert_eq(world.cancelled, 1, "stopping cancels the run")
+		helpers.assert_eq(world.closed, 1, "and closes its window")
+	end)
+
+	helpers.it("opens the window again when its close box is answered by continue", function()
+		local progress, world = fixture()
+		progress.attach(RUN)
+		progress.on_closed()
+		helpers.assert_eq(world.cancelled, 0, "the close box alone never cancels the run")
+		helpers.assert_eq(#world.asked, 1)
+		world.asked[1](false)
+		helpers.assert_eq(world.reopened, 1, "the run's window opens again")
+		helpers.assert_eq(world.cancelled, 0)
+		progress.on_closed()
+		helpers.assert_eq(#world.asked, 1, "a second close notice without a window is inert")
+	end)
+
+	helpers.it("stops the run when its window cannot open again", function()
+		local progress, world = fixture()
+		world.reopen_ok = false
+		progress.attach(RUN)
+		progress.on_closed()
+		world.asked[1](false)
+		helpers.assert_eq(world.reopened, 1)
+		helpers.assert_eq(world.cancelled, 1, "a run never goes on without its window")
+	end)
+
+	helpers.it("stops the run when its window is lost", function()
+		local progress, world = fixture()
+		progress.attach(RUN)
+		progress.lost("window_unavailable")
+		helpers.assert_eq(world.cancelled, 1)
+	end)
+
+	helpers.it("asks nothing once the run ended", function()
+		local progress, world = fixture()
+		progress.attach(RUN)
+		progress.on_closed()
+		progress.finished(SUMMARY, "the report")
+		world.asked[1](true)
+		helpers.assert_eq(world.cancelled, 0, "an answer after the end changes nothing")
+	end)
+
+	helpers.it("raises the window as each step starts", function()
+		local progress, world = fixture()
+		progress.attach(RUN)
+		progress.started(RUN.steps[1])
+		progress.started(RUN.steps[2])
+		helpers.assert_eq(table.concat(world.raised, ","), "field_network,field_boot_cost")
 	end)
 
 	helpers.it("cancels nothing for a window that never opened", function()

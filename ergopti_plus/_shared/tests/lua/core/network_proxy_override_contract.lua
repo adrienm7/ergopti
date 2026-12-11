@@ -88,7 +88,7 @@ function M.register(read, helpers)
 			local p = { store = { ["network.proxy_override"] = stored }, shown = {}, logs = {}, writes = 0 }
 			p.get = function(key) return p.store[key] end
 			p.set = function(key, value) p.writes = p.writes + 1; p.store[key] = value; return set_result ~= false end
-			p.prompt = function(_, _, initial) p.initial = initial; return typed end
+			p.prompt = function(_, _, initial, on_answer) p.initial = initial; on_answer(typed); return true end
 			p.error = function(_, text) p.shown[#p.shown + 1] = "error:" .. text end
 			p.info = function(_, text) p.shown[#p.shown + 1] = "info:" .. text end
 			p.t = function(key) return key end

@@ -23,7 +23,10 @@
 --- 3. Replaced only after the app quits: a detached child waits for the
 ---    launcher to exit, moves the installed app aside (kept as
 ---    ErgoptiPlus.app.previous), moves the verified one in and opens it; when
----    the move fails the previous app is put back and opened.
+---    the move fails the previous app is put back and opened. Once the new app
+---    reports a healthy start the previous one is a superseded download and is
+---    deleted, as the Windows swap deletes its backup. A build that does not
+---    start is kept as ErgoptiPlus.app.failed-<pid>, the latest one only.
 --- 4. No shell interpolation of release data: every value reaches the scripts
 ---    as an argument, never inside the script text.
 --- ==============================================================================
@@ -56,6 +59,15 @@ local APP_NAME = Identifiers.app.bundle
 M._run = function(...) return ShellRunner.run(...) end
 M._spawn = function(...) return ShellRunner.spawn(...) end
 M._getenv = os.getenv
+-- The archive's size, read while the staging script's curl writes it, is the
+-- download's progress (curl reports no count to this process).
+M._every = function(...) return require("core.events.timer_scheduler").every(...) end
+M._cancel = function(...) return require("core.events.timer_scheduler").cancel(...) end
+M._file_size = function(path)
+	local status, attributes = FileSystem.path_status(path)
+	if status ~= "present" or type(attributes) ~= "table" then return nil end
+	return type(attributes.size) == "number" and attributes.size or nil
+end
 
 
 
@@ -175,7 +187,14 @@ M.SWAP_SCRIPT = table.concat({
 	'		exit 0',
 	'	fi',
 	'	successor=; failure=; kept=',
-	'	if open_until_ready; then echo "The installed app reported a healthy start."; exit 0; fi',
+	'	if open_until_ready; then',
+	'		echo "The installed app reported a healthy start."',
+	'		# The previous app is now a superseded download: keep no copy of it, as the',
+	'		# Windows swap deletes its .bak, so the next install finds the backup path free.',
+	'		if /bin/rm -rf -- "$previous"; then echo "The superseded app $previous is removed."',
+	'		else echo "The superseded app $previous could not be removed."; fi',
+	'		exit 0',
+	'	fi',
 	'	if [ -n "$kept" ]; then echo "The installed app was quit $kept: it stays installed and nothing is opened."; exit 0; fi',
 	'	stop_successor "$successor"',
 	'	failed_app="$app.failed-$$"',
@@ -192,6 +211,13 @@ M.SWAP_SCRIPT = table.concat({
 	'		echo "The previous app could not be restored: it remains at $previous, the new one at $failed_app."',
 	'		exit 8',
 	'	fi',
+	'	# Only the latest build that did not start is kept for diagnosis; earlier ones are superseded downloads.',
+	'	for older in "$app".failed-*; do',
+	'		[ "$older" = "$failed_app" ] && continue',
+	'		[ -e "$older" ] || [ -L "$older" ] || continue',
+	'		if /bin/rm -rf -- "$older"; then echo "The earlier failed build $older is removed."',
+	'		else echo "The earlier failed build $older could not be removed."; fi',
+	'	done',
 	'	echo "The installed app did not start ($failure): the previous one is back and the new one is at $failed_app."',
 	'	/usr/bin/open -- "$app"',
 	'	exit 9',
@@ -335,8 +361,9 @@ end
 --- staging script removes that folder on any failure.
 --- @param asset table M.find_asset() result.
 --- @param done function fn(staged_app|nil, stage "download"|"verify"|"signature", detail, failure_receipt|nil).
+--- @param on_progress function|nil fn(bytes_done, bytes_total|nil) while the archive downloads.
 --- @return boolean dispatched
-function M.stage(asset, done)
+function M.stage(asset, done, on_progress)
 	local app = M.app_bundle()
 	local parent = app and NativePath.dirname(app)
 	if not app or type(parent) ~= "string" then
@@ -387,8 +414,14 @@ function M.stage(asset, done)
 	environment.ERGOPTI_RELEASE_STAGE_TIMEOUT_MS = string.format("%d", limits.absolute_ms)
 	environment.ERGOPTI_RELEASE_STAGE_IDLE_MS = string.format("%d", limits.idle_ms)
 	Logger.start(LOG, "Downloading and verifying %s into %s…", asset.tag, stage_dir)
+	local poll, finished = nil, false
+	local function stop_poll()
+		finished = true
+		if poll then M._cancel(poll); poll = nil end
+	end
 	local handle = M._spawn("/bin/sh", { "-c", M.STAGE_SCRIPT, "stage", asset.url, asset.digest,
 		stage_dir, asset.version, app, asset.format, APP_NAME }, function(exit_code, stdout, stderr)
+		stop_poll()
 		local expected = stage_dir .. "/app/" .. APP_NAME
 		local staged = exit_code == 0 and type(stdout) == "string"
 			and stdout == "READY " .. expected .. "\n" and expected or nil
@@ -406,7 +439,19 @@ function M.stage(asset, done)
 		-- in the Versions window, never an empty one (UPD-11)
 		done(nil, stage, detail, stage == "download" and M.failure_receipt(stdout) or nil)
 	end, nil, environment)
-	return type(handle) == "table" and handle.start() == true
+	local started = type(handle) == "table" and handle.start() == true
+	if started and not finished and type(on_progress) == "function" then
+		local archive = stage_dir .. "/release." .. asset.format
+		local last = nil
+		poll = M._every(require("core.timing.engine.timings").sec("ui", "download_progress_frame_ms"), function()
+			local size = M._file_size(archive)
+			if not size or size == last then return end
+			last = size
+			local told, err = pcall(on_progress, asset.size and math.min(size, asset.size) or size, asset.size)
+			if not told then Logger.error(LOG, "The release download progress observer raised: %s.", tostring(err)) end
+		end)
+	end
+	return started
 end
 
 --- Asynchronously arms replacement after the launcher quits. Dispatch alone is

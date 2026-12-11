@@ -552,11 +552,11 @@ local function install_session()
 				from_version = deps().updater.current_version() })
 		end,
 		resolve_asset = function(release) return deps().installer.find_asset(release) end,
-		download = function(asset, _, done)
+		download = function(asset, _, done, _, progress)
 			return deps().installer.stage(asset, function(staged, stage, detail, failure_receipt)
 				done(staged, ReleaseInstall.download_reason(stage, false),
 					detail, failure_receipt)
-			end) == true
+			end, progress) == true
 		end,
 		install_async = function(staged, release, asset, done)
 			return deps().installer.arm_swap(staged, function(armed, detail)

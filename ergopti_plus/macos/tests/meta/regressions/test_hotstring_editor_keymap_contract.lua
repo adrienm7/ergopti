@@ -21,7 +21,10 @@ helpers.describe("hotstring editor keymap contract (hotstring-editor-keymap-cont
 		local seen = 0
 		for name in editor:gmatch("_keymap%.([%a_][%w_]*)") do
 			seen = seen + 1
-			helpers.assert_true(keymap:find("\nM%." .. name .. "%s*=") ~= nil,
+			-- Either export form: "M.name = value" or "function M.name(...)".
+			local exported = keymap:find("\nM%." .. name .. "%s*=") ~= nil
+				or keymap:find("\nfunction M%." .. name .. "%s*%(") ~= nil
+			helpers.assert_true(exported,
 				"keymap must export " .. name .. " for the hotstring editor")
 		end
 		helpers.assert_true(seen >= 3, "the guard must see the editor's keymap calls")

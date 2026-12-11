@@ -558,6 +558,10 @@ Ergopti_OnSuspendEnter() {
 	; Retire RAM-only note continuations before any suspend step can yield.
 	if IsSet(TakeNoteRevokePending)
 		TakeNoteRevokePending()
+	; The game chat observer is deaf while paused: it forgets its held modifiers
+	; and takes the chat indicator down.
+	if IsSet(GameChatMode_OnPause)
+		GameChatMode_OnPause(true)
 	; The chords that resume stay those of pause time until the resume.
 	if IsSet(ScriptShortcutPausedChordsOnSuspend)
 		ScriptShortcutPausedChordsOnSuspend(true)
@@ -766,6 +770,9 @@ Ergopti_OnSuspendEnter() {
 }
 Ergopti_OnSuspendResume() {
 		Transition := LifecycleTransitionBegin("resume")
+		; A modifier released while paused never reached the game chat observer.
+		if IsSet(GameChatMode_OnPause)
+			GameChatMode_OnPause(false)
 		if IsSet(ScriptShortcutPausedChordsOnSuspend)
 			ScriptShortcutPausedChordsOnSuspend(false)
 		if IsSet(_MI_LayoutRearmForPause)
@@ -1688,7 +1695,7 @@ Ergopti_OnShutdown(reason, code) {
 		try DriverControl_Stop()
 		catch as Err
 			try LoggerError("Lifecycle", "Local reload control teardown failed: {1}.", Err.Message)
-		try FieldRun_Stop()
+		try FieldRun_Stop(FieldRun_ShutdownCause(reason))
 		catch as Err
 			try LoggerError("Lifecycle", "Developer field run teardown failed: {1}.", Err.Message)
 		try HealthCheck_StopWindowControl()

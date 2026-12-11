@@ -20,6 +20,17 @@ local function read(relative)
 end
 Contract.register(read, helpers)
 
+--- The proxy prompt is asynchronous on Linux (own-fields-async-prompts): a stub
+--- computes its answer while the dialog is open, then hands it on.
+--- @param answer function (title, text, initial) -> string|nil
+--- @return function prompt_text_async double
+local function answered_later(answer)
+    return function(title, text, initial, on_answer)
+        on_answer(answer(title, text, initial))
+        return true
+    end
+end
+
 helpers.it("proxy dialog refuses an externally changed proxy and preserves other settings", function()
     local fixture = require("tests.support.adapters.storage.storage_adapter_fixture")
     fixture.storage_cohort_fixture('{"network.proxy_override":"direct","other":1}', function(storage, _, path, _, write, read_file)
@@ -30,11 +41,11 @@ helpers.it("proxy dialog refuses an externally changed proxy and preserves other
             package.loaded["core.network.proxy_override"] = nil
             package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
             package.loaded["menu.ui.builder.dialogs"] = {
-                prompt_text = function(_, _, initial)
+                prompt_text_async = answered_later(function(_, _, initial)
                     helpers.assert_eq(initial, "direct")
                     write(path, '{"network.proxy_override":"http://external.invalid:8080","other":2}')
                     return "http://dialog.invalid:8080"
-                end,
+                end),
                 show_error = function(text) shown[#shown + 1] = text end,
                 show_info = function(_, text) shown[#shown + 1] = text end,
             }
@@ -129,14 +140,14 @@ helpers.it("proxy dialog preserves unrelated external changes and refuses unread
                 package.loaded["core.network.proxy_override"] = nil
                 package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
                 package.loaded["menu.ui.builder.dialogs"] = {
-                    prompt_text = function(_, _, initial)
+                    prompt_text_async = answered_later(function(_, _, initial)
                         prompted = true
                         if mode == "wrong_type" then helpers.assert_eq(initial, "") end
                         write(path, mode == "invalid_during" and '{invalid'
                             or mode == "wrong_type" and '{"network.proxy_override":false,"other":2}'
                             or '{"network.proxy_override":"direct","other":2}')
                         return "http://dialog.invalid:8080"
-                    end,
+                    end),
                     show_error = function(text) shown[#shown + 1] = text end,
                     show_info = function(_, text) shown[#shown + 1] = text end,
                 }
@@ -171,14 +182,14 @@ helpers.it("external process writes during the open proxy dialog", function()
                 package.loaded["core.network.proxy_override"] = nil
                 package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
                 package.loaded["menu.ui.builder.dialogs"] = {
-                    prompt_text = function(_, _, initial)
+                    prompt_text_async = answered_later(function(_, _, initial)
                         helpers.assert_eq(initial, "direct")
                         local external = mode == "conflict" and '{"network.proxy_override":"http://external.invalid:8080","other":2}'
                             or '{"network.proxy_override":"direct","other":2}'
                         local result = os.execute("printf %s " .. shell.quote(external) .. " > " .. shell.quote(path))
                         helpers.assert_true(result == 0 or result == true, "external process must complete while dialog is open")
                         return "http://dialog.invalid:8080"
-                    end,
+                    end),
                     show_error = function(text) shown[#shown + 1] = text end,
                     show_info = function(_, text) shown[#shown + 1] = text end,
                 }
@@ -220,11 +231,11 @@ helpers.it("proxy dialog refuses a real unreadable source before or during editi
                 package.loaded["core.network.proxy_override"] = nil
                 package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
                 package.loaded["menu.ui.builder.dialogs"] = {
-                    prompt_text = function()
+                    prompt_text_async = answered_later(function()
                         prompted = true
                         assert(uv.fs_chmod(path, 0))
                         return "http://dialog.invalid:8080"
-                    end,
+                    end),
                     show_error = function(text) shown[#shown + 1] = text end,
                     show_info = function(_, text) shown[#shown + 1] = text end,
                 }

@@ -307,9 +307,12 @@ class _ManagedRemoteFixtureOwner {
 			throw Error("Actual managed-network native fixture did not start.")
 		this.WaitState("ready", "untrusted", 20000, -1, "startup")
 		AssertTrue(this.State.Get("curl_schannel", false), "the actual shipped curl backend must be Schannel")
-		AssertEqual("native_openssl3", this.State.Get("server_tls_backend", ""), "the independent fixture server must execute native TLS")
+		AssertEqual("native_openssl", this.State.Get("server_tls_backend", ""), "the independent fixture server must execute native TLS")
+		; Git for Windows ships OpenSSL 3 up to 2.56.1 and OpenSSL 4 from 2.56.1(2).
+		TlsMajor := this.State.Get("server_tls_major", "")
+		AssertTrue(TlsMajor == 3 || TlsMajor == 4, "actual server OpenSSL major is a supported ABI")
 		AssertTrue(Type(this.State.Get("server_tls_version", "")) == "Integer"
-			&& this.State["server_tls_version"] >= 0x30000000 && this.State["server_tls_version"] < 0x40000000, "actual server OpenSSL3 ABI")
+			&& (this.State["server_tls_version"] >> 28) == TlsMajor, "actual server OpenSSL version matches its loaded major")
 		for Name in ["server_tls_ssl_image_sha256", "server_tls_crypto_image_sha256"]
 			AssertTrue(RegExMatch(this.State.Get(Name, ""), "\A[0-9a-f]{64}\z") > 0, "actual source-fenced native TLS image hash")
 		for Name in ["server_tls_key_ephemeral", "server_tls_private_der_cleared", "server_tls_source_unchanged"]

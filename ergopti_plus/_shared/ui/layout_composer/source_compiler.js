@@ -788,19 +788,20 @@ var LayoutSourceCompiler = (function () {
 	// alt_right (AltGr, macOS Option) is not reported by the Linux hook or the
 	// macOS tap flags, so a layer needing one cannot be selected by the engine.
 	const REPORTED = new Set(['shift', 'control', 'alt', 'alt_right', 'meta', 'caps_lock']);
-	// The modifier keys each driver's hook takes as plain keys when a custom
+	// The modifier keys every driver's hook takes as plain keys when a custom
 	// modifier is held on them: its own Caps Lock toggle and AltGr level stay off
-	// while it does. macOS reports Caps Lock to an event tap only as the lock flag
-	// changing on a press, never its release, and toggles the lock before any
-	// tap sees it, so it cannot hold a modifier there (platform_parity.toml).
-	const HOLDABLE_MODIFIER_KEYS = {
-		macos: new Set(['AltRight']),
-		linux: new Set(['CapsLock', 'AltRight']),
-		windows: new Set(['CapsLock', 'AltRight'])
+	// while it does.
+	const HOLDABLE_MODIFIER_KEYS = new Set(['CapsLock', 'AltRight']);
+	// The ones a platform holds only through an integration, by the requirement
+	// the table names. macOS reports Caps Lock to an event tap only as the lock
+	// flag changing on a press, never its release, so only the Karabiner rule
+	// the macOS driver generates for such a layout relays its press and release
+	// (platform_reason.caps_lock_level_needs_karabiner_on_macos).
+	const RELAYED_MODIFIER_KEYS = {
+		macos: { CapsLock: 'karabiner_integration' },
+		linux: {},
+		windows: {}
 	};
-	const HOLDABLE_SOMEWHERE = new Set(
-		Object.values(HOLDABLE_MODIFIER_KEYS).flatMap((keys) => [...keys])
-	);
 
 	/** A mapping the engine can perform, or the reason it cannot. */
 	function emulatedMapping(mapping, sendable) {
@@ -896,18 +897,17 @@ var LayoutSourceCompiler = (function () {
 
 		// Every custom modifier is listed, keyless when none of its keys can be seen:
 		// a tap-hold can still hold it, and the engine refuses an undeclared id.
-		// Caps Lock and AltGr hold one where the platform's hook can take them.
-		const holdable = HOLDABLE_MODIFIER_KEYS[platform];
+		// Caps Lock and AltGr hold one too; a key the platform holds only through
+		// an integration is listed in `requires` with that integration.
+		const relayed = RELAYED_MODIFIER_KEYS[platform];
+		const requires = [];
 		const modifiers = (source.modifiers || []).map((modifier) => ({
 			id: modifier.id,
 			mode: modifier.mode,
 			keys: modifier.keys.filter((key, index) => {
 				const path = `modifiers.${modifier.id}.keys[${index}]`;
-				if (holdable.has(key)) return true;
-				if (HOLDABLE_SOMEWHERE.has(key)) {
-					skip(path, `modifier_key_not_holdable_on_${platform}`);
-					return false;
-				}
+				if (own(relayed, key)) requires.push({ path, requirement: relayed[key] });
+				if (HOLDABLE_MODIFIER_KEYS.has(key)) return true;
 				return pressable(key, path);
 			})
 		}));
@@ -1049,6 +1049,9 @@ var LayoutSourceCompiler = (function () {
 			remaps,
 			not_emulated: notEmulated
 		};
+		// The modifier keys held only through an integration (Caps Lock through
+		// Karabiner on macOS); a table without one is written exactly as before.
+		if (requires.length > 0) emulation.requires = requires;
 		// The magic keys' tables, by id, when an emulated mapping types one; a
 		// table without a magic key is written exactly as before.
 		const magicIds = new Set();

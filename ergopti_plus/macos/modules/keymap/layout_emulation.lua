@@ -39,9 +39,7 @@
 --- 7. A custom modifier held on right Option (AltGr, Neo's Mod4): its
 ---    flagsChanged edges are the key's press and release (M.flags_changed,
 ---    deleted), and the Option flag macOS still sets on the keys under it is
----    cleared, so no application and no Option level sees it. Caps Lock cannot
----    hold one: an event tap sees only the lock flag change on a press, never
----    the release, after the system has toggled the lock (platform_parity.toml).
+---    cleared, so no application and no Option level sees it.
 --- 8. « Touches de jeu » (maintainer decision of 2026-11-26): the event keeps
 ---    its physical key code by default ("physical"); "letters" rewrites the key
 ---    code of the down, its repeats and its up to the key the input source
@@ -49,6 +47,16 @@
 ---    and over the installed Ergopti layout alike (US positions there). A game
 ---    reading the hardware (GameController) sees the physical key whatever the
 ---    choice.
+--- 9. A custom modifier held on Caps Lock (Neo's Mod3): an event tap sees only
+---    the lock flag change on a press, never the release, after the system has
+---    toggled the lock, so the Karabiner integration relays the key instead.
+---    While the table holds a modifier there, the generator deploys a rule
+---    turning Caps Lock into keypad = (platform/remap/generator.lua
+---    caps_lock_level_rule), and its press and release here are Caps Lock's,
+---    always deleted. Without the integration Caps Lock stays macOS's lock
+---    (platform_reason.caps_lock_level_needs_karabiner_on_macos). The
+---    integration registers itself (M.set_caps_lock_relay): it says whether it
+---    is on, and a reload that changes the state asks it for new rules.
 --- ==============================================================================
 
 local Emulation = require("layouts.engine.composer.keylayout_emulation")
@@ -71,6 +79,8 @@ local _extras = nil     -- the layout source emulation session, nil without a ta
 local _virtual = {}     -- built-in modifiers a tap-hold holds for the user (engine ids)
 local _rewritten = {}   -- physical key code -> the key code its key-down was rewritten to
 local _game_keys = nil  -- the « Touches de jeu » settings of the last reload
+local _caps_lock_relay = nil      -- { relayed(), changed(holds) }, the Karabiner integration
+local _caps_lock_announced = nil  -- the Caps Lock level the relay last heard
 
 -- The engine's built-in modifier ids and the event flags they are.
 local FLAG_OF = { shift = "shift", control = "ctrl", alt = "alt", alt_right = "alt", meta = "cmd" }
@@ -87,6 +97,9 @@ local REQUIRED_DEPS = { "read_config", "default_for", "source", "keycodes", "reg
 -- Right Option (kVK_RightOption) and the key the source emulation names it.
 local RIGHT_OPTION_KEY_CODE = 61
 local ALTGR = "AltRight"
+-- The key Karabiner relays Caps Lock on, and the key the source emulation names it.
+local CAPS_LOCK_RELAY_KEY_CODE = require("platform.input.keycodes.core").KEYPAD_EQUAL_CAPS_LOCK_LEVEL
+local CAPS_LOCK = "CapsLock"
 
 
 
@@ -149,7 +162,37 @@ function M.reload()
 	_extras = nil
 	local ok, state = require("layouts.engine.emulation.reload").build(_deps, settings, nil, Logger, LOG)
 	_session, _extras, _status = state.session, state.extras, state.status
+	local holds = M.caps_lock_level()
+	if _caps_lock_relay ~= nil and holds ~= _caps_lock_announced then
+		_caps_lock_announced = holds
+		Logger.info(LOG, "The emulated layout %s a custom modifier on Caps Lock: the Karabiner rules follow.",
+			holds and "now holds" or "no longer holds")
+		_caps_lock_relay.changed(holds)
+	end
 	return ok
+end
+
+--- Whether the running emulation holds a custom modifier on Caps Lock, which
+--- only the Karabiner integration's relay lets it hold (the generator's
+--- caps_lock_level_rule reads it for every build).
+--- @return boolean
+function M.caps_lock_level()
+	return _extras ~= nil and SourceEmulation.holds_modifier_key(_extras.model, CAPS_LOCK)
+end
+
+--- Registers the one owner that relays Caps Lock as keypad =: the Karabiner
+--- integration. Until it registers, Caps Lock stays macOS's lock and a keypad =
+--- press keeps its role. The current state is the one it starts from.
+--- @param relay table { relayed = fn() -> boolean, whether the integration is on;
+---   changed = fn(holds), called after a reload that changed M.caps_lock_level() }
+function M.set_caps_lock_relay(relay)
+	if type(relay) ~= "table" or type(relay.relayed) ~= "function" or type(relay.changed) ~= "function" then
+		error("layout_emulation.set_caps_lock_relay needs relayed and changed functions", 2)
+	end
+	if _caps_lock_relay ~= nil then error("layout_emulation: the Caps Lock relay is already registered", 2) end
+	_caps_lock_relay = relay
+	_caps_lock_announced = M.caps_lock_level()
+	Logger.info(LOG, "Caps Lock relay registered.")
 end
 
 --- Reloads after a settings change made outside the emulation (a menu row, a
@@ -206,6 +249,7 @@ function M._reset_for_test()
 	_deps, _session, _native_to_code, _ambiguous = nil, nil, nil, nil
 	_extras, _virtual, _rewritten = nil, {}, {}
 	_status = { active = false, id = nil, error = nil }
+	_caps_lock_relay, _caps_lock_announced = nil, nil
 end
 
 
@@ -411,6 +455,14 @@ function M.flags_changed(e, key_code)
 	return true
 end
 
+--- Whether a key event is Karabiner's relay of Caps Lock (keypad =) while the
+--- emulation holds a custom modifier there and the integration is on: a
+--- physical keypad = keeps its role otherwise.
+local function relayed_caps_lock(key_code)
+	return key_code == CAPS_LOCK_RELAY_KEY_CODE and _caps_lock_relay ~= nil and M.caps_lock_level()
+		and _caps_lock_relay.relayed() == true
+end
+
 --- Whether the running source emulation holds a custom modifier on a key, for
 --- a menu or a test.
 --- @param code string KeyboardEvent.code.
@@ -432,6 +484,12 @@ function M.key_up(e, key_code)
 		return false
 	end
 	if _extras == nil or _session == nil then return false end
+	-- Caps Lock's release as Karabiner relays it: never application input.
+	if relayed_caps_lock(key_code) then
+		local outputs = outputs_of(e, select(2, SourceEmulation.release(_extras, CAPS_LOCK, _deps.now_ms())))
+		if #outputs > 0 then _deps.post(outputs) end
+		return true
+	end
 	local code = physical(e, key_code)
 	if code == nil then return false end
 	clear_held_altgr(e)
@@ -455,6 +513,15 @@ function M.key_down(e, key_code)
 			if flags.cmd ~= true and flags.ctrl ~= true then rewrite_identity(e, key_code, e:getCharacters(false), true) end
 		end
 		return false
+	end
+	if _extras ~= nil and relayed_caps_lock(key_code) then
+		-- Caps Lock's press as Karabiner relays it: the custom modifier's press,
+		-- and never application input, even paused (its release ends a held one).
+		if _deps.is_active() ~= true and _extras.held_keys[CAPS_LOCK] == nil then return true end
+		local consumed, prefix = source_down(e, key_code, CAPS_LOCK)
+		if consumed ~= nil then return consumed end
+		if #prefix > 0 then _deps.post(prefix) end
+		return true
 	end
 	local code = physical(e, key_code)
 	if code == nil or _deps.is_active() ~= true then return false end

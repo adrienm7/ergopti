@@ -46,6 +46,24 @@
 			"reason": "app_not_allowed"
 		},
 		{
+			"id": "empty_list_allows_any_app",
+			"state": {
+				"app_id": "com.apple.systempreferences",
+				"allowed_apps": []
+			},
+			"click": true,
+			"reason": "click"
+		},
+		{
+			"id": "empty_list_still_refuses_a_secure_field",
+			"state": {
+				"allowed_apps": [],
+				"secure_field": true
+			},
+			"click": false,
+			"reason": "secure_field"
+		},
+		{
 			"id": "no_app",
 			"state": {
 				"app_id": null

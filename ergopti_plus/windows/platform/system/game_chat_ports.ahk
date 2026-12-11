@@ -5,16 +5,64 @@
 ; DESCRIPTION:
 ; The native calls of the game chat mode (modules/keymap/keylayout/
 ; game_chat_mode.ahk), the twin of macos/platform/system/game_chat_ports.lua:
-; the letters a keyboard layout types, the resync chord's hotkey, and for the
-; chat detection the game window's frame, whether it covers its monitor and
-; the saved reference image. The owner
-; keeps the rules; this file only calls the OS and AutoHotkey's binding API.
+; the letters a keyboard layout types, the resync chord's hotkey, the session
+; lock notice, the chat badge (the driver's notice banner, which is never
+; activated, so the keys keep reaching the game), and for the chat detection
+; the game window's frame, whether it covers its monitor and the saved
+; reference image. The owner keeps the rules; this file only calls the OS and
+; AutoHotkey's binding API.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\core\ui\adapters\notice_banner.ahk
 
 ; MAPVK_VSC_TO_VK: a scan code to the virtual key the layout gives it.
 global GAME_CHAT_PORTS_MAPVK_VSC_TO_VK := 1
+; WM_WTSSESSION_CHANGE and its lock and unlock codes, NOTIFY_FOR_THIS_SESSION.
+global GAME_CHAT_PORTS_WM_WTSSESSION_CHANGE := 0x2B1
+global GAME_CHAT_PORTS_WTS_SESSION_LOCK := 0x7
+global GAME_CHAT_PORTS_WTS_SESSION_UNLOCK := 0x8
+global GAME_CHAT_PORTS_NOTIFY_FOR_THIS_SESSION := 0
+
+/**
+ * Calls Callback when this session locks or unlocks: the key releases made
+ * meanwhile (Win+L's own Win) never reach the keyboard hook.
+ * @param {Func} Callback Called with no argument.
+ * @throws {OSError} When Windows refuses the session notifications.
+ */
+GameChatPorts_WatchSessionLock(Callback) {
+	global GAME_CHAT_PORTS_WM_WTSSESSION_CHANGE, GAME_CHAT_PORTS_NOTIFY_FOR_THIS_SESSION
+	if !DllCall("Wtsapi32\WTSRegisterSessionNotification", "Ptr", A_ScriptHwnd,
+			"UInt", GAME_CHAT_PORTS_NOTIFY_FOR_THIS_SESSION, "Int")
+		throw OSError(A_LastError, -1, "WTSRegisterSessionNotification")
+	OnMessage(GAME_CHAT_PORTS_WM_WTSSESSION_CHANGE, _GameChatPorts_OnSession.Bind(Callback))
+}
+
+; Hands a lock or an unlock to the owner. It returns nothing, so the other
+; listeners of the message (the keystats watchers) still receive it.
+_GameChatPorts_OnSession(Callback, WParam, *) {
+	global GAME_CHAT_PORTS_WTS_SESSION_LOCK, GAME_CHAT_PORTS_WTS_SESSION_UNLOCK
+	if (WParam == GAME_CHAT_PORTS_WTS_SESSION_LOCK || WParam == GAME_CHAT_PORTS_WTS_SESSION_UNLOCK)
+		Callback.Call()
+}
+
+/**
+ * The chat badge: one banner, made at its first use.
+ * @param {Boolean} Visible Shows the line, or takes it down.
+ * @param {String} Text The translated line, read when shown.
+ * @param {Integer} Hwnd The game window whose monitor shows it.
+ */
+GameChatPorts_Badge(Visible, Text := "", Hwnd := 0) {
+	static Banner := 0
+	if !Visible {
+		if IsObject(Banner)
+			Banner.Close()
+		return
+	}
+	if !IsObject(Banner)
+		Banner := NoticeBanner()
+	Banner.Show(Text, Hwnd)
+}
 
 /**
  * The virtual key a layout gives a scan code.

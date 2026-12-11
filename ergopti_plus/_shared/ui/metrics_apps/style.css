@@ -684,11 +684,14 @@ h1 {
 /* ========================= */
 /* ========================= */
 
+/* A table wider than its panel (320 px, 400 % zoom, wide text spacing)
+   scrolls sideways inside it, as WCAG 1.4.10 allows a data table to, instead
+   of having its last columns cut off by the rounded panel. */
 .table-container {
 	background: var(--panel-bg);
 	border: 1px solid var(--border);
 	border-radius: 8px;
-	overflow: hidden;
+	overflow: auto;
 }
 
 table {

@@ -1,5 +1,5 @@
 {
-	"_comment": "Typing vectors of Neo 2's own levels in the layout source emulation (docs/design/layout-source-format.md, « Emulation of what no .keylayout holds »). Each case replays steps on a fresh session of neo2_emulation.json, the table the source compiler writes for neo2_source.toml per platform, as emulation_vectors.json does; a case naming platforms is replayed on those only. Mod3 is held on Caps Lock (not on macOS, which never reports Caps Lock held) and on the ISO key left of Enter, Mod4 on the key right of left Shift and on AltGr, whose own AltGr the engine ignores while it holds Mod4. The base and Shift levels are native: a key the engine leaves alone types as the .keylayout does. The web emulation (source_emulation.js), the Lua engine of macOS and Linux (layouts/engine/composer/source_emulation.lua) and the AutoHotkey engine of Windows (modules/keymap/keylayout/source_emulation.ahk) replay them.",
+	"_comment": "Typing vectors of Neo 2's own levels in the layout source emulation (docs/design/layout-source-format.md, « Emulation of what no .keylayout holds »). Each case replays steps on a fresh session of neo2_emulation.json, the table the source compiler writes for neo2_source.toml per platform, as emulation_vectors.json does; a case naming platforms is replayed on those only. Mod3 is held on Caps Lock (on macOS, through the Karabiner rule that relays its press and release to the event tap) and on the ISO key left of Enter, Mod4 on the key right of left Shift and on AltGr, whose own AltGr the engine ignores while it holds Mod4. The base and Shift levels are native: a key the engine leaves alone types as the .keylayout does. The web emulation (source_emulation.js), the Lua engine of macOS and Linux (layouts/engine/composer/source_emulation.lua) and the AutoHotkey engine of Windows (modules/keymap/keylayout/source_emulation.ahk) replay them.",
 	"source": "neo2_source.toml",
 	"table": "neo2_emulation.json",
 	"platforms": ["macos", "linux", "windows"],
@@ -197,7 +197,6 @@
 		},
 		{
 			"name": "Mod3 held on Caps Lock types its level and never the lock",
-			"platforms": ["linux", "windows"],
 			"steps": [
 				{
 					"press": "CapsLock",
@@ -247,26 +246,6 @@
 					"press": "KeyY",
 					"held": [],
 					"at": 70,
-					"consumed": false,
-					"actions": []
-				}
-			]
-		},
-		{
-			"name": "macOS leaves Caps Lock to its lock",
-			"platforms": ["macos"],
-			"steps": [
-				{
-					"press": "CapsLock",
-					"held": [],
-					"at": 0,
-					"consumed": false,
-					"actions": []
-				},
-				{
-					"press": "KeyY",
-					"held": [],
-					"at": 10,
 					"consumed": false,
 					"actions": []
 				}

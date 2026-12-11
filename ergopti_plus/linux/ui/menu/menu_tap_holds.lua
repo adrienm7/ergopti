@@ -16,7 +16,7 @@ local Logger = require("core.logger.engine.shim")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
-local prompt_text = require("menu.ui.builder.dialogs").prompt_text
+local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 local show_error = require("menu.ui.builder.dialogs").show_error
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 
@@ -208,28 +208,39 @@ local function _build_tap_holds(ctx)
 		return true
 	end
 
+	--- Commits a typed delay once its asynchronous prompt answers: the guard is
+	--- asked again, since the configuration may have moved while the dialog was
+	--- open, and the menu follows the outcome.
+	--- @param guard function The edit guard captured when the prompt opened.
+	--- @param write function Calls the setter with the guard; returns its receipt.
+	--- @return boolean committed
+	local function commit_typed(guard, write)
+		if guard() ~= true then changed(false); return false end
+		local call_ok, persisted = pcall(write)
+		local committed = call_ok and persisted == true
+		changed(committed)
+		return committed
+	end
+
 	--- Asks for a key's own delay, in milliseconds. A blank answer removes it,
 	--- so the global delay the hint names applies again (maintainer decision
 	--- of 2026-11-22, PCK-13 for overrides); the setter takes nil for that.
+	--- The prompt is asynchronous: the daemon keeps reading the keyboard, so the
+	--- emulation and the hotstrings type in it like in any window.
+	--- @return boolean opened
 	local function ask_delay(key_id, current_ms, global_ms)
 		local guard, setter = edit_guard("set_threshold")
 		if not guard then changed(false); return false end
-		local value = prompt_text(i18n_safe("menu.tapholds.key_tap_delay_dialog_title"),
+		return prompt_text_async(i18n_safe("menu.tapholds.key_tap_delay_dialog_title"),
 			string.format(i18n_safe("menu.tapholds.key_tap_delay_dialog_prompt"), global_ms),
-			tostring(current_ms))
-		if value == nil then return false end
-		local ValueCheck = require("settings.engine.value_check")
-		local seconds = read_typed(ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS, value, ValueCheck.INHERIT)
-		if seconds == nil then return false end
-		if rawequal(seconds, ValueCheck.INHERIT) then seconds = nil end
-		if guard() ~= true then changed(false); return false end
-		local call_ok, persisted = pcall(setter, key_id, seconds, guard)
-		if not call_ok or persisted ~= true then
-			changed(false)
-			return false
-		end
-		changed(true)
-		return true
+			tostring(current_ms), function(value)
+				if value == nil then return nil end
+				local ValueCheck = require("settings.engine.value_check")
+				local seconds = read_typed(ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS, value, ValueCheck.INHERIT)
+				if seconds == nil then return false end
+				if rawequal(seconds, ValueCheck.INHERIT) then seconds = nil end
+				return commit_typed(guard, function() return setter(key_id, seconds, guard) end)
+			end) == true
 	end
 
 	--- Asks for the GLOBAL delay, in milliseconds: the delay of every key that has
@@ -238,21 +249,15 @@ local function _build_tap_holds(ctx)
 		local guard, setter = edit_guard("set_global_threshold")
 		if not guard then changed(false); return false end
 		local default_ms = math.floor(require("platform.remap.tap_hold_loader").GLOBAL_DEFAULT_SECONDS * 1000 + 0.5)
-		local value = prompt_text(i18n_safe("menu.tapholds.tap_hold_dialog_title"),
+		return prompt_text_async(i18n_safe("menu.tapholds.tap_hold_dialog_title"),
 			string.format(i18n_safe("menu.tapholds.tap_hold_dialog_prompt"), default_ms),
-			tostring(current_ms))
-		if value == nil then return false end
-		local seconds = read_typed(require("settings.engine.value_check").KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS, value,
-			require("platform.remap.tap_hold_loader").GLOBAL_DEFAULT_SECONDS)
-		if seconds == nil then return false end
-		if guard() ~= true then changed(false); return false end
-		local call_ok, persisted = pcall(setter, seconds, guard)
-		if not call_ok or persisted ~= true then
-			changed(false)
-			return false
-		end
-		changed(true)
-		return true
+			tostring(current_ms), function(value)
+				if value == nil then return nil end
+				local seconds = read_typed(require("settings.engine.value_check").KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS, value,
+					require("platform.remap.tap_hold_loader").GLOBAL_DEFAULT_SECONDS)
+				if seconds == nil then return false end
+				return commit_typed(guard, function() return setter(seconds, guard) end)
+			end) == true
 	end
 
 	--- Asks how long a one-shot modifier waits for its key, in milliseconds
@@ -261,21 +266,15 @@ local function _build_tap_holds(ctx)
 	local function ask_one_shot_delay(current_ms)
 		local guard, setter = edit_guard("set_one_shot_timeout_ms")
 		if not guard then changed(false); return false end
-		local value = prompt_text(i18n_safe("menu.tapholds.sticky_dialog_title"),
-			i18n_safe("menu.tapholds.sticky_dialog_prompt"), tostring(current_ms))
-		if value == nil then return false end
-		-- The shared value check names the accepted range in its refusal.
-		local ms = read_typed(require("settings.engine.value_check").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS, value,
-			require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS))
-		if ms == nil then return false end
-		if guard() ~= true then changed(false); return false end
-		local call_ok, persisted = pcall(setter, ms, guard)
-		if not call_ok or persisted ~= true then
-			changed(false)
-			return false
-		end
-		changed(true)
-		return true
+		return prompt_text_async(i18n_safe("menu.tapholds.sticky_dialog_title"),
+			i18n_safe("menu.tapholds.sticky_dialog_prompt"), tostring(current_ms), function(value)
+				if value == nil then return nil end
+				-- The shared value check names the accepted range in its refusal.
+				local ms = read_typed(require("settings.engine.value_check").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS, value,
+					require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.TAP_HOLDS_STICKY_TIMEOUT_MS))
+				if ms == nil then return false end
+				return commit_typed(guard, function() return setter(ms, guard) end)
+			end) == true
 	end
 
 	--- Persists how long a modifier key pressed alone still taps, live.

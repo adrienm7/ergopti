@@ -40,7 +40,7 @@ SendEvent(Keys) {
 _LRPS_Run() {
 	global Features, _LRPS_Bindings, _LRPS_Current, _LRPS_Emits, _LRPS_Throw
 	Count := RegisterLayoutRowPassthrough(_LRPS_Register, _LRPS_HotIf)
-	_LRPS_Require(Count == 240 && _LRPS_Bindings.Count == 240, "every real row and hotkey prefix must register")
+	_LRPS_Require(Count == 48 * LAYOUT_ROW_PASSTHROUGH_PREFIXES.Length && _LRPS_Bindings.Count == Count, "every real row and hotkey prefix must register")
 	_LRPS_Require(_LRPS_Current == 0, "registration must restore the native HotIf boundary")
 	_LRPS_Require(!(_LRPS_Bindings["*SC01E"]["criterion"]).Call(), "an enabled row must stay emulated")
 	Features["layout"]["ergopti_base"] := false

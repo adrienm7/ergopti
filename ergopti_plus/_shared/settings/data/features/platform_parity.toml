@@ -323,9 +323,9 @@ technical = "The Linux driver runs its own libinput touchpad reader, which this 
 kind = "os_equivalent"
 technical = "On Windows and Linux a custom profile is bound through the AI prediction with a chosen prompt action, which applies the profile to that request only."
 
-[reasons."platform_reason.caps_lock_level_not_held_on_macos"]
+[reasons."platform_reason.caps_lock_level_needs_karabiner_on_macos"]
 kind = "os_api"
-technical = "macOS toggles the Caps Lock lock in the HID system before any event tap sees the key, and reports it to a tap only as the alphaShift flag changing on a press, never the key's release, so Hammerspoon cannot hold a custom modifier there (Neo's Mod3) or keep the lock off; only a Karabiner-Elements rule could. The source compiler leaves Caps Lock out of the macOS emulation table (modifier_key_not_holdable_on_macos) and macOS holds the modifier on its other keys and on right Option (macos/modules/keymap/layout_emulation.lua flags_changed); Windows (a suppressed SC03A hotkey) and Linux (the grabbed evdev key kept from XKB) hold it on Caps Lock too."
+technical = "macOS toggles the Caps Lock lock in the HID system before any event tap sees the key, and reports it to a tap only as the alphaShift flag changing on a press, never the key's release, so Hammerspoon alone cannot hold a custom modifier there (Neo's Mod3) or keep the lock off. While the Karabiner integration is on, the generator deploys a managed rule turning Caps Lock into keypad =, pressed and released with it (macos/platform/remap/generator.lua caps_lock_level_rule), which the layout emulation takes as Caps Lock and deletes: no lock toggle, no light. CapsWord's own Caps Lock triggers and a tap-hold the user assigned to Caps Lock come first. The macOS emulation table lists the key under requires (karabiner_integration); without the integration Caps Lock stays macOS's lock and the modifier is held on the layout's other keys and on right Option (flags_changed). Windows (a suppressed SC03A hotkey) and Linux (the grabbed evdev key kept from XKB) hold it on Caps Lock without an integration."
 
 [reasons."platform_reason.number_row_live_session"]
 kind = "os_api"
@@ -531,14 +531,6 @@ token = 'local function path_of(id, leaf) return "shortcuts." .. id .. "." .. le
 [owners.windows."shortcuts.star.*"]
 file = "static/ergopti_plus/windows/modules/keymap/layout/accented_shortcuts.ahk"
 token = '"star", "★"'
-
-[owners.windows."layout.emulate_*"]
-file = "static/ergopti_plus/_shared/settings/data/features/layout_rows_policy.ahk"
-token = 'Layout.Get("emulate_" . Row, "")'
-
-[owners.windows."layout_emulated_rows_group.layout.emulate_*"]
-file = "static/ergopti_plus/_shared/settings/data/features/layout_rows_policy.ahk"
-token = 'Layout.Get("emulate_" . Row, "")'
 
 [owners.windows."layout.pause_switch_enabled"]
 file = "static/ergopti_plus/windows/modules/keymap/pause_layout_switch.ahk"

@@ -849,11 +849,19 @@ end
 --- metrics folder. HOME is read at each call so an owned test home applies.
 --- @return string ~/Library/Caches/<app folder>/metrics, without trailing slash.
 function M.metrics_cache_dir()
+	return M.cache_dir() .. "/metrics"
+end
+
+--- The user's Caches folder of the app, which macOS may purge at any time:
+--- everything kept there is rebuilt on demand. HOME is read at each call so an
+--- owned test home applies.
+--- @return string ~/Library/Caches/<app folder>, without trailing slash.
+function M.cache_dir()
 	local home = os.getenv("HOME")
 	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then
-		error("config_paths.metrics_cache_dir: an absolute HOME is required", 2)
+		error("config_paths.cache_dir: an absolute HOME is required", 2)
 	end
-	return NativePath.with_trailing_separator(home) .. AppDirs.macos.cache_relative .. "/metrics"
+	return NativePath.with_trailing_separator(home) .. AppDirs.macos.cache_relative
 end
 
 --- Ensures a directory exists. Exposed because the path editor creates the

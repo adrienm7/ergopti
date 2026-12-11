@@ -233,9 +233,20 @@ h.describe("native menu dialog captions", function()
 			h.assert_true(commands[6]:find("Invalid URL &lt;host&gt;&amp;value", 1, true) ~= nil)
 			dialogs.info("Information", "Model <name>&value")
 			h.assert_true(commands[7]:find("Model &lt;name&gt;&amp;value", 1, true) ~= nil)
-			Shell.exec_checked = function(command) commands[#commands + 1] = command; return true, "" end
-			dialogs.prompt("Prompt", "Provider <name>&value", "")
-			h.assert_true(commands[8]:find("Provider &lt;name&gt;&amp;value", 1, true) ~= nil)
+			-- The prompt port waits for its answer inside a prompt sequence, as the
+			-- model browser runs it (text_prompt.run): its dialog starts without a shell.
+			local started
+			Shell._set_async_runner(function(_, args)
+				started = args
+				return { cancel = function() end, on_settled = function() end }
+			end)
+			local ran = require("core.ui.ui.text_prompt").run(function()
+				return dialogs.prompt("Prompt", "Provider <name>&value", "")
+			end)
+			Shell._reset_async_runner()
+			h.assert_eq(ran, true)
+			h.assert_type(started, "table", "the prompt opens its dialog")
+			h.assert_true(table.concat(started, " "):find("Provider &lt;name&gt;&amp;value", 1, true) ~= nil)
 			local logs = {}
 			logger.error = function(_, fmt, ...) logs[#logs + 1] = string.format(fmt, ...) end
 			logger.info = function(_, fmt, ...) logs[#logs + 1] = string.format(fmt, ...) end
@@ -333,7 +344,9 @@ end)
 h.describe("native caption consumer inventory", function()
 	h.it("(linux-native-titles) every production CLI caption remains in the independently bounded owner inventory", function()
 		local expected = {
-			["core.ui.ui.text_prompt"] = 1,
+			-- The blocking and the asynchronous entry compose their caption;
+			-- test_text_prompt_async proves the asynchronous one.
+			["core.ui.ui.text_prompt"] = 2,
 			-- The picker, its verification error and the open_path picker retain
 			-- their composed caption; test_app_chooser proves the error dialog.
 			["apps.ui.chooser"] = 3,

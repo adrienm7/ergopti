@@ -498,7 +498,7 @@ helpers.describe("layout emulation (macOS): a layout source's records", function
 end)
 
 -- Neo 2's levels: its emulation table on top of the source fixture's keylayout.
-local KC_Y, KC_EQUAL, KC_RIGHT_OPTION = 16, 24, 61
+local KC_Y, KC_EQUAL, KC_RIGHT_OPTION, KC_KEYPAD_EQUAL = 16, 24, 61, 81
 local function neo_table()
 	return Json.decode(read_all(helpers.shared("tests/corpus/layouts/source/neo2_emulation.json"))).macos
 end
@@ -559,10 +559,66 @@ helpers.describe("layout emulation (macOS): Neo 2's Mod4 on right Option", funct
 		helpers.assert_eq(e.unicode, "ä")
 	end)
 
-	helpers.it("leaves Caps Lock to macOS's lock (layout-levels-emulation)", function()
+	-- macOS reports Caps Lock to a tap only as the lock flag on a press: the
+	-- Karabiner rule relays it as keypad = (caps-lock-level-karabiner-relay).
+	helpers.it("holds Mod3 on Caps Lock relayed by Karabiner as keypad = (caps-lock-level-karabiner-relay)", function()
+		local M = source_fixture(neo_table())
+		helpers.assert_true(M.reload(), "the Neo table loads")
+		helpers.assert_true(M.caps_lock_level(), "the table holds Mod3 on Caps Lock")
+		local relay = { on = true, changes = {} }
+		M.set_caps_lock_relay({ relayed = function() return relay.on end,
+			changed = function(holds) relay.changes[#relay.changes + 1] = holds end })
+		helpers.assert_true(M.key_down(event(), KC_KEYPAD_EQUAL), "the relayed press is deleted")
+		local e = event({}, "y")
+		helpers.assert_true(not M.key_down(e, KC_Y), "the Mod3 text rides the event")
+		helpers.assert_eq(e.unicode, "!")
+		local repeated = event()
+		repeated.autorepeat = true
+		helpers.assert_true(M.key_down(repeated, KC_KEYPAD_EQUAL), "its auto-repeat is deleted")
+		helpers.assert_true(M.key_up(event(), KC_KEYPAD_EQUAL), "the relayed release is deleted")
+		local after = event({}, "k")
+		M.key_down(after, KC_Y)
+		helpers.assert_true(after.unicode ~= "!", "the release returns to the base level")
+		helpers.assert_eq(#relay.changes, 0, "a reload that keeps the level asks for no new rules")
+	end)
+
+	helpers.it("leaves keypad = alone without the Karabiner relay (caps-lock-level-karabiner-relay)", function()
 		local M = source_fixture(neo_table())
 		helpers.assert_true(M.reload())
-		helpers.assert_true(not M.holds_modifier_key("CapsLock"), "macOS never reports Caps Lock held")
+		local unregistered = event({}, "=")
+		helpers.assert_true(not M.key_down(unregistered, KC_KEYPAD_EQUAL), "no relay registered: keypad = types")
+		M.key_up(event(), KC_KEYPAD_EQUAL)
+		M.set_caps_lock_relay({ relayed = function() return false end, changed = function() end })
+		local off = event({}, "=")
+		helpers.assert_true(not M.key_down(off, KC_KEYPAD_EQUAL), "the integration off: keypad = types")
+		local e = event({}, "y")
+		M.key_down(e, KC_Y)
+		helpers.assert_true(e.unicode ~= "!", "Mod3 is not held")
+		helpers.assert_true(not pcall(M.set_caps_lock_relay, { relayed = function() return true end,
+			changed = function() end }), "one relay owner only")
+	end)
+
+	helpers.it("tells the relay when a reload changes the Caps Lock level (caps-lock-level-removed)", function()
+		local corpus = "tests/corpus/layouts/source/"
+		local current = neo_table()
+		local M = fixture({ emulated_layout = "composed", ergopti_base = true }, "ansi", function(id)
+			if id ~= "composed" then return nil, "not composed" end
+			return { id = id, text = read_all(helpers.shared(corpus .. "source.keylayout")), convention = "iso",
+				composer = true, emulation = current }
+		end)
+		helpers.assert_true(M.reload())
+		local changes = {}
+		M.set_caps_lock_relay({ relayed = function() return true end,
+			changed = function(holds) changes[#changes + 1] = holds end })
+		current = Json.decode(read_all(helpers.shared(corpus .. "emulation.json"))).macos
+		helpers.assert_true(M.reload())
+		helpers.assert_eq(#changes, 1, "another layout drops the level and asks for new rules")
+		helpers.assert_eq(changes[1], false)
+		helpers.assert_true(not M.key_down(event({}, "="), KC_KEYPAD_EQUAL), "keypad = types again")
+		current = neo_table()
+		helpers.assert_true(M.reload())
+		helpers.assert_eq(#changes, 2, "Neo back: the rules follow again")
+		helpers.assert_eq(changes[2], true)
 	end)
 
 	helpers.it("leaves right Option to macOS for the Ergopti layouts (ergopti-emulation-unchanged)", function()

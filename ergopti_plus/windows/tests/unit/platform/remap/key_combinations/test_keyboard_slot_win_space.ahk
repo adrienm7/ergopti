@@ -116,9 +116,9 @@ _KSWS_EditorSlotAssignmentsRemainUserOwned() {
 
 		Assert(SetKeyboardShortcutAction("meta_d", "open_hotstrings_editor"),
 			"explicitly assigning the editor must use the existing durable owner")
-		; A Win slot taking an action joins the Win broker, which acquires its
-		; chords once at start: that edit still reloads.
-		AssertEqual(1, _Stub_SentText.Length, "a Win slot taking an action requests the pause-preserving reload")
+		; A Win slot taking an action is bound live, and the Win broker acquires
+		; its cohort again with it (menu-live-apply-2026-12-09): no reload.
+		AssertEqual(0, _Stub_SentText.Length, "a Win slot taking an action applies live, without a reload")
 		AssertEqual("open_hotstrings_editor", TOML_ParseFreshFile(Path)["shortcuts.keyboard"]["meta_d"])
 		AssertEqual(1, _KSWS_EditorSlotRowsCount("meta_d"),
 			"the editor assignment is shown once in the ordinary Win shortcuts group")
@@ -127,7 +127,7 @@ _KSWS_EditorSlotAssignmentsRemainUserOwned() {
 
 		Assert(SetKeyboardShortcutAction("meta_d", "none"), "the user can remove the personal assignment")
 		; A removal is read at the next press: it applies live, without a reload.
-		AssertEqual(1, _Stub_SentText.Length, "removing a Win slot's action applies live, without a reload")
+		AssertEqual(0, _Stub_SentText.Length, "removing a Win slot's action applies live, without a reload")
 		KeyboardShortcutAssignments := Map()
 		_IniCache := TOML_ParseFreshFile(Path)
 		ReadKeyboardShortcutsConfig()
@@ -137,16 +137,14 @@ _KSWS_EditorSlotAssignmentsRemainUserOwned() {
 		RunKeyboardShortcutAction("meta_d")
 		AssertEqual(2, EditorCalls, "a removed assignment must never invoke the editor")
 		Assert(SetKeyboardShortcutAction("meta_b", "none"), "the prior custom editor slot can be removed too")
-		AssertEqual(1, _Stub_SentText.Length, "removing the custom editor slot applies live, without a reload")
+		AssertEqual(0, _Stub_SentText.Length, "removing the custom editor slot applies live, without a reload")
 		Assert(SetKeyboardShortcutAction("meta_g", "open_hotstrings_editor"),
 			"the user can move the editor to any owned ordinary slot")
 		RunKeyboardShortcutAction("meta_b")
 		RunKeyboardShortcutAction("meta_g")
 		AssertEqual(3, EditorCalls, "only the newly assigned chord invokes the editor")
 
-		AssertEqual(2, _Stub_SentText.Length, "only the two Win slots taking an action request a reload")
-		for Event in _Stub_SentText
-			AssertEqual("reload_preserving_suspend", Event.kind)
+		AssertEqual(0, _Stub_SentText.Length, "no Win slot change requests a reload")
 		BeforeRefusal := FSReadUtf8Exact(Path)
 		AssertFalse(GestureAssignConfiguredAction(&KeyboardShortcutAssignments, "keyboard",
 			"shortcuts.keyboard", "meta_d", "open_hotstrings_editor", RefuseWrite, ObserveFailure),

@@ -1230,14 +1230,52 @@ _ConfigCandidateCategoryEnabled(CategoryTarget, Category) {
 }
 
 ; Hotstring sub-categories whose entire content the live rebuild can apply, so
-; flipping their master gate rebuilds in-process instead of Reloading. Only Rolls
-; and SFBsReduction qualify: every other gated hotstring category holds a feature
-; the rebuild can't apply (DistancesReduction -> the E-circumflex deadkey,
-; Autocorrection -> the multiple-punctuation rule, MagicKey -> the J-to-star layout
-; remap) or is the Hotstrings master that gates those too.
+; flipping their master gate rebuilds in-process instead of Reloading. Rolls,
+; SFBsReduction, MagicKey (its J-to-star layout remap is retired) and Personal
+; always qualify. DistancesReduction, Autocorrection and DynamicHotstrings each
+; hold one section the rebuild does not apply (the E-circumflex dead key and the
+; multiple-punctuation rule, kept reload-only in hotstrings/engine/matcher/
+; live_toggle.ahk, and the programmable hotstrings with their own start owner):
+; their gate flips live while that section is off, since the flip then changes
+; nothing the rebuild misses (menu-live-apply-2026-12-09). The Hotstrings master
+; gates all of these at once, so it flips live only while all of them are off.
 _IsLiveHotstringCategory(Category) {
-		static Live := Map("Rolls", true, "SFBsReduction", true)
-		return Live.Has(Category)
+		static Live := Map("Rolls", true, "SFBsReduction", true, "MagicKey", true, "Personal", true)
+		; The multiple-punctuation rule moved to the French pack: both spellings
+		; are read, and the one the running Features resolves decides.
+		static Punctuation := ["hotstrings.french_autocorrection.multiple_punctuation_marks",
+				"hotstrings.autocorrection.multiple_punctuation_marks"]
+		static Guarded := Map(
+				"DistancesReduction", ["hotstrings.distances_reduction.dead_key_e_circumflex"],
+				"Autocorrection", Punctuation,
+				"FrenchAutocorrection", Punctuation,
+				"DynamicHotstrings", [ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE])
+		if Live.Has(Category)
+				return true
+		; The Hotstrings master gates every category at once: it flips live while
+		; every reload-only section is off in the user's own choice, which the
+		; master neither changes nor hides (menu-live-apply-2026-12-09).
+		if (Category == "Hotstrings") {
+				for Name, _ in Guarded
+						if !_IsGuardedSectionOff(Guarded[Name])
+								return false
+				return true
+		}
+		if !Guarded.Has(Category)
+				return false
+		return _IsGuardedSectionOff(Guarded[Category])
+}
+
+; Whether a reload-only section is off in the desired state, reading the first
+; of its spellings the running Features resolves. A section that resolves
+; nowhere cannot be proven off.
+_IsGuardedSectionOff(Paths) {
+		for Path in Paths {
+				State := ReadFeatureStateV2(Path)
+				if State.Has("enabled")
+						return !State["enabled"]
+		}
+		return false
 }
 
 ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0) {
@@ -1266,6 +1304,21 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 		LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
 		return MenuFollowLiveChange("Menu", RebuildFn)
 	}
+	; The commit published the projected TapHold: every tap-hold hotkey asks it at
+	; each press, as after a tap-hold command.
+	if (Category == "TapHolds") {
+		LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
+		return _TH_FollowTapHoldMenu("category_switch", "", RebuildFn)
+	}
+	; Still reloading, each for a registration made once at start from the gate:
+	; Layout (the emulation's remaps, dead keys and row passthrough, registered
+	; with no criterion only when it is on at start, or the accented-letter
+	; chords in their place), Shortcuts (KeyboardShortcutsBindAll binds no
+	; keyboard slot while it is off at start), and the Hotstrings
+	; master or a hotstring category while a reload-only section it gates is on
+	; (_IsLiveHotstringCategory).
+	LoggerInfo("Menu", "Category {1} switched {2}: its registrations are made at start, reloading.",
+		Category, Bool ? "on" : "off")
 	return ReloadPreservingSuspend()
 }
 
@@ -3036,8 +3089,10 @@ KeyboardShortcutsBindAll() {
 		for Slot, Action in KeyboardShortcutAssignments {
 				if Slot == StarSlot()["id"]
 						continue
-				if StarSlotRecordOrdinaryPhysical(Slot, Action) {
+				Joined := _KeyboardShortcutJoinBroker(Slot, Action)
+				if Joined {
 						_KeyboardShortcutRecordBinding(Slot, "broker")
+						Bound += Joined == 2 ? 1 : 0
 						continue
 				}
 				if Action == "none"
@@ -3049,12 +3104,6 @@ KeyboardShortcutsBindAll() {
 				}
 				IsWinSlot := SubStr(Slot, 1, 5) == "meta_"
 				Scan := IsWinSlot ? KeyboardSlotWinScan(Slot) : KeyboardSlotLayoutScan(Slot)
-				if Scan != "" && IsWinSlot && KeyboardSlotPhysicalScan("meta_" . Scan) != "" {
-						StarSlotRecordOrdinaryScan(Scan, Slot, Action)
-						_KeyboardShortcutRecordBinding(Slot, "broker")
-						Bound++
-						continue
-				}
 				; The broker asks at each press; a native hotkey would swallow the chord
 				; with the Shortcuts category off, and turning it on reloads the driver.
 				if !IsCategoryGated("Shortcuts")
@@ -3088,6 +3137,90 @@ KeyboardShortcutsBindAll() {
 		return Bound
 }
 
+; Records a slot the physical Win broker serves into the unstarted broker, by the
+; boot's rules: an explicit meta_SCnnn slot always, a Win slot whose key is a
+; physical one while it holds an action.
+; @param Slot {String} The keyboard slot.
+; @param Action {String} Its action.
+; @returns {Integer} 0 when the broker does not serve it, 1 for an explicit
+;   physical slot, 2 for a Win slot on a physical key.
+_KeyboardShortcutJoinBroker(Slot, Action) {
+		if StarSlotRecordOrdinaryPhysical(Slot, Action)
+				return 1
+		if Action == "none" || SubStr(Slot, 1, 5) != "meta_" || PhysicalSlots.IsNamespace(Slot)
+				return 0
+		Scan := KeyboardSlotWinScan(Slot)
+		if Scan == "" || KeyboardSlotPhysicalScan("meta_" . Scan) == ""
+				return 0
+		StarSlotRecordOrdinaryScan(Scan, Slot, Action)
+		return 2
+}
+
+; Whether a Win slot would join the broker, without recording it.
+; @param Slot {String} The keyboard slot.
+; @returns {Integer}
+_KeyboardShortcutBrokerServes(Slot) {
+		if RegExMatch(Slot, "i)^meta_SC[0-9a-f]{3}$")
+				return true
+		if SubStr(Slot, 1, 5) != "meta_" || PhysicalSlots.IsNamespace(Slot)
+				return false
+		Scan := KeyboardSlotWinScan(Slot)
+		return Scan != "" && KeyboardSlotPhysicalScan("meta_" . Scan) != ""
+}
+
+; Records every slot into the stopped Win broker as the boot does: the slots
+; it serves, and the own hotkey of every other Win slot, which the broker takes
+; over when that slot's chord is the ★ key's.
+_KeyboardShortcutRecordBrokerSlots() {
+		global KeyboardShortcutAssignments
+		for Slot, Action in KeyboardShortcutAssignments {
+				if Slot == StarSlot()["id"]
+						continue
+				Binding := _KeyboardShortcutBindings().Get(Slot, 0)
+				if _KeyboardShortcutJoinBroker(Slot, Action) {
+						; A hotkey of its own from before stays off: the broker answers now.
+						if (Binding is Map) && Binding["kind"] == "handle"
+								HotkeyRegistrarSetEnabled(Binding["handle"], false)
+						_KeyboardShortcutRecordBinding(Slot, "broker")
+						continue
+				}
+				if (Binding is Map) && Binding["kind"] == "handle"
+						StarSlotRecordOrdinaryHandle(Slot, Binding["handle"])
+		}
+}
+
+/**
+ * Follows a keyboard slot change in the physical Win broker, live. Each change
+ * advances the configuration generation every broker variant is bound to, so
+ * without a new cohort Win+★ and every Win slot the broker serves stopped
+ * answering until the next reload (menu-live-apply-2026-12-09).
+ * @param RestartFn {Func} Test seam; StarSlotRestartLive by default.
+ * @returns {Integer} True once the broker serves the new slots.
+ */
+KeyboardShortcutsFollowBroker(RestartFn := 0) {
+		global ConfigurationFile, KeyboardShortcutAssignments
+		Present := Map()
+		; Read fresh and uncached: ParseConfigTomlFile is the boot's admission and
+		; publishes its snapshot. Only a started broker claims from the file.
+		if StarSlotState()["initialized"] {
+				Parsed := TOML_ParseFreshFile(ConfigurationFile)
+				if (Parsed is Map) && (Parsed.Get(ConfigKey.SHORTCUTS_KEYBOARD, 0) is Map)
+						Present := Parsed[ConfigKey.SHORTCUTS_KEYBOARD]
+		}
+		Restart := HasMethod(RestartFn, "Call") ? RestartFn : StarSlotRestartLive
+		if Restart.Call(_KeyboardShortcutRecordBrokerSlots, Present) != true
+				return false
+		; A Win slot's own hotkey the broker gave back follows its action again.
+		for Slot, Binding in _KeyboardShortcutBindings() {
+				if Binding["kind"] != "handle" || SubStr(Slot, 1, 5) != "meta_" || StarSlotOwnsOrdinarySlot(Slot)
+						continue
+				Action := KeyboardShortcutAssignments.Get(Slot, "none")
+				HotkeyRegistrarSetEnabled(Binding["handle"], Action != "none" && !AiActionBlocked(Action)
+						&& IsCategoryGated("Shortcuts"))
+		}
+		return true
+}
+
 ; How each slot is bound, by slot: "handle" (its own registrar hotkey, with
 ; "handle"), "layout" (a layout variant), "broker" (the physical Win broker) or
 ; "physical" (the physical delivery owner). A function, not a global: the boot
@@ -3108,18 +3241,28 @@ _KeyboardShortcutRecordBinding(Slot, Kind, Handle := "") {
  * variant, the broker's winner), so a slot already bound only needs its own
  * hotkey turned off on "none", back on for an action, or held off for an AI
  * action while the AI is off; an unbound slot taking its first action is bound
- * now. The Win broker and the physical delivery owner build their claims once
- * at start: a slot they would have to take in is reported for a reload.
+ * now. A Win slot the broker serves is taken in by KeyboardShortcutsFollowBroker,
+ * which the caller runs after every change; a physical slot follows the
+ * delivery owner (PhysicalShortcutDelivery.Follow).
  * @param {String} Slot The keyboard slot.
  * @param {String} Action Its new action, already published.
  * @param {Func} SetEnabledFn Test seam; HotkeyRegistrarSetEnabled by default.
  * @param {Func} BindFn Test seam; HotkeyRegistrarBind by default.
+ * @param {Func} PhysicalFn Test seam; PhysicalShortcutDelivery.Follow by default.
  * @returns {Boolean} True when the action is live, false when it needs a reload.
  */
-KeyboardShortcutApplyLive(Slot, Action, SetEnabledFn := 0, BindFn := 0) {
+KeyboardShortcutApplyLive(Slot, Action, SetEnabledFn := 0, BindFn := 0, PhysicalFn := 0) {
 		SetEnabled := HasMethod(SetEnabledFn, "Call") ? SetEnabledFn : HotkeyRegistrarSetEnabled
 		if Slot == StarSlot()["id"]
 				return true
+		if PhysicalSlots.IsNamespace(Slot) {
+				Follow := HasMethod(PhysicalFn, "Call") ? PhysicalFn
+						: ObjBindMethod(PhysicalShortcutDelivery, "Follow")
+				if Follow.Call(Slot, Action) != true
+						return false
+				_KeyboardShortcutRecordBinding(Slot, "physical")
+				return true
+		}
 		Binding := _KeyboardShortcutBindings().Get(Slot, 0)
 		if (Binding is Map) {
 				Kind := Binding["kind"]
@@ -3146,14 +3289,13 @@ KeyboardShortcutApplyLive(Slot, Action, SetEnabledFn := 0, BindFn := 0) {
 
 ; Binds a slot that held no action at start, by the boot's own rules.
 _KeyboardShortcutBindLive(Slot, Action, SetEnabled, BindFn) {
-		; The Win broker and the physical owner were acquired once, with their
-		; collision handoffs: a new Win or physical slot joins them at the reload.
-		if (SubStr(Slot, 1, 5) == "meta_" || PhysicalSlots.IsNamespace(Slot))
-				return false
+		; The broker takes this one in when it is acquired again (KeyboardShortcutsFollowBroker).
+		if _KeyboardShortcutBrokerServes(Slot)
+				return true
 		; The boot binds nothing while the category is off; switching it on reloads.
 		if !IsCategoryGated("Shortcuts")
 				return true
-		Scan := KeyboardSlotLayoutScan(Slot)
+		Scan := SubStr(Slot, 1, 5) == "meta_" ? KeyboardSlotWinScan(Slot) : KeyboardSlotLayoutScan(Slot)
 		Chord := _KeyboardSlotBoundChord(Slot, Scan)
 		if (Chord == "") {
 				LoggerWarn("KeyboardShortcuts", "Slot '{1}' skipped — chord not resolvable.", Slot)
@@ -3193,14 +3335,15 @@ _KeyboardShortcutLayoutChords() {
 ; @param Slot {String} The slot.
 ; @param Scan {String} Its layout scan, "" when the host layout answers.
 ; @param Chord {String} Its bound chord.
-; @returns {String} "^SCnnn" or "!SCnnn", or "" when the slot takes its own hotkey.
+; @returns {String} A LAYOUT_REMAP_CHORD_PREFIXES chord ("^SCnnn", "^+SCnnn",
+;          "!SCnnn" or "!+SCnnn"), or "" when the slot takes its own hotkey.
 _KeyboardSlotLayoutVariant(Slot, Scan, Chord) {
 		global RemappedList
 		if Scan == "" || !RemappedList.Has(SlotRoleChordKey(SlotRoleNative(Slot)["key"]))
 				return ""
 		Parsed := ChordParse(Chord)
 		Spec := HotkeyRegistrarNativeSpec(Parsed["mods"], Parsed["key"])
-		return RegExMatch(Spec, "^[\^!]SC[0-9A-F]{3}$") ? Spec : ""
+		return RegExMatch(Spec, "^[\^!]\+?SC[0-9A-F]{3}$") ? Spec : ""
 }
 
 ; Runs the slot set on a layout variant. An unassigned slot and an AI action held
@@ -3277,8 +3420,8 @@ KeyboardShortcutsFollowAiSwitch(SetEnabledFn := 0) {
 }
 
 ; Assigns an action to a keyboard slot and applies it to the running hotkeys
-; (KeyboardShortcutApplyLive); only a slot the Win broker or the physical
-; delivery owner would have to take in still reloads.
+; (KeyboardShortcutApplyLive), then acquires the Win broker's cohort again
+; (KeyboardShortcutsFollowBroker), without a reload.
 ; @param SlotId {String} The keyboard slot.
 ; @param ActionName {String} A catalogue action id, or "none".
 ; @param RebuildFn {Func} Replaces the tray rebuild in tests.
@@ -3289,8 +3432,10 @@ SetKeyboardShortcutAction(SlotId, ActionName, RebuildFn := 0) {
 				"keyboard", ConfigKey.SHORTCUTS_KEYBOARD, SlotId, ActionName)
 				return false
 		StarSlotConfigurationChanged()
-		if !KeyboardShortcutApplyLive(SlotId, ActionName) {
-				LoggerInfo("KeyboardShortcuts", "Slot '{1}' joins the Win broker or the physical owner: reloading.", SlotId)
+		; Only a hotkey that cannot be retired or a broker that cannot be acquired
+		; again still reloads: the reload's fresh boot is then the only owner left.
+		if !KeyboardShortcutApplyLive(SlotId, ActionName) || !KeyboardShortcutsFollowBroker() {
+				LoggerError("KeyboardShortcuts", "Slot '{1}' could not be applied live: reloading.", SlotId)
 				return ReloadPreservingSuspend()
 		}
 		LoggerInfo("KeyboardShortcuts", "Slot '{1}' runs '{2}' from now on, without a reload.", SlotId, ActionName)

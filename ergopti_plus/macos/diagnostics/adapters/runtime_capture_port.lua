@@ -26,12 +26,13 @@
 --- 5. Final Release: once the session is retired the native owner is asked to
 ---    shut down, so the launcher image and publisher lease are released.
 --- 6. Acquisition Is Retried: the native owner is acquired before the session is
----    prepared. The module refuses it, without a reason, while the owner of a
----    previous Lua VM of this process still retires its capture child after a
----    reload; the clock step then failed and left Karabiner unadmitted until the
----    next reload (field report 2026-12-08). A refusal is retried on a timer
----    within the runtime owner's readiness budget, and the session is prepared
----    only once the owner is held, so it stays single-use.
+---    prepared. While the capture child an earlier Lua VM of this process left
+---    is still ending, the module refuses with `retiring` and then reclaims that
+---    owner by itself; the clock step used to fail and leave Karabiner
+---    unadmitted (field reports 2026-12-08 and 2026-12-09). Only that transient
+---    refusal is retried, on a timer within the runtime owner's readiness budget;
+---    every other one is reported at once with its native reason. The session is
+---    prepared only once the owner is held, so it stays single-use.
 --- ==============================================================================
 
 local M = {}
@@ -157,7 +158,7 @@ function M.new(dependencies)
 		local pending = acquiring
 		if pending == nil then return end
 		pending.handle = nil
-		local held, why = source.acquire()
+		local held, why, transient = source.acquire()
 		if held == true then
 			acquiring = nil
 			Logger.info(LOG, "The native capture owner was acquired after %d attempts.", pending.attempts + 1)
@@ -165,10 +166,14 @@ function M.new(dependencies)
 			return
 		end
 		pending.attempts = pending.attempts + 1
-		if why ~= Source.ACQUIRE_REFUSED or pending.attempts >= M.ACQUIRE_ATTEMPTS then
+		if transient ~= true then
 			acquiring = nil
-			report_loss(tostring(why) .. " after " .. tostring(pending.attempts) .. " attempts; quitting and"
-				.. " reopening ErgoptiPlus releases an owner an earlier capture of this process still holds")
+			report_loss(tostring(why))
+			return
+		end
+		if pending.attempts >= M.ACQUIRE_ATTEMPTS then
+			acquiring = nil
+			report_loss(tostring(why) .. " after " .. tostring(pending.attempts) .. " attempts")
 			return
 		end
 		if not schedule_acquisition() then
@@ -215,14 +220,14 @@ function M.new(dependencies)
 		end
 		-- Nothing was prepared yet: a new attempt may report its own loss.
 		lost_reported = false
-		local held, why = source.acquire()
+		local held, why, transient = source.acquire()
 		if held == true then return open_session(pin, launcher) end
-		if why ~= Source.ACQUIRE_REFUSED then
+		if transient ~= true then
 			Logger.error(LOG, "Physical capture not started: %s.", tostring(why))
 			return false
 		end
-		Logger.warn(LOG, "The native capture owner is still held, likely by the capture of the previous reload;"
-			.. " retrying every %s s.", tostring(M.ACQUIRE_RETRY_SEC))
+		Logger.warn(LOG, "The native capture owner is not free yet: %s; retrying every %s s.", tostring(why),
+			tostring(M.ACQUIRE_RETRY_SEC))
 		acquiring = { pin = pin, launcher = launcher, attempts = 1 }
 		if not schedule_acquisition() then
 			acquiring = nil

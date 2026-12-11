@@ -1,0 +1,4 @@
+{
+	"_comment": "The bound every host holds a Studio hotstrings read to (the page's studio_hotstrings message): the most catalogue section ids one request may name. The catalogue holds about a hundred. Read by _shared/hotstrings/engine/studio_hotstrings.lua (macOS, Linux) and windows/ui/layout_manager/editor_window.ahk.",
+	"max_sections": 1000
+}

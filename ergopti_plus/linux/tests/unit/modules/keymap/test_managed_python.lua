@@ -92,6 +92,18 @@ local function machine(options)
 			end
 			return true
 		end,
+		list = function(dir)
+			local seen, entries = {}, {}
+			for file in pairs(world.files) do
+				local rest = file:sub(1, #dir + 1) == dir .. "/" and file:sub(#dir + 2) or nil
+				local name = rest and rest:match("^[^/]+")
+				if name and not seen[name] then
+					seen[name] = true
+					entries[#entries + 1] = { name = name, kind = rest:find("/", 1, true) and "directory" or "file" }
+				end
+			end
+			return entries
+		end,
 	}
 	return deps, world, archive
 end
@@ -135,6 +147,66 @@ h.describe("Ergopti's own Python (managed-python)", function()
 		h.assert_eq(world.renamed[1], { from = ROOT_GNU .. ".staging.fixture", to = ROOT_GNU })
 		h.assert_true(world.files[ROOT_GNU .. "/python/bin/python3"])
 		h.assert_nil(world.files[ROOT_GNU .. "/archive.tar.gz"], "the archive is not published")
+	end)
+
+	h.it("(managed-python) a new pin removes this machine's superseded build, and nothing else", function()
+		local deps, world = machine()
+		local parent = DATA .. "/runtime/python/"
+		local superseded = parent .. "cpython-3.11.9+20250101-x86_64-gnu"
+		local other_machine = parent .. "cpython-3.11.9+20250101-aarch64-gnu"
+		local staging = parent .. "cpython-3.11.9+20250101-x86_64-gnu.staging.abc123"
+		for _, folder in ipairs({ superseded, other_machine, staging }) do
+			world.files[folder .. "/python/bin/python3"] = true
+		end
+		local result = ensure(deps)
+		h.assert_true(result.ok, tostring(result.value) .. " " .. tostring(result.detail))
+		h.assert_eq(result.value, ROOT_GNU .. "/python/bin/python3")
+		h.assert_nil(world.files[superseded .. "/python/bin/python3"], "the superseded download is deleted")
+		h.assert_true(world.files[other_machine .. "/python/bin/python3"], "another machine's build is kept")
+		h.assert_true(world.files[staging .. "/python/bin/python3"], "a staging folder is never touched")
+		h.assert_true(world.files[ROOT_GNU .. "/python/bin/python3"], "the new build stays")
+	end)
+
+	-- The download was a silent wait of about 30 MB after the consent, and any
+	-- failure reached the user only as the generic « needs Ergopti's Python ».
+	h.it("(managed-python-progress) the window follows the growing archive, each step and the outcome", function()
+		local deps, world, archive = machine({ hold = true })
+		local events, grow = {}, nil
+		deps.progress = function(total)
+			events[#events + 1] = "open " .. total
+			return {
+				transfer = function(done, size) events[#events + 1] = "bytes " .. done .. "/" .. size end,
+				step = function(name) events[#events + 1] = "step " .. name end,
+				finished = function(ok, code) events[#events + 1] = "end " .. tostring(ok) .. " " .. tostring(code) end,
+			}
+		end
+		local stopped = 0
+		deps.watch_size = function(path, on_bytes)
+			h.assert_eq(path, ROOT_GNU .. ".staging.fixture/archive.tar.gz", "the size watched is the archive's")
+			grow = on_bytes
+			return function() stopped = stopped + 1 end
+		end
+		local result = ensure(deps)
+		grow(1000); grow(archive.bytes + 5)
+		world.pending()
+		h.assert_true(result.ok)
+		h.assert_eq(stopped, 1, "the watch stops once the transfer settled")
+		local B = tostring(archive.bytes)
+		h.assert_eq(events, { "open " .. B, "step download", "bytes 0/" .. B, "bytes 1000/" .. B,
+			"bytes " .. B .. "/" .. B, "step verify", "step unpack", "end true " .. ROOT_GNU .. "/python/bin/python3" })
+	end)
+
+	h.it("(managed-python-progress) a failed check reaches the window with its code", function()
+		local deps, _, archive = machine({ digest = string.rep("0", 64) })
+		local ended = nil
+		deps.progress = function()
+			return { transfer = function() end, step = function() end,
+				finished = function(ok, code) ended = { ok, code } end }
+		end
+		local result, Managed = ensure(deps)
+		h.assert_eq(result.value, Managed.FAILURE_CHECKSUM)
+		h.assert_eq(ended, { false, Managed.FAILURE_CHECKSUM }, "the window is told why, not left waiting")
+		h.assert_true(archive.bytes > 0)
 	end)
 
 	h.it("preserves a pre-existing staging directory owned by another installation", function()

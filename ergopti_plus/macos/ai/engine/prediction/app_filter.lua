@@ -174,6 +174,15 @@ local function is_url_bar_focused(front, resolve_focused)
 	return false
 end
 
+--- The frontmost application, by the cheap NSWorkspace read (no Accessibility call).
+--- @return userdata|nil hs.application object, or nil on failure.
+--- @return boolean failed True when the read raised.
+local function frontmost_app()
+	local ok_front, front = pcall(hs.application.frontmostApplication)
+	if not ok_front then return nil, true end
+	return front, false
+end
+
 --- Returns the application that currently has keyboard focus.
 --- Prefers the app owning the focused window because floating-panel launchers
 --- (e.g. Raycast) accept keyboard input without becoming the macOS frontmost
@@ -188,9 +197,7 @@ local function get_focused_app()
 		if not ok_app or not app then return nil, true end
 		return app, false
 	end
-	local ok_front, front = pcall(hs.application.frontmostApplication)
-	if not ok_front then return nil, true end
-	return front, false
+	return frontmost_app()
 end
 
 
@@ -203,6 +210,28 @@ function M.focused_app_id()
 	local ok, bundle_id = pcall(function() return front:bundleID() end)
 	if ok and type(bundle_id) == "string" and bundle_id ~= "" then return bundle_id end
 	return nil
+end
+
+
+--- How many characters a browser field's inline completion holds selected after
+--- the caret. An address bar completes the typed text and selects the rest
+--- (« abc » shows « abc|def.com »); the first Backspace of an expansion then only
+--- clears that selection and the trigger keeps its first character. Only a known
+--- browser is asked, with the cheap NSWorkspace read first, so other applications
+--- pay no Accessibility round-trip in the key callback.
+--- @return integer length 0 when nothing is selected or the field cannot be read.
+function M.inline_completion_length()
+	local front = frontmost_app()
+	if not front then return 0 end
+	local ok_bid, bid = pcall(function() return front:bundleID() end)
+	if not ok_bid or not M.is_browser_bundle(bid) then return 0 end
+	local focused = get_focused_element(front)
+	if not focused then return 0 end
+	local ok_range, range = pcall(function() return focused:attributeValue("AXSelectedTextRange") end)
+	if not ok_range or type(range) ~= "table" or type(range.length) ~= "number" or range.length < 1 then
+		return 0
+	end
+	return math.floor(range.length)
 end
 
 

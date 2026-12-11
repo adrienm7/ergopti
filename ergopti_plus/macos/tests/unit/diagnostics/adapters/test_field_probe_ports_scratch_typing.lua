@@ -7,7 +7,9 @@
 --- own scratch window for the keymap's selftest gate while it types, and
 --- retracts it before the window closes. It types nothing while the keymap taps
 --- that would consume a stray selftest key are off, and nothing once the
---- scratch window lost the focus.
+--- scratch window lost the focus. Its page says what happens, counts its bound
+--- down and offers a skip (field report 2026-12-09: an empty field with no
+--- word), and the keymap gate's refusal reaches the outcome.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -15,7 +17,8 @@ local helpers = require("tests.helpers")
 local MODULES = {
 	"core.logger.engine.logger", "diagnostics.adapters.field_probe_ports", "core.events.timer_scheduler", "core.ui.adapters.own_window",
 	"platform.input.synthetic_input", "core.ui.ui.builder", "hotstrings.engine.expander", "diagnostics.engine.field_run.selftest",
-	"hotstrings.engine.expander.utils",
+	"hotstrings.engine.expander.utils", "core.i18n.engine.i18n", "core.ui.adapters.webview_channel",
+	"hotstrings.engine.expander.selftest_gate",
 }
 
 local OWN_PID = 1234
@@ -32,6 +35,8 @@ local function run(world, keys, options)
 	world.emitted, world.published_at_key = {}, {}
 	helpers.with_stub_scope(MODULES, function()
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
+		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return "[" .. key .. "]" end }
+		package.loaded["hotstrings.engine.expander.selftest_gate"] = world.gate
 		-- A virtual clock: the earliest pending timer fires next.
 		local queue = {}
 		now = 0
@@ -95,6 +100,11 @@ local function run(world, keys, options)
 		end
 		view.delete = function() world.window_id_at_close = Selftest.window_id() end
 		view.windowCallback = function(self, fn) world.window_callback = fn; return self end
+		view.html = function(self, html) world.html = html; return self end
+		view.windowTitle = function(self, title) world.title = title; return self end
+		local usercontent = {
+			setCallback = function(_, fn) world.page_message = fn; return true end,
+		}
 		view.evaluateJavaScript = function(_, _, fn)
 			world.reads = (world.reads or 0) + 1
 			fn(world.field_text and world.field_text(world.reads) or table.concat(world.emitted))
@@ -110,7 +120,10 @@ local function run(world, keys, options)
 				end,
 			},
 			screen = { mainScreen = function() return { frame = function() return { x = 0, y = 0, w = 800, h = 600 } end } end },
-			webview = { new = function() return view end },
+			webview = { new = function(_, _, channel)
+				world.channel = channel
+				return view
+			end, usercontent = { new = function(name) world.bridge = name; return usercontent end } },
 			drawing = { windowLevels = { floating = 3 } },
 			timer = { absoluteTime = function() return math.floor(now * 1e9) end },
 		}
@@ -223,6 +236,39 @@ helpers.describe("field run scratch typing", function()
 		helpers.assert_not_nil(world.outcome.effect_ms, "the expansion was seen, so its delay is named")
 		helpers.assert_true(world.outcome.effect_ms > 0 and world.outcome.effect_ms < 1000)
 		helpers.assert_nil(world.outcome.aborted)
+	end)
+
+	helpers.it("says what happens, counts its bound down and offers a skip that takes no focus", function()
+		local world = run({ taps = "enabled" }, { "w" }, { bound_seconds = 15 })
+		helpers.assert_eq(world.title, "[field_check.scratch.title]")
+		helpers.assert_contains(world.html, "[field_check.scratch.instruction]")
+		helpers.assert_contains(world.html, 'data-template="[field_check.scratch.countdown]"')
+		helpers.assert_contains(world.html, "var left=15;")
+		helpers.assert_contains(world.html, '<button id="skip" type="button" tabindex="-1">[field_check.scratch.skip]</button>')
+		helpers.assert_eq(world.bridge, "field_scratch")
+		helpers.assert_not_nil(world.channel, "the page posts through the window's own channel")
+	end)
+
+	helpers.it("ends at once when the person skips it", function()
+		local world = { taps = "enabled" }
+		world.on_key = function(index)
+			if index == 1 then world.page_message({ body = "skip" }) end
+		end
+		run(world, { "w", "k" })
+		helpers.assert_eq(world.outcome.aborted, "skipped_by_person")
+		helpers.assert_eq(table.concat(world.emitted, ","), "w", "no key after the skip")
+		helpers.assert_nil(world.selftest.window_id())
+	end)
+
+	-- Field report 2026-12-09: every key posted, the field stayed empty, and
+	-- the gate's refusal was only logged
+	helpers.it("names the keymap gate's refusal of the run's keys", function()
+		local world = { taps = "enabled", gate = { refusal = function(generation)
+			return generation ~= nil and "other_window" or nil
+		end } }
+		world.field_text = function() return "" end
+		run(world, { "w" })
+		helpers.assert_eq(world.outcome.gate_refusal, "other_window")
 	end)
 
 	helpers.it("gives up on an effect that never comes and names no delay", function()

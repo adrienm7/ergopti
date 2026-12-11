@@ -57,6 +57,8 @@ const LAYOUT_EDITOR_WINDOW_ACTIONS = Object.freeze([
 	'studio_profile_save',
 	'studio_workspace_load',
 	'studio_workspace_save',
+	'studio_hotstrings',
+	'studio_corpus_text',
 	'lua_export',
 	'kbd_setup_stub'
 ]);
@@ -193,6 +195,8 @@ window.initData = function (data) {
 		loadKeystats(true);
 	}
 	settleStudioStore(data.studio_store === true);
+	offerHostHotstrings(data.studio_hotstrings === true);
+	offerHostCorpusText(data.studio_corpus_text === true);
 	window.updateState(data.state);
 };
 
@@ -744,6 +748,80 @@ window.studioWorkspaceResult = settleStudio;
 window.studioProfile = settleStudio;
 /** Called by the host once the fingering profile is saved or reset: { request, ok, code, detail }. */
 window.studioProfileResult = settleStudio;
+/** Called by the host with the user's hotstrings: { request, ok, hotstrings | code, detail }. */
+window.studioHotstrings = settleStudio;
+/** Called by the host with a built-in corpus's text: { request, ok, data: base64 | code, detail }. */
+window.studioCorpusText = settleStudio;
+
+/**
+ * Offers the Comparer the text of a built-in corpus when the host downloads it
+ * (initData studio_corpus_text): the app ships the tables only, so the host
+ * fetches the text from the site into its cache folder and this page checks it
+ * against the size and SHA-256 the codegen pinned (analysis_data.js text). A
+ * text that does not match is asked again past the host's cache once, then
+ * refused (corpus_text_unavailable).
+ * @param {boolean} offered
+ */
+function offerHostCorpusText(offered) {
+	if (!offered) {
+		delete window.LAYOUT_ANALYSIS_HOST.loadCorpusText;
+		return;
+	}
+	window.LAYOUT_ANALYSIS_HOST.loadCorpusText = function (corpus) {
+		const text = corpus && corpus.text;
+		if (!text || typeof text.sha256 !== 'string' || !Number.isInteger(text.bytes))
+			return Promise.reject({ code: 'corpus_text_unavailable', path: '' });
+		const ask = function (refresh) {
+			return studioRequest('studio_corpus_text', {
+				path: text.path,
+				sha256: text.sha256,
+				bytes: text.bytes,
+				refresh: refresh
+			}).then(function (result) {
+				if (typeof result.data !== 'string')
+					throw { code: 'corpus_text_unavailable', path: text.path };
+				const binary = atob(result.data);
+				const bytes = new Uint8Array(binary.length);
+				for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+				return bytes;
+			});
+		};
+		const matches = function (bytes) {
+			return bytes.length === text.bytes && window.LayoutSourceIO.sha256Hex(bytes) === text.sha256;
+		};
+		return ask(false)
+			.then(function (bytes) {
+				return matches(bytes) ? bytes : ask(true);
+			})
+			.then(function (bytes) {
+				if (!matches(bytes)) throw { code: 'corpus_text_unavailable', path: text.path };
+				return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+			});
+	};
+}
+
+/**
+ * Offers the Comparer the user's own hotstrings when the host reads them
+ * (initData studio_hotstrings): « Typed with the Ergopti+ shortcuts » then
+ * types with the sections enabled in their configuration and their personal
+ * hotstrings instead of asking for tick boxes. The host answers which of the
+ * catalogue's sections are on, so it never repeats the codegen's list.
+ * @param {boolean} offered
+ */
+function offerHostHotstrings(offered) {
+	if (!offered) {
+		delete window.LAYOUT_ANALYSIS_HOST.loadHotstrings;
+		return;
+	}
+	window.LAYOUT_ANALYSIS_HOST.loadHotstrings = function () {
+		const sections = window.LAYOUT_HOTSTRING_CATALOGUE.sections.map(function (section) {
+			return section.id;
+		});
+		return studioRequest('studio_hotstrings', { sections: sections }).then(function (result) {
+			return result.hotstrings;
+		});
+	};
+}
 
 // The Comparer lists the stored layouts as soon as it mounts, which can come
 // before the host's initData says whether it keeps them: every call waits

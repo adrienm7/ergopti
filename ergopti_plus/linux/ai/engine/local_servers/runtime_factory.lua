@@ -52,6 +52,20 @@ function M.new(engine, profiles)
 		archive_factory = require("infra.archive_output"),
 		admission = require("ai.engine.ollama.install_admission"),
 		install_phase = require("ai.engine.ollama.install_phase"), process = process,
+		-- The shared page's ollama_install kind: bytes, then the outcome's class.
+		install_window = function(asset)
+			local window = require("ui.download_window.install_progress").open("ollama_install",
+				"Ollama " .. tostring(asset.version), "ollama.install_subtitle")
+			if not window then return nil end
+			return {
+				transfer = window.transfer,
+				finished = function(result)
+					local ok = type(result) == "table" and result.ok == true
+					window.finished(ok, require("core.i18n.engine.i18n").get(ok and "download_window.done_success"
+						or (require("ai.engine.ollama.install_error_messages").for_result(result))))
+				end,
+			}
+		end,
 		free_space = { free_bytes = function(path) return require("ai.engine.ollama.install_files").free_bytes(native, path) end },
 		http = require("core.network.adapters.http_client"), owned_timer = timer, timings = Timings,
 		serve_environment = serve_environment,

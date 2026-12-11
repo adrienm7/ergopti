@@ -98,24 +98,78 @@ _GES_IsEnabled() {
 }
 
 
-; Whole-scope actions use the manifest owner, including the master and parameters.
-; The receipt remains pending until the existing terminal reload acknowledges it.
+; Whole-scope actions use the manifest owner, including the master and parameters,
+; and apply live: the commit publishes the state the scope leaves (the
+; assignments, the Gestures settings and the action parameters), which
+; GestureRunSlotAction reads at each gesture; the raw touchpad reader follows
+; the switch. Before, the scope reloaded the driver (menu-live-apply-2026-12-09).
 ; The clear also puts the touchpad back to its system state (the registry
 ; backup, or the Windows factory defaults): « comportement du système » means
 ; Windows' own gestures again, not only an empty Ergopti configuration. It runs
 ; first because its touchpad restart asks for elevation, which must not hold
-; up the reload handoff the configuration commit starts.
+; up the configuration commit.
+; @param Mode {String} "recommended" or "clear".
+; @param Options {Map} Ports: "touchpad_restore", "touchpad_notify", the
+;   ConfigScopeCommitLive ports, "touchpad" (the reader's follow) and "rebuild".
+; @returns {Map} The scope receipt: committed once live, or refused.
 _GES_ApplyScope(Mode, Options := unset) {
 	Selected := IsSet(Options) ? Options.Clone() : Map()
 	if !(Selected is Map) || Selected.Has("supplement")
 		throw ValueError("Gesture scope requires its own persistence supplement.")
 	Touchpad := Mode == "clear" ? TouchpadRegistryClearFromScope(Selected) : ""
 	Selected["supplement"] := GestureScopeResetOperations
-	Receipt := ConfigScopeApply("gestures", Mode,
-		Map("action_parameters", ConfigScopeActionParameterPaths), Selected)
+	Receipt := ConfigScopeCommitLive("gestures", Mode,
+		ConfigScopeManifestOperations.Bind("gestures", Mode,
+			Map("action_parameters", ConfigScopeActionParameterPaths), Selected),
+		_GES_ScopeState.Bind(Selected.Get("touchpad", 0)), Selected)
 	if (Touchpad != "")
 		Receipt["touchpad"] := Touchpad
+	if Receipt["status"] == "committed" {
+		LoggerInfo("Gestures", "Gestures scope '{1}' applied live, without a reload.", Mode)
+		MenuFollowLiveChange("Gestures", Selected.Get("rebuild", 0))
+	}
 	return Receipt
+}
+
+; The state a gesture scope leaves: the slot rows give the assignments (a
+; deleted slot its manifest default, as the boot reads it), the other rows the
+; Gestures settings, and the removed parameters leave the live ones.
+; @param TouchpadFn {Func|Integer} Replaces the raw touchpad reader's follow in tests.
+; @param Snapshot {Object} The rendered image, unused: the rows say it all.
+; @param Updates {Array} The committed rows.
+; @returns {Func} The memory swap.
+_GES_ScopeState(TouchpadFn, Snapshot, Updates) {
+	global GestureAssignments
+	Assignments := GestureAssignments.Clone()
+	ClaimGestureRow(Row) {
+		if Row.Section != "gestures"
+			return false
+		if Row.Key == "auto_configure_on_next_start"
+			return true ; a boot-only marker: only the next start consumes it
+		if !Assignments.Has(Row.Key)
+			return false
+		Assignments[Row.Key] := (Row.HasOwnProp("Delete") && Row.Delete)
+			? ManifestDefaultFor("gestures." . Row.Key) : Row.Value
+		return true
+	}
+	Patches := ConfigScopeFeaturePatches(Updates, ClaimGestureRow)
+	Parameters := ConfigScopeLiveParameters(Updates)
+	Swap() {
+		global GestureAssignments, GestureActionParameters
+		WasOn := _GES_IsEnabled()
+		ConfigScopeApplyFeaturePatches(Patches)
+		GestureAssignments := Assignments
+		GestureActionParameters := Parameters
+		IsOn := _GES_IsEnabled()
+		if (IsOn != WasOn) {
+			if HasMethod(TouchpadFn, "Call")
+				TouchpadFn.Call(IsOn)
+			else
+				_GES_FollowRawTouchpad(IsOn)
+		}
+		return true
+	}
+	return Swap
 }
 
 ; List provider: the slots grouped by finger count, fewest fingers first, in
@@ -255,8 +309,13 @@ SetGestureSlotAction(Slot, ActionName, RebuildFn := 0) {
 	return true
 }
 
-; Toggles the Gestures enabled state and reloads.
-ToggleGesturesEnabled() {
+; Toggles the Gestures enabled state live. GestureRunSlotAction reads the switch
+; at each gesture; only the raw touchpad reader, which the boot starts while
+; gestures are on for the incremental swipes, follows it (menu-live-apply-2026-12-09).
+; @param TouchpadFn {Func} Replaces the reader's start or stop in tests, given the new state.
+; @param RebuildFn {Func} Replaces the tray rebuild in tests.
+; @returns {Boolean} False when nothing was committed.
+ToggleGesturesEnabled(TouchpadFn := 0, RebuildFn := 0) {
 	global Features
 	NewVal := !_GES_IsEnabled()
 	; v2-native write via the canonical manifest path — no v1->v2 translation.
@@ -265,7 +324,28 @@ ToggleGesturesEnabled() {
 	if !WriteFeatureV2(Features, ConfigKey.GESTURES_ENABLED, NewVal)
 		return ConfigReportPersistenceFailure("the gestures enable toggle")
 	NotifyFeature(t("menu.gestures.notify_title"), NewVal)
-	return ReloadPreservingSuspend()
+	if HasMethod(TouchpadFn, "Call")
+		TouchpadFn.Call(NewVal)
+	else
+		_GES_FollowRawTouchpad(NewVal)
+	LoggerInfo("Gestures", "Gestures switched {1} live, without a reload.", NewVal ? "on" : "off")
+	return MenuFollowLiveChange("Gestures", RebuildFn)
+}
+
+; Starts or stops the raw touchpad reader with the switch, as the boot does:
+; never in the headless test runner, which must not own raw input.
+; @param Enabled {Boolean} The new state.
+_GES_FollowRawTouchpad(Enabled) {
+	global _RawTouchpadOwner, _GestureRawTouchpad, _AHK_DRY_RUN
+	if IsSet(_AHK_DRY_RUN)
+		return
+	if !Enabled {
+		RawTouchpadStop()
+		_GestureRawTouchpad := false
+		return
+	}
+	if !IsObject(_RawTouchpadOwner)
+		_GestureRawTouchpad := RawTouchpadStart()
 }
 
 

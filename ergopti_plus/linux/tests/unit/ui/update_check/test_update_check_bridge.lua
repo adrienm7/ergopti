@@ -313,30 +313,39 @@ helpers.describe("update-check window bridge (Linux)", function()
 		end)
 	end
 
-	-- UPD-07: the download window stayed at 0 % « Starting… » until the end
-	helpers.it("upd-07: the update download's progress reaches its window", function()
-		scenario(available, function(bridge, context)
+	-- UPD-07: the download window stayed at 0 % « Starting… » until the end;
+	-- then it showed a bare percentage: no size, no speed, and nothing at all
+	-- for a release without a declared size
+	helpers.it("upd-07: the update download's bytes reach its window, a frame at most per interval", function()
+		local saved = package.loaded["core.logger.engine.monotonic"]
+		local now = 0
+		package.loaded["core.logger.engine.monotonic"] = { now_ms = function() return now end }
+		local frame_ms = require("core.timing.engine.timings").ms("ui", "download_progress_frame_ms")
+		local ok, err = pcall(scenario, available, function(bridge, context)
 			local updates = {}
-			package.loaded["ui.download_window.bridge"].update = function(id, percent, detail)
-				updates[#updates + 1] = { id, percent, detail }
+			package.loaded["ui.download_window.bridge"].update = function(id, percent, detail, _, transfer)
+				updates[#updates + 1] = { id, percent, detail, transfer }
 				return true
 			end
 			context.release.size = 1024
 			context.updater.download_update = function(_, callback, on_progress)
-				on_progress(256); on_progress(300); on_progress(512)
+				on_progress(256)
+				now = now + frame_ms - 1; on_progress(300)
+				now = now + 1; on_progress(512)
 				callback("/tmp/update.tar.gz", nil)
-				on_progress(1024)
+				now = now + frame_ms; on_progress(1024)
 				return true
 			end
 			bridge.open(context.ctx)
 			bridge.on_message({ action = "update" })
-			local I18n = require("core.i18n.engine.i18n")
+			local text = require("core.i18n.engine.i18n").get("menu.about.update_downloading")
 			helpers.assert_eq(updates, {
-				{ 7, 25, I18n.get("menu.about.update_downloading") },
-				{ 7, 29, I18n.get("menu.about.update_downloading") },
-				{ 7, 50, I18n.get("menu.about.update_downloading") },
-			}, "each new percentage, and nothing once the attempt ended")
+				{ 7, 25, text, { done = 256, total = 1024 } },
+				{ 7, 50, text, { done = 512, total = 1024 } },
+			}, "the bytes and the size, once per interval, and nothing once the attempt ended")
 		end)
+		package.loaded["core.logger.engine.monotonic"] = saved
+		if not ok then error(err, 0) end
 	end)
 
 	-- UPD-10: a refused signature read as an integrity check

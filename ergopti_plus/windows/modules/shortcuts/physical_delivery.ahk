@@ -458,6 +458,43 @@ class PhysicalShortcutDelivery {
 	}
 
 	/**
+	 * Follows one physical slot's new action without a reload: its hotkey is
+	 * retired, then bound again for an action, through BindAll's own checks.
+	 * While delivery is not qualified the boot bound nothing either, so there is
+	 * nothing to follow (menu-live-apply-2026-12-09).
+	 * @param {String} Slot The physical slot.
+	 * @param {String} Action Its new action, already published.
+	 * @param {Map} Ports BindAll's test seams, plus "unbind".
+	 * @returns {Integer} True once the slot is live; false when its old hotkey
+	 *   could not be retired.
+	 */
+	static Follow(Slot, Action, Ports := unset) {
+		Ports := IsSet(Ports) ? Ports : Map()
+		if !PhysicalAvailabilityReady(Ports.Get("available", PhysicalShortcutDeliveryAvailable))
+			return true
+		Model := Ports.Get("model", 0)
+		if !(Model is PhysicalSlots)
+			Model := PhysicalSlots.Load()
+		Parsed := Model.Parse(Slot)
+		Spec := Parsed ? PhysicalShortcutSpec(Parsed, Model) : ""
+		if (Spec != "" && PhysicalShortcutDelivery.Handles.Has(Spec)) {
+			Unbind := Ports.Get("unbind", HotkeyRegistrarUnbind)
+			if (Unbind.Call(PhysicalShortcutDelivery.Handles[Spec]) != true) {
+				LoggerError("PhysicalShortcuts", "Slot '{1}' could not release its previous hotkey.", Slot)
+				return false
+			}
+			PhysicalShortcutDelivery.Handles.Delete(Spec)
+		}
+		if (Action == "none")
+			return true
+		Ports["available"] := (*) => true
+		Ports["model"] := Model
+		Ports["assignments"] := (*) => Map(Slot, Action)
+		PhysicalShortcutDelivery.BindAll(Ports)
+		return true
+	}
+
+	/**
 	 * One press of a bound slot. Runs the action only for a physical press of
 	 * the key, the script running and AltGr up.
 	 * @param {String} Slot

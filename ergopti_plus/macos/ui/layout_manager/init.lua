@@ -289,6 +289,23 @@ local function new_window(spec)
 					}, on_done)
 				end, "layout_manager.read_keystats")
 			end or nil,
+			-- « Typed with the Ergopti+ shortcuts » types with the user's own
+			-- hotstrings: the expander's gates and the personal files it loaded
+			-- (hotstrings/engine/catalogue/studio_ports.lua). Deferred, so the
+			-- page's message returns before the read.
+			read_hotstrings = spec.editor_window and function(sections, on_done)
+				DeferredWork.after(0, function()
+					require("hotstrings.engine.catalogue.studio_ports").read(sections, on_done)
+				end, "layout_manager.read_hotstrings")
+			end or nil,
+			-- The same option reads a built-in corpus's text, downloaded into the
+			-- Caches folder by the layout registry (composer/studio_corpus_text.lua).
+			-- Deferred, so the page's message returns before the read.
+			read_corpus_text = spec.editor_window and function(payload, on_done)
+				DeferredWork.after(0, function()
+					require("modules.keymap.layout_registry").studio_corpus_text(payload, on_done)
+				end, "layout_manager.read_corpus_text")
+			end or nil,
 			emulate = _emulation_applier and function(id, on_done)
 				local applier = _emulation_applier
 				if not applier then

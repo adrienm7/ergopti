@@ -78,4 +78,34 @@ helpers.describe("Linux AI menu: trigger application exclusions", function()
 			if not ok then error(err, 0) end
 		end)
 	end)
+
+	-- (menu-live-apply-2026-12-09) The typed application is asked without blocking the
+	-- daemon's loop, so the emulation and the hotstrings type in the dialog: the
+	-- row only opens it, and the answer arrives later through on_answer.
+	helpers.it("(own-fields-async-prompts) another application is typed in an asynchronous prompt", function()
+		local AppRows = helpers.load_module("apps.ui.menu.exclusion_rows")
+		local list, changes, pending = {}, 0, nil
+		local rows = AppRows.rows({
+			get = function() local copy = {}; for i, v in ipairs(list) do copy[i] = v end; return copy end,
+			set = function(next_list) list = next_list; return true end,
+			current = function() return nil end,
+			prompt = function(_, _, _, _, _, on_answer)
+				helpers.assert_type(on_answer, "function", "the prompt is handed its continuation")
+				pending = on_answer
+				return true
+			end,
+			title = "Apps",
+			changed = function() changes = changes + 1 end,
+		})
+		local add = rows[#rows]
+		helpers.assert_eq(add.action(), true, "the row opens the dialog and returns at once")
+		helpers.assert_eq(list, {}, "nothing is added before the answer")
+		pending("  Firefox  ")
+		helpers.assert_eq(list, { "Firefox" }, "the typed application is added once answered")
+		helpers.assert_eq(changes, 1)
+		pending = nil
+		add.action()
+		pending(nil)
+		helpers.assert_eq(list, { "Firefox" }, "a cancelled dialog adds nothing")
+	end)
 end)

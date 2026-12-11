@@ -23,8 +23,13 @@ function M.new(options)
 	local function restore(snapshot)
 		if options.activation_pending() ~= false then return false end
 		if core.apply_configuration(snapshot.core) ~= true then return false end
-		local lifecycle = snapshot.core.enabled and core.start or core.stop
-		if lifecycle(options.script_control) ~= true then return false end
+		-- Restoring an enabled snapshot keeps an engine that still runs: a
+		-- second start is a duplicate initialization the engine refuses.
+		if snapshot.core.enabled then
+			if core.is_running() ~= true and core.start(options.script_control) ~= true then return false end
+		elseif core.stop() ~= true then
+			return false
+		end
 		if menubar.apply_configuration(snapshot.menubar) ~= true then return false end
 		if widget.apply_configuration(snapshot.widget) ~= true then return false end
 		for _, key in pairs(fields) do state[key] = clone(snapshot.state[key]) end

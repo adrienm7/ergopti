@@ -54,6 +54,16 @@ local function with_zenity(read_body, close_status, fn)
 		commands[#commands + 1] = command
 		return close_status == 0, read_body, close_status == 0 and nil or "command exited with status " .. close_status
 	end
+	-- The tray's prompts are asynchronous (text_prompt.ask_async): the entry
+	-- dialog is a child the loop watches, answered here as it exits.
+	local real_async = shell.run_async
+	shell.run_async = function(interpreter, args, options, on_done)
+		if args[2] ~= "--entry" then return real_async(interpreter, args, options, on_done) end
+		commands[#commands + 1] = table.concat(args, " ")
+		on_done({ ok = close_status == 0, stdout = read_body, code = close_status,
+			error = close_status == 0 and nil or "command exited with status " .. close_status })
+		return {}
+	end
 	io.popen = function(cmd)
 		commands[#commands + 1] = tostring(cmd)
 		return {
@@ -76,6 +86,7 @@ local function with_zenity(read_body, close_status, fn)
 	io.popen = real_popen
 	os.execute = real_execute
 	shell.exec_checked = real_checked
+	shell.run_async = real_async
 	if not ok then error(err, 0) end
 	return commands
 end

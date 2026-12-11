@@ -570,7 +570,32 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			try("metrics", "keystats.set_system_auth_filter_enabled", kl.set_system_auth_filter_enabled,
 				state.keystats_system_auth_filter_enabled)
 		end
+		--- Reads whether the engine already runs. Every preference rollback
+		--- re-runs this sync with Metrics ON; starting the running engine again
+		--- was the « M.start() called while already running » of the field log
+		--- (2026-12-08). Nil when the answer is unknown, recorded as a failure.
+		--- @return boolean|nil running
+		local function keystats_running()
+			if type(kl.is_running) ~= "function" then
+				record_failure("metrics", "keystats.is_running", "unavailable")
+				return nil
+			end
+			local read_ok, running = pcall(kl.is_running)
+			if not read_ok or type(running) ~= "boolean" then
+				record_failure("metrics", "keystats.is_running", running)
+				return nil
+			end
+			return running
+		end
+		local keystats_start_needed = false
 		if state.keystats_enabled then
+			local running = keystats_running()
+			if running == true then
+				Logger.debug(LOG, "Keystats already runs; the sync keeps the started engine.")
+			end
+			keystats_start_needed = running == false
+		end
+		if keystats_start_needed then
 			-- Keystats start is the single biggest boot cost (~1.3 s: SQLite open,
 			-- log-rotation offset replay, export setup). It only feeds typing
 			-- METRICS, so missing the first fraction of a second of keystrokes is
@@ -592,6 +617,12 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				if keystats_generation ~= _keystats_start_generation then return end
 				if scheduling then fired = true; return end
 				if type(kl.start) ~= "function" then return end
+				-- The delay and the UUID read leave room for another owner: a
+				-- menu toggle may have switched Metrics OFF or started it.
+				if not state.keystats_enabled or keystats_running() ~= false then
+					_keystats_start_pending = false
+					return
+				end
 				if not prepare(activate) then return end
 				local _t_kl = hs.timer.secondsSinceEpoch()
 				local start_ok, started = try("metrics", "keystats.start", kl.start, _shortcuts_ref)
@@ -622,7 +653,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				_keystats_start_generation = _keystats_start_generation + 1
 				_keystats_start_pending = false
 			elseif fired then activate() end
-		else
+		elseif not state.keystats_enabled then
 			if type(kl.stop) == "function" then
 				local stop_ok, stopped = try("metrics", "keystats.stop", kl.stop)
 				if not stop_ok or stopped ~= true then

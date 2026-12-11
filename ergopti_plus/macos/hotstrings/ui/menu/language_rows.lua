@@ -56,14 +56,19 @@ local function commit(ctx, field, value, after)
 end
 
 --- Loads again the group that holds a disabled entry, so the change applies now.
---- @param ctx table Menu context (keymap, hotfile_paths, do_reload).
+--- @param ctx table Menu context (keymap, hotfile_paths).
 --- @param key string The entry's key.
 --- @return boolean committed
 local function reload_group(ctx, key)
 	local group = Conflicts.parse_entry_key(key)
 	local path = type(ctx.hotfile_paths) == "table" and ctx.hotfile_paths[group] or nil
-	-- A group this session did not load reads the list when it loads.
-	if path == nil then return ctx.do_reload("menu") == true end
+	-- A group this session did not load holds no entry to drop: the list is
+	-- already published, and the loader skips the entry whenever the group
+	-- loads. Reloading Hammerspoon here changed nothing but cost ten seconds.
+	if path == nil then
+		Logger.info(LOG, "Group '%s' is not loaded; its entries follow the list when it loads.", tostring(group))
+		return true
+	end
 	if not ctx.keymap.is_group_enabled(group) then return true end
 	return ctx.keymap.reload_toml(group, path) == true
 end

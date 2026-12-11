@@ -108,14 +108,14 @@ helpers.describe("window titles: what is counted", function()
 		local writer = with_writer(function(keystats)
 			local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
 			local source = assert(file:read("*a")); assert(file:close())
-			local first = assert(source:find("\t\tprocess_lifecycle.onFocusChange(function(appName, windowTitle)", 1, true))
+			local first = assert(source:find("\t\tprocess_lifecycle.onFocusChange(function(appName, windowTitle, moved)", 1, true))
 			local last = assert(source:find("\n\t\tend)", first, true))
 			local code = "return function()\n" .. source:sub(first, last + #"\n\t\tend)" - 1) .. "\nend"
 			local env = setmetatable({
 				process_lifecycle = { onFocusChange = function(callback) callback("code", "Protected field title") end },
 				wrap_on_type = { end_selection_window = function() end },
 				engine = { reset = function() end }, keystats = keystats,
-				_polled_window = {},
+				_polled_window = {}, _navigation = { last = false },
 				secure_focus_guard = { prime = function() keystats.set_secure_field(true); return false end,
 					window_changed = function() end },
 				Monotonic = { now_ms = function() return 1000 end },

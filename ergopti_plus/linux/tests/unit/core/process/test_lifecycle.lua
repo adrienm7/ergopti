@@ -539,3 +539,31 @@ helpers.it("process polling recovers after an exception during initial snapshot"
 		helpers.assert_eq(quit, { "b" })
 	end)
 end)
+
+-- A browser retitles its window as its address bar is typed in. That is no
+-- focus move: the hotstrings reset at an unknown start then, or « ab », the
+-- retitle, « c » offered « c’est » mid-word (same-window-reset-mid-word,
+-- 2026-12-09). Another window or application still moves the focus.
+helpers.it("same-window-reset-mid-word: a title-only change is reported as no focus move", function()
+	local original = package.loaded["platform.focus.window_info"]
+	local app, title, native = "browser", "Start", "x11:1"
+	package.loaded["platform.focus.window_info"] = {
+		focused_snapshot = function() return { appId = app, windowTitle = title }, native end,
+	}
+	local ok, failure = pcall(function()
+		with_proc(AB, function(lifecycle)
+			local moves = {}
+			lifecycle.onFocusChange(function(_app, _title, moved) moves[#moves + 1] = moved end)
+			lifecycle.start(); lifecycle.tick(1)
+			title = "ab - Search"; lifecycle.tick(2)
+			native = "x11:2"; lifecycle.tick(3)
+			app = "editor"; lifecycle.tick(4)
+			-- start() takes the window in front as its baseline: the first tick
+			-- reports nothing, and the first retitle after it is no move.
+			helpers.assert_eq(moves, { false, true, true },
+				"every other window moves the focus, a retitle does not")
+		end)
+	end)
+	package.loaded["platform.focus.window_info"] = original
+	if not ok then error(failure, 0) end
+end)

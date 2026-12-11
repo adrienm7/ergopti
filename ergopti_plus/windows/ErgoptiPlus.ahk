@@ -1411,6 +1411,7 @@ BootProfile_Mark("Metrics/keystats started")
 #Include ui/layout_manager/composer_check.ahk
 #Include ui/layout_manager/source_store.ahk
 #Include diagnostics/ui/field_check/network_check.ahk
+#Include core/ui/adapters/choice_question.ahk
 #Include diagnostics/ui/field_check/field_report.ahk
 #Include core/network/proxy_override.ahk
 #Include hotstrings/ui/personal_info_editor/init.ahk
@@ -1633,6 +1634,13 @@ try {
 	}
 } catch as _DevSourceErr
 	LoggerError("ErgoptiPlus", "Developer source mode refused: {1}.", _DevSourceErr.Message)
+; An in-app field report its driver died under (a reload, a quit, a crash) is
+; told now, with the step it stopped at and its partial report's folder: its
+; window died with the previous instance. After FieldRun_Start, so a developer
+; run reads the clone's folder.
+try FieldReport_ShowInterruptedRun()
+catch as _FieldReportNoticeErr
+	LoggerError("ErgoptiPlus", "The interrupted field report notice failed: {1}.", _FieldReportNoticeErr.Message)
 if (_DriverStartupSmokeDir != "") {
 		if _DriverSmokeInputQuarantined
 				LoggerInfo("Lifecycle", "Startup smoke quarantined from session input.")

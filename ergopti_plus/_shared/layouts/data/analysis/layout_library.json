@@ -40,7 +40,7 @@
 			"name": "xkeyboard-config",
 			"url": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/tree/f4d3ed8bb830e4b695408fe1df5b3cb038b97926/symbols",
 			"commit": "f4d3ed8b",
-			"licence": "MIT (repository, its symbols/de, latin, level3, level5 and shift files); arrangements re-encoded with every level (the Neo family's Mod3 and Mod4) by tools/build/import-xkb-layouts.cjs, with the libX11 en_US.UTF-8 Compose table (commit bf893321, MIT/X11 notices), for the Neo family https://dl.neo-layout.org/XCompose (sequences of any length), and xorgproto-2024.1's keysymdef.h (MIT/X11 notices) for the keysyms; no file redistributed"
+			"licence": "MIT (repository, its symbols/de, it, latin, level3, level5 and shift files); arrangements re-encoded with every level (the Neo family's Mod3 and Mod4) by tools/build/import-xkb-layouts.cjs, with the libX11 en_US.UTF-8 Compose table (commit bf893321, MIT/X11 notices), for the Neo family https://dl.neo-layout.org/XCompose (sequences of any length), and xorgproto-2024.1's keysymdef.h (MIT/X11 notices) for the keysyms; no file redistributed"
 		},
 		"neo_layout": {
 			"name": "neo-layout.org",
@@ -122,6 +122,13 @@
 			"commit": "98b663bfa3",
 			"date": "2026-11-25",
 			"licence": "the repository's own Kalamine builds of earlier Ergopti versions (static/ergopti_plus/old/kalamine); arrangements re-encoded"
+		},
+		"erglace_ng_cyxae": {
+			"name": "Erglace-ng (cyxae)",
+			"url": "https://github.com/cyxae/erglace-ng/tree/cda815539f8a8872b8a51bbbf437dd2808b52061",
+			"commit": "cda815539f",
+			"date": "2025-11-04",
+			"licence": "no licence published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40"
 		}
 	},
 	"layouts": [
@@ -71341,6 +71348,2199 @@
 					"dead:grave": "`",
 					" ": "`",
 					" ": "`"
+				},
+				"tilde": {
+					"<": "≲",
+					"=": "≃",
+					">": "≳",
+					"dead:tilde": "~",
+					" ": "~",
+					" ": "~"
+				}
+			}
+		},
+		{
+			"id": "qwertz_ch",
+			"name": "QWERTZ (Swiss German)",
+			"language": "de",
+			"source": "x_keyboard",
+			"source_path": "layouts/ch.json",
+			"fingering": "standard",
+			"rows": {
+				"Backquote": ["§", "°", null, null],
+				"Digit1": ["1", "+", "|", "¦"],
+				"Digit2": ["2", "\"", "@", null],
+				"Digit3": ["3", "*", "#", null],
+				"Digit4": ["4", "ç", null, null],
+				"Digit5": ["5", "%", null, null],
+				"Digit6": ["6", "&", "¬", null],
+				"Digit7": ["7", "/", "¦", null],
+				"Digit8": ["8", "(", "¢", null],
+				"Digit9": ["9", ")", null, null],
+				"Digit0": ["0", "=", null, null],
+				"Minus": [
+					"'",
+					"?",
+					{
+						"dead": "acute"
+					},
+					null
+				],
+				"Equal": [
+					{
+						"dead": "circumflex"
+					},
+					{
+						"dead": "grave"
+					},
+					{
+						"dead": "tilde"
+					},
+					null
+				],
+				"KeyQ": ["q", "Q", null, null],
+				"KeyW": ["w", "W", null, null],
+				"KeyE": ["e", "E", "€", null],
+				"KeyR": ["r", "R", null, null],
+				"KeyT": ["t", "T", null, null],
+				"KeyY": ["z", "Z", null, null],
+				"KeyU": ["u", "U", null, null],
+				"KeyI": ["i", "I", null, null],
+				"KeyO": ["o", "O", null, null],
+				"KeyP": ["p", "P", null, null],
+				"BracketLeft": ["ü", "è", "[", null],
+				"BracketRight": [
+					{
+						"dead": "diaeresis"
+					},
+					"!",
+					"]",
+					null
+				],
+				"KeyA": ["a", "A", null, null],
+				"KeyS": ["s", "S", null, null],
+				"KeyD": ["d", "D", null, null],
+				"KeyF": ["f", "F", null, null],
+				"KeyG": ["g", "G", null, null],
+				"KeyH": ["h", "H", null, null],
+				"KeyJ": ["j", "J", null, null],
+				"KeyK": ["k", "K", null, null],
+				"KeyL": ["l", "L", null, null],
+				"Semicolon": ["ö", "é", null, null],
+				"Quote": ["ä", "à", "{", null],
+				"Backslash": ["$", "£", "}", null],
+				"IntlBackslash": ["<", ">", "\\", null],
+				"KeyZ": ["y", "Y", null, null],
+				"KeyX": ["x", "X", null, null],
+				"KeyC": ["c", "C", null, null],
+				"KeyV": ["v", "V", null, null],
+				"KeyB": ["b", "B", null, null],
+				"KeyN": ["n", "N", null, null],
+				"KeyM": ["m", "M", null, null],
+				"Comma": [",", ";", null, null],
+				"Period": [".", ":", null, null],
+				"Slash": ["-", "_", null, null],
+				"Space": [" ", " ", " ", " "]
+			},
+			"version": "2019-06-05",
+			"dead_rules": {
+				"acute": {
+					" ": "'",
+					"dead:acute": "´",
+					" ": "'",
+					" ": "'"
+				},
+				"circumflex": {
+					"0": "⁰",
+					"1": "¹",
+					"2": "²",
+					"3": "³",
+					"4": "⁴",
+					"5": "⁵",
+					"6": "⁶",
+					"7": "⁷",
+					"8": "⁸",
+					"9": "⁹",
+					"(": "⁽",
+					")": "⁾",
+					"+": "⁺",
+					"-": "⁻",
+					"=": "⁼",
+					"dead:circumflex": "^",
+					" ": "^",
+					" ": "^"
+				},
+				"diaeresis": {
+					" ": "\"",
+					"dead:diaeresis": "¨",
+					" ": "\"",
+					" ": "\""
+				},
+				"grave": {
+					"dead:grave": "`",
+					" ": "`",
+					" ": "`"
+				},
+				"tilde": {
+					"<": "≲",
+					"=": "≃",
+					">": "≳",
+					"dead:tilde": "~",
+					" ": "~",
+					" ": "~"
+				}
+			}
+		},
+		{
+			"id": "qwerty_it",
+			"name": "QWERTY (Italian)",
+			"language": "it",
+			"source": "xkeyboard_config",
+			"source_path": "symbols/it, basic",
+			"fingering": "standard",
+			"rows": {
+				"Digit1": ["1", "!", "¹", "¡"],
+				"Digit2": [
+					"2",
+					"\"",
+					"²",
+					{
+						"dead": "doubleacute"
+					}
+				],
+				"Digit3": [
+					"3",
+					"£",
+					"³",
+					{
+						"dead": "tilde"
+					}
+				],
+				"Digit4": ["4", "$", "¼", "⅛"],
+				"Digit5": ["5", "%", "½", "⅜"],
+				"Digit6": ["6", "&", "¬", "⅝"],
+				"Digit7": ["7", "/", "{", "⅞"],
+				"Digit8": ["8", "(", "[", "™"],
+				"Digit9": ["9", ")", "]", "±"],
+				"Digit0": [
+					"0",
+					"=",
+					"}",
+					{
+						"dead": "ogonek"
+					}
+				],
+				"Minus": ["'", "?", "`", "¿"],
+				"Equal": [
+					"ì",
+					"^",
+					"~",
+					{
+						"dead": "circumflex"
+					}
+				],
+				"KeyQ": ["q", "Q", "@", "Ω"],
+				"KeyW": ["w", "W", "ſ", "§"],
+				"KeyE": ["e", "E", "€", "¢"],
+				"KeyR": ["r", "R", "¶", "®"],
+				"KeyT": ["t", "T", "ŧ", "Ŧ"],
+				"KeyY": ["y", "Y", "←", "¥"],
+				"KeyU": ["u", "U", "↓", "↑"],
+				"KeyI": ["i", "I", "→", "ı"],
+				"KeyO": ["o", "O", "ø", "Ø"],
+				"KeyP": ["p", "P", "þ", "Þ"],
+				"BracketLeft": ["è", "é", "[", "{"],
+				"BracketRight": ["+", "*", "]", "}"],
+				"KeyA": ["a", "A", "æ", "Æ"],
+				"KeyS": ["s", "S", "ß", "ẞ"],
+				"KeyD": ["d", "D", "ð", "Ð"],
+				"KeyF": ["f", "F", "đ", "ª"],
+				"KeyG": ["g", "G", "ŋ", "Ŋ"],
+				"KeyH": ["h", "H", "ħ", "Ħ"],
+				"KeyJ": [
+					"j",
+					"J",
+					{
+						"dead": "hook"
+					},
+					{
+						"dead": "horn"
+					}
+				],
+				"KeyK": ["k", "K", "ĸ", "&"],
+				"KeyL": ["l", "L", "ł", "Ł"],
+				"Semicolon": [
+					"ò",
+					"ç",
+					"@",
+					{
+						"dead": "cedilla"
+					}
+				],
+				"Quote": [
+					"à",
+					"°",
+					"#",
+					{
+						"dead": "abovering"
+					}
+				],
+				"Backquote": ["\\", "|", "¬", "¦"],
+				"Backslash": [
+					"ù",
+					"§",
+					{
+						"dead": "grave"
+					},
+					{
+						"dead": "breve"
+					}
+				],
+				"KeyZ": ["z", "Z", "«", "<"],
+				"KeyX": ["x", "X", "»", ">"],
+				"KeyC": ["c", "C", "¢", "©"],
+				"KeyV": ["v", "V", "“", "‘"],
+				"KeyB": ["b", "B", "”", "’"],
+				"KeyN": ["n", "N", "ñ", "Ñ"],
+				"KeyM": ["m", "M", "µ", "º"],
+				"Comma": [
+					",",
+					";",
+					{
+						"dead": "acute"
+					},
+					"×"
+				],
+				"Period": [
+					".",
+					":",
+					"·",
+					{
+						"dead": "diaeresis"
+					}
+				],
+				"Slash": [
+					"-",
+					"_",
+					{
+						"dead": "macron"
+					},
+					"÷"
+				],
+				"IntlBackslash": ["<", ">", "«", "»"],
+				"Space": [" ", " ", null, null]
+			},
+			"dead_rules": {
+				"abovering": {
+					"dead:abovering": "°"
+				},
+				"acute>diaeresis": {
+					"U": "Ǘ",
+					"u": "ǘ",
+					"I": "Ḯ",
+					"i": "ḯ"
+				},
+				"acute>abovering": {
+					"A": "Ǻ",
+					"a": "ǻ"
+				},
+				"acute>cedilla": {
+					"C": "Ḉ",
+					"c": "ḉ"
+				},
+				"acute>macron": {
+					"E": "Ḗ",
+					"e": "ḗ",
+					"O": "Ṓ",
+					"o": "ṓ"
+				},
+				"acute>tilde": {
+					"O": "Ṍ",
+					"o": "ṍ",
+					"U": "Ṹ",
+					"u": "ṹ",
+					"a": "ã́",
+					"A": "Ã́",
+					"e": "ẽ́",
+					"E": "Ẽ́",
+					"i": "ĩ́",
+					"I": "Ĩ́"
+				},
+				"acute>circumflex": {
+					"A": "Ấ",
+					"a": "ấ",
+					"E": "Ế",
+					"e": "ế",
+					"O": "Ố",
+					"o": "ố"
+				},
+				"acute>breve": {
+					"A": "Ắ",
+					"a": "ắ"
+				},
+				"acute>horn": {
+					"O": "Ớ",
+					"o": "ớ",
+					"U": "Ứ",
+					"u": "ứ"
+				},
+				"acute": {
+					"dead:acute": "´",
+					"J": "J́",
+					"j": "j́",
+					"dead:diaeresis": {
+						"dead": "acute>diaeresis"
+					},
+					"dead:abovering": {
+						"dead": "acute>abovering"
+					},
+					"dead:cedilla": {
+						"dead": "acute>cedilla"
+					},
+					"dead:macron": {
+						"dead": "acute>macron"
+					},
+					"dead:tilde": {
+						"dead": "acute>tilde"
+					},
+					"dead:circumflex": {
+						"dead": "acute>circumflex"
+					},
+					"dead:breve": {
+						"dead": "acute>breve"
+					},
+					"dead:horn": {
+						"dead": "acute>horn"
+					},
+					"V": "Ǘ",
+					"v": "ǘ",
+					"ŋ": "ŋ́",
+					"Ŋ": "Ŋ́"
+				},
+				"breve>cedilla": {
+					"E": "Ḝ",
+					"e": "ḝ"
+				},
+				"breve": {
+					"dead:breve": "˘",
+					"dead:cedilla": {
+						"dead": "breve>cedilla"
+					},
+					"à": "ằ"
+				},
+				"cedilla": {
+					"dead:cedilla": "¸"
+				},
+				"circumflex>acute": {
+					"A": "Ấ",
+					"a": "ấ",
+					"E": "Ế",
+					"e": "ế",
+					"O": "Ố",
+					"o": "ố"
+				},
+				"circumflex>grave": {
+					"A": "Ầ",
+					"a": "ầ",
+					"E": "Ề",
+					"e": "ề",
+					"O": "Ồ",
+					"o": "ồ"
+				},
+				"circumflex>hook": {
+					"A": "Ẩ",
+					"a": "ẩ",
+					"E": "Ể",
+					"e": "ể",
+					"O": "Ổ",
+					"o": "ổ"
+				},
+				"circumflex": {
+					"0": "⁰",
+					"1": "¹",
+					"2": "²",
+					"3": "³",
+					"4": "⁴",
+					"5": "⁵",
+					"6": "⁶",
+					"7": "⁷",
+					"8": "⁸",
+					"9": "⁹",
+					"dead:circumflex": "^",
+					".": "·",
+					"+": "⁺",
+					"-": "⁻",
+					"=": "⁼",
+					"(": "⁽",
+					")": "⁾",
+					"à": "ầ",
+					"é": "ế",
+					"è": "ề",
+					"ò": "ồ",
+					"dead:acute": {
+						"dead": "circumflex>acute"
+					},
+					"dead:grave": {
+						"dead": "circumflex>grave"
+					},
+					"dead:hook": {
+						"dead": "circumflex>hook"
+					}
+				},
+				"diaeresis>tilde": {
+					"O": "Ṏ",
+					"o": "ṏ"
+				},
+				"diaeresis>macron": {
+					"U": "Ṻ",
+					"u": "ṻ"
+				},
+				"diaeresis": {
+					"dead:diaeresis": "¨",
+					"'": "̈́",
+					"dead:tilde": {
+						"dead": "diaeresis>tilde"
+					},
+					"dead:macron": {
+						"dead": "diaeresis>macron"
+					},
+					"ù": "ǜ"
+				},
+				"doubleacute": {
+					"dead:doubleacute": "˝"
+				},
+				"grave>diaeresis": {
+					"U": "Ǜ",
+					"u": "ǜ"
+				},
+				"grave>macron": {
+					"E": "Ḕ",
+					"e": "ḕ",
+					"O": "Ṑ",
+					"o": "ṑ"
+				},
+				"grave>circumflex": {
+					"A": "Ầ",
+					"a": "ầ",
+					"E": "Ề",
+					"e": "ề",
+					"O": "Ồ",
+					"o": "ồ"
+				},
+				"grave>breve": {
+					"A": "Ằ",
+					"a": "ằ"
+				},
+				"grave>horn": {
+					"O": "Ờ",
+					"o": "ờ",
+					"U": "Ừ",
+					"u": "ừ"
+				},
+				"grave>tilde": {
+					"a": "ã̀",
+					"A": "Ã̀",
+					"e": "ẽ̀",
+					"E": "Ẽ̀",
+					"i": "ĩ̀",
+					"I": "Ĩ̀",
+					"o": "õ̀",
+					"O": "Õ̀",
+					"u": "ũ̀",
+					"U": "Ũ̀"
+				},
+				"grave": {
+					"dead:grave": "`",
+					"dead:diaeresis": {
+						"dead": "grave>diaeresis"
+					},
+					"dead:macron": {
+						"dead": "grave>macron"
+					},
+					"dead:circumflex": {
+						"dead": "grave>circumflex"
+					},
+					"dead:breve": {
+						"dead": "grave>breve"
+					},
+					"dead:horn": {
+						"dead": "grave>horn"
+					},
+					"V": "Ǜ",
+					"v": "ǜ",
+					"dead:tilde": {
+						"dead": "grave>tilde"
+					},
+					"m": "m̀",
+					"M": "M̀",
+					"ŋ": "ŋ̀",
+					"Ŋ": "Ŋ̀"
+				},
+				"hook>circumflex": {
+					"A": "Ẩ",
+					"a": "ẩ",
+					"E": "Ể",
+					"e": "ể",
+					"O": "Ổ",
+					"o": "ổ"
+				},
+				"hook>breve": {
+					"A": "Ẳ",
+					"a": "ẳ"
+				},
+				"hook>horn": {
+					"O": "Ở",
+					"o": "ở",
+					"U": "Ử",
+					"u": "ử"
+				},
+				"hook": {
+					"A": "Ả",
+					"a": "ả",
+					"dead:circumflex": {
+						"dead": "hook>circumflex"
+					},
+					"dead:breve": {
+						"dead": "hook>breve"
+					},
+					"E": "Ẻ",
+					"e": "ẻ",
+					"I": "Ỉ",
+					"i": "ỉ",
+					"O": "Ỏ",
+					"o": "ỏ",
+					"dead:horn": {
+						"dead": "hook>horn"
+					},
+					"U": "Ủ",
+					"u": "ủ",
+					"Y": "Ỷ",
+					"y": "ỷ",
+					"B": "Ɓ",
+					"b": "ɓ",
+					"C": "Ƈ",
+					"c": "ƈ",
+					"D": "Ɗ",
+					"d": "ɗ",
+					"F": "Ƒ",
+					"f": "ƒ",
+					"G": "Ɠ",
+					"g": "ɠ",
+					"h": "ɦ",
+					"K": "Ƙ",
+					"k": "ƙ",
+					"M": "Ɱ",
+					"m": "ɱ",
+					"N": "Ɲ",
+					"n": "ɲ",
+					"P": "Ƥ",
+					"p": "ƥ",
+					"q": "ʠ",
+					"r": "ɼ",
+					"s": "ʂ",
+					"T": "Ƭ",
+					"t": "ƭ",
+					"V": "Ʋ",
+					"v": "ʋ",
+					"W": "Ⱳ",
+					"w": "ⱳ",
+					"Z": "Ȥ",
+					"z": "ȥ",
+					"dead:hook": "̉"
+				},
+				"horn": {
+					"O": "Ơ",
+					"o": "ơ",
+					"U": "Ư",
+					"u": "ư",
+					"ò": "ờ",
+					"ù": "ừ",
+					"dead:horn": "̛"
+				},
+				"macron>diaeresis": {
+					"U": "Ǖ",
+					"u": "ǖ",
+					"A": "Ǟ",
+					"a": "ǟ",
+					"O": "Ȫ",
+					"o": "ȫ"
+				},
+				"macron>ogonek": {
+					"O": "Ǭ",
+					"o": "ǭ"
+				},
+				"macron>tilde": {
+					"O": "Ȭ",
+					"o": "ȭ"
+				},
+				"macron": {
+					"dead:macron": "¯",
+					"dead:diaeresis": {
+						"dead": "macron>diaeresis"
+					},
+					"dead:ogonek": {
+						"dead": "macron>ogonek"
+					},
+					"dead:tilde": {
+						"dead": "macron>tilde"
+					},
+					"é": "ḗ",
+					"è": "ḕ",
+					"ò": "ṑ",
+					"V": "Ǖ",
+					"v": "ǖ"
+				},
+				"ogonek": {
+					"dead:ogonek": "˛"
+				},
+				"tilde>circumflex": {
+					"A": "Ẫ",
+					"a": "ẫ",
+					"E": "Ễ",
+					"e": "ễ",
+					"O": "Ỗ",
+					"o": "ỗ"
+				},
+				"tilde>breve": {
+					"A": "Ẵ",
+					"a": "ẵ"
+				},
+				"tilde>horn": {
+					"O": "Ỡ",
+					"o": "ỡ",
+					"U": "Ữ",
+					"u": "ữ"
+				},
+				"tilde": {
+					"dead:tilde": "~",
+					"dead:circumflex": {
+						"dead": "tilde>circumflex"
+					},
+					"dead:breve": {
+						"dead": "tilde>breve"
+					},
+					"dead:horn": {
+						"dead": "tilde>horn"
+					},
+					"=": "≃",
+					"<": "≲",
+					">": "≳"
+				}
+			}
+		},
+		{
+			"id": "qwerty_no",
+			"name": "QWERTY (Norwegian)",
+			"language": "no",
+			"source": "x_keyboard",
+			"source_path": "layouts/no.json",
+			"fingering": "standard",
+			"rows": {
+				"Backquote": ["|", "§", null, null],
+				"Digit1": ["1", "!", null, null],
+				"Digit2": ["2", "\"", "@", null],
+				"Digit3": ["3", "#", "£", null],
+				"Digit4": ["4", "¤", "§", null],
+				"Digit5": ["5", "%", null, null],
+				"Digit6": ["6", "&", null, null],
+				"Digit7": ["7", "/", "{", null],
+				"Digit8": ["8", "(", "[", null],
+				"Digit9": ["9", ")", "]", null],
+				"Digit0": ["0", "=", "}", null],
+				"Minus": ["+", "?", null, null],
+				"Equal": [
+					"\\",
+					{
+						"dead": "grave"
+					},
+					{
+						"dead": "acute"
+					},
+					null
+				],
+				"KeyQ": ["q", "Q", null, null],
+				"KeyW": ["w", "W", null, null],
+				"KeyE": ["e", "E", "€", null],
+				"KeyR": ["r", "R", null, null],
+				"KeyT": ["t", "T", null, null],
+				"KeyY": ["y", "Y", null, null],
+				"KeyU": ["u", "U", null, null],
+				"KeyI": ["i", "I", null, null],
+				"KeyO": ["o", "O", null, null],
+				"KeyP": ["p", "P", null, null],
+				"BracketLeft": ["å", "Å", null, null],
+				"BracketRight": [
+					{
+						"dead": "diaeresis"
+					},
+					{
+						"dead": "circumflex"
+					},
+					{
+						"dead": "tilde"
+					},
+					null
+				],
+				"KeyA": ["a", "A", null, null],
+				"KeyS": ["s", "S", null, null],
+				"KeyD": ["d", "D", null, null],
+				"KeyF": ["f", "F", null, null],
+				"KeyG": ["g", "G", null, null],
+				"KeyH": ["h", "H", null, null],
+				"KeyJ": ["j", "J", null, null],
+				"KeyK": ["k", "K", null, null],
+				"KeyL": ["l", "L", null, null],
+				"Semicolon": ["ø", "Ø", "ö", "Ö"],
+				"Quote": ["æ", "Æ", "ä", "Ä"],
+				"Backslash": ["'", "*", null, null],
+				"IntlBackslash": ["<", ">", null, null],
+				"KeyZ": ["z", "Z", null, null],
+				"KeyX": ["x", "X", null, null],
+				"KeyC": ["c", "C", null, null],
+				"KeyV": ["v", "V", null, null],
+				"KeyB": ["b", "B", null, null],
+				"KeyN": ["n", "N", null, null],
+				"KeyM": ["m", "M", "µ", null],
+				"Comma": [",", ";", null, null],
+				"Period": [".", ":", null, null],
+				"Slash": ["-", "_", null, null],
+				"Space": [" ", " ", " ", " "]
+			},
+			"version": "2019-06-05",
+			"dead_rules": {
+				"acute": {
+					" ": "'",
+					"dead:acute": "´",
+					" ": "'",
+					" ": "'"
+				},
+				"circumflex": {
+					"0": "⁰",
+					"1": "¹",
+					"2": "²",
+					"3": "³",
+					"4": "⁴",
+					"5": "⁵",
+					"6": "⁶",
+					"7": "⁷",
+					"8": "⁸",
+					"9": "⁹",
+					"(": "⁽",
+					")": "⁾",
+					"+": "⁺",
+					"-": "⁻",
+					"=": "⁼",
+					"dead:circumflex": "^",
+					" ": "^",
+					" ": "^"
+				},
+				"diaeresis": {
+					" ": "\"",
+					"dead:diaeresis": "¨",
+					" ": "\"",
+					" ": "\""
+				},
+				"grave": {
+					"dead:grave": "`",
+					" ": "`",
+					" ": "`"
+				},
+				"tilde": {
+					"<": "≲",
+					"=": "≃",
+					">": "≳",
+					"dead:tilde": "~",
+					" ": "~",
+					" ": "~"
+				}
+			}
+		},
+		{
+			"id": "qwerty_pt",
+			"name": "QWERTY (Portuguese)",
+			"language": "pt",
+			"source": "x_keyboard",
+			"source_path": "layouts/pt.json",
+			"fingering": "standard",
+			"rows": {
+				"Backquote": ["\\", "|", null, null],
+				"Digit1": ["1", "!", null, null],
+				"Digit2": ["2", "\"", "@", null],
+				"Digit3": ["3", "#", "£", null],
+				"Digit4": ["4", "$", "§", null],
+				"Digit5": ["5", "%", null, null],
+				"Digit6": ["6", "&", null, null],
+				"Digit7": ["7", "/", "{", null],
+				"Digit8": ["8", "(", "[", null],
+				"Digit9": ["9", ")", "]", null],
+				"Digit0": ["0", "=", "}", null],
+				"Minus": ["'", "?", null, null],
+				"Equal": ["«", "»", null, null],
+				"KeyQ": ["q", "Q", null, null],
+				"KeyW": ["w", "W", null, null],
+				"KeyE": ["e", "E", "€", null],
+				"KeyR": ["r", "R", null, null],
+				"KeyT": ["t", "T", null, null],
+				"KeyY": ["y", "Y", null, null],
+				"KeyU": ["u", "U", null, null],
+				"KeyI": ["i", "I", null, null],
+				"KeyO": ["o", "O", null, null],
+				"KeyP": ["p", "P", null, null],
+				"BracketLeft": [
+					"+",
+					"*",
+					{
+						"dead": "diaeresis"
+					},
+					null
+				],
+				"BracketRight": [
+					{
+						"dead": "acute"
+					},
+					{
+						"dead": "grave"
+					},
+					null,
+					null
+				],
+				"KeyA": ["a", "A", null, null],
+				"KeyS": ["s", "S", null, null],
+				"KeyD": ["d", "D", null, null],
+				"KeyF": ["f", "F", null, null],
+				"KeyG": ["g", "G", null, null],
+				"KeyH": ["h", "H", null, null],
+				"KeyJ": ["j", "J", null, null],
+				"KeyK": ["k", "K", null, null],
+				"KeyL": ["l", "L", null, null],
+				"Semicolon": ["ç", "Ç", null, null],
+				"Quote": ["º", "ª", null, null],
+				"Backslash": [
+					{
+						"dead": "tilde"
+					},
+					{
+						"dead": "circumflex"
+					},
+					null,
+					null
+				],
+				"IntlBackslash": ["<", ">", "\\", null],
+				"KeyZ": ["z", "Z", null, null],
+				"KeyX": ["x", "X", null, null],
+				"KeyC": ["c", "C", null, null],
+				"KeyV": ["v", "V", null, null],
+				"KeyB": ["b", "B", null, null],
+				"KeyN": ["n", "N", null, null],
+				"KeyM": ["m", "M", null, null],
+				"Comma": [",", ";", null, null],
+				"Period": [".", ":", null, null],
+				"Slash": ["-", "_", null, null],
+				"Space": [" ", " ", " ", " "]
+			},
+			"version": "2019-06-05",
+			"dead_rules": {
+				"acute": {
+					" ": "'",
+					"dead:acute": "´",
+					" ": "'",
+					" ": "'"
+				},
+				"circumflex": {
+					"0": "⁰",
+					"1": "¹",
+					"2": "²",
+					"3": "³",
+					"4": "⁴",
+					"5": "⁵",
+					"6": "⁶",
+					"7": "⁷",
+					"8": "⁸",
+					"9": "⁹",
+					"(": "⁽",
+					")": "⁾",
+					"+": "⁺",
+					"-": "⁻",
+					"=": "⁼",
+					"dead:circumflex": "^",
+					" ": "^",
+					" ": "^"
+				},
+				"diaeresis": {
+					" ": "\"",
+					"dead:diaeresis": "¨",
+					" ": "\"",
+					" ": "\""
+				},
+				"grave": {
+					"dead:grave": "`",
+					" ": "`",
+					" ": "`"
+				},
+				"tilde": {
+					"<": "≲",
+					"=": "≃",
+					">": "≳",
+					"dead:tilde": "~",
+					" ": "~",
+					" ": "~"
+				}
+			}
+		},
+		{
+			"id": "qwerty_br",
+			"name": "QWERTY (Brazilian ABNT2)",
+			"language": "pt",
+			"source": "x_keyboard",
+			"source_path": "layouts/br.json",
+			"fingering": "standard",
+			"rows": {
+				"Backquote": ["'", "\"", null, null],
+				"Digit1": ["1", "!", "¹", null],
+				"Digit2": ["2", "@", "²", null],
+				"Digit3": ["3", "#", "³", null],
+				"Digit4": ["4", "$", "£", null],
+				"Digit5": ["5", "%", "¢", null],
+				"Digit6": [
+					"6",
+					{
+						"dead": "diaeresis"
+					},
+					"¬",
+					null
+				],
+				"Digit7": ["7", "&", null, null],
+				"Digit8": ["8", "*", null, null],
+				"Digit9": ["9", "(", null, null],
+				"Digit0": ["0", ")", null, null],
+				"Minus": ["-", "_", null, null],
+				"Equal": ["=", "+", "§", null],
+				"KeyQ": ["q", "Q", "/", null],
+				"KeyW": ["w", "W", "?", null],
+				"KeyE": ["e", "E", "€", null],
+				"KeyR": ["r", "R", null, null],
+				"KeyT": ["t", "T", null, null],
+				"KeyY": ["y", "Y", null, null],
+				"KeyU": ["u", "U", null, null],
+				"KeyI": ["i", "I", null, null],
+				"KeyO": ["o", "O", null, null],
+				"KeyP": ["p", "P", null, null],
+				"BracketLeft": [
+					{
+						"dead": "acute"
+					},
+					{
+						"dead": "grave"
+					},
+					null,
+					null
+				],
+				"BracketRight": ["[", "{", "ª", null],
+				"KeyA": ["a", "A", null, null],
+				"KeyS": ["s", "S", null, null],
+				"KeyD": ["d", "D", null, null],
+				"KeyF": ["f", "F", null, null],
+				"KeyG": ["g", "G", null, null],
+				"KeyH": ["h", "H", null, null],
+				"KeyJ": ["j", "J", null, null],
+				"KeyK": ["k", "K", null, null],
+				"KeyL": ["l", "L", null, null],
+				"Semicolon": ["ç", "Ç", null, null],
+				"Quote": [
+					{
+						"dead": "tilde"
+					},
+					{
+						"dead": "circumflex"
+					},
+					null,
+					null
+				],
+				"Backslash": ["]", "}", "º", null],
+				"IntlBackslash": ["\\", "|", null, null],
+				"KeyZ": ["z", "Z", null, null],
+				"KeyX": ["x", "X", null, null],
+				"KeyC": ["c", "C", "₢", null],
+				"KeyV": ["v", "V", null, null],
+				"KeyB": ["b", "B", null, null],
+				"KeyN": ["n", "N", null, null],
+				"KeyM": ["m", "M", null, null],
+				"Comma": [",", "<", null, null],
+				"Period": [".", ">", null, null],
+				"Slash": [";", ":", null, null],
+				"Space": [" ", " ", " ", " "],
+				"IntlRo": ["/", "?", null, null]
+			},
+			"version": "2019-06-05",
+			"dead_rules": {
+				"acute": {
+					" ": "'",
+					"dead:acute": "´",
+					" ": "'",
+					" ": "'"
+				},
+				"circumflex": {
+					"0": "⁰",
+					"1": "¹",
+					"2": "²",
+					"3": "³",
+					"4": "⁴",
+					"5": "⁵",
+					"6": "⁶",
+					"7": "⁷",
+					"8": "⁸",
+					"9": "⁹",
+					"(": "⁽",
+					")": "⁾",
+					"+": "⁺",
+					"-": "⁻",
+					"=": "⁼",
+					"dead:circumflex": "^",
+					" ": "^",
+					" ": "^"
+				},
+				"diaeresis": {
+					" ": "\"",
+					"dead:diaeresis": "¨",
+					" ": "\"",
+					" ": "\""
+				},
+				"grave": {
+					"dead:grave": "`",
+					" ": "`",
+					" ": "`"
+				},
+				"tilde": {
+					"<": "≲",
+					"=": "≃",
+					">": "≳",
+					"dead:tilde": "~",
+					" ": "~",
+					" ": "~"
+				}
+			}
+		},
+		{
+			"id": "qwerty_se",
+			"name": "QWERTY (Swedish)",
+			"language": "sv",
+			"source": "x_keyboard",
+			"source_path": "layouts/se.json",
+			"fingering": "standard",
+			"rows": {
+				"Backquote": ["§", "½", null, null],
+				"Digit1": ["1", "!", null, null],
+				"Digit2": ["2", "\"", "@", null],
+				"Digit3": ["3", "#", "£", null],
+				"Digit4": ["4", "¤", "§", null],
+				"Digit5": ["5", "%", null, null],
+				"Digit6": ["6", "&", null, null],
+				"Digit7": ["7", "/", "{", null],
+				"Digit8": ["8", "(", "[", null],
+				"Digit9": ["9", ")", "]", null],
+				"Digit0": ["0", "=", "}", null],
+				"Minus": ["+", "?", "\\", null],
+				"Equal": [
+					{
+						"dead": "acute"
+					},
+					{
+						"dead": "grave"
+					},
+					null,
+					null
+				],
+				"KeyQ": ["q", "Q", null, null],
+				"KeyW": ["w", "W", null, null],
+				"KeyE": ["e", "E", "€", null],
+				"KeyR": ["r", "R", null, null],
+				"KeyT": ["t", "T", null, null],
+				"KeyY": ["y", "Y", null, null],
+				"KeyU": ["u", "U", null, null],
+				"KeyI": ["i", "I", null, null],
+				"KeyO": ["o", "O", null, null],
+				"KeyP": ["p", "P", null, null],
+				"BracketLeft": ["å", "Å", null, null],
+				"BracketRight": [
+					{
+						"dead": "diaeresis"
+					},
+					{
+						"dead": "circumflex"
+					},
+					{
+						"dead": "tilde"
+					},
+					null
+				],
+				"KeyA": ["a", "A", null, null],
+				"KeyS": ["s", "S", null, null],
+				"KeyD": ["d", "D", null, null],
+				"KeyF": ["f", "F", null, null],
+				"KeyG": ["g", "G", null, null],
+				"KeyH": ["h", "H", null, null],
+				"KeyJ": ["j", "J", null, null],
+				"KeyK": ["k", "K", null, null],
+				"KeyL": ["l", "L", null, null],
+				"Semicolon": ["ö", "Ö", "ø", "Ø"],
+				"Quote": ["ä", "Ä", "æ", "Æ"],
+				"Backslash": ["'", "*", null, null],
+				"IntlBackslash": ["<", ">", "|", "¦"],
+				"KeyZ": ["z", "Z", null, null],
+				"KeyX": ["x", "X", null, null],
+				"KeyC": ["c", "C", null, null],
+				"KeyV": ["v", "V", null, null],
+				"KeyB": ["b", "B", null, null],
+				"KeyN": ["n", "N", null, null],
+				"KeyM": ["m", "M", "µ", null],
+				"Comma": [",", ";", null, null],
+				"Period": [".", ":", null, null],
+				"Slash": ["-", "_", null, null],
+				"Space": [" ", " ", " ", " "]
+			},
+			"version": "2019-06-05",
+			"dead_rules": {
+				"acute": {
+					" ": "'",
+					"dead:acute": "´",
+					" ": "'",
+					" ": "'"
+				},
+				"circumflex": {
+					"0": "⁰",
+					"1": "¹",
+					"2": "²",
+					"3": "³",
+					"4": "⁴",
+					"5": "⁵",
+					"6": "⁶",
+					"7": "⁷",
+					"8": "⁸",
+					"9": "⁹",
+					"(": "⁽",
+					")": "⁾",
+					"+": "⁺",
+					"-": "⁻",
+					"=": "⁼",
+					"dead:circumflex": "^",
+					" ": "^",
+					" ": "^"
+				},
+				"diaeresis": {
+					" ": "\"",
+					"dead:diaeresis": "¨",
+					" ": "\"",
+					" ": "\""
+				},
+				"grave": {
+					"dead:grave": "`",
+					" ": "`",
+					" ": "`"
+				},
+				"tilde": {
+					"<": "≲",
+					"=": "≃",
+					">": "≳",
+					"dead:tilde": "~",
+					" ": "~",
+					" ": "~"
+				}
+			}
+		},
+		{
+			"id": "erglace_ng",
+			"name": "Erglace-ng",
+			"language": "fr",
+			"source": "erglace_ng_cyxae",
+			"source_path": "erglace-ng.toml",
+			"fingering": "standard",
+			"rows": {
+				"Backquote": ["`", "~", null, null],
+				"Digit1": ["1", "€", "₁", "¹"],
+				"Digit2": ["2", "«", "₂", "²"],
+				"Digit3": ["3", "»", "₃", "³"],
+				"Digit4": ["4", "$", "₄", "⁴"],
+				"Digit5": ["5", "%", "₅", "⁵"],
+				"Digit6": ["6", "^", "₆", "⁶"],
+				"Digit7": ["7", "&", "₇", "⁷"],
+				"Digit8": ["8", "*", "₈", "⁸"],
+				"Digit9": ["9", "#", "₉", "⁹"],
+				"Digit0": ["0", "@", "₀", "⁰"],
+				"Minus": ["/", "_", null, null],
+				"Equal": ["=", "+", null, null],
+				"KeyQ": [
+					"q",
+					"Q",
+					"^",
+					{
+						"dead": "circumflex"
+					}
+				],
+				"KeyW": ["c", "C", "<", "≤"],
+				"KeyE": ["l", "L", ">", "≥"],
+				"KeyR": [
+					"d",
+					"D",
+					"$",
+					{
+						"dead": "currency"
+					}
+				],
+				"KeyT": ["w", "W", "%", "‰"],
+				"KeyY": [
+					"k",
+					"K",
+					"@",
+					{
+						"dead": "abovering"
+					}
+				],
+				"KeyU": ["h", "H", "&", null],
+				"KeyI": ["o", "O", "*", "×"],
+				"KeyO": [
+					{
+						"dead": "odk"
+					},
+					"!",
+					"'",
+					{
+						"dead": "acute"
+					}
+				],
+				"KeyP": [
+					"j",
+					"J",
+					"`",
+					{
+						"dead": "grave"
+					}
+				],
+				"BracketLeft": ["[", "{", null, null],
+				"BracketRight": ["]", "}", null, null],
+				"KeyA": [
+					"r",
+					"R",
+					"{",
+					{
+						"dead": "caron"
+					}
+				],
+				"KeyS": ["s", "S", "(", null],
+				"KeyD": ["n", "N", ")", null],
+				"KeyF": [
+					"t",
+					"T",
+					"}",
+					{
+						"dead": "abovedot"
+					}
+				],
+				"KeyG": ["g", "G", "=", "≠"],
+				"KeyH": [
+					"f",
+					"F",
+					"\\",
+					{
+						"dead": "stroke"
+					}
+				],
+				"KeyJ": ["u", "U", "+", "±"],
+				"KeyK": [
+					"e",
+					"E",
+					"-",
+					{
+						"dead": "macron"
+					}
+				],
+				"KeyL": ["i", "I", "/", "÷"],
+				"Semicolon": [
+					"a",
+					"A",
+					"\"",
+					{
+						"dead": "doubleacute"
+					}
+				],
+				"Quote": ["'", "\"", null, null],
+				"Backslash": ["\\", "|", null, null],
+				"IntlBackslash": ["<", ">", null, null],
+				"KeyZ": [
+					"x",
+					"X",
+					"~",
+					{
+						"dead": "tilde"
+					}
+				],
+				"KeyX": [
+					"v",
+					"V",
+					"[",
+					{
+						"dead": "belowcomma"
+					}
+				],
+				"KeyC": [
+					"m",
+					"M",
+					"]",
+					{
+						"dead": "ogonek"
+					}
+				],
+				"KeyV": ["p", "P", "|", "¦"],
+				"KeyB": ["b", "B", "#", null],
+				"KeyN": ["z", "Z", null, null],
+				"KeyM": [
+					",",
+					";",
+					{
+						"dead": "cedilla"
+					},
+					null
+				],
+				"Comma": ["-", "?", "¬", null],
+				"Period": ["y", "Y", null, null],
+				"Slash": [
+					".",
+					":",
+					{
+						"dead": "breve"
+					},
+					null
+				],
+				"Space": [" ", " ", " ", " "]
+			},
+			"version": "0.9.0",
+			"dead_rules": {
+				"abovedot": {
+					"L": "Ŀ",
+					"dead:abovedot": "˙",
+					"i": "ı",
+					"j": "ȷ",
+					"l": "ŀ",
+					" ": "˙",
+					" ": "˙"
+				},
+				"abovering": {
+					"dead:abovering": "˚",
+					" ": "˚",
+					" ": "˚"
+				},
+				"acute": {
+					" ": "'",
+					"dead:acute": "´",
+					" ": "'",
+					" ": "'"
+				},
+				"belowcomma": {
+					" ": ",",
+					"dead:belowcomma": ",",
+					" ": ",",
+					" ": ","
+				},
+				"breve": {
+					"dead:breve": "˘",
+					" ": "˘",
+					" ": "˘"
+				},
+				"caron": {
+					"0": "₀",
+					"1": "₁",
+					"2": "₂",
+					"3": "₃",
+					"4": "₄",
+					"5": "₅",
+					"6": "₆",
+					"7": "₇",
+					"8": "₈",
+					"9": "₉",
+					"(": "₍",
+					")": "₎",
+					"+": "₊",
+					"-": "₋",
+					"=": "₌",
+					"dead:caron": "ˇ",
+					" ": "ˇ",
+					" ": "ˇ"
+				},
+				"cedilla": {
+					"dead:cedilla": "¸",
+					" ": "¸",
+					" ": "¸"
+				},
+				"circumflex": {
+					"0": "⁰",
+					"1": "¹",
+					"2": "²",
+					"3": "³",
+					"4": "⁴",
+					"5": "⁵",
+					"6": "⁶",
+					"7": "⁷",
+					"8": "⁸",
+					"9": "⁹",
+					"(": "⁽",
+					")": "⁾",
+					"+": "⁺",
+					"-": "⁻",
+					"=": "⁼",
+					"dead:circumflex": "^",
+					" ": "^",
+					" ": "^"
+				},
+				"currency": {
+					" ": "¤",
+					"A": "₳",
+					"B": "₱",
+					"C": "₡",
+					"D": "₯",
+					"E": "₠",
+					"F": "₣",
+					"G": "₲",
+					"H": "₴",
+					"I": "៛",
+					"K": "₭",
+					"L": "₤",
+					"M": "ℳ",
+					"N": "₦",
+					"O": "૱",
+					"P": "₧",
+					"R": "₨",
+					"S": "$",
+					"T": "₮",
+					"U": "圓",
+					"W": "₩",
+					"Y": "円",
+					"a": "؋",
+					"b": "฿",
+					"c": "¢",
+					"d": "₫",
+					"dead:currency": "¤",
+					"e": "€",
+					"f": "ƒ",
+					"g": "₲",
+					"h": "₴",
+					"i": "﷼",
+					"k": "₭",
+					"l": "£",
+					"m": "₥",
+					"n": "₦",
+					"o": "௹",
+					"p": "₰",
+					"r": "₢",
+					"s": "₪",
+					"t": "৳",
+					"u": "元",
+					"w": "₩",
+					"y": "¥",
+					" ": "¤",
+					" ": "¤"
+				},
+				"diaeresis": {
+					" ": "\"",
+					"A": "Ä",
+					"E": "Ë",
+					"H": "Ḧ",
+					"I": "Ï",
+					"O": "Ö",
+					"U": "Ü",
+					"W": "Ẅ",
+					"X": "Ẍ",
+					"Y": "Ÿ",
+					"a": "ä",
+					"e": "ë",
+					"h": "ḧ",
+					"i": "ï",
+					"o": "ö",
+					"t": "ẗ",
+					"u": "ü",
+					"w": "ẅ",
+					"x": "ẍ",
+					"y": "ÿ",
+					" ": "\"",
+					" ": "\""
+				},
+				"doubleacute": {
+					" ": "”",
+					"dead:doubleacute": "˝",
+					" ": "”",
+					" ": "”"
+				},
+				"grave": {
+					"dead:grave": "`",
+					" ": "`",
+					" ": "`"
+				},
+				"greek": {
+					" ": "µ",
+					"A": "Α",
+					"B": "Β",
+					"D": "Δ",
+					"E": "Ε",
+					"F": "Φ",
+					"G": "Γ",
+					"H": "Η",
+					"I": "Ι",
+					"J": "Θ",
+					"K": "Κ",
+					"L": "Λ",
+					"M": "Μ",
+					"N": "Ν",
+					"O": "Ο",
+					"P": "Π",
+					"Q": "Χ",
+					"R": "Ρ",
+					"S": "Σ",
+					"T": "Τ",
+					"U": "Υ",
+					"W": "Ω",
+					"X": "Ξ",
+					"Y": "Ψ",
+					"Z": "Ζ",
+					"a": "α",
+					"b": "β",
+					"d": "δ",
+					"e": "ε",
+					"f": "φ",
+					"g": "γ",
+					"h": "η",
+					"i": "ι",
+					"j": "θ",
+					"k": "κ",
+					"l": "λ",
+					"m": "μ",
+					"n": "ν",
+					"o": "ο",
+					"p": "π",
+					"q": "χ",
+					"r": "ρ",
+					"s": "σ",
+					"t": "τ",
+					"u": "υ",
+					"w": "ω",
+					"x": "ξ",
+					"y": "ψ",
+					"z": "ζ",
+					" ": "µ",
+					" ": "µ"
+				},
+				"macron": {
+					"dead:macron": "ˉ",
+					" ": "¯",
+					" ": "¯"
+				},
+				"odk": {
+					"0": "°",
+					"1": "„",
+					"2": "“",
+					"3": "”",
+					"4": "¢",
+					"5": "‰",
+					"8": "§",
+					"9": "¶",
+					" ": "’",
+					"!": "¡",
+					"+": "±",
+					",": "–",
+					"-": "‑",
+					"/": "÷",
+					"=": "≠",
+					"?": "¿",
+					"A": "Æ",
+					"C": "Ç",
+					"E": "Ê",
+					"F": "Û",
+					"H": "È",
+					"I": "Ï",
+					"J": "Â",
+					"K": "Ù",
+					"L": "Ñ",
+					"N": "Î",
+					"O": "Ô",
+					"P": "•",
+					"R": "Œ",
+					"S": "_",
+					"T": "À",
+					"U": "É",
+					"V": "ẞ",
+					"_": "–",
+					"a": "æ",
+					"b": "…",
+					"c": "ç",
+					"dead:odk": {
+						"dead": "diaeresis"
+					},
+					"e": "ê",
+					"f": "û",
+					"g": {
+						"dead": "greek"
+					},
+					"h": "è",
+					"i": "ï",
+					"j": "â",
+					"k": "ù",
+					"l": "ñ",
+					"m": "µ",
+					"n": "î",
+					"o": "ô",
+					"p": "·",
+					"r": "œ",
+					"s": "_",
+					"t": "à",
+					"u": "é",
+					"v": "ß",
+					"z": "—",
+					" ": "’",
+					"«": "‘",
+					"»": "’",
+					" ": "’",
+					"€": "‚"
+				},
+				"ogonek": {
+					"dead:ogonek": "˛",
+					" ": "˛",
+					" ": "˛"
+				},
+				"stroke": {
+					" ": "/",
+					"<": "≮",
+					"=": "≠",
+					">": "≯",
+					"A": "Ⱥ",
+					"B": "Ƀ",
+					"C": "Ȼ",
+					"D": "Đ",
+					"E": "Ɇ",
+					"G": "Ǥ",
+					"H": "Ħ",
+					"I": "Ɨ",
+					"J": "Ɉ",
+					"L": "Ł",
+					"O": "Ø",
+					"P": "Ᵽ",
+					"R": "Ɍ",
+					"T": "Ŧ",
+					"U": "Ʉ",
+					"Y": "Ɏ",
+					"Z": "Ƶ",
+					"a": "ⱥ",
+					"b": "ƀ",
+					"c": "ȼ",
+					"d": "đ",
+					"dead:stroke": "/",
+					"e": "ɇ",
+					"g": "ǥ",
+					"h": "ħ",
+					"i": "ɨ",
+					"j": "ɉ",
+					"l": "ł",
+					"o": "ø",
+					"p": "ᵽ",
+					"r": "ɍ",
+					"t": "ŧ",
+					"u": "ʉ",
+					"y": "ɏ",
+					"z": "ƶ",
+					" ": "/",
+					" ": "/",
+					"≤": "≰",
+					"≥": "≱"
+				},
+				"tilde": {
+					"<": "≲",
+					"=": "≃",
+					">": "≳",
+					"dead:tilde": "~",
+					" ": "~",
+					" ": "~"
+				}
+			}
+		},
+		{
+			"id": "erglace_ng_hummingbird",
+			"name": "Erglace-ng (Hummingbird)",
+			"language": "fr",
+			"source": "erglace_ng_cyxae",
+			"source_path": "erglace-ng-hum.toml",
+			"fingering": "standard",
+			"rows": {
+				"Backquote": ["`", "~", null, null],
+				"Digit1": ["1", "€", "₁", "¹"],
+				"Digit2": ["2", "«", "₂", "²"],
+				"Digit3": ["3", "»", "₃", "³"],
+				"Digit4": ["4", "$", "₄", "⁴"],
+				"Digit5": ["5", "%", "₅", "⁵"],
+				"Digit6": ["6", "^", "₆", "⁶"],
+				"Digit7": ["7", "&", "₇", "⁷"],
+				"Digit8": ["8", "*", "₈", "⁸"],
+				"Digit9": ["9", "#", "₉", "⁹"],
+				"Digit0": ["0", "@", "₀", "⁰"],
+				"Minus": ["/", "_", null, null],
+				"Equal": ["=", "+", null, null],
+				"KeyQ": [
+					"w",
+					"W",
+					"^",
+					{
+						"dead": "circumflex"
+					}
+				],
+				"KeyW": ["c", "C", "<", "≤"],
+				"KeyE": ["l", "L", ">", "≥"],
+				"KeyR": [
+					"d",
+					"D",
+					"$",
+					{
+						"dead": "currency"
+					}
+				],
+				"KeyT": ["b", "B", "%", "‰"],
+				"KeyY": [
+					".",
+					":",
+					"@",
+					{
+						"dead": "abovering"
+					}
+				],
+				"KeyU": ["h", "H", "&", null],
+				"KeyI": ["o", "O", "*", "×"],
+				"KeyO": [
+					{
+						"dead": "odk"
+					},
+					"!",
+					"'",
+					{
+						"dead": "acute"
+					}
+				],
+				"KeyP": [
+					"x",
+					"X",
+					"`",
+					{
+						"dead": "grave"
+					}
+				],
+				"BracketLeft": ["[", "{", null, null],
+				"BracketRight": ["]", "}", null, null],
+				"KeyA": [
+					"r",
+					"R",
+					"{",
+					{
+						"dead": "caron"
+					}
+				],
+				"KeyS": ["s", "S", "(", null],
+				"KeyD": ["n", "N", ")", null],
+				"KeyF": [
+					"t",
+					"T",
+					"}",
+					{
+						"dead": "abovedot"
+					}
+				],
+				"KeyG": ["g", "G", "=", "≠"],
+				"KeyH": [
+					"f",
+					"F",
+					"\\",
+					{
+						"dead": "stroke"
+					}
+				],
+				"KeyJ": ["u", "U", "+", "±"],
+				"KeyK": [
+					"e",
+					"E",
+					"-",
+					{
+						"dead": "macron"
+					}
+				],
+				"KeyL": ["i", "I", "/", "÷"],
+				"Semicolon": [
+					"a",
+					"A",
+					"\"",
+					{
+						"dead": "doubleacute"
+					}
+				],
+				"Quote": ["'", "\"", null, null],
+				"Backslash": ["\\", "|", null, null],
+				"IntlBackslash": ["<", ">", null, null],
+				"KeyZ": ["j", "J", null, null],
+				"KeyX": [
+					"v",
+					"V",
+					"[",
+					{
+						"dead": "belowcomma"
+					}
+				],
+				"KeyC": [
+					"m",
+					"M",
+					"]",
+					{
+						"dead": "ogonek"
+					}
+				],
+				"KeyV": ["p", "P", "#", null],
+				"KeyB": ["q", "Q", null, null],
+				"KeyN": ["k", "K", null, null],
+				"KeyM": [",", ";", null, null],
+				"Comma": [
+					"-",
+					"?",
+					"~",
+					{
+						"dead": "tilde"
+					}
+				],
+				"Period": ["y", "Y", "|", "¦"],
+				"Slash": ["z", "Z", null, null],
+				"Space": [" ", " ", " ", " "]
+			},
+			"version": "0.10.0",
+			"dead_rules": {
+				"abovedot": {
+					"L": "Ŀ",
+					"dead:abovedot": "˙",
+					"i": "ı",
+					"j": "ȷ",
+					"l": "ŀ",
+					" ": "˙",
+					" ": "˙"
+				},
+				"abovering": {
+					"dead:abovering": "˚",
+					" ": "˚",
+					" ": "˚"
+				},
+				"acute": {
+					" ": "'",
+					"dead:acute": "´",
+					" ": "'",
+					" ": "'"
+				},
+				"belowcomma": {
+					" ": ",",
+					"dead:belowcomma": ",",
+					" ": ",",
+					" ": ","
+				},
+				"caron": {
+					"0": "₀",
+					"1": "₁",
+					"2": "₂",
+					"3": "₃",
+					"4": "₄",
+					"5": "₅",
+					"6": "₆",
+					"7": "₇",
+					"8": "₈",
+					"9": "₉",
+					"(": "₍",
+					")": "₎",
+					"+": "₊",
+					"-": "₋",
+					"=": "₌",
+					"dead:caron": "ˇ",
+					" ": "ˇ",
+					" ": "ˇ"
+				},
+				"circumflex": {
+					"0": "⁰",
+					"1": "¹",
+					"2": "²",
+					"3": "³",
+					"4": "⁴",
+					"5": "⁵",
+					"6": "⁶",
+					"7": "⁷",
+					"8": "⁸",
+					"9": "⁹",
+					"(": "⁽",
+					")": "⁾",
+					"+": "⁺",
+					"-": "⁻",
+					"=": "⁼",
+					"dead:circumflex": "^",
+					" ": "^",
+					" ": "^"
+				},
+				"currency": {
+					" ": "¤",
+					"A": "₳",
+					"B": "₱",
+					"C": "₡",
+					"D": "₯",
+					"E": "₠",
+					"F": "₣",
+					"G": "₲",
+					"H": "₴",
+					"I": "៛",
+					"K": "₭",
+					"L": "₤",
+					"M": "ℳ",
+					"N": "₦",
+					"O": "૱",
+					"P": "₧",
+					"R": "₨",
+					"S": "$",
+					"T": "₮",
+					"U": "圓",
+					"W": "₩",
+					"Y": "円",
+					"a": "؋",
+					"b": "฿",
+					"c": "¢",
+					"d": "₫",
+					"dead:currency": "¤",
+					"e": "€",
+					"f": "ƒ",
+					"g": "₲",
+					"h": "₴",
+					"i": "﷼",
+					"k": "₭",
+					"l": "£",
+					"m": "₥",
+					"n": "₦",
+					"o": "௹",
+					"p": "₰",
+					"r": "₢",
+					"s": "₪",
+					"t": "৳",
+					"u": "元",
+					"w": "₩",
+					"y": "¥",
+					" ": "¤",
+					" ": "¤"
+				},
+				"diaeresis": {
+					" ": "\"",
+					"A": "Ä",
+					"E": "Ë",
+					"H": "Ḧ",
+					"I": "Ï",
+					"O": "Ö",
+					"U": "Ü",
+					"W": "Ẅ",
+					"X": "Ẍ",
+					"Y": "Ÿ",
+					"a": "ä",
+					"e": "ë",
+					"h": "ḧ",
+					"i": "ï",
+					"o": "ö",
+					"t": "ẗ",
+					"u": "ü",
+					"w": "ẅ",
+					"x": "ẍ",
+					"y": "ÿ",
+					" ": "\"",
+					" ": "\""
+				},
+				"doubleacute": {
+					" ": "”",
+					"dead:doubleacute": "˝",
+					" ": "”",
+					" ": "”"
+				},
+				"grave": {
+					"dead:grave": "`",
+					" ": "`",
+					" ": "`"
+				},
+				"greek": {
+					" ": "µ",
+					"A": "Α",
+					"B": "Β",
+					"D": "Δ",
+					"E": "Ε",
+					"F": "Φ",
+					"G": "Γ",
+					"H": "Η",
+					"I": "Ι",
+					"J": "Θ",
+					"K": "Κ",
+					"L": "Λ",
+					"M": "Μ",
+					"N": "Ν",
+					"O": "Ο",
+					"P": "Π",
+					"Q": "Χ",
+					"R": "Ρ",
+					"S": "Σ",
+					"T": "Τ",
+					"U": "Υ",
+					"W": "Ω",
+					"X": "Ξ",
+					"Y": "Ψ",
+					"Z": "Ζ",
+					"a": "α",
+					"b": "β",
+					"d": "δ",
+					"e": "ε",
+					"f": "φ",
+					"g": "γ",
+					"h": "η",
+					"i": "ι",
+					"j": "θ",
+					"k": "κ",
+					"l": "λ",
+					"m": "μ",
+					"n": "ν",
+					"o": "ο",
+					"p": "π",
+					"q": "χ",
+					"r": "ρ",
+					"s": "σ",
+					"t": "τ",
+					"u": "υ",
+					"w": "ω",
+					"x": "ξ",
+					"y": "ψ",
+					"z": "ζ",
+					" ": "µ",
+					" ": "µ"
+				},
+				"macron": {
+					"dead:macron": "ˉ",
+					" ": "¯",
+					" ": "¯"
+				},
+				"odk": {
+					"0": "°",
+					"1": "„",
+					"2": "“",
+					"3": "”",
+					"4": "¢",
+					"5": "‰",
+					"8": "§",
+					"9": "¶",
+					" ": "’",
+					"!": "¡",
+					"+": "±",
+					",": "–",
+					"-": "‑",
+					".": "ù",
+					"/": "÷",
+					":": "Ù",
+					"=": "≠",
+					"?": "¿",
+					"A": "Æ",
+					"C": "Ç",
+					"D": "K",
+					"E": "Ê",
+					"F": "Û",
+					"H": "È",
+					"I": "Ï",
+					"L": "Ñ",
+					"M": "Z",
+					"N": "J",
+					"O": "Ô",
+					"P": "Ø",
+					"R": "Î",
+					"S": "_",
+					"T": "À",
+					"U": "É",
+					"V": "ẞ",
+					"W": "Â",
+					"X": "Œ",
+					"Y": "•",
+					"_": "–",
+					"a": "æ",
+					"b": "…",
+					"c": "ç",
+					"d": "k",
+					"dead:odk": {
+						"dead": "diaeresis"
+					},
+					"e": "ê",
+					"f": "û",
+					"g": {
+						"dead": "greek"
+					},
+					"h": "è",
+					"i": "ï",
+					"k": "—",
+					"l": "ñ",
+					"m": "z",
+					"n": "j",
+					"o": "ô",
+					"p": "ø",
+					"r": "î",
+					"s": "_",
+					"t": "à",
+					"u": "é",
+					"v": "ß",
+					"w": "â",
+					"x": "œ",
+					"y": "·",
+					" ": "’",
+					"«": "‘",
+					"»": "’",
+					" ": "’",
+					"€": "‚"
+				},
+				"ogonek": {
+					"dead:ogonek": "˛",
+					" ": "˛",
+					" ": "˛"
+				},
+				"stroke": {
+					" ": "/",
+					"<": "≮",
+					"=": "≠",
+					">": "≯",
+					"A": "Ⱥ",
+					"B": "Ƀ",
+					"C": "Ȼ",
+					"D": "Đ",
+					"E": "Ɇ",
+					"G": "Ǥ",
+					"H": "Ħ",
+					"I": "Ɨ",
+					"J": "Ɉ",
+					"L": "Ł",
+					"O": "Ø",
+					"P": "Ᵽ",
+					"R": "Ɍ",
+					"T": "Ŧ",
+					"U": "Ʉ",
+					"Y": "Ɏ",
+					"Z": "Ƶ",
+					"a": "ⱥ",
+					"b": "ƀ",
+					"c": "ȼ",
+					"d": "đ",
+					"dead:stroke": "/",
+					"e": "ɇ",
+					"g": "ǥ",
+					"h": "ħ",
+					"i": "ɨ",
+					"j": "ɉ",
+					"l": "ł",
+					"o": "ø",
+					"p": "ᵽ",
+					"r": "ɍ",
+					"t": "ŧ",
+					"u": "ʉ",
+					"y": "ɏ",
+					"z": "ƶ",
+					" ": "/",
+					" ": "/",
+					"≤": "≰",
+					"≥": "≱"
 				},
 				"tilde": {
 					"<": "≲",

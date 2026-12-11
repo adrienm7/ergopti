@@ -190,8 +190,8 @@ _AccentedShortcutEmit(HotkeyName) {
 }
 
 ; Registers the chords on every key that types an accented letter directly in
-; at least one installed layout. Called once at load when the Ergopti base
-; layer is not emulated.
+; at least one installed layout, whether its shortcut is on or not. Called once
+; at load when the Ergopti base layer is not emulated.
 ; @param Layouts {Array} Installed layouts; injectable for tests.
 ; @param HotkeyFn {Func} Hotkey registrar; injectable for tests.
 ; @param HotIfFn {Func} HotIf selector; injectable for tests.
@@ -199,15 +199,18 @@ _AccentedShortcutEmit(HotkeyName) {
 ; @returns {Integer} Number of hotkeys registered.
 AccentedShortcuts_Register(Layouts := unset, HotkeyFn := Hotkey, HotIfFn := HotIf,
 		KeysFn := _AccentedShortcutRegistrationKeys) {
-	global ACCENTED_SHORTCUT_PREFIXES, _AccentedShortcutRegistered
+	global ACCENTED_SHORTCUT_PREFIXES, ACCENTED_SHORTCUT_LETTERS, _AccentedShortcutRegistered
 	if _AccentedShortcutRegistered
 		throw Error("Accented-letter shortcuts are already registered.")
 	if !IsSet(Layouts)
 		Layouts := KS_InstalledKeyboardLayouts()
 	ScanCodes := Map()
+	; Every accented key, its shortcut on or off: the criterion reads the
+	; switch and the letter at each press, so a letter picker or the switch
+	; applies live instead of reloading (menu-live-apply-2026-12-09).
 	for Hkl in Layouts
 		for Sc, Id in KeysFn.Call(Hkl)
-			if (AccentedShortcutTargetLetter(Id) != "")
+			if ACCENTED_SHORTCUT_LETTERS.Has(Id)
 				ScanCodes[Sc] := true
 	Count := 0
 	HotIfFn.Call(_AccentedShortcutIsActive)

@@ -96,6 +96,34 @@ helpers.describe("hotstring round-trip probe", function()
 		helpers.assert_nil(steps.hotstring_text_shape)
 	end)
 
+	-- Field report 2026-12-09: every key posted, the field empty, and only a
+	-- mismatch with no cause
+	helpers.it("names an empty field and the keymap gate's refusal behind it", function()
+		local world = { candidates = CANDIDATES, typed = function(keys)
+			return { focused = true, posted = #keys, text = "", gate_refusal = "other_window", restored = true }
+		end }
+		local steps, result = run("hotstring_roundtrip", world)
+		helpers.assert_true(not result.passed)
+		helpers.assert_eq(steps.hotstring_expanded.value, "field_empty")
+		helpers.assert_eq(steps.selftest_gate.value, "other_window")
+		helpers.assert_eq(steps.selftest_gate.state, "fail")
+	end)
+
+	helpers.it("passes the keymap gate when it refused no key", function()
+		local steps = run("hotstring_roundtrip", { candidates = CANDIDATES, typed = typed_as(" ASA ", 30) })
+		helpers.assert_eq(steps.selftest_gate.value, "admitted")
+		helpers.assert_eq(steps.selftest_gate.state, "pass")
+	end)
+
+	helpers.it("skips a step the person skipped", function()
+		local world = { candidates = CANDIDATES, typed = function()
+			return { focused = true, posted = 1, text = " ", aborted = "skipped_by_person", restored = true }
+		end }
+		local steps = run("hotstring_roundtrip", world)
+		helpers.assert_eq(steps.scratch_skipped.state, "skip")
+		helpers.assert_eq(steps.hotstring_expanded.state, "skip")
+	end)
+
 	helpers.it("(hotstring-shape-2026-11-15) tells a leftover trigger byte from a doubled terminator", function()
 		local steps, result = run("hotstring_roundtrip", { candidates = CANDIDATES, typed = typed_as(" aASA ") })
 		helpers.assert_true(not result.passed)

@@ -312,14 +312,23 @@ helpers.describe("Ctrl+H interactive screenshot: verified clipboard result", fun
 		end)
 	end)
 
-	helpers.it("treats exit 0 without any image as an error, never as success", function()
+	helpers.it("stays silent when Escape ends the capture with exit 0 and no image", function()
 		with_pixel(nil, function(subject, f)
 			subject.interactive_screenshot()
+			-- Field report 2026-12-09: Escape gives exit 0, no file, empty stderr.
 			f.tasks[1].callback(0, "", "")
+			helpers.assert_eq(#f.notifications, 0, "an Escape is not an error")
+			helpers.assert_eq(#f.pasteboard.writes, 0)
+			helpers.assert_contains(f.logs.info[#f.logs.info], "cancelled")
+		end)
+	end)
+
+	helpers.it("treats exit 0 without an image but with an error output as a failure", function()
+		with_pixel(nil, function(subject, f)
+			subject.interactive_screenshot()
+			f.tasks[1].callback(0, "", "could not create image from display\n")
 			assert_clipboard_failure(f)
 			helpers.assert_contains(table.concat(f.logs.error, "\n"), "produced no image")
-			-- Field log 2026-10-30 10:15: the line could not tell an Escape from a refusal.
-			helpers.assert_contains(table.concat(f.logs.error, "\n"), "(interactive=true, stderr=empty)")
 		end)
 	end)
 
@@ -359,7 +368,10 @@ helpers.describe("Ctrl+H interactive screenshot: verified clipboard result", fun
 			f.capture_to_clipboard()
 			subject.interactive_screenshot()
 			f.tasks[1].callback(0, "", "")
-			assert_clipboard_failure(f)
+			-- A change made before the capture is not this capture's copy; with no
+			-- file and no error output the run reads as an Escape, never a copy.
+			helpers.assert_eq(#f.notifications, 0, "an earlier clipboard change is not a copy")
+			helpers.assert_contains(f.logs.info[#f.logs.info], "cancelled")
 		end)
 	end)
 
@@ -369,7 +381,8 @@ helpers.describe("Ctrl+H interactive screenshot: verified clipboard result", fun
 			subject.interactive_screenshot()
 			f.pasteboard.count = f.pasteboard.count - 1
 			f.tasks[1].callback(0, "", "")
-			assert_clipboard_failure(f)
+			helpers.assert_eq(#f.notifications, 0, "a regressing count is not a copy")
+			helpers.assert_contains(f.logs.info[#f.logs.info], "cancelled")
 		end)
 	end)
 end)

@@ -292,3 +292,51 @@ _USTX_TerminationRefusalRetainsExactSwapProcessHandle() {
 Test("updater swap cleanup: termination refusal retains exact process owner "
 	. "(updater-swap-process-cleanup-debt)",
 	_USTX_TerminationRefusalRetainsExactSwapProcessHandle)
+
+; A rollback used to delete the build that did not start; the maintainer keeps
+; the latest one for diagnosis and deletes the earlier ones (2026-12-08). This
+; runs the worker's own retention function in PowerShell over a scratch folder.
+_USTX_RollbackKeepsOnlyLatestFailedBuild() {
+	global _USTX_TransactionCounter
+	Source := FileRead(_Updater_SwapWorkerPath(), "UTF-8")
+	AssertContains(Source, 'KeepLatestFailed $Bad}else{',
+		"the rollback must keep the failed build through the retention function")
+	Assert(!InStr(Source, 'RemoveBest $Bad "rollback-failed-cleanup"'),
+		"the rollback must no longer delete the build that did not start")
+	Functions := ""
+	for Name in ["Diag", "RemoveBest", "KeepLatestFailed"] {
+		Assert(RegExMatch(Source, "m)^function " . Name . "\(.*$", &Found),
+			"the swap worker must define " . Name)
+		Functions .= Found[0] . "`n"
+	}
+	TestId := DllCall("GetCurrentProcessId", "UInt") . "_" . A_TickCount
+		. "_failed_" . ++_USTX_TransactionCounter
+	TestDir := A_Temp . "\ergopti_updater_swap_test_" . TestId
+	CurrentExe := TestDir . "\ErgoptiPlus.exe"
+	Older := CurrentExe . ".aaaa.failed.exe"
+	Latest := CurrentExe . ".bbbb.failed.exe"
+	Unrelated := CurrentExe . ".cccc.recovery.exe"
+	LogPath := TestDir . "\swap.log"
+	Probe := TestDir . "\probe.ps1"
+	DirCreate(TestDir)
+	try {
+		for Path in [CurrentExe, Older, Latest, Unrelated]
+			FileAppend("X", Path, "UTF-8-RAW")
+		FileAppend("$CurrentExe='" . CurrentExe . "';$DiagnosticPath='" . LogPath . "'`n"
+			. Functions . "KeepLatestFailed '" . Latest . "'`n", Probe, "UTF-8")
+		AssertEqual(0, RunWait('"' . A_WinDir . '\System32\WindowsPowerShell\v1.0\powershell.exe"'
+			. ' -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "' . Probe . '"', , "Hide"),
+			"the retention probe must run")
+		Assert(!FileExist(Older), "an earlier failed build must be deleted")
+		Assert(FileExist(Latest), "the latest failed build must be kept")
+		Assert(FileExist(CurrentExe) and FileExist(Unrelated), "nothing else may be touched")
+		Log := FileRead(LogPath, "UTF-8")
+		AssertContains(Log, "older-failed-removed:" . Older, "each deletion must be logged")
+		AssertContains(Log, "failed-kept:" . Latest)
+	} finally {
+		try DirDelete(TestDir, true)
+	}
+}
+
+Test("updater swap rollback: keeps only the latest build that did not start (update-failed-latest)",
+	_USTX_RollbackKeepsOnlyLatestFailedBuild)

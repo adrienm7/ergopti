@@ -390,7 +390,7 @@ local function with_magic_frame(language, stored, mode, body)
 	local saved = {}
 	for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 	local storage, restore_storage, restore_manifest
-	local root, frame, first_i18n, prompt_owner, prior_ask
+	local root, frame, first_i18n, prompt_owner, prior_ask, prior_ask_async
 	local effects = { prompts = 0, redraws = 0, frame_hooks = 0 }
 	local ok, detail = xpcall(function()
 		storage, restore_storage = stub_storage({ stored = stored })
@@ -403,7 +403,14 @@ local function with_magic_frame(language, stored, mode, body)
 		local native_i18n = require("core.i18n.engine.i18n")
 		prompt_owner = require("core.ui.ui.text_prompt")
 		prior_ask = prompt_owner.ask
-		prompt_owner.ask = function() effects.prompts = effects.prompts + 1; return "§" end
+		prompt_owner.ask = function() effects.blocking_prompts = (effects.blocking_prompts or 0) + 1; return "§" end
+		prior_ask_async = prompt_owner.ask_async
+		-- The answer arrives at once unless the body defers it (effects.defer).
+		prompt_owner.ask_async = function(_, _, _, _, _, on_answer)
+			effects.prompts = effects.prompts + 1
+			if effects.defer then effects.answer = on_answer else on_answer("§") end
+			return true
+		end
 		local renderer = assert(require("menu.engine.renderer").new({ platform = "linux", json_decode = json.decode,
 			manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
 			i18n = native_i18n, logger = { error = function() end, warn = function() end } }))
@@ -447,7 +454,7 @@ local function with_magic_frame(language, stored, mode, body)
 	end, debug.traceback)
 	if root then root.hotstrings_magic_trigger_frame = frame end
 	if frame then frame[1].i18n = first_i18n; frame.foreign = nil; setmetatable(frame, nil) end
-	if prompt_owner then prompt_owner.ask = prior_ask end
+	if prompt_owner then prompt_owner.ask, prompt_owner.ask_async = prior_ask, prior_ask_async end
 	if restore_manifest then restore_manifest() end
 	if restore_storage then restore_storage() end
 	for _, name in ipairs(names) do package.loaded[name] = saved[name] end
@@ -479,6 +486,18 @@ helpers.describe("Magic trigger declared native provider", function()
 			end)
 		end)
 	end
+	helpers.it("asks for the magic key without blocking the daemon's loop (own-fields-recording)", function()
+		with_magic_frame("en", nil, nil, function(rows, effects, storage)
+			effects.defer = true
+			rows[1].action()
+			helpers.assert_eq(effects.prompts, 1, "the asynchronous dialog opened")
+			helpers.assert_eq(effects.blocking_prompts, nil,
+				"a blocking dialog hands the keyboard to the desktop: no emulation types in it")
+			helpers.assert_eq(storage.writes, 0, "nothing changes before the answer")
+			effects.answer("§")
+			helpers.assert_eq(storage.writes, 1); helpers.assert_eq(effects.redraws, 1)
+		end)
+	end)
 	for _, mode_name in ipairs({ "withdrawal", "drift", "slots", "meta" }) do
 		local mode = mode_name
 		helpers.it("withholds actual rows after late " .. mode .. " and all native effects", function()

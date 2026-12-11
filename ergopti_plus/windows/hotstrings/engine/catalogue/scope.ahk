@@ -9,6 +9,10 @@
 
 /**
  * Applies recommended values or clears owned settings in one admitted cohort.
+ * Still the reloading transaction: it rewrites the overrides and personal
+ * files with config.toml in one journal, and a restore can switch on the
+ * reload-only sections (the ê dead key, the multiple punctuation, the
+ * programmable hotstrings) the live rebuild does not register.
  * @param {String} Mode Manifest scope action.
  * @param {Map} Options Paths and lifecycle ports for isolated owner tests.
  * @returns {Map} Pending or terminal reload receipt.

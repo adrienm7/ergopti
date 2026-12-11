@@ -357,6 +357,24 @@
 			"format": "count_table"
 		},
 		{
+			"id": "pt_wikipedia_1m",
+			"title": "Wikipedia — 1,000,000 sentences (counts)",
+			"title_key": "layout_analysis.corpus.name.pt_wikipedia_1m",
+			"language": "pt",
+			"kind": "encyclopedia",
+			"file": "static/corpus/frequency/leipzig/pt_wikipedia_2021_1M.json",
+			"format": "count_table"
+		},
+		{
+			"id": "nl_wikipedia_1m",
+			"title": "Wikipedia — 1,000,000 sentences (counts)",
+			"title_key": "layout_analysis.corpus.name.nl_wikipedia_1m",
+			"language": "nl",
+			"kind": "encyclopedia",
+			"file": "static/corpus/frequency/leipzig/nl_wikipedia_2021_1M.json",
+			"format": "count_table"
+		},
+		{
 			"id": "de_news_1m",
 			"title": "News — 1,000,000 sentences (counts)",
 			"title_key": "layout_analysis.corpus.name.de_news_1m",

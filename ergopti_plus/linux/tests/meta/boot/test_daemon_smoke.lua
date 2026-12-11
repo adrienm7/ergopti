@@ -407,10 +407,19 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
       -- A focus change starts a word, as a new focused control does on Windows
       -- and a window change on macOS: at an unknown start the mid-word `rrê` >
       -- `rru` beat its word-start mask `arrê`, so « arrête » typed after a focus
-      -- change became « arrute » (maintainer report of 2026-12-06).
-      helpers.assert_true(focus_body:find("engine:reset(true)", 1, true) ~= nil
-        and focus_body:find("engine:reset(false)", 1, true) == nil,
-        "a focus change must reset the buffer at a word start")
+      -- change became « arrute » (maintainer report of 2026-12-06). A title-only
+      -- change of the same window keeps an unknown start: a browser retitles as
+      -- its address bar is typed in, and « ab », reset, « c » offered « c’est »
+      -- (same-window-reset-mid-word, 2026-12-09).
+      helpers.assert_true(focus_body:find("engine:reset(moved == true or _navigation.last)", 1, true) ~= nil
+        and focus_body:find("engine:reset(true)", 1, true) == nil,
+        "only a focus that moved to another window, or one after Tab, Return or a click, resets at a word start")
+      -- Tab and Return in a form move to the next field: the focus change they
+      -- cause is a word start (tab-starts-a-word, maintainer 2026-12-09).
+      helpers.assert_true(src:find('_navigation.last = ch == "\\t" or ch == "\\n" or ch == "\\r"', 1, true) ~= nil,
+        "every character records whether it was a Tab or a Return")
+      helpers.assert_true(click_body:find("_navigation.last = at_word_start", 1, true) ~= nil,
+        "a click that starts a word counts as a navigation")
     end)
 
     -- The hook calls onClick for every pointer press, a touchpad touch included

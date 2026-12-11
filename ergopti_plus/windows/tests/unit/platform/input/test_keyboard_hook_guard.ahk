@@ -9,6 +9,9 @@
 ; so it must never run while a key is held or an input transaction is in
 ; flight (a held key repeats, so the idle clock covers it; the driver's synthetic
 ; holds are read from its ledgers). A fake port replays the decisions; the real hook is never touched.
+; The stall watchdog is the alarm for a main thread held past LowLevelHooksTimeout
+; (a #HotIf criterion is outside [HotPath]): a late tick reports the hold with its
+; culprit and makes a reinstall due at the first idle moment.
 ; The Node twin tools/test/test-keyboard-hook-guard-contract.cjs pins the
 ; registry keys and the wiring where AutoHotkey does not run.
 ; ==============================================================================
@@ -19,7 +22,10 @@
 
 
 ; A port recording every native call: "idle" the physical idle time, "busy" a
-; synthetic hold or an input transaction, "fail" a refused reinstall.
+; synthetic hold or an input transaction, "fail" a refused reinstall, "now" the
+; watchdog clock in ms, "input_idle" the idle time of any input, "timeout" the
+; registry value and "culprit" the profiler's slow segment. "timers" maps each
+; scheduled callback to its period.
 _KHGT_Port(State) {
 	Install() {
 		if State["fail"]
@@ -27,16 +33,38 @@ _KHGT_Port(State) {
 		State["installs"] += 1
 	}
 	Schedule(Fn, Ms) {
-		State["timer"] := Ms == 0 ? 0 : Fn
-		State["timer_ms"] := Ms
+		if (Ms == 0) {
+			if State["timers"].Has(Fn)
+				State["timers"].Delete(Fn)
+		} else
+			State["timers"][Fn] := Ms
+	}
+	Culprit() {
+		Taken := State["culprit"]
+		State["culprit"] := 0
+		return Taken
 	}
 	return Map("idle", () => State["idle"], "busy", () => State["busy"],
-		"install", Install, "schedule", Schedule)
+		"install", Install, "schedule", Schedule,
+		"now_ms", () => State["now"], "input_idle", () => State["input_idle"],
+		"hook_timeout", () => State["timeout"], "culprit", Culprit)
 }
 
 _KHGT_State() {
-	return Map("idle", 60000, "busy", false, "fail", false,
-		"installs", 0, "timer", 0, "timer_ms", -1)
+	return Map("idle", 60000, "busy", false, "fail", false, "installs", 0, "timers", Map(),
+		"now", 1000.0, "input_idle", 60000, "timeout", "", "culprit", 0)
+}
+
+; The running guard's reinstall tick.
+_KHGT_Tick() {
+	global _KeyboardHookGuard
+	return _KeyboardHookGuard["tick"]
+}
+
+; The running guard's watchdog tick.
+_KHGT_Watch() {
+	global _KeyboardHookGuard
+	return _KeyboardHookGuard["watch_tick"]
 }
 
 ; The tick reinstalls once when the person is idle, at the registry cadence.
@@ -45,11 +73,13 @@ _KHGT_ReinstallsWhenIdle() {
 	AssertTrue(KeyboardHookGuard_Start(_KHGT_Port(State)))
 	try {
 		AssertTrue(KeyboardHookGuard_IsRunning())
-		AssertEqual(TimingsGet("adapters", "keyboard_hook_reinstall_interval_ms"), State["timer_ms"],
+		AssertEqual(TimingsGet("adapters", "keyboard_hook_reinstall_interval_ms"), State["timers"][_KHGT_Tick()],
 			"the guard ticks at the registry interval")
-		State["timer"].Call()
+		AssertEqual(TimingsGet("adapters", "keyboard_hook_watchdog_interval_ms"), State["timers"][_KHGT_Watch()],
+			"the watchdog ticks at its registry interval")
+		_KHGT_Tick().Call()
 		AssertEqual(1, State["installs"], "an idle tick reinstalls the hook")
-		State["timer"].Call()
+		_KHGT_Tick().Call()
 		AssertEqual(2, State["installs"], "every idle tick reinstalls it again")
 	} finally KeyboardHookGuard_Stop()
 }
@@ -61,14 +91,14 @@ _KHGT_SkipsWhileInputIsInFlight() {
 	KeyboardHookGuard_Start(_KHGT_Port(State))
 	try {
 		State["idle"] := TimingsGet("adapters", "keyboard_hook_reinstall_idle_ms") - 1
-		State["timer"].Call()
+		_KHGT_Tick().Call()
 		AssertEqual(0, State["installs"], "input within the idle requirement skips the tick")
 		State["idle"] := TimingsGet("adapters", "keyboard_hook_reinstall_idle_ms")
 		State["busy"] := true
-		State["timer"].Call()
+		_KHGT_Tick().Call()
 		AssertEqual(0, State["installs"], "a synthetic hold or an input transaction skips the tick")
 		State["busy"] := false
-		State["timer"].Call()
+		_KHGT_Tick().Call()
 		AssertEqual(1, State["installs"], "the first idle tick after them reinstalls")
 	} finally KeyboardHookGuard_Stop()
 }
@@ -94,10 +124,10 @@ _KHGT_RefusedReinstallIsRetried() {
 	State["fail"] := true
 	KeyboardHookGuard_Start(_KHGT_Port(State))
 	try {
-		State["timer"].Call()
+		_KHGT_Tick().Call()
 		AssertEqual(0, State["installs"], "a refused reinstall installs nothing")
 		State["fail"] := false
-		State["timer"].Call()
+		_KHGT_Tick().Call()
 		AssertEqual(1, State["installs"], "the next tick reinstalls")
 	} finally KeyboardHookGuard_Stop()
 }
@@ -109,12 +139,20 @@ _KHGT_Lifecycle() {
 	KeyboardHookGuard_Start(_KHGT_Port(State))
 	try {
 		AssertThrows(() => KeyboardHookGuard_Start(_KHGT_Port(_KHGT_State())))
-		StaleTick := State["timer"]
+		StaleTick := _KHGT_Tick()
+		StaleWatch := _KHGT_Watch()
 		AssertTrue(KeyboardHookGuard_Stop())
-		AssertEqual(0, State["timer"], "the stop cancels the timer")
+		AssertEqual(0, State["timers"].Count, "the stop cancels both timers")
 		AssertFalse(KeyboardHookGuard_IsRunning())
 		StaleTick.Call()
+		State["now"] += 5000
+		State["input_idle"] := 0
+		StaleWatch.Call()
 		AssertEqual(0, State["installs"], "a tick queued before the stop reinstalls nothing")
+		Partial := _KHGT_Port(_KHGT_State())
+		Partial.Delete("culprit")
+		AssertThrows(() => KeyboardHookGuard_Start(Partial), "a port without its culprit reader is refused")
+		AssertFalse(KeyboardHookGuard_IsRunning(), "a refused start leaves no guard")
 		AssertTrue(KeyboardHookGuard_Stop(), "stopping a stopped guard is a no-op")
 	} finally KeyboardHookGuard_Stop()
 }
@@ -137,3 +175,141 @@ Test("keyboard hook guard: a synthetic hold makes the driver busy", _KHGT_Ledger
 Test("keyboard hook guard: a refused reinstall is retried at the next tick", _KHGT_RefusedReinstallIsRetried)
 Test("keyboard hook guard: one start, a stop that cancels the timer", _KHGT_Lifecycle)
 Test("keyboard hook guard: boot starts it and shutdown stops it", _KHGT_DriverWiring)
+
+
+; The lines a callback wrote through the logger.
+_KHGT_Capture(Fn) {
+	Captured := []
+	LoggerSetTestSink((Line) => Captured.Push(Line))
+	try Fn.Call()
+	finally LoggerClearTestSink()
+	return Captured
+}
+
+_KHGT_FindLine(Lines, Needle) {
+	for Line in Lines {
+		if InStr(Line, Needle)
+			return Line
+	}
+	return ""
+}
+
+; The registry timeout: the system default when absent, Windows' cap above it,
+; and a malformed value refused rather than guessed.
+_KHGT_TimeoutFromRegistry() {
+	AssertEqual(TimingsGet("adapters", "keyboard_hook_timeout_default_ms"), KeyboardHookGuard_TimeoutMs(""))
+	AssertEqual(450, KeyboardHookGuard_TimeoutMs(450))
+	AssertEqual(450, KeyboardHookGuard_TimeoutMs("450"), "a REG_SZ value is read as its number")
+	AssertEqual(TimingsGet("adapters", "keyboard_hook_timeout_max_ms"), KeyboardHookGuard_TimeoutMs(10000),
+		"Windows caps a larger value")
+	AssertThrows(() => KeyboardHookGuard_TimeoutMs("slow"))
+	AssertThrows(() => KeyboardHookGuard_TimeoutMs(0))
+}
+
+; A hold past the timeout while input arrived is the leak: [HotPath] ERROR with
+; the culprit segment and the timeout, and the reinstall runs at the first idle
+; watchdog tick rather than at the next minute.
+_KHGT_StallPastTimeoutAlarmsAndReinstalls() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	State["idle"] := 0
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		Watch := _KHGT_Watch()
+		State["now"] += 100
+		Lines := _KHGT_Capture(Watch)
+		AssertEqual("", _KHGT_FindLine(Lines, "Keyboard hook stall"), "an on-time tick reports nothing")
+		State["culprit"] := { Segment: "GameKeys.ForegroundDecide", OwnMs: 431.0, TotalMs: 433.5, Parent: "(none)" }
+		State["now"] += 500
+		State["input_idle"] := 120
+		Lines := _KHGT_Capture(Watch)
+		Line := _KHGT_FindLine(Lines, "Keyboard hook stall")
+		Assert(Line != "", "a 500 ms hold past a 300 ms timeout is reported")
+		Assert(InStr(Line, "[HotPath]") > 0 || InStr(Line, "HotPath") > 0, "the alarm is a HotPath line: " . Line)
+		Assert(InStr(Line, "GameKeys.ForegroundDecide (431.0 ms own") > 0, "it names the culprit segment: " . Line)
+		Assert(InStr(Line, "400-500 ms") > 0 && InStr(Line, "LowLevelHooksTimeout 300 ms") > 0,
+			"it bounds the hold and states the timeout: " . Line)
+		Assert(InStr(Line, "may have removed the hook") > 0, "it says the hook may be gone: " . Line)
+		AssertEqual(0, State["installs"], "physical input is recent: the reinstall waits for the idle gate")
+		State["now"] += 100
+		Watch.Call()
+		AssertEqual(0, State["installs"], "still typing on a live hook: no reinstall under the hand")
+		State["idle"] := TimingsGet("adapters", "keyboard_hook_reinstall_idle_ms")
+		State["now"] += 100
+		Lines := _KHGT_Capture(Watch)
+		AssertEqual(1, State["installs"], "the due reinstall runs at the first idle watchdog tick")
+		Assert(_KHGT_FindLine(Lines, "reinstalled (after a stall)") != "", "the reinstall says why")
+		State["now"] += 100
+		Watch.Call()
+		AssertEqual(1, State["installs"], "a done reinstall is no longer due")
+	} finally KeyboardHookGuard_Stop()
+}
+
+; Without a segment to blame, the alarm says the hold was outside the profiler;
+; a hold with no input leaked nothing; a gap as long as the reinstall interval
+; is a system sleep.
+_KHGT_StallWithoutCulpritOrInput() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		Watch := _KHGT_Watch()
+		State["now"] += 350
+		State["input_idle"] := 10
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "no [HotPath] segment: a #HotIf criterion") > 0, "an unmeasured hold is named so: " . Line)
+		Assert(InStr(Line, "may have leaked") > 0, "a hold that may be under the timeout is a possible leak: " . Line)
+		State["now"] += 2000
+		State["input_idle"] := 5000
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "no key leaked") > 0, "no input over the hold leaked nothing: " . Line)
+		State["now"] += TimingsGet("adapters", "keyboard_hook_reinstall_interval_ms") + 1
+		State["input_idle"] := 0
+		Lines := _KHGT_Capture(Watch)
+		AssertEqual("", _KHGT_FindLine(Lines, "Keyboard hook stall"), "a system sleep is not a stall")
+	} finally KeyboardHookGuard_Stop()
+}
+
+; A real slow callback on the main thread, with the real clock and the real
+; profiler: the segment's slow report becomes the culprit of the stall the
+; watchdog measures, which the profiler alone reported only as a slow segment.
+_KHGT_RealSlowCallbackIsCaught() {
+	_HotPathResetForTest()
+	State := _KHGT_State()
+	State["timeout"] := 40
+	State["input_idle"] := 0
+	Port := _KHGT_Port(State)
+	MsPerTick := 1000.0 / PerfClockFrequency()
+	Port["now_ms"] := () => PerfClockTicks() * MsPerTick
+	Port["culprit"] := HotPath_TakeStallCulprit
+	KeyboardHookGuard_Start(Port)
+	try {
+		Captured := []
+		LoggerSetTestSink((Line) => Captured.Push(Line))
+		try {
+			_KHGT_Watch().Call()
+			Started := HotPath_Now()
+			Deadline := PerfClockTicks() + 250 / MsPerTick
+			while (PerfClockTicks() < Deadline)
+				continue
+			HotPath_LogIfSlow("KhgtSlowCriterion", Started, "simulated")
+			_KHGT_Watch().Call()
+		} finally LoggerClearTestSink()
+		Line := _KHGT_FindLine(Captured, "Keyboard hook stall")
+		Assert(Line != "", "a 250 ms hold past a 40 ms timeout is caught by the watchdog")
+		Assert(InStr(Line, "KhgtSlowCriterion (") > 0, "the slow segment is the culprit: " . Line)
+		Assert(InStr(Line, "past LowLevelHooksTimeout 40 ms") > 0, "the hold is past the timeout: " . Line)
+		AssertEqual(0, HotPath_TakeStallCulprit(), "the culprit is handed over once")
+	} finally {
+		KeyboardHookGuard_Stop()
+		_HotPathResetForTest()
+	}
+}
+
+Test("keyboard hook guard: LowLevelHooksTimeout comes from the registry, defaulted and capped",
+	_KHGT_TimeoutFromRegistry)
+Test("keyboard hook guard: a stall past the hook timeout alarms with its culprit and reinstalls when idle",
+	_KHGT_StallPastTimeoutAlarmsAndReinstalls)
+Test("keyboard hook guard: an unmeasured stall, a quiet stall and a system sleep",
+	_KHGT_StallWithoutCulpritOrInput)
+Test("keyboard hook guard: a real slow callback is caught by the stall watchdog", _KHGT_RealSlowCallbackIsCaught)

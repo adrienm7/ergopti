@@ -307,14 +307,14 @@ global _GK_Foreground := Map("hwnd", -1, "app", "")
 ; The Ergopti system layout this driver switched a game window to, and the
 ; layout to give back when that window leaves the foreground.
 global _GK_Switched := Map("active", false, "previous", "")
-; The foreground window GameKeys_PassThrough last decided, and its answer.
+; The foreground window GameKeys_PassThroughDecide last decided, and its answer.
 global _GK_Pass := Map("hwnd", -1, "passing", false)
-; The foreground window GameKeys_ForegroundIsGame last decided, its answer,
+; The foreground window GameKeys_OnForeground last decided as a game or not, its answer,
 ; and the settings it decides by (GameKeys_Invalidate publishes them; 0 until
 ; then): a tap-hold #HotIf criterion asks it, so it reads no manifest itself.
 global _GK_Game := Map("hwnd", -1, "game", false, "settings", 0)
 ; The KLID of the installed Ergopti layout, read again when the foreground
-; window changes (GameKeys_PassThrough), so a keystroke reads no registry.
+; window changes (GameKeys_PassThroughDecide), so a keystroke reads no registry.
 global _GK_InstalledKlid := ""
 
 ; Keys whose release must never be a hotkey: Backspace, Tab, Enter, Left Ctrl
@@ -359,9 +359,12 @@ GameKeys_ForegroundApp() {
 
 /**
  * Whether the application in front is a game: it has its own choice. Read on
- * every tap-hold criterion, parse-time #HotIf included, so the answer is kept
- * per foreground window and decided by the settings GameKeys_Invalidate
- * published: no manifest read here. Before this module's globals exist or its
+ * every tap-hold criterion, parse-time #HotIf included, so it never asks
+ * Windows for a process: the answer is decided per foreground window by
+ * GameKeys_OnForeground (the foreground WinEvent, or a one-shot timer this
+ * read arms) and by the settings GameKeys_Invalidate published. A window not
+ * decided yet is no game: its tap-holds stay armed until the decision lands
+ * (keyboard-hook-foreground-query). Before this module's globals exist or its
  * settings are published (a key pressed while the boot pumps messages), no
  * application is a game yet.
  * @returns {Boolean}
@@ -375,9 +378,51 @@ GameKeys_ForegroundIsGame() {
 		return _GK_Game["game"]
 	if !(_GK_Game["settings"] is Map)
 		return false
-	Game := GameKeys_IsGame(_GK_Game["settings"], "windows", GameKeys_ForegroundApp())
-	_GK_Game["hwnd"] := Hwnd, _GK_Game["game"] := Game
-	return Game
+	_GameKeys_DecideLater()
+	return false
+}
+
+/**
+ * Decides the window in front for the #HotIf criteria: its executable, whether
+ * it is a game, and whether its keys pass to the installed Ergopti layout
+ * (which may ask Windows to switch that window's layout). Runs on the main
+ * thread outside any criterion: the foreground WinEvent calls it, and a
+ * criterion that finds the window undecided arms it on a one-shot timer.
+ * A process query or a registry read here can be slow just after a window
+ * switch; inside a criterion it held the keyboard hook past Windows'
+ * LowLevelHooksTimeout, and the key reached the application unremapped
+ * (« :p » for p on AZERTY, field report 2026-12-09).
+ * @param {Map} Ports Test seams, as GameKeys_PassThroughDecide takes them.
+ */
+GameKeys_OnForeground(Ports := 0) {
+	global _GK_Game, _GK_ReleaseScans
+	; Nothing to decide before the settings or the release hotkeys exist.
+	if !IsSet(_GK_Game) || (!(_GK_Game["settings"] is Map) && !_GK_ReleaseScans.Count)
+		return
+	; Measured: a slow process query lands here now, where the log shows it.
+	Started := IsSet(HotPath_Now) ? HotPath_Now() : 0
+	Ports := (Ports is Map) ? Ports.Clone() : Map()
+	Hwnd := Ports.Has("hwnd") ? Ports["hwnd"].Call() : WIGetForegroundHwnd()
+	App := Ports.Has("app") ? Ports["app"].Call() : GameKeys_ForegroundApp()
+	; One process read serves both decisions.
+	Ports["app"] := () => App
+	if (_GK_Game["settings"] is Map)
+		_GK_Game["hwnd"] := Hwnd, _GK_Game["game"] := GameKeys_IsGame(_GK_Game["settings"], "windows", App)
+	if _GK_ReleaseScans.Count
+		GameKeys_PassThroughDecide(Ports)
+	if Started
+		HotPath_LogIfSlow("GameKeys.ForegroundDecide", Started)
+}
+
+; Arms one decision of the window in front, on the main thread once it is free.
+_GameKeys_DecideLater() {
+	TimerArmNextTick(_GameKeys_DecideNow)
+}
+
+_GameKeys_DecideNow() {
+	try GameKeys_OnForeground()
+	catch as Err
+		try LoggerError("Layout", "The window in front could not be decided for the game keys: {1}.", Err.Message)
 }
 
 /**
@@ -601,16 +646,17 @@ GameKeys_RegisterReleases(HotkeyFn := Hotkey, HotIfFn := HotIf) {
  * Whether the emulation lets the keys of the application in front through to
  * the installed Ergopti layout: the « physical » choice with the Ergopti
  * system layout installed (the switch_to_installed route, the fallback of the
- * split event). On a foreground change it asks Windows for that layout in the
- * game's window, and gives the previous one back when the game leaves the
- * foreground. Read by LayoutRowIsEmulated on every press; the first press
- * after a change can still be typed by the emulation while Windows applies
- * the switch (the Windows field check of TODO.md).
- * @param {Map} Ports Test seam: "hwnd", "app", "klid", "active", "select" callables.
+ * split event). Read by LayoutRowIsEmulated on every press, inside #HotIf
+ * criteria, so it only reads the decision GameKeys_PassThroughDecide made for
+ * the window in front. A window not decided yet stays emulated, and its
+ * decision is armed for when the main thread is free: a key never waits for
+ * a process query, a registry read or a layout switch (keyboard-hook-foreground-query).
+ * @param {Map} Ports Test seam: "hwnd" callable, and "defer" (Fn) that arms
+ *   the decision (a one-shot timer by default).
  * @returns {Boolean}
  */
 GameKeys_PassThrough(Ports := 0) {
-	global _GK_Switched, _GK_InstalledKlid, _GK_ReleaseScans, _GK_Pass
+	global _GK_ReleaseScans, _GK_Pass
 	; A driver that holds no key (a test harness before registration) switches nothing.
 	if !_GK_ReleaseScans.Count
 		return false
@@ -623,6 +669,33 @@ GameKeys_PassThrough(Ports := 0) {
 	Hwnd := Ports.Has("hwnd") ? Ports["hwnd"].Call() : WIGetForegroundHwnd()
 	if Hwnd == _GK_Pass["hwnd"]
 		return _GK_Pass["passing"]
+	if Ports.Has("defer")
+		Ports["defer"].Call()
+	else
+		_GameKeys_DecideLater()
+	return false
+}
+
+/**
+ * Decides whether the window in front passes its keys to the installed
+ * Ergopti layout. On a change it asks Windows for that layout in the game's
+ * window, and gives the previous one back when the game leaves the
+ * foreground; the first presses after a change can still be typed by the
+ * emulation while Windows applies the switch (the Windows field check of
+ * TODO.md). Never called from a criterion (GameKeys_OnForeground).
+ * @param {Map} Ports Test seam: "hwnd", "app", "klid", "active", "select" callables.
+ * @returns {Boolean}
+ */
+GameKeys_PassThroughDecide(Ports := 0) {
+	global _GK_Switched, _GK_InstalledKlid, _GK_ReleaseScans, _GK_Pass
+	if !_GK_ReleaseScans.Count
+		return false
+	if !(Ports is Map)
+		Ports := Map()
+	Hwnd := Ports.Has("hwnd") ? Ports["hwnd"].Call() : WIGetForegroundHwnd()
+	if Hwnd == _GK_Pass["hwnd"]
+		return _GK_Pass["passing"]
+	; Claimed first: a layout switch below may pump messages and run a second decision.
 	_GK_Pass["hwnd"] := Hwnd
 	App := Ports.Has("app") ? Ports["app"].Call() : GameKeys_ForegroundApp()
 	_GK_InstalledKlid := Ports.Has("klid") ? Ports["klid"].Call() : GameKeys_InstalledKlid()
@@ -665,5 +738,7 @@ _GameKeys_ResetForTest() {
 	_GK_Held := Map(), _GK_ReleaseScans := Map(), _GK_InstalledKlid := ""
 	_GK_Foreground := Map("hwnd", -1, "app", "")
 	_GK_Switched := Map("active", false, "previous", "")
+	; A decision a criterion armed earlier must not run on the real window mid-test.
+	TimerCancelNextTick(_GameKeys_DecideNow)
 	GameKeys_Invalidate()
 }

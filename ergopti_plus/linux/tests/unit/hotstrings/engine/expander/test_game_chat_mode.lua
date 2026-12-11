@@ -143,18 +143,30 @@ helpers.describe("game mode and chat mode (Linux)", function()
 			show_error = function(message) errors[#errors + 1] = message end,
 		}
 		local function changed(value) committed[#committed + 1] = value end
-		ports.ask = function() return "t, /" end
-		helpers.assert_eq(Menu.edit_chat_keys("minecraft", settings, changed, ports), true)
+		-- The prompt is asynchronous (own-fields-async-prompts): the edit only
+		-- opens it, and the answer's continuation writes and reports.
+		local outcome
+		local function answer(text)
+			return function(_, _, _, on_answer)
+				outcome = on_answer(text)
+				return true
+			end
+		end
+		ports.ask = answer("t, /")
+		helpers.assert_eq(Menu.edit_chat_keys("minecraft", settings, changed, ports), true, "the dialog opened")
+		helpers.assert_eq(outcome, true)
 		helpers.assert_eq(written[1], { app = "minecraft", codes = { "KeyT", "Slash" } })
-		ports.ask = function() return "  " end
+		ports.ask = answer("  ")
 		Menu.edit_chat_keys("minecraft", settings, changed, ports)
 		helpers.assert_eq(written[2], { app = "minecraft" }, "empty: the default keys again")
-		ports.ask = function() return "T, Ctrl" end
-		helpers.assert_eq(Menu.edit_chat_keys("minecraft", settings, changed, ports), false)
+		ports.ask = answer("T, Ctrl")
+		Menu.edit_chat_keys("minecraft", settings, changed, ports)
+		helpers.assert_eq(outcome, false)
 		helpers.assert_eq(#written, 2, "a key Ergopti cannot watch writes nothing")
 		helpers.assert_eq(#errors, 1, "and says why")
-		ports.ask = function() return nil end
-		helpers.assert_eq(Menu.edit_chat_keys("minecraft", settings, changed, ports), nil, "cancelled")
+		ports.ask = answer(nil)
+		Menu.edit_chat_keys("minecraft", settings, changed, ports)
+		helpers.assert_eq(outcome, nil, "cancelled")
 		rawset(_G, "i18n_safe", original_i18n_safe)
 		helpers.assert_eq(committed, { true, true })
 	end)

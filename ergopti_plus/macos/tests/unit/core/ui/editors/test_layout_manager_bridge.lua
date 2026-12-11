@@ -629,6 +629,89 @@ helpers.describe("Ergopti Studio personal layouts through the controller (studio
 		helpers.assert_true(manager.on_message({ action = "studio_layouts", request = 1 }) == false)
 	end)
 
+	helpers.it("reads the user's hotstrings through the Studio window only (studio-host-hotstrings)", function()
+		local registry = {
+			snapshot = function() return { platform = "macos", installed = {} } end,
+			refresh = function(on_done) on_done({}) end,
+			source_open = function(on_done) on_done({}) end,
+			source_save = function(_, on_done) on_done(true) end,
+		}
+		local asked = {}
+		local function controller(editor_window)
+			local pushes = {}
+			local instance = ManagerBridge.new({ registry = registry, editor_window = editor_window,
+				push = function(name, payload) pushes[#pushes + 1] = { name = name, payload = payload }; return true end,
+				strings = function() return {} end, open_url = function() end, close = function() end,
+				log = function() end,
+				read_hotstrings = function(sections, on_done)
+					asked[#asked + 1] = sections
+					if sections[1] == "broken.file" then return on_done(false, "hotstrings_unreadable", "no file") end
+					on_done(true, { sections = sections, personal = {}, terminators = {}, cascade_max_arrows = 3 })
+				end })
+			return instance, pushes
+		end
+		local instance, pushes = controller(true)
+		helpers.assert_true(instance.on_message({ action = "ready" }) == true)
+		helpers.assert_true(pushes[1].payload.studio_hotstrings == true)
+		helpers.assert_true(instance.on_message({ action = "studio_hotstrings", request = 3,
+			sections = { "magic_key.base" } }) == true)
+		helpers.assert_eq(asked[1], { "magic_key.base" })
+		helpers.assert_eq(pushes[#pushes], { name = "studioHotstrings", payload = { request = 3, ok = true,
+			hotstrings = { sections = { "magic_key.base" }, personal = {}, terminators = {}, cascade_max_arrows = 3 } } })
+		helpers.assert_true(instance.on_message({ action = "studio_hotstrings", request = 4,
+			sections = { "broken.file" } }) == true)
+		helpers.assert_eq(pushes[#pushes], { name = "studioHotstrings",
+			payload = { request = 4, ok = false, code = "hotstrings_unreadable", detail = "no file" } })
+		helpers.assert_true(instance.on_message({ action = "studio_hotstrings", sections = {} }) == false,
+			"a request number is required")
+		local manager, manager_pushes = controller(false)
+		helpers.assert_true(manager.on_message({ action = "ready" }) == true)
+		helpers.assert_true(manager_pushes[1].payload.studio_hotstrings == false)
+		helpers.assert_true(manager.on_message({ action = "studio_hotstrings", request = 1, sections = {} }) == false)
+	end)
+
+	helpers.it("reads a built-in corpus text through the Studio window only, as base64 (studio-corpus-text)", function()
+		local registry = {
+			snapshot = function() return { platform = "macos", installed = {} } end,
+			refresh = function(on_done) on_done({}) end,
+			source_open = function(on_done) on_done({}) end,
+			source_save = function(_, on_done) on_done(true) end,
+		}
+		local asked = {}
+		local function controller(editor_window)
+			local pushes = {}
+			local instance = ManagerBridge.new({ registry = registry, editor_window = editor_window,
+				push = function(name, payload) pushes[#pushes + 1] = { name = name, payload = payload }; return true end,
+				strings = function() return {} end, open_url = function() end, close = function() end,
+				log = function() end,
+				read_corpus_text = function(payload, on_done)
+					asked[#asked + 1] = payload
+					if payload.refresh then return on_done(false, "corpus_text_unavailable", "HTTP 404") end
+					on_done(true, "Longtemps")
+				end })
+			return instance, pushes
+		end
+		local text = { path = "corpus/original/fr/swann.txt", sha256 = string.rep("a", 64), bytes = 9 }
+		local instance, pushes = controller(true)
+		helpers.assert_true(instance.on_message({ action = "ready" }) == true)
+		helpers.assert_true(pushes[1].payload.studio_corpus_text == true)
+		helpers.assert_true(instance.on_message({ action = "studio_corpus_text", request = 3, path = text.path,
+			sha256 = text.sha256, bytes = text.bytes, refresh = false }) == true)
+		helpers.assert_eq(asked[1], { path = text.path, sha256 = text.sha256, bytes = text.bytes, refresh = false })
+		helpers.assert_eq(pushes[#pushes], { name = "studioCorpusText",
+			payload = { request = 3, ok = true, data = "TG9uZ3RlbXBz" } })
+		helpers.assert_true(instance.on_message({ action = "studio_corpus_text", request = 4, path = text.path,
+			sha256 = text.sha256, bytes = text.bytes, refresh = true }) == true)
+		helpers.assert_eq(pushes[#pushes], { name = "studioCorpusText",
+			payload = { request = 4, ok = false, code = "corpus_text_unavailable", detail = "HTTP 404" } })
+		helpers.assert_true(instance.on_message({ action = "studio_corpus_text", path = text.path }) == false,
+			"a request number is required")
+		local manager, manager_pushes = controller(false)
+		helpers.assert_true(manager.on_message({ action = "ready" }) == true)
+		helpers.assert_true(manager_pushes[1].payload.studio_corpus_text == false)
+		helpers.assert_true(manager.on_message({ action = "studio_corpus_text", request = 1 }) == false)
+	end)
+
 	helpers.it("keeps the editor's workspace through the Studio window only (studio-editor-workspace)", function()
 		local saved = {}
 		local registry = {

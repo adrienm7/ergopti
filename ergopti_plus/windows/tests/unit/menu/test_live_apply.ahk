@@ -61,7 +61,8 @@ Test("menu live apply: a gesture slot's new action is live without a reload (men
 _MLA_ConvertedCommandsDoNotReload() {
 	for Name in ["SetScriptShortcutAction", "SetScriptShortcutChordsOn", "ScriptShortcutsApplyScope",
 			"_ScriptShortcutScopePlan", "ScriptShortcutsMenuFollow", "SetGestureSlotAction",
-			"SetTapKeyAction", "MenuFollowLiveChange", "KeyboardShortcutApplyLive", "_KeyboardShortcutBindLive"] {
+			"SetTapKeyAction", "MenuFollowLiveChange", "KeyboardShortcutApplyLive", "_KeyboardShortcutBindLive",
+			"KeyboardShortcutsFollowBroker", "StarSlotRestartLive"] {
 		Body := _StripFullLineComments(_DriverFuncBody(Name))
 		Assert(Body != "", Name . " must exist for this scan to mean anything")
 		AssertEqual(0, InStr(Body, "ReloadPreservingSuspend"), Name . " applies live and must not reload")
@@ -123,17 +124,126 @@ _MLA_KeyboardHandleFollowsAction() {
 Test("menu live apply: a keyboard slot's hotkey follows its new action live (menu-live-apply-2026-12-04)",
 	_MLA_KeyboardHandleFollowsAction)
 
-; An unbound Win slot taking its first action must join the Win broker, which
-; acquired its keys once at start: that one case is reported for a reload.
-_MLA_KeyboardNewWinSlotNeedsReload() {
+; An unbound Win slot on a physical key taking its first action is the broker's:
+; it binds no hotkey of its own and joins the cohort KeyboardShortcutsFollowBroker
+; acquires again. Before, it was reported for a reload.
+_MLA_KeyboardNewWinSlotIsLive() {
 	Bindings := _KeyboardShortcutBindings()
-	AssertFalse(Bindings.Has("meta_live_test"), "the probe slot starts unbound")
-	AssertFalse(KeyboardShortcutApplyLive("meta_live_test", "tab_next", (*) => true, (*) => AssertTrue(false, "no bind")),
-		"a new Win slot waits for the broker's reload")
-	AssertTrue(KeyboardShortcutApplyLive("meta_live_test", "none", (*) => true), "clearing an unbound slot changes nothing")
+	AssertFalse(Bindings.Has("meta_SC027"), "the probe slot starts unbound")
+	AssertTrue(KeyboardShortcutApplyLive("meta_SC027", "tab_next", (*) => true, (*) => AssertTrue(false, "no bind")),
+		"a new Win slot on a physical key waits for the broker, not for a reload")
+	AssertTrue(KeyboardShortcutApplyLive("meta_SC027", "none", (*) => true), "clearing an unbound slot changes nothing")
 }
-Test("menu live apply: only a new Win slot still needs a reload (menu-live-apply-2026-12-04)",
-	_MLA_KeyboardNewWinSlotNeedsReload)
+Test("menu live apply: a new Win slot needs no reload (menu-live-apply-2026-12-09)",
+	_MLA_KeyboardNewWinSlotIsLive)
+
+; A physical slot follows the delivery owner live instead of reloading.
+_MLA_KeyboardPhysicalSlotIsLive() {
+	Bindings := _KeyboardShortcutBindings()
+	Slot := PhysicalSlots.PREFIX . "live_probe"
+	Saved := Bindings.Get(Slot, 0)
+	Seen := []
+	try {
+		_KeyboardShortcutRecordBinding(Slot, "physical")
+		Follow(S, A) {
+			Seen.Push(S . "=" . A)
+			return true
+		}
+		AssertTrue(KeyboardShortcutApplyLive(Slot, "tab_next", (*) => true, 0, Follow),
+			"a physical slot's new action is live")
+		AssertEqual(Slot . "=tab_next", Seen.Length ? Seen[1] : "", "the delivery owner follows the slot")
+	} finally {
+		if (Saved is Map)
+			Bindings[Slot] := Saved
+		else if Bindings.Has(Slot)
+			Bindings.Delete(Slot)
+	}
+}
+Test("menu live apply: a physical slot follows the delivery owner live (menu-live-apply-2026-12-09)",
+	_MLA_KeyboardPhysicalSlotIsLive)
+
+; While physical delivery is not qualified the boot binds nothing: a physical
+; slot's change has nothing to follow and never touches a hotkey.
+_MLA_PhysicalFollowWithoutDelivery() {
+	AssertTrue(PhysicalShortcutDelivery.Follow("physical_any", "tab_next",
+		Map("available", (*) => false, "unbind", (*) => AssertTrue(false, "nothing to unbind"))),
+		"an unqualified delivery owner follows by doing nothing")
+}
+Test("menu live apply: an unqualified physical owner has nothing to follow (menu-live-apply-2026-12-09)",
+	_MLA_PhysicalFollowWithoutDelivery)
+
+; Every keyboard slot change advances the configuration generation each Win
+; broker variant was acquired with. Without a new cohort, Win+★ and every Win
+; slot the broker serves stopped answering after the first live slot change.
+_MLA_BrokerRestartsAfterSlotChange() {
+	State := StarSlotState(), Saved := State.Clone()
+	Calls := []
+	try {
+		State["initialized"] := true
+		State["native_handles"] := Map("SC027", "native-old")
+		State["ordinary_claim"] := Map("slot", "meta_x", "slots", ["meta_x"])
+		State["ordinary_handles"] := Map("meta_x", "own-x")
+		State["ordinary_restore"] := Map()
+		Generation := State["configuration_generation"]
+		StarSlotConfigurationChanged()
+		AssertFalse(_StarSlotBrokerCriterion("SC027", Generation, State["source_generation"]),
+			"a variant of the old generation no longer admits its key")
+		Record() {
+			Calls.Push("record:" . (State["initialized"] ? "open" : "closed"))
+		}
+		Start(Present) {
+			Calls.Push("start:" . Present.Count)
+			State["initialized"] := true
+		}
+		Ports := Map("retire", (H) => (Calls.Push("retire:" . H), true),
+			"set_enabled", (H, On) => (Calls.Push("enable:" . H . "=" . (On ? 1 : 0)), true), "start", Start)
+		AssertTrue(StarSlotRestartLive(Record, Map("meta_x", "copy"), Ports), "the cohort is acquired again")
+		AssertEqual("retire:native-old,enable:own-x=1,record:closed,start:1",
+			_MLA_Join(Calls), "the old cohort is retired and handed back before the new one is recorded and started")
+		AssertEqual(0, State["native_handles"].Count, "no handle of the old cohort survives")
+		AssertTrue(State["initialized"], "the broker admits again")
+		Body := _StripFullLineComments(_DriverFuncBody("SetKeyboardShortcutAction"))
+		Assert(Body != "", "SetKeyboardShortcutAction must exist for this scan to mean anything")
+		Assert(InStr(Body, "KeyboardShortcutsFollowBroker(") > InStr(Body, "StarSlotConfigurationChanged()"),
+			"every slot change acquires the broker's cohort again after advancing its generation")
+	} finally {
+		State.Clear()
+		for Key, Value in Saved
+			State[Key] := Value
+	}
+}
+Test("menu live apply: the Win broker is acquired again after a slot change (menu-live-apply-2026-12-09)",
+	_MLA_BrokerRestartsAfterSlotChange)
+
+; A cohort that cannot be retired keeps its debt and asks for the reload.
+_MLA_BrokerRestartRefusalKeepsDebt() {
+	State := StarSlotState(), Saved := State.Clone()
+	try {
+		State["initialized"] := true
+		State["native_handles"] := Map("SC027", "native-stuck")
+		State["ordinary_claim"] := 0
+		State["ordinary_handles"] := Map()
+		State["ordinary_restore"] := Map()
+		Ports := Map("retire", (*) => false, "set_enabled", (*) => true,
+			"start", (*) => AssertTrue(false, "no start over retained debt"))
+		AssertFalse(StarSlotRestartLive((*) => 0, Map(), Ports), "a stuck cohort reports the reload")
+		AssertEqual("native-stuck", State["native_handles"]["SC027"], "custody of the stuck handle is kept")
+		AssertFalse(State["initialized"], "the broker stays closed")
+	} finally {
+		State.Clear()
+		for Key, Value in Saved
+			State[Key] := Value
+	}
+}
+Test("menu live apply: a broker that cannot retire its cohort keeps the debt (menu-live-apply-2026-12-09)",
+	_MLA_BrokerRestartRefusalKeepsDebt)
+
+_MLA_Join(Items) {
+	Out := ""
+	for Item in Items
+		Out .= (Out == "" ? "" : ",") . Item
+	return Out
+}
 
 ; End to end: the slot's action is published with the durable write and the
 ; command returns without a reload.
@@ -277,3 +387,429 @@ _MLA_LiveTimings() {
 }
 Test("menu live apply: the converted commands are live in well under a second (menu-live-apply-2026-12-04)",
 	_MLA_LiveTimings)
+
+; A tap-hold change is followed live: every tap-hold hotkey asks TapHold at each
+; press and the writer published it, so only the tray is rebuilt. Before, every
+; tap, hold, delay and disable command reloaded the driver.
+_MLA_TapHoldFollowIsLive() {
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	ReloadsBefore := _MLA_ReloadCount()
+	AssertEqual(1, _TH_FollowTapHoldMenu("tap_set", "space", CountRebuild), "the change is live")
+	AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a tap-hold change never reloads")
+	AssertEqual(1, Rebuilds, "the tray is rebuilt once")
+	for Name in ["_TH_ApplyTap", "_TH_DisableAll", "_TH_AfterHoldPick", "_TH_CommitLoneTapMaxMs",
+			"_TH_CommitOneShotTimeoutMs", "_TH_PromptGlobalDelay", "_TH_ResetKeyDelay", "_TH_PromptKeyDelay",
+			"_TH_FollowTapHoldReset"] {
+		Body := _StripFullLineComments(_DriverFuncBody(Name))
+		Assert(Body != "", Name . " must exist for this scan to mean anything")
+		AssertEqual(0, InStr(Body, "ReloadPreservingSuspend"), Name . " follows live and must not reload")
+	}
+}
+Test("menu live apply: a tap-hold change is followed live (menu-live-apply-2026-12-09)",
+	_MLA_TapHoldFollowIsLive)
+
+; Resetting the tap-holds deletes tap_hold.toml; what the boot would read
+; then is put in force at once.
+_MLA_TapHoldResetPublishesDefaults() {
+	global TapHold, _SharedDir
+	Saved := TapHold
+	Gate := MasterGateState()
+	SavedDesired := Gate["tap_hold"]
+	Path := A_Temp . "\ergopti_mla_reset_" . A_TickCount . ".toml"
+	AssertFalse(FileExist(Path), "the reset target is absent, as after the delete")
+	try {
+		TapHold := Map("keys", Map("probe_key", Map("tap_action", "tab_next")))
+		if Gate["initialized"]
+			Gate["tap_hold"] := TapHold
+		AssertEqual(1, _TH_FollowTapHoldReset(Path, (*) => 1), "the reset is followed live")
+		Defaults := LoadTapHoldToml(Path, _SharedDir . "\tap_hold\data\defaults.toml")
+		Desired := Gate["initialized"] ? Gate["tap_hold"] : TapHold
+		AssertFalse(Desired["keys"].Has("probe_key"), "the deleted file's keys are no longer in force")
+		AssertEqual(Defaults["keys"].Count, Desired["keys"].Count, "what the boot reads is in force")
+	} finally {
+		TapHold := Saved
+		Gate["tap_hold"] := SavedDesired
+	}
+}
+Test("menu live apply: a tap-hold reset puts the defaults in force live (menu-live-apply-2026-12-09)",
+	_MLA_TapHoldResetPublishesDefaults)
+
+; A hold that brought the recommended navigation layer along created the
+; layers.toml the boot found absent: the layer is registered now.
+_MLA_TapHoldHoldRegistersNewLayer() {
+	global _NavLayerRegistrationAttempted, _ConfigDir, _SharedDir
+	SavedAttempted := _NavLayerRegistrationAttempted, SavedDir := _ConfigDir
+	Dir := A_Temp . "\ergopti_mla_layers_" . A_TickCount
+	DirCreate(Dir)
+	Seen := []
+	try {
+		_ConfigDir := Dir
+		_NavLayerRegistrationAttempted := false
+		Init(Shared, Folder) {
+			Seen.Push(Folder)
+			return 3
+		}
+		AssertEqual(0, _TH_FollowNavLayer(Init), "no layers.toml, nothing to register")
+		LayersPath := KeymapLayers_UserFilePathFromVocabulary(_SharedDir, Dir)
+		SplitPath(LayersPath, , &LayersDir)
+		DirCreate(LayersDir)
+		FileAppend("", LayersPath, "UTF-8-RAW")
+		AssertEqual(3, _TH_FollowNavLayer(Init), "the new layers.toml is registered live")
+		AssertEqual(Dir, Seen.Length ? Seen[1] : "", "from the configuration folder")
+		_NavLayerRegistrationAttempted := true
+		AssertEqual(0, _TH_FollowNavLayer(Init), "a layer registered at start keeps its table")
+	} finally {
+		_NavLayerRegistrationAttempted := SavedAttempted
+		_ConfigDir := SavedDir
+		DirDelete(Dir, true)
+	}
+}
+Test("menu live apply: a hold's new navigation layer is registered live (menu-live-apply-2026-12-09)",
+	_MLA_TapHoldHoldRegistersNewLayer)
+
+; The Gestures switch is read at each gesture: it is applied live and only the
+; raw touchpad reader follows it. Before, it reloaded the driver.
+_MLA_GesturesSwitchIsLive() {
+	global ConfigurationFile, Features
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := IsSet(ConfigurationFile) ? ConfigurationFile : unset
+	Saved := Features["gestures"]["enabled"]
+	Seen := []
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		ReloadsBefore := _MLA_ReloadCount()
+		Features["gestures"]["enabled"] := false
+		AssertTrue(ToggleGesturesEnabled((On) => Seen.Push(On), CountRebuild), "the switch is committed")
+		AssertTrue(Features["gestures"]["enabled"], "the next gesture reads it on")
+		AssertTrue(ToggleGesturesEnabled((On) => Seen.Push(On), CountRebuild), "and back off")
+		AssertFalse(Features["gestures"]["enabled"], "the next gesture reads it off")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the Gestures switch never reloads")
+		AssertEqual("1,0", _MLA_Join(Seen), "the raw touchpad reader follows the switch")
+		AssertEqual(2, Rebuilds, "the tray is rebuilt for each switch")
+	} finally {
+		Features["gestures"]["enabled"] := Saved
+		ConfigurationFile := IsSet(OldConfig) ? OldConfig : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the Gestures switch is live (menu-live-apply-2026-12-09)", _MLA_GesturesSwitchIsLive)
+
+; The TapHolds category, MagicKey and Personal flip live; a hotstring category
+; holding a reload-only section flips live only while that section is off.
+_MLA_CategorySwitchesAreLive() {
+	for Category in ["Rolls", "SFBsReduction", "MagicKey", "Personal"]
+		AssertTrue(_IsLiveHotstringCategory(Category), Category . " flips live")
+	Applied := 0
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	Writer(*) => 1
+	ReloadsBefore := _MLA_ReloadCount()
+	Body := _StripFullLineComments(_DriverFuncBody("ToggleCategoryAllFeatures"))
+	Assert(Body != "", "ToggleCategoryAllFeatures must exist for this scan to mean anything")
+	TapHolds := InStr(Body, 'Category == "TapHolds"')
+	Assert(TapHolds > 0 && InStr(Body, "_TH_FollowTapHoldMenu(", , TapHolds) > TapHolds
+		&& InStr(Body, "_TH_FollowTapHoldMenu(", , TapHolds) < InStr(Body, "ReloadPreservingSuspend()"),
+		"the TapHolds category follows live before the reload fallback")
+}
+Test("menu live apply: category switches follow live where their content allows (menu-live-apply-2026-12-09)",
+	_MLA_CategorySwitchesAreLive)
+
+; A hotstring category with a reload-only section flips live while it is off.
+_MLA_GuardedCategoryFollowsItsSection() {
+	global Features
+	Loc := FeatureDesiredLocateV2(Features, "hotstrings.french_autocorrection.multiple_punctuation_marks")
+	if !(Loc is Map)
+		Loc := FeatureDesiredLocateV2(Features, "hotstrings.autocorrection.multiple_punctuation_marks")
+	Assert(Loc is Map, "the multiple-punctuation section resolves under one of its spellings")
+	Node := Loc["v2_node"], Key := Loc["key"]
+	Saved := Node[Key]
+	try {
+		Node[Key] := (Node[Key] is Map) ? Node[Key] : false
+		if (Node[Key] is Map) {
+			SavedEnabled := Node[Key].Get("enabled", false)
+			Node[Key]["enabled"] := false
+			AssertTrue(_IsLiveHotstringCategory("FrenchAutocorrection"), "off: the category flips live")
+			Node[Key]["enabled"] := true
+			AssertFalse(_IsLiveHotstringCategory("FrenchAutocorrection"), "on: the category still reloads")
+			Node[Key]["enabled"] := SavedEnabled
+		} else {
+			Node[Key] := false
+			AssertTrue(_IsLiveHotstringCategory("FrenchAutocorrection"), "off: the category flips live")
+			Node[Key] := true
+			AssertFalse(_IsLiveHotstringCategory("FrenchAutocorrection"), "on: the category still reloads")
+		}
+	} finally Node[Key] := Saved
+}
+Test("menu live apply: a category with a reload-only section flips live while it is off (menu-live-apply-2026-12-09)",
+	_MLA_GuardedCategoryFollowsItsSection)
+
+; The metrics privacy filters and excluded applications are read at each
+; keystroke, so their rows apply live; before, each click reloaded the driver.
+_MLA_MetricsFiltersAreLive() {
+	global ConfigurationFile, _SaveFullConfigReady
+	Fixture := _ScopeOwnerFixture('[metrics]`nprivate_filter_enabled = true`n')
+	OldConfig := ConfigurationFile
+	HadReady := IsSet(_SaveFullConfigReady)
+	SavedReady := HadReady ? _SaveFullConfigReady : false
+	SavedPrivate := MetricsFilters.private_browsing
+	SavedApps := MetricsFilters.disabled_apps
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		_SaveFullConfigReady := true
+		MetricsFilters.private_browsing := true
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(_MetricsToggleFilterLive("private_browsing", 0, 0, CountRebuild), "the filter is committed")
+		AssertFalse(MetricsFilters.private_browsing, "the next keystroke reads the filter off")
+		AssertTrue(_MetricsSaveAppPickerLive(["notepad.exe"], 0, 0, CountRebuild), "the exclusions are committed")
+		AssertTrue(MetricsFilters.disabled_apps.Has("notepad.exe"), "the next keystroke reads the exclusion")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a metrics filter row never reloads")
+		AssertEqual(2, Rebuilds, "the tray follows each row once")
+		Parsed := TOML_ParseFreshFile(Fixture.path)
+		AssertFalse(Parsed["metrics"]["private_filter_enabled"], "the filter is durable")
+	} finally {
+		MetricsFilters.private_browsing := SavedPrivate
+		MetricsFilters.disabled_apps := SavedApps
+		ConfigurationFile := OldConfig
+		_SaveFullConfigReady := HadReady ? SavedReady : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the metrics filters and excluded applications are live (menu-live-apply-2026-12-09)",
+	_MLA_MetricsFiltersAreLive)
+
+; The encryption row switches the cipher with its commit and asks for the
+; stored rows' conversion in the background, without a reload.
+_MLA_MetricsEncryptionIsLive() {
+	global ConfigurationFile, _SaveFullConfigReady
+	Fixture := _ScopeOwnerFixture('[metrics]`nencrypt = true`n')
+	OldConfig := ConfigurationFile
+	HadReady := IsSet(_SaveFullConfigReady)
+	SavedReady := HadReady ? _SaveFullConfigReady : false
+	SavedEncrypt := MetricsFilters.encrypt
+	Syncs := 0, Rebuilds := 0
+	CountSync() {
+		Syncs += 1
+	}
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		_SaveFullConfigReady := true
+		MetricsFilters.encrypt := true
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(_MetricsToggleEncryptionLive(0, 0, CountRebuild, (*) => 1, (*) => 1, CountSync),
+			"switching encryption off is committed")
+		AssertFalse(MetricsFilters.encrypt, "the new rows are written in clear")
+		AssertEqual(1, Syncs, "the stored rows' conversion is requested once")
+		AssertEqual(1, Rebuilds, "the tray follows")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the encryption row never reloads")
+	} finally {
+		MetricsFilters.encrypt := SavedEncrypt
+		ConfigurationFile := OldConfig
+		_SaveFullConfigReady := HadReady ? SavedReady : unset
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the at-rest encryption row is live (menu-live-apply-2026-12-09)",
+	_MLA_MetricsEncryptionIsLive)
+
+; A letter picker applies live: the write publishes the letter the chords read
+; at each press, the key's RemappedList entry follows and the tray is rebuilt.
+; Before, each pick reloaded the driver.
+_MLA_LetterPickerIsLive() {
+	global ConfigurationFile, Features, RemappedList
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := ConfigurationFile
+	; The whole manifest tree, as the driver boots it: the suite's own may lack it.
+	SavedFeatures := Features
+	Features := ManifestBuildFeaturesMap()
+	SavedRemapped := RemappedList.Clone()
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		Features["shortcuts"]["a_grave"] := Map("enabled", true, "letter", "v")
+		ErgoptiShortcutKeyRecord("a_grave", "SC0FE", "v", Chr(0xE0))
+		RemappedList["v"] := "SC0FE"
+		if RemappedList.Has("q")
+			RemappedList.Delete("q")
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(SetFeatureLetter("shortcuts.a_grave", "q", CountRebuild), "the pick is committed")
+		AssertEqual("q", ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "the next chord sends the new letter")
+		AssertEqual("SC0FE", RemappedList.Get("q", ""), "the key's letter entry follows")
+		AssertFalse(RemappedList.Has("v"), "the old letter no longer names the key")
+		AssertTrue(SetFeatureLetterOff("shortcuts.a_grave", CountRebuild), "the switch-off is committed")
+		AssertEqual(Chr(0xE0), ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "off: the chord sends the accented letter")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a letter pick never reloads")
+		AssertEqual(2, Rebuilds, "the tray follows each pick")
+		AssertTrue(InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"') > 0, "the letter is durable")
+	} finally {
+		Features := SavedFeatures
+		RemappedList := SavedRemapped
+		ConfigurationFile := OldConfig
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: a letter picker is live (menu-live-apply-2026-12-09)", _MLA_LetterPickerIsLive)
+
+; The Gestures restore and clear apply live: the next gesture reads the
+; assignments the scope leaves. Before, both reloaded the driver.
+_MLA_GestureScopeIsLive() {
+	global GestureAssignments, GestureActionParameters, Features, ConfigurationFile
+	Fixture := _ScopeOwnerFixture('[gestures]`nenabled = true`ntap_4 = "open_url"`n')
+	OldConfig := ConfigurationFile
+	SavedAssignments := GestureAssignments.Clone()
+	SavedParameters := GestureActionParameters
+	; The whole manifest tree, as the driver boots it: the suite's own may lack it.
+	SavedFeatures := Features
+	Features := ManifestBuildFeaturesMap()
+	Rebuilds := 0, Followed := []
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		Notices := ""
+		Fixture.options["notify"] := (Message, *) => (Notices .= " | " . String(Message), 0)
+		Fixture.options["rebuild"] := CountRebuild
+		Fixture.options["touchpad"] := (On) => Followed.Push(On)
+		Fixture.options["backup"] := FSWriteCreateDurable
+		Features["gestures"]["enabled"] := true
+		GestureAssignments["tap_4"] := "open_url"
+		; Every row either scope writes names a setting memory holds: a row
+		; naming none would refuse the scope before it is written.
+		for Mode in ["recommended", "clear"] {
+			Rows := ManifestScopePlan("gestures", Mode).operations
+			for Row in GestureScopeResetOperations("gestures", Mode)
+				Rows.Push(Row)
+			AssertTrue(HasMethod(_GES_ScopeState(0, 0, Rows), "Call"), Mode . ": the scope's state is readable")
+		}
+		ReloadsBefore := _MLA_ReloadCount()
+		Fixture.options["stamp"] := "gesture-restore"
+		Receipt := _GES_ApplyScope("recommended", Fixture.options)
+		AssertEqual("committed", Receipt["status"], "the restore is committed" . Notices)
+		AssertEqual("alt_tab_monitor", GestureAssignments["tap_4"], "the next gesture runs the recommended action")
+		Fixture.options["stamp"] := "gesture-clear"
+		Receipt := _GES_ApplyScope("clear", Fixture.options)
+		AssertEqual("committed", Receipt["status"], "the clear is committed" . Notices)
+		AssertEqual(ManifestDefaultFor("gestures.tap_4"), GestureAssignments["tap_4"], "the clear empties the assignment")
+		AssertTrue(Features["gestures"]["enabled"], "the clear keeps the switch")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the Gestures scope never reloads")
+		AssertEqual(2, Rebuilds, "the tray follows each scope")
+		AssertTrue(Fixture.touchpad.Length >= 1, "the clear still restores the touchpad")
+		Parsed := TOML_ParseFreshFile(Fixture.path)
+		AssertFalse(Parsed["gestures"].Has("tap_4"), "the clear is durable")
+	} finally {
+		GestureAssignments := SavedAssignments
+		GestureActionParameters := SavedParameters
+		Features := SavedFeatures
+		ConfigurationFile := OldConfig
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the Gestures restore and clear are live (menu-live-apply-2026-12-09)", _MLA_GestureScopeIsLive)
+
+; Sets a desired section on or off, whatever its node's shape, and returns the
+; undo; "" when the path resolves nowhere.
+_MLA_SetSection(Path, On) {
+	global Features
+	Loc := FeatureDesiredLocateV2(Features, Path)
+	if !(Loc is Map)
+		return ""
+	Node := Loc["v2_node"], Key := Loc["key"]
+	if (Node[Key] is Map) {
+		Saved := Node[Key].Get("enabled", false)
+		Node[Key]["enabled"] := On
+		return () => (Node[Key]["enabled"] := Saved)
+	}
+	Saved := Node[Key]
+	Node[Key] := On
+	return () => (Node[Key] := Saved)
+}
+
+; The Hotstrings master flips live while every reload-only section is off in
+; the user's choice, and still reloads while one is on. Before, it always
+; reloaded.
+_MLA_HotstringsMasterFollowsItsSections() {
+	global Features
+	Undo := []
+	SavedFeatures := Features
+	Features := ManifestBuildFeaturesMap()
+	try {
+		for Path in ["hotstrings.distances_reduction.dead_key_e_circumflex",
+				"hotstrings.french_autocorrection.multiple_punctuation_marks",
+				"hotstrings.autocorrection.multiple_punctuation_marks",
+				ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE] {
+			Restore := _MLA_SetSection(Path, false)
+			if (Restore != "")
+				Undo.Push(Restore)
+		}
+		Assert(Undo.Length >= 3, "the reload-only sections resolve")
+		AssertTrue(_IsLiveHotstringCategory("Hotstrings"), "every reload-only section off: the master flips live")
+		Undo.Push(_MLA_SetSection("hotstrings.distances_reduction.dead_key_e_circumflex", true))
+		AssertFalse(_IsLiveHotstringCategory("Hotstrings"), "the dead key on: the master still reloads")
+	} finally {
+		loop Undo.Length
+			Undo[Undo.Length - A_Index + 1].Call()
+		Features := SavedFeatures
+	}
+}
+Test("menu live apply: the Hotstrings master flips live while its reload-only sections are off (menu-live-apply-2026-12-09)",
+	_MLA_HotstringsMasterFollowsItsSections)
+
+; A switch every reader asks at the press (the AltGr layer, an emulated row,
+; the selection wrap) applies live; the Ergopti emulation, registered at start
+; only when on, still reloads. Before, every one of them reloaded.
+_MLA_PressReadSwitchesAreLive() {
+	global ConfigurationFile, Features
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := ConfigurationFile
+	SavedFeatures := Features
+	Features := ManifestBuildFeaturesMap()
+	Rebuilds := 0
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	try {
+		for Path in ["layout.ergopti_alt_gr", "layout.emulate_number_row", "layout.emulate_top_row",
+				"layout.emulate_home_row", "layout.emulate_bottom_row", "shortcuts.wrap_text_if_selected"]
+			AssertTrue(FeatureSwitchIsReadAtPress(Path), Path . " is read at the press")
+		AssertFalse(FeatureSwitchIsReadAtPress("layout.ergopti_base"), "the emulation is registered at start")
+		ConfigurationFile := Fixture.path
+		ReloadsBefore := _MLA_ReloadCount()
+		Was := ReadFeatureStateV2("layout.emulate_top_row").Get("enabled", false)
+		AssertTrue(ToggleFeatureV2("layout.emulate_top_row", "top row", CountRebuild), "the switch is committed")
+		AssertEqual(!Was, ReadFeatureStateV2("layout.emulate_top_row").Get("enabled", false), "the next press reads it")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a press-read switch never reloads")
+		AssertEqual(1, Rebuilds, "the tray follows")
+	} finally {
+		Features := SavedFeatures
+		ConfigurationFile := OldConfig
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: a switch read at the press is live (menu-live-apply-2026-12-09)", _MLA_PressReadSwitchesAreLive)

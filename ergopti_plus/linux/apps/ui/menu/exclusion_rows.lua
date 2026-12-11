@@ -14,7 +14,9 @@
 ---    at click time, so a list changed since the menu was drawn is never
 ---    overwritten by a stale copy.
 --- 3. Dialogs are handed in by the menu builder, so this module never opens a
----    window the keyboard grab would starve (core/ui/ui/modal.lua).
+---    window the keyboard grab would starve (core/ui/ui/modal.lua). The typed
+---    application is asked asynchronously: the daemon keeps reading the
+---    keyboard, so the emulation and the hotstrings type in the dialog.
 --- ==============================================================================
 
 local M = {}
@@ -62,7 +64,9 @@ end
 --- Builds the rows of the submenu.
 --- @param options table {
 ---   get = function() -> list, set = function(list) -> boolean,
----   current = function() -> string|nil, prompt = function(title, text, initial, hidden, choices),
+---   current = function() -> string|nil,
+---   prompt = function(title, text, initial, hidden, choices, on_answer) -> opened, which never
+---     blocks and calls on_answer once with the typed text or nil (text_prompt.ask_async),
 ---   title = string, changed = function() }
 --- @return table rows Row data { label, action? }.
 function M.rows(options)
@@ -105,12 +109,13 @@ function M.rows(options)
 	rows[#rows + 1] = {
 		label = tr("app_picker.add_another_app"),
 		action = function()
-			local answer = options.prompt(options.title, tr("app_picker.search_placeholder"), "", false,
-				running_apps(excluded))
-			if answer == nil then return end
-			answer = TextUtils.trim(answer)
-			if answer == "" then return end
-			add(answer)
+			return options.prompt(options.title, tr("app_picker.search_placeholder"), "", false,
+				running_apps(excluded), function(answer)
+					if answer == nil then return end
+					answer = TextUtils.trim(answer)
+					if answer == "" then return end
+					add(answer)
+				end) == true
 		end,
 	}
 	return rows

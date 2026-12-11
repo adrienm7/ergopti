@@ -5,7 +5,8 @@
 --- DESCRIPTION:
 --- The persistent value of every `{counter:NAME}` of a hotstring output
 --- template, one JSON file in the configuration folder
---- (`template_counters.json`, name -> last value used).
+--- (`template_counters.json`, `{"counters":{name: last value used},"version":1}`,
+--- the layout the macOS and Windows drivers read and write).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Two steps, like the renderer: `next_value` only READS (the value the
@@ -33,6 +34,9 @@ M.FILE_NAME = Identifiers.hotstring_template.counters_file
 -- The last value used before a counter is first read.
 local FIRST_VALUE = 0
 
+-- The layout version this driver reads and writes; any other file is refused, never rewritten.
+local FORMAT_VERSION = 1
+
 --- Reads the stored values.
 --- @param path string Absolute path of the counters file.
 --- @return table|nil values name -> integer; nil when the file is unreadable or malformed.
@@ -49,13 +53,17 @@ local function read(path)
 		Logger.error(LOG, "The counters file is not a JSON object.")
 		return nil
 	end
-	for name, value in pairs(decoded) do
+	if decoded.version ~= FORMAT_VERSION or type(decoded.counters) ~= "table" or Json.is_array(decoded.counters) then
+		Logger.error(LOG, "The counters file is not a version %d counters object.", FORMAT_VERSION)
+		return nil
+	end
+	for name, value in pairs(decoded.counters) do
 		if type(name) ~= "string" or type(value) ~= "number" or value % 1 ~= 0 or value < 0 then
 			Logger.error(LOG, "The counters file holds an invalid value.")
 			return nil
 		end
 	end
-	return decoded, { status = "ok", content = content }
+	return decoded.counters, { status = "ok", content = content }
 end
 
 --- The value the next use of a counter takes.
@@ -77,7 +85,7 @@ function M.commit(path, commits)
 	local values, source = read(path)
 	if not values then return false end
 	for _, commit in ipairs(commits) do values[commit.counter] = commit.value end
-	local written, detail = FileSystem.write_if_unchanged(path, Json.encode(values) .. "\n", source)
+	local written, detail = FileSystem.write_if_unchanged(path, Json.encode({ counters = values, version = FORMAT_VERSION }) .. "\n", source)
 	if not written then
 		Logger.error(LOG, "The counters file was not written: %s.", tostring(detail))
 		return false

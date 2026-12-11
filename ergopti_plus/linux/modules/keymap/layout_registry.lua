@@ -332,6 +332,35 @@ local function confirm_python_download(bytes)
 		I18n.get("menu.llm.btn_download"), I18n.get("common.cancel")) == true
 end
 
+-- The translated cause of each managed Python failure the install window shows.
+local PYTHON_FAILURE_KEYS = {
+	python_download_failed = "layouts.managed_python_error_download",
+	python_checksum_mismatch = "layouts.managed_python_error_checksum",
+	python_unpack_failed = "layouts.managed_python_error_unpack",
+	python_publish_failed = "layouts.managed_python_error_publish",
+}
+
+--- Opens the install window of Ergopti's Python (the shared download page's
+--- python_install kind): the bytes received, each step, then the outcome
+--- with its cause. A refused window leaves the install running unseen.
+--- @return table|nil port { transfer, step, finished } of managed_python.lua.
+local function python_install_window()
+	local Pin = require("_generated.native_runtime").managed_python
+	local window = require("ui.download_window.install_progress").open("python_install",
+		"Python " .. tostring(Pin.version), "menu.about.update_downloading")
+	if not window then return nil end
+	local steps = { download = "menu.about.update_downloading", verify = "download_window.preparing",
+		unpack = "download_window.preparing" }
+	return {
+		transfer = window.transfer,
+		step = function(name) window.step(assert(steps[name], "unknown Python install step")) end,
+		finished = function(ok, code)
+			window.finished(ok, I18n.get(ok and "download_window.done_success"
+				or PYTHON_FAILURE_KEYS[code] or "layouts.linux_needs_python"))
+		end,
+	}
+end
+
 --- Ergopti's own Python: the installed interpreter, or one downloaded on
 --- consent (modules/keymap/managed_python.lua, pinned in the runtime manifest).
 --- @param confirm function|nil The consent; the owned dialog by default.
@@ -407,6 +436,19 @@ local function managed_python(confirm)
 		end,
 		delete = FileSystem.delete,
 		rename = require("core.fs.engine.no_replace_move").move,
+		list = require("core.fs.engine.native_directory").entries,
+		progress = python_install_window,
+		-- curl writes the archive itself and reports no count: its size, read
+		-- each ui.download_progress_frame_ms while it grows, is the progress.
+		watch_size = function(path, on_bytes)
+			local Timer = require("core.events.timer_scheduler")
+			local handle = assert(Timer.every(require("core.timing.engine.timings").sec("ui", "download_progress_frame_ms"),
+				function()
+					local stat = native.fs_stat(path)
+					if stat and stat.type == "file" then on_bytes(stat.size) end
+				end), "the Python download size timer did not start")
+			return function() Timer.cancel(handle) end
+		end,
 	}
 	return function(callback) require("modules.keymap.managed_python").ensure(deps, callback) end
 end
@@ -489,6 +531,38 @@ local function default_deps(settings)
 		installer = M.installer_path(driver_root, FileSystem.exists),
 		keycodes = Paths.shared("layouts/data/mac_keycodes.json"),
 		translate = I18n.get,
+		-- Ergopti Studio's built-in corpus texts, downloaded into the cache folder
+		-- by the registry's own HTTP owner (layouts/engine/composer/studio_corpus_text.lua).
+		studio_corpus_text = {
+			cache_dir = function() return ConfigPaths.cache("") .. "/" end,
+			size = function(path)
+				local stat = require("luv").fs_stat(path)
+				return stat and stat.type == "file" and stat.size or nil
+			end,
+			ensure_dir = function(dir)
+				if ensure_dir(dir) then return true, nil end
+				return false, "mkdir failed"
+			end,
+			rename = require("core.fs.engine.no_replace_move").move,
+			download = function(url, path, max_bytes, done)
+				-- A refused dispatch may also answer its callback: done runs once.
+				local answered = false
+				local function answer(ok, detail)
+					if answered then return end
+					answered = true
+					done(ok, detail)
+				end
+				local dispatched = HttpClient.download(url, {}, path, { timeout_ms = settings.timeout_ms,
+					max_download_bytes = max_bytes, owner = REQUEST_OWNER, https_only = true }, function(result)
+					if type(result) == "table" and result.ok == true then
+						answer(true, nil)
+					else
+						answer(false, type(result) == "table" and tostring(result.error) or "the request failed")
+					end
+				end)
+				if dispatched ~= true then answer(false, "the download was not dispatched") end
+			end,
+		},
 	}
 end
 

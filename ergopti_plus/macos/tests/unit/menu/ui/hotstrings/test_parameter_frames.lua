@@ -707,4 +707,71 @@ helpers.describe("hotstrings Backspace undo rows (backspace-restore-menu)", func
 	end
 end)
 
+-- The magic key, the repeat key and the word-reset rows write state the
+-- expander reads at each key: they used to reload Hammerspoon after every
+-- click, ten seconds without hotstrings (menu-live-apply-2026-12-09).
+local function find_row(rows, prefix)
+	for _, row in ipairs(rows or {}) do
+		if type(row.title) == "string" and row.title:sub(1, #prefix) == prefix then return row end
+		local nested = type(row.menu) == "table" and find_row(row.menu, prefix) or nil
+		if nested then return nested end
+	end
+	return nil
+end
+
+helpers.describe("hotstrings parameter commands apply live (menu-live-apply-2026-12-09)", function()
+	helpers.it("word-reset, repeat and magic-key commands never reload and redraw the menu", function()
+		with_word_reset(function(f, set)
+			local reloads = 0
+			f.context.do_reload = function() reloads = reloads + 1; return true end
+			local repeat_on, magic, dynamic_magic = true, "★", "★"
+			f.context.keymap.is_repeat_feature_enabled = function() return repeat_on end
+			f.context.keymap.set_repeat_feature_enabled = function(value) repeat_on = value; return true end
+			f.context.keymap.set_trigger_char = function(value) magic = value; return true end
+			f.context.personal_info = { set_trigger_char = function(value) dynamic_magic = value; return true end }
+			local dialog = require("core.ui.engine.dialog_util")
+			local prompt = dialog.text_prompt
+			dialog.text_prompt = function() return f.captions("button.ok"), "§" end
+			local ok, err = pcall(function()
+				local idle, click = word_reset_rows(f)
+				idle.menu[1].fn()
+				click.fn()
+				local root = assert(f.build()).menu
+				assert(find_row(root, f.captions("menu.hotstrings.repeat_key_toggle")), "the repeat row is drawn").fn()
+				helpers.assert_eq(repeat_on, false, "the repeat key follows at once")
+				local magic_row = find_row(root, f.captions("menu.hotstrings.magic_key_prefix"))
+				helpers.assert_eq(assert(magic_row, "the magic key row is drawn").fn(), true)
+				helpers.assert_eq(magic, "§", "the expander takes the new magic key")
+				helpers.assert_eq(dynamic_magic, "§", "the dynamic hotstrings take it too, as a reload gave it them")
+				helpers.assert_eq(f.context.state.trigger_char, "§")
+			end)
+			dialog.text_prompt = prompt
+			if not ok then error(err, 0) end
+			helpers.assert_eq(set[1], { "idle", 0 })
+			helpers.assert_eq(reloads, 0, "no command reloads Hammerspoon")
+			helpers.assert_eq(f.calls.redraws, 4, "each command redraws the menu once")
+		end, 3)
+	end)
+
+	helpers.it("a magic key the dynamic hotstrings refuse is rolled back in the expander", function()
+		with_word_reset(function(f)
+			local magic = "★"
+			f.context.keymap.set_trigger_char = function(value) magic = value; return true end
+			f.context.personal_info = { set_trigger_char = function() return false end }
+			local dialog = require("core.ui.engine.dialog_util")
+			local prompt = dialog.text_prompt
+			dialog.text_prompt = function() return f.captions("button.ok"), "§" end
+			local ok, err = pcall(function()
+				local row = find_row(assert(f.build()).menu, f.captions("menu.hotstrings.magic_key_prefix"))
+				helpers.assert_eq(assert(row).fn(), false)
+			end)
+			dialog.text_prompt = prompt
+			if not ok then error(err, 0) end
+			helpers.assert_eq(magic, "★", "the expander is back on the previous key")
+			helpers.assert_eq(f.context.state.trigger_char, "★")
+			helpers.assert_eq(f.calls.writes, 0, "nothing is saved")
+		end, 3)
+	end)
+end)
+
 return true

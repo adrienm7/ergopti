@@ -238,6 +238,7 @@ function M.boot(opts)
 	package.loaded["modules.keystats"] = {
 		set_options = noop,
 		set_disabled_apps = noop,
+		is_running = function() return false end,
 		start = function()
 			if opts.keystats_start == false then return false end
 			return true

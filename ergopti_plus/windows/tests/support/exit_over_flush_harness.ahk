@@ -164,6 +164,8 @@ MenuStartupCommands_Shutdown(*) {
 DriverControl_Stop(*) {
 	return true
 }
+; The shutdown path names its cause for the field run (an interrupted run).
+FieldRun_ShutdownCause(*) => 0
 FieldRun_Stop(*) {
 	return true
 }

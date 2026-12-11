@@ -368,8 +368,8 @@ local function _manifest_metrics_rows(ctx, k)
 					get = k.get_disabled_apps,
 					set = k.set_disabled_apps,
 					current = k.last_app,
-					prompt = function(title, text, initial, hidden, choices)
-						return TextPrompt.ask(title, plain_markup(text), initial, hidden, choices)
+					prompt = function(title, text, initial, hidden, choices, on_answer)
+						return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer)
 					end,
 					title = prompt_title,
 					changed = function()

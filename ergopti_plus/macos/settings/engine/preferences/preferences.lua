@@ -873,9 +873,15 @@ local function sparse_updates(flat)
 				segments[#segments + 1] = key
 				leaf = require("core.text.engine.toml_codec.key_path").render(segments)
 			end
-			if type(value) == "table" and #value == 0 and next(value) ~= nil then
+			-- A manifest map (typed_languages_apps, game_keys_apps...) is keyed by a
+			-- bundle identifier such as com.apple.Safari: one row per member wrote it
+			-- as a dotted key, read back as nested tables, and never removed a member
+			-- or an emptied map. It is one value, as on Linux and Windows.
+			local entry = Manifest.find_declared_entry_by_path(leaf)
+			local whole_map = type(entry) == "table" and entry.type == "map"
+			if not whole_map and type(value) == "table" and #value == 0 and next(value) ~= nil then
 				visit(value, leaf)
-			elseif type(value) ~= "table" or next(value) ~= nil or table_paths[leaf] then
+			elseif whole_map or type(value) ~= "table" or next(value) ~= nil or table_paths[leaf] then
 				local canonical = PersonalFiles.preference_default(leaf) ~= nil
 				local path_parts = canonical and require("core.text.engine.toml_codec.key_path").parse(leaf, true)
 				local id = path_parts and path_parts[3]

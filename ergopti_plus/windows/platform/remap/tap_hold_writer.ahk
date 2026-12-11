@@ -1462,6 +1462,9 @@ _TH_TomlFormatLine(Key, Value) {
 
 /**
  * Publishes the tap-hold preset and its config master in one terminal transition.
+ * Still the reloading transaction: tap_hold.toml (and a restore's layers.toml)
+ * are written with config.toml in one journal, which only the successor's
+ * start settles today.
  * Options "layers_config_dir" names the configuration folder whose layers.toml
  * a restore creates from the recommended layer when it has none; without it
  * no layer file is touched.

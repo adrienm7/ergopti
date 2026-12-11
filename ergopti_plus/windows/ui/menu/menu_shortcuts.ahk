@@ -516,6 +516,10 @@ _SC_ScopeCommands(Options := unset) {
 		MenuCommand.SCOPE_CLEAR, (*) => _SC_ApplyScope("clear", OwnedOptions))
 }
 
+; Still the reloading transaction: the scope also restores the Shortcuts
+; switches the boot reads once (the keyboard slots KeyboardShortcutsBindAll
+; binds, the personal shortcuts and the accented chords registered by the
+; Ergopti emulation's state at start), so memory alone cannot apply it.
 _SC_ApplyScope(Mode, Options) {
 	CandidateOptions := Options.Clone()
 	CandidateOptions["supplement"] := ConfigIOShortcutScopeOperations

@@ -20,7 +20,7 @@ local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 local _fill = require("menu.ui.builder.dialogs")._fill
-local prompt_text = require("menu.ui.builder.dialogs").prompt_text
+local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 local show_error = require("menu.ui.builder.dialogs").show_error
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 local assign_parameterized_action = require("menu.ui.builder.dialogs").assign_parameterized_action
@@ -131,20 +131,23 @@ local function single_symbol(raw)
 	return ok and length == 1 and raw or nil
 end
 
---- Asks for one wrap symbol until the user types exactly one character.
+--- Asks for one wrap symbol, again until the user types exactly one character.
+--- Asynchronous: the daemon keeps reading the keyboard, so the emulation types
+--- in the dialog like in any window.
 --- @param title_key string
 --- @param prompt_key string
 --- @param allow_empty boolean Whether an empty answer is accepted ("").
---- @return string|nil symbol, nil when the dialog was cancelled.
-local function ask_symbol(title_key, prompt_key, allow_empty)
-	while true do
-		local raw = prompt_text(i18n_safe(title_key), i18n_safe(prompt_key), "")
-		if raw == nil then return nil end
-		if allow_empty and raw == "" then return "" end
+--- @param on_symbol function Receives the symbol; never called when cancelled.
+--- @return boolean opened
+local function ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
+	return prompt_text_async(i18n_safe(title_key), i18n_safe(prompt_key), "", function(raw)
+		if raw == nil then return end
+		if allow_empty and raw == "" then return on_symbol("") end
 		local symbol = single_symbol(raw)
-		if symbol then return symbol end
+		if symbol then return on_symbol(symbol) end
 		show_error(i18n_safe("dialog.shortcuts.wrap_symbol_invalid"), i18n_safe(title_key))
-	end
+		ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
+	end) == true
 end
 
 --- The rows of the wrap-symbol submenu.
@@ -253,16 +256,17 @@ local function wrap_symbol_rows(ctx, sc)
 	local add = ManifestMenu.template_rows("wrap_symbols_add_controls", {
 		[COMMAND.WRAP_SYMBOLS_ADD_CUSTOM] = function()
 			if not ready then return false end
-			local left = ask_symbol("dialog.shortcuts.wrap_symbol_title", "dialog.shortcuts.wrap_symbol_prompt", false)
-			if left == nil then return false end
-			local right = ask_symbol("dialog.shortcuts.wrap_symbol_close_title",
-				"dialog.shortcuts.wrap_symbol_close_prompt", true)
-			if right == nil then return false end
-			if right == "" then right = left end
-			return mutate(function(candidate)
-				candidate.custom_wrap_symbols[#candidate.custom_wrap_symbols + 1] = { left = left, right = right }
-				return true
-			end)
+			return ask_symbol("dialog.shortcuts.wrap_symbol_title", "dialog.shortcuts.wrap_symbol_prompt", false,
+				function(left)
+					ask_symbol("dialog.shortcuts.wrap_symbol_close_title",
+						"dialog.shortcuts.wrap_symbol_close_prompt", true, function(right)
+							if right == "" then right = left end
+							return mutate(function(candidate)
+								candidate.custom_wrap_symbols[#candidate.custom_wrap_symbols + 1] = { left = left, right = right }
+								return true
+							end)
+						end)
+				end)
 		end,
 	}, getters)
 	if not add then return {} end
@@ -293,6 +297,13 @@ local function _build_shortcuts(ctx)
 		local status_rows = ManifestMenu and ManifestMenu.template_rows("linux_shortcuts_absent_rows", {}, {}, {})
 		if not status_rows then return {} end
 		return receive(ManifestMenu.render_rows(status_rows, "linux_shortcuts_absent_rows"), { shortcuts_enabled = function() return nil end })
+	end
+
+	--- Redraws the menu once an assignment its typed parameter completed later
+	--- (an asynchronous prompt) is committed.
+	--- @param committed boolean
+	local function menu_follows(committed)
+		if committed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 	end
 
 	local enabled = sc.is_enabled()
@@ -414,7 +425,8 @@ local function _build_shortcuts(ctx)
 				Keyboard.binding_id(slot),
 				option,
 				function() return Keyboard.set_action(slot, option) end,
-				picked
+				picked,
+				menu_follows
 			)
 			if assigned and type(ctx.on_menu_changed) == "function" then
 				ctx.on_menu_changed()
@@ -502,7 +514,7 @@ local function _build_shortcuts(ctx)
 			local name = TapKeys.display_name(key.id, ok_layout and Layout or nil, labels)
 			local function assign(option, picked)
 				local assigned = assign_parameterized_action(ctx, Gestures, TapKeys.binding_id(key.id),
-					option, function() return TapKeys.set_action(key.id, option) end, picked)
+					option, function() return TapKeys.set_action(key.id, option) end, picked, menu_follows)
 				if assigned and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 				return assigned
 			end
@@ -530,9 +542,12 @@ local function _build_shortcuts(ctx)
 			end,
 			action_label = function(action, gestures) return gestures.get_action_label(action) end,
 			open_picker = open_action_picker, error = show_error,
-			prompt_delay = function(current, declared)
-				return TextPrompt.ask(i18n_safe("menu.tapholds.simultaneous_dialog_title"),
-					plain_markup(string.format(i18n_safe("menu.tapholds.simultaneous_dialog_prompt"), declared)), tostring(current))
+			-- Asynchronous: the daemon keeps reading the keyboard, so the emulation
+			-- types in the dialog; on_answer receives the text, or nil when cancelled.
+			prompt_delay = function(current, declared, on_answer)
+				return TextPrompt.ask_async(i18n_safe("menu.tapholds.simultaneous_dialog_title"),
+					plain_markup(string.format(i18n_safe("menu.tapholds.simultaneous_dialog_prompt"), declared)),
+					tostring(current), false, nil, on_answer)
 			end,
 			-- A pair's hold opens the shared action picker, titled by its slot
 			-- and the pair, with the hold options the provider lists.
@@ -549,22 +564,38 @@ local function _build_shortcuts(ctx)
 					items = items,
 				}, function(picked) return on_confirm(picked) end) == true
 			end,
-			parameter = function(context, gestures, binding, action, spec)
+			-- Hands the parameter to on_value and returns its outcome. It is collected
+			-- in a prompt sequence: a typed value waits for its dialog
+			-- (text_prompt.await) without blocking the daemon's loop, and the call
+			-- then only reports that the sequence is waiting.
+			parameter = function(context, gestures, binding, action, spec, on_value)
 				local prior = gestures.get_action_parameter(binding, action)
 				if type(context.prompt_action_parameter) == "function" then
-					return context.prompt_action_parameter(binding, action, spec, prior)
+					return on_value(context.prompt_action_parameter(binding, action, spec, prior))
 				end
-				if spec == "program" then return nil end
-				if spec == "app" then
-					return require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"), gestures.get_action_parameter_prompt(action))
+				if spec == "program" then return on_value(nil) end
+				local function collect()
+					if spec == "app" then
+						return require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"),
+							gestures.get_action_parameter_prompt(action))
+					end
+					local title = _fill(i18n_safe("dialog.gestures.param_title"), "{1}", gestures.get_action_label(action))
+					if require("ui.user_action_editor").KINDS[spec] then
+						return require("ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
+					end
+					-- A backend is picked from a list, as on the action picker page.
+					if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
+					return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
 				end
-				local title = _fill(i18n_safe("dialog.gestures.param_title"), "{1}", gestures.get_action_label(action))
-				if require("ui.user_action_editor").KINDS[spec] then
-					return require("ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
-				end
-				-- A backend is picked from a list, as on the action picker page.
-				if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
-				return prompt_text(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
+				local finished, outcome = false, nil
+				local ran = TextPrompt.run(function()
+					outcome = on_value(collect())
+					finished = true
+					return outcome
+				end)
+				if not ran then return false end
+				if finished then return outcome end
+				return true
 			end,
 		})
 	end
@@ -584,7 +615,7 @@ local function _build_shortcuts(ctx)
 				local name = i18n_safe("sg_labels." .. slot.id)
 				local function assign(option, picked)
 					local assigned = assign_parameterized_action(ctx, Gestures, Chords.binding_id(slot.id),
-						option, function() return Chords.set_action(slot.id, option) end, picked)
+						option, function() return Chords.set_action(slot.id, option) end, picked, menu_follows)
 					if assigned and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 					return assigned
 				end
@@ -768,24 +799,26 @@ local function _build_shortcuts(ctx)
 			Logger.error(LOG, "ChatGPT URL settings are unavailable — the value cannot be edited.")
 			return
 		end
-		local value = prompt_text(
+		-- Asynchronous: the emulation types the address in the dialog.
+		return prompt_text_async(
 			i18n_safe("dialog.shortcuts.chatgpt_title"),
 			i18n_safe("dialog.shortcuts.chatgpt_prompt"),
-			ChatGPT.get_url())
-		if value == nil then return end
-		-- The shared value check names what a web address needs; the module's
-		-- setter checks the same declaration again at its boundary.
-		local ValueCheck = require("settings.engine.value_check")
-		local key = ValueCheck.KEY.SHORTCUTS_CHATGPT_URL
-		local typed = ValueCheck.parse_entry(ValueCheck.declaration(key), value)
-		if not typed.ok then
-			Logger.warn(LOG, "Typed ChatGPT URL refused (%s).", typed.reason)
-			show_error(ValueCheck.refusal_text(key, typed, i18n_safe), i18n_safe("dialog.value_check.title"))
-			return
-		end
-		if ChatGPT.set_url(typed.value) and type(ctx.on_menu_changed) == "function" then
-			ctx.on_menu_changed()
-		end
+			ChatGPT.get_url(), function(value)
+				if value == nil then return end
+				-- The shared value check names what a web address needs; the module's
+				-- setter checks the same declaration again at its boundary.
+				local ValueCheck = require("settings.engine.value_check")
+				local key = ValueCheck.KEY.SHORTCUTS_CHATGPT_URL
+				local typed = ValueCheck.parse_entry(ValueCheck.declaration(key), value)
+				if not typed.ok then
+					Logger.warn(LOG, "Typed ChatGPT URL refused (%s).", typed.reason)
+					show_error(ValueCheck.refusal_text(key, typed, i18n_safe), i18n_safe("dialog.value_check.title"))
+					return
+				end
+				if ChatGPT.set_url(typed.value) and type(ctx.on_menu_changed) == "function" then
+					ctx.on_menu_changed()
+				end
+			end) == true
 	end
 	sc_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do sc_ctx.state_getters[key] = value end

@@ -148,10 +148,11 @@ end
 --- @return string text
 --- @return boolean known Whether the catalogue spells this token itself.
 function M.display_token(token, translate)
-	-- Counts, durations and versions read the same in every language.
-	if token:match("^%-?%d[%d%.]*$") then return token, true end
-	local text = lookup(translate, M.VALUE_KEY_PREFIX .. token)
-	if text then return text, true end
+	-- Counts, durations and versions read the same in every language; a
+	-- version with a build suffix (16.3.0-ergopti.7) is data, never a key.
+	if token:match("^%-?%d[%d%.]*$") or token:match("^%d+%.%d+[%w%.%-]*$") then return token, true end
+	-- A family first: its exact key does not exist, and asking for it would
+	-- report a missing translation (http_200 in the field report 2026-12-09)
 	for _, family in ipairs(VALUE_FAMILIES) do
 		local part = token:match(family.pattern)
 		if part then
@@ -159,6 +160,8 @@ function M.display_token(token, translate)
 			if template then return fill(template, part), true end
 		end
 	end
+	local text = lookup(translate, M.VALUE_KEY_PREFIX .. token)
+	if text then return text, true end
 	-- An open code (a native failure stage) is named as a code, never shown
 	-- bare after a translated label.
 	local other = lookup(translate, M.VALUE_KEY_PREFIX .. "other")

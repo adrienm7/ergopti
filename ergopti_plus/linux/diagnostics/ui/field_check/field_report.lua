@@ -17,15 +17,20 @@
 --- 1. Nothing is pushed or committed: the results stay in the session folder,
 ---    which the window names and opens on request.
 --- 2. One run at a time: a click while it runs brings the window back.
---- 3. Stop, or closing the window while the run goes on, cancels the run: the
----    session closes it as interrupted.
+--- 3. Stop cancels the run: the session closes it as interrupted. Close while
+---    the run goes on asks first (field report 2026-12-09, macOS: one key on
+---    the focused Close button cancelled the run silently).
 --- 4. The page sends action names only. Copy puts the complete report on the
 ---    clipboard; « Create a GitHub issue » goes through the diagnostics runner
 ---    (diagnostics/ui/healthcheck/report.lua report_field_run): the bug form
 ---    carries the evidence line, the clipboard the redacted report.
---- 5. Without a window (no WebKitGTK, no display) the finished report opens
----    in the one-click checks' dialog (diagnostics/ui/field_check/window.lua),
----    its result folder is revealed, and the log says so.
+--- 5. Without a window (no WebKitGTK, no display) the run never goes on
+---    unseen: it stops, its report opens in the one-click checks' dialog
+---    (diagnostics/ui/field_check/window.lua), its result folder is revealed,
+---    and the log says so.
+--- 6. Every step reads as its own title (field_report.step_title.<id>).
+--- 7. A run the previous daemon died under is told at the next start
+---    (M.show_interrupted_run): its step, why, and its partial report's folder.
 --- ==============================================================================
 
 local M = {}
@@ -65,10 +70,7 @@ local function native()
 		local Paths = require("core.fs.engine.paths")
 		return FieldRun.read_declaration(Paths.driver_root() .. "/diagnostics/data/field_todo_coverage.json")
 	end
-	services.title_key = function(check)
-		local module = FieldRun.CHECK_RUNNERS[check]
-		return module and require(module).title_key or nil
-	end
+	services.interrupted_run = FieldRun.take_interrupted_in_app
 	services.window = require("core.ui.ui.webview_manager")
 	services.locale = function() return require("core.i18n.engine.i18n").get_locale() end
 	services.open_folder = function(dir, done)
@@ -78,6 +80,13 @@ local function native()
 		return require("diagnostics.ui.healthcheck.report").report_field_run(line, text, nil, done)
 	end
 	return services
+end
+
+--- The locale key of a field run step's title.
+--- @param step_id string
+--- @return string key
+function M.step_title_key(step_id)
+	return "field_report.step_title." .. step_id
 end
 
 --- Reports whether the in-app run goes on.
@@ -118,7 +127,9 @@ local function init_message(run)
 	for _, step in ipairs(run.request.steps) do
 		table.insert(steps, { id = step.id, title = run.titles[step.id], state = run.states[step.id] })
 	end
-	for _, item in ipairs(run.request.not_run) do table.insert(not_run, { id = item.step, reason = item.reason }) end
+	for _, item in ipairs(run.request.not_run) do
+		table.insert(not_run, { id = item.step, title = run.env.translate(M.step_title_key(item.step)), reason = item.reason })
+	end
 	return { type = "init", steps = steps, not_run = not_run, open_key = "field_report.open_files" }
 end
 
@@ -153,8 +164,7 @@ local function finished(run, done, dir)
 	logger().success(LOG, "In-app field report finished: %s.",
 		summary.interrupted and "interrupted" or summary.passed and "pass" or "fail")
 	local text = FieldReport.format_text(summary, translate, function(step)
-		local key = run.checks[step] and env.title_key(run.checks[step])
-		return key and translate(key) or nil
+		return translate(M.step_title_key(step))
 	end)
 	run.report = { summary = summary, line = line, text = text, dir = dir }
 	if _run ~= run then return end
@@ -208,13 +218,11 @@ function M.run(services)
 	end
 	-- A finished run's window is replaced by the new run's
 	if _run ~= nil and _run.windowed then env.window.hide(APP) end
-	local run = { env = env, session = session, coverage = env.coverage(), results = {}, checks = {}, titles = {},
-		states = {} }
+	local run = { env = env, session = session, coverage = env.coverage(), results = {}, titles = {}, states = {} }
 	_run = run
 	logger().start(LOG, "In-app field report started…")
 	local request, why = session:submit_in_app({
 		step_started = function(_, step)
-			run.checks[step.id] = step.check
 			step_changed(run, step.id, "running")
 		end,
 		step_recorded = function(_, _, result)
@@ -231,8 +239,7 @@ function M.run(services)
 	end
 	run.request = request
 	for _, step in ipairs(request.steps) do
-		local key = step.check and env.title_key(step.check)
-		run.titles[step.id] = key and translate(key) or step.id
+		run.titles[step.id] = translate(M.step_title_key(step.id))
 		run.states[step.id] = run.states[step.id] or "pending"
 	end
 	if _run == run then
@@ -240,8 +247,9 @@ function M.run(services)
 		run.windowed = env.window.show(APP, env.locale()) == true
 		run.opening = false
 		if not run.windowed then
-			logger().warn(LOG, "The field report window could not open; the run goes on without it.")
-			env.notify((translate("field_check.all.started"):gsub("{1}", function() return tostring(#request.steps) end)))
+			-- Never unseen: the run stops, and its end opens the report dialog
+			logger().error(LOG, "The field report window could not open; the run stops.")
+			run.session:cancel_in_app()
 		end
 	end
 	local held = run.held
@@ -269,9 +277,23 @@ local function perform(run, name, context)
 		cancel(run)
 		return nil
 	end
+	if name == "close" and run.report == nil then
+		-- During the run Close asks first; the window stays meanwhile
+		run.env.defer(function()
+			local translate = run.env.translate
+			if run.report ~= nil or _run ~= run then return end
+			local keep = run.env.dialog(translate(M.TITLE_KEY), translate("field_report.confirm_stop.body"),
+				translate("field_report.confirm_stop.continue"), translate("field_report.confirm_stop.stop"))
+			if keep or run.report ~= nil then return end
+			run.closed = true
+			cancel(run)
+			local owned = type(context) == "table" and type(context.close_owned_window) == "function"
+			if not (owned and context.close_owned_window()) then run.env.window.hide(APP) end
+		end)
+		return nil
+	end
 	if name == "close" then
 		run.closed = true
-		cancel(run)
 		local owned = type(context) == "table" and type(context.close_owned_window) == "function"
 		local closed = owned and context.close_owned_window() or run.env.window.hide(APP)
 		if closed and _run == run and run.report then _run = nil end
@@ -296,6 +318,43 @@ local function perform(run, name, context)
 		run.env.issue(run.report.line, run.report.text, answer)
 	end
 	return nil
+end
+
+--- Tells the person, once, about the in-app run the previous daemon died
+--- under: the step it stopped at, why, and its partial report's folder, with a
+--- button that opens that folder. Called at boot, after the session started.
+--- @param services table|nil Test doubles for native services.
+--- @return boolean shown
+function M.show_interrupted_run(services)
+	local env = services or native()
+	local ok, run = pcall(env.interrupted_run)
+	if not ok then
+		logger().error(LOG, "The interrupted field report could not be read: %s.", tostring(run))
+		return false
+	end
+	if run == nil then return false end
+	local translate = env.translate
+	local step = run.step and translate(M.step_title_key(run.step)) or translate("field_report.interrupted.no_step")
+	local cause_key = "field_report.interrupted.cause." .. tostring(run.kind)
+	local cause = translate(cause_key)
+	if cause == cause_key then cause = translate("field_report.interrupted.cause.unknown") end
+	local values = { tostring(run.index or "?"), tostring(run.total or "?"), step,
+		cause .. " (" .. tostring(run.reason) .. ")", run.dir }
+	local text = translate("field_report.interrupted.body"):gsub("{([1-5])}", function(index)
+		return values[tonumber(index)]
+	end)
+	env.defer(function()
+		if env.dialog(translate("field_report.interrupted.title"), text, translate("field_report.open_files"),
+			translate("field_check.close")) then
+			local request = env.open_folder(run.dir, function(receipt)
+				if type(receipt) ~= "table" or receipt.ok ~= true then
+					logger().warn(LOG, "The interrupted field report folder could not be revealed.")
+				end
+			end)
+			if request == nil then logger().warn(LOG, "The interrupted field report folder could not be revealed.") end
+		end
+	end)
+	return true
 end
 
 --- Handles an incoming page message.
@@ -337,14 +396,39 @@ function M.on_window_unavailable(_info)
 	return true
 end
 
---- The person closed the window with its close box: the run stops with it.
+--- The person closed the window with its close box. A finished run is
+--- forgotten; a running one asks first: stopping cancels it, continuing
+--- opens its window again at the same place, and a window that cannot open
+--- again stops it, so it never goes on unseen.
 --- @param _epoch number|nil
 function M.on_window_closed(_epoch)
 	local run = _run
 	if run == nil then return end
-	run.windowed, run.closed = false, true
-	cancel(run)
-	if _run == run and run.report then _run = nil end
+	run.windowed = false
+	if run.report ~= nil then
+		run.closed = true
+		if _run == run then _run = nil end
+		return
+	end
+	run.env.defer(function()
+		if _run ~= run or run.report ~= nil then return end
+		local translate = run.env.translate
+		local keep = run.env.dialog(translate(M.TITLE_KEY), translate("field_report.confirm_stop.body"),
+			translate("field_report.confirm_stop.continue"), translate("field_report.confirm_stop.stop"))
+		if _run ~= run or run.report ~= nil then return end
+		if keep then
+			run.windowed = run.env.window.show(APP, run.env.locale()) == true
+			if run.windowed then
+				logger().info(LOG, "Field report window opened again; the run goes on.")
+				return
+			end
+			-- Its end then opens the report dialog
+			logger().error(LOG, "The field report window could not open again; the run stops.")
+		else
+			run.closed = true
+		end
+		cancel(run)
+	end)
 end
 
 --- Forgets the run; tests only.

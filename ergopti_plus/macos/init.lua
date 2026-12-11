@@ -1134,6 +1134,14 @@ end
 -- the retryable local teardown only after STOPPED. Native SIGTERM instead closes
 -- the process promptly; the worker's stdin EOF is then the authoritative fence.
 local function shutdown_all_resources()
+	-- The installed-source native owner is process-global and outlives this VM:
+	-- ask for its final retirement on every exit path, controlled or not, so the
+	-- next VM's capture does not wait on it (field report 2026-12-09). A native
+	-- request that logs nothing, so it may run before the inert early return.
+	local installed_source = rawget(package.loaded, "adapters.installed_physical_source")
+	if type(installed_source) == "table" and type(installed_source.shutdown_all) == "function" then
+		pcall(installed_source.shutdown_all)
+	end
 	-- A controlled reload has already fenced the lease, stopped every local owner,
 	-- drained the exact native log queue and closed its socket. This callback must
 	-- be strictly inert: any Logger call here would reopen the synchronous sink.
@@ -2388,6 +2396,22 @@ end
 if karabiner.set_game_apps_source(require("hotstrings.engine.expander.game_chat_mode").listed_games) ~= true then
 	error("karabiner.set_game_apps_source did not commit")
 end
+-- An emulated layout's custom modifier on Caps Lock (Neo 2's Mod3) is held
+-- only through Karabiner, which relays Caps Lock to the emulation: every
+-- regeneration reads the emulation's state, and a reload that changes it asks
+-- for a new one while the integration is on.
+do
+	local LayoutEmulation = require("modules.keymap.layout_emulation")
+	if karabiner.set_caps_lock_level_source(LayoutEmulation.caps_lock_level) ~= true then
+		error("karabiner.set_caps_lock_level_source did not commit")
+	end
+	LayoutEmulation.set_caps_lock_relay({
+		relayed = karabiner.get_enabled,
+		changed = function()
+			if karabiner.get_enabled() then karabiner.regenerate() end
+		end,
+	})
+end
 -- The virtual keyboard type the deployed karabiner.json carries is the user's
 -- choice (config.toml [layout] virtual_keyboard, Automatic by default). It is
 -- read from the file on every regeneration, so a choice persisted by the menu is
@@ -2614,6 +2638,15 @@ if type(field_run_root) == "string" and field_run_root ~= "" then
 		root = field_run_root,
 		pid = assert(tonumber(hs.processInfo.processID), "hs.processInfo.processID is unavailable"),
 	})
+end
+-- An in-app field report its driver died under (a reload, a quit, a crash)
+-- is told now, with the step it stopped at and its partial report's folder:
+-- its window died with the previous state.
+do
+	local told, told_error = pcall(function()
+		return require("diagnostics.ui.field_check").show_interrupted_run()
+	end)
+	if not told then Logger.error(LOG, "The interrupted field report notice failed: %s.", tostring(told_error)) end
 end
 -- Trigger the first Karabiner deploy HERE, after init.lua fully completes.
 -- hs.timer callbacks scheduled during module init do not fire reliably;

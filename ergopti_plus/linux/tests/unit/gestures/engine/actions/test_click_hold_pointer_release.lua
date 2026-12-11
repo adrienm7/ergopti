@@ -34,6 +34,7 @@ local function compile(released)
 		prediction_engine = nil,
 		WordReset = { click_resets_word = function() return false end },
 		engine = { reset = noop },
+		_navigation = { last = false },
 		Logger = { debug = noop },
 		LOG = "test",
 	}, { __index = _G })

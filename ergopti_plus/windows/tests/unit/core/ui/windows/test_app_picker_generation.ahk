@@ -232,9 +232,11 @@ _APG_MetricsDelayedOwnerCannotOverwriteNewerCommit() {
 		_APG_ReloadResult := 0
 		ReceiptA := AppPicker_IssueReceipt("metrics:disabled_apps", [])
 		ReceiptB := AppPicker_IssueReceipt("metrics:disabled_apps", [])
-		AssertFalse(_MetricsSaveAppPickerAndReload(["x.exe"], _APG_Writer,
+		; The newer commit is live at once: the tray follows it, with no reload
+		; (menu-live-apply-2026-12-09).
+		AssertTrue(_MetricsSaveAppPickerLive(["x.exe"], _APG_Writer,
 			_APG_Notify, _APG_Reload, ReceiptB))
-		AssertFalse(_MetricsSaveAppPickerAndReload([], _APG_Writer,
+		AssertFalse(_MetricsSaveAppPickerLive([], _APG_Writer,
 			_APG_Notify, _APG_Reload, ReceiptA))
 		AssertEqual(1, _APG_WriterCalls)
 		AssertEqual(1, _APG_ReloadCalls)
@@ -346,7 +348,7 @@ _APD_ApplyRefused(State) {
 _APD_NativeCommit(State, Selected, Receipt) {
 	State.Calls += 1
 	Committed := State.Mode == "apply-refused"
-		? _MetricsSaveAppPickerAndReload(Selected, 0, _APD_NativeNotify.Bind(State), _APD_ApplyRefused.Bind(State), Receipt)
+		? _MetricsSaveAppPickerLive(Selected, 0, _APD_NativeNotify.Bind(State), _APD_ApplyRefused.Bind(State), Receipt)
 		: MF_CommitDisabledApps(Selected, 0, _APD_NativeNotify.Bind(State), Receipt)
 	State.Results.Push(Committed)
 	return Committed
@@ -425,7 +427,9 @@ _APD_NativeRefusedPicker(Mode) {
 		AssertEqual(1, State.Calls, "The actual callback must reach the genuine durable metrics producer")
 		AssertEqual(1, State.Results.Length)
 		if Mode == "apply-refused" {
-			AssertFalse(State.Results[1], "The historical combined callback still reports refused apply")
+			; The exclusion applies live (ff7df786b9): only the tray rebuild follows, and
+			; a refused rebuild is logged and shown at the next one, not a failed save.
+			AssertTrue(State.Results[1], "A live change stays applied when only the tray rebuild is refused")
 			AssertEqual(1, State.ApplyCalls, "The actual callback must reach its isolated postcommit apply port once")
 			AssertFalse(FSUtf8ExactMatches(ConfigurationFile, Fixture.source), "This control must really acknowledge changed durable bytes")
 			Fresh := ParseTomlFile(ConfigurationFile), Apps := IniCacheGet(Fresh, "metrics", "disabled_apps")

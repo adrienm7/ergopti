@@ -81,7 +81,7 @@ local function new_world()
 	world.owner = owner
 	world.native = { acquire = function()
 		world.acquisitions = world.acquisitions + 1
-		if world.refuse_acquire then return nil end
+		if world.refuse_acquire then return nil, world.refuse_code end
 		return owner
 	end }
 	return world
@@ -230,6 +230,38 @@ helpers.describe("installed source port: the closed task set", function()
 		helpers.assert_eq(handle.start(), true)
 		helpers.assert_eq(port.acquire(), true)
 		helpers.assert_eq(world.acquisitions, 2, "a held owner is reused, never acquired twice")
+	end)
+
+	-- Field report 2026-12-09: every reload of a session was refused because the
+	-- port could not tell an earlier VM's ending capture from a real refusal.
+	helpers.it("names each native refusal and marks only an ending earlier capture as transient", function()
+		local Source = require("adapters.installed_physical_source")
+		local port, world = load_port(function(w) w.refuse_acquire = true; w.refuse_code = "retiring" end)
+		local held, why, transient = port.acquire()
+		helpers.assert_eq(held, false)
+		helpers.assert_eq(why, Source.ACQUIRE_RETIRING)
+		helpers.assert_eq(transient, true)
+		for _, code in ipairs({ "held", "identity", "reclaim_refused", "allocation" }) do
+			world.refuse_code = code
+			held, why, transient = port.acquire()
+			helpers.assert_eq(held, false)
+			helpers.assert_eq(why, Source.ACQUIRE_REASONS[code])
+			helpers.assert_eq(transient, false, code .. " is not retried")
+		end
+		world.refuse_code = "unknown"
+		held, why, transient = port.acquire()
+		helpers.assert_eq(why, Source.ACQUIRE_REFUSED .. " (unknown)")
+		helpers.assert_eq(transient, false)
+	end)
+
+	helpers.it("asks every held native owner for its final retirement at the VM's shutdown", function()
+		local port, world = load_port()
+		local Source = require("adapters.installed_physical_source")
+		helpers.assert_eq(Source.shutdown_all(), 0, "nothing is held before an acquisition")
+		helpers.assert_eq(port.acquire(), true)
+		helpers.assert_eq(Source.shutdown_all(), 1)
+		helpers.assert_eq(count(world.calls, "shutdown"), 1)
+		helpers.assert_eq(world.final, true)
 	end)
 
 	helpers.it("names an unresolvable bundle when asked to acquire", function()

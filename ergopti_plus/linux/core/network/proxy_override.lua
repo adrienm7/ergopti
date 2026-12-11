@@ -36,7 +36,11 @@ function M.run()
 			return value, receipt ~= nil
 		end,
 		set = function(_, value) return Storage.commit_string_edit(receipt, value) end,
-		prompt = function(title, text, initial) return Dialogs.prompt_text(title, text, initial) end,
+		-- Asynchronous: the daemon keeps reading the keyboard, so the emulation
+		-- types the relay address in the dialog like in any window.
+		prompt = function(title, text, initial, on_answer)
+			return Dialogs.prompt_text_async(title, text, initial, on_answer)
+		end,
 		error = function(title, text) Dialogs.show_error(text, title) end,
 		info = function(title, text) Dialogs.show_info(title, text) end,
 		t = function(key) return I18n.get(key) end,

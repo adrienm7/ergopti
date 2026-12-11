@@ -678,13 +678,28 @@ function M.build_management(ctx)
 					return false
 				end
 				if raw ~= hs_state.trigger_char then
+					-- Applied live: the registry renames every magic-key trigger, and
+					-- the dynamic engines (date and prefix rules, personal information)
+					-- take the new key here, as the boot synchronisation gives it to
+					-- them. They were the one reader a reload still served.
+					local previous = hs_state.trigger_char
+					local dynamic = ctx.personal_info
 					local committed = KeymapLifecycle.commit_mutation(ctx,
 						"change magic key", function()
 							if not ctx.keymap
-								or type(ctx.keymap.set_trigger_char) ~= "function" then
+								or type(ctx.keymap.set_trigger_char) ~= "function"
+								or type(dynamic) ~= "table"
+								or type(dynamic.set_trigger_char) ~= "function" then
 								return false
 							end
-							return ctx.keymap.set_trigger_char(raw)
+							if ctx.keymap.set_trigger_char(raw) ~= true then return false end
+							if dynamic.set_trigger_char(raw) ~= true then
+								local restored = ctx.keymap.set_trigger_char(previous) == true
+								Logger.error(LOG, "Magic key not applied to the dynamic hotstrings; keymap rollback %s.",
+									restored and "committed" or "FAILED")
+								return false
+							end
+							return true
 						end)
 					if not committed then return false end
 					hs_state.trigger_char = raw
@@ -692,7 +707,8 @@ function M.build_management(ctx)
 						pcall(ctx.hotstring_editor.set_trigger_char, raw)
 					end
 					if ctx.save_prefs() ~= true then return false end
-					ctx.do_reload("menu")
+					Logger.info(LOG, "Magic key set to '%s' live, without a reload.", raw)
+					ctx.updateMenu()
 					return true
 				end
 			end
@@ -718,7 +734,9 @@ function M.build_management(ctx)
 		end
 		ctx.state.repeat_key_enabled = wanted
 		if ctx.save_prefs() ~= true then return false end
-		return ctx.do_reload("menu")
+		-- The expander asks is_repeat_feature_enabled at each key: nothing to reload.
+		ctx.updateMenu()
+		return true
 	end
 	-- The word-reset policy: the idle-reset choice (presets and free entry) and
 	-- the click, arrow and shortcut checkboxes. The renderer draws both rows from the declarations;
@@ -732,7 +750,10 @@ function M.build_management(ctx)
 		end
 		ctx.state[state_key] = value
 		if ctx.save_prefs() ~= true then return false end
-		return ctx.do_reload("menu")
+		-- Each setter writes the expander's state, read at each key and each
+		-- reset decision: the change is live, only the menu follows.
+		ctx.updateMenu()
+		return true
 	end
 	local function current_idle_reset()
 		if ctx.keymap and type(ctx.keymap.get_idle_reset_seconds) == "function" then

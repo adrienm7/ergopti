@@ -935,6 +935,21 @@ function M.current()
 	return _session
 end
 
+--- Takes the in-app run a reload, a quit or a crash cut short and that nobody
+--- was told about (InApp.interrupted_run), and marks it reported in its done
+--- file so the next start does not tell it again. Read at boot, before any
+--- run of this lifecycle: the window of that run died with its driver.
+--- @param opts table|nil { ports?, folder? }; the installed folder by default.
+--- @return table|nil run { request_id, dir, index, step, total, kind, reason }
+function M.take_interrupted_in_app(opts)
+	opts = opts or {}
+	local ports = opts.ports or require("diagnostics.adapters.field_run_ports").new_installed()
+	local spec = M.validate(Json.decode(assert(ports.read_declaration(), "the declaration could not be read")))
+	local folder = opts.folder or (_session ~= nil and _session.folder) or ports.installed_folder()
+	if type(folder) ~= "string" then return nil end
+	return InApp.take_interrupted({ spec = spec, folder = folder, pid = opts.pid, ports = ports }, Json, Logger, LOG)
+end
+
 --- Starts the session of an installed app on demand, for the menu's in-app
 --- run: the shipped declaration and the installed folder the shared protocol
 --- declares (folder.macos). A running session (a developer runtime, or one

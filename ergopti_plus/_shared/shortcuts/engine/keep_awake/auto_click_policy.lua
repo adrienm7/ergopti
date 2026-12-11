@@ -9,10 +9,12 @@
 --- refusal, so no driver can click outside its scope through a path of its own.
 ---
 --- FEATURES & RATIONALE:
---- 1. Allowed apps only: the foreground app must be in the configured list
+--- 1. Allowed apps: the foreground app must be in the configured list
 ---    (VS Code and VS Code Insiders by default, by bundle id on macOS, by
 ---    executable on Windows, by WM class on Linux), compared without case.
----    A system « Allow » dialog belongs to another app and is never clicked.
+---    An empty list allows every app: the user empties it on purpose to have
+---    the preset click wherever its targets appear (the maintainer's request
+---    of 2026-12-09). The other refusals below still apply everywhere.
 --- 2. Never while the screen is locked, Ergopti is paused or a secure field
 ---    has the focus: a password prompt must never receive a synthetic click.
 --- 3. Inside the window only: the whole match must lie within the captured
@@ -58,12 +60,13 @@ M.REASONS = {
 -- =============================================
 -- =============================================
 
---- Whether an app identity is in the allowed list.
+--- Whether an app identity is in the allowed list; an empty list allows every app.
 --- @param app_id string|nil Bundle id, executable name or WM class.
 --- @param allowed table Array of identities.
 --- @return boolean
 function M.app_allowed(app_id, allowed)
 	assert(type(allowed) == "table", "the allowed apps are a list")
+	if #allowed == 0 then return true end
 	if type(app_id) ~= "string" or app_id == "" then return false end
 	local wanted = app_id:lower()
 	for _, entry in ipairs(allowed) do

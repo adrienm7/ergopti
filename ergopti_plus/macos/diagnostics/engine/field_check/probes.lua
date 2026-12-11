@@ -1136,6 +1136,9 @@ function M.typing_selftest(ports, report, finish)
 		end
 		report.step("scratch_focus", typed.focused and STATE.pass or STATE.fail, typed.focused and "focused"
 			or (typed.aborted or "not_focused"))
+		if typed.focused then
+			report.step("selftest_gate", typed.gate_refusal and STATE.fail or STATE.pass, typed.gate_refusal or "admitted")
+		end
 		local posted = typed.posted or 0
 		report.step("keys_posted", posted == #M.SELFTEST_KEYS and STATE.pass or STATE.fail,
 			posted == #M.SELFTEST_KEYS and posted or ("posted_" .. posted .. "_of_" .. #M.SELFTEST_KEYS
@@ -1266,8 +1269,14 @@ end
 --- @param count integer Keys asked for.
 --- @return boolean complete True when every key was posted.
 local function report_typing(report, typed, count)
+	if typed.aborted == "skipped_by_person" then report.step("scratch_skipped", STATE.skip, typed.aborted) end
 	report.step("scratch_focus", typed.focused and STATE.pass or STATE.fail, typed.focused and "focused"
 		or (typed.aborted or "not_focused"))
+	-- The keymap gate consumes a key it refuses: the field then stays empty
+	-- with every key posted, and only its refusal names why
+	if typed.focused then
+		report.step("selftest_gate", typed.gate_refusal and STATE.fail or STATE.pass, typed.gate_refusal or "admitted")
+	end
 	local posted = typed.posted or 0
 	report.step("keys_posted", posted == count and STATE.pass or STATE.fail,
 		posted == count and posted or ("posted_" .. posted .. "_of_" .. count
@@ -1307,10 +1316,14 @@ function M.hotstring_roundtrip(ports, report, finish)
 		local complete = report_typing(report, typed, #keys)
 		if typed.text == nil then
 			report.step("hotstring_expanded", STATE.fail, "unreadable")
+		elseif typed.aborted == "skipped_by_person" then
+			report.step("hotstring_expanded", STATE.skip, "skipped_by_person")
 		elseif typed.text == expected then
 			report.step("hotstring_expanded", STATE.pass, "exact")
 		elseif typed.text == " " .. candidate.trigger .. " " then
 			report.step("hotstring_expanded", STATE.fail, complete and "not_expanded" or "typing_incomplete")
+		elseif typed.text == "" then
+			report.step("hotstring_expanded", STATE.fail, "field_empty")
 		else
 			report.step("hotstring_expanded", STATE.fail, "mismatch_" .. #typed.text .. "_bytes")
 			-- A leftover trigger byte after the leading Space and a doubled

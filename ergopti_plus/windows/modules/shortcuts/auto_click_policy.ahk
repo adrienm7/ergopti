@@ -38,12 +38,15 @@ AutoClickReasons() {
 	return Reasons
 }
 
-; Whether an app identity is in the allowed list, without case.
+; Whether an app identity is in the allowed list, without case; an empty list
+; allows every app (the user empties it on purpose, maintainer's request of 2026-12-09).
 ; @param AppId {String} The executable name; "" for none.
 ; @param Allowed {Array} The allowed identities.
 AutoClickAppAllowed(AppId, Allowed) {
 	if !(Allowed is Array)
 		throw TypeError("The allowed apps are a list.")
+	if Allowed.Length = 0
+		return true
 	if !(AppId is String) || AppId = ""
 		return false
 	for Entry in Allowed {

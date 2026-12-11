@@ -88,10 +88,12 @@ M.KEYS = {
 --- the parser refuses is never stored. Logs name the mode only, never a relay.
 --- @param setting table Interpreter from M.new.
 --- @param ports table { get = fn(key) -> any, boolean|nil (false on refused read), set = fn(key, value) -> boolean,
----   prompt = fn(title, text, initial) -> string|nil (nil on cancel),
+---   prompt = fn(title, text, initial, on_answer) -> opened: on_answer gets the typed text, or nil on
+---     cancel, at once for a modal dialog (macOS) or later for an asynchronous one (Linux),
+---     whose daemon keeps reading the keyboard so the emulation types in it,
 ---   error = fn(title, text), info = fn(title, text), t = fn(key) -> string,
 ---   log = fn(level, message, ...) }.
---- @return boolean saved
+--- @return boolean saved True once saved, or, for a prompt still open, once it opened.
 function M.edit(setting, ports)
 	local stored, readable = ports.get(setting.storage_key)
 	if readable == false then
@@ -100,7 +102,21 @@ function M.edit(setting, ports)
 		return false
 	end
 	local initial = type(stored) == "string" and stored or setting.default
-	local typed = ports.prompt(ports.t(M.KEYS.title), ports.t(M.KEYS.prompt), initial)
+	local outcome
+	local opened = ports.prompt(ports.t(M.KEYS.title), ports.t(M.KEYS.prompt), initial, function(typed)
+		outcome = M._commit(setting, ports, typed)
+		return outcome
+	end)
+	if outcome ~= nil then return outcome end
+	return opened == true
+end
+
+--- Validates and stores what the user typed, then says what downloads now do.
+--- @param setting table Interpreter from M.new.
+--- @param ports table As for M.edit.
+--- @param typed string|nil The answer; nil when the dialog was cancelled.
+--- @return boolean saved
+function M._commit(setting, ports, typed)
 	if typed == nil then return false end
 	local value = setting.normalize(typed)
 	if value == nil then

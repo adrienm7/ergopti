@@ -178,10 +178,25 @@ function M.new(deps)
 		local files,reason=admission_new(d.resolver,d.file_factory,authorized,true,
 			{window_ms=ancestry_reuse,now_ms=d.owned_timer.now_ms})
 		if not files then return empty(reason or 'runtime_file_admission_unavailable',done) end
+		-- The install window counts the archive's bytes and names the outcome:
+		-- the model page alone showed « running » for the whole download.
+		local window=nil
+		if type(d.install_window)=='function' then
+			local opened,port=pcall(d.install_window,plan.asset)
+			if not opened then Logger.error(LOG,'The Ollama install window raised: %s.',tostring(port))
+			elseif type(port)=='table' then window=port end
+		end
+		local function settled(result)
+			if window then
+				local told,err=pcall(window.finished,result)
+				if not told then Logger.error(LOG,'The Ollama install window refused its outcome: %s.',tostring(err)) end
+			end
+			done(result)
+		end
 		-- The phase owns reservation, budget subscription and every native stage.
 		return phase_start({files=files,process=d.process,http=d.http,archive_factory=d.archive_factory}, {
 			asset=plan.asset,explicit_consent=true,authorized=authorized,budget=budget,
-			timeout_ms=bootstrap,helper_timeout_ms=bootstrap},done)
+			timeout_ms=bootstrap,helper_timeout_ms=bootstrap,on_progress=window and window.transfer or nil},settled)
 	end
 	function p.start_service(executable,args,options,done)
 		local authorized=options.authorized

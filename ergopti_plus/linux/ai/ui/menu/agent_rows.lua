@@ -58,7 +58,7 @@ end
 
 --- The rows of one system: Off, every backend, then its model.
 --- @param system string "system1" or "system2".
---- @param dialogs table { prompt(title, text, initial) }
+--- @param dialogs table { prompt(title, text, initial, hidden, choices, on_answer) -> opened, asynchronous }
 --- @param changed function Redraws the menu.
 --- @return string current The current backend's label.
 --- @return table rows
@@ -109,17 +109,20 @@ local function system_rows(system, dialogs, changed)
 		[require("settings.engine.keys").COMMAND.AGENT_SYSTEM_MODEL] = function()
 			if not parsed then return end
 			local backend = parsed.backend
-			local answer = dialogs.prompt(tr("menu.agent.title"),
-				fill(tr("dialog.agent.model_prompt"), { current_label }), parsed.model or "")
-			if answer == nil then return end
-			answer = TextUtils.trim(answer)
-			local value = answer == "" and backend or (backend .. "|" .. answer)
-			if not AgentSettings.is_valid_spec(value) then
-				Logger.warn(LOG, "Agent %s model refused: not a model name.", system)
-				dialogs.error(tr("dialog.gestures.param_err_llm_vision"))
-				return
-			end
-			store(value)
+			-- Asynchronous: the emulation types the model name in the dialog.
+			return dialogs.prompt(tr("menu.agent.title"),
+				fill(tr("dialog.agent.model_prompt"), { current_label }), parsed.model or "", false, nil,
+				function(answer)
+					if answer == nil then return end
+					answer = TextUtils.trim(answer)
+					local value = answer == "" and backend or (backend .. "|" .. answer)
+					if not AgentSettings.is_valid_spec(value) then
+						Logger.warn(LOG, "Agent %s model refused: not a model name.", system)
+						dialogs.error(tr("dialog.gestures.param_err_llm_vision"))
+						return
+					end
+					store(value)
+				end) == true
 		end,
 	}, {
 		agent_system_model_ready = function() return parsed ~= nil end,
@@ -166,7 +169,7 @@ end
 --- The rows of the excluded applications: each one (clicking removes it), the
 --- application last typed in, then any other.
 --- @param llm table|nil The prediction engine.
---- @param dialogs table { prompt(title, text, initial, hidden, choices) }
+--- @param dialogs table { prompt(title, text, initial, hidden, choices, on_answer) -> opened, asynchronous }
 --- @param changed function Redraws the menu.
 --- @return integer count, table rows
 local function disabled_app_rows(llm, dialogs, changed)
@@ -207,12 +210,13 @@ local function disabled_app_rows(llm, dialogs, changed)
 	local rows = ManifestMenu.template_rows("agent_linux_disabled_apps_children", {
 		[require("settings.engine.keys").COMMAND.AGENT_DISABLED_APP_CURRENT] = function() add(last) end,
 		[require("settings.engine.keys").COMMAND.AGENT_DISABLED_APP_ADD] = function()
-			local answer = dialogs.prompt(tr("menu.agent.title"), tr("app_picker.search_placeholder"), "", false,
-				running_apps(excluded))
-			if answer == nil then return end
-			answer = TextUtils.trim(answer)
-			if answer == "" then return end
-			add(answer)
+			return dialogs.prompt(tr("menu.agent.title"), tr("app_picker.search_placeholder"), "", false,
+				running_apps(excluded), function(answer)
+					if answer == nil then return end
+					answer = TextUtils.trim(answer)
+					if answer == "" then return end
+					add(answer)
+				end) == true
 		end,
 	}, {
 		agent_disabled_apps_present = function() return #apps > 0 end,
@@ -238,7 +242,8 @@ end
 
 --- Builds the agent's top-level row.
 --- @param ctx table Menu context { llm, on_menu_changed }.
---- @param dialogs table { prompt(title, text, initial, hidden, choices), error(text) }
+--- @param dialogs table { prompt(title, text, initial, hidden, choices, on_answer) -> opened, asynchronous;
+---   error(text) }
 --- @return table Row data { label, submenu }.
 function M.build(ctx, dialogs)
 	local ManifestMenu = require("menu.engine.manifest_menu")

@@ -585,7 +585,7 @@ local function install_session()
 			-- The signature fields travel too: without them the transfer neither
 			-- fetches the detached signature nor requires it for a feed release.
 			for _, key in ipairs({ "tag", "download_url", "checksum_url", "signature_url", "signature_required",
-				"notes", "published_at", "prerelease" }) do
+				"notes", "published_at", "prerelease", "size" }) do
 				selected[key] = rawget(record, key)
 			end
 			if not accepted_current(retained_owner, chunk) then return nil end
@@ -594,7 +594,7 @@ local function install_session()
 			for key, value in next, selected do copy[key] = value end
 			return copy
 		end,
-		download = function(record, release, done, retained_owner)
+		download = function(record, release, done, retained_owner, progress)
 			local accepted = accepted_owners[retained_owner]
 			if not selected_current(accepted, record, retained_owner, release) then return false end
 			local manager = accepted.manager
@@ -603,12 +603,25 @@ local function install_session()
 			-- A feed release that fails verification failed its signature, the only
 			-- authentication it has: the page says so instead of a bare integrity error.
 			local feed = accepted.feed == true
+			-- The archive bytes reach the page at most one frame per
+			-- ui.download_progress_frame_ms, against the size GitHub declares.
+			local Monotonic = require("core.logger.engine.monotonic")
+			local frame_ms = require("core.timing.engine.timings").ms("ui", "download_progress_frame_ms")
+			local size = tonumber(record.size)
+			local last_frame = nil
+			local function received(bytes)
+				if type(progress) ~= "function" or type(bytes) ~= "number" then return end
+				local now = Monotonic.now_ms()
+				if last_frame ~= nil and now - last_frame < frame_ms then return end
+				last_frame = now
+				progress(bytes, size and size > 0 and size or nil)
+			end
 			return download(record, function(path, err, stage, failure_receipt)
 				done(path, ReleaseInstall.download_reason(stage, feed), err, failure_receipt)
 			end, function()
 				return rawget(manager, "download_release") == download
 					and selected_current(accepted, record, retained_owner, release)
-			end) == true
+			end, received) == true
 		end,
 		install = function(path, _, record)
 			local manager = updater()

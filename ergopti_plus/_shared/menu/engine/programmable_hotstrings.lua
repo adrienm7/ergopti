@@ -111,19 +111,33 @@ function M.build(ports)
 				{ label = LabelValue.compose(ports.i18n, ports.i18n("hs_config.label_delay"), seconds * 1000), disabled = blocked,
 					action = function()
 						local live, interval = ports.get()
-						local selected = ports.prompt(interval * 1000)
-						if selected == nil then return false end
-						local current_enabled, current_interval = ports.get()
-						if current_enabled ~= live or current_interval ~= interval then return refused() end
-						-- A malformed or out-of-range delay is the one refusal
-						-- told in words: the driver shows the shared message
-						-- naming the range, as for its other delay prompts.
-						local typed = ValueCheck.parse_entry(ValueCheck.declaration(DELAY_KEY), selected)
-						if not typed.ok then
-							ports.refusal(ValueCheck.refusal_text(DELAY_KEY, typed, ports.i18n))
-							return refused()
+						--- Commits the typed delay once the prompt answers.
+						--- @param selected string|nil The answer; nil when cancelled.
+						--- @return boolean committed
+						local function answered(selected)
+							if selected == nil then return false end
+							local current_enabled, current_interval = ports.get()
+							if current_enabled ~= live or current_interval ~= interval then return refused() end
+							-- A malformed or out-of-range delay is the one refusal
+							-- told in words: the driver shows the shared message
+							-- naming the range, as for its other delay prompts.
+							local typed = ValueCheck.parse_entry(ValueCheck.declaration(DELAY_KEY), selected)
+							if not typed.ok then
+								ports.refusal(ValueCheck.refusal_text(DELAY_KEY, typed, ports.i18n))
+								return refused()
+							end
+							return mutation(live, typed.value)
 						end
-						return mutation(live, typed.value)
+						-- The driver's prompt answers through the continuation: at once
+						-- for a modal dialog (macOS), later for Linux's asynchronous one,
+						-- which keeps the daemon reading the keyboard while it is open.
+						local outcome
+						local opened = ports.prompt(interval * 1000, function(selected)
+							outcome = answered(selected)
+							return outcome
+						end)
+						if outcome ~= nil then return outcome end
+						return opened == true
 					end },
 			} }
 	end

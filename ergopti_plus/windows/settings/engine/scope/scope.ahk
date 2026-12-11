@@ -24,8 +24,8 @@ ConfigScopeApply(ScopeId, Mode, Providers, Options := unset) {
 		Options := Map()
 	if !(Options is Map) || !(Providers is Map)
 		throw TypeError("Scoped configuration requires explicit owner maps.")
-	Owners := Options.Get("owners", Map("action_parameter_domain", ConfigScopeActionParameterDomain))
-	Plan := ManifestScopePlan(ScopeId, Mode, [], Owners)
+	Plan := ManifestScopePlan(ScopeId, Mode, [],
+		Options.Get("owners", Map("action_parameter_domain", ConfigScopeActionParameterDomain)))
 	PresetOwner := Options.Get("preset_owner", 0)
 	if Plan.presets.Length {
 		if !(PresetOwner is TapHoldScopeOwner) || ScopeId != ConfigLeaf.TAP_HOLDS
@@ -34,22 +34,76 @@ ConfigScopeApply(ScopeId, Mode, Providers, Options := unset) {
 			throw ValueError("This scope requires its matching separate-file preset owner.")
 	} else if !(PresetOwner is Integer) || PresetOwner != 0
 		throw ValueError("This scope does not declare a separate-file preset.")
-	Operations() {
-		Inventory := ManifestScopeInventory(ScopeId, Providers, Owners)
-		Candidate := ManifestScopePlan(ScopeId, Mode, Inventory, Owners)
-		if Options.Has("supplement") {
-			Supplement := Options["supplement"].Call(ScopeId, Mode)
-			if !(Supplement is Array)
-				throw TypeError("The scoped owner supplement must return a dense operation array.")
-			loop Supplement.Length {
-				if !Supplement.Has(A_Index) || !IsObject(Supplement[A_Index])
-					throw TypeError("The scoped owner supplement contains an invalid operation.")
-				Candidate.operations.Push(Supplement[A_Index])
-			}
+	return ConfigScopeCommitOperations(ScopeId, Mode,
+		ConfigScopeManifestOperations.Bind(ScopeId, Mode, Providers, Options), Options, PresetOwner)
+}
+
+/**
+ * The rows of a manifest-owned scope, read under the writer's lease: the plan
+ * over the runtime inventory, then the owner's supplement.
+ * @param {String} ScopeId Manifest scope identifier.
+ * @param {String} Mode "recommended" or "clear".
+ * @param {Map} Providers Explicit runtime inventory callbacks.
+ * @param {Map} Options "owners" and "supplement" ports.
+ * @returns {Array} The operations.
+ */
+ConfigScopeManifestOperations(ScopeId, Mode, Providers, Options) {
+	Owners := Options.Get("owners", Map("action_parameter_domain", ConfigScopeActionParameterDomain))
+	Inventory := ManifestScopeInventory(ScopeId, Providers, Owners)
+	Candidate := ManifestScopePlan(ScopeId, Mode, Inventory, Owners)
+	if Options.Has("supplement") {
+		Supplement := Options["supplement"].Call(ScopeId, Mode)
+		if !(Supplement is Array)
+			throw TypeError("The scoped owner supplement must return a dense operation array.")
+		loop Supplement.Length {
+			if !Supplement.Has(A_Index) || !IsObject(Supplement[A_Index])
+				throw TypeError("The scoped owner supplement contains an invalid operation.")
+			Candidate.operations.Push(Supplement[A_Index])
 		}
-		return Candidate.operations
 	}
-	return ConfigScopeCommitOperations(ScopeId, Mode, Operations, Options, PresetOwner)
+	return Candidate.operations
+}
+
+/**
+ * The Features changes a scope's committed rows leave, as the boot reads them:
+ * a written row sets its leaf, a deleted one puts its manifest default back.
+ * Nothing is changed here; the caller applies the patches in its memory swap.
+ * @param {Array} Updates The committed rows.
+ * @param {Func} ClaimFn (Row) -> Boolean: true for a row the caller's own
+ *   reader applies (a slot table, a boot-only marker); every other row must
+ *   name a Features leaf, or the scope is refused before it is written.
+ * @returns {Array} {target, key, value} patches.
+ */
+ConfigScopeFeaturePatches(Updates, ClaimFn) {
+	global Features
+	Patches := []
+	for Row in Updates {
+		if Row.Section == "action_parameters" || ClaimFn.Call(Row)
+			continue
+		Node := Features
+		for Part in TOML_ParseKeyPath(Row.Section, true) {
+			if !(Node is Map) || !Node.Has(Part)
+				throw Error("A scope row names no runtime setting: [" . Row.Section . "]." . Row.Key)
+			Node := Node[Part]
+		}
+		if !(Node is Map) || !Node.Has(Row.Key)
+			throw Error("A scope row names no runtime setting: [" . Row.Section . "]." . Row.Key)
+		Value := (Row.HasOwnProp("Delete") && Row.Delete)
+			? ManifestDefaultFor(Row.Section . "." . Row.Key) : Row.Value
+		if (Node[Row.Key] is Map) != (Value is Map)
+			throw Error("A scope row would change a setting's shape: [" . Row.Section . "]." . Row.Key)
+		Patches.Push({ target: Node, key: Row.Key, value: ManifestCloneValue(Value) })
+	}
+	return Patches
+}
+
+/**
+ * Applies the patches ConfigScopeFeaturePatches built.
+ * @param {Array} Patches The patches.
+ */
+ConfigScopeApplyFeaturePatches(Patches) {
+	for Patch in Patches
+		Patch.target[Patch.key] := Patch.value
 }
 
 /**
