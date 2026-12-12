@@ -582,7 +582,8 @@ ShortcutsScopeLiveState(ConfigPath, ChangesOut, Rows, Images) {
 	ClaimOwned(Row) {
 		Section := Row.Section
 		if !(Section == ConfigKey.SHORTCUTS_KEYBOARD || Section == KEY_COMBINATION_TAP_SECTION
-				|| Section == KEY_COMBINATION_HOLD_SECTION || SubStr(Section, 1, 10) == "mod_combos")
+				|| Section == KEY_COMBINATION_HOLD_SECTION || Section == ConfigLeaf.MOD_COMBOS
+				|| SubStr(Section, 1, StrLen(ConfigLeaf.MOD_COMBOS) + 1) == ConfigLeaf.MOD_COMBOS . ".")
 			return false
 		return !_SC_ScopeRowNamesFeature(Desired, Row)
 	}
