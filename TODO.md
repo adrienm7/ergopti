@@ -405,9 +405,14 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
     `linux/ui/user_action_editor.lua` (UAE-01 fixed: the Windows and macOS `open_path` editors open their picker on
     the stored path), the catalogue override writes (no drift; closes the core text item) and the Studio host reads
     (STU-01 fixed: Windows types a `template = false` personal entry). Every census unit of rank 1 to 56 is now
-    covered. Next: the re-campaigns for drift above, then the low-rank `shared/ui/*.js` helpers (host differences
-    only); left from the report: bound the Windows corpus text download when `LayoutRegistry_Request` takes a byte
-    limit.
+    covered. Also taken on 2026-12-12 (same report): the re-campaigns for drift (`shared/layouts`, `shared/core`,
+    `shared/ui/layout_editor`, the `ai` areas) and the `shared/ui/*.js` helpers (no host drift); CTX-01 fixed
+    (every Windows registry download stops past its owner's bound, a corpus text up to 16 MiB included) and URL-01
+    fixed (Windows refuses the remote base URLs the shared `base_url.lua` refuses). Left from the report: EMU-01 (the
+    Lua « Others… » picker sorts by bytes, Windows by locale), STU-02 (Windows answers a Studio corpus as loaded
+    whatever its script did), and two maintainer decisions, EMU-02 (a chosen layout without an installed copy: the
+    shipped copy on macOS and Linux, a failure on Windows) and AI-02 (`/no_think` added by Windows Ollama only).
+    Next: the never-campaigned units below rank 56, in rank order.
 - [ ] **[RELEASE] Windows/Linux feed-only update fallback.** Built: the Versions window's feed-only list installs the
       channel's newest release through its required detached signature on both (`feed-only-install` tests, throwaway
       key in `feed_install_vectors.json`); without a key every feed row keeps the no-details refusal. Left, at release

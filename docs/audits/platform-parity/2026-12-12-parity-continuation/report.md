@@ -74,13 +74,89 @@ Checked and kept:
 
 ## Open
 
-- **Corpus text download bound.** macOS and Linux stop a corpus text download
-  past the size the page asked for; Windows downloads the whole response under
-  the registry's timeout and refuses it by size afterwards. The file comes
-  from the repository and is refused either way, so no user sees a
-  difference; bound the Windows request when `LayoutRegistry_Request` gains a
-  byte limit.
-- **Remaining census work.** The re-campaigns for drift (`shared/layouts` with
-  S29, `shared/core`, `shared/ui/layout_editor`, the `ai` areas) and the
-  low-rank shared page helpers (`shared/ui/*.js`, one source each, so only a
-  host difference can drift).
+- **Remaining census work.** The never-campaigned units below rank 56 of the
+  census table, in rank order.
+
+## Re-campaigns for drift
+
+Audited source: `69d571f0ec` (`dev`), the same day. The areas the census
+ranked first for drift since their last campaign: `shared/layouts` (with the
+Studio host reads above), `shared/core`, `shared/ui/layout_editor` and the
+`ai` areas, then the small `shared/ui/*.js` helpers, whose single source can
+only drift through what a host gives them. Source reading of each shared
+contract changed since `b90ad8de` against each driver's consumer, the AHK
+`studio`, layout registry and remote tests, and the Linux base URL test under
+LuaJIT in WSL.
+
+Checked and kept:
+
+- **Layouts.** The emulation recents, choice writes, game keys and game chat,
+  the chat detection references, the picker session, the Studio settings,
+  magic and repeat keys and the registry failure codes agree. Windows refuses
+  an empty installer stub the Lua hosts hand the page, whose SHA-256 check
+  refuses it there. A 304 without a cached index: the Lua catalogue asks once
+  more without a validator (`6037b1ab7a`), Windows falls back to the shipped
+  index; only a proxy answering for another client sends one.
+- **Core.** The TOML dotted-key writer, the template `{enter}` and `{tab}`
+  preservation, the keep-awake allowed apps, `text_fold.json`, the log export,
+  the log level and format failure, the followed configuration folder, the
+  proxy override parsing and prompt, the tray icon contract, the i18n keys
+  removed and `identifiers.json` agree. Latent, nothing read today: a
+  millisecond timing written `500.0` passes the Lua `timings.ms` check and
+  fails `TimingsGet` on Windows; and macOS and Linux hard-code the gesture
+  steps (`incremental.lua` `FIRST_STEP`, `direction.lua`) that Windows reads
+  from the shared constants registry, pinned equal by the gesture corpora.
+- **Layout editor.** The page's 23 actions, the 13 capability flags, the
+  installer stub, `lua_export`, `open_link` and the Studio layout, profile and
+  workspace requests answer alike on the three hosts.
+- **AI.** The temperature ladder, the concurrent candidates, the word
+  boundaries, the typed text as the last turn, the thinking-field refusals and
+  the MTPLX rows agree.
+- **`shared/ui/*.js`.** All 27 helpers get the locale, the reading
+  preferences, the bridge, the program path syntax and the redaction context
+  from the three hosts before the page scripts run; the Linux document
+  handshake and the Windows rebuild banner are host features by design. Only
+  macOS sends the typing metrics freshness banner (loading, failed refresh);
+  Windows builds the data fresh on each open and Linux replays the same
+  generation, so no host shows stale data without it.
+
+### Fixed
+
+| Id     | OS      | Sequence                                                                                                  | Reference                                                              | Before                                                                                                                                                                                                                  | Regression                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------ | ------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CTX-01 | Windows | Open Ergopti Studio and type a built-in corpus text, or install a registry layout                         | Linux stops the transfer past the bound                                | Every registry download ran to the shared 8 MiB transport ceiling and was refused by size afterwards, so a corpus text between 8 MiB and `max_corpus_text_bytes` (16 MiB) could not be downloaded at all (`919b56733b`) | `transport: a request bounds its body by its owner's size (corpus-text-bound)` (`test_keylayout_emulation.ahk`), the download size in `a built-in corpus text is downloaded once into the cache folder (studio-corpus-text)` and the registry file bound in `layout catalogue: a verified download is installed and read back by the emulation (layout-catalogue)` (`test_layout_catalogue.ahk`) |
+| URL-01 | Windows | Add an API entry whose base URL carries userinfo, a query or a fragment (`https://user:secret@host/v1?x`) | macOS and Linux refuse it through `_shared/ai/engine/api/base_url.lua` | Windows checked `^https?://\S+$` only and sent every request to that address (`510caafa70`)                                                                                                                             | `LLM remote: the base URL boundary replays the shared corpus (remote-base-url)` (`test_remote_requests.ahk`) and the Linux `test_api_remote_base_url.lua`, both on `_shared/tests/corpus/llm/remote_base_url_vectors.json`                                                                                                                                                                       |
+
+macOS keeps the size check after the transfer: `hs.http` buffers the whole
+response and offers no streaming bound, so the registry's HTTP owner cannot
+stop it early (stated in `docs/design/layout-analysis.md`).
+
+`73b723a28d` reviews the Windows prefix watcher's behavior owner after the hot
+path segments of `eb14507e88`, whose stale hash blocked the feature inventory
+generator.
+
+### Open
+
+- **EMU-01, « Layout to emulate › Others… » order.** Windows sorts the
+  registry layouts with `StrCompare(..., "Locale")` (`menu_layout.ahk`
+  `_LAY_SortByName`): « bépo, Ergo-L, Ergopti ANSI… ». The shared
+  `layouts/engine/emulation/menu.lua` sorts by bytes: « Ergo-L, …, bépo » on
+  macOS and Linux. Fix in the shared module with a case- and accent-folded key
+  read from `core/text/data/text_fold.json`, which needs a port from both Lua
+  menus.
+- **EMU-02, a chosen layout without an installed copy (maintainer decision).**
+  macOS and Linux emulate the copy the app ships
+  (`layouts/engine/emulation/settings.lua` `M.source`, `ports.shipped`);
+  Windows reports « emulation failed » until the layout is chosen again
+  (`KeylayoutEmulation_Boot`, whose comment says it matches macOS and Linux).
+  Both came in `61c09a9ab5`; one side has to change.
+- **AI-02, `/no_think` on Windows Ollama (maintainer decision).** Windows
+  appends `/no_think` to the system turn of a reasoning model
+  (`ollama_payload.ahk`, tested by `test_ollama.ahk` and
+  `test_shared_vectors.ahk`) on top of `think: false`; macOS and Linux send
+  `think: false` only. With an empty tail Windows also fills TAIL with the
+  whole text where the shared builder sends `""`.
+- **STU-02, a Studio corpus script the page could not run.** Windows answers
+  `studioCorpus` with `ok` whatever `Host.Eval` did (it queues and returns
+  nothing); the Lua hosts answer `studio.failures.corpus` when `run_script`
+  fails. Needs a script completion signal from the Windows WebView host.
