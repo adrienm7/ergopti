@@ -935,6 +935,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/engine/test_idle_click_reset.ahk
 #Include unit/hotstrings/engine/engine/test_event_word_reset.ahk
 #Include unit/hotstrings/engine/engine/test_backspace_word_start.ahk
+#Include unit/hotstrings/engine/engine/test_inline_completion_erase.ahk
 #Include unit/ai/prediction/test_bridge_buffer_cap.ahk
 #Include unit/ai/prediction/test_output_wpm_privacy.ahk
 #Include unit/ai/navigation/test_pointer_watch_transaction.ahk
@@ -1819,6 +1820,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_hotstrings_config_resolve.ahk
 #Include meta/corpus/test_corpus_hotstring_family_samples.ahk
 #Include meta/corpus/test_corpus_hotstring_backspace_steps.ahk
+#Include meta/corpus/test_corpus_inline_completion_erase.ahk
 #Include meta/corpus/test_corpus_hotstring_override_parse.ahk
 #Include meta/corpus/test_corpus_tap_hold.ahk
 #Include meta/corpus/test_corpus_tap_hold_decisions.ahk

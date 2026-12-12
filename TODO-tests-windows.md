@@ -204,6 +204,13 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
 
 ### Typing, hotstrings and shortcuts
 
+- [ ] **Address bar inline completion (2026-12-12):** add a personal hotstring « gith » → « GitHub » with
+      `auto_expand`, and visit github.com once. In Chrome's, Edge's and Firefox's address bar, type « gith » (the bar
+      completes « gith|ub.com » with the end selected): « GitHub » with nothing of « gith » before it (before the
+      fix: « gGitHub »). A personal « abc★ » there leaves nothing of « abc » either. In a page's search box the
+      expansion is as immediate as before, and with Débogage › DEBUG the log shows « An inline completion of 6
+      character(s) is selected » for the address bar only. Type the next word straight after the trigger: its
+      letters come after the expansion, never inside it.
 - [ ] **Chat detection on screen (game chat phase 2, maintainer idea of 2026-12-07):** a windowed or borderless game
       listed with chat keys « T, Enter ». (1) Its submenu › « Détecter son chat à l'écran… »: the hint shows, the game
       comes back; press T, draw around the chat input box: `<config>\game_chat\<game>.png` exists and

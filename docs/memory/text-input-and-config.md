@@ -152,6 +152,21 @@ points with `_TextCodepointLength`. The GTK count of Linux `injector.caret_steps
 different table and is wrong in an EDIT. Add a host by measuring it into the
 vector file first.
 
+### project-browser-inline-completion-erase
+
+A browser's address bar selects its inline completion after the caret
+(« abc|def.com »), and the first Backspace of an expansion only clears it, so
+the trigger kept a character. macOS (`Expander.erase_count_for_field`) and
+Windows (`inline_completion.ahk`) read the focused browser field's selection
+when a replacement fires and send one more Backspace
+(`inline_completion_erase_vectors.json`). Windows never reads it in the key
+callback: the UIA worker answers and the deferred output owner of dispatch.ahk
+(the terminal one, unpaced, with its native capture) types the expansion. A
+Chromium page (`Chrome_RenderWidgetHostHWND`) is not read. On Windows a typed
+★ replaces the completion, so only a trigger ending on a still-completing
+character lost one. Action: any new erase path (a template's executor, Linux)
+counts through the same vectors rather than the trigger length alone.
+
 ### project-hotstring-cascade
 
 `hotstrings.cascade_max_arrows` (1 to 10, default 3) lets the text a hotstring

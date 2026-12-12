@@ -111,3 +111,14 @@ helpers.describe("app filter: the inline completion of a browser field (inline-c
 		helpers.assert_eq(reads, 0, "a plain application pays no Accessibility read in the key callback")
 	end)
 end)
+
+-- The shared vectors every driver replays, through the expander's own count.
+require("tests.lua.hotstrings.inline_completion_erase_contract").register(helpers,
+	helpers.shared("tests/corpus/hotstrings/inline_completion_erase_vectors.json"),
+	function(erase, selected)
+		local Expander = expander_with(selected)
+		local backspaces = Expander.erase_count_for_field(erase)
+		package.loaded["ai.engine.prediction.app_filter"] = nil
+		package.loaded["hotstrings.engine.expander.expander"] = nil
+		return backspaces
+	end, "macOS")

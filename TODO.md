@@ -500,9 +500,16 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       changes. Also reported: the typed window title looked cut; the expander replay types a 45-character title with
       an em dash whole, so ask for the title, the app and a DEBUG log if it comes back. Same-window context changes
       empty the buffer (`invalidate_window_context`, see c9e93ffb36): if the address bar still loses its start,
-      keep the typed buffer across a title change within the same field. Windows (UIA TextPattern of Chrome's
-      omnibox) and Linux (AT-SPI text selection) have the same Backspace count and no such check yet: confirm in
-      Chrome's and Firefox's address bar there, then port the check.
+      keep the typed buffer across a title change within the same field. Windows has the same check
+      (`hotstrings/engine/matcher/inline_completion.ahk`): when a replacement fires in Chrome's, Edge's or Brave's own
+      field (not a web page) or in Firefox, the UIA worker reads the selection and the deferred output owner types the
+      expansion with one more Backspace; its native capture holds the keys typed meanwhile. On Windows the typed ★
+      replaces the completion, so only a trigger whose last typed character still completes (an `auto_expand` entry)
+      lost a character there; a template entry erases through its own executor and is not read yet. Both drivers replay
+      `inline_completion_erase_vectors.json` (`test_inline_completion_erase.ahk`, field check in TODO-tests-windows.md).
+      [CODE] Linux still erases the exact count: give the resident AT-SPI focus worker (`atspi_focus_watch_worker.lua`)
+      the focused field's selection length (`atspi_text_get_selection`, a number, never text) in the snapshot a barrier
+      refreshes, and have the injector add the Backspace for a browser window, through the same vectors.
 
 - [ ] **Field report follow-ups (2026-11-03).** Decide from the next report which half of the 230 ms cold
       `karabiner.layout_actions` phase to reduce (`karabiner_layout_actions` in TODO-tests-macos.md; the

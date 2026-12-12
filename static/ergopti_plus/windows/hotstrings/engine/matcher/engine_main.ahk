@@ -1829,5 +1829,6 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk
+#Include inline_completion.ahk
 #Include dispatch.ahk
 #Include cascade.ahk

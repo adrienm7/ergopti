@@ -173,6 +173,15 @@ _HSE_SendBurstUnpaced(Burst) {
 		}
 }
 
+; Types a browser owner's burst (inline_completion.ahk) the way the atomic
+; branch types any other expansion, once the field's selection was read.
+; @param Burst {String} The Send string of the whole edit.
+; @return {Boolean} true once the burst was sent.
+_HSE_SendInlineBurst(Burst) {
+		_HSE_SendBurstUnpaced(Burst)
+		return true
+}
+
 ; Whether a burst already holds the keys: one of its captures still runs.
 ; @param Captures {Array} The burst captures.
 ; @return {Boolean}
@@ -407,7 +416,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 				; expansion and fed afterwards, which would void the record anyway.
 				if TrailingText == "" && Owner.Get("UndoTriggerUnits", 0)
 					_HSE_RememberUndoRecord(Owner["UndoTriggerUnits"], PreviousBuffer,
-						PreviousBoundary, Effect, Owner["Hwnd"], "terminal")
+						PreviousBoundary, Effect, Owner["Hwnd"], Owner.Get("UndoRoute", "terminal"))
 			}
 			_HSE_MirrorCanonicalEffectToLlm(Effect)
 		} catch {
@@ -1740,6 +1749,11 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					; pasting it would silently put the five characters "{Left}" on screen.
 					; Reuse the normal atomic SendInput branch for those entries.
 					IsNotepadApp := IsNotepadApp and OnlyText
+					; A browser's address bar may hold an inline completion the first
+					; Backspace would only clear (inline_completion.ahk): its selection is
+					; read first, and the deferred owner below types the expansion then.
+					IsInlineProbe := !IsObject(EntryAction) && !IsNotepadApp && !IsTerminalApp
+						&& HSE_InlineCompletionWanted(OutputHost, BSCount)
 					SentBurst := ""   ; exactly what we injected — captured for the fire-trace
 					ReplacementPart := OnlyText ? ("{Text}" . Replacement) : Replacement
 					; Consume the end-char when it is explicitly listed as consumed —
@@ -1759,7 +1773,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
-				} else if IsTerminalApp {
+				} else if IsTerminalApp || IsInlineProbe {
 						; OpenTUI/React-style prompts commit deletion state once per render
 						; turn. SendInput's zero-delay Backspace array makes every handler see
 						; the same pre-deletion value; the following text then appends to the
@@ -1767,12 +1781,17 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 						; repetitions in ``{BackSpace N}``, so emit explicit keys and yield after
 						; each one. The timer hand-off lets the completing physical key reach the
 						; terminal before the native capture replays later physical input.
-						TerminalDelayMs := TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
+						; A browser's owner is not paced: it waits only for the field's
+						; selection, then types the burst unpaced as the atomic branch does.
+						TerminalDelayMs := IsInlineProbe ? 1 : TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
 						_AtCrit := Critical("On")
 						try {
 								if _SendHook {
 										Hook := _SendHook
-										EmitFn := (Payload) => Hook("SendTerminalResult", Payload, false)
+										HookName := IsInlineProbe ? "SendInlineCompletionResult" : "SendTerminalResult"
+										EmitFn := (Payload) => Hook(HookName, Payload, false)
+								} else if IsInlineProbe {
+										EmitFn := _HSE_SendInlineBurst
 								} else {
 										EmitFn := 0
 								}
@@ -1810,8 +1829,13 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									DeferredOwner["PublicationCurrent"] := Spec.PublicationCurrent
 								if Spec.HasOwnProp("UserCodeGeneration")
 									DeferredOwner["UserCodeOwned"] := true
+								if IsInlineProbe
+									DeferredOwner["UndoRoute"] := _HSE_UndoRoute(OutputHost)
 								TerminalOwnershipTransferred := true
-								BeginResult := _HSE_BeginOwnedTerminalTransaction(DeferredOwner)
+								BeginResult := IsInlineProbe
+									? _HSE_BeginOwnedTerminalTransaction(DeferredOwner,
+										HSE_InlineCompletionSchedule.Bind(DeferredOwner, OutputHost))
+									: _HSE_BeginOwnedTerminalTransaction(DeferredOwner)
 								if BeginResult is Map {
 									Fired := BeginResult["Pending"]
 										? BeginResult : BeginResult["FinalSucceeded"]
