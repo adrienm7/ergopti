@@ -115,10 +115,12 @@ ConfigScopeApplyFeaturePatches(Patches) {
  * @param {Func} ClaimFn (Row) -> Boolean: true for a row the caller applies.
  * @param {Map|Integer} DesiredTapHold The tap-hold intent the scope leaves, or
  *   0 when it leaves the tap-holds as they are.
+ * @param {Map} RuntimeOut Receives the Features tree the swap publishes, for an
+ *   owner that derives its own state from it before the scope is written.
  * @returns {Func} The swap; every row that names no runtime setting refuses
  *   the scope before it is written.
  */
-ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0) {
+ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0, &RuntimeOut := 0) {
 	global Features, CategoryEnabled, TapHold, GestureActionParameters
 	Desired := _HSDeepCloneMap(MasterGateDesiredFeatures(Features))
 	Categories := CategoryEnabled.Clone()
@@ -162,6 +164,7 @@ ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0) {
 	RuntimeTapHold := _HSDeepCloneMap(DesiredTapHold is Map ? DesiredTapHold : MasterGateDesiredTapHold(TapHold))
 	ApplyMasterGatesToFeatures(Runtime, RuntimeTapHold,
 		(Name) => _ConfigCandidateCategoryEnabled(Categories, Name))
+	RuntimeOut := Runtime
 	RuntimePatches := []
 	for Root in Roots {
 		if Root == "tap_holds"

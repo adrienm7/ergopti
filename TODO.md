@@ -516,11 +516,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       dead key, « … » and programmable hotstrings included since 2026-12-12), new Win and physical slots, the Gestures
       restore and clear, the letter pickers, the AltGr layer, emulated-row and selection-wrap switches and the metrics
       filters, excluded applications and encryption apply live; on macOS the magic key, repeat key and word-reset rows;
-      Linux restarts only for the Reload row, paths, onboarding and the updater; on Windows the TapHolds and
-      Hotstrings restore/clear settle their multi-file journal in process through the scope's "live" option since
-      2026-12-12, the way to follow). Still reloading on Windows, each
-      reason stated in the code: restore/clear of Shortcuts (it holds switches registered at start), LLM (the backend,
-      model, port and AI hotkeys are restored once by `LLM_Menu_Init` and activated from them), the
+      Linux restarts only for the Reload row, paths, onboarding and the updater; on Windows the TapHolds, Hotstrings
+      and AI restore/clear settle their journal in process through the scope's "live" option since 2026-12-12, the
+      way to follow). Still reloading on Windows, each
+      reason stated in the code: restore/clear of Shortcuts (it holds switches registered at start), the
       Layout and Shortcuts categories and the Ergopti emulation switch (remaps registered with no criterion, keyboard
       slots bound only while Shortcuts is on at start), and the metrics master (`KL_Init` opens the journal and capture
       modules once; their stop is the shutdown drain). macOS keeps a reload for an installed or removed layout extension

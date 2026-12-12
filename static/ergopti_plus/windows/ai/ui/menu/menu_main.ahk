@@ -623,9 +623,12 @@ _LLM_ScopeCommands(Options := unset) {
 	return Map(MenuCommand.SCOPE_RESTORE, (*) => _LLM_ApplyScope("recommended", OwnedOptions))
 }
 
-; Still the reloading transaction: the restore can change the backend, model,
-; port and AI hotkeys, which LLM_Menu_Init restores once per process
-; (_LLM_Menu_RestoreSavedOptsOnce) and LLM_Menu_ActivateRuntime starts from.
+; The restore settles its journal in this process through the scope's "live"
+; option (_LLM_ScopeLiveState), then re-applies the backend, model, port and AI
+; hotkeys it may change (_LLM_ScopeFollow). Until 2026-12-12 it reloaded the
+; driver, about ten seconds, because LLM_Menu_Init restores them once per
+; process. Options "follow" replaces _LLM_ScopeFollow, and "live" set to 0
+; keeps the reloading transaction for the cohort tests shared with the scopes.
 _LLM_ApplyScope(Mode, Options) {
 	global ConfigurationFile
 	; A retained row callback rechecks what greyed the row when it was built: a
@@ -640,7 +643,98 @@ _LLM_ApplyScope(Mode, Options) {
 	}
 	CandidateOptions := Options.Clone()
 	CandidateOptions["supplement"] := _LLM_Menu_ScopeResetOperations
-	return ConfigScopeApply("llm", Mode, Map(), CandidateOptions)
+	if !CandidateOptions.Has("live")
+		CandidateOptions["live"] := _LLM_ScopeLiveState.Bind(Path)
+	Receipt := ConfigScopeApply("llm", Mode, Map(), CandidateOptions)
+	if Receipt["status"] == "committed" {
+		try LoggerInfo("LLM", "AI settings scope '{1}' applied live, without a reload.", Mode)
+		CandidateOptions.Get("follow", _LLM_ScopeFollow).Call()
+	}
+	return Receipt
+}
+
+/**
+ * The state an AI scope leaves in memory, built before any backup, as the boot
+ * builds it from the rewritten config.toml: the Features rows are published,
+ * and the menu state starts again from its defaults with the options
+ * LLM_Menu_BuildSavedOpts reads from that image. The switch itself is left as
+ * it is (restore_exclude), and so are the runtime fields no option holds.
+ * @param {String} ConfigPath The config.toml the scope rewrites.
+ * @param {Array} Rows The committed config.toml rows.
+ * @param {Array} Images The rewritten files, {path, image}.
+ * @returns {Func} The memory swap.
+ */
+_LLM_ScopeLiveState(ConfigPath, Rows, Images) {
+	global _LLM_Menu, _LLM_Menu_Defaults
+	Content := ""
+	for Candidate in Images {
+		if StrCompare(Candidate.path, ConfigPath, false) == 0
+			Content := Candidate.image["content"]
+	}
+	if !(Content is String) || Content == ""
+		throw Error("The AI scope rendered no config.toml image.")
+	Cache := ConfigTomlDecodeSnapshot(Content).Cache
+	; The keys LLM_Menu_BuildSavedOpts reads from the cache, not from Features.
+	Foreign := TomlConfigForeignOwnershipRegistry()
+	ClaimForeign(Row) {
+		return Foreign.Has(Row.Section) && Foreign[Row.Section].Get(Row.Key, "") == "LLMMenu"
+	}
+	Runtime := 0
+	Swap := ConfigScopeDesiredStateSwap(Rows, ClaimForeign, 0, &Runtime)
+	Opts := LLM_Menu_BuildSavedOpts(Cache, Runtime)
+	if !_LLM_Menu_LoadAppProfileOverridesFromCache(Opts, Cache)
+		throw Error("The AI scope left app-profile overrides the boot refuses.")
+	CandidateMenu := LLM_Menu_DeepClone(_LLM_Menu)
+	for Group in _LLM_Menu_PersistedFieldGroups() {
+		for Key in Group {
+			if Key != "enabled" && _LLM_Menu_Defaults.Has(Key)
+				CandidateMenu[Key] := LLM_Menu_DeepClone(_LLM_Menu_Defaults[Key])
+		}
+	}
+	if Opts.Has("enabled")
+		Opts.Delete("enabled")
+	_LLM_Menu_RestoreSavedOpts(CandidateMenu, Opts)
+	Publish() {
+		global Features
+		Swap.Call()
+		return _LLM_Menu_PublishCandidate(Features, CandidateMenu)
+	}
+	return Publish
+}
+
+/**
+ * Follows a settled AI scope as the boot activates its restored state: the
+ * live prediction stops, the Ollama port and the engine options are applied,
+ * the navigation hotkeys are bound again and the backend restarted while the
+ * AI is on, and the IA submenu is rebuilt.
+ * @returns {Boolean} True once applied; a failure is logged, the file stays written.
+ */
+_LLM_ScopeFollow() {
+	global _LLM_Menu
+	InheritedCritical := A_IsCritical
+	if InheritedCritical {
+		Critical("Off")
+		try return _LLM_ScopeFollow()
+		finally Critical(InheritedCritical)
+	}
+	try {
+		LLM_Engine_LiveStop("the AI settings were restored")
+		if !LLM_Ollama_SetPort(_LLM_Menu["ollama_port"])
+			throw Error("the Ollama port was refused")
+		LLM_Engine_Init(LLM_Menu_BuildOpts())
+		if LLM_Menu_AiEnabled() {
+			if !LLM_Menu_BindNavHotkeys()
+				throw Error("the navigation hotkeys could not be bound")
+			LLM_Menu_ScheduleBackendLifecycle(false)
+		}
+		LLM_Menu_RequestBuild("scope_restored")
+	} catch as Err {
+		try LoggerError("LLM",
+			"The AI settings were restored, but applying them live failed: {1}. The running AI keeps part of the previous state until the next start.",
+			Err.Message)
+		return false
+	}
+	return true
 }
 
 ; Keeps native profile contents and handle identity while the shared frame owns placement.

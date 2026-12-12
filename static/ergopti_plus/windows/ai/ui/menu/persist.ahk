@@ -294,12 +294,18 @@ _LLM_Menu_LoadAppProfileOverridesFromCache(SavedOpts, Cache) {
 	return false
 }
 
-LLM_Menu_BuildSavedOpts(Cache := unset) {
+; The options a boot restores, read from a configuration cache and the
+; Features tree its loader published.
+; @param {Map} Cache The configuration cache, for the keys Features lacks.
+; @param {Map} FeaturesSource The Features tree; the live one by default.
+; @returns {Map} The validated options.
+LLM_Menu_BuildSavedOpts(Cache := unset, FeaturesSource := unset) {
 	global Features, LLM_AGENT_SETTING_KEYS
 	opts := Map()
-	if !IsSet(Features) or !Features.Has("llm")
+	Source := IsSet(FeaturesSource) ? FeaturesSource : (IsSet(Features) ? Features : 0)
+	if !(Source is Map) or !Source.Has("llm")
 		return opts
-	llm := Features["llm"]
+	llm := Source["llm"]
 	for Entry in [
 		["enabled", llm["enabled"], ConfigKey.LLM_ENABLED],
 		["model", llm["models"]["ollama"], ConfigKey.LLM_MODELS_OLLAMA],

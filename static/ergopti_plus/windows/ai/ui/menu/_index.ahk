@@ -237,6 +237,9 @@ LLM_Menu_ApplySharedDefaults() {
 	}
 }
 LLM_Menu_ApplySharedDefaults()
+; The menu state before any saved option, which the AI restore starts from
+; (_LLM_ScopeLiveState) as the boot does.
+global _LLM_Menu_Defaults := LLM_Menu_DeepClone(_LLM_Menu)
 
 ; Persistent Menu object — reused across rebuilds so the tray entry never
 ; moves. AHK v2 Menu.Delete+Add always appends; updating the same object

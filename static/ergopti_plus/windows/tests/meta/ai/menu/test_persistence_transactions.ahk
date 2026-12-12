@@ -89,7 +89,7 @@ Test("meta LLM menu: API CRUD journals both authorities before publication "
 
 _LMPT_ApiIdRoundTripsAndPromptEditorRechecksEpoch() {
 	AppendBody := _DriverFuncBody("_LLM_Menu_AppendPersistedUpdates")
-	RestoreBody := _DriverFuncBody("_LLM_Menu_RestoreSavedOptsOnce")
+	RestoreBody := _DriverFuncBody("_LLM_Menu_RestoreSavedOpts")
 	BuildBody := _DriverFuncBody("LLM_Menu_BuildSavedOpts")
 	; Restore iterates the shared persisted-field groups, the one key list.
 	GroupsBody := _DriverFuncBody("_LLM_Menu_PersistedFieldGroups")

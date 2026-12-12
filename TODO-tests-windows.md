@@ -59,6 +59,10 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       and « Rétablir les recommandations »: no « Rechargement… » notice, the tray shows the sections at once, the next
       keystroke follows them (a cleared section types its trigger unexpanded, a restored one expands it), the space
       expands again and the category waits its default delay.
+- [ ] **AI restore without a reload (2026-12-12):** with the AI on, set the Ollama port, a navigation modifier and
+      « Mots minimum » to non-default values, then use IA › « Rétablir les recommandations »: no « Rechargement… »
+      notice, the IA submenu shows the defaults at once, the next prediction comes from the default port, and the
+      arrows alone move through the predictions.
 
 ### Logs
 
