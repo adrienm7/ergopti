@@ -374,7 +374,10 @@ helpers.describe("error window bridge (linux): policy and deferral (error-dialog
 			run_deferred(context)
 			helpers.assert_eq(context.shown, 1, "the deferred callback opens the window")
 			helpers.assert_eq(context.shown_app, "error_dialog")
-			-- A report copied from the window said "configuration: pending"
+			-- A report copied from the window said "configuration: pending";
+			-- the page's "ready" builds the snapshot behind the window.
+			helpers.assert_eq(context.complete_local, nil, "no snapshot is built before the page asks")
+			helpers.assert_true(bridge.on_message("ready", {}, page(context)), "the page receives its report")
 			helpers.assert_eq(context.complete_local, true, "the window's snapshot collects the configuration")
 		end)
 	end)
