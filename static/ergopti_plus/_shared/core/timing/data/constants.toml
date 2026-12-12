@@ -982,11 +982,13 @@ collision_report_items = 3
 # bonus is dropped so it cannot stretch an expansion on an unrelated key.
 complex_key_carry_ms = 300
 
-# Windows: the emoji and symbol sections register after ready, at their boot
-# rank, in slices of this length; the keyboard waits at most one slice. A gap
-# between two slices lets the input queued meanwhile run.
+# Windows: the autocorrection, emoji and symbol sections register after ready,
+# at their boot rank, in slices of this length: the clock is read after every
+# row, so a slice ends within one row (under a millisecond) of it, and the
+# keyboard waits at most one slice, about 20 ms. A gap between two slices lets
+# the input queued meanwhile run.
 # AHK: hotstrings/engine/matcher/engine_main.ahk HSE_DeferredRegistrationSlice.
-deferred_registration_slice_ms = 25
+deferred_registration_slice_ms = 16
 deferred_registration_gap_ms = 15
 
 # Windows: how often the programmable (user code) hotstring loader polls its

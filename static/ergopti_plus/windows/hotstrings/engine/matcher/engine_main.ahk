@@ -189,14 +189,21 @@ global HSE_DisabledGroups := Map()
 ; when length and group_order are equal (stable sort tiebreaker).
 global HSE_SeqCounter := 0
 
-; Sequence numbers kept at one registration position for specs registered later
-; (HSE_SeqReserve), so a deferred section keeps the collision tie-break it would
-; have had inline. 0 when no block is reserved; HSE_RegistryClear drops it.
-global HSE_SeqReservation := 0
+; Blocks of sequence numbers kept at their registration positions for specs
+; registered later (HSE_SeqReserve), so a deferred section keeps the collision
+; tie-break it would have had inline. The boot keeps one per deferred segment
+; (the autocorrection, then the emoji and symbol sections); HSE_RegistryClear
+; drops them all.
+global HSE_SeqReservations := []
+
+; The one reserved block HSE_Register numbers from, while a deferred slice holds
+; Critical (HSE_SeqReservationOpen); 0 otherwise.
+global HSE_SeqReservationOpened := 0
 
 ; Width of a reserved block. The sequence is only ever compared, so the width
-; costs nothing; it bounds the specs one deferred job may register (the bundled
-; emoji and symbol sections register about 1,600 rows), and an overflow throws.
+; costs nothing; it bounds the specs one deferred segment may register (the
+; bundled emoji and symbol sections register about 1,600 rows), and an overflow
+; throws.
 global HSE_SEQ_RESERVED_BLOCK := 1 << 20
 
 ; The job HSE_DeferRegistration queued, until its last slice or a cancel; 0 otherwise.
@@ -456,13 +463,13 @@ HSE_Register(Flags, Trigger, Callback, Meta := unset) {
 		if (Trigger == "") {
 				return
 		}
-		global HSE_SeqReservation
+		global HSE_SeqReservationOpened
 		; Inside an open reservation (a deferred slice, which holds Critical) the
 		; spec takes the next number of the block kept at its boot position.
-		if (HSE_SeqReservation and HSE_SeqReservation.Open) {
-				if (HSE_SeqReservation.Next > HSE_SeqReservation.Last)
+		if HSE_SeqReservationOpened {
+				if (HSE_SeqReservationOpened.Next > HSE_SeqReservationOpened.Last)
 						throw Error("The reserved hotstring sequence block is exhausted.")
-				RegistrationSeq := HSE_SeqReservation.Next++
+				RegistrationSeq := HSE_SeqReservationOpened.Next++
 		} else {
 				RegistrationSeq := ++HSE_SeqCounter
 		}
@@ -606,7 +613,7 @@ HSE_RegistryClear() {
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_SeqCounter
 		global HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_MaxStarTriggerLen
 		global HSE_EndByTriggerCI, HSE_EndByTriggerCS, HSE_MaxEndTriggerLen
-		global HSE_RegistryGeneration, HSE_SeqReservation
+		global HSE_RegistryGeneration, HSE_SeqReservations, HSE_SeqReservationOpened
 		PreviousCritical := Critical("On")
 		try {
 				HSE_RegistryByLastChar := Map()
@@ -624,7 +631,8 @@ HSE_RegistryClear() {
 				HSE_SeqCounter := 0
 				; A block reserved in the cleared registry has no position left in
 				; the next one: its pending owner sees it gone and stops.
-				HSE_SeqReservation := 0
+				HSE_SeqReservations := []
+				HSE_SeqReservationOpened := 0
 				HSE_RegistryGeneration += 1
 		} finally {
 				Critical(PreviousCritical)
@@ -637,70 +645,89 @@ HSE_RegistryClear() {
 ; collision tie-break falls back to the sequence, so a section registered after
 ; ready would otherwise lose every tie it wins at boot. Specs registered while
 ; the block is open (HSE_SeqReservationOpen) take its numbers; every other
-; registration continues after it. One block at a time.
+; registration continues after it. Several blocks may be reserved, one per
+; deferred segment; one is open at a time.
 ; @return {Object} The reservation, to open, close and release.
 HSE_SeqReserve() {
-		global HSE_SeqCounter, HSE_SeqReservation, HSE_SEQ_RESERVED_BLOCK
+		global HSE_SeqCounter, HSE_SeqReservations, HSE_SEQ_RESERVED_BLOCK
 		PreviousCritical := Critical("On")
 		try {
-				if HSE_SeqReservation
-						throw Error("A hotstring sequence block is already reserved.")
-				Reservation := { Next: HSE_SeqCounter + 1, Last: HSE_SeqCounter + HSE_SEQ_RESERVED_BLOCK, Open: false }
+				Reservation := { Next: HSE_SeqCounter + 1, Last: HSE_SeqCounter + HSE_SEQ_RESERVED_BLOCK }
 				HSE_SeqCounter += HSE_SEQ_RESERVED_BLOCK
-				HSE_SeqReservation := Reservation
+				HSE_SeqReservations.Push(Reservation)
 		} finally {
 				Critical(PreviousCritical)
 		}
 		return Reservation
 }
 
-; Whether Reservation is still the registry's reserved block: false once it was
-; released or a registry clear dropped it.
+; Whether Reservation is still one of the registry's reserved blocks: false once
+; it was released or a registry clear dropped it.
 HSE_SeqReservationCurrent(Reservation) {
-		global HSE_SeqReservation
-		return IsObject(Reservation) and HSE_SeqReservation == Reservation
+		global HSE_SeqReservations
+		if !IsObject(Reservation)
+				return false
+		for Reserved in HSE_SeqReservations {
+				if (Reserved == Reservation)
+						return true
+		}
+		return false
 }
 
 ; Route the next registrations to the block. The caller holds Critical from
 ; here to HSE_SeqReservationClose, so no other thread registers meanwhile.
 HSE_SeqReservationOpen(Reservation) {
+		global HSE_SeqReservationOpened
 		if !A_IsCritical
 				throw Error("A reserved hotstring sequence block opens only under Critical.")
 		if !HSE_SeqReservationCurrent(Reservation)
 				throw Error("The hotstring sequence block is no longer reserved.")
-		Reservation.Open := true
+		if (HSE_SeqReservationOpened and HSE_SeqReservationOpened != Reservation)
+				throw Error("Another hotstring sequence block is already open.")
+		HSE_SeqReservationOpened := Reservation
 }
 
 HSE_SeqReservationClose(Reservation) {
-		Reservation.Open := false
+		global HSE_SeqReservationOpened
+		if (HSE_SeqReservationOpened == Reservation)
+				HSE_SeqReservationOpened := 0
 }
 
 ; Give the block back once its specs are registered or its job is cancelled.
 ; A block a registry clear already dropped is left alone.
 HSE_SeqRelease(Reservation) {
-		global HSE_SeqReservation
-		Reservation.Open := false
-		if HSE_SeqReservationCurrent(Reservation)
-				HSE_SeqReservation := 0
+		global HSE_SeqReservations
+		HSE_SeqReservationClose(Reservation)
+		for Index, Reserved in HSE_SeqReservations {
+				if (Reserved == Reservation) {
+						HSE_SeqReservations.RemoveAt(Index)
+						return
+				}
+		}
 }
 
 ; Queue sections for registration after ready, ranked at the current position:
-; their sequence block is reserved now, so every later registration (the dynamic
-; hotstrings, the repeat key, personal files) still loses the ties it loses when
-; the sections register inline. Each step is { Rows: Array, Register: Func(Rows) },
-; whose registrar takes any run of the rows. Nothing registers before
-; HSE_DeferredRegistrationStart.
-; @param {String} Name What the logs call the job.
+; their sequence block is reserved now, so every later registration (the text
+; expansion after the autocorrection, the dynamic hotstrings, the repeat key,
+; personal files) still loses the ties it loses when the sections register
+; inline. Each call adds one segment to the boot's single job; the slices walk
+; the segments in their call order. Each step is { Rows: Array, Register:
+; Func(Rows) }, whose registrar takes any run of the rows. Nothing registers
+; before HSE_DeferredRegistrationStart.
+; @param {String} Name What the logs call the segment.
 ; @param {Array} Steps The sections, in their inline registration order.
 HSE_DeferRegistration(Name, Steps) {
 		global HSE_DeferredRegistration
-		if HSE_DeferredRegistration
-				throw Error("A deferred hotstring registration is already pending.")
+		if (HSE_DeferredRegistration and HSE_DeferredRegistration.Started)
+				throw Error("The deferred hotstring registration has already started.")
 		RowCount := 0
 		for Step in Steps
 				RowCount += Step.Rows.Length
-		HSE_DeferredRegistration := { Name: Name, Steps: Steps, Reservation: HSE_SeqReserve(),
-			StepIndex: 1, RowIndex: 1, RowCount: RowCount, Slices: 0, BusyMs: 0.0, Started: 0 }
+		if !HSE_DeferredRegistration
+				HSE_DeferredRegistration := { Segments: [], SegmentIndex: 1, StepIndex: 1, RowIndex: 1,
+					Slices: 0, BusyMs: 0.0, LongestSliceMs: 0.0, Started: 0 }
+		HSE_DeferredRegistration.Segments.Push({ Name: Name, Steps: Steps, Reservation: HSE_SeqReserve(),
+			RowCount: RowCount })
 		LoggerInfo("Hotstrings", "{1}: {2} row(s) in {3} section(s) deferred after ready at their boot rank.",
 			Name, RowCount, Steps.Length)
 }
@@ -719,7 +746,7 @@ HSE_DeferredRegistrationStart() {
 		if HSE_DeferredRegistration.Started
 				throw Error("The deferred hotstring registration has already started.")
 		HSE_DeferredRegistration.Started := A_TickCount
-		LoggerStart("Hotstrings", "{1}: registering in slices…", HSE_DeferredRegistration.Name)
+		LoggerStart("Hotstrings", "{1}: registering in slices…", _HSE_DeferredJobName(HSE_DeferredRegistration))
 		TimerArmOneShotMs(HSE_DeferredRegistrationSlice, 1)
 		return true
 }
@@ -732,67 +759,87 @@ HSE_DeferredRegistrationCancel() {
 		if !Job
 				return false
 		HSE_DeferredRegistration := 0
-		HSE_SeqRelease(Job.Reservation)
+		_HSE_DeferredReleaseAll(Job)
 		if Job.Started
 				LoggerWarn("Hotstrings", "{1}: cancelled after {2} of {3} row(s); a full registration replaces it.",
-					Job.Name, _HSE_DeferredRowsDone(Job), Job.RowCount)
+					_HSE_DeferredJobName(Job), _HSE_DeferredRowsDone(Job), _HSE_DeferredRowCount(Job))
 		else
-				LoggerInfo("Hotstrings", "{1}: cancelled before its first slice; a full registration replaces it.", Job.Name)
+				LoggerInfo("Hotstrings", "{1}: cancelled before its first slice; a full registration replaces it.",
+					_HSE_DeferredJobName(Job))
 		return true
 }
 
 ; One slice: register rows until the slice budget is spent, under Critical so no
-; other thread registers while the reserved block is open; the keyboard waits at
-; most one slice. Registration goes on while paused: it changes no output, and
-; the pause must not leave the registry short on resume.
+; other thread registers while a reserved block is open; the keyboard waits at
+; most one slice. The clock is read after every row, so a slice ends within one
+; row of its budget whatever a row costs. The slice is one registry transition:
+; the input watcher's projection is invalidated once, not once per spec (after
+; ready that is a tooltip hide and a render per spec, several times the
+; registration itself). Registration goes on while paused: it changes no output,
+; and the pause must not leave the registry short on resume.
 ; @param {Number} BudgetMs The slice length; the timing registry's by default.
 HSE_DeferredRegistrationSlice(BudgetMs := "") {
 		global HSE_DeferredRegistration
-		; Rows registered between two reads of the clock: one run costs well under a
-		; millisecond, so the slice ends within a run of its budget.
-		static RUN_ROWS := 32
 		Job := HSE_DeferredRegistration
 		if !Job
 				return false
-		if !HSE_SeqReservationCurrent(Job.Reservation) {
-				; A registry clear dropped the block: the rows have no rank left to take.
-				HSE_DeferredRegistration := 0
-				LoggerWarn("Hotstrings", "{1}: stopped, the registry was cleared after {2} of {3} row(s).",
-					Job.Name, _HSE_DeferredRowsDone(Job), Job.RowCount)
-				return false
+		loop (Job.Segments.Length - Job.SegmentIndex + 1) {
+				if !HSE_SeqReservationCurrent(Job.Segments[Job.SegmentIndex + A_Index - 1].Reservation) {
+						; A registry clear dropped the blocks: the rows have no rank left to take.
+						HSE_DeferredRegistration := 0
+						_HSE_DeferredReleaseAll(Job)
+						LoggerWarn("Hotstrings", "{1}: stopped, the registry was cleared after {2} of {3} row(s).",
+							_HSE_DeferredJobName(Job), _HSE_DeferredRowsDone(Job), _HSE_DeferredRowCount(Job))
+						return false
+				}
 		}
 		Budget := (BudgetMs != "") ? BudgetMs : TimingsGet("hotstrings", "deferred_registration_slice_ms")
 		Frequency := PerfClockFrequency()
 		Started := PerfClockTicks()
 		Deadline := Started + Budget * Frequency / 1000
+		Finished := []
 		PreviousCritical := Critical("On")
 		try {
-				HSE_SeqReservationOpen(Job.Reservation)
+				HSE_BeginRegistryTransition()
 				try {
-						while (Job.StepIndex <= Job.Steps.Length) {
-								Step := Job.Steps[Job.StepIndex]
-								Last := Min(Job.RowIndex + RUN_ROWS - 1, Step.Rows.Length)
-								RowBatch := []
-								loop (Last - Job.RowIndex + 1)
-										RowBatch.Push(Step.Rows[Job.RowIndex + A_Index - 1])
-								if RowBatch.Length
-										Step.Register.Call(RowBatch)
-								Job.RowIndex := Last + 1
-								if (Job.RowIndex > Step.Rows.Length) {
-										Job.StepIndex += 1
-										Job.RowIndex := 1
+						while (Job.SegmentIndex <= Job.Segments.Length) {
+								Segment := Job.Segments[Job.SegmentIndex]
+								HSE_SeqReservationOpen(Segment.Reservation)
+								try {
+										while (Job.StepIndex <= Segment.Steps.Length) {
+												Step := Segment.Steps[Job.StepIndex]
+												if (Job.RowIndex <= Step.Rows.Length) {
+														Step.Register.Call([Step.Rows[Job.RowIndex]])
+														Job.RowIndex += 1
+												}
+												if (Job.RowIndex > Step.Rows.Length) {
+														Job.StepIndex += 1
+														Job.RowIndex := 1
+												}
+												if (PerfClockTicks() >= Deadline)
+														break
+										}
+								} finally {
+										HSE_SeqReservationClose(Segment.Reservation)
 								}
+								if (Job.StepIndex <= Segment.Steps.Length)
+										break
+								HSE_SeqRelease(Segment.Reservation)
+								Finished.Push(Segment)
+								Job.SegmentIndex += 1
+								Job.StepIndex := 1
+								Job.RowIndex := 1
 								if (PerfClockTicks() >= Deadline)
 										break
 						}
 				} finally {
-						HSE_SeqReservationClose(Job.Reservation)
+						HSE_EndRegistryTransition()
 				}
 		} catch as Err {
 				HSE_DeferredRegistration := 0
-				HSE_SeqRelease(Job.Reservation)
+				_HSE_DeferredReleaseAll(Job)
 				LoggerError("Hotstrings", "{1}: registration failed after {2} of {3} row(s): {4}",
-					Job.Name, _HSE_DeferredRowsDone(Job), Job.RowCount, Err.Message)
+					_HSE_DeferredJobName(Job), _HSE_DeferredRowsDone(Job), _HSE_DeferredRowCount(Job), Err.Message)
 				return false
 		} finally {
 				Critical(PreviousCritical)
@@ -800,31 +847,65 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 		Job.Slices += 1
 		SliceMs := (PerfClockTicks() - Started) * 1000 / Frequency
 		Job.BusyMs += SliceMs
+		Job.LongestSliceMs := Max(Job.LongestSliceMs, SliceMs)
 		; Counted where a deferred menu build's probe reads them: a slice that
 		; interrupts the build runs on its thread and bills it its cycles.
 		PerfCount("hotstrings.deferred_slices")
 		PerfCount("hotstrings.deferred_slice_us", Round(SliceMs * 1000))
-		if (Job.StepIndex <= Job.Steps.Length) {
+		for Segment in Finished
+				LoggerDone("Hotstrings", "{1}: {2} row(s) registered, {3} ms after the slices began.",
+					Segment.Name, Segment.RowCount, Job.Started ? TickElapsed(Job.Started) : 0)
+		if (Job.SegmentIndex <= Job.Segments.Length) {
 				TimerArmOneShotMs(HSE_DeferredRegistrationSlice, TimingsGet("hotstrings", "deferred_registration_gap_ms"))
 				return true
 		}
 		HSE_DeferredRegistration := 0
-		HSE_SeqRelease(Job.Reservation)
-		LoggerSuccess("Hotstrings", "{1}: {2} row(s) registered in {3} slice(s), {4} ms of work over {5} ms.",
-			Job.Name, Job.RowCount, Job.Slices, Round(Job.BusyMs), Job.Started ? TickElapsed(Job.Started) : 0)
+		LoggerSuccess("Hotstrings", "{1}: {2} row(s) registered in {3} slice(s), {4} ms of work over {5} ms, longest slice {6} ms.",
+			_HSE_DeferredJobName(Job), _HSE_DeferredRowCount(Job), Job.Slices, Round(Job.BusyMs),
+			Job.Started ? TickElapsed(Job.Started) : 0, Round(Job.LongestSliceMs, 1))
 		; The registry is complete: one line names its collisions (matcher/collisions.ahk).
 		TimerArmOneShotMs(HSE_LogCollisions, 1)
 		return true
 }
 
+; Give back every block the job still holds.
+_HSE_DeferredReleaseAll(Job) {
+		for Segment in Job.Segments
+				HSE_SeqRelease(Segment.Reservation)
+}
+
+; What the logs call a job: its segments' names.
+_HSE_DeferredJobName(Job) {
+		Name := ""
+		for Segment in Job.Segments
+				Name .= (Name == "" ? "" : " + ") . Segment.Name
+		return Name
+}
+
+; The rows a job queued.
+_HSE_DeferredRowCount(Job) {
+		Count := 0
+		for Segment in Job.Segments
+				Count += Segment.RowCount
+		return Count
+}
+
 ; The rows a job registered so far.
 _HSE_DeferredRowsDone(Job) {
 		Done := 0
-		for Index, Step in Job.Steps {
-				if (Index < Job.StepIndex)
-						Done += Step.Rows.Length
-				else if (Index == Job.StepIndex)
-						Done += Job.RowIndex - 1
+		for SegmentIndex, Segment in Job.Segments {
+				if (SegmentIndex < Job.SegmentIndex) {
+						Done += Segment.RowCount
+						continue
+				}
+				if (SegmentIndex > Job.SegmentIndex)
+						break
+				for Index, Step in Segment.Steps {
+						if (Index < Job.StepIndex)
+								Done += Step.Rows.Length
+						else if (Index == Job.StepIndex)
+								Done += Job.RowIndex - 1
+				}
 		}
 		return Done
 }
