@@ -549,7 +549,8 @@ _KLT_ResponseBoundCase() {
 	Large.SetMaxResponseBytes(16 * 1024 * 1024)
 	AssertEqual(16 * 1024 * 1024, Large.MaxResponseBytes, "a body written to a file takes its owner's larger bound")
 	for Bad in [0, -1, "9", 9.5, 0x80000000]
-		AssertThrows(() => CurlAsyncRequest().SetMaxResponseBytes(Bad), "a bound is a positive 32-bit integer")
+		AssertThrows(((Value) => CurlAsyncRequest().SetMaxResponseBytes(Value)).Bind(Bad),
+			"a bound is a positive 32-bit integer: " . String(Bad))
 }
 
 Test("layout registry: a local copy is read only when it matches its record (layout-registry-emulation)",
