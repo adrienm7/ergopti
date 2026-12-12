@@ -570,6 +570,21 @@ not adopted (an always-ready source would spin the loop). Action: a new GLib
 or GTK consumer on the daemon's thread relies on this wake, and a change to
 the wait keeps `run_perf_budget_container.py`'s tray budgets green.
 
+### project-linux-tray-row-images-are-dbusmenu-icon-data
+
+A tray row's image (language flag, bundled app icon) is the PNG bytes set as
+the dbusmenu `icon-data` of the item libdbusmenu-gtk exported for the row
+(`dbusmenu_gtk_parse_get_cached_item`, then
+`dbusmenu_menuitem_property_set_byte_array`), not a GtkImageMenuItem:
+that class is deprecated and cannot be a check item, so a language row would
+lose its tick. The exported item exists only once the widget is in a menu
+already handed to `app_indicator_set_menu`; set the image after the append.
+The XEmbed fallback pops the GtkMenu itself and draws no image. The PNGs are
+generated into `_shared/menu/data/row_icons/` (every package ships `_shared`,
+none ships `static/img`). Action: a new row image goes through the provider
+row's `image` and `menu/engine/row_icons.lua`; prove it with
+`sni_host.py --expect-icon-data`.
+
 ### project-linux-idle-wait-libuv-backend-and-wake
 
 The idle wait sleeps inside a libuv idle callback, before libuv polls, so it

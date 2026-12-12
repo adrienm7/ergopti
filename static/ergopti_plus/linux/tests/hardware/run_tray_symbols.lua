@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: The Tray Binding Names Libraries and Symbols That Exist
 --- DESCRIPTION:
---- Loads the three shared libraries the tray FFI binding declares, and resolves
+--- Loads the five shared libraries the tray FFI binding declares, and resolves
 --- every C symbol it calls, against a real Linux with those packages installed.
 ---
 --- WHY THIS IS WORTH A HARNESS OF ITS OWN:
---- An FFI binding is a set of NAMES — three sonames and thirteen symbols — and
+--- An FFI binding is a set of NAMES — five sonames and their symbols — and
 --- every one of them is a claim about a library this project does not ship. A
 --- wrong soname or a symbol that moved between releases produces exactly one
 --- symptom: no tray icon. Not an error the user can act on, not a crash. The menu
@@ -36,6 +36,8 @@ local CANDIDATE_LIBS = {
 	indicator = { "ayatana-appindicator3.so.1", "ayatana-appindicator3", "appindicator3.so.1" },
 	gtk       = { "gtk-3.so.0", "gtk-3" },
 	gobject   = { "gobject-2.0.so.0", "gobject-2.0" },
+	dbusmenu_gtk  = { "dbusmenu-gtk3.so.4", "dbusmenu-gtk3" },
+	dbusmenu_glib = { "dbusmenu-glib.so.4", "dbusmenu-glib" },
 }
 
 local EXPECTED_SYMBOLS = {
@@ -62,6 +64,14 @@ local EXPECTED_SYMBOLS = {
 		"g_signal_connect_data",
 		"g_signal_handler_block",
 		"g_signal_handler_unblock",
+	},
+	-- Row images: the item libdbusmenu-gtk exported for a row, and its icon-data.
+	dbusmenu_gtk = {
+		"dbusmenu_gtk_parse_get_cached_item",
+	},
+	dbusmenu_glib = {
+		"dbusmenu_menuitem_property_set_byte_array",
+		"dbusmenu_menuitem_property_remove",
 	},
 }
 
@@ -116,6 +126,9 @@ pcall(ffi.cdef, [[
 	unsigned long g_signal_connect_data(gpointer, const char*, void*, gpointer, void*, int);
 	void g_signal_handler_block(gpointer, unsigned long);
 	void g_signal_handler_unblock(gpointer, unsigned long);
+	void* dbusmenu_gtk_parse_get_cached_item(GtkWidget*);
+	int   dbusmenu_menuitem_property_set_byte_array(void*, const char*, const unsigned char*, size_t);
+	void  dbusmenu_menuitem_property_remove(void*, const char*);
 ]])
 
 --- Loads the first soname that works.

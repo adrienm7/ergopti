@@ -3231,7 +3231,8 @@ jobs:
       # xfce4-panel all speak. sni_host.py is that watcher and nothing else, so
       # "the icon appears" is checked here with the production adapter: the item
       # is Active, carries the Ergopti logo as an ABSOLUTE file path (the panel
-      # resolves it in its own working directory) and serves the menu rows.
+      # resolves it in its own working directory) and serves the menu rows, a
+      # row's image (a language flag, an app icon) as its PNG icon-data.
       - name: The tray icon registers with a StatusNotifier host
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
         working-directory: static/ergopti_plus/linux
@@ -3253,6 +3254,8 @@ jobs:
               --expect-submenu "Parent probe" --expect-submenu "Child probe" \
               --expect-submenu "Checked probe" --click-label "Click probe" \
               --expect-lazy "Child probe" --toggle-label "Toggle probe" \
+              --expect-icon-data "Image probe" --expect-icon-data "Image check probe" \
+              --expect-icon-data "Child image probe" --expect-no-icon-data "Missing image probe" \
               --rebuild-label "Rebuild probe" --expect-rebuilt-label "Rebuilt marker" > "$RUNNER_TEMP/sni.json" &
             host=$!
             for _ in $(seq 1 40); do [ -f "$ready" ] && break; sleep 0.25; done

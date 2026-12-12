@@ -144,6 +144,12 @@
 			"condition": "A slow local model; a mouse, a wheel and a touchpad."
 		},
 		{
+			"id": "tray_row_icons",
+			"title": "Tray row images: language flags and Applications icons",
+			"checks": [],
+			"not_testable": "Whether the panel draws a row's dbusmenu icon-data is seen on screen only; CI reads the icon-data a StatusNotifier host receives (tests/hardware/sni_host.py --expect-icon-data)."
+		},
+		{
 			"id": "tray_reading_font",
 			"title": "Reading font: windows follow, the tray keeps the theme",
 			"checks": [

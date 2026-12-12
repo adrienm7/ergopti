@@ -606,6 +606,44 @@ const GENERATORS = [
 		outputs: ['static/img/apps/app-cloner.ico', 'static/img/apps/encryptor.ico']
 	},
 	{
+		// The Linux tray's row images: flag copies and app icons rendered at 32 px.
+		script: 'codegen/codegen-linux-menu-icons.cjs',
+		precommitInputs: [
+			'static/img/flags/',
+			'static/ergopti_plus/_shared/core/i18n/data/locales/',
+			'static/ergopti_plus/macos/apps/App Cloner.app/Contents/Resources/AppIcon.svg',
+			'static/ergopti_plus/macos/apps/Encryptor.app/Contents/Resources/AppIcon.svg',
+			'tools/codegen/codegen-linux-menu-icons.cjs'
+		],
+		outputs: [
+			...[
+				'ar',
+				'cs',
+				'da',
+				'de',
+				'en',
+				'es',
+				'fr',
+				'he',
+				'hi',
+				'it',
+				'ja',
+				'ko',
+				'nl',
+				'no',
+				'pl',
+				'pt',
+				'ru',
+				'sv',
+				'tr',
+				'uk',
+				'zh'
+			].map((code) => `static/ergopti_plus/_shared/menu/data/row_icons/flags/${code}.png`),
+			'static/ergopti_plus/_shared/menu/data/row_icons/apps/app-cloner.png',
+			'static/ergopti_plus/_shared/menu/data/row_icons/apps/encryptor.png'
+		]
+	},
+	{
 		script: 'codegen/gen-architecture-diagram.cjs',
 		note: 'runs last: it describes the tree the others have just finished writing',
 		outputs: ['static/ergopti_plus/docs/architecture.md']

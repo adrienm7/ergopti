@@ -76,6 +76,30 @@ helpers.describe("tray layout (linux): language header and global separator", fu
 		helpers.assert_true(is_separator(rows[at - 2]), "and a separator must precede that header")
 	end)
 
+	-- The Linux language selector drew no flag while Windows and macOS do
+	-- (linux-menu-icons): each row carries its locale's generated PNG flag.
+	helpers.it("language selector: every locale row carries its flag image", function()
+		local group = helpers.load_module("settings.ui.menu.language").build({})
+		helpers.assert_true(type(group) == "table" and type(group.submenu) == "table", "the language submenu is built")
+		local locales = require("core.i18n.engine.i18n").list_locales()
+		local flagged = 0
+		for _, row in ipairs(group.submenu) do
+			local code = type(row.title) == "string" and row.title:match("%((%a+)%)$")
+			if code then
+				helpers.assert_true(type(row.image) == "string"
+					and row.image:sub(-#("/flags/" .. code .. ".png")) == "/flags/" .. code .. ".png",
+					row.title .. " carries its flag, got " .. tostring(row.image))
+				local handle = io.open(row.image, "rb")
+				helpers.assert_true(handle ~= nil, "the flag of " .. code .. " ships at " .. row.image)
+				local magic = handle:read(8)
+				handle:close()
+				helpers.assert_eq(magic, "\137PNG\r\n\26\n", "the flag of " .. code .. " is a PNG")
+				flagged = flagged + 1
+			end
+		end
+		helpers.assert_eq(flagged, #locales, "one flagged row per shipped locale")
+	end)
+
 	helpers.it("configuration: each group under its title, restore and clear, the files, the proxy, accessibility", function()
 		local mb = helpers.load_module("menu.ui.builder.builder")
 		local i18n = require("core.i18n.engine.i18n")

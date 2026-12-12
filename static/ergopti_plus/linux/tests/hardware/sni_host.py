@@ -104,6 +104,10 @@ def main():
     # A check row whose click must flip its toggle-state in place: every row
     # keeps its dbusmenu id, so the tray updated that row, not the whole menu.
     parser.add_argument("--toggle-label")
+    # A row that must carry a PNG image (dbusmenu "icon-data"), and one that
+    # must not: a row image is checked once every submenu has been opened.
+    parser.add_argument("--expect-icon-data", action="append", default=[])
+    parser.add_argument("--expect-no-icon-data", action="append", default=[])
     # Stays the session's watcher after the check, as a panel does, and
     # prints the report on SIGTERM.
     parser.add_argument("--hold", action="store_true")
@@ -299,6 +303,23 @@ def main():
                 if set(ids) != {node[0] for node in menu_nodes(tree)}:
                     report["failures"].append("GNOME filtered layout loses menu descendants")
                 item["gnome_grouped_rows"] = len(grouped)
+                for label, wanted in [(l, True) for l in args.expect_icon_data] + [
+                    (l, False) for l in args.expect_no_icon_data
+                ]:
+                    matches = [
+                        node
+                        for node in menu_nodes(tree)
+                        if node[1].get("label", "").replace("_", "") == label
+                    ]
+                    if len(matches) != 1:
+                        report["failures"].append(f"expected one row {label!r}, got {len(matches)}")
+                        continue
+                    data = bytes(matches[0][1].get("icon-data", b""))
+                    if wanted and not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                        report["failures"].append(f"{label!r} carries no PNG icon-data")
+                    if not wanted and data:
+                        report["failures"].append(f"{label!r} carries icon-data it should not")
+                    item.setdefault("icon_data", {})[label] = len(data)
                 for expected in args.expect_submenu:
                     matches = [
                         node
