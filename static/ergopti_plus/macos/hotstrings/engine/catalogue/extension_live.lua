@@ -32,6 +32,7 @@ local M = {}
 
 local Logger     = require("core.logger.engine.logger")
 local Extensions = require("hotstrings.engine.extensions")
+local TableUtil  = require("core.text.engine.table_util")
 
 local LOG = "extension_live"
 
@@ -124,16 +125,6 @@ local function same_sources(a, b)
 	return true
 end
 
---- Sorted keys of a set-like table.
---- @param set table
---- @return table
-local function sorted_keys(set)
-	local out = {}
-	for key in pairs(set) do out[#out + 1] = key end
-	table.sort(out)
-	return out
-end
-
 --- Lists what moves from one generation to the next.
 --- @param old table Committed generation { packs, routes }.
 --- @param new table Candidate generation { packs, routes }.
@@ -145,10 +136,10 @@ end
 function M.plan(old, new, registered, deps)
 	local plan = { remove = {}, reroute = {}, load = {} }
 	local before, after = pack_groups(old.packs), pack_groups(new.packs)
-	for _, name in ipairs(sorted_keys(before)) do
+	for _, name in ipairs(TableUtil.sorted_keys(before)) do
 		if after[name] == nil and registered[name] ~= nil then plan.remove[#plan.remove + 1] = name end
 	end
-	for _, name in ipairs(sorted_keys(after)) do
+	for _, name in ipairs(TableUtil.sorted_keys(after)) do
 		local group = after[name]
 		if registered[name] == nil then
 			plan.load[#plan.load + 1] = { name = name, path = group.path, pack = group.pack, file = group.file }
@@ -161,7 +152,7 @@ function M.plan(old, new, registered, deps)
 	local categories = {}
 	for category in pairs(old.routes) do categories[category] = true end
 	for category in pairs(new.routes) do categories[category] = true end
-	for _, category in ipairs(sorted_keys(categories)) do
+	for _, category in ipairs(TableUtil.sorted_keys(categories)) do
 		local own, user_copy = deps.bundled_source(category)
 		local old_path, old_sources = deps.packs.route_in(old, category, own, user_copy)
 		local path, sources = deps.packs.route_in(new, category, own, user_copy)
