@@ -33,6 +33,7 @@
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\events\boot_clock.ahk
 
 
 
@@ -1358,17 +1359,13 @@ _LoggerLifecycles() {
 }
 
 _LoggerLifecyclesNew() {
-	Frequency := 0
-	DllCall("QueryPerformanceFrequency", "Int64*", &Frequency)
-	return { Open: Map(), Longest: 0, MsPerTick: 1000.0 / Frequency }
+	return { Open: Map(), Longest: 0, MsPerTick: 1000.0 / PerfClockFrequency() }
 }
 
-; The performance counter in milliseconds, read here: the logger is included
-; alone by children that do not load the boot clock.
+; The performance counter in milliseconds, the timebase of the keyboard hook
+; guard, read through the measurement clock adapter the logger includes.
 _LoggerLifecycleNowMs(Owner) {
-	Counter := 0
-	DllCall("QueryPerformanceCounter", "Int64*", &Counter)
-	return Counter * Owner.MsPerTick
+	return PerfClockTicks() * Owner.MsPerTick
 }
 
 ; Times a START, at any log level: the guard needs it when INFO is off too.

@@ -125,7 +125,7 @@ LogExport_Command(Seams := 0) {
 	RevealFn := Seams.Get("reveal", _LogExport_Reveal)
 	ClipboardFn := Seams.Get("clipboard", CB_Write)
 	NotifyFn := Seams.Get("notify", NotifierSend)
-	DownloadsFn := Seams.Get("downloads", GetKnownFolderDownloads.Bind(DllCall, true))
+	DownloadsFn := Seams.Get("downloads", () => GetKnownFolderDownloads(, true))
 	Now := Seams.Has("now") ? Seams["now"].Call() : A_Now
 	LoggerStart("LogExport", "Exporting the logs as one archive.")
 	Staging := "", Partial := "", Final := ""

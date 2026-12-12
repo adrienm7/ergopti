@@ -277,10 +277,10 @@ TestShortcuts_GetKnownFolderDownloads_WriterCreates() {
 	AssertEqual(0x4000, Flags[2], "a reader resolves an offline folder without creating it (KF_FLAG_DONT_VERIFY)")
 	Export := _DriverFuncBody("LogExport_Command")
 	Assert(Export != "", "the log export owner must exist")
-	AssertContains(Export, "GetKnownFolderDownloads.Bind(DllCall, true)")
+	AssertContains(Export, "GetKnownFolderDownloads(, true)")
 	Maintenance := _DriverFuncBody("KL_RunMetricsMaintenance")
 	Assert(Maintenance != "", "the metrics export owner must exist")
-	AssertContains(Maintenance, "GetKnownFolderDownloads(DllCall, true)")
+	AssertContains(Maintenance, "GetKnownFolderDownloads(, true)")
 }
 Test("Shortcuts/win: exports create the configured Downloads folder (downloads-known-folder-create)",
 	TestShortcuts_GetKnownFolderDownloads_WriterCreates)

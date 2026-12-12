@@ -152,7 +152,7 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 			}
 		} else {
 			; The known folder follows a relocated Downloads (another drive, OneDrive).
-			Folder := RTrim(GetKnownFolderDownloads(DllCall, true), "\/")
+			Folder := RTrim(GetKnownFolderDownloads(, true), "\/")
 			if (Folder = "" || !DirExist(Folder))
 				throw Error("the Downloads folder does not exist")
 			Path := Folder . "\" . KL_MetricsExportName(A_Now)
