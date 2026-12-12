@@ -1277,11 +1277,21 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 		LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
 		return _TH_FollowTapHoldMenu("category_switch", "", RebuildFn)
 	}
-	; Still reloading, each for a registration made once at start from the gate:
-	; Layout (the emulation's remaps, dead keys and row passthrough, registered
-	; with no criterion only when it is on at start, or the accented-letter
-	; chords in their place) and Shortcuts (KeyboardShortcutsBindAll binds no
-	; keyboard slot while it is off at start).
+	; The keyboard slots follow the gate just published; the other shortcut
+	; layers ask it at each press. A slot that cannot follow leaves the reload
+	; as the only owner of a coherent state.
+	if (Category == "Shortcuts") {
+		if KeyboardShortcutsFollowCategory() {
+			LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
+			return MenuFollowLiveChange("Menu", RebuildFn)
+		}
+		LoggerError("Menu", "Category {1} switched {2}, but its keyboard slots could not follow live: reloading.",
+			Category, Bool ? "on" : "off")
+		return ReloadPreservingSuspend()
+	}
+	; Still reloading: Layout (the emulation's remaps, dead keys and row
+	; passthrough, registered with no criterion only when it is on at start, or
+	; the accented-letter chords in their place).
 	LoggerInfo("Menu", "Category {1} switched {2}: its registrations are made at start, reloading.",
 		Category, Bool ? "on" : "off")
 	return ReloadPreservingSuspend()
@@ -3066,7 +3076,8 @@ KeyboardShortcutsBindAll() {
 				IsWinSlot := SubStr(Slot, 1, 5) == "meta_"
 				Scan := IsWinSlot ? KeyboardSlotWinScan(Slot) : KeyboardSlotLayoutScan(Slot)
 				; The broker asks at each press; a native hotkey would swallow the chord
-				; with the Shortcuts category off, and turning it on reloads the driver.
+				; with the Shortcuts category off. Turning it on binds the slot live
+				; (KeyboardShortcutsFollowCategory).
 				if !IsCategoryGated("Shortcuts")
 						continue
 				Chord := _KeyboardSlotBoundChord(Slot, Scan)
@@ -3237,7 +3248,7 @@ KeyboardShortcutApplyLive(Slot, Action, SetEnabledFn := 0, BindFn := 0, Physical
 				; The broker keeps the hotkey of a slot it took disabled.
 				if StarSlotOwnsOrdinarySlot(Slot)
 						return true
-				Wanted := Action != "none" && !AiActionBlocked(Action)
+				Wanted := Action != "none" && !AiActionBlocked(Action) && IsCategoryGated("Shortcuts")
 				if (SetEnabled.Call(Handle, Wanted) == true)
 						return true
 				LoggerError("KeyboardShortcuts", "Slot '{1}' could not be turned {2} live.", Slot, Wanted ? "on" : "off")
@@ -3253,7 +3264,8 @@ _KeyboardShortcutBindLive(Slot, Action, SetEnabled, BindFn) {
 		; The broker takes this one in when it is acquired again (KeyboardShortcutsFollowBroker).
 		if _KeyboardShortcutBrokerServes(Slot)
 				return true
-		; The boot binds nothing while the category is off; switching it on reloads.
+		; The boot binds nothing while the category is off; switching it on binds
+		; the slot then (KeyboardShortcutsFollowCategory).
 		if !IsCategoryGated("Shortcuts")
 				return true
 		Scan := SubStr(Slot, 1, 5) == "meta_" ? KeyboardSlotWinScan(Slot) : KeyboardSlotLayoutScan(Slot)
@@ -3281,6 +3293,46 @@ _KeyboardShortcutBindLive(Slot, Action, SetEnabled, BindFn) {
 				return false
 		}
 		return true
+}
+
+/**
+ * Follows the Shortcuts category gate just published, live: every slot's own
+ * hotkey is turned on or off with the gate, a slot the boot skipped while the
+ * gate was off is bound now by the boot's own rules, and the Win broker, whose
+ * criterion reads the gate, is acquired again. A layout variant's slot asks the
+ * gate at each press (KeyboardShortcutRunLayoutChord); a physical slot is the
+ * delivery owner's. Until 2026-12-12 the switch reloaded the driver, about ten
+ * seconds, because KeyboardShortcutsBindAll binds no slot while it is off.
+ * @param {Func} SetEnabledFn Test seam; HotkeyRegistrarSetEnabled by default.
+ * @param {Func} BindFn Test seam; HotkeyRegistrarBind by default.
+ * @param {Func} BrokerFn Test seam; KeyboardShortcutsFollowBroker by default.
+ * @returns {Boolean} True when every slot follows the gate; a refusal is logged.
+ */
+KeyboardShortcutsFollowCategory(SetEnabledFn := 0, BindFn := 0, BrokerFn := 0) {
+		global KeyboardShortcutAssignments
+		SetEnabled := HasMethod(SetEnabledFn, "Call") ? SetEnabledFn : HotkeyRegistrarSetEnabled
+		On := IsCategoryGated("Shortcuts")
+		Settled := true
+		for Slot, Action in KeyboardShortcutAssignments {
+				if Slot == StarSlot()["id"] || PhysicalSlots.IsNamespace(Slot)
+						continue
+				Binding := _KeyboardShortcutBindings().Get(Slot, 0)
+				if !(Binding is Map) {
+						if On && Action != "none" && !_KeyboardShortcutBindLive(Slot, Action, SetEnabled, BindFn)
+								Settled := false
+						continue
+				}
+				if Binding["kind"] != "handle" || StarSlotOwnsOrdinarySlot(Slot)
+						continue
+				Wanted := On && Action != "none" && !AiActionBlocked(Action)
+				if SetEnabled.Call(Binding["handle"], Wanted) == true
+						continue
+				Settled := false
+				LoggerError("KeyboardShortcuts", "Slot '{1}' could not follow the Shortcuts category (enabled={2}).",
+						Slot, Wanted ? "true" : "false")
+		}
+		Broker := HasMethod(BrokerFn, "Call") ? BrokerFn : KeyboardShortcutsFollowBroker
+		return Broker.Call() == true && Settled
 }
 
 ; The slots set on a Ctrl or Alt variant the layout owns, by native spec. A function,
@@ -3317,7 +3369,9 @@ KeyboardShortcutRunLayoutChord(Variant) {
 		if Slot == ""
 				return false
 		Action := KeyboardShortcutAssignments.Get(Slot, "none")
-		if Action == "none" || AiActionBlocked(Action)
+		; The category switch applies live: a slot recorded while it was on stands
+		; down once it is off, as the boot records none then.
+		if Action == "none" || AiActionBlocked(Action) || !IsCategoryGated("Shortcuts")
 				return false
 		RunKeyboardShortcutAction(Slot)
 		return true
@@ -3368,6 +3422,7 @@ KeyboardShortcutsFollowAiSwitch(SetEnabledFn := 0) {
 				if StarSlotOwnsOrdinarySlot(SlotId)
 						continue
 				Wanted := !AiActionBlocked(KeyboardShortcutAssignments.Get(SlotId, "none"))
+						&& IsCategoryGated("Shortcuts")
 				Accepted := false
 				try Accepted := SetEnabled.Call(Handle, Wanted)
 				catch as Err

@@ -124,6 +124,77 @@ _MLA_KeyboardHandleFollowsAction() {
 Test("menu live apply: a keyboard slot's hotkey follows its new action live (menu-live-apply-2026-12-04)",
 	_MLA_KeyboardHandleFollowsAction)
 
+; The Shortcuts category switch follows live: off turns every slot's own hotkey
+; off and stands a layout variant's slot down, on binds the slot the boot left
+; unbound while the gate was off and turns the others back on, and the Win
+; broker is acquired again each time. Before, each flip reloaded the driver
+; because KeyboardShortcutsBindAll binds no slot while the gate is off.
+_MLA_ShortcutsCategoryFollowsLive() {
+	global KeyboardShortcutAssignments, CategoryEnabled
+	Bound := "primary_shift_v"
+	Fresh := "primary_b"
+	Bindings := _KeyboardShortcutBindings()
+	SavedBound := Bindings.Get(Bound, 0)
+	SavedFresh := Bindings.Get(Fresh, 0)
+	HadAssignments := IsSet(KeyboardShortcutAssignments)
+	SavedAssignments := HadAssignments ? KeyboardShortcutAssignments : 0
+	SavedCategories := CategoryEnabled.Clone()
+	Calls := []
+	Binds := []
+	Brokers := 0
+	SetEnabled(Handle, Enabled) {
+		Calls.Push(Handle . "=" . (Enabled ? "on" : "off"))
+		return true
+	}
+	Bind(Chord, Callback) {
+		Binds.Push(Chord)
+		return "h-fresh"
+	}
+	Broker() {
+		Brokers += 1
+		return true
+	}
+	try {
+		KeyboardShortcutAssignments := Map(Bound, "tab_next", Fresh, "tab_previous")
+		_KeyboardShortcutRecordBinding(Bound, "handle", "h-bound")
+		if Bindings.Has(Fresh)
+			Bindings.Delete(Fresh)
+		CategoryEnabled["Shortcuts"] := false
+		AssertTrue(KeyboardShortcutsFollowCategory(SetEnabled, Bind, Broker), "the gate off is followed")
+		AssertEqual("h-bound=off", _MLA_Join(Calls), "the slot's own hotkey is released")
+		AssertEqual(0, Binds.Length, "nothing is bound while the gate is off")
+		AssertFalse(Bindings.Has(Fresh), "the unbound slot stays unbound")
+		CategoryEnabled["Shortcuts"] := true
+		Calls := []
+		AssertTrue(KeyboardShortcutsFollowCategory(SetEnabled, Bind, Broker), "the gate on is followed")
+		AssertEqual("h-bound=on", _MLA_Join(Calls), "the slot's own hotkey is armed again")
+		AssertEqual(1, Binds.Length, "the slot the boot skipped is bound now")
+		AssertEqual("h-fresh", Bindings[Fresh]["handle"], "its binding is recorded")
+		AssertEqual(2, Brokers, "the Win broker is acquired again each time")
+		AssertFalse(Bindings.Has(Bound) && Bindings[Bound]["kind"] != "handle", "the bound slot keeps its handle")
+		; A slot on a layout variant asks the gate at each press.
+		_KeyboardShortcutLayoutChords()["^+SC0FE"] := Bound
+		CategoryEnabled["Shortcuts"] := false
+		AssertFalse(KeyboardShortcutRunLayoutChord("^+SC0FE"), "a layout variant's slot stands down with the gate off")
+		; ApplyLive keeps a slot's own hotkey off while the gate is off.
+		Calls := []
+		AssertTrue(KeyboardShortcutApplyLive(Bound, "tab_next", SetEnabled), "a slot change is live")
+		AssertEqual("h-bound=off", _MLA_Join(Calls), "the gate off keeps the hotkey released")
+	} finally {
+		_KeyboardShortcutLayoutChords().Delete("^+SC0FE")
+		KeyboardShortcutAssignments := HadAssignments ? SavedAssignments : unset
+		CategoryEnabled := SavedCategories
+		for Pair in [[Bound, SavedBound], [Fresh, SavedFresh]] {
+			if (Pair[2] is Map)
+				Bindings[Pair[1]] := Pair[2]
+			else if Bindings.Has(Pair[1])
+				Bindings.Delete(Pair[1])
+		}
+	}
+}
+Test("menu live apply: the Shortcuts category follows live (tray-live-rest-2026-12-12)",
+	_MLA_ShortcutsCategoryFollowsLive)
+
 ; An unbound Win slot on a physical key taking its first action is the broker's:
 ; it binds no hotkey of its own and joins the cohort KeyboardShortcutsFollowBroker
 ; acquires again. Before, it was reported for a reload.

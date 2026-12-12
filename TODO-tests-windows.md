@@ -63,6 +63,10 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       « Mots minimum » to non-default values, then use IA › « Rétablir les recommandations »: no « Rechargement… »
       notice, the IA submenu shows the defaults at once, the next prediction comes from the default port, and the
       arrows alone move through the predictions.
+- [ ] **Shortcuts category without a reload (2026-12-12):** give a Ctrl slot (Raccourcis › a « Ctrl + … » row) an
+      action, switch Raccourcis off: no « Rechargement… » notice, the chord reaches the application again; switch it
+      back on: the slot runs its action at the next press, and so does a slot given an action while the category was
+      off.
 
 ### Logs
 
