@@ -67,7 +67,21 @@ TapKeyBindingId(Id) {
 ; cannot rebind a key to something the user never chose.
 ; @param {Map} Cache The parsed config (IniCacheGet's source).
 TapKeysReadConfig(Cache) {
-	global TapKeyAssignments, TAP_KEY_ORDER, GESTURE_ACTIONS
+	global TapKeyAssignments, TAP_KEY_ORDER
+	Assignments := TapKeysReadAssignments(Cache)
+	TapKeyAssignments := Assignments
+	Described := ""
+	for _, Id in TAP_KEY_ORDER
+		Described .= (Described = "" ? "" : ", ") . Id . "=" . Assignments[Id]
+	LoggerInfo("TapKeys", "Tap keys read: {1}.", Described)
+}
+
+; The assignments TapKeysReadConfig publishes, read without publishing them, for
+; an owner that builds the state a configuration change leaves before writing it.
+; @param {Map} Cache The parsed config (IniCacheGet's source).
+; @returns {Map} Tap key id → action.
+TapKeysReadAssignments(Cache) {
+	global TAP_KEY_ORDER, GESTURE_ACTIONS
 	Assignments := Map()
 	for _, Id in TAP_KEY_ORDER {
 		Value := IniCacheGet(Cache, ConfigKey.SHORTCUTS_TAP_KEYS, Id)
@@ -84,11 +98,7 @@ TapKeysReadConfig(Cache) {
 			Assignments[Id] := "none"
 		}
 	}
-	TapKeyAssignments := Assignments
-	Described := ""
-	for _, Id in TAP_KEY_ORDER
-		Described .= (Described = "" ? "" : ", ") . Id . "=" . Assignments[Id]
-	LoggerInfo("TapKeys", "Tap keys read: {1}.", Described)
+	return Assignments
 }
 
 ; Assigns an action to a tap key, asking for its parameter first when it takes

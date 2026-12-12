@@ -97,6 +97,9 @@ _KGS_ScopeTouchesOneGroup() {
 		return true
 	}
 	Fixture.options["reload"] := Launch
+	; The cohort and refusal path every reloading scope shares; the live path
+	; is the whole Shortcuts scope's (config-scope-shortcuts).
+	Fixture.options["live"] := 0
 	try {
 		for Mode in ["clear", "recommended"] {
 			Fixture.options["stamp"] := "group-" . Mode

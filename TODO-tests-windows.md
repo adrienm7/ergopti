@@ -67,6 +67,11 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       action, switch Raccourcis off: no « Rechargement… » notice, the chord reaches the application again; switch it
       back on: the slot runs its action at the next press, and so does a slot given an action while the category was
       off.
+- [ ] **Shortcuts restore and clear without a reload (2026-12-12):** give a Win slot and a Ctrl slot custom actions and
+      turn a personal shortcut on, then use Raccourcis › « Tout effacer (comportement du système) »: no
+      « Rechargement… » notice, both chords reach the application at the next press and the personal shortcut is off;
+      « Restaurer les valeurs conseillées » brings the shipped slots back at once (Win+A…); a modifier group's own
+      rows act the same on its slots only.
 
 ### Logs
 

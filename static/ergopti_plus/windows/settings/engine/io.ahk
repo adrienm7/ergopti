@@ -3636,14 +3636,17 @@ KeyboardSlotGroupScopeRows(Prefix, Mode) {
 }
 
 ; Restores or clears one modifier group the way every scope row does: a
-; backup, one conditional write, then the reload that reads it (no question).
+; backup and one conditional write (no question), settled in this process and
+; followed live like the whole Shortcuts scope (ShortcutsScopeRunLive); until
+; 2026-12-12 a reload read it.
 ; @param Prefix {String} The group prefix.
 ; @param Mode {String} "recommended" or "clear".
-; @param Options {Map} Scope ports (path, reload...) for tests.
+; @param Options {Map} Scope ports (path, reload, live, follow...) for tests.
 ; @return {Map} The scope receipt.
 KeyboardSlotGroupApplyScope(Prefix, Mode, Options := unset) {
-		return ConfigScopeCommitOperations("shortcuts", Mode, KeyboardSlotGroupScopeRows.Bind(Prefix, Mode),
-				IsSet(Options) ? Options : Map())
+		Owned := IsSet(Options) ? Options.Clone() : Map()
+		return ShortcutsScopeRunLive(Mode, Owned, (Candidate) => ConfigScopeCommitOperations("shortcuts", Mode,
+				KeyboardSlotGroupScopeRows.Bind(Prefix, Mode), Candidate))
 }
 
 ; Menu callback: the native menu arguments never reach the scope options.

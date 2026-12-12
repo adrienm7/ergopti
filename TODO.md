@@ -520,10 +520,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       filters, excluded applications and encryption apply live; on macOS the magic key, repeat key and word-reset rows;
       Linux restarts only for the Reload row, paths, onboarding and the updater; on Windows the TapHolds, Hotstrings
       and AI restore/clear settle their journal in process through the scope's "live" option since 2026-12-12, the
-      way to follow; the Shortcuts category binds or releases its keyboard slots live since 2026-12-12). Still
-      reloading on Windows, each reason stated in the code: restore/clear of Shortcuts (it holds switches registered
-      at start), the Layout category and the Ergopti emulation switch (remaps registered with no criterion only while
-      the emulation is on at start), and the metrics master (`KL_Init` opens the journal and capture
+      way to follow; the Shortcuts category binds or releases its keyboard slots, and the Shortcuts and per-modifier
+      restore/clear follow their slots live since 2026-12-12; design and next steps in
+      [live-tray-registrations](docs/design/live-tray-registrations.md)). Still reloading on Windows, each reason
+      stated in the code: the Layout category and the Ergopti emulation switch (remaps registered with no criterion
+      only while the emulation is on at start), and the metrics master (`KL_Init` opens the journal and capture
       modules once; their stop is the shutdown drain). macOS keeps a reload for an installed or removed layout extension
       (its packs set the registry's tier order, which only a boot builds).
 - [ ] **User workflows, what is left (maintainer request, 2026-11-25; branch `feat/user-workflows`).** On macOS and

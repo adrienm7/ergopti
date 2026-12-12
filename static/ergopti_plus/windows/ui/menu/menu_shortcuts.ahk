@@ -516,15 +516,180 @@ _SC_ScopeCommands(Options := unset) {
 		MenuCommand.SCOPE_CLEAR, (*) => _SC_ApplyScope("clear", OwnedOptions))
 }
 
-; Still the reloading transaction: the scope also restores the Shortcuts
-; switches the boot reads once (the keyboard slots KeyboardShortcutsBindAll
-; binds, the personal shortcuts and the accented chords registered by the
-; Ergopti emulation's state at start), so memory alone cannot apply it.
+; The scope settles its journal in this process through the "live" option
+; (ShortcutsScopeLiveState), then the keyboard slots follow their new actions
+; and the category gate (ShortcutsScopeFollow); every other shortcut layer
+; (personal shortcuts, accented chords, tap keys, key combinations, script
+; chords, CapsWord) reads the published state at the press. Until 2026-12-12 it
+; reloaded the driver, about ten seconds. Options "follow" replaces
+; ShortcutsScopeFollow, and "live" set to 0 keeps the reloading transaction for
+; the cohort tests shared with the other scopes.
 _SC_ApplyScope(Mode, Options) {
 	CandidateOptions := Options.Clone()
 	CandidateOptions["supplement"] := ConfigIOShortcutScopeOperations
 	Providers := Map("personal", PersonalShortcutScopePaths, "parameters", ConfigScopeActionParameterPaths)
-	return ConfigScopeApply("shortcuts", Mode, Providers, CandidateOptions)
+	return ShortcutsScopeRunLive(Mode, CandidateOptions,
+		(Owned) => ConfigScopeApply("shortcuts", Mode, Providers, Owned))
+}
+
+/**
+ * Runs a Shortcuts scope transaction live: the "live" option names the state it
+ * leaves, and a committed receipt is followed by ShortcutsScopeFollow.
+ * @param {String} Mode "recommended" or "clear".
+ * @param {Map} Options The scope options, already the caller's own copy.
+ * @param {Func} RunFn (Options) -> receipt: the scope transaction.
+ * @returns {Map} The scope receipt.
+ */
+ShortcutsScopeRunLive(Mode, Options, RunFn) {
+	global ConfigurationFile
+	Changes := Map()
+	if !Options.Has("live")
+		Options["live"] := ShortcutsScopeLiveState.Bind(Options.Get("path", ConfigurationFile), Changes)
+	Receipt := RunFn.Call(Options)
+	if Receipt["status"] == "committed" {
+		try LoggerInfo("Shortcuts", "Shortcuts scope '{1}' applied live, without a reload.", Mode)
+		Options.Get("follow", ShortcutsScopeFollow).Call(Changes)
+	}
+	return Receipt
+}
+
+/**
+ * The state a Shortcuts scope leaves in memory, built before any backup, as the
+ * boot reads it from the rewritten config.toml: the Features rows with their
+ * category gates and action parameters, the keyboard and script slots, the tap
+ * keys, the key combinations and the CapsWord auto-off settings. A row that names
+ * no setting any of them reads refuses the scope before it is written.
+ * @param {String} ConfigPath The config.toml the scope rewrites.
+ * @param {Map} ChangesOut Receives the keyboard slots whose action changes, by slot.
+ * @param {Array} Rows The committed config.toml rows.
+ * @param {Array} Images The rewritten files, {path, image}.
+ * @returns {Func} The memory swap.
+ */
+ShortcutsScopeLiveState(ConfigPath, ChangesOut, Rows, Images) {
+	global Features, KeyboardShortcutAssignments, ScriptShortcutAssignments, ScriptShortcutChordsOn
+	global KEY_COMBINATION_TAP_SECTION, KEY_COMBINATION_HOLD_SECTION
+	Content := ""
+	for Candidate in Images {
+		if StrCompare(Candidate.path, ConfigPath, false) == 0
+			Content := Candidate.image["content"]
+	}
+	if !(Content is String) || Content == ""
+		throw Error("The Shortcuts scope rendered no config.toml image.")
+	Snapshot := ConfigTomlDecodeSnapshot(Content)
+	Desired := MasterGateDesiredFeatures(Features)
+	; A slot or pair the manifest does not declare has no Features leaf: its own
+	; reader takes it from the image below.
+	ClaimOwned(Row) {
+		Section := Row.Section
+		if !(Section == ConfigKey.SHORTCUTS_KEYBOARD || Section == KEY_COMBINATION_TAP_SECTION
+				|| Section == KEY_COMBINATION_HOLD_SECTION || SubStr(Section, 1, 10) == "mod_combos")
+			return false
+		return !_SC_ScopeRowNamesFeature(Desired, Row)
+	}
+	Combinations := _KeyCombinationScopeState(Snapshot, Rows)
+	Swap := ConfigScopeDesiredStateSwap(Rows, ClaimOwned)
+	Keyboard := _SC_ScopeKeyboardCandidate(Rows, ChangesOut)
+	ScriptRows := []
+	for Row in Rows {
+		if Row.Section == ConfigKey.SHORTCUTS_SCRIPT_CONTROL
+			ScriptRows.Push(Row)
+	}
+	Script := ScriptShortcutScopeCandidate(ScriptRows)
+	TapKeys := TapKeysReadAssignments(Snapshot.Cache)
+	CapsValues := CapsWordAutoOffReadValues(Snapshot.Cache)
+	CapsPolicy := _CapsWordAutoOffCompileValues(CapsValues)
+	Publish() {
+		global KeyboardShortcutAssignments, ScriptShortcutAssignments, ScriptShortcutChordsOn, TapKeyAssignments
+		; The combinations publish their gate and parameters first: the desired
+		; state's swap then publishes the scope's own, rows included.
+		Combinations.Call()
+		Swap.Call()
+		KeyboardShortcutAssignments := Keyboard
+		ScriptShortcutAssignments := Script["assignments"]
+		ScriptShortcutChordsOn := Script["on"]
+		TapKeyAssignments := TapKeys
+		_CapsWordAutoOffPublish(CapsValues, CapsPolicy, "restored")
+		return true
+	}
+	return Publish
+}
+
+; Whether a scope row names a leaf of the desired Features tree.
+; @param {Map} Desired The desired Features tree.
+; @param {Object} Row A scope row.
+; @returns {Boolean}
+_SC_ScopeRowNamesFeature(Desired, Row) {
+	Node := Desired
+	for Part in TOML_ParseKeyPath(Row.Section, true) {
+		if !(Node is Map) || !Node.Has(Part)
+			return false
+		Node := Node[Part]
+	}
+	return (Node is Map) && Node.Has(Row.Key)
+}
+
+; The keyboard slots a scope's rows leave, as ReadKeyboardShortcutsConfig reads
+; them: a written slot takes its action, a deleted one its shipped default, or
+; none. An action the catalogue does not know refuses the scope.
+; @param {Array} Rows The committed rows.
+; @param {Map} ChangesOut Receives each slot whose action changes, by slot.
+; @returns {Map} The new assignments.
+_SC_ScopeKeyboardCandidate(Rows, ChangesOut) {
+	global KeyboardShortcutAssignments, KEYBOARD_SHORTCUT_DEFAULTS, GESTURE_ACTIONS
+	Assignments := KeyboardShortcutAssignments.Clone()
+	for Row in Rows {
+		if Row.Section != ConfigKey.SHORTCUTS_KEYBOARD
+			continue
+		Slot := Row.Key
+		Before := Assignments.Get(Slot, "none")
+		if Row.HasOwnProp("Delete") && Row.Delete {
+			Action := KEYBOARD_SHORTCUT_DEFAULTS.Get(Slot, "none")
+			if Action == "none" && !KEYBOARD_SHORTCUT_DEFAULTS.Has(Slot) && Assignments.Has(Slot)
+				Assignments.Delete(Slot)
+			else
+				Assignments[Slot] := Action
+		} else {
+			Action := _ConfigScopeRowValue(Row)
+			if !(Action is String) || !(Action == "none" || GESTURE_ACTIONS.Has(Action))
+				throw ValueError("A Shortcuts scope row names no keyboard action.", -1, Slot)
+			Assignments[Slot] := Action
+		}
+		if Action != Before
+			ChangesOut[Slot] := Action
+	}
+	return Assignments
+}
+
+/**
+ * Follows a settled Shortcuts scope like the boot binds its state: each keyboard
+ * slot whose action changed follows it (KeyboardShortcutApplyLive), every slot
+ * follows the category gate and the Win broker is acquired again
+ * (KeyboardShortcutsFollowCategory), an active CapsWord takes its new policy, and
+ * the tray is rebuilt. A slot that cannot follow leaves the reload, which reads
+ * the settled files, as the only owner of a coherent state; it is logged.
+ * @param {Map} Changes The keyboard slots whose action changed, by slot.
+ * @param {Func} RebuildFn Replaces the tray rebuild in tests.
+ * @returns {Boolean} True once followed live.
+ */
+ShortcutsScopeFollow(Changes, RebuildFn := 0) {
+	StarSlotConfigurationChanged()
+	Settled := true
+	for Slot, Action in Changes {
+		if KeyboardShortcutApplyLive(Slot, Action) != true
+			Settled := false
+	}
+	if KeyboardShortcutsFollowCategory() != true
+		Settled := false
+	try _CapsWordAutoOffRearmActive()
+	catch as Err {
+		Settled := false
+		LoggerError("Shortcuts", "CapsWord could not take the restored auto-off settings: {1}.", Err.Message)
+	}
+	if !Settled {
+		LoggerError("Shortcuts", "The Shortcuts scope is written, but its keyboard slots could not follow live: reloading.")
+		return ReloadPreservingSuspend()
+	}
+	return MenuFollowLiveChange("Shortcuts", RebuildFn)
 }
 
 
