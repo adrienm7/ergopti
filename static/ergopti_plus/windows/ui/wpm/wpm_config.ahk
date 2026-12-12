@@ -244,6 +244,7 @@ WPMWidget_LoadSharedConst() {
 		WPMWidgetConst.ICON_INSET_RATIO     := Float(_WPMWidget_Need(wpm_c, "menubar", "icon_inset_ratio", Missing))
 		WPMWidgetConst.ICON_RADIUS_RATIO    := Float(_WPMWidget_Need(wpm_c, "menubar", "icon_radius_ratio", Missing))
 		WPMWidgetConst.ICON_MIN_WIDTH_SCALE := Float(_WPMWidget_Need(wpm_c, "menubar", "icon_min_width_scale", Missing))
+		WPMWidgetConst.ICON_DIGIT_GAP_RATIO := Float(_WPMWidget_Need(wpm_c, "menubar", "icon_digit_gap_ratio", Missing))
 
 		; [typing_burst] — the keys that end, keep or never start a burst (TWD-2).
 		try WPMWidgetConst.BURST := WPMWidget_TypingBurstIndex(wpm_c)

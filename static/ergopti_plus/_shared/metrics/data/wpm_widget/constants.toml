@@ -137,6 +137,12 @@ icon_inset_ratio = 0.04
 # The corner radius of the coloured fill.
 icon_radius_ratio = 0.2
 
+# The ink gap between two digits, as a fraction of the font size. The digits
+# are laid out on their ink, not on the font's advances, so a « 1 », drawn as a
+# plain vertical bar, takes only its stem's width and « 111 » or « 142 » stay
+# evenly spaced.
+icon_digit_gap_ratio = 0.12
+
 # A number too wide for the icon is first narrowed, down to this fraction of
 # its width, so it keeps its full height; only below it does the font shrink.
 icon_min_width_scale = 0.75

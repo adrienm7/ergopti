@@ -276,7 +276,8 @@ WPMTrayReadout_Tick() {
 	Size := SysGet(49)
 	try HIcon := NotifyIcon_PaintNumber(Size, Frame["number"],
 		_WPMWidget_Argb(Frame["fill"], Frame["alpha"]), WPMWidget_HexToRgbInt(WPMWidgetConst.MENUBAR_TEXT),
-		Size * WPMWidgetConst.ICON_FONT_RATIO, Size * WPMWidgetConst.ICON_INSET_RATIO,
+		Size * WPMWidgetConst.ICON_FONT_RATIO, Size * WPMWidgetConst.ICON_FONT_RATIO * WPMWidgetConst.ICON_DIGIT_GAP_RATIO,
+		Size * WPMWidgetConst.ICON_INSET_RATIO,
 		Size * WPMWidgetConst.ICON_RADIUS_RATIO, WPMWidgetConst.ICON_MIN_WIDTH_SCALE)
 	catch as Err {
 		LoggerError("WPMTrayReadout", "The readout icon could not be painted: {1}.", Err.Message)

@@ -82,6 +82,7 @@ class WPMWidgetConst {
     static ICON_INSET_RATIO   := 0.0
     static ICON_RADIUS_RATIO  := 0.0
     static ICON_MIN_WIDTH_SCALE := 0.0
+    static ICON_DIGIT_GAP_RATIO := 0.0
     ; Timings: [ui] and [keystats].
     static IDLE_HIDE_MS       := 0
     static COLOR_HOLD_MS      := 0

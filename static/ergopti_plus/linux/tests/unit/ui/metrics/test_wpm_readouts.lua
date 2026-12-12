@@ -98,7 +98,8 @@ helpers.describe("wpm readouts: the shared canon", function()
 		helpers.assert_true(menubar.icon_font_ratio >= 0.8, "tray number below 0.8 of the icon side")
 		helpers.assert_true(menubar.icon_inset_ratio <= 0.05, "tray inset eats the number's width")
 		helpers.assert_true(menubar.icon_min_width_scale >= 0.7 and menubar.icon_min_width_scale <= 1)
-		for _, key in ipairs({ "icon_font_ratio", "icon_inset_ratio", "icon_radius_ratio", "icon_min_width_scale" }) do
+		for _, key in ipairs({ "icon_font_ratio", "icon_inset_ratio", "icon_radius_ratio", "icon_min_width_scale",
+				"icon_digit_gap_ratio" }) do
 			local broken = canon()
 			broken.menubar[key] = nil
 			local refused, err = Model.validate(broken)
@@ -123,6 +124,60 @@ helpers.describe("wpm readouts: the shared canon", function()
 		px, scale = Model.icon_text_fit(28, 12, 14, 0.75)
 		helpers.assert_eq(scale, 0.75)
 		helpers.assert_true(math.abs(28 * (px / 12) * scale - 14) < 1e-9, "the shrunk, narrowed text fills the width")
+	end)
+
+	-- (wpm-glyph) The maintainer asked (2026-12-12) for a « 1 » drawn as a plain
+	-- vertical stroke and for numbers that no longer sit too high or too low.
+	-- The digits are laid out on their ink: the same vectors as Windows'
+	-- tests/unit/tray/test_notify_icon.ahk, which renders them for real.
+	helpers.it("(wpm-glyph) lays the digits out on whole pixels around the centre", function()
+		local function joined(row) return table.concat(row.lefts, ",") .. "|" .. table.concat(row.widths, ",") end
+		local row = Model.icon_digit_layout({ 6.4, 1.9, 6.8 }, 1.5, 9.1, 16, 14.72, 0.75)
+		helpers.assert_eq(row.height, 10, "a flat-digit band of 9.1 px snaps to 10, even like the side")
+		helpers.assert_eq(row.top, 3)
+		helpers.assert_eq(joined(row), "1,7,9|5,1,5")
+		row = Model.icon_digit_layout({ 2 }, 1, 9.6, 16, 14.72, 0.75)
+		helpers.assert_eq(row.height, 10); helpers.assert_eq(joined(row), "7|2")
+		row = Model.icon_digit_layout({ 5 }, 1, 9.6, 21, 19, 0.75)
+		helpers.assert_eq(row.height, 9, "an odd side takes an odd band")
+		helpers.assert_eq(row.top, 6); helpers.assert_eq(joined(row), "8|5")
+		helpers.assert_throws(function() Model.icon_digit_layout({}, 1, 9, 16, 14, 0.75) end)
+		helpers.assert_throws(function() Model.icon_digit_layout({ 0 }, 1, 9, 16, 14, 0.75) end)
+	end)
+
+	helpers.it("(wpm-glyph) centres every number's ink within half a pixel at every icon side", function()
+		local loaded = canon()
+		-- Sans Bold-like ink widths per em; a « 1 » is its stem.
+		local em = { ["0"] = 0.5, ["1"] = 0.14, ["2"] = 0.46, ["4"] = 0.55, ["7"] = 0.47, ["8"] = 0.5 }
+		for _, side in ipairs({ 16, 20, 24, 32, 44 }) do
+			local g = Model.icon_geometry(loaded, side)
+			for _, number in ipairs({ "1", "7", "11", "42", "71", "111", "142", "100", "888" }) do
+				local widths = {}
+				for char in number:gmatch("%d") do widths[#widths + 1] = em[char] * g.font_px end
+				local row = Model.icon_digit_layout(widths, g.gap_px, 0.7 * g.font_px, side, g.available_px,
+					g.min_width_scale)
+				local last = #widths
+				local right = row.lefts[last] + row.widths[last]
+				helpers.assert_true(math.abs((row.lefts[1] + right) / 2 - side / 2) <= 0.5,
+					number .. " off centre horizontally at " .. side)
+				helpers.assert_eq(row.top + row.height / 2, side / 2, number .. " off centre vertically at " .. side)
+				helpers.assert_eq(row.top, math.floor(row.top), "the band starts on a whole pixel")
+				helpers.assert_true(row.lefts[1] >= 1, number .. " runs into the edge at " .. side)
+				helpers.assert_true(right - row.lefts[1] <= math.floor(g.available_px), number .. " overflows at " .. side)
+				for i = 1, last do
+					helpers.assert_eq(row.widths[i], math.floor(row.widths[i]), "a digit takes whole columns")
+				end
+			end
+		end
+	end)
+
+	helpers.it("(wpm-glyph) paints the « 1 » of the tray number as a plain bar, on the shared layout", function()
+		local source = assert(helpers.read_module_source("ui.wpm.tray_readout"))
+		helpers.assert_true(source:find("Model.icon_digit_layout(", 1, true) ~= nil, "the painter uses the shared layout")
+		helpers.assert_true(source:find("cr:rectangle(left, row.top, width, row.height)", 1, true) ~= nil,
+			"the « 1 » is a bar on whole pixels")
+		helpers.assert_true(source:find('char ~= "1" and ink_of(char)', 1, true) ~= nil,
+			"the font's own « 1 » is never drawn")
 	end)
 
 end)

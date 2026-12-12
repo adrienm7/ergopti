@@ -148,25 +148,50 @@ local function paint_png(frame, path)
 	options:set_antialias("GRAY")
 	PangoCairo.context_set_font_options(layout:get_context(), options)
 	layout:context_changed()
-	local function set_size(px)
-		local description = Pango.FontDescription.from_string("Sans Bold")
-		description:set_absolute_size(px * Pango.SCALE)
-		layout:set_font_description(description)
-		layout:set_text(frame.number, -1)
-		local _, logical = layout:get_pixel_extents()
-		return logical.width, logical.height
+	local description = Pango.FontDescription.from_string("Sans Bold")
+	description:set_absolute_size(geometry.font_px * Pango.SCALE)
+	layout:set_font_description(description)
+	-- A character's ink box at the font size, in pixels.
+	local function ink_of(char)
+		layout:set_text(char, -1)
+		local ink = layout:get_extents()
+		local box = { x = ink.x / Pango.SCALE, y = ink.y / Pango.SCALE,
+			w = ink.width / Pango.SCALE, h = ink.height / Pango.SCALE }
+		if not (box.w > 0 and box.h > 0) then error("the font has no ink for '" .. char .. "'") end
+		return box
 	end
-	local width = set_size(geometry.font_px)
-	local px, scale_x = Model.icon_text_fit(width, geometry.font_px, geometry.available_px,
-		geometry.min_width_scale)
-	local height
-	width, height = set_size(px)
+	-- The digits are laid out on their ink (Model.icon_digit_layout), so every
+	-- number sits on the icon's centre; the font's own « 1 » gives the
+	-- flat-digit band and its « I » the stem of the « 1 », drawn as a plain bar.
+	local reference, stem = ink_of("1"), ink_of("I")
+	if not frame.number:match("^%d+$") then error("the readout icon paints digits only") end
+	local inks, widths = {}, {}
+	for char in frame.number:gmatch("%d") do
+		local box = char ~= "1" and ink_of(char) or false
+		inks[#inks + 1] = { char = char, box = box }
+		widths[#widths + 1] = box and box.w or stem.w
+	end
+	local row = Model.icon_digit_layout(widths, geometry.gap_px, reference.h, ICON_PX,
+		geometry.available_px, geometry.min_width_scale)
 	local text = Model.rgb(frame.text)
 	cr:set_source_rgba(text.red, text.green, text.blue, 1)
-	cr:translate(ICON_PX / 2, ICON_PX / 2)
-	cr:scale(scale_x, 1)
-	cr:move_to(-width / 2, -height / 2)
-	PangoCairo.show_layout(cr, layout)
+	for i, glyph in ipairs(inks) do
+		local left, width = row.lefts[i], row.widths[i]
+		if glyph.box then
+			-- Maps the glyph's ink onto its columns and the flat-digit band onto the row's.
+			local sx = width / glyph.box.w
+			layout:set_text(glyph.char, -1)
+			cr:save()
+			cr:translate(left - glyph.box.x * sx, row.top - reference.y * row.scale_y)
+			cr:scale(sx, row.scale_y)
+			cr:move_to(0, 0)
+			PangoCairo.show_layout(cr, layout)
+			cr:restore()
+		else
+			cr:rectangle(left, row.top, width, row.height)
+			cr:fill()
+		end
+	end
 	return surface:write_to_png(path) == "SUCCESS"
 end
 
