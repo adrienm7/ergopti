@@ -41,37 +41,19 @@ how each one follows its state in place, and what still reloads.
   none of them reads refuses the scope with nothing written. After the journal is
   settled in process, `ShortcutsScopeFollow` applies each changed slot
   (`KeyboardShortcutApplyLive`) and the category gate.
-
-## Ergopti emulation switch and Layout category (next)
-
-Today `modules/keymap/layout.ahk` registers the emulation's row passthrough,
-`RemapKey` family (global variants) and dead keys only when `layout.ergopti_base`
-is on at start, and `AccentedShortcuts_Register` in their place otherwise. The
-Layout category gates the same switch through the master gate.
-
-1. **Owner registry** `LayoutEmulationHotkeys` (a new file beside
-   `layout/layout_shift_caps.ahk`): the emulation-only block registers through
-   it; it records each `{criterion, spec}` in creation order and refuses a second
-   initialization.
-2. **Boot registers the block whatever the switch**, at its current position,
-   then turns every recorded variant `Off` when the switch is off. The accented
-   chords are registered whatever the switch too; their criterion stands down
-   while the emulation is on (one Map lookup, on modifier chords of accented keys
-   only). An emulation-off user pays nothing per key: `Off` variants are skipped.
-3. **The side tables follow.** `RemapKey` also fills `RemappedList`, the accented
-   key records and the Win broker's layout fallbacks. The owner keeps the
-   emulation's set and publishes it or the empty set with the flip; the keyboard
-   slots whose physical key depends on `RemappedList` are bound again
-   (`KeyboardShortcutApplyLive`), and the broker restarted
-   (`KeyboardShortcutsFollowBroker`).
-4. **Toggle**: write, then flip under `Critical` in one pass; on a throw the
-   variants already flipped are flipped back, the error logged, and the reload
-   runs. `FeatureSwitchIsReadAtPress` keeps listing only switches with no flip.
-
-Risk to check on the maintainer's desktop: the hook's behaviour with the
-global variants present but `Off` (a modifier-key variant is excluded by
-`HOTKEY_MODIFIER_KEY_NAMES`; the emulation's keys are scan codes of letters and
-symbols).
+- **Ergopti emulation switch and Layout category** (2026-12-12). The owner of
+  the emulation's hotkeys (modules/keymap/layout/layout_emulation_hotkeys.ahk)
+  records every variant of the emulation-only block (row passthrough, `RemapKey`
+  family, dead keys) with its criterion, in creation order; the boot creates them
+  whatever the switch, `On` or `Off` with it. The accented chords are registered
+  whatever the switch too and stand down while the emulation's hotkeys are on
+  (`LayoutEmulationIsOn`, one call on modifier chords of accented keys only); the
+  Win fallbacks of the remapped keys ask the same state. `LayoutEmulationFollow`
+  flips every variant in one pass under `Critical` (a throw turns the flipped ones
+  back and the caller reloads), publishes `RemappedList` (the emulation's table
+  or an empty one; the owner keeps its table for the letter pickers), rebinds the
+  keyboard slots whose key depends on it (`KeyboardShortcutsFollowLayout`) and
+  acquires the Win broker again.
 
 ## Still reloading, by design
 

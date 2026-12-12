@@ -72,6 +72,12 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       « Rechargement… » notice, both chords reach the application at the next press and the personal shortcut is off;
       « Restaurer les valeurs conseillées » brings the shipped slots back at once (Win+A…); a modifier group's own
       rows act the same on its slots only.
+- [ ] **Ergopti emulation switch and Layout category without a reload (2026-12-12):** with the built-in Ergopti
+      emulation selected, turn its base-layer row (« Dispositions et émulation ») off: no « Rechargement… » notice, letters type the
+      host layout's at once, Ctrl+é (AZERTY) sends Ctrl+C again and Win+L locks on the host's L; turn it back on: the
+      next keys type Ergopti, dead keys (^, ¨) compose, Ctrl+C on Ergopti's C copies, a Ctrl slot on a remapped letter
+      runs its action. Same with the category switch of that submenu. Then type a long paragraph and compare the
+      `RemapEmit` hot-path lines of the log with a run before the flip: no slower key.
 
 ### Logs
 

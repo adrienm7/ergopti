@@ -124,6 +124,7 @@ global HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
 #Include ../../../_shared/settings/data/features/number_row_policy.ahk
 #Include ../../../_shared/settings/data/features/layout_rows_policy.ahk
 #Include ../../modules/keymap/layout/layout_shift_caps.ahk
+#Include ../../modules/keymap/layout/layout_emulation_hotkeys.ahk
 #Include ../../modules/keymap/layout/number_row_send.ahk
 #Include ../../modules/keymap/layout/digit_row_bindings.ahk
 #Include ../../modules/keymap/keylayout/keylayout_parser.ahk

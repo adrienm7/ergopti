@@ -661,17 +661,19 @@ ErgoptiShortcutKeyRecord(Feature, ScanCode, Letter, Fallback) {
  * @returns {Boolean} True when the emulation registered that key.
  */
 ErgoptiShortcutLetterFollow(Feature) {
-	global RemappedList
 	Keys := _ErgoptiShortcutKeys()
 	if !Keys.Has(Feature)
 		return false
 	Key := Keys[Feature]
 	Letter := ErgoptiShortcutLetter(Feature, Key.fallback)
-	if RemappedList.Has(Key.letter) && RemappedList[Key.letter] == Key.scan
-		RemappedList.Delete(Key.letter)
+	; The emulation's own table: RemappedList while it is on, kept by its owner
+	; while it is off (LayoutEmulationRemapped).
+	Remapped := LayoutEmulationRemapped()
+	if Remapped.Has(Key.letter) && Remapped[Key.letter] == Key.scan
+		Remapped.Delete(Key.letter)
 	; A letter some other key types keeps that key: the chord only borrows it.
-	if !RemappedList.Has(Letter)
-		RemappedList[Letter] := Key.scan
+	if !Remapped.Has(Letter)
+		Remapped[Letter] := Key.scan
 	Key.letter := Letter
 	return true
 }

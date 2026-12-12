@@ -408,7 +408,8 @@ _ApplyMenuLabelDynamicSubstitutions(Label, V2Path) {
 ; @param Label {String} The row's label for the notice; its manifest title when
 ;   a caller holds none.
 ; @param RebuildFn {Func} Replaces the tray rebuild of a live switch in tests.
-ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
+; @param EmulationFn {Func} Replaces LayoutEmulationFollow in tests.
+ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0, EmulationFn := 0) {
 	global Features
 	if (Label == "")
 		Label := GetMenuTitleByPath(V2Path)
@@ -431,7 +432,10 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 	CurrentState := ReadFeatureStateV2(V2Path)
 	CurrentEnabled := CurrentState.Has("enabled") and CurrentState["enabled"]
 	NewValue := !CurrentEnabled
-	Live := FeatureSwitchIsReadAtPress(V2Path)
+	; The Ergopti emulation's hotkeys exist whatever its switch; their owner
+	; turns them on or off with it (LayoutEmulationFollow).
+	Emulation := V2Path == ConfigKey.LAYOUT_ERGOPTI_BASE
+	Live := Emulation || FeatureSwitchIsReadAtPress(V2Path)
 	try LoggerInfo("Menu", "Feature '{1}' toggled to {2}; {3}.", V2Path,
 		NewValue ? "enabled" : "disabled", Live ? "applied live, without a reload" : "reloading to apply")
 
@@ -440,11 +444,16 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 		return ConfigReportPersistenceFailure("the feature toggle '" . V2Path . "'")
 	; Before a reload: its tray icon goes with the process.
 	NotifyFeature(Label, NewValue)
+	if Emulation && (HasMethod(EmulationFn, "Call") ? EmulationFn : LayoutEmulationFollow).Call() != true {
+		; The refusal is logged by the owner; the boot reads the switch just written.
+		try LoggerError("Menu", "Feature '{1}' could not follow live: reloading.", V2Path)
+		return ReloadPreservingSuspend()
+	}
 	if Live
 		return MenuFollowLiveChange("Menu", RebuildFn)
 	; Still a reload: a switch outside the live hotstring rebuild and outside
-	; FeatureSwitchIsReadAtPress (the Ergopti emulation, a personal shortcut) is
-	; read by hotkeys the boot registers once from it.
+	; FeatureSwitchIsReadAtPress (a personal shortcut) is read by hotkeys the
+	; boot registers once from it.
 	return ReloadPreservingSuspend()
 }
 
@@ -454,7 +463,8 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 ; criteria; the emulated rows are asked by LayoutRowSwitches in every row
 ; criterion; the selection wrap is asked at each symbol and by its poll
 ; (census of 2026-12-09, menu-live-apply-2026-12-09). The Ergopti emulation
-; itself is not: its remaps are registered at start only when it is on.
+; itself is not: its hotkeys are turned on or off by their owner
+; (LayoutEmulationFollow, ToggleFeatureV2).
 ; @param V2Path {String} Canonical v2 path of the switch.
 ; @returns {Boolean}
 FeatureSwitchIsReadAtPress(V2Path) {

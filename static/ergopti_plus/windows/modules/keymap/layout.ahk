@@ -286,7 +286,7 @@ _RemapChordEmit(Variant, SendStr, KeyChar, *) {
 _RemapWinCriterion(ScanCode) {
 	static WinCriteria := Map()
 	if !WinCriteria.Has(ScanCode)
-		WinCriteria[ScanCode] := (*) => !_LayoutRowPassthroughCriterion(ScanCode, "#" . ScanCode)
+		WinCriteria[ScanCode] := (*) => LayoutEmulationIsOn() && !_LayoutRowPassthroughCriterion(ScanCode, "#" . ScanCode)
 	return WinCriteria[ScanCode]
 }
 
@@ -316,13 +316,15 @@ _RemapLetterEmit(Modifier, Feature, Fallback, *) {
 ; @param AlternativeCharacter {String} What its plain press types, or "".
 ; @param Feature {String} The accented key's shortcut id, or "": its modified
 ;   presses then read the picked letter at each press.
-RemapKey(ScanCode, Character, AlternativeCharacter := "", Feature := "") {
+; @param HotkeyFn {Func} Creates each variant: the built-in emulation's owner
+;   (LayoutEmulationHotkey) at boot, which records it for the live switch.
+RemapKey(ScanCode, Character, AlternativeCharacter := "", Feature := "", HotkeyFn := Hotkey) {
 	global RemappedList
 	InputLevel := "I2"
 	; An accented key falls back on the letter it types when its shortcut is off.
 	Fallback := AlternativeCharacter
 
-	Hotkey(
+	HotkeyFn.Call(
 		"*" ScanCode,
 		Feature != "" ? _RemapHeldLetterEmit.Bind(ScanCode, Feature, Fallback)
 			: _RemapHeldEmit.Bind(ScanCode, "{Blind}" Character, Character),
@@ -333,7 +335,7 @@ RemapKey(ScanCode, Character, AlternativeCharacter := "", Feature := "") {
 	if (Feature != "")
 		ErgoptiShortcutKeyRecord(Feature, ScanCode, Character, Fallback)
 	if AlternativeCharacter != "" {
-		Hotkey(
+		HotkeyFn.Call(
 			ScanCode,
 			_RemapHeldEmit.Bind(ScanCode, "{Text}" . AlternativeCharacter, AlternativeCharacter),
 			InputLevel
@@ -351,7 +353,7 @@ RemapKey(ScanCode, Character, AlternativeCharacter := "", Feature := "") {
 	; its Ctrl go, and typed « V » for Ctrl+Shift+V (macro-ctrl-shift-v).
 	global LAYOUT_REMAP_CHORD_PREFIXES
 	for Prefix in LAYOUT_REMAP_CHORD_PREFIXES {
-		Hotkey(
+		HotkeyFn.Call(
 			Prefix ScanCode,
 			Feature != "" ? _RemapChordLetterEmit.Bind(Prefix . StrUpper(ScanCode), Prefix, Feature, Fallback)
 				: _RemapChordEmit.Bind(Prefix . StrUpper(ScanCode), Prefix Character, Character),
@@ -915,36 +917,40 @@ try {
 ; The handlers these hotkeys run live in layout/number_row_send.ahk, which the
 ; headless E2E harness replays on the real layouts of the machine.
 
-; Cannot be HotIf because the remapping is done with Hotkey function and cannot be undone afterwards.
-; The character mapping comes from modules/keymap/layout/layout_ergopti.ahk (read from the
-; .keylayout) so the keystats heatmap reads the same source of truth without drifting.
-if Features["layout"][ConfigLeaf.ERGOPTI_BASE] {
-	; A row switched off types what the OS layout types there: its keys pass
-	; through, through variants created before every built-in layer below.
-	RegisterLayoutRowPassthrough()
-	; Script-level loop variables are globals: distinctive names keep them from
-	; shadowing the locals of functions loaded beside this file under #Warn.
-	for _BaseRemapScInt, _BaseRemapEntry in ErgoptiBaseMapping() {
-		_BaseRemapSc := Format("SC{:03X}", _BaseRemapScInt)
-		if (_BaseRemapEntry is String) {
-			RemapKey(_BaseRemapSc, _BaseRemapEntry)
-		} else if IsObject(_BaseRemapEntry) {
-			_BaseRemapAlt := _BaseRemapEntry.HasOwnProp("alt") ? _BaseRemapEntry.alt : ""
-			RemapKey(_BaseRemapSc, _BaseRemapEntry.c, _BaseRemapAlt,
-				_BaseRemapEntry.HasOwnProp("feature") ? _BaseRemapEntry.feature : "")
-		}
+; The built-in emulation's own hotkeys are created whatever its switch, at
+; this place in the creation order, through their owner
+; (layout/layout_emulation_hotkeys.ahk): created on when the emulation starts
+; on, off otherwise, and turned on or off together when the switch or the
+; Layout category changes, with no reload (LayoutEmulationFollow). The
+; character mapping comes from modules/keymap/layout/layout_ergopti.ahk (read
+; from the .keylayout) so the keystats heatmap reads the same source of truth.
+LayoutEmulationHotkeysBegin(Features["layout"][ConfigLeaf.ERGOPTI_BASE])
+; A row switched off types what the OS layout types there: its keys pass
+; through, through variants created before every built-in layer below.
+RegisterLayoutRowPassthrough(LayoutEmulationHotkey, LayoutEmulationHotIf)
+; Script-level loop variables are globals: distinctive names keep them from
+; shadowing the locals of functions loaded beside this file under #Warn.
+for _BaseRemapScInt, _BaseRemapEntry in ErgoptiBaseMapping() {
+	_BaseRemapSc := Format("SC{:03X}", _BaseRemapScInt)
+	if (_BaseRemapEntry is String) {
+		RemapKey(_BaseRemapSc, _BaseRemapEntry, , , LayoutEmulationHotkey)
+	} else if IsObject(_BaseRemapEntry) {
+		_BaseRemapAlt := _BaseRemapEntry.HasOwnProp("alt") ? _BaseRemapEntry.alt : ""
+		RemapKey(_BaseRemapSc, _BaseRemapEntry.c, _BaseRemapAlt,
+			_BaseRemapEntry.HasOwnProp("feature") ? _BaseRemapEntry.feature : "", LayoutEmulationHotkey)
 	}
-	; Dead keys (¨ and ^ on Ergopti) — their behaviour goes through DeadKey()
-	; rather than RemapKey, so they stay next to their state machine. Their
-	; positions are also in ErgoptiBaseLabels() so the heatmap can label them.
-	for DeadSc, DeadKeyEntry in ErgoptiBaseDeadKeys()
-		Hotkey(DeadSc, _DeadKeyDispatch.Bind(DeadKeyEntry["chain"], DeadKeyEntry["table"]), "I2")
-} else {
-	; Without the emulation, the accented-letter shortcuts follow the user's own
-	; layout (AZERTY, BÉPO, the installed Ergopti driver…) instead of Ergopti's
-	; fixed positions (layout/accented_shortcuts.ahk).
-	AccentedShortcuts_Register()
 }
+; Dead keys (¨ and ^ on Ergopti) — their behaviour goes through DeadKey()
+; rather than RemapKey, so they stay next to their state machine. Their
+; positions are also in ErgoptiBaseLabels() so the heatmap can label them.
+for DeadSc, DeadKeyEntry in ErgoptiBaseDeadKeys()
+	LayoutEmulationHotkey(DeadSc, _DeadKeyDispatch.Bind(DeadKeyEntry["chain"], DeadKeyEntry["table"]), "I2")
+LayoutEmulationHotkeysSeal(RemappedList)
+; Without the emulation, the accented-letter shortcuts follow the user's own
+; layout (AZERTY, BÉPO, the installed Ergopti driver…) instead of Ergopti's
+; fixed positions (layout/accented_shortcuts.ahk). Registered whatever the
+; switch: their criterion stands down while the emulation's hotkeys are on.
+AccentedShortcuts_Register()
 
 ; Base-layer dead-key entry point. The chained-sequence branch emits, so it has
 ; to serialize like every other emit in this file — otherwise a neighbouring

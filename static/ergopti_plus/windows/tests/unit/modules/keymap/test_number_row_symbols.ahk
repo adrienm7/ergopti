@@ -810,7 +810,7 @@ _NRP_RowScopes() {
 		_NRP_UseLayout(Layout)
 		AssertFalse(Criteria["*SC010"].Call(), "without the built-in emulation nothing passes through")
 		Source := _NRP_LayoutSource()
-		Passthrough := InStr(Source, "RegisterLayoutRowPassthrough()")
+		Passthrough := InStr(Source, "RegisterLayoutRowPassthrough(LayoutEmulationHotkey, LayoutEmulationHotIf)")
 		Remaps := InStr(Source, "for _BaseRemapScInt, _BaseRemapEntry in ErgoptiBaseMapping()")
 		Shift := InStr(Source, "`nRegisterShiftLayer()")
 		AssertTrue(Passthrough > 0 && Passthrough < Remaps && Remaps < Shift,

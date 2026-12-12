@@ -322,6 +322,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../../_shared/settings/data/features/caps_word_auto_off_policy.ahk
 #Include ../../_shared/settings/data/features/pause_switch_policy.ahk
 #Include ../modules/keymap/layout/layout_shift_caps.ahk
+#Include ../modules/keymap/layout/layout_emulation_hotkeys.ahk
 #Include ../modules/keymap/layout/number_row_send.ahk
 ; Registry layout emulation: definitions only (the hotkeys are registered by
 ; KeylayoutEmulation_Register, which the tests call with injected registrars).
@@ -943,6 +944,7 @@ _LLM_Deps_State := "ready"
 #Include unit/ai/navigation/test_accept_injects_exact_text.ahk
 #Include unit/modules/shortcuts/test_accented_shortcuts.ahk
 #Include unit/modules/keymap/test_keylayout_emulation.ahk
+#Include unit/modules/keymap/test_layout_emulation_hotkeys.ahk
 #Include unit/modules/keymap/test_game_keys.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat.ahk
 #Include unit/hotstrings/engine/expander/test_game_chat_vision.ahk

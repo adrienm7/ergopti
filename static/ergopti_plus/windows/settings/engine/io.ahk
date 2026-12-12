@@ -1245,12 +1245,12 @@ _IsLiveHotstringCategory(Category) {
 				|| _MG_LoadSubCategories().Has(Category)
 }
 
-ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0) {
+ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0, EmulationFn := 0) {
 	global ConfigurationFile
 	InheritedCritical := A_IsCritical
 	if InheritedCritical {
 		Critical("Off")
-		try return ToggleCategoryAllFeatures(Category, Value, WriterFn, NotifyFn, ApplyFn, RebuildFn)
+		try return ToggleCategoryAllFeatures(Category, Value, WriterFn, NotifyFn, ApplyFn, RebuildFn, EmulationFn)
 		finally Critical(InheritedCritical)
 	}
 	Bool := (Value = true or Value = 1)
@@ -1289,11 +1289,19 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 			Category, Bool ? "on" : "off")
 		return ReloadPreservingSuspend()
 	}
-	; Still reloading: Layout (the emulation's remaps, dead keys and row
-	; passthrough, registered with no criterion only when it is on at start, or
-	; the accented-letter chords in their place).
-	LoggerInfo("Menu", "Category {1} switched {2}: its registrations are made at start, reloading.",
-		Category, Bool ? "on" : "off")
+	; The Layout category gates the Ergopti emulation, whose hotkeys their owner
+	; turns on or off (LayoutEmulationFollow); every other layout layer asks the
+	; gate at each press. A flip that cannot follow leaves the reload.
+	if (Category == "Layout") {
+		if (HasMethod(EmulationFn, "Call") ? EmulationFn : LayoutEmulationFollow).Call() == true {
+			LoggerInfo("Menu", "Category {1} switched {2} live, without a reload.", Category, Bool ? "on" : "off")
+			return MenuFollowLiveChange("Menu", RebuildFn)
+		}
+		LoggerError("Menu", "Category {1} switched {2}, but the Ergopti emulation could not follow live: reloading.",
+			Category, Bool ? "on" : "off")
+		return ReloadPreservingSuspend()
+	}
+	LoggerError("Menu", "Category {1} switched {2} has no live owner: reloading.", Category, Bool ? "on" : "off")
 	return ReloadPreservingSuspend()
 }
 
@@ -3101,7 +3109,7 @@ KeyboardShortcutsBindAll() {
 				LoggerDebug("KeyboardShortcuts", "Hotkey '{1}' → '{2}' registered.", Slot, Action)
 				StarSlotRecordOrdinaryHandle(Slot, Handle)
 				KeyboardShortcutRecordHandle(Slot, Action, Handle)
-				_KeyboardShortcutRecordBinding(Slot, "handle", Handle)
+				_KeyboardShortcutRecordBinding(Slot, "handle", Handle, Chord)
 				Bound++
 		}
 		LoggerSuccess("KeyboardShortcuts", "Configurable hotkeys registered ({1} active).", Bound)
@@ -3203,8 +3211,8 @@ _KeyboardShortcutBindings() {
 		return Bindings
 }
 
-_KeyboardShortcutRecordBinding(Slot, Kind, Handle := "") {
-		_KeyboardShortcutBindings()[Slot] := Map("kind", Kind, "handle", Handle)
+_KeyboardShortcutRecordBinding(Slot, Kind, Handle := "", Chord := "") {
+		_KeyboardShortcutBindings()[Slot] := Map("kind", Kind, "handle", Handle, "chord", Chord)
 }
 
 /**
@@ -3287,7 +3295,7 @@ _KeyboardShortcutBindLive(Slot, Action, SetEnabled, BindFn) {
 				return true
 		}
 		KeyboardShortcutRecordHandle(Slot, Action, Handle)
-		_KeyboardShortcutRecordBinding(Slot, "handle", Handle)
+		_KeyboardShortcutRecordBinding(Slot, "handle", Handle, Chord)
 		if AiActionBlocked(Action) && (SetEnabled.Call(Handle, false) != true) {
 				LoggerError("KeyboardShortcuts", "Slot '{1}' could not be held back while the AI is off.", Slot)
 				return false
@@ -3333,6 +3341,71 @@ KeyboardShortcutsFollowCategory(SetEnabledFn := 0, BindFn := 0, BrokerFn := 0) {
 		}
 		Broker := HasMethod(BrokerFn, "Call") ? BrokerFn : KeyboardShortcutsFollowBroker
 		return Broker.Call() == true && Settled
+}
+
+/**
+ * Follows the built-in emulation turned on or off live (LayoutEmulationFollow):
+ * RemappedList, which decides the physical key of a slot's letter, has just
+ * been published, so every Ctrl, Alt and Win slot not served by the Win broker
+ * or the physical delivery owner is bound again by the boot's own rules. A slot
+ * whose chord the emulation now owns shares its layout variant and its own
+ * hotkey is released; a slot that leaves the layout variant, or whose chord
+ * moved to another key, takes its own hotkey on the key it names now. The
+ * caller acquires the Win broker again afterwards.
+ * @param {Func} UnbindFn Test seam; HotkeyRegistrarUnbind by default.
+ * @param {Func} SetEnabledFn Test seam; HotkeyRegistrarSetEnabled by default.
+ * @param {Func} BindFn Test seam; HotkeyRegistrarBind by default.
+ * @returns {Boolean} True when every slot follows; a refusal is logged.
+ */
+KeyboardShortcutsFollowLayout(UnbindFn := 0, SetEnabledFn := 0, BindFn := 0) {
+		global KeyboardShortcutAssignments
+		Unbind := HasMethod(UnbindFn, "Call") ? UnbindFn : HotkeyRegistrarUnbind
+		SetEnabled := HasMethod(SetEnabledFn, "Call") ? SetEnabledFn : HotkeyRegistrarSetEnabled
+		Bindings := _KeyboardShortcutBindings()
+		Chords := _KeyboardShortcutLayoutChords()
+		Settled := true
+		for Slot, Action in KeyboardShortcutAssignments {
+				if Slot == StarSlot()["id"] || PhysicalSlots.IsNamespace(Slot)
+						continue
+				Binding := Bindings.Get(Slot, 0)
+				if (Binding is Map) && Binding["kind"] != "handle" && Binding["kind"] != "layout"
+						continue
+				; The broker holds this one's hotkey for the ★ key and hands it back itself.
+				if StarSlotOwnsOrdinarySlot(Slot)
+						continue
+				IsWinSlot := SubStr(Slot, 1, 5) == "meta_"
+				Scan := IsWinSlot ? KeyboardSlotWinScan(Slot) : KeyboardSlotLayoutScan(Slot)
+				Chord := _KeyboardSlotBoundChord(Slot, Scan)
+				Variant := Chord == "" ? "" : _KeyboardSlotLayoutVariant(Slot, Scan, Chord)
+				if (Binding is Map) && Binding["kind"] == "handle" && Variant == "" && Binding.Get("chord", "") == Chord
+						continue
+				; What the slot was bound to is released before it binds anew.
+				for Spec, Owner in Chords.Clone() {
+						if Owner == Slot
+								Chords.Delete(Spec)
+				}
+				if (Binding is Map) && Binding["kind"] == "handle" {
+						if _KeyboardShortcutAiHandles().Has(Slot)
+								_KeyboardShortcutAiHandles().Delete(Slot)
+						if Unbind.Call(Binding["handle"]) != true {
+								LoggerError("KeyboardShortcuts", "Slot '{1}' could not release its hotkey to follow the layout.", Slot)
+								Settled := false
+								continue
+						}
+				}
+				if (Binding is Map)
+						Bindings.Delete(Slot)
+				if Action == "none" || Chord == ""
+						continue
+				if Variant != "" {
+						Chords[Variant] := Slot
+						_KeyboardShortcutRecordBinding(Slot, "layout")
+						continue
+				}
+				if !_KeyboardShortcutBindLive(Slot, Action, SetEnabled, BindFn)
+						Settled := false
+		}
+		return Settled
 }
 
 ; The slots set on a Ctrl or Alt variant the layout owns, by native spec. A function,

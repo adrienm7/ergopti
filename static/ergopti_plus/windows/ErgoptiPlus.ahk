@@ -589,6 +589,7 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include ../_shared/settings/data/features/caps_word_auto_off_policy.ahk
 #Include ../_shared/settings/data/features/pause_switch_policy.ahk
 #Include modules/keymap/layout/layout_shift_caps.ahk
+#Include modules/keymap/layout/layout_emulation_hotkeys.ahk
 #Include modules/keymap/layout/digit_row_bindings.ahk
 #Include modules/keymap/layout/number_row_send.ahk
 ; .keylayout reading (registry layout emulation and the Ergopti tables):

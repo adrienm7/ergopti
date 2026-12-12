@@ -21,7 +21,9 @@
 ; 3. AltGr is left alone: Ctrl+Alt is AltGr on these layouts, so it is not in
 ;    the prefix list and dead keys such as AltGr+é keep working.
 ; 4. Only used when the Ergopti base layer is not emulated — the emulation
-;    already remaps its own accented keys (layout.ahk).
+;    already remaps its own accented keys (layout.ahk). The chords are
+;    registered whatever its switch and stand down while its hotkeys are on
+;    (LayoutEmulationIsOn), so the switch applies live.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -175,6 +177,9 @@ _AccentedShortcutYieldsToStarSlot(HotkeyName, Id) {
 }
 
 _AccentedShortcutIsActive(HotkeyName) {
+	; Criterion variants outrank the emulation's global chords: stand down first.
+	if LayoutEmulationIsOn()
+		return false
 	return AccentedShortcutResolve(HotkeyName,
 		_AccentedShortcutKeysCached(_AccentedShortcutForegroundLayout())) != ""
 }
@@ -191,7 +196,8 @@ _AccentedShortcutEmit(HotkeyName) {
 
 ; Registers the chords on every key that types an accented letter directly in
 ; at least one installed layout, whether its shortcut is on or not. Called once
-; at load when the Ergopti base layer is not emulated.
+; at load, whatever the Ergopti base layer: the criterion stands down while it
+; is emulated.
 ; @param Layouts {Array} Installed layouts; injectable for tests.
 ; @param HotkeyFn {Func} Hotkey registrar; injectable for tests.
 ; @param HotIfFn {Func} HotIf selector; injectable for tests.

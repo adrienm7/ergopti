@@ -677,13 +677,16 @@ Test("menu live apply: the at-rest encryption row is live (menu-live-apply-2026-
 ; at each press, the key's RemappedList entry follows and the tray is rebuilt.
 ; Before, each pick reloaded the driver.
 _MLA_LetterPickerIsLive() {
-	global ConfigurationFile, Features, RemappedList
+	global ConfigurationFile, Features
 	Fixture := _ScopeOwnerFixture()
 	OldConfig := ConfigurationFile
 	; The whole manifest tree, as the driver boots it: the suite's own may lack it.
 	SavedFeatures := Features
 	Features := ManifestBuildFeaturesMap()
-	SavedRemapped := RemappedList.Clone()
+	; The emulation's own table, which RemappedList publishes while it is on
+	; and its owner keeps while it is off (LayoutEmulationRemapped).
+	Remapped := LayoutEmulationRemapped()
+	SavedRemapped := Remapped.Clone()
 	Rebuilds := 0
 	CountRebuild() {
 		Rebuilds += 1
@@ -693,14 +696,14 @@ _MLA_LetterPickerIsLive() {
 		ConfigurationFile := Fixture.path
 		Features["shortcuts"]["a_grave"] := Map("enabled", true, "letter", "v")
 		ErgoptiShortcutKeyRecord("a_grave", "SC0FE", "v", Chr(0xE0))
-		RemappedList["v"] := "SC0FE"
-		if RemappedList.Has("q")
-			RemappedList.Delete("q")
+		Remapped["v"] := "SC0FE"
+		if Remapped.Has("q")
+			Remapped.Delete("q")
 		ReloadsBefore := _MLA_ReloadCount()
 		AssertTrue(SetFeatureLetter("shortcuts.a_grave", "q", CountRebuild), "the pick is committed")
 		AssertEqual("q", ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "the next chord sends the new letter")
-		AssertEqual("SC0FE", RemappedList.Get("q", ""), "the key's letter entry follows")
-		AssertFalse(RemappedList.Has("v"), "the old letter no longer names the key")
+		AssertEqual("SC0FE", Remapped.Get("q", ""), "the key's letter entry follows")
+		AssertFalse(Remapped.Has("v"), "the old letter no longer names the key")
 		AssertTrue(SetFeatureLetterOff("shortcuts.a_grave", CountRebuild), "the switch-off is committed")
 		AssertEqual(Chr(0xE0), ErgoptiShortcutLetter("a_grave", Chr(0xE0)), "off: the chord sends the accented letter")
 		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "a letter pick never reloads")
@@ -708,7 +711,9 @@ _MLA_LetterPickerIsLive() {
 		AssertTrue(InStr(FSReadUtf8Exact(Fixture.path), 'letter = "q"') > 0, "the letter is durable")
 	} finally {
 		Features := SavedFeatures
-		RemappedList := SavedRemapped
+		Remapped.Clear()
+		for Letter, Scan in SavedRemapped
+			Remapped[Letter] := Scan
 		ConfigurationFile := OldConfig
 		_ScopeOwnerCleanup(Fixture)
 	}
@@ -826,8 +831,9 @@ Test("menu live apply: every hotstring gate is live with every section on (tray-
 	_MLA_HotstringGatesAreLiveWithEverySectionOn)
 
 ; A switch every reader asks at the press (the AltGr layer, an emulated row,
-; the selection wrap) applies live; the Ergopti emulation, registered at start
-; only when on, still reloads. Before, every one of them reloaded.
+; the selection wrap) applies live; the Ergopti emulation is not read at the
+; press, its owner flips its hotkeys (_MLA_EmulationSwitchIsLive). Before,
+; every one of them reloaded.
 _MLA_PressReadSwitchesAreLive() {
 	global ConfigurationFile, Features
 	Fixture := _ScopeOwnerFixture()
@@ -843,7 +849,7 @@ _MLA_PressReadSwitchesAreLive() {
 		for Path in ["layout.ergopti_alt_gr", "layout.emulate_number_row", "layout.emulate_top_row",
 				"layout.emulate_home_row", "layout.emulate_bottom_row", "shortcuts.wrap_text_if_selected"]
 			AssertTrue(FeatureSwitchIsReadAtPress(Path), Path . " is read at the press")
-		AssertFalse(FeatureSwitchIsReadAtPress("layout.ergopti_base"), "the emulation is registered at start")
+		AssertFalse(FeatureSwitchIsReadAtPress("layout.ergopti_base"), "the emulation's owner flips its hotkeys")
 		ConfigurationFile := Fixture.path
 		ReloadsBefore := _MLA_ReloadCount()
 		Was := ReadFeatureStateV2("layout.emulate_top_row").Get("enabled", false)
@@ -858,3 +864,50 @@ _MLA_PressReadSwitchesAreLive() {
 	}
 }
 Test("menu live apply: a switch read at the press is live (menu-live-apply-2026-12-09)", _MLA_PressReadSwitchesAreLive)
+
+; The Ergopti emulation switch and the Layout category hand the flip to the
+; emulation's owner (LayoutEmulationFollow) and rebuild only the tray; a flip
+; the owner refuses reloads. Before, both always reloaded (tray-live-emulation-2026-12-12).
+_MLA_EmulationSwitchIsLive() {
+	global ConfigurationFile, Features, CategoryEnabled
+	Fixture := _ScopeOwnerFixture()
+	OldConfig := ConfigurationFile
+	SavedFeatures := Features
+	SavedCategories := CategoryEnabled.Clone()
+	Features := ManifestBuildFeaturesMap()
+	Rebuilds := 0
+	Follows := 0
+	Accepts := true
+	CountRebuild() {
+		Rebuilds += 1
+		return 1
+	}
+	Follow() {
+		Follows += 1
+		return Accepts
+	}
+	try {
+		ConfigurationFile := Fixture.path
+		ReloadsBefore := _MLA_ReloadCount()
+		AssertTrue(ToggleFeatureV2(ConfigKey.LAYOUT_ERGOPTI_BASE, "emulation", CountRebuild, Follow), "the switch is committed")
+		AssertEqual(1, Follows, "the emulation's owner follows the switch")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the emulation switch no longer reloads")
+		AssertEqual(1, Rebuilds, "the tray follows")
+		AssertTrue(ToggleCategoryAllFeatures("Layout", !IsCategoryGated("Layout"), 0, 0, 0, CountRebuild, Follow),
+			"the Layout category is committed")
+		AssertEqual(2, Follows, "the emulation's owner follows the Layout category")
+		AssertEqual(ReloadsBefore, _MLA_ReloadCount(), "the Layout category no longer reloads")
+		AssertEqual(2, Rebuilds, "the tray follows")
+		Accepts := false
+		ToggleFeatureV2(ConfigKey.LAYOUT_ERGOPTI_BASE, "emulation", CountRebuild, Follow)
+		AssertEqual(ReloadsBefore + 1, _MLA_ReloadCount(), "a flip the owner refuses reloads")
+		AssertEqual(2, Rebuilds, "and does not pretend the tray followed")
+	} finally {
+		Features := SavedFeatures
+		CategoryEnabled := SavedCategories
+		ConfigurationFile := OldConfig
+		_ScopeOwnerCleanup(Fixture)
+	}
+}
+Test("menu live apply: the Ergopti emulation switch and the Layout category are live (tray-live-emulation-2026-12-12)",
+	_MLA_EmulationSwitchIsLive)
