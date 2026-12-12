@@ -725,7 +725,7 @@ HSE_DeferRegistration(Name, Steps) {
 				RowCount += Step.Rows.Length
 		if !HSE_DeferredRegistration
 				HSE_DeferredRegistration := { Segments: [], SegmentIndex: 1, StepIndex: 1, RowIndex: 1,
-					Slices: 0, BusyMs: 0.0, LongestSliceMs: 0.0, Started: 0 }
+					Slices: 0, BusyMs: 0.0, LongestSliceMs: 0.0, Longest: "", Started: 0 }
 		HSE_DeferredRegistration.Segments.Push({ Name: Name, Steps: Steps, Reservation: HSE_SeqReserve(),
 			RowCount: RowCount })
 		LoggerInfo("Hotstrings", "{1}: {2} row(s) in {3} section(s) deferred after ready at their boot rank.",
@@ -798,6 +798,8 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 		Started := PerfClockTicks()
 		Deadline := Started + Budget * Frequency / 1000
 		Finished := []
+		RowsDone := _HSE_DeferredRowsDone(Job)
+		FirstSegment := Job.Segments[Job.SegmentIndex].Name
 		PreviousCritical := Critical("On")
 		try {
 				HSE_BeginRegistryTransition()
@@ -847,7 +849,13 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 		Job.Slices += 1
 		SliceMs := (PerfClockTicks() - Started) * 1000 / Frequency
 		Job.BusyMs += SliceMs
-		Job.LongestSliceMs := Max(Job.LongestSliceMs, SliceMs)
+		if (SliceMs > Job.LongestSliceMs) {
+				; Where the longest hold sat, for the summary: a slice past its budget by
+				; more than a row names the row run that held it.
+				Job.LongestSliceMs := SliceMs
+				Job.Longest := Format("slice {1}, {2} row(s) of {3} from row {4}", Job.Slices,
+					_HSE_DeferredRowsDone(Job) - RowsDone, FirstSegment, RowsDone + 1)
+		}
 		; Counted where a deferred menu build's probe reads them: a slice that
 		; interrupts the build runs on its thread and bills it its cycles.
 		PerfCount("hotstrings.deferred_slices")
@@ -860,9 +868,9 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 				return true
 		}
 		HSE_DeferredRegistration := 0
-		LoggerSuccess("Hotstrings", "{1}: {2} row(s) registered in {3} slice(s), {4} ms of work over {5} ms, longest slice {6} ms.",
+		LoggerSuccess("Hotstrings", "{1}: {2} row(s) registered in {3} slice(s), {4} ms of work over {5} ms, longest slice {6} ms ({7}).",
 			_HSE_DeferredJobName(Job), _HSE_DeferredRowCount(Job), Job.Slices, Round(Job.BusyMs),
-			Job.Started ? TickElapsed(Job.Started) : 0, Round(Job.LongestSliceMs, 1))
+			Job.Started ? TickElapsed(Job.Started) : 0, Round(Job.LongestSliceMs, 1), Job.Longest)
 		; The registry is complete: one line names its collisions (matcher/collisions.ahk).
 		TimerArmOneShotMs(HSE_LogCollisions, 1)
 		return true
