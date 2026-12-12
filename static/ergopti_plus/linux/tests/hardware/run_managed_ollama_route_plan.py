@@ -30,7 +30,7 @@ import unittest
 HERE = Path(__file__).resolve().parent
 DRIVER = HERE.parent.parent
 SHARED = DRIVER.parent / "_shared"
-WRAPPER = DRIVER / "bin" / "ergopti-hotstrings"
+WRAPPER = DRIVER / "install" / "ergopti-hotstrings"
 CONTROL = HERE / "run_managed_ollama_route_plan.lua"
 INVENTORY = json.loads((SHARED / "core/network/data/route_origins.json").read_text())
 REGISTRY_HOST = INVENTORY["clients"]["ollama"][0].removeprefix("https://")

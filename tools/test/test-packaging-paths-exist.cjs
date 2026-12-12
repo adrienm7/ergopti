@@ -83,6 +83,38 @@ function isStagedOutput(line, start) {
 	return STAGED_OUTPUT.test(line.slice(0, start));
 }
 
+// A path a line deletes, or hands to a builder as its output directory, is a
+// build-tree destination, never a source: linux/bin is the gitignored native
+// output folder since its launcher moved to linux/install (87d019e69b), so the
+// tree no longer holds it by accident.
+const WRITE_TARGET = /--output-directory\s+"?\$\{?[A-Z_]+\}?\/$/;
+
+/**
+ * Tells whether the path match starting at `start` is deleted or written by its
+ * line rather than read from the source tree.
+ * @param {string} line The script line holding the match.
+ * @param {number} start Index of the repository-relative path in the line.
+ * @returns {boolean} True for a removal or output-directory target.
+ */
+function isWriteTarget(line, start) {
+	return /^\s*rm\s/.test(line) || WRITE_TARGET.test(line.slice(0, start));
+}
+assert.equal(
+	isWriteTarget('\trm -f "$BUILD_ROOT/linux/bin/$backend"', 20),
+	true,
+	'a removal is no source'
+);
+assert.equal(
+	isWriteTarget('bash x.sh --output-directory "${BUILD_DIR}/linux/bin"', 43),
+	true,
+	'an output directory is no source'
+);
+assert.equal(
+	isWriteTarget('cp -a "$BUILD_DIR/linux/bin/missing.so" "$OUT/"', 18),
+	false,
+	'a copy out of the same folder is still looked up'
+);
+
 /**
  * Lists the source paths one script line names, staging destinations excluded.
  * @param {string} line The script line.
@@ -311,6 +343,7 @@ for (const name of scripts) {
 			const rel = m[1];
 			if (NOT_STATIC.test(rel)) continue;
 			if (isStagedOutput(line, m.index + m[0].length - rel.length)) continue;
+			if (isWriteTarget(line, m.index + m[0].length - rel.length)) continue;
 
 			// A source path that is really part of an install destination — e.g.
 			// the "linux" in "$DEB_ROOT/usr/lib/ergopti/linux" — is not ours to
