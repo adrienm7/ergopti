@@ -509,6 +509,18 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
+- [ ] **[CODE] Preview render on macOS and Linux: same rules as Windows** (maintainer request 2026-12-12; Windows done
+      on 2026-12-12: the preview window is redrawn in place, kept hidden between words, and rendered at most once per
+      30 ms below the keyboard callbacks). macOS matches the rows inside the eventtap callback and draws them on a
+      `TimerScheduler.after(0, …)` turn with no throttle (`ai/engine/bridge.lua` `schedule_prediction_deferred`); its
+      per-render keyboard watcher hides the canvas on every keyDown (`core/ui/ui/tooltip/hotstring.lua` `hide_forced`)
+      and `_ensure_stacked_canvas` recreates the canvas whenever the row count changes. Linux hides the bubble
+      synchronously before each character and calls `tooltip_preview.show` inside `handle_char` with no timer
+      (`linux/ergopti_hotstrings.lua`); its GTK window is already reused. To do: one shared
+      `[tooltip] preview_render_throttle_ms = 30` in `_shared/core/timing/data/constants.toml` (Windows'
+      `_PREFIX_RENDER_DEBOUNCE_MS` then reads it), a throttled render off the key path on both, and no hide while the
+      word continues.
+
 - [ ] **[CODE] Same-window reset drops the start of a word** (from the maintainer report 2026-12-09): « ab » of
       « abc★ » typed in an address bar is lost at the reset, so a personal « abc★ » typed through such a reset does
       not expand there; keeping the buffer across a retitle is open.
