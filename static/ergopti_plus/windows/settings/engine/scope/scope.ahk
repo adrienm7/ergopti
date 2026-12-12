@@ -107,13 +107,151 @@ ConfigScopeApplyFeaturePatches(Patches) {
 }
 
 /**
+ * The memory swap of the state a scope's config.toml rows leave, as the boot
+ * reads them: the desired features with their gated projection, the category
+ * gates and the action parameters. A gated root is replaced whole, as a
+ * category switch does (_ConfigBuildCategoryIntentPlan).
+ * @param {Array} Updates The committed rows.
+ * @param {Func} ClaimFn (Row) -> Boolean: true for a row the caller applies.
+ * @param {Map|Integer} DesiredTapHold The tap-hold intent the scope leaves, or
+ *   0 when it leaves the tap-holds as they are.
+ * @returns {Func} The swap; every row that names no runtime setting refuses
+ *   the scope before it is written.
+ */
+ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0) {
+	global Features, CategoryEnabled, TapHold, GestureActionParameters
+	Desired := _HSDeepCloneMap(MasterGateDesiredFeatures(Features))
+	Categories := CategoryEnabled.Clone()
+	Parameters := GestureActionParameters.Clone()
+	Roots := Map()
+	for Row in Updates {
+		if ClaimFn.Call(Row)
+			continue
+		Deleted := Row.HasOwnProp("Delete") && Row.Delete
+		if Row.Section == "action_parameters" {
+			if Deleted && Parameters.Has(Row.Key)
+				Parameters.Delete(Row.Key)
+			else if !Deleted
+				Parameters[Row.Key] := _ConfigScopeRowValue(Row)
+			continue
+		}
+		if Row.Section == ConfigLeaf.CATEGORY_ENABLED {
+			Name := _ConfigScopeCategoryName(Categories, Row.Key)
+			Categories[Name] := Deleted ? ManifestDefaultFor(ConfigLeaf.CATEGORY_ENABLED . "." . Row.Key) : _ConfigScopeRowValue(Row)
+			Roots[_ConfigScopeCategoryRoot(Name)] := true
+			continue
+		}
+		Parts := TOML_ParseKeyPath(Row.Section, true)
+		Node := Desired
+		for Part in Parts {
+			if !(Node is Map) || !Node.Has(Part)
+				throw Error("A scope row names no runtime setting: [" . Row.Section . "]." . Row.Key)
+			Node := Node[Part]
+		}
+		if !(Node is Map) || !Node.Has(Row.Key)
+			throw Error("A scope row names no runtime setting: [" . Row.Section . "]." . Row.Key)
+		Value := Deleted ? ManifestDefaultFor(Row.Section . "." . Row.Key) : _ConfigScopeRowValue(Row)
+		if (Node[Row.Key] is Map) != (Value is Map)
+			throw Error("A scope row would change a setting's shape: [" . Row.Section . "]." . Row.Key)
+		Node[Row.Key] := ManifestCloneValue(Value)
+		Roots[Parts[1]] := true
+	}
+	if DesiredTapHold is Map
+		Roots["tap_holds"] := true
+	Runtime := _HSDeepCloneMap(Desired)
+	RuntimeTapHold := _HSDeepCloneMap(DesiredTapHold is Map ? DesiredTapHold : MasterGateDesiredTapHold(TapHold))
+	ApplyMasterGatesToFeatures(Runtime, RuntimeTapHold,
+		(Name) => _ConfigCandidateCategoryEnabled(Categories, Name))
+	RuntimePatches := []
+	for Root in Roots {
+		if Root == "tap_holds"
+			continue
+		if !Runtime.Has(Root) || !Features.Has(Root)
+			throw Error("A scope root names no runtime setting: " . Root)
+		RuntimePatches.Push({ target: Features, key: Root, value: Runtime[Root] })
+	}
+	Swap() {
+		global TapHold, GestureActionParameters
+		_ConfigPublishDesiredState(Desired, RuntimePatches, Categories,
+			Roots.Has("tap_holds") ? RuntimeTapHold : 0)
+		if Roots.Has("tap_holds")
+			MasterGateState()["tap_hold"] := DesiredTapHold is Map ? DesiredTapHold : MasterGateDesiredTapHold(TapHold)
+		GestureActionParameters := Parameters
+		return true
+	}
+	return Swap
+}
+
+; A written row's value as the boot reads it: a typed TOML Boolean is a native
+; Boolean in the runtime maps.
+; @param {Object} Row A scope row.
+; @returns {Any}
+_ConfigScopeRowValue(Row) {
+	return Row.Value is TOML_Bool ? (Row.Value.Value ? true : false) : Row.Value
+}
+
+; The category gate a [category_enabled] key names.
+; @param {Map} Categories The gates by name.
+; @param {String} Key The config.toml key.
+; @returns {String}
+_ConfigScopeCategoryName(Categories, Key) {
+	for Name in Categories {
+		if _CategoryEnabledKey(Name) == Key
+			return Name
+	}
+	throw Error("A scope row names no category gate: " . Key)
+}
+
+; The Features root a category gate projects, or "tap_holds" for the tap-hold
+; keys, mirroring the roots ApplyMasterGatesToFeatures gates.
+; @param {String} Name A category gate.
+; @returns {String}
+_ConfigScopeCategoryRoot(Name) {
+	switch Name {
+		case "Layout": return "layout"
+		case "Shortcuts", "KeyCombinations": return "shortcuts"
+		case "TapHolds": return "tap_holds"
+	}
+	return "hotstrings"
+}
+
+/**
+ * Settles a committed journal in this process instead of a reload: the
+ * successor's boot would roll the committed cohort forward
+ * (ConfigTransitionRecoverAtBoot); the retained bundle does it here, then the
+ * readers of every rewritten file forget their cached source.
+ * @param {String} Locator The stable paths.toml locator.
+ * @param {Object} Bundle The retained terminal bundle.
+ * @param {Map|Integer} Port The transition port.
+ * @param {Array} Paths The rewritten files.
+ * @returns {Map} The recovery result; "recovered_new" once settled.
+ */
+ConfigScopeSettleInProcess(Locator, Bundle, Port, Paths) {
+	Settled := ConfigTransitionRecoverOwned(Locator, Bundle, Port)
+	if !ConfigTransitionResultIs(Settled, "recovered_new")
+		return Settled
+	global _ConfigTomlSnapshots
+	for Path in Paths {
+		_TOML_InvalidateParseCache(Path)
+		_ParseTomlGroupConfig_InvalidatePath(Path)
+		if _ConfigTomlSnapshots.Has(Path)
+			_ConfigTomlSnapshots.Delete(Path)
+	}
+	return Settled
+}
+
+/**
  * Publishes owner-validated operations using the same admitted reload transaction.
  * @param {String} ScopeId Receipt domain, without changing operation ownership.
  * @param {String} Mode Receipt action.
  * @param {Func} OperationsFn Validates and builds operations inside the lease.
- * @param {Map} Options Lifecycle and effect ports.
+ * @param {Map} Options Lifecycle and effect ports. "live", (Rows, Images) ->
+ *   Func, names the memory swap of the state the scope leaves: the journal is
+ *   then settled in this process (ConfigScopeSettleInProcess) and the swap
+ *   published instead of a reload, for an owner whose runtime follows it.
  * @param {Object|Integer} FileOwner Optional owner of additional TOML images.
- * @returns {Map} Pending or terminal transaction receipt.
+ * @returns {Map} Pending or terminal transaction receipt; "committed" once a
+ *   live scope is settled and published.
  */
 ConfigScopeCommitOperations(ScopeId, Mode, OperationsFn, Options, FileOwner := 0) {
 	global ConfigurationFile, _PathsFile
@@ -123,6 +261,10 @@ ConfigScopeCommitOperations(ScopeId, Mode, OperationsFn, Options, FileOwner := 0
 	ReloadFn := Options.Get("reload", ReloadPreservingSuspend)
 	BackupFn := Options.Get("backup", FSWriteCreateDurable)
 	NotifyFn := Options.Get("notify", 0)
+	LiveFn := Options.Get("live", 0)
+	if !((LiveFn is Integer) && LiveFn == 0) && !HasMethod(LiveFn, "Call")
+		throw TypeError("A live scope requires a callable state owner.")
+	Swap := 0
 	Stamp := Options.Get("stamp", FormatTime(A_Now, "yyyyMMdd-HHmmss") . "-" . A_TickCount)
 	Backup := ConfigUnusedKeysBackupPath(Path, Stamp)
 	Receipt := Map("status", "refused", "scope", ScopeId, "mode", Mode, "backup", Backup)
@@ -215,6 +357,13 @@ ConfigScopeCommitOperations(ScopeId, Mode, OperationsFn, Options, FileOwner := 0
 			if !(_ConfigTransitionSerialize(Built["record"], Normalized) is String)
 				throw Error("The complete scoped cohort exceeds the journal format.")
 		}
+		; The state the scope leaves is built before any backup: a row the
+		; runtime cannot follow refuses the scope with nothing written.
+		if HasMethod(LiveFn, "Call") {
+			Swap := LiveFn.Call(Rows, Images)
+			if !HasMethod(Swap, "Call")
+				throw TypeError("The live scope owner returned no memory swap.")
+		}
 		Receipt["backups"] := []
 		for Candidate in Images {
 			BackupPath := ConfigUnusedKeysBackupPath(Candidate.path, Stamp)
@@ -236,6 +385,22 @@ ConfigScopeCommitOperations(ScopeId, Mode, OperationsFn, Options, FileOwner := 0
 			; A throwing writer may have prepared a WAL before its error reached
 			; the gateway. Resolve that debt before reopening admission.
 			Transferred := Rollback()
+			return Receipt
+		}
+		if HasMethod(Swap, "Call") {
+			Settled := ConfigScopeSettleInProcess(Locator, Bundle, Port, Paths)
+			Receipt["detail"] := Settled
+			if !ConfigTransitionResultIs(Settled, "recovered_new") {
+				ConfigTransitionLogFailure("ConfigScope", Settled)
+				Transferred := Rollback()
+				ConfigReportPersistenceFailure("the scoped configuration", NotifyFn,
+					"the journal could not be settled in this process", !Transferred)
+				return Receipt
+			}
+			PreviousCritical := Critical("On")
+			try Swap.Call()
+			finally Critical(PreviousCritical)
+			Receipt["status"] := "committed"
 			return Receipt
 		}
 		Receipt["status"] := "pending"

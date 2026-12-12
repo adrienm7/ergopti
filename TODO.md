@@ -535,8 +535,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       filters, excluded applications and encryption apply live; on macOS the magic key, repeat key and word-reset rows;
       Linux restarts only for the Reload row, paths, onboarding and the updater). Still reloading on Windows, each
       reason stated in the code: restore/clear of Shortcuts (it holds switches registered at start), LLM (the backend,
-      model, port and AI hotkeys are restored once by `LLM_Menu_Init` and activated from them), TapHolds and Hotstrings
-      (they rewrite tap_hold.toml or the overrides and personal files with config.toml in one terminal journal), the
+      model, port and AI hotkeys are restored once by `LLM_Menu_Init` and activated from them), Hotstrings (the
+      overrides and personal files rewritten with config.toml in one terminal journal; the TapHolds restore/clear
+      settles such a journal in process since 2026-12-12 through the scope's "live" option, the way to follow), the
       Layout and Shortcuts categories and the Ergopti emulation switch (remaps registered with no criterion, keyboard
       slots bound only while Shortcuts is on at start), and the metrics master (`KL_Init` opens the journal and capture
       modules once; their stop is the shutdown drain). macOS keeps a reload for an installed or removed layout extension

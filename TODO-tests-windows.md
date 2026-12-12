@@ -50,6 +50,10 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       then switch Réduction des distances, Autocorrection française, Hotstrings dynamiques and the Hotstrings master
       with those sections on: no « Rechargement… » notice, and « êa », « abc... » and a personal programmable trigger
       follow each switch at the next keystroke.
+- [ ] **Tap-Holds restore and clear without a reload (2026-12-12):** with the driver running, use Tap-Holds ›
+      « Rétablir les recommandations », then « Tout effacer », then « Rétablir » again: no « Rechargement… » notice,
+      the tray shows the keys at once, the next hold of a restored key (Space, Alt) holds its modifier or layer, a
+      cleared key types only its letter, and the lone tap window and one-shot timeout rows show their defaults.
 
 ### Logs
 

@@ -1462,12 +1462,14 @@ _TH_TomlFormatLine(Key, Value) {
 
 /**
  * Publishes the tap-hold preset and its config master in one terminal transition.
- * Still the reloading transaction: tap_hold.toml (and a restore's layers.toml)
- * are written with config.toml in one journal, which only the successor's
- * start settles today.
+ * tap_hold.toml (and a restore's layers.toml) are written with config.toml in
+ * one journal, settled in this process, then the state they leave is published
+ * and followed like any tap-hold command (_TH_FollowTapHoldMenu): every
+ * tap-hold hotkey asks TapHold at each press. Until 2026-12-12 the scope
+ * reloaded the driver, about ten seconds, to let the successor settle it.
  * Options "layers_config_dir" names the configuration folder whose layers.toml
  * a restore creates from the recommended layer when it has none; without it
- * no layer file is touched.
+ * no layer file is touched. "follow" replaces _TH_FollowTapHoldMenu in tests.
  */
 TapHoldScopeApply(Mode, Options := unset) {
 	global TapHold, _SharedDir
@@ -1484,8 +1486,60 @@ TapHoldScopeApply(Mode, Options := unset) {
 	Defaults := CandidateOptions.Get("tap_hold_defaults", _SharedDir . "\tap_hold\data\defaults.toml")
 	CandidateOptions["preset_owner"] := TapHoldScopeOwner(Path, Defaults, Mode,
 		CandidateOptions.Get("layers_config_dir", ""))
-	return ConfigScopeApply(ConfigLeaf.TAP_HOLDS, Mode,
+	CandidateOptions["live"] := _TH_ScopeLiveState.Bind(Path, Defaults)
+	Follow := CandidateOptions.Get("follow", _TH_FollowTapHoldMenu)
+	Receipt := ConfigScopeApply(ConfigLeaf.TAP_HOLDS, Mode,
 		Map("parameters", ConfigScopeActionParameterPaths), CandidateOptions)
+	if Receipt["status"] == "committed" {
+		try LoggerInfo("TapHoldWriter", "Tap-hold scope '{1}' applied live, without a reload.", Mode)
+		Follow.Call("scope_" . Mode, "", CandidateOptions.Get("rebuild", 0))
+	}
+	return Receipt
+}
+
+; The state a tap-hold scope leaves: the preset as the boot loads it from the
+; rewritten tap_hold.toml, and the config.toml rows (the switch, the action
+; parameters, the [tap_holds] timings). A tap_hold.toml the scope leaves
+; unchanged is not among Images.
+; @param Path {String} The tap_hold.toml.
+; @param Defaults {String} The shared tap-hold defaults.
+; @param Rows {Array} The config.toml rows.
+; @param Images {Array} The rewritten files, {path, image}.
+; @returns {Func} The memory swap.
+_TH_ScopeLiveState(Path, Defaults, Rows, Images) {
+	DesiredTapHold := 0
+	for Candidate in Images {
+		if StrCompare(Candidate.path, Path, false) == 0
+			DesiredTapHold := LoadTapHoldToml(Path, Defaults,
+				Map("source_present", 1, "source_content", Candidate.image["content"]))
+	}
+	; The [tap_holds] timings, as TapHoldLoneTapReadConfig and
+	; TapHoldOneShotTimeoutReadConfig read them at boot: a deleted leaf puts the
+	; default back. Its other leaves (enabled, timeout_ms) are read by no Windows
+	; owner; the TapHolds gate is [category_enabled].
+	LoneMs := "", StickyMs := ""
+	ClaimTiming(Row) {
+		if Row.Section != ConfigLeaf.TAP_HOLDS
+			return false
+		Deleted := Row.HasOwnProp("Delete") && Row.Delete
+		if Row.Key == ConfigLeaf.LONE_MODIFIER_TAP_MAX_MS
+			LoneMs := TapHoldValidLoneTapMaxMs(Deleted
+				? ManifestDefaultFor(ConfigKey.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS) : Row.Value)
+		else if Row.Key == ConfigLeaf.STICKY_TIMEOUT_MS
+			StickyMs := TapHoldValidOneShotTimeoutMs(Deleted
+				? TimingsGet("tap_hold", "one_shot_shift_timeout_ms") : Row.Value)
+		return true
+	}
+	Swap := ConfigScopeDesiredStateSwap(Rows, ClaimTiming, DesiredTapHold)
+	Publish() {
+		Swap.Call()
+		if (LoneMs != "")
+			TapHoldSetLoneTapMaxMs(LoneMs)
+		if (StickyMs != "")
+			TapHoldSetOneShotTimeoutMs(StickyMs)
+		return true
+	}
+	return Publish
 }
 
 ; This bounded owner is the only preset admitted by ConfigScopeApply. Its target
