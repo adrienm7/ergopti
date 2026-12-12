@@ -83,6 +83,7 @@ local function choice_row(Emulation, opened)
 		settings = Preferences.settings(),
 		status = Emulation.status(),
 		snapshot = { index = INDEX },
+		fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared),
 		choose = function(choice) apply(Emulation, choice) end,
 		open_picker = function(options) if opened then opened[#opened + 1] = options end end,
 		others_rows = function(open) return require("menu.engine.manifest_menu").template_rows("layout_emulation_others_commands", { layout_emulation_others = open }, {}, {}) end,
@@ -143,7 +144,8 @@ helpers.describe("layout to emulate: one choice, None turns it off (layout-emula
 				-- Not among the quick choices: « Others… » offers it.
 				local offered = false
 				for _, entry in ipairs(EmulationRows.picker_choices({ t = function(key) return key end,
-					settings = Preferences.settings(), snapshot = { index = INDEX } })) do
+					settings = Preferences.settings(), snapshot = { index = INDEX },
+					fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared) })) do
 					offered = offered or entry.id == choice
 				end
 				helpers.assert_true(offered, "the picker offers " .. choice)

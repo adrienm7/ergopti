@@ -184,6 +184,8 @@ local function _build_layouts(ctx)
 			settings = current_emulation_settings(),
 			status = require("modules.keymap.layout_emulation").status(),
 			snapshot = Registry.snapshot(),
+			fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read,
+				require("core.fs.engine.paths").shared),
 			choose = choose_emulation,
 			-- « Others… »: every layout, searchable, in the shared picker window.
 			open_picker = require("ui.emulation_picker.bridge").open,

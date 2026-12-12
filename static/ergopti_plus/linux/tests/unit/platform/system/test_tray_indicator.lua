@@ -1196,6 +1196,7 @@ helpers.describe("tray indicator: dbusmenu toggle export (tray-radio-export)", f
 			local data = EmulationRows.choice_rows({ t = function(key) return key end,
 				settings = { id = current ~= "none" and current or nil, recents = recents },
 				snapshot = { index = index },
+				fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared),
 				choose = function(choice)
 					current = choice
 					recents = require("layouts.engine.emulation.recents").after(recents, choice)

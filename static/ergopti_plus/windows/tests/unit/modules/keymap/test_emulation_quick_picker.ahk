@@ -47,6 +47,24 @@ _EQP_ReplaysVectors() {
 }
 Test("layout to emulate: the recent layouts replay the shared vectors (emulation-quick-picker)", _EQP_ReplaysVectors)
 
+; « Others… » lists the registry layouts in the order macOS and Linux replay
+; from the same vectors: case and accents ignored, « bépo » among the b.
+_EQP_ReplaysOrder() {
+	global _SharedDir
+	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\layouts\emulation_order_vectors.json", "UTF-8"))
+	AssertTrue(Vectors["cases"].Length > 0, "the order vectors hold cases")
+	for Vector in Vectors["cases"] {
+		Pairs := []
+		for Layout in Vector["layouts"]
+			Pairs.Push([Layout["id"], Layout["name"]])
+		Ids := []
+		for Pair in _LAY_SortByName(Pairs)
+			Ids.Push(Pair[1])
+		AssertEqual(_EQP_Join(Vector["expected"]), _EQP_Join(Ids), Vector["name"])
+	}
+}
+Test("layout to emulate: « Others… » orders the layouts as the shared vectors (emu-01)", _EQP_ReplaysOrder)
+
 ; The picker offers every layout but « None » and applies its choice as a row does.
 _EQP_PickerChoices() {
 	Index := Map("layouts", [Map("id", "bepo", "name", "BÉPO"), Map("id", "ergol", "name", "Ergo-L")])

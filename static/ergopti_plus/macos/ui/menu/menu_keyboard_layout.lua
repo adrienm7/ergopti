@@ -942,6 +942,8 @@ function M.build(ctx)
 				settings = Preferences.settings(state),
 				status = require("modules.keymap.layout_emulation").status(),
 				snapshot = require("modules.keymap.layout_registry").snapshot(),
+				fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read,
+					require("core.fs.engine.paths").shared),
 				choose = choose_emulation,
 				-- « Others… »: every layout, searchable, in the shared picker window.
 				open_picker = require("ui.emulation_picker").open,

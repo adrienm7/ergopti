@@ -54,6 +54,7 @@ local function choice_row(writer, state, opened)
 		t = function(key) return key end,
 		settings = writer.settings(state),
 		snapshot = { index = INDEX },
+		fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared),
 		choose = function(choice) writer.choose(state, function() return true end, choice) end,
 		open_picker = function(options) if opened then opened[#opened + 1] = options end end,
 		others_rows = function(open) return require("menu.engine.manifest_menu").template_rows("layout_emulation_others_commands", { layout_emulation_others = open }, {}, {}) end,
@@ -179,7 +180,8 @@ helpers.describe("emulation picker window (macOS, emulation-quick-picker)", func
 		with_window(function(window, context)
 			local chosen = {}
 			local choices = EmulationRows.picker_choices({ t = function(key) return key end,
-				settings = { id = "bepo", recents = {} }, snapshot = { index = INDEX } })
+				settings = { id = "bepo", recents = {} }, snapshot = { index = INDEX },
+					fold = require("core.text.engine.fold_collation").load(require("core.fs.adapters.file_system").read, require("core.fs.engine.paths").shared) })
 			helpers.assert_eq(window.open({ choices = function() return choices end,
 				choose = function(id) chosen[#chosen + 1] = id; return true end }), true)
 			helpers.assert_eq(context.bridge, "emulation_picker_bridge")

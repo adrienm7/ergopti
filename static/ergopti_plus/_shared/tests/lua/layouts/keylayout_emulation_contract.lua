@@ -41,6 +41,9 @@ function M.register(helpers, shared)
 	--- A layout registry snapshot listing the shipped index.
 	local function index_snapshot() return { index = index, installed = {} } end
 
+	--- The folding map the menus order the registry layouts with.
+	local function text_fold() return require("core.text.engine.fold_collation").load(read_all, shared) end
+
 	--- The compiled model of a shipped registry layout.
 	local function model(id)
 		if models[id] then return models[id] end
@@ -248,7 +251,7 @@ function M.register(helpers, shared)
 			local function rows_for(layout, status)
 				return Menu.choice_rows({ t = function(key) return key end,
 					settings = Settings.resolve({ layout = layout }, default_for),
-					status = status or { active = true }, snapshot = index_snapshot(),
+					status = status or { active = true }, snapshot = index_snapshot(), fold = text_fold(),
 					choose = function(choice) chosen = choice end, open_picker = function() chosen = "others" end,
 					others_rows = function(open) return require("menu.engine.manifest_menu").template_rows("layout_emulation_others_commands", { layout_emulation_others = open }, {}, {}) end })
 			end
@@ -285,6 +288,20 @@ function M.register(helpers, shared)
 				toggle = function(value) chosen = value end })
 			switch.action()
 			helpers.assert_eq(chosen, false, "a switch row toggles its value")
+		end)
+
+		helpers.it("(emu-01) « Others… » orders the layouts as the shared vectors", function()
+			local Menu = require("layouts.engine.emulation.menu")
+			local vectors = Json.decode(read_all(shared("tests/corpus/layouts/emulation_order_vectors.json")))
+			helpers.assert_true(#vectors.cases > 0, "the order vectors hold cases")
+			for _, case in ipairs(vectors.cases) do
+				local ids = {}
+				for _, choice in ipairs(Menu.picker_choices({ t = function(key) return key end, settings = {},
+						snapshot = { index = { layouts = case.layouts }, installed = {} }, fold = text_fold() })) do
+					if choice.id ~= "ergopti" and choice.id ~= "ergopti_plus" then ids[#ids + 1] = choice.id end
+				end
+				helpers.assert_eq(table.concat(ids, ","), table.concat(case.expected, ","), case.name)
+			end
 		end)
 
 		helpers.it("tells printable outputs from control placeholders", function()
