@@ -408,11 +408,13 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
     covered. Also taken on 2026-12-12 (same report): the re-campaigns for drift (`shared/layouts`, `shared/core`,
     `shared/ui/layout_editor`, the `ai` areas) and the `shared/ui/*.js` helpers (no host drift); CTX-01 fixed
     (every Windows registry download stops past its owner's bound, a corpus text up to 16 MiB included) and URL-01
-    fixed (Windows refuses the remote base URLs the shared `base_url.lua` refuses). Left from the report: EMU-01 (the
-    Lua « Others… » picker sorts by bytes, Windows by locale), STU-02 (Windows answers a Studio corpus as loaded
-    whatever its script did), and two maintainer decisions, EMU-02 (a chosen layout without an installed copy: the
-    shipped copy on macOS and Linux, a failure on Windows) and AI-02 (`/no_think` added by Windows Ollama only).
-    Next: the never-campaigned units below rank 56, in rank order.
+    fixed (Windows refuses the remote base URLs the shared `base_url.lua` refuses), then EMU-01 (the Lua « Others… »
+    picker sorts by folded name, as Windows), EMU-02 (Windows emulates the shipped copy of a chosen layout not
+    installed), STU-02 (Windows answers a Studio corpus its page could not run as a failure) and AI-02 (no `/no_think`
+    suffix on Windows Ollama) fixed. The census units 57 to 61 (`shared/ui/layout_analysis`, `layout_composer`,
+    `layout_optimizer`, `layout_analysis/board`, `layer_editor`) were read the same day: no drift, so every unit of the
+    census table is covered. Left, latent: the Windows TAIL of a PREFIX and TAIL profile with an empty tail, and the
+    macOS MLX chat path's `/no_think` (same report). Next: a new census once the source drifts.
 - [ ] **[RELEASE] Windows/Linux feed-only update fallback.** Built: the Versions window's feed-only list installs the
       channel's newest release through its required detached signature on both (`feed-only-install` tests, throwaway
       key in `feed_install_vectors.json`); without a key every feed row keeps the no-details refusal. Left, at release

@@ -5,6 +5,20 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## A chosen layout without its copy emulates the shipped one; Ollama reasoning off by `think` alone (2026-12-12)
+
+Decided by the maintainer on 2026-12-12, from the parity continuation
+(EMU-02, AI-02):
+
+- A layout chosen to emulate that the layout manager has not installed is
+  emulated from the copy the app ships, on the three OS
+  (`_shared/layouts/engine/emulation/settings.lua` `M.source`, Windows
+  `KeylayoutEmulation_Boot`). A damaged installed copy is reported, never
+  replaced, and the boot never downloads.
+- An Ollama reasoning model is switched off by the request's `think` field
+  only (`LLM_OllamaThink` and its Lua twins): no `/no_think` suffix in the
+  prompt. Action: a new backend uses its API option, not a prompt directive.
+
 ## No Lua function is duplicated between macOS and Linux (2026-12-07)
 
 Decided by the maintainer on 2026-12-07: the `macos+linux.lua_function`

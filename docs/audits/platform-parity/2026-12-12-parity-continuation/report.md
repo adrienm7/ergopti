@@ -74,8 +74,8 @@ Checked and kept:
 
 ## Open
 
-- **Remaining census work.** The never-campaigned units below rank 56 of the
-  census table, in rank order.
+- **Remaining census work.** Done: the units below rank 56 are read in
+  « Census units 57 to 61 » below.
 
 ## Re-campaigns for drift
 
@@ -122,10 +122,14 @@ Checked and kept:
 
 ### Fixed
 
-| Id     | OS      | Sequence                                                                                                  | Reference                                                              | Before                                                                                                                                                                                                                  | Regression                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------ | ------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CTX-01 | Windows | Open Ergopti Studio and type a built-in corpus text, or install a registry layout                         | Linux stops the transfer past the bound                                | Every registry download ran to the shared 8 MiB transport ceiling and was refused by size afterwards, so a corpus text between 8 MiB and `max_corpus_text_bytes` (16 MiB) could not be downloaded at all (`919b56733b`) | `transport: a request bounds its body by its owner's size (corpus-text-bound)` (`test_keylayout_emulation.ahk`), the download size in `a built-in corpus text is downloaded once into the cache folder (studio-corpus-text)` and the registry file bound in `layout catalogue: a verified download is installed and read back by the emulation (layout-catalogue)` (`test_layout_catalogue.ahk`) |
-| URL-01 | Windows | Add an API entry whose base URL carries userinfo, a query or a fragment (`https://user:secret@host/v1?x`) | macOS and Linux refuse it through `_shared/ai/engine/api/base_url.lua` | Windows checked `^https?://\S+$` only and sent every request to that address (`510caafa70`)                                                                                                                             | `LLM remote: the base URL boundary replays the shared corpus (remote-base-url)` (`test_remote_requests.ahk`) and the Linux `test_api_remote_base_url.lua`, both on `_shared/tests/corpus/llm/remote_base_url_vectors.json`                                                                                                                                                                       |
+| Id     | OS           | Sequence                                                                                                  | Reference                                                                                     | Before                                                                                                                                                                                                                  | Regression                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------ | ------------ | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CTX-01 | Windows      | Open Ergopti Studio and type a built-in corpus text, or install a registry layout                         | Linux stops the transfer past the bound                                                       | Every registry download ran to the shared 8 MiB transport ceiling and was refused by size afterwards, so a corpus text between 8 MiB and `max_corpus_text_bytes` (16 MiB) could not be downloaded at all (`919b56733b`) | `transport: a request bounds its body by its owner's size (corpus-text-bound)` (`test_keylayout_emulation.ahk`), the download size in `a built-in corpus text is downloaded once into the cache folder (studio-corpus-text)` and the registry file bound in `layout catalogue: a verified download is installed and read back by the emulation (layout-catalogue)` (`test_layout_catalogue.ahk`) |
+| URL-01 | Windows      | Add an API entry whose base URL carries userinfo, a query or a fragment (`https://user:secret@host/v1?x`) | macOS and Linux refuse it through `_shared/ai/engine/api/base_url.lua`                        | Windows checked `^https?://\S+$` only and sent every request to that address (`510caafa70`)                                                                                                                             | `LLM remote: the base URL boundary replays the shared corpus (remote-base-url)` (`test_remote_requests.ahk`) and the Linux `test_api_remote_base_url.lua`, both on `_shared/tests/corpus/llm/remote_base_url_vectors.json`                                                                                                                                                                       |
+| EMU-01 | macOS, Linux | Open « Layout to emulate › Others… »                                                                      | Windows sorts with `StrCompare(..., "Locale")`                                                | The shared `layouts/engine/emulation/menu.lua` sorted the registry layouts by bytes: « Ergo-L, Ergopti ANSI, Ergopti+ ANSI, bépo » (`c44ccb9cbc`)                                                                       | `(emu-01) « Others… » orders the layouts as the shared vectors` (`keylayout_emulation_contract.lua`, both Lua drivers) and `layout to emulate: « Others… » orders the layouts as the shared vectors (emu-01)` (`test_emulation_quick_picker.ahk`), both on `_shared/tests/corpus/layouts/emulation_order_vectors.json`                                                                           |
+| EMU-02 | Windows      | Choose a registry layout to emulate, uninstall it in the layout manager, reload                           | macOS and Linux emulate the shipped copy (`settings.lua` `M.source`), the maintainer's choice | The boot reported « emulation failed » until the layout was chosen again (`f5c2f978a4`)                                                                                                                                 | `keylayout emulation: a chosen layout without an installed copy emulates the shipped one (emu-02)` (`test_keylayout_emulation.ahk`)                                                                                                                                                                                                                                                              |
+| STU-02 | Windows      | Open Ergopti Studio, choose a built-in corpus whose tables the page cannot run                            | The Lua hosts answer `studio.failures.corpus` when `run_script` fails                         | `studioCorpus` answered `ok` whatever the page did: `Host.Eval` queued the tables and returned nothing (`75d88b48f0`)                                                                                                   | `Layout editor window: a corpus script that threw is answered as a failure (stu-02)` and `… the WebView refused …` (`test_keystats_reader_ngram_sources.ahk`), `WebView script: the completion value reaches a result consumer (stu-02)` (`test_script_outcomes.ahk`)                                                                                                                            |
+| AI-02  | Windows      | Predict with an Ollama reasoning model (`qwen3.5:0.8b`)                                                   | macOS and Linux send `think: false` only, the maintainer's choice                             | `/no_think` was appended to the system turn on top of `think: false` (`92715fbb0d`)                                                                                                                                     | `LLM_BuildOllamaPayload: a reasoning model gets think:false and no /no_think suffix (ai-02)` (`test_ollama.ahk`)                                                                                                                                                                                                                                                                                 |
 
 macOS keeps the size check after the transfer: `hs.http` buffers the whole
 response and offers no streaming bound, so the registry's HTTP owner cannot
@@ -137,26 +141,59 @@ generator.
 
 ### Open
 
-- **EMU-01, « Layout to emulate › Others… » order.** Windows sorts the
-  registry layouts with `StrCompare(..., "Locale")` (`menu_layout.ahk`
-  `_LAY_SortByName`): « bépo, Ergo-L, Ergopti ANSI… ». The shared
-  `layouts/engine/emulation/menu.lua` sorts by bytes: « Ergo-L, …, bépo » on
-  macOS and Linux. Fix in the shared module with a case- and accent-folded key
-  read from `core/text/data/text_fold.json`, which needs a port from both Lua
-  menus.
-- **EMU-02, a chosen layout without an installed copy (maintainer decision).**
-  macOS and Linux emulate the copy the app ships
-  (`layouts/engine/emulation/settings.lua` `M.source`, `ports.shipped`);
-  Windows reports « emulation failed » until the layout is chosen again
-  (`KeylayoutEmulation_Boot`, whose comment says it matches macOS and Linux).
-  Both came in `61c09a9ab5`; one side has to change.
-- **AI-02, `/no_think` on Windows Ollama (maintainer decision).** Windows
-  appends `/no_think` to the system turn of a reasoning model
-  (`ollama_payload.ahk`, tested by `test_ollama.ahk` and
-  `test_shared_vectors.ahk`) on top of `think: false`; macOS and Linux send
-  `think: false` only. With an empty tail Windows also fills TAIL with the
-  whole text where the shared builder sends `""`.
-- **STU-02, a Studio corpus script the page could not run.** Windows answers
-  `studioCorpus` with `ok` whatever `Host.Eval` did (it queues and returns
-  nothing); the Lua hosts answer `studio.failures.corpus` when `run_script`
-  fails. Needs a script completion signal from the Windows WebView host.
+- **The TAIL of a PREFIX and TAIL profile with an empty tail (latent).**
+  Windows fills TAIL with the whole text (`_LLM_Ollama_BuildMessages`,
+  `_LLMRemote_BuildRequestContext`) where the shared `build_messages` sends
+  `""`; the prediction engines always pass a tail, so nothing reads it today.
+- **macOS MLX keeps `/no_think`.** `mlx_inference.lua` prepends it to the
+  merged user turn of its chat path; a macOS-only backend, outside AI-02,
+  which concerned the Ollama payload the three drivers share.
+
+Notes:
+
+- **EMU-01.** The shared `core/text/engine/fold_collation.lua` compares names
+  with case and accents folded through `text_fold.json`, then the unaccented
+  spelling first, then the id; both Lua menus hand it the folding map
+  (`fold_collation.load`).
+- **EMU-02.** A layout `installed.json` does not list is read from the
+  shipped registry and verified against the shipped index; a damaged
+  installed copy or an unusable record is still reported, never replaced, and
+  the boot still never downloads.
+- **STU-02.** `WebView_RunScriptAsync` can hand its callback the script's
+  completion value and `WebViewHost.EvalForResult` runs a script in the ready
+  page for it. The tables end on `true`: WebView2 answers it once they ran to
+  their end and `null` when they threw or did not parse.
+
+## Census units 57 to 61
+
+Audited source: `92715fbb0d` (`dev` with the fixes above), the same day. The
+never-campaigned units below rank 56 of the census table, in rank order:
+`shared/ui/layout_analysis` (57), `shared/ui/layout_composer` (58),
+`shared/ui/layout_optimizer` (59), `shared/ui/layout_analysis/board` (60) and
+`shared/ui/layer_editor` (61). Each is a page or a pure model with one shared
+source: parity can only fail where it crosses a host, or where a driver keeps
+a twin of it. Source reading of those crossings and twins; the ranks 62 to 74
+(`shared/ui/*.js` helpers) were covered by the re-campaign above.
+
+Checked and kept:
+
+- **Layout analysis.** Its host crossings are `LAYOUT_ANALYSIS_HOST`
+  (`loadCorpus`, `loadCorpusText`, `saveBinary`), read by the ninth census
+  campaign and the Studio host reads above; the rest runs in the page alike.
+- **Layout composer.** `source_emulation.js` and its Lua twin replay
+  `source/emulation_vectors.json` (`test-layout-source-emulation.cjs`,
+  `source_emulation_contract.lua`), as the Windows emulation does
+  (`test_layout_source_emulation.ahk`); `composer_model.js` imports a
+  `.keylayout` as the three drivers' parsers do, pinned by
+  `keylayout_vectors.json`; `target_export.js` reaches the hosts only through
+  `lua_export`, read in the re-campaign. The compilers run in the page alone.
+- **Layout optimizer.** Its runner works in slices on the page where a host
+  inlines it (macOS, Linux) and in a worker otherwise, with one protocol and
+  the engine's score on the whole corpus: the same result on the three.
+- **Board.** `board_image.js` saves through `LAYOUT_ANALYSIS_HOST.saveBinary`,
+  the Downloads path the three hosts share, with the same file name rule.
+- **Layer editor.** `layer_model.js` refuses exactly what the loaders refuse
+  (the shared `keymap_layers` corpus, `test-layer-editor-model.cjs`) and the
+  file it writes is read back by the three drivers' `test_nav_layer_save`.
+
+No drift. Every unit of the census table is now covered.
