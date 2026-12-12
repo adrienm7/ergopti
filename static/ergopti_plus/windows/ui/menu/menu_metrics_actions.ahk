@@ -41,7 +41,7 @@ _MetricsEffectAfterCommit(Committed, EffectFn, What) {
 	return (Done is Integer) && Done == 1
 }
 
-; Only the metrics master switch still reloads (see ToggleMetricsEnabled).
+; The reload is the fallback of the metrics master switch (_MetricsSetEnabledLive).
 _MetricsReloadAfterCommit(Committed, ReloadFn := 0) {
 	return _MetricsEffectAfterCommit(Committed,
 		HasMethod(ReloadFn, "Call") ? ReloadFn : () => ReloadPreservingSuspend(), "reload")
@@ -308,23 +308,66 @@ _MetricsSaveAppPickerLive(Selected, WriterFn := 0, NotifyFn := 0,
 	return Applied
 }
 
-_MetricsSetPreferenceAndReload(Prop, Target, WriterFn := 0, NotifyFn := 0,
-		ReloadFn := 0) {
-	Committed := MS_CommitPreference(Prop, Target, WriterFn, NotifyFn)
+; The master switch follows in place once committed (MetricsMasterFollow). A
+; follow that refuses falls back to the reload, whose boot reads the committed
+; preference: the files are the truth.
+; @param Target {Boolean} The switch's new state.
+; @param FollowFn {Func} Receives the new state and returns true once the driver
+;     follows it; 0 means MetricsMasterFollow.
+; @returns {Boolean} True once the switch is applied, live or by the reload.
+_MetricsSetEnabledLive(Target, WriterFn := 0, NotifyFn := 0, FollowFn := 0,
+		ReloadFn := 0, RebuildFn := 0) {
+	Committed := MS_CommitPreference("enabled", Target, WriterFn, NotifyFn)
+	if !HasMethod(FollowFn, "Call")
+		FollowFn := MetricsMasterFollow
+	if _MetricsEffectAfterCommit(Committed,
+			() => (FollowFn.Call(MetricsShortcuts.enabled) ? 1 : 0), "follow the metrics master switch") {
+		LoggerInfo("MetricsMenu", "Metrics switched {1} live, without a reload.",
+			MetricsShortcuts.enabled ? "on" : "off")
+		return _MetricsFollowAfterCommit(Committed, RebuildFn)
+	}
+	if !(Committed is Integer) || Committed != 1
+		return false
+	LoggerError("MetricsMenu", "Metrics could not switch {1} in place; reloading.",
+		MetricsShortcuts.enabled ? "on" : "off")
 	return _MetricsReloadAfterCommit(Committed, ReloadFn)
 }
 
-_MetricsSetEnabledAndReload(Target, WriterFn := 0, NotifyFn := 0,
-		ReloadFn := 0) {
-	return _MetricsSetPreferenceAndReload("enabled", Target, WriterFn,
-		NotifyFn, ReloadFn)
+; Starts or stops every metrics producer in place, the work the boot does for
+; metrics and the shutdown drain undoes: the focus snapshot, keystats and its
+; capture modules (KL_Init, KL_CaptureStart, KL_LiveStop), the WPM widget and
+; the dashboards' sidecar warm-up. Nothing is added on the per-key path: the
+; capture subscribes to the shared hook exactly as at boot, and while metrics
+; are off nothing of it is subscribed, as after a boot with metrics off.
+; @param Enabled {Boolean} The committed switch.
+; @returns {Boolean} True once the driver follows the switch.
+MetricsMasterFollow(Enabled) {
+	global _ConfigDir
+	if !Enabled {
+		if !KL_LiveStop()
+			return false
+		MF_StopFocusRefresh()
+		WPMWidget_StandDown()
+		return true
+	}
+	; Paused, the focus refresh is armed by the resume, which reads the switch.
+	MF_StartFocusRefresh()
+	MetricsDir := KL_MetricsDirFor(_ConfigDir)
+	if !KL_Init(MetricsDir)
+		return false
+	Refused := KL_CaptureStart()
+	if Refused.Length {
+		for Label in Refused
+			LoggerError("Keystats", "The {1} capture refused to start.", Label)
+		return false
+	}
+	if WPMWidget.visible
+		WPMWidget_BootShow()
+	KLWV_WarmSchedule(MetricsDir, KLWV.WARM_START_DELAY_MS)
+	return true
 }
 
 ; Flip the global keystats feature with a warning dialog before enabling.
-; Still a reload, the one metrics row that needs it: KL_Init opens the journal,
-; the SQL ledger and ten capture modules once per process, and their only stop
-; is the shutdown drain, which latches the process into shutdown
-; (KL_BeginShutdown), so neither direction can run in place.
 ToggleMetricsEnabled() {
 	if MetricsShortcuts.enabled {
 		; Disabling — no warning needed, just confirm.
@@ -335,7 +378,7 @@ ToggleMetricsEnabled() {
 		)
 		if (res != "OK")
 			return
-		return _MetricsSetEnabledAndReload(false)
+		return _MetricsSetEnabledLive(false)
 	}
 
 	; Enabling — explicit warning, OK is the dangerous action. The metrics
@@ -351,5 +394,5 @@ ToggleMetricsEnabled() {
 	res := Ui_MsgBox(warn, t("dialog.metrics.security_warning_title"), "OKCancel Icon!")
 	if (res != "OK")
 		return
-	return _MetricsSetEnabledAndReload(true)
+	return _MetricsSetEnabledLive(true)
 }

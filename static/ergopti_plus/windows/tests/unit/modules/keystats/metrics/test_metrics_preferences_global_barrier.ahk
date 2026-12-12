@@ -140,8 +140,8 @@ _MPGB_UnrelatedTerminalRefusesEveryPreferenceBeforeEffects() {
 			_MPGB_Notify, _MPGB_Reload))
 		AssertFalse(_MetricsSaveAppPickerLive(["candidate.exe"],
 			_MPGB_Writer, _MPGB_Notify, _MPGB_Reload))
-		AssertFalse(_MetricsSetEnabledAndReload(true, _MPGB_Writer,
-			_MPGB_Notify, _MPGB_Reload))
+		AssertFalse(_MetricsSetEnabledLive(true, _MPGB_Writer,
+			_MPGB_Notify, _MPGB_Reload, _MPGB_Reload))
 
 		AssertEqual(0, _MPGB_WriteCalls,
 			"the unrelated terminal barrier must refuse before every metrics writer")

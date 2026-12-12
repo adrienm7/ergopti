@@ -1145,7 +1145,10 @@ KL_Init(metrics_dir, DeferIngest := false) {
 		Critical(InitCritical)
 	}
 	try {
-		if !KL_AppCat_Init(KL_AppCat_StoreDir(), metrics_dir)
+		; The category store outlives a metrics generation: the live master switch
+		; drains keystats (KL_Stop) and opens it again in the same process, and
+		; the store's own shutdown preparation already settled it then.
+		if !KL_AppCat_IsInitialized() && !KL_AppCat_Init(KL_AppCat_StoreDir(), metrics_dir)
 			throw Error("application category initialization failed")
 
 		; Initialise the walker batch dicts. KL_LoadState() above already
@@ -1204,6 +1207,61 @@ KL_IngestStart() {
 		TimerArmOneShotMs(Keystats._initial_ingest_timer, TimingsGet("keystats", "initial_ingest_delay_ms"))
 		TimerSetCallback(Keystats._ingest_timer, KeystatsConst.INGEST_TICK_MS)
 		Keystats._ingest_deferred := false
+	} finally Critical(PreviousCritical)
+	return true
+}
+
+/**
+ * Starts the capture modules after KL_Init, in the boot's order: the one list
+ * the boot and the live metrics master switch share. Each module subscribes to
+ * the shared hook or arms its own timers, so a start adds no work per key that
+ * the boot did not already add.
+ * @param StepFn {Func} Called with each module's label once it started (the
+ *   boot profiler), or 0.
+ * @returns {Array} The labels of the modules that refused to start.
+ */
+KL_CaptureStart(StepFn := 0) {
+	if !Keystats.initialized
+		throw Error("keystats capture cannot start before KL_Init")
+	Refused := []
+	for Module in [
+		["keyboard capture", KL_Hook_Start],
+		["session watchers", KL_Watchers_Start],
+		["mouse", KL_Mouse_Start],
+		["sensors", KL_Sensors_Start],
+		["window topology", KL_Topo_Start],
+		["audio and video", KL_AV_Start],
+		["network", KL_Net_Start],
+		["clipboard", KL_Clip_Start],
+		["regions of interest", KL_Roi_Start]
+	] {
+		; A start returns false when it refused; the older ones return nothing.
+		Started := Module[2].Call()
+		if (Started is Integer) && !Started
+			Refused.Push(Module[1])
+		if HasMethod(StepFn, "Call")
+			StepFn.Call(Module[1])
+	}
+	return Refused
+}
+
+/**
+ * Stops keystats in a running process, for the live metrics master switch: the
+ * shutdown drain (KL_Stop) closes every capture module, flushes the journal and
+ * closes the ledger, then the shutdown lease is released, so a later KL_Init
+ * opens a new generation. A refused drain keeps the lease and the caller falls
+ * back to the reload, whose exit drain retries it.
+ * @returns {Boolean} True once keystats is stopped and can start again.
+ */
+KL_LiveStop() {
+	if !KL_Stop()
+		return false
+	PreviousCritical := Critical("On")
+	try {
+		if Keystats._shutting_down {
+			Keystats._shutting_down := false
+			Keystats.lifecycle_generation += 1
+		}
 	} finally Critical(PreviousCritical)
 	return true
 }

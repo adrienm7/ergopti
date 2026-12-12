@@ -708,11 +708,28 @@ WPMWidget_BootShow() {
     WPMWidget_Show()
 }
 
+; Takes the widget down while metrics are switched off, keeping the user's
+; choice: the widget is then in the state a boot with metrics off leaves it, and
+; WPMWidget_BootShow brings it back when metrics are switched on again.
+; @returns {Integer} The visibility revision this stand-down published.
+WPMWidget_StandDown() {
+    return _WPMWidget_TakeDown(false, "Widget stood down while metrics are off.")
+}
+
 WPMWidget_Hide() {
+    return _WPMWidget_TakeDown(true, "Widget hidden.")
+}
+
+; @param ClearChoice {Boolean} True when the user hides the widget, false when
+;     metrics stand it down.
+; @param Done {String} The log line once the surfaces are hidden.
+; @returns {Integer} The visibility revision this take-down published.
+_WPMWidget_TakeDown(ClearChoice, Done) {
     PreviousCritical := Critical("On")
     try {
         Revision := ++WPMWidget._visibility_revision
-        WPMWidget.visible := false
+        if ClearChoice
+            WPMWidget.visible := false
         Compact := WPMWidget._gui, Graph := WPMWidget._graph_gui
         SetTimer(WPMWidget_Tick, 0)
         SetTimer(WPMWidget_MouseWatch, 0)
@@ -721,7 +738,7 @@ WPMWidget_Hide() {
         try Compact.Hide()
     if Graph && WPMWidget._visibility_revision == Revision
         try Graph.Hide()
-    try LoggerDone("WPMWidget", "Widget hidden.")
+    try LoggerDone("WPMWidget", Done)
     return Revision
 }
 

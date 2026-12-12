@@ -801,6 +801,7 @@ InstallSendNoOps()
 #Include unit/modules/keystats/metrics/test_metrics_shortcut_named_key.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk
 #Include unit/modules/keystats/metrics/test_metrics_preferences_global_barrier.ahk
+#Include unit/modules/keystats/metrics/test_metrics_master_live.ahk
 
 ; LLM modules — pure-logic subset (profiles, models, api_common, api_ollama,
 ; api_remote, prediction_engine) included here to test JSON parsing, profile
@@ -1223,6 +1224,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/persistence/test_typed_producers.ahk
 #Include unit/modules/keystats/metrics/test_metrics_delivery_owner.ahk
 #Include unit/modules/keystats/metrics/test_metrics_cached_ready.ahk
+#Include unit/modules/keystats/metrics/test_keystats_live_restart_native.ahk
 #Include unit/modules/keystats/metrics/test_metrics_warm_sidecar.ahk
 #Include unit/modules/keystats/metrics/test_metrics_edge_sidecar.ahk
 #Include unit/modules/keystats/metrics/test_metrics_store_isolation.ahk

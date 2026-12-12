@@ -194,6 +194,12 @@ class KLAppCat {
 ; ===== 2.1) Initialization guard =====
 ; =====================================
 
+; Whether KL_AppCat_Init() owns a store: it is opened once per process, the
+; first time metrics start, and kept across a live metrics stop.
+KL_AppCat_IsInitialized() {
+	return KLAppCat.file_path != ""
+}
+
 ; Returns false and logs an error if KL_AppCat_Init() has not yet been called.
 ; Guards every public function that reads or writes KLAppCat.categories to
 ; prevent silent no-ops when the module is used before the metrics dir is ready.

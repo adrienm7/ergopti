@@ -78,6 +78,12 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       next keys type Ergopti, dead keys (^, ¨) compose, Ctrl+C on Ergopti's C copies, a Ctrl slot on a remapped letter
       runs its action. Same with the category switch of that submenu. Then type a long paragraph and compare the
       `RemapEmit` hot-path lines of the log with a run before the flip: no slower key.
+- [ ] **Metrics master switch without a reload (2026-12-12):** with metrics on and the WPM widget shown, turn
+      « Métriques » off: no « Rechargement… » notice, the widget disappears, the log shows the keystats shutdown
+      stages and « Metrics switched off live », and typing adds nothing to `today.log`. Turn it back on (accept the
+      warning): the widget comes back once you type, `today.log` grows again, the dashboards open with the new rows.
+      Repeat both ways twice, then quit: the exit drain is clean. Compare the `KL.Flush` and `KL.ContextRefresh`
+      hot-path lines with a run before the switch: no slower key.
 
 ### Logs
 

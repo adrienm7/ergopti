@@ -1371,24 +1371,8 @@ if MetricsShortcuts.enabled {
 			ExitApp(1)
 		}
 		; HookDispatcher is already started unconditionally above.
-		KL_Hook_Start()
-		BootProfile_Step("metrics", "keyboard capture")
-		KL_Watchers_Start()
-		BootProfile_Step("metrics", "session watchers")
-		KL_Mouse_Start()
-		BootProfile_Step("metrics", "mouse")
-		KL_Sensors_Start()
-		BootProfile_Step("metrics", "sensors")
-		KL_Topo_Start()
-		BootProfile_Step("metrics", "window topology")
-		KL_AV_Start()
-		BootProfile_Step("metrics", "audio and video")
-		KL_Net_Start()
-		BootProfile_Step("metrics", "network")
-		KL_Clip_Start()
-		BootProfile_Step("metrics", "clipboard")
-		KL_Roi_Start()
-		BootProfile_Step("metrics", "regions of interest")
+		for _RefusedCapture in KL_CaptureStart((Label) => BootProfile_Step("metrics", Label))
+			LoggerError("Keystats", "The {1} capture refused to start.", _RefusedCapture)
 }
 
 BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
