@@ -793,8 +793,7 @@ LayoutEditorWindow_ReadHotstrings(Sections) {
 			continue
 		Inherited := _LayEdWin_PersonalPriority(Section)
 		for Entry in Document["sections"][Section]["entries"] {
-			if !Entry.Has("trigger") || !Entry.Has("output") || Entry.Has("template") || Entry.Has("action")
-					|| Entry.Get("is_private", false)
+			if !_LayEdWin_StudioLiteralEntry(Entry)
 				continue
 			Personal.Push(_LayEdWin_StudioEntry(Entry["trigger"], Entry["output"], Entry["is_word"],
 				Entry["auto_expand"], Entry["is_case_sensitive"], Entry["is_case_sensitive_strict"],
@@ -859,6 +858,19 @@ _LayEdWin_PersonalFileRows(Owner, Section) {
 			Rows.Push({ Line: Line, Match: Simple, Short: true })
 	}
 	return Rows
+}
+
+/**
+ * Whether a main personal-file entry types fixed text, as the macOS and Linux
+ * hosts judge it (studio_hotstrings.lua literal): a template, an action or a
+ * private entry does not. The reader keeps a written `template = false`, which
+ * is still a literal entry, so the flag's value decides, not its presence.
+ * @param {Map} Entry - One entry of ReadPersonalToml.
+ * @returns {Boolean}
+ */
+_LayEdWin_StudioLiteralEntry(Entry) {
+	return Entry.Has("trigger") && Entry["trigger"] != "" && Entry.Has("output") && !Entry.Get("template", false)
+		&& !Entry.Has("action") && !Entry.Get("is_private", false)
 }
 
 /** Whether Features enables one hotstring section (gates already applied). */

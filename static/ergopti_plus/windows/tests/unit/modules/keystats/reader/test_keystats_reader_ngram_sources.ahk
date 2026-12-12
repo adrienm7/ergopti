@@ -787,6 +787,30 @@ _KLRSource_StudioHotstringsGate() {
 Test("Layout editor window: a Studio section counts only when Features enables it (studio-host-hotstrings)",
 	_KLRSource_StudioHotstringsGate)
 
+; A main personal-file entry written with `template = false` types fixed text,
+; as on macOS and Linux; the flag's value decides, not its presence (stu-01).
+_KLRSource_StudioHotstringsLiteralEntry() {
+	Base := () => Map("trigger", "adr", "output", "1 rue", "is_word", true)
+	AssertTrue(_LayEdWin_StudioLiteralEntry(Base()), "an ordinary entry is typed")
+	Plain := Base()
+	Plain["template"] := false
+	AssertTrue(_LayEdWin_StudioLiteralEntry(Plain), "a template = false entry is typed")
+	Template := Base()
+	Template["template"] := true
+	AssertFalse(_LayEdWin_StudioLiteralEntry(Template), "a template entry types no fixed text")
+	Action := Base()
+	Action["action"] := "open_url"
+	AssertFalse(_LayEdWin_StudioLiteralEntry(Action), "an action entry types no fixed text")
+	Private := Base()
+	Private["is_private"] := true
+	AssertFalse(_LayEdWin_StudioLiteralEntry(Private), "a private entry is left out")
+	Empty := Base()
+	Empty["trigger"] := ""
+	AssertFalse(_LayEdWin_StudioLiteralEntry(Empty), "an empty trigger is left out")
+}
+Test("Layout editor window: a template = false personal entry reaches the Studio (stu-01)",
+	_KLRSource_StudioHotstringsLiteralEntry)
+
 ; An adopted personal file's short « trigger = "output" » entries reach the
 ; Studio as the loader registers them, in file order with the inline ones.
 _KLRSource_StudioHotstringsShortEntries() {
