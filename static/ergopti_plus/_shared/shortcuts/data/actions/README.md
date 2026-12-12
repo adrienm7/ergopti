@@ -371,7 +371,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `script_save_reload` | ↻ Save and reload | yes | yes | yes |
 | `script_quit` | ✕ Quit | yes | yes | yes |
 | `open_console` | ▤ Console | no, R22 | yes | no, R22 |
-| `open_window_spy` | Window inspector (Window Spy) | yes | no, R22 | no, R22 |
+| `open_window_spy` | Window inspector | yes | no, R22 | no, R22 |
 | `open_list_vars` | Variable state | yes | no, R22 | no, R22 |
 | `open_key_history` | Key history | yes | no, R22 | no, R22 |
 
@@ -421,7 +421,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | R19 | `platform_reason.action_take_note_uses_notepad` | macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file. |
 | R20 | `platform_reason.action_mirroring_is_the_systems_projection_menu` | No toggle on Linux: GNOME and KDE choose Duplicate in their own Super+P display switcher; bind that key as a keystroke. |
 | R21 | `platform_reason.action_navigation_layer_switch_is_karabiner` | macOS only: these switch the navigation layer kept inside Karabiner-Elements. On Windows and Linux the layer follows the key held down and has no switch to set. |
-| R22 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open. |
+| R22 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open. |
 | R23 | `platform_reason.action_continuous_swipe_is_macos` | macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions. |
 
 <!-- END GENERATED availability -->

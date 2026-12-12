@@ -206,19 +206,16 @@
 	{
 		"path": "debug_menu.window_spy",
 		"visibility": "hide",
-		"labels": {
-			"fr": "Inspecteur de fenêtres (Window Spy)",
-			"en": "Window inspector (Window Spy)"
-		},
+		"labels": { "fr": "Inspecteur de fenêtres", "en": "Window inspector" },
 		"platforms": { "windows": true, "macos": false, "linux": false },
 		"reasons": {
 			"macos": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
@@ -229,12 +226,12 @@
 		"platforms": { "windows": true, "macos": false, "linux": false },
 		"reasons": {
 			"macos": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
@@ -245,12 +242,12 @@
 		"platforms": { "windows": true, "macos": false, "linux": false },
 		"reasons": {
 			"macos": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
@@ -261,12 +258,12 @@
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
@@ -277,12 +274,12 @@
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
@@ -325,12 +322,12 @@
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
@@ -344,12 +341,12 @@
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
@@ -363,12 +360,12 @@
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
@@ -382,12 +379,12 @@
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
 			"windows": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			},
 			"linux": {
-				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector (Window Spy), a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
-				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres (Window Spy), une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
+				"en": "Each driver debugs through its own runtime: AutoHotkey provides a window inspector, a variable listing and a key history, and Hammerspoon provides a Lua console. The other runtimes have nothing equivalent to open.",
+				"fr": "Chaque pilote se débogue par son propre moteur d'exécution : AutoHotkey fournit un inspecteur de fenêtres, une liste de variables et un historique des touches, Hammerspoon fournit une console Lua. Les autres moteurs n'ont aucun équivalent à ouvrir."
 			}
 		}
 	},
