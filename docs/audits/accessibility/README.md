@@ -1949,6 +1949,24 @@ ratcheted.
   could not finish locally: 9,742 errors per locale fell to 8,602, all but
   four in unrendered rows, and the Studio's 49 clipped texts at 400 % to
   none. Both locales' baselines hold those counts.
+- **The last pixel errors.** The four were one text: the Ergopti+ version
+  line, white at 0.7, read 7.08:1 on its pixels locally and under 7:1 on the
+  runner on `/ergopti-plus/installation` and, by locale, `fonctionnalites` or
+  `ia` (where the page's gradient sits under it). It now uses the page's faint
+  ink (0.88).
+- **Hidden rows.** The FAQ is scanned with its answers open
+  (`UNFOLDED_DISCLOSURES` in the site gate, pinned by the ratchet contract):
+  they hold 7:1 and axe finds nothing there. The hidden controls the Studio
+  frames and the app pages kept unnamed now have a name: the editor's file
+  inputs (named as their buttons), the info popover's « Close » from the
+  start, the pasted-text fields of the Comparer and the Optimiser
+  (`data-i18n-aria-label`, their placeholder), the blend and column
+  fieldsets' legends, the tap-hold heading, the Versions page's release
+  heading and install button while hidden, the hotstring editor's move list
+  and its warning heading. Local scans of every frame found none left, so
+  both HTML_CodeSniffer baselines keep only the hotstrings page's 4,269
+  cells of its folded text-replacement tables: opened, their pixel measure
+  took over 15 minutes per scheme on the maintainer's PC (TODO.md).
 
 ## What remains
 
