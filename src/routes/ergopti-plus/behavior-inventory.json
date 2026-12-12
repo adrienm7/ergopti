@@ -25,7 +25,7 @@
 				{
 					"file": "static/ergopti_plus/windows/hotstrings/engine/matcher/engine_main.ahk",
 					"symbol": "HSE_TryRepeatKey(MagicKey)",
-					"sha256": "50e2b3ce74066583c22f4fbbd0434d0698a8faa0e1455d009ed1ead3064bee34"
+					"sha256": "b396d435815eef0fc998637b044028175d232adb57356e894197770738033c51"
 				}
 			],
 			"macos": [
@@ -130,7 +130,7 @@
 				{
 					"file": "static/ergopti_plus/windows/hotstrings/engine/matcher/engine_main.ahk",
 					"symbol": "HSE_TryRepeatKey(MagicKey)",
-					"sha256": "50e2b3ce74066583c22f4fbbd0434d0698a8faa0e1455d009ed1ead3064bee34"
+					"sha256": "b396d435815eef0fc998637b044028175d232adb57356e894197770738033c51"
 				}
 			],
 			"macos": [
