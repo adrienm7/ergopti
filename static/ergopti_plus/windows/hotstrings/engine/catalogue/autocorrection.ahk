@@ -87,7 +87,7 @@ _HS_DeferAutocorrection() {
 			Steps.Push(Step)
 			Key := Category . "." . Section
 			if Companions.Has(Key)
-				Steps.Push({ Rows: [Companions[Key]], Register: (Run) => Run[1].Call() })
+				Steps.Push(Companions[Key])
 		}
 	}
 	CommonRefusal := HotstringsCommonAdmissionRefusal(Features)
@@ -181,7 +181,8 @@ HotstringsLanguageCategoriesOfStem(Stem) {
 ; Windows companion a section carries, if any.
 ; @param Category The catalogue category.
 ; @param Skip {Map} "category.section" keys registered elsewhere.
-; @param Companions {Map} "category.section" → function run after that section.
+; @param Companions {Map} "category.section" → { Rows, Register } step
+;     registered after that section.
 HotstringsRegisterDeclaredSections(Category, Skip, Companions) {
 	for Section in HotstringsDeclaredSections(Category) {
 		Key := Category . "." . Section
@@ -192,7 +193,7 @@ HotstringsRegisterDeclaredSections(Category, Skip, Companions) {
 			continue
 		LoadHotstringsSection(Category, Section, Feature)
 		if Companions.Has(Key)
-			Companions[Key].Call()
+			Companions[Key].Register.Call(Companions[Key].Rows)
 	}
 }
 
@@ -206,19 +207,24 @@ HotstringsRegisterDeclaredSections(Category, Skip, Companions) {
 ; ====================================================
 ; ====================================================
 
-; The Windows companions of the French autocorrection sections.
-; @returns {Map} "category.section" → companion function.
+; The Windows companions of the French autocorrection sections, as steps a
+; deferred slice can split: the elision guards register one letter per row
+; (the 26 together held a boot slice 20-38 ms).
+; @returns {Map} "category.section" → { Rows: Array, Register: Func(Rows) }.
 _HS_AutocorrectionCompanions() {
 	static Companions := Map(
-		"french_autocorrection.elision", _HS_RegisterElisionGuards,
-		"french_autocorrection.multiple_punctuation_marks", _HS_RegisterEllipsis)
+		"french_autocorrection.elision",
+			{ Rows: StrSplit("abcdefghijklmnopqrstuvwxyz"), Register: _HS_RegisterElisionGuards },
+		"french_autocorrection.multiple_punctuation_marks",
+			{ Rows: [true], Register: (*) => _HS_RegisterEllipsis() })
 	return Companions
 }
 
-; Creates all hotstrings y'a → y'a, y'b → y'b, etc. This prevents false
-; positives like writing ['key'] ➜ ['key’].
-_HS_RegisterElisionGuards() {
-	for _, Letter in StrSplit("abcdefghijklmnopqrstuvwxyz") {
+; Creates the hotstrings y'a → y'a, y'b → y'b, etc. for the given letters. This
+; prevents false positives like writing ['key'] ➜ ['key’].
+; @param Letters {Array} The letters to guard.
+_HS_RegisterElisionGuards(Letters) {
+	for _, Letter in Letters {
 		CreateCaseSensitiveHotstrings(
 			"*?", "y'" . Letter, "y'" . Letter,
 			Map("TimeActivationSeconds", HotstringsResolve("french_autocorrection", "elision").Delay)

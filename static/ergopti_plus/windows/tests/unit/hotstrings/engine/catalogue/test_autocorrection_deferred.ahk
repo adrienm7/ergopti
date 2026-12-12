@@ -78,6 +78,15 @@ _ACD_MatcherTable() {
 	return { Text: Text, Specs: BySeq.Count }
 }
 
+; How many specs the registry holds.
+_ACD_SpecCount() {
+	global HSE_RegistryByGroup
+	Count := 0
+	for Group, Specs in HSE_RegistryByGroup
+		Count += Specs.Length
+	return Count
+}
+
 ; The registration around the autocorrection: one inline spec before and one
 ; after, the later one sharing a trigger with a French autocorrection row so the
 ; tie-break is exercised.
@@ -117,14 +126,20 @@ TestACD_DeferredTableEqualsInline() {
 		for Group in HSE_RegistryByGroup
 			AssertFalse(InStr(Group, "autocorrection."), "no autocorrection spec registers before ready: " . Group)
 		; Critical keeps the gap timer each slice arms from running one in between.
+		; A spent budget ends each slice after one item, so the largest spec count
+		; one slice adds is the largest item: the 26 elision guards as one item
+		; held a live slice 20-38 ms.
 		PreviousCritical := Critical("On")
-		Slices := 0
+		Slices := 0, LargestItem := 0
 		while HSE_DeferredRegistrationPending() {
-			HSE_DeferredRegistrationSlice()
+			Before := _ACD_SpecCount()
+			HSE_DeferredRegistrationSlice(0)
+			LargestItem := Max(LargestItem, _ACD_SpecCount() - Before)
 			Slices += 1
 		}
 		Critical(PreviousCritical)
 		AssertTrue(Slices > 1, "the autocorrection registers across several slices, got " . Slices)
+		AssertTrue(LargestItem <= 32, "no queued item registers more than one catalogue row's variants (21 at most), the largest added " . LargestItem)
 		Deferred := _ACD_MatcherTable()
 		AssertEqual(Inline.Specs, Deferred.Specs, "the deferred pass registers every spec")
 		AssertTrue(Inline.Text == Deferred.Text, "the deferred matcher table equals the inline one")
