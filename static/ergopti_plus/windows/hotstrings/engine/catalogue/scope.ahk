@@ -58,15 +58,15 @@ HotstringsScopeApply(Mode, Options := unset) {
  * @returns {Func} The memory swap.
  */
 _HotstringsScopeLiveState(ConfigPath, Rows, Images) {
-	Terminators := 0
+	Records := 0
 	for Candidate in Images {
 		if StrCompare(Candidate.path, ConfigPath, false) != 0
 			continue
 		Content := Candidate.image["content"]
-		Terminators := HotstringsTerminatorRecordsResolve(TOML_ParseDocument(Content))
-		Terminators.Source := Content
+		Records := HotstringsTerminatorRecordsResolve(TOML_ParseDocument(Content))
+		Records.Source := Content
 	}
-	if !(Terminators is Object)
+	if !(Records is Object)
 		throw Error("The hotstrings scope rendered no config.toml image.")
 	Prefix := "hotstrings.personal."
 	for Row in Rows {
@@ -81,7 +81,7 @@ _HotstringsScopeLiveState(ConfigPath, Rows, Images) {
 	Publish() {
 		global _HotstringsTerminatorRecords, HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
 		Swap.Call()
-		_HotstringsTerminatorRecords := Terminators
+		_HotstringsTerminatorRecords := Records
 		Strings := HotstringsTerminatorStrings()
 		HSE_WORD_TERMINATORS := Strings.Word
 		HSE_CONSUMED_DELIMITERS := Strings.Consumed
