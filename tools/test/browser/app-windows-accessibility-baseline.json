@@ -13,14 +13,6 @@
 	"hotstring_editor | light | search | visible-label": 1,
 	"hotstring_editor | light | section form | visible-label": 1,
 	"hotstring_editor | light | selection | visible-label": 2,
-	"metrics_typing | light | app-filter | visible-label": 3,
-	"metrics_typing | light | banners | visible-label": 3,
-	"metrics_typing | light | filled | visible-label": 3,
-	"metrics_typing | light | heatmap-key | visible-label": 3,
-	"metrics_typing | light | tab-bg | visible-label": 3,
-	"metrics_typing | light | tab-kc | visible-label": 3,
-	"metrics_typing | light | tab-sc | visible-label": 3,
-	"metrics_typing | light | tab-w | visible-label": 3,
 	"model_browser | light | filled | visible-label": 3,
 	"model_browser | light | unfolded | visible-label": 3
 }

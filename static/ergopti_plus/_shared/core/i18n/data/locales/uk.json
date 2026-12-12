@@ -5043,6 +5043,7 @@
 	"ui_typing.key_tab": "Tab",
 	"ui_typing.label_from": "З:",
 	"ui_typing.label_to": "По:",
+	"ui_typing.label_pause_threshold": "Поріг паузи",
 	"ui_typing.lbl_accepted": "Прийнято",
 	"ui_typing.lbl_active_ratio": "Коефіцієнт активності",
 	"ui_typing.lbl_activity": "Активність",

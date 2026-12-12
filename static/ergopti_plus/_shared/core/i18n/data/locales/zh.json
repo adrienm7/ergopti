@@ -5043,6 +5043,7 @@
 	"ui_typing.key_tab": "Tab",
 	"ui_typing.label_from": "从：",
 	"ui_typing.label_to": "至：",
+	"ui_typing.label_pause_threshold": "暂停阈值",
 	"ui_typing.lbl_accepted": "已接受",
 	"ui_typing.lbl_active_ratio": "活跃比率",
 	"ui_typing.lbl_activity": "活动",

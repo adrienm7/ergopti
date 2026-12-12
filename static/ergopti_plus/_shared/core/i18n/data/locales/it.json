@@ -5043,6 +5043,7 @@
 	"ui_typing.key_tab": "Tab",
 	"ui_typing.label_from": "Da:",
 	"ui_typing.label_to": "A:",
+	"ui_typing.label_pause_threshold": "Soglia di pausa",
 	"ui_typing.lbl_accepted": "Accettato",
 	"ui_typing.lbl_active_ratio": "Ratio attivo",
 	"ui_typing.lbl_activity": "Attività",

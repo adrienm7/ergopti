@@ -1932,6 +1932,24 @@ ratcheted.
   pages at 1440 by 900, dark scheme, were taken from the local build before
   and after this pass (kept outside the repository).
 
+## Twenty-first pass, the metrics window and the measured counts (2026-12-12, Paris time)
+
+- **Visible labels.** The typing metrics window's period list, pause
+  threshold list and word search were named only by a title or a hidden
+  label (`visible-label`, WCAG 3.3.2 and 2.5.3). Each now shows its label,
+  in the 21 locales; the app windows gate counts none in its eight states
+  and its baseline rows are gone.
+- **Reflow, found on the way.** At 320 px and at 400 % zoom the window
+  scrolled sideways (the period fields did not wrap) and the filters that
+  wrapped sat under the fixed header, out of reach: the page now scrolls as
+  a whole on a narrow window, the filter buttons grow with their text, and
+  the search label wraps beside the sequence heading instead of over it.
+- **Counts.** The CI run of 2026-12-10 (`c5e6306327`, both site lots
+  agreeing) measured the site's HTML_CodeSniffer rows the twentieth pass
+  could not finish locally: 9,742 errors per locale fell to 8,602, all but
+  four in unrendered rows, and the Studio's 49 clipped texts at 400 % to
+  none. Both locales' baselines hold those counts.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

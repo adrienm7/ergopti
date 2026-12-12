@@ -5043,6 +5043,7 @@
 	"ui_typing.key_tab": "Tab",
 	"ui_typing.label_from": "Från:",
 	"ui_typing.label_to": "Till:",
+	"ui_typing.label_pause_threshold": "Pauströskel",
 	"ui_typing.lbl_accepted": "Accepterad",
 	"ui_typing.lbl_active_ratio": "Aktivitetsandel",
 	"ui_typing.lbl_activity": "Aktivitet",

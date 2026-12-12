@@ -5043,6 +5043,7 @@
 	"ui_typing.key_tab": "Tab",
 	"ui_typing.label_from": "Od:",
 	"ui_typing.label_to": "Do:",
+	"ui_typing.label_pause_threshold": "Práh přestávky",
 	"ui_typing.lbl_accepted": "Přijato",
 	"ui_typing.lbl_active_ratio": "Poměr aktivity",
 	"ui_typing.lbl_activity": "Aktivita",

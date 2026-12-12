@@ -5043,6 +5043,7 @@
 	"ui_typing.key_tab": "Tab",
 	"ui_typing.label_from": "Van:",
 	"ui_typing.label_to": "Tot:",
+	"ui_typing.label_pause_threshold": "Pauze-drempel",
 	"ui_typing.lbl_accepted": "Geaccepteerd",
 	"ui_typing.lbl_active_ratio": "Actieve ratio",
 	"ui_typing.lbl_activity": "Activiteit",

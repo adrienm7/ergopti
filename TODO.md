@@ -189,14 +189,22 @@ site, Ergopti+ and every app window); every new page or window is held to it fro
       over one, glyphs painted by a gradient) is measured on the pixels (`.Pixels`); the app windows' baseline is
       empty. The site texts that then failed on their pixels, all from the site's palette (1,132 in English and 1,140
       in French on the Linux runner), read at 7:1 locally since 2026-12-09 with the palette the maintainer approved
-      (twentieth pass, docs/memory/maintainer-decisions.md). Left: lower the contrast rows of
-      `site-htmlcs-baseline.json` and `site-htmlcs-baseline.fr.json` to the counts of the first CI run that scans
-      it (`--update-baseline`, both locales), down to their unrendered rows.
-- [ ] **[CODE] Visible labels in the metrics window (2026-12-08).** Framed in the Ergopti+ features page, the
-      typing metrics window is scanned since the pixel contrast check scrolls the page (it loaded lazily before): its
-      period shortcut, pause threshold and a third settings list show no visible label (`visible-label`, WCAG 3.3.2
-      and 2.5.3), pinned in `site-accessibility-baseline.json`
-      ([twentieth pass](docs/audits/accessibility/README.md#twentieth-pass-the-sites-palette-at-71-2026-12-08-paris-time)).
+      (twentieth pass, docs/memory/maintainer-decisions.md). Since 2026-12-12 both locales' baselines hold the counts the
+      CI run of 2026-12-10 measured (`c5e6306327`, both site lots agreeing): the errors outside the unrendered rows fell from 1,132 to 4 per
+      locale (9,742 errors to 8,602), the Studio’s 49 clipped texts at 400 % went with them, and only their unrendered rows are left, plus one
+      pixel contrast error on each of `/ergopti-plus/fonctionnalites` and `/ergopti-plus/installation` (both
+      schemes). Left: find and fix those two (the CI log names a row's nodes only once it regresses: scan the two
+      pages with `--only`), then the unrendered rows (the hotstrings page's 4,269 hidden rows, the FAQ's 8, and the
+      Studio frames' hidden controls).
+- [ ] **[CODE] Visible labels in the metrics window (2026-12-08).** The typing metrics window's period list, pause
+      threshold list and word search showed no visible label (`visible-label`, WCAG 3.3.2 and 2.5.3). Since
+      2026-12-12 each shows one, in the 21 locales, and the app windows gate measures none left in any of its eight
+      states (its baseline rows are gone, so they cannot come back). Left: lower the
+      `/ergopti-plus/fonctionnalites` frame row of `site-accessibility-baseline.json` and its `.fr` twin to the
+      first CI run's count (it prints the row under « fewer violations »), and the window's rows of
+      `app-windows-zoom-baseline.json`: the same change ended its sideways scroll at 320 px and 400 % (the page
+      now scrolls as a whole on a narrow window), 1,718 elements to 1,418 in a local scan, and its rows of
+      `app-windows-reading-baseline.json` (the filter buttons grow with their text: 337 clipped elements to 3).
 
 The site and the Studio pages are scanned by axe-core in CI (tools/test/browser/site-accessibility.playwright.cjs,
 ratchet baseline beside it, findings in [docs/audits/accessibility/](docs/audits/accessibility/README.md)); lower the
