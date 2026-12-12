@@ -2010,25 +2010,6 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["it"]
 		},
-		"menu.debug.window_spy": {
-			"reason": "brand-or-feature-name",
-			"locales": [
-				"ar",
-				"da",
-				"de",
-				"es",
-				"fr",
-				"he",
-				"hi",
-				"it",
-				"ko",
-				"nl",
-				"no",
-				"pl",
-				"sv",
-				"tr"
-			]
-		},
 		"menu.extensions.header": {
 			"reason": "loanword-or-cognate",
 			"locales": ["fr"]
@@ -2544,25 +2525,6 @@
 		"sg_actions.open_console": {
 			"reason": "loanword-or-cognate",
 			"locales": ["fr", "it", "nl", "pt"]
-		},
-		"sg_actions.open_window_spy": {
-			"reason": "brand-or-feature-name",
-			"locales": [
-				"ar",
-				"da",
-				"de",
-				"es",
-				"fr",
-				"he",
-				"hi",
-				"it",
-				"ko",
-				"nl",
-				"no",
-				"pl",
-				"sv",
-				"tr"
-			]
 		},
 		"sg_actions.opt_backspace": {
 			"reason": "keyboard-key-name",
