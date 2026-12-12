@@ -154,6 +154,7 @@ helpers.describe("wpm readouts: the shared canon", function()
 			for _, number in ipairs({ "1", "7", "11", "42", "71", "111", "142", "100", "888" }) do
 				local widths = {}
 				for char in number:gmatch("%d") do widths[#widths + 1] = em[char] * g.font_px end
+				helpers.assert_eq(#widths, #number, number .. " measures one width per digit")
 				local row = Model.icon_digit_layout(widths, g.gap_px, 0.7 * g.font_px, side, g.available_px,
 					g.min_width_scale)
 				local last = #widths
