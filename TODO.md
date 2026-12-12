@@ -594,17 +594,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
     probes raises it, the teardown writes the shared `cause` (`FieldRun_ShutdownCause`) and the next start tells the
     run (`FieldRun_TakeInterruptedInApp`, `FieldReport_ShowInterruptedRun`); the input probe window says what it
     types and has « Passer ce test » (`skipped_by_person`). Left: `hotstring_roundtrip` failed on the maintainer's Mac while
-    hotstrings worked by hand: the step now reports the keymap gate's refusal (`selftest_gate`) and `field_empty`,
-    read them from the next report before changing the gate.
-  - **Field points still without an automatic driver step.** Linux: done. The collector's four probe steps are now
-    the daemon's field run step `field_setup` (check `setup`, `linux/diagnostics/engine/field_check/setup_check.lua`:
-    `/dev/uinput` writable, an evdev node readable, the systemd user unit enabled, a polkit agent running, the
-    compositor focus source ready), so the in-app run and the collector both decide `physical_acceptance` and
-    `wayland_focus` by it. Windows: `TODO-tests-windows.md`
-    carries no `field-point` ids and no `field_todo_coverage.json`, so its report would name steps only. macOS: every
-    literal step has its `field_check.step.*` label; the ids built at run time (`host_<name>`, `server_<id>`,
-    `tap_<name>`, `idle_timer_<n>`, `memory_region_<n>`, `menu_slowest_<n>`, `app_crash_<process>`) keep their code,
-    whose suffix names the subject.
+    hotstrings worked by hand: the step now reports the keymap gate's refusal (`selftest_gate`: another window had
+    the focus, no field report running, no typing step published, duplicate delivery or the keymap's check raised)
+    and `field_empty` in plain words in every locale (`test_step_labels.lua`); read them from the next report before
+    changing the gate.
 
 ### Linux
 
