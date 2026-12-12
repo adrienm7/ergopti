@@ -123,7 +123,7 @@ _LSV_MessagesCorpus() {
 
 /** The Ollama and the remote builders both send the shared shape: the typed text last. */
 _LSV_Messages(Vector) {
-	Sent := _LLM_Ollama_BuildMessages(Vector["template"], Vector["context"], Vector["tail"], "llama3.2:1b")
+	Sent := _LLM_Ollama_BuildMessages(Vector["template"], Vector["context"], Vector["tail"])
 	Expect := Vector["expect"]
 	AssertEqual(Expect.Length, Sent.Length, Vector["id"] . ": Ollama message count")
 	for Index, Message in Expect {
@@ -135,10 +135,11 @@ _LSV_Messages(Vector) {
 	AssertEqual(Expect[Expect.Length]["content"], Remote["user"], Vector["id"] . ": remote user")
 }
 
-; A reasoning model's switch-off goes with the instructions, never after the text.
-_LSV_NoThinkBeforeTheText() {
-	Sent := _LLM_Ollama_BuildMessages("Continue.`n`nUser context: {context}", "du texte ", "texte ", "qwen3.5:0.8b")
-	AssertEqual("Continue.`n`nUser context: `n`n/no_think", Sent[1]["content"])
+; The turns carry no reasoning switch, whatever the model: the request's
+; think field switches reasoning off, no prompt suffix (AI-02).
+_LSV_NoThinkSuffix() {
+	Sent := _LLM_Ollama_BuildMessages("Continue.`n`nUser context: {context}", "du texte ", "texte ")
+	AssertEqual("Continue.`n`nUser context: ", Sent[1]["content"], "the instructions as the shared builder sends them")
 	AssertEqual("du texte ", Sent[Sent.Length]["content"], "the typed text stays last")
 }
 
@@ -178,6 +179,6 @@ _LSV_Register() {
 		throw Error("The prompt message corpus requires explicit review.")
 	for Vector in Messages["vectors"]
 		Test("llm shared vectors: prompt messages " . Vector["id"], _LSV_Messages.Bind(Vector))
-	Test("llm shared vectors: /no_think goes before the typed text", _LSV_NoThinkBeforeTheText)
+	Test("llm shared vectors: a reasoning model gets no /no_think suffix (ai-02)", _LSV_NoThinkSuffix)
 }
 _LSV_Register()

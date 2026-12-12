@@ -76,7 +76,8 @@ The default profile is `basic`, with `max_words = 15`, so
   with an empty `{context}`, is the system message and the typed text is the
   user message, **last**. The `basic` template also ends with
   `User context: {context}`, so a path that substitutes it in place keeps the
-  text last too, and `/no_think` goes before the text.
+  text last too. A reasoning model is switched off by the request's `think`
+  field alone, with no prompt suffix (since 2026-12-12 on Windows too).
 - Before, Windows sent the whole template with the context substituted **in
   the middle**, as one user message (Ollama), or as the system message
   (remote). macOS and Linux already sent the context as the user message.
