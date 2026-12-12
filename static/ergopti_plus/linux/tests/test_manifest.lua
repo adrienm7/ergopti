@@ -701,6 +701,7 @@ return {
 	"tests.unit.dictionary.test_dictionary_settings",
 	"tests.unit.dictionary.test_dictionary_daemon",
 	"tests.unit.core.ui.tooltip.test_category_glyph_preview",
+	"tests.unit.core.ui.tooltip.test_preview_render_throttle",
 	"tests.unit.hotstrings.engine.injector.test_caps_lock",
 	"tests.unit.hotstrings.engine.injector.test_erase_pacing",
 	"tests.unit.hotstrings.engine.injector.test_inline_completion_erase",

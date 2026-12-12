@@ -271,20 +271,23 @@ h.describe("dynamic dry-run Main dispatch", function()
 	end
 end)
 
---- A preview owner that answers `show` with the given verdicts and records offers.
---- @param verdicts table Booleans returned by successive `show` calls; the last repeats.
+--- A preview owner that draws each request with the given verdicts and records offers.
+--- The draw runs at once, as the throttle window closing would run it.
+--- @param verdicts table Booleans of successive draws; the last repeats.
 --- @return table preview
---- @return table offers One `{ rows = {...}, shown = boolean }` per `show` call.
+--- @return table offers One `{ rows = {...}, shown = boolean }` per request.
 local function recording_preview(verdicts)
 	local offers = {}
 	local preview = {
 		is_visible = function() return false end, is_showing = function() return false end,
+		is_offered = function() return false end,
 		hide = function() end,
-		show = function(candidates)
+		request = function(candidates, _kind, on_drawn)
 			local rows = {}
 			for index, candidate in ipairs(candidates) do rows[index] = candidate end
 			local shown = verdicts[math.min(#offers + 1, #verdicts)]
 			offers[#offers + 1] = { rows = rows, shown = shown }
+			if shown and on_drawn then on_drawn(candidates) end
 			return shown
 		end,
 	}

@@ -1702,11 +1702,11 @@ local function main()
 		local destination = secure_focus_guard.capture_text_owner()
 
 		-- The preview describes the buffer as it was; the character being typed
-		-- now changes it. Dismissed here rather than redrawn, because the redraw
-		-- (if any) happens below once the engine has re-evaluated.
+		-- now changes it. It is not hidden here: the request below replaces or
+		-- hides it once the engine has re-evaluated, so a word being typed keeps
+		-- one bubble instead of hiding and drawing it again on every character.
 		-- A row on offer before this key keeps the dictionary layer silent on it.
-		local preview_was_showing = tooltip_preview ~= nil and tooltip_preview.is_showing() == true
-		if tooltip_preview and tooltip_preview.is_visible() then tooltip_preview.hide() end
+		local preview_was_showing = tooltip_preview ~= nil and tooltip_preview.is_offered() == true
 
 		-- Any keystroke that is not the immediate Backspace ends the undo window.
 		-- Kept this narrow deliberately: an undo that survived a word of typing
@@ -1997,8 +1997,9 @@ local function main()
 		-- lgi installed and the renderer reporting itself available, and the four
 		-- toggles above it governed nothing.
 		--
-		-- Skipped entirely when an expansion just fired: the bubble describes what
+		-- Hidden at once when an expansion just fired: the bubble describes what
 		-- is ABOUT to happen, and after a match the buffer no longer says that.
+		if tooltip_preview and result then tooltip_preview.hide() end
 		if tooltip_preview and not result then
 			local ok_preview, err_preview = pcall(function()
 				local candidates = engine:candidates(PREVIEW_MAX_CANDIDATES)
@@ -2030,22 +2031,24 @@ local function main()
 				-- is the family about to validate; "autocorrect" otherwise. The kind
 				-- decides which of the four toggles gates the bubble.
 				local kind = (ch == MagicKey.get()) and "star" or "autocorrect"
-				-- `show` answers false when a toggle, the category or the renderer
-				-- refused the bubble: that offer was never seen, so it is neither
-				-- counted nor allowed to deduplicate the next, visible one.
-				if tooltip_preview.show(candidates, kind) ~= true then return end
-
-				-- Counted once per DISTINCT offer, not once per keystroke. The bubble
-				-- redraws on every character while the same candidate stays on top,
-				-- and counting each redraw would inflate the denominator without
-				-- bound — the acceptance rate would fall towards zero the longer the
-				-- user hesitated, which is backwards.
-				local top = candidates[1]
-				local offered = type(top) == "table" and (top.trigger or top.key or top.label) or tostring(top)
-				if offered and offered ~= _last_offered then
-					_last_offered = offered
-					if _metrics_admitted then keystats.record_suggestion(app_id, "hotstring", now_ms) end
-				end
+				-- Drawn once the throttle window closes, off this keystroke. Only a
+				-- drawn offer is counted: one refused (a toggle, the category or the
+				-- renderer) or replaced by the next key before its draw was never
+				-- seen, so it neither counts nor deduplicates the next, visible one.
+				local metrics_admitted = _metrics_admitted
+				tooltip_preview.request(candidates, kind, function(drawn)
+					-- Counted once per DISTINCT offer, not once per keystroke. The bubble
+					-- redraws while the same candidate stays on top, and counting each
+					-- redraw would inflate the denominator without bound — the
+					-- acceptance rate would fall towards zero the longer the user
+					-- hesitated, which is backwards.
+					local top = drawn[1]
+					local offered = type(top) == "table" and (top.trigger or top.key or top.label) or tostring(top)
+					if offered and offered ~= _last_offered then
+						_last_offered = offered
+						if metrics_admitted then keystats.record_suggestion(app_id, "hotstring", now_ms) end
+					end
+				end)
 			end)
 			if not ok_preview then
 				Logger.error(LOG, "Preview failed: %s", tostring(err_preview))
@@ -2072,7 +2075,7 @@ local function main()
 						app_id = app_id,
 						-- The preview's own rows: the window also shows AI suggestions.
 						hotstring_preview_visible = tooltip_preview
-							and tooltip_preview.is_showing() or false,
+							and tooltip_preview.is_offered() or false,
 					})
 				end)
 				-- Its error type is recorded: a discarded raise left later triggers silent.
@@ -2137,7 +2140,7 @@ local function main()
 				expanded = result ~= nil, is_terminator = is_terminator,
 				buffer = engine:current_buffer(), at_boundary = engine:buffer_starts_at_word_boundary(),
 				app_id = _cached_app_id, is_terminator_char = terminators_mod.is_terminator,
-				preview_showing = tooltip_preview ~= nil and tooltip_preview.is_showing() == true,
+				preview_showing = tooltip_preview ~= nil and tooltip_preview.is_offered() == true,
 				blocked = secure_focus_guard.blocks_text(),
 			})
 		end
@@ -2249,7 +2252,7 @@ local function main()
 			is_paused     = script_actions.is_paused,
 			privacy_guard = secure_focus_guard.blocks_text,
 			privacy_context = secure_focus_guard.current_context,
-			hotstring_preview_showing = tooltip_preview and tooltip_preview.is_showing or nil,
+			hotstring_preview_showing = tooltip_preview and tooltip_preview.is_offered or nil,
 			-- How a manual prediction request says why it was refused: the daemon's
 			-- one transient surface outside the prediction overlay.
 			notify        = function(text)
