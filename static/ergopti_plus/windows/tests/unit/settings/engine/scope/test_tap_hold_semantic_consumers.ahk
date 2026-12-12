@@ -105,14 +105,22 @@ _THS_ReportAndImport(Shape, Recommended) {
 	}
 }
 
+; The scope applies live (64392c7895): it settles its two-file journal in this
+; process and publishes the map it wrote, where it once reloaded the driver.
 _THS_Scope(Shape, Mode) {
-	global _SharedDir, TapHold
+	global _SharedDir, TapHold, GestureActionParameters, CategoryEnabled
 	Source := _THS_Source(Shape), Fixture := _THS_Fixture(Source)
 	Saved := IsSet(TapHold) ? TapHold : unset
-	Bundle := 0, Refusal := 0
-	Launch(_Success, Borrowed, Refused) {
-		Bundle := Borrowed, Refusal := Refused
+	OldParameters := GestureActionParameters, OldCategories := CategoryEnabled
+	OldGateFeatures := MasterGateState()["features"], OldGateTapHold := MasterGateState()["tap_hold"]
+	Bundle := 0, Launches := 0, Follows := []
+	Launch(_Success, Borrowed, _Refused) {
+		Bundle := Borrowed, Launches += 1
 		return true
+	}
+	Follow(Reason, _KeyId, _RebuildFn) {
+		Follows.Push(Reason)
+		return 1
 	}
 	try {
 		Defaults := _SharedDir . "\tap_hold\data\defaults.toml"
@@ -121,6 +129,7 @@ _THS_Scope(Shape, Mode) {
 		Fixture.options["tap_hold_path"] := Fixture.tap
 		Fixture.options["tap_hold_defaults"] := Defaults
 		Fixture.options["reload"] := Launch
+		Fixture.options["follow"] := Follow
 		Commands := _TH_ScopeCommands(Fixture.options)
 		Receipt := (Commands[Mode == "clear" ? "scope_clear" : "scope_restore"])()
 		; The preset's other keys would be new tables through the inline owner, which
@@ -128,10 +137,12 @@ _THS_Scope(Shape, Mode) {
 		if Shape == "inline" && Mode != "clear" {
 			AssertEqual("refused", Receipt["status"])
 			AssertTrue(FSUtf8ExactMatches(Fixture.tap, Source), "the refusal leaves the file untouched")
+			AssertEqual(ObjPtr(Before), ObjPtr(TapHold), "a refusal preserves the running remapping map")
 			return
 		}
-		AssertEqual("pending", Receipt["status"], "the real submenu command reaches its two-file handoff")
-		AssertEqual(ObjPtr(Before), ObjPtr(TapHold), "pending publication preserves the running remapping map")
+		AssertEqual("committed", Receipt["status"], "the real submenu command settles its two-file scope in this process")
+		AssertEqual(0, Launches, "the scope no longer reloads the driver")
+		AssertEqual(1, Follows.Length, "the scope is followed like a tap-hold command")
 		After := FSReadUtf8Exact(Fixture.tap)
 		_THS_AssertForeign(After)
 		if Shape == "inline"
@@ -149,14 +160,17 @@ _THS_Scope(Shape, Mode) {
 					AssertEqual(Value, Reloaded["keys"][KeyId][Field], KeyId . "." . Field)
 			}
 		}
-		Refusal.Call("native close refused")
-		AssertEqual("refused", Receipt["status"])
-		AssertTrue(FSUtf8ExactMatches(Fixture.tap, Source), "late refusal restores the exact authored tap-hold source")
-		AssertTrue(FSUtf8ExactMatches(Fixture.path, Fixture.source), "the master switch source also rolls back exactly")
+		; The running driver now holds what the next boot would read.
+		AssertTrue(ObjPtr(Before) != ObjPtr(TapHold), "the scope publishes a new remapping map")
+		AssertEqual(Reloaded["keys"].Count, TapHold["keys"].Count, "the live keys are the written ones")
+		AssertEqual(TapHoldIsActive(Reloaded, "caps_lock"), TapHoldIsActive(TapHold, "caps_lock"),
+			"an alias the file no longer admits stops remapping live")
 	} finally {
 		if Bundle is Object
 			_ConfigWriteTerminalRelease(Bundle)
 		TapHold := IsSet(Saved) ? Saved : unset
+		GestureActionParameters := OldParameters, CategoryEnabled := OldCategories
+		MasterGateState()["features"] := OldGateFeatures, MasterGateState()["tap_hold"] := OldGateTapHold
 		_THS_Cleanup(Fixture)
 	}
 }
@@ -202,7 +216,7 @@ for _THS_Shape in ["dotted", "quoted", "inline"] {
 		Test("tap-hold semantic consumers: " . _THS_Shape . " reports " . (_THS_Recommended ? "recommended" : "customised")
 			. " and protects imports (tap-hold-semantic-consumers)", _THS_ReportAndImport.Bind(_THS_Shape, _THS_Recommended))
 	for _THS_Mode in ["clear", "recommended"]
-		Test("tap-hold semantic consumers: " . _THS_Shape . " " . _THS_Mode . " reaches restart and rollback (tap-hold-semantic-consumers)",
+		Test("tap-hold semantic consumers: " . _THS_Shape . " " . _THS_Mode . " applies live (tap-hold-semantic-consumers)",
 			_THS_Scope.Bind(_THS_Shape, _THS_Mode))
 }
 Test("tap-hold semantic consumers: inheritance keeps the runtime Boolean contract (tap-hold-semantic-consumers)", _THS_InheritanceIntent)
