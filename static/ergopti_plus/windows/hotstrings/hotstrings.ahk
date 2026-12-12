@@ -42,9 +42,9 @@
 ; restarting the script via Reload. Called once at boot from ErgoptiPlus.ahk
 ; right after the #Include, and again on every live hotstring toggle.
 ;
-; ``DeferHeavy`` is the boot's: the emoji and symbol sections keep their rank but
-; register after ready, in slices (RegisterEmojisSymbolsDeferred), and the boot
-; starts them once ready. A live rebuild passes false so it atomically returns a
+; ``DeferHeavy`` is the boot's: the autocorrection sections (_HS_DeferAutocorrection)
+; and the emoji and symbol sections (RegisterEmojisSymbolsDeferred) keep their
+; rank but register after ready, in slices, and the boot starts them once ready. A live rebuild passes false so it atomically returns a
 ; complete registry, and drops a deferred job still pending. ColdBoot is reserved
 ; for the sole startup call: unavailable common families are classified while
 ; unrelated registrars still run. Live callers refuse before the first registry
@@ -77,7 +77,7 @@ RegisterAllHotstrings(DeferHeavy := false, ColdBoot := false) {
 	SpaceAroundSymbols := (_SpaceNode.Has("enabled") and _SpaceNode["enabled"]) ? " " : ""
 
 	_HS_RegisterDistancesAndRolls()
-	_HS_RegisterAutocorrection()
+	_HS_RegisterAutocorrection(DeferHeavy)
 	_HS_RegisterTextExpansionAndDynamic(DeferHeavy)
 	_HS_RegisterPersonal()
 	HotstringExtensions_Register(Features, _HotstringExtensionPacks, IsCategoryGated("Hotstrings"))

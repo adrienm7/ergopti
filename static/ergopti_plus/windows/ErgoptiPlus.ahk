@@ -1481,10 +1481,12 @@ BootProfile_Mark("Layout/shortcuts/tap-holds + AltGr registered")
 ; process stuck on the AltGr layer for the first keystrokes (transient
 ; « AltGr bloqué »). See _ReleasePhantomModifiers in core/lifecycle/engine/lifecycle.ahk.
 _ReleasePhantomModifiers()
-; Every trigger registers before ready except the emoji and symbol sections (about
-; 1,600 rows, 400 ms): their sequence block is reserved at their inline
-; position, so the collision tie-break is unchanged, and their rows register in
-; slices of a few tens of ms once ready (HSE_DeferredRegistrationStart below). An
+; Every trigger registers before ready except the autocorrection (0.3-0.6 s;
+; maintainer decision of 12 December 2026: about a second without it after each
+; load) and the emoji and symbol sections (about 1,600 rows): their sequence
+; blocks are reserved at their inline positions, so the collision tie-break is
+; unchanged, and their rows register in slices of at most about 20 ms once ready
+; (HSE_DeferredRegistrationStart below). An
 ; earlier deferral ran them as one 1.5 s-late block that stalled the first typing
 ; burst; a slice holds the keyboard for at most its budget. The preview catalogue
 ; is built from the cache, complete, before ready.
@@ -1557,7 +1559,7 @@ PerfCount("config_migrate.registry_deep_compares", ConfigMigrateRegistryDeepComp
 PerfCounters_Flush()
 LoggerSuccess("ErgoptiPlus", "Driver fully initialised — ready.")
 _DriverBootTailPending := false
-; The emoji and symbol rows the hotstring stage queued at their boot rank.
+; The autocorrection, emoji and symbol rows the hotstring stage queued at their boot rank.
 HSE_DeferredRegistrationStart()
 ; The prefix watcher's trigger index feeds near-miss analytics and catalogue
 ; diagnostics, never expansion or the preview row, so it is built once ready

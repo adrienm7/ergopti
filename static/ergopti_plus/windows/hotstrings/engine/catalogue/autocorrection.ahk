@@ -24,9 +24,17 @@
 ; ==================================================================
 
 ; Registers all Section 3 (autocorrection) hotstrings.
-; Called once by RegisterAllHotstrings() in hotstrings/hotstrings.ahk.
-_HS_RegisterAutocorrection() {
+; Called once by RegisterAllHotstrings() in hotstrings/hotstrings.ahk. On the
+; boot pass (Defer) the sections keep their rank but register after ready, in
+; slices (maintainer decision of 12 December 2026: about a second without
+; autocorrection after each load, for 0.3-0.6 s less boot).
+; @param Defer {Boolean} Whether to queue the sections after ready.
+_HS_RegisterAutocorrection(Defer := false) {
 	global Features
+	if (Defer and _HS_DeferAutocorrection()) {
+		try BootProfile_Mark("HS sub: autocorrection deferred")
+		return
+	}
 
 
 
@@ -55,6 +63,57 @@ _HS_RegisterAutocorrection() {
 	else
 		try LoggerError("Hotstrings", CommonRefusal)
 	try BootProfile_Mark("HS sub: common autocorrection registered")
+}
+
+; The boot load of the autocorrection: the same sections, companions and common
+; families _HS_RegisterAutocorrection walks, in its order, queued behind a
+; sequence block reserved here (HSE_DeferRegistration), so every later
+; registration loses the ties it loses inline. A section the bundled cache does
+; not serve (a layout-bound file) is read from disk, which a slice under Critical
+; must not do: then nothing is queued and the caller loads them all inline.
+; @returns {Boolean} Whether the sections were queued.
+_HS_DeferAutocorrection() {
+	global Features
+	Steps := []
+	Companions := _HS_AutocorrectionCompanions()
+	for Category in HotstringsLanguageCategoriesOfStem("autocorrection") {
+		for Section in HotstringsDeclaredSections(Category) {
+			Feature := HotstringsSectionFeature(Category, Section)
+			if !Feature["enabled"]
+				continue
+			Step := HotstringsSectionCachedRows(Category, Section, Feature)
+			if !Step
+				return _HS_AutocorrectionNotDeferred(Category, Section)
+			Steps.Push(Step)
+			Key := Category . "." . Section
+			if Companions.Has(Key)
+				Steps.Push({ Rows: [Companions[Key]], Register: (Run) => Run[1].Call() })
+		}
+	}
+	CommonRefusal := HotstringsCommonAdmissionRefusal(Features)
+	if CommonRefusal == "" {
+		CommonSections := Map()
+		for Section in HotstringsDeclaredSections("autocorrection")
+			CommonSections[Section] := HotstringsSectionFeature("autocorrection", Section)
+		Step := HotstringsCategoryCachedRows("autocorrection", CommonSections)
+		if !Step
+			return _HS_AutocorrectionNotDeferred("autocorrection", "")
+		Steps.Push(Step)
+	} else
+		try LoggerError("Hotstrings", CommonRefusal)
+	if Steps.Length
+		HSE_DeferRegistration("Autocorrection hotstrings", Steps)
+	return true
+}
+
+; Logs why the autocorrection loads before ready.
+; @param Category {String} The category the cache does not serve.
+; @param Section {String} Its section, or "" for the whole category.
+; @returns {Boolean} false, for the caller to return.
+_HS_AutocorrectionNotDeferred(Category, Section) {
+	LoggerInfo("Hotstrings", "[{1}{2}] is not served by the cache: the autocorrection sections load before ready.",
+		HotstringCategoryLogName(Category), Section == "" ? "" : "." . Section)
+	return false
 }
 
 

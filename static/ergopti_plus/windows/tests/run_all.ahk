@@ -610,6 +610,7 @@ InstallSendNoOps()
 #Include unit/core/text/toml/test_helpers_roundtrip.ahk
 #Include support/hotstring_registry_scope.ahk
 #Include unit/hotstrings/engine/catalogue/test_cache.ahk
+#Include unit/hotstrings/engine/catalogue/test_autocorrection_deferred.ahk
 #Include unit/hotstrings/engine/catalogue/test_language_packs.ahk
 #Include unit/settings/test_menu_languages_and_global_separator.ahk
 #Include unit/ui/menu/test_caps_word_auto_off_submenu.ahk
