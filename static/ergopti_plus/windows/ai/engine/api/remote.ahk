@@ -692,6 +692,47 @@ _LLMRemote_CurlAvailable() {
         && _HTTP_CurlRuntimeLimitSupported(CurlExe)
 }
 
+/**
+ * Validates and normalizes one remote provider base URL, as the shared
+ * _shared/ai/engine/api/base_url.lua does on macOS and Linux: userinfo, a query
+ * or fragment, whitespace, a control character or a backslash could smuggle a
+ * credential or change every endpoint appended to it, and a bracketed IPv6
+ * host keeps its port apart. The reason never quotes the URL.
+ * @param {Any} Raw - Candidate base URL.
+ * @returns {Map} "url" (scheme in lower case, no trailing slash; "" when
+ *   refused) and "reason" ("ok" or the privacy-safe refusal).
+ */
+LLM_RemoteBaseUrlNormalize(Raw) {
+    Refuse(Reason) => Map("url", "", "reason", Reason)
+    if !(Raw is String) || Raw == ""
+        return Refuse("base URL is empty")
+    if RegExMatch(Raw, "[\x00-\x20\x7F\\]")
+        return Refuse("base URL contains whitespace, a control character or a backslash")
+    if !RegExMatch(Raw, "^([A-Za-z][A-Za-z0-9+.\-]*)://([^/?#]+)(.*)$", &Parts)
+        return Refuse("base URL must include a scheme and host")
+    Scheme := StrLower(Parts[1]), Authority := Parts[2], Suffix := Parts[3]
+    if (Scheme != "http" && Scheme != "https")
+        return Refuse("base URL scheme must be http or https")
+    if InStr(Authority, "@")
+        return Refuse("base URL must not contain userinfo")
+    if RegExMatch(Suffix, "[?#]")
+        return Refuse("base URL must not contain a query or fragment")
+    Port := ""
+    if RegExMatch(Authority, "^(\[[0-9A-Fa-f:.]+\]):([0-9]+)$", &HostPort)
+            || RegExMatch(Authority, "^([^:]+):([0-9]+)$", &HostPort)
+        Host := HostPort[1], Port := HostPort[2]
+    else
+        Host := Authority
+    if !RegExMatch(Host, "^[A-Za-z0-9._\-]+$") && !RegExMatch(Host, "^\[[0-9A-Fa-f:.]+\]$")
+        return Refuse("base URL host is invalid")
+    ; Leading zeros are read as Lua's tonumber reads them; more significant
+    ; digits than 65535 has are out of range before any integer conversion.
+    Digits := LTrim(Port, "0")
+    if (Port != "" && (Digits == "" || StrLen(Digits) > 5 || Integer(Digits) > 65535))
+        return Refuse("base URL port is outside 1..65535")
+    return Map("url", RegExReplace(Scheme . "://" . Authority . Suffix, "/+$"), "reason", "ok")
+}
+
 ; Quotes a value for a curl config file. curl unescapes `\\` and `\"` inside a
 ; quoted value, so both have to be escaped here — an unescaped backslash or quote
 ; in a provider token would truncate the header and ship a malformed credential.
@@ -1458,8 +1499,10 @@ _LLMRemoteResolveEntry(Entry) {
         try LoggerError("LLM.remote", "API entry of provider '{1}' has no account address: add it again from the provider list.", ProviderId)
         return ""
     }
-    if !(BaseUrl is String) || !RegExMatch(BaseUrl, "i)^https?://[^[:space:]]+$")
+    Checked := LLM_RemoteBaseUrlNormalize(BaseUrl)
+    if (Checked["url"] == "")
         return ""
+    BaseUrl := Checked["url"]
     Token := _LLMRemoteStoredKey(Entry)
     ; A key DPAPI could not decrypt here is no key (LLM_ApiToken_Unusable).
     if LLM_ApiToken_Unusable(Token)
@@ -1706,8 +1749,8 @@ LLM_RemoteIsReady_Async(Entry, on_result, Owner := 0, Port := 0) {
     if (BaseUrl == "")
         BaseUrl := _LLMRemote_DefaultBaseUrl(ProviderId, Provider)
     Token    := _LLMRemoteStoredKey(Entry)
+    BaseUrl  := LLM_RemoteBaseUrlNormalize(BaseUrl)["url"]
     if !_LLMRemote_ConfigScalarIsSafe(BaseUrl) || BaseUrl == ""
-            || !RegExMatch(BaseUrl, "i)^https?://[^[:space:]]+$")
             || LLM_ApiToken_Unusable(Token)
             || !LocalServerAuthEntryTokenAllowed(ProviderId, Token, BaseUrl, LLM_LOCAL_API_SERVERS)
             || !_LLMRemote_ConfigScalarIsSafe(Token) {

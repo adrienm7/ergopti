@@ -1,0 +1,175 @@
+{
+	"_comment": "Remote provider base URLs: the addresses kept (normalized: scheme in lower case, no trailing slash) and the ones refused with their privacy-safe reason. _shared/ai/engine/api/base_url.lua (Linux unit suite, the module macOS and Linux both call) and its Windows twin LLM_RemoteBaseUrlNormalize (windows/ai/engine/api/remote.ahk, AHK suite) each replay this corpus.",
+	"accepted": [
+		{
+			"raw": "http://localhost",
+			"url": "http://localhost"
+		},
+		{
+			"raw": "HTTPS://api.example.test/v1///",
+			"url": "https://api.example.test/v1"
+		},
+		{
+			"raw": "http://127.0.0.1:19876/v1/",
+			"url": "http://127.0.0.1:19876/v1"
+		},
+		{
+			"raw": "https://api.example.test:65535/v1",
+			"url": "https://api.example.test:65535/v1"
+		},
+		{
+			"raw": "http://api.example.test:1",
+			"url": "http://api.example.test:1"
+		},
+		{
+			"raw": "https://[::1]/v1/",
+			"url": "https://[::1]/v1"
+		},
+		{
+			"raw": "http://[2001:db8::1]",
+			"url": "http://[2001:db8::1]"
+		},
+		{
+			"raw": "http://[::ffff:127.0.0.1]/v1",
+			"url": "http://[::ffff:127.0.0.1]/v1"
+		},
+		{
+			"raw": "http://[::1]:1/v1/",
+			"url": "http://[::1]:1/v1"
+		},
+		{
+			"raw": "https://[::1]:65535",
+			"url": "https://[::1]:65535"
+		},
+		{
+			"raw": "http://[2001:db8::1]:19876/v1",
+			"url": "http://[2001:db8::1]:19876/v1"
+		},
+		{
+			"raw": "HTTPS://[::ffff:127.0.0.1]:443/v1///",
+			"url": "https://[::ffff:127.0.0.1]:443/v1"
+		},
+		{
+			"raw": "http://[::1]:00080/v1",
+			"url": "http://[::1]:00080/v1"
+		}
+	],
+	"refused": [
+		{
+			"raw": "",
+			"reason": "base URL is empty"
+		},
+		{
+			"raw": false,
+			"reason": "base URL is empty"
+		},
+		{
+			"raw": "localhost/v1",
+			"reason": "base URL must include a scheme and host"
+		},
+		{
+			"raw": "file://localhost/v1",
+			"reason": "base URL scheme must be http or https"
+		},
+		{
+			"raw": "https://owned@localhost/v1",
+			"reason": "base URL must not contain userinfo"
+		},
+		{
+			"raw": "https://owned@[::1]:19876/v1",
+			"reason": "base URL must not contain userinfo"
+		},
+		{
+			"raw": "https://user:secret@api.example.test/v1",
+			"reason": "base URL must not contain userinfo"
+		},
+		{
+			"raw": "http://localhost/v1?token=owned",
+			"reason": "base URL must not contain a query or fragment"
+		},
+		{
+			"raw": "http://[::1]:19876/v1?token=owned",
+			"reason": "base URL must not contain a query or fragment"
+		},
+		{
+			"raw": "http://[::1]:19876/v1#owned",
+			"reason": "base URL must not contain a query or fragment"
+		},
+		{
+			"raw": "http://localhost:0/v1",
+			"reason": "base URL port is outside 1..65535"
+		},
+		{
+			"raw": "http://localhost:65536/v1",
+			"reason": "base URL port is outside 1..65535"
+		},
+		{
+			"raw": "http://localhost:99999999999999999999/v1",
+			"reason": "base URL port is outside 1..65535"
+		},
+		{
+			"raw": "http://[::1]:0/v1",
+			"reason": "base URL port is outside 1..65535"
+		},
+		{
+			"raw": "http://[::1]:65536/v1",
+			"reason": "base URL port is outside 1..65535"
+		},
+		{
+			"raw": "http://[::1]:/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[::1]:port/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[::1]:-1/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[::1]:1:2/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[::1/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://::1]:80/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[]:80/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[::1]tail:80/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[gg::1]:80/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[fe80::1%eth0]:80/v1",
+			"reason": "base URL host is invalid"
+		},
+		{
+			"raw": "http://[::1]:80/space here",
+			"reason": "base URL contains whitespace, a control character or a backslash"
+		},
+		{
+			"raw": "http://[::1]:80/line\nnext",
+			"reason": "base URL contains whitespace, a control character or a backslash"
+		},
+		{
+			"raw": "http://[::1]:80/tab\tnext",
+			"reason": "base URL contains whitespace, a control character or a backslash"
+		},
+		{
+			"raw": "http://[::1]:80/back\\slash",
+			"reason": "base URL contains whitespace, a control character or a backslash"
+		}
+	]
+}
