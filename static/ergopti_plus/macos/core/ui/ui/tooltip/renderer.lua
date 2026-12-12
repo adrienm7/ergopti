@@ -728,15 +728,18 @@ function M._row_corner_plan(i, row_count)
 	return { rounded = false, cap = "none" }
 end
 
--- Build or rebuild the stacked canvas with the correct number of elements.
+-- Build the stacked canvas once, then give it the element count of each stack.
+-- A different row count replaces the elements of the same canvas: deleting and
+-- recreating it rebuilt a native window whenever a typed character added or
+-- dropped a row, as Windows did before it redrew its preview in place.
 local function _ensure_stacked_canvas(row_count)
 	local elements = M._build_stacked_elements(row_count)
 	local needed = #elements
-	if M.stacked_canvas then
-		local current = #M.stacked_canvas
-		if current ~= needed then
-			M.stacked_canvas:delete()
-			M.stacked_canvas = nil
+	if M.stacked_canvas and #M.stacked_canvas ~= needed then
+		M.stacked_canvas:replaceElements(elements)
+		if #M.stacked_canvas ~= needed then
+			Logger.error(LOG, "Stacked canvas kept %d elements instead of %d.", #M.stacked_canvas, needed)
+			return false
 		end
 	end
 	if not M.stacked_canvas then

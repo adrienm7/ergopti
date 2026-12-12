@@ -19,6 +19,8 @@ local TimerScheduler = require("core.events.timer_scheduler")
 local EventProvenance = require("diagnostics.adapters.event_provenance")
 local SyntheticInput = require("platform.input.synthetic_input")
 local Keycodes = require("platform.input.keycodes")
+local Timings = require("core.timing.engine.timings")
+local PreviewRequests = require("core.ui.ui.tooltip.preview_requests")
 local LOG = "tooltip_hotstring"
 
 local Config = require("core.ui.ui.tooltip.config")
@@ -32,12 +34,19 @@ local _state = {
 
 local _watchers = {}
 local _idle_timer = nil
+-- The pending keyDown dismissal: one at a time, the newest key's.
+local _key_dismissal = nil
 local _watcher_session_active = false
 local _watcher_epoch = 0
 local _ui_generation = 0
 local REQUIRED_WATCHER_COUNT = 2
 -- Prevent a permanently failing canvas from spinning the Hammerspoon runloop
 local NATIVE_HIDE_RETRY_SEC = 0.05
+-- How long a keyDown dismissal waits for the keystroke's own preview request.
+-- The keymap's eventtap sees the key after this watcher's (a newer tap runs
+-- first), and a zero-delay timer can fire between the two callbacks; within one
+-- preview throttle window the request is always noted or never coming.
+local KEY_DISMISSAL_SETTLE_SEC = Timings.sec("tooltip", "preview_render_throttle_ms")
 
 -- Dequeue state for per-row expiry (destacking). When rows carry distinct
 -- durations, each row's expire_at is tracked separately. The dequeue timer
@@ -162,6 +171,15 @@ local function stop_watchers_only()
 	end
 	_watchers = residual_watchers
 
+	if _key_dismissal then
+		if TimerScheduler.cancel(_key_dismissal) == true then
+			_key_dismissal = nil
+		else
+			-- Inert either way: its callback checks the generation advanced above.
+			Logger.error(LOG, "Cannot cancel the pending key dismissal.")
+		end
+	end
+
 	local timer_stopped = true
 	if _idle_timer then
 		timer_stopped = stop_timer_verified(_idle_timer, "tooltip idle timer")
@@ -280,6 +298,37 @@ local function stop_watchers()
 	return watchers_stopped and dequeue_stopped
 end
 
+--- Dismisses the rows after a real keystroke unless that keystroke asked for a
+--- new preview: its render replaces or hides these pixels itself, and hiding
+--- them first made the canvas flash and its watchers be rebuilt on every
+--- character. Called from the keyDown eventtap: it only arms a timer.
+--- @param watcher_epoch integer The epoch of the watcher that saw the key.
+local function defer_key_dismissal(watcher_epoch)
+	local serial = PreviewRequests.serial()
+	local generation = _ui_generation
+	if _key_dismissal and TimerScheduler.cancel(_key_dismissal) == true then
+		_key_dismissal = nil
+	end
+	local handle, committed
+	handle, committed = TimerScheduler.after(KEY_DISMISSAL_SETTLE_SEC, function()
+		if _key_dismissal == handle then _key_dismissal = nil end
+		if generation ~= _ui_generation or not _watcher_session_active
+			or watcher_epoch ~= _watcher_epoch then return end
+		if PreviewRequests.serial() ~= serial then return end
+		M.hide_forced()
+	end)
+	if committed == true then
+		_key_dismissal = handle
+		return
+	end
+	-- No timer: dismiss on the next turn rather than keep stale rows. Logged from
+	-- there, as a synchronous log write inside the eventtap could overrun it.
+	defer_session_action("hotstring tooltip key dismissal", function()
+		Logger.error(LOG, "Cannot arm the key dismissal timer; the rows are hidden at once.")
+		return M.hide_forced()
+	end)
+end
+
 --- Starts OS-level interception to hide the tooltip upon any simple interaction.
 local function start_watchers()
 	if watchers_are_active() then
@@ -379,8 +428,9 @@ local function start_watchers()
 		for _, ignored_code in ipairs(ignored_keycodes) do
 			if keycode == ignored_code then return finish(false) end
 		end
-		-- A real keystroke is an authoritative dismissal — bypass dequeue guard.
-		defer_session_action("hotstring tooltip key dismissal", M.hide_forced)
+		-- A real keystroke is an authoritative dismissal — bypass dequeue guard —
+		-- unless it continues the word and so asks for the next preview.
+		defer_key_dismissal(watcher_epoch)
 		return finish(false)
 	end)
 	

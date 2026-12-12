@@ -36,6 +36,7 @@ local PhaseStats       = require("infra.phase_stats")
 local Keycodes         = require("platform.input.keycodes")
 local keystats        = require("modules.keystats")
 local tooltip          = require("core.ui.ui.tooltip")
+local PreviewRequests  = require("core.ui.ui.tooltip.preview_requests")
 local engine           = require("ai.engine.prediction.engine")
 local ToneRewrite      = require("ai.engine.prediction.tone_rewrite")
 local ScreenAnswer     = require("ai.engine.prediction.screen_answer")
@@ -103,6 +104,11 @@ local ARROW_NAVIGATION_DELTA = {
 -- with no deadline carries duration 0, which TooltipConfig turns into the shared
 -- safety lifetime (TWD-1).
 local INFINITE_TOOLTIP_SEC       = Timings.sec("tooltip", "infinite_ttl_ms")  -- 24h stand-in for "never auto-dismiss"
+-- The preview draws at most once per this window while typing, as on Windows and
+-- Linux: the first keystroke arms one render, the next ones only replace the
+-- rows it will draw. Rendering on every character (a runloop tick after it)
+-- cost a canvas layout, an anchor query and a VoiceOver notice per key.
+local PREVIEW_RENDER_THROTTLE_SEC = Timings.sec("tooltip", "preview_render_throttle_ms")
 -- Tiny offset added on top of the tooltip timeout when chaining LLM after a hotstring,
 -- so the LLM fires just after the tooltip would normally close.
 local HOTSTRING_CHAIN_OFFSET_SEC = 0.05
@@ -197,6 +203,12 @@ local _preview_render_generation = 0
 local _prediction_deferred_generation = 0
 local _prediction_deferred_handles = {}
 
+-- The armed preview throttle timer and the newest render it will run. A
+-- keystroke inside the window replaces the render and leaves the timer alone,
+-- so a burst draws once, from the latest rows.
+local _preview_throttle_handle = nil
+local _preview_throttle_render = nil
+
 -- A finite-delay literal auto can outlive its nominal gate on screen if a native
 -- tooltip timer fires late. While that exact committed row is still visible, the
 -- eventtap honours the promise instead of falling through to a different action.
@@ -228,6 +240,29 @@ local function retire_prediction_deferred_handle(handle)
 end
 
 
+--- Retains a deferred prediction timer in the shared registry until it settles.
+--- @param handle table Scheduler handle.
+--- @param label string Diagnostic label.
+--- @param on_settled function|nil Optional local-latch cleanup.
+local function own_prediction_deferred(handle, label, on_settled)
+	if type(handle) ~= "table" or handle.timer == nil then return end
+	_prediction_deferred_handles[handle] = {
+		label = label,
+		on_settled = on_settled,
+	}
+	local observer_ok, observer_result = xpcall(function()
+		return TimerScheduler.onSettled(handle, function()
+			retire_prediction_deferred_handle(handle)
+		end)
+	end, debug.traceback)
+	if not observer_ok or observer_result ~= true then
+		Logger.error(LOG,
+			"Deferred prediction settlement observer '%s' was not accepted: %s",
+			tostring(label), tostring(observer_result))
+	end
+end
+
+
 --- Schedules prediction work behind a shared lifecycle generation and retains
 --- the exact native timer until settlement.
 --- @param label string Diagnostic label.
@@ -241,23 +276,59 @@ local function schedule_prediction_deferred(label, callback, on_settled)
 		if generation ~= _prediction_deferred_generation then return end
 		callback()
 	end)
-	if type(handle) == "table" and handle.timer ~= nil then
-		_prediction_deferred_handles[handle] = {
-			label = label,
-			on_settled = on_settled,
-		}
-		local observer_ok, observer_result = xpcall(function()
-			return TimerScheduler.onSettled(handle, function()
-				retire_prediction_deferred_handle(handle)
-			end)
-		end, debug.traceback)
-		if not observer_ok or observer_result ~= true then
-			Logger.error(LOG,
-				"Deferred prediction settlement observer '%s' was not accepted: %s",
-				tostring(label), tostring(observer_result))
-		end
-	end
+	own_prediction_deferred(handle, label, on_settled)
 	return handle, committed == true
+end
+
+
+--- The same ownership for work that waits a delay instead of one runloop turn.
+--- @param delay_sec number Delay before the callback, in seconds.
+--- @param label string Diagnostic label.
+--- @param callback function Deferred business callback.
+--- @param on_settled function|nil Optional local-latch cleanup.
+--- @return table handle Scheduler handle.
+--- @return boolean committed True only when the timer committed.
+local function schedule_prediction_deferred_after(delay_sec, label, callback, on_settled)
+	local generation = _prediction_deferred_generation
+	local handle, committed = TimerScheduler.after(delay_sec, function()
+		if generation ~= _prediction_deferred_generation then return end
+		callback()
+	end)
+	own_prediction_deferred(handle, label, on_settled)
+	return handle, committed == true
+end
+
+
+--- Queues a preview render behind the throttle window. The first request arms
+--- one timer; a request while it is armed only replaces the render it runs.
+--- Each request is noted, so the tooltip's keyDown dismissal leaves the pixels
+--- to this render instead of hiding them first.
+--- @param render function The render of the newest rows.
+--- @return table handle Scheduler handle of the armed window.
+--- @return boolean committed True when a render is owned by an armed timer.
+local function schedule_preview_render(render)
+	_preview_throttle_render = render
+	PreviewRequests.note()
+	if _preview_throttle_handle ~= nil then return _preview_throttle_handle, true end
+	-- Forward-declared: both closures compare against the handle being created.
+	local handle, committed
+	handle, committed = schedule_prediction_deferred_after(PREVIEW_RENDER_THROTTLE_SEC,
+		"hotstring preview render", function()
+			local latest = _preview_throttle_render
+			_preview_throttle_render = nil
+			if _preview_throttle_handle == handle then _preview_throttle_handle = nil end
+			if latest then latest() end
+		end, function()
+			-- Settlement precedes the callback of a timer that fires, so only the
+			-- handle is released here; the render stays for that callback to run.
+			if _preview_throttle_handle == handle then _preview_throttle_handle = nil end
+		end)
+	if committed == true then
+		_preview_throttle_handle = handle
+	else
+		_preview_throttle_render = nil
+	end
+	return handle, committed
 end
 
 
@@ -1345,7 +1416,7 @@ local function update_preview_body(buf)
 				end
 			end
 			local schedule_ok, handle_or_err, render_committed = xpcall(function()
-				return schedule_prediction_deferred("hotstring preview render", render_preview)
+				return schedule_preview_render(render_preview)
 			end, debug.traceback)
 			if not schedule_ok or render_committed ~= true then
 				Logger.error(LOG, "Hotstring preview render could not be scheduled (result: %s).",
