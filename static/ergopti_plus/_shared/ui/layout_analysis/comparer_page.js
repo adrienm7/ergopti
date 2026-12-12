@@ -548,13 +548,14 @@
 		<textarea
 			id="la-text"
 			rows="5"
-			data-i18n-placeholder="layout_analysis.corpus.paste_placeholder"
+			data-i18n-placeholder="layout_analysis.corpus.paste_placeholder" data-i18n-aria-label="layout_analysis.corpus.paste_placeholder"
 		></textarea>
 	</p>
 	<details id="la-blend" class="la-section la-blend">
 		<summary id="la-blend-name" data-i18n="layout_analysis.blend.title"></summary>
 		<p id="la-blend-caption" class="la-muted" data-i18n="layout_analysis.blend.caption"></p>
-		<fieldset class="la-blend-parts" aria-labelledby="la-blend-name" aria-describedby="la-blend-caption">
+		<fieldset class="la-blend-parts" aria-describedby="la-blend-caption">
+			<legend class="la-sr-only" data-i18n="layout_analysis.blend.title"></legend>
 			<p class="la-blend-part">
 				<label id="la-blend-corpus-label-0" for="la-blend-corpus-0"></label>
 				<select id="la-blend-corpus-0"></select>
@@ -858,7 +859,9 @@
 				<h3 id="la-ranking-label" data-i18n="layout_analysis.ranking.title"></h3>
 				<details id="la-table-options" class="la-table-options">
 					<summary id="la-table-columns" data-i18n="layout_analysis.table.columns"></summary>
-					<fieldset id="la-column-list" class="la-column-list" aria-labelledby="la-table-columns"></fieldset>
+					<fieldset id="la-column-list" class="la-column-list">
+						<legend class="la-sr-only" data-i18n="layout_analysis.table.columns"></legend>
+					</fieldset>
 				</details>
 				<label id="la-table-relative-label" class="la-check">
 					<input id="la-table-relative" type="checkbox" aria-describedby="la-table-relative-help" />
@@ -3719,7 +3722,9 @@
 		/** The column choices (every metric, in the engine's order) and the filters' values. */
 		function fillTableOptions() {
 			const list = $('la-column-list');
+			// The group keeps its legend, the name every reader gives it (WCAG 1.3.1).
 			list.replaceChildren(
+				list.querySelector('legend'),
 				...Object.keys(E.METRICS).map((id) => {
 					const label = el('label', 'la-check');
 					const box = el('input');
@@ -8857,6 +8862,10 @@
 				setText(node, t(node.dataset.i18nText));
 			for (const node of root.querySelectorAll('[data-i18n-placeholder]'))
 				node.placeholder = t(node.dataset.i18nPlaceholder);
+			// A field whose only words are its placeholder is named by them too:
+			// a placeholder is no name to every reader (WCAG 4.1.2, 3.3.2).
+			for (const node of root.querySelectorAll('[data-i18n-aria-label]'))
+				node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
 			for (const node of root.querySelectorAll('[data-i18n-title]'))
 				node.title = t(node.dataset.i18nTitle);
 			for (const select of root.querySelectorAll('select[data-i18n-option-prefix]'))

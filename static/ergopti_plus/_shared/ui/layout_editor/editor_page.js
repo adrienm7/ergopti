@@ -1223,6 +1223,9 @@ var LayoutEditorPage = (function () {
 			const importInput = el('input', {
 				type: 'file',
 				id: 'le-tabs-import-file',
+				// Named as the button that opens it: HTML_CodeSniffer and a
+				// reader reaching the hidden input both read it (WCAG 4.1.2).
+				'aria-label': tl('tabs.import'),
 				accept: IMPORTED_EXTENSIONS.join(','),
 				multiple: true,
 				hidden: true,
@@ -1768,6 +1771,7 @@ var LayoutEditorPage = (function () {
 			const fileInput = el('input', {
 				type: 'file',
 				id: 'le-open-file',
+				'aria-label': tl('btn.open'),
 				accept: OPENED_EXTENSIONS.join(','),
 				hidden: true,
 				onchange: (event) => readFile(event.target, openText)
@@ -1776,6 +1780,7 @@ var LayoutEditorPage = (function () {
 			const navInput = el('input', {
 				type: 'file',
 				id: 'le-nav-file',
+				'aria-label': tl('btn.nav_import'),
 				accept: '.toml',
 				hidden: true,
 				onchange: (event) => readFile(event.target, importNav)
@@ -3637,6 +3642,7 @@ var LayoutEditorPage = (function () {
 			const file = el('input', {
 				type: 'file',
 				id: 'le-magic-file',
+				'aria-label': tl('magic.import'),
 				accept: '.json,application/json',
 				hidden: true,
 				onchange: (event) => readFile(event.target, (name, text) => importMagicRules(id, text))

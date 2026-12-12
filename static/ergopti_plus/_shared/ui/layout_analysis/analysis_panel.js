@@ -1023,11 +1023,12 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				profile: settings.profile
 			});
 			tapBox.hidden = report.keys.length === 0;
+			// Named even while hidden: an empty heading is still one (WCAG 1.3.1).
+			tapTitle.textContent = t('layout_analysis.tap_hold.title');
 			if (tapBox.hidden) {
 				tapTable.replaceChildren();
 				return;
 			}
-			tapTitle.textContent = t('layout_analysis.tap_hold.title');
 			tapNote.textContent = t('layout_analysis.tap_hold.note');
 			tapSummary.textContent = t('layout_analysis.tap_hold.summary', {
 				share: measure(report.holdShare, 2, '%')
