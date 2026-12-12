@@ -66,6 +66,15 @@ helpers.describe("expander: an inline completion is cleared before the trigger (
 			"the single replacement choke-point counts the inline completion")
 	end)
 
+	helpers.it("a template entry erases through the same choke-point (inline-completion-erase)", function()
+		local src = helpers.read_driver_source("local function fire_template(")
+		helpers.assert_true(type(src) == "string", "the expander source must be readable")
+		local body = src:match("local function fire_template%(.-\n(.-)\nend\n")
+		helpers.assert_true(body ~= nil, "fire_template must exist")
+		helpers.assert_true(body:find("M.perform_text_replacement(", 1, true) ~= nil,
+			"a template's erase counts the inline completion as every replacement does")
+	end)
+
 	-- The stubbed probe must not reach another file's expander.
 	package.loaded["ai.engine.prediction.app_filter"] = nil
 	package.loaded["hotstrings.engine.expander.expander"] = nil

@@ -19,6 +19,9 @@
 ;    waits for a copy, the UIA worker or a file. A key the driver holds back
 ;    (Enter, Tab) is owned by the expansion and typed back on a refusal, so it
 ;    never submits a form before the template's text.
+;    In a known browser the erase reads the field's selection first, as a
+;    plain replacement does (inline_completion.ahk): an address bar's inline
+;    completion takes one more Backspace.
 ; 3. A physical key, a focus change or a pause between the trigger and the
 ;    output cancels the run (one WARNING): the erase count would be wrong.
 ; 4. A newer template cancels an older one still waiting.
@@ -142,7 +145,6 @@ class HsTplExpansion {
 
 	; The values are in: renders, then runs the operations.
 	Render(Values) {
-		global _HsTplGeneration
 		if this.Done
 			return
 		if !this.Ports["same"].Call(this.Capture)
@@ -153,13 +155,28 @@ class HsTplExpansion {
 		Result := HsTplRender(this.Registry, this.Compiled, Env)
 		if !Result["ok"]
 			return this.Refuse(Result["reason"], Result.Get("name", ""))
+		; A browser's address bar may hold an inline completion the first
+		; Backspace would only clear: the port reads it, then the output runs
+		; with its count. Not asked, the exact count is typed at once.
+		Erase := this.Options["erase"]
+		if !this.Ports["inline"].Call(Erase, ObjBindMethod(this, "Output", Result))
+			this.Output(Result, Erase)
+	}
+
+	; Types the rendered operations after an erase of Erase Backspaces.
+	Output(Result, Erase) {
+		global _HsTplGeneration
+		if this.Done
+			return
+		if !this.Ports["same"].Call(this.Capture)
+			return this.Cancel()
 		_HsTplGeneration += 1
 		Generation := _HsTplGeneration
 		this.Commits := Result["commits"]
 		this.Ports["reset"].Call()
 		LoggerDebug("HsTemplate", "Running a template of {1} operation(s).", Result["ops"].Length)
 		Sink := this.Ports["sink"].Call(this.Options["private"], this.Capture, Generation)
-		HsTplRun(Result["ops"], Map("erase", this.Options["erase"], "tail", this.Options["tail"],
+		HsTplRun(Result["ops"], Map("erase", Erase, "tail", this.Options["tail"],
 			"paste_text", this.Ports["paste_text"].Call(), "sink", Sink,
 			"finished", ObjBindMethod(this, "Finished"))).Start()
 	}
@@ -262,6 +279,21 @@ _HsTplSendKeys(IsPrivate, Keys) {
 	return Sent ? true : false
 }
 
+; Reads a browser field's inline completion before a template's erase, through
+; the plain replacement's selection request (inline_completion.ahk).
+; @param Erase {Integer} The Backspaces the plan sends.
+; @param Proceed {Func} (Backspaces) once the selection was read.
+; @param Host {Map|Integer} The output-host receipt; 0 reads the foreground.
+; @returns {Boolean} Whether Proceed will be called; false types the exact count now.
+_HsTplInlineCompletion(Erase, Proceed, Host := 0) {
+	if !(Host is Map)
+		Host := OutputHostResolve()
+	if !HSE_InlineCompletionWanted(Host, Erase)
+		return false
+	Owner := Map("Backspaces", Erase)
+	return HSE_InlineCompletionSchedule(Owner, Host, () => Proceed.Call(Owner["Backspaces"]), 0)
+}
+
 ; The executor's sink over the driver's existing output paths.
 _HsTplDefaultSink(IsPrivate, Capture, Generation) {
 	return Map(
@@ -331,6 +363,7 @@ HsTplDefaultPorts() {
 		"commit", (Commits) => HsTplCountersCommit(HsTplCountersPath(), Commits),
 		"reset", _HsTplResetMatcher,
 		"sink", _HsTplDefaultSink,
+		"inline", _HsTplInlineCompletion,
 		"paste_text", () => OutputHostTakesTextByPaste(OutputHostResolve()),
 		"notice", (Text) => NotifierSend(Text, Map("level", "warning")),
 		"translate", (Key) => t(Key),
