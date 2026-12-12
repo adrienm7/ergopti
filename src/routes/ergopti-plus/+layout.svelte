@@ -114,8 +114,10 @@ sub-pages does not refetch them. Each sub-page renders only its own sections.
 		padding-inline: clamp(16px, 4vw, 48px);
 	}
 
+	/* The page's faint ink, 7:1 on its lightest blue (WCAG 1.4.6): 0.7 read
+	   7.1:1 on its pixels here and below 7:1 on the Linux runner. */
 	.ep-version {
-		color: rgba(255, 255, 255, 0.7);
+		color: var(--ink-faint);
 		font-size: 0.85rem;
 		margin: 0;
 	}
