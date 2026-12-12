@@ -15,7 +15,7 @@
 			"platform": "windows",
 			"file": "static/ergopti_plus/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "7f5dbbf0d28ee7ea30af8f75f9a34287ea7840fd886bf1b9e452de7a7ce8a016"
+			"sha256": "820cdacfd964ccc8dee7e991fa2f51720442d47830bbecee82090c30c2e8d10f"
 		},
 		{
 			"id": "windows-undo",
@@ -64,7 +64,7 @@
 			"platform": "windows",
 			"file": "static/ergopti_plus/windows/modules/keymap/layout.ahk",
 			"symbol": "DeadKey(Mapping)",
-			"sha256": "a11876c5650794508f6e9da42329ff3c1406d830fc8f4c24b87abd63a214f845"
+			"sha256": "0f4e0d0e978a8165d940af0ac1e18819d5e1d1dfbfc3f9ae0a05c3e8cf16b4b5"
 		},
 		{
 			"id": "windows-dead-registry",
