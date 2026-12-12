@@ -255,6 +255,36 @@ TestShortcuts_GetKnownFolderDownloads_ReturnsStringOrEmpty() {
 }
 Test("Shortcuts/win: GetKnownFolderDownloads returns a string value", TestShortcuts_GetKnownFolderDownloads_ReturnsStringOrEmpty)
 
+; This PC's Downloads known folder pointed at a folder that did not exist, so
+; every log export fell back to the Desktop with a warning (2026-12-12). A writer
+; asks the Shell to create the configured folder; a reader keeps the offline-
+; tolerant lookup.
+TestShortcuts_GetKnownFolderDownloads_WriterCreates() {
+	Flags := []
+	Text := Buffer(64, 0)
+	StrPut("D:\Downloads", Text, "UTF-16")
+	_Call(Name, Args*) {
+		if Name == "shell32\SHGetKnownFolderPath" {
+			Flags.Push(Args[4])
+			NumPut("Ptr", Text.Ptr, Args[8])
+			return 0
+		}
+		return 0
+	}
+	AssertEqual("D:\Downloads", GetKnownFolderDownloads(_Call, true))
+	AssertEqual("D:\Downloads", GetKnownFolderDownloads(_Call))
+	AssertEqual(0x8000, Flags[1], "a writer creates a missing configured Downloads folder (KF_FLAG_CREATE)")
+	AssertEqual(0x4000, Flags[2], "a reader resolves an offline folder without creating it (KF_FLAG_DONT_VERIFY)")
+	Export := _DriverFuncBody("LogExport_Command")
+	Assert(Export != "", "the log export owner must exist")
+	AssertContains(Export, "GetKnownFolderDownloads.Bind(DllCall, true)")
+	Maintenance := _DriverFuncBody("KL_RunMetricsMaintenance")
+	Assert(Maintenance != "", "the metrics export owner must exist")
+	AssertContains(Maintenance, "GetKnownFolderDownloads(DllCall, true)")
+}
+Test("Shortcuts/win: exports create the configured Downloads folder (downloads-known-folder-create)",
+	TestShortcuts_GetKnownFolderDownloads_WriterCreates)
+
 
 
 

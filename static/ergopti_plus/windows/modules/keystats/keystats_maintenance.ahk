@@ -151,10 +151,11 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 				return Refused
 			}
 		} else {
-			Folder := EnvGet("USERPROFILE")
-			if (Folder = "" || !DirExist(Folder . "\Downloads"))
+			; The known folder follows a relocated Downloads (another drive, OneDrive).
+			Folder := RTrim(GetKnownFolderDownloads(DllCall, true), "\/")
+			if (Folder = "" || !DirExist(Folder))
 				throw Error("the Downloads folder does not exist")
-			Path := Folder . "\Downloads\" . KL_MetricsExportName(A_Now)
+			Path := Folder . "\" . KL_MetricsExportName(A_Now)
 			if !SQLite_Exec(db, KeystatsQuery("export.vacuum_into", Map("path", Path)))
 				throw Error("VACUUM INTO refused the copy")
 		}

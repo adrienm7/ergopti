@@ -597,14 +597,19 @@ DOMPathToFilesystem(Url) {
 
 ; The Downloads known-folder id is stable across display languages and
 ; profile relocation. The Shell owns both its path and the allocated string.
-GetKnownFolderDownloads(CallFn := DllCall) {
+; @param CallFn {Func} Test seam for DllCall.
+; @param Create {Boolean} Create the configured folder when it is missing, as
+;   the Shell does for a writer; otherwise resolve the configured path even if
+;   its directory is temporarily offline.
+; @returns {String} The Downloads folder path.
+GetKnownFolderDownloads(CallFn := DllCall, Create := false) {
+		static KF_FLAG_CREATE := 0x8000, KF_FLAG_DONT_VERIFY := 0x4000
 		FolderId := Buffer(16, 0)
 		NumPut("UInt", 0x374DE290, "UShort", 0x123F, "UShort", 0x4565,
 				"UInt", 0xC4396491, "UInt", 0x7B465E92, FolderId)
 		PathSlot := Buffer(A_PtrSize, 0)
-		; Resolve the configured path even if its directory is temporarily offline.
 		Result := CallFn.Call("shell32\SHGetKnownFolderPath", "Ptr", FolderId,
-				"UInt", 0x4000, "Ptr", 0, "Ptr", PathSlot, "Int")
+				"UInt", Create ? KF_FLAG_CREATE : KF_FLAG_DONT_VERIFY, "Ptr", 0, "Ptr", PathSlot, "Int")
 		PathPtr := NumGet(PathSlot, 0, "Ptr")
 		try {
 				if Result < 0
