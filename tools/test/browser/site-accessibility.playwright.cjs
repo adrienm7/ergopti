@@ -63,6 +63,11 @@ const SCAN_LOCALES = Object.freeze({ en: 'en-US', fr: 'fr-FR' });
 // The language of the behaviour checks (the exercises), which read their
 // controls by name: they walk states, not languages, so they run once.
 const EXERCISE_LOCALE = 'en';
+// The folded disclosures a page is scanned open, per route: their answers are
+// text a reader unfolds, held to the same contrast as the rest of the page.
+const UNFOLDED_DISCLOSURES = Object.freeze({
+	'/ergopti-plus/faq': 'details.faq-item'
+});
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 // The Studio bar's reflow widths: the smallest phone, a common phone, a tablet.
@@ -284,6 +289,18 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 		await page.locator('main').first().waitFor({ state: 'visible' });
 		await smoke.settleFrames(page);
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+		// A page whose folded answers are scanned open: closed, their texts
+		// are not rendered and their contrast cannot be measured on the
+		// pixels, so HTML_CodeSniffer counted them unmeasured (lib/htmlcs.cjs).
+		const unfolded = UNFOLDED_DISCLOSURES[route];
+		if (unfolded) {
+			const opened = await page.evaluate((selector) => {
+				const folded = [...document.querySelectorAll(selector)];
+				for (const disclosure of folded) disclosure.open = true;
+				return folded.length;
+			}, unfolded);
+			assert.ok(opened > 0, 'No disclosure to unfold on ' + route + ': ' + unfolded);
+		}
 		const findings = [];
 		const htmlcsScans = [];
 		const htmlcsOthers = [];
@@ -1318,6 +1335,7 @@ module.exports = {
 	SCAN_LOCALES,
 	EXERCISE_LOCALE,
 	BASELINE_FILES,
+	UNFOLDED_DISCLOSURES,
 	NAVIGATION_REGIONS,
 	navigationFindings,
 	rowKey,

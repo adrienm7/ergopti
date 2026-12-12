@@ -704,7 +704,33 @@ function checkLocales() {
 	);
 }
 
+/**
+ * The folded answers a page is scanned open: each route is audited and its
+ * selector names disclosures its source still draws, so a renamed class
+ * cannot leave the answers folded and their contrast unmeasured again.
+ */
+function checkUnfoldedDisclosures() {
+	const sources = { '/ergopti-plus/faq': 'src/routes/ergopti-plus/Faq.svelte' };
+	assert.deepEqual(
+		Object.keys(scan.UNFOLDED_DISCLOSURES).sort(),
+		Object.keys(sources).sort(),
+		'Each unfolded page names the source of its disclosures'
+	);
+	for (const [route, selector] of Object.entries(scan.UNFOLDED_DISCLOSURES)) {
+		assert.ok(scan.AUDITED_ROUTES.includes(route), 'Unfolded route not audited: ' + route);
+		const [tag, className] = selector.split('.');
+		assert.equal(tag, 'details', 'Only disclosures are unfolded: ' + selector);
+		const source = fs.readFileSync(path.join(ROOT, sources[route]), 'utf8');
+		assert.match(
+			source,
+			new RegExp('<details[^>]*class="([^"]* )?' + className + '[ "]'),
+			route + ' draws no ' + selector
+		);
+	}
+}
+
 checkComparison();
+checkUnfoldedDisclosures();
 checkLocales();
 checkCognitive();
 checkTargetMinimum();
@@ -719,5 +745,5 @@ checkReadingRatchet();
 checkNoJustifiedText();
 checkHeaderOffset();
 console.log(
-	'ok - site accessibility ratchet, both languages, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text, header offset and cognitive checks'
+	'ok - site accessibility ratchet, both languages, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text, header offset, unfolded disclosures and cognitive checks'
 );
