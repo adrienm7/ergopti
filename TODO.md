@@ -441,9 +441,15 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
       work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
       `docs/memory/rejected_proposals.md`); the French circumflex section alone takes about 240 ms. The emoji and
-      symbol sections (1,573 rows) already register after ready at their boot rank (`HSE_DeferRegistration`);
-      deferring the autocorrection sections the same way would leave them off for the first second after ready,
-      a maintainer decision. The reload handover, 300-500 ms from the old instance's last log line to the
+      symbol sections (1,573 rows) register after ready at their boot rank (`HSE_DeferRegistration`), and since
+      2026-12-12 the autocorrection too (maintainer decision: about a second without it after each load; table
+      equality pinned by `(autocorrection-deferred)`). Live reloads on the maintainer's PC: the `hotstrings` stage
+      750-1,484 ms → 359-625 ms, the autocorrection complete 1.0-1.2 s after ready, the longest slice 16.8-19.1 ms
+      (it was 40-50 ms: the clock was read every 32 rows and each spec registered after ready refreshed the input
+      watcher's projection; the 26 elision guards were one 130-spec item). Emoji and autocorrection together cost
+      670-724 ms of slice work, against 1,775-2,493 ms for the emoji alone before. One reload of that series ended
+      with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer,
+      before the hotstring stage: not reproduced on 6 further reloads, to watch. The reload handover, 300-500 ms from the old instance's last log line to the
       successor's first: the old OnExit 79-148 ms (keystats final ingest about 23 ms, the 14 mouse hotkeys turned
       off one by one in `HookDispatcher.Stop` about 15 ms, the WebView warm-up controller close about 18 ms, the
       exit counters about 18 ms); then AutoHotkey itself: the old process releases every global and static object

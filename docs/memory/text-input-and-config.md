@@ -409,15 +409,23 @@ matching semantics and protects emoticons such as `:D`.
 
 Equal-length, equal-priority collisions fall back to the registration sequence
 (`Spec.Seq`, `_HSE_Beats`), never to the insertion time. Windows registers the
-emoji and symbol sections after ready, in Critical slices of
-`[hotstrings] deferred_registration_slice_ms`, through `HSE_DeferRegistration`,
-which reserves their sequence block at the boot position: the dynamic hotstrings,
-the repeat key and the personal files registered after them keep losing the
-ties they lose inline. Action: anything else moved after ready must reserve its
-block the same way, and a registry clear drops the block, so a pending job stops
-instead of registering into the new registry; `(hotstring-deferred-rank)` pins
-both. The prefix catalogue is built from the cache, not the registry, so it is
-complete before the rows land.
+autocorrection and the emoji and symbol sections after ready through
+`HSE_DeferRegistration`: one call per segment, each reserving its own sequence
+block at its boot position, so the text expansion, the dynamic hotstrings, the
+repeat key and the personal files keep losing the ties they lose inline. A slice
+(`[hotstrings] deferred_registration_slice_ms`) reads the clock after every row
+and runs as one registry transition: per-spec projection invalidation after
+ready (a tooltip hide and a render per spec) made the emoji slices 4-5 times
+slower than inline and 40-50 ms long. A queued item must stay small: a Windows
+companion registers one row per item (the elision guards one letter each), and a
+slice is timed up to its Critical release, not after it, or a timer queued
+meanwhile is billed to it. Action: anything else moved after ready
+must reserve its block the same way; a registry clear drops every block, so a
+pending job stops instead of registering into the new registry;
+`(hotstring-deferred-rank)`, `(hotstring-deferred-slice)` and
+`(autocorrection-deferred)` pin rank, budget and table equality. The prefix
+catalogue is built from the cache, not the registry, so it is complete before
+the rows land.
 
 ### project-hotstring-live-rebuild
 

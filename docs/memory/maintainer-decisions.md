@@ -2661,6 +2661,22 @@ since switching rows on one by one is how a user learns the layout gradually.
 macOS and Linux emulate the layout too since 2026-11-06 (see « Layout
 emulation on the three OS ») and draw the same rows.
 
+## Windows boot: autocorrection registers after ready (2026-12-12)
+
+The Windows boot registers the autocorrection (every language pack's
+autocorrection section with the elision guards and the « … » rule, and the
+common families) after ready, like the emoji and symbol sections, accepting
+about a second without autocorrection after each load or reload. Its sequence
+blocks stay reserved at the boot position (`_HS_DeferAutocorrection`), so the
+finished table equals an inline load; a live rebuild registers it inline. The
+layout, distances, SFB and roll reductions, the magic key's text expansion,
+the dynamic hotstrings, the repeat key and the personal files stay before ready:
+users type them from the first key. macOS and Linux keep their synchronous
+load: the whole Lua catalogue, autocorrection included, cost about 110 ms in the
+2026-11-11 performance audits (Lua CPU in a container), against 0.3-0.6 s for
+the Windows autocorrection alone, and macOS sorts its registry once, so a late
+batch would pay a second sort.
+
 ## Windows boot: keyboard before tray, early tray click queued (2026-11-03)
 
 The Windows boot registers the layout, shortcuts, tap-holds, hotstrings and the
