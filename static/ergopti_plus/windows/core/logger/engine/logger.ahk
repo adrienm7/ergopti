@@ -904,8 +904,26 @@ LoggerFlushSettled() {
 ; Opening a log is a read of the buffered sink. A completed flush can still
 ; have requeued refused writes, so neither an active owner nor retained debt
 ; may be presented as a current file (or as proof that nothing warned).
-LoggerFlushForRead() {
-	return _LoggerFlush(true) && LoggerFlushSettled() && !_LoggerHasPendingDebt()
+; A flush writes outside Critical, so a timer can queue lines while it writes:
+; after a native menu that blocked every timer for half a minute, the lines
+; they queued in the flush that followed made « Export the logs » refuse
+; (maintainer's report, 2026-12-12). Those lines are drained within the same
+; bound as at shutdown; an owner still writing, or a sink that refuses, still
+; refuses the read.
+; @param FlushFn {Func|Integer} Test seam replacing _LoggerFlush; zero uses it.
+; @returns {Boolean} True once the files hold every line queued so far.
+LoggerFlushForRead(FlushFn := 0) {
+	global LOGGER_SHUTDOWN_SUCCESSOR_FLUSHES
+	Flush := HasMethod(FlushFn, "Call") ? FlushFn : _LoggerFlush
+	if !Flush.Call(true)
+		return false
+	loop LOGGER_SHUTDOWN_SUCCESSOR_FLUSHES {
+		if !LoggerFlushSettled() || !_LoggerHasPendingDebt()
+			break
+		if !Flush.Call(true)
+			return false
+	}
+	return LoggerFlushSettled() && !_LoggerHasPendingDebt()
 }
 
 ; An owner under OnExit can only resume once OnExit returns, so such a refusal
