@@ -366,6 +366,8 @@ const BOOT_WORK_OWNERS = {
 			'proof: the migration owner classifies the version of its own physical read',
 		'ConfigMigratePlan<ConfigMigrateRun':
 			'proof: the planner parses the exact bytes it backs up and migrates',
+		'ConfigMigrateRespell<ConfigMigratePlan':
+			'proof: a migration reads the physical records of hand-edited tables the flat model cannot see (a48bcf5642)',
 		'_ConfigMigrateVariantSourceWitness<ConfigMigratePlan':
 			'proof: the variant move witnesses the semantic owner of the planned source',
 		'_ConfigMigrateVariantBootRefusal<Func.Prototype.Call':
