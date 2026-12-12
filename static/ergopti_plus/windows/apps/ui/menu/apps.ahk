@@ -15,6 +15,10 @@
 ; 2. Opening Encryptor also writes its Send To shortcut, the Windows drop
 ;    target: files sent to it, or dropped on it, reach the same program. The
 ;    shortcut is rewritten at each opening, so it follows an update's paths.
+; 3. Each row shows the app's own icon on its left, as the language rows show
+;    their flag: the menu renderer's row "icon". The icon is the one drawn for
+;    the macOS bundle (static/img/apps, tools/codegen/codegen-windows-app-icons.cjs),
+;    loaded once per session, so a rebuild reads no file.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0+
@@ -24,6 +28,11 @@ global BUNDLED_APPS := [
 	Map("id", "app-cloner", "name", "App Cloner", "description_key", "menu.apps.clone_desc"),
 	Map("id", "encryptor", "name", "Encryptor", "description_key", "menu.apps.encrypt_desc", "send_to", true)
 ]
+
+; Session cache of each app's menu icon by id: the "HICON:*" handle the row
+; carries, or "" once loading failed, so the failure is logged once and not at
+; every rebuild.
+global _BundledAppsIconCache := Map()
 
 
 
@@ -104,18 +113,76 @@ BundledApps_Launch(App, Env := 0, StartFn := 0, ShortcutFn := 0) {
 
 ; ==================================
 ; ==================================
-; ======= 2/ Submenu ===============
+; ======= 2/ Icons =================
 ; ==================================
 ; ==================================
 
 /**
- * List provider: one row per bundled app, labelled as on macOS.
+ * The file of one bundled app's menu icon.
+ * @param {Map} App One of BUNDLED_APPS.
+ * @returns {String}
+ */
+BundledApps_IconPath(App) {
+	global _StaticDir
+	return _StaticDir . "\img\apps\" . App["id"] . ".ico"
+}
+
+/**
+ * The icon a bundled app's row carries: loaded once at the menu's small-icon
+ * size, then reused. The "*" keeps the handle ours: the menu draws a copy.
+ * @param {Map} App One of BUNDLED_APPS.
+ * @param {Func} LoadFn Optional loader (Path, Options) -> handle (a test seam).
+ * @returns {String} "HICON:*<handle>", or "" when the icon cannot be loaded: the
+ *     row is still shown, without an icon, and the error is logged.
+ */
+BundledApps_MenuIcon(App, LoadFn := 0) {
+	global _BundledAppsIconCache
+	if _BundledAppsIconCache.Has(App["id"])
+		return _BundledAppsIconCache[App["id"]]
+	Path := BundledApps_IconPath(App)
+	Icon := ""
+	try {
+		if !FileExist(Path)
+			throw Error("the file " . Path . " is missing")
+		Size := SysGet(49) ; SM_CXSMICON: the menu's icon size at the display scale.
+		Handle := (IsObject(LoadFn) ? LoadFn : _BundledApps_LoadIcon).Call(Path, "w" . Size . " h" . Size)
+		if !Handle
+			throw Error("no icon could be read from " . Path)
+		Icon := "HICON:*" . Handle
+	} catch as Err {
+		LoggerError("Menu", "The icon of bundled app '{1}' could not be loaded; its row is shown without one: {2}",
+			App["name"], Err.Message)
+	}
+	_BundledAppsIconCache[App["id"]] := Icon
+	return Icon
+}
+
+; Loads an .ico as an icon handle at the requested size.
+_BundledApps_LoadIcon(Path, Options) {
+	Handle := LoadPicture(Path, Options, &ImageType)
+	if Handle && ImageType != 1
+		throw Error(Path . " was read as image type " . ImageType . ", not as an icon")
+	return Handle
+}
+
+
+
+
+; ==================================
+; ==================================
+; ======= 3/ Submenu ===============
+; ==================================
+; ==================================
+
+/**
+ * List provider: one row per bundled app, labelled as on macOS, with its icon.
  * @returns {Array}
  */
 BundledApps_Rows() {
 	Rows := []
 	for App in BUNDLED_APPS
-		Rows.Push(Map("label", App["name"] . " — " . t(App["description_key"]), "action", _BundledApps_Action(App)))
+		Rows.Push(Map("label", App["name"] . " — " . t(App["description_key"]),
+			"icon", BundledApps_MenuIcon(App), "action", _BundledApps_Action(App)))
 	return Rows
 }
 

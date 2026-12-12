@@ -1061,6 +1061,7 @@ if (selection && refs) {
 		['drop', `${SHARED_REL}/core/i18n/data/locales/fr.json`, 'a dynamic locale path'],
 		['drop', 'static/img/flags/de.png', 'a dynamic flag path'],
 		['drop', 'static/img/flags/de.bmp', 'a native language flag path'],
+		['drop', 'static/img/apps/encryptor.ico', 'a bundled app menu icon'],
 		[
 			'drop',
 			`${SHARED_REL}/hotstrings/data/catalogue/french/magickey.toml`,

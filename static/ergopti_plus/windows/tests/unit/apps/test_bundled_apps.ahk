@@ -443,6 +443,55 @@ _BAT_TrayLaunch() {
 }
 Test("(bundled-apps-tray) starts each app in its own process and writes the Encryptor drop target", _BAT_TrayLaunch)
 
+; Each Applications row shows its app's own icon on its left, as the language
+; rows show their flag (the maintainer, 2026-12-12). The icon is loaded once,
+; and one that cannot be loaded is logged, never dropped in silence: the row
+; still shows, without an icon.
+_BAT_RowsCarryAppIcons() {
+	global _BundledAppsIconCache
+	Saved := _BundledAppsIconCache
+	Lines := []
+	try {
+		_BundledAppsIconCache := Map()
+		for App in BUNDLED_APPS
+			AssertTrue(FileExist(BundledApps_IconPath(App)) != "", "the icon of " . App["name"] . " ships")
+		Rows := BundledApps_Rows()
+		AssertEqual(BUNDLED_APPS.Length, Rows.Length)
+		for Index, Row in Rows {
+			AssertTrue(Row.Has("icon") && RegExMatch(Row["icon"], "^HICON:\*[1-9]\d*$"),
+				"the row of " . BUNDLED_APPS[Index]["name"] . " carries its loaded icon, got " . Row.Get("icon", "<none>"))
+			Probe := Menu()
+			Probe.Add("probe", (*) => "")
+			Probe.SetIcon("probe", Row["icon"])
+		}
+		Again := BundledApps_Rows()
+		for Index, Row in Rows
+			AssertEqual(Row["icon"], Again[Index]["icon"], "a rebuild reuses the loaded icon")
+
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		Missing := Map("id", "no-such-app", "name", "No Such App")
+		AssertEqual("", BundledApps_MenuIcon(Missing), "an icon that cannot be loaded leaves the row without one")
+		AssertEqual(1, Lines.Length, "the missing icon is logged")
+		AssertTrue(InStr(Lines[1], "No Such App") && InStr(Lines[1], "no-such-app.ico"), "the log names the app and its file: " . Lines[1])
+		AssertEqual("", BundledApps_MenuIcon(Missing))
+		AssertEqual(1, Lines.Length, "the failure is logged once, not at every rebuild")
+		Unreadable := Map("id", BUNDLED_APPS[1]["id"], "name", "Unreadable")
+		_BundledAppsIconCache := Map()
+		AssertEqual("", BundledApps_MenuIcon(Unreadable, (Path, Options) => 0), "an unreadable icon draws none")
+		AssertEqual(2, Lines.Length, "the unreadable icon is logged")
+
+		; The renderer says so too when Windows refuses to draw a row's icon.
+		AssertEqual(1, _MR_RenderRows(Menu(), [Map("label", "Undrawable", "icon", A_Temp . "\no_such_icon_" . A_TickCount . ".ico")], "bat_icons", 1),
+			"a row whose icon cannot be drawn is still added")
+		AssertEqual(3, Lines.Length, "the refused icon is logged")
+		AssertTrue(InStr(Lines[3], "Undrawable"), "the log names the row: " . Lines[3])
+	} finally {
+		LoggerClearTestSink()
+		_BundledAppsIconCache := Saved
+	}
+}
+Test("(bundled-apps-icons) each Applications row carries its app's icon and a missing one is logged", _BAT_RowsCarryAppIcons)
+
 ; Each production entry point the driver starts as its own process loads under
 ; the real interpreter. The structure migration moved crypto.ahk and left the
 ; App Cloner and Encryptor entry including the old path: the driver logged

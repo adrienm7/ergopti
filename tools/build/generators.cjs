@@ -596,6 +596,16 @@ const GENERATORS = [
 		outputs: ['static/img/logo/logo_macos_app_icon.png']
 	},
 	{
+		// Binary too: each .ico is rewritten only when its decoded pixels change.
+		script: 'codegen/codegen-windows-app-icons.cjs',
+		precommitInputs: [
+			'static/ergopti_plus/macos/apps/App Cloner.app/Contents/Resources/AppIcon.svg',
+			'static/ergopti_plus/macos/apps/Encryptor.app/Contents/Resources/AppIcon.svg',
+			'tools/codegen/codegen-windows-app-icons.cjs'
+		],
+		outputs: ['static/img/apps/app-cloner.ico', 'static/img/apps/encryptor.ico']
+	},
+	{
 		script: 'codegen/gen-architecture-diagram.cjs',
 		note: 'runs last: it describes the tree the others have just finished writing',
 		outputs: ['static/ergopti_plus/docs/architecture.md']

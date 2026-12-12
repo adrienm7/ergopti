@@ -615,8 +615,11 @@ _MR_RenderRows(TargetMenu, Rows, ListId, Depth, PopulationOwner := unset, Requir
 		; cannot, which is why the language selector was the last common menu with
 		; no shared declaration: describing it would have cost this driver its flags.
 		; The field is optional, so a driver that cannot draw icons simply ignores it.
+		; An icon that cannot be drawn leaves the row without one, and says so.
 		if (Row.Has("icon") and Row["icon"] != "") {
 			try TargetMenu.SetIcon(Label, Row["icon"])
+			catch as Err
+				LoggerWarn("MenuRenderer", "The icon of menu row '{1}' could not be drawn: {2}", Label, Err.Message)
 		}
 		if (Row.Has("checked") and Row["checked"]) {
 			try TargetMenu.Check(Label)
