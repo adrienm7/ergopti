@@ -346,7 +346,11 @@ local function build_report(record)
 	local Core = require("diagnostics.ui.healthcheck.core")
 	local HealthReport = require("diagnostics.ui.healthcheck.report")
 	local documents = Core.config()
-	local snapshot = Core.run()
+	-- No page runs the deferred configuration probe behind this window: its
+	-- report said "configuration: pending" and "unknown" changed settings
+	-- (maintainer's report, 2026-12-12), so the local facts are read now, as
+	-- Debug > Report a bug reads them.
+	local snapshot = Core.run({ complete_local = true })
 	local composed = DialogCore.compose(record, snapshot, Core.DRIVER)
 	return {
 		report    = composed.report,

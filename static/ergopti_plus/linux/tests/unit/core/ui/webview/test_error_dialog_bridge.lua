@@ -71,7 +71,8 @@ local function load_bridge(controls)
 			config = function()
 				return { redaction = context.redaction, templates = shared_document("diagnostics/data/issue_templates.json"), repository = shared_document("updater/data/defaults.json").github, schema = sharing_schema }
 			end,
-			build_snapshot = function()
+			build_snapshot = function(_, _, _, complete_local)
+				context.complete_local = complete_local
 				if context.on_snapshot then context.on_snapshot() end
 				return {
 					driver = "linux",
@@ -373,6 +374,8 @@ helpers.describe("error window bridge (linux): policy and deferral (error-dialog
 			run_deferred(context)
 			helpers.assert_eq(context.shown, 1, "the deferred callback opens the window")
 			helpers.assert_eq(context.shown_app, "error_dialog")
+			-- A report copied from the window said "configuration: pending"
+			helpers.assert_eq(context.complete_local, true, "the window's snapshot collects the configuration")
 		end)
 	end)
 

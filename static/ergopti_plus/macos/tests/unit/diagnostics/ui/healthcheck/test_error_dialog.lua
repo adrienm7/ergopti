@@ -113,7 +113,8 @@ local function load_dialog(controls)
 				templates = shared_document("diagnostics/data/issue_templates.json"), repository = shared_document("updater/data/defaults.json").github, schema = sharing_schema,
 			}
 		end,
-		run = function()
+		run = function(opts)
+			context.run_opts = opts
 			return {
 				driver = "macos",
 				generated_at = "2026-09-24T08:15:02Z",
@@ -442,6 +443,9 @@ helpers.describe("error window (macOS): page and actions (error-dialog-macos)", 
 		helpers.assert_eq(init.message, "Flush failed: ~/notes.txt", "the message must be redacted")
 		helpers.assert_eq(init.log_path, "~/" .. AppDirs.macos.relative .. "/ErgoptiPlus_errors_2026-09-24.log")
 		helpers.assert_true(init.text:find("# ErgoptiPlus diagnostics", 1, true) ~= nil, "the report must be sent")
+		-- A report copied from the window said "configuration: pending"
+		helpers.assert_true(type(context.run_opts) == "table" and context.run_opts.complete_local == true,
+			"the window's snapshot collects the configuration")
 		helpers.assert_true(init.text:find(HOME, 1, true) == nil, "the report must be redacted")
 		helpers.assert_true(init.text:find("Flush failed: disk full", 1, true) == nil,
 			"the sharing preview must not add the local error message")
