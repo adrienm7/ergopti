@@ -86,7 +86,8 @@ end)
 
 --- The keymap gate's refusal tokens, read from its source.
 local function gate_refusals()
-	local source = read(helpers.driver_root() .. "hotstrings/engine/expander/selftest_gate.lua")
+	local source = assert(helpers.read_driver_source("local function report_refusal(reason)"),
+		"the keymap gate's source must be found")
 	local tokens = {}
 	for token in source:gmatch('false, "([%w_]+)"') do tokens[token] = true end
 	return tokens
