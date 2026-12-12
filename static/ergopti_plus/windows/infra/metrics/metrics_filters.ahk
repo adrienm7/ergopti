@@ -301,13 +301,20 @@ MF_CommitDisabledApps(Selected, WriterFn := 0, NotifyFn := 0, Receipt := 0) {
 ; still fail privacy closed.
 global MF_FOCUS_TTL_MS := 50
 
-; Focus changes are pushed by the system (foreground window and window-title events);
-; the repeating poll below is only the safety net for an event that never arrives.
+; Foreground changes are pushed by the system (the foreground window event); the
+; repeating poll below is only the safety net for an event that never arrives.
 ; Polling every 50 ms woke the driver 20 times a second all day: 2.7 million probes in
 ; two days, some of them 500 ms stalls on the keystroke thread.
+; A title change is caught when it matters, at the next read (MF_GetFocusSnapshot
+; compares the system-cached caption at most once per MF_FOCUS_TTL_MS), never by a
+; system-wide EVENT_OBJECT_NAMECHANGE hook: that hook received every name change of
+; every process in the session, which a browser with its accessibility tree on
+; (Chrome turns it on for the first UI Automation client, and the secure-field probe
+; is one) raises by the thousand per second. Their delivery queued on the thread that
+; answers the keyboard hook and runs every timer: the « latency and native key before
+; the Ergopti key » of field report #119, worse as the session went on.
 global MF_FOCUS_FALLBACK_POLL_MS := 2000
 global MF_EVENT_SYSTEM_FOREGROUND := 0x0003
-global MF_EVENT_OBJECT_NAMECHANGE := 0x800C
 ; A burst of events (a page that rewrites its title) is served by one refresh.
 global MF_FOCUS_EVENT_COALESCE_MS := 5
 
@@ -338,6 +345,10 @@ class MetricsFocusCache {
 	static event_callback := 0
 	static event_mode := false
 	static event_refresh_pending := false
+	; When a read last compared the foreground caption, and the reader it used (a
+	; test seam: 0 is WIReadWindowTitle).
+	static title_checked_at := 0
+	static title_read_fn := 0
 }
 
 ; Returns the current tick through an injectable seam used by the interleaving
@@ -460,12 +471,32 @@ MF_GetFocusSnapshot() {
 	; call instead of trusting the 2 s safety net.
 	; An invalid snapshot (hwnd 0) is already fail-closed and is not re-probed per read: a
 	; protected foreground window would otherwise cost a failing probe on every keystroke.
-	if MetricsFocusCache.event_mode && MetricsFocusCache.state.hwnd
-			&& MetricsFocusCache.state.hwnd != WIGetForegroundHwnd() {
+	; A title change (a tab switched to a private window) is caught the same way.
+	State := MetricsFocusCache.state
+	if MetricsFocusCache.event_mode && State.hwnd
+			&& (State.hwnd != WIGetForegroundHwnd() || _MF_FocusTitleMoved(State)) {
 		PerfCount("metrics.focus_read_refresh")
 		try MF_RefreshFocus(true)
 	}
 	return MetricsFocusCache.state
+}
+
+; Whether the foreground caption no longer matches the snapshot. Read at most once
+; per MF_FOCUS_TTL_MS: GetWindowTextW on the top-level window of another process
+; reads the caption the system keeps and sends no message. An unreadable caption
+; counts as moved, so the refresh decides (fail-closed).
+; @param {Object} State The published snapshot.
+; @param {Integer} NowTick Test seam: the current tick.
+; @returns {Boolean}
+_MF_FocusTitleMoved(State, NowTick := unset) {
+	Now := IsSet(NowTick) ? NowTick : A_TickCount
+	if TickElapsed64(State.last_at, Now) < MF_FOCUS_TTL_MS
+			|| TickElapsed64(MetricsFocusCache.title_checked_at, Now) < MF_FOCUS_TTL_MS
+		return false
+	MetricsFocusCache.title_checked_at := Now
+	ReadFn := MetricsFocusCache.title_read_fn
+	Read := HasMethod(ReadFn, "Call") ? ReadFn.Call(State.hwnd) : WIReadWindowTitle(State.hwnd)
+	return !Read.ok || (Read.title !== State.title)
 }
 
 ; Focus moving during the capture (Alt+Tab) and no foreground window at all (a
@@ -687,8 +718,8 @@ MF_StartFocusRefresh() {
 	return true
 }
 
-; Installs the foreground and title event hooks. Returns false (the caller then keeps the
-; 50 ms poll) when they cannot be installed, under the dry-run harness, or already live.
+; Installs the foreground event hook. Returns false (the caller then keeps the
+; 50 ms poll) when it cannot be installed, under the dry-run harness, or already live.
 _MF_StartFocusWinEvents(AllowUnderHarness := false) {
 	if IsSet(_AHK_DRY_RUN) && !AllowUnderHarness
 		return false
@@ -704,7 +735,7 @@ _MF_StartFocusWinEvents(AllowUnderHarness := false) {
 		return false
 	}
 	Hooks := []
-	for Event in [MF_EVENT_SYSTEM_FOREGROUND, MF_EVENT_OBJECT_NAMECHANGE] {
+	for Event in [MF_EVENT_SYSTEM_FOREGROUND] {
 		Hook := 0
 		try Hook := WIInstallEventHook(Event, Callback)
 		catch as Err
@@ -776,17 +807,11 @@ _MF_ReleaseFocusHooks(Hooks, Callback, RemoveFn := 0, FreeFn := 0, &Remaining :=
 	return AllRemoved
 }
 
-; Runs on the keystroke thread for every foreground change and window-name change in the
-; session, so it only filters and schedules; the probe itself happens in the coalesced timer.
+; Runs on the keystroke thread for every foreground change in the session, so it only
+; schedules; the probe itself happens in the coalesced timer.
 _MF_FocusWinEvent(WinEventHook, Event, Hwnd, ObjectId, ChildId, EventThread, EventTime) {
 	if A_IsSuspended || !MetricsFocusCache.running
 		return
-	if Event == MF_EVENT_OBJECT_NAMECHANGE {
-		; Only the title of the foreground top-level window matters; child controls rename
-		; themselves constantly.
-		if ObjectId != 0 || Hwnd != WIGetForegroundHwnd()
-			return
-	}
 	PerfCount("metrics.focus_event")
 	if MetricsFocusCache.event_refresh_pending
 		return

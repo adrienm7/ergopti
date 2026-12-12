@@ -541,6 +541,15 @@ WIGetForegroundHwnd() {
 	return 0
 }
 
+; Reads a top-level window's caption as the system keeps it, without sending a
+; message to the window's process: cheap enough for a keystroke-time check.
+; @param Hwnd {Integer} Top-level window handle.
+; @return {Object} { ok, title, timed_out }; ok is false when it cannot be read.
+WIReadWindowTitle(Hwnd) {
+	try return _WIReadForegroundTitleLocal(Hwnd)
+	return { ok: false, title: "", timed_out: false }
+}
+
 ; Returns the executable name of a window's process.
 ; @param Hwnd {Integer} Window handle.
 ; @return {String} The name, "" when the window is gone or unreadable.

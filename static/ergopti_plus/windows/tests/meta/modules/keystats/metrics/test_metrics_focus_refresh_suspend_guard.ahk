@@ -243,21 +243,11 @@ _MFS_EventHandlerFiltersAndCoalesces() {
 		AssertFalse(MetricsFocusCache.event_refresh_pending, "a stopped cache ignores events")
 		MetricsFocusCache.running := true
 		Before := Counts.Get("metrics.focus_event", 0)
-		_MF_FocusWinEvent(0, MF_EVENT_OBJECT_NAMECHANGE, Foreground, 7, 0, 0, 0)
-		AssertFalse(MetricsFocusCache.event_refresh_pending, "a child control rename is not a title change")
-		_MF_FocusWinEvent(0, MF_EVENT_OBJECT_NAMECHANGE, Foreground + 12345, 0, 0, 0, 0)
-		AssertFalse(MetricsFocusCache.event_refresh_pending, "a background window title is not the focus")
-		AssertEqual(Before, Counts.Get("metrics.focus_event", 0))
 		_MF_FocusWinEvent(0, MF_EVENT_SYSTEM_FOREGROUND, 1, 0, 0, 0, 0)
 		AssertTrue(MetricsFocusCache.event_refresh_pending, "a foreground change schedules one refresh")
 		_MF_FocusWinEvent(0, MF_EVENT_SYSTEM_FOREGROUND, 2, 0, 0, 0, 0)
 		AssertTrue(Counts.Get("metrics.focus_event", 0) >= Before + 2, "both foreground events are counted")
 		AssertTrue(MetricsFocusCache.event_refresh_pending, "the burst is still one pending refresh")
-		if Foreground {
-			MetricsFocusCache.event_refresh_pending := false
-			_MF_FocusWinEvent(0, MF_EVENT_OBJECT_NAMECHANGE, Foreground, 0, 0, 0, 0)
-			AssertTrue(MetricsFocusCache.event_refresh_pending, "the foreground window's own title change refreshes")
-		}
 	}
 	_MFS_WithEventState(_Body)
 }
@@ -269,9 +259,9 @@ _MFS_EventHooksLifecycle() {
 	if IsSet(_AHK_DRY_RUN)
 		AssertFalse(_MF_StartFocusWinEvents(), "the dry-run harness keeps the 50 ms poll")
 	_Body() {
-		AssertTrue(_MF_StartFocusWinEvents(true), "both system hooks install")
+		AssertTrue(_MF_StartFocusWinEvents(true), "the foreground hook installs")
 		AssertTrue(MetricsFocusCache.event_mode)
-		AssertEqual(2, MetricsFocusCache.hooks.Length)
+		AssertEqual(1, MetricsFocusCache.hooks.Length, "the foreground event only: no system-wide name-change hook")
 		; The native callback ABI: seven arguments, as the system delivers them.
 		MetricsFocusCache.running := true
 		MetricsFocusCache.event_refresh_pending := false
@@ -280,7 +270,7 @@ _MFS_EventHooksLifecycle() {
 		AssertTrue(MetricsFocusCache.event_refresh_pending, "the installed native callback reaches the handler")
 		MetricsFocusCache.running := false
 		AssertTrue(_MF_StartFocusWinEvents(true), "a second start is idempotent")
-		AssertEqual(2, MetricsFocusCache.hooks.Length, "and installs nothing more")
+		AssertEqual(1, MetricsFocusCache.hooks.Length, "and installs nothing more")
 		AssertTrue(_MF_StopFocusWinEvents(), "every hook is removed")
 		AssertFalse(MetricsFocusCache.event_mode)
 		AssertEqual(0, MetricsFocusCache.hooks.Length)
@@ -318,6 +308,61 @@ _MFS_ReadRefreshesOnlyWhenEventsDriveTheCache() {
 }
 Test("metrics: a read re-checks a stale foreground only while events drive the cache (metrics-focus-events)",
 	_MFS_ReadRefreshesOnlyWhenEventsDriveTheCache)
+
+; Field report #119: a system-wide EVENT_OBJECT_NAMECHANGE hook received every
+; name change of every process, by the thousand per second from a browser with
+; its accessibility tree on, on the thread that answers the keyboard hook.
+_MFS_NoSystemWideNameChangeHook() {
+	Start := _DriverFuncBody("_MF_StartFocusWinEvents")
+	Assert(Start != "", "the hook installer is found")
+	AssertFalse(InStr(Start, "NAMECHANGE") || InStr(Start, "0x800C"),
+		"the focus cache subscribes to no system-wide name-change event")
+}
+Test("metrics: the focus cache hooks no system-wide name change (issue-119-winevent-flood)",
+	_MFS_NoSystemWideNameChangeHook)
+
+_MFS_ReadCatchesATitleChange() {
+	Counts := _PerfCountersOwner().Counts
+	SavedRead := MetricsFocusCache.title_read_fn
+	SavedChecked := MetricsFocusCache.title_checked_at
+	Reads := []
+	Caption := "same"
+	MetricsFocusCache.title_read_fn := (Hwnd) => (Reads.Push(Hwnd), { ok: true, title: Caption, timed_out: false })
+	_Body() {
+		Foreground := DllCall("User32\GetForegroundWindow", "Ptr")
+		if !Foreground
+			return
+		MetricsFocusCache.running := false
+		MetricsFocusCache.event_mode := true
+		Old := A_TickCount - 10 * MF_FOCUS_TTL_MS
+		Seed := () => (MetricsFocusCache.state := {valid: true, last_at: Old, hwnd: Foreground,
+			process_name: "x.exe", title: "same", class: "c", failure_reason: "", timed_out: false},
+			MetricsFocusCache.title_checked_at := Old)
+		Seed()
+		Before := Counts.Get("metrics.focus_read_refresh", 0)
+		MF_GetFocusSnapshot()
+		AssertEqual(1, Reads.Length, "a snapshot older than the freshness gate compares the caption")
+		AssertEqual(Before, Counts.Get("metrics.focus_read_refresh", 0), "an unchanged caption keeps the snapshot")
+		MF_GetFocusSnapshot()
+		AssertEqual(1, Reads.Length, "the caption is read at most once per freshness interval")
+		Seed()
+		Caption := "InPrivate"
+		MF_GetFocusSnapshot()
+		AssertEqual(Before + 1, Counts.Get("metrics.focus_read_refresh", 0),
+			"a changed caption refreshes the snapshot at the read, without any name-change event")
+		Seed()
+		MetricsFocusCache.title_read_fn := (*) => { ok: false, title: "", timed_out: false }
+		MF_GetFocusSnapshot()
+		AssertEqual(Before + 2, Counts.Get("metrics.focus_read_refresh", 0), "an unreadable caption refreshes (fail-closed)")
+	}
+	try _MFS_WithEventState(_Body)
+	finally {
+		MetricsFocusCache.title_read_fn := SavedRead
+		MetricsFocusCache.title_checked_at := SavedChecked
+	}
+}
+Test("metrics: a read catches a title change without a name-change hook (issue-119-winevent-flood)",
+	_MFS_ReadCatchesATitleChange)
 
 _MFS_StopAlwaysRemovesTheHooks() {
 	Stop := _DriverFuncBody("MF_StopFocusRefresh")
