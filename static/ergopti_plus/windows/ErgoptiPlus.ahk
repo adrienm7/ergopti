@@ -1237,6 +1237,9 @@ _PersonalShortcutsPublishFile(Path, Content, WriterFn := 0, ReplaceFn := 0,
 #Include *i %LocalAppData%\Ergopti\_generated\personal_shortcuts.ahk
 #Include %A_ScriptDir%
 #InputLevel 0
+; Every personal shortcut has registered by now: a saved switch no name claims
+; is unused from here on, for the configuration cleanup as for this boot.
+PersonalShortcutsInventorySeal(Features)
 ; Capture configuration intent once before deriving the effective runtime.
 BootProfile_StageBegin("feature gates")
 _GateCountsBefore := DiagSnapshot_CountFeatures(Features)

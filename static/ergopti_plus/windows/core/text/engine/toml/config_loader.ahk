@@ -385,6 +385,9 @@ TomlConfigUnknownKind(Features, SectionPath, Key, &ForeignOwner := "") {
 	}
 	if TomlSectionIsDynamicPersonalNamespace(SectionPath)
 		return ""
+	; personal_shortcuts.ahk owns these names and registers them after this read.
+	if SectionPath == ConfigKey.SHORTCUTS . "." . ConfigLeaf.PERSONAL
+		return PersonalShortcutSavedNameKind(Key)
 	Node := Features
 	; A bare root key sits in the tree root itself, so it is a leaf there.
 	Parts := SectionPath == "" ? [] : TomlConfigSectionParts(SectionPath)
@@ -552,6 +555,11 @@ TomlConfigExpectedType(CurrentSection, Key, &Entry) {
 		if Key == ConfigLeaf.TIME_ACTIVATION_SECONDS
 			return "non-negative number"
 		return ""
+	}
+	; A personal shortcut switch is a boolean whatever name registers it.
+	if CurrentSection == ConfigKey.SHORTCUTS . "." . ConfigLeaf.PERSONAL {
+		Entry := false
+		return "boolean"
 	}
 	CurrentSection := TomlConfigManifestPath(CurrentSection)
 	ExpectedType := ""

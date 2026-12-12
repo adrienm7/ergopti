@@ -670,6 +670,7 @@ InstallSendNoOps()
 #Include unit/menu/test_script_control_submenu.ahk
 #Include unit/menu/test_live_apply.ahk
 #Include unit/hotstrings/engine/personal/test_shortcut_neutral_seed.ahk
+#Include unit/hotstrings/engine/personal/test_shortcut_saved_switch.ahk
 #Include unit/settings/engine/scope/test_hotstrings_scope.ahk
 #Include unit/hotstrings/engine/personal/test_file_controls.ahk
 #Include unit/settings/engine/scope/test_hotstring_delimiter_scope_preservation.ahk
