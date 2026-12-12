@@ -131,15 +131,13 @@ Test("boot hotkey window: creating hotkeys suspended removes the per-hotkey mani
 ; ms inside it, on the maintainer's PC on 2026-12-12), and
 ; closes before the suspend watchdog, which reads the pause at start.
 _BHW_BootWrapsTheLayoutStage() {
-	SplitPath(A_ScriptDir, , &WindowsDir)
-	Body := ""
-	try Body := FileRead(WindowsDir . "\ErgoptiPlus.ahk")
-	Assert(Body != "", "ErgoptiPlus.ahk must be readable")
+	Body := _DriverFileSource("ErgoptiPlus.ahk")
 	Stage := InStr(Body, 'BootProfile_StageBegin("layout and remaps")')
 	Open := InStr(Body, "`nBootHotkeyWindowOpen()")
 	AltGr := InStr(Body, "`n_RegisterScriptAltGrHotkeys()")
-	Layout := InStr(Body, "#Include modules/keymap/layout.ahk")
-	Remap := InStr(Body, "#Include platform/remap.ahk")
+	; Matched by file name, so a move of either module keeps the order check.
+	Layout := RegExMatch(Body, "m)^#Include \S*/layout\.ahk$")
+	Remap := RegExMatch(Body, "m)^#Include \S*/remap\.ahk$")
 	Close := InStr(Body, "`nBootHotkeyWindowClose()")
 	Star := InStr(Body, "`nStarSlotStart()")
 	Watchdog := InStr(Body, "`nSuspendWatchdogStart()")
