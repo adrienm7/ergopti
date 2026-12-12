@@ -23,6 +23,10 @@
 ;    child process receives them.
 ; 5. Every native call is a port, so the tests replay a notification without
 ;    touching the real layout keys.
+; 6. A change count (LayoutRegistryWatch_ChangeCount) lets a reader cache what
+;    it derives from these keys until they change, instead of on a timer: the
+;    game keys' installed-layout lookup scans 222 layout keys (8-11 ms
+;    measured 2026-12-12) and paid it on most window switches.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -48,6 +52,9 @@ global LAYOUT_REGISTRY_WATCH_FILTER := 0x0005
 ; The running watch, 0 when none: "capture", "port", "keys" (each "name",
 ; "handle", "event"), "tick" (the bound poll) and "captures" (count).
 global _LayoutRegistryWatch := 0
+; Bumped by every start and every change seen: equal counts mean the watched
+; keys did not change in between, across a restart too.
+global _LayoutRegistryWatchChanges := 0
 
 
 
@@ -87,7 +94,7 @@ LayoutRegistryWatch_DefaultKeys() {
  *   releasing what was opened: the layout poll alone sees a change then.
  */
 LayoutRegistryWatch_Start(Capture, Keys := 0, Port := 0) {
-	global _LayoutRegistryWatch
+	global _LayoutRegistryWatch, _LayoutRegistryWatchChanges
 	if IsSet(_LayoutRegistryWatch) && IsObject(_LayoutRegistryWatch)
 		throw Error("The keyboard layout registry watch is already running.", -1)
 	if !HasMethod(Capture, "Call")
@@ -115,6 +122,7 @@ LayoutRegistryWatch_Start(Capture, Keys := 0, Port := 0) {
 	}
 	Watch["tick"] := _LayoutRegistryWatchTick.Bind(Watch)
 	_LayoutRegistryWatch := Watch
+	_LayoutRegistryWatchChanges += 1
 	Port["schedule"].Call(Watch["tick"], TimingsGet("adapters", "layout_registry_watch_poll_ms"))
 	try LoggerSuccess("LayoutRegistryWatch", "A keyboard layout registry change is captured at once.")
 	return true
@@ -152,6 +160,17 @@ LayoutRegistryWatch_IsRunning() {
 	return IsSet(_LayoutRegistryWatch) && IsObject(_LayoutRegistryWatch)
 }
 
+/**
+ * The watch's change count: a value cached with one count is current while
+ * the count stays the same.
+ * @returns {Integer} The count, -1 when no watch runs (nothing proves a value
+ *   current then).
+ */
+LayoutRegistryWatch_ChangeCount() {
+	global _LayoutRegistryWatchChanges
+	return LayoutRegistryWatch_IsRunning() ? _LayoutRegistryWatchChanges : -1
+}
+
 ; Closes every key (which ends its notification) and event the watch opened.
 ; @returns {String} "" when all closed, else the failures.
 _LayoutRegistryWatchRelease(Watch) {
@@ -182,7 +201,7 @@ _LayoutRegistryWatchRelease(Watch) {
 
 ; One poll: arms every signaled key again, then runs the capture once.
 _LayoutRegistryWatchTick(Watch) {
-	global _LayoutRegistryWatch
+	global _LayoutRegistryWatch, _LayoutRegistryWatchChanges
 	; A tick queued before the stop belongs to a retired watch.
 	if !IsSet(_LayoutRegistryWatch) || (_LayoutRegistryWatch != Watch)
 		return
@@ -203,6 +222,7 @@ _LayoutRegistryWatchTick(Watch) {
 	}
 	if (Changed == "")
 		return
+	_LayoutRegistryWatchChanges += 1
 	Watch["captures"] += 1
 	try LoggerInfo("LayoutRegistryWatch", "Keyboard layout registry changed ({1}); capturing the layout state now.", Changed)
 	try Watch["capture"].Call()

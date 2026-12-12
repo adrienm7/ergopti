@@ -431,15 +431,17 @@ _GameKeys_DecideNow() {
  * @returns {String}
  */
 GameKeys_InstalledKlid() {
-	; Read at most every adapters.game_keys_installed_layout_ttl_ms: a press
-	; criterion asks it on a foreground change and must not read the registry
-	; each time; installing the layout is rare.
-	static Spec := 0, Klid := "", ReadAt := 0, TtlMs := 0
+	; Every window switch asks it, and the lookup scans every layout key of the
+	; registry (8-11 ms measured 2026-12-12). It is read again only when the
+	; layout registry watch saw those keys change; without a running watch,
+	; every adapters.game_keys_installed_layout_ttl_ms.
+	static Spec := 0, Klid := "", ReadAt := 0, Seen := -1, TtlMs := 0
 	if !TtlMs
 		TtlMs := TimingsGet("adapters", "game_keys_installed_layout_ttl_ms")
-	if ReadAt && ((A_TickCount - ReadAt) & 0xFFFFFFFF) < TtlMs
+	Changes := LayoutRegistryWatch_ChangeCount()
+	if GameKeys_InstalledKlidCurrent(ReadAt, Seen, Changes, A_TickCount, TtlMs)
 		return Klid
-	ReadAt := A_TickCount, Klid := ""
+	ReadAt := A_TickCount, Seen := Changes, Klid := ""
 	try {
 		if !IsObject(Spec)
 			Spec := SystemLayout_Spec()
@@ -453,6 +455,23 @@ GameKeys_InstalledKlid() {
 		try LoggerWarn("Layout", "The Ergopti system layout could not be looked up for the game keys: {1}.", Err.Message)
 	}
 	return Klid
+}
+
+/**
+ * Whether the installed layout read at ReadAt is still current.
+ * @param {Integer} ReadAt A_TickCount of the read, 0 before any.
+ * @param {Integer} Seen The registry watch's change count then (-1: none ran).
+ * @param {Integer} Changes Its count now (-1: none runs).
+ * @param {Integer} NowTick A_TickCount now.
+ * @param {Integer} TtlMs The trust period when no watch runs.
+ * @returns {Boolean}
+ */
+GameKeys_InstalledKlidCurrent(ReadAt, Seen, Changes, NowTick, TtlMs) {
+	if !ReadAt
+		return false
+	if (Changes >= 0) && (Seen >= 0)
+		return Changes == Seen
+	return ((NowTick - ReadAt) & 0xFFFFFFFF) < TtlMs
 }
 
 /**

@@ -214,3 +214,32 @@ Test("layout registry watch: a private registry key notifies the capture (layout
 	_LRWT_NativeNotification)
 Test("layout registry watch: the entry starts it and shutdown stops it (layout-registry-watch-2026-11-11)",
 	_LRWT_DriverWiring)
+
+; The game keys looked the installed layout up again every 30 s, so most
+; window switches scanned 222 registry keys (GameKeys.ForegroundDecide 5-19 ms,
+; 2026-12-12). The watch's change count keeps it current until a change.
+_LRWT_ChangeCountInvalidates() {
+	State := _LRWT_State()
+	AssertEqual(-1, LayoutRegistryWatch_ChangeCount(), "no watch, no count")
+	AssertTrue(LayoutRegistryWatch_Start(() => 0, _LRWT_Keys(), _LRWT_Port(State)))
+	try {
+		Started := LayoutRegistryWatch_ChangeCount()
+		Assert(Started >= 0, "a running watch counts")
+		State["timer"].Call()
+		AssertEqual(Started, LayoutRegistryWatch_ChangeCount(), "no change, same count")
+		AssertTrue(GameKeys_InstalledKlidCurrent(1000, Started, Started, 1000 + 3600000, 30000),
+			"an unchanged registry keeps the lookup past the trust period")
+		State["pending"]["event1"] := true
+		State["timer"].Call()
+		AssertEqual(Started + 1, LayoutRegistryWatch_ChangeCount(), "a change bumps the count")
+		AssertFalse(GameKeys_InstalledKlidCurrent(1000, Started, Started + 1, 1001, 30000),
+			"a change makes the lookup stale at once")
+	} finally LayoutRegistryWatch_Stop()
+	AssertEqual(-1, LayoutRegistryWatch_ChangeCount(), "a stopped watch proves nothing")
+	AssertTrue(GameKeys_InstalledKlidCurrent(1000, 3, -1, 1000 + 29999, 30000), "without a watch, the trust period")
+	AssertFalse(GameKeys_InstalledKlidCurrent(1000, 3, -1, 1000 + 30000, 30000), "and no longer")
+	AssertFalse(GameKeys_InstalledKlidCurrent(0, -1, -1, 5, 30000), "nothing read yet")
+}
+
+Test("layout registry watch: its change count keeps the installed-layout lookup current (game-keys-decide-2026-12-12)",
+	_LRWT_ChangeCountInvalidates)

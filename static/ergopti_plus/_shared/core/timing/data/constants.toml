@@ -1626,8 +1626,9 @@ appimage_update_progress_poll_ms = 500
 portal_screenshot_poll_ms = 200
 portal_screenshot_wait_ms = 120000
 # Windows: how long the installed Ergopti layout's lookup is trusted before the
-# game keys read the registry again; installing the layout is rare. macOS and
-# Linux ask no registry. AHK: modules/keymap/keylayout/game_keys.ahk.
+# game keys read the registry again, when the layout registry watch is not
+# running (it invalidates the lookup on a change otherwise). macOS and Linux ask
+# no registry. AHK: modules/keymap/keylayout/game_keys.ahk.
 game_keys_installed_layout_ttl_ms = 30000
 # Windows: how often the keyboard hook is reinstalled (InstallKeybdHook(true,
 # true)) as the guard against a removal Windows does not report. A tick that
