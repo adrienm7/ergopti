@@ -1,0 +1,13 @@
+# _shared/tests/corpus/config_migrations/shipped_retired_hotstring_switches_hand_edited_on_lua/input.toml
+
+[_meta]
+schema_version = 26
+
+[hotstrings.modules]
+french_autocorrection.minus = false
+french_autocorrection.ou = true
+autocorrection = { names = true, brands_dev = false }
+
+[hotstrings."modules".'french_magickey']
+"text_expansion" = false
+places = true

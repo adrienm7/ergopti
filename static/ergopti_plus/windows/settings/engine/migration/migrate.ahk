@@ -35,6 +35,7 @@
 #Requires AutoHotkey v2.0
 #Include ../../../_generated/config_migration_ops.ahk
 #Include migrate_records.ahk
+#Include migrate_respell.ahk
 
 #Include ../publication/registry_cache.ahk
 
@@ -874,6 +875,25 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 	if (Outcome != "migrate") {
 		Plan["outcome"] := Outcome
 		return Plan
+	}
+	; A hand-edited spelling of an addressed table (dotted keys, an inline
+	; table, quoted segments) is invisible to the flat model: without this the
+	; file was stamped current with the values the steps move still in place.
+	try Respelled := ConfigMigrateRespell(Source, ConfigMigrateRespellAddressed(Registry, Driver, Version))
+	catch as Err {
+		Plan["detail"] := "the hand-edited tables could not be respelled: " . Err.Message
+		return Plan
+	}
+	if !(Respelled == Source) {
+		Source := Respelled
+		try {
+			Before := _ConfigMigrateParse(Source, "config.toml")
+			Scan := _ConfigMigrateRecordScan(Source)
+			_ConfigMigrateRecordValidateModel(Scan, Before)
+		} catch as Err {
+			Plan["detail"] := "the respelled configuration refused: " . Err.Message
+			return Plan
+		}
 	}
 	; Current canonical metadata needs no physical rewrite. An older version
 	; still needs the existing operation owner to address that exact stamp.

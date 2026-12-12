@@ -102,6 +102,15 @@
 # A section left without keys by an op disappears. Every op is idempotent, so
 # replaying a step on its own output changes nothing.
 #
+# Hand-edited spellings. Before the steps run, a table that rename,
+# copy_if_absent, delete, map_value or set_if_absent names (section or
+# to_section) and that the file spells with dotted keys or quoted segments, or
+# as an inline table on the way to a section one of the first four reads, is
+# rewritten as plain headers, its values unchanged and the rewrite proven to
+# decode to the same document (_shared/settings/engine/migration/respell.lua,
+# windows/settings/engine/migration/migrate_respell.ahk). Without it the flat
+# model saw no such value and the file was stamped current with it in place.
+#
 # Policy: a key rename or move ships in the SAME commit as its step here;
 # readers drop the old spelling at once (no runtime aliases). Retired keys
 # reported by the explicit cleanup remain untouched until that cleanup runs. The

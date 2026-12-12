@@ -203,14 +203,21 @@ _CMR_TargetRegistry(Kind) {
 
 _CMR_TargetNamespacesRemainOwned() {
 	Source := '[source]`nchoice = "legitimate"`n'
-	Roots := ['foo = 1`n', 'foo = { bar = "future inline owner" }`n',
-		'foo.bar = "future dotted owner"`n', '"foo" = "future quoted owner"`n']
+	Roots := ['foo = 1`n', 'foo = { bar = "future inline owner" }`n', '"foo" = "future quoted owner"`n']
 	for Root in Roots {
 		Plan := ConfigMigratePlan(Root . Source, _CMR_TargetRegistry("copy_if_absent"), "ahk")
 		AssertEqual("failed", Plan["outcome"], "a retained root namespace cannot become a new table")
 		AssertFalse(Plan.Has("candidate"))
 		AssertContains(Plan["detail"], "physical TOML value namespace")
 	}
+	; A dotted spelling of the target is respelled into its table first, so the
+	; copy sees the occupant and keeps it instead of refusing the whole file.
+	Plan := ConfigMigratePlan('foo.bar = "future dotted owner"`n' . Source, _CMR_TargetRegistry("copy_if_absent"), "ahk")
+	AssertEqual("migrated", Plan["outcome"], Plan["detail"])
+	AssertEqual("future dotted owner", Plan["model"]["foo"]["bar"], "the dotted owner keeps its value")
+	AssertFalse(Plan["model"].Has("foo.bar"), "the occupied target never becomes a table")
+	AssertTrue(TOML_SameValue(TOML_ParseDocument(Plan["candidate"])["foo"], Map("bar", "future dotted owner")),
+		"the respelled candidate holds the same owner")
 	for Kind in ["rename", "move_section", "set_if_absent"] {
 		Input := Source . '[foo]`nbar = { future = "owned inline namespace" }`n'
 		Plan := ConfigMigratePlan(Input, _CMR_TargetRegistry(Kind), "ahk")

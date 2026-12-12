@@ -814,6 +814,12 @@ for (let mask = 1; mask < 2 ** modifiers.length; mask += 1) {
 }
 const migrationContext = { modifier_chords: modifierChords, assignable_actions: assignableActions };
 
+// The ops whose section the native interpreters read through a respelled
+// path: an inline table on the way to one becomes headers before the steps run
+// (_shared/settings/engine/migration/respell.lua, migrate_respell.ahk), as
+// flatten() reads it here.
+const RESPELLED_SOURCE_OPS = new Set(['rename', 'copy_if_absent', 'delete', 'map_value']);
+
 // Inline tables remain opaque at a closed opcode source. Every unrelated inline
 // record keeps the guard.
 function opaqueChordPaths(source, registry, where, report = fail) {
@@ -822,6 +828,11 @@ function opaqueChordPaths(source, registry, where, report = fail) {
 			step.ops.filter((op) => op.op === 'move_chord_action').map((op) => op.section + '.' + op.key)
 		)
 	);
+	const respelled = registry.steps.flatMap((step) =>
+		step.ops.filter((op) => RESPELLED_SOURCE_OPS.has(op.op)).map((op) => op.section)
+	);
+	const opens = (path) =>
+		respelled.some((section) => section === path || section.startsWith(path + '.'));
 	const paths = new Set();
 	let section = '';
 	for (const line of source.split('\n')) {
@@ -830,6 +841,7 @@ function opaqueChordPaths(source, registry, where, report = fail) {
 		const inline = line.match(/^\s*([A-Za-z0-9_-]+)\s*=\s*\{/);
 		if (inline) {
 			const path = section + '.' + inline[1];
+			if (opens(path)) continue;
 			if (!allowed.has(path))
 				report(
 					where,
