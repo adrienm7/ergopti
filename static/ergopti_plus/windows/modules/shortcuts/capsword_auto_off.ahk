@@ -431,7 +431,7 @@ CapsWordAutoOffArm(EndFn) {
 		CapsWordAutoOff.Callbacks := Callbacks
 		CapsWordAutoOff.Subscriptions := Subscriptions
 		for Pair in Subscriptions
-			HookDispatcher.Register(Pair[1], Pair[2])
+			HookDispatcher.Register(Pair[1], Pair[2], "CapsWord")
 		if Policy["idle_ms"] > 0 {
 			TimerArmOneShotMs(Callbacks["idle"], Policy["idle_ms"])
 			CapsWordAutoOff.IdleRunning := true

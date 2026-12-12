@@ -771,8 +771,10 @@ _KL_Hook_CommitInput(Intent) {
 	if !Intent.filtered && !_KL_LlmJournalPrivacyStillCurrent(Intent.privacy)
 		Intent.filtered := true
 	GuardFn := _KL_Hook_InputCurrent.Bind(Intent)
+	NoteStarted := HotPath_Now()
 	delay := KL_Hook_NoteActivity(false, !Intent.filtered, Intent.tick,
 		Intent.synth_active, GuardFn)
+	HotPath_LogIfSlow("KL.NoteActivity", NoteStarted)
 	if !GuardFn.Call() {
 		if !_KL_Hook_InputLifecycleCurrent(Intent)
 			return false
@@ -863,6 +865,7 @@ _KL_Hook_CommitInput(Intent) {
 	if !Intent.synth_active {
 		if !GuardFn.Call()
 			return false
+		ErgoStarted := HotPath_Now()
 		try {
 			ErgoFn := HasMethod(Intent.ergo_fn, "Call") ? Intent.ergo_fn : KL_Ergo_OnKeystroke
 			if Intent.kind = "char"
@@ -870,6 +873,7 @@ _KL_Hook_CommitInput(Intent) {
 			else
 				ErgoFn.Call(delay, Intent.vk, Intent.sc, Intent.vk = 0x08)
 		}
+		HotPath_LogIfSlow("KL.Ergo", ErgoStarted)
 		; Ergonomic publication can yield and revoke this arrival.
 		if !GuardFn.Call() {
 			if IsSet(KL_Roi_DiscardWord)
@@ -877,10 +881,14 @@ _KL_Hook_CommitInput(Intent) {
 			return false
 		}
 		if Intent.kind = "char" {
+			RoiStarted := HotPath_Now()
 			try KL_Roi_OnChar(Recorded)
+			HotPath_LogIfSlow("KL.Roi", RoiStarted)
 			if !GuardFn.Call()
 				return false
+			WpmStarted := HotPath_Now()
 			try WPMWidget_Push(false, false)
+			HotPath_LogIfSlow("KL.WpmPush", WpmStarted)
 		} else if !Intent.scalar_backspace
 			try KL_Roi_OnKey(Intent.vk)
 	}
@@ -896,10 +904,12 @@ KL_Hook_OnChar(ih, c, FilterFn := unset, NowTick := unset, ErgoFn := unset) {
 		Intent := _KL_Hook_CaptureInput("char", c, 0, 0, FilterFn?, NowTick?, ErgoFn?, ih)
 		if !IsObject(Intent)
 			return
+		FilterStarted := HotPath_Now()
 		try Intent.filtered := HasMethod(Intent.filter_fn, "Call")
 			? Intent.filter_fn.Call() : MF_ShouldFilter()
 		catch as FilterErr
 			try LoggerWarn("keystats_hook", "Character privacy classification failed closed: {1}.", FilterErr.Message)
+		HotPath_LogIfSlow("KL.PrivacyFilter", FilterStarted)
 		_KL_Hook_PrepareInput(Intent)
 	} catch as kl_err {
 		try LoggerError("keystats_hook", "KL_Hook_OnChar unhandled exception — hook kept alive: {1}", kl_err.Message)
@@ -915,17 +925,23 @@ KL_Hook_OnKeyDown(ih, vk, sc, FilterFn := unset, NowTick := unset, ShortcutFn :=
 		return
 	Intent := false
 	PotentialFocusMove := vk = 0x09
+	_hpKlKey := HotPath_Now()
 	try {
 		Intent := _KL_Hook_CaptureInput("key", "", vk, sc, FilterFn?, NowTick?, ErgoFn?, ih)
 		if !IsObject(Intent)
 			return
+		ShortcutStarted := HotPath_Now()
 		try Intent.shortcut := IsSet(ShortcutFn)
 			? ShortcutFn.Call(vk, sc) : KL_Watchers_DetectShortcut(vk, sc)
+		HotPath_LogIfSlow("KL.Shortcut", ShortcutStarted)
 		Intent.activity := Intent.shortcut != "" || KLHOOK_SPECIAL.Has(vk)
 		; The speed widget's typing burst: a physical shortcut or ending key ends it
 		; (TWD-2); the driver's own output (a hotstring's {Left}) does not.
-		if !Intent.synth_active
+		if !Intent.synth_active {
+			WpmObserveStarted := HotPath_Now()
 			try WPMWidget_ObserveKey(sc, Intent.shortcut != "", Intent.tick)
+			HotPath_LogIfSlow("KL.WpmObserve", WpmObserveStarted)
+		}
 		if Intent.activity {
 			try Intent.filtered := HasMethod(Intent.filter_fn, "Call")
 				? Intent.filter_fn.Call() : MF_ShouldFilter()
@@ -943,6 +959,7 @@ KL_Hook_OnKeyDown(ih, vk, sc, FilterFn := unset, NowTick := unset, ShortcutFn :=
 			try LoggerError("keystats_hook", "Physical Tab invalidation failed: {1}.", FocusErr.Message)
 		if IsObject(Intent)
 			_KL_Hook_CompleteInput(Intent)
+		HotPath_LogIfSlow("KL.KeyIngest", _hpKlKey, "")
 	}
 }
 
@@ -1078,9 +1095,9 @@ KL_Hook_Start() {
 		KLHook.cb_char := KL_Hook_OnChar.Bind()
 		KLHook.cb_down := KL_Hook_OnKeyDown.Bind()
 		KLHook.cb_up := KL_Hook_OnKeyUp.Bind()
-		HookDispatcher.Register(HookDispatcherConst.EVT_KB_CHAR, KLHook.cb_char)
-		HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, KLHook.cb_down)
-		HookDispatcher.Register(HookDispatcherConst.EVT_KB_UP, KLHook.cb_up)
+		HookDispatcher.Register(HookDispatcherConst.EVT_KB_CHAR, KLHook.cb_char, "Keystats")
+		HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, KLHook.cb_down, "Keystats")
+		HookDispatcher.Register(HookDispatcherConst.EVT_KB_UP, KLHook.cb_up, "Keystats")
 		KLHook.registered := true
 
 		; Bind the flush callback once and keep the reference around so

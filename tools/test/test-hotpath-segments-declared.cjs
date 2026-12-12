@@ -58,10 +58,33 @@ const INVENTORY = {
 		'the synchronous bounded AI context edit before canonical hotstring admission',
 	'Prefix.FocusAdmission':
 		'the focused-control ownership check before accepting a physical character',
+	'Prefix.Gates':
+		'the pause, game, recording-field, terminal-replay and split-scalar gates every physical character passes first',
+	'Prefix.SelectionWrap':
+		'the selection-wrap check, which reads UI Automation when a wrapping symbol is typed',
+	'Prefix.HotstringGate':
+		'the Hotstrings master gate and the disabled-apps check for the window in front',
+	'Prefix.StampInput': 'the last-sent-key stamp that time-gated hotstrings read',
+	'Prefix.Fallbacks':
+		'the time gate of a matched winner and the magic-key fallbacks (personal-info combo, user code, repeat)',
+	'Prefix.Dictionary':
+		'the dictionary autocorrection gate, its admission and lookup, on an end character',
+	'Prefix.AppendChar':
+		'the preview buffer update of an unmatched character: stale suggestion teardown and render scheduling',
+	'Prefix.RenderFlush':
+		'the whole deferred preview render (hide, decisions, Build, Present), a timer thread that otherwise bills its unsegmented time to the key callback it interrupts',
 	'Prefix.PreviewDecisions':
 		'the canonical engine decisions collected before tooltip metadata and GUI construction',
 	'Prefix.PreviewMetadata': 'the metadata attached to accepted preview decisions before rendering',
 	'KL.Ingest': 'the keystats ingest, which closes the per-keystroke budget with the hook fan-out',
+	'KL.KeyIngest': 'the keystats ingest of one physical key-down, inside Hook.KeyDown',
+	'KL.Shortcut': 'the keystats shortcut detection of one key-down',
+	'KL.WpmObserve': 'the speed widget typing-burst observation of one key-down',
+	'KL.PrivacyFilter': 'the metrics privacy classification of the window in front, per character',
+	'KL.NoteActivity': 'the keystats activity clock and session bookkeeping of one input',
+	'KL.Ergo': 'the ergonomic statistics of one keystroke',
+	'KL.Roi': 'the trigger-ROI word tracking of one character',
+	'KL.WpmPush': 'the speed widget update after each recorded character',
 	'KL.RoiPrune':
 		'the bounded trigger-ROI survivor selection, measured separately so pruning cost stays distinguishable from per-keystroke ingest',
 	'KLR.CandidateClone':

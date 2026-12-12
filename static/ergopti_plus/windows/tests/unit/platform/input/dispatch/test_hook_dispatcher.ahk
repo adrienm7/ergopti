@@ -79,6 +79,26 @@ _HD_DispatchFansOutToAll() {
 }
 Test("HookDispatcher.Dispatch fans out to every registered subscriber", _HD_DispatchFansOutToAll)
 
+; A BoundFunc has no name: before subscribers could be named, every keyboard
+; subscriber's sampled cost landed in one blank hook.sub_us.<event>. counter, and
+; a 6 ms keystats key-down cost could not be told from the others.
+_HD_SampledCostNamesTheSubscriber() {
+	Evt := "test_evt_named_" . A_TickCount
+	Named := ((*) => 0).Bind()
+	HookDispatcher.Register(Evt, Named, "NamedOwner")
+	Counts := _PerfCountersOwner().Counts
+	loop 8
+		HookDispatcher.Dispatch(Evt)
+	AssertTrue(Counts.Has("hook.sub_samples." . Evt . ".NamedOwner"),
+		"a sampled dispatch must count a named subscriber under its name")
+	AssertFalse(Counts.Has("hook.sub_samples." . Evt . "."),
+		"a named subscriber must not be counted under the blank name")
+	HookDispatcher.Unregister(Evt, Named)
+	AssertFalse(HookDispatcher._subscriber_names.Has(Evt . ":" . ObjPtr(Named)),
+		"unregistering must forget the subscriber's name")
+}
+Test("HookDispatcher.Dispatch counts a named subscriber's sampled cost under its name", _HD_SampledCostNamesTheSubscriber)
+
 
 
 

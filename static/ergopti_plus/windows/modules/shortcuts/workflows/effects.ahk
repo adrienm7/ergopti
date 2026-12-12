@@ -475,7 +475,7 @@ _WorkflowWriteConfigFile(Path, Text) {
 
 ; Escape while a workflow runs, as the keyboard hook reports a physical key.
 _WorkflowWatchEscape(Callback) {
-	HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, Callback)
+	HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, Callback, "Workflows")
 }
 
 

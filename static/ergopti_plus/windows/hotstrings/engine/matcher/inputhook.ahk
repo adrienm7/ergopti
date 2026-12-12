@@ -1460,6 +1460,10 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 	; Serialize from admission, before any observer can yield and reorder ★.
 	; LLM mirroring is RAM-only; its ancillary work owns a deferred callback.
 	PreviousCritical := Critical("On")
+	; Every stretch of this callback is a segment of its own, so a slow OnChar line
+	; names the stretch that grew instead of leaving it unattributed own time.
+	WrapStarted := 0
+	GatesStarted := HotPath_Now()
 	try {
 		; No hotstring preview tooltip and no expansion dispatch while the script is
 		; paused or the Hotstrings master gate is off — this watcher uses its OWN
@@ -1495,6 +1499,8 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		; the low unit. Ordinary complete BMP/chunk admission retains its ordering.
 		ContextStatus := _PrefixPrepareScalarContext(Char,
 			IsSet(ContextFn) ? ContextFn : unset, IH)
+		HotPath_LogIfSlow("Prefix.Gates", GatesStarted)
+		GatesStarted := 0
 		if ContextStatus < 0
 			return
 		ContextChecked := ContextStatus > 0
@@ -1534,6 +1540,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		; IsSet(_WS_ACTIVE_PAIRS) guards against loading order issues — the global
 		; is defined in wrap_symbols_config.ahk which is #Include'd before this file.
 		ContextReleased := false
+		WrapStarted := HotPath_Now()
 		if (IsSet(Features) and Features.Has("shortcuts")
 			and Features["shortcuts"].Has(ConfigLeaf.WRAP_TEXT_IF_SELECTED)
 			and Features["shortcuts"][ConfigLeaf.WRAP_TEXT_IF_SELECTED]
@@ -1564,6 +1571,8 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				}
 			}
 		}
+		HotPath_LogIfSlow("Prefix.SelectionWrap", WrapStarted)
+		WrapStarted := 0
 		; A declined selection wrap may have yielded. Revalidate its screen target
 		; before returning to canonical input admission.
 		Critical("On")
@@ -1575,7 +1584,10 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 		; shortcut of its own, and with an OS layout it worked only while
 		; Hotstrings was also on (selection-wrap-without-hotstrings).
 		; hotstrings.disabled_apps turns them off in the application in front.
-		if !IsCategoryGated("Hotstrings") || !GameChatMode_HotstringsOn() {
+		HotstringGateStarted := HotPath_Now()
+		HotstringsOn := IsCategoryGated("Hotstrings") && GameChatMode_HotstringsOn()
+		HotPath_LogIfSlow("Prefix.HotstringGate", HotstringGateStarted)
+		if !HotstringsOn {
 			_PrefixRecordMagicOutcome(Char, "disabled")
 			return
 		}
@@ -1602,7 +1614,9 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; (the neutral layout setting) was never stamped, so every time-gated
 			; hotstring failed closed in _HSE_PrepareDispatchDecision: no expansion
 			; and no preview bubble (hotstring-preview-shows).
+			StampStarted := HotPath_Now()
 			_PrefixStampCompletedInput(Char)
+			HotPath_LogIfSlow("Prefix.StampInput", StampStarted)
 			; Feed HSE — when HSE_FeedChar reports a match, fire the
 			; expansion right here. HSE_LastEndChar is the authoritative end
 			; character: empty for star (immediate) triggers, the just-typed
@@ -1637,6 +1651,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; magic-key fallbacks below answer instead, as on macOS and Linux
 			; (decision of 2026-11-06). Dispatching it only to be refused on time
 			; masked the repeat behind a hotstring the user was too slow for.
+			FallbacksStarted := HotPath_Now()
 			if (HSEMatch != "" and HSE_TimeGateExpired(HSEMatch, HSE_Buffer, HSE_LastEndChar, HSE_TypoNbspStripped)) {
 				_PrefixRecordMagicOutcome(Char, "expired_winner")
 				HSEMatch := ""
@@ -1654,6 +1669,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			}
 			if (HSEMatch == "" and IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey")) {
 				if IsSet(UserHotstringsOnChar) && UserHotstringsOnChar(HSE_Buffer) {
+					HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 					_PrefixCancelRender()
 					_PrefixAppendTypedChar(Char)
 					_PrefixRecordMagicOutcome(Char, "user_code_pending")
@@ -1664,8 +1680,11 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; The dictionary layer is the lowest priority of all: asked only when no
 			; hotstring and no fallback answered this end character. Its correction is
 			; an end-character Spec, dispatched below like any autocorrection.
+			HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 			if (HSEMatch == "" and IsSet(DictionaryLayer_CorrectionSpec)) {
+				DictionaryStarted := HotPath_Now()
 				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
+				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
 				if (HSEMatch != "")
 					HSE_LastEndChar := Char
 			}
@@ -1781,11 +1800,18 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; only reset the UI prefix buffer here; HSE_Buffer keeps the single
 			; terminator so such triggers still match on the next keystroke.
 			_PrefixRecordMagicOutcome(Char, "no_match")
+			AppendStarted := HotPath_Now()
 			_PrefixAppendTypedChar(Char)
+			HotPath_LogIfSlow("Prefix.AppendChar", AppendStarted)
 		} catch as Err {
 			LoggerError("PrefixWatcher", "OnChar error for char '{1}': {2}.", Char, Err.Message)
 		}
 	} finally {
+		; A return between the open and the close of a stretch still closes it.
+		if WrapStarted
+			HotPath_LogIfSlow("Prefix.SelectionWrap", WrapStarted)
+		if GatesStarted
+			HotPath_LogIfSlow("Prefix.Gates", GatesStarted)
 		Critical(PreviousCritical)
 	}
 }
@@ -2747,10 +2773,15 @@ _PrefixRenderFlush(Generation := unset) {
 		return
 	; Runs from a timer (outside _OnPrefixChar's try), so guard it — an unhandled
 	; exception in a timer callback would surface a blocking error dialog.
+	; The render is a timer thread that runs inside whichever thread next checks
+	; messages (a key-down or OnChar callback): without a segment of its own, its
+	; unsegmented time was billed to that callback as own time.
+	RenderStarted := HotPath_Now()
 	try
 		_LookupAndRender()
 	catch as Err
 		try LoggerError("PrefixWatcher", "Deferred render failed: {1}.", Err.Message)
+	HotPath_LogIfSlow("Prefix.RenderFlush", RenderStarted)
 }
 
 ; Project one immutable engine decision into a display row. Candidate discovery,

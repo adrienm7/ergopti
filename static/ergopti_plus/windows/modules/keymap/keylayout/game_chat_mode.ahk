@@ -368,8 +368,8 @@ GameChatMode_OnPause(Paused) {
 ; The HookDispatcher's single visible InputHook sees every key, hotkeys
 ; included, and lets it through.
 _GCM_Subscribe() {
-	HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, (Ih, Vk, Sc) => GameChatMode_OnKey(Sc, true))
-	HookDispatcher.Register(HookDispatcherConst.EVT_KB_UP, (Ih, Vk, Sc) => GameChatMode_OnKey(Sc, false))
+	HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, (Ih, Vk, Sc) => GameChatMode_OnKey(Sc, true), "GameChatMode")
+	HookDispatcher.Register(HookDispatcherConst.EVT_KB_UP, (Ih, Vk, Sc) => GameChatMode_OnKey(Sc, false), "GameChatMode")
 }
 
 /**
