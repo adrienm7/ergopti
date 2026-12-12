@@ -455,6 +455,15 @@ function _t(key) {
 	return (window._i18n_strings && window._i18n_strings[key]) || null;
 }
 
+/**
+ * Gives the release heading, while no release is shown and it is hidden, the
+ * window's name: an empty heading is still one to the tree (WCAG 1.3.1).
+ */
+function _nameHiddenReleaseTag() {
+	var tagEl = document.getElementById('release-tag');
+	if (tagEl && tagEl.hidden) tagEl.textContent = _t('changelog_window.window_title') || '';
+}
+
 /** Applies i18n strings to static data-i18n elements and dynamic labels. */
 function applyLabels() {
 	document.querySelectorAll('[data-i18n]').forEach(function (el) {
@@ -476,6 +485,7 @@ function applyLabels() {
 	var pageLabel = _t('changelog_window.open_releases_page');
 	if (btnPage && pageLabel) btnPage.textContent = pageLabel;
 
+	_nameHiddenReleaseTag();
 	_renderInstallControls();
 	_renderRestoreBanner();
 }
@@ -850,10 +860,11 @@ function clearContent() {
 	var metaEl = document.getElementById('release-meta');
 	var bodyEl = document.getElementById('release-body');
 	var btnGh = document.getElementById('btn-github');
-	// An empty heading is still read as one: hidden until a release names it.
+	// Hidden until a release names it, and never empty meanwhile
+	// (_nameHiddenReleaseTag).
 	if (tagEl) {
-		tagEl.textContent = '';
 		tagEl.hidden = true;
+		_nameHiddenReleaseTag();
 	}
 	if (metaEl) metaEl.textContent = '';
 	if (bodyEl) bodyEl.replaceChildren();
@@ -893,6 +904,7 @@ function selectRelease(idx) {
 	if (tagEl) {
 		tagEl.textContent = release.tag_name || '';
 		tagEl.hidden = !release.tag_name;
+		_nameHiddenReleaseTag();
 	}
 	if (metaEl) {
 		var parts = [];
@@ -1152,6 +1164,9 @@ function _renderInstallControls() {
 			button.textContent = _t(_installLabelKey(release)) || '';
 			button.disabled = _installBlockedKey !== '' || _installRunning();
 			button.title = _installBlockedKey !== '' ? _t(_installBlockedKey) || '' : '';
+		} else {
+			// Hidden, it still says what it does: an empty button has no name (WCAG 4.1.2).
+			button.textContent = _t('changelog_window.install_release') || '';
 		}
 	}
 	if (note) {

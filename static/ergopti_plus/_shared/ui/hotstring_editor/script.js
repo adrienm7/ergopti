@@ -292,7 +292,8 @@ function showConfirm(msg, fn, opts = {}) {
 	// A warning is the dialog's heading and names it; the question describes it.
 	const title = document.getElementById('confirm-title');
 	const dialog = title.closest('[role="alertdialog"]');
-	title.textContent = opts.isWarning ? _t('common.warning') : '';
+	// It always reads « Warning » (data-i18n): shown or not, it is never an
+	// empty heading (WCAG 1.3.1).
 	title.hidden = !opts.isWarning;
 	if (opts.isWarning) dialog.setAttribute('aria-labelledby', 'confirm-title');
 	else dialog.removeAttribute('aria-labelledby');
@@ -2715,3 +2716,14 @@ document.addEventListener('click', function (e) {
 document.addEventListener('DOMContentLoaded', function () {
 	toLua('ready', {});
 });
+
+/**
+ * Names the bulk bar's move list before the bar first shows (WCAG 4.1.2): its
+ * first option, which updateBulk() rewrites, is no name to a reader.
+ */
+function nameBulkMoveList() {
+	const label = _t('editor.hotstrings.bulk_move_placeholder');
+	if (label) document.getElementById('bulk-sec-sel').setAttribute('aria-label', label);
+}
+nameBulkMoveList();
+document.addEventListener('i18n:applied', nameBulkMoveList);
