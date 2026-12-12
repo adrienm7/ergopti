@@ -1039,6 +1039,10 @@ M.load_toml             = preview_fenced_registry_mutation(Registry.load_toml)
 -- The hotstring editor reloads the personal group after each save; disable and
 -- load run as one registry transaction that keeps the old mappings on failure.
 M.reload_toml           = preview_fenced_registry_mutation(Registry.reload_toml)
+-- A layout extension installed or removed moves a bundled category to another
+-- file, or removes a pack's group, without a driver reload (extension_live).
+M.reroute_toml          = preview_fenced_registry_mutation(Registry.reroute_toml)
+M.unregister_group      = preview_fenced_registry_mutation(Registry.unregister_group)
 M.replace_personal_source = preview_fenced_registry_mutation(Registry.replace_personal_source)
 -- Exposed so the hotstring editor can show the personal source default (the
 -- single source kept in sync with _shared/hotstrings/data/catalogue/priority.json) instead of

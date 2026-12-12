@@ -1763,12 +1763,19 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		Emulation.reload_if_started()
 		if type(updateMenu) == "function" then updateMenu() end
 	end)
-	-- The extension catalogue is read once per boot: a layout whose extension
-	-- was installed or removed loads or drops its hotstrings through a reload.
-	-- Unavoidable: a pack routes whole bundled categories and sections to its
-	-- own files and registers its groups between the personal and the bundled
-	-- tiers, an order the registry takes only from a boot; a layout change that
-	-- leaves the packs as they are applies in place (_reload_extensions).
+	-- A layout whose extension was installed or removed loads or drops its
+	-- hotstrings in place: extension_live registers the new generation in the
+	-- keymap, then the menu lists its packs and their groups' posture. The tiers
+	-- are numeric priorities, so a group loaded late keeps its tier. A refused
+	-- live change falls back to the reload (_reload_extensions).
+	require("ui.layout_manager").set_extension_applier(function()
+		return require("hotstrings.engine.catalogue.extension_live").apply(function(change)
+			ctx.extension_packs = change.packs
+			for _, name in ipairs(change.removed) do state.hotstrings[name] = nil end
+			for name, enabled in pairs(keymap.list_groups()) do state.hotstrings[name] = enabled end
+			if type(updateMenu) == "function" then updateMenu() end
+		end) == true
+	end)
 	require("ui.layout_manager").set_extension_reloader(function()
 		return do_reload("menu") == true
 	end)

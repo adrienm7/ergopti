@@ -71,8 +71,13 @@ local _emulation_applier = nil
 -- (M.set_layout_change_handler); nil until then.
 local _layout_change_handler = nil
 
--- Reloads the driver after a layout's hotstring extension changed (LMH-004),
--- bound by the menu (M.set_extension_reloader); nil until then.
+-- Applies a changed extension catalogue in place after a layout's hotstring
+-- extension changed (extension_live.apply), bound by the menu
+-- (M.set_extension_applier); nil until then, and the reload below runs instead.
+local _extension_applier = nil
+
+-- Reloads the driver when the live applier refused or failed (LMH-004), bound by
+-- the menu (M.set_extension_reloader); nil until then.
 local _extension_reloader = nil
 
 
@@ -514,7 +519,17 @@ function M.set_layout_change_handler(handler)
 	_layout_change_handler = handler
 end
 
---- Binds the driver reload that follows a change of a layout's extension.
+--- Binds the live application of a changed extension catalogue.
+--- @param applier function|nil applier(id) returns true once the packs found on
+---   disk are registered, the removed ones unloaded and the menu rebuilt.
+function M.set_extension_applier(applier)
+	if applier ~= nil and type(applier) ~= "function" then
+		error("layout_manager.set_extension_applier: a function or nil is required", 2)
+	end
+	_extension_applier = applier
+end
+
+--- Binds the driver reload that follows a refused live extension change.
 --- @param reloader function|nil reloader(id) returns true when the reload started.
 function M.set_extension_reloader(reloader)
 	if reloader ~= nil and type(reloader) ~= "function" then
@@ -523,21 +538,28 @@ function M.set_extension_reloader(reloader)
 	_extension_reloader = reloader
 end
 
---- Loads or drops a changed layout's extension packs. The packs are discovered
---- once per boot, so a changed catalogue still reloads the driver, which closes
---- this window; an install that leaves the packs as they are (an Ergopti layout,
---- whose pack ships with the app) only applies the layout change in place, and
---- the window stays open (maintainer decision, 2026-11-25).
+--- Loads or drops a changed layout's extension packs in place: the live applier
+--- scans a new generation, unloads the removed packs' groups, loads the new
+--- ones, moves the bundled categories they bind and rebuilds the menu, so the
+--- window stays open and the driver does not reload. An install that leaves the
+--- packs as they are (an Ergopti layout, whose pack ships with the app) changes
+--- nothing there (maintainer decision, 2026-11-25). A refused or failed live
+--- application is logged and falls back to the driver reload, whose boot reads
+--- the packs already on disk.
 --- @param id string The changed layout's registry id.
 --- @return boolean accepted
 function M._reload_extensions(id)
-	local checked, changed = pcall(require("hotstrings.engine.catalogue.extension_packs").changed_since_boot)
-	if not checked then
-		Logger.error(LOG, "The extension packs could not be compared after '%s' changed; reloading: %s.", id, tostring(changed))
-	elseif changed == false then
-		Logger.info(LOG, "The '%s' layout changed no extension pack: applied without a reload.", id)
-		if _layout_change_handler then _layout_change_handler(id) end
-		return true
+	if _extension_applier == nil then
+		Logger.error(LOG, "No live extension applier is bound after '%s' changed; reloading.", id)
+	else
+		local ok, applied = xpcall(_extension_applier, debug.traceback, id)
+		if ok and applied == true then
+			Logger.info(LOG, "The '%s' layout's extension packs were applied without a reload.", id)
+			if _layout_change_handler then _layout_change_handler(id) end
+			return true
+		end
+		Logger.error(LOG, "The '%s' layout's extension packs could not be applied live; reloading: %s.",
+			id, ok and "the applier refused" or tostring(applied))
 	end
 	return _extension_reloader ~= nil and _extension_reloader(id) == true
 end

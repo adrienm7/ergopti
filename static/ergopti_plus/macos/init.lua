@@ -2228,10 +2228,14 @@ local carried_categories = {}
 -- choice catalogue is published only from a complete load.
 local bundled_complete = true
 local build_sections = {}
+-- Each category's own file (the driver's or the user's copy), before any
+-- extension route: a live extension change routes it again (extension_live).
+local bundled_sources = {}
 local slowest_common_ms, slowest_common_name = 0, "none"
 for _, fname in ipairs(toml_fnames) do
 	local name = fname:match("^(.-)%.toml$")
 	local own = hotstrings_dir .. fname
+	bundled_sources[name] = own
 	local path, section_sources = ExtensionPacks.route(name, own, is_user_hotstrings_copy(own))
 	Logger.debug(LOG, string.format("Loading TOML file: %s…", name))
 	local PhaseStats = require("infra.phase_stats")
@@ -2255,6 +2259,7 @@ for _, pack in ipairs(language_packs) do
 	for _, stem in ipairs(pack.categories) do
 		local name = HotstringLanguages.group_id(pack.id, stem)
 		local own = language_pack_path(pack.id, stem)
+		bundled_sources[name] = own
 		local path, section_sources = ExtensionPacks.route(name, own, is_user_hotstrings_copy(own))
 		if path then
 			Logger.debug(LOG, string.format("Loading language TOML file: %s…", name))
@@ -2281,6 +2286,20 @@ for _, route in ipairs(ExtensionPacks.unbundled_routes(carried_categories)) do
 			route.category)
 	end
 end
+-- A layout extension installed or removed later is applied in place: the live
+-- applier replays these routes for the new generation against the same lists.
+require("hotstrings.engine.catalogue.extension_live").init({
+	keymap = keymap,
+	hotfiles = hotfiles,
+	hotfile_paths = hotfile_paths,
+	bundled_source = function(category)
+		local own = bundled_sources[category]
+		return own, is_user_hotstrings_copy(own)
+	end,
+	is_personal_group = require("hotstrings.engine.catalogue.personal_hotstrings").is_personal_group,
+	config = require("hotstrings.engine.catalogue.config"),
+	packs = ExtensionPacks,
+})
 -- The cleanup judges an explicit category or section choice against what this
 -- build shipped, once every bundled source loaded. A personal file, an extension
 -- pack or a dynamic group is never judged: its absence may be temporary.

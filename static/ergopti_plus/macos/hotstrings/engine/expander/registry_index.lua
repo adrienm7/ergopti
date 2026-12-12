@@ -107,6 +107,16 @@ function M.reload_toml(name, path)
 	return Groups.reload_toml(name, path)
 end
 
+--- Moves one TOML group to another file and section sources (a layout
+--- extension installed or removed), with reload_toml's rollback.
+--- @param name string Existing group identifier.
+--- @param path string Absolute TOML path.
+--- @param section_sources table|nil Sections other files supply, as { path, sections }.
+--- @return boolean committed
+function M.reroute_toml(name, path, section_sources)
+	return Groups.reroute_toml(name, path, section_sources)
+end
+
 --- Manually sets the current group context used by M.add() to tag new entries.
 --- Must be reset to nil after the relevant block of M.add() calls.
 --- @param name string|nil Group name.
@@ -126,6 +136,13 @@ end
 --- @param name string Group identifier.
 function M.disable_group(name)
 	return Groups.disable_group(name)
+end
+
+--- Removes a group whose source is gone, mappings and registration together.
+--- @param name string Group identifier.
+--- @return boolean committed
+function M.unregister_group(name)
+	return Groups.unregister_group(name)
 end
 
 --- Returns true when the named group exists and is currently enabled.

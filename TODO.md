@@ -532,20 +532,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       « abc★ » typed in an address bar is lost at the reset, so a personal « abc★ » typed through such a reset does
       not expand there; keeping the buffer across a retitle is open.
 
-- [ ] **[CODE] Live tray commands, the rest** (2026-12-09: on Windows the tap-hold commands, the Gestures switch, the
-      TapHolds, MagicKey and Personal categories, every hotstring section, category and the Hotstrings master (the Ê
-      dead key, « … » and programmable hotstrings included since 2026-12-12), new Win and physical slots, the Gestures
-      restore and clear, the letter pickers, the AltGr layer, emulated-row and selection-wrap switches and the metrics
-      filters, excluded applications and encryption apply live; on macOS the magic key, repeat key and word-reset rows;
-      Linux restarts only for the Reload row, paths, onboarding and the updater; on Windows the TapHolds, Hotstrings
-      and AI restore/clear settle their journal in process through the scope's "live" option since 2026-12-12, the
-      way to follow; the Shortcuts category binds or releases its keyboard slots, and the Shortcuts and per-modifier
-      restore/clear follow their slots live since 2026-12-12, and the Ergopti emulation switch and the Layout category
-      flip the emulation's hotkeys created at start whatever the switch since 2026-12-12; design and next steps in
-      [live-tray-registrations](docs/design/live-tray-registrations.md)). Still reloading on Windows, its reason
-      stated in the code: the metrics master (`KL_Init` opens the journal and capture modules once; their stop is the
-      shutdown drain). macOS keeps a reload for an installed or removed layout extension
-      (its packs set the registry's tier order, which only a boot builds).
 - [ ] **User workflows, what is left (maintainer request, 2026-11-25; branch `feat/user-workflows`).** On macOS and
       Linux the model, runner, `run_workflow` action and editor window are built
       ([data README](static/ergopti_plus/_shared/shortcuts/data/workflows/README.md)). Left, in this order:

@@ -4,9 +4,10 @@
 
 A tray command applies live when every reader of what it writes asks the
 published state at the press: the write publishes, the tray is rebuilt, done.
-The commands left reloading the Windows driver (about ten seconds) are the ones
-whose state was turned into native registrations once at start. This note says
-how each one follows its state in place, and what still reloads.
+The commands that used to reload the Windows driver (about ten seconds) were the
+ones whose state was turned into native registrations once at start; macOS
+reloaded for a layout extension. This note says how each one follows its state
+in place; each still reloads when its live path refuses.
 
 ## Rules
 
@@ -54,14 +55,29 @@ how each one follows its state in place, and what still reloads.
   or an empty one; the owner keeps its table for the letter pickers), rebinds the
   keyboard slots whose key depends on it (`KeyboardShortcutsFollowLayout`) and
   acquires the Win broker again.
-
-## Still reloading, by design
-
-- **Metrics master**: `KL_Init` opens the journal and capture modules once; their
-  stop is the shutdown drain.
-- **macOS layout extension install or removal**: the packs are discovered once
-  (`extension_packs.discover`) and set the registry's tier order (personal,
-  extensions, bundled) only at boot. Live needs a second discovery generation,
-  the extension groups unloaded from the keymap and the load order replayed from
-  the new catalogue; until then `ui/layout_manager._reload_extensions` reloads
-  only when `changed_since_boot` reports a different pack set.
+- **Metrics master switch** (2026-12-12). `MetricsMasterFollow`
+  (ui/menu/menu_metrics_actions.ahk) runs, in place, the work the boot does for
+  metrics and the shutdown drain undoes. Off: `KL_LiveStop` runs the drain
+  (`KL_Stop`: capture modules, journal, ingest, ledger handle) and then releases
+  the shutdown lease, the focus refresh stops and the WPM widget stands down,
+  keeping its choice (`WPMWidget_StandDown`). On: the focus refresh, `KL_Init`,
+  the capture modules through `KL_CaptureStart` (the list the boot uses), the
+  widget when chosen and the sidecar warm-up. The category store is opened once
+  per process and kept across generations. Nothing is added per key: the capture
+  subscribes to the shared hook as at boot, and nothing of it is subscribed while
+  metrics are off. A refused follow reloads.
+- **macOS layout extension install or removal** (2026-12-12).
+  `ui/layout_manager._reload_extensions` calls the live applier
+  (hotstrings/engine/catalogue/extension_live.lua) instead of reloading.
+  `extension_packs.rescan` scans a second generation without publishing it; the
+  applier compares it with the committed one, commits it to every catalogue
+  reader (`extension_packs.commit`), then, in one registry transaction,
+  unregisters the removed packs' groups (`keymap.unregister_group`), loads the
+  new ones, moves each bundled category a pack binds to its new file and section
+  sources (`keymap.reroute_toml`) and replays the canonical preference
+  projection over the posture held before, so a new pack is off as installed.
+  The tiers are numeric priorities the registry sorts on first, so a group
+  loaded late keeps its tier; its late group order only breaks ties at equal
+  priority and length. The boot's hotstring lists, the metadata cache and the
+  menu's catalogue follow. A refusal restores the corpus and the previous
+  generation, is logged, and the layout manager falls back to the reload.

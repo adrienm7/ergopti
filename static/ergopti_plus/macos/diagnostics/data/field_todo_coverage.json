@@ -589,6 +589,12 @@
 			"not_testable": "Needs a user-scope bundle install and its removal through the menu, which changes the Mac's input sources: whether macOS selects another source and the success notice shows are read on screen; the transaction is unit-tested (test_layout_install_transaction, layout-bundle-remove)."
 		},
 		{
+			"id": "layout_extension_live",
+			"title": "Install and remove a layout extension without a reload",
+			"checks": [],
+			"not_testable": "Needs a layout whose extension brings hotstrings installed and removed through the layout manager, and a person who types its triggers and reads the menu; the generation change is unit-tested on the real registry (test_extension_live, layout-extension-live)."
+		},
+		{
 			"id": "layout_emulation",
 			"title": "Layout emulation",
 			"checks": [

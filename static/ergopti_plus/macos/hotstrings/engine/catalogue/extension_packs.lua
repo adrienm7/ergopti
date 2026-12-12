@@ -10,10 +10,12 @@
 --- the same order.
 ---
 --- FEATURES & RATIONALE:
---- 1. One catalogue per boot: discover() runs once, before the resolver, the
----    loader and the menu read it, so all three describe the same committed
----    extension generation. A second discovery is refused rather than letting
----    a later reader see a different set of packs than the loader registered.
+--- 1. One committed generation at a time: discover() runs once, before the
+---    resolver, the loader and the menu read it, so all three describe the same
+---    extension generation; a second boot discovery is refused. A layout install
+---    or removal scans a candidate generation (rescan) that only the live
+---    applier (extension_live) commits, together with the keymap groups it
+---    registers, so no reader sees packs the loader did not register.
 --- 2. Roots in overlay order: the bundled extensions shipped next to _shared,
 ---    the committed generations of installed layouts, the Ergopti extension the
 ---    app ships (installed by shipping), then the user's folder, whose copy of
@@ -40,8 +42,8 @@ local Extensions = require("hotstrings.engine.extensions")
 
 local LOG = "extension_packs"
 
--- The packs discovered at boot and the bundled sources they bind; nil until
--- discover() commits.
+-- The committed generation: the packs and the bundled sources they bind; nil
+-- until discover() commits, replaced only by commit().
 local _catalogue = nil
 local _routes = nil
 
@@ -238,19 +240,19 @@ local function describe_failure(where)
 	return "roots"
 end
 
---- Discovers this boot's catalogue once; every later reader gets the same packs.
+--- Scans one generation: the accepted packs and the bundled sources they bind.
 --- A root, a pack or a bound source that cannot be read or owned is logged and
---- left out; the rest of the catalogue still commits, so the boot goes on.
+--- left out; the rest of the generation is still returned.
 --- @param roots table|nil Extension roots; defaults to M.roots().
 --- @param io_fns table|nil Scanner collaborators; defaults to this driver's filesystem.
---- @return table Shared extension records.
-function M.discover(roots, io_fns)
-	if _catalogue ~= nil then error("Extension packs were already discovered for this boot", 0) end
+--- @param scope string Where a left-out pack is left out of, for the log.
+--- @return table generation { packs, routes }
+local function build_generation(roots, io_fns, scope)
 	Logger.start(LOG, "Discovering extension packs…")
 	local skipped = 0
 	local function report(where, err)
 		skipped = skipped + 1
-		Logger.error(LOG, "Extension %s is left out of this boot: %s.", describe_failure(where), tostring(err))
+		Logger.error(LOG, "Extension %s is left out of %s: %s.", describe_failure(where), scope, tostring(err))
 	end
 	local collaborators = {}
 	for key, value in pairs(io_fns or default_io()) do collaborators[key] = value end
@@ -267,7 +269,6 @@ function M.discover(roots, io_fns)
 		files = files + #pack.toml_files
 		bound = bound + #pack.bound_files
 	end
-	_catalogue, _routes = packs, routes
 	if skipped > 0 then
 		Logger.warn(LOG, "Discovered %d extension(s): %d hotstring pack(s), %d bound geometry file(s); %d left out.",
 			#packs, files, bound, skipped)
@@ -275,10 +276,55 @@ function M.discover(roots, io_fns)
 		Logger.success(LOG, "Discovered %d extension(s): %d hotstring pack(s), %d bound geometry file(s).",
 			#packs, files, bound)
 	end
-	return packs
+	return { packs = packs, routes = routes }
 end
 
---- The catalogue discover() committed.
+--- Discovers this boot's catalogue once; every later reader gets the same packs
+--- until the live applier commits another generation.
+--- @param roots table|nil Extension roots; defaults to M.roots().
+--- @param io_fns table|nil Scanner collaborators; defaults to this driver's filesystem.
+--- @return table Shared extension records.
+function M.discover(roots, io_fns)
+	if _catalogue ~= nil then error("Extension packs were already discovered for this boot", 0) end
+	local generation = build_generation(roots, io_fns, "this boot")
+	_catalogue, _routes = generation.packs, generation.routes
+	return generation.packs
+end
+
+--- Scans a candidate generation after a layout install or removal, without
+--- committing it: the committed catalogue stays what the keymap registered.
+--- @param roots table|nil Extension roots; defaults to M.roots().
+--- @param io_fns table|nil Scanner collaborators; defaults to this driver's filesystem.
+--- @return table generation { packs, routes }
+function M.rescan(roots, io_fns)
+	if _catalogue == nil then error("Extension packs were rescanned before discovery", 0) end
+	return build_generation(roots, io_fns, "this generation")
+end
+
+--- The committed generation, as rescan() returns one.
+--- @return table generation { packs, routes }
+function M.committed()
+	if _catalogue == nil then error("Extension packs were read before discovery", 0) end
+	return { packs = _catalogue, routes = _routes }
+end
+
+--- Publishes a generation to every reader (catalogue, routes, route, source).
+--- Called by the live applier only, around the keymap registration of the same
+--- generation; it hands back the generation it replaced so a refused
+--- registration restores it.
+--- @param generation table { packs, routes } from rescan() or committed().
+--- @return table previous The generation replaced.
+function M.commit(generation)
+	if _catalogue == nil then error("Extension packs were committed before discovery", 0) end
+	if type(generation) ~= "table" or type(generation.packs) ~= "table" or type(generation.routes) ~= "table" then
+		error("An extension generation needs its packs and routes", 2)
+	end
+	local previous = { packs = _catalogue, routes = _routes }
+	_catalogue, _routes = generation.packs, generation.routes
+	return previous
+end
+
+--- The committed catalogue.
 --- @return table Shared extension records.
 function M.catalogue()
 	if _catalogue == nil then error("Extension packs were read before discovery", 0) end
@@ -298,20 +344,19 @@ local function signature(packs)
 	return table.concat(parts, "\n")
 end
 
---- Whether the packs found on disk now differ from this boot's catalogue. A
---- layout install that adds, drops or moves a pack needs the reload that
---- discovers it; one that leaves the packs as they are needs none, the case of
+--- Whether two generations hold the same packs, folders and files. A layout
+--- install that leaves the packs as they are changes nothing live: the case of
 --- an Ergopti layout, whose pack is the one the app ships (maintainer decision,
 --- 2026-11-25: a layout install does not restart the driver when it can avoid
---- it). A pack this boot refused reads as a change, so its reload still runs.
---- @param roots table|nil Extension roots; defaults to M.roots().
---- @param io_fns table|nil Scanner collaborators; defaults to this driver's filesystem.
---- @return boolean changed
-function M.changed_since_boot(roots, io_fns)
-	return signature(M.scan(roots, io_fns)) ~= signature(M.catalogue())
+--- it). A file the loader refused reads as a change, so it is tried again.
+--- @param a table Generation { packs, routes }.
+--- @param b table Generation { packs, routes }.
+--- @return boolean same
+function M.same(a, b)
+	return signature(a.packs) == signature(b.packs)
 end
 
---- The bundled categories this boot's extensions bind to their own files.
+--- The bundled categories the committed extensions bind to their own files.
 --- @return table Map of category to { path, section_sources }: path replaces the
 ---   bundled file (whole-category binding), section_sources lists { path,
 ---   sections } records the registry loads over it (section bindings).
@@ -342,7 +387,24 @@ local function sections_left_by(section_sources, path)
 	return #left > 0 and left or nil
 end
 
---- Where one bundled category loads from this boot.
+--- Where one bundled category loads from, in the given routes.
+--- @param routes table Map of category to { path, section_sources }.
+--- @param category string Runtime category.
+--- @param bundled_path string|nil The driver's own file for it, or the user's copy.
+--- @param user_copy boolean|nil True when bundled_path is the user's copy.
+--- @return string|nil path
+--- @return table|nil section_sources
+local function route_in(routes, category, bundled_path, user_copy)
+	local route = routes[category]
+	if route == nil then return bundled_path, nil end
+	if user_copy ~= true or bundled_path == nil then return route.path or bundled_path, route.section_sources end
+	if route.path then
+		Logger.info(LOG, "The user's copy of '%s' overrides the file an extension binds.", category)
+	end
+	return bundled_path, sections_left_by(route.section_sources, bundled_path)
+end
+
+--- Where one bundled category loads from in the committed generation.
 ---
 --- An extension binding replaces the driver's own file of a category, never the
 --- user's copy of it: the configured hotstrings folder holds explicit overrides,
@@ -353,13 +415,19 @@ end
 --- @return string|nil path The file load_toml reads.
 --- @return table|nil section_sources The { path, sections } records it merges over it.
 function M.route(category, bundled_path, user_copy)
-	local route = M.routes()[category]
-	if route == nil then return bundled_path, nil end
-	if user_copy ~= true or bundled_path == nil then return route.path or bundled_path, route.section_sources end
-	if route.path then
-		Logger.info(LOG, "The user's copy of '%s' overrides the file an extension binds.", category)
-	end
-	return bundled_path, sections_left_by(route.section_sources, bundled_path)
+	return route_in(M.routes(), category, bundled_path, user_copy)
+end
+
+--- Where one bundled category loads from in a given generation, committed or
+--- not: the live applier compares the two generations through it.
+--- @param generation table { packs, routes }.
+--- @param category string Runtime category.
+--- @param bundled_path string|nil The driver's own file for it, or the user's copy.
+--- @param user_copy boolean|nil True when bundled_path is the user's copy.
+--- @return string|nil path
+--- @return table|nil section_sources
+function M.route_in(generation, category, bundled_path, user_copy)
+	return route_in(generation.routes, category, bundled_path, user_copy)
 end
 
 --- The bound categories no bundled file carries, in a stable order.
@@ -429,7 +497,7 @@ function M.load(packs, keymap)
 	return loaded
 end
 
---- Test seam: forgets the boot catalogue.
+--- Test seam: forgets the committed catalogue.
 function M._reset()
 	_catalogue, _routes = nil, nil
 end
