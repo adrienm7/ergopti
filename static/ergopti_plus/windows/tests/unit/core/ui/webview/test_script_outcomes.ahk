@@ -73,6 +73,47 @@ Test("WebView script: synchronous refusal reports failure (webview-script-outcom
 Test("WebView script: throwing consumer is observed locally (webview-script-outcome)",
 	_WVSO_WithFixture.Bind(_WVSO_DirectOutcome.Bind("callback")))
 
+; A caller that must know whether the page ran its script reads the completion
+; value WebView2 resolves with (STU-02); a native failure hands it "".
+_WVSO_ResultOutcome(Reject, View, Lines, Unhandled, Failure) {
+	Calls := []
+	AssertTrue(WebView_RunScriptAsync(View, "PRIVATE-SCRIPT-CANARY", "Test.result",
+		(Succeeded, Result) => Calls.Push([Succeeded, Result]), true))
+	if Reject
+		View.Reject.Call(Failure)
+	else
+		View.Resolve.Call("true")
+	_WVSO_Drain(View)
+	AssertEqual(1, Calls.Length, "the consumer receives exactly one outcome")
+	AssertEqual(!Reject, Calls[1][1])
+	AssertEqual(Reject ? "" : "true", Calls[1][2], "the script's completion value reaches the consumer")
+	AssertEqual(0, Unhandled.Length)
+	Refused := false
+	try WebView_RunScriptAsync(View, "void 0", "Test.result-without-callback", 0, true)
+	catch TypeError
+		Refused := true
+	AssertTrue(Refused, "a result needs a consumer")
+}
+Test("WebView script: the completion value reaches a result consumer (stu-02)",
+	_WVSO_WithFixture.Bind(_WVSO_ResultOutcome.Bind(false)))
+Test("WebView script: a native rejection hands a result consumer no value (stu-02)",
+	_WVSO_WithFixture.Bind(_WVSO_ResultOutcome.Bind(true)))
+
+; A host whose page is not ready runs nothing and answers false at once.
+_WVSO_HostResultNotReady(View, Lines, Unhandled, Failure) {
+	Host := WebViewHost()
+	Host.AppId := "private-result-fixture"
+	Host.WebView := View
+	Host.Ready := false
+	Calls := []
+	AssertFalse(Host.EvalForResult("void 0", (Succeeded, Result) => Calls.Push([Succeeded, Result])))
+	AssertEqual(1, Calls.Length)
+	AssertFalse(Calls[1][1], "a page that is not ready did not run the script")
+	AssertEqual(0, View.Scripts.Length, "nothing was submitted")
+}
+Test("WebView host: a result script on a page not ready answers false (stu-02)",
+	_WVSO_WithFixture.Bind(_WVSO_HostResultNotReady))
+
 _WVSO_InvalidCallback(View, Lines, Unhandled, Failure) {
 	for Invalid in [1, "0", 0.0, Map()] {
 		Refused := false

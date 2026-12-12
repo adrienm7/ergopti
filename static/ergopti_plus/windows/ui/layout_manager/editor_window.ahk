@@ -288,9 +288,13 @@ LayoutEditorWindow_StudioLayouts(Action, Payload, Deps) {
 
 /**
  * Runs one built-in corpus's generated tables in the Studio page, then
- * answers studioCorpus (the Comparer's LAYOUT_ANALYSIS_HOST.loadCorpus).
+ * answers studioCorpus (the Comparer's LAYOUT_ANALYSIS_HOST.loadCorpus) with
+ * what the page did: ok once the tables ran to their end, the corpus failure
+ * code when the page could not run them, as macOS and Linux answer a script
+ * their webview refused (_shared/layouts/engine/manager_bridge.lua).
  * @param {Map} Payload - { request, id }.
- * @param {Map} Deps - "push", "run_script" (Text), "shared_dir" and optionally "studio_ports".
+ * @param {Map} Deps - "push", "run_script" (Text, OnResult(Succeeded, Result)),
+ *   "shared_dir" and optionally "studio_ports".
  * @returns {Boolean} Whether the message was accepted.
  */
 LayoutEditorWindow_StudioCorpus(Payload, Deps) {
@@ -304,9 +308,22 @@ LayoutEditorWindow_StudioCorpus(Payload, Deps) {
 	if !Result["ok"]
 		return Deps["push"].Call("studioCorpus", Map("request", Request, "ok", LayMgrJsonBool_Of(false),
 			"code", Result["code"], "detail", Result["detail"]))
-	; WebView2 runs the tables before the push that follows.
-	Deps["run_script"].Call(Result["text"])
-	return Deps["push"].Call("studioCorpus", Map("request", Request, "ok", LayMgrJsonBool_Of(true)))
+	; The tables end on a last value: WebView2 answers it once they ran to their
+	; end, and null when they threw or did not parse.
+	Code := Settings["failures"]["corpus"]
+	Id := Payload["id"]
+	Deps["run_script"].Call(Result["text"] . "`n;true",
+		(Succeeded, Value) => _LayEdWin_CorpusSettled(Deps, Request, Id, Code, Succeeded && Value == "true"))
+	return true
+}
+
+; Answers studioCorpus once the page ran, or could not run, a corpus's tables.
+_LayEdWin_CorpusSettled(Deps, Request, Id, Code, Ran) {
+	if Ran
+		return Deps["push"].Call("studioCorpus", Map("request", Request, "ok", LayMgrJsonBool_Of(true)))
+	LoggerError("LayoutEditorWindow", "The Ergopti Studio page could not run the tables of the corpus {1}.", Id)
+	return Deps["push"].Call("studioCorpus", Map("request", Request, "ok", LayMgrJsonBool_Of(false),
+		"code", Code, "detail", "the page refused the corpus script"))
 }
 
 /**
@@ -1044,7 +1061,7 @@ _LayEdWin_Deps(Host) {
 		"open_url", (Url) => ExternalUrl_OpenHttp(Url),
 		"config_dir", _ConfigDir,
 		"shared_dir", _SharedDir,
-		"run_script", (Text) => Host.Eval(Text),
+		"run_script", (Text, OnResult) => Host.EvalForResult(Text, OnResult),
 		"vendor_dir", _VendorDir,
 		"export_settings", LayoutEditorWindow_ExportSettings,
 		"write_input", _LayEdWin_WriteExportInput,

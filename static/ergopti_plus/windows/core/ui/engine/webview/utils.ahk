@@ -769,6 +769,29 @@ class WebViewHost {
 				}
 		}
 
+		; Evaluates JS in the ready page and hands OnResult(Succeeded, Result) the
+		; script's completion value (WebView_RunScriptAsync WithResult): a caller
+		; that must know whether the page ran its script reads it there. A page
+		; not ready, closing or fenced runs nothing and answers false.
+		EvalForResult(Js, OnResult) {
+				if !HasMethod(OnResult, "Call")
+						throw TypeError("A WebView script result needs a callback")
+				if this._PauseFenced() || this.ResetDone || this.CloseRequested || !this.Ready || !this.HasOwnProp("WebView") {
+						OnResult.Call(false, "")
+						return false
+				}
+				SetTimer(this._RunScriptForResult.Bind(this, Js, OnResult), -1)
+				return true
+		}
+
+		_RunScriptForResult(Js, OnResult) {
+				if this._PauseFenced() || !this.HasOwnProp("WebView") || this.ResetDone || this.CloseRequested {
+						OnResult.Call(false, "")
+						return
+				}
+				WebView_RunScriptAsync(this.WebView, Js, "WebViewHost." . this.AppId, OnResult, true)
+		}
+
 		_RunScript(Js) {
 				; Suspend leaves native timers armed, including scripts admitted before
 				; the pause. Refuse at delivery as well as at queue admission.

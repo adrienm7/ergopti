@@ -690,11 +690,11 @@ _KLRSource_StudioCorpusMessages() {
 	Deps := Map("shared_dir", "C:\shared",
 		"studio_ports", Map("exists", (Path) => Files.Has(Path),
 			"read", (Path, MaxBytes) => Files.Has(Path) ? Files[Path] : false),
-		"run_script", (Text) => (Events.Push("run " . Text), true),
+		"run_script", (Text, OnResult) => (Events.Push("run " . Text), OnResult.Call(true, "true")),
 		"push", (Name, Payload) => (Events.Push(Name . " " . _LayMgrWeb_Json(Payload)), true))
 	AssertTrue(LayoutEditorWindow_HandleMessage(Map("action", "studio_corpus", "request", 5, "id", "fr_swann"), Deps))
 	AssertEqual(2, Events.Length)
-	AssertEqual("run " . Script, Events[1], "the tables run as shipped, before the answer")
+	AssertEqual("run " . Script . "`n;true", Events[1], "the tables run as shipped, then their last value, before the answer")
 	AssertContains(Events[2], 'studioCorpus {')
 	AssertContains(Events[2], '"request":5')
 	AssertContains(Events[2], '"ok":true')
@@ -707,6 +707,30 @@ _KLRSource_StudioCorpusMessages() {
 }
 Test("Layout editor window: Ergopti Studio runs a built-in corpus's tables on request (studio-corpus-tables)",
 	_KLRSource_StudioCorpusMessages)
+
+; Windows answered « corpus loaded » whatever the page did with the tables: the
+; host queued them and returned nothing (STU-02). The answer now follows what
+; WebView2 reports: the tables' last value, null when they threw, or a failure.
+_KLRSource_StudioCorpusFailure(Outcome) {
+	Script := 'throw new Error("tables")'
+	Files := Map("C:\shared\ui\layout_analysis\_generated\corpus_fr_swann.js", Script)
+	Pushed := []
+	Deps := Map("shared_dir", "C:\shared",
+		"studio_ports", Map("exists", (Path) => Files.Has(Path),
+			"read", (Path, MaxBytes) => Files.Has(Path) ? Files[Path] : false),
+		"run_script", (Text, OnResult) => OnResult.Call(Outcome[1], Outcome[2]),
+		"push", (Name, Payload) => (Pushed.Push(Name . " " . _LayMgrWeb_Json(Payload)), true))
+	AssertTrue(LayoutEditorWindow_HandleMessage(Map("action", "studio_corpus", "request", 7, "id", "fr_swann"), Deps))
+	AssertEqual(1, Pushed.Length, "one answer")
+	AssertContains(Pushed[1], 'studioCorpus {')
+	AssertContains(Pushed[1], '"request":7')
+	AssertContains(Pushed[1], '"ok":false')
+	AssertContains(Pushed[1], '"code":"studio_corpus_unavailable"')
+}
+Test("Layout editor window: a corpus script that threw is answered as a failure (stu-02)",
+	_KLRSource_StudioCorpusFailure.Bind([true, "null"]))
+Test("Layout editor window: a corpus script the WebView refused is answered as a failure (stu-02)",
+	_KLRSource_StudioCorpusFailure.Bind([false, ""]))
 
 ; The Studio window keeps the Comparer's fingering profile with the page's request numbers.
 _KLRSource_StudioProfileMessages() {
