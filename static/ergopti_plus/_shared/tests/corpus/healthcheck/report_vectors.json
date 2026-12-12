@@ -92,11 +92,12 @@
 				"sections": {
 					"versions": { "ergopti_version": "1.0.10-dev.178", "commit": "abc1234def (git)" },
 					"issues": { "warn_count": 0, "err_count": 0 },
+					"input": { "paused": 0 },
 					"developer": { "detailed_log": 1 }
 				},
 				"probes": { "configuration": { "state": "pending", "cleanup": "settled" } }
 			},
-			"diagnostics": "# ErgoptiPlus diagnostics\n\nTechnical facts only: no logs, typed text, paths or names.\n\n## Warnings and errors\nWarnings this session: 0\nErrors this session: 0\nRecent error lines read: unknown\n\n## Checks (probe ids)\n```\nconfiguration: pending\n```\n\n## Versions\nErgoptiPlus version: 1.0.10-dev.178\nCommit: abc1234def\n\n## Developer details\nDetailed log: yes\n\n## Report\nDriver: Windows\nCollected (UTC): 2026-11-24T11:18:00Z\nFormat: 2\nDetails included: yes\nExtensive checks: no\n\n## Settings that differ from the defaults (config.toml keys)\nunknown\n"
+			"diagnostics": "# ErgoptiPlus diagnostics\n\nTechnical facts only: no logs, typed text, paths or names.\n\n## Warnings and errors\nWarnings this session: 0\nErrors this session: 0\nRecent error lines read: unknown\n\n## Checks (probe ids)\n```\nconfiguration: pending\n```\n\n## Input state\nPaused: no\n\n## Versions\nErgoptiPlus version: 1.0.10-dev.178\nCommit: abc1234def\n\n## Developer details\nDetailed log: yes\n\n## Report\nDriver: Windows\nCollected (UTC): 2026-11-24T11:18:00Z\nFormat: 2\nDetails included: yes\nExtensive checks: no\n\n## Settings that differ from the defaults (config.toml keys)\nunknown\n"
 		},
 		{
 			"id": "linux-nothing-changed",

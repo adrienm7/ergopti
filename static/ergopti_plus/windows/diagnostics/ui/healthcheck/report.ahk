@@ -329,6 +329,14 @@ _HCShare_Facts(Record, Keys) {
 	return Parts == "" ? "" : " (" . Parts . ")"
 }
 
+/** Whether a schema list names Value. */
+_HCShare_Lists(List, Value) {
+	for Item in List
+		if Item == Value
+			return true
+	return false
+}
+
 /** Appends one group: its heading, its lines (fenced for identifiers), a blank line. */
 _HCShare_Group(Out, Title, Lines, Fenced := false) {
 	static Fence := Chr(96) . Chr(96) . Chr(96)
@@ -344,14 +352,20 @@ _HCShare_Group(Out, Title, Lines, Fenced := false) {
 	Out.Push("")
 }
 
-/** The labelled scalar fields of one section, in the schema's field order. */
-_HCShare_FieldLines(Schema, Spec, Data) {
+/**
+ * The labelled scalar fields of one section, in the schema's field order. A
+ * field of another driver is not this report's: the projection's default would
+ * have Windows say "Remapping engine: unknown".
+ */
+_HCShare_FieldLines(Schema, Spec, Data, Driver) {
 	Lines := []
 	if !(Data is Map)
 		return Lines
 	for Field in Spec.Get("fields", []) {
 		Id := Field["id"]
 		if !Data.Has(Id) || Data[Id] is Map || Data[Id] is Array
+			continue
+		if Field.Has("platforms") && !_HCShare_Lists(Field["platforms"], Driver)
 			continue
 		Lines.Push(_HCShare_English(Schema, "healthcheck.field." . Id) . ": "
 			. _HCShare_FieldText(Schema, Data[Id], Field.Get("type", "")))
@@ -381,7 +395,7 @@ _HCShare_Readable(Safe, Schema) {
 		Lines := []
 		switch Id {
 			case "issues":
-				Lines := _HCShare_FieldLines(Schema, Specs["issues"], Sections.Get("issues", 0))
+				Lines := _HCShare_FieldLines(Schema, Specs["issues"], Sections.Get("issues", 0), Safe["driver"])
 				Recent := Sections.Get("issues", Map()).Get("recent_error_facts", 0)
 				if (Recent is Map) && Recent.Has("examined_entries") {
 					; An unread source is no count: "0" would say the log held no error
@@ -469,7 +483,7 @@ _HCShare_Readable(Safe, Schema) {
 			default:
 				if !Specs.Has(Id)
 					throw Error("report_order names an unknown section: " . Id)
-				_HCShare_Group(Out, L("healthcheck.section." . Id), _HCShare_FieldLines(Schema, Specs[Id], Sections.Get(Id, 0)))
+				_HCShare_Group(Out, L("healthcheck.section." . Id), _HCShare_FieldLines(Schema, Specs[Id], Sections.Get(Id, 0), Safe["driver"]))
 		}
 	}
 	Text := ""
