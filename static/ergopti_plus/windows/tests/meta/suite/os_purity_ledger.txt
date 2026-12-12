@@ -141,8 +141,9 @@ families:core menu/engine/population.ahk 9
 families:core menu/engine/startup_commands.ahk 1
 families:core modules/keymap/keylayout/keylayout_emulation.ahk 1
 families:core modules/keymap/keylayout/layout_registry.ahk 1
-families:core modules/keymap/layout.ahk 24
+families:core modules/keymap/layout.ahk 20
 families:core modules/keymap/layout/layout_altgr.ahk 5
+families:core modules/keymap/layout/layout_emulation_hotkeys.ahk 2
 families:core modules/keymap/layout/layout_shift_caps.ahk 17
 families:core modules/keystats/keystats.ahk 3
 families:core modules/keystats/keystats_app_categories.ahk 2
@@ -200,7 +201,7 @@ families:ui ai/ui/menu/tab_accept.ahk 9
 families:ui ai/ui/model_browser/init.ahk 6
 families:ui ai/ui/prompt_editor/init.ahk 1
 families:ui core/ui/ui/spotlight/ownership.ahk 3
-families:ui core/ui/ui/tooltip/core.ahk 11
+families:ui core/ui/ui/tooltip/core.ahk 10
 families:ui core/ui/ui/tooltip/helpers.ahk 19
 families:ui core/ui/ui/tooltip/llm.ahk 8
 families:ui diagnostics/ui/error_dialog.ahk 2

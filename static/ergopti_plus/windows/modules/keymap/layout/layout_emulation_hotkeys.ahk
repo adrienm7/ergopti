@@ -41,7 +41,7 @@
 ; created under (0 for the global variant). "remapped" is the emulation's own
 ; RemappedList, which stays the owner's while the published one is empty.
 _LayoutEmulationState() {
-	static State := Map("phase", "idle", "on", false, "variants", [], "criterion", 0, "remapped", Map())
+	static State := Map("stage", "idle", "on", false, "variants", [], "criterion", 0, "remapped", Map())
 	return State
 }
 
@@ -66,9 +66,9 @@ LayoutEmulationRemapped() {
 ; @param On {Boolean} Whether the emulation starts on.
 LayoutEmulationHotkeysBegin(On) {
 	State := _LayoutEmulationState()
-	if State["phase"] != "idle"
+	if State["stage"] != "idle"
 		throw Error("The built-in emulation hotkeys are already initialized.")
-	State["phase"] := "recording"
+	State["stage"] := "recording"
 	State["on"] := On ? true : false
 	State["criterion"] := 0
 	State["variants"] := []
@@ -100,11 +100,10 @@ LayoutEmulationHotkey(Name, Callback, Options := "") {
 LayoutEmulationHotkeysSeal(Remapped) {
 	global RemappedList
 	State := _LayoutEmulationRequire("recording")
-	HotIf()
-	State["criterion"] := 0
+	LayoutEmulationHotIf()
 	State["remapped"] := Remapped
 	RemappedList := State["on"] ? Remapped : Map()
-	State["phase"] := "ready"
+	State["stage"] := "ready"
 	try LoggerInfo("LayoutEmulation", "Built-in emulation hotkeys registered ({1} variants), {2}.",
 		State["variants"].Length, State["on"] ? "on" : "off until the switch is turned on")
 	return State["variants"].Length
@@ -112,8 +111,8 @@ LayoutEmulationHotkeysSeal(Remapped) {
 
 _LayoutEmulationRequire(Phase) {
 	State := _LayoutEmulationState()
-	if State["phase"] != Phase
-		throw Error("The built-in emulation hotkeys are " . State["phase"] . ", not " . Phase . ".")
+	if State["stage"] != Phase
+		throw Error("The built-in emulation hotkeys are " . State["stage"] . ", not " . Phase . ".")
 	return State
 }
 
@@ -142,8 +141,8 @@ _LayoutEmulationRequire(Phase) {
 LayoutEmulationFollow(Ports := unset) {
 	global RemappedList
 	State := _LayoutEmulationState()
-	if State["phase"] != "ready" {
-		LoggerError("LayoutEmulation", "The built-in emulation hotkeys are {1}: the switch cannot follow live.", State["phase"])
+	if State["stage"] != "ready" {
+		LoggerError("LayoutEmulation", "The built-in emulation hotkeys are {1}: the switch cannot follow live.", State["stage"])
 		return false
 	}
 	Ports := IsSet(Ports) ? Ports : Map()

@@ -27,7 +27,7 @@ _LEH_WithOwner(Body) {
 	SavedList := RemappedList
 	Criterion := (*) => true
 	try {
-		State["phase"] := "ready"
+		State["stage"] := "ready"
 		State["on"] := false
 		State["criterion"] := 0
 		State["variants"] := [Map("name", "*SC010", "criterion", 0), Map("name", "~SC011", "criterion", Criterion)]
@@ -123,11 +123,11 @@ Test("layout emulation: a refused flip turns back the variants already flipped (
 ; An owner that never sealed cannot flip: the caller reloads.
 _LEH_UnsealedOwnerRefuses() {
 	State := _LayoutEmulationState()
-	Saved := State["phase"]
+	Saved := State["stage"]
 	try {
-		State["phase"] := "idle"
+		State["stage"] := "idle"
 		AssertFalse(LayoutEmulationFollow(_LEH_Ports([])), "an unsealed owner refuses")
-	} finally State["phase"] := Saved
+	} finally State["stage"] := Saved
 }
 Test("layout emulation: an owner that never sealed refuses the live switch (tray-live-emulation-2026-12-12)",
 	_LEH_UnsealedOwnerRefuses)
@@ -149,7 +149,10 @@ Test("layout emulation: the accented chords stand down while the emulation is on
 
 ; The boot registers the block whatever the switch, through the owner.
 _LEH_BootRegistersWhateverTheSwitch() {
-	Source := FileRead(_DriverDir . "\modules\keymap\layout.ahk", "UTF-8")
+	; The boot block is top-level code: read the file that owns RemapKey, wherever it lives.
+	Owner := _DriverProductionFileForSymbol("RemapKey", _DriverDir)
+	AssertTrue(Owner != "", "the layout boot owner must exist")
+	Source := FileRead(Owner, "UTF-8")
 	Begin := InStr(Source, "LayoutEmulationHotkeysBegin(")
 	Seal := InStr(Source, "LayoutEmulationHotkeysSeal(RemappedList)")
 	Accented := InStr(Source, "`nAccentedShortcuts_Register()")
