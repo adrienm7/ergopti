@@ -1149,6 +1149,12 @@
 			"not_testable": "A person types in a real browser address bar that selects its completion; the count is unit-tested through inline_completion_erase_vectors.json (test_inline_completion_erase)."
 		},
 		{
+			"id": "keep_awake_start_notice",
+			"title": "Keep-awake start banner names no key",
+			"checks": [],
+			"not_testable": "A person reads the banner and rebinds the action; test-keep-awake-text-names-no-key.cjs pins the plain notice key and the absence of Ctrl+M in the 21 locales."
+		},
+		{
 			"id": "address_bar_word_start",
 			"title": "No word-start hotstring mid-word in a browser's address bar",
 			"checks": [],

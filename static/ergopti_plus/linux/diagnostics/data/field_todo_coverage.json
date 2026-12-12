@@ -546,6 +546,12 @@
 			"title": "Anti-sleep auto-click on a real VS Code Copilot prompt",
 			"checks": [],
 			"not_testable": "A real VS Code Copilot prompt must be on screen and clicked; the matcher, policy and session replay their corpora in the unit suites."
+		},
+		{
+			"id": "keep_awake_start_notice",
+			"title": "Keep-awake start notice names no key",
+			"checks": [],
+			"not_testable": "A person reads the desktop notification and rebinds the action; the unit suite pins the notice key and test-keep-awake-text-names-no-key.cjs its text in the 21 locales."
 		}
 	]
 }
