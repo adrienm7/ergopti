@@ -275,7 +275,7 @@ same time** — they compete for the same event taps.
 ### Linux driver (alpha)
 
 The daemon lives in [`static/ergopti_plus/linux/`](static/ergopti_plus/linux/)
-(entry: `ergopti_hotstrings.lua`, launcher: `bin/ergopti-hotstrings`). It runs
+(entry: `ergopti_hotstrings.lua`, launcher: `install/ergopti-hotstrings`). It runs
 the tap-holds and the navigation layer itself, in its keyboard hook
 (`platform/remap/`); no external remapper is needed.
 
@@ -347,7 +347,7 @@ luajit ergopti_hotstrings.lua --dry-run    # log matches, inject nothing
 luajit ergopti_hotstrings.lua --tray       # the real thing, with a tray icon
 ```
 
-`bin/ergopti-hotstrings` does the same after exporting `LUA_PATH`, always from
+`install/ergopti-hotstrings` does the same after exporting `LUA_PATH`, always from
 the tree it lives in, even when a package is installed. With no `~/.config/ergopti/hotstrings/`, the daemon
 falls back to the TOML definitions bundled in `_shared/hotstrings/data/catalogue/`.
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# bin/ergopti-hotstrings
+# static/ergopti_plus/linux/install/ergopti-hotstrings
 #
 # Wrapper shell script for the Ergopti hotstring expansion daemon.
 #
-# Runs the tree it lives in: bin/ -> linux/ -> ergopti_plus/, so a run from a
+# Runs the tree it lives in: install/ -> linux/ -> ergopti_plus/, so a run from a
 # clone always runs that clone, even when a package is installed. Packages
 # never start through this file: they install their own /usr/bin/ergopti, and
 # the installer its standalone launcher (install/standalone_launcher.sh). It
@@ -19,8 +19,8 @@
 set -euo pipefail
 
 # The sentences this script prints, in the user's language (install/messages.sh).
-# shellcheck source=../install/messages.sh
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/../install/messages.sh"
+# shellcheck source=messages.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/messages.sh"
 
 
 # ========================================

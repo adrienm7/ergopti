@@ -4,9 +4,27 @@ This file is the single place to resume the phase 2 structure migration
 (docs/design/structure-plan.md) from this branch alone. It is updated in the
 same commit as each step or checkpoint. Times are Paris time.
 
-## Where things stand (2026-11-18)
+## Where things stand (2026-12-12)
 
-- S01 to S25 are on dev (S23 clipboard, S24 diagnostics and S25 gestures
+- S01 to S27 are on dev. S27 (install) moved only the source-run launcher,
+  `linux/bin/ergopti-hotstrings`, to `linux/install/ergopti-hotstrings`.
+  Next: S28 (keyboard), or a step whose files no other session is editing.
+- What S27 taught:
+  - `linux/bin/` stays: it is the gitignored native output folder
+    (`libergopti_archive_publication.so`, the proxy relay) of the checkout,
+    the build tree and every installed payload. The step's folder rewrites
+    (`linux/bin` to `linux/install` in install.sh, the build scripts,
+    .gitignore and the packaging tests) were dropped by hand: they would
+    have moved a published payload layout and half of its readers
+    (`${SRC_DRIVER}/bin` is not rewritten);
+  - installed paths `<prefix>/bin/ergopti-hotstrings` name the standalone
+    launcher an installer writes, not the moved file, and keep their
+    spelling; only the checkout reads moved (start_at_login.sh's source-run
+    branch, its test, the launcher guards, README and developer-mode.md);
+  - `linux/install` now holds 21 entries, one over Rule B, and no later
+    step moves a file out of it: the bounds ledger names it as oversized
+    until a split (the native build helpers are the obvious group).
+- History (2026-11-18): S01 to S25 are on dev (S23 clipboard, S24 diagnostics and S25 gestures
   landed on 2026-11-17). S26 (hotstrings) is built on
   `fix/windows-pc-2026-11-17` (2026-11-18, 16:40), with its preparation and
   follow-up commits, and waits for its CI proof; S27 (install) is next. The

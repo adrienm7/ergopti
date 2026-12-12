@@ -44,7 +44,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const LINUX = path.join(ROOT, 'static', 'ergopti_plus', 'linux');
 const READER = path.join(LINUX, 'install', 'messages.sh');
 const CATALOGUES = path.join(LINUX, '_generated', 'shell_messages');
-const SCRIPT_ROOTS = ['install.sh', 'uninstall.sh', 'bin', 'install'];
+const SCRIPT_ROOTS = ['install.sh', 'uninstall.sh', 'install'];
 // The reader's three calls, and install.sh's two wrappers around them (a
 // section title, a --help option line).
 const CALL =
@@ -173,7 +173,10 @@ function shellFiles() {
 		const stat = fs.statSync(abs);
 		if (stat.isDirectory()) {
 			for (const entry of fs.readdirSync(abs)) visit(path.join(abs, entry));
-		} else if (abs.endsWith('.sh') || path.dirname(abs).endsWith(path.join('linux', 'bin'))) {
+		} else if (
+			abs.endsWith('.sh') ||
+			(path.dirname(abs).endsWith(path.join('linux', 'install')) && !path.extname(abs))
+		) {
 			if (!fs.readFileSync(abs).includes(0)) out.push(abs);
 		}
 	};

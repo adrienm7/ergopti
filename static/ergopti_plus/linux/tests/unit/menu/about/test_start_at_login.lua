@@ -221,14 +221,14 @@ local function with_source_startup(body)
 			write(driver .. "/install/" .. name, text)
 		end
 		require("tests.support.shell_messages_fixture").provide(driver .. "/install")
-		write(driver .. "/bin/ergopti-hotstrings", "#!/usr/bin/env bash\n")
+		write(driver .. "/install/ergopti-hotstrings", "#!/usr/bin/env bash\n")
 		write(driver .. "/../_shared/core/i18n/data/locales/en.json", "{}\n")
 		-- No user unit and no enabled service: the XDG entry alone is the startup.
 		write(root .. "/commands/systemctl", "#!/bin/bash\nif [ \"$2\" = is-enabled ]; then exit 1; fi\nexit 0\n")
 		assert(uv.fs_chmod(root .. "/commands/systemctl", 493))
 		for key, value in pairs(environment) do assert(uv.os_setenv(key, value)) end
 		Paths.driver_root = function() return driver end
-		body(menu, driver .. "/bin/ergopti-hotstrings", root .. "/config/autostart/ergopti-source.desktop", write)
+		body(menu, driver .. "/install/ergopti-hotstrings", root .. "/config/autostart/ergopti-source.desktop", write)
 	end, debug.traceback)
 	Paths.driver_root = original_root
 	for key in pairs(environment) do
@@ -267,7 +267,7 @@ helpers.describe("login startup on a source run (SAD-1)", function()
 			assert(require("core.process.adapters.shell_runner").run("mkdir -p -- "
 				.. require("core.process.adapters.shell_runner").quote(desktop:match("^(.*)/[^/]+$"))))
 			write(desktop, '[Desktop Entry]\nType=Application\nName=Ergopti\n'
-				.. 'Exec=/bin/bash "/moved/clone/static/ergopti_plus/linux/bin/ergopti-hotstrings" --tray\n'
+				.. 'Exec=/bin/bash "/moved/clone/static/ergopti_plus/linux/install/ergopti-hotstrings" --tray\n'
 				.. 'Terminal=false\nHidden=false\nX-Ergopti-Startup=true\n')
 			local previous_logger = package.loaded["core.logger.engine.shim"]
 			local logs = {}
@@ -337,8 +337,8 @@ local function with_appimage_startup(body)
 			write(driver .. "/install/" .. name, text)
 		end
 		require("tests.support.shell_messages_fixture").provide(driver .. "/install")
-		-- The AppDir carries the checkout's bin/ like the real AppImage does.
-		write(driver .. "/bin/ergopti-hotstrings", "#!/usr/bin/env bash\n")
+		-- The AppDir carries the checkout's source launcher like the real AppImage does.
+		write(driver .. "/install/ergopti-hotstrings", "#!/usr/bin/env bash\n")
 		write(image, "AppImage stand-in\n")
 		write(root .. "/commands/systemctl", "#!/bin/bash\nif [ \"$2\" = is-enabled ]; then exit 1; fi\nexit 0\n")
 		assert(uv.fs_chmod(root .. "/commands/systemctl", 493))

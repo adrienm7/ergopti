@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Launcher Startup Guard
  * DESCRIPTION:
- * `static/ergopti_plus/linux/bin/ergopti-hotstrings` is the only thing standing
+ * `static/ergopti_plus/linux/install/ergopti-hotstrings` is the only thing standing
  * between a user who has installed the driver and a running daemon. It shipped
  * two defects that made it a wall instead of a door, and neither could be caught
  * by any Lua or AutoHotkey suite — a shell launcher belongs to no driver's test
@@ -70,7 +70,7 @@ const IDENTIFIERS_READER = `. ${JSON.stringify(
 		path.join(ROOT, 'static', 'ergopti_plus', '_shared', 'core', 'text', 'data', 'identifiers.sh')
 	)
 )}\n`;
-const LAUNCHER = path.join(DRIVER, 'bin', 'ergopti-hotstrings');
+const LAUNCHER = path.join(DRIVER, 'install', 'ergopti-hotstrings');
 const INSTALLER = path.join(DRIVER, 'install.sh');
 const DEB_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-deb.sh');
 const RPM_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-rpm.sh');
@@ -497,10 +497,10 @@ if (/\/usr\/lib\/ergopti/.test(launcherCode))
 	const clone = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-launcher-clone-'));
 	try {
 		const driver = path.join(clone, 'ergopti_plus', 'linux');
-		for (const rel of ['bin', 'install', 'stub'])
+		for (const rel of ['install', 'stub'])
 			fs.mkdirSync(path.join(driver, rel), { recursive: true });
 		fs.mkdirSync(path.join(clone, 'ergopti_plus', '_shared', 'lua'), { recursive: true });
-		const copied = path.join(driver, 'bin', 'ergopti-hotstrings');
+		const copied = path.join(driver, 'install', 'ergopti-hotstrings');
 		fs.copyFileSync(LAUNCHER, copied);
 		fs.chmodSync(copied, 0o755);
 		fs.copyFileSync(

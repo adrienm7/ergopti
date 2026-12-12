@@ -102,11 +102,11 @@
 	},
 	"linux.code_oversized": {
 		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
-		"entries": []
+		"entries": ["linux/install"]
 	},
 	"linux.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
-		"entries": ["linux/bin"]
+		"entries": []
 	},
 	"linux.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
@@ -141,7 +141,7 @@
 	},
 	"_shared.code_oversized": {
 		"reason": "_shared.code_oversized, recorded by a structure step.",
-		"entries": ["_shared/ai/data", "_shared/ui"]
+		"entries": ["_shared/ai/data", "_shared/menu/data/row_icons/flags", "_shared/ui"]
 	},
 	"_shared.code_singleton": {
 		"reason": "_shared.code_singleton, recorded by a structure step.",
@@ -172,6 +172,6 @@
 	},
 	"drivers.mismatched_top_level": {
 		"reason": "A top-level folder present on one or two drivers only, measured when the structure plan was written; the plan gives every driver the same top level.",
-		"entries": ["bin (on linux)", "data (on macos)", "install (on linux)", "launcher (on macos)"]
+		"entries": ["data (on macos)", "install (on linux)", "launcher (on macos)"]
 	}
 }

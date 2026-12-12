@@ -214,7 +214,11 @@ const INVARIANT_TERMS = /\b(?:SFBs?|SHB|SHU|LSB|SFS|SKS|N?NBSP|km|Hotstrings)\b/
 // this list once its markup text is clean.
 const MARKUP_TEXT_DIRECTORIES = ['_shared/ui/metrics_typing/', '_shared/ui/metrics_apps/'];
 
-const SHELL_SCRIPTS = ['linux/install.sh', 'linux/uninstall.sh', 'linux/bin/ergopti-hotstrings'];
+const SHELL_SCRIPTS = [
+	'linux/install.sh',
+	'linux/uninstall.sh',
+	'linux/install/ergopti-hotstrings'
+];
 const SHELL_SCRIPT_DIRECTORIES = ['linux/install'];
 
 /**
