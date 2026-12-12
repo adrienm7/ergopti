@@ -388,3 +388,68 @@ Hands needed:
       (« test N sur M »), the cause (rechargé, quitté, or « plantage ou arrêt forcé ») and the folder of the partial
       report; « Afficher dans le Finder » opens it (`~/Library/Application Support/Ergopti/field-run/results/app-…`).
       Restart once more: the window does not come back.
+- [ ] <!-- field-point: capture_owner_two_reloads --> **Karabiner admitted after two reloads (b387d80db6, 2026-12-08):**
+      with the owned runtime installed, reload Hammerspoon twice in a row from the menu: after each reload the «
+      Tap-Holds » title turns 🟢 within 30 s, a tap-hold key acts, and the day's log holds no « the native owner refused
+      to be acquired » and no `clock_start_refused`; field report: an `--installed` run's `owned_install_reload` then
+      `field_owned_start`.
+- [ ] <!-- field-point: keystats_single_start --> **Keystats started once (85cad81077, 2026-12-08):** with Metrics ON,
+      have a save refused (an invalid value in a settings prompt), then reload and toggle Metrics OFF at once: the day's
+      log holds no « M.start() called while already running », and with Metrics OFF no keystats start follows the
+      reload.
+- [ ] <!-- field-point: dictionary_switches_save --> **« Dictionnaire » switches saved (1ce7538f19, 2026-12-08):** in
+      the « Dictionnaire » tray group tick the autocorrection switch, then the completion switch: each stays ticked
+      after a reload, `config.toml` holds `dictionary.autocorrect = true` and `dictionary.completion = true` as dotted
+      lines beside `dictionary.languages` under `[hotstrings]`, and no save is refused with « ambiguous TOML keys ».
+- [ ] <!-- field-point: thumb_one_shot_shift --> **Thumb one-shot Shift after a pause (afc00662af, 2026-12-07):** with
+      the thumb key set to the one-shot Shift, tap it, wait 1 s, type « ab » in TextEdit: « Ab » (the Fn flag of
+      Karabiner's F20 no longer hides the tag); field report: `guided_lalt_one_shot` taps the same one-shot through Left
+      Command.
+- [ ] <!-- field-point: encryptor_libressl --> **Encryptor on the system LibreSSL (7038d09b44, 2026-12-07):** once
+      `scpt_recompile` is cherry-picked, encrypt a file with the Encryptor, decrypt it with the right password: the
+      destination matches the source; decrypt with a wrong password: the refusal names the password and the destination
+      stays byte for byte; a file of the former format decrypts but never replaces an existing file.
+- [ ] <!-- field-point: mtplx_install --> **MTPLX runtime (cf6cedf9cc, 2026-12-07):** on an Apple silicon Mac with macOS
+      14+, the AI model page shows the MTPLX group; « Install MTPLX » installs it into its own venv, a download pulls an
+      MTP pack into Ergopti's folder, and selecting a row starts the server on a port of 3470-3479 and predictions come
+      from it; choosing another model, reloading or quitting stops it.
+- [ ] <!-- field-point: ai_runtime_benchmark --> **AI runtimes benchmark (9c8a1aeb5d, 2026-12-07):** Debug › Tests › «
+      Benchmark the AI runtimes »: the consent dialog lists each pair this Mac runs and why the others cannot, the
+      banner shows the progress, a click stops it after the request in flight, and the end dialog opens `report.md`
+      under `<logs>/ai-benchmark/` with the MTPLX verdict.
+- [ ] <!-- field-point: dictionary_layer --> **Dictionary correction and completion (4a27909e2e, 2026-12-07):** with
+      both « Dictionnaire » switches on, a misspelt French word is corrected at Space and one Backspace undoes it;
+      nothing is corrected after an apostrophe, Enter or Tab, in a password field, a terminal, a code editor or an
+      application of the off list; a completion is offered with no hotstring preview or AI prediction shown and Tab
+      accepts it, the AI off.
+- [ ] <!-- field-point: engine_menu_bar_hammer --> **No hammer in the menu bar (b3c3708a80, 2026-11-23):** after a start
+      and a reload, the menu bar shows only ErgoptiPlus' icon, never Hammerspoon's hammer, and the Dock shows no
+      Hammerspoon icon.
+- [ ] <!-- field-point: app_icon_quick_look --> **Rounded app icon (b4fe070880, 2026-11-23):** in Finder and Quick Look
+      on macOS 26, ErgoptiPlus.app shows its icon in macOS's own rounded shape, not shrunk onto a white rounded plate;
+      on macOS 11-15 it renders the same.
+- [ ] <!-- field-point: accessibility_guidance_app --> **Accessibility guidance names ErgoptiPlus.app (aa02ca84ba,
+      2026-11-23):** with Accessibility withdrawn, start Ergopti: the wait shows the steps (open the pane, +,
+      Cmd+Shift+G to the path of ErgoptiPlus.app, Open, the switch on), says the driver starts by itself, and once the
+      switch is on the boot resumes with no reload.
+- [ ] <!-- field-point: tap_holds_greyed_without_runtime --> **Tap-Holds greyed behind the runtime fix (0a8d589985,
+      2026-11-23):** with the owned runtime not installed, its service stopped or its driver incompatible, open
+      Tap-Holds: only the explanation and the fix row (install, service repair, driver update) are live, every other row
+      is greyed, unticked and without its submenu, and the parent row has no tick.
+- [ ] <!-- field-point: altgr_emulated --> **AltGr and Shift+AltGr under the emulation:** with French (or ABC) as the
+      input source and Ergopti➕ emulated, Option (AltGr) and Shift+Option type Ergopti➕'s third and fourth levels in
+      TextEdit, not the French ones; field report: `guided_layout_emulation`.
+- [ ] <!-- field-point: update_window_right_margin --> **Update window right margin (b3bf4d2dcd, 2026-11-24):** in
+      French, About › Check for updates with an update offered, then during its download: the button row and the
+      download bar end 20 pt inside the window's right edge.
+- [ ] <!-- field-point: log_recovery_and_placeholders --> **No aggregate recovery failure or `%s` in the log
+      (ef01246922, 7707225910, 2026-11-23):** after a start with Metrics ON on a large keystats store, the day's log
+      holds no « Aggregate cache recovery failed » and no message with a bare `%s` (the owned runtime install, the
+      service repair, App Cloner's Python offer, the VirtualHIDDevice update).
+- [ ] <!-- field-point: physical_heatmap --> **Physical heatmap (9552c0ad99, 2026-12-03):** with left Command sent as
+      Backspace, Metrics › physical key use lights Command, not Backspace; with the physical capture refused it says
+      there is no physical press instead of drawing a keyboard.
+- [ ] <!-- field-point: swipe_tabs_one_per_gesture --> **One tab per three-finger swipe (2b43624678, 2026-12-03):** if a
+      dev build migrated the tab slots, press « Restaurer » in Gestes once; then in Safari a small and a long
+      three-finger horizontal swipe each switch exactly one tab; field report: `guided_swipe_tabs` counts one dispatch
+      per swipe.
