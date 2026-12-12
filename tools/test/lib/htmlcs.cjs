@@ -124,6 +124,14 @@ const OVERLAY_SHADOW_PX = 8;
 const REVEAL_DELAY_MS = 150;
 // The longest wait for the animations a scroll starts (a section fading in).
 const SETTLE_TIMEOUT_MS = 3000;
+// Where measureInk first scrolls the first target still to measure: its top
+// this share of the viewport below the top, so the shot holds the most texts
+// after it (centred, it held half as many).
+const INK_LEAD = 0.1;
+// How many of the targets still to measure, in the page's order, each shot
+// looks for in view: the ones after them wait for a later shot. Locating all
+// of them each time cost a second per shot on a page of thousands of texts.
+const INK_WINDOW = 400;
 // Batches shot again because the page moved under the shots, before the
 // measure gives up.
 const MAX_INK_MOVES = 20;
@@ -131,6 +139,46 @@ const MAX_INK_MOVES = 20;
 const INK_TARGETS = 8;
 // Elements described per code in a report row; the count holds them all.
 const TARGETS_PER_ROW = 5;
+// The rows of checkPixelMeasure's page (about 12 screens, twice as many
+// texts as INK_WINDOW), and its cells below 7:1: on the first screen, past
+// the first window of texts, and on the last row.
+const PIXEL_CHECK_ROWS = 400;
+const PIXEL_CHECK_FAINT = Object.freeze(['cell-3-1', 'cell-217-0', 'cell-399-1']);
+// Its cell in white over a backdrop that turns light three quarters along: only the
+// end of its line fails, so a measure that skips pixels of a box passes it.
+const PIXEL_CHECK_SPLIT = 'cell-301-0';
+
+/**
+ * The element a path from elementPath names now: document.querySelector(path),
+ * answered from the element found for it before while that element still
+ * matches it and is its only match (the path's top is the document's root,
+ * or an id no other element bears). Resolving thousands of nth-child paths
+ * through querySelector cost a quarter of a second per shot on a page of
+ * long tables; matches() reads only the element's own ancestors. Runs in the
+ * page.
+ * @param {string} path
+ * @returns {?Element}
+ */
+function findPath(path) {
+	const found = window.ErgoptiHtmlcs.found || (window.ErgoptiHtmlcs.found = new Map());
+	const known = found.get(path);
+	const only = (element) => {
+		// Every step but the top is one :nth-child( (CSS.escape escapes the
+		// colon and the parenthesis of an id).
+		const steps = path.split(':nth-child(').length - 1;
+		let top = element;
+		for (let step = path.startsWith('#') ? steps : steps - 1; step > 0 && top; step -= 1)
+			top = top.parentElement;
+		return path.startsWith('#')
+			? Boolean(top) && document.querySelectorAll('#' + CSS.escape(top.id)).length === 1
+			: top === document.documentElement;
+	};
+	if (known && known.isConnected && known.matches(path) && only(known)) return known;
+	const element = document.querySelector(path);
+	if (element) found.set(path, element);
+	else found.delete(path);
+	return element;
+}
 
 /**
  * The bundle, wrapped to install HTMLCS and its standards on window whatever
@@ -156,6 +204,8 @@ function htmlcsSource() {
 		visuallyHidden.toString() +
 		', sharpShadow: ' +
 		sharpShadow.toString() +
+		', findPath: ' +
+		findPath.toString() +
 		' };'
 	);
 }
@@ -553,25 +603,34 @@ function collectHtmlText({ paths, boldWeight, attribute, ownerAttribute }) {
 }
 
 /**
- * Scrolls a target to the centre of the frame's viewport and waits for what
+ * Scrolls a target into the frame's viewport and waits for what
  * that starts to end: a page that reveals its sections on scroll fades them
  * in, and their glyphs must be shot, and their colour read, once shown.
  * Runs in the page.
- * @param {{path: string, timeout: number, revealMs: number}} options - The
+ * @param {{path: string, timeout: number, revealMs: number, lead: ?number}} options - The
  *   target, the longest wait for the animations (an endless one is not
- *   waited for but held at its start), and how long a scroll-triggered
- *   reveal may take to start.
+ *   waited for but held at its start), how long a scroll-triggered
+ *   reveal may take to start, and the share of the viewport above the
+ *   target's top (null: the target is centred).
  * @returns {Promise<boolean>} Whether a control was focused to show the
  *   target (the page then shows a layer it does not show otherwise).
  */
-async function settleInk({ path, timeout, revealMs }) {
+async function settleInk({ path, timeout, revealMs, lead }) {
 	// A control focused to show the previous target is let go first.
 	window.ErgoptiHtmlcs.focused?.blur();
 	window.ErgoptiHtmlcs.focused = null;
 	// Instant: a page that scrolls smoothly would still be moving at the shots.
-	document
-		.querySelector(path)
-		?.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
+	// With a lead, the target's top stops that share of the viewport below the
+	// top (a scroll margin, held while it scrolls), past any scroll padding.
+	const scrolled = document.querySelector(path);
+	if (scrolled && lead !== null) {
+		const margin = scrolled.style.getPropertyValue('scroll-margin-top');
+		const priority = scrolled.style.getPropertyPriority('scroll-margin-top');
+		scrolled.style.setProperty('scroll-margin-top', lead * window.innerHeight + 'px', 'important');
+		scrolled.scrollIntoView({ behavior: 'instant', block: 'start', inline: 'center' });
+		if (margin) scrolled.style.setProperty('scroll-margin-top', margin, priority);
+		else scrolled.style.removeProperty('scroll-margin-top');
+	} else scrolled?.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'center' });
 	const frame = () =>
 		new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 	await frame();
@@ -639,19 +698,24 @@ async function settleInk({ path, timeout, revealMs }) {
 /**
  * Where the targets' glyphs stand now, in the frame's viewport, and the
  * colour they are painted in now. Runs in the page.
- * @param {{paths: string[], boldWeight: number, attribute: string, stripPx: number}} options -
+ * @param {{paths: string[], boldWeight: number, attribute: string, stripPx: number, shadowPx: number, quick: boolean}} options -
  *   The targets still to measure, the probe attribute that names a clip
  *   target (its glyphs take its gradient: only its opacity is read), and
  *   the width of the strips tested for what covers a line of text, and how
- *   far a fixed or sticky layer's shadow may reach.
+ *   far a fixed or sticky layer's shadow may reach. quick: the whole line
+ *   boxes, covered parts included, for the bound measureInk proves first
+ *   (the strips' hit tests stop at the first strip shown).
  * @returns {Array<{rects: Array<{left: number, top: number, width: number, height: number}>, hit: boolean, ink: object}|null>}
  *   rects: an SVG label's box, or the parts nothing covers of the line boxes
+ *   (quick: the whole line boxes)
  *   of an element's own text (not its children's, measured on their own); hit: whether the target is
  *   the topmost thing at its first box's centre (false when an overflow
  *   clips it or another element, a sticky header, covers it); ink: its
- *   colour and opacity now (inkOf), after a fade the scroll started.
+ *   colour and opacity now (inkOf), after a fade the scroll started. null:
+ *   gone, or a target after the first whose first box's centre lies outside
+ *   the viewport (not hit, so not shot now).
  */
-function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx }) {
+function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx, quick }) {
 	const { inkOf: readInk, colourReader: reader } = window.ErgoptiHtmlcs;
 	const toBytes = reader();
 	const boxes = (element) => {
@@ -703,7 +767,8 @@ function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx }) {
 	// The parts of a line of text nothing covers, in strips STRIP_PX wide: a
 	// fixed banner or bar over part of the line hides those glyphs, which are
 	// not compared with it.
-	const uncovered = (element, rect) => {
+	// first: stop at the first strip shown (whether any part is shown).
+	const uncovered = (element, rect, first = false) => {
 		const strips = [];
 		for (let x = rect.left; x < rect.left + rect.width; x += stripPx) {
 			const width = Math.min(stripPx, rect.left + rect.width - x);
@@ -724,12 +789,24 @@ function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx }) {
 			if (!shown) continue;
 			if (last && Math.abs(last.left + last.width - x) < 0.01) last.width += width;
 			else strips.push({ left: x, top: rect.top, width, height: rect.height });
+			if (first) break;
 		}
 		return strips;
 	};
-	return paths.map((path) => {
-		const element = document.querySelector(path);
+	return paths.map((path, index) => {
+		const element = window.ErgoptiHtmlcs.findPath(path);
 		if (!element) return null;
+		// A later target whose first box's centre lies outside the viewport is
+		// not hit there (elementFromPoint answers null), and measureInk only
+		// shoots a later target that is hit: it waits for a later shot, without
+		// the hit-testing below, whose style change per target lays the page
+		// out again (quadratic on a page of thousands of texts).
+		if (index > 0) {
+			const first = boxes(element)[0];
+			const x = first.left + first.width / 2;
+			const y = first.top + first.height / 2;
+			if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return null;
+		}
 		// Hit-testing reads the target even where the page lets the pointer through it.
 		const pointer = element.style.getPropertyValue('pointer-events');
 		const priority = element.style.getPropertyPriority('pointer-events');
@@ -742,8 +819,14 @@ function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx }) {
 		}));
 		const centre = rects[0];
 		const hit = owns(element, centre.left + centre.width / 2, centre.top + centre.height / 2);
-		const shownRects =
-			element instanceof SVGElement ? rects : rects.flatMap((rect) => uncovered(element, rect));
+		// Quick: the whole line boxes, and whether any strip of them is shown.
+		const whole = element instanceof SVGElement || quick;
+		const shownRects = whole ? rects : rects.flatMap((rect) => uncovered(element, rect));
+		const anyShown =
+			element instanceof SVGElement ||
+			(quick
+				? hit && rects.some((rect) => uncovered(element, rect, true).length > 0)
+				: shownRects.length > 0);
 		if (pointer) element.style.setProperty('pointer-events', pointer, priority);
 		else element.style.removeProperty('pointer-events');
 		const ink = readInk(
@@ -769,7 +852,7 @@ function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx }) {
 				);
 		return {
 			rects: shownRects.length ? shownRects : rects,
-			hit: hit && shownRects.length > 0,
+			hit: hit && anyShown,
 			ink,
 			moving
 		};
@@ -782,8 +865,9 @@ function locateInk({ paths, boldWeight, attribute, stripPx, shadowPx }) {
  * each background-clip: text gradient over its whole box, for the shot of
  * the colours its glyphs take (paint). Runs in the page and waits two frames
  * so the shot sees the change.
- * @param {{hide: boolean, paint: boolean, id: string, attribute: string, ownerAttribute: string, done: boolean}} options -
- *   done: the measure is over, the probe attributes are removed too.
+ * @param {{hide: boolean, paint: boolean, id: string, attribute: string, ownerAttribute: string, done: boolean, kinds: object}} options -
+ *   done: the measure is over, the probe attributes are removed too; kinds:
+ *   each kind's target paths.
  * @returns {Promise<void>}
  */
 function probeInk({ hide, paint, id, attribute, ownerAttribute, done, kinds = {} }) {
@@ -802,8 +886,18 @@ function probeInk({ hide, paint, id, attribute, ownerAttribute, done, kinds = {}
 		style.id = id;
 		// Each kind's targets, by the probe attribute and by their path: a script
 		// that rewrites a target's text (a typing demo) drops the attribute, not
-		// the place.
-		const of = (kind) => ['[' + attribute + '="' + kind + '"]', ...(kinds[kind] || [])].join(', ');
+		// the place. A path is listed only while it names an element that lost
+		// the attribute: one still marked is matched by the attribute, one gone
+		// by nothing. Thousands of paths in the style (a page of long tables)
+		// cost a second of style recalculation per shot.
+		const of = (kind) =>
+			[
+				'[' + attribute + '="' + kind + '"]',
+				...(kinds[kind] || []).filter((path) => {
+					const element = window.ErgoptiHtmlcs.findPath(path);
+					return Boolean(element) && element.getAttribute(attribute) !== kind;
+				})
+			].join(', ');
 		// The other glyphs go in both shots: only the target's own glyphs, or its
 		// gradient, may differ from what lies behind it.
 		// The glyphs go by their fill, not their colour: a border or a shadow in
@@ -844,18 +938,27 @@ function probeInk({ hide, paint, id, attribute, ownerAttribute, done, kinds = {}
  * A target with no ink is read against every pixel of its boxes when it is
  * the topmost thing at its centre (a colour too close to its backdrop to
  * show), and skipped when something clips or covers it.
- * @param {{with: string, again: string, without: string, paint: string|null, scale: number, targets: object[], threshold: number}} options -
+ *
+ * Without the shots with the glyphs (with: null), it answers a bound: each
+ * target's colour against every pixel of its boxes in the shot without
+ * them. Each pixel's ratio depends on that shot alone, and the measure reads
+ * a subset of those pixels (its ink, in uncovered parts of the boxes), so
+ * the bound is never above the ratio the measure would find there.
+ * @param {{with: ?string, again: ?string, without: string, paint: string|null, origin: ?{x: number, y: number}, scale: number, targets: object[], threshold: number}} options -
+ *   origin: where the shots' top left corner lies in the viewport, when
+ *   they hold only a part of it (CSS pixels; null: the whole viewport).
  *   Base64 PNGs (again: a second shot with the glyphs, after the others;
  *   paint: the shot of the clip gradients, when a target is one), the device pixels per CSS pixel, the targets with their boxes in
  *   the shot, and the channel difference that marks ink.
  * @returns {Promise<Array<{ratio: number, behind: number[]|null}|null>>} behind: the
- *   backdrop pixel of the lowest ratio; null: skipped.
+ *   backdrop pixel of the lowest ratio; null: skipped (a bound: no pixel).
  */
 async function compareInkShots({
 	with: withInk,
 	again,
 	without,
 	paint,
+	origin = null,
 	scale,
 	targets,
 	threshold
@@ -871,9 +974,11 @@ async function compareInkShots({
 		context.drawImage(image, 0, 0);
 		return context;
 	};
-	const [shown, hidden] = [await decode(withInk), await decode(without)];
+	const bound = withInk === null;
+	const hidden = await decode(without);
+	const shown = bound ? null : await decode(withInk);
 	const painted = paint ? await decode(paint) : null;
-	const repeated = await decode(again);
+	const repeated = bound ? null : await decode(again);
 	const luminance = (red, green, blue) => {
 		const channel = (value) => {
 			const unit = value / 255;
@@ -888,14 +993,14 @@ async function compareInkShots({
 		};
 		const mix = (own, behind) => Math.round(target.alpha * own + (1 - target.alpha) * behind);
 		for (const rect of target.rects) {
-			const left = Math.max(0, Math.floor(rect.left * scale));
-			const top = Math.max(0, Math.floor(rect.top * scale));
-			const width = Math.min(shown.canvas.width - left, Math.ceil(rect.width * scale) + 1);
-			const height = Math.min(shown.canvas.height - top, Math.ceil(rect.height * scale) + 1);
+			const left = Math.max(0, Math.floor(rect.left * scale) - (origin ? origin.x * scale : 0));
+			const top = Math.max(0, Math.floor(rect.top * scale) - (origin ? origin.y * scale : 0));
+			const width = Math.min(hidden.canvas.width - left, Math.ceil(rect.width * scale) + 1);
+			const height = Math.min(hidden.canvas.height - top, Math.ceil(rect.height * scale) + 1);
 			if (width <= 0 || height <= 0) continue;
-			const a = shown.getImageData(left, top, width, height).data;
 			const b = hidden.getImageData(left, top, width, height).data;
-			const c = repeated.getImageData(left, top, width, height).data;
+			const a = bound ? b : shown.getImageData(left, top, width, height).data;
+			const c = bound ? b : repeated.getImageData(left, top, width, height).data;
 			// A clip target's glyph colour at each pixel: its gradient, painted alone.
 			const g = target.kind === 'clip' ? painted.getImageData(left, top, width, height).data : null;
 			for (let at = 0; at < a.length; at += 4) {
@@ -942,6 +1047,7 @@ async function compareInkShots({
 						lowest[name] = { ratio, behind: [b[at], b[at + 1], b[at + 2]] };
 			}
 		}
+		if (bound) return lowest.all.ratio !== Infinity ? lowest.all : null;
 		if (lowest.ink.ratio !== Infinity) return lowest.ink;
 		// A target too close to its backdrop to leave ink is read against all of it.
 		return target.hit && lowest.all.ratio !== Infinity ? lowest.all : null;
@@ -979,8 +1085,136 @@ async function inkAnchor(frame, path) {
 }
 
 /**
+ * Hides, or shows again, the text caret of every editable element of the
+ * document, as Playwright's page.screenshot does before each shot (an inline
+ * transparent caret-color, the element's own value restored after). Runs in
+ * the page.
+ * @param {boolean} hide - Hide the carets (true) or restore them (false).
+ * @returns {void}
+ */
+function hideCarets(hide) {
+	if (hide) {
+		const kept = new Map();
+		for (const element of document.querySelectorAll('input, textarea, [contenteditable]')) {
+			kept.set(element, [
+				element.style.getPropertyValue('caret-color'),
+				element.style.getPropertyPriority('caret-color')
+			]);
+			element.style.setProperty('caret-color', 'transparent', 'important');
+		}
+		window.ErgoptiInkCarets = kept;
+		return;
+	}
+	for (const [element, [value, priority]] of window.ErgoptiInkCarets || [])
+		element.style.setProperty('caret-color', value, priority);
+	window.ErgoptiInkCarets = null;
+}
+
+/**
+ * Shoots a Chromium page's viewport as PNG bytes, as page.screenshot does
+ * (carets hidden in every frame, the fonts loaded, the visual viewport
+ * clipped), but through the DevTools protocol with optimizeForSpeed: a
+ * faster, still lossless, PNG compression. Playwright offers no such option,
+ * and the encoding was most of the time of a shot (measured: about 450 ms per
+ * shot on a 1440 by 900 viewport, 180 ms with it).
+ * @param {object} page - A Playwright page in Chromium.
+ * @param {object} session - A DevTools protocol session on that page.
+ * @returns {function(?{x: number, y: number, width: number, height: number}): Promise<string>}
+ *   Shoots the viewport, or the part of it a clip names (CSS pixels, from
+ *   its top left corner), and answers the PNG in base64.
+ */
+function inkShooter(page, session) {
+	const size = page.viewportSize();
+	assert.ok(size, 'The pixel measure needs a fixed viewport');
+	return async (part = null) => {
+		const frames = page.frames().filter((frame) => !frame.isDetached());
+		await Promise.all(frames.map((frame) => frame.evaluate(hideCarets, true)));
+		try {
+			await page.mainFrame().evaluate(() => document.fonts.ready.then(() => undefined));
+			const { visualViewport } = await session.send('Page.getLayoutMetrics');
+			assert.ok(!part || visualViewport.scale === 1, 'A part of a zoomed viewport is not shot');
+			const { data } = await session.send('Page.captureScreenshot', {
+				format: 'png',
+				optimizeForSpeed: true,
+				captureBeyondViewport: false,
+				clip: part
+					? {
+							x: visualViewport.pageX + part.x,
+							y: visualViewport.pageY + part.y,
+							width: part.width,
+							height: part.height,
+							scale: 1
+						}
+					: {
+							x: visualViewport.pageX,
+							y: visualViewport.pageY,
+							width: Math.ceil(size.width / visualViewport.scale),
+							height: Math.ceil(size.height / visualViewport.scale),
+							scale: visualViewport.scale
+						}
+			});
+			return data;
+		} finally {
+			await Promise.all(frames.map((frame) => frame.evaluate(hideCarets, false)));
+		}
+	};
+}
+
+/**
+ * Whether a located target's glyphs fit the shot: the frame's own viewport
+ * and the page's.
+ * @param {{rects: Array<{left: number, top: number, width: number, height: number}>}} box - From locateInk.
+ * @param {{x: number, y: number, width: number, height: number}} room - The frame's viewport in the page's.
+ * @param {{width: number, height: number}} viewport - The page's viewport.
+ * @returns {boolean}
+ */
+function fitsShot(box, room, viewport) {
+	return box.rects.every(
+		(rect) =>
+			rect.left >= 0 &&
+			rect.top >= 0 &&
+			rect.left + rect.width <= room.width &&
+			rect.top + rect.height <= room.height &&
+			room.x + rect.left >= 0 &&
+			room.y + rect.top >= 0 &&
+			room.x + rect.left + rect.width <= viewport.width &&
+			room.y + rect.top + rect.height <= viewport.height
+	);
+}
+
+/**
+ * The part of the page's viewport that holds every pixel compareInkShots
+ * reads for these targets (each box widened to whole pixels, and one more),
+ * in whole CSS pixels.
+ * @param {Array<{rects: Array<{left: number, top: number, width: number, height: number}>}>} targets -
+ *   Their boxes in the page's viewport.
+ * @param {{width: number, height: number}} viewport - The page's viewport.
+ * @returns {{x: number, y: number, width: number, height: number}}
+ */
+function clipOf(targets, viewport) {
+	const rects = targets.flatMap((target) => target.rects);
+	const x = Math.max(0, Math.floor(Math.min(...rects.map((rect) => rect.left))) - 1);
+	const y = Math.max(0, Math.floor(Math.min(...rects.map((rect) => rect.top))) - 1);
+	const right = Math.min(
+		viewport.width,
+		Math.ceil(Math.max(...rects.map((rect) => rect.left + rect.width))) + 2
+	);
+	const bottom = Math.min(
+		viewport.height,
+		Math.ceil(Math.max(...rects.map((rect) => rect.top + rect.height))) + 2
+	);
+	return { x, y, width: right - x, height: bottom - y };
+}
+
+/**
  * Measures text targets on their pixels (WCAG 1.4.6), a viewport at a time:
- * the first unmeasured target is scrolled to the centre, the page is shot as
+ * the first unmeasured target is scrolled near the top (INK_LEAD), or to the
+ * centre when it is not shot whole and uncovered there. One shot with every
+ * target's glyphs hidden first proves the targets in view whose colour holds
+ * its threshold against every pixel of their boxes (a bound never above
+ * their measure, compareInkShots): on a page of thousands of texts that pass,
+ * most shots end there. Then, for the first target if it is not proved and
+ * for the others in view, the page is shot as
  * it shows and with every target's glyphs hidden (probeInk), and each target
  * that fits the viewport uncovered is compared (compareInkShots). The first
  * target is measured even when covered or too large for the viewport, so the
@@ -1004,73 +1238,157 @@ async function measureInk(frame, targets) {
 	const kinds = {};
 	for (const target of targets)
 		if (target.kind) (kinds[target.kind] = kinds[target.kind] || []).push(target.path);
+	const session = await page.context().newCDPSession(page);
+	const shoot = inkShooter(page, session);
 	const decoding = await page.context().browser().newContext();
 	const decoder = await decoding.newPage();
+	// Where the listed targets stand now (locateInk), quick or exact, in the
+	// page's viewport: hit only where the page shows the frame too.
+	const place = async (list, quick) => {
+		const located = await frame.evaluate(locateInk, {
+			paths: list.map((target) => target.path),
+			boldWeight: BOLD_WEIGHT,
+			attribute: INK_PROBE_ATTRIBUTE,
+			stripPx: STRIP_PX,
+			shadowPx: OVERLAY_SHADOW_PX,
+			quick
+		});
+		await page
+			.mainFrame()
+			.evaluate(
+				() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+			);
+		// Read again each time: scrolling inside a frame scrolls the page
+		// that holds it too, which moves the frame in the shot.
+		const offset = await frameBox(frame);
+		const room = offset || { x: 0, y: 0, width: viewport.width, height: viewport.height };
+		// Inside a frame, the page must show the frame at each target's
+		// centre: an overflow of the page can clip the frame itself.
+		const shown = frameElement
+			? await page.mainFrame().evaluate(
+					([element, points]) =>
+						points.map(
+							(point) => !point || document.elementFromPoint(point.x, point.y) === element
+						),
+					[
+						frameElement,
+						located.map((box) =>
+							box
+								? {
+										x: room.x + box.rects[0].left + box.rects[0].width / 2,
+										y: room.y + box.rects[0].top + box.rects[0].height / 2
+									}
+								: null
+						)
+					]
+				)
+			: located.map(() => true);
+		located.forEach((box, index) => {
+			if (box) box.hit = box.hit && shown[index];
+		});
+		return { located, room };
+	};
+	// A target as compareInkShots reads it: its colour now and its boxes in the shot.
+	const shotTarget = (target, box, room) => ({
+		...target,
+		red: box.ink.red,
+		green: box.ink.green,
+		blue: box.ink.blue,
+		alpha: box.ink.alpha,
+		hit: box.hit,
+		rects: box.rects.map((rect) => ({ ...rect, left: rect.left + room.x, top: rect.top + room.y }))
+	});
+	const scale = await page.mainFrame().evaluate(() => window.devicePixelRatio);
 	try {
 		let pending = targets;
 		let moves = 0;
+		// A page that moves under the shots is shot again, up to MAX_INK_MOVES
+		// times in a row.
+		const moved = (text) => {
+			moves += 1;
+			assert.ok(moves <= MAX_INK_MOVES, 'The page keeps moving under the shots: ' + text);
+		};
 		while (pending.length) {
-			const alone = await frame.evaluate(settleInk, {
-				path: pending[0].path,
-				timeout: SETTLE_TIMEOUT_MS,
-				revealMs: REVEAL_DELAY_MS
-			});
-			const located = await frame.evaluate(locateInk, {
-				paths: pending.map((target) => target.path),
-				boldWeight: BOLD_WEIGHT,
-				attribute: INK_PROBE_ATTRIBUTE,
-				stripPx: STRIP_PX,
-				shadowPx: OVERLAY_SHADOW_PX
-			});
-			await page
-				.mainFrame()
-				.evaluate(
-					() =>
-						new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-				);
-			// Read again each time: scrolling inside a frame scrolls the page
-			// that holds it too, which moves the frame in the shot.
-			const offset = await frameBox(frame);
-			const room = offset || { x: 0, y: 0, width: viewport.width, height: viewport.height };
-			// Inside a frame, the page must show the frame at each target's
-			// centre: an overflow of the page can clip the frame itself.
-			const shown = frameElement
-				? await page.mainFrame().evaluate(
-						([element, points]) =>
-							points.map(
-								(point) => !point || document.elementFromPoint(point.x, point.y) === element
-							),
-						[
-							frameElement,
-							located.map((box) =>
-								box
-									? {
-											x: room.x + box.rects[0].left + box.rects[0].width / 2,
-											y: room.y + box.rects[0].top + box.rects[0].height / 2
-										}
-									: null
-							)
-						]
-					)
-				: located.map(() => true);
-			const batch = [];
-			pending.forEach((target, index) => {
-				const box = located[index];
-				// The glyphs must fit the frame's own viewport and the page's.
-				const fits =
+			// The first target near the top of the viewport, so the shot holds
+			// the most targets after it; centred when it is not shot whole and
+			// uncovered there (a tall text, a layer over the top).
+			let alone;
+			let placed;
+			for (const lead of [INK_LEAD, null]) {
+				alone = await frame.evaluate(settleInk, {
+					path: pending[0].path,
+					timeout: SETTLE_TIMEOUT_MS,
+					revealMs: REVEAL_DELAY_MS,
+					lead
+				});
+				placed = await place(pending.slice(0, INK_WINDOW), true);
+				const first = placed.located[0];
+				if (
+					lead === null ||
+					(first &&
+						!alone &&
+						!first.moving &&
+						first.ink.alpha > 0 &&
+						first.hit &&
+						fitsShot(first, placed.room, viewport))
+				)
+					break;
+			}
+			// First the bound: one shot without the glyphs proves every target in
+			// view whose whole boxes, covered parts included, hold its threshold
+			// (compareInkShots). Only the others are measured on their ink.
+			const provable = [];
+			pending.slice(0, INK_WINDOW).forEach((target, index) => {
+				const box = placed.located[index];
+				if (
 					box &&
-					box.rects.every(
-						(rect) =>
-							rect.left >= 0 &&
-							rect.top >= 0 &&
-							rect.left + rect.width <= room.width &&
-							rect.top + rect.height <= room.height &&
-							room.x + rect.left >= 0 &&
-							room.y + rect.top >= 0 &&
-							room.x + rect.left + rect.width <= viewport.width &&
-							room.y + rect.top + rect.height <= viewport.height
-					);
-				if (box) box.hit = box.hit && shown[index];
+					box.hit &&
+					box.ink.alpha > 0 &&
+					!box.moving &&
+					!(alone && index !== 0) &&
+					target.kind !== 'clip' &&
+					fitsShot(box, placed.room, viewport)
+				)
+					provable.push(shotTarget(target, box, placed.room));
+			});
+			if (provable.length) {
+				const before = await inkAnchor(frame, provable[0].path);
+				await frame.evaluate(probeInk, { ...INK_PROBE, kinds, hide: true });
+				// Only the part of the viewport the boxes cover is shot.
+				const origin = Number.isInteger(scale) ? clipOf(provable, viewport) : null;
+				const without = await shoot(origin);
+				await frame.evaluate(probeInk, INK_PROBE);
+				if (before !== (await inkAnchor(frame, provable[0].path))) {
+					moved(provable[0].text);
+					continue;
+				}
+				const bounds = await decoder.evaluate(compareInkShots, {
+					with: null,
+					again: null,
+					without,
+					paint: null,
+					origin,
+					scale,
+					targets: provable,
+					threshold: INK_THRESHOLD
+				});
+				provable.forEach((target, index) => {
+					if (bounds[index] && bounds[index].ratio >= neededRatio(target))
+						results.set(target.path, bounds[index]);
+				});
+				moves = 0;
+				// The first target proved: the walk moves on to the next.
+				if (results.has(pending[0].path)) {
+					pending = pending.filter((target) => !results.has(target.path));
+					continue;
+				}
+				pending = pending.filter((target) => !results.has(target.path));
+			}
+			const { located, room } = await place(pending.slice(0, INK_WINDOW), false);
+			const batch = [];
+			pending.slice(0, INK_WINDOW).forEach((target, index) => {
+				const box = located[index];
+				const fits = box && fitsShot(box, room, viewport);
 				// No opacity at all: a target the scroll settled for is not shown, one
 				// still waiting for its own scroll may fade in then.
 				if (box && box.ink.alpha <= 0) {
@@ -1079,20 +1397,7 @@ async function measureInk(frame, targets) {
 					// Left for its own turn, when the scroll settles for it.
 				} else if (alone && index !== 0) {
 					// Left for a shot without the layer the focus showed.
-				} else if (fits && (box.hit || index === 0))
-					batch.push({
-						...target,
-						red: box.ink.red,
-						green: box.ink.green,
-						blue: box.ink.blue,
-						alpha: box.ink.alpha,
-						hit: box.hit,
-						rects: box.rects.map((rect) => ({
-							...rect,
-							left: rect.left + room.x,
-							top: rect.top + room.y
-						}))
-					});
+				} else if (fits && (box.hit || index === 0)) batch.push(shotTarget(target, box, room));
 				else if (!box && index === 0) results.set(target.path, null);
 			});
 			// Text that cannot fit the viewport even scrolled to (larger than it, or
@@ -1116,28 +1421,23 @@ async function measureInk(frame, targets) {
 			}
 			const anchor = batch[0].path;
 			const before = await inkAnchor(frame, anchor);
-			const withInk = (await page.screenshot({ type: 'png' })).toString('base64');
+			const withInk = await shoot();
 			await frame.evaluate(probeInk, { ...INK_PROBE, kinds, hide: true });
-			const without = (await page.screenshot({ type: 'png' })).toString('base64');
+			const without = await shoot();
 			await frame.evaluate(probeInk, INK_PROBE);
 			let paint = null;
 			if (batch.some((target) => target.kind === 'clip')) {
 				await frame.evaluate(probeInk, { ...INK_PROBE, kinds, paint: true });
-				paint = (await page.screenshot({ type: 'png' })).toString('base64');
+				paint = await shoot();
 				await frame.evaluate(probeInk, INK_PROBE);
 			}
 			// Shot again with the glyphs: a pixel a script changed meanwhile (a
 			// typing demo) is not read.
-			const again = (await page.screenshot({ type: 'png' })).toString('base64');
+			const again = await shoot();
 			if (before !== (await inkAnchor(frame, anchor))) {
-				moves += 1;
-				assert.ok(
-					moves <= MAX_INK_MOVES,
-					'The page keeps moving under the shots: ' + batch[0].text
-				);
+				moved(batch[0].text);
 				continue;
 			}
-			const scale = await page.mainFrame().evaluate(() => window.devicePixelRatio);
 			const measured = await decoder.evaluate(compareInkShots, {
 				with: withInk,
 				again,
@@ -1155,8 +1455,19 @@ async function measureInk(frame, targets) {
 	} finally {
 		await frame.evaluate(probeInk, { ...INK_PROBE, done: true });
 		await decoding.close();
+		await session.detach();
 	}
 	return results;
+}
+
+/**
+ * The ratio a text needs (WCAG 1.4.6): 7:1, or 4.5:1 for large text.
+ * @param {{px: number, bold: boolean}} target
+ * @returns {number}
+ */
+function neededRatio(target) {
+	const large = target.px >= LARGE_TEXT_PX || (target.bold && target.px >= LARGE_BOLD_TEXT_PX);
+	return large ? AAA_LARGE_RATIO : AAA_RATIO;
 }
 
 /**
@@ -1173,10 +1484,9 @@ function failingRows(targets, results, suffix, what) {
 	for (const target of targets) {
 		const measured = results.get(target.path);
 		if (!measured) continue;
-		const large = target.px >= LARGE_TEXT_PX || (target.bold && target.px >= LARGE_BOLD_TEXT_PX);
-		const needed = large ? AAA_LARGE_RATIO : AAA_RATIO;
+		const needed = neededRatio(target);
 		if (measured.ratio >= needed) continue;
-		const code = (large ? CODE_LARGE : CODE_NORMAL) + suffix;
+		const code = (needed === AAA_LARGE_RATIO ? CODE_LARGE : CODE_NORMAL) + suffix;
 		if (!failing.has(code))
 			failing.set(code, {
 				rule: HTMLCS_RULE_PREFIX + code,
@@ -1423,6 +1733,73 @@ async function scanHtmlcs(frame, source) {
 	return { errors, others, rendered };
 }
 
+/**
+ * A page of PIXEL_CHECK_ROWS table rows over a gradient, under a sticky
+ * header, whose cells read at 7:1 but for the PIXEL_CHECK_FAINT ones, spread
+ * from the first screen to the last, and PIXEL_CHECK_SPLIT, which fails only
+ * along the end of its line: what checkPixelMeasure measures.
+ * @returns {string} The page's HTML.
+ */
+function pixelCheckPage() {
+	const rows = [];
+	for (let row = 0; row < PIXEL_CHECK_ROWS; row += 1) {
+		const cells = [0, 1].map((column) => {
+			const name = 'cell-' + row + '-' + column;
+			if (PIXEL_CHECK_FAINT.includes(name)) return '<td class="faint">' + name + '</td>';
+			if (name === PIXEL_CHECK_SPLIT)
+				return '<td class="split">' + name + ' over a backdrop that turns light</td>';
+			return '<td>' + name + '</td>';
+		});
+		rows.push('<tr>' + cells.join('') + '</tr>');
+	}
+	return (
+		'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pixel check</title><style>' +
+		'body { margin: 0; color: #fff; font: 16px sans-serif; background: linear-gradient(#001a33, #002b4d); }' +
+		'header { position: sticky; top: 0; height: 60px; background: #000; }' +
+		'.faint { color: #5a6b7c; }' +
+		'.split { background: linear-gradient(90deg, transparent 75%, #ddd 75%); }' +
+		'</style></head><body><header>Pixel check</header><main><table><caption>Rows</caption>' +
+		'<tbody>' +
+		rows.join('') +
+		'</tbody></table></main></body></html>'
+	);
+}
+
+/**
+ * Proves, before a gate trusts it, that the pixel measure still fails low
+ * contrast on a long page: every faint cell of pixelCheckPage and its split
+ * cell, and no other, are counted below 7:1, and every cell is read (none
+ * left unmeasured). The
+ * measure skips the targets outside the viewport without hit-testing them
+ * (locateInk): a cell it would then never shoot fails here.
+ * @param {object} browser - A Playwright Chromium browser.
+ * @param {string} source - htmlcsSource().
+ * @returns {Promise<number>} How long the measure took, in milliseconds.
+ */
+async function checkPixelMeasure(browser, source) {
+	const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+	try {
+		const page = await context.newPage();
+		await page.setContent(pixelCheckPage());
+		const started = Date.now();
+		const { errors } = await scanHtmlcs(page.mainFrame(), source);
+		const took = Date.now() - started;
+		const contrast = errors.filter((row) => CONTRAST_CODE.test(row.rule));
+		assert.deepEqual(
+			contrast.map((row) => row.rule),
+			[HTMLCS_RULE_PREFIX + CODE_NORMAL + PIXELS_SUFFIX],
+			'The pixel measure must count the faint cells, and only them: ' + JSON.stringify(contrast)
+		);
+		const texts = contrast[0].targets.map((target) => target.match(/^«([^» ]*)/)[1]).sort();
+		const failing = [...PIXEL_CHECK_FAINT, PIXEL_CHECK_SPLIT].sort();
+		assert.deepEqual(texts, failing, 'The faint cells and the split one fail');
+		assert.equal(contrast[0].nodes, failing.length, 'No other cell fails');
+		return took;
+	} finally {
+		await context.close();
+	}
+}
+
 module.exports = {
 	HTMLCS_STANDARD,
 	HTMLCS_RULE_PREFIX,
@@ -1444,5 +1821,6 @@ module.exports = {
 	measureOnPixels,
 	settleUnrendered,
 	renderedPaths,
-	scanHtmlcs
+	scanHtmlcs,
+	checkPixelMeasure
 };

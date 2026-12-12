@@ -1021,6 +1021,9 @@ async function scanSite(
 				await exerciseHeroPause(context, origin, basePath, inflight);
 			};
 			if (!readingOnly) {
+				// The pixel measure must still fail low contrast on a long page
+				// before its counts are trusted (no false green).
+				await htmlcs.checkPixelMeasure(browser, sources.htmlcs);
 				for (const locale of locales)
 					await withContext(browser, origin, locale, {}, async (context, inflight) => {
 						const navigation = [];

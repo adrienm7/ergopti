@@ -161,6 +161,11 @@ function checkHtmlcs() {
 		/htmlcs\.scanHtmlcs\(frame, sources\.htmlcs\)/,
 		'The site scan runs HTML_CodeSniffer in each frame'
 	);
+	assert.match(
+		fs.readFileSync(path.join(__dirname, 'browser', 'site-accessibility.playwright.cjs'), 'utf8'),
+		/await htmlcs\.checkPixelMeasure\(browser, sources\.htmlcs\);/,
+		'The site scan proves the pixel measure fails low contrast before trusting it'
+	);
 }
 
 /**
