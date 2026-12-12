@@ -187,12 +187,12 @@ site, Ergopti+ and every app window); every new page or window is held to it fro
       is scanned with its answers open (`UNFOLDED_DISCLOSURES`, all measured at 7:1); and the Studio frames' and
       app pages' hidden controls are named (file inputs, the info popover's « Close », the pasted-text fields, the
       fieldsets' legends, the hidden headings and install button of the Versions page, the hotstring editor's
-      move list and warning heading). Both baselines hold only the hotstrings page's 4,269 rows. Left: the first
-      CI run's confirmation of those removed rows, then the 4,269 cells of the folded text-replacement tables
-      (`TextReplacements.svelte`): scanned open, the pixel measure took over 15 minutes per scheme locally
-      (`measureInk` locates every pending target for each viewport), so it needs a faster measure of the
-      table cells, or an opaque table background HTML_CodeSniffer can compute (a visual change for the
-      maintainer).
+      move list and warning heading). Since 2026-12-13 (twenty-second pass) the hotstrings page's 4,269 cells of
+      the folded text-replacement tables (`TextReplacements.svelte`) are scanned open too: the pixel measure,
+      sped up with no visual change (maintainer's choice), took 34 minutes for that page in one scheme and one
+      locale on the maintainer's PC and now takes under 4; every cell holds 7:1 and both HTML_CodeSniffer
+      baselines are empty. Left: the first CI run's confirmation of the removed rows (and its time for the
+      page).
 - [ ] **[CODE] Visible labels in the metrics window (2026-12-08).** The typing metrics window's period list, pause
       threshold list and word search showed no visible label (`visible-label`, WCAG 3.3.2 and 2.5.3). Since
       2026-12-12 each shows one, in the 21 locales, and the app windows gate measures none left in any of its eight

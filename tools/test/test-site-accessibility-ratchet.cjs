@@ -715,7 +715,10 @@ function checkLocales() {
  * cannot leave the answers folded and their contrast unmeasured again.
  */
 function checkUnfoldedDisclosures() {
-	const sources = { '/ergopti-plus/faq': 'src/routes/ergopti-plus/Faq.svelte' };
+	const sources = {
+		'/ergopti-plus/faq': 'src/routes/ergopti-plus/Faq.svelte',
+		'/ergopti-plus/hotstrings': 'src/routes/ergopti-plus/TextReplacements.svelte'
+	};
 	assert.deepEqual(
 		Object.keys(scan.UNFOLDED_DISCLOSURES).sort(),
 		Object.keys(sources).sort(),

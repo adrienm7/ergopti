@@ -1968,6 +1968,46 @@ ratcheted.
   cells of its folded text-replacement tables: opened, their pixel measure
   took over 15 minutes per scheme on the maintainer's PC (TODO.md).
 
+## Twenty-second pass, the text replacement tables measured (2026-12-13, Paris time)
+
+- **Choice.** The maintainer chose a faster pixel measure over an opaque
+  table background: the site does not change.
+- **Profile.** Scanned open, the hotstrings page holds 4,103 texts over its
+  gradient. On the maintainer's PC the measure (`measureInk` in
+  `tools/test/lib/htmlcs.cjs`) took 2,018 s of the page's 2,039 s in one
+  scheme and one locale, over 305 viewports: two thirds placing the texts
+  (each viewport hit-tested every text still to measure, and restyled each
+  one to do so), a quarter the shots and the probe styles between them (a
+  PNG shot took about 450 ms, mostly its compression, and each probe style
+  named every text by its path, which restyled the whole page).
+- **What changed, the measure kept exact.** A text after the first is
+  hit-tested only when its first box lies in the viewport (elsewhere it
+  cannot be hit, and the measure never shot it). Shots go through the
+  DevTools protocol with `optimizeForSpeed`, a faster but still lossless PNG
+  (pixel for pixel the same as `page.screenshot` on three pages). The
+  probe style names by path only a text that lost its probe attribute, and
+  paths resolve through the element found before while it still matches
+  alone. The first text to measure stops near the top of the viewport
+  instead of its centre (centred again when it is not shot whole there),
+  and each shot looks for the next 400 texts. Then one shot without the
+  glyphs proves every text in view whose colour holds its threshold against
+  every pixel of its line boxes: each pixel's ratio depends on that shot
+  alone and the measure reads a subset of them, so this bound is never
+  above the measure, and only a text it does not prove is measured on its
+  ink as before.
+- **No false green.** Before trusting its counts, the site gate measures a
+  page of 400 rows over a gradient under a sticky header and must fail
+  exactly its three faint cells (on the first screen, past the first 400
+  texts, on the last row) and a white cell whose backdrop turns light only
+  along the end of its line (`checkPixelMeasure`). A bound that read half
+  of each box, or proved every text, failed it; the app windows' pixel
+  self-check still passes.
+- **Result.** The page in one scheme and one locale: 206 s instead of
+  2,039 s (the measure alone about 190 s); the whole route, both schemes,
+  both locales and its reading checks, 659 s locally. Every cell holds 7:1:
+  no HTML_CodeSniffer error is left on the page, and both locales'
+  HTML_CodeSniffer baselines are empty.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

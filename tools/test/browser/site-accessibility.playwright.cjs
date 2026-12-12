@@ -63,10 +63,13 @@ const SCAN_LOCALES = Object.freeze({ en: 'en-US', fr: 'fr-FR' });
 // The language of the behaviour checks (the exercises), which read their
 // controls by name: they walk states, not languages, so they run once.
 const EXERCISE_LOCALE = 'en';
-// The folded disclosures a page is scanned open, per route: their answers are
-// text a reader unfolds, held to the same contrast as the rest of the page.
+// The folded disclosures a page is scanned open, per route: their answers
+// and tables are text a reader unfolds, held to the same contrast as the rest
+// of the page (the text replacements' thousands of cells too, since the pixel
+// measure hit-tests only the texts in view, lib/htmlcs.cjs).
 const UNFOLDED_DISCLOSURES = Object.freeze({
-	'/ergopti-plus/faq': 'details.faq-item'
+	'/ergopti-plus/faq': 'details.faq-item',
+	'/ergopti-plus/hotstrings': 'details.rep-group'
 });
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
