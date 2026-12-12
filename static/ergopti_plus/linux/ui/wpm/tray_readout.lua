@@ -45,13 +45,9 @@ local ITEM_ID = "ergopti-plus-wpm"
 local UPDATE_S = Timings.sec("ui", "wpm_menubar_update_ms")
 
 -- The icon's side in pixels: twice a 22 px panel slot, so it stays sharp on a
--- HiDPI panel and is scaled down cleanly on a standard one.
+-- HiDPI panel and is scaled down cleanly on a standard one. The number's size,
+-- inset and the fill's radius are fractions of it, from the canon's [menubar].
 local ICON_PX = 44
--- The number's largest size in the icon, and the inset it keeps from the edges.
-local ICON_FONT_PX = 24
-local ICON_INSET_PX = 3
--- The icon's corner radius.
-local ICON_RADIUS_PX = 8
 
 local function shipped(path)
 	local value = Manifest.default_for(path)
@@ -124,6 +120,9 @@ end
 local function paint_png(frame, path)
 	local ok_lgi, lgi = pcall(require, "lgi")
 	if not ok_lgi then return false end
+	local canon = Constants.load()
+	if not canon then return false end
+	local geometry = Model.icon_geometry(canon, ICON_PX)
 	local cairo = lgi.cairo
 	local Pango = lgi.require("Pango")
 	local PangoCairo = lgi.require("PangoCairo")
@@ -133,7 +132,7 @@ local function paint_png(frame, path)
 	local alpha = frame.background and frame.background_alpha or 1
 	local rgb = Model.rgb(fill)
 	local pi = math.pi
-	local r = ICON_RADIUS_PX
+	local r = geometry.radius_px
 	cr:new_sub_path()
 	cr:arc(ICON_PX - r, r, r, -pi / 2, 0)
 	cr:arc(ICON_PX - r, ICON_PX - r, r, 0, pi / 2)
@@ -149,20 +148,24 @@ local function paint_png(frame, path)
 	options:set_antialias("GRAY")
 	PangoCairo.context_set_font_options(layout:get_context(), options)
 	layout:context_changed()
-	local px = ICON_FONT_PX
-	local width, height
-	repeat
+	local function set_size(px)
 		local description = Pango.FontDescription.from_string("Sans Bold")
 		description:set_absolute_size(px * Pango.SCALE)
 		layout:set_font_description(description)
 		layout:set_text(frame.number, -1)
 		local _, logical = layout:get_pixel_extents()
-		width, height = logical.width, logical.height
-		px = px - 1
-	until width <= ICON_PX - 2 * ICON_INSET_PX or px < 8
+		return logical.width, logical.height
+	end
+	local width = set_size(geometry.font_px)
+	local px, scale_x = Model.icon_text_fit(width, geometry.font_px, geometry.available_px,
+		geometry.min_width_scale)
+	local height
+	width, height = set_size(px)
 	local text = Model.rgb(frame.text)
 	cr:set_source_rgba(text.red, text.green, text.blue, 1)
-	cr:move_to((ICON_PX - width) / 2, (ICON_PX - height) / 2)
+	cr:translate(ICON_PX / 2, ICON_PX / 2)
+	cr:scale(scale_x, 1)
+	cr:move_to(-width / 2, -height / 2)
 	PangoCairo.show_layout(cr, layout)
 	return surface:write_to_png(path) == "SUCCESS"
 end

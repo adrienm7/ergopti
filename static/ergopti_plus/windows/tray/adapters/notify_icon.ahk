@@ -117,17 +117,38 @@ NotifyIcon_DestroyIcon(HIcon) {
 ; =================================
 ; =================================
 
+; Fits a text into a width: Model.icon_text_fit in
+; _shared/metrics/engine/wpm_widget_model.lua, which Linux paints with. A text
+; too wide is first narrowed, down to MinScale, so it keeps its height; only
+; beyond that does the font shrink. Width grows linearly with the font size.
+; @param Width {Number} The text's width at FontPx.
+; @param FontPx {Number}
+; @param Available {Number} The width the text may take.
+; @param MinScale {Number} The narrowest horizontal scale allowed (0 < x <= 1).
+; @returns {Object} { px, scaleX }
+NotifyIcon_FitText(Width, FontPx, Available, MinScale) {
+	if !(MinScale > 0 && MinScale <= 1) || !(Available > 0) || !(FontPx > 0)
+		throw ValueError("Invalid icon text fit", -1, FontPx . " " . Available . " " . MinScale)
+	if Width <= Available
+		return { px: FontPx, scaleX: 1 }
+	Scale := Available / Width
+	if Scale >= MinScale
+		return { px: FontPx, scaleX: Scale }
+	return { px: FontPx * Available / (Width * MinScale), scaleX: MinScale }
+}
+
 ; Paints Text centred on a rounded fill into a square icon.
 ; @param Size {Integer} Icon side in physical pixels.
 ; @param Text {String} The number to show.
 ; @param FillArgb {Integer} 0xAARRGGBB of the rounded background.
 ; @param TextRgb {Integer} 0xRRGGBB of the number.
-; @param FontPx {Integer} Largest font size; shrunk until the text fits.
-; @param InsetPx {Integer} Margin the text keeps from the left and right edges.
-; @param RadiusPx {Integer} Corner radius of the fill.
+; @param FontPx {Number} The font size (em, in pixels) when the text fits.
+; @param InsetPx {Number} Margin the text keeps from the left and right edges.
+; @param RadiusPx {Number} Corner radius of the fill.
+; @param MinWidthScale {Number} How far a wide text is narrowed before it shrinks.
 ; @returns {Integer} A new HICON the caller owns.
 ; @throws {Error} When any GDI+ step fails; nothing is leaked.
-NotifyIcon_PaintNumber(Size, Text, FillArgb, TextRgb, FontPx, InsetPx, RadiusPx) {
+NotifyIcon_PaintNumber(Size, Text, FillArgb, TextRgb, FontPx, InsetPx, RadiusPx, MinWidthScale) {
 	Bitmap := 0, Graphics := 0, Path := 0, Fill := 0, Ink := 0
 	Family := 0, Font := 0, TextFormat := 0, HIcon := 0
 	try {
@@ -149,22 +170,32 @@ NotifyIcon_PaintNumber(Size, Text, FillArgb, TextRgb, FontPx, InsetPx, RadiusPx)
 		_NotifyIcon_Ok(DllCall("gdiplus\GdipFillPath", "Ptr", Graphics, "Ptr", Fill, "Ptr", Path))
 
 		_NotifyIcon_Ok(DllCall("gdiplus\GdipCreateFontFamilyFromName", "WStr", "Segoe UI", "Ptr", 0, "Ptr*", &Family))
-		; NoWrap | NoClip, centred both ways.
-		_NotifyIcon_Ok(DllCall("gdiplus\GdipCreateStringFormat", "Int", 0x5000, "UShort", 0, "Ptr*", &TextFormat))
+		; The typographic format measures the glyphs without the default format's
+		; padding of a sixth of an em per side, which shrank the number for room
+		; it never used. NoWrap | NoClip | LineLimit | FitBlackBox, centred both ways.
+		Generic := 0
+		_NotifyIcon_Ok(DllCall("gdiplus\GdipStringFormatGetGenericTypographic", "Ptr*", &Generic))
+		_NotifyIcon_Ok(DllCall("gdiplus\GdipCloneStringFormat", "Ptr", Generic, "Ptr*", &TextFormat))
+		_NotifyIcon_Ok(DllCall("gdiplus\GdipSetStringFormatFlags", "Ptr", TextFormat, "Int", 0x7004))
 		_NotifyIcon_Ok(DllCall("gdiplus\GdipSetStringFormatAlign", "Ptr", TextFormat, "Int", 1))
 		_NotifyIcon_Ok(DllCall("gdiplus\GdipSetStringFormatLineAlign", "Ptr", TextFormat, "Int", 1))
 		Layout := Buffer(16, 0), Bound := Buffer(16, 0)
 		NumPut("Float", Size, Layout, 8), NumPut("Float", Size, Layout, 12)
-		Px := FontPx
-		loop {
-			; Bold, in pixels, so the size does not depend on the display's DPI.
-			_NotifyIcon_Ok(DllCall("gdiplus\GdipCreateFont", "Ptr", Family, "Float", Px, "Int", 1, "Int", 2, "Ptr*", &Font))
-			_NotifyIcon_Ok(DllCall("gdiplus\GdipMeasureString", "Ptr", Graphics, "WStr", Text, "Int", -1,
-				"Ptr", Font, "Ptr", Layout, "Ptr", TextFormat, "Ptr", Bound, "Ptr", 0, "Ptr", 0))
-			if NumGet(Bound, 8, "Float") <= Size - 2 * InsetPx || Px <= 6
-				break
+		; Bold, in pixels, so the size does not depend on the display's DPI.
+		_NotifyIcon_Ok(DllCall("gdiplus\GdipCreateFont", "Ptr", Family, "Float", FontPx, "Int", 1, "Int", 2, "Ptr*", &Font))
+		_NotifyIcon_Ok(DllCall("gdiplus\GdipMeasureString", "Ptr", Graphics, "WStr", Text, "Int", -1,
+			"Ptr", Font, "Ptr", Layout, "Ptr", TextFormat, "Ptr", Bound, "Ptr", 0, "Ptr", 0))
+		Fit := NotifyIcon_FitText(NumGet(Bound, 8, "Float"), FontPx, Size - 2 * InsetPx, MinWidthScale)
+		if Fit.px != FontPx {
 			DllCall("gdiplus\GdipDeleteFont", "Ptr", Font), Font := 0
-			Px -= 1
+			_NotifyIcon_Ok(DllCall("gdiplus\GdipCreateFont", "Ptr", Family, "Float", Fit.px, "Int", 1, "Int", 2, "Ptr*", &Font))
+		}
+		; A narrowed number is drawn in a layout widened by the inverse scale, so
+		; its centre stays on the icon's.
+		if Fit.scaleX != 1 {
+			_NotifyIcon_Ok(DllCall("gdiplus\GdipScaleWorldTransform", "Ptr", Graphics, "Float", Fit.scaleX,
+				"Float", 1, "Int", 0))
+			NumPut("Float", Size / Fit.scaleX, Layout, 8)
 		}
 		_NotifyIcon_Ok(DllCall("gdiplus\GdipCreateSolidFill", "UInt", 0xFF000000 | TextRgb, "Ptr*", &Ink))
 		_NotifyIcon_Ok(DllCall("gdiplus\GdipDrawString", "Ptr", Graphics, "WStr", Text, "Int", -1,

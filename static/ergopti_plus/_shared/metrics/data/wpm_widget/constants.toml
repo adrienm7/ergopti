@@ -118,8 +118,28 @@ text_size = 14
 
 [menubar]
 
-# Font size of the "123 MPM" readout, in points.
-font_size = 13
+# Font size of the "123 MPM" readout in the macOS menu bar, in points. Points
+# follow the display scaling on their own; 16 pt sits inside the 22 pt menu bar
+# (24 pt beside a notch) with room above and below, where the former 13 pt read
+# smaller than the menu titles beside it.
+font_size = 16
+
+# The tray icon (Windows notification area, Linux panel). The shell draws it as
+# a square at its own small-icon side (16 px at 100 % on Windows, scaled with
+# the DPI; the panel slot on Linux), so its geometry is given as fractions of
+# that side and follows the system scale.
+# The number's font size (em) as a fraction of the side.
+icon_font_ratio = 0.8
+
+# The margin the number keeps from the left and right edges.
+icon_inset_ratio = 0.04
+
+# The corner radius of the coloured fill.
+icon_radius_ratio = 0.2
+
+# A number too wide for the icon is first narrowed, down to this fraction of
+# its width, so it keeps its full height; only below it does the font shrink.
+icon_min_width_scale = 0.75
 
 # Opacity of the source-coloured background behind the readout.
 background_alpha = 0.5

@@ -78,6 +78,10 @@ class WPMWidgetConst {
     static MENUBAR_ALPHA      := 0.0
     static MENUBAR_TEXT       := ""
     static MENUBAR_NEUTRAL_BG := ""
+    static ICON_FONT_RATIO    := 0.0
+    static ICON_INSET_RATIO   := 0.0
+    static ICON_RADIUS_RATIO  := 0.0
+    static ICON_MIN_WIDTH_SCALE := 0.0
     ; Timings: [ui] and [keystats].
     static IDLE_HIDE_MS       := 0
     static COLOR_HOLD_MS      := 0

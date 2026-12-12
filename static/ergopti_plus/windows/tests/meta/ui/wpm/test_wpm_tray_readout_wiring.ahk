@@ -34,11 +34,13 @@ _WTRW_FrameFollowsTheSharedModel() {
 		AssertContains(Frame, Needle, "the frame follows Model.menubar_frame / menubar_visible: " . Needle)
 	Tick := _WTRW_Body("WPMTrayReadout_Tick")
 	for Needle in ["NotifyIcon_SetHidden(", "NotifyIcon_Publish(", "!WPMTrayReadout._added",
-			"NotifyIcon_PaintNumber(", "WPMWidgetConst.MENUBAR_TEXT", "MetricsShortcuts.enabled"]
+			"NotifyIcon_PaintNumber(", "WPMWidgetConst.MENUBAR_TEXT", "MetricsShortcuts.enabled",
+			"WPMWidgetConst.ICON_FONT_RATIO", "WPMWidgetConst.ICON_MIN_WIDTH_SCALE"]
 		AssertContains(Tick, Needle, "the tick hides, adds once and repaints: " . Needle)
 	Config := _WTRW_Body("WPMWidget_LoadSharedConst")
 	for Key in ['"menubar", "background_alpha"', '"menubar", "text_color"', '"menubar", "neutral_background"',
-			'"ui", "wpm_menubar_update_ms"']
+			'"menubar", "icon_font_ratio"', '"menubar", "icon_inset_ratio"', '"menubar", "icon_radius_ratio"',
+			'"menubar", "icon_min_width_scale"', '"ui", "wpm_menubar_update_ms"']
 		AssertContains(Config, Key, "the readout reads the shared canon and timings: " . Key)
 }
 Test("wpm tray readout: frames come from the shared canon and model rules (wpm-tray-readout)",

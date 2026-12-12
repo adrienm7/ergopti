@@ -240,6 +240,10 @@ WPMWidget_LoadSharedConst() {
 		WPMWidgetConst.MENUBAR_ALPHA      := Float(_WPMWidget_Need(wpm_c, "menubar", "background_alpha", Missing))
 		WPMWidgetConst.MENUBAR_TEXT       := _hex(_WPMWidget_Need(wpm_c, "menubar", "text_color", Missing))
 		WPMWidgetConst.MENUBAR_NEUTRAL_BG := _hex(_WPMWidget_Need(wpm_c, "menubar", "neutral_background", Missing))
+		WPMWidgetConst.ICON_FONT_RATIO      := Float(_WPMWidget_Need(wpm_c, "menubar", "icon_font_ratio", Missing))
+		WPMWidgetConst.ICON_INSET_RATIO     := Float(_WPMWidget_Need(wpm_c, "menubar", "icon_inset_ratio", Missing))
+		WPMWidgetConst.ICON_RADIUS_RATIO    := Float(_WPMWidget_Need(wpm_c, "menubar", "icon_radius_ratio", Missing))
+		WPMWidgetConst.ICON_MIN_WIDTH_SCALE := Float(_WPMWidget_Need(wpm_c, "menubar", "icon_min_width_scale", Missing))
 
 		; [typing_burst] — the keys that end, keep or never start a burst (TWD-2).
 		try WPMWidgetConst.BURST := WPMWidget_TypingBurstIndex(wpm_c)

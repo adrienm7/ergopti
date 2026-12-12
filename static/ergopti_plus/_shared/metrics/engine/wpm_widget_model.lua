@@ -51,7 +51,8 @@ local REQUIRED = {
 	},
 	menubar = {
 		font_size = "number", background_alpha = "number", text_color = "string",
-		neutral_background = "string",
+		neutral_background = "string", icon_font_ratio = "number", icon_inset_ratio = "number",
+		icon_radius_ratio = "number", icon_min_width_scale = "number",
 	},
 	colors = {
 		bg_manual = "string", bg_ai = "string", bg_idle = "string", text_active = "string",
@@ -337,6 +338,39 @@ function M.menubar_frame(canon, stats, opts)
 		font_size = canon.menubar.font_size,
 		source = source,
 	}
+end
+
+--- The tray icon's geometry in pixels for an icon of `side` pixels, from the
+--- canon's ratios: the number's font size, its side inset and the fill's radius.
+--- @param canon table
+--- @param side number The icon's side in pixels.
+--- @return table { font_px, inset_px, radius_px, available_px, min_width_scale }
+function M.icon_geometry(canon, side)
+	local c = canon.menubar
+	local inset = side * c.icon_inset_ratio
+	return {
+		font_px = side * c.icon_font_ratio,
+		inset_px = inset,
+		radius_px = side * c.icon_radius_ratio,
+		available_px = side - 2 * inset,
+		min_width_scale = c.icon_min_width_scale,
+	}
+end
+
+--- Fits the number into the icon's width. A number too wide is first narrowed,
+--- down to min_scale, so it keeps its height; only beyond that does the font
+--- shrink. Width grows linearly with the font size, so one measure suffices.
+--- Windows mirrors this in tray/adapters/notify_icon.ahk NotifyIcon_FitText.
+--- @param width number The text's width at font_px.
+--- @param font_px number
+--- @param available number The width the text may take.
+--- @param min_scale number The narrowest horizontal scale allowed (0 < x <= 1).
+--- @return number font_px, number scale_x
+function M.icon_text_fit(width, font_px, available, min_scale)
+	if width <= available then return font_px, 1 end
+	local scale = available / width
+	if scale >= min_scale then return font_px, scale end
+	return font_px * available / (width * min_scale), min_scale
 end
 
 

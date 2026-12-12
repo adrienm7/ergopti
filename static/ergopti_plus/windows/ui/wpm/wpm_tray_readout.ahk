@@ -39,12 +39,9 @@
 
 class WPMTrayReadout {
 	; The icon's id beside the script window; AutoHotkey's own icon is 1028.
+	; Its geometry is the canon's [menubar] icon_* ratios of the shell's
+	; small-icon side, which Windows scales with the DPI.
 	static ICON_ID := 0x4550
-	; Icon geometry as fractions of the shell's small-icon side, the ratios of
-	; the Linux 44 px icon (font 24, inset 3, radius 8).
-	static FONT_RATIO := 24 / 44
-	static INSET_RATIO := 3 / 44
-	static RADIUS_RATIO := 8 / 44
 
 	; The user's choices. Placeholders only: WPMTrayReadout_LoadConfig()
 	; replaces them at boot with the configured value or the manifest default.
@@ -275,11 +272,12 @@ WPMTrayReadout_Tick() {
 		return
 	if !WPMWidget_EnsureGdip()
 		return
-	Size := SysGet(49)  ; SM_CXSMICON: the side the shell draws notification icons at
+	; SM_CXSMICON: the side the shell draws notification icons at, scaled with the DPI.
+	Size := SysGet(49)
 	try HIcon := NotifyIcon_PaintNumber(Size, Frame["number"],
 		_WPMWidget_Argb(Frame["fill"], Frame["alpha"]), WPMWidget_HexToRgbInt(WPMWidgetConst.MENUBAR_TEXT),
-		Round(Size * WPMTrayReadout.FONT_RATIO), Round(Size * WPMTrayReadout.INSET_RATIO),
-		Round(Size * WPMTrayReadout.RADIUS_RATIO))
+		Size * WPMWidgetConst.ICON_FONT_RATIO, Size * WPMWidgetConst.ICON_INSET_RATIO,
+		Size * WPMWidgetConst.ICON_RADIUS_RATIO, WPMWidgetConst.ICON_MIN_WIDTH_SCALE)
 	catch as Err {
 		LoggerError("WPMTrayReadout", "The readout icon could not be painted: {1}.", Err.Message)
 		return

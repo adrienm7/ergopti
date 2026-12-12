@@ -88,6 +88,43 @@ helpers.describe("wpm readouts: the shared canon", function()
 		helpers.assert_nil((Model.validate(missing)))
 	end)
 
+	-- (wpm-readout-size) The maintainer found the menu bar readout too small
+	-- (2026-12-12): 13 pt on macOS, and a tray number capped at 24/44 of the icon
+	-- and shrunk for padding it never used, which also cut « 142 » to « 14 ».
+	helpers.it("(wpm-readout-size) keeps the menu bar and tray readouts large", function()
+		local menubar = canon().menubar
+		helpers.assert_true(menubar.font_size >= 16, "macOS menu bar readout below 16 pt")
+		helpers.assert_true(menubar.font_size <= 18, "macOS menu bar readout would overflow the 22 pt bar")
+		helpers.assert_true(menubar.icon_font_ratio >= 0.8, "tray number below 0.8 of the icon side")
+		helpers.assert_true(menubar.icon_inset_ratio <= 0.05, "tray inset eats the number's width")
+		helpers.assert_true(menubar.icon_min_width_scale >= 0.7 and menubar.icon_min_width_scale <= 1)
+		for _, key in ipairs({ "icon_font_ratio", "icon_inset_ratio", "icon_radius_ratio", "icon_min_width_scale" }) do
+			local broken = canon()
+			broken.menubar[key] = nil
+			local refused, err = Model.validate(broken)
+			helpers.assert_nil(refused)
+			helpers.assert_true(err:find(key, 1, true) ~= nil, err)
+		end
+	end)
+
+	helpers.it("(wpm-readout-size) sizes the tray icon from the side, so it follows the system scale", function()
+		local loaded = canon()
+		local small, large = Model.icon_geometry(loaded, 16), Model.icon_geometry(loaded, 32)
+		helpers.assert_eq(large.font_px, 2 * small.font_px)
+		helpers.assert_eq(large.available_px, 2 * small.available_px)
+		helpers.assert_eq(small.font_px, 16 * loaded.menubar.icon_font_ratio)
+	end)
+
+	helpers.it("(wpm-readout-size) narrows a wide number before it shrinks it", function()
+		local px, scale = Model.icon_text_fit(10, 12, 14, 0.75)
+		helpers.assert_eq(px, 12); helpers.assert_eq(scale, 1)
+		px, scale = Model.icon_text_fit(16, 12, 14, 0.75)
+		helpers.assert_eq(px, 12); helpers.assert_eq(scale, 14 / 16)
+		px, scale = Model.icon_text_fit(28, 12, 14, 0.75)
+		helpers.assert_eq(scale, 0.75)
+		helpers.assert_true(math.abs(28 * (px / 12) * scale - 14) < 1e-9, "the shrunk, narrowed text fills the width")
+	end)
+
 end)
 
 
