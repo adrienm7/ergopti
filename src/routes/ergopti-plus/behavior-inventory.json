@@ -75,7 +75,7 @@
 				{
 					"file": "static/ergopti_plus/windows/hotstrings/engine/matcher/inputhook.ahk",
 					"symbol": "_OnPrefixKeyDown",
-					"sha256": "29532b2d9403951d663953e384c6a58048d8f226113d418cd16c1ce5aad6e43b"
+					"sha256": "7f5dbbf0d28ee7ea30af8f75f9a34287ea7840fd886bf1b9e452de7a7ce8a016"
 				},
 				{
 					"file": "static/ergopti_plus/windows/hotstrings/engine/matcher/dispatch.ahk",
