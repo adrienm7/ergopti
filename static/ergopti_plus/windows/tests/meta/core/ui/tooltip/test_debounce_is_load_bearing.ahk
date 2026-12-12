@@ -52,8 +52,12 @@ _TDB_TheDebounceKeepsTheUiaGateReachable() {
 	RenderMs := _TDB_Constant("TOOLTIP_RENDER_DEBOUNCE_MS")
 	IdleMs := _TDB_Constant("TOOLTIP_UIA_IDLE_REQUIRED_MS")
 
-	Assert(PrefixMs + RenderMs < _TDB_MIN_IDLE_MARGIN_MS,
-		"preview scheduling must not introduce a deliberate typing pause")
+	; The preview render is throttled (maintainer decision 2026-12-12: at most
+	; one redraw per 30 ms while typing), never held back until typing pauses:
+	; both waits together stay a fraction of the idle gate, so the early pixels
+	; never decide whether the UIA stage is reachable.
+	Assert(PrefixMs + RenderMs + _TDB_MIN_IDLE_MARGIN_MS < IdleMs,
+		"preview scheduling must stay a throttle, far below the UIA idle gate, never a typing pause")
 	_TPR_EarlyPixelsKeepIndependentIdleAdmission()
 
 	; The reason the margin cannot simply be bought by lowering the gate: the gate
@@ -80,7 +84,7 @@ _TDB_TheArmedDelayIsNotComputed() {
 	Assert(InStr(Body,
 		"Request.TimerFn := _TooltipDeferredShowFn.Bind(Request.Serial)") > 0
 		and RegExMatch(Body,
-			"SetTimer\(Request\.TimerFn,\s*-TOOLTIP_RENDER_DEBOUNCE_MS\s*\)") > 0,
+			"SetTimer\(Request\.TimerFn,\s*-TOOLTIP_RENDER_DEBOUNCE_MS\s*,\s*TimerPriority\s*\)") > 0,
 		"TooltipShow must arm the next-turn render with its named delay; provider admission has a separate owner")
 
 	; The specific shape that was proposed and rejected: a last-render timestamp

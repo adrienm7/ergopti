@@ -10,8 +10,9 @@
 ; FEATURES & RATIONALE:
 ; 1. Single InputHook in pass-through mode (V flag) so the watcher observes
 ;    every keystroke without intercepting it.
-; 2. Next-turn render (_PREFIX_RENDER_DEBOUNCE_MS = 1 ms) — coalesce pending
-;    work without delaying a complete trigger until typing has paused.
+; 2. Throttled render (_PREFIX_RENDER_DEBOUNCE_MS) — the preview redraws at
+;    most once per window, always from the latest buffer, and never inside a
+;    keyboard callback (PREVIEW_RENDER_TIMER_PRIORITY).
 ; 3. Suppression depth counter (_PrefixWatcherSuppressed) — refcount semantics
 ;    so nested suppress/release pairs from concurrent paths balance correctly.
 ; 4. Deferred fire-log drain — KL_LogHotstring runs off the synchronous
@@ -108,13 +109,17 @@ global _MIN_PREFIX_LEN := 2
 ; matched. Pinned equal by tools/test/test-hotstring-buffer-cap-parity.cjs.
 global _MAX_BUFFER_LEN := 256
 
-; Per-keystroke tooltip renders are coalesced through this debounce window so the
-; ~60 ms TooltipShow rebuild (Gui destroy + recreate + layered border + DWM, per
-; the HotPath profiler) never lands on the synchronous keystroke path. Must exceed
-; a fast typist's inter-keystroke gap (~120-150 ms) so continuous typing produces
-; NO render at all; the preview then appears on the deliberate pause that precedes
-; a magic-key press. Lowered once the render itself is made cheap (GUI reuse).
-global _PREFIX_RENDER_DEBOUNCE_MS := 1
+; Coalescing window of the preview render. The first change after a render arms
+; ONE timer; every keystroke typed before it fires is folded into it, because the
+; flush reads the current buffer. A throttle, not a trailing debounce: a restart
+; on every key would postpone the preview for as long as typing continues. At
+; 1 ms nothing coalesced and every character paid a full render (2026-12-12:
+; ~40 ms of main-thread time per character, run inside the next OnChar).
+global _PREFIX_RENDER_DEBOUNCE_MS := 30
+; Thread priority of the preview render timers (this flush and the tooltip
+; request it queues). Below the keyboard callbacks' priority 0, so a render can
+; never interrupt OnChar or a hook callback; it runs once they have returned.
+global PREVIEW_RENDER_TIMER_PRIORITY := -1
 
 ; Hotstring-fired metrics logging (KL_LogHotstring: buffer flush + JSONL append +
 ; per-char WPM pushes) is analytics, NOT user-facing, yet it ran synchronously on
@@ -2222,7 +2227,7 @@ _PrefixAppendTypedChar(Char) {
 		if Tail == "" {
 			_ResetPrefixBuffer(false)
 		} else {
-			_PrefixDismissStaleSuggestion("PrefixChanged")
+			_PrefixInvalidateVisibleSuggestion()
 			_PrefixSetBuffer(Tail)
 		}
 		_PrefixScheduleRender()
@@ -2240,10 +2245,10 @@ _PrefixAppendTypedChar(Char) {
 		_PrefixScheduleRender()
 		return
 	}
-	; A visible or already-requested row describes the text BEFORE Char. Hide and
-	; invalidate it synchronously through TooltipHide's Win32-only fast teardown;
-	; the replacement remains debounced, so GUI/UIA work never moves onto OnChar.
-	_PrefixDismissStaleSuggestion("PrefixChanged")
+	; A visible or already-requested row describes the text BEFORE Char. Its
+	; decisions stop being claimable now; its pixels stay until the throttled
+	; render updates the same window in place or hides it when nothing is left.
+	_PrefixInvalidateVisibleSuggestion()
 	NextPrefixBuffer := NextBuffer
 	_PrefixSetBuffer(NextPrefixBuffer)
 	if LoggerIsDebugEnabled()
@@ -2312,6 +2317,23 @@ _PrefixDismissStaleSuggestion(DbgTag := "PrefixChanged", HideFn := 0) {
 		TooltipHide(DbgTag, true)
 	_NotifySuggestionDismissed()
 	return true
+}
+
+; The prefix moved on while a suggestion is on screen. Its decisions and any
+; dictionary offer stop being claimable at once, and a request queued for the old
+; text is dropped; the window and the suggestion metric stay open, because the
+; render this keystroke schedules either updates the window in place (same
+; trigger: no dismissed/suggested pair) or hides it. Hiding here instead made
+; every character destroy and rebuild the window. O(1): runs on OnChar.
+_PrefixInvalidateVisibleSuggestion() {
+	global _PrefixVisibleFireDecisions
+	PreviousCritical := Critical("On")
+	try _PrefixVisibleFireDecisions := []
+	finally Critical(PreviousCritical)
+	if IsSet(DictionaryLayer_TakeOffer)
+		DictionaryLayer_TakeOffer()
+	if IsSet(TooltipCancelPendingRequest)
+		TooltipCancelPendingRequest()
 }
 
 _PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration) {
@@ -2677,9 +2699,9 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 
 ; Ask the canonical engine oracle for the current completion decisions and
 ; project them into tooltip rows. The file catalogue is deliberately absent.
-; Debounced render scheduler — see _PREFIX_RENDER_DEBOUNCE_MS. Each keystroke
-; re-arms a one-shot timer (negative period), so a burst of keystrokes collapses
-; into ONE next-turn render. The flush re-runs the lookup
+; Throttled render scheduler — see _PREFIX_RENDER_DEBOUNCE_MS. The first
+; keystroke arms a one-shot timer; the next ones find it armed and leave it, so
+; a burst collapses into one render per window. The flush re-runs the lookup
 ; against the CURRENT buffer, so the coalesced render always reflects the latest
 ; typed state. Only the visual preview is deferred — the expansion/fire path
 ; (HSE_DispatchMatch) stays fully synchronous, and _ResetPrefixBuffer keeps its
@@ -2693,27 +2715,21 @@ _PrefixScheduleRender() {
 	PreviousCritical := Critical("On")
 	try {
 		_PrefixRenderQueuedWallMs := QueuedWallMs
-		; Reuse one adapter handle and BoundFunc throughout a lifecycle so the
-		; per-keystroke debounce stays allocation-free. A new lifecycle gets a
-		; new immutable owner.
-		if (!(_PrefixRenderTimer is Map)
-			or _PrefixRenderScheduledGeneration != _PrefixDeferredGeneration) {
-			TimerCancel(_PrefixRenderTimer)
-			_PrefixRenderScheduledGeneration := _PrefixDeferredGeneration
-			try _PrefixRenderTimer := TimerAfter(_PREFIX_RENDER_DEBOUNCE_MS / 1000,
-				_PrefixRenderFlush.Bind(_PrefixDeferredGeneration))
-			catch {
-				_PrefixRenderTimer := 0
-				_PrefixRenderScheduledGeneration := -1
-				return false
-			}
-		} else {
-			try TimerRestartAfter(_PrefixRenderTimer, _PREFIX_RENDER_DEBOUNCE_MS / 1000)
-			catch {
-				_PrefixRenderTimer := 0
-				_PrefixRenderScheduledGeneration := -1
-				return false
-			}
+		; Throttle: a render already armed for this lifecycle will read the
+		; current buffer when it fires, so it absorbs this keystroke as is.
+		if (_PrefixRenderTimer is Map
+			and _PrefixRenderScheduledGeneration == _PrefixDeferredGeneration)
+			return true
+		; A new lifecycle gets a new immutable owner.
+		TimerCancel(_PrefixRenderTimer)
+		_PrefixRenderScheduledGeneration := _PrefixDeferredGeneration
+		try _PrefixRenderTimer := TimerAfter(_PREFIX_RENDER_DEBOUNCE_MS / 1000,
+			_PrefixRenderFlush.Bind(_PrefixDeferredGeneration),
+			PREVIEW_RENDER_TIMER_PRIORITY)
+		catch {
+			_PrefixRenderTimer := 0
+			_PrefixRenderScheduledGeneration := -1
+			return false
 		}
 	} finally {
 		Critical(PreviousCritical)
@@ -2769,8 +2785,15 @@ _PrefixRenderFlush(Generation := unset) {
 	; (Build + Present + DWM border) that pumps the message loop, so running it
 	; during an expansion could let the preview straddle the burst. The fire path
 	; schedules a fresh render for the post-expansion state once suppression clears.
-	if (_PrefixWatcherSuppressed or HSE_Suppressed)
+	if (_PrefixWatcherSuppressed or HSE_Suppressed) {
+		; The keystroke that armed this render left the visible suggestion in
+		; place for it to replace; with no render coming, its pixels are stale.
+		if TooltipIsVisible() {
+			TooltipHide("RenderSuppressed", true)
+			_NotifySuggestionDismissed()
+		}
 		return
+	}
 	; Runs from a timer (outside _OnPrefixChar's try), so guard it — an unhandled
 	; exception in a timer callback would surface a blocking error dialog.
 	; The render is a timer thread that runs inside whichever thread next checks
@@ -3028,7 +3051,7 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 		return
 	if !HotstringPrefixWatcherDecisionItemsStillCurrent(Items)
 		return
-	TooltipShow(Items)
+	TooltipShow(Items, 0, true, 0, PREVIEW_RENDER_TIMER_PRIORITY)
 }
 
 ; With no hotstring row to show, the dictionary layer may offer the completion
@@ -3041,7 +3064,7 @@ _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration
 		return _PrefixRetireEmptyLookup(Owner, DbgTag)
 	if !_PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration)
 		return false
-	return TooltipShow(Items)
+	return TooltipShow(Items, 0, true, 0, PREVIEW_RENDER_TIMER_PRIORITY)
 }
 
 ; An empty answer is still a publication: it retires pixels and their metric.

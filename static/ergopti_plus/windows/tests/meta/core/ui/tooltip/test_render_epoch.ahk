@@ -35,7 +35,7 @@ Test_TooltipShowDebouncesHeavyRenderWork() {
 	Assert(InStr(Entry,
 		"Request.TimerFn := _TooltipDeferredShowFn.Bind(Request.Serial)") > 0
 		and InStr(Entry,
-			"SetTimer(Request.TimerFn, -TOOLTIP_RENDER_DEBOUNCE_MS)") > 0,
+			"SetTimer(Request.TimerFn, -TOOLTIP_RENDER_DEBOUNCE_MS, TimerPriority)") > 0,
 		"TooltipShow must hand rendering to a timer armed with TOOLTIP_RENDER_DEBOUNCE_MS itself, so that GUI/UIA work never runs in the prefix-watcher callback AND the render lands late enough to clear the UIA idle gate. A shorter or computed delay leaves every constant untouched while making stage 2 of the position cascade unreachable")
 	Assert(InStr(Entry, "_TooltipBuildGui(") = 0 and InStr(Entry, "_TooltipResolvePosition(") = 0,
 		"TooltipShow must not build a Gui or resolve UIA position synchronously on the keyboard path")

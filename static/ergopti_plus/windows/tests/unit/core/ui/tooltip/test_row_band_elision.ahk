@@ -56,10 +56,10 @@ _TRBE_DistinctTintKeepsItsBand() {
 ; ================================================================
 
 _TRBE_BuilderUsesThePredicate() {
-	Body := _DriverFuncBody("_TooltipBuildGui")
-	Assert(Body != "", "_TooltipBuildGui() must exist in the driver source")
+	Body := _DriverFuncBody("_TooltipLayoutPlan")
+	Assert(Body != "", "_TooltipLayoutPlan() must exist in the driver source")
 	Assert(InStr(Body, "_TooltipRowNeedsBand") > 0,
-		"_TooltipBuildGui must gate the per-row background band on _TooltipRowNeedsBand — an unconditional band repaints the Gui background colour on the ~97 % of renders that are single-row")
+		"_TooltipLayoutPlan must gate the per-row background band on _TooltipRowNeedsBand — an unconditional band repaints the Gui background colour on the ~97 % of renders that are single-row")
 	Assert(InStr(Body, "_TOOLTIP_SEP_COLOR_HEX") > 0,
 		"the 1 px inter-row separator is a DIFFERENT colour from every row band and must never be elided along with them")
 }
