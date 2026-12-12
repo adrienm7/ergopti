@@ -287,8 +287,12 @@ TestKLAppCat_DefaultsRequireProvenAbsence() {
 	}
 
 	InitBody := _DriverFuncBody("KL_Init")
-	AssertContains(InitBody, "if !KL_AppCat_Init(KL_AppCat_StoreDir(), metrics_dir)",
-		"keystats startup must consume and surface category initialization failure")
+	; A live master switch reopens keystats in the same process: only a store not
+	; yet open is initialized, and its failure still stops the start (102075fb97).
+	AssertContains(InitBody, "if !KL_AppCat_IsInitialized() && !KL_AppCat_Init(KL_AppCat_StoreDir(), metrics_dir)",
+		"keystats startup must consume category initialization failure")
+	AssertContains(InitBody, 'throw Error("application category initialization failed")',
+		"keystats startup must surface category initialization failure")
 }
 Test("keystats_app_categories: defaults are create-only after proven absence (app-category-malformed-preserved)",
 	TestKLAppCat_DefaultsRequireProvenAbsence)
