@@ -844,10 +844,13 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 					_HSE_DeferredJobName(Job), _HSE_DeferredRowsDone(Job), _HSE_DeferredRowCount(Job), Err.Message)
 				return false
 		} finally {
+				; The hold ends here: once Critical is released, a timer queued during the
+				; slice may run before the next line, and its time is not the slice's.
+				Ended := PerfClockTicks()
 				Critical(PreviousCritical)
 		}
 		Job.Slices += 1
-		SliceMs := (PerfClockTicks() - Started) * 1000 / Frequency
+		SliceMs := (Ended - Started) * 1000 / Frequency
 		Job.BusyMs += SliceMs
 		if (SliceMs > Job.LongestSliceMs) {
 				; Where the longest hold sat, for the summary: a slice past its budget by
