@@ -543,6 +543,14 @@ function M.is_terminal_app(app_id)
 	return TERMINAL_APPS[app_key(app_id)] == true
 end
 
+--- Whether the focused application is a known browser, whose address bar
+--- selects an inline completion after the caret.
+--- @param app_id string|nil Focused application id or WM_CLASS.
+--- @return boolean
+function M.is_browser_app(app_id)
+	return BROWSER_APPS[app_key(app_id)] == true
+end
+
 --- Whether a Backspace event is the delete-previous-word chord: Ctrl held,
 --- Shift allowed, no Alt, AltGr or Super.
 --- @param detail table|nil `{ mods }` as the hook reports it.

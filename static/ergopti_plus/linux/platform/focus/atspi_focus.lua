@@ -198,6 +198,26 @@ local function load_native_backend()
 		if called and selected then return selected end
 		return nil, called and reason or "selection_unavailable"
 	end
+	-- Offsets only, never text: the resident privacy worker may ask it.
+	function backend.selection_length(node)
+		local text_object = atspi.atspi_accessible_get_text_iface(node)
+		if text_object == nil then return nil end
+		local called, length = pcall(function()
+			local slot = ffi.new("void *[1]")
+			local count = tonumber(atspi.atspi_text_get_n_selections(text_object, slot))
+			if release_error(slot) or count == nil or count < 0 then return nil end
+			if count == 0 then return 0 end
+			local native = atspi.atspi_text_get_selection(text_object, 0, slot)
+			local failed = release_error(slot)
+			if native == nil then return nil end
+			local first, last = tonumber(native.start_offset), tonumber(native.end_offset)
+			glib.g_free(native)
+			if failed or first < 0 or last < first then return nil end
+			return last - first
+		end)
+		gobject.g_object_unref(text_object)
+		return called and length or nil
+	end
 	function backend.children(node)
 		local error_slot = ffi.new("void *[1]")
 		local count = tonumber(atspi.atspi_accessible_get_child_count(node, error_slot))
@@ -475,6 +495,20 @@ function M._check_native_watch_focus(handles)
 	if type(role) ~= "number" then return nil, false end
 	return { role = role, active_scope = true, native_bus_name = handles.snapshot.native_bus_name,
 		native_object_path = handles.snapshot.native_object_path }, true
+end
+
+--- Counts the characters the retained focused field holds selected, through
+--- the selection's offsets only: the resident worker never reads text. Asked
+--- only when a replacement fires in a browser, whose address bar selects its
+--- inline completion after the caret (inline_completion_erase_vectors.json).
+--- @param handles table|nil Worker-owned native references.
+--- @return integer|nil length nil when the field has no readable text interface.
+function M._native_watch_selection_length(handles)
+	if not handles or not handles.focus or type(handles.backend) ~= "table"
+		or type(handles.backend.selection_length) ~= "function" then return nil end
+	local length = handles.backend.selection_length(handles.focus)
+	if type(length) ~= "number" or length < 0 or length % 1 ~= 0 then return nil end
+	return length
 end
 
 --- Releases every GObject owned by the resident worker's exact focus receipt.

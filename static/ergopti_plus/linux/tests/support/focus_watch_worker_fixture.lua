@@ -26,8 +26,10 @@ function M.new(source)
 	local schedule = assert(source:match('(\tlocal function schedule%(%).-)\n\tlocal ok, error_message'), "worker scheduler body missing")
 	local event = assert(source:match('(\t\tevent_callback = ffi%.cast.-)\n\t\tlistener = atspi%.atspi_event_listener_new'), "worker event body missing")
 	local control = assert(source:match('(\t\tlocal control_buffer, control_pending.-)\n\t\tcontrol_source = glib%.g_unix_fd_add'), "worker control body missing")
-	local state = { now = 1000, messages = {}, current = "A", checks = 0, scans = 0, released = 0, events_freed = 0 }
-	local fields = { A = { role = 61 }, B = { role = 40 } }
+	local state = { now = 1000, messages = {}, current = "A", checks = 0, scans = 0, released = 0, events_freed = 0,
+		selection_reads = 0 }
+	local fields = { A = { role = 61, selected = 0 }, B = { role = 40, selected = 0 } }
+	state.fields = fields
 	local window = {}
 	local api
 	local backend = {
@@ -39,6 +41,7 @@ function M.new(source)
 			return true
 		end,
 		role = function(node) return node.role end,
+		selection_length = function(node) state.selection_reads = state.selection_reads + 1; return node.selected end,
 		release = function() state.released = state.released + 1 end,
 	}
 	local function snapshot(name)
@@ -50,6 +53,7 @@ function M.new(source)
 	local focus = {
 		_check_native_watch_focus = Focus._check_native_watch_focus,
 		_release_native_watch_focus = Focus._release_native_watch_focus,
+		_native_watch_selection_length = Focus._native_watch_selection_length,
 		_get_native_watch_snapshot = function()
 			state.scans = state.scans + 1
 			local captured = state.current
@@ -91,6 +95,7 @@ function M.new(source)
 	end
 	function state.child_name() api.focus({ type = "object:property-change:accessible-name", source = fields.B }) end
 	function state.request(number) state.input = "R" .. number .. "\n"; api.control() end
+	function state.request_selection(number) state.input = "S" .. number .. "\n"; api.control() end
 	function state.ready() api.emit("ready"); api.publish() end
 	return state
 end

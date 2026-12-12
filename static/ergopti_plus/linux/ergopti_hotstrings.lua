@@ -1336,6 +1336,13 @@ local function main()
 	injector.set_erase_pacing(function()
 		return _cached_app_id == nil or WordReset.is_terminal_app(_cached_app_id)
 	end)
+	-- A browser's address bar selects its inline completion after the caret;
+	-- the focus worker counts it (offsets, never text) only when a replacement
+	-- fires in a known browser, so no other application pays the read.
+	injector.set_inline_completion(function()
+		if not WordReset.is_browser_app(_cached_app_id) or not privacy_owners.watch then return 0 end
+		return privacy_owners.watch.selection_length(require("core.timing.engine.timings").ms("privacy", "atspi_probe_timeout_ms")) or 0
+	end)
 	-- The action catalogue, bound once. It shares a module with the touchpad
 	-- reader, whose lifecycle is its own: a reader that fails and stops must not
 	-- take the tap actions with it.

@@ -5,8 +5,9 @@
 --- DESCRIPTION:
 --- Replays _shared/tests/corpus/hotstrings/inline_completion_erase_vectors.json
 --- through a driver's Backspace count for a field that may hold a browser's
---- inline completion. The AutoHotkey port replays the same file, so an address
---- bar loses the whole trigger on every driver.
+--- inline completion: the macOS expander and the Linux injector. The
+--- AutoHotkey port replays the same file, so an address bar loses the whole
+--- trigger on every driver.
 --- ==============================================================================
 
 local M = {}

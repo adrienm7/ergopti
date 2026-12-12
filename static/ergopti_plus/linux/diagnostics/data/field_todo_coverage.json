@@ -150,6 +150,12 @@
 			"not_testable": "Whether the panel draws a row's dbusmenu icon-data is seen on screen only; CI reads the icon-data a StatusNotifier host receives (tests/hardware/sni_host.py --expect-icon-data)."
 		},
 		{
+			"id": "address_bar_inline_completion",
+			"title": "Address bar inline completion: the whole trigger is erased",
+			"checks": [],
+			"not_testable": "Whether a browser's address bar selected its completion and kept no character of the trigger is seen on screen only; CI replays inline_completion_erase_vectors.json through the injector and the focus worker's selection request."
+		},
+		{
 			"id": "tray_reading_font",
 			"title": "Reading font: windows follow, the tray keeps the theme",
 			"checks": [
