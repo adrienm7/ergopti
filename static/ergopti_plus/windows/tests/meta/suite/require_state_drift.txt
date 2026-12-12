@@ -26,4 +26,4 @@ platform/remap/nav_layer_table.ahk
 platform/remap/space.ahk
 platform/system/notifier.ahk
 settings/engine/preferences/feature_state.ahk
-ui/onboarding/answers.ahk
+onboarding/ui/answers.ahk

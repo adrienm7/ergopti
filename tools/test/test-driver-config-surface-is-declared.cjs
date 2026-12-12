@@ -61,7 +61,7 @@ const MANIFEST = path.join(DRIVERS_DIR, '_shared', 'settings', 'data', 'features
 // declare for it, each with the reason it is still there. The ledger may only
 // shrink: a new surface fails, and so does an entry whose surface is gone.
 // History: 11 (2026-08-02, first measurement. Ten are Linux; the eleventh is
-//            macOS — ui/onboarding/init.lua persists [hotstrings] enabled,
+//            macOS — onboarding/ui/init.lua persists [hotstrings] enabled,
 //            a key the manifest has never declared, and its own comment says
 //            so: "use_ergopti → [hotstrings].enabled". The wizard writes a
 //            setting with no default, no type and no menu row.)

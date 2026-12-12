@@ -2,7 +2,7 @@
 	"_comment": "Named ledger of tools/test/test-structure-folder-bounds.cjs (Rule B of docs/design/structure-plan.md): every out-of-bounds driver folder, per tree and kind, and every top-level folder present on one or two drivers only. It only shrinks: drop the entries of fixed folders with --update-baseline in the change that fixes them; only the structure phase 2 runner may add one, naming it in its commit.",
 	"windows.code_oversized": {
 		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
-		"entries": ["windows/infra", "windows/modules/keystats", "windows/platform/remap"]
+		"entries": ["windows/modules/keystats", "windows/platform/remap"]
 	},
 	"windows.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
@@ -158,8 +158,7 @@
 			"_shared/metrics/engine/aggregator",
 			"_shared/metrics/engine/apps",
 			"_shared/metrics/engine/journal",
-			"_shared/metrics/engine/walker",
-			"_shared/onboarding"
+			"_shared/metrics/engine/walker"
 		]
 	},
 	"_shared.tests_oversized": {
@@ -172,6 +171,6 @@
 	},
 	"drivers.mismatched_top_level": {
 		"reason": "A top-level folder present on one or two drivers only, measured when the structure plan was written; the plan gives every driver the same top level.",
-		"entries": ["data (on macos)", "install (on linux)", "launcher (on macos)"]
+		"entries": ["install (on linux)", "launcher (on macos)"]
 	}
 }

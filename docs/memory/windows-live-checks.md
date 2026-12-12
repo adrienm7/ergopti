@@ -152,7 +152,7 @@ The same rule now covers the two other machine-scoped writers: APPDATA is not
 redirected for an isolated driver, so its start-at-login toggle reached the
 user's real `A_Startup` shortcut, and every `ST_*` value (WPM widget position,
 LLM refusal and agent state, updater cadence) went to the real
-`HKCU\Software\Ergopti\Storage`. `infra/start_at_login.ahk` takes its folder
+`HKCU\Software\Ergopti\Storage`. `onboarding/engine/start_at_login.ahk` takes its folder
 and approval reader from `_StartAtLoginIsolate` (private `startup_private\`,
 no Windows approval) and `core/fs/adapters/storage.ahk` swaps every registry port in
 `_ST_Isolate` for `storage_private.txt`, a caller's included. Each logs one

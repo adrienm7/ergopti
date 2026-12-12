@@ -19,7 +19,7 @@ import sys
 import tempfile
 import types
 
-LEGACY_SHA = "8b52948055353379c4db16cdb9cd67ca0cd5c39cc513c8fc32a99c4f777a925a"
+LEGACY_SHA = "36521d126698b1a3b2c705c6214b9603fbd9c6a35003329309807221a8596cf9"
 BUNDLE_BUILDER = "tools/build/build_static_bundle.py"
 BUNDLE_MANIFEST = "tools/build/windows_bundle_manifest.json"
 WIN = "static/ergopti_plus/windows/"

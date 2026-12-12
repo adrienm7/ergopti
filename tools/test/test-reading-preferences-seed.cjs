@@ -312,7 +312,7 @@ assert.equal(UNSEEDED_WINDOWS.length, 0, 'the unseeded list only shrinks, and is
 for (const file of [
 	'windows/hotstrings/ui/personal_info_editor/init.ahk',
 	'windows/settings/ui/paths_editor/init.ahk',
-	'windows/ui/onboarding/webview.ahk'
+	'windows/onboarding/ui/webview.ahk'
 ]) {
 	const window = windows.find(([name]) => name === file);
 	assert.ok(window, `${file} is read`);
@@ -352,7 +352,7 @@ assert.deepEqual(
 	[`${picker[0]} calls ReadingPrefs_ without including ${READING_MODULE}`],
 	'the action picker without its include is found (CI, 2026-11-24)'
 );
-const host = windows.find(([file]) => file === 'windows/ui/onboarding/webview.ahk');
+const host = windows.find(([file]) => file === 'windows/onboarding/ui/webview.ahk');
 assert.deepEqual(
 	trackProblems([[host[0], host[1].replaceAll('ReadingPrefs_Track(', 'Other(')]]),
 	[`${host[0]}: 1 WebView(s) seeded but not tracked for a live choice`],

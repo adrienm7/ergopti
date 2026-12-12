@@ -443,7 +443,7 @@ auto_configure_delay_ms = 250
 
 # Windows: how often a worker-authored result file is checked after a touchpad
 # restart or gesture registration.
-# AHK: gestures/engine/config.ahk, ui/onboarding/gesture_registration.ahk.
+# AHK: gestures/engine/config.ahk, onboarding/ui/gesture_registration.ahk.
 worker_result_poll_ms = 100
 
 # Touchdevice discovery: how often the startup phase checks for the first frame.
@@ -1366,7 +1366,7 @@ webview_ready_safety_flush_ms = 1500
 webview_page_safety_flush_ms = 2000
 
 # Windows: the same safety flush of the shared webview host and of onboarding.
-# AHK: core/ui/engine/webview/utils.ahk, ui/onboarding/webview.ahk.
+# AHK: core/ui/engine/webview/utils.ahk, onboarding/ui/webview.ahk.
 webview_host_safety_flush_ms = 2500
 
 # macOS: the same safety flush of the download window, which waits for its own
@@ -1724,7 +1724,7 @@ default_timeout_ms = 30000
 # Accessibility within the messaging timeout is not asked again, unless another
 # application comes to the front. Each unanswered read holds the main thread
 # for the whole timeout (field log 2026-10-30: 13 holds of 500 ms on one app).
-# HS: adapters/accessibility_permission.lua unanswered_cooldown_sec (the
+# HS: onboarding/adapters/accessibility_permission.lua unanswered_cooldown_sec (the
 # ignored-window probe, the tooltip anchor and the context capture).
 unresponsive_ax_backoff_ms = 30000
 

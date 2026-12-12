@@ -815,9 +815,9 @@ global TEST_MODULE_GROUPS := [
 	; Keystats capture, storage and metrics.
 	["keystats", "^unit/modules/keystats/"],
 	; User interface: menus, windows, onboarding, tooltips, healthcheck.
-	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui)/"],
+	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/"],
 	; Adapters, platform services, shared infrastructure and the test runner.
-	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics)/"]
+	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding)/"]
 ]
 
 ; The test category of a registering test file; a file no category declares is refused.

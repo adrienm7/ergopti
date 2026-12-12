@@ -248,14 +248,14 @@ const MACOS_MODULES = {
 	model_browser: 'ai/ui/model_browser/init.lua',
 	hotstring_editor: 'hotstrings/ui/hotstring_editor/init.lua',
 	personal_info_editor: 'hotstrings/ui/personal_info_editor/init.lua',
-	onboarding: 'ui/onboarding/init.lua',
+	onboarding: 'onboarding/ui/init.lua',
 	paths_editor: 'settings/ui/menu/paths.lua',
 	layout_manager: 'ui/layout_manager/init.lua',
 	layout_editor_window: 'ui/layout_manager/init.lua',
 	healthcheck: 'diagnostics/ui/healthcheck/core.lua',
 	error_dialog: 'diagnostics/ui/error_dialog.lua',
 	field_report: 'diagnostics/ui/field_check/field_report_window.lua',
-	permission_dialog: 'ui/permission_dialog/init.lua',
+	permission_dialog: 'onboarding/ui/permission_dialog/init.lua',
 	download_window: 'ui/download_window/init.lua',
 	update_check: 'ui/update_check/init.lua',
 	user_workflows: 'ui/menu/menu_user_workflows.lua',
@@ -343,7 +343,7 @@ const WINDOWS_APPS = {
 		]
 	},
 	onboarding: {
-		file: 'ui/onboarding/webview.ahk',
+		file: 'onboarding/ui/webview.ahk',
 		// Reads the manifest itself and bounds it by the work area, as the
 		// config_cleanup host does: the check is that it reads its own entry.
 		checks: () => [

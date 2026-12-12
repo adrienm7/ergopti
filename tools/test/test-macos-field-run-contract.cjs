@@ -40,7 +40,7 @@ const SPEC_PATH = 'static/ergopti_plus/macos/diagnostics/data/field_run.json';
 const CHECKS_PATH = 'static/ergopti_plus/macos/diagnostics/engine/field_check/checks.lua';
 const IDENTIFIERS = 'static/ergopti_plus/_shared/core/text/data/identifiers.sh';
 const SHELL_CHECKS = 'tools/dev/macos-field-shell-checks.sh';
-const PRIVACY_PANES = 'static/ergopti_plus/macos/data/privacy_panes.json';
+const PRIVACY_PANES = 'static/ergopti_plus/macos/onboarding/privacy_panes.json';
 const FIELD_GIT = 'tools/dev/field-report-git.sh';
 // A pending Xcode license is accepted before any /usr/bin shim runs.
 const XCODE_LICENSE = 'tools/dev/macos-accept-xcode-license.sh';
@@ -75,7 +75,7 @@ const BUNDLED_SAMPLE =
 const FIELD_PATHS = 'tools/dev/field-report-paths.py';
 const APP_DIRS = 'static/ergopti_plus/_shared/core/fs/data/paths/app_dirs.toml';
 // The readiness budget covers the boot's Accessibility wait, read from its owner.
-const ACCESSIBILITY_WAIT = 'static/ergopti_plus/macos/infra/accessibility_wait.lua';
+const ACCESSIBILITY_WAIT = 'static/ergopti_plus/macos/onboarding/engine/accessibility_wait.lua';
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The macOS field report collector is a macOS shell tool; not run on Windows.');
@@ -536,7 +536,7 @@ function reportFolder(paths) {
 				// budgets the field runs of 2026-10-28 settled on.
 				// A new install waits for Accessibility before it is ready: the
 				// readiness budget is that wait plus two minutes of boot, read from
-				// infra/accessibility_wait.lua (field report 2026-11-05).
+				// onboarding/engine/accessibility_wait.lua (field report 2026-11-05).
 				assert.match(
 					collector,
 					/^FIELD_RUN_READY_SECONDS="\$\{FIELD_RUN_READY_SECONDS_OVERRIDE:-\$\(\(FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS \+ 120\)\)\}"$/m,
@@ -827,7 +827,7 @@ function reportFolder(paths) {
 			const checks = fs.readFileSync(path.join(ROOT, SHELL_CHECKS), 'utf8');
 			assert.match(
 				checks,
-				/PRIVACY_PANES_SPEC="static\/ergopti_plus\/macos\/data\/privacy_panes\.json"/
+				/PRIVACY_PANES_SPEC="static\/ergopti_plus\/macos\/onboarding\/privacy_panes\.json"/
 			);
 			// System Settings is quit only when the run opened it
 			assert.match(

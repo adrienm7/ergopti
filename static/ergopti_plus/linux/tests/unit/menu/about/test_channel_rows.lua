@@ -123,8 +123,8 @@ helpers.describe("tray (linux): one tray build reads the login startup once", fu
 		local real_exec = Shell.exec_checked
 		-- The genuine module, bound to this runner: an earlier suite may leave
 		-- another copy, or a double, in package.loaded.
-		local previous_startup = package.loaded["ui.menu.start_at_login"]
-		helpers.load_module("ui.menu.start_at_login")
+		local previous_startup = package.loaded["onboarding.ui.menu_start_at_login"]
+		helpers.load_module("onboarding.ui.menu_start_at_login")
 		local runs, charged_ms = 0, 0
 		Shell.exec_checked = function(command, ...)
 			if type(command) == "string" and command:find("start_at_login.sh", 1, true) then
@@ -136,7 +136,7 @@ helpers.describe("tray (linux): one tray build reads the login startup once", fu
 		end
 		local ok, err = pcall(build, fake_updater("dev"))
 		Shell.exec_checked = real_exec
-		package.loaded["ui.menu.start_at_login"] = previous_startup
+		package.loaded["onboarding.ui.menu_start_at_login"] = previous_startup
 		if not ok then error(err, 0) end
 		helpers.assert_eq(runs, 1, "both About getters share one helper answer")
 		helpers.assert_true(charged_ms < budget, string.format("the helper alone costs %.0f ms of a %d ms budget",
@@ -829,7 +829,7 @@ local function with_source_command(alternative, callback)
 		"core.ui.engine.window_titles", "shortcuts.engine.actions.parameter_label", "hotstrings.engine.extensions", "hotstrings.engine.languages",
 		"_generated.locale_table", "hotstrings.engine.magic_key",
 		"hotstrings.engine.preview_settings", "hotstrings.engine.repeat_key", "core.ui.ui.modal", "core.ui.ui.text_prompt",
-		"ai.engine.policy.trigger_policy", "infra.version", "core.lifecycle.engine.installation", "ui.menu.start_at_login" }
+		"ai.engine.policy.trigger_policy", "infra.version", "core.lifecycle.engine.installation", "onboarding.ui.menu_start_at_login" }
 	local saved, restore_source = {}, nil
 	for _, name in ipairs(names) do saved[name] = package.loaded[name]; package.loaded[name] = {} end
 	local ok, err = xpcall(function()
@@ -855,7 +855,7 @@ local function with_source_command(alternative, callback)
 			return {kind = "local", version = "", commit = "known"}
 		end }
 		package.loaded["core.lifecycle.engine.installation"] = { is_source_run = function() return true end }
-		package.loaded["ui.menu.start_at_login"] = {
+		package.loaded["onboarding.ui.menu_start_at_login"] = {
 			command_available = function() return true end,
 			enabled = function() return false end,
 			snapshot = function() return { command_available = true, enabled = false } end,

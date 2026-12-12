@@ -209,7 +209,7 @@ SHA-256 and release URL, asking for an allow-list or re-scan).
 - Other hidden PowerShell launchers that AHK could replace, not changed (they were present in the
   builds that pass): the Recycle Bin action (`GESTURE_SYS_EMPTY_TRASH_SCRIPT`, AHK has
   `FileRecycleEmpty`), the screen brightness adapter (WMI, reachable through `ComObjGet`), and the elevated touchpad registry
-  scripts (`gestures/engine/config.ahk`, `ui/onboarding/gesture_registration.ahk`). The updater,
+  scripts (`gestures/engine/config.ahk`, `onboarding/ui/gesture_registration.ahk`). The updater,
   crash report, curl, managed network, Ollama and diagnostics workers are vendor scripts: kept.
 - Done: the updater bootstrap (base64 fragments in environment variables, `[ScriptBlock]::Create`,
   `-EncodedCommand`) is gone. The updater runs `vendor/ergopti_updater_staging.ps1` with `-File`

@@ -552,8 +552,8 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   - Screen steps on Windows run on `ScreenVision*` through `modules/shortcuts/workflows/screen.ahk`; left, a
     field check of wait_for, click_target, capture, ocr and « visible » on a real Windows desktop.
 - [ ] **Structure plan, phase 2** ([plan](docs/design/structure-plan.md), resume point
-      [docs/plans/structure-migration-resume.md](docs/plans/structure-migration-resume.md)). S01 to S27 are on dev.
-      Left: S28 (keyboard) to S38, one step per commit with `tools/audit/structure/run-phase2.cjs`, two or three per
+      [docs/plans/structure-migration-resume.md](docs/plans/structure-migration-resume.md)). S01 to S27 and S32 are on dev.
+      Left: S28 (keyboard) to S31 and S33 to S38, one step per commit with `tools/audit/structure/run-phase2.cjs`, two or three per
       push after a CI proof.
       Paths that describe a published artifact (a prior release's payload, a historical pin) keep their old spelling.
 - **Provider flags inferred, not read.** Only provable with a live key: SambaNova's `enable_thinking: false` (off is

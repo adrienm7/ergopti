@@ -5,14 +5,14 @@
  * MODULE: Source-Tree Scan Coverage Gate
  * DESCRIPTION:
  * Twenty meta-tests and tools enumerate a driver's source by a HARDCODED list of
- * top-level folders — `{ "adapters", "infra", "modules", "ui", "core", "platform", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings" }` and its
+ * top-level folders — `{ "adapters", "infra", "modules", "ui", "core", "platform", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding" }` and its
  * variants. Adding a new top-level tree makes every one of them quietly stop
  * covering it.
  *
  * This is not hypothetical. Extracting platform/ on 2026-08-02 moved 19 Windows
  * files out of modules/ and infra/, and the AHK suite went from 3626 tests to
  * 3607 with ZERO failures: test_ahk_brace_balance registers one case per file
- * under ["infra", "modules", "ui", "core", "platform", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings"], so nineteen cases simply stopped existing.
+ * under ["infra", "modules", "ui", "core", "platform", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding"], so nineteen cases simply stopped existing.
  * Nothing reported it. The suite's own floor ("at least one file checked") could
  * not fire, because the other three trees still had files.
  *
@@ -62,7 +62,8 @@ const CANONICAL_TREES = [
 	'diagnostics',
 	'dictionary',
 	'gestures',
-	'hotstrings'
+	'hotstrings',
+	'onboarding'
 ];
 
 // Folders that legitimately sit beside the canonical trees. `apps`, `launcher`,
@@ -133,7 +134,7 @@ const tracked = trackedPaths
 // a config path ({ "hotstrings", "modules" }) or a diagnostics scope list
 // (["hotstrings", "ai", ...]) holds one real tree name beside it, and a port
 // list ({ "dictionary", "settings", "engine" }) names objects, not folders.
-const SECTION_FOLDERS = new Set(['dictionary', 'gestures', 'hotstrings']);
+const SECTION_FOLDERS = new Set(['dictionary', 'gestures', 'hotstrings', 'onboarding']);
 const REQUIRES_PLATFORM = [
 	'modules',
 	'infra',
@@ -145,7 +146,8 @@ const REQUIRES_PLATFORM = [
 	'ai',
 	'apps',
 	'clipboard',
-	'diagnostics'
+	'diagnostics',
+	'onboarding'
 ];
 
 const incomplete = [];

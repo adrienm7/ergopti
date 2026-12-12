@@ -88,8 +88,8 @@ calls:ui menu/ui/builder/actions.ahk 1
 calls:ui menu/ui/builder/rebuild.ahk 1
 calls:ui ui/changelog/init.ahk 3
 calls:ui ui/menu/menu_shortcuts.ahk 2
-calls:ui ui/onboarding/answers.ahk 1
-calls:ui ui/onboarding/webview.ahk 3
+calls:ui onboarding/ui/answers.ahk 1
+calls:ui onboarding/ui/webview.ahk 3
 calls:ui ui/wpm/wpm_category_color.ahk 1
 calls:ui ui/wpm/wpm_gdiplus_ownership.ahk 32
 calls:ui ui/wpm/wpm_widget.ahk 1
@@ -130,7 +130,7 @@ families:core infra/hotpath_profiler.ahk 2
 families:core infra/key_combinations.ahk 3
 families:core infra/nav_layer_helpers.ahk 1
 families:core infra/script_altgr_hotkeys.ahk 6
-families:core infra/start_at_login.ahk 1
+families:core onboarding/engine/start_at_login.ahk 1
 families:core infra/suppressive_inputhook_ownership.ahk 2
 families:core infra/tap_keys.ahk 1
 families:core infra/user_actions.ahk 1
@@ -227,8 +227,8 @@ families:ui ui/layout_manager/composer_check.ahk 1
 families:ui ui/layout_manager/editor_window.ahk 1
 families:ui ui/layout_manager/init.ahk 2
 families:ui ui/menu/menu_layout.ahk 1
-families:ui ui/onboarding/gesture_registration.ahk 4
-families:ui ui/onboarding/webview.ahk 9
+families:ui onboarding/ui/gesture_registration.ahk 4
+families:ui onboarding/ui/webview.ahk 9
 families:ui ui/update_check/init.ahk 1
 families:ui ui/wpm/wpm_display.ahk 6
 families:ui ui/wpm/wpm_widget.ahk 2

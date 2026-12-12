@@ -254,6 +254,7 @@ const OLLAMA_ROOTS = [
 	'static/ergopti_plus/macos/diagnostics/engine',
 	'static/ergopti_plus/macos/ai/engine',
 	'static/ergopti_plus/macos/ui',
+	'static/ergopti_plus/macos/onboarding/ui',
 	'static/ergopti_plus/macos/hotstrings/ui/hotstring_editor',
 	'static/ergopti_plus/macos/hotstrings/ui/hotstrings_config_window',
 	'static/ergopti_plus/macos/hotstrings/ui/menu',

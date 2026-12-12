@@ -952,7 +952,7 @@ record(
 );
 
 for (const rel of [
-	'static/ergopti_plus/macos/ui/onboarding/init.lua',
+	'static/ergopti_plus/macos/onboarding/ui/init.lua',
 	'static/ergopti_plus/macos/diagnostics/ui/healthcheck/core.lua',
 	'static/ergopti_plus/macos/diagnostics/engine/reports/crash_reporter.lua',
 	'static/ergopti_plus/macos/platform/remap/onboarding.lua'

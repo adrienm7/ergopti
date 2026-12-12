@@ -74,7 +74,8 @@ const DRIVER_SUBDIRS = [
 	'clipboard',
 	'diagnostics',
 	'gestures',
-	'hotstrings'
+	'hotstrings',
+	'onboarding'
 ];
 
 /** Supported target languages. */

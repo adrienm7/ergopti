@@ -9,7 +9,7 @@ local M = {}
 local helpers = require("tests.helpers")
 local Coordinator = require("core.lifecycle.engine.shutdown.coordinator")
 local Gate = require("platform.input.capture_gate")
-local Onboarding = require("ui.onboarding.startup")
+local Onboarding = require("onboarding.ui.startup")
 
 --- Runs actual Main startup statements through its first real idle callback.
 --- @param options table|nil Controlled refusal and synchronous native callback.
@@ -294,7 +294,7 @@ function M.run(options)
 			-- The typing path's settings are read once before the hook starts,
 			-- not on the first key (its own case: tests/e2e first-key reads).
 			return { current = function() record("typing.settings"); return {} end }
-		elseif name == "ui.onboarding.startup" then
+		elseif name == "onboarding.ui.startup" then
 			return { run = function(opts)
 				opts.open = function() return nil, "controlled missing config", 2 end
 				return Onboarding.run(opts)

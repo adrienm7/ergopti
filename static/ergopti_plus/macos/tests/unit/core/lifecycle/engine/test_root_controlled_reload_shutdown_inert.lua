@@ -66,7 +66,7 @@ local MODULE_NAMES = {
 	"core.ui.engine.notifications",
 	"diagnostics.ui.error_dialog",
 	"menu.engine.ui_restore",
-	"ui.onboarding",
+	"onboarding.ui",
 }
 
 -- The stubbed hs module has no source file; every other name is a real module
@@ -427,7 +427,7 @@ local function run_isolated(options, assertions)
 				end,
 			},
 			["menu.engine.ui_restore"] = {},
-			["ui.onboarding"] = {
+			["onboarding.ui"] = {
 				should_run = function() return true end,
 				run = function()
 					state.onboarding_runs = state.onboarding_runs + 1

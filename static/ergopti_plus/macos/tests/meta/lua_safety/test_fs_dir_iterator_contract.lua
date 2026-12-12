@@ -63,6 +63,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "diagnostics",
 	DRIVER_ROOT .. "gestures",
 	DRIVER_ROOT .. "hotstrings",
+	DRIVER_ROOT .. "onboarding",
 	helpers.shared(""),
 }
 

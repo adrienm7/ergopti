@@ -181,8 +181,8 @@ expect(
 );
 for (const [file, name] of [
 	['core/lifecycle/engine/shutdown/uninstall.ahk', 'ShowUninstallErgopti'],
-	['infra/start_at_login.ahk', 'StartAtLoginEnabled'],
-	['infra/start_at_login.ahk', 'StartAtLoginToggle'],
+	['onboarding/engine/start_at_login.ahk', 'StartAtLoginEnabled'],
+	['onboarding/engine/start_at_login.ahk', 'StartAtLoginToggle'],
 	['modules/updater/self_update.ahk', 'Updater_DownloadAndInstall'],
 	['ui/changelog/init.ahk', '_CLW_InstallBlocked']
 ]) {

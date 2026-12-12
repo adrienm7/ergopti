@@ -6,9 +6,36 @@ same commit as each step or checkpoint. Times are Paris time.
 
 ## Where things stand (2026-12-12)
 
-- S01 to S27 are on dev. S27 (install) moved only the source-run launcher,
-  `linux/bin/ergopti-hotstrings`, to `linux/install/ergopti-hotstrings`.
-  Next: S28 (keyboard), or a step whose files no other session is editing.
+- S01 to S27 and S32 (onboarding) are on dev. S27 (install) moved only the
+  source-run launcher, `linux/bin/ergopti-hotstrings`, to
+  `linux/install/ergopti-hotstrings`. S28 to S31 were skipped for now: other
+  sessions are editing the keyboard, layout and Layout menu files, and S31
+  retires the `linux/modules` README while that folder still holds modules.
+  Next: S33 onwards, or S28 to S31 once those files are quiet.
+- What S32 taught:
+  - the folder gain put `onboarding` in REQUIRES_PLATFORM of
+    `test-source-trees-are-scanned.cjs`; `[onboarding]` is a settings section
+    (the feature manifest), so it goes to SECTION_FOLDERS instead;
+  - the Windows `TEST_MODULE_GROUPS` gain put `unit/onboarding` in `core`;
+    its tests were `ui` tests, so `ui` names it and `core` does not; the
+    macOS `ui` lot names `tests/unit/onboarding/` (Linux `ui` is the
+    catch-all);
+  - `macos/data/` empties: the synthetic self-check of
+    `test-hardening-b-no-user-data-under-driver-dir.cjs` spells a made-up
+    `macos/data` folder and is restored after the step;
+  - dev left `docs/platform-parity-table.md` stale twice before the step
+    (regenerated in their own commits, 9543de0329 and ed69615ea0); a
+    commit hook that fails on a dev red (a behavior owner's source review)
+    blocks the step commit: reset to the fresh dev and run the step again
+    rather than mixing dev's fix in;
+  - S27 missed a Python hardware check that joins the launcher path from
+    pieces (`run_managed_ollama_route_plan.py`, fixed in 6d389e9c51): grep
+    the moved file's base name, not only its paths;
+  - reds of this host that are not step fallout: the pinned-read offender
+    `unit/modules/keymap/test_layout_emulation_hotkeys.ahk` (dev
+    0840531043), the macOS field-run contract (needs python3), the Linux
+    shell messages test (Git Bash quoting) and the macOS source guard read
+    meta test, which exceeds five minutes on /mnt under WSL.
 - What S27 taught:
   - `linux/bin/` stays: it is the gitignored native output folder
     (`libergopti_archive_publication.so`, the proxy relay) of the checkout,

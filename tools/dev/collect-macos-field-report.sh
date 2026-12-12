@@ -136,12 +136,12 @@ FIELD_RUN_RELOAD_RETRIES=2
 # contract test shortens the budgets and the poll through the *_OVERRIDE
 # variables, so a case that waits on purpose does not wait minutes. A new
 # install asks for Accessibility first and the app's boot waits for it up to
-# M.DEADLINE_SECONDS of infra/accessibility_wait.lua (600 s): the readiness
+# M.DEADLINE_SECONDS of onboarding/engine/accessibility_wait.lua (600 s): the readiness
 # budget covers that wait and two minutes of boot.
 FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS="$(sed -n 's/^M\.DEADLINE_SECONDS = \([0-9][0-9]*\)$/\1/p' \
-	"${REPO_ROOT}/static/ergopti_plus/macos/infra/accessibility_wait.lua")"
+	"${REPO_ROOT}/static/ergopti_plus/macos/onboarding/engine/accessibility_wait.lua")"
 [ -n "${FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS}" ] \
-	|| { printf '[field-report] ERROR: infra/accessibility_wait.lua declares no DEADLINE_SECONDS.\n' >&2; exit 1; }
+	|| { printf '[field-report] ERROR: onboarding/engine/accessibility_wait.lua declares no DEADLINE_SECONDS.\n' >&2; exit 1; }
 FIELD_RUN_READY_SECONDS="${FIELD_RUN_READY_SECONDS_OVERRIDE:-$((FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS + 120))}"
 FIELD_RUN_ACCEPT_SECONDS="${FIELD_RUN_ACCEPT_SECONDS_OVERRIDE:-300}"
 FIELD_RUN_POLL_SECONDS="${FIELD_RUN_POLL_SECONDS_OVERRIDE:-5}"

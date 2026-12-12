@@ -104,7 +104,7 @@ from hs_script_scope_probe import require_summary
 
 READY_MARKER = "Onboarding wizard opened."
 # The configured boot on a runner without Accessibility waits for the grant
-# (infra/accessibility_wait.lua) instead of reaching the wizard.
+# (onboarding/engine/accessibility_wait.lua) instead of reaching the wizard.
 ACCESSIBILITY_WAIT_MARKER = "Waiting for the Accessibility permission"
 # The launcher's own fatal line; the Lua runtime writes "... FATAL at boot stage".
 LAUNCHER_FATAL = "FATAL:"

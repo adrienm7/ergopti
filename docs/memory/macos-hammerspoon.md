@@ -1226,7 +1226,7 @@ an ACTIVE generation; tests of a refused deploy start from a PREPARED lease.
 A guardian held for Background Items approval keeps every rule inert. Its first
 `requires_approval` answer reaches `guardian_notice`, which offers the boot's
 presenter (`platform.remap.set_approval_presenter`, wired in `init.lua`) before
-its banner: `ui/permission_dialog/login_items_guide.lua` opens the dialog's
+its banner: `onboarding/ui/permission_dialog/login_items_guide.lua` opens the dialog's
 `login_items` steps once per launch, focused and never floating. The guide polls
 only the in-memory `guardian_state()`; the remap readiness wait stays the one
 native poller and the one path that deploys the retained regeneration on

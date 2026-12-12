@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Permission Dialog Keys Guard
  * DESCRIPTION:
- * Replays the keyboard on the page script of macos/ui/permission_dialog in a
+ * Replays the keyboard on the page script of macos/onboarding/ui/permission_dialog in a
  * small DOM double: Enter answers once, with the focused button's action, and
  * Escape answers "later".
  *
@@ -28,7 +28,10 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = path.join(ROOT, 'static/ergopti_plus/macos/ui/permission_dialog/init.lua');
+const SOURCE = path.join(
+	ROOT,
+	'static/ergopti_plus/macos/onboarding/ui/permission_dialog/init.lua'
+);
 
 /**
  * Decodes the Lua double-quoted literals and the M.BRIDGE references of one
