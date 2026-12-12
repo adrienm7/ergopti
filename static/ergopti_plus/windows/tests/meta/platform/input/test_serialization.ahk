@@ -112,7 +112,7 @@ _MetaCheckInputSerialization() {
 	DispatchBody := _StripFullLineComments(_DriverFuncBody("HSE_DispatchMatch"))
 	Assert(DispatchBody != "", "engine must define HSE_DispatchMatch")
 	NativeStart := InStr(DispatchBody, "if IsNotepadApp {")
-	TerminalStart := InStr(DispatchBody, "} else if IsTerminalApp {", , NativeStart)
+	TerminalStart := InStr(DispatchBody, "} else if IsTerminalApp || IsInlineProbe {", , NativeStart)
 	AtomicStart := InStr(DispatchBody, "} else {", , TerminalStart)
 	Assert(NativeStart > 0 && TerminalStart > NativeStart && AtomicStart > TerminalStart,
 		"native, terminal and atomic dispatch branches must remain distinct")
