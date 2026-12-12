@@ -393,21 +393,21 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   - the census's re-campaigns for drift: `shared/layouts` (with S29), `shared/core`, `shared/ui/layout_editor` and
     the `ai` areas, then the remaining never-campaigned units of its table in rank order. Taken on 2026-11-25:
     `macos/core/text` and `linux/core/text` ([report](docs/audits/platform-parity/2026-11-25-core-text/report.md),
-    TXT-01 fixed: every Linux TOML file parse is counted as `toml.parse`); left from it: compare the catalogue
-    override writes of macOS and Linux on one hand-edited `config.toml`. Also taken on 2026-11-25: the application
+    TXT-01 fixed: every Linux TOML file parse is counted as `toml.parse`). Also taken on 2026-11-25: the application
     launch adapters ([report](docs/audits/platform-parity/2026-11-25-app-launchers/report.md), LCH-01 fixed: macOS
     logs every launch by program name only, as Windows), the permission guidance
     ([report](docs/audits/platform-parity/2026-11-25-permission-guidance/report.md), PRM-01 fixed: Enter answers
     the macOS permission dialog once, with the focused button) and the menu engine bindings with the macOS reload
     hold ([report](docs/audits/platform-parity/2026-11-25-menu-engine/report.md), no drift; the developer-run
-    reload under an open window is under « Maintainer decisions pending »). Taken on 2026-12-12 (source `c4d896af`):
-    `macos/clipboard` (borrowing registry: Windows' one-slot admission and Linux's synchronous paste stage cover the
-    same race, no drift), `linux/hotstrings/adapters` (programmable hotstring destination: all three refuse a secure
-    field and recheck the focused element before each output, no drift), `linux/platform` (`alt_tab_monitor`
-    worker: same active, minimized, untitled and no-monitor rules, native window filters kept) and
+    reload under an open window is under « Maintainer decisions pending »). Taken on 2026-12-12
+    ([report](docs/audits/platform-parity/2026-12-12-parity-continuation/report.md)): `macos/clipboard`,
+    `linux/hotstrings/adapters`, `linux/platform`, `macos/native/SystemSwitcherState.swift` (no drift),
     `linux/ui/user_action_editor.lua` (UAE-01 fixed: the Windows and macOS `open_path` editors open their picker on
-    the stored path, as Linux; `(user-actions)` and `(uae-01)` tests). Next in rank order:
-    `macos/native/SystemSwitcherState.swift` (rank 25), then the medium-rank units no campaign has covered yet.
+    the stored path), the catalogue override writes (no drift; closes the core text item) and the Studio host reads
+    (STU-01 fixed: Windows types a `template = false` personal entry). Every census unit of rank 1 to 56 is now
+    covered. Next: the re-campaigns for drift above, then the low-rank `shared/ui/*.js` helpers (host differences
+    only); left from the report: bound the Windows corpus text download when `LayoutRegistry_Request` takes a byte
+    limit.
 - [ ] **[RELEASE] Windows/Linux feed-only update fallback.** Built: the Versions window's feed-only list installs the
       channel's newest release through its required detached signature on both (`feed-only-install` tests, throwaway
       key in `feed_install_vectors.json`); without a key every feed row keeps the no-details refusal. Left, at release
