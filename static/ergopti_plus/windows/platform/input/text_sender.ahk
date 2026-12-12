@@ -609,6 +609,16 @@ _TextSendClipboard(Text, Saved, Callback := 0, Opts := 0) {
 	; Host probes and logging may yield: keep them before all final guards.
 	_TextSenderTryClipboardDiagnostic("write-ready", StrLen(Text), EraseCount,
 		Generation, OwnedSequence)
+	; A reader woken by the write that still holds the lock would make the
+	; target's single open fail and lose the paste. Like the probe above, the
+	; wait may yield, so the final guards below run after both.
+	if !CB_AwaitPasteReaders() {
+		LoggerWarn("TextSender", "TextSend: a clipboard reader kept the lock ({1}) - skipping paste.",
+			CB_DescribeClipboardHolder()["summary"])
+		_TextSendRestoreClipboard(Saved, Generation, OwnedSequence)
+		_TextSenderInvokeCallback(Callback, false, "clipboard reader kept the lock")
+		return
+	}
 
 	; A newer injection may have taken over the clipboard slot while we were
 	; blocked inside ClipWait; pasting now would clobber its content.

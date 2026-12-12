@@ -798,7 +798,9 @@ delayed CF_UNICODETEXT, markers or not. A single application open made 0-140 ms
 after a write failed about 1 time in 60-120 in both modes. So neither the markers
 nor a delayed-rendering "the target has pasted" receipt (msrdc renders first)
 can prove the target's own paste; do not rebuild the restore around either
-without new evidence.
+without new evidence. What the driver can do is not send the chord into a held
+lock: every paste chord passes `CB_AwaitPasteReaders` last, then rechecks its
+target, and a new paste path must do the same.
 
 ### project-selection-capture-judged-by-physical-generation
 

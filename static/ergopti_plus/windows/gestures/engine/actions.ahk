@@ -857,6 +857,14 @@ GestureSendKeys(ActionName, BindingId := "") {
 _GesturePastePlainSend(Target, Keys) {
 		PreviousCritical := Critical("On")
 		try {
+				; The target pastes with its own single open, which a reader still
+				; holding the lock would make fail. The wait yields: the target
+				; check follows it.
+				if !CB_AwaitPasteReaders() {
+						try LoggerWarn("gestures", "Plain paste refused: a clipboard reader kept the lock ({1}).",
+								CB_DescribeClipboardHolder()["summary"])
+						return false
+				}
 				if !_SendInstantTargetCurrent(Target) {
 						try LoggerInfo("gestures", "Plain paste refused: the target or the input changed before the paste.")
 						return false

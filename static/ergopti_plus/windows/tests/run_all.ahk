@@ -2238,6 +2238,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_hse_altgr_kana_sendinput.ahk
 #Include meta/platform/input/test_text_sender_clipboard_generation_recheck.ahk
 #Include meta/platform/input/test_text_sender_clipboard_suspend_guard.ahk
+#Include meta/platform/input/test_paste_chord_awaits_readers.ahk
 #Include meta/ai/prediction/test_output_physical_generation.ahk
 #Include meta/platform/input/test_text_sender_callback_on_bailout.ahk
 #Include meta/core/process/shell_runner/test_poll_suspend_guard.ahk

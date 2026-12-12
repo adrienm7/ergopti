@@ -111,6 +111,12 @@ const ARGUMENT_CHILDREN = [
 		child: 'fixtures/clipboard_reader_hold.ahk',
 		arity: 3,
 		bound: 'SettleMs'
+	},
+	{
+		parent: 'unit/platform/input/test_clipboard_reader_wait.ahk',
+		child: 'fixtures/clipboard_update_reader.ahk',
+		arity: 3,
+		bound: 'SettleMs'
 	}
 ];
 for (const { parent, child, arity, bound } of ARGUMENT_CHILDREN) {

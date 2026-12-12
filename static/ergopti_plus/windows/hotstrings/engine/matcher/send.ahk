@@ -643,6 +643,12 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset) {
 		; therefore cannot be interrupted after the erase but before the paste.
 		SendCritical := Critical("On")
 		try {
+			; A reader woken by the publication that still holds the lock would
+			; make the target's single open fail. The wait yields, so the target
+			; and sequence checks follow it.
+			if !CB_AwaitPasteReaders()
+				throw Error("a clipboard reader kept the lock ("
+					. CB_DescribeClipboardHolder()["summary"] . ")")
 			if !_SendInstantTargetCurrent(Target)
 				throw Error("input target changed before paste")
 			; The publication receipt never adopts a copy made after its return.
