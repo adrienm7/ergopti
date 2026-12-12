@@ -475,8 +475,11 @@ WICaptureBoundedFocusSnapshot(TitleTimeoutMs := WI_FOCUS_TITLE_TIMEOUT_MS) {
 		ProcessId := 0
 		ThreadId := DllCall("User32\GetWindowThreadProcessId", "Ptr", HWND,
 			"UInt*", &ProcessId, "UInt")
+		; A window destroyed between the two calls (a closing popup, a menu)
+		; has no thread left; only a live window with an unreadable process
+		; is a process the driver cannot read.
 		if !ThreadId || !ProcessId
-			return _WIRejectedFocusSnapshot("process_unavailable")
+			return _WIRejectedFocusSnapshot("window_closed")
 
 		ProcessIdentity := _WIReadProcessIdentityCached(ProcessId)
 		if !IsObject(ProcessIdentity)

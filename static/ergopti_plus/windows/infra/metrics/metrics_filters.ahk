@@ -499,11 +499,13 @@ _MF_FocusTitleMoved(State, NowTick := unset) {
 	return !Read.ok || (Read.title !== State.title)
 }
 
-; Focus moving during the capture (Alt+Tab) and no foreground window at all (a
-; lock screen, the desktop, a tray menu) are ordinary desktop transitions the
-; next refresh resolves: they are INFO. The other reasons, a process, class or
-; title the driver cannot read, stay WARNING because they need a look.
-global MF_FOCUS_TRANSIENT_FAILURES := Map("focus_changed", true, "no_foreground_window", true)
+; Focus moving during the capture (Alt+Tab), no foreground window at all (a
+; lock screen, the desktop, a tray menu) and a foreground window closing while
+; it is read are ordinary desktop transitions the next refresh resolves: they
+; are INFO. The other reasons, a process, class or title the driver cannot read,
+; stay WARNING because they need a look.
+global MF_FOCUS_TRANSIENT_FAILURES := Map("focus_changed", true, "no_foreground_window", true,
+	"window_closed", true)
 
 _MF_ReportFocusProbeResult(PublishResult, Candidate) {
 	if !PublishResult.published
