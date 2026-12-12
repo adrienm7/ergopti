@@ -594,6 +594,13 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
+- [ ] **Applications menu icons on Linux** (maintainer request, 2026-12-12). Windows draws each bundled app's
+      icon on the left of its Applications row (`static/img/apps/*.ico`, rendered from the macOS bundles'
+      `AppIcon.svg`) and macOS draws the bundle icon; the Linux tray (`tray/adapters/appindicator.lua`) builds
+      label and check items only, so neither these icons nor the language flags show there. Per-row images need
+      `GtkImageMenuItem` (deprecated in GTK 3) with `always-show-image`, which libayatana exports as dbusmenu
+      `icon-data`; render PNG sidecars from the same SVGs, then add the image row kind and its shape check in
+      `same_shape`/`patch_row`.
 - [ ] **[CI] Intermittent double free at AppImage boot on ubuntu:24.04** (CI run 47882699395, job
       « Linux / Install and launch (AppImage package) », 2026-12-07; the same job passed on runs 47912132713 and
       47846037748). The boot logged « Dynamic hotstrings initialised (29 rule(s)). » then glibc aborted with
