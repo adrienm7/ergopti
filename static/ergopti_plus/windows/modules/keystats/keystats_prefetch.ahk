@@ -105,6 +105,9 @@ class KLPFWorker {
 		; Why the last KLPF_RequestBuild returned false, "" after one that started:
 		; the caller only sees false, and the reason names the refusing step.
 		static last_build_refusal := ""
+		; Why the last terminal delivered "canceled": a background owner such as
+		; the warm-up retries later and only needs to say why it stood down.
+		static last_cancel_reason := ""
 		; Why the last KLPF_BuildAndWriteToPath returned false: the detached
 		; worker's failure line carries it, since the worker owns no logger.
 		static last_projection_refusal := ""
@@ -489,6 +492,11 @@ KLPF_LastBuildRefusal() {
 		return KLPFWorker.last_build_refusal
 }
 
+; @returns {String} Why the last terminal delivered "canceled".
+KLPF_LastCancelReason() {
+		return KLPFWorker.last_cancel_reason
+}
+
 KLPF_RequestBuild(which, metrics_dir, mode := "full", epoch := 0, on_terminal := unset, replace_active := true,
 		HistorySeed := unset) {
 		global _ConfigDir
@@ -496,10 +504,12 @@ KLPF_RequestBuild(which, metrics_dir, mode := "full", epoch := 0, on_terminal :=
 		terminal := IsSet(on_terminal) ? on_terminal : 0
 		if A_IsSuspended || (which != "typing" && which != "apps") || (metrics_dir = "")
 				|| (mode != "full" && mode != "live" && mode != "manifest") {
+				KLPFWorker.last_cancel_reason := "the driver was paused"
 				KLPF_InvokeTerminal(terminal, A_IsSuspended ? "canceled" : "failed")
 				return _KLPF_RefuseBuild(A_IsSuspended ? "the driver is paused" : "an unknown dashboard, an empty store or an unknown mode")
 		}
 		if KLPF_ReloadKeepsWorkersOut() {
+				KLPFWorker.last_cancel_reason := "a reload keeps workers out"
 				KLPF_InvokeTerminal(terminal, "canceled")
 				return _KLPF_RefuseBuild("reload handoff keeps workers out")
 		}
@@ -515,6 +525,7 @@ KLPF_RequestBuild(which, metrics_dir, mode := "full", epoch := 0, on_terminal :=
 				; A terminal callback is allowed to install a newer owner. Never let the
 				; older request which triggered cancellation overwrite that re-entrant job.
 				if KLPFWorker.jobs.Has(which) {
+						KLPFWorker.last_cancel_reason := "a re-entrant owner replaced the projection"
 						KLPF_InvokeTerminal(terminal, "canceled")
 						return _KLPF_RefuseBuild("a re-entrant owner replaced the canceled projection")
 				}
@@ -632,10 +643,12 @@ KLPF_RequestRange(which, metrics_dir, query, epoch := 0, on_terminal := unset) {
 				|| !query.Has("apps") || !(query["apps"] is Array)
 				|| !query.Has("start_date") || !query.Has("end_date")
 				|| !(query["start_date"] is String) || !(query["end_date"] is String) {
+				KLPFWorker.last_cancel_reason := "the driver was paused"
 				KLPF_InvokeTerminal(terminal, A_IsSuspended ? "canceled" : "failed")
 				return false
 		}
 		if KLPF_ReloadKeepsWorkersOut() {
+				KLPFWorker.last_cancel_reason := "a reload keeps workers out"
 				KLPF_InvokeTerminal(terminal, "canceled")
 				return false
 		}
@@ -745,10 +758,12 @@ KLPF_RequestRange(which, metrics_dir, query, epoch := 0, on_terminal := unset) {
 KLPF_RequestStudio(metrics_dir, on_terminal) {
 		global _ConfigDir
 		if A_IsSuspended || (metrics_dir = "") || !HasMethod(on_terminal, "Call") {
+				KLPFWorker.last_cancel_reason := "the driver was paused"
 				KLPF_InvokeTerminal(on_terminal, A_IsSuspended ? "canceled" : "failed")
 				return false
 		}
 		if KLPF_ReloadKeepsWorkersOut() {
+				KLPFWorker.last_cancel_reason := "a reload keeps workers out"
 				KLPF_InvokeTerminal(on_terminal, "canceled")
 				return false
 		}
@@ -933,6 +948,7 @@ KLPF_CancelBuild(which) {
 		KLPF_DeletePrivateStage(job["stage"])
 		if job.Get("request", "") != ""
 				KLPF_DeletePrivateStage(job["request"])
+		KLPFWorker.last_cancel_reason := "the build was canceled"
 		KLPF_InvokeTerminal(job["on_terminal"], "canceled")
 		if KLPFWorker.jobs.Has(which)
 				&& KLPFWorker.jobs[which]["generation"] = job["generation"]
@@ -997,9 +1013,12 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 						&& ((stage = "") || (stage != owned_stage) || !FSExists(owned_stage))
 				status := "failed"
 
+		CancelReason := ""
 		if (status = "ok" || status = "incomplete") && IsObject(job.Get("foreground", 0))
-				&& !KLPF_ForegroundProjectionSourceCurrent(job["foreground"])
+				&& !KLPF_ForegroundProjectionSourceCurrent(job["foreground"]) {
 				status := "canceled"
+				CancelReason := "the foreground window, its title or the ledger changed during the build"
+		}
 
 		delivery_stage := ""
 		if (status = "incomplete") {
@@ -1031,8 +1050,15 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 		; before any UI callback is allowed to publish stale work.
 		; Suspension defers delivery, but must retain a worker's invalidation
 		; result so resume can rebuild the history instead of forgetting it.
-		if job.Get("cancel_requested", false) || (A_IsSuspended && status != "full_required")
+		if job.Get("cancel_requested", false) || (A_IsSuspended && status != "full_required") {
+				if CancelReason == ""
+						CancelReason := job.Get("cancel_requested", false)
+								? "a cancellation arrived during publication" : "the driver was paused"
 				status := "canceled"
+		}
+		; Only a paused driver makes the worker report "canceled" on its own.
+		if status = "canceled"
+				KLPFWorker.last_cancel_reason := CancelReason != "" ? CancelReason : "the driver was paused"
 		if (status != "ok" && status != "incomplete")
 				KLPF_DeletePrivateStage(owned_stage)
 		if job.Get("request", "") != ""

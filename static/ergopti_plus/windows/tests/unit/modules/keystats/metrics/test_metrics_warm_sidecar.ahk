@@ -234,6 +234,39 @@ _MWS_NavigationArmsFirstPaint(MetricsDir, Paths) {
 		"the NavigationCompleted subscription must be retained for the window's life")
 }
 
+; The log of 2026-12-12 warned "warm-up for 'apps' ended: canceled" after every
+; idle warm-up: the build captured the focused window's open interval, the window
+; title moved during the 15 s build, and the result was rightly discarded. The
+; warm-up retries at the next idle period, so it says why at INFO, never WARNING.
+_MWS_StaleForegroundWarmUpStandsDown(MetricsDir, Paths) {
+	Root := MetricsDir . "_stale"
+	DirCreate(Root)
+	Lines := []
+	Statuses := []
+	try {
+		Stage := Root . "\stage.json"
+		FileAppend("{}", Stage, "UTF-8-RAW")
+		KLPFWorker.jobs["apps"] := Map("generation", 4545, "kind", "prefetch", "stage", Stage,
+			"destination", Paths[2], "handle", 0, "foreground", {Generation: -1},
+			"on_terminal", (Status, *) => Statuses.Push(Status))
+		KLPFWorker.publish_fn := (*) => true
+		KLPF_CompleteJob("apps", 4545, "ok", Stage)
+		AssertEqual("canceled", Statuses.Length ? Statuses[1] : "", "a moved foreground interval cannot publish its overlay")
+		AssertContains(KLPF_LastCancelReason(), "foreground", "the cancellation names its cause")
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		KLWV_OnWarmTerminal("apps", KLWV.WARM_ORDER.Length, MetricsDir, "canceled")
+	} finally {
+		LoggerClearTestSink()
+		DirDelete(Root, true)
+	}
+	Logged := ""
+	for Line in Lines
+		if InStr(Line, "warm-up for 'apps'")
+			Logged .= Line . "`n"
+	AssertContains(Logged, "stood down: the foreground window")
+	AssertFalse(InStr(Logged, "[WARNING]"), "an expected stand-down is no warning: " . Logged)
+}
+
 /** Registers vectors without publishing global loop variables. */
 _MWS_RegisterWarmSidecarCases() {
 	local Name, Fn
@@ -244,7 +277,8 @@ _MWS_RegisterWarmSidecarCases() {
 			"a sidecar on disk paints without a manifest build", _MWS_SidecarPaintsWithoutABuild,
 			"a sidecar paints while the warm-up still runs", _MWS_SidecarPaintsWhileWarmUpRuns,
 			"the warm-up terminal paints a window that deferred to it", _MWS_WarmTerminalPaintsAnOpenWindow,
-			"navigation completion arms the first paint", _MWS_NavigationArmsFirstPaint)
+			"navigation completion arms the first paint", _MWS_NavigationArmsFirstPaint,
+			"a warm-up whose foreground moved stands down without a warning", _MWS_StaleForegroundWarmUpStandsDown)
 		Test("metrics warm sidecar: " . Name . " (metrics-first-paint-waits-for-cold-build)",
 			_MWS_Isolated.Bind(Fn))
 }

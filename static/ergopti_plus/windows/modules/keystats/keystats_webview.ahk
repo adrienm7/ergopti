@@ -2078,6 +2078,11 @@ KLWV_WarmRun(Index := 1, ExpectedStore := "", *) {
 KLWV_OnWarmTerminal(which, Index, MetricsDir, status, SnapshotPath := "", *) {
 	if (status = "ok") {
 		try LoggerInfo("Keystats", "Metrics sidecar warm-up published '{1}'.", which)
+	} else if (status = "canceled") {
+		; A warm-up has no window waiting: a build whose open interval moved
+		; stands down and the next idle warm-up redoes it. That is no fault.
+		try LoggerInfo("Keystats", "Metrics sidecar warm-up for '{1}' stood down: {2}; the next idle warm-up retries it.",
+			which, KLPF_LastCancelReason())
 	} else {
 		try LoggerWarn("Keystats", "Metrics sidecar warm-up for '{1}' ended: {2}.", which, status)
 	}
