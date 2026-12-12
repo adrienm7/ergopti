@@ -159,7 +159,7 @@ ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0, &RuntimeOut :
 		Roots[Parts[1]] := true
 	}
 	if DesiredTapHold is Map
-		Roots["tap_holds"] := true
+		Roots[ConfigLeaf.TAP_HOLDS] := true
 	Runtime := _HSDeepCloneMap(Desired)
 	RuntimeTapHold := _HSDeepCloneMap(DesiredTapHold is Map ? DesiredTapHold : MasterGateDesiredTapHold(TapHold))
 	ApplyMasterGatesToFeatures(Runtime, RuntimeTapHold,
@@ -167,7 +167,7 @@ ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0, &RuntimeOut :
 	RuntimeOut := Runtime
 	RuntimePatches := []
 	for Root in Roots {
-		if Root == "tap_holds"
+		if Root == ConfigLeaf.TAP_HOLDS
 			continue
 		if !Runtime.Has(Root) || !Features.Has(Root)
 			throw Error("A scope root names no runtime setting: " . Root)
@@ -176,8 +176,8 @@ ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0, &RuntimeOut :
 	Swap() {
 		global TapHold, GestureActionParameters
 		_ConfigPublishDesiredState(Desired, RuntimePatches, Categories,
-			Roots.Has("tap_holds") ? RuntimeTapHold : 0)
-		if Roots.Has("tap_holds")
+			Roots.Has(ConfigLeaf.TAP_HOLDS) ? RuntimeTapHold : 0)
+		if Roots.Has(ConfigLeaf.TAP_HOLDS)
 			MasterGateState()["tap_hold"] := DesiredTapHold is Map ? DesiredTapHold : MasterGateDesiredTapHold(TapHold)
 		GestureActionParameters := Parameters
 		return true
@@ -213,7 +213,7 @@ _ConfigScopeCategoryRoot(Name) {
 	switch Name {
 		case "Layout": return "layout"
 		case "Shortcuts", "KeyCombinations": return "shortcuts"
-		case "TapHolds": return "tap_holds"
+		case "TapHolds": return ConfigLeaf.TAP_HOLDS
 	}
 	return "hotstrings"
 }
