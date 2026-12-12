@@ -524,9 +524,15 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset,
     ; auth dialog. The check is cached for ~250 ms so the per-keystroke
     ; cost is negligible. Wrapped in try so an unloaded module degrades
     ; gracefully (filters stay off rather than crashing the hot path).
+    ; A shutdown drain closes intervals the live check already admitted; the
+    ; window focused while the driver exits (often none, during a reload) says
+    ; nothing about them. Their payload still names the window it measured, so
+    ; the payload check below keeps judging them. Rows with typed content keep
+    ; the live check: the password classifier stays up for the final flush.
+    static ShutdownClosingTypes := Map("app_switch", true, "window_switch", true, "roi_snapshot", true)
     filtered := false
     try {
-        if !FrozenClosing
+        if !FrozenClosing && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))
             filtered := MF_ShouldFilter()
     } catch {
         ; Module not loaded or error — fail closed (treat as filtered) so sensitive
