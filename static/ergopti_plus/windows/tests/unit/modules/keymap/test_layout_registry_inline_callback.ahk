@@ -33,7 +33,7 @@ _LRIC_Case(Mode) {
 	try {
 		Transport := Map("managed", true, "request", _LRR_Factory.Bind(State), "schedule", Schedule)
 		try LayoutRegistry_Request("https://example.invalid/index.json", Directory . "response.download",
-			Map(), 30000, Transport, Deliver)
+			Map(), 30000, 4096, Transport, Deliver)
 		catch Any as Failure {
 			ActualThrown := true
 			ActualFailure := Failure

@@ -882,8 +882,8 @@ _KLRSource_StudioCorpusTextCache() {
 	DirCreate(Dir)
 	Served := Map("body", "Longtemps", "status", 200)
 	Requests := []
-	Request(Url, Partial, Headers, TimeoutMs, Transport, OnSettled) {
-		Requests.Push(Map("url", Url, "partial", Partial))
+	Request(Url, Partial, Headers, TimeoutMs, MaxBytes, Transport, OnSettled) {
+		Requests.Push(Map("url", Url, "partial", Partial, "max_bytes", MaxBytes))
 		if Served["status"] != 200
 			return OnSettled.Call(Served["status"], "", "", 0)
 		FileAppend(Served["body"], Partial, "UTF-8-RAW")
@@ -904,6 +904,7 @@ _KLRSource_StudioCorpusTextCache() {
 		AssertEqual(1, Requests.Length)
 		AssertEqual("https://site.test/static/corpus/original/fr/swann.txt", Requests[1]["url"])
 		AssertEqual(File . ".download", Requests[1]["partial"])
+		AssertEqual(9, Requests[1]["max_bytes"], "the download stops past the size the page asked for")
 		AssertTrue(Answers[1][1], "the downloaded text is answered")
 		AssertEqual("TG9uZ3RlbXBz", Answers[1][2])
 		AssertEqual(9, FileGetSize(File), "the text is kept under its SHA-256")

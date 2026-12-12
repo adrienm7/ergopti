@@ -634,7 +634,8 @@ _LayoutCatalogueOnInstallIndex(Id, LocalDir, Transport, Bundled, BundledDir, Fin
 	Partial := LocalDir . Id . ".keylayout" . LAYOUT_REGISTRY_PARTIAL_SUFFIX
 	Url := LayoutRegistry_RawUrl(Entry["file"])
 	LayoutRegistry_Request(Url, Partial, Map("User-Agent", LAYOUT_REGISTRY_USER_AGENT),
-		LayoutRegistry_Settings()["download_timeout_sec"] * 1000, Transport,
+		LayoutRegistry_Settings()["download_timeout_sec"] * 1000, LayoutRegistry_Settings()["max_file_bytes"],
+		Transport,
 		_LayoutCatalogueOnLayout.Bind(Id, LocalDir, Entry, Url, Finish, Transport, BundledDir))
 }
 

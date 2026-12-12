@@ -419,8 +419,8 @@ LayoutEditorWindow_StudioCorpusText(Payload, Deps) {
  * Reads a built-in corpus's text: the cache file of the right size
  * (<cache>\<cache_folder>\<sha256>.<ext>), else (or with refresh) a download
  * from the repository's static folder on the registry's branch to a temporary
- * file, checked for its size and renamed into place. Two reads of one text
- * share one download.
+ * file, stopped past the size the page asked for, checked for its size and
+ * renamed into place. Two reads of one text share one download.
  * @param {Map} Settings - From LayoutEditorWindow_CorpusTextSettings.
  * @param {Map} Text - From LayoutEditorWindow_CheckCorpusText.
  * @param {Func} OnDone - OnDone(true, Base64) or OnDone(false, Code, Detail).
@@ -494,7 +494,7 @@ LayoutEditorWindow_ReadCorpusText(Settings, Text, OnDone, Ports := 0) {
 		Settle(true, CryptoBase64Encode(Bytes))
 	}
 	Defaults["request"].Call(Url, Partial, Map("User-Agent", LAYOUT_REGISTRY_USER_AGENT),
-		LayoutRegistry_Settings()["download_timeout_sec"] * 1000, 0, Downloaded)
+		LayoutRegistry_Settings()["download_timeout_sec"] * 1000, Text["bytes"], 0, Downloaded)
 }
 
 /**

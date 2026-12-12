@@ -160,7 +160,7 @@ _LayoutCatalogueRefreshPublished(LocalDir, OnDone, Transport, Bundled) {
 		Partial := LocalDir . Settings["index_file"] . LAYOUT_REGISTRY_PARTIAL_SUFFIX
 			. "." . A_ScriptHwnd . "_" . Owner.Sequence
 		LayoutRegistry_Request(LayoutRegistry_RawUrl(Settings["index_file"]), Partial, Headers,
-			Settings["download_timeout_sec"] * 1000, Transport,
+			Settings["download_timeout_sec"] * 1000, Settings["max_file_bytes"], Transport,
 			_LayoutCatalogueOnIndex.Bind(Owner, LocalDir, Cached, Bundled))
 	} catch as Err {
 		; A synchronous terminal callback can throw after retiring this owner.

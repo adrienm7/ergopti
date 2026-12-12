@@ -125,7 +125,8 @@ _LayoutExtensionNext(State) {
 	}
 	Partial := State["local"] . State["entry"]["id"] . ".extension.download"
 	LayoutRegistry_Request(LayoutRegistry_RawUrl(Item["file"]), Partial, Map("User-Agent", LAYOUT_REGISTRY_USER_AGENT),
-		LayoutRegistry_Settings()["download_timeout_sec"] * 1000, State["transport"],
+		LayoutRegistry_Settings()["download_timeout_sec"] * 1000, LayoutRegistry_Settings()["max_file_bytes"],
+		State["transport"],
 		_LayoutExtensionDownloaded.Bind(State, Item, State["position"]))
 }
 

@@ -2096,7 +2096,10 @@ downloads a text on demand:
   the layout registry's HTTP owner (macOS `core.network.adapters.http_client`,
   Linux `HttpClient.download`); Windows' `LayoutEditorWindow_StudioCorpusText`
   (`editor_window.ahk`) downloads through `LayoutRegistry_Request` (WinHTTP).
-  A company proxy therefore behaves as for the layout registry.
+  A company proxy therefore behaves as for the layout registry. Linux and
+  Windows stop the transfer past the size the page asked for; macOS's
+  `hs.http` has no streaming bound, so it receives the whole response and
+  refuses it by size before writing anything.
 - A failed download, a wrong size or a malformed request refuses with
   `corpus_text_unavailable` and its reason, logged; nothing falls back to
   another text. The shared contract is

@@ -326,6 +326,7 @@ _HTTP_CurlParseHeaders(RawHeaders) {
  */
 class CurlAsyncRequest {
 	__New(DispatchPort := 0) {
+		global HTTP_CURL_MAX_RESPONSE_BYTES
 		Id := DllCall("Kernel32\GetCurrentProcessId", "UInt") . "_"
 			. _HTTP_CurlNextRequestId()
 		Base := A_Temp . "\ergopti_http_" . Id
@@ -354,6 +355,8 @@ class CurlAsyncRequest {
 		this.DeadlineFn := 0
 		; "" = the body arrives on stdout as ResponseText (see SetOutputFile).
 		this.OutputPath := ""
+		; The transport stops the body past this many bytes (see SetMaxResponseBytes).
+		this.MaxResponseBytes := HTTP_CURL_MAX_RESPONSE_BYTES
 		this.ConnectTimeoutMs := 5000
 		this.TotalTimeoutMs := 30000
 		this.Handle := 0
@@ -446,7 +449,7 @@ class CurlAsyncRequest {
 	}
 
 	_SendManaged(Body) {
-		global _VendorDir, _SharedDir, HTTP_CURL_MAX_RESPONSE_BYTES, HTTP_CURL_MAX_HEADER_BYTES
+		global _VendorDir, _SharedDir, HTTP_CURL_MAX_HEADER_BYTES
 		this.ManagedTransport := true
 		Directory := _SR_AcquireCaptureDirectory()
 		this.ManagedCapture := Map("TmpFile", Directory . "request.json", "CaptureDir", Directory)
@@ -466,7 +469,7 @@ class CurlAsyncRequest {
 		Input .= ',"policy_path":' . JsonStringLiteral(_SharedDir . "\core\network\data\proxy_policy.json")
 		Input .= ',"defaults_path":' . JsonStringLiteral(_SharedDir . "\updater\data\defaults.json")
 		Input .= ',"route_path":' . JsonStringLiteral(_VendorDir . "\ergopti_network_routes.ps1")
-		Input .= ',"max_response_bytes":' . HTTP_CURL_MAX_RESPONSE_BYTES
+		Input .= ',"max_response_bytes":' . this.MaxResponseBytes
 		Input .= ',"max_header_bytes":' . HTTP_CURL_MAX_HEADER_BYTES
 		Input .= ',"connect_timeout_ms":' . this.ConnectTimeoutMs
 		Input .= ',"revocation_best_effort":' . (this.RevocationBestEffort ? "true" : "false")
@@ -603,7 +606,6 @@ class CurlAsyncRequest {
 	}
 
 	_OnManagedDone(ExitCode, Stdout, Stderr) {
-		global HTTP_CURL_MAX_RESPONSE_BYTES
 		if this.Completed
 			return
 		this._StopManagedAdmission()
@@ -631,7 +633,7 @@ class CurlAsyncRequest {
 				Valid := ExitCode == 0 && Stderr == "" && Receipt.Get("ok", false) == true
 					&& Receipt.Get("status", 0) is Integer && Receipt["status"] >= 100 && Receipt["status"] <= 599
 				if Valid && this.OutputPath == "" {
-					if FileGetSize(this.BodyPath) > HTTP_CURL_MAX_RESPONSE_BYTES
+					if FileGetSize(this.BodyPath) > this.MaxResponseBytes
 						throw Error("The managed response exceeded the canonical byte bound.")
 					; FileRead repairs malformed UTF-8 into U+FFFD, so the raw bytes are
 					; judged first; a genuine U+FFFD (EF BF BD) stays valid.
@@ -702,6 +704,21 @@ class CurlAsyncRequest {
 		if !(Path is String) || (Path == "") || !_HTTP_CurlScalarIsSafe(Path)
 			throw ValueError("HTTP output path must be a non-empty path without control characters.")
 		this.OutputPath := Path
+	}
+
+	; Bounds this request's body: the WinHTTP transport stops it past Bytes,
+	; declared or not. A body read into ResponseText stays within the shared
+	; ceiling; a body written to the output file (SetOutputFile first) may take
+	; its own owner's bound, such as a corpus text larger than that ceiling.
+	SetMaxResponseBytes(Bytes) {
+		global HTTP_CURL_MAX_RESPONSE_BYTES
+		if this.SendStarted
+			throw Error("The response bound must be set before dispatch.")
+		if !(Bytes is Integer) || Bytes < 1 || Bytes > 0x7FFFFFFF
+			throw ValueError("HTTP response bound must be a positive 32-bit integer.", -1, Bytes)
+		if (this.OutputPath == "" && Bytes > HTTP_CURL_MAX_RESPONSE_BYTES)
+			throw ValueError("A response read into memory cannot exceed the shared byte ceiling.", -1, Bytes)
+		this.MaxResponseBytes := Bytes
 	}
 
 	SetTimeouts(ResolveMs, ConnectMs, SendMs, ReceiveMs) {

@@ -65,6 +65,8 @@ class _LCR_Request {
 	SetOutputFile(Path) {
 		this.Path := Path
 	}
+	SetMaxResponseBytes(Bytes) {
+	}
 	Send() {
 		this.World.Sends += 1
 		return true

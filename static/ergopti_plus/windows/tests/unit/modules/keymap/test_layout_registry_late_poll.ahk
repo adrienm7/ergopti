@@ -26,7 +26,7 @@ _LRLP_Case(RefuseLater) {
 	try {
 		Transport := Map("managed", true, "request", _LRR_Factory.Bind(State), "schedule", Schedule)
 		Job := LayoutRegistry_Request("https://example.invalid/index.json", Directory . "response.download",
-			Map(), 30000, Transport, (Status, Etag, Detail, Owner) => Results.Push(Status))
+			Map(), 30000, 4096, Transport, (Status, Etag, Detail, Owner) => Results.Push(Status))
 		Request := State["request"]
 		AssertEqual(1, State["spawns"])
 		AssertEqual(1, Queue.Length, "the first poll schedule is really admitted")

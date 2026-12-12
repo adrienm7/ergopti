@@ -349,16 +349,18 @@ _LayoutRegistryDefaultTransport() {
  * @param {string} Partial - Stage path acquired exclusively; an occupied path is refused.
  * @param {Map} Headers - Request headers.
  * @param {Integer} TimeoutMs - Budget of the whole transfer, connection included.
+ * @param {Integer} MaxBytes - The transport stops the body past this many bytes,
+ *   as the macOS and Linux downloads bound theirs.
  * @param {Map} Transport - "request" (a CurlAsyncRequest-like object),
  *   "resolve_proxy" (SystemProxy_ResolveAsync) and "schedule" (Fn, DelayMs);
  *   the managed transport when 0.
  * @param {Func} OnSettled - Receives the retired download owner, or 0 if acquisition failed.
  */
-LayoutRegistry_Request(Url, Partial, Headers, TimeoutMs, Transport, OnSettled) {
+LayoutRegistry_Request(Url, Partial, Headers, TimeoutMs, MaxBytes, Transport, OnSettled) {
 	Started := A_TickCount
 	if !(Transport is Map)
 		Transport := _LayoutRegistryDefaultTransport()
-	Job := { Url: Url, Partial: Partial, Headers: Headers, TimeoutMs: TimeoutMs, Transport: Transport,
+	Job := { Url: Url, Partial: Partial, Headers: Headers, TimeoutMs: TimeoutMs, MaxBytes: MaxBytes, Transport: Transport,
 		OnSettled: OnSettled, Settled: false, Started: Started, Request: 0,
 		Retiring: false, RetirementError: "", OutputOwner: 0 }
 	LoggerDebug("LayoutRegistry", "Fetching {1}", Url)
@@ -424,6 +426,7 @@ _LayoutRegistrySend(Job, Proxy := unset) {
 		; One budget for the whole transfer, connection included.
 		Req.SetTimeouts(0, Job.TimeoutMs, 0, 0)
 		Req.SetOutputFile(Job.OutputOwner.Path)
+		Req.SetMaxResponseBytes(Job.MaxBytes)
 		if !Req.Send()
 			throw Error("The managed registry request refused dispatch.")
 	} catch as Err {

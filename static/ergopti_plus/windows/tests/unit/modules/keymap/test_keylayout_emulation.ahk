@@ -529,6 +529,29 @@ _KLT_OutputFileCase() {
 	AssertThrows(() => CurlAsyncRequest().SetOutputFile("C:\bad`nname"), "a path with a control character is refused")
 }
 
+Test("transport: a request bounds its body by its owner's size (corpus-text-bound)", _KLT_ResponseBoundCase)
+
+; The Windows corpus text download used to take the whole response under the
+; shared 8 MiB ceiling and refuse it by size afterwards, while Linux stops it
+; past the size the page asked for; a text past that ceiling and within
+; max_corpus_text_bytes could not be downloaded at all.
+_KLT_ResponseBoundCase() {
+	global HTTP_CURL_MAX_RESPONSE_BYTES
+	AssertEqual(HTTP_CURL_MAX_RESPONSE_BYTES, CurlAsyncRequest().MaxResponseBytes,
+		"without an owner's bound the shared ceiling applies")
+	Req := CurlAsyncRequest()
+	Req.SetMaxResponseBytes(9)
+	AssertEqual(9, Req.MaxResponseBytes, "an owner narrows the bound to the size it expects")
+	AssertThrows(() => CurlAsyncRequest().SetMaxResponseBytes(HTTP_CURL_MAX_RESPONSE_BYTES + 1),
+		"a body read into memory never exceeds the shared ceiling")
+	Large := CurlAsyncRequest()
+	Large.SetOutputFile(A_Temp . "\ergopti_keylayout_bound_" . A_TickCount . ".test")
+	Large.SetMaxResponseBytes(16 * 1024 * 1024)
+	AssertEqual(16 * 1024 * 1024, Large.MaxResponseBytes, "a body written to a file takes its owner's larger bound")
+	for Bad in [0, -1, "9", 9.5, 0x80000000]
+		AssertThrows(() => CurlAsyncRequest().SetMaxResponseBytes(Bad), "a bound is a positive 32-bit integer")
+}
+
 Test("layout registry: a local copy is read only when it matches its record (layout-registry-emulation)",
 	_KLT_ReadLocalCase)
 

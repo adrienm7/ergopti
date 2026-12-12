@@ -59,6 +59,7 @@ class _LCT_FakeRequest {
 		this.Url := ""
 		this.Headers := Map()
 		this.OutputPath := ""
+		this.MaxBytes := 0
 		this.Status := 0
 		this.Etag := ""
 	}
@@ -75,8 +76,11 @@ class _LCT_FakeRequest {
 	SetOutputFile(Path) {
 		this.OutputPath := Path
 	}
+	SetMaxResponseBytes(Bytes) {
+		this.MaxBytes := Bytes
+	}
 	Send(Body := "") {
-		this.Log.Push(Map("url", this.Url, "headers", this.Headers))
+		this.Log.Push(Map("url", this.Url, "headers", this.Headers, "max_bytes", this.MaxBytes))
 		if this.Offline {
 			this.Status := 0
 			return true
@@ -563,6 +567,9 @@ _LCT_InstallCase() {
 		AssertEqual("network", Result[2]["source"])
 		AssertEqual(1 + LayoutCatalogue_Entry(_LCT_Index(), "ergol")["extension"]["files"].Length, Log.Length,
 			"the index and complete extension; the verified layout is reused")
+		for Entry in Log
+			AssertEqual(LayoutRegistry_Settings()["max_file_bytes"], Entry["max_bytes"],
+				"every registry download is stopped past the registry's file bound: " . Entry["url"])
 		LocalCopy := LayoutRegistry_ReadLocal("ergol", Dir)
 		AssertEqual(_LCT_LayoutText("ergol"), LocalCopy["Text"])
 		AssertEqual("ansi", LocalCopy["Entry"]["keycode_convention"], "the record keeps what the emulation reads")
