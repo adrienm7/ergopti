@@ -54,6 +54,11 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       « Rétablir les recommandations », then « Tout effacer », then « Rétablir » again: no « Rechargement… » notice,
       the tray shows the keys at once, the next hold of a restored key (Space, Alt) holds its modifier or layer, a
       cleared key types only its letter, and the lone tap window and one-shot timeout rows show their defaults.
+- [ ] **Hotstrings restore and clear without a reload (2026-12-12):** with the driver running, give a category a
+      delay in « Paramètres des hotstrings », switch the space delimiter off, then use Hotstrings › « Tout effacer »
+      and « Rétablir les recommandations »: no « Rechargement… » notice, the tray shows the sections at once, the next
+      keystroke follows them (a cleared section types its trigger unexpanded, a restored one expands it), the space
+      expands again and the category waits its default delay.
 
 ### Logs
 
