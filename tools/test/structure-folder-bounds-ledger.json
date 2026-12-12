@@ -141,7 +141,7 @@
 	},
 	"_shared.code_oversized": {
 		"reason": "_shared.code_oversized, recorded by a structure step.",
-		"entries": ["_shared/ai/data", "_shared/menu/data/row_icons/flags", "_shared/ui"]
+		"entries": ["_shared/ai/data", "_shared/ui"]
 	},
 	"_shared.code_singleton": {
 		"reason": "_shared.code_singleton, recorded by a structure step.",
