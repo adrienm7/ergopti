@@ -1348,10 +1348,73 @@ LoggerEvidence(Tag, Msg, Args*) {
 		_LoggerEmitBody("INFO", Tag, Msg, _LoggerFormatBody(Msg, Args), true)
 }
 
+; The lifecycles timed for the keyboard hook guard's stall culprit: "open" maps
+; a tag to its running START { Msg, Start } (one per tag: a nested START of the
+; same tag replaces it), "longest" the longest closed since the last take.
+; Static ownership: a START can run before this file's initializers.
+_LoggerLifecycles() {
+	static Owner := _LoggerLifecyclesNew()
+	return Owner
+}
+
+_LoggerLifecyclesNew() {
+	Frequency := 0
+	DllCall("QueryPerformanceFrequency", "Int64*", &Frequency)
+	return { Open: Map(), Longest: 0, MsPerTick: 1000.0 / Frequency }
+}
+
+; The performance counter in milliseconds, read here: the logger is included
+; alone by children that do not load the boot clock.
+_LoggerLifecycleNowMs(Owner) {
+	Counter := 0
+	DllCall("QueryPerformanceCounter", "Int64*", &Counter)
+	return Counter * Owner.MsPerTick
+}
+
+; Times a START, at any log level: the guard needs it when INFO is off too.
+_LoggerLifecycleOpen(Tag, Msg) {
+	Owner := _LoggerLifecycles()
+	Owner.Open[Tag] := { Msg: Msg, Start: _LoggerLifecycleNowMs(Owner) }
+}
+
+; Closes the tag's lifecycle (its SUCCESS or ERROR) and keeps it when longest.
+_LoggerLifecycleClose(Tag) {
+	Owner := _LoggerLifecycles()
+	if !Owner.Open.Has(Tag)
+		return
+	Open := Owner.Open[Tag]
+	Owner.Open.Delete(Tag)
+	Ms := _LoggerLifecycleNowMs(Owner) - Open.Start
+	if !IsObject(Owner.Longest) || (Ms > Owner.Longest.Ms)
+		Owner.Longest := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: false }
+}
+
+/**
+ * Hands over the longest lifecycle that overlapped the last WindowMs: closed
+ * since the last call, or still open and started within the window (an older
+ * open one is a START never closed, not this window's work), and forgets the
+ * closed one. The keyboard hook guard names it when no segment was slow.
+ * @param {Number} NowMs The performance counter in milliseconds.
+ * @param {Number} WindowMs The interval the caller measured.
+ * @returns {Object|Integer} { Tag, Msg (the template), Ms, Running }, or 0.
+ */
+LoggerTakeLongestLifecycle(NowMs, WindowMs) {
+	Owner := _LoggerLifecycles()
+	Best := Owner.Longest
+	Owner.Longest := 0
+	for Tag, Open in Owner.Open {
+		Ms := NowMs - Open.Start
+		if (Ms <= WindowMs) && (!IsObject(Best) || (Ms > Best.Ms))
+			Best := { Tag: Tag, Msg: Open.Msg, Ms: Ms, Running: true }
+	}
+	return Best
+}
+
 ; Start of a significant action (init, HTTP request, user-triggered op).
 ; Pair with Success — a missing Success in the logs flags a silent failure.
 LoggerStart(Tag, Msg, Args*) {
 		global _LOGGER_INFO_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleOpen(Tag, Msg)
 		if !_LOGGER_INFO_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return
@@ -1362,6 +1425,7 @@ LoggerStart(Tag, Msg, Args*) {
 ; Successful completion of a significant action. Pair with Start.
 LoggerSuccess(Tag, Msg, Args*) {
 		global _LOGGER_INFO_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleClose(Tag)
 		if !_LOGGER_INFO_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return
@@ -1382,6 +1446,7 @@ LoggerWarn(Tag, Msg, Args*) {
 ; Unrecoverable failure; execution should stop or degrade gracefully.
 LoggerError(Tag, Msg, Args*) {
 		global _LOGGER_ERROR_ENABLED, _LOGGER_VOLUME
+		_LoggerLifecycleClose(Tag)
 		if !_LOGGER_ERROR_ENABLED {
 				_LOGGER_VOLUME["dropped"] += 1
 				return

@@ -47,6 +47,18 @@ native menu's loop keeps serving the hook while no timer runs. The tray menu
 reports its loop to `KeyboardHookGuard_NoteModalLoop` and a gap it explains is
 logged as a menu, not a stall (#119). Repeating timers that can be slow are
 wrapped in `HotPath_TimerSpan` so a stall names them.
+A late timer is therefore no evidence of a held hook: a Critical section pumps
+messages at its message check without running a timer (measured 2026-12-12: a
+native TIMERPROC beat every 60-90 ms through a 600 ms Critical loop), and a
+timer never runs while its own previous tick is suspended under another thread.
+The stall is judged on the pump itself, a
+`User32SetTimer` heartbeat with a fast `CallbackCreate` TIMERPROC that every
+message loop dispatches; late timers behind a pumping thread are a
+`Main thread busy` warning, not a stall. The watchdog clock starts with the
+schedule under Critical and restarts when a tick ends: a thread interrupting the
+start or the tick's own report (the error window it opens) was the two false
+stalls after the 2026-12-12 17:01 reload. With no slow segment, the culprit is
+`LoggerTakeLongestLifecycle` (the longest START to SUCCESS or ERROR of a tag).
 
 ### project-no-system-wide-winevent-floods
 

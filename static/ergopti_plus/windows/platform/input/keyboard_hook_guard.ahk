@@ -41,11 +41,10 @@
 ;    are outside [HotPath]: a main thread held past LowLevelHooksTimeout (a
 ;    slow criterion, a Critical section, a native call no segment times) lets
 ;    the native key through while AutoHotkey still sends the remapped one, and
-;    Windows may remove the hook. Nothing runs on the main thread during such
-;    a hold, the watchdog's timer included, so a tick late by more than the
-;    timeout measured one: the hold lasted between the gap minus one period
-;    and the gap. It adds nothing to a keystroke: one counter read per period,
-;    off the key path.
+;    Windows may remove the hook. The hold is measured on the message pump
+;    (point 12): it lasted between the longest stretch without a pass minus
+;    one period and that stretch. It adds nothing to a keystroke: two counter
+;    reads per period, off the key path.
 ; 8. A stall logs [HotPath] with its culprit: the slow segment with the most
 ;    own time the profiler reported over the same interval, or the statement
 ;    that no segment covered it. LowLevelHooksTimeout is read once at start
@@ -65,6 +64,22 @@
 ;    report #119 read a 3.9 s menu as a leak).
 ; 11. A repeating timer wrapped in HotPath_TimerSpan is named as the culprit
 ;    of a stall it caused, still running or not.
+; 12. A late timer is not a held hook. The hook's requests are sent messages,
+;    answered whenever the main thread pumps: a Critical section pumps at its
+;    message check but runs no timer, and a timer never runs while its own
+;    previous tick is suspended under another thread. So the hold is measured
+;    on the pump itself: a native timer with a
+;    fast callback (User32 SetTimer and its TIMERPROC, dispatched by every
+;    message loop) stamps each pass, and the longest stretch without one is the
+;    time the hook waited. Only that stretch is a stall; timers late behind a
+;    pumping thread are logged as keys that waited, with no reinstall.
+; 13. The watchdog's clock restarts when a tick ends, and the start stamps it
+;    with the timers it schedules, under Critical: a thread that interrupts the
+;    start or the tick's own report (the error window that report opens) is not
+;    a gap of the next tick (the two false stalls after the reload of
+;    2026-12-12 17:01:30).
+; 14. With no slow segment to blame, the culprit is the longest logger
+;    lifecycle (START to SUCCESS or ERROR of one tag) that overlapped the hold.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -88,6 +103,10 @@ global _KeyboardHookGuard := 0
 ; performance-counter time the open one started (0 when none), "ms" the closed
 ; ones' total.
 global _KeyboardHookGuardModal := { open_ms: 0, ms: 0.0 }
+; The message pump's heartbeat: "last_ms" the performance-counter time of the
+; latest pass (0 before the first), "max_ms" the longest stretch without one
+; since the last take, "callback" the native TIMERPROC (0 until armed).
+global _KeyboardHookGuardPump := { last_ms: 0.0, max_ms: 0.0, callback: 0 }
 
 
 
@@ -112,7 +131,8 @@ KeyboardHookGuard_Start(Port := 0) {
 		throw Error("The keyboard hook guard is already running.", -1)
 	if !(Port is Map)
 		Port := _KeyboardHookGuardNativePort()
-	for Name in ["idle", "busy", "install", "schedule", "now_ms", "input_idle", "hook_timeout", "culprit", "modal_ms"] {
+	for Name in ["idle", "busy", "install", "schedule", "now_ms", "input_idle", "hook_timeout", "culprit", "modal_ms",
+		"pump_arm", "pump_hold", "lifecycle"] {
 		if !Port.Has(Name) || !HasMethod(Port[Name], "Call")
 			throw ValueError("The keyboard hook guard port has no callable '" . Name . "'.", -1)
 	}
@@ -122,16 +142,25 @@ KeyboardHookGuard_Start(Port := 0) {
 		"interval_ms", TimingsGet("adapters", "keyboard_hook_reinstall_interval_ms"),
 		"watch_ms", TimingsGet("adapters", "keyboard_hook_watchdog_interval_ms"),
 		"timeout_ms", KeyboardHookGuard_TimeoutMs(Port["hook_timeout"].Call()),
-		"last_ms", Port["now_ms"].Call(), "reinstall_due", false,
-		"reinstalls", 0, "skips", 0, "stalls", 0)
+		"last_ms", 0, "reinstall_due", false,
+		"reinstalls", 0, "skips", 0, "stalls", 0, "waits", 0)
 	Guard["tick"] := HotPath_TimerSpan("KeyboardHookGuard.Tick", _KeyboardHookGuardTick.Bind(Guard))
 	Guard["watch_tick"] := _KeyboardHookGuardWatch.Bind(Guard)
-	; A slow segment or a menu before the start is not this interval's.
-	Port["culprit"].Call()
-	Port["modal_ms"].Call()
-	_KeyboardHookGuard := Guard
-	Port["schedule"].Call(Guard["tick"], Guard["interval_ms"])
-	Port["schedule"].Call(Guard["watch_tick"], Guard["watch_ms"])
+	; The clock starts with the timers, in one uninterrupted step: a thread run
+	; between the stamp and the schedule would be the first tick's gap.
+	PreviousCritical := Critical("On")
+	try {
+		; A slow segment, a menu or a lifecycle before the start is not this interval's.
+		Port["culprit"].Call()
+		Port["modal_ms"].Call()
+		Port["pump_arm"].Call(Guard["watch_ms"])
+		Port["pump_hold"].Call()
+		_KeyboardHookGuard := Guard
+		Port["schedule"].Call(Guard["tick"], Guard["interval_ms"])
+		Port["schedule"].Call(Guard["watch_tick"], Guard["watch_ms"])
+		Guard["last_ms"] := Port["now_ms"].Call()
+		Port["lifecycle"].Call(Guard["last_ms"], 0)
+	} finally Critical(PreviousCritical)
 	try LoggerSuccess("KeyboardHookGuard",
 		"The keyboard hook is reinstalled every {1} ms once idle for {2} ms; the stall watchdog ticks every {3} ms against LowLevelHooksTimeout {4} ms.",
 		Guard["interval_ms"], Guard["idle_ms"], Guard["watch_ms"], Guard["timeout_ms"])
@@ -166,9 +195,10 @@ KeyboardHookGuard_Stop() {
 	_KeyboardHookGuard := 0
 	Guard["port"]["schedule"].Call(Guard["tick"], 0)
 	Guard["port"]["schedule"].Call(Guard["watch_tick"], 0)
+	Guard["port"]["pump_arm"].Call(0)
 	try LoggerInfo("KeyboardHookGuard",
-		"The keyboard hook guard stopped after {1} reinstall(s), {2} skipped tick(s) and {3} stall(s).",
-		Guard["reinstalls"], Guard["skips"], Guard["stalls"])
+		"The keyboard hook guard stopped after {1} reinstall(s), {2} skipped tick(s), {3} stall(s) and {4} wait(s) behind a pumping thread.",
+		Guard["reinstalls"], Guard["skips"], Guard["stalls"], Guard["waits"])
 	return true
 }
 
@@ -247,8 +277,9 @@ _KeyboardHookGuardReinstall(Guard, Why) {
 ; =====================================
 ; =====================================
 
-; One watchdog tick: measures how late it came, reports a stall, and runs a due
-; reinstall once the idle gate passes.
+; One watchdog tick: measures how late it came and how long the message pump
+; went without a pass, reports a stall, and runs a due reinstall once the idle
+; gate passes.
 _KeyboardHookGuardWatch(Guard) {
 	global _KeyboardHookGuard
 	if !IsSet(_KeyboardHookGuard) || (_KeyboardHookGuard != Guard)
@@ -256,22 +287,28 @@ _KeyboardHookGuardWatch(Guard) {
 	Port := Guard["port"]
 	Now := Port["now_ms"].Call()
 	GapMs := Now - Guard["last_ms"]
-	Guard["last_ms"] := Now
 	; Taken at every tick, so a segment named is one of this interval only.
 	Culprit := Port["culprit"].Call()
 	ModalMs := Port["modal_ms"].Call()
+	HoldMs := Port["pump_hold"].Call()
+	Work := Port["lifecycle"].Call(Now, GapMs)
 	if (GapMs >= Guard["interval_ms"]) {
 		try LoggerInfo("KeyboardHookGuard",
 			"The stall watchdog resumed after {1} ms, as long as a system sleep: not judged as a stall.", Round(GapMs))
+	} else if (HoldMs >= Guard["timeout_ms"]) {
+		KeyboardHookGuard_ReportStall(Guard, HoldMs, Port["input_idle"].Call(), Culprit, Work)
 	} else if (GapMs >= Guard["timeout_ms"]) && (GapMs - ModalMs < Guard["timeout_ms"]) {
 		try LoggerInfo("KeyboardHookGuard",
 			"The stall watchdog waited {1} ms behind a native menu open for {2} ms: its loop answered the keyboard hook and took the keys, so none leaked.",
 			Round(GapMs), Round(ModalMs))
 	} else if (GapMs >= Guard["timeout_ms"]) {
-		KeyboardHookGuard_ReportStall(Guard, GapMs, Port["input_idle"].Call(), Culprit)
+		KeyboardHookGuard_ReportWait(Guard, GapMs, HoldMs, Culprit, Work)
 	}
 	if Guard["reinstall_due"] && (KeyboardHookGuard_BusyReason(Port, Guard["idle_ms"]) == "")
 		_KeyboardHookGuardReinstall(Guard, "after a stall")
+	; The next gap starts once this tick is done: its own report, and any
+	; thread that interrupted it, held this timer and not the hook.
+	Guard["last_ms"] := Port["now_ms"].Call()
 }
 
 /**
@@ -318,22 +355,106 @@ _KeyboardHookGuardNowMs() {
 }
 
 /**
+ * Records one pass of the message pump: the heartbeat's TIMERPROC, run by
+ * whichever message loop dispatches it.
+ * @param {Number} NowMs Test seam: the performance counter in milliseconds.
+ */
+KeyboardHookGuard_NotePumpBeat(NowMs := unset) {
+	global _KeyboardHookGuardPump
+	Now := IsSet(NowMs) ? NowMs : _KeyboardHookGuardNowMs()
+	if _KeyboardHookGuardPump.last_ms && (Now - _KeyboardHookGuardPump.last_ms > _KeyboardHookGuardPump.max_ms)
+		_KeyboardHookGuardPump.max_ms := Now - _KeyboardHookGuardPump.last_ms
+	_KeyboardHookGuardPump.last_ms := Now
+}
+
+/**
+ * Hands over the longest stretch the message pump went without a pass since
+ * the last call, the open one counted up to now. The caller runs on the pump
+ * (a timer is dispatched by it), so now is a pass and starts the next stretch.
+ * @param {Number} NowMs Test seam: the performance counter in milliseconds.
+ * @returns {Number} Milliseconds; 0 before the first pass.
+ */
+KeyboardHookGuard_TakePumpHoldMs(NowMs := unset) {
+	global _KeyboardHookGuardPump
+	Now := IsSet(NowMs) ? NowMs : _KeyboardHookGuardNowMs()
+	Taken := _KeyboardHookGuardPump.max_ms
+	if _KeyboardHookGuardPump.last_ms
+		Taken := Max(Taken, Now - _KeyboardHookGuardPump.last_ms)
+	_KeyboardHookGuardPump.max_ms := 0.0
+	_KeyboardHookGuardPump.last_ms := Now
+	return Taken
+}
+
+; The heartbeat's TIMERPROC (hwnd, message, id, time): fast mode, so it runs
+; inside the loop that dispatched it, Critical section or menu included.
+_KeyboardHookGuardPumpBeat(Hwnd, Message, Id, Time) {
+	KeyboardHookGuard_NotePumpBeat()
+	return 0
+}
+
+; Arms the heartbeat at PeriodMs on the script's window, or ends it at 0.
+_KeyboardHookGuardPumpArm(PeriodMs) {
+	global _KeyboardHookGuardPump
+	; A timer id of this module on the script's window: AutoHotkey's own script
+	; timers use low ids and a null TIMERPROC.
+	static TIMER_ID := 0x4B48
+	if !PeriodMs {
+		DllCall("User32\KillTimer", "Ptr", A_ScriptHwnd, "UPtr", TIMER_ID)
+		return true
+	}
+	if !_KeyboardHookGuardPump.callback
+		_KeyboardHookGuardPump.callback := CallbackCreate(_KeyboardHookGuardPumpBeat, "F", 4)
+	_KeyboardHookGuardPump.last_ms := 0.0
+	_KeyboardHookGuardPump.max_ms := 0.0
+	if !DllCall("User32\SetTimer", "Ptr", A_ScriptHwnd, "UPtr", TIMER_ID, "UInt", PeriodMs,
+			"Ptr", _KeyboardHookGuardPump.callback, "UPtr")
+		throw OSError(A_LastError, -1, "The keyboard hook guard's message-pump heartbeat could not be armed.")
+	return true
+}
+
+; The culprit, in words: the slow segment, else the longest lifecycle that
+; overlapped the hold, else what neither can see.
+_KeyboardHookGuardCulpritText(Culprit, Work) {
+	if IsObject(Culprit)
+		return Format("{1} ({2:.1f} ms own, {3:.1f} ms total, parent {4})",
+			Culprit.Segment, Culprit.OwnMs, Culprit.TotalMs, Culprit.Parent)
+	if IsObject(Work)
+		return Format("[{1}] '{2}' ({3:.0f} ms{4})", Work.Tag, Work.Msg, Work.Ms, Work.Running ? ", still running" : "")
+	return "no [HotPath] segment and no logged lifecycle: a #HotIf criterion, a native call outside the profiler or a backlog of window events"
+}
+
+/**
+ * Reports timers held past LowLevelHooksTimeout by a thread that kept pumping
+ * messages (a Critical section, an await, a Sleep): the hook was answered and
+ * no key leaked, but hotkeys waited for that thread.
+ * @param {Map} Guard The running guard.
+ * @param {Number} GapMs Milliseconds since the previous tick ended.
+ * @param {Number} HoldMs The longest stretch the pump went without a pass.
+ * @param {Object|Integer} Culprit HotPath_TakeStallCulprit's answer.
+ * @param {Object|Integer} Work LoggerTakeLongestLifecycle's answer.
+ */
+KeyboardHookGuard_ReportWait(Guard, GapMs, HoldMs, Culprit, Work := 0) {
+	Guard["waits"] += 1
+	try LoggerWarn("HotPath",
+		"Main thread busy {1} ms: its message loop answered the keyboard hook within {2} ms, so no key leaked, but hotkeys and timers waited. Culprit: {3}.",
+		Round(GapMs), Round(HoldMs), _KeyboardHookGuardCulpritText(Culprit, Work))
+}
+
+/**
  * Reports a main-thread stall measured by a late watchdog tick.
  * @param {Map} Guard The running guard.
- * @param {Number} GapMs Milliseconds since the previous tick.
+ * @param {Number} GapMs The longest stretch the message pump went without a pass.
  * @param {Integer} InputIdleMs Milliseconds since the last input of any kind.
  * @param {Object|Integer} Culprit HotPath_TakeStallCulprit's answer.
+ * @param {Object|Integer} Work LoggerTakeLongestLifecycle's answer.
  * @returns {String} "leak" (input arrived over a hold past the timeout),
  *   "possible" (input arrived, the hold may have stayed under it) or "quiet".
  */
-KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit) {
+KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit, Work := 0) {
 	Guard["stalls"] += 1
 	MinMs := Max(0, GapMs - Guard["watch_ms"])
 	TimeoutMs := Guard["timeout_ms"]
-	Named := IsObject(Culprit)
-		? Format("{1} ({2:.1f} ms own, {3:.1f} ms total, parent {4})",
-			Culprit.Segment, Culprit.OwnMs, Culprit.TotalMs, Culprit.Parent)
-		: "no [HotPath] segment: a #HotIf criterion, a Critical section, a native call outside the profiler or a backlog of window events"
+	Named := _KeyboardHookGuardCulpritText(Culprit, Work)
 	if (InputIdleMs >= GapMs) {
 		try LoggerWarn("HotPath",
 			"Keyboard hook stall: the main thread was held {1}-{2} ms against LowLevelHooksTimeout {3} ms; no input arrived, so no key leaked. Culprit: {4}.",
@@ -403,8 +524,8 @@ _KeyboardHookGuardLedgersBusy() {
 
 ; The live port: the idle clocks, the hook itself, the repeating timers
 ; (TimerSetCallback; a period of 0 ends one), the performance counter in
-; milliseconds, the registry timeout, the profiler's culprit and the time native
-; menu loops held.
+; milliseconds, the registry timeout, the profiler's culprit, the time native
+; menu loops held, the message pump's heartbeat and the logger's lifecycles.
 _KeyboardHookGuardNativePort() {
 	return Map(
 		"idle", () => A_TimeIdlePhysical,
@@ -417,5 +538,8 @@ _KeyboardHookGuardNativePort() {
 		"input_idle", () => A_TimeIdle,
 		"hook_timeout", () => RegRead("HKCU\Control Panel\Desktop", "LowLevelHooksTimeout", ""),
 		"culprit", HotPath_TakeStallCulprit,
-		"modal_ms", KeyboardHookGuard_TakeModalMs)
+		"modal_ms", KeyboardHookGuard_TakeModalMs,
+		"pump_arm", _KeyboardHookGuardPumpArm,
+		"pump_hold", KeyboardHookGuard_TakePumpHoldMs,
+		"lifecycle", LoggerTakeLongestLifecycle)
 }
