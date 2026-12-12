@@ -26,6 +26,10 @@
 
 #Requires AutoHotkey v2.0
 
+; The known browsers are the template's table (_HsTplBrowserProcesses): every
+; host that loads the matcher gets it here, not only the full driver.
+#Include %A_LineFile%\..\..\template\sources.ahk
+
 
 
 
