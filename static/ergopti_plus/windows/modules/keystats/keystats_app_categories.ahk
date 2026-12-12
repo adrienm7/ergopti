@@ -238,7 +238,6 @@ KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metri
 		}
 		path := store_dir . "\" . KLAppCatConst.FILE_NAME
 		cats := Map()
-		_KL_AppCat_ReportRetiredFile(store_dir, metrics_root)
 		if !KL_AppCat_Load(path, &cats, ReadFn, ExistsFn, CreateFn, &Model)
 				return false
 		KLAppCat.file_path := path
@@ -247,21 +246,6 @@ KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metri
 		KLAppCat.categories := cats
 		KLAppCat.dirty := false
 		return true
-}
-
-; A file left in the folder the store used to live in is not read and not migrated:
-; say so, or the user's older categories would seem to vanish without a word.
-_KL_AppCat_ReportRetiredFile(store_dir, metrics_root) {
-		if (metrics_root = "" || RTrim(metrics_root, "\") = RTrim(store_dir, "\"))
-				return
-		Retired := RTrim(metrics_root, "\") . "\" . KLAppCatConst.FILE_NAME
-		try {
-				if FSStrictExists(Retired)
-						LoggerWarn("KLAppCat", "'{1}' is no longer read and stays untouched: the categories now live in '{2}'.",
-								Retired, store_dir)
-		} catch as Err {
-				try LoggerWarn("KLAppCat", "Cannot inspect the retired category file: {1}.", Err.Message)
-		}
 }
 
 KL_AppCat_Load(path, &cats, ReadFn := 0, ExistsFn := 0, CreateFn := 0, &Model := unset) {

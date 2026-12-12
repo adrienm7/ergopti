@@ -104,7 +104,7 @@ _KLACSS_Location(Root, Path, Captured) {
 	Old := '{"code.exe":"old label"}'
 	AssertTrue(FSWriteCreateDurable(Retired, Old))
 	AssertTrue(KL_AppCat_Init(Store, Metrics))
-	AssertTrue(_KLACSS_Logged(Captured, "is no longer read"), "the file left behind must be stated, not silently ignored")
+	AssertFalse(_KLACSS_Logged(Captured, "is no longer read"), "a file of an earlier layout is not reported at every boot")
 	AssertEqual(Old, FSReadUtf8Exact(Retired), "the file left behind stays untouched")
 	AssertEqual("productive", KL_AppCat_Get("code.exe"), "the file left behind is not read")
 	AssertTrue(FSStrictExists(Store . "\" . KLAppCatConst.FILE_NAME), "the first-run file lands in the store folder")
@@ -116,7 +116,7 @@ _KLACSS_Location(Root, Path, Captured) {
 	AssertEqual("Reviewed", JsonParse(FSReadStrict(Store . "\" . KLAppCatConst.FILE_NAME))["apps"]["code.exe"]["type"])
 	AssertEqual(Old, FSReadUtf8Exact(Retired))
 }
-Test("App category store: it lives in the configuration root and only says the old file stays (app-category-location)",
+Test("App category store: it lives in the configuration root and ignores the old file (app-category-location)",
 	_KLACSS_With.Bind(_KLACSS_Location))
 
 _KLACSS_UneditedRecordsAreNoOverride(Root, Path, Captured) {
