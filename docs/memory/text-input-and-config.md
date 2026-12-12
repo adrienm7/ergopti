@@ -156,16 +156,21 @@ vector file first.
 
 A browser's address bar selects its inline completion after the caret
 (« abc|def.com »), and the first Backspace of an expansion only clears it, so
-the trigger kept a character. macOS (`Expander.erase_count_for_field`) and
-Windows (`inline_completion.ahk`) read the focused browser field's selection
-when a replacement fires and send one more Backspace
-(`inline_completion_erase_vectors.json`). Windows never reads it in the key
+the trigger kept a character. macOS (`Expander.erase_count_for_field`),
+Windows (`inline_completion.ahk`) and Linux (`injector.erase_count_for_field`)
+read the focused browser field's selection when a replacement fires and send
+one more Backspace (`inline_completion_erase_vectors.json`). Linux asks the
+resident AT-SPI focus worker with an `S<n>` request (an `R<n>` barrier reads
+no selection); it answers the selected length from offsets, never text, and
+the injector's `send_backspaces` is the one erase choke-point of every
+replacement, templates included. Windows templates ask through
+`_HsTplInlineCompletion` before their executor's erase. Windows never reads it in the key
 callback: the UIA worker answers and the deferred output owner of dispatch.ahk
 (the terminal one, unpaced, with its native capture) types the expansion. A
 Chromium page (`Chrome_RenderWidgetHostHWND`) is not read. On Windows a typed
 ★ replaces the completion, so only a trigger ending on a still-completing
-character lost one. Action: any new erase path (a template's executor, Linux)
-counts through the same vectors rather than the trigger length alone.
+character lost one. Action: any new erase path counts through the same
+vectors rather than the trigger length alone.
 
 ### project-hotstring-cascade
 

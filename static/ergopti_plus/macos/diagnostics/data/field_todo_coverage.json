@@ -1143,6 +1143,12 @@
 			"not_testable": "A person presses Escape in the real screencapture selection; the settle verdict is unit-tested (test_interactive_screenshot_clipboard, test_screenshot_save_capture_verdicts)."
 		},
 		{
+			"id": "address_bar_inline_completion",
+			"title": "Address bar inline completion: the whole trigger is erased",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar that selects its completion; the count is unit-tested through inline_completion_erase_vectors.json (test_inline_completion_erase)."
+		},
+		{
 			"id": "address_bar_word_start",
 			"title": "No word-start hotstring mid-word in a browser's address bar",
 			"checks": [],
