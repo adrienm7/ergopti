@@ -479,7 +479,10 @@ function M.ask_parameter_value(gestures, action, spec, title, prior)
 	if spec == "app" then
 		return dialog.choose_application(prompt, title)
 	end
-	if spec == "path" then return dialog.choose_path(prompt, title) end
+	if spec == "path" then
+		local stored = require("shortcuts.engine.actions.user_action_parameter").parse("path", prior)
+		return dialog.choose_path(prompt, title, stored and stored.path or nil)
+	end
 	if spec == "command" then return M.ask_command_parameter(gestures, action, title, prior) end
 	if spec == "apple_shortcut" then return M.ask_apple_shortcut_parameter(gestures, action, title, prior) end
 	if spec == "workflow" then return M.ask_workflow_parameter(gestures, action, title, prior) end

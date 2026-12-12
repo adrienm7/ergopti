@@ -148,7 +148,10 @@ local function with_editor(answers, body)
 				return table.remove(answers.choices, 1)
 			end,
 			block_alert = function(_, text) seen.alerts[#seen.alerts + 1] = text end,
-			choose_path = function() return answers.path end,
+			choose_path = function(_, _, stored)
+				seen.stored_path = stored
+				return answers.path
+			end,
 		}
 		package.loaded["adapters.apple_shortcuts_cli"] = { list_blocking = function() return answers.rows, answers.reason end }
 		body(require("ui.menu.shortcut_utils"), seen)
@@ -186,9 +189,33 @@ helpers.describe("the user action editors store one canonical value (macOS)", fu
 	end)
 
 	helpers.it("a file or folder comes from the native picker", function()
-		with_editor({ path = "/Users/me/Docs" }, function(Utils)
+		with_editor({ path = "/Users/me/Docs" }, function(Utils, seen)
 			helpers.assert_eq(Utils.ask_parameter_value(GESTURES, "open_path", "path", "Title", ""), "/Users/me/Docs")
+			helpers.assert_eq(seen.stored_path, nil)
 		end)
+	end)
+
+	-- Regression (UAE-01): the panel opened on the home folder whatever the
+	-- binding opened; Windows and Linux open their pickers on the stored path.
+	helpers.it("the picker opens on the stored path's folder (uae-01)", function()
+		with_editor({ path = "/Users/me/Other" }, function(Utils, seen)
+			Utils.ask_parameter_value(GESTURES, "open_path", "path", "Title", "/Users/me/Docs/report.pdf")
+			helpers.assert_eq(seen.stored_path, "/Users/me/Docs/report.pdf")
+		end)
+		local Dialog = helpers.load_with_stubs("core.ui.engine.dialog_util")
+		local modes = { ["/Users/me/Docs"] = "directory", ["/Users/me/Docs/report.pdf"] = "file", ["/a"] = "file" }
+		local function followed_mode(path)
+			if modes[path] then return "present", modes[path] end
+			return "absent"
+		end
+		helpers.assert_eq(Dialog.path_picker_directory("/Users/me/Docs", followed_mode), "/Users/me/Docs")
+		helpers.assert_eq(Dialog.path_picker_directory("/Users/me/Docs/report.pdf", followed_mode), "/Users/me/Docs")
+		helpers.assert_eq(Dialog.path_picker_directory("/a", followed_mode), "/")
+		local home = Dialog.path_picker_directory(nil, followed_mode)
+		helpers.assert_eq(Dialog.path_picker_directory("/Users/me/gone", followed_mode), home)
+		helpers.assert_eq(Dialog.path_picker_directory("relative/path", followed_mode), home)
+		local script = Dialog.path_picker_script("Message", "Title", "/Users/me/Docs")
+		helpers.assert_true(script:find('fileURLWithPath:"/Users/me/Docs"', 1, true) ~= nil, "the panel opens there")
 	end)
 
 	helpers.it("a shortcut is picked from the library, then its input and output", function()
