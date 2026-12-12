@@ -130,7 +130,6 @@ families:core infra/hotpath_profiler.ahk 2
 families:core infra/key_combinations.ahk 3
 families:core infra/nav_layer_helpers.ahk 1
 families:core infra/script_altgr_hotkeys.ahk 6
-families:core onboarding/engine/start_at_login.ahk 1
 families:core infra/suppressive_inputhook_ownership.ahk 2
 families:core infra/tap_keys.ahk 1
 families:core infra/user_actions.ahk 1
