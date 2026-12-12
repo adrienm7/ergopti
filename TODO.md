@@ -400,9 +400,14 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
     ([report](docs/audits/platform-parity/2026-11-25-permission-guidance/report.md), PRM-01 fixed: Enter answers
     the macOS permission dialog once, with the focused button) and the menu engine bindings with the macOS reload
     hold ([report](docs/audits/platform-parity/2026-11-25-menu-engine/report.md), no drift; the developer-run
-    reload under an open window is under « Maintainer decisions pending »). Next in rank order:
-    `macos/clipboard`, `linux/hotstrings/adapters` and `linux/ui/user_action_editor.lua` once today's hotstring and
-    action work has landed, then `linux/platform`.
+    reload under an open window is under « Maintainer decisions pending »). Taken on 2026-12-12 (source `c4d896af`):
+    `macos/clipboard` (borrowing registry: Windows' one-slot admission and Linux's synchronous paste stage cover the
+    same race, no drift), `linux/hotstrings/adapters` (programmable hotstring destination: all three refuse a secure
+    field and recheck the focused element before each output, no drift), `linux/platform` (`alt_tab_monitor`
+    worker: same active, minimized, untitled and no-monitor rules, native window filters kept) and
+    `linux/ui/user_action_editor.lua` (UAE-01 fixed: the Windows and macOS `open_path` editors open their picker on
+    the stored path, as Linux; `(user-actions)` and `(uae-01)` tests). Next in rank order:
+    `macos/native/SystemSwitcherState.swift` (rank 25), then the medium-rank units no campaign has covered yet.
 - [ ] **[RELEASE] Windows/Linux feed-only update fallback.** Built: the Versions window's feed-only list installs the
       channel's newest release through its required detached signature on both (`feed-only-install` tests, throwaway
       key in `feed_install_vectors.json`); without a key every feed row keeps the no-details refusal. Left, at release
