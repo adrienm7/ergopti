@@ -720,6 +720,7 @@ function closedModuleExport(unit, lex, rootPositions) {
 		NumberRowPolicy: 'layouts.engine.layout.number_row_policy',
 		ParameterLabel: 'shortcuts.engine.actions.parameter_label',
 		RowDialect: 'menu.engine.row_dialect',
+		RowIcons: 'menu.engine.row_icons',
 		Logger: 'core.logger.engine.shim',
 		Extensions: 'hotstrings.engine.extensions',
 		PersonalFiles: 'hotstrings.engine.catalogue.personal_files',
