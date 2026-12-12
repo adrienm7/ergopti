@@ -13,6 +13,7 @@
 
 #Include %A_LineFile%\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\..\ai\engine\action_gate.ahk
+#Include %A_LineFile%\..\..\core\lifecycle\engine\boot_hotkey_window.ahk
 
 
 
@@ -232,7 +233,7 @@ StarSlotConfigurationChanged() {
 _StarSlotAdmission() {
 	global LayerEnabled
 	return Map("master", IsCategoryGated("Shortcuts") ? true : false,
-		"paused", A_IsSuspended ? true : false,
+		"paused", StarSlotPaused(),
 		"inhibited", (SIHO_HasActive() || (IsSet(LayerEnabled) && LayerEnabled) || !_EmitReachedScreen()) ? true : false)
 }
 
@@ -396,6 +397,16 @@ StarSlotOwnsOrdinarySlot(Slot) {
 	return false
 }
 
+/**
+ * Whether the driver is paused. The boot hotkey window's own suspension is not
+ * a pause: the broker starts inside it, and a decision taken as paused would
+ * stay inactive until a reload.
+ * @returns {Boolean}
+ */
+StarSlotPaused() {
+	return A_IsSuspended && !BootHotkeyWindowHoldsSuspend() ? true : false
+}
+
 /** Selects the live callback owner without running it from a native criterion. */
 _StarSlotBrokerWinner(Scan) {
 	State := StarSlotState()
@@ -519,8 +530,9 @@ StarSlotStart(Present := 0) {
 	; Every native On is acknowledged while admission is still false. Publish
 	; authority once, only after the full cohort and the personal handoff exist.
 	State["initialized"] := true
-	LoggerSuccess("StarSlot", "Physical shortcut cohort acquired ({1} variant(s), contextual action: {2}).",
-		State["native_handles"].Count, State["decision"]["action"])
+	Decision := State["decision"]
+	LoggerSuccess("StarSlot", "Physical shortcut cohort acquired ({1} variant(s), contextual action: {2}{3}).",
+		State["native_handles"].Count, Decision["action"], Decision["active"] ? "" : ", inactive: " . Decision["reason"])
 	return State["native_handles"].Count
 }
 

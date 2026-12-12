@@ -126,9 +126,10 @@ _BHW_WindowRemovesTheQuadraticCost() {
 Test("boot hotkey window: creating hotkeys suspended removes the per-hotkey manifest (boot-hotkey-window)",
 	_BHW_WindowRemovesTheQuadraticCost)
 
-; The window covers every dynamic hotkey the layout stage creates and closes
-; before anything that reads the pause at start (the ★ broker's admission, the
-; suspend watchdog).
+; The window covers every dynamic hotkey the layout stage creates, the ★
+; broker's 36 variants included (their activation took 31-78 ms after it, 9-43
+; ms inside it, on the maintainer's PC on 2026-12-12), and
+; closes before the suspend watchdog, which reads the pause at start.
 _BHW_BootWrapsTheLayoutStage() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
 	Body := ""
@@ -147,8 +148,34 @@ _BHW_BootWrapsTheLayoutStage() {
 		Assert(Pos > 0, "ErgoptiPlus.ahk must contain the " . Name . " step")
 	Assert(Stage < Open && Open < AltGr, "the window opens before the stage's first hotkey")
 	Assert(Layout < Close && Remap < Close, "the window closes after the layout and tap-hold hotkeys")
-	Assert(Close < Star && Close < Watchdog, "the window closes before a reader of the pause starts")
+	Assert(Star < Close, "the ★ broker creates its variants inside the window")
+	Assert(Close < Watchdog, "the window closes before the suspend watchdog starts")
 	AssertEqual(Open + 1, InStr(Body, "BootHotkeyWindowOpen("), "one window per boot")
 }
 Test("boot hotkey window: wraps the layout stage's hotkeys at boot (boot-hotkey-window)",
 	_BHW_BootWrapsTheLayoutStage)
+
+; The ★ broker records the pause in its decision when it starts, and a decision
+; taken as paused stays inactive until a reload: inside the window, the window's
+; own suspension must not read as a pause, while a suspension it did not take
+; (a quarantined smoke, a worker) still does.
+_BHW_WindowSuspensionIsNotAPause() {
+	State := _BootHotkeyWindowState(), Saved := State.Clone()
+	WasSuspended := A_IsSuspended
+	Suspend(true)
+	try {
+		State["stage"] := "open", State["took_suspend"] := true
+		AssertTrue(BootHotkeyWindowHoldsSuspend())
+		AssertEqual(false, StarSlotPaused(), "the window's own suspension is not a pause")
+		State["took_suspend"] := false
+		AssertEqual(true, StarSlotPaused(), "a suspension the window did not take is a pause")
+		State["stage"] := "closed", State["took_suspend"] := true
+		AssertEqual(true, StarSlotPaused(), "after the window, a suspension is a pause")
+	} finally {
+		Suspend(WasSuspended)
+		for Key, Value in Saved
+			State[Key] := Value
+	}
+}
+Test("boot hotkey window: the ★ broker's admission ignores the window's suspension (boot-hotkey-window)",
+	_BHW_WindowSuspensionIsNotAPause)

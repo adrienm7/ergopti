@@ -1458,10 +1458,13 @@ KeyboardShortcutsBindAll()
 CapsWordAutoOffReadConfig(_IniCache)
 BootProfile_Mark("LAYOUT: shortcut modules registered")
 #Include platform/remap.ahk
-BootHotkeyWindowClose()
 BootProfile_Mark("LAYOUT: tap-holds and navigation registered")
 #Include hotstrings/hotstrings.ahk
+; Inside the window too: each of the broker's 36 variants created enabled after
+; it re-manifested every hotkey. Its admission does not read the window's own
+; suspension as a pause (StarSlotPaused).
 StarSlotStart()
+BootHotkeyWindowClose()
 ; The module now only DEFINES RegisterAllHotstrings(); invoke it here so the
 ; registration runs at the same boot point (and A_InputLevel) as before the
 ; in-process refactor. A_InputLevel is still 2 from the #InputLevel 2 above.

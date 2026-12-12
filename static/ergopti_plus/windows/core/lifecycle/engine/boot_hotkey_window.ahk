@@ -19,6 +19,9 @@
 ; 3. The window covers registration only, before the suspend watchdog, the
 ;    tray and the prefix watcher exist; a key pressed inside it passes natively,
 ;    as it did before its own hotkey was created.
+; 4. Its suspension is not a pause: a step that records the pause while it
+;    registers (the ★ broker's admission) asks BootHotkeyWindowHoldsSuspend,
+;    so it can register inside the window too.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -70,6 +73,15 @@ BootHotkeyWindowClose(State := _BootHotkeyWindowState(), SuspendFn := Suspend) {
 		return false
 	SuspendFn.Call(false)
 	return true
+}
+
+/**
+ * Whether the current suspension is this window's own, not a user's pause.
+ * @param {Map} State The window, the process's own by default.
+ * @returns {Boolean}
+ */
+BootHotkeyWindowHoldsSuspend(State := _BootHotkeyWindowState()) {
+	return State["stage"] == "open" && State["took_suspend"]
 }
 
 _BootHotkeyWindowIsSuspended() {
