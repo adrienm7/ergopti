@@ -91,9 +91,6 @@ local CANDIDATE_LIBS = {
 	dbusmenu_glib = { "dbusmenu-glib.so.4", "dbusmenu-glib" },
 }
 
--- The dbusmenu property a panel draws a row's image from: PNG bytes.
-local ICON_DATA = "icon-data"
-
 -- The private runtime's own libayatana (tools/build/stage-linux-network-runtime.py
 -- TRAY_LIBRARY_DIRECTORY), relative to its prefix. It links the recipient's GTK 3,
 -- so the recipient's libayatana is always tried first and this copy only stands
@@ -581,11 +578,13 @@ local function apply_image(lib, row, image)
 			.. " it is shown without it.", tostring(row.label))
 		return
 	end
+	-- "icon-data" is libdbusmenu's DBUSMENU_MENUITEM_PROP_ICON_DATA, the property
+	-- a panel draws a row's PNG from; the FFI cannot read the C macro itself.
 	local bytes = image and image_bytes(image)
 	if bytes then
-		binding.glib.dbusmenu_menuitem_property_set_byte_array(exported, ICON_DATA, bytes, #bytes)
+		binding.glib.dbusmenu_menuitem_property_set_byte_array(exported, "icon-data", bytes, #bytes)
 	else
-		binding.glib.dbusmenu_menuitem_property_remove(exported, ICON_DATA)
+		binding.glib.dbusmenu_menuitem_property_remove(exported, "icon-data")
 	end
 end
 

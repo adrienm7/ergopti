@@ -342,8 +342,7 @@
 			"RELATIVE_VALUE_LIMIT",
 			"KEY_CODE_MAX",
 			"MAX_DESCRIPTOR",
-			"LIMIT #2",
-			"ICON_RADIUS_PX"
+			"LIMIT #2"
 		]
 	},
 	"linux.path_name": {

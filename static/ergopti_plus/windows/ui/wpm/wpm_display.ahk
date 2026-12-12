@@ -80,9 +80,10 @@ class WPMWidgetConst {
     static MENUBAR_NEUTRAL_BG := ""
     static ICON_FONT_RATIO    := 0.0
     static ICON_INSET_RATIO   := 0.0
-    static ICON_RADIUS_RATIO  := 0.0
-    static ICON_MIN_WIDTH_SCALE := 0.0
     static ICON_DIGIT_GAP_RATIO := 0.0
+    ; ICON_RADIUS_RATIO and ICON_MIN_WIDTH_SCALE have no placeholder either:
+    ; WPMWidget_LoadSharedConst creates them from wpm [menubar], as IDLE_RESET_MS
+    ; below, so a read before the load raises instead of drawing with a zero.
     ; Timings: [ui] and [keystats].
     static IDLE_HIDE_MS       := 0
     static COLOR_HOLD_MS      := 0
