@@ -123,7 +123,7 @@ families:core core/network/engine/external_url_policy.ahk 1
 families:core core/network/proxy_override.ahk 1
 families:core core/ui/engine/native_dialogs.ahk 2
 families:core core/ui/engine/style.ahk 2
-families:core core/ui/engine/webview/utils.ahk 6
+families:core core/ui/engine/webview/utils.ahk 5
 families:core core/ui/engine/window_utils.ahk 6
 families:core infra/altgr_family.ahk 2
 families:core infra/hotpath_profiler.ahk 2

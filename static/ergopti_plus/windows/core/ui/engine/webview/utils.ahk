@@ -761,7 +761,7 @@ class WebViewHost {
 				if this._PauseFenced() || this.ResetDone || this.CloseRequested
 						return
 				if (this.Ready && this.HasOwnProp("WebView")) {
-						SetTimer(this._RunScript.Bind(this, Js), -1)
+						this._ScheduleScript(Js)
 				} else {
 						this.Queue.Push(Js)
 						if (this.Queue.Length > 200)
@@ -780,24 +780,28 @@ class WebViewHost {
 						OnResult.Call(false, "")
 						return false
 				}
-				SetTimer(this._RunScriptForResult.Bind(this, Js, OnResult), -1)
+				this._ScheduleScript(Js, OnResult)
 				return true
 		}
 
-		_RunScriptForResult(Js, OnResult) {
-				if this._PauseFenced() || !this.HasOwnProp("WebView") || this.ResetDone || this.CloseRequested {
-						OnResult.Call(false, "")
-						return
-				}
-				WebView_RunScriptAsync(this.WebView, Js, "WebViewHost." . this.AppId, OnResult, true)
+		; Runs one script on the next message-loop turn, out of the caller's
+		; callback; OnResult, when given, receives its completion value.
+		_ScheduleScript(Js, OnResult := 0) {
+				SetTimer(this._RunScript.Bind(this, Js, OnResult), -1)
 		}
 
-		_RunScript(Js) {
+		_RunScript(Js, OnResult := 0) {
 				; Suspend leaves native timers armed, including scripts admitted before
 				; the pause. Refuse at delivery as well as at queue admission.
-				if this._PauseFenced() || !this.HasOwnProp("WebView") || this.ResetDone || this.CloseRequested
+				if this._PauseFenced() || !this.HasOwnProp("WebView") || this.ResetDone || this.CloseRequested {
+						if OnResult
+								OnResult.Call(false, "")
 						return
-				WebView_RunScriptAsync(this.WebView, Js, "WebViewHost." . this.AppId)
+				}
+				if OnResult
+						WebView_RunScriptAsync(this.WebView, Js, "WebViewHost." . this.AppId, OnResult, true)
+				else
+						WebView_RunScriptAsync(this.WebView, Js, "WebViewHost." . this.AppId)
 		}
 
 		_FlushQueue() {
@@ -806,7 +810,7 @@ class WebViewHost {
 				this.Ready := true
 				for _, Js in this.Queue {
 						if this.HasOwnProp("WebView")
-								SetTimer(this._RunScript.Bind(this, Js), -1)
+								this._ScheduleScript(Js)
 				}
 				this.Queue := []
 		}

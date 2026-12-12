@@ -166,8 +166,8 @@ Test("WebView script: native error codes survive without their sensitive message
 
 class _WVSO_PausedHost extends WebViewHost {
 	Deliveries := 0
-	_RunScript(Js) {
-		try super._RunScript(Js)
+	_RunScript(Js, OnResult := 0) {
+		try super._RunScript(Js, OnResult)
 		finally this.Deliveries += 1
 	}
 }
