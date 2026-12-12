@@ -740,6 +740,7 @@ BootProfile_Stamp("Module includes initialised")
 #Include core/lifecycle/engine/dev_source.ahk
 #Include diagnostics/engine/field_run/field_run.ahk
 #Include core/lifecycle/engine/boot.ahk
+#Include core/lifecycle/engine/boot_hotkey_window.ahk
 BootProfile_Stamp("Paths and shared configuration loaded")
 #Include settings/engine/preferences/feature_state.ahk
 ; Settle parse-time personal includes before any process reveals the tray icon.
@@ -1411,6 +1412,10 @@ BootProfile_Mark("Metrics/keystats started")
 
 #Include infra/script_altgr_hotkeys.ahk
 BootProfile_StageBegin("layout and remaps")
+; Every dynamic hotkey of the stage is created suspended and the suspension
+; lifted once: AutoHotkey re-manifests all hotkeys after each enabled creation,
+; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
+BootHotkeyWindowOpen()
 _RegisterScriptAltGrHotkeys()
 ; Update the original static slots in place: creating runtime variants would
 ; move the direct digits behind the static typing tap-hold roll variants.
@@ -1453,6 +1458,7 @@ KeyboardShortcutsBindAll()
 CapsWordAutoOffReadConfig(_IniCache)
 BootProfile_Mark("LAYOUT: shortcut modules registered")
 #Include platform/remap.ahk
+BootHotkeyWindowClose()
 BootProfile_Mark("LAYOUT: tap-holds and navigation registered")
 #Include hotstrings/hotstrings.ahk
 StarSlotStart()

@@ -196,6 +196,7 @@ global _DefaultLogsDir := _LogsDir
 ; Boot stage profiler and the cross-driver diagnostic snapshot: definitions and
 ; two counters only, exercised by unit/diagnostics/ui/healthcheck/test_logging.ahk.
 #Include ../core/logger/engine/boot_profiler.ahk
+#Include ../core/lifecycle/engine/boot_hotkey_window.ahk
 #Include ../diagnostics/engine/field_run/startup_smoke.ahk
 #Include ../diagnostics/engine/reports/snapshot.ahk
 #Include ../diagnostics/engine/reports/issue_link.ahk
@@ -580,6 +581,7 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_bootstrap_publication_transaction.ahk
 #Include unit/menu/test_tray_startup_click_waits_for_input.ahk
 #Include unit/menu/test_tray_primary_click_opens_menu.ahk
+#Include unit/core/lifecycle/engine/test_boot_hotkey_window.ahk
 #Include unit/core/lifecycle/engine/test_boot_menu_wait_clock.ahk
 #Include unit/ai/menu/test_build_coordinator.ahk
 #Include unit/hotstrings/engine/catalogue/test_count_policy.ahk
