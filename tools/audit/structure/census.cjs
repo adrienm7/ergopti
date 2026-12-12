@@ -59,6 +59,10 @@ const EXEMPT = [
 	{ re: /\.app(\/|$)/, why: 'macOS application bundle layout' },
 	{ re: /(^|\/)tests\/corpus(\/|$)/, why: 'data corpus, one vector per file' },
 	{ re: /(^|\/)data\/locales$/, why: 'one catalogue per supported locale' },
+	{
+		re: /^_shared\/menu\/data\/row_icons\/flags$/,
+		why: 'one generated menu flag per supported locale (codegen-linux-menu-icons.cjs)'
+	},
 	{ re: /^_shared\/core\/ports$/, why: 'the port catalogue, one specification per port' },
 	{ re: /(^|\/)go\//, why: 'a Go package is one folder by language convention' },
 	{ re: /(^|\/)(__pycache__|node_modules|\.[^/]+)(\/|$)/, why: 'tool residue' }
