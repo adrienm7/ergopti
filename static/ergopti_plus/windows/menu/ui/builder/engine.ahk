@@ -443,9 +443,8 @@ ToggleFeatureV2(V2Path, Label := "", RebuildFn := 0) {
 	if Live
 		return MenuFollowLiveChange("Menu", RebuildFn)
 	; Still a reload: a switch outside the live hotstring rebuild and outside
-	; FeatureSwitchIsReadAtPress (the Ergopti emulation, a reload-only hotstring
-	; section, a personal shortcut) is read by hotkeys the boot registers once
-	; from it.
+	; FeatureSwitchIsReadAtPress (the Ergopti emulation, a personal shortcut) is
+	; read by hotkeys the boot registers once from it.
 	return ReloadPreservingSuspend()
 }
 
@@ -488,19 +487,14 @@ _HS_TryLiveToggleV2(V2Path) {
 		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is not a hotstring section → Reload.", V2Path)
 		return {handled: false, ok: true}
 	}
-	Group := _HS_DeriveLiveToggleGroup(V2Parts[2], V2Parts[3])
-	if _HS_IsReloadOnlyGroup(Group) {
-		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is reload-only → Reload.", Group)
-		return {handled: false, ok: true}
-	}
 	State := ReadFeatureStateV2(V2Path)
 	NewEnabled := !(State.Has("enabled") and State["enabled"])
 	; WriteFeatureV2 mutates the in-memory Features node AND persists to disk, so
 	; the rebuild below re-reads the new value with no Reload.
 	;
 	; A failed persist is handled here without rebuilding, then surfaced by the
-	; caller. Returning the same false used by the reload-only classifier used to
-	; trigger a second write and violate the abort-on-false transaction boundary.
+	; caller. Returning the "not handled" result instead used to trigger a second
+	; write and violate the abort-on-false transaction boundary.
 	if !_HS_WriteHotstringFamily(V2Path, NewEnabled) {
 		try LoggerError("Menu", "Live-toggle (v2) for '{1}' could not be persisted; the live state and registration remain unchanged.", V2Path)
 		return {handled: true, ok: false}

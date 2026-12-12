@@ -45,6 +45,11 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       at-rest encryption and the Hotstrings master (with the dead key ê and the multiple punctuation off): no
       « Rechargement… » notice, the tray shows the change at once and the next gesture, Ctrl+è chord, key or
       keystroke follows it; with the emulation off (AZERTY), Ctrl+è sends the picked letter at once too.
+- [ ] **Hotstring switches without a reload (2026-12-12):** with the driver running, switch « ê comme touche
+      morte », the multiple punctuation (« ... » → « … ») and the programmable hotstrings on and off from their rows,
+      then switch Réduction des distances, Autocorrection française, Hotstrings dynamiques and the Hotstrings master
+      with those sections on: no « Rechargement… » notice, and « êa », « abc... » and a personal programmable trigger
+      follow each switch at the next keystroke.
 
 ### Logs
 

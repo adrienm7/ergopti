@@ -1229,53 +1229,20 @@ _ConfigCandidateCategoryEnabled(CategoryTarget, Category) {
 		return ManifestDefaultFor("category_enabled." . _CategoryEnabledKey(Category))
 }
 
-; Hotstring sub-categories whose entire content the live rebuild can apply, so
-; flipping their master gate rebuilds in-process instead of Reloading. Rolls,
-; SFBsReduction, MagicKey (its J-to-star layout remap is retired) and Personal
-; always qualify. DistancesReduction, Autocorrection and DynamicHotstrings each
-; hold one section the rebuild does not apply (the E-circumflex dead key and the
-; multiple-punctuation rule, kept reload-only in hotstrings/engine/matcher/
-; live_toggle.ahk, and the programmable hotstrings with their own start owner):
-; their gate flips live while that section is off, since the flip then changes
-; nothing the rebuild misses (menu-live-apply-2026-12-09). The Hotstrings master
-; gates all of these at once, so it flips live only while all of them are off.
+; Whether a category gate covers hotstrings only, so flipping it rebuilds the
+; registry in-process instead of reloading. RegisterAllHotstrings re-evaluates
+; every section from the published Features, the Ê dead key and the « … » rule
+; included (HSE raw-callback hotstrings since their move off Hotstring()), and
+; re-runs UserHotstringsInit, which opens or closes the programmable hotstrings
+; from the gate just published. Every hotstring category and the Hotstrings
+; master therefore apply live; until 2026-12-12 a gate over the dead key, the
+; « … » rule or the programmable hotstrings reloaded while that section was on.
+; @param Category {String} Native category id.
+; @returns {Boolean}
 _IsLiveHotstringCategory(Category) {
-		static Live := Map("Rolls", true, "SFBsReduction", true, "MagicKey", true, "Personal", true)
-		; The multiple-punctuation rule moved to the French pack: both spellings
-		; are read, and the one the running Features resolves decides.
-		static Punctuation := ["hotstrings.french_autocorrection.multiple_punctuation_marks",
-				"hotstrings.autocorrection.multiple_punctuation_marks"]
-		static Guarded := Map(
-				"DistancesReduction", ["hotstrings.distances_reduction.dead_key_e_circumflex"],
-				"Autocorrection", Punctuation,
-				"FrenchAutocorrection", Punctuation,
-				"DynamicHotstrings", [ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE])
-		if Live.Has(Category)
-				return true
-		; The Hotstrings master gates every category at once: it flips live while
-		; every reload-only section is off in the user's own choice, which the
-		; master neither changes nor hides (menu-live-apply-2026-12-09).
-		if (Category == "Hotstrings") {
-				for Name, _ in Guarded
-						if !_IsGuardedSectionOff(Guarded[Name])
-								return false
-				return true
-		}
-		if !Guarded.Has(Category)
-				return false
-		return _IsGuardedSectionOff(Guarded[Category])
-}
-
-; Whether a reload-only section is off in the desired state, reading the first
-; of its spellings the running Features resolves. A section that resolves
-; nowhere cannot be proven off.
-_IsGuardedSectionOff(Paths) {
-		for Path in Paths {
-				State := ReadFeatureStateV2(Path)
-				if State.Has("enabled")
-						return !State["enabled"]
-		}
-		return false
+		global CATEGORY_FOLLOWS_HOTSTRINGS_MASTER
+		return Category == "Hotstrings" || CATEGORY_FOLLOWS_HOTSTRINGS_MASTER.Has(Category)
+				|| _MG_LoadSubCategories().Has(Category)
 }
 
 ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0) {
@@ -1313,10 +1280,8 @@ ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn
 	; Still reloading, each for a registration made once at start from the gate:
 	; Layout (the emulation's remaps, dead keys and row passthrough, registered
 	; with no criterion only when it is on at start, or the accented-letter
-	; chords in their place), Shortcuts (KeyboardShortcutsBindAll binds no
-	; keyboard slot while it is off at start), and the Hotstrings
-	; master or a hotstring category while a reload-only section it gates is on
-	; (_IsLiveHotstringCategory).
+	; chords in their place) and Shortcuts (KeyboardShortcutsBindAll binds no
+	; keyboard slot while it is off at start).
 	LoggerInfo("Menu", "Category {1} switched {2}: its registrations are made at start, reloading.",
 		Category, Bool ? "on" : "off")
 	return ReloadPreservingSuspend()
@@ -1488,10 +1453,6 @@ _HS_SelectionAppliesLive(Paths, FlippedGates) {
 	for Path in Paths {
 		Parts := StrSplit(Path, ".")
 		if Parts.Length != 3 || Parts[1] != "hotstrings" || Path == ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE
-			return false
-		if Parts[2] == "personal"
-			continue
-		if _HS_IsReloadOnlyGroup(_HS_DeriveLiveToggleGroup(Parts[2], Parts[3]))
 			return false
 	}
 	return true

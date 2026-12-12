@@ -401,9 +401,13 @@ complete before the rows land.
 
 ### project-hotstring-live-rebuild
 
-Section and category toggles rebuild the custom hotstring registry in-process.
-Native-engine and layout-backed features under `hotstrings.*` remain explicit
-reload-only exceptions. A submenu's « check all » / « uncheck all » follows the
+Section and category toggles rebuild the custom hotstring registry in-process,
+with no reload-only exception: the Ê dead key and the « … » rule are HSE
+raw-callback hotstrings `RegisterAllHotstrings` re-registers, and its
+`UserHotstringsInit` follows the published gate for the programmable hotstrings
+(the conservative blocklist that still reloaded them went on 2026-12-12). A new
+section that registers outside `RegisterAllHotstrings` must be made rebuildable,
+not given a reload path back. A submenu's « check all » / « uncheck all » follows the
 same rule (Windows `_ConfigCommitHotstringIntent` + `_HS_SelectionAppliesLive`):
 until 2026-10-17 every bulk click reloaded the Windows driver through the scope
 journal, which takes minutes on a real setup, and every click queued behind it

@@ -503,8 +503,7 @@ _MLA_GesturesSwitchIsLive() {
 }
 Test("menu live apply: the Gestures switch is live (menu-live-apply-2026-12-09)", _MLA_GesturesSwitchIsLive)
 
-; The TapHolds category, MagicKey and Personal flip live; a hotstring category
-; holding a reload-only section flips live only while that section is off.
+; The TapHolds category, MagicKey and Personal flip live.
 _MLA_CategorySwitchesAreLive() {
 	for Category in ["Rolls", "SFBsReduction", "MagicKey", "Personal"]
 		AssertTrue(_IsLiveHotstringCategory(Category), Category . " flips live")
@@ -525,35 +524,6 @@ _MLA_CategorySwitchesAreLive() {
 }
 Test("menu live apply: category switches follow live where their content allows (menu-live-apply-2026-12-09)",
 	_MLA_CategorySwitchesAreLive)
-
-; A hotstring category with a reload-only section flips live while it is off.
-_MLA_GuardedCategoryFollowsItsSection() {
-	global Features
-	Loc := FeatureDesiredLocateV2(Features, "hotstrings.french_autocorrection.multiple_punctuation_marks")
-	if !(Loc is Map)
-		Loc := FeatureDesiredLocateV2(Features, "hotstrings.autocorrection.multiple_punctuation_marks")
-	Assert(Loc is Map, "the multiple-punctuation section resolves under one of its spellings")
-	Node := Loc["v2_node"], Key := Loc["key"]
-	Saved := Node[Key]
-	try {
-		Node[Key] := (Node[Key] is Map) ? Node[Key] : false
-		if (Node[Key] is Map) {
-			SavedEnabled := Node[Key].Get("enabled", false)
-			Node[Key]["enabled"] := false
-			AssertTrue(_IsLiveHotstringCategory("FrenchAutocorrection"), "off: the category flips live")
-			Node[Key]["enabled"] := true
-			AssertFalse(_IsLiveHotstringCategory("FrenchAutocorrection"), "on: the category still reloads")
-			Node[Key]["enabled"] := SavedEnabled
-		} else {
-			Node[Key] := false
-			AssertTrue(_IsLiveHotstringCategory("FrenchAutocorrection"), "off: the category flips live")
-			Node[Key] := true
-			AssertFalse(_IsLiveHotstringCategory("FrenchAutocorrection"), "on: the category still reloads")
-		}
-	} finally Node[Key] := Saved
-}
-Test("menu live apply: a category with a reload-only section flips live while it is off (menu-live-apply-2026-12-09)",
-	_MLA_GuardedCategoryFollowsItsSection)
 
 ; The metrics privacy filters and excluded applications are read at each
 ; keystroke, so their rows apply live; before, each click reloaded the driver.
@@ -750,10 +720,11 @@ _MLA_SetSection(Path, On) {
 	return () => (Node[Key] := Saved)
 }
 
-; The Hotstrings master flips live while every reload-only section is off in
-; the user's choice, and still reloads while one is on. Before, it always
-; reloaded.
-_MLA_HotstringsMasterFollowsItsSections() {
+; Every hotstring gate flips live even while the Ê dead key, the « … » rule and
+; the programmable hotstrings are on: the rebuild re-registers the first two and
+; UserHotstringsInit follows the gate for the third. Until 2026-12-12 the
+; Hotstrings master and the categories holding them reloaded in that state.
+_MLA_HotstringGatesAreLiveWithEverySectionOn() {
 	global Features
 	Undo := []
 	SavedFeatures := Features
@@ -761,24 +732,27 @@ _MLA_HotstringsMasterFollowsItsSections() {
 	try {
 		for Path in ["hotstrings.distances_reduction.dead_key_e_circumflex",
 				"hotstrings.french_autocorrection.multiple_punctuation_marks",
-				"hotstrings.autocorrection.multiple_punctuation_marks",
 				ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE] {
-			Restore := _MLA_SetSection(Path, false)
+			Restore := _MLA_SetSection(Path, true)
 			if (Restore != "")
 				Undo.Push(Restore)
 		}
-		Assert(Undo.Length >= 3, "the reload-only sections resolve")
-		AssertTrue(_IsLiveHotstringCategory("Hotstrings"), "every reload-only section off: the master flips live")
-		Undo.Push(_MLA_SetSection("hotstrings.distances_reduction.dead_key_e_circumflex", true))
-		AssertFalse(_IsLiveHotstringCategory("Hotstrings"), "the dead key on: the master still reloads")
+		AssertEqual(3, Undo.Length, "the formerly reload-only sections resolve")
+		for Category in ["Hotstrings", "DistancesReduction", "FrenchAutocorrection", "DynamicHotstrings", "Personal"]
+			AssertTrue(_IsLiveHotstringCategory(Category), Category . " flips live")
+		for Category in ["Layout", "Shortcuts", "TapHolds", "KeyCombinations"]
+			AssertFalse(_IsLiveHotstringCategory(Category), Category . " is no hotstring gate")
+		AssertTrue(_HS_SelectionAppliesLive(["hotstrings.distances_reduction.dead_key_e_circumflex",
+			"hotstrings.french_autocorrection.multiple_punctuation_marks"], ["DistancesReduction"]),
+			"a selection with the dead key and the « … » rule rebuilds in-process")
 	} finally {
 		loop Undo.Length
 			Undo[Undo.Length - A_Index + 1].Call()
 		Features := SavedFeatures
 	}
 }
-Test("menu live apply: the Hotstrings master flips live while its reload-only sections are off (menu-live-apply-2026-12-09)",
-	_MLA_HotstringsMasterFollowsItsSections)
+Test("menu live apply: every hotstring gate is live with every section on (tray-live-rest-2026-12-12)",
+	_MLA_HotstringGatesAreLiveWithEverySectionOn)
 
 ; A switch every reader asks at the press (the AltGr layer, an emulated row,
 ; the selection wrap) applies live; the Ergopti emulation, registered at start
