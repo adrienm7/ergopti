@@ -10,7 +10,7 @@
 ; FEATURES & RATIONALE:
 ; 1. Single InputHook in pass-through mode (V flag) so the watcher observes
 ;    every keystroke without intercepting it.
-; 2. Throttled render (_PREFIX_RENDER_DEBOUNCE_MS) — the preview redraws at
+; 2. Throttled render ([tooltip] preview_render_throttle_ms) — the preview redraws at
 ;    most once per window, always from the latest buffer, and never inside a
 ;    keyboard callback (PREVIEW_RENDER_TIMER_PRIORITY).
 ; 3. Suppression depth counter (_PrefixWatcherSuppressed) — refcount semantics
@@ -109,13 +109,14 @@ global _MIN_PREFIX_LEN := 2
 ; matched. Pinned equal by tools/test/test-hotstring-buffer-cap-parity.cjs.
 global _MAX_BUFFER_LEN := 256
 
-; Coalescing window of the preview render. The first change after a render arms
-; ONE timer; every keystroke typed before it fires is folded into it, because the
-; flush reads the current buffer. A throttle, not a trailing debounce: a restart
-; on every key would postpone the preview for as long as typing continues. At
-; 1 ms nothing coalesced and every character paid a full render (2026-12-12:
-; ~40 ms of main-thread time per character, run inside the next OnChar).
-global _PREFIX_RENDER_DEBOUNCE_MS := 30
+; The coalescing window of the preview render is the shared
+; [tooltip] preview_render_throttle_ms (_shared/core/timing/data/constants.toml),
+; the same on the three drivers. The first change after a render arms ONE timer;
+; every keystroke typed before it fires is folded into it, because the flush
+; reads the current buffer. A throttle, not a trailing debounce: a restart on
+; every key would postpone the preview for as long as typing continues. At 1 ms
+; nothing coalesced and every character paid a full render (2026-12-12: ~40 ms
+; of main-thread time per character, run inside the next OnChar).
 ; Thread priority of the preview render timers (this flush and the tooltip
 ; request it queues). Below the keyboard callbacks' priority 0, so a render can
 ; never interrupt OnChar or a hook callback; it runs once they have returned.
@@ -2699,7 +2700,7 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 
 ; Ask the canonical engine oracle for the current completion decisions and
 ; project them into tooltip rows. The file catalogue is deliberately absent.
-; Throttled render scheduler — see _PREFIX_RENDER_DEBOUNCE_MS. The first
+; Throttled render scheduler — see [tooltip] preview_render_throttle_ms. The first
 ; keystroke arms a one-shot timer; the next ones find it armed and leave it, so
 ; a burst collapses into one render per window. The flush re-runs the lookup
 ; against the CURRENT buffer, so the coalesced render always reflects the latest
@@ -2707,11 +2708,13 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 ; (HSE_DispatchMatch) stays fully synchronous, and _ResetPrefixBuffer keeps its
 ; immediate hide so a fired hotstring's tooltip vanishes at once.
 _PrefixScheduleRender() {
-	global _PREFIX_RENDER_DEBOUNCE_MS
 	global _PrefixRenderScheduledGeneration, _PrefixRenderTimer
 	global _PrefixDeferredGeneration
 	global _PrefixRenderQueuedWallMs
 	QueuedWallMs := BootClockWallMs()
+	; Read outside the arming try below: a missing registry key must fail loudly,
+	; not read as a refused timer that leaves the preview silently undrawn.
+	ThrottleMs := TimingsGet("tooltip", "preview_render_throttle_ms")
 	PreviousCritical := Critical("On")
 	try {
 		_PrefixRenderQueuedWallMs := QueuedWallMs
@@ -2723,7 +2726,7 @@ _PrefixScheduleRender() {
 		; A new lifecycle gets a new immutable owner.
 		TimerCancel(_PrefixRenderTimer)
 		_PrefixRenderScheduledGeneration := _PrefixDeferredGeneration
-		try _PrefixRenderTimer := TimerAfter(_PREFIX_RENDER_DEBOUNCE_MS / 1000,
+		try _PrefixRenderTimer := TimerAfter(ThrottleMs / 1000,
 			_PrefixRenderFlush.Bind(_PrefixDeferredGeneration),
 			PREVIEW_RENDER_TIMER_PRIORITY)
 		catch {
@@ -2756,7 +2759,7 @@ _PrefixCancelRender() {
 _PrefixRenderFlush(Generation := unset) {
 	global _PrefixWatcherSuppressed, HSE_Suppressed
 	global _PrefixRenderScheduledGeneration, _PrefixRenderTimer
-	global _PrefixRenderQueuedWallMs, _PREFIX_RENDER_DEBOUNCE_MS
+	global _PrefixRenderQueuedWallMs
 	QueuedWallMs := 0
 	if !IsSet(Generation)
 		Generation := _PrefixRenderScheduledGeneration
@@ -2780,7 +2783,7 @@ _PrefixRenderFlush(Generation := unset) {
 		return
 	if QueuedWallMs > 0
 		HotPath_RecordLatency("Prefix.RenderQueue", BootClockWallMs() - QueuedWallMs,
-			_PREFIX_RENDER_DEBOUNCE_MS)
+			TimingsGet("tooltip", "preview_render_throttle_ms"))
 	; Skip while a send burst is in flight: TooltipShow is a ~20-55 ms Gui rebuild
 	; (Build + Present + DWM border) that pumps the message loop, so running it
 	; during an expansion could let the preview straddle the burst. The fire path

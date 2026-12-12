@@ -46,9 +46,17 @@ _TDB_Constant(Name) {
 	return M[1] + 0
 }
 
+; The preview throttle is the shared registry's, read the way the driver reads it.
+_TDB_PreviewThrottleMs() {
+	global _TimingsCache
+	if (Type(_TimingsCache) != "Map")
+		TimingsLoadShared()
+	return TimingsGet("tooltip", "preview_render_throttle_ms")
+}
+
 _TDB_TheDebounceKeepsTheUiaGateReachable() {
 	global _TDB_MIN_IDLE_MARGIN_MS
-	PrefixMs := _TDB_Constant("_PREFIX_RENDER_DEBOUNCE_MS")
+	PrefixMs := _TDB_PreviewThrottleMs()
 	RenderMs := _TDB_Constant("TOOLTIP_RENDER_DEBOUNCE_MS")
 	IdleMs := _TDB_Constant("TOOLTIP_UIA_IDLE_REQUIRED_MS")
 
@@ -92,7 +100,7 @@ _TDB_TheArmedDelayIsNotComputed() {
 	; preview path the previous render is ALWAYS older than 75 ms, so this is not
 	; a coalescing optimisation at all — it deletes the delay outright.
 	Assert(InStr(Body, "_LastRenderTick") == 0,
-		"TooltipShow must not shorten its deferral based on when the last render happened. Two preview renders are always at least _PREFIX_RENDER_DEBOUNCE_MS apart, so such a check always takes the short branch: the effect is to remove the debounce entirely from the one path it is load-bearing on")
+		"TooltipShow must not shorten its deferral based on when the last render happened. Two preview renders are always at least [tooltip] preview_render_throttle_ms apart, so such a check always takes the short branch: the effect is to remove the debounce entirely from the one path it is load-bearing on")
 }
 
 
@@ -115,11 +123,11 @@ _A0720B4_PositionCacheOutlivesTheDebounce() {
 		return M[1] + 0
 	}
 	CacheMs   := Get("TOOLTIP_POSITION_CACHE_MS")
-	PrefixMs  := Get("_PREFIX_RENDER_DEBOUNCE_MS")
+	PrefixMs  := _TDB_PreviewThrottleMs()
 	RenderMs  := Get("TOOLTIP_RENDER_DEBOUNCE_MS")
 
 	Assert(CacheMs > PrefixMs + RenderMs,
-		"TOOLTIP_POSITION_CACHE_MS (" . CacheMs . ") must EXCEED the combined debounce gating the preview path (_PREFIX_RENDER_DEBOUNCE_MS " . PrefixMs . " + TOOLTIP_RENDER_DEBOUNCE_MS " . RenderMs . "). Otherwise the cache is always past its expiry when consulted and never hits, so every preview render in a caret-less app pays a fresh unbounded out-of-proc UIA COM round-trip on the thread that serves the keyboard hook")
+		"TOOLTIP_POSITION_CACHE_MS (" . CacheMs . ") must EXCEED the combined debounce gating the preview path (preview_render_throttle_ms " . PrefixMs . " + TOOLTIP_RENDER_DEBOUNCE_MS " . RenderMs . "). Otherwise the cache is always past its expiry when consulted and never hits, so every preview render in a caret-less app pays a fresh unbounded out-of-proc UIA COM round-trip on the thread that serves the keyboard hook")
 }
 Test("tooltip: the position cache outlives the debounce that gates it (F-17)",
 	_A0720B4_PositionCacheOutlivesTheDebounce)

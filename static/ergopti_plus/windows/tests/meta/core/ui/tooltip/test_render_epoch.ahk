@@ -28,7 +28,7 @@ Test_TooltipShowDebouncesHeavyRenderWork() {
 	; The literal is asserted deliberately, and the assertion below now says why.
 	; It reads like a mechanism check — "defer via a timer" would be the obvious
 	; weaker form — but the exact delay IS the guarantee here: the preview render
-	; must land _PREFIX_RENDER_DEBOUNCE_MS + TOOLTIP_RENDER_DEBOUNCE_MS after the
+	; must land preview_render_throttle_ms + TOOLTIP_RENDER_DEBOUNCE_MS after the
 	; last character in order to clear TOOLTIP_UIA_IDLE_REQUIRED_MS, and a
 	; computed delay satisfies "defer via a timer" while breaking that. The
 	; relationship itself is pinned by test_debounce_is_load_bearing.ahk.

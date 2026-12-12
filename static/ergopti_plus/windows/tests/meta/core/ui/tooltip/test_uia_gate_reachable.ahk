@@ -30,7 +30,7 @@ _TUGR_ConstantFromSource(Name) {
 }
 
 _TUGR_TheIdleGateIsReachable() {
-	PrefixMs := _TUGR_ConstantFromSource("_PREFIX_RENDER_DEBOUNCE_MS")
+	PrefixMs := _TDB_PreviewThrottleMs()
 	RenderMs := _TUGR_ConstantFromSource("TOOLTIP_RENDER_DEBOUNCE_MS")
 	IdleMs   := _TUGR_ConstantFromSource("TOOLTIP_UIA_IDLE_REQUIRED_MS")
 

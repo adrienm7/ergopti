@@ -262,15 +262,18 @@ Test("tooltip reuse: an in-place update costs a fraction of a rebuild (preview-w
 
 _TPWR_KeystrokesFoldIntoOneArmedRender() {
 	global _PrefixRenderTimer, _PrefixRenderScheduledGeneration, _PrefixDeferredGeneration
-	global _PREFIX_RENDER_DEBOUNCE_MS, PREVIEW_RENDER_TIMER_PRIORITY
+	global PREVIEW_RENDER_TIMER_PRIORITY, _TimingsCache
+	if (Type(_TimingsCache) != "Map")
+		TimingsLoadShared()
+	ThrottleMs := TimingsGet("tooltip", "preview_render_throttle_ms")
 	_PrefixCancelRender()
 	try {
 		AssertTrue(_PrefixScheduleRender(), "the first keystroke arms the render")
 		Handle := _PrefixRenderTimer
 		AssertTrue(Handle is Map, "the armed render has a timer handle")
-		AssertEqual(-_PREFIX_RENDER_DEBOUNCE_MS, Handle["Interval"],
-			"the render waits the named coalescing window")
-		AssertEqual(30, _PREFIX_RENDER_DEBOUNCE_MS, "the window is 30 ms (maintainer decision 2026-12-12)")
+		AssertEqual(-ThrottleMs, Handle["Interval"],
+			"the render waits the shared coalescing window, [tooltip] preview_render_throttle_ms")
+		AssertEqual(30, ThrottleMs, "the window is 30 ms (maintainer decision 2026-12-12)")
 		AssertTrue(PREVIEW_RENDER_TIMER_PRIORITY < 0,
 			"the render runs below the keyboard callbacks' priority 0, so it never interrupts one")
 		AssertEqual(PREVIEW_RENDER_TIMER_PRIORITY, Handle["Priority"],

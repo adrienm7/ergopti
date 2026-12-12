@@ -275,6 +275,16 @@ val_chord_release_timeout_ms = 5000
 # Windows: the tooltip dequeue poll during a dequeue cycle. AHK: core/ui/ui/tooltip/core.ahk.
 dequeue_poll_ms = 100
 
+# The hotstring preview draws at most once per this window while typing
+# (maintainer decision 2026-12-12). The first keystroke arms one render; later
+# keystrokes fold into it and it draws the latest rows, off the keyboard
+# callback. A throttle, not a trailing debounce: typing never postpones it.
+# AHK: hotstrings/engine/matcher/inputhook.ahk _PrefixScheduleRender.
+# HS:  ai/engine/bridge.lua PREVIEW_RENDER_THROTTLE_SEC, and the keyDown
+#      dismissal of core/ui/ui/tooltip/hotstring.lua.
+# LX:  core/ui/ui/tooltip/preview.lua RENDER_THROTTLE_SEC.
+preview_render_throttle_ms = 30
+
 # The hotstring and LLM tooltip durations, their decrement and their floor are
 # declared once, in _shared/core/ui/data/tooltip/constants.toml [timing], which every
 # driver reads. They are not repeated here: the copies this section used to hold
