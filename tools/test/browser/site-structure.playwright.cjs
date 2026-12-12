@@ -429,6 +429,17 @@ async function exerciseRedirects(page, origin, basePath) {
 			/http-equiv=["']?refresh/i,
 			'Former address ' + from + ' refreshes only without JavaScript'
 		);
+		// No client app boots on a prerendered redirect page, which is leaving:
+		// SvelteKit's start wrote history and loaded its modules while the inline
+		// replacement was pending, and WebKit stayed on the former address (or
+		// failed those loads as internal errors). An anchor moved off a live
+		// page (/#keyboard_frequences) is forwarded by that page's own app.
+		if (html.includes('__ergoptiLegacyRedirect'))
+			assert.doesNotMatch(
+				html,
+				/rel=["']?modulepreload|__sveltekit_|type=["']?module/i,
+				'Former address ' + from + ' boots no client app'
+			);
 		// The redirect replaces the location while the first page is still
 		// loading; a long-lived page then sometimes never settled its next
 		// navigation, so each former address opens in a page of its own.
@@ -942,7 +953,9 @@ async function runEngine(engine, site, basePath) {
 				context.setDefaultTimeout(15000);
 				context.on('weberror', (error) => errors.push(error.error().message));
 				context.on('console', (message) => {
-					if (message.type() === 'error') errors.push(message.text());
+					// The page that logged it, so a failure names the address.
+					if (message.type() === 'error')
+						errors.push(message.text() + ' (' + message.location().url + ')');
 				});
 				context.on('response', (response) => {
 					if (new URL(response.url()).origin === origin && response.status() >= 400)

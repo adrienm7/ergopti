@@ -9,7 +9,11 @@ GitHub Pages serves the site without a server, so the redirect runs in the
 page: an inline script replaces the location before anything renders and
 carries the anchor along, sending an anchor that moved to another sub-page
 to that sub-page; a meta refresh covers visitors without JavaScript, and a
-client-side navigation follows the same map once the page mounts. A target
+client-side navigation follows the same map once the page mounts. Each route
+that renders it sets csr = false, so the prerendered page boots no client
+app: nothing writes history or loads modules while the inline replacement is
+pending (WebKit dropped the redirect under SvelteKit's start), and the mount
+fallback runs only when the app itself navigates to a former address. A target
 may carry a query (/studio/essayer?layout=ergopti), the visited address's own
 query added after it.
 ==============================================================================

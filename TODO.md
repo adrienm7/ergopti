@@ -52,13 +52,6 @@ probe made linear. They close on the first `main` analysis that holds the fixes.
       `layout.game_keys_apps` and `game_chat_*`). Manifest maps are now saved as one value, as on Linux and Windows
       (Windows quotes its keys). The retired `hotstrings.modules.*` keys of that boot were reported by v1.1.2 (no v27
       step yet): v27 migrates the macOS header shape, no reload of v1.1.3 reported them.
-- [ ] **Site former-address redirect, intermittent on WebKit** (main run 48182074123 and dev run 48154770855, both
-      green on rerun): `site-structure` saw `/benchmarks` stay on `/benchmarks/` instead of `/ergopti/benchmarks`,
-      and once logged eight « WebKit encountered an internal error » resource loads. Suspect: the redirect page keeps
-      loading after its inline `location.replace`, SvelteKit boots and writes history (`history.replaceState`, the
-      `trailingSlash: 'always'` slash), and WebKit cancels the pending navigation. Not reproduced on Windows WebKit
-      with the target held back 3 s; reproduce on Linux WebKit first. Then have the console listener record
-      `message.location().url`, and disable history writes once the page is leaving.
 - [ ] **GitHub issues** (maintainer approval needed before posting): after v1.1.3, answer and close #114 (quit
       crash), #113 (`{clipboard}` exists; example `https://docs.google.com/spreadsheets/d/{clipboard|trim}/`, empty
       variable notice a7f3d7fbb9, macOS refused-template notice 3eb0fc590a) and #106 (already fixed). #115 is closed.

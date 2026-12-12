@@ -19,7 +19,8 @@
  * 3. Site: the Studio lists the tab, frames the page, follows the layout
  *    picked; the Disposition Ergopti's « Essayer » opens the tab on Ergopti;
  *    /ergopti/utilisation redirects there and the former anchors follow, a
- *    visited query kept after the target's.
+ *    visited query kept after the target's; every former address prerenders
+ *    without the client app (csr = false).
  * 4. Page: index.html loads its scripts in order, and every layout_try.* key
  *    the page shows exists in the 21 locales with English's placeholders.
  * ==============================================================================
@@ -271,6 +272,22 @@ test('the site lists the tab, frames the page and redirects the former page ther
 		former.includes('<LegacyRedirect from="/ergopti/utilisation" />'),
 		'the former page redirects'
 	);
+	// A former address boots no client app: SvelteKit's start wrote history
+	// and loaded modules while the inline replacement was pending, and WebKit
+	// then stayed on the former address.
+	const legacyRoutes = Object.keys(nav.LEGACY_PAGES);
+	for (const from of legacyRoutes) {
+		const dir = path.join(REPO_ROOT, 'src', 'routes', ...from.split('/').filter(Boolean));
+		assert.ok(
+			read(path.join(dir, '+page.svelte')).includes(`<LegacyRedirect from="${from}" />`),
+			`${from} renders the redirect`
+		);
+		assert.match(
+			read(path.join(dir, '+page.js')),
+			/^export const csr = false;$/m,
+			`${from} prerenders without the client app`
+		);
+	}
 });
 
 test('the page loads its scripts in order and its strings exist in 21 locales', () => {
