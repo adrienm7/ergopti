@@ -159,7 +159,7 @@ _LRWT_NativeNotification() {
 ; and shutdown stops it.
 _LRWT_DriverWiring() {
 	Source := _DriverSourceNoComments()
-	Timer := RegExMatch(Source, "m)^SetTimer\(CheckKeyboardLayoutChange, _LAYOUT_POLL_INTERVAL_MS\)")
+	Timer := RegExMatch(Source, 'm)^SetTimer\(HotPath_TimerSpan\("Layout\.Poll", CheckKeyboardLayoutChange\), _LAYOUT_POLL_INTERVAL_MS\)')
 	Start := RegExMatch(Source, "m)^LayoutRegistryWatch_Start\(CheckKeyboardLayoutChange\)")
 	AssertTrue(Timer > 0 && Start > Timer, "the entry starts the watch on the layout poll's capture, the poll kept")
 	AssertTrue(InStr(_StripFullLineComments(_DriverFuncBody("Ergopti_OnShutdown")), "LayoutRegistryWatch_Stop()") > 0,
