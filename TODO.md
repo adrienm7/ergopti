@@ -434,19 +434,26 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 - [ ] **Slowness, Windows boot.** The passes of 17 to 22 November cut the configuration, AI catalogue, JSON,
       InputHook table and logger redaction stages (`tools/dev/bench-ahk-startup.cjs`; each pass's figures are in
       `git log -p -- TODO.md`). The tray menu is built before readiness by decision (« Windows boot: keyboard before
-      tray » in `docs/memory/maintainer-decisions.md`). Measured and left, largest first: the script parse, linear in
-      code volume (about 0.18 ms per KB, 11.9 MB over 577 files; dead code is about 46 KB, so only a smaller include
-      graph or a worker helps); hotstring registration, about 0.5 ms per cached row with its case variants and no
-      single hotspot (« Trimming per-row work in the Windows hotstring registrars » in
-      `docs/memory/rejected_proposals.md`); the two `.keylayout` parses, about 130 ms, interpreter cost per tag and
-      attribute; each additional personal hotstring file, a full `TOML_ParseDocument` at discovery (60-120 ms for
-      37 KB, kept for the menu's metadata questions) and about 140 ms of registration; the boot full save just after
-      the ready line (`_SaveFullConfigDeferred`, about 990 Mcycles, measured once); the AI catalogue (deferring it
-      means a lazy accessor for its 184 readers). The PC timings and the macOS field points `rerun_2026_11_02` and
-      `main_thread_holds` are in the TODO-tests files. Also left from the 2026-12-04 handover: the config-transition
-      journal check, about 1.2 s per reload (needs the guarded file access owner's review); the metrics-stage wait
-      (its step timing is logged since 77d72ec9de: read the maintainer's next boot log); the reload gap (the successor
-      boots paused and takes over at ready; two-writer and hook-order risks noted).
+      tray » in `docs/memory/maintainer-decisions.md`). 2026-12-12: AutoHotkey re-manifests every hotkey after each
+      enabled `Hotkey()` call, so the layout stage's ~1,500 dynamic variants cost the square of their number; the
+      stage now creates them suspended and lifts the suspension once (`BootHotkeyWindowOpen`). Live reloads on the
+      maintainer's PC (loaded, interleaved): `layout_and_remaps` 1,578-1,719 ms → 657-735 ms, the 517 emulation
+      variants 200-314 ms → 51-56 ms, boot 7.8-8.0 s → 5.9-6.7 s. The isolated bench and the startup smoke boot
+      quarantined (suspended), so they never saw this cost: read layout figures from a live reload. Measured and
+      left, largest first: the script parse, 1.9-2.4 s on a loaded PC, linear in code volume (about 0.18 ms per KB;
+      dead code is about 46 KB, so only a smaller include graph or a worker helps); hotstring registration, 0.9-1.2 s
+      (HSE, no AutoHotkey hotkeys; « Trimming per-row work in the Windows hotstring registrars » in
+      `docs/memory/rejected_proposals.md`); the ★ broker's 36 variants, about 190 ms after the window, left outside
+      it because `StarSlotStart` records the pause in its admission; the reload handover, about 400 ms from the close
+      request to the successor's auto-execute (old OnExit about 110 ms, its process exit 115 ms after its last log
+      line, then about 180 ms of successor load; the hotkey count does not change the exit, measured); the two
+      `.keylayout` parses, about 130 ms; each additional personal hotstring file, a full `TOML_ParseDocument` at
+      discovery (60-120 ms for 37 KB) and about 140 ms of registration; the boot full save just after the ready
+      line (`_SaveFullConfigDeferred`); the AI catalogue (deferring it means a lazy accessor for its 184 readers).
+      The PC timings and the macOS field points `rerun_2026_11_02` and `main_thread_holds` are in the TODO-tests
+      files. Also left from the 2026-12-04 handover: the config-transition journal check (needs the guarded file
+      access owner's review); the metrics-stage wait; the reload gap (the successor boots paused and takes over at
+      ready; two-writer and hook-order risks noted).
 - [ ] **[RELEASE] Before publishing.** On a quiet PC with no resident driver: the whole AHK suite,
       `npm run test:ahk-tray-rows-read-as-text`, every live check including `quit-over-a-log-flush`, the JS, macOS and
       Linux suites, and a Windows field report with a driver.

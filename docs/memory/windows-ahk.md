@@ -369,6 +369,18 @@ new owner in `BOOT_WORK_OWNERS` only with its reason, and compare boots by the s
 `process_cpu` of the BootProfile resource lines over interleaved baseline and
 candidate runs on the smoke fixtures, never by one wall-clock run.
 
+### project-ahk-dynamic-hotkeys-cost-their-square
+
+AutoHotkey re-manifests every hotkey after each enabled `Hotkey()` call, so
+creating N enabled variants costs O(N²): 1,500 took 3.7 s in a standalone
+probe, 0.19 s created suspended plus 26 ms for the one manifest the lift does.
+Off variants and suspended processes skip most of it, which is why the isolated
+bench and the startup smoke (both quarantined, suspended) never showed the
+layout stage's 1.6 s. Action: create a block of boot hotkeys inside
+`BootHotkeyWindowOpen`/`Close` (core/lifecycle/engine/boot_hotkey_window.ahk),
+keep any step that reads `A_IsSuspended` at start (the ★ broker) outside it,
+and judge hotkey registration cost from a live reload, not from the bench.
+
 ### project-compiled-first-launch-extraction-takes-seconds
 
 The compiled exe's first launch expands its bundle of several hundred files
