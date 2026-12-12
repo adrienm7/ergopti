@@ -38,8 +38,6 @@
 
 ; How long a browser whose provider exceeded the worker deadline is not asked.
 global _HSE_INLINE_BACKOFF_MS := 30000
-; Process name → tick of its last timeout.
-global _HSE_InlineBackoff := Map()
 ; Test seam: Map("ready", () => Boolean, "ask", (Host, OnAnswer) => Boolean,
 ; "control_class", () => String, "run", (Fn) => void). 0 uses the desktop.
 global _HSE_INLINE_PORTS := 0
@@ -47,7 +45,7 @@ global _HSE_INLINE_PORTS := 0
 ; Installs the test ports, or restores the desktop with 0.
 ; @param Ports {Map|Integer} The ports named above, or 0.
 HSE_InlineCompletionConfigure(Ports := 0) {
-	global _HSE_INLINE_PORTS, _HSE_InlineBackoff
+	global _HSE_INLINE_PORTS
 	if Ports != 0 {
 		if !(Ports is Map)
 			throw TypeError("HSE_InlineCompletionConfigure expects a Map of ports or 0.")
@@ -56,7 +54,15 @@ HSE_InlineCompletionConfigure(Ports := 0) {
 				throw ValueError("The inline completion port '" . Name . "' must be callable.")
 	}
 	_HSE_INLINE_PORTS := Ports
-	_HSE_InlineBackoff := Map()
+	_HSE_InlineBackoff().Clear()
+}
+
+; Process name → tick of its last timeout: a cache created with its first
+; lookup, so it needs no initialization.
+; @returns {Map}
+_HSE_InlineBackoff() {
+	static Ticks := Map()
+	return Ticks
 }
 
 
@@ -166,7 +172,7 @@ _HSE_InlineAskWorker(Host, OnAnswer) {
 ; @param Erase {Integer} The Backspaces the plan sends.
 ; @returns {Boolean}
 HSE_InlineCompletionWanted(Host, Erase) {
-	global _HSE_InlineBackoff, _HSE_INLINE_BACKOFF_MS
+	global _HSE_INLINE_BACKOFF_MS
 	Process := StrLower(Host["Exe"])
 	; The process name first: any other application pays no window read.
 	if Erase < 1 || !_HsTplBrowserProcesses().Has(Process)
@@ -174,10 +180,11 @@ HSE_InlineCompletionWanted(Host, Erase) {
 	Ports := _HSE_InlinePorts()
 	if !HSE_InlineCompletionHostAsks(Host["Exe"], Ports["control_class"].Call(), Erase)
 		return false
-	if _HSE_InlineBackoff.Has(Process) {
-		if !TickExpired64(_HSE_InlineBackoff[Process], _HSE_INLINE_BACKOFF_MS)
+	Backoff := _HSE_InlineBackoff()
+	if Backoff.Has(Process) {
+		if !TickExpired64(Backoff[Process], _HSE_INLINE_BACKOFF_MS)
 			return false
-		_HSE_InlineBackoff.Delete(Process)
+		Backoff.Delete(Process)
 	}
 	return Ports["ready"].Call() ? true : false
 }
@@ -193,7 +200,6 @@ HSE_InlineCompletionSchedule(Owner, Host, Runner, DelayMs) {
 	Ports := _HSE_InlinePorts()
 	Answered := false
 	OnAnswer(SelectedLength, Status) {
-		global _HSE_InlineBackoff
 		if Answered
 			return
 		Answered := true
@@ -203,7 +209,7 @@ HSE_InlineCompletionSchedule(Owner, Host, Runner, DelayMs) {
 			try LoggerDebug("HSE", "An inline completion of {1} character(s) is selected: one more Backspace clears it.",
 				SelectedLength)
 		if (Status == "timeout") {
-			_HSE_InlineBackoff[StrLower(Host["Exe"])] := A_TickCount
+			_HSE_InlineBackoff()[StrLower(Host["Exe"])] := A_TickCount
 			try LoggerInfo("HSE", "The inline completion of '{1}' was not read in time; it is not asked for {2} ms.",
 				Host["Exe"], _HSE_INLINE_BACKOFF_MS)
 		} else if (Status == "failed")

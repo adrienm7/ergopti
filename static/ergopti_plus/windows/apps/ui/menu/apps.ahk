@@ -29,10 +29,6 @@ global BUNDLED_APPS := [
 	Map("id", "encryptor", "name", "Encryptor", "description_key", "menu.apps.encrypt_desc", "send_to", true)
 ]
 
-; Session cache of each app's menu icon by id: the "HICON:*" handle the row
-; carries, or "" once loading failed, so the failure is logged once and not at
-; every rebuild.
-global _BundledAppsIconCache := Map()
 
 
 
@@ -136,9 +132,9 @@ BundledApps_IconPath(App) {
  *     row is still shown, without an icon, and the error is logged.
  */
 BundledApps_MenuIcon(App, LoadFn := 0) {
-	global _BundledAppsIconCache
-	if _BundledAppsIconCache.Has(App["id"])
-		return _BundledAppsIconCache[App["id"]]
+	Cache := BundledApps_IconCache()
+	if Cache.Has(App["id"])
+		return Cache[App["id"]]
 	Path := BundledApps_IconPath(App)
 	Icon := ""
 	try {
@@ -153,8 +149,19 @@ BundledApps_MenuIcon(App, LoadFn := 0) {
 		LoggerError("Menu", "The icon of bundled app '{1}' could not be loaded; its row is shown without one: {2}",
 			App["name"], Err.Message)
 	}
-	_BundledAppsIconCache[App["id"]] := Icon
+	Cache[App["id"]] := Icon
 	return Icon
+}
+
+/**
+ * The session cache of each app's menu icon by id: the "HICON:*" handle the row
+ * carries, or "" once loading failed, so the failure is logged once and not at
+ * every rebuild. Created with the first lookup, so it needs no initialization.
+ * @returns {Map}
+ */
+BundledApps_IconCache() {
+	static Cache := Map()
+	return Cache
 }
 
 ; Loads an .ico as an icon handle at the requested size.

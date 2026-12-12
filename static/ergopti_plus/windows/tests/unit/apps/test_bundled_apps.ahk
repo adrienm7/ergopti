@@ -448,11 +448,11 @@ Test("(bundled-apps-tray) starts each app in its own process and writes the Encr
 ; and one that cannot be loaded is logged, never dropped in silence: the row
 ; still shows, without an icon.
 _BAT_RowsCarryAppIcons() {
-	global _BundledAppsIconCache
-	Saved := _BundledAppsIconCache
+	Cache := BundledApps_IconCache()
+	Saved := Cache.Clone()
 	Lines := []
 	try {
-		_BundledAppsIconCache := Map()
+		Cache.Clear()
 		for App in BUNDLED_APPS
 			AssertTrue(FileExist(BundledApps_IconPath(App)) != "", "the icon of " . App["name"] . " ships")
 		Rows := BundledApps_Rows()
@@ -476,7 +476,7 @@ _BAT_RowsCarryAppIcons() {
 		AssertEqual("", BundledApps_MenuIcon(Missing))
 		AssertEqual(1, Lines.Length, "the failure is logged once, not at every rebuild")
 		Unreadable := Map("id", BUNDLED_APPS[1]["id"], "name", "Unreadable")
-		_BundledAppsIconCache := Map()
+		Cache.Clear()
 		AssertEqual("", BundledApps_MenuIcon(Unreadable, (Path, Options) => 0), "an unreadable icon draws none")
 		AssertEqual(2, Lines.Length, "the unreadable icon is logged")
 
@@ -487,7 +487,9 @@ _BAT_RowsCarryAppIcons() {
 		AssertTrue(InStr(Lines[3], "Undrawable"), "the log names the row: " . Lines[3])
 	} finally {
 		LoggerClearTestSink()
-		_BundledAppsIconCache := Saved
+		Cache.Clear()
+		for Id, Icon in Saved
+			Cache[Id] := Icon
 	}
 }
 Test("(bundled-apps-icons) each Applications row carries its app's icon and a missing one is logged", _BAT_RowsCarryAppIcons)
