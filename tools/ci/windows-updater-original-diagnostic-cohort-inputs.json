@@ -46,7 +46,7 @@
 	"source_sha256": {
 		"static/ergopti_plus/windows/_generated/update_channels.ahk": "64524205e75307c2a7fa72eac735ae75980313763b226bfeedbea6cf6fd4e5c2",
 		"static/ergopti_plus/windows/_generated/update_schedule.ahk": "2931c8ab7767ba1572e6806ac5d97c2250d7ce1876b082c215157b8b49818529",
-		"static/ergopti_plus/windows/settings/engine/io.ahk": "6705ad7db123fcd9809ca520d399841c385e176a99206e7c34796870cad0a355",
+		"static/ergopti_plus/windows/settings/engine/io.ahk": "6db308ea6f09c14ff823d5cf9d880209f0c4b0ae5e0044d2d08f5af63ceb44ec",
 		"static/ergopti_plus/windows/settings/engine/migration/migrate.ahk": "19ca55e744ee55a9529a6e13e6e53a1e2d61a72cfaf54160bebb3608464c221b",
 		"static/ergopti_plus/windows/settings/engine/migration/transition_runtime.ahk": "e6b200b7c669e80081348095932f0b12502673942929be01174b08b9e0357616",
 		"static/ergopti_plus/windows/settings/engine/publication/write_lease.ahk": "7d278afefdf2225df01d07100f3359f86ae2675335ea2b8368a71c2f1fa6f7ff",
@@ -59,7 +59,7 @@
 		"static/ergopti_plus/windows/modules/updater/release_install.ahk": "f34e2007bf5102e54cf823c8d7a0d6a12ba0b907308f4df8778de3428dbcb962",
 		"static/ergopti_plus/windows/modules/updater/schedule.ahk": "3d24c004fbc90a5b78e51cda901611390271b57da285dac77f1014285630f961",
 		"static/ergopti_plus/windows/modules/updater/self_update.ahk": "ab35989dce8dfa4fdfec534669527ea9d6465dd4459ebc935e30ffec629bed6a",
-		"static/ergopti_plus/windows/tests/run_all.ahk": "e3981a02f266def07e4022f9da74feac80ea3312559ae3e5aa9930bd4ad94d6c",
+		"static/ergopti_plus/windows/tests/run_all.ahk": "f9b290b1408645ea78a01e03e5225e333023d47d911fbc59011da0613a17fba1",
 		"static/ergopti_plus/windows/tests/test_framework.ahk": "e28073cba809a507e1d9f71e4b464e28c2cc98ed91cf5eeb2c3b1ba58e9573ba",
 		"static/ergopti_plus/windows/tests/unit/test_config_scope_manifest.ahk": "f430f3eb8de371b81f9f871f0fac17040833b8cedf1519746fd852852007c023",
 		"static/ergopti_plus/windows/tests/unit/test_updater.ahk": "01662ae4e36fbcd5981dc19363d241b068d1dbb70999e8fac03852b69fedbf4d",
@@ -70,7 +70,7 @@
 	"diagnostic_only": true,
 	"private_cost_fixture_admitted": false,
 	"role": "candidate",
-	"source_pin_base": "88258dc57612b40c4e532e7a3c6c4fa307e8028b",
+	"source_pin_base": "08405310439c7cd026d901886d96dc883663753f",
 	"runtime_qualification": "UNRUN",
 	"source_authority": "Pins are data; actual HEAD/Git object/API/artifact receiving remains independently required."
 }
