@@ -401,7 +401,7 @@ class HotPathSlowGate {
 /** Static ownership: a message-pumping Bundle_Init reaches the profiler before this file's initializers. */
 _HotPathNestingOwner() {
 	static Owner := { Tracker: HotPathNesting(_HotPathReportSlow, 1000.0 / PerfClockFrequency()),
-		Gate: HotPathSlowGate(), Culprit: 0 }
+		Gate: HotPathSlowGate(), Culprit: 0, TimerSpan: 0 }
 	return Owner
 }
 
@@ -434,7 +434,47 @@ HotPath_TakeStallCulprit() {
 	Owner := _HotPathNestingOwner()
 	Culprit := Owner.Culprit
 	Owner.Culprit := 0
+	; The watchdog interrupted a timer span: the hold it measured ended inside it.
+	if IsObject(Span := Owner.TimerSpan) {
+		ElapsedMs := (PerfClockTicks() - Span.Start) * Owner.Tracker.MsPerUnit
+		if !IsObject(Culprit) || (ElapsedMs > Culprit.OwnMs)
+			Culprit := { Segment: Span.Segment . " (still running)", OwnMs: ElapsedMs, TotalMs: ElapsedMs,
+				Parent: "timer" }
+	}
 	return Culprit
+}
+
+/**
+ * Wraps a timer callback in a stall span: a repeating timer runs on the thread
+ * that answers the keyboard hook, outside any keystroke segment, so a slow tick
+ * was the « no [HotPath] segment » of the stall alarm (field report #119). The
+ * span logs nothing by itself; a tick at or past the slow threshold is offered
+ * to the stall alarm as its culprit, and a tick the watchdog interrupts is named
+ * as still running. Keep the returned closure to cancel the timer.
+ * @param {String} Label Segment name, inventoried with the other segments.
+ * @param {Func} Fn The timer callback.
+ * @returns {Closure} The callback to schedule.
+ */
+HotPath_TimerSpan(Label, Fn) {
+	if !HasMethod(Fn, "Call")
+		throw TypeError("A timer span needs a callable.", -1)
+	return (Params*) => _HotPathRunTimerSpan(Label, Fn, Params)
+}
+
+_HotPathRunTimerSpan(Label, Fn, Params) {
+	global _HOTPATH_SLOW_MS
+	Owner := _HotPathNestingOwner()
+	Outer := Owner.TimerSpan
+	Span := { Segment: Label, Start: PerfClockTicks() }
+	Owner.TimerSpan := Span
+	try return Fn.Call(Params*)
+	finally {
+		Owner.TimerSpan := Outer
+		ElapsedMs := (PerfClockTicks() - Span.Start) * Owner.Tracker.MsPerUnit
+		if IsSet(_HOTPATH_SLOW_MS) && (ElapsedMs >= _HOTPATH_SLOW_MS)
+				&& (!IsObject(Owner.Culprit) || (ElapsedMs > Owner.Culprit.OwnMs))
+			Owner.Culprit := { Segment: Label, OwnMs: ElapsedMs, TotalMs: ElapsedMs, Parent: "timer" }
+	}
 }
 
 /**
@@ -451,6 +491,7 @@ _HotPathResetForTest() {
 	}
 	Owner.Gate.Reset()
 	Owner.Culprit := 0
+	Owner.TimerSpan := 0
 }
 
 

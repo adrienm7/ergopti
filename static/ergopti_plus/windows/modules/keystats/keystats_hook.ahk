@@ -1085,14 +1085,14 @@ KL_Hook_Start() {
 
 		; Bind the flush callback once and keep the reference around so
 		; SetTimer(…, 0) can stop it cleanly later.
-		KLHook.flush_timer := KL_Hook_Tick.Bind()
+		KLHook.flush_timer := HotPath_TimerSpan("KL.Flush", KL_Hook_Tick.Bind())
 		SetTimer(KLHook.flush_timer, KLHookConst.FLUSH_PERIOD_MS)
 
 		; Project the canonical focus snapshot from memory on a resident timer. The
 		; metrics owner seeds its bounded snapshot before KL_Hook_Start, so the first
 		; keystroke has context without any target-window call on this path.
 		KL_Hook_RefreshContext(true)
-		KLHook.context_timer := KL_Hook_RefreshContext.Bind()
+		KLHook.context_timer := HotPath_TimerSpan("KL.ContextRefresh", KL_Hook_RefreshContext.Bind())
 		SetTimer(KLHook.context_timer, KLHookConst.CONTEXT_REFRESH_MS)
 }
 

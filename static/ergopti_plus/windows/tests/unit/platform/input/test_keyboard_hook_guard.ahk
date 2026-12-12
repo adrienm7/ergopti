@@ -24,7 +24,8 @@
 ; A port recording every native call: "idle" the physical idle time, "busy" a
 ; synthetic hold or an input transaction, "fail" a refused reinstall, "now" the
 ; watchdog clock in ms, "input_idle" the idle time of any input, "timeout" the
-; registry value and "culprit" the profiler's slow segment. "timers" maps each
+; registry value, "culprit" the profiler's slow segment and "modal" the time a
+; native menu held since the last tick. "timers" maps each
 ; scheduled callback to its period.
 _KHGT_Port(State) {
 	Install() {
@@ -44,15 +45,20 @@ _KHGT_Port(State) {
 		State["culprit"] := 0
 		return Taken
 	}
+	Modal() {
+		Taken := State["modal"]
+		State["modal"] := 0
+		return Taken
+	}
 	return Map("idle", () => State["idle"], "busy", () => State["busy"],
 		"install", Install, "schedule", Schedule,
 		"now_ms", () => State["now"], "input_idle", () => State["input_idle"],
-		"hook_timeout", () => State["timeout"], "culprit", Culprit)
+		"hook_timeout", () => State["timeout"], "culprit", Culprit, "modal_ms", Modal)
 }
 
 _KHGT_State() {
 	return Map("idle", 60000, "busy", false, "fail", false, "installs", 0, "timers", Map(),
-		"now", 1000.0, "input_idle", 60000, "timeout", "", "culprit", 0)
+		"now", 1000.0, "input_idle", 60000, "timeout", "", "culprit", 0, "modal", 0)
 }
 
 ; The running guard's reinstall tick.
@@ -313,3 +319,101 @@ Test("keyboard hook guard: a stall past the hook timeout alarms with its culprit
 Test("keyboard hook guard: an unmeasured stall, a quiet stall and a system sleep",
 	_KHGT_StallWithoutCulpritOrInput)
 Test("keyboard hook guard: a real slow callback is caught by the stall watchdog", _KHGT_RealSlowCallbackIsCaught)
+
+; Field report #119: a 3.9 s tray menu, with the pointer moving over it, was
+; reported as a leaking stall and made a reinstall due. The menu's own loop
+; answers the hook's #HotIf requests and takes the keys: no key can leak.
+_KHGT_MenuIsNotAStall() {
+	State := _KHGT_State()
+	State["timeout"] := 300
+	State["idle"] := TimingsGet("adapters", "keyboard_hook_reinstall_idle_ms")
+	KeyboardHookGuard_Start(_KHGT_Port(State))
+	try {
+		Watch := _KHGT_Watch()
+		State["now"] += 3950
+		State["input_idle"] := 5
+		State["modal"] := 3850.0
+		Lines := _KHGT_Capture(Watch)
+		AssertEqual("", _KHGT_FindLine(Lines, "Keyboard hook stall"), "a gap the menu explains is no stall")
+		Assert(_KHGT_FindLine(Lines, "behind a native menu") != "", "it says the menu held the timers")
+		AssertEqual(0, State["installs"], "no reinstall is due after a menu")
+		State["now"] += 100
+		Watch.Call()
+		AssertEqual(0, State["installs"], "still none at the next idle tick")
+		State["now"] += 3950
+		State["modal"] := 1000.0
+		Line := _KHGT_FindLine(_KHGT_Capture(Watch), "Keyboard hook stall")
+		Assert(InStr(Line, "past LowLevelHooksTimeout 300 ms") > 0,
+			"a hold the menu explains only in part is still a stall: " . Line)
+	} finally KeyboardHookGuard_Stop()
+}
+
+; The modal accounting: an open loop counts up to the take and goes on counting.
+_KHGT_ModalLoopAccounting() {
+	global _KeyboardHookGuardModal
+	Saved := _KeyboardHookGuardModal
+	_KeyboardHookGuardModal := { open_ms: 0, ms: 0.0 }
+	try {
+		AssertEqual(0, KeyboardHookGuard_TakeModalMs(50), "no menu, no time")
+		KeyboardHookGuard_NoteModalLoop(true, 100)
+		KeyboardHookGuard_NoteModalLoop(true, 150)
+		AssertEqual(300, KeyboardHookGuard_TakeModalMs(400), "an open menu counts up to the take, from its first open")
+		KeyboardHookGuard_NoteModalLoop(false, 450)
+		AssertEqual(50, KeyboardHookGuard_TakeModalMs(900), "then only the rest of it, up to its close")
+		AssertEqual(0, KeyboardHookGuard_TakeModalMs(1000), "a closed menu is counted once")
+	} finally _KeyboardHookGuardModal := Saved
+}
+
+; Field report #119 named no culprit: the hold came from no keystroke segment.
+; A repeating timer wrapped in a stall span is named, with the real profiler.
+_KHGT_SlowTimerSpanIsTheCulprit() {
+	_HotPathResetForTest()
+	State := _KHGT_State()
+	State["timeout"] := 40
+	State["input_idle"] := 0
+	Port := _KHGT_Port(State)
+	MsPerTick := 1000.0 / PerfClockFrequency()
+	Port["now_ms"] := () => PerfClockTicks() * MsPerTick
+	Port["culprit"] := HotPath_TakeStallCulprit
+	SlowTick() {
+		Deadline := PerfClockTicks() + 250 / MsPerTick
+		while (PerfClockTicks() < Deadline)
+			continue
+	}
+	Timer := HotPath_TimerSpan("KhgtSlowTimer", SlowTick)
+	KeyboardHookGuard_Start(Port)
+	try {
+		Captured := []
+		LoggerSetTestSink((Line) => Captured.Push(Line))
+		try {
+			_KHGT_Watch().Call()
+			Timer.Call()
+			_KHGT_Watch().Call()
+		} finally LoggerClearTestSink()
+		Line := _KHGT_FindLine(Captured, "Keyboard hook stall")
+		Assert(InStr(Line, "KhgtSlowTimer (") > 0 && InStr(Line, "parent timer") > 0,
+			"the slow timer is the culprit: " . Line)
+		AssertEqual("", _KHGT_FindLine(Captured, "Slow KhgtSlowTimer"), "a span writes no slow line of its own")
+		; The watchdog interrupting a span still running names it so.
+		Inner() {
+			_KHGT_Watch().Call()
+		}
+		_HotPathResetForTest()
+		Captured := []
+		LoggerSetTestSink((Line) => Captured.Push(Line))
+		try {
+			Nested := HotPath_TimerSpan("KhgtRunningTimer", () => (SlowTick(), Inner()))
+			Nested.Call()
+		} finally LoggerClearTestSink()
+		Line := _KHGT_FindLine(Captured, "Keyboard hook stall")
+		Assert(InStr(Line, "KhgtRunningTimer (still running)") > 0, "a running span is named: " . Line)
+	} finally {
+		KeyboardHookGuard_Stop()
+		_HotPathResetForTest()
+	}
+}
+
+Test("keyboard hook guard: a native menu is not a hook stall (issue-119-menu)", _KHGT_MenuIsNotAStall)
+Test("keyboard hook guard: native menu time is counted once (issue-119-menu)", _KHGT_ModalLoopAccounting)
+Test("keyboard hook guard: a slow timer span is named as the stall culprit (issue-119-timer-span)",
+	_KHGT_SlowTimerSpanIsTheCulprit)

@@ -350,9 +350,9 @@ KL_AV_Start(TimerFn := SetTimer) {
 		return KL_TimerGroupStart(KLAVState, [
 				Map("property", "warmup_fn", "callback", KL_AV_FastTick.Bind(),
 						"period", -3000),
-				Map("property", "fast_fn", "callback", KL_AV_FastTick.Bind(),
+				Map("property", "fast_fn", "callback", HotPath_TimerSpan("KL.AVVolume", KL_AV_FastTick.Bind()),
 						"period", KLAVConst.AVSTATE_TICK_MS),
-				Map("property", "slow_fn", "callback", KL_AV_SlowTick.Bind(),
+				Map("property", "slow_fn", "callback", HotPath_TimerSpan("KL.AVCapture", KL_AV_SlowTick.Bind()),
 						"period", KLAVConst.SLOW_TICK_MS)
 		], TimerFn, "audio-video state")
 }

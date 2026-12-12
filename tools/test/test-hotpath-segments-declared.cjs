@@ -101,7 +101,20 @@ const INVENTORY = {
 		'the host-to-page half of the webview bridge — ExecuteScriptAsync is named async but the COM marshalling is not free, and this is what pushes the init payload',
 	'UIA.SelectionPoll': 'the idle UI-Automation selection poll',
 	'Metrics.FocusRefresh':
-		'the canonical 20 Hz focus snapshot — WM_GETTEXT has a 5 ms SendMessageTimeoutW deadline and every partial identity fails privacy closed'
+		'the canonical 20 Hz focus snapshot — WM_GETTEXT has a 5 ms SendMessageTimeoutW deadline and every partial identity fails privacy closed',
+	// Stall spans (HotPath_TimerSpan): repeating timers on the thread that answers the
+	// keyboard hook, named by the stall alarm instead of « no [HotPath] segment » (#119).
+	'Layout.Poll':
+		'the one-second keyboard layout poll, with its privacy filter and AltGr family follow',
+	'KL.AVVolume': 'the one-second master volume poll of the metrics',
+	'KL.AVCapture': 'the screen capture process scan of the metrics',
+	'KL.Topology': 'the window geometry poll of the metrics',
+	'KL.Flush': 'the keystats buffer flush every 200 ms',
+	'KL.ContextRefresh': 'the keystats focus projection every 250 ms',
+	'Process.FocusPoll': 'the process lifecycle poll every 250 ms (foreground process and title)',
+	'WPM.TrayReadout': 'the notification-area WPM icon repaint (Shell_NotifyIcon to Explorer)',
+	'KeyboardHookGuard.Tick':
+		'the periodic forced reinstall of the keyboard hook, which re-registers every hotkey'
 };
 
 const errors = [];
@@ -121,7 +134,7 @@ const declared = new Map();
 for (const f of walk(WIN)) {
 	const rel = path.relative(ROOT, f).replace(/\\/g, '/');
 	const src = fs.readFileSync(f, 'utf8');
-	for (const m of src.matchAll(/HotPath_LogIfSlow\(\s*"([^"]+)"/g)) {
+	for (const m of src.matchAll(/HotPath_(?:LogIfSlow|TimerSpan)\(\s*"([^"]+)"/g)) {
 		if (!declared.has(m[1])) declared.set(m[1], rel);
 	}
 }

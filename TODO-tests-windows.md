@@ -73,6 +73,11 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       `keyboard_hook_reinstall_idle_ms` of the next pause rather than at the next minute's tick; the same suspension
       without typing logs a WARNING « no key leaked » and no reinstall. In the tester's zip after a « :p », read the
       stall line's culprit.
+- [ ] **No stall in a browser's address bar through the day (#119, metrics on):** with Chrome and Edge open for
+      hours, type in the address bar and in pages, twenty words at a time: no native character before the Ergopti
+      one, no late key, the layout applied at once. Open the tray menu for a few seconds while moving the pointer:
+      the log says « behind a native menu », not « Keyboard hook stall ». Any remaining « Keyboard hook stall » line
+      names a culprit (a segment, or a timer span such as `Layout.Poll`, `KL.Flush`, `Process.FocusPoll`); send it.
 - [ ] **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
       ★ hotstring fires, the key beside P types j, AltGr+Shift on that key starts the ¨ dead key (¨ then e gives ë);
       with « Ergopti », the first key types j and the second starts ¨.

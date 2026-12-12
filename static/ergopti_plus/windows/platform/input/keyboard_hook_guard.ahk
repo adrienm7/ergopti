@@ -57,6 +57,14 @@
 ;    its physical idle clock grows by itself and the gate opens even while the
 ;    person types. A gap as long as the reinstall interval is a system sleep,
 ;    not a stall.
+; 10. A native menu (the tray menu) runs its own message loop on the main
+;    thread: AutoHotkey runs no timer inside it, but the loop still delivers the
+;    hook's #HotIf requests (AHK_HOT_IF_EVAL is answered by the window
+;    procedure, script2.cpp), and the keys go to the menu. A gap the menu
+;    explains is logged as such, with no reinstall: it held no key (field
+;    report #119 read a 3.9 s menu as a leak).
+; 11. A repeating timer wrapped in HotPath_TimerSpan is named as the culprit
+;    of a stall it caused, still running or not.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -76,6 +84,10 @@
 ; previous watchdog tick), "reinstall_due", and "reinstalls", "skips" and
 ; "stalls" (counts).
 global _KeyboardHookGuard := 0
+; Native modal loops (menus) since the last watchdog tick: "open_ms" the
+; performance-counter time the open one started (0 when none), "ms" the closed
+; ones' total.
+global _KeyboardHookGuardModal := { open_ms: 0, ms: 0.0 }
 
 
 
@@ -100,7 +112,7 @@ KeyboardHookGuard_Start(Port := 0) {
 		throw Error("The keyboard hook guard is already running.", -1)
 	if !(Port is Map)
 		Port := _KeyboardHookGuardNativePort()
-	for Name in ["idle", "busy", "install", "schedule", "now_ms", "input_idle", "hook_timeout", "culprit"] {
+	for Name in ["idle", "busy", "install", "schedule", "now_ms", "input_idle", "hook_timeout", "culprit", "modal_ms"] {
 		if !Port.Has(Name) || !HasMethod(Port[Name], "Call")
 			throw ValueError("The keyboard hook guard port has no callable '" . Name . "'.", -1)
 	}
@@ -112,10 +124,11 @@ KeyboardHookGuard_Start(Port := 0) {
 		"timeout_ms", KeyboardHookGuard_TimeoutMs(Port["hook_timeout"].Call()),
 		"last_ms", Port["now_ms"].Call(), "reinstall_due", false,
 		"reinstalls", 0, "skips", 0, "stalls", 0)
-	Guard["tick"] := _KeyboardHookGuardTick.Bind(Guard)
+	Guard["tick"] := HotPath_TimerSpan("KeyboardHookGuard.Tick", _KeyboardHookGuardTick.Bind(Guard))
 	Guard["watch_tick"] := _KeyboardHookGuardWatch.Bind(Guard)
-	; A slow segment reported before the start is not this interval's culprit.
+	; A slow segment or a menu before the start is not this interval's.
 	Port["culprit"].Call()
+	Port["modal_ms"].Call()
 	_KeyboardHookGuard := Guard
 	Port["schedule"].Call(Guard["tick"], Guard["interval_ms"])
 	Port["schedule"].Call(Guard["watch_tick"], Guard["watch_ms"])
@@ -246,14 +259,62 @@ _KeyboardHookGuardWatch(Guard) {
 	Guard["last_ms"] := Now
 	; Taken at every tick, so a segment named is one of this interval only.
 	Culprit := Port["culprit"].Call()
+	ModalMs := Port["modal_ms"].Call()
 	if (GapMs >= Guard["interval_ms"]) {
 		try LoggerInfo("KeyboardHookGuard",
 			"The stall watchdog resumed after {1} ms, as long as a system sleep: not judged as a stall.", Round(GapMs))
+	} else if (GapMs >= Guard["timeout_ms"]) && (GapMs - ModalMs < Guard["timeout_ms"]) {
+		try LoggerInfo("KeyboardHookGuard",
+			"The stall watchdog waited {1} ms behind a native menu open for {2} ms: its loop answered the keyboard hook and took the keys, so none leaked.",
+			Round(GapMs), Round(ModalMs))
 	} else if (GapMs >= Guard["timeout_ms"]) {
 		KeyboardHookGuard_ReportStall(Guard, GapMs, Port["input_idle"].Call(), Culprit)
 	}
 	if Guard["reinstall_due"] && (KeyboardHookGuard_BusyReason(Port, Guard["idle_ms"]) == "")
 		_KeyboardHookGuardReinstall(Guard, "after a stall")
+}
+
+/**
+ * Records a native menu loop opening or closing (WM_ENTERMENULOOP and
+ * WM_EXITMENULOOP): the watchdog does not take the time it spent as a hold.
+ * @param {Boolean} Open True when the loop starts.
+ * @param {Number} NowMs Test seam: the performance counter in milliseconds.
+ */
+KeyboardHookGuard_NoteModalLoop(Open, NowMs := unset) {
+	global _KeyboardHookGuardModal
+	Now := IsSet(NowMs) ? NowMs : _KeyboardHookGuardNowMs()
+	if Open {
+		if !_KeyboardHookGuardModal.open_ms
+			_KeyboardHookGuardModal.open_ms := Now
+		return
+	}
+	if _KeyboardHookGuardModal.open_ms {
+		_KeyboardHookGuardModal.ms += Now - _KeyboardHookGuardModal.open_ms
+		_KeyboardHookGuardModal.open_ms := 0
+	}
+}
+
+/**
+ * Hands over the time native menu loops held since the last call, an open one
+ * counted up to now, and starts the next interval.
+ * @param {Number} NowMs Test seam: the performance counter in milliseconds.
+ * @returns {Number} Milliseconds.
+ */
+KeyboardHookGuard_TakeModalMs(NowMs := unset) {
+	global _KeyboardHookGuardModal
+	Now := IsSet(NowMs) ? NowMs : _KeyboardHookGuardNowMs()
+	Taken := _KeyboardHookGuardModal.ms
+	_KeyboardHookGuardModal.ms := 0.0
+	if _KeyboardHookGuardModal.open_ms {
+		Taken += Now - _KeyboardHookGuardModal.open_ms
+		_KeyboardHookGuardModal.open_ms := Now
+	}
+	return Taken
+}
+
+_KeyboardHookGuardNowMs() {
+	static MsPerTick := 1000.0 / PerfClockFrequency()
+	return PerfClockTicks() * MsPerTick
 }
 
 /**
@@ -272,7 +333,7 @@ KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit) {
 	Named := IsObject(Culprit)
 		? Format("{1} ({2:.1f} ms own, {3:.1f} ms total, parent {4})",
 			Culprit.Segment, Culprit.OwnMs, Culprit.TotalMs, Culprit.Parent)
-		: "no [HotPath] segment: a #HotIf criterion, a Critical section or a native call outside the profiler"
+		: "no [HotPath] segment: a #HotIf criterion, a Critical section, a native call outside the profiler or a backlog of window events"
 	if (InputIdleMs >= GapMs) {
 		try LoggerWarn("HotPath",
 			"Keyboard hook stall: the main thread was held {1}-{2} ms against LowLevelHooksTimeout {3} ms; no input arrived, so no key leaked. Culprit: {4}.",
@@ -342,18 +403,19 @@ _KeyboardHookGuardLedgersBusy() {
 
 ; The live port: the idle clocks, the hook itself, the repeating timers
 ; (TimerSetCallback; a period of 0 ends one), the performance counter in
-; milliseconds, the registry timeout and the profiler's culprit.
+; milliseconds, the registry timeout, the profiler's culprit and the time native
+; menu loops held.
 _KeyboardHookGuardNativePort() {
-	MsPerTick := 1000.0 / PerfClockFrequency()
 	return Map(
 		"idle", () => A_TimeIdlePhysical,
 		"busy", _KeyboardHookGuardInputBusy,
 		"install", () => InstallKeybdHook(true, true),
 		"schedule", TimerSetCallback,
-		"now_ms", () => PerfClockTicks() * MsPerTick,
+		"now_ms", _KeyboardHookGuardNowMs,
 		; Any input, injected or not: a removed hook no longer updates the
 		; physical clock, and a leaked key is input all the same.
 		"input_idle", () => A_TimeIdle,
 		"hook_timeout", () => RegRead("HKCU\Control Panel\Desktop", "LowLevelHooksTimeout", ""),
-		"culprit", HotPath_TakeStallCulprit)
+		"culprit", HotPath_TakeStallCulprit,
+		"modal_ms", KeyboardHookGuard_TakeModalMs)
 }

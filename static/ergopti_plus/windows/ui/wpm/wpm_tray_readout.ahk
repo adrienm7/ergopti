@@ -154,7 +154,8 @@ WPMTrayReadout_Start() {
 		else
 			LoggerWarn("WPMTrayReadout", "TaskbarCreated could not be registered; an Explorer restart drops the readout until the next toggle.")
 	}
-	WPMTrayReadout._timer := TimerEvery(WPMWidgetConst.MENUBAR_TICK_MS / 1000, WPMTrayReadout_Tick)
+	WPMTrayReadout._timer := TimerEvery(WPMWidgetConst.MENUBAR_TICK_MS / 1000,
+		HotPath_TimerSpan("WPM.TrayReadout", WPMTrayReadout_Tick))
 	LoggerInfo("WPMTrayReadout", "WPM notification-area readout started.")
 	return true
 }

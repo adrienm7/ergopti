@@ -41,6 +41,27 @@ when a native key leaked.
 It is unproven on a real Windows desktop (no AutoHotkey in the cloud
 container): confirm that a held modifier survives a tick and that a hook
 removed on purpose comes back.
+The watchdog measures late timers, not the hook itself: AutoHotkey answers the
+hook's `AHK_HOT_IF_EVAL` in the window procedure (v2.0 `script2.cpp`), so a
+native menu's loop keeps serving the hook while no timer runs. The tray menu
+reports its loop to `KeyboardHookGuard_NoteModalLoop` and a gap it explains is
+logged as a menu, not a stall (#119). Repeating timers that can be slow are
+wrapped in `HotPath_TimerSpan` so a stall names them.
+
+### project-no-system-wide-winevent-floods
+
+Every out-of-context WinEvent a system-wide hook receives is delivered to the
+main thread, ahead of the timers and among the sent messages that carry the
+hook's `#HotIf` requests. A browser with its accessibility tree on (Chrome
+enables it for the first UI Automation client, and the secure-field probe is
+one) raises `EVENT_OBJECT_NAMECHANGE` by the thousand per second; a local
+flood of 15,000 events a second with an empty callback delayed timers by
+343 ms and a sent message by 64 ms (2026-12-12). The metrics focus cache
+hooked that event system-wide; field report #119 (latency, native key before
+the remapped one, worse through the day, worst in Chrome's address bar)
+followed. Action: never hook a high-rate object event system-wide; read the
+state at the moment it matters (the caption is compared at read time) or scope
+the hook to one process.
 
 ### project-ahk-tickcount-is-native64
 

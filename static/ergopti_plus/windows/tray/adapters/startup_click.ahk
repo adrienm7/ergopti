@@ -69,10 +69,13 @@ class TrayStartupClick {
 			this.MenuLoopAt := A_TickCount
 			this.MenuLoopOpen := true
 			try BootProfile_MenuNavigation(true)
+			; The stall watchdog does not read the menu's time as a hook stall.
+			try KeyboardHookGuard_NoteModalLoop(true)
 			try LoggerStart("TrayMenu", "Native menu navigation started; AHK timers are blocked.")
 		} else if (msg == 0x212 && this.MenuLoopOpen) {
 			this.MenuLoopOpen := false
 			try BootProfile_MenuNavigation(false)
+			try KeyboardHookGuard_NoteModalLoop(false)
 			try LoggerSuccess("TrayMenu", "Native menu navigation ended after {1} ms; AHK timers can resume.",
 				TickElapsed(this.MenuLoopAt))
 		}

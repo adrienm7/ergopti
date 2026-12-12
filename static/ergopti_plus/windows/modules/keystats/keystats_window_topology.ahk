@@ -446,7 +446,7 @@ KL_Topo_ResetObservation() {
 
 KL_Topo_Start(TimerFn := SetTimer) {
 		return KL_TimerGroupStart(KLTopo, [
-				Map("property", "tick_fn", "callback", KL_Topo_Tick.Bind(),
+				Map("property", "tick_fn", "callback", HotPath_TimerSpan("KL.Topology", KL_Topo_Tick.Bind()),
 						"period", KLTopoConst.TOPO_TICK_MS)
 		], TimerFn, "window topology")
 }

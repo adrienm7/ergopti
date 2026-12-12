@@ -18,7 +18,7 @@ _LPNA_Statements(Source) {
 	for Line in StrSplit(Source, "`n", "`r") {
 		if RegExMatch(Line, "^global _LAYOUT_POLL_INTERVAL_MS := [0-9]+$")
 			Declarations.Push(Line)
-		if RegExMatch(Line, "^SetTimer\(CheckKeyboardLayoutChange, _LAYOUT_POLL_INTERVAL_MS\)$")
+		if RegExMatch(Line, '^SetTimer\(HotPath_TimerSpan\("Layout\.Poll", CheckKeyboardLayoutChange\), _LAYOUT_POLL_INTERVAL_MS\)$')
 			Arms.Push(Line)
 	}
 	AssertEqual(1, Declarations.Length, "one executable layout cadence owner is required")
@@ -42,6 +42,8 @@ _LPNA_RunChild(Statements) {
 	ReceiptLiteral := StrReplace(Receipt, Chr(96), Chr(96) . Chr(96))
 	Code := '#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#ErrorStdOut`n'
 	Code .= 'global Observed := 0`nCheckKeyboardLayoutChange() {`n global Observed`n Observed += 1`n}`n'
+	; The stall span is the profiler's; the probe arms the callback it wraps.
+	Code .= 'HotPath_TimerSpan(Label, Fn) => Fn`n'
 	; Relative ASCII error receipt avoids a second embedded-path dependency.
 	Code .= 'OnError(_LPNA_ChildError)`n_LPNA_ChildError(Err, *) {`n try FileAppend(SubStr(Err.Message, 1, 1024), "error.txt", "UTF-8-RAW")`n finally ExitApp(1)`n}`n'
 	Code .= Statements

@@ -1848,7 +1848,8 @@ CheckKeyboardLayoutChange() {
 				inputBusy, LayoutPollPort())
 }
 AltGrFamilyStartFollowing()
-SetTimer(CheckKeyboardLayoutChange, _LAYOUT_POLL_INTERVAL_MS)
+; A stall span: a slow poll is named by the keyboard hook stall alarm.
+SetTimer(HotPath_TimerSpan("Layout.Poll", CheckKeyboardLayoutChange), _LAYOUT_POLL_INTERVAL_MS)
 ; The poll stays the backstop; the watch captures a registry change at once.
 LayoutRegistryWatch_Start(CheckKeyboardLayoutChange)
 ; Windows removes a slow low-level hook in silence: reinstall it while idle.
