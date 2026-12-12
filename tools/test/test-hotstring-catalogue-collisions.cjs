@@ -13,6 +13,12 @@
  * reason, in _shared/hotstrings/data/catalogue/collision_allowlist.json; a
  * listed override that no longer occurs fails too, so the list stays true.
  *
+ * It also fails on a shipped entry that changes nothing: one whose output is
+ * its trigger without its ★ (typing « c★ » would just give « c »), and one
+ * whose output is exactly its trigger unless the allowlist's masks name it
+ * with its reason (`arrê` hides `rrê` > `rru` inside « arrête »). A listed
+ * mask that no longer occurs fails too.
+ *
  * The detection is the JavaScript port of the drivers' collision report
  * (_shared/hotstrings/engine/matcher/collisions.lua, windows
  * matcher/collisions.ahk): it replays their shared corpus,
@@ -222,6 +228,27 @@ function compare(overrides, allowed) {
 	};
 }
 
+/**
+ * The shipped entries that change nothing a user typed: those whose output is
+ * their trigger without its ★, and the exact identities no listed mask names.
+ * @param {object[]} records Records (trigger, output, label).
+ * @param {object[]} masks Allowlisted masks (trigger, label).
+ * @returns {{noops: object[], unlisted: object[], stale: object[]}} The findings.
+ */
+function noopEntries(records, masks) {
+	const id = (r) => `${r.trigger}\u0000${r.label}`;
+	const listed = new Set(masks.map(id));
+	const identities = records.filter((r) => r.output === r.trigger);
+	const found = new Set(identities.map(id));
+	return {
+		noops: records.filter(
+			(r) => r.trigger.includes('★') && r.output === r.trigger.replaceAll('★', '')
+		),
+		unlisted: identities.filter((r) => !listed.has(id(r))),
+		stale: masks.filter((m) => !found.has(id(m)))
+	};
+}
+
 // ==============================
 // ======= 3/ Checks ============
 // ==============================
@@ -265,24 +292,62 @@ function main() {
 		'a planted override is caught'
 	);
 
-	const report = detect(shippedRecords());
+	for (const mask of allowlist.masks)
+		assert.ok(
+			typeof mask.why === 'string' && mask.why.length > 20,
+			`${mask.trigger}: an allowed mask says why`
+		);
+
+	// The no-op gate can fail: a ★ entry giving its bare trigger back and an
+	// unlisted identity, beside a listed mask (report of 2026-12-09, « c → c »).
+	const plantedNoops = noopEntries(
+		[
+			{ trigger: 'c★', output: 'c', label: 'a.one' },
+			{ trigger: 'cest', output: 'cest', label: 'a.one' },
+			{ trigger: 'arrê', output: 'arrê', label: 'magickey.repeat_corrections' },
+			{ trigger: 'c★', output: 'c’est', label: 'a.two' }
+		],
+		allowlist.masks
+	);
+	assert.deepEqual(
+		[plantedNoops.noops.map((r) => r.output), plantedNoops.unlisted.map((r) => r.trigger)],
+		[['c'], ['cest']],
+		'a planted no-op entry and an unlisted identity are caught'
+	);
+
+	const records = shippedRecords();
+	const report = detect(records);
 	const { unlisted, stale } = compare(report.overrides, allowlist.entries);
-	if (unlisted.length || stale.length) {
+	const noops = noopEntries(records, allowlist.masks);
+	const failures = [
+		...unlisted.map(
+			(o) =>
+				`'${o.trigger}' ${o.winner} hides ${o.losers.join(', ')} (${o.reason}): remove one, or list it with its reason`
+		),
+		...stale.map((o) => `allowlisted '${o.trigger}' no longer collides: drop its entry`),
+		...noops.noops.map(
+			(r) => `'${r.trigger}' ${r.label} only drops its ★ ('${r.output}'): remove it`
+		),
+		...noops.unlisted.map(
+			(r) =>
+				`'${r.trigger}' ${r.label} types its trigger back: remove it, or list it as a mask with its reason`
+		),
+		...noops.stale.map(
+			(m) => `listed mask '${m.trigger}' ${m.label} no longer occurs: drop its entry`
+		)
+	];
+	if (failures.length) {
 		console.error('\x1b[31m[FAIL] shipped hotstring catalogue collisions:\x1b[0m');
-		for (const o of unlisted)
-			console.error(
-				`    - '${o.trigger}' ${o.winner} hides ${o.losers.join(', ')} (${o.reason}): remove one, or list it with its reason`
-			);
-		for (const o of stale)
-			console.error(`    - allowlisted '${o.trigger}' no longer collides: drop its entry`);
+		for (const failure of failures) console.error(`    - ${failure}`);
 		process.exit(1);
 	}
 	console.log(
 		`\x1b[32m[OK] ${report.overrides.length} shipped override(s), all allowlisted; ${report.masks.length} mask(s); ` +
+			`${allowlist.masks.length} listed identity mask(s), no no-op entry; ` +
 			`${corpus.vectors.length} report vector(s).\x1b[0m`
 	);
 }
 
-module.exports = { detect, format, compare };
+module.exports = { detect, format, compare, noopEntries };
 
 if (require.main === module) main();
