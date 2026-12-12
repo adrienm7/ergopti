@@ -71,7 +71,7 @@
 			"platform": "windows",
 			"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
 			"symbol": "KeylayoutEmulation_PressNative",
-			"sha256": "b6a5539dab9f80c86e81d480e33968f778af83e88d2abe0f0e98bd1e0980619a"
+			"sha256": "a9336c309fc7b9bf1069a6541c220286eff539b05c19eaa30caf5e3d4f020929"
 		},
 		{
 			"id": "macos-dead-native",
@@ -99,7 +99,7 @@
 			"platform": "windows",
 			"file": "static/ergopti_plus/windows/modules/keymap/keylayout/keylayout_emulation.ahk",
 			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-			"sha256": "b6a5539dab9f80c86e81d480e33968f778af83e88d2abe0f0e98bd1e0980619a"
+			"sha256": "a9336c309fc7b9bf1069a6541c220286eff539b05c19eaa30caf5e3d4f020929"
 		},
 		{
 			"id": "macos-layout-emulation",

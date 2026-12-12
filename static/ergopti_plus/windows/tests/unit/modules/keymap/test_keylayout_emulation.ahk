@@ -861,13 +861,19 @@ _KLT_SupersedeCase() {
 
 _KLT_BootLayout(Id) => Map("ergopti_base", false, "emulated_layout", Id)
 
-_KLT_BootDeps(Log, ReadLocalFn, FetchFn) {
+_KLT_BootDeps(Log, ReadLocalFn, FetchFn, InstalledFn := (*) => false, ShippedFn := _KLT_ShipsNothing) {
 	return Map(
 		"keycodes", LayoutRegistry_Keycodes,
 		"register", (Table) => (Log.Push("register"), 1),
 		"read_local", ReadLocalFn,
-		"install", FetchFn
+		"install", FetchFn,
+		"is_installed", InstalledFn,
+		"read_shipped", ShippedFn
 	)
+}
+
+_KLT_ShipsNothing(Id) {
+	throw Error("the app ships no " . Id . " layout")
 }
 
 _KLT_ReadRepoLocal(Id, LocalDir) => Map("Text", _KLT_LayoutText(Id), "Entry", _KLT_Entry(Id))
@@ -933,21 +939,59 @@ _KLT_BootCase() {
 	AssertEqual("register", _KLT_Join(Log), "a local copy is loaded without a download")
 	AssertEqual("ergol", KLE_Id)
 
-	; Missing locally (an uninstalled layout, then the reload): the hotkeys are
-	; still registered, the layout stays chosen, and the boot never downloads it
-	; (decided on 2026-11-12, as macOS and Linux); the menu names it as failed.
+	; Missing locally and not shipped (an uninstalled layout, then the reload):
+	; the hotkeys are still registered, the layout stays chosen, and the boot
+	; never downloads it (decided on 2026-11-12, as macOS and Linux); the menu
+	; names it as failed.
 	KeylayoutEmulation_Unload()
 	Log := []
 	Fetch := (*) => Log.Push("fetch")
 	_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
 		AssertFalse(KeylayoutEmulation_Boot("C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadNothing, Fetch)),
-			"an uninstalled layout is not emulated"))
+			"an uninstalled layout the app does not ship is not emulated"))
 	AssertEqual("register", _KLT_Join(Log), "an uninstall then a reload never reinstalls the layout")
 	AssertFalse(IsObject(KLE_Model), "nothing is emulated")
 	AssertEqual("ergol", KeylayoutEmulation_FailedId(), "the menu is told the chosen layout is not emulated")
 	_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
 		AssertTrue(KeylayoutEmulation_Boot("C:\cfg\", _KLT_BootDeps([], _KLT_ReadRepoLocal, Fetch))))
 	AssertEqual("", KeylayoutEmulation_FailedId(), "installed again, the layout resumes and the failure clears")
+}
+
+Test("keylayout emulation: a chosen layout without an installed copy emulates the shipped one (emu-02)",
+	() => _KLT_WithEmulation(_KLT_ShippedCase))
+
+; macOS and Linux emulate the copy the app ships when the chosen layout is not
+; installed (_shared/layouts/engine/emulation/settings.lua M.source); Windows
+; reported « emulation failed » instead (maintainer decision of 2026-12-12).
+_KLT_ShippedCase() {
+	global KLE_Id
+	Log := []
+	NoFetch := (*) => Log.Push("fetch")
+	KeylayoutEmulation_Unload()
+	; The real boot dependencies: no installed copy under C:\cfg\, the shipped registry.
+	Deps := _KLE_DefaultBootDeps()
+	Deps["register"] := (Table) => (Log.Push("register"), 1)
+	Deps["install"] := NoFetch
+	_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+		AssertTrue(KeylayoutEmulation_Boot("C:\cfg\", Deps), "the shipped ergol copy is emulated"))
+	AssertEqual("register", _KLT_Join(Log), "the shipped copy is read, never downloaded")
+	AssertEqual("ergol", KLE_Id)
+	AssertEqual("", KeylayoutEmulation_FailedId(), "the menu reports no failure")
+
+	; A damaged installed copy is reported, never replaced by the shipped one.
+	KeylayoutEmulation_Unload()
+	Damaged := _KLT_BootDeps([], _KLT_ReadNothing, NoFetch, (*) => true, _KLE_ReadShipped)
+	_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+		AssertFalse(KeylayoutEmulation_Boot("C:\cfg\", Damaged), "a damaged installed copy is not emulated"))
+	AssertEqual("ergol", KeylayoutEmulation_FailedId())
+
+	; An unusable installed-layouts record is reported too.
+	KeylayoutEmulation_Unload()
+	BadRecord := _KLT_BootDeps([], _KLT_ReadNothing, NoFetch, (*) => _KLT_ShipsNothing("record"), _KLE_ReadShipped)
+	_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+		AssertFalse(KeylayoutEmulation_Boot("C:\cfg\", BadRecord), "an unreadable record emulates nothing"))
+	AssertEqual("ergol", KeylayoutEmulation_FailedId())
+	AssertEqual("register", _KLT_Join(Log), "no download in any case")
 }
 
 ; Capture the actual registration boundary, including names built by concatenation.

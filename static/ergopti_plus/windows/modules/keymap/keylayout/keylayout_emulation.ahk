@@ -1295,7 +1295,9 @@ _KLE_DefaultBootDeps() {
 	return Map(
 		"keycodes", LayoutRegistry_Keycodes,
 		"register", KeylayoutEmulation_Register,
-		"read_local", LayoutRegistry_ReadLocal
+		"read_local", LayoutRegistry_ReadLocal,
+		"is_installed", _KLE_IsInstalled,
+		"read_shipped", _KLE_ReadShipped
 	)
 }
 
@@ -1315,14 +1317,16 @@ KeylayoutEmulation_FailedId() {
 
 /**
  * Registers the emulation and loads the selected layout from its installed
- * copy. Runs once at boot, before the Ergopti layers register their hotkeys.
- * The boot never installs (decided on 2026-11-12, as macOS and Linux): a layout
- * the user uninstalled stays chosen and is not emulated until it is installed
- * again, and a missing or damaged copy is reported, never silently downloaded.
- * The menu choice installs a layout that is not installed yet.
+ * copy, else from the copy the app ships (maintainer decision of 2026-12-12,
+ * as macOS and Linux). Runs once at boot, before the Ergopti layers register
+ * their hotkeys. The boot never installs (decided on 2026-11-12): a layout the
+ * app does not ship and the user uninstalled stays chosen and is not emulated
+ * until it is installed again, and a damaged installed copy is reported, never
+ * silently downloaded nor replaced. The menu choice installs a layout that is
+ * not installed yet.
  * @param {string} ConfigDir - Configuration folder, with its trailing backslash.
- * @param {Map} Deps - "keycodes", "register" and "read_local" implementations;
- *   injectable for tests.
+ * @param {Map} Deps - "keycodes", "register", "read_local", "is_installed" and
+ *   "read_shipped" implementations; injectable for tests.
  * @returns {boolean} Whether the layout is emulated when this returns (false
  *   when nothing is selected or it cannot be emulated).
  */
@@ -1369,6 +1373,28 @@ KeylayoutEmulation_Boot(ConfigDir, Deps := 0) {
 			KLE_BootFailedId := Id
 			return false
 		}
+		; A layout chosen without an installed copy emulates the copy the app
+		; ships, as macOS and Linux do (_shared/layouts/engine/emulation/settings.lua
+		; M.source; maintainer decision of 2026-12-12). A damaged installed copy
+		; is reported, never replaced by the shipped one.
+		try Installed := Deps.Get("is_installed", _KLE_IsInstalled).Call(Id, LocalDir)
+		catch as RecordErr {
+			LoggerError("LayoutEmulation", "The '{1}' layout cannot be emulated: the installed-layouts record is unusable ({2}).",
+				Id, RecordErr.Message)
+			KLE_BootFailedId := Id
+			return false
+		}
+		if !Installed {
+			try Shipped := Deps.Get("read_shipped", _KLE_ReadShipped).Call(Id)
+			catch as ShippedErr {
+				LoggerError("LayoutEmulation", "The '{1}' layout is neither installed nor usable from the app ({2}); it stays chosen. Install it in the layout manager.",
+					Id, ShippedErr.Message)
+				KLE_BootFailedId := Id
+				return false
+			}
+			LoggerInfo("LayoutEmulation", "The '{1}' layout is not installed; emulating the copy the app ships.", Id)
+			return _KLE_Activate(Id, Shipped, KeycodeTable)
+		}
 		LoggerError("LayoutEmulation", "The '{1}' layout cannot be emulated ({2}); it stays chosen. Choose it again in the Keyboard layout menu, or install it in the layout manager.",
 			Id, Err.Message)
 		KLE_BootFailedId := Id
@@ -1376,6 +1402,12 @@ KeylayoutEmulation_Boot(ConfigDir, Deps := 0) {
 	}
 	return _KLE_Activate(Id, LocalCopy, KeycodeTable)
 }
+
+; Whether the layout manager installed Id (installed.json); a damaged record throws.
+_KLE_IsInstalled(Id, LocalDir) => LayoutCatalogue_ReadInstalled(LocalDir).Has(Id)
+
+; The copy of Id the app ships, verified against the shipped index.
+_KLE_ReadShipped(Id) => LayoutRegistry_ReadBundled(Id, LayoutRegistry_BundledDir())
 
 _KLE_Activate(Id, LocalCopy, KeycodeTable) {
 	global KLE_BootFailedId
