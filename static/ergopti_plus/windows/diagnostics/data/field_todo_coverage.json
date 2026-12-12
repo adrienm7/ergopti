@@ -153,7 +153,7 @@
 			"id": "layout_capabilities",
 			"title": "Layout capabilities (LCP-05 to LCP-07)",
 			"checks": [],
-			"not_testable": "Needs a person at the PC: a UAC prompt, DLL installs and typing on several emulated layouts."
+			"not_testable": "Needs a person at the PC: an administrator prompt, DLL installs and typing on several emulated layouts."
 		},
 		{
 			"id": "neo_held_levels",
@@ -163,9 +163,9 @@
 		},
 		{
 			"id": "layout_editor_host",
-			"title": "Layout editor host: real UAC install, typing and uninstall",
+			"title": "Layout editor host: real elevated install, typing and uninstall",
 			"checks": [],
-			"not_testable": "Needs a person at the PC: a UAC prompt and an uninstall from Settings, in source and compiled mode."
+			"not_testable": "Needs a person at the PC: an administrator prompt and an uninstall from Settings, in source and compiled mode."
 		},
 		{
 			"id": "studio_maximized",
@@ -370,7 +370,7 @@
 		},
 		{
 			"id": "ctrl_through_secure_desktop",
-			"title": "LCtrl held through Ctrl+Alt+Del or UAC",
+			"title": "LCtrl held through Ctrl+Alt+Del or an elevation prompt",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: the secure desktop, which no process can drive."
 		},
@@ -466,7 +466,7 @@
 			"id": "wg003_two_accounts",
 			"title": "WG-003 two-account gesture registration",
 			"checks": [],
-			"not_testable": "Needs a person at the PC: a standard user, a second administrator and a UAC prompt."
+			"not_testable": "Needs a person at the PC: a standard user, a second administrator and an administrator prompt."
 		},
 		{
 			"id": "virtual_desktops",
@@ -560,7 +560,7 @@
 		},
 		{
 			"id": "vision_worker_first_run",
-			"title": "PowerShell vision worker, first live run",
+			"title": "Screen vision worker, first live run",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: the library window opened and the process list read after a quit."
 		},
