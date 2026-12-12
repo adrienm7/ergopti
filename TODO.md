@@ -439,14 +439,27 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       stage now creates them suspended and lifts the suspension once (`BootHotkeyWindowOpen`). Live reloads on the
       maintainer's PC (loaded, interleaved): `layout_and_remaps` 1,578-1,719 ms → 657-735 ms, the 517 emulation
       variants 200-314 ms → 51-56 ms, boot 7.8-8.0 s → 5.9-6.7 s. The isolated bench and the startup smoke boot
-      quarantined (suspended), so they never saw this cost: read layout figures from a live reload. Measured and
-      left, largest first: the script parse, 1.9-2.4 s on a loaded PC, linear in code volume (about 0.18 ms per KB;
-      dead code is about 46 KB, so only a smaller include graph or a worker helps); hotstring registration, 0.9-1.2 s
-      (HSE, no AutoHotkey hotkeys; « Trimming per-row work in the Windows hotstring registrars » in
-      `docs/memory/rejected_proposals.md`); the ★ broker's 36 variants, about 190 ms after the window, left outside
-      it because `StarSlotStart` records the pause in its admission; the reload handover, about 400 ms from the close
-      request to the successor's auto-execute (old OnExit about 110 ms, its process exit 115 ms after its last log
-      line, then about 180 ms of successor load; the hotkey count does not change the exit, measured); the two
+      quarantined (suspended), so they never saw this cost: read layout figures from a live reload. The ★ broker now
+      starts inside the window too (`StarSlotPaused` does not read the window's own suspension as a pause): its 36
+      activations 31-78 ms → 9-43 ms, the whole `StarSlotStart` 95-110 → 68-90 ms quiet and 221-270 → 173-220 ms
+      loaded; the rest is its source probe and the registrar's per-variant bookkeeping and DEBUG lines. Measured and
+      left, largest first: the script parse, 1.3-1.9 s quiet and 3.3-4.3 s loaded to the auto-execute, linear in
+      code volume (about 0.18 ms per KB; dead code is about 46 KB). Of the 12.2 MB of production `.ahk`,
+      `modules/` holds 2.3 MB, `ai/` 2.0 MB, `core/` 1.8 MB, `hotstrings/` 1.4 MB: an AI worker would remove about a
+      sixth, but the AI root is read at boot and from the keyboard path (`LLM_NavEventOwner`, the AI catalogue's 184
+      readers), so it needs its own design, not a stub. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
+      hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
+      work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
+      `docs/memory/rejected_proposals.md`); the French circumflex section alone takes about 240 ms. The emoji and
+      symbol sections (1,573 rows) already register after ready at their boot rank (`HSE_DeferRegistration`);
+      deferring the autocorrection sections the same way would leave them off for the first second after ready,
+      a maintainer decision. The reload handover, 300-500 ms from the old instance's last log line to the
+      successor's first: the old OnExit 79-148 ms (keystats final ingest about 23 ms, the 14 mouse hotkeys turned
+      off one by one in `HookDispatcher.Stop` about 15 ms, the WebView warm-up controller close about 18 ms, the
+      exit counters about 18 ms); then AutoHotkey itself: the old process releases every global and static object
+      before it destroys its window, and the successor polls that window every 20 ms then sleeps a fixed 100 ms
+      before its auto-execute (230-377 ms from the old last line to the successor's auto-execute; the hotkey count
+      does not change the old exit, measured). The two
       `.keylayout` parses, about 130 ms; each additional personal hotstring file, a full `TOML_ParseDocument` at
       discovery (60-120 ms for 37 KB) and about 140 ms of registration; the boot full save just after the ready
       line (`_SaveFullConfigDeferred`); the AI catalogue (deferring it means a lazy accessor for its 184 readers).

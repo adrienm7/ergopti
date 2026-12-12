@@ -377,9 +377,9 @@ probe, 0.19 s created suspended plus 26 ms for the one manifest the lift does.
 Off variants and suspended processes skip most of it, which is why the isolated
 bench and the startup smoke (both quarantined, suspended) never showed the
 layout stage's 1.6 s. Action: create a block of boot hotkeys inside
-`BootHotkeyWindowOpen`/`Close` (core/lifecycle/engine/boot_hotkey_window.ahk),
-keep any step that reads `A_IsSuspended` at start (the ★ broker) outside it,
-and judge hotkey registration cost from a live reload, not from the bench.
+`BootHotkeyWindowOpen`/`Close` (core/lifecycle/engine/boot_hotkey_window.ahk);
+a step inside it that records the pause must read it without the window's own
+suspension (`BootHotkeyWindowHoldsSuspend`, as `StarSlotPaused` does), and judge hotkey registration cost from a live reload, not from the bench.
 
 ### project-compiled-first-launch-extraction-takes-seconds
 
@@ -520,6 +520,19 @@ one the exit goes through the gate that refuses it. Action: a reload nobody
 asked for (the layout poll) retries a refusal a few times with a doubling wait,
 starts only while `LifecycleShutdownVetoHonored()`, and reports a refused stage
 without the "save failed" notice.
+
+### project-ahk-reload-handover-floor
+
+After OnExit returns, AutoHotkey 2.0 releases every global and static object,
+then removes the hotkeys and hooks, then destroys the main window
+(`TerminateApp`). The successor's `/restart` waits for that window with
+`IsWindow` every 20 ms, then sleeps a fixed 100 ms before its auto-execute: 230
+to 377 ms from the old instance's last log line to the successor's
+auto-execute on the maintainer's PC (2026-12-12), against an OnExit of 79 to
+148 ms. Action: shorten a reload by cutting OnExit owners or the successor's
+own work. Do not destroy the window or end the process from OnExit to skip the
+release: the destructors, the hook removal, the tray icon removal and the
+buffered-file flush would then race the successor or not run at all.
 
 ### project-ahk-restart-closes-the-newest-window-with-the-title
 
