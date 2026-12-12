@@ -146,24 +146,14 @@ every maintainer request here.
   - Kept on purpose: order-of-magnitude bounds that state their reason (the Linux e2e 3000 tray rows against the
     former 103 058), loop-progress bounds a test chooses for its own loop, frozen historical references, corpus
     floors and non-vacuity floors.
-- [ ] **The target's own paste can still lose to Windows' clipboard readers.** Since 7de36977ab (2026-11-22) the
-      paste transport's leases (`CB_IsBusy`, the plain CAS and its authentication, the restore retry) outwait a
-      reader of another process for `CB_PASTE_READER_WAIT_MS` (100 ms), a refused SendInstant publication is logged
-      with the holder, and the payload carries the clipboard-history and cloud exclusion formats
-      (`test_clipboard_reader_wait.ahk`); the TextSend payload (`CB_WriteTextWithReceipt`, LLM and diagnostics)
-      carries them too since 2026-11-24 (`_CB_WriteTransientText`). Left: the application's own single
-      `OpenClipboard` after Ctrl+V. explorer.exe, `cbdhsvc` and msrdc.exe (WSLg) still open the clipboard after
-      writes, with or without the exclusion formats, and msrdc renders every delayed text format, so neither the
-      formats nor a delayed-rendering receipt can prove the paste (a single open 0-140 ms after a write failed about
-      1 time in 60-120), so that open stays the target application's own and no driver code can win it. The
-      `gesture-transform-native-render-focus` and `wrap-native-render-focus` fixtures, which failed that way now
-      and then (sends=1, Edit empty), paste through a known reader since 2026-11-25
-      (`tests/fixtures/known_reader_paste_body.ahk`, A_Clipboard's retried open on the Edits' Ctrl+V); left: read
-      their `known_reader_pastes=1` observation in the next Windows CI runs. macOS and Linux have no clipboard lock, so the race does not exist there; since
-      2026-11-24 their paste payloads carry the clipboard-manager hints (`x-kde-passwordManagerHint` through the
-      Linux multi-format owner, `test_clipboard_transient_hint.lua`; `org.nspasteboard.TransientType` and
-      `ConcealedType` on macOS, `test_transient_markers.lua`), and the managers' own reading is a field check
-      (`clipboard_manager_hint`).
+- [ ] **Read the known-reader fixtures' observation in Windows CI.** The paste race against Windows' clipboard
+      readers is closed as far as a driver can close it: since 2026-12-13 every paste chord (TextSend, SendInstant,
+      the plain paste gesture) first waits out a reader of another process still holding the lock
+      (`CB_AwaitPasteReaders`, bound `CB_PASTE_READER_WAIT_MS`, refused and logged with the holder past it), checked
+      against a real reader woken by the write (`tests/fixtures/clipboard_update_reader.ahk`); a reader opening after
+      the chord still races the target's single open, and no process can reserve the lock for another. Left: read
+      `known_reader_pastes=1` from the `gesture-transform-native-render-focus` and `wrap-native-render-focus`
+      fixtures in the next Windows CI runs; the field check is `paste_woken_readers` in TODO-tests-windows.md.
 
 ## Full accessibility (maintainer request, 2026-11-16, very important)
 
