@@ -270,7 +270,7 @@ _TPS_DeferredRequestTupleHasOneOwner() {
 		and InStr(Show, "_TooltipPendingRequest := Request") > 0,
 		"TooltipShow must publish Items/Duration/ArmSafety/Origin/Serial as one immutable record")
 	ShowCritical := InStr(Show, 'Critical("On")')
-	CancelOld := InStr(Show, "SetTimer(OldRequest.TimerFn, 0)", true,
+	CancelOld := InStr(Show, "_TooltipDisarmRequest(OldRequest)", true,
 		ShowCritical)
 	Publish := InStr(Show, "_TooltipPendingRequest := Request", true,
 		ShowCritical)

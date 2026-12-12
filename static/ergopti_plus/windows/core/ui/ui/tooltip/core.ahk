@@ -582,9 +582,7 @@ TooltipShow(Items, DurationSec := 0, ArmSafety := true, CommitFn := 0,
 			return false
 		OldRequest := _TooltipPendingRequest
 		_TooltipCancelPositionRefinement()
-		if (IsObject(OldRequest) and OldRequest.HasOwnProp("TimerFn")
-			and IsObject(OldRequest.TimerFn))
-			SetTimer(OldRequest.TimerFn, 0)
+		_TooltipDisarmRequest(OldRequest)
 		_TooltipRequestSerial += 1
 		Request.Serial := _TooltipRequestSerial
 		Request.TimerFn := _TooltipDeferredShowFn.Bind(Request.Serial)
@@ -594,6 +592,13 @@ TooltipShow(Items, DurationSec := 0, ArmSafety := true, CommitFn := 0,
 		Critical(PreviousCritical)
 	}
 	return true
+}
+
+; Disarms the render timer of a queued request, if it holds one.
+; @param Request {Object|Integer} The request, or 0.
+_TooltipDisarmRequest(Request) {
+	if IsObject(Request) && Request.HasOwnProp("TimerFn") && IsObject(Request.TimerFn)
+		SetTimer(Request.TimerFn, 0)
 }
 
 ; Drop a queued preview request without touching the visible surface: the prefix
@@ -609,8 +614,7 @@ TooltipCancelPendingRequest() {
 		Request := _TooltipPendingRequest
 		if !IsObject(Request) || HasMethod(Request.CommitFn, "Call")
 			return false
-		if IsObject(Request.TimerFn)
-			SetTimer(Request.TimerFn, 0)
+		_TooltipDisarmRequest(Request)
 		_TooltipCancelPositionRefinement()
 		_TooltipPendingRequest := 0
 		_TooltipRequestSerial += 1
@@ -919,10 +923,7 @@ TooltipHide(DbgTag := "?", Force := false, ExpectedGeneration := unset,
                     _UiOracleReportError(
                         "Visible-decision clear failed: " . Err.Message)
             }
-            if (IsObject(_TooltipPendingRequest)
-                and _TooltipPendingRequest.HasOwnProp("TimerFn")
-                and IsObject(_TooltipPendingRequest.TimerFn))
-                SetTimer(_TooltipPendingRequest.TimerFn, 0)
+            _TooltipDisarmRequest(_TooltipPendingRequest)
             _TooltipPendingRequest := 0
 			_TooltipCancelPositionRefinement()
             _TooltipRequestSerial += 1

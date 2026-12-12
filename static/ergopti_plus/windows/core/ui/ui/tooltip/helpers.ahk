@@ -1358,7 +1358,7 @@ global _TooltipParkedSurface := 0
 _TooltipParkSurface(Surface) {
 		global _TooltipParkedSurface
 		if !IsObject(_TooltipReusableSurface(Surface))
-				|| DllCall("User32\IsWindowVisible", "Ptr", Surface.Rows[1].Gui.Hwnd, "Int")
+				|| TooltipRWindowIsVisible(Surface.Rows[1].Gui.Hwnd)
 			return false
 		PreviousCritical := Critical("On")
 		try {
@@ -1424,9 +1424,6 @@ _TooltipReuseRow(Surface, Plan) {
 ; @param X {Integer} Physical screen X.
 ; @param Y {Integer} Physical screen Y.
 _TooltipApplyPlanInPlace(Row, Border, X, Y) {
-		static WM_SETREDRAW := 0x000B
-		; RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW | RDW_ERASENOW
-		static REDRAW_ALL_NOW := 0x0385
 		Plan := Row.Plan
 		Ctls := Row.Controls
 		if (Ctls.Length != Plan.Controls.Length)
@@ -1436,7 +1433,7 @@ _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 		; WM_SETREDRAW TRUE makes a hidden window visible: a parked one is drawn
 		; only by its reveal, so it needs no switch. Nothing on a hidden window is
 		; composed, so it is always redrawn in full rather than compared.
-		Visible := DllCall("User32\IsWindowVisible", "Ptr", G.Hwnd, "Int")
+		Visible := TooltipRWindowIsVisible(G.Hwnd)
 		Resized := true
 		Changed := true
 		if Visible {
@@ -1454,7 +1451,7 @@ _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 		}
 		if Changed {
 				if Visible
-					DllCall("User32\SendMessageW", "Ptr", G.Hwnd, "UInt", WM_SETREDRAW, "Ptr", false, "Ptr", 0)
+					TooltipRWindowSetRedraw(G.Hwnd, false)
 				try {
 						if (!Visible || Previous.BackColor != Plan.BackColor)
 								G.BackColor := Plan.BackColor
@@ -1468,17 +1465,15 @@ _TooltipApplyPlanInPlace(Row, Border, X, Y) {
 								throw Error("Tooltip reuse could not reshape the content window.")
 				} finally {
 					if Visible
-						DllCall("User32\SendMessageW", "Ptr", G.Hwnd, "UInt", WM_SETREDRAW, "Ptr", true, "Ptr", 0)
+						TooltipRWindowSetRedraw(G.Hwnd, true)
 				}
 		}
 		; NOACTIVATE | NOZORDER, plus NOSIZE when the size is unchanged.
 		Flags := 0x0014 | (Resized ? 0 : 0x0001)
-		if !DllCall("User32\SetWindowPos", "Ptr", G.Hwnd, "Ptr", 0, "Int", X, "Int", Y,
-				"Int", Geometry.W, "Int", Geometry.H, "UInt", Flags, "Int")
+		if !TooltipRWindowPlace(G.Hwnd, X, Y, Geometry.W, Geometry.H, Flags)
 				throw OSError(A_LastError, "SetWindowPos (tooltip in-place update)")
 		if Changed && Visible
-				DllCall("User32\RedrawWindow", "Ptr", G.Hwnd, "Ptr", 0, "Ptr", 0,
-						"UInt", REDRAW_ALL_NOW, "Int")
+				TooltipRWindowRedrawNow(G.Hwnd)
 		_TooltipBuildBorder(X, Y, Plan.W, Plan.H, Border)
 }
 
@@ -1848,9 +1843,7 @@ _TooltipBuildBorder(X, Y, W, H, Target := 0) {
 			PoolKey := _TooltipBorderPoolKey(Geometry.W, Geometry.H, Geometry.Diam,
 				Round(_TOOLTIP_BORDER_ALPHA * 255))
 			if (Target._TooltipPoolKey == PoolKey) {
-				if !DllCall("User32\SetWindowPos", "Ptr", Target.Hwnd, "Ptr", 0,
-						"Int", X, "Int", Y, "Int", 0, "Int", 0,
-						"UInt", 0x0015, "Int") ; NOACTIVATE | NOZORDER | NOSIZE
+				if !TooltipRWindowPlace(Target.Hwnd, X, Y, 0, 0, 0x0015) ; NOACTIVATE | NOZORDER | NOSIZE
 					throw OSError(A_LastError, "SetWindowPos (tooltip border move)")
 				return Target
 			}
