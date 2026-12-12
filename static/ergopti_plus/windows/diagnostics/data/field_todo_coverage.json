@@ -108,6 +108,12 @@
 			"not_testable": "Needs a person at the PC: the workflow window, its runs, assignments and Narrator."
 		},
 		{
+			"id": "user_workflow_screen_steps",
+			"title": "User workflow screen steps",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a real window holding the targets of each screen step, watched as it acts."
+		},
+		{
 			"id": "tray_reading_font",
 			"title": "Tray menu in the reading font",
 			"checks": [],

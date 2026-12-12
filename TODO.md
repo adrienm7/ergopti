@@ -540,17 +540,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       « abc★ » typed in an address bar is lost at the reset, so a personal « abc★ » typed through such a reset does
       not expand there; keeping the buffer across a retitle is open.
 
-- [ ] **User workflows, what is left (maintainer request, 2026-11-25; branch `feat/user-workflows`).** On macOS and
-      Linux the model, runner, `run_workflow` action and editor window are built
-      ([data README](static/ergopti_plus/_shared/shortcuts/data/workflows/README.md)). Left, in this order:
-  - Hotstring → action with the « effacer le déclencheur » option is built on the three drivers (reader,
-    matcher, editor host and personal writer on Windows); left, a field check on a real Windows desktop of an
-    entry that runs a workflow and of one that keeps its trigger.
-  - Windows: the model, runner, `run_workflow`, the window and its Shortcuts row are ported
-    (`windows/modules/shortcuts/workflows/`, `tests/unit/modules/shortcuts/workflows/`) and run first on the
-    Windows CI; left, a field check of every step kind, Escape and the window on a real Windows desktop.
-  - Screen steps on Windows run on `ScreenVision*` through `modules/shortcuts/workflows/screen.ahk`; left, a
-    field check of wait_for, click_target, capture, ocr and « visible » on a real Windows desktop.
 - [ ] **Structure plan, phase 2** ([plan](docs/design/structure-plan.md), resume point
       [docs/plans/structure-migration-resume.md](docs/plans/structure-migration-resume.md)). S01 to S27 and S32 are on dev.
       Left: S28 (keyboard) to S31 and S33 to S38, one step per commit with `tools/audit/structure/run-phase2.cjs`, two or three per
