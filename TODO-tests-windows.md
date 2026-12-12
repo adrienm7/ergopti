@@ -33,52 +33,52 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### Live tray commands (2026-12-09)
 
-- [ ] **Tray commands without a reload:** with the driver running, change a tap-hold key's tap, hold and delay, the
+- [ ] <!-- field-point: live_tray_tap_holds --> **Tray commands without a reload:** with the driver running, change a tap-hold key's tap, hold and delay, the
       lone tap window, the one-shot Shift timeout, « Désactiver » on one key and on all, the Gestures switch and the
       TapHolds category switch: no « Rechargement… » notice, the tray shows the change at once and the key or
       gesture behaves accordingly at the next press. Then give Win+★ (or another Win slot on a remapped key) a new
       action, assign a new Win slot, and press Win+★ again: it still opens its action (before, the first live slot
       change left every Win broker chord dead until the next reload).
-- [ ] **More tray commands without a reload (2026-12-09):** with the driver running, use Gestures › « Rétablir les
+- [ ] <!-- field-point: live_tray_more --> **More tray commands without a reload (2026-12-09):** with the driver running, use Gestures › « Rétablir les
       recommandations » then « Tout effacer », pick a letter for « è » and then « Désactivé », switch the AltGr layer,
       an emulated row and « Encadrer la sélection », the three metrics filters, the excluded applications, the
       at-rest encryption and the Hotstrings master (with the dead key ê and the multiple punctuation off): no
       « Rechargement… » notice, the tray shows the change at once and the next gesture, Ctrl+è chord, key or
       keystroke follows it; with the emulation off (AZERTY), Ctrl+è sends the picked letter at once too.
-- [ ] **Hotstring switches without a reload (2026-12-12):** with the driver running, switch « ê comme touche
+- [ ] <!-- field-point: live_hotstring_switches --> **Hotstring switches without a reload (2026-12-12):** with the driver running, switch « ê comme touche
       morte », the multiple punctuation (« ... » → « … ») and the programmable hotstrings on and off from their rows,
       then switch Réduction des distances, Autocorrection française, Hotstrings dynamiques and the Hotstrings master
       with those sections on: no « Rechargement… » notice, and « êa », « abc... » and a personal programmable trigger
       follow each switch at the next keystroke.
-- [ ] **Tap-Holds restore and clear without a reload (2026-12-12):** with the driver running, use Tap-Holds ›
+- [ ] <!-- field-point: live_tap_holds_restore --> **Tap-Holds restore and clear without a reload (2026-12-12):** with the driver running, use Tap-Holds ›
       « Rétablir les recommandations », then « Tout effacer », then « Rétablir » again: no « Rechargement… » notice,
       the tray shows the keys at once, the next hold of a restored key (Space, Alt) holds its modifier or layer, a
       cleared key types only its letter, and the lone tap window and one-shot timeout rows show their defaults.
-- [ ] **Hotstrings restore and clear without a reload (2026-12-12):** with the driver running, give a category a
+- [ ] <!-- field-point: live_hotstrings_restore --> **Hotstrings restore and clear without a reload (2026-12-12):** with the driver running, give a category a
       delay in « Paramètres des hotstrings », switch the space delimiter off, then use Hotstrings › « Tout effacer »
       and « Rétablir les recommandations »: no « Rechargement… » notice, the tray shows the sections at once, the next
       keystroke follows them (a cleared section types its trigger unexpanded, a restored one expands it), the space
       expands again and the category waits its default delay.
-- [ ] **AI restore without a reload (2026-12-12):** with the AI on, set the Ollama port, a navigation modifier and
+- [ ] <!-- field-point: live_ai_restore --> **AI restore without a reload (2026-12-12):** with the AI on, set the Ollama port, a navigation modifier and
       « Mots minimum » to non-default values, then use IA › « Rétablir les recommandations »: no « Rechargement… »
       notice, the IA submenu shows the defaults at once, the next prediction comes from the default port, and the
       arrows alone move through the predictions.
-- [ ] **Shortcuts category without a reload (2026-12-12):** give a Ctrl slot (Raccourcis › a « Ctrl + … » row) an
+- [ ] <!-- field-point: live_shortcuts_category --> **Shortcuts category without a reload (2026-12-12):** give a Ctrl slot (Raccourcis › a « Ctrl + … » row) an
       action, switch Raccourcis off: no « Rechargement… » notice, the chord reaches the application again; switch it
       back on: the slot runs its action at the next press, and so does a slot given an action while the category was
       off.
-- [ ] **Shortcuts restore and clear without a reload (2026-12-12):** give a Win slot and a Ctrl slot custom actions and
+- [ ] <!-- field-point: live_shortcuts_restore --> **Shortcuts restore and clear without a reload (2026-12-12):** give a Win slot and a Ctrl slot custom actions and
       turn a personal shortcut on, then use Raccourcis › « Tout effacer (comportement du système) »: no
       « Rechargement… » notice, both chords reach the application at the next press and the personal shortcut is off;
       « Restaurer les valeurs conseillées » brings the shipped slots back at once (Win+A…); a modifier group's own
       rows act the same on its slots only.
-- [ ] **Ergopti emulation switch and Layout category without a reload (2026-12-12):** with the built-in Ergopti
+- [ ] <!-- field-point: live_emulation_switch --> **Ergopti emulation switch and Layout category without a reload (2026-12-12):** with the built-in Ergopti
       emulation selected, turn its base-layer row (« Dispositions et émulation ») off: no « Rechargement… » notice, letters type the
       host layout's at once, Ctrl+é (AZERTY) sends Ctrl+C again and Win+L locks on the host's L; turn it back on: the
       next keys type Ergopti, dead keys (^, ¨) compose, Ctrl+C on Ergopti's C copies, a Ctrl slot on a remapped letter
       runs its action. Same with the category switch of that submenu. Then type a long paragraph and compare the
       `RemapEmit` hot-path lines of the log with a run before the flip: no slower key.
-- [ ] **Metrics master switch without a reload (2026-12-12):** with metrics on and the WPM widget shown, turn
+- [ ] <!-- field-point: live_metrics_switch --> **Metrics master switch without a reload (2026-12-12):** with metrics on and the WPM widget shown, turn
       « Métriques » off: no « Rechargement… » notice, the widget disappears, the log shows the keystats shutdown
       stages and « Metrics switched off live », and typing adds nothing to `today.log`. Turn it back on (accept the
       warning): the widget comes back once you type, `today.log` grows again, the dashboards open with the new rows.
@@ -87,7 +87,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### Logs
 
-- [ ] **« Exporter les logs (zip) » (maintainer, 2026-11-25):** to send logs, use only Débogage › « Exporter les logs
+- [ ] <!-- field-point: logs_export_zip --> **« Exporter les logs (zip) » (maintainer, 2026-11-25):** to send logs, use only Débogage › « Exporter les logs
       (zip) »: it writes one `Ergopti-logs_<date>_<time>.zip` to the Downloads folder (the Desktop without one),
       selects it in File Explorer, puts its path on the clipboard and says so in a notification; the archive holds
       the day logs and errors files of the last three days, `bootstrap.log` and `crash_reports\*.json` when they exist
@@ -97,14 +97,14 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### Typing latency and window switches (field report, 2026-12-09)
 
-- [ ] **No native key after a window switch (tester, v1.1.3, AZERTY with the Ergopti emulation):** with Space,
+- [ ] <!-- field-point: window_switch_native_key --> **No native key after a window switch (tester, v1.1.3, AZERTY with the Ergopti emulation):** with Space,
       Left Shift, Left Ctrl, Left Alt, AltGr and Right Ctrl as tap-holds, switch window (Alt+Tab, a click, the taskbar)
       and type at once, twenty times in a row and across several applications (browser, Word, Explorer, a terminal):
       no AZERTY character appears (« :p » for p), and no key is late. A window that runs elevated or is still opening
       types the same. Then Débogage › « Exporter les logs (zip) » and send the zip: look for
       `[HotPath] Slow GameKeys.ForegroundDecide` (the decision of a new window, now outside the keyboard hook) and any
       other `[HotPath] Slow` line.
-- [ ] **Keyboard hook stall alarm (`platform/input/keyboard_hook_guard.ahk`, its AHK tests with a simulated slow
+- [ ] <!-- field-point: hook_stall_alarm --> **Keyboard hook stall alarm (`platform/input/keyboard_hook_guard.ahk`, its AHK tests with a simulated slow
       callback and the Node contract):** the start line of `KeyboardHookGuard` states LowLevelHooksTimeout (300 ms
       without a registry value, else the value capped at 1000 ms). Suspend the driver's process for 2 s in Process
       Explorer while typing, then resume: one `[HotPath]` ERROR « Keyboard hook stall » with the held range, the
@@ -112,19 +112,19 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       `keyboard_hook_reinstall_idle_ms` of the next pause rather than at the next minute's tick; the same suspension
       without typing logs a WARNING « no key leaked » and no reinstall. In the tester's zip after a « :p », read the
       stall line's culprit.
-- [ ] **No stall in a browser's address bar through the day (#119, metrics on):** with Chrome and Edge open for
+- [ ] <!-- field-point: browser_address_bar_stall --> **No stall in a browser's address bar through the day (#119, metrics on):** with Chrome and Edge open for
       hours, type in the address bar and in pages, twenty words at a time: no native character before the Ergopti
       one, no late key, the layout applied at once. Open the tray menu for a few seconds while moving the pointer:
       the log says « behind a native menu », not « Keyboard hook stall ». Any remaining « Keyboard hook stall » line
       names a culprit (a segment, or a timer span such as `Layout.Poll`, `KL.Flush`, `Process.FocusPoll`); send it.
-- [ ] **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
+- [ ] <!-- field-point: ergopti_plus_star_key --> **Ergopti+ ★ key (maintainer, 2026-12-09):** with « Ergopti+ » chosen, the key where Ergopti has j types ★, a
       ★ hotstring fires, the key beside P types j, AltGr+Shift on that key starts the ¨ dead key (¨ then e gives ë);
       with « Ergopti », the first key types j and the second starts ¨.
 
 ### Layouts and Ergopti Studio
 
-- [ ] **User workflows (maintainer, 2026-11-25):** Shortcuts › « Workflows personnalisés… » opens the workflow window; create a workflow (type text, wait 500 ms, send Ctrl+A, notification), test-run it (each step is highlighted in turn), assign it to a shortcut slot, a gesture and a tap-hold key, and to a hotstring « ;wf1 » (the trigger is erased, the workflow runs); Escape stops a running « wait 10 s »; pressing the shortcut twice runs it once; add a shell step: it runs with no prompt; export it, delete it, import the file: its shell step is refused with a notice until « Approve » in the editor (or an edit of the step); a step that fails (open a missing file) stops with a notice naming it. With Narrator on, the window is usable from the keyboard alone.
-- [ ] **Tray menu in the reading font (maintainer, 2026-11-24):** in Configuration › Accessibilité pick
+- [ ] <!-- field-point: user_workflows --> **User workflows (maintainer, 2026-11-25):** Shortcuts › « Workflows personnalisés… » opens the workflow window; create a workflow (type text, wait 500 ms, send Ctrl+A, notification), test-run it (each step is highlighted in turn), assign it to a shortcut slot, a gesture and a tap-hold key, and to a hotstring « ;wf1 » (the trigger is erased, the workflow runs); Escape stops a running « wait 10 s »; pressing the shortcut twice runs it once; add a shell step: it runs with no prompt; export it, delete it, import the file: its shell step is refused with a notice until « Approve » in the editor (or an edit of the step); a step that fails (open a missing file) stops with a notice naming it. With Narrator on, the window is usable from the keyboard alone.
+- [ ] <!-- field-point: tray_reading_font --> **Tray menu in the reading font (maintainer, 2026-11-24):** in Configuration › Accessibilité pick
       « OpenDyslexic »: at the next opening the whole tray menu, submenus included, is drawn in OpenDyslexic at the
       system menu size, the row reads « Police des fenêtres et menus : OpenDyslexic (dyslexie) »; the hovered row is
       highlighted as usual, disabled rows and section titles are grey, check marks, submenu arrows, the row icons
@@ -132,45 +132,45 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       letter with the menu open), and Narrator reads each row. With high contrast on, the rows use its colours. Pick
       « Atkinson Hyperlegible », then « Par défaut »: the menu follows, and « Par défaut » looks exactly as before
       (no owner-drawn row; `TrayMenuFont` logs only its ready line).
-- [ ] **Configuration titles and Débogage logs rows (maintainer, 2026-11-24):** the Configuration submenu reads
+- [ ] <!-- field-point: configuration_titles --> **Configuration titles and Débogage logs rows (maintainer, 2026-11-24):** the Configuration submenu reads
       « — Réinitialisation — » over the restore and clear rows, « — Fichiers et assistant — » over « Nettoyer
       config.toml », the paths and the wizard, « — Réseau — » over the download proxy and « — Accessibilité — » over
       the window font and spacing, each group set apart by one separator. Débogage's Logs section opens with
       « Afficher une fenêtre à chaque erreur », then a separator; « Journal détaillé » replaces the log-level
       selector (unticked INFO, ticked DEBUG in `script.log_level`), and with it unticked « Signaler un bug » ends its
       warnings with « Detailed log: off — turn on Debug › Detailed log and reproduce for more detail ».
-- [ ] Layout tool pages (LTP-01 to LTP-07, 2026-11-21), Narrator on, interface in English and the Configuration
+- [ ] <!-- field-point: layout_tool_pages --> Layout tool pages (LTP-01 to LTP-07, 2026-11-21), Narrator on, interface in English and the Configuration
       menu's reading font set to Atkinson Hyperlegible: « Install or remove layouts… » shows that font and Narrator
       reads it in English (LTP-01, LTP-02), as Ergopti Studio. Tab to « Use » or « Update » on an installed layout
       and press Space: after the answer the focus is still on that row; Escape closes the window (LTP-06, LTP-07).
       Pause the driver, open Ergopti Studio: the editor shows the last source, « Save » and « Emulate without
       installing » answer at once, and the emulation types only after the resume (LTP-03). Do not install or remove
       a layout you need.
-- [ ] Seeded editors and paused configuration windows (LTP-09, LTP-10, 2026-11-21), same reading font: the personal
+- [ ] <!-- field-point: seeded_editors_paused --> Seeded editors and paused configuration windows (LTP-09, LTP-10, 2026-11-21), same reading font: the personal
       information editor and the config-folder editor show that font (LTP-09). Pause the driver, open the physical
       shortcuts editor, change one row and save: the page answers at once and the shortcut acts only after the resume;
       the unused configuration keys cleanup also answers while paused (LTP-10).
-- [ ] **Layout editor's Windows installer (2026-11-15):** from the Studio (site or app), « Format » « Windows
+- [ ] <!-- field-point: studio_windows_installer --> **Layout editor's Windows installer (2026-11-15):** from the Studio (site or app), « Format » « Windows
       installer (.zip) » then « Download » on Ergopti, unzip, run `kbdergop-setup.exe` as administrator: the layout is
       listed and types as with the tool's own installer; edit `layout.ini` (a space, an extra key or line) and run it
       again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key. See
       docs/design/layout-windows-dll.md « Windows check », step 6.
-- [ ] Layout capabilities (2026-11-19): with French AZERTY selected and no layout emulated, « Couches émulées »
+- [ ] <!-- field-point: layout_capabilities --> Layout capabilities (2026-11-19): with French AZERTY selected and no layout emulated, « Couches émulées »
       AltGr on types Ergopti's AltGr symbols over AZERTY, Ctrl+é sends the chosen letter's chord and the number
       row order applies; with Ergo-L emulated from Studio (« Émuler »), the same rows apply on top of it. A
       Studio-installed DLL shows in Settings > Apps and in « Installer ou retirer des dispositions… » (LCP-05): its
-      « Désinstaller » asks first, « Non » changes nothing, « Oui » raises one UAC prompt and leaves no `Keyboard
-Layouts` key. Re-saving the source under another `dll_name` with « Installer et utiliser » removes the old DLL
+      « Désinstaller » asks first, « Non » changes nothing, « Oui » raises one UAC prompt and leaves no
+      `Keyboard Layouts` key. Re-saving the source under another `dll_name` with « Installer et utiliser » removes the old DLL
       first (LCP-06). With `ergopti_ansi` emulated from the registry, Ctrl+è sends the chosen letter (LCP-07).
-- [ ] Neo-family held levels (2026-11-20): with Neo 2 emulated from Studio, Caps Lock holds Mod3 (it never toggles)
+- [ ] <!-- field-point: neo_held_levels --> Neo-family held levels (2026-11-20): with Neo 2 emulated from Studio, Caps Lock holds Mod3 (it never toggles)
       and AltGr holds Mod4, also once a user tap-hold or remap is bound to either key: an AHK static label is created
       before the emulation's, so it may take the key first.
-- [ ] Layout editor host (2026-11-12): the real UAC install of a source's DLLs, typing, switching and the uninstall
+- [ ] <!-- field-point: layout_editor_host --> Layout editor host (2026-11-12): the real UAC install of a source's DLLs, typing, switching and the uninstall
       (Settings > Apps and « Remove »), in source and compiled mode.
-- [ ] Ergopti Studio opens maximized (2026-11-17), at 100 %, 150 % and 200 % display scale: the title bar and its
+- [ ] <!-- field-point: studio_maximized --> Ergopti Studio opens maximized (2026-11-17), at 100 %, 150 % and 200 % display scale: the title bar and its
       buttons are reachable, « Restore » gives a window inside the screen; the page is dark in the dark theme,
       « Comparer » included, and « Analyse de la disposition » spans the editor's width in columns.
-- [ ] Ergopti Studio window: « Create or edit a layout… », the layout manager's « Layout editor » and the top-level
+- [ ] <!-- field-point: studio_window --> Ergopti Studio window: « Create or edit a layout… », the layout manager's « Layout editor » and the top-level
       « 🎨 Ergopti Studio… » row (right after « Keyboard layout ») open one window titled exactly « Ergopti Studio »; a
       second request brings it to the front with its unsaved work; « Close » closes it; an install from it refreshes
       an open layout manager.
@@ -192,7 +192,7 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       corpus; « Optimize » with 10 s runs to « Done » with a score, the window staying responsive (Web Workers); « Open
       in the editor » opens the result in a new tab of « Éditer » and « Compare with other layouts » adds it in «
       Comparer »; its choices are back after closing and reopening the window.
-- [ ] « Ma frappe » at once (2026-11-17): open Ergopti Studio once and wait for « Ma frappe » (the worker writes
+- [ ] <!-- field-point: studio_my_typing --> « Ma frappe » at once (2026-11-17): open Ergopti Studio once and wait for « Ma frappe » (the worker writes
       `metrics\cache\studio_ngrams.json`), restart the driver, type a few words, reopen the Studio: « Ma frappe » is
       the chosen corpus of « Comparer » and « Analyse de la disposition » within a second (the saved read), then its
       counts change a little when the worker ends (30 s or more on a 1 GB store) without changing a corpus picked
@@ -203,49 +203,49 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       catch-up of a small tail should take about 35 to 40 s on a 1.1 GB store instead of 94 to 140 s, and the
       image save should no longer delay the window. The replay of each touched app-day stays whole by design
       (`docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
-- [ ] KLC with Kana and Roya columns (direct KLC compiler): the `export-klc` of
+- [ ] <!-- field-point: klc_kana_roya --> KLC with Kana and Roya columns (direct KLC compiler): the `export-klc` of
       `static/ergopti_plus/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
       shift states 8, 9, 16 and 17 with F12 on `VK_KANA` and Caps Lock on `VK_OEM_FJ_ROYA`. Check that MSKLC's
       `kbdutool` builds it (MSKLC is not installed on the PC yet), and that with the DLL installed F12+B types « ka »
       and Caps Lock+A types ←.
-- [ ] Native carriage of `shortcut_key`: a source with `keys.<code>.shortcut_key` exported to KLC and built into the
+- [ ] <!-- field-point: native_shortcut_key --> Native carriage of `shortcut_key`: a source with `keys.<code>.shortcut_key` exported to KLC and built into the
       DLL carries the shortcut VK; with the DLL installed, the shortcut sends that VK.
-- [ ] Layout DLL package: install the CI-built `Ergopti_windows_layout.zip` on the PC (the MSVC builder stays strict
+- [ ] <!-- field-point: layout_dll_package --> Layout DLL package: install the CI-built `Ergopti_windows_layout.zip` on the PC (the MSVC builder stays strict
       and needs the ARM64 C++ tools the PC lacks, decided 2026-11-17), then a native 32-bit typing check of the wow64
       image.
-- [ ] Composed layout on a real keyboard (Debug > "Test the composed layout").
+- [ ] <!-- field-point: composed_layout_keyboard --> Composed layout on a real keyboard (Debug > "Test the composed layout").
 
 ### From the 2026-12-08 handover
 
-- [ ] **Right Ctrl held as Ctrl** (tester, v1.1.2, mechanical keyboard; 17c495468e): with « Ctrl droite : tap = Suppr.
+- [ ] <!-- field-point: right_ctrl_held --> **Right Ctrl held as Ctrl** (tester, v1.1.2, mechanical keyboard; 17c495468e): with « Ctrl droite : tap = Suppr.
       / hold = Ctrl », RCtrl+← and RCtrl+→ move by word as LCtrl does. Ask the tester to retry; on a failure, send
       Débogage › Historique des touches after RCtrl+←.
-- [ ] **Left Alt and Win held as themselves** (a10c94f9fd): LAlt tap = Backspace / hold = Alt: Alt+Tab, Alt+F4, and a
+- [ ] <!-- field-point: left_alt_win_held --> **Left Alt and Win held as themselves** (a10c94f9fd): LAlt tap = Backspace / hold = Alt: Alt+Tab, Alt+F4, and a
       lone tap in Notepad opens no menu; Win tap = action / hold = Win: Win+E, Win+←, Win+Shift+S, and a lone tap
       opens no Start menu.
-- [ ] **Firmware Ctrl+V macro under any Shift** (same tester, still « V » in v1.1.3 with every Shift, the laptop's
+- [ ] <!-- field-point: firmware_ctrl_v_macro --> **Firmware Ctrl+V macro under any Shift** (same tester, still « V » in v1.1.3 with every Shift, the laptop's
       own included; `macro-ctrl-shift-v`): AZERTY with the Ergopti emulation, Left Ctrl tap « Coller » hold Ctrl. In a
       text editor holding rich text in the clipboard, hold each of left Shift, right Shift, the laptop's Shift and Space
       held as Shift, and press the macro key: each pastes as plain text (Ctrl+Shift+V), never « V », and nothing is
       pasted twice (no « Coller » tap). The macro key alone still pastes. With the debug log, the V shows the `^+`
       variant, not `*`.
-- [ ] **Bundle workspace leak** (82b927faa7, b8653f8b73, 4c611d370c): on the reporter's PC after v1.1.3, the ~1,900
+- [ ] <!-- field-point: bundle_workspace_leak --> **Bundle workspace leak** (82b927faa7, b8653f8b73, 4c611d370c): on the reporter's PC after v1.1.3, the ~1,900
       `bundle.workspace-*` folders (79 GB) are swept and no new one appears per launch.
-- [ ] **Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` kept
+- [ ] <!-- field-point: disk_growth_112 --> **Disk growth, issue #112:** the screen-vision queue under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` kept
       every `capture-N.png`; it is bounded now (`[screen_vision] capture_keep_requests`, dead-process queues swept at
       start, the queue folder deleted at stop). Confirm with the reporter which subfolder weighed 16 GB, and that no
       other file in `%LOCALAPPDATA%\Ergopti` grows without bound.
 
 ### Typing, hotstrings and shortcuts
 
-- [ ] **Address bar inline completion (2026-12-12):** add a personal hotstring « gith » → « GitHub » with
+- [ ] <!-- field-point: address_bar_inline_completion --> **Address bar inline completion (2026-12-12):** add a personal hotstring « gith » → « GitHub » with
       `auto_expand`, and visit github.com once. In Chrome's, Edge's and Firefox's address bar, type « gith » (the bar
       completes « gith|ub.com » with the end selected): « GitHub » with nothing of « gith » before it (before the
       fix: « gGitHub »). A personal « abc★ » there leaves nothing of « abc » either. In a page's search box the
       expansion is as immediate as before, and with Débogage › DEBUG the log shows « An inline completion of 6
       character(s) is selected » for the address bar only. Type the next word straight after the trigger: its
       letters come after the expansion, never inside it.
-- [ ] **Chat detection on screen (game chat phase 2, maintainer idea of 2026-12-07):** a windowed or borderless game
+- [ ] <!-- field-point: game_chat_vision --> **Chat detection on screen (game chat phase 2, maintainer idea of 2026-12-07):** a windowed or borderless game
       listed with chat keys « T, Enter ». (1) Its submenu › « Détecter son chat à l'écran… »: the hint shows, the game
       comes back; press T, draw around the chat input box: `<config>\game_chat\<game>.png` exists and
       `[layout.game_chat_vision]` holds fractions matching the box. (2) Open the chat with the mouse: chat mode and the
@@ -254,7 +254,7 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       backs off (over 60 ms doubles it up to 2 s). (5) Exclusive fullscreen: the submenu shows the fullscreen reason
       greyed and the chat key still switches alone. (6) « Ne plus détecter son chat à l'écran » removes the PNG and
       the setting; the looks stop.
-- [ ] **Game mode and chat mode (maintainer decision, 2026-12-07):** AZERTY with the Ergopti emulation, English
+- [ ] <!-- field-point: game_chat_mode --> **Game mode and chat mode (maintainer decision, 2026-12-07):** AZERTY with the Ergopti emulation, English
       (US) also installed; list a QWERTY-only game (Minecraft) in « Touches de jeu » and set its chat keys to « T,
       Enter ». (1) Focus the game: the window's layout becomes US, WASD moves, Shift sprints, a key binding records the
       QWERTY key, no hotstring fires. (2) Press T: the chat opens with no stray character and « Chat : Ergopti » shows
@@ -269,70 +269,70 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       new line; Win+L with the chat open, unlock, Enter: the message is sent (no Win left held); pause then resume
       with the chat open: the label goes with the pause and comes back. Note whether a key typed right after the chat
       key is still QWERTY and whether the label shows over an exclusive-fullscreen game.
-- [ ] Windows Security prompt (2026-11-19, SFC-01): open a credential prompt (`\\<host>\share` for an unknown host
+- [ ] <!-- field-point: windows_security_prompt --> Windows Security prompt (2026-11-19, SFC-01): open a credential prompt (`\\<host>\share` for an unknown host
       in Explorer), type a hotstring trigger in its user-name box: nothing expands, no AI suggestion shows and
       keystats records nothing; the same trigger in Notepad expands.
-- [ ] AltGr rolls and script shortcuts (2026-11-17): on Ergopti+, AltGr held over J then I types `("`, over the
+- [ ] <!-- field-point: altgr_rolls --> AltGr rolls and script shortcuts (2026-11-17): on Ergopti+, AltGr held over J then I types `("`, over the
       `)` key then I types `)#`, and the `chevron_equal` roll works again; AltGr then Enter alone pauses, but « (# »
       then Enter or Backspace with AltGr still down types Enter or erases, and never pauses or reloads.
-- [ ] Non-text keys during a burst beside another AutoHotkey hook (2026-11-20, `burst-holds-non-text-keys`): with a
+- [ ] <!-- field-point: burst_beside_other_hook --> Non-text keys during a burst beside another AutoHotkey hook (2026-11-20, `burst-holds-non-text-keys`): with a
       second AutoHotkey script that installs a keyboard hook running, roll an expanding trigger straight into a
       letter, Backspace and a letter, then into Ctrl+Left: the Backspace erases the letter typed before it and the
       caret moves after the expansion, never inside it.
-- [ ] Hotstring output templates (issue #113; the AHK engine, providers and executor landed on 2026-12-03, and the
+- [ ] <!-- field-point: hotstring_templates --> Hotstring output templates (issue #113; the AHK engine, providers and executor landed on 2026-12-03, and the
       202 corpus replays and the executor, source, counter and chord tests pass on 2026-12-09): a personal entry with
       `{clipboard}` and `{date:YYYY-MM-DD}` expands in Notepad and in a browser field, and is refused in a password
       field (the trigger stays, one WARNING); `{key:ctrl+a}{key:ctrl+x}{key:ctrl+v}` cuts and pastes back;
       `{wait:2s}` waits without freezing typing elsewhere; `{url}` and `{domain}` in Chrome, Edge, Firefox and Brave;
       `{counter:x}` rises once per success and not after a refusal.
-- [ ] A template with a line break saves and reopens (fixed 2026-12-09: the save renamed `{enter}` to `{Enter}`,
+- [ ] <!-- field-point: template_line_break --> A template with a line break saves and reopens (fixed 2026-12-09: the save renamed `{enter}` to `{Enter}`,
       which the editor then refused, so the entry could never be saved): write « Bonjour », Enter, « {clipboard} »,
       tick « Modèle (variables et actions) », save, reopen: the field shows the line break, no error, and
       `hotstrings.toml` holds `{enter}`; a ticked entry written with the Tab or arrow command chips becomes `{tab}`
       and `{key:left}`.
-- [ ] Repeat and magic keys with their own text (`modules/keymap/keylayout/source_emulation.ahk`, its 12 AHK tests
+- [ ] <!-- field-point: repeat_magic_own_text --> Repeat and magic keys with their own text (`modules/keymap/keylayout/source_emulation.ahk`, its 12 AHK tests
       pass on 2026-12-09): in a composed layout, a magic rule whose text is 256 characters (an emoji with a surrogate
       pair among them) types it whole in Notepad and in Edge with one press, and the keys typed right after still
       reach Ergopti (Windows did not drop the hook for `LowLevelHooksTimeout`); a repeat key with its own character
       types it at the start of a field, where there is nothing to repeat.
-- [ ] Keyboard hook reinstall guard (`platform/input/keyboard_hook_guard.ahk`, its six AHK tests and the Node
+- [ ] <!-- field-point: hook_reinstall_guard --> Keyboard hook reinstall guard (`platform/input/keyboard_hook_guard.ahk`, its six AHK tests and the Node
       contract pass on 2026-12-09): with the debug log, hold LShift past one
       `[adapters] keyboard_hook_reinstall_interval_ms` tick: no reinstall is logged and the Shift still holds; leave
       the PC idle past `keyboard_hook_reinstall_idle_ms`: one reinstall per tick, and a tap-hold or AltGr key held
       right after it behaves as before; make Windows drop the hook (suspend the driver's process for 10 s in
       Process Explorer while typing, then resume): typing comes back at the next idle tick.
-- [ ] Items 34, 37, 102 and 129: the Windows native cases of native delimiter transactions and packaging with both
+- [ ] <!-- field-point: native_delimiters_packaging --> Items 34, 37, 102 and 129: the Windows native cases of native delimiter transactions and packaging with both
       extension TOML files.
-- [ ] Immediate-Backspace restoration in Windows Terminal: `sru` + Space then Backspace types `sru ` back (the
+- [ ] <!-- field-point: terminal_backspace_restore --> Immediate-Backspace restoration in Windows Terminal: `sru` + Space then Backspace types `sru ` back (the
       trigger and its Space) through the paced terminal capture, an OpenTUI prompt such as Claude Code included. The
       live check `backspace-undo-hosts` passed on 2026-11-23 in an edit, Notepad and a conhost console; conhost names
       its client as the window's owner, so the console took the atomic path, and the check does not drive the user's
       own Windows Terminal.
-- [ ] Immediate-Backspace restoration of an emoji per host (2026-11-17): an expansion ending in « 👍🏽 », then
+- [ ] <!-- field-point: emoji_backspace_restore --> Immediate-Backspace restoration of an emoji per host (2026-11-17): an expansion ending in « 👍🏽 », then
       Backspace, gives the trigger back with nothing left of the expansion in a classic Edit (Win+R), the Store
       Notepad, WordPad and Edge or an Electron app, and so does one ending in « 🇫🇷 »; the DEBUG log names the
       host family (« Undo: N Backspace step(s) in a richedit host »); a letter typed before the trigger stays, in Word
       too.
-- [ ] Backspace restore in Notepad, Edge and Windows Terminal (2026-11-19). The rules themselves pass with real keys
+- [ ] <!-- field-point: backspace_restore_hosts --> Backspace restore in Notepad, Edge and Windows Terminal (2026-11-19). The rules themselves pass with real keys
       in an edit control on 2026-11-23 (`node tools/maintainer/windows-live-checks.cjs --only backspace-restore-rules`:
       `c★` gives `c`, `adn` + Space, comma or Enter gives `adn` and that terminator, a Backspace 1.5 s later or after
       Escape and the option off each delete one character). Left: the same in those three hosts, and the window's
       choices and free entry (« Other value… », 50 to 10000 ms) taking effect without a reload.
-- [ ] One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot
+- [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot
       Shift and `sticky_*` captures then wait with no InputHook timeout; `sticky_altgr` types the AltGr level on the
       Ergopti layout, through Kana on a Kana-style layout; a tap-hold key set to tap `sticky_altgr` and hold AltGr
       types one AltGr character after a tap.
-- [ ] Key chords, first: assign a « Chord (simultaneous) » slot and check that it fires and that both orders follow the
+- [ ] <!-- field-point: key_chords --> Key chords, first: assign a « Chord (simultaneous) » slot and check that it fires and that both orders follow the
       symmetry setting (the harness never reached the wait path); then rolling text with a chord on Space, AltGr alone
       and real LCtrl+AltGr on AZERTY, SC138 and AltGr characters on Kana, and a tap-hold key held during an expansion.
-- [ ] Shortcuts > Key combinations > « Copy tap → combo », then a chord fires the copied action.
-- [ ] SCD-3 (2026-11-13): with a non-Ergopti layout emulated and « Ctrl+B » set to an action, Ctrl+AltGr+B runs it;
+- [ ] <!-- field-point: copy_tap_to_combo --> Shortcuts > Key combinations > « Copy tap → combo », then a chord fires the copied action.
+- [ ] <!-- field-point: scd3_ctrl_altgr --> SCD-3 (2026-11-13): with a non-Ergopti layout emulated and « Ctrl+B » set to an action, Ctrl+AltGr+B runs it;
       with the slot set to nothing, Ctrl+AltGr+B sends Ctrl+B.
-- [ ] Win+S, Win+E, Win+H and Ctrl+B on a real keyboard (Ctrl+B now wraps the line in parentheses).
-- [ ] Hold LCtrl through Ctrl+Alt+Del or UAC, come back, press AltGr: it stays AltGr. Confirm raw 0x21D in the log for an
+- [ ] <!-- field-point: win_ctrl_shortcuts --> Win+S, Win+E, Win+H and Ctrl+B on a real keyboard (Ctrl+B now wraps the line in parentheses).
+- [ ] <!-- field-point: ctrl_through_secure_desktop --> Hold LCtrl through Ctrl+Alt+Del or UAC, come back, press AltGr: it stays AltGr. Confirm raw 0x21D in the log for an
       AltGr press: it unblocks the `left_ctrl` + `alt_gr` pair and the terminal recipe alias.
-- [ ] Item 49: the terminal-capture hardware list. Item 91: held-alone-then-joined order, AltGr hook provenance.
-- [ ] Physical shortcut delivery (`modules/shortcuts/physical_delivery.ahk`; its 9 tests in
+- [ ] <!-- field-point: terminal_capture_hardware --> Item 49: the terminal-capture hardware list. Item 91: held-alone-then-joined order, AltGr hook provenance.
+- [ ] <!-- field-point: physical_shortcut_delivery --> Physical shortcut delivery (`modules/shortcuts/physical_delivery.ahk`; its 9 tests in
       `tests/unit/modules/shortcuts/test_physical_shortcut_delivery.ahk` pass on 2026-12-09). The editor window is
       removed (maintainer decision of 2026-12-01), so a binding is a `physical_<mods>_<code>` key written by hand
       under `[shortcuts.keyboard]`. `PhysicalShortcutDeliveryAvailable()` stays false until these pass, in an
@@ -341,43 +341,43 @@ Layouts` key. Re-saving the source under another `dll_name` with « Installer et
       the driver quit, with AltGr held, or for the same key sent synthetically; (2) bind a position a tap-hold, a tap
       key, a key combination, a script shortcut or the layout emulation already holds: the boot refuses it with
       `collision` in the log.
-- [ ] Sticky keys, `run_command` in a console, `open_path` through both pickers, the vision backend list, and a real
+- [ ] <!-- field-point: sticky_run_command_pickers --> Sticky keys, `run_command` in a console, `open_path` through both pickers, the vision backend list, and a real
       vLLM on port 8000.
 
 ### AI
 
-- [ ] Live Ollama, « Afficher en streaming » on (PAR-12, enabled 2026-11-20): predictions grow token by token, the
+- [ ] <!-- field-point: ollama_streaming --> Live Ollama, « Afficher en streaming » on (PAR-12, enabled 2026-11-20): predictions grow token by token, the
       row never shows TAIL_CORRECTED or NEXT_WORDS, Tab mid-stream types the row shown, and a stream killed mid-way
       (stop Ollama) brings the spinner back before the buffered retry.
-- [ ] System Ollama on 11434, AI on: Ergopti's listens on 11435, the other is untouched (f016081056, 597cbbe983).
-- [ ] Ollama or oMLX on a non-default port with the process scan failing: still found.
-- [ ] Managed Ollama pull longer than 30 minutes (OLL-02, 2026-11-20): on a line throttled so the first model takes
+- [ ] <!-- field-point: system_ollama_11434 --> System Ollama on 11434, AI on: Ergopti's listens on 11435, the other is untouched (f016081056, 597cbbe983).
+- [ ] <!-- field-point: ollama_non_default_port --> Ollama or oMLX on a non-default port with the process scan failing: still found.
+- [ ] <!-- field-point: ollama_long_pull --> Managed Ollama pull longer than 30 minutes (OLL-02, 2026-11-20): on a line throttled so the first model takes
       over 30 minutes (Windows Settings metered connection plus a large model, or a throttling proxy), enable the AI
       with no runtime installed and accept the install, then later pull a second large model from the model selector:
       both pulls finish, and the log names no `bootstrap_timeout`, `model_pull_timeout` or menu pull failure.
-- [ ] Managed Ollama cold start on a quiet PC (OLL-06, 2026-11-20): after a reboot, with nothing else running, turn
+- [ ] <!-- field-point: ollama_cold_start --> Managed Ollama cold start on a quiet PC (OLL-06, 2026-11-20): after a reboot, with nothing else running, turn
       the AI on and time the start of the owned runtime to its readiness (the AI menu dot turning ready, and the
       `LLM.managed` log lines of the start and of the version answer); repeat right after a fresh runtime install,
       while Defender scans it. The report needs both figures to choose one readiness bound with
       macOS (30 s today, against what is left of the 30 min install budget here).
-- [ ] Predictions stop on activity: with a slow model, type, pause, and during the spinner move the mouse by a few
+- [ ] <!-- field-point: predictions_stop_on_activity --> Predictions stop on activity: with a slow model, type, pause, and during the spinner move the mouse by a few
       pixels, turn the wheel, use a precision-touchpad scroll, Alt+Tab, press F5: each cancels the request and hides
       the tooltip at once (no 100 px threshold, no grace window). Tab, the validation digits and the cycle chords still
       act on a shown prediction; a still mouse keeps it.
-- [ ] AI tooltip « both » mode: with a hotstring tooltip showing, the prediction draws under its rows in one stack and
+- [ ] <!-- field-point: ai_tooltip_both --> AI tooltip « both » mode: with a hotstring tooltip showing, the prediction draws under its rows in one stack and
       the rows leave on their own expiry.
-- [ ] Restored API entry under another account (2026-11-13): restore a configuration backup holding a DPAPI API key
+- [ ] <!-- field-point: api_entry_other_account --> Restored API entry under another account (2026-11-13): restore a configuration backup holding a DPAPI API key
       under a second Windows account; the entry is greyed with « Edit » only, and a new key makes it work.
-- [ ] AI Agent submenu: an installed driver shows its composed menu.
-- [ ] Remote authentication: exercise real IBM and Google token services; local request/refusal tests do not qualify
+- [ ] <!-- field-point: ai_agent_submenu --> AI Agent submenu: an installed driver shows its composed menu.
+- [ ] <!-- field-point: remote_authentication --> Remote authentication: exercise real IBM and Google token services; local request/refusal tests do not qualify
       their live responses.
 
 ### Gestures, metrics and UI
 
-- [ ] **Windows incremental swipes (raw touchpad reader):** on a Precision Touchpad, after « Configurer
-      automatiquement » so the slots are routed to Ergopti: 1. The log at start has `Touchpad raw reports
-registered`, and at the first touch `Touchpad <handle>: N finger(s), X x Y units per mm` (not `reports no
-physical size`); X and Y match the pad's width and height (logical span over millimetres). 2. With
+- [ ] <!-- field-point: incremental_swipes --> **Windows incremental swipes (raw touchpad reader):** on a Precision Touchpad, after « Configurer
+      automatiquement » so the slots are routed to Ergopti: 1. The log at start has
+      `Touchpad raw reports registered`, and at the first touch `Touchpad <handle>: N finger(s), X x Y units per mm`
+      (not `reports no physical size`); X and Y match the pad's width and height (logical span over millimetres). 2. With
       `swipe_3_left`/`swipe_3_right` incremental (the default) and tab_next/tab_prev bound, a slow three-finger swipe
       across the pad in a browser steps one tab per 3.5 mm, starting after 3.5 mm; coming back half a step reverses;
       a debug log shows `swallowed` for the shortcut and the tab count equals the steps, never one more. 3. A quick
@@ -389,32 +389,33 @@ physical size`); X and Y match the pad's width and height (logical span over mil
       Unplug/replug an external Precision Touchpad: `forgotten` then a fresh descriptor log. 7. Note in the log
       whether the shortcut (`shortcut swallowed`/`deferred`) arrives before or after the lift, to confirm the handoff
       window (300 ms) is enough.
-- [ ] WG-003 two-account check: as a standard user, run the first-run wizard's gesture registration and answer UAC
+- [ ] <!-- field-point: wg003_two_accounts --> WG-003 two-account check: as a standard user, run the first-run wizard's gesture registration and answer UAC
       with a different administrator account; the standard user's PrecisionTouchPad values change (and its backup is
       theirs), the administrator's hive is untouched, and the touchpad restart still reports success.
-- [ ] Virtual desktops: on Windows 11 and Windows 10 switch desktops (Win+Ctrl+Left/Right) and confirm one
+- [ ] <!-- field-point: virtual_desktops --> Virtual desktops: on Windows 11 and Windows 10 switch desktops (Win+Ctrl+Left/Right) and confirm one
       `space_change` per switch in today.log and the dashboard's desktop-change KPI, and none from Alt+Tab.
-- [ ] Encrypted metrics: enable Metrics > « Encrypt logs on disk », type a unique marker in Notepad, wait for the
+- [ ] <!-- field-point: encrypted_metrics --> Encrypted metrics: enable Metrics > « Encrypt logs on disk », type a unique marker in Notepad, wait for the
       ingest and check that `by_device\<id>\today.log` holds no readable marker while the dashboard still counts it.
-- [ ] Metrics ledgers: the Windows reader replays a Linux `by_device/` ledger.
-- [ ] Metrics export and purge (`KL_RunMetricsMaintenance`): only source contracts check that path.
-- [ ] WPM notification-area readout: tick Metrics > « WPM in menu bar », type: a second icon shows the number (source
+- [ ] <!-- field-point: metrics_linux_ledger --> Metrics ledgers: the Windows reader replays a Linux `by_device/` ledger.
+- [ ] <!-- field-point: metrics_export_purge --> Metrics export and purge (`KL_RunMetricsMaintenance`): only source contracts check that path.
+- [ ] <!-- field-point: wpm_tray_readout --> WPM notification-area readout: tick Metrics > « WPM in menu bar », type: a second icon shows the number (source
       colour after a hotstring, neutral otherwise), hides when typing stops and on pause; restart Explorer: it comes
       back; quit: it leaves; at 125 % and 200 % the number stays legible.
-- [ ] WPM widget: drag it, restart, and check it comes back where it was (the old split position keys are no longer
+- [ ] <!-- field-point: wpm_widget_position --> WPM widget: drag it, restart, and check it comes back where it was (the old split position keys are no longer
       read, so it starts once at its default).
-- [ ] Typing-speed widget bursts (TWD-2, 2026-11-16): with the widget on, type a sentence in Notepad: it shows; an
+- [ ] <!-- field-point: typing_widget_bursts --> Typing-speed widget bursts (TWD-2, 2026-11-16): with the widget on, type a sentence in Notepad: it shows; an
       arrow, F5, Ctrl+C, Ctrl alone, Alt alone, Win alone, a click, a one-pixel mouse move or a wheel turn hides it at
       once; Shift and AltGr (alone, held, together; AltGr's own LCtrl is no lone Ctrl), Backspace, Enter and Tab keep
       it; an AltGr character counts as typed text.
-- [ ] Brightness joined source; retired Metrics shortcuts across a three-OS full save and an installed upgrade (63,
+- [ ] <!-- field-point: brightness_retired_shortcuts --> Brightness joined source; retired Metrics shortcuts across a three-OS full save and an installed upgrade (63,
       71).
-- [ ] Ten window-toggle actions, also without WebView2 (native fallbacks): no orphan WebView2 process.
-- [ ] Manual steps 1 to 4 of [windows-maintainer-checks.md](docs/tooling/windows-maintainer-checks.md) (Win+S,
+- [ ] <!-- field-point: window_toggles_no_webview2 --> Ten window-toggle actions, also without WebView2 (native fallbacks): no orphan WebView2 process.
+- [ ] <!-- field-point: manual_steps_1_4 --> Manual steps 1 to 4 of [windows-maintainer-checks.md](docs/tooling/windows-maintainer-checks.md) (Win+S,
       Backspace word start, Versions Retry, pair popup).
-- [ ] Review the machine translations of 1 November (curl, proxy, token exchange, WebView2, chord and case-twin keys).
+- [ ] <!-- field-point: machine_translations_review --> Review the machine translations of 1 November (curl, proxy, token exchange, WebView2, chord and case-twin keys).
 
-- [ ] **Accessibility with Narrator and NVDA** ([audit](docs/audits/accessibility/README.md)): CI now covers the web windows and the native windows' names, roles and states (NVDA in `accessibility.yml`, UI Automation and MSAA in `test_native_keyboard_walk.ahk`) and NVDA hearing the preview notice; this check keeps what needs the running driver: the tray, the real previews while typing, and Narrator's voice. 1. Tray: Win+B
+- [ ] <!-- field-point: screen_readers --> **Accessibility with Narrator and NVDA** ([audit](docs/audits/accessibility/README.md)): CI now covers the web windows and the native windows' names, roles and states (NVDA in `accessibility.yml`, UI Automation and MSAA in `test_native_keyboard_walk.ahk`) and NVDA hearing the preview notice; this check keeps what needs the running driver: the tray, the real previews while typing, and Narrator's voice. 1. Tray: Win+B
+
       reaches the icon; its name is « Ergopti+ », and « Ergopti+ (paused) » after a pause from the menu and after
       a pause taken while CapsLock holds the navigation layer; the menu opens with Shift+F10 or the menu key; every
       item and submenu is read and runs from the keyboard. 2. Open Studio, the metrics, the hotstring settings and
@@ -434,14 +435,14 @@ physical size`); X and Y match the pad's width and height (logical span over mil
       buttons read « Restore default: Delay (ms) » and so on, the colour swatch is not read as a progress bar. 8. Fields named by their label: the Win + G link editor (« Link: »), the Releases window's channel picker
       (« Update channel ») and notes (« Changelog »), the input check's field.
 
-- [ ] Reading font and spacing (field report of 2026-11-24): leave the typing
+- [ ] <!-- field-point: reading_font_spacing --> Reading font and spacing (field report of 2026-11-24): leave the typing
       dashboard open and choose Configuration > « Police des fenêtres » OpenDyslexic: the open dashboard turns to
       it at once, its title reads as a word (no « M é t r i q u e s ») and its toolbar keeps its rows;
       « Espacement du texte des fenêtres » « Aéré » spreads lines, letters and words at once; « Par défaut » for
       both gives the dashboard back. Configuration > setup wizard: its first screen offers both lists above the
       languages, a choice there restyles the wizard at once and ticks the same menu row. The menu itself keeps the
       system font (a tray menu would need owner-drawn rows).
-- [ ] Metrics views and WPM readouts (MET-01 to MET-03, MET-06 to MET-08, MET-13 to MET-19, 2026-11-21): 1. With the tray
+- [ ] <!-- field-point: metrics_views_wpm --> Metrics views and WPM readouts (MET-01 to MET-03, MET-06 to MET-08, MET-13 to MET-19, 2026-11-21): 1. With the tray
       readout on, type a burst then stop: the readout falls to nothing about 5 s after the last key, not 15 s
       (MET-01). 2. Accept an AI suggestion in an app listed in the metrics exclusions and in a private browser
       window: the pill and the tray readout stay off; in an ordinary window they turn the AI colour (MET-02). 3. Open the typing dashboard and the diagnostics, close both, change Configuration > reading font or spacing,
@@ -452,11 +453,10 @@ physical size`); X and Y match the pad's width and height (logical span over mil
       « Précision » or « Acceptées » (MET-12).
       Graph » (MET-08). 6. Wait 10 s without typing, then type one letter: the pill shows « 0 » at once (MET-18). 7. In the typing dashboard pick a past range with no typing: every card reads « No data », not « Computing… »
       (MET-13). 8. Tab to the activity calendar's « Chart values »: Narrator reads each day and its count (MET-16). 9. Open the dashboard in English from a French session: the banners read English (MET-15). 10. With the
-      metrics folder's `cache
-eader.sqlite` held open by another program, press Reset: the status line says the
+      metrics folder's `cache\reader.sqlite` held open by another program, press Reset: the status line says the
       reset failed and the figures stay (MET-19).
       Graph » (MET-08).
-- [ ] Keep-awake and the layout editor's export host (SNU-01 to SNU-03, SNU-07, SNU-11, 2026-11-21): 1. Start
+- [ ] <!-- field-point: keep_awake_export_host --> Keep-awake and the layout editor's export host (SNU-01 to SNU-03, SNU-07, SNU-11, 2026-11-21): 1. Start
       Simulate activity (keep-awake): the cursor moves every 1 to 5 s and comes back 0.2 s later; the log holds
       « Keep-awake started. ». Leave it 3 min, stop it: « Keep-awake stopped. », and after the next metrics rebuild
       the typing dashboard counts about 3 min of keep-awake time today (it read 0 before). 2. Start it again, pause
@@ -469,30 +469,30 @@ eader.sqlite` held open by another program, press Reset: the status line says th
 
 ### Anti-sleep auto-clicker
 
-- [ ] **PowerShell vision worker, first live run:** `vendor/ergopti_screen_vision_worker.ps1` never runs in CI (the C#
+- [ ] <!-- field-point: vision_worker_first_run --> **PowerShell vision worker, first live run:** `vendor/ergopti_screen_vision_worker.ps1` never runs in CI (the C#
       assembly builds and replays the matcher corpus there, run 47759100333). Start Ergopti, open « Anti-veille ›
       Bibliothèque… »: the log names the worker started under `%LOCALAPPDATA%\Ergopti\cache\vision\<pid>\` and its
-      ready answer (capture and OCR ok); quit Ergopti: no `powershell.exe` of the worker remains (`Get-Process
-powershell`), and the queue folder holds at most `[screen_vision] capture_keep_requests` captures.
-- [ ] **Anti-sleep library window:** « Anti-veille › Bibliothèque… »: create, duplicate, rename, delete and make
+      ready answer (capture and OCR ok); quit Ergopti: no `powershell.exe` of the worker remains
+      (`Get-Process powershell`), and the queue folder holds at most `[screen_vision] capture_keep_requests` captures.
+- [ ] <!-- field-point: anti_sleep_library --> **Anti-sleep library window:** « Anti-veille › Bibliothèque… »: create, duplicate, rename, delete and make
       active a preset (each change shows « Saved. » and survives a close and reopen); « Ajouter » with a caption on
       « Simple »: the text row appears at once; « Ajouter un bouton… » on a real Copilot prompt: its thumbnail
       appears, then Ctrl+M clicks it; an imported JPEG, GIF (first frame) and HEIC become library PNGs; a preset
       exported here imports on macOS and Linux with its images, and the other way round. A refused edit shows
       « Not saved: <reason>. », never nothing.
-- [ ] **Ctrl+O « Capture → texte »:** draw a two-line region: the clipboard holds both lines; Escape and an empty
+- [ ] <!-- field-point: capture_to_text --> **Ctrl+O « Capture → texte »:** draw a two-line region: the clipboard holds both lines; Escape and an empty
       drag change nothing; a blank region keeps the clipboard with « aucun texte reconnu ». At 100 % and 150 % on two
       monitors: the overlay's rectangle matches the captured pixels.
-- [ ] **Anti-sleep auto-click on a real Copilot prompt:** choose « Anti-veille dans VS Code » and press Ctrl+M with
+- [ ] <!-- field-point: anti_sleep_copilot_click --> **Anti-sleep auto-click on a real Copilot prompt:** choose « Anti-veille dans VS Code » and press Ctrl+M with
       a Copilot « Autoriser une fois » / « Allow once » prompt on screen: it is clicked once by its caption (light,
       dark and red themes), the pointer returns, the counter rises by one; a captured image target is clicked the
       same way; the same prompt in another app, a UAC or system « Allow » dialog, a locked screen and a paused
       Ergopti are never clicked; the first physical input ends the mode. At 100 % and 150 %.
-- [ ] **Keep-awake texts name no key (maintainer, 2026-12-10):** press Ctrl+M: the tray balloon reads « ☕ Anti-veille
+- [ ] <!-- field-point: keep_awake_texts --> **Keep-awake texts name no key (maintainer, 2026-12-10):** press Ctrl+M: the tray balloon reads « ☕ Anti-veille
       actif » with no shortcut; move the action to another shortcut, start it from there: the same balloon. The
       metrics window's keep-awake tips, the « Anti-veille › Bibliothèque… » subtitle and its « Utiliser pour
       l’anti-veille » button name no key either.
-- [ ] **Auto-click across display scales:** the C# matcher (`native/ergopti_screen_vision_matcher.cs`) builds and
+- [ ] <!-- field-point: auto_click_display_scales --> **Auto-click across display scales:** the C# matcher (`native/ergopti_screen_vision_matcher.cs`) builds and
       replays its 9 base, 10 fractional, 17 resize and 54 ratio vectors on 2026-12-09, but `DisplayScaleAt`
       (`MonitorFromPoint` and `GetDpiForMonitor`) has never read a real monitor. Capture a button into the library at
       125 %, switch the display to 150 % (and the other way round, then 100 % against 150 %): the worker's ready answer
@@ -501,20 +501,20 @@ powershell`), and the queue folder holds at most `[screen_vision] capture_keep_r
 
 ### Pause, startup, updates and network
 
-- [ ] **Silent component failures (fixed 2026-11-25, never run on Windows):** with WebView2 removed or blocked
+- [ ] <!-- field-point: silent_component_failures --> **Silent component failures (fixed 2026-11-25, never run on Windows):** with WebView2 removed or blocked
       (rename `%LOCALAPPDATA%\Microsoft\EdgeWebView`, or run without its runtime), raise an error (Débogage): a
       message box names the error and the errors file instead of a vanishing notification; « Diagnostic » opens the
       redacted report as an HTML page in the browser and a notice names its file. Rename `ergopti_nav_owner.dll`
       next to the driver and reload: the tray's first row is the 🔴 keyboard core row, its click explains what is
       degraded; restore the DLL and reload: the row and its separator are gone.
-- [ ] **Report a bug and Suggest a feature (2026-11-24):** the diagnostics window's « Report a bug » opens the bug
+- [ ] <!-- field-point: report_bug_suggest_feature --> **Report a bug and Suggest a feature (2026-11-24):** the diagnostics window's « Report a bug » opens the bug
       form with Driver « Windows » chosen in its dropdown, above Operating system, and a Diagnostics field in readable
       English lines (Warnings and errors first, then the checks, the permissions and, last, the « Settings that differ
       from the defaults », no table and no `healthcheck.` key); Ctrl+V into the required Full report field pastes the
       complete report. Debug > Suggest a feature: the form reads the running version, not `unknown`, and Driver «
       Windows »; only the title and « Your proposal » are required. Whether GitHub selects a dropdown option from the
       link was not checked live: if Driver stays empty, report it.
-- [ ] **Field report progress window (2026-11-24):** Debug > « Lancer le
+- [ ] <!-- field-point: field_report_window --> **Field report progress window (2026-11-24):** Debug > « Lancer le
       field report (tous les tests) » opens the « Field report » window at once: each step reads waiting, then
       running, then its verdict (Narrator says each change without moving the focus), the steps not run here read
       « not run here » with their reason. At the end: the verdict, the counts and « Saved in: » the results folder;
@@ -523,33 +523,33 @@ powershell`), and the queue folder holds at most `[screen_vision] capture_keep_r
       Ctrl+V into Full report pastes the complete report. Run it again and click « Stop the run »: the log says
       « cancelled by the person » and the report is interrupted. The window follows the Configuration menu's reading
       font and light or dark appearance.
-- [ ] **Field report never goes on unseen (2026-12-09):** during « Lancer le field report », press Escape, then
+- [ ] <!-- field-point: field_report_never_unseen --> **Field report never goes on unseen (2026-12-09):** during « Lancer le field report », press Escape, then
       click « Fermer », then the window's close box: each time a question « Le field report est encore en cours.
       L'arrêter ? » appears above it with « Continuer » focused, and the window stays where it is. Press Enter: the
       run goes on. Ask once more and click « Arrêter le field report »: the window closes and the log says « The
       person stopped the field report run from its window ». During a run, put another window in front: at the next
       step (not an input probe) the field report window comes back in front.
-- [ ] **Interrupted field report told at the next start (2026-12-09):** start « Lancer le field report » and, during
+- [ ] <!-- field-point: field_report_interrupted --> **Interrupted field report told at the next start (2026-12-09):** start « Lancer le field report » and, during
       the run, choose « Recharger » in the tray (or quit Ergopti, or end its process in the Task Manager). At the next
       start a window « Field report interrompu » says « Le field report s'est arrêté au test N sur M (step title) : »
       with the cause (reloaded, quit, or stopped without closing the run) and the folder of the partial report;
       « Afficher dans l'Explorateur » opens that folder. Reload once more: nothing is shown again. A run you stopped
       yourself is never told.
-- [ ] **Input probe window explains and can be skipped (2026-12-09):** during « Lancer le field report », the «
+- [ ] <!-- field-point: input_probe_window --> **Input probe window explains and can be skipped (2026-12-09):** during « Lancer le field report », the «
       Vérification de la saisie » window says that Ergopti types a short test by itself, counts down, and has «
       Passer ce test » underneath; clicking it ends the step as skipped (`skipped_by_person` in the report) without
       a dialog, and the run goes on. From the Tests menu the same click closes the check without a message.
-- [ ] **Input probes inside the field report (2026-11-24):** during « Lancer le field report », a notification
+- [ ] <!-- field-point: input_probes_in_report --> **Input probes inside the field report (2026-11-24):** during « Lancer le field report », a notification
       « Une mesure de saisie démarre dans quelques secondes… » appears about 4 s before each of `field_send_probe` and
       `field_hook_probe`; without touching the keyboard both pass (or the hook one fails with `rehook_no` when another
       AutoHotkey hook runs), and they read under « Mesurer SendEvent et SendInput » and « Enregistrer l'ordre des
       hooks clavier » instead of « Run separately ». Holding Shift when it starts makes the step a skip
       `not_started_keys_held`.
-- [ ] TIM-04: an AI prediction whose first display takes over 2 s logs « Over budget: prediction.display » once.
+- [ ] <!-- field-point: timing_budgets --> TIM-04: an AI prediction whose first display takes over 2 s logs « Over budget: prediction.display » once.
       TIM-01 is automated (the live check `reload-command` counts one « Reload completed in N ms » per reload, none
       for the plain start, and the over-budget warnings against `driver_reload_ms`); TIM-05 passed on 2026-11-23 (the
       field report's `driver_reload` pass, 3,890 ms, followed by the rest of the run).
-- [ ] EDD-1, a pause stops typing, not configuration: paused, save once from each editor (prompt, paths, hotstrings
+- [ ] <!-- field-point: edd1_pause_configuration --> EDD-1, a pause stops typing, not configuration: paused, save once from each editor (prompt, paths, hotstrings
       window, layout manager install/select/remove, action picker, model page choice, download and removal, magic key
       capture), from the AI scope restore and the hotstring order rows, and from the AI menu's local server rows with
       LM Studio or oMLX running (a model choice, then an address and a key in their dialogs); each writes the file at
@@ -557,22 +557,22 @@ powershell`), and the queue folder holds at most `[screen_vision] capture_keep_r
       typing (hotstrings, remaps, tap-holds, predictions) runs until the resume, after which each change applies and
       the local servers are searched again. A click that still waits (API entry test, test prediction, local server
       rescan, touchpad auto-configure, programmable hotstrings) shows the paused notice once.
-- [ ] Tray shortcut hints (maintainer, 2026-11-24): with the preset chords, right-click the icon: « Suspendre »,
+- [ ] <!-- field-point: tray_shortcut_hints --> Tray shortcut hints (maintainer, 2026-11-24): with the preset chords, right-click the icon: « Suspendre »,
       « Recharger » and « Quitter » show « AltGr + Entrée », « AltGr + ⌫ » and « AltGr + Échap »
       right-aligned in the accelerator column, and paused « Suspendre » keeps its tick. Set « AltGr + ⌫ » to
       « Aucun » in Shortcuts > « Raccourcis de gestion du script »: after the reload « Recharger » has no
       hint; set « AltGr + Entrée » to Recharger: « Recharger » shows « AltGr + Entrée »; turn the chords' switch off:
       no row shows a hint. The hints have no keyboard role: pressing Enter in the open menu still runs the row.
-- [ ] Cold tray in the configured language (TRAY-01, 2026-11-20): with Ergopti set to English and Narrator on, start
+- [ ] <!-- field-point: cold_tray_language --> Cold tray in the configured language (TRAY-01, 2026-11-20): with Ergopti set to English and Narrator on, start
       the driver and right-click the icon as soon as it appears: Suspend, Reload and Quit read in English, never «
       Suspendre », « Recharger », « Quitter », and Narrator names the icon « Ergopti+ », never `ErgoptiPlus.exe`. On a
       first run (no `config.toml`), the icon shown beside the wizard reads « ErgoptiPlus — Starting… », is named «
       Ergopti+ », and a click on it brings the wizard forward. Left-click the icon too and note what it does (TRAY-02:
       nothing today, where macOS and Linux open the menu).
-- [ ] Update download window (UPD-05, UPD-07, 2026-11-21): Update from the Updates window opens the download
+- [ ] <!-- field-point: update_download_window --> Update download window (UPD-05, UPD-07, 2026-11-21): Update from the Updates window opens the download
       window, whose bar follows the bytes received; its Cancel stops the update, its close box does not (the update
       installs once verified).
-- [ ] Pickers and prompts (PCK-08, PCK-11, PCK-15 to PCK-17, PCK-19, PCK-21, PCK-22, 2026-11-21): with Ergopti in
+- [ ] <!-- field-point: pickers_prompts --> Pickers and prompts (PCK-08, PCK-11, PCK-15 to PCK-17, PCK-19, PCK-21, PCK-22, 2026-11-21): with Ergopti in
       English, Metrics > exclude applications: the list's headers read « Application » and « Process », never
       « Processus », and a Word document open shows « Microsoft Word », never the document's name (PCK-21). Tray >
       clean unused settings: the window comes to the front with the keyboard, and Escape closes it. Open a shortcut's
@@ -581,47 +581,47 @@ powershell`), and the queue folder holds at most `[screen_vision] capture_keep_r
       value… » of the AI temperature twice in a row: one input box only, brought forward (PCK-17). The model
       selector and the physical shortcuts window close on Escape (PCK-19). In Arabic, the action picker and the
       prompt editor lay out right to left (PCK-22).
-- [ ] Updates window (UPD-01, UPD-03, UPD-04, 2026-11-21): with Narrator on, About > Check for updates: Narrator
+- [ ] <!-- field-point: updates_window --> Updates window (UPD-01, UPD-03, UPD-04, 2026-11-21): with Narrator on, About > Check for updates: Narrator
       reads « Checking for updates on the … channel » then the answer without a focus move, and Escape closes the
       window while the page has the focus. On a test build fed by a local release mirror whose `.sha256` does not
       match the asset, Update ends on « The integrity check of v… failed: nothing was installed. », never « Check
       your internet connection »; nothing is replaced.
-- [ ] Missing tray logo (TRAY-05, 2026-11-21): in a copy of the install, move `img\logo\logo_simple_disabled.ico` away
+- [ ] <!-- field-point: missing_tray_logo --> Missing tray logo (TRAY-05, 2026-11-21): in a copy of the install, move `img\logo\logo_simple_disabled.ico` away
       and start the driver: running, the usual logo; pause: the tray draws the Windows warning sign (user32.dll icon
       101), not the running logo, Narrator names it « Ergopti+ (paused, icon file missing, reinstall Ergopti+) » in
       the configured language, and the log holds one error naming the file, not one per pause; resume: the logo
       comes back. Put the file back.
-- [ ] Boot and menu timings: a toggle must not rebuild 1000 rows; compare base and candidate with interleaved smoke
+- [ ] <!-- field-point: boot_menu_timings --> Boot and menu timings: a toggle must not rebuild 1000 rows; compare base and candidate with interleaved smoke
       boots (summed `process_cpu`); the 2026-11-16 smoke boots gave `Boot complete` between 5.9 and 8.7 s.
-- [ ] Hot-path span lines: at DEBUG, switch the layout once; the field log then holds a `layout.switch` pair beside the
+- [ ] <!-- field-point: hot_path_span_lines --> Hot-path span lines: at DEBUG, switch the layout once; the field log then holds a `layout.switch` pair beside the
       `tray.fill` and `hotstring.expand` ones already seen.
-- [ ] Requalify the key-combination and updater cohorts after the structure migration: the native key-combination run
+- [ ] <!-- field-point: requalify_cohorts --> Requalify the key-combination and updater cohorts after the structure migration: the native key-combination run
       (`run-windows-key-combination-cohorts.cjs`) needs the CI lane's generated
       `windows-key-combination-cohort-inputs.json`; the updater cohort
       (`run-windows-updater-original-diagnostic-cohort.cjs --local`) refused with « source pin changed » on
       2026-11-16: reseal its inputs, then rerun it.
-- [ ] Updater: install a build with 5d6beccf83, update: the exe restarts, the three scripts are in
+- [ ] <!-- field-point: updater_install --> Updater: install a build with 5d6beccf83, update: the exe restarts, the three scripts are in
       `%LOCALAPPDATA%\Ergopti\vendor\`, the command line shows `-File`, no `-EncodedCommand`.
-- [ ] api.github.com blocked: the update check's Atom fallback reports the version.
-- [ ] Exe details (2026-11-24): right-click a CI-built `ErgoptiPlus.exe` > Properties > Details: « Copyright »
+- [ ] <!-- field-point: github_api_blocked --> api.github.com blocked: the update check's Atom fallback reports the version.
+- [ ] <!-- field-point: exe_details --> Exe details (2026-11-24): right-click a CI-built `ErgoptiPlus.exe` > Properties > Details: « Copyright »
       reads « Copyright © 2024–<year of the build> Adrien MOYAUX. MIT License. » with the © and the dash intact,
       « Comments » names https://ergopti.fr and the issue tracker, and « File description », « Product name » and
       « Company » are filled (`tools/ci/windows-exe-version-info.cjs`; the CI step compares every field, but the
       Ahk2Exe `Let` regex that ends the years has only run in CI). A local, unstamped compile reads « 2024 » alone.
-- [ ] "Create a GitHub issue" signed in opens the form with no "Whoops" page (4e63c54c8a).
-- [ ] Developer mode: a source-mode driver ignores `taskkill /PID` without `/F` (2026-11-17; File > Exit closes it
+- [ ] <!-- field-point: github_issue_signed_in --> "Create a GitHub issue" signed in opens the form with no "Whoops" page (4e63c54c8a).
+- [ ] <!-- field-point: developer_mode --> Developer mode: a source-mode driver ignores `taskkill /PID` without `/F` (2026-11-17; File > Exit closes it
       cleanly), and `run-windows-dev.ps1` closes the exe with the same `taskkill /IM`: check that the exe does close.
       `tools\dev\run-windows-dev.ps1` with the exe running closes the exe, the tray appears, saving
       an `.ahk` reloads once; `npm run dev:windows` from Git Bash and cmd; double-click `ErgoptiPlus.ahk` with and
       without the exe (expected lines in `docs/design/developer-mode.md`).
-- [ ] Corporate network (item 62; 1d15b51e66, 7c001b2456): Debug > diagnostics (`github_api`, `proxy_pac`), a model
+- [ ] <!-- field-point: corporate_network --> Corporate network (item 62; 1d15b51e66, 7c001b2456): Debug > diagnostics (`github_api`, `proxy_pac`), a model
       pull behind a PAC (and with the PAC unreachable, d20d328751; behind `PROXY dead:3128; DIRECT` it goes direct
       after the 1 s probe), the Windows security warning for the native CA case, Kerberos, TLS inspection and
       revocation.
-- [ ] Native Windows TLS fixture (`docs/memory/windows-ahk.md`): `X509Store.Add` on the CurrentUser root store blocks
+- [ ] <!-- field-point: native_tls_fixture --> Native Windows TLS fixture (`docs/memory/windows-ahk.md`): `X509Store.Add` on the CurrentUser root store blocks
       on the Windows security warning, so a person runs the native cases with `--interactive` (10 s to click); local
       runs report them NOT EXECUTED at `ChangeTrust(true)`.
-- [ ] Native receiving: replay refused writes, native timer admission, stale epochs and physical cleanup at the
+- [ ] <!-- field-point: native_receiving --> Native receiving: replay refused writes, native timer admission, stale epochs and physical cleanup at the
       retained runtime, editor and diagnostics boundaries
       ([native UI audit](docs/audits/platform-parity/2026-11-05-native-ui/report.md)); the flow scenarios WCP-002 (a
       paste into a new foreground window, real key emission) and a DPAPI blob of another Windows account
@@ -630,15 +630,15 @@ powershell`), and the queue folder holds at most `[screen_vision] capture_keep_r
 
 Account and tester actions (maintainer, from the PC):
 
-- [ ] SignPath application ([answers](docs/tooling/signpath-foundation-application.md)), then its variables and
+- [ ] <!-- field-point: signpath_application --> SignPath application ([answers](docs/tooling/signpath-foundation-application.md)), then its variables and
       secrets (132).
-- [ ] Update-signing key ([five steps](docs/tooling/update-signing.md)), one release with `off`, then `required`
+- [ ] <!-- field-point: update_signing_key --> Update-signing key ([five steps](docs/tooling/update-signing.md)), one release with `off`, then `required`
       (PAR-30, fe5a1c2340).
-- [ ] VirusTotal lookup, Microsoft Defender and vendor submissions
+- [ ] <!-- field-point: virustotal_submissions --> VirusTotal lookup, Microsoft Defender and vendor submissions
       ([pack](docs/tooling/windows-exe-false-positive-submission-pack.md)).
-- [ ] Testers: Netskope tester's download retry, T1-T4 ([matrix](docs/tooling/windows-exe-flagged-by-proxy.md));
+- [ ] <!-- field-point: tester_followups --> Testers: Netskope tester's download retry, T1-T4 ([matrix](docs/tooling/windows-exe-flagged-by-proxy.md));
       number-row, key-combination (c89d74eb) and priority-100 (cf29c35e5f) testers with their exact setup.
-- [ ] `/retest` on AppImage/appimage.github.io#10422 from PowerShell, then read the bot's screenshot (98d41e630b).
-- [ ] Screen-reader switch of the previews (2026-11-21): with Narrator and NVDA on, Hotstrings > Preview bubbles >
+- [ ] <!-- field-point: appimage_retest --> `/retest` on AppImage/appimage.github.io#10422 from PowerShell, then read the bot's screenshot (98d41e630b).
+- [ ] <!-- field-point: screen_reader_previews_switch --> Screen-reader switch of the previews (2026-11-21): with Narrator and NVDA on, Hotstrings > Preview bubbles >
       « Read previews to the screen reader » ticked by default: a preview and a finished AI prediction are said;
       untick it: both still draw and nothing is said; tick it again: said again, without a restart.

@@ -2,11 +2,11 @@
 # tools/dev/field-todo-summary.py
 
 # ==============================================================================
-# MODULE: Field report, per-TODO-point summary (macOS and Linux)
+# MODULE: Field report, per-TODO-point summary (macOS, Linux and Windows)
 # DESCRIPTION:
 # Turns one field report into one verdict per point of its TODO-tests-<os>.md section
-# (« To confirm on the Mac », « To confirm on Linux »), so the coordinator can
-# tick lines from the report alone. The points and the evidence that decides
+# (« To confirm on the Mac », « To confirm on Linux », « To confirm on the
+# Windows PC »), so the coordinator can tick lines from the report alone. The points and the evidence that decides
 # each are static/ergopti_plus/<os>/diagnostics/data/field_todo_coverage.json; the evidence
 # is the field run's step results (field_run/NN_<step>.json, with each check's
 # report steps), the collector's guided and probe steps (field_guided/, Linux,
@@ -25,9 +25,9 @@
 #    carries between its markers, and --check-doc fails when that copy is stale.
 #
 # USAGE:
-#   python3 tools/dev/field-todo-summary.py [--os linux] --report <report folder> [--installed]
-#   python3 tools/dev/field-todo-summary.py [--os linux] --doc
-#   python3 tools/dev/field-todo-summary.py [--os linux] --check-doc
+#   python3 tools/dev/field-todo-summary.py [--os linux|windows] --report <report folder> [--installed]
+#   python3 tools/dev/field-todo-summary.py [--os linux|windows] --doc
+#   python3 tools/dev/field-todo-summary.py [--os linux|windows] --check-doc
 # ==============================================================================
 
 import argparse
@@ -58,6 +58,13 @@ TARGETS = {
         ],
         "results": ["field_run", "field_guided"],
         "doc": "docs/tooling/linux-field-report-coverage.md",
+    },
+    "windows": {
+        "section": "To confirm on the Windows PC",
+        "coverage": "static/ergopti_plus/windows/diagnostics/data/field_todo_coverage.json",
+        "specs": ["static/ergopti_plus/windows/diagnostics/data/field_run_steps.json"],
+        "results": ["field_run"],
+        "doc": "docs/tooling/windows-field-report-coverage.md",
     },
 }
 

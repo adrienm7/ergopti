@@ -11,9 +11,10 @@
 ;    files, leaves the timed reload out by name and tells its observer each
 ;    step and the end; a second run is refused while one goes on;
 ; 3. a cancelled run is closed as interrupted and its observer told once;
-; 4. the report names the counts, each verdict, the steps not run with their
-;    reason, the rows to run separately and the folder; its evidence line
-;    follows the macOS and Linux grammar;
+; 4. the report names the counts, each verdict with its title and the
+;    TODO-tests field points of the shipped coverage, the steps not run with
+;    their reason and points, the rows to run separately and the folder; its
+;    evidence line follows the macOS and Linux grammar;
 ; 5. the progress window: a page that loads late gets the step states so far,
 ;    each change and the end reach the page, and its buttons open the run's
 ;    folder, copy its report and file its issue with the evidence line; the
@@ -207,25 +208,54 @@ _TFR_Text() {
 		Map("step", "field_composer", "verdict", "timeout", "codes", ["deadline_90s"], "report", 0)]
 	Steps := [Map("id", "field_network", "check", "network"), Map("id", "field_boot_cost", "check", "boot_cost"),
 		Map("id", "field_composer", "check", "composer")]
+	; The shipped coverage: the report named steps only before it (TODO.md, 2026-12-12)
+	Points := FieldReport_PointsByStep(FieldReport_LoadCoverage())
 	Summary := FieldReport_Summary(Results, [Map("step", "driver_reload", "reason", "needs_collector")], Steps,
-		Map("request_id", "app-20261124T120000Z", "interrupted", false), "C:\fr\results\app-20261124T120000Z")
+		Map("request_id", "app-20261124T120000Z", "interrupted", false), "C:\fr\results\app-20261124T120000Z", Points)
 	Text := FieldReport_Text(Summary, _TFR_Translate)
 	AssertTrue(InStr(Text, "[field_check.all.verdict_fail]`n[OK] 1 · [X] 1 · [T] 1 · [-] 1") == 1, Text)
-	AssertTrue(InStr(Text, "[OK] [menu.debug.field_check_network] — field_network`n    [OK] [field_check.step.probe]") > 0, Text)
-	AssertTrue(InStr(Text, "[X] field_boot_cost`n    boot_ms_3010, budget_ms_2500") > 0, Text)
-	AssertTrue(InStr(Text, "[T] [menu.debug.composer_check] — field_composer`n    deadline_90s") > 0, Text)
-	AssertTrue(InStr(Text, "[field_check.all.not_run_header]`n[-] driver_reload : [field_check.all.reason.needs_collector]") > 0, Text)
+	AssertTrue(InStr(Text, "[OK] [menu.debug.field_check_network] — field_network, corporate_network`n"
+		. "    [OK] [field_check.step.probe]") > 0, Text)
+	AssertTrue(InStr(Text, "[X] [field_report.step_title.field_boot_cost] — field_boot_cost, boot_menu_timings`n"
+		. "    boot_ms_3010, budget_ms_2500") > 0, Text)
+	AssertTrue(InStr(Text, "[T] [menu.debug.composer_check] — field_composer, composed_layout_keyboard`n"
+		. "    deadline_90s") > 0, Text)
+	AssertTrue(InStr(Text, "[field_check.all.not_run_header]`n[-] driver_reload — timing_budgets : "
+		. "[field_check.all.reason.needs_collector]") > 0, Text)
 	AssertTrue(InStr(Text, "[field_check.all.separate_header]") > 0, Text)
 	AssertTrue(InStr(Text, "[menu.debug.send_probe]") > 0 && InStr(Text, "[menu.debug.hook_probe]") > 0,
 		"the two input probes are run separately")
 	AssertTrue(InStr(Text, "saved C:\fr\results\app-20261124T120000Z`n[field_check.all.attach]") > 0, Text)
 	AssertEqual("check=field_report verdict=fail request=app-20261124T120000Z pass=1 fail=1 timeout=1 not_run=1"
 		. " field_network=pass field_boot_cost=fail field_composer=timeout", FieldReport_LogLine(Summary))
-	Cut := FieldReport_Summary([], [], [], Map("request_id", "app-1", "interrupted", true), "C:\fr")
+	Cut := FieldReport_Summary([], [], [], Map("request_id", "app-1", "interrupted", true), "C:\fr", Map())
 	AssertTrue(InStr(FieldReport_Text(Cut, _TFR_Translate), "[field_check.all.interrupted]") == 1,
 		"an interrupted run says so first")
 }
 Test("field report: the report names each verdict, the steps not run and the folder (field-report-in-app)", _TFR_Text)
+
+; Each step's points come from the coverage once each, in its order; a coverage
+; without points or a point without an id stops the caller.
+_TFR_PointsByStep() {
+	global _DriverDir, _SharedDir
+	Coverage := Map("points", [
+		Map("id", "pac_real", "checks", [Map("step", "field_network"), Map("step", "field_network", "report", ["x"])]),
+		Map("id", "corporate", "checks", [Map("step", "field_network")]),
+		Map("id", "timed_reload", "checks", [Map("step", "driver_reload")]),
+		Map("id", "untestable", "checks", [], "not_testable", "needs a person")])
+	Points := FieldReport_PointsByStep(Coverage)
+	AssertEqual("pac_real,corporate", _TFR_JoinCodes(Points["field_network"]))
+	AssertEqual("timed_reload", _TFR_JoinCodes(Points["driver_reload"]))
+	AssertEqual(2, Points.Count, "a point with no check names no step")
+	AssertThrows(() => FieldReport_PointsByStep(Map()), "a coverage without points")
+	AssertThrows(() => FieldReport_PointsByStep(Map("points", [Map("checks", [])])), "a point without an id")
+	; Every shipped step decides at least one point
+	Shipped := FieldReport_PointsByStep(FieldReport_LoadCoverage())
+	for Step in FieldRun_LoadSteps(_DriverDir . "\diagnostics\data\field_run_steps.json",
+		FieldRun_LoadProtocol(_SharedDir . "\diagnostics\data\field_run_protocol.json"), FieldRun_Runners())["steps"]
+		AssertTrue(Shipped.Has(Step["id"]) && Shipped[Step["id"]].Length > 0, Step["id"] . " decides no field point")
+}
+Test("field report: each step's field points come from the coverage (field-report-in-app)", _TFR_PointsByStep)
 
 ; The maintainer's choice of 2026-11-24: the two input probes run inside the
 ; field report row, after a notice asking not to type, instead of being listed
@@ -236,7 +266,7 @@ _TFR_InputProbesAreSteps() {
 		Map("step", "field_send_probe", "verdict", "pass", "codes", ["rows_8", "exact_rows_8"], "report", 0),
 		Map("step", "field_hook_probe", "verdict", "skip", "codes", ["not_started_keys_held"], "report", 0)]
 	Steps := [Map("id", "field_send_probe", "check", "send_probe"), Map("id", "field_hook_probe", "check", "hook_probe")]
-	Summary := FieldReport_Summary(Results, [], Steps, Map("request_id", "app-1", "interrupted", false), "C:\fr")
+	Summary := FieldReport_Summary(Results, [], Steps, Map("request_id", "app-1", "interrupted", false), "C:\fr", Map())
 	for Row in Summary["separate"]
 		AssertTrue(Row != MenuCommand.SEND_PROBE && Row != MenuCommand.HOOK_PROBE,
 			"an input probe the run takes is not left to run separately: " . Row)
@@ -328,7 +358,7 @@ _TFR_ProgressSummary() {
 	return FieldReport_Summary([Map("step", "field_network", "verdict", "pass", "codes", [], "report", 0),
 		Map("step", "field_composer", "verdict", "fail", "codes", ["probe_fail"], "report", 0)],
 		[Map("step", "driver_reload", "reason", "needs_collector")], _TFR_ProgressRun()["steps"],
-		Map("request_id", "app-1", "interrupted", false), "C:\fr\results\app-1")
+		Map("request_id", "app-1", "interrupted", false), "C:\fr\results\app-1", Map())
 }
 
 _TFR_ProgressReplaysAndPushes() {

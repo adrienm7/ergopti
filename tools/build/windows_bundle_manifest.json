@@ -76,6 +76,11 @@
 			"source": "static/ergopti_plus/windows/diagnostics/data/field_run_steps.json",
 			"dest": "static/ergopti_plus/windows/diagnostics/data/field_run_steps.json",
 			"why": "The Debug menu's in-app field report (FieldRun_StartInApp) reads the Windows field check steps from _DriverDir."
+		},
+		{
+			"source": "static/ergopti_plus/windows/diagnostics/data/field_todo_coverage.json",
+			"dest": "static/ergopti_plus/windows/diagnostics/data/field_todo_coverage.json",
+			"why": "The Debug menu's in-app field report (FieldReport_LoadCoverage) names each step's TODO-tests field points from _DriverDir."
 		}
 	],
 	"exclude": [
@@ -417,6 +422,10 @@
 		{
 			"source": "static/ergopti_plus/windows/diagnostics/data/field_run_steps.json",
 			"dest": "static/ergopti_plus/windows/diagnostics/data/field_run_steps.json"
+		},
+		{
+			"source": "static/ergopti_plus/windows/diagnostics/data/field_todo_coverage.json",
+			"dest": "static/ergopti_plus/windows/diagnostics/data/field_todo_coverage.json"
 		}
 	]
 }

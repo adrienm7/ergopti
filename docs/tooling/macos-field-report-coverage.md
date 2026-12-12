@@ -11,12 +11,13 @@ the report alone. Without `--installed` the steps that need the signed app are
 report does everything (decided by the coordinator on 2026-11-11, to review by
 the maintainer).
 
-Scope: this covers the macOS section only. Windows and Linux keep their own
-« To confirm » sections, collectors (`collect-windows-field-report.ps1`,
-`collect-linux-field-report.sh`) and live checks
-(`docs/tooling/windows-maintainer-checks.md`); the shared protocol accepts the
-guided step kind, but only the macOS field run declares guided steps today, so
-a tagged-coverage contract for those sections is follow-up work.
+Scope: this covers the macOS section only. Linux and Windows tag their own
+« To confirm » sections the same way
+([linux-field-report-coverage.md](linux-field-report-coverage.md),
+[windows-field-report-coverage.md](windows-field-report-coverage.md)), with
+their own collectors (`collect-linux-field-report.sh`,
+`collect-windows-field-report.ps1`) and, on Windows, the live checks of
+`docs/tooling/windows-maintainer-checks.md`.
 
 ## Verdicts
 

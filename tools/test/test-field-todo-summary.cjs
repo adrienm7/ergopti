@@ -14,7 +14,12 @@
  * 3. a point with no check is not_testable with its reason, in the summary
  *    and in the terminal lines;
  * 4. the coverage table of docs/tooling/macos-field-report-coverage.md is the
- *    one the tool generates (--check-doc).
+ *    one the tool generates (--check-doc), and so are the Linux and Windows ones;
+ * 5. TODO-tests-windows.md tags every open line of « To confirm on the Windows
+ *    PC » with a point its coverage declares once, each point names only steps
+ *    the Windows field run declares (or says why none can decide it), and every
+ *    step decides a point: the Windows report named steps only (TODO.md, field
+ *    report follow-ups, 2026-12-12).
  * ==============================================================================
  */
 
@@ -243,12 +248,99 @@ check('the documentation carries the generated coverage table', () => {
 	assert.equal(result.status, 0, result.stderr);
 	const linux = run('--os', 'linux', '--check-doc');
 	assert.equal(linux.status, 0, linux.stderr);
+	const windows = run('--os', 'windows', '--check-doc');
+	assert.equal(windows.status, 0, windows.stderr);
 	const doc = fs.readFileSync(
 		path.join(ROOT, 'docs/tooling/macos-field-report-coverage.md'),
 		'utf8'
 	);
 	for (const point of coverage.points)
 		assert(doc.includes(`\`${point.id}\``), `${point.id} is not in the doc`);
+});
+
+const WINDOWS = 'static/ergopti_plus/windows/diagnostics';
+const windowsCoverage = JSON.parse(
+	fs.readFileSync(path.join(ROOT, WINDOWS, 'data/field_todo_coverage.json'), 'utf8')
+);
+const windowsSteps = JSON.parse(
+	fs.readFileSync(path.join(ROOT, WINDOWS, 'data/field_run_steps.json'), 'utf8')
+).steps.map((step) => step.id);
+
+/** The lines of a TODO-tests section, from its heading to the next one. */
+function sectionLines(todo) {
+	const lines = fs.readFileSync(path.join(ROOT, todo.file), 'utf8').split('\n');
+	const start = lines.indexOf(todo.section);
+	assert(start >= 0, `${todo.file} has no ${todo.section}`);
+	const end = lines.findIndex((line, index) => index > start && line.startsWith('## '));
+	return lines.slice(start + 1, end < 0 ? lines.length : end);
+}
+
+check('every open Windows TODO line carries a declared field point, once', () => {
+	const declared = new Set();
+	for (const point of windowsCoverage.points) {
+		assert(!declared.has(point.id), `point declared twice: ${point.id}`);
+		declared.add(point.id);
+	}
+	const tag = new RegExp(`<!-- ${windowsCoverage.todo.tag}: ([a-z0-9_]+) -->`);
+	const tagged = new Set();
+	let open = 0;
+	for (const line of sectionLines(windowsCoverage.todo)) {
+		const id = (line.match(tag) || [])[1];
+		if (line.startsWith('- [ ]')) {
+			open++;
+			assert(id, `an open TODO line has no field-point tag: ${line.slice(0, 80)}`);
+		}
+		if (!id) continue;
+		assert(declared.has(id), `the TODO tag ${id} has no coverage entry`);
+		assert(!tagged.has(id), `two TODO lines carry the tag ${id}`);
+		tagged.add(id);
+	}
+	assert(open > 0, 'the section was found and has open lines');
+	for (const id of declared) assert(tagged.has(id), `the coverage entry ${id} tags no TODO line`);
+});
+
+check('every Windows point names declared steps or says why none decides it', () => {
+	const read = new Set();
+	for (const point of windowsCoverage.points) {
+		assert(typeof point.title === 'string' && point.title !== '', `${point.id} has no title`);
+		for (const item of point.checks) {
+			assert(
+				windowsSteps.includes(item.step),
+				`${point.id} names the undeclared step ${item.step}`
+			);
+			read.add(item.step);
+		}
+		if (point.checks.length === 0)
+			assert(
+				typeof point.not_testable === 'string' && point.not_testable.length > 20,
+				`${point.id} has no check and no reason it cannot be tested`
+			);
+	}
+	for (const step of windowsSteps) assert(read.has(step), `${step} decides no Windows TODO point`);
+});
+
+check('a Windows report gives each point its verdict from the field run', () => {
+	const folder = report([
+		{ step: 'field_network', verdict: 'pass', codes: [] },
+		{ step: 'field_hook_probe', verdict: 'fail', codes: ['rehook_no'] }
+	]);
+	const result = run('--os', 'windows', '--report', folder);
+	assert.equal(result.status, 0, result.stderr);
+	const summary = JSON.parse(fs.readFileSync(path.join(folder, 'todo_summary.json'), 'utf8'));
+	const byId = Object.fromEntries(summary.points.map((point) => [point.id, point]));
+	assert.deepEqual(
+		Object.keys(byId),
+		windowsCoverage.points.map((point) => point.id)
+	);
+	assert.equal(byId.corporate_network.verdict, 'pass');
+	assert.equal(byId.input_probes_in_report.verdict, 'fail', 'a failed probe fails its point');
+	assert.equal(byId.timing_budgets.verdict, 'not_run');
+	assert.equal(byId.game_chat_mode.verdict, 'not_testable');
+	assert(
+		fs
+			.readFileSync(path.join(folder, 'todo_summary.md'), 'utf8')
+			.includes('« To confirm on the Windows PC »')
+	);
 });
 
 console.log(`[OK] field TODO summary (${checks} checks).`);
