@@ -240,10 +240,12 @@ helpers.describe("keyboard hook + tap-hold engine: the pointer during a tap", fu
 			},
 			[pointer] = { InputEvent.encode(ev_type, code, value, nil, 2000) },
 		}
+		-- The hook and the reader loaded here bind the stand-ins below: they are
+		-- restored with them, or a later test would get the stand-in devices.
+		local restored = { "hotstrings.engine.device_finder", "layouts.adapters.xkb_capture",
+			"platform.input.evdev_reader", "platform.input.keyboard_hook" }
 		local saved = {}
-		for _, name in ipairs({ "hotstrings.engine.device_finder", "layouts.adapters.xkb_capture" }) do
-			saved[name] = package.loaded[name]
-		end
+		for _, name in ipairs(restored) do saved[name] = package.loaded[name] end
 		package.loaded["hotstrings.engine.device_finder"] = {
 			find_devices = function() return { keyboard }, { pointer } end,
 			is_key_device = function() return true, nil end,
@@ -281,7 +283,8 @@ helpers.describe("keyboard hook + tap-hold engine: the pointer during a tap", fu
 		kh.set_remapper(nil)
 		kh.stop()
 		reader._reset_backend()
-		for name, module in pairs(saved) do package.loaded[name] = module end
+		-- By name: pairs() would skip a module that was not loaded before.
+		for _, name in ipairs(restored) do package.loaded[name] = saved[name] end
 		os.remove(keyboard)
 		os.remove(pointer)
 		assert(ok, err)
