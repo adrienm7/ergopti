@@ -371,9 +371,16 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       loaded; the rest is its source probe and the registrar's per-variant bookkeeping and DEBUG lines. Measured and
       left, largest first: the script parse, 1.3-1.9 s quiet and 3.3-4.3 s loaded to the auto-execute, linear in
       code volume (about 0.18 ms per KB; dead code is about 46 KB). Of the 12.2 MB of production `.ahk`,
-      `modules/` holds 2.3 MB, `ai/` 2.0 MB, `core/` 1.8 MB, `hotstrings/` 1.4 MB: an AI worker would remove about a
-      sixth, but the AI root is read at boot and from the keyboard path (`LLM_NavEventOwner`, the AI catalogue's 184
-      readers), so it needs its own design, not a stub. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
+      `modules/` holds 2.3 MB, `ai/` 2.0 MB, `core/` 1.8 MB, `hotstrings/` 1.4 MB: 2026-12-13: measured by
+      `tools/dev/bench-ahk-parse.cjs` (`/validate` without one include group, interleaved), the AI runtime (83 files,
+      1.8 MB, now behind `ai/graph.ahk`) costs 300 ms quiet, a fifth of the parse; `modules/`, `ui/`, `hotstrings/` and
+      `vendor/` 220-280 ms each. Design in `docs/design/windows-ai-parse-split.md`: a worker process is rejected for the
+      keyboard path (synchronous Tab criterion and bridge calls); the chosen cut is an include variant without the AI
+      runtime when the AI is off (`#Include *i` of a generated folder; environment variables do not expand in
+      `#Include`). Its boundary is frozen by `test-ahk-ai-runtime-boundary.cjs` (76 symbols, 87 unguarded references).
+      Next: move the catalogue out of the graph, an off port, then the variant; it needs the maintainer's choice on
+      two points: turning the AI on from the off variant reloads, and the off-state IA and agent submenus (snapshot
+      of the greyed rows, macOS parity, or the switch only). Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
       hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
       work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
       `docs/memory/rejected_proposals.md`); the French circumflex section alone takes about 240 ms. The emoji and

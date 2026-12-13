@@ -184,6 +184,20 @@ string. Build literal semicolons without that lexical sequence.
 Reserved words used as identifiers can make parser diagnostics misleading.
 Avoid keyword-like local names and validate with the real v2 executable.
 
+### project-ahk-parse-cost-and-include-selection
+
+The parse before the first statement grows with code volume (0.15-0.25 ms per
+KB of code; function order and comments barely matter), so only parsing less
+shortens it. AutoHotkey 2.0.26 does not expand an environment variable in an
+`#Include` path (the literal `%NAME%` stays), but `#Include *i <dir>` switches
+the folder later relative includes resolve from and is skipped when the folder
+is absent: that is the only parse-time switch between two include graphs.
+Calls to a function the graph lacks are not load errors (`#Warn VarUnset` is
+off), so a variant needs a static check of its references
+(`test-ahk-ai-runtime-boundary.cjs`). Measure a cut with
+`tools/dev/bench-ahk-parse.cjs`; the plan is
+`docs/design/windows-ai-parse-split.md`.
+
 ### project-ahk-v2-static-unset-unreadable
 
 An unset static is not a safe sentinel when reading it raises. Initialize
