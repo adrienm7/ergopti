@@ -363,6 +363,22 @@ function measureReading(options) {
 				(depth(second.element) === -1 || depth(first.element) < depth(second.element))
 					? [first.element, second.element]
 					: [second.element, first.element];
+			// Both lines under a third opaque overlay holding neither (a
+			// confirmation over a dialog over the page): neither is drawn there.
+			if (
+				depth(first.element) === -1 &&
+				depth(second.element) === -1 &&
+				stack.some((node) => {
+					if (!opaque(node)) return false;
+					const overlay = overlayOf(node);
+					return (
+						Boolean(overlay) &&
+						!overlay.contains(first.element) &&
+						!overlay.contains(second.element)
+					);
+				})
+			)
+				return true;
 			const top = depth(upper);
 			if (top !== -1) {
 				const bottom = depth(lower) === -1 ? stack.length : depth(lower);

@@ -198,6 +198,41 @@ async function measureState(browser, origin, target, state, mode) {
 	}
 }
 
+// The overlap measure's own proof: a page line under a dialog's line, both
+// made inert (no hit test reaches them) under a confirmation laid over them,
+// is drawn nowhere and must not count; two lines drawn over each other in
+// the open must count once.
+const OVERLAP_PROOF_PAGE = `<!doctype html><html lang="en"><body style="margin:0;font:16px sans-serif">
+<p inert style="position:absolute;top:10px;left:10px;margin:0">Page text under both overlays</p>
+<div role="dialog" inert style="position:fixed;top:0;left:0;width:100%;height:300px;background:#fff">
+<p style="position:absolute;top:10px;left:10px;margin:0">Dialog text over the page</p></div>
+<div role="alertdialog" style="position:fixed;top:0;left:0;width:100%;height:300px;background:#fff">
+<p style="position:absolute;top:200px;left:10px;margin:0">Confirmation</p></div>
+<p style="position:absolute;top:400px;left:10px;margin:0">Left words drawn</p>
+<p style="position:absolute;top:400px;left:10px;margin:0">Right words drawn</p>
+</body></html>`;
+
+/** Fails unless the overlap measure tells hidden lines from drawn ones. */
+async function checkOverlapMeasure(browser) {
+	const context = await browser.newContext({ viewport: { width: 640, height: 600 } });
+	try {
+		const page = await context.newPage();
+		await page.setContent(OVERLAP_PROOF_PAGE);
+		const measured = await page.evaluate(reading.measureReading, {
+			...reading.optionsFor('zoom'),
+			checks: ['text-overlap']
+		});
+		const found = measured['text-overlap'];
+		assert.equal(found.length, 1, 'overlap measure proof: ' + JSON.stringify(found));
+		assert.match(
+			found[0],
+			/Left words drawn.*Right words drawn|Right words drawn.*Left words drawn/
+		);
+	} finally {
+		await context.close();
+	}
+}
+
 /**
  * Measures every window, state and mode.
  * @returns {Promise<Array<{window: string, state: string, mode: string, check: string, elements: string[]}>>}
@@ -215,6 +250,7 @@ async function measureWindows(chromium, windows, modes = Object.keys(MODES)) {
 	const findings = [];
 	const durations = [];
 	try {
+		await checkOverlapMeasure(browser);
 		let next = 0;
 		const worker = async () => {
 			while (next < jobs.length) {
