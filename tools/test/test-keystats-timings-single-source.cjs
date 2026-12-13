@@ -62,77 +62,67 @@ function pin(section, key, file, name, unit = 'ms') {
 
 /** Every AHK literal copy of a registry key. */
 const PINS = [
-	pin('keystats', 'ingest_tick_ms', KEYSTATS + 'keystats_constants.ahk', 'INGEST_TICK_MS'),
-	pin('keystats', 'think_pause_ms', KEYSTATS + 'keystats_constants.ahk', 'THINK_PAUSE_MS'),
-	pin('keystats', 'night_wake_end_ms', KEYSTATS + 'keystats_walker_core.ahk', 'NIGHT_WAKE_END_MS'),
-	pin(
-		'keystats',
-		'max_keystroke_delay_ms',
-		KEYSTATS + 'keystats_constants.ahk',
-		'WPM_MAX_DELAY_MS'
-	),
-	pin(
-		'keystats',
-		'midnight_check_tick_ms',
-		KEYSTATS + 'keystats_constants.ahk',
-		'MIDNIGHT_CHECK_TICK_MS'
-	),
+	pin('keystats', 'ingest_tick_ms', KEYSTATS + 'constants.ahk', 'INGEST_TICK_MS'),
+	pin('keystats', 'think_pause_ms', KEYSTATS + 'constants.ahk', 'THINK_PAUSE_MS'),
+	pin('keystats', 'night_wake_end_ms', KEYSTATS + 'walker/walker_core.ahk', 'NIGHT_WAKE_END_MS'),
+	pin('keystats', 'max_keystroke_delay_ms', KEYSTATS + 'constants.ahk', 'WPM_MAX_DELAY_MS'),
+	pin('keystats', 'midnight_check_tick_ms', KEYSTATS + 'constants.ahk', 'MIDNIGHT_CHECK_TICK_MS'),
 	pin(
 		'keystats',
 		'micro_idle_timeout_ms',
-		KEYSTATS + 'keystats_watchers.ahk',
+		KEYSTATS + 'system/watchers.ahk',
 		'MICRO_IDLE_TIMEOUT_MS'
 	),
-	pin('keystats', 'session_timeout_ms', KEYSTATS + 'keystats_watchers.ahk', 'SESSION_TIMEOUT_MS'),
+	pin('keystats', 'session_timeout_ms', KEYSTATS + 'system/watchers.ahk', 'SESSION_TIMEOUT_MS'),
 	pin(
 		'keystats',
 		'idle_check_interval_ms',
-		KEYSTATS + 'keystats_watchers.ahk',
+		KEYSTATS + 'system/watchers.ahk',
 		'IDLE_CHECK_INTERVAL_MS'
 	),
-	pin('keystats', 'hook_flush_period_ms', KEYSTATS + 'keystats_hook.ahk', 'FLUSH_PERIOD_MS'),
-	pin('keystats', 'hook_context_ttl_ms', KEYSTATS + 'keystats_hook.ahk', 'CONTEXT_TTL_MS'),
-	pin('keystats', 'topo_tick_ms', KEYSTATS + 'keystats_window_topology.ahk', 'TOPO_TICK_MS'),
-	pin('keystats', 'av_state_fast_tick_ms', KEYSTATS + 'keystats_av_state.ahk', 'AVSTATE_TICK_MS'),
-	pin('keystats', 'av_state_slow_tick_ms', KEYSTATS + 'keystats_av_state.ahk', 'SLOW_TICK_MS'),
-	pin('keystats', 'network_wifi_tick_ms', KEYSTATS + 'keystats_network.ahk', 'NETWORK_TICK_MS'),
-	pin('keystats', 'network_reach_tick_ms', KEYSTATS + 'keystats_network.ahk', 'REACH_TICK_MS'),
-	pin('keystats', 'network_vpn_tick_ms', KEYSTATS + 'keystats_network.ahk', 'VPN_TICK_MS'),
-	pin('keystats', 'sensor_tick_ms', KEYSTATS + 'keystats_sensors.ahk', 'SENSOR_TICK_MS'),
+	pin('keystats', 'hook_flush_period_ms', KEYSTATS + 'capture/hook.ahk', 'FLUSH_PERIOD_MS'),
+	pin('keystats', 'hook_context_ttl_ms', KEYSTATS + 'capture/hook.ahk', 'CONTEXT_TTL_MS'),
+	pin('keystats', 'topo_tick_ms', KEYSTATS + 'system/window_topology.ahk', 'TOPO_TICK_MS'),
+	pin('keystats', 'av_state_fast_tick_ms', KEYSTATS + 'capture/av_state.ahk', 'AVSTATE_TICK_MS'),
+	pin('keystats', 'av_state_slow_tick_ms', KEYSTATS + 'capture/av_state.ahk', 'SLOW_TICK_MS'),
+	pin('keystats', 'network_wifi_tick_ms', KEYSTATS + 'system/network.ahk', 'NETWORK_TICK_MS'),
+	pin('keystats', 'network_reach_tick_ms', KEYSTATS + 'system/network.ahk', 'REACH_TICK_MS'),
+	pin('keystats', 'network_vpn_tick_ms', KEYSTATS + 'system/network.ahk', 'VPN_TICK_MS'),
+	pin('keystats', 'sensor_tick_ms', KEYSTATS + 'capture/sensors.ahk', 'SENSOR_TICK_MS'),
 	pin(
 		'keystats',
 		'mouse_scroll_burst_gap_ms',
-		KEYSTATS + 'keystats_mouse.ahk',
+		KEYSTATS + 'capture/mouse.ahk',
 		'SCROLL_BURST_GAP_MS'
 	),
-	pin('keystats', 'mouse_park_check_ms', KEYSTATS + 'keystats_mouse.ahk', 'PARK_CHECK_MS'),
-	pin('keystats', 'mouse_park_idle_ms', KEYSTATS + 'keystats_mouse.ahk', 'PARK_IDLE_MS'),
+	pin('keystats', 'mouse_park_check_ms', KEYSTATS + 'capture/mouse.ahk', 'PARK_CHECK_MS'),
+	pin('keystats', 'mouse_park_idle_ms', KEYSTATS + 'capture/mouse.ahk', 'PARK_IDLE_MS'),
 	pin(
 		'keystats',
 		'roi_halflife_check_ms',
-		KEYSTATS + 'keystats_trigger_roi.ahk',
+		KEYSTATS + 'privacy/trigger_roi.ahk',
 		'HALFLIFE_CHECK_MS'
 	),
 	pin(
 		'keystats',
 		'paste_burst_window_ms',
-		KEYSTATS + 'keystats_clipboard.ahk',
+		KEYSTATS + 'capture/clipboard.ahk',
 		'PASTE_BURST_WINDOW_MS'
 	),
 	pin(
 		'keystats',
 		'app_category_save_debounce_ms',
-		KEYSTATS + 'keystats_app_categories.ahk',
+		KEYSTATS + 'apps/categories.ahk',
 		'DEFERRED_SAVE_RETRY_MS'
 	),
-	pin('ergonomics', 'block_break_ms', KEYSTATS + 'keystats_ergonomics.ahk', 'BLOCK_BREAK_MS'),
-	pin('ergonomics', 'block_warn_ms', KEYSTATS + 'keystats_ergonomics.ahk', 'BLOCK_WARN_MS'),
-	pin('ergonomics', 'flow_window_ms', KEYSTATS + 'keystats_ergonomics.ahk', 'FLOW_WINDOW_MS'),
-	pin('ergonomics', 'hesitation_ms', KEYSTATS + 'keystats_ergonomics.ahk', 'HESITATION_MS'),
+	pin('ergonomics', 'block_break_ms', KEYSTATS + 'ergonomics.ahk', 'BLOCK_BREAK_MS'),
+	pin('ergonomics', 'block_warn_ms', KEYSTATS + 'ergonomics.ahk', 'BLOCK_WARN_MS'),
+	pin('ergonomics', 'flow_window_ms', KEYSTATS + 'ergonomics.ahk', 'FLOW_WINDOW_MS'),
+	pin('ergonomics', 'hesitation_ms', KEYSTATS + 'ergonomics.ahk', 'HESITATION_MS'),
 	pin(
 		'ergonomics',
 		'hesitation_cooldown_ms',
-		KEYSTATS + 'keystats_ergonomics.ahk',
+		KEYSTATS + 'ergonomics.ahk',
 		'HESITATION_COOLDOWN_MS'
 	),
 	pin(

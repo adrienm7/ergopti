@@ -162,12 +162,12 @@ check('windows replays the vectors', () => {
 // 5. The Windows capture paths cannot bypass the pause.
 check('windows capture sources', () => {
 	const dir = `${PLUS}/windows/metrics/engine`;
-	const mouse = read(`${dir}/keystats_mouse.ahk`);
+	const mouse = read(`${dir}/capture/mouse.ahk`);
 	assert(
 		!/\bA_IsSuspended\b/.test(mouse.replace(/^\s*;.*$/gm, '')),
 		'mouse capture asks KL_CaptureHeld, not A_IsSuspended'
 	);
-	const hook = read(`${dir}/keystats_hook.ahk`);
+	const hook = read(`${dir}/capture/hook.ahk`);
 	for (const name of [
 		'KL_Hook_OnChar',
 		'KL_Hook_OnKeyDown',
