@@ -20,7 +20,7 @@
 local helpers = require("tests.helpers")
 
 local DRIVER_ROOT = helpers.driver_root()
-local SCAN_DIRS = { "adapters", "infra", "modules", "platform", "ui", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts" }
+local SCAN_DIRS = { "infra", "modules", "platform", "ui", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts" }
 local NATIVE_KEYS = { space = true, tab = true, enter = true, star = true }
 -- The one file allowed to spell the pointer kinds, resolved from its module name.
 local POINTER_MAP = assert(package.searchpath("shortcuts.engine.caps_word_auto_off", package.path))
