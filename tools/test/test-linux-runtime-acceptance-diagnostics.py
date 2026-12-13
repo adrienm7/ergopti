@@ -74,8 +74,8 @@ class FailureMetadataTests(unittest.TestCase):
 
     def test_failing_assertion_names_the_traceback_frame_not_the_reraise(self):
         log = (
-            "lua: tests/hardware/run_ollama_runtime_acceptance.lua:347: "
-            "tests/hardware/run_ollama_runtime_acceptance.lua:240: inference receipt\n"
+            "lua: tests/hardware/ai/run_ollama_runtime_acceptance.lua:347: "
+            "tests/hardware/ai/run_ollama_runtime_acceptance.lua:240: inference receipt\n"
             "stack traceback:\n"
             "\t[C]: in function 'assert'\n"
             "\ttests/hardware/run_ollama_runtime_acceptance.lua:240: in function <x>\n"

@@ -413,7 +413,7 @@ check('native custody scope preserves the complete original full block', () => {
 	const retained = Scoped.projectLinuxHarness(script);
 	assert.ok(
 		retained.includes(
-			'\tpython3 tests/hardware/run_native_subreaper.py luajit tests/hardware/run_simultaneous_configuration_real.lua\n\tCUSTODY=$?\nfi\nif [ "${CUSTODY}" != "0" ]; then'
+			'\tpython3 tests/hardware/core/run_native_subreaper.py luajit tests/hardware/run_simultaneous_configuration_real.lua\n\tCUSTODY=$?\nfi\nif [ "${CUSTODY}" != "0" ]; then'
 		)
 	);
 	for (const [before, after] of [

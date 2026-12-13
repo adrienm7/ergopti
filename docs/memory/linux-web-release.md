@@ -139,7 +139,7 @@ while the keyboard is grabbed. Every child on its path is an owned ProgramRunner
 child that re-admits the install deadline (`start_owned_child`): the updated
 wrapper's `--help` smoke (LUR-001) and the previous tree's
 `install/ownership.sh`, which hashes the whole payload (9 s natively on a real
-installed tree, found by `tests/hardware/phys_live_guest.sh`). What stays
+installed tree, found by `tests/hardware/layouts/phys_live_guest.sh`). What stays
 synchronous is in-process: `Ownership.verify` (about 0.25 s per call natively,
 three calls per install) and the moves. A new child on this path goes through
 `start_owned_child`, never `os.execute`; test it from a timer inside a running
@@ -149,7 +149,7 @@ loop, because a child run before `uv.run` hides any stall.
 
 The cloud sandbox kernel has no uinput, no KVM and no systemd PID 1, so a
 systemd Docker container cannot host the live daemon either.
-`tests/hardware/run_phys_vm.sh` boots an Ubuntu cloud VM under QEMU (TCG without
+`tests/hardware/layouts/run_phys_vm.sh` boots an Ubuntu cloud VM under QEMU (TCG without
 `/dev/kvm`, about 20 times slower: the first install takes about 25 minutes)
 and runs `phys_live_guest.sh` there. A loopback `HTTPS_PROXY` becomes
 `10.0.2.2` in the guest, and its apt sources must use https because the agent
@@ -364,7 +364,7 @@ window manager's STATE_ACTIVE frame says which one the user is in. A
 desktop-wide search is ambiguous with two windows open, and the daemon fails
 closed on ambiguity: every expansion blocked. Measured cost is ~1 ms per node
 against a 1 s probe deadline. Action: keep the search scoped to the active
-window and prove changes with `tests/hardware/run_atspi_focus.sh`.
+window and prove changes with `tests/hardware/core/run_atspi_focus.sh`.
 
 ### project-linux-gnome-focus-extension-state-is-asked
 
@@ -558,7 +558,7 @@ fallback) maps it instead. An empty GtkMenu is published as a plain row and
 placeholder. `gtk_widget_show_all` recurses into submenus: never call it on a
 menu. `gtk_check_menu_item_set_active` emits `activate`, so a changed check on
 a parent row must block that row's open handler. Action: prove tray changes
-with `tests/hardware/sni_host.py` (`--expect-lazy`, `--toggle-label`), which
+with `tests/hardware/menu/sni_host.py` (`--expect-lazy`, `--toggle-label`), which
 opens submenus as a panel does.
 
 The daemon's idle wait polls the GLib main context's descriptors with the
@@ -762,7 +762,7 @@ reuses the text it last downloaded while no XkbNewKeyboardNotify or
 XkbMapNotify has been drained on the same connection; the drains before and
 after the read synchronize with `XSync`, so a change in between still refuses
 the read. Action: any new keymap event kind that can change the keymap bumps
-`_keymap_events`; prove changes with `tests/hardware/run_xkb_source_read_cost.lua`
+`_keymap_events`; prove changes with `tests/hardware/layouts/run_xkb_source_read_cost.lua`
 (cost budget and a `setxkbmap` invalidation).
 
 ### project-linux-directory-walks-in-process
@@ -1059,7 +1059,7 @@ uses the same call; the Shell lists a written source in its own time, so poll
 until it does, and an id its registry does not know is never listed (no "us"
 fallback). Action: keep the extension's constants pinned to
 `input_source_switch.lua` and `desktop_activation.py` by their tests, and prove
-a change with `tests/hardware/run_input_sources_live.sh gnome` (and the
+a change with `tests/hardware/core/run_input_sources_live.sh gnome` (and the
 `run_user_layout_wayland_live.lua` script) and `gnome-no-extension`, as an
 unprivileged user (the installer refuses root; needs gnome-shell,
 python3-dbusmock, xwayland and a world-writable `/tmp/.X11-unix`).
@@ -1133,7 +1133,7 @@ drives it live on Xvfb. (2) The webview manager decoded page
 messages and encoded replies through `dkjson`, which is never installed: all
 page objects arrived as nil. It uses the shared `json` codec now; bridge tests
 that pass Lua tables to `route_message` cannot catch this, so
-`tests/hardware/run_webview_roundtrip.lua` lets a real page post its own
+`tests/hardware/core/run_webview_roundtrip.lua` lets a real page post its own
 request. Action: never add an optional JSON dependency or a dialog outside
 `Modal.run`; a new window needs a round-trip check, not only a bridge test.
 
@@ -1334,7 +1334,7 @@ holds a verified interpreter. A declined or failed download reports
 `python_missing` with the reason. Action: a new Python consumer asks the layout
 registry's `python` dependency; a probe that is not about Python injects it
 (`run_layout_rows_live.lua`) instead of opening the consent dialog;
-`tests/hardware/run_managed_python_live.lua` is the network proof.
+`tests/hardware/core/run_managed_python_live.lua` is the network proof.
 
 ### project-arch-recipe-repacks-the-release-tarball
 

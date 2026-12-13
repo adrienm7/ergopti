@@ -322,7 +322,7 @@ Implemented (30 October), the Linux slices 3, 4 and the Linux half of 6:
   and the slot left behind is rewritten with the same build once the switch is
   proven. Two copies at most, no retirement step, no `stale_sources_pending`.
   XWayland is the read-back; with no `DISPLAY` nothing is written (`no_display`).
-- Proof on this host: `tests/hardware/run_layout_rows_live.lua` (the layout
+- Proof on this host: `tests/hardware/layouts/run_rows_live.lua` (the layout
   manager's whole chain on Xvfb, and the global scope composed with the real
   producers) and `test_wayland_live_replace.py` (the installer against Xvfb as
   XWayland with file-backed `gsettings`/kconfig tools and a stand-in compositor).

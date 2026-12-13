@@ -147,7 +147,7 @@
 			"id": "tray_row_icons",
 			"title": "Tray row images: language flags and Applications icons",
 			"checks": [],
-			"not_testable": "Whether the panel draws a row's dbusmenu icon-data is seen on screen only; CI reads the icon-data a StatusNotifier host receives (tests/hardware/sni_host.py --expect-icon-data)."
+			"not_testable": "Whether the panel draws a row's dbusmenu icon-data is seen on screen only; CI reads the icon-data a StatusNotifier host receives (tests/hardware/menu/sni_host.py --expect-icon-data)."
 		},
 		{
 			"id": "address_bar_inline_completion",

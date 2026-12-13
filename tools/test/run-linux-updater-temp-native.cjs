@@ -14,8 +14,8 @@ const { payloadInventory, refusalSite } = require('./run-linux-updater-archive-n
 const ROOT = path.resolve(__dirname, '../..');
 const NATIVE_TEMP_PARENT = '/var/tmp/ergopti-cloud-validation';
 const ABIS = ['luajit', 'lua5.4'];
-const NAMESPACE = 'tests/hardware/run_native_artifact_cleanup_retry.py';
-const CAPTURE = 'tests/hardware/run_native_artifact_capture_completion.c';
+const NAMESPACE = 'tests/hardware/core/run_native_artifact_cleanup_retry.py';
+const CAPTURE = 'tests/hardware/core/run_native_artifact_capture_completion.c';
 const CRYPTO = 'tests/hardware/run_openssl_byte_input_native.lua';
 const FIXTURES = {
 	ownership: 'run_updater_temp_ownership_receipts.py',

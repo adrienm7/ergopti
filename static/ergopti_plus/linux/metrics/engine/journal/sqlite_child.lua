@@ -9,7 +9,7 @@
 --- are docs/design/linux-sqlite-persistent-child.md.
 ---
 --- FEATURES & RATIONALE:
---- 1. LuaJIT FFI only, never luv (tests/hardware/run_sqlite_private_no_luv.lua):
+--- 1. LuaJIT FFI only, never luv (tests/hardware/core/run_sqlite_private_no_luv.lua):
 ---    socketpair, pipe2, posix_spawnp with file actions, poll, read, send,
 ---    waitpid. M.available() is false on stock Lua, whose writer keeps one
 ---    process per call.

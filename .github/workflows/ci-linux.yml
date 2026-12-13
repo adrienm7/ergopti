@@ -407,8 +407,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -B static/ergopti_plus/linux/tests/hardware/test_xi2_luajit_diagnostic_portable.py
-          python3 static/ergopti_plus/linux/tests/hardware/run_xi2_luajit_diagnostic.py "$RUNNER_TEMP/linux-xi2-luajit" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/static/ergopti_plus/linux/layouts/adapters/xkb_source_probe.lua"
+          python3 -B static/ergopti_plus/linux/tests/hardware/layouts/test_xi2_luajit_diagnostic_portable.py
+          python3 static/ergopti_plus/linux/tests/hardware/layouts/run_xi2_luajit_diagnostic.py "$RUNNER_TEMP/linux-xi2-luajit" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/static/ergopti_plus/linux/layouts/adapters/xkb_source_probe.lua"
         timeout-minutes: 7
 
       - name: Retain actual LuaJIT XI2 diagnostic evidence
@@ -432,7 +432,7 @@ jobs:
         run: |
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends x11-xkb-utils
           python3 static/ergopti_plus/linux/tests/hardware/run_x11_input_source_switch.py
-          python3 static/ergopti_plus/linux/tests/hardware/run_xkb_group_name_identity.py
+          python3 static/ergopti_plus/linux/tests/hardware/layouts/run_xkb_group_name_identity.py
         timeout-minutes: 3
 
       # The integration group on THIS distribution's own LuaJIT, as one row per
@@ -694,8 +694,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/test_application_operand_diagnostics.py
-          python3 tests/hardware/run_application_operand_receipts.py --evidence-dir "$RUNNER_TEMP/linux-application-operands"
+          python3 tests/hardware/core/test_application_operand_diagnostics.py
+          python3 tests/hardware/core/run_application_operand_receipts.py --evidence-dir "$RUNNER_TEMP/linux-application-operands"
           else
               exit 1
           fi
@@ -850,7 +850,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_device_schema_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_device_schema_receipts.lua
           else
               exit 1
           fi
@@ -867,7 +867,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_device_registration_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_device_registration_receipts.lua
           else
               exit 1
           fi
@@ -884,8 +884,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_event_id_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_event_id_cursor_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_event_id_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_event_id_cursor_receipts.lua
           else
               exit 1
           fi
@@ -902,9 +902,9 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_filesystem_paths.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_filesystem_paths.lua
-          python3 tests/hardware/test_sqlite_file_admission.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_filesystem_paths.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_filesystem_paths.lua
+          python3 tests/hardware/core/test_sqlite_file_admission.py
           else
               exit 1
           fi
@@ -921,7 +921,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_write_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_write_receipts.lua
           else
               exit 1
           fi
@@ -938,7 +938,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_read_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_read_receipts.lua
           else
               exit 1
           fi
@@ -955,7 +955,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_literal_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_literal_receipts.lua
           else
               exit 1
           fi
@@ -972,8 +972,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_text_migration_literal_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_text_migration_exact_ids.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_text_migration_literal_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_text_migration_exact_ids.lua
           else
               exit 1
           fi
@@ -1008,7 +1008,7 @@ jobs:
           sudo install -m 600 tests/hardware/fixtures/sqlite_profile.conf "$profile_home/.sqliterc"
           sudo chown -R "$profile_user:$profile_user" "$profile_home"
           sudo chmod -R u+rwX,go-rwx "$profile_home"
-          sudo runuser -u "$profile_user" -- sh -ec 'cd "$1"; exec env TMPDIR="$2" LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_init_receipts.lua' sh "$profile_home/source/linux" "$profile_home"
+          sudo runuser -u "$profile_user" -- sh -ec 'cd "$1"; exec env TMPDIR="$2" LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_init_receipts.lua' sh "$profile_home/source/linux" "$profile_home"
           else
               exit 1
           fi
@@ -1161,7 +1161,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_logger_write_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_logger_write_receipts.lua
           else
               exit 1
           fi
@@ -1271,8 +1271,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" node tests/hardware/run_sqlite_kc_hold_consumers.cjs
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_READER_TEST_LUA=lua5.4 node tests/hardware/run_sqlite_kc_hold_consumers.cjs
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" node tests/hardware/core/run_sqlite_kc_hold_consumers.cjs
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_READER_TEST_LUA=lua5.4 node tests/hardware/core/run_sqlite_kc_hold_consumers.cjs
           else
               exit 1
           fi
@@ -1289,8 +1289,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_updater_release_json_admission.py
-          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_updater_release_json_admission.py
+          python3 tests/hardware/updater/run_updater_release_json_admission.py
+          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_release_json_admission.py
           else
               exit 1
           fi
@@ -1307,10 +1307,10 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_llm_remote_provider_callbacks.py
-          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_llm_remote_provider_callbacks.py
-          python3 tests/hardware/run_llm_remote_callback_siblings.py
-          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_llm_remote_callback_siblings.py
+          python3 tests/hardware/ai/run_llm_remote_provider_callbacks.py
+          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/ai/run_llm_remote_provider_callbacks.py
+          python3 tests/hardware/ai/run_llm_remote_callback_siblings.py
+          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/ai/run_llm_remote_callback_siblings.py
           else
               exit 1
           fi
@@ -1327,12 +1327,12 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_ngram_extra_sources.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_ngram_extra_sources.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_ngram_source_controls.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_ngram_source_controls.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_ngram_collector_sources.py luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_ngram_collector_sources.py lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_extra_sources.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_extra_sources.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_source_controls.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_source_controls.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_collector_sources.py luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_collector_sources.py lua5.4
           else
               exit 1
           fi
@@ -1349,8 +1349,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_live_source_projection.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_live_source_projection.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_live_source_projection.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_live_source_projection.lua
           else
               exit 1
           fi
@@ -1370,8 +1370,8 @@ jobs:
           export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
           for ERGOPTI_SOURCE_RUNTIME in luajit lua5.4; do
             ERGOPTI_SOURCE_PROOF=$(mktemp -d)
-            "$ERGOPTI_SOURCE_RUNTIME" tests/hardware/run_sqlite_ngram_source_maps.lua "$ERGOPTI_SOURCE_PROOF"
-            python3 tests/hardware/run_sqlite_ngram_source_maps.py "$ERGOPTI_SOURCE_PROOF"
+            "$ERGOPTI_SOURCE_RUNTIME" tests/hardware/core/run_sqlite_ngram_source_maps.lua "$ERGOPTI_SOURCE_PROOF"
+            python3 tests/hardware/core/run_sqlite_ngram_source_maps.py "$ERGOPTI_SOURCE_PROOF"
           done
           else
               exit 1
@@ -1389,8 +1389,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_ngram_source_key_encoding.py luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_ngram_source_key_encoding.py lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_source_key_encoding.py luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_source_key_encoding.py lua5.4
           else
               exit 1
           fi
@@ -1407,8 +1407,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_ngram_group_fail.py luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_ngram_group_fail.py lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_group_fail.py luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_ngram_group_fail.py lua5.4
           else
               exit 1
           fi
@@ -1433,8 +1433,8 @@ jobs:
             export XDG_CACHE_HOME="$ERGOPTI_SYSTEM_PROFILE/xdg/cache"
             export XDG_STATE_HOME="$ERGOPTI_SYSTEM_PROFILE/xdg/state"
             mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_STATE_HOME"
-            "$ERGOPTI_SYSTEM_RUNTIME" "$PWD/tests/hardware/run_system_day_restart.lua" first "$ERGOPTI_SYSTEM_PROFILE/native.sqlite" "$ERGOPTI_SYSTEM_PROFILE/first.json"
-            "$ERGOPTI_SYSTEM_RUNTIME" "$PWD/tests/hardware/run_system_day_restart.lua" restart "$ERGOPTI_SYSTEM_PROFILE/native.sqlite" "$ERGOPTI_SYSTEM_PROFILE/first.json"
+            "$ERGOPTI_SYSTEM_RUNTIME" "$PWD/tests/hardware/core/run_system_day_restart.lua" first "$ERGOPTI_SYSTEM_PROFILE/native.sqlite" "$ERGOPTI_SYSTEM_PROFILE/first.json"
+            "$ERGOPTI_SYSTEM_RUNTIME" "$PWD/tests/hardware/core/run_system_day_restart.lua" restart "$ERGOPTI_SYSTEM_PROFILE/native.sqlite" "$ERGOPTI_SYSTEM_PROFILE/first.json"
           done
           else
               exit 1
@@ -1456,10 +1456,10 @@ jobs:
           export LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;"
           for ERGOPTI_BACKSPACE_RUNTIME in luajit lua5.4; do
             ERGOPTI_BACKSPACE_LOG=$(mktemp)
-            "$ERGOPTI_BACKSPACE_RUNTIME" tests/hardware/run_sqlite_backspace_unigrams.lua | tee "$ERGOPTI_BACKSPACE_LOG"
+            "$ERGOPTI_BACKSPACE_RUNTIME" tests/hardware/core/run_sqlite_backspace_unigrams.lua | tee "$ERGOPTI_BACKSPACE_LOG"
             ERGOPTI_BACKSPACE_PROFILE=$(sed -n 's/^PROFILE //p' "$ERGOPTI_BACKSPACE_LOG")
             test -n "$ERGOPTI_BACKSPACE_PROFILE"
-            python3 tests/hardware/run_sqlite_backspace_unigrams.py "$ERGOPTI_BACKSPACE_PROFILE"
+            python3 tests/hardware/core/run_sqlite_backspace_unigrams.py "$ERGOPTI_BACKSPACE_PROFILE"
           done
           else
               exit 1
@@ -1477,8 +1477,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_unicode_metrics.py luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_unicode_metrics.py lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_unicode_metrics.py luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_unicode_metrics.py lua5.4
           else
               exit 1
           fi
@@ -1513,8 +1513,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_manual_marker_chars.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_manual_marker_chars.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_manual_marker_chars.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_manual_marker_chars.lua
           else
               exit 1
           fi
@@ -1531,8 +1531,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_hourly_manual_errors.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_hourly_manual_errors.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_hourly_manual_errors.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_hourly_manual_errors.lua
           else
               exit 1
           fi
@@ -1549,10 +1549,10 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_switch_projection.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_switch_projection.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_switch_sql_oracles.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_switch_sql_oracles.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_switch_projection.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_switch_projection.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_switch_sql_oracles.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_switch_sql_oracles.lua
           else
               exit 1
           fi
@@ -1569,8 +1569,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_layouts_seen.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_layouts_seen.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_layouts_seen.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_layouts_seen.lua
           else
               exit 1
           fi
@@ -1587,10 +1587,10 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_manifest_completion.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_manifest_completion.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_completion_public_cache.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_completion_public_cache.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_manifest_completion.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_manifest_completion.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_completion_public_cache.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_completion_public_cache.lua
           else
               exit 1
           fi
@@ -1607,16 +1607,16 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_raw_batch_transactions.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_raw_batch_transactions.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_owned_flush_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_owned_flush_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_cipher_flush_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_cipher_flush_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_owned_parent_death.py --lua luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_owned_parent_death.py --lua lua5.4
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_raw_coherence.py --lua luajit
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_sqlite_raw_coherence.py --lua lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_raw_batch_transactions.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_raw_batch_transactions.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_owned_flush_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_owned_flush_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_cipher_flush_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_cipher_flush_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_owned_parent_death.py --lua luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_owned_parent_death.py --lua lua5.4
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_raw_coherence.py --lua luajit
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/core/run_sqlite_raw_coherence.py --lua lua5.4
           else
               exit 1
           fi
@@ -1633,8 +1633,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_null_boundary.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_null_boundary.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_null_boundary.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_null_boundary.lua
           else
               exit 1
           fi
@@ -1651,8 +1651,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_ngram_text_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_ngram_text_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_ngram_text_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_ngram_text_receipts.lua
           else
               exit 1
           fi
@@ -1669,9 +1669,9 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env TZ=OWN-24 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_local_days_real_clock.lua
-          env TZ=OWN-24 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_local_days_real_clock.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_local_event_days.lua
+          env TZ=OWN-24 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_local_days_real_clock.lua
+          env TZ=OWN-24 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_local_days_real_clock.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_local_event_days.lua
           else
               exit 1
           fi
@@ -1688,8 +1688,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_wpm_fraction.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_wpm_fraction.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_wpm_fraction.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_wpm_fraction.lua
           else
               exit 1
           fi
@@ -1706,8 +1706,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_burst_histogram_keys.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_burst_histogram_keys.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_burst_histogram_keys.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_burst_histogram_keys.lua
           else
               exit 1
           fi
@@ -1724,8 +1724,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_category_edit_receipts.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_category_edit_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_category_edit_receipts.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_category_edit_receipts.lua
           else
               exit 1
           fi
@@ -1742,7 +1742,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_xkb_quoted_symbol_lists.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_symbol_lists.lua
           else
               exit 1
           fi
@@ -1759,7 +1759,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_xkb_quoted_key_definitions.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_key_definitions.lua
           else
               exit 1
           fi
@@ -1776,7 +1776,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_xkb_quoted_blocks.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_quoted_blocks.lua
           else
               exit 1
           fi
@@ -1793,8 +1793,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_llm_server_message_utf8.py
-          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_llm_server_message_utf8.py
+          python3 tests/hardware/ai/run_llm_server_message_utf8.py
+          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/ai/run_llm_server_message_utf8.py
           else
               exit 1
           fi
@@ -1811,8 +1811,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_llm_response_syntax.py
-          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_llm_response_syntax.py
+          python3 tests/hardware/ai/run_llm_response_syntax.py
+          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/ai/run_llm_response_syntax.py
           else
               exit 1
           fi
@@ -1829,8 +1829,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_llm_response_errors.py
-          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_llm_response_errors.py
+          python3 tests/hardware/ai/run_llm_response_errors.py
+          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/ai/run_llm_response_errors.py
           else
               exit 1
           fi
@@ -1847,8 +1847,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_meta_values.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/run_sqlite_meta_values.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_meta_values.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 tests/hardware/core/run_sqlite_meta_values.lua
           else
               exit 1
           fi
@@ -1865,8 +1865,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_llm_ipv6_endpoints.py
-          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_llm_ipv6_endpoints.py
+          python3 tests/hardware/ai/run_llm_ipv6_endpoints.py
+          ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/ai/run_llm_ipv6_endpoints.py
           else
               exit 1
           fi
@@ -1951,7 +1951,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_sqlite_calendar_split.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_sqlite_calendar_split.lua
           else
               exit 1
           fi
@@ -1986,8 +1986,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_asset_metadata.py
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_updater_asset_metadata.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_asset_metadata.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_asset_metadata.py
           else
               exit 1
           fi
@@ -2004,8 +2004,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_notes.py
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_updater_release_notes.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_notes.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_release_notes.py
           else
               exit 1
           fi
@@ -2022,8 +2022,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_tags.py
-          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_tags.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_tags.py
+          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_tags.py
           else
               exit 1
           fi
@@ -2040,8 +2040,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_times.py
-          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_times.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_times.py
+          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_times.py
           else
               exit 1
           fi
@@ -2058,8 +2058,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_flags.py
-          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_flags.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_flags.py
+          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_flags.py
           else
               exit 1
           fi
@@ -2076,8 +2076,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_array_admission.py
-          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_release_array_admission.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_array_admission.py
+          env ERGOPTI_HTTP_TEST_LUA=lua5.4 LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_release_array_admission.py
           else
               exit 1
           fi
@@ -2094,8 +2094,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/run_updater_conditional_receipts.py
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/run_updater_conditional_receipts.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" python3 tests/hardware/updater/run_updater_conditional_receipts.py
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" ERGOPTI_HTTP_TEST_LUA=lua5.4 python3 tests/hardware/updater/run_updater_conditional_receipts.py
           else
               exit 1
           fi
@@ -2387,7 +2387,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_updater_etag_receipts.py
+          python3 tests/hardware/updater/run_updater_etag_receipts.py
           else
               exit 1
           fi
@@ -2461,8 +2461,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_system_audio_locale_receipts.py
-          ERGOPTI_SYSTEM_TEST_LUA=lua5.4 python3 tests/hardware/run_system_audio_locale_receipts.py
+          python3 tests/hardware/core/run_system_audio_locale_receipts.py
+          ERGOPTI_SYSTEM_TEST_LUA=lua5.4 python3 tests/hardware/core/run_system_audio_locale_receipts.py
           else
               exit 1
           fi
@@ -2479,8 +2479,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_native_path_literal_receipts.py
-          ERGOPTI_PATH_TEST_LUA=lua5.4 python3 tests/hardware/run_native_path_literal_receipts.py
+          python3 tests/hardware/core/run_native_path_literal_receipts.py
+          ERGOPTI_PATH_TEST_LUA=lua5.4 python3 tests/hardware/core/run_native_path_literal_receipts.py
           else
               exit 1
           fi
@@ -2711,7 +2711,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          sudo env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_uinput_roundtrip.lua
+          sudo env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/core/run_uinput_roundtrip.lua
           else
               exit 1
           fi
@@ -2775,7 +2775,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_layout_resolution.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_resolution.lua
           else
               exit 1
           fi
@@ -2792,7 +2792,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_xkb_localectl_variants.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_localectl_variants.lua
           else
               exit 1
           fi
@@ -2809,8 +2809,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_xkb_plan_utf8.lua
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_xkb_plan_utf8_missing_map.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_plan_utf8.lua
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_plan_utf8_missing_map.lua
           else
               exit 1
           fi
@@ -2847,7 +2847,7 @@ jobs:
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
           set -euo pipefail
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/run_xkb_source_qualification.lua | tee "$RUNNER_TEMP/linux-xkb-source.log"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_xkb_source_qualification.lua | tee "$RUNNER_TEMP/linux-xkb-source.log"
           else
               exit 1
           fi
@@ -2872,7 +2872,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          python3 static/ergopti_plus/linux/tests/hardware/run_xi2_property_cookies.py "$RUNNER_TEMP/linux-xi2-property-cookies" 2>&1 | tee "$RUNNER_TEMP/linux-xi2-property-cookies.log"
+          python3 static/ergopti_plus/linux/tests/hardware/layouts/run_xi2_property_cookies.py "$RUNNER_TEMP/linux-xi2-property-cookies" 2>&1 | tee "$RUNNER_TEMP/linux-xi2-property-cookies.log"
           xi2_pipeline_status=("${PIPESTATUS[@]}")
           set -e
           if [ "${#xi2_pipeline_status[@]}" -ne 2 ]; then exit 1; fi
@@ -3094,7 +3094,7 @@ jobs:
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
           # Absolute roots: the configuration writer proves its sibling modules by path.
-          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit tests/hardware/run_layout_rows_live.lua
+          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_rows_live.lua
           else
               exit 1
           fi
@@ -3117,7 +3117,7 @@ jobs:
           elif [ "$mode" = full ]; then
           payload="$RUNNER_TEMP/layout-source-install-payload.json"
           node ../../../tools/layout-source.cjs install-payload ../../../static/layouts/sources/ergopti.toml linux "$payload"
-          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit tests/hardware/run_layout_source_live.lua "$payload"
+          env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;" luajit tests/hardware/layouts/run_source_live.lua "$payload"
           else
               exit 1
           fi
@@ -3201,7 +3201,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/run_tray_symbols.lua
+          env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/menu/run_tray_symbols.lua
           else
               exit 1
           fi
@@ -3244,12 +3244,12 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          dbus-run-session -- python3 tests/hardware/test_startup_desktop.py
+          dbus-run-session -- python3 tests/hardware/core/test_startup_desktop.py
           export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
           dbus-run-session -- bash -c '
             ready="$(mktemp -u)"
             export ERGOPTI_TRAY_CLICK_FILE="$(mktemp -u)"
-            python3 tests/hardware/sni_host.py --ready-file "$ready" --timeout 30 --settle 1 \
+            python3 tests/hardware/menu/sni_host.py --ready-file "$ready" --timeout 30 --settle 1 \
               --expect-label "Ergopti+ tray probe" --expect-icon-file \
               --expect-submenu "Parent probe" --expect-submenu "Child probe" \
               --expect-submenu "Checked probe" --click-label "Click probe" \
@@ -3260,7 +3260,7 @@ jobs:
             host=$!
             for _ in $(seq 1 40); do [ -f "$ready" ] && break; sleep 0.25; done
             [ -f "$ready" ] || { echo "::error::the StatusNotifier host never started"; exit 1; }
-            xvfb-run -a luajit tests/hardware/run_tray_icon.lua 10
+            xvfb-run -a luajit tests/hardware/menu/run_tray_icon.lua 10
             probe=$?
             wait "$host"; status=$?
             cat "$RUNNER_TEMP/sni.json"
@@ -3281,7 +3281,7 @@ jobs:
             panel=$!
             for _ in $(seq 1 40); do [ -f "$ready" ] && break; sleep 0.25; done
             [ -f "$ready" ] || { echo "::error::the caching panel never started"; exit 1; }
-            xvfb-run -a luajit tests/hardware/run_tray_cached_panel.lua 15
+            xvfb-run -a luajit tests/hardware/menu/run_tray_cached_panel.lua 15
             probe=$?
             wait "$panel"; status=$?
             cat "$RUNNER_TEMP/plasma_panel.json"
@@ -3405,7 +3405,7 @@ jobs:
           scratch="$(mktemp -d /tmp/ergopti-managed-python-XXXXXX)"
           XDG_DATA_HOME="$scratch/data" XDG_CONFIG_HOME="$scratch/config" XDG_STATE_HOME="$scratch/state" \
               LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' \
-              luajit tests/hardware/run_managed_python_live.lua
+              luajit tests/hardware/core/run_managed_python_live.lua
           rm -rf -- "$scratch"
           else
               exit 1
@@ -3446,7 +3446,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/run_atspi_focus.sh
+          bash static/ergopti_plus/linux/tests/hardware/core/run_atspi_focus.sh
           else
               exit 1
           fi
@@ -3466,7 +3466,7 @@ jobs:
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
           python3 static/ergopti_plus/linux/tests/hardware/test_x11_window_manager.py
-          python3 static/ergopti_plus/linux/tests/hardware/run_secure_focus_watch.py
+          python3 static/ergopti_plus/linux/tests/hardware/core/run_secure_focus_watch.py
           else
               exit 1
           fi
@@ -3484,8 +3484,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 static/ergopti_plus/linux/tests/hardware/test_llm_selection_focus_state.py
-          python3 static/ergopti_plus/linux/tests/hardware/run_llm_selection_focus.py
+          python3 static/ergopti_plus/linux/tests/hardware/ai/test_llm_selection_focus_state.py
+          python3 static/ergopti_plus/linux/tests/hardware/ai/run_llm_selection_focus.py
           else
               exit 1
           fi
@@ -3527,7 +3527,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          timeout 180s bash static/ergopti_plus/linux/tests/hardware/run_gtk_fields_live.sh tests/hardware/run_hotstring_fields_live.lua
+          timeout 180s bash static/ergopti_plus/linux/tests/hardware/run_gtk_fields_live.sh tests/hardware/hotstrings/run_fields_live.lua
           else
               exit 1
           fi
@@ -3563,7 +3563,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/run_keyring_receipts.sh
+          bash static/ergopti_plus/linux/tests/hardware/core/run_keyring_receipts.sh
           else
               exit 1
           fi
@@ -3598,7 +3598,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/run_desktop_actions_live.sh
+          bash static/ergopti_plus/linux/tests/hardware/core/run_desktop_actions_live.sh
           else
               exit 1
           fi
@@ -3670,7 +3670,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/run_clipboard_owner_wayland.sh
+          bash static/ergopti_plus/linux/tests/hardware/clipboard/run_clipboard_owner_wayland.sh
           else
               exit 1
           fi
@@ -3704,7 +3704,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 tests/hardware/run_atspi_interpreter_receipts.py
+          python3 tests/hardware/core/run_atspi_interpreter_receipts.py
           else
               exit 1
           fi
@@ -3819,7 +3819,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          (cd static/ergopti_plus/linux && LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" xvfb-run -a luajit tests/hardware/run_clipboard_owner.lua x11)
+          (cd static/ergopti_plus/linux && LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" xvfb-run -a luajit tests/hardware/clipboard/run_owner.lua x11)
           else
               exit 1
           fi
@@ -3860,7 +3860,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          bash static/ergopti_plus/linux/tests/hardware/run_updater_live.sh
+          bash static/ergopti_plus/linux/tests/hardware/updater/run_updater_live.sh
           else
               exit 1
           fi
@@ -4013,7 +4013,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 static/ergopti_plus/linux/tests/hardware/run_managed_ollama_route_plan.py
+          python3 static/ergopti_plus/linux/tests/hardware/core/run_managed_ollama_route_plan.py
           else
               exit 1
           fi
@@ -4048,7 +4048,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          python3 static/ergopti_plus/linux/tests/hardware/run_local_servers_container.py
+          python3 static/ergopti_plus/linux/tests/hardware/core/run_local_servers_container.py
           else
               exit 1
           fi
@@ -4257,7 +4257,7 @@ jobs:
           cd static/ergopti_plus/linux
           HOME="$(mktemp -d)" XDG_CONFIG_HOME= \
             LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' \
-            luajit tests/hardware/run_ollama_live.lua qwen2.5:0.5b
+            luajit tests/hardware/ai/run_ollama_live.lua qwen2.5:0.5b
           else
               exit 1
           fi
@@ -4278,7 +4278,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release && !cancelled() && matrix.shard == 'network-ai' }}
         run: |
           set -euo pipefail
-          python3 static/ergopti_plus/linux/tests/hardware/run_ollama_runtime_acceptance.py \
+          python3 static/ergopti_plus/linux/tests/hardware/ai/run_ollama_runtime_acceptance.py \
             --repository "$GITHUB_WORKSPACE" \
             --evidence "$RUNNER_TEMP/ollama-runtime-acceptance" \
             --lua luajit
@@ -4317,7 +4317,7 @@ jobs:
           elif [ "$mode" = full ]; then
           sudo modprobe uinput || true
           sudo chmod 0666 /dev/uinput
-          env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/run_touchpad_capability.lua
+          env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/gestures/run_touchpad_capability.lua
           else
               exit 1
           fi
@@ -4354,7 +4354,7 @@ jobs:
           # new uinput device belongs to root:input at 0660, and the runner's user
           # is in neither. Creating the device needs only /dev/uinput; READING it
           # back needs the node, which is the half this harness exists for.
-          sudo env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/run_gesture_roundtrip.lua
+          sudo env LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' luajit tests/hardware/gestures/run_roundtrip.lua
           else
               exit 1
           fi
@@ -4421,8 +4421,8 @@ jobs:
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
           export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
-          python3 tests/hardware/test_screen_capture_resize.py
-          xvfb-run -a luajit tests/hardware/run_screen_path_receipts.lua
+          python3 tests/hardware/core/test_screen_capture_resize.py
+          xvfb-run -a luajit tests/hardware/core/run_screen_path_receipts.lua
           else
               exit 1
           fi
@@ -4462,7 +4462,7 @@ jobs:
           elif [ "$mode" = full ]; then
           export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua;;'
           export LUA_CPATH='/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;'
-          dbus-run-session -- xvfb-run -a luajit tests/hardware/run_model_pull_receipts.lua
+          dbus-run-session -- xvfb-run -a luajit tests/hardware/ai/run_model_pull_receipts.lua
           else
               exit 1
           fi
@@ -4567,7 +4567,7 @@ jobs:
           set +e
           STATUS=0
           for APP in hotstrings_config_window hotstring_editor; do
-            xvfb-run -a luajit tests/hardware/run_webview_push.lua "$APP"
+            xvfb-run -a luajit tests/hardware/core/run_webview_push.lua "$APP"
             CASE=$?
             [ "$CASE" = "0" ] || STATUS=$CASE
           done
@@ -4603,7 +4603,7 @@ jobs:
           export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
-          xvfb-run -a luajit tests/hardware/run_webview_roundtrip.lua
+          xvfb-run -a luajit tests/hardware/core/run_webview_roundtrip.lua
           else
               exit 1
           fi
@@ -4630,7 +4630,7 @@ jobs:
           export LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../_shared/?.lua;$PWD/../_shared/?/init.lua;;"
           export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
           export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
-          xvfb-run -a -s "-noreset" luajit tests/hardware/run_layout_editor_webview.lua ../../../static/layouts/sources/ergopti.toml
+          xvfb-run -a -s "-noreset" luajit tests/hardware/layouts/run_editor_webview.lua ../../../static/layouts/sources/ergopti.toml
           else
               exit 1
           fi
@@ -4761,7 +4761,7 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          timeout 900s bash static/ergopti_plus/linux/tests/hardware/run_model_browser_runtime_webkit.sh
+          timeout 900s bash static/ergopti_plus/linux/tests/hardware/ai/run_model_browser_runtime_webkit.sh
           else
               exit 1
           fi
@@ -4850,12 +4850,12 @@ jobs:
           export HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share"
           dbus-run-session -- bash -c '
             ready="$(mktemp -u)"
-            python3 tests/hardware/sni_host.py --ready-file "$ready" --timeout 40 --settle 1 \
+            python3 tests/hardware/menu/sni_host.py --ready-file "$ready" --timeout 40 --settle 1 \
               --expect-icon-file > "$RUNNER_TEMP/sni-wpm.json" &
             host=$!
             for _ in $(seq 1 40); do [ -f "$ready" ] && break; sleep 0.25; done
             [ -f "$ready" ] || { echo "::error::the StatusNotifier host never started"; exit 1; }
-            xvfb-run -a luajit tests/hardware/run_wpm_readouts_live.lua 6
+            xvfb-run -a luajit tests/hardware/metrics/run_wpm_readouts_live.lua 6
             probe=$?
             wait "$host"; status=$?
             cat "$RUNNER_TEMP/sni-wpm.json"

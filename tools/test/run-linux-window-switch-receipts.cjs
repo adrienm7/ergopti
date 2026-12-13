@@ -21,8 +21,8 @@ const DRIVER = path.join(ROOT, 'static/ergopti_plus/linux');
 const LUA_PATH = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;';
 const UNRESOLVED = new Map();
 const FIXTURES = [
-	{ args: ['tests/hardware/run_native_fixture_family_receipts.py'], timeout: 30 },
-	{ args: ['tests/hardware/run_window_switch_receipts.py', '--require-routing'], timeout: 160 }
+	{ args: ['tests/hardware/core/run_native_fixture_family_receipts.py'], timeout: 30 },
+	{ args: ['tests/hardware/core/run_window_switch_receipts.py', '--require-routing'], timeout: 160 }
 ];
 
 /** Runs native receipts, retaining the owner until EOF and process close. */
@@ -121,7 +121,7 @@ async function run({
 					child = spawnChild(
 						'python3',
 						[
-							'tests/hardware/native_fixture_family.py',
+							'tests/hardware/core/native_fixture_family.py',
 							'--timeout',
 							String(fixture.timeout),
 							'--receipt-fd',

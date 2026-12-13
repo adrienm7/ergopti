@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. A child process, never a call from this process: the tray menu is served
 ---    by this daemon's GTK loop, so a synchronous call from it would wait on
----    the loop that has to answer (tests/hardware/run_tray_icon.lua says why).
+---    the loop that has to answer (tests/hardware/menu/run_tray_icon.lua says why).
 --- 2. busctl prints typed JSON (`{"type":"…","data":…}`), which the shared JSON
 ---    codec reads; gdbus prints GVariant text, which no module here parses.
 --- 3. Every request is bounded and answers once: the decoded reply (`{ data =

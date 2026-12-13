@@ -288,7 +288,7 @@ try {
 	fs.rmdirSync(cliOwner);
 }
 const fixtures = [
-	{ args: ['tests/hardware/run_native_fixture_family_receipts.py'], timeout: 1 },
+	{ args: ['tests/hardware/core/run_native_fixture_family_receipts.py'], timeout: 1 },
 	{
 		args: [
 			profile.scopes['linux-window-receipts'].path,

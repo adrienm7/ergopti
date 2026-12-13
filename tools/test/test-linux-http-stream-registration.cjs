@@ -60,7 +60,7 @@ const SOURCES = [
 	'static/ergopti_plus/linux/tests/unit/core/network/adapters/test_http_client_curl_native_private_managed.lua',
 	'static/ergopti_plus/linux/tests/unit/core/network/adapters/test_http_client_curl_asynchronous_ownership.lua',
 	'static/ergopti_plus/linux/tests/hardware/run_http_stream_receipts.lua',
-	'static/ergopti_plus/linux/tests/hardware/run_local_api_auth.lua',
+	'static/ergopti_plus/linux/tests/hardware/core/run_local_api_auth.lua',
 	'static/ergopti_plus/linux/ai/engine/api/api_remote.lua',
 	'static/ergopti_plus/linux/ai/engine/settings/api_entries.lua',
 	'static/ergopti_plus/linux/ai/engine/local_servers/catalogue.lua',
@@ -190,7 +190,10 @@ function main() {
 	assert.equal(invocation[0], 'luajit');
 	assert.deepEqual(
 		invocations.map((args) => args[1]),
-		[['tests/hardware/run_http_stream_receipts.lua'], ['tests/hardware/run_local_api_auth.lua']],
+		[
+			['tests/hardware/run_http_stream_receipts.lua'],
+			['tests/hardware/core/run_local_api_auth.lua']
+		],
 		'both actual owners are mandatory and ordered'
 	);
 	for (const failedIndex of [0, 1]) {

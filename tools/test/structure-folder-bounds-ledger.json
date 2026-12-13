@@ -93,12 +93,13 @@
 	},
 	"linux.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
-		"entries": ["linux/tests/hardware", "linux/tests/support"]
+		"entries": ["linux/tests/hardware", "linux/tests/hardware/core", "linux/tests/support"]
 	},
 	"linux.tests_singleton": {
 		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
 		"entries": [
 			"linux/tests/hardware/fixtures/wayland",
+			"linux/tests/hardware/keyboard",
 			"linux/tests/support/adapters/network",
 			"linux/tests/support/adapters/storage",
 			"linux/tests/support/e2e",

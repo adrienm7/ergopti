@@ -142,7 +142,7 @@ check('Linux invokes only actual LuaJIT under the original sole guardian', () =>
 	assert.equal(calls[0].program, 'python3');
 	const driver = path.join(root, 'static/ergopti_plus/linux');
 	assert.deepEqual(calls[0].args, [
-		path.join(driver, 'tests/hardware/run_native_subreaper.py'),
+		path.join(driver, 'tests/hardware/core/run_native_subreaper.py'),
 		'luajit',
 		path.join(driver, 'tests/hardware/run_fd_sha256_native.lua')
 	]);
@@ -242,7 +242,7 @@ for (const source of [
 	'static/ergopti_plus/linux/core/network/engine/managed_http_deadline.lua',
 	'static/ergopti_plus/linux/core/timing/engine/native_timer.lua',
 	'static/ergopti_plus/linux/core/logger/engine/monotonic.lua',
-	'static/ergopti_plus/linux/tests/hardware/run_native_subreaper.py',
+	'static/ergopti_plus/linux/tests/hardware/core/run_native_subreaper.py',
 	'.github/workflows/ci-linux.yml',
 	'.github/linux-ci-coverage.json'
 ])

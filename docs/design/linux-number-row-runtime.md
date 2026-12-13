@@ -54,7 +54,7 @@ CapsWord are untouched. The dormant hook owner stays unreachable (nothing passes
 
 ## What needs a real desktop
 
-`tests/hardware/run_layout_rows_live.lua` proves the X11 chain on Xvfb and the
+`tests/hardware/layouts/run_rows_live.lua` proves the X11 chain on Xvfb and the
 installer's Wayland sequence is tested against a stand-in compositor. Whether
 mutter and KWin compile a layout found only in `~/.config/xkb` and recompile when
 the setting moves to the other slot (W1 to W4 of the design note) needs a GNOME

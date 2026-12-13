@@ -32,7 +32,7 @@ function run({
 		);
 		return 0;
 	}
-	const result = spawn('luajit', ['tests/hardware/run_xkb_source_qualification.lua'], {
+	const result = spawn('luajit', ['tests/hardware/layouts/run_xkb_source_qualification.lua'], {
 		cwd: DRIVER,
 		stdio: 'inherit',
 		env: { ...process.env, LUA_PATH },

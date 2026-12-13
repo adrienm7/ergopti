@@ -481,7 +481,7 @@ const PROGRAMS = {
 	localectl: optionalTool('system keyboard layout of systemd-localed'),
 	gsettings: optionalTool('GNOME settings', DRIVER_HOST),
 	// The desktops the headless layout proofs start
-	// (tests/hardware/run_input_sources_live.sh), which exit 2 without them.
+	// (tests/hardware/core/run_input_sources_live.sh), which exit 2 without them.
 	'gnome-shell': optionalTool('GNOME Shell of the layout switching proof', HOST),
 	kwin_wayland: optionalTool('KWin Wayland of the layout switching proof', HOST),
 	kwin_x11: optionalTool('KWin X11 of the layout switching proof', HOST),
@@ -565,20 +565,20 @@ const PROGRAMS = {
 	),
 	// The driver reads /proc instead; the hardware lanes probe procps first.
 	ps: optionalTool('procps process listing of the hardware lanes', HOST),
-	// The live proof host of tests/hardware/run_phys_vm.sh: a QEMU VM reached over ssh.
+	// The live proof host of tests/hardware/layouts/run_phys_vm.sh: a QEMU VM reached over ssh.
 	'qemu-system-x86_64': optionalTool('the live proof VM; the runner exits 2 without it', HOST),
 	'qemu-img': optionalTool('the live proof VM disk; the runner exits 2 without it', HOST),
 	'cloud-localds': optionalTool('the live proof VM seed; the runner exits 2 without it', HOST),
 	ssh: optionalTool('the live proof VM console; the runner exits 2 without it', HOST),
 	scp: optionalTool('the live proof VM file copies; the runner exits 2 without it', HOST),
 	'ssh-keygen': optionalTool('the live proof VM key; the runner exits 2 without it', HOST),
-	// The real secret service of tests/hardware/run_keyring_receipts.sh.
+	// The real secret service of tests/hardware/core/run_keyring_receipts.sh.
 	'secret-tool': optionalTool('libsecret client of the keyring proof; it exits 2 without it', HOST),
 	'gnome-keyring-daemon': optionalTool(
 		'the keyring proof secret service; it exits 2 without it',
 		HOST
 	),
-	// The GVfs client of tests/hardware/run_desktop_actions_live.sh (the real trash).
+	// The GVfs client of tests/hardware/core/run_desktop_actions_live.sh (the real trash).
 	gio: optionalTool('GVfs client of the desktop actions proof; it exits 2 without it', HOST),
 	// The Ubuntu runner image ships iproute2 for the host proof (run_local_servers_container.py).
 	ss: why(

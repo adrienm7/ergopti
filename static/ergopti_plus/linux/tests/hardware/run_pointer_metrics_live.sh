@@ -54,7 +54,7 @@ PIDS="${PIDS} ${DBUS_SESSION_BUS_PID}"
 "${BUS_LAUNCHER}" --launch-immediately >/dev/null 2>&1 &
 PIDS="${PIDS} $!"
 # A GTK application joins the accessibility bus once, at start: the window
-# below must start after the launcher serves it (run_atspi_focus.sh).
+# below must start after the launcher serves it (core/run_atspi_focus.sh).
 python3 tests/hardware/wait_a11y_bus.py 20 || exit 2
 openbox >/dev/null 2>&1 &
 PIDS="${PIDS} $!"
@@ -62,7 +62,7 @@ sleep 1
 # The rows are filed under the focused application, and nothing is recorded
 # while the privacy gate cannot tell the field is not a password.
 READY="$(mktemp -u)"
-python3 tests/hardware/atspi_fixture_app.py metrics --lifetime-seconds 300 --ready-file "${READY}" >/dev/null 2>&1 &
+python3 tests/hardware/core/atspi_fixture_app.py metrics --lifetime-seconds 300 --ready-file "${READY}" >/dev/null 2>&1 &
 PIDS="${PIDS} $!"
 for _ in $(seq 1 80); do [ -f "${READY}" ] && break; sleep 0.25; done
 [ -f "${READY}" ] || { echo "ENVIRONMENT: the focused GTK window never became active" >&2; exit 2; }

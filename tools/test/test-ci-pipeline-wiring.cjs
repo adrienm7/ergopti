@@ -8100,8 +8100,8 @@ const LINUX_AUDIO_INSTALL =
 	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends pulseaudio pulseaudio-utils locales language-pack-fr language-pack-de';
 const LINUX_AUDIO_LOCALES = 'sudo locale-gen fr_FR.UTF-8 de_DE.UTF-8';
 const LINUX_AUDIO_COMMANDS = [
-	'python3 tests/hardware/run_system_audio_locale_receipts.py',
-	'ERGOPTI_SYSTEM_TEST_LUA=lua5.4 python3 tests/hardware/run_system_audio_locale_receipts.py'
+	'python3 tests/hardware/core/run_system_audio_locale_receipts.py',
+	'ERGOPTI_SYSTEM_TEST_LUA=lua5.4 python3 tests/hardware/core/run_system_audio_locale_receipts.py'
 ];
 
 /** Keeps exact locale prerequisites outside the unchanged two-minute native budget. */
@@ -8475,12 +8475,12 @@ checkNativePacSourceReceipts();
 // Saved simultaneous actions must follow both unchanged kernel prerequisites.
 const LINUX_SIMULTANEOUS_HARNESS = 'static/ergopti_plus/linux/tests/hardware/run_daemon_live.sh';
 const LINUX_SIMULTANEOUS_COMMAND =
-	'python3 tests/hardware/run_native_subreaper.py luajit tests/hardware/run_simultaneous_configuration_real.lua';
+	'python3 tests/hardware/core/run_native_subreaper.py luajit tests/hardware/run_simultaneous_configuration_real.lua';
 const LINUX_SIMULTANEOUS_ENVELOPE = [
 	'luajit tests/hardware/run_modifier_custody.lua',
 	'CUSTODY=$?',
 	'if [ "${CUSTODY}" = "0" ]; then',
-	'python3 tests/hardware/run_native_subreaper.py luajit tests/hardware/run_input_owner_real.lua',
+	'python3 tests/hardware/core/run_native_subreaper.py luajit tests/hardware/core/run_input_owner_real.lua',
 	'CUSTODY=$?',
 	'fi',
 	'if [ "${CUSTODY}" = "0" ]; then',
