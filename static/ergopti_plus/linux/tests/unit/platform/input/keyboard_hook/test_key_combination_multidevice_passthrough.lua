@@ -26,7 +26,7 @@ local function with_manager(route, body)
 	for name, value in pairs(package.loaded) do saved[name] = value end
 	for name in pairs(saved) do
 		if helpers.is_driver_module(name)
-			or name:match("^platform%.remap%.") or name:match("^config_binding") or name == "core.logger.engine.shim" then package.loaded[name] = nil end
+			or name:match("^config_binding") or name == "core.logger.engine.shim" then package.loaded[name] = nil end
 	end
 	local config_path, tap_path = os.tmpname(), os.tmpname()
 	local manager
