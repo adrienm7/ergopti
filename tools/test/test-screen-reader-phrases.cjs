@@ -117,6 +117,19 @@ assert.throws(() => sr.landmarkMismatch('x', { role: 'article', name: '' }), /No
 checks++;
 
 // Controls: name, role and state.
+const layouts = { role: 'listbox', name: 'Layout to emulate' };
+check(
+	sr.controlMismatch(
+		'main landmark | Layout to emulate, list | Ergopti plus in use, 2 of 5',
+		layouts
+	) === null,
+	'NVDA says a listbox as a list'
+);
+check(sr.controlMismatch('Layout to emulate, list box', layouts) === null, 'Orca list box');
+check(
+	sr.controlMismatch('Layout to emulate, Ergopti plus in use', layouts) !== null,
+	'a listbox said with no role word'
+);
 const box = { role: 'checkbox', name: 'Lire les aperçus', checked: true };
 check(sr.controlMismatch('Lire les aperçus, check box, checked', box) === null, 'NVDA checked box');
 check(

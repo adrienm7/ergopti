@@ -61,7 +61,9 @@ const ROLE_WORDS = Object.freeze({
 	tab: /\btab\b/,
 	menuitem: /\bmenu ?item\b/,
 	option: /\b(option|list ?item|selected|not selected)\b/,
-	listbox: /\blist ?box\b/,
+	// NVDA says an ARIA listbox as « list » (its LIST role), Orca and VoiceOver
+	// as « list box ».
+	listbox: /\blist( ?box)?\b/,
 	heading: /\bheading\b/,
 	banner: /\bbanner\b/,
 	contentinfo: /\b(content ?info|footer)\b/,
