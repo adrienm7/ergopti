@@ -75,12 +75,13 @@ body {
 	min-width: 0;
 }
 
+/* The title and the headings wrap rather than end in an ellipsis: cut, they
+   lost their words at 400 % and their glyphs' tops in a taller reading font
+   (WCAG 1.4.10, 1.4.12). */
 #title {
 	font-size: 15px;
 	font-weight: 600;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 }
 
 #subtitle {
@@ -228,9 +229,8 @@ body {
 }
 
 .heading-text {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .heading.lvl1 {

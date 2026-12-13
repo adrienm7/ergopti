@@ -1,12 +1,5 @@
 {
-	"action_picker | arrow-highlight | linked | text-clipped": 4,
-	"action_picker | contents | linked | text-clipped": 4,
 	"action_picker | contents | linked | text-overlap": 1,
-	"action_picker | filled | inline | text-clipped": 4,
-	"action_picker | filled | linked | text-clipped": 4,
-	"action_picker | keyboard-fold | linked | text-clipped": 4,
-	"action_picker | prompt-editor | linked | text-clipped": 1,
-	"action_picker | text-editor | linked | text-clipped": 1,
 	"field_report | done | linked | text-overlap": 5,
 	"healthcheck | day-log | linked | text-overlap": 8,
 	"hotstring_editor | duplicate trigger | linked | text-overlap": 9,
