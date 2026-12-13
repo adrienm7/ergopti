@@ -376,8 +376,11 @@ function windowsLinePrograms(line) {
 	if (isNameTableRow(line)) return [];
 	const programs = [];
 	const code = line.replace(/ahk_exe\s+[^"']*/gi, ' ').replace(/==\s*"[^"]*"/g, ' ');
-	for (const match of code.matchAll(/(?:^|[\s"'\\/(])([A-Za-z][A-Za-z0-9_-]*)\.exe\b/gi))
+	for (const match of code.matchAll(/(?:^|[\s"'\\/(])([A-Za-z][A-Za-z0-9_-]*)\.exe\b/gi)) {
+		// `Twin.Exe` reads an object's Exe property; a file name never spells it so.
+		if (match[0].endsWith('.Exe')) continue;
 		programs.push(match[1].toLowerCase());
+	}
 	// A command written without its extension: Run("explorer ..."), RunWait('reg ...').
 	for (const match of code.matchAll(
 		/\b(?:Run|RunWait)\(\s*["']([A-Za-z][A-Za-z0-9_-]*)(?:[\s"'])/g

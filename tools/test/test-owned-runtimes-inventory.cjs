@@ -172,6 +172,12 @@ check('a long name-table row is read in linear time', () => {
 	assert(Date.now() - started < 2000, 'the name-table reader must stay linear');
 });
 
+check('an Exe property read is not a program, a file name in any case is', () => {
+	assert.deepEqual([...Spawned.windowsPrograms('Args := ["-TwinExe", Twin.Exe]')], []);
+	assert.deepEqual([...Spawned.windowsPrograms('Run("Notepad.EXE")')], ['notepad']);
+	assert.deepEqual([...Spawned.windowsPrograms('Run("calc.exe")')], ['calc']);
+});
+
 check('a vendor executable named only in the shared identifiers is a Windows program', () => {
 	// The layout editor runs ergopti_lua_export.exe by Identifiers.WindowsVendor,
 	// so no driver source types its name; the extractor reads the shared group.
