@@ -5,7 +5,5 @@
 	"hotstring_editor | duplicate trigger | linked | text-overlap": 9,
 	"hotstring_editor | entry form | linked | text-overlap": 1,
 	"hotstring_editor | entry form with the template panel open | linked | text-overlap": 1,
-	"model_browser | unfolded | linked | text-overlap": 5,
-	"prompt_editor | filled | inline | text-overlap": 4,
-	"prompt_editor | filled | linked | text-overlap": 4
+	"model_browser | unfolded | linked | text-overlap": 5
 }

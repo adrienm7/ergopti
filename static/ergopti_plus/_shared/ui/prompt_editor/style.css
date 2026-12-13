@@ -51,10 +51,13 @@
 /* ================================ */
 /* ================================ */
 
+/* The window scrolls once its fields no longer fit, rather than letting the
+   prompt shrink under its help text (a reading font and wide spacing made
+   the help paragraph overlap the prompt, WCAG 1.4.12). */
 html,
 body {
 	height: 100%;
-	overflow: hidden;
+	overflow: auto;
 }
 
 body {
@@ -81,11 +84,13 @@ h1 {
 /* ================================ */
 /* ================================ */
 
+/* No field group shrinks under its content: once they no longer fit, the
+   window scrolls (see html, body above). */
 .fg {
 	display: flex;
 	flex-direction: column;
+	flex-shrink: 0;
 	margin-bottom: 14px;
-	min-height: 0;
 }
 
 .fg-header {
@@ -158,7 +163,8 @@ select:focus {
 	font-family: inherit;
 	font-size: 13px;
 	line-height: 1.5;
-	min-height: 0;
+	/* Three lines of the prompt stay in view, whatever the window's height. */
+	min-height: calc(3lh + 20px);
 	outline: none;
 	overflow-y: auto;
 	padding: 10px;
