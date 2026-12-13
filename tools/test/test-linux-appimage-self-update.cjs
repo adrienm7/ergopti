@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { app } = require('../lib/identifiers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'static', 'ergopti_plus', '_shared');
@@ -90,7 +91,7 @@ check(
 		assert.match(
 			release,
 			new RegExp(
-				`for asset in ErgoptiPlus\\.exe\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${escapeRegExp(NAME)}\\.sig; do`
+				`for asset in ${escapeRegExp(app.exe)}\\.sig ${escapeRegExp(app.exe_ai_off)}\\.sig "\\$LINUX_BUNDLE_ASSET\\.sig" ${escapeRegExp(NAME)}\\.sig; do`
 			),
 			'the signature is required whenever the signing policy expects signatures'
 		);
