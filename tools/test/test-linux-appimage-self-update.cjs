@@ -43,7 +43,7 @@ const NAME = defaults.release_assets.linux_appimage;
 
 check('the AppImage asset name is declared once, in the shared updater defaults', () => {
 	assert.equal(NAME, 'ErgoptiPlus-x86_64.AppImage');
-	const manager = read(LINUX, 'modules', 'updater', 'manager.lua');
+	const manager = read(LINUX, 'updater', 'engine', 'manager.lua');
 	assert.match(
 		manager,
 		/defs\.release_assets[\s\S]{0,80}assets\.linux_appimage/,
@@ -114,7 +114,7 @@ check('the checksum record the updater parses is the one sha256sum writes', () =
 });
 
 check('the installation origin refuses an AppImage only for a reason of the moment', () => {
-	const origin = read(LINUX, 'modules', 'updater', 'install_origin.lua');
+	const origin = read(LINUX, 'updater', 'engine', 'install_origin.lua');
 	const table = /local UPDATE_BLOCKED_KEYS = \{([\s\S]*?)\n\}/.exec(origin);
 	assert.ok(table, 'the blocked-key table exists');
 	assert.ok(!/appimage\s*=/.test(table[1]), 'an AppImage is not refused for its origin');
@@ -122,7 +122,7 @@ check('the installation origin refuses an AppImage only for a reason of the mome
 });
 
 check('every refusal key of the AppImage updater resolves in every locale', () => {
-	const updater = read(LINUX, 'modules', 'updater', 'appimage_update.lua');
+	const updater = read(LINUX, 'updater', 'engine', 'appimage_update.lua');
 	const keys = [
 		...updater.matchAll(/=\s*"(changelog_window\.install_blocked_appimage[a-z_]*)"/g)
 	].map((m) => m[1]);

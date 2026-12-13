@@ -50,7 +50,7 @@ const PARALLEL_DIFFS = 4;
 const SOURCE_SUFFIX =
 	'ahk|applescript|c|cpp|cs|css|go|h|hpp|html|js|cjs|lua|m|mm|ps1|py|sh|sql|swift|toml|json|plist|keylayout|rules|service|conf|xml';
 const PATH_TOKEN = new RegExp(`[A-Za-z0-9_./{},\\-]*[A-Za-z0-9_}]\\.(?:${SOURCE_SUFFIX})\\b`, 'g');
-// A folder may hold a space (`App Cloner.app`) or a `*` wildcard (`windows/ui/*_editor/`).
+// A folder may hold a space (`App Cloner.app`) or a `*` wildcard (`windows/updater/ui/*_editor/`).
 const FOLDER_TOKEN =
 	/`(?:static\/ergopti_plus\/)?((?:windows|macos|linux|_shared)(?:\/[A-Za-z0-9_. *-]+)+)\/?`/g;
 // The pinned-source line every report since 2026-11-04 opens with.

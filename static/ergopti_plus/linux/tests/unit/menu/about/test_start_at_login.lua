@@ -309,7 +309,7 @@ end)
 --- @param body function Receives the menu, the .AppImage file and the entry path.
 local function with_appimage_startup(body)
 	local uv, Paths = require("luv"), require("core.fs.engine.paths")
-	local loaded = { "core.process.adapters.shell_runner", "onboarding.ui.menu_start_at_login", "modules.updater.installer" }
+	local loaded = { "core.process.adapters.shell_runner", "onboarding.ui.menu_start_at_login", "updater.engine.installer" }
 	local previous = {}
 	for _, name in ipairs(loaded) do previous[name] = package.loaded[name] end
 	local Shell
@@ -327,7 +327,7 @@ local function with_appimage_startup(body)
 	end
 	local okay, detail = xpcall(function()
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
-		helpers.load_module("modules.updater.installer")
+		helpers.load_module("updater.engine.installer")
 		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
 		assert(Shell.run("mkdir -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
 			.. " " .. Shell.quote(image:match("^(.*)/[^/]+$")) .. " " .. Shell.quote(root .. "/commands")))

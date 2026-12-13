@@ -263,7 +263,7 @@ _StartupOtherSourceIdentity(Script, ReadFn := FSReadBounded) {
 		return false
 	if !RegExMatch(Entry, "im)^#Requires\s+Autohotkey\s+v2\.0\+")
 		|| !RegExMatch(Entry, "im)^#Include\s+core/lifecycle/engine/bundle\.ahk\s*$")
-		|| !RegExMatch(Entry, "im)^#Include\s+modules/updater\.ahk\s*$")
+		|| !RegExMatch(Entry, "im)^#Include\s+updater/updater\.ahk\s*$")
 		|| !RegExMatch(Bundle, 'm)^global BUNDLE_VERSION\s*:=\s*"__BUNDLE_VERSION__"\s*$')
 		return false
 	try Identity := JsonParse(Defaults)

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Configuration Backup Binding Contract
 --- DESCRIPTION:
---- Pins what both drivers' modules/updater/config_backup.lua share through
+--- Pins what both drivers' updater/engine/config_backup.lua share through
 --- updater/engine/config_backup_binding.lua: the rules come from the shared updater
 --- defaults, an unusable rule block or an unresolvable root is refused with one
 --- logged error and no guess, the test seam wins over the driver's own ports, and

@@ -199,16 +199,16 @@ const luaLauncherId = /^M.LAUNCHER_BUNDLE_ID = Identifiers\.bundle_ids\.launcher
 	? identifiers.bundle_ids.launcher
 	: undefined;
 const updaterEmbeddedId = /^local BUNDLED_ID = Identifiers\.bundle_ids\.hammerspoon$/m.test(
-	read('static/ergopti_plus/macos/modules/updater/init.lua')
+	read('static/ergopti_plus/macos/updater/engine/init.lua')
 )
 	? identifiers.bundle_ids.hammerspoon
 	: undefined;
 if (updaterEmbeddedId !== embeddedId) {
-	errors.push("modules/updater/init.lua must name the build script's HAMMERSPOON_BUNDLE_ID.");
+	errors.push("updater/engine/init.lua must name the build script's HAMMERSPOON_BUNDLE_ID.");
 }
 const rootBoot = read('static/ergopti_plus/macos/init.lua');
 if (
-	!rootBoot.includes('require("modules.updater").is_local_source()') ||
+	!rootBoot.includes('require("updater.engine").is_local_source()') ||
 	!rootBoot.includes('InstanceAdmission.decide(admission_mode, packaged_runtime)')
 ) {
 	errors.push(

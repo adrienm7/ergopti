@@ -135,7 +135,7 @@ function emitAhk(registry) {
 		'; MODULE: Update Channel Registry Data (Windows)\n' +
 		'; DESCRIPTION:\n' +
 		'; The shared update-channel registry, in channel order (the stability rank),\n' +
-		'; as the data modules/updater/channels.ahk interprets. A compiled build has no\n' +
+		'; as the data updater/engine/channels.ahk interprets. A compiled build has no\n' +
 		'; JSON reader at include time, and a hand-maintained copy would drift.\n' +
 		'; ==============================================================================\n' +
 		'\n' +

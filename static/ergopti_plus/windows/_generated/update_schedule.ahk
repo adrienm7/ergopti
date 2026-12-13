@@ -7,7 +7,7 @@
 ; MODULE: Update-Check Schedule Data (Windows)
 ; DESCRIPTION:
 ; The automatic update-check timing of the shared defaults, as the data
-; modules/updater/schedule.ahk interprets. A compiled build has no JSON reader
+; updater/engine/schedule.ahk interprets. A compiled build has no JSON reader
 ; at include time, and a hand-maintained copy would drift.
 ; ==============================================================================
 

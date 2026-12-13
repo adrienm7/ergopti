@@ -4,7 +4,7 @@
 # window and key-state lines. Trees: core (modules, infra, platform, core, settings, menu,
 # tray, ai, apps/engine), ui, entry (ErgoptiPlus.ahk). A file whose count differs from
 # its line fails: a rise is a regression, a fall lowers the line in the same change.
-# Never raise a line or add one; route the call through windows/adapters/ instead.
+# Never raise a line or add one; route the call through windows/updater/adapters/ instead.
 # Measured 2026-11-22: calls 236 core, 125 ui, 7 entry (the former totals); families
 # 472 core and 174 ui against former totals of 592 and 182, 10 entry.
 calls:core ai/engine/api/remote.ahk 3
@@ -65,8 +65,8 @@ calls:core metrics/engine/view/webview.ahk 4
 calls:core metrics/engine/view/webview_range_mount.ahk 1
 calls:core shortcuts/engine/win.ahk 4
 calls:core shortcuts/engine/take_note.ahk 1
-calls:core modules/updater/asset_signature.ahk 3
-calls:core modules/updater/self_update.ahk 1
+calls:core updater/engine/asset_signature.ahk 3
+calls:core updater/engine/self_update.ahk 1
 calls:core tap_hold/engine/loader.ahk 1
 calls:core settings/engine/registry.ahk 5
 calls:ui ai/ui/menu/api_entries.ahk 1
@@ -86,7 +86,7 @@ calls:ui diagnostics/ui/healthcheck/probes.ahk 2
 calls:ui hotstrings/ui/personal_toml_editor.ahk 1
 calls:ui menu/ui/builder/actions.ahk 1
 calls:ui menu/ui/builder/rebuild.ahk 1
-calls:ui ui/changelog/init.ahk 3
+calls:ui updater/ui/changelog/init.ahk 3
 calls:ui shortcuts/ui/menu/shortcuts.ahk 2
 calls:ui onboarding/ui/answers.ahk 1
 calls:ui onboarding/ui/webview.ahk 3
@@ -166,8 +166,8 @@ families:core shortcuts/engine/tap_keys.ahk 4
 families:core shortcuts/engine/utils.ahk 1
 families:core shortcuts/engine/win.ahk 18
 families:core shortcuts/engine/take_note.ahk 4
-families:core modules/updater/core.ahk 8
-families:core modules/updater/self_update.ahk 11
+families:core updater/engine/core.ahk 8
+families:core updater/engine/self_update.ahk 11
 families:core keyboard/engine/keys/altgr.ahk 9
 families:core keyboard/engine/keys/backspace.ahk 8
 families:core keyboard/engine/keys/capslock.ahk 10
@@ -220,15 +220,15 @@ families:ui menu/ui/builder/engine.ahk 1
 families:ui menu/ui/builder/menu_init.ahk 2
 families:ui settings/ui/paths_editor/init.ahk 5
 families:ui shortcuts/ui/action_picker_webview.ahk 4
-families:ui ui/changelog/init.ahk 6
-families:ui ui/download_window/init.ahk 1
+families:ui updater/ui/changelog/init.ahk 6
+families:ui updater/ui/download_window/init.ahk 1
 families:ui layouts/ui/layout_manager/composer_check.ahk 1
 families:ui layouts/ui/layout_manager/editor_window.ahk 1
 families:ui layouts/ui/layout_manager/init.ahk 2
 families:ui layouts/ui/menu/layout.ahk 1
 families:ui onboarding/ui/gesture_registration.ahk 4
 families:ui onboarding/ui/webview.ahk 9
-families:ui ui/update_check/init.ahk 1
+families:ui updater/ui/update_check.ahk 1
 families:ui metrics/ui/wpm/display.ahk 6
 families:ui metrics/ui/wpm/widget.ahk 2
 families:entry ErgoptiPlus.ahk 9

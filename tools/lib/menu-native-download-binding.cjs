@@ -265,7 +265,7 @@ function retainedNativeDownloadProjection(source, constructorBody = false) {
 	const receiving = [
 		'local is_active = deps.active_tasks and (deps.active_tasks["download"] or deps.active_tasks["download_tail"] or deps.active_tasks["install"])',
 		'if not is_active then return nil end',
-		'local _dw = package.loaded["ui.download_window"]',
+		'local _dw = package.loaded["updater.ui.download_window"]',
 		...statements.slice(0, 5),
 		`local function renderer_live() ${rendererBody} end`,
 		...statements.slice(5, 14),

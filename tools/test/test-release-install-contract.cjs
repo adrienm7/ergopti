@@ -157,8 +157,8 @@ function checkWindowsInstallCallers() {
 		`Windows: a chosen release is installed from an unreviewed place: ${chosen.join(', ')}`
 	);
 	for (const [file, name] of [
-		['modules/updater/self_update.ahk', '_Updater_HandleBackgroundResult'],
-		['modules/updater/self_update.ahk', 'Updater_BackgroundTick']
+		['updater/engine/self_update.ahk', '_Updater_HandleBackgroundResult'],
+		['updater/engine/self_update.ahk', 'Updater_BackgroundTick']
 	]) {
 		const body = ahkBody(file, name);
 		expect(body !== '', `Windows: ${name} not found`);
@@ -185,12 +185,12 @@ function checkLinuxInstallCallers() {
 	expect(
 		same(
 			installs,
-			['ui/menu/menu_about.lua', 'ui/update_check/bridge.lua', 'ui/changelog/bridge.lua'].sort()
+			['updater/ui/menu_about.lua', 'ui/update_check/bridge.lua', 'ui/changelog/bridge.lua'].sort()
 		),
 		`Linux: an update is downloaded or installed from an unreviewed file: ${installs.join(', ')}`
 	);
 	for (const name of ['_complete_background_check', '_evaluate_schedule']) {
-		const body = luaBody('linux', 'modules/updater/manager.lua', name);
+		const body = luaBody('linux', 'updater/engine/manager.lua', name);
 		expect(body !== '', `Linux: ${name} not found`);
 		expect(
 			!/download_update|download_release|download_offered|install_update|install_release_archive|start_download/.test(
@@ -207,17 +207,17 @@ function checkMacosInstallCallers() {
 		same(
 			sparkle,
 			[
-				'modules/updater/auto_check.lua',
-				'ui/menu/menu_about.lua',
-				'ui/update_check/init.lua',
+				'updater/engine/auto_check.lua',
+				'updater/ui/menu_about.lua',
+				'updater/ui/update_check.lua',
 				// The Versions window's click on a feed-only list's newest release.
-				'modules/updater/feed_handoff.lua'
+				'updater/engine/feed_handoff.lua'
 			].sort()
 		),
 		`macOS: Sparkle is asked for an update from an unreviewed file: ${sparkle.join(', ')}`
 	);
 	const autoCheck = fs.readFileSync(
-		path.join(DRIVERS, 'macos', 'modules/updater/auto_check.lua'),
+		path.join(DRIVERS, 'macos', 'updater/engine/auto_check.lua'),
 		'utf8'
 	);
 	const requests = autoCheck
@@ -232,7 +232,7 @@ function checkMacosInstallCallers() {
 	// window loads it, and calls request() from one function, called only by the
 	// bridge's install_through_updater click.
 	const handoff = fs.readFileSync(
-		path.join(DRIVERS, 'macos', 'modules/updater/feed_handoff.lua'),
+		path.join(DRIVERS, 'macos', 'updater/engine/feed_handoff.lua'),
 		'utf8'
 	);
 	const handoffRequests = handoff
@@ -243,12 +243,15 @@ function checkMacosInstallCallers() {
 			handoff.indexOf('UpdateLauncher.request_check(') > handoff.indexOf('function M.request('),
 		'macOS: the feed hand-off may reach Sparkle only from its request()'
 	);
-	const handoffUsers = luaCallers('macos', /require\("modules\.updater\.feed_handoff"\)/);
+	const handoffUsers = luaCallers('macos', /require\("updater\.engine\.feed_handoff"\)/);
 	expect(
-		same(handoffUsers, ['ui/changelog/init.lua']),
+		same(handoffUsers, ['updater/ui/changelog/init.lua']),
 		`macOS: the feed hand-off is loaded from an unreviewed file: ${handoffUsers.join(', ')}`
 	);
-	const versions = fs.readFileSync(path.join(DRIVERS, 'macos', 'ui/changelog/init.lua'), 'utf8');
+	const versions = fs.readFileSync(
+		path.join(DRIVERS, 'macos', 'updater/ui/changelog/init.lua'),
+		'utf8'
+	);
 	const versionLines = versions.split('\n');
 	const handOffDefinition = versions.indexOf('local function hand_off_to_updater(');
 	const handOffEnd = versions.indexOf('\nend\n', handOffDefinition);
@@ -273,7 +276,7 @@ function checkMacosInstallCallers() {
 	);
 	const staged = luaCallers('macos', /installer\.(stage|arm_swap)\(/);
 	expect(
-		same(staged, ['ui/changelog/init.lua']),
+		same(staged, ['updater/ui/changelog/init.lua']),
 		`macOS: a chosen release is staged or swapped from an unreviewed file: ${staged.join(', ')}`
 	);
 }
@@ -297,7 +300,7 @@ function checkReasonKeys() {
 		[...luaBlock.matchAll(/^\s*([a-z_]+) = "([^"]+)",/gm)].map((m) => [m[1], m[2]])
 	);
 	const ahk = fs.readFileSync(
-		path.join(DRIVERS, 'windows/modules/updater/release_install.ahk'),
+		path.join(DRIVERS, 'windows/updater/engine/release_install.ahk'),
 		'utf8'
 	);
 	const ahkBlock = ahk.slice(
@@ -373,7 +376,7 @@ function windowsProgressOwned(poll) {
 }
 
 function checkWindowsSequence() {
-	const body = ahkBody('modules/updater/release_install.ahk', 'ReleaseInstall_Start');
+	const body = ahkBody('updater/engine/release_install.ahk', 'ReleaseInstall_Start');
 	expect(body !== '', 'ReleaseInstall_Start not found');
 	const at = (needle) => body.indexOf(needle);
 	expect(at('Deps["backup"].Call(') > 0, 'Windows: the sequence has no backup');
@@ -382,13 +385,13 @@ function checkWindowsSequence() {
 			at('Deps["asset"].Call(') < at('Deps["install"].Call('),
 		'Windows: the backup must precede the asset lookup and the update path'
 	);
-	const install = ahkBody('modules/updater/self_update.ahk', 'Updater_DownloadAndInstall');
+	const install = ahkBody('updater/engine/self_update.ahk', 'Updater_DownloadAndInstall');
 	expect(install !== '', 'Updater_DownloadAndInstall not found');
 	expect(
 		!/^\s*MsgBox\(/m.test(install),
 		'Windows: a failure of the update path must reach the Versions window, not only a modal box'
 	);
-	const poll = ahkBody('modules/updater/self_update.ahk', '_Updater_PollDownloadAsync');
+	const poll = ahkBody('updater/engine/self_update.ahk', '_Updater_PollDownloadAsync');
 	expect(
 		windowsProgressOwned(poll),
 		'Windows: the verified download and the swap must reach the Versions window'

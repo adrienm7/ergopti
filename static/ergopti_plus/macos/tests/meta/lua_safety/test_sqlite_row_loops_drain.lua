@@ -38,6 +38,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "metrics",
 	DRIVER_ROOT .. "shortcuts",
 	DRIVER_ROOT .. "tap_hold",
+	DRIVER_ROOT .. "updater",
 	helpers.shared(""),
 }
 local ROW_ITERATOR = "^%s*for%s.-%sin%s+[%w_%.]*db:[nu]?rows%("

@@ -625,7 +625,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       … v1.0.10-dev.175) admit it. Remove that step, its call, `test-linux-legacy-update-probes.cjs` and the frozen
       helpers of `tools/test/fixtures/linux-pre-move-ownership` once the first release whose updater finds a staged
       shared root by `build_stamp.txt` has been out for one full release cycle. The structure step that moves
-      `linux/infra/version.lua` (also required by v1.0.9) must add that probe too.
+      `linux/updater/engine/version.lua` (also required by v1.0.9) must add that probe too.
 
 ## Ergopti's own fields: emulation and hotstrings everywhere, recording fields raw (maintainer decision, 2026-11-25)
 

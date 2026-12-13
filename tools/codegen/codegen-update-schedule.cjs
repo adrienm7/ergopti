@@ -7,7 +7,7 @@
  * Emits the automatic update-check timing of _shared/updater/data/
  * defaults.json (presets, boot delay, jitter, failure backoff, re-evaluation
  * period and the key of the persisted check record) as the data the Windows
- * schedule port (windows/modules/updater/schedule.ahk) interprets, and the
+ * schedule port (windows/updater/engine/schedule.ahk) interprets, and the
  * archive_transfer download bounds the Windows release download applies.
  *
  * WHY THIS EXISTS:
@@ -75,7 +75,7 @@ function emitAhk(defaults) {
 		'; MODULE: Update-Check Schedule Data (Windows)\n' +
 		'; DESCRIPTION:\n' +
 		'; The automatic update-check timing of the shared defaults, as the data\n' +
-		'; modules/updater/schedule.ahk interprets. A compiled build has no JSON reader\n' +
+		'; updater/engine/schedule.ahk interprets. A compiled build has no JSON reader\n' +
 		'; at include time, and a hand-maintained copy would drift.\n' +
 		'; ==============================================================================\n' +
 		'\n' +

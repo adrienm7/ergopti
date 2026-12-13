@@ -33,7 +33,7 @@ appimage, flatpak, unmanaged) from the running source path; `APPDIR`,
 `APPIMAGE` and `FLATPAK_ID` only confirm it, because every process an AppImage
 or Flatpak starts inherits them (an install.sh daemon started from one read as
 package-owned). The kind only selects the self-update refusal
-(`modules/updater/install_origin.lua`; an AppImage is refused only for a reason of the moment, see below); every kind with a `launcher` restarts:
+(`updater/engine/install_origin.lua`; an AppImage is refused only for a reason of the moment, see below); every kind with a `launcher` restarts:
 the standalone or `/usr/bin/ergopti` wrapper, `$APPIMAGE` (never a path under
 the `/tmp/.mount_*` AppDir, gone with the parent), or a Flatpak instance the
 portal starts (`flatpak-spawn --latest-version`, gated on
@@ -44,7 +44,7 @@ for `kind == "standalone"`; v1.0.9 refused every AppImage Reload that way.
 ### project-linux-an-appimage-replaces-its-own-file
 
 Since 2026-11-26 an AppImage updates itself from the release's AppImage asset
-(`modules/updater/appimage_update.lua`, wired in `manager.lua`): the release
+(`updater/engine/appimage_update.lua`, wired in `manager.lua`): the release
 publishes `ErgoptiPlus-x86_64.AppImage.sha256` and, once the signing policy
 names a key, `.sig` (`ci-linux.yml` "Checksum and sign the AppImage"; the
 name is `release_assets.linux_appimage` of the shared updater defaults). The
@@ -61,7 +61,7 @@ writable by the user, or a release older than this decision that publishes no
 AppImage checksum, which is announced with the download page as before). The
 restart runs `$APPIMAGE` through the same relay and watcher as a tree
 update, with the replaced file as the watcher's root: the new file must report
-its pid to the boot token (`infra/updater_boot_ready.lua`) and survive 0.75 s,
+its pid to the boot token (`updater/engine/boot_ready.lua`) and survive 0.75 s,
 or the watcher kills it, moves it to `<file>.failed-<pid>`, moves the
 `<file>.old` hard link back and starts it (a root that is a file skips the
 reporter probe, since a squashfs cannot be read; every AppImage release
@@ -94,9 +94,9 @@ needs X11: a portal answer is a user-drawn region, never a given rectangle.
 
 ### project-linux-update-restart-is-watched-until-the-daemon-reports
 
-After an update, `modules/updater/restarter.lua` starts the new daemon under a
+After an update, `updater/engine/restarter.lua` starts the new daemon under a
 watcher (`WATCH_SCRIPT`), the Windows boot-ready and probation contract: the
-daemon reports its pid to a one-shot token (`infra/updater_boot_ready.lua`, after
+daemon reports its pid to a one-shot token (`updater/engine/boot_ready.lua`, after
 `BootProfiler.complete()`), and a daemon that does not within 60 s, reports
 garbage or dies in 0.75 s is stopped, its tree moved to `<root>.failed-<pid>`,
 `<root>.old` put back and the previous daemon started; only that latest
@@ -114,7 +114,7 @@ that daemon, not the old one (a relay restart has already requested the old
 one's shutdown; under the unit systemd TERMs it at once). Every user Quit
 (`core/lifecycle/engine/shutdown/quit_request.lua`, both degraded trays) first writes `quit` to the
 token (`report_quit`), and the watcher then keeps the update and starts
-nothing. macOS does the same (`infra/updater_boot_ready.lua` `report_quit`, called
+nothing. macOS does the same (`updater/engine/boot_ready.lua` `report_quit`, called
 by `TerminationCoordinator.request_user_exit` and the non-reload
 `hs.shutdownCallback`; `release_installer.lua` keeps the build on `quit`).
 Action: a new Quit path calls `report_quit`. systemd expands `$$`

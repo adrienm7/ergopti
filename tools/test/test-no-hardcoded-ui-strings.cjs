@@ -805,7 +805,7 @@ function collectFindings(driversRoot = DRIVERS) {
 			add(file, scanLua(fs.readFileSync(file, 'utf8')));
 	const scripts = [
 		...walk(path.join(driversRoot, '_shared', 'ui'), ['.js']),
-		...walk(path.join(driversRoot, 'macos', 'ui'), ['.js'])
+		...walk(path.join(driversRoot, 'macos', 'updater', 'ui'), ['.js'])
 	];
 	for (const file of scripts) {
 		const relative = path.relative(driversRoot, file).replaceAll('\\', '/');
@@ -814,7 +814,7 @@ function collectFindings(driversRoot = DRIVERS) {
 	}
 	const pages = [
 		...walk(path.join(driversRoot, '_shared', 'ui'), ['.html']),
-		...walk(path.join(driversRoot, 'macos', 'ui'), ['.html'])
+		...walk(path.join(driversRoot, 'macos', 'updater', 'ui'), ['.html'])
 	];
 	for (const file of pages) add(file, scanHtml(fs.readFileSync(file, 'utf8')));
 	const shell = [

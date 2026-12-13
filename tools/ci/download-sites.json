@@ -135,7 +135,7 @@
 			"why": "Ergopti's own Python (about 30 MB), downloaded only after the layout install's yes/no question; and a built-in corpus text of Ergopti Studio, fetched from the repository's static folder only when the user asks the Studio to type it (studio_corpus_text)"
 		},
 		{
-			"path": "static/ergopti_plus/linux/modules/updater/appimage_update.lua",
+			"path": "static/ergopti_plus/linux/updater/engine/appimage_update.lua",
 			"counts": {
 				"owned_http_download": 1
 			},
@@ -144,7 +144,7 @@
 			"why": "an AppImage update the user started from the update notice or the Versions window"
 		},
 		{
-			"path": "static/ergopti_plus/linux/modules/updater/archive_transfer.lua",
+			"path": "static/ergopti_plus/linux/updater/engine/archive_transfer.lua",
 			"counts": {
 				"owned_http_download": 1
 			},
@@ -162,7 +162,7 @@
 			"why": "a developer script run by hand to vendor Lua libraries; the driver never runs it"
 		},
 		{
-			"path": "static/ergopti_plus/macos/adapters/release_stage.sh",
+			"path": "static/ergopti_plus/macos/updater/adapters/release_stage.sh",
 			"counts": {
 				"curl_to_file": 1,
 				"native_download_cli": 1
@@ -354,7 +354,7 @@
 			"why": "the VirtualHID driver update, after the user confirmed it"
 		},
 		{
-			"path": "static/ergopti_plus/macos/ui/download_window/init.lua",
+			"path": "static/ergopti_plus/macos/updater/ui/download_window/init.lua",
 			"counts": {
 				"ollama_pull": 2
 			},
@@ -435,7 +435,7 @@
 			},
 			"trigger": "user_action",
 			"guard": "Request := _Updater_NewRequestContext\\(UPDATER_REQUEST_ORIGIN_MANUAL\\)",
-			"guard_path": "static/ergopti_plus/windows/modules/updater/self_update.ahk",
+			"guard_path": "static/ergopti_plus/windows/updater/engine/self_update.ahk",
 			"why": "an update the user installs from the update prompt or the Versions window"
 		},
 		{
@@ -445,7 +445,7 @@
 			},
 			"trigger": "user_action",
 			"guard": "Request := _Updater_NewRequestContext\\(UPDATER_REQUEST_ORIGIN_MANUAL\\)",
-			"guard_path": "static/ergopti_plus/windows/modules/updater/self_update.ahk",
+			"guard_path": "static/ergopti_plus/windows/updater/engine/self_update.ahk",
 			"why": "the staging worker of that user-started update: its full exe, then the AI-off exe it ships with"
 		}
 	],

@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The AHK twin of the macOS purity ratchet (test_port_adapter_coverage.lua).
 ; Dependency-Inversion guard: production feature/infra code should reach the OS
-; through windows/adapters/, not via direct DllCall / COM / file built-ins. The
+; through windows/updater/adapters/, not via direct DllCall / COM / file built-ins. The
 ; macOS driver hard-ratchets hs.* and io.open/os.execute; the AHK driver had NO
 ; equivalent guard, so 100+ DllCall and 100+ FileRead calls outside adapters/
 ; were completely unwatched.
@@ -13,7 +13,7 @@
 ; This test counts the direct-OS-call lines outside adapters/ per file and fails
 ; when a file's count differs from its line in os_purity_ledger.txt: a rise, a
 ; fall the line must follow, or a new file. New OS access must be routed through
-; windows/adapters/ (or, if truly adapter-worthy, a line changed with an explicit
+; windows/updater/adapters/ (or, if truly adapter-worthy, a line changed with an explicit
 ; note). Lower is better; the long-term target is zero. Comment
 ; lines (leading ``;``) are skipped so a comment mentioning DllCall does not
 ; inflate the count.
@@ -240,7 +240,7 @@ _AOPR_AssertTree(Label, Files, LedgerName) {
 	Differences := _AOPR_LedgerDifferences(LedgerName, Files, (One) => _AOPR_Total(_AOPR_CountFiles(One)))
 	Assert(Differences == "",
 		"Direct OS calls in " . Label . " (outside adapters/) differ from os_purity_ledger.txt "
-		. LedgerName . " — route new OS access through windows/adapters/; lower a line that fell, "
+		. LedgerName . " — route new OS access through windows/updater/adapters/; lower a line that fell, "
 		. "never raise one:" . Differences)
 }
 
@@ -255,7 +255,7 @@ _AOPR_AssertTree(Label, Files, LedgerName) {
 ; ====================================
 
 ; Former tree totals, captured from this counter's own runs, now one ledger line
-; per file. Drive toward zero by routing OS access through windows/adapters/.
+; per file. Drive toward zero by routing OS access through windows/updater/adapters/.
 ; NEVER raise a line to make a change pass — that defeats the guard.
 ;
 ; modules+lib: 2026-06-21 at 256 (DllCall=110, COM=19, FileIO=127), re-measured
@@ -290,7 +290,7 @@ _AOPR_AssertTree(Label, Files, LedgerName) {
 ; apps\engine holds the app picker and folders the structure plan took out of
 ; infra\; the bundled apps beside it were never part of this tree's count.
 _AOPR_RatchetCore() {
-	_AOPR_AssertTree("windows/modules + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]), "calls:core")
+	_AOPR_AssertTree("windows/updater + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]), "calls:core")
 }
 Test("meta: windows/ OS-call purity ratchet — modules + lib", _AOPR_RatchetCore)
 
@@ -298,7 +298,7 @@ Test("meta: windows/ OS-call purity ratchet — modules + lib", _AOPR_RatchetCor
 ; and window handles faster than anything else in the driver. It was the one
 ; tree the ratchet did not look at.
 _AOPR_RatchetUi() {
-	_AOPR_AssertTree("windows/ui", _AOPR_UiFiles(), "calls:ui")
+	_AOPR_AssertTree("windows/updater/ui", _AOPR_UiFiles(), "calls:ui")
 }
 Test("meta: windows/ OS-call purity ratchet — ui", _AOPR_RatchetUi)
 
@@ -426,12 +426,12 @@ _AOPR_AssertFamilies(Label, Files, LedgerName) {
 ; 2026-11-22: the totals became the per-file ledger os_purity_ledger.txt.
 
 _AOPR_FamilyRatchetCore() {
-	_AOPR_AssertFamilies("windows/modules + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]), "families:core")
+	_AOPR_AssertFamilies("windows/updater + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]), "families:core")
 }
 Test("meta: windows/ platform-API family ratchet — modules + lib", _AOPR_FamilyRatchetCore)
 
 _AOPR_FamilyRatchetUi() {
-	_AOPR_AssertFamilies("windows/ui", _AOPR_UiFiles(), "families:ui")
+	_AOPR_AssertFamilies("windows/updater/ui", _AOPR_UiFiles(), "families:ui")
 }
 Test("meta: windows/ platform-API family ratchet — ui", _AOPR_FamilyRatchetUi)
 

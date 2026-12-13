@@ -1462,7 +1462,7 @@ hides it. The download goes on, the install follows, and only the window's
 Cancel button stops it, on the three OS:
 
 - Linux: the install is admitted by the offer's own consent
-  (`ui/update_check/bridge.lua` `admit_install`), never by the download
+  (`updater/ui/update_check.lua` `admit_install`), never by the download
   window's document, which a close retires; an update whose window could not
   open installs too. `download_window/bridge.lua` no longer exports an install
   admission.
@@ -3719,7 +3719,7 @@ else applies the change in place; an Ergopti layout's pack is the shipped one,
 so its install never reloads. Windows still reloads in `_LayMgrWeb_After` (AHK
 hotstrings and the emulation are built at load); it is a TODO.md item.
 A web view process that ends with Ergopti's own restart or shutdown logs at
-INFO, not ERROR (`modules/updater/restarter.lua` `own_stop_requested`).
+INFO, not ERROR (`updater/engine/restarter.lua` `own_stop_requested`).
 Action: do not restart a driver for a layout operation that a reload in place
 can carry.
 

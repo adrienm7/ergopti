@@ -112,7 +112,7 @@ const WINDOWS_MECHANICS = {
 		'launch an owned personal-code worker with the bundled interpreter /script mode',
 	'core/process/adapters/program_providers.ahk':
 		'admit A_AhkPath as an interpreter only when the current runtime is interpreted',
-	'modules/updater/core.ahk': 'the owner, Updater_IsLocalSource',
+	'updater/engine/core.ahk': 'the owner, Updater_IsLocalSource',
 	'ai/off_variant.ahk':
 		"only an interpreted run parses the entry's directory include that selects the AI-off graph"
 };
@@ -176,17 +176,17 @@ for (const [name, publisher] of [
 		`the ${name} receipt must report the shared native runtime identity without another compiled decision`
 	);
 }
-const owner = ahkBody('modules/updater/core.ahk', 'Updater_IsLocalSource');
+const owner = ahkBody('updater/engine/core.ahk', 'Updater_IsLocalSource');
 expect(/return !A_IsCompiled/.test(owner), 'Updater_IsLocalSource must stay the Windows owner');
 expect(
-	code('windows', 'modules/updater/core.ahk', ahkComment).split('A_IsCompiled').length === 2,
+	code('windows', 'updater/engine/core.ahk', ahkComment).split('A_IsCompiled').length === 2,
 	'core.ahk reads A_IsCompiled in Updater_IsLocalSource only'
 );
 for (const [file, name] of [
 	['core/lifecycle/engine/shutdown/uninstall.ahk', 'ShowUninstallErgopti'],
 	['onboarding/engine/start_at_login.ahk', 'StartAtLoginCurrentCommand'],
-	['modules/updater/self_update.ahk', 'Updater_DownloadAndInstall'],
-	['ui/changelog/init.ahk', '_CLW_InstallBlocked']
+	['updater/engine/self_update.ahk', 'Updater_DownloadAndInstall'],
+	['updater/ui/changelog/init.ahk', '_CLW_InstallBlocked']
 ]) {
 	expect(
 		ahkBody(file, name).includes('Updater_IsLocalSource()'),
@@ -229,12 +229,12 @@ for (const file of sources('macos', '.lua')) {
 	);
 }
 expect(
-	/function M\.is_local_source\(\)/.test(code('macos', 'modules/updater/init.lua', luaComment)),
+	/function M\.is_local_source\(\)/.test(code('macos', 'updater/engine/init.lua', luaComment)),
 	'Updater.is_local_source must stay the macOS owner'
 );
 expect(
 	/installed_build"\]\s*=\s*function\(\)\s*return not is_local_source\(\)/.test(
-		code('macos', 'ui/menu/menu_about.lua', luaComment)
+		code('macos', 'updater/ui/menu_about.lua', luaComment)
 	),
 	'the macOS About menu must answer installed_build from Updater.is_local_source'
 );
@@ -281,7 +281,7 @@ for (const file of [
 }
 expect(
 	/installed_build"\]\s*=\s*function\(\)\s*return not Installation\.is_source_run\(\)/.test(
-		code('linux', 'ui/menu/menu_about.lua', luaComment)
+		code('linux', 'updater/ui/menu_about.lua', luaComment)
 	),
 	'the Linux About menu must answer installed_build from Installation.is_source_run'
 );

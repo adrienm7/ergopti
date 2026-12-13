@@ -25,7 +25,7 @@
 local M = {}
 
 local Paths   = require("core.fs.engine.paths")
-local Version = require("infra.version")
+local Version = require("updater.engine.version")
 
 -- The flat driver folder a package stages under its install prefix.
 local PACKAGED_DIR = "/lib/ergopti"

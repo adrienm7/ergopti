@@ -20,7 +20,7 @@
 ;    string built from the input. A .ps1 tool runs under the RemoteSigned
 ;    execution policy, never Bypass, so one still marked as downloaded from
 ;    the internet is refused with that reason until the user unblocks it.
-; 4. Every COM, file and process call goes through windows/adapters, behind a
+; 4. Every COM, file and process call goes through windows/updater/adapters, behind a
 ;    seam the test suite replaces. The OS retains a private temporary calendar
 ;    file: opening a handler gives no receipt that it has read the file.
 ; ==============================================================================

@@ -737,7 +737,7 @@ generate_info_plist() {
 			     on the mutable feed branch. SUPublicEDKey must match the
 			     private key the CI signing step uses. Sparkle schedules no
 			     check and never installs silently: the Lua driver owns the
-			     cadence (modules/updater/auto_check.lua), and Sparkle checks,
+			     cadence (updater/engine/auto_check.lua), and Sparkle checks,
 			     downloads and installs only when the menu asks. -->
 			<key>SUFeedURL</key>                      <string>https://raw.githubusercontent.com/$GH_OWNER/$GH_REPO/sparkle-appcasts/appcast-$ERGOPTI_CHANNEL.xml</string>
 			<key>SUPublicEDKey</key>                  <string>$SPARKLE_PUBLIC_KEY</string>

@@ -244,7 +244,7 @@ const MACOS_MODULES = {
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
 	prompt_editor: 'ai/ui/prompt_editor/init.lua',
-	changelog: 'ui/changelog/init.lua',
+	changelog: 'updater/ui/changelog/init.lua',
 	model_browser: 'ai/ui/model_browser/init.lua',
 	hotstring_editor: 'hotstrings/ui/hotstring_editor/init.lua',
 	personal_info_editor: 'hotstrings/ui/personal_info_editor/init.lua',
@@ -256,8 +256,8 @@ const MACOS_MODULES = {
 	error_dialog: 'diagnostics/ui/error_dialog.lua',
 	field_report: 'diagnostics/ui/field_check/field_report_window.lua',
 	permission_dialog: 'onboarding/ui/permission_dialog/init.lua',
-	download_window: 'ui/download_window/init.lua',
-	update_check: 'ui/update_check/init.lua',
+	download_window: 'updater/ui/download_window/init.lua',
+	update_check: 'updater/ui/update_check.lua',
 	user_workflows: 'shortcuts/ui/menu/user_workflows.lua',
 	keep_awake_library: 'menu/ui/keep_awake_library.lua'
 };
@@ -321,7 +321,7 @@ const WINDOWS_APPS = {
 		]
 	},
 	changelog: {
-		file: 'ui/changelog/init.ahk',
+		file: 'updater/ui/changelog/init.ahk',
 		checks: (m) => [new RegExp(`\\bw${m.width}\\s+h${m.height}\\b`)]
 	},
 	model_browser: {
@@ -395,7 +395,7 @@ const WINDOWS_APPS = {
 		checks: () => [/WebViewHost\.TryOpen\(\s*"layout_editor_window"/]
 	},
 	update_check: {
-		file: 'ui/update_check/init.ahk',
+		file: 'updater/ui/update_check.ahk',
 		checks: () => [],
 		validate: resolvesUpdateGeometry
 	},

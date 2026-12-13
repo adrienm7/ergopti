@@ -26,7 +26,7 @@
  *
  * The metric is the share of DISTINCT directory paths that exist in all three
  * drivers. A path present in one driver only counts against it, which is the
- * point: `windows/modules/updater/` and `macos/tap_hold/engine/` are both real
+ * point: `windows/updater/engine/` and `macos/tap_hold/engine/` are both real
  * work that has no counterpart, and the number should say so.
  *
  * WHY IT IS NOT A LINE COUNT:

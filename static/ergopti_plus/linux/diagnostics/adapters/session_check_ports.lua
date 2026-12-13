@@ -110,7 +110,7 @@ end
 local function facts()
 	local DisplayServer = require("core.ui.engine.display_server")
 	local Paths = require("core.fs.engine.paths")
-	local install = require("modules.updater.installer").resolve(Paths.driver_root() .. "/modules/updater/manager.lua")
+	local install = require("updater.engine.installer").resolve(Paths.driver_root() .. "/updater/engine/manager.lua")
 	local TextStatus = require("platform.focus.text_automation_status")
 	local state, reason = TextStatus.mode()
 	local Layout = require("layouts.adapters.keyboard_layout")

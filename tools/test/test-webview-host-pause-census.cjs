@@ -47,7 +47,7 @@ const PAUSE_POLICY = Object.freeze({
 	// The field report progress window: it only shows a run, and the run and
 	// its Stop answer under a pause as on macOS and Linux.
 	'windows/diagnostics/ui/field_check/field_report.ahk': { configuration: true },
-	'windows/ui/download_window/init.ahk': {
+	'windows/updater/ui/download_window/init.ahk': {
 		configuration: false,
 		reason:
 			'a managed download failure report: its owners read the pause themselves and retry only after the resume'

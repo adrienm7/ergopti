@@ -36,7 +36,7 @@ const LINUX_MENU_ROOT = 'linux/menu/ui/builder/builder.lua';
 // module names the structure plan respells (edits.cjs MODULE_NAME_FILES), and
 // every listed module must exist.
 const PART_MODULES = new Set([
-	'ui.menu.menu_about',
+	'updater.ui.menu_about',
 	'ai.ui.menu.agent',
 	'apps.ui.menu.apps',
 	'settings.ui.menu.configuration',

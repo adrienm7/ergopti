@@ -13,7 +13,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. No window owns this save: the layout editor's « Apply the navigation
----    layer » (layouts/ui/layout_manager, wired by ui/menu) calls apply_text, so the
+---    layer » (layouts/ui/layout_manager, wired by updater/ui) calls apply_text, so the
 ---    save outlives the navigation layer editor window it used to live in.
 --- 2. A regeneration that fails after the save says so in an error
 ---    notification (maintainer decision LEH-003, 2026-11-12), since nothing

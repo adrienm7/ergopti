@@ -21,7 +21,7 @@
 ---    one (UPD-06): an exhausted GitHub rate limit, or a network cause the
 ---    shared managed-network contract classified from a native receipt (proxy,
 ---    offline, certificate, a blocked host). The Windows host applies the same
----    rule (ui/update_check/init.ahk UpdateCheck_FailureKey), both replaying
+---    rule (updater/ui/update_check.ahk UpdateCheck_FailureKey), both replaying
 ---    _shared/tests/corpus/updater/check_session_vectors.json failure_reasons.
 --- ==============================================================================
 

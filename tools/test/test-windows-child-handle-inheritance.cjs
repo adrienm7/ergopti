@@ -43,7 +43,7 @@ const WIN = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
 // can reach it: the shell runner keeps its inheritable streams inside Critical,
 // so no AHK thread, these included, can create a process while one is open.
 const INHERITING_LAUNCHES = {
-	'modules/updater/self_update.ahk':
+	'updater/engine/self_update.ahk':
 		'the swap PowerShell inherits the driver process handle it waits on, at exit',
 	'core/lifecycle/engine/shutdown/uninstall.ahk':
 		'the uninstaller PowerShell inherits the driver process handle it waits on, at exit'

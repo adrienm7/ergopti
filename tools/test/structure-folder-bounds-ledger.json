@@ -18,20 +18,17 @@
 			"windows/tests/unit/hotstrings/engine/engine",
 			"windows/tests/unit/metrics/engine/metrics",
 			"windows/tests/unit/metrics/engine/reader",
-			"windows/tests/unit/modules/updater",
-			"windows/tests/unit/settings/engine/persistence"
+			"windows/tests/unit/settings/engine/persistence",
+			"windows/tests/unit/updater/engine"
 		]
 	},
 	"windows.tests_singleton": {
 		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
 		"entries": [
 			"windows/tests/meta/core/fs",
-			"windows/tests/meta/modules",
 			"windows/tests/startup",
 			"windows/tests/support/git_refusal",
-			"windows/tests/unit/core/crypto",
-			"windows/tests/unit/modules",
-			"windows/tests/unit/updater"
+			"windows/tests/unit/core/crypto"
 		]
 	},
 	"macos.code_oversized": {
@@ -40,7 +37,7 @@
 	},
 	"macos.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
-		"entries": ["macos/ui/menu"]
+		"entries": []
 	},
 	"macos.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
@@ -81,9 +78,7 @@
 			"macos/tests/support/ui/menu/menu_llm/settings",
 			"macos/tests/support/ui/menu/scope",
 			"macos/tests/support/ui/menu/shortcuts_and_gestures",
-			"macos/tests/support/ui/metrics",
-			"macos/tests/unit/modules",
-			"macos/tests/unit/ui/download_window/lifecycle"
+			"macos/tests/support/ui/metrics"
 		]
 	},
 	"linux.code_oversized": {
@@ -92,7 +87,7 @@
 	},
 	"linux.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
-		"entries": ["linux/native", "linux/ui/menu"]
+		"entries": []
 	},
 	"linux.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
@@ -120,9 +115,7 @@
 			"linux/tests/support/modules/updater/check",
 			"linux/tests/support/platform",
 			"linux/tests/support/ui/editors",
-			"linux/tests/support/ui/menu/shortcuts",
-			"linux/tests/unit/infra/updater",
-			"linux/tests/unit/modules"
+			"linux/tests/support/ui/menu/shortcuts"
 		]
 	},
 	"_shared.code_oversized": {
@@ -152,12 +145,6 @@
 	},
 	"drivers.mismatched_top_level": {
 		"reason": "A top-level folder present on one or two drivers only, measured when the structure plan was written; the plan gives every driver the same top level.",
-		"entries": [
-			"adapters (on windows, macos)",
-			"infra (on macos, linux)",
-			"install (on linux)",
-			"launcher (on macos)",
-			"native (on linux)"
-		]
+		"entries": ["install (on linux)", "launcher (on macos)"]
 	}
 }

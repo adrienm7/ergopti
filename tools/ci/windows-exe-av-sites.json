@@ -319,7 +319,7 @@
 				"reason": "Keystats files the PowerShell processes under the productive category.",
 				"sites": ["(top level)", "(top level) #2"]
 			},
-			"modules/updater/self_update.ahk": {
+			"updater/engine/self_update.ahk": {
 				"reason": "The updater runs its staging worker and its swap owner under the system PowerShell.",
 				"sites": [
 					"_Updater_PowerShellPath",

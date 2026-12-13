@@ -2084,11 +2084,11 @@ the configuration is kept.
 
 ### project-macos-release-swap-keeps-a-build-that-reports-ready
 
-The chosen-release swap (`modules/updater/release_installer.lua` `SWAP_SCRIPT`)
+The chosen-release swap (`updater/engine/release_installer.lua` `SWAP_SCRIPT`)
 keeps a new app only once its boot reports ready, as the Windows swap waits
 for its boot-ready event: it opens the app with `open --env
 ERGOPTI_UPDATER_BOOT_READY=<tmp>/ergopti-boot-ready.<x>/ready`, waits up to 60
-s for `infra/updater_boot_ready.lua` to write the launcher pid there (boot
+s for `updater/engine/boot_ready.lua` to write the launcher pid there (boot
 complete, the Accessibility wait or onboarding), then checks that pid after a
 0.75 s probation. A build that never reports, reports garbage or quits is
 stopped (its pid, else every `$app/Contents/` process except the rename-lock

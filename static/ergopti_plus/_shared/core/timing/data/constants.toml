@@ -321,7 +321,7 @@ hotstring_min_ttl_ms = 50
 success_banner_autohide_ms = 1500
 
 # Auto-dismiss delay for error dialogs in the download window.
-# HS: ui/download_window/init.lua set_error.
+# HS: updater/ui/download_window/init.lua set_error.
 error_dialog_autodismiss_ms = 8000
 
 # Webview auto-close delay after a successful Ollama operation.
@@ -1185,7 +1185,7 @@ script_control_tap_watchdog_interval_ms = 2000
 # native dialog or WebView callback that triggered it has returned and released its
 # window first (the layout manager, the personal information editor, the shortcut
 # and gesture parameter prompts, the model selector).
-# HS: ui/menu/*.lua, layouts/ui/layout_manager/init.lua, hotstrings/ui/personal_info_editor/init.lua.
+# HS: updater/ui/*.lua, layouts/ui/layout_manager/init.lua, hotstrings/ui/personal_info_editor/init.lua.
 ui_handoff_ms = 50
 
 # macOS: how often a timed Debug test redraws its « About 26 s left » banner
@@ -1370,7 +1370,7 @@ webview_navigation_flush_delay_ms = 150
 webview_ready_safety_flush_ms = 1500
 
 # Windows: the same safety flush of the Ollama, changelog and model browser pages.
-# AHK: ai/engine/ollama/webview.ahk, ui/changelog/init.ahk, ai/ui/model_browser/init.ahk.
+# AHK: ai/engine/ollama/webview.ahk, updater/ui/changelog/init.ahk, ai/ui/model_browser/init.ahk.
 webview_page_safety_flush_ms = 2000
 
 # Windows: the same safety flush of the shared webview host and of onboarding.
@@ -1390,9 +1390,9 @@ download_window_hide_delay_ms = 4000
 # Linux and macOS: the least time between two frames a download sends its
 # progress page, so a fast transfer does not flood the page with one call per
 # received chunk while its bar and speed stay live.
-# LX: ui/update_check/bridge.lua, layouts/engine/registry/registry.lua,
+# LX: updater/ui/update_check.lua, layouts/engine/registry/registry.lua,
 # ai/engine/local_servers/runtime_composition.lua.
-# HS: keyboard/engine/runtime/onboarding.lua, modules/updater/release_installer.lua.
+# HS: keyboard/engine/runtime/onboarding.lua, updater/engine/release_installer.lua.
 download_progress_frame_ms = 250
 
 # macOS: how long the warm-up webview is held so WebKit fully initialises.
@@ -1636,7 +1636,7 @@ input_probe_hook_estimate_ms = 5000
 # Windows: an updater completion run off the current thread.
 updater_callback_defer_ms = 50
 # Linux: how often the size of the AppImage being downloaded is read for the
-# progress shown (curl exposes no byte count). LX: modules/updater/appimage_update.lua.
+# progress shown (curl exposes no byte count). LX: updater/engine/appimage_update.lua.
 appimage_update_progress_poll_ms = 500
 # Linux: the gap between two reads of the screenshot portal's answer, and how
 # long the step waits for it in all (the user may take as long to draw a region
@@ -1830,7 +1830,7 @@ declaration_file_bytes = 65536
 
 # Largest changelog feed the Linux changelog window downloads (ten releases'
 # rendered notes, about 0.5 MB today).
-# LX: ui/changelog/bridge.lua.
+# LX: updater/ui/changelog/bridge.lua.
 changelog_source_bytes = 4194304
 
 # Refused metrics-journal bytes the macOS driver re-verifies in one deferred
@@ -1849,7 +1849,7 @@ layer_file_bytes = 65536
 number_row_level_text_bytes = 1024
 
 # Largest release-list response the update check reads, and so the largest
-# stored copy it reuses. LX: modules/updater/manager.lua (transport cap).
+# stored copy it reuses. LX: updater/engine/manager.lua (transport cap).
 # Lua: _shared/updater/engine/list_cache.lua (stored copy bound).
 # A page of 20 releases weighed 2.4 MB on 2026-11-04 (about 120 KB each: notes
 # and some 40 assets), over the former 2 MiB, and the Linux update check failed;
@@ -1876,11 +1876,11 @@ ollama_install_free_space_margin_bytes = 1073741824
 ollama_install_errors_file_bytes = 65536
 
 # Largest release asset the Linux updater downloads (the AppImage or archive and
-# its signature) before it refuses the transfer. LX: modules/updater/manager.lua.
+# its signature) before it refuses the transfer. LX: updater/engine/manager.lua.
 update_asset_download_bytes = 268435456
 
 # Bytes read at the start of a file to tell it is an AppImage: the ELF magic and
-# the type 2 marker at offset 8 (11 bytes in all). LX: modules/updater/appimage_update.lua.
+# the type 2 marker at offset 8 (11 bytes in all). LX: updater/engine/appimage_update.lua.
 appimage_header_bytes = 11
 
 # Largest managed Ollama runtime seal the Linux driver reads (one SHA-256 per
