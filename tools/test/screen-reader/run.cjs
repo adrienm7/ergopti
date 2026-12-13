@@ -258,16 +258,23 @@ const CALIBRATION_TEXTS = {
  * hears neither fails the run, as a deaf reader would.
  * @returns {Promise<{measurable: boolean, said: string[]}>}
  */
-async function liveCalibration(reader, browser) {
+async function liveCalibration(reader, browser, origin) {
+	// Served from the walk's own origin, as every window is: a page set on
+	// about:blank was never read by Orca, which did not reach its top.
+	const url = origin + '/__screen-reader-live-calibration__.html';
 	let said = [];
+	let failure = null;
 	for (let attempt = 0; attempt < HARNESS_ATTEMPTS; attempt++) {
 		const context = await browser.newContext({
 			viewport: { ...VIEWPORT },
 			reducedMotion: 'reduce'
 		});
 		try {
+			await context.route(url, (route) =>
+				route.fulfill({ contentType: 'text/html', body: CALIBRATION_PAGE })
+			);
 			const page = await context.newPage();
-			await page.setContent(CALIBRATION_PAGE);
+			await page.goto(url);
 			await reader.toContent(page);
 			said = await reader.during(() =>
 				page.evaluate((texts) => {
@@ -275,12 +282,19 @@ async function liveCalibration(reader, browser) {
 						document.getElementById(id).textContent = text;
 				}, CALIBRATION_TEXTS)
 			);
+			failure = null;
+		} catch (error) {
+			// A reader that lost the window is given a fresh one, as for a target.
+			failure = error;
+			console.log(`  live calibration: attempt ${attempt + 1} failed: ${error.message}`);
+			continue;
 		} finally {
 			await context.close();
 		}
 		const heard = phrases.liveRegionProblems(said.join(' '), Object.values(CALIBRATION_TEXTS));
 		if (heard.length < Object.keys(CALIBRATION_TEXTS).length) return { measurable: true, said };
 	}
+	if (failure) throw failure;
 	if (!reader.liveUnheard)
 		throw new Error(
 			reader.name + ' said no live region of the calibration page: ' + said.join(' | ')
@@ -476,14 +490,20 @@ async function main(args = process.argv.slice(2)) {
 		if (reportFile) fs.writeFileSync(reportFile, JSON.stringify(report, null, '\t') + '\n');
 	};
 	try {
-		const calibration = targets.some((target) => target.kind === 'window')
-			? await liveCalibration(reader, browser)
-			: { measurable: true, said: [] };
-		report['calibration/live'] = calibration;
-		if (!calibration.measurable)
-			console.log(
-				`  ${readerName}: its transcript held no live-region announcement on the calibration page; live states not measured`
-			);
+		// Calibrated before the first window, once the reader has read pages:
+		// the first page of a fresh browser is the one a reader most often
+		// misses.
+		let calibration = null;
+		const calibrate = async () => {
+			if (calibration) return calibration;
+			calibration = await liveCalibration(reader, browser, origin);
+			report['calibration/live'] = calibration;
+			if (!calibration.measurable)
+				console.log(
+					`  ${readerName}: its transcript held no live-region announcement on the calibration page; live states not measured`
+				);
+			return calibration;
+		};
 		for (const target of targets) {
 			if (target.kind === 'native') {
 				const problems = await nativeLiveRegion(reader, ahk);
@@ -566,6 +586,7 @@ async function main(args = process.argv.slice(2)) {
 					if (context) await context.close();
 				}
 			};
+			if (target.kind === 'window') await calibrate();
 			if (target.kind === 'window' && !calibration.measurable)
 				for (const state of target.window.states || [])
 					liveSkipped.push(

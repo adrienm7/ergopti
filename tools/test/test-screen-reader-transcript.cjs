@@ -200,14 +200,16 @@ function fakeReader() {
 		const { CALIBRATION_TEXTS, liveCalibration } = require('./screen-reader/run.cjs');
 		const fakeBrowser = {
 			newContext: async () => ({
-				newPage: async () => ({ setContent: async () => {}, evaluate: async () => {} }),
+				route: async () => {},
+				newPage: async () => ({ goto: async () => {}, evaluate: async () => {} }),
 				close: async () => {}
 			})
 		};
 		const calibrated = (name, said, liveUnheard) =>
 			liveCalibration(
 				{ name, liveUnheard, toContent: async () => {}, during: async () => said },
-				fakeBrowser
+				fakeBrowser,
+				'http://127.0.0.1:1'
 			);
 		const heard = await calibrated('nvda', [CALIBRATION_TEXTS.alert], false);
 		check(heard.measurable === true, 'a reader that says the alert is measured');
