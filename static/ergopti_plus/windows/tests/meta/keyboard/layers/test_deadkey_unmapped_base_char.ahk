@@ -19,10 +19,6 @@
 
 #Requires AutoHotkey v2.0
 
-_DKUBC_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 _DKUBC_StripComments(Src) {
 	Out := ""
 	for Line in StrSplit(Src, "`n", "`r") {
@@ -43,7 +39,7 @@ _DKUBC_StripComments(Src) {
 ; ============================================================================
 
 _DKUBC_UnmappedKeyEmitsBaseChar() {
-	Raw := _DKUBC_ReadSource("layout.ahk")
+	Raw := _DriverSymbolFileSource("DeadKey")
 	Src := _DKUBC_StripComments(Raw)
 	Body := _DriverFuncBody("DeadKey")
 	Assert(Body != "", "DeadKey(Mapping) must exist in modules/keymap/layout.ahk")

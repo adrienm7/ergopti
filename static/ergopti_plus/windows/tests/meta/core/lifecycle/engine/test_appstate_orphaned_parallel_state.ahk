@@ -88,7 +88,7 @@ Test("app_state: prune thresholds have a single source in ErgoptiPlus.ahk (appst
 ; layout.ahk and shortcuts/utils.ahk previously referenced the removed AppState Map via
 ; AppState["remapped_list"], which caused an UnsetError crash on boot (AppState is unset).
 _AOPS_NoRemappedListViaAppState() {
-	LayoutSrc   := _AOPS_ReadSource("layout.ahk")
+	LayoutSrc   := _DriverSymbolFileSource("DeadKey")
 	; utils.ahk is a base name the structure plan gives other files too: the
 	; shortcuts helpers are read by a function only they define.
 	ShortcutSrc := _DriverResolveConstants(FileRead(_DriverProductionFileForSymbol("AddShortcut"), "UTF-8"))

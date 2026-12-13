@@ -32,14 +32,6 @@
 ; ======================================
 ; ======================================
 
-; Reads a windows/-relative source file. Still used by the SC029/SC00C/SC00D
-; hotkey scan below: SC029:: is NOT unique across the modules tree (it also tags
-; the screenshot hotkey in modules/shortcuts/win.ahk), so no concat helper can
-; safely scope that positional/first-match scan — it stays a pinned read.
-_RECU_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 ; Asserts the function FnName exists in the driver source and its body wraps the
 ; emit in Critical("On") - the shared atomicity contract. Move-resilient: locates
 ; the function via the framework helper (bare name) instead of a pinned read.
@@ -88,7 +80,7 @@ Test("layout: number-row hotkeys delegate to the serialised emit helpers (remap-
 
 
 _RECU_AssertOuterSymbolsRouteViaShiftSend() {
-	Src := _RECU_ReadSource("layout.ahk")
+	Src := _DriverSymbolFileSource("DeadKey")
 	; SC029, SC00C and SC00D sit outside the SC002-SC00B digit run. Their only
 	; number-row hotkeys reorder the three edge keys (number-row-edge-keys) and
 	; delegate to _NumberRowEdgeSend, which must type through _DigitShiftSend

@@ -749,6 +749,16 @@ _DriverFileSource(FileName) {
 	return _DriverResolveConstants(FileRead(ByName[FileName], "UTF-8"))
 }
 
+; Reads the ONE production file that defines a function, for a test whose claim
+; is about that whole file when its base name is not unique in the driver (two
+; layout.ahk once a structure step gave the Layout menu that name). A move or a
+; rename of the file cannot break it; a second definition throws.
+; @param Name {String} A function the file defines, such as "DeadKey".
+; @returns {String} The file's content.
+_DriverSymbolFileSource(Name) {
+	return _DriverResolveConstants(FileRead(_DriverProductionFileForSymbol(Name), "UTF-8"))
+}
+
 ; Export a callable reference for fragment tests. AHK's isolated #Warn pass
 ; cannot resolve a global function supplied by the runner's preceding include;
 ; fragment functions can declare this variable global without suppressing an

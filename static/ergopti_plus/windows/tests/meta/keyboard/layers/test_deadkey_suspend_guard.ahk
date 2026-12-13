@@ -29,10 +29,6 @@
 ; ==================================================
 ; ==================================================
 
-_DKSG_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 
 ; ==================================================
 ; ==================================================
@@ -41,7 +37,7 @@ _DKSG_ReadSource(FileName) {
 ; ==================================================
 
 _DKSG_AssertDeadKeyHasSuspendGuard() {
-	Src := _DKSG_ReadSource("layout.ahk")
+	Src := _DriverSymbolFileSource("DeadKey")
 	Body := _DriverFuncBody("DeadKey")
 	Assert(Body != "", "DeadKey(Mapping) declaration must exist in layout.ahk")
 	Assert(InStr(Body, "A_IsSuspended") > 0,

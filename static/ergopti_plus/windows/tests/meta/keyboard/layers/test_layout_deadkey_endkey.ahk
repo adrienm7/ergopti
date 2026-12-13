@@ -31,10 +31,6 @@
 ; ===================================================
 ; ===================================================
 
-_LDEK_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 _LDEK_StripComments(Src) {
 	Out := ""
 	for Line in StrSplit(Src, "`n", "`r") {
@@ -45,7 +41,7 @@ _LDEK_StripComments(Src) {
 }
 
 _LDEK_DeadKeyResendEndKey() {
-	Raw := _LDEK_ReadSource("layout.ahk")
+	Raw := _DriverSymbolFileSource("DeadKey")
 	Src := _LDEK_StripComments(Raw)
 	Body := _DriverFuncBody("DeadKey")
 	Assert(Body != "", "DeadKey(Mapping) must exist in modules/keymap/layout.ahk")
