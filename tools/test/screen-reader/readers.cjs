@@ -99,6 +99,29 @@ async function readTopMarker(transcript, toTop, name) {
 }
 
 /**
+ * Reads the top of the page with no field holding the focus once the reader
+ * settled: a page that focuses its field from a timer after load (the token
+ * prompt retries at 50 and 150 ms) took the focus back after the walk's
+ * blur on some runs, and a reader in a field's focus mode moves to no
+ * heading, so the walk heard nothing there. The focus is checked after the
+ * reader settled and taken back until it stays on the page.
+ * @param {object} page
+ * @param {ReturnType<typeof createTranscript>} transcript
+ * @param {{name: string, leaveField: function(): Promise<void>, toTop: function(): Promise<void>}} reader
+ */
+async function readTopUnfocused(page, transcript, { name, leaveField, toTop }) {
+	let focused = '';
+	for (let attempt = 0; attempt < MAX_FOCUS_ATTEMPTS; attempt++) {
+		await page.evaluate(() => document.activeElement?.blur());
+		await leaveField();
+		await readTopMarker(transcript, toTop, name);
+		focused = await page.evaluate(() => document.activeElement?.tagName || 'BODY');
+		if (focused === 'BODY') return;
+	}
+	throw new Error(name + ': a field of the page kept the focus before the walk: ' + focused);
+}
+
+/**
  * Wraps a Guidepup reader whose every utterance a transcript holds (NVDA,
  * Orca): each move waits for the reader to be silent, sends its command
  * without Guidepup's capture, and returns every utterance said until the
@@ -191,12 +214,12 @@ function nvdaReader() {
 			// leaves such a focus mode, and no element keeps the focus after it, so
 			// NVDA stays in the document's browse mode; NVDA does not say its mode
 			// to the capture, so the page's focus is what is checked.
-			await nvda.perform(NVDAKeyCodeCommands.exitFocusMode, { capture: false });
-			await page.evaluate(() => document.activeElement?.blur());
-			const focused = await page.evaluate(() => document.activeElement?.tagName || 'BODY');
-			if (focused !== 'BODY') throw new Error('A field kept the focus before the walk: ' + focused);
 			await insertTopMarker(page);
-			await readTopMarker(transcript, () => nvda.perform(toTop, { capture: false }), 'NVDA');
+			await readTopUnfocused(page, transcript, {
+				name: 'NVDA',
+				leaveField: () => nvda.perform(NVDAKeyCodeCommands.exitFocusMode, { capture: false }),
+				toTop: () => nvda.perform(toTop, { capture: false })
+			});
 		}
 	});
 }
@@ -265,11 +288,13 @@ function orcaReader() {
 			await page.locator('body').click({ position: { x: 1, y: 1 } });
 			await page.locator('body').blur();
 			await insertTopMarker(page);
-			await readTopMarker(
-				transcript,
-				() => orca.perform(orcaKeyCodeCommands.CaretNavigator.StartOfFile, { capture: false }),
-				'Orca'
-			);
+			// Orca leaves its focus mode on its own once no field has the focus.
+			await readTopUnfocused(page, transcript, {
+				name: 'Orca',
+				leaveField: async () => {},
+				toTop: () =>
+					orca.perform(orcaKeyCodeCommands.CaretNavigator.StartOfFile, { capture: false })
+			});
 		}
 	});
 }
