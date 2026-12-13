@@ -904,6 +904,20 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	overflow-x: auto;
 }
 
+/* A heatmap keyboard is a drawing WCAG 1.4.10 lets scroll both ways, its
+   caption is not: the figure keeps to the row's width, so the caption wraps
+   there, and only the drawing scrolls sideways in its own box. */
+.hm-figure {
+	display: inline-block;
+	margin: 0;
+	max-width: 100%;
+	position: relative;
+}
+
+.hm-drawing {
+	overflow-x: auto;
+}
+
 /* ================================== */
 /* ================================== */
 /* ======= 6/ Chart Container ======= */
@@ -1009,6 +1023,15 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	border: 1px solid var(--border);
 	border-radius: 8px;
 	overflow: visible;
+}
+
+/* A table wider than its panel (large text, the reading font, a narrow window
+   or a 400 % zoom, WCAG 1.4.10) scrolls sideways in the panel instead of being
+   cut by the page: every column stays reachable. Only then, since the panel's
+   scroll box holds the column titles that otherwise stick to the page's top
+   (main.js sets the class). */
+.table-container.table-container-scrolls {
+	overflow-x: auto;
 }
 
 /* The selected period's read state (MET-06): empty and flat until it says something */

@@ -436,6 +436,22 @@ document.addEventListener('DOMContentLoaded', () => {
 		sync();
 	});
 
+	// The main table scrolls sideways in its panel once it no longer fits
+	// (style.css .table-container-scrolls, WCAG 1.4.10); the panel then takes
+	// the keyboard focus so its columns scroll without a pointer (WCAG 2.1.1).
+	const table_panel = document.getElementById('metrics_table_panel');
+	const metrics_table = document.getElementById('metrics_table');
+	if (!table_panel || !metrics_table) throw new Error('metrics table panel missing');
+	const sync_table_scroll = () => {
+		const scrolls = metrics_table.offsetWidth > table_panel.clientWidth;
+		table_panel.classList.toggle('table-container-scrolls', scrolls);
+		if (scrolls) table_panel.tabIndex = 0;
+		else table_panel.removeAttribute('tabindex');
+	};
+	new ResizeObserver(sync_table_scroll).observe(table_panel);
+	new ResizeObserver(sync_table_scroll).observe(metrics_table);
+	sync_table_scroll();
+
 	// Close the app filter modal when clicking outside the modal-content box
 	const modal = document.getElementById('app_modal');
 	if (modal) {

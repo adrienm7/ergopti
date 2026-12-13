@@ -139,6 +139,7 @@ h1 {
 	border: 1px solid var(--border);
 	border-radius: 6px;
 	display: flex;
+	flex-wrap: wrap;
 	gap: 15px;
 	justify-content: flex-start;
 	margin-bottom: 15px;
@@ -562,6 +563,11 @@ h1 {
 .table-container {
 	margin: 0;
 }
+/* A chart without data keeps its canvas's default 300 px width: it must not
+   push a narrow window sideways (WCAG 1.4.10). */
+.chart-container canvas {
+	max-width: 100%;
+}
 .mode-group {
 	display: flex;
 	gap: 6px;
@@ -753,4 +759,49 @@ tr:hover td {
 }
 .column-help dd {
 	margin: 0;
+}
+
+/* On a narrow window or at 400 % zoom (WCAG 1.4.10) the filters wrap onto
+   more rows than the window holds and the cards and charts stack: the whole
+   page scrolls, so nothing sits cut off under the fixed header or past the
+   window's right edge. */
+@media (max-width: 640px) {
+	body {
+		height: auto;
+		min-height: 100vh;
+		overflow-y: auto;
+	}
+
+	.main-content {
+		overflow-y: visible;
+	}
+
+	.stats-grid,
+	.stats-grid-secondary {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.chart-row {
+		flex-direction: column;
+	}
+
+	/* A card's explanation opens in the card's flow: laid over the stacked
+	   cards it would cover the next card's text. */
+	.stat-tip {
+		max-width: none;
+		position: static;
+		width: auto;
+	}
+
+	.app-modal {
+		padding: 20px 8px;
+	}
+
+	.app-modal-card {
+		padding: 16px 12px;
+	}
+
+	.app-modal-tiles {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+	}
 }

@@ -251,6 +251,12 @@
 		"table.js": [
 			{
 				"tag": "div",
+				"where": "class=\"hm-drawing\"",
+				"count": 2,
+				"reason": "The box a heatmap keyboard scrolls sideways in on a narrow window (WCAG 1.4.10), so its caption wraps at the row's width; the figure and its caption carry the meaning."
+			},
+			{
+				"tag": "div",
 				"where": "class=\"hm-tooltip\"",
 				"count": 2,
 				"reason": "Hover popup of a heatmap key, hidden from assistive technology: the Keycodes table gives the same counts to the keyboard."
