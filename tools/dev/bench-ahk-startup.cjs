@@ -40,7 +40,8 @@ const { spawnSync } = require('child_process');
 const { app } = require('../lib/identifiers.cjs');
 const {
 	createStartupCodeFixture,
-	prepareStartupPersonalInclude
+	prepareStartupPersonalInclude,
+	STARTUP_SCRATCH_REMOVAL
 } = require('../test/lib/ahk-startup-fixture.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 
@@ -219,12 +220,7 @@ async function main() {
 		)
 			throw new Error('Refusing cleanup outside the owned temporary fixture.');
 		await new Promise((resolve) => setImmediate(resolve));
-		await fs.promises.rm(scratch, {
-			recursive: true,
-			force: true,
-			maxRetries: 12,
-			retryDelay: 100
-		});
+		await fs.promises.rm(scratch, STARTUP_SCRATCH_REMOVAL);
 	}
 
 	/**

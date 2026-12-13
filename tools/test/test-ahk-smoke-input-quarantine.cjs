@@ -23,7 +23,8 @@ const { spawnSync } = require('child_process');
 const { app } = require('../lib/identifiers.cjs');
 const {
 	createStartupCodeFixture,
-	prepareStartupPersonalInclude
+	prepareStartupPersonalInclude,
+	STARTUP_SCRATCH_REMOVAL
 } = require('./lib/ahk-startup-fixture.cjs');
 
 const WINDOWS = path.resolve(__dirname, '../../static/ergopti_plus/windows');
@@ -112,5 +113,5 @@ try {
 	assert.equal(failing.status, 1, 'an error after ready must fail the smoke');
 	console.log('Smoke input quarantine: passed.');
 } finally {
-	fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+	fs.rmSync(scratch, STARTUP_SCRATCH_REMOVAL);
 }

@@ -32,7 +32,10 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { createStartupCodeFixture } = require('../test/lib/ahk-startup-fixture.cjs');
+const {
+	createStartupCodeFixture,
+	STARTUP_SCRATCH_REMOVAL
+} = require('../test/lib/ahk-startup-fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const WINDOWS = path.join(ROOT, 'static/ergopti_plus/windows');
@@ -160,7 +163,7 @@ function main() {
 		}
 	} finally {
 		if (fixture) fixture.close();
-		fs.rmSync(container, { recursive: true, force: true });
+		fs.rmSync(container, STARTUP_SCRATCH_REMOVAL);
 	}
 }
 

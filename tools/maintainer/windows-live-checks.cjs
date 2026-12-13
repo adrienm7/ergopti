@@ -44,7 +44,8 @@ const { parse: parseToml } = require('smol-toml');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const {
 	createStartupCodeFixture,
-	prepareStartupPersonalInclude
+	prepareStartupPersonalInclude,
+	STARTUP_SCRATCH_REMOVAL
 } = require('../test/lib/ahk-startup-fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -759,7 +760,7 @@ async function main() {
 			session.release();
 		}
 		if (!args.includes('--keep')) {
-			fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 12, retryDelay: 200 });
+			fs.rmSync(scratch, STARTUP_SCRATCH_REMOVAL);
 		} else console.log(`Scratch kept at ${scratch}`);
 	}
 	console.log(`\n${table(results)}`);

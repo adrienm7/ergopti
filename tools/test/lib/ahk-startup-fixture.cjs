@@ -15,6 +15,19 @@
 const fs = require('fs');
 const path = require('path');
 
+/**
+ * Bounds the removal of a fixture tree. The booted driver has exited, but a
+ * hosted runner's scanner still opens the freshly written sources for a
+ * moment, so an immediate rmdir reports EBUSY; linear backoff waits up to
+ * 7.8 s, then the error surfaces.
+ */
+const STARTUP_SCRATCH_REMOVAL = Object.freeze({
+	recursive: true,
+	force: true,
+	maxRetries: 12,
+	retryDelay: 100
+});
+
 /** Copies executable source while sharing read-only bundle dependencies. */
 function createStartupCodeFixture(container, sourceWindows) {
 	const windows = path.join(container, 'static/ergopti_plus/windows');
@@ -65,4 +78,8 @@ function prepareStartupPersonalInclude(windows, config) {
 	);
 }
 
-module.exports = { createStartupCodeFixture, prepareStartupPersonalInclude };
+module.exports = {
+	createStartupCodeFixture,
+	prepareStartupPersonalInclude,
+	STARTUP_SCRATCH_REMOVAL
+};

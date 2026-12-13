@@ -112,7 +112,9 @@ async function observe(source, root, scenario) {
 						},
 						prepareStartupPersonalInclude(windows) {
 							fs.writeFileSync(path.join(windows, '_generated/personal_shortcuts.ahk'), 'inert');
-						}
+						},
+						STARTUP_SCRATCH_REMOVAL: require('./lib/ahk-startup-fixture.cjs')
+							.STARTUP_SCRATCH_REMOVAL
 					};
 				if (name === 'child_process')
 					return {
@@ -956,7 +958,46 @@ async function check(source, root = ROOT) {
 	return observations;
 }
 
-if (require.main === module)
+/**
+ * Requires every owner of a startup code fixture to remove its scratch tree
+ * through the shared bounded removal: a single immediate rmdir races the
+ * runner's scanner on the freshly copied driver and fails with EBUSY.
+ * @param {string} root Repository root.
+ */
+function checkScratchRemovalBound(root = ROOT) {
+	const { STARTUP_SCRATCH_REMOVAL: bound } = require('./lib/ahk-startup-fixture.cjs');
+	let budget = 0;
+	for (let attempt = 1; attempt <= bound.maxRetries; attempt++)
+		budget += attempt * bound.retryDelay;
+	assert.ok(budget >= 5000, `the shared scratch removal must wait at least 5 s, not ${budget} ms`);
+	const owners = ['tools/test', 'tools/dev', 'tools/maintainer']
+		.flatMap((dir) => fs.readdirSync(path.join(root, dir)).map((name) => `${dir}/${name}`))
+		.filter(
+			(file) => file.endsWith('.cjs') && file !== 'tools/test/test-ahk-startup-smoke-readiness.cjs'
+		)
+		.filter((file) =>
+			/require\([^)]*ahk-startup-fixture\.cjs'\)/.test(
+				fs.readFileSync(path.join(root, file), 'utf8')
+			)
+		);
+	assert.ok(owners.length >= 4, 'the scratch removal check must find the fixture owners');
+	for (const file of owners) {
+		const source = fs.readFileSync(path.join(root, file), 'utf8');
+		const removals = [
+			...source.matchAll(/\brm(?:Sync)?\(\s*(?:scratch|container)\s*,\s*([^)]*)\)/g)
+		];
+		assert.ok(removals.length > 0, `${file} must remove its fixture scratch tree`);
+		for (const [, options] of removals)
+			assert.equal(
+				options.trim(),
+				'STARTUP_SCRATCH_REMOVAL',
+				`${file} must remove its scratch tree with the shared bound`
+			);
+	}
+}
+
+if (require.main === module) {
+	checkScratchRemovalBound();
 	check(fs.readFileSync(path.join(ROOT, OWNER), 'utf8')).then(
 		() =>
 			console.log(
@@ -967,5 +1008,6 @@ if (require.main === module)
 			process.exitCode = 1;
 		}
 	);
+}
 
-module.exports = { check, observe, checkObserverStageRetention };
+module.exports = { check, observe, checkObserverStageRetention, checkScratchRemovalBound };

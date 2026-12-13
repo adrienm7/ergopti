@@ -25,7 +25,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const {
 	createStartupCodeFixture,
-	prepareStartupPersonalInclude
+	prepareStartupPersonalInclude,
+	STARTUP_SCRATCH_REMOVAL
 } = require('./lib/ahk-startup-fixture.cjs');
 const {
 	frenchPunctuationDefect,
@@ -178,7 +179,7 @@ function main() {
 		}
 	} finally {
 		code.close();
-		fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 3 });
+		fs.rmSync(scratch, STARTUP_SCRATCH_REMOVAL);
 	}
 	if (defects.length > 0) {
 		console.error(`\x1b[31m[ERROR] ${defects.length} tray row(s) read as identifiers:\x1b[0m`);
