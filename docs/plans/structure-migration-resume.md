@@ -6,13 +6,36 @@ same commit as each step or checkpoint. Times are Paris time.
 
 ## Where things stand (2026-12-13)
 
-- S01 to S28 and S32 are on dev. S31 is gone as a step: the retired
-  `linux/modules/README.md` now rides with the last step that moves a file
-  out of its folder (S35, updater), and the Linux auto-click and OCR capture
-  actions, which had no home, go to `shortcuts/engine/actions/` in S33.
-  Next: S29 (layouts), S30 (metrics), S33 to S38, then the `linux/install`
-  split (21 entries).
+- S01 to S29 and S32 are on dev (S28 in `7c8ee55f6f..c478f09635`, step
+  9be15ae0db; S29 step a4ac3421ae and its follow-up). S31 is gone as a step:
+  the retired `linux/modules/README.md` now rides with the last step that
+  moves a file out of its folder (S35, updater), and the Linux auto-click and
+  OCR capture actions, which had no home, go to `shortcuts/engine/actions/`
+  in S33. Next: the `linux/install` split (21 entries), S30 (metrics), S33
+  to S38. Step keys are names (`--from layouts --to layouts`), not S numbers.
+- After every step, run the path-keyed ledger gates the runner does not run:
+  `test-no-pinned-source-reads.cjs` (a rename shows as N fixed and N new
+  entries: swap them), `test-ahk-ai-runtime-boundary.cjs` (its
+  `--update-baseline` refuses renames: map the paths by hand),
+  `test-driver-tree-parity-ledger.cjs` and `test-source-run-single-owner.cjs`.
+- What S29 taught:
+  - the Linux X11 group worker is spawned by a path joined onto
+    `Paths.driver_root()`; its unit test and hardware runner spelled
+    `adapters/` by hand;
+  - `layouts` is a settings section too: SECTION_FOLDERS, not
+    REQUIRES_PLATFORM;
+  - the base names `layout.ahk`, `parser.ahk` and `catalogue.ahk` gain a
+    second owner: read by a symbol the file defines
+    (`_DriverSymbolFileSource`), before the step;
+  - the macOS `test_registry.lua` takes more than five minutes on /mnt under
+    WSL and passes (118 cases): not a hang.
 - What S28 taught:
+  - macOS fixtures gave the bridge config paths under
+    `tests/unit/platform/remap/`, a folder the step emptied, and the bridge
+    refused init on the missing prefix; the native Karabiner diagnostic read
+    `data/` beside `runtime/config.lua` (fixed in 7dffd9d1bd);
+  - a synthetic fixture path equal to a moved file is rewritten too: give
+    fixtures names no real file owns;
   - `git status` in the worktree while a step applies takes the index lock
     and kills the apply half way: run no Git command there until the runner
     exits;
