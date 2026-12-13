@@ -361,53 +361,19 @@ The [coverage and remaining-work register](docs/platform-parity-audit.md#review-
 and the campaign reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) record what is done.
 Native receiving stays unqualified everywhere; the real-machine scenarios are in the TODO-tests files.
 
-- [ ] **[CODE] Parity audit continuation.** Take one bounded module at a time across Windows, macOS, Linux and shared;
-      do not restart a finished campaign without source drift or a new hypothesis. The
-      [2026-11-19 census](docs/audits/platform-parity/2026-11-19-census/report.md) (`b90ad8de`: 190 areas, 108
-      drifted, 69 never campaigned; 316 units, 99 never campaigned) ranks what is left. Its nine proposed campaigns
-      and the timing engines are taken, each report under
-      [docs/audits/platform-parity/](docs/audits/platform-parity/) naming its fixes and proof: secure-field
-      detection, logger engines, managed Ollama runtime, tray adapters, update and download windows, pickers and
-      prompts, metrics views, small native units, layout tool pages (the census report's ninth section) and timing
-      engines. Every finding they opened is fixed or decided (`docs/memory/maintainer-decisions.md`). Left:
-  - SFC-06 (Credential Manager inside `explorer.exe`): field path only, no fix possible by process name;
-  - the Linux note's folder and dated choice (`platform_reason.take_note_settings_are_windows`, `not_yet`);
-  - OLL-06, one Ollama readiness bound once the cold start is measured on a quiet PC (field checks); the unpacked
-    sizes of `ollama_release.json` are provisional (three times the archive): run
-    `node tools/build/pin-ollama-release.cjs --archives <folder> --write` in CI on the five pinned archives and
-    commit its values, then keep its `--check` in the job that downloads them;
-  - boot profilers, phase stats and perf counters, taken on 2026-11-24
-    ([report](docs/audits/platform-parity/2026-11-24-boot-profilers/report.md)): BPF-01 (the Linux boot total,
-    budget and snapshot count the load phase, spawn to ready as on Windows), BPF-02 and BPF-03 (macOS names a stage
-    left open and writes one boot summary), BPF-04 on macOS (a second `begin()` or `complete()` raises, as on Linux)
-    and BPF-05 (Windows logs the boot's process CPU) fixed, and BPF-04 on Windows since 2026-11-25 (a second
-    `BootProfile_Begin()` or a second recorded completion throws, `test_boot_profiler_single_owner.ahk`, first verified by the next Windows CI run).
-    Left: the Swift logger retention replay runs in macOS CI only;
-  - the census's re-campaigns for drift: `shared/layouts` (with S29), `shared/core`, `shared/ui/layout_editor` and
-    the `ai` areas, then the remaining never-campaigned units of its table in rank order. Taken on 2026-11-25:
-    `macos/core/text` and `linux/core/text` ([report](docs/audits/platform-parity/2026-11-25-core-text/report.md),
-    TXT-01 fixed: every Linux TOML file parse is counted as `toml.parse`). Also taken on 2026-11-25: the application
-    launch adapters ([report](docs/audits/platform-parity/2026-11-25-app-launchers/report.md), LCH-01 fixed: macOS
-    logs every launch by program name only, as Windows), the permission guidance
-    ([report](docs/audits/platform-parity/2026-11-25-permission-guidance/report.md), PRM-01 fixed: Enter answers
-    the macOS permission dialog once, with the focused button) and the menu engine bindings with the macOS reload
-    hold ([report](docs/audits/platform-parity/2026-11-25-menu-engine/report.md), no drift; the developer-run
-    reload under an open window is under « Maintainer decisions pending »). Taken on 2026-12-12
-    ([report](docs/audits/platform-parity/2026-12-12-parity-continuation/report.md)): `macos/clipboard`,
-    `linux/hotstrings/adapters`, `linux/platform`, `macos/native/SystemSwitcherState.swift` (no drift),
-    `linux/ui/user_action_editor.lua` (UAE-01 fixed: the Windows and macOS `open_path` editors open their picker on
-    the stored path), the catalogue override writes (no drift; closes the core text item) and the Studio host reads
-    (STU-01 fixed: Windows types a `template = false` personal entry). Every census unit of rank 1 to 56 is now
-    covered. Also taken on 2026-12-12 (same report): the re-campaigns for drift (`shared/layouts`, `shared/core`,
-    `shared/ui/layout_editor`, the `ai` areas) and the `shared/ui/*.js` helpers (no host drift); CTX-01 fixed
-    (every Windows registry download stops past its owner's bound, a corpus text up to 16 MiB included) and URL-01
-    fixed (Windows refuses the remote base URLs the shared `base_url.lua` refuses), then EMU-01 (the Lua « Others… »
-    picker sorts by folded name, as Windows), EMU-02 (Windows emulates the shipped copy of a chosen layout not
-    installed), STU-02 (Windows answers a Studio corpus its page could not run as a failure) and AI-02 (no `/no_think`
-    suffix on Windows Ollama) fixed. The census units 57 to 61 (`shared/ui/layout_analysis`, `layout_composer`,
-    `layout_optimizer`, `layout_analysis/board`, `layer_editor`) were read the same day: no drift, so every unit of the
-    census table is covered. Left, latent: the Windows TAIL of a PREFIX and TAIL profile with an empty tail, and the
-    macOS MLX chat path's `/no_think` (same report). Next: a new census once the source drifts.
+- [x] **[CODE] Parity audit continuation.** Closed 2026-12-13: every unit of the
+      [2026-11-19 census](docs/audits/platform-parity/2026-11-19-census/report.md) is covered, its nine campaigns, the
+      timing engines and the re-campaigns for drift are done, and every finding is fixed or decided
+      (`docs/memory/maintainer-decisions.md`), the last ones in the
+      [2026-12-12 report](docs/audits/platform-parity/2026-12-12-parity-continuation/report.md) (TAIL-01: Windows
+      sends an empty TAIL empty; AI-03: macOS MLX switches reasoning off by its request option alone; macOS keeps
+      `hs.http` for corpus texts, why stated there). Not parity work and kept where it belongs: SFC-06 has no fix by
+      process name (field path only), the Linux note settings stay `not_yet`, OLL-06 is a field check in the
+      TODO-tests files, the Swift logger retention replay runs in macOS CI only. Only follow-up: a new census when
+      the code drifts.
+- [ ] **[CODE] Pin the unpacked Ollama sizes.** The unpacked sizes of `ollama_release.json` are provisional (three
+      times the archive): run `node tools/build/pin-ollama-release.cjs --archives <folder> --write` in CI on the five
+      pinned archives and commit its values, then keep its `--check` in the job that downloads them.
 - [ ] **[RELEASE] Windows/Linux feed-only update fallback.** Built: the Versions window's feed-only list installs the
       channel's newest release through its required detached signature on both (`feed-only-install` tests, throwaway
       key in `feed_install_vectors.json`); without a key every feed row keeps the no-details refusal. Left, at release
