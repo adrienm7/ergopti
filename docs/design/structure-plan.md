@@ -439,8 +439,9 @@ consistent, green tree.
    preferences call.
 4. **The features**, alphabetically: `ai`, `apps`, `clipboard`,
    `diagnostics`, `gestures`, `hotstrings`, `keyboard`, `layouts`, `metrics`,
-   `onboarding`, `shortcuts`, `tap_hold`, `updater`; then `install` and the
-   retired `linux/modules/README.md`.
+   `onboarding`, `shortcuts`, `tap_hold`, `updater`; then `install`. A
+   retired README (`linux/modules/README.md`) goes with the last step that
+   moves a file out of its folder (`updater`), never before it.
 5. **Test data**: `tests/fixtures`, `tests/hardware`, `tests/support`.
 
 Within the features any order works, because Lua names are root-relative and

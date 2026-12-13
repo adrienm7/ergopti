@@ -198,6 +198,7 @@
 		"test:structure-published-records": "node ./tools/test/test-structure-published-records.cjs",
 		"test:structure-shell-paths": "node ./tools/test/test-structure-shell-paths.cjs",
 		"test:structure-platform-markers": "node ./tools/test/test-structure-platform-markers.cjs",
+		"test:structure-retired-readme-step": "node ./tools/test/test-structure-retired-readme-step.cjs",
 		"test:structure-keymap-registry": "node ./tools/test/test-structure-keymap-registry.cjs",
 		"test:structure-macos-installer-cohort": "node ./tools/test/test-structure-macos-installer-cohort.cjs",
 		"test:structure-plan-prettier": "node ./tools/test/test-structure-plan-prettier.cjs",

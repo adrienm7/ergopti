@@ -1042,6 +1042,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-keep-awake-text-names-no-key.cjs"],
 			"repro": "npm run test:keep-awake-text-names-no-key"
+		},
+		{
+			"id": "js-0555",
+			"ordinal": 774,
+			"name": "structure plan retires a folder's README with the last step that empties the folder",
+			"cmd": "node",
+			"args": ["tools/test/test-structure-retired-readme-step.cjs"],
+			"repro": "npm run test:structure-retired-readme-step"
 		}
 	]
 }

@@ -317,6 +317,27 @@ function stepOrder(a, b) {
 	return rank(a) - rank(b) || a.localeCompare(b);
 }
 
+/** True for a folder's README.md. */
+function isReadme(treeRel) {
+	return path.posix.basename(treeRel) === 'README.md';
+}
+
+/**
+ * The step of a retired README: the last step that moves a file out of its
+ * folder. Retired on its own key, it went before those steps and deleted the
+ * folder's description while the folder still held modules (S31 met
+ * linux/modules). Null when it is not a retired README or nothing else leaves
+ * its folder.
+ * @param {Map<string, string|null>} map Tree-relative old path to target.
+ */
+function retiredReadmeStep(map, old, target) {
+	if (target !== null || !isReadme(old)) return null;
+	const prefix = `${path.posix.dirname(old)}/`;
+	const keys = [];
+	for (const [o, t] of map) if (t && o !== t && o.startsWith(prefix)) keys.push(stepKeyOf(o, t));
+	return keys.length ? keys.sort(stepOrder)[keys.length - 1] : null;
+}
+
 /**
  * Moves grouped by step, in order.
  * @param {Map<string, string|null>} map Tree-relative old path to target.
@@ -327,7 +348,7 @@ function steps(map, done = committedSteps()) {
 	const groups = new Map();
 	for (const [old, target] of map) {
 		if (old === target) continue;
-		const key = stepKeyOf(old, target);
+		const key = retiredReadmeStep(map, old, target) || stepKeyOf(old, target);
 		if (!groups.has(key)) groups.set(key, []);
 		groups.get(key).push([old, target]);
 	}
@@ -339,8 +360,13 @@ function steps(map, done = committedSteps()) {
 		if (done.stepped) {
 			// A file dev added after the map was committed (S06 met
 			// windows/infra/value_check.ahk) joins the step its folder already
-			// has; a group no committed move numbers stays refused.
-			const ids = new Set(moves.map(([old]) => done.byOld.get(PREFIX + old)));
+			// has; a group no committed move numbers stays refused. A retired
+			// README rides with the step that empties its folder, whatever
+			// number the committed map gave it.
+			const numbered = moves.filter(([old, t]) => !(t === null && isReadme(old)));
+			const ids = new Set(
+				(numbered.length ? numbered : moves).map(([old]) => done.byOld.get(PREFIX + old))
+			);
 			ids.delete(undefined);
 			if (ids.size !== 1) throw new Error(`step ${key}: the committed move map does not number it`);
 			[id] = ids;
@@ -3944,6 +3970,7 @@ module.exports = {
 	luaModuleName,
 	luaCollisions,
 	stepKeyOf,
+	retiredReadmeStep,
 	BASE_GATES,
 	CATEGORY_GATES
 };

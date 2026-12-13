@@ -742,6 +742,14 @@ function mapCode(rel, tree) {
 		}
 		if (segment === 'dynamic_hotstrings' && !isFile)
 			return place('hotstrings', 'engine', ['dynamic', ...rest]);
+		// The Linux auto-click and OCR capture actions sit loose in modules/,
+		// the last files keeping that folder alive; their macOS counterparts are
+		// shortcut actions under shortcuts/engine/actions/. Named here, not in
+		// LOGIC_FEATURES, which would move the shared engines of the same stems
+		// again; actions/ keeps them off shortcuts.engine.ocr_capture, the
+		// shared engine's module name.
+		if (isFile && /^(auto_click|ocr_capture)\.lua$/.test(segment))
+			return place('shortcuts', 'engine', ['actions', segment]);
 		const hit = rootOf(LOGIC_FEATURES, segment, isFile);
 		if (!hit || !hit.root) return rel;
 		// A flat module file is the feature's entry point and stays at its root.
