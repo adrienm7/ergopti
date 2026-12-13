@@ -470,9 +470,9 @@ function isCanonicalParameterWrite(
 		!declaredFamilies ||
 		JSON.stringify(declaredFamilies) !==
 			JSON.stringify([
-				'keyboard:shortcuts.keyboard:modules.shortcuts.keyboard_shortcuts',
-				'script:shortcuts.script_control:modules.shortcuts.script_chords',
-				'tap_key:shortcuts.tap_keys:modules.shortcuts.tap_keys'
+				'keyboard:shortcuts.keyboard:shortcuts.engine.keyboard_shortcuts',
+				'script:shortcuts.script_control:shortcuts.engine.script_chords',
+				'tap_key:shortcuts.tap_keys:shortcuts.engine.tap_keys'
 			])
 	)
 		return false;
@@ -830,9 +830,9 @@ function M.new(options)
 	local parameters = options.parameters or require("gestures.engine.manager")
 	local binding, slot, section, provider = options.binding
 	local families = {
-		{ "keyboard__", "shortcuts.keyboard", "modules.shortcuts.keyboard_shortcuts" },
-		{ "tap_key__", "shortcuts.tap_keys", "modules.shortcuts.tap_keys" },
-		{ "script__", "shortcuts.script_control", "modules.shortcuts.script_chords" },
+		{ "keyboard__", "shortcuts.keyboard", "shortcuts.engine.keyboard_shortcuts" },
+		{ "tap_key__", "shortcuts.tap_keys", "shortcuts.engine.tap_keys" },
+		{ "script__", "shortcuts.script_control", "shortcuts.engine.script_chords" },
 	}
 	if type(binding) == "string" and parameters.DEFAULT_GESTURES[binding] ~= nil then
 		slot, section = binding, "gestures"

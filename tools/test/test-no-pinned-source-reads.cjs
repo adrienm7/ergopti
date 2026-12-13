@@ -113,6 +113,19 @@ const HELPER_RE = /_DriverSourceConcat|_DriverFuncBody|_DriverDirs?Concat/;
 const SOURCE_PATH_RE =
 	/["'][^"'\n]*(?:modules|lib|infra|ui|adapters|platform|core|settings|menu|tray|ai|apps|clipboard|diagnostics|gestures|hotstrings|onboarding|keyboard|layouts|metrics|shortcuts)[\\/][^"'\n]*\.ahk["']|["'][.\\/]*ErgoptiPlus\.ahk["']/i;
 const SOURCE_PATH_RE_G = new RegExp(SOURCE_PATH_RE.source, 'gi');
+// A layout package carries its shortcut menu at shortcuts/menu.ahk, relative to
+// the package. Tests build such packages in temporary directories; the driver
+// tree never holds that file, so the path is a fixture, not a source read.
+const PACKAGE_MENU_RE = /[\\/]shortcuts[\\/]menu\.ahk["']$/i;
+
+/**
+ * Lists the driver source path literals of one line, without package fixtures.
+ * @param {string} line - One comment-stripped source line.
+ * @returns {string[]} The quoted source path literals the line resolves.
+ */
+function sourcePathLiterals(line) {
+	return (line.match(SOURCE_PATH_RE_G) || []).filter((literal) => !PACKAGE_MENU_RE.test(literal));
+}
 
 /**
  * Recursively collects every test_*.ahk file under a directory.
@@ -166,7 +179,7 @@ for (const file of collectTests(TESTS_DIR, [])) {
 			// An Assert()/Test() line naming a file is prose: on a move it goes
 			// stale, it does not break. Only paths the code actually resolves count.
 			if (/^\s*(Assert\w*|Test)\s*\(/.test(line)) continue;
-			literals.push(...(line.match(SOURCE_PATH_RE_G) || []));
+			literals.push(...sourcePathLiterals(line));
 		}
 		if (literals.length > 0) {
 			reads += literals.length;
@@ -177,7 +190,7 @@ for (const file of collectTests(TESTS_DIR, [])) {
 
 	if (HELPER_RE.test(src)) continue; // already move-resilient
 	if (!src.includes('FileRead')) continue; // not a source reader
-	if (!SOURCE_PATH_RE.test(src)) continue; // reads a fixture, not a source file
+	if (!src.split('\n').some((line) => sourcePathLiterals(line).length > 0)) continue; // reads a fixture, not a source file
 	pinned.push(rel);
 }
 

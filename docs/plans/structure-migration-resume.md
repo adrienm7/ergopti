@@ -6,15 +6,32 @@ same commit as each step or checkpoint. Times are Paris time.
 
 ## Where things stand (2026-12-13)
 
-- S01 to S30 and S32 are on dev (S28 in `7c8ee55f6f..c478f09635`; S29 in
-  `052508aeb8..2c47d145ff`; S30 step 5b87362ca5 and its follow-up), and so
+- S01 to S30, S32 and S33 are on dev (S28 in `7c8ee55f6f..c478f09635`; S29 in
+  `052508aeb8..2c47d145ff`; S30 step 5b87362ca5 and its follow-up; S33 step
+  85f3aa0e6b and its follow-up), and so
   is the `linux/install` split (f7d7034bef: the udev rule and the
   modules-load file in `install/uinput/`, 20 entries). S31 is gone as a step:
   the retired `linux/modules/README.md` now rides with the last step that
   moves a file out of its folder (S35, updater), and the Linux auto-click and
   OCR capture actions, which had no home, go to `shortcuts/engine/actions/`
-  in S33. Next: S33 to S38. Step keys are names
+  in S33. Next: S34 to S38. Step keys are names
   (`--from layouts --to layouts`), not S numbers.
+- What S33 taught:
+  - path fragments joined piecewise (`path.join(..., 'modules', 'shortcuts',
+...)`) and renamed test files (`test_workflow_model.ahk` became
+    `workflows/test_model.ahk`) escape the step; scan the old stems of every
+    renamed source, comments excluded, before committing the follow-up;
+  - a feature folder named like a layout-package path (`shortcuts/menu.ahk`)
+    makes the pinned-path gates see temporary package fixtures as driver
+    reads: those gates exempt the package path by name, with the reason;
+  - the Windows test category regexes follow the move: Take note stays in
+    keymap-gestures through a negative lookahead in hotstrings-shortcuts.
+  - `windows/shortcuts/native/ergopti_lua_export.c` keeps its old header
+    path: its bytes are the fingerprint of the committed export host, so the
+    header changes with the next CI rebuild of that executable;
+  - the native menu census oracle resolves its paths through
+    `tools/test/lib/native-menu-census-renames.cjs`, which S30 had left
+    without the keystats homes.
 - What S30 taught:
   - a Lua prefix sweep over `modules.keystats` or `modules.shortcuts`
     becomes a `MODULE_FAMILIES` entry listing today's module names, which

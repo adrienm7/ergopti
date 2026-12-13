@@ -5041,7 +5041,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 				REPO_ROOT,
 				'static/ergopti_plus',
 				driver,
-				'ui/menu/menu_shortcuts.' + (driver === 'windows' ? 'ahk' : 'lua')
+				'shortcuts/ui/menu/shortcuts.' + (driver === 'windows' ? 'ahk' : 'lua')
 			)
 		);
 		assert.ok(

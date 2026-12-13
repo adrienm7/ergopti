@@ -35,6 +35,62 @@ graph TD
         P_WindowManager["WindowManager"]
     end
 
+    subgraph LINUX_Adapters["Linux (Lua) Adapters — linux/adapters/"]
+        LINUX_appindicator["Appindicator.lua"]
+        LINUX_bus_query["BusQuery.lua"]
+        LINUX_check_ports["CheckPorts.lua"]
+        LINUX_clipboard["Clipboard.lua"]
+        LINUX_curl_http_client["CurlHttpClient.lua"]
+        LINUX_desktop_opener["DesktopOpener.lua"]
+        LINUX_desktop_opener_worker["DesktopOpenerWorker.lua"]
+        LINUX_digest_probe["DigestProbe.lua"]
+        LINUX_file_digest["FileDigest.lua"]
+        LINUX_file_manager_folder["FileManagerFolder.lua"]
+        LINUX_file_system["FileSystem.lua"]
+        LINUX_graphics_renderer["GraphicsRenderer.lua"]
+        LINUX_host_environment["HostEnvironment.lua"]
+        LINUX_http_client["HttpClient.lua"]
+        LINUX_input_source_group_worker["InputSourceGroupWorker.lua"]
+        LINUX_input_source_switch["InputSourceSwitch.lua"]
+        LINUX_keyboard_layout["KeyboardLayout.lua"]
+        LINUX_lifecycle["Lifecycle.lua"]
+        LINUX_menu["Menu.lua"]
+        LINUX_native_proxy_runtime["NativeProxyRuntime.lua"]
+        LINUX_owned_process["OwnedProcess.lua"]
+        LINUX_owner["Owner.lua"]
+        LINUX_owner_worker["OwnerWorker.lua"]
+        LINUX_pac_runtime["PacRuntime.lua"]
+        LINUX_pointer_warp["PointerWarp.lua"]
+        LINUX_program_providers["ProgramProviders.lua"]
+        LINUX_program_runner["ProgramRunner.lua"]
+        LINUX_runner["Runner.lua"]
+        LINUX_runtime_probe["RuntimeProbe.lua"]
+        LINUX_selection_transaction["SelectionTransaction.lua"]
+        LINUX_session_check_ports["SessionCheckPorts.lua"]
+        LINUX_setup_check_ports["SetupCheckPorts.lua"]
+        LINUX_shell_runner["ShellRunner.lua"]
+        LINUX_spotlight_overlay["SpotlightOverlay.lua"]
+        LINUX_sqlite_process_worker["SqliteProcessWorker.lua"]
+        LINUX_status_notifier_host["StatusNotifierHost.lua"]
+        LINUX_storage["Storage.lua"]
+        LINUX_system_accessibility["SystemAccessibility.lua"]
+        LINUX_system_proxy["SystemProxy.lua"]
+        LINUX_system_proxy_probe["SystemProxyProbe.lua"]
+        LINUX_tcp_probe["TcpProbe.lua"]
+        LINUX_touchpad_finder["TouchpadFinder.lua"]
+        LINUX_tray_check_ports["TrayCheckPorts.lua"]
+        LINUX_user_hotstring_destination["UserHotstringDestination.lua"]
+        LINUX_wayland_selection_counter["WaylandSelectionCounter.lua"]
+        LINUX_window_switch["WindowSwitch.lua"]
+        LINUX_window_switch_worker["WindowSwitchWorker.lua"]
+        LINUX_workspace_switcher["WorkspaceSwitcher.lua"]
+        LINUX_wpm_surface["WpmSurface.lua"]
+        LINUX_x11_keymap_watch_worker["X11KeymapWatchWorker.lua"]
+        LINUX_x11_selection_stamp["X11SelectionStamp.lua"]
+        LINUX_xkb_capture["XkbCapture.lua"]
+        LINUX_xkb_source_probe["XkbSourceProbe.lua"]
+    end
+
     subgraph MACOS_Adapters["macOS (Hammerspoon) Adapters — macos/adapters/"]
         MACOS_accessibility_copies["AccessibilityCopies.lua"]
         MACOS_accessibility_permission["AccessibilityPermission.lua"]
@@ -192,6 +248,13 @@ graph TD
         D_Registry["Registry"]
         D_Terminators["Terminators"]
     end
+
+    %% Port implementations: Linux (Lua)
+    P_Clipboard -->|implements| LINUX_clipboard
+    P_FileSystem -->|implements| LINUX_file_system
+    P_GraphicsRenderer -->|implements| LINUX_graphics_renderer
+    P_HttpClient -->|implements| LINUX_http_client
+    P_Storage -->|implements| LINUX_storage
 
     %% Port implementations: macOS (Hammerspoon)
     P_Clipboard -->|implements| MACOS_clipboard

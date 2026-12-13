@@ -36,7 +36,7 @@ local TimerScheduler = require("core.events.timer_scheduler")
 local Library = require("shortcuts.engine.keep_awake.library")
 local Session = require("shortcuts.engine.keep_awake.auto_click_session")
 
-local LOG = "modules.shortcuts.auto_click"
+local LOG = "shortcuts.actions.auto_click"
 
 local _library = nil
 local _session = nil

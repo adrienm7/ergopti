@@ -144,10 +144,11 @@ helpers.describe("System action fixture isolation", function()
 			local modules = {
 				"tests.support.system_actions_fixture",
 				"tests.unit.shortcuts.engine.system_actions.test_actions_system",
+				"tests.unit.shortcuts.adapters.test_screenshots",
 			}
-			for _, suffix in ipairs({ "capslock", "keep_awake", "wrap_decisions", "screenshots",
+			for _, suffix in ipairs({ "capslock", "keep_awake", "wrap_decisions",
 				"selection_cache", "random_bounds", "provenance_fences" }) do
-				modules[#modules + 1] = "tests.unit.modules.shortcuts.system_actions.test_" .. suffix
+				modules[#modules + 1] = "tests.unit.shortcuts.engine.system_actions.test_" .. suffix
 			end
 			local registrations = 0
 			helpers.describe = function() registrations = registrations + 1 end

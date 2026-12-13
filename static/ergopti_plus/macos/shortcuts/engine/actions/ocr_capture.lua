@@ -23,7 +23,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local Flow = require("shortcuts.engine.ocr_capture")
 
-local LOG = "modules.shortcuts.ocr_capture"
+local LOG = "shortcuts.actions.ocr_capture"
 
 --- Lets the user draw a region with screencapture and keeps it as a private PNG.
 --- @param callback function (path|nil, reason): reason "cancelled" on Escape.

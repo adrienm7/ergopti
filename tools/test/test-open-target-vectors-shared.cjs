@@ -250,7 +250,7 @@ for (const consumer of CONSUMERS) {
 }
 const linuxManifest = read(path.join(SP, 'linux', 'tests', 'test_manifest.lua'));
 check(
-	linuxManifest.includes('"tests.unit.modules.shortcuts.actions.test_open_selection"'),
+	linuxManifest.includes('"tests.unit.shortcuts.actions.test_open_selection"'),
 	'the Linux test manifest must list test_open_selection'
 );
 const ahkRunner = read(path.join(SP, 'windows', 'tests', 'run_all.ahk'));

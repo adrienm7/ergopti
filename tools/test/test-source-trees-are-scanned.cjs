@@ -145,7 +145,8 @@ const SECTION_FOLDERS = new Set([
 	'keyboard',
 	'layouts',
 	'metrics',
-	'onboarding'
+	'onboarding',
+	'shortcuts'
 ]);
 const REQUIRES_PLATFORM = [
 	'modules',
@@ -159,8 +160,7 @@ const REQUIRES_PLATFORM = [
 	'apps',
 	'clipboard',
 	'diagnostics',
-	'onboarding',
-	'shortcuts'
+	'onboarding'
 ];
 
 const incomplete = [];

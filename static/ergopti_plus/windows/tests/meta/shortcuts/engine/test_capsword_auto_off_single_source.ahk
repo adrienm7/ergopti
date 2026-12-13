@@ -18,10 +18,15 @@
 
 
 ; The CapsWord sources: the shortcut modules and the tap-hold dispatcher rule.
+; Take note shares the shortcut engine folder but never touches CapsWord, and
+; its job record names a notepad "tab": it leaves the scan.
 _CWSS_Source() {
 	Rule := _DriverFuncBody("_TapHoldTapEndsCapsWord")
 	Assert(Rule != "", "_TapHoldTapEndsCapsWord must exist")
-	Src := _DriverDirConcat("shortcuts/engine") . "`n" . Rule
+	Engine := _DriverDirConcat("shortcuts/engine")
+	TakeNote := _DriverSymbolFileSource("_TakeNoteBindWindow")
+	Assert(InStr(Engine, TakeNote, true) > 0, "the Take note source must be read with the shortcut engine")
+	Src := StrReplace(Engine, TakeNote, "",, , 1) . "`n" . Rule
 	for Name in ["CapsWordEndCallback", "CapsWordHandleAutoOff", "CapsWordActivationToggle", "CapsWordDeactivate",
 			"CapsWordSyncLed"]
 		Src .= "`n" . _DriverFuncBody(Name)

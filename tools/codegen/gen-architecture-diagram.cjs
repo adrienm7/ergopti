@@ -47,14 +47,16 @@ const PREFIX_PORT = 'P_';
 const PREFIX_DOMAIN = 'D_';
 
 /**
- * Every driver, discovered by its adapters/ tree.
+ * Every driver, discovered by its adapters/ folders, at any depth: the folder
+ * moves put the adapters in their features, and a driver can have no top-level
+ * adapters/ left.
  *
  * The two directories used to be hardcoded, which is why a document titled
  * "the three-layer hexagonal architecture" contained zero occurrences of the
  * word "linux" while linux/shortcuts/adapters/ held 22 of them. A diagram is read as the
  * map of the system; one that omits a third of it is worse than none, because
  * nobody re-checks a picture.
- * @returns {{name: string, dir: string, prefix: string, title: string}[]}
+ * @returns {{name: string, root: string, dir: string, prefix: string, title: string}[]}
  */
 function discoverDrivers() {
 	// Display names for the drivers that exist; the directory name is only the
@@ -66,10 +68,14 @@ function discoverDrivers() {
 	};
 	return fs
 		.readdirSync(DRIVERS_ROOT, { withFileTypes: true })
-		.filter((e) => e.isDirectory() && fs.existsSync(path.join(DRIVERS_ROOT, e.name, 'adapters')))
+		.filter((e) => e.isDirectory() && !e.name.startsWith('_'))
+		.map((e) => ({ name: e.name, root: path.join(DRIVERS_ROOT, e.name) }))
+		.map((e) => ({ ...e, dirs: adapterDirs(e.root) }))
+		.filter((e) => e.dirs.length > 0)
 		.map((e) => ({
 			name: e.name,
-			dir: path.join(DRIVERS_ROOT, e.name, 'adapters'),
+			root: e.root,
+			dir: e.dirs[0],
 			prefix: e.name.toUpperCase().replace(/[^A-Z0-9]/g, '') + '_',
 			title: TITLES[e.name] || e.name.charAt(0).toUpperCase() + e.name.slice(1)
 		}))
@@ -295,7 +301,7 @@ function wrapMarkdown(mermaid) {
  */
 function collectDriverData() {
 	return DRIVERS.map((driver) => {
-		const dirs = adapterDirs(path.dirname(driver.dir));
+		const dirs = adapterDirs(driver.root);
 		return {
 			driver,
 			adapters: [...new Set(dirs.flatMap(readAdapterNames))].sort(),

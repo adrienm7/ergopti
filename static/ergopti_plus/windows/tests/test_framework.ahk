@@ -859,9 +859,9 @@ global TEST_MODULE_GROUPS := [
 	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/modules/updater/|^unit/updater/|^unit/test_updater\.ahk$"],
 	; Hotstrings (with their keyboard layout expander), dynamic hotstrings, the
 	; dictionary layer and shortcuts.
-	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|shortcuts/engine)/"],
+	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|shortcuts/engine(?!/take_note/))/"],
 	; Keyboard remapping, layouts, gestures and the Take note action a gesture runs.
-	["keymap-gestures", "^unit/(keyboard/engine|layouts/engine|modules/take_note|gestures)/"],
+	["keymap-gestures", "^unit/(keyboard/engine|layouts/engine|shortcuts/engine/take_note|gestures)/"],
 	; Keystats capture, storage and metrics.
 	["keystats", "^unit/metrics/"],
 	; User interface: menus, windows, onboarding, tooltips, healthcheck.

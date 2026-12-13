@@ -70,6 +70,12 @@ const INTENTIONALLY_ABSENT = new Map([
 		'test_run_all_include_integrity.ahk asserts no test #Includes it — a historical typo that aborted ' +
 			'the whole suite. Named infra/ since the lib/ -> infra/ rename: the directory a mistaken ' +
 			'#Include would now point into is infra/, and a stale lib/ one cannot resolve at all.'
+	],
+	[
+		'shortcuts/menu.ahk',
+		'test_manager_host.ahk asserts the shortcut menu path inside a layout package, which the ' +
+			'layout manager page counts. It is relative to the package, not to the driver, so the ' +
+			'driver-tree shortcuts/ feature folder never holds it.'
 	]
 ]);
 

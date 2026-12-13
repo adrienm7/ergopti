@@ -1312,10 +1312,10 @@ local function query_shortcuts_pause_state(label)
 	local ok, result = run_async_step(label, function()
 		local shortcuts = require("shortcuts.engine")
 		if type(shortcuts) ~= "table" or type(shortcuts.is_paused) ~= "function" then
-			error("modules.shortcuts.is_paused is unavailable")
+			error("shortcuts.engine.is_paused is unavailable")
 		end
 		local paused = shortcuts.is_paused()
-		if type(paused) ~= "boolean" then error("modules.shortcuts.is_paused returned a non-boolean") end
+		if type(paused) ~= "boolean" then error("shortcuts.engine.is_paused returned a non-boolean") end
 		return { shortcuts = shortcuts, paused = paused }
 	end)
 	if not ok then return false, nil, nil end
