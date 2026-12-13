@@ -2139,6 +2139,49 @@ Orca read « Layout to emulate, list, Ergopti+ in use, 2 of 5 » and never
 « Search for a layout »; the field now names the layout only once the arrows
 or the search move it.
 
+## Twenty-fifth pass, live regions that exist before their text (2026-12-13, Paris time)
+
+- **NVDA said no polite region that appeared with its text.** The
+  download window's done message, the config cleanup's status, the
+  install panel's line, the typing dashboard's two banners and the
+  hotstring editor's « 1 selected » were each hidden while empty
+  (display none, a hidden panel or bar, a banner created on its first
+  text) and shown together with their text. NVDA's live-region hook
+  (`ia2LiveRegions.cpp`) reports a change only inside a region it
+  already holds: a region new to the tree, whose parent is not live, is
+  silent. This explained every « first text only » report: the « ❌ »
+  NVDA said is the always-shown percentage. The regions now stay
+  rendered while empty and flat; the install panel and the bulk bar,
+  hidden until used, announce through a rendered status beside them,
+  their own line hidden from the reader.
+- **The tree walk fails on it.** CI's « Walk (tree reader) » now reports
+  a polite region shown with its text (`live region shown with its
+text`); it reported the six states before the fix. It also stops
+  owing a text filled while its region was hidden (the template panel's
+  « 94 items », read as text once the panel opens). Left: the typing
+  dashboard's period status set as its app filter closes, while the
+  page leaves the inert state it had under the filter (a region made
+  live again is not judged by the walk; its reader rows stay).
+- **The action picker's search field is read as itself.** It named the
+  highlighted action as its active descendant from the start, so NVDA
+  read « Taper un texte, current action, 1 of 3 » on focus. As for the
+  emulation picker, it names the option only once the arrows or the
+  search move it; the attribute stays, empty, so the keyboard walk still
+  sees the field drive its list boxes.
+- **VoiceOver through one transcript.** Its last phrase is polled from
+  start to stop into the same transcript as NVDA's and Orca's speech
+  (`pollSpeech`), with the same bounded settle; Guidepup's own capture
+  cut a heading's phrases differently from run to run.
+- **Reflow and reading.** The action picker's title and headings wrap
+  instead of being cut (24 reading rows), the prompt editor's help no
+  longer rises over its prompt (8), and the health check's collection
+  controls take a row of their own at 320 px while a small window
+  scrolls instead of pinning a toolbar of buttons (13 zoom rows, 8
+  reading rows). Baselines: reading 22 elements, zoom 25.
+- **The macOS preview glyph.** hs.canvas fills and outlines the chip's
+  glyph as cairo does on Linux, from the shared `[layout] glyph_outline`;
+  its pixels are still unmeasured.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

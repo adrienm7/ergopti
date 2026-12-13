@@ -168,12 +168,15 @@ baseline as violations go.
       pass](docs/audits/accessibility/README.md#twenty-fourth-pass-the-reader-walks-say-the-same-thing-twice-2026-12-13-paris-time)):
       two NVDA runs of one commit report the same 20 rows, two Orca runs the same rows but for two live states
       Orca could not reach on one run each (now reached again); both baselines are seeded from those runs (NVDA
-      19 rows, Orca 356, down from 481). Left: VoiceOver, whose walk now completes (about 130 min) but whose two
-      complete runs differ by five heading rows (its moves still use Guidepup's own capture, with no transcript
-      to settle on), so its baseline is not seeded yet; the measured findings, notably NVDA not saying polite live regions (download window, config cleanup, changelog
-      install failure, metrics banners, hotstring editor « 1 selected »: only role=alert texts and the first
-      text of a state are said), the action picker's search field read as its active action, not by its name
-      (the emulation picker's is fixed), and Orca omitting the heading role after the first heading; then only
+      19 rows, Orca 356, down from 481). Since 2026-12-13 ([twenty-fifth
+      pass](docs/audits/accessibility/README.md#twenty-fifth-pass-live-regions-that-exist-before-their-text-2026-12-13-paris-time))
+      the polite regions NVDA did not say (download window, config cleanup, install failure, metrics banners,
+      hotstring editor « 1 selected ») stay rendered while empty, and the tree walk fails on a region shown with
+      its text; the action picker's search field is read as itself; VoiceOver is heard through the same polled
+      transcript. Left: the reader rows to lower from two agreeing runs of `73becf1ee5` or later (NVDA, Orca)
+      and VoiceOver's baseline to seed from two agreeing runs; the typing dashboard's period status said as its
+      app filter closes (its region leaves the reader's tree while the filter is open); Orca omitting the
+      heading role after the first heading; then only
       the person-only checks the pass lists (a reader's voice and order beyond the tree, VoiceOver and Orca on
       the running drivers' menus and previews).
 - [ ] **Colour vision.** The onboarding, download window and hotstring palette review is done (fourth pass,
@@ -186,8 +189,10 @@ baseline as violations go.
       (cairo) bubble is measured on its pixels too (`tests/hardware/run_preview_bubble_pixels.lua`, Linux E2E
       desktop-webview row: the window's own paint off screen, the plain panel and a tint every 30°): its ✎ read
       4.8:1 to 6.9:1, DejaVu Sans drawing it thinner than a pixel, and the chip's glyph is now outlined by 0.6 px
-      (7.36:1 or more, twenty-third pass). Left: the macOS (hs.canvas) bubble, which a runner does not draw with
-      the driver running; its glyph and chip colours come from the same shared constants, and its ✎ in the
+      (7.36:1 or more, twenty-third pass). Since 2026-12-13 the macOS (hs.canvas) glyph is filled and outlined
+      the same way, from one shared constant (`[layout] glyph_outline`). Left: measuring it on its pixels in the
+      macOS « Tooltip canvas » job (`tools/diagnostics/macos_tooltip_canvas.lua` draws the real canvas there),
+      as Linux is; its glyph and chip colours come from the same shared constants, and its ✎ in the
       system font may be as thin.
 - [ ] **Dyslexia and reading, what is left.** Every site page and every Studio frame it holds (the Comparer, the
       editor, the Optimiser, the model browser and the release notes) is measured at 200 % zoom with the WCAG 1.4.12
@@ -220,10 +225,13 @@ baseline as violations go.
       in the reading fonts are painted and measured on their pixels (`test_menu_font_pixels.ahk`), [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time).
       Since 2026-12-13 (twenty-third pass) the two metrics dashboards, the anti-sleep library, the workflow editor
       and the hotstring editor's template list and bulk bar reflow at 320 px and 400 %: the reading baseline holds
-      60 elements instead of 468 and the zoom baseline 38 instead of 2 059. Left: the macOS menu-bar menu in the
-      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`), and those 98 elements to
-      bring down (the hotstring editor's dialogs over the list, the health check's day log, the action picker,
-      the model browser's unfolded state). The Studio's own strings are measured
+      60 elements instead of 468 and the zoom baseline 38 instead of 2 059; since the twenty-fifth pass the
+      action picker's title and headings wrap, the prompt editor's help no longer covers its prompt and the
+      health check reflows: the reading baseline holds 22 elements and the zoom baseline 25. Left: the macOS menu-bar menu in the
+      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`), and those 47 elements to
+      bring down (the hotstring editor's dialogs over the list, its save notice over the list, the action
+      picker's contents drawer, the model browser's unfolded state at 400 %, and the field report's and model
+      browser's reading rows, which measure 0 locally: lower them from the first CI run's « fewer » lines). The Studio's own strings are measured
       now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
       locale has a sentence of 30 words or more (the 224 rows the other 17 pinned were cut at their natural
       boundaries; `tools/test/studio-plain-language-baseline.json` is empty). Japanese and Chinese, which a word count
