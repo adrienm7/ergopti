@@ -32,6 +32,8 @@ const POLL_MS = 200;
 // Attempts at bringing the browser window in front of the reader, and at
 // hearing the reader read the top of the page.
 const MAX_FOCUS_ATTEMPTS = 10;
+// Starts of a reader before the run fails.
+const READER_START_ATTEMPTS = 3;
 // Pause between two such attempts: long enough for a window manager-less X
 // server or Windows to hand the focus over.
 const FOCUS_RETRY_MS = 500;
@@ -117,7 +119,16 @@ function transcribedReader(name, reader, transcript, hooks) {
 		name,
 		landmarks: hooks.landmarks,
 		start: async () => {
-			await reader.start({ capture: 'initial' });
+			// A cold reader may miss Guidepup's wait for its service once; Guidepup
+			// stops what it started before it throws, so a start is tried again.
+			for (let attempt = 1; ; attempt++)
+				try {
+					await reader.start({ capture: 'initial' });
+					break;
+				} catch (error) {
+					if (attempt === READER_START_ATTEMPTS) throw error;
+					console.log(`  ${name} did not start (attempt ${attempt}): ${error.message}`);
+				}
 			// The reader's welcome and the desktop it first reads are said now.
 			await transcript.quiet({ observe: true });
 		},

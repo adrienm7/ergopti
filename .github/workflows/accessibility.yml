@@ -243,6 +243,9 @@ jobs:
           done
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends dbus-x11 dconf-cli libglib2.0-bin orca pulseaudio python3-dasbus x11-utils xauth xdotool xvfb "${firefox_packages[@]}"
           npx --no-install guidepup install orca
+          # Guidepup's Orca build ships its Python uncompiled: compiled on its
+          # first start, it missed Guidepup's 10 s wait for its D-Bus service.
+          python3 -m compileall -q "$HOME/.cache/guidepup/orca"
           npx --no-install playwright install firefox
 
       - name: Build the site
