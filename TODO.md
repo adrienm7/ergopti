@@ -234,8 +234,8 @@ baseline as violations go.
       in the reading fonts are painted and measured on their pixels (`test_menu_font_pixels.ahk`), [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time).
       Since 2026-12-13 (twenty-third pass) the two metrics dashboards, the anti-sleep library, the workflow editor
       and the hotstring editor's template list and bulk bar reflow at 320 px and 400 %: the reading baseline holds
-      60 elements instead of 468 and the zoom baseline 50 instead of 2 059. Left: the macOS menu-bar menu in the
-      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`), and those 110 elements to
+      60 elements instead of 468 and the zoom baseline 38 instead of 2 059. Left: the macOS menu-bar menu in the
+      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`), and those 98 elements to
       bring down (the hotstring editor's dialogs over the list, the health check's day log, the action picker,
       the model browser's unfolded state). The Studio's own strings are measured
       now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
@@ -262,8 +262,10 @@ baseline as violations go.
       with Full Keyboard Access and its accessibility tree are an XCTest too
       (`UpdatePromptAccessibilityTests.swift`, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: that XCTest's first green macOS CI cell.
 - [ ] **Cognitive.** Consistent navigation, visible labels and timed notices are gates since the nineteenth pass
-      (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates; 18 site controls and the app windows'
-      `visible-label` rows ratcheted, to bring down); every metric and setting has its help text. Error messages: the
+      (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates); since 2026-12-13 (twenty-third
+      pass) every app window field shows its label and the app windows' baseline is empty; the 18 site controls'
+      `visible-label` rows are ratcheted, to bring down (the hotstring editor's and the model browser's frame rows
+      fall with the windows: lower them to the first CI run's count). Every metric and setting has its help text. Error messages: the
       about 60 shown on Windows or in the shared pages without a next step now say one, 63 of them pinned by
       `tools/test/test-error-messages-say-how-to-recover.cjs`
       ([audit](docs/audits/accessibility/README.md#error-messages-wcag-333)); the `layout_editor.error.*` codes

@@ -1862,7 +1862,7 @@ is no time limit. It found the hotstring editor's « Enregistré » notice
 leaving after 1.4 s (it now stays until the reader's next key or click), the
 onboarding's custom trigger field with no name (now named by its row's
 words), and 18 site controls and 46 app window controls (counted per state) without a visible label,
-ratcheted.
+ratcheted (the app windows' ones are gone since the twenty-third pass).
 
 ### What is left to a person
 
@@ -2030,9 +2030,24 @@ ratcheted.
   panel (its tracks had the longest token's width) and the bulk bar
   wraps instead of being cut at both edges.
 - **Result.** Measured locally, where every untouched row equals its
-  CI count: the zoom baseline holds 50 elements instead of 2,059 and the
+  CI count: the zoom baseline holds 38 elements instead of 2,059 and the
   reading baseline 60 instead of 468; the fixed windows' rows are gone,
   so they cannot come back.
+- **The measure.** A line made inert under a dialog is not hit-tested:
+  with a confirmation over the hotstring editor's entry dialog over the
+  page, a page line and a dialog line counted as drawn over each other
+  although neither shows. `site-reading.cjs` now treats such a pair as
+  hidden when an opaque overlay holding neither covers the point; the
+  zoom gate proves it first on a page with both cases (the old measure
+  fails it).
+- **Visible labels (WCAG 3.3.2, 2.5.3).** The hotstring editor's search
+  and move list, the action picker's search and the model browser's
+  search, model name and provider list were named for screen readers
+  only; each now shows its label (« common.search » in the 21 locales).
+  The hotstring editor's bulk bar takes its own row instead of floating
+  over the last entries, and the action picker's contents drawer opens
+  in the flow on a narrow window. The app windows' accessibility
+  baseline is empty.
 
 ## What remains
 
