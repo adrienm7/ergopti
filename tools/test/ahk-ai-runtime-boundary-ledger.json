@@ -29,7 +29,10 @@
 		"LLM_Agent_TriggerSelection": ["gestures/engine/actions.ahk"],
 		"LLM_Bridge_Stop": ["ai/adapters/automation.ahk"],
 		"LLM_Deps_PrepareShutdown": ["core/lifecycle/engine/lifecycle.ahk"],
-		"LLM_Engine_CancelTimer": ["core/lifecycle/engine/lifecycle.ahk", "platform/remap/tab.ahk"],
+		"LLM_Engine_CancelTimer": [
+			"core/lifecycle/engine/lifecycle.ahk",
+			"keyboard/engine/keys/tab.ahk"
+		],
 		"LLM_Engine_LiveIsActive": ["gestures/engine/actions.ahk"],
 		"LLM_Engine_LiveStop": ["core/lifecycle/engine/lifecycle.ahk"],
 		"LLM_Engine_StopGeneration": ["core/lifecycle/engine/lifecycle.ahk"],
@@ -54,12 +57,18 @@
 		"LLM_Ollama_LoadDefaults": ["core/lifecycle/engine/boot.ahk"],
 		"LLM_OllamaCancelWarmupRetry": ["core/lifecycle/engine/lifecycle.ahk"],
 		"LLM_Tone_Trigger": ["gestures/engine/actions.ahk"],
-		"LLM_Tooltip_FireTabOrAccept": ["gestures/engine/actions.ahk", "platform/remap/constants.ahk"],
+		"LLM_Tooltip_FireTabOrAccept": [
+			"gestures/engine/actions.ahk",
+			"keyboard/engine/keys/constants.ahk"
+		],
 		"LLM_Tooltip_GetAcceptSnapshot": ["ai/adapters/automation.ahk"],
-		"LLM_Tooltip_GetText": ["hotstrings/engine/matcher/inputhook.ahk", "platform/remap/tab.ahk"],
+		"LLM_Tooltip_GetText": [
+			"hotstrings/engine/matcher/inputhook.ahk",
+			"keyboard/engine/keys/tab.ahk"
+		],
 		"LLM_Tooltip_Hide": ["core/lifecycle/engine/lifecycle.ahk"],
-		"LLM_Tooltip_ReportTabRefusal": ["platform/remap/tab.ahk"],
-		"LLM_Tooltip_TryAcceptTab": ["platform/remap/tab.ahk"],
+		"LLM_Tooltip_ReportTabRefusal": ["keyboard/engine/keys/tab.ahk"],
+		"LLM_Tooltip_TryAcceptTab": ["keyboard/engine/keys/tab.ahk"],
 		"LLM_Translate_Trigger": ["gestures/engine/actions.ahk"],
 		"LLM_Vision_BackendChoices": ["gestures/engine/config.ahk", "ui/action_picker_webview.ahk"],
 		"LLM_Vision_BackendChoicesText": ["gestures/engine/config.ahk"],
