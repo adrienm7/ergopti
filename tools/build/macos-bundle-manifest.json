@@ -52,7 +52,7 @@
 		{
 			"target": "ergopti_plus/macos/adapters/native/installed_physical_source.so",
 			"owner": "build_installed_source_module",
-			"reason": "The signed native module the owned runtime's capture loads (adapters/installed_physical_source.lua MODULE_RELATIVE); without it the capture is refused and the tap-holds stay off."
+			"reason": "The signed native module the owned runtime's capture loads (layouts/adapters/installed_physical_source.lua MODULE_RELATIVE); without it the capture is refused and the tap-holds stay off."
 		},
 		{
 			"target": "ergopti_plus/_shared/ai/data/managed_ollama_release.json",

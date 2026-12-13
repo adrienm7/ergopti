@@ -9,7 +9,7 @@
 --- drawing is found in the game window, the region it covers becomes the
 --- reference (fractions of the window, _shared/layouts/engine/emulation/
 --- game_chat_vision.lua ref_of_selection) and the PNG is kept in the
---- configuration folder's game_chat/. The menu (ui/menu/menu_layouts.lua) only
+--- configuration folder's game_chat/. The menu (layouts/ui/menu/layouts.lua) only
 --- calls run; the twin of macos/hotstrings/engine/expander/game_chat_capture.lua.
 ---
 --- FEATURES & RATIONALE:
@@ -82,7 +82,7 @@ function M.ports()
 			return type(bytes) == "string" and require("core.fs.adapters.file_system").write(folder .. "/" .. name, bytes)
 		end,
 		remove = function(path) Capture.remove_capture(path) end,
-		write = function(app, ref) return require("infra.layout_emulation_preferences").set_game_chat_vision(app, ref) end,
+		write = function(app, ref) return require("layouts.engine.registry.emulation_preferences").set_game_chat_vision(app, ref) end,
 	}
 end
 

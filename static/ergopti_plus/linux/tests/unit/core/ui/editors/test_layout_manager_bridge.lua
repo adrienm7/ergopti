@@ -18,7 +18,7 @@ local INDEX = { layouts = { { id = "ergol", name = "Ergo-L", homepage = "https:/
 --- The bridge with every authority injected.
 --- @return table bridge, table state, table daemon_state
 local function bridge()
-	local Bridge = helpers.load_module("ui.layout_manager.bridge")
+	local Bridge = helpers.load_module("layouts.ui.layout_manager.bridge")
 	Bridge._reset()
 	local state = { pushes = {}, hidden = {}, commands = {}, calls = {} }
 	local daemon_state = {
@@ -796,10 +796,10 @@ helpers.describe("layout editor menu row (Linux)", function()
 	end)
 
 	helpers.it("the top-level « Ergopti Studio » row shows the layout editor's own window (ergopti-studio-menu-row)", function()
-		local saved = { bridge = package.loaded["ui.layout_manager.bridge"], builder = package.loaded["menu.ui.builder.builder"],
+		local saved = { bridge = package.loaded["layouts.ui.layout_manager.bridge"], builder = package.loaded["menu.ui.builder.builder"],
 			studio = package.loaded["menu.ui.ergopti_studio"] }
 		local calls = {}
-		package.loaded["ui.layout_manager.bridge"] = {
+		package.loaded["layouts.ui.layout_manager.bridge"] = {
 			open_editor_window = function(manager) return manager.show("layout_editor_window") end,
 		}
 		package.loaded["menu.ui.builder.builder"], package.loaded["menu.ui.ergopti_studio"] = nil, nil
@@ -821,7 +821,7 @@ helpers.describe("layout editor menu row (Linux)", function()
 			helpers.assert_eq(type(studio.fn), "function")
 			studio.fn()
 		end)
-		package.loaded["ui.layout_manager.bridge"], package.loaded["menu.ui.builder.builder"] = saved.bridge, saved.builder
+		package.loaded["layouts.ui.layout_manager.bridge"], package.loaded["menu.ui.builder.builder"] = saved.bridge, saved.builder
 		package.loaded["menu.ui.ergopti_studio"] = saved.studio
 		helpers.assert_true(ok, tostring(err))
 		helpers.assert_eq(calls, { "show layout_editor_window" })

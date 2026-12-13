@@ -505,12 +505,12 @@ function M.load_with_stubs(module_name, hs_overrides)
 	loaded["clipboard.borrowers"] = nil
 
 	-- Drop the keyboard-layout install / input-source modules (split out of
-	-- ui/menu/menu_keyboard_layout.lua in audit F4). They hold session caches and
+	-- layouts/ui/menu/keyboard_layout.lua in audit F4). They hold session caches and
 	-- capture `local hs` at require-time, so a test that stubs hs.task to drive the
 	-- async active-layout probe must get them reloaded under the fresh stub — not a
 	-- cached instance bound to a previous test's hs. Same rationale as text_utils.
-	loaded["modules.keymap.layout_install"] = nil
-	loaded["modules.keymap.input_sources"]  = nil
+	loaded["layouts.engine.registry.install"] = nil
+	loaded["layouts.engine.input_sources"]  = nil
 	loaded["adapters.one_shot_shift"] = nil
 	-- The console owner captures the native API and must follow the current stub.
 	loaded["diagnostics.ui.console_window"] = nil
@@ -1074,21 +1074,21 @@ function M.timing_failed() return _timing ~= nil and _timing.has_errors() end
 local MODULE_FAMILIES = {
 	["hotstrings.engine.expander"] = {
 		"hotstrings.engine.expander",
-		"modules.keymap.composer_check",
+		"layouts.engine.composer.check",
 		"hotstrings.engine.expander.control_sentinels",
 		"hotstrings.engine.expander.expander",
-		"modules.keymap.input_sources",
-		"modules.keymap.layout",
-		"modules.keymap.layout_emulation",
-		"modules.keymap.layout_install",
-		"modules.keymap.layout_registry",
-		"modules.keymap.layout_rows_build",
-		"modules.keymap.layout_sources_cache",
+		"layouts.engine.input_sources",
+		"layouts.engine.layout",
+		"layouts.engine.registry.emulation",
+		"layouts.engine.registry.install",
+		"layouts.engine.registry.registry",
+		"layouts.engine.registry.rows_build",
+		"layouts.engine.registry.sources_cache",
 		"ai.engine.bridge",
 		"ai.engine.api.context",
-		"modules.keymap.number_row_live",
+		"layouts.engine.emulation.number_row_live",
 		"modules.keymap.one_shot_shift",
-		"modules.keymap.pending_layout_activation",
+		"layouts.engine.pending_layout_activation",
 		"hotstrings.engine.expander.registry",
 		"hotstrings.engine.expander.registry_groups",
 		"hotstrings.engine.expander.registry_index",

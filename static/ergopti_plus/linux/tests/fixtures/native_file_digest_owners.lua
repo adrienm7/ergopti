@@ -118,7 +118,7 @@ check("production layout digest collaborator forwards its owner and completes it
 		end
 		error("production collaborator not found: " .. name)
 	end
-	local Registry = require("modules.keymap.layout_registry")
+	local Registry = require("layouts.engine.registry.registry")
 	-- The shared registry entries resolve the driver's collaborators through the
 	-- context this module installs them with (layouts/engine/registry/entries.lua).
 	local resolve = upvalue(Registry.snapshot, "resolve_deps")

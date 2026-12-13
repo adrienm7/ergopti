@@ -87,7 +87,7 @@
 				"reason": "A suppressing input hook captures and restores the logical state of the custom modifier it holds.",
 				"sites": ["_SIHO_CustomModifierCapture", "_SIHO_CustomModifierReplay"]
 			},
-			"modules/keymap/layout/layout_altgr.ahk": {
+			"layouts/engine/registry/altgr.ahk": {
 				"reason": "AltGr dispatch tells the physical AltGr from Ctrl+Alt and from the Kana remap.",
 				"sites": [
 					"ScriptAltGrKanaChordRunsSlot",
@@ -136,7 +136,7 @@
 				"reason": "Region selection tracks the drag while the left button is physically held.",
 				"sites": ["_RegionSelectTrack"]
 			},
-			"ui/menu/menu_layout.ahk": {
+			"layouts/ui/menu/layout.ahk": {
 				"reason": "The number-row menu row shows the case the CapsLock toggle gives.",
 				"sites": ["_LAY_NumberRowRuntime"]
 			}

@@ -248,6 +248,7 @@ for (const [index, family] of families.entries()) {
 // be an expression, never a literal, and its file must reach the resolver.
 const OLLAMA_ROOTS = [
 	'static/ergopti_plus/macos/modules',
+	'static/ergopti_plus/macos/layouts/engine',
 	'static/ergopti_plus/macos/keyboard/engine/layers',
 	'static/ergopti_plus/macos/hotstrings/engine',
 	'static/ergopti_plus/macos/gestures/adapters',
@@ -255,6 +256,7 @@ const OLLAMA_ROOTS = [
 	'static/ergopti_plus/macos/diagnostics/engine',
 	'static/ergopti_plus/macos/ai/engine',
 	'static/ergopti_plus/macos/ui',
+	'static/ergopti_plus/macos/layouts/ui',
 	'static/ergopti_plus/macos/keyboard/ui',
 	'static/ergopti_plus/macos/onboarding/ui',
 	'static/ergopti_plus/macos/hotstrings/ui/hotstring_editor',
@@ -270,6 +272,7 @@ const OLLAMA_ROOTS = [
 	'static/ergopti_plus/macos/core/ui/ui',
 	'static/ergopti_plus/macos/core/network',
 	'static/ergopti_plus/linux/modules',
+	'static/ergopti_plus/linux/layouts/engine',
 	'static/ergopti_plus/linux/keyboard/engine/layers',
 	'static/ergopti_plus/linux/hotstrings/engine',
 	'static/ergopti_plus/linux/gestures/adapters',

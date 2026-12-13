@@ -966,7 +966,7 @@ When several `#HotIf` variants of one hotkey are eligible, AutoHotkey fires the
 earliest-created one, so a variant created later at run time through `Hotkey()`
 can never win over a static one. The number-row tap keys
 (`modules/shortcuts/tap_keys.ahk`) are static and `#Include`d before
-`modules/keymap/layout.ahk`, whose digit-row emulation binds the same
+`layouts/engine/layout.ahk`, whose digit-row emulation binds the same
 scancodes; a `#HotIf` that answers false hands the key to the emulation or the
 OS. `tools/test/test-tap-keys-single-source.cjs` pins that order.
 
@@ -1361,7 +1361,7 @@ driver for it.
 
 ### project-number-row-hotkeys-replay-headless
 
-The number-row hotkeys of `modules/keymap/layout.ahk` register at load, so
+The number-row hotkeys of `layouts/engine/layout.ahk` register at load, so
 neither runner includes that file; their handlers live in
 `layout/number_row_send.ahk` and emit through `NumberRowSendEvent`, which a
 harness's `_SendHook` records. `tests/e2e/test_e2e_number_row.ahk` replays
@@ -1489,7 +1489,7 @@ one created EARLIEST, and the criterion-less (global) variant always loses
 (`lib/Hotkey.htm` of the shipped help). Static `::` hotkeys are created at load,
 before any `Hotkey()` call. A layer that must own keys another layer also binds
 registers first: the registry layout emulation registers at boot, before
-`modules/keymap/layout.ahk`. The AltGr comment in `layout.ahk` that says the
+`layouts/engine/layout.ahk`. The AltGr comment in `layout.ahk` that says the
 most recently defined variant wins is wrong; do not reason from it.
 
 ### project-ergopti-tables-come-from-the-keylayout
@@ -1861,7 +1861,7 @@ The seven trust cases pass on the hosted Git 2.56 lanes in LocalMachine scope.
 
 ## Keyboard slots bind after the layout
 
-`KeyboardShortcutsBindAll` runs after `modules/keymap/layout.ahk` because a slot's
+`KeyboardShortcutsBindAll` runs after `layouts/engine/layout.ahk` because a slot's
 letter means the key that types it under the Ergopti emulation
 (`KeyboardSlotLayoutScan` reads `RemappedList`), and before `StarSlotStart`
 because a Win slot on such a key joins the physical broker, which acquires its

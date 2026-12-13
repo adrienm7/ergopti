@@ -22,8 +22,8 @@ local groups = {
 	["tests/meta/harness"] = { { "test_runner_fixture_selection.lua", "file" } },
 	["tests/unit"] = { { "modules", "directory" } },
 	["tests/unit/modules"] = { { "keymap", "directory" } },
-	["tests/unit/modules/keymap"] = { { "layout", "directory" } },
-	["tests/unit/modules/keymap/layout"] = { { "test_input_sources_bounded_mutations.lua", "file" } },
+	["tests/unit/layouts/engine"] = { { "layout", "directory" } },
+	["tests/unit/layouts/engine"] = { { "test_input_sources_bounded_mutations.lua", "file" } },
 }
 
 provider.fs_scandir = function(path, ...)

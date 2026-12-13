@@ -60,30 +60,42 @@ const PATHS = [
 		'install',
 		'windows',
 		'menu',
-		'windows/modules/keymap/system_layout_install.ahk',
+		'windows/layouts/engine/system_layout_install.ahk',
 		'SystemLayout_MenuRows('
 	],
 	[
 		'install',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/composer.ahk',
+		'windows/layouts/ui/layout_manager/composer.ahk',
 		'_LayoutComposer_SaveSource('
 	],
 	[
 		'install',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/kbd_register_core.ahk',
+		'windows/layouts/ui/layout_manager/kbd_register_core.ahk',
 		'KbdRegister_Install('
 	],
-	['install', 'windows', 'studio', 'windows/ui/layout_manager/init.ahk', 'Action == "install"'],
-	['remove', 'windows', 'studio', 'windows/ui/layout_manager/init.ahk', 'Action == "uninstall"'],
+	[
+		'install',
+		'windows',
+		'studio',
+		'windows/layouts/ui/layout_manager/init.ahk',
+		'Action == "install"'
+	],
 	[
 		'remove',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/kbd_register_core.ahk',
+		'windows/layouts/ui/layout_manager/init.ahk',
+		'Action == "uninstall"'
+	],
+	[
+		'remove',
+		'windows',
+		'studio',
+		'windows/layouts/ui/layout_manager/kbd_register_core.ahk',
 		'KbdRegister_Uninstall('
 	],
 	// A DLL Studio registered is listed from its uninstall entry and removed
@@ -93,29 +105,35 @@ const PATHS = [
 		'remove',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/init.ahk',
+		'windows/layouts/ui/layout_manager/init.ahk',
 		'return _LayMgrWeb_UninstallNative(Deps, Payload["dll"], SessionEpoch)'
 	],
 	[
 		'remove',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/init.ahk',
+		'windows/layouts/ui/layout_manager/init.ahk',
 		'if !Confirm.Call(Format(t("layout_manager.confirm_uninstall_native")'
 	],
-	['remove', 'windows', 'studio', 'windows/ui/layout_manager/init.ahk', '"native", Native,'],
 	[
 		'remove',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/kbd_register_core.ahk',
+		'windows/layouts/ui/layout_manager/init.ahk',
+		'"native", Native,'
+	],
+	[
+		'remove',
+		'windows',
+		'studio',
+		'windows/layouts/ui/layout_manager/kbd_register_core.ahk',
 		'KbdRegister_Installed(Ports) {'
 	],
 	[
 		'remove',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/composer.ahk',
+		'windows/layouts/ui/layout_manager/composer.ahk',
 		'Replaced := LayoutComposer_UninstallDll(Deps, Previous)'
 	],
 	[
@@ -125,59 +143,83 @@ const PATHS = [
 		'_shared/ui/layout_manager/script.js',
 		'rows.push(nativeRow(layout));'
 	],
-	['switch', 'windows', 'menu', 'windows/ui/menu/menu_layout.ahk', '_LAY_SelectActiveLayout('],
-	['switch', 'windows', 'menu', 'windows/adapters/keyboard_layout_switch.ahk', 'KLS_Select('],
+	['switch', 'windows', 'menu', 'windows/layouts/ui/menu/layout.ahk', '_LAY_SelectActiveLayout('],
 	[
 		'switch',
 		'windows',
 		'menu',
-		'windows/modules/keymap/pause_layout_switch.ahk',
+		'windows/layouts/adapters/keyboard_layout_switch.ahk',
+		'KLS_Select('
+	],
+	[
+		'switch',
+		'windows',
+		'menu',
+		'windows/layouts/engine/emulation/pause_layout_switch.ahk',
 		'PauseLayoutSwitch_MenuRows('
 	],
 	[
 		'install',
 		'macos',
 		'menu',
-		'macos/ui/menu/menu_keyboard_layout.lua',
+		'macos/layouts/ui/menu/keyboard_layout.lua',
 		'install_user(bundles_dir, latest)'
 	],
 	[
 		'remove',
 		'macos',
 		'menu',
-		'macos/ui/menu/menu_keyboard_layout.lua',
+		'macos/layouts/ui/menu/keyboard_layout.lua',
 		'install.remove_user(bundle_name)'
 	],
 	[
 		'remove',
 		'macos',
 		'menu',
-		'macos/modules/keymap/layout_install.lua',
+		'macos/layouts/engine/registry/install.lua',
 		'local function remove_user_unlocked('
 	],
-	['install', 'macos', 'studio', 'macos/modules/keymap/layout_registry.lua', 'function M.install('],
 	[
 		'install',
 		'macos',
 		'studio',
-		'macos/modules/keymap/layout_registry.lua',
+		'macos/layouts/engine/registry/registry.lua',
+		'function M.install('
+	],
+	[
+		'install',
+		'macos',
+		'studio',
+		'macos/layouts/engine/registry/registry.lua',
 		'function M.composer_save('
 	],
 	[
 		'remove',
 		'macos',
 		'studio',
-		'macos/modules/keymap/layout_registry.lua',
+		'macos/layouts/engine/registry/registry.lua',
 		'function M.uninstall('
 	],
-	['switch', 'macos', 'menu', 'macos/ui/menu/menu_keyboard_layout.lua', 'set_input_source_async('],
-	['switch', 'macos', 'studio', 'macos/modules/keymap/layout_registry.lua', 'function M.select('],
-	['install', 'linux', 'studio', 'linux/modules/keymap/layout_registry.lua', 'function M.install('],
+	[
+		'switch',
+		'macos',
+		'menu',
+		'macos/layouts/ui/menu/keyboard_layout.lua',
+		'set_input_source_async('
+	],
+	['switch', 'macos', 'studio', 'macos/layouts/engine/registry/registry.lua', 'function M.select('],
 	[
 		'install',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
+		'function M.install('
+	],
+	[
+		'install',
+		'linux',
+		'studio',
+		'linux/layouts/engine/registry/registry.lua',
 		'function M.install_local('
 	],
 	// X11 reads no user XKB tree: both installs pass the permission, the selection loads it live.
@@ -185,28 +227,28 @@ const PATHS = [
 		'install',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'run_installer(deps, with_x11_permission(deps, args)'
 	],
 	[
 		'install',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'run_installer(deps, with_x11_permission(deps, { "install"'
 	],
 	[
 		'remove',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'run_installer(deps, { "uninstall", "--layout-id", id }'
 	],
 	[
 		'switch',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'{ "apply-x11", "--layout-id", id }'
 	],
 	// Hyprland selects a user-tree layout through its runtime setting
@@ -215,7 +257,7 @@ const PATHS = [
 		'switch',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'desktop_is("hyprland")'
 	],
 	// A compositor that selects its layout only in its own file is named.
@@ -223,7 +265,7 @@ const PATHS = [
 		'switch',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'live_code == M.FAILURE_SESSION and M.FAILURE_SESSION or M.FAILURE_SELECT'
 	],
 	// apply-x11 lasts for the session and Hyprland's runtime layout until its
@@ -233,14 +275,14 @@ const PATHS = [
 		'switch',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'if transient then remember_session_selection(deps, id) end'
 	],
 	[
 		'switch',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'function M.restore_session_selection('
 	],
 	[
@@ -263,82 +305,100 @@ const PATHS = [
 		'switch',
 		'linux',
 		'studio',
-		'linux/modules/keymap/layout_registry.lua',
+		'linux/layouts/engine/registry/registry.lua',
 		'return watch.start(function() M.restore_session_selection(nil, deps) end)'
 	],
 	[
 		'switch',
 		'linux',
 		'engine',
-		'linux/modules/keymap/hyprland_reload_watch.lua',
+		'linux/layouts/engine/hyprland_reload_watch.lua',
 		'M.RELOAD_EVENT = "configreloaded"'
 	],
-	['switch', 'linux', 'menu', 'linux/ui/menu/active_layout_rows.lua', 'function M.rows('],
+	['switch', 'linux', 'menu', 'linux/layouts/ui/menu/active_layout_rows.lua', 'function M.rows('],
 	// 2. Emulate without installing: the engine, then the Studio host's port.
-	['emulate', 'windows', 'menu', 'windows/ui/menu/menu_layout.ahk', '_LAY_ChooseEmulation('],
+	['emulate', 'windows', 'menu', 'windows/layouts/ui/menu/layout.ahk', '_LAY_ChooseEmulation('],
 	[
 		'emulate',
 		'windows',
 		'engine',
-		'windows/modules/keymap/keylayout/keylayout_emulation.ahk',
+		'windows/layouts/engine/keylayout/emulation.ahk',
 		'KeylayoutEmulation_Boot('
 	],
 	[
 		'emulate',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/composer.ahk',
+		'windows/layouts/ui/layout_manager/composer.ahk',
 		'_LayoutComposer_Emulate('
 	],
 	[
 		'emulate',
 		'windows',
 		'studio',
-		'windows/ui/layout_manager/editor_window.ahk',
+		'windows/layouts/ui/layout_manager/editor_window.ahk',
 		'"emulate", LayMgrJsonBool_Of(true)'
 	],
 	[
 		'emulate',
 		'macos',
 		'engine',
-		'macos/modules/keymap/layout_emulation.lua',
+		'macos/layouts/engine/registry/emulation.lua',
 		'function M.key_down('
 	],
 	[
 		'emulate',
 		'macos',
 		'studio',
-		'macos/ui/layout_manager/init.lua',
+		'macos/layouts/ui/layout_manager/init.lua',
 		'emulate = _emulation_applier and function'
 	],
-	['emulate', 'linux', 'engine', 'linux/modules/keymap/layout_emulation.lua', 'function M.on_key('],
+	[
+		'emulate',
+		'linux',
+		'engine',
+		'linux/layouts/engine/registry/emulation.lua',
+		'function M.on_key('
+	],
 	[
 		'emulate',
 		'linux',
 		'studio',
-		'linux/ui/layout_manager/bridge.lua',
+		'linux/layouts/ui/layout_manager/bridge.lua',
 		'emulate = preferences and function'
 	],
 	// 3. Tuning: the AltGr layer, the number row and the accented letters on both bases.
-	['tune', 'windows', 'engine', 'windows/modules/keymap/layout.ahk', 'RegisterAltGrLayer('],
+	['tune', 'windows', 'engine', 'windows/layouts/engine/layout.ahk', 'RegisterAltGrLayer('],
 	[
 		'tune',
 		'windows',
 		'engine',
-		'windows/modules/keymap/layout.ahk',
+		'windows/layouts/engine/layout.ahk',
 		'AccentedShortcuts_Register()'
 	],
-	['tune', 'windows', 'menu', 'windows/ui/menu/menu_layout.ahk', '_LAY_NumberRowRows('],
+	['tune', 'windows', 'menu', 'windows/layouts/ui/menu/layout.ahk', '_LAY_NumberRowRows('],
 	[
 		'tune',
 		'macos',
 		'menu',
-		'macos/ui/menu/menu_keyboard_layout.lua',
+		'macos/layouts/ui/menu/keyboard_layout.lua',
 		'status().number_row == true'
 	],
-	['tune', 'macos', 'engine', 'macos/modules/keymap/number_row_live.lua', 'function M.apply('],
-	['tune', 'linux', 'menu', 'linux/ui/menu/menu_layouts.lua', 'status().number_row == true'],
-	['tune', 'linux', 'engine', 'linux/modules/keymap/number_row_live.lua', 'function M.set('],
+	[
+		'tune',
+		'macos',
+		'engine',
+		'macos/layouts/engine/emulation/number_row_live.lua',
+		'function M.apply('
+	],
+	['tune', 'linux', 'menu', 'linux/layouts/ui/menu/layouts.lua', 'status().number_row == true'],
+	[
+		'tune',
+		'linux',
+		'engine',
+		'linux/layouts/engine/emulation/number_row_live.lua',
+		'function M.set('
+	],
 	[
 		'tune',
 		'linux',
@@ -359,7 +419,7 @@ const PATHS = [
 		'tune',
 		'linux',
 		'engine',
-		'linux/modules/keymap/layout_emulation.lua',
+		'linux/layouts/engine/registry/emulation.lua',
 		'accented = Emulation.accented_choices(Accented.resolve(config), Accented.LETTERS)'
 	],
 	[
@@ -373,14 +433,14 @@ const PATHS = [
 		'tune',
 		'windows',
 		'engine',
-		'windows/modules/keymap/keylayout/keylayout_emulation.ahk',
+		'windows/layouts/engine/keylayout/emulation.ahk',
 		'return _ErgoptiLetterOr(Id, Letter)'
 	],
 	[
 		'tune',
 		'windows',
 		'engine',
-		'windows/modules/keymap/keylayout/keylayout_emulation.ahk',
+		'windows/layouts/engine/keylayout/emulation.ahk',
 		'KLE_Ergopti := LayoutCatalogue_IsErgopti(LocalCopy["Entry"])'
 	],
 	// The shared emulation: the AltGr layer alone runs over the OS layout.
@@ -499,8 +559,8 @@ function main() {
 	// Studio: the page sends each message, the shared bridge and the Windows host accept it.
 	const bridge = code('_shared/layouts/engine/manager_bridge.lua');
 	const windowsHost =
-		code('windows/ui/layout_manager/init.ahk') +
-		code('windows/ui/layout_manager/editor_window.ahk');
+		code('windows/layouts/ui/layout_manager/init.ahk') +
+		code('windows/layouts/ui/layout_manager/editor_window.ahk');
 	const page =
 		code('_shared/ui/layout_editor_window/script.js') + code('_shared/ui/layout_manager/script.js');
 	for (const message of STUDIO_MESSAGES) {

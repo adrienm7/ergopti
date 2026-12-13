@@ -42,7 +42,7 @@ local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
-local LayoutEmulation = require("modules.keymap.layout_emulation")
+local LayoutEmulation = require("layouts.engine.registry.emulation")
 local GameChatMode = require("hotstrings.engine.expander.game_chat_mode")
 local GameChat = require("layouts.engine.emulation.game_chat")
 local Terminators = require("layouts.engine.layers.terminators")
@@ -3185,7 +3185,7 @@ function M.tap_copy_statistics()
 end
 
 --- Starts the eventtap listeners and attaches them to the OS event queue.
---- Starts the layout emulation owner (modules/keymap/layout_emulation.lua) and
+--- Starts the layout emulation owner (layouts/engine/registry/emulation.lua) and
 --- game chat mode (hotstrings/engine/expander/game_chat_mode.lua) once
 --- per Lua VM, before the keymap tap: the tap rewrites key-downs through it. The
 --- boot calls it; a layout that cannot be emulated is logged by its owner and

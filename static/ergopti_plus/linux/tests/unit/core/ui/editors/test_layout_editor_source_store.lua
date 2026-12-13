@@ -11,7 +11,7 @@
 --- forwarding both operations to the real registry module. The editor's
 --- downloads (source_export) are written to the Downloads folder, never over a
 --- file there; the Windows twin replays the same cases
---- (windows/tests/unit/modules/keymap/test_layout_source_store.ahk).
+--- (windows/tests/unit/layouts/engine/registry/test_source_store.ahk).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -420,7 +420,7 @@ helpers.describe("layout manager bridge routes the layout editor", function()
 	end)
 
 	helpers.it("forwards both operations through the Linux bridge to its registry", function()
-		local Bridge = helpers.load_module("ui.layout_manager.bridge")
+		local Bridge = helpers.load_module("layouts.ui.layout_manager.bridge")
 		Bridge._reset()
 		local pushes, calls = {}, {}
 		local daemon_state = {

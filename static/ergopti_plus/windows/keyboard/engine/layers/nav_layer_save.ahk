@@ -12,7 +12,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. No window owns this save: the layout editor's « Apply the navigation
-;    layer » (ui/layout_manager/init.ahk) calls NavLayerSave_SaveAndApply, so
+;    layer » (layouts/ui/layout_manager/init.ahk) calls NavLayerSave_SaveAndApply, so
 ;    the save outlives the navigation layer editor window it used to live in.
 ; 2. The save refuses any text one of the three OS loaders would reject or
 ;    drop, so it can never write a layers.toml another machine reads

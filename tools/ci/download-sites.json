@@ -126,7 +126,7 @@
 			"why": "the owned HTTP client definitions; every caller is registered here"
 		},
 		{
-			"path": "static/ergopti_plus/linux/modules/keymap/layout_registry.lua",
+			"path": "static/ergopti_plus/linux/layouts/engine/registry/registry.lua",
 			"counts": {
 				"owned_http_download": 2
 			},

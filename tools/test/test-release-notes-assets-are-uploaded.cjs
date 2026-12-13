@@ -435,7 +435,7 @@ if (layoutSection < 0 || applicationSection <= layoutSection) {
 }
 
 // The Windows tray row « Download the Ergopti system layout » opens the asset
-// windows_system_layout.json names (modules/keymap/system_layout_install.ahk);
+// windows_system_layout.json names (layouts/engine/system_layout_install.ahk);
 // the exe no longer carries the elevated installer, so every release must link,
 // require and upload exactly that name, built by the package job.
 const windowsLayoutAsset = JSON.parse(

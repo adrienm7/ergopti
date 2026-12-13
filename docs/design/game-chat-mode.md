@@ -70,7 +70,7 @@ layout, so no per-game « letters » switch is built; the row stays greyed with
 ## Shared logic
 
 `_shared/layouts/engine/emulation/game_chat.lua` (macOS, Linux) and its twin
-`windows/modules/keymap/keylayout/game_chat.ahk` replay
+`windows/layouts/engine/keylayout/game_chat.ahk` replay
 `_shared/tests/corpus/layouts/game_chat_vectors.json`: prompt parsing and
 formatting, settings resolution, a game's keys, the state machine and the gates.
 
@@ -137,6 +137,6 @@ lost: the chat opened with the mouse, or closed by the game itself.
   permission, a native Wayland window. The chat key keeps working alone.
 
 Policy: `_shared/layouts/engine/emulation/game_chat_vision.lua` and its twin
-`windows/modules/keymap/keylayout/game_chat_vision.ahk`, pinned by
+`windows/layouts/engine/keylayout/game_chat_vision.ahk`, pinned by
 `_shared/tests/corpus/layouts/game_chat_vision_vectors.json`; the screen's
 verdict enters the state machine as `GameChat.vision(visible)`.

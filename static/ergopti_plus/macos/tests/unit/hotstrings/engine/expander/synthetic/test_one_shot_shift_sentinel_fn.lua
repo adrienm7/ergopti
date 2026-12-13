@@ -43,7 +43,7 @@ helpers.with_fresh_modules({
 	"core.text.engine.toml.codec",
 	"keyboard.engine.runtime.config",
 	"keyboard.engine.runtime.generator",
-	"modules.keymap.layout_registry",
+	"layouts.engine.registry.registry",
 	"core.text.engine.toml_codec",
 	"hotstrings.engine.expander.control_sentinels",
 	"layouts.engine.layers.control_signals",
@@ -68,7 +68,7 @@ helpers.with_fresh_modules({
 		read = SourceFile.read,
 		read_with_status = function(path) return SourceFile.read(path), "ok" end,
 	}
-	package.loaded["modules.keymap.layout_registry"] =
+	package.loaded["layouts.engine.registry.registry"] =
 		require("tests.support.active_layout_registry_fixture").new("ergopti", "iso")
 
 	local Config    = helpers.load_with_stubs("keyboard.engine.runtime.config")

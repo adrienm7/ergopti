@@ -939,7 +939,16 @@ function windowsStudioStrings(locale) {
 		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', `${name}.json`), 'utf8'));
 	const catalogue = { ...read('en'), ...read(locale) };
 	const source = fs.readFileSync(
-		path.join(ROOT, 'static', 'ergopti_plus', 'windows', 'ui', 'layout_manager', 'init.ahk'),
+		path.join(
+			ROOT,
+			'static',
+			'ergopti_plus',
+			'windows',
+			'layouts',
+			'ui',
+			'layout_manager',
+			'init.ahk'
+		),
 		'utf8'
 	);
 	const start = source.indexOf('LayoutManager_EditorStrings() {');

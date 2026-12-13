@@ -414,7 +414,16 @@ check(
 		'layout_editor_window: the optimizer opens its layout in « Éditer », with its intent'
 	);
 	const windowsHost = read(
-		path.join(REPO_ROOT, 'static', 'ergopti_plus', 'windows', 'ui', 'layout_manager', 'init.ahk')
+		path.join(
+			REPO_ROOT,
+			'static',
+			'ergopti_plus',
+			'windows',
+			'layouts',
+			'ui',
+			'layout_manager',
+			'init.ahk'
+		)
 	);
 	const editorStart = windowsHost.indexOf('LayoutManager_EditorStrings() {');
 	const editorStrings = windowsHost.slice(editorStart, windowsHost.indexOf('\n}\n', editorStart));

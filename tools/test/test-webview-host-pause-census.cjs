@@ -35,9 +35,9 @@ const RUNS_WHILE_PAUSED = '"RunsWhilePaused", true';
 // Every Windows window built on WebViewHost, by the file that opens it.
 const PAUSE_POLICY = Object.freeze({
 	// Ergopti Studio: saves, installs and emulates (LTP-03).
-	'windows/ui/layout_manager/editor_window.ahk': { configuration: true },
+	'windows/layouts/ui/layout_manager/editor_window.ahk': { configuration: true },
 	// Picks the emulated layout, a setting chosen while paused as from the tray.
-	'windows/ui/emulation_picker/init.ahk': { configuration: true },
+	'windows/layouts/ui/emulation_picker.ahk': { configuration: true },
 	// Removes the unused keys of config.toml (LTP-10).
 	'windows/settings/ui/cleanup.ahk': { configuration: true },
 	// Edits the user's workflows, as the menu would while paused (EDD-1).

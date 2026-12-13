@@ -69,6 +69,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "hotstrings",
 	DRIVER_ROOT .. "onboarding",
 	DRIVER_ROOT .. "keyboard",
+	DRIVER_ROOT .. "layouts",
 	helpers.shared(""),
 }
 

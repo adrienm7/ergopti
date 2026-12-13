@@ -112,7 +112,7 @@ M.CONTEXT_MENU_KARABINER_NAME = "application"
 --- event tap never sees Caps Lock held: macOS toggles the lock and reports only
 --- the flag change on a press. The macOS layout emulation takes this key's
 --- press and release as Caps Lock's and deletes both, so no application, lock
---- or light sees it (modules/keymap/layout_emulation.lua). F13 to F20 and the
+--- or light sees it (layouts/engine/registry/emulation.lua). F13 to F20 and the
 --- context-menu key are taken, F21 to F24 reach no application, and an untagged
 --- held key cannot carry a tag; keypad = is on no laptop or compact Apple
 --- keyboard and is absent from the physical-key registry, so no layout maps it.

@@ -78,7 +78,7 @@ end
 --- @return table port { start, stop, status, on_lost, closed }.
 function M.new(dependencies)
 	dependencies = dependencies or {}
-	local Source = require("adapters.installed_physical_source")
+	local Source = require("layouts.adapters.installed_physical_source")
 	local source = dependencies.source or Source.new()
 	local history = dependencies.history or require("modules.keystats.physical_history_session")
 	local timer = dependencies.timer or require("core.events.timer_scheduler")

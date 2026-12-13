@@ -32,7 +32,7 @@ local function exercise_shortcut_transaction(save_mode, mutation_mode, refuse_in
 		"menu.ui.builder.utils",
 		"menu.engine.manifest_menu",
 		"ui.menu.shortcut_utils",
-		"ui.menu.menu_keyboard_slots",
+		"layouts.ui.menu.keyboard_slots",
 		"menu.engine.manifest_reader",
 	}, function()
 		local enabled = true

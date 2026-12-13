@@ -61,7 +61,7 @@ helpers.describe("game chat mode wiring (macOS)", function()
 	end)
 
 	helpers.it("the layout menu gives the shared rows their chat port (game-chat-menu-port)", function()
-		local text = source("ui.menu.menu_keyboard_layout")
+		local text = source("layouts.ui.menu.keyboard_layout")
 		local rows = at(text, "EmulationRows.game_keys_rows({")
 		at(text, "chat = {", rows)
 		at(text, "edit = edit_chat_keys,", rows)

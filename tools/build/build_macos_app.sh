@@ -142,7 +142,7 @@ APP_PATH="$BUILD_DIR/$ERGOPTI_APP_BUNDLE"
 ZIP_PATH="$BUILD_DIR/$ERGOPTI_APP_BUNDLE.zip"
 LAUNCHER_DIR="$REPO_ROOT/static/ergopti_plus/macos/launcher"
 # The signed Lua module the owned runtime's capture loads from the bundle, below
-# the bundled driver root, at the path adapters/installed_physical_source.lua
+# the bundled driver root, at the path layouts/adapters/installed_physical_source.lua
 # derives (MODULE_RELATIVE).
 INSTALLED_SOURCE_MODULE="adapters/native/installed_physical_source.so"
 
@@ -481,7 +481,7 @@ assemble_native_runtime() {
 
 # The "Keyboard layout" menu installs the Ergopti keyboard layout from
 # static/ergopti/macos/bundles/, resolved relative to the driver root
-# (BUNDLES_RELDIR in ui/menu/menu_keyboard_layout.lua). Ship the newest bundle
+# (BUNDLES_RELDIR in layouts/ui/menu/keyboard_layout.lua). Ship the newest bundle
 # at that same repo-relative path: the menu only ever offers the highest
 # version, so older bundles would add weight and nothing else. A build without
 # a bundle would ship a menu that can only say "no bundle found", so it fails.
@@ -509,7 +509,7 @@ bundle_keyboard_layout() {
 }
 
 # The layout manager installs the Ergopti layouts offline from the keyboard-layout
-# registry shipped with the app (modules/keymap/layout_registry.lua), which it
+# registry shipped with the app (layouts/engine/registry/registry.lua), which it
 # resolves at the repository path mirrored under Resources: the folder of
 # _shared/layouts/data/defaults.json below the static tree. A build without it
 # would need the network to install the very layouts it ships, so it fails.

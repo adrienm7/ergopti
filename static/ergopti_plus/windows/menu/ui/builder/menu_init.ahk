@@ -279,7 +279,7 @@ _MI_LayoutRearmForPause() {
 
 
 ; ── Ergopti Studio 🎨 — one top-level command opening the layout editor window
-; (ui/layout_manager/editor_window.ahk), the same window as the layout submenu's
+; (layouts/ui/layout_manager/editor_window.ahk), the same window as the layout submenu's
 ; « Create or edit a layout… » row. A click made before input readiness waits in
 ; the startup admission like the other command rows, and it stays live while
 ; paused (EDD-1).

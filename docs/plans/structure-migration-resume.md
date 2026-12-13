@@ -51,7 +51,7 @@ same commit as each step or checkpoint. Times are Paris time.
     pieces (`run_managed_ollama_route_plan.py`, fixed in 6d389e9c51): grep
     the moved file's base name, not only its paths;
   - reds of this host that are not step fallout: the pinned-read offender
-    `unit/modules/keymap/test_layout_emulation_hotkeys.ahk` (dev
+    `unit/layouts/engine/registry/test_emulation_hotkeys.ahk` (dev
     0840531043), the macOS field-run contract (needs python3), the Linux
     shell messages test (Git Bash quoting) and the macOS source guard read
     meta test, which exceeds five minutes on /mnt under WSL.
@@ -143,7 +143,7 @@ same commit as each step or checkpoint. Times are Paris time.
   44026055910 on bf3d258699); compare failing names per job
   (scratchpad `compare.py`), not job conclusions. Dev reds at the S23–S25
   landing: Data and source contracts (the behavior owner
-  `windows/modules/keymap/keylayout/keylayout_emulation.ahk` needs its
+  `windows/layouts/engine/keylayout/emulation.ahk` needs its
   source review since dev 1bad3747cf; the steps keep dev's pin), Test
   infrastructure (`static/layouts/visualisation/ergopti_v2.2.json` missing
   from `.prettierignore` since dev c75c95f487), Distribution and updates

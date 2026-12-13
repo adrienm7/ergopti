@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; A held one-line notice centred at the top of a monitor, the Windows twin of
 ; macos/diagnostics/adapters/progress_banner.lua. The game chat indicator
-; (modules/keymap/keylayout/game_chat_mode.ahk) stays on it for a whole chat.
+; (layouts/engine/keylayout/game_chat_mode.ahk) stays on it for a whole chat.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Its own surface: the hotstring preview and the AI tooltip keep the shared

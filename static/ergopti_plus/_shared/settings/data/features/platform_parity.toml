@@ -77,7 +77,7 @@ technical = "Window Spy, ListVars and KeyHistory are AutoHotkey runtime tools an
 
 [reasons."platform_reason.accented_shortcuts_need_a_layout_file_on_macos"]
 kind = "os_equivalent"
-technical = "A macOS .keylayout carries its own Command and Control layers, so Cmd plus an accented key already resolves to the shortcut the layout gives it, and the macOS emulation (macos/modules/keymap/layout_emulation.lua) takes the chord from the emulated .keylayout's Command level too (Ergopti's: Z, X, C, V); macOS draws no letter picker, so it reads no [shortcuts] choice. Windows and Linux need the remap of Ctrl, Alt and Super chords on those keys, and apply the chosen letters under an emulated Ergopti-family layout too (keylayout_emulation.lua accented_choices, KeylayoutEmulation_ShortcutChar)."
+technical = "A macOS .keylayout carries its own Command and Control layers, so Cmd plus an accented key already resolves to the shortcut the layout gives it, and the macOS emulation (macos/layouts/engine/registry/emulation.lua) takes the chord from the emulated .keylayout's Command level too (Ergopti's: Z, X, C, V); macOS draws no letter picker, so it reads no [shortcuts] choice. Windows and Linux need the remap of Ctrl, Alt and Super chords on those keys, and apply the chosen letters under an emulated Ergopti-family layout too (keylayout_emulation.lua accented_choices, KeylayoutEmulation_ShortcutChar)."
 
 [reasons."platform_reason.layout_bundle_and_menubar_are_macos"]
 kind = "os_concept"
@@ -185,7 +185,7 @@ technical = "The Karabiner-Elements virtual HID keyboard type decides which keyc
 
 [reasons."platform_reason.layout_master_switch_is_windows"]
 kind = "driver_storage"
-technical = "Windows gates the whole layout section with its category switch (category_enabled.layout). macOS and Linux emulate layouts too (modules/keymap/layout_emulation.lua) but keep no category gate: the layout selection gates the layer switches, so « None » (emulated_layout empty, ergopti_variant none) leaves every key to the system layout."
+technical = "Windows gates the whole layout section with its category switch (category_enabled.layout). macOS and Linux emulate layouts too (layouts/engine/registry/emulation.lua) but keep no category gate: the layout selection gates the layer switches, so « None » (emulated_layout empty, ergopti_variant none) leaves every key to the system layout."
 
 [reasons."platform_reason.action_lookup_is_macos_dictionary"]
 kind = "os_api"
@@ -529,11 +529,11 @@ token = 'local function path_of(id, leaf) return "shortcuts." .. id .. "." .. le
 # The four emulated rows are read by a name built from the row id.
 # The key that types the real star joins the accented letters by its feature id.
 [owners.windows."shortcuts.star.*"]
-file = "static/ergopti_plus/windows/modules/keymap/layout/accented_shortcuts.ahk"
+file = "static/ergopti_plus/windows/layouts/engine/accented_shortcuts.ahk"
 token = '"star", "★"'
 
 [owners.windows."layout.pause_switch_enabled"]
-file = "static/ergopti_plus/windows/modules/keymap/pause_layout_switch.ahk"
+file = "static/ergopti_plus/windows/layouts/engine/emulation/pause_layout_switch.ahk"
 token = "PauseSwitchPolicyTarget(PauseLayoutSwitch_Settings(Features), Event)"
 
 

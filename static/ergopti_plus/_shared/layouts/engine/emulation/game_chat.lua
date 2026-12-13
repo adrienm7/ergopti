@@ -8,7 +8,7 @@
 --- Ergopti off (game mode), until the game's chat key opens its chat: Ergopti
 --- then types (chat mode) until Enter sends or Escape cancels, or the focus
 --- moves. macOS and Linux run this module; Windows runs its twin in
---- modules/keymap/keylayout/game_chat.ahk, and both replay
+--- layouts/engine/keylayout/game_chat.ahk, and both replay
 --- _shared/tests/corpus/layouts/game_chat_vectors.json.
 ---
 --- FEATURES & RATIONALE:

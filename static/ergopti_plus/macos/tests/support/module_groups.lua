@@ -48,7 +48,7 @@ M.GROUPS = {
 	} },
 	{ name = "meta", prefixes = { "tests/meta/" } },
 	{ name = "core", prefixes = {
-		"tests/unit/adapters/",
+		"tests/unit/layouts/",
 		"tests/unit/keyboard/",
 		"tests/unit/platform/",
 		"tests/unit/diagnostics/adapters/",

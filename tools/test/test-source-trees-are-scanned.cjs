@@ -5,14 +5,14 @@
  * MODULE: Source-Tree Scan Coverage Gate
  * DESCRIPTION:
  * Twenty meta-tests and tools enumerate a driver's source by a HARDCODED list of
- * top-level folders — `{ "adapters", "infra", "modules", "ui", "core", "platform", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard" }` and its
+ * top-level folders — `{ "adapters", "infra", "modules", "ui", "core", "platform", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts" }` and its
  * variants. Adding a new top-level tree makes every one of them quietly stop
  * covering it.
  *
  * This is not hypothetical. Extracting platform/ on 2026-08-02 moved 19 Windows
  * files out of modules/ and infra/, and the AHK suite went from 3626 tests to
  * 3607 with ZERO failures: test_ahk_brace_balance registers one case per file
- * under ["infra", "modules", "ui", "core", "platform", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard"], so nineteen cases simply stopped existing.
+ * under ["infra", "modules", "ui", "core", "platform", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts"], so nineteen cases simply stopped existing.
  * Nothing reported it. The suite's own floor ("at least one file checked") could
  * not fire, because the other three trees still had files.
  *
@@ -64,7 +64,8 @@ const CANONICAL_TREES = [
 	'gestures',
 	'hotstrings',
 	'onboarding',
-	'keyboard'
+	'keyboard',
+	'layouts'
 ];
 
 // Folders that legitimately sit beside the canonical trees. `apps`, `launcher`,
@@ -132,7 +133,7 @@ const tracked = trackedPaths
 // no tree scans. The structure step's folder gain adds it here because this
 // list names modules; take it out again in the step's follow-up.
 // It does not count toward the two names that make a list a tree list either:
-// a config path ({ "hotstrings", "modules" }) or a diagnostics scope list
+// a config path ({ "hotstrings", "modules", "layouts" }) or a diagnostics scope list
 // (["hotstrings", "ai", ...]) holds one real tree name beside it, and a port
 // list ({ "dictionary", "settings", "engine" }) names objects, not folders.
 const SECTION_FOLDERS = new Set(['dictionary', 'gestures', 'hotstrings', 'keyboard', 'onboarding']);
@@ -148,7 +149,8 @@ const REQUIRES_PLATFORM = [
 	'apps',
 	'clipboard',
 	'diagnostics',
-	'onboarding'
+	'onboarding',
+	'layouts'
 ];
 
 const incomplete = [];

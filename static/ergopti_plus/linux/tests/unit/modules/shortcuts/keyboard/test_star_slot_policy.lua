@@ -15,17 +15,17 @@ require("tests.lua.layouts.keyboard_assignment_contract")(helpers)
 
 --- Runs fn with a fake native capture reporting `rows` for the probed keys.
 local function with_capture(rows, fn)
-	local saved_capture = package.loaded["adapters.xkb_capture"]
+	local saved_capture = package.loaded["layouts.adapters.xkb_capture"]
 	local saved_source = package.loaded["modules.shortcuts.star_key_source"]
 	local state = { generation = 4 }
-	package.loaded["adapters.xkb_capture"] = {
+	package.loaded["layouts.adapters.xkb_capture"] = {
 		source_generation = function() return state.generation end,
 		direct_sources = function() return rows end,
 	}
 	package.loaded["modules.shortcuts.star_key_source"] = nil
 	local Source = require("modules.shortcuts.star_key_source")
 	local ok, err = pcall(fn, Source, state)
-	package.loaded["adapters.xkb_capture"] = saved_capture
+	package.loaded["layouts.adapters.xkb_capture"] = saved_capture
 	package.loaded["modules.shortcuts.star_key_source"] = saved_source
 	if not ok then error(err, 0) end
 end

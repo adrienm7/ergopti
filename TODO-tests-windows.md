@@ -304,7 +304,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       tick « Modèle (variables et actions) », save, reopen: the field shows the line break, no error, and
       `hotstrings.toml` holds `{enter}`; a ticked entry written with the Tab or arrow command chips becomes `{tab}`
       and `{key:left}`.
-- [ ] <!-- field-point: repeat_magic_own_text --> Repeat and magic keys with their own text (`modules/keymap/keylayout/source_emulation.ahk`, its 12 AHK tests
+- [ ] <!-- field-point: repeat_magic_own_text --> Repeat and magic keys with their own text (`layouts/engine/keylayout/source_emulation.ahk`, its 12 AHK tests
       pass on 2026-12-09): in a composed layout, a magic rule whose text is 256 characters (an emoji with a surrogate
       pair among them) types it whole in Notepad and in Edge with one press, and the keys typed right after still
       reach Ergopti (Windows did not drop the hook for `LowLevelHooksTimeout`); a repeat key with its own character

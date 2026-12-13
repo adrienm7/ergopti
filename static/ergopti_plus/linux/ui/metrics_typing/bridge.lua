@@ -82,9 +82,9 @@ end
 --- @param code integer evdev key code.
 --- @return string|nil legend nil when the key types nothing printable.
 local function default_legend(code)
-	local emulated = require("modules.keymap.layout_emulation").legend_for_evdev(code)
+	local emulated = require("layouts.engine.registry.emulation").legend_for_evdev(code)
 	if emulated ~= nil then return emulated end
-	local base = require("adapters.keyboard_layout").base_symbol(code)
+	local base = require("layouts.adapters.keyboard_layout").base_symbol(code)
 	return type(base) == "table" and base.text or nil
 end
 

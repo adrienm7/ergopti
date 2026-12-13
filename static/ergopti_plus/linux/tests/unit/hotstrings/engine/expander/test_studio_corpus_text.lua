@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local LayoutRegistry = helpers.load_module("modules.keymap.layout_registry")
+local LayoutRegistry = helpers.load_module("layouts.engine.registry.registry")
 local Registry = require("layouts.engine.registry.registry_core")
 
 local settings = assert(LayoutRegistry.settings())

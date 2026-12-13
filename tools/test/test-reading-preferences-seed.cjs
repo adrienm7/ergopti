@@ -301,7 +301,7 @@ assert.equal(
 	1,
 	'a Windows window that stops seeding the choices is found'
 );
-const manager = windows.find(([file]) => file === 'windows/ui/layout_manager/init.ahk');
+const manager = windows.find(([file]) => file === 'windows/layouts/ui/layout_manager/init.ahk');
 assert.ok(manager, 'the layout manager host is read');
 assert.deepEqual(
 	unseededProblems([[manager[0], manager[1].replaceAll('_i18n_locale=', '_i18n_unset=')]]),

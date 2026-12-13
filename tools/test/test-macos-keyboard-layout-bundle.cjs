@@ -8,7 +8,7 @@
  * the path its "Keyboard layout" menu resolves.
  *
  * ROOT CAUSE ENCODED:
- * ui/menu/menu_keyboard_layout.lua resolves BUNDLES_RELDIR against the driver
+ * layouts/ui/menu/keyboard_layout.lua resolves BUNDLES_RELDIR against the driver
  * root (static/ergopti_plus/macos/), which lands on static/ergopti/macos/bundles/.
  * build_macos_app.sh mirrored the driver and the shared tree but never that
  * directory, so the packaged menu could only say "No Ergopti bundle found" and
@@ -35,7 +35,7 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_REL = 'tools/build/build_macos_app.sh';
-const MENU_REL = 'static/ergopti_plus/macos/ui/menu/menu_keyboard_layout.lua';
+const MENU_REL = 'static/ergopti_plus/macos/layouts/ui/menu/keyboard_layout.lua';
 const DRIVER_REL = 'static/ergopti_plus/macos/';
 const SOURCE_BUNDLES_REL = 'static/ergopti/macos/bundles';
 

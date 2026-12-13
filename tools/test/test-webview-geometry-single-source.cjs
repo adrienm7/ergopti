@@ -240,7 +240,7 @@ for (const [name, source] of [
 // id → module file (relative to static/ergopti_plus/macos).
 const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
-	emulation_picker: 'ui/emulation_picker/init.lua',
+	emulation_picker: 'layouts/ui/emulation_picker.lua',
 	action_picker: 'ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
 	prompt_editor: 'ai/ui/prompt_editor/init.lua',
@@ -250,8 +250,8 @@ const MACOS_MODULES = {
 	personal_info_editor: 'hotstrings/ui/personal_info_editor/init.lua',
 	onboarding: 'onboarding/ui/init.lua',
 	paths_editor: 'settings/ui/menu/paths.lua',
-	layout_manager: 'ui/layout_manager/init.lua',
-	layout_editor_window: 'ui/layout_manager/init.lua',
+	layout_manager: 'layouts/ui/layout_manager/init.lua',
+	layout_editor_window: 'layouts/ui/layout_manager/init.lua',
 	healthcheck: 'diagnostics/ui/healthcheck/core.lua',
 	error_dialog: 'diagnostics/ui/error_dialog.lua',
 	field_report: 'diagnostics/ui/field_check/field_report_window.lua',
@@ -358,7 +358,7 @@ const WINDOWS_APPS = {
 		checks: (m) => [new RegExp(`\\bw${m.width}\\s+h${m.height}\\b`)]
 	},
 	layout_manager: {
-		file: 'ui/layout_manager/init.ahk',
+		file: 'layouts/ui/layout_manager/init.ahk',
 		checks: (m) => [new RegExp(`\\bw${m.width}\\s+h${m.height}\\b`)]
 	},
 	personal_info_editor: {
@@ -373,7 +373,7 @@ const WINDOWS_APPS = {
 		]
 	},
 	emulation_picker: {
-		file: 'ui/emulation_picker/init.ahk',
+		file: 'layouts/ui/emulation_picker.ahk',
 		// The WebViewHost base sizes the window from the manifest entry.
 		checks: () => [/WebViewHost\.TryOpen\(\s*"emulation_picker"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
 	},
@@ -389,7 +389,7 @@ const WINDOWS_APPS = {
 		checks: () => [/WebViewHost\.TryOpen\(\s*"user_workflows"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
 	},
 	layout_editor_window: {
-		file: 'ui/layout_manager/editor_window.ahk',
+		file: 'layouts/ui/layout_manager/editor_window.ahk',
 		// The layout editor's own window, opened through WebViewHost.TryOpen under
 		// its manifest id.
 		checks: () => [/WebViewHost\.TryOpen\(\s*"layout_editor_window"/]
@@ -722,7 +722,11 @@ for (const d of DRIVERS) {
 	) {
 		errors.push('macOS: ui_builder must read « maximized » and offer get_app_frame.');
 	}
-	if (!/frame = ui_builder\.get_app_frame\(geo\)/.test(read('macos/ui/layout_manager/init.lua'))) {
+	if (
+		!/frame = ui_builder\.get_app_frame\(geo\)/.test(
+			read('macos/layouts/ui/layout_manager/init.lua')
+		)
+	) {
 		errors.push('macOS: the Studio window must open at ui_builder.get_app_frame(geo).');
 	}
 }

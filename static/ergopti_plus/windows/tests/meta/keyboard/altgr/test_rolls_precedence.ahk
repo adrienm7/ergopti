@@ -15,7 +15,7 @@
 ;
 ; Two checks: the interpreter's rule itself, on two variants of a real hotkey
 ; fired by a synthetic key, so a wrong belief about it fails here; and the
-; registration ORDER the rule requires, scanned in modules/keymap/layout.ahk,
+; registration ORDER the rule requires, scanned in layouts/engine/layout.ahk,
 ; which registers top-level hotkeys and is not #Included by the headless runner
 ; (the SC138-prefix chord itself needs a physical AltGr/Kana key).
 ; ==============================================================================
@@ -47,13 +47,13 @@ _ARP_CallLinePos(Src, Name) {
 }
 
 _ARP_RollsRegisteredFirst() {
-	; Move-resilient: both call sites live in modules/keymap/layout.ahk; scope to the
+	; Move-resilient: both call sites live in layouts/engine/layout.ahk; scope to the
 	; modules tree so their relative registration order is preserved in the concat
-	Src := _DriverDirsConcat("modules", "hotstrings", "gestures/engine", "gestures/adapters", "diagnostics/engine/reports", "ai/engine")
+	Src := _DriverDirsConcat("modules", "layouts/engine", "hotstrings", "gestures/engine", "gestures/adapters", "diagnostics/engine/reports", "ai/engine")
 	PosLayer := _ARP_CallLinePos(Src, "RegisterAltGrLayer")
 	PosRolls := _ARP_CallLinePos(Src, "_RegisterRollsAltGrHotkeys")
-	Assert(PosLayer > 0, "RegisterAltGrLayer() call site must exist in modules/keymap/layout.ahk")
-	Assert(PosRolls > 0, "_RegisterRollsAltGrHotkeys() call site must exist in modules/keymap/layout.ahk")
+	Assert(PosLayer > 0, "RegisterAltGrLayer() call site must exist in layouts/engine/layout.ahk")
+	Assert(PosRolls > 0, "_RegisterRollsAltGrHotkeys() call site must exist in layouts/engine/layout.ahk")
 	Assert(PosRolls < PosLayer,
 		"_RegisterRollsAltGrHotkeys() must be called BEFORE RegisterAltGrLayer(): the earliest-created eligible variant fires, so a roll registered after the base rows is shadowed on SC138 & SC012 / SC138 & SC017 and the roll feature is silently dead (altgr-rolls-dead-precedence)")
 	; Registered first, a roll must stand down where its base row does.

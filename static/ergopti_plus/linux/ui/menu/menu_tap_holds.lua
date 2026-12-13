@@ -439,7 +439,7 @@ local function _build_tap_holds(ctx)
 			Logger.error(LOG, "No webview manager in the menu context — Ergopti Studio cannot open.")
 			return
 		end
-		require("ui.layout_manager.bridge").open_editor_window(ctx.webview, { nav = true })
+		require("layouts.ui.layout_manager.bridge").open_editor_window(ctx.webview, { nav = true })
 	end
 
 	local rows = ManifestMenu

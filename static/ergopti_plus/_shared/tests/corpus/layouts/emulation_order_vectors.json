@@ -1,5 +1,5 @@
 {
-	"_comment": "The order of the registry layouts in « Layout to emulate › Others… » (EMU-01), replayed by macOS and Linux (_shared/layouts/engine/emulation/menu.lua through _shared/core/text/engine/fold_collation.lua) and Windows (windows/ui/menu/menu_layout.ahk _LAY_SortByName, StrCompare(..., \"Locale\")), so the three pickers list the layouts alike. layouts: the catalogue's entries in its own order; expected: their ids as the picker lists them, case and accents ignored first, then the unaccented spelling before the accented one.",
+	"_comment": "The order of the registry layouts in « Layout to emulate › Others… » (EMU-01), replayed by macOS and Linux (_shared/layouts/engine/emulation/menu.lua through _shared/core/text/engine/fold_collation.lua) and Windows (windows/layouts/ui/menu/layout.ahk _LAY_SortByName, StrCompare(..., \"Locale\")), so the three pickers list the layouts alike. layouts: the catalogue's entries in its own order; expected: their ids as the picker lists them, case and accents ignored first, then the unaccented spelling before the accented one.",
 	"cases": [
 		{
 			"name": "the shipped registry lists bépo among the b",

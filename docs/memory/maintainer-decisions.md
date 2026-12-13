@@ -198,7 +198,7 @@ hotstring switch are open in TODO.md. Mechanisms, one source each:
 
 - The route table and the held-key rule are
   `_shared/layouts/engine/emulation/game_keys.lua` and its Windows twin
-  `windows/modules/keymap/keylayout/game_keys.ahk`, held together by
+  `windows/layouts/engine/keylayout/game_keys.ahk`, held together by
   `_shared/tests/corpus/layouts/game_keys_vectors.json`.
 - Held keys in the emulation (the bug: Windows sent each emulated character as
   a `{Text}` Unicode packet, scan code 0, down and up at once; Linux typed a tap
@@ -219,7 +219,7 @@ hotstring switch are open in TODO.md. Mechanisms, one source each:
   keys through (`GameKeys_PassThrough`). Linux emulation `letters` holds the
   session layout's key; `physical` in a game switches the session to the
   installed Ergopti XKB layout while the game has the focus
-  (`modules/keymap/game_keys_focus.lua`), and is greyed with
+  (`layouts/engine/game_keys_focus.lua`), and is greyed with
   `platform_reason.game_keys_physical_needs_installed_layout` without one.
   macOS keeps the physical key code (`physical`) or rewrites the down, repeat
   and up key codes to the input source's key of the character (`letters`),
@@ -255,7 +255,7 @@ are a sibling map of `game_keys_apps` (W3C codes of the physical-key registry,
 QWERTY names), so the released per-game « physical »/« letters » values keep
 their meaning. Design: [docs/design/game-chat-mode.md](../design/game-chat-mode.md);
 machine `_shared/layouts/engine/emulation/game_chat.lua` and its twin
-`windows/modules/keymap/keylayout/game_chat.ahk`, pinned by
+`windows/layouts/engine/keylayout/game_chat.ahk`, pinned by
 `_shared/tests/corpus/layouts/game_chat_vectors.json`. Optional visual chat
 detection through the screen vision service (phase 2, `layout.game_chat_vision`:
 a reference image of the open chat box, matched in its region of the game
@@ -300,13 +300,13 @@ Mechanisms, one source each:
   the picker and the layout manager all record it); « None » is never recorded. Their length is `emulation.recent_count` of
   `_shared/layouts/data/defaults.json` (3).
 - The rows: `_shared/layouts/engine/emulation/recents.lua` and `menu.lua`
-  (macOS, Linux), `windows/modules/keymap/keylayout/emulation_recents.ahk` and
-  `ui/menu/menu_layout.ahk`, held together by
+  (macOS, Linux), `windows/layouts/engine/keylayout/emulation_recents.ahk` and
+  `layouts/ui/menu/layout.ahk`, held together by
   `_shared/tests/corpus/layouts/emulation_recents_vectors.json`; the separator
   and « Others… » are the manifest's `layout_emulation_others_commands`.
 - The picker's page contract is `_shared/layouts/engine/emulation/picker_session.lua`
-  (macOS `ui/emulation_picker/init.lua`, Linux `ui/emulation_picker/bridge.lua`)
-  and its Windows twin `EmulationPickerSession` (`ui/emulation_picker/init.ahk`):
+  (macOS `layouts/ui/emulation_picker.lua`, Linux `layouts/ui/emulation_picker.lua`)
+  and its Windows twin `EmulationPickerSession` (`layouts/ui/emulation_picker.ahk`):
   only a choice it offered, for its own session token, is written.
 
 Linux exports the group as dbusmenu radio items; the macOS menu bar
@@ -2175,7 +2175,7 @@ pins the refusal.
 
 Decided by the maintainer on 2026-11-11: a change of the Windows keyboard-layout
 registry must be seen immediately, not only at the one-second layout poll's
-next capture. `modules/keymap/layout_registry_watch.ahk` arms
+next capture. `layouts/engine/registry/watch.ahk` arms
 `RegNotifyChangeKeyValue` (subtree, names and values) on `HKCU\Keyboard Layout`
 and `KLS_LAYOUTS_KEY`, one auto-reset event each. AutoHotkey has one thread and
 a thread-pool wait would call back on another, so the driver polls the events
@@ -2555,7 +2555,7 @@ system layout and Ergopti types the selected layout over it, with the same
 options and menu rows as Windows (layers, rows, number-row ordering and edge
 keys, dead keys, AltGr, the shortcut chords' Command level, the magic key).
 macOS and Linux run one shared engine, `_shared/layouts/engine/composer/keylayout_emulation.lua`,
-the twin of `windows/modules/keymap/keylayout/keylayout_emulation.ahk`; the
+the twin of `windows/layouts/engine/keylayout/emulation.ahk`; the
 three replay `_shared/tests/corpus/layouts/keylayout_vectors.json` (the
 cross-OS oracle) and the Lua drivers `emulation_vectors.json` for the options.
 The built-in Ergopti variants are emulated from their registry `.keylayout`
@@ -2593,7 +2593,7 @@ Plasma keyboard daemon over D-Bus, or setxkbmap; other Wayland compositors show
 system is on every OS: macOS from the `.bundle` rows (`layout_bundle`), Linux
 for the user from the layout manager (install.sh on Xorg), and Windows from
 Layout > « Download the Ergopti system layout installer » (`layout_system_install`,
-`windows/modules/keymap/system_layout_install.ahk`). The Windows installer is
+`windows/layouts/engine/system_layout_install.ahk`). The Windows installer is
 UNSIGNED by decision (2026-11-06), and the row's label says it; since 2026-11-07
 (confirmed 2026-11-08, below) the row opens its download instead of running it. Its keyboard DLL is
 generated from the registry `.keylayout` (`codegen-windows-keyboard-layout.cjs`,
@@ -3329,7 +3329,7 @@ not a settled rewrite. Pinned by `test_common_autocorrection_migration.ahk`
 ## The Windows keyboard DLL folders are genuinely per-driver (2026-11-07, confirmed 2026-11-08)
 
 Proposed by the coordinator on 2026-11-07, confirmed by the maintainer on 2026-11-08.
-`windows/native/keyboard_layout` (the keyboard DLL sources generated from the
+`windows/layouts/native` (the keyboard DLL sources generated from the
 .keylayout) and `windows/vendor/keyboard_layout` (its elevated installer) exist
 on Windows only: macOS and Linux install the .keylayout and XKB files
 themselves and build no DLL. `test-driver-tree-parity.cjs` records them by
@@ -3708,7 +3708,7 @@ Ergopti from the layout manager restarted the daemon, « Reload requested by
 the paths editor », and closed the window the user was in): an install,
 update or removal reloads only what it changes, so the layout manager window
 stays open and shows the result. Linux
-(`linux/ui/layout_manager/layout_change.lua`, for the window and the tray's
+(`linux/layouts/ui/layout_manager/change.lua`, for the window and the tray's
 window-less Ergopti rows): the emulation reloads when the layout is the
 emulated one, a layout shipping a hotstring extension reloads the hotstring
 catalogue in process (the daemon state's `reload_layout_extensions`, which

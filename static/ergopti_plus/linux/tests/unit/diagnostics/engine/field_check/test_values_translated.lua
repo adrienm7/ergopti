@@ -41,14 +41,14 @@ local PRODUCERS = {
 	"_shared/layouts/engine/composer/check_core.lua",
 	"_shared/core/network/engine/field_check_network.lua",
 	"linux/core/network/adapters/check_ports.lua",
-	"linux/modules/keymap/composer_check.lua",
+	"linux/layouts/engine/composer/check.lua",
 	"linux/diagnostics/engine/field_check/setup_check.lua",
 	"linux/diagnostics/engine/field_check/tray_check.lua",
 	"linux/diagnostics/engine/field_check/session_check.lua",
 	"linux/diagnostics/adapters/bus_query.lua",
 	"linux/diagnostics/ui/field_check/window.lua",
-	"macos/modules/keymap/composer_check.lua",
-	"windows/ui/layout_manager/composer_check.ahk",
+	"macos/layouts/engine/composer/check.lua",
+	"windows/layouts/ui/layout_manager/composer_check.ahk",
 	"windows/diagnostics/ui/field_check/network_check.ahk",
 }
 
@@ -92,7 +92,7 @@ local function emitted_values()
 	-- The Linux registry's failure codes live in the layout defaults (registry.failures).
 	local defaults = Json.decode(read(SHARED .. "layouts/data/defaults.json"))
 	for _, code in pairs(defaults.registry.failures) do add(code) end
-	for code in read(ROOT .. "linux/modules/keymap/managed_python.lua"):gmatch("\"(python_[%l_]+)\"") do add(code) end
+	for code in read(ROOT .. "linux/layouts/engine/managed_python.lua"):gmatch("\"(python_[%l_]+)\"") do add(code) end
 	-- The sanitizer puts this marker in place of any private value.
 	add(Report.REDACTED)
 	return values

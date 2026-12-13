@@ -124,10 +124,10 @@ for (const key of keys) {
 // SC029 any more (the retired instant-screenshot hotkey did).
 const entry = read(AHK_ENTRY);
 const tapAt = entry.indexOf('#Include modules/shortcuts/tap_keys.ahk');
-const layoutAt = entry.indexOf('#Include modules/keymap/layout.ahk');
+const layoutAt = entry.indexOf('#Include layouts/engine/layout.ahk');
 check(
 	tapAt > 0 && layoutAt > tapAt,
-	'ErgoptiPlus.ahk must include modules/shortcuts/tap_keys.ahk before modules/keymap/layout.ahk'
+	'ErgoptiPlus.ahk must include modules/shortcuts/tap_keys.ahk before layouts/engine/layout.ahk'
 );
 check(!/^SC029::/m.test(read(AHK_WIN)), 'modules/shortcuts/win.ahk must not bind SC029 itself');
 

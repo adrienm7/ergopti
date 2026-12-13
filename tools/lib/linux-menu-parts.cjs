@@ -47,7 +47,7 @@ const PART_MODULES = new Set([
 	'gestures.ui.menu.gestures',
 	'hotstrings.ui.menu.hotstrings',
 	'settings.ui.menu.language',
-	'ui.menu.menu_layouts',
+	'layouts.ui.menu.layouts',
 	'ai.ui.menu.llm',
 	'ui.menu.menu_metrics',
 	'menu.ui.builder.quit',

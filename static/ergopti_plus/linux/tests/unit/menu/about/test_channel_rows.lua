@@ -146,7 +146,7 @@ helpers.describe("tray (linux): one tray build reads the login startup once", fu
 	-- The Layout submenu's choice rows and six switch rows each read and
 	-- decoded config.toml: seven reads of the user's file per rebuild.
 	helpers.it("(menu-rebuild-budget) one build reads the layout emulation settings once", function()
-		local Preferences = require("infra.layout_emulation_preferences")
+		local Preferences = require("layouts.engine.registry.emulation_preferences")
 		local real_snapshot = Preferences.snapshot
 		local reads = 0
 		Preferences.snapshot = function(...) reads = reads + 1; return real_snapshot(...) end

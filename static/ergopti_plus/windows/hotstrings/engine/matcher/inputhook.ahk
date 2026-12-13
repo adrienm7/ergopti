@@ -190,7 +190,7 @@ global _PREFIX_WATCHER_CATEGORIES := [
 ; The PrefixWatcher now delegates to WrapSymbols_GetActivePairs() (wrap_symbols_config.ahk)
 ; so the user can enable/disable individual symbols from the menu without a Reload.
 ; This global is kept as a compile-time constant for the legacy WrapTextIfSelected()
-; call in modules/keymap/layout.ahk (Win+O gesture) which does not use the active-pairs path.
+; call in layouts/engine/layout.ahk (Win+O gesture) which does not use the active-pairs path.
 global _UIA_WRAP_PAIRS := Map(
     "(", Map("left", "(", "right", ")"),
     ")", Map("left", "(", "right", ")"),
@@ -1480,7 +1480,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			return
 		}
 		; A game in game mode: no hotstring, no AI mirror, no dictionary
-		; (modules/keymap/keylayout/game_chat_mode.ahk).
+		; (layouts/engine/keylayout/game_chat_mode.ahk).
 		if !GameChatMode_TypingOn() {
 			_PrefixRevokeIncompleteFragments()
 			_PrefixRecordMagicOutcome(Char, "game_mode")

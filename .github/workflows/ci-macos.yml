@@ -1254,8 +1254,8 @@ jobs:
             "$driver/launcher/Sources/ErgoptiPlus/KeyboardSourceProbe.swift"
             "$driver/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift"
             "$driver/launcher/Sources/ErgoptiPlus/main.swift"
-            "$driver/adapters/input_source_selector.lua"
-            "$driver/modules/keymap/input_sources.lua"
+            "$driver/layouts/adapters/input_source_selector.lua"
+            "$driver/layouts/engine/input_sources.lua"
             "tools/diagnostics/input_source_xctest_isolation.py"
             "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
           )

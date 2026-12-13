@@ -8,7 +8,7 @@
 --- by the game itself or opened with the mouse. The chat key stays the instant
 --- trigger (a look comes too late for the first keystrokes); a look only
 --- corrects. macOS and Linux run this module; Windows runs its twin in
---- modules/keymap/keylayout/game_chat_vision.ahk, and both replay
+--- layouts/engine/keylayout/game_chat_vision.ahk, and both replay
 --- _shared/tests/corpus/layouts/game_chat_vision_vectors.json.
 ---
 --- FEATURES & RATIONALE:

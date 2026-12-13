@@ -282,7 +282,7 @@ check(
 // A chord is a sequence on the three drivers (the maintainer, 2026-11-17):
 // AltGr pressed, then the slot's key, with no other key between. Typing AltGr
 // symbols then Enter before AltGr is up is text.
-const altgrAhk = read('windows', 'modules', 'keymap', 'layout', 'layout_altgr.ahk');
+const altgrAhk = read('windows', 'layouts', 'engine', 'registry', 'altgr.ahk');
 const ahkCriteria = [
 	'ScriptAltGrChordRunsSlot',
 	'ScriptAltGrKanaChordRunsSlot',

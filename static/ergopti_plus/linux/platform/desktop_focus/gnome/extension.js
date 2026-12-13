@@ -43,7 +43,7 @@ const INTERFACE = 'org.ergopti.Focus1';
 // How long the shell waits for the worker to take one report; the worker's own
 // bus calls have their bound in platform/focus/compositor_focus.lua.
 const REPORT_TIMEOUT_MS = 1000;
-// Pinned by the same test against adapters/input_source_switch.lua, which calls them.
+// Pinned by the same test against layouts/adapters/input_source_switch.lua, which calls them.
 const INPUT_SOURCE_PATH = '/org/ergopti/InputSource';
 const INPUT_SOURCE_INTERFACE = 'org.ergopti.InputSource1';
 const INPUT_SOURCE_XML = `<node>

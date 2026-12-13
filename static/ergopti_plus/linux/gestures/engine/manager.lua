@@ -498,7 +498,7 @@ local OPEN_WINDOW_OPENER = {
 	[ConfigKeys.COMMAND.HEALTHCHECK] = function() return require("diagnostics.ui.healthcheck.bridge").open() end,
 	-- Opened by open_layer_editor only, so on its navigation layer.
 	["layout_editor_window"] = function()
-		return require("ui.layout_manager.bridge").open_editor_window(require("core.ui.ui.webview_manager"),
+		return require("layouts.ui.layout_manager.bridge").open_editor_window(require("core.ui.ui.webview_manager"),
 			{ nav = true })
 	end,
 }

@@ -23,8 +23,8 @@ local SOURCE = '[layout]\ndirect_access_digits = "digits"\nnumber_row_reorder_ed
 
 local function with_scope(body)
 	Sandbox.with_config(SOURCE, function(path)
-		local names = { "settings.engine.paths", "infra.keyboard_layout_scope", "infra.number_row_preferences",
-			"modules.keymap.layout_emulation" }
+		local names = { "settings.engine.paths", "layouts.engine.keyboard_layout_scope", "layouts.engine.emulation.number_row_preferences",
+			"layouts.engine.registry.emulation" }
 		local previous = {}
 		for _, name in ipairs(names) do previous[name] = package.loaded[name]; package.loaded[name] = nil end
 		local controls = { reloads = 0 }
@@ -32,7 +32,7 @@ local function with_scope(body)
 		local ok, err = pcall(function()
 			package.loaded["settings.engine.paths"] = { config = function() return path end }
 			-- The real emulation owner would reach the session: every case counts its reloads.
-			package.loaded["modules.keymap.layout_emulation"] = {
+			package.loaded["layouts.engine.registry.emulation"] = {
 				reload_if_started = function() controls.reloads = controls.reloads + 1; return true end,
 			}
 			local files = {
@@ -43,7 +43,7 @@ local function with_scope(body)
 					return Writer.publish_if_unchanged(target, content, nil, expected)
 				end,
 			}
-			local Scope = require("infra.keyboard_layout_scope")
+			local Scope = require("layouts.engine.keyboard_layout_scope")
 			local owner = Scope.new({ path = path, backup_path = backup, files = files })
 			body(owner, controls, path, backup, Scope)
 		end)
@@ -59,7 +59,7 @@ end
 --- @return table state { loads, answer(ok, code) }
 local function fake_live(options)
 	options = options or {}
-	local Preferences = require("infra.number_row_preferences")
+	local Preferences = require("layouts.engine.emulation.number_row_preferences")
 	local state = { loads = {} }
 	local live = {
 		stored = function() return Preferences.settings() end,

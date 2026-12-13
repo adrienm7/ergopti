@@ -4,7 +4,7 @@
 # Ships the layout manager's XKB helpers with the installed driver: the
 # conversion data (keysym table, symbols template, key types) and the user XKB
 # installer with the two modules it imports. The daemon looks for them below
-# the driver root (modules/keymap/layout_registry.lua converter_data_path and
+# the driver root (layouts/engine/registry/registry.lua converter_data_path and
 # installer_path). The release tarball and every package already carry them
 # below linux/ (tools/build/build-linux-driver.sh stages them with this file);
 # a source checkout keeps them in static/ergopti/linux, outside the copied

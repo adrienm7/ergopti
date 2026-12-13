@@ -580,7 +580,7 @@ assert.ok(
 );
 // layout.emulated_layout is a Linux feature since the maintainer decision of
 // 2026-11-06 (layout emulation on the three OS): the daemon types the chosen
-// .keylayout over the session's XKB layout (modules/keymap/layout_emulation.lua).
+// .keylayout over the session's XKB layout (layouts/engine/registry/emulation.lua).
 const emulatedLayout = rows.find((row) => row.path === 'layout.emulated_layout');
 assert.ok(
 	emulatedLayout && emulatedLayout.status === 'claimed_supported',

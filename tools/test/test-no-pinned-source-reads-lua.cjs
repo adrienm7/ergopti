@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * macOS twin of test-no-pinned-source-reads.cjs (the AHK ratchet). Freezes the
  * count of macOS tests that name a driver SOURCE file by a hardcoded path —
- * "modules/keymap/input_sources.lua" and the like — instead of loading the
+ * "layouts/engine/input_sources.lua" and the like — instead of loading the
  * module and asserting behaviour, or scanning via the move-resilient
  * symbol-keyed helper. These path-pinned introspection tests are the macOS half
  * of the #1 refactor pain: a `git mv` of the cited file breaks them with a path

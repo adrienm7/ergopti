@@ -1247,7 +1247,7 @@ end
 -- source the boot registered stays out of this file's crowded top-level locals.
 local resolve_current_layout_actions
 do
-	local Layout = require("modules.keymap.layout")
+	local Layout = require("layouts.engine.layout")
 	local registered_source = nil -- The user's virtual keyboard choice the boot registered, or nil
 
 	--- Registers the owner of the user's virtual keyboard choice (config.toml
@@ -3249,7 +3249,7 @@ function M.set_game_apps_source(source)
 end
 
 --- Registers the owner of the emulated layout's level on Caps Lock
---- (modules/keymap/layout_emulation.lua caps_lock_level), which each
+--- (layouts/engine/registry/emulation.lua caps_lock_level), which each
 --- regeneration reads: while it holds a custom modifier there (Neo 2's Mod3)
 --- the generator relays Caps Lock to it. Before the registration a deploy
 --- relays nothing.
@@ -3685,7 +3685,7 @@ end
 function M.virtual_keyboard_form()
 	if not _state or _state.enabled ~= true then return nil end
 	if _state.virtual_keyboard_type == nil then return nil end
-	local Layout = require("modules.keymap.layout")
+	local Layout = require("layouts.engine.layout")
 	return Layout.arrival_form(_state.virtual_keyboard_type,
 		_state.virtual_keyboard_product or Layout.default_virtual_keyboard_product())
 end

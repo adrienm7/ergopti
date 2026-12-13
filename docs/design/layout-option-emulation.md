@@ -27,8 +27,8 @@ named machine before the slice that depends on it starts.
 
 ## 1. What Windows does today (the behaviour all three must type)
 
-Read in `windows/modules/keymap/layout/layout_shift_caps.ahk`,
-`number_row_send.ahk`, `modules/keymap/layout.ahk` and the shared policy
+Read in `windows/layouts/engine/registry/shift_caps.ahk`,
+`number_row_send.ahk`, `layouts/engine/layout.ahk` and the shared policy
 `_shared/settings/data/features/number_row_policy.ahk`.
 
 - `layout.direct_access_digits` is an enum: `native` (default), `digits`,
@@ -203,7 +203,7 @@ Result of the second version (macOS 26.6.2, arm64):
 - A bundle with a made-up identifier was not listed at all.
 
 What the repository already does on this Mac, and why it works: the driver never calls
-`TISEnableInputSource` for a layout. `macos/modules/keymap/input_sources.lua` adds
+`TISEnableInputSource` for a layout. `macos/layouts/engine/input_sources.lua` adds
 `{InputSourceKind = "Keyboard Layout", "KeyboardLayout ID" = <integer id of the
 .keylayout>, "KeyboardLayout Name" = <name>}` to `AppleEnabledInputSources` of
 `com.apple.HIToolbox` (`defaults export`, edit, `defaults import`) and restarts
@@ -247,7 +247,7 @@ Implemented (30 October), macOS:
   `defaultIndex`) is first routed to a verbatim copy of it, so shortcuts keep the layout's
   cells. `tools/test/test-keylayout-row-options.cjs` converts the edited file and requires
   the converter's own output for the same options.
-- `macos/modules/keymap/layout_rows_build.lua` is the sequence above with the preferences
+- `macos/layouts/engine/registry/rows_build.lua` is the sequence above with the preferences
   route in step 4 (P5) instead of `TISEnableInputSource`, and with step 6 as the launcher's
   `--keyboard-source-probe` on the exact selected source (base level; the swap is visible
   there). Builds are `~/Library/Keyboard Layouts/ErgoptiRows-<n>.keylayout`, named
@@ -270,7 +270,7 @@ layout into `$XDG_CONFIG_HOME/xkb` (symbols, `rules/evdev` with the types rule,
 `gsettings` on GNOME, `kwriteconfig` plus a reload on KDE, and `setxkbmap` for a
 **system-installed** layout on X11; wlroots-style compositors only get printed
 configuration lines. The daemon already captures the live XKB keymap
-(`infra/xkb_keymap.lua`).
+(`layouts/engine/xkb_keymap.lua`).
 
 Verified here:
 
@@ -390,7 +390,7 @@ Answers from the container proofs of 2026-11-11
   module) put their own layout list back when a keyboard appears, and GNOME
   also on any input-sources setting change; a layout switch keeps the loaded
   keymap (`run_x11_reapply_live.sh`). The daemon re-applies the user-tree
-  layout after those events (`modules/keymap/x11_layout_reapply.lua`: an X11
+  layout after those events (`layouts/engine/emulation/x11_layout_reapply.lua`: an X11
   keymap watch worker, one read per settled burst, at most three re-applies
   a minute, then it stops for the session with a warning).
 
@@ -406,7 +406,7 @@ own path, so there is one source? Findings from reading the code (not run on a P
 - The options already have one source on every OS: the two `[layout]` keys of
   `config.toml` (`direct_access_digits`, `number_row_reorder_edges`). Windows reads
   them in `NumberRowEffectiveMode` / `NumberRowEdgesEffective`; Linux now reads them
-  through `infra/number_row_preferences.lua`. `rows` in `composition.json` is only the
+  through `layouts/engine/emulation/number_row_preferences.lua`. `rows` in `composition.json` is only the
   page's copy of those two values, written when the page compiles; no driver needs to
   read it. Reading it on Windows would add a second source, not remove one.
 - Applying the options twice is harmless, so a compiled file that already carries

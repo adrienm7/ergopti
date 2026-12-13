@@ -11,7 +11,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. No window owns this save: the layout editor's « Apply the navigation
----    layer » (ui/layout_manager/bridge.lua) calls apply_text, so the save
+---    layer » (layouts/ui/layout_manager/bridge.lua) calls apply_text, so the save
 ---    outlives the navigation layer editor window it used to live in.
 --- 2. Only the apply call knows which engine carries the layer, so the Linux
 ---    part stays this thin.

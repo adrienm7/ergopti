@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Replays _shared/tests/corpus/layouts/game_keys_vectors.json against
 --- `layouts.engine.emulation.game_keys`, which the Windows twin
---- (windows/modules/keymap/keylayout/game_keys.ahk) replays too, so the three
+--- (windows/layouts/engine/keylayout/game_keys.ahk) replays too, so the three
 --- drivers resolve the same « Touches de jeu » choice, take the same route
 --- and send the same keys held. Both Lua drivers register it with their own
 --- paths.

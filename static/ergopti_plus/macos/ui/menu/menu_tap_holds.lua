@@ -1422,7 +1422,7 @@ function M.build(ctx)
 		-- Required on the click: Ergopti Studio, on the source's navigation layer,
 		-- loads the layer data and its window stack, which a menu build has no use for.
 		[ConfigKeys.COMMAND.EDIT_NAV_LAYER] = function()
-			return require("ui.layout_manager").open_editor_on_nav({ karabiner = karabiner })
+			return require("layouts.ui.layout_manager").open_editor_on_nav({ karabiner = karabiner })
 		end,
 	}
 

@@ -309,7 +309,7 @@ local LOG = "ergopti_hotstrings"
 local engine_mod        = require("hotstrings.engine.engine")
 local hotstrings_config = require("hotstrings.engine.catalogue.config")
 local injector          = require("hotstrings.engine.injector")
-local keyboard_layout   = require("adapters.keyboard_layout")
+local keyboard_layout   = require("layouts.adapters.keyboard_layout")
 local MagicKey          = require("hotstrings.engine.magic_key")
 local RepeatKey         = require("hotstrings.engine.repeat_key")
 
@@ -440,11 +440,11 @@ local shutdown = ShutdownCoordinator.new({
 			-- A quit switches to the pause layout first; the exit waits for it.
 			name = "pause layout switch",
 			stop = function()
-				local switch = package.loaded["modules.keymap.pause_layout_switch"]
+				local switch = package.loaded["layouts.engine.emulation.pause_layout_switch"]
 				return not switch or not switch.is_initialised() or switch.is_settled()
 			end,
 			when_settled = function(callback)
-				local switch = package.loaded["modules.keymap.pause_layout_switch"]
+				local switch = package.loaded["layouts.engine.emulation.pause_layout_switch"]
 				if not switch or not switch.is_initialised() then callback(); return true end
 				switch.when_settled(callback)
 				return true
@@ -522,7 +522,7 @@ local shutdown = ShutdownCoordinator.new({
 				return function()
 					if not resolved then
 						resolved = true
-						registry = package.loaded["modules.keymap.layout_registry"]
+						registry = package.loaded["layouts.engine.registry.registry"]
 						stop = registry and registry.shutdown
 					end
 					return not registry or stop() == true
@@ -962,7 +962,7 @@ privacy_owners.tray_quit = require("core.lifecycle.engine.shutdown.quit_request"
 	abandon_reload = abandon_reload,
 	writer_active = function() return require("settings.engine.scope.registry").pending() end,
 	publication_pending = function() return hotstrings_config.publication_pending() end,
-	apply_pause_layout = function() require("modules.keymap.pause_layout_switch").quit_safely() end,
+	apply_pause_layout = function() require("layouts.engine.emulation.pause_layout_switch").quit_safely() end,
 	report_update_quit = function(reason) require("infra.updater_boot_ready").report_quit(reason) end,
 	schedule = function(seconds, callback)
 		return TimerScheduler.after(seconds, callback).armed == true
@@ -1429,10 +1429,10 @@ local function main()
 
 	-- The desktop layout a pause, a resume and a quit switch to (Layout menu).
 	do
-		local InputSourceSwitch = require("adapters.input_source_switch")
-		require("modules.keymap.pause_layout_switch").init({
+		local InputSourceSwitch = require("layouts.adapters.input_source_switch")
+		require("layouts.engine.emulation.pause_layout_switch").init({
 			switcher = InputSourceSwitch.new(InputSourceSwitch.native_port()),
-			preferences = require("infra.pause_layout_preferences"),
+			preferences = require("layouts.engine.emulation.pause_layout_preferences"),
 		})
 	end
 
@@ -1473,7 +1473,7 @@ local function main()
 			-- A paused script ends CapsWord, as on Windows: its CapsLock unlocks.
 			if paused and shortcuts then shortcuts.cancel_caps_word("script paused") end
 			-- A dead key pending in the emulation must not compose after the resume.
-			if paused then require("modules.keymap.layout_emulation").drop_pending_dead_key() end
+			if paused then require("layouts.engine.registry.emulation").drop_pending_dead_key() end
 			-- The spotlight ring is an overlay of its own timer: a pause ends it.
 			if paused then require("gestures.engine.pointer_spotlight").dismiss() end
 			if gestures then gestures.set_program_paused(paused); gestures.set_window_switch_paused(paused) end
@@ -1493,9 +1493,9 @@ local function main()
 				servers.resume()
 			end
 			if rebuild_tray_menu then rebuild_tray_menu() end
-			require("modules.keymap.pause_layout_switch").on_pause_change(paused)
+			require("layouts.engine.emulation.pause_layout_switch").on_pause_change(paused)
 			-- A paused driver looks at no game's chat.
-			require("modules.keymap.game_keys_focus").on_pause_change(paused)
+			require("layouts.engine.game_keys_focus").on_pause_change(paused)
 			return remapper_paused == true
 		end,
 	})
@@ -1508,7 +1508,7 @@ local function main()
 		return
 	end
 	-- The layout of the live pause state, as macOS applies once its boot settles.
-	require("modules.keymap.pause_layout_switch").start_safely(script_actions.is_paused())
+	require("layouts.engine.emulation.pause_layout_switch").start_safely(script_actions.is_paused())
 
 	-- A control can change while app ID and window title stay identical. Raw Tab
 	-- and pointer events therefore invalidate the AT-SPI verdict synchronously;
@@ -1652,8 +1652,8 @@ local function main()
 		end
 		if script_actions.is_paused() then return end
 		-- A game in game mode types plain QWERTY: no Ergopti layer reads its keys
-		-- (modules/keymap/game_keys_focus.lua, the shared game_chat.lua).
-		if require("modules.keymap.game_keys_focus").gaming(scancode) then return end
+		-- (layouts/engine/game_keys_focus.lua, the shared game_chat.lua).
+		if require("layouts.engine.game_keys_focus").gaming(scancode) then return end
 
 		-- A checked CapsWord delimiter ends CapsWord before anything else reads
 		-- the character, the bare Tab included (it returns just below).
@@ -1813,7 +1813,7 @@ local function main()
 		-- hotstrings.disabled_apps: the matcher keeps the word (the dictionary
 		-- and the AI read it) but nothing expands, the repeat and the dynamic
 		-- rules included.
-		local hotstrings_on = require("modules.keymap.game_keys_focus").hotstrings_on(scancode,
+		local hotstrings_on = require("layouts.engine.game_keys_focus").hotstrings_on(scancode,
 			require("hotstrings.engine.catalogue.language_settings").disabled_apps(), _cached_app_id)
 		if not hotstrings_on then result = nil end
 
@@ -2232,7 +2232,7 @@ local function main()
 		-- capture's included: the chat opens whatever the gate admits.
 		local guarded_physical = on_physical
 		on_physical = function(scancode, key_name, char, value, source)
-			require("modules.keymap.game_keys_focus").on_physical(scancode, value)
+			require("layouts.engine.game_keys_focus").on_physical(scancode, value)
 			return guarded_physical(scancode, key_name, char, value, source)
 		end
 	end
@@ -2747,7 +2747,7 @@ local function main()
 	-- The layout emulation: each grabbed press types what the [layout] chosen
 	-- layout types there, over the session's own XKB layout, as on Windows.
 	-- Required inline: main() sits at LuaJIT's upvalue limit.
-	require("modules.keymap.layout_emulation").start({
+	require("layouts.engine.registry.emulation").start({
 		injector = injector,
 		is_paused = function() return script_actions.is_paused() end,
 		dispatch_char = function(char, code) on_char(char, code) end,
@@ -2759,21 +2759,21 @@ local function main()
 	-- configuration is read again: the layout chosen in an earlier session is
 	-- selected again (the layout manager records it). Required inline, as above.
 	-- A Hyprland configuration reload puts the file's layout back: the recorded
-	-- one is selected again on each (modules/keymap/hyprland_reload_watch.lua).
+	-- one is selected again on each (layouts/engine/hyprland_reload_watch.lua).
 	if opts.dry_run ~= true then
-		local LayoutRegistry = require("modules.keymap.layout_registry")
+		local LayoutRegistry = require("layouts.engine.registry.registry")
 		LayoutRegistry.restore_session_selection()
 		LayoutRegistry.watch_session_reloads()
 	end
 	-- KWin switches the active layout without a new keymap: each switch the KDE
 	-- keyboard daemon announces resolves the keymap again on the layout now
-	-- active (modules/keymap/kde_layout_watch.lua). A keymap override is fixed.
+	-- active (layouts/engine/kde_layout_watch.lua). A keymap override is fixed.
 	local SessionDisplay = require("core.ui.engine.display_server")
 	if opts.keymap == nil and SessionDisplay.is_wayland() and SessionDisplay.desktop_is("kde") then
-		require("modules.keymap.kde_layout_watch").start(function()
+		require("layouts.engine.kde_layout_watch").start(function()
 			local refresh, set_layout = keyboard_layout.refresh, keyboard_hook.set_layout
 			local function selected_map_current()
-				return package.loaded["adapters.keyboard_layout"] == keyboard_layout
+				return package.loaded["layouts.adapters.keyboard_layout"] == keyboard_layout
 					and keyboard_layout.refresh == refresh and opts.keymap == nil
 			end
 			if not keyboard_hook.refresh_capture(opts.layout, function()
@@ -2980,7 +2980,7 @@ local function main()
 		local shortcuts_on = shortcuts ~= nil and shortcuts.is_enabled()
 		-- Under an emulated layout a slot follows the emulated letter, as on
 		-- Windows: Ctrl on the key typing « a » is the ctrl+a slot (ILX-001).
-		local emulated_key = require("modules.keymap.layout_emulation").chord_key(detail)
+		local emulated_key = require("layouts.engine.registry.emulation").chord_key(detail)
 		if emulated_key then
 			local offered = {}
 			for field, value in pairs(detail) do offered[field] = value end
@@ -3006,11 +3006,11 @@ local function main()
 	end
 	local on_consume = input_capture_gate.guard(function(detail)
 		-- AltGr+the resync key in a game: game mode is back (game_keys_focus).
-		if require("modules.keymap.game_keys_focus").consume_resync(detail) then return true end
+		if require("layouts.engine.game_keys_focus").consume_resync(detail) then return true end
 		if script_chords.on_key(detail) then return true end
 		-- A game in game mode gets its keys as they are: no shortcut, tap key,
 		-- AI chord or emulation of Ergopti reads them.
-		if require("modules.keymap.game_keys_focus").gaming(detail.code) then return false end
+		if require("layouts.engine.game_keys_focus").gaming(detail.code) then return false end
 		-- Ctrl+é as Ctrl+C on a layout whose accents are not shortcut letters,
 		-- under the Shortcuts master like the keyboard slots, on the keys whose
 		-- chords no emulated layout decides, as on Windows.
@@ -3019,7 +3019,7 @@ local function main()
 				return not opts.dry_run and not script_actions.is_paused() and shortcuts ~= nil
 					and shortcuts.is_enabled() == true and input_capture_gate.blocks_text() ~= true
 			end,
-			emulating = function(event) return require("modules.keymap.layout_emulation").owns_chord(event) end,
+			emulating = function(event) return require("layouts.engine.registry.emulation").owns_chord(event) end,
 			defer = function(fn) return event_loop.defer(fn) end,
 			press = function(combo) return (require("gestures.engine.combo_emitter").press(combo)) end,
 		})
@@ -3044,7 +3044,7 @@ local function main()
 		if prediction_engine then prediction_engine.note_user_activity("keystroke") end
 		if consume_bound_chord(detail) then return true end
 		-- The layout emulation, after the actions the user bound on a key.
-		local emulated, emulated_repeat, emulated_release, emulated_hold = require("modules.keymap.layout_emulation").on_key(detail)
+		local emulated, emulated_repeat, emulated_release, emulated_hold = require("layouts.engine.registry.emulation").on_key(detail)
 		if emulated then
 			-- Typed in the key's place: like a re-emitted key, it ends a selection.
 			wrap_on_type.end_selection_window()
@@ -3211,7 +3211,7 @@ local function main()
 				-- hotstrings scope refreshes alongside their canonical leaves.
 				tooltip_preview = tooltip_preview,
 				-- Layout > « Layout on pause / resume » lists and saves through it.
-				pause_layout  = require("modules.keymap.pause_layout_switch"),
+				pause_layout  = require("layouts.engine.emulation.pause_layout_switch"),
 				layout        = opts.layout,
 				log_level     = ScriptSettings.current(),
 				-- Applied live rather than logged. The qwerty/azerty label describes
@@ -3225,7 +3225,7 @@ local function main()
 					local switch_started = require("core.logger.engine.perf_counters").trace("layout.switch")
 					local refresh, set_layout, selected_keymap = keyboard_layout.refresh, keyboard_hook.set_layout, opts.keymap
 					local function selected_map_current()
-						return package.loaded["adapters.keyboard_layout"] == keyboard_layout
+						return package.loaded["layouts.adapters.keyboard_layout"] == keyboard_layout
 							and keyboard_layout.refresh == refresh and keyboard_hook.set_layout == set_layout
 							and opts.keymap == selected_keymap
 					end
@@ -3634,7 +3634,7 @@ local function main()
 			on_reload = function() return perform_reload("the paths editor") end,
 			-- A layout install, update or removal changes the extension packs: the
 			-- catalogue reloads in this process, so the layout manager window that
-			-- asked stays open (ui/layout_manager/layout_change.lua).
+			-- asked stays open (layouts/ui/layout_manager/change.lua).
 			reload_layout_extensions = function() return reload_hotstrings("the layout manager") == true end,
 			on_config_changed = function()
 				require("dictionary.engine.dictionary_layer").on_config_changed("a settings window")
@@ -3777,14 +3777,14 @@ local function main()
 
 	if process_lifecycle then
 		-- « Touches de jeu »: a game's keys follow it from the first focus change.
-		require("modules.keymap.game_keys_focus").start({
+		require("layouts.engine.game_keys_focus").start({
 			-- The chat-mode indicator: a desktop notification that expires by itself.
 			notify = function(text)
 				if notifier then notifier.send(text, { level = "info" }) end
 			end,
 		})
 		-- Game mode leaves the number row native too.
-		keyboard_hook.set_number_row_native_gate(function() return require("modules.keymap.game_keys_focus").gaming() end)
+		keyboard_hook.set_number_row_native_gate(function() return require("layouts.engine.game_keys_focus").gaming() end)
 		process_lifecycle.onFocusChange(function(appName, windowTitle, moved)
 			keystats.discard_roi()
 			wrap_on_type.end_selection_window()
@@ -3814,7 +3814,7 @@ local function main()
 			if not field_kept then engine:reset(focus_effect == "word_start") end
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
-			require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)
+			require("layouts.engine.game_keys_focus").follow_focus(_cached_app_id)
 			require("hotstrings.engine.catalogue.language_settings").follow_focus(_cached_app_id)
 			if not field_kept then secure_focus_guard.window_changed() end
 			-- Close the previous title using the existing transition policy. The
@@ -3841,7 +3841,7 @@ local function main()
 		if not privacy_owners.startup_checkpoint() then return end
 		_cached_app_id = foreground and foreground.appId ~= "" and foreground.appId or nil
 		_polled_window.app = _cached_app_id
-		require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)
+		require("layouts.engine.game_keys_focus").follow_focus(_cached_app_id)
 		require("hotstrings.engine.catalogue.language_settings").follow_focus(_cached_app_id)
 		_polled_window.title = foreground and foreground.windowTitle or nil
 		keystats.observe_hold_focus(_cached_app_id)
@@ -4029,7 +4029,7 @@ local function main()
 	local capture_override = opts.keymap
 	local function publish_reacquired_capture()
 		local function current()
-			return package.loaded["adapters.keyboard_layout"] == capture_layout
+			return package.loaded["layouts.adapters.keyboard_layout"] == capture_layout
 				and capture_layout.publish_current_capture == capture_publish
 				and capture_layout.is_ready == capture_ready and opts.keymap == capture_override
 		end
@@ -4069,7 +4069,7 @@ local function main()
 		-- (Neo's Mod3 and Mod4) are its plain keys. Required inline: main() sits
 		-- at LuaJIT's upvalue limit.
 		onHeldModifierKey = function(detail)
-			return require("modules.keymap.layout_emulation").on_held_modifier_key(detail)
+			return require("layouts.engine.registry.emulation").on_held_modifier_key(detail)
 		end,
 		onDesync = function()
 			_undoable = nil

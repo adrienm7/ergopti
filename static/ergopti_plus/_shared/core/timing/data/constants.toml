@@ -651,7 +651,7 @@ region_select_track_ms = 15
 # Not durations: how many looks in a row must agree before the mode changes,
 # and the largest region in pixels a look may capture.
 # LX, HS: _shared/layouts/engine/emulation/game_chat_vision.lua.
-# AHK: modules/keymap/keylayout/game_chat_vision.ahk.
+# AHK: layouts/engine/keylayout/game_chat_vision.ahk.
 game_chat_vision_budget_ms = 60
 game_chat_vision_max_interval_ms = 2000
 game_chat_vision_grace_ms = 800
@@ -1132,7 +1132,7 @@ take_note_tab_settle_ms = 1000
 # keymap events settles this long before one read of the server keymap; at
 # most three re-applies fit in the window, then the re-apply stops; the read
 # itself is bounded.
-# Linux: modules/keymap/x11_layout_reapply.lua.
+# Linux: layouts/engine/emulation/x11_layout_reapply.lua.
 x11_layout_reapply_settle_ms = 750
 x11_layout_reapply_window_ms = 60000
 x11_layout_reapply_read_timeout_ms = 5000
@@ -1179,7 +1179,7 @@ script_control_tap_watchdog_interval_ms = 2000
 # native dialog or WebView callback that triggered it has returned and released its
 # window first (the layout manager, the personal information editor, the shortcut
 # and gesture parameter prompts, the model selector).
-# HS: ui/menu/*.lua, ui/layout_manager/init.lua, hotstrings/ui/personal_info_editor/init.lua.
+# HS: ui/menu/*.lua, layouts/ui/layout_manager/init.lua, hotstrings/ui/personal_info_editor/init.lua.
 ui_handoff_ms = 50
 
 # macOS: how often a timed Debug test redraws its « About 26 s left » banner
@@ -1202,7 +1202,7 @@ tis_call_delay_ms = 100
 
 # Delay after boot before the layouts macOS turns on only at the next login are
 # checked again (and selected when the user asked to use one).
-# HS: init.lua, modules/keymap/pending_layout_activation.lua resume().
+# HS: init.lua, layouts/engine/pending_layout_activation.lua resume().
 pending_layout_activation_delay_ms = 5000
 
 # First delay, doubled each time, between the fresh-process reads that confirm a
@@ -1221,7 +1221,7 @@ input_source_reselect_settle_ms = 300
 
 # Hard deadline for a native keyboard input-source mutation subprocess.
 # HS: keymap/input_sources.lua INPUT_SOURCE_OPERATION_TIMEOUT_SEC.
-# Linux: adapters/input_source_switch.lua (each gsettings, gdbus or setxkbmap child).
+# Linux: layouts/adapters/input_source_switch.lua (each gsettings, gdbus or setxkbmap child).
 input_source_operation_timeout_ms = 10000
 
 # Karabiner ready notification debounce delay.
@@ -1384,7 +1384,7 @@ download_window_hide_delay_ms = 4000
 # Linux and macOS: the least time between two frames a download sends its
 # progress page, so a fast transfer does not flood the page with one call per
 # received chunk while its bar and speed stay live.
-# LX: ui/update_check/bridge.lua, modules/keymap/layout_registry.lua,
+# LX: ui/update_check/bridge.lua, layouts/engine/registry/registry.lua,
 # ai/engine/local_servers/runtime_composition.lua.
 # HS: keyboard/engine/runtime/onboarding.lua, modules/updater/release_installer.lua.
 download_progress_frame_ms = 250
@@ -1407,7 +1407,7 @@ dialog_focus_delay_ms = 100
 
 # macOS: delay before the notice about a keyboard slot that macOS's own
 # input-source shortcut shadows, so the slot change has settled.
-# HS: ui/menu/menu_keyboard_slots.lua.
+# HS: layouts/ui/menu/keyboard_slots.lua.
 slot_conflict_notice_delay_ms = 300
 
 # macOS and Linux: the health check yields once before it builds the configuration
@@ -1608,7 +1608,7 @@ prediction_display_ms = 2000
 nav_event_owner_service_poll_ms = 100
 
 # Windows: the UIA selection poll a layout remap reads, armed only in the
-# apps that need it (a cross-process COM round trip). AHK: modules/keymap/layout.ahk.
+# apps that need it (a cross-process COM round trip). AHK: layouts/engine/layout.ahk.
 uia_selection_poll_ms = 500
 
 # Windows: the poll of a managed HTTP request an owner waits for.
@@ -1640,7 +1640,7 @@ portal_screenshot_wait_ms = 120000
 # Windows: how long the installed Ergopti layout's lookup is trusted before the
 # game keys read the registry again, when the layout registry watch is not
 # running (it invalidates the lookup on a change otherwise). macOS and Linux ask
-# no registry. AHK: modules/keymap/keylayout/game_keys.ahk.
+# no registry. AHK: layouts/engine/keylayout/game_keys.ahk.
 game_keys_installed_layout_ttl_ms = 30000
 # Windows: how often the keyboard hook is reinstalled (InstallKeybdHook(true,
 # true)) as the guard against a removal Windows does not report. A tick that
@@ -1671,12 +1671,12 @@ keyboard_hook_timeout_max_ms = 1000
 # Windows: the poll of the keyboard-layout registry watch's change events
 # (RegNotifyChangeKeyValue): a change of the installed layouts is captured
 # within this delay rather than at the next one-second layout poll.
-# AHK: modules/keymap/layout_registry_watch.ahk.
+# AHK: layouts/engine/registry/watch.ahk.
 layout_registry_watch_poll_ms = 100
 # Linux: the longest `xkbcli dump-keymap-wayland` may wait for the
 # compositor's keymap. libxkbcommon 1.8+ waits for a wl_keyboard keymap event,
 # which a seat without a keyboard never sends: unbounded, the start-up hung.
-# LX: adapters/keyboard_layout.lua.
+# LX: layouts/adapters/keyboard_layout.lua.
 wayland_keymap_dump_timeout_ms = 3000
 # Linux: the pause before the first restart of a keyboard hook that stopped
 # while nobody asked it to; each later attempt waits twice the one before.
@@ -1732,7 +1732,7 @@ unresponsive_ax_backoff_ms = 30000
 
 # Linux: deadline of the one download of Ergopti's own Python (about 30 MB,
 # _shared/core/network/data/linux_native_runtime.json managed_python) and of its unpacking.
-# LX: modules/keymap/layout_registry.lua (managed_python.lua).
+# LX: layouts/engine/registry/registry.lua (managed_python.lua).
 managed_python_download_timeout_ms = 600000
 
 # Linux: how long the GNOME focus worker waits, once it owns org.ergopti.Focus,
@@ -1814,7 +1814,7 @@ proc_cmdline_bytes = 65536
 # Longest line of `gdbus monitor` the KDE layout watch keeps waiting for its
 # newline: one layout signal with its arguments is under 200 bytes, so a line
 # past 1 KiB is no layout signal and is dropped up to its newline.
-# LX: modules/keymap/kde_layout_watch.lua.
+# LX: layouts/engine/kde_layout_watch.lua.
 kde_layout_monitor_line_bytes = 1024
 
 # Largest managed-Ollama environment declaration file the Linux driver reads.
@@ -1893,7 +1893,7 @@ file_digest_output_bytes = 1024
 crash_report_head_bytes = 65536
 
 # Longest keyboard input-source identifier the macOS driver selects or probes.
-# HS: adapters/input_source_selector.lua, adapters/keyboard_source_probe.lua.
+# HS: layouts/adapters/input_source_selector.lua, layouts/adapters/keyboard_source_probe.lua.
 input_source_id_bytes = 1024
 
 # Largest answer the Linux network field check reads: one byte over the shared

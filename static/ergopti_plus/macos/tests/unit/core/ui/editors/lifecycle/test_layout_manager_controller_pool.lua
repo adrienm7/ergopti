@@ -155,7 +155,7 @@ helpers.describe("layout manager bounds native controller ownership", function()
 	end)
 	helpers.it("opens the layout editor in its own window from the manager (layout-editor-own-window)", function()
 		Fixture(function(host, h)
-			local registry = package.loaded["modules.keymap.layout_registry"]
+			local registry = package.loaded["layouts.engine.registry.registry"]
 			registry.source_open = function(on_done) on_done({ text = "x", filename = "mine.toml" }) end
 			registry.source_save = function(_, on_done) on_done(true) end
 			assert(host.open())

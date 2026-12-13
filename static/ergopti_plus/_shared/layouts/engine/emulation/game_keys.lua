@@ -10,7 +10,7 @@
 --- "physical" keeps the physical key's identity, "letters" gives the key the
 --- identity of the system layout's key that types the Ergopti character.
 --- macOS and Linux run this module; Windows runs its twin in
---- modules/keymap/keylayout/game_keys.ahk, and both replay
+--- layouts/engine/keylayout/game_keys.ahk, and both replay
 --- _shared/tests/corpus/layouts/game_keys_vectors.json.
 ---
 --- FEATURES & RATIONALE:

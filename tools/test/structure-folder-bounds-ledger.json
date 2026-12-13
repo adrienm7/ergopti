@@ -6,7 +6,7 @@
 	},
 	"windows.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
-		"entries": ["windows/native/keyboard_layout"]
+		"entries": []
 	},
 	"windows.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
@@ -32,7 +32,6 @@
 			"windows/tests/startup",
 			"windows/tests/support/git_refusal",
 			"windows/tests/unit/core/crypto",
-			"windows/tests/unit/ui/menu",
 			"windows/tests/unit/updater"
 		]
 	},
@@ -42,7 +41,7 @@
 	},
 	"macos.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
-		"entries": []
+		"entries": ["macos/modules/keymap"]
 	},
 	"macos.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
@@ -84,7 +83,6 @@
 			"macos/tests/support/ui/menu/scope",
 			"macos/tests/support/ui/menu/shortcuts_and_gestures",
 			"macos/tests/support/ui/metrics",
-			"macos/tests/unit/adapters/installed_source",
 			"macos/tests/unit/ui/action_picker",
 			"macos/tests/unit/ui/download_window/lifecycle",
 			"macos/tests/unit/ui/metrics/lifecycle"
@@ -125,8 +123,7 @@
 			"linux/tests/support/platform",
 			"linux/tests/support/ui/editors",
 			"linux/tests/support/ui/menu/shortcuts",
-			"linux/tests/unit/infra/updater",
-			"linux/tests/unit/ui/composer_check"
+			"linux/tests/unit/infra/updater"
 		]
 	},
 	"_shared.code_oversized": {

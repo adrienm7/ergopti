@@ -21,7 +21,7 @@ hotstrings/engine/matcher/engine.ahk
 keyboard/engine/layers/nav_layer_helpers.ahk
 keyboard/engine/suppressive_inputhook_ownership.ahk
 keyboard/engine/tap_keys.ahk
-modules/keymap/keylayout/layout_registry.ahk
+layouts/engine/keylayout/registry.ahk
 keyboard/engine/layers/nav_layer_table.ahk
 keyboard/engine/keys/space.ahk
 platform/system/notifier.ahk

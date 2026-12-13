@@ -67,7 +67,7 @@
               mkdir -p $out/lib/ergopti/_shared
               cp -r static/ergopti_plus/_shared/. $out/lib/ergopti/_shared/
               # The layout registry below the driver root, where the packages
-              # carry it (modules/keymap/layout_registry.lua bundled_dir): the
+              # carry it (layouts/engine/registry/registry.lua bundled_dir): the
               # Ergopti extension inside it supplies SFB reduction, rolls and
               # the magic key's repeat corrections.
               mkdir -p $out/lib/ergopti/static/layouts/registry

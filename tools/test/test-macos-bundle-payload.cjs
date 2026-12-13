@@ -1290,7 +1290,7 @@ try {
 // tap-holds stayed off. The module is a declared external with a real owner in
 // the build, at the path the Lua adapter loads, and the archive producer
 // refuses a built bundle that lacks it (installed-source-module-2026-11-26).
-const MODULE_LUA = 'static/ergopti_plus/macos/adapters/installed_physical_source.lua';
+const MODULE_LUA = 'static/ergopti_plus/macos/layouts/adapters/installed_physical_source.lua';
 const moduleRelative =
 	(fs
 		.readFileSync(path.join(ROOT, MODULE_LUA), 'utf8')

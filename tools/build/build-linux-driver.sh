@@ -178,7 +178,7 @@ bash "${SCRIPT_DIR}/write_build_stamp.sh" write "${BUILD_DIR}/_shared"
 echo "--- Copying the .keylayout converter ---"
 
 # Registry layouts reach Linux as their macOS .keylayout only: the package
-# carries no XKB file of any layout, and modules/keymap/layout_registry.lua converts
+# carries no XKB file of any layout, and layouts/engine/registry/registry.lua converts
 # the downloaded file on the user's machine in Lua (_shared/layouts/engine/
 # xkb_converter.lua), from the keysym table, symbols template and key types that
 # ship in data/. The Python converter, the repository-only regeneration script and
@@ -193,7 +193,7 @@ stage_xkb_helpers "${REPO_ROOT}/static/ergopti/linux" "${BUILD_DIR}/linux"
 echo "--- Copying the layout registry ---"
 
 # The Ergopti layouts install offline from the registry folder shipped at its
-# repository path below the driver (modules/keymap/layout_registry.lua).
+# repository path below the driver (layouts/engine/registry/registry.lua).
 copy_tree "${REPO_ROOT}/static/layouts/registry/" "${BUILD_DIR}/linux/static/layouts/registry/"
 
 # ============================================================================
@@ -297,7 +297,7 @@ REQUIRED_FILES=(
 	"_shared/layouts/engine/composer/xkb_converter.lua"
 	"_shared/layouts/data/defaults.json"
 	"_shared/layouts/data/mac_keycodes.json"
-	"linux/modules/keymap/layout_registry.lua"
+	"linux/layouts/engine/registry/registry.lua"
 	"linux/core/process/adapters/runner.lua"
 	"linux/xkb_generation/data/key_sym.json"
 	"linux/xkb_generation/data/xkb_symbols.txt"

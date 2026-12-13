@@ -35,7 +35,7 @@ const STAR_CORE_LUA = ROOT + '_shared/shortcuts/engine/star_slot_core.lua';
 const STAR_CORE_AHK = ROOT + '_shared/shortcuts/data/star_slot.ahk';
 const DEBUG_REPORT = ROOT + '_shared/diagnostics/engine/healthcheck/report.lua';
 const SHARED_EMULATION_MENU = ROOT + '_shared/layouts/engine/emulation/menu.lua';
-const WIN_LAYOUT_MENU = ROOT + 'windows/ui/menu/menu_layout.ahk';
+const WIN_LAYOUT_MENU = ROOT + 'windows/layouts/ui/menu/layout.ahk';
 
 const LINUX_GESTURES = ROOT + 'linux/gestures/engine/manager.lua';
 const LINUX_CONFLICTS = ROOT + 'linux/gestures/ui/conflicts.lua';
@@ -48,7 +48,7 @@ const LINUX_TAP_HOLDS_MENU = ROOT + 'linux/ui/menu/menu_tap_holds.lua';
 const LINUX_SHORTCUTS_MENU = ROOT + 'linux/ui/menu/menu_shortcuts.lua';
 const LINUX_TRAY_SHORTCUT_HINT = ROOT + 'linux/menu/ui/builder/shortcut_hint.lua';
 const LINUX_TRAY_CHECK = ROOT + 'linux/diagnostics/adapters/tray_check_ports.lua';
-const LINUX_LAYOUTS_MENU = ROOT + 'linux/ui/menu/menu_layouts.lua';
+const LINUX_LAYOUTS_MENU = ROOT + 'linux/layouts/ui/menu/layouts.lua';
 
 const MACOS_GESTURE_ACTIONS = ROOT + 'macos/gestures/engine/actions.lua';
 const MACOS_GESTURES_MENU = ROOT + 'macos/gestures/ui/menu/gestures.lua';

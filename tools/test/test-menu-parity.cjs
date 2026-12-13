@@ -100,7 +100,7 @@ const OPENS_SUBMENU = {
 			menu: 'keyboard_group_frame',
 			platforms: ['hs'],
 			kind: 'compose',
-			native_sources: { hs: 'macos/ui/menu/menu_keyboard_slots.lua' }
+			native_sources: { hs: 'macos/layouts/ui/menu/keyboard_slots.lua' }
 		},
 		{
 			menu: 'slot_binding_frame',
@@ -132,7 +132,7 @@ const OPENS_SUBMENU = {
 		menu: 'layout_active_source_empty_commands',
 		platforms: ['hs'],
 		kind: 'compose',
-		native_sources: { hs: 'macos/ui/menu/menu_keyboard_layout.lua' }
+		native_sources: { hs: 'macos/layouts/ui/menu/keyboard_layout.lua' }
 	},
 	// « Layout to emulate » ends on its shared « Others… » rows on the three OS.
 	layout_emulation: {
@@ -140,9 +140,9 @@ const OPENS_SUBMENU = {
 		platforms: ['ahk', 'hs', 'linux'],
 		kind: 'compose',
 		native_sources: {
-			ahk: 'windows/ui/menu/menu_layout.ahk',
-			hs: 'macos/ui/menu/menu_keyboard_layout.lua',
-			linux: 'linux/ui/menu/menu_layouts.lua'
+			ahk: 'windows/layouts/ui/menu/layout.ahk',
+			hs: 'macos/layouts/ui/menu/keyboard_layout.lua',
+			linux: 'linux/layouts/ui/menu/layouts.lua'
 		}
 	},
 	// Game keys: Windows composes its no-QWERTY reason, a game's chat keys and
@@ -158,7 +158,7 @@ const OPENS_SUBMENU = {
 		menu,
 		platforms: ['ahk'],
 		kind: 'compose',
-		native_sources: { ahk: 'windows/ui/menu/menu_layout.ahk' }
+		native_sources: { ahk: 'windows/layouts/ui/menu/layout.ahk' }
 	})),
 	apps_installed: {
 		menu: 'apps_empty_rows',
@@ -1222,9 +1222,9 @@ OPENS_SUBMENU.layout_switching = {
 	platforms: ['ahk', 'hs', 'linux'],
 	kind: 'compose',
 	native_sources: {
-		hs: 'macos/ui/menu/menu_keyboard_layout.lua',
-		linux: 'linux/ui/menu/pause_layout_rows.lua',
-		ahk: 'windows/modules/keymap/pause_layout_switch.ahk'
+		hs: 'macos/layouts/ui/menu/keyboard_layout.lua',
+		linux: 'linux/layouts/ui/menu/pause_layout_rows.lua',
+		ahk: 'windows/layouts/engine/emulation/pause_layout_switch.ahk'
 	}
 };
 OPENS_SUBMENU.layout_pause_picker = {
@@ -1232,9 +1232,9 @@ OPENS_SUBMENU.layout_pause_picker = {
 	platforms: ['ahk', 'hs', 'linux'],
 	kind: 'submenu',
 	native_sources: {
-		hs: 'macos/ui/menu/menu_keyboard_layout.lua',
-		linux: 'linux/ui/menu/pause_layout_rows.lua',
-		ahk: 'windows/modules/keymap/pause_layout_switch.ahk'
+		hs: 'macos/layouts/ui/menu/keyboard_layout.lua',
+		linux: 'linux/layouts/ui/menu/pause_layout_rows.lua',
+		ahk: 'windows/layouts/engine/emulation/pause_layout_switch.ahk'
 	}
 };
 OPENS_SUBMENU.layout_resume_picker = {
@@ -1242,9 +1242,9 @@ OPENS_SUBMENU.layout_resume_picker = {
 	platforms: ['ahk', 'hs', 'linux'],
 	kind: 'submenu',
 	native_sources: {
-		hs: 'macos/ui/menu/menu_keyboard_layout.lua',
-		linux: 'linux/ui/menu/pause_layout_rows.lua',
-		ahk: 'windows/modules/keymap/pause_layout_switch.ahk'
+		hs: 'macos/layouts/ui/menu/keyboard_layout.lua',
+		linux: 'linux/layouts/ui/menu/pause_layout_rows.lua',
+		ahk: 'windows/layouts/engine/emulation/pause_layout_switch.ahk'
 	}
 };
 
@@ -1253,7 +1253,7 @@ const layoutOwner = (menu) => ({
 	menu,
 	platforms: ['hs'],
 	kind: 'compose',
-	native_sources: { hs: 'macos/ui/menu/menu_keyboard_layout.lua' },
+	native_sources: { hs: 'macos/layouts/ui/menu/keyboard_layout.lua' },
 	forwarded_template: { hs: 'layout' }
 });
 OPENS_SUBMENU.keyboard_layout = [
@@ -1294,7 +1294,7 @@ OPENS_SUBMENU.layout_system_install = [
 	menu,
 	platforms: ['ahk'],
 	kind: 'compose',
-	native_sources: { ahk: 'windows/modules/keymap/system_layout_install.ahk' }
+	native_sources: { ahk: 'windows/layouts/engine/system_layout_install.ahk' }
 }));
 // Linux draws the Ergopti rows of the Layout menu from the registry state: the
 // install command when absent, activate and uninstall under an installed one.
@@ -1305,7 +1305,7 @@ OPENS_SUBMENU.layout_user_install = [
 	menu,
 	platforms: ['linux'],
 	kind: 'compose',
-	native_sources: { linux: 'linux/ui/layout_manager/tray_actions.lua' }
+	native_sources: { linux: 'linux/layouts/ui/layout_manager/tray_actions.lua' }
 }));
 // Each Linux accented-letter shortcut opens its letter picker frame.
 for (const id of ['e_grave', 'e_circ', 'e_acute', 'a_grave'])
@@ -1313,7 +1313,7 @@ for (const id of ['e_grave', 'e_circ', 'e_acute', 'a_grave'])
 		menu: 'accented_letter_picker_frame',
 		platforms: ['linux'],
 		kind: 'compose',
-		native_sources: { linux: 'linux/ui/menu/menu_layouts.lua' }
+		native_sources: { linux: 'linux/layouts/ui/menu/layouts.lua' }
 	};
 
 // Preserve the existing macOS excluded-applications route and add actual Linux frames.
@@ -4281,7 +4281,7 @@ require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 	const assert = require('node:assert/strict');
 	const proof = require('../lib/menu-native-llm-parent-binding.cjs');
 	const macFile = 'macos/menu/ui/builder/builder.lua';
-	const layoutFile = 'macos/ui/menu/menu_keyboard_layout.lua';
+	const layoutFile = 'macos/layouts/ui/menu/keyboard_layout.lua';
 	const linuxFile = 'linux/menu/ui/builder/builder.lua';
 	const mac = readSourceFile(path.join(SP, macFile));
 	const layout = readSourceFile(path.join(SP, layoutFile));

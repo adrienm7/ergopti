@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Game Chat Mode Tests (Windows)
 ; DESCRIPTION:
-; Drives the Windows controller (modules/keymap/keylayout/game_chat_mode.ahk)
+; Drives the Windows controller (layouts/engine/keylayout/game_chat_mode.ahk)
 ; through its ports: a listed game in front enters game mode (Ergopti's rows
 ; off, a QWERTY layout asked for), its chat key opens chat mode (the user's
 ; layout back, the indicator shown), Enter, the resync chord and a focus change

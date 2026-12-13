@@ -8,7 +8,7 @@
 ; counting the applications of hotstrings.disabled_apps that opens the shared
 ; application picker (apps/engine/picker.ahk), as the metrics exclusion does.
 ; The hotstring watcher reads the list through GameChatMode_HotstringsOn
-; (modules/keymap/keylayout/game_chat_mode.ahk), which a game in game mode
+; (layouts/engine/keylayout/game_chat_mode.ahk), which a game in game mode
 ; also turns off without being listed.
 ; ==============================================================================
 

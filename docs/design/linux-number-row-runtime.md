@@ -11,11 +11,11 @@ them the same way since fc5d3a11df: it rebuilds the `.keylayout` and replaces it
 
 ## How each driver treats the two settings
 
-| Driver  | Number-row ordering (`direct_access_digits`)                                                                                                                                                                              | Edge keys (`number_row_reorder_edges`) |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| Windows | Applied. The driver emulates the layout, and `#HotIf NumberRowEffectiveMode()` hotkeys retype the ten digit keys (`modules/keymap/layout.ahk`, `layout/digit_row_bindings.ahk`, `layout/number_row_send.ahk`).            | Applied with the ordering.             |
-| macOS   | Applied by the layout itself: `modules/keymap/number_row_live.lua` rebuilds the installed `.keylayout` with the options (`layouts/keylayout_rows.lua`) and replaces it live (`layout_rows_build.lua`). No key is retyped. | Applied with the ordering, same path.  |
-| Linux   | Applied by the layout itself: the converter (`_shared/layouts/engine/composer/xkb_converter.lua`) swaps the cells while converting, and the session loads the new XKB layout. No key is retyped by the hook.              | Applied with the ordering, same path.  |
+| Driver  | Number-row ordering (`direct_access_digits`)                                                                                                                                                                                        | Edge keys (`number_row_reorder_edges`) |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Windows | Applied. The driver emulates the layout, and `#HotIf NumberRowEffectiveMode()` hotkeys retype the ten digit keys (`modules/keymap/layout.ahk`, `layout/digit_row_bindings.ahk`, `layout/number_row_send.ahk`).                      | Applied with the ordering.             |
+| macOS   | Applied by the layout itself: `layouts/engine/emulation/number_row_live.lua` rebuilds the installed `.keylayout` with the options (`layouts/keylayout_rows.lua`) and replaces it live (`layout_rows_build.lua`). No key is retyped. | Applied with the ordering, same path.  |
+| Linux   | Applied by the layout itself: the converter (`_shared/layouts/engine/composer/xkb_converter.lua`) swaps the cells while converting, and the session loads the new XKB layout. No key is retyped by the hook.                        | Applied with the ordering, same path.  |
 
 ## Why the layout and not the hook
 
@@ -31,10 +31,10 @@ CapsWord are untouched. The dormant hook owner stays unreachable (nothing passes
 
 ## The live path
 
-- `modules/keymap/number_row_live.lua` stores a choice, then asks the layout
+- `layouts/engine/emulation/number_row_live.lua` stores a choice, then asks the layout
   manager to apply the stored values; a choice the session cannot apply stays
   stored with its reason (`no_source_layout`, `session_unsupported`).
-- `modules/keymap/layout_registry.lua` (`apply_rows`, `live_path`) converts the
+- `layouts/engine/registry/registry.lua` (`apply_rows`, `live_path`) converts the
   installed copy with the options and hands it to the user installer:
   - X11: `install --allow-xorg` then `apply-x11`, which compiles the layout from
     the user tree into the running server;
@@ -46,7 +46,7 @@ CapsWord are untouched. The dormant hook owner stays unreachable (nothing passes
 - Both installer commands succeed only once the session's keymap, read back with
   `xkbcomp -xkb $DISPLAY -` (the server, or XWayland which receives the
   compositor's), holds the installed cells on the thirteen moved keys.
-- `infra/keyboard_layout_scope.lua`: the global restore and clear write the rows,
+- `layouts/engine/keyboard_layout_scope.lua`: the global restore and clear write the rows,
   then the participant settles only on the layout manager's answer. An inert
   choice is acknowledged with its reason; a load the session refuses reverts the
   rows; a reload refused during a rollback stays owed. `settings/engine/scope/global_scope.lua`

@@ -178,7 +178,7 @@ function M.new(check)
 		end,
 		expect = expectations,
 		emulation_state = function()
-			local status = require("modules.keymap.layout_emulation").status()
+			local status = require("layouts.engine.registry.emulation").status()
 			return status.active == true and tostring(status.id) or "none"
 		end,
 		config_snapshot = config_snapshot,

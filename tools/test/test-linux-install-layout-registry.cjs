@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * SFB reduction, rolls and the magic key's repeat corrections live in the
  * Ergopti layout extension, inside the layout registry. The Linux daemon finds
- * that registry only below its driver root (modules/keymap/layout_registry.lua
+ * that registry only below its driver root (layouts/engine/registry/registry.lua
  * bundled_dir), where the release tarball and every package carry it.
  *
  * ROOT CAUSE ENCODED:

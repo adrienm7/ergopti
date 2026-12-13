@@ -464,7 +464,7 @@ const DRIVERS = ['windows', 'macos', 'linux'];
 // minimum against the immutable pre-migration oracle, not the migration debt.
 const FLOORS = { windows: 20, macos: 20, linux: 20 };
 const LEGACY_PATH = path.join(__dirname, 'fixtures', 'native-menu-census-legacy.json');
-const LEGACY_SHA256 = 'beed64b8c699fbaf027ac133810593ca93aa0c9e679397cd532b2e1b5290973c';
+const LEGACY_SHA256 = '369a60b5dab5d31af359d845e26d9611d4a5c8a68754a75a039f6a96adb1cb49';
 const legacyBytes = fs.readFileSync(LEGACY_PATH);
 assert.equal(
 	crypto.createHash('sha256').update(legacyBytes).digest('hex'),

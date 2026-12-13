@@ -650,7 +650,7 @@ function checkAhkStringEscaping(file) {
 // ──────────────────────────────────────────────────────────────────────────────
 
 function checkMacOsPathIntegrity() {
-	const kbdMenu = join(REPO_ROOT, 'static/ergopti_plus/macos/ui/menu/menu_keyboard_layout.lua');
+	const kbdMenu = join(REPO_ROOT, 'static/ergopti_plus/macos/layouts/ui/menu/keyboard_layout.lua');
 	try {
 		const content = readFileSync(kbdMenu, 'utf8');
 		if (content.includes('local BUNDLES_RELDIR = "../macos/bundles/"')) {
@@ -737,6 +737,7 @@ console.log('lint-conventions: scanning…');
 // AHK files — lib/ and modules/ only (skip vendor/, tests/ for header check)
 const ahkSourceDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/windows/adapters'),
+	join(REPO_ROOT, 'static/ergopti_plus/windows/layouts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/diagnostics/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/clipboard/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/apps/adapters'),
@@ -767,10 +768,12 @@ const ahkSourceDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/windows/core/i18n/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/core/fs/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/modules'),
+	join(REPO_ROOT, 'static/ergopti_plus/windows/layouts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/hotstrings'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/gestures/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/gestures/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/ui'),
+	join(REPO_ROOT, 'static/ergopti_plus/windows/layouts/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/onboarding/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/gestures/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/diagnostics/ui'),
@@ -806,6 +809,7 @@ const ahkAll = [
 // file count and passes.
 const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/macos/adapters'),
+	join(REPO_ROOT, 'static/ergopti_plus/macos/layouts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/keyboard/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/onboarding/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/diagnostics/adapters'),
@@ -836,9 +840,11 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/macos/core/i18n/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/core/fs/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/modules'),
+	join(REPO_ROOT, 'static/ergopti_plus/macos/layouts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/gestures/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/diagnostics/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/ui'),
+	join(REPO_ROOT, 'static/ergopti_plus/macos/layouts/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/keyboard/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/onboarding/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/hotstrings/ui/hotstring_editor'),
@@ -855,6 +861,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/macos/core/network'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/tests'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/adapters'),
+	join(REPO_ROOT, 'static/ergopti_plus/linux/layouts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/hotstrings/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/clipboard/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/apps/adapters'),
@@ -865,6 +872,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/linux/core/events'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/core/crypto'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/infra'),
+	join(REPO_ROOT, 'static/ergopti_plus/linux/layouts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/keyboard/engine/keys'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/hotstrings/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/gestures/engine'),
@@ -884,6 +892,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/linux/keyboard/engine/layers'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/gestures/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/ui'),
+	join(REPO_ROOT, 'static/ergopti_plus/linux/layouts/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/keyboard/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/onboarding/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/hotstrings/ui/hotstring_editor'),

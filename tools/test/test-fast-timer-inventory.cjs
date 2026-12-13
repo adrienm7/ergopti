@@ -151,7 +151,7 @@ const INVENTORY = {
 		'Armed only while CapsWord is on and set to end on pointer motion; one cursor read per ' +
 		'tick. 100 ms (timings [ui] capsword_check_interval_ms) ends the word before the next ' +
 		'click lands on a moved pointer.',
-	'modules/keymap/layout.ahk:_UIA_SelectionPollTimer':
+	'layouts/engine/layout.ahk:_UIA_SelectionPollTimer':
 		'Polls the UIA selection so a layout remap knows whether text is selected. 500 ms, and ' +
 		'armed only in the apps that need it — the AX call is the expensive part, which is why ' +
 		'this is a poll rather than an event subscription.'

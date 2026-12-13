@@ -165,7 +165,7 @@ assert.match(policy, /return platform == "ahk" and/);
 for (const [driver, file, pattern, role] of [
 	[
 		'macos',
-		'macos/ui/menu/menu_keyboard_layout.lua',
+		'macos/layouts/ui/menu/keyboard_layout.lua',
 		/NumberRowPolicy\.native_rows\(ManifestMenu, render_ctx\.commands\)/,
 		'read-only'
 	],

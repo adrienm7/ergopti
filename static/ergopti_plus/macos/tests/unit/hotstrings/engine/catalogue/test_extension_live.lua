@@ -258,7 +258,7 @@ helpers.describe("Live extension generation: the layout manager applies it witho
 	--- @param applier function|nil
 	--- @return table reloads, table changes
 	local function run_manager(applier)
-		local Manager = helpers.load_with_stubs("ui.layout_manager")
+		local Manager = helpers.load_with_stubs("layouts.ui.layout_manager")
 		local reloads, changes = {}, {}
 		Manager.set_extension_applier(applier)
 		Manager.set_extension_reloader(function(id) reloads[#reloads + 1] = id; return true end)

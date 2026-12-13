@@ -84,7 +84,7 @@ local function environment_for(state, recorded)
 		input_capture_gate = { blocks_text = function() return false end },
 		_cached_app_id = "editor",
 		require = function(name)
-			if name == "modules.keymap.layout_emulation" then return { chord_key = function() return nil end } end
+			if name == "layouts.engine.registry.emulation" then return { chord_key = function() return nil end } end
 			return require(name)
 		end,
 	}

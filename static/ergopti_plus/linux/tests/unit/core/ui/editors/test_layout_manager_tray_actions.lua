@@ -89,7 +89,7 @@ local function actions(opts)
 		},
 		emulation = { status = function() return {} end, reload_if_started = function() return true end },
 	}
-	local Actions = helpers.load_module("ui.layout_manager.tray_actions")
+	local Actions = helpers.load_module("layouts.ui.layout_manager.tray_actions")
 	Actions._set_deps_for_test(deps)
 	return Actions, record, deps
 end
@@ -111,7 +111,7 @@ local function without_window(body)
 	Logger.error = real_error
 	manager._create_gtk_window = real_create
 	manager._set_missing_component_probe_for_test(nil)
-	require("ui.layout_manager.tray_actions")._set_deps_for_test(nil)
+	require("layouts.ui.layout_manager.tray_actions")._set_deps_for_test(nil)
 	if not ok then error(err, 0) end
 end
 
@@ -185,7 +185,7 @@ helpers.describe("layout manager without its window (Linux)", function()
 	end)
 
 	helpers.it("explains every failure code the way the layout manager page does (layout-actions-windowless)", function()
-		local Actions = helpers.load_module("ui.layout_manager.tray_actions")
+		local Actions = helpers.load_module("layouts.ui.layout_manager.tray_actions")
 		local fh = assert(io.open(helpers.driver_root() .. "/../_shared/ui/layout_manager/script.js", "rb"))
 		local script = fh:read("*a")
 		fh:close()
@@ -289,9 +289,9 @@ helpers.describe("layout manager tray rows (Linux)", function()
 		helpers.assert_eq(COMMAND.USER_LAYOUT_INSTALL, "user_layout_install")
 		helpers.assert_eq(COMMAND.USER_LAYOUT_ACTIVATE, "user_layout_activate")
 		helpers.assert_eq(COMMAND.USER_LAYOUT_UNINSTALL, "user_layout_uninstall")
-		local owner = assert(helpers.read_module_source("ui.menu.menu_layouts"))
+		local owner = assert(helpers.read_module_source("layouts.ui.menu.layouts"))
 		helpers.assert_true(owner:find('providers["layout_user_install"]', 1, true) ~= nil, "the provider exists")
-		helpers.assert_true(owner:find('require("ui.layout_manager.tray_actions").rows()', 1, true) ~= nil)
+		helpers.assert_true(owner:find('require("layouts.ui.layout_manager.tray_actions").rows()', 1, true) ~= nil)
 	end)
 
 	helpers.it("draws the install row and runs it through the registry (layout-actions-tray)", function()
@@ -326,7 +326,7 @@ helpers.describe("layout manager tray rows (Linux)", function()
 	end)
 
 	helpers.it("names the layout the tray installs in the shared defaults (layout-actions-tray)", function()
-		local Actions = helpers.load_module("ui.layout_manager.tray_actions")
+		local Actions = helpers.load_module("layouts.ui.layout_manager.tray_actions")
 		Actions._set_deps_for_test(nil)
 		local Json = require("core.text.engine.json")
 		local fh = assert(io.open(helpers.driver_root() .. "/../_shared/layouts/data/defaults.json", "rb"))

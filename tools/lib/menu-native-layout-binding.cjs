@@ -210,7 +210,7 @@ function nativeLayoutTemplatePublication(source, section, definition, ownership)
 			positions(whole, 'local ' + name).length === 1 &&
 			positions(whole, name + ' =').length === 1;
 		if (
-			!localPort('install', 'local install = require("modules.keymap.layout_install")') ||
+			!localPort('install', 'local install = require("layouts.engine.registry.install")') ||
 			!localPort('version_str', 'local version_str = install.version_str') ||
 			positions(whole, 'local layout_declared_row').length ||
 			positions(whole, 'local layout_native_choice').length
@@ -317,7 +317,7 @@ function nativeLayoutTemplatePublication(source, section, definition, ownership)
 			if (
 				!localPort(
 					'input_sources',
-					'local input_sources = require("modules.keymap.input_sources")'
+					'local input_sources = require("layouts.engine.input_sources")'
 				) ||
 				!localPort(
 					'upgrade_active_list_async',

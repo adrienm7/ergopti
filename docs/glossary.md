@@ -86,7 +86,7 @@
 
 ## L
 
-**Layout** (keymap) — La couche de remapping physique du clavier Ergopti : couche de base, Shift, CapsLock, AltGr, touches mortes. Définie dans `modules/keymap/layout.ahk` (Windows) et `modules/keymap/` (macOS).
+**Layout** (keymap) — La couche de remapping physique du clavier Ergopti : couche de base, Shift, CapsLock, AltGr, touches mortes. Définie dans `layouts/engine/layout.ahk` (Windows) et `modules/keymap/` (macOS).
 
 **LLM bridge** — Composant qui intercepte les frappes pour maintenir un buffer de contexte et déclencher des requêtes LLM debouncées vers le moteur de prédiction.
 

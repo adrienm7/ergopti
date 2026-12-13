@@ -715,7 +715,7 @@ local function request_exact_lease_revoke(reason, on_done)
 end
 
 -- The once-only quit step that applies the pause layout (ui.menu.quit_layout).
-local quit_layout_step = require("ui.menu.quit_layout").create({
+local quit_layout_step = require("layouts.ui.menu.quit_layout").create({
 	resolve_menu = function() return package.loaded["menu.ui"] end,
 	logger = Logger,
 })
@@ -1138,7 +1138,7 @@ local function shutdown_all_resources()
 	-- ask for its final retirement on every exit path, controlled or not, so the
 	-- next VM's capture does not wait on it (field report 2026-12-09). A native
 	-- request that logs nothing, so it may run before the inert early return.
-	local installed_source = rawget(package.loaded, "adapters.installed_physical_source")
+	local installed_source = rawget(package.loaded, "layouts.adapters.installed_physical_source")
 	if type(installed_source) == "table" and type(installed_source.shutdown_all) == "function" then
 		pcall(installed_source.shutdown_all)
 	end
@@ -2420,7 +2420,7 @@ end
 -- regeneration reads the emulation's state, and a reload that changes it asks
 -- for a new one while the integration is on.
 do
-	local LayoutEmulation = require("modules.keymap.layout_emulation")
+	local LayoutEmulation = require("layouts.engine.registry.emulation")
 	if karabiner.set_caps_lock_level_source(LayoutEmulation.caps_lock_level) ~= true then
 		error("karabiner.set_caps_lock_level_source did not commit")
 	end
@@ -2604,10 +2604,10 @@ end)
 -- next login (macOS 26): its record is owned from here, and once the boot
 -- settles each recorded layout is confirmed on (and selected when the user
 -- asked to use it) or logged as still off.
-local PendingLayoutActivation = require("modules.keymap.pending_layout_activation")
+local PendingLayoutActivation = require("layouts.engine.pending_layout_activation")
 PendingLayoutActivation.init(PendingLayoutActivation.production_deps())
 hs.timer.doAfter(require("core.timing.engine.timings").sec("ui", "pending_layout_activation_delay_ms"), function()
-	local reported, report_err = xpcall(require("modules.keymap.layout_install").report_duplicate_bundles, debug.traceback)
+	local reported, report_err = xpcall(require("layouts.engine.registry.install").report_duplicate_bundles, debug.traceback)
 	if not reported then
 		Logger.error(LOG, "The duplicate keyboard-layout bundles could not be listed: %s", tostring(report_err))
 	end

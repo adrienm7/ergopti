@@ -506,7 +506,7 @@ local function _build_shortcuts(ctx)
 			Logger.error(LOG, "Tap keys unavailable — the shortcuts submenu loses them.")
 			return {}
 		end
-		local ok_layout, Layout = pcall(require, "adapters.keyboard_layout")
+		local ok_layout, Layout = pcall(require, "layouts.adapters.keyboard_layout")
 		local labels = { get = i18n_safe }
 		local rows = {}
 		for _, key in ipairs(TapKeys.keys()) do

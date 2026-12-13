@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 local Paths = require("core.fs.engine.paths")
 local ConfigPaths = require("settings.engine.paths")
 local Json = require("core.text.engine.json")
-local Preferences = require("infra.layout_emulation_preferences")
+local Preferences = require("layouts.engine.registry.emulation_preferences")
 local EmulationRows = require("layouts.engine.emulation.menu")
 
 local function read_all(path)
@@ -31,8 +31,8 @@ local INDEX = Json.decode(read_all(Paths.shared("../../layouts/registry/index.js
 --- The running emulation, reading the same config.toml the menu writes.
 --- @return table emulation
 local function started_emulation()
-	package.loaded["modules.keymap.layout_emulation"] = nil
-	local Emulation = require("modules.keymap.layout_emulation")
+	package.loaded["layouts.engine.registry.emulation"] = nil
+	local Emulation = require("layouts.engine.registry.emulation")
 	Emulation.init({
 		read_config = function() return (Preferences.snapshot()) end,
 		default_for = require("menu.engine.manifest_reader").default_for,
@@ -209,7 +209,7 @@ helpers.describe("layout to emulate: one choice, None turns it off (layout-emula
 		Emulation.reload()
 		-- Chosen before, so each is a quick choice of the tray.
 		for _, choice in ipairs({ "ergopti", "bepo", "none" }) do apply(Emulation, choice) end
-		local MenuLayouts = require("ui.menu.menu_layouts")
+		local MenuLayouts = require("layouts.ui.menu.layouts")
 		-- The menu owner's translator global, as the daemon's menu sets it.
 		local original_safe = rawget(_G, "i18n_safe")
 		rawset(_G, "i18n_safe", function(key) return key end)
@@ -272,9 +272,9 @@ helpers.describe("layout to emulate: one choice, None turns it off (layout-emula
 		local context = { epoch = 7, close_owned_window = function() closed = closed + 1; epoch = nil; return true end }
 		local saved_manager = package.loaded["core.ui.ui.webview_manager"]
 		package.loaded["core.ui.ui.webview_manager"] = manager
-		local Bridge = require("ui.emulation_picker.bridge")
+		local Bridge = require("layouts.ui.emulation_picker")
 		Bridge._reset()
-		local MenuLayouts = require("ui.menu.menu_layouts")
+		local MenuLayouts = require("layouts.ui.menu.layouts")
 		local original_safe = rawget(_G, "i18n_safe")
 		rawset(_G, "i18n_safe", function(key) return key end)
 		local changes = 0

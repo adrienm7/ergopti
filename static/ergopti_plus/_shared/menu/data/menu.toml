@@ -2368,7 +2368,7 @@ reason_key = "platform_reason.layout_master_switch_is_windows"
 # The keyboard-layout scope's restore and clear, right after the switch Windows
 # shows (the first group). Every driver registers both on its scope owner; on
 # Linux they cover the number-row ordering and edges of config.toml, which the
-# session loads before the request settles (infra/keyboard_layout_scope.lua).
+# session loads before the request settles (layouts/engine/keyboard_layout_scope.lua).
 [[menu.layout_menu]]
 type = "command"
 id = "scope_restore"
@@ -2433,7 +2433,7 @@ i18n = "menu.layout.manage"
 # The layout manager is core, but its window needs lgi and WebKitGTK, which a
 # system can lack: Linux installs and activates Ergopti, and removes it, from the
 # tray itself as well (maintainer decision, 2026-11-25). The rows run the layout
-# manager's own registry operations (ui/layout_manager/tray_actions.lua) and say
+# manager's own registry operations (layouts/ui/layout_manager/tray_actions.lua) and say
 # each step's result in a notice; a failure also leaves a red tray row. macOS
 # and Windows install Ergopti from their own rows below.
 [[menu.layout_menu]]
@@ -2451,7 +2451,7 @@ status_rows.unreadable = [{ type = "label", i18n = "menu.layout.user_layout_unre
 # the layout manager above (an Xorg session needs the system installer,
 # install.sh). The reason text tells the user where.
 #
-# Built by hand in ui/menu/menu_keyboard_layout.lua and described nowhere until
+# Built by hand in layouts/ui/menu/keyboard_layout.lua and described nowhere until
 # 2026-08-07, so ten rows of a shared menu had no platforms field and nothing
 # to compare them against.
 [[menu.layout_menu]]
@@ -2466,7 +2466,7 @@ reason_key = "platform_reason.layout_install_is_the_macos_bundle"
 # decision of 2026-11-06). The exe carries neither that elevated installer nor
 # its DLL (maintainer decision of 2026-11-08): this row says
 # whether the layout is installed and opens the package's download
-# (modules/keymap/system_layout_install.ahk). Once installed it is one of the
+# (layouts/engine/system_layout_install.ahk). Once installed it is one of the
 # user's layouts, listed and switched by « Input sources » and the pause switch
 # above.
 [[menu.layout_menu]]
@@ -2577,7 +2577,7 @@ id = "number_row_policy"
 # limit (Unreal games follow the letters on Windows, GameController games keep
 # the physical place on macOS) is a greyed row beneath. Same rows on the three
 # OS (layouts/engine/emulation/menu.lua game_keys_rows, Windows
-# ui/menu/menu_layout.ahk _LAY_GameKeysRows).
+# layouts/ui/menu/layout.ahk _LAY_GameKeysRows).
 [[menu.layout_menu]]
 type = "list"
 id = "layout_game_keys"
@@ -2618,7 +2618,7 @@ reason_key = "platform_reason.base_layout_is_the_linux_decode_table"
 # The Karabiner virtual keyboard type: Automatic, ISO or ANSI. It is the
 # keyboard macOS sees for every key Karabiner remaps, emulated or not, so it
 # neither chooses nor tunes a layout: it decides which keycodes the two
-# ISO-only keys reach (modules/keymap/layout.lua).
+# ISO-only keys reach (layouts/engine/layout.lua).
 [[menu.layout_menu]]
 type = "choice"
 id = "virtual_keyboard"
@@ -3877,7 +3877,7 @@ type = "command"
 id = "layout_emulation_others"
 i18n = "menu.layout.emulation_others"
 
-# Game keys on Windows (ui/menu/menu_layout.ahk _LAY_GameKeysRows composes
+# Game keys on Windows (layouts/ui/menu/layout.ahk _LAY_GameKeysRows composes
 # them into its provider rows): why no QWERTY layout can be switched to, and a
 # listed game's chat keys after a separator. macOS and Linux draw the same rows
 # from the shared layouts/engine/emulation/menu.lua game_keys_rows.

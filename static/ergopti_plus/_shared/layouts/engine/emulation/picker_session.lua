@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The page contract of the emulation picker window (_shared/ui/emulation_picker),
 --- « Layout to emulate › Others… », for the macOS and Linux hosts; the Windows
---- host (ui/emulation_picker/init.ahk) answers the same messages. The host
+--- host (layouts/ui/emulation_picker.ahk) answers the same messages. The host
 --- supplies the catalogue and the write the menu uses; the session admits only
 --- a choice it offered, for its own token, so a page cannot write a layout id
 --- of its own making.

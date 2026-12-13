@@ -67,7 +67,7 @@ _RECU_AssertNumberRowRoutesThroughHelpers() {
 	; Move-resilient: scan the modules dir via the framework helper. _DigitRowDown(
 	; and _DigitRowUp( are unique to layout.ahk within modules, so these present
 	; checks are unambiguous.
-	Src := _DriverDirsConcat("modules", "hotstrings", "gestures/engine", "gestures/adapters", "diagnostics/engine/reports", "ai/engine")
+	Src := _DriverDirsConcat("modules", "layouts/engine", "hotstrings", "gestures/engine", "gestures/adapters", "diagnostics/engine/reports", "ai/engine")
 	; The inline number-row hotkeys must delegate to the serialised helpers
 	; rather than calling SendEvent("{1 Down}") directly (the old non-Critical
 	; path). A regression that inlines a bare SendEvent again drops this token.
@@ -90,7 +90,7 @@ _RECU_AssertOuterSymbolsRouteViaShiftSend() {
 	for SC in ["SC029", "SC00C", "SC00D"] {
 		for Prefix in ["`n", "`n+"] {
 			Idx := InStr(Src, Prefix . SC . "::")
-			Assert(Idx > 0, SC . ":: hotkey must exist in modules/keymap/layout.ahk")
+			Assert(Idx > 0, SC . ":: hotkey must exist in layouts/engine/layout.ahk")
 			LineEnd := InStr(Src, "`n", , Idx + 1)
 			HotkeyLine := LineEnd ? SubStr(Src, Idx, LineEnd - Idx) : SubStr(Src, Idx, 120)
 			Assert(InStr(HotkeyLine, "_NumberRowEdgeSend(") > 0,

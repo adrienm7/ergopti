@@ -97,7 +97,7 @@ local function load(clock, held_code)
 		held_shortcut_modifier_codes = function() return {} end,
 		held_forwarded_keys = function() return held end,
 	}
-	local layout = helpers.load_module("adapters.keyboard_layout")
+	local layout = helpers.load_module("layouts.adapters.keyboard_layout")
 	layout._set_table_for_test({
 		["j"] = { keycode = KEY_J, level = 1, mods = {} },
 		["e"] = { keycode = KEY_E, level = 1, mods = {} },

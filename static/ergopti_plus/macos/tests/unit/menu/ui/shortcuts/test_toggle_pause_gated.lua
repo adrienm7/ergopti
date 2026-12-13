@@ -69,7 +69,7 @@ local function build_paused()
 		return {}
 	end)
 	package.loaded["ui.menu.shortcut_utils"] = {}
-	package.loaded["ui.menu.menu_keyboard_slots"] = { provide_rows = function() return {} end }
+	package.loaded["layouts.ui.menu.keyboard_slots"] = { provide_rows = function() return {} end }
 	package.loaded["menu.engine.manifest_reader"] = { default_for = function() return "★" end }
 	package.loaded["ui.menu.menu_tap_keys"] = {
 		provide_rows = function(_, disabled) calls.tap_keys_disabled = disabled; return {} end,

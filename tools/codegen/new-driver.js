@@ -76,7 +76,8 @@ const DRIVER_SUBDIRS = [
 	'gestures',
 	'hotstrings',
 	'onboarding',
-	'keyboard'
+	'keyboard',
+	'layouts'
 ];
 
 /** Supported target languages. */

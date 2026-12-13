@@ -4651,7 +4651,7 @@ superseded_reason_key = "menu.layout.superseded_ergopti_only"
 id = "direct_access_digits"
 platforms = ["ahk", "hs", "linux"]
 # Linux applies it live only on X11 and on GNOME or KDE under Wayland
-# (linux/ui/menu/menu_layouts.lua greys the rows elsewhere).
+# (linux/layouts/ui/menu/layouts.lua greys the rows elsewhere).
 degraded = { linux = "platform_reason.number_row_live_session" }
 requires = { macos = [], linux = [], windows = [] }
 default = "native"
@@ -4667,7 +4667,7 @@ description_key = "menu.layout.number_row"
 # keycode the ISO-only key pair (the key left of 1 and the extra key left of Z)
 # reaches: the ANSI product passes an Apple ISO keyboard's pair through
 # unswapped, the ISO product swaps it once more (issue #99). "auto" resolves to
-# ANSI (modules/keymap/layout.lua AUTOMATIC_VIRTUAL_KEYBOARD_PRODUCT); an
+# ANSI (layouts/engine/layout.lua AUTOMATIC_VIRTUAL_KEYBOARD_PRODUCT); an
 # explicit "iso" or "ansi" is deployed as chosen and never replaced by what the
 # active layout would suggest. Only macOS has a virtual keyboard: Windows
 # (SC029/SC056) and Linux (evdev 41/86) name these keys by position. Not
@@ -4695,7 +4695,7 @@ description_key = "menu.layout.virtual_keyboard"
 id = "number_row_reorder_edges"
 platforms = ["ahk", "hs", "linux"]
 # Linux applies it live only on X11 and on GNOME or KDE under Wayland
-# (linux/ui/menu/menu_layouts.lua greys the rows elsewhere).
+# (linux/layouts/ui/menu/layouts.lua greys the rows elsewhere).
 degraded = { linux = "platform_reason.number_row_live_session" }
 requires = { macos = [], linux = [], windows = [] }
 default = false
@@ -4801,7 +4801,7 @@ description_key = "menu.layout.emulated_layout"
 # « Layout to emulate » menu offers at its top before « Others… » (maintainer
 # decision of 2026-11-25). Every selection writes it with emulated_layout
 # (_shared/layouts/engine/emulation/recents.lua, the Windows twin in
-# modules/keymap/keylayout/emulation_recents.ahk); « None » is never recorded, and its length is
+# layouts/engine/keylayout/emulation_recents.ahk); « None » is never recorded, and its length is
 # emulation.recent_count of _shared/layouts/data/defaults.json. Usage history,
 # not a choice: empty, it is never written, so an older configuration reads
 # as no recents.
@@ -4822,7 +4822,7 @@ description_key = "menu.layout.emulation_recents"
 # letter's key of the system layout. Every emulated key is sent held, down on
 # press and up on release, in both choices. The shared resolver is
 # _shared/layouts/engine/emulation/game_keys.lua (Windows twin
-# modules/keymap/keylayout/game_keys.ahk), pinned by
+# layouts/engine/keylayout/game_keys.ahk), pinned by
 # _shared/tests/corpus/layouts/game_keys_vectors.json.
 [[features.layout]]
 id = "game_keys"
@@ -4858,7 +4858,7 @@ description_key = "menu.layout.game_keys_apps"
 # (_shared/layouts/data/keycodes/physical_keys.json, named after their QWERTY
 # place: "KeyT", "Slash"); a game absent from it uses game_chat_default_keys.
 # The state machine is _shared/layouts/engine/emulation/game_chat.lua (Windows
-# twin modules/keymap/keylayout/game_chat.ahk), pinned by
+# twin layouts/engine/keylayout/game_chat.ahk), pinned by
 # _shared/tests/corpus/layouts/game_chat_vectors.json.
 [[features.layout]]
 id = "game_chat_default_keys"
@@ -4904,7 +4904,7 @@ description_key = "menu.layout.game_chat_resync_key"
 # game_chat_vision_interval_ms while the game has the focus, with the budget and
 # backoff of [screen_vision] in the timings. The chat key stays the instant
 # trigger. Policy: _shared/layouts/engine/emulation/game_chat_vision.lua (Windows
-# twin modules/keymap/keylayout/game_chat_vision.ahk), pinned by
+# twin layouts/engine/keylayout/game_chat_vision.ahk), pinned by
 # _shared/tests/corpus/layouts/game_chat_vision_vectors.json.
 [[features.layout]]
 id = "game_chat_vision"
@@ -5227,7 +5227,7 @@ clear_exclude = ["gestures.enabled"]
 
 # Config only on Linux for now: the rows are not applied yet and number-row
 # emulation is planned (docs/design/linux-number-row-runtime.md). The Linux
-# owner (infra/keyboard_layout_scope.lua) restores or clears these rows in
+# owner (layouts/engine/keyboard_layout_scope.lua) restores or clears these rows in
 # config.toml. macOS applies the same rows to its menu state.
 [scopes.keyboard_layout]
 prefixes = ["layout", "category_enabled.layout", "script.alt_gr_is_kana_remap", "ui"]

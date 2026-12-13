@@ -54,7 +54,7 @@ local LoneTap = require("tap_hold.engine.lone_tap")
 local NavLayer = require("keyboard.engine.layers.nav_layer")
 local ScriptChordRules = require("keyboard.engine.layers.script_chord_rules")
 local Defaults = require("keyboard.engine.runtime.defaults")
-local Layout = require("modules.keymap.layout")
+local Layout = require("layouts.engine.layout")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
 
@@ -2190,7 +2190,7 @@ end
 --- never sees Caps Lock held, because macOS toggles the lock and reports only
 --- the flag change on a press. Caps Lock goes out as keypad =, pressed and
 --- released with it, which the emulation takes as Caps Lock's press and
---- release and deletes (modules/keymap/layout_emulation.lua); no caps_lock
+--- release and deletes (layouts/engine/registry/emulation.lua); no caps_lock
 --- event is posted, so neither the lock nor its light changes. Any held
 --- modifier passes through, as on the other drivers. The physical ledger
 --- credits Caps Lock to the metrics, as the tap-hold rules do.

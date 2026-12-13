@@ -106,7 +106,8 @@ const WINDOWS_MECHANICS = {
 	'hotstrings/engine/expander/uia_selection_worker.ahk': 'how a worker process is spawned',
 	'modules/keystats/keystats_prefetch.ahk': 'how a worker process is spawned',
 	'apps/ui/menu/apps.ahk': 'how a bundled app process is spawned',
-	'ui/layout_manager/kbd_register_core.ahk': 'how the elevated layout installer relaunches itself',
+	'layouts/ui/layout_manager/kbd_register_core.ahk':
+		'how the elevated layout installer relaunches itself',
 	'hotstrings/engine/dynamic/user_code.ahk':
 		'launch an owned personal-code worker with the bundled interpreter /script mode',
 	'core/process/adapters/program_providers.ahk':

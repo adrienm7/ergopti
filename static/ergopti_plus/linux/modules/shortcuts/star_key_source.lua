@@ -76,7 +76,7 @@ end
 --- Proves actual plain sources without selecting one or discarding ambiguity.
 --- @return table source { generation, status, reason?, candidates }.
 function M.source()
-	local Capture = require("adapters.xkb_capture")
+	local Capture = require("layouts.adapters.xkb_capture")
 	local source_generation, direct_sources = Capture.source_generation, Capture.direct_sources
 	local deps = _deps or {}
 	local candidates, native_codes, codes, seen = {}, {}, {}, {}
@@ -100,7 +100,7 @@ function M.source()
 	end
 	-- Rejoin the native owner after the admission callbacks: a group switch in
 	-- between retires this evidence.
-	local current = package.loaded["adapters.xkb_capture"] == Capture
+	local current = package.loaded["layouts.adapters.xkb_capture"] == Capture
 		and Capture.source_generation == source_generation and Capture.direct_sources == direct_sources
 	if current then
 		local called, current_generation = pcall(source_generation)

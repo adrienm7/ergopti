@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Game Chat Ports (Windows)
 ; DESCRIPTION:
-; The native calls of the game chat mode (modules/keymap/keylayout/
+; The native calls of the game chat mode (layouts/engine/keylayout/
 ; game_chat_mode.ahk), the twin of macos/platform/system/game_chat_ports.lua:
 ; the letters a keyboard layout types, the resync chord's hotkey, the session
 ; lock notice, the chat badge (the driver's notice banner, which is never

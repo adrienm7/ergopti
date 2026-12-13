@@ -864,7 +864,10 @@ check('the three hosts accept exactly the actions each page sends', () => {
 		'the macOS and Linux hosts accept another list'
 	);
 	const windows = (file, name) => {
-		const ahk = fs.readFileSync(path.resolve(SHARED, '../windows/ui/layout_manager', file), 'utf8');
+		const ahk = fs.readFileSync(
+			path.resolve(SHARED, '../windows/layouts/ui/layout_manager', file),
+			'utf8'
+		);
 		const block = new RegExp(`global ${name} := Map\\(([\\s\\S]*?)\\)\\n`).exec(ahk);
 		assert.ok(block, `the Windows host declares no ${name}`);
 		return [...block[1].matchAll(/"([a-z_]+)", true/g)].map((m) => m[1]).sort();
@@ -1629,7 +1632,7 @@ check('« Install and use » forwards the Windows layout DLL images the page wro
 
 check('every host names the shortcut menu file the page counts', () => {
 	const ahk = fs.readFileSync(
-		path.resolve(SHARED, '../windows/ui/layout_manager/init.ahk'),
+		path.resolve(SHARED, '../windows/layouts/ui/layout_manager/init.ahk'),
 		'utf8'
 	);
 	assert.ok(
@@ -1792,7 +1795,7 @@ function hostRefusalCodes() {
 	assert.ok(composer.length >= 3, 'composer.lua declares its failure codes');
 	assert.deepEqual(
 		codesIn(
-			'windows/ui/layout_manager/composer.ahk',
+			'windows/layouts/ui/layout_manager/composer.ahk',
 			/^global LAYOUT_COMPOSER_FAILURE_\w+ := "([a-z_]+)"/gm
 		),
 		composer,
@@ -1800,10 +1803,10 @@ function hostRefusalCodes() {
 	);
 	const busy = [
 		...codesIn(
-			'windows/modules/keymap/keylayout/layout_catalogue.ahk',
+			'windows/layouts/engine/keylayout/catalogue.ahk',
 			/^global LAYOUT_CATALOGUE_FAILURE_BUSY := "([a-z_]+)"/gm
 		),
-		...codesIn('macos/modules/keymap/layout_registry.lua', /^M\.FAILURE_BUSY = "([a-z_]+)"/gm),
+		...codesIn('macos/layouts/engine/registry/registry.lua', /^M\.FAILURE_BUSY = "([a-z_]+)"/gm),
 		// The Linux registry reads its codes from the layout defaults (registry.failures).
 		JSON.parse(fs.readFileSync(path.join(SHARED, 'layouts/data/defaults.json'), 'utf8')).registry
 			.failures.busy
@@ -1860,7 +1863,7 @@ check('every failure the page words is a code a host answers', () => {
 			.failures
 	);
 	const macos = codesIn(
-		'macos/modules/keymap/layout_registry.lua',
+		'macos/layouts/engine/registry/registry.lua',
 		/^M\.FAILURE_\w+ = "([a-z_]+)"/gm
 	);
 	assert.deepEqual(

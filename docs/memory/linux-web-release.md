@@ -239,8 +239,8 @@ may lack gi: run with `PYTHON=python3.12`.
 
 Xorg sends an XKB new-keyboard notify each time the slave keyboard feeding the
 core keyboard changes (XTEST, the daemon's virtual keyboard after a physical
-one). `adapters/xkb_source_probe.lua` bumps its source generation on every such
-notify and `adapters/xkb_capture.lua` renews a revoked inverse only for a group
+one). `layouts/adapters/xkb_source_probe.lua` bumps its source generation on every such
+notify and `layouts/adapters/xkb_capture.lua` renews a revoked inverse only for a group
 change, so after one switch `KeyboardLayout.is_ready()` stays false and every
 replacement takes the clipboard route. Xvfb fed by uinput never shows it (it
 reads no evdev); the container proofs show it with XTest and warm the XTEST
@@ -325,10 +325,10 @@ so it fails on a host without luaposix too.
 24.04 ships 1.6. On X11 the keymap comes first from the source probe in
 process (`xkb_source_probe.dump_keymap`, the text `xkbcli dump-keymap-x11`
 prints, 0.6 ms against a 30 ms `xkbcomp` fork; `run_keymap_native_dump.lua`
-proves the parser reads both alike). `adapters/keyboard_layout.lua` otherwise falls back to
+proves the parser reads both alike). `layouts/adapters/keyboard_layout.lua` otherwise falls back to
 XWayland's keymap (`xkbcomp -xkb $DISPLAY`, exact because XWayland receives the
 compositor's keymap) and then to `xkbcli compile-keymap` from the session's
-layout names (`infra/xkb_rmlvo.lua`). Action: a keymap source must be proven on
+layout names (`layouts/engine/xkb_rmlvo.lua`). Action: a keymap source must be proven on
 the runner's own libxkbcommon through `refresh()`, never through a fallback the
 test writes itself.
 
@@ -687,7 +687,7 @@ write their approved report as a self-contained HTML file under the logs'
 error window answer true because their callers already go on without the
 window. The layout manager is core: its bridge offers, in a native question,
 to install and activate Ergopti through the same registry operations, and the
-Layout menu carries those actions as rows (`ui/layout_manager/tray_actions.lua`).
+Layout menu carries those actions as rows (`layouts/ui/layout_manager/tray_actions.lua`).
 Any other page gets one notice naming the missing component, logged at
 WARN; only a refusal with the toolkit present and no delivery still logs the
 ERROR whose text the error notice repeats. Action: a new page whose content
@@ -1326,7 +1326,7 @@ November): the python-build-standalone build of the shared managed Python
 release, pinned by SHA-256 and size per machine and C library in
 `_shared/core/network/data/linux_native_runtime.json` `managed_python` (the codegen refuses a
 version, build or uv release that differs from
-`_shared/ai/data/managed_python_release.json`). `modules/keymap/managed_python.lua`
+`_shared/ai/data/managed_python_release.json`). `layouts/engine/managed_python.lua`
 asks once (owned dialog), downloads through the managed HTTP client, checks size
 and digest, unpacks into `<root>.staging` and renames it into the versioned
 folder under `ConfigPaths.data()/runtime/python/`, so a versioned folder only ever
