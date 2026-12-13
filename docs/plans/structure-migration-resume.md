@@ -4,14 +4,33 @@ This file is the single place to resume the phase 2 structure migration
 (docs/design/structure-plan.md) from this branch alone. It is updated in the
 same commit as each step or checkpoint. Times are Paris time.
 
-## Where things stand (2026-12-12)
+## Where things stand (2026-12-13)
 
-- S01 to S27 and S32 (onboarding) are on dev. S27 (install) moved only the
-  source-run launcher, `linux/bin/ergopti-hotstrings`, to
-  `linux/install/ergopti-hotstrings`. S28 to S31 were skipped for now: other
-  sessions are editing the keyboard, layout and Layout menu files, and S31
-  retires the `linux/modules` README while that folder still holds modules.
-  Next: S33 onwards, or S28 to S31 once those files are quiet.
+- S01 to S28 and S32 are on dev. S31 is gone as a step: the retired
+  `linux/modules/README.md` now rides with the last step that moves a file
+  out of its folder (S35, updater), and the Linux auto-click and OCR capture
+  actions, which had no home, go to `shortcuts/engine/actions/` in S33.
+  Next: S29 (layouts), S30 (metrics), S33 to S38, then the `linux/install`
+  split (21 entries).
+- What S28 taught:
+  - `git status` in the worktree while a step applies takes the index lock
+    and kills the apply half way: run no Git command there until the runner
+    exits;
+  - a dev commit can leave `npm run gen` dirty (e7cf1bea83 moved the AV
+    patterns the corpus generator escapes to a `ledgered` list): fix the
+    owner in its own commit before the step;
+  - AHK tests joined `"\platform\remap\"` from pieces and matched
+    `#Include remap/<key>.ahk` text: read the aggregate's includes by base
+    name, never a folder spelling;
+  - the folder gain added `keyboard` to the Windows `core` lot and to
+    REQUIRES_PLATFORM; `keymap-gestures` kept naming `platform/remap`, and
+    `[keyboard]` is a settings section (SECTION_FOLDERS);
+  - the macOS `core` lot had its `tests/unit/infra/` entry replaced by
+    `tests/unit/keyboard/engine/`, which missed the coexistence test moved to
+    `tests/unit/keyboard/`;
+  - reds of this host that are not step fallout: the Kana native tap-key
+    probe (real OEM8 state), the Linux FIFO reload case on /mnt as root,
+    `test-linux-ci-evidence` and `test-features-manifest-no-drift` (makensis).
 - What S32 taught:
   - the folder gain put `onboarding` in REQUIRES_PLATFORM of
     `test-source-trees-are-scanned.cjs`; `[onboarding]` is a settings section
