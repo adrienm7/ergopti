@@ -50,6 +50,9 @@ const LOCALES_DIR = shared('core/i18n/data/locales');
 const MANIFEST_PATH = shared('menu/data/menu_manifest.json');
 const BASELINE_PATH = path.join(__dirname, 'audit-translations-unused-baseline.json');
 const IDENTICAL_ALLOWLIST_PATH = path.join(__dirname, 'locale-identical-to-english-allowlist.json');
+// The antivirus surface inventory names each locale row that spells a flagged
+// word; it lists keys as bundle sites, it does not read them.
+const AV_SITES_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'windows-exe-av-sites.json');
 
 // Directories that never carry user-facing source.
 const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', '_generated', 'tests', 'vendor']);
@@ -266,8 +269,16 @@ function findUnusedKeys(available) {
 			} catch {
 				continue;
 			}
-			// The baseline and the equal-to-English allowlist name keys without using them.
-			if (stat.size > 3e6 || file === BASELINE_PATH || file === IDENTICAL_ALLOWLIST_PATH) continue;
+			// The baseline, the equal-to-English allowlist and the antivirus site
+			// inventory name keys without using them.
+			if (
+				stat.size > 3e6 ||
+				file === BASELINE_PATH ||
+				file === IDENTICAL_ALLOWLIST_PATH ||
+				file === AV_SITES_PATH
+			) {
+				continue;
+			}
 			const content = fs.readFileSync(file, 'utf8');
 			let match;
 			literal.lastIndex = 0;

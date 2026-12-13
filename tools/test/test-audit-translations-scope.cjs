@@ -69,6 +69,30 @@ assert(
 	'a key the manifest label resolver reads must stay alive'
 );
 
+// A key the antivirus site inventory lists is a bundle site, not a reader: a
+// baseline key that inventory names stays unused.
+const avSites = fs.readFileSync(
+	path.join(ROOT, 'tools', 'ci', 'windows-exe-av-sites.json'),
+	'utf8'
+);
+const baselineForSites = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'tools', 'lint', 'audit-translations-unused-baseline.json'),
+		'utf8'
+	)
+);
+const sitedBaseline = baselineForSites.filter((key) => avSites.includes(`"${key}"`));
+assert(
+	sitedBaseline.length > 0,
+	'the antivirus site inventory names no baseline key: the guard reads nothing'
+);
+for (const key of sitedBaseline) {
+	assert(
+		unused.has(key),
+		`${key} is named only by the antivirus site inventory and must stay unused`
+	);
+}
+
 // 4. The baseline is sorted, duplicate-free and names real keys.
 const baseline = JSON.parse(
 	fs.readFileSync(
