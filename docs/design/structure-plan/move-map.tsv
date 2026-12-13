@@ -2549,7 +2549,7 @@ static/ergopti_plus/macos/adapters/native_bootstrap_pty.lua	static/ergopti_plus/
 static/ergopti_plus/macos/adapters/native_python_probe.lua	static/ergopti_plus/macos/ai/adapters/native_python_probe.lua	S21
 static/ergopti_plus/macos/adapters/network_info.lua	static/ergopti_plus/macos/core/network/adapters/info.lua	S08
 static/ergopti_plus/macos/adapters/notifier.lua	static/ergopti_plus/macos/platform/system/notifier.lua	S17
-static/ergopti_plus/macos/adapters/one_shot_shift.lua	static/ergopti_plus/macos/tap_hold/one_shot_shift.lua	S34
+static/ergopti_plus/macos/adapters/one_shot_shift.lua	static/ergopti_plus/macos/keyboard/adapters/one_shot_shift.lua	S34
 static/ergopti_plus/macos/adapters/own_window.lua	static/ergopti_plus/macos/core/ui/adapters/own_window.lua	S12
 static/ergopti_plus/macos/adapters/owned_program_runner.lua	static/ergopti_plus/macos/core/process/owned_program_runner.lua	S09
 static/ergopti_plus/macos/adapters/physical_context_probe.lua	static/ergopti_plus/macos/shortcuts/adapters/physical_context_probe.lua	S33

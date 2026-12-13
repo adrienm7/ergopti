@@ -20737,7 +20737,7 @@ S34	join	read('linux', 'platform', 'remap', 'tap_hold_loader.lua'	read('linux', 
 S34	join	read('windows', 'platform', 'remap', 'tap_hold_loader.ahk'	read('windows', 'tap_hold', 'engine', 'loader.ahk'	1	repo-test:1
 S34	join	resolve(REPO_ROOT, 'static/ergopti_plus/macos/ui/menu/menu_tap_holds.lua'	resolve(REPO_ROOT, 'static/ergopti_plus/macos/tap_hold/ui/menu_tap_holds.lua'	1	repo-test:1
 S34	join	resolve(REPO_ROOT, 'static/ergopti_plus/windows/ui/menu/menu_taphold.ahk'	resolve(REPO_ROOT, 'static/ergopti_plus/windows/tap_hold/ui/menu_taphold.ahk'	1	repo-test:1
-S34	lua-module	adapters.one_shot_shift	tap_hold.one_shot_shift	6	driver-test:4,lua-require:2
+S34	lua-module	adapters.one_shot_shift	keyboard.adapters.one_shot_shift	6	driver-test:4,lua-require:2
 S34	lua-module	infra.tap_hold_scope	tap_hold.engine.scope	9	driver-test:6,lua-require:3
 S34	lua-module	modules.keymap.one_shot_shift	tap_hold.engine.one_shot_shift	3	driver-test:2,lua-require:1
 S34	lua-module	platform.remap.tap_hold_engine	tap_hold.engine.engine	30	driver-test:24,lua-require:5,tooling:1
@@ -20763,7 +20763,7 @@ S34	path	../windows/platform/remap/tap_hold_loader.ahk	static/ergopti_plus/windo
 S34	path	/platform/remap/tap_hold_loader.lua	static/ergopti_plus/linux/tap_hold/engine/loader.lua	1	driver-test:1
 S34	path	/platform/remap/tap_hold_manager.lua	static/ergopti_plus/linux/tap_hold/engine/manager.lua	1	driver-test:1
 S34	path	/platform/remap/tap_hold_writer.lua	static/ergopti_plus/linux/tap_hold/engine/writer.lua	1	driver-test:1
-S34	path	adapters/one_shot_shift.lua	static/ergopti_plus/macos/tap_hold/one_shot_shift.lua	1	lua-require:1
+S34	path	adapters/one_shot_shift.lua	static/ergopti_plus/macos/keyboard/adapters/one_shot_shift.lua	1	lua-require:1
 S34	path	infra/tap_hold_scope.lua	static/ergopti_plus/linux/tap_hold/engine/scope.lua	2	lua-require:2
 S34	path	linux/platform/remap/tap_hold_engine.lua	static/ergopti_plus/linux/tap_hold/engine/engine.lua	4	docs:2,repo-test:2
 S34	path	linux/platform/remap/tap_hold_loader.lua	static/ergopti_plus/linux/tap_hold/engine/loader.lua	2	repo-test:2

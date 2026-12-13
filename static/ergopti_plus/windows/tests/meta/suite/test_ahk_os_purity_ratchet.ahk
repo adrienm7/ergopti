@@ -290,7 +290,7 @@ _AOPR_AssertTree(Label, Files, LedgerName) {
 ; apps\engine holds the app picker and folders the structure plan took out of
 ; infra\; the bundled apps beside it were never part of this tree's count.
 _AOPR_RatchetCore() {
-	_AOPR_AssertTree("windows/modules + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts"]), "calls:core")
+	_AOPR_AssertTree("windows/modules + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]), "calls:core")
 }
 Test("meta: windows/ OS-call purity ratchet — modules + lib", _AOPR_RatchetCore)
 
@@ -426,7 +426,7 @@ _AOPR_AssertFamilies(Label, Files, LedgerName) {
 ; 2026-11-22: the totals became the per-file ledger os_purity_ledger.txt.
 
 _AOPR_FamilyRatchetCore() {
-	_AOPR_AssertFamilies("windows/modules + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts"]), "families:core")
+	_AOPR_AssertFamilies("windows/modules + windows/lib", _AOPR_FilesIn(["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps\engine", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold"]), "families:core")
 }
 Test("meta: windows/ platform-API family ratchet — modules + lib", _AOPR_FamilyRatchetCore)
 

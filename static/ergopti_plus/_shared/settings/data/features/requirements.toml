@@ -210,7 +210,7 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 "gestures/engine/combo_emitter.lua" = ["gestures.**"]
 
 [detection.linux.uinput.plumbing]
-"adapters/" = "the evdev and uinput adapters the owners call"
+"layouts/adapters/" = "the evdev and uinput adapters the owners call"
 "platform/input/" = "the evdev and uinput adapters the owners call"
 "ergopti_hotstrings.lua" = "the daemon entry point that wires the owners"
 "diagnostics/ui/healthcheck/" = "the health check probes the device access"
@@ -288,7 +288,7 @@ content = ['WebView2Loader', 'CreateCoreWebView2']
 "ui/changelog/" = "the changelog window is not a manifest feature"
 "diagnostics/ui/healthcheck/" = "the health check window is not a manifest feature"
 "hotstrings/ui/hotstrings_config_window/" = "the hotstring group editor edits the settings"
-"ui/layout_manager/" = "the layout registry window is not a manifest feature"
+"layouts/ui/layout_manager/" = "the layout registry window is not a manifest feature"
 "ai/ui/model_browser/" = "the model browser edits the model choice"
 "onboarding/ui/" = "the onboarding wizard is not a manifest feature"
 "settings/ui/paths_editor/" = "the folders editor is not a manifest feature"

@@ -2095,7 +2095,7 @@ helpers.describe("relative-loader simultaneous source admission (controlled tran
 	for _, order in ipairs({ {58,15}, {15,58} }) do
 		helpers.it("(relative-loader) retains both original presses before Copy " .. order[1], function()
 			session("original", function(s)
-				helpers.assert_eq(debug.getinfo(s.manager.managed_pair_options_current, "S").source, "@./platform/remap/tap_hold_manager.lua")
+				helpers.assert_eq(debug.getinfo(s.manager.managed_pair_options_current, "S").source, "@./tap_hold/engine/manager.lua")
 				s.edge("a", order[1], 1, 1000)
 				helpers.assert_eq(s.rows, {}, "first physical edge remains buffered")
 				s.edge("a", order[2], 1, 1010)

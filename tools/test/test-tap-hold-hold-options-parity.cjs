@@ -118,18 +118,19 @@ if (modifiers && modifiers.length > 0) {
 		);
 	}
 
-	// The Linux menu must actually offer the picker — the point of the exercise.
-	const linuxMenu = readSourceFile(path.join(SP, 'linux', 'menu', 'ui', 'builder', 'builder.lua'));
+	// The Linux menu must actually offer the picker — the point of the exercise. Its
+	// tap-hold submenu is built by the tap-hold feature's own menu module.
+	const linuxMenu = readSourceFile(path.join(SP, 'linux', 'tap_hold', 'ui', 'menu_tap_holds.lua'));
 	if (!/tap_hold\.engine\.hold_options/.test(linuxMenu)) {
 		errors.push(
-			'linux/menu/ui/builder/builder.lua no longer builds its hold picker from the shared catalogue. ' +
+			'linux/tap_hold/ui/menu_tap_holds.lua no longer builds its hold picker from the shared catalogue. ' +
 				'Its tap-hold submenu was greyed read-outs until 2026-08-08 and this is what stops it ' +
 				'quietly going back.'
 		);
 	}
-	if (!/tap_hold_writer/.test(linuxMenu)) {
+	if (!/tap_hold\.engine\.writer/.test(linuxMenu)) {
 		errors.push(
-			'linux/menu/ui/builder/builder.lua no longer reaches the tap-hold writer — the rows would be ' +
+			'linux/tap_hold/ui/menu_tap_holds.lua no longer reaches the tap-hold writer — the rows would be ' +
 				'read-outs again, which is the state this gate exists to end.'
 		);
 	}

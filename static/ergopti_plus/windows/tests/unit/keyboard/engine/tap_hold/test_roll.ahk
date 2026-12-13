@@ -387,7 +387,7 @@ _THR_Wiring() {
 	Assert(TapReturnAt > 0 and TapReturnAt < InStr(SpaceLayer, 'UpdateLastSentCharacter("Space")'),
 		"a Space the roll owner typed as a tap must not be recorded as a held layer key")
 	Remap := FSReadStrict(A_ScriptDir . "\..\keyboard\adapters\remap.ahk")
-	RollAt := RegExMatch(Remap, "m)^#Include \S*/tap_hold_roll_keys\.ahk$")
+	RollAt := RegExMatch(Remap, "m)^#Include \S*/tap_hold/engine/roll_keys\.ahk$")
 	Assert(RollAt > 0 and RollAt < RegExMatch(Remap, "m)^#Include \S*/capslock\.ahk$"),
 		"the roll hotkeys must be created before every key file's own: the earliest-created eligible variant fires")
 	Roll := FSReadStrict(A_ScriptDir . "\..\tap_hold\engine\roll_keys.ahk")

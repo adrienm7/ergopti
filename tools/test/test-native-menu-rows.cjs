@@ -424,8 +424,7 @@ function inventory(driver) {
 // The rules on the shapes they must tell apart.
 {
 	const lua = (text) => sitesOf('f.lua', text, '.lua').map((s) => s.split(' ')[1]);
-	const ahk = (text) =>
-		sitesOf('windows/tap_hold/ui/f.ahk', text, '.ahk').map((s) => s.split(' ')[1]);
+	const ahk = (text) => sitesOf('windows/ui/menu/f.ahk', text, '.ahk').map((s) => s.split(' ')[1]);
 	assert.deepEqual(lua('rows[#rows + 1] = { label = i18n.get("menu.x"), action = go }'), [
 		'static'
 	]);

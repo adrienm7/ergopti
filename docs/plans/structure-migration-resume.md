@@ -6,16 +6,26 @@ same commit as each step or checkpoint. Times are Paris time.
 
 ## Where things stand (2026-12-13)
 
-- S01 to S30, S32 and S33 are on dev (S28 in `7c8ee55f6f..c478f09635`; S29 in
+- S01 to S30 and S32 to S34 are on dev (S28 in `7c8ee55f6f..c478f09635`; S29 in
   `052508aeb8..2c47d145ff`; S30 step 5b87362ca5 and its follow-up; S33 step
-  85f3aa0e6b and its follow-up), and so
+  85f3aa0e6b and its follow-up; S34 step b04f0b8cdc and its follow-up), and so
   is the `linux/install` split (f7d7034bef: the udev rule and the
   modules-load file in `install/uinput/`, 20 entries). S31 is gone as a step:
   the retired `linux/modules/README.md` now rides with the last step that
   moves a file out of its folder (S35, updater), and the Linux auto-click and
   OCR capture actions, which had no home, go to `shortcuts/engine/actions/`
-  in S33. Next: S34 to S38. Step keys are names
+  in S33. Next: S35 to S38. Step keys are names
   (`--from layouts --to layouts`), not S numbers.
+- What S34 taught:
+  - the plan sent the macOS one-shot Shift adapter to `tap_hold/` root, where
+    the OS-purity ledger counts it, and a one-file `tap_hold/adapters/` breaks
+    folder bounds: it lives in `keyboard/adapters/`, and the move map and
+    rewrite records name that home;
+  - a step can empty a top-level folder (S33 emptied `windows/infra` and
+    `linux/adapters`): the tests that scan it by name throw, so drop the name
+    and check that the files' new homes are scanned instead;
+  - synthetic paths in a gate (`windows/ui/menu/f.ahk`) are rewritten like
+    real ones; restore them when the folder they describe still exists.
 - What S33 taught:
   - path fragments joined piecewise (`path.join(..., 'modules', 'shortcuts',
 ...)`) and renamed test files (`test_workflow_model.ahk` became

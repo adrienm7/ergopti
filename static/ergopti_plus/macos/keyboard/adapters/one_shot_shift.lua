@@ -1,4 +1,4 @@
---- tap_hold/one_shot_shift.lua
+--- keyboard/adapters/one_shot_shift.lua
 
 --- ==============================================================================
 --- MODULE: One-shot Shift Native Event Adapter
