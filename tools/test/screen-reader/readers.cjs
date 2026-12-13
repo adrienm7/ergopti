@@ -259,11 +259,12 @@ function focusXWindow(title) {
 function orcaReader() {
 	const { orca, orcaKeyCodeCommands } = require('@guidepup/guidepup');
 	const transcript = createTranscript();
-	tapClient(
+	const client = tapClient(
 		require('@guidepup/guidepup/lib/linux/Orca/OrcaClient').OrcaClient,
 		'speech',
 		transcript
 	);
+	const inFocusMode = () => client().service.DocumentPresenter.runtimeGetters.InFocusMode.get();
 	return transcribedReader('orca', orca, transcript, {
 		landmarks: true,
 		async toContent(page) {
@@ -288,10 +289,19 @@ function orcaReader() {
 			await page.locator('body').click({ position: { x: 1, y: 1 } });
 			await page.locator('body').blur();
 			await insertTopMarker(page);
-			// Orca leaves its focus mode on its own once no field has the focus.
+			// Orca stays in a field's focus mode after the field lost the focus,
+			// and its structural navigation then moves to no heading (the numeric
+			// prompt and the layout manager were heard with no heading on some
+			// runs): its mode is read and set back to browse mode.
 			await readTopUnfocused(page, transcript, {
 				name: 'Orca',
-				leaveField: async () => {},
+				leaveField: async () => {
+					for (let toggles = 0; (await inFocusMode()) && toggles < 2; toggles++)
+						await orca.perform(orcaKeyCodeCommands.DocumentPresenter.TogglePresentationMode, {
+							capture: false
+						});
+					if (await inFocusMode()) throw new Error('Orca stayed in focus mode');
+				},
 				toTop: () =>
 					orca.perform(orcaKeyCodeCommands.CaretNavigator.StartOfFile, { capture: false })
 			});

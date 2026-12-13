@@ -99,6 +99,8 @@ const tapped = new Set();
  * @param {Function} Client - The client class (NVDAClient, OrcaClient).
  * @param {string} event - Its speech event name.
  * @param {ReturnType<typeof createTranscript>} transcript
+ * @returns {function(): object} The client instance that spoke, once one did:
+ *   its D-Bus service reads states the commands do not say (Orca's mode).
  */
 function tapClient(Client, event, transcript) {
 	if (typeof Client !== 'function' || typeof Client.prototype.emit !== 'function')
@@ -106,9 +108,17 @@ function tapClient(Client, event, transcript) {
 	if (tapped.has(Client)) throw new Error('The screen reader client is already tapped');
 	tapped.add(Client);
 	const emit = Client.prototype.emit;
+	let speaker = null;
 	Client.prototype.emit = function emitAndRecord(name, ...args) {
-		if (name === event) transcript.hear(args[0]);
+		if (name === event) {
+			speaker = this;
+			transcript.hear(args[0]);
+		}
 		return emit.call(this, name, ...args);
+	};
+	return () => {
+		if (!speaker) throw new Error('The screen reader has not spoken yet: no client to read');
+		return speaker;
 	};
 }
 

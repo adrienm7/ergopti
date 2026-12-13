@@ -119,12 +119,15 @@ function fakeReader() {
 	{
 		class Client extends EventEmitter {}
 		const transcript = createTranscript();
-		tapClient(Client, 'speak', transcript);
+		const speaker = tapClient(Client, 'speak', transcript);
+		assert.throws(speaker, /not spoken yet/);
+		checks++;
 		const client = new Client();
 		client.emit('speak', 'Polite status');
 		client.emit('cancel');
 		client.emit('speak', '');
 		check(transcript.since(0).join('|') === 'Polite status', 'speech outside a command is kept');
+		check(speaker() === client, 'the client that spoke is the one read');
 		assert.throws(() => tapClient(Client, 'speak', transcript), /already tapped/);
 		checks++;
 		assert.throws(() => tapClient({}, 'speak', transcript), /no event emitter/);
