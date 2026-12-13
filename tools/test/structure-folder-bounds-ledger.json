@@ -12,6 +12,7 @@
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
 		"entries": [
 			"windows/tests/fixtures",
+			"windows/tests/fixtures/core",
 			"windows/tests/meta/gestures",
 			"windows/tests/unit/ai/api",
 			"windows/tests/unit/ai/servers",
@@ -25,6 +26,7 @@
 	"windows.tests_singleton": {
 		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
 		"entries": [
+			"windows/tests/fixtures/onboarding",
 			"windows/tests/meta/core/fs",
 			"windows/tests/startup",
 			"windows/tests/support/git_refusal",
@@ -91,7 +93,7 @@
 	},
 	"linux.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
-		"entries": ["linux/tests/fixtures", "linux/tests/hardware", "linux/tests/support"]
+		"entries": ["linux/tests/hardware", "linux/tests/support"]
 	},
 	"linux.tests_singleton": {
 		"reason": "A one-entry tests folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",

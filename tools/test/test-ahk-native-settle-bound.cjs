@@ -61,11 +61,11 @@ const RETIRED_LIMITS = [
 		waits: 1
 	},
 	{
-		file: 'fixtures/clipboardall_lock_observer.ahk',
+		file: 'fixtures/clipboard/clipboardall_lock_observer.ahk',
 		names: ['CALO_READER_WAIT_MS'],
 		waits: 2
 	},
-	{ file: 'fixtures/clipboard_reader_hold.ahk', names: ['CRH_OPEN_WAIT_MS'], waits: 0 }
+	{ file: 'fixtures/clipboard/reader_hold.ahk', names: ['CRH_OPEN_WAIT_MS'], waits: 0 }
 ];
 for (const { file, names, waits } of RETIRED_LIMITS) {
 	const source = read(file);
@@ -102,19 +102,19 @@ for (const file of ahkFiles(TESTS)) {
 const ARGUMENT_CHILDREN = [
 	{
 		parent: 'unit/platform/input/test_clipboardall_external_lock.ahk',
-		child: 'fixtures/clipboardall_lock_observer.ahk',
+		child: 'fixtures/clipboard/clipboardall_lock_observer.ahk',
 		arity: 4,
 		bound: BOUND
 	},
 	{
 		parent: 'unit/platform/input/test_clipboard_reader_wait.ahk',
-		child: 'fixtures/clipboard_reader_hold.ahk',
+		child: 'fixtures/clipboard/reader_hold.ahk',
 		arity: 3,
 		bound: 'SettleMs'
 	},
 	{
 		parent: 'unit/platform/input/test_clipboard_reader_wait.ahk',
-		child: 'fixtures/clipboard_update_reader.ahk',
+		child: 'fixtures/clipboard/update_reader.ahk',
 		arity: 3,
 		bound: 'SettleMs'
 	}
@@ -147,7 +147,7 @@ for (const { parent, child, arity, bound } of ARGUMENT_CHILDREN) {
 const GENERATED_CHILDREN = [
 	{
 		parent: 'unit/gestures/engine/test_user_command_lifecycle_owner.ahk',
-		child: 'fixtures/user_command_lifecycle_owner_body.ahk',
+		child: 'fixtures/hotstrings/user_command_lifecycle_owner_body.ahk',
 		waits: [
 			`while !FileExist(Ready) && TickElapsed64(Begin) < ${BOUND} {`,
 			`while _UserCommandEntries.Has("gesture__tap_3") && TickElapsed64(Begin) < ${BOUND} {`

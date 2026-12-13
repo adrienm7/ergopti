@@ -24,7 +24,7 @@ _CRWT_StartReader(HoldMs) {
 	FSCreateDirectoryExclusiveStrict(Root)
 	Reader := {Root: Root, Calls: 0, Code: -1, Output: "", ErrorText: "", Handle: 0, Hwnd: 0}
 	Reader.Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8",
-		_DriverDir . "\tests\fixtures\clipboard_reader_hold.ahk", Root, String(HoldMs),
+		_DriverDir . "\tests\fixtures\clipboard\reader_hold.ahk", Root, String(HoldMs),
 		String(TEST_NATIVE_SETTLE_TIMEOUT_MS)], _CRWT_Done.Bind(Reader))
 	AssertTrue(Reader.Handle.start(), "the known reader process must start")
 	; The reader's own open wait runs inside this one under the same bound, so
@@ -212,7 +212,7 @@ _CRWT_StartWokenReader(Payload, HoldMs) {
 	FileAppend(Payload, Root . "\payload", "UTF-8-RAW")
 	Reader := {Root: Root, Calls: 0, Code: -1, Output: "", ErrorText: "", Handle: 0, Hwnd: 0}
 	Reader.Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8",
-		_DriverDir . "\tests\fixtures\clipboard_update_reader.ahk", Root, String(HoldMs),
+		_DriverDir . "\tests\fixtures\clipboard\update_reader.ahk", Root, String(HoldMs),
 		String(TEST_NATIVE_SETTLE_TIMEOUT_MS)], _CRWT_Done.Bind(Reader))
 	AssertTrue(Reader.Handle.start(), "the woken reader process must start")
 	Started := A_TickCount

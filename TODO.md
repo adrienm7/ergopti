@@ -101,7 +101,7 @@ every maintainer request here.
       readers is closed as far as a driver can close it: since 2026-12-13 every paste chord (TextSend, SendInstant,
       the plain paste gesture) first waits out a reader of another process still holding the lock
       (`CB_AwaitPasteReaders`, bound `CB_PASTE_READER_WAIT_MS`, refused and logged with the holder past it), checked
-      against a real reader woken by the write (`tests/fixtures/clipboard_update_reader.ahk`); a reader opening after
+      against a real reader woken by the write (`tests/fixtures/clipboard/update_reader.ahk`); a reader opening after
       the chord still races the target's single open, and no process can reserve the lock for another. Left: read
       `known_reader_pastes=1` from the `gesture-transform-native-render-focus` and `wrap-native-render-focus`
       fixtures in the next Windows CI runs; the field check is `paste_woken_readers` in TODO-tests-windows.md.

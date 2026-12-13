@@ -379,7 +379,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   output keeps the bundled branch, a missing or failing git keeps it and logs
   an ERROR naming the failure. Add a test beside `test_layout_catalogue.ahk`
   (an unmodified clone issues one index request); inject the git result into
-  `tests/fixtures/layout_manager_command_body.ahk:313`. Then set the Windows row
+  `tests/fixtures/layouts/manager_command_body.ahk:313`. Then set the Windows row
   of `docs/design/developer-mode.md` to "works like the release" and drop its
   "(the remote catalogue is pending on Windows …)" parenthesis.
 - PAR-53, slow segments judged on their own time (2026-10-31 night, nothing

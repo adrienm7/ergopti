@@ -65,7 +65,7 @@ _UHLT_Source(Root) {
 		Source .= "#Include " . _UHLT_Generated(Symbol) . "`n"
 	; The worker poll reads its period from the staged copy of the real registry.
 	Source .= "TimingsLoadShared()`n"
-	return Chr(0xFEFF) . Source . "#Include " . _DriverDir . "\tests\fixtures\user_hotstring_loader_lifetime_body.ahk`n"
+	return Chr(0xFEFF) . Source . "#Include " . _DriverDir . "\tests\fixtures\hotstrings\user_hotstring_loader_lifetime_body.ahk`n"
 }
 
 _UHLT_Assets(Root) {

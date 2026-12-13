@@ -37,7 +37,7 @@ _PCRT_ChildSource() {
 		}
 	}
 	AssertEqual(6, Owners.Count, "The codec/public/page seed/host/native presentation/clock owners must be present")
-	Fixture := _DriverDir . "\tests\fixtures\paths_close_request_body.ahk"
+	Fixture := _DriverDir . "\tests\fixtures\settings\paths_close_request_body.ahk"
 	AssertTrue(FileExist(Fixture))
 	return Code . "#Include " . Fixture . "`n"
 }

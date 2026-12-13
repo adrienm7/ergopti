@@ -1195,8 +1195,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/native_event_loop_reentry.lua"
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/native_event_loop_reentry.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_reentry.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_reentry.lua"
           else
               exit 1
           fi
@@ -1213,8 +1213,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/native_timer_finite_admission.lua"
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/native_timer_finite_admission.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_timer_finite_admission.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_timer_finite_admission.lua"
           else
               exit 1
           fi
@@ -1231,8 +1231,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/native_event_loop_periodic_admission.lua"
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/native_event_loop_periodic_admission.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_periodic_admission.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_periodic_admission.lua"
           else
               exit 1
           fi
@@ -1251,8 +1251,8 @@ jobs:
           elif [ "$mode" = full ]; then
           for callback_source in after every idle periodic "registered idle" deferred; do
             for callback_failure in object string; do
-              env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/native_callback_error_description.lua" "$callback_source" "$callback_failure"
-              env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/native_callback_error_description.lua" "$callback_source" "$callback_failure"
+              env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_callback_error_description.lua" "$callback_source" "$callback_failure"
+              env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_callback_error_description.lua" "$callback_source" "$callback_failure"
             done
           done
           else
@@ -1495,8 +1495,8 @@ jobs:
           if [ "$mode" = deferred ]; then
               echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
           elif [ "$mode" = full ]; then
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/native_event_loop_sleep_receipts.lua"
-          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/native_event_loop_sleep_receipts.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" luajit "$PWD/tests/fixtures/core/native_event_loop_sleep_receipts.lua"
+          env LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" lua5.4 "$PWD/tests/fixtures/core/native_event_loop_sleep_receipts.lua"
           else
               exit 1
           fi

@@ -34,7 +34,7 @@ _APNT_Source(Root) {
 		}
 	}
 	AssertEqual(8, Owners.Count, "The native child must retain every distinct lifecycle/codec/data owner")
-	Fixture := _DriverDir . "\tests\fixtures\action_picker_native_engine_body.ahk"
+	Fixture := _DriverDir . "\tests\fixtures\core\action_picker_native_engine_body.ahk"
 	AssertTrue(FSStrictExists(Fixture), "The installed-engine child must exist")
 	return Chr(0xFEFF) . Source . "#Include " . Fixture . "`n"
 }
@@ -151,7 +151,7 @@ Test("Action picker native WebView: current close and reopen preserve the real p
 ; (apne-page-budget) The page wait's scripts share the page budget: a first
 ; WebView2 load slower than 3 s is still read, where a fixed 3 s wait per
 ; script once raised a TimeoutError (Promise.ahk) inside the 10 s budget.
-#Include ../../../../fixtures/action_picker_native_page_wait.ahk
+#Include ../../../../fixtures/core/action_picker_native_page_wait.ahk
 
 ; The fixture's phase log, silent here: the native child alone writes it.
 _APNR_Phase(Name) => 0
