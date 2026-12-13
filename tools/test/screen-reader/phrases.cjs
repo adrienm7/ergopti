@@ -24,6 +24,9 @@
 // The longest part of a name matched: a reader may cut a long name, and a
 // prefix this long still tells two controls apart.
 const NAME_PREFIX_CHARACTERS = 48;
+// The words a reader may say for one symbol of a name (« 🛑 » is « stop sign »,
+// « 🖥 » « desktop computer », « 👉 » « backhand index pointing right »).
+const SYMBOL_WORDS = 4;
 
 /**
  * Lower case, accents kept, punctuation and repeated spaces folded, so « Title, »
@@ -83,8 +86,42 @@ const LANDMARK_ROLES = Object.freeze([
 ]);
 
 /**
+ * A pattern that finds a name's words in a phrase, whole and in order, said
+ * the way the readers say them: each symbol of the name (an emoji, an arrow,
+ * « + », « % », « # », the dot of a version) may be said as up to SYMBOL_WORDS
+ * words or not at all (NVDA: « 🔐 » is « locked with key », « → » « flèche
+ * droite », « Ergopti+ » « Ergopti plus », « dev.150 » « dev dot 150 »), and a
+ * word may be split or joined where its letters change case or turn to digits
+ * (« KLAnext » is said « KL Anext », « v0 » « v 0 », « 1 Letter » « 1Letter »).
+ * No word is ever added where the name has none, and a name made of symbols
+ * only has no word to find, so a control named by a glyph alone is refused.
+ * @param {string} name - The accessible name, as the tree gives it.
+ * @returns {RegExp|null}
+ */
+function symbolTolerantPattern(name) {
+	const text = String(name ?? '')
+		.normalize('NFC')
+		.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+		.replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
+		.replace(/(\p{L})(\p{N})|(\p{N})(\p{L})/gu, (_, a, b, c, d) => (a ? a + ' ' + b : c + ' ' + d))
+		.toLowerCase();
+	const words = [];
+	const joins = [];
+	for (const [, word, gap] of text.matchAll(/([\p{L}\p{N}]+)([^\p{L}\p{N}]*)/gu)) {
+		words.push(word);
+		const symbol = /\S/u.test(gap);
+		joins.push(symbol ? '\\s*(?:\\S+\\s+){0,' + SYMBOL_WORDS + '}' : '\\s*');
+	}
+	if (words.length === 0) return null;
+	let body = words[0];
+	for (let index = 1; index < words.length; index++) body += joins[index - 1] + words[index];
+	return new RegExp('(?:^|\\s)' + body + '(?=\\s|$)', 'u');
+}
+
+/**
  * Whether a phrase holds a name: the whole normalized name, or its first
- * NAME_PREFIX_CHARACTERS characters cut at a word.
+ * NAME_PREFIX_CHARACTERS characters cut at a word, each also as the readers
+ * say its symbols and word joins (symbolTolerantPattern).
  * @param {string} phrase - Already normalized.
  * @param {string} name
  * @returns {boolean}
@@ -93,13 +130,18 @@ function holdsName(phrase, name) {
 	const wanted = normalize(name);
 	if (wanted === '') return true;
 	if (phrase.includes(wanted)) return true;
-	// NVDA's voice reads a camel-case word as its words (« GitHub » is said
-	// « Git Hub », « AltGr » « Alt Gr »): the name split there is the same name.
-	const split = normalize(String(name).replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'));
-	if (split !== wanted && phrase.includes(split)) return true;
+	const held = (text) => {
+		const pattern = symbolTolerantPattern(text);
+		return pattern !== null && pattern.test(phrase);
+	};
+	if (held(name)) return true;
 	if (wanted.length <= NAME_PREFIX_CHARACTERS) return false;
 	const cut = wanted.slice(0, NAME_PREFIX_CHARACTERS).replace(/\s+\S*$/, '');
-	return cut.length > 0 && phrase.includes(cut);
+	if (cut.length > 0 && phrase.includes(cut)) return true;
+	const rawCut = String(name)
+		.slice(0, NAME_PREFIX_CHARACTERS)
+		.replace(/\s+\S*$/, '');
+	return rawCut.length > 0 && held(rawCut);
 }
 
 /**

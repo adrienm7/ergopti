@@ -232,4 +232,56 @@ check(sr.controlMismatch('Repo GitHub, link', repo) === null, 'a camel-case name
 check(sr.controlMismatch('Repo Git Lab, link', repo) !== null, 'another split name refused');
 check(sr.controlMismatch('Repo Git, link', repo) !== null, 'a split name cut short refused');
 
+// NVDA says a symbol by its name (run 49051796138): « 🛑 Cancel » is « stop sign
+// Cancel », « Suivant → » « Suivant flèche droite », « (%) » « ( pour cent ) ».
+// The name's words must still all be said, whole and in order.
+for (const [name, spoken] of [
+	['🛑 Cancel', 'stop sign Cancel, button'],
+	['Suivant →', 'Suivant flèche droite, button'],
+	['👉 Click here to create one', 'backhand index pointing right Click here to create one, link'],
+	['Charge des doigts (%)', 'Charge des doigts ( pour cent ), heading, level 3'],
+	['Ergo‑L', 'Ergo L, heading, level 3'],
+	['🔐 HuggingFace Login', 'locked with key Hugging Face Login, heading, level 1']
+])
+	check(
+		sr.controlMismatch(spoken, { role: 'button', name }) !== 'not its name « ' + name + ' »',
+		'symbol said as words: ' + name
+	);
+for (const [name, spoken] of [
+	['Ergopti+ pages', 'Ergopti plus pages, navigation landmark'],
+	['Comment bien utiliser KLAnext', 'Comment bien utiliser KL Anext, heading, level 2'],
+	['v0.0.0-dev.150 Nov 17, 2026', 'v 0.0.0-dev dot 150, Nov 17, 2026, PRE-RELEASE, button'],
+	['1 Letter repeater', 'list, with 2 items, 1Letter repeater, heading, level 3']
+])
+	check(
+		sr.controlMismatch(spoken, { role: 'button', name }) === null ||
+			!sr.controlMismatch(spoken, { role: 'button', name }).startsWith('not its name'),
+		'reader word joins: ' + name
+	);
+check(
+	sr.controlMismatch('Save the file, button', { role: 'button', name: 'Save file' }) !== null,
+	'a word added where the name has no symbol refused'
+);
+check(
+	sr.controlMismatch('stop sign Close, button', { role: 'button', name: '🛑 Cancel' }) !== null,
+	'another word beside the symbol refused'
+);
+check(
+	sr.controlMismatch('Cancel stop, button', { role: 'button', name: 'Stop 🛑 Cancel' }) !== null,
+	'words out of order refused'
+);
+check(
+	sr.controlMismatch('Suivant, button', { role: 'button', name: 'Suivant → étape' }) !== null,
+	'a word after the symbol missing refused'
+);
+check(
+	sr.controlMismatch('anticlockwise open circle arrow, button', { role: 'button', name: '↺' }) !==
+		null,
+	'a name made of a glyph alone has no word to hear'
+);
+check(
+	sr.controlMismatch('Sui vant, button', { role: 'button', name: 'Suivant →' }) !== null,
+	'a word cut in two refused'
+);
+
 console.log(`test-screen-reader-phrases: ${checks} checks passed.`);
