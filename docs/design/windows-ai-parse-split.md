@@ -173,11 +173,36 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    committed AI setting; the variant reloads into the full graph when the
    configuration or a stale snapshot no longer allows it.
 6. **The compiled variant.** `ErgoptiPlus.exe` keeps the full graph; a second
-   exe compiles the entry with `ai/graph_off.ahk`, and the launcher picks one
-   from the same two switches. The build (`ci-windows.yml`), the release
-   assets, the updater's download and verification, the source seal, SignPath
-   signing and `tools/ci/windows-exe-av-surface.json` each gain the second
-   file.
+   exe, `ErgoptiPlus_ai_off.exe` (`app.exe_ai_off`), compiles the entry with
+   `ai/graph_off.ahk`, and the launch picks one from the same two switches.
+   - **6a, done:** `tools/build/build-ai-off-entry.cjs` derives that entry
+     (`test-ai-off-entry.cjs` pins the one-line swap and parses it);
+     `ci-windows.yml` compiles both, checks both version resources and both
+     antivirus surfaces (same policy: same bundle, a subset of the script),
+     uploads the second exe in `assets-windows` and smokes it in the launch
+     job (receipt, clean exit, no error, the off port's boot line). It is not
+     a release asset yet.
+   - **6b, compiled selection:** in a compiled run `AiOffVariant_Refresh`
+     returns early today, the snapshot path is under `A_ScriptDir` (the
+     user's download folder) and a reload relaunches `A_ScriptFullPath`. To
+     do: keep the snapshot under the driver's LocalAppData state; make the
+     reload successor, the updater's relaunch and the start-at-login command
+     run the exe the selection names (the off exe only beside a full exe of
+     the same version, read from its version resource); the off exe reloads
+     into the full exe when the configuration turns a switch on. Check
+     `Bundle_*` owner-image checks (`bundle.ahk`, `Identifiers.App.EXE`), the
+     registry cache keyed by the exe hash (`registry_cache.ahk`), workers
+     spawned from `A_ScriptFullPath`, and uninstall (remove both).
+   - **6c, release and updater:** sign both (SignPath artifact configuration,
+     PFX path, unsigned-stable receipt, `update-asset-signature` for both),
+     list both in `ci-release.yml` and the release body, and let the updater
+     download, verify and swap both together (swap worker and recovery
+     descriptors), relaunching through the selection; the source seal and
+     `windows-exe-av-sites.json` follow the touched updater sources.
+   - **6d:** the field run boots both exes; the live check
+     `ai-off-variant-switch-on` (source run, quiet desktop) gains a compiled
+     twin.
+
 7. **Measure** live reloads with the AI off, before and after, interleaved.
    First figures, 2026-12-13, the maintainer's configuration on his PC
    (`tools/dev/bench-ahk-startup.cjs --ai-off-interleave --samples=6`, private
@@ -186,8 +211,8 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    paired median. The live driver's reloads (one full boot selects the
    variant, the next one loads it) are still to be timed.
 
-**Resume here:** step 6 (the second compiled exe) and the live reload timing
-of step 7.
+**Resume here:** step 6b (the compiled selection), then 6c and 6d, and the
+live reload timing of step 7.
 
 ## Decisions
 

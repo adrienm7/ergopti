@@ -396,7 +396,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       (off variant, reload on enabling, greyed submenus from a snapshot, a second compiled exe). Steps 3-5 landed on
       2026-12-13 for source runs (`ai/graph_off.ahk` answers all 66 references, `ai/off_variant.ahk` writes the IA menu
       snapshot and selects the variant; the smoke's `ai-and-agent-off` fixture boots both graphs and compares their menus).
-      Next, step 6 of the design: the second compiled variant through build, release, updater, seal, signing and AV ledgers. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
+      Step 6a (build and CI smoke of `ErgoptiPlus_ai_off.exe`) landed; next, 6b-6d of the design: the compiled selection, then signing, release and updater. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
       hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
       work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
       `docs/memory/rejected_proposals.md`); the French circumflex section alone takes about 240 ms. The emoji and
