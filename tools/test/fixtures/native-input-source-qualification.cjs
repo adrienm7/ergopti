@@ -60,7 +60,7 @@ module.exports = function createInputSourceQualification(guardedStep) {
 			['${input_source_statuses[0]}', '0'],
 			['${input_source_statuses[1]}', '0'],
 			['NativeInputSourceSelectionTests.swift', 'ForeignTests.swift'],
-			['modules/keymap/input_sources.lua', 'modules/keymap/foreign.lua'],
+			['layouts/engine/input_sources.lua', 'layouts/engine/foreign.lua'],
 			['test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', ': "$GITHUB_SHA"'],
 			['test "$architecture" = "$MACOS_STAGE_ARCHITECTURE"', ': "$MACOS_STAGE_ARCHITECTURE"'],
 			['keyboard_geometry_xctest_receipt.py', 'missing_receipt.py'],
