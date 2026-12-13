@@ -258,19 +258,15 @@ function M.post_and_parse(model_name, system_prompt, full_text, tail_text,
 	end
 
     -- MLX OpenAI-compatible endpoint can reject system roles for some models
-    -- Fold instructions into a single user message to keep compatibility
-    -- The /no_think directive goes before the typed text, which stays last.
-    local merged_prompt = "/no_think\n\n" .. (user_prompt or "")
+    -- Fold instructions into a single user message to keep compatibility; the
+    -- typed text stays last.
+    local merged_prompt = user_prompt or ""
     if type(final_sys) == "string" and final_sys ~= "" then
         merged_prompt = final_sys .. "\n\n" .. merged_prompt
     end
 
-    -- Disable reasoning mode globally (Qwen3, DeepSeek-R1, Hermes-3-think,
-    -- etc.). See the streaming path below for the rationale; in short, these
-    -- models otherwise burn the entire token budget on <think>…</think>
-    -- monologue and emit zero final-answer content. /no_think is honoured
-    -- as an in-prompt directive even when the chat template ignores
-    -- chat_template_kwargs.
+    -- Reasoning is switched off by the payload's chat_template_kwargs alone
+    -- (see the streaming path below), never by a prompt directive.
     table.insert(messages, { role = "user", content = merged_prompt })
 
     local t0_req = TimerScheduler.now()
@@ -530,8 +526,8 @@ function M.post_and_parse_streaming(model_name, system_prompt, full_text, tail_t
 		user_prompt = context_str
 	end
 
-	-- The /no_think directive goes before the typed text, which stays last.
-	local merged_prompt = "/no_think\n\n" .. (user_prompt or "")
+	-- The typed text stays last.
+	local merged_prompt = user_prompt or ""
 	if type(final_sys) == "string" and final_sys ~= "" then
 		merged_prompt = final_sys .. "\n\n" .. merged_prompt
 	end
@@ -573,13 +569,11 @@ function M.post_and_parse_streaming(model_name, system_prompt, full_text, tail_t
 		-- and emit zero final-answer content, which surfaces as
 		-- STREAM_DONE → empty raw → "parse yielded 0 result(s)".
 		--
-		-- Belt-and-braces:
-		--   1. chat_template_kwargs / chat_template_args: the standard
-		--      mlx-lm 0.31+ knob to flip Jinja templates that gate
-		--      <think> blocks behind `enable_thinking`.
-		--   2. /no_think in the user message, before the typed text: Qwen3 honours this as
-		--      a literal in-prompt directive even if the chat template
-		--      does not pick up the kwarg (e.g. older snapshots).
+		-- chat_template_kwargs / chat_template_args are the mlx-lm 0.31+
+		-- option that flips the Jinja templates gating <think> blocks behind
+		-- `enable_thinking`. It is the only switch: a reasoning model is
+		-- turned off by the request's option, never by a /no_think prompt
+		-- directive (maintainer decision of 2026-12-12, AI-02).
 		local user_content    = merged_prompt
 		prompt_preview = user_content
 		endpoint = _ctx.chat_endpoint()
