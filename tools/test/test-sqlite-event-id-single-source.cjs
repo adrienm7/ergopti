@@ -50,7 +50,7 @@ for (const code of [
 }
 for (const driver of ['linux', 'macos']) {
 	const source = fs.readFileSync(
-		path.join(root, driver, 'modules/keystats/sqlite_writer.lua'),
+		path.join(root, driver, 'metrics/engine/journal/sqlite_writer.lua'),
 		'utf8'
 	);
 	const code = scriptTokens(source, '.lua')

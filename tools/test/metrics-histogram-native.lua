@@ -72,7 +72,7 @@ end
 local codes = { 'c', 'bg', 'tg', 'qg', 'pg', 'hx', 'hp', 'w', 'w_bg' }
 local today = os.date('%Y-%m-%d')
 for _, driver in ipairs(drivers) do
-	local reader = assert(loadfile(readers_root .. '/static/ergopti_plus/' .. driver .. '/modules/keystats/sqlite_reader.lua'))()
+	local reader = assert(loadfile(readers_root .. '/static/ergopti_plus/' .. driver .. '/metrics/engine/reader/sqlite_reader.lua'))()
 	local manifest = reader.read_manifest(database, '2020-01-01', today)
 	for _, day in ipairs({ '2020-01-01', today }) do
 		for _, app in ipairs({ 'app-a', 'app-b' }) do

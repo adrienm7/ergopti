@@ -365,8 +365,8 @@ _KCSP_ChildSource() {
 	StateSource := FileRead(StateOwner, "UTF-8")
 	AssertTrue(RegExMatch(StateSource, "ms)^class Keystats \{.*?^\}", &StateClass) > 0,
 		"The genuine state class must own the actual publication queue")
-	SplitPath(StateOwner, , &StateDirectory)
-	Source .= "#Include " . StateDirectory . "\keystats_constants.ahk`n" . StateClass[0] . "`n"
+	; The constants class, wherever it lives (never a sibling of the state file).
+	Source .= "#Include " . _DriverProductionFileForClass("KeystatsConst") . "`n" . StateClass[0] . "`n"
 	for Symbol in ["KL_LogSystemEvent", "KL_AppendLog", "KL_AssignStableEventId",
 		"KL_AllocEventId", "KL_RecordPrivacyHit", "KL_NowTimestamp"] {
 		Body := _DriverFuncBody(Symbol)
