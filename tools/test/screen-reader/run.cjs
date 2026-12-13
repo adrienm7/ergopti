@@ -455,24 +455,42 @@ async function main(args = process.argv.slice(2)) {
 				);
 			// Live regions: each fixture state of a window, from a fresh window. A
 			// state whose own steps fail with the reader running (a reader in
-			// browse mode takes the arrow keys) is reported, not counted.
+			// browse mode takes the arrow keys) is reported, not counted. A state
+			// that moves the focus races the reader's focus speech against the
+			// polite region (Orca said the hotstring editor's « 1 selected » on one
+			// of two runs of one commit), so a new row, as for the walk, must come
+			// back on a second run of the state to count.
 			let liveTexts = 0;
 			const liveSkipped = [];
+			const known = new Set(readBaseline()[readerName] || []);
+			const liveOnce = async (state) => {
+				let context = null;
+				try {
+					let page;
+					({ context, page } = await open());
+					await reader.toContent(page);
+					return await liveTarget(reader, page, state);
+				} finally {
+					if (context) await context.close();
+				}
+			};
 			if (target.kind === 'window')
 				for (const state of target.window.states || []) {
-					let context = null;
 					try {
-						let page;
-						({ context, page } = await open());
-						await reader.toContent(page);
-						const live = await liveTarget(reader, page, state);
+						const live = await liveOnce(state);
 						liveTexts += live.texts.length;
-						for (const problem of live.problems)
-							walked.problems.live.push(state.name + ': ' + problem);
+						const isNew = (problem) =>
+							!known.has(target.id + ' | live | ' + state.name + ': ' + problem);
+						let problems = live.problems;
+						if (problems.some(isNew)) {
+							const again = await liveOnce(state);
+							problems = problems.filter(
+								(problem) => !isNew(problem) || again.problems.includes(problem)
+							);
+						}
+						for (const problem of problems) walked.problems.live.push(state.name + ': ' + problem);
 					} catch (error) {
 						liveSkipped.push(state.name + ': ' + error.message.split('\n')[0]);
-					} finally {
-						if (context) await context.close();
 					}
 				}
 			results[target.id] = walked.problems;
