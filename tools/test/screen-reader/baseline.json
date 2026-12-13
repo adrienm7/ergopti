@@ -325,7 +325,6 @@
 		"window/metrics_typing | landmarks | not announced in order: region « Most corrected bigrams »",
 		"window/metrics_typing | landmarks | not announced in order: region « SFBs Doublings included »",
 		"window/metrics_typing | landmarks | not announced in order: region « Trigram ergonomics »",
-		"window/metrics_typing | live | app-filter: live region not said: « Reading the selected period… »",
 		"window/model_browser | headings | not announced in order: heading level 2 « ☁️ OpenAI — remote service 1 of 1 models »",
 		"window/model_browser | landmarks | not announced in order: contentinfo",
 		"window/model_browser | landmarks | not announced in order: main",
