@@ -49,7 +49,7 @@ local function load_fixture()
 		if type(name) == "string" and (
 			helpers.in_module_family(name, "hotstrings.engine.expander")
 			or helpers.in_module_family(name, "ai.engine")
-			or name:match("^modules%.keystats")
+			or helpers.in_module_family(name, "modules.keystats")
 			or name:match("^core%.ui%.ui%.tooltip")
 			or helpers.is_driver_module(name)
 		) then

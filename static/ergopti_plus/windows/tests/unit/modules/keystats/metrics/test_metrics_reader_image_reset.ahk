@@ -26,7 +26,7 @@ _MRIR_RetireRemovesDurableImage() {
 Test("metrics: explicit cache reset retires the durable reader image (WM-003)", _MRIR_RetireRemovesDurableImage)
 
 _MRIR_ClearCacheRetiresImage() {
-	Src := _DriverFileSource("keystats_webview.ahk")
+	Src := _DriverSymbolFileSource("KLWV_IsAvailable")
 	Idx := InStr(Src, 'case "clear_cache":')
 	Assert(Idx > 0, "clear_cache handler must exist")
 	Body := SubStr(Src, Idx, 3000)

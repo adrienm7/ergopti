@@ -12,12 +12,8 @@
 ; allocation capacity.
 ; ==============================================================================
 
-_CRL_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 _CRL_AssertNoAClipboardRef() {
-    Src := _CRL_ReadSource("keystats_clipboard.ahk")
+    Src := _DriverSymbolFileSource("_KL_Clip_CharCountFromBuffer")
     Body := _DriverFuncBody("KL_Clip_OnChange")
     Assert(Body != "", "KL_Clip_OnChange must exist in keystats_clipboard.ahk")
     

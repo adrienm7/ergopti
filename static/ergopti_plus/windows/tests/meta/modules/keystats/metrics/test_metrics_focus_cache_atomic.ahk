@@ -24,10 +24,6 @@
 ; ===================================================
 ; ===================================================
 
-_MFCA_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 
 ; ===================================================
 ; ===================================================
@@ -36,7 +32,7 @@ _MFCA_ReadSource(FileName) {
 ; ===================================================
 
 _MFCA_FocusCacheIsAtomic() {
-	Src := _MFCA_ReadSource("metrics_filters.ahk")
+	Src := _DriverSymbolFileSource("MF_LoadFromIni")
 	
 	; 1. Verify the class uses a single state object.
 	Assert(InStr(Src, "static state :=") > 0, "MetricsFocusCache must use a single 'state' object for atomic updates")

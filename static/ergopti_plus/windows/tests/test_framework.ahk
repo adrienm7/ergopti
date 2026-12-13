@@ -763,6 +763,42 @@ _DriverSymbolFileSource(Name) {
 	return _DriverResolveConstants(FileRead(_DriverProductionFileForSymbol(Name), "UTF-8"))
 }
 
+; The ONE production file that declares a top-level class, for a source that
+; holds no function to find it by (a constants class). A second declaration
+; throws, like the function lookup.
+; @param Name {String} The class name, such as "KeystatsConst".
+; @returns {String} Absolute path of the unique declaring file.
+_DriverProductionFileForClass(Name) {
+	if !(Name is String) || !RegExMatch(Name, "^[A-Za-z_][A-Za-z0-9_]*$")
+		throw ValueError("Invalid production class name.")
+	SplitPath(A_ScriptDir, , &Root)
+	Matches := []
+	Loop Files, Root . "\*.ahk", "FR" {
+		if !_DriverIsProductionSource(A_LoopFileFullPath)
+			continue
+		Code := FileRead(A_LoopFileFullPath, "UTF-8")
+		if !InStr(Code, Name)
+			continue
+		Pos := 1
+		while Pos := RegExMatch(Code, "m)^class\s+" . Name . "\b", , Pos) {
+			Matches.Push(A_LoopFileFullPath)
+			Pos += 1
+		}
+	}
+	if Matches.Length == 0
+		throw Error("No production declaration for class '" . Name . "'.")
+	if Matches.Length != 1
+		throw Error("Multiple production declarations for class '" . Name . "': " . Matches.Length . ".")
+	return Matches[1]
+}
+
+; Reads the ONE production file that declares a class (see above).
+; @param Name {String} The class name.
+; @returns {String} The file's content.
+_DriverClassFileSource(Name) {
+	return _DriverResolveConstants(FileRead(_DriverProductionFileForClass(Name), "UTF-8"))
+}
+
 ; Export a callable reference for fragment tests. AHK's isolated #Warn pass
 ; cannot resolve a global function supplied by the runner's preceding include;
 ; fragment functions can declare this variable global without suppressing an

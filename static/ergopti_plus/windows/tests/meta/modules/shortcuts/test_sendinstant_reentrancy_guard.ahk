@@ -28,10 +28,6 @@
 ; ==================================================
 ; ==================================================
 
-_SIRG_ReadSource(FileName) {
-	return _DriverFileSource(FileName)
-}
-
 
 ; ==================================================
 ; ==================================================
@@ -40,7 +36,7 @@ _SIRG_ReadSource(FileName) {
 ; ==================================================
 
 _SIRG_AssertGuardDeclared() {
-	Src := _SIRG_ReadSource("clipboard.ahk")
+	Src := _DriverSymbolFileSource("CB_TryBeginPasteTransaction")
 	Assert(InStr(Src, "CB_TryBeginPasteTransaction") > 0
 		and InStr(Src, "paste_transaction") > 0,
 		"the clipboard adapter must own the process-wide exact-token paste lease")

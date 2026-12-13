@@ -69,7 +69,7 @@ _WPMZ_ChildSource(Canon, Recovery := false) {
 		WindowOwner := _DriverProductionFileForSymbol("WMHandleOwnedByThisProcess", _DriverDir)
 		AssertTrue(WindowOwner != "", "The real native window ownership adapter must resolve")
 		Code .= "#Include " . WindowOwner . "`n"
-		Code .= _WPMZ_DeltaSource(_DriverFileSource("wpm_config.ahk"), "_WPMWidget_IsAutoPosition") . "`n"
+		Code .= _WPMZ_DeltaSource(_DriverSymbolFileSource("_WPMWidget_Need"), "_WPMWidget_IsAutoPosition") . "`n"
 	}
 	for Symbol in Symbols {
 		Body := Symbol == "_WPMWidget_TickDelta" ? _WPMZ_DeltaSource(Source) : _DriverFuncBody(Symbol)

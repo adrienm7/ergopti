@@ -656,7 +656,7 @@ do
 		local fixture_state, fixture_prediction
 		local ok, failure = xpcall(function()
 			for name in pairs(package.loaded) do
-				if helpers.in_module_family(name, "modules.llm", true) or name:match("^modules%.keystats%.")
+				if helpers.in_module_family(name, "modules.llm", true) or helpers.in_module_family(name, "modules.keystats", true)
 					or helpers.in_module_family(name, "modules.hotstrings", true) or name:match("^modules%.shortcuts%.") then package.loaded[name] = nil end
 			end
 			for _, name in ipairs({ "platform.input.keyboard_hook", "platform.input.evdev_reader", "platform.input.modifier_broker",

@@ -254,10 +254,11 @@ _KLSCR_ShutdownCloseNativeChain() {
 		Source := Chr(0xFEFF) . "#Requires AutoHotkey v2.0`n#Warn All, StdOut`n"
 		; KL_AppendLog asks the capture gate (Suspend or the metrics pause) that
 		; the collection module owns, so its class and reader join the chain.
-		for Spec in [["keystats_password.ahk", "KLPasswordCache"],
-			["keystats_watchers.ahk", "KLWatchConst"], ["keystats_watchers.ahk", "KLWatch"],
-			["keystats_collection.ahk", "KLCollection"]] {
-			ClassSource := FileRead(A_ScriptDir . "\..\modules\keystats\" . Spec[1], "UTF-8")
+		; Each class is read from the file that defines a function beside it.
+		for Spec in [["KL_CommitPwCache", "KLPasswordCache"],
+			["_KL_Watchers_CommitIdleStart", "KLWatchConst"], ["_KL_Watchers_CommitIdleStart", "KLWatch"],
+			["KL_IsCollectionSuspended", "KLCollection"]] {
+			ClassSource := FileRead(_DriverProductionFileForSymbol(Spec[1], _DriverDir), "UTF-8")
 			AssertTrue(RegExMatch(ClassSource, "ms)^class " . Spec[2] . " \{.*?^\}", &NativeClass) > 0,
 				"each native-chain class must come from actual production source")
 			Source .= NativeClass[0] . "`n"
@@ -286,7 +287,7 @@ _KLSCR_ShutdownCloseNativeChain() {
 		AssertTrue(FocusOwner != "", "The genuine context privacy owner requires the real focus-cache state class")
 		AssertTrue(RegExMatch(FileRead(FocusOwner, "UTF-8"), "ms)^class MetricsFocusCache \{.*?^\}", &FocusClass) > 0)
 		Source .= FocusClass[0] . "`n"
-		Source .= '#Include ' . A_ScriptDir . '\..\modules\keystats\keystats_session_events.ahk' . "`n"
+		Source .= "#Include " . _DriverProductionFileForSymbol("KL_LogSession", _DriverDir) . "`n"
 		Source .= '#Include ' . A_ScriptDir . '\fixtures\keystats_shutdown_close_fixture.ahk' . "`n"
 		AssertTrue(FSWriteCreateDurable(Script, Source) != 0)
 		Done(Code, Out, Err) {
