@@ -568,7 +568,6 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/engine/catalogue/config.ahk
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
-#Include ai/ui/prompt_editor/init.ahk
 #Include infra/wrap_symbols_config.ahk
 #Include _generated/window_titles.ahk
 #Include core/ui/engine/native_dialogs.ahk
@@ -672,6 +671,8 @@ if KbdRegister_IsInvocation()
 	KbdRegister_Main()
 KLPF_InitializeCleanup()
 
+; The download progress window the updater shares with the Ollama installer.
+#Include ai/engine/ollama/webview.ahk
 ; The AI action catalogue the gestures and the picker read: ai/catalogue.ahk.
 #Include ai/catalogue.ahk
 ; The AI runtime (providers, prediction, agent, IA menu): ai/graph.ahk.

@@ -7,26 +7,16 @@
 		"_LLM_ManagedBootstrap": ["diagnostics/engine/reports/snapshot.ahk"],
 		"_LLM_Menu": [
 			"ErgoptiPlus.ahk",
-			"ai/ui/prompt_editor/init.ahk",
 			"core/lifecycle/engine/lifecycle.ahk",
 			"ui/action_picker_webview.ahk"
 		],
-		"_LLM_Menu_ApplyStandardCommitted": ["ai/ui/prompt_editor/init.ahk"],
-		"_LLM_Menu_CaptureProfileSource": ["ai/ui/prompt_editor/init.ahk"],
 		"_LLM_Menu_FirstRestoreHotkeysDeferred": ["ErgoptiPlus.ahk"],
 		"_LLM_Menu_Handle": ["menu/ui/builder/menu_init.ahk"],
 		"_LLM_Menu_InTray": ["menu/ui/builder/menu_init.ahk"],
 		"_LLM_Menu_LoadAppProfileOverridesFromCache": ["menu/ui/builder/menu_init.ahk"],
 		"_LLM_Menu_Loaded": ["menu/ui/builder/menu_init.ahk"],
-		"_LLM_Menu_ProfileNotifyFailure": ["ai/ui/prompt_editor/init.ahk"],
-		"_LLM_Menu_ProfilePorts": ["ai/ui/prompt_editor/init.ahk"],
-		"_LLM_Menu_ProfilePreparePublication": ["ai/ui/prompt_editor/init.ahk"],
-		"_LLM_Menu_ProfileProjectionUpdates": ["ai/ui/prompt_editor/init.ahk"],
-		"_LLM_Menu_ProfilePublishCandidate": ["ai/ui/prompt_editor/init.ahk"],
-		"_LLM_Menu_ProfileSourceBound": ["ai/ui/prompt_editor/init.ahk"],
 		"_LLM_Menu_RuntimeActivated": ["ErgoptiPlus.ahk"],
 		"_LLM_Menu_ScopeResetOperations": ["settings/engine/scope/global_scope.ahk"],
-		"_LLM_Menu_WriteProfileSource": ["ai/ui/prompt_editor/init.ahk"],
 		"_LLM_PointerWatch_Start": ["core/lifecycle/engine/lifecycle.ahk"],
 		"_LLM_PointerWatch_Stop": ["core/lifecycle/engine/lifecycle.ahk"],
 		"_OllamaIdentityPendingHandles": ["diagnostics/engine/reports/snapshot.ahk"],
@@ -42,11 +32,9 @@
 		"LLM_Menu_AiEnabled": ["ai/engine/action_gate.ahk", "gestures/engine/actions.ahk"],
 		"LLM_MENU_BUILD_DEFER_MS": ["core/lifecycle/engine/lifecycle.ahk"],
 		"LLM_Menu_BuildSavedOpts": ["menu/ui/builder/menu_init.ahk"],
-		"LLM_Menu_DeepClone": ["ai/ui/prompt_editor/init.ahk"],
 		"LLM_Menu_PromptChoices": ["ui/action_picker_webview.ahk"],
 		"LLM_Menu_PromptChoicesText": ["gestures/engine/config.ahk"],
 		"LLM_Menu_RequestBuild": ["core/lifecycle/engine/lifecycle.ahk"],
-		"LLM_Menu_Slugify": ["ai/ui/prompt_editor/init.ahk"],
 		"LLM_Menu_StopLiveMode": ["gestures/engine/actions.ahk"],
 		"LLM_Menu_ToggleLiveMode": ["gestures/engine/actions.ahk"],
 		"LLM_Menu_TriggerPrediction": ["gestures/engine/actions.ahk"],
@@ -67,8 +55,6 @@
 		"LLM_Vision_BackendChoices": ["gestures/engine/config.ahk", "ui/action_picker_webview.ahk"],
 		"LLM_Vision_BackendChoicesText": ["gestures/engine/config.ahk"],
 		"LLM_Vision_Trigger": ["gestures/engine/actions.ahk"],
-		"OllamaNativeIdentityReady": ["diagnostics/engine/reports/snapshot.ahk"],
-		"OllamaWV_Close": ["core/lifecycle/engine/lifecycle.ahk"],
-		"UpdateDownloadProgressWindow": ["ErgoptiPlus.ahk"]
+		"OllamaNativeIdentityReady": ["diagnostics/engine/reports/snapshot.ahk"]
 	}
 }

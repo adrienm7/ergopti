@@ -12,13 +12,14 @@
 ; FEATURES & RATIONALE:
 ; 1. One include point: a variant of the driver that leaves the AI runtime out
 ;    when the AI is off swaps this file, not 45 lines of the entry.
-; 2. Order is load order: LLM_Defaults_Load runs between the files it needs
-;    (LLM_GetSharedPath) and those whose state maps read the defaults.
+; 2. Order is load order: LLM_Defaults_Load runs before the state maps that
+;    read the defaults.
 ; 3. The pieces read without the runtime stay outside: the action gate, the
 ;    token encryption the proxy uses, the navigation event owner, the
-;    automation adapter, the defaults reader, the prompt editor and the
-;    action catalogue (ai/catalogue.ahk) are included by the entry or their
-;    callers before this file.
+;    automation adapter, the defaults reader, the download progress window the
+;    updater shares and the action catalogue (ai/catalogue.ahk) are included
+;    by the entry or their callers before this file. The prompt editor opens
+;    from the IA menu only, so it loads with it.
 ;    tools/test/test-ahk-ai-runtime-boundary.cjs ratchets the references from
 ;    the rest of the driver into this graph.
 ; ==============================================================================
@@ -56,9 +57,9 @@ BootProfile_Stamp("LLM defaults loaded")
 #Include engine/agent/action.ahk
 #Include engine/prediction/engine.ahk
 #Include engine/bridge.ahk
-#Include engine/ollama/webview.ahk
 #Include engine/ollama/install_files_port.ahk
 #Include engine/ollama/deps_checker.ahk
 #Include ../core/ui/ui/tooltip/tooltip_llm.ahk
+#Include ui/prompt_editor/init.ahk
 #Include ui/menu/_index.ahk
 #Include ui/model_browser/init.ahk
