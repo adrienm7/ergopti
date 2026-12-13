@@ -147,12 +147,11 @@ site, Ergopti+ and every app window); every new page or window is held to it fro
       locale on the maintainer's PC and now takes under 4; every cell holds 7:1 and both HTML_CodeSniffer
       baselines are empty. Left: the first CI run's confirmation of the removed rows (and its time for the
       page).
-- [ ] **[CODE] Visible labels in the metrics window (2026-12-08).** The typing metrics window's period list, pause
+- [x] **[CODE] Visible labels in the metrics window (2026-12-08).** The typing metrics window's period list, pause
       threshold list and word search showed no visible label (`visible-label`, WCAG 3.3.2 and 2.5.3). Since
       2026-12-12 each shows one, in the 21 locales, and the app windows gate measures none left in any of its eight
-      states (its baseline rows are gone, so they cannot come back). Left: lower the
-      `/ergopti-plus/fonctionnalites` frame row of `site-accessibility-baseline.json` and its `.fr` twin to the
-      first CI run's count (it prints the row under « fewer violations »). The window's rows of the zoom and
+      states (its baseline rows are gone, so they cannot come back). The site scan measured its
+      `/ergopti-plus/fonctionnalites` frame rows at 0 in both languages (CI run 49099859554): they are gone. The window's rows of the zoom and
       reading baselines are gone since the twenty-third pass (« Dyslexia and reading » below).
 
 The site and the Studio pages are scanned by axe-core in CI (tools/test/browser/site-accessibility.playwright.cjs,
@@ -262,9 +261,10 @@ baseline as violations go.
       (`UpdatePromptAccessibilityTests.swift`, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: that XCTest's first green macOS CI cell.
 - [ ] **Cognitive.** Consistent navigation, visible labels and timed notices are gates since the nineteenth pass
       (`tools/test/lib/cognitive-checks.cjs` in the site and app window gates); since 2026-12-13 (twenty-third
-      pass) every app window field shows its label and the app windows' baseline is empty; the 18 site controls'
-      `visible-label` rows are ratcheted, to bring down (the hotstring editor's and the model browser's frame rows
-      fall with the windows: lower them to the first CI run's count). Every metric and setting has its help text. Error messages: the
+      pass) every app window field shows its label and the app windows' baseline is empty; the site's
+      `visible-label` rows are ratcheted, to bring down (16 per language since the frames of the metrics window,
+      the hotstring editor and the model browser measured 0 in CI run 49099859554; the rest are the site's own
+      pages). Every metric and setting has its help text. Error messages: the
       about 60 shown on Windows or in the shared pages without a next step now say one, 63 of them pinned by
       `tools/test/test-error-messages-say-how-to-recover.cjs`
       ([audit](docs/audits/accessibility/README.md#error-messages-wcag-333)); the `layout_editor.error.*` codes
