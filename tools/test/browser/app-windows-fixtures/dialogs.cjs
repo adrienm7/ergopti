@@ -649,13 +649,18 @@ module.exports = [
 								: null;
 						});
 					await page.focus('#search');
-					const first = await active();
-					assert.ok(first, 'The search field names the highlighted option');
+					// Taking the focus, the field is read as itself (its name and role),
+					// not as the highlighted option: it names none until a key moves it.
+					assert.equal(await active(), null, 'The focused search field names no option yet');
+					const first = await page
+						.locator('#list [role="option"][aria-selected="true"]')
+						.getAttribute('data-id');
 					await page.keyboard.press('ArrowDown');
 					const next = await active();
+					assert.ok(next, 'The search field names the option the arrow highlighted');
 					assert.deepEqual(next.slice(0, 3), ['combobox', 'option', 'true']);
 					assert.equal(next[4], true, 'The field controls the option list box');
-					assert.notEqual(next[3], first[3], 'ArrowDown moves the announced highlight');
+					assert.notEqual(next[3], first, 'ArrowDown moves the announced highlight');
 					assert.equal(
 						await page.locator('#list [role="option"][aria-selected="true"]').count(),
 						1,

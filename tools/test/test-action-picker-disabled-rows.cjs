@@ -15,6 +15,13 @@
  * X11-only action). Such a row must stay visible with its reason, and must be
  * impossible to pick — by click, by arrow keys or by Enter — because a greyed
  * row that still confirms is the silent no-op binding this exists to prevent.
+ *
+ * The search field is the combobox that drives those rows. Naming the
+ * highlighted row as its active descendant from the start, it was read, when
+ * it took the focus, as that row (« Taper un texte, current action, 1 of 3 »),
+ * never by its name (NVDA, 2026-12-13): it names the row only once the arrows
+ * or the search moved the highlight, and keeps the attribute, empty, so the
+ * keyboard walk still sees it drive its list boxes.
  * ==============================================================================
  */
 
@@ -314,6 +321,44 @@ check(normalizedResult, 'a composed query must find a decomposed localized label
 check(
 	normalizedResult && normalizedResult.text().includes(context.frenchActionLabel),
 	'normalization must not rewrite the displayed label'
+);
+
+// The search field is read as itself when it takes the focus, and names the
+// highlighted row once the arrows or the search moved it.
+context = loadPage();
+vm.runInContext(
+	`init({ title: 'T', cancelLabel: 'Cancel', current: 'none', noneLabel: 'Nothing', items: [
+		{ type: 'action', id: 'enter', label: 'Enter' },
+		{ type: 'action', id: 'escape', label: 'Escape' }
+	] })`,
+	context
+);
+const pointed = () => byId.search.attributes['aria-activedescendant'];
+const highlighted = () => listRows().find((row) => row.classList.contains('active'));
+const pressInSearch = (key) => {
+	for (const fn of docListeners.keydown || [])
+		fn({ key, target: byId.search, preventDefault() {} });
+};
+check(
+	pointed() === '',
+	`the field opens naming no row, so a reader says its name and role, got ${JSON.stringify(pointed())}`
+);
+check(
+	highlighted() && highlighted().attributes['aria-selected'] === 'true',
+	'the list still shows and selects the highlighted row'
+);
+pressInSearch('ArrowDown');
+check(
+	highlighted() && pointed() === highlighted().id,
+	'an arrow in the field makes it name the row it moved to'
+);
+byId.search.dispatch('focus');
+check(pointed() === '', 'the field taking the focus again is read as itself');
+byId.search.value = 'esc';
+byId.search.dispatch('input');
+check(
+	highlighted() && highlighted().dataset.id === 'escape' && pointed() === highlighted().id,
+	'a search makes the field name the first row it found'
 );
 
 if (errors.length > 0) {
