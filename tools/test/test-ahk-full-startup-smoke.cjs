@@ -23,6 +23,9 @@
  *    action in every configuration that does not switch it off: the four
  *    AltGr chords start on, a stored "none" keeps one off and the submenu's
  *    switch off leaves them all to the system.
+ * 5. ai-off-variant-2026-12-13: a boot with the AI switch and the agent mode
+ *    off publishes the IA submenu's settings rows greyed below its switch and
+ *    keeps the agent row, the tray the AI-off include variant must reproduce.
  * ==============================================================================
  */
 
@@ -119,6 +122,11 @@ const CHORD_CONFIGS = {
 // hotstrings are on too: their owner was counted by the first render before its
 // module had initialised, and the boot died before ready.
 const REALISTIC_HOTSTRINGS_FIXTURE = 'realistic-hotstrings';
+// ai-off-variant-2026-12-13: the AI switch and the agent mode both off, the
+// configuration the AI-off include variant serves. Its IA and agent submenus
+// keep their rows, greyed but for the switches, whichever graph is loaded.
+const AI_OFF_FIXTURE = 'ai-and-agent-off';
+const AI_OFF_CONFIG = '[llm]\nenabled = false\nagent_mode = "off"\n';
 // The paused boot keeps the AI on: its deferred AI hotkeys are the resume proof.
 const SUSPEND_MARKER_CONFIG = '[llm]\nenabled = true\n';
 const REALISTIC_HOTSTRINGS_CONFIG =
@@ -169,6 +177,47 @@ function aiHotkeyResumeProblem(configRoot) {
  * @param {string} configRoot
  * @returns {string}
  */
+/**
+ * Judges the tray an AI-and-agent-off boot published. The receipt lists the
+ * root rows and the IA submenu tree as section|depth|state|label. With the AI
+ * off the IA submenu keeps every settings row, nested ones included, greyed
+ * below its switch (the macOS parity rule of ai/ui/menu/menu_main.ahk), and
+ * the agent keeps its tray row; the AI-off include variant must publish the
+ * same, so this fixture gates it.
+ * @param {string} configRoot The fixture's smoke folder.
+ * @returns {string|null} The problem, or null.
+ */
+function aiOffMenusProblem(configRoot) {
+	const receipt = path.join(configRoot, 'ai-off-menus.txt');
+	const agentTitle = path.join(configRoot, 'ai-off-agent-title.txt');
+	if (!fs.existsSync(receipt) || !fs.existsSync(agentTitle))
+		return 'no IA and agent menu receipt was written';
+	const read = (file) => fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
+	const rows = read(receipt)
+		.split('\n')
+		.filter(Boolean)
+		.map((line) => {
+			const [section, depth, state, ...label] = line.split('|');
+			return { section, depth: Number(depth), state: Number(state), label: label.join('|') };
+		});
+	const MF_GRAYED_OR_DISABLED = 0x3;
+	const MF_SEPARATOR = 0x800;
+	const live = (row) => !(row.state & MF_GRAYED_OR_DISABLED) && !(row.state & MF_SEPARATOR);
+	const llm = rows.filter((row) => row.section === 'llm' && row.depth === 0);
+	if (llm.length < 3) return `the IA submenu holds ${llm.length} row(s), not its greyed settings`;
+	const settingsLive = llm.slice(1).filter(live);
+	if (settingsLive.length)
+		return `the IA submenu has live settings rows with the AI off: ${settingsLive.map((row) => row.label).join(', ')}`;
+	if (!rows.some((row) => row.section === 'llm' && row.depth > 0))
+		return 'the IA submenu lost its nested settings rows';
+	const title = read(agentTitle).trim();
+	const agentRow = rows.find(
+		(row) => row.section === 'root' && (row.label === title || row.label.startsWith(`${title} `))
+	);
+	if (!agentRow) return `the tray has no agent row (${title})`;
+	return null;
+}
+
 function logText(configRoot) {
 	const logs = path.join(configRoot, ...SMOKE_LOGS);
 	if (!fs.existsSync(logs)) return '';
@@ -853,7 +902,11 @@ async function main() {
 			'\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _StartupSmokeReceipts\n_DriverStartupSmokeInspectShell := _StartupSmokeShellReceipt\n_DriverStartupSmokeInspectAdmission := _StartupSmokeAdmissionReceipt\n_DriverStartupSmokeInspectBootstrap := _StartupSmokeEarlyClick\n#Include ErgoptiPlus.ahk\n' +
 				'_StartupSmokeEarlyClick(*) {\n\tglobal _TrayStartupClick\n\t_TrayStartupClick.PopupFn := (*) => SetTimer(_StartupSmokePumpReceipt, -1)\n\tPostMessage(0x404, 0, 0x205, , A_ScriptHwnd)\n}\n' +
 				'_StartupSmokePumpReceipt(*) {\n\tglobal _TrayStartupClick, _DriverReady\n\tif !_TrayStartupClick.Pending || (IsSet(_DriverReady) && _DriverReady) || _TrayStartupClick.MenuLoopOpen\n\t\tthrow Error("the retained probe must leave bootstrap and timers running")\n\tFileAppend("pumped", EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\startup-pump.txt", "UTF-8")\n}\n' +
-				'_StartupSmokeReceipts(*) {\n\tif EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_READ_ONLY") != "1"\n\t\t_StartupSmokeFullSaveReceipt()\n\t_StartupSmokeConfigTypesReceipt()\n\t_ScriptChordSmokeReceipt()\n\t_LayoutExtensionSmokeReceipt()\n\t_StartupSmokeOpenTray(A_TrayMenu.Handle, Map())\n}\n' +
+				'_StartupSmokeReceipts(*) {\n\tif EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_READ_ONLY") != "1"\n\t\t_StartupSmokeFullSaveReceipt()\n\t_StartupSmokeConfigTypesReceipt()\n\t_ScriptChordSmokeReceipt()\n\t_LayoutExtensionSmokeReceipt()\n\t_StartupSmokeOpenTray(A_TrayMenu.Handle, Map())\n\tif EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_AI_OFF") == "1"\n\t\t_StartupSmokeAiOffMenus()\n}\n' +
+				'_StartupSmokeAiOffMenus() {\n\tLines := _StartupSmokeMenuDump("root", A_TrayMenu.Handle, 0, 0)\n\tLines .= _StartupSmokeMenuDump("llm", _StartupSmokeMenuFind(A_TrayMenu.Handle, t("menu.llm.title")), 0)\n\tFileAppend(t("menu.agent.title") . "`n", EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\ai-off-agent-title.txt", "UTF-8")\n\tFileAppend(Lines, EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\ai-off-menus.txt", "UTF-8")\n}\n' +
+				'_StartupSmokeMenuFind(Handle, Title) {\n\tloop TrayMenuHandleItemCount(Handle) {\n\t\tSub := TrayMenuSubmenuHandle(Handle, A_Index - 1)\n\t\tif !Sub\n\t\t\tcontinue\n\t\tif _StartupSmokeMenuText(Handle, A_Index - 1) == Title\n\t\t\treturn Sub\n\t\tif Found := _StartupSmokeMenuFind(Sub, Title)\n\t\t\treturn Found\n\t}\n\treturn 0\n}\n' +
+				'_StartupSmokeMenuText(Handle, Position) {\n\tText := Buffer(2048, 0)\n\tDllCall("GetMenuStringW", "ptr", Handle, "uint", Position, "ptr", Text, "int", 1024, "uint", 0x400)\n\treturn StrGet(Text, "UTF-16")\n}\n' +
+				'_StartupSmokeMenuDump(Section, Handle, Depth, MaxDepth := 99) {\n\tif !Handle || Depth > MaxDepth\n\t\treturn ""\n\tLines := ""\n\tloop TrayMenuHandleItemCount(Handle) {\n\t\tState := DllCall("GetMenuState", "ptr", Handle, "uint", A_Index - 1, "uint", 0x400, "uint")\n\t\tLines .= Section . "|" . Depth . "|" . (State & 0xFFFF) . "|" . _StartupSmokeMenuText(Handle, A_Index - 1) . "`n"\n\t\tLines .= _StartupSmokeMenuDump(Section, TrayMenuSubmenuHandle(Handle, A_Index - 1), Depth + 1, MaxDepth)\n\t}\n\treturn Lines\n}\n' +
 				'_StartupSmokeOpenTray(Handle, Seen) {\n\tif Seen.Has(Handle)\n\t\treturn\n\tSeen[Handle] := true\n\tMenuPopulation_OnInitPopup(Handle)\n\tloop TrayMenuHandleItemCount(Handle) {\n\t\tSub := TrayMenuSubmenuHandle(Handle, A_Index - 1)\n\t\tif Sub\n\t\t\t_StartupSmokeOpenTray(Sub, Seen)\n\t}\n}\n' +
 				'_StartupSmokeShellReceipt(*) {\n\tglobal _TrayRootBootDetailsPending, _TrayStartupClick, _DriverReady, _DriverMenuReady, _MenuStartupCommands, _BootHotstringsReceipt\n\tif _DriverReady || !_DriverMenuReady || _TrayRootBootDetailsPending\n\t\tthrow Error("the complete configured root must be published before input readiness")\n\tif !IsSet(_BootHotstringsReceipt) || !HookDispatcher._started\n\t\tthrow Error("the keyboard must be registered before the configured root is built")\n\tif _TrayStartupClick.RequestCount != 1\n\t\tthrow Error("the early native context request was lost")\n\tglobal _StartupSmokeSelections\n\tSelections := []\n\t_StartupSmokeSelections := Selections\n\tMenuCommandRun((*) => Selections.Push(1), [])\n\tif Selections.Length || _MenuStartupCommands.Pending.Length != 1\n\t\tthrow Error("an early feature command bypassed startup admission")\n\tRows := Map()\n\tloop TrayMenuItemCount(A_TrayMenu) {\n\t\tText := Buffer(2048, 0)\n\t\tDllCall("GetMenuStringW", "ptr", A_TrayMenu.Handle, "uint", A_Index - 1, "ptr", Text, "int", 1024, "uint", 0x400)\n\t\tRows[StrGet(Text, "UTF-16")] := DllCall("GetMenuState", "ptr", A_TrayMenu.Handle, "uint", A_Index - 1, "uint", 0x400, "uint")\n\t}\n\tFeatures := 0\n\tfor _, Entry in MenuManifest_LoadTopLevel() {\n\t\tif !(Entry is Map) || !Entry.Get("boot_deferred", false) || !Entry.Has("i18n") || !_MR_IsForAhk(Entry)\n\t\t\tcontinue\n\t\tTitle := t(Entry["i18n"])\n\t\tfor Label in Rows {\n\t\t\tif (Label == Title || InStr(Label, Title . " ") == 1) {\n\t\t\t\tFeatures += 1\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\tif Features < 4\n\t\tthrow Error("the complete configured root must carry its boot-deferred feature rows")\n\tif Rows.Has(t("common.loading")) || Rows.Has(t("menu.global.starting"))\n\t\tthrow Error("the usable root still advertises driver startup")\n\tfor Key in ["menu.global.suspend", "menu.global.reload", "menu.global.quit"] {\n\t\t; The row may carry its script chord after a tab (ScriptShortcutTrayLabel).\n\t\tTitle := t(Key), Label := ""\n\t\tfor Row in Rows\n\t\t\tif (Row == Title || InStr(Row, Title . "`t") == 1)\n\t\t\t\tLabel := Row\n\t\tif Label == "" || (Rows[Label] & 3) || (Rows[Label] & 0x10)\n\t\t\tthrow Error("the configured root has no enabled command for " . Key)\n\t}\n\tFileAppend("ready", EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\tray-shell.txt", "UTF-8")\n}\n' +
 				'_StartupSmokeAdmissionReceipt(*) {\n\tglobal _StartupSmokeSelections\n\tExpected := (EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_SUSPENDED") == "1" || _DriverSmokeInputQuarantined) ? 0 : 1\n\tStarted := A_TickCount\n\tif Expected\n\t\twhile !_StartupSmokeSelections.Length && !TickExpired(Started, 1000)\n\t\t\tSleep(10)\n\telse\n\t\tSleep(50)\n\tif _StartupSmokeSelections.Length != Expected\n\t\tthrow Error("retained startup selection did not obey restored pause or execute exactly once")\n}\n' +
@@ -898,6 +951,7 @@ async function main() {
 			'extension-master-off',
 			'retired-metrics-config',
 			TOO_OLD_FIXTURE,
+			AI_OFF_FIXTURE,
 			CONFIG_TYPES_FIXTURE,
 			REALISTIC_HOTSTRINGS_FIXTURE,
 			...Object.keys(CHORD_CONFIGS),
@@ -915,6 +969,11 @@ async function main() {
 				const config = path.join(configRoot, 'config', 'autohotkey');
 				fs.mkdirSync(config, { recursive: true });
 				writeSeededConfig(path.join(config, 'config.toml'), RETIRED_METRICS_SOURCE);
+			}
+			if (fixture === AI_OFF_FIXTURE) {
+				const config = path.join(configRoot, 'config', 'autohotkey');
+				fs.mkdirSync(config, { recursive: true });
+				writeSeededConfig(path.join(config, 'config.toml'), AI_OFF_CONFIG);
 			}
 			if (fixture === REALISTIC_HOTSTRINGS_FIXTURE) {
 				const config = path.join(configRoot, 'config');
@@ -999,6 +1058,7 @@ async function main() {
 				ERGOPTI_STARTUP_SMOKE_NONCE: nonce,
 				ERGOPTI_STARTUP_SMOKE_EXPECT_SUSPENDED: markerBearing ? '1' : '',
 				ERGOPTI_STARTUP_SMOKE_EXPECT_CONFIG_TYPES: fixture === CONFIG_TYPES_FIXTURE ? '1' : '',
+				ERGOPTI_STARTUP_SMOKE_EXPECT_AI_OFF: fixture === AI_OFF_FIXTURE ? '1' : '',
 				// A refused file's session accepts no full save, by design.
 				ERGOPTI_STARTUP_SMOKE_EXPECT_READ_ONLY: fixture === TOO_OLD_FIXTURE ? '1' : ''
 			});
@@ -1038,6 +1098,10 @@ async function main() {
 				if (types) return fail(fixture + ': ' + types);
 			}
 
+			if (fixture === AI_OFF_FIXTURE) {
+				const menus = aiOffMenusProblem(configRoot);
+				if (menus) return fail(`${fixture}: ${menus}`);
+			}
 			if (fixture === 'retired-metrics-config') {
 				const retiredMetrics = retiredMetricsProblem(configRoot);
 				if (retiredMetrics) return fail(fixture + ': ' + retiredMetrics);
@@ -1226,7 +1290,7 @@ async function main() {
 			);
 		console.log(
 			'\x1b[32m[OK] full AHK startup smoke: fresh, reloaded, independent, suspend-marker, extension opt-in, ' +
-				'script-chord, literal-config-types, retired-Metrics, realistic-hotstrings, neutral-defaults and older-release boots reached ' +
+				'script-chord, literal-config-types, retired-Metrics, AI-and-agent-off, realistic-hotstrings, neutral-defaults and older-release boots reached ' +
 				'ready with no error logged, every Hotstrings menu row within the cost of the costliest other menu row and every script chord registered.\x1b[0m'
 		);
 		passed = true;
