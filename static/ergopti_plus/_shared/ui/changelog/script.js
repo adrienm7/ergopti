@@ -1185,7 +1185,10 @@ function _renderInstallControls() {
 	var retryButton = document.getElementById('btn-install-retry');
 	if (panel) panel.style.display = _install ? 'flex' : 'none';
 	if (panel) panel.className = _install && _install.phase === 'failed' ? 'failed' : '';
-	if (text) text.textContent = _install ? _installStatusText() : '';
+	var statusText = _install ? _installStatusText() : '';
+	if (text) text.textContent = statusText;
+	var status = document.getElementById('install-status');
+	if (status && status.textContent !== statusText) status.textContent = statusText;
 	var bar = document.getElementById('install-bar');
 	if (bar) {
 		var percent = _install && _install.transfer ? _install.transfer.percent : null;

@@ -71,10 +71,15 @@
 			</div>
 			<!-- Says where a section moved by the keyboard now stands. -->
 			<p id="move-status" class="theme-sr-only" role="status"></p>
+			<!-- Says how many entries are selected. The bar below is not rendered
+			     until one is, and a region shown together with its text is not
+			     announced (NVDA, Orca): this one stays rendered, and the bar's own
+			     count, which names the bar, is hidden from the reader. -->
+			<p id="bulk-status" class="theme-sr-only" role="status"></p>
 		</main>
 
 		<aside id="bulk-bar" aria-labelledby="bulk-cnt">
-			<output id="bulk-cnt" class="bulk-cnt" aria-live="polite"></output>
+			<strong id="bulk-cnt" class="bulk-cnt" aria-hidden="true"></strong>
 			<hr class="bulk-sep" />
 			<!-- Shown, so the list keeps its name once an option is chosen
 			     (WCAG 3.3.2, 2.5.3). -->

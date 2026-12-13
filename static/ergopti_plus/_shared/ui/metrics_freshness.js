@@ -134,11 +134,15 @@
 		const style = document.createElement('style');
 		style.textContent =
 			'#metrics_freshness_banner{position:sticky;top:0;z-index:49;margin:0;padding:8px 14px;font-size:13px;' +
-			'background:rgba(59,130,246,0.12);border-bottom:1px solid rgba(59,130,246,0.35);display:none}' +
+			'background:rgba(59,130,246,0.12);border-bottom:1px solid rgba(59,130,246,0.35)}' +
+			'#metrics_freshness_banner:empty{padding:0;border:0}' +
 			'#metrics_freshness_banner.failed{background:rgba(220,53,69,0.16);border-color:rgba(220,53,69,0.5)}' +
 			'#metrics_freshness_banner.incomplete{background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.5)}';
 		document.head.appendChild(style);
 		// A line of text: a paragraph, announced as a status when it changes.
+		// It is put on the page at load and stays rendered, empty and flat: a
+		// region created or shown together with its text is not announced
+		// (NVDA, Orca).
 		root = document.createElement('p');
 		root.id = 'metrics_freshness_banner';
 		root.setAttribute('role', 'status');
@@ -161,7 +165,6 @@
 		);
 		const notice = describe_incomplete(incomplete_parts, window._i18n_strings);
 		const texts = [freshness_view.visible ? freshness_view.text : '', notice].filter(Boolean);
-		root.style.display = texts.length ? 'block' : 'none';
 		root.classList.toggle('failed', freshness_view.failed);
 		root.classList.toggle('incomplete', !freshness_view.failed && notice !== '');
 		root.textContent = texts.join(' ');
@@ -193,5 +196,7 @@
 	document.addEventListener('i18n:applied', function () {
 		if (root) render();
 	});
+	// Loaded at the end of the body: the region is there before its first text.
+	render();
 	window.metrics_freshness = api;
 })();

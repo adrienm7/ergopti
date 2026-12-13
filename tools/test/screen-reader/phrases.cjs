@@ -286,6 +286,22 @@ function liveRegionProblems(spoken, texts) {
 }
 
 /**
+ * The live-region problems of texts that entered the reader's tree together
+ * with their region (a region created or shown with its text): NVDA and Orca
+ * announce a change only inside a region they already hold, so such a text
+ * is never said (2026-12-13: the config cleanup, the
+ * download window, the install panel, the metrics banners, the hotstring
+ * editor's selection count).
+ * @param {string[]} texts
+ * @returns {string[]}
+ */
+function liveRegionAppearedProblems(texts) {
+	return texts
+		.filter((text) => normalize(text) !== '')
+		.map((text) => 'live region shown with its text: « ' + text.slice(0, 80) + ' »');
+}
+
+/**
  * Parses the first line of a Playwright aria snapshot of one element
  * (« - checkbox "Name" [checked] ») into its role, name and states.
  * @param {string} snapshot
@@ -341,6 +357,7 @@ module.exports = {
 	headingProblems,
 	landmarkMismatch,
 	landmarkProblems,
+	liveRegionAppearedProblems,
 	liveRegionProblems,
 	normalize,
 	outlineOfSnapshot,

@@ -1695,14 +1695,17 @@ function delEntry(si, ei) {
 window.updateBulk = function () {
 	const cbs = document.querySelectorAll('.entry-cb:checked');
 	const bar = document.getElementById('bulk-bar');
+	const status = document.getElementById('bulk-status');
 	if (cbs.length > 0) {
 		const cnt = cbs.length;
-		document.getElementById('bulk-cnt').textContent =
+		const count =
 			cnt +
 			' ' +
 			(cnt > 1
 				? _t('editor.hotstrings.bulk_selected_other')
 				: _t('editor.hotstrings.bulk_selected_one'));
+		document.getElementById('bulk-cnt').textContent = count;
+		if (status.textContent !== count) status.textContent = count;
 		const sel = document.getElementById('bulk-sec-sel');
 		// The list is named by its shown label (index.html); its first option
 		// says the same and is replaced on every refresh.
@@ -1717,6 +1720,7 @@ window.updateBulk = function () {
 		bar.style.display = 'flex';
 	} else {
 		bar.style.display = 'none';
+		status.textContent = '';
 	}
 };
 

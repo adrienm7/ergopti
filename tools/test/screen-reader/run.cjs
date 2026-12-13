@@ -178,15 +178,35 @@ async function liveTarget(reader, page, state) {
 	await page.evaluate(() => {
 		const selector =
 			'[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"], output';
-		const before = new Map(
-			Array.from(document.querySelectorAll(selector), (region) => [region, region.textContent])
+		// Whether the region is rendered. A region made inert under a modal
+		// dialog also leaves a reader's tree; its return is not judged here (the
+		// typing dashboard's period status, said as its app filter closes, is a
+		// reader row of its own).
+		const rendered = (region) => region.checkVisibility();
+		// Each region's text and state as last seen: a text filled while hidden
+		// is not owed once shown, and the next change is compared with it.
+		const last = new Map(
+			Array.from(document.querySelectorAll(selector), (region) => [
+				region,
+				{ text: region.textContent, rendered: rendered(region) }
+			])
 		);
 		window.__srShown = new Map();
+		window.__srAppeared = new Map();
 		window.__srObserver = new MutationObserver(() => {
 			for (const region of document.querySelectorAll(selector)) {
 				const text = region.textContent;
-				if (before.get(region) === text || !text.trim()) continue;
-				if (region.checkVisibility()) window.__srShown.set(region, text);
+				const now = rendered(region);
+				const seen = last.get(region);
+				last.set(region, { text, rendered: now });
+				if (!now || (seen && seen.text === text) || !text.trim()) continue;
+				window.__srShown.set(region, text);
+				// A polite region that enters the reader's tree together with its
+				// text (created or shown with it) is never
+				// announced: NVDA and Orca hear a change only inside a region they
+				// already hold. An alert is announced by its own event when shown.
+				if ((!seen || !seen.rendered) && region.getAttribute('role') !== 'alert')
+					window.__srAppeared.set(region, text);
 			}
 		});
 		window.__srObserver.observe(document.body, {
@@ -197,11 +217,25 @@ async function liveTarget(reader, page, state) {
 		});
 	});
 	const said = await reader.during(() => state.enter(page));
-	const texts = await page.evaluate(() => {
+	const { texts, appeared } = await page.evaluate(() => {
 		window.__srObserver.disconnect();
-		return Array.from(window.__srShown.values(), (text) => text.replace(/\s+/g, ' ').trim());
+		const flat = (text) => text.replace(/\s+/g, ' ').trim();
+		return {
+			texts: Array.from(window.__srShown.values(), flat),
+			appeared: Array.from(window.__srAppeared.values(), flat)
+		};
 	});
-	return { texts, said, problems: phrases.liveRegionProblems(said.join(' '), texts) };
+	return {
+		texts,
+		said,
+		problems: [
+			...phrases.liveRegionProblems(said.join(' '), texts),
+			// A property of the page, not of a reader's speech: the tree walk
+			// (CI's « Walk (tree reader) ») fails on it, so it is fixed before
+			// the readers spend an hour proving it.
+			...(reader.name === 'dry' ? phrases.liveRegionAppearedProblems(appeared) : [])
+		]
+	};
 }
 
 // The text the Windows probe announces: a preview row as the bubble's notice
