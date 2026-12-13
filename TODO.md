@@ -91,41 +91,15 @@ every maintainer request here.
 
 ## Open since the 2026-11-17 pass
 
-- [ ] **Exact-count ceilings in tests (maintainer: « ces tests avec seuil magic value c'est vraiment mauvais »).**
-      Replace exact operation counts and similar magic thresholds with budgets that mean something (time, order of
-      magnitude, or a named single source), one ratchet at a time. Done from 2026-11-17 to 2026-11-22: the startup
-      smoke names the owners of the boot's repeated work (`BOOT_WORK_OWNERS`), the Studio speed checks time the
-      analysers against a reference table walk (`tools/test/lib/table-walk-speed.cjs`), row counts read their
-      declaration, count ratchets compare named ledgers (`tools/test/lib/known-debt.cjs`) and the TOML cost tests
-      compare two input sizes. On 2026-12-09 the antivirus surface names each key-state read by file and owner with
-      its file's reason (`tools/ci/windows-exe-key-state-sites.json`, the exe gate only reports the total, formerly
-      a ceiling of 58), and the Rule A literals (`shared-literal-inventory-ledger.json`, by constant name per driver
-      and kind) and the Rule B folders (`structure-folder-bounds-ledger.json`, by folder) are named ledgers instead
-      of nineteen and eighteen bare counts. Left, each needing a measurement or a design first:
-  - The other script ceilings of `tools/ci/windows-exe-av-surface.json` (`send_input_api` 73, `powershell_mentions`
-    44, `injection_wording` 11, the bundle's `send_input_api` 127 and `powershell_mentions` 10) are still bare
-    counts; `ahkPatternSites` names script sites the same way, the bundle needs a per-member identity first.
-  - `unit/ai/api/test_post_save_owner.ahk` still caps one API save at 400 registry deep compares for the owners
-    its `_WAPO_GUARD_COMPARE_OWNERS` table does not name yet. Since 2026-11-24 the two anonymous transition guards
-    (104 of the 152 compares measured 2026-11-22) are bounded by their traced unit instead,
-    `ConfigTransitionGuardCompareBudget`: two per guard at its admission and first unproven check, two per guard
-    and durable effect, none per journal read. Left: `check_write:ConfigMigrateBoot<ConfigSchemaCanPrepareWrite`
-    (29, one per write-entry admission, `_ConfigSchemaEntryAdmitted` and `ConfigFullStateCanPersist`) and 19
-    other compares, read from the `# api-save registry compares` lines of CI run 45495877427 (identical over its
-    four single-save modes, doubled by the two-save ones): `check_write:ConfigMigrateBoot<Func.Prototype.Call` 1,
-    `ClassifyImage<ConfigMigrateBoot` 2 per capture request and 1 per `prepare_owned` and `settle_owned`,
-    `capture_*:ConfigMigrateBoot<_ConfigTransitionGuardedProductionPort` 1 (recovery) and 2 (transition),
-    `prepare_owned:…<ConfigSchemaPrepareOwnedSource` 2, `settle_owned:…<ConfigSchemaSettleOwnedSource` 5 and
-    `settle_owned:FinalAdmission<Func.Prototype.Call` 2. Left: count the `ConfigMigrateBoot` calls of each request
-    apart from the reads, prove each owner's compares per call on a Windows run, then drop the ceiling.
-  - The two Studio speed bounds (120 and 5000 table walks) rest on ratios measured with every core busy; set each
-    bound to twice the highest of a quiet PC and CI. Since 2026-11-25 the JS runner echoes each passing check's
-    `MEASURED (bound input):` line (`tools/test/lib/bound-measurements.cjs`), so the Shared ui lane of the next CI
-    run shows both ratios; an idle 4-core Linux container measured 25.6 to 26.6 walks and 1006 to 1076 (three runs
-    each). Left: read them in that lane and on the maintainer's quiet PC, then set the bounds.
-  - Kept on purpose: order-of-magnitude bounds that state their reason (the Linux e2e 3000 tray rows against the
-    former 103 058), loop-progress bounds a test chooses for its own loop, frozen historical references, corpus
-    floors and non-vacuity floors.
+- [ ] **Studio speed bounds on a quiet PC (maintainer: « ces tests avec seuil magic value c'est vraiment
+      mauvais »).** The exact-count ceilings are gone: the antivirus surface names every site
+      (`tools/ci/windows-exe-av-sites.json`), the API save names every comparison owner with its unit per journal call
+      (`_WAPO_CALL_COMPARE_OWNERS`). On 2026-12-13 the two Studio speed bounds became twice the highest measured ratio:
+      65 table walks (`SPEED_WALKS_BOUND`, CI 24.4 to 26.7, this PC 32.3) and 2570 (`SCORES_WALKS_BOUND`, CI up to
+      1283.1, this PC 1071.6), but this PC never dropped below 40 % load (other agents ran; minimum of seven runs).
+      Left: with no other agent running, run `node tools/test/test-layout-analysis-engine.cjs` and
+      `node tools/test/test-analyser-scores.cjs` three times each; if the lowest `MEASURED (bound input):` ratio of
+      either exceeds half its bound, set the bound to twice it and record the figure beside it.
 - [ ] **Read the known-reader fixtures' observation in Windows CI.** The paste race against Windows' clipboard
       readers is closed as far as a driver can close it: since 2026-12-13 every paste chord (TextSend, SendInstant,
       the plain paste gesture) first waits out a reader of another process still holding the lock
