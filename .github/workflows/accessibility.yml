@@ -206,7 +206,8 @@ jobs:
     needs: [dry]
     # Guidepup's Orca build needs Ubuntu 26.04 or later.
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The settled walk of the 45 targets takes about 70 minutes.
+    timeout-minutes: 120
     env:
       # Firefox exposes its tree on the AT-SPI bus only when asked to.
       GNOME_ACCESSIBILITY: '1'
