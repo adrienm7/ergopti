@@ -73,7 +73,7 @@ jobs:
     name: 'NVDA (Windows)'
     needs: [dry]
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -155,7 +155,9 @@ jobs:
     name: 'VoiceOver (macOS)'
     needs: [dry]
     runs-on: macos-15
-    timeout-minutes: 90
+    # VoiceOver is heard by polling its last phrase over AppleScript: its walk
+    # of the 45 targets passed 85 minutes, and the 90 minute limit cut it.
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
