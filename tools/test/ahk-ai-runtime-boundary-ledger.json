@@ -4,10 +4,12 @@
 		"_LLM_Automation_Accept": ["ai/adapters/automation.ahk"],
 		"_LLM_Bridge_Active": ["ai/adapters/automation.ahk"],
 		"_LLM_Bridge_ApplyBufferEdit": ["hotstrings/engine/matcher/dispatch.ahk"],
+		"_LLM_Bridge_RecoverInjectedState": ["clipboard/adapters/editor_replace.ahk"],
 		"_LLM_ManagedBootstrap": ["diagnostics/engine/reports/snapshot.ahk"],
 		"_LLM_Menu": [
 			"ErgoptiPlus.ahk",
 			"core/lifecycle/engine/lifecycle.ahk",
+			"menu/ui/builder/menu_init.ahk",
 			"ui/action_picker_webview.ahk"
 		],
 		"_LLM_Menu_FirstRestoreHotkeysDeferred": ["ErgoptiPlus.ahk"],
@@ -20,6 +22,8 @@
 		"_LLM_PointerWatch_Start": ["core/lifecycle/engine/lifecycle.ahk"],
 		"_LLM_PointerWatch_Stop": ["core/lifecycle/engine/lifecycle.ahk"],
 		"_OllamaIdentityPendingHandles": ["diagnostics/engine/reports/snapshot.ahk"],
+		"LLM_Agent_MenuBuild": ["menu/ui/builder/menu_init.ahk"],
+		"LLM_Agent_Setting": ["menu/ui/builder/menu_init.ahk"],
 		"LLM_Agent_ToggleAuto": ["gestures/engine/actions.ahk"],
 		"LLM_Agent_TriggerCommand": ["gestures/engine/actions.ahk"],
 		"LLM_Agent_TriggerSelection": ["gestures/engine/actions.ahk"],
@@ -29,14 +33,17 @@
 		"LLM_Engine_LiveIsActive": ["gestures/engine/actions.ahk"],
 		"LLM_Engine_LiveStop": ["core/lifecycle/engine/lifecycle.ahk"],
 		"LLM_Engine_StopGeneration": ["core/lifecycle/engine/lifecycle.ahk"],
+		"LLM_Menu_ActivateRuntime": ["ErgoptiPlus.ahk"],
 		"LLM_Menu_AiEnabled": ["ai/engine/action_gate.ahk", "gestures/engine/actions.ahk"],
 		"LLM_MENU_BUILD_DEFER_MS": ["core/lifecycle/engine/lifecycle.ahk"],
 		"LLM_Menu_BuildSavedOpts": ["menu/ui/builder/menu_init.ahk"],
+		"LLM_Menu_Init": ["menu/ui/builder/menu_init.ahk"],
 		"LLM_Menu_PromptChoices": ["ui/action_picker_webview.ahk"],
 		"LLM_Menu_PromptChoicesText": ["gestures/engine/config.ahk"],
 		"LLM_Menu_RequestBuild": ["core/lifecycle/engine/lifecycle.ahk"],
 		"LLM_Menu_StopLiveMode": ["gestures/engine/actions.ahk"],
 		"LLM_Menu_ToggleLiveMode": ["gestures/engine/actions.ahk"],
+		"LLM_Menu_TrayTitle": ["menu/ui/builder/menu_init.ahk"],
 		"LLM_Menu_TriggerPrediction": ["gestures/engine/actions.ahk"],
 		"LLM_Menu_TriggerPredictionWith": ["gestures/engine/actions.ahk"],
 		"LLM_ModelBrowser_Show": ["gestures/engine/actions.ahk"],
@@ -44,8 +51,10 @@
 			"diagnostics/engine/reports/snapshot.ahk",
 			"diagnostics/ui/healthcheck/probes.ahk"
 		],
+		"LLM_Ollama_LoadDefaults": ["core/lifecycle/engine/boot.ahk"],
 		"LLM_OllamaCancelWarmupRetry": ["core/lifecycle/engine/lifecycle.ahk"],
 		"LLM_Tone_Trigger": ["gestures/engine/actions.ahk"],
+		"LLM_Tooltip_FireTabOrAccept": ["gestures/engine/actions.ahk", "platform/remap/constants.ahk"],
 		"LLM_Tooltip_GetAcceptSnapshot": ["ai/adapters/automation.ahk"],
 		"LLM_Tooltip_GetText": ["hotstrings/engine/matcher/inputhook.ahk", "platform/remap/tab.ahk"],
 		"LLM_Tooltip_Hide": ["core/lifecycle/engine/lifecycle.ahk"],
@@ -55,6 +64,7 @@
 		"LLM_Vision_BackendChoices": ["gestures/engine/config.ahk", "ui/action_picker_webview.ahk"],
 		"LLM_Vision_BackendChoicesText": ["gestures/engine/config.ahk"],
 		"LLM_Vision_Trigger": ["gestures/engine/actions.ahk"],
+		"LLMApiLoadTimings": ["core/lifecycle/engine/boot.ahk"],
 		"OllamaNativeIdentityReady": ["diagnostics/engine/reports/snapshot.ahk"]
 	}
 }

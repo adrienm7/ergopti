@@ -109,7 +109,9 @@ function includeGraph() {
 /** Blanks comments and string literals, keeping line numbers. */
 function codeOnly(source) {
 	return source
-		.replace(/^[ \t]*\/\*[\s\S]*?^[ \t]*\*\//gm, (block) => block.replace(/[^\n]/g, ''))
+		.replace(/^[ \t]*\/\*[\s\S]*?(?:^[ \t]*\*\/|\*\/[ \t]*$)/gm, (block) =>
+			block.replace(/[^\n]/g, '')
+		)
 		.replace(/^[ \t]*;.*$/gm, '')
 		.replace(/[ \t];.*$/gm, '')
 		.replace(/"(?:[^"`\n]|`.)*"/g, '""')
@@ -122,7 +124,7 @@ function runtimeSymbols(runtime) {
 	for (const file of runtime) {
 		const source = codeOnly(fs.readFileSync(file, 'utf8'));
 		for (const match of source.matchAll(
-			/^(?:class[ \t]+([A-Za-z_]\w*)|([A-Za-z_]\w*)\([^)\n]*\)[ \t]*(?:\{|=>|\n[ \t]*\{))/gm
+			/^(?:class[ \t]+([A-Za-z_]\w*)|([A-Za-z_]\w*)\((?:[^()]|\([^()]*\))*\)[ \t]*(?:\{|=>|\n[ \t]*\{))/gm
 		)) {
 			const name = match[1] || match[2];
 			if (!NOT_NAMES.has(name.toLowerCase())) symbols.add(name);
@@ -167,7 +169,34 @@ function missingFrom(a, b) {
 	return out;
 }
 
+/**
+ * The scanner's own regressions: a one-line doc comment once blanked the code
+ * after it up to the next block comment, and a default argument with
+ * parentheses once hid a definition, so both under-counted the boundary.
+ */
+function selfCheck() {
+	const kept = codeOnly('/** One line. */\nCaller() {\n\tTarget()\n}\n/**\n * Block.\n */\n');
+	if (!kept.includes('Target()'))
+		throw new Error('codeOnly blanked the code after a one-line doc comment.');
+	const probe = path.join(WINDOWS, 'ai', 'graph.ahk');
+	const original = fs.readFileSync;
+	fs.readFileSync = (file, ...rest) =>
+		file === probe
+			? 'Defaults(Opts := Map(), Flag := true) {\n}\nWrapped(A,\n\tB) {\n}\nCall(1)\n'
+			: original(file, ...rest);
+	try {
+		const symbols = runtimeSymbols([probe]);
+		for (const name of ['Defaults', 'Wrapped'])
+			if (!symbols.has(name)) throw new Error(`runtimeSymbols missed the definition of ${name}.`);
+		if (symbols.has('Call'))
+			throw new Error('runtimeSymbols read a top-level call as a definition.');
+	} finally {
+		fs.readFileSync = original;
+	}
+}
+
 function main() {
+	selfCheck();
 	const current = boundary();
 	const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'));
 	const added = missingFrom(current, ledger.references);
