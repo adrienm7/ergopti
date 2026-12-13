@@ -119,7 +119,7 @@ async function walkTarget(reader, page, target) {
 	await reader.toContent(page);
 	const problems = { headings: [], landmarks: [], controls: [], live: [] };
 	// What the reader said per check, kept in the report to read a mismatch.
-	const heard = { headings: [], landmarks: [], controls: [] };
+	const heard = { headings: [], landmarks: [], controls: [], live: [] };
 	let spoken = 0;
 
 	const headingPhrases = [];
@@ -201,7 +201,7 @@ async function liveTarget(reader, page, state) {
 		window.__srObserver.disconnect();
 		return Array.from(window.__srShown.values(), (text) => text.replace(/\s+/g, ' ').trim());
 	});
-	return { texts, problems: phrases.liveRegionProblems(said.join(' '), texts) };
+	return { texts, said, problems: phrases.liveRegionProblems(said.join(' '), texts) };
 }
 
 // The text the Windows probe announces: a preview row as the bubble's notice
@@ -488,6 +488,7 @@ async function main(args = process.argv.slice(2)) {
 								(problem) => !isNew(problem) || again.problems.includes(problem)
 							);
 						}
+						walked.heard.live.push(state.name + ' ← ' + live.said.join(' | '));
 						for (const problem of problems) walked.problems.live.push(state.name + ': ' + problem);
 					} catch (error) {
 						liveSkipped.push(state.name + ': ' + error.message.split('\n')[0]);
