@@ -62,7 +62,11 @@ const BASELINE_PATH = path.join(__dirname, 'baseline.json');
 // window opens with, few enough to keep a reader run within its job.
 const TAB_STOPS = 12;
 // More moves than the tree has headings or landmarks, to hear the reader say
-// it found no more; past this the walk stops.
+// it found no more; past this the walk stops. The readers also walk into the
+// page's frames (the site's Studio demos) and reach items the tree snapshot
+// folds, so the cap counts the frames' items and doubles the count: with the
+// page's own count alone, the NVDA walk of the site's benchmarks page stopped
+// inside its Studio frame, before the page's last headings and landmarks.
 const EXTRA_MOVES = 4;
 // The Studio pages the site frames, served from static/ as the site does.
 const STUDIO_PAGES = Object.freeze([
@@ -104,6 +108,14 @@ const ended = (said, previous) =>
  */
 async function walkTarget(reader, page, target) {
 	const outline = phrases.outlineOfSnapshot(await page.locator('body').ariaSnapshot());
+	const framed = { headings: 0, landmarks: 0 };
+	for (const frame of page.frames()) {
+		if (frame === page.mainFrame()) continue;
+		const inner = phrases.outlineOfSnapshot(await frame.locator('body').ariaSnapshot());
+		framed.headings += inner.headings.length;
+		framed.landmarks += inner.landmarks.length;
+	}
+	const maxMoves = (kind) => 2 * (outline[kind].length + framed[kind]) + EXTRA_MOVES;
 	await reader.toContent(page);
 	const problems = { headings: [], landmarks: [], controls: [], live: [] };
 	// What the reader said per check, kept in the report to read a mismatch.
@@ -112,7 +124,7 @@ async function walkTarget(reader, page, target) {
 
 	const headingPhrases = [];
 	let previous = null;
-	for (let move = 0; move < outline.headings.length + EXTRA_MOVES; move++) {
+	for (let move = 0; move < maxMoves('headings'); move++) {
 		const said = await reader.nextHeading();
 		spoken += said.length;
 		if (ended(said, previous)) break;
@@ -126,7 +138,7 @@ async function walkTarget(reader, page, target) {
 		await reader.toContent(page);
 		const landmarkPhrases = [];
 		previous = null;
-		for (let move = 0; move < outline.landmarks.length + EXTRA_MOVES; move++) {
+		for (let move = 0; move < maxMoves('landmarks'); move++) {
 			const said = await reader.nextLandmark();
 			spoken += said.length;
 			if (ended(said, previous)) break;
