@@ -179,6 +179,15 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    signing and `tools/ci/windows-exe-av-surface.json` each gain the second
    file.
 7. **Measure** live reloads with the AI off, before and after, interleaved.
+   First figures, 2026-12-13, the maintainer's configuration on his PC
+   (`tools/dev/bench-ahk-startup.cjs --ai-off-interleave --samples=6`, private
+   copies, other agents running): full graph 4,506 / 4,748 ms (min / median
+   process lifetime), AI-off variant 4,106 / 4,444 ms, 158 ms saved in the
+   paired median. The live driver's reloads (one full boot selects the
+   variant, the next one loads it) are still to be timed.
+
+**Resume here:** step 6 (the second compiled exe) and the live reload timing
+of step 7.
 
 ## Decisions
 
