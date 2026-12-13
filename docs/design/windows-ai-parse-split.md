@@ -208,7 +208,14 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
      list both in `ci-release.yml` and the release body, and let the updater
      download, verify and swap both together (swap worker and recovery
      descriptors), relaunching through the selection; the source seal and
-     `windows-exe-av-sites.json` follow the touched updater sources.
+     `windows-exe-av-sites.json` follow the touched updater sources. First:
+     `assets-windows` already uploads `ErgoptiPlus_ai_off.exe` (6a), and
+     `ci-release.yml` attaches every file of `release-assets`: the release
+     removes it there until it is signed with the full exe (the
+     unsigned-stable receipt in `windows-stable-signing.cjs` binds one digest
+     today) and listed in the notes. The
+     uninstaller (`ergopti_uninstall.ps1`, `uninstall.ahk`) recycles only the
+     running exe: it removes the twin too.
    - **6d:** the field run boots both exes; the live check
      `ai-off-variant-switch-on` (source run, quiet desktop) gains a compiled
      twin.

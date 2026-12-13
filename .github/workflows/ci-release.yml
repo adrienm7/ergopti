@@ -161,6 +161,11 @@ jobs:
               mv -- "$file" "release-assets/$name"
           done < <(find release-assets -mindepth 2 -type f -print0)
           find release-assets -mindepth 1 -type d -empty -delete
+          # The exe without the AI runtime rides in assets-windows for the
+          # launch job's smoke, but it is neither signed nor listed in the notes
+          # yet (docs/design/windows-ai-parse-split.md, step 6c): it stays out
+          # of the release until it is.
+          rm -f -- release-assets/ErgoptiPlus_ai_off.exe
           leftover=$(find release-assets -mindepth 1 -type d)
           if [ -n "$leftover" ]; then
               echo "::error::release-assets still holds directories after bringing every file up: $leftover"
