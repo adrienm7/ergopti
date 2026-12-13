@@ -596,7 +596,11 @@ const mlxInstall = toolsOf('mlx').children[0];
 assert.equal(mlxInstall.textContent, installText('mlx'));
 assert.equal(mlxInstall.disabled, true);
 assert.equal(mlxInstall.title, en['model_browser.reason_mlx_intel']);
-const [input, addButton, addError] = addOf('ollama').children;
+// Each add field shows its name: a placeholder vanishes as one types (6d66db49dc).
+const [inputLabel, addButton, addError] = addOf('ollama').children;
+assert.equal(inputLabel.className, 'add-label');
+assert.equal(inputLabel.children.length, 1, 'the label wraps the model name field');
+const input = inputLabel.children[0];
 input.value = 'Qwen3 4b';
 addButton.onclick();
 assert.deepEqual(
@@ -617,7 +621,10 @@ assert.deepEqual(
 	'an unavailable backend offers only its greyed install, no add field'
 );
 assert.equal(addOf('mlx').children.length, 0);
-const [select, providerButton] = addOf('api').children;
+const [selectLabel, providerButton] = addOf('api').children;
+assert.equal(selectLabel.className, 'add-label');
+assert.equal(selectLabel.children.length, 1, 'the label wraps the provider list');
+const select = selectLabel.children[0];
 select.value = 'groq';
 providerButton.onclick();
 assert.deepEqual(page.messages.splice(0), [
