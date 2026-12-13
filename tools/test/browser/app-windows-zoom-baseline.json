@@ -1,5 +1,3 @@
 {
-	"action_picker | contents | spacing | text-overlap": 1,
-	"hotstring_editor | keyboard move | reflow-320 | text-overlap": 1,
-	"hotstring_editor | keyboard move | zoom-4x | text-overlap": 1
+	"action_picker | contents | spacing | text-overlap": 1
 }

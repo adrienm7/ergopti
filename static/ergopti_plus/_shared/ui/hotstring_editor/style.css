@@ -1381,24 +1381,32 @@ details.cmd-help[open] summary::before {
 	}
 }
 
+/* The « saved » notice takes its own line under the list rather than
+   floating over it: it stays until the next key, and on a narrow or zoomed
+   window it covered a row's text for that long (WCAG 1.4.10,
+   tools/test/browser/app-windows-zoom). Hidden, it stays rendered and flat,
+   so its status region is already in the reader's tree when it shows. */
 #save-toast {
+	align-self: center;
 	background: var(--theme-gray6-dark);
 	border-radius: 8px;
-	bottom: 14px;
 	color: var(--theme-white);
+	flex: none;
 	font-size: 12px;
-	left: 50%;
+	margin: 0;
+	max-height: 0;
 	opacity: 0;
-	padding: 6px 14px;
+	overflow: hidden;
+	padding: 0 14px;
 	pointer-events: none;
-	position: fixed;
-	transform: translateX(-50%);
 	transition: opacity 0.2s;
-	z-index: 200;
 }
 
 #save-toast.show {
+	margin: 6px 0 10px;
+	max-height: none;
 	opacity: 1;
+	padding: 6px 14px;
 }
 
 /* ================================ */
