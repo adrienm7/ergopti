@@ -1772,6 +1772,70 @@ const CHECKS = [
 		}
 	},
 	{
+		id: 'ai-off-variant-switch-on',
+		// docs/design/windows-ai-parse-split.md, step 5: the full driver selects the
+		// variant for the next start, the variant shows the IA submenu greyed but
+		// for its switch, and the switch saves and reloads into the full graph.
+		title: 'AI-off variant: the AI switch saves enabled = true and reloads into the full graph',
+		async run(context) {
+			// Beside another driver the session boots paused, which greys the switch.
+			const skip = context.otherDriverReason();
+			if (skip) return notExecuted(skip);
+			const { session } = await bootEnglish(context, 'variant');
+			const forwarder = path.join(session.code.windows, '_generated', 'ai_off', 'ai', 'graph.ahk');
+			// The full driver selects the variant 1.5 s after its tray is published.
+			const deadline = Date.now() + 20000;
+			while (!fs.existsSync(forwarder) && Date.now() < deadline) await session.run('pump', ['500']);
+			const full = fields(await session.run('ai_state'));
+			if (full.enabled !== '0') return notExecuted('the AI is on in a default configuration');
+			if (full.graph !== 'full') return fail(`the first boot parsed the ${full.graph} graph`);
+			if (!fs.existsSync(forwarder))
+				return fail('the full boot did not select the AI-off variant for the next start');
+			const variantPid = await session.restart();
+			const off = fields(await session.run('ai_state'));
+			if (off.graph !== 'off' || off.enabled !== '0')
+				return fail(`the second boot is not the AI-off variant: ${JSON.stringify(off)}`);
+			const enable = (await session.run('translate', ['menu.llm.enable'])).replace(/^text=/, '');
+			const rows = (
+				await session.run('rows', [`^${escapeRegExp(enable)}$`, 'Artificial Intelligence'])
+			)
+				.split(' | ')
+				.filter(Boolean);
+			if (rows.length !== 1)
+				return fail(`the variant's IA submenu holds ${rows.length} switch rows`);
+			if (rows[0].includes('[disabled]'))
+				return fail(`the variant's AI switch is greyed: ${rows[0]}`);
+			const rowPath = rows[0].replace(/\s+\[checked\]$/, '').split(' > ');
+			const saved = session.logLines('llm.enabled saved; reloading').length;
+			await session.run(
+				'click',
+				rowPath.map((part) => `re:^${escapeRegExp(part)}$`),
+				180000,
+				{ followReload: true }
+			);
+			const settled = await session.quiesce(variantPid);
+			const problems = [];
+			if (!settled.reloaded) problems.push('the switch did not reload the driver');
+			if (session.logLines('llm.enabled saved; reloading').length !== saved + 1)
+				problems.push('the switch did not log its save and reload');
+			const config = live.configSnapshot(session);
+			if (config['llm.enabled'] !== JSON.stringify(true))
+				problems.push(`config.toml holds llm.enabled = ${config['llm.enabled']}`);
+			const after = fields(await session.run('ai_state'));
+			if (after.graph !== 'full') problems.push(`the reload parsed the ${after.graph} graph`);
+			if (after.enabled !== '1') problems.push('the reloaded driver reads the AI switch off');
+			if (fs.existsSync(forwarder)) problems.push('the AI-off forwarder is still selected');
+			if (driverCount(session) !== 1)
+				problems.push(`${driverCount(session)} drivers run after the reload`);
+			const errors = session.loggedErrors();
+			if (errors.length > 0) problems.push(`the log holds an error: ${errors[0]}`);
+			if (problems.length > 0) return fail(problems.join('; '));
+			return pass(
+				`full boot selected the variant; the variant (pid ${variantPid}) saved llm.enabled = true and reloaded into the full graph (pid ${settled.pid}) with the AI on`
+			);
+		}
+	},
+	{
 		id: 'test-prediction-ai-off',
 		// Since 77f417280e (maintainer rule for 1.0.9) an off category greys every row
 		// of its menu but its enable row, Test a prediction included, with

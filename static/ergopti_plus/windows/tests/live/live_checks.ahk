@@ -668,16 +668,19 @@ LiveCmdRowInfo(Args) {
 ; ==============================
 
 /**
- * What the AI's background paths hold: the switch, whether its hotkeys wait for
- * the switch-on, the runtime and navigation slots, whether a discovery scan has
- * ever reported, and the notice the tooltip was last asked to show.
+ * What the AI's background paths hold: the include graph this process parsed
+ * (the AI-off variant has no runtime state, so its slots read empty), the
+ * switch, whether its hotkeys wait for the switch-on, the runtime and
+ * navigation slots, whether a discovery scan has ever reported, and the notice
+ * the tooltip was last asked to show.
  */
 LiveCmdAiState(Args) {
 	global _LLM_Menu_HotkeysAwaitEnable, _LLM_Menu_NavActiveSlot, LLM_LOCAL_SERVER_SCANS
 	Scans := IsSet(LLM_LOCAL_SERVER_SCANS) && LLM_LOCAL_SERVER_SCANS is Map ? LLM_LOCAL_SERVER_SCANS.Count : 0
-	return "enabled=" . (LLM_Menu_AiEnabled() ? 1 : 0)
-		. " await=" . (_LLM_Menu_HotkeysAwaitEnable ? 1 : 0)
-		. " navslot=" . _LLM_Menu_NavActiveSlot
+	return "graph=" . (AiGraph_IsOff() ? "off" : "full")
+		. " enabled=" . (LLM_Menu_AiEnabled() ? 1 : 0)
+		. " await=" . (IsSet(_LLM_Menu_HotkeysAwaitEnable) && _LLM_Menu_HotkeysAwaitEnable ? 1 : 0)
+		. " navslot=" . (IsSet(_LLM_Menu_NavActiveSlot) ? _LLM_Menu_NavActiveSlot : "")
 		. " scans=" . Scans
 		. " notice=" . _LiveTooltipNotice()
 }
