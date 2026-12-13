@@ -318,3 +318,19 @@ _R7UA_WorkerInPlace() {
 	AssertFalse(InStr(Body, "A_Temp") || InStr(Body, "FileCopy"), "the preparation stages nothing in a temporary folder")
 }
 Test("Uninstall worker: runs the shipped worker in place, never a %TEMP% copy (uninstall-worker-in-place)", _R7UA_WorkerInPlace)
+
+_TestUninstallTwinExecutable() {
+	Full := "C:\Apps\ErgoptiPlus (1).exe"
+	Off := "C:\Apps\ErgoptiPlus_ai_off.exe"
+	Present := (Path) => true
+	Absent := (Path) => false
+	AssertEqual(Off, UninstallTwinExecutable(Full, Full, Off, Present), "the full exe removes the AI-off exe beside it")
+	AssertEqual(Full, UninstallTwinExecutable(Off, Full, Off, Present), "the AI-off exe removes the full exe it serves")
+	AssertEqual("", UninstallTwinExecutable(Full, Full, Off, Absent), "a missing twin is not named")
+	Caught := ""
+	try UninstallTwinExecutable(Off, Off, Off, Present)
+	catch ValueError as Err
+		Caught := Err.Message
+	AssertTrue(InStr(Caught, "twin exe is the running exe"), "the running exe is never its own twin")
+}
+Test("Uninstall: the twin exe of the pair is removed with the running one (menu-uninstall)", _TestUninstallTwinExecutable)

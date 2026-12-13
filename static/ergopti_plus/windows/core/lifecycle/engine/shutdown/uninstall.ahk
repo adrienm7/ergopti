@@ -3,9 +3,11 @@
 ; ==============================================================================
 ; MODULE: Confirmed Portable Application Removal
 ; DESCRIPTION:
-; A separate worker recycles only this compiled executable. It receives an exact
-; parent process handle and cannot remove anything until the normal shutdown
-; coordinator has accepted every refusal gate and explicitly signals COMMIT.
+; A separate worker recycles only this compiled executable and its twin beside
+; it (the full exe and the one without the AI runtime ship together). It
+; receives an exact parent process handle and cannot remove anything until the
+; normal shutdown coordinator has accepted every refusal gate and explicitly
+; signals COMMIT.
 ; ==============================================================================
 
 ; The holder is initialized on first use, including in the headless test runner.
@@ -54,6 +56,22 @@ UninstallWorkerScript(VendorDir) {
 	if !FSExists(Script)
 		throw Error("The removal worker is missing: " . Script)
 	return Script
+}
+
+/**
+ * The other exe of the pair this run belongs to: the AI-off exe beside a
+ * running full exe, or the full exe of a running AI-off exe.
+ * @param {String} Running Absolute path of the running exe.
+ * @param {String} FullExe Absolute path of the full exe of this run.
+ * @param {String} OffExe Absolute path of the AI-off exe that serves it.
+ * @param {Func} ExistsFn (Path) => whether the file exists.
+ * @returns {String} The twin's path, or "" when there is none on disk.
+ */
+UninstallTwinExecutable(Running, FullExe, OffExe, ExistsFn := FSExists) {
+	Twin := Running = FullExe ? OffExe : FullExe
+	if Twin = Running
+		throw ValueError("The twin exe is the running exe: " . Running)
+	return ExistsFn.Call(Twin) ? Twin : ""
 }
 
 ; A refused or superseded exit revokes the pending removal permanently.
@@ -111,6 +129,11 @@ ShowUninstallErgopti(*) {
 		ExecutableDigest := CryptoSha256Bytes(FileRead(A_ScriptFullPath, "RAW"))
 		if !RegExMatch(ExecutableDigest, "^[0-9a-f]{64}$")
 			throw Error("Could not capture the executable identity")
+		FullExe := AiOffVariant_FullExePath()
+		TwinExe := UninstallTwinExecutable(A_ScriptFullPath, FullExe, AiOffVariant_OffExePath(FullExe))
+		TwinDigest := TwinExe == "" ? "" : CryptoSha256Bytes(FileRead(TwinExe, "RAW"))
+		if TwinExe != "" && !RegExMatch(TwinDigest, "^[0-9a-f]{64}$")
+			throw Error("Could not capture the twin executable identity")
 	} catch as Err {
 		if State.Get("Owner", 0) == Owner
 			UninstallCancel()
@@ -149,6 +172,9 @@ ShowUninstallErgopti(*) {
 			"-ExpectedHash", ExecutableDigest,
 			"-Executable", A_ScriptFullPath, "-FailureTitle", t("dialog.uninstall.window_title"),
 			"-FailureText", t("dialog.uninstall.failed"))
+		; Named only when it exists: an empty -File argument is not a reliable value.
+		if TwinExe != ""
+			Args.Push("-TwinExecutable", TwinExe, "-TwinExpectedHash", TwinDigest)
 		Command := ""
 		for Arg in Args
 			Command .= (Command == "" ? "" : " ") . _Updater_QuoteCreateProcessArg(Arg)
