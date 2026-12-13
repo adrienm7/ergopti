@@ -515,7 +515,7 @@ const FINGER_LABELS_FR = {
 };
 
 // Pause-threshold buckets emitted by the keystats as cumulative cache fields.
-// MUST stay in sync with UI_PAUSE_BUCKETS_MS in modules/keystats/log_manager.lua
+// MUST stay in sync with UI_PAUSE_BUCKETS_MS in metrics/engine/journal/log_manager.lua
 // — the JS side reads the bucket whose key matches the user-selected pause
 // threshold. Adding a new value here requires also adding it to the Lua list
 // and re-deploying so the buckets are populated for new data.

@@ -947,7 +947,7 @@ the earlier choice of no cache for the Linux parse.
 
 The maintainer chose the persistent child of
 `docs/design/linux-sqlite-persistent-child.md`:
-`linux/modules/keystats/sqlite_child.lua`, used by `sqlite_writer.lua`'s `_exec`
+`linux/metrics/engine/journal/sqlite_child.lua`, used by `sqlite_writer.lua`'s `_exec`
 and `_query_output` (so `query_rows`, `get_meta`, the store boot) when
 `open_db` gets `{ persistent_child = true }`, which only the daemon passes
 (`keystats.init({ persistent_sqlite = true })`). Its contract:
@@ -1034,10 +1034,10 @@ readout) counts the text that reached the page, as macOS did: the producer's
 erased characters (the trigger, the rewritten text) first take back the newest
 samples at or before its time, then its output is added. Windows and Linux
 used to keep the trigger and add the whole output, so the readout ran faster
-than the page. Owners: macOS `notify_synthetic` (`modules/keystats/init.lua`,
+than the page. Owners: macOS `notify_synthetic` (`metrics/engine/init.lua`,
 the reference), Linux `LiveWpm.retract` (`_shared/metrics/engine/wpm/live_wpm.lua`)
 from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
-(`ui/wpm/wpm_produced_text.ahk`) through `WPMWidget_Retract` from
+(`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring`, the `_HotstringDispatch` fallback and the AI commit.
 Windows and Linux replay
 `_shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json`. The
@@ -3165,7 +3165,7 @@ autocorrection); the Lua trackers still owe that change.
 
 Aligned on macOS and Linux: Windows shows the live typing speed as a second
 notification-area icon with the number painted on the source colour, shown
-while typing (`ui/wpm/wpm_tray_readout.ahk`, `tray/adapters/notify_icon.ahk`). The
+while typing (`metrics/ui/wpm/tray_readout.ahk`, `tray/adapters/notify_icon.ahk`). The
 `metrics_menu.wpm_menubar` / `menubar_colors` rows and the two
 `metrics.wpm_menubar_*` keys are declared on `ahk`;
 `platform_reason.wpm_readout_needs_a_menubar` is retired. Windows alone decides
@@ -3615,7 +3615,7 @@ kept on 2026-11-24 only stop a file from dropping.
 The maintainer answered the agent decisions pending on 2026-11-25.
 
 - **Linux hotstrings without an accessibility field verdict:** keep the « window » mode described in
-  `linux/modules/keystats/focus_guard.lua` (INVARIANTS 6), including switching `org.a11y.Status IsEnabled` on and
+  `linux/metrics/engine/focus_guard.lua` (INVARIANTS 6), including switching `org.a11y.Status IsEnabled` on and
   the red tray row for a lasting reason.
 - **macOS unreadable AX focus, as Linux.** Asked whether macOS should get the
   Linux window mode when `AXFocusedUIElement` cannot be read, the maintainer

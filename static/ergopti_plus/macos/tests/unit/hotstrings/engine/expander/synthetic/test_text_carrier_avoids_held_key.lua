@@ -26,7 +26,7 @@ local function load_fixture()
 		if type(name) == "string" and (
 			helpers.in_module_family(name, "hotstrings.engine.expander")
 			or helpers.in_module_family(name, "ai.engine")
-			or helpers.in_module_family(name, "modules.keystats")
+			or helpers.in_module_family(name, "metrics.engine")
 			or name:match("^core%.ui%.ui%.tooltip")
 			or name == "platform.input.synthetic_input"
 			or name == "diagnostics.adapters.event_provenance"

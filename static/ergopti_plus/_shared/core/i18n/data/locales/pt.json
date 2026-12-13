@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Atividade do teclado",
 	"keystats.category_general": "Geral",
 	"keystats.category_private": "Navegação privada",
-	"keystats.error_body": "Falha ao carregar a interface de métricas.\n\nVerifique ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Falha ao carregar a interface de métricas.\n\nVerifique metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Erro do Keystats",
 	"keystats_ui.app_metrics": "Tempo nas apps",
 	"keystats_ui.launch_error": "Não é possível iniciar o painel : {1}",

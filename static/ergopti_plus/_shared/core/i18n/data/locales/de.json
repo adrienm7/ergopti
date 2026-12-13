@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Tastaturaktivität",
 	"keystats.category_general": "Allgemein",
 	"keystats.category_private": "Privates Surfen",
-	"keystats.error_body": "Metrik-Oberfläche konnte nicht geladen werden.\n\nÜberprüfen Sie ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Metrik-Oberfläche konnte nicht geladen werden.\n\nÜberprüfen Sie metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Keystats-Fehler",
 	"keystats_ui.app_metrics": "Zeit in Anwendungen",
 	"keystats_ui.launch_error": "Dashboard kann nicht gestartet werden : {1}",

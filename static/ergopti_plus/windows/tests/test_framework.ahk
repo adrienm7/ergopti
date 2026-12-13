@@ -863,11 +863,11 @@ global TEST_MODULE_GROUPS := [
 	; Keyboard remapping, layouts, gestures and the Take note action a gesture runs.
 	["keymap-gestures", "^unit/(keyboard/engine|layouts/engine|modules/take_note|gestures)/"],
 	; Keystats capture, storage and metrics.
-	["keystats", "^unit/modules/keystats/"],
+	["keystats", "^unit/metrics/"],
 	; User interface: menus, windows, onboarding, tooltips, healthcheck.
 	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/|^unit/keyboard/test_caps_word_auto_off_submenu\.ahk$"],
 	; Adapters, platform services, shared infrastructure and the test runner.
-	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|layouts)/"]
+	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|layouts|metrics)/"]
 ]
 
 ; The test category of a registering test file; a file no category declares is refused.

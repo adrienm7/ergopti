@@ -371,8 +371,8 @@ local BRIDGE_MODULES = {
 	-- the bridge behind it was perfectly healthy. A half-registered name is worse
 	-- than an unregistered one — it looks supported at the only place anyone checks.
 	hotstrings_config_window = "hotstrings.ui.hotstrings_config_window.bridge",
-	metrics_apps          = "ui.metrics_apps.bridge",
-	metrics_typing        = "ui.metrics_typing.bridge",
+	metrics_apps          = "metrics.ui.metrics_apps.bridge",
+	metrics_typing        = "metrics.ui.metrics_typing.bridge",
 	model_browser         = "ai.ui.model_browser.bridge",
 	onboarding            = "onboarding.ui.bridge",
 	layout_manager        = "layouts.ui.layout_manager.bridge",

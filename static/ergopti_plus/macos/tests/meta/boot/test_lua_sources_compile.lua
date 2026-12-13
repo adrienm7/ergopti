@@ -70,6 +70,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "onboarding",
 	DRIVER_ROOT .. "keyboard",
 	DRIVER_ROOT .. "layouts",
+	DRIVER_ROOT .. "metrics",
 	helpers.shared(""),
 }
 

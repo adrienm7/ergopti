@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- Replays _shared/tests/corpus/keystats/metrics_maintenance_vectors.json
 --- through the macOS owners: the dashboard request of
---- modules/keystats/log_manager.lua, the events_system row of
---- modules/keystats/sqlite_writer.lua and the store that writer opens, which
+--- metrics/engine/journal/log_manager.lua, the events_system row of
+--- metrics/engine/journal/sqlite_writer.lua and the store that writer opens, which
 --- installs _shared/metrics/data/db/purge_schema.sql. Linux replays the shared
 --- helper and Windows its own module.
 ---
@@ -39,7 +39,7 @@ local function child()
 	local vectors = json.decode(assert(handle:read("*a"))); assert(handle:close())
 	local helpers = require("tests.helpers")
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-	package.loaded["modules.keystats.text_cipher"] = { is_enabled = function() return false end,
+	package.loaded["metrics.engine.privacy.text_cipher"] = { is_enabled = function() return false end,
 		encrypt = function(_, _, value) return value end }
 	local Maintenance = require("metrics.engine.maintenance")
 	local Queries = require("metrics.engine.queries")
@@ -49,7 +49,7 @@ local function child()
 	--- @param device_id string The local device.
 	--- @return table writer
 	local function open_writer(name, device_id)
-		local writer = helpers.load_with_stubs("modules.keystats.sqlite_writer", { sqlite3 = sqlite, json = json })
+		local writer = helpers.load_with_stubs("metrics.engine.journal.sqlite_writer", { sqlite3 = sqlite, json = json })
 		writer.init({ paths = { sqlite_path = temporary .. "/" .. name .. ".sqlite" }, device_id = device_id,
 			device_obj = { device_id = device_id, name = device_id, os = "darwin", host_signature = "", created_at = "" } })
 		assert(writer.open_db(), "the writer opens its store")
@@ -71,22 +71,22 @@ local function child()
 	-- 1/ The Purge, through the real request, ingest and writer.
 	local writer = open_writer("ingest", "mac-device")
 	local db = writer.get_db()
-	package.loaded["modules.keystats.sqlite_writer"] = writer
-	package.loaded["modules.keystats.export"] = { get_native_app_category = function() return nil end,
+	package.loaded["metrics.engine.journal.sqlite_writer"] = writer
+	package.loaded["metrics.engine.reader.export"] = { get_native_app_category = function() return nil end,
 		sync_foreign_data_sql = function() return {} end }
-	local aggregator = helpers.load_with_stubs("modules.keystats.aggregator", { sqlite3 = sqlite, json = json })
-	aggregator.init({ device_id = "mac-device" }); package.loaded["modules.keystats.aggregator"] = aggregator
+	local aggregator = helpers.load_with_stubs("metrics.engine.aggregator.aggregator", { sqlite3 = sqlite, json = json })
+	aggregator.init({ device_id = "mac-device" }); package.loaded["metrics.engine.aggregator.aggregator"] = aggregator
 	local before = os.date("%Y-%m-%d %H:%M:%S", math.floor(vectors.tombstone.epoch) - 1) .. ".000"
 	local batches, offset = { { { entry = { type = "typing", timestamp = before, app = "Editor", text = "a",
 		events = { { "a", 100, {} } } } } } }, 0
-	package.loaded["modules.keystats.rotation"] = { get_date = function() return tombstone.date end,
+	package.loaded["metrics.engine.journal.rotation"] = { get_date = function() return tombstone.date end,
 		get_offset = function() return offset end, set_offset = function(n) offset = n end,
 		read_new_entries = function()
 			local batch = table.remove(batches, 1)
 			if batch then return batch, offset + 1, "eof" end
 			return {}, offset, "eof"
 		end }
-	local manager = helpers.load_with_stubs("modules.keystats.log_manager", { sqlite3 = sqlite, json = json })
+	local manager = helpers.load_with_stubs("metrics.engine.journal.log_manager", { sqlite3 = sqlite, json = json })
 	local _, outbox = upvalue(manager.ingest_once, "_flush_local_data_sql_outbox")
 	debug.setupvalue(manager.ingest_once, outbox, function() return true end)
 	local require_state = assert(upvalue(manager.request_metrics_maintenance, "_require_state"))

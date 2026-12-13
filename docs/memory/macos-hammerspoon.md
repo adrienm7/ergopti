@@ -1733,7 +1733,7 @@ deduplicating. EventViewer raw capture disables remapping, a first
 provides neither coverage nor provenance. Consult the
 HS-274 evidence and rejected paths (`docs/audits/hammerspoon/2026_09_09/discoveries.md` at 49c62d77a1)
 before repeating acquisition experiments or using historical TODOs.
-`modules/keystats/physical_accounting_mode.lua` is the one owner of the
+`metrics/engine/capture/physical_accounting_mode.lua` is the one owner of the
 answer: the event tap (keyDown `kc`, flagsChanged modifier events) and the
 ledger credit only under the legacy source; a selected stream makes both
 silent, and a stream without an admitted complete capture is a gap, not a
@@ -1944,7 +1944,7 @@ press the key-identity policy cannot attribute is tallied in the receiver's
 
 The stream credits the macOS virtual keycode Quartz would have reported for the
 same physical key, so history and the heatmap keep one identity:
-`modules/keystats/physical_key_identity.lua` resolves through
+`metrics/engine/capture/physical_key_identity.lua` resolves through
 `_generated/hid_key_identity.lua`, generated from the registry's `hs` and
 `macos_iso.hs` and from `_shared/layouts/data/keycodes/hid_usages.json`
 (`npm run codegen:hid-key-identity:hs`). Keep HID data out of
@@ -2506,7 +2506,7 @@ scanner. A macOS build of a changed layout always gets a new name and id
 The macOS consumers of physical key positions and media events exist
 (`keystats/media_store` replays through `aggregator/core.media_policy`; the
 shortcut editor, removed on 2026-12-01, read `physical_capture.position_available`), but their only
-producer is `modules/keystats/physical_capture.lua`, which only the owned
+producer is `metrics/engine/capture/physical_capture.lua`, which only the owned
 Karabiner runtime starts (`diagnostics/adapters/runtime_capture_port.lua`, dormant behind
 `[karabiner] runtime = "owned"`; checked 2026-10-31). Action: native position
 capture on macOS is item 31's production capture owner; do not plan it as

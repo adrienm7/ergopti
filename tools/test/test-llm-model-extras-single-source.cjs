@@ -248,6 +248,8 @@ for (const [index, family] of families.entries()) {
 // be an expression, never a literal, and its file must reach the resolver.
 const OLLAMA_ROOTS = [
 	'static/ergopti_plus/macos/modules',
+	'static/ergopti_plus/macos/metrics/adapters',
+	'static/ergopti_plus/macos/metrics/engine',
 	'static/ergopti_plus/macos/layouts/engine',
 	'static/ergopti_plus/macos/keyboard/engine/layers',
 	'static/ergopti_plus/macos/hotstrings/engine',
@@ -256,6 +258,10 @@ const OLLAMA_ROOTS = [
 	'static/ergopti_plus/macos/diagnostics/engine',
 	'static/ergopti_plus/macos/ai/engine',
 	'static/ergopti_plus/macos/ui',
+	'static/ergopti_plus/macos/metrics/ui/menu',
+	'static/ergopti_plus/macos/metrics/ui/metrics_apps',
+	'static/ergopti_plus/macos/metrics/ui/metrics_typing',
+	'static/ergopti_plus/macos/metrics/ui/wpm',
 	'static/ergopti_plus/macos/layouts/ui',
 	'static/ergopti_plus/macos/keyboard/ui',
 	'static/ergopti_plus/macos/onboarding/ui',
@@ -272,6 +278,7 @@ const OLLAMA_ROOTS = [
 	'static/ergopti_plus/macos/core/ui/ui',
 	'static/ergopti_plus/macos/core/network',
 	'static/ergopti_plus/linux/modules',
+	'static/ergopti_plus/linux/metrics/engine',
 	'static/ergopti_plus/linux/layouts/engine',
 	'static/ergopti_plus/linux/keyboard/engine/layers',
 	'static/ergopti_plus/linux/hotstrings/engine',

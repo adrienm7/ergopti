@@ -2439,7 +2439,7 @@
 	"keepawake.title": "Keyboard activity",
 	"keystats.category_general": "General",
 	"keystats.category_private": "Private browsing",
-	"keystats.error_body": "Failed to load the metrics interface.\n\nCheck ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Failed to load the metrics interface.\n\nCheck metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Keystats Error",
 	"keystats_ui.app_metrics": "App Time",
 	"keystats_ui.launch_error": "Unable to launch the dashboard : {1}",

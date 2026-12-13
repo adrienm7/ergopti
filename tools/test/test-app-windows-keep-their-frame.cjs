@@ -37,13 +37,13 @@ const FRAMELESS_BY_DESIGN = {
 		'core/ui/ui/tooltip/llm.ahk': 'LLM suggestion tooltip',
 		'core/ui/adapters/notice_banner.ahk':
 			'click-through notice banner (game chat indicator) drawn with the tooltip look',
-		'ui/wpm/wpm_widget.ahk': 'floating WPM widget and graph',
+		'metrics/ui/wpm/widget.ahk': 'floating WPM widget and graph',
 		'platform/system/vision/region_select.ahk':
 			'full-screen region selection overlay and its frame (Ctrl+O, « Ajouter un bouton… »)'
 	},
 	linux: {
 		'core/ui/adapters/graphics_renderer.lua': 'preview tooltip',
-		'adapters/wpm_surface.lua': 'floating WPM widget and graph',
+		'metrics/adapters/wpm_surface.lua': 'floating WPM widget and graph',
 		'core/ui/adapters/spotlight_overlay.lua': 'pointer spotlight ring and crosses'
 	}
 };

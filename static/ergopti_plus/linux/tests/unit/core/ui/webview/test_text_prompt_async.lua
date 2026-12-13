@@ -146,7 +146,7 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 		local Directory = require("core.fs.engine.native_directory")
 		local root = require("tests.runner_root")
 		-- Keyed by module name, as the code requires it, not by path.
-		local allowed = { ["ergopti_hotstrings"] = true, ["ui.metrics_apps.bridge"] = true,
+		local allowed = { ["ergopti_hotstrings"] = true, ["metrics.ui.metrics_apps.bridge"] = true,
 			["core.ui.ui.text_prompt"] = true }
 		local offenders = {}
 		Directory.walk(root, nil, function(path, kind)

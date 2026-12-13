@@ -57,7 +57,7 @@ local function window_owner(clock)
 		answered = function() return false end,
 	}
 	local epoch = 0
-	local guard = require("modules.keystats.focus_guard").new({
+	local guard = require("metrics.engine.focus_guard").new({
 		watch = watch, retry_ms = 1000, settle_ms = 250,
 		detector = {
 			invalidateFocus = function() epoch = epoch + 1; return epoch end,

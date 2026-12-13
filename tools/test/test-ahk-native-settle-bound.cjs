@@ -154,7 +154,7 @@ const GENERATED_CHILDREN = [
 		]
 	},
 	{
-		parent: 'unit/modules/keystats/metrics/test_metrics_apps_dom_native.ahk',
+		parent: 'unit/metrics/adapters/test_apps_dom_native.ahk',
 		child: 'fixtures/worker_live_foreground_body.ahk',
 		waits: [
 			`while !State.Calls && TickElapsed64(Started) < ${BOUND} {`,

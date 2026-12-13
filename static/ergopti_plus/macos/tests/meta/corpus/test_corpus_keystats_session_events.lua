@@ -10,7 +10,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The first replay found three disagreements, fixed in
----    modules/keystats/session_machine.lua: a click or a scroll ended an idle
+---    metrics/engine/session_machine.lua: a click or a scroll ended an idle
 ---    span but did not keep the session alive, an input after a missed timeout
 ---    extended the old session instead of ending it, and a stop left the open
 ---    session without its session_end.
@@ -57,7 +57,7 @@ local function start_replay()
 	end } }
 	fixture.start({ is_paused = function() return false end })
 	local rows = {}
-	package.loaded["modules.keystats.log_manager"].append_log = function(entry)
+	package.loaded["metrics.engine.journal.log_manager"].append_log = function(entry)
 		if SESSION_KINDS[entry.type] then rows[#rows + 1] = entry end
 		return true
 	end
@@ -67,8 +67,8 @@ local function start_replay()
 	end
 	local now_ms = 0
 	fixture.hs.timer.absoluteTime = function() return now_ms * NS_PER_MS end
-	package.loaded["modules.keystats.watchers"] = nil
-	local watchers = require("modules.keystats.watchers")
+	package.loaded["metrics.engine.system.watchers"] = nil
+	local watchers = require("metrics.engine.system.watchers")
 	helpers.assert_true(watchers.init(fixture.state, function() return false end))
 	function replay.input(at, keystroke)
 		now_ms = at

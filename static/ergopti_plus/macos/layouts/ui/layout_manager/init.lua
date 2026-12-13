@@ -278,16 +278,16 @@ local function new_window(spec)
 			read_keystats = spec.editor_window and function(on_done)
 				DeferredWork.after(0, function()
 					require("metrics.engine.view.studio_ngrams").read({
-						path = require("modules.keystats.log_manager").get_sqlite_path(),
+						path = require("metrics.engine.journal.log_manager").get_sqlite_path(),
 						exists = function(path) return FileSystem.path_status(path) ~= "absent" end,
-						read = require("modules.keystats.sqlite_reader").read_studio_ngrams,
+						read = require("metrics.engine.reader.sqlite_reader").read_studio_ngrams,
 						-- The store's meta.rev, bumped by every ingest; 0 while no store is open.
 						stamp = function()
-							local rev = require("modules.keystats.export").get_db_rev()
+							local rev = require("metrics.engine.reader.export").get_db_rev()
 							return rev > 0 and tostring(rev) or nil
 						end,
 						-- The last complete read, saved beside db.sqlite (atomic write).
-						snapshot = require("modules.keystats.studio_snapshot").ports(),
+						snapshot = require("metrics.engine.studio_snapshot").ports(),
 						log = function(level, message, ...) Logger[level](LOG, message, ...) end,
 						-- The saved read reaches the page before the main thread reads the store.
 						defer = function(work) DeferredWork.after(0, work, "layout_manager.read_keystats_fresh") end,

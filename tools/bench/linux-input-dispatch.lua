@@ -62,7 +62,7 @@ package.preload["platform.input.uinput_writer"] = function()
 end
 for _, name in ipairs({ "core.ui.ui.tooltip.preview", "core.ui.ui.tooltip.llm", "tray.adapters.menu",
 	"menu.ui.builder.builder", "core.process.adapters.lifecycle", "core.ui.ui.webview_manager",
-	"core.fs.engine.file_watchers", "ui.wpm.widget", "modules.keystats.system.system_metrics",
+	"core.fs.engine.file_watchers", "metrics.ui.wpm.widget", "metrics.engine.system.metrics",
 	"platform.system.notifier", "ai.engine.prediction.engine" }) do
 	package.preload[name] = function() error("disabled for the dispatch benchmark") end
 end

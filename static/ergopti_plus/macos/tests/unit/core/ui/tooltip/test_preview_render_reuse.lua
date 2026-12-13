@@ -95,7 +95,7 @@ helpers.describe("llm_bridge: preview renders are throttled", function()
 			"hotstrings.engine.expander.utils",
 			"ai.engine",
 			"ai.engine.prediction.engine",
-			"modules.keystats",
+			"metrics.engine",
 			"core.ui.ui.tooltip",
 			"core.ui.ui.tooltip.preview_requests",
 			"ai.engine.bridge",
@@ -146,7 +146,7 @@ helpers.describe("llm_bridge: preview renders are throttled", function()
 			get_llm_enabled = function() return false end,
 			reset = function() return true end,
 		}
-		package.loaded["modules.keystats"] = {}
+		package.loaded["metrics.engine"] = {}
 		package.loaded["core.ui.ui.tooltip"] = {
 			set_runtime_guard = function() end,
 			set_accept_callback = function() end,

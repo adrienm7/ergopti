@@ -133,7 +133,7 @@ lines.push('--- Every key by HID usage page and usage (registry keys, their alia
 lines.push('--- the keys no layer can bind), with the macOS virtual keycode the metrics');
 lines.push('--- store for it. `kc` is the same on every registry form;');
 lines.push('--- a key whose keycode depends on the keyboard type carries one keycode per');
-lines.push('--- form instead. modules/keystats/physical_key_identity.lua owns the policy');
+lines.push('--- form instead. metrics/engine/capture/physical_key_identity.lua owns the policy');
 lines.push('--- that reads it.');
 lines.push('--- ==============================================================================');
 lines.push('');

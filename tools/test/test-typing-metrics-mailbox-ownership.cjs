@@ -89,11 +89,11 @@ local dashboard,context=require('tests.support.metrics_typing_fixture')({
  cancel=function(handle) handle.timer=nil;return true end})
 package.loaded['hs.json'].decode=json.decode
 package.loaded['hs.json'].encode=json.encode
-package.loaded['modules.keystats.sqlite_reader']={}
+package.loaded['metrics.engine.reader.sqlite_reader']={}
 local reads,errors,removes,retires=0,0,0,0
 -- The reset also retires Ergopti Studio's saved read of the same store (326035f5da)
-package.loaded['modules.keystats.studio_snapshot']={retire=function() retires=retires+1;return true end}
-package.loaded['modules.keystats.log_manager'].get_sqlite_path=function() reads=reads+1;return nil end
+package.loaded['metrics.engine.studio_snapshot']={retire=function() retires=retires+1;return true end}
+package.loaded['metrics.engine.journal.log_manager'].get_sqlite_path=function() reads=reads+1;return nil end
 package.loaded['core.logger.engine.logger'].error=function() errors=errors+1 end
 os.remove=function() removes=removes+1;return true end
 -- A completed projection saves its snapshot; keep that write off the real disk

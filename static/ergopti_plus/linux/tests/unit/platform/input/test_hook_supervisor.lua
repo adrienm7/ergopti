@@ -207,7 +207,7 @@ helpers.describe("hook supervisor: a refused window never stops capture", functi
 			local manager = helpers.load_module_with_dependency("core.ui.ui.webview_manager", "lgi", false)
 			manager.build_page_html = function() return "owned page fixture" end
 			manager._create_gtk_window = function() return false end
-			local name = "ui.metrics_typing.bridge"
+			local name = "metrics.ui.metrics_typing.bridge"
 			local previous = package.loaded[name]
 			package.loaded[name] = { bridge_name = "metrics_typing_bridge", on_message = function() end }
 			local ok, failure = pcall(function()

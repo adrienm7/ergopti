@@ -61,7 +61,7 @@ end
 --- @return function interceptor, table record, table module
 local function boot(within)
 	package.loaded["hotstrings.engine.dynamic.personal_info"] = nil
-	package.loaded["modules.keystats"] = {}
+	package.loaded["metrics.engine"] = {}
 	package.loaded["hotstrings.ui.personal_info_editor"] = {}
 	package.loaded["platform.input.synthetic_input"] = {
 		emit_key_stroke = function() return true end,

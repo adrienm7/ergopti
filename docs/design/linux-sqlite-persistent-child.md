@@ -4,7 +4,7 @@
 
 Status: proposed on 2026-11-14 by worker L of the Linux performance pass;
 chosen by the maintainer and implemented on 2026-11-21
-(`linux/modules/keystats/sqlite_child.lua`, contract and measure in
+(`linux/metrics/engine/journal/sqlite_child.lua`, contract and measure in
 docs/memory/maintainer-decisions.md). Two choices go beyond the text below:
 standard input is a socket, so a write to a dead child is EPIPE rather than a
 SIGPIPE that would end the daemon, and each script is followed by `BEGIN;`,
@@ -15,7 +15,7 @@ call, and only a long-lived child removes it.
 ## What it would save
 
 The Linux driver never links SQLite: every statement goes through the private
-runtime's `sqlite3` CLI (`modules/keystats/sqlite_command.lua`), a shell
+runtime's `sqlite3` CLI (`metrics/engine/journal/sqlite_command.lua`), a shell
 reading the script on its standard input, then `sqlite3`, then the shell's exit
 receipt. Measured on 2026-11-14 (container, system sqlite3 3.45.1, the writer
 alone, three sets of 21 warm boots):

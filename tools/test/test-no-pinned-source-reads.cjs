@@ -5,7 +5,7 @@
  * MODULE: Location-Pinned Source-Read Ratchet (AHK tests)
  * DESCRIPTION:
  * Freezes the count of AHK test files that read a driver SOURCE file by a
- * hardcoded path (e.g. FileRead of "modules/keystats/keystats_av_state.ahk")
+ * hardcoded path (e.g. FileRead of "metrics/engine/capture/av_state.ahk")
  * instead of the move-resilient framework helpers (_DriverSourceConcat /
  * _DriverFuncBody / _DriverDirConcat). These location-pinned introspection tests
  * are the #1 refactor pain: they break on a simple file move (a path I/O error,
@@ -23,7 +23,7 @@
  * unit that gets ratcheted.
  *
  * ROOT CAUSE ENCODED:
- * A test that FileReads a quoted "(modules|lib|ui|core|platform|settings|menu|tray|ai|apps|diagnostics|gestures|hotstrings|onboarding|keyboard|layouts)/…*.ahk" path and does not use
+ * A test that FileReads a quoted "(modules|lib|ui|core|platform|settings|menu|tray|ai|apps|diagnostics|gestures|hotstrings|onboarding|keyboard|layouts|metrics)/…*.ahk" path and does not use
  * a _Driver* helper is location-pinned. This ratchet compares them with the
  * named lists of pinned-source-reads-ledger.json and fails on a pin the ledger
  * does not name and on an entry whose pin is gone. Drop entries (never add one)
@@ -111,7 +111,7 @@ const HELPER_RE = /_DriverSourceConcat|_DriverFuncBody|_DriverDirs?Concat/;
 // rename to infra/ and is kept only so a stray lib/ path cannot slip back in
 // unseen; `platform` is listed before it exists so Lot 3 cannot land unseen.
 const SOURCE_PATH_RE =
-	/["'][^"'\n]*(?:modules|lib|infra|ui|adapters|platform|core|settings|menu|tray|ai|apps|clipboard|diagnostics|gestures|hotstrings|onboarding|keyboard|layouts)[\\/][^"'\n]*\.ahk["']|["'][.\\/]*ErgoptiPlus\.ahk["']/i;
+	/["'][^"'\n]*(?:modules|lib|infra|ui|adapters|platform|core|settings|menu|tray|ai|apps|clipboard|diagnostics|gestures|hotstrings|onboarding|keyboard|layouts|metrics)[\\/][^"'\n]*\.ahk["']|["'][.\\/]*ErgoptiPlus\.ahk["']/i;
 const SOURCE_PATH_RE_G = new RegExp(SOURCE_PATH_RE.source, 'gi');
 
 /**

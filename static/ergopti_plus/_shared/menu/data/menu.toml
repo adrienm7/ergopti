@@ -2174,7 +2174,7 @@ checked_when = ["metrics_menubar_colors"]
 disabled_when = ["keystats_enabled", "wpm_menubar_visible"]
 
 # Linux joined on 2026-08-06. The restriction was accurate when written — that
-# driver had no floating widget at all — and is not any more: ui/wpm/widget.lua
+# driver had no floating widget at all — and is not any more: metrics/ui/wpm/widget.lua
 # draws the same pill on the GTK surface the preview bubble already uses, and
 # reads its geometry and colours from _shared/metrics/data/wpm_widget/constants.toml
 # rather than mirroring them the way the other two do.

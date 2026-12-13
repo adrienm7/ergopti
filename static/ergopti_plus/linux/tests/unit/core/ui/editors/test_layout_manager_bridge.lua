@@ -747,10 +747,10 @@ INSERT OR REPLACE INTO meta(key, value) VALUES ('rev', '42');
 		local writer = assert(io.popen("sqlite3 '" .. path .. "' >/dev/null", "w"))
 		writer:write(sql)
 		writer:close()
-		local saved = package.loaded["modules.keystats.sqlite_reader"]
-		package.loaded["modules.keystats.sqlite_reader"] = nil
+		local saved = package.loaded["metrics.engine.reader.sqlite_reader"]
+		package.loaded["metrics.engine.reader.sqlite_reader"] = nil
 		local ok, err = pcall(function()
-			local Reader = require("modules.keystats.sqlite_reader")
+			local Reader = require("metrics.engine.reader.sqlite_reader")
 			local dict, complete = Reader.read_studio_ngrams(path)
 			helpers.assert_true(complete, "every Studio family was read")
 			helpers.assert_eq(dict.c.e.c, 12, "every device and app is summed")
@@ -766,7 +766,7 @@ INSERT OR REPLACE INTO meta(key, value) VALUES ('rev', '42');
 			local probe = io.open(dir .. "-absent.sqlite", "rb")
 			helpers.assert_nil(probe, "the absent store stays absent")
 		end)
-		package.loaded["modules.keystats.sqlite_reader"] = saved
+		package.loaded["metrics.engine.reader.sqlite_reader"] = saved
 		os.remove(path)
 		helpers.assert_true(ok, tostring(err))
 	end)

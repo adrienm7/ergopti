@@ -49,7 +49,7 @@ function New-OwnedRunner {
     $Framework = Join-Path $TestsRoot 'test_framework.ahk'
     $Stubs = Join-Path $TestsRoot 'test_stubs.ahk'
     if ($Includes.IndexOf($Framework) -ne 0 -or $Includes.IndexOf($Stubs) -le 0) { throw 'The canonical framework/stub initialization order changed.' }
-    $Profiler = Join-Path $WindowsRoot 'infra/hotpath_profiler.ahk'
+    $Profiler = Join-Path $WindowsRoot 'metrics/engine/perf/hotpath_profiler.ahk'
     if (!$Includes.Contains($Profiler)) { $Includes.Add($Profiler) }
     $Fixtures = @('unit/ai/navigation/test_accept_injects_exact_text.ahk','unit/hotstrings/engine/engine/test_hse_send_failure_transaction.ahk') | ForEach-Object { Join-Path $TestsRoot $_ }
     $Lines = [Collections.Generic.List[string]]::new()

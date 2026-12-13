@@ -8,9 +8,9 @@
 # (macOS) or tray (Windows, Linux) readout.
 #
 # EVERY DRIVER READS THIS FILE AT RUNTIME. No driver restates a value from it:
-#   Hammerspoon — ui/wpm/*.lua through the shared _shared/metrics/engine model.
-#   Linux       — ui/wpm/*.lua through the same shared model.
-#   AutoHotkey  — ui/wpm/wpm_config.ahk, which refuses to draw when a key is
+#   Hammerspoon — metrics/ui/wpm/*.lua through the shared _shared/metrics/engine model.
+#   Linux       — metrics/ui/wpm/*.lua through the same shared model.
+#   AutoHotkey  — metrics/ui/wpm/config.ahk, which refuses to draw when a key is
 #                 missing rather than falling back to a copied literal.
 # Tests on each driver fail when a key is read nowhere or restated in code.
 #

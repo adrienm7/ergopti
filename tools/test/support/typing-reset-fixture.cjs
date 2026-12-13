@@ -199,7 +199,7 @@ require('tests.support.typing_delivery_fixture')(function(dashboard,context,_,er
  -- The delivery fixture records the retirement of Ergopti Studio's saved read
  -- of the same store (326035f5da) instead of unlinking it; it must settle
  -- before the terminal too.
- local snapshot=package.loaded['modules.keystats.studio_snapshot']
+ local snapshot=package.loaded['metrics.engine.studio_snapshot']
  local record=snapshot.retire
  snapshot.retire=function(...)
   assert(#evaluations==2,'terminal must not be emitted before the Studio read is retired')

@@ -97,7 +97,7 @@
 					"IsCtrlAltNotAltGr"
 				]
 			},
-			"modules/keystats/keystats_clipboard.ahk": {
+			"metrics/engine/capture/clipboard.ahk": {
 				"reason": "Keystats counts a paste only when Ctrl is logically down for the V key.",
 				"sites": ["_KL_Clip_KeyIsLogicallyDown"]
 			},
@@ -315,7 +315,7 @@
 				"reason": "An opened registry target accepts the PowerShell provider prefix of a copied registry path.",
 				"sites": ["global OPEN_TARGET_REGISTRY_PREFIXES"]
 			},
-			"modules/keystats/keystats_app_categories.ahk": {
+			"metrics/engine/apps/categories.ahk": {
 				"reason": "Keystats files the PowerShell processes under the productive category.",
 				"sites": ["(top level)", "(top level) #2"]
 			},
@@ -350,7 +350,7 @@
 				"reason": "The screenshot gesture loads GDI+ to encode the capture.",
 				"sites": ["_GestureScreenshotWithGdiplus"]
 			},
-			"ui/wpm/wpm_gdiplus_ownership.ahk": {
+			"metrics/ui/wpm/gdiplus_ownership.ahk": {
 				"reason": "The WPM overlay loads GDI+ to draw.",
 				"sites": ["LoadModule", "_WPMGdipAcquire"]
 			},

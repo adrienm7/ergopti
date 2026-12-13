@@ -43,7 +43,7 @@ package.loaded["gestures.engine.actions"] = {
 		return true
 	end,
 }
-package.loaded["modules.keystats"] = { log_shortcut = function() end }
+package.loaded["metrics.engine"] = { log_shortcut = function() end }
 package.loaded["ai.engine.api.mlx"] = {
 	stop_warmup = function() return true end,
 	resume_warmup = function() return true end,
@@ -54,10 +54,10 @@ package.loaded["ai.engine.local_servers.warmup_controller"] = {
 	stop = function() return true end,
 	schedule_warmup_with_retry = function() return true end,
 }
-package.loaded["ui.wpm.wpm_menubar"] = {
+package.loaded["metrics.ui.wpm.menubar"] = {
 	is_running = function() return false end,
 }
-package.loaded["ui.wpm.wpm_widget"] = {
+package.loaded["metrics.ui.wpm.widget"] = {
 	is_running = function() return false end,
 }
 package.loaded["keyboard.engine.runtime.onboarding"] = { stop = function() return true end }
@@ -75,7 +75,7 @@ SyntheticInput.defer_after_callback = function(_, callback)
 end
 
 local closes = 0
-package.loaded["modules.keystats"] = {
+package.loaded["metrics.engine"] = {
 	close_app_interval_for_pause = function() closes = closes + 1; return true end,
 	resync_context = function() return true end,
 }
@@ -113,6 +113,6 @@ helpers.describe("(paused-records-no-keys) a pause closes the foreground interva
 		hs_stub.timer.__fire_all()
 		helpers.assert_eq(closes, 1, "the resume reopens nothing by rollback")
 		ScriptControl.stop()
-		package.loaded["modules.keystats"] = nil
+		package.loaded["metrics.engine"] = nil
 	end)
 end)

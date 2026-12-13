@@ -49,7 +49,7 @@ const PART_MODULES = new Set([
 	'settings.ui.menu.language',
 	'layouts.ui.menu.layouts',
 	'ai.ui.menu.llm',
-	'ui.menu.menu_metrics',
+	'metrics.ui.menu.metrics',
 	'menu.ui.builder.quit',
 	'menu.ui.builder.reload',
 	'ui.menu.menu_shortcuts',

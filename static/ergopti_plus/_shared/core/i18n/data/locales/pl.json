@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Aktywność klawiatury",
 	"keystats.category_general": "Ogólne",
 	"keystats.category_private": "Przeglądanie prywatne",
-	"keystats.error_body": "Nie można załadować interfejsu metryk.\n\nSprawdź ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Nie można załadować interfejsu metryk.\n\nSprawdź metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Błąd Keystatsa",
 	"keystats_ui.app_metrics": "Czas w aplikacjach",
 	"keystats_ui.launch_error": "Nie można uruchomić pulpitu nawigacyjnego : {1}",

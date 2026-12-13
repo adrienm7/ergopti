@@ -29,7 +29,7 @@ global _LogsDir := _ConfigDir . "logs\"
 #Include ../core/i18n/engine/i18n.ahk
 #Include ../keyboard/engine/layers/chord.ahk
 #Include ../platform/input/hotkey_registrar.ahk
-#Include ../infra/hotpath_profiler.ahk
+#Include ../metrics/engine/perf/hotpath_profiler.ahk
 #Include ../core/text/engine/toml/helpers.ahk
 ; The scheduler's suspended re-queue reads the shared timing registry.
 #Include ../core/timing/engine/config.ahk
@@ -44,8 +44,8 @@ global _LogsDir := _ConfigDir . "logs\"
 #Include ../keyboard/engine/star_slot.ahk
 #Include ../settings/engine/io.ahk
 #Include ../settings/engine/scope/scope.ahk
-#Include ../infra/metrics/metrics_filters.ahk
-#Include ../infra/metrics/metrics_shortcuts.ahk
+#Include ../metrics/engine/filters.ahk
+#Include ../metrics/engine/shortcuts.ahk
 #Include support/wpm_widget_state_contract.ahk
 #Include support/config_journal_fixtures.ahk
 #Include ../ai/engine/settings/models.ahk

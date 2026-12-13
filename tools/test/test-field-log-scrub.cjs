@@ -114,7 +114,7 @@ const CASES = [
 	],
 	[
 		WINDOWS,
-		'modules/keystats/keystats_hotstring_log.ahk',
+		'metrics/engine/journal/hotstring_log.ahk',
 		"KL_LogHotstring: trigger='{1}' cat='{2}' sec='{3}' init={4}",
 		[CANARY, 'c', 's', '1'],
 		"cat='c'"

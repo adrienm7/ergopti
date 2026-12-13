@@ -233,7 +233,7 @@ helpers.describe("native callback owners survive Hammerspoon GC", function()
 				"_active_chooser%s*=%s*chooser",
 				"_active_chooser%s*==%s*chooser%s+then%s+_active_chooser%s*=%s*nil",
 			},
-			[module_source("ui.metrics_apps.init")] = {
+			[module_source("metrics.ui.metrics_apps.init")] = {
 				"_chooser_owners%s*%[%s*owner_id%s*%]%s*=%s*chooser_or_err",
 				"_chooser_owners%s*%[%s*owner_id%s*%]%s*=%s*nil",
 			},

@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Активність клавіатури",
 	"keystats.category_general": "Загальне",
 	"keystats.category_private": "Приватний перегляд",
-	"keystats.error_body": "Не вдалося завантажити інтерфейс метрик.\n\nПеревірте ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Не вдалося завантажити інтерфейс метрик.\n\nПеревірте metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Помилка Keystats",
 	"keystats_ui.app_metrics": "Час у застосунках",
 	"keystats_ui.launch_error": "Не вдалося запустити панель : {1}",

@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Aktivita klávesnice",
 	"keystats.category_general": "Obecné",
 	"keystats.category_private": "Soukromé prohlížení",
-	"keystats.error_body": "Nepodařilo se načíst rozhraní metrik.\n\nZkontrolujte ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Nepodařilo se načíst rozhraní metrik.\n\nZkontrolujte metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Chyba Keystatsu",
 	"keystats_ui.app_metrics": "Čas v aplikacích",
 	"keystats_ui.launch_error": "Nelze spustit přehled : {1}",

@@ -1,7 +1,7 @@
 --- _shared/metrics/engine/utils.lua
 ---
 --- Pure, driver-agnostic keystats utility functions extracted from the macOS
---- aggregator (modules/keystats/aggregator/core.lua) so they can be shared
+--- aggregator (metrics/engine/aggregator/core.lua) so they can be shared
 --- by macOS, AHK (hand-port), and Linux without duplicating the logic.
 ---
 --- This module has ZERO driver dependencies — no hs, no Logger, no Paths,

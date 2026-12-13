@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Активность клавиатуры",
 	"keystats.category_general": "Общее",
 	"keystats.category_private": "Приватный просмотр",
-	"keystats.error_body": "Не удалось загрузить интерфейс метрик.\n\nПроверьте ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Не удалось загрузить интерфейс метрик.\n\nПроверьте metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Ошибка Keystats",
 	"keystats_ui.app_metrics": "Время в приложениях",
 	"keystats_ui.launch_error": "Не удалось запустить панель управления : {1}",

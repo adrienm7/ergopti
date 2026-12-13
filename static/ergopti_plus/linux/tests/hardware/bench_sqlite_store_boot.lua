@@ -34,8 +34,8 @@ local db = scratch .. "/metrics.sqlite"
 
 --- One warm boot on a freshly loaded writer, as a new daemon process has.
 local function boot(persistent)
-	package.loaded["modules.keystats.sqlite_writer"] = nil
-	local Writer = require("modules.keystats.sqlite_writer")
+	package.loaded["metrics.engine.journal.sqlite_writer"] = nil
+	local Writer = require("metrics.engine.journal.sqlite_writer")
 	local started = now_ms()
 	assert(Writer.open_db(db, { persistent_child = persistent }), "open_db")
 	assert(Writer.register_device(DEVICE, "bench", "linux", "6", "bench"), "register_device")

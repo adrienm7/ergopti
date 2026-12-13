@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Actividad del teclado",
 	"keystats.category_general": "General",
 	"keystats.category_private": "Navegación privada",
-	"keystats.error_body": "No se pudo cargar la interfaz de métricas.\n\nRevise ui/metrics_typing/init.lua.",
+	"keystats.error_body": "No se pudo cargar la interfaz de métricas.\n\nRevise metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Error de Keystats",
 	"keystats_ui.app_metrics": "Tiempo en apps",
 	"keystats_ui.launch_error": "No se puede abrir el panel : {1}",

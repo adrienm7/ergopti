@@ -17,7 +17,7 @@ M.PATH = "/fixture/empty-db.sqlite"
 --- the reader are restored by the scope that owns them).
 --- @param on_path function|nil Called each time the dashboard asks for the path.
 function M.install(on_path)
-	package.loaded["modules.keystats.log_manager"].get_sqlite_path = function()
+	package.loaded["metrics.engine.journal.log_manager"].get_sqlite_path = function()
 		if on_path then on_path() end
 		return M.PATH
 	end
@@ -28,7 +28,7 @@ function M.install(on_path)
 		if attributes then return attributes(path, ...) end
 		return nil
 	end
-	package.loaded["modules.keystats.sqlite_reader"] = {
+	package.loaded["metrics.engine.reader.sqlite_reader"] = {
 		split_bounds = function(_, _, today) return { historical_end = today } end,
 		read_manifest = function() return {}, true end,
 		read_ngrams = function() return {}, true end,

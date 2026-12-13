@@ -40,10 +40,10 @@ end
 package.loaded['hs.json'].decode=json.decode
 package.loaded['hs.fs'].attributes=function()return {}end
 package.loaded['core.fs.adapters.file_system'].read_with_status=function()return nil,'absent'end
-local manager=package.loaded['modules.keystats.log_manager']
+local manager=package.loaded['metrics.engine.journal.log_manager']
 manager.get_sqlite_path=function()return '/virtual/db'end
 -- The paced projection is private; the publications around it are under test
-package.loaded['ui.metrics_typing.projection'].session=function()
+package.loaded['metrics.ui.metrics_typing.projection'].session=function()
  return {
   manifest=function()
    local manifest=empty and {} or {['2026-09-01']={[application_name or (rev==1 and 'Startup' or 'Live')]={chars=rev}}}
@@ -118,8 +118,8 @@ package.loaded['core.fs.adapters.file_system'].read_with_status=function()
  return 'ERGOPTI_TYPING_METRICS_SNAPSHOT 3 1790000000 '..#payload..'\\n'..payload,'ok'
 end
 package.loaded['hs.fs'].attributes=function()return {}end
-local manager=package.loaded['modules.keystats.log_manager'];manager.get_sqlite_path=function()return '/virtual/db'end
-package.loaded['ui.metrics_typing.projection'].session=function()
+local manager=package.loaded['metrics.engine.journal.log_manager'];manager.get_sqlite_path=function()return '/virtual/db'end
+package.loaded['metrics.ui.metrics_typing.projection'].session=function()
  return {
   manifest=function()local manifest={['2026-09-01']={Fresh={chars=2}}};return manifest,json.encode(manifest),true end,
   range=function()return '{"historical":{},"today":{}}',true end,

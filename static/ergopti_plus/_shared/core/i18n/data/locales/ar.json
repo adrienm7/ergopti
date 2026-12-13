@@ -2444,7 +2444,7 @@
 	"keepawake.title": "نشاط لوحة المفاتيح",
 	"keystats.category_general": "عام",
 	"keystats.category_private": "تصفح خاص",
-	"keystats.error_body": "تعذر تحميل واجهة المقاييس.\n\nتحقق من ui/metrics_typing/init.lua.",
+	"keystats.error_body": "تعذر تحميل واجهة المقاييس.\n\nتحقق من metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "خطأ في Keystats",
 	"keystats_ui.app_metrics": "وقت التطبيقات",
 	"keystats_ui.launch_error": "تعذّر تشغيل لوحة التحكم : {1}",

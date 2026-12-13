@@ -332,7 +332,7 @@ Test("runner receipt sharing: incomplete reset is refused and closed (receipt-sh
 _TRFE_ReceiptBootstrapPatterns() {
 	return Map(
 		"shared", "(?im)^#Include[ \t]+test_framework\.ahk\s*\r?\n\s*_TestResultsBeginRun\(\)\s*\r?\n\s*#Include[ \t]+\.\./core/lifecycle/engine/app_state\.ahk(?=[ \t]*\r?$)",
-		"e2e", "(?im)^#Include[ \t]+\.\./test_framework\.ahk\s*\r?\n\s*global[ \t]+TEST_RESULTS_FILE[ \t]*:=[ \t]*_TestResultsPath\([ \t]*A_ScriptDir[^\r\n]*\r?\n\s*_TestResultsBeginRun\(\)\s*\r?\n\s*#Include[ \t]+\.\./\.\./modules/keystats/keystats_hook\.ahk(?=[ \t]*\r?$)",
+		"e2e", "(?im)^#Include[ \t]+\.\./test_framework\.ahk\s*\r?\n\s*global[ \t]+TEST_RESULTS_FILE[ \t]*:=[ \t]*_TestResultsPath\([ \t]*A_ScriptDir[^\r\n]*\r?\n\s*_TestResultsBeginRun\(\)\s*\r?\n\s*#Include[ \t]+\.\./\.\./metrics/engine/capture/hook\.ahk(?=[ \t]*\r?$)",
 		"native", "(?im)^OnError\(_NativeDesktopStartupError\)\s*\r?\n\s*#Include[ \t]+test_framework\.ahk\s*\r?\n\s*_TestResultsBeginRun\(\)\s*\r?\n\s*#Include[ \t]+\.\./core/lifecycle/engine/app_state\.ahk(?=[ \t]*\r?$)")
 }
 

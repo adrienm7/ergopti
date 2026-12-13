@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Toetsenbordactiviteit",
 	"keystats.category_general": "Algemeen",
 	"keystats.category_private": "Privébrowsen",
-	"keystats.error_body": "Kan de metrische interface niet laden.\n\nControleer ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Kan de metrische interface niet laden.\n\nControleer metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Keystats-fout",
 	"keystats_ui.app_metrics": "Tijd in apps",
 	"keystats_ui.launch_error": "Kan het dashboard niet starten : {1}",

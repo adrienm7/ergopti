@@ -639,7 +639,7 @@ Linux holds the capture gate, macOS the keymap's per-field claim (`set_recording
 row and the hotstring watcher, next to the game mode gate). The Linux magic key prompt is asynchronous
 (`text_prompt.ask_async`), and so is every other tray text prompt since 2026-12-09 (`text_prompt.run` and
 `await` for the multi-dialog ones), so the emulation and the hotstrings type in them. Still blocking, outside the
-tray: the application dashboard's category and score prompts (`ui/metrics_apps/bridge.lua`, answered inside the
+tray: the application dashboard's category and score prompts (`metrics/ui/metrics_apps/bridge.lua`, answered inside the
 flush-guarded request) and the AI agent's command dialog (`ergopti_hotstrings.lua` `ask_text`). Open:
 
 - macOS field check: the recording claim withholds the keymap tap (hotstrings, magic key, tap emulation); confirm

@@ -455,7 +455,7 @@ local function credit_awake_session()
 	awake_started_at  = nil
 	awake_focused_app = nil
 	if dur_ms <= 0 then return end
-	local ok_lm, log_manager = pcall(require, "modules.keystats.log_manager")
+	local ok_lm, log_manager = pcall(require, "metrics.engine.journal.log_manager")
 	if not ok_lm or type(log_manager) ~= "table" then
 		Logger.warn(LOG, "The keep-awake session was not credited to the metrics: %s.", tostring(log_manager))
 		return

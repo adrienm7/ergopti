@@ -150,16 +150,16 @@ local function new_handler(spec)
 		local i18n = dependency(state, "i18n", "core.i18n.engine.i18n")
 		local nav_layer_save = dependency(state, "nav_layer_save", "keyboard.engine.layers.nav_layer_save")
 		if nav_layer_save and type(nav_layer_save.apply_text) ~= "function" then nav_layer_save = nil end
-		local keystats_reader = dependency(state, "keystats_reader", "modules.keystats.sqlite_reader")
+		local keystats_reader = dependency(state, "keystats_reader", "metrics.engine.reader.sqlite_reader")
 		if keystats_reader and type(keystats_reader.read_studio_ngrams) ~= "function" then keystats_reader = nil end
-		local studio_snapshot = dependency(state, "studio_snapshot", "modules.keystats.studio_snapshot")
+		local studio_snapshot = dependency(state, "studio_snapshot", "metrics.engine.studio_snapshot")
 		if studio_snapshot and type(studio_snapshot.ports) ~= "function" then studio_snapshot = nil end
 		local studio_hotstrings = dependency(state, "studio_hotstrings", "hotstrings.engine.catalogue.studio_ports")
 		if studio_hotstrings and type(studio_hotstrings.read) ~= "function" then studio_hotstrings = nil end
 		local event_loop = dependency(state, "event_loop", "core.events.loop")
 		if event_loop and type(event_loop.defer) ~= "function" then event_loop = nil end
 		local config_paths = dependency(state, "config_paths", "settings.engine.paths")
-		local keystats_writer = dependency(state, "keystats_writer", "modules.keystats.sqlite_writer")
+		local keystats_writer = dependency(state, "keystats_writer", "metrics.engine.journal.sqlite_writer")
 		if keystats_writer and type(keystats_writer.get_revision) ~= "function" then keystats_writer = nil end
 		local preferences = dependency(state, "layout_emulation_preferences", "layouts.engine.registry.emulation_preferences")
 		local emulation = dependency(state, "layout_emulation", "layouts.engine.registry.emulation")

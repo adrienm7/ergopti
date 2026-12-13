@@ -2444,7 +2444,7 @@
 	"keepawake.title": "פעילות מקלדת",
 	"keystats.category_general": "כללי",
 	"keystats.category_private": "גלישה פרטית",
-	"keystats.error_body": "לא ניתן לטעון את ממשק המדדים.\n\nבדוק ui/metrics_typing/init.lua.",
+	"keystats.error_body": "לא ניתן לטעון את ממשק המדדים.\n\nבדוק metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "שגיאת Keystats",
 	"keystats_ui.app_metrics": "זמן באפליקציות",
 	"keystats_ui.launch_error": "לא ניתן להפעיל את לוח הבקרה: {1}",

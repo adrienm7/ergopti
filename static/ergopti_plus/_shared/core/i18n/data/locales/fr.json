@@ -2439,7 +2439,7 @@
 	"keepawake.title": "Activité clavier",
 	"keystats.category_general": "Général",
 	"keystats.category_private": "Navigation privée",
-	"keystats.error_body": "Impossible de charger l’interface des métriques.\n\nVérifiez ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Impossible de charger l’interface des métriques.\n\nVérifiez metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Erreur Keystats",
 	"keystats_ui.app_metrics": "Temps sur les applications",
 	"keystats_ui.launch_error": "Impossible de lancer le tableau de bord : {1}",

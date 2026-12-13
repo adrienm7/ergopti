@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Attività tastiera",
 	"keystats.category_general": "Generale",
 	"keystats.category_private": "Navigazione privata",
-	"keystats.error_body": "Impossibile caricare l’interfaccia metriche.\n\nVerifica ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Impossibile caricare l’interfaccia metriche.\n\nVerifica metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Errore Keystats",
 	"keystats_ui.app_metrics": "Tempo nelle app",
 	"keystats_ui.launch_error": "Impossibile avviare la dashboard : {1}",

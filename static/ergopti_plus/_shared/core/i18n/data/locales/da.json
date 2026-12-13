@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Tastaturaktivitet",
 	"keystats.category_general": "Generelt",
 	"keystats.category_private": "Privat browsing",
-	"keystats.error_body": "Metrics-grænsefladen kunne ikke indlæses.\n\nTjek ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Metrics-grænsefladen kunne ikke indlæses.\n\nTjek metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Keystats-fejl",
 	"keystats_ui.app_metrics": "Tid i apps",
 	"keystats_ui.launch_error": "Dashboardet kunne ikke startes: {1}",

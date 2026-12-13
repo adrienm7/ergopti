@@ -1,8 +1,8 @@
 -- tools/diagnostics/hs274-context.lua
 -- Native observation owner for the physical-input fixture, not production coverage admission.
-local Context = require("modules.keystats.physical_context")
-local Privacy = require("modules.keystats.privacy_context")
-local Timestamp = require("modules.keystats.timestamp")
+local Context = require("metrics.engine.capture.physical_context")
+local Privacy = require("metrics.engine.privacy.context")
+local Timestamp = require("metrics.engine.journal.timestamp")
 local Lifecycle = require("core.process.adapters.lifecycle")
 local Secure = require("platform.focus.secure_field_detector")
 local PrivateWindow = require("metrics.engine.view.private_window")

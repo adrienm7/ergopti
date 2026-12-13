@@ -2444,7 +2444,7 @@
 	"keepawake.title": "键盘活动",
 	"keystats.category_general": "常规",
 	"keystats.category_private": "隐私浏览",
-	"keystats.error_body": "无法加载指标界面。\n\n请检查 ui/metrics_typing/init.lua。",
+	"keystats.error_body": "无法加载指标界面。\n\n请检查 metrics/ui/metrics_typing/init.lua。",
 	"keystats.error_title": "键盘记录器错误",
 	"keystats_ui.app_metrics": "应用使用时间",
 	"keystats_ui.launch_error": "无法启动仪表板：{1}",

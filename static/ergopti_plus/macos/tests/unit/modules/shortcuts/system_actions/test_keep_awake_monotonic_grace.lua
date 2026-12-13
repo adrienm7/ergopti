@@ -18,7 +18,7 @@ local OWNED_MODULES = {
 	"modules.shortcuts.actions.screenshot_save",
 	"modules.shortcuts.actions.text",
 	"gestures.engine",
-	"modules.keystats.log_manager",
+	"metrics.engine.journal.log_manager",
 	"core.ui.engine.notifications",
 	"core.logger.engine.key_event_health",
 	"core.logger.engine.logger",
@@ -137,9 +137,9 @@ local function with_awake(callback, log_manager)
 				"modules.shortcuts.actions.screenshot_save", "modules.shortcuts.actions.text",
 				"gestures.engine", "core.ui.engine.notifications", "core.logger.engine.key_event_health",
 				"core.text.engine.utils", "hotstrings.engine.expander.control_sentinels", "platform.input.key_state",
-				"platform.input.keyboard_geometry", "modules.keystats.log_manager",
+				"platform.input.keyboard_geometry", "metrics.engine.journal.log_manager",
 			}) do package.loaded[name] = {} end
-			if log_manager then package.loaded["modules.keystats.log_manager"] = log_manager end
+			if log_manager then package.loaded["metrics.engine.journal.log_manager"] = log_manager end
 			local System = require("modules.shortcuts.actions.system")
 			local Scheduler = require("core.events.timer_scheduler")
 			helpers.assert_eq(System.toggle_awake(), true, "a healthy native watcher and tick must activate")

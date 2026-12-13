@@ -34,7 +34,7 @@ local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local km_utils   = require("hotstrings.engine.expander.utils")
 local Logger     = require("core.logger.engine.logger")
 local InitGuard = require("core.lifecycle.engine.init_guard")
-local HotPath    = require("infra.hotpath_profiler")
+local HotPath    = require("metrics.engine.perf.hotpath_profiler")
 local Timings    = require("core.timing.engine.timings")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local LlmContext = require("ai.engine.api.context")
@@ -54,7 +54,7 @@ local TimerScheduler   = require("core.events.timer_scheduler")
 local LOG        = "keymap.expander"
 
 -- Optional modules — loaded with pcall because they are not required for core expansion.
-local ok_kl, keystats = pcall(require, "modules.keystats")
+local ok_kl, keystats = pcall(require, "metrics.engine")
 if not ok_kl then keystats = nil end
 
 local _state    = nil  -- Shared CoreState injected via M.init().

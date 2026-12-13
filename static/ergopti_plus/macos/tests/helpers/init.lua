@@ -386,15 +386,15 @@ function M.load_with_stubs(module_name, hs_overrides)
 	loaded[module_name] = nil
 	-- Foreign ledger readers retain the native hash API across ingest turns.
 	loaded["diagnostics.adapters.foreign_ledger_snapshot"] = nil
-	if module_name == "modules.keystats.export" or module_name == "diagnostics.adapters.foreign_ledger_snapshot" then
+	if module_name == "metrics.engine.reader.export" or module_name == "diagnostics.adapters.foreign_ledger_snapshot" then
 		loaded["core.timing.engine.paced_job"] = nil
 		loaded["core.events.timer_scheduler"] = nil
 	end
 	-- The keystats and its process-lifetime physical-source settlement port
 	-- form one ownership unit. A fresh fixture parent cannot inherit a child
 	-- bound to the preceding CoreState; the scoped proxy restores both caches.
-	if module_name == "modules.keystats" or module_name == "modules.keystats.init" then
-		loaded["modules.keystats.physical_accounting_mode"] = nil
+	if module_name == "metrics.engine" or module_name == "metrics.engine.init" then
+		loaded["metrics.engine.capture.physical_accounting_mode"] = nil
 	end
 	-- Expander and TerminatorReplay form one ownership unit: Expander.init now
 	-- consumes the replay module's exact commitment, and replay correctly refuses
@@ -826,8 +826,8 @@ end
 --- The module name a driver-relative source path is required by: dots for
 --- slashes, `.lua` dropped, and a package's `init` dropped. Whole-tree scans key
 --- their allowlists by this name, as the code names the module, never by path.
---- @param rel string Path under the driver root, e.g. "modules/keystats/init.lua".
---- @return string module_name e.g. "modules.keystats".
+--- @param rel string Path under the driver root, e.g. "metrics/engine/init.lua".
+--- @return string module_name e.g. "metrics.engine".
 function M.module_name_of(rel)
 	local name = rel:gsub("\\", "/"):gsub("^%./", ""):gsub("%.lua$", ""):gsub("/", ".")
 	return (name:gsub("%.init$", ""))
@@ -1188,47 +1188,47 @@ local MODULE_FAMILIES = {
 		"ai.ui.menu.unreachable_backend_offer",
 		"ai.ui.menu.warmup_controller",
 	},
-	["modules.keystats"] = {
-		"modules.keystats",
-		"modules.keystats.aggregator",
-		"modules.keystats.aggregator.core",
-		"modules.keystats.aggregator.events",
-		"modules.keystats.aggregator.physical",
-		"modules.keystats.aggregator.sql",
-		"modules.keystats.aggregator.state",
-		"modules.keystats.clipboard_telemetry",
-		"modules.keystats.context_tracker",
-		"modules.keystats.export",
-		"modules.keystats.host_signature",
-		"modules.keystats.ingest_trace",
-		"modules.keystats.kc_bridge",
-		"modules.keystats.ledger_replay",
-		"modules.keystats.log_manager",
-		"modules.keystats.network_watcher",
-		"modules.keystats.physical_accounting_mode",
-		"modules.keystats.physical_baseline",
-		"modules.keystats.physical_capture",
-		"modules.keystats.physical_clock",
-		"modules.keystats.physical_context",
-		"modules.keystats.physical_delivery",
-		"modules.keystats.physical_history_session",
-		"modules.keystats.physical_key_identity",
-		"modules.keystats.physical_media_metrics",
-		"modules.keystats.physical_protocol",
-		"modules.keystats.physical_transport",
-		"modules.keystats.physical_wire",
-		"modules.keystats.privacy_context",
-		"modules.keystats.rebuild_snapshot",
-		"modules.keystats.rotation",
-		"modules.keystats.session_machine",
-		"modules.keystats.sqlite_reader",
-		"modules.keystats.sqlite_writer",
-		"modules.keystats.studio_snapshot",
-		"modules.keystats.text_cipher",
-		"modules.keystats.text_migration",
-		"modules.keystats.timestamp",
-		"modules.keystats.topology_watcher",
-		"modules.keystats.watchers",
+	["metrics.engine"] = {
+		"metrics.engine",
+		"metrics.engine.aggregator.aggregator",
+		"metrics.engine.aggregator.core",
+		"metrics.engine.aggregator.events",
+		"metrics.engine.aggregator.physical",
+		"metrics.engine.aggregator.sql",
+		"metrics.engine.aggregator.state",
+		"metrics.adapters.clipboard_telemetry",
+		"metrics.engine.context_tracker",
+		"metrics.engine.reader.export",
+		"metrics.engine.capture.host_signature",
+		"metrics.engine.journal.ingest_trace",
+		"metrics.adapters.kc_bridge",
+		"metrics.engine.reader.ledger_replay",
+		"metrics.engine.journal.log_manager",
+		"metrics.adapters.network_watcher",
+		"metrics.engine.capture.physical_accounting_mode",
+		"metrics.engine.capture.physical_baseline",
+		"metrics.engine.capture.physical_capture",
+		"metrics.engine.capture.physical_clock",
+		"metrics.engine.capture.physical_context",
+		"metrics.engine.capture.physical_delivery",
+		"metrics.engine.capture.physical_history_session",
+		"metrics.engine.capture.physical_key_identity",
+		"metrics.engine.capture.physical_media_metrics",
+		"metrics.engine.capture.physical_protocol",
+		"metrics.engine.capture.physical_transport",
+		"metrics.engine.capture.physical_wire",
+		"metrics.engine.privacy.context",
+		"metrics.engine.reader.rebuild_snapshot",
+		"metrics.engine.journal.rotation",
+		"metrics.engine.session_machine",
+		"metrics.engine.reader.sqlite_reader",
+		"metrics.engine.journal.sqlite_writer",
+		"metrics.engine.studio_snapshot",
+		"metrics.engine.privacy.text_cipher",
+		"metrics.engine.privacy.text_migration",
+		"metrics.engine.journal.timestamp",
+		"metrics.adapters.topology_watcher",
+		"metrics.engine.system.watchers",
 	},
 }
 local _family_members = {}

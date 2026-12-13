@@ -182,7 +182,7 @@ content = [
 # Ctrl+é as Ctrl+C and Ctrl+★ as Ctrl+<letter>: decided in the keyboard hook's consumption callback.
 "modules/shortcuts/accented_shortcuts.lua" = ["shortcuts.a_grave.*", "shortcuts.e_acute.*", "shortcuts.e_circ.*", "shortcuts.e_grave.*", "shortcuts.star.*"]
 "platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
-"modules/keystats/" = ["metrics.**"]
+"metrics/engine/" = ["metrics.**"]
 # Game mode and chat mode: the state machine reads the keys and the held modifiers behind the grab.
 "layouts/engine/game_keys_focus.lua" = ["layout.game_chat_default_keys", "layout.game_chat_keys", "layout.game_chat_resync_key", "layout.game_chat_vision", "layout.game_chat_vision_interval_ms"]
 # The touchpad reader and the gesture actions; gestures/ui/ is the menu.
@@ -278,7 +278,7 @@ content = ['WebView2Loader', 'CreateCoreWebView2']
 
 [detection.windows.webview2.owners]
 "ai/engine/ollama/webview.ahk" = ["llm.**"]
-"modules/keystats/keystats_webview.ahk" = ["metrics.*"]
+"metrics/engine/view/webview.ahk" = ["metrics.*"]
 "diagnostics/ui/error_dialog.ahk" = ["script.show_error_dialog"]
 
 [detection.windows.webview2.plumbing]

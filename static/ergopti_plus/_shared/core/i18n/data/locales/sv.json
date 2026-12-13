@@ -2444,7 +2444,7 @@
 	"keepawake.title": "Tangentbordsaktivitet",
 	"keystats.category_general": "Allmänt",
 	"keystats.category_private": "Privat surfning",
-	"keystats.error_body": "Det gick inte att ladda metrics-gränssnittet.\n\nKontrollera ui/metrics_typing/init.lua.",
+	"keystats.error_body": "Det gick inte att ladda metrics-gränssnittet.\n\nKontrollera metrics/ui/metrics_typing/init.lua.",
 	"keystats.error_title": "Keystats-fel",
 	"keystats_ui.app_metrics": "Tid i appar",
 	"keystats_ui.launch_error": "Det gick inte att starta instrumentpanelen: {1}",

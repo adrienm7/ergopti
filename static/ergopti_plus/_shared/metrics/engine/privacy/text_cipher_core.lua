@@ -4,7 +4,7 @@
 --- MODULE: Typed-Text Cipher Core (Shared)
 --- DESCRIPTION:
 --- The policy of the at-rest encryption of typed text on macOS and Linux
---- (modules/keystats/text_cipher.lua): when a value is encrypted, the cached
+--- (metrics/engine/privacy/text_cipher.lua): when a value is encrypted, the cached
 --- key, and what a failure means. The
 --- AES primitive, the machine identity and the key derivation are platform
 --- code, so each driver supplies them as ports; the envelope format is the
