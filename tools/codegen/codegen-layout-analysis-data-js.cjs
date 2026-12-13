@@ -1015,8 +1015,11 @@ function fileDigest(file) {
  */
 function scannerPatterns() {
 	const bundle = JSON.parse(fs.readFileSync(AV_POLICY_PATH, 'utf8')).bundle;
+	// A ledgered pattern is gated site by site (windows-exe-av-sites.json): a
+	// corpus token is no site of it either.
 	const av = Object.values(bundle.forbidden)
 		.concat(Object.values(bundle.ceilings).map((ceiling) => ceiling.pattern))
+		.concat(Object.values(bundle.ledgered))
 		.map((pattern) => new RegExp(pattern, 'i'));
 	// The list ends the line; its patterns hold brackets of their own.
 	const match = /ForbiddenPatterns := \[(.*)\]\s*$/m.exec(
