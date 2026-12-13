@@ -33,7 +33,7 @@ local ENTRY_POINTS = {
 			return remap.apply_scope({
 				scope = "tap_holds",
 				mode = "recommended",
-				backup_path = "tests/unit/platform/remap/no-guardian-scope.bak",
+				backup_path = "tests/unit/keyboard/engine/no-guardian-scope.bak",
 			}, on_done)
 		end,
 	},

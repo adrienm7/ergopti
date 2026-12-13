@@ -56,9 +56,10 @@ function M.run(receipt_path, destination, nonce)
 		result.codec_independent = detached.right[1].options[1] == "first" and #detached.right == 1
 		assert(result.codec_independent, "Equal native JSON values did not become independent trees")
 		-- The packaged configdir may contain only a loader. Resolve the installed
-		-- production module, whose sibling data directory owns these catalogues.
+		-- production module; the keyboard feature data directory, two levels above
+		-- keyboard/engine/runtime/, owns these catalogues.
 		local config_source = assert(package.searchpath("keyboard.engine.runtime.config", package.path))
-		local data = assert(config_source:match("^(.*[/\\])")) .. "data/"
+		local data = assert(config_source:match("^(.*[/\\])")) .. "../../data/"
 		local actions = assert(Config.load_available_actions(data .. "actions.json"))
 		local keys = assert(Config.load_tap_hold_keys(data .. "tap_hold_keys.json"))
 		local combos = assert(Config.load_mod_combos(data .. "mod_combos.json"))

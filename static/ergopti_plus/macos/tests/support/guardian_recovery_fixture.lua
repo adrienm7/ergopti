@@ -195,7 +195,7 @@ local function with_remap(options, body)
 	-- at start. The folder exists, as the product's does, so choosing the
 	-- layer hold imports the recommended layer the way a Mac would.
 	package.loaded["settings.engine.paths"] = {
-		get = function() return "tests/unit/platform/remap/guardian-recovery.toml" end,
+		get = function() return "tests/unit/keyboard/engine/guardian-recovery.toml" end,
 		get_config_dir = function() return config_dir end,
 	}
 	-- The two timings keyboard/engine/init.lua reads, and the input source limits

@@ -133,8 +133,8 @@ local function with_remap(options, body)
 		package.loaded["core.logger.engine.logger"] = logger
 		-- layers.toml, read at every regeneration, lives in get_config_dir(); none here.
 		package.loaded["settings.engine.paths"] = {
-			get = function() return "tests/unit/platform/remap/activation-layout-barrier.toml" end,
-			get_config_dir = function() return "tests/unit/platform/remap/no-layers-toml" end,
+			get = function() return "tests/unit/keyboard/engine/activation-layout-barrier.toml" end,
+			get_config_dir = function() return "tests/unit/keyboard/engine/no-layers-toml" end,
 		}
 		-- The two timings keyboard/engine/init.lua reads; any other read is a new
 		-- dependency this fixture must learn about, so it fails loudly.

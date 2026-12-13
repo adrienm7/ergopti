@@ -218,8 +218,8 @@ local function load_active_remap(options)
 	-- layers.toml, read at every regeneration, lives in get_config_dir(); none
 	-- unless the test hands a folder of its own.
 	package.loaded["settings.engine.paths"] = {
-		get = function() return "tests/unit/platform/remap/active-regeneration.toml" end,
-		get_config_dir = function() return options.config_dir or "tests/unit/platform/remap/no-layers-toml" end,
+		get = function() return "tests/unit/keyboard/engine/active-regeneration.toml" end,
+		get_config_dir = function() return options.config_dir or "tests/unit/keyboard/engine/no-layers-toml" end,
 	}
 	-- The real layer reader, loaded afresh, unless the test replaces it.
 	package.loaded["keyboard.engine.layers.nav_layer"] = options.nav_layer_module

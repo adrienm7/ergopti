@@ -281,7 +281,7 @@ local function load_remap(options)
 	-- layers.toml, read at every regeneration, lives in get_config_dir(); none here.
 	package.loaded["settings.engine.paths"] = {
 		get = function() return "missing-config.toml" end,
-		get_config_dir = function() return "tests/unit/platform/remap/no-layers-toml" end,
+		get_config_dir = function() return "tests/unit/keyboard/engine/no-layers-toml" end,
 	}
 	package.loaded["modules.keystats.kc_bridge"] = {
 		clear_managed_set = function()

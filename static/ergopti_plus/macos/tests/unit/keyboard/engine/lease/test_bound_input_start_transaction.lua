@@ -244,8 +244,8 @@ local function load_remap(options)
 	package.loaded["core.timing.engine.timings"] = { sec = function() return 0.01 end }
 	-- layers.toml, read at every regeneration, lives in get_config_dir(); none here.
 	package.loaded["settings.engine.paths"] = {
-		get = function() return "tests/unit/platform/remap/activation.toml" end,
-		get_config_dir = function() return "tests/unit/platform/remap/no-layers-toml" end,
+		get = function() return "tests/unit/keyboard/engine/activation.toml" end,
+		get_config_dir = function() return "tests/unit/keyboard/engine/no-layers-toml" end,
 	}
 	package.loaded["hs.caffeinate.watcher"] = {
 		systemDidWake = 7,
