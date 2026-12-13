@@ -226,6 +226,15 @@ async function observe(source, root, scenario) {
 										.map(Number)
 										.join('|')
 								);
+							// The AI-and-agent-off boot dumps its tray: the IA switch live, its
+							// settings rows greyed (nested ones too) and the agent's root row.
+							if (options.env.ERGOPTI_STARTUP_SMOKE_EXPECT_AI_OFF === '1') {
+								fs.writeFileSync(path.join(probe, 'ai-off-agent-title.txt'), 'Agent\n');
+								fs.writeFileSync(
+									path.join(probe, 'ai-off-menus.txt'),
+									'root|0|0|Agent\nllm|0|0|Enabled\nllm|0|3|Model\nllm|0|3|Profiles\nllm|1|3|Default\n'
+								);
+							}
 							if (fixture === 'suspend-marker')
 								fs.unlinkSync(path.join(probe, 'suspend_restore.marker'));
 							const logs = path.join(probe, ...LOGS_SEGMENTS);
