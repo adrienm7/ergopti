@@ -1836,6 +1836,84 @@ const CHECKS = [
 		}
 	},
 	{
+		id: 'ai-off-variant-switch-on-compiled',
+		// docs/design/windows-ai-parse-split.md, step 6d: the compiled twin of the
+		// check above, on the exe pair a release ships. The full exe records the
+		// snapshot in the cache with its own path, the AI-off exe serves the next
+		// start, and its switch reloads into the full exe, not into itself.
+		title: 'AI-off exe: the AI switch saves enabled = true and reloads into the full exe',
+		async run(context) {
+			// Beside another driver the session boots paused, which greys the switch.
+			const skip = context.otherDriverReason();
+			if (skip) return notExecuted(skip);
+			const session = context.newSession('variantexe');
+			session.seed('autohotkey/config.toml', ENGLISH);
+			await session.start({ compiled: true });
+			const snapshot = path.join(session.cache, 'ai_off_menus.txt');
+			// The full driver selects the variant 1.5 s after its tray is published.
+			const deadline = Date.now() + 20000;
+			while (!fs.existsSync(snapshot) && Date.now() < deadline) await session.run('pump', ['500']);
+			const full = fields(await session.run('ai_state'));
+			if (full.enabled !== '0') return notExecuted('the AI is on in a default configuration');
+			if (full.graph !== 'full') return fail(`the full exe parsed the ${full.graph} graph`);
+			if (!fs.existsSync(snapshot))
+				return fail('the full exe wrote no AI-off snapshot in the cache');
+			const recorded = fs
+				.readFileSync(snapshot, 'utf8')
+				.split(/\r?\n/)
+				.find((line) => line.startsWith('full_exe|'));
+			if (recorded !== `full_exe|${session.exes.full}`)
+				return fail(`the snapshot records ${recorded} instead of the full exe`);
+			// The login shortcut and a reload start the exe the selection names.
+			const variantPid = await session.restart({ compiled: true, exe: session.exes.off });
+			const off = fields(await session.run('ai_state'));
+			if (off.graph !== 'off' || off.enabled !== '0')
+				return fail(`the AI-off exe is not the AI-off variant: ${JSON.stringify(off)}`);
+			const enable = (await session.run('translate', ['menu.llm.enable'])).replace(/^text=/, '');
+			const rows = (
+				await session.run('rows', [`^${escapeRegExp(enable)}$`, 'Artificial Intelligence'])
+			)
+				.split(' | ')
+				.filter(Boolean);
+			if (rows.length !== 1)
+				return fail(`the AI-off exe's IA submenu holds ${rows.length} switch rows`);
+			if (rows[0].includes('[disabled]'))
+				return fail(`the AI-off exe's switch is greyed: ${rows[0]}`);
+			const rowPath = rows[0].replace(/\s+\[checked\]$/, '').split(' > ');
+			const saved = session.logLines('llm.enabled saved; reloading').length;
+			await session.run(
+				'click',
+				rowPath.map((part) => `re:^${escapeRegExp(part)}$`),
+				180000,
+				{ followReload: true }
+			);
+			const settled = await session.quiesce(variantPid);
+			const problems = [];
+			if (!settled.reloaded) problems.push('the switch did not reload the driver');
+			if (session.logLines('llm.enabled saved; reloading').length !== saved + 1)
+				problems.push('the switch did not log its save and reload');
+			const config = live.configSnapshot(session);
+			if (config[KEY.LLM_ENABLED] !== JSON.stringify(true))
+				problems.push(`config.toml holds llm.enabled = ${config[KEY.LLM_ENABLED]}`);
+			const after = fields(await session.run('ai_state'));
+			if (after.graph !== 'full') problems.push(`the reload parsed the ${after.graph} graph`);
+			if (after.enabled !== '1') problems.push('the reloaded driver reads the AI switch off');
+			const images = session.processes();
+			const image = images.find((p) => p.pid === settled.pid);
+			if (!image || image.name.toLowerCase() !== path.basename(session.exes.full).toLowerCase())
+				problems.push(
+					`the reload runs ${image ? image.name : 'no exe of the pair'}, not the full exe`
+				);
+			if (images.length !== 1) problems.push(`${images.length} drivers run after the reload`);
+			const errors = session.loggedErrors();
+			if (errors.length > 0) problems.push(`the log holds an error: ${errors[0]}`);
+			if (problems.length > 0) return fail(problems.join('; '));
+			return pass(
+				`the full exe recorded the snapshot; the AI-off exe (pid ${variantPid}) saved llm.enabled = true and reloaded into the full exe (pid ${settled.pid})`
+			);
+		}
+	},
+	{
 		id: 'test-prediction-ai-off',
 		// Since 77f417280e (maintainer rule for 1.0.9) an off category greys every row
 		// of its menu but its enable row, Test a prediction included, with

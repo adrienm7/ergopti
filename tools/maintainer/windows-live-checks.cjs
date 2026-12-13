@@ -23,6 +23,11 @@
  *    falls back to SendEvent while another script holds a keyboard hook, so a
  *    measurement is only meaningful next to that list.
  * 3. Not part of CI and not a test-*.cjs gate: it needs a desktop session.
+ * 4. A session started with `compiled` compiles its private copy, live
+ *    commands included, into the exe pair a release ships (the full exe and
+ *    the AI-off exe) with the local Ahk2Exe, and boots the full exe: what
+ *    only a compiled driver does, such as the exe a reload runs, is checked
+ *    on the real images.
  * ==============================================================================
  */
 
@@ -34,6 +39,7 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const crypto = require('node:crypto');
 const { app } = require('../lib/identifiers.cjs');
+const { aiOffEntry } = require('../build/build-ai-off-entry.cjs');
 const { parse: parseToml } = require('smol-toml');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const {
@@ -49,6 +55,11 @@ const AHK_CANDIDATES = [
 	'C:\\Program Files\\AutoHotkey\\v2\\AutoHotkey.exe',
 	'C:\\Program Files (x86)\\AutoHotkey\\v2\\AutoHotkey.exe'
 ];
+const AHK2EXE_CANDIDATES = [
+	'C:\\Program Files\\AutoHotkey\\Compiler\\Ahk2Exe.exe',
+	'C:\\Program Files\\AutoHotkey\\v2\\Compiler\\Ahk2Exe.exe'
+];
+const BUNDLE_BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
 const COMMAND_TIMEOUT_MS = 180000;
 // Driver sources replaced in every private copy (--without-fix-of); relative to windows/.
 let overlay = {};
@@ -150,7 +161,62 @@ class LiveSession {
 		this.child = null;
 		this.code = null;
 		this.wrapper = '';
+		// {full, off} once a compiled start built the exe pair.
+		this.exes = null;
 		fs.mkdirSync(this.live, { recursive: true });
+	}
+
+	/** The driver's cache folder, where a compiled driver keeps its AI-off snapshot. */
+	get cache() {
+		return path.join(this.root, ...AppDirs.segments('cache.windows', 'windows'));
+	}
+
+	/**
+	 * Compiles the private copy into the exe pair a release ships, both with the
+	 * live commands: the full entry and the AI-off entry the build derives.
+	 * @param {string} prelude The wrapper text before its entry include.
+	 * @returns {{full: string, off: string}} The two exes.
+	 */
+	compilePair(prelude) {
+		const ahk2exe = process.env.ERGOPTI_AHK2EXE || AHK2EXE_CANDIDATES.find((c) => fs.existsSync(c));
+		if (!ahk2exe) throw new Error('Ahk2Exe is not installed: a compiled session needs it');
+		const windows = this.code.windows;
+		// Ahk2Exe validates the FileInstall input: build the ignored bundle when absent.
+		const bundle = path.join(windows, 'build', 'static_bundle.zip');
+		if (!fs.existsSync(bundle)) {
+			const built = path.join(WINDOWS, 'build', 'static_bundle.zip');
+			const existed = fs.existsSync(built);
+			if (!existed) {
+				const run = spawnSync('py', ['-3', BUNDLE_BUILDER], { cwd: ROOT, encoding: 'utf8' });
+				if (run.status !== 0 || !fs.existsSync(built))
+					throw new Error(
+						`the static bundle could not be built: ${run.stdout}${run.stderr}`.trim()
+					);
+			}
+			fs.mkdirSync(path.dirname(bundle), { recursive: true });
+			fs.copyFileSync(built, bundle);
+			if (!existed) fs.rmSync(built, { force: true });
+		}
+		fs.writeFileSync(
+			path.join(windows, app.ahk_ai_off),
+			aiOffEntry(fs.readFileSync(path.join(windows, app.ahk), 'utf8'))
+		);
+		const offWrapper = this.wrapper.replace(/\.ahk$/, '_ai_off.ahk');
+		fs.writeFileSync(offWrapper, `${prelude}\n#Include ${app.ahk_ai_off}\n`, 'utf8');
+		const exes = { full: path.join(windows, app.exe), off: path.join(windows, app.exe_ai_off) };
+		for (const [input, output] of [
+			[this.wrapper, exes.full],
+			[offWrapper, exes.off]
+		]) {
+			const run = spawnSync(ahk2exe, ['/in', input, '/out', output, '/base', this.ahk, '/silent'], {
+				encoding: 'utf8'
+			});
+			if (run.status !== 0 || !fs.existsSync(output))
+				throw new Error(
+					`Ahk2Exe could not compile ${path.basename(input)}: ${run.stdout}${run.stderr}`.trim()
+				);
+		}
+		return exes;
 	}
 
 	/** The folder of the driver's configuration. */
@@ -196,7 +262,9 @@ class LiveSession {
 
 	/**
 	 * Starts the driver and waits until it serves commands.
-	 * @param {object} [options] env: extra environment; expectReload: the boot itself requests a reload.
+	 * @param {object} [options] env: extra environment; expectReload: the boot itself
+	 *     requests a reload; compiled: boot the compiled pair (built once per session);
+	 *     exe: which exe of that pair to start, the full one by default.
 	 * @returns {Promise<number>} The serving pid.
 	 */
 	async start(options = {}) {
@@ -212,15 +280,13 @@ class LiveSession {
 		).join('\n');
 		// The live sources register their commands at top level, so they must run
 		// before the driver's own auto-execute section, which never returns here.
-		fs.writeFileSync(
-			this.wrapper,
+		const prelude =
 			'\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := LiveServe\n' +
-				'_DriverStartupSmokeInspectShell := LiveShellHook\n' +
-				sources +
-				`\n#Include ${app.ahk}\n`,
-			'utf8'
-		);
+			'_DriverStartupSmokeInspectShell := LiveShellHook\n' +
+			sources;
+		fs.writeFileSync(this.wrapper, `${prelude}\n#Include ${app.ahk}\n`, 'utf8');
 		prepareStartupPersonalInclude(this.code.windows, this.config);
+		if (options.compiled && !this.exes) this.exes = this.compilePair(prelude);
 		this.env = {
 			...process.env,
 			LOCALAPPDATA: this.root,
@@ -231,7 +297,10 @@ class LiveSession {
 			ERGOPTI_STARTUP_SMOKE_LIVE_INPUT: otherDriverPids(this.scratch).length === 0 ? '1' : '',
 			...(options.env || {})
 		};
-		this.child = spawn(this.ahk, ['/ErrorStdOut', this.wrapper], {
+		const [command, args] = this.exes
+			? [options.exe || this.exes.full, []]
+			: [this.ahk, ['/ErrorStdOut', this.wrapper]];
+		this.child = spawn(command, args, {
 			cwd: this.code.windows,
 			env: this.env,
 			stdio: ['ignore', 'pipe', 'pipe'],
@@ -452,6 +521,11 @@ class LiveSession {
 
 	/** Every process of this session, the wrapper's successors included. */
 	processes() {
+		// A compiled driver's command line names its exe, inside this private copy.
+		if (this.exes)
+			return processesMatching(path.dirname(this.exes.full)).filter((p) =>
+				[app.exe, app.exe_ai_off].some((exe) => exe.toLowerCase() === p.name.toLowerCase())
+			);
 		return processesMatching(path.basename(this.wrapper)).filter((p) => /AutoHotkey/i.test(p.name));
 	}
 
