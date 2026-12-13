@@ -225,6 +225,12 @@ local function default_deps(settings)
 				return false, "the folder could not be created"
 			end,
 			rename = function(from, to) return os.rename(from, to) end,
+			-- hs.http buffers the whole response, so the size is checked before
+			-- anything is written; Linux and Windows stop the transfer past it.
+			-- /usr/bin/curl --max-filesize is not used: the curl of macOS 11 to 13
+			-- (before 8.4) only refuses a length the server declares, not a
+			-- chunked body, and its proxy route (network_env's opaque prelude)
+			-- has no client for the registry, which reaches hs.http's system proxy.
 			download = function(url, path, max_bytes, done)
 				client.get(url, {}, function(result)
 					local body = type(result) == "table" and result.body or nil

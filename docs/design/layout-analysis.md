@@ -2099,7 +2099,11 @@ downloads a text on demand:
   A company proxy therefore behaves as for the layout registry. Linux and
   Windows stop the transfer past the size the page asked for; macOS's
   `hs.http` has no streaming bound, so it receives the whole response and
-  refuses it by size before writing anything.
+  refuses it by size before writing anything. `/usr/bin/curl --max-filesize`
+  is no clean substitute: before curl 8.4 (macOS 11 to 13) it refuses only a
+  length the server declares, not a chunked body, and the curl proxy prelude
+  has no route client for the registry, which `hs.http` reaches through the
+  system proxy.
 - A failed download, a wrong size or a malformed request refuses with
   `corpus_text_unavailable` and its reason, logged; nothing falls back to
   another text. The shared contract is
