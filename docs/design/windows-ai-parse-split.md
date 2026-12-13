@@ -117,7 +117,36 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
 3. **An off port.** `ai/graph_off.ahk` defines each remaining ledger symbol
    with its AI-off answer (no prediction shown, nothing to stop, the switch
    reads off), with the same parameters; a test compares the two files'
-   signatures so the off port cannot drift from the runtime.
+   signatures so the off port cannot drift from the runtime. The ratchet then
+   requires every unguarded reference to name a symbol the port defines. The
+   66 references (2026-12-13) fall in five answers:
+   - **Nothing runs, nothing to stop:** the lifecycle's pause, resume and quit
+     steps (`LLM_Tooltip_Hide`, `LLM_Engine_LiveStop`, `CancelTimer`,
+     `StopGeneration`, `LLM_OllamaCancelWarmupRetry`, `_LLM_PointerWatch_*`,
+     `LLM_Deps_PrepareShutdown`), the bridge hooks of the matcher, the editor
+     replacement and the automation adapter (`_LLM_Bridge_Active` false,
+     `_LLM_Bridge_ApplyBufferEdit`, `_LLM_Bridge_RecoverInjectedState`,
+     `LLM_Bridge_Stop`), and the Tab criterion (`LLM_Tooltip_GetText` returns
+     "", `TryAcceptTab` and `FireTabOrAccept` fall through to a plain Tab).
+   - **The switch reads off:** `LLM_Menu_AiEnabled` false, `_LLM_Menu` a map
+     with `enabled` false, `LLM_Agent_Setting(agent_mode)` "off",
+     `_LLM_Menu_RuntimeActivated` set true by `LLM_Menu_ActivateRuntime` so
+     the startup commands are released, `_LLM_Menu_FirstRestoreHotkeysDeferred`
+     false.
+   - **Refused, because the action gate refuses first:** the gesture triggers
+     (`LLM_Menu_TriggerPrediction*`, `LLM_*_Trigger`, live mode, agent
+     actions, `LLM_ModelBrowser_Show`) throw; `AiActionBlocked` already stops
+     every `llm_` action while the AI is off, so a call is a bug.
+   - **From the snapshot:** the action picker's and the parameter prompts'
+     lists (`LLM_Menu_PromptChoices`, `LLM_Vision_BackendChoices`, their text
+     forms, `n_predictions`) and the menus of step 4. The provider table
+     behind the vision back ends is in the runtime (`remote.ahk`, 137 KB), so
+     the full driver writes these lists with the menus.
+   - **Diagnostics and boot:** the snapshot report's Ollama identity rows and
+     the health probe's Ollama URL report the runtime as not loaded;
+     `LLMApiLoadTimings` and `LLM_Ollama_LoadDefaults` are not called. The
+     scope reset (`_LLM_Menu_ScopeResetOperations`) is pure and moves to the
+     catalogue instead.
 4. **The off-state menus.** The full driver writes a snapshot of the IA and
    agent submenus as it builds them (labels, separators, nesting and check
    marks, read back through `GetMenuItemCount`, `GetMenuString`,
@@ -130,8 +159,9 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    The boot writes or removes `_generated/ai_off/` for the next start, and
    only once a snapshot for the running version exists, so the first start
    after an install or update runs the full graph. Turning a switch on from
-   the off variant saves it and reloads. The full startup smoke gains an off
-   scenario before the selection ships.
+   the off variant saves it and reloads. The startup smoke's `ai-and-agent-off`
+   fixture (in place since 2026-12-13) must pass on the off variant before
+   the selection ships.
 6. **The compiled variant.** `ErgoptiPlus.exe` keeps the full graph; a second
    exe compiles the entry with `ai/graph_off.ahk`, and the launcher picks one
    from the same two switches. The build (`ci-windows.yml`), the release

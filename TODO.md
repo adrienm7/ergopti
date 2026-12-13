@@ -391,7 +391,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       and 277 ms of the parse (paired median, 12 rounds). Its boundary is frozen by
       `test-ahk-ai-runtime-boundary.cjs` (57 symbols, 66 unguarded references). The maintainer decided on 2026-12-13
       (off variant, reload on enabling, greyed submenus from a snapshot, a second compiled exe). Next, steps 3-6 of the
-      design: the off port, the menu snapshot, the selection (AI and agent both off, an off smoke scenario first),
+      design: the off port, the menu snapshot, the selection (AI and agent both off, gated by the smoke's `ai-and-agent-off` fixture),
       then the second compiled variant through build, release, updater, seal, signing and AV ledgers. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
       hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
       work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
