@@ -22,7 +22,7 @@
  *    key name table translated in all 21 locales, and Fn sits on the left.
  * 2. Each driver's column is exactly the set of keys its engine can remap:
  *    macOS `tap_hold_keys.json` (in the same order), the Linux engine's evdev
- *    table, and the keys the Windows `platform/remap/*.ahk` hotkeys arm.
+ *    table, and the keys the Windows `keyboard/engine/keys/*.ahk` hotkeys arm.
  * 3. Each driver reads the catalogue, and none keeps a list of its own.
  * ==============================================================================
  */
@@ -45,7 +45,7 @@ const DEFAULTS = path.join(SP, '_shared', 'tap_hold', 'data', 'defaults.toml');
 const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 const MAC_KEYS = path.join(SP, 'macos', 'keyboard', 'data', 'tap_hold_keys.json');
 const LINUX_ENGINE = path.join(SP, 'linux', 'platform', 'remap', 'tap_hold_engine.lua');
-const WINDOWS_REMAP = path.join(SP, 'windows', 'platform', 'remap');
+const WINDOWS_KEYS = path.join(SP, 'windows', 'keyboard', 'engine', 'keys');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 const HANDS = new Set(['left', 'right']);
@@ -227,17 +227,17 @@ const codes = linuxEngine.match(/M\.KEY_CODES\s*=\s*\{([\s\S]*?)\}/);
 const linuxKeys = codes ? [...codes[1].matchAll(/([a-z_]+)\s*=\s*\d+/g)].map((m) => m[1]) : [];
 sameKeys('linux', linuxKeys, 'linux/platform/remap/tap_hold_engine.lua KEY_CODES', false);
 
-// Windows: every key a platform/remap hotkey reads a tap or a hold for.
+// Windows: every key a keyboard/engine/keys hotkey reads a tap or a hold for.
 const windowsKeys = new Set();
-for (const file of fs.readdirSync(WINDOWS_REMAP).filter((f) => f.endsWith('.ahk'))) {
-	const src = stripLineComments(read(path.join(WINDOWS_REMAP, file)), '.ahk');
+for (const file of fs.readdirSync(WINDOWS_KEYS).filter((f) => f.endsWith('.ahk'))) {
+	const src = stripLineComments(read(path.join(WINDOWS_KEYS, file)), '.ahk');
 	for (const m of src.matchAll(
 		/TapHold(?:TapAction|HoldModifier|HoldLayer)\(TapHold,\s*"([a-z_]+)"\)/g
 	)) {
 		windowsKeys.add(m[1]);
 	}
 }
-sameKeys('ahk', [...windowsKeys], 'windows/platform/remap/*.ahk', false);
+sameKeys('ahk', [...windowsKeys], 'windows/keyboard/engine/keys/*.ahk', false);
 
 // ==========================================
 // ==========================================
