@@ -47,7 +47,7 @@
 		"static/ergopti_plus/windows/_generated/update_channels.ahk": "64524205e75307c2a7fa72eac735ae75980313763b226bfeedbea6cf6fd4e5c2",
 		"static/ergopti_plus/windows/_generated/update_schedule.ahk": "2931c8ab7767ba1572e6806ac5d97c2250d7ce1876b082c215157b8b49818529",
 		"static/ergopti_plus/windows/settings/engine/io.ahk": "6db308ea6f09c14ff823d5cf9d880209f0c4b0ae5e0044d2d08f5af63ceb44ec",
-		"static/ergopti_plus/windows/settings/engine/migration/migrate.ahk": "19ca55e744ee55a9529a6e13e6e53a1e2d61a72cfaf54160bebb3608464c221b",
+		"static/ergopti_plus/windows/settings/engine/migration/migrate.ahk": "a08ec2f768e42aa24e3766f17664bb3393152b1b11e867e56a17a0d4a698e890",
 		"static/ergopti_plus/windows/settings/engine/migration/transition_runtime.ahk": "e6b200b7c669e80081348095932f0b12502673942929be01174b08b9e0357616",
 		"static/ergopti_plus/windows/settings/engine/publication/write_lease.ahk": "7d278afefdf2225df01d07100f3359f86ae2675335ea2b8368a71c2f1fa6f7ff",
 		"static/ergopti_plus/windows/core/text/engine/toml/document.ahk": "02498c274c1dde5e626657da7e7c76f8f760917918f2ed99f73ee9d594a4f1fd",
@@ -70,7 +70,7 @@
 	"diagnostic_only": true,
 	"private_cost_fixture_admitted": false,
 	"role": "candidate",
-	"source_pin_base": "7794af1202295cfc0f109251356d699e3561cf75",
+	"source_pin_base": "4f40b77e4641e734d7373ea5f051e052299f70fa",
 	"runtime_qualification": "UNRUN",
 	"source_authority": "Pins are data; actual HEAD/Git object/API/artifact receiving remains independently required."
 }
