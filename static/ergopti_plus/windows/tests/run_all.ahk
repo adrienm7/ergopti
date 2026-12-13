@@ -810,7 +810,7 @@ InstallSendNoOps()
 ; api_remote, prediction_engine) included here to test JSON parsing, profile
 ; lookup, payload building, response parsing, cancel helpers, and engine
 ; debounce / cache logic without any real network calls.
-; models.ahk defines LLM_GetSharedPath which profiles.ahk depends on.
+; defaults.ahk defines LLM_GetSharedPath, which models.ahk and profiles.ahk read.
 _LogBootProgress("loading LLM modules")
 #Include ../ai/engine/settings/models.ahk
 #Include ../ai/engine/defaults.ahk

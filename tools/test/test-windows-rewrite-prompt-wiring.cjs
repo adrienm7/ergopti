@@ -98,14 +98,13 @@ const bodyOf = (source, name) => {
 	return end < 0 ? '' : source.slice(start, end);
 };
 
-// 1. Includes, order and test registration. The entry loads the AI runtime
-// through ai/graph.ahk: its includes take the graph's place, spelled from the
-// entry's folder.
+// 1. Includes, order and test registration. The entry loads the AI action
+// catalogue through ai/catalogue.ahk and the AI runtime through ai/graph.ahk:
+// their includes take their place, spelled from the entry's folder.
+const NESTED_GRAPHS = new Set(['ai/catalogue.ahk', 'ai/graph.ahk']);
 const entry = includesOf(read('ErgoptiPlus.ahk')).flatMap((target) =>
-	target === 'ai/graph.ahk'
-		? includesOf(read('ai/graph.ahk')).map((nested) =>
-				path.posix.normalize(path.posix.join('ai', nested))
-			)
+	NESTED_GRAPHS.has(target)
+		? includesOf(read(target)).map((nested) => path.posix.normalize(path.posix.join('ai', nested)))
 		: [target]
 );
 check(
@@ -153,8 +152,11 @@ for (const [label, list, prefix] of [
 	const translate = position(list, `${prefix}ai/engine/prediction/translate.ahk`);
 	const translateAction = position(list, `${prefix}ai/engine/prediction/translate_action.ahk`);
 	check(
-		translate > visionAction && translateAction > translate && gestures > translateAction,
-		`${label} must include translate.ahk, then translate_action.ahk, after vision_action.ahk and before the gesture actions`
+		translate > vision &&
+			translateAction > translate &&
+			translateAction > visionAction &&
+			gestures > translateAction,
+		`${label} must include translate.ahk after vision.ahk, then translate_action.ahk after vision_action.ahk and before the gesture actions`
 	);
 	const remoteFormats = position(list, `${prefix}ai/engine/api/remote_formats.ahk`);
 	check(
@@ -227,7 +229,7 @@ check(
 	/for _ToneActionId, _ToneStep in LLM_ToneActions\(\) \{/.test(actions),
 	'the llm_tone_* actions must be registered from LLM_ToneActions'
 );
-const toneActions = read('ai/engine/prediction/tone_action.ahk');
+const toneActions = read('ai/engine/prediction/tone.ahk');
 for (const id of [
 	'llm_tone_more_formal',
 	'llm_tone_more_familiar',
@@ -338,8 +340,9 @@ check(
 	'the llm_screen_* actions must be registered from LLM_VisionActions'
 );
 const visionActions = read('ai/engine/prediction/vision_action.ahk');
+const visionCatalogue = read('ai/engine/prediction/vision.ahk');
 for (const id of ['llm_screen_region', 'llm_screen_full']) {
-	check(visionActions.includes(`"${id}", "`), `LLM_VisionActions must declare ${id}`);
+	check(visionCatalogue.includes(`"${id}", "`), `LLM_VisionActions must declare ${id}`);
 }
 const gestureConfig = read('gestures/engine/config.ahk');
 for (const [needle, why] of [
@@ -480,8 +483,8 @@ check(
 
 // 8. "Why this error?" and the selection translation.
 check(
-	visionActions.includes('"llm_screen_error", "region"') &&
-		bodyOf(visionActions, 'LLM_Vision_AnswersKey').includes('"error_answers"'),
+	visionCatalogue.includes('"llm_screen_error", "region"') &&
+		bodyOf(visionCatalogue, 'LLM_Vision_AnswersKey').includes('"error_answers"'),
 	'llm_screen_error must be a region screen action drafting error_answers'
 );
 check(

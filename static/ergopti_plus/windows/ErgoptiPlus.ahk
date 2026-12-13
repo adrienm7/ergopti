@@ -672,6 +672,8 @@ if KbdRegister_IsInvocation()
 	KbdRegister_Main()
 KLPF_InitializeCleanup()
 
+; The AI action catalogue the gestures and the picker read: ai/catalogue.ahk.
+#Include ai/catalogue.ahk
 ; The AI runtime (providers, prediction, agent, IA menu): ai/graph.ahk.
 #Include ai/graph.ahk
 ; Closes the include graph: every module's top-level initialiser has now run.

@@ -122,7 +122,7 @@ function runtimeSymbols(runtime) {
 	for (const file of runtime) {
 		const source = codeOnly(fs.readFileSync(file, 'utf8'));
 		for (const match of source.matchAll(
-			/^(?:class[ \t]+([A-Za-z_]\w*)|([A-Za-z_]\w*)\([^)\n]*\)[ \t]*(?:\{|=>|$))/gm
+			/^(?:class[ \t]+([A-Za-z_]\w*)|([A-Za-z_]\w*)\([^)\n]*\)[ \t]*(?:\{|=>|\n[ \t]*\{))/gm
 		)) {
 			const name = match[1] || match[2];
 			if (!NOT_NAMES.has(name.toLowerCase())) symbols.add(name);

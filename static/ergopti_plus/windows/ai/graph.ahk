@@ -16,8 +16,9 @@
 ;    (LLM_GetSharedPath) and those whose state maps read the defaults.
 ; 3. The pieces read without the runtime stay outside: the action gate, the
 ;    token encryption the proxy uses, the navigation event owner, the
-;    automation adapter, the defaults reader and the prompt editor are
-;    included by the entry or their callers before this file.
+;    automation adapter, the defaults reader, the prompt editor and the
+;    action catalogue (ai/catalogue.ahk) are included by the entry or their
+;    callers before this file.
 ;    tools/test/test-ahk-ai-runtime-boundary.cjs ratchets the references from
 ;    the rest of the driver into this graph.
 ; ==============================================================================
@@ -30,7 +31,6 @@
 #Include engine/api/ollama.ahk
 #Include engine/prediction/rewrite.ahk
 #Include engine/api/parser.ahk
-#Include engine/api/remote_formats.ahk
 #Include ../../_shared/ai/data/local_server_auth.ahk
 #Include ../../_shared/ai/data/api_url_template.ahk
 #Include ../../_shared/ai/data/model_capabilities.ahk
@@ -48,15 +48,8 @@
 ; prediction_engine.ahk and menu_llm.ahk initialise their state maps.
 LLM_Defaults_Load()
 BootProfile_Stamp("LLM defaults loaded")
-#Include ../_generated/llm_profiles_data.ahk
-#Include engine/settings/profiles.ahk
-#Include engine/api/option_validation.ahk
-#Include engine/prediction/prompt_action.ahk
-#Include engine/prediction/tone.ahk
 #Include engine/prediction/tone_action.ahk
-#Include engine/prediction/vision.ahk
 #Include engine/prediction/vision_action.ahk
-#Include engine/prediction/translate.ahk
 #Include engine/prediction/translate_action.ahk
 #Include engine/agent/agent.ahk
 #Include engine/agent/connectors.ahk
