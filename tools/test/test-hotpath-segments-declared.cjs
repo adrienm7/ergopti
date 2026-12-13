@@ -222,7 +222,10 @@ const BOOT_STAMPS = [
 	'Hotstring engine initialised'
 ];
 
-const entry = fs.readFileSync(path.join(WIN, 'ErgoptiPlus.ahk'), 'utf8');
+// The AI runtime's include graph (ai/graph.ahk) stamps inside the entry's span.
+const entry = ['ErgoptiPlus.ahk', 'ai/graph.ahk']
+	.map((file) => fs.readFileSync(path.join(WIN, file), 'utf8'))
+	.join('\n');
 const stamped = [...entry.matchAll(/BootProfile_Stamp\(\s*"([^"]+)"/g)].map((m) => m[1]);
 
 if (stamped.length === 0) {

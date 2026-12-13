@@ -98,8 +98,20 @@ const bodyOf = (source, name) => {
 	return end < 0 ? '' : source.slice(start, end);
 };
 
-// 1. Includes, order and test registration.
-const entry = includesOf(read('ErgoptiPlus.ahk'));
+// 1. Includes, order and test registration. The entry loads the AI runtime
+// through ai/graph.ahk: its includes take the graph's place, spelled from the
+// entry's folder.
+const entry = includesOf(read('ErgoptiPlus.ahk')).flatMap((target) =>
+	target === 'ai/graph.ahk'
+		? includesOf(read('ai/graph.ahk')).map((nested) =>
+				path.posix.normalize(path.posix.join('ai', nested))
+			)
+		: [target]
+);
+check(
+	entry.includes('ai/engine/bridge.ahk'),
+	'ErgoptiPlus.ahk must include the AI runtime through ai/graph.ahk'
+);
 const runAll = includesOf(read('tests/run_all.ahk'));
 const bench = includesOf(read('tests/bench_parity_process_prediction.ahk'));
 const position = (list, target) => list.indexOf(target);

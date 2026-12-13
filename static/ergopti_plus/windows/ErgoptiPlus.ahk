@@ -672,51 +672,8 @@ if KbdRegister_IsInvocation()
 	KbdRegister_Main()
 KLPF_InitializeCleanup()
 
-#Include _generated/prompt_builder.ahk
-#Include ai/engine/api/common.ahk
-#Include ai/engine/api/token_crypto.ahk
-#Include ai/engine/api/ollama.ahk
-#Include ai/engine/prediction/rewrite.ahk
-#Include ai/engine/api/parser.ahk
-#Include ai/engine/api/remote_formats.ahk
-#Include ..\_shared\ai\data\local_server_auth.ahk
-#Include ..\_shared\ai\data\api_url_template.ahk
-#Include ..\_shared\ai\data\model_capabilities.ahk
-#Include ..\_shared\ai\data\thinking_off.ahk
-#Include ..\_shared\ai\data\local_server_fingerprint.ahk
-#Include ..\_shared\ai\data\local_server_discovery.ahk
-#Include ..\_shared\ai\data\local_server_ports.ahk
-#Include ..\_shared\ai\data\local_server_menu.ahk
-#Include ai/engine/local_servers/models.ahk
-#Include ai/engine/local_servers/port_scan.ahk
-#Include ai/engine/local_servers/local_servers.ahk
-#Include ai/engine/api/remote.ahk
-#Include ai/engine/settings/models.ahk
-; LLM_GetSharedPath is now available — load the cross-platform defaults before
-; prediction_engine.ahk and menu_llm.ahk initialise their state maps.
-LLM_Defaults_Load()
-BootProfile_Stamp("LLM defaults loaded")
-#Include _generated/llm_profiles_data.ahk
-#Include ai/engine/settings/profiles.ahk
-#Include ai/engine/api/option_validation.ahk
-#Include ai/engine/prediction/prompt_action.ahk
-#Include ai/engine/prediction/tone.ahk
-#Include ai/engine/prediction/tone_action.ahk
-#Include ai/engine/prediction/vision.ahk
-#Include ai/engine/prediction/vision_action.ahk
-#Include ai/engine/prediction/translate.ahk
-#Include ai/engine/prediction/translate_action.ahk
-#Include ai/engine/agent/agent.ahk
-#Include ai/engine/agent/connectors.ahk
-#Include ai/engine/agent/action.ahk
-#Include ai/engine/prediction/engine.ahk
-#Include ai/engine/bridge.ahk
-#Include ai/engine/ollama/webview.ahk
-#Include ai/engine/ollama/install_files_port.ahk
-#Include ai/engine/ollama/deps_checker.ahk
-#Include core/ui/ui/tooltip/tooltip_llm.ahk
-#Include ai/ui/menu/_index.ahk
-#Include ai/ui/model_browser/init.ahk
+; The AI runtime (providers, prediction, agent, IA menu): ai/graph.ahk.
+#Include ai/graph.ahk
 ; Closes the include graph: every module's top-level initialiser has now run.
 BootProfile_Stamp("Module includes initialised")
 
