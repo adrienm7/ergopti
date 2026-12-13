@@ -100,10 +100,11 @@ for arg in "$@"; do
 				# root cannot read a user's FUSE mount, which is where the AppImage's
 				# files are: pkexec gets a private copy of the privileged part.
 				setup_root="$(mktemp -d "${TMPDIR:-/tmp}/ergopti-permissions.XXXXXX")"
-				mkdir -p "$setup_root/install" "$setup_root/_generated"
+				mkdir -p "$setup_root/install/uinput" "$setup_root/_generated"
 				cp -- "$DRIVER_ROOT/install/setup_permissions.sh" "$DRIVER_ROOT/install/messages.sh" \
-					"$DRIVER_ROOT/install/99-ergopti-uinput.rules" "$DRIVER_ROOT/install/ergopti-uinput.conf" \
 					"$setup_root/install/"
+				cp -- "$DRIVER_ROOT/install/uinput/99-ergopti-uinput.rules" "$DRIVER_ROOT/install/uinput/ergopti-uinput.conf" \
+					"$setup_root/install/uinput/"
 				cp -R -- "$DRIVER_ROOT/_generated/shell_messages" "$setup_root/_generated/"
 				chmod -R a+rX "$setup_root"
 			fi

@@ -797,8 +797,12 @@ show-session) case "$2" in
 	const installDirectory = path.join(sandbox, 'install');
 	provideShellMessages(installDirectory);
 	const script = path.join(installDirectory, 'setup.sh');
+	fs.mkdirSync(path.join(installDirectory, 'uinput'));
 	for (const name of ['99-ergopti-uinput.rules', 'ergopti-uinput.conf']) {
-		fs.copyFileSync(path.join(path.dirname(sourcePath), name), path.join(installDirectory, name));
+		fs.copyFileSync(
+			path.join(path.dirname(sourcePath), 'uinput', name),
+			path.join(installDirectory, 'uinput', name)
+		);
 	}
 	fs.writeFileSync(
 		script,
@@ -1005,7 +1009,12 @@ show-session) case "$2" in
 	const launcher = path.join(sandbox, 'installed/install/launch.sh');
 	provideShellMessages(path.dirname(launcher));
 	// The privileged payload a portable launch copies for pkexec.
-	for (const name of ['setup_permissions.sh', '99-ergopti-uinput.rules', 'ergopti-uinput.conf'])
+	fs.mkdirSync(path.join(path.dirname(launcher), 'uinput'), { recursive: true });
+	for (const name of [
+		'setup_permissions.sh',
+		'uinput/99-ergopti-uinput.rules',
+		'uinput/ergopti-uinput.conf'
+	])
 		fs.copyFileSync(
 			path.join(ROOT, 'static/ergopti_plus/linux/install', name),
 			path.join(path.dirname(launcher), name)
@@ -1038,7 +1047,7 @@ else echo "users input uinput"; fi`
 	stub(
 		'pkexec',
 		logCall +
-			'\nfor f in setup_permissions.sh messages.sh 99-ergopti-uinput.rules ergopti-uinput.conf; do' +
+			'\nfor f in setup_permissions.sh messages.sh uinput/99-ergopti-uinput.rules uinput/ergopti-uinput.conf; do' +
 			' [ -f "${2%/*}/$f" ] || exit 70; done\n' +
 			'[ -d "${2%/*}/../_generated/shell_messages" ] || exit 70\n' +
 			'case "$2" in "$LAUNCH_ROOT"/*) echo "pkexec-in-driver-root" >> "$CALL_LOG";; esac\nexit 126'

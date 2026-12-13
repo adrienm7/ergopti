@@ -433,7 +433,7 @@ try {
 		]) {
 			assert.deepEqual(
 				fs.readFileSync(path.join(pkgdir, destination)),
-				fs.readFileSync(path.join(library, 'install', source))
+				fs.readFileSync(path.join(library, 'install', 'uinput', source))
 			);
 		}
 	});

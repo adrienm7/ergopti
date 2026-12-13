@@ -81,9 +81,9 @@ DESKTOP
 
   # Permission files belong to the package manager; lifecycle hooks apply them
   # and enroll graphical users through the existing privileged owner.
-  install -Dm644 "$bundle/linux/install/99-ergopti-uinput.rules" \
+  install -Dm644 "$bundle/linux/install/uinput/99-ergopti-uinput.rules" \
     "$pkgdir/etc/udev/rules.d/99-ergopti-uinput.rules"
-  install -Dm644 "$bundle/linux/install/ergopti-uinput.conf" \
+  install -Dm644 "$bundle/linux/install/uinput/ergopti-uinput.conf" \
     "$pkgdir/etc/modules-load.d/ergopti-uinput.conf"
 
   # The desktop uses the same packaged logo as the tray, at its real size.

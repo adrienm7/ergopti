@@ -90,7 +90,7 @@
 	},
 	"linux.code_oversized": {
 		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
-		"entries": ["linux/install"]
+		"entries": []
 	},
 	"linux.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",

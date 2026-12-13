@@ -87,8 +87,8 @@ bash "$SCRIPT_DIR/write_build_stamp.sh" verify "$DEB_ROOT/usr/lib/ergopti/_share
 VERSION=$(node "$SCRIPT_DIR/linux-package-version.cjs" deb "$DEB_ROOT/usr/lib/ergopti/_shared" "$PROJECT_ROOT/package.json")
 DEB_FILE="$BUILD_DIR/${PACKAGE_NAME}_${VERSION}_${ARCH}.deb"
 echo "Package: $PACKAGE_NAME $VERSION ($ARCH)"
-install -D -m 644 "$BUILD_DIR/linux/install/99-ergopti-uinput.rules" "$DEB_ROOT/etc/udev/rules.d/99-ergopti-uinput.rules"
-install -D -m 644 "$BUILD_DIR/linux/install/ergopti-uinput.conf" "$DEB_ROOT/etc/modules-load.d/ergopti-uinput.conf"
+install -D -m 644 "$BUILD_DIR/linux/install/uinput/99-ergopti-uinput.rules" "$DEB_ROOT/etc/udev/rules.d/99-ergopti-uinput.rules"
+install -D -m 644 "$BUILD_DIR/linux/install/uinput/ergopti-uinput.conf" "$DEB_ROOT/etc/modules-load.d/ergopti-uinput.conf"
 
 # The private runtime the AppImage stages on the oldest supported LTS: LuaJIT,
 # luv, luafilesystem, luaposix, curl, sqlite3, openssl and zstd run from here,

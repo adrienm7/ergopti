@@ -108,8 +108,8 @@ VERSION=$(node "$SCRIPT_DIR/linux-package-version.cjs" rpm "$INSTALL_ROOT/usr/li
 mv "$INSTALL_ROOT" "$RPM_ROOT/BUILD/ergopti-$VERSION"
 INSTALL_ROOT="$RPM_ROOT/BUILD/ergopti-$VERSION"
 echo "Package: $PACKAGE_NAME $VERSION-$RELEASE ($ARCH)"
-install -D -m 644 "$BUILD_DIR/linux/install/99-ergopti-uinput.rules" "$INSTALL_ROOT/etc/udev/rules.d/99-ergopti-uinput.rules"
-install -D -m 644 "$BUILD_DIR/linux/install/ergopti-uinput.conf" "$INSTALL_ROOT/etc/modules-load.d/ergopti-uinput.conf"
+install -D -m 644 "$BUILD_DIR/linux/install/uinput/99-ergopti-uinput.rules" "$INSTALL_ROOT/etc/udev/rules.d/99-ergopti-uinput.rules"
+install -D -m 644 "$BUILD_DIR/linux/install/uinput/ergopti-uinput.conf" "$INSTALL_ROOT/etc/modules-load.d/ergopti-uinput.conf"
 
 
 # ----------------------------------------------------------------------
