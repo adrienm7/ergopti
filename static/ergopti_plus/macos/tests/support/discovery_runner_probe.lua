@@ -20,9 +20,8 @@ local scans = {}
 local groups = {
 	["tests/meta"] = { { "harness", "directory" } },
 	["tests/meta/harness"] = { { "test_runner_fixture_selection.lua", "file" } },
-	["tests/unit"] = { { "modules", "directory" } },
-	["tests/unit/modules"] = { { "keymap", "directory" } },
-	["tests/unit/layouts/engine"] = { { "layout", "directory" } },
+	["tests/unit"] = { { "layouts", "directory" } },
+	["tests/unit/layouts"] = { { "engine", "directory" } },
 	["tests/unit/layouts/engine"] = { { "test_input_sources_bounded_mutations.lua", "file" } },
 }
 
