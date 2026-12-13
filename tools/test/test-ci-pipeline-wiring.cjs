@@ -7074,8 +7074,8 @@ for (const [what, from, to] of [
 		'release secret handed to native Sparkle tools',
 		sparkleToolBody,
 		sparkleToolBody.replace(
-			"          SPARKLE_VERSION: '2.9.2'",
-			"          SPARKLE_VERSION: '2.9.2'\n          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}"
+			"          SPARKLE_VERSION: '2.9.5'",
+			"          SPARKLE_VERSION: '2.9.5'\n          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}"
 		)
 	],
 	[
@@ -7088,8 +7088,8 @@ for (const [what, from, to] of [
 		'release secret handed to the Build signer',
 		sparkleBuildBody,
 		sparkleBuildBody.replace(
-			"          SPARKLE_VERSION: '2.9.2'",
-			"          SPARKLE_VERSION: '2.9.2'\n          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}"
+			"          SPARKLE_VERSION: '2.9.5'",
+			"          SPARKLE_VERSION: '2.9.5'\n          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}"
 		)
 	]
 ]) {

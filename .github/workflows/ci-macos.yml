@@ -1821,7 +1821,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'item36-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) }}
         shell: bash
         env:
-          SPARKLE_VERSION: '2.9.2'
+          SPARKLE_VERSION: '2.9.5'
         run: |
           set -euo pipefail
           curl -fsSLo "$RUNNER_TEMP/Sparkle.tar.xz" \
@@ -2026,7 +2026,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
         shell: bash
         env:
-          SPARKLE_VERSION: '2.9.2'
+          SPARKLE_VERSION: '2.9.5'
         run: |
           set -euo pipefail
           curl -fsSLo /tmp/Sparkle.tar.xz \
@@ -2567,7 +2567,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && (inputs.release) }}
         shell: bash
         env:
-          SPARKLE_VERSION: '2.9.2'
+          SPARKLE_VERSION: '2.9.5'
         run: |
           set -euo pipefail
           curl -fsSLo /tmp/Sparkle.tar.xz \

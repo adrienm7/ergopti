@@ -1140,7 +1140,7 @@ function nativeSparkleFixtureProblems(steps, fixture) {
 				'The public native signing tool must be installed unconditionally after package admission and strictly.'
 			);
 		for (const token of [
-			"SPARKLE_VERSION: '2.9.2'",
+			"SPARKLE_VERSION: '2.9.5'",
 			'curl -fsSLo /tmp/Sparkle.tar.xz',
 			'tar -xJf /tmp/Sparkle.tar.xz -C /tmp/sparkle-dist',
 			'SIGN_UPDATE=/tmp/sparkle-dist/bin/sign_update'
@@ -1236,7 +1236,7 @@ const nativeSparkleControls = [
 		'unpinned tool',
 		nativeSparkleSteps.map((step) => ({
 			...step,
-			body: step.body.replace("SPARKLE_VERSION: '2.9.2'", "SPARKLE_VERSION: 'unqualified'")
+			body: step.body.replace("SPARKLE_VERSION: '2.9.5'", "SPARKLE_VERSION: 'unqualified'")
 		})),
 		nativeSparkleFixture,
 		true

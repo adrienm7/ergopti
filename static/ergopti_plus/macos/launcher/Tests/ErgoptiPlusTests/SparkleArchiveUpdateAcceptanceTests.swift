@@ -1369,7 +1369,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		try privateDirectory(cache)
 		cacheOwned = true
 		let framework = Bundle(for: SPUUpdater.self)
-		guard framework.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == "2.9.2",
+		guard framework.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String == "2.9.5",
 			let signer = ProcessInfo.processInfo.environment["SIGN_UPDATE"], manager.isExecutableFile(atPath: signer) else {
 			throw Failure.prerequisite("pinned-native-sparkle-tools")
 		}
