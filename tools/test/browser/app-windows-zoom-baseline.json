@@ -1,12 +1,5 @@
 {
 	"action_picker | contents | spacing | text-overlap": 1,
-	"hotstring_editor | duplicate trigger | reflow-320 | text-overlap": 8,
-	"hotstring_editor | duplicate trigger | spacing | text-overlap": 5,
-	"hotstring_editor | duplicate trigger | zoom-4x | text-overlap": 4,
-	"hotstring_editor | entry form | reflow-320 | text-overlap": 1,
-	"hotstring_editor | entry form | spacing | text-overlap": 1,
-	"hotstring_editor | entry form with the template panel open | reflow-320 | text-overlap": 1,
-	"hotstring_editor | entry form with the template panel open | spacing | text-overlap": 1,
 	"hotstring_editor | keyboard move | reflow-320 | text-overlap": 1,
 	"hotstring_editor | keyboard move | zoom-4x | text-overlap": 1
 }

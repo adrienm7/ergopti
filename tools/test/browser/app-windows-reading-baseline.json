@@ -1,8 +1,5 @@
 {
 	"action_picker | contents | linked | text-overlap": 1,
 	"field_report | done | linked | text-overlap": 5,
-	"hotstring_editor | duplicate trigger | linked | text-overlap": 9,
-	"hotstring_editor | entry form | linked | text-overlap": 1,
-	"hotstring_editor | entry form with the template panel open | linked | text-overlap": 1,
 	"model_browser | unfolded | linked | text-overlap": 5
 }

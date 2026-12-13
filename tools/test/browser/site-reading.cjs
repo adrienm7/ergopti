@@ -365,10 +365,9 @@ function measureReading(options) {
 					: [second.element, first.element];
 			// Both lines under a third opaque overlay holding neither (a
 			// confirmation over a dialog over the page): neither is drawn there.
+			const above = (element) => (depth(element) === -1 ? stack.length : depth(element));
 			if (
-				depth(first.element) === -1 &&
-				depth(second.element) === -1 &&
-				stack.some((node) => {
+				stack.slice(0, Math.min(above(first.element), above(second.element))).some((node) => {
 					if (!opaque(node)) return false;
 					const overlay = overlayOf(node);
 					return (
@@ -405,26 +404,37 @@ function measureReading(options) {
 			return coveredBy(first.element, second.element) || coveredBy(second.element, first.element);
 		};
 		lines.sort((a, b) => a.rect.top - b.rect.top);
+		// An inert box is painted where it is but no hit test reaches it: a
+		// page made inert under a dialog, itself inert under a confirmation,
+		// left both lines out of every stack, so the dialog's opaque surface
+		// between them went unseen. The hit tests run with the inert
+		// attributes lifted, then restored, so they see what is painted.
+		const inert = Array.from(document.querySelectorAll('[inert]'));
+		for (const element of inert) element.inert = false;
 		// One entry per pair of elements, so a report names both sides.
 		const overlapping = new Map();
-		for (let i = 0; i < lines.length; i++) {
-			const a = lines[i];
-			for (let j = i + 1; j < lines.length && lines[j].rect.top < a.rect.bottom; j++) {
-				const b = lines[j];
-				if (a.element === b.element) continue;
-				if (a.element.contains(b.element) || b.element.contains(a.element)) continue;
-				const height = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
-				const width = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
-				const shorter = Math.min(a.rect.lineHeight, b.rect.lineHeight);
-				if (
-					height >= shorter * options.overlapShare &&
-					width > options.overlapWidth &&
-					!underOverlay(a, b)
-				) {
-					const pair = [describe(a.element), describe(b.element)].sort().join(' ↔ ');
-					overlapping.set(pair, true);
+		try {
+			for (let i = 0; i < lines.length; i++) {
+				const a = lines[i];
+				for (let j = i + 1; j < lines.length && lines[j].rect.top < a.rect.bottom; j++) {
+					const b = lines[j];
+					if (a.element === b.element) continue;
+					if (a.element.contains(b.element) || b.element.contains(a.element)) continue;
+					const height = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+					const width = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
+					const shorter = Math.min(a.rect.lineHeight, b.rect.lineHeight);
+					if (
+						height >= shorter * options.overlapShare &&
+						width > options.overlapWidth &&
+						!underOverlay(a, b)
+					) {
+						const pair = [describe(a.element), describe(b.element)].sort().join(' ↔ ');
+						overlapping.set(pair, true);
+					}
 				}
 			}
+		} finally {
+			for (const element of inert) element.inert = true;
 		}
 		found['text-overlap'] = Array.from(overlapping.keys()).sort();
 	}

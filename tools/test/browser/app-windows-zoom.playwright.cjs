@@ -200,12 +200,15 @@ async function measureState(browser, origin, target, state, mode) {
 
 // The overlap measure's own proof: a page line under a dialog's line, both
 // made inert (no hit test reaches them) under a confirmation laid over them,
-// is drawn nowhere and must not count; two lines drawn over each other in
-// the open must count once.
+// is drawn nowhere and must not count, nor two of the dialog's lines drawn
+// over each other there; two lines drawn over each other in the open must
+// count once.
 const OVERLAP_PROOF_PAGE = `<!doctype html><html lang="en"><body style="margin:0;font:16px sans-serif">
 <p inert style="position:absolute;top:10px;left:10px;margin:0">Page text under both overlays</p>
 <div role="dialog" inert style="position:fixed;top:0;left:0;width:100%;height:300px;background:#fff">
-<p style="position:absolute;top:10px;left:10px;margin:0">Dialog text over the page</p></div>
+<p style="position:absolute;top:10px;left:10px;margin:0">Dialog text over the page</p>
+<p style="position:absolute;top:60px;left:10px;margin:0">Dialog line one</p>
+<p style="position:absolute;top:60px;left:10px;margin:0">Dialog line two</p></div>
 <div role="alertdialog" style="position:fixed;top:0;left:0;width:100%;height:300px;background:#fff">
 <p style="position:absolute;top:200px;left:10px;margin:0">Confirmation</p></div>
 <p style="position:absolute;top:400px;left:10px;margin:0">Left words drawn</p>
