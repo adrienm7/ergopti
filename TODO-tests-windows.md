@@ -383,6 +383,11 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 - [ ] <!-- field-point: api_entry_other_account --> Restored API entry under another account (2026-11-13): restore a configuration backup holding a DPAPI API key
       under a second Windows account; the entry is greyed with « Edit » only, and a new key makes it work.
 - [ ] <!-- field-point: ai_agent_submenu --> AI Agent submenu: an installed driver shows its composed menu.
+- [ ] <!-- field-point: ai_off_exe_pair --> The two release exes (docs/design/windows-ai-parse-split.md, step 6d): put a release's
+      `ErgoptiPlus.exe` and `ErgoptiPlus_ai_off.exe` in one folder, AI and agent mode off. The first start runs the full
+      exe; the reload after it runs `ErgoptiPlus_ai_off.exe` (Task Manager), whose IA menu is greyed with the AI switch
+      live; turning the AI on reloads into the full exe. Rename or delete the AI-off exe: the full exe keeps running
+      and says nothing. Uninstall from either exe recycles both. Both show the same publisher (Properties).
 - [ ] <!-- field-point: remote_authentication --> Remote authentication: exercise real IBM and Google token services; local request/refusal tests do not qualify
       their live responses.
 

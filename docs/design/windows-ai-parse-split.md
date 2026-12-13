@@ -201,24 +201,39 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
      ships both. The bundle sweep counts either image as a live owner (same
      bundle folder and stamp). Workers re-run the running exe, which holds
      their code. Left: the registry cache's identity hashes the running exe,
-     so it is rebuilt once at each switch between the exes; uninstall removes
-     the running exe only (6c).
-   - **6c, release and updater:** sign both (SignPath artifact configuration,
-     PFX path, unsigned-stable receipt, `update-asset-signature` for both),
-     list both in `ci-release.yml` and the release body, and let the updater
-     download, verify and swap both together (swap worker and recovery
-     descriptors), relaunching through the selection; the source seal and
-     `windows-exe-av-sites.json` follow the touched updater sources. First:
-     `assets-windows` already uploads `ErgoptiPlus_ai_off.exe` (6a), and
-     `ci-release.yml` attaches every file of `release-assets`: the release
-     removes it there until it is signed with the full exe (the
-     unsigned-stable receipt in `windows-stable-signing.cjs` binds one digest
-     today) and listed in the notes. The
-     uninstaller (`ergopti_uninstall.ps1`, `uninstall.ahk`) recycles only the
-     running exe: it removes the twin too.
-   - **6d:** the field run boots both exes; the live check
-     `ai-off-variant-switch-on` (source run, quiet desktop) gains a compiled
-     twin.
+     so it is rebuilt once at each switch between the exes.
+   - **6c, signing, release and uninstall: done** (`0ae8bee00e`, 2026-12-13).
+     The SignPath configuration (`ergoptiplus-exe`, to paste again in
+     SignPath: it now names both exes) and the PFX branch sign and verify
+     both; `release-sign` writes `ErgoptiPlus_ai_off.exe.sig`; the unsigned
+     stable receipt (schema 2) binds both digests. The release requires both
+     exes and both signatures and lists the AI-off exe in the notes. The
+     uninstaller names the other exe of the pair (`UninstallTwinExecutable`),
+     hashes it at confirmation, and the worker refuses a changed twin before
+     authorization, then recycles it with its login shortcuts after the
+     running exe.
+   - **6c, updater: left.** The updater still downloads and swaps the full
+     exe only, so an updated pair runs the full exe (the version check of
+     `AiOffVariant_ChooseExe` refuses the stale twin) until the user puts the
+     new twin beside it. Plan: `Updater_DownloadAndInstall` finds
+     `Identifiers.App.EXE_AI_OFF` with `_Updater_FindAsset` and
+     `AssetSignature_AllowsInstall` like the full exe (a release without it
+     installs the full exe alone and removes the stale twin); the staging
+     worker (`vendor/ergopti_updater_staging.ps1`) downloads and verifies it as
+     a second parent-owned staged file (`_Updater_AcquireStagingArtifacts`
+     allocates one exe and the swap script today, with their identities in the
+     transport); the swap worker (`vendor/ergopti_updater_swap.ps1`) takes
+     `-NewTwin`/`-TwinExe`, replaces the twin with `[IO.File]::Replace` to a
+     `.bak` just after the full exe and before `StartReady`, and restores it
+     from that `.bak` in its rollback loop; a failed twin step deletes the
+     twin rather than failing the update, since a missing twin runs the full
+     exe. Then reseal the updater sources and update
+     `windows-exe-av-sites.json` for the touched workers.
+   - **6d:** the field point `ai_off_exe_pair` (TODO-tests-windows.md) checks
+     a release's two exes by hand; the field run drives a source run and has
+     no compiled pair, and the launch job of `ci-windows.yml` boots the AI-off
+     exe on every run. Left: a compiled twin for the live check
+     `ai-off-variant-switch-on`.
 
 7. **Measure** live reloads with the AI off, before and after, interleaved.
    First figures, 2026-12-13, the maintainer's configuration on his PC
@@ -228,8 +243,14 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    paired median. The live driver's reloads (one full boot selects the
    variant, the next one loads it) are still to be timed.
 
-**Resume here:** step 6c (signing, release, updater and uninstall of both
-exes), then 6d and the live reload timing of step 7.
+**Resume here:** step 6c's updater (plan above), then the compiled twin of
+`ai-off-variant-switch-on`, then the live reload timing of step 7: with the
+AI and the agent mode off on the installed driver, run
+`powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1 -NoPush`
+twice in a row (the first reload settles the variant, the second loads it)
+and compare the `driver_reload` durations with a run whose AI is on; for the
+isolated figure, `node tools/dev/bench-ahk-startup.cjs --ai-off-interleave --samples=6`
+on a quiet PC.
 
 ## Decisions
 
