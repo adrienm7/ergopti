@@ -1293,8 +1293,12 @@ details.cmd-help[open] summary::before {
 	bottom: 20px;
 	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 	display: none;
+	flex-wrap: wrap;
 	gap: 12px;
 	left: 50%;
+	/* Never wider than the window: at 400 % zoom (WCAG 1.4.10) its count and
+	   buttons wrap onto a second row instead of being cut at both edges. */
+	max-width: calc(100vw - 16px);
 	padding: 8px 12px;
 	position: fixed;
 	transform: translateX(-50%);
@@ -1472,9 +1476,12 @@ details.tpl-panel.tpl-disabled summary {
 	width: 100%;
 }
 
+/* One column no wider than the panel: a long token or sample wraps inside
+   its row instead of pushing the list sideways (WCAG 1.4.10). */
 .tpl-groups {
 	display: grid;
 	gap: 10px;
+	grid-template-columns: minmax(0, 1fr);
 	list-style: none;
 	margin: 0;
 	max-height: 260px;
@@ -1493,6 +1500,7 @@ details.tpl-panel.tpl-disabled summary {
 .tpl-tokens {
 	display: grid;
 	gap: 4px;
+	grid-template-columns: minmax(0, 1fr);
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -1510,6 +1518,7 @@ details.tpl-panel.tpl-disabled summary {
 	font-size: 11px;
 	gap: 2px;
 	min-height: 44px;
+	overflow-wrap: anywhere;
 	padding: 5px 8px;
 	text-align: start;
 	width: 100%;
