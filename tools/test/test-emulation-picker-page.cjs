@@ -167,7 +167,15 @@ assert.equal(
 	strings['emulation_picker.current'],
 	'and says it is in use'
 );
-assert.equal(elements.search.attributes['aria-activedescendant'], 'choice-1', 'the field names it');
+// The list names the active choice; the field taking the focus does not, so a
+// reader says the field's name and role (NVDA and Orca read the choice instead,
+// 2026-12-13), until the arrows or the search move the choice from there.
+assert.equal(elements.choices.attributes['aria-activedescendant'], 'choice-1', 'the list names it');
+assert.equal(
+	elements.search.attributes['aria-activedescendant'],
+	undefined,
+	'the field is read as itself when the page opens'
+);
 assert.equal(
 	sandbox.document.activeElement,
 	elements.search,
@@ -200,6 +208,18 @@ assert.deepEqual(messages, ['ready'], 'clearing the search sends nothing');
 assert.equal(activeLabel(), 'Ergopti', 'a cleared search starts at the top');
 key('ArrowDown');
 assert.equal(activeLabel(), 'Ergopti+');
+assert.equal(
+	elements.search.attributes['aria-activedescendant'],
+	'choice-1',
+	'an arrow in the field makes the field name the choice it moved to'
+);
+fire(elements.search, 'focus');
+assert.equal(
+	elements.search.attributes['aria-activedescendant'],
+	undefined,
+	'the field taking the focus again is read as itself'
+);
+assert.equal(elements.choices.attributes['aria-activedescendant'], 'choice-1');
 key('ArrowUp');
 key('ArrowUp');
 assert.equal(activeLabel(), 'Ergo-L', 'up from the first wraps to the last');

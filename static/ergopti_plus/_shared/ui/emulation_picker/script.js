@@ -13,6 +13,8 @@
  * 1. A combobox: the focus stays in the search field while the arrows move the
  *    active choice (aria-activedescendant), so typing and choosing never fight
  *    over the focus. The list takes the focus too (Tab), with the same keys.
+ *    The field names the active choice only once the user moved it from
+ *    there, so a reader announces the field itself when it takes the focus.
  * 2. The search ignores case and accents and reads the name and the id, so
  *    « bepo » finds « BÉPO ».
  * 3. The choice in force starts active and says so in its row.
@@ -24,6 +26,12 @@
 	var busy = false;
 	var query = '';
 	var active = 0;
+	// Whether the field names the active choice: only once the arrows or the
+	// search moved it from there. A field that took the focus already naming it
+	// was read as that choice (« Layout to emulate, list, Ergopti+ in use, 2 of
+	// 5 »), never as the search field, and the list then taking the focus on the
+	// same choice was read as nothing (NVDA and Orca, 2026-12-13).
+	var fieldPoints = false;
 	var el = function (id) {
 		return document.getElementById(id);
 	};
@@ -77,9 +85,10 @@
 			}
 			list.appendChild(row);
 		});
-		// The field and the list both name the active choice: each can hold the focus.
+		// The list names the active choice; the field once the user moved it there.
 		[el('search'), list].forEach(function (owner) {
-			if (shown.length) owner.setAttribute('aria-activedescendant', 'choice-' + active);
+			if (shown.length && (owner === list || fieldPoints))
+				owner.setAttribute('aria-activedescendant', 'choice-' + active);
 			else owner.removeAttribute('aria-activedescendant');
 		});
 		el('btn-choose').disabled = busy || !shown.length;
@@ -132,7 +141,13 @@
 	el('search').addEventListener('input', function () {
 		query = el('search').value;
 		active = 0;
+		fieldPoints = true;
 		render();
+	});
+	// Taking the focus, the field is read as itself, by its name and role.
+	el('search').addEventListener('focus', function () {
+		fieldPoints = false;
+		el('search').removeAttribute('aria-activedescendant');
 	});
 	/**
 	 * Moves the active choice with the arrows and chooses it with Enter, from the
@@ -146,6 +161,7 @@
 			event.preventDefault();
 			if (!count) return;
 			active = (active + (event.key === 'ArrowDown' ? 1 : count - 1)) % count;
+			if (event.currentTarget === el('search')) fieldPoints = true;
 			render();
 		} else if (
 			event.key === 'PageDown' ||
@@ -158,6 +174,7 @@
 				return;
 			event.preventDefault();
 			active = event.key === 'PageDown' || event.key === 'End' ? count - 1 : 0;
+			if (event.currentTarget === el('search')) fieldPoints = true;
 			render();
 		} else if (
 			event.key === 'Enter' ||
