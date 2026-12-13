@@ -355,11 +355,22 @@ async function main(args = process.argv.slice(2)) {
 	].filter((target) => !only || only.includes(target.id));
 	assert.ok(targets.length > 0, 'No target selected');
 
-	// Screen readers do not read a headless browser.
-	const browser = await playwright[engine].launch({
-		headless: readerName === 'dry',
-		args: engine === 'chromium' ? ['--force-renderer-accessibility'] : []
-	});
+	const started = Date.now();
+	// The reader first, then the browser: a browser started before the
+	// accessibility bus and the reader are up (Orca's AT-SPI registry) is
+	// registered late or not at all, and the reader misses its first windows.
+	await reader.start();
+	let browser;
+	try {
+		// Screen readers do not read a headless browser.
+		browser = await playwright[engine].launch({
+			headless: readerName === 'dry',
+			args: engine === 'chromium' ? ['--force-renderer-accessibility'] : []
+		});
+	} catch (error) {
+		await reader.stop();
+		throw error;
+	}
 	const results = {};
 	const report = {};
 	const unreached = [];
@@ -368,8 +379,6 @@ async function main(args = process.argv.slice(2)) {
 	const writeReport = () => {
 		if (reportFile) fs.writeFileSync(reportFile, JSON.stringify(report, null, '\t') + '\n');
 	};
-	const started = Date.now();
-	await reader.start();
 	try {
 		for (const target of targets) {
 			if (target.kind === 'native') {

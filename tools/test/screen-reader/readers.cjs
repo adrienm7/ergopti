@@ -13,7 +13,8 @@
  * Each reader answers: start, stop, toContent(page) (put its cursor at the top
  * of the page's content, the browser window in front), nextHeading,
  * nextLandmark, tab, and during(action) (what it said while an action ran,
- * for live regions). Each move returns the phrases said since it began.
+ * for live regions). Each move returns every phrase said from its start
+ * until the reader is silent again (transcript.cjs).
  *
  * The moves to the web content follow @guidepup/playwright 0.21.0
  * (navigate*ToWebContent, MIT licence, Craig Morten), rewritten here because
@@ -26,12 +27,23 @@
 // How long a live-region announcement may take to be said once the page
 // changed: the readers queue a polite region behind what they are saying.
 const LIVE_REGION_WAIT_MS = 4000;
-// Pause between polls of the reader's log while waiting.
+// Pause between two reads of VoiceOver's last phrase while waiting.
 const POLL_MS = 200;
-// Attempts at bringing the browser window in front of the reader.
+// Attempts at bringing the browser window in front of the reader, and at
+// hearing the reader read the top of the page.
 const MAX_FOCUS_ATTEMPTS = 10;
+// Pause between two such attempts: long enough for a window manager-less X
+// server or Windows to hand the focus over.
+const FOCUS_RETRY_MS = 500;
+// The text the walk puts first in the page: the readers' cursor is on it once
+// at the top, so the first next-heading or next-landmark move reaches the
+// page's first heading or landmark even when it is the page's first line, and
+// hearing it proves the reader's copy of the page (NVDA's virtual buffer,
+// Orca's document) holds the page as loaded.
+const TOP_MARKER_TEXT = 'Screen reader walk start';
 
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const { createTranscript, tapClient } = require('./transcript.cjs');
 
 /** Folds a title the way the navigate helpers compare window titles. */
 function cleanTitle(text) {
@@ -43,38 +55,82 @@ function cleanTitle(text) {
 }
 
 /**
- * Wraps a Guidepup reader: every move returns the phrases said during it.
- * @param {object} reader - nvda, voiceOver or orca from @guidepup/guidepup.
- * @param {object} hooks - { toContent(page), landmarks: boolean }.
+ * Puts the top marker first in the page, as plain text: no heading, landmark
+ * or focusable element, so the outline the walk expects is unchanged.
+ * @param {object} page
  */
-function guidepupReader(name, reader, hooks) {
-	const said = async (move) => {
-		const before = (await reader.spokenPhraseLog()).length;
-		await move();
-		const log = await reader.spokenPhraseLog();
-		return log.slice(before);
+async function insertTopMarker(page) {
+	await page.evaluate((text) => {
+		if (document.getElementById('__sr_top__')) return;
+		const marker = document.createElement('div');
+		marker.id = '__sr_top__';
+		marker.textContent = text;
+		marker.style.cssText =
+			'position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+		document.body.prepend(marker);
+	}, TOP_MARKER_TEXT);
+}
+
+/**
+ * Moves the reader to the top of the page until it says the top marker: the
+ * reader has the page as loaded and its cursor before the first heading.
+ * @param {ReturnType<typeof createTranscript>} transcript
+ * @param {function(): Promise<void>} toTop - The reader's move to the top.
+ * @param {string} name - The reader, for the error.
+ */
+async function readTopMarker(transcript, toTop, name) {
+	let said = [];
+	for (let attempt = 0; attempt < MAX_FOCUS_ATTEMPTS; attempt++) {
+		await transcript.quiet();
+		const mark = transcript.mark();
+		await toTop();
+		said = await transcript.collect(mark);
+		if (said.some((phrase) => phrase.includes(TOP_MARKER_TEXT))) {
+			// What the page load still owes (Orca's « Finished loading ») is said
+			// now, before the walk's first move, not inside it.
+			await transcript.quiet({ observe: true });
+			return;
+		}
+		await delay(FOCUS_RETRY_MS);
+	}
+	throw new Error(name + ' never read the top of the page: ' + said.join(' | '));
+}
+
+/**
+ * Wraps a Guidepup reader whose every utterance a transcript holds (NVDA,
+ * Orca): each move waits for the reader to be silent, sends its command
+ * without Guidepup's capture, and returns every utterance said until the
+ * reader is silent again.
+ * @param {string} name
+ * @param {object} reader - nvda or orca from @guidepup/guidepup.
+ * @param {ReturnType<typeof createTranscript>} transcript
+ * @param {{toContent(page): Promise<void>, landmarks: boolean}} hooks
+ */
+function transcribedReader(name, reader, transcript, hooks) {
+	const move = async (command) => {
+		await transcript.quiet();
+		const mark = transcript.mark();
+		await command();
+		return transcript.collect(mark);
 	};
 	return {
 		name,
 		landmarks: hooks.landmarks,
-		start: () => reader.start({ capture: 'initial' }),
+		start: async () => {
+			await reader.start({ capture: 'initial' });
+			// The reader's welcome and the desktop it first reads are said now.
+			await transcript.quiet({ observe: true });
+		},
 		stop: () => reader.stop(),
 		toContent: (page) => hooks.toContent(page),
-		// Full capture: Orca says a heading's name and its role as two
-		// utterances and echoes the Tab key before the focused control, which
-		// the default capture of the first utterance cut off.
-		nextHeading: () => said(() => reader.nextHeading({ capture: true })),
-		nextLandmark: () => said(() => reader.nextLandmark({ capture: true })),
-		tab: () => said(() => reader.press('Tab', { capture: true })),
+		nextHeading: () => move(() => reader.nextHeading({ capture: false })),
+		nextLandmark: () => move(() => reader.nextLandmark({ capture: false })),
+		tab: () => move(() => reader.press('Tab', { capture: false })),
 		async during(action) {
-			const before = (await reader.spokenPhraseLog()).length;
+			await transcript.quiet();
+			const mark = transcript.mark();
 			await action();
-			const deadline = Date.now() + LIVE_REGION_WAIT_MS;
-			while (Date.now() < deadline) await delay(POLL_MS);
-			// A reader logs a queued polite region only once it has said it:
-			// the log is read after the whole wait.
-			const log = await reader.spokenPhraseLog();
-			return log.slice(before);
+			return transcript.collect(mark, LIVE_REGION_WAIT_MS);
 		}
 	};
 }
@@ -87,24 +143,32 @@ function nvdaReader() {
 		WindowsKeyCodes,
 		WindowsModifiers
 	} = require('@guidepup/guidepup');
+	const transcript = createTranscript();
+	tapClient(
+		require('@guidepup/guidepup/lib/windows/NVDA/NVDAClient').NVDAClient,
+		'speak',
+		transcript
+	);
 	const toTop = { keyCode: [WindowsKeyCodes.Home], modifiers: [WindowsModifiers.Control] };
 	const switchApplication = {
 		keyCode: [WindowsKeyCodes.Escape],
 		modifiers: [WindowsModifiers.Alt]
 	};
-	return guidepupReader('nvda', nvda, {
+	return transcribedReader('nvda', nvda, transcript, {
 		landmarks: true,
 		async toContent(page) {
 			await nvda.perform(NVDAKeyCodeCommands.exitFocusMode, { capture: false });
 			const title = cleanTitle(await page.title());
 			for (let attempt = 0; ; attempt++) {
-				await nvda.perform(NVDAKeyCodeCommands.reportTitle);
-				const window = cleanTitle(await nvda.lastSpokenPhrase());
+				await transcript.quiet();
+				const mark = transcript.mark();
+				await nvda.perform(NVDAKeyCodeCommands.reportTitle, { capture: false });
+				const window = cleanTitle((await transcript.collect(mark)).join(' '));
 				if ((title && window.startsWith(title)) || window.includes('chrome for testing')) break;
 				if (attempt === MAX_FOCUS_ATTEMPTS)
 					throw new Error('NVDA could not reach the browser window « ' + title + ' »: ' + window);
 				await nvda.perform(switchApplication, { capture: false });
-				await delay(500);
+				await delay(FOCUS_RETRY_MS);
 			}
 			await page.bringToFront();
 			await page.locator('body').focus();
@@ -120,35 +184,81 @@ function nvdaReader() {
 			await page.evaluate(() => document.activeElement?.blur());
 			const focused = await page.evaluate(() => document.activeElement?.tagName || 'BODY');
 			if (focused !== 'BODY') throw new Error('A field kept the focus before the walk: ' + focused);
-			await nvda.perform(toTop, { capture: false });
-			await nvda.perform(NVDAKeyCodeCommands.stopSpeech, { capture: false });
+			await insertTopMarker(page);
+			await readTopMarker(transcript, () => nvda.perform(toTop, { capture: false }), 'NVDA');
 		}
 	});
+}
+
+/**
+ * Gives the browser window of a page the X input focus. The Orca job's X
+ * server runs no window manager, so no Alt+Tab exists and the focus follows
+ * the pointer: a window smaller than the screen (most app windows) never got
+ * it unless the pointer happened to be over it. The window is found by its
+ * title, raised, given the focus and the pointer.
+ * @param {string} title - The page's title.
+ */
+function focusXWindow(title) {
+	const { execFileSync } = require('node:child_process');
+	if (!title) throw new Error('A page without a title cannot be found among the X windows');
+	const pattern = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	let ids = [];
+	try {
+		ids = execFileSync('xdotool', ['search', '--onlyvisible', '--name', pattern], {
+			encoding: 'utf8'
+		})
+			.split('\n')
+			.filter(Boolean);
+	} catch (_) {
+		// xdotool exits 1 when no window matches: the window is not mapped yet.
+		return false;
+	}
+	if (ids.length === 0) return false;
+	const id = ids[ids.length - 1];
+	execFileSync('xdotool', ['windowraise', id]);
+	execFileSync('xdotool', ['windowfocus', '--sync', id]);
+	execFileSync('xdotool', ['mousemove', '--window', id, '20', '20']);
+	return true;
 }
 
 /** Orca on Linux (Xvfb, AT-SPI and speech-dispatcher started by Guidepup). */
 function orcaReader() {
 	const { orca, orcaKeyCodeCommands } = require('@guidepup/guidepup');
-	const { execFileSync } = require('node:child_process');
-	return guidepupReader('orca', orca, {
+	const transcript = createTranscript();
+	tapClient(
+		require('@guidepup/guidepup/lib/linux/Orca/OrcaClient').OrcaClient,
+		'speech',
+		transcript
+	);
+	return transcribedReader('orca', orca, transcript, {
 		landmarks: true,
 		async toContent(page) {
-			const title = cleanTitle(await page.title());
+			const rawTitle = await page.title();
+			const title = cleanTitle(rawTitle);
+			let window = '';
 			for (let attempt = 0; ; attempt++) {
+				focusXWindow(rawTitle);
+				await transcript.quiet();
+				const mark = transcript.mark();
 				await orca.perform(orcaKeyCodeCommands.WhereAmIPresenter.PresentTitle, {
-					capture: 'initial'
+					capture: false
 				});
-				if (cleanTitle(await orca.lastSpokenPhrase()).includes(title)) break;
+				window = cleanTitle((await transcript.collect(mark)).join(' '));
+				if (window.includes(title)) break;
 				if (attempt === MAX_FOCUS_ATTEMPTS)
-					throw new Error('Orca could not reach the browser window « ' + title + ' »');
-				execFileSync('xdotool', ['key', '--clearmodifiers', 'alt+Tab']);
-				await delay(200);
+					throw new Error('Orca could not reach the browser window « ' + title + ' »: ' + window);
+				await delay(FOCUS_RETRY_MS);
 			}
 			await page.bringToFront();
 			await page.locator('body').focus();
 			await page.locator('body').click({ position: { x: 1, y: 1 } });
 			await page.locator('body').blur();
-			await orca.perform(orcaKeyCodeCommands.CaretNavigator.StartOfFile, { capture: false });
+			await insertTopMarker(page);
+			await readTopMarker(
+				transcript,
+				() => orca.perform(orcaKeyCodeCommands.CaretNavigator.StartOfFile, { capture: false }),
+				'Orca'
+			);
 		}
 	});
 }
@@ -156,7 +266,10 @@ function orcaReader() {
 /**
  * VoiceOver on macOS. Its « next landmark » command is the auto web spot,
  * not the landmark rotor, so the landmark walk is left to the other readers
- * and to the outline gate (heading-landmarks.cjs).
+ * and to the outline gate (heading-landmarks.cjs). VoiceOver has no speech
+ * event: Guidepup polls its last phrase until it is stable after each
+ * command, and a live region, said with no command, is heard by polling that
+ * last phrase the same way.
  * @param {string} applicationId - The browser's bundle identifier.
  */
 function voiceOverReader(applicationId) {
@@ -166,8 +279,18 @@ function voiceOverReader(applicationId) {
 		MacOSKeyCodes,
 		macOSActivateId
 	} = require('@guidepup/guidepup');
-	return guidepupReader('voiceover', voiceOver, {
+	const { lastSpokenPhrase } = require('@guidepup/guidepup/lib/macOS/VoiceOver/lastSpokenPhrase');
+	const said = async (move) => {
+		const before = (await voiceOver.spokenPhraseLog()).length;
+		await move();
+		const log = await voiceOver.spokenPhraseLog();
+		return log.slice(before);
+	};
+	return {
+		name: 'voiceover',
 		landmarks: false,
+		start: () => voiceOver.start({ capture: 'initial' }),
+		stop: () => voiceOver.stop(),
 		async toContent(page) {
 			await macOSActivateId(applicationId);
 			await voiceOver.perform({ keyCode: MacOSKeyCodes.Control }, { capture: false });
@@ -205,8 +328,25 @@ function voiceOverReader(applicationId) {
 			} finally {
 				await page.evaluate(() => document.querySelector('#__sr_marker__')?.remove());
 			}
+		},
+		// Full capture: VoiceOver says a long heading in several phrases.
+		nextHeading: () => said(() => voiceOver.nextHeading({ capture: true })),
+		nextLandmark: () => said(() => voiceOver.nextLandmark({ capture: true })),
+		tab: () => said(() => voiceOver.press('Tab', { capture: true })),
+		async during(action) {
+			const phrases = [];
+			let previous = String(await lastSpokenPhrase()).trim();
+			await action();
+			const deadline = Date.now() + LIVE_REGION_WAIT_MS;
+			while (Date.now() < deadline) {
+				const phrase = String(await lastSpokenPhrase()).trim();
+				if (phrase && phrase !== previous) phrases.push(phrase);
+				previous = phrase;
+				await delay(POLL_MS);
+			}
+			return phrases;
 		}
-	});
+	};
 }
 
 /**
