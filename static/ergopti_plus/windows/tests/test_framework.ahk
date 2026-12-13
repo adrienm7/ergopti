@@ -277,8 +277,12 @@ _Enumerate(arr, n) {
 ; read successfully; a transient read failure must not poison later tests.
 ; One ownership rule for source censuses and include-graph audits. Both path
 ; separators are accepted so generated user code never changes their scope.
+; The AI-off port (ai/graph_off.ahk) redefines runtime names for the other
+; include graph; the runtime's definitions are the ones these scans read, and
+; test-ahk-ai-runtime-boundary.cjs owns the port.
 _DriverIsProductionSource(Path) {
-	return !RegExMatch(StrReplace(Path, "\", "/"), "i)/(tests|vendor|build|_generated)/")
+	Path := StrReplace(Path, "\", "/")
+	return !RegExMatch(Path, "i)/(tests|vendor|build|_generated)/") && !RegExMatch(Path, "i)/ai/graph_off\.ahk$")
 }
 
 ; One native census owns the production scope for source consumers. Enumeration

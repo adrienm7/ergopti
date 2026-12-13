@@ -8,7 +8,8 @@
  * about a seventh of the Windows driver's parse. Leaving it out of the parse
  * while the AI is off (docs/design/windows-ai-parse-split.md) needs every
  * reference the rest of the driver makes into it to be known and answered.
- * This gate lists them and fails when one appears or disappears.
+ * ai/graph_off.ahk answers them with the AI off; this gate requires every
+ * one to name a symbol the off port defines, with the runtime's parameters.
  *
  * FEATURES & RATIONALE:
  * 1. Load order decides ownership: a file the rest of the driver includes
@@ -18,10 +19,14 @@
  *    blanked first. A reference within two lines after an `IsSet(Name)` test
  *    of the same name is guarded (the driver's pattern for an optional owner)
  *    and does not count; a `global` declaration does not count either.
- * 3. Ratchet: the ledger only shrinks. --update-baseline rewrites it when
- *    entries went away and refuses to record a new one; a new reference is
- *    either guarded, moved out of the graph with its symbol, or recorded by hand
- *    in the ledger with the reason in the commit.
+ * 3. Ratchet: the ledger lists the references the off port does not answer
+ *    and only shrinks; it is empty since the port landed. --update-baseline
+ *    rewrites it when entries went away and refuses to record a new one.
+ * 4. The off port defines each symbol with the runtime's parameter list (a
+ *    global as a global), and nothing else but its private _AiGraphOff helpers,
+ *    so the two graphs cannot drift.
+ * 5. The walk always reads the full graph: the directory include of the
+ *    variant folder (_generated/ai_off) is the boot's selection, not code.
  * ==============================================================================
  */
 
@@ -34,6 +39,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS = path.join(ROOT, 'static', 'ergopti_plus', 'windows');
 const ENTRY = path.join(WINDOWS, 'ErgoptiPlus.ahk');
 const GRAPH = path.join(WINDOWS, 'ai', 'graph.ahk');
+const PORT = path.join(WINDOWS, 'ai', 'graph_off.ahk');
+const VARIANT_DIR = path.join(WINDOWS, '_generated', 'ai_off');
+const PORT_PRIVATE = /^_?AiGraphOff/;
 const LEDGER = path.join(__dirname, 'ahk-ai-runtime-boundary-ledger.json');
 const GUARD_WINDOW = 2;
 const NOT_NAMES = new Set([
@@ -89,6 +97,7 @@ function includeGraph() {
 			/^[ \t]*#Include(?:Again)?[ \t]+(\*i[ \t]+)?([^;\r\n]+?)[ \t]*(?:;.*)?$/gim
 		)) {
 			const target = resolveInclude(match[2], file, includeDir);
+			if (target && path.normalize(target).toLowerCase() === VARIANT_DIR.toLowerCase()) continue;
 			if (!target || !fs.existsSync(target)) {
 				if (!match[1])
 					throw new Error(`${path.relative(WINDOWS, file)} includes a missing file: ${match[2]}`);
@@ -118,26 +127,59 @@ function codeOnly(source) {
 		.replace(/'(?:[^'`\n]|`.)*'/g, "''");
 }
 
-/** Functions, classes and declared globals the runtime defines. */
-function runtimeSymbols(runtime) {
-	const symbols = new Set();
-	for (const file of runtime) {
+/**
+ * Functions, classes and declared globals the files define, each with its
+ * signature: the parameter list without blanks, "class" or "global".
+ * @returns {Map<string, string>}
+ */
+function definitions(files) {
+	const symbols = new Map();
+	for (const file of files) {
 		const source = codeOnly(fs.readFileSync(file, 'utf8'));
 		for (const match of source.matchAll(
-			/^(?:class[ \t]+([A-Za-z_]\w*)|([A-Za-z_]\w*)\((?:[^()]|\([^()]*\))*\)[ \t]*(?:\{|=>|\n[ \t]*\{))/gm
+			/^(?:class[ \t]+([A-Za-z_]\w*)|([A-Za-z_]\w*)(\((?:[^()]|\([^()]*\))*\))[ \t]*(?:\{|=>|\n[ \t]*\{))/gm
 		)) {
 			const name = match[1] || match[2];
-			if (!NOT_NAMES.has(name.toLowerCase())) symbols.add(name);
+			if (!NOT_NAMES.has(name.toLowerCase()))
+				symbols.set(name, match[1] ? 'class' : match[3].replace(/\s+/g, ''));
 		}
-		for (const match of source.matchAll(/^global[ \t]+([A-Za-z_]\w*)/gm)) symbols.add(match[1]);
+		for (const match of source.matchAll(/^global[ \t]+([A-Za-z_]\w*)/gm))
+			symbols.set(match[1], 'global');
 	}
 	return symbols;
 }
 
-/** Unguarded references from the rest of the driver, as "symbol" -> sorted files. */
-function boundary() {
+/** Names the runtime defines. */
+function runtimeSymbols(runtime) {
+	return new Set(definitions(runtime).keys());
+}
+
+/**
+ * Where the off port and the runtime disagree: a symbol the port defines with
+ * other parameters, or one the runtime does not define at all.
+ * @returns {string[]}
+ */
+function portDrift(runtime) {
+	const full = definitions(runtime);
+	const port = definitions([PORT]);
+	const drift = [];
+	for (const [name, signature] of port) {
+		if (PORT_PRIVATE.test(name)) continue;
+		if (!full.has(name)) drift.push(`${name} is not a symbol of the runtime`);
+		else if (full.get(name) !== signature)
+			drift.push(`${name}${signature} differs from the runtime's ${name}${full.get(name)}`);
+	}
+	return drift;
+}
+
+/**
+ * Unguarded references from the rest of the driver, as "symbol" -> sorted
+ * files; with `answered`, only those whose symbol the off port does not define.
+ */
+function boundary(answered = new Set()) {
 	const { order, runtime } = includeGraph();
 	const symbols = runtimeSymbols(runtime);
+	for (const name of answered) symbols.delete(name);
 	const found = new Map();
 	for (const file of order) {
 		if (runtime.has(file)) continue;
@@ -190,6 +232,9 @@ function selfCheck() {
 			if (!symbols.has(name)) throw new Error(`runtimeSymbols missed the definition of ${name}.`);
 		if (symbols.has('Call'))
 			throw new Error('runtimeSymbols read a top-level call as a definition.');
+		// The off port's drift check compares these signatures.
+		if (definitions([probe]).get('Wrapped') !== '(A,B)')
+			throw new Error('definitions lost the parameter list of a wrapped signature.');
 	} finally {
 		fs.readFileSync = original;
 	}
@@ -197,7 +242,13 @@ function selfCheck() {
 
 function main() {
 	selfCheck();
-	const current = boundary();
+	const drift = portDrift(includeGraph().runtime);
+	if (drift.length) {
+		console.error(`The AI-off port drifted from the runtime:\n  ${drift.join('\n  ')}`);
+		process.exit(1);
+	}
+	const all = boundary();
+	const current = boundary(new Set(definitions([PORT]).keys()));
 	const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'));
 	const added = missingFrom(current, ledger.references);
 	const removed = missingFrom(ledger.references, current);
@@ -219,7 +270,7 @@ function main() {
 	if (added.length || removed.length) {
 		if (added.length)
 			console.error(
-				`New reference(s) from the driver into the AI runtime (guard with IsSet, move the symbol out of ai/graph.ahk, or record it with a reason):\n  ${added.join('\n  ')}`
+				`New reference(s) from the driver into the AI runtime that ai/graph_off.ahk does not answer (define it in the port, guard it with IsSet, or move the symbol out of ai/graph.ahk):\n  ${added.join('\n  ')}`
 			);
 		if (removed.length)
 			console.error(
@@ -228,7 +279,7 @@ function main() {
 		process.exit(1);
 	}
 	console.log(
-		`AI runtime boundary unchanged: ${Object.keys(current).length} symbol(s), ${pairs} unguarded reference(s).`
+		`AI runtime boundary: ${Object.keys(all).length} symbol(s), ${Object.values(all).reduce((sum, files) => sum + files.length, 0)} unguarded reference(s), ${pairs} not answered by the off port.`
 	);
 }
 

@@ -63,3 +63,8 @@ BootProfile_Stamp("LLM defaults loaded")
 #Include ui/prompt_editor/init.ahk
 #Include ui/menu/_index.ahk
 #Include ui/model_browser/init.ahk
+
+/** False: the AI runtime is in the parse (ai/graph_off.ahk answers true). */
+AiGraph_IsOff() {
+	return false
+}

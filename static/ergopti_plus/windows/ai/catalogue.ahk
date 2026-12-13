@@ -5,8 +5,9 @@
 ; DESCRIPTION:
 ; The pure AI ports the rest of the driver reads whether or not the AI runtime
 ; is loaded: the built-in profile order and option validation, the prompt,
-; tone, screen and translation parameter parsers with their action lists, and
-; the remote formats they validate against.
+; tone, screen and translation parameter parsers with their action lists,
+; the remote formats they validate against, and the AI preferences the global
+; scope reset removes.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The gesture registry, the action picker and the parameter prompts list
@@ -24,6 +25,7 @@
 #Include ../_generated/llm_profiles_data.ahk
 #Include engine/api/remote_formats.ahk
 #Include engine/settings/profiles.ahk
+#Include engine/settings/scope_reset.ahk
 #Include engine/api/option_validation.ahk
 #Include engine/prediction/prompt_action.ahk
 #Include engine/prediction/tone.ahk

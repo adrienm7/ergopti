@@ -1040,6 +1040,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include ../ai/ui/menu/models/models.ahk
 #Include ../ai/ui/menu/profiles.ahk
 #Include ../ai/ui/menu/persist.ahk
+#Include ../ai/engine/settings/scope_reset.ahk
 #Include ../ai/ui/menu/transactions.ahk
 #Include ../ai/ui/menu/backend_lifecycle.ahk
 #Include ../ai/ui/menu/aux_ownership.ahk
