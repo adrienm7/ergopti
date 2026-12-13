@@ -8,6 +8,5 @@
 	"hotstring_editor | entry form with the template panel open | reflow-320 | text-overlap": 1,
 	"hotstring_editor | entry form with the template panel open | spacing | text-overlap": 1,
 	"hotstring_editor | keyboard move | reflow-320 | text-overlap": 1,
-	"hotstring_editor | keyboard move | zoom-4x | text-overlap": 1,
-	"model_browser | unfolded | zoom-4x | state-unreachable": 1
+	"hotstring_editor | keyboard move | zoom-4x | text-overlap": 1
 }

@@ -571,3 +571,31 @@ tbody tr.selected .status.remote {
 [hidden] {
 	display: none !important;
 }
+
+/* ===== Small window ===== */
+
+/* A window narrowed to 320 CSS px or zoomed to 400 % (WCAG 1.4.10), below
+   every size the app opens it at, cannot hold its fixed panes: the toolbar,
+   the active model and the footer left the table no height, and its sticky
+   column names covered the rows, so no backend's group could be unfolded.
+   The document grows with its content and scrolls instead, its toolbar
+   wraps, and the column names scroll with the rows
+   (tools/test/browser/app-windows-zoom). */
+@media (max-width: 400px), (max-height: 300px) {
+	html,
+	body {
+		height: auto;
+		min-height: 100%;
+	}
+	#toolbar,
+	#footer {
+		flex-wrap: wrap;
+	}
+	#table-wrap {
+		flex: none;
+		overflow-y: visible;
+	}
+	thead th {
+		position: static;
+	}
+}
