@@ -675,8 +675,18 @@ KLPF_InitializeCleanup()
 #Include ai/engine/ollama/webview.ahk
 ; The AI action catalogue the gestures and the picker read: ai/catalogue.ahk.
 #Include ai/catalogue.ahk
-; The AI runtime (providers, prediction, agent, IA menu): ai/graph.ahk.
-#Include ai/graph.ahk
+; Which AI graph the next start parses, and the off variant's menu snapshot.
+#Include ai/off_variant.ahk
+; The AI runtime (providers, prediction, agent, IA menu): ai/graph.ahk, unless
+; the boot selected the variant without it (ai/off_variant.ahk): the directory
+; include then reads ai\graph.ahk from _generated\ai_off, a forwarder to
+; ai/graph_off.ahk. An absent folder is skipped. The compiled exe keeps the
+; full graph; its AI-off build is a second exe.
+;@Ahk2Exe-IgnoreBegin
+#Include *i %A_ScriptDir%\_generated\ai_off
+;@Ahk2Exe-IgnoreEnd
+#Include ai\graph.ahk
+#Include %A_ScriptDir%
 ; Closes the include graph: every module's top-level initialiser has now run.
 BootProfile_Stamp("Module includes initialised")
 

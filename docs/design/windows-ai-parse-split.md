@@ -114,12 +114,13 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    prompt editor, reachable from the IA menu only, loads inside it. A scanner
    bug (a one-line doc comment blanked the code after it) had hidden eleven
    references; with it fixed the ledger holds 57 symbols, 66 references.
-3. **An off port.** `ai/graph_off.ahk` defines each remaining ledger symbol
+3. **Done.** **An off port.** `ai/graph_off.ahk` defines each remaining ledger symbol
    with its AI-off answer (no prediction shown, nothing to stop, the switch
    reads off), with the same parameters; a test compares the two files'
    signatures so the off port cannot drift from the runtime. The ratchet then
    requires every unguarded reference to name a symbol the port defines. The
-   66 references (2026-12-13) fall in five answers:
+   66 references (2026-12-13) fall in five answers (the ledger of unanswered
+   references is empty since the port landed):
    - **Nothing runs, nothing to stop:** the lifecycle's pause, resume and quit
      steps (`LLM_Tooltip_Hide`, `LLM_Engine_LiveStop`, `CancelTimer`,
      `StopGeneration`, `LLM_OllamaCancelWarmupRetry`, `_LLM_PointerWatch_*`,
@@ -147,13 +148,18 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
      `LLMApiLoadTimings` and `LLM_Ollama_LoadDefaults` are not called. The
      scope reset (`_LLM_Menu_ScopeResetOperations`) is pure and moves to the
      catalogue instead.
-4. **The off-state menus.** The full driver writes a snapshot of the IA and
-   agent submenus as it builds them (labels, separators, nesting and check
+4. **Done.** **The off-state menus.** The full driver writes a snapshot of the IA and
+   agent submenus once its tray is published (labels, separators, nesting and check
    marks, read back through `GetMenuItemCount`, `GetMenuString`,
    `GetMenuState` and `GetSubMenu` on the published handles). The off variant
    renders the same rows greyed, with the AI switch and the agent mode live;
-   using either saves the choice and reloads.
-5. **Selection.** The off variant needs the AI switch off **and** the agent
+   using either saves the choice and reloads. On Windows the agent row is a
+   greyed leaf (manifest `disabled`, « not ready »), so only the IA submenu
+   is a snapshot today; the agent rows are recorded when the manifest enables
+   them. The snapshot (`_generated/ai_off_menus.txt`) names its version,
+   locale and menu manifest; the smoke compares the variant's menus with the
+   full boot's (95 rows, 2026-12-13).
+5. **Done for source runs** (`ai/off_variant.ahk`). **Selection.** The off variant needs the AI switch off **and** the agent
    mode off: the agent watches the typing with the AI switch off
    (`LLM_Agent_OnSuspend` in the lifecycle), so it lives in the runtime too.
    The boot writes or removes `_generated/ai_off/` for the next start, and
@@ -161,7 +167,11 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    after an install or update runs the full graph. Turning a switch on from
    the off variant saves it and reloads. The startup smoke's `ai-and-agent-off`
    fixture (in place since 2026-12-13) must pass on the off variant before
-   the selection ships.
+   the selection ships: it boots full, which writes the snapshot and the
+   forwarder, then boots the variant from the same seed. The full driver
+   settles the selection 1.5 s after its tray is published and after every
+   committed AI setting; the variant reloads into the full graph when the
+   configuration or a stale snapshot no longer allows it.
 6. **The compiled variant.** `ErgoptiPlus.exe` keeps the full graph; a second
    exe compiles the entry with `ai/graph_off.ahk`, and the launcher picks one
    from the same two switches. The build (`ci-windows.yml`), the release

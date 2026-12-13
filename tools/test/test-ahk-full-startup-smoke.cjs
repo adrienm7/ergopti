@@ -218,6 +218,73 @@ function aiOffMenusProblem(configRoot) {
 	return null;
 }
 
+/**
+ * Removes the AI-off variant the last boot selected from the private code
+ * copy: every fixture but the variant's own boot parses the full graph.
+ * @param {string} windows The code copy's Windows driver folder.
+ */
+function clearAiOffVariant(windows) {
+	const generated = path.join(windows, '_generated');
+	fs.rmSync(path.join(generated, 'ai_off'), { recursive: true, force: true });
+	fs.rmSync(path.join(generated, 'ai_off_menus.txt'), { force: true });
+}
+
+/**
+ * Judges the variant boot against the full boot that selected it: the full
+ * boot wrote the snapshot and the forwarder, the variant loaded without the AI
+ * runtime, and its IA and agent submenus hold the same rows, separators,
+ * nesting and check marks, live only for the AI switch and the agent modes.
+ * @param {string} windows The code copy's Windows driver folder.
+ * @param {string} fullRoot The full boot's smoke folder.
+ * @param {string} variantRoot The variant boot's smoke folder, or null before it ran.
+ * @returns {string|null} The problem, or null.
+ */
+function aiOffVariantProblem(windows, fullRoot, variantRoot) {
+	const read = (file) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+	const verdict = (root) => {
+		const file = path.join(root, 'ai-off-variant.txt');
+		return fs.existsSync(file) ? read(file).trim() : 'none';
+	};
+	if (!variantRoot) {
+		if (verdict(fullRoot) !== 'full|1') return `the full boot settled ${verdict(fullRoot)}`;
+		if (!fs.existsSync(path.join(windows, '_generated', 'ai_off', 'ai', 'graph.ahk')))
+			return 'the full boot did not select the AI-off variant';
+		if (!fs.existsSync(path.join(windows, '_generated', 'ai_off_menus.txt')))
+			return 'the full boot wrote no AI-off menu snapshot';
+		return null;
+	}
+	if (verdict(variantRoot) !== 'off|1')
+		return `the variant boot settled ${verdict(variantRoot)}, not the AI-off graph`;
+	const MF_GRAYED_OR_DISABLED = 0x3;
+	const rows = (root) =>
+		read(path.join(root, 'ai-off-menus.txt'))
+			.split('\n')
+			.filter((line) => /^(llm|agent)\|/.test(line))
+			.map((line) => {
+				const [section, depth, state, ...label] = line.split('|');
+				return { section, depth, state: Number(state), label: label.join('|') };
+			});
+	const full = rows(fullRoot);
+	const variant = rows(variantRoot);
+	const shape = (row) => `${row.section}|${row.depth}|${row.state & 0x808}|${row.label}`;
+	const fullShape = full.map(shape).join('\n');
+	const variantShape = variant.map(shape).join('\n');
+	if (fullShape !== variantShape)
+		return `the variant's submenus differ from the full driver's:\n--- full\n${fullShape}\n--- variant\n${variantShape}`;
+	const live = variant.filter(
+		(row) => !(row.state & MF_GRAYED_OR_DISABLED) && !(row.state & 0x800)
+	);
+	const unexpected = live.filter(
+		(row) =>
+			!(row.section === 'llm' && row === variant.find((first) => first.section === 'llm')) &&
+			!(row.section === 'agent' && row.depth !== '0') &&
+			!(row.section === 'agent' && row === variant.find((first) => first.section === 'agent'))
+	);
+	if (unexpected.length)
+		return `the variant has live rows besides the switches: ${unexpected.map((row) => row.label).join(', ')}`;
+	return null;
+}
+
 function logText(configRoot) {
 	const logs = path.join(configRoot, ...SMOKE_LOGS);
 	if (!fs.existsSync(logs)) return '';
@@ -903,7 +970,7 @@ async function main() {
 				'_StartupSmokeEarlyClick(*) {\n\tglobal _TrayStartupClick\n\t_TrayStartupClick.PopupFn := (*) => SetTimer(_StartupSmokePumpReceipt, -1)\n\tPostMessage(0x404, 0, 0x205, , A_ScriptHwnd)\n}\n' +
 				'_StartupSmokePumpReceipt(*) {\n\tglobal _TrayStartupClick, _DriverReady\n\tif !_TrayStartupClick.Pending || (IsSet(_DriverReady) && _DriverReady) || _TrayStartupClick.MenuLoopOpen\n\t\tthrow Error("the retained probe must leave bootstrap and timers running")\n\tFileAppend("pumped", EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\startup-pump.txt", "UTF-8")\n}\n' +
 				'_StartupSmokeReceipts(*) {\n\tif EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_READ_ONLY") != "1"\n\t\t_StartupSmokeFullSaveReceipt()\n\t_StartupSmokeConfigTypesReceipt()\n\t_ScriptChordSmokeReceipt()\n\t_LayoutExtensionSmokeReceipt()\n\t_StartupSmokeOpenTray(A_TrayMenu.Handle, Map())\n\tif EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_AI_OFF") == "1"\n\t\t_StartupSmokeAiOffMenus()\n}\n' +
-				'_StartupSmokeAiOffMenus() {\n\tLines := _StartupSmokeMenuDump("root", A_TrayMenu.Handle, 0, 0)\n\tLines .= _StartupSmokeMenuDump("llm", _StartupSmokeMenuFind(A_TrayMenu.Handle, t("menu.llm.title")), 0)\n\tFileAppend(t("menu.agent.title") . "`n", EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\ai-off-agent-title.txt", "UTF-8")\n\tFileAppend(Lines, EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\ai-off-menus.txt", "UTF-8")\n}\n' +
+				'_StartupSmokeAiOffMenus() {\n\tLines := _StartupSmokeMenuDump("root", A_TrayMenu.Handle, 0, 0)\n\tLines .= _StartupSmokeMenuDump("llm", _StartupSmokeMenuFind(A_TrayMenu.Handle, t("menu.llm.title")), 0)\n\tLines .= _StartupSmokeMenuDump("agent", _AiOffVariant_TrayChild(t("menu.agent.title")), 0)\n\tFileAppend(t("menu.agent.title") . "`n", EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\ai-off-agent-title.txt", "UTF-8")\n\tFileAppend(Lines, EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\ai-off-menus.txt", "UTF-8")\n\tSettled := AiOffVariant_Refresh()\n\tFileAppend((AiGraph_IsOff() ? "off" : "full") . "|" . (Settled ? 1 : 0), EnvGet("ERGOPTI_STARTUP_SMOKE_DIR") . "\\ai-off-variant.txt", "UTF-8")\n}\n' +
 				'_StartupSmokeMenuFind(Handle, Title) {\n\tloop TrayMenuHandleItemCount(Handle) {\n\t\tSub := TrayMenuSubmenuHandle(Handle, A_Index - 1)\n\t\tif !Sub\n\t\t\tcontinue\n\t\tif _StartupSmokeMenuText(Handle, A_Index - 1) == Title\n\t\t\treturn Sub\n\t\tif Found := _StartupSmokeMenuFind(Sub, Title)\n\t\t\treturn Found\n\t}\n\treturn 0\n}\n' +
 				'_StartupSmokeMenuText(Handle, Position) {\n\tText := Buffer(2048, 0)\n\tDllCall("GetMenuStringW", "ptr", Handle, "uint", Position, "ptr", Text, "int", 1024, "uint", 0x400)\n\treturn StrGet(Text, "UTF-16")\n}\n' +
 				'_StartupSmokeMenuDump(Section, Handle, Depth, MaxDepth := 99) {\n\tif !Handle || Depth > MaxDepth\n\t\treturn ""\n\tLines := ""\n\tloop TrayMenuHandleItemCount(Handle) {\n\t\tState := DllCall("GetMenuState", "ptr", Handle, "uint", A_Index - 1, "uint", 0x400, "uint")\n\t\tLines .= Section . "|" . Depth . "|" . (State & 0xFFFF) . "|" . _StartupSmokeMenuText(Handle, A_Index - 1) . "`n"\n\t\tLines .= _StartupSmokeMenuDump(Section, TrayMenuSubmenuHandle(Handle, A_Index - 1), Depth + 1, MaxDepth)\n\t}\n\treturn Lines\n}\n' +
@@ -957,6 +1024,13 @@ async function main() {
 			...Object.keys(CHORD_CONFIGS),
 			...Object.keys(SEEDED_CONFIGS)
 		]) {
+			// A local run may name one fixture; CI never sets it.
+			if (
+				process.env.ERGOPTI_STARTUP_SMOKE_ONLY &&
+				fixture !== process.env.ERGOPTI_STARTUP_SMOKE_ONLY
+			)
+				continue;
+			clearAiOffVariant(code.windows);
 			stage = `${fixture}/setup`;
 			const configRoot = path.join(scratch, fixture);
 			fs.mkdirSync(configRoot, { recursive: true });
@@ -1051,6 +1125,9 @@ async function main() {
 			// over its bound is measured again by booting this copy.
 			const confirmationRoot = path.join(scratch, 'confirmation', fixture);
 			fs.cpSync(configRoot, confirmationRoot, { recursive: true });
+			// The AI-off variant boots this seed again once the full boot selected it.
+			const variantRoot = path.join(scratch, 'ai-off-variant');
+			if (fixture === AI_OFF_FIXTURE) fs.cpSync(configRoot, variantRoot, { recursive: true });
 			const bootEnv = (root, nonce) => ({
 				...process.env,
 				LOCALAPPDATA: root,
@@ -1101,6 +1178,37 @@ async function main() {
 			if (fixture === AI_OFF_FIXTURE) {
 				const menus = aiOffMenusProblem(configRoot);
 				if (menus) return fail(`${fixture}: ${menus}`);
+				const selected = aiOffVariantProblem(code.windows, configRoot, null);
+				if (selected) return fail(`${fixture}: ${selected}`);
+				stage = `${fixture}/variant`;
+				prepareStartupPersonalInclude(code.windows, path.join(variantRoot, 'config'));
+				const variantNonce = crypto.randomBytes(16).toString('hex');
+				const variant = spawnSync(ahk, ['/ErrorStdOut', wrapper], {
+					cwd: code.windows,
+					timeout: 120000,
+					env: bootEnv(variantRoot, variantNonce)
+				});
+				diagnostics.capture(fixture, 'variant', variantRoot, variantNonce, variant);
+				if (variant.error || variant.status !== 0)
+					return fail(
+						`${fixture} (AI-off variant) exited ${variant.status}.\n${`${variant.stdout || ''}${variant.stderr || ''}`.trim()}\n${logTail(variantRoot)}`
+					);
+				const variantReady = startupReceiptProblem(variantRoot, variant.pid, variantNonce, ahk);
+				if (variantReady) return fail(`${fixture} (AI-off variant): ${variantReady}`);
+				const variantMenus =
+					aiOffMenusProblem(variantRoot) ||
+					aiOffVariantProblem(code.windows, configRoot, variantRoot);
+				if (variantMenus) return fail(`${fixture} (AI-off variant): ${variantMenus}`);
+				const variantErrors = failOnLoggedErrors(`${fixture}/variant`, variantRoot);
+				if (variantErrors !== null) return variantErrors;
+				const rowCount = fs
+					.readFileSync(path.join(variantRoot, 'ai-off-menus.txt'), 'utf8')
+					.split('\n')
+					.filter((line) => /^(llm|agent)\|/.test(line)).length;
+				console.log(
+					`${fixture} AI-off variant: booted without the AI runtime; its ${rowCount} IA and agent row(s) match the full driver's.`
+				);
+				clearAiOffVariant(code.windows);
 			}
 			if (fixture === 'retired-metrics-config') {
 				const retiredMetrics = retiredMetricsProblem(configRoot);
@@ -1199,6 +1307,7 @@ async function main() {
 				stage = `${fixture}/confirmation`;
 				prepareStartupPersonalInclude(code.windows, path.join(confirmationRoot, 'config'));
 				const confirmationNonce = crypto.randomBytes(16).toString('hex');
+				clearAiOffVariant(code.windows);
 				const again = spawnSync(ahk, ['/ErrorStdOut', wrapper], {
 					cwd: code.windows,
 					timeout: 120000,
@@ -1240,6 +1349,7 @@ async function main() {
 				fs.unlinkSync(path.join(configRoot, 'ready.json'));
 				fs.unlinkSync(path.join(configRoot, 'full-save.json'));
 				const warmNonce = crypto.randomBytes(16).toString('hex');
+				clearAiOffVariant(code.windows);
 				const second = spawnSync(ahk, ['/ErrorStdOut', wrapper], {
 					cwd: code.windows,
 					timeout: 120000,
@@ -1280,6 +1390,14 @@ async function main() {
 				const warmWork = bootWorkProblem(`${fixture}/warm`, configRoot);
 				if (warmWork) return fail(`${fixture}/warm: ${warmWork}`);
 			}
+		}
+		// One named fixture cannot judge the whole run's coverage checks.
+		if (process.env.ERGOPTI_STARTUP_SMOKE_ONLY) {
+			console.log(
+				`\x1b[32m[OK] full AHK startup smoke: ${process.env.ERGOPTI_STARTUP_SMOKE_ONLY} alone reached ready with no error logged.\x1b[0m`
+			);
+			passed = true;
+			return 0;
 		}
 		if (sealedPendingRowsJudged === 0)
 			return fail('no boot built the Shortcuts menu, so its pending receipts went unjudged');

@@ -89,6 +89,11 @@ static/ergopti_plus/windows/paths.toml
 static/ergopti_plus/macos/nul
 static/ergopti_plus/windows/_generated/personal_shortcuts.ahk
 static/ergopti_plus/windows/_generated/prefetch_*.json
+# The AI-off include variant the boot selects, and its menu snapshot (ai/off_variant.ahk)
+static/ergopti_plus/windows/_generated/ai_off/
+static/ergopti_plus/windows/_generated/ai_off.tmp/
+static/ergopti_plus/windows/_generated/ai_off_menus.txt
+static/ergopti_plus/windows/_generated/ai_off_menus.txt.tmp
 static/ergopti_plus/_shared/ui/metrics_typing/prefetch.json
 static/ergopti_plus/_shared/ui/metrics_apps/prefetch.json
 # The managed Ollama catalogue a built app seals in its bundle. The macOS

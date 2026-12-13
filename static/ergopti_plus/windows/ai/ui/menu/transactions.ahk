@@ -153,8 +153,12 @@ _LLM_Menu_PublishCandidate(CandidateFeatures, CandidateMenu) {
 		_LLM_Menu_ApiPrivateAuthorityGeneration += 1
 		if DisabledAppsChanged
 			AppPicker_AdvanceOwner("llm:disabled_apps")
-		return true
 	} finally Critical(PreviousCritical)
+	; The AI switch or the agent mode may have changed: the next start's graph
+	; follows. The selection owner is absent from an isolated menu fixture.
+	if IsSet(AiOffVariant_ScheduleRefresh)
+		AiOffVariant_ScheduleRefresh()
+	return true
 }
 
 

@@ -252,7 +252,10 @@ _CPC_EveryDirectTomlWriterConsumesItsBoolean() {
 	; 58: the live scope commit
 	; (ConfigScopeCommitLive) returns a refused receipt and publishes nothing when
 	; ConfigCommitBuilt refuses; driven for real by test_key_combinations.ahk.
-	AssertEqual(54, Calls,
+	; 59: the AI-off variant's switch (AiOffVariant_CommitAndReload) returns
+	; false and neither clears the variant nor reloads when the commit refuses;
+	; driven for real by the startup smoke's ai-and-agent-off fixture.
+	AssertEqual(55, Calls,
 		"the production TOML writer/transaction-gateway inventory changed; audit every added or removed caller before updating the expected census")
 }
 Test("AHK-15-persistence: every TOML writer and transaction gateway consumes its boolean",

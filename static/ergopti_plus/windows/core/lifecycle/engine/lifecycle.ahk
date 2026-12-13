@@ -1815,6 +1815,10 @@ _TrayRootBuildBoot(PublishAuthorizeFn) {
 	; the user's menu-reading time is charged to construction.
 	_TrayRootBootDetailsPending := false
 	_DriverMenuReady := true
+	; The next start's AI graph follows the switches this tray shows. The
+	; selection owner is absent from an isolated lifecycle fixture.
+	if IsSet(AiOffVariant_ScheduleRefresh)
+		AiOffVariant_ScheduleRefresh()
 	try LoggerInfo("BootProfile", "Complete configured menu usable at {1} ms since process start; input initialization pending={2}.",
 		BootProfile_TotalBootMs(), InputPending ? "true" : "false")
 	; A click retained during boot waits for ready input too; the boot releases it

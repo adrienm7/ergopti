@@ -24,6 +24,10 @@
  *    maintainer's PC) where an installed driver reuses them. One warm-up boot
  *    (--warmup, default 1) is run and printed but kept out of the summary;
  *    --warmup=0 measures the cold first boot after an update.
+ * 6. --ai-off-interleave: one preparation boot settles the AI-off variant
+ *    (ai/off_variant.ahk writes its menu snapshot and forwarder in the private
+ *    copy), then every sample boots the full graph and the variant, in
+ *    alternating order, and the summary pairs them.
  * ==============================================================================
  */
 
@@ -58,7 +62,7 @@ function benchmarkFixturePaths(fixture) {
 /**
  * Reads the command line.
  * @param {string[]} args The arguments after the script name.
- * @returns {{configArg: string|undefined, samples: number, warmup: number, menuLatency: boolean, webviewWarmup: boolean}}
+ * @returns {{configArg: string|undefined, samples: number, warmup: number, menuLatency: boolean, webviewWarmup: boolean, aiOffInterleave: boolean}}
  */
 function parseArgs(args) {
 	const configArg = args.find((arg) => arg.startsWith('--config-dir='));
@@ -66,6 +70,7 @@ function parseArgs(args) {
 	const warmupArg = args.find((arg) => arg.startsWith('--warmup='));
 	const menuLatency = args.includes('--menu-latency');
 	const webviewWarmup = args.includes('--webview-warmup');
+	const aiOffInterleave = args.includes('--ai-off-interleave');
 	if (
 		args.some(
 			(arg) =>
@@ -73,11 +78,12 @@ function parseArgs(args) {
 				arg !== samplesArg &&
 				arg !== warmupArg &&
 				arg !== '--menu-latency' &&
-				arg !== '--webview-warmup'
+				arg !== '--webview-warmup' &&
+				arg !== '--ai-off-interleave'
 		)
 	)
 		throw new Error(
-			'Usage: --config-dir=<existing configuration folder> [--samples=3] [--warmup=1] [--menu-latency] [--webview-warmup]'
+			'Usage: --config-dir=<existing configuration folder> [--samples=3] [--warmup=1] [--menu-latency] [--webview-warmup] [--ai-off-interleave]'
 		);
 	const samples = samplesArg ? Number(samplesArg.slice('--samples='.length)) : 3;
 	if (!Number.isInteger(samples) || samples < 1 || samples > 100)
@@ -85,7 +91,7 @@ function parseArgs(args) {
 	const warmup = warmupArg ? Number(warmupArg.slice('--warmup='.length)) : 1;
 	if (!Number.isInteger(warmup) || warmup < 0 || warmup > 10)
 		throw new Error('--warmup must be an integer from 0 to 10.');
-	return { configArg, samples, warmup, menuLatency, webviewWarmup };
+	return { configArg, samples, warmup, menuLatency, webviewWarmup, aiOffInterleave };
 }
 
 /**
@@ -109,7 +115,7 @@ function summarizeSamples(results) {
 
 async function main() {
 	if (process.platform !== 'win32') throw new Error('This benchmark requires Windows.');
-	const { configArg, samples, warmup, menuLatency, webviewWarmup } = parseArgs(
+	const { configArg, samples, warmup, menuLatency, webviewWarmup, aiOffInterleave } = parseArgs(
 		process.argv.slice(2)
 	);
 	if (!configArg) throw new Error('--config-dir is required; the live configuration is read only.');
@@ -122,6 +128,7 @@ async function main() {
 	const code = createStartupCodeFixture(path.join(scratch, 'code'), WINDOWS);
 	const wrapper = path.join(code.windows, `.ergopti_startup_benchmark_${process.pid}.ahk`);
 	const results = [];
+	const wrappers = {};
 	try {
 		if (menuLatency) {
 			// Only the private copied entry drops the synthetic onboarding pump.
@@ -147,68 +154,64 @@ async function main() {
 			fs.writeFileSync(entry, source.replace(guard, 'WebView_BeginBrowserWarmup()'));
 		}
 		fs.writeFileSync(wrapper, `\uFEFF#Requires AutoHotkey v2.0+\n#Include ${app.ahk}\n`);
-		for (let sample = 0; sample < warmup + samples; sample++) {
-			const fixture = path.join(scratch, menuLatency ? 'reload' : String(sample));
-			const config = path.join(fixture, 'config');
-			if (!fs.existsSync(config))
-				fs.cpSync(configSource, config, {
-					recursive: true,
-					filter: (file) => !/[\\/](metrics|logs|cache)([\\/]|$)/.test(file)
-				});
-			const { pathsFile, logDir } = benchmarkFixturePaths(fixture);
-			fs.mkdirSync(path.dirname(pathsFile), { recursive: true });
-			fs.writeFileSync(pathsFile, `ConfigDirPath = "${config.replace(/\\/g, '/')}"\n`);
-			prepareStartupPersonalInclude(code.windows, config);
-			const logOffsets = new Map(
-				fs.existsSync(logDir)
-					? fs
-							.readdirSync(logDir)
-							.map((name) => [name, fs.readFileSync(path.join(logDir, name), 'utf8').length])
-					: []
+		const variantDir = path.join(code.windows, '_generated', 'ai_off');
+		let forwarder = null;
+		if (aiOffInterleave) {
+			// The preparation boot settles the selection the way the driver does
+			// after its tray is published; the benchmark boots exit before that timer.
+			const prepare = path.join(
+				code.windows,
+				`.ergopti_startup_benchmark_prepare_${process.pid}.ahk`
 			);
-			const started = performance.now();
-			const child = spawnSync(ahk, ['/ErrorStdOut', wrapper], {
-				cwd: code.windows,
-				windowsHide: true,
-				encoding: 'utf8',
-				timeout: 90000,
-				env: { ...process.env, LOCALAPPDATA: fixture, ERGOPTI_STARTUP_SMOKE_DIR: fixture }
-			});
-			if (child.error || child.status !== 0)
+			fs.writeFileSync(
+				prepare,
+				`\uFEFF#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := _BenchAiOffSelect\n#Include ${app.ahk}\n_BenchAiOffSelect(*) {\n\tif !AiOffVariant_Refresh()\n\t\tthrow Error("the AI-off variant was not selected")\n}\n`
+			);
+			wrappers.prepare = prepare;
+			await bootOnce('prepare', null);
+			const forwarderFile = path.join(variantDir, 'ai', 'graph.ahk');
+			if (!fs.existsSync(forwarderFile))
 				throw new Error(
-					`Sample ${sample} failed (exit=${child.status}): ${child.error?.message || child.stderr || child.stdout}`
+					'The preparation boot did not select the AI-off variant: is the AI or the agent on?'
 				);
-			const lines = fs
-				.readdirSync(logDir)
-				.filter((name) => /^ErgoptiPlus_\d/.test(name))
-				.flatMap((name) =>
-					fs
-						.readFileSync(path.join(logDir, name), 'utf8')
-						.slice(logOffsets.get(name) || 0)
-						.split(/\r?\n/)
-				);
-			if (lines.some((line) => /\[(ERROR|FATAL)\]/.test(line)))
-				throw new Error(
-					`Sample ${sample} logged a startup error; it is not a performance success.`
-				);
-			const result = {
-				sample,
-				elapsed_ms: Math.round(performance.now() - started),
-				smoke_pump_ms: menuLatency ? 0 : 650,
-				cache: menuLatency ? (sample === 0 ? 'cold' : 'reused') : 'independent',
-				cache_events: lines.filter((line) =>
-					/Registry parse cache|Active locale.*cache retained|Hotstring cache ready/.test(line)
-				),
-				warmup: sample < warmup,
-				timing: lines.filter((line) => /\[(BootProfile|Perf|WebView|MetricsFilters)\]/.test(line))
-			};
-			results.push(result);
-			console.log(JSON.stringify(result));
+			forwarder = fs.readFileSync(forwarderFile);
 		}
-		console.log(JSON.stringify(summarizeSamples(results)));
+		for (let sample = 0; sample < warmup + samples; sample++) {
+			const graphs = !aiOffInterleave ? [null] : sample % 2 ? ['off', 'full'] : ['full', 'off'];
+			for (const graph of graphs) {
+				if (graph === 'full') fs.rmSync(variantDir, { recursive: true, force: true });
+				if (graph === 'off') {
+					fs.mkdirSync(path.join(variantDir, 'ai'), { recursive: true });
+					fs.writeFileSync(path.join(variantDir, 'ai', 'graph.ahk'), forwarder);
+				}
+				results.push(await bootOnce(sample, graph));
+			}
+		}
+		if (aiOffInterleave) {
+			for (const graph of ['full', 'off'])
+				console.log(
+					JSON.stringify({ graph, ...summarizeSamples(results.filter((r) => r.graph === graph)) })
+				);
+			const usable = results.filter((r) => !r.warmup);
+			const deltas = [];
+			for (let i = 0; i + 1 < usable.length; i += 2) {
+				const full = usable[i].graph === 'full' ? usable[i] : usable[i + 1];
+				const off = usable[i].graph === 'off' ? usable[i] : usable[i + 1];
+				deltas.push(full.elapsed_ms - off.elapsed_ms);
+			}
+			deltas.sort((a, b) => a - b);
+			console.log(
+				JSON.stringify({
+					paired_saved_ms_median:
+						(deltas[Math.floor((deltas.length - 1) / 2)] + deltas[Math.floor(deltas.length / 2)]) /
+						2
+				})
+			);
+		} else console.log(JSON.stringify(summarizeSamples(results)));
 	} finally {
 		code.close();
 		fs.rmSync(wrapper, { force: true });
+		if (wrappers.prepare) fs.rmSync(wrappers.prepare, { force: true });
 		// Delete only the exact fresh mkdtemp tree owned by this invocation.
 		if (
 			path.dirname(path.resolve(scratch)) !== path.resolve(os.tmpdir()) ||
@@ -222,6 +225,76 @@ async function main() {
 			maxRetries: 12,
 			retryDelay: 100
 		});
+	}
+
+	/**
+	 * Boots the private copy once and returns its timing record.
+	 * @param {number|string} sample The sample index, or "prepare".
+	 * @param {string|null} graph "full", "off", or null outside the interleave.
+	 */
+	async function bootOnce(sample, graph) {
+		const fixture = path.join(
+			scratch,
+			menuLatency ? 'reload' : `${sample}${graph ? '-' + graph : ''}`
+		);
+		const config = path.join(fixture, 'config');
+		if (!fs.existsSync(config))
+			fs.cpSync(configSource, config, {
+				recursive: true,
+				filter: (file) => !/[\\/](metrics|logs|cache)([\\/]|$)/.test(file)
+			});
+		const { pathsFile, logDir } = benchmarkFixturePaths(fixture);
+		fs.mkdirSync(path.dirname(pathsFile), { recursive: true });
+		fs.writeFileSync(pathsFile, `ConfigDirPath = "${config.replace(/\\/g, '/')}"\n`);
+		prepareStartupPersonalInclude(code.windows, config);
+		const logOffsets = new Map(
+			fs.existsSync(logDir)
+				? fs
+						.readdirSync(logDir)
+						.map((name) => [name, fs.readFileSync(path.join(logDir, name), 'utf8').length])
+				: []
+		);
+		const started = performance.now();
+		const child = spawnSync(
+			ahk,
+			['/ErrorStdOut', sample === 'prepare' ? wrappers.prepare : wrapper],
+			{
+				cwd: code.windows,
+				windowsHide: true,
+				encoding: 'utf8',
+				timeout: 90000,
+				env: { ...process.env, LOCALAPPDATA: fixture, ERGOPTI_STARTUP_SMOKE_DIR: fixture }
+			}
+		);
+		if (child.error || child.status !== 0)
+			throw new Error(
+				`Sample ${sample} failed (exit=${child.status}): ${child.error?.message || child.stderr || child.stdout}`
+			);
+		const lines = fs
+			.readdirSync(logDir)
+			.filter((name) => /^ErgoptiPlus_\d/.test(name))
+			.flatMap((name) =>
+				fs
+					.readFileSync(path.join(logDir, name), 'utf8')
+					.slice(logOffsets.get(name) || 0)
+					.split(/\r?\n/)
+			);
+		if (lines.some((line) => /\[(ERROR|FATAL)\]/.test(line)))
+			throw new Error(`Sample ${sample} logged a startup error; it is not a performance success.`);
+		const result = {
+			sample,
+			graph,
+			elapsed_ms: Math.round(performance.now() - started),
+			smoke_pump_ms: menuLatency ? 0 : 650,
+			cache: menuLatency ? (sample === 0 ? 'cold' : 'reused') : 'independent',
+			cache_events: lines.filter((line) =>
+				/Registry parse cache|Active locale.*cache retained|Hotstring cache ready/.test(line)
+			),
+			warmup: sample === 'prepare' || sample < warmup,
+			timing: lines.filter((line) => /\[(BootProfile|Perf|WebView|MetricsFilters)\]/.test(line))
+		};
+		if (sample !== 'prepare') console.log(JSON.stringify(result));
+		return result;
 	}
 }
 
