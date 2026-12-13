@@ -29,9 +29,12 @@ same commit as each step or checkpoint. Times are Paris time.
   - `windows/shortcuts/native/ergopti_lua_export.c` keeps its old header
     path: its bytes are the fingerprint of the committed export host, so the
     header changes with the next CI rebuild of that executable;
-  - the native menu census oracle resolves its paths through
-    `tools/test/lib/native-menu-census-renames.cjs`, which S30 had left
-    without the keystats homes.
+  - the step rewrites the native menu census oracle, so its magic editor
+    rename follows the oracle's new spelling;
+  - the folder gain appends the feature to any list that names two trees,
+    values included: S29 and S33 had made `layouts` and `shortcuts` NUL
+    modes of test_native_editor_completion.ahk, and S30 and S33 had widened
+    two Linux config paths. Review every appended list in the step diff.
 - What S30 taught:
   - a Lua prefix sweep over `modules.keystats` or `modules.shortcuts`
     becomes a `MODULE_FAMILIES` entry listing today's module names, which

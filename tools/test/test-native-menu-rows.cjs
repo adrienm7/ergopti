@@ -504,7 +504,7 @@ const CURRENT_SOURCE_RENAMES = Object.freeze([
 	}),
 	// The magic key redesign turned the editor into the ★ slot's owner.
 	Object.freeze({
-		from: /^windows\/infra\/magic_editor\.ahk$/,
+		from: /^windows\/shortcuts\/engine\/magic_editor\.ahk$/,
 		to: 'windows/keyboard/engine/star_slot.ahk'
 	})
 ]);
