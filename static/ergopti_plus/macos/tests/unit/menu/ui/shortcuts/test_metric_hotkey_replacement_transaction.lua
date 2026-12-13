@@ -230,7 +230,7 @@ helpers.describe("ordinary Metrics actions preserve dashboard ownership", functi
 					if result == "nil" then return nil end
 					return result == "true"
 				end }
-				package.loaded["ui.metrics_" .. kind] = dashboard
+				package.loaded["metrics.ui.metrics_" .. kind] = dashboard
 				fixture.extras["open_metrics_" .. kind]()
 				helpers.assert_eq(calls, 1, "the ordinary action delegates exactly once")
 				helpers.assert_eq(direct_deletes, 0, "the action never bypasses the module's owner")
