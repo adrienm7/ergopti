@@ -82,9 +82,8 @@ _LLM_Ollama_BuildMessages(system_prompt, full_text, tail_text) {
 	messages := []
 	sys := system_prompt
 	user := full_text
-	tail := (tail_text != "") ? tail_text : full_text
 	if (InStr(sys, "PREFIX") and InStr(sys, "TAIL")) {
-		user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail)
+		user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail_text)
 	} else if InStr(sys, "{context}") {
 		sys := StrReplace(sys, "{context}", "")
 	}

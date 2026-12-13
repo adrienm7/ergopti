@@ -1,5 +1,5 @@
 {
-	"_comment": "The chat messages of one prediction request, from the profile template as profiles.json stores it (with its {context} placeholder), the capped context and its tail. The instructions, with an empty {context}, are the system turn and the typed text is the user turn, LAST in the prompt: two consecutive triggers then share every token up to the old text, so the server's prompt cache keeps the whole instruction block. A template with the text in its middle was prefilled again after the text at every trigger. A blank system turn is left out. A profile naming PREFIX and TAIL gets them as its user turn.",
+	"_comment": "The chat messages of one prediction request, from the profile template as profiles.json stores it (with its {context} placeholder), the capped context and its tail. The instructions, with an empty {context}, are the system turn and the typed text is the user turn, LAST in the prompt: two consecutive triggers then share every token up to the old text, so the server's prompt cache keeps the whole instruction block. A template with the text in its middle was prefilled again after the text at every trigger. A blank system turn is left out. A profile naming PREFIX and TAIL gets them as its user turn; an empty tail is sent empty, never replaced by the whole text.",
 	"drivers": {
 		"windows": "Replays every vector through _LLM_Ollama_BuildMessages and _LLMRemote_BuildRequestContext (windows/tests/unit/ai/api/test_prompt_messages_vectors.ahk).",
 		"linux": "Replays every vector through the shared prompt_builder_core.build_messages (linux/tests/unit/ai/engine/prediction/test_messages.lua).",
@@ -54,6 +54,16 @@
 			"expect": [
 				{ "role": "system", "content": "Fix the TAIL of the PREFIX." },
 				{ "role": "user", "content": "PREFIX: \"le chat noire \"\nTAIL: \"noire \"" }
+			]
+		},
+		{
+			"id": "an-empty-tail-is-sent-empty",
+			"template": "Fix the TAIL of the PREFIX.",
+			"context": "le chat noire ",
+			"tail": "",
+			"expect": [
+				{ "role": "system", "content": "Fix the TAIL of the PREFIX." },
+				{ "role": "user", "content": "PREFIX: \"le chat noire \"\nTAIL: \"\"" }
 			]
 		}
 	]

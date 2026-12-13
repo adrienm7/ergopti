@@ -175,7 +175,7 @@ _LSV_Register() {
 	for Vector in Ladders["vectors"]
 		Test("llm shared vectors: candidate ladder " . Vector["id"], _LSV_CandidateLadder.Bind(Vector))
 	Messages := _LSV_MessagesCorpus()
-	if Messages["vectors"].Length != 5
+	if Messages["vectors"].Length != 6
 		throw Error("The prompt message corpus requires explicit review.")
 	for Vector in Messages["vectors"]
 		Test("llm shared vectors: prompt messages " . Vector["id"], _LSV_Messages.Bind(Vector))

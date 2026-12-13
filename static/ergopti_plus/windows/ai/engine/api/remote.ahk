@@ -1995,9 +1995,8 @@ _LLMRemote_PollReady(Http, on_result, start_tick, timeout_ms, Owner := 0) {
 _LLMRemote_BuildRequestContext(system_prompt, full_text, tail_text) {
     sys := system_prompt
     user := full_text
-    tail := (tail_text != "") ? tail_text : full_text
     if (InStr(sys, "PREFIX") and InStr(sys, "TAIL")) {
-        user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail)
+        user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail_text)
     } else if InStr(sys, "{context}") {
         sys := StrReplace(sys, "{context}", "")
     }
