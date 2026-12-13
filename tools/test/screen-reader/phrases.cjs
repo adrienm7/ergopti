@@ -189,6 +189,9 @@ function controlMismatch(spoken, control) {
 	// does not name: nothing to compare.
 	if (!ROLE_WORDS[control.role] && !normalize(control.name)) return null;
 	if (!control.name || !normalize(control.name)) return 'the control has no accessible name';
+	// A name of symbols alone (« ↺ ») is said as the symbol's own name
+	// (« anticlockwise open circle arrow »), not as what the control does.
+	if (!/[\p{L}\p{N}]/u.test(control.name)) return 'its name « ' + control.name + ' » has no word';
 	if (!holdsName(phrase, control.name)) return 'not its name « ' + control.name + ' »';
 	const words = ROLE_WORDS[control.role];
 	if (words && !words.test(phrase)) return 'no role word for ' + control.role;

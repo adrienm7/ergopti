@@ -284,4 +284,16 @@ check(
 	'a word cut in two refused'
 );
 
+// A control named by a glyph alone (the hotstring settings' « ↺ » reset buttons,
+// NVDA run 49051796138) is refused even when the reader says the glyph.
+check(
+	sr.controlMismatch('↺, button', { role: 'button', name: '↺' }) === 'its name « ↺ » has no word',
+	'a glyph-only name refused'
+);
+check(
+	sr.controlMismatch('Restore default, button', { role: 'button', name: 'Restore default' }) ===
+		null,
+	'a worded name accepted'
+);
+
 console.log(`test-screen-reader-phrases: ${checks} checks passed.`);
