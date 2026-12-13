@@ -728,6 +728,24 @@ local MODULE_FAMILIES = {
 		"metrics.engine.privacy.text_cipher",
 		"metrics.engine.privacy.text_migration",
 	},
+	["modules.shortcuts"] = {
+		"modules.shortcuts.accented_shortcuts",
+		"modules.shortcuts.action_handlers",
+		"modules.shortcuts.ai_actions",
+		"modules.shortcuts.caps_word_auto_off",
+		"modules.shortcuts.chatgpt",
+		"modules.shortcuts.key_combinations",
+		"modules.shortcuts.keyboard_shortcuts",
+		"modules.shortcuts.manager",
+		"modules.shortcuts.open_selection",
+		"modules.shortcuts.script_actions",
+		"modules.shortcuts.script_chords",
+		"modules.shortcuts.star_key_source",
+		"modules.shortcuts.tap_keys",
+		"modules.shortcuts.workflows",
+		"modules.shortcuts.wrap_on_type",
+		"modules.shortcuts.wrap_symbol_settings",
+	},
 }
 local _family_members = {}
 for family, members in pairs(MODULE_FAMILIES) do

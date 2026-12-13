@@ -657,7 +657,7 @@ do
 		local ok, failure = xpcall(function()
 			for name in pairs(package.loaded) do
 				if helpers.in_module_family(name, "modules.llm", true) or helpers.in_module_family(name, "modules.keystats", true)
-					or helpers.in_module_family(name, "modules.hotstrings", true) or name:match("^modules%.shortcuts%.") then package.loaded[name] = nil end
+					or helpers.in_module_family(name, "modules.hotstrings", true) or helpers.in_module_family(name, "modules.shortcuts", true) then package.loaded[name] = nil end
 			end
 			for _, name in ipairs({ "platform.input.keyboard_hook", "platform.input.evdev_reader", "platform.input.modifier_broker",
 				"layouts.adapters.keyboard_layout", "platform.focus.secure_field_detector", "clipboard.adapters.clipboard", "core.events.timer_scheduler",
