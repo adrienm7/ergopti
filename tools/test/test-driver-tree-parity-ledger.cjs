@@ -80,12 +80,12 @@ try {
 
 	// The pair a count could not see: the union keeps its size.
 	unstage('static/ergopti_plus/linux/platform/tray/init.lua');
-	stage('static/ergopti_plus/macos/keyboard/engine/init.lua');
+	stage('static/ergopti_plus/macos/platform/divergent/init.lua');
 	const swapped = gate();
 	assert.equal(swapped.status, 1, 'a new one-driver path fails even when another one left');
 	assert.match(
 		swapped.stderr,
-		/tree:platform\/remap: recorded absent, measured macos: a driver diverged/
+		/tree:platform\/divergent: recorded absent, measured macos: a driver diverged/
 	);
 	assert.match(
 		swapped.stderr,
@@ -98,7 +98,7 @@ try {
 	const outside = gate(['--update-baseline', '--allow-rise']);
 	assert.equal(outside.status, 1, 'outside the phase 2 runner a divergence is never recorded');
 
-	unstage('static/ergopti_plus/macos/keyboard/engine/init.lua');
+	unstage('static/ergopti_plus/macos/platform/divergent/init.lua');
 	const converged = gate(['--record-convergence']);
 	assert.equal(converged.status, 0, converged.stderr);
 	assert.match(

@@ -136,7 +136,14 @@ const tracked = trackedPaths
 // a config path ({ "hotstrings", "modules", "layouts" }) or a diagnostics scope list
 // (["hotstrings", "ai", ...]) holds one real tree name beside it, and a port
 // list ({ "dictionary", "settings", "engine" }) names objects, not folders.
-const SECTION_FOLDERS = new Set(['dictionary', 'gestures', 'hotstrings', 'keyboard', 'onboarding']);
+const SECTION_FOLDERS = new Set([
+	'dictionary',
+	'gestures',
+	'hotstrings',
+	'keyboard',
+	'layouts',
+	'onboarding'
+]);
 const REQUIRES_PLATFORM = [
 	'modules',
 	'infra',
@@ -149,8 +156,7 @@ const REQUIRES_PLATFORM = [
 	'apps',
 	'clipboard',
 	'diagnostics',
-	'onboarding',
-	'layouts'
+	'onboarding'
 ];
 
 const incomplete = [];

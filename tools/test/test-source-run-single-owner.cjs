@@ -265,7 +265,7 @@ for (const file of [
 	'ui/menu/menu_about.lua',
 	'ui/changelog/bridge.lua',
 	'ui/update_check/bridge.lua',
-	'modules/keymap/layout_registry.lua'
+	'layouts/engine/registry/registry.lua'
 ]) {
 	expect(
 		code('linux', file, luaComment).includes('is_source_run('),
