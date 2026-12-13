@@ -80,14 +80,21 @@ _THSB_PreArmedSyntheticKeysAreSuspendOwned() {
 	; disappeared without a single failure. A scan that finds no file is a broken
 	; scan, never a clean one — the sibling _DriverDirConcat throws for exactly
 	; this reason, and this loop predated it.
+	; The key modules are the ones the tap-hold aggregate includes, wherever a
+	; structure step puts them.
+	Aggregate := Root . "\keyboard\adapters\remap.ahk"
+	SplitPath(Aggregate, , &AggregateDir)
 	Scanned := 0
-	Loop Files, Root . "\platform\remap\*.ahk", "FR" {
-		if (A_LoopFileName = "constants.ahk")
+	Loop Parse, FileRead(Aggregate, "UTF-8"), "`n", "`r" {
+		if !RegExMatch(A_LoopField, "^#Include\s+(\S+\.ahk)$", &Included)
+			continue
+		SplitPath(Included[1], &FileName)
+		if (FileName = "constants.ahk")
 			continue
 		Scanned++
-		FileSrc := FileRead(A_LoopFileFullPath)
+		FileSrc := FileRead(AggregateDir . "\" . StrReplace(Included[1], "/", "\"))
 		Assert(!RegExMatch(FileSrc, "TextPressKey\([^`r`n]+,\s*" . Q . "(?:Down|Up)" . Q . "\)"),
-			A_LoopFileName . " must route every sustained key transition through the synthetic owner so failed sends remain retryable")
+			FileName . " must route every sustained key transition through the synthetic owner so failed sends remain retryable")
 	}
 	Assert(Scanned >= 15,
 		"expected the tap-hold key modules to be scanned (got " . Scanned . ") — a moved or renamed "

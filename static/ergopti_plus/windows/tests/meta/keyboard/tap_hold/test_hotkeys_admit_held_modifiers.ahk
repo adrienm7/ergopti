@@ -232,11 +232,11 @@ Test("tap-hold admission: every tap-hold key's owned press swallows its own auto
 _THAM_SwallowersPrecedeTheLayerMappings() {
 	Src := _StripFullLineComments(_DriverSourceConcat())
 	Assert(Src != "", "the driver source must be readable")
-	LayerAt := InStr(Src, "#Include remap/nav_layer.ahk")
+	LayerAt := RegExMatch(Src, "m)^#Include \S*/nav_layer\.ahk$")
 	Assert(LayerAt > 0, "the tap-hold aggregate must include the navigation layer")
 	Modules := 0
 	Pos := 1
-	while (At := RegExMatch(Src, "m)^#Include remap/(\w+)\.ahk", &Include, Pos)) {
+	while (At := RegExMatch(Src, "m)^#Include \S*/(?:keys|layers)/(\w+)\.ahk", &Include, Pos)) {
 		Pos := At + Include.Len
 		if (Include[1] == "nav_layer")
 			continue

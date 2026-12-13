@@ -370,10 +370,10 @@ Test("tap-hold roll: the keys struck around a roll tap do not cancel it (tap-hol
 
 ; The call sites and the block of hotkeys, held by source.
 _THR_Wiring() {
-	Root := A_ScriptDir . "\..\platform\"
+	Keys := A_ScriptDir . "\..\keyboard\engine\keys\"
 	for KeyId, Dispatch in Map("space", "_SpaceTapOrDispatch", "enter", "_EnterDispatch", "tab", "_TabDispatch",
 			"backspace", "_BackspaceDispatch", "delete", "_DeleteDispatch", "escape", "_EscapeDispatch") {
-		Source := FSReadStrict(Root . "remap\" . KeyId . ".ahk")
+		Source := FSReadStrict(Keys . KeyId . ".ahk")
 		Assert(RegExMatch(Source, 'TapHoldOwnHoldModifier\("' . KeyId . '",[^`n]*`n?[^`n]*' . Dispatch . "\)"),
 			KeyId . ".ahk must own its modifier hold through TapHoldOwnHoldModifier with its tap dispatch")
 		Assert(RegExMatch(Source, 'TapHoldOwnHoldLayer\("' . KeyId . '",[^`n]*' . Dispatch . "\)"),
@@ -386,11 +386,11 @@ _THR_Wiring() {
 	TapReturnAt := InStr(SpaceLayer, 'Result.Get("decision", "") == "tap"')
 	Assert(TapReturnAt > 0 and TapReturnAt < InStr(SpaceLayer, 'UpdateLastSentCharacter("Space")'),
 		"a Space the roll owner typed as a tap must not be recorded as a held layer key")
-	Remap := FSReadStrict(Root . "remap.ahk")
-	RollAt := InStr(Remap, "#Include remap/tap_hold_roll_keys.ahk")
-	Assert(RollAt > 0 and RollAt < InStr(Remap, "#Include remap/capslock.ahk"),
+	Remap := FSReadStrict(A_ScriptDir . "\..\keyboard\adapters\remap.ahk")
+	RollAt := RegExMatch(Remap, "m)^#Include \S*/tap_hold_roll_keys\.ahk$")
+	Assert(RollAt > 0 and RollAt < RegExMatch(Remap, "m)^#Include \S*/capslock\.ahk$"),
 		"the roll hotkeys must be created before every key file's own: the earliest-created eligible variant fires")
-	Roll := FSReadStrict(Root . "remap\tap_hold_roll_keys.ahk")
+	Roll := FSReadStrict(A_ScriptDir . "\..\platform\remap\tap_hold_roll_keys.ahk")
 	Assert(InStr(Roll, "#HotIf TapHoldRollUndecided() and not LayerEnabled`n") > 0,
 		"the character keys wait only while a key is undecided, and stand down under the layer")
 	NativeAt := InStr(Roll, "#HotIf TapHoldRollUndecided() and not LayerEnabled and not TapHoldKanaAltGrHeld()`n")

@@ -811,13 +811,13 @@ global TEST_MODULE_GROUPS := [
 	; dictionary layer and shortcuts.
 	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|modules/shortcuts)/"],
 	; Keyboard remapping, layouts, gestures and the Take note action a gesture runs.
-	["keymap-gestures", "^unit/(platform/remap|modules/keymap|modules/take_note|gestures)/"],
+	["keymap-gestures", "^unit/(keyboard/engine|modules/keymap|modules/take_note|gestures)/"],
 	; Keystats capture, storage and metrics.
 	["keystats", "^unit/modules/keystats/"],
 	; User interface: menus, windows, onboarding, tooltips, healthcheck.
-	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/"],
+	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/|^unit/keyboard/test_caps_word_auto_off_submenu\.ahk$"],
 	; Adapters, platform services, shared infrastructure and the test runner.
-	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|keyboard)/"]
+	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding)/"]
 ]
 
 ; The test category of a registering test file; a file no category declares is refused.

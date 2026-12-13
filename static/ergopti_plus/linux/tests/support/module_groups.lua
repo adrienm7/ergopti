@@ -52,7 +52,7 @@ M.GROUPS = {
 		"tests/unit/keyboard/tap_hold/test_integration.lua",
 	} },
 	{ name = "meta", prefixes = { "tests/meta/" } },
-	{ name = "core", prefixes = { "tests/unit/adapters/", "tests/unit/platform/" } },
+	{ name = "core", prefixes = { "tests/unit/adapters/", "tests/unit/keyboard/", "tests/unit/platform/" } },
 	{ name = "infra", prefixes = { "tests/unit/infra/", "tests/unit/diagnostics/engine/control/" } },
 	{ name = "input", prefixes = {
 		"tests/unit/hotstrings/engine/",

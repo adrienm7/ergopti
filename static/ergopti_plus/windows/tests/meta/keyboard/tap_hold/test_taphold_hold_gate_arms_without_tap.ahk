@@ -124,7 +124,7 @@ _THG_EveryPickerKeyUsesTheImmediateModifierOwner() {
 		; A key whose criteria live apart (altgr_criteria.ahk) lists both files.
 		KeySrc := ""
 		for _, File in StrSplit(Files[Id], "|")
-			KeySrc .= _StripFullLineComments(FileRead(DriverRoot . "\platform\remap\" . File, "UTF-8"))
+			KeySrc .= _StripFullLineComments(FileRead(DriverRoot . "\keyboard\engine\keys\" . File, "UTF-8"))
 		Assert(InStr(KeySrc, 'TapHoldHoldModifier(TapHold, "' . Id . '")') > 0,
 			"key '" . Id . "' offers modifier holds but never reads the configured modifier")
 		; A typing key enters the common owner through TapHoldOwnHoldModifier,
@@ -157,7 +157,7 @@ _THG_SpecialTapBranchesYieldToConfiguredModifiers() {
 	]
 	SplitPath(A_ScriptDir, , &DriverRoot)
 	for Item in Cases {
-		Src := _StripFullLineComments(FileRead(DriverRoot . "\platform\remap\" . Item.File, "UTF-8"))
+		Src := _StripFullLineComments(FileRead(DriverRoot . "\keyboard\engine\keys\" . Item.File, "UTF-8"))
 		Needle := '#HotIf TapHoldTapAction(TapHold, "' . Item.Id . '") == "' . Item.Action . '"'
 		Pos := InStr(Src, Needle)
 		Assert(Pos > 0, Item.File . " must retain the special tap branch for " . Item.Action)

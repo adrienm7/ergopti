@@ -132,10 +132,10 @@ const tracked = trackedPaths
 // no tree scans. The structure step's folder gain adds it here because this
 // list names modules; take it out again in the step's follow-up.
 // It does not count toward the two names that make a list a tree list either:
-// a config path ({ "hotstrings", "modules", "keyboard" }) or a diagnostics scope list
+// a config path ({ "hotstrings", "modules" }) or a diagnostics scope list
 // (["hotstrings", "ai", ...]) holds one real tree name beside it, and a port
 // list ({ "dictionary", "settings", "engine" }) names objects, not folders.
-const SECTION_FOLDERS = new Set(['dictionary', 'gestures', 'hotstrings', 'onboarding']);
+const SECTION_FOLDERS = new Set(['dictionary', 'gestures', 'hotstrings', 'keyboard', 'onboarding']);
 const REQUIRES_PLATFORM = [
 	'modules',
 	'infra',
@@ -148,8 +148,7 @@ const REQUIRES_PLATFORM = [
 	'apps',
 	'clipboard',
 	'diagnostics',
-	'onboarding',
-	'keyboard'
+	'onboarding'
 ];
 
 const incomplete = [];

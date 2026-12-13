@@ -826,14 +826,14 @@ _KCT_EveryKeyHasItsPairHotkeys() {
 		"shortcuts.key_combination_taps", Map("left_alt_then_caps_lock", "caps_word"))), Body()))
 	AssertEqual(Expected, Labels, "no pair hotkey beyond the catalogue's keys")
 	Remap := FileRead(A_ScriptDir . "\..\keyboard\adapters\remap.ahk", "UTF-8")
-	Mine := InStr(Remap, "#Include remap/key_combination_keys.ahk")
+	Mine := RegExMatch(Remap, "m)^#Include \S*/combination_keys\.ahk$")
 	Assert(Mine > 0, "keyboard/adapters/remap.ahk must include the pair hotkeys")
 	Later := 0
 	Loop Parse, Remap, "`n", "`r" {
-		if !RegExMatch(A_LoopField, "^#Include remap/(\w+)\.ahk$", &Found)
+		if !RegExMatch(A_LoopField, "^#Include \S*/(\w+)\.ahk$", &Found)
 			continue
 		Other := Found[1]
-		if (Other == "constants" || Other == "tap_hold_roll" || Other == "key_combination_keys")
+		if (Other == "constants" || Other == "tap_hold_loader" || Other == "tap_hold_roll" || Other == "combination_keys")
 			continue
 		Assert(InStr(Remap, A_LoopField) > Mine, Other . ".ahk declares hotkeys and must come after the pair hotkeys")
 		Later += 1
