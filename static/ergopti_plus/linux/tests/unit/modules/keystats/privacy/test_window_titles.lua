@@ -117,7 +117,9 @@ helpers.describe("window titles: what is counted", function()
 				engine = { reset = function() end }, keystats = keystats,
 				_polled_window = {}, _navigation = { last = false },
 				secure_focus_guard = { prime = function() keystats.set_secure_field(true); return false end,
-					window_changed = function() end },
+					-- Denied, as the field is: a title-only change keeps the word
+					-- only for an admitted field.
+					window_changed = function() end, text_automation = function() return false end },
 				Monotonic = { now_ms = function() return 1000 end },
 			}, { __index = _G })
 			local chunk
