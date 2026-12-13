@@ -16,6 +16,9 @@
 _AiOffExe_Fixture() {
 	Directory := A_Temp . "\ergopti-ai-off-exe-" . ProcessExist() . "-" . A_TickCount
 	DirCreate(Directory)
+	; A_Temp can hold an 8.3 segment (RUNNER~1) while a shortcut reports its
+	; target in long form; the fixture names its files the way Windows reads them back.
+	Directory := FSResolveDirectoryPath(Directory)
 	Full := Directory . "\Ergopti download (1).exe"
 	FileAppend("full", Full)
 	return { dir: Directory, full: Full, off: Directory . "\" . Identifiers.App.EXE_AI_OFF }
