@@ -34,10 +34,6 @@
 
 #Include %A_LineFile%\..\..\_generated\identifiers.ahk
 
-; Delay after the boot's published tray, or after a committed AI setting,
-; before the full driver records its menus: the deferred IA population and a
-; repaint the commit asked for have run by then.
-global AI_OFF_VARIANT_REFRESH_DELAY_MS := 1500
 ; GetMenuState flags the snapshot keeps (winuser.h).
 global AI_OFF_MF_GRAYED := 0x3
 global AI_OFF_MF_CHECKED := 0x8
@@ -117,7 +113,9 @@ _AiOffVariant_Select() {
 }
 
 AiOffVariant_ScheduleRefresh() {
-	TimerArmOneShotMs(_AiOffVariant_RefreshTimer, AI_OFF_VARIANT_REFRESH_DELAY_MS)
+	; After the boot's published tray or a committed AI setting: the deferred IA
+	; population and a requested repaint have run when the menus are recorded.
+	TimerArmOneShotMs(_AiOffVariant_RefreshTimer, TimingsGet("llm", "off_variant_refresh_delay_ms"))
 }
 
 ; A failed selection leaves the next start on whichever graph is selected; the

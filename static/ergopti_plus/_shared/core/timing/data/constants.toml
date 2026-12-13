@@ -34,6 +34,12 @@
 # configuration, pause, READY custody). AHK: ai/engine/ollama/managed_bootstrap.ahk.
 managed_session_poll_ms = 150
 
+# Windows: the delay after the boot's published tray, or after a committed AI
+# setting, before the full driver records its IA and agent menus for the AI-off
+# variant; the deferred IA population and a requested repaint have run by then.
+# AHK: ai/off_variant.ahk.
+off_variant_refresh_delay_ms = 1500
+
 # Windows: the API test progress pulse; slower and the probe looks frozen.
 # AHK: ai/ui/menu/api_entries.ahk.
 api_test_progress_tick_ms = 150
