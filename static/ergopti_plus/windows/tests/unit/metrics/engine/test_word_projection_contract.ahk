@@ -73,7 +73,7 @@ _KLRWord_CompletionContract(Fixture, Spec) {
 	}
 }
 
-_KLRWord_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics_word_projection.json", "UTF-8"))
+_KLRWord_Fixture := JsonParse(FileRead(A_ScriptDir . "\fixtures\metrics\metrics_word_projection.json", "UTF-8"))
 AssertEqual(10, _KLRWord_Fixture["cases"].Length, "the native word contract has ten distinct histories")
 for _KLRWord_Spec in _KLRWord_Fixture["cases"]
 	Test("Keystats: completed word storage " . _KLRWord_Spec["id"] . " (word-completion-storage-contract)",

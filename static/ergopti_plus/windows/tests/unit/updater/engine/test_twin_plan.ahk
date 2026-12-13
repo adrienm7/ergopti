@@ -101,7 +101,7 @@ _UTWIN_StagingStepNeverFailsTheUpdate() {
 	Directory := RTrim(_SR_AcquireCaptureDirectory(), "\")
 	try {
 		Args := [_Updater_PowerShellPath(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-			"-File", A_ScriptDir . "\fixtures\updater_staging_twin.ps1",
+			"-File", A_ScriptDir . "\fixtures\updater\updater_staging_twin.ps1",
 			"-WorkerSourcePath", _Updater_StagingWorkerPath(), "-Directory", Directory]
 		Command := ""
 		for Arg in Args

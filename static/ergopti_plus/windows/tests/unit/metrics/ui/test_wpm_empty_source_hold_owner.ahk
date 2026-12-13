@@ -101,8 +101,8 @@ _WPMZ_ChildSource(Canon, Recovery := false) {
 		}
 		Code .= "WPMWidgetConst." . Field . " := " . Literal . "`n"
 	}
-	return Code . "#Include " . _DriverDir . "\tests\fixtures\"
-		. (Recovery ? "wpm_recovery_owner_body.ahk" : "wpm_empty_source_hold_owner_body.ahk") . "`n"
+	return Code . "#Include " . _DriverDir . "\tests\"
+		. (Recovery ? "fixtures\metrics\wpm_recovery_owner_body.ahk" : "fixtures\metrics\wpm_empty_source_hold_owner_body.ahk") . "`n"
 }
 
 _WPMZ_Canon() {
@@ -200,8 +200,8 @@ _WPMZ_Case(Mode, Recovery := false) {
 		AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . _WPMZ_ChildSource(Canon, Recovery)) != 0)
 		_TestPrint("# wpm-empty-source-hold-source script=" . CryptoSha256Bytes(FSReadBytesStrict(Script))
 			. " runtime=" . CryptoSha256Bytes(FSReadBytesStrict(A_AhkPath)) . " timings=" . Canon.Digest . " visual=" . Canon.VisualDigest
-			. " fixture=" . CryptoSha256Bytes(FSReadBytesStrict(_DriverDir . "\tests\fixtures\"
-				. (Recovery ? "wpm_recovery_owner_body.ahk" : "wpm_empty_source_hold_owner_body.ahk"))))
+			. " fixture=" . CryptoSha256Bytes(FSReadBytesStrict(_DriverDir . "\tests\"
+				. (Recovery ? "fixtures\metrics\wpm_recovery_owner_body.ahk" : "fixtures\metrics\wpm_empty_source_hold_owner_body.ahk"))))
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _WPMZ_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private WPM child must start")

@@ -278,7 +278,7 @@ public sealed class ErgoptiOrderedPacServer : IDisposable
     # Actual settings discovery is independently observed without mutating it;
     # an unavailable native reader is a failed qualification, not a synthetic pass.
     $ManagedRoutesDiagnosticStage='pac_auth_lookup'
-    . (Join-Path $PSScriptRoot 'pac_ntlm_origin.ps1')
+    . (Join-Path $PSScriptRoot '../pac_ntlm_origin.ps1')
     $AuthenticationServer=[ErgoptiPacNtlmOrigin]::new()
     $AuthenticatedPac='http://127.0.0.1:'+$AuthenticationServer.Port+'/authenticated.pac'
     $AuthenticationReader={param($MaxBytes) @{Ok=$true;Absent=$false;AutoDetect=$false;PacUrl=$AuthenticatedPac;Proxy='';Bypass='';NativeError=0;FailureOrigin=''}}.GetNewClosure()

@@ -117,14 +117,19 @@ const SOURCE_PATH_RE_G = new RegExp(SOURCE_PATH_RE.source, 'gi');
 // the package. Tests build such packages in temporary directories; the driver
 // tree never holds that file, so the path is a fixture, not a source read.
 const PACKAGE_MENU_RE = /[\\/]shortcuts[\\/]menu\.ahk["']$/i;
+// The test fixtures live in tests/fixtures/<feature>/ since S36; a feature
+// segment there names a fixture of the test tree, not a driver source.
+const TEST_FIXTURE_RE = /(?:^["']|[\\/])fixtures[\\/]/i;
 
 /**
- * Lists the driver source path literals of one line, without package fixtures.
+ * Lists the driver source path literals of one line, without package or test fixtures.
  * @param {string} line - One comment-stripped source line.
  * @returns {string[]} The quoted source path literals the line resolves.
  */
 function sourcePathLiterals(line) {
-	return (line.match(SOURCE_PATH_RE_G) || []).filter((literal) => !PACKAGE_MENU_RE.test(literal));
+	return (line.match(SOURCE_PATH_RE_G) || []).filter(
+		(literal) => !PACKAGE_MENU_RE.test(literal) && !TEST_FIXTURE_RE.test(literal)
+	);
 }
 
 /**

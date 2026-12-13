@@ -56,9 +56,9 @@ _UCNO_ChildSource(Fixture) {
 			Source .= Declaration[0] . "`n"
 		}
 	}
-	if Fixture == "update_check_startup_owner_body.ahk"
+	if Fixture == "fixtures\updater\update_check_startup_owner_body.ahk"
 		Source .= "#Include " . _DriverDir . "\vendor\Promise.ahk`n"
-	return Source . "#Include " . _DriverDir . "\tests\fixtures\" . Fixture . "`n"
+	return Source . "#Include " . _DriverDir . "\tests\" . Fixture . "`n"
 }
 
 _UCNO_Complete(State, Code, Output, ErrorText) {
@@ -73,7 +73,7 @@ _UCNO_Case(Mode) {
 	Directory := A_Temp . "\ergopti_update_consent_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
 	FSCreateDirectoryExclusiveStrict(Directory)
 	Script := Directory . "\subject.ahk"
-	Fixture := InStr(Mode, "startup-") == 1 ? "update_check_startup_owner_body.ahk" : "update_check_geometry_body.ahk"
+	Fixture := InStr(Mode, "startup-") == 1 ? "fixtures\updater\update_check_startup_owner_body.ahk" : "fixtures\updater\update_check_geometry_body.ahk"
 	State := {Calls: 0, Code: -1, Output: "", ErrorText: ""}, Handle := 0, Primary := 0, Retired := false
 	AtDeadline := 0, ExportFailure := 0
 	PreviousCritical := Critical("Off")
@@ -85,7 +85,7 @@ _UCNO_Case(Mode) {
 		AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . _UCNO_ChildSource(Fixture)) != 0)
 		_TestPrint("# update-check-native-consent-source script=" . CryptoSha256Bytes(FSReadBytesStrict(Script))
 			. " runtime=" . CryptoSha256Bytes(FSReadBytesStrict(A_AhkPath))
-			. " fixture=" . CryptoSha256Bytes(FSReadBytesStrict(_DriverDir . "\tests\fixtures\" . Fixture)))
+			. " fixture=" . CryptoSha256Bytes(FSReadBytesStrict(_DriverDir . "\tests\" . Fixture)))
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _UCNO_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private child must start")

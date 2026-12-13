@@ -678,7 +678,7 @@ for _UIPO_CollisionMode in ["artifact-create-new-collision", "artifact-create-sw
 _UIPO_RunNativeStreamControl(Owner, Mode) {
 	global _VendorDir
 	Args := [_Updater_PowerShellPath(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-		"-File", A_ScriptDir . "\fixtures\updater_staged_custody.ps1", "-Module", _VendorDir . "\ergopti_updater_download.ps1",
+		"-File", A_ScriptDir . "\fixtures\updater\updater_staged_custody.ps1", "-Module", _VendorDir . "\ergopti_updater_download.ps1",
 		"-Path", Owner.Files["NewExe"]["path"], "-ExpectedIdentity", Owner.Identity(Owner.Files["NewExe"]),
 		"-ExpectedDirectoryIdentity", Owner.Identity(Owner.Directory), "-Mode", Mode]
 	Command := ""

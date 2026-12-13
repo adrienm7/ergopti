@@ -57,7 +57,7 @@ global _MVSP_RETIREMENT_MS := 40000
 OnError(_MVSP_Error)
 ; The profile owner retries a deletion a descendant still blocks after a
 ; registry delay (webview_profile_cleanup_ms), as the driver does after boot.
-TimingsLoadShared(A_ScriptDir . "\..\..\..\_shared")
+TimingsLoadShared(A_ScriptDir . "\..\..\..\..\_shared")
 OnExit(_MVSP_Exit)
 _MVSP_Main()
 
@@ -355,7 +355,7 @@ _MVSP_Main() {
 		_MVSP_Require(RegExMatch(_MVSP.Token, "^[A-Za-z0-9_-]+$"), "The private probe token is invalid.")
 		_MVSP_Require(!FSStrictExists(_MVSP.Root), "The probe cannot adopt an existing private destination.")
 		FixtureHash := _MVSP_Hash(A_ScriptFullPath)
-		HostHash := _MVSP_Hash(A_ScriptDir . "\..\..\metrics\engine\view\webview.ahk")
+		HostHash := _MVSP_Hash(A_ScriptDir . "\..\..\..\metrics\engine\view\webview.ahk")
 		RuntimeHash := _MVSP_Hash(A_AhkPath)
 		_MVSP_Require(FixtureHash == A_Args[3] && HostHash == A_Args[4] && RuntimeHash == A_Args[5],
 			"The actual native child sources differ from the parent's launch receipt.")
@@ -387,7 +387,7 @@ _MVSP_Main() {
 		SetTimer(_MVSP_Deadline, -30000)
 		_MVSP.ControllerAt := A_TickCount
 		_MVSP.Controller := WebView2.create(_MVSP.Gui.Hwnd, , 0, _MVSP.Profile, "", 0,
-			A_ScriptDir . "\..\..\vendor\64bit\WebView2Loader.dll")
+			A_ScriptDir . "\..\..\..\vendor\64bit\WebView2Loader.dll")
 		_MVSP.View := _MVSP.Controller.CoreWebView2
 		WebView_WatchProfile(_MVSP.Profile, _MVSP.View)
 		_MVSP.BrowserPid := _MVSP.View.BrowserProcessId

@@ -536,7 +536,7 @@ _SysActions_PidRegistrationsStayStable() {
 				Report: Root . "\registration-" . Index . ".tsv"}
 			Children.Push(State)
 			State.Worker := ShellRunner_SpawnTreeOwned(A_AhkPath,
-				["/ErrorStdOut", A_ScriptDir . "\fixtures\system_actions_pid_registration.ahk", State.Report, EventName],
+				["/ErrorStdOut", A_ScriptDir . "\fixtures\core\system_actions_pid_registration.ahk", State.Report, EventName],
 				_SysActions_PidRegistrationDone.Bind(State))
 			AssertTrue(State.Worker.start(), "the genuine registration observer must start in its own process tree")
 		}

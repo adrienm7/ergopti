@@ -33,7 +33,7 @@ global _NWRT_Ready := false, _NWRT_Result := false, _NWRT_Finished := false
 OnExit(_NWRT_Cleanup)
 SetTimer(_NWRT_Timeout, -30000)
 _NWRT_Controller := WebView2.create(_NWRT_Gui.Hwnd, , 0, _NWRT_Profile, "", 0,
-	A_ScriptDir . "\..\..\vendor\64bit\WebView2Loader.dll")
+	A_ScriptDir . "\..\..\..\vendor\64bit\WebView2Loader.dll")
 _NWRT_Controller.IsVisible := false
 _NWRT_Entry := Map("webview", _NWRT_Controller.CoreWebView2)
 WebView_WatchProfile(_NWRT_Profile, _NWRT_Entry["webview"])

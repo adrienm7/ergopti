@@ -6,18 +6,29 @@ same commit as each step or checkpoint. Times are Paris time.
 
 ## Where things stand (2026-12-13)
 
-- S01 to S30 and S32 to S35 are on dev (S28 in `7c8ee55f6f..c478f09635`; S29 in
-  `052508aeb8..2c47d145ff`; S30 step 5b87362ca5 and its follow-up; S33 step
-  85f3aa0e6b and its follow-up; S34 step b04f0b8cdc and its follow-up; S35
-  step and its follow-up), and so
-  is the `linux/install` split (f7d7034bef: the udev rule and the
+- S01 to S30 and S32 to S34 are on dev (S28 in `7c8ee55f6f..c478f09635`;
+  S29 in `052508aeb8..2c47d145ff`; S30 step 5b87362ca5 and its follow-up;
+  S33 step 85f3aa0e6b and its follow-up; S34 step b04f0b8cdc and its
+  follow-up), and so is the `linux/install` split (f7d7034bef: the udev rule and the
   modules-load file in `install/uinput/`, 20 entries). S31 is gone as a step:
   the retired `linux/modules/README.md` now rides with the last step that
   moves a file out of its folder (S35, updater), and the Linux auto-click and
   OCR capture actions, which had no home, go to `shortcuts/engine/actions/`
   in S33. S35 emptied `modules/`, `ui/` and `infra/` in every driver and
-  retired the Linux modules README. Next: S36 to S38. Step keys are names
+  retired the Linux modules README. Next: S37 and S38. Step keys are names
   (`--from layouts --to layouts`), not S numbers.
+- S35 and S36 are committed on `fix/todo-structure2` with their
+  follow-ups; they land after the v1.1.5 qualification, since a dev push
+  cancels its CI run.
+- What S36 taught:
+  - a fixture moved one folder deeper keeps its `A_ScriptDir . "\..\.."`
+    and `$PSScriptRoot` sibling paths: the step rewrites `#Include` lines
+    only, so add the extra `..` by hand and run the fixture directly;
+  - tests that join `"\tests\fixtures\" . Name` carry bare names the step
+    cannot see, and renamed ones (`layout_row_*` became `layouts/row_*`):
+    pass `fixtures\<feature>\<name>` and join from `tests\`, which also
+    keeps the pinned-path gate from reading the feature segment as a driver
+    source (that gate now exempts any literal under `fixtures/`).
 - What S35 taught:
   - when a move empties a folder, the step rewrites the folder's own name to
     the new home of its last file: `windows/adapters` became

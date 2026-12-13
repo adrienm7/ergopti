@@ -120,7 +120,7 @@ Test("layout rows: a registry layout's number row switched off is reordered on t
 
 ; Exercise the actual registration -> criterion -> callback -> emission path.
 ; The child shadows SendEvent, so no user window can receive a fixture key.
-_LRPS_ChildSource(BodyName := "layout_row_passthrough_body.ahk", ExtraSource := "") {
+_LRPS_ChildSource(BodyName := "fixtures\layouts\row_passthrough_body.ahk", ExtraSource := "") {
 	global _DriverDir, _SharedDir
 	; Other entry points in the included module name services this narrow child
 	; never calls. Runtime unset reads still throw; only load-time warnings stop.
@@ -143,10 +143,10 @@ _LRPS_ChildSource(BodyName := "layout_row_passthrough_body.ahk", ExtraSource := 
 		AssertTrue(Definition != "", "the real row policy helper must exist: " . Name)
 		Code .= Definition . "`n"
 	}
-	if BodyName == "layout_row_native_flags_body.ahk" || BodyName == "layout_row_external_flags_body.ahk"
+	if BodyName == "fixtures\layouts\row_native_flags_body.ahk" || BodyName == "fixtures\layouts\row_external_flags_body.ahk"
 		Code .= "#Include " . _DriverDir . "\tests\fixtures\layouts\row_host_character.ahk`n"
 	Code .= ExtraSource . "`n"
-	Code .= FileRead(_DriverDir . "\tests\fixtures\" . BodyName, "UTF-8")
+	Code .= FileRead(_DriverDir . "\tests\" . BodyName, "UTF-8")
 	return Code
 }
 
@@ -225,7 +225,7 @@ _LRPW_ChildSource() {
 	global _DriverDir
 	Definition := _DriverFuncBody("RemapKey")
 	AssertTrue(Definition != "", "the real built-in registrar must be exercised")
-	return _LRPS_ChildSource("layout_row_win_fallback_body.ahk",
+	return _LRPS_ChildSource("fixtures\layouts\row_win_fallback_body.ahk",
 		"#Include " . _DriverDir . "\keyboard\engine\star_slot.ahk`n" . Definition . "`n"
 		. _DriverFuncBody("_RemapWinCriterion") . "`n"
 		. _DriverFuncBody("_RemapHeldEmit") . "`n"
@@ -244,7 +244,7 @@ _LMCV_ChildSource() {
 	global _DriverDir
 	Definition := _DriverFuncBody("RemapKey")
 	AssertTrue(Definition != "", "the real built-in registrar must be exercised")
-	return _LRPS_ChildSource("layout_macro_ctrl_shift_v_body.ahk",
+	return _LRPS_ChildSource("fixtures\layouts\macro_ctrl_shift_v_body.ahk",
 		"#Include " . _DriverDir . "\keyboard\engine\star_slot.ahk`n" . Definition . "`n"
 		. _DriverFuncBody("_RemapWinCriterion") . "`n"
 		. _DriverFuncBody("_RemapHeldEmit") . "`n"
@@ -319,7 +319,7 @@ _LRPE_ChildSource() {
 	; Evaluate the production expression with AHK's real short-circuit semantics,
 	; without arming a host hotkey or inventing a second admission implementation.
 	Extra .= "_LRPE_EdgeCriterion() => " . Criterion[1] . "`n"
-	return _LRPS_ChildSource("number_row_edges_boot_body.ahk", Extra)
+	return _LRPS_ChildSource("fixtures\number_row_edges_boot_body.ahk", Extra)
 }
 
 for _LRPE_Mode in ["features-unpublished", "category-unpublished", "category-masked", "native-policy",
@@ -384,7 +384,7 @@ for _LRPN_Scan in ["SC002", "SC029", "SC00C", "SC00D"]
 					"PASS builtin-number-row-owner"))
 
 
-_LRCC_ChildSource(BodyName := "layout_row_control_body.ahk", AdditionalSource := "") {
+_LRCC_ChildSource(BodyName := "fixtures\layouts\row_control_body.ahk", AdditionalSource := "") {
 	Source := FileRead(_DriverProductionFileForSymbol("RemapKey"), "UTF-8")
 	Start := InStr(Source, "; ======= 7/ CONTROL LAYER")
 	AssertTrue(Start > 0, "the actual control layer must be found")
@@ -432,7 +432,7 @@ _LRCZ_ChildSource() {
 		"the genuine Microsoft host catalogue must exist")
 	Definition := _DriverFuncBody("MicrosoftApps")
 	AssertTrue(Definition != "", "the genuine Microsoft classifier must exist")
-	return _LRCC_ChildSource("layout_control_zoom_host_body.ahk", Declaration[0] . "`n" . Definition . "`n")
+	return _LRCC_ChildSource("fixtures\layouts\control_zoom_host_body.ahk", Declaration[0] . "`n" . Definition . "`n")
 }
 
 for _LRCZ_Sc in ["SC00C", "SC00D"]
@@ -442,7 +442,7 @@ for _LRCZ_Sc in ["SC00C", "SC00D"]
 				[_LRCZ_Sc, _LRCZ_Host], "PASS layout-zoom-host-precedence"))
 
 _LRNF_ChildSource() {
-	return _LRPS_ChildSource("layout_row_native_flags_body.ahk")
+	return _LRPS_ChildSource("fixtures\layouts\row_native_flags_body.ahk")
 }
 
 ; The virtual key this thread's active layout gives SC010, the physical key
@@ -496,7 +496,7 @@ _LRNX_Case(Mode) {
 		Created := FSCreateDirectoryExclusiveStrict(Root)
 		AssertTrue(Created)
 		Script := Root . "\sender.ahk"
-		Code := _LRPS_ChildSource("layout_row_external_flags_body.ahk")
+		Code := _LRPS_ChildSource("fixtures\layouts\row_external_flags_body.ahk")
 		AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . Code) != 0)
 		Record["window"] := Gui(, "Ergopti external native row receiver")
 		Record["edit"] := Record["window"].AddEdit("w320 r3")

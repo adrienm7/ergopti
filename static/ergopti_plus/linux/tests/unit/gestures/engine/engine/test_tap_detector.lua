@@ -24,7 +24,7 @@ local BTN_TOUCH, TOOL = 0x14a, { [1] = 0x145, [2] = 0x14d, [3] = 0x14e, [4] = 0x
 --- @param name string
 --- @return string text
 local function fixture(name)
-	local file = assert(io.open(helpers.driver_root() .. "/tests/fixtures/" .. name, "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "/tests/fixtures/keyboard/" .. name, "rb"))
 	local text = file:read("*a")
 	file:close()
 	return text

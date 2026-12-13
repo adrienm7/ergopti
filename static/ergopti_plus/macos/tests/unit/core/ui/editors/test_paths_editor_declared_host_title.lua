@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local AppDirs = require("core.fs.engine.app_dirs")
 local Json = require("core.text.engine.json")
-local raw = assert(helpers.read_fixture("paths_editor_original_native_captions.json"))
+local raw = assert(helpers.read_fixture("settings/paths_editor_original_native_captions.json"))
 local original = assert(Json.decode(raw))
 
 local function with_fixture(callback)

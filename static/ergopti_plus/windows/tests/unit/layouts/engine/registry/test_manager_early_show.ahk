@@ -11,7 +11,7 @@ _LMSO_Source(Root) {
 	global _DriverDir
 	Source := _LMOC_Source(Root)
 	Source := StrReplace(Source, "_LMOC_", "_LMSO_")
-	return StrReplace(Source, "layout_manager_open_generation_body.ahk", "layout_manager_early_show_body.ahk")
+	return StrReplace(Source, "manager_open_generation_body.ahk", "manager_early_show_body.ahk")
 }
 
 _LMSO_Case(Mode) {

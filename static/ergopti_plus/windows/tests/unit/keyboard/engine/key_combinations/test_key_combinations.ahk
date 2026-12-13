@@ -1114,7 +1114,7 @@ _KCT_AltGrNativePriority() {
 		. "-" . A_TickCount . "-" . Random(100000, 999999)
 	AssertTrue(DllCall("CreateDirectoryW", "str", Root, "ptr", 0, "int"),
 		"the parent must exclusively own native hook evidence")
-	Probe := A_ScriptDir . "\fixtures\key_combination_altgr_suffix_probe.ahk"
+	Probe := A_ScriptDir . "\fixtures\core\key_combination_altgr_suffix_probe.ahk"
 	Nonce := "suffix-" . Random(100000, 999999) . "-" . A_TickCount
 	CleanupDebt := false
 	Passed := false
@@ -1605,7 +1605,7 @@ _KCT_AltGrOrdinaryOwnerIsOnlyItsAssertedSuffix() {
 		AssertTrue(_KCT_ProbeOrdinaryOwner(HotkeyName, true), "the actual ordinary suffix remains independently eligible")
 		AssertFalse(_KCT_ProbeOrdinaryOwner(HotkeyName, false), "an unfocused suffix cannot own input")
 	}
-	Source := FileRead(A_ScriptDir . "\fixtures\key_combination_altgr_suffix_probe.ahk", "UTF-8")
+	Source := FileRead(A_ScriptDir . "\fixtures\core\key_combination_altgr_suffix_probe.ahk", "UTF-8")
 	Body := _DriverExtractFunctionBody(&Source, "KeyCombinationOwnsHotkey")
 	Assert(Body != "", "the actual hook fixture criterion must exist")
 	AssertContains(Body, "_KCT_ProbeOrdinaryOwner(A_ThisHotkey, ProbeHasFocus())",
