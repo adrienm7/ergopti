@@ -212,28 +212,28 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
      hashes it at confirmation, and the worker refuses a changed twin before
      authorization, then recycles it with its login shortcuts after the
      running exe.
-   - **6c, updater: left.** The updater still downloads and swaps the full
-     exe only, so an updated pair runs the full exe (the version check of
-     `AiOffVariant_ChooseExe` refuses the stale twin) until the user puts the
-     new twin beside it. Plan: `Updater_DownloadAndInstall` finds
+   - **6c, updater: done.** `_Updater_NewTwinPlan` finds
      `Identifiers.App.EXE_AI_OFF` with `_Updater_FindAsset` and
-     `AssetSignature_AllowsInstall` like the full exe (a release without it
-     installs the full exe alone and removes the stale twin); the staging
-     worker (`vendor/ergopti_updater_staging.ps1`) downloads and verifies it as
-     a second parent-owned staged file (`_Updater_AcquireStagingArtifacts`
-     allocates one exe and the swap script today, with their identities in the
-     transport); the swap worker (`vendor/ergopti_updater_swap.ps1`) takes
-     `-NewTwin`/`-TwinExe`, replaces the twin with `[IO.File]::Replace` to a
-     `.bak` just after the full exe and before `StartReady`, and restores it
-     from that `.bak` in its rollback loop; a failed twin step deletes the
-     twin rather than failing the update, since a missing twin runs the full
-     exe. Then reseal the updater sources and update
-     `windows-exe-av-sites.json` for the touched workers.
+     `AssetSignature_AllowsInstall` like the full exe; the parent allocates it
+     as a third staged file (`NewTwin`, `STAGED_TWIN_ID`), and the staging
+     worker downloads and verifies it last, through a private capture. The swap
+     worker (`-TwinExe`, `-NewTwin`, `-TwinSha256`) checks its digest again,
+     replaces the twin with a `.bak` just after the full exe, and its rollback
+     restores the twin from that `.bak`. A twin that is missing from the
+     release, refused, or fails its download or digest never fails the update:
+     the stale twin is retired and the full exe runs alone. A feed release
+     skips the twin (it would need a second verifying download in the driver
+     thread). Left: a twin download still shares the transfer's absolute
+     deadline, so a deadline reached during it fails the whole update.
    - **6d:** the field point `ai_off_exe_pair` (TODO-tests-windows.md) checks
      a release's two exes by hand; the field run drives a source run and has
      no compiled pair, and the launch job of `ci-windows.yml` boots the AI-off
-     exe on every run. Left: a compiled twin for the live check
-     `ai-off-variant-switch-on`.
+     exe on every run. The live check `ai-off-variant-switch-on-compiled`
+     compiles the private copy into the pair with the local Ahk2Exe (a session
+     started with `compiled`): the full exe records the snapshot with its path,
+     the AI-off exe boots the off graph (both checked on 2026-12-13 beside the
+     maintainer's driver), and its switch must reload into the full exe, which
+     needs a desktop with no other driver.
 
 7. **Measure** live reloads with the AI off, before and after, interleaved.
    First figures, 2026-12-13, the maintainer's configuration on his PC
@@ -243,9 +243,11 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    paired median. The live driver's reloads (one full boot selects the
    variant, the next one loads it) are still to be timed.
 
-**Resume here:** step 6c's updater (plan above), then the compiled twin of
-`ai-off-variant-switch-on`, then the live reload timing of step 7: with the
-AI and the agent mode off on the installed driver, run
+**Resume here:** run `ai-off-variant-switch-on-compiled` and its source twin
+with no other driver on the desktop
+(`node tools/maintainer/windows-live-checks.cjs --only ai-off-variant-switch-on,ai-off-variant-switch-on-compiled`),
+then the live reload timing of step 7: with the AI and the agent mode off on
+the installed driver, run
 `powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1 -NoPush`
 twice in a row (the first reload settles the variant, the second loads it)
 and compare the `driver_reload` durations with a run whose AI is on; for the
