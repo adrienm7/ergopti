@@ -387,7 +387,7 @@ _TRFE_ReceiptBootstrapRefusals(ReceiptBootstrapCode) {
 		AssertFalse(_TRFE_ReceiptBootstrapOwned(StrReplace(ReceiptBootstrapFixture, ReceiptBootstrapOwner, ReceiptBootstrapMoved, true, , 1)),
 			"an unchanged call count cannot move initialization after bootstrap dependencies")
 		ReceiptBootstrapForeign := RegExReplace(ReceiptBootstrapOwner,
-			"(?im)(app_state|keystats_hook)\.ahk(?=[ \t]*\r?$)", "$1.ahk.foreign", &ReceiptBootstrapChanged)
+			"(?im)(app_state|capture/hook)\.ahk(?=[ \t]*\r?$)", "$1.ahk.foreign", &ReceiptBootstrapChanged)
 		AssertEqual(1, ReceiptBootstrapChanged, "the actual dependency mutation is nonvacuous")
 		AssertFalse(_TRFE_ReceiptBootstrapOwned(StrReplace(ReceiptBootstrapFixture, ReceiptBootstrapOwner,
 			ReceiptBootstrapForeign, true, , 1)), "a same-count foreign bootstrap dependency is refused")
