@@ -52,9 +52,6 @@ probe made linear. They close on the first `main` analysis that holds the fixes.
       `layout.game_keys_apps` and `game_chat_*`). Manifest maps are now saved as one value, as on Linux and Windows
       (Windows quotes its keys). The retired `hotstrings.modules.*` keys of that boot were reported by v1.1.2 (no v27
       step yet): v27 migrates the macOS header shape, no reload of v1.1.3 reported them.
-- [ ] **GitHub issues** (maintainer approval needed before posting): after v1.1.3, answer and close #114 (quit
-      crash), #113 (`{clipboard}` exists; example `https://docs.google.com/spreadsheets/d/{clipboard|trim}/`, empty
-      variable notice a7f3d7fbb9, macOS refused-template notice 3eb0fc590a) and #106 (already fixed). #115 is closed.
 
 ## Resume here
 
