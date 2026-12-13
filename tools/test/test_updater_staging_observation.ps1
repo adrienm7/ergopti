@@ -8,7 +8,7 @@ $Source = [IO.File]::ReadAllText($WorkerSourcePath)
 $Observed = New-ErgoptiObservedStagingScript $Source ''
 # Receive the actual AHK fixture's literal seam with the real PowerShell parser.
 # This mode never executes a staging worker, native watch, download or trust operation.
-$FixturePath = [IO.Path]::GetFullPath((Join-Path (Split-Path $WorkerSourcePath -Parent) '../tests/unit/modules/updater/test_updater_managed_transport.ahk'))
+$FixturePath = [IO.Path]::GetFullPath((Join-Path (Split-Path $WorkerSourcePath -Parent) '../tests/unit/updater/engine/test_managed_transport.ahk'))
 $FixtureText = [IO.File]::ReadAllText($FixturePath)
 $FixtureStart = $FixtureText.IndexOf('_UpdaterNativeObservedStagingScript(OriginalScript) {', [StringComparison]::Ordinal)
 if ($FixtureStart -lt 0) { throw 'Actual fixture constructor is required.' }

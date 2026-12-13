@@ -4,7 +4,7 @@
 # window and key-state lines. Trees: core (modules, infra, platform, core, settings, menu,
 # tray, ai, apps/engine), ui, entry (ErgoptiPlus.ahk). A file whose count differs from
 # its line fails: a rise is a regression, a fall lowers the line in the same change.
-# Never raise a line or add one; route the call through windows/updater/adapters/ instead.
+# Never raise a line or add one; route the call through an adapters/ folder instead.
 # Measured 2026-11-22: calls 236 core, 125 ui, 7 entry (the former totals); families
 # 472 core and 174 ui against former totals of 592 and 182, 10 entry.
 calls:core ai/engine/api/remote.ahk 3

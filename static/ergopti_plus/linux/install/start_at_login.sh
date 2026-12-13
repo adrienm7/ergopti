@@ -19,7 +19,7 @@ LAUNCH_ARGUMENTS=
 if [ -n "${ERGOPTI_APPIMAGE_FILE:-}" ]; then
 	# An AppImage runs from a /tmp/.mount_* squashfs that disappears with the
 	# process that mounted it: its entry starts the .AppImage file the user
-	# keeps, which the daemon names (modules/updater/installer.resolve) only
+	# keeps, which the daemon names (updater/engine/installer.resolve) only
 	# when it runs from inside that AppImage's AppDir.
 	case "$ERGOPTI_APPIMAGE_FILE" in /*) ;; *) ergopti_msg startup.requires_installed >&2; exit 78 ;; esac
 	if [ ! -f "$ERGOPTI_APPIMAGE_FILE" ] || [ -z "${ERGOPTI_APPIMAGE_DIR:-}" ] \

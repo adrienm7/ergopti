@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The one answer to « may this installation replace itself, and if not, what
 --- does the user read? » for each installation kind
---- modules/updater/installer.resolve() returns. The About menu, the update
+--- updater/engine/installer.resolve() returns. The About menu, the update
 --- check window and the Versions window all show this reason.
 ---
 --- FEATURES & RATIONALE:

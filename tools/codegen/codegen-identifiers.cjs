@@ -72,7 +72,7 @@ const GROUPS = [
 // tools/build/templates/linux-portable-runtime-env.sh, where they are the names of
 // shell variables it assigns and expands, not values it could read from a
 // variable: test-linux-appimage-portability.cjs pins the template's names to this file. The uinput device names are the Linux daemon's alone. The launchers the Linux packages and the Flatpak
-// install are the daemon's restart targets; tests/unit/modules/updater/install/
+// install are the daemon's restart targets; tests/unit/updater/engine/install/
 // test_install_origin.lua holds the packagers to the same paths. The hotstring
 // template names (its counters file and its clipboard borrower family) are
 // read by the three template executors (AutoHotkey reads them too, below).

@@ -44,7 +44,7 @@ _MetaDuplicateDefaultsResult() {
 		"Map()", true
 	)
 	Seen := Map()
-	for Sub in ["modules", "platform", "core", "settings", "menu", "tray", "ai", "apps", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater"] {
+	for Sub in ["platform", "core", "settings", "menu", "tray", "ai", "apps", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater"] {
 		for AbsPath in _MetaListAhkFilesDups(StrReplace(DriverRoot . Sub, "/", "\")) {
 			try {
 				Body := FileRead(StrReplace(AbsPath, "/", "\"))

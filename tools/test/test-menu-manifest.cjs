@@ -5110,7 +5110,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	}
 	assert.equal(
 		existsSync(
-			resolve(REPO_ROOT, 'static/ergopti_plus/macos/updater/ui/menu_llm/live_mode_panel.lua')
+			resolve(REPO_ROOT, 'static/ergopti_plus/macos/ui/menu/menu_llm/live_mode_panel.lua')
 		),
 		false,
 		'the retired Live provider cannot regain a native owner'
@@ -5886,10 +5886,7 @@ console.log(
 			false,
 			'duplicate native adapter cannot borrow authority'
 		);
-		const foreign = {
-			...physicalPersonalSources,
-			'windows/updater/adapters/foreign_native.ahk': original
-		};
+		const foreign = { ...physicalPersonalSources, 'windows/adapters/foreign_native.ahk': original };
 		delete foreign[nativeFile];
 		assert.equal(
 			physicalPersonalFrameDataPublication(foreign, menu.personal_shortcuts_frame, entry),

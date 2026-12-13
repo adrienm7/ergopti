@@ -263,15 +263,16 @@ for (const file of sources('linux', '.lua')) {
 		`linux/${file} matches an install layout: ask infra/installation.lua instead`
 	);
 	expect(
-		!/SOURCE_LOCAL|Version\.LOCAL\b/.test(text) || file === path.join('infra', 'version.lua'),
+		!/SOURCE_LOCAL|Version\.LOCAL\b/.test(text) ||
+			file === path.join('updater', 'engine', 'version.lua'),
 		`linux/${file} reads the build-stamp source: ask Installation.is_source_run() instead`
 	);
 }
 for (const file of [
 	'menu/ui/transactions/uninstall.lua',
-	'ui/menu/menu_about.lua',
-	'ui/changelog/bridge.lua',
-	'ui/update_check/bridge.lua',
+	'updater/ui/menu_about.lua',
+	'updater/ui/changelog/bridge.lua',
+	'updater/ui/update_check.lua',
 	'layouts/engine/registry/registry.lua'
 ]) {
 	expect(

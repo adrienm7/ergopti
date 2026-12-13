@@ -136,9 +136,12 @@ function M.new(app_name, handler, state)
 		owned_state.is_paused=owned_state.is_paused or function()return c.paused==true end
 		c.state=owned_state;Manager.set_daemon_state(owned_state)
 		-- Preserve the actual module object used by manager._load_handler.
-		local module="ui."..app_name..".bridge"
-		c.saved_handler={value=package.loaded[module]};c.handler_module=module
-		package.loaded[module]=handler
+		-- An undeclared app has no module to stand in for: Manager.show refuses it below.
+		local module=Manager._bridge_module_for_test(app_name)
+		if module then
+			c.saved_handler={value=package.loaded[module]};c.handler_module=module
+			package.loaded[module]=handler
+		end
 		assert(Manager.show(app_name)==true,"actual manager must create the controlled native window")
 	end, debug.traceback)
 	if not built then

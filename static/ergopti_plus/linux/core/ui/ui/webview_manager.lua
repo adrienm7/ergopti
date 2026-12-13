@@ -404,6 +404,14 @@ local function _load_handler(app_name)
 	return nil
 end
 
+--- Names the bridge module an app loads, so a test can stand in for it
+--- without restating the table above.
+--- @param app_name string The shared-UI app directory name.
+--- @return string|nil The bridge module name, or nil for an undeclared app.
+function M._bridge_module_for_test(app_name)
+	return BRIDGE_MODULES[app_name]
+end
+
 
 -- =========================================
 -- =========================================

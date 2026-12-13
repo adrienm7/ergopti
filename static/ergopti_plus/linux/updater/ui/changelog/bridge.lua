@@ -409,7 +409,7 @@ end
 
 --- Finds the release of a feed-only list that may install: the newest release
 --- of the channel on screen, when the shared offer rule offers it, as macOS
---- hands that one release to Sparkle (modules/updater/feed_handoff.lua).
+--- hands that one release to Sparkle (macos/updater/engine/feed_handoff.lua).
 --- @param manager table|nil The updater manager.
 --- @param tag string Posted tag.
 --- @param channel string|nil Channel on screen, posted by the page.

@@ -50,10 +50,6 @@ local ENTRY_POINT = DRIVER_ROOT .. "init.lua"
 -- 200-local limit, and one more top-level local made it fail to compile
 -- ("too many local variables") while this test stayed green.
 local SOURCE_ROOTS = {
-	DRIVER_ROOT .. "infra",
-	DRIVER_ROOT .. "modules",
-	DRIVER_ROOT .. "ui",
-	DRIVER_ROOT .. "adapters",
 	DRIVER_ROOT .. "platform",
 	DRIVER_ROOT .. "vendor",
 	DRIVER_ROOT .. "_generated",

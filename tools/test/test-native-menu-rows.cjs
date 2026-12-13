@@ -291,10 +291,10 @@ function admittedMagicKeySourceMenuRetirement() {
  * @returns {Set<string>} The admitted retired source.
  */
 function admittedRemapSwitchRetirement(manifest) {
-	const retired = 'macos/updater/ui/remap_switch.lua';
+	const retired = 'macos/ui/menu/remap_switch.lua';
 	const ids = new Set(['karabiner_integration', 'remove_from_karabiner']);
 	const { scriptTokens } = require('../lib/script-source.cjs');
-	for (const file of sourceFiles(path.join(SP, 'macos/updater/ui'), '.lua'))
+	for (const file of sourceFiles(path.join(SP, 'macos/ui'), '.lua'))
 		for (const token of scriptTokens(fs.readFileSync(file, 'utf8'), '.lua'))
 			assert.ok(
 				!(token.kind === 'string' && /(?:^|[./])remap_switch$/.test(token.value)),
@@ -345,7 +345,7 @@ function admittedWindowsRetirements() {
 function admittedSelectorRetirement() {
 	const retired = 'macos/ui/menu/menu_llm/models_selector.lua';
 	const { scriptTokens } = require('../lib/script-source.cjs');
-	for (const file of sourceFiles(path.join(SP, 'macos/updater/ui'), '.lua'))
+	for (const file of sourceFiles(path.join(SP, 'macos/ui'), '.lua'))
 		for (const token of scriptTokens(fs.readFileSync(file, 'utf8'), '.lua'))
 			assert.ok(
 				token.value !== 'ModelsSelector' &&
@@ -462,7 +462,7 @@ const DRIVERS = ['windows', 'macos', 'linux'];
 // minimum against the immutable pre-migration oracle, not the migration debt.
 const FLOORS = { windows: 20, macos: 20, linux: 20 };
 const LEGACY_PATH = path.join(__dirname, 'fixtures', 'native-menu-census-legacy.json');
-const LEGACY_SHA256 = '8f6c719cd4c5bb880b1d615a7526ee78f8e0cb620a41c80ab360ca5f694b5e5d';
+const LEGACY_SHA256 = 'e5473f93182129a57acc35ac549f78abf57916bdb20062b321b363936cfd0caa';
 const legacyBytes = fs.readFileSync(LEGACY_PATH);
 assert.equal(
 	crypto.createHash('sha256').update(legacyBytes).digest('hex'),
@@ -481,7 +481,7 @@ const CURRENT_SOURCE_RETIREMENTS = Object.freeze({
 		'macos/hotstrings/ui/menu/magic_key_source_menu.lua',
 		'macos/ui/menu/menu_llm/live_mode_panel.lua',
 		'macos/ui/menu/menu_llm/models_selector.lua',
-		'macos/updater/ui/remap_switch.lua'
+		'macos/ui/menu/remap_switch.lua'
 	]),
 	// ctrl.ahk retired when schema v19 turned the chord switches into keyboard slots.
 	// layer_editor/init.ahk retired once Ergopti Studio edited the navigation layer.

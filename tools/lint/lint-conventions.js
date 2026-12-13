@@ -807,7 +807,7 @@ const ahkAll = [
 // all. The conventions are language-wide, not driver-wide.
 //
 // adapters/ was the residue of that fix: linux/shortcuts/adapters made it into the list
-// while macos/updater/adapters and windows/updater/adapters did not, leaving 45 files — the
+// while macos/adapters and windows/adapters did not, leaving 45 files — the
 // entire port layer of two drivers — unchecked while the third was held to the
 // rules. A scan set assembled by hand drifts exactly this way, one directory at
 // a time, and the gap is invisible because the linter still reports a large

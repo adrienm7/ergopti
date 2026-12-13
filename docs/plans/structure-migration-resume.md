@@ -6,16 +6,30 @@ same commit as each step or checkpoint. Times are Paris time.
 
 ## Where things stand (2026-12-13)
 
-- S01 to S30 and S32 to S34 are on dev (S28 in `7c8ee55f6f..c478f09635`; S29 in
+- S01 to S30 and S32 to S35 are on dev (S28 in `7c8ee55f6f..c478f09635`; S29 in
   `052508aeb8..2c47d145ff`; S30 step 5b87362ca5 and its follow-up; S33 step
-  85f3aa0e6b and its follow-up; S34 step b04f0b8cdc and its follow-up), and so
+  85f3aa0e6b and its follow-up; S34 step b04f0b8cdc and its follow-up; S35
+  step and its follow-up), and so
   is the `linux/install` split (f7d7034bef: the udev rule and the
   modules-load file in `install/uinput/`, 20 entries). S31 is gone as a step:
   the retired `linux/modules/README.md` now rides with the last step that
   moves a file out of its folder (S35, updater), and the Linux auto-click and
   OCR capture actions, which had no home, go to `shortcuts/engine/actions/`
-  in S33. Next: S35 to S38. Step keys are names
+  in S33. S35 emptied `modules/`, `ui/` and `infra/` in every driver and
+  retired the Linux modules README. Next: S36 to S38. Step keys are names
   (`--from layouts --to layouts`), not S numbers.
+- What S35 taught:
+  - when a move empties a folder, the step rewrites the folder's own name to
+    the new home of its last file: `windows/adapters` became
+    `windows/updater/adapters` and `ui/menu` became `updater/ui` in comments,
+    synthetic gate paths and the frozen menu census. Scan the added lines for
+    a rewritten path that names a folder rather than a moved file, and
+    rebuild the census from the exact file moves only;
+  - a Lua test fixture that built a bridge module name as
+    `"ui." .. app .. ".bridge"` now asks the webview manager
+    (`_bridge_module_for_test`), so the next bridge move cannot strand it;
+  - Lua doc comments start with `---`, so a `-U0` diff reader that skips
+    `---` lines as file headers misses them: match `--- a/` instead.
 - What S34 taught:
   - the plan sent the macOS one-shot Shift adapter to `tap_hold/` root, where
     the OS-purity ledger counts it, and a one-file `tap_hold/adapters/` breaks

@@ -685,7 +685,7 @@ local function registered_providers(omitted_delegate)
 	local sources, visited = { source }, { ["menu.ui.builder.builder"] = true }
 	local index = 1
 	while index <= #sources do
-		-- The menu modules sit under ui.menu, then in their features' updater/ui
+		-- The menu modules sit under ui.menu, then in their features' ui/menu
 		-- (settings.ui.menu.language) and the menu feature's ui tree, so each is
 		-- matched by that place and found by its name; a menu module outside the
 		-- driver (a shared one) owns no provider.

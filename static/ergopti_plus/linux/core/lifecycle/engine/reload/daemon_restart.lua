@@ -23,7 +23,7 @@ local _pending = nil
 --- Requests a restart.
 --- @param opts table `{ reason, args, paused?, restarter?, installation?, cgroup?, run?, hold_gate? }`:
 ---   `installation()` resolves the updater's installation context,
----   `restarter` defaults to modules.updater.restarter.
+---   `restarter` defaults to updater.engine.restarter.
 --- @return string|nil how "systemd" or "relay" (the caller must then exit).
 --- @return string|nil detail Why no restart could be requested.
 function M.restart(opts)
@@ -78,7 +78,7 @@ function M.restart(opts)
 end
 
 --- Cancels the restart this process requested, for a Quit that wins over a reload.
---- @param opts table|nil `{ restarter?, run?, pid? }`, restarter defaults to modules.updater.restarter.
+--- @param opts table|nil `{ restarter?, run?, pid? }`, restarter defaults to updater.engine.restarter.
 --- @return boolean cancelled
 --- @return string|nil detail Why it could not be cancelled.
 function M.cancel(opts)

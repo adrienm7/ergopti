@@ -8,7 +8,7 @@
 ---
 --- The path resolution is now centralised through Paths.shared, the single
 --- source of truth for the shared root. This test pins that contract: ASSETS_DIR
---- must resolve the shared "updater/ui/download_window" assets via Paths.shared and must
+--- must resolve the shared "ui/download_window" assets via Paths.shared and must
 --- NOT reintroduce a hand-rolled gsub on a hardcoded driver path segment.
 
 local helpers = require("tests.helpers")
@@ -28,17 +28,17 @@ helpers.assert_true(
 
 -- Test 2: ASSETS_DIR must resolve the shared assets via Paths.shared (the single
 -- shared-tree resolver), not a hand-rolled gsub on a hardcoded driver segment.
-local has_paths_shared = src:find('Paths%.shared%(%s*"updater/ui/download_window"%s*%)') ~= nil
+local has_paths_shared = src:find('Paths%.shared%(%s*"ui/download_window"%s*%)') ~= nil
 helpers.assert_true(
 	has_paths_shared,
-	"download_window/init.lua ASSETS_DIR must resolve via Paths.shared(\"updater/ui/download_window\") (ui-windows-a-3)"
+	"download_window/init.lua ASSETS_DIR must resolve via Paths.shared(\"ui/download_window\") (ui-windows-a-3)"
 )
 
 -- Test 3: The resource referenced must still be the shared download_window UI.
-local has_shared = src:find("updater/ui/download_window", 1, true) ~= nil
+local has_shared = src:find("ui/download_window", 1, true) ~= nil
 helpers.assert_true(
 	has_shared,
-	"download_window/init.lua ASSETS_DIR must point to the shared 'updater/ui/download_window' assets (ui-windows-a-3)"
+	"download_window/init.lua ASSETS_DIR must point to the shared 'ui/download_window' assets (ui-windows-a-3)"
 )
 
 print("[PASS] test_download_window_assets_dir")

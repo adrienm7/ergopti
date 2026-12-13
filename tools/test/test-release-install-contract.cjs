@@ -181,11 +181,15 @@ function checkLinuxInstallCallers() {
 	const installs = luaCallers(
 		'linux',
 		/\.(download_update|download_release|download_offered|install_update|install_release_archive)\(/
-	).filter((file) => file !== 'modules/updater/manager.lua');
+	).filter((file) => file !== 'updater/engine/manager.lua');
 	expect(
 		same(
 			installs,
-			['updater/ui/menu_about.lua', 'ui/update_check/bridge.lua', 'ui/changelog/bridge.lua'].sort()
+			[
+				'updater/ui/menu_about.lua',
+				'updater/ui/update_check.lua',
+				'updater/ui/changelog/bridge.lua'
+			].sort()
 		),
 		`Linux: an update is downloaded or installed from an unreviewed file: ${installs.join(', ')}`
 	);

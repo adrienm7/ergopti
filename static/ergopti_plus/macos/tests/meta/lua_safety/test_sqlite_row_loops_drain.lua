@@ -17,10 +17,6 @@ local CommandLines = require("tests.support.command_lines")
 
 local DRIVER_ROOT = helpers.driver_root()
 local SOURCE_ROOTS = {
-	DRIVER_ROOT .. "ui",
-	DRIVER_ROOT .. "modules",
-	DRIVER_ROOT .. "infra",
-	DRIVER_ROOT .. "adapters",
 	DRIVER_ROOT .. "core",
 	DRIVER_ROOT .. "platform",
 	DRIVER_ROOT .. "settings",

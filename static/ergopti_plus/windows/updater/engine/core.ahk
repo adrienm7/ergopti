@@ -1790,7 +1790,7 @@ _Updater_CompareVersions(A, B) {
 		; Non-semver tag(s): refuse to order them. Fail closed (return 0 = "not
 		; newer") rather than guess lexicographically — "10" vs "9" and other
 		; ambiguous tags must never trigger or suppress an update by accident.
-		; Mirrors macOS modules/updater/init.lua + _shared/.../version.js; kept in
+		; Mirrors macOS updater/engine/init.lua + _shared/.../version.js; kept in
 		; lock-step by the version-compare parity gate (D-1)
 		return 0
 	}

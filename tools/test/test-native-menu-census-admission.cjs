@@ -32,7 +32,7 @@ const RETIRED = 'macos/ui/menu/menu_llm/live_mode_panel.lua';
 const RETIRED_SOURCES = new Set([
 	RETIRED,
 	'macos/ui/menu/menu_llm/models_selector.lua',
-	'macos/updater/ui/remap_switch.lua',
+	'macos/ui/menu/remap_switch.lua',
 	'macos/hotstrings/ui/menu/magic_key_source_menu.lua',
 	'windows/shortcuts/engine/ctrl.ahk',
 	'windows/ui/layer_editor/init.ahk'

@@ -1701,7 +1701,7 @@ local function archive_phase_ms(name)
 end
 
 --- The AppImage updater over the production ports. M._appimage_flow is the test seam.
---- @return table flow modules.updater.appimage_update
+--- @return table flow updater.engine.appimage_update
 local function get_appimage_flow()
 	if M._appimage_flow then return M._appimage_flow end
 	local uv = require("luv")
@@ -2281,7 +2281,7 @@ function M.installation_kind()
 end
 
 --- Why this AppImage installation cannot replace itself right now, as a key of
---- modules.updater.appimage_update.REFUSAL_KEYS: nil for every other kind, and for
+--- updater.engine.appimage_update.REFUSAL_KEYS: nil for every other kind, and for
 --- an AppImage whose file and folder the user owns and whose offered release
 --- publishes the AppImage asset.
 --- @return string|nil refusal

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Builds the "About / Update" sub-menu for the macOS menubar. The automatic
 --- checks are the Lua driver's (updater/engine/auto_check.lua); "Check for
---- updates" opens the shared update-check window (updater/ui), and only an
+--- updates" opens the shared update-check window (updater/ui/update_check.lua), and only an
 --- install crosses the narrow launcher adapter, so Sparkle verifies, downloads,
 --- installs and relaunches the outer application bundle when the user asks.
 ---

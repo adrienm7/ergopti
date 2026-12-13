@@ -542,7 +542,7 @@ function M.load_with_stubs(module_name, hs_overrides)
 	-- (i18n.section nil), masking real regressions behind a flaky failure (F-T1).
 	-- Setting an existing key to nil during pairs() is safe (only ADDING keys is not).
 	-- The menu modules sit under ui.menu before the structure moves and under each
-	-- feature's updater/ui (settings.ui.menu.paths, updater.ui.menu_about) and the menu
+	-- feature's ui/menu (settings.ui.menu.paths, updater.ui.menu_about) and the menu
 	-- feature itself after them, so the sweep reads a name's first two segments
 	-- rather than one prefix a structure step would respell.
 	for name in pairs(loaded) do
@@ -756,8 +756,8 @@ function M.read_driver_source(symbol)
 	return table.concat(parts, "\n")
 end
 
---- Whether a driver-relative path is a menu source: under updater/ui before the
---- structure moves, then a feature's updater/ui/ or ui/menu_<x> and the menu
+--- Whether a driver-relative path is a menu source: under ui/menu before the
+--- structure moves, then a feature's ui/menu/ or ui/menu_<x> and the menu
 --- feature's ui/ tree. Read by segments, which no structure step respells.
 --- @param path string Driver-relative path, forward slashes.
 --- @return boolean
