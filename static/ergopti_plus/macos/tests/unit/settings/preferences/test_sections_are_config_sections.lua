@@ -17,9 +17,7 @@ local helpers = require("tests.helpers")
 
 helpers.describe("preferences: SECTIONS names only configuration sections", function()
 	helpers.it("every listed section is the section of some key map entry", function()
-		local path = helpers.driver_root() .. "/settings/engine/preferences/preferences.lua"
-		local file = assert(io.open(path, "rb"))
-		local source = assert(file:read("*a")); assert(file:close())
+		local source = assert(helpers.read_module_source("settings.engine.preferences.preferences"))
 		local list = assert(source:match("\nlocal SECTIONS = (%b{})"), "the SECTIONS list must exist")
 		local names = {}
 		for name in list:gmatch('"([^"]+)"') do names[#names + 1] = name end
