@@ -62,8 +62,9 @@ _TTLO_EverySentinelFilePrecedesBoot() {
 		"core/ui/engine/style.ahk",                       "UiStyle_LoadSharedConst"
 	)
 	; The AI runtime loads through ai/graph.ahk, which includes its files relative
-	; to ai/: such a file runs at the graph's include position.
-	GraphPos := InStr(Src, "#Include ai/graph.ahk")
+	; to ai/ (spelled ai\graph.ahk, the AI-off variant reads it from another
+	; include directory): such a file runs at the graph's include position.
+	GraphPos := RegExMatch(Src, "m)^#Include ai[\\/]graph\.ahk$")
 	for RelPath, Loader in Pairs {
 		Pos := InStr(Src, "#Include " . RelPath)
 		if Pos = 0 && SubStr(RelPath, 1, 3) = "ai/" && InStr(Src, "#Include " . SubStr(RelPath, 4))
