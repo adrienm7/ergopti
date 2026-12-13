@@ -68,11 +68,11 @@ _TWHID_CheckWriterEmitsRootSection() {
 }
 
 _TWHID_CheckLoaderReadsInheritDefaults() {
-	Src := _TWHID_ReadSource("tap_hold_loader.ahk")
-	Assert(Src != "", "platform/remap/tap_hold_loader.ahk must be readable")
+	Src := _DriverFuncBody("LoadTapHoldToml")
+	Assert(Src != "", "LoadTapHoldToml must exist")
 
 	Assert(InStr(Src, "inherit_defaults"),
-		"tap_hold_loader.ahk must read and respect the inherit_defaults key from the TOML file")
+		"LoadTapHoldToml must read and respect the inherit_defaults key from the TOML file")
 }
 
 
