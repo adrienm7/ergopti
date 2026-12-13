@@ -102,7 +102,7 @@ def admit_runtime(app, version, output, label):
     }
 
 
-def supervise(group, output, expected_version, unchanged, timeout=60):
+def supervise(group, output, expected_version, unchanged, timeout=120):
     """Accept real native output only while the exact direct child remains reserved and live."""
     from macos_tooltip_canvas_observer import observe
 
@@ -126,7 +126,7 @@ def supervise(group, output, expected_version, unchanged, timeout=60):
             return {
                 "native_execution": "executed",
                 "native_process_observed": True,
-                "painted_captures": 12,
+                "painted_captures": 12 + len(pixels["glyphs"]),
                 "result": result,
                 "pixels": pixels,
             }

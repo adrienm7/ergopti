@@ -3,7 +3,8 @@
 local directory = assert(debug.getinfo(1, "S").source:match("^@(.+)/[^/]+$"))
 local json = require("hs.json")
 local config = assert(json.read(directory .. "/probe-config.json"))
-local probe = { timers = {}, cases = {}, errors = {}, finished = false, storage_reads = 0, storage_writes = 0 }
+local probe = { timers = {}, cases = {}, glyphs = {}, errors = {}, finished = false, storage_reads = 0,
+	storage_writes = 0 }
 _G.ERGOPTI_TOOLTIP_PIXEL_PROBE = probe
 local Renderer
 
@@ -38,6 +39,12 @@ local function cleanup()
 		Renderer.canvas:delete()
 		Renderer.canvas = nil
 	end
+	if Renderer and Renderer.stacked_canvas then
+		assert(Renderer.hide_stacked() == true, "production stacked canvas hide refused")
+		assert(Renderer.stacked_canvas:isShowing() == false, "native stacked canvas remains showing")
+		Renderer.stacked_canvas:delete()
+		Renderer.stacked_canvas = nil
+	end
 end
 hs.shutdownCallback = cleanup
 
@@ -47,12 +54,13 @@ local function finish(failure)
 	local ok, err = xpcall(cleanup, debug.traceback)
 	local receipt = { status = failure and "error" or "ok", error = failure,
 		runtime = "native Hammerspoon", version = hs.processInfo.version, pid = hs.processInfo.processID,
-		cases = probe.cases, production_errors = probe.errors,
+		cases = probe.cases, glyphs = probe.glyphs, production_errors = probe.errors,
 		canvas_cleanup = ok, cleanup_error = not ok and tostring(err) or nil,
 		isolation = { logger = true, locale = true, input_tag_storage = "strict in-memory reservation",
 			storage_reads = probe.storage_reads, storage_writes = probe.storage_writes },
 		physical_input = "unmeasured", watcher_orchestration = "unmeasured",
-		scope = "production assemble_blocks and Renderer.render; native styledtext/canvas/imageFromCanvas" }
+		scope = "production assemble_blocks, Renderer.render and Renderer.render_stacked;"
+			.. " native styledtext/canvas/imageFromCanvas" }
 	if not ok or #probe.errors > 0 then receipt.status = "error" end
 	local temporary = config.output_dir .. "/result.json.tmp"
 	assert(json.write(receipt, temporary, true, true), "result staging failed")
@@ -126,10 +134,79 @@ guarded(function()
 	local regular = hs.styledtext.fontInfo({ name = ".AppleSystemUIFont", size = 14 })
 	local bold = hs.styledtext.fontInfo({ name = ".AppleSystemUIFontBold", size = 14 })
 	assert(regular.fontName ~= bold.fontName, "native regular/bold fonts are identical")
+	-- The hotstring preview's category glyphs (✓ autocorrection, ✦ magic key,
+	-- ✎ personal, • other, read from the catalogue) drawn by the production
+	-- stacked preview on the plain panel and on a tint of every 30° of hue, as
+	-- Linux's run_preview_bubble_pixels.lua draws them; the observer measures
+	-- each chip's ink on the captured pixels (7:1, WCAG 1.4.6).
+	local TomlCodec = require("core.text.engine.toml_codec.reader")
+	local catalogue = root .. "/_shared/hotstrings/data/catalogue/"
+	local function catalogue_value(file, section, key)
+		local parsed = TomlCodec.parse(catalogue .. file)
+		local tables = section == "_meta" and parsed and parsed.meta or (parsed and parsed.sections
+			and parsed.sections[section])
+		local value = type(tables) == "table" and tables[key] or nil
+		assert(type(value) == "string" and value ~= "", "catalogue " .. file .. " [" .. section .. "] " .. key)
+		return value
+	end
+	local glyphs = {
+		{ name = "autocorrection", glyph = catalogue_value("autocorrection.toml", "_meta", "glyph") },
+		{ name = "magic key", glyph = catalogue_value("magickey.toml", "_meta", "glyph") },
+		{ name = "personal", glyph = catalogue_value("defaults.toml", "glyphs", "personal") },
+		{ name = "other", glyph = catalogue_value("defaults.toml", "glyphs", "global_default") },
+	}
+	local function hue_accent(degrees)
+		local h = degrees / 60
+		local x = 1 - math.abs(h % 2 - 1)
+		local rgb = ({ { 1, x, 0 }, { x, 1, 0 }, { 0, 1, x }, { 0, x, 1 }, { x, 0, 1 }, { 1, 0, x } })[
+			math.floor(h) % 6 + 1]
+		return { red = rgb[1], green = rgb[2], blue = rgb[3] }
+	end
+	local tints = { { name = "plain panel" } }
+	for degrees = 0, 330, 30 do
+		tints[#tints + 1] = { name = degrees .. "° tint", accent = hue_accent(degrees) }
+	end
+	local glyph_cases = {}
+	for _, entry in ipairs(glyphs) do
+		for _, tint in ipairs(tints) do
+			glyph_cases[#glyph_cases + 1] = { name = entry.name, glyph = entry.glyph, tint = tint }
+		end
+	end
+	local glyph_ordinal = 0
+	local function next_glyph_case()
+		glyph_ordinal = glyph_ordinal + 1
+		local case = glyph_cases[glyph_ordinal]
+		if not case then finish(); return end
+		local rows = { { text = "exemple", trigger_label = "ex", glyph = case.glyph, tint = case.tint.accent } }
+		local callback_count = 0
+		assert(Renderer.render_stacked(rows, {}, function() callback_count = callback_count + 1 end) == true,
+			"production stacked render refused")
+		assert(callback_count == 1, "native stacked show callback did not run exactly once")
+		later(function()
+			local canvas = Renderer.stacked_canvas
+			assert(canvas:isShowing() == true, "native stacked canvas not showing at capture")
+			local chip, glyph = canvas[3], canvas[4]
+			assert(chip.action == "fill" and glyph.action == "fill", "the preview row drew no glyph chip")
+			local image = assert(canvas:imageFromCanvas(), "native stacked capture refused")
+			local name = string.format("glyph-%02d.png", glyph_ordinal)
+			assert(not hs.fs.attributes(config.output_dir .. "/" .. name), "existing capture refused")
+			assert(image:saveToFile(config.output_dir .. "/" .. name, false, "PNG") == true,
+				"native PNG export failed")
+			probe.glyphs[#probe.glyphs + 1] = { ordinal = glyph_ordinal, name = case.name, glyph = case.glyph,
+				tint = case.tint.name, image = name, frame = plain_frame(canvas:frame()),
+				chip = plain_frame(chip.frame), chip_white = Config.colors.glyph_badge.white,
+				image_size = { w = image:size().w, h = image:size().h } }
+			assert(Renderer.hide_stacked() == true and canvas:isShowing() == false,
+				"native stacked hide did not settle")
+			assert(#probe.errors == 0, "production stacked render logged an error")
+			next_glyph_case()
+		end)
+	end
+
 	local ordinal = 0
 	local function next_case()
 		ordinal = ordinal + 1
-		if ordinal > 12 then finish(); return end
+		if ordinal > 12 then next_glyph_case(); return end
 		local indent = ({ 0, 2, -1, -3 })[math.floor((ordinal - 1) / 3) + 1]
 		local selected = (ordinal - 1) % 3 + 1
 		local predictions = {}

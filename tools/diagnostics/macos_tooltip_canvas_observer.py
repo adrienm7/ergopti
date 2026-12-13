@@ -278,4 +278,84 @@ def observe(result, directory):
         )
         validate_attributes(case)
         observations.append(validate_pixels(case, directory))
-    return observations
+    return {"tooltips": observations, "glyphs": observe_glyphs(result, directory)}
+
+
+# The preview chip's glyph is hint-sized text, below WCAG's large text: AAA asks
+# 7:1 against the chip (WCAG 2.2 1.4.6), as on Windows and Linux.
+GLYPH_AAA = 7.0
+# A channel this far from the chip grey is glyph ink, not the chip.
+GLYPH_INK_DELTA = 24
+# The fewest ink pixels a drawn glyph leaves on its chip, per point squared.
+GLYPH_MIN_INK = 6
+GLYPH_NAMES = ("autocorrection", "magic key", "personal", "other")
+GLYPH_TINTS = ("plain panel",) + tuple(f"{degrees}° tint" for degrees in range(0, 360, 30))
+
+
+def luminance(pixel):
+    def linear(channel):
+        channel /= 255
+        return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (linear(channel) for channel in pixel[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(first, second):
+    high, low = sorted((luminance(first), luminance(second)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def validate_glyph(case, directory):
+    """Measure one preview chip: chip grey corners, ink inside its edges, 7:1."""
+    path = Path(directory) / case["image"]
+    original = path.read_bytes()
+    with Image.open(path) as decoded:
+        require(decoded.format == "PNG", "glyph capture is not a native PNG")
+        decoded.load()
+        image = decoded.convert("RGBA")
+    frame, chip = case["frame"], case["chip"]
+    sx, sy = image.width / frame["w"], image.height / frame["h"]
+    require(0.5 <= sx <= 4 and abs(sx - sy) < 0.03, "native glyph pixel/point geometry differs")
+    # One device pixel in from each side: the chip's own antialiased border.
+    x0, x1 = math.ceil(chip["x"] * sx) + 1, math.floor((chip["x"] + chip["w"]) * sx) - 1
+    y0, y1 = math.ceil(chip["y"] * sy) + 1, math.floor((chip["y"] + chip["h"]) * sy) - 1
+    require(x1 - x0 >= 4 and y1 - y0 >= 4, "glyph chip too small to measure")
+    pixels = image.load()
+    level = round(case["chip_white"] * 255)
+    corners = [pixels[x, y] for x in (x0, x1 - 1) for y in (y0, y1 - 1)]
+    require(
+        all(c[3] >= 250 and all(abs(v - level) <= GLYPH_INK_DELTA for v in c[:3]) for c in corners),
+        "glyph chip corners are not the chip grey: " + case["name"] + " on the " + case["tint"],
+    )
+    background = corners[0]
+    ink, best, edge = 0, 0.0, False
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            pixel = pixels[x, y]
+            if any(abs(v - b) > GLYPH_INK_DELTA for v, b in zip(pixel[:3], background[:3])):
+                ink += 1
+                if x in (x0, x1 - 1) or y in (y0, y1 - 1):
+                    edge = True
+                best = max(best, contrast(pixel, background))
+    label = f"{case['name']} {case['glyph']} on the {case['tint']}"
+    require(ink >= GLYPH_MIN_INK * sx * sy, label + ": the chip holds no glyph ink")
+    require(not edge, label + ": the glyph reaches its chip's edge")
+    require(best >= GLYPH_AAA, f"{label}: glyph ink reads {best:.2f}:1 on its chip, under 7:1")
+    require(path.read_bytes() == original, "observer changed a native image")
+    return {"image": case["image"], "glyph": label, "ink": ink, "contrast": round(best, 2)}
+
+
+def observe_glyphs(result, directory):
+    """Every category glyph on every tint, each at 7:1 on its chip."""
+    glyphs = result.get("glyphs")
+    require(
+        isinstance(glyphs, list) and len(glyphs) == len(GLYPH_NAMES) * len(GLYPH_TINTS),
+        "native glyph capture matrix incomplete",
+    )
+    expected = [(name, tint) for name in GLYPH_NAMES for tint in GLYPH_TINTS]
+    require(
+        [(case.get("name"), case.get("tint")) for case in glyphs] == expected,
+        "native glyph capture identities differ",
+    )
+    return [validate_glyph(case, directory) for case in glyphs]

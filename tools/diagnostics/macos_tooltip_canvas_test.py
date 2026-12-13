@@ -617,6 +617,67 @@ class BoldContrastRasterControls(unittest.TestCase):
             observer.validate_pixels(self.capture("less"), self.root)
 
 
+class GlyphChipRasterControls(unittest.TestCase):
+    """Literal preview chips drawn here; the native preview is the macOS CI job's."""
+
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+
+    def capture(self, ink=(40, 40, 40), stroke=3, reach_edge=False, image="glyph-01.png"):
+        from PIL import Image, ImageDraw
+
+        panel = Image.new("RGBA", (120, 40), (34, 40, 52, 247))
+        draw = ImageDraw.Draw(panel)
+        draw.rectangle((10, 8, 33, 31), fill=(209, 209, 209, 255))
+        if ink is not None:
+            left = 10 if reach_edge else 18
+            draw.rectangle((left, 12, left + stroke - 1, 27), fill=(*ink, 255))
+            draw.rectangle((18, 18, 25, 18 + stroke - 1), fill=(*ink, 255))
+        panel.save(self.root / image, "PNG")
+        return {
+            "image": image,
+            "name": "personal",
+            "glyph": "✎",
+            "tint": "plain panel",
+            "frame": {"x": 0, "y": 0, "w": 120, "h": 40},
+            "chip": {"x": 10, "y": 8, "w": 24, "h": 24},
+            "chip_white": 0.82,
+        }
+
+    def test_dark_glyph_on_the_chip_is_admitted(self):
+        observed = observer.validate_glyph(self.capture(), self.root)
+        self.assertGreaterEqual(observed["contrast"], 7)
+
+    def test_thin_glyph_under_seven_to_one_is_rejected(self):
+        # The Linux finding: ✎ drawn thinner than a pixel read 4.8:1 on its chip.
+        with self.assertRaisesRegex(ValueError, "under 7:1"):
+            observer.validate_glyph(self.capture(ink=(98, 98, 98), stroke=1), self.root)
+
+    def test_chip_without_ink_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "no glyph ink"):
+            observer.validate_glyph(self.capture(ink=None), self.root)
+
+    def test_glyph_cut_by_its_chip_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "reaches its chip's edge"):
+            observer.validate_glyph(self.capture(reach_edge=True), self.root)
+
+    def test_incomplete_glyph_matrix_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "matrix incomplete"):
+            observer.observe_glyphs({"glyphs": [self.capture()]}, self.root)
+
+    def test_every_glyph_on_every_tint_is_measured(self):
+        cases = []
+        for name in observer.GLYPH_NAMES:
+            for tint in observer.GLYPH_TINTS:
+                case = self.capture(image=f"glyph-{len(cases) + 1:02}.png")
+                case.update(name=name, tint=tint)
+                cases.append(case)
+        observed = observer.observe_glyphs({"glyphs": cases}, self.root)
+        self.assertEqual(len(observed), 52)
+
+
 class NativeScriptOverlayControls(unittest.TestCase):
     """Model supervision ports; no test here executes Cocoa or the native SDK."""
 
