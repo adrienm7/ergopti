@@ -178,11 +178,12 @@ async function liveTarget(reader, page, state) {
 	await page.evaluate(() => {
 		const selector =
 			'[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"], output';
-		// Whether the region is rendered. A region made inert under a modal
-		// dialog also leaves a reader's tree; its return is not judged here (the
-		// typing dashboard's period status, said as its app filter closes, is a
-		// reader row of its own).
-		const rendered = (region) => region.checkVisibility();
+		// Whether the region is in a reader's tree: rendered and not inert. A
+		// region made inert under a modal dialog leaves the tree, so a text it
+		// gets as the dialog closes, in the same task, enters the tree with it
+		// and is not said (the typing dashboard's period status was silent as
+		// its app filter closed).
+		const rendered = (region) => region.checkVisibility() && !region.closest('[inert]');
 		// Each region's text and state as last seen: a text filled while hidden
 		// is not owed once shown, and the next change is compared with it.
 		const last = new Map(

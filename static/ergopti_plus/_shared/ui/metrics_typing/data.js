@@ -3636,6 +3636,27 @@ function complete_cache_reset(reset_id, succeeded) {
 	return true;
 }
 
+// Whether the page behind the app filter left its inert state in the current
+// task (set by close_app_modal).
+// A live region's text written in that task enters the readers' tree together
+// with the region, and NVDA, Orca and VoiceOver announce a change only in a
+// region they already hold: the period status said nothing as the filter
+// closed. Its writer waits for the next frame while this is set.
+let page_returning_from_inert = false;
+
+/**
+ * Runs a live region's write once the page is back in the readers' tree: on
+ * the frame after the filter closed, at once otherwise.
+ * @param {function(): void} write
+ */
+function write_live_region_after_inert(write) {
+	if (!page_returning_from_inert) {
+		write();
+		return;
+	}
+	requestAnimationFrame(() => setTimeout(write, 0));
+}
+
 /**
  * Says what became of the selected period's read. The loader alone was the
  * only sign of a request and a failure put the previous table back silently,
@@ -3646,9 +3667,18 @@ function complete_cache_reset(reset_id, succeeded) {
 function show_range_status(key) {
 	const status = document.getElementById('range_status');
 	if (!status) return;
-	// The region stays in the tree, empty, so a screen reader hears each change.
-	status.textContent = key ? _t(key) : '';
+	const text = key ? _t(key) : '';
+	const written = ++range_status_writes;
+	// The region stays in the tree, empty, so a screen reader hears each change;
+	// as the app filter closes, the change waits for the page to be back in it.
+	// A later status replaces one still waiting.
+	write_live_region_after_inert(() => {
+		if (written === range_status_writes) status.textContent = text;
+	});
 }
+
+// The writes of the period status, so a waiting one never overwrites a newer.
+let range_status_writes = 0;
 
 const RANGE_STATUS_KEYS = Object.freeze({
 	failed: 'ui_typing.range_failed',
