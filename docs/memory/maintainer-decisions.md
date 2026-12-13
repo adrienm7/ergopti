@@ -5,6 +5,22 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The Windows driver runs without its AI runtime while the AI is off (2026-12-13)
+
+Decided by the maintainer on 2026-12-13, from the parse split note
+(`docs/design/windows-ai-parse-split.md`):
+
+- While the AI is off, the Windows driver loads a variant of its include graph
+  without the AI runtime (about 280 ms of parse per start). Turning the AI on
+  from that variant saves the switch and reloads the driver; the action gate's
+  "no reload" promise ends with it.
+- In that variant the IA and agent submenus keep their rows, greyed, as macOS
+  shows them, rendered from a snapshot the full driver writes; the menu parity
+  tests keep covering the full menus.
+- The compiled release ships a second compiled variant without the AI runtime,
+  chosen at launch, so release users get the gain too: the build, release,
+  updater, seal, signing and AV-surface ledgers carry both, on every path.
+
 ## A chosen layout without its copy emulates the shipped one; Ollama reasoning off by `think` alone (2026-12-12)
 
 Decided by the maintainer on 2026-12-12, from the parity continuation

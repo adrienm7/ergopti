@@ -40,6 +40,12 @@ The AI runtime is the largest single subsystem: 83 files, 1.82 MB of the
 about a fifth of the parse. It is not enough on its own to reach 2.5 s; it is
 the first of the cuts below.
 
+After step 2 the runtime graph alone (`ai_graph` group, the include line of
+`ai/graph.ahk`) is 1.15 MB of code of 8.3 MB. Twelve interleaved rounds on
+2026-12-13: full entry 1,487 / 1,597 ms (min / median), without the runtime
+graph 1,292 / 1,334 ms, 277 ms saved in the paired median. The same run:
+without `modules/` 323 ms, `hotstrings/` 206 ms, `ui/` 103 ms, `vendor/` 87 ms.
+
 ## How the rest of the driver reads the AI runtime
 
 `tools/test/test-ahk-ai-runtime-boundary.cjs` lists every symbol defined in the
@@ -100,33 +106,47 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    `ai/graph.ahk`, in the same order (the resolved closure is identical);
    `test-ahk-ai-runtime-boundary.cjs` and its ledger freeze the boundary so it
    can only shrink; `bench-ahk-parse.cjs` measures the cut.
-2. **Catalogue out of the runtime.** Move what the rest reads with the AI off
-   into files included before the graph: the tone and vision action lists, the
-   prompt, vision and translation parsers and choices, the built-in profile
-   order and the profile table. About 110 KB stays parsed; the ledger loses the
-   gesture and action-picker entries.
+2. **Done.** `ai/catalogue.ahk` loads before the graph what the rest reads
+   with the AI off: the built-in profile order and option validation, the
+   display policy, the remote formats, the profile table, and the prompt,
+   tone, screen and translation ports, which now hold their action lists. The
+   download progress window the updater shares loads before the graph; the
+   prompt editor, reachable from the IA menu only, loads inside it. A scanner
+   bug (a one-line doc comment blanked the code after it) had hidden eleven
+   references; with it fixed the ledger holds 57 symbols, 66 references.
 3. **An off port.** `ai/graph_off.ahk` defines each remaining ledger symbol
    with its AI-off answer (no prediction shown, nothing to stop, the switch
    reads off), with the same parameters; a test compares the two files'
    signatures so the off port cannot drift from the runtime.
-4. **The off-state menus.** Needs a decision (below).
-5. **Selection.** The boot writes or removes `_generated/ai_off/` from the AI
-   switch for the next start; turning the AI on from the off variant saves the
-   switch and reloads. A start whose variant disagrees with the switch reloads
-   once before the keyboard is armed.
-6. **Measure** live reloads with the AI off, before and after, interleaved.
+4. **The off-state menus.** The full driver writes a snapshot of the IA and
+   agent submenus as it builds them (labels, separators, nesting and check
+   marks, read back through `GetMenuItemCount`, `GetMenuString`,
+   `GetMenuState` and `GetSubMenu` on the published handles). The off variant
+   renders the same rows greyed, with the AI switch and the agent mode live;
+   using either saves the choice and reloads.
+5. **Selection.** The off variant needs the AI switch off **and** the agent
+   mode off: the agent watches the typing with the AI switch off
+   (`LLM_Agent_OnSuspend` in the lifecycle), so it lives in the runtime too.
+   The boot writes or removes `_generated/ai_off/` for the next start, and
+   only once a snapshot for the running version exists, so the first start
+   after an install or update runs the full graph. Turning a switch on from
+   the off variant saves it and reloads. The full startup smoke gains an off
+   scenario before the selection ships.
+6. **The compiled variant.** `ErgoptiPlus.exe` keeps the full graph; a second
+   exe compiles the entry with `ai/graph_off.ahk`, and the launcher picks one
+   from the same two switches. The build (`ci-windows.yml`), the release
+   assets, the updater's download and verification, the source seal, SignPath
+   signing and `tools/ci/windows-exe-av-surface.json` each gain the second
+   file.
+7. **Measure** live reloads with the AI off, before and after, interleaved.
 
-## Decisions the next steps need
+## Decisions
 
-- **Turning the AI on reloads the driver** (4-6 s today) when the driver runs
-  the off variant. `ai/engine/action_gate.ahk` documents the opposite today:
-  switching the AI on arms its keys with no reload.
-- **The IA and agent submenus with the AI off.** Either the off variant renders
-  them from a snapshot the full driver writes when it builds them (same rows,
-  greyed, only the switch live: macOS parity kept), or it shows the switch only
-  (simpler, a visible difference from macOS).
-- **The compiled release.** Source runs benefit first. The release needs a
-  second compiled script for the off variant, or keeps the full graph.
+Settled by the maintainer on 2026-12-13
+(`docs/memory/maintainer-decisions.md`): the off variant ships, turning the AI
+on from it reloads (the action gate's "no reload" note changes with step 5),
+the off-state submenus come from the full driver's snapshot, and the release
+ships a second compiled variant.
 
 ## Next cuts after the AI
 

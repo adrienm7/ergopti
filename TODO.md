@@ -387,10 +387,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `vendor/` 220-280 ms each. Design in `docs/design/windows-ai-parse-split.md`: a worker process is rejected for the
       keyboard path (synchronous Tab criterion and bridge calls); the chosen cut is an include variant without the AI
       runtime when the AI is off (`#Include *i` of a generated folder; environment variables do not expand in
-      `#Include`). Its boundary is frozen by `test-ahk-ai-runtime-boundary.cjs` (76 symbols, 87 unguarded references).
-      Next: move the catalogue out of the graph, an off port, then the variant; it needs the maintainer's choice on
-      two points: turning the AI on from the off variant reloads, and the off-state IA and agent submenus (snapshot
-      of the greyed rows, macOS parity, or the switch only). Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
+      `#Include`). The catalogue now loads before the graph (`ai/catalogue.ahk`); the graph alone is 1.15 MB of code
+      and 277 ms of the parse (paired median, 12 rounds). Its boundary is frozen by
+      `test-ahk-ai-runtime-boundary.cjs` (57 symbols, 66 unguarded references). The maintainer decided on 2026-12-13
+      (off variant, reload on enabling, greyed submenus from a snapshot, a second compiled exe). Next, steps 3-6 of the
+      design: the off port, the menu snapshot, the selection (AI and agent both off, an off smoke scenario first),
+      then the second compiled variant through build, release, updater, seal, signing and AV ledgers. Hotstring registration, 0.7-1.5 s (HSE, no AutoHotkey
       hotkeys): generated loaders, so no TOML parse, and the cost is spread over `HSE_Register` (« Trimming per-row
       work in the Windows hotstring registrars » and « Typed disk caches for decoded boot data » in
       `docs/memory/rejected_proposals.md`); the French circumflex section alone takes about 240 ms. The emoji and
