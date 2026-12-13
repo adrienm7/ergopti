@@ -36,7 +36,13 @@ const { createStartupCodeFixture } = require('../test/lib/ahk-startup-fixture.cj
 
 const ROOT = path.resolve(__dirname, '../..');
 const WINDOWS = path.join(ROOT, 'static/ergopti_plus/windows');
-const ENTRY = 'ErgoptiPlus.ahk';
+// The entry script's name has one declaration, shared with every driver.
+const ENTRY = JSON.parse(
+	fs.readFileSync(
+		path.join(ROOT, 'static/ergopti_plus/_shared/core/text/data/identifiers.json'),
+		'utf8'
+	)
+).app.ahk;
 
 // The AI block is every top-level include of the AI runtime, its shared data and
 // its generated tables; the other groups are top-level folders.
