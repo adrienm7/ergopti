@@ -352,6 +352,14 @@ tbody tr.group .group-add {
 	margin: 4px 0 0;
 }
 
+/* A field's shown label, its field on the same line when it fits. */
+tbody tr.group .add-label {
+	align-items: center;
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
 tbody tr.group .group-tools:empty,
 tbody tr.group .group-add:empty {
 	display: none;

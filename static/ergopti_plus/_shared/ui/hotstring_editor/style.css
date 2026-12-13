@@ -80,9 +80,13 @@ body {
 /* ============================= */
 /* ============================= */
 
+/* The editor fills the window above the bulk bar, which takes its own row
+   while shown instead of floating over the last entries. */
 body {
 	background: var(--bg);
 	color: var(--text);
+	display: flex;
+	flex-direction: column;
 	font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
 	font-size: 13px;
 	line-height: 1.5;
@@ -90,8 +94,9 @@ body {
 
 #app {
 	display: flex;
+	flex: 1 1 auto;
 	flex-direction: column;
-	height: 100vh;
+	min-height: 0;
 }
 
 #hdr {
@@ -491,6 +496,12 @@ body {
 	content: '⌕' / '';
 	font-size: 16px;
 	line-height: 1;
+}
+
+.search-label {
+	color: var(--text);
+	font-size: 13px;
+	white-space: nowrap;
 }
 
 .search-input {
@@ -1290,19 +1301,17 @@ details.cmd-help[open] summary::before {
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: 12px;
-	bottom: 20px;
 	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 	display: none;
+	flex-shrink: 0;
 	flex-wrap: wrap;
 	gap: 12px;
-	left: 50%;
-	/* Never wider than the window: at 400 % zoom (WCAG 1.4.10) its count and
-	   buttons wrap onto a second row instead of being cut at both edges. */
+	/* In the window's flow, below the list: floating, it covered the last
+	   entries and their focus (WCAG 2.4.11). Never wider than the window: at
+	   400 % zoom (WCAG 1.4.10) its count and buttons wrap onto a second row. */
+	margin: 8px auto 12px;
 	max-width: calc(100vw - 16px);
 	padding: 8px 12px;
-	position: fixed;
-	transform: translateX(-50%);
-	z-index: 100;
 }
 
 /* The tags' blue: the accent itself is below 7:1 on the dark bar. */
@@ -1310,6 +1319,12 @@ details.cmd-help[open] summary::before {
 	color: var(--tag-on-c);
 	font-size: 13px;
 	font-weight: 600;
+	white-space: nowrap;
+}
+
+.bulk-label {
+	color: var(--text);
+	font-size: 13px;
 	white-space: nowrap;
 }
 

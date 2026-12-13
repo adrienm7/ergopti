@@ -1533,6 +1533,7 @@
 	"common.clear_to_system": "✕ Rensa allt (systemets beteende)",
 	"common.save": "Spara",
 	"common.saved": "Sparad ✓",
+	"common.search": "Sök",
 	"common.chart_values": "Diagrammets värden",
 	"common.warning": "Varning",
 	"crash.report.save_failed": "Kraschrapport kunde inte sparas",

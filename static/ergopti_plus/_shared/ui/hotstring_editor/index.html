@@ -27,11 +27,13 @@
 				></button>
 			</header>
 			<search id="search-bar" aria-labelledby="search-label">
+				<!-- A shown label names the field: a placeholder vanishes as one
+				     types (WCAG 3.3.2, 2.5.3). -->
 				<label
 					id="search-label"
-					class="theme-sr-only"
+					class="search-label"
 					for="search-input"
-					data-i18n="editor.hotstrings.search_placeholder"
+					data-i18n="common.search"
 				></label>
 				<input
 					id="search-input"
@@ -74,6 +76,13 @@
 		<aside id="bulk-bar" aria-labelledby="bulk-cnt">
 			<output id="bulk-cnt" class="bulk-cnt" aria-live="polite"></output>
 			<hr class="bulk-sep" />
+			<!-- Shown, so the list keeps its name once an option is chosen
+			     (WCAG 3.3.2, 2.5.3). -->
+			<label
+				for="bulk-sec-sel"
+				class="bulk-label"
+				data-i18n="editor.hotstrings.bulk_move_placeholder"
+			></label>
 			<select
 				id="bulk-sec-sel"
 				class="btn btn-s"

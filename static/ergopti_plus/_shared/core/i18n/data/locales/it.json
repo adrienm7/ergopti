@@ -1533,6 +1533,7 @@
 	"common.clear_to_system": "✕ Cancella tutto (comportamento di sistema)",
 	"common.save": "Salva",
 	"common.saved": "Salvato ✓",
+	"common.search": "Cerca",
 	"common.chart_values": "Valori del grafico",
 	"common.warning": "Attenzione",
 	"crash.report.save_failed": "Impossibile salvare il rapporto di arresto anomalo",

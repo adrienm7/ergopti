@@ -1533,6 +1533,7 @@
 	"common.clear_to_system": "✕ Clear all (system behaviour)",
 	"common.save": "Save",
 	"common.saved": "Saved ✓",
+	"common.search": "Search",
 	"common.chart_values": "Chart values",
 	"common.warning": "Warning",
 	"crash.report.save_failed": "Crash report could not be saved",

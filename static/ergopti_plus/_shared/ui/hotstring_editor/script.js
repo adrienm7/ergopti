@@ -1704,8 +1704,8 @@ window.updateBulk = function () {
 				? _t('editor.hotstrings.bulk_selected_other')
 				: _t('editor.hotstrings.bulk_selected_one'));
 		const sel = document.getElementById('bulk-sec-sel');
-		// The list's first option names it, and is replaced on every refresh.
-		sel.setAttribute('aria-label', _t('editor.hotstrings.bulk_move_placeholder'));
+		// The list is named by its shown label (index.html); its first option
+		// says the same and is replaced on every refresh.
 		sel.innerHTML =
 			'<option value="">' +
 			(_t('editor.hotstrings.bulk_move_placeholder') || 'Move to…') +
@@ -2716,14 +2716,3 @@ document.addEventListener('click', function (e) {
 document.addEventListener('DOMContentLoaded', function () {
 	toLua('ready', {});
 });
-
-/**
- * Names the bulk bar's move list before the bar first shows (WCAG 4.1.2): its
- * first option, which updateBulk() rewrites, is no name to a reader.
- */
-function nameBulkMoveList() {
-	const label = _t('editor.hotstrings.bulk_move_placeholder');
-	if (label) document.getElementById('bulk-sec-sel').setAttribute('aria-label', label);
-}
-nameBulkMoveList();
-document.addEventListener('i18n:applied', nameBulkMoveList);

@@ -144,6 +144,12 @@ body {
 	font-size: 16px;
 }
 
+.search-label {
+	color: var(--text);
+	flex-shrink: 0;
+	font-size: 13px;
+}
+
 #search {
 	background: transparent;
 	border: 0;
@@ -589,5 +595,13 @@ body {
 		height: auto;
 		min-height: 100%;
 		overflow: visible;
+	}
+
+	/* Laid over the page, the drawer covered the search field's label. */
+	#toc {
+		margin: 0 20px 10px;
+		max-height: none;
+		position: static;
+		width: auto;
 	}
 }

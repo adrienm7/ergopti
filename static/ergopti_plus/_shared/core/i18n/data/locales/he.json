@@ -1533,6 +1533,7 @@
 	"common.clear_to_system": "✕ נקה הכול (התנהגות המערכת)",
 	"common.save": "שמור",
 	"common.saved": "נשמר ✓",
+	"common.search": "חיפוש",
 	"common.chart_values": "ערכי התרשים",
 	"common.warning": "אזהרה",
 	"crash.report.save_failed": "לא ניתן לשמור את דוח הקריסה",
