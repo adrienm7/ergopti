@@ -77,8 +77,8 @@ local function run_fixture(body, source)
 			while kind == nil do
 				local frame = debug.getinfo(level, "S")
 				assert(frame, "scope fixture encountered an unknown hotkey producer")
-				if frame.source:match("[/\\]modules[/\\]shortcuts[/\\]bindings%.lua$") then kind = "binding" end
-				if frame.source:match("[/\\]modules[/\\]shortcuts[/\\]keyboard_shortcuts%.lua$") then kind = "keyboard" end
+				if frame.source:match("[/\\]shortcuts[/\\]engine[/\\]bindings%.lua$") then kind = "binding" end
+				if frame.source:match("[/\\]shortcuts[/\\]engine[/\\]keyboard_shortcuts%.lua$") then kind = "keyboard" end
 				level = level + 1
 			end
 			local native = handle(kind)
