@@ -2171,7 +2171,13 @@ text`); it reported the six states before the fix. It also stops
 - **VoiceOver through one transcript.** Its last phrase is polled from
   start to stop into the same transcript as NVDA's and Orca's speech
   (`pollSpeech`), with the same bounded settle; Guidepup's own capture
-  cut a heading's phrases differently from run to run.
+  cut a heading's phrases differently from run to run. Its two walks
+  (runs 49106224695 and 49108217224) now agree but for one row, and its
+  baseline is seeded (40 rows). Two walks of NVDA and Orca no longer show
+  the live rows above nor the action picker's field: NVDA 19 rows to 9,
+  Orca 356 to 345. VoiceOver still misses 23 live texts that the other
+  two say; whether VoiceOver or the poll of its last phrase drops them is
+  not yet told apart.
 - **Reflow and reading.** The action picker's title and headings wrap
   instead of being cut (24 reading rows), the prompt editor's help no
   longer rises over its prompt (8), and the health check's collection

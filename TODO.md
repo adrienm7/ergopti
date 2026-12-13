@@ -173,8 +173,11 @@ baseline as violations go.
       the polite regions NVDA did not say (download window, config cleanup, install failure, metrics banners,
       hotstring editor « 1 selected ») stay rendered while empty, and the tree walk fails on a region shown with
       its text; the action picker's search field is read as itself; VoiceOver is heard through the same polled
-      transcript. Left: the reader rows to lower from two agreeing runs of `73becf1ee5` or later (NVDA, Orca)
-      and VoiceOver's baseline to seed from two agreeing runs; the typing dashboard's period status said as its
+      transcript. Two runs of each reader confirmed it: NVDA 19 rows to 9, Orca 356 to 345, and
+      VoiceOver's baseline is seeded (40 rows; its two walks differ by one). Left: VoiceOver still misses 23
+      live texts that NVDA and Orca now say (download window, config cleanup, install failure, banners,
+      « 1 selected », update check): tell VoiceOver's own silence from the 100 ms poll of its last phrase
+      missing a phrase it replaced at once; the typing dashboard's period status said as its
       app filter closes (its region leaves the reader's tree while the filter is open); Orca omitting the
       heading role after the first heading; then only
       the person-only checks the pass lists (a reader's voice and order beyond the tree, VoiceOver and Orca on
