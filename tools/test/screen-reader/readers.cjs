@@ -129,9 +129,11 @@ async function readTopUnfocused(page, transcript, { name, leaveField, toTop }) {
  * @param {string} name
  * @param {object} reader - nvda, orca or voiceOver from @guidepup/guidepup.
  * @param {ReturnType<typeof createTranscript>} transcript
- * @param {{toContent(page): Promise<void>, landmarks: boolean,
+ * @param {{toContent(page): Promise<void>, landmarks: boolean, liveUnheard?: boolean,
  *   recorder?: ReturnType<typeof pollSpeech>}} hooks - recorder: the speech
- *   poll of a reader with no speech event, run from start to stop.
+ *   poll of a reader with no speech event, run from start to stop;
+ *   liveUnheard: its transcript may hold no live-region announcement, which
+ *   the walk's calibration then measures instead of failing.
  */
 function transcribedReader(name, reader, transcript, hooks) {
 	const listening = () => hooks.recorder?.check();
@@ -147,6 +149,7 @@ function transcribedReader(name, reader, transcript, hooks) {
 	return {
 		name,
 		landmarks: hooks.landmarks,
+		liveUnheard: hooks.liveUnheard === true,
 		start: async () => {
 			// A cold reader may miss Guidepup's wait for its service once; Guidepup
 			// stops what it started before it throws, so a start is tried again.
@@ -358,6 +361,11 @@ function voiceOverReader(applicationId) {
 	const recorder = pollSpeech(transcript, async () => cleanSpokenPhrase(await lastSpokenPhrase()));
 	return transcribedReader('voiceover', voiceOver, transcript, {
 		landmarks: false,
+		// Its last phrase holds what it said on moving, never a live region's
+		// announcement: a polite region and an alert, each a sentence of several
+		// seconds, were absent from a capture read every 20 ms in WebKit and in
+		// Chromium (2026-12-13). The walk calibrates it on each run.
+		liveUnheard: true,
 		recorder,
 		async toContent(page) {
 			await macOSActivateId(applicationId);

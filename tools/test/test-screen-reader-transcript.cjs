@@ -192,6 +192,34 @@ function fakeReader() {
 		checks++;
 	}
 
+	// The live calibration: a reader whose transcript holds no live-region
+	// announcement (VoiceOver's last phrase, 2026-12-13) has its live states
+	// reported as not measured; any other reader that hears none fails, and a
+	// reader that hears one is measured.
+	{
+		const { CALIBRATION_TEXTS, liveCalibration } = require('./screen-reader/run.cjs');
+		const fakeBrowser = {
+			newContext: async () => ({
+				newPage: async () => ({ setContent: async () => {}, evaluate: async () => {} }),
+				close: async () => {}
+			})
+		};
+		const calibrated = (name, said, liveUnheard) =>
+			liveCalibration(
+				{ name, liveUnheard, toContent: async () => {}, during: async () => said },
+				fakeBrowser
+			);
+		const heard = await calibrated('nvda', [CALIBRATION_TEXTS.alert], false);
+		check(heard.measurable === true, 'a reader that says the alert is measured');
+		const deaf = await calibrated('voiceover', ['You are currently in web content.'], true);
+		check(deaf.measurable === false, 'a transcript that holds no announcement is not measured');
+		await assert.rejects(
+			calibrated('orca', [], false),
+			/orca said no live region of the calibration page/
+		);
+		checks++;
+	}
+
 	console.log(`test-screen-reader-transcript: ${checks} checks passed.`);
 })().catch((error) => {
 	console.error(error);

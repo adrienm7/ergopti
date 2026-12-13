@@ -239,6 +239,55 @@ async function liveTarget(reader, page, state) {
 	};
 }
 
+// The calibration page: a polite status and an alert, each filled once.
+const CALIBRATION_PAGE =
+	'<!doctype html><html lang="en"><head><title>Live calibration</title></head><body><main>' +
+	'<h1>Live calibration</h1><p id="polite" role="status"></p><p id="alert" role="alert"></p>' +
+	'</main></body></html>';
+const CALIBRATION_TEXTS = {
+	polite: 'The polite calibration region was filled.',
+	alert: 'The alert calibration region was filled.'
+};
+
+/**
+ * Whether the reader's transcript holds live-region announcements at all: a
+ * polite status and an alert are filled on a page of their own. A reader
+ * whose transcript is known to miss them (liveUnheard, VoiceOver's last
+ * phrase) is told apart from a page that does not announce: its live states
+ * are then reported as not measured, never as rows. Any other reader that
+ * hears neither fails the run, as a deaf reader would.
+ * @returns {Promise<{measurable: boolean, said: string[]}>}
+ */
+async function liveCalibration(reader, browser) {
+	let said = [];
+	for (let attempt = 0; attempt < HARNESS_ATTEMPTS; attempt++) {
+		const context = await browser.newContext({
+			viewport: { ...VIEWPORT },
+			reducedMotion: 'reduce'
+		});
+		try {
+			const page = await context.newPage();
+			await page.setContent(CALIBRATION_PAGE);
+			await reader.toContent(page);
+			said = await reader.during(() =>
+				page.evaluate((texts) => {
+					for (const [id, text] of Object.entries(texts))
+						document.getElementById(id).textContent = text;
+				}, CALIBRATION_TEXTS)
+			);
+		} finally {
+			await context.close();
+		}
+		const heard = phrases.liveRegionProblems(said.join(' '), Object.values(CALIBRATION_TEXTS));
+		if (heard.length < Object.keys(CALIBRATION_TEXTS).length) return { measurable: true, said };
+	}
+	if (!reader.liveUnheard)
+		throw new Error(
+			reader.name + ' said no live region of the calibration page: ' + said.join(' | ')
+		);
+	return { measurable: false, said };
+}
+
 // The text the Windows probe announces: a preview row as the bubble's notice
 // words it, the category glyph read by its name first (_TooltipAnnouncementText).
 const NATIVE_PREVIEW_NOTICE = 'Autocorrection, ça va';
@@ -427,6 +476,14 @@ async function main(args = process.argv.slice(2)) {
 		if (reportFile) fs.writeFileSync(reportFile, JSON.stringify(report, null, '\t') + '\n');
 	};
 	try {
+		const calibration = targets.some((target) => target.kind === 'window')
+			? await liveCalibration(reader, browser)
+			: { measurable: true, said: [] };
+		report['calibration/live'] = calibration;
+		if (!calibration.measurable)
+			console.log(
+				`  ${readerName}: its transcript held no live-region announcement on the calibration page; live states not measured`
+			);
 		for (const target of targets) {
 			if (target.kind === 'native') {
 				const problems = await nativeLiveRegion(reader, ahk);
@@ -509,7 +566,12 @@ async function main(args = process.argv.slice(2)) {
 					if (context) await context.close();
 				}
 			};
-			if (target.kind === 'window')
+			if (target.kind === 'window' && !calibration.measurable)
+				for (const state of target.window.states || [])
+					liveSkipped.push(
+						state.name + ': not measured, the transcript holds no live-region announcement'
+					);
+			if (target.kind === 'window' && calibration.measurable)
 				for (const state of target.window.states || []) {
 					try {
 						const live = await liveOnce(state);
@@ -590,7 +652,7 @@ async function main(args = process.argv.slice(2)) {
 	);
 }
 
-module.exports = { compare, rowsOf };
+module.exports = { CALIBRATION_TEXTS, compare, liveCalibration, rowsOf };
 
 if (require.main === module)
 	main().catch((error) => {
