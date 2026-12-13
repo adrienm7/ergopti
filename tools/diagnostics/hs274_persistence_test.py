@@ -1,7 +1,7 @@
 # tools/diagnostics/hs274_persistence_test.py
 """Real-SQLite bridge for the macOS physical persistence Lua tests, and its confinement proof.
 
-The live-ingest and two-rebuild proof that lived here is test_physical_history_persistence.lua.
+The live-ingest and two-rebuild proof that lived here is test_history_persistence.lua.
 """
 
 import json

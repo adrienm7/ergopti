@@ -679,7 +679,7 @@ end,{frames={clock={version=1,domain="mach_absolute_time",numer=1,denom=1}}})
 end)
 end
 
-if arg and arg[0] and arg[0]:match('test_physical_history_persistence%.lua$') then if os.getenv("ERGOPTI_PERSISTENCE_CASE")=="media" then media_child() else child() end;return end
+if arg and arg[0] and arg[0]:match('test_history_persistence%.lua$') then if os.getenv("ERGOPTI_PERSISTENCE_CASE")=="media" then media_child() else child() end;return end
 
 local h = require("tests.helpers")
 local function quote(value) return "'" .. value:gsub("'", "'\\''") .. "'" end

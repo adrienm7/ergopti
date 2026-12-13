@@ -79,7 +79,7 @@ local function child()
   typing_after = typing_after, derived_after = derived_after, export_ok = export_reply and export_reply[1],
   export_path = export_reply and export_reply[2], copied = copied ~= nil }))
 end
-if arg and arg[0] and arg[0]:match('test_metrics_maintenance_ingest%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_maintenance_ingest%.lua$') then child(); return end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')
