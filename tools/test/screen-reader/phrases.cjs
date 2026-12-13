@@ -93,6 +93,10 @@ function holdsName(phrase, name) {
 	const wanted = normalize(name);
 	if (wanted === '') return true;
 	if (phrase.includes(wanted)) return true;
+	// NVDA's voice reads a camel-case word as its words (« GitHub » is said
+	// « Git Hub », « AltGr » « Alt Gr »): the name split there is the same name.
+	const split = normalize(String(name).replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2'));
+	if (split !== wanted && phrase.includes(split)) return true;
 	if (wanted.length <= NAME_PREFIX_CHARACTERS) return false;
 	const cut = wanted.slice(0, NAME_PREFIX_CHARACTERS).replace(/\s+\S*$/, '');
 	return cut.length > 0 && phrase.includes(cut);

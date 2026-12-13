@@ -224,4 +224,12 @@ check(
 	'the landmarks of a snapshot, an unnamed region left out'
 );
 
+// NVDA's voice splits a camel-case word: « Repo GitHub » is said « Repo Git Hub »
+// (run 49034142545 failed the site's link on it); another name is still refused.
+const repo = { role: 'link', name: 'Repo GitHub' };
+check(sr.controlMismatch('Repo Git Hub, link', repo) === null, 'a camel-case name said split');
+check(sr.controlMismatch('Repo GitHub, link', repo) === null, 'a camel-case name said whole');
+check(sr.controlMismatch('Repo Git Lab, link', repo) !== null, 'another split name refused');
+check(sr.controlMismatch('Repo Git, link', repo) !== null, 'a split name cut short refused');
+
 console.log(`test-screen-reader-phrases: ${checks} checks passed.`);
