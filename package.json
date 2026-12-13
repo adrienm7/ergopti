@@ -94,6 +94,7 @@
 		"test:ahk-encoding": "node ./tools/test/test-ahk-encoding.cjs",
 		"test:ahk-parse": "node ./tools/test/test-ahk-parse-coverage.cjs",
 		"test:ahk-ai-runtime-boundary": "node ./tools/test/test-ahk-ai-runtime-boundary.cjs",
+		"test:ai-off-entry": "node ./tools/test/test-ai-off-entry.cjs",
 		"test:ahk-startup-contract": "node ./tools/test/test-ahk-startup-contract.cjs",
 		"test:ahk-full-startup-smoke": "node ./tools/test/test-ahk-full-startup-smoke.cjs",
 		"test:ahk-tray-rows-read-as-text": "node ./tools/test/test-ahk-tray-rows-read-as-text.cjs",

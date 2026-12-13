@@ -8,6 +8,8 @@ enum Identifiers {
 		static let name = "ErgoptiPlus"
 		static let ahk = "ErgoptiPlus.ahk"
 		static let exe = "ErgoptiPlus.exe"
+		static let ahkAiOff = "ErgoptiPlus_ai_off.ahk"
+		static let exeAiOff = "ErgoptiPlus_ai_off.exe"
 		static let bundle = "ErgoptiPlus.app"
 		static let displayName = "Ergopti+"
 	}
