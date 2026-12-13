@@ -468,7 +468,7 @@ function detect(driver, src) {
 	if (driver === 'macos' || driver === 'linux') {
 		scan(
 			'overlay.adapter',
-			/["'](?:core[./]ui[./]adapters[./]graphics_renderer|adapters[./]wpm_surface)["']/g,
+			/["'](?:core[./]ui[./]adapters[./]graphics_renderer|metrics[./]adapters[./]wpm_surface)["']/g,
 			(m) => {
 				// Comparing a cached owner does not load or invoke another overlay.
 				const before = src.slice(0, m.index);
