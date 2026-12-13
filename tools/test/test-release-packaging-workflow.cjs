@@ -1046,6 +1046,15 @@ if (windowsSigningStep !== null) {
 			!configuration.includes('<pe-file path="ErgoptiPlus.exe"')
 		)
 			errors.push('the SignPath request must name the tracked ergoptiplus-exe configuration');
+		// The AI-off exe ships beside the full one and is signed in the same request.
+		if (!configuration.includes('<pe-file path="ErgoptiPlus_ai_off.exe"'))
+			errors.push('the SignPath configuration must sign ErgoptiPlus_ai_off.exe too');
+		const unsigned = releaseStep('Upload the unsigned ErgoptiPlus.exe for SignPath', WINDOWS_BOX);
+		if (
+			unsigned !== null &&
+			!unsigned.includes('static/ergopti_plus/windows/ErgoptiPlus_ai_off.exe')
+		)
+			errors.push('the SignPath upload must carry ErgoptiPlus_ai_off.exe');
 		for (const token of [
 			'github-artifact-id: ${{ steps.signpath-unsigned.outputs.artifact-id }}',
 			'wait-for-completion: true',

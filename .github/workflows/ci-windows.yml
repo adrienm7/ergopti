@@ -1344,10 +1344,11 @@ jobs:
       # SIGNPATH_ORGANIZATION_ID, SIGNPATH_SIGNING_POLICY_SLUG and the
       # SIGNPATH_API_TOKEN secret. SignPath fetches this artifact from GitHub,
       # verifies that this workflow built it, waits for a maintainer to
-      # approve the request, and returns the signed exe. Its artifact
-      # configuration is .signpath/artifact-configuration.xml. The next step
-      # verifies the publisher and refuses any partial configuration. Only
-      # stable releases are submitted: each request waits for an approval.
+      # approve the request, and returns both signed exes (the full one and
+      # ErgoptiPlus_ai_off.exe, the driver without its AI runtime). Its
+      # artifact configuration is .signpath/artifact-configuration.xml. The
+      # next step verifies the publisher and refuses any partial configuration.
+      # Only stable releases are submitted: each request waits for an approval.
       - name: Upload the unsigned ErgoptiPlus.exe for SignPath
         id: signpath-unsigned
         if: inputs.release && inputs.prerelease != 'true' && vars.SIGNPATH_PROJECT_SLUG != ''
@@ -1356,7 +1357,9 @@ jobs:
           name: ergoptiplus-exe-unsigned
           retention-days: 1
           if-no-files-found: error
-          path: static/ergopti_plus/windows/ErgoptiPlus.exe
+          path: |
+            static/ergopti_plus/windows/ErgoptiPlus.exe
+            static/ergopti_plus/windows/ErgoptiPlus_ai_off.exe
 
       # Pinned to the commit of tag v3.0: this third-party action receives the
       # SignPath API token.
@@ -1394,9 +1397,24 @@ jobs:
           WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
           WINDOWS_SIGNER_SUBJECT: ${{ secrets.WINDOWS_SIGNER_SUBJECT }}
         run: |
-          $exe = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
+          # Both exes ship and sign together: the full one and the one without
+          # the AI runtime (docs/design/windows-ai-parse-split.md, step 6c).
+          $windows = "${{ github.workspace }}\static\ergopti_plus\windows"
+          $exes = @("$windows\ErgoptiPlus.exe", "$windows\ErgoptiPlus_ai_off.exe")
           function Test-Unset([string] $Name) {
               [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($Name))
+          }
+          function Assert-Publisher([string] $Exe) {
+              $signature = Get-AuthenticodeSignature -LiteralPath $Exe
+              $name = Split-Path -Leaf $Exe
+              if ($signature.Status -ne 'Valid') {
+                  throw "$name Authenticode status is '$($signature.Status)', expected 'Valid'."
+              }
+              if ($null -eq $signature.SignerCertificate -or
+                  $signature.SignerCertificate.Subject -cne $env:WINDOWS_SIGNER_SUBJECT) {
+                  throw "Unexpected Authenticode publisher '$($signature.SignerCertificate.Subject)' on $name."
+              }
+              Write-Host "Verified $name Authenticode publisher: $($signature.SignerCertificate.Subject)"
           }
           $signPathKeys = @(
               "SIGNPATH_PROJECT_SLUG",
@@ -1415,20 +1433,15 @@ jobs:
               if (-not ((Test-Unset "WINDOWS_SIGNING_CERTIFICATE_BASE64") -and (Test-Unset "WINDOWS_SIGNING_CERTIFICATE_PASSWORD"))) {
                   throw "SignPath and a PFX certificate are both configured; keep exactly one signer."
               }
-              $signed = @(Get-ChildItem -LiteralPath $env:SIGNPATH_SIGNED_DIR -Recurse -File -Filter "ErgoptiPlus.exe")
-              if ($signed.Count -ne 1) {
-                  throw "SignPath returned $($signed.Count) ErgoptiPlus.exe files, expected exactly one."
+              foreach ($exe in $exes) {
+                  $name = Split-Path -Leaf $exe
+                  $signed = @(Get-ChildItem -LiteralPath $env:SIGNPATH_SIGNED_DIR -Recurse -File -Filter $name)
+                  if ($signed.Count -ne 1) {
+                      throw "SignPath returned $($signed.Count) $name files, expected exactly one."
+                  }
+                  Copy-Item -LiteralPath $signed[0].FullName -Destination $exe -Force
+                  Assert-Publisher $exe
               }
-              Copy-Item -LiteralPath $signed[0].FullName -Destination $exe -Force
-              $signature = Get-AuthenticodeSignature -LiteralPath $exe
-              if ($signature.Status -ne 'Valid') {
-                  throw "ErgoptiPlus.exe Authenticode status is '$($signature.Status)', expected 'Valid'."
-              }
-              if ($null -eq $signature.SignerCertificate -or
-                  $signature.SignerCertificate.Subject -cne $env:WINDOWS_SIGNER_SUBJECT) {
-                  throw "Unexpected Authenticode publisher '$($signature.SignerCertificate.Subject)'."
-              }
-              Write-Host "Verified SignPath Authenticode publisher: $($signature.SignerCertificate.Subject)"
               exit 0
           }
 
@@ -1445,25 +1458,26 @@ jobs:
                   Write-Warning "Publishing an unsigned Windows artifact for the dev prerelease channel."
                   exit 0
               }
-              $exe = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
-              $signature = Get-AuthenticodeSignature -LiteralPath $exe
-              if ($signature.Status -ne 'NotSigned' -or $null -ne $signature.SignerCertificate) {
-                  throw "The unsigned exception refuses an invalid or existing signature."
+              foreach ($exe in $exes) {
+                  $signature = Get-AuthenticodeSignature -LiteralPath $exe
+                  if ($signature.Status -ne 'NotSigned' -or $null -ne $signature.SignerCertificate) {
+                      throw "The unsigned exception refuses an invalid or existing signature."
+                  }
               }
               $env:ERGOPTI_WINDOWS_AUTHENTICODE_STATUS = 'NotSigned'
-              $env:ERGOPTI_UNSIGNED_ARTIFACT_SHA256 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+              $env:ERGOPTI_UNSIGNED_ARTIFACT_SHA256 = (Get-FileHash -LiteralPath $exes[0] -Algorithm SHA256).Hash.ToLowerInvariant()
+              $env:ERGOPTI_UNSIGNED_AI_OFF_ARTIFACT_SHA256 = (Get-FileHash -LiteralPath $exes[1] -Algorithm SHA256).Hash.ToLowerInvariant()
               $receipt = & node tools/ci/windows-stable-signing.cjs --receipt
               if ($LASTEXITCODE -ne 0) { throw "Stable Windows releases require every signing secret." }
-              [IO.File]::WriteAllText("${{ github.workspace }}\static\ergopti_plus\windows\windows-signing-qualification.json",
+              [IO.File]::WriteAllText("$windows\windows-signing-qualification.json",
                   ($receipt -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
-              Write-Warning "Publishing the explicitly authorized unsigned stable artifact with public signature disclosure; all tests remain mandatory."
+              Write-Warning "Publishing the explicitly authorized unsigned stable artifacts with public signature disclosure; all tests remain mandatory."
               exit 0
           }
           if ($missing.Count -gt 0) {
               throw "Partial Windows signing configuration; missing: $($missing -join ', ')."
           }
 
-          $exe = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
           $pfx = "$env:RUNNER_TEMP\ergopti-windows-signing.pfx"
           $signTools = @(Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" `
               -Recurse -Filter "signtool.exe" -File |
@@ -1478,25 +1492,19 @@ jobs:
               [IO.File]::WriteAllBytes(
                   $pfx,
                   [Convert]::FromBase64String($env:WINDOWS_SIGNING_CERTIFICATE_BASE64))
-              & $signTool sign /fd SHA256 /td SHA256 `
-                  /tr "https://timestamp.digicert.com" `
-                  /f $pfx /p $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD $exe
-              if ($LASTEXITCODE -ne 0) {
-                  throw "signtool failed with exit code $LASTEXITCODE."
+              foreach ($exe in $exes) {
+                  & $signTool sign /fd SHA256 /td SHA256 `
+                      /tr "https://timestamp.digicert.com" `
+                      /f $pfx /p $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD $exe
+                  if ($LASTEXITCODE -ne 0) {
+                      throw "signtool failed with exit code $LASTEXITCODE on $(Split-Path -Leaf $exe)."
+                  }
               }
           } finally {
               Remove-Item -LiteralPath $pfx -Force -ErrorAction SilentlyContinue
           }
 
-          $signature = Get-AuthenticodeSignature -LiteralPath $exe
-          if ($signature.Status -ne 'Valid') {
-              throw "ErgoptiPlus.exe Authenticode status is '$($signature.Status)', expected 'Valid'."
-          }
-          if ($null -eq $signature.SignerCertificate -or
-              $signature.SignerCertificate.Subject -cne $env:WINDOWS_SIGNER_SUBJECT) {
-              throw "Unexpected Authenticode publisher '$($signature.SignerCertificate.Subject)'."
-          }
-          Write-Host "Verified Authenticode publisher: $($signature.SignerCertificate.Subject)"
+          foreach ($exe in $exes) { Assert-Publisher $exe }
 
       - name: Sign the update asset (detached signature)
         # PAR-30: the updaters verify <asset>.sig against the key in
@@ -1511,7 +1519,7 @@ jobs:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          node tools/build/update-asset-signature.cjs release-sign static/ergopti_plus/windows/ErgoptiPlus.exe
+          node tools/build/update-asset-signature.cjs release-sign static/ergopti_plus/windows/ErgoptiPlus.exe static/ergopti_plus/windows/ErgoptiPlus_ai_off.exe
 
       - name: Rename the keyboard layout for upload
         shell: bash
@@ -1531,6 +1539,7 @@ jobs:
             static/ergopti_plus/windows/ErgoptiPlus.exe
             static/ergopti_plus/windows/ErgoptiPlus.exe.sig
             static/ergopti_plus/windows/ErgoptiPlus_ai_off.exe
+            static/ergopti_plus/windows/ErgoptiPlus_ai_off.exe.sig
             static/ergopti_plus/windows/windows-signing-qualification.json
             static/ergopti_plus/windows/build/Ergopti_windows_layout.zip
             static/ergopti/windows/Ergopti_windows.exe

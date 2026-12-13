@@ -56,6 +56,14 @@ const WORKFLOW = path.join(ROOT, '.github', 'workflows', 'ci-release.yml');
 const BODY_STEP = 'Write release body with platform sections';
 const qualification = require('../ci/dev-release-qualification.cjs');
 const signing = require('../ci/windows-stable-signing.cjs');
+// The unsigned receipt binds both exes, the full one and the AI-off one.
+const fixtureDigests = (fixture) => {
+	const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+	return {
+		[signing.ARTIFACTS[0]]: sha(fixture.image),
+		[signing.ARTIFACTS[1]]: sha(fixture.aiOffImage)
+	};
+};
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
 const EN = JSON.parse(
@@ -234,7 +242,7 @@ function buildCiBody(
 					qualification.environmentContext(env),
 					env.GITHUB_SHA,
 					signingFixture.checkout,
-					crypto.createHash('sha256').update(signingFixture.image).digest('hex'),
+					fixtureDigests(signingFixture),
 					qualificationNow,
 					signing.EXCEPTION_RECORD
 				);
@@ -1009,15 +1017,16 @@ function checkUnsignedQualificationBody(modules) {
 		ERGOPTI_WINDOWS_CREATE_RELEASE: 'true'
 	};
 	const image = Buffer.from('independent unsigned fixture bytes, not an executable');
-	const hash = crypto.createHash('sha256').update(image).digest('hex');
+	const aiOffImage = Buffer.from('independent unsigned AI-off fixture bytes');
 	const fixture = {
 		image,
+		aiOffImage,
 		checkout: env.GITHUB_SHA,
 		receipt: signing.receipt(
 			qualification.environmentContext(env),
 			env.GITHUB_SHA,
 			env.GITHUB_SHA,
-			hash,
+			fixtureDigests({ image, aiOffImage }),
 			now,
 			signing.EXCEPTION_RECORD
 		)
@@ -1036,6 +1045,7 @@ function checkUnsignedQualificationBody(modules) {
 	checkPageOrder('CI unsigned signature notes', body, 'Ci: Mark the release body sections');
 	for (const bad of [
 		{ ...fixture, image: Buffer.from('tampered bytes') },
+		{ ...fixture, aiOffImage: Buffer.from('tampered AI-off bytes') },
 		{ ...fixture, checkout: 'b'.repeat(40) },
 		{ ...fixture, receipt: { ...fixture.receipt, qualified: true } }
 	])

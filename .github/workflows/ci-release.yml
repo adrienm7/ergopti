@@ -161,11 +161,6 @@ jobs:
               mv -- "$file" "release-assets/$name"
           done < <(find release-assets -mindepth 2 -type f -print0)
           find release-assets -mindepth 1 -type d -empty -delete
-          # The exe without the AI runtime rides in assets-windows for the
-          # launch job's smoke, but it is neither signed nor listed in the notes
-          # yet (docs/design/windows-ai-parse-split.md, step 6c): it stays out
-          # of the release until it is.
-          rm -f -- release-assets/ErgoptiPlus_ai_off.exe
           leftover=$(find release-assets -mindepth 1 -type d)
           if [ -n "$leftover" ]; then
               echo "::error::release-assets still holds directories after bringing every file up: $leftover"
@@ -211,6 +206,7 @@ jobs:
           missing=0
           for asset in \
               ErgoptiPlus.exe \
+              ErgoptiPlus_ai_off.exe \
               Ergopti_windows.exe \
               Ergopti_windows_layout.zip \
               ErgoptiPlus.app.zip \
@@ -238,7 +234,7 @@ jobs:
           # publish a release the updaters refuse or cannot check.
           signing=$(node tools/build/update-asset-signature.cjs expects-signatures)
           if [ "$signing" = "yes" ]; then
-              for asset in ErgoptiPlus.exe.sig "$LINUX_BUNDLE_ASSET.sig" ErgoptiPlus-x86_64.AppImage.sig; do
+              for asset in ErgoptiPlus.exe.sig ErgoptiPlus_ai_off.exe.sig "$LINUX_BUNDLE_ASSET.sig" ErgoptiPlus-x86_64.AppImage.sig; do
                   if [ ! -s "release-assets/$asset" ]; then
                       echo "::error::release-assets/$asset is missing or empty: the update signing policy expects signed assets."
                       missing=$((missing + 1))
@@ -626,6 +622,7 @@ jobs:
           | Asset | Description |
           |---|---|
           | [ErgoptiPlus.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus.exe) | Compiled AutoHotkey executable (AHK v2 runtime bundled) |
+          | [ErgoptiPlus_ai_off.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/ErgoptiPlus_ai_off.exe) | The same version without the AI runtime, which starts faster. Keep it next to \`ErgoptiPlus.exe\`: the app runs it by itself while the AI and the agent mode are off |
 
           **Installation — app:**
           1. Download \`ErgoptiPlus.exe\`.

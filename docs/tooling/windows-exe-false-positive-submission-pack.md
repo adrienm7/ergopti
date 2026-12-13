@@ -153,7 +153,7 @@ an allow-list or re-scan).
 | OSI licence                                | `LICENSE` (MIT); README "License"                                                                | Ready                                            |
 | Code signing policy page with roles        | README "Code signing policy": built-by-workflow rule, committers, approver, MFA statement        | Ready; the MFA sentence is the maintainer's word |
 | Privacy policy                             | README "Privacy"                                                                                 | Ready                                            |
-| Artifact configuration                     | `.signpath/artifact-configuration.xml`, slug `ergoptiplus-exe`, one `ErgoptiPlus.exe`            | Ready, to paste into SignPath                    |
+| Artifact configuration                     | `.signpath/artifact-configuration.xml`, slug `ergoptiplus-exe`, both exes (full and `_ai_off`)   | Ready, to paste into SignPath                    |
 | Verifiable automated build                 | `ci-windows.yml` job on a GitHub-hosted runner; the exe is uploaded as an artifact for SignPath  | Ready                                            |
 | Release history                            | Tags v1.0.0 to v1.0.5 (handoff)                                                                  | Ready                                            |
 | Proprietary component                      | `vendor/64bit/WebView2Loader.dll` (Microsoft WebView2 loader, closed source) ships in the bundle | Declare it; SignPath decides                     |
