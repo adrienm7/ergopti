@@ -358,7 +358,7 @@ function read(folder, name) {
 					'Python is installed before the field run asks the daemon'
 				);
 				const runner = fs.readFileSync(path.join(ROOT, FIELD_RUN), 'utf8');
-				assert.match(runner, /layout_registry"\)\.install_python\(/);
+				assert.match(runner, /require\("layouts\.engine\.registry\.registry"\)\.install_python\(/);
 				assert.match(runner, /running this collector is the consent/);
 				assert.match(runner, /require\("diagnostics\.engine\.field_run\.field_run"\)/);
 				assert.match(runner, /FieldRun\.load\(/);
