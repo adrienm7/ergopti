@@ -207,6 +207,8 @@ const LANE_JOB_NAMES = Object.freeze({
 	'common-integration': ['integration', null],
 	'common-e2e': ['e2e', 'Shared UI rendering'],
 	'common-build': ['build', null],
+	// The accessibility scan's shards of the received site (Install and launch).
+	'common-site-a11y': ['install', null],
 	'common-testbuild': ['install', null],
 	'common-verdict': ['verdict', 'All mandatory results'],
 	'test-ahk': ['unit', null],
@@ -1478,6 +1480,7 @@ const COMMON_MATRIX = '${{ fromJSON(inputs.common_plan).matrix }}';
 // follow ubuntu-latest.
 const COMMON_BROWSER_RUNNERS = new Map([
 	['common-e2e', 'ubuntu-24.04'],
+	['common-site-a11y', 'ubuntu-24.04'],
 	['common-testbuild', 'ubuntu-24.04']
 ]);
 /** @param {string} id Common job id. @returns {string} Its required runner. */
@@ -1695,6 +1698,15 @@ function lotTransport(source, rel) {
 							],
 							[
 								'common-build',
+								'common-site-a11y',
+								'site-plan',
+								'site_a11y_matrix',
+								'site_metadata',
+								'Admit the complete production site map',
+								'node tools/ci/site-matrix.cjs admit'
+							],
+							[
+								'common-site-a11y',
 								'common-testbuild',
 								'site-plan',
 								'site_matrix',
@@ -1726,7 +1738,9 @@ function lotTransport(source, rel) {
 			const predecessors = [producer, ...(SAME_STAGE_NEEDS[consumer] ?? [])];
 			assert.deepEqual(receiving.needs, predecessors, 'Exact immediate lot predecessor required');
 			const outputs =
-				id === 'site-plan' || id === 'install-plan' ? ['matrix', 'metadata'] : [matrix, metadata];
+				id === 'site-plan' || id === 'install-plan'
+					? [matrix === 'site_a11y_matrix' ? 'a11y_matrix' : 'matrix', 'metadata']
+					: [matrix, metadata];
 			for (const [index, key] of [matrix, metadata].entries())
 				assert.equal(
 					preceding.outputs[key],
@@ -1771,6 +1785,8 @@ function lotTransport(source, rel) {
 					BASE_PATH: '${{ ' + selected + '.base_path }}',
 					ERGOPTI_SITE_SOURCE_SHA: '${{ github.sha }}'
 				};
+				// Each accessibility cell names the shard of the scan it runs.
+				if (consumer === 'common-site-a11y') env.SITE_A11Y_SHARD = '${{ matrix.shard }}';
 				assert.deepEqual(receiving.env, env);
 				for (const key of ['SITE_METADATA', 'ERGOPTI_SITE_TARGET', 'BASE_PATH'])
 					fields.push([6, key, env[key]]);
@@ -2463,16 +2479,20 @@ function commonSiteProblems(source) {
 				errors.push(name);
 		};
 		const build = doc.jobs['common-build'],
+			scan = doc.jobs['common-site-a11y'],
 			test = doc.jobs['common-testbuild'];
 		for (const [job, previous, name, timeout] of [
 			[build, 'common-e2e', 'Build', 60],
-			[test, 'common-build', 'Install and launch', 55]
+			[scan, 'common-build', 'Install and launch', 55],
+			[test, 'common-site-a11y', 'Install and launch', 55]
 		]) {
 			same(job.needs, [previous], 'adjacent production stage');
 			same(job.name, name, 'actual API stage name');
 			same(
 				job['runs-on'],
-				commonRunner(job === build ? 'common-build' : 'common-testbuild'),
+				commonRunner(
+					job === build ? 'common-build' : job === scan ? 'common-site-a11y' : 'common-testbuild'
+				),
 				'production runner'
 			);
 			same(job['timeout-minutes'], timeout, 'bounded production stage');
@@ -2480,7 +2500,12 @@ function commonSiteProblems(source) {
 				job.strategy,
 				{
 					'fail-fast': false,
-					matrix: '${{ fromJSON(needs.' + previous + '.outputs.site_matrix) }}'
+					matrix:
+						'${{ fromJSON(needs.' +
+						previous +
+						'.outputs.' +
+						(job === scan ? 'site_a11y_matrix' : 'site_matrix') +
+						') }}'
 				},
 				'two exact independent production targets'
 			);
@@ -2493,7 +2518,8 @@ function commonSiteProblems(source) {
 						'${{ fromJSON(needs.' + previous + '.outputs.site_metadata)[matrix.lot].target }}',
 					BASE_PATH:
 						'${{ fromJSON(needs.' + previous + '.outputs.site_metadata)[matrix.lot].base_path }}',
-					ERGOPTI_SITE_SOURCE_SHA: '${{ github.sha }}'
+					ERGOPTI_SITE_SOURCE_SHA: '${{ github.sha }}',
+					...(job === scan ? { SITE_A11Y_SHARD: '${{ matrix.shard }}' } : {})
 				},
 				'actual source and separate target'
 			);
@@ -2504,10 +2530,16 @@ function commonSiteProblems(source) {
 				job === build
 					? {
 							site_matrix: '${{ steps.site-plan.outputs.matrix }}',
-							site_metadata: '${{ steps.site-plan.outputs.metadata }}'
+							site_metadata: '${{ steps.site-plan.outputs.metadata }}',
+							site_a11y_matrix: '${{ steps.site-plan.outputs.a11y_matrix }}'
 						}
-					: undefined,
-				'whole map forwarding only from Build'
+					: job === scan
+						? {
+								site_matrix: '${{ steps.site-plan.outputs.matrix }}',
+								site_metadata: '${{ steps.site-plan.outputs.metadata }}'
+							}
+						: undefined,
+				'whole map forwarding only from Build and the accessibility shards'
 			);
 			same(
 				job.steps[3],
@@ -2555,7 +2587,48 @@ function commonSiteProblems(source) {
 			},
 			'retain complete sealed output'
 		);
-		same(test.steps.length, 8, 'closed production receiving steps');
+		same(scan.steps.length, 8, 'closed accessibility shard steps');
+		same(
+			scan.steps[4],
+			{
+				name: 'Install the accessibility scan browser',
+				'timeout-minutes': 30,
+				run: 'node tools/ci/install-playwright.cjs chromium'
+			},
+			'the scan browser engine'
+		);
+		same(
+			scan.steps[5],
+			{
+				name: 'Receive exact production site to scan',
+				uses: 'actions/download-artifact@v4',
+				with: {
+					name: 'common-site-build-${{ env.ERGOPTI_SITE_TARGET }}',
+					path: '${{ runner.temp }}/received-site'
+				}
+			},
+			'scan the actual target build'
+		);
+		command(
+			scan,
+			'Scan received production site accessibility — ${{ matrix.lot }}, ${{ matrix.shard }}',
+			'set -euo pipefail\nmkdir "$RUNNER_TEMP/site-a11y"\nnode tools/test/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --shard="$SITE_A11Y_SHARD" --raw="$RUNNER_TEMP/site-a11y/$SITE_A11Y_SHARD.json"\n'
+		);
+		same(
+			scan.steps[7],
+			{
+				name: 'Retain accessibility shard results',
+				uses: 'actions/upload-artifact@v4',
+				with: {
+					name: 'common-site-a11y-${{ env.ERGOPTI_SITE_TARGET }}-${{ matrix.shard }}',
+					path: '${{ runner.temp }}/site-a11y/',
+					'if-no-files-found': 'error',
+					overwrite: true
+				}
+			},
+			'retain each shard result'
+		);
+		same(test.steps.length, 9, 'closed production receiving steps');
 		same(
 			test.steps[4],
 			{
@@ -2577,13 +2650,26 @@ function commonSiteProblems(source) {
 			},
 			'receive the actual target build'
 		);
+		same(
+			test.steps[6],
+			{
+				name: 'Receive every accessibility shard',
+				uses: 'actions/download-artifact@v4',
+				with: {
+					pattern: 'common-site-a11y-${{ env.ERGOPTI_SITE_TARGET }}-*',
+					path: '${{ runner.temp }}/site-a11y',
+					'merge-multiple': true
+				}
+			},
+			'receive every shard of the target'
+		);
 		command(
 			test,
 			'Test received production site — ${{ matrix.lot }}',
-			'set -euo pipefail\nnode tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode tools/test/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n'
+			'set -euo pipefail\nnode tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y" "$BASE_PATH"\nnode tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n'
 		);
 		same(
-			test.steps[7],
+			test.steps[8],
 			{
 				name: 'Retain production browser proof',
 				uses: 'actions/upload-artifact@v4',
@@ -2916,7 +3002,37 @@ const SITE_BUILD_REFUSALS = [
 	['missing production build', '  common-build:\n', '  foreign-build:\n'],
 	['missing production testbuild', '  common-testbuild:\n', '  foreign-testbuild:\n'],
 	['crossed Build dependency', '    needs: [common-e2e]\n', '    needs: [common-verdict]\n'],
-	['crossed Testbuild dependency', '    needs: [common-build]\n', '    needs: [common-e2e]\n'],
+	['crossed accessibility dependency', '    needs: [common-build]\n', '    needs: [common-e2e]\n'],
+	[
+		'crossed Testbuild dependency',
+		'    needs: [common-site-a11y]\n',
+		'    needs: [common-build]\n'
+	],
+	[
+		'unjudged accessibility shards',
+		'site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y" "$BASE_PATH"\n',
+		'site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --only=/\n'
+	],
+	[
+		'foreign accessibility shards',
+		'          pattern: common-site-a11y-${{ env.ERGOPTI_SITE_TARGET }}-*\n',
+		'          pattern: common-site-a11y-*\n'
+	],
+	[
+		'unretained accessibility shard',
+		'          path: ${{ runner.temp }}/site-a11y/\n',
+		'          path: missing.json\n'
+	],
+	[
+		'one accessibility shard per lot',
+		'      SITE_A11Y_SHARD: ${{ matrix.shard }}\n',
+		'      SITE_A11Y_SHARD: pages-en\n'
+	],
+	[
+		'wrong scanned target',
+		'          name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}\n          path: ${{ runner.temp }}/received-site\n\n      - name: Scan',
+		'          name: common-site-build-main\n          path: ${{ runner.temp }}/received-site\n\n      - name: Scan'
+	],
 	[
 		'forgiven production build',
 		'  common-build:\n',
@@ -2945,8 +3061,8 @@ const SITE_BUILD_REFUSALS = [
 	],
 	[
 		'wrong downloaded target',
-		'          name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}\n          path: ${{ runner.temp }}/received-site',
-		'          name: common-site-build-main\n          path: ${{ runner.temp }}/received-site'
+		'          name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}\n          path: ${{ runner.temp }}/received-site\n\n      - name: Receive every',
+		'          name: common-site-build-main\n          path: ${{ runner.temp }}/received-site\n\n      - name: Receive every'
 	],
 	[
 		'missing browser proof',
@@ -3107,7 +3223,8 @@ function commonProblems(files) {
 		'common-integration': ['shared-validation'],
 		'common-e2e': ['common-integration'],
 		'common-build': ['common-e2e'],
-		'common-testbuild': ['common-build']
+		'common-site-a11y': ['common-build'],
+		'common-testbuild': ['common-site-a11y']
 	};
 	if (
 		JSON.stringify(children.map((job) => job.id).sort()) !==
@@ -5694,7 +5811,8 @@ function assertLotTransportControls() {
 		[COMMON_BOX, null, 'shared-validation', 'matrix', 'metadata'],
 		[COMMON_BOX, null, 'common-integration', 'integration_matrix', 'metadata'],
 		[COMMON_BOX, 'common-e2e', 'common-build', 'site_matrix', 'site_metadata'],
-		[COMMON_BOX, 'common-build', 'common-testbuild', 'site_matrix', 'site_metadata'],
+		[COMMON_BOX, 'common-build', 'common-site-a11y', 'site_a11y_matrix', 'site_metadata'],
+		[COMMON_BOX, 'common-site-a11y', 'common-testbuild', 'site_matrix', 'site_metadata'],
 		[MACOS_BOX, 'integration-hs', 'e2e-hs', 'e2e_matrix', 'e2e_metadata'],
 		[MACOS_BOX, 'package-macos', 'launch', 'testbuild_matrix', 'testbuild_metadata'],
 		[LINUX_BOX, 'package-linux', 'install-linux', 'install_matrix', 'install_metadata']
@@ -5800,7 +5918,7 @@ function assertLotTransportControls() {
 			count++;
 		}
 	}
-	assert.equal(count, 57, 'Closed human-lot and mandatory-format source refusal census');
+	assert.equal(count, 64, 'Closed human-lot and mandatory-format source refusal census');
 	return count;
 }
 assertLotTransportControls();

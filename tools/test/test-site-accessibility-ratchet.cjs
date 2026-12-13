@@ -737,7 +737,116 @@ function checkUnfoldedDisclosures() {
 	}
 }
 
+/**
+ * The CI shards (planShards): together they hold the whole scan exactly once,
+ * each slow page alone per language and scheme, and the judge requires every
+ * shard's file, refuses a foreign or changed one, and settles the hidden
+ * elements of one shard by what another rendered, as one whole scan does.
+ */
+function checkShards() {
+	const whole = scan.siteWork(
+		scan.AUDITED_ROUTES,
+		false,
+		Object.keys(reading.READING_MODES),
+		Object.keys(scan.SCAN_LOCALES)
+	);
+	const shards = scan.planShards();
+	assert.deepEqual(scan.shardCoverageProblems(shards, whole), []);
+	assert.equal(
+		whole.scans.length,
+		scan.AUDITED_ROUTES.length * scan.COLOR_SCHEMES.length * Object.keys(scan.SCAN_LOCALES).length
+	);
+	for (const route of scan.SLOW_ROUTES) {
+		assert.ok(scan.AUDITED_ROUTES.includes(route), 'Slow route not audited: ' + route);
+		for (const shard of Object.values(shards))
+			if (shard.scans.some((item) => item.route === route))
+				assert.equal(shard.scans.length, 1, 'A slow page is scanned alone: ' + route);
+	}
+	const [first, second] = Object.keys(shards);
+	const without = { ...shards };
+	delete without[second];
+	assert.ok(scan.shardCoverageProblems(without, whole).length > 0, 'A missing shard is refused');
+	assert.ok(
+		scan.shardCoverageProblems({ ...shards, again: shards[first] }, whole).length > 0,
+		'A repeated shard is refused'
+	);
+	assert.ok(
+		scan.shardCoverageProblems(
+			{ ...shards, [second]: { ...shards[second], exercise: true } },
+			whole
+		).length > 0,
+		'The behaviour checks run once'
+	);
+	assert.ok(
+		scan.shardCoverageProblems(
+			{ ...shards, [first]: { ...shards[first], scans: shards[first].scans.slice(1) } },
+			whole
+		).length > 0,
+		'A dropped page scan is refused'
+	);
+
+	// One shard's unrendered error, settled by the element another shard rendered.
+	const where = { locale: 'en', route: '/', scheme: 'light', frame: 'page' };
+	const rule = 'htmlcs:X' + htmlcs.UNRENDERED_SUFFIX;
+	const error = (paths) => ({
+		rule,
+		impact: 'serious',
+		nodes: paths.length,
+		targets: paths,
+		elements: paths.map((p) => ({ path: p, target: p }))
+	});
+	const empty = () => ({
+		findings: [],
+		navigation: [],
+		htmlcsScans: [],
+		htmlcsOthers: [],
+		reading: []
+	});
+	const raws = Object.fromEntries(Object.keys(shards).map((name) => [name, empty()]));
+	raws[first].htmlcsScans.push({
+		group: '/ | page',
+		where,
+		errors: [error(['a', 'b'])],
+		rendered: []
+	});
+	raws[second].htmlcsScans.push({ group: '/ | page', where: null, errors: [], rendered: ['a'] });
+	const owned = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ergopti-a11y-shards-'));
+	try {
+		const write = (name, change = {}) =>
+			fs.writeFileSync(
+				path.join(owned, name + '.json'),
+				JSON.stringify({
+					shard: name,
+					base_path: '/dev',
+					work: shards[name],
+					raw: raws[name],
+					...change
+				})
+			);
+		for (const name of Object.keys(shards)) write(name);
+		const judged = scan.judgeShards(owned, '/dev');
+		assert.deepEqual(
+			judged.htmlcs.map((row) => [row.rule, row.nodes]),
+			[[rule, 1]],
+			'Another shard settles what it rendered'
+		);
+		assert.throws(() => scan.judgeShards(owned, ''), /another site/, 'A foreign base path refuses');
+		write(second, { work: shards[first] });
+		assert.throws(() => scan.judgeShards(owned, '/dev'), /differs from its plan/);
+		write(second, { shard: first });
+		assert.throws(() => scan.judgeShards(owned, '/dev'), /another shard/);
+		fs.rmSync(path.join(owned, second + '.json'));
+		assert.throws(() => scan.judgeShards(owned, '/dev'), /Every accessibility shard/);
+		write(second);
+		fs.writeFileSync(path.join(owned, 'foreign.json'), '{}');
+		assert.throws(() => scan.judgeShards(owned, '/dev'), /Every accessibility shard/);
+	} finally {
+		fs.rmSync(owned, { recursive: true, force: true });
+	}
+}
+
 checkComparison();
+checkShards();
 checkUnfoldedDisclosures();
 checkLocales();
 checkCognitive();
@@ -753,5 +862,5 @@ checkReadingRatchet();
 checkNoJustifiedText();
 checkHeaderOffset();
 console.log(
-	'ok - site accessibility ratchet, both languages, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text, header offset, unfolded disclosures and cognitive checks'
+	'ok - site accessibility ratchet, both languages, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text, header offset, unfolded disclosures, CI shards and cognitive checks'
 );

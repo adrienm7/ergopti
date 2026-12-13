@@ -25,7 +25,11 @@ checked by: [aaa-criteria.md](aaa-criteria.md)). The public statement is the sit
   scanned with the browser in English and in French (the Ergopti+ pages and
   the Studio frames follow its language); each language has its own three
   baselines, the French ones named `*-baseline.fr.json`. CI runs the
-  scan on the received production site (job « Install and launch ») and fails
+  scan on the received production site in parallel shards (`planShards`:
+  each language's pages, and the slow text replacements page per language
+  and scheme, each shard writing its raw results with `--shard`), then
+  « Install and launch » requires every shard's file and judges them
+  together (`judge`), as one whole scan. It fails
   on a new row or a higher count; a lower count asks for
   `--update-baseline`. `tools/test/test-site-accessibility-ratchet.cjs`
   proves, without a browser, that the comparison refuses regressions and that

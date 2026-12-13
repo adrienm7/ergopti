@@ -1059,6 +1059,11 @@ async function main() {
 		const { planSiteLots } = require('../ci/site-matrix.cjs');
 		const expected = planSiteLots('plan', {});
 		assert.deepEqual(expected.matrix, { lot: ['Stable site', 'Development site'] });
+		// Every lot is scanned in every shard of the accessibility scan.
+		assert.deepEqual(expected.a11yMatrix, {
+			lot: ['Stable site', 'Development site'],
+			shard: Object.keys(require('./browser/site-accessibility.playwright.cjs').planShards())
+		});
 		for (const [lot, row] of Object.entries(expected.metadata))
 			assert.deepEqual(
 				planSiteLots('admit', {

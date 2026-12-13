@@ -71,6 +71,11 @@ const UNFOLDED_DISCLOSURES = Object.freeze({
 	'/ergopti-plus/faq': 'details.faq-item',
 	'/ergopti-plus/hotstrings': 'details.rep-group'
 });
+// The pages whose scan alone takes minutes (the text replacements' thousands
+// of unfolded cells, each measured on its pixels): CI scans each of them in
+// its own shard per language and scheme (planShards), so no job outlasts
+// its time limit.
+const SLOW_ROUTES = Object.freeze(['/ergopti-plus/hotstrings']);
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 // The Studio bar's reflow widths: the smallest phone, a common phone, a tablet.
@@ -980,6 +985,207 @@ async function scanReading(browser, origin, basePath, routes, mode, locale) {
 }
 
 /**
+ * The whole scan as work: each audited page in each language and colour
+ * scheme, the behaviour checks (once) and each page in each language and
+ * reading mode. scanSite runs it in one process; the CI shards (planShards)
+ * split it, and judgeShards puts their raw results back together before the
+ * same settling and comparison.
+ * @param {string[]} routes
+ * @param {boolean} readingOnly - No axe, HTML_CodeSniffer or behaviour checks.
+ * @param {string[]} readingModes
+ * @param {string[]} locales
+ * @returns {{scans: object[], exercise: boolean, reading: object[]}}
+ */
+function siteWork(routes, readingOnly, readingModes, locales) {
+	for (const locale of locales)
+		assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
+	return {
+		scans: readingOnly
+			? []
+			: locales.flatMap((locale) =>
+					routes.flatMap((route) => COLOR_SCHEMES.map((scheme) => ({ locale, route, scheme })))
+				),
+		exercise: !readingOnly,
+		reading: locales.flatMap((locale) =>
+			readingModes.flatMap((mode) => routes.map((route) => ({ locale, mode, route })))
+		)
+	};
+}
+
+/**
+ * The CI shards of the whole scan (siteWork), so no job outlasts its time
+ * limit: per language, every page but the slow ones in both schemes with its
+ * reading checks (the English shard with the behaviour checks), and each slow
+ * page (SLOW_ROUTES) in one language and one scheme. Together they hold the
+ * whole work exactly once (shardCoverageProblems).
+ * @returns {Object<string, {scans: object[], exercise: boolean, reading: object[]}>}
+ */
+function planShards() {
+	const whole = siteWork(
+		AUDITED_ROUTES,
+		false,
+		Object.keys(reading.READING_MODES),
+		Object.keys(SCAN_LOCALES)
+	);
+	const shards = {};
+	for (const locale of Object.keys(SCAN_LOCALES))
+		shards['pages-' + locale] = {
+			scans: whole.scans.filter(
+				(scan) => scan.locale === locale && !SLOW_ROUTES.includes(scan.route)
+			),
+			exercise: locale === EXERCISE_LOCALE,
+			reading: whole.reading.filter((item) => item.locale === locale)
+		};
+	for (const route of SLOW_ROUTES)
+		for (const locale of Object.keys(SCAN_LOCALES))
+			for (const scheme of COLOR_SCHEMES)
+				shards[[path.posix.basename(route), locale, scheme].join('-')] = {
+					scans: [{ locale, route, scheme }],
+					exercise: false,
+					reading: []
+				};
+	return shards;
+}
+
+/**
+ * What keeps shards from being the whole scan exactly once: a missing or
+ * repeated page scan or reading item, and the behaviour checks run other
+ * than once.
+ * @param {Object<string, {scans: object[], exercise: boolean, reading: object[]}>} shards
+ * @param {{scans: object[], exercise: boolean, reading: object[]}} whole - siteWork.
+ * @returns {string[]}
+ */
+function shardCoverageProblems(shards, whole) {
+	const problems = [];
+	for (const part of ['scans', 'reading']) {
+		const seen = new Map(whole[part].map((item) => [JSON.stringify(item), 0]));
+		for (const [name, shard] of Object.entries(shards))
+			for (const item of shard[part]) {
+				const key = JSON.stringify(item);
+				if (!seen.has(key)) problems.push(name + ' holds unknown ' + part + ' item ' + key);
+				else seen.set(key, seen.get(key) + 1);
+			}
+		for (const [key, count] of seen)
+			if (count !== 1) problems.push(part + ' item ' + key + ' held ' + count + ' time(s)');
+	}
+	const exercised = Object.values(shards).filter((shard) => shard.exercise).length;
+	if (exercised !== (whole.exercise ? 1 : 0))
+		problems.push('Behaviour checks held ' + exercised + ' time(s)');
+	return problems;
+}
+
+/**
+ * Serve the built site on loopback and do the given work in Chromium (siteWork,
+ * or one shard of it): axe and HTML_CodeSniffer per page, language and
+ * scheme, the behaviour checks, then the reading checks. Returns the raw
+ * results, before settleSite: the navigation regions and HTML_CodeSniffer
+ * scans of several shards settle together.
+ * @param {{scans: object[], exercise: boolean, reading: object[]}} work
+ * @param {function(string): void} [progress] - Told what was done, and in how long.
+ * @returns {Promise<{findings: object[], navigation: object[], htmlcsScans: object[], htmlcsOthers: object[], reading: object[]}>}
+ */
+async function collectSite(site, basePath, chromium, work, progress = () => {}) {
+	const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+	const sources = { axe: axeSource, htmlcs: htmlcs.htmlcsSource() };
+	// Resource integrity is the artifact smoke and structure gates' job; this
+	// scan only answers. The loopback host also makes isDev.js probe absent
+	// version.json files (src/lib/js/isDev.js), which must not fail the scan.
+	const server = http.createServer((request, response) =>
+		smoke.serveRequest(site, basePath, request, response, [])
+	);
+	await new Promise((resolve, reject) => {
+		server.once('error', reject);
+		server.listen(0, '127.0.0.1', resolve);
+	});
+	const timed = async (what, act) => {
+		const started = Date.now();
+		const result = await act();
+		progress(what + ' in ' + ((Date.now() - started) / 1000).toFixed(1) + ' s');
+		return result;
+	};
+	try {
+		const origin = 'http://127.0.0.1:' + server.address().port;
+		return await smoke.withBrowser(chromium, async (browser) => {
+			const raw = { findings: [], navigation: [], htmlcsScans: [], htmlcsOthers: [], reading: [] };
+			// The states the exercises walk settle the hidden elements of their
+			// frames' scans (lib/htmlcs.cjs), in every language (scanGroup).
+			const exercise = (context, inflight) =>
+				timed('behaviour checks', async () => {
+					const walked = { htmlcsSource: sources.htmlcs, scans: raw.htmlcsScans };
+					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
+					await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
+					await exerciseHeroPause(context, origin, basePath, inflight);
+				});
+			// The pixel measure must still fail low contrast on a long page
+			// before its counts are trusted (no false green).
+			if (work.scans.length) await htmlcs.checkPixelMeasure(browser, sources.htmlcs);
+			const scanLocales = [...new Set(work.scans.map((scan) => scan.locale))];
+			for (const locale of scanLocales)
+				await withContext(browser, origin, locale, {}, async (context, inflight) => {
+					for (const { route, scheme } of work.scans.filter((scan) => scan.locale === locale)) {
+						const scanned = await timed(locale + ' ' + scheme + ' ' + route, () =>
+							scanRoute(context, origin, basePath, route, scheme, inflight, sources, locale)
+						);
+						raw.findings.push(...scanned.findings);
+						if (scanned.navigation)
+							raw.navigation.push({ locale, route, regions: scanned.navigation });
+						raw.htmlcsScans.push(...scanned.htmlcsScans);
+						raw.htmlcsOthers.push(...scanned.htmlcsOthers);
+					}
+					if (work.exercise && locale === EXERCISE_LOCALE) await exercise(context, inflight);
+				});
+			if (work.exercise) {
+				// A scan of the other language alone still walks the same states.
+				if (!scanLocales.includes(EXERCISE_LOCALE))
+					await withContext(browser, origin, EXERCISE_LOCALE, {}, exercise);
+				await timed('Studio bar', () => exerciseStudioBar(browser, origin, basePath));
+			}
+			const readingGroups = new Map();
+			for (const { locale, mode, route } of work.reading) {
+				const key = locale + ' ' + mode;
+				if (!readingGroups.has(key)) readingGroups.set(key, { locale, mode, routes: [] });
+				readingGroups.get(key).routes.push(route);
+			}
+			for (const [key, { locale, mode, routes }] of readingGroups)
+				raw.reading.push(
+					...(await timed('reading ' + key, () =>
+						scanReading(browser, origin, basePath, routes, mode, locale)
+					))
+				);
+			return raw;
+		});
+	} finally {
+		await new Promise((resolve, reject) =>
+			server.close((error) => (error ? reject(error) : resolve()))
+		);
+	}
+}
+
+/**
+ * The counted rows of raw results (collectSite, one run or every shard's):
+ * the navigation rows of each language, its pages in the audited order, and
+ * the HTML_CodeSniffer errors once every walked state has settled them.
+ * @param {{findings: object[], navigation: object[], htmlcsScans: object[], htmlcsOthers: object[], reading: object[]}} raw
+ * @returns {{findings: object[], reading: object[], htmlcs: object[], htmlcsOthers: object[]}}
+ */
+function settleSite(raw) {
+	const findings = [...raw.findings];
+	const locales = [...new Set(raw.navigation.map((page) => page.locale))];
+	for (const locale of locales) {
+		const navigation = raw.navigation
+			.filter((page) => page.locale === locale)
+			.sort((a, b) => AUDITED_ROUTES.indexOf(a.route) - AUDITED_ROUTES.indexOf(b.route))
+			.map(({ route, regions }) => ({ route, regions }));
+		findings.push(...navigationFindings(navigation, locale));
+	}
+	const settled = htmlcs.settleUnrendered(raw.htmlcsScans);
+	const htmlcsFindings = raw.htmlcsScans.flatMap((scan, index) =>
+		settled[index].map((error) => ({ ...scan.where, ...error, elements: undefined }))
+	);
+	return { findings, reading: raw.reading, htmlcs: htmlcsFindings, htmlcsOthers: raw.htmlcsOthers };
+}
+
+/**
  * Serve the built site on loopback and scan every audited page in Chromium:
  * axe and HTML_CodeSniffer in both colour schemes and the behaviour checks,
  * unless readingOnly, then the reading checks in every reading mode, each in
@@ -995,83 +1201,49 @@ async function scanSite(
 	readingModes = Object.keys(reading.READING_MODES),
 	locales = Object.keys(SCAN_LOCALES)
 ) {
-	for (const locale of locales)
-		assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
-	const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-	const sources = { axe: axeSource, htmlcs: htmlcs.htmlcsSource() };
-	// Resource integrity is the artifact smoke and structure gates' job; this
-	// scan only answers. The loopback host also makes isDev.js probe absent
-	// version.json files (src/lib/js/isDev.js), which must not fail the scan.
-	const server = http.createServer((request, response) =>
-		smoke.serveRequest(site, basePath, request, response, [])
+	const work = siteWork(routes, readingOnly, readingModes, locales);
+	return settleSite(await collectSite(site, basePath, chromium, work));
+}
+
+/**
+ * Put every shard's raw results back together (collectSite, written with
+ * --shard), refusing a missing, unknown or foreign shard, or one whose work
+ * differs from its plan: the whole scan is judged, or none of it.
+ * @param {string} directory - Holds exactly one « <shard>.json » per planned shard.
+ * @param {string} basePath - The base path the shards scanned.
+ * @returns {{findings: object[], reading: object[], htmlcs: object[], htmlcsOthers: object[]}}
+ */
+function judgeShards(directory, basePath) {
+	const shards = planShards();
+	assert.deepEqual(
+		fs.readdirSync(directory).sort(),
+		Object.keys(shards)
+			.map((name) => name + '.json')
+			.sort(),
+		'Every accessibility shard, and only them'
 	);
-	await new Promise((resolve, reject) => {
-		server.once('error', reject);
-		server.listen(0, '127.0.0.1', resolve);
-	});
-	try {
-		const origin = 'http://127.0.0.1:' + server.address().port;
-		return await smoke.withBrowser(chromium, async (browser) => {
-			const findings = [];
-			const htmlcsScans = [];
-			const htmlcsOthers = [];
-			// The states the exercises walk settle the hidden elements of their
-			// frames' scans (lib/htmlcs.cjs), in every language (scanGroup).
-			const exercise = async (context, inflight) => {
-				const walked = { htmlcsSource: sources.htmlcs, scans: htmlcsScans };
-				await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
-				await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
-				await exerciseHeroPause(context, origin, basePath, inflight);
-			};
-			if (!readingOnly) {
-				// The pixel measure must still fail low contrast on a long page
-				// before its counts are trusted (no false green).
-				await htmlcs.checkPixelMeasure(browser, sources.htmlcs);
-				for (const locale of locales)
-					await withContext(browser, origin, locale, {}, async (context, inflight) => {
-						const navigation = [];
-						for (const route of routes)
-							for (const scheme of COLOR_SCHEMES) {
-								const scanned = await scanRoute(
-									context,
-									origin,
-									basePath,
-									route,
-									scheme,
-									inflight,
-									sources,
-									locale
-								);
-								findings.push(...scanned.findings);
-								if (scanned.navigation) navigation.push({ route, regions: scanned.navigation });
-								htmlcsScans.push(...scanned.htmlcsScans);
-								htmlcsOthers.push(...scanned.htmlcsOthers);
-							}
-						findings.push(...navigationFindings(navigation, locale));
-						if (locale === EXERCISE_LOCALE) await exercise(context, inflight);
-					});
-				// A scan of the other language alone still walks the same states.
-				if (!locales.includes(EXERCISE_LOCALE))
-					await withContext(browser, origin, EXERCISE_LOCALE, {}, exercise);
-				await exerciseStudioBar(browser, origin, basePath);
-			}
-			const readingFindings = [];
-			for (const locale of locales)
-				for (const mode of readingModes)
-					readingFindings.push(
-						...(await scanReading(browser, origin, basePath, routes, mode, locale))
-					);
-			const settled = htmlcs.settleUnrendered(htmlcsScans);
-			const htmlcsFindings = htmlcsScans.flatMap((scan, index) =>
-				settled[index].map((error) => ({ ...scan.where, ...error, elements: undefined }))
-			);
-			return { findings, reading: readingFindings, htmlcs: htmlcsFindings, htmlcsOthers };
-		});
-	} finally {
-		await new Promise((resolve, reject) =>
-			server.close((error) => (error ? reject(error) : resolve()))
+	const raw = { findings: [], navigation: [], htmlcsScans: [], htmlcsOthers: [], reading: [] };
+	for (const [name, work] of Object.entries(shards)) {
+		const shard = JSON.parse(fs.readFileSync(path.join(directory, name + '.json'), 'utf8'));
+		assert.deepEqual(
+			Object.keys(shard).sort(),
+			['base_path', 'raw', 'shard', 'work'],
+			'Shard file shape: ' + name
 		);
+		assert.equal(shard.shard, name, 'Shard file holds another shard');
+		assert.equal(shard.base_path, basePath, 'Shard scanned another site: ' + name);
+		assert.deepEqual(shard.work, work, 'Shard work differs from its plan: ' + name);
+		assert.deepEqual(
+			Object.keys(shard.raw).sort(),
+			Object.keys(raw).sort(),
+			'Shard results: ' + name
+		);
+		for (const part of Object.keys(raw)) {
+			assert.ok(Array.isArray(shard.raw[part]), 'Shard results: ' + name + ' ' + part);
+			raw[part].push(...shard.raw[part]);
+		}
 	}
+	return settleSite(raw);
 }
 
 /** Print the per-page totals, the rows a reader acts on. */
@@ -1173,18 +1345,49 @@ function localeRowKey(row) {
  * --only, reports without comparing. --locale scans only the named
  * languages and compares, or writes, only their baselines: each language's
  * baselines are complete on their own.
+ *
+ * CI splits the scan (planShards): « site-directory base-path
+ * --shard=name --raw=file.json » does one shard's work and writes its raw
+ * results without judging them; « judge shard-directory base-path
+ * [--report=file.json] » then requires every shard's file and judges them
+ * together against the baselines, as one whole scan.
  */
 async function main(args = process.argv.slice(2)) {
 	const flags = args.filter((arg) => arg.startsWith('--'));
 	const positional = args.filter((arg) => !arg.startsWith('--'));
+	const judging = positional[0] === 'judge';
+	if (judging) positional.shift();
 	assert.equal(positional.length, 2, 'Expected site-directory base-path (empty or /dev)');
 	const [site, basePath] = [path.resolve(positional[0]), positional[1]];
 	assert.ok(basePath === '' || basePath === '/dev', 'Unknown site base path');
+	const shardFlag = flags.find((flag) => flag.startsWith('--shard='));
+	if (shardFlag) {
+		const rawFlag = flags.find((flag) => flag.startsWith('--raw='));
+		assert.ok(!judging && rawFlag && flags.length === 2, 'A shard takes --shard= and --raw= alone');
+		const name = shardFlag.slice('--shard='.length);
+		const shards = planShards();
+		assert.ok(Object.hasOwn(shards, name), 'Unknown shard ' + name);
+		const raw = await collectSite(
+			site,
+			basePath,
+			require('playwright').chromium,
+			shards[name],
+			(line) => console.log('  ' + name + ': ' + line)
+		);
+		fs.writeFileSync(
+			rawFlag.slice('--raw='.length),
+			JSON.stringify({ shard: name, base_path: basePath, work: shards[name], raw }) + '\n'
+		);
+		console.log('Site accessibility shard ' + name + ': scanned, judged with every shard (judge).');
+		return;
+	}
 	for (const flag of flags)
 		assert.ok(
-			flag === '--update-baseline' ||
-				flag === '--reading-only' ||
-				/^--(report|only|reading-mode|locale)=/.test(flag),
+			judging
+				? /^--report=/.test(flag)
+				: flag === '--update-baseline' ||
+						flag === '--reading-only' ||
+						/^--(report|only|reading-mode|locale)=/.test(flag),
 			'Unknown flag ' + flag
 		);
 	// --only=route[,route] scans a subset while fixing a page; it reports
@@ -1210,15 +1413,17 @@ async function main(args = process.argv.slice(2)) {
 		!(only && flags.includes('--update-baseline')),
 		'A partial scan cannot set the baseline'
 	);
-	const scanned = await scanSite(
-		site,
-		basePath,
-		require('playwright').chromium,
-		routes,
-		readingOnly,
-		readingModes,
-		locales
-	);
+	const scanned = judging
+		? judgeShards(site, basePath)
+		: await scanSite(
+				site,
+				basePath,
+				require('playwright').chromium,
+				routes,
+				readingOnly,
+				readingModes,
+				locales
+			);
 	const findings = scanned.findings;
 	const report = flags.find((flag) => flag.startsWith('--report='));
 	if (report)
@@ -1342,6 +1547,7 @@ module.exports = {
 	EXERCISE_LOCALE,
 	BASELINE_FILES,
 	UNFOLDED_DISCLOSURES,
+	SLOW_ROUTES,
 	NAVIGATION_REGIONS,
 	navigationFindings,
 	rowKey,
@@ -1353,6 +1559,11 @@ module.exports = {
 	compareLocales,
 	readBaseline,
 	readHtmlcsBaseline,
+	siteWork,
+	planShards,
+	shardCoverageProblems,
+	settleSite,
+	judgeShards,
 	scanSite,
 	main
 };

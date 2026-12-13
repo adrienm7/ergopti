@@ -414,6 +414,7 @@ jobs:
     outputs:
       site_matrix: ${{ steps.site-plan.outputs.matrix }}
       site_metadata: ${{ steps.site-plan.outputs.metadata }}
+      site_a11y_matrix: ${{ steps.site-plan.outputs.a11y_matrix }}
     env:
       SITE_LOT: ${{ matrix.lot }}
       SITE_METADATA: ${{ needs.common-e2e.outputs.site_metadata }}
@@ -453,9 +454,72 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
-  common-testbuild:
+  # The accessibility scan of the received site, split into shards
+  # (planShards in tools/test/browser/site-accessibility.playwright.cjs): the
+  # text replacements page, scanned with its tables unfolded, takes minutes per
+  # language and scheme, and the whole scan in one job outlasted its 55
+  # minutes (run 49052405140). Each shard keeps its raw results; Install and
+  # launch requires every shard's and judges them together.
+  common-site-a11y:
     name: 'Install and launch'
     needs: [common-build]
+    # The same Ubuntu release as Install and launch (the locked Playwright).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.common-build.outputs.site_a11y_matrix) }}
+    outputs:
+      site_matrix: ${{ steps.site-plan.outputs.matrix }}
+      site_metadata: ${{ steps.site-plan.outputs.metadata }}
+    env:
+      SITE_LOT: ${{ matrix.lot }}
+      SITE_METADATA: ${{ needs.common-build.outputs.site_metadata }}
+      ERGOPTI_SITE_TARGET: ${{ fromJSON(needs.common-build.outputs.site_metadata)[matrix.lot].target }}
+      BASE_PATH: ${{ fromJSON(needs.common-build.outputs.site_metadata)[matrix.lot].base_path }}
+      ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
+      SITE_A11Y_SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Admit the complete production site map
+        id: site-plan
+        run: node tools/ci/site-matrix.cjs admit
+
+      - name: Install the accessibility scan browser
+        timeout-minutes: 30
+        run: node tools/ci/install-playwright.cjs chromium
+
+      - name: Receive exact production site to scan
+        uses: actions/download-artifact@v4
+        with:
+          name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}
+          path: ${{ runner.temp }}/received-site
+
+      - name: Scan received production site accessibility — ${{ matrix.lot }}, ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/site-a11y"
+          node tools/test/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --shard="$SITE_A11Y_SHARD" --raw="$RUNNER_TEMP/site-a11y/$SITE_A11Y_SHARD.json"
+
+      - name: Retain accessibility shard results
+        uses: actions/upload-artifact@v4
+        with:
+          name: common-site-a11y-${{ env.ERGOPTI_SITE_TARGET }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/site-a11y/
+          if-no-files-found: error
+          overwrite: true
+
+  common-testbuild:
+    name: 'Install and launch'
+    needs: [common-site-a11y]
     # Pinned: the locked Playwright (1.58.2) supports Ubuntu up to 24.04, and
     # ubuntu-latest moved to 26.04 (2026-11), where its browser install refuses
     # the host. Return to ubuntu-latest with the Playwright upgrade that supports
@@ -471,12 +535,12 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.common-build.outputs.site_matrix) }}
+      matrix: ${{ fromJSON(needs.common-site-a11y.outputs.site_matrix) }}
     env:
       SITE_LOT: ${{ matrix.lot }}
-      SITE_METADATA: ${{ needs.common-build.outputs.site_metadata }}
-      ERGOPTI_SITE_TARGET: ${{ fromJSON(needs.common-build.outputs.site_metadata)[matrix.lot].target }}
-      BASE_PATH: ${{ fromJSON(needs.common-build.outputs.site_metadata)[matrix.lot].base_path }}
+      SITE_METADATA: ${{ needs.common-site-a11y.outputs.site_metadata }}
+      ERGOPTI_SITE_TARGET: ${{ fromJSON(needs.common-site-a11y.outputs.site_metadata)[matrix.lot].target }}
+      BASE_PATH: ${{ fromJSON(needs.common-site-a11y.outputs.site_metadata)[matrix.lot].base_path }}
       ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
@@ -502,12 +566,19 @@ jobs:
           name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}
           path: ${{ runner.temp }}/received-site
 
+      - name: Receive every accessibility shard
+        uses: actions/download-artifact@v4
+        with:
+          pattern: common-site-a11y-${{ env.ERGOPTI_SITE_TARGET }}-*
+          path: ${{ runner.temp }}/site-a11y
+          merge-multiple: true
+
       - name: Test received production site — ${{ matrix.lot }}
         run: |
           set -euo pipefail
           node tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"
           node tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
-          node tools/test/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
+          node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y" "$BASE_PATH"
           node tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
           mkdir "$RUNNER_TEMP/site-proof"
           cp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"

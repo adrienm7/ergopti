@@ -380,7 +380,9 @@ function browserRunnerProblems(text, rel) {
 		const installs = pipeline
 			.steps(job.body)
 			.some((step) =>
-				(pipeline.runOf(step.body) || []).some((line) => line.includes(browserCommand))
+				(pipeline.runOf(step.body) || []).some((line) =>
+					line.includes('tools/ci/install-playwright.cjs')
+				)
 			);
 		if (!installs) continue;
 		found.jobs++;
@@ -395,13 +397,13 @@ function browserRunnerProblems(text, rel) {
 const browserRunners = browserRunnerProblems(coreWorkflow, coreOwner.file);
 assert.equal(
 	browserRunners.jobs,
-	2,
-	'the shared UI E2E and site install jobs install the browsers'
+	3,
+	'the shared UI E2E, site accessibility shard and site install jobs install the browsers'
 );
 assert.deepEqual(browserRunners.errors, []);
 const floatingRunner = coreWorkflow.replace(/runs-on: ubuntu-24\.04\b/g, 'runs-on: ubuntu-latest');
 assert.notEqual(floatingRunner, coreWorkflow, 'the runner mutation changes the workflow');
-assert.equal(browserRunnerProblems(floatingRunner, coreOwner.file).errors.length, 2);
+assert.equal(browserRunnerProblems(floatingRunner, coreOwner.file).errors.length, 3);
 
 const result = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',

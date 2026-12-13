@@ -24,6 +24,7 @@ const JOBS = [
 	['.github/workflows/ci-common.yml', 'common-verdict', 'always()'],
 	['.github/workflows/ci-common.yml', 'common-e2e', null],
 	['.github/workflows/ci-common.yml', 'common-build', null],
+	['.github/workflows/ci-common.yml', 'common-site-a11y', null],
 	['.github/workflows/ci-common.yml', 'common-testbuild', null],
 	['.github/workflows/ci.yml', 'macos', "needs.validate.outputs.lane_macos == 'true'"],
 	['.github/workflows/ci.yml', 'windows', "needs.validate.outputs.lane_windows == 'true'"],
@@ -66,6 +67,12 @@ const FULL_STEPS = [
 		'.github/workflows/ci-common.yml',
 		'common-build',
 		'Build and seal production site — ${{ matrix.lot }}',
+		null
+	],
+	[
+		'.github/workflows/ci-common.yml',
+		'common-site-a11y',
+		'Scan received production site accessibility — ${{ matrix.lot }}, ${{ matrix.shard }}',
 		null
 	],
 	[
