@@ -1,5 +1,5 @@
 {
-	"$comment": "Antivirus-facing surface of ErgoptiPlus.exe, checked by tools/ci/windows-exe-av-surface.cjs on every Windows build. forbidden patterns must not occur; a ceiling may not be exceeded and is lowered when a count drops, so it is the string surface of the last measured build (node tools/ci/windows-exe-av-surface.cjs --breakdown --sources static/ergopti_plus/windows <exe> prints the per-file origin of every count). A reported pattern is printed, never gated here: key_state_polling is gated site by site in tools/test/test-windows-exe-av-surface.cjs against the named ledger windows-exe-key-state-sites.json. Patterns are case-insensitive JavaScript regular expressions. PowerShell stages are bundled scripts run with -File, never encoded commands or code compiled from transported text. See docs/tooling/windows-exe-flagged-by-proxy.md.",
+	"$comment": "Antivirus-facing surface of ErgoptiPlus.exe, checked by tools/ci/windows-exe-av-surface.cjs on every Windows build. forbidden patterns must not occur; a ceiling may not be exceeded and is lowered when a count drops, so it is the string surface of the last measured build (node tools/ci/windows-exe-av-surface.cjs --breakdown --sources static/ergopti_plus/windows <exe> prints the per-file origin of every count). The patterns with a legitimate, growing use are named site by site instead of counted, in the ledger windows-exe-av-sites.json, each site by its file and owner with the file reason: a reported script pattern is printed by the exe gate and gated from the sources in tools/test/test-windows-exe-av-surface.cjs (the compiled script has lost its file boundaries), a ledgered bundle pattern is gated by the exe gate by bundle member and owner. Patterns are case-insensitive JavaScript regular expressions. PowerShell stages are bundled scripts run with -File, never encoded commands or code compiled from transported text. See docs/tooling/windows-exe-flagged-by-proxy.md.",
 	"schema": 1,
 	"script": {
 		"forbidden": {
@@ -22,26 +22,23 @@
 			"powershell_policy_bypass": { "pattern": "ExecutionPolicy[\"',\\s]+Bypass", "max": 0 },
 			"hidden_window_style": { "pattern": "WindowStyle[\"',\\s]+Hidden", "max": 0 },
 			"elevated_run": { "pattern": "\\*RunAs", "max": 3 },
-			"powershell_mentions": { "pattern": "powershell", "max": 44 },
 			"keyboard_hook_api": { "pattern": "SetWindowsHookEx", "max": 2 },
 			"clipboard_listener": {
 				"pattern": "AddClipboardFormatListener|SetClipboardViewer|OnClipboardChange",
 				"max": 3
 			},
-			"send_input_api": { "pattern": "SendInput", "max": 73 },
 			"script_host": { "pattern": "WScript|cscript|mshta", "max": 2 },
 			"elevation_wording": {
 				"pattern": "RunAs|requireAdministrator|highestAvailable|\\bUAC\\b",
 				"max": 3
 			},
-			"injection_wording": {
-				"pattern": "CreateRemoteThread|WriteProcessMemory|VirtualAllocEx|SetThreadContext|QueueUserAPC|NtCreateThreadEx|LoadLibrary",
-				"max": 11
-			},
 			"screen_capture_api": { "pattern": "BitBlt|CopyFromScreen|PrintWindow", "max": 1 }
 		},
 		"reported": {
-			"key_state_polling": "GetAsyncKeyState|GetKeyState|GetKeyboardState"
+			"key_state_polling": "GetAsyncKeyState|GetKeyState|GetKeyboardState",
+			"send_input_api": "SendInput",
+			"powershell_mentions": "powershell",
+			"injection_wording": "CreateRemoteThread|WriteProcessMemory|VirtualAllocEx|SetThreadContext|QueueUserAPC|NtCreateThreadEx|LoadLibrary"
 		}
 	},
 	"bundle": {
@@ -63,13 +60,15 @@
 			"inline_csharp_compile": { "pattern": "Add-Type", "max": 0 },
 			"pinvoke_declaration": { "pattern": "DllImport", "max": 0 },
 			"base64_decode": { "pattern": "FromBase64String", "max": 1 },
-			"powershell_mentions": { "pattern": "powershell", "max": 10 },
-			"send_input_api": { "pattern": "SendInput", "max": 127 },
 			"download_api": {
 				"pattern": "URLDownloadToFile|DownloadFile|Invoke-WebRequest|Invoke-RestMethod",
 				"max": 0
 			},
 			"script_host": { "pattern": "WScript|cscript|mshta", "max": 1 }
+		},
+		"ledgered": {
+			"send_input_api": "SendInput",
+			"powershell_mentions": "powershell"
 		}
 	}
 }

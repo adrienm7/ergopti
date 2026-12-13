@@ -16,8 +16,12 @@
  *    Ahk2Exe embedded (comments stripped), not the source tree.
  * 2. Forbidden patterns fail on a single occurrence; ceilings fail when
  *    exceeded and ask for a lower ceiling when the count drops.
- * 3. Reported counts (naming and API wording that is not yet capped) are
- *    printed without gating, so they can be measured on every build.
+ * 3. Reported script counts are printed without gating here: the compiled
+ *    script has lost its file boundaries, so tools/test/test-windows-exe-av-surface.cjs
+ *    gates them site by site from the sources against windows-exe-av-sites.json.
+ *    Ledgered bundle patterns are gated here site by site: every occurrence is
+ *    named by its bundle member and owner, with the member's reason, in that
+ *    ledger, so a new site fails and a removed one asks for its entry to go.
  * 4. Every count of every pattern family is also returned and can be recorded
  *    as JSON (--record) together with the exe hash, and broken down by bundle
  *    member or by source file (--breakdown, --sources) for report-only
@@ -33,7 +37,10 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { app } = require('../lib/identifiers.cjs');
 
+const { compareKnownDebt, withOrdinals } = require('../test/lib/known-debt.cjs');
+
 const POLICY_PATH = path.join(__dirname, 'windows-exe-av-surface.json');
+const SITES_PATH = path.join(__dirname, 'windows-exe-av-sites.json');
 const RT_RCDATA = 10;
 const SCRIPT_RESOURCE = 1;
 const BUNDLE_RESOURCE = 'BUILD\\STATIC_BUNDLE.ZIP';
@@ -164,7 +171,8 @@ function sectionPatterns(section) {
 	return [
 		...Object.entries(section.forbidden ?? {}),
 		...Object.entries(section.ceilings ?? {}).map(([id, ceiling]) => [id, ceiling.pattern]),
-		...Object.entries(section.reported ?? {})
+		...Object.entries(section.reported ?? {}),
+		...Object.entries(section.ledgered ?? {})
 	];
 }
 
@@ -280,6 +288,160 @@ function ahkPatternSites(files, pattern) {
 	return sites;
 }
 
+const PS_FUNCTION = /^\s*function\s+([\w-]+)/i;
+const TOML_TABLE = /^\s*(\[\[?[^\]]+\]\]?)\s*(?:#.*)?$/;
+
+/**
+ * Names every occurrence of a pattern in a line-structured member by the
+ * nearest preceding owner line, "(top level)" before the first one.
+ * @param {string} text The member text.
+ * @param {string} pattern A policy pattern (case-insensitive).
+ * @param {(line: string) => (string|undefined)} ownerOf The owner a line opens.
+ * @returns {string[]} One owner per occurrence, in text order.
+ */
+function lineOwners(text, pattern, ownerOf) {
+	const owners = [];
+	let owner = '(top level)';
+	for (const line of text.split('\n')) {
+		owner = ownerOf(line) ?? owner;
+		for (let hit = count(line, pattern); hit > 0; hit -= 1) owners.push(owner);
+	}
+	return owners;
+}
+
+/**
+ * Names every occurrence of a pattern in a JSON member by the path of the key
+ * or string that holds it: keys joined by "/", an array element that is an
+ * object with a string id named by that id, any other element by its array.
+ * @param {string} text The member text.
+ * @param {string} pattern A policy pattern (case-insensitive).
+ * @returns {string[]} One path per occurrence, in document order.
+ */
+function jsonOwners(text, pattern) {
+	const owners = [];
+	const push = (trail, found) => {
+		for (let hit = found; hit > 0; hit -= 1) owners.push(trail.join('/') || '(root)');
+	};
+	const walk = (value, trail) => {
+		if (typeof value === 'string') push(trail, count(value, pattern));
+		else if (Array.isArray(value))
+			for (const item of value)
+				walk(
+					item,
+					item && typeof item === 'object' && typeof item.id === 'string'
+						? [...trail, item.id]
+						: trail
+				);
+		else if (value && typeof value === 'object')
+			for (const [key, item] of Object.entries(value)) {
+				push([...trail, key], count(key, pattern));
+				walk(item, [...trail, key]);
+			}
+	};
+	walk(JSON.parse(text), []);
+	return owners;
+}
+
+/**
+ * Names every occurrence of a pattern in the text members of the bundle by
+ * the member and its owner: the PowerShell function, the TOML table, the JSON
+ * path, or "(top level)" for any other member. Members ship verbatim, so
+ * comments count. Every occurrence must get an owner: a member whose decoded
+ * JSON hides a match the raw text holds (an escaped spelling) is refused.
+ * @param {Array<{name: string, text: string}>} members The text members.
+ * @param {string} pattern A policy pattern (case-insensitive).
+ * @returns {string[]} One "member owner" identity per occurrence.
+ */
+function bundlePatternSites(members, pattern) {
+	const sites = [];
+	for (const member of members) {
+		const owners = /\.json$/i.test(member.name)
+			? jsonOwners(member.text, pattern)
+			: /\.psm?1$/i.test(member.name)
+				? lineOwners(member.text, pattern, (line) => line.match(PS_FUNCTION)?.[1])
+				: /\.toml$/i.test(member.name)
+					? lineOwners(member.text, pattern, (line) => line.match(TOML_TABLE)?.[1])
+					: lineOwners(member.text, pattern, () => undefined);
+		const found = count(member.text, pattern);
+		if (owners.length !== found)
+			throw new Error(
+				`${member.name}: ${found} occurrence(s) of /${pattern}/i but ${owners.length} named`
+			);
+		for (const owner of owners) sites.push(`${member.name} ${owner}`);
+	}
+	return sites;
+}
+
+/**
+ * Reads one pattern family of the site ledger into identities with reasons.
+ * @param {Object<string, {reason: string, sites: string[]}>} family Files of one pattern.
+ * @returns {Object<string, string>} "file owner[ #n]" to its file's reason.
+ */
+function familySites(family) {
+	const admitted = {};
+	for (const [file, entry] of Object.entries(family ?? {})) {
+		if (!entry || typeof entry.reason !== 'string' || entry.reason.trim() === '')
+			throw new Error(`${file} needs the reason it holds the pattern.`);
+		if (!Array.isArray(entry.sites) || entry.sites.length === 0)
+			throw new Error(`${file} lists no site.`);
+		for (const site of entry.sites) {
+			const identity = `${file} ${site}`;
+			if (Object.hasOwn(admitted, identity)) throw new Error(`${identity} is listed twice.`);
+			admitted[identity] = entry.reason;
+		}
+	}
+	return admitted;
+}
+
+/**
+ * Validates the site ledger against the policy: every reported script pattern
+ * and every ledgered bundle pattern has a family, and no family is orphaned.
+ * @param {object} ledger Parsed windows-exe-av-sites.json.
+ * @param {object} policy The validated policy.
+ * @returns {object} The same ledger.
+ */
+function validateSiteLedger(ledger, policy) {
+	if (!ledger || ledger.schema !== 1 || !ledger.script || !ledger.bundle)
+		throw new Error('windows-exe-av-sites.json must declare schema 1, script and bundle.');
+	for (const [label, expected] of [
+		['script', policy.script.reported],
+		['bundle', policy.bundle.ledgered]
+	]) {
+		const want = Object.keys(expected ?? {}).sort();
+		const have = Object.keys(ledger[label]).sort();
+		if (want.join() !== have.join())
+			throw new Error(
+				`windows-exe-av-sites.json ${label} names ${have.join(', ') || 'nothing'}; the policy needs ${want.join(', ') || 'nothing'}.`
+			);
+		for (const family of Object.values(ledger[label])) familySites(family);
+	}
+	return ledger;
+}
+
+/**
+ * Checks the ledgered patterns of the bundle site by site.
+ * @param {Array<{name: string, text: string}>} members The text members.
+ * @param {object} section The bundle policy section.
+ * @param {object} ledger The validated site ledger.
+ * @returns {{errors: string[], notes: string[]}}
+ */
+function checkBundleSites(members, section, ledger) {
+	const errors = [];
+	const notes = [];
+	for (const [id, pattern] of Object.entries(section.ledgered ?? {})) {
+		const sites = withOrdinals(bundlePatternSites(members, pattern));
+		const { added, fixed } = compareKnownDebt(sites, familySites(ledger.bundle[id]));
+		for (const site of added)
+			errors.push(
+				`bundle: ${id} new site ${site}; name it with its reason in windows-exe-av-sites.json`
+			);
+		for (const site of fixed)
+			errors.push(`bundle: ${id} site ${site} is gone; drop it from windows-exe-av-sites.json`);
+		notes.push(`bundle: ${id} = ${sites.length} (named site by site)`);
+	}
+	return { errors, notes };
+}
+
 /**
  * Checks one scanned text against a policy section.
  * @param {string} label "script" or "bundle".
@@ -303,7 +465,7 @@ function checkSection(label, text, section) {
 		else notes.push(`${label}: ${id} = ${found}`);
 	}
 	for (const [id, pattern] of Object.entries(section.reported ?? {}))
-		notes.push(`${label}: ${id} = ${count(text, pattern)} (reported only)`);
+		notes.push(`${label}: ${id} = ${count(text, pattern)} (reported, gated from the sources)`);
 	return { errors, notes };
 }
 
@@ -317,11 +479,12 @@ function validatePolicy(policy) {
 		throw new Error('windows-exe-av-surface.json must declare schema 1, script and bundle.');
 	for (const section of [policy.script, policy.bundle]) {
 		for (const key of Object.keys(section))
-			if (!['forbidden', 'ceilings', 'reported'].includes(key))
+			if (!['forbidden', 'ceilings', 'reported', 'ledgered'].includes(key))
 				throw new Error(`Unknown policy key ${key}.`);
 		for (const pattern of [
 			...Object.values(section.forbidden ?? {}),
 			...Object.values(section.reported ?? {}),
+			...Object.values(section.ledgered ?? {}),
 			...Object.values(section.ceilings ?? {}).map((ceiling) => ceiling.pattern)
 		])
 			new RegExp(pattern, 'gi');
@@ -336,10 +499,16 @@ function validatePolicy(policy) {
  * Scans a built ErgoptiPlus.exe.
  * @param {Buffer} image The executable bytes.
  * @param {object} [policy] The policy; defaults to the tracked JSON.
+ * @param {object} [ledger] The site ledger; defaults to the tracked JSON.
  * @returns {{errors: string[], notes: string[]}}
  */
-function scanExecutable(image, policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8'))) {
+function scanExecutable(
+	image,
+	policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')),
+	ledger = JSON.parse(fs.readFileSync(SITES_PATH, 'utf8'))
+) {
 	validatePolicy(policy);
+	validateSiteLedger(ledger, policy);
 	const { signed, resources } = parsePe(image);
 	const script = resources.get(`${RT_RCDATA}/${SCRIPT_RESOURCE}`);
 	const bundle = resources.get(`${RT_RCDATA}/${BUNDLE_RESOURCE}`);
@@ -352,6 +521,7 @@ function scanExecutable(image, policy = JSON.parse(fs.readFileSync(POLICY_PATH, 
 	const scriptText = script.toString('utf8');
 	const scriptResult = checkSection('script', scriptText, policy.script);
 	const bundleResult = checkSection('bundle', bundleText, policy.bundle);
+	const sitesResult = checkBundleSites(members, policy.bundle, ledger);
 	return {
 		counts: {
 			script: countSection(scriptText, policy.script),
@@ -359,11 +529,12 @@ function scanExecutable(image, policy = JSON.parse(fs.readFileSync(POLICY_PATH, 
 		},
 		bundleBreakdown: breakdownFiles(members, policy.bundle),
 		signed,
-		errors: [...scriptResult.errors, ...bundleResult.errors],
+		errors: [...scriptResult.errors, ...bundleResult.errors, ...sitesResult.errors],
 		notes: [
 			`authenticode: ${signed ? 'present' : 'absent'}`,
 			...scriptResult.notes,
-			...bundleResult.notes
+			...bundleResult.notes,
+			...sitesResult.notes
 		]
 	};
 }
@@ -377,9 +548,14 @@ module.exports = {
 	readSourceFiles,
 	stripAhkComments,
 	ahkPatternSites,
+	bundlePatternSites,
+	familySites,
+	validateSiteLedger,
+	checkBundleSites,
 	validatePolicy,
 	scanExecutable,
 	POLICY_PATH,
+	SITES_PATH,
 	TEXT_MEMBER
 };
 
@@ -406,18 +582,23 @@ if (require.main === module) {
 		return value;
 	};
 	const recordPath = option('--record');
+	const sitesPath = option('--sites');
 	const sourcesPath = option('--sources');
 	const breakdown = args.includes('--breakdown');
 	const positional = args.filter((arg) => arg !== '--breakdown');
 	if (positional.length !== 1) {
 		process.stderr.write(
 			'Usage: node tools/ci/windows-exe-av-surface.cjs [--breakdown] [--sources <windows dir>] ' +
-				`[--record <counts.json>] <${app.exe}>\n`
+				`[--sites <sites.json>] [--record <counts.json>] <${app.exe}>\n`
 		);
 		process.exit(2);
 	}
 	const image = fs.readFileSync(positional[0]);
-	const result = scanExecutable(image);
+	const result = scanExecutable(
+		image,
+		undefined,
+		JSON.parse(fs.readFileSync(sitesPath ?? SITES_PATH, 'utf8'))
+	);
 	for (const note of result.notes) process.stdout.write(`${note}\n`);
 	if (breakdown) {
 		for (const line of formatBreakdown('bundle', result.bundleBreakdown))

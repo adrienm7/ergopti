@@ -23,9 +23,13 @@ const {
 	readSourceFiles,
 	stripAhkComments,
 	ahkPatternSites,
+	bundlePatternSites,
+	familySites,
+	validateSiteLedger,
 	validatePolicy,
 	scanExecutable,
 	POLICY_PATH,
+	SITES_PATH,
 	TEXT_MEMBER
 } = require('../ci/windows-exe-av-surface.cjs');
 const { compareKnownDebt, withOrdinals } = require('./lib/known-debt.cjs');
@@ -144,6 +148,13 @@ function pe(resources, { signed = false } = {}) {
 }
 
 const policy = validatePolicy(JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')));
+const siteLedger = validateSiteLedger(JSON.parse(fs.readFileSync(SITES_PATH, 'utf8')), policy);
+// Synthetic images hold none of the real bundle sites, so they are scanned
+// against a ledger that names none.
+const syntheticLedger = {
+	...siteLedger,
+	bundle: Object.fromEntries(Object.keys(policy.bundle.ledgered).map((id) => [id, {}]))
+};
 const CLEAN_SCRIPT = '; <COMPILER: v1.1.37.02a2>\nRunWait(Cmd, , "Hide")\n';
 const exe = (script, bundleEntries = [['vendor/worker.ps1', 'Write-Output 1']], options) =>
 	pe(
@@ -168,28 +179,30 @@ assert.deepEqual(
 assert.equal(parsePe(exe(CLEAN_SCRIPT, undefined, { signed: true })).signed, true);
 assert.throws(() => parsePe(Buffer.from('not a pe')), /MZ/);
 assert.throws(
-	() => scanExecutable(pe([[1, Buffer.from(CLEAN_SCRIPT)]]), policy),
+	() => scanExecutable(pe([[1, Buffer.from(CLEAN_SCRIPT)]]), policy, syntheticLedger),
 	/STATIC_BUNDLE\.ZIP/,
 	'an exe without its bundle cannot be admitted as scanned'
 );
 
 // 2. A script within every ceiling passes.
-assert.deepEqual(scanExecutable(exe(CLEAN_SCRIPT), policy).errors, []);
+assert.deepEqual(scanExecutable(exe(CLEAN_SCRIPT), policy, syntheticLedger).errors, []);
 
 // 3. The v1.0.4 stage: inline Add-Type/DllImport P/Invoke in the compiled script.
 const v104Stage =
 	CLEAN_SCRIPT +
 	'Run("powershell.exe -NoProfile -WindowStyle Hidden -Command `"Add-Type -TypeDefinition ' +
 	'\'[DllImport(\\"user32.dll\\")] static extern IntPtr GetClipboardData(uint f);\'`"")\n';
-const v104Errors = scanExecutable(exe(v104Stage), policy).errors.join('\n');
+const v104Errors = scanExecutable(exe(v104Stage), policy, syntheticLedger).errors.join('\n');
 for (const id of ['inline_csharp_compile', 'pinvoke_declaration', 'pinvoke_type_definition'])
 	assert.match(v104Errors, new RegExp(`forbidden ${id}`), `${id} must be forbidden in the script`);
 
 // 4. The first-launch unzip through PowerShell is forbidden again.
 assert.match(
-	scanExecutable(exe(CLEAN_SCRIPT + 'x := "Expand-Archive -LiteralPath"\n'), policy).errors.join(
-		'\n'
-	),
+	scanExecutable(
+		exe(CLEAN_SCRIPT + 'x := "Expand-Archive -LiteralPath"\n'),
+		policy,
+		syntheticLedger
+	).errors.join('\n'),
 	/forbidden powershell_unzip/
 );
 
@@ -200,7 +213,7 @@ const v105Stage =
 	CLEAN_SCRIPT +
 	'Args := ["-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", Payload]\n' +
 	"Bootstrap := '$source=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($p));$worker=[ScriptBlock]::Create($source)'\n";
-const v105Errors = scanExecutable(exe(v105Stage), policy).errors.join('\n');
+const v105Errors = scanExecutable(exe(v105Stage), policy, syntheticLedger).errors.join('\n');
 for (const id of ['powershell_encoded_command', 'scriptblock_create', 'base64_decode'])
 	assert.match(
 		v105Errors,
@@ -210,7 +223,8 @@ for (const id of ['powershell_encoded_command', 'scriptblock_create', 'base64_de
 assert.match(
 	scanExecutable(
 		exe(CLEAN_SCRIPT, [['vendor/a.ps1', 'powershell -EncodedCommand AAAA']]),
-		policy
+		policy,
+		syntheticLedger
 	).errors.join('\n'),
 	/bundle: forbidden powershell_encoded_command/,
 	'a bundled worker cannot launch an encoded command either'
@@ -220,13 +234,13 @@ assert.match(
 const bypassMax = policy.script.ceilings.powershell_policy_bypass.max;
 const tooMany = CLEAN_SCRIPT + '"-ExecutionPolicy", "Bypass"\n'.repeat(bypassMax + 1);
 assert.match(
-	scanExecutable(exe(tooMany), policy).errors.join('\n'),
+	scanExecutable(exe(tooMany), policy, syntheticLedger).errors.join('\n'),
 	new RegExp(`powershell_policy_bypass .* occurs ${bypassMax + 1} times, ceiling ${bypassMax}`)
 );
 const runAsMax = policy.script.ceilings.elevated_run.max;
 assert.ok(runAsMax > 0, 'the undershoot note is shown on a ceiling above zero');
 assert.ok(
-	scanExecutable(exe(CLEAN_SCRIPT), policy).notes.some((note) =>
+	scanExecutable(exe(CLEAN_SCRIPT), policy, syntheticLedger).notes.some((note) =>
 		note.includes(`elevated_run dropped to 0; lower its ceiling from ${runAsMax}`)
 	)
 );
@@ -241,22 +255,28 @@ assert.equal(
 	'no bundled script bypasses the execution policy'
 );
 assert.match(
-	scanExecutable(exe(CLEAN_SCRIPT + 'Args.Push("-WindowStyle", "Hidden")\n'), policy).errors.join(
-		'\n'
-	),
+	scanExecutable(
+		exe(CLEAN_SCRIPT + 'Args.Push("-WindowStyle", "Hidden")\n'),
+		policy,
+		syntheticLedger
+	).errors.join('\n'),
 	/script: hidden_window_style .* occurs 1 times, ceiling 0/
 );
 const bundleBypass = policy.bundle.ceilings.powershell_policy_bypass.max;
 assert.match(
 	scanExecutable(
 		exe(CLEAN_SCRIPT, [['vendor/a.ps1', '-ExecutionPolicy Bypass\n'.repeat(bundleBypass + 1)]]),
-		policy
+		policy,
+		syntheticLedger
 	).errors.join('\n'),
 	/bundle: powershell_policy_bypass/
 );
 assert.equal(
-	scanExecutable(exe(CLEAN_SCRIPT, [['vendor/a.dll', 'Add-Type'.repeat(99)]]), policy).errors
-		.length,
+	scanExecutable(
+		exe(CLEAN_SCRIPT, [['vendor/a.dll', 'Add-Type'.repeat(99)]]),
+		policy,
+		syntheticLedger
+	).errors.length,
 	0,
 	'binary bundle members are not scanned as text'
 );
@@ -269,12 +289,16 @@ for (const [label, entries, script] of [
 	['bundle', [['vendor/a.ps1', 'function Start-Keylogger {}']], CLEAN_SCRIPT]
 ])
 	assert.match(
-		scanExecutable(exe(script, entries), policy).errors.join('\n'),
+		scanExecutable(exe(script, entries), policy, syntheticLedger).errors.join('\n'),
 		new RegExp(`${label}: forbidden keylog_wording`),
 		`the keylog wording must be forbidden in the ${label}`
 	);
 assert.deepEqual(
-	scanExecutable(exe(CLEAN_SCRIPT + 'DllCall("user32\\SetWindowsHookExW")\n'), policy).errors,
+	scanExecutable(
+		exe(CLEAN_SCRIPT + 'DllCall("user32\\SetWindowsHookExW")\n'),
+		policy,
+		syntheticLedger
+	).errors,
 	[],
 	'a documented hook import stays inside its ceiling'
 );
@@ -282,7 +306,8 @@ const hookMax = policy.script.ceilings.keyboard_hook_api.max;
 assert.match(
 	scanExecutable(
 		exe(CLEAN_SCRIPT + 'DllCall("user32\\SetWindowsHookExW")\n'.repeat(hookMax + 1)),
-		policy
+		policy,
+		syntheticLedger
 	).errors.join('\n'),
 	new RegExp(`keyboard_hook_api .* occurs ${hookMax + 1} times, ceiling ${hookMax}`),
 	'the keyboard hook import count is capped'
@@ -296,12 +321,20 @@ for (const [id, sample] of [
 	['screen_capture_api', 'BitBlt']
 ])
 	assert.match(
-		scanExecutable(exe(CLEAN_SCRIPT, [['vendor/a.ps1', sample]]), policy).errors.join('\n'),
+		scanExecutable(
+			exe(CLEAN_SCRIPT, [['vendor/a.ps1', sample]]),
+			policy,
+			syntheticLedger
+		).errors.join('\n'),
 		new RegExp(`bundle: forbidden ${id}`),
 		`${id} must be forbidden in the bundle`
 	);
 assert.match(
-	scanExecutable(exe(CLEAN_SCRIPT + 'URLDownloadToFile(a, b)\n'), policy).errors.join('\n'),
+	scanExecutable(
+		exe(CLEAN_SCRIPT + 'URLDownloadToFile(a, b)\n'),
+		policy,
+		syntheticLedger
+	).errors.join('\n'),
 	/script: forbidden download_api/,
 	'a download API call must not appear in the compiled script'
 );
@@ -313,7 +346,8 @@ const surface = scanExecutable(
 		['vendor/a.ps1', 'powershell powershell'],
 		['vendor/b.ps1', 'powershell']
 	]),
-	policy
+	policy,
+	syntheticLedger
 );
 assert.equal(surface.counts.script.send_input_api, 2);
 assert.equal(surface.counts.bundle.powershell_mentions, 3);
@@ -344,6 +378,89 @@ assert.deepEqual(
 );
 assert.equal(surface.signed, false);
 
+// 8b. The bundle patterns with a legitimate use are named site by site, by
+// member and owner: a PowerShell function, a TOML table, a JSON path (an array
+// element by its id), else the top level. A bare count of 127 SendInput and 10
+// PowerShell mentions failed every new locale string and passed a swap.
+for (const id of ['send_input_api', 'powershell_mentions'])
+	assert.equal(policy.bundle.ceilings[id], undefined, `the bundle ${id} is named, not counted`);
+assert.deepEqual(
+	bundlePatternSites(
+		[
+			{
+				name: 'vendor/w.ps1',
+				text: '# SendInput at the top\nfunction Send-Keys {\n\tSendInput; SendInput\n}\n'
+			},
+			{ name: 'menu.toml', text: '# SendInput\n[[menu.debug]]\nlabel = "SendInput"\n' },
+			{
+				name: 'locales/fr.json',
+				text: JSON.stringify({
+					'menu.send': 'Mesurer SendInput',
+					apps: [{ id: 'term', windows: ['a.exe', 'SendInput.exe'] }, 'SendInput'],
+					SendInput: 1
+				})
+			},
+			{ name: 'notes.txt', text: 'SendInput' }
+		],
+		'SendInput'
+	),
+	[
+		'vendor/w.ps1 (top level)',
+		'vendor/w.ps1 Send-Keys',
+		'vendor/w.ps1 Send-Keys',
+		'menu.toml (top level)',
+		'menu.toml [[menu.debug]]',
+		'locales/fr.json menu.send',
+		'locales/fr.json apps/term/windows',
+		'locales/fr.json apps',
+		'locales/fr.json SendInput',
+		'notes.txt (top level)'
+	],
+	'every bundle site is named by its member and owner, comments included'
+);
+assert.throws(
+	() => bundlePatternSites([{ name: 'a.json', text: '{"a": "\\u0053endInput"}' }], 'SendInput'),
+	/0 occurrence\(s\).*but 1 named/,
+	'a JSON spelling the raw text does not show cannot be named'
+);
+const namedLedger = {
+	...syntheticLedger,
+	bundle: {
+		...syntheticLedger.bundle,
+		send_input_api: { 'vendor/a.ps1': { reason: 'A test worker.', sites: ['Send-Keys'] } }
+	}
+};
+const namedBundle = [['vendor/a.ps1', 'function Send-Keys {\n\tSendInput\n}\n']];
+assert.deepEqual(
+	scanExecutable(exe(CLEAN_SCRIPT, namedBundle), policy, namedLedger).errors,
+	[],
+	'a named bundle site passes'
+);
+assert.match(
+	scanExecutable(
+		exe(CLEAN_SCRIPT, [['vendor/a.ps1', 'function Send-Keys {\n\tSendInput; SendInput\n}\n']]),
+		policy,
+		namedLedger
+	).errors.join('\n'),
+	/bundle: send_input_api new site vendor\/a\.ps1 Send-Keys #2/,
+	'a second site in a named owner fails until it is named'
+);
+assert.match(
+	scanExecutable(exe(CLEAN_SCRIPT), policy, namedLedger).errors.join('\n'),
+	/bundle: send_input_api site vendor\/a\.ps1 Send-Keys is gone/,
+	'a removed bundle site fails until its entry goes'
+);
+assert.throws(
+	() => familySites({ 'vendor/a.ps1': { reason: ' ', sites: ['Send-Keys'] } }),
+	/needs the reason/,
+	'a ledger entry without its reason is refused'
+);
+assert.throws(
+	() => validateSiteLedger({ ...siteLedger, bundle: {} }, policy),
+	/bundle names nothing; the policy needs/,
+	'a ledgered bundle pattern without its family is refused'
+);
+
 // 9. The source breakdown reads the driver folder without its tests.
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'av-surface-'));
 try {
@@ -363,10 +480,19 @@ try {
 	const image = exe(CLEAN_SCRIPT + 'SendInput\n');
 	const exePath = path.join(recordDir, 'ErgoptiPlus.exe');
 	const recordPath = path.join(recordDir, 'counts.json');
+	const sitesPath = path.join(recordDir, 'sites.json');
 	fs.writeFileSync(exePath, image);
+	fs.writeFileSync(sitesPath, JSON.stringify(syntheticLedger));
 	const run = childProcess.spawnSync(
 		process.execPath,
-		[path.join(root, 'tools/ci/windows-exe-av-surface.cjs'), '--record', recordPath, exePath],
+		[
+			path.join(root, 'tools/ci/windows-exe-av-surface.cjs'),
+			'--sites',
+			sitesPath,
+			'--record',
+			recordPath,
+			exePath
+		],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(run.status, 0, run.stderr);
@@ -441,13 +567,27 @@ const listing = childProcess.spawnSync(
 assert.equal(listing.status, 0, listing.stderr);
 const trackedMembers = JSON.parse(listing.stdout)
 	.files.filter((file) => TEXT_MEMBER.test(file.arcname))
-	.map((file) => fs.readFileSync(path.join(root, file.source), 'utf8'));
+	.map((file) => ({
+		name: file.arcname,
+		text: fs.readFileSync(path.join(root, file.source), 'utf8')
+	}));
 assert.ok(trackedMembers.length > 0, 'the bundle selection lists text members');
 assert.deepEqual(
-	checkSection('bundle', trackedMembers.join('\n'), policy.bundle).errors,
+	checkSection('bundle', trackedMembers.map((member) => member.text).join('\n'), policy.bundle)
+		.errors,
 	[],
 	'the tracked bundle selection stays under every bundle ceiling'
 );
+for (const [id, pattern] of Object.entries(policy.bundle.ledgered))
+	assert.deepEqual(
+		compareKnownDebt(
+			withOrdinals(bundlePatternSites(trackedMembers, pattern)),
+			familySites(siteLedger.bundle[id])
+		),
+		{ added: [], fixed: [] },
+		`every ${id} site of the tracked bundle is named in tools/ci/windows-exe-av-sites.json ` +
+			'(added: a new site, name it with its reason; fixed: drop its entry)'
+	);
 
 // 13. The shipped AutoHotkey sources hold every script ceiling before any
 // Windows build. Ahk2Exe embeds them without comments and resolves #Include
@@ -474,17 +614,27 @@ assert.deepEqual(
 	'the shipped Windows sources stay under every script ceiling'
 );
 
-// 13b. Key-state reads are antivirus keylogger heuristics, so each one the
-// compiled script holds is named, by file and owner, in a ledger that gives
-// the file's reason. A bare ceiling of 58 failed every fix that added a
-// legitimate read and passed one that swapped a removed read for a new one.
+// 13b. Key-state reads, SendInput calls, PowerShell launches and DLL loads are
+// antivirus heuristics with legitimate uses, so each one the compiled script
+// holds is named, by file and owner, in a ledger that gives the file's reason.
+// Bare ceilings (58 key-state reads, 73 SendInput, 44 PowerShell, 11 DLL loads)
+// failed every fix that added a legitimate site and passed one that swapped a
+// removed site for a new one.
 const keyStatePattern = policy.script.reported.key_state_polling;
 assert.ok(keyStatePattern, 'key_state_polling is a reported script pattern');
-assert.equal(
-	policy.script.ceilings.key_state_polling,
-	undefined,
-	'key_state_polling is gated by its site ledger, not by a count'
-);
+for (const id of [
+	'key_state_polling',
+	'send_input_api',
+	'powershell_mentions',
+	'injection_wording'
+]) {
+	assert.ok(policy.script.reported[id], `${id} is a reported script pattern`);
+	assert.equal(
+		policy.script.ceilings[id],
+		undefined,
+		`${id} is gated by its site ledger, not by a count`
+	);
+}
 assert.deepEqual(
 	ahkPatternSites(
 		[
@@ -519,31 +669,22 @@ assert.deepEqual(
 	],
 	'every key-state read is named by its function, hotkey, criterion or global, comments skipped'
 );
-const keyStateLedger = JSON.parse(
-	fs.readFileSync(path.join(root, 'tools/ci/windows-exe-key-state-sites.json'), 'utf8')
-);
-assert.equal(keyStateLedger.schema, 1, 'the key-state ledger declares schema 1');
-const admittedKeyStateSites = {};
-for (const [file, { reason, sites }] of Object.entries(keyStateLedger.files)) {
-	assert.ok(
-		typeof reason === 'string' && reason.trim() !== '',
-		`${file} needs the reason it reads the key state`
+const shippedSources = readSourceFiles(path.join(root, 'static/ergopti_plus/windows'));
+for (const [id, pattern] of Object.entries(policy.script.reported)) {
+	const sites = withOrdinals(ahkPatternSites(shippedSources, pattern));
+	assert.ok(sites.length > 0, `the site scan finds ${id} in the shipped sources`);
+	assert.deepEqual(
+		compareKnownDebt(sites, familySites(siteLedger.script[id])),
+		{ added: [], fixed: [] },
+		`every ${id} site in the shipped sources is named in tools/ci/windows-exe-av-sites.json ` +
+			'(added: a new site, name it with its reason or go through platform/input; fixed: drop its entry)'
 	);
-	assert.ok(Array.isArray(sites) && sites.length > 0, `${file} lists its key-state sites`);
-	for (const site of sites) admittedKeyStateSites[`${file} ${site}`] = reason;
 }
-const keyStateSites = withOrdinals(
-	ahkPatternSites(readSourceFiles(path.join(root, 'static/ergopti_plus/windows')), keyStatePattern)
-);
 assert.ok(
-	keyStateSites.some((site) => site.startsWith('platform/input/key_state.ahk KS_IsDown')),
+	withOrdinals(ahkPatternSites(shippedSources, keyStatePattern)).some((site) =>
+		site.startsWith('platform/input/key_state.ahk KS_IsDown')
+	),
 	'the site scan reaches the key-state wrapper'
-);
-assert.deepEqual(
-	compareKnownDebt(keyStateSites, admittedKeyStateSites),
-	{ added: [], fixed: [] },
-	'every key-state read in the shipped sources is named in tools/ci/windows-exe-key-state-sites.json ' +
-		'(added: a new read, name it with its reason or use platform/input/key_state.ahk; fixed: drop its entry)'
 );
 // Every PowerShell stage takes its execution policy from the shell runner's
 // argv builder, the one spelling of the switch, and that policy is

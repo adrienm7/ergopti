@@ -27,7 +27,7 @@ the driver holds no key synthetically (its tap-hold and game-key ledgers are
 empty) and no dead key, expansion or suppressing input hook is in flight. The
 guard must not poll the key state: every `GetAsyncKeyState` or `GetKeyState`
 read is an antivirus keylogger signal, admitted only by name and reason in
-`tools/ci/windows-exe-key-state-sites.json`, and the guard has no reason to. The reinstall
+`tools/ci/windows-exe-av-sites.json` (its `key_state_polling` family), and the guard has no reason to. The reinstall
 rebuilds the hook's own key state, so never run it under a held key; a removed
 hook sees no input, so its idle clock grows and the guard repairs it unaided.
 The same guard owns the stall watchdog: every `keyboard_hook_watchdog_interval_ms`
