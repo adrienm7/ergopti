@@ -184,14 +184,19 @@ expect(
 );
 for (const [file, name] of [
 	['core/lifecycle/engine/shutdown/uninstall.ahk', 'ShowUninstallErgopti'],
-	['onboarding/engine/start_at_login.ahk', 'StartAtLoginEnabled'],
-	['onboarding/engine/start_at_login.ahk', 'StartAtLoginToggle'],
+	['onboarding/engine/start_at_login.ahk', 'StartAtLoginCurrentCommand'],
 	['modules/updater/self_update.ahk', 'Updater_DownloadAndInstall'],
 	['ui/changelog/init.ahk', '_CLW_InstallBlocked']
 ]) {
 	expect(
 		ahkBody(file, name).includes('Updater_IsLocalSource()'),
 		`${name} must ask Updater_IsLocalSource()`
+	);
+}
+for (const name of ['StartAtLoginEnabled', 'StartAtLoginToggle', 'StartAtLoginCommandAvailable']) {
+	expect(
+		ahkBody('onboarding/engine/start_at_login.ahk', name).includes('StartAtLoginCurrentCommand()'),
+		`${name} must build its command through StartAtLoginCurrentCommand`
 	);
 }
 const uninstall = ahkBody('core/lifecycle/engine/shutdown/uninstall.ahk', 'ShowUninstallErgopti');

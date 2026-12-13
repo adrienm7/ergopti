@@ -182,17 +182,27 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
      uploads the second exe in `assets-windows` and smokes it in the launch
      job (receipt, clean exit, no error, the off port's boot line). It is not
      a release asset yet.
-   - **6b, compiled selection:** in a compiled run `AiOffVariant_Refresh`
-     returns early today, the snapshot path is under `A_ScriptDir` (the
-     user's download folder) and a reload relaunches `A_ScriptFullPath`. To
-     do: keep the snapshot under the driver's LocalAppData state; make the
-     reload successor, the updater's relaunch and the start-at-login command
-     run the exe the selection names (the off exe only beside a full exe of
-     the same version, read from its version resource); the off exe reloads
-     into the full exe when the configuration turns a switch on. Check
-     `Bundle_*` owner-image checks (`bundle.ahk`, `Identifiers.App.EXE`), the
-     registry cache keyed by the exe hash (`registry_cache.ahk`), workers
-     spawned from `A_ScriptFullPath`, and uninstall (remove both).
+   - **6b, done:** `AiOffVariant_LaunchExe` names the exe of every
+     successor: the off exe when the configuration wants it, a snapshot
+     serves the start and `ErgoptiPlus_ai_off.exe` stands beside the full exe
+     with the same file version; the full exe otherwise. The reload
+     successor, the off exe's switches (a reload) and the login shortcut
+     (`StartAtLoginFollowSelection`, retargeted under its own name so Startup
+     Apps keeps its approval) run it. The compiled snapshot lives in the
+     LocalAppData cache and records the full exe's path, which a download may
+     have renamed. A compiled driver's hidden window is titled with its exe's
+     path, and `/restart` or `#SingleInstance` close only the instance titled
+     with their own exe (checked on 2.0.26 with two compiled copies): the off
+     exe carries the full exe's title from its boot, so starting the full exe
+     replaces it, and a reload into the other exe lends that exe's title just
+     before the launch, given back on a refusal. The updater replaces and
+     relaunches the full exe even from the off exe; a new version's first
+     start runs the full graph, since the off exe's version differs until 6c
+     ships both. The bundle sweep counts either image as a live owner (same
+     bundle folder and stamp). Workers re-run the running exe, which holds
+     their code. Left: the registry cache's identity hashes the running exe,
+     so it is rebuilt once at each switch between the exes; uninstall removes
+     the running exe only (6c).
    - **6c, release and updater:** sign both (SignPath artifact configuration,
      PFX path, unsigned-stable receipt, `update-asset-signature` for both),
      list both in `ci-release.yml` and the release body, and let the updater
@@ -211,8 +221,8 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
    paired median. The live driver's reloads (one full boot selects the
    variant, the next one loads it) are still to be timed.
 
-**Resume here:** step 6b (the compiled selection), then 6c and 6d, and the
-live reload timing of step 7.
+**Resume here:** step 6c (signing, release, updater and uninstall of both
+exes), then 6d and the live reload timing of step 7.
 
 ## Decisions
 
