@@ -345,9 +345,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       process name (field path only), the Linux note settings stay `not_yet`, OLL-06 is a field check in the
       TODO-tests files, the Swift logger retention replay runs in macOS CI only. Only follow-up: a new census when
       the code drifts.
-- [ ] **[CODE] Pin the unpacked Ollama sizes.** The unpacked sizes of `ollama_release.json` are provisional (three
-      times the archive): run `node tools/build/pin-ollama-release.cjs --archives <folder> --write` in CI on the five
-      pinned archives and commit its values, then keep its `--check` in the job that downloads them.
+- [x] **[CODE] Pin the unpacked Ollama sizes.** Closed 2026-12-13: `ollama_release.json` holds the measured unpacked
+      sizes of the five v0.40.6 archives (`pin-ollama-release.cjs --write`, every pinned digest and size checked first),
+      and `.github/workflows/ollama-release-pin.yml` downloads them and runs its `--check` on each catalogue or tool
+      change.
 - [ ] **[RELEASE] Windows/Linux feed-only update fallback.** Built: the Versions window's feed-only list installs the
       channel's newest release through its required detached signature on both (`feed-only-install` tests, throwaway
       key in `feed_install_vectors.json`); without a key every feed row keeps the no-details refusal. Left, at release

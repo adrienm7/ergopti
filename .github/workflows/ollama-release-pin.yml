@@ -1,0 +1,69 @@
+# .github/workflows/ollama-release-pin.yml
+#
+# Pinned Ollama release archives (OLL-14 of the 2026-11-20 managed Ollama
+# campaign): downloads the five official archives ollama_release.json pins and
+# runs tools/build/pin-ollama-release.cjs --check on them, so a pinned digest,
+# archive size or unpacked size that differs from the real archive fails here.
+# No other lane fetches all five, and they weigh about 5 GB, so the job runs
+# only when the catalogue, its tool or this workflow changes, or on dispatch.
+
+name: Ollama release pin
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - '.github/workflows/ollama-release-pin.yml'
+      - 'static/ergopti_plus/_shared/ai/data/ollama_release.json'
+      - 'tools/build/pin-ollama-release.cjs'
+  pull_request:
+    branches:
+      - dev
+      - main
+    paths:
+      - '.github/workflows/ollama-release-pin.yml'
+      - 'static/ergopti_plus/_shared/ai/data/ollama_release.json'
+      - 'tools/build/pin-ollama-release.cjs'
+
+concurrency:
+  group: ollama-release-pin-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-pinned-archives:
+    name: 'Measure the pinned Ollama archives'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Download the pinned archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          archives="$RUNNER_TEMP/ollama-archives"
+          mkdir -p "$archives"
+          catalogue='static/ergopti_plus/_shared/ai/data/ollama_release.json'
+          version="$(node -p "require('./$catalogue').version")"
+          node -e "for (const a of Object.values(require('./$catalogue').assets)) console.log(a.filename)" |
+            while IFS= read -r filename; do
+              curl --fail --silent --show-error --location --retry 3 \
+                --output "$archives/$filename" \
+                "https://github.com/ollama/ollama/releases/download/v$version/$filename"
+            done
+          echo "ERGOPTI_OLLAMA_ARCHIVES=$archives" >> "$GITHUB_ENV"
+
+      - name: Check every pinned digest, size and unpacked size
+        run: node tools/build/pin-ollama-release.cjs --archives "$ERGOPTI_OLLAMA_ARCHIVES" --check

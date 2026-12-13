@@ -216,9 +216,10 @@ phase=… reason=… errno=…`, closed words only); Linux the installer's reaso
   the regular files of the archive it seals. `tools/build/pin-ollama-release.cjs`
   measures the official archives from their listing (the zip central
   directory, the tar headers behind gzip or zstd, pax sizes included), with
-  `--check` and `--write`; it is proven on synthetic archives only. The five
-  official values are provisional, three times the archive, until the tool
-  runs on the real archives in CI (TODO). The shared rule is archive +
+  `--check` and `--write`. The five official values are its `--write` output
+  on the real v0.40.6 archives (2026-12-13), and
+  `.github/workflows/ollama-release-pin.yml` downloads those archives and
+  runs its `--check` whenever the catalogue or the tool changes. The shared rule is archive +
   unpacked + margin (`fits` in `install_errors.lua`, `install_errors.ahk` and
   `managed_ollama_runtime.py`). For a pull, `ollama_install_errors.json` maps
   the pull class `no_space` to the install class `disk_full`, whose pull

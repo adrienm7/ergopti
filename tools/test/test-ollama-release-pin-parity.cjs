@@ -44,9 +44,9 @@ const BRIDGE = 'static/ergopti_plus/_shared/core/network/native/go/native_http';
 
 // Independent transcription of the official v0.40.6 release (its sha256sum.txt,
 // cross-checked by streaming each asset through SHA-256) and of its tag commit.
-// The third value of an asset is its unpacked size. TODO(OLL-14): provisional,
-// three times the archive, until tools/build/pin-ollama-release.cjs runs on the
-// real archives in CI and its --write output replaces them.
+// The third value of an asset is its unpacked size, measured on the real
+// archives by tools/build/pin-ollama-release.cjs --write (OLL-14) and checked
+// against them by .github/workflows/ollama-release-pin.yml.
 const PINNED = {
 	version: '0.40.6',
 	source_commit: '2476d5ead197abe04629651028f83d48dc75d2b2',
@@ -54,27 +54,27 @@ const PINNED = {
 		'macos-universal': [
 			'b2b55434865a668decb494110d7fd970eed3ecc8837be2872f672ccbb95df974',
 			174459907,
-			523379721
+			565969764
 		],
 		'linux-amd64': [
 			'c164ab8b1b28e2a247c29719b8e404c423c5b83ae64c3ab4e59d50c7ff7fc5e0',
 			1438364593,
-			4315093779
+			2255073730
 		],
 		'linux-arm64': [
 			'0a279d9428ad17b06fdb7dddf3b059b2c148433585fa3b30676a102fc459bb9f',
 			1560414226,
-			4681242678
+			2254793204
 		],
 		'windows-amd64': [
 			'e359637575302f288d76c0007c408a4be9c7376d59c4f28684d63b232a44b427',
 			1471164488,
-			4413493464
+			1942921587
 		],
 		'windows-arm64': [
 			'82cace1a134f88e7e7092dcf79304eff5950b88dbfabc03f19be09f8be20ee65',
 			210482819,
-			631448457
+			316548505
 		]
 	}
 };
@@ -229,6 +229,22 @@ check('every pinned asset names its unpacked size (oll-14)', () => {
 	for (const [id, asset] of Object.entries(release.assets)) {
 		assert.ok(Number.isSafeInteger(asset.unpacked_bytes) && asset.unpacked_bytes > 0, id);
 	}
+});
+
+// The pins are only as good as the job that measures the real archives: it must
+// run whenever the catalogue or the tool changes, fetch every pinned asset and
+// fail on any drift, with no step forgiven.
+check('a CI job checks the pins against the downloaded archives (oll-14)', () => {
+	const workflow = read('.github/workflows/ollama-release-pin.yml');
+	for (const watched of [RELEASE, 'tools/build/pin-ollama-release.cjs'])
+		assert.equal(workflow.split(`- '${watched}'`).length - 1, 2, watched);
+	assert.match(workflow, /releases\/download\/v\$version\/\$filename/);
+	assert.match(workflow, /Object\.values\(require\('\.\/\$catalogue'\)\.assets\)/);
+	assert.match(
+		workflow,
+		/node tools\/build\/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n/
+	);
+	assert.doesNotMatch(workflow, /continue-on-error|\|\| true|--write/);
 });
 
 // ========================================
