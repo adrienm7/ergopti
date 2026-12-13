@@ -4867,6 +4867,33 @@ jobs:
           fi
         timeout-minutes: 5
 
+      # WCAG 1.4.1 and 1.4.6: the hotstring preview's category glyphs drawn by
+      # the production cairo path into an image, on the plain panel and a tint
+      # of every 30° of hue, and measured on their pixels (each glyph in a
+      # font, inside its chip, 7:1 against it). DejaVu Sans drew ✎ thinner
+      # than a pixel, at 4.8:1, until the glyph was outlined.
+      - name: The preview's category glyphs read at 7:1 on their chips
+        if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
+        working-directory: static/ergopti_plus/linux
+        run: |
+          set -euo pipefail
+          receipt="$RUNNER_TEMP/stable-linux-e2e-suite.json"
+          node ../../../tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --receipt "$receipt"
+          mode="$(node ../../../tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --validate-scope-receipt "$receipt")"
+          if [ "$mode" = deferred ]; then
+              echo "[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed."
+          elif [ "$mode" = full ]; then
+          export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+          export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
+          export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
+          home="$(mktemp -d)"
+          export HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share"
+          dbus-run-session -- xvfb-run -a luajit tests/hardware/run_preview_bubble_pixels.lua
+          else
+              exit 1
+          fi
+        timeout-minutes: 5
+
       # window.setData is undefined in the settings window, so the host's
       # `if(window.setData)` guard discards every push. Seven explanations are
       # ruled out, and the informative one is the last: an explicit

@@ -85,14 +85,18 @@ local function fake_binding()
 	function cr:stroke() self.path = nil end
 	function cr:move_to(x, y) self.x, self.y = x, y end
 	function cr:line_to() end
+	-- A text drawn, whether shown or traced as a path (the chip's glyph is
+	-- filled and outlined).
+	local function drawn_text(context)
+		local w, h = layout:get_pixel_size()
+		ops[#ops + 1] = { kind = "text", text = layout.text, x = context.x, y = context.y, w = w, h = h }
+	end
 	local binding = {
 		Pango = { FontDescription = { from_string = function() return description end } },
 		PangoCairo = {
 			create_layout = function() return layout end,
-			show_layout = function(context)
-				local w, h = layout:get_pixel_size()
-				ops[#ops + 1] = { kind = "text", text = layout.text, x = context.x, y = context.y, w = w, h = h }
-			end,
+			show_layout = drawn_text,
+			layout_path = drawn_text,
 		},
 	}
 	return binding, ops, layout, cr

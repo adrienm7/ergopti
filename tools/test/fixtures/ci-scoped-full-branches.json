@@ -1475,6 +1475,12 @@
 		{
 			"file": ".github/workflows/ci-linux.yml",
 			"job": "e2e-linux",
+			"step": "The preview's category glyphs read at 7:1 on their chips",
+			"protocol": 10
+		},
+		{
+			"file": ".github/workflows/ci-linux.yml",
+			"job": "e2e-linux",
 			"step": "What each page raises while loading",
 			"protocol": 10
 		},
