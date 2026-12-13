@@ -2177,7 +2177,17 @@ text`); it reported the six states before the fix. It also stops
   longer rises over its prompt (8), and the health check's collection
   controls take a row of their own at 320 px while a small window
   scrolls instead of pinning a toolbar of buttons (13 zoom rows, 8
-  reading rows). Baselines: reading 22 elements, zoom 25.
+  reading rows). The model browser's groups unfold at 400 % (its
+  toolbar and footer left the table no height), and the hotstring
+  editor's saved notice takes a line under the list instead of covering
+  a row until the next key.
+- **The overlap measure sees an inert page's dialog.** While a
+  confirmation is open the hotstring editor makes its entry dialog and
+  the page inert; no hit test reaches an inert box, so a dialog line and
+  the list line under it both fell out of the stack and counted as drawn
+  over each other (31 rows). The measure lifts the inert attributes
+  while it hit-tests; its proof page gained the case the lift alone
+  would have miscounted. Baselines: reading 11 elements, zoom 1.
 - **The macOS preview glyph.** hs.canvas fills and outlines the chip's
   glyph as cairo does on Linux, from the shared `[layout] glyph_outline`;
   its pixels are still unmeasured.

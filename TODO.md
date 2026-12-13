@@ -227,10 +227,11 @@ baseline as violations go.
       and the hotstring editor's template list and bulk bar reflow at 320 px and 400 %: the reading baseline holds
       60 elements instead of 468 and the zoom baseline 38 instead of 2 059; since the twenty-fifth pass the
       action picker's title and headings wrap, the prompt editor's help no longer covers its prompt and the
-      health check reflows: the reading baseline holds 22 elements and the zoom baseline 25. Left: the macOS menu-bar menu in the
-      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`), and those 47 elements to
-      bring down (the hotstring editor's dialogs over the list, its save notice over the list, the action
-      picker's contents drawer, the model browser's unfolded state at 400 %, and the field report's and model
+      health check and the model browser reflow, the hotstring editor's saved notice has its own line, and the
+      overlap measure sees the dialog that an inert page lies under: the reading baseline holds 11 elements and
+      the zoom baseline 1. Left: the macOS menu-bar menu in the
+      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`), and those 12 elements to
+      bring down (the action picker's contents drawer over the list, and the field report's and model
       browser's reading rows, which measure 0 locally: lower them from the first CI run's « fewer » lines). The Studio's own strings are measured
       now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
       locale has a sentence of 30 words or more (the 224 rows the other 17 pinned were cut at their natural
