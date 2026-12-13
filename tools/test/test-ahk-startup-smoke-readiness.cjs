@@ -228,12 +228,26 @@ async function observe(source, root, scenario) {
 								);
 							// The AI-and-agent-off boot dumps its tray: the IA switch live, its
 							// settings rows greyed (nested ones too) and the agent's root row.
+							// The full boot selects the AI-off variant for the next boot,
+							// which settles on the off graph with the same submenus.
 							if (options.env.ERGOPTI_STARTUP_SMOKE_EXPECT_AI_OFF === '1') {
+								const variantBoot = path.basename(probe) === 'ai-off-variant';
 								fs.writeFileSync(path.join(probe, 'ai-off-agent-title.txt'), 'Agent\n');
 								fs.writeFileSync(
 									path.join(probe, 'ai-off-menus.txt'),
-									'root|0|0|Agent\nllm|0|0|Enabled\nllm|0|3|Model\nllm|0|3|Profiles\nllm|1|3|Default\n'
+									'root|0|0|Agent\nllm|0|0|Enabled\nllm|0|3|Model\nllm|0|3|Profiles\nllm|1|3|Default\n' +
+										'agent|0|0|Off\nagent|0|3|Connectors\n'
 								);
+								fs.writeFileSync(
+									path.join(probe, 'ai-off-variant.txt'),
+									variantBoot ? 'off|1' : 'full|1'
+								);
+								if (!variantBoot) {
+									const generated = path.join(options.cwd, '_generated');
+									fs.mkdirSync(path.join(generated, 'ai_off', 'ai'), { recursive: true });
+									fs.writeFileSync(path.join(generated, 'ai_off', 'ai', 'graph.ahk'), '');
+									fs.writeFileSync(path.join(generated, 'ai_off_menus.txt'), '');
+								}
 							}
 							if (fixture === 'suspend-marker')
 								fs.unlinkSync(path.join(probe, 'suspend_restore.marker'));
