@@ -930,7 +930,7 @@ default_activation_ms = 200
 # The longest tap-vs-hold delay, the global one or a key's own: the bound of
 # _shared/tap_hold/data/SCHEMA.md (0 < x <= 10 s). A longer one is warned and not
 # used. HS: keyboard/engine/runtime/defaults.lua tap_hold_max_timeout_ms. LX:
-# platform/remap/tap_hold_loader.lua and tap_hold_writer.lua. AHK:
+# tap_hold/engine/loader.lua and tap_hold_writer.lua. AHK:
 # keyboard/engine/keys/constants.ahk TapHoldsLoadTimings (TAPHOLD_MAX_ACTIVATION_SECONDS).
 max_activation_ms = 10000
 
@@ -944,7 +944,7 @@ one_shot_shift_timeout_ms = 2000
 # delay already allows; this leaves it a little more before the copy is sent
 # again, and the wait is a timer, never a sleep on the input thread.
 # AHK: keyboard/engine/keys/constants.ahk TAP_COPY_VERIFY_MS. HS: hotstrings/engine/expander/init.lua
-# build_tap_copy. LX: platform/remap/tap_hold_manager.lua.
+# build_tap_copy. LX: tap_hold/engine/manager.lua.
 copy_verify_ms = 300
 
 # Period of the watch that repaints the Tap-Holds menu title's status dot when
@@ -952,7 +952,7 @@ copy_verify_ms = 300
 # only reads in-memory state, like the AI title's watch (ai_health_watch_ms).
 # The tray's shortcut hints follow the same remap state at the same pace: they
 # name the right Option key only while the Karabiner rules are in force.
-# HS: ui/menu/menu_tap_holds.lua, menu/ui/builder/shortcut_hint.lua
+# HS: tap_hold/ui/menu_tap_holds.lua, menu/ui/builder/shortcut_hint.lua
 # (menu/ui/title_status.lua).
 title_status_watch_ms = 1000
 

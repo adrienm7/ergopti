@@ -116,7 +116,7 @@ _AOPR_IsUiSource(Path) {
 ; platform\<domain>\ is the home of a driver's OS bindings and has no adapters\
 ; role folder, so its files are the isolation layer as adapters\ is (decided by
 ; the coordinator on 2026-11-14, to review by the maintainer). Today's
-; platform\remap\ and tray\adapters\ are layer folders, not platform domains.
+; tap_hold\engine\ and tray\adapters\ are layer folders, not platform domains.
 _AOPR_PLATFORM_DOMAINS := ["desktop_focus", "focus", "input", "native", "system"]
 
 _AOPR_IsPlatformAdapter(Path) {

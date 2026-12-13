@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HOT_PATH = path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'modules', 'keymap');
+const HOT_PATH = path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'tap_hold', 'engine');
 // The keymap's prediction bridge, which owns both calls, lives with the ai
 // feature since the structure plan moved it out of modules/keymap.
 const BRIDGE = path.join(ROOT, 'static', 'ergopti_plus', 'macos', 'ai', 'engine', 'bridge.lua');

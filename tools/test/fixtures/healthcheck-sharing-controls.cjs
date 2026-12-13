@@ -138,8 +138,8 @@ exports.run = function run(root) {
 		'the layers file name is the layer vocabulary user_file'
 	);
 	for (const rel of [
-		'../windows/platform/remap/tap_hold_loader.ahk',
-		'../linux/platform/remap/tap_hold_loader.lua'
+		'../windows/tap_hold/engine/loader.ahk',
+		'../linux/tap_hold/engine/loader.lua'
 	])
 		assert.ok(
 			fs.readFileSync(path.join(shared, rel), 'utf8').includes(spec.file_names.tap_hold),

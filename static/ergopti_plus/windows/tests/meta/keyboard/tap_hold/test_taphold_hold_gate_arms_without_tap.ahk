@@ -14,7 +14,7 @@
 ; on the hold alone. Eight keys (CapsLock, Space, Escape, Enter, Backspace,
 ; Delete, Win) always did; Left Alt, Right Ctrl and Tab carried the conjunct.
 ;
-; SCOPE: source introspection. platform/remap/*.ahk register #HotIf hotkeys
+; SCOPE: source introspection. tap_hold/engine/*.ahk register #HotIf hotkeys
 ; at load and cannot be #Included by the headless runner, so the gate text is
 ; scanned instead of being exercised.
 ; ==============================================================================
@@ -53,7 +53,7 @@ _THG_PickerKeyIds() {
 ; =====================================================================
 
 _THG_HoldGatesDoNotRequireATapAction() {
-	Src := _DriverDirsConcat("platform/remap", "keyboard/engine")
+	Src := _DriverDirsConcat("tap_hold/engine", "keyboard/engine")
 	Ids := _THG_PickerKeyIds()
 	Assert(Ids.Length > 0,
 		"prerequisite: the tap-hold picker key ids must be derivable from _TH_KeyDefs — with none found this guard would check nothing")

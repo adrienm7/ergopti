@@ -115,7 +115,7 @@
 		"input_sources.lua, ~1 390 lines). Linux has nothing to install: the layout",
 		"is an XKB layout released on its own (Ergopti_xkb.zip), and the daemon reads",
 		"the session keymap through libxkbcommon. Three drivers, three different",
-		"meanings of 'install', and platform/remap is NOT the shared home it looks",
+		"meanings of 'install', and tap_hold/engine is NOT the shared home it looks",
 		"like — that directory is the remap ENGINE (tap-holds on Windows, Karabiner",
 		"on macOS, the in-daemon tap-hold engine on Linux since 2026-09-24, which",
 		"replaced kanata), a different capability that happens to sit next to this",

@@ -50,7 +50,7 @@ local function build(apply)
 	package.loaded["shortcuts.ui.menu.utils"] = {}
 	package.loaded["layouts.ui.menu.keyboard_slots"] = { provide_rows = function() return {} end }
 	package.loaded["menu.engine.manifest_reader"] = { default_for = function() return "★" end }
-	package.loaded["ui.menu.menu_tap_keys"] = { provide_rows = function() return {} end }
+	package.loaded["tap_hold.ui.menu_tap_keys"] = { provide_rows = function() return {} end }
 	package.loaded["shortcuts.ui.menu.shortcuts"] = nil
 	local MenuShortcuts = require("shortcuts.ui.menu.shortcuts")
 	MenuShortcuts.build({

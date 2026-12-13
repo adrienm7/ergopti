@@ -1,4 +1,4 @@
---- ui/menu/tap_holds_status.lua
+--- tap_hold/ui/tap_holds_status.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Holds Title Status
@@ -26,7 +26,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 
-local LOG = "ui.menu.tap_holds_status"
+local LOG = "tap_hold.ui.tap_holds_status"
 
 -- The statuses are the keys of the manifest's health_dot (menu.toml), as the
 -- AI title returns them; test_title_status checks each one has its glyph.

@@ -335,8 +335,8 @@ TestShortcuts_MenuItemsUseRegisterMenuItem() {
 	; the menu_dispatcher WM_COMMAND retry path and silently drops ~1 click in 3
 	; under AHK 2.0. All actionable shortcut menu items must go through
 	; RegisterMenuItem instead.
-	Src := _DriverDirsConcat("ui/menu", "shortcuts/ui/menu", "metrics/ui/menu", "layouts/ui/menu", "hotstrings/ui/menu", "gestures/ui/menu", "apps/ui/menu", "ai/ui/menu", "menu/ui/builder")
-	Assert(Src != "", "ui/menu must be readable")
+	Src := _DriverDirsConcat("tap_hold/ui", "shortcuts/ui/menu", "metrics/ui/menu", "layouts/ui/menu", "hotstrings/ui/menu", "gestures/ui/menu", "apps/ui/menu", "ai/ui/menu", "menu/ui/builder")
+	Assert(Src != "", "tap_hold/ui must be readable")
 	MenuShortcutsSrc := FileRead(A_ScriptDir . "\..\shortcuts\ui\menu\shortcuts.ahk", "UTF-8")
 	; TWO ways to be on the retry path, and the file must be on one of them. It
 	; used to call RegisterMenuItem directly; since 2026-08-08 its last actionable

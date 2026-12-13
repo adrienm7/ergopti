@@ -54,7 +54,7 @@ const PART_MODULES = new Set([
 	'menu.ui.builder.reload',
 	'shortcuts.ui.menu.shortcuts',
 	'menu.ui.builder.suspend',
-	'ui.menu.menu_tap_holds'
+	'tap_hold.ui.menu_tap_holds'
 ]);
 // The root's own module name, which it spells only in its LOG source.
 const ROOT_LOG = 'menu.ui.builder.builder';

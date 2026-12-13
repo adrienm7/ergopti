@@ -202,13 +202,13 @@ const JUDGED = [
 		why: 'the interpolation is the bounded wrap-symbols config path, never hotstring content.'
 	},
 	{
-		file: 'platform/remap/tap_hold_writer.ahk',
+		file: 'tap_hold/engine/writer.ahk',
 		match: "Atomic replacement of '{1}' failed: {2}.",
 		verdict: 'not-personal',
 		why: 'the interpolation is the bounded tap-hold config path plus filesystem error metadata, never hotstring content.'
 	},
 	{
-		file: 'platform/remap/tap_hold_writer.ahk',
+		file: 'tap_hold/engine/writer.ahk',
 		match: "Atomic replacement of '{1}' was refused.",
 		verdict: 'not-personal',
 		why: 'the interpolation is the bounded tap-hold config path, never hotstring content.'

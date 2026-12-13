@@ -511,7 +511,7 @@ function M.load_with_stubs(module_name, hs_overrides)
 	-- cached instance bound to a previous test's hs. Same rationale as text_utils.
 	loaded["layouts.engine.registry.install"] = nil
 	loaded["layouts.engine.input_sources"]  = nil
-	loaded["adapters.one_shot_shift"] = nil
+	loaded["tap_hold.one_shot_shift"] = nil
 	-- The console owner captures the native API and must follow the current stub.
 	loaded["diagnostics.ui.console_window"] = nil
 	-- The Accessibility adapter remembers which application left a read
@@ -1087,7 +1087,7 @@ local MODULE_FAMILIES = {
 		"ai.engine.bridge",
 		"ai.engine.api.context",
 		"layouts.engine.emulation.number_row_live",
-		"modules.keymap.one_shot_shift",
+		"tap_hold.engine.one_shot_shift",
 		"layouts.engine.pending_layout_activation",
 		"hotstrings.engine.expander.registry",
 		"hotstrings.engine.expander.registry_groups",

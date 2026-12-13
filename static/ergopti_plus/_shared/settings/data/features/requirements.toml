@@ -181,7 +181,7 @@ content = [
 "shortcuts/engine/manager.lua" = ["shortcuts.**"]
 # Ctrl+é as Ctrl+C and Ctrl+★ as Ctrl+<letter>: decided in the keyboard hook's consumption callback.
 "shortcuts/engine/accented_shortcuts.lua" = ["shortcuts.a_grave.*", "shortcuts.e_acute.*", "shortcuts.e_circ.*", "shortcuts.e_grave.*", "shortcuts.star.*"]
-"platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
+"tap_hold/engine/manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "metrics/engine/" = ["metrics.**"]
 # Game mode and chat mode: the state machine reads the keys and the held modifiers behind the grab.
 "layouts/engine/game_keys_focus.lua" = ["layout.game_chat_default_keys", "layout.game_chat_keys", "layout.game_chat_resync_key", "layout.game_chat_vision", "layout.game_chat_vision_interval_ms"]
@@ -206,7 +206,7 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 "hotstrings/engine/template/runner.lua" = ["hotstrings.**"]
 "hotstrings/engine/dynamic/" = ["hotstrings.dynamic.*"]
 "shortcuts/engine/manager.lua" = ["shortcuts.**"]
-"platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
+"tap_hold/engine/manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "gestures/engine/combo_emitter.lua" = ["gestures.**"]
 
 [detection.linux.uinput.plumbing]

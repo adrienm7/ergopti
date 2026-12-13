@@ -424,7 +424,8 @@ function inventory(driver) {
 // The rules on the shapes they must tell apart.
 {
 	const lua = (text) => sitesOf('f.lua', text, '.lua').map((s) => s.split(' ')[1]);
-	const ahk = (text) => sitesOf('windows/ui/menu/f.ahk', text, '.ahk').map((s) => s.split(' ')[1]);
+	const ahk = (text) =>
+		sitesOf('windows/tap_hold/ui/f.ahk', text, '.ahk').map((s) => s.split(' ')[1]);
 	assert.deepEqual(lua('rows[#rows + 1] = { label = i18n.get("menu.x"), action = go }'), [
 		'static'
 	]);
@@ -462,7 +463,7 @@ const DRIVERS = ['windows', 'macos', 'linux'];
 // minimum against the immutable pre-migration oracle, not the migration debt.
 const FLOORS = { windows: 20, macos: 20, linux: 20 };
 const LEGACY_PATH = path.join(__dirname, 'fixtures', 'native-menu-census-legacy.json');
-const LEGACY_SHA256 = 'e55983bf0bc6b3d222b7a2faadd2ab2e2274962e9e02ca1a53d73f7490577198';
+const LEGACY_SHA256 = 'dbf234778bdd6a86f6516b615074ac2415c6a2eaf987d79d21f084120395cbb9';
 const legacyBytes = fs.readFileSync(LEGACY_PATH);
 assert.equal(
 	crypto.createHash('sha256').update(legacyBytes).digest('hex'),

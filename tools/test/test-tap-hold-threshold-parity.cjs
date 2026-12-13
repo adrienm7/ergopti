@@ -120,7 +120,7 @@ if (
 }
 if (
 	/TAPHOLD_DEFAULT_ACTIVATION_SECONDS\s*:=\s*[0-9.]+\s*$/m.test(
-		read('windows', 'platform', 'remap', 'tap_hold_loader.ahk')
+		read('windows', 'tap_hold', 'engine', 'loader.ahk')
 	)
 ) {
 	errors.push(
@@ -131,7 +131,7 @@ if (
 // Linux and macOS read the registry value, never a literal of their own.
 if (
 	!/GLOBAL_DEFAULT_SECONDS\s*=\s*require\("core\.timing\.engine\.timings"\)\.ms\("tap_hold", "default_activation_ms"\)/.test(
-		read('linux', 'platform', 'remap', 'tap_hold_loader.lua')
+		read('linux', 'tap_hold', 'engine', 'loader.lua')
 	)
 ) {
 	errors.push(
@@ -206,9 +206,15 @@ if (/"platforms"/.test(useGlobal)) {
 	);
 }
 for (const [file, needles] of [
-	['windows/ui/menu/menu_taphold.ahk', ['WriteTapHoldGlobalDuration', 'WriteTapHoldDurationReset']],
+	[
+		'windows/tap_hold/ui/menu_taphold.ahk',
+		['WriteTapHoldGlobalDuration', 'WriteTapHoldDurationReset']
+	],
 	['linux/menu/ui/builder/builder.lua', ['set_global_threshold', 'tap_hold_key_delay_use_global']],
-	['macos/ui/menu/menu_tap_holds.lua', ['set_tap_hold_timeout', 'tap_hold_key_delay_use_global']]
+	[
+		'macos/tap_hold/ui/menu_tap_holds.lua',
+		['set_tap_hold_timeout', 'tap_hold_key_delay_use_global']
+	]
 ]) {
 	const text = read(file);
 	for (const needle of needles) {

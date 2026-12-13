@@ -12,11 +12,11 @@ one OS to another works as it did, Cmd versus Ctrl aside.
 | `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, macOS `[karabiner]`                                                                      |
 | `config.toml`   | every `[[features.*]]` row: `[tap_holds]` `enabled`, `lone_modifier_tap_max_ms`, `sticky_timeout_ms`; the whole `[mod_combos]`; `[category_enabled]`; `[shortcuts.key_combination_*]` |
 
-| Driver  | File                                 | Reader and writer                                                                                                             |
-| ------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Linux   | `<config>/tap_hold.toml`             | `platform/remap/tap_hold_loader.lua`, `tap_hold_writer.lua`, `infra/tap_hold_scope.lua`                                       |
-| macOS   | `<config>/hammerspoon/tap_hold.toml` | `keyboard/engine/runtime/config.lua` through `platform/remap/tap_hold_file.lua` and `_shared/tap_hold/engine/shared_file.lua` |
-| Windows | `<config>/tap_hold.toml`             | `platform/remap/tap_hold_loader.ahk`, `tap_hold_writer.ahk`, `tap_hold_migration.ahk`                                         |
+| Driver  | File                                 | Reader and writer                                                                                                     |
+| ------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Linux   | `<config>/tap_hold.toml`             | `tap_hold/engine/loader.lua`, `tap_hold_writer.lua`, `tap_hold/engine/scope.lua`                                      |
+| macOS   | `<config>/hammerspoon/tap_hold.toml` | `keyboard/engine/runtime/config.lua` through `tap_hold/engine/file.lua` and `_shared/tap_hold/engine/shared_file.lua` |
+| Windows | `<config>/tap_hold.toml`             | `tap_hold/engine/loader.ahk`, `tap_hold_writer.ahk`, `tap_hold_migration.ahk`                                         |
 
 `tap_hold.schema.json` (in `_shared/settings/data/config_schema/`) is the JSON Schema of
 the file; `shared_file.toml` beside this page is the part of this

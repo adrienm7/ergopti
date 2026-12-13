@@ -343,7 +343,7 @@ Test("LLM accept meta: every direct injection/accept call site is enumerated (AH
 _TLTSH_EveryTabProducerUsesTheGuardedWrapper() {
 	DriverSrc := _DriverSourceNoComments()
 	GestureSrc := _DriverDirsConcat("gestures/engine", "gestures/adapters")
-	RemapSrc := _DriverDirsConcat("platform/remap", "keyboard/engine")
+	RemapSrc := _DriverDirsConcat("tap_hold/engine", "keyboard/engine")
 
 	; The physical Tab accepts only through the SC00F handlers, which declare
 	; their provenance to the policy directly (_TabAcceptVisiblePrediction)

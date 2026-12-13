@@ -211,7 +211,7 @@ helpers.describe("healthcheck (linux): the features the page lists", function()
 	-- no key, the runtime switch stayed on, and the page read « Tap-Holds: on ».
 	for _, case in ipairs({ { feature = false, runtime = true }, { feature = true, runtime = true } }) do
 		helpers.it("reports the tap-hold feature state the tray shows, feature=" .. tostring(case.feature), function()
-			local name = "platform.remap.tap_hold_manager"
+			local name = "tap_hold.engine.manager"
 			local previous = package.loaded[name]
 			package.loaded[name] = {
 				is_enabled = function() return case.runtime end,

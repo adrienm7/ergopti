@@ -117,7 +117,7 @@ function M.new(options)
 		local containers = config.select == nil and Preferences.SHORTCUT_CONTAINERS or nil
 		-- [mod_combos] lives in tap_hold.toml and the key combinations' master
 		-- is a remap state row: the remap engine applies the Shortcuts scope's
-		-- combination section and master itself (platform/remap
+		-- combination section and master itself (tap_hold/engine
 		-- REMAP_SCOPE_SECTIONS), so this config.toml transaction leaves both.
 		local narrowed = config.select
 		config.select = function(path)

@@ -775,6 +775,7 @@ const ahkSourceDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/windows/gestures/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/gestures/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/ui'),
+	join(REPO_ROOT, 'static/ergopti_plus/windows/tap_hold/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/metrics/ui/menu'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/metrics/ui/wpm'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/layouts/ui'),
@@ -813,6 +814,7 @@ const ahkAll = [
 // file count and passes.
 const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/macos/adapters'),
+	join(REPO_ROOT, 'static/ergopti_plus/macos/tap_hold'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/shortcuts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/layouts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/keyboard/adapters'),
@@ -887,6 +889,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/linux/core/events'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/core/crypto'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/infra'),
+	join(REPO_ROOT, 'static/ergopti_plus/linux/tap_hold/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/shortcuts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/metrics/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/layouts/engine'),
@@ -909,6 +912,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/linux/keyboard/engine/layers'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/gestures/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/ui'),
+	join(REPO_ROOT, 'static/ergopti_plus/linux/tap_hold/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/shortcuts/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/metrics/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/layouts/ui'),

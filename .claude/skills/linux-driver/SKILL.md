@@ -132,7 +132,7 @@ runner cannot answer.
 - **`tap_hold_writer.lua`** writes only the keys the user changed, through the
   shared TOML codec, via temp file then rename, and refuses to overwrite a file
   that does not parse. Then it reloads the manager. The section-wide restore
-  and clear are not writer commands: `infra/tap_hold_scope.lua` renders them
+  and clear are not writer commands: `tap_hold/engine/scope.lua` renders them
   through `render_scope()` (the preset written explicitly, never inherited)
   and publishes both files in the shared scope transaction.
 - **`tap_hold_manager.lua`** is the single owner of "is a tap-hold active":

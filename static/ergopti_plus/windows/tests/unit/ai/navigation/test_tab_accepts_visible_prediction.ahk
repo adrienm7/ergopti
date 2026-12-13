@@ -121,7 +121,7 @@ Test("LLM accept: no hotkey is named by the Tab key while SC00F hotkeys exist (l
 	_LTAV_NoHotkeyIsNamedByTheTabKey)
 
 _LTAV_AcceptanceVariantOwnsTheKeyWithoutTapHold() {
-	Src := _StripFullLineComments(_DriverDirsConcat("platform/remap", "keyboard/engine"))
+	Src := _StripFullLineComments(_DriverDirsConcat("tap_hold/engine", "keyboard/engine"))
 	Variants := _LTAV_Variants(Src, "SC00F")
 	Exact := []
 	for Variant in Variants {

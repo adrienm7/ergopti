@@ -12,7 +12,7 @@
 
 ; Regression: A_MaxHotkeysPerInterval set inside *WheelUp/WheelDown hotkey bodies
 TestAuditV4_MaxHotkeysNotInHotkey() {
-	Src := _DriverDirsConcat("platform/remap", "keyboard/engine")
+	Src := _DriverDirsConcat("tap_hold/engine", "keyboard/engine")
 
 	; The bug: assignment inside *WheelUp:: and *WheelDown:: hotkey bodies — only
 	; takes effect after the first wheel event, too late to suppress the warning.

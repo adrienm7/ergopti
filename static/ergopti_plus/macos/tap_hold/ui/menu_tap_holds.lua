@@ -1,4 +1,4 @@
---- ui/menu/menu_tap_holds.lua
+--- tap_hold/ui/menu_tap_holds.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Holds Menu
@@ -48,7 +48,7 @@ local ConfigKeys = require("settings.engine.keys")
 
 local ValueCheck = require("settings.engine.value_check")
 local TitleStatus = require("menu.ui.title_status")
-local TapHoldsStatus = require("ui.menu.tap_holds_status")
+local TapHoldsStatus = require("tap_hold.ui.tap_holds_status")
 local Timings = require("core.timing.engine.timings")
 
 -- The title's status dot outlives the build that painted it: the runtime turns

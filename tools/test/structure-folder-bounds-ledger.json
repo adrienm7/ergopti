@@ -40,7 +40,7 @@
 	},
 	"macos.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
-		"entries": ["macos/modules/keymap"]
+		"entries": ["macos/ui/menu"]
 	},
 	"macos.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",
@@ -92,7 +92,7 @@
 	},
 	"linux.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
-		"entries": ["linux/native"]
+		"entries": ["linux/native", "linux/ui/menu"]
 	},
 	"linux.tests_oversized": {
 		"reason": "A tests folder above 40 entries, measured when the structure plan was written; its plan step splits it.",

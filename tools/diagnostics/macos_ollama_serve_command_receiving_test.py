@@ -65,6 +65,7 @@ class EmittedServeCommand(unittest.TestCase):
                 "static/ergopti_plus/macos/ai/engine/bootstrap",
                 "static/ergopti_plus/macos/ai/engine/ollama",
                 "static/ergopti_plus/macos/platform",
+                "static/ergopti_plus/macos/tap_hold/engine",
                 "static/ergopti_plus/macos/keyboard/adapters/karabiner",
                 "static/ergopti_plus/macos/keyboard/adapters/runtime",
                 "static/ergopti_plus/macos/keyboard/engine",

@@ -411,7 +411,7 @@ host's. GNOME shows no tray icon without an AppIndicator extension. Action: prov
 ### project-linux-tap-holds-run-in-the-daemon
 
 Since 2026-09-24 the Linux tap-holds and navigation layer run in the daemon
-(`platform/remap/tap_hold_engine.lua`, installed by `tap_hold_manager` through
+(`tap_hold/engine/engine.lua`, installed by `tap_hold_manager` through
 `keyboard_hook.set_remapper`, which releases every held key on swap, pause and
 stop). They replaced kanata, which needed glibc 2.39 (absent on Debian 12 and
 Ubuntu 22.04), was never started by the daemon, and broke its whole config on

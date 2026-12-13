@@ -241,7 +241,7 @@ english_magickey = "EnglishMagicKey"
 # could not start; a click explains what is degraded and what to do. A log
 # warning was the only trace before. Its builder stages nothing while the core
 # runs, and then the separator below is not drawn either. macOS shows the same
-# glyph on its Tap-Holds title (ui/menu/tap_holds_status.lua), and Linux draws
+# glyph on its Tap-Holds title (tap_hold/ui/tap_holds_status.lua), and Linux draws
 # its problem rows in its tray adapter (core/ui/engine/component_status.lua).
 [[menu.top_level]]
 type = "command"

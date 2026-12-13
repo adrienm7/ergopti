@@ -12,14 +12,14 @@
 # windows/tests/unit/keyboard/engine/tap_hold/test_shared_file.ahk.
 # Each suite pins its own tap_hold.toml byte for byte, its own config.toml rows
 # as values, and reads every pair with its own readers:
-#   - [reads.<name>.linux]: platform/remap/tap_hold_loader.lua, the effective
+#   - [reads.<name>.linux]: tap_hold/engine/loader.lua, the effective
 #     keys (a key without a delay of its own takes the global one), and under
 #     `mod_combos` what shortcuts/engine/key_combinations.lua reads of the key
 #     combinations (its third slots; an absent section is the manifest's
 #     defaults, no combination);
 #   - [reads.<name>.hs]: keyboard/engine/runtime/config.lua load_user_config(), the
 #     state fields and bindings under the macOS ids;
-#   - [reads.<name>.ahk]: platform/remap/tap_hold_loader.ahk, the keys under the
+#   - [reads.<name>.ahk]: tap_hold/engine/loader.ahk, the keys under the
 #     shared ids, the global delay, and the config.toml rows the Windows
 #     driver reads.
 #

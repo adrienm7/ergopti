@@ -502,7 +502,7 @@ function M.production_deps(ports)
 			return Pause.is_initialised() and Pause.switcher() or nil
 		end,
 		set_game = function(game)
-			local TapHolds = require("platform.remap.tap_hold_manager")
+			local TapHolds = require("tap_hold.engine.manager")
 			if TapHolds.is_initialized() and TapHolds.set_game(game) ~= true then
 				Logger.error(LOG, "The tap-holds could not follow the game focus.")
 			end

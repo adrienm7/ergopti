@@ -36,7 +36,7 @@ const PRESET = TOML.parse(read(shared('layouts', 'data', 'layers.recommended.tom
 const WINDOWS_NAV = read(
 	path.join(DRIVERS, 'windows', 'keyboard', 'engine', 'layers', 'nav_layer_save.ahk')
 );
-const LINUX_ENGINE = read(path.join(DRIVERS, 'linux', 'platform', 'remap', 'tap_hold_engine.lua'));
+const LINUX_ENGINE = read(path.join(DRIVERS, 'linux', 'tap_hold', 'engine', 'engine.lua'));
 const MACOS_NAV_LAYER = read(
 	path.join(DRIVERS, 'macos', 'keyboard', 'engine', 'layers', 'nav_layer.lua')
 );

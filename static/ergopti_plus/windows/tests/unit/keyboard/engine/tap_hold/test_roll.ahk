@@ -8,7 +8,7 @@
 ; soon as Space went down, so a letter struck before Space came up was typed
 ; under it (« fonctionnerA ussi », 2026-10-01). A typing key that keeps its own
 ; key on a tap is now decided by the order of the releases
-; (platform/remap/tap_hold_roll.ahk). The owner and the thread of the key
+; (tap_hold/engine/roll.ahk). The owner and the thread of the key
 ; struck during its wait are driven here in the order AutoHotkey runs them:
 ; the key's thread runs inside the owner's wait, which is where it interrupts.
 ; ==============================================================================
@@ -390,7 +390,7 @@ _THR_Wiring() {
 	RollAt := RegExMatch(Remap, "m)^#Include \S*/tap_hold_roll_keys\.ahk$")
 	Assert(RollAt > 0 and RollAt < RegExMatch(Remap, "m)^#Include \S*/capslock\.ahk$"),
 		"the roll hotkeys must be created before every key file's own: the earliest-created eligible variant fires")
-	Roll := FSReadStrict(A_ScriptDir . "\..\platform\remap\tap_hold_roll_keys.ahk")
+	Roll := FSReadStrict(A_ScriptDir . "\..\tap_hold\engine\roll_keys.ahk")
 	Assert(InStr(Roll, "#HotIf TapHoldRollUndecided() and not LayerEnabled`n") > 0,
 		"the character keys wait only while a key is undecided, and stand down under the layer")
 	NativeAt := InStr(Roll, "#HotIf TapHoldRollUndecided() and not LayerEnabled and not TapHoldKanaAltGrHeld()`n")

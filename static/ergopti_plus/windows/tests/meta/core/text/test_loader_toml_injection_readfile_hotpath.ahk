@@ -66,7 +66,7 @@ _LTI_FuncBody(Src, FuncDef) {
 ; ==================================================
 
 _LTI_WriteTapHoldTomlIsAtomic() {
-	Src := _LTI_ReadSource("tap_hold_writer.ahk")
+	Src := _LTI_ReadSource("writer.ahk")
 	Seg := _DriverFuncBody("_TH_WriteTapHoldToml")
 	Assert(Seg != "", "_TH_WriteTapHoldToml declaration must exist in tap_hold_writer.ahk")
 	Assert(InStr(Seg, "FileDelete(Path)") == 0,
@@ -79,7 +79,7 @@ _LTI_WriteTapHoldTomlIsAtomic() {
 Test("tap_hold_writer: _TH_WriteTapHoldToml uses durable atomic replacement (loader-toml-injection-readfile-hotpath)", _LTI_WriteTapHoldTomlIsAtomic)
 
 _LTI_WriteTapHoldDisabledIsAtomic() {
-	Src := _LTI_ReadSource("tap_hold_writer.ahk")
+	Src := _LTI_ReadSource("writer.ahk")
 	Seg := _DriverFuncBody("_TH_WriteTapHoldDisabled")
 	CommitSeg := _DriverFuncBody("_TH_CommitTapHoldMutation")
 	Assert(Seg != "", "_TH_WriteTapHoldDisabled declaration must exist in tap_hold_writer.ahk")

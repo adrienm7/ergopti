@@ -8,10 +8,10 @@
 # as a template that only affects fresh installs.
 #
 # The loaders read two namespaces, and Windows and Linux apply the same rules:
-#   - Windows  platform/remap/tap_hold_loader.ahk parses [tap_hold.*] here when
+#   - Windows  tap_hold/engine/loader.ahk parses [tap_hold.*] here when
 #              the user tap_hold.toml sets [tap_hold] inherit_defaults = true,
 #              then merges the user file on top PER KEY and per field.
-#   - Linux    platform/remap/tap_hold_loader.lua does the same: with
+#   - Linux    tap_hold/engine/loader.lua does the same: with
 #              inherit_defaults = true the user file is laid over these keys key
 #              by key and field by field; without it the file starts from no
 #              shipped key at all (an empty file is the keyboard's own behaviour).
@@ -78,7 +78,7 @@
 # (depth-first, left to right — ctrl, ctrl+shift, ctrl+shift+alt, …), then one
 # entry per layer.
 #
-# It lived in windows/platform/remap/tap_hold_writer.ahk until 2026-08-08, as a
+# It lived in windows/tap_hold/engine/writer.ahk until 2026-08-08, as a
 # hardcoded array whose comment said it "mirrors _shared/menu/data/
 # menu_manifest.json hold_options" — a key that has never existed in that file.
 # So the canonical list was a copy pointing at nothing, and the two Lua drivers
@@ -231,9 +231,9 @@ hold_modifier = "alt"
 # the hand each belongs to. One entry is one physical key; its `id` is a key of
 # _shared/layouts/data/keycodes/key_names.json, which names it in every row on every
 # driver (« Ctrl gauche », « Maj droite »), never this file. A driver that has it names it by the id its own engine uses — `ahk` for
-# Windows (the keys platform/remap/*.ahk arm), `hs` for macOS
+# Windows (the keys tap_hold/engine/*.ahk arm), `hs` for macOS
 # (keyboard/data/tap_hold_keys.json), `linux` for Linux (KEY_CODES of
-# platform/remap/tap_hold_engine.lua) — and a driver without it has no id. The
+# tap_hold/engine/engine.lua) — and a driver without it has no id. The
 # Tap-Hold submenu lists a driver's keys in this order under two headers,
 # « Main gauche (tap / hold) » and « Main droite (tap / hold) », picked by `hand`.
 #

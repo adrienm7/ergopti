@@ -140,7 +140,6 @@ graph TD
         MACOS_native_bootstrap_pty["NativeBootstrapPty.lua"]
         MACOS_native_python_probe["NativePythonProbe.lua"]
         MACOS_network_watcher["NetworkWatcher.lua"]
-        MACOS_one_shot_shift["OneShotShift.lua"]
         MACOS_own_window["OwnWindow.lua"]
         MACOS_owned_program_runner["OwnedProgramRunner.lua"]
         MACOS_physical_context_probe["PhysicalContextProbe.lua"]

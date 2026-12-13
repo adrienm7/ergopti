@@ -67,7 +67,7 @@ calls:core shortcuts/engine/win.ahk 4
 calls:core shortcuts/engine/take_note.ahk 1
 calls:core modules/updater/asset_signature.ahk 3
 calls:core modules/updater/self_update.ahk 1
-calls:core platform/remap/tap_hold_loader.ahk 1
+calls:core tap_hold/engine/loader.ahk 1
 calls:core settings/engine/registry.ahk 5
 calls:ui ai/ui/menu/api_entries.ahk 1
 calls:ui ai/ui/menu/menu_main.ahk 2
@@ -184,7 +184,7 @@ families:core keyboard/engine/keys/rctrl.ahk 14
 families:core keyboard/engine/keys/rshift.ahk 7
 families:core keyboard/engine/keys/space.ahk 8
 families:core keyboard/engine/keys/tab.ahk 14
-families:core platform/remap/tap_hold_roll_keys.ahk 4
+families:core tap_hold/engine/roll_keys.ahk 4
 families:core keyboard/engine/keys/win.ahk 8
 families:core settings/engine/io.ahk 1
 families:ui ai/ui/menu/_index.ahk 1

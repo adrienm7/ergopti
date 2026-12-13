@@ -79,7 +79,8 @@ const DRIVER_SUBDIRS = [
 	'keyboard',
 	'layouts',
 	'metrics',
-	'shortcuts'
+	'shortcuts',
+	'tap_hold'
 ];
 
 /** Supported target languages. */

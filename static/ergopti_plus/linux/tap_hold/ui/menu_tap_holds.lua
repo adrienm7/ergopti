@@ -1,4 +1,4 @@
---- ui/menu/menu_tap_holds.lua
+--- tap_hold/ui/menu_tap_holds.lua
 
 --- ==============================================================================
 --- MODULE: Linux Menu Tap-Hold Submenu
@@ -20,7 +20,7 @@ local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 local show_error = require("menu.ui.builder.dialogs").show_error
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 
-local LOG = "ui.menu.menu_tap_holds"
+local LOG = "tap_hold.ui.menu_tap_holds"
 
 --- Reads typed text through the shared value check. A refusal is logged and
 --- shown with the localized text naming the accepted range, and nothing is
@@ -101,7 +101,7 @@ local function _build_tap_holds(ctx)
 		if not declared or #declared ~= 1 then return nil end
 		return declared[1]
 	end
-	local Writer = require("platform.remap.tap_hold_writer")
+	local Writer = require("tap_hold.engine.writer")
 	local HoldOptions = require("tap_hold.engine.hold_options")
 	local KeyCatalog = require("tap_hold.engine.key_catalog")
 
@@ -124,7 +124,7 @@ local function _build_tap_holds(ctx)
 		if not ok or type(scope) ~= "function" then return nil end
 		local function ports_current()
 			return ctx.tap_holds == th and th.capture_configuration_edit == capture_edit
-				and package.loaded["platform.remap.tap_hold_writer"] == Writer and Writer[setter_name] == setter
+				and package.loaded["tap_hold.engine.writer"] == Writer and Writer[setter_name] == setter
 		end
 		local function current()
 			if not ports_current() then return false end
@@ -248,13 +248,13 @@ local function _build_tap_holds(ctx)
 	local function ask_global_delay(current_ms)
 		local guard, setter = edit_guard("set_global_threshold")
 		if not guard then changed(false); return false end
-		local default_ms = math.floor(require("platform.remap.tap_hold_loader").GLOBAL_DEFAULT_SECONDS * 1000 + 0.5)
+		local default_ms = math.floor(require("tap_hold.engine.loader").GLOBAL_DEFAULT_SECONDS * 1000 + 0.5)
 		return prompt_text_async(i18n_safe("menu.tapholds.tap_hold_dialog_title"),
 			string.format(i18n_safe("menu.tapholds.tap_hold_dialog_prompt"), default_ms),
 			tostring(current_ms), function(value)
 				if value == nil then return nil end
 				local seconds = read_typed(require("settings.engine.value_check").KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS, value,
-					require("platform.remap.tap_hold_loader").GLOBAL_DEFAULT_SECONDS)
+					require("tap_hold.engine.loader").GLOBAL_DEFAULT_SECONDS)
 				if seconds == nil then return false end
 				return commit_typed(guard, function() return setter(seconds, guard) end)
 			end) == true
@@ -422,7 +422,7 @@ local function _build_tap_holds(ctx)
 	-- acknowledging the candidate before it is published.
 	local function apply_scope(mode)
 		-- Runs while paused: a pause stops typing, not configuration (EDD-1).
-		local committed = require("infra.tap_hold_scope").apply(mode)
+		local committed = require("tap_hold.engine.scope").apply(mode)
 		changed(committed)
 		return committed
 	end

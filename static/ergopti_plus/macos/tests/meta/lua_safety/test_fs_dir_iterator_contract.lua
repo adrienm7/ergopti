@@ -68,6 +68,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "layouts",
 	DRIVER_ROOT .. "metrics",
 	DRIVER_ROOT .. "shortcuts",
+	DRIVER_ROOT .. "tap_hold",
 	helpers.shared(""),
 }
 

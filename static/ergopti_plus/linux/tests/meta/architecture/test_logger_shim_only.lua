@@ -36,7 +36,7 @@ local DRIVER_ROOT = helpers.driver_root()
 
 -- Production directories to scan — deliberately excludes tests/ (this file
 -- mentions the forbidden pattern in prose) and vendor/ (third-party code).
-local SCAN_DIRS = { "modules", "platform", "core", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "keyboard", "layouts", "metrics", "shortcuts" }
+local SCAN_DIRS = { "modules", "platform", "core", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold" }
 
 -- The forbidden require, in both quote styles AHK/Lua authors might type.
 local FORBIDDEN_PATTERNS = {

@@ -764,7 +764,7 @@ local STICKY_TOKENS = { cmd = { "super" }, option = { "alt" }, ctrl = { "ctrl" }
 function M.sticky_codes(action_id)
 	local rest = type(action_id) == "string" and action_id:match("^sticky_(.+)$")
 	if not rest then error("not a sticky action: " .. tostring(action_id), 2) end
-	local Codes = require("platform.remap.tap_hold_engine").STICKY_MODIFIER_CODES
+	local Codes = require("tap_hold.engine.engine").STICKY_MODIFIER_CODES
 	local codes = {}
 	for token in rest:gmatch("[^_]+") do
 		local names = STICKY_TOKENS[token]

@@ -110,7 +110,7 @@ end
 --- or clear used to leave the emulation typing its old session until a reload.
 --- @param synchronous table Participant over the scoped preferences owner.
 --- @param layout table { rows() -> { order, edges }, live, emulation? } The stored
----   rows, the live owner and the layout emulation owner (modules/keymap/
+---   rows, the live owner and the layout emulation owner (tap_hold/engine/
 ---   layout_emulation by default).
 --- @param defer function fn -> true once fn is scheduled off this stack.
 --- @return table participant See config_scope_composition.
