@@ -6,13 +6,30 @@ same commit as each step or checkpoint. Times are Paris time.
 
 ## Where things stand (2026-12-13)
 
-- S01 to S29 and S32 are on dev (S28 in `7c8ee55f6f..c478f09635`, step
-  9be15ae0db; S29 step a4ac3421ae and its follow-up). S31 is gone as a step:
+- S01 to S30 and S32 are on dev (S28 in `7c8ee55f6f..c478f09635`; S29 in
+  `052508aeb8..2c47d145ff`; S30 step 5b87362ca5 and its follow-up), and so
+  is the `linux/install` split (f7d7034bef: the udev rule and the
+  modules-load file in `install/uinput/`, 20 entries). S31 is gone as a step:
   the retired `linux/modules/README.md` now rides with the last step that
   moves a file out of its folder (S35, updater), and the Linux auto-click and
   OCR capture actions, which had no home, go to `shortcuts/engine/actions/`
-  in S33. Next: the `linux/install` split (21 entries), S30 (metrics), S33
-  to S38. Step keys are names (`--from layouts --to layouts`), not S numbers.
+  in S33. Next: S33 to S38. Step keys are names
+  (`--from layouts --to layouts`), not S numbers.
+- What S30 taught:
+  - a Lua prefix sweep over `modules.keystats` or `modules.shortcuts`
+    becomes a `MODULE_FAMILIES` entry listing today's module names, which
+    the step respells (helpers.in_module_family);
+  - a file with no function (a constants class) is read with
+    `_DriverClassFileSource`; a sibling include joined onto another owner's
+    folder is a piecewise path the step cannot see;
+  - shared Lua contracts read Windows files by hand
+    (`clipboard_events_contract.lua`); tools named `infra/json.ahk`, stale
+    since the core/text step;
+  - macOS tests that spawn a child Lua (`hs274_persistence_test.py`) need
+    the real runner's `LUA_PATH`: under a scratch runner they fail on
+    `tests.lua.core.runner_home`; `test_reader_histogram_multiplicity.lua`
+    fails alone before and after the step (its stub logger lacks `info`
+    when it is the first to parse the timings registry).
 - After every step, run the path-keyed ledger gates the runner does not run:
   `test-no-pinned-source-reads.cjs` (a rename shows as N fixed and N new
   entries: swap them), `test-ahk-ai-runtime-boundary.cjs` (its
