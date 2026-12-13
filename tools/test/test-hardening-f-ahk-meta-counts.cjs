@@ -273,8 +273,11 @@ class SourceImage {
 class DriverModel {
 	constructor(files) {
 		this.files = files;
+		// The same scope as _DriverIsProductionSource: the AI-off port
+		// (ai/graph_off.ahk) redefines runtime names for the other include graph.
 		this.concat = files
-			.filter((file) => !/(^|\/)(tests|vendor|_generated)\//.test(file.rel))
+			.filter((file) => !/(^|\/)(tests|vendor|build|_generated)\//.test(file.rel))
+			.filter((file) => !/(^|\/)ai\/graph_off\.ahk$/.test(file.rel))
 			.map((file) => '\n' + file.content)
 			.join('');
 		this.noComments = stripFullLineComments(this.concat);
