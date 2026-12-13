@@ -73,9 +73,8 @@ AiOffVariant_Wanted() {
  * as the live switch of a later start that is not paused.
  */
 AiOffVariant_SnapshotKey() {
-	global BUNDLE_VERSION, _I18nLocale, _SharedDir
-	return BUNDLE_VERSION . "|" . _I18nLocale . "|"
-		. FileGetTime(_SharedDir . "\menu\data\menu_manifest.json", "M")
+	global BUNDLE_VERSION, _I18nLocale
+	return BUNDLE_VERSION . "|" . _I18nLocale . "|" . MenuManifest_SourceStamp()
 		. "|" . (A_IsSuspended ? "paused" : "running")
 		. "|" . (ConfigFullStateCanPersist() ? "saves" : "read-only")
 }
@@ -97,14 +96,15 @@ _AiOffVariant_Select() {
 	if DirExist(Staging)
 		DirDelete(Staging, true)
 	DirCreate(Staging . "\ai")
-	FileAppend("; Written by ai/off_variant.ahk: the next start parses the AI-off port.`n"
-		. "#Include %A_ScriptDir%\ai\graph_off.ahk`n", Staging . "\ai\graph.ahk", "UTF-8")
+	if !FSWrite(Staging . "\ai\graph.ahk", "; Written by ai/off_variant.ahk: the next start parses the AI-off port.`n"
+			. "#Include %A_ScriptDir%\ai\graph_off.ahk`n")
+		throw OSError("the AI-off forwarder could not be written to " . Staging)
 	DirMove(Staging, Final, "R")
 	LoggerInfo("AiOffVariant", "The next start loads the AI-off variant.")
 }
 
 AiOffVariant_ScheduleRefresh() {
-	SetTimer(_AiOffVariant_RefreshTimer, -AI_OFF_VARIANT_REFRESH_DELAY_MS)
+	TimerArmOneShotMs(_AiOffVariant_RefreshTimer, AI_OFF_VARIANT_REFRESH_DELAY_MS)
 }
 
 ; A failed selection leaves the next start on whichever graph is selected; the
@@ -178,10 +178,8 @@ AiOffVariant_WriteSnapshot() {
 		Text .= "vision|" . Choice["value"] . "|" . Choice["defaultModel"] . "|" . Choice["label"] . "`n"
 	Text .= _AiOffVariant_Dump("llm", Ia, 0) . (Agent ? _AiOffVariant_Dump("agent", Agent, 0) : "")
 	Path := AiOffVariant_SnapshotPath()
-	File := FileOpen(Path . ".tmp", "w", "UTF-8")
-	File.Write(Text)
-	File.Close()
-	FileMove(Path . ".tmp", Path, true)
+	if !FSWrite(Path . ".tmp", Text) || !FSAtomicMoveReplace(Path . ".tmp", Path)
+		throw OSError("the AI-off menu snapshot could not be written to " . Path)
 	return true
 }
 
@@ -231,7 +229,7 @@ AiOffVariant_ReadSnapshot() {
 	if !FileExist(Path)
 		return false
 	Snapshot := Map("prompt", [], "vision", [], "llm", [], "agent", [])
-	for Line in StrSplit(FileRead(Path, "UTF-8"), "`n", "`r") {
+	for Line in StrSplit(FSReadStrict(Path), "`n", "`r") {
 		if Line == ""
 			continue
 		Fields := StrSplit(Line, "|")
@@ -291,7 +289,7 @@ AiOffVariant_RenderMenu(Rows, LiveFn) {
 
 _AiOffVariant_Build(Rows, &Index, Depth, Path, LiveFn) {
 	global AI_OFF_MF_GRAYED, AI_OFF_MF_CHECKED, AI_OFF_MF_SEPARATOR
-	Target := Menu()
+	Target := TrayMenuNew()
 	Position := 0
 	while Index <= Rows.Length && Rows[Index].depth == Depth {
 		Row := Rows[Index]

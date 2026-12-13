@@ -252,11 +252,6 @@ global _LLM_Menu_InTray  := false
 ; user's saved LLM settings with module-level defaults.
 global _LLM_Menu_Loaded  := false
 
-; Delay (ms) after boot before the deferred IA submenu is populated. Armed from
-; the boot tail (post-"ready") so it never interrupts the hotstring registration;
-; short so the dropdown is ready almost immediately for a user who opens it.
-global LLM_MENU_BUILD_DEFER_MS := 200
-
 
 
 

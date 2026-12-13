@@ -112,7 +112,9 @@ const WINDOWS_MECHANICS = {
 		'launch an owned personal-code worker with the bundled interpreter /script mode',
 	'core/process/adapters/program_providers.ahk':
 		'admit A_AhkPath as an interpreter only when the current runtime is interpreted',
-	'modules/updater/core.ahk': 'the owner, Updater_IsLocalSource'
+	'modules/updater/core.ahk': 'the owner, Updater_IsLocalSource',
+	'ai/off_variant.ahk':
+		"only an interpreted run parses the entry's directory include that selects the AI-off graph"
 };
 
 const ahkComment = /^\s*;/;

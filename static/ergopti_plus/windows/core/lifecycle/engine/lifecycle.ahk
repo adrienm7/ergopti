@@ -68,6 +68,11 @@ global _SuspendWatchdogStarted := false
 ; budget below is a hard ceiling on "closed but still running"
 ; (lifecycle-shutdown-veto-unbounded).
 global LIFECYCLE_SHUTDOWN_VETO_MAX_ATTEMPTS := 5
+; Delay (ms) after boot before the deferred IA submenu is populated. Armed from
+; the boot tail (post-"ready") so it never interrupts the hotstring registration;
+; short so the dropdown is ready almost immediately for a user who opens it.
+; Declared here, by its one reader, whichever AI graph the boot loaded.
+global LLM_MENU_BUILD_DEFER_MS := 200
 global _LifecycleShutdownVetoAttempts := 0
 ; Reason of the OnExit call in progress. A veto of a "Reload" close request
 ; refuses the pending reload whose successor sent it.

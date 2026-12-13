@@ -30,14 +30,13 @@ global _OllamaIdentityPendingHandles := Map()
 global LLM_OLLAMA_BASE_URL := ""
 ; Filled from the snapshot by LLM_Menu_Init; the switch reads off.
 global _LLM_Menu := Map("enabled", false)
-global _LLM_Menu_Handle := Menu()
+global _LLM_Menu_Handle := TrayMenuNew()
 global _LLM_Menu_InTray := false
 ; The full save collects the [llm] keys only once the AI menu has loaded: they
 ; stay as config.toml holds them.
 global _LLM_Menu_Loaded := false
 global _LLM_Menu_RuntimeActivated := false
 global _LLM_Menu_FirstRestoreHotkeysDeferred := false
-global LLM_MENU_BUILD_DEFER_MS := 200
 global _AiGraphOffSnapshot := false
 
 

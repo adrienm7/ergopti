@@ -36,9 +36,12 @@ _MetaListAhkFilesDups(Dir) {
 _MetaDuplicateDefaultsResult() {
 	SplitPath(A_ScriptDir, , &_DriverRootRaw)
 	DriverRoot := StrReplace(_DriverRootRaw, "\", "/") . "/"
+	; A fresh empty container is state, not a default that can drift: the AI
+	; graph and its off port (ai/graph_off.ahk) each start their own.
 	Whitelist := Map(
 		"0", true, "1", true, "true", true, "false", true,
-		'""', true, "300", true, "100", true, "50", true
+		'""', true, "300", true, "100", true, "50", true,
+		"Map()", true
 	)
 	Seen := Map()
 	for Sub in ["infra", "modules", "platform", "core", "settings", "menu", "tray", "ai", "apps", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts"] {
