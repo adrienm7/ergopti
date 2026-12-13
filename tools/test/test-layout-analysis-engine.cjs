@@ -190,14 +190,14 @@ const KALAMINE_FRENCH = [
 	'ergopti_2_0_0',
 	'ergopti_1_1_3'
 ];
-// Analysing the library costs 23 to 39 reference walks of its table with every
-// core of a Windows PC busy (2026-11-19: alone and inside this test, eight
-// more busy processes moved it by a tenth): the engine plans each character's
-// way and adds every metric's counters where the walk reads one key per
-// character. Whole runs on a quieter PC gave a ratio 1.6 times higher, about
-// 60 here. The bound is twice that: an engine three times slower fails on a
-// loaded machine, one twice as slow on a quiet one.
-const SPEED_WALKS_BOUND = 120;
+// Analysing the library costs about 30 reference walks of its table: the
+// engine plans each character's way and adds every metric's counters where the
+// walk reads one key per character. Measured 2026-12-13 from the MEASURED
+// line: 24.4 to 26.7 in the Shared ui lane of seven CI runs (49034142789 to
+// 49072900948), and 32.3 at least on the maintainer's 8-thread Windows PC
+// (minimum of seven runs; it never fell below 40 % load, other agents were
+// running). The bound is twice the highest, 32.3: an engine twice as slow fails.
+const SPEED_WALKS_BOUND = 65;
 // Layouts per timed chunk, and the rounds the chunks run at most.
 const SPEED_CHUNK = 10;
 const SPEED_ROUNDS = 3;

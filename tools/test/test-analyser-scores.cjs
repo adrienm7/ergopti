@@ -51,13 +51,14 @@ const SCRIPTS = [
 const MIN_VECTORS = 20;
 const MIN_ANALYSERS = 11;
 // Scoring a layout with every analyser, both fingerings, inside a vm context
-// (global lookups go through the context), costs 1400 to 2100 reference walks
-// of the corpus table with every core of a Windows PC busy (2026-11-19). The
-// engine's library ratio was 1.6 times higher on a quieter PC, about 3400
-// here. The bound sits above that and below five times the lowest ratio:
-// scorers five times slower fail (four more passes of every scorer read
-// 11300).
-const SCORES_WALKS_BOUND = 5000;
+// (global lookups go through the context), costs about 1000 to 1300 reference
+// walks of the corpus table. Measured 2026-12-13 from the MEASURED line: 946.0
+// to 1283.1 in the Shared ui lane of seven CI runs (49034142789 to
+// 49072900948), and 1071.6 at least on the maintainer's 8-thread Windows PC
+// (minimum of seven runs; it never fell below 40 % load, other agents were
+// running). The bound is twice the highest, 1283.1: scorers twice as slow fail
+// (four more passes of every scorer read 11300).
+const SCORES_WALKS_BOUND = 2570;
 // Walks of the table per layout in the reference: one walk takes a quarter of
 // a millisecond, too short to time after the scorers have filled the caches.
 const REFERENCE_WALKS = 20;
