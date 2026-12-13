@@ -968,9 +968,15 @@ function M.render_stacked(rows, state, start_watchers_callback)
 				frame_el.roundedRectRadii = nil
 				frame_el.frame       = { x = pad_x, y = badge_y, w = badge.w, h = badge.h }
 				glyph_el.action = "fill"
+				-- Filled and outlined, as on Linux: the system font may draw ✎ with
+				-- strokes thinner than a pixel at the hint size, which read at 4.8:1
+				-- on its chip there. AppKit takes the stroke in percent of the font
+				-- size, negative to fill as well.
 				glyph_el.text   = hs.styledtext.new(row.glyph, {
 					font  = { name = Config.fonts.main, size = Config.sizes.hint },
 					color = col,
+					strokeColor = col,
+					strokeWidth = -100 * Config.layout.glyph_outline / Config.sizes.hint,
 					paragraphStyle = { alignment = "center" },
 				})
 				glyph_el.frame  = { x = pad_x, y = badge_y + pad, w = badge.w, h = badge.h - 2 * pad }

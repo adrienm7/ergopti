@@ -44,8 +44,6 @@ local LOG = "core.ui.adapters.graphics_renderer"
 
 -- Pango works in its own units; a point size is multiplied by this to get them.
 local PANGO_SCALE = 1024
--- The outline that thickens a chip's glyph, in device pixels (see paint).
-local GLYPH_OUTLINE_PX = 0.6
 
 -- The window type that gets no decoration, no taskbar entry and stays above.
 -- "popup" in GTK terms; the enum value is GTK_WINDOW_POPUP.
@@ -460,7 +458,7 @@ local function paint(cr, rows, metrics, style, size, background)
 			-- (tests/hardware/run_preview_bubble_pixels.lua asks 7:1).
 			g.PangoCairo.layout_path(cr, pango_layout)
 			cr:fill_preserve()
-			cr:set_line_width(GLYPH_OUTLINE_PX)
+			cr:set_line_width(style.layout.glyph_outline)
 			cr:stroke()
 		end
 

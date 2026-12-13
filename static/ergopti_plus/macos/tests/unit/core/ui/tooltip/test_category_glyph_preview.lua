@@ -74,6 +74,26 @@ helpers.describe("tooltip preview: category glyph", function()
 		helpers.assert_eq(bare.label.text, "★", "the bare trigger label")
 	end)
 
+	Fixture.it("fills and outlines the glyph, as Linux does to reach 7:1", function()
+		local renderer = Fixture.load()
+		local Config = require("core.ui.ui.tooltip.config")
+		-- The last style handed for the glyph is the drawn one (the first measures it).
+		local glyph_style = nil
+		local new = hs.styledtext.new
+		hs.styledtext.new = function(text, style)
+			if text == "✎" then glyph_style = style end
+			return text
+		end
+		local ok, err = pcall(rendered_row, renderer, { text = "déjà", trigger_label = "↵", glyph = "✎" })
+		hs.styledtext.new = new
+		assert(ok, err)
+		assert(type(glyph_style) == "table", "the glyph is drawn as styled text")
+		helpers.assert_eq(glyph_style.strokeColor, glyph_style.color, "the outline is the glyph's own colour")
+		helpers.assert_eq(glyph_style.strokeWidth, -100 * Config.layout.glyph_outline / Config.sizes.hint,
+			"the shared outline, in percent of the font size")
+		assert(glyph_style.strokeWidth < 0, "negative: the glyph is filled as well as outlined")
+	end)
+
 	Fixture.it("dims the badge with a dimmed row", function()
 		local renderer = Fixture.load()
 		local Config = require("core.ui.ui.tooltip.config")

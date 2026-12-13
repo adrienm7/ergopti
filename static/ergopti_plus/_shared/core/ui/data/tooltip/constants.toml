@@ -108,6 +108,15 @@ glyph_badge_pad_x = 4
 glyph_badge_pad_y = 1
 glyph_badge_gap = 8
 
+# Outline drawn around the chip's glyph, on top of its fill (layout units:
+# device pixels on Linux, points on macOS). The system fonts draw ✎ with
+# strokes thinner than a pixel at the hint size, so no pixel reached the
+# knocked-out colour and it read at 4.8:1 on its chip on Linux
+# (linux/tests/hardware/run_preview_bubble_pixels.lua asks 7:1; 0.6 gives
+# 7.36:1 or more). Windows draws its glyph through GDI, measured at 7:1
+# without one (test_preview_bubble_pixels.ahk).
+glyph_outline = 0.6
+
 # Widest the prediction block of the AI tooltip grows, shortcut column included
 # (layout units). A longer line is cut with an ellipsis in front of the column:
 # past this the panel would run off the screen with its chords. Accepting a

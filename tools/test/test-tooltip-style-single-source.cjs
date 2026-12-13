@@ -140,6 +140,16 @@ for (const [section, key] of [
 		errors.push(`Linux does not read [${section}].${key} through require_key`);
 }
 
+// The outline that thickens the chip's glyph to 7:1 (measured on Linux's
+// pixels): the two drivers that draw it read one value. Windows draws its
+// glyph through GDI, measured at 7:1 without one.
+if (declared('layout', 'glyph_outline')) {
+	if (!/require_key\("layout",\s*"glyph_outline"\)/.test(LINUX))
+		errors.push('Linux does not read [layout].glyph_outline through require_key');
+	if (!luaReads('layout', 'glyph_outline'))
+		errors.push('macOS does not read [layout].glyph_outline through require_key');
+}
+
 for (const [section, key] of SHARED) {
 	if (!declared(section, key)) continue;
 	if (!ahkReads(section, key))

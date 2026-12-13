@@ -106,7 +106,8 @@ local STYLE = {
 	fonts = { main = "Sans" },
 	sizes = { main = 13, hint = 11 },
 	layout = { label_gap = 8, line_spacing = 2, pad_x = 10, pad_y = 6, llm_max_content_width = 400,
-		corner_radius = 4, glyph_badge_pad_x = 3, glyph_badge_pad_y = 1, glyph_badge_gap = 8 },
+		corner_radius = 4, glyph_badge_pad_x = 3, glyph_badge_pad_y = 1, glyph_badge_gap = 8,
+		glyph_outline = 0.6 },
 	colors = { canvas_alpha = 1, border_white = 1, border_alpha = 0.13, glyph_badge_white = CHIP_WHITE },
 }
 
