@@ -62,7 +62,8 @@ function productionFiles(driver) {
 		for (const e of fs.readdirSync(d, { withFileTypes: true })) {
 			if (e.isDirectory()) {
 				if (!SKIP_DIRS.has(e.name)) walk(path.join(d, e.name));
-			} else if (/\.(lua|ahk)$/.test(e.name)) {
+			} else if (/\.(lua|ahk|sh)$/.test(e.name)) {
+				// The installer runs some adapters as scripts: a shell caller wires them too.
 				out.push(path.join(d, e.name));
 			}
 		}
@@ -81,6 +82,40 @@ const BASELINE_UNREFERENCED = {
 
 const errors = [];
 const report = [];
+
+/**
+ * Every adapters/ directory of a driver: the top-level one and each feature's
+ * own, since the structure moves gave every feature its adapters/ folder.
+ * @param {string} driver
+ * @returns {string[]} Absolute directory paths, sorted.
+ */
+function adapterDirs(driver) {
+	const out = [];
+	(function walk(d) {
+		for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+			if (!e.isDirectory() || SKIP_DIRS.has(e.name)) continue;
+			const full = path.join(d, e.name);
+			if (e.name === 'adapters') out.push(full);
+			walk(full);
+		}
+	})(path.join(SP, driver));
+	return out.sort();
+}
+
+/**
+ * The adapter files of a driver, each with its directory.
+ * @param {string} driver
+ * @returns {{dir: string, file: string}[]}
+ */
+function adapterFiles(driver) {
+	return adapterDirs(driver).flatMap((dir) =>
+		fs
+			.readdirSync(dir)
+			.filter((f) => /\.(lua|ahk)$/.test(f))
+			.sort()
+			.map((file) => ({ dir, file }))
+	);
+}
 
 /**
  * Whether a production file other than the adapter itself requires it.
@@ -106,15 +141,7 @@ function hasProductionCaller(adapterDir, adapter, sources) {
 }
 
 for (const driver of DRIVERS) {
-	const adapterDir = path.join(SP, driver, 'adapters');
-	if (!fs.existsSync(adapterDir)) {
-		errors.push(`${driver}/adapters/ does not exist — this gate is measuring nothing for it`);
-		continue;
-	}
-	const adapters = fs
-		.readdirSync(adapterDir)
-		.filter((f) => /\.(lua|ahk)$/.test(f))
-		.sort();
+	const adapters = adapterFiles(driver);
 	const sources = productionFiles(driver).map((p) => ({
 		p,
 		src: fs.readFileSync(p, 'utf8')
@@ -129,10 +156,10 @@ for (const driver of DRIVERS) {
 	}
 
 	const unreferenced = [];
-	for (const a of adapters) {
-		if (!hasProductionCaller(adapterDir, a, sources)) {
-			const lines = fs.readFileSync(path.join(adapterDir, a), 'utf8').split('\n').length;
-			unreferenced.push({ file: a, lines });
+	for (const { dir, file } of adapters) {
+		if (!hasProductionCaller(dir, file, sources)) {
+			const lines = fs.readFileSync(path.join(dir, file), 'utf8').split('\n').length;
+			unreferenced.push({ file: path.relative(SP, path.join(dir, file)), lines });
 		}
 	}
 
@@ -162,13 +189,10 @@ for (const driver of DRIVERS) {
 if (process.argv.includes('--measure')) {
 	for (const line of report) console.log(line);
 	for (const driver of DRIVERS) {
-		const adapterDir = path.join(SP, driver, 'adapters');
-		if (!fs.existsSync(adapterDir)) continue;
 		const sources = productionFiles(driver).map((p) => ({ p, src: fs.readFileSync(p, 'utf8') }));
-		const dead = fs
-			.readdirSync(adapterDir)
-			.filter((f) => /\.(lua|ahk)$/.test(f))
-			.filter((a) => !hasProductionCaller(adapterDir, a, sources));
+		const dead = adapterFiles(driver)
+			.filter(({ dir, file }) => !hasProductionCaller(dir, file, sources))
+			.map(({ dir, file }) => path.relative(SP, path.join(dir, file)));
 		if (dead.length) console.log(`\n${driver} unreferenced:\n  ` + dead.join('\n  '));
 	}
 	process.exit(0);
