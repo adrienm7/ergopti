@@ -22,7 +22,7 @@
 #
 # Detection rules, per OS:
 #   source = "karabiner_generator"  macOS only. The features come from
-#                     macos/platform/remap/generator.lua: M.REQUIREMENT_STATE_FEATURES
+#                     macos/keyboard/engine/runtime/generator.lua: M.REQUIREMENT_STATE_FEATURES
 #                     maps each state field the generator reads to the features it
 #                     feeds, M.REQUIREMENT_FACADE_FEATURES each module calling the
 #                     injected remap facade (`content` below finds them).
@@ -119,7 +119,7 @@ summary = "The Microsoft Edge WebView2 Runtime, which renders the windows a feat
 
 [detection.macos.karabiner]
 source = "karabiner_generator"
-content = ['(?<![\w])_karabiner(\.(?!toml)\w|\[)', '"platform\.remap\.ke_variables"', 'karabiner_kc\.log']
+content = ['(?<![\w])_karabiner(\.(?!toml)\w|\[)', '"keyboard\.adapters\.karabiner\.ke_variables"', 'karabiner_kc\.log']
 
 [detection.macos.ollama]
 file_name = 'ollama'

@@ -923,9 +923,9 @@ default_activation_ms = 200
 
 # The longest tap-vs-hold delay, the global one or a key's own: the bound of
 # _shared/tap_hold/data/SCHEMA.md (0 < x <= 10 s). A longer one is warned and not
-# used. HS: platform/remap/defaults.lua tap_hold_max_timeout_ms. LX:
+# used. HS: keyboard/engine/runtime/defaults.lua tap_hold_max_timeout_ms. LX:
 # platform/remap/tap_hold_loader.lua and tap_hold_writer.lua. AHK:
-# platform/remap/constants.ahk TapHoldsLoadTimings (TAPHOLD_MAX_ACTIVATION_SECONDS).
+# keyboard/engine/keys/constants.ahk TapHoldsLoadTimings (TAPHOLD_MAX_ACTIVATION_SECONDS).
 max_activation_ms = 10000
 
 # One-shot shift: auto-cancel timeout if no subsequent key is pressed.
@@ -937,7 +937,7 @@ one_shot_shift_timeout_ms = 2000
 # application publishes its selection within the 200 ms the clipboard settle
 # delay already allows; this leaves it a little more before the copy is sent
 # again, and the wait is a timer, never a sleep on the input thread.
-# AHK: platform/remap/constants.ahk TAP_COPY_VERIFY_MS. HS: hotstrings/engine/expander/init.lua
+# AHK: keyboard/engine/keys/constants.ahk TAP_COPY_VERIFY_MS. HS: hotstrings/engine/expander/init.lua
 # build_tap_copy. LX: platform/remap/tap_hold_manager.lua.
 copy_verify_ms = 300
 
@@ -1225,11 +1225,11 @@ input_source_reselect_settle_ms = 300
 input_source_operation_timeout_ms = 10000
 
 # Karabiner ready notification debounce delay.
-# HS: platform/remap/ke_lifecycle.lua KARABINER_READY_NOTIFY_DELAY_SEC.
+# HS: keyboard/adapters/karabiner/ke_lifecycle.lua KARABINER_READY_NOTIFY_DELAY_SEC.
 karabiner_ready_notify_delay_ms = 2500
 
 # Minimum interval between repeated Karabiner-ready notifications.
-# HS: platform/remap/ke_lifecycle.lua KARABINER_READY_NOTIFY_COOLDOWN_SEC.
+# HS: keyboard/adapters/karabiner/ke_lifecycle.lua KARABINER_READY_NOTIFY_COOLDOWN_SEC.
 karabiner_ready_notify_cooldown_ms = 10000
 
 # Capsword check interval (Karabiner caps-lock watcher).
@@ -1283,7 +1283,7 @@ field_run_input_notice_ms = 4000
 hs_reload_debounce_ms = 500
 
 # Onboarding / first-run wizard startup delay.
-# HS: platform/remap/init.lua FIRST_RUN_WIZARD_DELAY_SEC.
+# HS: keyboard/engine/init.lua FIRST_RUN_WIZARD_DELAY_SEC.
 onboarding_startup_delay_ms = 2000
 
 # Linux: the interval between two GET /api/version readiness probes of the
@@ -1386,7 +1386,7 @@ download_window_hide_delay_ms = 4000
 # received chunk while its bar and speed stay live.
 # LX: ui/update_check/bridge.lua, modules/keymap/layout_registry.lua,
 # ai/engine/local_servers/runtime_composition.lua.
-# HS: platform/remap/onboarding.lua, modules/updater/release_installer.lua.
+# HS: keyboard/engine/runtime/onboarding.lua, modules/updater/release_installer.lua.
 download_progress_frame_ms = 250
 
 # macOS: how long the warm-up webview is held so WebKit fully initialises.
@@ -1443,7 +1443,7 @@ token_prompt_focus_retry_second_ms = 150
 
 # Windows: the pause between two checks that a custom modifier's input hook
 # reported its end, once the first check yielded without delivering it
-# (infra/suppressive_inputhook_ownership.ahk).
+# (keyboard/engine/suppressive_inputhook_ownership.ahk).
 custom_modifier_settle_poll_ms = 1
 
 # Web: the edits Ergopti Studio's undo history keeps per editor tab, Comparer and

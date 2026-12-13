@@ -146,7 +146,7 @@ local PRESETS = {
 		default_subtitle = i18n.get("ollama.download_subtitle"),
 		accent           = NativeTheme.download_accent.ollama_model,
 	},
-	-- The first-run Karabiner-Elements DMG (platform/remap/onboarding.lua).
+	-- The first-run Karabiner-Elements DMG (keyboard/engine/runtime/onboarding.lua).
 	karabiner_install = {
 		mode             = "bootstrap",
 		default_title    = i18n.get("download_window.kind_karabiner_install"),

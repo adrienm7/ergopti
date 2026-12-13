@@ -11,7 +11,7 @@
  *
  * WHAT IS CHECKED:
  * 1. The Windows tap-hold id -> registry code table
- *    (windows/platform/remap/nav_layer_save.ahk) covers exactly the Windows
+ *    (windows/keyboard/engine/layers/nav_layer_save.ahk) covers exactly the Windows
  *    column of [tap_hold.catalog], and each key is the one the Linux engine
  *    remaps (its evdev code) under the same catalogue entry.
  * 2. The corpus's recommended layer keys
@@ -33,9 +33,13 @@ const REGISTRY = JSON.parse(read(shared('layouts', 'data', 'keycodes', 'physical
 const CORPUS = JSON.parse(read(shared('tests', 'corpus', 'layer_editor', 'layer_keys.json')));
 const DEFAULTS = TOML.parse(read(shared('tap_hold', 'data', 'defaults.toml')));
 const PRESET = TOML.parse(read(shared('layouts', 'data', 'layers.recommended.toml')));
-const WINDOWS_NAV = read(path.join(DRIVERS, 'windows', 'platform', 'remap', 'nav_layer_save.ahk'));
+const WINDOWS_NAV = read(
+	path.join(DRIVERS, 'windows', 'keyboard', 'engine', 'layers', 'nav_layer_save.ahk')
+);
 const LINUX_ENGINE = read(path.join(DRIVERS, 'linux', 'platform', 'remap', 'tap_hold_engine.lua'));
-const MACOS_NAV_LAYER = read(path.join(DRIVERS, 'macos', 'platform', 'remap', 'nav_layer.lua'));
+const MACOS_NAV_LAYER = read(
+	path.join(DRIVERS, 'macos', 'keyboard', 'engine', 'layers', 'nav_layer.lua')
+);
 
 // Floor: a table that stopped being read must not pass empty.
 const MIN_TAP_HOLD_KEYS = 10;

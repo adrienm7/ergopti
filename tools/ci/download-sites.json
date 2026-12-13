@@ -326,7 +326,7 @@
 			"why": "Sparkle never checks or downloads by itself; UpdateConsentPolicy.swift refuses automatic downloads"
 		},
 		{
-			"path": "static/ergopti_plus/macos/platform/remap/onboarding.lua",
+			"path": "static/ergopti_plus/macos/keyboard/engine/runtime/onboarding.lua",
 			"counts": {
 				"curl_to_file": 1
 			},
@@ -335,17 +335,17 @@
 			"why": "the Karabiner-Elements DMG, fetched by the onboarding install the user starts"
 		},
 		{
-			"path": "static/ergopti_plus/macos/platform/remap/runtime_artifact_fetch.lua",
+			"path": "static/ergopti_plus/macos/keyboard/adapters/runtime/artifact_fetch.lua",
 			"counts": {
 				"curl_to_file": 1
 			},
 			"trigger": "consent",
 			"guard": "after the user\\s*\\n--- confirmed it",
-			"guard_path": "static/ergopti_plus/macos/platform/remap/runtime_install.lua",
+			"guard_path": "static/ergopti_plus/macos/keyboard/adapters/runtime/install.lua",
 			"why": "the owned Karabiner runtime artifact, installed after the user confirmed it"
 		},
 		{
-			"path": "static/ergopti_plus/macos/platform/remap/runtime_vhid_update.lua",
+			"path": "static/ergopti_plus/macos/keyboard/adapters/runtime/vhid_update.lua",
 			"counts": {
 				"curl_to_file": 1
 			},

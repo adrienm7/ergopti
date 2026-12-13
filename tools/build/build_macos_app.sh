@@ -68,7 +68,7 @@ ERGOPTI_BUILD="${ERGOPTI_BUILD:-1}"
 # defaults to main.
 ERGOPTI_CHANNEL="${ERGOPTI_CHANNEL:-main}"
 
-# Karabiner-Elements is not bundled: platform/remap/onboarding.lua downloads the
+# Karabiner-Elements is not bundled: keyboard/engine/runtime/onboarding.lua downloads the
 # DMG pinned in vendor/karabiner-elements/manifest.json, verifies its SHA-256
 # and installs it on first use. The 49 MB installer this build used to vendor
 # under Resources/Tools/ was never opened by any runtime path.

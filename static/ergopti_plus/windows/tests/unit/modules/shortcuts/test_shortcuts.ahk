@@ -27,7 +27,7 @@ SpotlightMouseAt(X, Y, DurationMs) {
 	_Stub_SpotlightCalls.Push({ x: X, y: Y, duration: DurationMs })
 }
 
-; OneShotShiftFix is in platform/remap/one_shot_shift.ahk (not included).
+; OneShotShiftFix is in keyboard/engine/one_shot_shift.ahk (not included).
 ; A key combination calls it to drop the one-shot Shift one of its keys
 ; armed; the stub counts the calls.
 global _Stub_OneShotShiftFixCalls := 0
@@ -318,7 +318,7 @@ TestShortcuts_ToggleSuspendDrainsAltGrPrefixFirst() {
 	; can latch across Suspend(1)/Suspend(0) if the physical release happens while
 	; the custom-combination prefix layer is disarmed. The fix drains the prefix
 	; BEFORE Suspend(-1) toggles state, in ToggleSuspend (core/lifecycle/engine/lifecycle.ahk).
-	Src := _DriverDirsConcat("infra", "onboarding/engine", "hotstrings/engine", "diagnostics/engine/reports", "diagnostics/engine/field_run", "apps/engine", "ai/engine", "tray", "menu/engine", "settings/engine", "platform/input", "core/ui/engine", "core/timing/engine", "core/text/engine", "core/network/engine", "core/logger/engine", "core/lifecycle/engine", "core/i18n/engine", "core/fs/engine")
+	Src := _DriverDirsConcat("infra", "keyboard/engine", "onboarding/engine", "hotstrings/engine", "diagnostics/engine/reports", "diagnostics/engine/field_run", "apps/engine", "ai/engine", "tray", "menu/engine", "settings/engine", "platform/input", "core/ui/engine", "core/timing/engine", "core/text/engine", "core/network/engine", "core/logger/engine", "core/lifecycle/engine", "core/i18n/engine", "core/fs/engine")
 	Assert(Src != "", "lib must be readable")
 	Body := _DriverFuncBody("ToggleSuspend")
 	Assert(Body != "", "ToggleSuspend must exist in core/lifecycle/engine/lifecycle.ahk")

@@ -102,7 +102,7 @@ helpers.describe("navigation layer wheel: a script pause still holds it back (BN
 		helpers.with_stub_scope({
 			"modules.shortcuts.layer_wheel",
 			"modules.shortcuts.actions.system",
-			"platform.remap.nav_layer",
+			"keyboard.engine.layers.nav_layer",
 		}, function()
 			package.loaded["modules.shortcuts.actions.system"] = {
 				bind_layer_wheel = function(admission)
@@ -112,7 +112,7 @@ helpers.describe("navigation layer wheel: a script pause still holds it back (BN
 					return handle
 				end,
 			}
-			package.loaded["platform.remap.nav_layer"] = {
+			package.loaded["keyboard.engine.layers.nav_layer"] = {
 				load = function() return { wheel = { vertical = { [1] = VOLUME_UP }, horizontal = {} } } end,
 			}
 			local wheel
@@ -159,7 +159,7 @@ helpers.describe("navigation layer wheel: a script pause still holds it back (BN
 		helpers.with_stub_scope({
 			"modules.shortcuts.layer_wheel",
 			"modules.shortcuts.actions.system",
-			"platform.remap.nav_layer",
+			"keyboard.engine.layers.nav_layer",
 		}, function()
 			package.loaded["modules.shortcuts.actions.system"] = {
 				bind_layer_wheel = function(_, slot)
@@ -169,7 +169,7 @@ helpers.describe("navigation layer wheel: a script pause still holds it back (BN
 					return handle
 				end,
 			}
-			package.loaded["platform.remap.nav_layer"] = { load = function() return { wheel = file_wheel } end }
+			package.loaded["keyboard.engine.layers.nav_layer"] = { load = function() return { wheel = file_wheel } end }
 			package.loaded["modules.shortcuts.layer_wheel"] = nil
 			local wheel = require("modules.shortcuts.layer_wheel")
 			helpers.assert_eq(wheel.start(), true)
@@ -198,7 +198,7 @@ helpers.describe("navigation layer wheel: exact release identity", function()
 			helpers.with_stub_scope({
 				"modules.shortcuts.layer_wheel",
 				"modules.shortcuts.actions.system",
-				"platform.remap.nav_layer",
+				"keyboard.engine.layers.nav_layer",
 			}, function()
 				package.loaded["modules.shortcuts.actions.system"] = {
 					bind_layer_wheel = function(admission)
@@ -213,7 +213,7 @@ helpers.describe("navigation layer wheel: exact release identity", function()
 						return handle
 					end,
 				}
-				package.loaded["platform.remap.nav_layer"] = {
+				package.loaded["keyboard.engine.layers.nav_layer"] = {
 					load = function() return { wheel = { vertical = { [1] = VOLUME_UP }, horizontal = {} } } end,
 				}
 				package.loaded["modules.shortcuts.layer_wheel"] = nil

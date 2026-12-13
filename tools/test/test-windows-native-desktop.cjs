@@ -127,12 +127,15 @@ function checkNativeEntry(source) {
 	assert.match(code, /^#Include test_stubs\.ahk$/m);
 	// These real owners are used by the isolated AltGr callbacks. Registration
 	// alone succeeds when AHK instead resolves either missing function as unset.
-	for (const owner of ['platform/input/text_sender.ahk', 'platform/remap/altgr_criteria.ahk']) {
+	for (const owner of [
+		'platform/input/text_sender.ahk',
+		'keyboard/engine/keys/altgr_criteria.ahk'
+	]) {
 		assert.equal(code.split('#Include ../' + owner + '\n').length, 2);
 	}
 	assert.deepEqual(code.match(/^#Include unit\/.*$/gm), [
 		'#Include unit/diagnostics/adapters/test_console_window.ahk',
-		'#Include unit/platform/remap/key_combinations/test_key_combinations.ahk'
+		'#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
 	]);
 	assert.doesNotMatch(code, /#Include .*run_all\.ahk|#Include .*ErgoptiPlus\.ahk/);
 	assert.match(code, /Arguments\[1\] != "--interactive"/);
@@ -153,13 +156,13 @@ for (const [before, after] of [
 	['#Warn VarUnset, Off', '#Warn VarUnset, Off\n#Warn LocalSameAsGlobal, Off'],
 	['#Include test_framework.ahk', '#Include unrelated_framework.ahk'],
 	['#Include ../platform/input/text_sender.ahk', '; omitted sender owner'],
-	['#Include ../platform/remap/altgr_criteria.ahk', '; omitted AltGr criteria owner'],
+	['#Include ../keyboard/engine/keys/altgr_criteria.ahk', '; omitted AltGr criteria owner'],
 	[
 		'#Include unit/diagnostics/adapters/test_console_window.ahk',
 		'#Include unit/diagnostics/adapters/test_console_window.ahk\n#Include unit/core/text/toml/test_numeric_strings.ahk'
 	],
 	[
-		'#Include unit/platform/remap/key_combinations/test_key_combinations.ahk',
+		'#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk',
 		'#Include unit/missing_key_combinations.ahk'
 	],
 	['Arguments[3] != "todo91-altgr-suffix"', 'false'],
@@ -208,7 +211,7 @@ for (const [before, after] of [
 }
 const registrations = [
 	'unit/diagnostics/adapters/test_console_window.ahk',
-	'unit/platform/remap/key_combinations/test_key_combinations.ahk'
+	'unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
 ].map((file) =>
 	stripComments(
 		fs.readFileSync(path.join(root, 'static/ergopti_plus/windows/tests', file), 'utf8'),

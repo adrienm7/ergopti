@@ -32,7 +32,7 @@
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.try_repeat_feature",
-					"sha256": "7f3ddc5cfc15b4243dc1fb095fa38fd1ff317c8d78a508f627c4c34408d4cff5"
+					"sha256": "5b09418a3cd2af5b5ec0f5b901af3850ad80f973585cc49f15ee4590ffba1c4b"
 				}
 			],
 			"linux": [
@@ -87,12 +87,12 @@
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "5306b253f32594e1fc1a255e45028b1205ac6eece7ac3e8516c55e07b3e74bb6"
+					"sha256": "22b9b10046de9f00aac6658b2956ed92d3c400f1bbbf4fdbd2433133b14fc549"
 				},
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.undo_on_backspace",
-					"sha256": "7f3ddc5cfc15b4243dc1fb095fa38fd1ff317c8d78a508f627c4c34408d4cff5"
+					"sha256": "5b09418a3cd2af5b5ec0f5b901af3850ad80f973585cc49f15ee4590ffba1c4b"
 				}
 			],
 			"linux": [
@@ -137,12 +137,12 @@
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/expander.lua",
 					"symbol": "function M.try_repeat_feature",
-					"sha256": "7f3ddc5cfc15b4243dc1fb095fa38fd1ff317c8d78a508f627c4c34408d4cff5"
+					"sha256": "5b09418a3cd2af5b5ec0f5b901af3850ad80f973585cc49f15ee4590ffba1c4b"
 				},
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "5306b253f32594e1fc1a255e45028b1205ac6eece7ac3e8516c55e07b3e74bb6"
+					"sha256": "22b9b10046de9f00aac6658b2956ed92d3c400f1bbbf4fdbd2433133b14fc549"
 				}
 			],
 			"linux": [
@@ -194,7 +194,7 @@
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "5306b253f32594e1fc1a255e45028b1205ac6eece7ac3e8516c55e07b3e74bb6"
+					"sha256": "22b9b10046de9f00aac6658b2956ed92d3c400f1bbbf4fdbd2433133b14fc549"
 				}
 			],
 			"linux": [
@@ -206,7 +206,7 @@
 				{
 					"file": "static/ergopti_plus/linux/platform/input/keyboard_hook.lua",
 					"symbol": "local function _dispatch_post_remap(ev, source)",
-					"sha256": "ca43c419ebe9adb31caef586b99bdf6c7951c204dab55309b6f3cab7e7faea7b"
+					"sha256": "afb46a4f5a0a5d1c8324e863ffe05236ad7d3e2bd531fcf8205da5fe2530aa69"
 				}
 			]
 		}
@@ -249,7 +249,7 @@
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "5306b253f32594e1fc1a255e45028b1205ac6eece7ac3e8516c55e07b3e74bb6"
+					"sha256": "22b9b10046de9f00aac6658b2956ed92d3c400f1bbbf4fdbd2433133b14fc549"
 				}
 			],
 			"linux": [
@@ -296,7 +296,7 @@
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "5306b253f32594e1fc1a255e45028b1205ac6eece7ac3e8516c55e07b3e74bb6"
+					"sha256": "22b9b10046de9f00aac6658b2956ed92d3c400f1bbbf4fdbd2433133b14fc549"
 				}
 			],
 			"linux": [
@@ -308,7 +308,7 @@
 				{
 					"file": "static/ergopti_plus/linux/platform/input/keyboard_hook.lua",
 					"symbol": "local function _dispatch_post_remap(ev, source)",
-					"sha256": "ca43c419ebe9adb31caef586b99bdf6c7951c204dab55309b6f3cab7e7faea7b"
+					"sha256": "afb46a4f5a0a5d1c8324e863ffe05236ad7d3e2bd531fcf8205da5fe2530aa69"
 				}
 			]
 		}
@@ -343,12 +343,12 @@
 				{
 					"file": "static/ergopti_plus/macos/modules/keymap/layout_emulation.lua",
 					"symbol": "function M.key_down(e, key_code)",
-					"sha256": "9f665db2cd73cd61d963d19495a0b112f146de4ceddd7a88492e74844ce0c870"
+					"sha256": "c8724cf136308b9a1f30ff9b0d83056f05d9a95343c602051731054bf2691eae"
 				},
 				{
 					"file": "static/ergopti_plus/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "5306b253f32594e1fc1a255e45028b1205ac6eece7ac3e8516c55e07b3e74bb6"
+					"sha256": "22b9b10046de9f00aac6658b2956ed92d3c400f1bbbf4fdbd2433133b14fc549"
 				}
 			],
 			"linux": [

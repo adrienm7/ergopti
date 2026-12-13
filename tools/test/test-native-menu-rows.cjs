@@ -464,7 +464,7 @@ const DRIVERS = ['windows', 'macos', 'linux'];
 // minimum against the immutable pre-migration oracle, not the migration debt.
 const FLOORS = { windows: 20, macos: 20, linux: 20 };
 const LEGACY_PATH = path.join(__dirname, 'fixtures', 'native-menu-census-legacy.json');
-const LEGACY_SHA256 = '2aa79b35a2172ddccc97cff9c5022d388fbc76ab373160b47fcb8d400632e3d7';
+const LEGACY_SHA256 = 'beed64b8c699fbaf027ac133810593ca93aa0c9e679397cd532b2e1b5290973c';
 const legacyBytes = fs.readFileSync(LEGACY_PATH);
 assert.equal(
 	crypto.createHash('sha256').update(legacyBytes).digest('hex'),
@@ -507,7 +507,7 @@ const CURRENT_SOURCE_RENAMES = Object.freeze([
 	// The magic key redesign turned the editor into the ★ slot's owner.
 	Object.freeze({
 		from: /^windows\/infra\/magic_editor\.ahk$/,
-		to: 'windows/infra/star_slot.ahk'
+		to: 'windows/keyboard/engine/star_slot.ahk'
 	})
 ]);
 

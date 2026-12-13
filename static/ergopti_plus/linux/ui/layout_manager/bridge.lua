@@ -148,7 +148,7 @@ local function new_handler(spec)
 		end
 		local shell = dependency(state, "shell", "core.process.adapters.shell_runner")
 		local i18n = dependency(state, "i18n", "core.i18n.engine.i18n")
-		local nav_layer_save = dependency(state, "nav_layer_save", "modules.keymap.nav_layer_save")
+		local nav_layer_save = dependency(state, "nav_layer_save", "keyboard.engine.layers.nav_layer_save")
 		if nav_layer_save and type(nav_layer_save.apply_text) ~= "function" then nav_layer_save = nil end
 		local keystats_reader = dependency(state, "keystats_reader", "modules.keystats.sqlite_reader")
 		if keystats_reader and type(keystats_reader.read_studio_ngrams) ~= "function" then keystats_reader = nil end
@@ -195,7 +195,7 @@ local function new_handler(spec)
 			strings = function() return page_strings(i18n, spec.strings_file) end,
 			editor_window = spec.editor_window,
 			-- The navigation layer a « Navigation layer » entry asked for, read
-			-- when the page takes it (modules/keymap/nav_layer_save.lua).
+			-- when the page takes it (keyboard/engine/layers/nav_layer_save.lua).
 			take_tab = spec.editor_window and function()
 				local tab = _tab_wanted
 				_tab_wanted = nil
@@ -243,7 +243,7 @@ local function new_handler(spec)
 			-- this window (LMH-004, maintainer decision of 2026-11-25).
 			reload_extensions = function(id) return LayoutChange.apply(state, layout_emulation, id, true) end,
 			-- The layout editor applies a source's navigation layer through the
-			-- window-free layers.toml save (modules/keymap/nav_layer_save.lua).
+			-- window-free layers.toml save (keyboard/engine/layers/nav_layer_save.lua).
 			apply_nav = nav_layer_save and function(text, done)
 				if not current() then return false end
 				local result = nav_layer_save.apply_text(text, state)

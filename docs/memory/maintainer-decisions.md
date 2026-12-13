@@ -1236,7 +1236,7 @@ does. The keys' own layer hotkeys keep asking the tracker in
 
 Decided by the maintainer on 2026-11-21 (THD-4): left Command tapping
 Backspace deletes what Windows' `BackSpaceLogic` (now in
-`platform/remap/constants.ahk`) and the Linux engine's `lalt_backspace_chords`
+`keyboard/engine/keys/constants.ahk`) and the Linux engine's `lalt_backspace_chords`
 delete under the keys held: Forward Delete under Shift or the one-shot right
 Option (sticky_shift); a word back under Control; a word forward under
 Control and Shift, or Control with the one-shot key. macOS deletes a word with

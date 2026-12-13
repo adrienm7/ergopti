@@ -57,8 +57,8 @@ const MACOS_API_PANEL = ROOT + 'macos/ai/ui/menu/panels/api_panel.lua';
 const MACOS_KEYBOARD_SHORTCUTS = ROOT + 'macos/modules/shortcuts/keyboard_shortcuts.lua';
 const MACOS_STAR_SLOT = ROOT + 'macos/modules/shortcuts/star_slot.lua';
 const MACOS_TAP_KEYS = ROOT + 'macos/modules/shortcuts/tap_keys.lua';
-const MACOS_REMAP = ROOT + 'macos/platform/remap/config.lua';
-const MACOS_REMAP_ACTIONS = ROOT + 'macos/platform/remap/data/actions.json';
+const MACOS_REMAP = ROOT + 'macos/keyboard/engine/runtime/config.lua';
+const MACOS_REMAP_ACTIONS = ROOT + 'macos/keyboard/data/actions.json';
 
 const WIN_GESTURE_CONFIG = ROOT + 'windows/gestures/engine/config.ahk';
 const WIN_GESTURE_INIT = ROOT + 'windows/gestures/engine/init.ahk';
@@ -72,8 +72,8 @@ const WIN_PROFILES_MENU = ROOT + 'windows/ai/ui/menu/profiles.ahk';
 const WIN_PROFILE_ORDER = ROOT + 'windows/ai/engine/api/option_validation.ahk';
 const WIN_SHORTCUTS_MENU = ROOT + 'windows/ui/menu/menu_shortcuts.ahk';
 const WIN_API_ENTRIES = ROOT + 'windows/ai/ui/menu/api_entries.ahk';
-const WIN_STAR_SLOT = ROOT + 'windows/infra/star_slot.ahk';
-const WIN_TAP_KEYS = ROOT + 'windows/infra/tap_keys.ahk';
+const WIN_STAR_SLOT = ROOT + 'windows/keyboard/engine/star_slot.ahk';
+const WIN_TAP_KEYS = ROOT + 'windows/keyboard/engine/tap_keys.ahk';
 const WIN_PROXY_OVERRIDE = ROOT + 'windows/core/network/proxy_override.ahk';
 const WIN_PROXY_PARSE = ROOT + 'windows/core/network/adapters/proxy_override.ahk';
 const WIN_BRIGHTNESS = ROOT + 'windows/adapters/screen_brightness.ahk';
@@ -517,7 +517,7 @@ module.exports = [
 		prefix: 'remap.category.',
 		files: [MACOS_REMAP],
 		source:
-			'the categories of macos/platform/remap/data/actions.json and of the appended modifier chords',
+			'the categories of macos/keyboard/data/actions.json and of the appended modifier chords',
 		keys: () =>
 			ctx.keysOf('remap.category.', [
 				...ctx

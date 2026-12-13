@@ -107,9 +107,9 @@ end
 
 helpers.describe("Tap-Holds title status: mapping", function()
 	helpers.it("gives every owned runtime state and reason an explicit colour", function()
-		package.loaded["platform.remap.runtime_owner"] = nil
-		local Owner = require("platform.remap.runtime_owner")
-		local Vhid = require("platform.remap.runtime_vhid")
+		package.loaded["keyboard.adapters.runtime.owner"] = nil
+		local Owner = require("keyboard.adapters.runtime.owner")
+		local Vhid = require("keyboard.adapters.runtime.vhid")
 		local Status = require("ui.menu.tap_holds_status")
 		local states = {}
 		for _, value in pairs(Owner.STATE) do

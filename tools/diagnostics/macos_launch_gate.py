@@ -35,7 +35,7 @@ symlinked_applications, spaced_accented_path and translocated launch the same
 installed bundle from another location (macos_app_relocation.py): through a
 linked application folder, from a folder named with a space and an accent, and
 from an App Translocation mount. The exact-path launcher helper proof of
-platform/remap/lease_helper.lua compares paths derived from the bundle path
+keyboard/adapters/karabiner/lease_helper.lua compares paths derived from the bundle path
 macOS reports, so every healthy scenario must log that the helper resolved to
 the launcher it actually runs, and none may log its refusal.
 

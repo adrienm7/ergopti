@@ -12,7 +12,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. One owner, initialized once (GameChatMode_Init refuses a second call). The
-;    driver's one foreground-change owner (infra/altgr_family.ahk) tells it the
+;    driver's one foreground-change owner (keyboard/engine/keys/altgr_family.ahk) tells it the
 ;    window changed; GameKeys_Invalidate tells it the settings did.
 ; 2. The keys are observed, never taken: the HookDispatcher's single visible
 ;    InputHook reports each down and up, so the chat key, Enter and Escape reach
@@ -216,7 +216,7 @@ GameChatMode_Refresh() {
 }
 
 /**
- * The foreground window changed (infra/altgr_family.ahk's hook calls it).
+ * The foreground window changed (keyboard/engine/keys/altgr_family.ahk's hook calls it).
  */
 GameChatMode_OnForeground() {
 	global _GCM

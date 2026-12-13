@@ -12,11 +12,11 @@ one OS to another works as it did, Cmd versus Ctrl aside.
 | `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, macOS `[karabiner]`                                                                      |
 | `config.toml`   | every `[[features.*]]` row: `[tap_holds]` `enabled`, `lone_modifier_tap_max_ms`, `sticky_timeout_ms`; the whole `[mod_combos]`; `[category_enabled]`; `[shortcuts.key_combination_*]` |
 
-| Driver  | File                                 | Reader and writer                                                                                                    |
-| ------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| Linux   | `<config>/tap_hold.toml`             | `platform/remap/tap_hold_loader.lua`, `tap_hold_writer.lua`, `infra/tap_hold_scope.lua`                              |
-| macOS   | `<config>/hammerspoon/tap_hold.toml` | `platform/remap/config.lua` through `platform/remap/tap_hold_file.lua` and `_shared/tap_hold/engine/shared_file.lua` |
-| Windows | `<config>/tap_hold.toml`             | `platform/remap/tap_hold_loader.ahk`, `tap_hold_writer.ahk`, `tap_hold_migration.ahk`                                |
+| Driver  | File                                 | Reader and writer                                                                                                             |
+| ------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Linux   | `<config>/tap_hold.toml`             | `platform/remap/tap_hold_loader.lua`, `tap_hold_writer.lua`, `infra/tap_hold_scope.lua`                                       |
+| macOS   | `<config>/hammerspoon/tap_hold.toml` | `keyboard/engine/runtime/config.lua` through `platform/remap/tap_hold_file.lua` and `_shared/tap_hold/engine/shared_file.lua` |
+| Windows | `<config>/tap_hold.toml`             | `platform/remap/tap_hold_loader.ahk`, `tap_hold_writer.ahk`, `tap_hold_migration.ahk`                                         |
 
 `tap_hold.schema.json` (in `_shared/settings/data/config_schema/`) is the JSON Schema of
 the file; `shared_file.toml` beside this page is the part of this
@@ -145,7 +145,7 @@ rows written beside it (`<driver>_written.config.toml`), and what each driver
 must read from every pair (`expected.toml`, `[reads.<name>.<driver>]`). Each
 suite pins its own `tap_hold.toml` byte for byte and its own rows as values,
 and reads the three pairs with its own readers: Linux
-`tests/unit/platform/remap/tap_hold/test_tap_hold_shared_file.lua`, macOS
-`tests/unit/platform/remap/config/test_tap_hold_shared_file.lua`, Windows
-`tests/unit/platform/remap/tap_hold/test_tap_hold_shared_file.ahk`; the layout
+`tests/unit/keyboard/tap_hold/test_shared_file.lua`, macOS
+`tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua`, Windows
+`tests/unit/keyboard/engine/tap_hold/test_shared_file.ahk`; the layout
 of every pair is pinned by `_shared/tests/lua/keyboard/tap_hold_shared_file_contract.lua`.

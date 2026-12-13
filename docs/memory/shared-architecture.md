@@ -767,7 +767,7 @@ combo rules as Tap-Holds feature rules again, and never make that default off.
 
 A key combination is an ordered pair of keys of `[tap_hold.catalog]`, the key
 held first then the key struck under it, on macOS (Karabiner, `mod_combos`)
-on Windows (`infra/key_combinations.ahk`, since 2026-10-02) and on Linux
+on Windows (`keyboard/engine/keys/combinations.ahk`, since 2026-10-02) and on Linux
 (`modules/shortcuts/key_combinations.lua`, sharing the Windows config sections).
 Windows keys a pair `first_then_second` and stores its two slots in
 `config.toml`: `[shortcuts.key_combination_taps]` (a catalogue action) and
@@ -776,7 +776,7 @@ ship a recommendation are manifest features; every other pair is an owned key
 of those sections (`TomlConfigForeignOwner`). The chord slot is
 `[mod_combos.config.<pair>] combo` on all three: a key some chord begins waits
 for the second key, so on Windows its hotkey swallows the press and sends it
-again when no chord comes (`infra/key_combinations.ahk` section 6). AltGr is no
+again when no chord comes (`keyboard/engine/keys/combinations.ahk` section 6). AltGr is no
 chord member on Windows, nor LCtrl where AltGr adds a fake one: suppressing
 either kills AltGr. Only a key with a chord assigned ever waits. The group's two lists, one
 per hand of the first key, and the separator between them are declared in the

@@ -4,7 +4,7 @@
 
 The launcher exports its executable path and the driver accepts its Karabiner
 lease, uninstall and automatic-startup helper only when that path equals the
-one derived from the Lua tree it runs (platform/remap/lease_helper.lua). Both
+one derived from the Lua tree it runs (keyboard/adapters/karabiner/lease_helper.lua). Both
 derive from the bundle path macOS reports, so a location where the reported
 path differs from the opened path can break the proof at the first lease
 while the first launch looks healthy (MLC-005). Each location below is entered

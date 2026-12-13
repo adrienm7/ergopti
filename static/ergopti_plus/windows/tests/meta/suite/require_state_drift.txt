@@ -18,12 +18,12 @@ diagnostics/ui/field_check/network_check.ahk
 diagnostics/ui/healthcheck/collection.ahk
 hotstrings/engine/catalogue/config.ahk
 hotstrings/engine/matcher/engine.ahk
-infra/nav_layer_helpers.ahk
-infra/suppressive_inputhook_ownership.ahk
-infra/tap_keys.ahk
+keyboard/engine/layers/nav_layer_helpers.ahk
+keyboard/engine/suppressive_inputhook_ownership.ahk
+keyboard/engine/tap_keys.ahk
 modules/keymap/keylayout/layout_registry.ahk
-platform/remap/nav_layer_table.ahk
-platform/remap/space.ahk
+keyboard/engine/layers/nav_layer_table.ahk
+keyboard/engine/keys/space.ahk
 platform/system/notifier.ahk
 settings/engine/preferences/feature_state.ahk
 onboarding/ui/answers.ahk

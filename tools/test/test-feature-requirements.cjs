@@ -167,7 +167,7 @@ check('a generator state field without a mapping fails', () => {
 check('a remap facade caller missing from the generator inventory fails', () => {
 	const mutated = cloneSources(sources);
 	mutated.files.macos['modules/probe_caller.lua'] =
-		'local KeVariables = require("platform.remap.ke_variables")\nreturn KeVariables\n';
+		'local KeVariables = require("keyboard.adapters.karabiner.ke_variables")\nreturn KeVariables\n';
 	expectError(mutated, /modules\/probe_caller\.lua calls the remap facade/);
 });
 

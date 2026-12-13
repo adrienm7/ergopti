@@ -66,15 +66,15 @@
 				"reason": "A hotstring key under Shift or Alt is complex and is not expanded inline.",
 				"sites": ["HSE_KeyIsComplex", "HSE_KeyIsComplex #2", "HSE_KeyIsComplex #3"]
 			},
-			"infra/altgr_family.ahk": {
+			"keyboard/engine/keys/altgr_family.ahk": {
 				"reason": "The AltGr family is busy while the physical AltGr is held.",
 				"sites": ["AltGrFamilyIsBusy", "AltGrFamilyIsBusy #2"]
 			},
-			"infra/nav_layer_helpers.ahk": {
+			"keyboard/engine/layers/nav_layer_helpers.ahk": {
 				"reason": "The navigation layer key is down only while it is physically held.",
 				"sites": ["_TapHoldLayerKeyIsDown"]
 			},
-			"infra/script_altgr_hotkeys.ahk": {
+			"keyboard/engine/script_altgr_hotkeys.ahk": {
 				"reason": "A script AltGr chord runs only when the AltGr and the suffix are physical, never synthetic.",
 				"sites": [
 					"_ScriptAltGrIsPhysical",
@@ -83,7 +83,7 @@
 					"_ScriptAltGrIsPhysical #4"
 				]
 			},
-			"infra/suppressive_inputhook_ownership.ahk": {
+			"keyboard/engine/suppressive_inputhook_ownership.ahk": {
 				"reason": "A suppressing input hook captures and restores the logical state of the custom modifier it holds.",
 				"sites": ["_SIHO_CustomModifierCapture", "_SIHO_CustomModifierReplay"]
 			},
@@ -123,7 +123,7 @@
 					"global _TextSenderKeyIsDown"
 				]
 			},
-			"platform/remap/constants.ahk": {
+			"keyboard/engine/keys/constants.ahk": {
 				"reason": "The tap-hold engine reads its modifier keys, through globals tests replace.",
 				"sites": [
 					"_TapHoldModifierKeyIsDown",
@@ -207,7 +207,7 @@
 					"SendInstant #3"
 				]
 			},
-			"infra/nav_layer_helpers.ahk": {
+			"keyboard/engine/layers/nav_layer_helpers.ahk": {
 				"reason": "A navigation layer action sends its key payload through the text sender's SendInput.",
 				"sites": ["ActionLayer"]
 			},

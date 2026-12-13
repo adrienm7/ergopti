@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * `_shared/layouts/data/layers.recommended.toml` is Ergopti's navigation layer as
  * data, and the Windows layer that used to be written by hand in
- * windows/platform/remap/nav_layer.ahk is its canonical behaviour. That layer
+ * windows/keyboard/engine/layers/nav_layer.ahk is its canonical behaviour. That layer
  * is frozen, hotkey by hotkey, in windows/tests/fixtures/nav_layer_golden.json;
  * this gate requires the recommended layer, resolved for Windows through the
  * physical-key registry and the layer vocabulary, to produce exactly the same
@@ -19,7 +19,7 @@
  * [tap_hold.layers.nav.mappings] table matched no driver at all. Every driver
  * now generates its layer from layer files; this gate proves the preset still
  * equals the layer Windows users had, and the AHK suite
- * (tests/unit/platform/remap/layers/test_nav_layer_table.ahk) proves the Windows table built from it
+ * (tests/unit/keyboard/engine/layers/test_nav_layer_table.ahk) proves the Windows table built from it
  * registers exactly the frozen hotkeys.
  *
  * WHAT IS COMPARED:
@@ -49,7 +49,7 @@ const {
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'static', 'ergopti_plus');
-const NAV_LAYER_AHK = path.join(SP, 'windows', 'platform', 'remap', 'nav_layer.ahk');
+const NAV_LAYER_AHK = path.join(SP, 'windows', 'keyboard', 'engine', 'layers', 'nav_layer.ahk');
 const GOLDEN_PATH = path.join(SP, 'windows', 'tests', 'fixtures', 'nav_layer_golden.json');
 const TAP_HOLD_DEFAULTS = path.join(SP, '_shared', 'tap_hold', 'data', 'defaults.toml');
 
@@ -205,7 +205,7 @@ function parenDelta(text) {
 // The activation special case: it fixes how a particular hold key enters the
 // layer; it is no binding of the layer itself. LAlt then CapsLock had one too,
 // until it became a key combination, whose hotkeys are created before the
-// layer's (platform/remap/key_combination_keys.ahk).
+// layer's (keyboard/engine/keys/combination_keys.ahk).
 const SPECIAL_CASES = [{ token: '_LAltIsBackspaceLayer()', label: '*SC038' }];
 
 // AutoHotkey sources carry a UTF-8 BOM; drop it before the first label is read.

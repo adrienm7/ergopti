@@ -17,7 +17,7 @@ local KarabinerModel = require("tests.support.karabiner_model")
 local SourceFile     = require("tests.support.source_file")
 
 local TOKEN    = "0123456789abcdef0123456789abcdef"
-local DATA_DIR = helpers.driver_root() .. "platform/remap/data/"
+local DATA_DIR = helpers.driver_root() .. "keyboard/data/"
 local F20      = 90
 
 --- The Quartz flags macOS delivers for a Karabiner emission: the pressed
@@ -41,8 +41,8 @@ helpers.with_fresh_modules({
 	"platform.input.keycodes",
 	"core.logger.engine.logger",
 	"core.text.engine.toml.codec",
-	"platform.remap.config",
-	"platform.remap.generator",
+	"keyboard.engine.runtime.config",
+	"keyboard.engine.runtime.generator",
 	"modules.keymap.layout_registry",
 	"core.text.engine.toml_codec",
 	"hotstrings.engine.expander.control_sentinels",
@@ -71,8 +71,8 @@ helpers.with_fresh_modules({
 	package.loaded["modules.keymap.layout_registry"] =
 		require("tests.support.active_layout_registry_fixture").new("ergopti", "iso")
 
-	local Config    = helpers.load_with_stubs("platform.remap.config")
-	local Generator = helpers.load_with_stubs("platform.remap.generator")
+	local Config    = helpers.load_with_stubs("keyboard.engine.runtime.config")
+	local Generator = helpers.load_with_stubs("keyboard.engine.runtime.generator")
 	local actions = assert(Config.load_available_actions(DATA_DIR .. "actions.json"))
 	local keys    = assert(Config.load_tap_hold_keys(DATA_DIR .. "tap_hold_keys.json"))
 	local combos  = assert(Config.load_mod_combos(DATA_DIR .. "mod_combos.json"))

@@ -18,7 +18,7 @@
 #              Both drivers read a left alias (lctrl, lshift) as the left key and
 #              a plain ctrl / shift on right_ctrl / right_shift as that key's own
 #              side.
-#   - macOS    platform/remap/defaults.lua reads [hs_timeouts], [hs_tap_hold]
+#   - macOS    keyboard/engine/runtime/defaults.lua reads [hs_timeouts], [hs_tap_hold]
 #              and [hs_combos] in its module body at require time. There is no
 #              user file for those sections (Karabiner owns the key rules), so an
 #              edit here always applies.
@@ -37,8 +37,8 @@
 # namespace is NOT a change to the other.
 #
 # Consumers of the generated per-driver file:
-#   - AHK : ``platform/remap.ahk`` arms the corresponding hotkeys.
-#   - HS  : ``platform/remap/generator.lua`` produces the Karabiner JSON.
+#   - AHK : ``keyboard/adapters/remap.ahk`` arms the corresponding hotkeys.
+#   - HS  : ``keyboard/engine/runtime/generator.lua`` produces the Karabiner JSON.
 
 
 
@@ -232,7 +232,7 @@ hold_modifier = "alt"
 # _shared/layouts/data/keycodes/key_names.json, which names it in every row on every
 # driver (« Ctrl gauche », « Maj droite »), never this file. A driver that has it names it by the id its own engine uses — `ahk` for
 # Windows (the keys platform/remap/*.ahk arm), `hs` for macOS
-# (platform/remap/data/tap_hold_keys.json), `linux` for Linux (KEY_CODES of
+# (keyboard/data/tap_hold_keys.json), `linux` for Linux (KEY_CODES of
 # platform/remap/tap_hold_engine.lua) — and a driver without it has no id. The
 # Tap-Hold submenu lists a driver's keys in this order under two headers,
 # « Main gauche (tap / hold) » and « Main droite (tap / hold) », picked by `hand`.
@@ -275,7 +275,7 @@ keys = [
 # ==================================================
 # ==================================================
 
-# Read by macos/platform/remap/defaults.lua via lib.toml_reader. These keep
+# Read by macos/keyboard/engine/runtime/defaults.lua via lib.toml_reader. These keep
 # the macOS-specific paradigm (Karabiner key codes, the N*N modifier-combo
 # matrix, a single global tap/hold timeout) that has no AutoHotkey analog, so
 # they live in their own [hs_*] sections rather than the AHK [tap_hold.*] ones
@@ -283,13 +283,13 @@ keys = [
 # reader ignores the dotted [tap_hold.*] headers — each driver reads only its
 # own sections from this single shared file.
 #
-# Values mirror the former platform/remap/defaults.lua exactly (generated and
+# Values mirror the former keyboard/engine/runtime/defaults.lua exactly (generated and
 # byte-verified against it). "Reset to defaults" on macOS restores these.
 
 # Slot encodings:
 #   [hs_tap_hold]  key = { tap = <action_id>, hold = <action_id> }
 #   [hs_combos]    id  = { combo = <action_id>, tap = <action_id>, hold = <action_id> }
-# Action ids reference macos/platform/remap/data/actions.json.
+# Action ids reference macos/keyboard/data/actions.json.
 
 [hs_timeouts]
 # There is no tap/hold threshold declared here (it was 250 ms, a second

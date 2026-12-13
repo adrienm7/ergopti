@@ -62,7 +62,7 @@ package.loaded["ui.wpm.wpm_menubar"] = {
 package.loaded["ui.wpm.wpm_widget"] = {
 	is_running = function() return false end,
 }
-package.loaded["platform.remap.onboarding"] = { stop = function() return true end }
+package.loaded["keyboard.engine.runtime.onboarding"] = { stop = function() return true end }
 package.loaded["core.ui.ui.tooltip"] = { hide_forced = function() return true end }
 
 package.loaded["platform.input.synthetic_input"] = nil
@@ -77,7 +77,7 @@ SyntheticInput.defer_after_callback = function(_, callback)
 end
 
 local capsword_ends = 0
-package.loaded["platform.remap.watchers"] = {
+package.loaded["keyboard.engine.runtime.watchers"] = {
 	end_capsword_for_pause = function() capsword_ends = capsword_ends + 1; return true end,
 }
 
@@ -114,6 +114,6 @@ helpers.describe("(paused-ends-capsword) a pause ends CapsWord", function()
 		hs_stub.timer.__fire_all()
 		helpers.assert_eq(capsword_ends, 1, "the resume restores no CapsWord")
 		ScriptControl.stop()
-		package.loaded["platform.remap.watchers"] = nil
+		package.loaded["keyboard.engine.runtime.watchers"] = nil
 	end)
 end)

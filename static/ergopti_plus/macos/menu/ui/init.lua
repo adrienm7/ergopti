@@ -122,7 +122,7 @@ local core_mods = {
 	keystats     = safe_require("modules.keystats", "metrics engine"),
 	shortcuts_mod = safe_require("modules.shortcuts", "shortcuts engine"),
 	dyn_hot_mod   = safe_require("hotstrings.engine.dynamic", "dynamic hotstrings engine"),
-	capsword_auto_off = safe_require("infra.capsword_auto_off", "CapsWord auto-off settings"),
+	capsword_auto_off = safe_require("keyboard.engine.capsword_auto_off", "CapsWord auto-off settings"),
 }
 
 M._active_tasks = {}
@@ -1740,7 +1740,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end)
 	-- The layout editor applies a source's navigation layer through the window-free save.
 	require("ui.layout_manager").set_nav_applier(function(text)
-		return require("modules.keymap.nav_layer_save").apply_text(text, { karabiner = karabiner })
+		return require("keyboard.engine.layers.nav_layer_save").apply_text(text, { karabiner = karabiner })
 	end)
 	-- « Emulate without installing » in the layout editor stores the composed
 	-- layout as the emulated one, as the « Layout to emulate » menu does.

@@ -175,8 +175,8 @@ function requirePair(label, luaName, luaValue, swiftLabel, swiftBudget, caller =
 
 const WORKER_FILE = 'RemapLeaseWorker.swift';
 const GUARDIAN_FILE = 'RemapLeaseGuardian.swift';
-const LEASE_LUA = 'platform/remap/lease_controller.lua';
-const REMAP_LUA = 'platform/remap/init.lua';
+const LEASE_LUA = 'keyboard/adapters/karabiner/lease_controller.lua';
+const REMAP_LUA = 'keyboard/engine/init.lua';
 
 const worker = stripSwiftComments(read(path.join(SWIFT_DIR, WORKER_FILE)));
 const guardian = stripSwiftComments(read(path.join(SWIFT_DIR, GUARDIAN_FILE)));

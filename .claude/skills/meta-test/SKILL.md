@@ -22,7 +22,7 @@ Defined in `tests/test_framework.ahk`:
 | `_DriverFileSource(Name)`     | one file by base name, wherever it lives   |
 | `_StripFullLineComments(Src)` | comment-stripped copy of any source string |
 
-**Never hardcode a path like `"platform/remap/lalt.ahk"`.** A CI ratchet
+**Never hardcode a path like `"keyboard/engine/keys/lalt.ahk"`.** A CI ratchet
 (`tools/test/test-no-pinned-source-reads.cjs`) fails the build on any
 location-pinned read that `tools/test/pinned-source-reads-ledger.json` does not
 name, and on a ledger entry whose read is gone (`--shrink-ledger` drops those).

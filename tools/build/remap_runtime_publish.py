@@ -63,7 +63,7 @@ TOP = "ErgoptiPlus-Runtime-Installer.app"
 PRODUCTS = TOP + "/Contents/Resources/OwnedRuntime"
 # The helper's executable and the three signed products it seals, as
 # remap_runtime_build.py's _SIGNED_PRODUCTS names them; an artifact without one
-# of them is not the runtime. platform/remap/runtime_artifact_fetch.lua PRODUCTS
+# of them is not the runtime. keyboard/adapters/runtime/artifact_fetch.lua PRODUCTS
 # lists the same paths.
 REQUIRED_MEMBERS = (
     TOP + "/Contents/MacOS/ErgoptiPlus-Runtime-Installer",

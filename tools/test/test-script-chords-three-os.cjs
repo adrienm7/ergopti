@@ -259,7 +259,7 @@ check(
 	) && !/PAUSED_ACTION_ALLOWLIST/.test(macControl),
 	'macOS script control must judge each chord with the shared rule and the shared paused actions'
 );
-const macRules = read('macos', 'platform', 'remap', 'script_chord_rules.lua');
+const macRules = read('macos', 'keyboard', 'engine', 'layers', 'script_chord_rules.lua');
 check(
 	/for _, slot in ipairs\(ordered\(plan\.normal\)\)/.test(macRules) &&
 		/for _, slot in ipairs\(ordered\(plan\.paused\)\)/.test(macRules),
@@ -319,7 +319,7 @@ check(
 );
 check(
 	/ScriptChordRules\.apply_sequence\(all_rules, held_var_name\(SCRIPT_CONTROL_HOLDER_KEY\)\)/.test(
-		read('macos', 'platform', 'remap', 'generator.lua')
+		read('macos', 'keyboard', 'engine', 'runtime', 'generator.lua')
 	),
 	'the macOS generator must apply the chord sequence to the rules it deploys'
 );

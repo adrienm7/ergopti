@@ -190,13 +190,13 @@ const JUDGED = [
 		why: 'both calls interpolate the bounded personal-TOML config path and, on failure, publication error metadata; no file contents or mapping values.'
 	},
 	{
-		file: 'infra/wrap_symbols_config.ahk',
+		file: 'keyboard/engine/wrap_symbols_config.ahk',
 		match: "Atomic replacement of '{1}' failed: {2}.",
 		verdict: 'not-personal',
 		why: 'the interpolation is the bounded wrap-symbols config path plus filesystem error metadata, never hotstring content.'
 	},
 	{
-		file: 'infra/wrap_symbols_config.ahk',
+		file: 'keyboard/engine/wrap_symbols_config.ahk',
 		match: "Atomic replacement of '{1}' was refused.",
 		verdict: 'not-personal',
 		why: 'the interpolation is the bounded wrap-symbols config path, never hotstring content.'

@@ -1,7 +1,7 @@
 # tools/build/karabiner_manifest.py
 """Validate the pinned Karabiner package identity that onboarding downloads and installs.
 
-platform/remap/onboarding.lua fetches the DMG named by this manifest on first
+keyboard/engine/runtime/onboarding.lua fetches the DMG named by this manifest on first
 use; the application bundle no longer vendors it.
 """
 

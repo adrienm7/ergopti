@@ -2,7 +2,7 @@
 	"_comment": "Named ledger of tools/test/test-structure-folder-bounds.cjs (Rule B of docs/design/structure-plan.md): every out-of-bounds driver folder, per tree and kind, and every top-level folder present on one or two drivers only. It only shrinks: drop the entries of fixed folders with --update-baseline in the change that fixes them; only the structure phase 2 runner may add one, naming it in its commit.",
 	"windows.code_oversized": {
 		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
-		"entries": ["windows/modules/keystats", "windows/platform/remap"]
+		"entries": ["windows/modules/keystats"]
 	},
 	"windows.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
@@ -32,17 +32,13 @@
 			"windows/tests/startup",
 			"windows/tests/support/git_refusal",
 			"windows/tests/unit/core/crypto",
+			"windows/tests/unit/ui/menu",
 			"windows/tests/unit/updater"
 		]
 	},
 	"macos.code_oversized": {
 		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
-		"entries": [
-			"macos/adapters",
-			"macos/ai/engine",
-			"macos/modules/keystats",
-			"macos/platform/remap"
-		]
+		"entries": ["macos/ai/engine", "macos/modules/keystats"]
 	},
 	"macos.code_singleton": {
 		"reason": "A one-entry code folder with no real counterpart on another driver, measured when the structure plan was written; its plan step merges it.",
@@ -89,12 +85,6 @@
 			"macos/tests/support/ui/menu/shortcuts_and_gestures",
 			"macos/tests/support/ui/metrics",
 			"macos/tests/unit/adapters/installed_source",
-			"macos/tests/unit/adapters/karabiner_coexistence",
-			"macos/tests/unit/platform/remap/layout/retirement",
-			"macos/tests/unit/platform/remap/runtime_activation",
-			"macos/tests/unit/platform/remap/runtime_approval_watch",
-			"macos/tests/unit/platform/remap/runtime_manifest",
-			"macos/tests/unit/platform/remap/runtime_vhid_update",
 			"macos/tests/unit/ui/action_picker",
 			"macos/tests/unit/ui/download_window/lifecycle",
 			"macos/tests/unit/ui/metrics/lifecycle"
@@ -153,7 +143,6 @@
 			"_shared/core/fs/data",
 			"_shared/core/fs/data/paths",
 			"_shared/diagnostics/data/control",
-			"_shared/keyboard/data",
 			"_shared/metrics/data/db/migrations",
 			"_shared/metrics/engine/aggregator",
 			"_shared/metrics/engine/apps",

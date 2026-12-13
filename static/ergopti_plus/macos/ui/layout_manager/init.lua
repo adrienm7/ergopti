@@ -592,7 +592,7 @@ M.open_studio = Editor.open
 --- @param opts table { karabiner = the remap facade }.
 --- @return boolean opened
 function M.open_editor_on_nav(opts)
-	Editor.want_nav(function() return require("modules.keymap.nav_layer_save").studio_nav(opts) end)
+	Editor.want_nav(function() return require("keyboard.engine.layers.nav_layer_save").studio_nav(opts) end)
 	return Editor.open()
 end
 

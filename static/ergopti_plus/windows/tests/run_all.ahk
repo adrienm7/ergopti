@@ -218,14 +218,14 @@ global _DefaultLogsDir := _LogsDir
 #Include ../core/text/engine/utils.ahk
 #Include ../hotstrings/engine/text_case.ahk
 #Include ../hotstrings/engine/template/expansion.ahk
-#Include ../infra/wrap_pair.ahk
+#Include ../keyboard/engine/wrap_pair.ahk
 #Include ../infra/open_target.ahk
 #Include ../settings/engine/send_input_parameter.ahk
-#Include ../infra/tap_keys.ahk
-#Include ../infra/key_combinations.ahk
-#Include ../infra/nav_layer_helpers.ahk
+#Include ../keyboard/engine/tap_keys.ahk
+#Include ../keyboard/engine/keys/combinations.ahk
+#Include ../keyboard/engine/layers/nav_layer_helpers.ahk
 #Include ../hotstrings/engine/matcher/engine.ahk
-#Include ../infra/altgr_family.ahk
+#Include ../keyboard/engine/keys/altgr_family.ahk
 #Include ../hotstrings/engine/matcher/engine_main.ahk
 #Include ../hotstrings/engine/matcher/buffer_effects.ahk
 #Include ../hotstrings/engine/matcher/live_toggle.ahk
@@ -246,11 +246,11 @@ global _DefaultLogsDir := _LogsDir
 #Include ../platform/remap/tap_hold_writer.ahk
 ; The layer-file loader reads _shared/layouts/data and the physical-key registry at run
 ; time; meta/corpus/test_corpus_keymap_layers.ahk replays the cross-driver corpus through it.
-#Include ../platform/remap/layers_loader.ahk
-#Include ../platform/remap/nav_layer_save.ahk
+#Include ../keyboard/engine/layers/loader.ahk
+#Include ../keyboard/engine/layers/nav_layer_save.ahk
 ; The navigation layer's hotkey table, built from layer files; registration is
-; injectable, so unit/platform/remap/layers/test_nav_layer_table.ahk drives it without a live hook.
-#Include ../platform/remap/nav_layer_table.ahk
+; injectable, so unit/keyboard/engine/layers/test_nav_layer_table.ahk drives it without a live hook.
+#Include ../keyboard/engine/layers/nav_layer_table.ahk
 #Include ../modules/shortcuts/physical_slots.ahk
 #Include ../modules/shortcuts/physical_delivery.ahk
 #Include ../ui/menu/menu_taphold.ahk
@@ -285,7 +285,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../core/lifecycle/engine/reload/successor.ahk
 #Include ../core/lifecycle/engine/dev_source.ahk
 #Include ../core/lifecycle/engine/reload/deferral.ahk
-#Include ../infra/suppressive_inputhook_ownership.ahk
+#Include ../keyboard/engine/suppressive_inputhook_ownership.ahk
 #Include ../core/lifecycle/engine/transition.ahk
 #Include ../settings/engine/migration/transition.ahk
 #Include ../settings/engine/migration/transition_runtime.ahk
@@ -311,11 +311,11 @@ global _DefaultLogsDir := _LogsDir
 ; side effects, so it loads headlessly. Included so the load/save data-loss
 ; guard (test_wrap_symbols_unreadable_blocks_save.ahk) can drive the real
 ; functions instead of scanning their source.
-#Include ../infra/wrap_symbols_config.ahk
+#Include ../keyboard/engine/wrap_symbols_config.ahk
 #Include ../modules/keymap/layout/layout_altgr.ahk
 ; Script AltGr chord dispatch: function definitions and two globals, no
 ; top-level hotkeys, so the chord debounce runs here instead of being scanned.
-#Include ../infra/script_altgr_hotkeys.ahk
+#Include ../keyboard/engine/script_altgr_hotkeys.ahk
 #Include ../modules/keymap/layout/layout_ergopti.ahk
 #Include ../modules/keymap/layout/accented_shortcuts.ahk
 #Include ../../_shared/settings/data/features/number_row_policy.ahk
@@ -360,7 +360,7 @@ TestQualificationRegisterParser(JsonParse)
 #Include ../ui/action_picker_webview.ahk
 #Include ../infra/program_actions.ahk
 #Include ../infra/user_actions.ahk
-#Include ../infra/sticky_modifiers.ahk
+#Include ../keyboard/engine/layers/sticky_modifiers.ahk
 #Include ../../_shared/core/network/data/failure.ahk
 #Include ../core/network/adapters/failure_host.ahk
 #Include ../ui/download_window/session.ahk
@@ -456,7 +456,7 @@ SFD_ConfigureUiaWorker(
 ; CapsWord auto-off listeners: definitions only (capsword.ahk, with its
 ; hotkeys, stays out of the runner; the stubs stand in for DisableCapsWord).
 #Include ../modules/shortcuts/capsword_auto_off.ahk
-#Include ../infra/capsword_state.ahk
+#Include ../keyboard/engine/capsword_state.ahk
 #Include ../platform/input/keyboard_hook.ahk
 #Include ../core/ui/ui/editors.ahk
 
@@ -613,7 +613,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_autocorrection_deferred.ahk
 #Include unit/hotstrings/engine/catalogue/test_language_packs.ahk
 #Include unit/settings/test_menu_languages_and_global_separator.ahk
-#Include unit/ui/menu/test_caps_word_auto_off_submenu.ahk
+#Include unit/keyboard/test_caps_word_auto_off_submenu.ahk
 #Include unit/hotstrings/engine/test_dynamic_hotstrings_module.ahk
 #Include unit/hotstrings/engine/personal/test_user_hotstrings.ahk
 #Include unit/hotstrings/test_user_hotstrings_native.ahk
@@ -687,14 +687,14 @@ InstallSendNoOps()
 #Include unit/gestures/engine/test_clear_boot_marker.ahk
 #Include unit/settings/engine/scope/test_tap_hold_scope.ahk
 #Include unit/settings/engine/scope/test_restore_recommended_no_confirm.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_hand_sections.ahk
+#Include unit/keyboard/engine/tap_hold/test_hand_sections.ahk
 #Include unit/settings/engine/persistence/test_io_feature_section_resolution.ahk
 #Include unit/hotstrings/engine/catalogue/test_full.ahk
 #Include unit/hotstrings/engine/catalogue/test_handler.ahk
 #Include unit/hotstrings/engine/catalogue/test_end_to_end.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_loader.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_migration.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_overlay_and_modifiers.ahk
+#Include unit/keyboard/engine/tap_hold/test_loader.ahk
+#Include unit/keyboard/engine/tap_hold/test_migration.ahk
+#Include unit/keyboard/engine/tap_hold/test_overlay_and_modifiers.ahk
 #Include unit/core/i18n/test_i18n.ahk
 #Include unit/core/i18n/test_neutral_value.ahk
 #Include unit/core/i18n/test_probe_is_silent.ahk
@@ -705,18 +705,18 @@ InstallSendNoOps()
 #Include unit/settings/test_registry.ahk
 #Include unit/hotstrings/engine/personal/test_toml_io.ahk
 #Include unit/hotstrings/engine/personal/test_info_persistence_transaction.ahk
-#Include unit/platform/remap/layers/test_nav_layer_helpers.ahk
-#Include unit/platform/remap/layers/test_nav_layer_table.ahk
-#Include unit/modules/keymap/test_nav_layer_save.ahk
+#Include unit/keyboard/engine/layers/test_nav_layer_helpers.ahk
+#Include unit/keyboard/engine/layers/test_nav_layer_table.ahk
+#Include unit/keyboard/engine/layers/test_nav_layer_save.ahk
 #Include unit/hotstrings/engine/engine/test_synthetic_buffer_effects.ahk
 #Include unit/hotstrings/engine/prefix/test_finalizer_generation.ahk
 #Include unit/hotstrings/engine/prefix/test_deferred_pause.ahk
 #Include unit/hotstrings/engine/engine/test_synthetic_sends_declare_buffer_effect.ahk
-#Include unit/platform/remap/keys/test_capsword_taphold_unlatch.ahk
+#Include unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk
 #Include unit/modules/shortcuts/test_caps_word_auto_off_policy.ahk
 #Include unit/modules/shortcuts/test_capsword_auto_off.ahk
 #Include unit/modules/shortcuts/test_capsword_state.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_suspend_boundary.ahk
+#Include meta/keyboard/tap_hold/test_suspend_boundary.ahk
 #Include unit/test_updater.ahk
 #Include unit/modules/updater/test_updater_release_fetch.ahk
 #Include unit/modules/updater/test_updater_request_pause.ahk
@@ -1171,12 +1171,12 @@ _LogBootProgress("loading gestures modules")
 #Include unit/ai/prediction/test_engine_transcripts.ahk
 #Include unit/ai/prediction/test_hotstring_tooltip_hold.ahk
 #Include unit/modules/shortcuts/test_send_input_actions.ahk
-#Include unit/platform/remap/keys/test_tap_keys.ahk
-#Include unit/platform/remap/keys/test_tap_keys_kana_native.ahk
-#Include unit/platform/remap/keys/test_ai_action_gate.ahk
-#Include unit/platform/remap/key_combinations/test_key_combinations.ahk
-#Include unit/platform/remap/key_combinations/test_key_combination_chord_policy.ahk
-#Include unit/platform/remap/key_combinations/test_key_combination_chord_engine.ahk
+#Include unit/keyboard/engine/keys/test_tap_keys.ahk
+#Include unit/keyboard/engine/keys/test_tap_keys_kana_native.ahk
+#Include unit/keyboard/engine/keys/test_ai_action_gate.ahk
+#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk
+#Include unit/keyboard/engine/key_combinations/test_chord_policy.ahk
+#Include unit/keyboard/engine/key_combinations/test_chord_engine.ahk
 #Include unit/gestures/engine/test_cycle_candidates.ahk
 #Include unit/gestures/engine/test_foreground_order_pause.ahk
 #Include unit/gestures/engine/test_recommended_actions.ahk
@@ -1191,10 +1191,10 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/lifecycle/engine/test_dev_source.ahk
 #Include unit/menu/test_tray_menu_separator_popup.ahk
 #Include unit/menu/test_deferred_children.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_hold_picker_options.ahk
+#Include unit/keyboard/engine/tap_hold/test_hold_picker_options.ahk
 #Include unit/menu/test_command_deferral.ahk
 #Include unit/menu/builder/test_reload_replay.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_roll.ahk
+#Include unit/keyboard/engine/tap_hold/test_roll.ahk
 #Include unit/settings/engine/persistence/test_recovery_transactions.ahk
 #Include unit/settings/engine/persistence/test_commit_gateway.ahk
 #Include unit/settings/engine/persistence/test_typed_updates.ahk
@@ -1520,19 +1520,19 @@ global _AhkSubDir := ""
 ; globals + TapHoldsLoadTimings() and has NO top-level hotkeys, so it is safe to
 ; include here (unlike most modules/). test_timings_config exercises the shared
 ; registry reader plus the keystats-walker and tap-hold reassign-at-boot loaders.
-#Include ../platform/remap/constants.ahk
+#Include ../keyboard/engine/keys/constants.ahk
 #Include ../platform/remap/tap_hold_roll.ahk
-#Include ../platform/remap/altgr_criteria.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_activity_cancel.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_key_history.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_owned_press.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_prior_key.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_tap_keeps_held_modifiers.ahk
-#Include unit/platform/remap/tap_hold/test_tap_copy_check.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_lone_tap.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_one_shot_timeout.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_shared_file.ahk
-#Include unit/platform/remap/keys/test_timings_config.ahk
+#Include ../keyboard/engine/keys/altgr_criteria.ahk
+#Include unit/keyboard/engine/tap_hold/test_activity_cancel.ahk
+#Include unit/keyboard/engine/tap_hold/test_key_history.ahk
+#Include unit/keyboard/engine/tap_hold/test_owned_press.ahk
+#Include unit/keyboard/engine/tap_hold/test_prior_key.ahk
+#Include unit/keyboard/engine/tap_hold/test_tap_keeps_held_modifiers.ahk
+#Include unit/keyboard/engine/tap_hold/test_tap_copy_check.ahk
+#Include unit/keyboard/engine/tap_hold/test_lone_tap.ahk
+#Include unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk
+#Include unit/keyboard/engine/tap_hold/test_shared_file.ahk
+#Include unit/keyboard/engine/keys/test_timings_config.ahk
 _LogBootProgress("keystats modules + tests included")
 
 ; ── Meta tests (codebase hygiene, no production includes needed) ──
@@ -1606,17 +1606,17 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/ergonomics/test_halflife_tick_suspend_guard.ahk
 #Include meta/modules/keymap/test_layout_poll_suspend_guard.ahk
 #Include meta/modules/keymap/test_layout_poll_native_arming.ahk
-#Include meta/platform/remap/keys/test_lalt_rctrl_accept_suspend_guard.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_fire_action_suspend_guard.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_native_dispatch_guard.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_taps_use_held_modifier_emitter.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_hotkeys_admit_held_modifiers.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_owned_repeat_identities.ahk
-#Include meta/platform/remap/layers/test_nav_layer_admits_held_modifiers.ahk
-#Include meta/platform/remap/keys/test_lshift_lctrl_rshift_bounded_keywait.ahk
+#Include meta/keyboard/keys/test_lalt_rctrl_accept_suspend_guard.ahk
+#Include meta/keyboard/tap_hold/test_fire_action_suspend_guard.ahk
+#Include meta/keyboard/tap_hold/test_native_dispatch_guard.ahk
+#Include meta/keyboard/tap_hold/test_taps_use_held_modifier_emitter.ahk
+#Include meta/keyboard/tap_hold/test_hotkeys_admit_held_modifiers.ahk
+#Include meta/keyboard/tap_hold/test_owned_repeat_identities.ahk
+#Include meta/keyboard/layers/test_nav_layer_admits_held_modifiers.ahk
+#Include meta/keyboard/keys/test_lshift_lctrl_rshift_bounded_keywait.ahk
 #Include meta/modules/keymap/test_layout_poll_blacklist_guard.ahk
 #Include meta/modules/keymap/test_layout_quiescence.ahk
-#Include meta/platform/remap/keys/test_layer_key_under_another_holder.ahk
+#Include meta/keyboard/keys/test_layer_key_under_another_holder.ahk
 #Include unit/hotstrings/engine/expander/test_foreground_keyboard_layout.ahk
 #Include meta/hotstrings/engine/engine/test_hse_register_atomic.ahk
 #Include meta/hotstrings/engine/engine/test_hse_rebuild_guard.ahk
@@ -1644,7 +1644,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/metrics/test_metrics_focus_ttl_leak.ahk
 #Include meta/modules/keystats/metrics/test_metrics_focus_off_thread.ahk
 #Include meta/platform/input/test_clipboard_ram_leak.ahk
-#Include meta/platform/remap/keys/test_space_tap_dispatch.ahk
+#Include meta/keyboard/keys/test_space_tap_dispatch.ahk
 #Include meta/platform/input/dispatch/test_verdict_consumed.ahk
 #Include meta/hotstrings/engine/engine/test_fire_log_never_synchronous.ahk
 #Include meta/hotstrings/engine/engine/test_deferred_hotstring_lifecycle_guards.ahk
@@ -1677,7 +1677,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/reader/test_reader_preserves_walker_aggregates.ahk
 #Include meta/hotstrings/engine/catalogue/test_check_constraint_widened.ahk
 #Include meta/modules/keystats/test_keystats_deferred_write.ahk
-#Include meta/platform/remap/layers/test_deadkey_timeout.ahk
+#Include meta/keyboard/layers/test_deadkey_timeout.ahk
 #Include meta/modules/shortcuts/test_sendinstant_deferred_clipboard.ahk
 #Include meta/modules/shortcuts/test_keepawake_pause_gate.ahk
 #Include meta/modules/shortcuts/test_keepawake_stop_notify_gate.ahk
@@ -1745,7 +1745,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/api/test_app_filter_enforced.ahk
 #Include meta/ai/navigation/test_instant_word_end_trigger.ahk
 #Include meta/ai/tooltip/test_chunk_type_guard.ahk
-#Include meta/platform/remap/keys/test_space_hold_suspend_guard.ahk
+#Include meta/keyboard/keys/test_space_hold_suspend_guard.ahk
 #Include meta/ai/api/test_av_warmup_cancellable.ahk
 #Include meta/hotstrings/engine/catalogue/test_cle_emoji_gated.ahk
 #Include meta/hotstrings/engine/engine/test_hse_consumed_endchar_ring.ahk
@@ -1845,19 +1845,19 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/corpus/test_corpus_prompt_builder.ahk
 ; Chord notation corpus -- runs the shared _shared/keyboard/engine/chord/vectors.json against
 ; the AutoHotkey twin, plus the native-translation half that is supposed to differ.
-#Include ../infra/chord.ahk
+#Include ../keyboard/engine/layers/chord.ahk
 #Include ../platform/input/hotkey_registrar.ahk
 #Include ../../_shared/shortcuts/data/star_slot.ahk
-#Include ../infra/star_slot.ahk
-#Include meta/platform/remap/key_combinations/test_chord_notation.ahk
+#Include ../keyboard/engine/star_slot.ahk
+#Include meta/keyboard/key_combinations/test_chord_notation.ahk
 #Include unit/platform/input/test_hotkey_registrar_transactions.ahk
 #Include unit/platform/input/test_hotkey_registrar_aliases.ahk
 #Include unit/platform/input/test_hotkey_registrar_modifier_keys.ahk
 #Include unit/hotstrings/engine/magic_key/test_star_slot.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
-#Include unit/platform/remap/key_combinations/test_keyboard_slot_win_space.ahk
-#Include unit/platform/remap/key_combinations/test_keyboard_slot_neutral_roles.ahk
+#Include unit/keyboard/engine/key_combinations/test_slot_win_space.ahk
+#Include unit/keyboard/engine/key_combinations/test_slot_neutral_roles.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
 #Include unit/ai/navigation/test_hotkey_identity.ahk
 #Include unit/ai/navigation/test_nav_event_owner.ahk
@@ -1930,12 +1930,12 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/context/test_av_no_blocking_registry_walk.ahk
 #Include meta/core/ui/tooltip/test_border_gdi_cleanup_broken_nesting.ahk
 #Include meta/core/ui/tooltip/test_measure_gdi_ownership.ahk
-#Include meta/platform/remap/keys/test_capslock_led_single_owner.ahk
+#Include meta/keyboard/keys/test_capslock_led_single_owner.ahk
 #Include meta/settings/persistence/test_shortcuts_array_escape.ahk
 #Include meta/settings/persistence/test_window_republishes_baked_fields.ahk
 #Include meta/settings/persistence/test_window_no_delimiter_ui.ahk
 #Include meta/core/network/test_curl_payload_pii_temp_leak.ahk
-#Include meta/platform/remap/layers/test_deadkey_suspend_guard.ahk
+#Include meta/keyboard/layers/test_deadkey_suspend_guard.ahk
 #Include meta/menu/test_deferred_menu_critical_file_io.ahk
 #Include meta/platform/input/dispatch/test_dequeue_poll_no_suspend_guard.ahk
 #Include meta/platform/input/dispatch/test_dispatcher_map_never_cleared_stale_misfire.ahk
@@ -1961,7 +1961,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_hse_disable_group_atomic.ahk
 #Include meta/menu/test_insert_id_discovery_label_collision.ahk
 #Include meta/settings/persistence/test_isrepeat_section_name_mismatch_latent_divergence.ahk
-#Include meta/platform/remap/keys/test_kh_intercept_dead_flag.ahk
+#Include meta/keyboard/keys/test_kh_intercept_dead_flag.ahk
 #Include meta/modules/keystats/test_kl_refresh_context_blocks_on_keystroke.ahk
 #Include meta/modules/keystats/test_kl_stop_dead_no_exit_flush.ahk
 #Include meta/modules/keystats/test_kl_switch_privacy_filter_outgoing.ahk
@@ -1970,8 +1970,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/reader/test_klr_builddatabase_debug_fileappend_hot.ahk
 #Include meta/modules/keystats/reader/test_klr_builddatabase_failure_logged.ahk
 #Include meta/modules/keystats/ergonomics/test_klw_ctx_unbounded_hist_growth.ahk
-#Include meta/platform/remap/keys/test_lalt_capslock_tap_min_duration.ahk
-#Include meta/platform/remap/keys/test_lalt_tab_requires_hold_layer.ahk
+#Include meta/keyboard/keys/test_lalt_capslock_tap_min_duration.ahk
+#Include meta/keyboard/keys/test_lalt_tab_requires_hold_layer.ahk
 #Include meta/ai/navigation/test_accept_cleanup_in_finally.ahk
 #Include meta/ai/prediction/test_failure_callback_arity.ahk
 #Include meta/ai/navigation/test_inline_autotype_suspend_guard.ahk
@@ -1990,10 +1990,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/onboarding/test_toml_bool_reads.ahk
 #Include meta/onboarding/test_effective_config_dir.ahk
 #Include meta/core/ui/windows/test_numeric_prompt_throws_on_nonnumeric.ahk
-#Include meta/platform/remap/keys/test_oneshotshift_lalt_lshift_stuck.ahk
-#Include meta/platform/remap/keys/test_oneshotshift_suspend_guard.ahk
-#Include meta/platform/remap/keys/test_hold_modifier_release_bounded.ahk
-#Include meta/platform/remap/altgr/test_altgr_rolls_precedence.ahk
+#Include meta/keyboard/keys/test_oneshotshift_lalt_lshift_stuck.ahk
+#Include meta/keyboard/keys/test_oneshotshift_suspend_guard.ahk
+#Include meta/keyboard/keys/test_hold_modifier_release_bounded.ahk
+#Include meta/keyboard/altgr/test_rolls_precedence.ahk
 #Include meta/modules/keystats/test_keystats_session_watcher_synth.ahk
 #Include meta/modules/keystats/test_kl_stop_flush_survives_suspend.ahk
 #Include meta/ai/prediction/test_onkeydown_dead_llm_branch.ahk
@@ -2006,13 +2006,13 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/prefix/test_onkeydown_tab_llm_feed_gap.ahk
 #Include meta/platform/system/test_reg_keyexists_value_only.ahk
 #Include meta/hotstrings/adapters/test_registry_oserror_number_not_extra.ahk
-#Include meta/platform/remap/layers/test_remap_emit_critical_uneven.ahk
+#Include meta/keyboard/layers/test_emit_critical_uneven.ahk
 #Include meta/ai/servers/test_remote_api_validate_async.ahk
 #Include meta/modules/keystats/ergonomics/test_roi_current_word_unbounded_growth.ahk
 #Include meta/modules/keystats/ergonomics/test_roi_full_map_prune_scan_on_hot_path.ahk
 #Include meta/modules/shortcuts/test_sendinstant_reentrancy_guard.ahk
 #Include meta/modules/keystats/context/test_sensors_cpu_state_stale_across_reload.ahk
-#Include meta/platform/remap/tap_hold/test_space_altgr_double_raalt_down.ahk
+#Include meta/keyboard/tap_hold/test_space_altgr_double_raalt_down.ahk
 #Include meta/modules/keystats/context/test_ssid_utf8_misdecode_and_signal_offset.ahk
 #Include meta/ai/api/test_stream_final_flush_sleep_blocks_thread.ahk
 #Include meta/core/text/test_strict_canon_does_not_drop_stale_keys.ahk
@@ -2031,7 +2031,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/context/test_topo_checkvirtualdesktop_stale_prev_hwnd.ahk
 #Include meta/menu/test_traymenu_separator_addstandard.ahk
 #Include meta/menu/test_traymenu_setmenu_raw_add.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_menu_register_dispatch.ahk
+#Include meta/keyboard/tap_hold/test_menu_register_dispatch.ahk
 #Include meta/menu/test_dispatch_error_propagation.ahk
 #Include meta/core/ui/windows/test_launch_error_msgbox_on_timer_thread.ahk
 #Include meta/platform/focus/uia/test_error_logged.ahk
@@ -2101,10 +2101,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/text/test_toml_coerce_quoted_commas.ahk
 #Include meta/core/i18n/test_setlocale_resets_fallback.ahk
 #Include meta/modules/shortcuts/test_ws_save_atomic.ahk
-#Include meta/platform/remap/tap_hold/test_tapholdwriter_int_before_bool.ahk
+#Include meta/keyboard/tap_hold/test_tapholdwriter_int_before_bool.ahk
 #Include meta/ai/menu/test_toggle_reentrancy.ahk
 #Include meta/ai/menu/test_tab_source_hwnd.ahk
-#Include meta/platform/remap/keys/test_space_taphold_configurable.ahk
+#Include meta/keyboard/keys/test_space_taphold_configurable.ahk
 #Include meta/hotstrings/engine/catalogue/test_terminators_requires_directive.ahk
 #Include meta/modules/keymap/test_layout_poll_pending_hkl.ahk
 #Include meta/ai/api/test_llmbridge_stop_order.ahk
@@ -2122,16 +2122,16 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/servers/test_deps_fail_restores_priority.ahk
 #Include meta/ai/navigation/test_tab_accept_invalidates_inflight.ahk
 #Include meta/ai/navigation/test_accept_suppress_balance.ahk
-#Include meta/platform/remap/altgr/test_altgr_latch_dispatch_aborts.ahk
+#Include meta/keyboard/altgr/test_latch_dispatch_aborts.ahk
 #Include meta/gestures/test_click_hold_released_on_suspend.ahk
 #Include meta/gestures/test_click_hold_transaction.ahk
 #Include meta/modules/keystats/ergonomics/test_walker_batch_drained_on_rollover_and_stop.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_none_sentinel.ahk
+#Include meta/keyboard/tap_hold/test_none_sentinel.ahk
 #Include meta/ai/servers/test_deps_check_epoch_guard.ahk
 #Include meta/modules/updater/test_updater_rebuild_resets_dispatcher.ahk
-#Include meta/platform/remap/keys/test_capsword_reset_on_suspend.ahk
+#Include meta/keyboard/keys/test_capsword_reset_on_suspend.ahk
 #Include meta/modules/shortcuts/test_capsword_auto_off_single_source.ahk
-#Include meta/platform/remap/keys/test_capsword_space_release_timeout.ahk
+#Include meta/keyboard/keys/test_capsword_space_release_timeout.ahk
 #Include meta/gestures/test_toggle_ui_errors_logged.ahk
 #Include meta/ui/wpm/test_wpm_mousewatch_suspend_guard.ahk
 #Include meta/core/ui/tooltip/test_resolve_pos_profiled.ahk
@@ -2146,8 +2146,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/test_keystats_flush_atomic.ahk
 #Include meta/modules/keystats/test_keystats_tick_overflow.ahk
 #Include meta/ai/api/test_streaming_fixes.ahk
-#Include meta/platform/remap/layers/test_layout_deadkey_endkey.ahk
-#Include meta/platform/remap/keys/test_oneshotshift_endkeys.ahk
+#Include meta/keyboard/layers/test_layout_deadkey_endkey.ahk
+#Include meta/keyboard/keys/test_oneshotshift_endkeys.ahk
 #Include meta/hotstrings/engine/magic_key/test_capture.ahk
 #Include meta/gestures/test_restart_nonblocking.ahk
 #Include meta/gestures/test_open_url_run_guard.ahk
@@ -2168,14 +2168,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/test_text_sender_completion_status.ahk
 #Include unit/core/ui/windows/test_native_editor_completion.ahk
 #Include unit/platform/input/test_text_sender_sendinput_failure.ahk
-#Include meta/platform/remap/layers/test_deadkey_unmapped_base_char.ahk
+#Include meta/keyboard/layers/test_deadkey_unmapped_base_char.ahk
 #Include meta/settings/persistence/test_savefullconfig_no_delete.ahk
 #Include meta/modules/keystats/test_keystats_scan_max_id_tail.ahk
 #Include meta/gestures/test_screenshot_no_tempfile.ahk
 #Include meta/platform/system/test_wmexists_is_not_a_handle.ahk
-#Include meta/platform/remap/tap_hold/test_taphold_scancodes_are_the_real_keys.ahk
+#Include meta/keyboard/tap_hold/test_taphold_scancodes_are_the_real_keys.ahk
 #Include unit/core/crypto/test_sha256_is_real.ahk
-#Include meta/platform/remap/keys/test_capslock_led_does_not_latch.ahk
+#Include meta/keyboard/keys/test_capslock_led_does_not_latch.ahk
 #Include meta/hotstrings/engine/engine/test_deadkey_uppercase_cleanup.ahk
 #Include meta/core/text/test_parser_splitblocks_cap.ahk
 #Include meta/ai/servers/test_ollama_trim_registry_min_id.ahk
@@ -2187,7 +2187,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/test_keystats_rollover_force_ingest.ahk
 #Include meta/modules/keystats/test_keystats_rollover_transaction.ahk
 #Include meta/modules/keystats/test_klnet_starter_deref.ahk
-#Include meta/platform/remap/layers/test_nav_layer_hotkey_interval.ahk
+#Include meta/keyboard/layers/test_nav_layer_hotkey_interval.ahk
 #Include unit/hotstrings/engine/engine/test_escape_braces.ahk
 #Include unit/hotstrings/engine/engine/test_send_failure_containment.ahk
 #Include unit/hotstrings/engine/engine/test_title_timeout_does_not_eat_expansion.ahk
@@ -2216,7 +2216,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/catalogue/test_combo_auto_escaping.ahk
 #Include meta/modules/keystats/ergonomics/test_ergo_flow_gap_end.ahk
 #Include meta/settings/persistence/test_window_patch_toml_meta_error.ahk
-#Include meta/platform/remap/keys/test_capsword_mouse_clobber.ahk
+#Include meta/keyboard/keys/test_capsword_mouse_clobber.ahk
 #Include unit/platform/input/dispatch/test_timer_scheduler_suspend.ahk
 #Include meta/hotstrings/engine/magic_key/test_probe_deadkey_safe.ahk
 #Include meta/menu/test_script_shortcut_labels_locale.ahk
@@ -2224,8 +2224,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_notepad_hotstring_atomic_burst.ahk
 #Include unit/ai/prediction/test_parser_dedup_stats.ahk
 #Include meta/modules/shortcuts/test_paste_without_formatting_restore.ahk
-#Include meta/platform/remap/keys/test_hold_layer_release_bounded.ahk
-#Include meta/platform/remap/keys/test_hold_layer_survives_long_press.ahk
+#Include meta/keyboard/keys/test_hold_layer_release_bounded.ahk
+#Include meta/keyboard/keys/test_hold_layer_survives_long_press.ahk
 #Include meta/core/text/test_toml_batchwrite_cache_coherence.ahk
 #Include meta/modules/keystats/context/test_topology_debounce_settled_geometry.ahk
 #Include meta/modules/keystats/context/test_topology_single_append.ahk
@@ -2253,21 +2253,21 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/lifecycle/engine/test_boot_dircreate_guarded.ahk
 #Include meta/core/text/test_toml_render_bool_sentinel.ahk
 #Include meta/ai/menu/test_loaded_gate.ahk
-#Include meta/platform/remap/altgr/test_altgr_dispatch_suspend_guard.ahk
+#Include meta/keyboard/altgr/test_dispatch_suspend_guard.ahk
 #Include meta/ai/prediction/test_inject_complete_callback.ahk
 #Include meta/ai/prediction/test_ngram_esrc_json_accumulate.ahk
 #Include meta/ai/prediction/test_ngram_tables_not_cleared_on_refresh.ahk
-#Include meta/platform/remap/keys/test_shift_digit_passthrough_not_shadowed.ahk
+#Include meta/keyboard/keys/test_shift_digit_passthrough_not_shadowed.ahk
 #Include meta/ai/servers/test_deps_installer_pid_captured.ahk
 #Include meta/ai/api/test_parse_billions_null_guard.ahk
-#Include meta/platform/remap/keys/test_toggle_capslock_calls_disable_capsword.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_writer_inherit_defaults.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_persist_before_publish.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_global_transaction.ahk
+#Include meta/keyboard/keys/test_toggle_capslock_calls_disable_capsword.ahk
+#Include meta/keyboard/tap_hold/test_writer_inherit_defaults.ahk
+#Include meta/keyboard/tap_hold/test_persist_before_publish.ahk
+#Include meta/keyboard/tap_hold/test_global_transaction.ahk
 #Include meta/ai/navigation/test_nav_loop_ten.ahk
 #Include meta/ai/api/test_entries_persist_error_logged.ahk
 #Include meta/modules/updater/test_updater_callback_suspend_guard.ahk
-#Include meta/platform/remap/altgr/test_altgr_dispatch_resume_aware.ahk
+#Include meta/keyboard/altgr/test_dispatch_resume_aware.ahk
 #Include meta/modules/updater/test_updater_self_update_bak_rollback.ahk
 #Include meta/modules/updater/test_updater_swap_failure_receipt.ahk
 #Include meta/core/lifecycle/engine/test_bundle_resolve_dir_local_appdata.ahk
@@ -2275,11 +2275,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/personal/test_shortcuts_generator_encoding.ahk
 #Include meta/hotstrings/engine/personal/test_shortcuts_reload_handoff.ahk
 #Include meta/hotstrings/engine/personal/test_shortcuts_atomic_bootstrap.ahk
-#Include meta/platform/remap/altgr/test_altgr_detect_hkl_fallback.ahk
-#Include unit/platform/remap/altgr/test_altgr_detection.ahk
-#Include unit/platform/remap/altgr/test_altgr_family_follows_layout.ahk
-#Include unit/platform/remap/altgr/test_altgr_chord_debounce.ahk
-#Include unit/platform/remap/altgr/test_altgr_probe_real_layouts.ahk
+#Include meta/keyboard/altgr/test_detect_hkl_fallback.ahk
+#Include unit/keyboard/engine/altgr/test_detection.ahk
+#Include unit/keyboard/engine/altgr/test_family_follows_layout.ahk
+#Include unit/keyboard/engine/altgr/test_chord_debounce.ahk
+#Include unit/keyboard/engine/altgr/test_probe_real_layouts.ahk
 #Include unit/modules/keymap/test_layout_digit_row_probe.ahk
 #Include unit/modules/keymap/test_number_row_symbols.ahk
 #Include unit/modules/keymap/test_layout_rows_policy.ahk
@@ -2289,21 +2289,21 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/test_keyboard_hook_guard.ahk
 #Include unit/modules/keymap/test_system_layout_install.ahk
 #Include unit/modules/keymap/test_number_row_native_hkl.ahk
-#Include meta/platform/remap/altgr/test_altgr_kana_taphold_entry.ahk
-#Include meta/platform/remap/altgr/test_altgr_prefix_arms_on_press.ahk
-#Include unit/platform/remap/altgr/test_altgr_owner_matrix.ahk
-#Include unit/platform/remap/altgr/test_altgr_combos_stand_down.ahk
-#Include unit/platform/remap/key_combinations/test_script_chords_follow_their_slot.ahk
-#Include unit/platform/remap/altgr/test_altgr_layer_shift_from_hold.ahk
-#Include unit/platform/remap/key_combinations/test_ctrl_alt_numpad_gate.ahk
-#Include unit/platform/remap/key_combinations/test_native_press_ledger_consumers.ahk
-#Include unit/platform/remap/keys/test_user_lctrl_held.ahk
-#Include unit/platform/remap/altgr/test_altgr_takes_its_lctrl.ahk
-#Include unit/platform/remap/altgr/test_altgr_lctrl_not_typed.ahk
-#Include unit/platform/remap/altgr/test_altgr_hold_leaves_no_lctrl.ahk
-#Include meta/platform/remap/keys/test_prior_key_guards_use_helper.ahk
-#Include meta/platform/remap/keys/test_modifier_hotkeys_single_identity.ahk
-#Include meta/platform/remap/key_combinations/test_scan_code_shadows_key_name.ahk
+#Include meta/keyboard/altgr/test_kana_taphold_entry.ahk
+#Include meta/keyboard/altgr/test_prefix_arms_on_press.ahk
+#Include unit/keyboard/engine/altgr/test_owner_matrix.ahk
+#Include unit/keyboard/engine/altgr/test_combos_stand_down.ahk
+#Include unit/keyboard/engine/key_combinations/test_script_chords_follow_their_slot.ahk
+#Include unit/keyboard/engine/altgr/test_layer_shift_from_hold.ahk
+#Include unit/keyboard/engine/key_combinations/test_ctrl_alt_numpad_gate.ahk
+#Include unit/keyboard/engine/key_combinations/test_native_press_ledger_consumers.ahk
+#Include unit/keyboard/engine/keys/test_user_lctrl_held.ahk
+#Include unit/keyboard/engine/altgr/test_takes_its_lctrl.ahk
+#Include unit/keyboard/engine/altgr/test_lctrl_not_typed.ahk
+#Include unit/keyboard/engine/altgr/test_hold_leaves_no_lctrl.ahk
+#Include meta/keyboard/keys/test_prior_key_guards_use_helper.ahk
+#Include meta/keyboard/keys/test_modifier_hotkeys_single_identity.ahk
+#Include meta/keyboard/key_combinations/test_scan_code_shadows_key_name.ahk
 #Include meta/core/ui/windows/test_spotlight_gdiplus_free_library.ahk
 #Include meta/modules/shortcuts/test_case_transform_synthetic_mark.ahk
 #Include meta/gestures/test_color_picker_hotkey_nonblocking.ahk
@@ -2326,14 +2326,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/suite/test_dead_state_and_single_source.ahk
 #Include meta/settings/persistence/test_discarded_config_is_reported.ahk
 #Include meta/modules/keystats/test_sql_replay_is_idempotent.ahk
-#Include meta/platform/remap/key_combinations/test_keyboard_shortcut_slots_roundtrip.ahk
+#Include meta/keyboard/key_combinations/test_shortcut_slots_roundtrip.ahk
 #Include meta/settings/persistence/test_failures_are_surfaced.ahk
 #Include meta/diagnostics/adapters/test_crash_report_not_suppressed.ahk
 #Include meta/menu/test_submenu_survives_publish.ahk
-#Include meta/platform/remap/layers/test_keymap_hotpath_guards.ahk
-#Include meta/platform/remap/layers/test_keymap_deadkey_emit_serialized.ahk
-#Include meta/platform/remap/layers/test_deadkey_ring_push.ahk
-#Include meta/platform/remap/altgr/test_altgr_callbacks_serialized.ahk
+#Include meta/keyboard/layers/test_keymap_hotpath_guards.ahk
+#Include meta/keyboard/layers/test_keymap_deadkey_emit_serialized.ahk
+#Include meta/keyboard/layers/test_deadkey_ring_push.ahk
+#Include meta/keyboard/altgr/test_callbacks_serialized.ahk
 #Include meta/platform/input/dispatch/test_hook_dispatcher_critical_save_restore.ahk
 #Include meta/platform/input/dispatch/test_hook_dispatcher_err_cache_cap.ahk
 #Include meta/modules/keystats/ergonomics/test_walker_batch_critical.ahk
@@ -2341,14 +2341,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/test_keystats_critical_restore.ahk
 #Include meta/modules/keystats/context/test_sensors_warmup_distinct_callback.ahk
 #Include meta/modules/keystats/context/test_kltopo_seen_hwnds_cap.ahk
-#Include meta/platform/remap/layers/test_remapped_list_unconditional.ahk
+#Include meta/keyboard/layers/test_remapped_list_unconditional.ahk
 #Include meta/gestures/test_screenshot_async_run.ahk
-#Include meta/platform/remap/keys/test_space_hold_empty_guard.ahk
+#Include meta/keyboard/keys/test_space_hold_empty_guard.ahk
 #Include meta/ai/navigation/test_profile_hotkey_stable_pred.ahk
 #Include meta/modules/updater/test_updater_download_timeout.ahk
 #Include meta/gestures/test_mouse_control_physical_cursor.ahk
 #Include meta/diagnostics/adapters/test_crash_prompt_blocking_msgbox.ahk
-#Include meta/platform/remap/key_combinations/test_keyboard_shortcut_groups_register_dispatch.ahk
+#Include meta/keyboard/key_combinations/test_shortcut_groups_register_dispatch.ahk
 #Include meta/modules/updater/test_changelog_fetch_async.ahk
 #Include meta/core/network/test_curl_response_size_bound.ahk
 #Include unit/core/network/adapters/test_curl_start_check.ahk
@@ -2358,7 +2358,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/menu/test_model_browser_webview_bridge.ahk
 #Include meta/hotstrings/engine/catalogue/test_deferred_ext_scan_critical_file_io.ahk
 #Include meta/ui/wpm/test_wpm_compact_color_validation.ahk
-#Include meta/platform/remap/keys/test_backspace_repeat_suspend_guard.ahk
+#Include meta/keyboard/keys/test_backspace_repeat_suspend_guard.ahk
 #Include meta/gestures/test_dispatch_logs_failure.ahk
 #Include meta/ai/servers/test_ollama_installer_sync_winhttp_blocks.ahk
 #Include meta/ai/servers/test_ollama_delete_model_async.ahk
@@ -2381,7 +2381,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/diagnostics/ui/test_healthcheck_sysinfo_git_nonblocking.ahk
 #Include meta/modules/keystats/test_keystats_pause_metrics.ahk
 #Include meta/core/process/test_processentry32w_size.ahk
-#Include meta/platform/remap/altgr/test_script_altgr_hotkeys.ahk
+#Include meta/keyboard/altgr/test_script_altgr_hotkeys.ahk
 #Include meta/ai/api/test_stream_handle_type.ahk
 ; These three were orphaned with their own (duplicate or pure-scan) includes;
 ; the duplicate test_framework.ahk includes were stripped so they integrate.
@@ -2400,9 +2400,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include ../diagnostics/ui/healthcheck/report.ahk
 #Include ../diagnostics/ui/healthcheck/actions.ahk
 #Include ../diagnostics/ui/healthcheck/configuration.ahk
-#Include unit/platform/remap/altgr/test_kana_altgr_readers.ahk
-#Include unit/platform/remap/altgr/test_kana_altgr_lift_respects_owner.ahk
-#Include unit/platform/remap/altgr/test_kana_altgr_ctrl_chords.ahk
+#Include unit/keyboard/engine/altgr/test_kana_altgr_readers.ahk
+#Include unit/keyboard/engine/altgr/test_kana_altgr_lift_respects_owner.ahk
+#Include unit/keyboard/engine/altgr/test_kana_altgr_ctrl_chords.ahk
 #Include ../diagnostics/ui/error_dialog.ahk
 #Include unit/core/ui/windows/test_error_dialog.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
@@ -2469,20 +2469,20 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/personal/test_info_combo_generation.ahk
 #Include meta/hotstrings/engine/personal/test_combo_letters_guard.ahk
 #Include meta/suite/test_driver_pid_single_source.ahk
-#Include meta/platform/remap/tap_hold/test_taphold_timings_load_order.ahk
+#Include meta/keyboard/tap_hold/test_taphold_timings_load_order.ahk
 #Include meta/hotstrings/engine/engine/test_suspend_resets_hse_context.ahk
-#Include meta/platform/remap/keys/test_capsword_parse_time_callback.ahk
+#Include meta/keyboard/keys/test_capsword_parse_time_callback.ahk
 #Include meta/settings/persistence/test_shortcuts_inline_comment.ahk
 #Include meta/settings/persistence/test_savefullconfig_llm_loaded_gate.ahk
 #Include meta/core/lifecycle/test_single_instance_mutex_first.ahk
 #Include meta/settings/persistence/test_master_gate_drifted_subgate_skip.ahk
-#Include meta/platform/remap/keys/test_rctrl_lalt_hotif_gated.ahk
+#Include meta/keyboard/keys/test_rctrl_lalt_hotif_gated.ahk
 #Include meta/hotstrings/engine/prefix/test_keydown_ctrl_backspace_reset.ahk
 #Include meta/hotstrings/engine/prefix/test_index_rebuild_resume_replay.ahk
 #Include meta/core/lifecycle/engine/reload/test_suspend_transition_serialized.ahk
 #Include meta/modules/shortcuts/test_wrap_selection_clip_fallback.ahk
 #Include meta/modules/shortcuts/test_uia_selection_poll_boot_gated.ahk
-#Include meta/platform/remap/tap_hold/test_tap_hold_synthetic_up_suspend_guard.ahk
+#Include meta/keyboard/tap_hold/test_synthetic_up_suspend_guard.ahk
 #Include meta/hotstrings/engine/catalogue/test_menu_delay_prompt_rebuild.ahk
 #Include meta/gestures/test_edit_shortcuts_no_reload.ahk
 #Include meta/gestures/test_screenshot_instant_completion.ahk
@@ -2620,12 +2620,12 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_fixture_cleanup.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_attempt_ownership.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_deadline.ahk
-#Include unit/platform/remap/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk
-#Include unit/platform/remap/tap_hold/test_taphold_synthetic_refcount_combo.ahk
-#Include unit/platform/remap/tap_hold/test_taphold_synthetic_user_held.ahk
-#Include unit/platform/remap/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_global_transaction.ahk
-#Include unit/platform/remap/tap_hold/test_tap_hold_duration_transaction.ahk
+#Include unit/keyboard/engine/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk
+#Include unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
+#Include unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk
+#Include unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
+#Include unit/keyboard/engine/tap_hold/test_global_transaction.ahk
+#Include unit/keyboard/engine/tap_hold/test_duration_transaction.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
@@ -2643,7 +2643,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/modules/keystats/metrics/test_metrics_private_title_memo.ahk
 #Include meta/ai/servers/test_ollama_async_registry_is_curl_only.ahk
 #Include meta/hotstrings/engine/personal/test_save_rebuilds_preview_index.ahk
-#Include meta/platform/remap/tap_hold/test_taphold_hold_gate_arms_without_tap.ahk
+#Include meta/keyboard/tap_hold/test_taphold_hold_gate_arms_without_tap.ahk
 #Include meta/core/ui/tooltip/test_debounce_is_load_bearing.ahk
 #Include meta/core/ui/tooltip/test_present_subsegmented.ahk
 #Include meta/core/ui/tooltip/test_reveal_zorder.ahk

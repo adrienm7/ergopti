@@ -21,7 +21,7 @@
 --- 4. Pure: the counter, the retry keystroke, the timer and the report are
 ---    ports, so the macOS and Linux tests drive it with a fake counter and a
 ---    fake clock. The Windows driver ports the same states in AHK
----    (platform/remap/constants.ahk, section 2.1).
+---    (keyboard/engine/keys/constants.ahk, section 2.1).
 --- ==============================================================================
 
 local M = {}

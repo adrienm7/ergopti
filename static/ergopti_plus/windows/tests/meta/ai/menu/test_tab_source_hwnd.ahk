@@ -343,7 +343,7 @@ Test("LLM accept meta: every direct injection/accept call site is enumerated (AH
 _TLTSH_EveryTabProducerUsesTheGuardedWrapper() {
 	DriverSrc := _DriverSourceNoComments()
 	GestureSrc := _DriverDirsConcat("gestures/engine", "gestures/adapters")
-	RemapSrc := _DriverDirConcat("platform/remap")
+	RemapSrc := _DriverDirsConcat("platform/remap", "keyboard/engine")
 
 	; The physical Tab accepts only through the SC00F handlers, which declare
 	; their provenance to the policy directly (_TabAcceptVisiblePrediction)
@@ -392,8 +392,8 @@ Test("LLM accept meta: every menu, gesture and tap-hold Tab producer is enumerat
 _TLTSH_EveryPhysicalTabTapHoldAcceptsFirst() {
 	SplitPath(A_ScriptDir, , &Root)
 	; FileRead throws if the module moves, so the scan can never go vacuous.
-	Src := _StripFullLineComments(FileRead(Root . "\platform\remap\tab.ahk", "UTF-8"))
-	Assert(Src != "", "platform/remap/tab.ahk must be scanned")
+	Src := _StripFullLineComments(FileRead(Root . "\keyboard\engine\keys\tab.ahk", "UTF-8"))
+	Assert(Src != "", "keyboard/engine/keys/tab.ahk must be scanned")
 	Handlers := 0
 	Pos := 1
 	while (Pos := RegExMatch(Src, "m)^\$?SC00F::\s*(\{|_TabDispatch)", &Match, Pos)) {

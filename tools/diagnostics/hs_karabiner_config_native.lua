@@ -22,10 +22,10 @@ end
 
 function M.run(receipt_path, destination, nonce)
 	local Codec = require("core.fs.adapters.json_codec")
-	local Config = require("platform.remap.config")
-	local Generator = require("platform.remap.generator")
+	local Config = require("keyboard.engine.runtime.config")
+	local Generator = require("keyboard.engine.runtime.generator")
 	local FileSystem = require("core.fs.adapters.file_system")
-	local Controller = require("platform.remap.lease_controller")
+	local Controller = require("keyboard.adapters.karabiner.lease_controller")
 	local original = read(destination)
 	assert(not Controller.is_initialized(), "A real lease owner already exists")
 	local result = {
@@ -57,7 +57,7 @@ function M.run(receipt_path, destination, nonce)
 		assert(result.codec_independent, "Equal native JSON values did not become independent trees")
 		-- The packaged configdir may contain only a loader. Resolve the installed
 		-- production module, whose sibling data directory owns these catalogues.
-		local config_source = assert(package.searchpath("platform.remap.config", package.path))
+		local config_source = assert(package.searchpath("keyboard.engine.runtime.config", package.path))
 		local data = assert(config_source:match("^(.*[/\\])")) .. "data/"
 		local actions = assert(Config.load_available_actions(data .. "actions.json"))
 		local keys = assert(Config.load_tap_hold_keys(data .. "tap_hold_keys.json"))

@@ -19,10 +19,10 @@
 ---    driver decides which of its keys are such a modifier key.
 --- 3. The tap minimum (tap_hold.tap_min_duration_ms) bounds the other side on
 ---    the three drivers; on macOS Karabiner's to_if_alone has no minimum, so the
----    generator gates each tap on a delayed action (platform/remap/generator.lua
+---    generator gates each tap on a delayed action (keyboard/engine/runtime/generator.lua
 ---    apply_tap_minimum).
 --- 4. One rule for the Lua drivers; the Windows driver ports it in AHK
----    (platform/remap/constants.ahk TapHoldTapWindowSec). The bounds are the
+---    (keyboard/engine/keys/constants.ahk TapHoldTapWindowSec). The bounds are the
 ---    shared value schema's (_shared/settings/data/value_schema).
 --- ==============================================================================
 

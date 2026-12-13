@@ -226,7 +226,7 @@ _LRPW_ChildSource() {
 	Definition := _DriverFuncBody("RemapKey")
 	AssertTrue(Definition != "", "the real built-in registrar must be exercised")
 	return _LRPS_ChildSource("layout_row_win_fallback_body.ahk",
-		"#Include " . _DriverDir . "\infra\star_slot.ahk`n" . Definition . "`n"
+		"#Include " . _DriverDir . "\keyboard\engine\star_slot.ahk`n" . Definition . "`n"
 		. _DriverFuncBody("_RemapWinCriterion") . "`n"
 		. _DriverFuncBody("_RemapHeldEmit") . "`n"
 		. _DriverFuncBody("_RemapChordEmit") . "`nKeyboardShortcutRunLayoutChord(*) => false`n")
@@ -245,7 +245,7 @@ _LMCV_ChildSource() {
 	Definition := _DriverFuncBody("RemapKey")
 	AssertTrue(Definition != "", "the real built-in registrar must be exercised")
 	return _LRPS_ChildSource("layout_macro_ctrl_shift_v_body.ahk",
-		"#Include " . _DriverDir . "\infra\star_slot.ahk`n" . Definition . "`n"
+		"#Include " . _DriverDir . "\keyboard\engine\star_slot.ahk`n" . Definition . "`n"
 		. _DriverFuncBody("_RemapWinCriterion") . "`n"
 		. _DriverFuncBody("_RemapHeldEmit") . "`n"
 		. _DriverFuncBody("_RemapChordEmit") . "`nKeyboardShortcutRunLayoutChord(*) => false`n")
@@ -331,7 +331,7 @@ for _LRPE_Mode in ["features-unpublished", "category-unpublished", "category-mas
 ; The remap registrar and the Win broker the built-in row producers share.
 _LRPN_RemapSource(BodyName, AdditionalSource := "") {
 	global _DriverDir
-	Extra := "#Include " . _DriverDir . "\infra\star_slot.ahk`n"
+	Extra := "#Include " . _DriverDir . "\keyboard\engine\star_slot.ahk`n"
 	for Name in ["RemapKey", "_RemapWinCriterion", "_RemapHeldEmit", "_RemapChordEmit"] {
 		Definition := _DriverFuncBody(Name)
 		AssertTrue(Definition != "", "the genuine remap dependency must exist: " . Name)

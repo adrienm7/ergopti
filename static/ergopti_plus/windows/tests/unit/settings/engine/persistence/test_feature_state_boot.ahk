@@ -148,14 +148,14 @@ TestFeatureStateBootTapBindingSourceWiring() {
 	StatePos := InStr(Source, "#Include settings/engine/preferences/feature_state.ahk")
 	ApplyPos := InStr(Source, "_BootConfigApplied := ApplyBootConfigToml(")
 	GesturePos := InStr(Source, "#Include gestures/engine/init.ahk")
-	LaterTapPos := InStr(Source, "#Include infra/tap_keys.ahk")
+	LaterTapPos := InStr(Source, "#Include keyboard/engine/tap_keys.ahk")
 	TapReadPos := InStr(Source, "TapKeysReadConfig(_IniCache)")
 	AssertTrue(KeyStatePos > 0 && StatePos > 0 && ApplyPos > 0 && GesturePos > 0 && LaterTapPos > 0 && TapReadPos > 0,
 		"all actual declaration, reader and native prerequisite source bindings must exist")
 	AssertTrue(KeyStatePos < StatePos && StatePos < ApplyPos && ApplyPos < GesturePos && GesturePos < LaterTapPos && LaterTapPos < TapReadPos,
 		"native declarations precede both config readers while actual tap configuration stays in its original stage")
 	; The owner left infra/ for settings/engine/preferences/: match its include of
-	; the one infra/tap_keys.ahk by target, whatever relative spelling reaches it.
+	; the one keyboard/engine/tap_keys.ahk by target, whatever relative spelling reaches it.
 	IncludePos := RegExMatch(State, "im)^#Include\s+%A_LineFile%(?:[\\/]\.\.)+[\\/]infra[\\/]tap_keys\.ahk\s*$")
 	PublishPos := InStr(State, "global _TapKeyBindingPublication := ConfigBindingIdentityTapPublication(TAP_KEY_ORDER, TAP_KEY_SCANCODES)")
 	AssertTrue(IncludePos > 0 && PublishPos > IncludePos,

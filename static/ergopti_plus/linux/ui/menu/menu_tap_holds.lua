@@ -433,7 +433,7 @@ local function _build_tap_holds(ctx)
 	render_ctx.state_getters["tapholds_enabled"] = function() return feature_on end
 
 	-- The navigation layer: Ergopti Studio on the source's nav layer, applied
-	-- through modules/keymap/nav_layer_save.lua.
+	-- through keyboard/engine/layers/nav_layer_save.lua.
 	render_ctx.commands[require("settings.engine.keys").COMMAND.EDIT_NAV_LAYER] = function()
 		if type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then
 			Logger.error(LOG, "No webview manager in the menu context — Ergopti Studio cannot open.")

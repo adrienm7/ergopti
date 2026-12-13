@@ -59,7 +59,7 @@ function sharedActions() {
  * @returns {string[]}
  */
 function windowsActions() {
-	const source = read('windows/infra/key_combinations.ahk');
+	const source = read('windows/keyboard/engine/keys/combinations.ahk');
 	const match = source.match(/KEY_COMBINATION_CHORD_REFUSED_ACTIONS := Map\(([^)]*)\)/);
 	if (!match)
 		throw new Error('KEY_COMBINATION_CHORD_REFUSED_ACTIONS is missing from the Windows driver');
@@ -111,9 +111,9 @@ if (windowsExtra.length || linux.extra.length) {
 }
 const macosSources = [
 	'macos/ui/menu/menu_tap_holds.lua',
-	'macos/platform/remap/init.lua',
-	'macos/platform/remap/generator.lua',
-	'macos/platform/remap/config.lua'
+	'macos/keyboard/engine/init.lua',
+	'macos/keyboard/engine/runtime/generator.lua',
+	'macos/keyboard/engine/runtime/config.lua'
 ];
 for (const rel of macosSources) {
 	if (!read(rel).includes('CHORD_REFUSED_EVERYWHERE')) {

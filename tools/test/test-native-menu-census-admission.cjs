@@ -53,7 +53,7 @@ const currentName = (rel) =>
 			/^windows\/modules\/llm\/prediction_keystats\.ahk$/,
 			'windows/ai/engine/prediction/keystats.ahk'
 		)
-		.replace(/^windows\/infra\/magic_editor\.ahk$/, 'windows/infra/star_slot.ahk');
+		.replace(/^windows\/infra\/magic_editor\.ahk$/, 'windows/keyboard/engine/star_slot.ahk');
 const currentTree = JSON.parse(JSON.stringify(legacy).replace(/keylogger/g, 'keystats'));
 for (const driver of DRIVERS)
 	currentTree.drivers[driver].sourceFiles =

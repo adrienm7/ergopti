@@ -51,7 +51,7 @@
 ---    the lock flag change on a press, never the release, after the system has
 ---    toggled the lock, so the Karabiner integration relays the key instead.
 ---    While the table holds a modifier there, the generator deploys a rule
----    turning Caps Lock into keypad = (platform/remap/generator.lua
+---    turning Caps Lock into keypad = (keyboard/engine/runtime/generator.lua
 ---    caps_lock_level_rule), and its press and release here are Caps Lock's,
 ---    always deleted. Without the integration Caps Lock stays macOS's lock
 ---    (platform_reason.caps_lock_level_needs_karabiner_on_macos). The

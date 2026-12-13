@@ -107,7 +107,7 @@ the staged Lua, shell, JavaScript and HTML for every path they read. A file
 whose name is joined at run time (the logos, the onboarding preview, the MLX
 `pyproject.toml`/`uv.lock`) is invisible to that scan: add its reader to
 `CURATED_READS`, never a `cp` into the static root. Karabiner-Elements is not
-vendored: `platform/remap/onboarding.lua` downloads the pinned DMG, and the
+vendored: `keyboard/engine/runtime/onboarding.lua` downloads the pinned DMG, and the
 49 MB installer the app carried until v0.0.0-dev.146 had no reader. Do not
 strip `docs.json`/`lua.json` from the embedded Hammerspoon: `_coresetup.lua`
 requires `hs.doc` at startup, which registers both files. Ollama is not
@@ -645,11 +645,11 @@ turning it off (`windows-become-key`).
 
 ### project-capsword-json-is-a-frozen-anchor
 
-`platform/remap/data/capsword.json` is the rule every released graph was built
+`keyboard/data/capsword.json` is the rule every released graph was built
 from, so the legacy-graph proofs (`legacy_static_anchors.capsword`,
 `legacy_release_fixtures`) read it whole. The deployed CapsWord rule is that
 file minus the exits [shortcuts.caps_word] owns (Space, Enter, Tab, the
-Ergopti "." and "," keys g and v, the two clicks): `platform/remap/watchers.lua`
+Ergopti "." and "," keys g and v, the two clicks): `keyboard/engine/runtime/watchers.lua`
 ends CapsWord on the typed character and the checked pointer kind instead,
 switching CapsLock off synchronously for a keystroke cause. Action: change
 CapsWord exits in the generator's setting-exit filter or in the watcher, never
@@ -957,7 +957,7 @@ pause-driven layout switch.
 A sentinel cannot be given back: once Karabiner turned right Option + Return
 into F13, the application never sees the chord. The generator therefore emits
 a script chord's sentinel rule only for a slot that runs an action
-(`platform/remap/script_chord_rules.lua`, the paused rules only for the
+(`keyboard/engine/layers/script_chord_rules.lua`, the paused rules only for the
 paused actions), reading the plan from `script_control.karabiner_chords` at
 every build (`set_script_chords_source`); `script_control` asks for one
 coalesced regeneration when the plan changes. The three historical rules stay
@@ -1105,7 +1105,7 @@ product name: `pgrep -f Karabiner-Elements` also matches an installed but idle
 root daemon and would block owned mode forever. A lease record names its
 runtime (`shared` or `owned`), so a guardian never fences an owned token
 through a stock tool that may not exist, which would retry forever.
-The activation rule has one owner, `platform/remap/runtime_activation.lua`
+The activation rule has one owner, `keyboard/adapters/runtime/activation.lua`
 (maintainer, 2026-10-31): Ergopti running and not paused starts ours, which
 closes theirs under the default-on consent row (`close_other_instances`;
 unticked, the owner reports `other_karabiner_running`); a pause stops ours. Theirs is restored
@@ -1119,7 +1119,7 @@ Lua VM cannot start a second capture; the field run therefore defers the
 resume with `FieldRun.after_run`. Action: never tie the owned runtime to a menu
 switch, route pause and resume through `M._owned.reconcile`, and never call the
 closer's `restore` without the marker. The pinned artifact is fetched
-by `platform/remap/runtime_artifact_fetch.lua` into
+by `keyboard/adapters/runtime/artifact_fetch.lua` into
 `~/Library/Application Support/Ergopti/RemapRuntime/<version>/` (size, then
 SHA-256, then a closed member list, receipt last); the privileged installer
 still reads only the payload sealed in its own signed bundle, so a downloaded
@@ -1184,7 +1184,7 @@ boot's lease activation, it fenced the RESUME in flight, and dev.155 opened
 the error window with « prepared lease RESUME failed: lease-stopping ». Its
 parser also missed the bare form, so the poll never resolved ABC or French.
 Compare a layout name only with a name of its own form
-(`platform/remap/watchers.lua`). The E2E world boots that user on the
+(`keyboard/engine/runtime/watchers.lua`). The E2E world boots that user on the
 `ergopti_layout_slow_worker` machine. Windows compares HKL values and Linux
 reads the keymap only at start and on the menu's switch, so neither driver
 has this class.
@@ -1399,7 +1399,7 @@ presses and releases Command. Action: switch applications from Lua
 share F17 and differ only by modifiers, bound as exact-match Hammerspoon
 hotkeys. A modifier held while one is tapped is added to its trigger, which
 then runs another action or none. Action: mark any new action of that kind
-`exact_modifiers` in `platform/remap/data/actions.json`; the generator's
+`exact_modifiers` in `keyboard/data/actions.json`; the generator's
 `exact_modifier_manipulators` then splits every rule sending it into one
 manipulator per held hand flag plus a last `mandatory: ["any"]`, so Caps Lock
 is claimed only under two held flags, and `test_generator_typed_output.lua`

@@ -13,7 +13,7 @@
 --- 1. Read Only: every input is an in-memory read of the remap facade; a
 ---    watch calls it every second, so it never observes the system.
 --- 2. Exhaustive Mapping: every state and every stable reason of Ergopti's own
----    runtime (platform/remap/runtime_owner.lua, runtime_vhid.lua) has an
+---    runtime (keyboard/adapters/runtime/owner.lua, runtime_vhid.lua) has an
 ---    explicit colour below, and a test holds the tables to those enums, so a
 ---    new reason cannot fall to a guessed colour.
 --- 3. Order Of Checks: what keeps every rule from applying comes first (the

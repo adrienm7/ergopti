@@ -1347,7 +1347,7 @@ only once the user has let go of it.
 
 The AltGr family (`_ALTGR_KANA_FIXUP`, `_ALTGR_LAYOUT_PROBE`) is not a boot
 constant: with Windows' per-window input methods it follows the foreground
-window's layout without a reload (`infra/altgr_family.ahk`: a foreground
+window's layout without a reload (`keyboard/engine/keys/altgr_family.ahk`: a foreground
 WinEvent hook plus the one-second layout poll, one probe per HKL, held back
 while `AltGrFamilyIsBusy`). Action: read the family through its readers at
 the moment of use; a hotkey whose existence depends on the family is

@@ -64,6 +64,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "gestures",
 	DRIVER_ROOT .. "hotstrings",
 	DRIVER_ROOT .. "onboarding",
+	DRIVER_ROOT .. "keyboard",
 	helpers.shared(""),
 }
 

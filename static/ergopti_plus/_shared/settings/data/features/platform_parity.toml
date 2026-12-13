@@ -325,7 +325,7 @@ technical = "On Windows and Linux a custom profile is bound through the AI predi
 
 [reasons."platform_reason.caps_lock_level_needs_karabiner_on_macos"]
 kind = "os_api"
-technical = "macOS toggles the Caps Lock lock in the HID system before any event tap sees the key, and reports it to a tap only as the alphaShift flag changing on a press, never the key's release, so Hammerspoon alone cannot hold a custom modifier there (Neo's Mod3) or keep the lock off. While the Karabiner integration is on, the generator deploys a managed rule turning Caps Lock into keypad =, pressed and released with it (macos/platform/remap/generator.lua caps_lock_level_rule), which the layout emulation takes as Caps Lock and deletes: no lock toggle, no light. CapsWord's own Caps Lock triggers and a tap-hold the user assigned to Caps Lock come first. The macOS emulation table lists the key under requires (karabiner_integration); without the integration Caps Lock stays macOS's lock and the modifier is held on the layout's other keys and on right Option (flags_changed). Windows (a suppressed SC03A hotkey) and Linux (the grabbed evdev key kept from XKB) hold it on Caps Lock without an integration."
+technical = "macOS toggles the Caps Lock lock in the HID system before any event tap sees the key, and reports it to a tap only as the alphaShift flag changing on a press, never the key's release, so Hammerspoon alone cannot hold a custom modifier there (Neo's Mod3) or keep the lock off. While the Karabiner integration is on, the generator deploys a managed rule turning Caps Lock into keypad =, pressed and released with it (macos/keyboard/engine/runtime/generator.lua caps_lock_level_rule), which the layout emulation takes as Caps Lock and deletes: no lock toggle, no light. CapsWord's own Caps Lock triggers and a tap-hold the user assigned to Caps Lock come first. The macOS emulation table lists the key under requires (karabiner_integration); without the integration Caps Lock stays macOS's lock and the modifier is held on the layout's other keys and on right Option (flags_changed). Windows (a suppressed SC03A hotkey) and Linux (the grabbed evdev key kept from XKB) hold it on Caps Lock without an integration."
 
 [reasons."platform_reason.number_row_live_session"]
 kind = "os_api"
@@ -342,7 +342,7 @@ technical = "Linux applies the number-row choice live only where the session let
 # Layer entries are data: each driver's layer engine resolves the keystroke the
 # vocabulary gives for its OS.
 [kind_owners.windows.layer]
-file = "static/ergopti_plus/windows/platform/remap/layers_loader.ahk"
+file = "static/ergopti_plus/windows/keyboard/engine/layers/loader.ahk"
 token = '== "keystroke:"'
 
 [kind_owners.macos.layer]

@@ -19,8 +19,8 @@ local IsolationSyntax = require("tests.support.karabiner_isolation.syntax")
 
 helpers.describe("owned runtime uninstall: scope", function()
 	helpers.it("names the very files and jobs the Lua owner and the installer declare", function()
-		package.loaded["platform.remap.ke_paths"] = nil
-		local owned = require("platform.remap.ke_paths").OWNED
+		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
+		local owned = require("keyboard.adapters.karabiner.ke_paths").OWNED
 		local launcher = helpers.driver_root() .. "/launcher/Sources/ErgoptiPlus/"
 		-- The worker names its job labels through the generated identifier enum;
 		-- compare the values that enum holds with the Lua owner's declaration.
@@ -54,8 +54,8 @@ helpers.describe("owned runtime uninstall: scope", function()
 	end)
 
 	helpers.it("names the owned folder that holds the runtime directory", function()
-		package.loaded["platform.remap.ke_paths"] = nil
-		local owned = require("platform.remap.ke_paths").OWNED
+		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil
+		local owned = require("keyboard.adapters.karabiner.ke_paths").OWNED
 		local source = assert(SourceFile.read(helpers.driver_root() .. "/launcher/Sources/ErgoptiPlus/UninstallWorker.swift"))
 		local folder = assert(owned.RUNTIME_DIR:match("^(.+)/Runtime$"), "the runtime directory sits in the owned folder")
 		helpers.assert_true(source:find('ownedFolder = "' .. folder .. '"', 1, true) ~= nil)

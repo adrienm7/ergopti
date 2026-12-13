@@ -21,7 +21,7 @@
 ;
 ; Only a layout the boot registrations do not fit reloads: the ★ key's Win
 ; slot binds, at load, the key that types ★ on one layout
-; (LayoutRemapNeedsReload). The AltGr family (infra/altgr_family.ahk) and the
+; (LayoutRemapNeedsReload). The AltGr family (keyboard/engine/keys/altgr_family.ahk) and the
 ; digit-row swap (DigitRowIsSwapped) follow the foreground layout live, as with
 ; Windows' per-window input methods.
 ; ==============================================================================

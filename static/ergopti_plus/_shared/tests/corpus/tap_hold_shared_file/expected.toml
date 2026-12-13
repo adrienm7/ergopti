@@ -5,11 +5,11 @@
 # every manifest row lives in config.toml).
 #
 # linux_written is what the Linux writers write for the changes listed in
-# linux/tests/unit/platform/remap/tap_hold/test_tap_hold_shared_file.lua;
+# linux/tests/unit/keyboard/tap_hold/test_shared_file.lua;
 # macos_written what the macOS writer writes for the state in
-# macos/tests/unit/platform/remap/config/test_tap_hold_shared_file.lua;
+# macos/tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua;
 # windows_written what the Windows writers write for the changes in
-# windows/tests/unit/platform/remap/tap_hold/test_tap_hold_shared_file.ahk.
+# windows/tests/unit/keyboard/engine/tap_hold/test_shared_file.ahk.
 # Each suite pins its own tap_hold.toml byte for byte, its own config.toml rows
 # as values, and reads every pair with its own readers:
 #   - [reads.<name>.linux]: platform/remap/tap_hold_loader.lua, the effective
@@ -17,7 +17,7 @@
 #     `mod_combos` what modules/shortcuts/key_combinations.lua reads of the key
 #     combinations (its third slots; an absent section is the manifest's
 #     defaults, no combination);
-#   - [reads.<name>.hs]: platform/remap/config.lua load_user_config(), the
+#   - [reads.<name>.hs]: keyboard/engine/runtime/config.lua load_user_config(), the
 #     state fields and bindings under the macOS ids;
 #   - [reads.<name>.ahk]: platform/remap/tap_hold_loader.ahk, the keys under the
 #     shared ids, the global delay, and the config.toml rows the Windows

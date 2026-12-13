@@ -64,7 +64,7 @@ end
 --- @return table control
 local function control(assignments, chords_on, holder)
 	local ScriptChords = require("keyboard.engine.layers.script_chords")
-	local catalogue = require("infra.script_chord_catalogue").get()
+	local catalogue = require("keyboard.engine.layers.script_chord_catalogue").get()
 	local double = {
 		toggle_script_control = function() return true end,
 		script_chord_hint_slot = function(action)

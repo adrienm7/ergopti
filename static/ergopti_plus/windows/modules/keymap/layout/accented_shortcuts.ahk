@@ -166,7 +166,7 @@ AccentedShortcutResolve(HotkeyName, Keys) {
 	return AccentedShortcutTargetLetter(Keys[Sc])
 }
 
-; Win+★ belongs to the ★ key's slot (infra/star_slot.ahk) while it holds an
+; Win+★ belongs to the ★ key's slot (keyboard/engine/star_slot.ahk) while it holds an
 ; action: an assigned shortcut keeps its chord, as for every other key.
 _AccentedShortcutYieldsToStarSlot(HotkeyName, Id) {
 	global KeyboardShortcutAssignments

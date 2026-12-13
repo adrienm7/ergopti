@@ -195,7 +195,7 @@ function M.with_bindings(callback)
 	return helpers.with_stub_scope({
 		"modules.shortcuts.bindings",
 		"platform.input.hotkey_registrar",
-		"platform.remap.nav_layer",
+		"keyboard.engine.layers.nav_layer",
 		"modules.shortcuts.actions.text",
 		"modules.shortcuts.actions.apps",
 		"modules.shortcuts.actions.system",
@@ -226,7 +226,7 @@ function M.with_bindings(callback)
 		-- The layer's wheel bindings, which a case may fill (ctx.wheel), instead
 		-- of the configuration folder's layers.toml. Bindings no longer reads
 		-- them; the wheel owner a case loads beside it does.
-		package.loaded["platform.remap.nav_layer"] = {
+		package.loaded["keyboard.engine.layers.nav_layer"] = {
 			load = function() return { bindings = {}, registry = {}, wheel = ctx.wheel } end,
 		}
 		-- The unassigned tap-key fixture still initializes through this owner;

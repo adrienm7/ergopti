@@ -60,7 +60,7 @@ M.F15_KARABINER_ESCAPE = 113
 M.F16_LLM_CHAIN_SIGNAL = 106
 
 --- F17 (keycode 64) — Karabiner-emitted "cycle windows in app" hotkey.
---- Bound by platform/remap/watchers.lua so the shortcut is layout-independent.
+--- Bound by keyboard/engine/runtime/watchers.lua so the shortcut is layout-independent.
 M.F17_CYCLE_WINDOWS = 64
 
 --- F18 (keycode 79) — two roles that never meet. modules/shortcuts/actions/
@@ -124,7 +124,7 @@ M.KEYPAD_EQUAL_KARABINER_NAME = "keypad_equal_sign"
 
 --- The constant naming the sentinel Karabiner emits for each script chord slot
 --- (_shared/shortcuts/data/actions/script_chords.json): written by the rules of
---- platform/remap/script_chord_rules.lua and read by
+--- keyboard/engine/layers/script_chord_rules.lua and read by
 --- modules/shortcuts/script_control.lua, each through its keycode registry.
 M.SCRIPT_CHORD_SENTINELS = {
 	script_altgr_enter     = "F13_KARABINER_RETURN",

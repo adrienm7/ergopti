@@ -890,7 +890,7 @@ function buildScriptProblems(source, externals) {
 	}
 	if (/Tools\/Karabiner|download_karabiner|Karabiner-Elements\.(?:app|pkg)/.test(source)) {
 		problems.push(
-			`${BUILD_REL}: the Karabiner-Elements installer is back in the bundle; onboarding downloads its own pinned DMG (platform/remap/onboarding.lua)`
+			`${BUILD_REL}: the Karabiner-Elements installer is back in the bundle; onboarding downloads its own pinned DMG (keyboard/engine/runtime/onboarding.lua)`
 		);
 	}
 	// The 79.6 MB Ollama binary is downloaded on the first Ollama selection
