@@ -883,6 +883,32 @@ TestHSE_DeferredRowsKeepTheirBootRank() {
 Test("HSE deferred rows keep their boot rank in a collision (hotstring-deferred-rank)",
     TestHSE_DeferredRowsKeepTheirBootRank)
 
+; A queued slice can run in the instant the last slice releases Critical; it
+; must find the finished job gone or refuse it, never index past its segments.
+TestHSE_DeferredSliceRefusesAFinishedJob() {
+    global HSE_DeferredRegistration, HSE_RegistryByGroup
+    HSE_TestReset()
+    try {
+        Rows := []
+        loop 3
+            Rows.Push(["finished" . A_Index, "deferred.finished"])
+        HSE_DeferRegistration("Finished probe", [_HSE_DeferredRankStep(Rows)])
+        Job := HSE_DeferredRegistration
+        AssertTrue(HSE_DeferredRegistrationSlice(1000), "a full budget registers the whole job")
+        AssertFalse(HSE_DeferredRegistrationPending(), "the finishing slice drops its job")
+        AssertEqual(3, HSE_RegistryByGroup["deferred.finished"].Length)
+        ; The interleaving the release allows: the finished job is still current.
+        HSE_DeferredRegistration := Job
+        AssertFalse(HSE_DeferredRegistrationSlice(0), "a finished job has nothing left to register")
+        AssertEqual(3, HSE_RegistryByGroup["deferred.finished"].Length, "no row registers twice")
+    } finally {
+        HSE_DeferredRegistration := 0
+        HSE_TestReset()
+    }
+}
+Test("HSE a slice entered after the last one finishes refuses the finished job (hotstring-deferred-rank)",
+    TestHSE_DeferredSliceRefusesAFinishedJob)
+
 TestHSE_DeferredRowsRegisterInSlices() {
     global HSE_RegistryByGroup, HSE_SeqReservations
     HSE_TestReset()

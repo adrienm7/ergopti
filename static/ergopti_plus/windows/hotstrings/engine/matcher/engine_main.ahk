@@ -781,7 +781,9 @@ HSE_DeferredRegistrationCancel() {
 HSE_DeferredRegistrationSlice(BudgetMs := "") {
 		global HSE_DeferredRegistration
 		Job := HSE_DeferredRegistration
-		if !Job
+		; A finished job has no segment left to register: a slice that ran while its
+		; last slice was releasing Critical finds nothing to do.
+		if !Job || Job.SegmentIndex > Job.Segments.Length
 				return false
 		loop (Job.Segments.Length - Job.SegmentIndex + 1) {
 				if !HSE_SeqReservationCurrent(Job.Segments[Job.SegmentIndex + A_Index - 1].Reservation) {
@@ -837,6 +839,11 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 				} finally {
 						HSE_EndRegistryTransition()
 				}
+				; The finished job is dropped while Critical still holds: once it is
+				; released a queued slice may run, and a job deferred by that thread must
+				; not be the one this slice clears afterwards.
+				if (Job.SegmentIndex > Job.Segments.Length)
+						HSE_DeferredRegistration := 0
 		} catch as Err {
 				HSE_DeferredRegistration := 0
 				_HSE_DeferredReleaseAll(Job)
@@ -870,7 +877,6 @@ HSE_DeferredRegistrationSlice(BudgetMs := "") {
 				TimerArmOneShotMs(HSE_DeferredRegistrationSlice, TimingsGet("hotstrings", "deferred_registration_gap_ms"))
 				return true
 		}
-		HSE_DeferredRegistration := 0
 		LoggerSuccess("Hotstrings", "{1}: {2} row(s) registered in {3} slice(s), {4} ms of work over {5} ms, longest slice {6} ms ({7}).",
 			_HSE_DeferredJobName(Job), _HSE_DeferredRowCount(Job), Job.Slices, Round(Job.BusyMs),
 			Job.Started ? TickElapsed(Job.Started) : 0, Round(Job.LongestSliceMs, 1), Job.Longest)
