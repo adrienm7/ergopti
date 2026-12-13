@@ -178,10 +178,8 @@ site, Ergopti+ and every app window); every new page or window is held to it fro
       2026-12-12 each shows one, in the 21 locales, and the app windows gate measures none left in any of its eight
       states (its baseline rows are gone, so they cannot come back). Left: lower the
       `/ergopti-plus/fonctionnalites` frame row of `site-accessibility-baseline.json` and its `.fr` twin to the
-      first CI run's count (it prints the row under « fewer violations »), and the window's rows of
-      `app-windows-zoom-baseline.json`: the same change ended its sideways scroll at 320 px and 400 % (the page
-      now scrolls as a whole on a narrow window), 1,718 elements to 1,418 in a local scan, and its rows of
-      `app-windows-reading-baseline.json` (the filter buttons grow with their text: 337 clipped elements to 3).
+      first CI run's count (it prints the row under « fewer violations »). The window's rows of the zoom and
+      reading baselines are gone since the twenty-third pass (« Dyslexia and reading » below).
 
 The site and the Studio pages are scanned by axe-core in CI (tools/test/browser/site-accessibility.playwright.cjs,
 ratchet baseline beside it, findings in [docs/audits/accessibility/](docs/audits/accessibility/README.md)); lower the
@@ -234,9 +232,12 @@ baseline as violations go.
       is now drawn in OpenDyslexic with the wide spacing and measured (face really drawn, 1.4.12 increments,
       clipping ratcheted, screenshots kept as the CI artifact `app-windows-reading-shots`), and the Windows tray rows
       in the reading fonts are painted and measured on their pixels (`test_menu_font_pixels.ahk`), [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time).
-      Left: the macOS menu-bar menu in the reading font on a Mac (AppKit draws it; TODO-tests-macos.md
-      `tray_reading_font`), and the 468 clipped or overlapping elements of `app-windows-reading-baseline.json` and the
-      2 059 of `app-windows-zoom-baseline.json` (1 926 in the two metrics dashboards) to bring down. The Studio's own strings are measured
+      Since 2026-12-13 (twenty-third pass) the two metrics dashboards, the anti-sleep library, the workflow editor
+      and the hotstring editor's template list and bulk bar reflow at 320 px and 400 %: the reading baseline holds
+      60 elements instead of 468 and the zoom baseline 50 instead of 2 059. Left: the macOS menu-bar menu in the
+      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`), and those 110 elements to
+      bring down (the hotstring editor's dialogs over the list, the health check's day log, the action picker,
+      the model browser's unfolded state). The Studio's own strings are measured
       now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
       locale has a sentence of 30 words or more (the 224 rows the other 17 pinned were cut at their natural
       boundaries; `tools/test/studio-plain-language-baseline.json` is empty). Japanese and Chinese, which a word count

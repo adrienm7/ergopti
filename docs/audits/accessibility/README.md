@@ -2008,6 +2008,32 @@ ratcheted.
   no HTML_CodeSniffer error is left on the page, and both locales'
   HTML_CodeSniffer baselines are empty.
 
+## Twenty-third pass, the app windows reflow (2026-12-13, Paris time)
+
+- **Typing dashboard.** Its table overflowed `.main-content`, which hides
+  its sideways overflow: at 320 px, at 400 % and in the reading font its
+  columns were cut (about 1,700 clipped texts over the states). The panel
+  now scrolls the table sideways once it no longer fits
+  (`.table-container-scrolls`, set by `main.js`) and then takes the focus;
+  while the table fits, its column titles still stick to the page. The
+  heatmap keyboards scroll in their own box (`.hm-drawing`) so their
+  caption wraps at the row's width.
+- **Apps dashboard.** Its filters wrap, and on a narrow window its cards
+  and charts stack, a card's explanation opens in the card's flow (laid
+  over the stacked cards it covered the next one), the drill-down tiles
+  fit, an empty chart's canvas keeps to its box and the page scrolls.
+- **Anti-sleep library and workflow editor.** On a narrow window the
+  list sits above the editor, the window scrolls and the fields drop
+  their fixed minimum widths; the workflow's nested fieldsets no longer
+  take their content's width.
+- **Hotstring editor.** The template list keeps one column within its
+  panel (its tracks had the longest token's width) and the bulk bar
+  wraps instead of being cut at both edges.
+- **Result.** Measured locally, where every untouched row equals its
+  CI count: the zoom baseline holds 50 elements instead of 2,059 and the
+  reading baseline 60 instead of 468; the fixed windows' rows are gone,
+  so they cannot come back.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of
