@@ -835,7 +835,7 @@ _GSWO_AllEntryPointsShareOwnership() {
 	; The physical SC029 entry point is the number_row_left tap key: it runs its
 	; assigned catalogue action through the gesture action table, whose instant
 	; capture is GestureScreenshotInstant, so it cannot spawn a worker of its own.
-	ShortcutSource := _StripFullLineComments(_DriverDirConcatFn.Call("shortcuts/engine"))
+	ShortcutSource := _StripFullLineComments(_GSWO_ShortcutModuleSource())
 	TapFireBody := _DriverFuncBody("TapKeyFire")
 	Assert(InStr(ShortcutSource, 'SC029:: TapKeyFire("number_row_left")') > 0
 		&& InStr(TapFireBody, "GestureInvokeAction(") > 0
@@ -846,6 +846,28 @@ _GSWO_AllEntryPointsShareOwnership() {
 
 Test("screenshot-worker-ownership: every entry point and lifecycle boundary shares one owner",
 	_GSWO_AllEntryPointsShareOwnership)
+
+; The shortcut module's own sources: shortcuts/engine also holds the program
+; launchers the structure moves brought in (open_target, program_actions,
+; user_actions, take_note), whose purpose is to start the user's programs.
+; @returns {String} The shortcut module's sources, concatenated.
+_GSWO_ShortcutModuleSource() {
+	static Launchers := Map("open_target.ahk", 1, "program_actions.ahk", 1, "user_actions.ahk", 1,
+		"take_note.ahk", 1)
+	SplitPath(A_ScriptDir, , &Root)
+	Combined := "", Read := 0
+	Loop Files, Root . "\shortcuts\engine\*.ahk", "FR" {
+		if A_LoopFileDir == Root . "\shortcuts\engine" && Launchers.Has(A_LoopFileName)
+			continue
+		Combined .= "`n" . FileRead(A_LoopFileFullPath, "UTF-8")
+		Read += 1
+	}
+	Assert(Read > 0, "the shortcut module's sources must be readable under shortcuts\engine")
+	for Name in Launchers
+		Assert(FileExist(Root . "\shortcuts\engine\" . Name) != "",
+			"a launcher the scan leaves out must still be at shortcuts\engine\" . Name)
+	return Combined
+}
 
 ; Only the ShellRunner calls that start a process can spawn a worker. The path
 ; and command builders (ShellRunner_SystemProgramCommand) start nothing, and
