@@ -859,7 +859,7 @@ global TEST_MODULE_GROUPS := [
 	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/modules/updater/|^unit/updater/|^unit/test_updater\.ahk$"],
 	; Hotstrings (with their keyboard layout expander), dynamic hotstrings, the
 	; dictionary layer and shortcuts.
-	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|modules/shortcuts)/"],
+	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|shortcuts/engine)/"],
 	; Keyboard remapping, layouts, gestures and the Take note action a gesture runs.
 	["keymap-gestures", "^unit/(keyboard/engine|layouts/engine|modules/take_note|gestures)/"],
 	; Keystats capture, storage and metrics.
@@ -867,7 +867,7 @@ global TEST_MODULE_GROUPS := [
 	; User interface: menus, windows, onboarding, tooltips, healthcheck.
 	["ui", "^unit/(ui|menu|ai|apps|diagnostics/ui|onboarding)/|^unit/keyboard/test_caps_word_auto_off_submenu\.ahk$"],
 	; Adapters, platform services, shared infrastructure and the test runner.
-	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|layouts|metrics)/"]
+	["core", "^unit/(adapters|platform|infra|suite|core|settings|tray|ai|apps|clipboard|diagnostics|onboarding|layouts|metrics|shortcuts)/"]
 ]
 
 ; The test category of a registering test file; a file no category declares is refused.

@@ -1820,7 +1820,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- which fast-exits below, so both codes are read here. Only a loaded owner
 	-- is asked.
 	if WORKFLOW_ABORT_KEYCODES[keyCode] then
-		local workflows = package.loaded["modules.shortcuts.workflows"]
+		local workflows = package.loaded["shortcuts.engine.workflows"]
 		if workflows then workflows.on_escape() end
 	end
 

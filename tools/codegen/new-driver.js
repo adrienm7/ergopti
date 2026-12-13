@@ -78,7 +78,8 @@ const DRIVER_SUBDIRS = [
 	'onboarding',
 	'keyboard',
 	'layouts',
-	'metrics'
+	'metrics',
+	'shortcuts'
 ];
 
 /** Supported target languages. */

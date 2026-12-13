@@ -241,7 +241,7 @@ for (const [name, source] of [
 const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
-	action_picker: 'ui/action_picker/init.lua',
+	action_picker: 'shortcuts/ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
 	prompt_editor: 'ai/ui/prompt_editor/init.lua',
 	changelog: 'ui/changelog/init.lua',
@@ -258,7 +258,7 @@ const MACOS_MODULES = {
 	permission_dialog: 'onboarding/ui/permission_dialog/init.lua',
 	download_window: 'ui/download_window/init.lua',
 	update_check: 'ui/update_check/init.lua',
-	user_workflows: 'ui/menu/menu_user_workflows.lua',
+	user_workflows: 'shortcuts/ui/menu/user_workflows.lua',
 	keep_awake_library: 'menu/ui/keep_awake_library.lua'
 };
 
@@ -366,7 +366,7 @@ const WINDOWS_APPS = {
 		checks: (m) => [new RegExp(`\\bw${m.width}\\s+h${m.height}\\b`)]
 	},
 	action_picker: {
-		file: 'ui/action_picker_webview.ahk',
+		file: 'shortcuts/ui/action_picker_webview.ahk',
 		checks: (m) => [
 			new RegExp(`ACTPICK_WIDTH\\s*:=\\s*${m.width}\\b`),
 			new RegExp(`ACTPICK_HEIGHT\\s*:=\\s*${m.height}\\b`)
@@ -378,13 +378,13 @@ const WINDOWS_APPS = {
 		checks: () => [/WebViewHost\.TryOpen\(\s*"emulation_picker"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
 	},
 	keep_awake_library: {
-		file: 'modules/shortcuts/keep_awake_library_window.ahk',
+		file: 'shortcuts/engine/keep_awake_library_window.ahk',
 		// Opened through WebViewHost.TryOpen under its manifest id; the base
 		// _Geometry reads the manifest.
 		checks: () => [/WebViewHost\.TryOpen\(\s*"keep_awake_library"/]
 	},
 	user_workflows: {
-		file: 'modules/shortcuts/workflows/editor_host.ahk',
+		file: 'shortcuts/engine/workflows/editor_host.ahk',
 		// The WebViewHost base sizes the window from the manifest entry.
 		checks: () => [/WebViewHost\.TryOpen\(\s*"user_workflows"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
 	},

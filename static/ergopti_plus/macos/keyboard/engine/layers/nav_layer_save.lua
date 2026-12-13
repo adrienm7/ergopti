@@ -55,10 +55,10 @@ function M.load_context()
 end
 
 --- Hands the saved layer's wheel bindings, which Hammerspoon runs rather than
---- Karabiner, to their owner (modules/shortcuts/layer_wheel.lua).
+--- Karabiner, to their owner (shortcuts/engine/layer_wheel.lua).
 local function reconcile_wheel()
 	local ok, committed = pcall(function()
-		return require("modules.shortcuts.layer_wheel").reconcile()
+		return require("shortcuts.engine.layer_wheel").reconcile()
 	end)
 	if not ok then
 		Logger.error(LOG, "The layer's wheel bindings could not be applied: %s.", tostring(committed))

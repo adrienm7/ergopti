@@ -196,8 +196,8 @@ const input = {
 	ahk: read('windows/settings/engine/preferences/feature_state.ahk'),
 	shared: read('_shared/shortcuts/engine/assignment.lua'),
 	lua: {
-		hs: read('macos/modules/shortcuts/keyboard_shortcuts.lua'),
-		linux: read('linux/modules/shortcuts/keyboard_shortcuts.lua')
+		hs: read('macos/shortcuts/engine/keyboard_shortcuts.lua'),
+		linux: read('linux/shortcuts/engine/keyboard_shortcuts.lua')
 	}
 };
 const result = validate(input);

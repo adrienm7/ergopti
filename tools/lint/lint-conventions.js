@@ -751,7 +751,7 @@ const ahkSourceDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/windows/core/fs/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/core/events'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/core/crypto'),
-	join(REPO_ROOT, 'static/ergopti_plus/windows/infra'),
+	join(REPO_ROOT, 'static/ergopti_plus/windows/shortcuts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/metrics/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/keyboard/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/onboarding/engine'),
@@ -769,6 +769,7 @@ const ahkSourceDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/windows/core/i18n/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/core/fs/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/modules'),
+	join(REPO_ROOT, 'static/ergopti_plus/windows/shortcuts'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/layouts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/hotstrings'),
 	join(REPO_ROOT, 'static/ergopti_plus/windows/gestures/adapters'),
@@ -804,7 +805,7 @@ const ahkAll = [
 // spacing — the two trees that grew most recently, held to no convention at
 // all. The conventions are language-wide, not driver-wide.
 //
-// adapters/ was the residue of that fix: linux/adapters made it into the list
+// adapters/ was the residue of that fix: linux/shortcuts/adapters made it into the list
 // while macos/adapters and windows/adapters did not, leaving 45 files — the
 // entire port layer of two drivers — unchecked while the third was held to the
 // rules. A scan set assembled by hand drifts exactly this way, one directory at
@@ -812,6 +813,7 @@ const ahkAll = [
 // file count and passes.
 const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/macos/adapters'),
+	join(REPO_ROOT, 'static/ergopti_plus/macos/shortcuts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/layouts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/keyboard/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/onboarding/adapters'),
@@ -826,6 +828,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/macos/core/events'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/core/crypto'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/infra'),
+	join(REPO_ROOT, 'static/ergopti_plus/macos/shortcuts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/metrics/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/keyboard/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/onboarding/engine'),
@@ -849,6 +852,8 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/macos/gestures/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/diagnostics/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/ui'),
+	join(REPO_ROOT, 'static/ergopti_plus/macos/shortcuts/ui/action_picker'),
+	join(REPO_ROOT, 'static/ergopti_plus/macos/shortcuts/ui/menu'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/metrics/ui/menu'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/metrics/ui/metrics_apps'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/metrics/ui/metrics_typing'),
@@ -869,7 +874,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/macos/core/ui/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/core/network'),
 	join(REPO_ROOT, 'static/ergopti_plus/macos/tests'),
-	join(REPO_ROOT, 'static/ergopti_plus/linux/adapters'),
+	join(REPO_ROOT, 'static/ergopti_plus/linux/shortcuts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/metrics/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/layouts/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/hotstrings/adapters'),
@@ -882,6 +887,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/linux/core/events'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/core/crypto'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/infra'),
+	join(REPO_ROOT, 'static/ergopti_plus/linux/shortcuts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/metrics/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/layouts/engine'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/keyboard/engine/keys'),
@@ -903,6 +909,7 @@ const luaDirs = [
 	join(REPO_ROOT, 'static/ergopti_plus/linux/keyboard/engine/layers'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/gestures/adapters'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/ui'),
+	join(REPO_ROOT, 'static/ergopti_plus/linux/shortcuts/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/metrics/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/layouts/ui'),
 	join(REPO_ROOT, 'static/ergopti_plus/linux/keyboard/ui'),

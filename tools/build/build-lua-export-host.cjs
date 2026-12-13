@@ -30,7 +30,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
-const NATIVE = path.join(REPO_ROOT, 'static', 'ergopti_plus', 'windows', 'native');
+const NATIVE = path.join(REPO_ROOT, 'static', 'ergopti_plus', 'windows', 'shortcuts', 'native');
 const PIN_PATH = path.join(NATIVE, 'ergopti_lua_export.pin.json');
 const HOST_SOURCE = path.join(NATIVE, 'ergopti_lua_export.c');
 const TEST_SOURCE = path.join(NATIVE, 'ergopti_lua_export_test.c');

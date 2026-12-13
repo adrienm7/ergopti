@@ -22,7 +22,7 @@ const WORKFLOWS_PAGE = 'static/ergopti_plus/_shared/ui/user_workflows/script.js'
 const WORKFLOW_STEPS = 'static/ergopti_plus/_shared/shortcuts/data/workflows/steps.json';
 /** The Windows library window host, which builds its page strings by name (keep_awake_library.json). */
 const KEEP_AWAKE_LIBRARY_HOSTS = [
-	'static/ergopti_plus/windows/modules/shortcuts/keep_awake_library_window.ahk'
+	'static/ergopti_plus/windows/shortcuts/engine/keep_awake_library_window.ahk'
 ];
 const KEEP_AWAKE_LIBRARY_DATA =
 	'static/ergopti_plus/_shared/shortcuts/data/keep_awake_library.json';

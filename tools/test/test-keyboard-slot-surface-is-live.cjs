@@ -40,8 +40,8 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const MAC = path.join(ROOT, 'static', 'ergopti_plus', 'macos');
-const MODULE_REL = 'modules/shortcuts/keyboard_shortcuts.lua';
-const FACADE_REL = 'modules/shortcuts/init.lua';
+const MODULE_REL = 'shortcuts/engine/keyboard_shortcuts.lua';
+const FACADE_REL = 'shortcuts/engine/init.lua';
 const MANIFEST = path.join(ROOT, 'static/ergopti_plus/_shared/menu/data/menu_manifest.json');
 const MENU_ENTRY_ID = 'keyboard_slots';
 
@@ -251,7 +251,7 @@ if (moduleSrc) {
 			moduleSrc
 		) ||
 		!/if slot_id == STAR_SLOT_ID then/.test(moduleSrc) ||
-		!/require\("modules\.shortcuts\.star_slot"\)/.test(moduleSrc)
+		!/require\("shortcuts\.engine\.star_slot"\)/.test(moduleSrc)
 	) {
 		errors.push(
 			'the ★ key slot must be a row of the Ctrl group, resolved through its physical-source owner'

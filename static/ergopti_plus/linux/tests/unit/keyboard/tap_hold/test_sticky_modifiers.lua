@@ -118,7 +118,7 @@ end)
 
 helpers.describe("shortcuts manager: sticky action ids (sticky-linux)", function()
 	helpers.it("maps every catalogue sticky id to the engine's modifier codes (sticky-linux)", function()
-		local Manager = require("modules.shortcuts.manager")
+		local Manager = require("shortcuts.engine.manager")
 		helpers.assert_eq(Manager.sticky_codes("sticky_cmd_ctrl"), { CODES.super, CODES.ctrl }, "cmd is Super")
 		helpers.assert_eq(Manager.sticky_codes("sticky_option_shift"), { CODES.alt, CODES.shift }, "option is Alt")
 		helpers.assert_eq(Manager.sticky_codes("sticky_altgr"), { CODES.altgr }, "AltGr is Right Alt")

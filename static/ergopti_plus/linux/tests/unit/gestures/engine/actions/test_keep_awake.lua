@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local KeepAwake = require("modules.keep_awake")
+local KeepAwake = require("shortcuts.engine.keep_awake")
 
 --- A controlled process and scheduler with independently delivered settlement.
 --- @param timings table|nil Timings port in place of the shared registry.
@@ -217,18 +217,18 @@ helpers.describe("Linux idle inhibition (linux-keep-awake)", function()
 		local row = require("_generated.action_catalogue").actions.activity_simulation
 		helpers.assert_true(row ~= nil)
 		helpers.assert_eq(row.requires, { "tool:systemd-inhibit" })
-		local previous, calls = package.loaded["modules.keep_awake"], 0
-		package.loaded["modules.keep_awake"] = { toggle = function() calls = calls + 1; return true end }
+		local previous, calls = package.loaded["shortcuts.engine.keep_awake"], 0
+		package.loaded["shortcuts.engine.keep_awake"] = { toggle = function() calls = calls + 1; return true end }
 		local ok, err = pcall(require("gestures.engine.system_actions").HANDLERS.activity_simulation)
-		package.loaded["modules.keep_awake"] = previous
+		package.loaded["shortcuts.engine.keep_awake"] = previous
 		helpers.assert_true(ok, tostring(err))
 		helpers.assert_eq(calls, 1)
 	end)
 
 	helpers.it("linux-keep-awake: shutdown waits for inhibitor settlement and pause releases it", function()
 		local manager = helpers.load_module("gestures.engine.manager")
-		local previous, stopped, listener = package.loaded["modules.keep_awake"], 0, nil
-		package.loaded["modules.keep_awake"] = {
+		local previous, stopped, listener = package.loaded["shortcuts.engine.keep_awake"], 0, nil
+		package.loaded["shortcuts.engine.keep_awake"] = {
 			stop = function() stopped = stopped + 1; return false end,
 			-- The pause releases it through its pause port, which stops it.
 			set_paused = function(paused)
@@ -248,7 +248,7 @@ helpers.describe("Linux idle inhibition (linux-keep-awake)", function()
 			listener()
 			helpers.assert_true(done)
 		end)
-		package.loaded["modules.keep_awake"] = previous
+		package.loaded["shortcuts.engine.keep_awake"] = previous
 		manager.set_program_paused(false)
 		if not ok then error(err, 0) end
 	end)
@@ -298,7 +298,7 @@ helpers.describe("keep-awake end notice (snu-12-2026-11-21)", function()
 	end)
 
 	helpers.it("the daemon's exit releases the inhibitor without the end notice", function()
-		local source = helpers.read_module_source("modules.keep_awake")
+		local source = helpers.read_module_source("shortcuts.engine.keep_awake")
 		helpers.assert_true(source ~= nil and source:find("_owner.stop({ quiet = true })", 1, true) ~= nil,
 			"M.stop, the daemon's exit path, must end the session quietly")
 	end)

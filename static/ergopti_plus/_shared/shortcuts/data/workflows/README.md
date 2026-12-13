@@ -14,7 +14,7 @@ screen targets and the bounds. It is the one source of:
 | `_shared/shortcuts/engine/workflows/model.lua`       | the same check, placeholders, shell digest (Lua) |
 | `_shared/shortcuts/engine/workflows/interpreter.lua` | the run as a state machine of effects            |
 | `_shared/shortcuts/engine/workflows/runner.lua`      | deadlines, single run, abort (macOS and Linux)   |
-| `windows/modules/shortcuts/workflows/`               | the AutoHotkey port of the four above (Windows)  |
+| `windows/shortcuts/engine/workflows/`                | the AutoHotkey port of the four above (Windows)  |
 
 The vectors are `_shared/tests/corpus/workflows/`: `validation_vectors.json`
 (the first refusal of a file, its closed reason and JSON Pointer) and

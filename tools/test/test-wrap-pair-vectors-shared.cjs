@@ -114,11 +114,11 @@ const CONSUMERS = [
 		path: 'tests/corpus/action_parameters/wrap_pair_vectors.json'
 	},
 	{
-		file: 'linux/tests/unit/modules/shortcuts/text_actions/test_wrap_pair_parameter_vectors.lua',
+		file: 'linux/tests/unit/shortcuts/text_actions/test_wrap_pair_parameter_vectors.lua',
 		path: '_shared/tests/corpus/action_parameters/wrap_pair_vectors.json'
 	},
 	{
-		file: 'windows/tests/unit/modules/shortcuts/test_wrap_selection_action.ahk',
+		file: 'windows/tests/unit/shortcuts/engine/test_wrap_selection_action.ahk',
 		path: '\\tests\\corpus\\action_parameters\\wrap_pair_vectors.json'
 	}
 ];
@@ -136,8 +136,8 @@ check(
 );
 const ahkRunner = fs.readFileSync(path.join(SP, 'windows', 'tests', 'run_all.ahk'), 'utf8');
 check(
-	/^#Include unit\/modules\/shortcuts\/test_wrap_selection_action\.ahk$/m.test(ahkRunner),
-	'windows/tests/run_all.ahk must #Include unit/modules/shortcuts/test_wrap_selection_action.ahk'
+	/^#Include unit\/shortcuts\/engine\/test_wrap_selection_action\.ahk$/m.test(ahkRunner),
+	'windows/tests/run_all.ahk must #Include unit/shortcuts/engine/test_wrap_selection_action.ahk'
 );
 
 if (errors.length > 0) {

@@ -79,7 +79,7 @@ replays the corpus against the page.
 `_shared/tests/corpus/action_parameters/user_action_vectors.json`. They run in
 `gestures/engine/user_actions.lua` on macOS and Linux and in
 `gestures/engine/apple_shortcut_action.lua` on macOS. On Windows the first two
-run in `windows/infra/user_actions.ahk`, which owns the Windows path spelling
+run in `windows/shortcuts/engine/user_actions.ahk`, which owns the Windows path spelling
 (`windows_path_vectors` of the same corpus); `run_apple_shortcut` declares `hs`.
 
 - `run_command` runs `/bin/sh -l -c <command>`: a login shell's environment
@@ -101,7 +101,7 @@ run in `windows/infra/user_actions.ahk`, which owns the Windows path spelling
 - `run_apple_shortcut` stores a shortcut's identifier and name. Each run
   lists the library (`shortcuts list --show-identifiers`) and refuses a
   shortcut that was deleted or renamed by name, then
-  `adapters/apple_shortcuts.lua` revalidates the identifier once more and
+  `shortcuts/adapters/apple_shortcuts.lua` revalidates the identifier once more and
   invokes `shortcuts run <identifier>`, bounded by
   `[gestures] apple_shortcut_run_timeout_ms`. The selection reaches it as a
   plain-text file (`--input-path`), its text output is read back from

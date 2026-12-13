@@ -68,7 +68,7 @@ saved at once but takes effect only on resume; the resume chord stays the one
 that was active when the pause started. Apply the same rule on Windows and
 Linux, or state per OS why it already holds, with regression tests.
 
-Notes for (2), from reading `macos/ui/menu/menu_shortcuts.lua`:
+Notes for (2), from reading `macos/shortcuts/ui/menu/shortcuts.lua`:
 
 - Script-chord slot rows (`script_control_shortcuts` provider): the
   script-control tap stays live during a pause by design, and it carries the

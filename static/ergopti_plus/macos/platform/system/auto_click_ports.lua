@@ -7,9 +7,9 @@
 --- (_shared/shortcuts/engine/keep_awake/auto_click_session.lua): the frontmost
 --- window and its bundle id, the lock, pause and secure-field state, the scan
 --- through the screen vision service, the click, the clock and the user's
---- languages. modules/shortcuts/actions/auto_click.lua owns the session and
+--- languages. shortcuts/engine/actions/auto_click.lua owns the session and
 --- calls only these ports; the Hammerspoon calls live in
---- adapters/auto_click_native.lua.
+--- shortcuts/adapters/auto_click_native.lua.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Fail closed: a state that cannot be read counts as locked, paused or
@@ -32,7 +32,7 @@ local NANOSECONDS_PER_MILLISECOND = 1000000
 
 --- @return table native The Hammerspoon adapter.
 local function default_native()
-	return require("adapters.auto_click_native")
+	return require("shortcuts.adapters.auto_click_native")
 end
 
 --- The user's preferred languages for Vision; none known lets it detect them.
@@ -62,7 +62,7 @@ function M.ports(vision, native, clicker)
 		state = function()
 			local ok_lock, properties = pcall(native.session_properties)
 			local locked = not ok_lock or type(properties) ~= "table" or properties.CGSSessionScreenIsLocked == true
-			local ok_pause, paused = pcall(function() return require("modules.shortcuts.script_control").is_paused() end)
+			local ok_pause, paused = pcall(function() return require("shortcuts.engine.script_control").is_paused() end)
 			local ok_secure, secure = pcall(Secure.isSecureField)
 			return { locked = locked, paused = not ok_pause or paused == true, secure_field = not ok_secure or secure == true }
 		end,

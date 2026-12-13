@@ -27,7 +27,7 @@ local function save_once(source, mutate)
 		if not modules then
 			modules = {}
 			for key, name in pairs({ keymap = "hotstrings.engine.expander", dyn_hot_mod = "hotstrings.engine.dynamic",
-				shortcuts_mod = "modules.shortcuts", gestures = "gestures.engine", keystats = "metrics.engine" }) do
+				shortcuts_mod = "shortcuts.engine", gestures = "gestures.engine", keystats = "metrics.engine" }) do
 				modules[key] = helpers.load_with_stubs(name)
 			end
 		end

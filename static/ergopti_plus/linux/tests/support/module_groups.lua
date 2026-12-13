@@ -56,7 +56,7 @@ M.GROUPS = {
 	{ name = "infra", prefixes = { "tests/unit/infra/", "tests/unit/diagnostics/engine/control/" } },
 	{ name = "input", prefixes = {
 		"tests/unit/hotstrings/engine/",
-		"tests/unit/modules/shortcuts/",
+		"tests/unit/shortcuts/",
 		"tests/unit/layouts/engine/",
 		"tests/unit/gestures/",
 	} },

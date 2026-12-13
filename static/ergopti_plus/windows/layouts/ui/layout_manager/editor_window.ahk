@@ -584,7 +584,7 @@ _LayEdWin_PushRefusal(Deps, Code) {
 }
 
 /**
- * The editor's export step host this build ships (windows/native/ergopti_lua_export.c,
+ * The editor's export step host this build ships (windows/shortcuts/native/ergopti_lua_export.c,
  * committed with its identity in vendor/ by the same path as the PAC evaluator),
  * checked against that identity's SHA-256 before it is offered or run.
  * @param {String} VendorDir - The driver's vendor folder.

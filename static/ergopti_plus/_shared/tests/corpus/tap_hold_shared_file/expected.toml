@@ -14,7 +14,7 @@
 # as values, and reads every pair with its own readers:
 #   - [reads.<name>.linux]: platform/remap/tap_hold_loader.lua, the effective
 #     keys (a key without a delay of its own takes the global one), and under
-#     `mod_combos` what modules/shortcuts/key_combinations.lua reads of the key
+#     `mod_combos` what shortcuts/engine/key_combinations.lua reads of the key
 #     combinations (its third slots; an absent section is the manifest's
 #     defaults, no combination);
 #   - [reads.<name>.hs]: keyboard/engine/runtime/config.lua load_user_config(), the

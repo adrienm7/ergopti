@@ -63,7 +63,7 @@
 			"kind": "pattern",
 			"scope": "shipped",
 			"pattern": "Add-Type\\s+[^\\n]*-(TypeDefinition|MemberDefinition|Source)\\b",
-			"why": "compiling C# at run time from a script is a common in-memory loader technique; build it into an assembly at build time (windows/native/script_assemblies)",
+			"why": "compiling C# at run time from a script is a common in-memory loader technique; build it into an assembly at build time (windows/shortcuts/native/script_assemblies)",
 			"allow": []
 		},
 		{

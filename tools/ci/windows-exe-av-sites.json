@@ -101,7 +101,7 @@
 				"reason": "Keystats counts a paste only when Ctrl is logically down for the V key.",
 				"sites": ["_KL_Clip_KeyIsLogicallyDown"]
 			},
-			"modules/shortcuts/win.ahk": {
+			"shortcuts/engine/win.ahk": {
 				"reason": "Keep-awake cancels on a keypress only when no modifier or AltGr is held.",
 				"sites": [
 					"AwakeCancelOnKeypress",
@@ -311,7 +311,7 @@
 				"reason": "Emptying the Recycle Bin runs a PowerShell worker and logs its failure.",
 				"sites": ["GestureSysEmptyTrash", "_GestureSysEmptyTrashDone"]
 			},
-			"infra/open_target.ahk": {
+			"shortcuts/engine/open_target.ahk": {
 				"reason": "An opened registry target accepts the PowerShell provider prefix of a copied registry path.",
 				"sites": ["global OPEN_TARGET_REGISTRY_PREFIXES"]
 			},

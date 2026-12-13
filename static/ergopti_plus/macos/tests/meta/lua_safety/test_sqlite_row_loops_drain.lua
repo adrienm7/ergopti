@@ -36,6 +36,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "keyboard",
 	DRIVER_ROOT .. "layouts",
 	DRIVER_ROOT .. "metrics",
+	DRIVER_ROOT .. "shortcuts",
 	helpers.shared(""),
 }
 local ROW_ITERATOR = "^%s*for%s.-%sin%s+[%w_%.]*db:[nu]?rows%("

@@ -403,7 +403,7 @@ const PATHS = [
 		'tune',
 		'linux',
 		'engine',
-		'linux/modules/shortcuts/accented_shortcuts.lua',
+		'linux/shortcuts/engine/accented_shortcuts.lua',
 		'function M.on_key('
 	],
 	// The accented-letter choices follow an emulated Ergopti layout on Windows
@@ -426,7 +426,7 @@ const PATHS = [
 		'tune',
 		'linux',
 		'engine',
-		'linux/modules/shortcuts/accented_shortcuts.lua',
+		'linux/shortcuts/engine/accented_shortcuts.lua',
 		'if options.emulating(detail) == true then return false end'
 	],
 	[

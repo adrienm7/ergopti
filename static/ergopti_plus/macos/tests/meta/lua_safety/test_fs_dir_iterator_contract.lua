@@ -67,6 +67,7 @@ local SOURCE_ROOTS = {
 	DRIVER_ROOT .. "keyboard",
 	DRIVER_ROOT .. "layouts",
 	DRIVER_ROOT .. "metrics",
+	DRIVER_ROOT .. "shortcuts",
 	helpers.shared(""),
 }
 

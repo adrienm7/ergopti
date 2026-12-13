@@ -1052,9 +1052,9 @@ session while the driver keeps running (the toggle, the user's activity, a
 pause) shows one short notice with one shared key,
 `shortcuts.keep_awake_ended` (21 locales), through a transient surface with no
 window to close: a Windows tray balloon (`StopActivitySimulation`), a macOS
-2 s alert banner (`show_awake_ended` in `modules/shortcuts/actions/system.lua`,
+2 s alert banner (`show_awake_ended` in `shortcuts/engine/actions/system.lua`,
 which also speaks it to VoiceOver), a Linux desktop notification
-(`modules/keep_awake.lua`). A session that was not running shows nothing, and
+(`shortcuts/engine/keep_awake.lua`). A session that was not running shows nothing, and
 the driver's exit stays silent (macOS `stop_awake`, Linux `M.stop` with
 `quiet`; Windows does not stop it at exit, SNU-11). Linux has no activity
 cause: its logind inhibitor does not move the pointer. The retired keys
@@ -1079,7 +1079,7 @@ Decided by the maintainer on 2026-11-21 (SNU-10 in the small native units
 campaign, `2026-11-21-small-native-units`): `[shortcuts.take_note]
 destination_folder` defaults to `""` in the feature manifest, its generated
 templates and the Windows example, and the driver reads an empty value as the
-user's Desktop (`A_Desktop`, `modules/take_note.ahk`). It used to ship
+user's Desktop (`A_Desktop`, `shortcuts/engine/take_note.ahk`). It used to ship
 `D:\Bureau`, a folder that exists on the maintainer's PC only. macOS has no
 take-note folder setting, and Linux writes its daily notes under its data
 folder (`Paths.data("notes")`), so neither ships a machine path.
@@ -2161,14 +2161,14 @@ bridge and the compiled-upgrade pin with it.
 ## The Windows physical shortcut delivery stays refused (2026-11-11)
 
 Decided by the maintainer on 2026-11-11: the production getter
-`PhysicalShortcutDeliveryAvailable` (`windows/modules/shortcuts/physical_delivery.ahk`,
+`PhysicalShortcutDeliveryAvailable` (`windows/shortcuts/engine/physical_delivery.ahk`,
 the Windows `physical_delivery_available`) answers false until the maintainer
 qualifies physical delivery on real hardware; only the maintainer turns it true.
 The editor window and its WebView2 host this decision first built were removed
 on 2026-12-01 (see "The physical shortcuts editor is removed"); only the delivery
 and its collision owner stay, and they bind nothing while the getter is false.
 Do not turn the getter true without the maintainer's hardware qualification
-(TODO.md); `tests/unit/modules/shortcuts/test_physical_shortcut_delivery.ahk`
+(TODO.md); `tests/unit/shortcuts/engine/test_physical_shortcut_delivery.ahk`
 pins the refusal.
 
 ## A Windows layout registry change is captured at once (2026-11-11)
@@ -2343,7 +2343,7 @@ classified by the Precision Touchpad and has no diagonal slots.
 Decided by the maintainer on 2026-11-11 (KMD-3): Linux `awake_ms` is the time
 of finished keep-awake sessions, as Windows (`KLR_RebuildAggregates`, the
 `passive_period` kind `awake` rows) and macOS (`aggregator/events.lua`)
-define it. `modules/keep_awake.lua` credits a session from its confirmed
+define it. `shortcuts/engine/keep_awake.lua` credits a session from its confirmed
 inhibition to its native release through
 `system_metrics.record_awake_session`, which adds the day's `awake_ms` and a
 `passive_period` row; the sampler no longer credits unlocked uptime to any

@@ -178,9 +178,9 @@ content = [
 	"layout.emulate_bottom_row",
 ]
 "hotstrings/engine/injector.lua" = ["hotstrings.**", "llm.**"]
-"modules/shortcuts/manager.lua" = ["shortcuts.**"]
+"shortcuts/engine/manager.lua" = ["shortcuts.**"]
 # Ctrl+é as Ctrl+C and Ctrl+★ as Ctrl+<letter>: decided in the keyboard hook's consumption callback.
-"modules/shortcuts/accented_shortcuts.lua" = ["shortcuts.a_grave.*", "shortcuts.e_acute.*", "shortcuts.e_circ.*", "shortcuts.e_grave.*", "shortcuts.star.*"]
+"shortcuts/engine/accented_shortcuts.lua" = ["shortcuts.a_grave.*", "shortcuts.e_acute.*", "shortcuts.e_circ.*", "shortcuts.e_grave.*", "shortcuts.star.*"]
 "platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "metrics/engine/" = ["metrics.**"]
 # Game mode and chat mode: the state machine reads the keys and the held modifiers behind the grab.
@@ -205,7 +205,7 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 # The template executor presses its keys and types its text through the injector.
 "hotstrings/engine/template/runner.lua" = ["hotstrings.**"]
 "hotstrings/engine/dynamic/" = ["hotstrings.dynamic.*"]
-"modules/shortcuts/manager.lua" = ["shortcuts.**"]
+"shortcuts/engine/manager.lua" = ["shortcuts.**"]
 "platform/remap/tap_hold_manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "gestures/engine/combo_emitter.lua" = ["gestures.**"]
 
@@ -222,7 +222,7 @@ content = ['["\x27]xdotool[ "\x27]']
 
 [detection.linux.xdotool.owners]
 "gestures/" = ["gestures.*"]
-"adapters/window_switch.lua" = ["gestures.*"]
+"shortcuts/adapters/window_switch.lua" = ["gestures.*"]
 # The active file manager window behind the open_terminal_here and
 # new_text_file_here gesture actions (gestures/engine/system_actions.lua).
 "core/fs/adapters/file_manager_folder.lua" = ["gestures.*"]
@@ -238,8 +238,8 @@ content = ['["\x27]xdotool[ "\x27]']
 
 [detection.linux.xdotool.plumbing]
 "platform/focus/window_info.lua" = "the focused-window port answers through libxcb in process; xdotool is only its fallback when libxcb is missing"
-"modules/auto_click.lua" = "the anti-sleep auto-clicker is not a manifest feature on Linux; without xdotool its switch is refused with a named reason"
-"modules/shortcuts/workflows.lua" = "user workflows are not a manifest feature: only a pointer step the user writes reaches xdotool, and without it that step fails"
+"shortcuts/engine/actions/auto_click.lua" = "the anti-sleep auto-clicker is not a manifest feature on Linux; without xdotool its switch is refused with a named reason"
+"shortcuts/engine/workflows.lua" = "user workflows are not a manifest feature: only a pointer step the user writes reaches xdotool, and without it that step fails"
 
 [detection.linux.wmctrl]
 content = ['["\x27]wmctrl[ "\x27]', 'has_command\("wmctrl"']
@@ -250,7 +250,7 @@ content = ['["\x27]wmctrl[ "\x27]', 'has_command\("wmctrl"']
 
 [detection.linux.wmctrl.plumbing]
 "platform/focus/window_info.lua" = "the window list answers through libxcb in process; wmctrl is only its fallback when libxcb is missing"
-"modules/shortcuts/workflows.lua" = "user workflows are not a manifest feature: only a focus step the user writes reaches wmctrl, and without it that step fails"
+"shortcuts/engine/workflows.lua" = "user workflows are not a manifest feature: only a focus step the user writes reaches wmctrl, and without it that step fails"
 
 [detection.linux.ollama]
 file_name = 'ollama'
@@ -284,7 +284,7 @@ content = ['WebView2Loader', 'CreateCoreWebView2']
 [detection.windows.webview2.plumbing]
 "core/ui/engine/webview/" = "the WebView2 host helpers the windows share"
 "modules/updater/" = "application updates are not a manifest feature"
-"ui/action_picker_webview.ahk" = "the action picker edits a binding and keeps its native list as the fallback"
+"shortcuts/ui/action_picker_webview.ahk" = "the action picker edits a binding and keeps its native list as the fallback"
 "ui/changelog/" = "the changelog window is not a manifest feature"
 "diagnostics/ui/healthcheck/" = "the health check window is not a manifest feature"
 "hotstrings/ui/hotstrings_config_window/" = "the hotstring group editor edits the settings"

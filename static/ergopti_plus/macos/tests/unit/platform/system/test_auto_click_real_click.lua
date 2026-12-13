@@ -27,7 +27,7 @@ local MODULES = {
 	"diagnostics.adapters.event_provenance",
 	"gestures.engine.actions_click",
 	"platform.focus.secure_field_detector",
-	"modules.shortcuts.script_control",
+	"shortcuts.engine.script_control",
 }
 
 --- A fake native for the pure port; the pointer starts at (5, 6).
@@ -64,7 +64,7 @@ local function with_real_click(body)
 			is_right_click_held = function() return false end,
 		}
 		package.loaded["platform.focus.secure_field_detector"] = { isSecureField = function() return false end }
-		package.loaded["modules.shortcuts.script_control"] = { is_paused = function() return false end }
+		package.loaded["shortcuts.engine.script_control"] = { is_paused = function() return false end }
 		local moved = {}
 		body(require("platform.system.auto_click_ports"), posted,
 			require("diagnostics.adapters.event_provenance"), moved)

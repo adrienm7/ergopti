@@ -384,7 +384,7 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
   offers `lua_export` in initData and runs the shared adapter's step with its own Lua (`lua_export {request, step,
 input}`, the registries' `source_export_step`, `_shared/layouts/engine/composer/export_step.lua`, answered by
   `luaExportResult`), and the page builds the same files from that result. The Windows host takes the
-  same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/native/ergopti_lua_export.c`
+  same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/shortcuts/native/ergopti_lua_export.c`
   (only the base, string, table, math and utf8 libraries; its own `require` reads text modules of `_shared` only),
   built from the pinned lua.org archive (`ergopti_lua_export.pin.json`) by `tools/build/build_windows_lua_export.ps1`
   and committed in `vendor/` with its identity (`ergopti_lua_export.json`). The AutoHotkey host offers `lua_export`

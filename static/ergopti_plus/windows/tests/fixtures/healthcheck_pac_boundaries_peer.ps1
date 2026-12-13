@@ -38,7 +38,7 @@ if ($Mode -eq 'utf16normalizedover' -and ($Bytes.Length -ge $Maximum -or $Expect
     throw 'Only normalized UTF8 may exceed the byte bound for this UTF16 vector.'
 }
 [IO.File]::WriteAllBytes((Join-Path $Directory 'response.bin'), $Bytes)
-# The worker's own assembly, built from windows/native/script_assemblies (assemblies.json).
+# The worker's own assembly, built from windows/shortcuts/native/script_assemblies (assemblies.json).
 [void][Reflection.Assembly]::LoadFrom((Join-Path (Split-Path -Parent $WorkerPath) 'ergopti_network_pac.dll'))
 Add-Type -TypeDefinition @'
 using System;

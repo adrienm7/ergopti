@@ -38,11 +38,11 @@ local M = {}
 
 --- F13 (keycode 105) — Karabiner sentinel for the "right-command + Return"
 --- script-control slot. Emitted by Karabiner when the user fires the chord
---- while KE is active; consumed by modules/shortcuts/script_control.lua.
+--- while KE is active; consumed by shortcuts/engine/script_control.lua.
 M.F13_KARABINER_RETURN = 105
 
 --- F14 (keycode 107) — Karabiner sentinel for the "right-command + Backspace"
---- script-control slot. Also reused by modules/shortcuts/actions/system.lua as
+--- script-control slot. Also reused by shortcuts/engine/actions/system.lua as
 --- a benign keystroke to wake the OS without touching the user's text.
 M.F14_KARABINER_BACKSPACE = 107
 
@@ -63,7 +63,7 @@ M.F16_LLM_CHAIN_SIGNAL = 106
 --- Bound by keyboard/engine/runtime/watchers.lua so the shortcut is layout-independent.
 M.F17_CYCLE_WINDOWS = 64
 
---- F18 (keycode 79) — two roles that never meet. modules/shortcuts/actions/
+--- F18 (keycode 79) — two roles that never meet. shortcuts/engine/actions/
 --- system.lua posts it itself as the keep-awake jiggler's OS-wake keystroke,
 --- with Ergopti's provenance, which every sentinel reader refuses; Karabiner
 --- emits it, tagged left_control + left_shift, as the sentinel of the right
@@ -76,7 +76,7 @@ M.F18_KARABINER_DELETE = 79
 --- F20: tapped by every action that turns the navigation layer off (the hold's
 --- release, an explicit layer off). Between F20 and F19 the macOS driver runs
 --- the layer's wheel bindings, which Karabiner cannot take
---- (modules/shortcuts/actions/system.lua bind_layer_wheel). Deleted like F20
+--- (shortcuts/engine/actions/system.lua bind_layer_wheel). Deleted like F20
 --- by hotstrings/engine/expander/control_sentinels.lua.
 M.F19_LAYER_NAV_EXITED = 80
 
@@ -125,7 +125,7 @@ M.KEYPAD_EQUAL_KARABINER_NAME = "keypad_equal_sign"
 --- The constant naming the sentinel Karabiner emits for each script chord slot
 --- (_shared/shortcuts/data/actions/script_chords.json): written by the rules of
 --- keyboard/engine/layers/script_chord_rules.lua and read by
---- modules/shortcuts/script_control.lua, each through its keycode registry.
+--- shortcuts/engine/script_control.lua, each through its keycode registry.
 M.SCRIPT_CHORD_SENTINELS = {
 	script_altgr_enter     = "F13_KARABINER_RETURN",
 	script_altgr_backspace = "F14_KARABINER_BACKSPACE",
@@ -147,7 +147,7 @@ M.SCRIPT_CHORD_SENTINELS = {
 -- =================================================
 
 --- Backspace (keycode 51) — used as the KE-paused fallback path in
---- modules/shortcuts/script_control.lua.
+--- shortcuts/engine/script_control.lua.
 M.BACKSPACE = 51
 
 --- Forward Delete (keycode 117) — consumes one-shot Shift without shifting.

@@ -3076,7 +3076,7 @@ KeyboardShortcutsBindAll() {
 				}
 				if Action == "none"
 						continue
-				; A physical slot is the delivery owner's (modules/shortcuts/physical_delivery.ahk).
+				; A physical slot is the delivery owner's (shortcuts/engine/physical_delivery.ahk).
 				if PhysicalSlots.IsNamespace(Slot) {
 						_KeyboardShortcutRecordBinding(Slot, "physical")
 						continue

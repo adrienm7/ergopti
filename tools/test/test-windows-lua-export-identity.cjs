@@ -30,6 +30,7 @@ const PIN = path.join(
 	'static',
 	'ergopti_plus',
 	'windows',
+	'shortcuts',
 	'native',
 	'ergopti_lua_export.pin.json'
 );

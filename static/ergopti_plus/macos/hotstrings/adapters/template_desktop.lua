@@ -110,14 +110,14 @@ end
 --- The selected text read directly through Accessibility.
 --- @return string|nil
 function M.selection_ax()
-	return require("modules.shortcuts.actions.text").read_ax_selection()
+	return require("shortcuts.engine.actions.text").read_ax_selection()
 end
 
 --- The selected text through the Text actions' copy-and-restore.
 --- @param done function fn(text|nil): nil when nothing was selected.
 --- @return boolean started
 function M.selection_copy(done)
-	return require("modules.shortcuts.actions.text").read_copied_selection(SELECTION_PARENT,
+	return require("shortcuts.engine.actions.text").read_copied_selection(SELECTION_PARENT,
 		function(text) done(text) end, function() done(nil) end) == true
 end
 
@@ -247,7 +247,7 @@ end
 --- @param id string
 --- @return boolean started
 function M.run_workflow(id)
-	return require("modules.shortcuts.workflows").run({ id = id }) == true
+	return require("shortcuts.engine.workflows").run({ id = id }) == true
 end
 
 return M

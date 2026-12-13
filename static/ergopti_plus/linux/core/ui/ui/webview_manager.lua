@@ -356,7 +356,7 @@ end
 ---
 local BRIDGE_MODULES = {
 	config_cleanup        = "settings.ui.cleanup",
-	action_picker         = "ui.action_picker.bridge",
+	action_picker         = "shortcuts.ui.action_picker.bridge",
 	changelog             = "ui.changelog.bridge",
 	download_window       = "ui.download_window.bridge",
 	emulation_picker      = "layouts.ui.emulation_picker",
@@ -381,7 +381,7 @@ local BRIDGE_MODULES = {
 	personal_info_editor  = "hotstrings.ui.personal_info_editor.bridge",
 	numeric_prompt        = "core.ui.ui.numeric_prompt",
 	prompt_editor         = "ai.ui.prompt_editor.bridge",
-	user_workflows        = "ui.user_workflows_bridge",
+	user_workflows        = "shortcuts.ui.user_workflows_bridge",
 	keep_awake_library    = "core.ui.ui.keep_awake_library_bridge",
 	update_check          = "ui.update_check.bridge",
 }

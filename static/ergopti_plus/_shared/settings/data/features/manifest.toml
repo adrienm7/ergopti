@@ -2305,7 +2305,7 @@ family = "feature"
 type = "boolean"
 description_key = "shortcuts.label_wrap_text"
 # Linux decides in its keyboard hook's consumption callback, from the PRIMARY
-# selection (modules/shortcuts/wrap_on_type.lua).
+# selection (shortcuts/engine/wrap_on_type.lua).
 platforms = ["ahk", "linux"]
 requires = { linux = ["evdev", "uinput"], windows = [] }
 reason_key = "platform_reason.wrap_selection_is_a_shortcut_key_on_macos"

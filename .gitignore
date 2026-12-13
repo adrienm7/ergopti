@@ -198,7 +198,7 @@ static/ergopti_plus/windows/vendor/keyboard_layout/build_receipt.json
 static/ergopti_plus/windows/vendor/ergopti_screen_vision.dll
 
 # Script assemblies built by tools/build/build_windows_script_assemblies.ps1
-# (static/ergopti_plus/windows/native/script_assemblies/assemblies.json)
+# (static/ergopti_plus/windows/shortcuts/native/script_assemblies/assemblies.json)
 static/ergopti_plus/windows/vendor/ergopti_native_proxy_ex.dll
 static/ergopti_plus/windows/vendor/ergopti_network_pac.dll
 static/ergopti_plus/windows/vendor/ergopti_updater_clock.dll

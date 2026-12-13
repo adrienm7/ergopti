@@ -346,7 +346,7 @@ switch and joins that pair; extend `test_ai_off_runtime_inert.lua`, whose
 fakes count bindings, tasks and timers.
 
 The keys bound to an `llm_*` catalogue action follow the switch too:
-`modules/shortcuts/ai_actions.lua` answers `blocked(action)` from the
+`shortcuts/engine/ai_actions.lua` answers `blocked(action)` from the
 prediction engine, the number-row tap keys (`decide`), the physical shortcut
 slots (their `action` lookup) and the gestures ask it at each press, and the
 `hs.hotkey` slots, which cannot ask, subscribe to `notify()` (sent by
@@ -895,7 +895,7 @@ Karabiner takes no wheel input, so the navigation layer's wheel bindings
 `NavLayer.wheel_slots` turns them into strokes, and
 `system.bind_layer_wheel` consumes a turn only between the F20 and F19
 sentinels, in a bound direction. The owner (`layer_wheel` in
-`modules/shortcuts/bindings.lua`) is derived from layers.toml like `tap_keys`
+`shortcuts/engine/bindings.lua`) is derived from layers.toml like `tap_keys`
 from its assignments: no `[shortcuts.keys]` preference, nothing bound for a
 layer without a wheel binding, and every layers.toml writer calls
 `reconcile_layer_wheel` (a hand edit applies at the next start). It replaced the
@@ -908,7 +908,7 @@ Layer + Scroll shortcut, whose held F19 no generated rule emitted any more.
 Hammerspoon never applies; macOS lists the runtime as "Hammerspoon" and applies
 a new grant only after a restart. Without it the selector still appears, then
 the capture fails or omits every window. Every capture entry point goes
-through `modules/shortcuts/actions/screen_capture_flow.lua`: check
+through `shortcuts/engine/actions/screen_capture_flow.lua`: check
 `platform/system/screen_capture.lua` before launch, capture into an owned file (never
 `-c`, which leaves nothing to verify), then read the image back from the
 pasteboard before announcing success. screencapture's own help says Control
@@ -984,7 +984,7 @@ manipulators runs before `apply_sequence`, which must see the final graph.
 
 ### project-hs-shortcut-preference-is-not-the-binding
 
-Named shortcuts in `modules/shortcuts/bindings.lua` have two axes:
+Named shortcuts in `shortcuts/engine/bindings.lua` have two axes:
 `is_enabled`/`list_shortcuts().enabled` is the user preference (not in
 `_disabled_set`), `is_bound`/`.bound` the live native hotkey. Pause, Shortcuts
 OFF, stop and the layout-rebind fence release every hotkey but never the
@@ -1001,7 +1001,7 @@ doubles must keep both axes and the admission fence
 Every static or configurable shortcut is its own `RegisterEventHotKey`; one
 refusal (-9878, chord already held) must never abort its siblings. Bindings and
 KeyboardShortcuts record a refused one with its cause, log a WARNING naming it,
-and retry it through `modules/shortcuts/refusal_retry.lua`; only a lifecycle
+and retry it through `shortcuts/engine/refusal_retry.lua`; only a lifecycle
 change mid-start still rolls the whole child back. hs.hotkey resolves a key the
 active keymap lacks through a silent US-ANSI fallback, so
 `Registrar.layout_key_refusal` probes `rawget(hs.keycodes.map, key)` and the key
@@ -1538,7 +1538,7 @@ moving contacts. Until 2026-09 the engine fired the two-finger swipe action
 (`arrow_up` in the recommended preset) or a three-finger tap mid-drag, and the
 selection was lost. `gestures/engine/engine.lua` `process_frame` now hands
 every frame from the first one with a button held
-(`adapters/mouse_control.lua` `any_button_down`) to the last lift to the
+(`shortcuts/adapters/mouse_control.lua` `any_button_down`) to the last lift to the
 pointer. Action: keep that guard ahead of any gesture state change, and never
 subscribe a gesture tap to button or drag events.
 
@@ -2385,7 +2385,7 @@ baseline` line (item 38).
   `av_<kind>`, `network_<kind>`, 0 when absent); `telemetry_db` skips as
   `metrics_not_started` with Metrics off. The guided steps read it before and
   after their gesture.
-- `field_physical_shortcuts` reads the counts `adapters/physical_shortcut_hook.lua`
+- `field_physical_shortcuts` reads the counts `shortcuts/adapters/physical_shortcut_hook.lua`
   keeps (`M.counts`): `physical_suppressed` and `physical_delivered` (the editor
   window and its guided steps are removed; a slot is saved in `config.toml` by hand), and
   `physical_delivery_balance`, which fails as `unacknowledged:<n>+dropped:<n>`

@@ -314,7 +314,7 @@ check(
 );
 
 // 4. The picker host feeds the page's prompt editor.
-const picker = read('ui/action_picker_webview.ahk');
+const picker = read('shortcuts/ui/action_picker_webview.ahk');
 for (const field of [
 	'promptChoices',
 	'defaultCount',

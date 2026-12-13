@@ -4,7 +4,7 @@
 --- MODULE: Linux Menu « Anti-veille » Submenu
 --- DESCRIPTION:
 --- Builds the rows of the « Anti-veille » submenu of Configuration: the
---- presets list and the active preset's options list are modules/auto_click.lua's
+--- presets list and the active preset's options list are shortcuts/engine/actions/auto_click.lua's
 --- row providers; this part renders them through the manifest's keep_awake_menu,
 --- and the Configuration builder hangs them under its keep_awake group.
 --- ==============================================================================
@@ -18,7 +18,7 @@ if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 --- @return table|nil rows
 local function _build_keep_awake()
 	if not ManifestMenu then return nil end
-	local AutoClick = require("modules.auto_click")
+	local AutoClick = require("shortcuts.engine.actions.auto_click")
 	local COMMAND = require("settings.engine.keys").COMMAND
 	local commands = {
 		[COMMAND.KEEP_AWAKE_SWITCH] = function() return AutoClick.toggle_switch("keep_awake") end,

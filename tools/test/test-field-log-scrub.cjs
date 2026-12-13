@@ -93,21 +93,21 @@ const CASES = [
 	],
 	[
 		WINDOWS,
-		'modules/shortcuts/win.ahk',
+		'shortcuts/engine/win.ahk',
 		"Opening the selected {1} '{2}'…",
 		['url', CANARY],
 		'selected url'
 	],
 	[
 		WINDOWS,
-		'modules/shortcuts/win.ahk',
+		'shortcuts/engine/win.ahk',
 		"Handed the selected {1} '{2}' to the shell.",
 		['path', CANARY],
 		'to the shell.'
 	],
 	[
 		WINDOWS,
-		'modules/shortcuts/win.ahk',
+		'shortcuts/engine/win.ahk',
 		"Registry navigation to '{1}' did not launch Regedit.",
 		[CANARY],
 		'did not launch'
@@ -149,7 +149,7 @@ const CASES = [
 	],
 	[
 		LINUX,
-		'modules/shortcuts/wrap_on_type.lua',
+		'shortcuts/engine/wrap_on_type.lua',
 		"PRIMARY unchanged since the selection window opened — typing '%s'.",
 		[CANARY],
 		'selection window opened'

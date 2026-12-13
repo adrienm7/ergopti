@@ -62,8 +62,8 @@ local function host_for(view)
 	local i18n = require("core.i18n.engine.i18n")
 	local FileSystem = require("core.fs.adapters.file_system")
 	local Panel = require("core.ui.adapters.file_panel")
-	local Mode = require("modules.shortcuts.actions.auto_click")
-	local Capture = require("modules.shortcuts.actions.ocr_capture")
+	local Mode = require("shortcuts.engine.actions.auto_click")
+	local Capture = require("shortcuts.engine.actions.ocr_capture")
 	return LibraryHost.new({
 		library = Mode.library(),
 		os_name = "macos", separator = "/",

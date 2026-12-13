@@ -24,7 +24,7 @@
 ---    of the physical key, the key the session layout types the emulated
 ---    layout's Command-level character with (Ctrl+Z where Ergopti has z). On a
 ---    layout of the Ergopti family, the keys typing è, ê, é and à send the
----    letters chosen for them ([shortcuts], modules/shortcuts/accented_shortcuts.lua),
+---    letters chosen for them ([shortcuts], shortcuts/engine/accented_shortcuts.lua),
 ---    as the Windows built-in base does.
 --- 4. Off the key path: the settings, the .keylayout parse and the number-row
 ---    analysis run at start and on every [layout] change (M.reload). A layout
@@ -145,7 +145,7 @@ function M.reload()
 		-- Ergopti's own layouts read the four accented-letter choices, as Windows.
 		configure = function(options, source)
 			if source.family ~= nil and source.family == _deps.ergopti_family() then
-				local Accented = require("modules.shortcuts.accented_shortcuts")
+				local Accented = require("shortcuts.engine.accented_shortcuts")
 				options.accented = Emulation.accented_choices(Accented.resolve(config), Accented.LETTERS)
 			end
 		end,

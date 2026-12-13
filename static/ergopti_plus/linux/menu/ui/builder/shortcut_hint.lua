@@ -58,7 +58,7 @@ end
 --- @param t function The i18n lookup, key to text.
 --- @return string|nil hint
 local function hint_for(action, t)
-	local ok, slot = pcall(function() return require("modules.shortcuts.script_chords").hint_slot(action) end)
+	local ok, slot = pcall(function() return require("shortcuts.engine.script_chords").hint_slot(action) end)
 	if not ok then
 		Logger.error(LOG, "The script chords could not be read — the '%s' row shows no shortcut: %s.",
 			tostring(action), tostring(slot))

@@ -421,7 +421,7 @@ tap-hold behaviour in the engine and its loader/writer, with Lua tests.
 
 ### project-linux-script-chords-decide-in-the-consumption-callback
 
-The Linux script chords (`modules/shortcuts/script_chords.lua`) decide in the
+The Linux script chords (`shortcuts/engine/script_chords.lua`) decide in the
 keyboard hook's consumption callback, before the tap keys: AltGr is the XKB
 level-3 role the hook reports, so a layout whose right Alt is a plain Alt has
 no chord. They follow no feature switch but their own, run on the next loop
@@ -436,7 +436,7 @@ modifiers included, and repeats and releases do not move it.
 ### project-linux-ai-off-disarms-the-ai-actions
 
 With the AI switched off nothing of it runs on Linux, as on macOS and Windows.
-`modules/shortcuts/ai_actions.lua` answers `blocked(action)` for every `llm_*`
+`shortcuts/engine/ai_actions.lua` answers `blocked(action)` for every `llm_*`
 catalogue action from the prediction engine's switch, read at each press: a
 modifier chord, a physical slot, a number-row tap key and a touchpad gesture
 bound to one are left to the application (never claimed, then refused), and the
@@ -502,7 +502,7 @@ close acknowledgments, independently of the clock being simulated.
 
 Until 2026-10-20 the Linux CapsWord only rewrote the character handed to the
 hotstring engine; the key was already forwarded, so no capital reached an
-application. A session of `modules/shortcuts/manager.lua` now locks CapsLock on
+application. A session of `shortcuts/engine/manager.lua` now locks CapsLock on
 the desktop, as Windows (`SetCapsLockState`) and macOS (Karabiner
 `caps_lock`) do: `keyboard_hook.lock_caps_for_word` first taps CapsLock in the
 capture state (a keymap whose CapsLock locks nothing, `ctrl:nocaps` or

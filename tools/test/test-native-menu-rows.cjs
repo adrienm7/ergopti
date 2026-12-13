@@ -324,7 +324,7 @@ function admittedRemapSwitchRetirement(manifest) {
 function admittedWindowsRetirements() {
 	const retirements = [
 		{
-			rel: 'windows/modules/shortcuts/ctrl.ahk',
+			rel: 'windows/shortcuts/engine/ctrl.ahk',
 			include: /^\s*#Include\b.*shortcuts[\\/]ctrl\.ahk/im,
 			what: 'retired chord switch file'
 		},
@@ -462,7 +462,7 @@ const DRIVERS = ['windows', 'macos', 'linux'];
 // minimum against the immutable pre-migration oracle, not the migration debt.
 const FLOORS = { windows: 20, macos: 20, linux: 20 };
 const LEGACY_PATH = path.join(__dirname, 'fixtures', 'native-menu-census-legacy.json');
-const LEGACY_SHA256 = '7ad22e895014627bedc678d5d6721396037524154e488b5c52e0496bc8454a66';
+const LEGACY_SHA256 = 'e55983bf0bc6b3d222b7a2faadd2ab2e2274962e9e02ca1a53d73f7490577198';
 const legacyBytes = fs.readFileSync(LEGACY_PATH);
 assert.equal(
 	crypto.createHash('sha256').update(legacyBytes).digest('hex'),
@@ -485,7 +485,7 @@ const CURRENT_SOURCE_RETIREMENTS = Object.freeze({
 	]),
 	// ctrl.ahk retired when schema v19 turned the chord switches into keyboard slots.
 	// layer_editor/init.ahk retired once Ergopti Studio edited the navigation layer.
-	windows: Object.freeze(['windows/modules/shortcuts/ctrl.ahk', 'windows/ui/layer_editor/init.ahk'])
+	windows: Object.freeze(['windows/shortcuts/engine/ctrl.ahk', 'windows/ui/layer_editor/init.ahk'])
 });
 
 // The frozen oracle keeps the pre-rename spellings; the current tree uses the new ones.

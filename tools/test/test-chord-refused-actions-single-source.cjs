@@ -71,7 +71,7 @@ function windowsActions() {
  * @returns {{readsShared: boolean, extra: string[]}}
  */
 function linuxActions() {
-	const source = read('linux/modules/shortcuts/key_combinations.lua');
+	const source = read('linux/shortcuts/engine/key_combinations.lua');
 	const readsShared =
 		/CHORD_REFUSED_ACTIONS = TableUtil\.shallow_copy\(Shared\.CHORD_REFUSED_EVERYWHERE\)/.test(
 			source

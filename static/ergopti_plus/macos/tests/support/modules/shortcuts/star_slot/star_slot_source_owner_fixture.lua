@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local OWNED_MODULES = {
 	"hs", "core.logger.engine.logger", "core.fs.engine.paths", "menu.engine.manifest_reader",
 	"core.fs.adapters.file_system", "layouts.adapters.input_source_broker", "layouts.adapters.keyboard_source_probe",
-	"platform.input.hotkey_registrar", "modules.shortcuts.star_slot",
+	"platform.input.hotkey_registrar", "shortcuts.engine.star_slot",
 	"platform.input.keyboard_geometry", "shortcuts.engine.star_slot_core",
 }
 
@@ -62,7 +62,7 @@ local function with_fixture(callback)
 			return policy.resolve(options)
 		end }, { __index = policy })
 		local registrar = require("platform.input.hotkey_registrar")
-		local subject = require("modules.shortcuts.star_slot")
+		local subject = require("shortcuts.engine.star_slot")
 		local spec = {
 			configuration_generation = 1,
 			is_action = function(action)

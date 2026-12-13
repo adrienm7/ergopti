@@ -28,7 +28,7 @@ local LOG = "menu_llm.warmup"
 --- @param label string Short call-site label used in log messages.
 --- @return boolean|nil handled True once deferred, false on refusal, nil when not paused.
 local function defer_while_paused(label)
-	local ok, paused = pcall(function() return require("modules.shortcuts.script_control").is_paused() end)
+	local ok, paused = pcall(function() return require("shortcuts.engine.script_control").is_paused() end)
 	if not ok or type(paused) ~= "boolean" then
 		Logger.error(LOG, "warmup('%s'): the pause state is unreadable — refused.", tostring(label))
 		return false

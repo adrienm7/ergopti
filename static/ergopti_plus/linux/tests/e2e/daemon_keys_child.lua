@@ -411,7 +411,7 @@ if TAP_WRAP ~= "none" then
 			end,
 		})
 	end
-	local TapKeys = require("modules.shortcuts.tap_keys")
+	local TapKeys = require("shortcuts.engine.tap_keys")
 	local initialize = TapKeys.init
 	TapKeys.init = function(options)
 		local defer = options.defer
@@ -480,11 +480,11 @@ package.preload["core.events.loop"] = function()
 		-- A settled async observation is published by the next actual daemon tick.
 		loop.onPeriodic()
 		if TAP_WRAP ~= "none" then
-			local Shortcuts = require("modules.shortcuts.manager")
+			local Shortcuts = require("shortcuts.engine.manager")
 			assert(Shortcuts.set_enabled(true), "the real shortcut owner must acknowledge activation")
 			assert(Shortcuts.set_wrap_on_type_enabled(true), "the real wrap owner must acknowledge activation")
 			if TAP_WRAP ~= "unassigned" then
-				assert(require("modules.shortcuts.tap_keys").set_action("number_row_left", "send_text"),
+				assert(require("shortcuts.engine.tap_keys").set_action("number_row_left", "send_text"),
 					"the real tap-key owner must acknowledge the assignment")
 			end
 		end

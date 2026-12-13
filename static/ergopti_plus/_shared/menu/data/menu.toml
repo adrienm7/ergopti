@@ -1580,14 +1580,14 @@ id = "keyboard_slots"
 # fresh every time.
 #
 # Restricted on 2026-08-05 because Linux had no slot-binding surface at all:
-# modules/shortcuts/manager.lua was toggles, selection transforms and wrap
+# shortcuts/engine/manager.lua was toggles, selection transforms and wrap
 # pairs, with no chord capture, no assignment store, and nothing for a list to
 # enumerate. The note beside it said widening this again was a feature job
 # rather than a projection job.
 #
 # Widened on 2026-08-06 because that feature job was done. The hook now reports
 # which key a modified keystroke was rather than the bare string "shortcut",
-# modules/shortcuts/keyboard_shortcuts.lua owns the slot space and the
+# shortcuts/engine/keyboard_shortcuts.lua owns the slot space and the
 # assignments, and the menu answers this row from them. Matching happens in the
 # daemon rather than the kernel — there is no userland API on Linux to reserve a
 # chord — which is why only the canonical Ctrl+G product shortcut is bound by
@@ -1641,7 +1641,7 @@ reason_key = "platform_reason.chord_families_are_each_platforms"
 [[menu.shortcuts_menu]]
 type = "command"
 id = "edit_shortcuts"
-# "Open the personal shortcuts file." macOS has one — infra/personal_shortcuts.lua,
+# "Open the personal shortcuts file." macOS has one — shortcuts/engine/personal_shortcuts.lua,
 # resolved through config_paths PersonalShortcutsLuaPath — and Windows has
 # personal_shortcuts.ahk. Linux has no personal shortcuts file at all: its
 # shortcuts module is toggles and selection transforms, with nothing on disk
@@ -1664,7 +1664,7 @@ id = "extensions_shortcuts"
 #
 # This carried platforms = ["ahk"] with the reason "neither Lua driver has that
 # concept", which was false for both: macOS has done it since
-# ui/menu/menu_shortcuts.lua:543 was written, and Linux since 2026-08-05
+# shortcuts/ui/menu/shortcuts.lua:543 was written, and Linux since 2026-08-05
 # (menu/ui/builder/builder.lua, _extension_shortcut_rows). The restriction survived
 # a correction attempt because Linux's shortcuts menu was hand-rolled and could
 # not render any row BY ID, so widening it would have made the manifest promise
@@ -2585,7 +2585,7 @@ id = "layout_game_keys"
 # Works on every layout since 2026-09-21: the chords follow the key that types
 # the accented letter (or ★, since 2026-11-21) directly in the user's own
 # layout, not Ergopti's positions.
-# Linux follows Windows (modules/shortcuts/accented_shortcuts.lua); a macOS
+# Linux follows Windows (shortcuts/engine/accented_shortcuts.lua); a macOS
 # layout file carries its own Command and Control layer.
 [[menu.layout_menu]]
 type = "group"

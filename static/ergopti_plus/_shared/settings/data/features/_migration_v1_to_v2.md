@@ -44,7 +44,7 @@ Every file below references the `Features` global or uses `IniCacheGet`. The cut
 15. `modules/gestures.ahk` — reads `Features["Gestures"]…` + `IniCacheGet("Gestures", …)` + `IniCacheGet("Shortcuts.Actions", …)`
 16. `hotstrings/hotstrings.ahk` — reads `Features["DistancesReduction"|"SFBsReduction"|"Rolls"|"Autocorrection"|"MagicKey"]…` (~99 occurrences)
 17. `modules/layout.ahk` — reads `Features["Layout"]…`
-18. `modules/shortcuts.ahk` — reads `Features["Shortcuts"]…` (~42 occurrences)
+18. `shortcuts/shortcuts.ahk` — reads `Features["Shortcuts"]…` (~42 occurrences)
 19. `keyboard/adapters/remap.ahk` — reads `Features["TapHolds"]…` (~70 occurrences) — see Section 7 for the structural change
 20. `metrics/engine/journal/prefetch.ahk` — reads `Features["Personal"]…`
 21. `menu/ui/tray_menu.ahk` — reads `Features[…]` extensively (~20 occurrences) + `IniCacheGet("LLM", …)`
@@ -532,7 +532,7 @@ When you start the cut-over, do these in order:
    4. `lib/layout/layout_shift_caps.ahk` (~3 sites)
    5. `modules/gestures.ahk` (~7 sites + `IniCacheGet`)
    6. `lib/dispatchers.ahk` (~1 site)
-   7. `modules/shortcuts.ahk` (~42 sites — the biggest single-file impact after `hotstrings.ahk`)
+   7. `shortcuts/shortcuts.ahk` (~42 sites — the biggest single-file impact after `hotstrings.ahk`)
    8. `hotstrings/hotstrings.ahk` (~99 sites — by far the biggest)
    9. `lib/hotstrings/personal_toml_editor.ahk` (~2 sites)
    10. `metrics/engine/journal/prefetch.ahk` (~3 sites)

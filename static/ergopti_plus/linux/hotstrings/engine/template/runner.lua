@@ -115,7 +115,7 @@ local function default_sink()
 			return Shell.run("xdg-open " .. Shell.quote(url) .. " >/dev/null 2>&1 &") == true
 		end,
 		workflow = function(id)
-			local ok, reason = require("modules.shortcuts.workflows").run({ id = id })
+			local ok, reason = require("shortcuts.engine.workflows").run({ id = id })
 			if not ok then Logger.warn(LOG, "The workflow of a template did not run: %s.", tostring(reason)) end
 			return ok == true
 		end,

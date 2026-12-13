@@ -346,7 +346,7 @@ assert.equal(
 	'a scope that does not bind a choice is found'
 );
 
-const picker = windows.find(([file]) => file === 'windows/ui/action_picker_webview.ahk');
+const picker = windows.find(([file]) => file === 'windows/shortcuts/ui/action_picker_webview.ahk');
 assert.deepEqual(
 	includeProblems([[picker[0], picker[1].replace(/^#Include .*reading_preferences\.ahk\n/m, '')]]),
 	[`${picker[0]} calls ReadingPrefs_ without including ${READING_MODULE}`],

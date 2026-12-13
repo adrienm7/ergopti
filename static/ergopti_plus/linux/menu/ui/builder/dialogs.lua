@@ -165,9 +165,9 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 		local label = type(gestures.get_action_label) == "function"
 			and gestures.get_action_label(action) or action
 		local title = _fill(i18n_safe("dialog.gestures.param_title"), "{1}", label)
-		if require("ui.user_action_editor").KINDS[spec] then
+		if require("shortcuts.ui.user_action_editor").KINDS[spec] then
 			-- A command is typed then its options chosen; a path is picked.
-			return require("ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
+			return require("shortcuts.ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
 		end
 		-- A backend is picked from a list, as on the action picker page.
 		if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
@@ -197,7 +197,7 @@ end
 ---   id and the value the picker's editor collected, if any.
 --- @return boolean opened
 local function open_action_picker(title, current, binding, on_confirm, selected_items)
-	local ok_picker, Picker = pcall(require, "ui.action_picker.bridge")
+	local ok_picker, Picker = pcall(require, "shortcuts.ui.action_picker.bridge")
 	local ok_gestures, Gestures = pcall(require, "gestures.engine.manager")
 	if not ok_picker or type(Picker.open) ~= "function" or not ok_gestures then
 		Logger.error(LOG, "Action picker is unavailable for '%s'.", tostring(title))

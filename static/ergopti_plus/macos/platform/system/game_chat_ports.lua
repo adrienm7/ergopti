@@ -114,7 +114,7 @@ function M.capture_ports(save)
 			if not ok then Logger.error(LOG, "The chat capture hint could not be shown: %s", tostring(err)) end
 		end,
 		-- macOS's own region selection, as « Capture → texte » and « Ajouter un bouton… ».
-		select_region = function(callback) require("modules.shortcuts.actions.ocr_capture").select_region(callback) end,
+		select_region = function(callback) require("shortcuts.engine.actions.ocr_capture").select_region(callback) end,
 		capture_window = function(id, callback) service().capture_window(id, callback) end,
 		match = vision.match,
 		matcher_options = vision.matcher_options,

@@ -130,7 +130,7 @@ const INVENTORY = {
 		'Armed only while a Spotlight session owns visible overlay windows. 100 ms bounds ' +
 		'the delay before mouse movement or expiry dismisses those windows, and the timer is ' +
 		'stopped atomically whenever the session is replaced, cancelled, or dismissed.',
-	'modules/shortcuts/win.ahk:AwakeCheckMouseMoved':
+	'shortcuts/engine/win.ahk:AwakeCheckMouseMoved':
 		'Armed only while keep-awake is active, to cancel it the instant the user moves the ' +
 		'mouse. 150 ms because a cancel the user has to wait for reads as the feature ignoring ' +
 		'them. Disarmed with the feature.',
@@ -147,7 +147,7 @@ const INVENTORY = {
 		'_LLM_Menu_ApiTestProgressHide when the probe answers, times out or is cancelled. ' +
 		'150 ms keeps the elapsed-time label and bar moving smoothly; a slower pulse makes ' +
 		'the probe look frozen while it waits on the provider.',
-	'modules/shortcuts/capsword_auto_off.ahk:Callbacks':
+	'shortcuts/engine/capsword_auto_off.ahk:Callbacks':
 		'Armed only while CapsWord is on and set to end on pointer motion; one cursor read per ' +
 		'tick. 100 ms (timings [ui] capsword_check_interval_ms) ends the word before the next ' +
 		'click lands on a moved pointer.',
@@ -420,7 +420,7 @@ for (const key of Object.keys(INVENTORY)) {
 // A configured brightness worker is a required suspend owner. Its fast poll is
 // bounded by the canonical shared policy, including while retirement is pending.
 const brightnessFiles = {
-	adapter: 'adapters/screen_brightness.ahk',
+	adapter: 'shortcuts/adapters/screen_brightness.ahk',
 	registry: 'core/lifecycle/engine/transition.ahk',
 	lifecycle: 'core/lifecycle/engine/lifecycle.ahk',
 	meta: 'tests/meta/suite/test_fast_timer_inventory.ahk'

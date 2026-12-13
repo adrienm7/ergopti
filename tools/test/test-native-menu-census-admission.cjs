@@ -34,7 +34,7 @@ const RETIRED_SOURCES = new Set([
 	'macos/ui/menu/menu_llm/models_selector.lua',
 	'macos/ui/menu/remap_switch.lua',
 	'macos/hotstrings/ui/menu/magic_key_source_menu.lua',
-	'windows/modules/shortcuts/ctrl.ahk',
+	'windows/shortcuts/engine/ctrl.ahk',
 	'windows/ui/layer_editor/init.ahk'
 ]);
 const TOOL = 'tools/test/test-native-menu-rows.cjs';

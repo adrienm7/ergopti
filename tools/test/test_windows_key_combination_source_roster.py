@@ -18,8 +18,8 @@ import sys
 import tempfile
 import types
 
-OLD = "5fd68e0aeec44024b3c639b2be7392c6827af6b1eb8b1d45768461a9616691d8"
-HELPER = "3e13e82b3129557edfbe04cc7c7f1a7d51a8bfc5dcc4ccbd736dc15463c8fada"
+OLD = "9b863c62bb34cce027b94373c2c927e582fcae79c2f96011a418a4f2ecbe6933"
+HELPER = "b660751effd5f75309d9d0544e01c33677b8ee6ec5c1e3ebf8ef618cb0f2efbd"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
 W = "static/ergopti_plus/windows/"

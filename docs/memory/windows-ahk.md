@@ -450,7 +450,7 @@ still carrying its Mark-of-the-Web. Hide the console through the launcher
 load counts like a compile. Load a framework assembly by strong name
 (`[Reflection.Assembly]::Load`), a prebuilt file with `LoadFrom`, and compile
 new worker C# at build time like `tools/build/build_windows_screen_vision.ps1`
-or `windows/native/script_assemblies` (`assemblies.json`, one assembly per
+or `windows/shortcuts/native/script_assemblies` (`assemblies.json`, one assembly per
 script block, built by `tools/build/build_windows_script_assemblies.ps1`)
 (a `built_by` required asset of the bundle manifest, built in every Windows
 job that runs the AHK suites or writes the bundle; a Windows source run builds
@@ -972,14 +972,14 @@ thread sends the keys struck meanwhile again after its output
 When several `#HotIf` variants of one hotkey are eligible, AutoHotkey fires the
 earliest-created one, so a variant created later at run time through `Hotkey()`
 can never win over a static one. The number-row tap keys
-(`modules/shortcuts/tap_keys.ahk`) are static and `#Include`d before
+(`shortcuts/engine/tap_keys.ahk`) are static and `#Include`d before
 `layouts/engine/layout.ahk`, whose digit-row emulation binds the same
 scancodes; a `#HotIf` that answers false hands the key to the emulation or the
 OS. `tools/test/test-tap-keys-single-source.cjs` pins that order.
 
 ### project-capsword-sees-only-what-the-inputhook-sees
 
-CapsWord's auto-off (`modules/shortcuts/capsword_auto_off.ahk`) reads typed
+CapsWord's auto-off (`shortcuts/engine/capsword_auto_off.ahk`) reads typed
 delimiters from the HookDispatcher InputHook, whose `I1` ignores level-0
 input: TextSender output, capsword.ahk's own Space/Enter sends and every
 tap-hold tap are invisible to it, while the layout emulation (level 2) is

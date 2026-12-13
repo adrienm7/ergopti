@@ -38,7 +38,7 @@ end
 --- @return table ports
 function M.ports()
 	local Dialogs = require("menu.ui.builder.dialogs")
-	local Capture = require("modules.ocr_capture")
+	local Capture = require("shortcuts.engine.actions.ocr_capture")
 	local function service() return require("platform.system.vision.session").service() end
 	return {
 		info = function(text) Dialogs.show_info(text) end,

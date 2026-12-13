@@ -46,9 +46,9 @@ const INSTRUCTION_SEPARATOR = /\s[—–-]\s/u;
 
 // Each driver's start notice source and the call it must make with START_KEY.
 const DRIVERS = [
-	['windows', 'windows/modules/shortcuts/win.ahk', `t("${START_KEY}")`],
-	['macos', 'macos/modules/shortcuts/actions/system.lua', `i18n.get("${START_KEY}")`],
-	['linux', 'linux/modules/keep_awake.lua', `notify("${START_KEY}")`]
+	['windows', 'windows/shortcuts/engine/win.ahk', `t("${START_KEY}")`],
+	['macos', 'macos/shortcuts/engine/actions/system.lua', `i18n.get("${START_KEY}")`],
+	['linux', 'linux/shortcuts/engine/keep_awake.lua', `notify("${START_KEY}")`]
 ];
 
 const errors = [];

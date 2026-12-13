@@ -289,11 +289,11 @@ if (require.main === module) {
 	const read = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
 	check(
 		/Map\(1\.25,\s*\[5,\s*4\],\s*1\.5,\s*\[3,\s*2\]\)/.test(
-			read('windows/modules/shortcuts/auto_click_matcher.ahk')
+			read('windows/shortcuts/engine/auto_click_matcher.ahk')
 		),
 		'the AutoHotkey matcher must hold the fractions 5/4 and 3/2'
 	);
-	const cs = read('windows/native/ergopti_screen_vision_matcher.cs');
+	const cs = read('windows/shortcuts/native/ergopti_screen_vision_matcher.cs');
 	check(
 		/1\.25/.test(cs) &&
 			/\{\s*5,\s*4\s*\}/.test(cs) &&
@@ -318,7 +318,7 @@ if (require.main === module) {
 		'the macOS worker must read capture_scale'
 	);
 	check(
-		/AutoClickRatio\(/.test(read('windows/modules/shortcuts/auto_click_matcher.ahk')),
+		/AutoClickRatio\(/.test(read('windows/shortcuts/engine/auto_click_matcher.ahk')),
 		'the AutoHotkey matcher must define AutoClickRatio'
 	);
 	check(/static bool Ratio\(/.test(cs), 'the C# matcher must define Ratio');
@@ -328,7 +328,7 @@ if (require.main === module) {
 		'the Windows worker must pass capture_scale and answer display_scale'
 	);
 	check(
-		/GetDpiForMonitor/.test(read('windows/native/ergopti_screen_vision_capture.cs')),
+		/GetDpiForMonitor/.test(read('windows/shortcuts/native/ergopti_screen_vision_capture.cs')),
 		'Windows must read the monitor DPI'
 	);
 	check(

@@ -36,7 +36,7 @@ calls:core core/text/engine/toml/loader.ahk 1
 calls:core core/ui/engine/native_dialogs.ahk 1
 calls:core core/ui/engine/webview/utils.ahk 1
 calls:core keyboard/engine/keys/altgr_family.ahk 2
-calls:core infra/user_actions.ahk 2
+calls:core shortcuts/engine/user_actions.ahk 2
 calls:core keyboard/engine/wrap_symbols_config.ahk 2
 calls:core menu/engine/dispatcher.ahk 15
 calls:core menu/engine/manifest.ahk 1
@@ -63,8 +63,8 @@ calls:core metrics/engine/view/ui.ahk 1
 calls:core metrics/engine/system/watchers.ahk 2
 calls:core metrics/engine/view/webview.ahk 4
 calls:core metrics/engine/view/webview_range_mount.ahk 1
-calls:core modules/shortcuts/win.ahk 4
-calls:core modules/take_note.ahk 1
+calls:core shortcuts/engine/win.ahk 4
+calls:core shortcuts/engine/take_note.ahk 1
 calls:core modules/updater/asset_signature.ahk 3
 calls:core modules/updater/self_update.ahk 1
 calls:core platform/remap/tap_hold_loader.ahk 1
@@ -87,7 +87,7 @@ calls:ui hotstrings/ui/personal_toml_editor.ahk 1
 calls:ui menu/ui/builder/actions.ahk 1
 calls:ui menu/ui/builder/rebuild.ahk 1
 calls:ui ui/changelog/init.ahk 3
-calls:ui ui/menu/menu_shortcuts.ahk 2
+calls:ui shortcuts/ui/menu/shortcuts.ahk 2
 calls:ui onboarding/ui/answers.ahk 1
 calls:ui onboarding/ui/webview.ahk 3
 calls:ui metrics/ui/wpm/category_color.ahk 1
@@ -132,7 +132,7 @@ families:core keyboard/engine/layers/nav_layer_helpers.ahk 1
 families:core keyboard/engine/script_altgr_hotkeys.ahk 6
 families:core keyboard/engine/suppressive_inputhook_ownership.ahk 2
 families:core keyboard/engine/tap_keys.ahk 1
-families:core infra/user_actions.ahk 1
+families:core shortcuts/engine/user_actions.ahk 1
 families:core menu/engine/dispatcher.ahk 1
 families:core menu/engine/helpers.ahk 1
 families:core menu/engine/manifest_menu.ahk 6
@@ -160,12 +160,12 @@ families:core metrics/engine/privacy/trigger_roi.ahk 2
 families:core metrics/engine/system/watchers.ahk 4
 families:core metrics/engine/view/webview.ahk 9
 families:core metrics/engine/system/window_topology.ahk 5
-families:core modules/shortcuts/capsword.ahk 3
-families:core modules/shortcuts/capsword_auto_off.ahk 2
-families:core modules/shortcuts/tap_keys.ahk 4
-families:core modules/shortcuts/utils.ahk 1
-families:core modules/shortcuts/win.ahk 18
-families:core modules/take_note.ahk 4
+families:core shortcuts/engine/capsword.ahk 3
+families:core shortcuts/engine/capsword_auto_off.ahk 2
+families:core shortcuts/engine/tap_keys.ahk 4
+families:core shortcuts/engine/utils.ahk 1
+families:core shortcuts/engine/win.ahk 18
+families:core shortcuts/engine/take_note.ahk 4
 families:core modules/updater/core.ahk 8
 families:core modules/updater/self_update.ahk 11
 families:core keyboard/engine/keys/altgr.ahk 9
@@ -219,7 +219,7 @@ families:ui menu/ui/builder/actions.ahk 6
 families:ui menu/ui/builder/engine.ahk 1
 families:ui menu/ui/builder/menu_init.ahk 2
 families:ui settings/ui/paths_editor/init.ahk 5
-families:ui ui/action_picker_webview.ahk 4
+families:ui shortcuts/ui/action_picker_webview.ahk 4
 families:ui ui/changelog/init.ahk 6
 families:ui ui/download_window/init.ahk 1
 families:ui layouts/ui/layout_manager/composer_check.ahk 1

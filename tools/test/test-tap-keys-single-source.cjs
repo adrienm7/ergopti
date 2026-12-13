@@ -31,9 +31,9 @@ const SP = path.join(ROOT, 'static', 'ergopti_plus');
 const KEYS = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'tap_keys.json');
 const MANIFEST = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
 const AHK_LOGIC = path.join(SP, 'windows', 'keyboard', 'engine', 'tap_keys.ahk');
-const AHK_HOTKEYS = path.join(SP, 'windows', 'modules', 'shortcuts', 'tap_keys.ahk');
+const AHK_HOTKEYS = path.join(SP, 'windows', 'shortcuts', 'engine', 'tap_keys.ahk');
 const AHK_ENTRY = path.join(SP, 'windows', 'ErgoptiPlus.ahk');
-const AHK_WIN = path.join(SP, 'windows', 'modules', 'shortcuts', 'win.ahk');
+const AHK_WIN = path.join(SP, 'windows', 'shortcuts', 'engine', 'win.ahk');
 const EN = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
 
 const errors = [];
@@ -123,13 +123,13 @@ for (const key of keys) {
 // the earliest-created eligible #HotIf variant. And no other file binds a plain
 // SC029 any more (the retired instant-screenshot hotkey did).
 const entry = read(AHK_ENTRY);
-const tapAt = entry.indexOf('#Include modules/shortcuts/tap_keys.ahk');
+const tapAt = entry.indexOf('#Include shortcuts/engine/tap_keys.ahk');
 const layoutAt = entry.indexOf('#Include layouts/engine/layout.ahk');
 check(
 	tapAt > 0 && layoutAt > tapAt,
-	'ErgoptiPlus.ahk must include modules/shortcuts/tap_keys.ahk before layouts/engine/layout.ahk'
+	'ErgoptiPlus.ahk must include shortcuts/engine/tap_keys.ahk before layouts/engine/layout.ahk'
 );
-check(!/^SC029::/m.test(read(AHK_WIN)), 'modules/shortcuts/win.ahk must not bind SC029 itself');
+check(!/^SC029::/m.test(read(AHK_WIN)), 'shortcuts/engine/win.ahk must not bind SC029 itself');
 
 // Every key names its position when it types nothing printable.
 const en = JSON.parse(fs.readFileSync(EN, 'utf8'));

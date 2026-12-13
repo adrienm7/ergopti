@@ -52,7 +52,7 @@ const PART_MODULES = new Set([
 	'metrics.ui.menu.metrics',
 	'menu.ui.builder.quit',
 	'menu.ui.builder.reload',
-	'ui.menu.menu_shortcuts',
+	'shortcuts.ui.menu.shortcuts',
 	'menu.ui.builder.suspend',
 	'ui.menu.menu_tap_holds'
 ]);

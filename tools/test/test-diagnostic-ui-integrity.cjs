@@ -451,7 +451,7 @@ report(
 const collectorSource = read('windows/vendor/ergopti_diagnostics.ps1').replace(/^\s*#.*$/gm, '');
 // The worker's native file identity is its build-time assembly's source (script_assemblies).
 const fileIdentitySource = read(
-	'windows/native/script_assemblies/ergopti_diagnostics_file_identity.cs'
+	'windows/shortcuts/native/script_assemblies/ergopti_diagnostics_file_identity.cs'
 );
 /** Receives only source custody; stock native PowerShell remains a separate gate. */
 function receiveEvidenceCustody(source) {

@@ -143,7 +143,7 @@ corpora.
 ## The « Capture → texte » action (Ctrl+O)
 
 `_shared/shortcuts/engine/ocr_capture.lua` (Windows twin
-`modules/shortcuts/ocr_capture.ahk`) runs it through five ports: `select`
+`shortcuts/engine/ocr_capture.ahk`) runs it through five ports: `select`
 (the region, written to a file; reason `cancelled` on Escape), `recognize`,
 `set_clipboard`, `notify` and `remove`. Its outcomes are `copied`,
 `nothing_recognised` (the clipboard is left unchanged), `cancelled` (no

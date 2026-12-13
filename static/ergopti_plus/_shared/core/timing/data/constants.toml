@@ -592,12 +592,12 @@ return_delay_ms = 200
 jitter_px = 80
 
 # Windows: how often keep-awake reads the cursor to stop when the user moves the
-# mouse. AHK: modules/shortcuts/win.ahk AwakeCheckMouseMoved.
+# mouse. AHK: shortcuts/engine/win.ahk AwakeCheckMouseMoved.
 mouse_check_poll_ms = 150
 
 # Linux: how often the session idle inhibitor checks that systemd-inhibit still
 # runs, and how long it waits for the command's ready line before it reports
-# keep-awake as refused. LX: modules/keep_awake.lua.
+# keep-awake as refused. LX: shortcuts/engine/keep_awake.lua.
 inhibitor_poll_ms = 1000
 inhibitor_ready_timeout_ms = 5000
 
@@ -605,8 +605,8 @@ inhibitor_ready_timeout_ms = 5000
 # window, and how long one library target waits before it may be clicked
 # again, so a button still drawn for a frame after its click is not pressed
 # twice (maintainer decision of 2026-11-25).
-# LX: modules/auto_click.lua. HS: modules/shortcuts/actions/auto_click.lua.
-# AHK: modules/shortcuts/auto_click.ahk.
+# LX: shortcuts/engine/actions/auto_click.lua. HS: shortcuts/engine/actions/auto_click.lua.
+# AHK: shortcuts/engine/auto_click.ahk.
 auto_click_tick_ms = 700
 auto_click_cooldown_ms = 3000
 
@@ -641,7 +641,7 @@ capture_keep_requests = 16
 # Longest the « Capture → texte » region selection (Ctrl+O) may stay open
 # before it is closed as cancelled: the user draws at their own pace, but an
 # abandoned selector must not hold the action for the whole session.
-# LX: modules/ocr_capture.lua. AHK: platform/system/vision/region_select.ahk.
+# LX: shortcuts/engine/actions/ocr_capture.lua. AHK: platform/system/vision/region_select.ahk.
 region_select_timeout_ms = 120000
 
 # How often the Windows region overlay redraws its frame while the user drags:
@@ -1130,7 +1130,7 @@ spotlight_poll_ms = 100
 # Windows: how long TakeNote waits on a Notepad tab it has not bound before it
 # accepts it as the note it launched (Windows 11 tabbed Notepad, where a file
 # already open there stays selected instead of opening a new tab).
-# AHK: modules/take_note.ahk.
+# AHK: shortcuts/engine/take_note.ahk.
 take_note_tab_settle_ms = 1000
 
 # Linux X11: a layout loaded live from the user tree is put back when GNOME or
@@ -1178,7 +1178,7 @@ unused_keys_warning_delay_ms = 3000
 # macOS: how often the script-control event tap is checked and re-enabled. A tap
 # stalled past the system timeout is disabled silently and strands the un-pause
 # shortcut, so this is the hard safety net's period.
-# HS: modules/shortcuts/script_control.lua.
+# HS: shortcuts/engine/script_control.lua.
 script_control_tap_watchdog_interval_ms = 2000
 
 # macOS: how long a menu action waits before it opens the next window, so the
@@ -1750,7 +1750,7 @@ managed_python_download_timeout_ms = 600000
 desktop_focus_silence_ms = 10000
 
 # Linux: how long the window switch worker sleeps between two polls of its queue.
-# LX: platform/window_switch_worker.lua.
+# LX: shortcuts/adapters/window_switch_worker.lua.
 window_switch_worker_sleep_ms = 10
 
 # Local authenticating proxy relay (docs/design/proxy-auth-relay.md). The caller
@@ -1922,7 +1922,7 @@ proxy_packet_bytes = 65536
 
 # Largest native reply of the Apple Shortcuts role (the list of shortcuts or
 # one run's result), also the limit the request passes to the launcher.
-# HS: adapters/apple_shortcuts.lua.
+# HS: shortcuts/adapters/apple_shortcuts.lua.
 shortcuts_reply_bytes = 65536
 
 # Largest text output a run_command or run_apple_shortcut binding captures

@@ -316,7 +316,7 @@ local RepeatKey         = require("hotstrings.engine.repeat_key")
 -- The user's own modifier chords. Hard require rather than optional: the module
 -- has no external dependency, and a shortcut layer that silently fails to load
 -- leaves every binding the user made doing nothing with no sign why.
-local keyboard_shortcuts = require("modules.shortcuts.keyboard_shortcuts")
+local keyboard_shortcuts = require("shortcuts.engine.keyboard_shortcuts")
 
 -- Battery, network, lock and suspend, for the metrics.
 local system_metrics = RuntimeGuard.optional_require("metrics.engine.system.metrics")
@@ -343,7 +343,7 @@ local Monotonic         = require("core.logger.engine.monotonic")
 local ManifestReader    = require("menu.engine.manifest_reader")
 local ScriptSettings    = require("settings.engine.scope.script_settings")
 local Timings           = require("core.timing.engine.timings")
-local ScriptActions     = require("modules.shortcuts.script_actions")
+local ScriptActions     = require("shortcuts.engine.script_actions")
 local CrashReporter     = require("diagnostics.engine.reports.crash_reporter")
 local FocusGuard        = require("metrics.engine.focus_guard")
 local privacy_owners = {}
@@ -377,7 +377,7 @@ local updater = RuntimeGuard.optional_require("modules.updater.manager")
 local gestures = RuntimeGuard.optional_require("gestures.engine.manager")
 
 -- Shortcuts manager (optional — wrap symbols, CapsWord, text manipulation).
-local shortcuts = RuntimeGuard.optional_require("modules.shortcuts.manager")
+local shortcuts = RuntimeGuard.optional_require("shortcuts.engine.manager")
 
 -- Window info tracker (optional — provides app_id for keystats per-app stats).
 local window_info = RuntimeGuard.optional_require("platform.focus.window_info")
@@ -2401,7 +2401,7 @@ local function main()
 	local function handle_control(key_name, detail)
 		-- Escape stops every running user workflow at once, paused or not; the
 		-- key still reaches the application.
-		if key_name == "escape" then require("modules.shortcuts.workflows").on_escape() end
+		if key_name == "escape" then require("shortcuts.engine.workflows").on_escape() end
 		if script_actions.is_paused() or (physical_privacy_admission and not physical_privacy_admission.allowed)
 			or secure_focus_guard.blocks_text() then
 			keystats.discard_roi()
@@ -2651,8 +2651,8 @@ local function main()
 	-- there now. The pointer is watched, never grabbed.
 	-- Wrap the selection when a wrap symbol is typed over it. Decided in the
 	-- consumption callback below, so the symbol never reaches the application
-	-- when it wraps; see modules/shortcuts/wrap_on_type.lua for the probe.
-	local wrap_on_type = require("modules.shortcuts.wrap_on_type").new({
+	-- when it wraps; see shortcuts/engine/wrap_on_type.lua for the probe.
+	local wrap_on_type = require("shortcuts.engine.wrap_on_type").new({
 		context_epoch = shortcuts and shortcuts.wrap_selection_epoch,
 		is_active = function()
 			return shortcuts ~= nil and shortcuts.is_enabled()
@@ -2703,7 +2703,7 @@ local function main()
 	-- the switch off or, while paused, any action outside script management
 	-- leave the chord to it. They follow no feature switch but their own, so a
 	-- paused daemon can always be resumed from the keyboard.
-	local script_chords = require("modules.shortcuts.script_chords")
+	local script_chords = require("shortcuts.engine.script_chords")
 	script_chords.init({
 		pause_epoch = script_actions.pause_epoch,
 		is_paused = function() return opts.dry_run or script_actions.is_paused() end,
@@ -2713,12 +2713,12 @@ local function main()
 	-- The number-row tap keys: a plain press of one the user assigned runs its
 	-- action on the next loop tick and never reaches the application. Decided in
 	-- the consumption callback below, before wrap-on-type sees the key.
-	local tap_keys = require("modules.shortcuts.tap_keys")
+	local tap_keys = require("shortcuts.engine.tap_keys")
 	tap_keys.init({
 		pause_epoch = script_actions.pause_epoch,
 		is_active = function(action)
 			return shortcuts ~= nil and shortcuts.is_enabled() and not script_actions.is_paused()
-				and (action == nil or not opts.dry_run or require("modules.shortcuts.script_actions").runs_while_paused(action))
+				and (action == nil or not opts.dry_run or require("shortcuts.engine.script_actions").runs_while_paused(action))
 		end,
 		defer = function(fn) return event_loop.defer(fn) end,
 	})
@@ -2726,7 +2726,7 @@ local function main()
 	-- The ★ key's physical source for its Super+★ slot: what each grabbed key
 	-- types at its base level, a key a tap owner holds being no direct source.
 	-- Required inline: main() sits at LuaJIT's upvalue limit.
-	require("modules.shortcuts.star_key_source").init({
+	require("shortcuts.engine.star_key_source").init({
 		input_source_receipt = keyboard_hook.physical_source_receipt,
 		direct_source_admitted = function(code)
 			if TapHold.is_active() then
@@ -3014,7 +3014,7 @@ local function main()
 		-- Ctrl+é as Ctrl+C on a layout whose accents are not shortcut letters,
 		-- under the Shortcuts master like the keyboard slots, on the keys whose
 		-- chords no emulated layout decides, as on Windows.
-		local accented, accented_repeat = require("modules.shortcuts.accented_shortcuts").on_key(detail, {
+		local accented, accented_repeat = require("shortcuts.engine.accented_shortcuts").on_key(detail, {
 			active = function()
 				return not opts.dry_run and not script_actions.is_paused() and shortcuts ~= nil
 					and shortcuts.is_enabled() == true and input_capture_gate.blocks_text() ~= true
@@ -3410,7 +3410,7 @@ local function main()
 		end)(menu_builder, tray_menu, _build_menu_ctx)
 		rebuild_tray_menu = privacy_owners.menu_rebuild.request
 		-- A preset edit or an automatic click changes the « Anti-veille » rows.
-		require("modules.auto_click").on_change(function() rebuild_tray_menu() end)
+		require("shortcuts.engine.actions.auto_click").on_change(function() rebuild_tray_menu() end)
 		rebuild_tray_menu()
 		privacy_owners.menu_rebuild.pump()
 
@@ -3599,7 +3599,7 @@ local function main()
 	-- 8.10c) Initialise the gestures manager (trackpad/mouse gesture recognition).
 	if gestures then
 		-- Required here, not at file scope: main() sits near LuaJIT's 60-upvalue limit.
-		local ActionHandlers = require("modules.shortcuts.action_handlers")
+		local ActionHandlers = require("shortcuts.engine.action_handlers")
 		gestures.init({
 			persist = true,
 			action_handlers = ActionHandlers.compose(script_actions.handlers, shortcuts, prediction_engine),
@@ -3723,7 +3723,7 @@ local function main()
 	-- The user's programmable personal source runs last among the services,
 	-- once everything it may require is initialised (Windows includes its
 	-- personal .ahk, macOS runs its personal_shortcuts.lua, the same way).
-	if not opts.dry_run then require("infra.personal_shortcuts").load() end
+	if not opts.dry_run then require("shortcuts.engine.personal_shortcuts").load() end
 	BootProfiler.stage_done("services")
 	if not privacy_owners.startup_checkpoint() then return end
 	-- The snapshot, the watchers and the loop's setup, unattributed before.
@@ -4199,7 +4199,7 @@ local function main()
 	-- dispatch. They load once per process either way; the loop's first idle
 	-- tick takes them now, after the ready announcement.
 	event_loop.defer(function()
-		local loaded, failure = pcall(require("modules.shortcuts.keyboard_shortcuts").get_assignments)
+		local loaded, failure = pcall(require("shortcuts.engine.keyboard_shortcuts").get_assignments)
 		if not loaded then
 			Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
 		end

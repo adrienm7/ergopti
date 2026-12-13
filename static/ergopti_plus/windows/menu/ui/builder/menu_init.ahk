@@ -624,7 +624,7 @@ _MI_StageDebug() {
 ; does. It replaced « Actions globales » and the two top-level rows that opened
 ; the folders editor and the setup wizard. The « Anti-veille » submenu hangs
 ; in its keep_awake group since 2026-11-26 (maintainer), built unchanged by
-; modules/shortcuts/auto_click.ahk.
+; shortcuts/engine/auto_click.ahk.
 _MI_BuildConfigurationMenu() {
 	Commands := _MI_GlobalScopeCommands()
 	for Id, Callback in Map(
