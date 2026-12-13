@@ -1819,8 +1819,8 @@ const CHECKS = [
 			if (session.logLines('llm.enabled saved; reloading').length !== saved + 1)
 				problems.push('the switch did not log its save and reload');
 			const config = live.configSnapshot(session);
-			if (config['llm.enabled'] !== JSON.stringify(true))
-				problems.push(`config.toml holds llm.enabled = ${config['llm.enabled']}`);
+			if (config[KEY.LLM_ENABLED] !== JSON.stringify(true))
+				problems.push(`config.toml holds llm.enabled = ${config[KEY.LLM_ENABLED]}`);
 			const after = fields(await session.run('ai_state'));
 			if (after.graph !== 'full') problems.push(`the reload parsed the ${after.graph} graph`);
 			if (after.enabled !== '1') problems.push('the reloaded driver reads the AI switch off');
