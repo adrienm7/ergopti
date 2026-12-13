@@ -65,9 +65,11 @@ _TTLO_EverySentinelFilePrecedesBoot() {
 	; to ai/ (spelled ai\graph.ahk, the AI-off variant reads it from another
 	; include directory): such a file runs at the graph's include position.
 	GraphPos := RegExMatch(Src, "m)^#Include ai[\\/]graph\.ahk$")
+	; A directive starts its line: ai/engine/api/ollama.ahk names its own path in
+	; a comment, which sits after boot.ahk in the concatenation.
 	for RelPath, Loader in Pairs {
-		Pos := InStr(Src, "#Include " . RelPath)
-		if Pos = 0 && SubStr(RelPath, 1, 3) = "ai/" && InStr(Src, "#Include " . SubStr(RelPath, 4))
+		Pos := InStr(Src, "`n#Include " . RelPath)
+		if Pos = 0 && SubStr(RelPath, 1, 3) = "ai/" && InStr(Src, "`n#Include " . SubStr(RelPath, 4))
 			Pos := GraphPos
 		Assert(Pos > 0,
 			"ErgoptiPlus.ahk must include " . RelPath . " — if the file moved, update this table rather than dropping it from the invariant")
