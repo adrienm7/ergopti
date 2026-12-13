@@ -28,6 +28,25 @@ local CategoryGlyph = require("hotstrings.engine.category_glyph")
 -- so macOS and Windows round identically — never hardcode it here.
 local CORNER_RADIUS = Config.layout.corner_radius
 
+-- hs.canvas reads a colour's components in the calibrated (Generic RGB) space,
+-- whose gamma is 1.8, where Windows and Linux draw the shared colours as sRGB
+-- (gamma 2.2): the same tint shows lighter on macOS. Measured on the canvas's
+-- pixels (tools/diagnostics/macos_tooltip_canvas.lua), the chip's glyph in a
+-- yellow or green tint read 5.8:1 to 6.9:1 on its chip instead of the 7.36:1 or
+-- more it reads on Linux.
+local CALIBRATED_GAMMA = 1.8
+local SRGB_GAMMA       = 2.2
+
+--- The canvas colour that shows as the given sRGB colour.
+--- @param color table { red, green, blue, alpha } or { white, alpha } in sRGB.
+--- @return table The same colour, its components in the canvas's space.
+function M.srgb_to_canvas(color)
+	local function channel(value) return value ^ (SRGB_GAMMA / CALIBRATED_GAMMA) end
+	if color.white ~= nil then return { white = channel(color.white), alpha = color.alpha } end
+	return { red = channel(color.red), green = channel(color.green), blue = channel(color.blue),
+		alpha = color.alpha }
+end
+
 
 
 
@@ -971,11 +990,14 @@ function M.render_stacked(rows, state, start_watchers_callback)
 				-- Filled and outlined, as on Linux: the system font may draw ✎ with
 				-- strokes thinner than a pixel at the hint size, which read at 4.8:1
 				-- on its chip there. AppKit takes the stroke in percent of the font
-				-- size, negative to fill as well.
+				-- size, negative to fill as well. The ink is the row's tint as Windows
+				-- and Linux show it (srgb_to_canvas); the chip, shown lighter than its
+				-- grey, only gains contrast from the canvas's space.
+				local ink = M.srgb_to_canvas(col)
 				glyph_el.text   = hs.styledtext.new(row.glyph, {
 					font  = { name = Config.fonts.main, size = Config.sizes.hint },
-					color = col,
-					strokeColor = col,
+					color = ink,
+					strokeColor = ink,
 					strokeWidth = -100 * Config.layout.glyph_outline / Config.sizes.hint,
 					paragraphStyle = { alignment = "center" },
 				})

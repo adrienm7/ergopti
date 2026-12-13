@@ -94,6 +94,30 @@ helpers.describe("tooltip preview: category glyph", function()
 		assert(glyph_style.strokeWidth < 0, "negative: the glyph is filled as well as outlined")
 	end)
 
+	Fixture.it("inks the glyph in the row's tint as sRGB shows it, not the canvas's lighter space", function()
+		local renderer = Fixture.load()
+		local glyph_style = nil
+		local new = hs.styledtext.new
+		hs.styledtext.new = function(text, style)
+			if text == "✓" then glyph_style = style end
+			return text
+		end
+		local tint = { red = 1, green = 1, blue = 0 }
+		local ok, err = pcall(rendered_row, renderer, { text = "deja", trigger_label = "↵", glyph = "✓", tint = tint })
+		hs.styledtext.new = new
+		assert(ok, err)
+		local row = renderer.apply_tint(tint)
+		-- The macOS canvas showed the yellow row's tint at 0.31 for 0.24, so its
+		-- glyph read 5.8:1 on its chip: the ink is darker than the row's components.
+		assert(glyph_style.color.red < row.red and glyph_style.color.green < row.green,
+			"the glyph ink is converted into the canvas's space")
+		local back = glyph_style.color.red ^ (1.8 / 2.2)
+		assert(math.abs(back - row.red) < 1e-9, "the conversion shows the row's own sRGB tint")
+		helpers.assert_eq(glyph_style.color.alpha, row.alpha, "the alpha is kept")
+		local grey = renderer.srgb_to_canvas({ white = 0.5, alpha = 1 })
+		assert(grey.white < 0.5 and grey.alpha == 1, "a grey converts too")
+	end)
+
 	Fixture.it("dims the badge with a dimmed row", function()
 		local renderer = Fixture.load()
 		local Config = require("core.ui.ui.tooltip.config")
