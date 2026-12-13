@@ -27,8 +27,6 @@
 // How long a live-region announcement may take to be said once the page
 // changed: the readers queue a polite region behind what they are saying.
 const LIVE_REGION_WAIT_MS = 4000;
-// Pause between two reads of VoiceOver's last phrase while waiting.
-const POLL_MS = 200;
 // Attempts at bringing the browser window in front of the reader, and at
 // hearing the reader read the top of the page.
 const MAX_FOCUS_ATTEMPTS = 10;
@@ -47,7 +45,7 @@ const FOCUS_RETRY_MS = 500;
 const TOP_MARKER_TEXT = 'Screen reader walk start';
 
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-const { createTranscript, tapClient } = require('./transcript.cjs');
+const { createTranscript, pollSpeech, tapClient } = require('./transcript.cjs');
 
 /** Folds a title the way the navigate helpers compare window titles. */
 function cleanTitle(text) {
@@ -125,20 +123,26 @@ async function readTopUnfocused(page, transcript, { name, leaveField, toTop }) {
 
 /**
  * Wraps a Guidepup reader whose every utterance a transcript holds (NVDA,
- * Orca): each move waits for the reader to be silent, sends its command
- * without Guidepup's capture, and returns every utterance said until the
- * reader is silent again.
+ * Orca, VoiceOver): each move waits for the reader to be silent, sends its
+ * command without Guidepup's capture, and returns every utterance said until
+ * the reader is silent again.
  * @param {string} name
- * @param {object} reader - nvda or orca from @guidepup/guidepup.
+ * @param {object} reader - nvda, orca or voiceOver from @guidepup/guidepup.
  * @param {ReturnType<typeof createTranscript>} transcript
- * @param {{toContent(page): Promise<void>, landmarks: boolean}} hooks
+ * @param {{toContent(page): Promise<void>, landmarks: boolean,
+ *   recorder?: ReturnType<typeof pollSpeech>}} hooks - recorder: the speech
+ *   poll of a reader with no speech event, run from start to stop.
  */
 function transcribedReader(name, reader, transcript, hooks) {
+	const listening = () => hooks.recorder?.check();
 	const move = async (command) => {
+		listening();
 		await transcript.quiet();
 		const mark = transcript.mark();
 		await command();
-		return transcript.collect(mark);
+		const said = await transcript.collect(mark);
+		listening();
+		return said;
 	};
 	return {
 		name,
@@ -154,19 +158,26 @@ function transcribedReader(name, reader, transcript, hooks) {
 					if (attempt === READER_START_ATTEMPTS) throw error;
 					console.log(`  ${name} did not start (attempt ${attempt}): ${error.message}`);
 				}
+			if (hooks.recorder) await hooks.recorder.start();
 			// The reader's welcome and the desktop it first reads are said now.
 			await transcript.quiet({ observe: true });
 		},
-		stop: () => reader.stop(),
+		async stop() {
+			if (hooks.recorder) await hooks.recorder.stop();
+			await reader.stop();
+		},
 		toContent: (page) => hooks.toContent(page),
 		nextHeading: () => move(() => reader.nextHeading({ capture: false })),
 		nextLandmark: () => move(() => reader.nextLandmark({ capture: false })),
 		tab: () => move(() => reader.press('Tab', { capture: false })),
 		async during(action) {
+			listening();
 			await transcript.quiet();
 			const mark = transcript.mark();
 			await action();
-			return transcript.collect(mark, LIVE_REGION_WAIT_MS);
+			const said = await transcript.collect(mark, LIVE_REGION_WAIT_MS);
+			listening();
+			return said;
 		}
 	};
 }
@@ -330,9 +341,8 @@ function orcaReader() {
  * VoiceOver on macOS. Its « next landmark » command is the auto web spot,
  * not the landmark rotor, so the landmark walk is left to the other readers
  * and to the outline gate (heading-landmarks.cjs). VoiceOver has no speech
- * event: Guidepup polls its last phrase until it is stable after each
- * command, and a live region, said with no command, is heard by polling that
- * last phrase the same way.
+ * event: its last phrase is polled from start to stop into the transcript
+ * (pollSpeech), and each move is judged on it as NVDA's and Orca's are.
  * @param {string} applicationId - The browser's bundle identifier.
  */
 function voiceOverReader(applicationId) {
@@ -343,17 +353,12 @@ function voiceOverReader(applicationId) {
 		macOSActivateId
 	} = require('@guidepup/guidepup');
 	const { lastSpokenPhrase } = require('@guidepup/guidepup/lib/macOS/VoiceOver/lastSpokenPhrase');
-	const said = async (move) => {
-		const before = (await voiceOver.spokenPhraseLog()).length;
-		await move();
-		const log = await voiceOver.spokenPhraseLog();
-		return log.slice(before);
-	};
-	return {
-		name: 'voiceover',
+	const { cleanSpokenPhrase } = require('@guidepup/guidepup/lib/macOS/VoiceOver/cleanSpokenPhrase');
+	const transcript = createTranscript();
+	const recorder = pollSpeech(transcript, async () => cleanSpokenPhrase(await lastSpokenPhrase()));
+	return transcribedReader('voiceover', voiceOver, transcript, {
 		landmarks: false,
-		start: () => voiceOver.start({ capture: 'initial' }),
-		stop: () => voiceOver.stop(),
+		recorder,
 		async toContent(page) {
 			await macOSActivateId(applicationId);
 			await voiceOver.perform({ keyCode: MacOSKeyCodes.Control }, { capture: false });
@@ -373,14 +378,23 @@ function voiceOverReader(applicationId) {
 				let opened = false;
 				for (let attempt = 0; attempt < MAX_FOCUS_ATTEMPTS && !opened; attempt++) {
 					await voiceOver.perform({ keyCode: MacOSKeyCodes.Escape }, { capture: false });
-					await voiceOver.perform(voiceOverKeyCodeCommands.openItemChooser, { capture: true });
-					opened = (await voiceOver.lastSpokenPhrase()).toLowerCase().includes('item chooser');
+					await transcript.quiet();
+					const mark = transcript.mark();
+					await voiceOver.perform(voiceOverKeyCodeCommands.openItemChooser, { capture: false });
+					opened = (await transcript.collect(mark)).some((text) =>
+						text.toLowerCase().includes('item chooser')
+					);
 				}
 				if (!opened) throw new Error('VoiceOver did not open its item chooser');
 				let matched = false;
 				for (const character of 'web content') {
-					await voiceOver.type(character, { capture: 'initial' });
-					if ((await voiceOver.lastSpokenPhrase()).toLowerCase().includes('web content')) {
+					const mark = transcript.mark();
+					await voiceOver.type(character, { capture: false });
+					if (
+						(await transcript.collect(mark)).some((text) =>
+							text.toLowerCase().includes('web content')
+						)
+					) {
 						matched = true;
 						break;
 					}
@@ -391,25 +405,10 @@ function voiceOverReader(applicationId) {
 			} finally {
 				await page.evaluate(() => document.querySelector('#__sr_marker__')?.remove());
 			}
-		},
-		// Full capture: VoiceOver says a long heading in several phrases.
-		nextHeading: () => said(() => voiceOver.nextHeading({ capture: true })),
-		nextLandmark: () => said(() => voiceOver.nextLandmark({ capture: true })),
-		tab: () => said(() => voiceOver.press('Tab', { capture: true })),
-		async during(action) {
-			const phrases = [];
-			let previous = String(await lastSpokenPhrase()).trim();
-			await action();
-			const deadline = Date.now() + LIVE_REGION_WAIT_MS;
-			while (Date.now() < deadline) {
-				const phrase = String(await lastSpokenPhrase()).trim();
-				if (phrase && phrase !== previous) phrases.push(phrase);
-				previous = phrase;
-				await delay(POLL_MS);
-			}
-			return phrases;
+			// What entering the web content owes is said now, before the first move.
+			await transcript.quiet({ observe: true });
 		}
-	};
+	});
 }
 
 /**

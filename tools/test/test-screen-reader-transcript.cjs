@@ -10,7 +10,10 @@
  * captures (a live region, Orca's late « Finished loading ») is kept; a move
  * holds every utterance until the reader is silent, so a phrase said after
  * Guidepup's one-second capture is not lost nor counted in the next move; a
- * reader that never falls silent throws instead of being judged.
+ * reader that never falls silent throws instead of being judged. VoiceOver,
+ * with no speech event, is heard by polling its last phrase: each change is
+ * one utterance, said with or without a command, and a failed read stops the
+ * walk instead of leaving it deaf.
  * ==============================================================================
  */
 
@@ -23,6 +26,7 @@ const {
 	QUIET_MS,
 	SETTLE_MAX_MS,
 	createTranscript,
+	pollSpeech,
 	tapClient
 } = require('./screen-reader/transcript.cjs');
 
@@ -31,6 +35,9 @@ const check = (condition, label) => {
 	checks++;
 	assert.ok(condition, label);
 };
+
+/** A pause of one event-loop turn: the polled reader's fake sleep. */
+const nextTurn = () => new Promise((resolve) => setImmediate(resolve));
 
 /** A fake clock whose sleep says the utterances scheduled before its end. */
 function fakeReader() {
@@ -131,6 +138,57 @@ function fakeReader() {
 		assert.throws(() => tapClient(Client, 'speak', transcript), /already tapped/);
 		checks++;
 		assert.throws(() => tapClient({}, 'speak', transcript), /no event emitter/);
+		checks++;
+	}
+
+	// VoiceOver's last phrase, polled: the phrase said before the start is not
+	// heard, each later change is one utterance (a heading said in three
+	// phrases, a live region said with no command), and polling stops cleanly.
+	{
+		const phrases = [
+			'Welcome to macOS',
+			'Welcome to macOS',
+			'Ergopti',
+			'heading level 2',
+			'heading level 2',
+			'Polite status'
+		];
+		let reads = 0;
+		const transcript = createTranscript();
+		const recorder = pollSpeech(
+			transcript,
+			async () => phrases[Math.min(reads++, phrases.length - 1)],
+			{ sleep: nextTurn }
+		);
+		assert.throws(() => recorder.check(), /not running/);
+		checks++;
+		await recorder.start();
+		while (reads < phrases.length + 2) await nextTurn();
+		recorder.check();
+		await recorder.stop();
+		check(
+			transcript.since(0).join(' | ') === 'Ergopti | heading level 2 | Polite status',
+			'each change of the last phrase is one utterance, the phrase before the start is not'
+		);
+		assert.throws(() => recorder.check(), /not running/);
+		checks++;
+	}
+
+	// A read that fails stops the poll and fails the next move.
+	{
+		let reads = 0;
+		const recorder = pollSpeech(
+			createTranscript(),
+			async () => {
+				if (reads++ === 2) throw new Error('AppleScript timed out');
+				return 'VoiceOver on';
+			},
+			{ sleep: nextTurn }
+		);
+		await recorder.start();
+		while (reads < 3) await nextTurn();
+		await recorder.stop();
+		assert.throws(() => recorder.check(), /could not be read: AppleScript timed out/);
 		checks++;
 	}
 

@@ -15,7 +15,8 @@
  * silent before the move (settle), and the move's speech is every utterance
  * until the reader has been silent again for a fixed time (collect). A
  * condition not met in its bound throws, so the walk retries the target
- * rather than judging a cut phrase.
+ * rather than judging a cut phrase. VoiceOver has no speech event: its last
+ * phrase is polled into the same transcript (pollSpeech).
  * ==============================================================================
  */
 
@@ -32,6 +33,9 @@ const FIRST_SPEECH_MS = 3000;
 const SETTLE_MAX_MS = 20000;
 // Pause between two looks at the transcript.
 const POLL_MS = 100;
+// Pause between two reads of a polled reader's last phrase (VoiceOver): one
+// AppleScript read takes about as long, and a phrase is said for longer.
+const SPEECH_POLL_MS = 100;
 
 const sleepFor = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
@@ -122,4 +126,71 @@ function tapClient(Client, event, transcript) {
 	};
 }
 
-module.exports = { FIRST_SPEECH_MS, QUIET_MS, SETTLE_MAX_MS, createTranscript, tapClient };
+/**
+ * Feeds a transcript from a reader with no speech event (VoiceOver): its last
+ * phrase is read in a loop from start to stop, and each change is one
+ * utterance, whether or not a command is in flight. Guidepup's own capture
+ * polls only after its commands, waits a phrase's estimated length before
+ * looking again and stops once the phrase looks stable, so a heading said in
+ * several phrases was cut differently from run to run (two complete
+ * VoiceOver walks of 2026-12-13 differed by five heading rows). A phrase
+ * said twice in a row is heard once: the reader shows no other sign of it.
+ * @param {ReturnType<typeof createTranscript>} transcript
+ * @param {function(): Promise<string>} lastPhrase - Reads the last phrase.
+ * @param {{sleep?: function(number): Promise<void>}} [clock]
+ * @returns {{start(): Promise<void>, stop(): Promise<void>, check(): void}}
+ */
+function pollSpeech(transcript, lastPhrase, { sleep = sleepFor } = {}) {
+	let running = false;
+	let loop = null;
+	let failure = null;
+	let previous = '';
+	const read = async () => String((await lastPhrase()) ?? '').trim();
+	return {
+		/** Starts the loop; what was said before it is not heard again. */
+		async start() {
+			if (running) throw new Error('The speech poll is already running');
+			failure = null;
+			previous = await read();
+			running = true;
+			loop = (async () => {
+				while (running) {
+					try {
+						const phrase = await read();
+						if (phrase && phrase !== previous) transcript.hear(phrase);
+						previous = phrase;
+					} catch (error) {
+						failure = error;
+						running = false;
+						return;
+					}
+					await sleep(SPEECH_POLL_MS);
+				}
+			})();
+		},
+		/** Stops the loop once its current read is done. */
+		async stop() {
+			running = false;
+			if (loop) await loop;
+			loop = null;
+		},
+		/** Throws the read that stopped the loop: a deaf walk is not judged. */
+		check() {
+			if (failure)
+				throw new Error("The reader's last phrase could not be read: " + failure.message, {
+					cause: failure
+				});
+			if (!running) throw new Error('The speech poll is not running');
+		}
+	};
+}
+
+module.exports = {
+	FIRST_SPEECH_MS,
+	QUIET_MS,
+	SETTLE_MAX_MS,
+	SPEECH_POLL_MS,
+	createTranscript,
+	pollSpeech,
+	tapClient
+};
