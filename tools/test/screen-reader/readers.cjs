@@ -34,6 +34,8 @@ const POLL_MS = 200;
 const MAX_FOCUS_ATTEMPTS = 10;
 // Starts of a reader before the run fails.
 const READER_START_ATTEMPTS = 3;
+// Reaches of a page by Orca before its walk fails: its window, then its top.
+const ORCA_REACH_ATTEMPTS = 3;
 // Pause between two such attempts: long enough for a window manager-less X
 // server or Windows to hand the focus over.
 const FOCUS_RETRY_MS = 500;
@@ -267,7 +269,22 @@ function orcaReader() {
 	const inFocusMode = () => client().service.DocumentPresenter.runtimeGetters.InFocusMode.get();
 	return transcribedReader('orca', orca, transcript, {
 		landmarks: true,
+		// A window Orca read by its title still answered nothing at its top on
+		// some runs (three live states of two runs of one commit, ten tries
+		// each): the window is reached again, a bounded number of times.
 		async toContent(page) {
+			for (let attempt = 1; ; attempt++)
+				try {
+					return await this.reachTop(page);
+				} catch (error) {
+					if (attempt === ORCA_REACH_ATTEMPTS || !/never read the top/.test(error.message))
+						throw error;
+					console.log(
+						`  Orca did not read the top (attempt ${attempt}): reaching the window again`
+					);
+				}
+		},
+		async reachTop(page) {
 			const rawTitle = await page.title();
 			const title = cleanTitle(rawTitle);
 			let window = '';
