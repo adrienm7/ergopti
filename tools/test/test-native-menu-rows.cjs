@@ -403,9 +403,7 @@ function inventory(driver) {
 	}
 	const required = LEGACY.drivers[driver].sourceFiles
 		.filter((rel) => !retired.includes(rel))
-		.map((rel) =>
-			CURRENT_SOURCE_RENAMES.reduce((name, rename) => name.replace(rename.from, rename.to), rel)
-		);
+		.map(currentSourcePath);
 	assert.ok(
 		traversed.size >= required.length,
 		`${driver}: source coverage ${traversed.size}/${required.length} is incomplete`
@@ -510,6 +508,38 @@ const CURRENT_SOURCE_RENAMES = Object.freeze([
 		to: 'windows/keyboard/engine/star_slot.ahk'
 	})
 ]);
+
+// The structure plan's committed move map follows each oracle path a folder
+// move took, once the move has landed (its target exists, its source not).
+const STRUCTURE_MOVES = new Map(
+	fs
+		.readFileSync(path.join(ROOT, 'docs', 'design', 'structure-plan', 'move-map.tsv'), 'utf8')
+		.split('\n')
+		.slice(1)
+		.filter(Boolean)
+		.map((line) => line.split('\t').slice(0, 2))
+		.filter(([, target]) => target.startsWith('static/ergopti_plus/'))
+		.map(([old, target]) => [
+			old.slice('static/ergopti_plus/'.length),
+			target.slice('static/ergopti_plus/'.length)
+		])
+);
+
+/**
+ * The current path of an oracle source: its spelling renames, then a landed structure move.
+ * @param {string} rel Oracle path relative to static/ergopti_plus.
+ * @returns {string}
+ */
+function currentSourcePath(rel) {
+	const renamed = CURRENT_SOURCE_RENAMES.reduce(
+		(name, rename) => name.replace(rename.from, rename.to),
+		rel
+	);
+	const moved = STRUCTURE_MOVES.get(renamed);
+	return moved && !fs.existsSync(path.join(SP, renamed)) && fs.existsSync(path.join(SP, moved))
+		? moved
+		: renamed;
+}
 
 const SOURCE_COUNTS = {};
 const errors = [];

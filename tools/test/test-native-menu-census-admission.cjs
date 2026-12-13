@@ -99,7 +99,11 @@ function reset() {
 	// Current retirement needs real declaration and lexer inputs on every reset.
 	// The menu declarations live in the tray-menu source, read through its owner.
 	write('static/ergopti_plus/_shared/menu/data/menu.toml', '[menu]\nowner = "retained"\n');
-	for (const owner of ['tools/lib/menu-source.cjs', 'tools/lib/paths.cjs'])
+	for (const owner of [
+		'tools/lib/menu-source.cjs',
+		'tools/lib/paths.cjs',
+		'docs/design/structure-plan/move-map.tsv'
+	])
 		write(owner, fs.readFileSync(path.join(ROOT, owner)));
 	write(
 		'static/ergopti_plus/_shared/menu/data/menu_manifest.json',
