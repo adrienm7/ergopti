@@ -282,6 +282,12 @@ function aiOffVariantProblem(windows, fullRoot, variantRoot) {
 	);
 	if (unexpected.length)
 		return `the variant has live rows besides the switches: ${unexpected.map((row) => row.label).join(', ')}`;
+	// The switch is live exactly where the full menu leaves it live: a paused
+	// driver or a configuration that cannot be saved greys it in both.
+	const switchLive = (rows) =>
+		!(rows.find((row) => row.section === 'llm').state & MF_GRAYED_OR_DISABLED);
+	if (switchLive(full) !== switchLive(variant))
+		return `the variant's AI switch is ${switchLive(variant) ? 'live' : 'greyed'}, the full driver's ${switchLive(full) ? 'live' : 'greyed'}`;
 	return null;
 }
 

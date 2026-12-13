@@ -296,9 +296,12 @@ _AiGraphOff_Snapshot() {
 	return Snapshot
 }
 
-; Only the switch, the IA submenu's first row, is live.
+; Only the switch, the IA submenu's first row, is live, and only where the full
+; menu left it live: paused or unable to save, it is greyed there too.
 _AiGraphOff_IaLive(Path) {
-	if Path.Length == 1 && Path[1] == _AiGraphOff_Snapshot()["llm"][1].label
+	global AI_OFF_MF_GRAYED
+	Toggle := _AiGraphOff_Snapshot()["llm"][1]
+	if Path.Length == 1 && Path[1] == Toggle.label && !(Toggle.state & AI_OFF_MF_GRAYED)
 		return AiOffVariant_CommitAndReload.Bind("enabled", TOML_Bool(true))
 	return 0
 }

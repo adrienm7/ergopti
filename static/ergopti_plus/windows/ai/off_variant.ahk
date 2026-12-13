@@ -65,11 +65,19 @@ AiOffVariant_Wanted() {
 	return !Llm["enabled"] && Mode == "off"
 }
 
-/** The identity a snapshot must carry to serve this start. */
+/**
+ * The identity a snapshot must carry to serve this start. The AI switch's row
+ * is greyed, with its reason in the label, while the driver is paused or the
+ * configuration cannot be saved (llm_toggle_ready), so that state is part of
+ * it: a snapshot taken paused would otherwise show « Enable AI — Unavailable »
+ * as the live switch of a later start that is not paused.
+ */
 AiOffVariant_SnapshotKey() {
 	global BUNDLE_VERSION, _I18nLocale, _SharedDir
 	return BUNDLE_VERSION . "|" . _I18nLocale . "|"
 		. FileGetTime(_SharedDir . "\menu\data\menu_manifest.json", "M")
+		. "|" . (A_IsSuspended ? "paused" : "running")
+		. "|" . (ConfigFullStateCanPersist() ? "saves" : "read-only")
 }
 
 /** Removes the forwarder: the next start parses the full graph. */

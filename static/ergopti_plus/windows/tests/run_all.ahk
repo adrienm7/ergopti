@@ -905,6 +905,8 @@ _LLM_Deps_State := "ready"
 #Include ../ai/engine/api/option_validation.ahk
 #Include ../ai/engine/prediction/rewrite.ahk
 #Include ../ai/engine/prediction/prompt_action.ahk
+; Which AI graph the next start parses, and its menu snapshot.
+#Include ../ai/off_variant.ahk
 #Include ../ai/engine/prediction/tone.ahk
 #Include ../ai/engine/prediction/tone_action.ahk
 #Include ../ai/engine/prediction/vision.ahk
@@ -1091,6 +1093,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/core/ui/windows/test_app_picker_generation.ahk
 #Include meta/core/ui/windows/test_app_picker_generation_wiring.ahk
 #Include unit/ai/menu/test_locale_bridge.ahk
+#Include unit/ai/menu/test_off_variant_snapshot_key.ahk
 #Include meta/ai/menu/test_locale_source.ahk
 #Include unit/ai/servers/test_ollama_port_boundary.ahk
 #Include meta/ai/servers/test_ollama_port_owner.ahk
