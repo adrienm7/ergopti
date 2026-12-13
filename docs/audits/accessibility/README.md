@@ -2049,6 +2049,22 @@ ratcheted (the app windows' ones are gone since the twenty-third pass).
   in the flow on a narrow window. The app windows' accessibility
   baseline is empty.
 
+### The Linux preview glyphs on their pixels (WCAG 1.4.1, 1.4.6)
+
+`linux/tests/hardware/run_preview_bubble_pixels.lua`, in the Linux E2E
+job's desktop-webview row under Xvfb, is the twin of the Windows
+`test_preview_bubble_pixels.ahk`: the renderer paints the bubble off
+screen through the window's own path (`paint_offscreen`), one row per
+catalogue glyph, on the plain panel and a tint of every 30° of hue, and
+each chip is read back: Pango maps the glyph to a font, the chip's
+corners are the chip grey, its ink stays inside its edges, and the
+inkiest pixel reaches 7:1 against the chip. The personal category's ✎
+read 4.84:1 to 6.91:1 on eight of the thirteen backgrounds: DejaVu Sans
+draws it with strokes thinner than a pixel at the hint size, so no pixel
+reached the knocked-out colour. The glyph is now filled and outlined by
+0.6 px, and every glyph reaches 7.36:1 or more (the ceiling the 60° tint
+sets). The macOS canvas is still unmeasured.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

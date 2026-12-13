@@ -191,7 +191,12 @@ baseline as violations go.
       and NVDA hears the Windows preview notice), against `tools/test/screen-reader/baseline.json`; 400 % zoom and
       320 px reflow on every page, Studio frame and app window; the Windows native windows read through UI
       Automation and MSAA (JAWS's view; JAWS cannot run in CI). Left: the first complete run of each reader on a
-      hosted runner, its baseline seeded from the run's report, then its findings fixed; then only the person-only
+      hosted runner, its baseline seeded from the run's report, then its findings fixed. State on 2026-12-13: every
+      NVDA and Orca run of 2026-12-12 failed, on findings that change from one run to the next with no change to
+      the pages they name (Orca's « gone » hotstring headings and « new » config cleanup landmarks in the same
+      run; NVDA failing the site's « Repo GitHub » link in one run and the error dialog in the next; Orca missing
+      the personal info window on three attempts), so the walks must first say the same thing twice on the same
+      commit before a baseline or a fix can be trusted; VoiceOver has no completed run. Then only the person-only
       checks the pass lists (a reader's voice and order beyond the tree, VoiceOver and Orca on the running drivers'
       menus and previews).
 - [ ] **Colour vision.** The onboarding, download window and hotstring palette review is done (fourth pass,
@@ -200,9 +205,13 @@ baseline as violations go.
       the maintainer's decision of 2026-11-19 in docs/memory/maintainer-decisions.md), read by the screen-reader
       notice and hidden by `hotstrings.preview_category_glyphs`. The Windows bubble is measured on its pixels
       (`test_preview_bubble_pixels.ahk`: each glyph inked, not a missing-glyph box, 7:1 on its chip; the shared chip
-      grey went to 0.82 for the three drivers, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Left: the macOS (hs.canvas) and Linux (cairo) bubbles,
-      which a runner does not draw with the driver running; their glyph and chip colours come from the same shared
-      constants.
+      grey went to 0.82 for the three drivers, [nineteenth pass](docs/audits/accessibility/README.md#nineteenth-pass-the-hand-checks-automated-2026-12-07-paris-time)). Since 2026-12-13 the Linux
+      (cairo) bubble is measured on its pixels too (`tests/hardware/run_preview_bubble_pixels.lua`, Linux E2E
+      desktop-webview row: the window's own paint off screen, the plain panel and a tint every 30°): its ✎ read
+      4.8:1 to 6.9:1, DejaVu Sans drawing it thinner than a pixel, and the chip's glyph is now outlined by 0.6 px
+      (7.36:1 or more, twenty-third pass). Left: the macOS (hs.canvas) bubble, which a runner does not draw with
+      the driver running; its glyph and chip colours come from the same shared constants, and its ✎ in the
+      system font may be as thin.
 - [ ] **Dyslexia and reading, what is left.** Every site page and every Studio frame it holds (the Comparer, the
       editor, the Optimiser, the model browser and the release notes) is measured at 200 % zoom with the WCAG 1.4.12
       spacing and at the site's 200 % text with wide spacing (`tools/test/browser/site-reading.cjs`, in the site
@@ -251,7 +260,8 @@ baseline as violations go.
       three Studio pages in the Studio keyboard walk, which they pass, and the 21 app windows in their scan's
       ratchet, which they all pass since the apps dashboard's tabs became tab panels with their own headings
       ([tenth pass](docs/audits/accessibility/README.md#tenth-pass-semantic-markup-and-keyboard-operability-of-the-app-windows-2026-11-19-paris-time)).
-      Screen-reader runs are automated (« Manual audit, automated » above). Left: their first green run.
+      Screen-reader runs are automated (« Manual audit, automated » above). Left: their first green run, which
+      waits for the walks to repeat their findings (« Manual audit, automated », state on 2026-12-13).
 - [ ] **Keyboard and motor.** The Studio, the 24 app WebView windows, the Windows driver's 9 native windows and,
       since 2026-11-25, the Linux driver's owned GTK dialogs (`tests/hardware/run_dialog_keyboard_walk.lua`, real
       Tab, Shift+Tab and Escape on Xvfb) are walked in CI; none traps the keyboard
