@@ -852,20 +852,11 @@ Test("screenshot-worker-ownership: every entry point and lifecycle boundary shar
 ; user_actions, take_note), whose purpose is to start the user's programs.
 ; @returns {String} The shortcut module's sources, concatenated.
 _GSWO_ShortcutModuleSource() {
-	static Launchers := Map("open_target.ahk", 1, "program_actions.ahk", 1, "user_actions.ahk", 1,
-		"take_note.ahk", 1)
-	SplitPath(A_ScriptDir, , &Root)
-	Combined := "", Read := 0
-	Loop Files, Root . "\shortcuts\engine\*.ahk", "FR" {
-		if A_LoopFileDir == Root . "\shortcuts\engine" && Launchers.Has(A_LoopFileName)
-			continue
-		Combined .= "`n" . FileRead(A_LoopFileFullPath, "UTF-8")
-		Read += 1
+	Combined := _DriverDirConcatFn.Call("shortcuts/engine")
+	for Name in ["open_target.ahk", "program_actions.ahk", "user_actions.ahk", "take_note.ahk"] {
+		Combined := StrReplace(Combined, _DriverFileSource(Name), "", true, &Removed)
+		AssertEqual(1, Removed, "the launcher " . Name . " must be one file of shortcuts/engine")
 	}
-	Assert(Read > 0, "the shortcut module's sources must be readable under shortcuts\engine")
-	for Name in Launchers
-		Assert(FileExist(Root . "\shortcuts\engine\" . Name) != "",
-			"a launcher the scan leaves out must still be at shortcuts\engine\" . Name)
 	return Combined
 }
 
