@@ -578,7 +578,9 @@ FEATURES & RATIONALE:
 
 	.dc-seg {
 		align-items: center;
-		color: var(--ink-soft);
+		/* Full white: the bars' white wash lightens their backdrop, where the
+		   soft ink read 7.0:1 and white reads 7.9:1 (WCAG 1.4.6). */
+		color: var(--ink);
 		display: flex;
 		font-size: 0.74rem;
 		font-weight: 700;

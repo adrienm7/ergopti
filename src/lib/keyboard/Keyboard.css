@@ -336,9 +336,10 @@ output-hold {
 	display: block;
 }
 
-/* A light blue, 7:1 on the keys (WCAG 1.4.6; rgb(0, 128, 226) read 2.8:1). */
+/* A light blue, 7.3:1 on the darkest key it shows on (WCAG 1.4.6; #9ccfff
+   read 6.4:1 on Ergopti+'s blue keys, rgb(0, 128, 226) 2.8:1). */
 output-tap {
-	color: #9ccfff;
+	color: #b8dcff;
 }
 
 .keyboard-drawing[data-plus='yes'][data-type='iso'] .keyboard-key[data-key='Tab'] tap-hold,

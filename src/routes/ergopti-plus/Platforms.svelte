@@ -827,9 +827,11 @@ under another configuration path.
 		position: relative;
 	}
 
+	/* Set apart by its size and weight, not by fading: at 0.75 opacity the
+	   dark ink read 5.0:1 on the primary button's cyan, at full ink 7.6:1
+	   (WCAG 1.4.6). */
 	.cta-buttons small {
 		font-weight: 500;
-		opacity: 0.75;
 	}
 
 	.cta-brew {

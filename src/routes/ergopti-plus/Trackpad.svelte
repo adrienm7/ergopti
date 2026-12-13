@@ -117,7 +117,8 @@ FEATURES & RATIONALE:
 		background: rgba(0, 188, 212, 0.13);
 		border: 1px solid rgba(0, 188, 212, 0.4);
 		border-radius: 999px;
-		color: #6fe3f2;
+		/* 7.4:1 on the chip over its card (WCAG 1.4.6; #6fe3f2 read 6.6:1). */
+		color: #98ecf7;
 		font-size: 0.72rem;
 		font-weight: 700;
 		padding: 3px 10px;
