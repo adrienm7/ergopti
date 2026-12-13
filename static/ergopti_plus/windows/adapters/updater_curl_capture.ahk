@@ -83,8 +83,10 @@ class _UpdaterCurlCaptureLedger {
 				this.CloseProbe(Lease)
 		}
 	}
+	; The two capture files; a staged retirement owns its own set.
+	FileCount() => 2
 	ValidatePaths() {
-		if this.Retired || this.Acquiring || this.Files.Count != 2
+		if this.Retired || this.Acquiring || this.Files.Count != this.FileCount()
 			return false
 		Lease := this.AcquireDirectoryLease()
 		if !Lease
@@ -268,7 +270,8 @@ class _UpdaterCurlCaptureLedger {
 }
 
 
-; A terminal download also owns the staged executable and swap script. Keep
+; A terminal download also owns the staged executable, the swap script and,
+; when the release ships one, the staged AI-off executable. Keep
 ; their exact identities in the existing retirement queue when a native reader
 ; delays deletion; the shared updates directory itself is never removed.
 class _UpdaterStagedArtifactRetirement extends _UpdaterCurlCaptureLedger {
@@ -276,11 +279,12 @@ class _UpdaterStagedArtifactRetirement extends _UpdaterCurlCaptureLedger {
 		super.__New()
 		this.Capture := Artifacts.HasOwnProp("CurlCapture") ? Artifacts.CurlCapture : 0
 		this.Paths := Map()
-		for Name in ["NewExe", "SwapScript"]
+		for Name in ["NewExe", "SwapScript", "NewTwin"]
 			if Artifacts.HasOwnProp(Name) && Artifacts.%Name% != ""
 				this.Paths[Name] := Artifacts.%Name%
 		this.ExclusiveAllocated := false
 	}
+	FileCount() => this.Paths.Count
 	AcquireExclusive() {
 		PreviousCritical := Critical("On")
 		try {
@@ -317,7 +321,7 @@ class _UpdaterStagedArtifactRetirement extends _UpdaterCurlCaptureLedger {
 		}
 	}
 	AllocatePrivate() {
-		if this.Paths.Count != 2
+		if !this.Paths.Has("NewExe") || !this.Paths.Has("SwapScript")
 			return false
 		Parent := ""
 		for Name, Path in this.Paths {
@@ -405,6 +409,8 @@ _Updater_BindStagedArtifactTransport(Transport, Owner) {
 		{Name: Transport.Prefix . "_STAGED_EXECUTABLE_ID", Value: Owner.Identity(Owner.Files["NewExe"])},
 		{Name: Transport.Prefix . "_SWAP_WORKER_ID", Value: Owner.Identity(Owner.Files["SwapScript"])}
 	]
+	if Owner.Files.Has("NewTwin")
+		Pairs.Push({Name: Transport.Prefix . "_STAGED_TWIN_ID", Value: Owner.Identity(Owner.Files["NewTwin"])})
 	for Pair in Pairs {
 		Transport.Environment.Push(Pair)
 		EnvSet(Pair.Name, Pair.Value)

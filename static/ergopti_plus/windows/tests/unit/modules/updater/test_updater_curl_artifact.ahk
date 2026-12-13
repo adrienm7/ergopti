@@ -285,10 +285,10 @@ _ArtifactCurlProductionDispatchJoin() {
 	Dispatch := RegExReplace(Dispatch, "m)^[ \t]*;.*$")
 	Start := RegExReplace(Start, "m)^[ \t]*;.*$")
 	AssertContains(Dispatch,
-		"CurrentExe, Release.Tag, StagingEpoch, Release, Request, InstallObserver, Asset.Size)",
+		"CurrentExe, Release.Tag, StagingEpoch, Release, Request, InstallObserver, Asset.Size, Twin)",
 		"the compiled install path passes its parsed authenticated size into staging")
 	AssertContains(Start,
-		'_SharedDir . "\updater\data\defaults.json", AuthenticatedSize)',
+		'_SharedDir . "\updater\data\defaults.json", AuthenticatedSize, Twin)',
 		"the staging owner passes the same size into the real transport builder")
 	Tag := "v9.8.7"
 	Url := "https://github.com/" . UPDATER_GH_OWNER . "/" . UPDATER_GH_REPO
