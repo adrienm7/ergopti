@@ -294,11 +294,37 @@ function wrapMarkdown(mermaid) {
  * @returns {{driver: object, adapters: string[], ext: string}[]}
  */
 function collectDriverData() {
-	return DRIVERS.map((driver) => ({
-		driver,
-		adapters: readAdapterNames(driver.dir),
-		ext: adapterExtension(driver.dir)
-	}));
+	return DRIVERS.map((driver) => {
+		const dirs = adapterDirs(path.dirname(driver.dir));
+		return {
+			driver,
+			adapters: [...new Set(dirs.flatMap(readAdapterNames))].sort(),
+			ext: adapterExtension(driver.dir)
+		};
+	});
+}
+
+/**
+ * Every adapters/ folder of a driver: its own and each feature's
+ * (keyboard/adapters, layouts/adapters…). The folder moves put most adapters
+ * in their feature, so reading only <driver>/adapters/ dropped them from the
+ * diagram.
+ * @param {string} root - Absolute path to the driver folder.
+ * @returns {string[]} Absolute adapters folders, sorted.
+ */
+function adapterDirs(root) {
+	const SKIPPED = new Set(['tests', 'vendor', '_generated', 'node_modules', 'build']);
+	const found = [];
+	const walk = (dir) => {
+		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+			if (!entry.isDirectory() || SKIPPED.has(entry.name) || entry.name.startsWith('.')) continue;
+			const full = path.join(dir, entry.name);
+			if (entry.name === 'adapters') found.push(full);
+			walk(full);
+		}
+	};
+	walk(root);
+	return found.sort();
 }
 
 function main() {
@@ -339,6 +365,7 @@ module.exports = {
 	OUT_FILE,
 	readSpecNames,
 	readAdapterNames,
+	adapterDirs,
 	adapterExtension,
 	collectDriverData,
 	buildDiagram,
