@@ -70,6 +70,7 @@ const WIN_INPUT_PROBE = ROOT + 'windows/diagnostics/engine/field_run/input_probe
 const WIN_AGENT_ACTION = ROOT + 'windows/ai/engine/agent/action.ahk';
 const WIN_PROFILES_MENU = ROOT + 'windows/ai/ui/menu/profiles.ahk';
 const WIN_PROFILE_ORDER = ROOT + 'windows/ai/engine/api/option_validation.ahk';
+const WIN_AI_GRAPH_OFF = ROOT + 'windows/ai/graph_off.ahk';
 const WIN_SHORTCUTS_MENU = ROOT + 'windows/ui/menu/menu_shortcuts.ahk';
 const WIN_API_ENTRIES = ROOT + 'windows/ai/ui/menu/api_entries.ahk';
 const WIN_STAR_SLOT = ROOT + 'windows/keyboard/engine/star_slot.ahk';
@@ -386,6 +387,12 @@ module.exports = [
 				cases.flatMap((line) => capture(line, /"(\w+)"/g, WIN_AGENT_ACTION))
 			);
 		}
+	},
+	{
+		prefix: 'menu.agent.mode_',
+		files: [WIN_AI_GRAPH_OFF],
+		source: 'the agent modes LLM_AGENT_MODES lists, whose rows the AI-off menu matches',
+		keys: () => ctx.keysOf('menu.agent.mode_', ctx.literal(WIN_PROFILE_ORDER, 'LLM_AGENT_MODES'))
 	},
 	{
 		prefix: 'llm.profile.',
