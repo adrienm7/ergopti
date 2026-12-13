@@ -92,7 +92,7 @@ _APNR_PageAssets() {
 		Reference := Match[1]
 		_APNR_Require(!InStr(Reference, ":") && !InStr(Reference, "?"),
 			"The delivered page may name only files of the shared tree: " . Reference)
-		Parts := StrSplit("ui\action_picker\" .StrReplace(Reference, "/", "\"), "\")
+		Parts := StrSplit("ui\action_picker\" . StrReplace(Reference, "/", "\"), "\")
 		Resolved := []
 		for Part in Parts {
 			if Part == ".."
