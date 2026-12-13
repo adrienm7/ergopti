@@ -136,7 +136,7 @@ local function with_sources(callback)
 			directory(root .. "/" .. name)
 			write(root .. "/" .. name .. "/healthy.lua", "local safe = true\n")
 		end
-		local forbidden = root .. "/adapters/forbidden.lua"
+		local forbidden = root .. "/platform/forbidden.lua"
 		write(forbidden, [[hs.execute(string.format("find %q", path))]])
 		callback(root .. "/", forbidden)
 	end))
