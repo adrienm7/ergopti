@@ -2198,6 +2198,54 @@ text`); it reported the six states before the fix. It also stops
   glyph as cairo does on Linux, from the shared `[layout] glyph_outline`;
   its pixels are still unmeasured.
 
+## Twenty-sixth pass, what the readers' transcripts can hear (2026-12-13, Paris time)
+
+- **VoiceOver's last phrase never holds a live region.** A probe on the
+  macOS runner read `content of last phrase` every 20 ms from one
+  AppleScript loop, eight seconds after the item chooser and its hint
+  were done, while a polite region, a status, an alert and an assertive
+  region were each filled with a sentence spoken for seconds, in
+  Chromium and in WebKit (runs 49117604109 and 49121536627). None
+  reached the phrase; the menus, the item chooser and typed letters did.
+  The 100 ms poll was not missing a phrase: the 23 « live region not
+  said » rows measured the transcript, not the pages.
+- **Each walk calibrates its reader on a live region.** Before the
+  first window's live states, the walk fills a served calibration page's
+  status and alert. A reader that says either is judged on the windows;
+  VoiceOver, whose transcript is known to miss them, then reports each
+  live state as not measured (`liveSkipped`), never as a row; NVDA, Orca
+  or the tree reader saying neither fails the run. Two VoiceOver walks
+  of one commit (runs 49123191542 and 49123202668) were both deaf to the
+  calibration and agree on every row but one: its baseline went from 40
+  rows to 17.
+- **The typing dashboard's period status.** Closing the app filter
+  gave the page back to the readers and wrote « Reading the selected
+  period… » in the same task: the region entered their tree with its
+  text. The status now waits for the next frame when the page has just
+  left its inert state. The tree walk counts an inert region as out of
+  the tree, so it fails on a text written as the region returns; it
+  reported this state before the fix.
+- **Orca's heading role.** Orca says « heading 1 » with the first
+  heading and only the names of the next ones. Its web speech generator
+  (`scripts/web/speech_generator.py`) decides whether the role is spoken
+  from the reader's own context (prior object, content position, the
+  verbosity it was set to); the headings are plain `h2` and `h3`
+  elements, and no markup changes that choice. The rows stay as Orca's.
+- **The action picker's contents drawer** opened over the list at every
+  size; it now opens in the flow above the search field, as it did in a
+  narrow window. The zoom baseline is empty. The field report's and the
+  model browser's reading rows, 0 in CI's Shared UI rendering run
+  49072900948 and locally, are gone: the reading baseline is empty.
+- **The macOS preview glyph on its pixels.** The macOS canvas probe
+  (`tools/diagnostics/macos_tooltip_canvas.lua`) now draws the production
+  stacked preview with each catalogue glyph on the plain panel and a tint
+  every 30°, and the observer measures each chip (grey corners, ink
+  inside, 7:1). Its first run found the glyph under 7:1 in the yellow to
+  cyan tints (✓ 5.82:1 on the 60° tint): hs.canvas reads colours in the
+  calibrated space (gamma 1.8) and shows the shared sRGB tint lighter.
+  The glyph is now inked in the colour that shows as the row's sRGB
+  tint: every glyph on every tint reads 7.66:1 or more (run 49128525632).
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

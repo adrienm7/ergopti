@@ -173,15 +173,18 @@ baseline as violations go.
       hotstring editor « 1 selected ») stay rendered while empty, and the tree walk fails on a region shown with
       its text; the action picker's search field is read as itself; VoiceOver is heard through the same polled
       transcript. Two runs of each reader confirmed it: NVDA 19 rows to 9, Orca 356 to 345, and
-      VoiceOver's baseline is seeded (40 rows; its two walks differ by one). Left: VoiceOver still misses 23
-      live texts that NVDA and Orca now say (download window, config cleanup, install failure, banners,
-      « 1 selected », update check): tell VoiceOver's own silence from the 100 ms poll of its last phrase
-      missing a phrase it replaced at once; the typing dashboard's period status said as its
-      app filter closes (its region leaves the reader's tree while the filter is open); Orca omitting the
-      heading role after the first heading; then only
+      VoiceOver's baseline is seeded (40 rows; its two walks differ by one). Since the [twenty-sixth pass](docs/audits/accessibility/README.md#twenty-sixth-pass-what-the-readers-transcripts-can-hear-2026-12-13-paris-time),
+      each walk calibrates its reader on a served status and alert: VoiceOver's last phrase never holds a
+      live-region announcement (a 20 ms capture of a polite region, a status, an alert and an assertive region,
+      in Chromium and WebKit, heard none), so its live states are reported as not measured instead of 23 rows
+      (two walks agree: 40 rows to 17), and NVDA or Orca deaf to the calibration fails the run; the typing
+      dashboard's period status is written once the page has left the app filter's inert state, and the tree
+      walk fails on a region given its text as it leaves one. Orca says the heading role with the first
+      heading only: its web speech generator chooses that from its own context, which no markup changes. Left:
+      VoiceOver's live regions, which only a person can hear; then only
       the person-only checks the pass lists (a reader's voice and order beyond the tree, VoiceOver and Orca on
       the running drivers' menus and previews).
-- [ ] **Colour vision.** The onboarding, download window and hotstring palette review is done (fourth pass,
+- [x] **Colour vision.** The onboarding, download window and hotstring palette review is done (fourth pass,
       [audit](docs/audits/accessibility/README.md#colour-vision-review)). The preview rows now carry a glyph per
       category beside the trigger label on the three drivers (✓ autocorrection, ✦ magic key, ✎ personal, • other;
       the maintainer's decision of 2026-11-19 in docs/memory/maintainer-decisions.md), read by the screen-reader
@@ -192,10 +195,11 @@ baseline as violations go.
       desktop-webview row: the window's own paint off screen, the plain panel and a tint every 30°): its ✎ read
       4.8:1 to 6.9:1, DejaVu Sans drawing it thinner than a pixel, and the chip's glyph is now outlined by 0.6 px
       (7.36:1 or more, twenty-third pass). Since 2026-12-13 the macOS (hs.canvas) glyph is filled and outlined
-      the same way, from one shared constant (`[layout] glyph_outline`). Left: measuring it on its pixels in the
-      macOS « Tooltip canvas » job (`tools/diagnostics/macos_tooltip_canvas.lua` draws the real canvas there),
-      as Linux is; its glyph and chip colours come from the same shared constants, and its ✎ in the
-      system font may be as thin.
+      the same way, from one shared constant (`[layout] glyph_outline`), and measured on its pixels in the macOS
+      « Tooltip canvas » job ([twenty-sixth pass](docs/audits/accessibility/README.md#twenty-sixth-pass-what-the-readers-transcripts-can-hear-2026-12-13-paris-time)): the probe draws the production preview with
+      each glyph on the plain panel and every 30° tint, and the observer asks 7:1 on each chip. It found the
+      yellow to cyan tints under 7:1 (✓ 5.82:1), hs.canvas showing the sRGB tint lighter; the glyph is now inked
+      in the colour that shows as the sRGB tint, 7.66:1 or more.
 - [ ] **Dyslexia and reading, what is left.** Every site page and every Studio frame it holds (the Comparer, the
       editor, the Optimiser, the model browser and the release notes) is measured at 200 % zoom with the WCAG 1.4.12
       spacing and at the site's 200 % text with wide spacing (`tools/test/browser/site-reading.cjs`, in the site
@@ -231,10 +235,10 @@ baseline as violations go.
       action picker's title and headings wrap, the prompt editor's help no longer covers its prompt and the
       health check and the model browser reflow, the hotstring editor's saved notice has its own line, and the
       overlap measure sees the dialog that an inert page lies under: the reading baseline holds 11 elements and
-      the zoom baseline 1. Left: the macOS menu-bar menu in the
-      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`), and those 12 elements to
-      bring down (the action picker's contents drawer over the list, and the field report's and model
-      browser's reading rows, which measure 0 locally: lower them from the first CI run's « fewer » lines). The Studio's own strings are measured
+      the zoom baseline 1. Since the twenty-sixth pass the action picker's contents drawer opens in the flow
+      instead of over the list, and the field report's and model browser's rows, at 0 in CI (run 49072900948)
+      and locally, are gone: both baselines are empty. Left: the macOS menu-bar menu in the
+      reading font on a Mac (AppKit draws it; TODO-tests-macos.md `tray_reading_font`). The Studio's own strings are measured
       now (`npm run test:studio-plain-language`, WCAG 3.1.5 on the 21 locales' catalogue): since 2026-11-25 no spaced
       locale has a sentence of 30 words or more (the 224 rows the other 17 pinned were cut at their natural
       boundaries; `tools/test/studio-plain-language-baseline.json` is empty). Japanese and Chinese, which a word count
