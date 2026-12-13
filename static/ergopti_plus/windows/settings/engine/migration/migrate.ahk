@@ -1158,6 +1158,10 @@ global ConfigMigrateRegistryChecks := 0
 
 ; Number of those checks that really compared the registry (diagnostics only).
 global ConfigMigrateRegistryDeepCompares := 0
+; Calls of ConfigMigrateBoot per request in this process (diagnostics only), so
+; a test bounds each comparison owner by the calls of the request it serves
+; instead of capping a whole save at a bare count.
+global ConfigMigrateBootRequestCalls := Map()
 ; Those comparisons per owner since the last interval publication, so the startup
 ; smoke names the owners a boot compares for instead of capping their count. An
 ; owner is the request ("!" for a fresh check) and the caller<parent frames of
@@ -1450,6 +1454,8 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			|| Request == "capture_read" || Request == "capture_write" || Request == "capture_noop" || Request == "capture_reconcile_noop" || Request == "capture_transition" || Request == "capture_recovery" || Request == "known" || Request == "check_write" || Request == "consume_read_failure" || Request == "read_only_status" || Request == "close_boot_reads")
 		throw ValueError("Unknown configuration journal request")
 	PerfCount("config_migrate.request." . Request)
+	global ConfigMigrateBootRequestCalls
+	ConfigMigrateBootRequestCalls[Request] := ConfigMigrateBootRequestCalls.Get(Request, 0) + 1
 	if !(FilePath is String) || FilePath == "" || !NativeLive()
 		return false
 	if Request == "prepare_owned" && (!IsSet(OwnerBundle)
