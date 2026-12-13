@@ -190,15 +190,18 @@ baseline as violations go.
       `.github/workflows/accessibility.yml` (headings, landmarks, Tab stops with name, role and state, live regions,
       and NVDA hears the Windows preview notice), against `tools/test/screen-reader/baseline.json`; 400 % zoom and
       320 px reflow on every page, Studio frame and app window; the Windows native windows read through UI
-      Automation and MSAA (JAWS's view; JAWS cannot run in CI). Left: the first complete run of each reader on a
-      hosted runner, its baseline seeded from the run's report, then its findings fixed. State on 2026-12-13: every
-      NVDA and Orca run of 2026-12-12 failed, on findings that change from one run to the next with no change to
-      the pages they name (Orca's « gone » hotstring headings and « new » config cleanup landmarks in the same
-      run; NVDA failing the site's « Repo GitHub » link in one run and the error dialog in the next; Orca missing
-      the personal info window on three attempts), so the walks must first say the same thing twice on the same
-      commit before a baseline or a fix can be trusted; VoiceOver has no completed run. Then only the person-only
-      checks the pass lists (a reader's voice and order beyond the tree, VoiceOver and Orca on the running drivers'
-      menus and previews).
+      Automation and MSAA (JAWS's view; JAWS cannot run in CI). State on 2026-12-13 ([twenty-fourth
+      pass](docs/audits/accessibility/README.md#twenty-fourth-pass-the-reader-walks-say-the-same-thing-twice-2026-12-13-paris-time)):
+      two NVDA runs of one commit report the same 20 rows, two Orca runs the same rows but for two live states
+      Orca could not reach on one run each (now reached again); both baselines are seeded from those runs (NVDA
+      19 rows, Orca 356, down from 481). Left: VoiceOver, whose walk now completes (about 130 min) but whose two
+      complete runs differ by five heading rows (its moves still use Guidepup's own capture, with no transcript
+      to settle on), so its baseline is not seeded yet; the measured findings, notably NVDA not saying polite live regions (download window, config cleanup, changelog
+      install failure, metrics banners, hotstring editor « 1 selected »: only role=alert texts and the first
+      text of a state are said), the action picker's search field read as its active action, not by its name
+      (the emulation picker's is fixed), and Orca omitting the heading role after the first heading; then only
+      the person-only checks the pass lists (a reader's voice and order beyond the tree, VoiceOver and Orca on
+      the running drivers' menus and previews).
 - [ ] **Colour vision.** The onboarding, download window and hotstring palette review is done (fourth pass,
       [audit](docs/audits/accessibility/README.md#colour-vision-review)). The preview rows now carry a glyph per
       category beside the trigger label on the three drivers (✓ autocorrection, ✦ magic key, ✎ personal, • other;

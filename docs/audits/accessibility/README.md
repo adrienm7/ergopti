@@ -2065,6 +2065,76 @@ reached the knocked-out colour. The glyph is now filled and outlined by
 0.6 px, and every glyph reaches 7.36:1 or more (the ceiling the 60° tint
 sets). The macOS canvas is still unmeasured.
 
+## Twenty-fourth pass, the reader walks say the same thing twice (2026-12-13, Paris time)
+
+Every NVDA and Orca run of 2026-12-12 failed on findings that changed from
+one run to the next with no change to the pages, and VoiceOver never
+finished. The causes were the harness's, measured on the runs' reports:
+
+- **Speech said outside a command was lost.** Guidepup's NVDA and Orca
+  clients keep only what is said while one of their own commands captures,
+  closed one second after its last utterance. A live region (said after a
+  page action, no reader command) was never heard; Orca's late « Finished
+  loading » and a heading's second utterance fell into the next move. The
+  walk now taps each client's speech event into one transcript
+  (`tools/test/screen-reader/transcript.cjs`): before a move the reader
+  must be silent, and a move holds every utterance until 1.5 s of silence,
+  each wait bounded (a reader that never settles throws and the target is
+  walked again). `test-screen-reader-transcript.cjs` proves the bounds with
+  a fake clock.
+- **The reader's copy of the page was not checked.** A text marker is put
+  first in the page and the walk waits to hear it at the top: NVDA's
+  virtual buffer and Orca's document hold the page as loaded, and the first
+  next-heading move reaches a heading that is the page's first line (it was
+  skipped: the numeric prompt's only heading was never heard).
+- **Orca's window had the focus by chance.** Its X server runs no window
+  manager, so Alt+Tab did nothing and an app window smaller than the screen
+  got the keyboard only under the pointer; it is now found by its title
+  and given the focus with `xdotool`. The reader starts before the
+  browser, and Guidepup's Orca build is compiled once installed (its cold
+  start missed Guidepup's 10 s wait).
+- **A page focusing its own field raced the walk.** The token prompt focuses
+  its field 50 and 150 ms after load; on some runs after the walk's blur,
+  and a reader in a field's focus mode moves to no heading. The walk now
+  checks the focus after the reader settled and takes it back.
+- **The walk stopped early.** It allowed the page's own count of headings
+  and landmarks plus four moves, but the readers also walk the page's frames
+  (the site's Studio demos): NVDA's walk of the benchmarks page stopped
+  inside its frame. The cap counts the frames and doubles.
+- **The judge did not know how a voice says a name.** NVDA says a symbol by
+  its name (« 🛑 Cancel » is « stop sign Cancel », « Ergopti+ » « Ergopti
+  plus », « dev.150 » « dev dot 150 ») and splits camel case (« GitHub »,
+  « Git Hub »). A name's words must still all be said, whole and in order;
+  extra words only where the name has a symbol. A name of symbols alone is
+  refused: the hotstring settings' « ↺ » reset buttons are now named
+  « Restore default », then the field and the category.
+- **A focus move races a polite region.** Orca said the hotstring editor's
+  « 1 selected » on one of two runs of one commit: the click's focus speech
+  cuts it. A new live-region row now needs a second run of its state, as a
+  new walk row already needed a second walk.
+
+- **Orca stayed in a field's focus mode.** After the page's field lost the
+  focus, Orca kept its focus mode and moved to no heading (the numeric prompt
+  and the layout manager were heard with no heading on one run, fully on the
+  next). The walk reads `DocumentPresenter.InFocusMode` and returns to browse
+  mode; a page whose top Orca does not read is reached again, three times.
+
+Measured on two runs of commit 0885119013
+([49066277948](https://github.com/adrienm7/ergopti/actions/runs/49066277948),
+[49066275358](https://github.com/adrienm7/ergopti/actions/runs/49066275358)):
+NVDA reports the same 20 rows on both; Orca the same rows but for one live
+state on each run that it could not reach (fixed since). The baselines are
+seeded from them: NVDA 19 rows (one more matched, NVDA says a listbox
+« list »), Orca 356, down from 481. VoiceOver completed its first walks
+(about 130 min) on two other commits; they differ by five heading rows, so
+its baseline waits for the same settling.
+
+Found and fixed in the pages: the emulation picker's search field named the
+active layout as its active descendant when it took the focus, so NVDA and
+Orca read « Layout to emulate, list, Ergopti+ in use, 2 of 5 » and never
+« Search for a layout »; the field now names the layout only once the arrows
+or the search move it.
+
 ## What remains
 
 The open items live in TODO.md, section « Full accessibility ». The rows of

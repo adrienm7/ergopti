@@ -504,6 +504,18 @@ constructors and backslash `LUA_CPATH`. Classify them with
 `verify-change --all --diagnose` and compare with the hosted run before
 attributing a red to a change.
 
+### screen-reader-walk-determinism
+
+Guidepup's NVDA and Orca clients keep only speech said while one of their own
+commands captures; the walk taps each client's speech event into one
+transcript (`tools/test/screen-reader/transcript.cjs`) and waits, bounded, for
+silence before and after each move. Before trusting a finding or seeding
+`baseline.json`, compare two hosted runs of one commit row by row: a row in
+one report only is a harness race, not a page defect. Orca's X server has no
+window manager (give the window the focus with `xdotool`), and Orca stays in
+a field's focus mode after the field loses the focus (read
+`DocumentPresenter.InFocusMode`).
+
 ## Audit and documentation evidence
 
 ### project-audit-findings-are-hypotheses
