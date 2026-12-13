@@ -410,10 +410,17 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
       -- change became « arrute » (maintainer report of 2026-12-06). A title-only
       -- change of the same window keeps an unknown start: a browser retitles as
       -- its address bar is typed in, and « ab », reset, « c » offered « c’est »
-      -- (same-window-reset-mid-word, 2026-12-09).
-      helpers.assert_true(focus_body:find("engine:reset(moved == true or _navigation.last)", 1, true) ~= nil
+      -- (same-window-reset-mid-word, 2026-12-09). A retitle of an admitted,
+      -- unprotected field keeps the word: emptying the buffer there lost « ab »
+      -- of « abc★ » (same-window-retitle-keeps-word, 2026-12-09), so the shared
+      -- decision owns the reset, the field verdict and the privacy epoch.
+      helpers.assert_true(focus_body:find("moved = moved == true, navigated = _navigation.last == true", 1, true) ~= nil
+        and focus_body:find("engine:reset(focus_effect == \"word_start\")", 1, true) ~= nil
         and focus_body:find("engine:reset(true)", 1, true) == nil,
         "only a focus that moved to another window, or one after Tab, Return or a click, resets at a word start")
+      helpers.assert_true(focus_body:find("if not field_kept then engine:reset(", 1, true) ~= nil
+        and focus_body:find("if not field_kept and secure_focus_guard.prime()", 1, true) ~= nil,
+        "a retitle that keeps the field keeps its buffer and its privacy verdict")
       -- Tab and Return in a form move to the next field: the focus change they
       -- cause is a word start (tab-starts-a-word, maintainer 2026-12-09).
       helpers.assert_true(src:find('_navigation.last = ch == "\\t" or ch == "\\n" or ch == "\\r"', 1, true) ~= nil,

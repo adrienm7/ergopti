@@ -271,6 +271,7 @@ helpers.describe("hotstrings.idle_reset_seconds: a pause starts a new word", fun
 			local Utils = require("hotstrings.engine.expander.utils")
 			Utils.is_ignored_window = function() return false, 2 end
 			Utils.focus_moved_since = function() return false end
+			Utils.field_changed_since = function() return true end
 			helpers.assert_eq(f.type_char("c"), false, "the letter is typed")
 			helpers.assert_eq(f.state.buffer, "c", "the text before the change is no longer trusted")
 			helpers.assert_eq(f.state.start_is_word_boundary, false,
@@ -298,12 +299,89 @@ helpers.describe("hotstrings.idle_reset_seconds: a pause starts a new word", fun
 			local Utils = require("hotstrings.engine.expander.utils")
 			Utils.is_ignored_window = function() return false, 2 end
 			Utils.focus_moved_since = function() return false end
+			Utils.field_changed_since = function() return false end
 			f.type_char("c")
+			helpers.assert_eq(f.state.buffer, "c", "a retitle after Tab keeps no older text")
 			helpers.assert_eq(f.state.start_is_word_boundary, true,
 				"the focused-element change after Tab is the move to the next field")
 			local resolution = Expander.resolve_magic_action(f.state.buffer)
 			helpers.assert_not_nil(resolution, "« ab », Tab, « c★ » offers « c’est »")
 			helpers.assert_eq(resolution.winner.eff_plain, "c’est")
+		end)
+	end)
+
+	-- The same address bar retitles its window while « abc » is typed. Emptying
+	-- the buffer there lost « ab », so a personal « abc★ » did not expand
+	-- (maintainer report of 2026-12-09): a title change of the same window and
+	-- focused element keeps the typed buffer and its start.
+	helpers.it("a title change of the same field keeps the typed word (same-window-retitle-keeps-word)", function()
+		with_keymap(function(f)
+			local Registry = require("hotstrings.engine.expander.registry")
+			local Expander = require("hotstrings.engine.expander.expander")
+			Registry.add("abc" .. f.state.magic_key, "alphabet", { auto_expand = true, is_word = true })
+			Registry.add("c" .. f.state.magic_key, "c’est", { auto_expand = true, is_word = true })
+			Registry.sort_mappings()
+			f.type_char(" ")
+			f.type_char("a")
+			f.type_char("b")
+			local Utils = require("hotstrings.engine.expander.utils")
+			Utils.is_ignored_window = function() return false, 2 end
+			Utils.focus_moved_since = function() return false end
+			Utils.field_changed_since = function() return false end
+			helpers.assert_eq(f.type_char("c"), false, "the letter is typed")
+			helpers.assert_eq(f.state.buffer:sub(-3), "abc", "« ab » typed before the retitle is kept")
+			local resolution = Expander.resolve_magic_action(f.state.buffer)
+			helpers.assert_not_nil(resolution, "« abc★ » is offered across the retitle")
+			helpers.assert_eq(resolution.winner.eff_plain, "alphabet", "« abc★ », never « c’est » mid-word")
+		end)
+	end)
+
+	-- A key that reached an unclassified window passed through unbuffered, so
+	-- the buffer no longer matches the field even when only the title changed.
+	helpers.it("a title change seen while unclassified still empties the buffer (same-window-retitle-unclassified)", function()
+		with_keymap(function(f)
+			mid_word(f, 0)
+			local Utils = require("hotstrings.engine.expander.utils")
+			Utils.is_ignored_window = function() return nil, 2 end
+			Utils.focus_moved_since = function() return false end
+			Utils.field_changed_since = function() return false end
+			f.type_char("d")
+			helpers.assert_eq(f.state.buffer, "", "a key passed through an unclassified window is not trusted")
+			helpers.assert_eq(f.state.start_is_word_boundary, false, "the caret did not move")
+		end)
+	end)
+
+	-- Return submits a form field or an address bar; the title change it causes
+	-- is that navigation landing, so the next run starts a word (maintainer).
+	helpers.it("Return then a title change starts a word (same-window-retitle-after-return)", function()
+		with_keymap(function(f)
+			local Keycodes = require("platform.input.keycodes")
+			f.type_char("a")
+			f.type_char("b")
+			f.press(Keycodes.RETURN, "\r")
+			local Utils = require("hotstrings.engine.expander.utils")
+			Utils.is_ignored_window = function() return false, 2 end
+			Utils.focus_moved_since = function() return false end
+			Utils.field_changed_since = function() return false end
+			f.type_char("c")
+			helpers.assert_eq(f.state.buffer, "c", "the word typed before Return is forgotten")
+			helpers.assert_eq(f.state.start_is_word_boundary, true, "Return then the retitle start a word")
+		end)
+	end)
+
+	-- A click starts a word whatever title change follows it.
+	helpers.it("a click then a title change starts a word (same-window-retitle-after-click)", function()
+		with_keymap(function(f)
+			f.type_char("a")
+			f.type_char("b")
+			f.click()
+			local Utils = require("hotstrings.engine.expander.utils")
+			Utils.is_ignored_window = function() return false, 2 end
+			Utils.focus_moved_since = function() return false end
+			Utils.field_changed_since = function() return false end
+			f.type_char("c")
+			helpers.assert_eq(f.state.buffer, "c", "the word typed before the click is forgotten")
+			helpers.assert_eq(f.state.start_is_word_boundary, true, "the click starts a word")
 		end)
 	end)
 

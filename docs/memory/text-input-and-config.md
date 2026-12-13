@@ -133,9 +133,16 @@ raises them while a word is typed; a known start there made « ab », reset,
 focus change right after Tab, Shift+Tab, Return or a word-starting click is
 that navigation landing in the next field and starts a word (macOS
 `_last_input_navigated`, Linux `_navigation`); Tab itself empties the macOS
-buffer at a word start.
+buffer at a word start. A title change alone keeps the typed buffer and its
+start (2026-12-13): emptying it lost « ab » of « abc★ » in an address bar.
+macOS keeps it when `field_changed_since` is false (only a `title` source or a
+title-only probe advanced) and the key saw a clean classification; Linux when
+`word_reset.focus_change_effect` answers `kept` (same window, no navigation,
+unprotected title, text admitted), skipping the engine reset and the focus
+guard's `prime`; Windows keys the buffer on the focused HWND, never the title.
 `test_word_reset_policy.lua`, `test_focus_moved_since.lua` (macOS),
-`test_lifecycle.lua` and `test_daemon_smoke.lua` (Linux) pin it.
+`test_lifecycle.lua`, `test_word_reset.lua` and `test_daemon_smoke.lua` (Linux)
+and `test_idle_click_reset.ahk` (Windows) pin it.
 
 ### project-backspace-steps-per-host
 

@@ -558,6 +558,12 @@
 			"title": "Keep-awake start notice names no key",
 			"checks": [],
 			"not_testable": "A person reads the desktop notification and rebinds the action; the unit suite pins the notice key and test-keep-awake-text-names-no-key.cjs its text in the 21 locales."
+		},
+		{
+			"id": "address_bar_retitle_keeps_word",
+			"title": "A title change keeps the word being typed",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar while it retitles; the retitle decision is unit-tested (test_word_reset, test_daemon_smoke)."
 		}
 	]
 }

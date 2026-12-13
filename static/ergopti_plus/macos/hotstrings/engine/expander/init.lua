@@ -459,19 +459,25 @@ end
 --- Windows (a new focused control, _PrefixEnsureInputContext): an unknown start
 --- let a mid-word rule beat the word-start mask that guards it, so « arrête »
 --- typed after a window change became « arrute » (`rrê` > `rru` beat `arrê`).
---- Any other context change (a title, a focused element, the cache's TTL)
---- leaves the caret where it was, possibly mid-word: a browser's address bar
+--- Any other context change (a focused element, the cache's TTL) empties the
+--- buffer but leaves the caret where it was, possibly mid-word: a browser's address bar
 --- raises them while a word is typed, and a word start there made « ab »,
 --- reset, « c » offer and fire « c’est » (maintainer report of 2026-12-09).
+--- A title change of the same window and focused element keeps the typed
+--- buffer and its start: emptying it there lost « ab » of « abc★ », which then
+--- did not expand (maintainer report of 2026-12-09).
 --- @param focus_moved boolean Whether the focus moved to another app or window.
-local function invalidate_window_context(focus_moved)
+--- @param field_kept boolean Whether only the title changed, every key seen.
+local function invalidate_window_context(focus_moved, field_kept)
 	CoreState.undoable = nil
-	CoreState.buffer = ""
+	if not field_kept then
+		CoreState.buffer = ""
+		CoreState.start_is_word_boundary = focus_moved == true
+		CoreState.start_is_line_start = false
+	end
 	LlmContext.reset(CoreState)
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
-	CoreState.start_is_word_boundary = focus_moved == true
-	CoreState.start_is_line_start = false
 	TerminatorReplay.discard_pending("window context changed", true)
 	LLMBridge.set_runtime_quarantined(true)
 	_window_context_reconcile_pending = true
@@ -1887,11 +1893,15 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	then
 		local focus_moved = km_utils.focus_moved_since(_last_window_context_generation)
 			or _last_input_navigated
+		-- A retitle keeps the field only while the classification stayed readable:
+		-- a key that passed through an unclassified window never reached the buffer.
+		local field_kept = not focus_moved and is_ignored == false
+			and not km_utils.field_changed_since(_last_window_context_generation)
 		_last_window_context_generation = window_generation
 		-- A focus/title transition severs every relationship between the rolling
 		-- buffer and the new cursor. Keep a held physical terminator untouched here:
 		-- replaying it after focus moved would inject the old app's key into the new.
-		invalidate_window_context(focus_moved)
+		invalidate_window_context(focus_moved, field_kept)
 	end
 	_last_input_navigated = keyCode == Keycodes.TAB or keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER
 	if is_ignored ~= false then

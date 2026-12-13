@@ -713,4 +713,23 @@ function M.apply_tap_action(engine, binding)
 	return "word_start"
 end
 
+--- Decides what a focus change of the compositor poll does to the word being
+--- typed. Another window, or a change right after Tab, Shift+Tab, Return or a
+--- word-starting click, starts a word. A title change of the same window keeps
+--- the word when the field stays admitted and unprotected: a browser retitles
+--- while its address bar is typed in, and emptying the buffer there lost « ab »
+--- of « abc★ » (maintainer report of 2026-12-09). Any other change empties the
+--- buffer at an unknown start. The two probes run only for a title change.
+--- @param change table { moved = boolean, navigated = boolean,
+---   protected = function -> boolean, admitted = function -> boolean }.
+--- @return string effect "word_start", "kept" or "unknown_start".
+function M.focus_change_effect(change)
+	assert(type(change) == "table", "focus_change_effect needs a change")
+	assert(type(change.protected) == "function" and type(change.admitted) == "function",
+		"focus_change_effect needs its protected and admitted probes")
+	if change.moved == true or change.navigated == true then return "word_start" end
+	if change.protected() == false and change.admitted() == true then return "kept" end
+	return "unknown_start"
+end
+
 return M

@@ -528,10 +528,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
-- [ ] **[CODE] Same-window reset drops the start of a word** (from the maintainer report 2026-12-09): « ab » of
-      « abc★ » typed in an address bar is lost at the reset, so a personal « abc★ » typed through such a reset does
-      not expand there; keeping the buffer across a retitle is open.
-
 - [ ] **Structure plan, phase 2** ([plan](docs/design/structure-plan.md), resume point
       [docs/plans/structure-migration-resume.md](docs/plans/structure-migration-resume.md)). S01 to S27 and S32 are on dev.
       Left: S28 (keyboard) to S31 and S33 to S38, one step per commit with `tools/audit/structure/run-phase2.cjs`, two or three per

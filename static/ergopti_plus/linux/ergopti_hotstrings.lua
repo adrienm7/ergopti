@@ -3798,18 +3798,25 @@ local function main()
 			-- focused control) and macOS (invalidate_window_context): an unknown
 			-- start let a mid-word rule beat the word-start mask that guards it, so
 			-- « arrête » typed after a window change became « arrute ». A title-only
-			-- change keeps the caret where it was, possibly mid-word: a browser
-			-- retitles while its address bar is typed in, and a word start there
-			-- made « ab », reset, « c » offer « c’est » (2026-12-09).
+			-- change of an admitted, unprotected field keeps the word and the field
+			-- verdict (word_reset.focus_change_effect): a browser retitles while its
+			-- address bar is typed in. The field's own focus watch still revokes the
+			-- verdict when the focused element changes.
+			local focus_effect = require("hotstrings.engine.word_reset").focus_change_effect({
+				moved = moved == true, navigated = _navigation.last == true,
+				protected = function() return keystats.is_context_protected(appName, windowTitle) end,
+				admitted = function() return secure_focus_guard.text_automation() end,
+			})
+			local field_kept = focus_effect == "kept"
 			_undoable = nil
 			if tooltip_preview then tooltip_preview.hide() end
 			if llm_overlay then llm_overlay.hide() end
-			engine:reset(moved == true or _navigation.last)
+			if not field_kept then engine:reset(focus_effect == "word_start") end
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("modules.keymap.game_keys_focus").follow_focus(_cached_app_id)
 			require("hotstrings.engine.catalogue.language_settings").follow_focus(_cached_app_id)
-			secure_focus_guard.window_changed()
+			if not field_kept then secure_focus_guard.window_changed() end
 			-- Close the previous title using the existing transition policy. The
 			-- privacy fence below retires the tentative new title until admission.
 			keystats.set_window_title(_cached_app_id, windowTitle,
@@ -3824,7 +3831,7 @@ local function main()
 			--
 			-- Here rather than per keystroke, deliberately: the probe spawns an AT-SPI
 			-- query, and the focused element is what it can answer about.
-			if secure_focus_guard.prime() then publish_admitted_focus() end
+			if not field_kept and secure_focus_guard.prime() then publish_admitted_focus() end
 		end)
 		-- start() seeds its change detector with the current window and therefore
 		-- does not emit an initial callback. Prime the keystats explicitly so a

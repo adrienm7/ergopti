@@ -245,6 +245,13 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### Typing, hotstrings and shortcuts
 
+- [ ] <!-- field-point: address_bar_retitle_keeps_word --> **A title change keeps the word being typed (maintainer,
+      2026-12-09: « ab » of « abc★ » was lost in an address bar):** add a personal hotstring « abc★ » → « alphabet ».
+      In Chrome, Edge and Firefox, click the address bar and type « abc★ » while the bar retitles the window (its
+      suggestion list opens): « alphabet », nothing of « abc » left. The same in a page's search field that retitles
+      its tab while you type. Then type « ab », Tab, « c★ »: « c’est » (Tab starts a word); the same with Shift+Tab,
+      Enter and a click in another field, and after switching to another window. Windows keys the buffer on the
+      focused control's HWND, never its title: this confirms it never lost the word.
 - [ ] <!-- field-point: address_bar_inline_completion --> **Address bar inline completion (2026-12-12):** add a personal hotstring « gith » → « GitHub » with
       `auto_expand`, and visit github.com once. In Chrome's, Edge's and Firefox's address bar, type « gith » (the bar
       completes « gith|ub.com » with the end selected): « GitHub » with nothing of « gith » before it (before the

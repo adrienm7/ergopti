@@ -1299,6 +1299,12 @@
 			],
 			"condition": "Three-finger swipes set to their recommended « x1 » mode (« Restaurer » in Gestes once on a migrated dev build).",
 			"not_testable": "The tabs switched are read on screen; the guided step counts dispatches, not tabs. The one-action mode is unit-tested (test_tab_swipe_one_tab)."
+		},
+		{
+			"id": "address_bar_retitle_keeps_word",
+			"title": "A title change keeps the word being typed",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar while it retitles; the retitle decision is unit-tested (test_focus_moved_since, test_word_reset_policy)."
 		}
 	]
 }

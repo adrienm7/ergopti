@@ -152,12 +152,39 @@ _HICR_ClickBoundary(Value) {
 	}
 }
 
+; A browser retitles its window while its address bar is typed in. The focused
+; control token is the control's HWND, never its title, so « ab » of « abc★ »
+; must survive the retitle; another control or window starts a word (maintainer
+; report of 2026-12-09, same-window-retitle-keeps-word).
+_HICR_RetitleKeepsWordNewControlStartsOne() {
+	global HSE_Buffer, HSE_StartIsWordBoundary, _PrefixFocusedControlToken
+	SavedToken := _PrefixFocusedControlToken
+	try {
+		HSE_TestReset()
+		_PrefixFocusedControlToken := 5
+		HSE_FeedChar(" ", true)
+		HSE_FeedChar("a", true)
+		HSE_FeedChar("b", true)
+		AssertTrue(_PrefixEnsureInputContext(5), "the same control is admitted after its retitle")
+		HSE_FeedChar("c", true)
+		AssertEqual("abc", SubStr(HSE_Buffer, -3), "« ab » typed before the retitle is kept")
+		AssertTrue(_PrefixEnsureInputContext(9), "another control is admitted")
+		AssertEqual("", HSE_Buffer, "another control forgets the previous word")
+		AssertTrue(HSE_StartIsWordBoundary, "another control or window starts a word")
+	} finally {
+		_PrefixFocusedControlToken := SavedToken
+		HSE_TestReset()
+	}
+}
+
 Test("hotstring idle reset: a pause starts a new word", _HICR_PauseStartsWord)
 Test("hotstring idle reset: a short pause keeps the word", _HICR_ShortPauseKeepsWord)
 Test("hotstring idle reset: 0 disables the reset", _HICR_ZeroDisables)
 Test("hotstring idle reset: defaults come from the manifest", _HICR_DefaultIsTheManifests)
 Test("hotstring click reset: on, a click starts a new word", (*) => _HICR_ClickBoundary(true))
 Test("hotstring click reset: off, a click leaves the word start unknown", (*) => _HICR_ClickBoundary(false))
+Test("hotstring context: a retitle keeps the word, another control starts one",
+	_HICR_RetitleKeepsWordNewControlStartsOne)
 
 
 

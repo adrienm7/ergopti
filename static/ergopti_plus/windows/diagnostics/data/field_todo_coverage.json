@@ -813,6 +813,12 @@
 			"title": "Screen-reader switch of the previews",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row ticked and unticked."
+		},
+		{
+			"id": "address_bar_retitle_keeps_word",
+			"title": "A title change keeps the word being typed",
+			"checks": [],
+			"not_testable": "A person types in a real browser address bar while it retitles; the focused-control rule is unit-tested (test_idle_click_reset)."
 		}
 	]
 }
