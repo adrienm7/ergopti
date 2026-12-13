@@ -354,19 +354,19 @@ body {
 /* =============================== */
 /* =============================== */
 
+/* The drawer opens in the flow, between the header and the search field, and
+   the list gives it its height: laid over the list, it covered the rows'
+   names, at the default size with wide spacing too (WCAG 1.4.12; the zoom
+   and reading gates measured the overlap). */
 #toc {
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius);
-	box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
-	max-height: 70%;
+	flex-shrink: 0;
+	margin: 0 20px 10px;
+	max-height: 40%;
 	overflow-y: auto;
 	padding: 8px;
-	position: absolute;
-	right: 16px;
-	top: 56px;
-	width: 260px;
-	z-index: 10;
 }
 #toc[hidden] {
 	display: none;
@@ -597,11 +597,8 @@ body {
 		overflow: visible;
 	}
 
-	/* Laid over the page, the drawer covered the search field's label. */
+	/* The document scrolls: the drawer shows every heading. */
 	#toc {
-		margin: 0 20px 10px;
 		max-height: none;
-		position: static;
-		width: auto;
 	}
 }
