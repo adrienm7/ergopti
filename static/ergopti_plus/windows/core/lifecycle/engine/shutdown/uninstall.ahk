@@ -126,12 +126,12 @@ ShowUninstallErgopti(*) {
 	Owner := Map("Phase", "Confirming")
 	State["Owner"] := Owner
 	try {
-		ExecutableDigest := CryptoSha256Bytes(FileRead(A_ScriptFullPath, "RAW"))
+		ExecutableDigest := CryptoSha256Bytes(FSReadBytesStrict(A_ScriptFullPath))
 		if !RegExMatch(ExecutableDigest, "^[0-9a-f]{64}$")
 			throw Error("Could not capture the executable identity")
 		FullExe := AiOffVariant_FullExePath()
 		TwinExe := UninstallTwinExecutable(A_ScriptFullPath, FullExe, AiOffVariant_OffExePath(FullExe))
-		TwinDigest := TwinExe == "" ? "" : CryptoSha256Bytes(FileRead(TwinExe, "RAW"))
+		TwinDigest := TwinExe == "" ? "" : CryptoSha256Bytes(FSReadBytesStrict(TwinExe))
 		if TwinExe != "" && !RegExMatch(TwinDigest, "^[0-9a-f]{64}$")
 			throw Error("Could not capture the twin executable identity")
 	} catch as Err {
