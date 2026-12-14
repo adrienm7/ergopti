@@ -1,0 +1,82 @@
+{
+	"_comment": "The one definition of every repository path read across a folder boundary (docs/plans/restructure-by-product.md section 1). Roots are top-level folders; anchors are folders inside them, written as {root-or-anchor}/suffix. Every consumer derives its paths from here: Node through require('#paths'), the other languages through the files tools/codegen/codegen-repo-paths.cjs generates. Move a folder with tools/maintainer/move-folder.cjs, never by hand: it updates this file, records the old value in former and regenerates.",
+	"schema": 1,
+	"roots": {
+		"site": "src",
+		"site_static": "static",
+		"ergopti": "static/ergopti",
+		"ergoptia": "static/ergopti_plus",
+		"layouts": "static/layouts",
+		"corpus": "static/corpus",
+		"benchmarks": "static/benchmarks",
+		"site_img": "static/img",
+		"site_media": "static/media",
+		"site_documents": "static/documents",
+		"site_demo": "static/demo",
+		"tools": "tools",
+		"docs": "docs",
+		"github": ".github",
+		"agents": ".agents",
+		"packages": "packages",
+		"video": "video"
+	},
+	"anchors": {
+		"ergoptia.shared": "{ergoptia}/_shared",
+		"ergoptia.windows": "{ergoptia}/windows",
+		"ergoptia.macos": "{ergoptia}/macos",
+		"ergoptia.linux": "{ergoptia}/linux",
+		"ergoptia.docs": "{ergoptia}/docs",
+		"ergoptia.extensions": "{ergoptia}/extensions",
+		"ergoptia.old": "{ergoptia}/old",
+		"ergoptia.hotstrings_catalogue": "{ergoptia.shared}/hotstrings/data/catalogue",
+		"lab.ui": "{ergoptia.shared}/ui",
+		"layouts.registry": "{layouts}/registry",
+		"site.routes": "{site}/routes",
+		"site.lib": "{site}/lib",
+		"site.app_html": "{site}/app.html",
+		"site.cname": "{site_static}/CNAME",
+		"site.favicon": "{site_static}/favicon.ico",
+		"tools.test": "{tools}/test",
+		"tools.build": "{tools}/build",
+		"tools.codegen": "{tools}/codegen",
+		"tools.lint": "{tools}/lint",
+		"tools.ci": "{tools}/ci",
+		"tools.lib": "{tools}/lib",
+		"tools.maintainer": "{tools}/maintainer",
+		"docs.audits": "{docs}/audits",
+		"docs.memory": "{docs}/memory",
+		"docs.plans": "{docs}/plans",
+		"docs.tooling": "{docs}/tooling",
+		"github.workflows": "{github}/workflows",
+		"hotstrings_web": "{packages}/hotstrings-web"
+	},
+	"movable": [
+		"site",
+		"ergopti",
+		"ergoptia",
+		"layouts",
+		"corpus",
+		"benchmarks",
+		"site_img",
+		"site_media",
+		"site_documents",
+		"site_demo"
+	],
+	"independent_projects": ["packages/hotstrings-web", "video"],
+	"remote_contracts": {
+		"layouts.registry": {
+			"frozen": ["static/layouts/registry"],
+			"until": "D8"
+		},
+		"corpus": {
+			"frozen": ["static/corpus"],
+			"until": "D8"
+		}
+	},
+	"literal_holders": [
+		"{docs}/**/*.md",
+		"{tools.ci}/windows-key-combination-cohort-original-inputs.json"
+	],
+	"history": ["{docs.audits}/**", "{docs}/design/structure-plan/**", "{ergoptia.docs}/adr/**"],
+	"former": {}
+}

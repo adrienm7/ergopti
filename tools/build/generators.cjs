@@ -28,16 +28,34 @@
  * aggregate already covered separately by the JS suite. Registering it here
  * repeats its generators and its validation on every drift probe. Every output
  * has one execution owner; the architecture diagram runs after those owners.
+ *
+ * PATHS ARE TEMPLATES:
+ * An output may start with a manifest/paths.json id in braces
+ * (`{ergoptia.windows}/_generated/x.ahk`); the registry expands it on load, so
+ * every consumer still receives repository-relative paths and a folder move
+ * edits the manifest, not this list.
  * ==============================================================================
  */
 
 'use strict';
+
+const { expand } = require('../lib/repo-paths.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
  * `script` is relative to tools/, `outputs` to the repo root.
  */
 const GENERATORS = [
+	{
+		script: 'codegen/codegen-repo-paths.cjs',
+		outputs: [
+			'{tools.lib}/_generated/repo_paths.py',
+			'{tools.lib}/_generated/paths.env',
+			'{ergoptia.shared}/core/text/engine/repo_paths.lua',
+			'{ergoptia.windows}/_generated/repo_paths.ahk',
+			'{docs.tooling}/repo-paths.md'
+		]
+	},
 	{
 		script: 'codegen/codegen-managed-python-release.cjs',
 		outputs: [
@@ -649,6 +667,8 @@ const GENERATORS = [
 		outputs: ['static/ergopti_plus/docs/architecture.md']
 	}
 ];
+
+for (const g of GENERATORS) g.outputs = g.outputs.map(expand);
 
 /** Every declared output path, de-duplicated. */
 function allOutputs() {

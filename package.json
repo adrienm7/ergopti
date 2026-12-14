@@ -916,7 +916,9 @@
 	},
 	"type": "module",
 	"imports": {
-		"#lib/*": "./src/lib/*"
+		"#lib/*": "./src/lib/*",
+		"#paths": "./tools/lib/repo-paths.cjs",
+		"#products": "./tools/lib/products.cjs"
 	},
 	"dependencies": {
 		"aos": "^3.0.0-beta.6",

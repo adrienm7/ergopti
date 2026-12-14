@@ -1,0 +1,69 @@
+{
+	"_comment": "The one definition of every product name and identifier (docs/plans/rename-ergopti-products.md phase 0a, moved to manifest/ by restructure decision R5). current holds the names shipped today; target holds the names the maintainer settled on 2026-12-14 (section 3.7), applied by tools/maintainer/rename-product.cjs, which moves each replaced value to former. tools/codegen/codegen-repo-paths.cjs projects the current names into every language; tools/test/test-product-name-literals.cjs holds every other file to a shrinking baseline of typed copies.",
+	"schema": 1,
+	"reverse_dns": {
+		"current": "com.ergoptiplus",
+		"target": "fr.ergopti",
+		"former": []
+	},
+	"products": {
+		"layout": {
+			"current": {
+				"display": "Ergopti",
+				"display_plus": "Ergopti+",
+				"slug": "ergopti",
+				"route": "ergopti",
+				"asset_stem": "Ergopti"
+			},
+			"target": {},
+			"former": []
+		},
+		"app": {
+			"current": {
+				"display": "Ergopti+",
+				"slug": "ergoptiplus",
+				"file_stem": "ErgoptiPlus",
+				"asset_stem": "ErgoptiPlus",
+				"tarball_stem": "ergopti-plus",
+				"cask": "ergoptiplus",
+				"route": "ergopti-plus",
+				"folder": "ergopti_plus",
+				"env_prefix": "ERGOPTI_PLUS"
+			},
+			"target": {
+				"display": "Ergoptia",
+				"slug": "ergoptia",
+				"file_stem": "Ergoptia",
+				"asset_stem": "Ergoptia",
+				"tarball_stem": "ergoptia",
+				"cask": "ergoptia",
+				"route": "ergoptia",
+				"folder": "ergoptia",
+				"env_prefix": "ERGOPTIA"
+			},
+			"former": []
+		},
+		"lab": {
+			"current": {
+				"display": "Ergopti Studio",
+				"slug": "studio",
+				"route": "studio"
+			},
+			"target": {
+				"display": "Ergopti Lab",
+				"slug": "lab",
+				"route": "lab"
+			},
+			"former": []
+		}
+	},
+	"manual_actions": [
+		"SignPath: update .signpath/artifact-configuration.xml and the copy stored on the SignPath side.",
+		"Homebrew: add the old cask names to cask_renames.json in the tap adrienm7/homebrew-ergopti.",
+		"Flatpak: add an end-of-life entry for the old application id.",
+		"AUR: rename the package or add provides/replaces.",
+		"macOS: review the TCC notice text (a new bundle id loses Accessibility and Screen Recording grants).",
+		"Release assets: publish the old asset names as aliases until the D8 window closes.",
+		"Store and directory listings: update every external listing by hand."
+	]
+}

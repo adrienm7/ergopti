@@ -1,0 +1,102 @@
+<!-- docs/tooling/repo-paths.md -->
+
+# Repository paths and product names
+
+Every repository path read across a folder boundary is defined once, in
+`manifest/paths.json`; every product name and identifier once, in
+`manifest/products.json` (restructure plan section 1, rename plan phase 0).
+Nothing else may spell them: a ratchet holds the rest of the repository to
+baselines that only shrink.
+
+## How each consumer reads them
+
+| Consumer                 | Mechanism                                                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node tools, gates, build | `const { rel, abs, expand } = require('#paths')`; `require('#products').name('app', 'file_stem')`. `#paths` is a package.json subpath import. |
+| Python                   | `tools/lib/_generated/repo_paths.py` (`IDS`, `PRODUCTS`, `repo_root()`, `rel()`).                                                             |
+| Lua                      | `_shared/core/text/engine/repo_paths.lua` (`ids`, `products`).                                                                                |
+| AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                       |
+| Shell                    | `tools/lib/repo_root.sh` (`repo_root` marker walk) then `. tools/lib/_generated/paths.env` (`P_<ID>`, `PRODUCT_<PRODUCT>_<FIELD>`).           |
+| PowerShell               | `Import-Module tools/lib/RepoPaths.psm1` (`Get-RepoRoot`, `Get-RepoPath`).                                                                    |
+| CI workflows             | `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"` gives `P_<ID>` and `PRODUCT_*`.                                                                |
+| Docs                     | Literal paths stay so GitHub renders links (`literal_holders`).                                                                               |
+
+All generated files are registered in `tools/build/generators.cjs`, so
+`npm run gen` refreshes them and `npm run gen:check` fails when one is stale.
+
+## Ratchets
+
+- `tools/test/test-product-name-literals.cjs`: every current or former
+  spelling of the application name, the reverse-DNS root and the Lab name. The
+  bare « Ergopti » is also the project brand, so it is not ratcheted. Baseline:
+  `tools/lint/product-name-literal-baseline.json`.
+
+A file may only go down; a new file starts at zero. After removing literals,
+run the test with `--shrink` and commit the lower baseline in the same commit.
+Each test has `--self-test`, which plants a literal in a scratch copy and
+asserts the gate fails.
+
+## Renaming a product
+
+```sh
+node tools/maintainer/rename-product.cjs --product app --to-target           # dry run
+node tools/maintainer/rename-product.cjs --product app --set display=Ergoptia --apply
+```
+
+See [rename-product.md](rename-product.md). It edits `manifest/products.json` (the replaced values go to `former`),
+regenerates, runs the product-name ratchet and prints the manual checklist of
+`manual_actions`.
+
+## Path table
+
+<!-- BEGIN GENERATED: repo-paths table -->
+
+| Id                              | Path today                                              | Defined as                                    |
+| ------------------------------- | ------------------------------------------------------- | --------------------------------------------- |
+| `site`                          | `src`                                                   | root                                          |
+| `site_static`                   | `static`                                                | root                                          |
+| `ergopti`                       | `static/ergopti`                                        | root                                          |
+| `ergoptia`                      | `static/ergopti_plus`                                   | root                                          |
+| `layouts`                       | `static/layouts`                                        | root                                          |
+| `corpus`                        | `static/corpus`                                         | root                                          |
+| `benchmarks`                    | `static/benchmarks`                                     | root                                          |
+| `site_img`                      | `static/img`                                            | root                                          |
+| `site_media`                    | `static/media`                                          | root                                          |
+| `site_documents`                | `static/documents`                                      | root                                          |
+| `site_demo`                     | `static/demo`                                           | root                                          |
+| `tools`                         | `tools`                                                 | root                                          |
+| `docs`                          | `docs`                                                  | root                                          |
+| `github`                        | `.github`                                               | root                                          |
+| `agents`                        | `.agents`                                               | root                                          |
+| `packages`                      | `packages`                                              | root                                          |
+| `video`                         | `video`                                                 | root                                          |
+| `ergoptia.shared`               | `static/ergopti_plus/_shared`                           | `{ergoptia}/_shared`                          |
+| `ergoptia.windows`              | `static/ergopti_plus/windows`                           | `{ergoptia}/windows`                          |
+| `ergoptia.macos`                | `static/ergopti_plus/macos`                             | `{ergoptia}/macos`                            |
+| `ergoptia.linux`                | `static/ergopti_plus/linux`                             | `{ergoptia}/linux`                            |
+| `ergoptia.docs`                 | `static/ergopti_plus/docs`                              | `{ergoptia}/docs`                             |
+| `ergoptia.extensions`           | `static/ergopti_plus/extensions`                        | `{ergoptia}/extensions`                       |
+| `ergoptia.old`                  | `static/ergopti_plus/old`                               | `{ergoptia}/old`                              |
+| `ergoptia.hotstrings_catalogue` | `static/ergopti_plus/_shared/hotstrings/data/catalogue` | `{ergoptia.shared}/hotstrings/data/catalogue` |
+| `lab.ui`                        | `static/ergopti_plus/_shared/ui`                        | `{ergoptia.shared}/ui`                        |
+| `layouts.registry`              | `static/layouts/registry`                               | `{layouts}/registry`                          |
+| `site.routes`                   | `src/routes`                                            | `{site}/routes`                               |
+| `site.lib`                      | `src/lib`                                               | `{site}/lib`                                  |
+| `site.app_html`                 | `src/app.html`                                          | `{site}/app.html`                             |
+| `site.cname`                    | `static/CNAME`                                          | `{site_static}/CNAME`                         |
+| `site.favicon`                  | `static/favicon.ico`                                    | `{site_static}/favicon.ico`                   |
+| `tools.test`                    | `tools/test`                                            | `{tools}/test`                                |
+| `tools.build`                   | `tools/build`                                           | `{tools}/build`                               |
+| `tools.codegen`                 | `tools/codegen`                                         | `{tools}/codegen`                             |
+| `tools.lint`                    | `tools/lint`                                            | `{tools}/lint`                                |
+| `tools.ci`                      | `tools/ci`                                              | `{tools}/ci`                                  |
+| `tools.lib`                     | `tools/lib`                                             | `{tools}/lib`                                 |
+| `tools.maintainer`              | `tools/maintainer`                                      | `{tools}/maintainer`                          |
+| `docs.audits`                   | `docs/audits`                                           | `{docs}/audits`                               |
+| `docs.memory`                   | `docs/memory`                                           | `{docs}/memory`                               |
+| `docs.plans`                    | `docs/plans`                                            | `{docs}/plans`                                |
+| `docs.tooling`                  | `docs/tooling`                                          | `{docs}/tooling`                              |
+| `github.workflows`              | `.github/workflows`                                     | `{github}/workflows`                          |
+| `hotstrings_web`                | `packages/hotstrings-web`                               | `{packages}/hotstrings-web`                   |
+
+<!-- END GENERATED: repo-paths table -->

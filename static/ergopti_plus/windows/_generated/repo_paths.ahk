@@ -1,0 +1,105 @@
+﻿; _generated/repo_paths.ahk
+; AUTO-GENERATED from manifest/paths.json and manifest/products.json.
+; DO NOT EDIT BY HAND — run `node tools/codegen/codegen-repo-paths.cjs` to refresh.
+#Requires AutoHotkey v2.0
+
+; ==============================================================================
+; MODULE: Repository Paths and Product Names
+; DESCRIPTION:
+; Every root and anchor id of the paths manifest, repository-relative, and
+; every current product name. RepoRoot() walks up from a folder to the one
+; holding the manifest, so no caller counts ..\ hops.
+; ==============================================================================
+
+class RepoPaths {
+	static MANIFEST_REL := "manifest/paths.json"
+
+	static Ids := Map(
+		"site", "src",
+		"site_static", "static",
+		"ergopti", "static/ergopti",
+		"ergoptia", "static/ergopti_plus",
+		"layouts", "static/layouts",
+		"corpus", "static/corpus",
+		"benchmarks", "static/benchmarks",
+		"site_img", "static/img",
+		"site_media", "static/media",
+		"site_documents", "static/documents",
+		"site_demo", "static/demo",
+		"tools", "tools",
+		"docs", "docs",
+		"github", ".github",
+		"agents", ".agents",
+		"packages", "packages",
+		"video", "video",
+		"ergoptia.shared", "static/ergopti_plus/_shared",
+		"ergoptia.windows", "static/ergopti_plus/windows",
+		"ergoptia.macos", "static/ergopti_plus/macos",
+		"ergoptia.linux", "static/ergopti_plus/linux",
+		"ergoptia.docs", "static/ergopti_plus/docs",
+		"ergoptia.extensions", "static/ergopti_plus/extensions",
+		"ergoptia.old", "static/ergopti_plus/old",
+		"ergoptia.hotstrings_catalogue", "static/ergopti_plus/_shared/hotstrings/data/catalogue",
+		"lab.ui", "static/ergopti_plus/_shared/ui",
+		"layouts.registry", "static/layouts/registry",
+		"site.routes", "src/routes",
+		"site.lib", "src/lib",
+		"site.app_html", "src/app.html",
+		"site.cname", "static/CNAME",
+		"site.favicon", "static/favicon.ico",
+		"tools.test", "tools/test",
+		"tools.build", "tools/build",
+		"tools.codegen", "tools/codegen",
+		"tools.lint", "tools/lint",
+		"tools.ci", "tools/ci",
+		"tools.lib", "tools/lib",
+		"tools.maintainer", "tools/maintainer",
+		"docs.audits", "docs/audits",
+		"docs.memory", "docs/memory",
+		"docs.plans", "docs/plans",
+		"docs.tooling", "docs/tooling",
+		"github.workflows", ".github/workflows",
+		"hotstrings_web", "packages/hotstrings-web"
+	)
+
+	static Products := Map(
+		"reverse_dns", "com.ergoptiplus",
+		"layout.display", "Ergopti",
+		"layout.display_plus", "Ergopti+",
+		"layout.slug", "ergopti",
+		"layout.route", "ergopti",
+		"layout.asset_stem", "Ergopti",
+		"app.display", "Ergopti+",
+		"app.slug", "ergoptiplus",
+		"app.file_stem", "ErgoptiPlus",
+		"app.asset_stem", "ErgoptiPlus",
+		"app.tarball_stem", "ergopti-plus",
+		"app.cask", "ergoptiplus",
+		"app.route", "ergopti-plus",
+		"app.folder", "ergopti_plus",
+		"app.env_prefix", "ERGOPTI_PLUS",
+		"lab.display", "Ergopti Studio",
+		"lab.slug", "studio",
+		"lab.route", "studio"
+	)
+
+	; Returns the absolute folder of a root or anchor id below the repository root.
+	static Abs(Id, Start := A_LineFile) {
+		return RepoPaths.RepoRoot(Start) "\" StrReplace(RepoPaths.Ids[Id], "/", "\")
+	}
+
+	; Returns the first folder at or above Start holding the paths manifest.
+	static RepoRoot(Start := A_LineFile) {
+		Dir := Start
+		if !InStr(FileExist(Dir), "D")
+			SplitPath(Dir, , &Dir)
+		loop {
+			if FileExist(Dir "\" StrReplace(RepoPaths.MANIFEST_REL, "/", "\"))
+				return Dir
+			SplitPath(Dir, , &Parent)
+			if (Parent = Dir || Parent = "")
+				throw Error("No " RepoPaths.MANIFEST_REL " above " Start)
+			Dir := Parent
+		}
+	}
+}
