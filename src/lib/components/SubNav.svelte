@@ -76,7 +76,7 @@ where the current tab is brought into view.
 	}
 
 	/*
-	 * Slim tab bar of an app-like workspace (Ergopti Studio), in the top menu's
+	 * Slim tab bar of an app-like workspace (Ergopti Lab), in the top menu's
 	 * own style: it continues the header's dark band across the full width (no
 	 * page background shows between them, maintainer 2026-11-15), and its tabs
 	 * are the menu's text links, the current one in the purple gradient.
@@ -177,7 +177,7 @@ where the current tab is brought into view.
 			scrollbar-width: thin;
 		}
 
-		/* The few Studio tabs wrap onto a second row rather than scroll, so every
+		/* The few Lab tabs wrap onto a second row rather than scroll, so every
 		   tab stays in view at 320 px and at 200 % text (WCAG 1.4.10). */
 		.subnav.compact {
 			padding: 0 8px;

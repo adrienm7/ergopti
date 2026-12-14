@@ -76,7 +76,7 @@
 	afterUpdate(() => {
 		wrapKbdWithPunctuation(document);
 
-		// Home, overviews and Studio have no table of contents to feed.
+		// Home, overviews and Lab have no table of contents to feed.
 		const content = document.getElementById('main-content');
 		if (content) makeIds(content);
 		document.querySelectorAll('h2').forEach(function (h2) {
@@ -118,15 +118,15 @@
 	}
 
 	/**
-	 * Ergopti Studio is an app-like workspace that fills the screen under the
-	 * header (src/routes/studio/+layout.svelte): the site footer below it made
-	 * every Studio page scroll, and a classic scrollbar then narrowed the tool.
+	 * Ergopti Lab is an app-like workspace that fills the screen under the
+	 * header (src/routes/lab/+layout.svelte): the site footer below it made
+	 * every Lab page scroll, and a classic scrollbar then narrowed the tool.
 	 * Decided by the agent, to review by the maintainer: no footer there.
 	 * @param {string} pathname - The current URL path.
 	 * @returns {boolean}
 	 */
-	function isStudioPage(pathname) {
-		return isInSection(pathname, resolve('/studio'));
+	function isLabPage(pathname) {
+		return isInSection(pathname, resolve('/lab'));
 	}
 
 	/**
@@ -166,7 +166,7 @@
 		<div id="contenu" tabindex="-1"></div>
 		<slot />
 	</div>
-	{#if !isStudioPage(page.url.pathname)}
+	{#if !isLabPage(page.url.pathname)}
 		<Footer />
 	{/if}
 </div>

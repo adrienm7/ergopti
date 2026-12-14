@@ -330,13 +330,13 @@ for (const file of locales) {
 // =========================
 
 const navigation = read(path.join(REPO_ROOT, 'src', 'lib', 'js', 'siteNavigation.js'));
-check(navigation.includes("route: '/studio/optimiser'"), 'the Studio lists « Optimiser »');
-const route = read(path.join(REPO_ROOT, 'src', 'routes', 'studio', 'optimiser', '+page.svelte'));
+check(navigation.includes("route: '/lab/optimiser'"), 'the Studio lists « Optimiser »');
+const route = read(path.join(REPO_ROOT, 'src', 'routes', 'lab', 'optimiser', '+page.svelte'));
 check(
 	route.includes("asset('ergopti_plus/_shared/ui/layout_optimizer/index.html')"),
 	'the tab frames the page'
 );
-const shell = read(path.join(REPO_ROOT, 'src', 'routes', 'studio', '+layout.svelte'));
+const shell = read(path.join(REPO_ROOT, 'src', 'routes', 'lab', '+layout.svelte'));
 const files = read(shared('ui', 'layout_analysis', 'corpus_files.js'));
 const openEditor = (files.match(/OPEN_EDITOR_MESSAGE = '([^']+)'/) || [])[1];
 check(

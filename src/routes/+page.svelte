@@ -29,7 +29,7 @@ page is forwarded there.
 	<title>Ergopti — optimisation de l’ergonomie clavier</title>
 	<meta
 		name="description"
-		content="Ergopti, le projet d’optimisation de l’ergonomie clavier : la Disposition Ergopti, le logiciel Ergopti+ et l’éditeur Ergopti Studio."
+		content="Ergopti, le projet d’optimisation de l’ergonomie clavier : la Disposition Ergopti, le logiciel Ergopti+ et l’éditeur Ergopti Lab."
 	/>
 </svelte:head>
 
@@ -39,7 +39,7 @@ page is forwarded there.
 	<p class="accueil-naming">
 		<strong>Ergopti</strong> est le projet ; il comprend la <strong>Disposition Ergopti</strong>
 		(la disposition clavier), <strong>Ergopti+</strong> (le logiciel) et
-		<strong>Ergopti Studio</strong> (l’éditeur de disposition).
+		<strong>Ergopti Lab</strong> (l’éditeur de disposition).
 	</p>
 	<ul class="products">
 		{#each PRODUCTS as product (product.id)}

@@ -109,10 +109,7 @@ function checkNavigation() {
 		'A link renamed in the same language is still refused'
 	);
 	assert.deepEqual(
-		cognitive.navigationProblems([
-			page('/', home),
-			{ route: '/studio', regions: { header: null } }
-		]),
+		cognitive.navigationProblems([page('/', home), { route: '/lab', regions: { header: null } }]),
 		[],
 		'A page may leave a repeated region out (3.2.3 asks for its order where it is repeated)'
 	);

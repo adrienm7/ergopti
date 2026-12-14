@@ -59,8 +59,8 @@ const TYPES = {
 	'.toml': 'text/plain'
 };
 const UI = '/ergopti_plus/_shared/ui/';
-// The pages the site frames under /studio, /studio/comparer, /studio/optimiser
-// and /studio/essayer.
+// The pages the site frames under /lab, /lab/comparer, /lab/optimiser
+// and /lab/essayer.
 const PAGES = Object.freeze([
 	{
 		name: 'editor',

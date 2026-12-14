@@ -220,7 +220,7 @@ async function run() {
 							return name === 'data-emulation-state' ? emulationState : emulationBusy;
 						}
 						if (selector === smoke.NAVIGATION_LINK)
-							return foreignNavigation ? '/foreign' : 'studio/essayer?layout=ergopti';
+							return foreignNavigation ? '/foreign' : 'lab/essayer?layout=ergopti';
 						if (wrongDownload) return '#';
 						// Release binaries are absolute; local documents render relative
 						// to the two-level installation page, as SvelteKit writes them.

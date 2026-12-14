@@ -75,6 +75,8 @@ const ACCEPTED_TERMS = new Set([
 	'holds',
 	'home',
 	'ids',
+	// The product name « Ergopti Lab » (maintainer, 2026-12-14).
+	'lab',
 	'layer',
 	'layout',
 	'legacy',

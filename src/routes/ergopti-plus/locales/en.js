@@ -632,12 +632,12 @@ export default {
 	'Moteur complet sur <strong>macOS</strong> (36 slots + 3 axes, valeurs par défaut ci-dessus) ; <strong>Windows</strong> expose 10 emplacements assignables (taps et swipes 3-4 doigts). Chaque geste est réassignable depuis le menu, ou désactivable.':
 		'Full engine on <strong>macOS</strong> (36 slots + 3 axes, defaults above); <strong>Windows</strong> exposes 10 assignable slots (3- and 4-finger taps and swipes). Every gesture can be reassigned from the menu, or turned off.',
 	'Déclaration d’accessibilité — Ergopti': 'Accessibility statement — Ergopti',
-	'Accessibilité du site Ergopti, d’Ergopti Studio et d’Ergopti+ : objectif WCAG 2.2 AAA, réglages proposés, limites connues et contact':
-		'Accessibility of the Ergopti website, Ergopti Studio and Ergopti+: WCAG 2.2 AAA target, available settings, known gaps and contact',
+	'Accessibilité du site Ergopti, d’Ergopti Lab et d’Ergopti+ : objectif WCAG 2.2 AAA, réglages proposés, limites connues et contact':
+		'Accessibility of the Ergopti website, Ergopti Lab and Ergopti+: WCAG 2.2 AAA target, available settings, known gaps and contact',
 	'Déclaration d’accessibilité': 'Accessibility statement',
 	Objectif: 'Goal',
 	'Le site': 'The',
-	', Ergopti Studio et': ' website, Ergopti Studio and',
+	', Ergopti Lab et': ' website, Ergopti Lab and',
 	'doivent pouvoir être utilisés par tout le monde. Ils doivent fonctionner au clavier seul, avec un lecteur d’écran, avec un zoom important, sans animations ou avec une police adaptée. L’objectif est la conformité au niveau':
 		'must be usable by everyone. They must work with the keyboard alone, with a screen reader, at high zoom, without animations or with an adapted font. The goal is conformance to level',
 	des: 'of the',
@@ -646,16 +646,16 @@ export default {
 	'Les travaux ont commencé le 16 novembre 2026 ; les limites connues sont listées plus bas.':
 		'The work started on 16 November 2026; the known gaps are listed below.',
 	'Comment c’est vérifié': 'How it is checked',
-	'Chaque page du site et chaque page d’Ergopti Studio est analysée automatiquement à chaque modification, en thème clair et en thème sombre, avec l’outil':
-		'Every page of the website and every page of Ergopti Studio is analysed automatically at every change, in the light and the dark theme, with the',
+	'Chaque page du site et chaque page d’Ergopti Lab est analysée automatiquement à chaque modification, en thème clair et en thème sombre, avec l’outil':
+		'Every page of the website and every page of Ergopti Lab is analysed automatically at every change, in the light and the dark theme, with the',
 	'. Le nombre de défauts détectés ne peut que baisser : une modification qui en ajoute un est refusée. Chaque page est aussi relue avec un texte agrandi à 200 % et l’espacement élargi. Aucun texte ne doit y être coupé, en recouvrir un autre ou passer sous l’en-tête. Aucun paragraphe n’est justifié et aucune ligne ne dépasse 80 caractères. L’analyse automatique ne détecte qu’une partie des problèmes : des vérifications manuelles (lecteurs d’écran, navigation au clavier, zoom) la complètent.':
 		' tool. The number of detected defects can only go down: a change that adds one is refused. Every page is also reviewed with text enlarged to 200% and wider spacing. No text may be cut off, overlap another or slip under the header. No paragraph is justified and no line exceeds 80 characters. Automated analysis only finds part of the problems: manual checks (screen readers, keyboard navigation, zoom) complete it.',
 	'Réglages proposés': 'Available settings',
 	'Le bouton d’accessibilité en haut de chaque page':
 		'The accessibility button at the top of every page',
 	'ouvre les réglages d’accessibilité': 'opens the accessibility settings',
-	'. Ils s’appliquent au site et à Ergopti Studio, et ce navigateur les retient :':
-		'. They apply to the website and to Ergopti Studio, and this browser remembers them:',
+	'. Ils s’appliquent au site et à Ergopti Lab, et ce navigateur les retient :':
+		'. They apply to the website and to Ergopti Lab, and this browser remembers them:',
 	'réduire les animations et les défilements (le réglage « réduire les animations » du système est aussi respecté) ;':
 		'reduce animations and scrolling (the system’s “reduce motion” setting is honoured too);',
 	'une police très lisible,': 'a highly legible font,',
@@ -675,8 +675,8 @@ export default {
 	'Limites connues': 'Known gaps',
 	'Les graphiques et cartes de chaleur du Comparer et des benchmarks n’ont pas encore tous leurs chiffres sous forme de tableau.':
 		'The charts and heatmaps of the Comparer and the benchmarks do not all have their figures as a table yet.',
-	'Les dessins de clavier du site se lisent comme des tableaux, mais ceux d’Ergopti Studio ne nomment pas encore toutes leurs touches pour les lecteurs d’écran.':
-		'The website’s keyboard drawings read as tables, but those of Ergopti Studio do not name all their keys for screen readers yet.',
+	'Les dessins de clavier du site se lisent comme des tableaux, mais ceux d’Ergopti Lab ne nomment pas encore toutes leurs touches pour les lecteurs d’écran.':
+		'The website’s keyboard drawings read as tables, but those of Ergopti Lab do not name all their keys for screen readers yet.',
 	'La démonstration animée de la page d’': 'The animated demo on the ',
 	'défile seule et n’a pas encore de bouton pause ; le réglage « réduire les animations » l’arrête.':
 		'page plays by itself and has no pause button yet; the “reduce animations” setting stops it.',
@@ -688,8 +688,7 @@ export default {
 	'Sur un écran plus étroit que le clavier dessiné, les touches de l’Optimiseur font moins de 44 pixels de côté, la taille que demande le niveau AAA.':
 		'On a screen narrower than the drawn keyboard, the Optimiser’s keys are smaller than 44 pixels across, the size level AAA asks for.',
 	'Signaler un problème': 'Report a problem',
-	'Si une partie du site, d’Ergopti Studio ou d’':
-		'If a part of the website, of Ergopti Studio or of ',
+	'Si une partie du site, d’Ergopti Lab ou d’': 'If a part of the website, of Ergopti Lab or of ',
 	'vous est difficile ou impossible à utiliser, merci de le signaler : c’est ce qui permet de le corriger. Décrivez la page, ce que vous cherchiez à faire et, si possible, votre navigateur et votre outil d’assistance.':
 		'is hard or impossible for you to use, please report it. That is what lets it be fixed. Describe the page, what you were trying to do and, if possible, your browser and your assistive technology.',
 	'en créant une': 'by opening an',
@@ -703,8 +702,8 @@ export default {
 	'Atkinson Hyperlegible (très lisible)': 'Atkinson Hyperlegible (highly legible)',
 	'OpenDyslexic (dyslexie)': 'OpenDyslexic (dyslexia)',
 	'Réglages d’accessibilité': 'Accessibility settings',
-	'Ces réglages s’appliquent à tout le site et à Ergopti Studio, et sont retenus par ce navigateur.':
-		'These settings apply to the whole website and to Ergopti Studio, and this browser remembers them.',
+	'Ces réglages s’appliquent à tout le site et à Ergopti Lab, et sont retenus par ce navigateur.':
+		'These settings apply to the whole website and to Ergopti Lab, and this browser remembers them.',
 	'Réduire les animations et les défilements': 'Reduce animations and scrolling',
 	Police: 'Font',
 	'Taille du texte': 'Text size',

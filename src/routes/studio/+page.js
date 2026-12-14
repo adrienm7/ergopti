@@ -1,3 +1,5 @@
-// since there's no dynamic data here, we can prerender
-// it so that it gets served as a static asset in production
-export const prerender = true;
+// src/routes/studio/+page.js
+
+// The page only forwards: with no client app, nothing boots while the inline script's
+// location.replace is pending (see src/routes/editeur/+page.js).
+export const csr = false;

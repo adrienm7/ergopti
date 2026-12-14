@@ -53,7 +53,7 @@ const htmlcs = require('../lib/htmlcs.cjs');
 
 // Pages audited: every real page of the site, plus the pages the artifact
 // smoke list does not carry (the Optimiser tab, the accessibility statement).
-const AUDITED_ROUTES = Object.freeze([...SITE_ROUTES, '/studio/optimiser', '/accessibilite']);
+const AUDITED_ROUTES = Object.freeze([...SITE_ROUTES, '/lab/optimiser', '/accessibilite']);
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 // The site's languages, each scanned with its own baselines: the browser
@@ -444,7 +444,7 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 	const root = (target) =>
 		target.evaluate(() => document.documentElement.getAttribute('data-a11y-contrast'));
 	try {
-		await page.goto(origin + basePath + '/studio', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + '/lab', { waitUntil: 'networkidle' });
 		await page.locator('main').first().waitFor({ state: 'visible' });
 		await smoke.settleFrames(page);
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
@@ -458,7 +458,7 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		assert.equal(await page.evaluate(() => document.activeElement.id), 'contenu');
 		await page.click('#a11y-settings-button');
 		await page.locator('#a11y-settings').waitFor({ state: 'visible' });
-		await noteRendered(walked, '/studio', page.mainFrame(), page, origin, basePath);
+		await noteRendered(walked, '/lab', page.mainFrame(), page, origin, basePath);
 		assert.deepEqual(
 			await scanFrame(page.mainFrame(), axeSource, '#a11y-settings'),
 			[],
@@ -600,7 +600,7 @@ async function exerciseStudioBar(browser, origin, basePath) {
 				try {
 					for (const width of STUDIO_BAR_WIDTHS) {
 						await page.setViewportSize({ width, height: PHONE_VIEWPORT.height });
-						await page.goto(origin + basePath + '/studio/comparer', { waitUntil: 'load' });
+						await page.goto(origin + basePath + '/lab/comparer', { waitUntil: 'load' });
 						await page.locator('.studio-bar').waitFor();
 						const where = [width + ' px', colorScheme, preferences ? '200 % text' : 'default text'];
 						const [bar, workspace] = await page.evaluate(() =>
@@ -659,7 +659,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 	const page = await context.newPage();
 	try {
 		await page.setViewportSize(PHONE_VIEWPORT);
-		await page.goto(origin + basePath + '/studio/comparer', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + '/lab/comparer', { waitUntil: 'networkidle' });
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 		const comparer = await studioFrame(page, '/layout_analysis/');
 		assert.equal(await scrollsSideways(page), false, 'The Comparer page fits a phone');
@@ -677,7 +677,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 				node.open = true;
 			})
 		);
-		await noteRendered(walked, '/studio/comparer', comparer, page, origin, basePath);
+		await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
 		assert.deepEqual(
 			await scanFrame(comparer, axeSource, '#la-panel-home'),
 			[],
@@ -704,7 +704,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 			await comparer.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
 				timeout: BUSY_TIMEOUT_MS
 			});
-			await noteRendered(walked, '/studio/comparer', comparer, page, origin, basePath);
+			await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
 			assert.equal(await scrollsSideways(comparer), false, id + ' fits a phone');
 			assert.deepEqual(
 				await scanFrame(comparer, axeSource, '#la-results'),
@@ -735,7 +735,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 				drawn: box.querySelectorAll('.la-chart-row').length
 			}))
 		}));
-		await noteRendered(walked, '/studio/comparer', comparer, page, origin, basePath);
+		await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
 		assert.ok(figures.keys > 0 && figures.rows === figures.keys, 'The heatmap has its table');
 		for (const box of figures.bars)
 			assert.ok(box.table && box.rows === box.drawn, 'A figure reads as a table: ' + box.id);
@@ -748,7 +748,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		await comparer.locator('#la-tab-home').click();
 		assert.equal(await scrollsSideways(comparer), false, 'The unfolded settings fit a phone');
 		const undoBoth = await exerciseUndo(comparer, page);
-		await noteRendered(walked, '/studio/comparer', comparer, page, origin, basePath);
+		await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
 		assert.deepEqual(
 			await scanFrame(comparer, axeSource, '#la-settings'),
 			[],
@@ -757,7 +757,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		await undoBoth();
 
 		await page.setViewportSize({ ...VIEWPORT });
-		await page.goto(origin + basePath + '/studio', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + '/lab', { waitUntil: 'networkidle' });
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
 		const editor = await studioFrame(page, '/layout_editor/');
 		await editor.locator('#le-board [data-code="KeyA"]').waitFor();
@@ -776,7 +776,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		);
 		await editor.locator('#le-board-table > summary').click();
 		await editor.locator('#le-board-table tbody tr').first().waitFor();
-		await noteRendered(walked, '/studio', editor, page, origin, basePath);
+		await noteRendered(walked, '/lab', editor, page, origin, basePath);
 		assert.equal(await editor.locator('#le-board-table tbody tr').count(), names.length);
 		assert.deepEqual(await scanFrame(editor, axeSource, '#le-board-table'), []);
 		const legend = (code) =>

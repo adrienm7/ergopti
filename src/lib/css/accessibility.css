@@ -6,7 +6,7 @@
 /* looks the visitor picks in the accessibility settings. Those settings are   */
 /* data attributes on <html>, written by                                       */
 /* static/ergopti_plus/_shared/ui/a11y_prefs.js before the first paint; the    */
-/* Studio frames style the same attributes in their shared theme.css.          */
+/* Lab frames style the same attributes in their shared theme.css.          */
 /* =========================================================================== */
 
 /* ========================= */
@@ -355,7 +355,7 @@
 /* ========================== */
 
 /* Every pointer target is at least 44 by 44 px (WCAG 2.5.5, the maintainer's
-   decision of 2026-11-25), as in the app windows and the Studio frames
+   decision of 2026-11-25), as in the app windows and the Lab frames
    (static/ergopti_plus/_shared/ui/theme.css): the controls
    tools/test/lib/target-size.cjs measures. A minimum size wins over a
    component's own height or width (.visually-hidden writes its own zero to

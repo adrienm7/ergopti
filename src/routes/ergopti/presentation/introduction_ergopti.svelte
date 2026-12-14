@@ -90,7 +90,7 @@
 	</p>
 
 	<p class="space-before-tiny space-after-big" style="text-align:center;">
-		<a class="button-link alt-button" href={resolve('/studio/essayer') + '?layout=ergopti'}>
+		<a class="button-link alt-button" href={resolve('/lab/essayer') + '?layout=ergopti'}>
 			➜ Essayer en ligne
 		</a>
 	</p>

@@ -21,7 +21,7 @@
 		versionValue = value;
 	});
 
-	// The live comparison is the Studio's own Comparer (static/ergopti_plus/_shared/ui/
+	// The live comparison is the Lab's own Comparer (static/ergopti_plus/_shared/ui/
 	// layout_analysis): the shared layout library, the shared engine and the shared
 	// corpora, with no list or metric of its own here. It opens on a French corpus on
 	// an ISO keyboard; every choice stays the visitor's.
@@ -103,9 +103,9 @@
 		Ces résultats sont calculés dans votre navigateur. Ils utilisent le même moteur d’analyse, la
 		même bibliothèque de dispositions et les mêmes corpus que l’onglet <a
 			class="link"
-			href={resolve('/studio/comparer')}>Comparer</a
+			href={resolve('/lab/comparer')}>Comparer</a
 		>
-		d’Ergopti Studio et que le Studio d’<ErgoptiPlus></ErgoptiPlus>. Choisissez le corpus (français,
+		d’Ergopti Lab et que le Lab d’<ErgoptiPlus></ErgoptiPlus>. Choisissez le corpus (français,
 		anglais, code…), le clavier (ISO, Ergodox, Corne…) et les dispositions comparées. Chaque mesure
 		est expliquée par son bouton « i », et les colonnes des autres analyseurs (KLAnext, Ergo‑L,
 		Oxeylyzer…) donnent le score que chacun de ces outils calculerait.

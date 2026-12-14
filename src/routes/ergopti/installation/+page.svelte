@@ -35,8 +35,7 @@
 			<p class="encart-introduction">
 				Téléchargez la Disposition <Ergopti></Ergopti> pour Windows, macOS ou Linux. Pour la tester sans
 				rien installer,
-				<a href={resolve('/studio/essayer') + '?layout=ergopti'} class="link">essayez-la en ligne</a
-				>.
+				<a href={resolve('/lab/essayer') + '?layout=ergopti'} class="link">essayez-la en ligne</a>.
 			</p>
 		</section>
 	</svelte:fragment>

@@ -52,7 +52,7 @@
 			document.body.style.overflowY = 'visible';
 		}
 
-		// Pages without a table of contents (home, overviews, Studio) have nothing to move.
+		// Pages without a table of contents (home, overviews, Lab) have nothing to move.
 		hasToc = Boolean(toc && tocPc);
 		if (!hasToc) return;
 
@@ -101,7 +101,7 @@
 	// sticky table of contents, the narrow-screen banner, anchored headings)
 	// offsets by its measured height, --header-offset, not by that minimum.
 	// The new offset is written on the next frame, never inside the observer:
-	// it resizes the Studio shell, which shows or hides the page's classic
+	// it resizes the Lab shell, which shows or hides the page's classic
 	// scrollbar (WebKit, desktop Chrome on Windows and Linux) and so changes the
 	// header's width in the same rendering step; the browser then reports a
 	// « ResizeObserver loop completed with undelivered notifications » error.

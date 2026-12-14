@@ -1,7 +1,7 @@
 <!-- src/routes/ergopti/utilisation/+page.svelte -->
 
 <!--
-Former « Essayer » page of the Disposition Ergopti, now Ergopti Studio's
+Former « Essayer » page of the Disposition Ergopti, now Ergopti Lab's
 « Essayer » tab on Ergopti (maintainer, 2026-11-21).
 -->
 

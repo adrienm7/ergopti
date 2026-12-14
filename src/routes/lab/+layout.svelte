@@ -1,10 +1,10 @@
-<!-- src/routes/studio/+layout.svelte -->
+<!-- src/routes/lab/+layout.svelte -->
 
 <!--
 ==============================================================================
-MODULE: Ergopti Studio Section Layout
+MODULE: Ergopti Lab Section Layout
 DESCRIPTION:
-Ergopti Studio is an app-like workspace: under the site header, a slim tab
+Ergopti Lab is an app-like workspace: under the site header, a slim tab
 bar (« Éditer », « Comparer », « Optimiser », « Essayer », from siteNavigation.js) and the framed tool,
 which takes the full width and the rest of the viewport height and scrolls
 inside itself. The site page around it does not scroll. The editor's
@@ -25,7 +25,7 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 	import { page } from '$app/state';
 	import { asset, resolve } from '$app/paths';
 	import SubNav from '#lib/components/SubNav.svelte';
-	import { STUDIO_PAGES } from '#lib/js/siteNavigation.js';
+	import { LAB_PAGES } from '#lib/js/siteNavigation.js';
 	import {
 		THEME_CHOICES,
 		THEME_STORAGE_KEY,
@@ -85,9 +85,9 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 		const open = (event) => {
 			if (event.origin !== location.origin) return;
 			if (!event.data) return;
-			if (event.data.type === OPEN_COMPARER_MESSAGE) goto(resolve('/studio/comparer'));
-			else if (event.data.type === OPEN_EDITOR_MESSAGE) goto(resolve('/studio'));
-			else if (event.data.type === OPEN_OPTIMIZER_MESSAGE) goto(resolve('/studio/optimiser'));
+			if (event.data.type === OPEN_COMPARER_MESSAGE) goto(resolve('/lab/comparer'));
+			else if (event.data.type === OPEN_EDITOR_MESSAGE) goto(resolve('/lab'));
+			else if (event.data.type === OPEN_OPTIMIZER_MESSAGE) goto(resolve('/lab/optimiser'));
 		};
 		window.addEventListener('message', open);
 		return () => window.removeEventListener('message', open);
@@ -108,7 +108,7 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 	}
 
 	let items = $derived(
-		STUDIO_PAGES.map((entry) => ({
+		LAB_PAGES.map((entry) => ({
 			href: resolve(entry.route),
 			label: entry.label,
 			icon: entry.icon,
@@ -120,10 +120,10 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 
 <div class="studio-shell">
 	<div class="studio-bar">
-		<!-- « Ergopti Studio » and its mark on the left of its tabs (maintainer, 2026-11-18). -->
+		<!-- « Ergopti Lab » and its mark on the left of its tabs (maintainer, 2026-11-18). -->
 		<span class="studio-brand">
 			<img src={asset('img/logo/studio.svg')} alt="" width="24" height="24" />
-			<span class="studio-brand-name">Ergopti Studio</span>
+			<span class="studio-brand-name">Ergopti Lab</span>
 		</span>
 		<button
 			type="button"
@@ -135,7 +135,7 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 		>
 			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
 				><path d="M4 6h16M4 12h16M4 18h16" /></svg
-			><span class="visually-hidden">Onglets et apparence d’Ergopti Studio, onglet actuel :</span>
+			><span class="visually-hidden">Onglets et apparence d’Ergopti Lab, onglet actuel :</span>
 			{currentLabel}
 		</button>
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -145,7 +145,7 @@ stays one row and the workspace keeps the screen (WCAG 1.4.4, 1.4.10).
 			class:open={menuOpen}
 			onkeydown={closeOnEscape}
 		>
-			<SubNav label="Onglets d’Ergopti Studio" {items} compact />
+			<SubNav label="Onglets d’Ergopti Lab" {items} compact />
 			<label class="studio-theme">
 				<span>Apparence</span>
 				<select bind:value={theme} onchange={chooseTheme}>

@@ -14,7 +14,7 @@ that renders it sets csr = false, so the prerendered page boots no client
 app: nothing writes history or loads modules while the inline replacement is
 pending (WebKit dropped the redirect under SvelteKit's start), and the mount
 fallback runs only when the app itself navigates to a former address. A target
-may carry a query (/studio/essayer?layout=ergopti), the visited address's own
+may carry a query (/lab/essayer?layout=ergopti), the visited address's own
 query added after it.
 ==============================================================================
 -->

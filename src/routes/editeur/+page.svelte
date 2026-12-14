@@ -1,6 +1,6 @@
 <!-- src/routes/editeur/+page.svelte -->
 
-<!-- Former address of Ergopti Studio. -->
+<!-- Former address of Ergopti Lab. -->
 
 <script>
 	import LegacyRedirect from '#lib/components/LegacyRedirect.svelte';

@@ -40,7 +40,7 @@ const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 const { walkProblems } = require('../lib/keyboard-walk.cjs');
 const operability = require('../lib/keyboard-operability.cjs');
 
-const ROUTES = Object.freeze([...SITE_ROUTES, '/studio/optimiser', '/accessibilite']);
+const ROUTES = Object.freeze([...SITE_ROUTES, '/lab/optimiser', '/accessibilite']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 // A frame that settles its scripts after load needs a quiet period.

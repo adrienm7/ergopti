@@ -16,10 +16,10 @@ const { SITE_ROUTES } = artifact;
 // 2026-11-21); each product's installation page carries its downloads.
 const LAYOUT_SECTION = '/ergopti';
 const NAVIGATION_FROM = '/ergopti';
-const EMULATION_ROUTE = '/studio/essayer';
+const EMULATION_ROUTE = '/lab/essayer';
 const EMULATION_TARGET = EMULATION_ROUTE + '?layout=ergopti';
 const EMULATION_FRAME = 'main iframe.studio-frame';
-const NAVIGATION_LINK = 'nav.subnav a[href$="studio/essayer?layout=ergopti"]';
+const NAVIGATION_LINK = 'nav.subnav a[href$="lab/essayer?layout=ergopti"]';
 const LAYOUT_DOWNLOADS_ROUTE = '/ergopti/installation';
 const PLUS_DOWNLOADS_ROUTE = '/ergopti-plus/installation';
 

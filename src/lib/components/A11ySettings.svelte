@@ -9,7 +9,7 @@ less motion, a hyperlegible or a dyslexia font, a larger text, wider text
 spacing, shorter lines, text aligned to the start, high contrast and colours
 that colour-blind readers tell apart. The choices are owned by static/ergopti_plus/_shared/ui/a11y_prefs.js
 (loaded by app.html before the page), which stores them per visitor and carries
-them into the Ergopti Studio frames; this component only edits them. A browser
+them into the Ergopti Lab frames; this component only edits them. A browser
 that refuses storage still gets the look for the current page, and is told so.
 Its text reads in the Ergopti+ pages' language (t() of
 src/routes/ergopti-plus/i18n.svelte.js, maintainer decision of 2026-11-21) and
@@ -109,7 +109,7 @@ says so with its own lang attribute inside the French header.
 		<h2 id="a11y-settings-title">{t('Réglages d’accessibilité')}</h2>
 		<p class="a11y-intro">
 			{t(
-				'Ces réglages s’appliquent à tout le site et à Ergopti Studio, et sont retenus par ce navigateur.'
+				'Ces réglages s’appliquent à tout le site et à Ergopti Lab, et sont retenus par ce navigateur.'
 			)}
 		</p>
 

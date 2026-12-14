@@ -46,9 +46,9 @@ const SITE_ROUTES = Object.freeze([
 	'/ergopti-plus/configuration',
 	'/ergopti-plus/installation',
 	'/ergopti-plus/faq',
-	'/studio',
-	'/studio/comparer',
-	'/studio/essayer'
+	'/lab',
+	'/lab/comparer',
+	'/lab/essayer'
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
 

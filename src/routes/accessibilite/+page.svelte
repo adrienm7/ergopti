@@ -4,7 +4,7 @@
 ==============================================================================
 MODULE: Accessibility Statement
 DESCRIPTION:
-The public accessibility statement of the site, Ergopti Studio and Ergopti+:
+The public accessibility statement of the site, Ergopti Lab and Ergopti+:
 the conformance target, how it is checked, the settings the site offers, the
 known gaps and how to report a barrier. The gaps listed here follow the audit
 in docs/audits/accessibility/; update both together.
@@ -41,7 +41,7 @@ FEATURES & RATIONALE:
 	<meta
 		name="description"
 		content={t(
-			'Accessibilité du site Ergopti, d’Ergopti Studio et d’Ergopti+ : objectif WCAG 2.2 AAA, réglages proposés, limites connues et contact'
+			'Accessibilité du site Ergopti, d’Ergopti Lab et d’Ergopti+ : objectif WCAG 2.2 AAA, réglages proposés, limites connues et contact'
 		)}
 	/>
 </svelte:head>
@@ -61,7 +61,7 @@ FEATURES & RATIONALE:
 		<h2>{t('Objectif')}</h2>
 		<p>
 			{t('Le site')}
-			<Ergopti></Ergopti>{t(', Ergopti Studio et')}
+			<Ergopti></Ergopti>{t(', Ergopti Lab et')}
 			<ErgoptiPlus></ErgoptiPlus>
 			{t(
 				'doivent pouvoir être utilisés par tout le monde. Ils doivent fonctionner au clavier seul, avec un lecteur d’écran, avec un zoom important, sans animations ou avec une police adaptée. L’objectif est la conformité au niveau'
@@ -85,7 +85,7 @@ FEATURES & RATIONALE:
 		<h2>{t('Comment c’est vérifié')}</h2>
 		<p>
 			{t(
-				'Chaque page du site et chaque page d’Ergopti Studio est analysée automatiquement à chaque modification, en thème clair et en thème sombre, avec l’outil'
+				'Chaque page du site et chaque page d’Ergopti Lab est analysée automatiquement à chaque modification, en thème clair et en thème sombre, avec l’outil'
 			)}
 			<span lang="en">axe-core</span>{t(
 				'. Le nombre de défauts détectés ne peut que baisser : une modification qui en ajoute un est refusée. Chaque page est aussi relue avec un texte agrandi à 200 % et l’espacement élargi. Aucun texte ne doit y être coupé, en recouvrir un autre ou passer sous l’en-tête. Aucun paragraphe n’est justifié et aucune ligne ne dépasse 80 caractères. L’analyse automatique ne détecte qu’une partie des problèmes : des vérifications manuelles (lecteurs d’écran, navigation au clavier, zoom) la complètent.'
@@ -99,7 +99,7 @@ FEATURES & RATIONALE:
 			{t('Le bouton d’accessibilité en haut de chaque page')}
 			<button type="button" class="link-button" onclick={openSettings}
 				>{t('ouvre les réglages d’accessibilité')}</button
-			>{t('. Ils s’appliquent au site et à Ergopti Studio, et ce navigateur les retient :')}
+			>{t('. Ils s’appliquent au site et à Ergopti Lab, et ce navigateur les retient :')}
 		</p>
 		<ul>
 			<li>
@@ -141,7 +141,7 @@ FEATURES & RATIONALE:
 			</li>
 			<li>
 				{t(
-					'Les dessins de clavier du site se lisent comme des tableaux, mais ceux d’Ergopti Studio ne nomment pas encore toutes leurs touches pour les lecteurs d’écran.'
+					'Les dessins de clavier du site se lisent comme des tableaux, mais ceux d’Ergopti Lab ne nomment pas encore toutes leurs touches pour les lecteurs d’écran.'
 				)}
 			</li>
 			<li>
@@ -170,7 +170,7 @@ FEATURES & RATIONALE:
 	<section lang={i18n.lang}>
 		<h2>{t('Signaler un problème')}</h2>
 		<p>
-			{t('Si une partie du site, d’Ergopti Studio ou d’')}<ErgoptiPlus></ErgoptiPlus>
+			{t('Si une partie du site, d’Ergopti Lab ou d’')}<ErgoptiPlus></ErgoptiPlus>
 			{t(
 				'vous est difficile ou impossible à utiliser, merci de le signaler : c’est ce qui permet de le corriger. Décrivez la page, ce que vous cherchiez à faire et, si possible, votre navigateur et votre outil d’assistance.'
 			)}

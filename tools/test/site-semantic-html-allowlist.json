@@ -2010,53 +2010,53 @@
 			"reason": "Centres the roll picker under the keyboard drawing; the select inside is the named control."
 		},
 		{
-			"file": "src/routes/studio/+layout.svelte",
+			"file": "src/routes/lab/+layout.svelte",
 			"element": "div.studio-shell",
 			"count": 1,
 			"kind": "layout",
-			"reason": "The Studio shell box and its top bar flex row (src/routes/studio/+layout.svelte, owned by another pass)."
+			"reason": "The Studio shell box and its top bar flex row (src/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/routes/studio/+layout.svelte",
+			"file": "src/routes/lab/+layout.svelte",
 			"element": "div.studio-bar",
 			"count": 1,
 			"kind": "layout",
-			"reason": "The Studio shell box and its top bar flex row (src/routes/studio/+layout.svelte, owned by another pass)."
+			"reason": "The Studio shell box and its top bar flex row (src/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/routes/studio/+layout.svelte",
+			"file": "src/routes/lab/+layout.svelte",
 			"element": "span.studio-brand",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The Studio name in the top bar (src/routes/studio/+layout.svelte, owned by another pass)."
+			"reason": "The Studio name in the top bar (src/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/routes/studio/+layout.svelte",
+			"file": "src/routes/lab/+layout.svelte",
 			"element": "span.studio-brand-name",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The « Ergopti Studio » words beside the mark, hidden on a narrow shell (src/routes/studio/+layout.svelte, owned by another pass)."
+			"reason": "The « Ergopti Studio » words beside the mark, hidden on a narrow shell (src/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/routes/studio/+layout.svelte",
+			"file": "src/routes/lab/+layout.svelte",
 			"element": "span.visually-hidden",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "Words of the menu button read by screen readers only, before the current tab (src/routes/studio/+layout.svelte, owned by another pass)."
+			"reason": "Words of the menu button read by screen readers only, before the current tab (src/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/routes/studio/+layout.svelte",
+			"file": "src/routes/lab/+layout.svelte",
 			"element": "div.studio-menu",
 			"count": 1,
 			"kind": "layout",
-			"reason": "The fold-out panel of the tabs and the appearance choice, which the menu button controls; it has no heading (src/routes/studio/+layout.svelte, owned by another pass)."
+			"reason": "The fold-out panel of the tabs and the appearance choice, which the menu button controls; it has no heading (src/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "src/routes/studio/+layout.svelte",
+			"file": "src/routes/lab/+layout.svelte",
 			"element": "span (none)",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The « Apparence » label of the theme control (src/routes/studio/+layout.svelte, owned by another pass)."
+			"reason": "The « Apparence » label of the theme control (src/routes/lab/+layout.svelte, owned by another pass)."
 		}
 	],
 	"svelteIgnores": [
@@ -2066,7 +2066,7 @@
 			"reason": "A click on the dialog backdrop (the dialog element itself) closes it; the keyboard closes it with Escape and the Fermer button."
 		},
 		{
-			"file": "src/routes/studio/+layout.svelte",
+			"file": "src/routes/lab/+layout.svelte",
 			"codes": ["a11y_no_static_element_interactions"],
 			"reason": "The Studio menu panel catches Escape bubbling from its tabs and select to close itself; the panel is not operated itself (owned by another pass, to review)."
 		},

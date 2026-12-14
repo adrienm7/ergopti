@@ -29,26 +29,26 @@ const smoke = require('./site-artifact-smoke.playwright.cjs');
 const MENU = Object.freeze([
 	['disposition', 'Ergopti', '/ergopti'],
 	['ergopti-plus', 'Ergopti+', '/ergopti-plus'],
-	['studio', 'Studio', '/studio']
+	['lab', 'Lab', '/lab']
 ]);
 // Home page cards: the same products under their full names.
 const HOME_CARDS = Object.freeze([
 	['disposition', 'Disposition Ergopti', '/ergopti'],
 	['ergopti-plus', 'Ergopti+', '/ergopti-plus'],
-	['studio', 'Ergopti Studio', '/studio']
+	['lab', 'Ergopti Lab', '/lab']
 ]);
 // Ergopti Studio tabs: the editor, the layout comparison, the layout optimizer
 // and the typing try (maintainer, 2026-11-21).
 const STUDIO_TABS = Object.freeze([
-	['/studio', 'Éditer'],
-	['/studio/comparer', 'Comparer'],
-	['/studio/optimiser', 'Optimiser'],
-	['/studio/essayer', 'Essayer']
+	['/lab', 'Éditer'],
+	['/lab/comparer', 'Comparer'],
+	['/lab/optimiser', 'Optimiser'],
+	['/lab/essayer', 'Essayer']
 ]);
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
 	present: ['/ergopti', '/ergopti/benchmarks'],
-	absent: ['/', '/ergopti-plus', '/ergopti-plus/hotstrings', '/studio']
+	absent: ['/', '/ergopti-plus', '/ergopti-plus/hotstrings', '/lab']
 });
 // The floating button that shows the Ergopti layout belongs to the layout
 // pages only (maintainer, 2026-11-14).
@@ -60,10 +60,10 @@ const REFERENCE_KEYBOARD = Object.freeze({
 		'/',
 		'/ergopti-plus',
 		'/ergopti-plus/installation',
-		'/studio',
-		'/studio/comparer',
-		'/studio/optimiser',
-		'/studio/essayer'
+		'/lab',
+		'/lab/comparer',
+		'/lab/optimiser',
+		'/lab/essayer'
 	]
 });
 // Each Ergopti+ page renders exactly these sections, so a page never pays
@@ -80,7 +80,12 @@ const ERGOPTI_PLUS_SECTIONS = Object.freeze({
 });
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
-	['/editeur', '/studio'],
+	['/editeur', '/lab'],
+	['/studio', '/lab'],
+	['/studio/comparer', '/lab/comparer'],
+	['/studio/optimiser', '/lab/optimiser'],
+	['/studio/essayer?layout=ergopti', '/lab/essayer?layout=ergopti'],
+	['/studio/essayer?layout=ergopti#input-text', '/lab/essayer?layout=ergopti#input-text'],
 	['/ergopti-plus-old', '/ergopti-plus'],
 	['/benchmarks', '/ergopti/benchmarks'],
 	['/informations', '/ergopti/informations'],
@@ -88,10 +93,10 @@ const REDIRECTS = Object.freeze([
 	['/informations/#changelog', '/ergopti/informations#changelog'],
 	['/utilisation', '/ergopti/installation'],
 	['/utilisation#linux', '/ergopti/installation#linux'],
-	['/utilisation#keyboard_emulation', '/studio/essayer?layout=ergopti#keyboard_emulation'],
+	['/utilisation#keyboard_emulation', '/lab/essayer?layout=ergopti#keyboard_emulation'],
 	// The former « Essayer » page is the Studio's tab on Ergopti (maintainer, 2026-11-21).
-	['/ergopti/utilisation', '/studio/essayer?layout=ergopti'],
-	['/ergopti/utilisation#input-text', '/studio/essayer?layout=ergopti#input-text'],
+	['/ergopti/utilisation', '/lab/essayer?layout=ergopti'],
+	['/ergopti/utilisation#input-text', '/lab/essayer?layout=ergopti#input-text'],
 	['/#keyboard_frequences', '/ergopti/presentation#keyboard_frequences'],
 	['/ergopti-plus#ep-ia', '/ergopti-plus/ia#ep-ia'],
 	['/ergopti-plus#ep-telecharger', '/ergopti-plus/installation#ep-telecharger'],
@@ -160,7 +165,7 @@ async function exerciseHome(page, origin, basePath) {
 	await visit(page, origin, basePath, '/');
 	assert.equal(await page.locator('h1').first().textContent(), 'Ergopti');
 	const naming = await page.locator('.accueil-naming').textContent();
-	for (const name of ['Ergopti', 'Disposition Ergopti', 'Ergopti+', 'Ergopti Studio'])
+	for (const name of ['Ergopti', 'Disposition Ergopti', 'Ergopti+', 'Ergopti Lab'])
 		assert.ok(naming.includes(name), 'Home naming line names ' + name);
 	assert.equal(await page.locator('#keyboard_presentation').count(), 0, 'No layout on home');
 	await expectMenu(page, undefined);
@@ -313,13 +318,13 @@ async function exerciseSections(page, origin, basePath) {
 	// The Ergopti+ version (the release the page resolved) shows on its pages.
 	await page.locator('.ep-version', { hasText: /^Ergopti\+ v\d/ }).waitFor();
 
-	await visit(page, origin, basePath, '/studio');
-	await expectMenu(page, 'studio');
-	assert.equal((await page.locator('h1').first().textContent()).trim(), 'Ergopti Studio');
-	assert.equal(await page.title(), 'Ergopti Studio');
+	await visit(page, origin, basePath, '/lab');
+	await expectMenu(page, 'lab');
+	assert.equal((await page.locator('h1').first().textContent()).trim(), 'Ergopti Lab');
+	assert.equal(await page.title(), 'Ergopti Lab');
 	for (const [route, current] of STUDIO_TABS) {
 		await visit(page, origin, basePath, route);
-		await expectMenu(page, 'studio');
+		await expectMenu(page, 'lab');
 		const tabs = await page
 			.locator('nav.subnav a')
 			.evaluateAll((links) =>
@@ -486,9 +491,9 @@ async function exercisePhone(page, origin, basePath) {
 		await page.locator('label.menu-icon').click();
 		await page.waitForFunction(() => document.getElementById('menu').clientHeight > 0);
 		await expectMenu(page, undefined);
-		const studio = page.locator('#menu-pages a[data-product="studio"]');
+		const studio = page.locator('#menu-pages a[data-product="lab"]');
 		await studio.waitFor({ state: 'visible' });
-		await Promise.all([page.waitForURL(origin + basePath + '/studio'), studio.click()]);
+		await Promise.all([page.waitForURL(origin + basePath + '/lab'), studio.click()]);
 
 		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
 		for (const route of ['/ergopti/informations', '/ergopti-plus/faq']) {
@@ -544,12 +549,12 @@ async function exerciseDeadKeyLegends(page, origin, basePath) {
  * with the edited layout ranked, as the app's Studio window does.
  */
 async function exerciseStudioHandoff(page, origin, basePath) {
-	await visit(page, origin, basePath, '/studio');
+	await visit(page, origin, basePath, '/lab');
 	const editor = page.frameLocator('iframe.studio-frame');
 	await editor.locator('#le-board .le-legend.key-legend-dead').first().waitFor();
 	await editor.locator('#le-board-format').selectOption('65');
 	await editor.locator('#la-panel-compare').click();
-	await page.waitForURL(origin + basePath + '/studio/comparer');
+	await page.waitForURL(origin + basePath + '/lab/comparer');
 	const comparer = page.frameLocator('iframe.studio-frame');
 	// (compare-shows-ranking) A fresh visit opens on « Home », but the handed
 	// layout asks for a comparison: its ranking is shown, not hidden behind it.
@@ -581,7 +586,7 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 	// sits in « Home », with the Comparer's other controls.
 	await comparer.locator('#la-tab-home').click();
 	await comparer.locator('#la-format').selectOption('tkl');
-	await visit(page, origin, basePath, '/studio');
+	await visit(page, origin, basePath, '/lab');
 	await page.frameLocator('iframe.studio-frame').locator('#le-board').waitFor();
 	assert.equal(
 		await page.frameLocator('iframe.studio-frame').locator('#le-board-format').inputValue(),
@@ -590,7 +595,7 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 	);
 	// (editor-layouts-in-comparer) The layout open in the editor frame is in the
 	// Comparer frame's list on a later visit, the handoff long taken.
-	await visit(page, origin, basePath, '/studio/comparer');
+	await visit(page, origin, basePath, '/lab/comparer');
 	const later = page.frameLocator('iframe.studio-frame');
 	// The list sits folded in « Home », the tab the visitor chose last.
 	assert.equal(await later.locator('#la-tab-home').getAttribute('aria-selected'), 'true');

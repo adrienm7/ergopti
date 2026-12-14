@@ -277,7 +277,7 @@ for (const file of locales) {
 	check(format(1234.5, 1) === '1,234.5', 'format: a later language of the strings is followed');
 }
 
-// The site sizes its frame from this message (contract with src/routes/studio).
+// The site sizes its frame from this message (contract with src/routes/lab).
 check(
 	page.includes("'ergopti-layout-analysis:height'") && page.includes('postMessage'),
 	'the page no longer posts its height to the framing site'
@@ -300,7 +300,7 @@ check(
 		JSON.stringify(listOf(site, 'COMPARER_LINK_PARAMS')) === JSON.stringify(pageParams),
 		`link parameters: the site hands on ${listOf(site, 'COMPARER_LINK_PARAMS')}, the page reads ${pageParams}`
 	);
-	for (const route of ['studio/comparer/+page.svelte', 'ergopti/benchmarks/+page.svelte'])
+	for (const route of ['lab/comparer/+page.svelte', 'ergopti/benchmarks/+page.svelte'])
 		check(
 			fs
 				.readFileSync(
@@ -557,7 +557,7 @@ check(
 	'layout_editor_window/index.html: no Comparer stylesheet'
 );
 
-// The site frames the editor in /studio and sizes the frame from this message.
+// The site frames the editor in /lab and sizes the frame from this message.
 const standalone = fs.readFileSync(shared('ui', 'layout_editor', 'standalone.js'), 'utf8');
 check(
 	standalone.includes("'ergopti-layout-editor:height'") && standalone.includes('postMessage'),
@@ -632,7 +632,7 @@ check(
 	check(
 		fs
 			.readFileSync(
-				path.join(__dirname, '..', '..', 'src', 'routes', 'studio', '+layout.svelte'),
+				path.join(__dirname, '..', '..', 'src', 'routes', 'lab', '+layout.svelte'),
 				'utf8'
 			)
 			.includes('#lib/js/frameTheme.js'),
@@ -1379,7 +1379,7 @@ check(
 		(m) => m[1]
 	);
 	const shell = fs.readFileSync(
-		path.join(REPO_ROOT, 'src', 'routes', 'studio', '+layout.svelte'),
+		path.join(REPO_ROOT, 'src', 'routes', 'lab', '+layout.svelte'),
 		'utf8'
 	);
 	check(sent.length > 0, 'shell messages: corpus_files.js posts none');

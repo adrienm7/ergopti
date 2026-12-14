@@ -34,10 +34,10 @@ export const PRODUCTS = Object.freeze([
 			'Le logiciel qui accélère votre frappe : expansions de texte, touches à double fonction, raccourcis, statistiques de frappe et IA locale.'
 	}),
 	Object.freeze({
-		id: 'studio',
-		route: '/studio',
-		menuLabel: 'Studio',
-		name: 'Ergopti Studio',
+		id: 'lab',
+		route: '/lab',
+		menuLabel: 'Lab',
+		name: 'Ergopti Lab',
 		icon: 'img/logo/studio.svg',
 		summary: 'L’éditeur pour créer, modifier et exporter votre propre disposition clavier.'
 	})
@@ -45,7 +45,7 @@ export const PRODUCTS = Object.freeze([
 
 /**
  * Sub-pages of the Disposition Ergopti section; the first one is the overview.
- * « Essayer » is Ergopti Studio's tab, opened on Ergopti (query, maintainer
+ * « Essayer » is Ergopti Lab's tab, opened on Ergopti (query, maintainer
  * 2026-11-21).
  */
 export const LAYOUT_PAGES = Object.freeze([
@@ -56,10 +56,10 @@ export const LAYOUT_PAGES = Object.freeze([
 		summary: 'La disposition et ses principes : distances, SFBs, alternance, roulements, symboles.'
 	}),
 	Object.freeze({
-		route: '/studio/essayer',
+		route: '/lab/essayer',
 		query: 'layout=ergopti',
 		label: 'Essayer',
-		summary: 'Taper avec la disposition dans le navigateur, dans Ergopti Studio.'
+		summary: 'Taper avec la disposition dans le navigateur, dans Ergopti Lab.'
 	}),
 	Object.freeze({
 		route: '/ergopti/installation',
@@ -119,29 +119,29 @@ export const ERGOPTI_PLUS_PAGES = Object.freeze([
 ]);
 
 /**
- * Tabs of Ergopti Studio: the editor, the layout comparison, the layout
+ * Tabs of Ergopti Lab: the editor, the layout comparison, the layout
  * optimizer and the typing try (maintainer, 2026-11-21).
  */
-export const STUDIO_PAGES = Object.freeze([
+export const LAB_PAGES = Object.freeze([
 	// Each tab's icon: the app window's (layout_editor_window/index.html), a
 	// 24 × 24 stroke path, decorative beside the tab's text.
 	Object.freeze({
-		route: '/studio',
+		route: '/lab',
 		label: 'Éditer',
 		icon: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'
 	}),
 	Object.freeze({
-		route: '/studio/comparer',
+		route: '/lab/comparer',
 		label: 'Comparer',
 		icon: 'M4 20V11M10 20V4M16 20v-7M2 20h20'
 	}),
 	Object.freeze({
-		route: '/studio/optimiser',
+		route: '/lab/optimiser',
 		label: 'Optimiser',
 		icon: 'M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8zM18 14l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z'
 	}),
 	Object.freeze({
-		route: '/studio/essayer',
+		route: '/lab/essayer',
 		label: 'Essayer',
 		// A keyboard: its frame, two rows of keys and the space bar.
 		icon: 'M3 7h18v10H3zM6 10h1M9 10h1M12 10h1M15 10h1M18 10h1M8 14h8'
@@ -176,27 +176,33 @@ export const ERGOPTI_PLUS_ANCHORS = Object.freeze({
  */
 export const LEGACY_PAGES = Object.freeze({
 	'/benchmarks': Object.freeze({ target: '/ergopti/benchmarks', anchors: Object.freeze({}) }),
-	'/editeur': Object.freeze({ target: '/studio', anchors: Object.freeze({}) }),
+	'/editeur': Object.freeze({ target: '/lab', anchors: Object.freeze({}) }),
 	'/ergopti-plus-old': Object.freeze({ target: '/ergopti-plus', anchors: Object.freeze({}) }),
 	'/informations': Object.freeze({ target: '/ergopti/informations', anchors: Object.freeze({}) }),
 	'/utilisation': Object.freeze({
 		target: '/ergopti/installation',
 		anchors: Object.freeze({
-			keyboard_emulation: '/studio/essayer?layout=ergopti',
-			'input-text': '/studio/essayer?layout=ergopti'
+			keyboard_emulation: '/lab/essayer?layout=ergopti',
+			'input-text': '/lab/essayer?layout=ergopti'
 		})
 	}),
-	// The former « Essayer » page: Ergopti Studio's tab, on Ergopti (maintainer,
+	// The former « Essayer » page: Ergopti Lab's tab, on Ergopti (maintainer,
 	// 2026-11-21); its anchors name the tab's text area and keyboard.
 	'/ergopti/utilisation': Object.freeze({
-		target: '/studio/essayer?layout=ergopti',
+		target: '/lab/essayer?layout=ergopti',
 		anchors: Object.freeze({})
-	})
+	}),
+	// Ergopti Studio became Ergopti Lab for v1.2.0 (maintainer, 2026-12-14): each
+	// tab's former address keeps its query (« ?layout=ergopti ») on the way.
+	'/studio': Object.freeze({ target: '/lab', anchors: Object.freeze({}) }),
+	'/studio/comparer': Object.freeze({ target: '/lab/comparer', anchors: Object.freeze({}) }),
+	'/studio/optimiser': Object.freeze({ target: '/lab/optimiser', anchors: Object.freeze({}) }),
+	'/studio/essayer': Object.freeze({ target: '/lab/essayer', anchors: Object.freeze({}) })
 });
 
 /**
  * A site address with its query: the route resolved (base path), the query kept.
- * @param {string} target - A route, with or without a query (« /studio/essayer?layout=ergopti »).
+ * @param {string} target - A route, with or without a query (« /lab/essayer?layout=ergopti »).
  * @param {function(string): string} resolveRoute - $app/paths resolve.
  * @returns {string}
  */

@@ -452,8 +452,8 @@ function checkReadingRatchet() {
 			assert.ok(reading.isPending(mode, route));
 		}
 	}
-	assert.equal(reading.isPending('text-375', '/studio'), false);
-	assert.equal(reading.isPending('zoom-320', '/studio'), false);
+	assert.equal(reading.isPending('text-375', '/lab'), false);
+	assert.equal(reading.isPending('zoom-320', '/lab'), false);
 	for (const value of [
 		'line-height: 1.5',
 		'letter-spacing: 0.12em',
