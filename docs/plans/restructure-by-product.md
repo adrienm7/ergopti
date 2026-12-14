@@ -1,0 +1,433 @@
+<!-- docs/plans/restructure-by-product.md -->
+
+# Restructure the repository by product
+
+Plan only; nothing here is implemented. Measured on `origin/dev` at
+`0f3aa633d8`, 2026-12-14 Paris time. It builds on
+[rename-ergopti-products.md](rename-ergopti-products.md) (names settled on
+2026-12-14 in `da790b60b9`: layout « Ergopti » / « Ergopti+ » unchanged, app
+« Ergoptia » on every OS, editor/analyser/installer « Ergopti Lab » at `/lab`,
+identifier root `fr.ergopti`) and on the phase 2 structure migration
+([structure-migration-resume.md](structure-migration-resume.md)), whose
+`tools/audit/structure/` engine already moves files and rewrites their
+references.
+
+Today 11,638 of the 18,916 tracked files live under `static/`: the
+application (`static/ergopti_plus`, 11,079 files, about 70 % of them tests),
+the layout (`static/ergopti`, 186), the layout catalogue (`static/layouts`,
+192), corpora, benchmarks, images and documents. `src/` (186 files) is only
+the SvelteKit site. Because SvelteKit copies `static/` verbatim, every driver
+source and test file is also published on ergopti.fr.
+
+The target is a root `src/` with one folder per product, while the site build
+still receives every asset it serves. The first principle, and phase 1, is
+that every repository path is defined exactly once.
+
+## 1. First principle: one definition per repository path
+
+### 1.1 The rule
+
+A repository path is any path that starts at the repository root, or a
+relative path whose `..` hops leave the product folder of the file that
+spells it. Each such path is defined once, in a paths manifest; every
+consumer derives it from there, through a generated constant or a resolver
+call. Paths inside one product (an AutoHotkey `#Include` of a sibling, a Lua
+`require` name, a page loading its own `script.js`) are module paths, not
+repository paths, and are untouched: they survive a move of the product root.
+
+### 1.2 The manifest
+
+`manifest/paths.json`, beside `manifest/products.json` (the product-names
+source of the rename plan's phase 0a). Both move out of
+`static/ergopti_plus/_shared/core/text/data/`, where phase 0a placed the
+names source, because a source of paths cannot live inside a path it defines.
+`manifest/paths.json` is the only literal repository path the ratchet allows
+(the bootstrap); every resolver finds the repository root by walking up from
+its own location to the first folder holding it, which also removes the
+depth-dependent hops (`..\..\..`, `parents[3]`, `dirname(dirname(...))`) that
+broke at each structure step (S36, S37).
+
+```json
+{
+	"schema": 1,
+	"roots": {
+		"site": "src/site",
+		"ergopti": "src/ergopti",
+		"ergoptia": "src/ergoptia",
+		"lab": "src/lab",
+		"shared": "src/shared",
+		"tools": "tools",
+		"docs": "docs"
+	},
+	"anchors": {
+		"ergoptia.shared": "{ergoptia}/_shared",
+		"ergoptia.windows": "{ergoptia}/windows",
+		"ergoptia.macos": "{ergoptia}/macos",
+		"ergoptia.linux": "{ergoptia}/linux",
+		"ergoptia.hotstrings_catalogue": "{ergoptia.shared}/hotstrings/data/catalogue",
+		"layouts.registry": "{shared}/layouts/registry",
+		"corpus": "{shared}/corpus",
+		"lab.ui": "{lab}/ui"
+	},
+	"public": [{ "url": "ergopti_plus/_shared/ui/", "from": "lab.ui", "exclude": ["**/tests/**"] }],
+	"remote_contracts": {
+		"layouts.registry": { "frozen": ["static/layouts/registry"], "until": "D8" }
+	},
+	"literal_holders": [
+		"docs/**/*.md",
+		"tools/ci/windows-key-combination-cohort-original-inputs.json"
+	]
+}
+```
+
+- `roots` are the product folders; `anchors` are the folders and files that
+  are read across a product boundary (around 150 expected, not every file).
+  A file inside an anchor is `anchor + relative suffix`, and the suffix is
+  the owner's module path.
+- `public` maps site URL prefixes to anchors (section 4).
+- `remote_contracts` lists repository paths that published clients fetch
+  from `raw.githubusercontent.com` on a branch (section 1.6).
+- `literal_holders` lists the files allowed to keep literal paths because
+  their reader is a human or a frozen format (section 1.4); the mover
+  rewrites them and an existence gate checks every path they name.
+
+### 1.3 How each consumer derives paths
+
+| Consumer                          | Mechanism                                                                                                                                                                                                                                                                              |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node tools and gates, Playwright  | `require('#paths')`, a package.json subpath import (the `#lib/*` pattern the site already uses), so no relative hop reaches it.                                                                                                                                                        |
+| Site (SvelteKit, Vite, prerender) | `vite.config.js` reads the manifest for `kit.files.src`, `kit.files.assets` and the public map; server loads (`site-data.server.js`) and `import.meta.glob` roots come from a generated `src/site/lib/_generated/paths.js` (glob patterns must be literal: the generator writes them). |
+| AutoHotkey drivers and tests      | Generated `_generated/repo_paths.ahk` per driver (AHK has no JSON reader at include time), plus `RepoRoot()` that walks up to the manifest. `#Include` across a product boundary is refused by the ratchet.                                                                            |
+| Lua (macOS, Linux, shared)        | The test runners build `package.path` from the manifest; source-run code reads the generated `identifiers.lua` table, which gains a `repo` block.                                                                                                                                      |
+| Python                            | `ergopti_paths`, an editable package declared in `pyproject.toml` and installed by `uv sync`, so `import ergopti_paths` needs no `sys.path` hop.                                                                                                                                       |
+| Shell                             | Generated `tools/lib/_generated/paths.env`, sourced after a marker walk (`repo_root` function in `tools/lib/repo_root.sh`).                                                                                                                                                            |
+| PowerShell                        | Marker walk plus `ConvertFrom-Json` of the manifest (`tools/lib/RepoPaths.psm1`).                                                                                                                                                                                                      |
+| Swift, Objective-C, C, Go         | Build scripts pass paths in; a generated C header serves the native DLL and owned-runtime builds. Source fingerprints (`native-source-pins.json`, `managed_ollama_runtime.json`) store anchor-relative paths.                                                                          |
+| Drivers at run time               | Installed apps read install-relative paths, not repository paths. Source runs and the registry `folder` read generated constants; `defaults.json` values become templates (`"{paths:layouts.registry}"`) resolved by `codegen-identifiers.cjs`.                                        |
+| Packaging and updaters            | `homebrew-cask.cjs`, `render-arch-pkgbuild.cjs`, the Flatpak, deb, rpm and AppImage scripts, `build_macos_app.sh`, the Windows bundle manifest and the updater seals read the manifest. No winget manifest is tracked today; when one is added it is generated.                        |
+| CI workflows                      | A first step runs `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"`; `working-directory`, `run`, artifact paths and `hashFiles(format(...))` use `env.P_*`. `on.*.paths` filters cannot read env: `codegen-workflow-path-filters.cjs` rewrites marked blocks, under the no-drift gate.    |
+| Hooks and lint configs            | `.husky/pre-commit` calls a Node helper instead of a literal regex; `stryker.config.mjs` and ESLint import the manifest; ignore files (`.prettierignore`, `.eslintignore`, `.luacheckrc`) get generated blocks.                                                                        |
+| Docs                              | Literal paths stay (GitHub must render links), as `literal_holders`: the mover rewrites them and the existing link check verifies each one exists.                                                                                                                                     |
+
+### 1.4 Measured inventory
+
+`git ls-files` plus a scan of every tracked text file for literal repository
+paths, by consumer kind (count of occurrences, files in parentheses).
+`static/*` covers the `static/` roots in slash form; backslash and piecewise
+forms (`'static', 'ergopti_plus'`) are counted apart; `src/*` is the site;
+`tools/*` covers tool subfolders. Script:
+`git ls-files -z` then per-file regex counts, recorded in the phase 1a commit
+as `tools/lint/repo-path-literal-baseline.json`.
+
+| Consumer                     | `static/*` slash | backslash | piecewise | `src/*` | `packages/` | `tools/*`     |
+| ---------------------------- | ---------------- | --------- | --------- | ------- | ----------- | ------------- |
+| Node (tools, gates)          | 3,166 (651)      | 7 (6)     | 534 (372) | 95 (24) | 2 (2)       | 3,563 (1,215) |
+| Data and config (JSON, TOML) | 3,373 (85)       | 0         | 1 (1)     | 315 (4) | 3 (2)       | 2,449 (201)   |
+| Docs (live)                  | 3,232 (93)       | 0         | 0         | 14 (7)  | 3 (2)       | 641 (126)     |
+| CI workflows                 | 350 (17)         | 0         | 0         | 0       | 0           | 912 (20)      |
+| Python                       | 535 (194)        | 0         | 0         | 0       | 0           | 693 (270)     |
+| Lua                          | 422 (239)        | 0         | 0         | 0       | 0           | 290 (235)     |
+| Other text                   | 303 (43)         | 0         | 0         | 2 (2)   | 0           | 104 (79)      |
+| AutoHotkey                   | 266 (245)        | 1 (1)     | 0         | 0       | 0           | 115 (101)     |
+| Shell                        | 204 (76)         | 0         | 0         | 0       | 0           | 267 (57)      |
+| Native (Swift, ObjC, C)      | 105 (69)         | 0         | 0         | 0       | 0           | 69 (52)       |
+| Site (Svelte, Vite)          | 84 (28)          | 0         | 0         | 84 (83) | 18 (18)     | 12 (12)       |
+| PowerShell, cmd              | 41 (22)          | 0         | 2 (2)     | 0       | 0           | 79 (51)       |
+| Playwright                   | 15 (10)          | 0         | 7 (2)     | 3 (3)   | 0           | 24 (20)       |
+| Packaging manifests          | 10 (3)           | 0         | 0         | 2 (2)   | 0           | 19 (5)        |
+| History: `docs/audits`       | 17,843 (772)     | 0         | 0         | 77 (40) | 0           | 1,904 (200)   |
+| History: structure-plan      | 34,684 (6)       | 0         | 154 (1)   | 6 (1)   | 0           | 977 (7)       |
+
+Depth-dependent repository-root hops (two or more `../`, `parents[N]`,
+nested `dirname`), outside `docs/audits`: AutoHotkey 753 (398 files), Node
+371 (209), Python 257 (192), Lua 190 (143), shell 47 (40), PowerShell 20
+(12), Swift/C 5 (5).
+
+What the numbers say:
+
+- Live consumers (without history) hold about 12,100 `static/*` literals in
+  about 1,780 files, plus about 1,640 depth-dependent hops. History holds
+  52,500 and stays as it is (allowlisted, never rewritten).
+- A few path-keyed ledgers dominate the data row:
+  `tools/ci/windows-key-combination-cohort-original-inputs.json` (1,963),
+  `linux_evidence.json` (318), `windows_bundle_manifest.json` (140),
+  `studio-semantic-html-allowlist.json` (106). Ledgers that a generator owns
+  store anchor-relative keys (`ergoptia.windows:shortcuts/x.ahk`); frozen
+  replay inputs become `literal_holders`.
+- The heaviest Node files are the gate registries (`verify-change.cjs` 247,
+  `generators.cjs` 227, `lint-conventions.js` 182): converting these few
+  files removes a large share of the Node count.
+- Remote contracts exist (section 1.6), so not every literal is internal.
+
+### 1.5 Ratchet
+
+`tools/test/test-repo-path-literals.cjs`, modelled on
+`test-repo-url-single-source.cjs` and run by the convention gate:
+
+1. It reads the roots, anchors, every legacy root (`static/ergopti_plus`,
+   `static/ergopti`, `static/layouts`, `static/corpus`, and the rest) and the
+   `former` paths from the manifest.
+2. It scans every tracked text file and fails on a literal repository path
+   (slash, backslash and piecewise forms), on a `..` chain that resolves
+   outside the file's product, and on a depth hop to the repository root,
+   outside the manifest, generated outputs (read from `generators.cjs`),
+   `literal_holders` and history globs (`docs/audits/**`,
+   `docs/design/structure-plan/**`, dated entries of
+   `maintainer-decisions.md`, ADRs).
+3. `tools/lint/repo-path-literal-baseline.json` records the count per file
+   and kind. A file may only go down; a new file starts at zero; a decrease
+   must be committed to the baseline in the same commit (the
+   `identifier-literal-baseline.json` mechanism). Phase 1 drives it to zero
+   for code; only `literal_holders` remain.
+4. A self-test plants one literal of each kind in a temporary file and
+   asserts the gate fails, so the ratchet cannot be a false green.
+
+### 1.6 Remote contracts
+
+Published clients read three repository paths over
+`raw.githubusercontent.com` on a branch:
+
+- `static/layouts/registry/` (`index.json`, each `<id>.keylayout`), from
+  `_shared/layouts/data/defaults.json` `registry.folder`, on every OS;
+- `static/` as `corpus_text_folder` (built-in corpus texts for the Lab
+  window of the app);
+- `static/install.sh` and `static/ergopti/linux/xkb_installation/install.sh`,
+  pasted by users from the site's Linux instructions.
+
+Moving these folders breaks every installed app. The plan: the drivers read
+the folder from the generated constant from the bridge release on; the old
+folder stays as a generated mirror on `main` and `dev` (a copy that
+`build-remote-mirrors.cjs` writes and the no-drift gate checks) until the
+rename plan's D8 window (two stable releases or 60 days) closes, after which
+`remote_contracts` drops it. Recommended later step (not in this campaign):
+serve the registry from ergopti.fr through the public map, so a repository
+move never again touches a client URL.
+
+### 1.7 One-command mover
+
+`node tools/maintainer/move-path.cjs --id <root-or-anchor> --to <new path>
+[--dry-run]` (dry run by default; `--apply` to act), and `--plan
+moves.json` for a batch applied as one unit. It reuses the
+`tools/audit/structure/` engine (`edits.cjs`, `census.cjs`):
+
+1. refuses when any path it will touch has staged or unstaged changes;
+2. `git mv` of the folder;
+3. updates `manifest/paths.json` (the old value goes to `former`, so the
+   ratchet refuses its reappearance);
+4. rewrites `literal_holders` and adds the old path to `remote_contracts`
+   when the anchor is remote-facing;
+5. runs `npm run gen` (generated constants, workflow path filters, ignore
+   blocks, mirrors), then the ratchet and the path-existence gate;
+6. stages exactly the paths it touched and commits nothing.
+
+The dry run prints the moves, the files it would rewrite with a diffstat,
+and the generators it would run. `docs/tooling/move-path.md` documents it in
+the same commit; a test runs a dry run on a throwaway target and asserts
+that the would-be diff touches only the manifest, the moved files, the
+`literal_holders` and generated outputs.
+
+### 1.8 Rename drill in CI
+
+A job that proves the principle on every run rather than once:
+
+1. Copy the checkout to a scratch folder (`tools/build/copy-tracked-tree.cjs`
+   already does this) and `git init` it so `git mv` works.
+2. `move-path.cjs --plan` with every root mapped to a throwaway name
+   (`src/zz_site_<run id>`, `src/zz_ergoptia_<run id>`, …), `--apply`.
+3. Assert: no tracked text file outside history still contains an old root
+   or the old name; the ratchet passes.
+4. Build the site and compare its output file list with the unmoved
+   build's (the public map keeps URLs stable, so they must match).
+5. Run a fast subset: Node unit gates, shared Lua contracts under LuaJIT,
+   Python units, the shell lint, and one Playwright page smoke.
+
+The Linux job runs in the common stage of every CI run (target under 15
+minutes); a Windows job (AutoHotkey fast subset, PowerShell build scripts)
+and a macOS job (Lua runner, `swift build` of the native helpers) run
+nightly and on any change to `manifest/` or the mover.
+
+## 2. Current map
+
+| Path                                                               | Files | What it is                                                                                                  |
+| ------------------------------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------- |
+| `src/routes`, `src/lib`, `src/app.html`                            | 186   | SvelteKit site (`/ergopti/*`, `/ergopti-plus/*`, `/studio`, legacy redirects)                               |
+| `static/ergopti_plus/{windows,macos,linux}`                        | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
+| `static/ergopti_plus/_shared`                                      | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
+| `static/ergopti_plus/old`, `docs`, `extensions`                    | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
+| `static/ergopti`                                                   | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
+| `static/layouts`                                                   | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
+| `static/corpus`, `static/benchmarks`                               | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
+| `static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
+| `packages/hotstrings-web`                                          | 24    | Hotstring editor package used by the site                                                                   |
+| `video/`                                                           | 58    | Remotion promotional video project                                                                          |
+| `tools/`                                                           | 2,062 | Gates (1,215 in `tools/test`), builds, codegen, diagnostics                                                 |
+| `docs/`                                                            | 4,685 | Audits (4,604), design, memory, plans, tooling                                                              |
+| `_generated/` folders                                              | 155   | Committed generator outputs beside their consumers                                                          |
+
+## 3. Target tree
+
+```
+manifest/
+  paths.json            the only repository-path definition
+  products.json         product names (rename plan phase 0a)
+src/
+  site/                 SvelteKit: routes/, lib/, app.html, static/ (CNAME, favicon, img, media, documents, demo)
+  ergopti/              the layout: sources/ (ergopti.toml), windows/, macos/, linux/ (generators, installers, bundles),
+                        kla/, visualisation/, benchmarks/, archive/ (layouts/0_old, kalamine old), utilities/
+  ergoptia/             the app: windows/, macos/, linux/, _shared/ (minus the Lab UI), extensions/, docs/adr/
+                        tests stay beside each driver (windows/tests, …) as today
+  lab/                  Ergopti Lab: ui/ (layout_editor, layout_analysis, layout_optimizer, layout_try,
+                        layout_composer, layer_editor), its pure JS engine and analysis data
+  shared/               cross-product data: layouts/registry/ (catalogue, remote contract), corpus/
+packages/hotstrings-web/   unchanged (independent npm package and lockfile)
+video/                     unchanged
+tools/  docs/  .github/    unchanged roots; their paths come from the manifest
+.site-static/              generated, gitignored: the site's public tree (section 4)
+```
+
+Notes:
+
+- The app hosts Lab windows: the hosts (Lua `layouts/engine/composer`,
+  AutoHotkey `layout_manager/editor_window.ahk`) stay in Ergoptia; the pages
+  and their engine move to `src/lab`, and Ergoptia's packaging copies
+  `lab.ui` through the manifest, as the site does.
+- `_shared` keeps its name in this campaign (13,500 live mentions spell it);
+  renaming it to `shared` later is one mover command once phase 1 is done.
+- Folder names are product names, not role names: rename plan D5
+  recommended role names (`static/app/`) so a rename would not move folders;
+  with the manifest and the mover, a future rename is one command, so the
+  folders say what they hold. This supersedes rename plan step 0d.
+
+## 4. How the site gets its assets
+
+Options:
+
+| Option                                                 | For                                                                            | Against                                                                                                                                                                                  |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. `kit.files.assets` on one product folder            | No code                                                                        | One folder only; the site needs four products.                                                                                                                                           |
+| B. Vite aliases, `?url` and `import.meta.glob` imports | Already used for downloads (`getVersions.js`)                                  | Fingerprinted names break the app UI pages, which load sibling files relatively and are also loaded by the drivers; URLs change at each build; a whole tree cannot be imported this way. |
+| C. Vite plugin copying at build, serving in dev        | Live edits in dev                                                              | Prerender crawls before a late copy; two code paths unless one map drives both.                                                                                                          |
+| D. Generated static dir                                | One explicit public map; URLs independent of repository layout; excludes tests | One build step; dev needs a refresh path.                                                                                                                                                |
+
+Recommended: D, with C's dev middleware driven by the same map.
+`tools/build/build-site-static.cjs` assembles `.site-static/` (gitignored)
+from `manifest/paths.json` `public` (URL prefix, source anchor, include and
+exclude globs) and `src/site/static/`; `kit.files.assets` points there and
+`kit.files.src` to `src/site` (both options exist in SvelteKit 3.1.1).
+`predev` and `prebuild` run it; in dev a small Vite plugin serves the same
+map straight from the sources, so an edit shows without a rebuild. Copies,
+never junctions: a junction inside a worktree is what `git worktree remove`
+follows and deletes (see the worktree junction memory).
+
+Consequences:
+
+- The public URLs are a contract of the map, not of the folders: the first
+  version reproduces today's URLs exactly (`/ergopti_plus/_shared/ui/…`,
+  `/layouts/…`, `/ergopti/windows/*.exe`), and the proof of that commit is an
+  identical file list in `build/` minus the excluded tests. URL renames
+  (`/ergoptia/…`) then follow the rename plan's D4 with aliases in the map.
+- Tests and tools stop being published: about 7,600 driver test files leave
+  the deployed site.
+- `CNAME` keeps its byte check (`cmp src/site/static/CNAME build/CNAME`
+  through the paths env).
+
+## 5. Sequencing with the Ergoptia rename
+
+Recommended order:
+
+1. Preconditions: structure steps S35 to S38 landed on `dev`, outside a
+   release qualification (a `dev` push cancels its CI run).
+2. Paths phase 1 (this plan, section 1) together with rename phase 0a to 0c:
+   both create `manifest/`, extend `codegen-identifiers.cjs`, and add a
+   literal ratchet; one set of commits, two sources.
+3. Product moves (section 6) with the mover, straight to the final names
+   (`src/ergoptia`, not an intermediate `src/ergopti_plus`). Folder names
+   are internal, so they can precede the user-visible rename.
+4. Rename phase 1 (bridge release) also ships the drivers that read the
+   registry folder from the generated constant, which starts the remote
+   mirrors' window.
+5. Rename phase 3 (user-visible « Ergoptia ») and the URL changes; phase 4
+   closes both windows (old asset names and old raw paths) together.
+
+Moving before the rename would leave the folders named `src/ergopti_plus`;
+moving after it would make the rename edit thousands of literal paths that
+phase 1 is about to remove anyway.
+
+## 6. Batch migration mechanics and rollback
+
+Each batch is one `move-path.cjs --plan` run, one atomic commit, CI-green,
+with the site build file list compared with the previous one:
+
+| Batch | Moves                                                                                                                           | Main risk                                                                |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| M1    | `src/{routes,lib,app.html}` to `src/site/`; `kit.files.src`; `#lib/*` import                                                    | `enhanced:img` relative sources, the benchmark glob root                 |
+| M2    | Site-only assets (`img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico`) to `src/site/static/`; generated `.site-static/` | Deploy CNAME check                                                       |
+| M3    | `static/layouts/registry`, `static/corpus` to `src/shared/`; remote mirrors                                                     | Installed clients (mirror), source-run registry detection                |
+| M4    | `static/ergopti`, layout parts of `static/layouts`, `static/benchmarks`, `static/ergopti_plus/old` to `src/ergopti/`            | `linux-layout.yml` filters, the XKB and keylayout generators             |
+| M5    | Lab UI and its engine from `_shared/ui/layout_*` to `src/lab/`                                                                  | Cross-imports with app UI helpers (`a11y_prefs.js`, i18n), packaging     |
+| M6    | `static/ergopti_plus` to `src/ergoptia/`                                                                                        | Updater seals and source pins (reseal in the same commit), signing paths |
+| M7    | Remove the empty `static/`; the ratchet's legacy roots become `former`                                                          | None                                                                     |
+
+M5 is a split rather than a move: its own short step list (shared helpers
+first go to `src/shared/ui/`, then the pages move), reviewed like a
+structure step.
+
+Rollback: a batch is one commit, so `git revert` of that commit is the
+rollback; the mover's inverse plan (`--to` the old paths) is equivalent and
+is what the drill exercises. Generated outputs and `.site-static/` are
+regenerated, never reverted by hand. A batch already in a release is not
+reverted; the next batch fixes forward, since the mirrors keep old clients
+working.
+
+## 7. Decisions for the maintainer
+
+- **R1. `src/site` or `src/web`?** Recommended: `src/site`. « web » already
+  names the app's webview pages and `packages/hotstrings-web`, so it would be
+  ambiguous; « site » names exactly ergopti.fr.
+- **R2. Layout of `src/`?** Recommended: one folder per product
+  (`site`, `ergopti`, `ergoptia`, `lab`) plus `shared` for data read by
+  several products (layout catalogue, corpora); OS folders inside each
+  product. Alternative: OS at the top (`src/windows/{ergopti,ergoptia}`),
+  which splits each product and its shared code.
+- **R3. Where do generated artifacts live?** Recommended: committed outputs
+  stay in `_generated/` beside their consumers (AutoHotkey `#Include`, Lua
+  `require` and packaging need them in the runtime tree), with their paths
+  in the manifest; build-only outputs (`.site-static/`) are gitignored and
+  rebuilt. Alternative: one central `generated/` tree, which needs a second
+  include path per language.
+- **R4. Tests beside products or in a central tree?** Recommended: beside
+  products (`src/ergoptia/windows/tests`), as today: the runners, the
+  harness and the structure plan are built on it, and the public map keeps
+  them off the site. Repository gates stay in `tools/test`. Alternative: a
+  top-level `tests/<product>/`, which doubles every move.
+- **R5. Where does the paths manifest live?** Recommended: `manifest/` at the
+  root, with `products.json` moved there from `_shared/core/text/data/`
+  (amends rename plan 0a), because a path source cannot sit inside a path it
+  defines.
+- **R6. Keep `_shared` as a name?** Recommended: yes for this campaign; a
+  later one-command move to `shared` once phase 1 is done.
+- **R7. `packages/hotstrings-web` and `video/`?** Recommended: unchanged
+  roots (independent npm projects with their own lockfiles), listed in the
+  manifest like any root.
+- **R8. Remote raw paths after the window?** Recommended: mirrors for the D8
+  window, then serve the registry and install scripts from ergopti.fr
+  through the public map in a later release.
+
+## 8. Phase 1 commits
+
+1. `manifest/paths.json` with today's paths (values unchanged), resolvers for
+   Node, Python, Lua, AutoHotkey, shell and PowerShell, the generated outputs;
+   every output byte-identical where it replaces a literal.
+2. The ratchet with its measured baseline and self-test.
+3. Consumers by kind, one commit each, largest first: gate registries
+   (`verify-change.cjs`, `generators.cjs`, `lint-conventions.js`), Node
+   gates, CI workflows and generated path filters, Python, Lua, AutoHotkey
+   (hops included), shell and PowerShell, native builds and packaging, site,
+   Playwright, hooks and lint configs, path-keyed ledgers. Each lowers the
+   baseline.
+4. The mover and its documentation page.
+5. The rename drill (Linux in the common stage; Windows and macOS nightly).
+
+Phase 1 changes no path. It is done when the baseline is zero outside
+`literal_holders` and the drill is green on all three OS; only then does M1
+start.
