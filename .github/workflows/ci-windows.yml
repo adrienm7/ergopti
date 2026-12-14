@@ -2002,38 +2002,93 @@ jobs:
           }
 
       # The exe without the AI runtime (docs/design/windows-ai-parse-split.md,
-      # step 6) boots the same profile kind to readiness: its own receipt, a
-      # clean exit, no error logged, and the off port's boot line, which only
-      # ai/graph_off.ahk writes.
+      # step 6) boots on the shipped path. The full exe, configured with the AI
+      # switch and the agent mode off, records the AI-off menu snapshot once its
+      # tray is ready (ai/off_variant.ahk arms it on a timer after menu
+      # readiness, so its smoke holds readiness until acknowledged). The AI-off
+      # exe then boots the same configuration to readiness: its own receipt, a
+      # clean exit, the off port's boot line, which only ai/graph_off.ahk
+      # writes, the recorded snapshot served, and, as the full exe's smoke
+      # judges, no ERROR or FATAL line.
       - name: Smoke test compiled ErgoptiPlus_ai_off.exe
         shell: pwsh
-        timeout-minutes: 5
+        timeout-minutes: 6
         run: |
-          $exe = "$env:RUNNER_TEMP\package\ergopti_plus\windows\ErgoptiPlus_ai_off.exe"
+          $windows = "$env:RUNNER_TEMP\package\ergopti_plus\windows"
+          $full = Join-Path $windows 'ErgoptiPlus.exe'
+          $exe = Join-Path $windows 'ErgoptiPlus_ai_off.exe'
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "The package holds no ErgoptiPlus_ai_off.exe." }
+          # The shared catalogue of the production logger and folders names the
+          # log folder, the log files and the cache.
+          $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=c["app"]["folder_name"]; f=c["logs"]["files"]; print(json.dumps({"logs_segments":[v.replace("{app}",a) for v in c["logs"]["windows"]["segments"]],"cache_segments":[v.replace("{app}",a) for v in c["cache"]["windows"]["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\static\ergopti_plus\_shared\core\fs\data\paths\app_dirs.toml"
+          if ($LASTEXITCODE -ne 0) { throw "The native folder catalogue could not be read (python exit $LASTEXITCODE)." }
+          $catalog = $catalogJson | ConvertFrom-Json -ErrorAction Stop
           $launchRoot = Join-Path $env:RUNNER_TEMP ("ergopti-ai-off-" + [guid]::NewGuid().ToString('N'))
           $env:LOCALAPPDATA = Join-Path $launchRoot 'local-app-data'
-          $env:ERGOPTI_STARTUP_SMOKE_DIR = Join-Path $launchRoot 'startup'
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA -Force | Out-Null
+          # A smoke folder holds its boot's paths, logs and configuration
+          # (core/lifecycle/engine/boot.ahk); the cache holding the snapshot
+          # stays under the shared LOCALAPPDATA.
+          function New-AiOffProfile([string] $Name) {
+              $dir = Join-Path $launchRoot $Name
+              $config = Join-Path $dir 'config\autohotkey'
+              New-Item -ItemType Directory -Path $config -Force | Out-Null
+              [IO.File]::WriteAllText((Join-Path $config 'config.toml'),
+                  "[llm]`nenabled = false`nagent_mode = `"off`"`n", [Text.UTF8Encoding]::new($false))
+              return $dir
+          }
+          # A startup smoke writes its logs under its own folder, not LOCALAPPDATA.
+          function Read-SmokeLogs([string] $Dir) {
+              $logs = $Dir
+              foreach ($segment in $catalog.logs_segments) { $logs = Join-Path $logs $segment }
+              $unified = @(Get-ChildItem -LiteralPath $logs -Filter ($catalog.prefix + '2*' + $catalog.extension) -ErrorAction SilentlyContinue)
+              if ($unified.Count -eq 0) { throw "No daily log was written under $logs." }
+              $errors = @(Get-ChildItem -LiteralPath $Dir -Recurse -File -Filter ('*' + $catalog.extension) |
+                  Select-String -Pattern '\[(ERROR|FATAL)\]|the error window for' | ForEach-Object { "$($_.Path): $($_.Line)" })
+              return [pscustomobject]@{ Text = (($unified | Get-Content -Raw) -join "`n"); Errors = $errors }
+          }
+          # ai/off_variant.ahk AiOffVariant_SnapshotPath: the compiled snapshot.
+          $snapshot = $env:LOCALAPPDATA
+          foreach ($segment in $catalog.cache_segments) { $snapshot = Join-Path $snapshot $segment }
+          $snapshot = Join-Path $snapshot 'ai_off_menus.txt'
+
+          # 1/ The full exe records the snapshot, then is acknowledged.
+          $env:ERGOPTI_STARTUP_SMOKE_DIR = New-AiOffProfile 'full'
           $env:ERGOPTI_STARTUP_SMOKE_NONCE = [guid]::NewGuid().ToString('N')
-          New-Item -ItemType Directory -Path $env:LOCALAPPDATA, $env:ERGOPTI_STARTUP_SMOKE_DIR -Force | Out-Null
+          $env:ERGOPTI_STARTUP_SMOKE_ACK = '1'
+          $proc = Start-Process -FilePath $full -PassThru
+          try {
+              $ready = Join-Path $env:ERGOPTI_STARTUP_SMOKE_DIR 'ready.json'
+              $deadline = (Get-Date).AddSeconds(120)
+              while (-not (Test-Path -LiteralPath $ready) -and -not $proc.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 100 }
+              if (-not (Test-Path -LiteralPath $ready)) { throw "ErgoptiPlus.exe did not reach readiness (exited: $($proc.HasExited))." }
+              # The acknowledgement wait lasts 10 s (StartupSmokeAwaitObserver).
+              $deadline = (Get-Date).AddSeconds(8)
+              while (-not (Test-Path -LiteralPath $snapshot) -and -not $proc.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 100 }
+              if (-not (Test-Path -LiteralPath $snapshot)) { throw "ErgoptiPlus.exe recorded no AI-off menu snapshot at $snapshot." }
+              [IO.File]::WriteAllText((Join-Path $env:ERGOPTI_STARTUP_SMOKE_DIR 'ack.txt'), $env:ERGOPTI_STARTUP_SMOKE_NONCE, [Text.UTF8Encoding]::new($false))
+              if (-not $proc.WaitForExit(30000)) { throw "ErgoptiPlus.exe did not exit after its acknowledgement." }
+          } finally {
+              if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
+          }
+          $fullLogs = Read-SmokeLogs $env:ERGOPTI_STARTUP_SMOKE_DIR
+          if ($proc.ExitCode -ne 0 -or $fullLogs.Errors.Count -gt 0) {
+              $fullLogs.Errors | Select-Object -First 12 | Write-Host
+              throw "ErgoptiPlus.exe recording the snapshot exited $($proc.ExitCode) with $($fullLogs.Errors.Count) error line(s)."
+          }
+
+          # 2/ The AI-off exe boots the same configuration and serves the snapshot.
+          $env:ERGOPTI_STARTUP_SMOKE_DIR = New-AiOffProfile 'ai-off'
+          $env:ERGOPTI_STARTUP_SMOKE_NONCE = [guid]::NewGuid().ToString('N')
+          $env:ERGOPTI_STARTUP_SMOKE_ACK = $null
           $proc = Start-Process -FilePath $exe -PassThru
           if (-not $proc.WaitForExit(120000)) {
               Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
               throw "ErgoptiPlus_ai_off.exe did not reach readiness and exit within 120 s."
           }
-          # A startup smoke roots its logs in ERGOPTI_STARTUP_SMOKE_DIR, not in
-          # LOCALAPPDATA (core/lifecycle/engine/boot.ahk); the same shared
-          # catalogue as the production logger names the folder and the file.
-          $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"segments":[v.replace("{app}",c["app"]["folder_name"]) for v in w["segments"]],"prefix":f["unified_prefix"],"errors_prefix":f["errors_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\static\ergopti_plus\_shared\core\fs\data\paths\app_dirs.toml"
-          if ($LASTEXITCODE -ne 0) { throw "The native log catalogue could not be read (python exit $LASTEXITCODE)." }
-          $catalog = $catalogJson | ConvertFrom-Json -ErrorAction Stop
-          $logs = $env:ERGOPTI_STARTUP_SMOKE_DIR
-          foreach ($segment in $catalog.segments) { $logs = Join-Path $logs $segment }
-          $unified = @(Get-ChildItem -LiteralPath $logs -Filter ($catalog.prefix + '2*' + $catalog.extension) -ErrorAction SilentlyContinue)
-          if ($unified.Count -eq 0) { throw "ErgoptiPlus_ai_off.exe wrote no daily log under $logs." }
-          $logText = ($unified | Get-Content -Raw) -join "`n"
+          $offLogs = Read-SmokeLogs $env:ERGOPTI_STARTUP_SMOKE_DIR
           if ($proc.ExitCode -ne 0) {
-              Write-Host $logText
+              Write-Host $offLogs.Text
               throw "ErgoptiPlus_ai_off.exe exited $($proc.ExitCode)."
           }
           $receipt = Get-Content -LiteralPath (Join-Path $env:ERGOPTI_STARTUP_SMOKE_DIR 'ready.json') -Raw | ConvertFrom-Json
@@ -2043,16 +2098,17 @@ jobs:
               [IO.Path]::GetFullPath($receipt.executable) -ne [IO.Path]::GetFullPath($exe)) {
               throw "The AI-off readiness receipt is foreign or incomplete: $($receipt | ConvertTo-Json -Compress)"
           }
-          if ($logText -notmatch 'AI-off variant: the AI runtime is not loaded\.') {
+          if ($offLogs.Text -notmatch 'AI-off variant: the AI runtime is not loaded\.') {
               throw "ErgoptiPlus_ai_off.exe did not boot the AI-off port."
           }
-          $errors = @(Get-ChildItem -LiteralPath $logs -Filter ($catalog.errors_prefix + '*' + $catalog.extension) -ErrorAction SilentlyContinue |
-              Get-Content | Where-Object { $_.Trim() -ne '' })
-          if ($errors.Count -gt 0) {
-              $errors | Select-Object -First 12 | Write-Host
-              throw "ErgoptiPlus_ai_off.exe reached readiness with $($errors.Count) error line(s)."
+          if ($offLogs.Text -match 'No AI-off menu snapshot serves this start') {
+              throw "ErgoptiPlus_ai_off.exe did not serve the snapshot the full exe recorded."
           }
-          Write-Host "OK: ErgoptiPlus_ai_off.exe reached input/menu readiness without the AI runtime and exited cleanly."
+          if ($offLogs.Errors.Count -gt 0) {
+              $offLogs.Errors | Select-Object -First 12 | Write-Host
+              throw "ErgoptiPlus_ai_off.exe reached readiness with $($offLogs.Errors.Count) error line(s)."
+          }
+          Write-Host "OK: ErgoptiPlus_ai_off.exe served the recorded snapshot, reached input/menu readiness without the AI runtime and exited cleanly."
 
       - name: Qualify compiled prior-release upgrade and installed full save
         shell: pwsh

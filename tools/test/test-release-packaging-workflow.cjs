@@ -2726,9 +2726,10 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 }
 // ARCHIVE_TEMPORARY_CLEANUP_CONTROLS_END
 
-// The AI-off smoke reads the logs where a startup smoke writes them: under
-// ERGOPTI_STARTUP_SMOKE_DIR. Read from LOCALAPPDATA it found no log, so its
-// boot-line check failed on every run while the exe was fine.
+// The AI-off smoke runs the shipped path and judges it as the full exe's smoke
+// does. It read its logs under LOCALAPPDATA, where a startup smoke writes none,
+// then counted the warnings of a start no full exe had prepared: the missing
+// menu snapshot and a shared runner's boot budget.
 {
 	let aiOff = null;
 	try {
@@ -2737,14 +2738,34 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		errors.push('the AI-off exe smoke must run exactly once: ' + error.message);
 	}
 	if (aiOff !== null) {
-		if (!/\$logs = \$env:ERGOPTI_STARTUP_SMOKE_DIR\n/.test(aiOff))
-			errors.push('the AI-off smoke must read its logs under ERGOPTI_STARTUP_SMOKE_DIR');
+		const snapshotOwner = fs.readFileSync(
+			path.join(root, 'static/ergopti_plus/windows/ai/off_variant.ahk'),
+			'utf8'
+		);
+		const checks = [
+			[
+				/Read-SmokeLogs \$env:ERGOPTI_STARTUP_SMOKE_DIR\n/,
+				'read its logs under ERGOPTI_STARTUP_SMOKE_DIR'
+			],
+			[/app_dirs\.toml/, 'name its folders from the shared app_dirs catalogue'],
+			[/No daily log was written/, 'fail when no daily log was written'],
+			[
+				/ERGOPTI_STARTUP_SMOKE_ACK = '1'/,
+				'hold the full exe past readiness until its snapshot is recorded'
+			],
+			[/'ai_off_menus\.txt'/, 'wait for the snapshot file the driver writes'],
+			[/No AI-off menu snapshot serves this start/, 'refuse a start that served no snapshot'],
+			[
+				/'\\\[\(ERROR\|FATAL\)\\\]\|the error window for'/,
+				"judge error lines as the full exe's smoke does"
+			]
+		];
+		for (const [pattern, duty] of checks)
+			if (!pattern.test(aiOff)) errors.push(`the AI-off smoke must ${duty}`);
 		if (/LOCALAPPDATA[^\n]*logs/i.test(aiOff))
 			errors.push('the AI-off smoke must not look for its logs under LOCALAPPDATA');
-		if (!aiOff.includes('app_dirs.toml'))
-			errors.push('the AI-off smoke must name its log folder from the shared app_dirs catalogue');
-		if (!/wrote no daily log/.test(aiOff))
-			errors.push('the AI-off smoke must fail when no daily log was written');
+		if (!snapshotOwner.includes('"ai_off_menus.txt"'))
+			errors.push('the AI-off smoke waits for a snapshot file ai/off_variant.ahk no longer writes');
 	}
 }
 
