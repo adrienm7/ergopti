@@ -4,7 +4,7 @@ This file is the single place to resume the phase 2 structure migration
 (docs/design/structure-plan.md) from this branch alone. It is updated in the
 same commit as each step or checkpoint. Times are Paris time.
 
-## Where things stand (2026-12-13)
+## Where things stand (2026-12-14)
 
 - S01 to S30 and S32 to S34 are on dev (S28 in `7c8ee55f6f..c478f09635`;
   S29 in `052508aeb8..2c47d145ff`; S30 step 5b87362ca5 and its follow-up;
@@ -15,11 +15,18 @@ same commit as each step or checkpoint. Times are Paris time.
   moves a file out of its folder (S35, updater), and the Linux auto-click and
   OCR capture actions, which had no home, go to `shortcuts/engine/actions/`
   in S33. S35 emptied `modules/`, `ui/` and `infra/` in every driver and
-  retired the Linux modules README. Next: S38. Step keys are names
+  retired the Linux modules README. S38 was the last step: phase 2 is
+  complete and its TODO item is closed. Step keys are names
   (`--from layouts --to layouts`), not S numbers.
-- S35, S36 and S37 are committed on `fix/todo-structure2` with their
+- S35 to S38 are committed on `fix/todo-structure2` with their
   follow-ups; they land after the v1.1.5 qualification, since a dev push
   cancels its CI run.
+- What S38 taught:
+  - a local copy of the test runner's preamble (a scratch runner) carries
+    the old support module names too: update it before reading a mass
+    failure as step fallout;
+  - test-owned literals under `tests/support/` name test files, so the
+    pinned-read gate exempts them as it exempts `tests/fixtures/`.
 - What S37 taught:
   - the Linux hardware runners find the driver from their own location
     (`dirname "$0"/../..`, `Path(__file__).parents[N]`, `__dirname`), so a
