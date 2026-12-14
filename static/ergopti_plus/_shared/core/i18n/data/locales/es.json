@@ -3578,6 +3578,7 @@
 	"menu.tapholds.owned_close_failed": "⚠️ Tap-holds desactivados: no se pudo cerrar tu Karabiner-Elements; ciérralo desde su icono de la barra de menús",
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holds desactivados: no se pudo descargar el motor de reasignación de Ergopti; comprueba la conexión y recarga Ergopti",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holds desactivados: a esta versión de Ergopti le falta su módulo de captura del teclado o no pudo iniciarse; actualiza o reinstala Ergopti",
+	"menu.tapholds.owned_identity_refused": "⚠️ Tap-holds desactivados: el motor de reasignación instalado en este Mac no es el de esta versión de Ergopti (instalación antigua o dañada); reinstálalo con la línea de abajo",
 	"menu.tapholds.open_login_items": "Abrir los ajustes de Ítems de inicio…",
 	"menu.tapholds.show_login_items_steps": "Mostrar los pasos para permitir ErgoptiPlus…",
 	"menu.tapholds.saved_until_guardian": "💾 Ajustes del teclado guardados: se aplicarán en cuanto ErgoptiPlus esté permitido en Ítems de inicio (haz clic para abrir los ajustes).",

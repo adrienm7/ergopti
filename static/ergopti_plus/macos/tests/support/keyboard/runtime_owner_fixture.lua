@@ -117,7 +117,7 @@ function M.new_world()
 		capture = {
 			start = function(options)
 				world.calls.capture_start[#world.calls.capture_start + 1] = options
-				return world.capture_accepts
+				return world.capture_accepts, world.capture_refusal
 			end,
 			stop = function(callback)
 				world.calls.capture_stop = world.calls.capture_stop + 1

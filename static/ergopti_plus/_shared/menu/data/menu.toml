@@ -1820,6 +1820,16 @@ i18n = "menu.tapholds.owned_capture_refused"
 platforms = ["hs"]
 unavailable = "hide"
 
+# An installed runtime the capture's identity proof refused (an older or
+# damaged install): the install row follows, and its administrator shell
+# retires the old runtime before publishing the pinned one.
+[[menu.tap_hold_owned_identity_refused_rows]]
+type = "label"
+id = "tap_hold_owned_identity_refused"
+i18n = "menu.tapholds.owned_identity_refused"
+platforms = ["hs"]
+unavailable = "hide"
+
 [[menu.tap_hold_key_rows]]
 type = "include"
 section = "tap_hold_key_head"

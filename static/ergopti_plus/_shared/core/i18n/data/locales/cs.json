@@ -3578,6 +3578,7 @@
 	"menu.tapholds.owned_close_failed": "⚠️ Tap-holdy jsou vypnuté: váš Karabiner-Elements nešlo zavřít; ukončete ho z jeho ikony na řádku nabídek",
 	"menu.tapholds.owned_fetch_failed": "⚠️ Tap-holdy jsou vypnuté: přemapovací jádro Ergopti nešlo stáhnout; zkontrolujte připojení a znovu načtěte Ergopti",
 	"menu.tapholds.owned_capture_refused": "⚠️ Tap-holdy jsou vypnuté: této verzi Ergopti chybí modul pro zachytávání klávesnice, nebo ho nešlo spustit; aktualizujte nebo znovu nainstalujte Ergopti",
+	"menu.tapholds.owned_identity_refused": "⚠️ Tap-holdy jsou vypnuté: přemapovací modul nainstalovaný na tomto Macu není ten, který používá tato verze Ergopti (starší nebo poškozená instalace); přeinstalujte ho řádkem níže",
 	"menu.tapholds.open_login_items": "Otevřít nastavení Položek přihlášení…",
 	"menu.tapholds.show_login_items_steps": "Zobrazit kroky k povolení ErgoptiPlus…",
 	"menu.tapholds.saved_until_guardian": "💾 Nastavení klávesnice uloženo: projeví se, jakmile bude ErgoptiPlus povolen v Položkách přihlášení (kliknutím otevřete nastavení).",

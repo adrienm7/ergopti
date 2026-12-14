@@ -59,12 +59,15 @@ M.ACQUIRE_REFUSED = "the native owner refused to be acquired"
 --- left is still ending. The module reclaims that owner by itself once the child
 --- is gone (field reports 2026-12-08 and 2026-12-09), so the caller retries.
 M.ACQUIRE_RETIRING = "the capture of an earlier reload of this process is still ending"
+--- The native refusal of an app, installed runtime or process that failed the
+--- identity proof; the capture port reports it apart so a reinstall is offered.
+M.ACQUIRE_IDENTITY = "identity"
 --- The native refusal reasons and the text each one is reported with.
 M.ACQUIRE_REASONS = {
 	retiring = M.ACQUIRE_RETIRING,
 	held = "this Lua VM already holds the native owner",
 	reclaim_refused = "the descriptors an earlier reload left could not be closed",
-	identity = "the signed app, its installed runtime or this running process failed the identity proof",
+	[M.ACQUIRE_IDENTITY] = "the signed app, its installed runtime or this running process failed the identity proof",
 	allocation = "the native owner's Lua handle could not be allocated",
 }
 
@@ -421,14 +424,14 @@ function M.new(dependencies)
 	local function native_owner()
 		if owner then return owner end
 		local value, reason = resolution()
-		if not value then return nil, reason, false end
+		if not value then return nil, reason, false, nil end
 		local candidate, code = value.native.acquire()
 		if candidate == nil then
 			local text = M.ACQUIRE_REASONS[code]
 			if text == nil then
 				text = code == nil and M.ACQUIRE_REFUSED or (M.ACQUIRE_REFUSED .. " (" .. tostring(code) .. ")")
 			end
-			return nil, text, code == "retiring"
+			return nil, text, code == "retiring", code
 		end
 		owner = candidate
 		live_owners[owner] = true
@@ -450,10 +453,11 @@ function M.new(dependencies)
 	--- @return boolean acquired True once this port holds the native owner.
 	--- @return string|nil reason Why it is not held, from `M.ACQUIRE_REASONS` or the resolution.
 	--- @return boolean transient True only for `M.ACQUIRE_RETIRING`, which a later attempt may pass.
+	--- @return string|nil code The native refusal token (a key of `M.ACQUIRE_REASONS`), nil otherwise.
 	function port.acquire()
-		local source, why, transient = native_owner()
+		local source, why, transient, code = native_owner()
 		if source ~= nil then return true end
-		return false, why, transient == true
+		return false, why, transient == true, code
 	end
 
 	--- The `spawn` port physical_capture expects.

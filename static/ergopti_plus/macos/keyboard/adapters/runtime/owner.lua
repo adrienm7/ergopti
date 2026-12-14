@@ -71,6 +71,10 @@ M.READY_TIMEOUT_SEC = 30
 M.CAPTURE_STARTING = STATE.STARTING
 M.CAPTURE_ADMITTED = STATE.ADMITTED
 M.CAPTURE_STOPPED = STATE.STOPPED
+--- The capture port's refusal when the native owner fails its identity proof:
+--- the installed runtime is not the one this app admits (an older or damaged
+--- install), so the install that retires and replaces it is offered.
+M.CAPTURE_IDENTITY_REFUSED = "identity_refused"
 
 --- Stable reasons of the `unavailable` and `failed` states.
 M.REASON = {
@@ -88,6 +92,7 @@ M.REASON = {
 	CONFIG_MISSING = "owned_configuration_missing",
 	ARTIFACT_FETCH_FAILED = "artifact_fetch_failed",
 	CAPTURE_REFUSED = "capture_start_refused",
+	CAPTURE_IDENTITY = "capture_identity_refused",
 	CAPTURE_LOST = "capture_lost",
 	CAPTURE_TIMEOUT = "capture_start_timeout",
 	TIMER_REFUSED = "readiness_timer_refused",
@@ -112,6 +117,7 @@ M.USER_BLOCKS = {
 	[REASON.OTHER_STILL_RUNNING] = true,
 	[REASON.ARTIFACT_FETCH_FAILED] = true,
 	[REASON.CAPTURE_REFUSED] = true,
+	[REASON.CAPTURE_IDENTITY] = true,
 }
 
 local PORT_FUNCTIONS = {
@@ -548,7 +554,17 @@ function M.ensure_peers(on_ready)
 	ready_waiters[#ready_waiters + 1] = on_ready
 	Logger.start(LOG, "Requesting the physical capture and, through it, the runtime's Console…")
 	local pinned = ports.artifact.pinned()
-	local accepted = type(pinned) == "table" and ports.capture.start(pinned.capture)
+	local accepted, refusal = false, nil
+	if type(pinned) == "table" then accepted, refusal = ports.capture.start(pinned.capture) end
+	if accepted ~= true and refusal == M.CAPTURE_IDENTITY_REFUSED then
+		-- The installed runtime is not the one this app admits (field report 2026-12-14,
+		-- v1.1.5 over a runtime a dev build installed): the install retires and replaces it.
+		set_state(STATE.FAILED, REASON.CAPTURE_IDENTITY,
+			"The installed runtime failed the capture's identity proof; reinstalling it replaces it.")
+		Logger.warn(LOG, "Owned runtime refused by the capture's identity proof: its reinstall is offered.")
+		flush_waiters(false, REASON.CAPTURE_IDENTITY)
+		return true
+	end
 	if accepted ~= true then
 		set_state(STATE.FAILED, REASON.CAPTURE_REFUSED, "The physical capture refused to start.")
 		Logger.error(LOG, "Owned runtime physical capture refused to start.")

@@ -152,6 +152,21 @@ helpers.describe("owned runtime owner: the capture request", function()
 		helpers.assert_eq(world.calls.capture_stop, 0, "a capture that never started is not stopped")
 	end)
 
+	-- Field report 2026-12-14: v1.1.5 over a runtime an earlier build installed
+	-- failed the identity proof as a bare capture refusal, with no fix offered.
+	helpers.it("names an identity refusal as a user block the reinstall resolves", function()
+		local owner, world = admitted(function(w)
+			w.capture_accepts = false
+			w.capture_refusal = package.loaded["keyboard.adapters.runtime.owner"].CAPTURE_IDENTITY_REFUSED
+		end)
+		local record = start_peers(owner)
+		helpers.assert_eq(record.calls[1], { false, "capture_identity_refused" })
+		helpers.assert_eq(owner.status().state, "failed")
+		helpers.assert_eq(owner.USER_BLOCKS.capture_identity_refused, true)
+		helpers.assert_eq(require("keyboard.engine").OWNED_INSTALL_REASONS.capture_identity_refused, true)
+		helpers.assert_eq(#world.calls.timers, 0)
+	end)
+
 	helpers.it("fails once, and revokes the capture, when no stream is admitted in time", function()
 		local owner, world = admitted()
 		local record = start_peers(owner)

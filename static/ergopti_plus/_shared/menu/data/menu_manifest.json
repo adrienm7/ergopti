@@ -1991,6 +1991,17 @@
 			"unavailable": "hide"
 		}
 	],
+	"tap_hold_owned_identity_refused_rows": [
+		{
+			"type": "label",
+			"id": "tap_hold_owned_identity_refused",
+			"i18n": "menu.tapholds.owned_identity_refused",
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
+		}
+	],
 	"tap_hold_key_rows": [
 		{
 			"type": "include",

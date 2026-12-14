@@ -135,6 +135,32 @@ helpers.describe("owned runtime ports", function()
 		assert(ok, failure)
 	end)
 
+	-- Field report 2026-12-14: an installed runtime the identity proof refused settles
+	-- as failed, and only the « unavailable » state offered the install.
+	helpers.it("offers the reinstall once for a failed identity proof", function()
+		load_ports(function() return 0, "" end)
+		local Ports = package.loaded["diagnostics.adapters.runtime_owner_ports"]
+		local saved = {}
+		for _, name in ipairs({ "keyboard.engine", "core.timing.engine.deferred_work", "ai.ui.owned_runtime_install" }) do
+			saved[name] = package.loaded[name]
+		end
+		local offers, deferred = 0, {}
+		package.loaded["keyboard.engine"] = { OWNED_INSTALL_REASONS = { capture_identity_refused = true } }
+		package.loaded["core.timing.engine.deferred_work"] = { after = function(_, fn) deferred[#deferred + 1] = fn; return true end }
+		package.loaded["ai.ui.owned_runtime_install"] = { open = function() offers = offers + 1; return true end }
+		local ok, failure = pcall(function()
+			local observe = Ports.automatic_observer(function() end)
+			observe("failed", "capture_identity_refused")
+			helpers.assert_eq(#deferred, 1)
+			deferred[1]()
+			helpers.assert_eq(offers, 1)
+			observe("failed", "capture_lost")
+			helpers.assert_eq(#deferred, 1, "a lost capture is not an install reason")
+		end)
+		for name, value in pairs(saved) do package.loaded[name] = value end
+		assert(ok, failure)
+	end)
+
 	-- The owner judges the system extension listing, which reports the driver
 	-- extension's version (1.8.0), never pqrs' package version (8.5.0).
 	helpers.it("hands the owner the shipped pin: the driver extension version and the capture declaration", function()
