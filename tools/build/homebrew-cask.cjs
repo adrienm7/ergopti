@@ -100,13 +100,25 @@ function appDirsConstant(name) {
 
 // The Ergopti folders --zap removes: the support root, which holds paths.toml
 // and the managed runtimes, the default configuration folder (outside the root
-// since 2026-12-01), then the logs and the cache
+// since 2026-12-01), the logs and the cache, then the per-user folder of the
+// owned Karabiner runtime while that runtime is still compiled with a folder
+// other than the support root (its karabiner home lives there)
+const SUPPORT_HOME = appDirsConstant('kMacOSSupportHomeRelativePath');
+const OWNED_RUNTIME_HOME = SUPPORT_HOME.replace(
+	/[^/]+$/,
+	appDirsConstant('kMacOSOwnedRuntimeFolderName')
+);
 const ZAP_FOLDERS = [
-	'kMacOSSupportHomeRelativePath',
-	'kMacOSConfigHomeRelativePath',
-	'kMacOSLogsHomeRelativePath',
-	'kMacOSCacheHomeRelativePath'
-].map((name) => `~/${appDirsConstant(name)}`);
+	...new Set([
+		SUPPORT_HOME,
+		...[
+			'kMacOSConfigHomeRelativePath',
+			'kMacOSLogsHomeRelativePath',
+			'kMacOSCacheHomeRelativePath'
+		].map(appDirsConstant),
+		OWNED_RUNTIME_HOME
+	])
+].map((relative) => `~/${relative}`);
 
 // Oldest macOS the bundle declares (LSMinimumSystemVersion 11.0)
 const MINIMUM_MACOS = ':big_sur';

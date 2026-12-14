@@ -88,9 +88,9 @@ module.exports = [
 			const strings = await (await fetch('../../core/i18n/data/locales/fr.json')).json();
 			window.initData({
 				configDir: 'D:\\Ergopti\\config\\',
-				defaultConfigDir: 'C:\\Users\\me\\AppData\\Roaming\\ErgoptiPlus\\',
-				logsDir: 'C:\\Users\\me\\AppData\\Roaming\\ErgoptiPlus\\logs\\',
-				defaultLogsDir: 'C:\\Users\\me\\AppData\\Roaming\\ErgoptiPlus\\logs\\',
+				defaultConfigDir: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\',
+				logsDir: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\logs\\',
+				defaultLogsDir: 'C:\\Users\\me\\AppData\\Local\\Ergopti\\logs\\',
 				strings
 			});
 		},

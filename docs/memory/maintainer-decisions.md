@@ -5,6 +5,26 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## One user folder name: « Ergopti » everywhere (2026-12-14)
+
+Decided by the maintainer on 2026-12-14 after his Mac showed both
+`~/Library/Application Support/Ergopti` and `…/ErgoptiPlus`: every user-level
+folder Ergopti writes is named from the one app_dirs constant (`Ergopti` on
+macOS and Windows, `ergopti` under XDG on Linux), never side by side with an
+older name. The configuration stays in `~/.config/ergopti` on macOS (as on
+Linux), and a `ConfigDirPath` override in paths.toml is the user's and is never
+moved; Windows keeps `%LOCALAPPDATA%\Ergopti\config`. Mechanism: the macOS
+legacy folder migration empties every entry of the old user support folder
+into the Ergopti root (a taken name goes to `before-folder-migration/` with a
+warning, so no two live copies remain) and removes it; the one entry left is
+the owned Karabiner runtime's per-user `karabiner` home while
+`[owned_runtime.macos] folder_name` still names the old folder, because the
+pinned runtime artifact compiles that path. When the rebuilt runtime names the
+Ergopti root, that entry moves by itself, the cask zap drops the extra folder,
+and `tools/test/test-legacy-folder-names.cjs` starts refusing every user-level
+old spelling. The system folder `/Library/Application Support/<owned folder>`
+is renamed separately with that runtime rebuild.
+
 ## Degraded but working hotstrings draw no status dot (2026-12-14)
 
 Decided by the maintainer on 2026-12-14, replacing for this case the red dot

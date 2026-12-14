@@ -60,13 +60,13 @@ return {
 	},
 	owned_runtime = {
 		macos_folder_name = "ErgoptiPlus",
+		macos_user_config_folder = "karabiner",
 	},
 	migration = {
 		backup_suffix = ".before-folder-migration",
 		backup_folder = "before-folder-migration",
 		macos = {
 			legacy_support_relative = "Library/Application Support/ErgoptiPlus",
-			moved_support_entries = { "paths.toml", "RemapRuntime" },
 			legacy_config_relative = ".config/ergopti_plus",
 			previous_config_relative = "Library/Application Support/Ergopti/config",
 			config_moved_marker = "config-moved-to-dot-config.txt",

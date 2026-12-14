@@ -83,12 +83,14 @@ contract (macOS, Linux) and by
 Drivers:
 
 - **macOS** `core/fs/adapters/legacy_folder_migration.lua`, from `init.lua` before
-  `config_paths`: paths.toml and RemapRuntime of `ErgoptiPlus/`,
-  `~/.config/ergopti_plus` to `Ergopti/config`, and every entry of
-  `~/Library/Logs/ergopti_plus`, `~/Library/Caches/ergopti_plus` and
-  `~/Library/Application Support/ergopti_plus`. The locks, LeaseGuardian and
-  pty-sources of `ErgoptiPlus/` stay for a build that may still run until the
-  next login, and `ErgoptiPlus/karabiner` is the owned runtime.
+  `config_paths`: every entry of `ErgoptiPlus/` (paths.toml, RemapRuntime and,
+  since 2026-12-14, the stale locks, LeaseGuardian and pty-sources too), then
+  the emptied folder is removed; `~/.config/ergopti_plus` to `~/.config/ergopti`,
+  and every entry of `~/Library/Logs/ergopti_plus`,
+  `~/Library/Caches/ergopti_plus` and `~/Library/Application Support/ergopti_plus`.
+  Only `ErgoptiPlus/karabiner`, the owned runtime's home, stays while
+  `[owned_runtime.macos] folder_name` names that folder; it moves once the
+  rebuilt runtime names the Ergopti root.
 - **Linux** `settings/engine/migration/legacy_folder_migration.lua`, from `ergopti_hotstrings.lua`
   before the logger sink: each XDG base's `ergopti_plus` merges into its
   `ergopti`; the backup is `<base>/ergopti/before-folder-migration/`.
@@ -119,9 +121,8 @@ up whole, at every boot of the newer one.
 - **macOS:** after the first launch, `~/Library/Application Support/Ergopti/`
   holds `paths.toml` and `RemapRuntime/`, and the configuration is in
   `~/.config/ergopti/` (see the 2026-12-01 move below); the old Logs, Caches and
-  `ergopti_plus` support folders are gone; delete the stale `launcher.lock`,
-  `write-locks`, `pty-sources` and `LeaseGuardian` in `ErgoptiPlus/` after the
-  next login and keep `ErgoptiPlus/karabiner`.
+  `ergopti_plus` support folders are gone; `ErgoptiPlus/` holds only
+  `karabiner` (the owned runtime's home, until its rebuild) or is gone.
 - **Linux:** `~/.config/ergopti_plus`, `~/.local/state/ergopti_plus` and
   `~/.local/share/ergopti_plus` are gone; the daemon log lists each move;
   delete the old ETag files `~/.cache/ergopti_updater_etag_*.txt`.

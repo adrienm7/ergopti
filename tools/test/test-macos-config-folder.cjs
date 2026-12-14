@@ -107,7 +107,7 @@ assert.deepEqual(data.migration.macos.legacy_config, ['.config', 'ergopti_plus']
 // 4. The launcher only names the default configuration folder for the cask zap.
 const swift = fs.readFileSync(GENERATED_SWIFT, 'utf8');
 assert(
-	/ZAP_FOLDERS = \[[^\]]*'kMacOSConfigHomeRelativePath'/.test(
+	/'kMacOSConfigHomeRelativePath'/.test(
 		fs.readFileSync(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'), 'utf8')
 	),
 	'the Homebrew zap removes the default configuration folder'

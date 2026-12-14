@@ -287,6 +287,11 @@ const ownedRuntimeFolder = requireString(
 	'folder_name',
 	'owned_runtime.macos'
 );
+const ownedRuntimeUserConfigFolder = requireString(
+	requireTable('owned_runtime.macos'),
+	'user_config_folder',
+	'owned_runtime.macos'
+);
 
 const migrationTable = requireTable('migration');
 const migrationMacos = requireTable('migration.macos');
@@ -299,11 +304,6 @@ const migration = {
 		legacySupportRelative: support.macos.relative.replace(
 			new RegExp(`${folderName}$`),
 			requireString(migrationMacos, 'legacy_support_folder', 'migration.macos')
-		),
-		movedSupportEntries: requireSegments(
-			migrationMacos,
-			'moved_support_entries',
-			'migration.macos'
 		),
 		legacyConfigRelative: requireSegments(migrationMacos, 'legacy_config', 'migration.macos').join(
 			'/'
@@ -461,13 +461,13 @@ function emitLua() {
 		'\t},\n' +
 		'\towned_runtime = {\n' +
 		`\t\tmacos_folder_name = ${luaStr(ownedRuntimeFolder)},\n` +
+		`\t\tmacos_user_config_folder = ${luaStr(ownedRuntimeUserConfigFolder)},\n` +
 		'\t},\n' +
 		'\tmigration = {\n' +
 		`\t\tbackup_suffix = ${luaStr(migration.backupSuffix)},\n` +
 		`\t\tbackup_folder = ${luaStr(migration.backupFolder)},\n` +
 		'\t\tmacos = {\n' +
 		`\t\t\tlegacy_support_relative = ${luaStr(migration.macos.legacySupportRelative)},\n` +
-		`\t\t\tmoved_support_entries = { ${migration.macos.movedSupportEntries.map(luaStr).join(', ')} },\n` +
 		`\t\t\tlegacy_config_relative = ${luaStr(migration.macos.legacyConfigRelative)},\n` +
 		`\t\t\tprevious_config_relative = ${luaStr(migration.macos.previousConfigRelative)},\n` +
 		`\t\t\tconfig_moved_marker = ${luaStr(migration.macos.configMovedMarker)},\n` +

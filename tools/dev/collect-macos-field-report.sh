@@ -434,6 +434,14 @@ step proxy sh -c 'scutil --proxy | sed -nE "s/^ *([A-Za-z]+Enable) : ([0-9]+)$/\
 step crash_reports sh -c 'names="$(find "${HOME}/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -maxdepth 2 -type f -mtime -1 2>/dev/null | sed "s#.*/##" | grep -iE "^(ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|python|uv)[-_. ]")"; [ -n "$names" ] && printf "%s\n" "$names" || echo "no crash report today"'
 step launch_agents sh -c 'ls "${HOME}/Library/LaunchAgents" /Library/LaunchAgents /Library/LaunchDaemons 2>/dev/null | grep -iE "ergopti|pqrs|karabiner|ollama|hammerspoon" || echo "none"'
 step disk sh -c 'df -h / "${TMPDIR:-/tmp}" | sed "s#${HOME}#~#g"'
+# One user folder name (maintainer decision of 2026-12-14): every user-level
+# folder named after the app, in any case or with "Plus", so a split between
+# Ergopti and an older name left by the migration shows here.
+step user_folders sh -c '
+	for base in "${HOME}/Library/Application Support" "${HOME}/Library/Logs" "${HOME}/Library/Caches" "${HOME}/.config"; do
+		find "$base" -maxdepth 1 -iname "ergopti*" 2>/dev/null | sed "s#${HOME}#~#"
+	done
+'
 # Ergopti's own Karabiner runtime (ADR 011) without the app: both launchd jobs,
 # the installed files, the DriverKit approval, the verified download and the
 # signing authority of the installed app (the install needs a certificate).

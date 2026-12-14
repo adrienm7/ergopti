@@ -86,7 +86,7 @@ import Foundation
 
 let probeVersion = "v5"
 let layoutsDirectory = NSString(string: "~/Library/Keyboard Layouts").expandingTildeInPath
-let keepStateDirectory = NSString(string: "~/Library/Caches/ErgoptiPlus-tis-probe").expandingTildeInPath
+let keepStateDirectory = NSString(string: "~/Library/Caches/Ergopti/tis-probe").expandingTildeInPath
 let keepStatePath = keepStateDirectory + "/keep.plist"
 let keyCodeQ: UInt16 = 12
 let pidTag = "EPProbe\(getpid())"

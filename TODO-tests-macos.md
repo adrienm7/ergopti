@@ -293,10 +293,11 @@ Hands needed:
       reduce.
 - [ ] <!-- field-point: one_folder_name --> One folder name
       ([handoff](docs/tooling/one-folder-name-handoff.md#what-the-maintainer-checks-on-each-machine)): after the first
-      launch, `~/Library/Application Support/Ergopti/` holds `paths.toml`, `config/` and `RemapRuntime/`, the old
-      Logs, Caches and `ergopti_plus` support folders are gone, the stale `ErgoptiPlus/` entries are deleted after the
-      next login and `ErgoptiPlus/karabiner` is kept; the migration is removed only once the maintainer's machines
-      pass.
+      launch, `~/Library/Application Support/Ergopti/` holds `paths.toml` and `RemapRuntime/`, the configuration is
+      in `~/.config/ergopti/` (or the custom `ConfigDirPath`, untouched), the old Logs, Caches and `ergopti_plus`
+      support folders are gone, and `ErgoptiPlus/` holds nothing but `karabiner` (the owned runtime's home, until its
+      rebuild) or is gone; the field report's `user_folders` step lists them; the migration is removed only once the
+      maintainer's machines pass.
 - [ ] <!-- field-point: accessibility_voiceover --> **Accessibility with VoiceOver** ([audit](docs/audits/accessibility/README.md)): CI now covers the web windows (VoiceOver in `accessibility.yml`) and the update panel's tree and Full Keyboard Access walk (`UpdatePromptAccessibilityTests.swift`); this check keeps the menu-bar item and the running driver's announcements. 1. The menu-bar item
       (VO+M then the extras): VO says « Ergopti+ », and « Ergopti+ (en pause) » once paused (its tooltip, set
       since the third pass); the first menu row (the canvas pill) is read by its text, « Ergopti+ » or

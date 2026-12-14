@@ -237,6 +237,10 @@ managed_ollama_folder_name = "ollama"
 # Renaming it needs a new runtime build and artifact pin, so it is kept until
 # that rebuild (docs/tooling/one-folder-name-handoff.md).
 folder_name = "ErgoptiPlus"
+# The per-user configuration home of that runtime, a child of
+# ~/Library/Application Support/<folder_name>. While folder_name is still the
+# old support folder, the macOS migration leaves this one entry where it is.
+user_config_folder = "karabiner"
 
 # =====================================
 # =====================================
@@ -258,12 +262,12 @@ backup_suffix = ".before-folder-migration"
 backup_folder = "before-folder-migration"
 
 [migration.macos]
-# ~/Library/Application Support/<legacy_support_folder>/<entry> moves to the
-# same entry of the support root. Only these entries are moved: the others are
-# runtime state of a build that may still run until the next login (locks, the
-# lease guardian, the PTY sources), or the owned runtime kept above.
+# Every entry of ~/Library/Application Support/<legacy_support_folder> moves
+# to the same entry of the support root (maintainer decision, 2026-12-14: one
+# user folder, never Ergopti and ErgoptiPlus side by side), and the emptied old
+# folder is removed. The one exception is the owned runtime's
+# user_config_folder while [owned_runtime.macos] still names this folder.
 legacy_support_folder = "ErgoptiPlus"
-moved_support_entries = ["paths.toml", "RemapRuntime"]
 # The old default configuration folder, relative to HOME.
 legacy_config = [".config", "ergopti_plus"]
 # The default configuration folder before 2026-12-01, relative to HOME: it moves

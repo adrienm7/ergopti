@@ -384,7 +384,7 @@ module.exports = [
 		bridge: 'hsOnboarding',
 		host: async function (message) {
 			if (!message || typeof message !== 'object') return;
-			const root = 'C:\\Users\\me\\AppData\\Roaming\\ErgoptiPlus\\';
+			const root = 'C:\\Users\\me\\AppData\\Local\\Ergopti\\';
 			if (message.action === 'ready') {
 				const strings = await (await fetch('../../core/i18n/data/locales/fr.json')).json();
 				window.initData({

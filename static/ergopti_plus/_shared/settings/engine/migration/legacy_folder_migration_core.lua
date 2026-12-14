@@ -157,7 +157,7 @@ end
 --- A folder that cannot be listed is a refusal, not an empty folder: its
 --- entries stay where they are and the report names it, so the boot log says
 --- why the old settings were not found in the new folder.
---- @param step table Merge step (from_dir, to_dir, backup_dir, entries).
+--- @param step table Merge step (from_dir, to_dir, backup_dir, entries, left).
 --- @param ports table Native effects.
 --- @param report table Report being filled.
 local function merge_entries(step, ports, report)
@@ -172,9 +172,14 @@ local function merge_entries(step, ports, report)
 			detail = list_error }
 		return
 	end
-	-- A copy: the named entries come from the generated app_dirs table.
+	-- A copy: the named entries come from the generated app_dirs table. The
+	-- `left` names are another owner's and stay where they are.
+	local left_in_place = {}
+	for _, name in ipairs(step.left or {}) do left_in_place[name] = true end
 	local names = {}
-	for _, name in ipairs(listed) do names[#names + 1] = name end
+	for _, name in ipairs(listed) do
+		if not left_in_place[name] then names[#names + 1] = name end
+	end
 	table.sort(names)
 	for _, name in ipairs(names) do
 		move_entry(join(step.from_dir, name), join(step.to_dir, name), join(step.backup_dir, name), ports, report)
@@ -197,10 +202,11 @@ end
 --- Applies a plan of folder moves.
 ---
 --- Each step is either a single move (`from`, `to`, `backup`) or a merge
---- (`from_dir`, `to_dir`, `backup_dir`, optional `entries`): every entry of
---- `from_dir` (or only the named ones) moves to the same name in `to_dir`, or
---- to the same name in `backup_dir` when that name is taken, and `from_dir` is
---- removed once it is empty. A merge keeps entries it is not asked to move.
+--- (`from_dir`, `to_dir`, `backup_dir`, optional `entries`, optional `left`):
+--- every entry of `from_dir` (or only the named ones), except the names in
+--- `left`, moves to the same name in `to_dir`, or to the same name in
+--- `backup_dir` when that name is taken, and `from_dir` is removed once it is
+--- empty. A merge keeps entries it is not asked to move.
 --- @param plan table Array of steps.
 --- @param ports table exists, list (names, or nil and an error when the folder
 ---   cannot be listed), rename (never replacing), make_dir, remove_empty_dir,

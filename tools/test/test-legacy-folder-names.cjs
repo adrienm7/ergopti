@@ -18,16 +18,20 @@
  *    may name the old folders; history (docs/audits) is not rewritten. Every
  *    other tracked text file is read: a list of scanned folders once left
  *    static/ergopti/ out, where a stale ~/.config/ergopti_plus stayed.
- * 3. Deferred Owned Runtime: the owned Karabiner runtime keeps its compiled
- *    folder (app_dirs [owned_runtime.macos]) until its next rebuild, so its
- *    system tree and per-user karabiner home are not old spellings.
+ * 3. Deferred Owned Runtime: while the owned Karabiner runtime is still
+ *    compiled with the old support folder (app_dirs [owned_runtime.macos]),
+ *    its system tree and its per-user karabiner home are not old spellings.
+ *    Once the rebuilt runtime names the Ergopti root, the exemption ends by
+ *    itself and every user-level "ErgoptiPlus" spelling fails (maintainer
+ *    decision, 2026-12-14: one user folder name).
  * 4. Hand Spellings Follow the Root: the shell, Python and Go helpers that
  *    cannot read the generated files spell the macOS support root by hand;
  *    each must spell the current one.
  * 5. One Spelling per OS: a root followed by the name in another case or with
  *    "Plus" (~/.local/state/Ergopti, ~/Library/Logs/ergopti,
- *    %LOCALAPPDATA%\ErgoptiPlus) is a divergent folder even when no build
- *    used it, so a doc or a fixture cannot drift from the declared name.
+ *    %LOCALAPPDATA%\ErgoptiPlus, AppData\Roaming\ErgoptiPlus) is a divergent
+ *    folder even when no build used it, so a doc or a fixture cannot drift
+ *    from the declared name.
  * 6. Cannot Pass Vacuously: a planted line of each old and divergent spelling
  *    must be caught before the tree is judged.
  * ==============================================================================
@@ -94,18 +98,15 @@ function oldSpellings() {
 		macos.legacy_control
 	])
 		add(segments.join('/'), segments.map(escape).join(SEP) + '(?![\\w-])');
-	// The old support folder, except the owned runtime that keeps it: the
-	// root-owned system tree and the per-user karabiner home.
+	// The old support folder, except, while the owned runtime is still compiled
+	// with it, the root-owned system tree and the per-user karabiner home.
+	const ownedKeepsOld = owned === macos.legacy_support_folder;
 	add(
 		`Application Support/${macos.legacy_support_folder}`,
-		`${NOT_SYSTEM_TREE}Application Support${SEP}${escape(
+		`${ownedKeepsOld ? NOT_SYSTEM_TREE : ''}Application Support${SEP}${escape(
 			macos.legacy_support_folder
-		)}(?![\\w-])(?!${SEP}karabiner)`
+		)}(?![\\w-])${ownedKeepsOld ? `(?!${SEP}${escape(data.owned_runtime.macos.user_config_folder)})` : ''}`
 	);
-	if (owned !== macos.legacy_support_folder)
-		throw new Error(
-			'the gate exempts the owned runtime only while it keeps the old support folder'
-		);
 	for (const folder of windows.legacy_ollama_folders) add(folder, `${escape(folder)}(?![\\w-])`);
 	add(
 		`%${windows.legacy_paths_file_base}%\\${windows.legacy_paths_file.join('\\')}`,
@@ -140,6 +141,7 @@ function divergentSpellings() {
 		[...name].map((char) => `[${char.toLowerCase()}${char.toUpperCase()}]`).join('');
 	const leaf = `(?<name>${anyCase(data.app.linux_folder_name)}(?:[_-]?${anyCase('plus')})?)(?![\\w-])`;
 	const owned = data.owned_runtime.macos.folder_name;
+	const ownedUserHome = data.owned_runtime.macos.user_config_folder;
 	const linux = data.app.linux_folder_name;
 	const app = data.app.folder_name;
 	return [
@@ -154,7 +156,7 @@ function divergentSpellings() {
 		{
 			label: `macOS root not named "${app}"`,
 			pattern: new RegExp(
-				`(?<system>(?:^|(?<=[\\s\`'"(=:]))/)?Library${SEP}(?<base>Logs|Caches|Application Support)${SEP}${leaf}(?<karabiner>${SEP}karabiner)?`,
+				`(?<system>(?:^|(?<=[\\s\`'"(=:]))/)?Library${SEP}(?<base>Logs|Caches|Preferences|Application Support)${SEP}${leaf}(?<karabiner>${SEP}${escape(ownedUserHome)})?`,
 				'g'
 			),
 			// The owned runtime keeps its compiled support folder (feature 3).
@@ -167,7 +169,7 @@ function divergentSpellings() {
 		{
 			label: `Windows root not named "${app}"`,
 			pattern: new RegExp(
-				`(?:LOCALAPPDATA|LocalAppData|AppData${SEP}Local)%?["']?\\)?\\s*(?:\\.\\s*"|,\\s*['"]|${SEP})${SEP.replace('+', '*')}${leaf}`,
+				`(?:LOCALAPPDATA|LocalAppData|AppData${SEP}(?:Local|Roaming)|(?<!LOCAL)APPDATA|A_AppData)%?["']?\\)?\\s*(?:\\.\\s*"|,\\s*['"]|${SEP})${SEP.replace('+', '*')}${leaf}`,
 				'g'
 			),
 			allowed: (groups) => groups.name === app
@@ -216,7 +218,11 @@ for (const planted of [
 	'$HOME/Library/Application Support/Ergopti/config',
 	'~/.config/Ergopti/hammerspoon',
 	'%LOCALAPPDATA%\\ErgoptiPlus\\logs',
-	'EnvGet("LOCALAPPDATA") . "\\ergopti\\logs"'
+	'EnvGet("LOCALAPPDATA") . "\\ergopti\\logs"',
+	'C:\\Users\\me\\AppData\\Roaming\\ErgoptiPlus\\logs',
+	'%APPDATA%\\ErgoptiPlus\\config.ini',
+	'~/Library/Preferences/ErgoptiPlus/state',
+	'~/Library/Application Support/ErgoptiPlus/LeaseGuardian'
 ])
 	assert(findings(planted, rows).length > 0, `the gate must catch: ${planted}`);
 for (const allowed of [
