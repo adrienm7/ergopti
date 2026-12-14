@@ -191,7 +191,7 @@ sed 's|^ExecStart=.*|ExecStart=/usr/bin/ergoptia --service --tray|' \
 # (bin/libergopti_archive_publication.so), like the amd64 .deb, so it is
 # built for that architecture: rpmbuild refuses arch-dependent binaries in a
 # noarch package. The release asset carries the same architecture in its
-# name, ErgoptiPlus-linux-$ARCH.rpm (ci-linux.yml renames the rpmbuild output).
+# name, Ergoptia-linux-$ARCH.rpm (ci-linux.yml renames the rpmbuild output).
 cat > "$RPM_ROOT/SPECS/${PACKAGE_NAME}.spec" << SPEC_EOF
 Name:           $PACKAGE_NAME
 Version:        $VERSION

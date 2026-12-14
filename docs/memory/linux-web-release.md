@@ -45,7 +45,7 @@ for `kind == "standalone"`; v1.0.9 refused every AppImage Reload that way.
 
 Since 2026-11-26 an AppImage updates itself from the release's AppImage asset
 (`updater/engine/appimage_update.lua`, wired in `manager.lua`): the release
-publishes `ErgoptiPlus-x86_64.AppImage.sha256` and, once the signing policy
+publishes `Ergoptia-x86_64.AppImage.sha256` and, once the signing policy
 names a key, `.sig` (`ci-linux.yml` "Checksum and sign the AppImage"; the
 name is `release_assets.linux_appimage` of the shared updater defaults). The
 download is staged as a hidden sibling of the file `$APPIMAGE` names (rename(2)
@@ -1229,8 +1229,11 @@ staged program and library carries its own `$ORIGIN` RUNPATH instead
 (`set_private_runpaths`, patchelf, on every host that runs the stager), which a
 `ffi.load` by soname from LuaJIT searches too. A RUNPATH is not transitive, so a
 file staged after that pass finds nothing. A library only one owned program
-needs goes in `SQLITE3_ONLY_LIBRARIES`' `lib/sqlite3`. The asset is `ErgoptiPlus-x86_64.AppImage` (the catalogue rejects "linux" in
-the name); installed AppImages never self-update, so a rename breaks no updater.
+needs goes in `SQLITE3_ONLY_LIBRARIES`' `lib/sqlite3`. The asset is `Ergoptia-x86_64.AppImage` (the catalogue rejects "linux" in
+the name). Installed AppImages do self-update (project-linux-an-appimage-replaces-its-own-file)
+and look their asset, checksum record and signature up by exact name, so the 1.2.0
+rename publishes every Linux asset under its Ergopti+ name too
+(`tools/build/linux-release-aliases.cjs`, with its own `.sha256`, `.sig` and `.zsync`).
 Action: keep the build in that container until the catalogue's LTS moves, then
 raise `GLIBC_CEILING` and the image together.
 
