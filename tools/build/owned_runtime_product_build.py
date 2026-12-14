@@ -741,8 +741,8 @@ REPORT_MODULE_MAP_MODE = 0o644
 INSTALLER_ID = "fr.ergopti.ergoptia.runtime-installer"
 MODULE_ID = "fr.ergopti.ergoptia.installed-physical-source"
 CORE_IDLE_FACTORY_SHA256 = "d30b414066703652ed8d59cf668c0db4f6d8fed0aeebb1f9eb7ac5ed46f6fc22"
-CURRENT_SOURCE_FACTORY_SHA256 = "29996761282e0a5fd3dff34613b74b74da8a3f89c25a5a7e5d3dc3eccd879c8a"
-SDK_SOURCE_SUPPLIER_SHA256 = "aeb2949e50e628ed6db88aaa9d4726c4d485a48d94adccb67ba1203563b1668f"
+CURRENT_SOURCE_FACTORY_SHA256 = "770a76de49b8bf9f5af4beb2fcc9241358a9f359ab4fa7e449d06661f0e56b30"
+SDK_SOURCE_SUPPLIER_SHA256 = "2a1d5c27ec0c65bad9053231cb4d70f80e9c36c4d5010ac051f3a00b71fdc89d"
 
 
 def _snapshot(root, deadline, *, resource_owner=None):

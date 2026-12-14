@@ -295,7 +295,7 @@ function main() {
 	const held = fs.readFileSync(
 		path.join(root, 'tools/diagnostics/macos_release_stage_route_test.py')
 	);
-	assert.equal(sha(held), 'c9259f7c0ab60297b747adeb4cbd7f536b8718eff8f4698b9f59fb437f74f72b');
+	assert.equal(sha(held), 'cabc40eb8bd696187f049c48b705922a82037b7e99262bb6f4091fa575579f11');
 	const directory = fs.mkdtempSync(
 		path.join(process.env.TMPDIR || require('node:os').tmpdir(), 'darwin50-controlled-refusals-')
 	);

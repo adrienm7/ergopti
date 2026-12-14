@@ -26,7 +26,7 @@ DEPENDENCIES = (
     ),
     (
         "tools/build/remap_runtime_identity.hpp",
-        "6640d31e02d80497af63df1287b03f31415f57c81af7892aec1cd2457675613e",
+        "f624287c30bf6b622dcc1b082f548146dc078fc7f59263b3b3d69899a80542b0",
     ),
     (
         "tools/build/remap_runtime_inventory.hpp",
@@ -42,11 +42,11 @@ DEPENDENCIES = (
     ),
     (
         "tools/build/remap_runtime_patch.py",
-        "c29ceb96e73655cadea7763805b9468c32744033c2f177bae492e4ce9fe4100a",
+        "da698377a20a48666e3a4dd9e3a4ff597843a83ccd3041a8314c7368f981b07f",
     ),
     (
         "tools/build/remap_runtime_producer.py",
-        "e66da3dcdc9a3cffe968e67a1949b0a330451d9368beb163c0a6ca16578a327d",
+        "f8874428cbceb77d81ebe01963e5e3a8cc096af03bc5ce94fef9bbae8cda33f2",
     ),
     (
         "tools/build/remap_runtime_queue_fence.hpp",
@@ -804,7 +804,7 @@ def prepare_owned_source(repository, upstream, absolute_deadline):
 
 
 SDK_SOURCE_PATH = "tools/build/core_sdk/sdk_source.py"
-SDK_SOURCE_SHA256 = "aeb2949e50e628ed6db88aaa9d4726c4d485a48d94adccb67ba1203563b1668f"
+SDK_SOURCE_SHA256 = "2a1d5c27ec0c65bad9053231cb4d70f80e9c36c4d5010ac051f3a00b71fdc89d"
 SDK_SOURCE_PREFIX = "tools/build/core_sdk/source/"
 
 

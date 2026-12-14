@@ -735,7 +735,7 @@ PARENT_PREIMAGES = (
 PARENT_HEADER_PREIMAGES = (
     (
         "src/share/remap_runtime_identity.hpp",
-        "6640d31e02d80497af63df1287b03f31415f57c81af7892aec1cd2457675613e",
+        "f624287c30bf6b622dcc1b082f548146dc078fc7f59263b3b3d69899a80542b0",
     ),
     (
         "src/share/remap_runtime_parent.hpp",
@@ -1005,13 +1005,13 @@ def assemble_current_framework_retirement(
 AUTH_RECIPE_PREIMAGES = (
     (
         "src/apps/ConsoleUserServer/project.yml",
-        "090cda2272b7b328a6226f0877d416da602043a627ec1eb212867e6056bf0e55",
+        "a7502580151a6770e7b5e8f342a7fbed0b029ba61421a7a9c4521e51113a4579",
     ),
     (
         "src/apps/CoreService/project.yml",
-        "5434a41f9f425189b815819e5194cbd240392b15fa73e7e88d34b35698f5b871",
+        "2636ea2398079b3c2f733cc9cfd6d4fd5e7aa4f5bd568f55345f27d3de73e533",
     ),
-    ("src/bin/cli/project.yml", "939904fd7da0838fb50181b4a38147c25be3a3fda066a4c32fb60594ff2ea4b2"),
+    ("src/bin/cli/project.yml", "2ad575815f8eed207685cb6adb61904acdb2760b8958d826ac9235a306a7fe3e"),
 )
 
 

@@ -21,7 +21,7 @@
 			"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift": "a2ed17826d7aea027d5fece27e5c58d45211d023fe74d0a70ac839a1e8c5e148",
 			"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/UpdaterCommandRouter.swift": "2edb3198c00517a10988d17161ac17d4e0e1c4aace655ae317cc1e85921fca1e",
 			"static/ergopti_plus/macos/launcher/Sources/ErgoptiPlus/main.swift": "b2ceee5bc90800fb8b3efad9f2c2af60a4478fecb51d73ac2b530bab2396d559",
-			"static/ergopti_plus/macos/launcher/fr.ergopti.remap-guardian.plist": "873f8b310db98db7882629e1d5b616335f4d3445109e9b91e0dd1041f07e9962"
+			"static/ergopti_plus/macos/launcher/fr.ergopti.remap-guardian.plist": "b638c062a4aad13d221627a56af4eb41b415eaccc0ea1133674a6c11f0b94810"
 		},
 		"archive_sha256": "3468cb02bee2388e859750499d804eb64a63d977ed680dc62d3609212f06dc72",
 		"archive_bytes": 1245135,
