@@ -318,6 +318,8 @@ helpers.describe("Linux builtin dynamic word-start owners", function()
 				.. "local opts = { dry_run = false }\n"
 				-- A key of an admitted field: the window mode feeds no prediction.
 				.. "local _metrics_admitted = true\n"
+				-- The field that admission proved, handed to the prediction.
+				.. "local secure_focus_guard = { admitted_text_identity = function() return 'atspi::1.10:/owned' end }\n"
 				.. slice .. "\nend", "@actual-dynamic-daemon-parent"))()
 			local engine = require("hotstrings.engine.matcher").new()
 			-- The daemon's engine wrapper also carries the AI context; this slice only
