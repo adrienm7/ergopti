@@ -116,6 +116,12 @@ check(
 	'_TextSenderSendInput must emit an undeclared key through _TextSenderAtSendLevel'
 );
 check(
+	bodyOf(sender, '_TextSenderSendInput').includes(
+		'_TextSenderAtSendLevel(_AHK_SendEvent.Bind(Keys))'
+	),
+	"_TextSenderSendInput must emit an AltGr layout's RAlt edge through _TextSenderAtSendLevel too"
+);
+check(
 	bodyOf(sender, '_TextSenderRunAtomicOutput').includes('_TextSenderAtSendLevel(SenderFn)'),
 	'_TextSenderRunAtomicOutput must emit through _TextSenderAtSendLevel(SenderFn)'
 );

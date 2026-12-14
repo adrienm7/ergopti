@@ -956,6 +956,13 @@ copy_verify_ms = 300
 # (menu/ui/title_status.lua).
 title_status_watch_ms = 1000
 
+# On a layout whose AltGr adds a fake LCtrl (AZERTY, bepo), Windows sends that
+# LCtrl in the same instant as the AltGr press and its Up just before AltGr's.
+# An LCtrl that went down at most this long before AltGr is that fake one, not
+# another key struck during AltGr. AHK only: keyboard/engine/keys/constants.ahk
+# _TH_MarkAltGrFakeLCtrl. macOS and Linux have no fake LCtrl.
+altgr_fake_lctrl_window_ms = 20
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Hotstring expansion delay: complex keystrokes (PAR-7)

@@ -543,8 +543,10 @@ _TextSenderSendInput(Keys, Operation := "SendInput", LogFailure := true, ViaEven
 			and IsSet(HS_RunSyntheticInputTransaction)) {
 			_TextSenderAtSendLevel(
 				() => HS_RunSyntheticInputTransaction(Keys, _AHK_SendInput.Bind(Keys)))
+		} else if ViaEvent {
+			_TextSenderAtSendLevel(_AHK_SendEvent.Bind(Keys))
 		} else {
-			_TextSenderAtSendLevel((ViaEvent ? _AHK_SendEvent : _AHK_SendInput).Bind(Keys))
+			_TextSenderAtSendLevel(_AHK_SendInput.Bind(Keys))
 		}
 		return true
 	} catch as Err {
@@ -1027,8 +1029,8 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 				Payload := _TextSenderSustainedKey(ModKey, Modifiers)
 				if (Payload == "" and LogFailure)
 					LoggerError("TextSender", "TextPressKey: the layout's AltGr key has no virtual key to send; '{1}' {2} was not sent.", ModKey, Modifiers)
-				if (Payload == "" or !_TextSenderSendInput(Payload, "modifier " . Modifiers, LogFailure,
-						_TextSenderSustainedViaEvent(ModKey))) {
+				ViaEvent := _TextSenderSustainedViaEvent(ModKey)
+				if (Payload == "" or !_TextSenderSendInput(Payload, "modifier " . Modifiers, LogFailure, ViaEvent)) {
 					; A failed multi-key Down must not leave the keys already sent
 					; logically held by the driver.  Release them in reverse order;
 					; each release is guarded/logged independently because the
@@ -1037,8 +1039,8 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 						loop SentKeys.Length {
 							SentKey := SentKeys[SentKeys.Length - A_Index + 1]
 							Rollback := _TextSenderSustainedKey(SentKey, "Up")
-							if (Rollback == "" or !_TextSenderSendInput(Rollback, "modifier rollback", LogFailure,
-									_TextSenderSustainedViaEvent(SentKey)))
+							ViaEvent := _TextSenderSustainedViaEvent(SentKey)
+							if (Rollback == "" or !_TextSenderSendInput(Rollback, "modifier rollback", LogFailure, ViaEvent))
 								RollbackFailedKeys.Push(SentKey)
 						}
 					}
@@ -1068,8 +1070,8 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 				LoggerError("TextSender", "TextPressKey: the layout's AltGr key has no virtual key to send; '{1}' {2} was not sent.", Key, Modifiers)
 			return false
 		}
-		return _TextSenderSendInput(Payload, "sustained key " . Modifiers, LogFailure,
-			_TextSenderSustainedViaEvent(Key))
+		ViaEvent := _TextSenderSustainedViaEvent(Key)
+		return _TextSenderSendInput(Payload, "sustained key " . Modifiers, LogFailure, ViaEvent)
 	}
 	if (Modifiers is Array) {
 		Mods := []

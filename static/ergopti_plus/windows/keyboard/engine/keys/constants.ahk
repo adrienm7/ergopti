@@ -336,11 +336,10 @@ global _TH_LastTapHoldWheelCancelTick := 0
 
 ; On a layout whose AltGr adds a fake LCtrl (KS_AltGrAddsFakeLCtrl), Windows
 ; sends that LCtrl right before every AltGr press (same timestamp) and its Up
-; right before the AltGr's. The tracker read the Up as another key struck
-; during AltGr and canceled AltGr's tap: AltGr tapped as Tab typed nothing on
-; AZERTY (v1.1.5). An LCtrl that went down at most this long before AltGr is
-; that fake one, unless the native ledger saw a real LCtrl press.
-global TAPHOLD_ALTGR_FAKE_LCTRL_WINDOW_MS := 20
+; right before the AltGr's. The tracker read the Up as another key struck during
+; AltGr and canceled AltGr's tap: AltGr tapped as Tab typed nothing on AZERTY
+; (v1.1.5). An LCtrl that went down at most tap_hold.altgr_fake_lctrl_window_ms
+; before AltGr is that fake one, unless the native ledger saw a real LCtrl press.
 ; Whether the native ledger holds a real (1), a system-made (0) or no (-1)
 ; LCtrl press. A global holding a function so tests can stand in for it.
 global _TapHoldLCtrlPressIsReal := () => KS_RealPressState("SC01D")
@@ -426,14 +425,14 @@ TapHoldTrackOtherKeyActivityByScancode(vk, sc) {
 }
 
 ; Mark the held left_ctrl as AltGr's fake LCtrl when AltGr went down just
-; after it (TAPHOLD_ALTGR_FAKE_LCTRL_WINDOW_MS) on a layout that adds one.
+; after it (tap_hold.altgr_fake_lctrl_window_ms) on a layout that adds one.
 ; @param Now {Integer} Tick of the AltGr press.
 _TH_MarkAltGrFakeLCtrl(Now) {
-	global _TH_TapHoldTrackState, _TapHoldLCtrlPressIsReal, TAPHOLD_ALTGR_FAKE_LCTRL_WINDOW_MS
+	global _TH_TapHoldTrackState, _TapHoldLCtrlPressIsReal
 	if !KS_AltGrAddsFakeLCtrl() or !_TH_TapHoldTrackState.Has("left_ctrl")
 		return
 	LCtrl := _TH_TapHoldTrackState["left_ctrl"]
-	if !LCtrl["down"] or (Now - LCtrl["down_at"]) > TAPHOLD_ALTGR_FAKE_LCTRL_WINDOW_MS
+	if !LCtrl["down"] or (Now - LCtrl["down_at"]) > TimingsGet("tap_hold", "altgr_fake_lctrl_window_ms")
 		return
 	if (_TapHoldLCtrlPressIsReal.Call() == 1)
 		return
