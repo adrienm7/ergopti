@@ -470,6 +470,7 @@ return {
 	"tests.unit.hotstrings.engine.injector.test_output_observer",
 	"tests.unit.hotstrings.engine.injector.test_injection_diagnostic_output_owner",
 	"tests.unit.keyboard.tap_hold.test_engine_modifier_key",
+	"tests.unit.keyboard.tap_hold.test_engine_layout_matrix",
 	"tests.unit.keyboard.tap_hold.test_key_combination_first_key_order",
 	"tests.unit.keyboard.tap_hold.test_engine_under_modifier_layer",
 	"tests.unit.keyboard.tap_hold.test_loader",
