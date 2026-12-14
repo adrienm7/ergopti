@@ -78,9 +78,9 @@ PRODUCTS = {
     "app.route": "ergoptia",
     "app.folder": "ergoptia",
     "app.env_prefix": "ERGOPTIA",
-    "lab.display": "Ergopti Studio",
-    "lab.slug": "studio",
-    "lab.route": "studio",
+    "lab.display": "Ergopti Lab",
+    "lab.slug": "lab",
+    "lab.route": "lab",
 }
 
 
