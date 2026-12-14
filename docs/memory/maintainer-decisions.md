@@ -3892,3 +3892,12 @@ The Studio's « Typed with the Ergopti+ shortcuts » (Comparer, editor's analysi
   hotstring the text typed as written fires is undone with Backspace (the worst case).
 - **The Optimiser types the magic key with the start layout's character for the whole run**: its search reads fixed
   tables, and the page says which character.
+
+## System folders are named « Ergopti » (2026-12-14)
+
+The maintainer decided that every folder Ergopti creates is named « Ergopti ». On macOS the owned runtime moves from
+`/Library/Application Support/ErgoptiPlus/{Runtime,RemapRuntime,…}` to one `/Library/Application Support/Ergopti/Runtime`
+folder, installed by the runtime upgrade (administrator prompt), which also removes the old `ErgoptiPlus` folder and
+its abandoned `.runtime-installer-<UUID>` stages. Every path constant and the installed-source identity proof name
+the new location from one source. Action: the path is compiled into the runtime products, so the move ships with the
+next runtime build and pin (TODO.md « Remaining code work », macOS); do not rename only the Lua side.

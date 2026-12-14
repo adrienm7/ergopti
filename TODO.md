@@ -429,6 +429,18 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ## Remaining code work
 
+### macOS
+
+- **System runtime folder named « Ergopti » (maintainer decision, 2026-12-14).** The owned runtime moves from
+  `/Library/Application Support/ErgoptiPlus/{Runtime,RemapRuntime,…}` to `/Library/Application Support/Ergopti/`
+  (one Runtime folder). The path is compiled into the runtime products (`tools/build/core_sdk/source/src/share/`),
+  the installed-source module's identity proof (`tools/build/InstalledRuntimePublisher.hpp`), the launcher
+  (`launcher/Sources/ErgoptiPlus/`, `UninstallWorker.swift` among them) and `keyboard/adapters/karabiner/ke_paths.lua`,
+  so it needs a new runtime build and a new pin of `vendor/remap-runtime/manifest.json` (maintainer-owned, see « Resume
+  here »). The upgrade's administrator shell must retire the old `ErgoptiPlus` folder with its abandoned
+  `.runtime-installer-<UUID>` stages (a field Mac kept four from 2026-11-05 to 11-08). User-side paths are another
+  agent's (`~/.config/ergopti`).
+
 ### Windows
 
 - **Typing latency and leaked native keys (tester's field report, 2026-12-09, v1.1.3 AZERTY with the Ergopti
