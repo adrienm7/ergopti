@@ -43,6 +43,8 @@ LM_Register("tap-hold altgr", "LAlt tapped as Backspace and held as AltGr types 
 
 ; A synthetic AltGr hold: the layout's AltGr level types under it, the fake
 ; LCtrl appears exactly where the class says, and its release leaves nothing.
+; The release goes through the owners' masked path: on QWERTY right Alt is a
+; plain Alt, and a lone unmasked Alt release puts the window in menu mode.
 _LML_SyntheticAltGrHold(Class) {
 	LM_Live(Class, _LML_SyntheticAltGrBody)
 }
@@ -60,7 +62,7 @@ _LML_SyntheticAltGrBody(Probe) {
 		if IsObject(Sample)
 			SendEvent(Format("{Blind}{sc{:03X}}", Sample[1]))
 	} finally
-		AssertTrue(TapHoldSyntheticKeyUp(AltGr, Owner), "the owner releases its AltGr")
+		AssertTrue(_TapHoldReleaseOwnedModifier(AltGr, Owner), "the owner releases its AltGr")
 	Expected := IsObject(Sample) ? Sample[2] : ""
 	AssertEqual(Expected, LM_EditSettles(Probe.Edit, Expected), Class["label"] . ": what the AltGr level types")
 }
@@ -81,7 +83,7 @@ _LML_OutputUnderAltGrBody(Probe) {
 		TapHoldSendWithOwnedKeyUp(AltGr, (*) => TapHoldEmitKeyTap("BackSpace"))
 		TapHoldSendWithOwnedKeyUp(AltGr, (*) => SendInput("{Text}xy"))
 	} finally
-		AssertTrue(TapHoldSyntheticKeyUp(AltGr, Owner))
+		AssertTrue(_TapHoldReleaseOwnedModifier(AltGr, Owner))
 	AssertEqual("xy", LM_EditSettles(Probe.Edit, "xy"), Probe.Class["label"] . ": output under a held AltGr is plain")
 }
 LM_Register("tap-hold altgr", "output sent during a synthetic AltGr hold is unmodified", _LML_OutputUnderAltGr)

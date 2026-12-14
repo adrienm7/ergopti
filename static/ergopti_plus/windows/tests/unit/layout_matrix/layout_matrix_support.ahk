@@ -170,6 +170,10 @@ LM_Live(Class, Body, InitialText := "") {
 	Window := Gui()
 	Receiver := Window.AddEdit("w400 h60", InitialText)
 	PreviousCritical := Critical("Off")
+	; A case stuck in a modal loop (a lone Alt release puts the window in menu
+	; mode) is escaped so it fails on its assertions instead of hanging the job.
+	Watchdog := (*) => SendEvent("{Esc}{Esc}")
+	SetTimer(Watchdog, -15000)
 	try {
 		Window.Show()
 		Receiver.Focus()
@@ -192,6 +196,7 @@ LM_Live(Class, Body, InitialText := "") {
 		LM_AssertNoModifierDown(Class)
 		return Result
 	} finally {
+		SetTimer(Watchdog, 0)
 		LM_ReleaseEveryModifier()
 		_AHK_SendInput := Saved.Send
 		_AHK_SendEvent := Saved.SendEvent
