@@ -2073,6 +2073,8 @@ local function main()
 					-- The AI completes its own typing context, not the word buffer.
 					prediction_engine.on_char(ch, engine:ai_context():text(), {
 						app_id = app_id,
+						-- The field this key's admission proved, without another barrier.
+						focus = secure_focus_guard.admitted_text_identity(),
 						-- The preview's own rows: the window also shows AI suggestions.
 						hotstring_preview_visible = tooltip_preview
 							and tooltip_preview.is_offered() or false,

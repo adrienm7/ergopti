@@ -176,6 +176,36 @@ helpers.describe("Resident native AI text destination", function()
 			helpers.assert_eq(guard.focused_text_identity(), "atspi::1.10:/field/one")
 		end)
 	end)
+	helpers.it("(admitted-text-target) claims the admitted field without another barrier", function()
+		fixture(function(guard, state)
+			helpers.assert_eq(guard.admitted_text_identity(), nil, "no admission proved a field yet")
+			helpers.assert_true(guard.text_automation())
+			state.barriers = 0
+			-- The application now answers nothing: the key's own proof still holds.
+			state.unknown = true
+			helpers.assert_eq(guard.admitted_text_identity(), "atspi::1.10:/field/one")
+			helpers.assert_eq(state.barriers, 0)
+		end)
+	end)
+	for _, retirement in ipairs({ "invalidation", "new epoch", "unknown admission", "password admission",
+		"protected admission", "other field admission", "stop" }) do
+		helpers.it("(admitted-text-target) retires the receipt after " .. retirement, function()
+			fixture(function(guard, state)
+				helpers.assert_true(guard.text_automation())
+				if retirement == "invalidation" then guard.invalidate()
+				elseif retirement == "new epoch" then state.detector.invalidateFocus()
+				elseif retirement == "stop" then guard.stop()
+				else
+					if retirement == "unknown admission" then state.unknown = true
+					elseif retirement == "password admission" then state.role = 40
+					elseif retirement == "protected admission" then state.protected = true
+					else state.path = "/field/two" end
+					guard.text_automation()
+				end
+				helpers.assert_eq(guard.admitted_text_identity(), nil)
+			end)
+		end)
+	end
 	helpers.it("(resident-text-target) refuses a stopped owner", function()
 		fixture(function(guard)
 			guard.stop()

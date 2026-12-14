@@ -111,6 +111,8 @@ function M.new(opts)
 	local joined_context = nil
 	local joined_field = nil
 	local reading_text_identity = false
+	-- The exact field the latest admission proved (guard.admitted_text_identity).
+	local admitted_receipt = nil
 	local context_request, attempted_generation = nil, nil
 	local stopped = false
 	local refreshing_context, retiring_context, notifying_context = false, false, false
@@ -162,6 +164,7 @@ function M.new(opts)
 		retry_not_before_ms = nil
 		if asynchronous then retire_context(); joining_context, joining_identity = false, nil end
 		context_pending, observed, joined_context, joined_field = true, nil, nil, nil
+		admitted_receipt = nil
 		if detector and type(detector.invalidateFocus) == "function" then detector.invalidateFocus() end
 		if answer == true then keystats.set_secure_field(true, false) else keystats.set_secure_field(true) end
 		if prediction and type(prediction.cancel) == "function" then pcall(prediction.cancel) end
@@ -174,6 +177,7 @@ function M.new(opts)
 		if stopped then return nil end
 		if asynchronous then retire_context(); joining_context, joining_identity = false, nil end
 		if contextual then context_generation = context_generation + 1; context_pending, joined_context, joined_field = true, nil, nil end
+		admitted_receipt = nil
 		if detector and type(detector.invalidateFocus) == "function" then
 			pending_epoch = detector.invalidateFocus()
 		else
@@ -430,6 +434,7 @@ function M.new(opts)
 	--- @return table|nil snapshot Fresh resident native receipt.
 	--- @return string reason Why text is admitted or withheld (INVARIANTS 6).
 	local function text_admission(budget_ms)
+		admitted_receipt = nil
 		if stopped then return true, nil, "stopped" end
 		if joining_context then return true, nil, context_reason() end
 		local snapshot
@@ -475,7 +480,15 @@ function M.new(opts)
 		end
 		if not detector or type(detector.isSecureField) ~= "function" then return true, snapshot, "no_detector" end
 		local ok, secure = pcall(detector.isSecureField)
-		if ok and secure == false then return false, snapshot, "field_admitted" end
+		if ok and secure == false then
+			if contextual and snapshot and not protected and snapshot.role ~= 40 and joined_field and joined_context
+				and snapshot.bus == joined_field.bus and snapshot.path == joined_field.path
+				and snapshot.role == joined_field.role and type(detector.currentEpoch) == "function" then
+				admitted_receipt = { field = joined_field, context = joined_context, generation = context_generation,
+					epoch = detector.currentEpoch(), identity = "atspi:" .. snapshot.bus .. ":" .. snapshot.path }
+			end
+			return false, snapshot, "field_admitted"
+		end
 		if snapshot and snapshot.role == 40 then return true, snapshot, "password_field" end
 		if protected then return true, snapshot, "protected_context" end
 		return true, snapshot, (snapshot or not watch) and "field_unknown" or authority_reason()
@@ -561,6 +574,21 @@ function M.new(opts)
 		end)
 		reading_text_identity = false
 		return called and result or nil
+	end
+
+	--- The exact AI text target the latest admission proved, read from RAM.
+	--- A keystroke's handler claims it right after admitting that key: a second
+	--- barrier there raced the application still handling the same key, and its
+	--- inconclusive answer revoked the joined field for the whole word. Any
+	--- later admission, revocation, invalidation or new epoch retires it.
+	--- @return string|nil identity The focused_text_identity form, nil without proof.
+	function guard.admitted_text_identity()
+		local receipt = admitted_receipt
+		if not receipt or stopped or reading_text_identity or context_pending or joining_context
+			or joined_field ~= receipt.field or joined_context ~= receipt.context
+			or context_generation ~= receipt.generation or receipt.field.generation ~= context_generation
+			or detector.currentEpoch() ~= receipt.epoch or receipt.field.epoch ~= receipt.epoch then return nil end
+		return receipt.identity
 	end
 
 

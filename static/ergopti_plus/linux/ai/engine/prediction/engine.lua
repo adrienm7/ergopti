@@ -785,8 +785,13 @@ function M.on_char(ch, buffer, output_context)
 		return
 	end
 	-- Retain the first character's native target across debounce/manual requests.
-	-- Querying only once per buffer keeps native subprocesses off later keystrokes.
-	if _buffer_focus == nil then _buffer_focus = current_focus() end
+	-- The caller passes the target its admission of this very key proved: a
+	-- second native barrier here raced the application handling that key, and
+	-- its inconclusive answer left the whole word without a target.
+	if _buffer_focus == nil then
+		local admitted = type(output_context) == "table" and output_context.focus or nil
+		_buffer_focus = (type(admitted) == "string" and admitted ~= "") and admitted or current_focus()
+	end
 	-- Typing replaced the selection a tone step was about to rewrite.
 	M.drop_tone("typing")
 	-- The user went on typing: the screen answers would be dismissed at once.
