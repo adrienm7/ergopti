@@ -320,11 +320,6 @@ _ReloadAfterConfigWrite(*) {
 ; in-memory settings: the caller repairs its own state and tells the user, or,
 ; without a refusal callback, the generic notice does (ReloadRefusalDeliver).
 _ReloadPreservingSuspendRefused(CallerRefusedFn, Reason) {
-	; The title lent to a successor of the other exe comes back with the refusal.
-	if IsSet(AiOffVariant_RestoreTitle)
-		try AiOffVariant_RestoreTitle()
-		catch as Err
-			try LoggerError("Lifecycle", "The driver window title could not be restored after the refused reload: {1}.", Err.Message)
 	ReloadRefusalDeliver(CallerRefusedFn, Reason)
 }
 
@@ -337,23 +332,10 @@ _ReloadPreservingSuspendRefused(CallerRefusedFn, Reason) {
 ; @returns {Map} The successor's "pid" and owned process "handle".
 LifecycleLaunchSuccessor() {
 	LifecycleRetireWorkers()
-	; A compiled successor is the exe the AI-off selection names: /restart closes
-	; the instance titled with that exe, so this one takes its title first. The
-	; selection owner is absent from an isolated lifecycle fixture.
-	Target := IsSet(AiOffVariant_LaunchExe) ? AiOffVariant_LaunchExe() : A_ScriptFullPath
-	if Target != A_ScriptFullPath
-		try LoggerInfo("Lifecycle", "The reload successor runs '{1}'.", Target)
-	if IsSet(AiOffVariant_AdoptLaunchTitle)
-		AiOffVariant_AdoptLaunchTitle(Target)
 	; The successor judges the whole reload against its budget at boot completion
 	; (core/timing/engine/reload_timing.ahk).
-	try return ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,
-		A_AhkPath, Target), A_InitialWorkingDir))
-	catch as Err {
-		if IsSet(AiOffVariant_RestoreTitle)
-			AiOffVariant_RestoreTitle()
-		throw Err
-	}
+	return ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,
+		A_AhkPath, A_ScriptFullPath), A_InitialWorkingDir))
 }
 
 ; Stops the detached workers before a successor launches. A worker that re-runs

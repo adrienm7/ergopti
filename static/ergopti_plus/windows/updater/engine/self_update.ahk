@@ -2283,9 +2283,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	StagingDir := AppFoldersRoot() . "updates"
 	NewExe := StagingDir . "\ErgoptiPlus_new.exe"
 	SwapScriptPath := StagingDir . "\swap_update.ps1"
-	; The release asset is the full exe, also while its AI-off twin runs; the
-	; swap relaunches it, and the first start of a new version runs the full graph.
-	CurrentExe := AiOffVariant_FullExePath()
+	CurrentExe := A_ScriptFullPath
 	; START precedes owner publication. A logger sink can pump Pause; that callback
 	; must see no transaction until START has returned and the reservation below
 	; atomically claims the exact request + epoch.

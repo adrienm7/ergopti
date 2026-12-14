@@ -14,9 +14,7 @@
 #Include %A_LineFile%\..\..\..\_generated\identifiers.ahk
 
 ; Source launch requires the interpreter and exactly one quoted script argument.
-; Siblings are the other exes a compiled shortcut of this driver may name (the
-; full exe and its AI-off twin): the shortcut follows the selection between them.
-StartupLaunchCommand(LocalSource, ScriptPath, InterpreterPath, Siblings := []) {
+StartupLaunchCommand(LocalSource, ScriptPath, InterpreterPath) {
 	if !(LocalSource is Integer) || (LocalSource != 0 && LocalSource != 1)
 		throw ValueError("Startup launch mode must be Boolean")
 	Script := _StartupExistingFilePath(ScriptPath)
@@ -29,59 +27,8 @@ StartupLaunchCommand(LocalSource, ScriptPath, InterpreterPath, Siblings := []) {
 		Target := Script
 		Arguments := ""
 	}
-	Owned := [Target]
-	if !LocalSource
-		for Sibling in Siblings
-			Owned.Push(_StartupExistingFilePath(Sibling))
 	return Map("target", Target, "arguments", Arguments, "directory", Directory,
-		"source", LocalSource, "script", Script, "owned_targets", Owned)
-}
-
-; The command this driver's login shortcut runs: the exe the AI-off selection
-; names (ai/off_variant.ahk), which a test fixture without it reads as this one.
-StartAtLoginCurrentCommand() {
-	if !IsSet(AiOffVariant_LaunchExe) || Updater_IsLocalSource()
-		return StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)
-	Full := AiOffVariant_FullExePath()
-	Siblings := []
-	for Exe in [Full, AiOffVariant_OffExePath(Full)]
-		if FileExist(Exe)
-			Siblings.Push(Exe)
-	return StartupLaunchCommand(false, AiOffVariant_LaunchExe(), A_AhkPath, Siblings)
-}
-
-/**
- * Points an enabled login shortcut at the exe the selection names. The link
- * keeps its name, and with it the approval Startup Apps recorded for it.
- * @param {String} Folder The Startup folder (injectable for a test).
- * @param {Map} Command From StartupLaunchCommand.
- * @returns {Integer} The number of shortcuts retargeted.
- */
-StartupFolderFollowCommand(Folder, Command) {
-	Moved := 0
-	for Receipt in StartupOwnedShortcuts(Folder, Command) {
-		if StrLower(Receipt["target"]) == StrLower(Command["target"])
-			continue
-		FileCreateShortcut(Command["target"], Receipt["link"], Command["directory"], "", "Ergopti login startup")
-		if !StartupShortcutOwned(Receipt["link"], Command["target"], "", Command["directory"])
-			throw Error("The login shortcut was not retargeted")
-		LoggerInfo("Startup", "The login shortcut '{1}' now starts '{2}'.", Receipt["name"], Command["target"])
-		Moved += 1
-	}
-	return Moved
-}
-
-; Called when the AI-off selection settles; a failure is reported, the old
-; target still starts a working driver.
-StartAtLoginFollowSelection() {
-	try {
-		Command := StartAtLoginCurrentCommand()
-		Startup := _StartAtLoginIsolate({Folder: A_Startup, Approval: _StartupReadApproval})
-		return StartupFolderFollowCommand(Startup.Folder, Command)
-	} catch as Err {
-		LoggerError("Startup", "The login shortcut could not follow the AI-off selection: {1}.", Err.Message)
-		return 0
-	}
+		"source", LocalSource, "script", Script)
 }
 
 ; Returns whether the shortcut is ours, refusing another command's collision.
@@ -165,10 +112,8 @@ _StartupShortcutReceipt(Link, Command) {
 		if !Matches && Arguments == ""
 			Matches := _StartupShortcutTargetMatches(Target, Command["script"])
 	} else {
-		Matches := false
-		if Arguments == ""
-			for Owned in Command.Get("owned_targets", [Command["target"]])
-				Matches := Matches || _StartupShortcutTargetMatches(Target, Owned)
+		Matches := Arguments == ""
+			&& _StartupShortcutTargetMatches(Target, Command["target"])
 	}
 	if !Matches
 		return false
@@ -351,7 +296,7 @@ _StartAtLoginIsolate(Ports, Announce := false) {
 
 ; Reads conflict state without transferring shortcut ownership.
 StartAtLoginCommandAvailable(*) {
-	Command := StartAtLoginCurrentCommand()
+	Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)
 	Startup := _StartAtLoginIsolate({Folder: A_Startup, Approval: _StartupReadApproval})
 	return !StartupOtherSourceConfigured(Startup.Folder, Command, Startup.Approval)
 }
@@ -359,7 +304,7 @@ StartAtLoginCommandAvailable(*) {
 ; Reads the effective state without changing the Startup folder or registry.
 StartAtLoginEnabled(*) {
 	try {
-		Command := StartAtLoginCurrentCommand()
+		Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)
 		Startup := _StartAtLoginIsolate({Folder: A_Startup, Approval: _StartupReadApproval})
 		return StartupFolderEnabled(Startup.Folder, Command, Startup.Approval)
 	} catch as Err {
@@ -397,7 +342,7 @@ ToggleStartAtLogin(*) {
 ; @returns {Boolean} Whether the requested state is confirmed.
 StartAtLoginToggle(RebuildFn := RebuildTrayMenu, NoticeFn := Ui_MsgBox) {
 	try {
-		Command := StartAtLoginCurrentCommand()
+		Command := StartupLaunchCommand(Updater_IsLocalSource(), A_ScriptFullPath, A_AhkPath)
 		Startup := _StartAtLoginIsolate({Folder: A_Startup, Approval: _StartupReadApproval}, true)
 		if StartupOtherSourceConfigured(Startup.Folder, Command, Startup.Approval)
 			throw Error("Another startup command is configured")

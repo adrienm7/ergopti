@@ -117,9 +117,6 @@ HotstringsConfigLoadSharedDefaults()
 ; start at a sentinel and are sourced here — well before LoggerInit purges, the
 ; keystats hook or any tap-hold hotkey arms. Fail-fast on a missing key.
 TimingsLoadShared()
-; The off exe answers to the full exe's title from here: a start of the full exe
-; meanwhile replaces it (ai/off_variant.ahk).
-AiOffVariant_AdoptBootTitle()
 Bundle_ArmDeferredSweep()
 LoggerLoadTimings()
 HotPath_LoadTimings()
