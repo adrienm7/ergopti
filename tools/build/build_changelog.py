@@ -96,6 +96,10 @@ TOOL_ATTRIBUTION_RE = re.compile(
 # =============================================
 
 
+# The tag form of a fast prerelease (the fast prerelease plan, fast-prerelease-plan.sh).
+FAST_TAG_GLOB = "v*-dev.*.fast.*"
+
+
 def run_git(*args: str) -> str:
     """Run a git command and return its stdout. Returns "" on failure."""
     try:
@@ -120,7 +124,12 @@ def previous_tag(event: str, current_tag: str) -> str | None:
     Returns ``None`` when no prior tag exists (first release ever).
     """
     if event == "push":
-        tag = run_git("describe", "--tags", "--abbrev=0", "HEAD^").strip()
+        # A fast prerelease (vX.Y.Z-dev.N.fast.M) skipped the full CI and is
+        # no release of a channel: the next dev or main release still lists
+        # every commit since the previous channel release.
+        tag = run_git(
+            "describe", "--tags", "--abbrev=0", f"--exclude={FAST_TAG_GLOB}", "HEAD^"
+        ).strip()
         return tag or None
 
     # Stable channel: sorted SemVer tags, drop the current one, take the head.

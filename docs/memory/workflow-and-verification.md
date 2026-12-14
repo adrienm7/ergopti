@@ -51,6 +51,20 @@ an existing tag, or the plan fails rather than falling back to the computed
 bump. dev ignores it with a notice. Never write such a line in prose: an
 explanatory commit that starts a line with `Release-As:` reaches main too.
 
+### project-fast-prerelease-shared-units
+
+`prerelease-fast.yml` publishes an untested dev prerelease (Windows and/or
+Linux; macOS has none, its package needs the E2E stage's managed Ollama builds
+and receipts) through the composite actions `build-windows`, `build-linux` and
+`publish-release` that ci.yml's package and release jobs also run;
+`tools/test/ci-pipeline.cjs` inlines their steps into the calling job, so a
+workflow contract test still finds each step in its job. Change a build or
+publication step in the action, never in a caller. Its default tag
+`vX.Y.Z-dev.N.fast.M` is owned by no update channel, so ci.yml's dev counter,
+its published-commit guard, the feeds and `build_changelog.py` (which
+`--exclude`s it) ignore it; keep it out of `series_re` and channels.json
+(docs/tooling/fast-prerelease.md).
+
 ### project-explicit-dev-fetch-tracking
 
 A cloud checkout can have `remote.origin.fetch` limited to main. In that case,

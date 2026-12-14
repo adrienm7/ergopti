@@ -1,0 +1,209 @@
+# .github/workflows/prerelease-fast.yml
+#
+# An on-demand dev prerelease without the test suites, so testers get a fix in
+# minutes while ci.yml is red for an unrelated reason. It plans one commit of
+# dev, builds the selected OS packages with the very actions ci.yml's lanes
+# run (the build-windows and build-linux actions), and publishes them with
+# the very action ci.yml's release runs (publish-release),
+# whose notes then open with « Pré-version rapide, non testée par la CI
+# complète ». Nothing here holds a copy of a build or publication step.
+#
+# Guarantees, all enforced by the fast prerelease plan script and the shared
+# action (test-prerelease-fast-workflow.cjs pins them):
+# - dispatch only, from dev, of a commit on origin/dev; main is refused;
+# - always a prerelease, never GitHub's latest release;
+# - its own concurrency group, so it neither cancels nor waits for ci.yml;
+# - by default a vX.Y.Z-dev.N.fast.M tag no update channel owns, so no
+#   dev-channel updater offers an untested build and ci.yml's dev counter does
+#   not move (fast-prerelease.md of the tooling docs);
+# - macOS has no fast path: its package needs the managed Ollama builds and
+#   native qualification receipts of the macOS E2E stage.
+# Write permission and the tag token reach the publish job only.
+
+name: Fast prerelease
+
+run-name: Fast prerelease of ${{ inputs.ref }} (${{ inputs.os }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or full commit SHA on dev to build; resolved to one commit
+        type: string
+        required: true
+        default: dev
+      os:
+        description: OS packages to build and publish (macOS has no fast path)
+        type: choice
+        required: true
+        default: windows
+        options:
+          - windows
+          - linux
+          - windows+linux
+      notes:
+        description: One line added under the fast prerelease notice
+        type: string
+        required: false
+        default: ''
+      offer_to_dev_updater:
+        description: Number it as the next dev prerelease, which the dev-channel updaters offer (needs windows+linux)
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # One fast prerelease at a time: two would plan the same tag. ci.yml's groups
+  # never match this one, so neither workflow cancels or delays the other.
+  group: prerelease-fast
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: 'Plan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      title: ${{ steps.plan.outputs.title }}
+      channel: ${{ steps.plan.outputs.channel }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      platforms: ${{ steps.plan.outputs.platforms }}
+      lane_windows: ${{ steps.plan.outputs.lane_windows }}
+      lane_linux: ${{ steps.plan.outputs.lane_linux }}
+      linux_version: ${{ steps.plan.outputs.linux_version }}
+      linux_bundle: ${{ steps.contract.outputs.linux_bundle }}
+    steps:
+      # Every branch and tag: the plan resolves the ref and numbers the tag.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      # Each script is located through manifest/paths.json (#paths), never by
+      # a literal path.
+      - name: Load the Linux release artifact contract
+        id: contract
+        shell: bash
+        run: bash "$(node -p "require('#paths').rel('tools.ci', 'linux-bundle-asset.sh')")" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve and validate the fast prerelease plan
+        id: plan
+        shell: bash
+        env:
+          FAST_REF: ${{ inputs.ref }}
+          FAST_OS: ${{ inputs.os }}
+          FAST_NOTES: ${{ inputs.notes }}
+          FAST_OFFER: ${{ inputs.offer_to_dev_updater }}
+        run: bash "$(node -p "require('#paths').rel('tools.ci', 'fast-prerelease-plan.sh')")" >> "$GITHUB_OUTPUT"
+
+  windows:
+    name: 'Build Windows'
+    needs: [plan]
+    if: needs.plan.outputs.lane_windows == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Build, sign and upload the Windows app and layout installer
+        uses: ./.github/actions/build-windows
+        with:
+          release: 'true'
+          version: ${{ needs.plan.outputs.version }}
+          tag: ${{ needs.plan.outputs.tag }}
+          prerelease: ${{ needs.plan.outputs.prerelease }}
+          channel: ${{ needs.plan.outputs.channel }}
+          source_sha: ${{ needs.plan.outputs.sha }}
+          windows_signing_certificate_base64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+          windows_signing_certificate_password: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+          windows_signer_subject: ${{ secrets.WINDOWS_SIGNER_SUBJECT }}
+          update_signing_key: ${{ secrets.UPDATE_SIGNING_KEY }}
+
+  linux:
+    name: 'Build Linux'
+    needs: [plan]
+    if: needs.plan.outputs.lane_linux == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ERGOPTI_BUILD_VERSION: ${{ needs.plan.outputs.linux_version }}
+      LINUX_BUNDLE_ASSET: ${{ needs.plan.outputs.linux_bundle }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - name: Build, sign and upload every package
+        uses: ./.github/actions/build-linux
+        with:
+          release: 'true'
+          source_sha: ${{ needs.plan.outputs.sha }}
+          update_signing_key: ${{ secrets.UPDATE_SIGNING_KEY }}
+
+  # Publishes only when every selected build succeeded; an unselected OS is
+  # skipped, never a failure that would still publish the others.
+  publish:
+    name: 'Publish'
+    needs: [plan, windows, linux]
+    if: >-
+      always() && !cancelled() && needs.plan.result == 'success' &&
+      (needs.plan.outputs.lane_windows == 'true' && needs.windows.result == 'success' || needs.plan.outputs.lane_windows == 'false' && needs.windows.result == 'skipped') &&
+      (needs.plan.outputs.lane_linux == 'true' && needs.linux.result == 'success' || needs.plan.outputs.lane_linux == 'false' && needs.linux.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      LINUX_BUNDLE_ASSET: ${{ needs.plan.outputs.linux_bundle }}
+      # A dev-channel prerelease: no stable qualification profile or Windows
+      # signature exception applies to it.
+      ERGOPTI_NATIVE_QUALIFICATION_PROFILE: ''
+      ERGOPTI_DEV_RELEASE_RELEASE: 'true'
+      ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+      ERGOPTI_DEV_RELEASE_CHANNEL: ${{ needs.plan.outputs.channel }}
+      ERGOPTI_DEV_RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+      ERGOPTI_DEV_RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+      ERGOPTI_WINDOWS_SIGNING_CONFIGURED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          fetch-depth: 0
+          # PAT required: GITHUB_TOKEN is blocked by the repo tag
+          # creation rule; only a PAT with admin bypass can push tags.
+          token: ${{ secrets.PAT_ERGOPTI }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Publish the fast prerelease and its notes
+        uses: ./.github/actions/publish-release
+        with:
+          tag: ${{ needs.plan.outputs.tag }}
+          version: ${{ needs.plan.outputs.version }}
+          title: ${{ needs.plan.outputs.title }}
+          prerelease: ${{ needs.plan.outputs.prerelease }}
+          channel: ${{ needs.plan.outputs.channel }}
+          source_sha: ${{ needs.plan.outputs.sha }}
+          platforms: ${{ needs.plan.outputs.platforms }}
+          fast: 'true'
+          notes: ${{ inputs.notes }}
+          tag_token: ${{ secrets.PAT_ERGOPTI }}

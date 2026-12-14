@@ -330,6 +330,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-stable-signing-retirement.cjs"],
 			"repro": "node tools/test/test-windows-stable-signing-retirement.cjs"
+		},
+		{
+			"id": "prerelease-fast-workflow",
+			"ordinal": 786,
+			"name": "the fast prerelease runs the full CI's own build and publication actions, cannot reach the full CI, numbers its tag beside the dev counter without collision and refuses main, macOS and malformed inputs",
+			"cmd": "node",
+			"args": ["tools/test/test-prerelease-fast-workflow.cjs"],
+			"repro": "node tools/test/test-prerelease-fast-workflow.cjs"
 		}
 	]
 }
