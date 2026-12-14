@@ -580,14 +580,6 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-ai-runtime-boundary.cjs"],
 			"repro": "npm run test:ahk-ai-runtime-boundary"
-		},
-		{
-			"id": "ai-off-entry",
-			"ordinal": 776,
-			"name": "the entry compiled into the Windows exe without the AI runtime is the real entry with ai/graph.ahk swapped for its off port, and it parses",
-			"cmd": "node",
-			"args": ["tools/test/test-ai-off-entry.cjs"],
-			"repro": "npm run test:ai-off-entry"
 		}
 	]
 }

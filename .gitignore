@@ -94,10 +94,6 @@ static/ergopti_plus/windows/_generated/ai_off/
 static/ergopti_plus/windows/_generated/ai_off.tmp/
 static/ergopti_plus/windows/_generated/ai_off_menus.txt
 static/ergopti_plus/windows/_generated/ai_off_menus.txt.tmp
-# The entry and exe the Windows build derives without the AI runtime (tools/build/build-ai-off-entry.cjs)
-static/ergopti_plus/windows/ErgoptiPlus_ai_off.ahk
-static/ergopti_plus/windows/ErgoptiPlus_ai_off.exe
-static/ergopti_plus/windows/.ai_off_entry_probe_*.ahk
 static/ergopti_plus/_shared/ui/metrics_typing/prefetch.json
 static/ergopti_plus/_shared/ui/metrics_apps/prefetch.json
 # The managed Ollama catalogue a built app seals in its bundle. The macOS

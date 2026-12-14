@@ -1213,14 +1213,6 @@ jobs:
           }
           Write-Host "Authenticated compiler toolchain: AutoHotkey v$($contract.runtime.version) + $compilerTag"
 
-      # The second exe is the driver without its AI runtime
-      # (docs/design/windows-ai-parse-split.md, step 6): the entry with
-      # ai\graph.ahk swapped for ai\graph_off.ahk, written beside it so its
-      # relative includes and FileInstall sources resolve the same.
-      - name: Derive the AI-off entry
-        run: node tools/build/build-ai-off-entry.cjs
-        shell: bash
-
       - name: Compile ErgoptiPlus.ahk
         shell: pwsh
         # Without it, -Wait below would hold a stuck compiler until the job's
@@ -1229,47 +1221,35 @@ jobs:
         run: |
           $ahk2exe = "$env:TEMP\Ahk2Exe\Ahk2Exe.exe"
           $runtime = "$env:TEMP\AutoHotkey\AutoHotkey64.exe"
-          $windows = "${{ github.workspace }}\static\ergopti_plus\windows"
+          $in   = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.ahk"
+          $out  = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
           $icon = "${{ github.workspace }}\static\favicon.ico"
           $stdout = "$env:RUNNER_TEMP\ahk2exe_stdout.txt"
           $stderr = "$env:RUNNER_TEMP\ahk2exe_stderr.txt"
-          # The second entry comes from the step before; it is deleted once
-          # compiled so no later step reads a second entry.
-          $builds = @(
-              @("$windows\ErgoptiPlus.ahk", "$windows\ErgoptiPlus.exe"),
-              @("$windows\ErgoptiPlus_ai_off.ahk", "$windows\ErgoptiPlus_ai_off.exe"))
-          try {
-              foreach ($build in $builds) {
-                  $in = $build[0]
-                  $out = $build[1]
-                  # /silent suppresses any Ahk2Exe GUI dialogs that would block
-                  # indefinitely on a headless runner and cause a silent non-zero exit.
-                  # Start-Process -Wait -PassThru, not the call operator: Ahk2Exe is a
-                  # GUI-subsystem binary, so `& $ahk2exe` returned before it finished
-                  # and left $LASTEXITCODE unset. The former `exit $LASTEXITCODE` guard
-                  # then exited 0 before the output check below, so a failed compile
-                  # passed. Both output streams are printed so a failure shows the
-                  # compiler's own message.
-                  $proc = Start-Process -FilePath $ahk2exe `
-                      -ArgumentList @("/in", "`"$in`"", "/out", "`"$out`"", "/base", "`"$runtime`"", "/icon", "`"$icon`"", "/silent") `
-                      -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-                  if (Test-Path -LiteralPath $stdout) { Get-Content -LiteralPath $stdout | Write-Host }
-                  if (Test-Path -LiteralPath $stderr) { Get-Content -LiteralPath $stderr | Write-Host }
-                  if ($proc.ExitCode -ne 0) {
-                      Write-Error "Ahk2Exe failed with exit code $($proc.ExitCode) on $in."
-                      exit 1
-                  }
-                  # Verify the EXE was actually produced — Ahk2Exe can exit 0 on a
-                  # compilation warning without writing the output file.
-                  if (-not (Test-Path -LiteralPath $out -PathType Leaf) -or (Get-Item -LiteralPath $out).Length -eq 0) {
-                      Write-Error "Ahk2Exe exited 0 but $out is missing or empty."
-                      exit 1
-                  }
-                  Write-Host "Compiled: $out ($('{0:N0}' -f (Get-Item -LiteralPath $out).Length) bytes)"
-              }
-          } finally {
-              Remove-Item -LiteralPath "$windows\ErgoptiPlus_ai_off.ahk" -Force -ErrorAction SilentlyContinue
+          # /silent suppresses any Ahk2Exe GUI dialogs that would block
+          # indefinitely on a headless runner and cause a silent non-zero exit.
+          # Start-Process -Wait -PassThru, not the call operator: Ahk2Exe is a
+          # GUI-subsystem binary, so `& $ahk2exe` returned before it finished
+          # and left $LASTEXITCODE unset. The former `exit $LASTEXITCODE` guard
+          # then exited 0 before the output check below, so a failed compile
+          # passed. Both output streams are printed so a failure shows the
+          # compiler's own message.
+          $proc = Start-Process -FilePath $ahk2exe `
+              -ArgumentList @("/in", "`"$in`"", "/out", "`"$out`"", "/base", "`"$runtime`"", "/icon", "`"$icon`"", "/silent") `
+              -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          if (Test-Path -LiteralPath $stdout) { Get-Content -LiteralPath $stdout | Write-Host }
+          if (Test-Path -LiteralPath $stderr) { Get-Content -LiteralPath $stderr | Write-Host }
+          if ($proc.ExitCode -ne 0) {
+              Write-Error "Ahk2Exe failed with exit code $($proc.ExitCode)."
+              exit 1
           }
+          # Verify the EXE was actually produced — Ahk2Exe can exit 0 on a
+          # compilation warning without writing the output file.
+          if (-not (Test-Path -LiteralPath $out -PathType Leaf) -or (Get-Item -LiteralPath $out).Length -eq 0) {
+              Write-Error "Ahk2Exe exited 0 but $out is missing or empty."
+              exit 1
+          }
+          Write-Host "Compiled: $out ($('{0:N0}' -f (Get-Item -LiteralPath $out).Length) bytes)"
 
       # The identity fields are owned by tools/lib/app-metadata.cjs through the
       # generated _generated/exe_version_info.ahk, the version by the
@@ -1280,20 +1260,17 @@ jobs:
       - name: Verify the ErgoptiPlus.exe version resource
         shell: pwsh
         run: |
+          $out = "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus.exe"
           $version = "${{ inputs.version || '0.0.0-dev' }}"
           $expected = node tools/ci/windows-exe-version-info.cjs --version $version | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw "The expected version resource could not be derived." }
-          # Both exes carry the same identity: the AI-off one is the same driver.
-          foreach ($name in @("ErgoptiPlus.exe", "ErgoptiPlus_ai_off.exe")) {
-              $out = "${{ github.workspace }}\static\ergopti_plus\windows\$name"
-              $actual = (Get-Item -LiteralPath $out).VersionInfo
-              foreach ($field in $expected.PSObject.Properties) {
-                  $value = $actual.($field.Name)
-                  if ($value -cne $field.Value) {
-                      throw "$name $($field.Name) is '$value', expected '$($field.Value)'."
-                  }
-                  Write-Host "${name} $($field.Name): $value"
+          $actual = (Get-Item -LiteralPath $out).VersionInfo
+          foreach ($field in $expected.PSObject.Properties) {
+              $value = $actual.($field.Name)
+              if ($value -cne $field.Value) {
+                  throw "ErgoptiPlus.exe $($field.Name) is '$value', expected '$($field.Value)'."
               }
+              Write-Host "$($field.Name): $value"
           }
 
       # Proxies and antivirus engines read the plain-text compiled script: v1.0.4
@@ -1316,26 +1293,13 @@ jobs:
               Copy-Item -LiteralPath $record -Destination "${{ github.workspace }}\ergoptiplus-av-surface.json"
           }
           if ($gateExit -ne 0) { throw "ErgoptiPlus.exe exceeds its antivirus surface policy." }
-          # The AI-off exe embeds the same bundle and a subset of the script, so
-          # the same policy and ledger bound it; its own record keeps its hash.
-          $offRecord = Join-Path $env:RUNNER_TEMP "ergoptiplus-ai-off-av-surface.json"
-          node tools/ci/windows-exe-av-surface.cjs --record $offRecord "${{ github.workspace }}\static\ergopti_plus\windows\ErgoptiPlus_ai_off.exe"
-          $offExit = $LASTEXITCODE
-          if (Test-Path -LiteralPath $offRecord) {
-              $offCounts = Get-Content -LiteralPath $offRecord -Raw | ConvertFrom-Json
-              "### ErgoptiPlus_ai_off.exe antivirus surface`nSHA-256 ``$($offCounts.sha256)`` ($($offCounts.bytes) bytes), Authenticode signed: $($offCounts.authenticode)`n" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
-              Copy-Item -LiteralPath $offRecord -Destination "${{ github.workspace }}\ergoptiplus-ai-off-av-surface.json"
-          }
-          if ($offExit -ne 0) { throw "ErgoptiPlus_ai_off.exe exceeds its antivirus surface policy." }
 
       - name: Keep the ErgoptiPlus.exe antivirus surface record
         if: ${{ always() && hashFiles('ergoptiplus-av-surface.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ergoptiplus-av-surface-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ergoptiplus-av-surface.json
-            ergoptiplus-ai-off-av-surface.json
+          path: ergoptiplus-av-surface.json
           retention-days: 30
           if-no-files-found: error
 
@@ -1530,7 +1494,6 @@ jobs:
           path: |
             static/ergopti_plus/windows/ErgoptiPlus.exe
             static/ergopti_plus/windows/ErgoptiPlus.exe.sig
-            static/ergopti_plus/windows/ErgoptiPlus_ai_off.exe
             static/ergopti_plus/windows/windows-signing-qualification.json
             static/ergopti_plus/windows/build/Ergopti_windows_layout.zip
             static/ergopti/windows/Ergopti_windows.exe
@@ -1991,115 +1954,6 @@ jobs:
           } finally {
               Stop-LaunchedApp $proc
           }
-
-      # The exe without the AI runtime (docs/design/windows-ai-parse-split.md,
-      # step 6) boots on the shipped path. The full exe, configured with the AI
-      # switch and the agent mode off, records the AI-off menu snapshot once its
-      # tray is ready (ai/off_variant.ahk arms it on a timer after menu
-      # readiness, so its smoke holds readiness until acknowledged). The AI-off
-      # exe then boots the same configuration to readiness: its own receipt, a
-      # clean exit, the off port's boot line, which only ai/graph_off.ahk
-      # writes, the recorded snapshot served, and, as the full exe's smoke
-      # judges, no ERROR or FATAL line.
-      - name: Smoke test compiled ErgoptiPlus_ai_off.exe
-        shell: pwsh
-        timeout-minutes: 6
-        run: |
-          $windows = "$env:RUNNER_TEMP\package\ergopti_plus\windows"
-          $full = Join-Path $windows 'ErgoptiPlus.exe'
-          $exe = Join-Path $windows 'ErgoptiPlus_ai_off.exe'
-          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "The package holds no ErgoptiPlus_ai_off.exe." }
-          # The shared catalogue of the production logger and folders names the
-          # log folder, the log files and the cache.
-          $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=c["app"]["folder_name"]; f=c["logs"]["files"]; print(json.dumps({"logs_segments":[v.replace("{app}",a) for v in c["logs"]["windows"]["segments"]],"cache_segments":[v.replace("{app}",a) for v in c["cache"]["windows"]["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\static\ergopti_plus\_shared\core\fs\data\paths\app_dirs.toml"
-          if ($LASTEXITCODE -ne 0) { throw "The native folder catalogue could not be read (python exit $LASTEXITCODE)." }
-          $catalog = $catalogJson | ConvertFrom-Json -ErrorAction Stop
-          $launchRoot = Join-Path $env:RUNNER_TEMP ("ergopti-ai-off-" + [guid]::NewGuid().ToString('N'))
-          $env:LOCALAPPDATA = Join-Path $launchRoot 'local-app-data'
-          New-Item -ItemType Directory -Path $env:LOCALAPPDATA -Force | Out-Null
-          # A smoke folder holds its boot's paths, logs and configuration
-          # (core/lifecycle/engine/boot.ahk); the cache holding the snapshot
-          # stays under the shared LOCALAPPDATA.
-          function New-AiOffProfile([string] $Name) {
-              $dir = Join-Path $launchRoot $Name
-              $config = Join-Path $dir 'config\autohotkey'
-              New-Item -ItemType Directory -Path $config -Force | Out-Null
-              [IO.File]::WriteAllText((Join-Path $config 'config.toml'),
-                  "[llm]`nenabled = false`nagent_mode = `"off`"`n", [Text.UTF8Encoding]::new($false))
-              return $dir
-          }
-          # A startup smoke writes its logs under its own folder, not LOCALAPPDATA.
-          function Read-SmokeLogs([string] $Dir) {
-              $logs = $Dir
-              foreach ($segment in $catalog.logs_segments) { $logs = Join-Path $logs $segment }
-              $unified = @(Get-ChildItem -LiteralPath $logs -Filter ($catalog.prefix + '2*' + $catalog.extension) -ErrorAction SilentlyContinue)
-              if ($unified.Count -eq 0) { throw "No daily log was written under $logs." }
-              $errors = @(Get-ChildItem -LiteralPath $Dir -Recurse -File -Filter ('*' + $catalog.extension) |
-                  Select-String -Pattern '\[(ERROR|FATAL)\]|the error window for' | ForEach-Object { "$($_.Path): $($_.Line)" })
-              return [pscustomobject]@{ Text = (($unified | Get-Content -Raw) -join "`n"); Errors = $errors }
-          }
-          # ai/off_variant.ahk AiOffVariant_SnapshotPath: the compiled snapshot.
-          $snapshot = $env:LOCALAPPDATA
-          foreach ($segment in $catalog.cache_segments) { $snapshot = Join-Path $snapshot $segment }
-          $snapshot = Join-Path $snapshot 'ai_off_menus.txt'
-
-          # 1/ The full exe records the snapshot, then is acknowledged.
-          $env:ERGOPTI_STARTUP_SMOKE_DIR = New-AiOffProfile 'full'
-          $env:ERGOPTI_STARTUP_SMOKE_NONCE = [guid]::NewGuid().ToString('N')
-          $env:ERGOPTI_STARTUP_SMOKE_ACK = '1'
-          $proc = Start-Process -FilePath $full -PassThru
-          try {
-              $ready = Join-Path $env:ERGOPTI_STARTUP_SMOKE_DIR 'ready.json'
-              $deadline = (Get-Date).AddSeconds(120)
-              while (-not (Test-Path -LiteralPath $ready) -and -not $proc.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 100 }
-              if (-not (Test-Path -LiteralPath $ready)) { throw "ErgoptiPlus.exe did not reach readiness (exited: $($proc.HasExited))." }
-              # The acknowledgement wait lasts 10 s (StartupSmokeAwaitObserver).
-              $deadline = (Get-Date).AddSeconds(8)
-              while (-not (Test-Path -LiteralPath $snapshot) -and -not $proc.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 100 }
-              if (-not (Test-Path -LiteralPath $snapshot)) { throw "ErgoptiPlus.exe recorded no AI-off menu snapshot at $snapshot." }
-              [IO.File]::WriteAllText((Join-Path $env:ERGOPTI_STARTUP_SMOKE_DIR 'ack.txt'), $env:ERGOPTI_STARTUP_SMOKE_NONCE, [Text.UTF8Encoding]::new($false))
-              if (-not $proc.WaitForExit(30000)) { throw "ErgoptiPlus.exe did not exit after its acknowledgement." }
-          } finally {
-              if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue }
-          }
-          $fullLogs = Read-SmokeLogs $env:ERGOPTI_STARTUP_SMOKE_DIR
-          if ($proc.ExitCode -ne 0 -or $fullLogs.Errors.Count -gt 0) {
-              $fullLogs.Errors | Select-Object -First 12 | Write-Host
-              throw "ErgoptiPlus.exe recording the snapshot exited $($proc.ExitCode) with $($fullLogs.Errors.Count) error line(s)."
-          }
-
-          # 2/ The AI-off exe boots the same configuration and serves the snapshot.
-          $env:ERGOPTI_STARTUP_SMOKE_DIR = New-AiOffProfile 'ai-off'
-          $env:ERGOPTI_STARTUP_SMOKE_NONCE = [guid]::NewGuid().ToString('N')
-          $env:ERGOPTI_STARTUP_SMOKE_ACK = $null
-          $proc = Start-Process -FilePath $exe -PassThru
-          if (-not $proc.WaitForExit(120000)) {
-              Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-              throw "ErgoptiPlus_ai_off.exe did not reach readiness and exit within 120 s."
-          }
-          $offLogs = Read-SmokeLogs $env:ERGOPTI_STARTUP_SMOKE_DIR
-          if ($proc.ExitCode -ne 0) {
-              Write-Host $offLogs.Text
-              throw "ErgoptiPlus_ai_off.exe exited $($proc.ExitCode)."
-          }
-          $receipt = Get-Content -LiteralPath (Join-Path $env:ERGOPTI_STARTUP_SMOKE_DIR 'ready.json') -Raw | ConvertFrom-Json
-          if ($receipt.nonce -cne $env:ERGOPTI_STARTUP_SMOKE_NONCE -or $receipt.pid -ne $proc.Id -or
-              $receipt.compiled -ne $true -or $receipt.phase -cne 'ready' -or
-              $receipt.driver_ready -ne $true -or $receipt.menu_ready -ne $true -or $receipt.logs_flushed -ne $true -or
-              [IO.Path]::GetFullPath($receipt.executable) -ne [IO.Path]::GetFullPath($exe)) {
-              throw "The AI-off readiness receipt is foreign or incomplete: $($receipt | ConvertTo-Json -Compress)"
-          }
-          if ($offLogs.Text -notmatch 'AI-off variant: the AI runtime is not loaded\.') {
-              throw "ErgoptiPlus_ai_off.exe did not boot the AI-off port."
-          }
-          if ($offLogs.Text -match 'No AI-off menu snapshot serves this start') {
-              throw "ErgoptiPlus_ai_off.exe did not serve the snapshot the full exe recorded."
-          }
-          if ($offLogs.Errors.Count -gt 0) {
-              $offLogs.Errors | Select-Object -First 12 | Write-Host
-              throw "ErgoptiPlus_ai_off.exe reached readiness with $($offLogs.Errors.Count) error line(s)."
-          }
-          Write-Host "OK: ErgoptiPlus_ai_off.exe served the recorded snapshot, reached input/menu readiness without the AI runtime and exited cleanly."
 
       - name: Qualify compiled prior-release upgrade and installed full save
         shell: pwsh

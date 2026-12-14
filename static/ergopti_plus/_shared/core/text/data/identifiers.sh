@@ -9,8 +9,6 @@
 ERGOPTI_APP_NAME="ErgoptiPlus"
 ERGOPTI_APP_AHK="ErgoptiPlus.ahk"
 ERGOPTI_APP_EXE="ErgoptiPlus.exe"
-ERGOPTI_APP_AHK_AI_OFF="ErgoptiPlus_ai_off.ahk"
-ERGOPTI_APP_EXE_AI_OFF="ErgoptiPlus_ai_off.exe"
 ERGOPTI_APP_BUNDLE="ErgoptiPlus.app"
 ERGOPTI_APP_DISPLAY_NAME="Ergopti+"
 ERGOPTI_BUNDLE_ID_LAUNCHER="com.ergoptiplus.app"
