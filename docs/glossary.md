@@ -1,4 +1,4 @@
-# ErgoptiPlus — Glossaire
+# Ergoptia — Glossaire
 
 > Termes techniques utilisés dans le code, les tests, et la documentation. Ordre alphabétique.
 
@@ -34,7 +34,7 @@
 
 **Domain spec** — Fichier JavaScript dans `_shared/core/text/data/domain/` (ex. `HotstringMatcher.spec.js`) définissant le contrat comportemental cross-driver d'un composant. Exécuté par la suite JS pour certifier la parité des drivers.
 
-**Driver** — L'une des trois implémentations complètes d'ErgoptiPlus : `windows/` (AutoHotkey v2), `macos/` (Hammerspoon/Lua) ou `linux/` (Lua/LuaJIT). Les trois partagent données et frontends via `_shared/`.
+**Driver** — L'une des trois implémentations complètes d'Ergoptia : `windows/` (AutoHotkey v2), `macos/` (Hammerspoon/Lua) ou `linux/` (Lua/LuaJIT). Les trois partagent données et frontends via `_shared/`.
 
 **Dynamic hotstring** — Expansion calculée au moment de la frappe (date du jour, numéro de téléphone, NIR/IBAN depuis `personal_info.toml`) par opposition à un hotstring statique défini dans un fichier TOML.
 
@@ -78,7 +78,7 @@
 
 ## K
 
-**Karabiner-Elements (KE)** — Outil macOS de remapping clavier bas niveau fonctionnant au niveau kernel. ErgoptiPlus génère entièrement son `karabiner.json` en Lua et le déploie dans le répertoire de config KE pour gérer les remappings que Hammerspoon ne peut pas intercepter.
+**Karabiner-Elements (KE)** — Outil macOS de remapping clavier bas niveau fonctionnant au niveau kernel. Ergoptia génère entièrement son `karabiner.json` en Lua et le déploie dans le répertoire de config KE pour gérer les remappings que Hammerspoon ne peut pas intercepter.
 
 **Keystats** — Démon bas niveau qui intercepte, horodate et stocke chaque frappe humaine globalement. Ne loggue pas les frappes synthétiques (injectées par l'expander). Persiste en SQLite + JSONL ; partage le schéma disque entre les trois drivers pour les dossiers cloud partagés.
 
@@ -100,7 +100,7 @@
 
 **Manifest** — `_shared/settings/data/features/manifest.toml` : source de vérité de tous les feature toggles, leurs valeurs par défaut, et leurs métadonnées (label, section). Généré en `_generated/features_manifest.{ahk,lua}` par `npm run codegen`.
 
-**MLX** — Framework Apple (open-source) pour l'inférence LLM locale sur Apple Silicon. L'un des deux backends LLM locaux supportés par ErgoptiPlus (avec Ollama).
+**MLX** — Framework Apple (open-source) pour l'inférence LLM locale sur Apple Silicon. L'un des deux backends LLM locaux supportés par Ergoptia (avec Ollama).
 
 ---
 
@@ -114,7 +114,7 @@
 
 ## O
 
-**Ollama** — Serveur local d'inférence LLM multi-modèles. Backend par défaut pour les prédictions de frappe dans ErgoptiPlus.
+**Ollama** — Serveur local d'inférence LLM multi-modèles. Backend par défaut pour les prédictions de frappe dans Ergoptia.
 
 **One-shot shift** — Mode de capitalisation où un tap de Shift capitalise exactement le caractère suivant puis se désactive, sans nécessiter de maintenir la touche Shift.
 
@@ -144,7 +144,7 @@
 
 ## S
 
-**SFB (Same-Finger Bigram)** — Séquence de deux touches tapées consécutivement par le même doigt. ErgoptiPlus inclut une catégorie `sfbs_reduction/` dans son catalogue de hotstrings pour éviter ces enchaînements inconfortables.
+**SFB (Same-Finger Bigram)** — Séquence de deux touches tapées consécutivement par le même doigt. Ergoptia inclut une catégorie `sfbs_reduction/` dans son catalogue de hotstrings pour éviter ces enchaînements inconfortables.
 
 **Singleton window** — Pattern garantissant qu'une fenêtre UI ne s'ouvre qu'une seule fois : un second appel à `show()` ramène la fenêtre existante au premier plan (et sur le Space actif sur macOS). Tous les éditeurs et pickers implémentent ce pattern.
 
@@ -152,7 +152,7 @@
 
 **SSoT (Single Source of Truth)** — Principe imposant qu'une valeur partagée (constante, default, catalogue) soit définie en un seul endroit et lue partout ailleurs. Toute duplication est une violation et crée un risque de drift.
 
-**Suspend / Pause invariant** — Règle architecturale : suspendre ErgoptiPlus doit faire taire **toutes** les fonctionnalités (tooltip, LLM, keystats, widget). AHK `Suspend` ne désarme que les hotkeys ; les `InputHook`, timers, et `OnMessage` le contournent et nécessitent des guards `A_IsSuspended` explicites.
+**Suspend / Pause invariant** — Règle architecturale : suspendre Ergoptia doit faire taire **toutes** les fonctionnalités (tooltip, LLM, keystats, widget). AHK `Suspend` ne désarme que les hotkeys ; les `InputHook`, timers, et `OnMessage` le contournent et nécessitent des guards `A_IsSuspended` explicites.
 
 ---
 

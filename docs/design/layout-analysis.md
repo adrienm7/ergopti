@@ -3,7 +3,7 @@
 # Layout analysis engine
 
 One engine measures a keyboard layout on character n-gram counts, for the
-`/studio` page of the site and the Ergopti Studio window of Ergopti+ (Windows,
+`/studio` page of the site and the Ergopti Lab window of Ergopti+ (Windows,
 macOS and Linux: the window is the same shared WebView page on every system, so
 no system lacks it). The study it is built from, with the sources of each
 definition and of the default weights, is

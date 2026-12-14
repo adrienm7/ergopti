@@ -1,8 +1,8 @@
 <!-- docs/design/studio-glossary.md -->
 
-# Ergopti Studio glossary
+# Ergopti Lab glossary
 
-The words Ergopti Studio shows (editor, « Comparer », « Optimiser », layout
+The words Ergopti Lab shows (editor, « Comparer », « Optimiser », layout
 manager, benchmarks; on the site and in Ergopti+), so that one concept keeps one
 name in every label, help text and error. English and French are written first;
 the 19 other locales follow the table at the end, which lists each catalogue's
@@ -18,7 +18,7 @@ under the `layout_editor.`, `layout_analysis.`, `layout_optimizer.` and
 | Concept                         | English                      | French                                    | Notes                                                                                                |
 | ------------------------------- | ---------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | The product                     | Ergopti+                     | Ergopti+                                  | Never « ErgoptiPlus » in a label: that is the program file's name.                                   |
-| The workspace                   | Ergopti Studio, the Studio   | Ergopti Studio, le Studio                 |                                                                                                      |
+| The workspace                   | Ergopti Lab, the Studio      | Ergopti Lab, le Studio                    |                                                                                                      |
 | Tabs                            | Edit, Compare, Optimize      | Éditer, Comparer, Optimiser               | In prose, « the Compare tab » / « l’onglet Comparer », never « the Comparer » or « le Comparateur ». |
 | Keyboard layout                 | layout                       | disposition                               | Never « mapping » or « keymap » for the whole layout.                                                |
 | Physical key                    | key                          | touche                                    |                                                                                                      |

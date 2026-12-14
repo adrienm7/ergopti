@@ -2,7 +2,7 @@
 
 # Scores of the other layout analysers
 
-Beside Ergopti's own global score, Ergopti Studio (« Comparer » and the
+Beside Ergopti's own global score, Ergopti Lab (« Comparer » and the
 « Éditer » side panel, on the site and in Ergopti+ on Windows, macOS and Linux:
 the same shared page everywhere) shows each layout's score as the major public
 layout analysers compute it. This page records, per analyser, the formula, the

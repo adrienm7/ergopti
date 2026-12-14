@@ -2,7 +2,7 @@
 
 # Layout optimizer
 
-The « Optimiser » tab of Ergopti Studio generates a keyboard layout for a
+The « Optimiser » tab of Ergopti Lab generates a keyboard layout for a
 corpus: it searches key arrangements and keeps the one the layout analysis
 engine ([layout-analysis.md](layout-analysis.md)) scores best. The optimizer
 measures nothing itself: the score of an arrangement is always

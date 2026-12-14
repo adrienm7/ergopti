@@ -216,7 +216,7 @@ apply; a page drawn once at `init()` keeps raw keys on screen.
 
 ### project-nav-layer-key-is-one-table
 
-Ergopti Studio's « Navigation layer » entries import the user's layers.toml
+Ergopti Lab's « Navigation layer » entries import the user's layers.toml
 as the source's `nav` layer, held by the key whose hold enters the layer
 today. Each driver finds it in its own vocabulary in its window-free
 nav_layer_save owner: Windows maps a tap-hold id to a registry code

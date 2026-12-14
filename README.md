@@ -5,7 +5,7 @@
 # Ergopti
 
 **An ergonomic keyboard layout optimised for French, English and code —
-and Ergopti+, the free, local-first typing-automation suite that works on _any_ layout.**
+and Ergoptia, the free, local-first typing-automation suite that works on _any_ layout.**
 
 [![CI](https://github.com/adrienm7/ergopti/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/adrienm7/ergopti/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/adrienm7/ergopti)](https://github.com/adrienm7/ergopti/releases/latest)
@@ -13,7 +13,7 @@ and Ergopti+, the free, local-first typing-automation suite that works on _any_ 
 [![Website](https://img.shields.io/badge/website-ergopti.fr-31beff)](https://ergopti.fr)
 
 **[ergopti.fr](https://ergopti.fr)** — interactive demo, documentation, online emulator ·
-**[ergopti.fr/ergopti-plus](https://ergopti.fr/ergopti-plus)** — the Ergopti+ tour
+**[ergopti.fr/ergoptia](https://ergopti.fr/ergoptia)** — the Ergoptia tour
 
 </div>
 
@@ -22,11 +22,11 @@ and Ergopti+, the free, local-first typing-automation suite that works on _any_ 
 ## Table of contents
 
 - [The Ergopti layout](#the-ergopti-layout)
-- [The Ergopti+ suite](#the-ergopti-suite)
+- [The Ergoptia suite](#the-ergoptia-suite)
   - [See it in action](#see-it-in-action)
 - [Installation](#installation)
   - [Install the layout](#install-the-layout)
-  - [Install Ergopti+](#install-ergopti)
+  - [Install Ergoptia](#install-ergoptia)
 - [Try it in your browser](#try-it-in-your-browser)
 - [Repository layout](#repository-layout)
 - [Development](#development)
@@ -69,9 +69,14 @@ most common shortcuts (<kbd>Ctrl</kbd>+<kbd>A/C/V/X/Z</kbd>) stay on the left ha
 
 ---
 
-## The Ergopti+ suite
+## The Ergoptia suite
 
-Ergopti+ is the companion software — a complete typing-automation layer that runs
+> **Ergopti+ is now Ergoptia.** Since 1.2.0 the application is named
+> Ergoptia (and Ergopti Studio is Ergopti Lab); an installed Ergopti+
+> updates itself to Ergoptia and keeps its settings. The keyboard layout keeps
+> its names, Ergopti and Ergopti+.
+
+Ergoptia is the companion software — a complete typing-automation layer that runs
 on **any** layout (AZERTY, QWERTY, Bépo, …). The Ergopti layout unlocks extra
 bonuses, but is entirely optional. Everything is **free, open-source and
 local-first, with no account and no telemetry**: typing data never leaves the
@@ -136,7 +141,7 @@ Each clip is rendered from the driver's own windows and data by the
 
 ## Installation
 
-Ergopti (the layout) and Ergopti+ (the software) install independently — use
+Ergopti (the layout) and Ergoptia (the software) install independently — use
 either without the other, or both together for the maximum gain.
 
 ### Install the layout
@@ -144,20 +149,20 @@ either without the other, or both together for the maximum gain.
 Follow the per-OS instructions (installers, keylayout bundle, XKB files) at
 **[ergopti.fr/utilisation](https://ergopti.fr/utilisation)**.
 
-### Install Ergopti+
+### Install Ergoptia
 
 **→ Download from the [latest release](https://github.com/adrienm7/ergopti/releases/latest)**
 
-**Windows — `ErgoptiPlus.exe`**
+**Windows — `Ergoptia.exe`**
 
 A compiled AutoHotkey v2 executable; the AHK runtime is embedded, nothing else to
 install.
 
-1. Download `ErgoptiPlus.exe` and double-click it.
+1. Download `Ergoptia.exe` and double-click it.
 2. On first launch, resources are extracted to `%LOCALAPPDATA%\Ergopti` with
    the `tar.exe` that Windows 10 (version 1803 or later) and Windows 11 ship.
 
-**macOS — `ErgoptiPlus.app.zip`**
+**macOS — `Ergoptia.app.zip`**
 
 A self-contained app bundling Hammerspoon. On first run, it downloads and
 installs Karabiner-Elements when it is missing. The AI runtimes are not
@@ -169,8 +174,8 @@ With [Homebrew](https://brew.sh), pick the stable or the dev channel:
 
 ```bash
 brew tap adrienm7/ergopti
-brew install --cask ergoptiplus        # stable releases
-brew install --cask ergoptiplus@dev   # dev prereleases
+brew install --cask ergoptia        # stable releases
+brew install --cask ergoptia@dev   # dev prereleases
 ```
 
 `brew upgrade` updates it with your other casks, and the app still updates
@@ -179,10 +184,10 @@ for switching channels and uninstalling.
 
 Or by hand:
 
-1. Download `ErgoptiPlus.app.zip`, unzip, move the app to `/Applications`.
+1. Download `Ergoptia.app.zip`, unzip, move the app to `/Applications`.
 2. Remove the quarantine flag (the app is not Apple-notarised yet):
    ```bash
-   xattr -dr com.apple.quarantine /Applications/ErgoptiPlus.app
+   xattr -dr com.apple.quarantine /Applications/Ergoptia.app
    ```
 
 Then launch it. On first run, Karabiner-Elements asks for a System Extension
@@ -208,7 +213,7 @@ emulates the layout (including the Ergopti+ magic key) directly on the website.
 
 ```text
 src/                      SvelteKit website (ergopti.fr)
-static/ergopti_plus/      The Ergopti+ driver suite
+static/ergopti_plus/      The Ergoptia driver suite
   windows/                AutoHotkey v2 driver (entry: ErgoptiPlus.ahk)
   macos/                  Hammerspoon driver (entry: init.lua) + bundled apps
   linux/                  Lua daemon, tap-hold engine included (alpha)
@@ -269,7 +274,7 @@ To iterate on the macOS driver from this clone without rebuilding the app:
    press <kbd>Cmd</kbd>+<kbd>Ctrl</kbd>+<kbd>R</kbd> to reload.
 
 The installer is idempotent; any pre-existing `~/.hammerspoon/init.lua` is backed
-up first. **Don't run stock Hammerspoon and the bundled `ErgoptiPlus.app` at the
+up first. **Don't run stock Hammerspoon and the bundled `Ergoptia.app` at the
 same time** — they compete for the same event taps.
 
 ### Linux driver (alpha)
@@ -499,9 +504,9 @@ Issues and PRs are welcome — in **English**, so everyone can collaborate.
 Windows releases are being prepared for free code signing provided by
 [SignPath.io](https://about.signpath.io), with a certificate issued to
 [SignPath Foundation](https://signpath.org). Until that signing is active,
-`ErgoptiPlus.exe` is published unsigned.
+`Ergoptia.exe` is published unsigned.
 
-- Only `ErgoptiPlus.exe`, built from this repository by the
+- Only `Ergoptia.exe`, built from this repository by the
   [Windows workflow](.github/workflows/ci-windows.yml) on a GitHub-hosted
   runner, is submitted for signing. No binary built elsewhere is signed.
 - Committers and reviewers:
@@ -514,7 +519,7 @@ Windows releases are being prepared for free code signing provided by
 
 ### Privacy
 
-Ergopti+ runs locally. This project has no server, and the application sends
+Ergoptia runs locally. This project has no server, and the application sends
 nothing about you or what you type to anyone. Its network requests are:
 
 - **Components from official sources**: the keyboard layout files you select
@@ -544,9 +549,9 @@ and the [audited metrics limitations](docs/audits/platform-parity/2026-11-04-dee
 
 [MIT](LICENSE) © Adrien MOYAUX
 
-## Ergopti+ platform inventory
+## Ergoptia platform inventory
 
-The [generated behavior declarations](docs/behavior-inventory.md) supplement the setting and action inventories with reviewed behaviors and variants, including Linux's immediate Backspace restoration and the repeat activation window. The same table appears on the Ergopti+ page. Its shared declarations name the source owners and qualified differences; changed owner bytes require an explicit source review before regeneration. This scoped register does not infer semantic exhaustiveness or certify native application behavior.
+The [generated behavior declarations](docs/behavior-inventory.md) supplement the setting and action inventories with reviewed behaviors and variants, including Linux's immediate Backspace restoration and the repeat activation window. The same table appears on the Ergoptia page. Its shared declarations name the source owners and qualified differences; changed owner bytes require an explicit source review before regeneration. This scoped register does not infer semantic exhaustiveness or certify native application behavior.
 
 The focused [repeat/recovery audit](docs/audits/platform-parity/2026-11-05-undo-repeat/report.md) and subsequent [word-reset/AI-context audit](docs/audits/platform-parity/2026-11-05-word-reset/report.md) compare the actual callers on each OS. Their generated matrices distinguish declared availability, observed defects, explicit intent and native receiving gaps; implementation follow-ups remain in the root TODO. The focused [CapsWord audit](docs/audits/platform-parity/2026-11-05-caps-word/report.md) adds exact activation, delimiter, timer, pointer and settings-publication comparisons, including qualified intentional differences. The [one-shot Shift audit](docs/audits/platform-parity/2026-11-05-one-shot-shift/report.md) follows modifier context, repeat ownership and action origins, with a [generated OS comparison](docs/audits/platform-parity/2026-11-05-one-shot-shift/capabilities.md) and reproducible source/projection checks. The [dead-key composition audit](docs/audits/platform-parity/2026-11-05-dead-keys/report.md) adds a [generated OS comparison](docs/audits/platform-parity/2026-11-05-dead-keys/capabilities.md) of composition, cancellation, grouped payloads and converter boundaries, with explicit native qualification gaps.
 

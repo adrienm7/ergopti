@@ -1,6 +1,6 @@
 <!-- docs/ERGOPTI_PLUS.md -->
 
-# Ergopti+ — Comment ça marche, et comment y toucher
+# Ergoptia — Comment ça marche, et comment y toucher
 
 > **Lectorat.** Un développeur qui ouvre ce dépôt pour la première fois et doit modifier
 > quelque chose aujourd'hui. Aucune connaissance préalable supposée.
@@ -19,7 +19,7 @@
 
 ## Table des matières
 
-1. [Ce qu'est Ergopti+](#1-ce-quest-ergopti)
+1. [Ce qu'est Ergoptia](#1-ce-quest-ergoptia)
 2. [La carte du dépôt](#2-la-carte-du-dépôt)
 3. [Les sources de vérité partagées](#3-les-sources-de-vérité-partagées)
 4. [Le cycle de vie d'un driver](#4-le-cycle-de-vie-dun-driver)
@@ -35,10 +35,10 @@
 
 ---
 
-## 1. Ce qu'est Ergopti+
+## 1. Ce qu'est Ergoptia
 
-Ergopti+ est la **couche logicielle** de la disposition clavier Ergopti. La disposition
-elle-même (quelle touche produit quel caractère) est une donnée ; Ergopti+ est ce qui tourne
+Ergoptia est la **couche logicielle** de la disposition clavier Ergopti. La disposition
+elle-même (quelle touche produit quel caractère) est une donnée ; Ergoptia est ce qui tourne
 en tâche de fond et ajoute tout le reste :
 
 | Fonctionnalité            | En une phrase                                                                                          |

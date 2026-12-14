@@ -35,10 +35,10 @@ layout as a file (Apple's built-in layouts have no `.keylayout`, an XKB keymap h
 is read only by `tools/lib/kbd-dll/reader.cjs`), so the panel says to open its `.keylayout` or `.toml` instead.
 Decided by the coordinator on 2026-11-11, to review by the maintainer.
 
-- **Website.** `src/routes/studio/+page.svelte` (Ergopti Studio; `/editeur` redirects there) frames `layout_editor/index.html` served from `static/`.
+- **Website.** `src/routes/studio/+page.svelte` (Ergopti Lab; `/editeur` redirects there) frames `layout_editor/index.html` served from `static/`.
 - **ErgoptiPlus, its own window on the three OS.** The editor has a window of its own,
   `layout_editor_window/index.html` (manifest id `layout_editor_window`, bridge `layout_editor_window_bridge`), which
-  loads the same scripts and mounts the editor on the host's first `sourceData`. The tray root's « Ergopti Studio… »
+  loads the same scripts and mounts the editor on the host's first `sourceData`. The tray root's « Ergopti Lab… »
   opens it (the layout menu's « Create or edit a layout… » did too until 2026-11-19, when it left as a duplicate), and
   so does the layout manager's « Layout editor » button (shown when `initData` carries
   `source_editor: true`), which posts `open_editor`; a second request brings the open editor to the front and keeps its
@@ -147,7 +147,7 @@ host platform; `LayoutSourceIO.emulationTable(doc, "windows")`). Bounds and file
 emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 5. `windows/layouts/ui/layout_manager/kbd_register.ahk` (new): the elevated helper below, `install <staging dir>` and
    `uninstall <dll>`.
-6. Menu (the row `open_layout_editor` left the layout menu on 2026-11-19: Ergopti Studio's top-level row opens the
+6. Menu (the row `open_layout_editor` left the layout menu on 2026-11-19: Ergopti Lab's top-level row opens the
    same window): in `_shared/menu/data/menu.toml` row `open_layout_editor`, drop `platforms`, `unavailable` and `reason_key`
    (and the locale key `platform_reason.layout_editor_is_on_the_website_on_windows`); in `windows/menu/ui/builder/menu_init.ahk`
    bind `Commands[MenuCommand.OPEN_LAYOUT_EDITOR] := LayoutManager_OpenEditor` next to `LAYOUT_MANAGER` (line 700).
@@ -220,9 +220,9 @@ NSIS installer for distribution ([layout-windows-dll.md](layout-windows-dll.md#s
   `test-layout-editor-model.cjs` proves equal to the tool's.
 - A manual check on a PC: install, type, uninstall, as in [layout-windows-dll.md](layout-windows-dll.md).
 
-## Ergopti Studio: « My typing »
+## Ergopti Lab: « My typing »
 
-The editor window is Ergopti Studio. Its « Analyse my typing » button (`keystats_ngrams`) reads the user's own
+The editor window is Ergopti Lab. Its « Analyse my typing » button (`keystats_ngrams`) reads the user's own
 character, bigram and trigram counts from the local keystats store so the Studio analyses the layout on what this
 user really types. The contract (schema, families, refusal codes) is `_shared/metrics/data/studio_ngrams.json`.
 
@@ -265,7 +265,7 @@ user really types. The contract (schema, families, refusal codes) is `_shared/me
 - The analysis panels open their « i » links through `window.LAYOUT_ANALYSIS_HOST.openLink(url)`: the page posts
   `open_link`, and the host opens an https URL (and nothing else) in the system browser.
 
-## Ergopti Studio: « Éditer » and « Comparer »
+## Ergopti Lab: « Éditer » and « Comparer »
 
 The window has two tabs: « Éditer » (the layout editor) and « Comparer » (the layout comparer of
 `_shared/ui/layout_analysis`, the page the site shows at `/studio/comparer`). The tab placement and the way the
@@ -313,7 +313,7 @@ data}` (base64) or `{ok: false, code: corpus_text_unavailable, detail}`. The pag
 - « My typing »: the keystats counts loaded with « Analyse my typing » become the comparer's default corpus
   (`studio-ngrams` event).
 
-## Ergopti Studio: several layouts, never lost
+## Ergopti Lab: several layouts, never lost
 
 « Éditer » holds several personal layouts, one tab each, above the toolbar (`editor_page.js` « Tabs » and
 « Autosave »; the stored text and the backup are `layout_editor/workspace.js`, `LayoutEditorWorkspace`). The tab

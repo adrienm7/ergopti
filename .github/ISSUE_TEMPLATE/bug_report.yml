@@ -1,6 +1,6 @@
 # .github/ISSUE_TEMPLATE/bug_report.yml
 #
-# The form ErgoptiPlus opens from Debug > Report a bug. The app prefills the
+# The form Ergoptia opens from Debug > Report a bug. The app prefills the
 # fields listed in static/ergopti_plus/_shared/diagnostics/data/issue_templates.json
 # by their `id`; tools/test/test-issue-templates.cjs keeps both in step.
 # The link carries a compact report cut to fit its budget, so the complete
@@ -12,7 +12,7 @@
 # each one must exist there (tools/test/test-issue-templates.cjs).
 
 name: Bug report
-description: Something in ErgoptiPlus does not work as expected.
+description: Something in Ergoptia does not work as expected.
 title: '[Bug] '
 labels: ['bug']
 body:
@@ -45,7 +45,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: ErgoptiPlus version
+      label: Ergoptia version
       description: Shown in the About submenu.
     validations:
       required: true
