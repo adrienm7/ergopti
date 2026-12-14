@@ -6,13 +6,13 @@
  * DESCRIPTION:
  * The single source of truth for the cross-platform _shared/ tree location used
  * by every dev tool (codegen, tests, linters, build scripts). Tools used to
- * each hardcode the literal "static/ergopti_plus/_shared/..." string; this module
- * centralises it so a future rename of the _shared/ tree only needs editing
- * SHARED_REL on the one line below.
+ * each hardcode the shared tree's repository path; this module derives it from
+ * the "ergoptia.shared" anchor of manifest/paths.json, so a move of the tree is
+ * a manifest edit (tools/maintainer/move-folder.cjs).
  *
  * FEATURES & RATIONALE:
- * 1. One literal: SHARED_REL is the only place the folder name appears across the
- *    whole toolchain. Everything else derives from it.
+ * 1. No literal: SHARED_REL comes from the paths manifest. Everything else
+ *    derives from it.
  * 2. Both forms: SHARED_DIR (absolute) for filesystem access, SHARED_REL
  *    (repo-relative, forward-slash) for tools that resolve against their own
  *    REPO_ROOT or emit the path into generated-file banners.
@@ -24,13 +24,13 @@
 'use strict';
 
 const path = require('path');
+const repoPaths = require('./repo-paths.cjs');
 
-// Repo root is two levels up from tools/lib/.
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
+// The repository root holding manifest/paths.json (a marker walk, not a hop count).
+const { REPO_ROOT } = repoPaths;
 
-// THE single source of truth for the shared-tree location. Forward-slash,
-// repo-relative — a future rename of the _shared/ tree is a one-token edit here.
-const SHARED_REL = 'static/ergopti_plus/_shared';
+// The shared-tree location, forward-slash and repo-relative, from the manifest.
+const SHARED_REL = repoPaths.rel('ergoptia.shared');
 
 // Absolute path to the _shared/ tree.
 const SHARED_DIR = path.join(REPO_ROOT, SHARED_REL);
@@ -48,7 +48,7 @@ function shared(...segments) {
  * Resolves a repo-relative (forward-slash) path inside the _shared/ tree. Useful
  * for tools that join against their own REPO_ROOT or print the path verbatim.
  * @param {...string} segments - Path segments under _shared/.
- * @returns {string} Repo-relative path, e.g. "static/ergopti_plus/_shared/core/ports/contracts.json".
+ * @returns {string} Repo-relative path, e.g. "<shared>/core/ports/contracts.json".
  */
 function sharedRel(...segments) {
 	return [SHARED_REL, ...segments].join('/');
