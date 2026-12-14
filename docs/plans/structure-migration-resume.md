@@ -15,11 +15,21 @@ same commit as each step or checkpoint. Times are Paris time.
   moves a file out of its folder (S35, updater), and the Linux auto-click and
   OCR capture actions, which had no home, go to `shortcuts/engine/actions/`
   in S33. S35 emptied `modules/`, `ui/` and `infra/` in every driver and
-  retired the Linux modules README. Next: S37 and S38. Step keys are names
+  retired the Linux modules README. Next: S38. Step keys are names
   (`--from layouts --to layouts`), not S numbers.
-- S35 and S36 are committed on `fix/todo-structure2` with their
+- S35, S36 and S37 are committed on `fix/todo-structure2` with their
   follow-ups; they land after the v1.1.5 qualification, since a dev push
   cancels its CI run.
+- What S37 taught:
+  - the Linux hardware runners find the driver from their own location
+    (`dirname "$0"/../..`, `Path(__file__).parents[N]`, `__dirname`), so a
+    move one folder deeper needs one more level in each; the step changes
+    `.parent` to `.parent.parent` for the hardware root but leaves the
+    driver and repository hops alone;
+  - hardware-rooted joins (`HERE / "x.lua"`, `path.join(hardware, "x.py")`,
+    `HARDWARE + "x.c"`) and fixture name lists carry bare names: the step
+    misses them, and a scan of bare moved basenames must include one-letter
+    extensions (`.c`, `.h`).
 - What S36 taught:
   - a fixture moved one folder deeper keeps its `A_ScriptDir . "\..\.."`
     and `$PSScriptRoot` sibling paths: the step rewrites `#Include` lines
