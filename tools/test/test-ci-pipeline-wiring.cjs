@@ -917,6 +917,19 @@ const STEP_CONDITIONS = [
 		WINDOWS_NATIVE_LOT
 	],
 	[WINDOWS_BOX, 'test-ahk', 'Test native compiled startup admission', "matrix.module == 'meta'"],
+	// The layout matrix shard installs the AltGr Ergopti build and tables its cells.
+	[
+		WINDOWS_BOX,
+		'test-ahk',
+		'Build and install the Ergopti AltGr layout for the layout matrix',
+		"matrix.module == 'layout-matrix'"
+	],
+	[
+		WINDOWS_BOX,
+		'test-ahk',
+		'Summarize the layout matrix (feature x layout)',
+		"${{ always() && matrix.module == 'layout-matrix' }}"
+	],
 	[WINDOWS_BOX, 'integration-ahk', 'Receive managed Ollama file component', WINDOWS_NATIVE_LOT],
 	[WINDOWS_BOX, 'integration-ahk', 'Run native desktop AHK cohorts', WINDOWS_NATIVE_LOT],
 	[WINDOWS_BOX, 'integration-ahk', 'Receive the recovery and flow scenarios', WINDOWS_NATIVE_LOT],
