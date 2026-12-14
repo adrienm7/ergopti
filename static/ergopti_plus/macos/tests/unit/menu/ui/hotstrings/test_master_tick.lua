@@ -451,7 +451,7 @@ helpers.describe("the Hotstrings title says when the focused field stays unread 
 		return nil
 	end
 
-	helpers.it("(hotstrings-focus-unchecked) a lasting window mode paints the red dot and its greyed reason", function()
+	helpers.it("(hotstrings-focus-unchecked) a lasting window mode draws no dot, only its greyed reason", function()
 		with_wizard(true, function(world)
 			boot(world)
 			local timers = drive_watch_ticks()
@@ -466,24 +466,29 @@ helpers.describe("the Hotstrings title says when the focused field stays unread 
 			switch_of(fresh)
 			helpers.assert_nil(unchecked_row(fresh), "nor its reason")
 
-			-- Held for the notice delay: the watch repaints with the dot and the row
+			-- Held for the notice delay: the watch repaints with the row, but no
+			-- dot, since hotstrings still expand (maintainer, 2026-12-14)
 			timers.now_ns = 1e9 + after_ms * 1e6
 			local before = world.repaints or 0
 			timers.tick()
-			helpers.assert_eq(world.repaints, before + 1, "a lasting window mode repaints the title")
+			helpers.assert_eq(world.repaints, before + 1, "a lasting window mode repaints the submenu")
 			local parent = hotstrings_row(world)
 			local glyph = red_dot()
-			helpers.assert_eq(parent.title:sub(-#glyph), glyph, "the Hotstrings title ends with the red dot")
+			helpers.assert_true(parent.title:find(glyph, 1, true) == nil,
+				"hotstrings that still expand draw no red dot: " .. tostring(parent.title))
 			switch_of(parent)
 			local reason = unchecked_row(parent)
 			helpers.assert_not_nil(reason, "the submenu says hotstrings expand without the password-field check")
 			helpers.assert_eq(reason.disabled, true, "the reason row is greyed")
 
-			-- A tap outage joining it repaints too, although the dot stays red
+			-- A tap outage joining it stops the hotstrings: the dot turns red
 			world.engine.taps_down = function() return { "keyDown" } end
 			before = world.repaints
 			timers.tick()
-			helpers.assert_eq(world.repaints, before + 1, "a second condition repaints the submenu")
+			helpers.assert_eq(world.repaints, before + 1, "a second condition repaints the title")
+			local stopped = hotstrings_row(world)
+			helpers.assert_eq(stopped.title:sub(-#glyph), glyph, "hotstrings that cannot expand end with the red dot")
+			switch_of(stopped)
 
 			-- The field is read again: both go once the outage heals too
 			world.engine.taps_down = function() return nil end

@@ -153,9 +153,9 @@
 		},
 		{
 			"id": "hotstrings_unread_focus_window_mode",
-			"title": "Hotstrings expand where the focused field is unread, with the Hotstrings red dot",
+			"title": "Hotstrings expand where the focused field is unread, with no Hotstrings dot",
 			"checks": [],
-			"not_testable": "No run names an application whose focused element macOS Accessibility does not read: type a hotstring in one (an Electron or a Java application), then in a private browser window and in a password manager; the dot and its greyed row are read on the menu-bar menu itself after about five seconds. The probe, the gate and the status are unit-tested (test_ignored_window_cache_lifecycle, test_secure_field_pass_through, test_master_tick)."
+			"not_testable": "No run names an application whose focused element macOS Accessibility does not read: type a hotstring in one (an Electron or a Java application), then in a private browser window and in a password manager; the greyed row is read on the menu-bar menu itself after about five seconds, and the Hotstrings title carries no dot. The probe, the gate and the status are unit-tested (test_ignored_window_cache_lifecycle, test_secure_field_pass_through, test_master_tick)."
 		},
 		{
 			"id": "tap_holds_title_red_dot",
