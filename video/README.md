@@ -16,7 +16,7 @@ driver or the site shows up at the next render with no synchronisation step:
 | --------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Hotstring editor, model catalogue, dashboards | The driver's real windows (`static/ergopti_plus/_shared/ui/`), rendered live        |
 | Data those windows show                       | `src/lib/js/driverWindowHost.js`, the host module the website uses too              |
-| Dashboard demo data                           | `static/demo/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                    |
+| Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                    |
 | Figures (2,994 hotstrings, 110 models…)       | The sales page's build-time loader, `src/routes/ergopti-plus/+page.server.js`       |
 | Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `src/data/`            |
 | Tap-holds, action labels, gesture count       | `_shared/tap_hold/data/defaults.toml`, `actions.toml`, `en.json`, the menu manifest |

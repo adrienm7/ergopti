@@ -19,6 +19,8 @@
 
 'use strict';
 
+const { rel: repoRel } = require('#paths');
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -45,7 +47,7 @@ const contextKeys = require('./layout-editor-context-keys.cjs');
 const { TEXT_SPACING_CSS } = require('./site-reading.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const KEYLAYOUT = path.join(ROOT, 'static', 'layouts', 'registry', 'ergopti', 'ergopti.keylayout');
+const KEYLAYOUT = path.join(ROOT, repoRel('layouts'), 'registry', 'ergopti', 'ergopti.keylayout');
 const NAV = shared('layouts', 'data', 'layers.recommended.toml');
 const SOURCE_FIXTURE = shared('tests', 'corpus', 'layouts', 'source', 'source.toml');
 const LOCALES = JSON.parse(
@@ -63,7 +65,7 @@ const TYPES = {
 // The XKB converter data the site serves beside the shared tree, at the URL the
 // standalone host computes from the page (../../../../ergopti/linux/...).
 const XKB_DATA_URL = '/ergopti/linux/xkb_generation/data/';
-const XKB_DATA = path.join(ROOT, 'static', 'ergopti', 'linux', 'xkb_generation', 'data');
+const XKB_DATA = path.join(ROOT, repoRel('ergopti'), 'linux', 'xkb_generation', 'data');
 
 /** Serves the shared tree and the XKB converter data read-only on loopback. */
 function serve() {
@@ -1188,7 +1190,14 @@ async function exerciseStartAnyLayout(page) {
  * @param {import('playwright').Page} page
  */
 async function exerciseForeignFiles(page) {
-	const dir = path.join(ROOT, 'tools', 'test', 'fixtures', 'layout-formats', 'third-party');
+	const dir = path.join(
+		ROOT,
+		repoRel('tools'),
+		'test',
+		'fixtures',
+		'layout-formats',
+		'third-party'
+	);
 	await page.setInputFiles('#le-open-file', path.join(dir, 'ergol.json'));
 	await page.waitForFunction(() =>
 		/ergol\.json/.test((document.getElementById('le-message') || {}).textContent || '')
@@ -1228,7 +1237,7 @@ async function exerciseForeignFiles(page) {
 	assert.match(await page.getAttribute('#le-open-file', 'accept'), /\.kbe/);
 	await page.setInputFiles(
 		'#le-open-file',
-		path.join(ROOT, 'static', 'layouts', 'kla_ergodox', 'ergopti.v2.2.0.fr.ergodox.json')
+		path.join(ROOT, repoRel('layouts'), 'kla_ergodox', 'ergopti.v2.2.0.fr.ergodox.json')
 	);
 	await page.waitForFunction(() =>
 		/ergodox\.json/.test((document.getElementById('le-message') || {}).textContent || '')
@@ -1236,7 +1245,7 @@ async function exerciseForeignFiles(page) {
 	assert.match(await page.textContent('#le-message'), /key 65 \(⌦\) has no place/);
 	await page.setInputFiles(
 		'#le-open-file',
-		path.join(ROOT, 'static', 'layouts', 'registry', 'bepo', 'kbdedit', 'French_Standard_BEPO.kbe')
+		path.join(ROOT, repoRel('layouts'), 'registry', 'bepo', 'kbdedit', 'French_Standard_BEPO.kbe')
 	);
 	await page.waitForFunction(() =>
 		/KbdEdit encrypts/.test((document.getElementById('le-message') || {}).textContent || '')
@@ -2530,7 +2539,7 @@ async function exerciseStudioComparer(page) {
 	// (comparer-reads-pdf) A PDF's text becomes the corpus, read in the page.
 	await page.setInputFiles(
 		'#la-file',
-		path.join(ROOT, 'static', 'documents', 'archives', 'Layout_Optim7.pdf')
+		path.join(ROOT, repoRel('site_documents'), 'archives', 'Layout_Optim7.pdf')
 	);
 	await page.waitForFunction(() =>
 		document.getElementById('la-text').value.includes('Exposants en AltGr E, Indices en AltGr I')

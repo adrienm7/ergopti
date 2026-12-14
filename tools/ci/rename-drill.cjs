@@ -149,7 +149,16 @@ function main() {
 	run(scratch, process.execPath, [mover, '--plan', planFile, '--apply', '--allow-remote-break']);
 	for (const [id, file] of FAST_SUBSET)
 		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file))]);
-	if (opts.build) run(scratch, 'npm', ['run', 'build']);
+	// A root the site serves keeps its URL only through the public map of
+	// restructure batch M2; until then a moved served root would 404 at
+	// prerender, so the build proves only moves of unserved roots.
+	const servedRoot = repoPaths.rel('site_static');
+	const served = ready.filter((id) => repoPaths.rel(id).startsWith(`${servedRoot}/`));
+	if (opts.build && served.length)
+		console.log(
+			`Site build skipped: ${served.join(', ')} is served by the site and has no public map yet (batch M2).`
+		);
+	else if (opts.build) run(scratch, 'npm', ['run', 'build']);
 	console.log(`Rename drill passed: ${plan.map((m) => `${m.id} -> ${m.to}`).join(', ')}`);
 }
 

@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Generates deterministic, plausible synthetic data for the two driver
  * dashboards so they can be embedded on the website without a native host:
- *   - static/demo/metrics_typing_prefetch.json  (metrics_typing dashboard)
- *   - static/demo/metrics_apps_prefetch.json    (metrics_apps dashboard)
+ *   - <site_demo>/metrics_typing_prefetch.json  (metrics_typing dashboard)
+ *   - <site_demo>/metrics_apps_prefetch.json    (metrics_apps dashboard)
  *
  * The blobs follow the exact bridge-less bootstrap contract implemented in
  * _shared/ui/metrics_typing/index.html and _shared/ui/metrics_apps/index.html:
@@ -42,6 +42,8 @@
 
 'use strict';
 
+const { rel: repoRel } = require('#paths');
+
 const fs = require('fs');
 const path = require('path');
 
@@ -53,7 +55,7 @@ const path = require('path');
 
 // Repo root is two directories up from tools/dev/
 const PROJECT_DIR = path.resolve(__dirname, '..', '..');
-const OUTPUT_DIR = path.join(PROJECT_DIR, 'static', 'demo');
+const OUTPUT_DIR = path.join(PROJECT_DIR, repoRel('site_demo'));
 const TYPING_OUTPUT = path.join(OUTPUT_DIR, 'metrics_typing_prefetch.json');
 const APPS_OUTPUT = path.join(OUTPUT_DIR, 'metrics_apps_prefetch.json');
 

@@ -21,6 +21,8 @@
 
 'use strict';
 
+const { rel: repoRel } = require('#paths');
+
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -33,7 +35,7 @@ vm.runInContext(
 	context
 );
 const PDF = context.PDF;
-const DOCUMENTS = path.join(REPO_ROOT, 'static', 'documents');
+const DOCUMENTS = path.join(REPO_ROOT, repoRel('site_documents'));
 
 /** The text the reader gives for a file's bytes. */
 const read = (bytes) =>
@@ -55,7 +57,7 @@ const refusal = (bytes) =>
 	])
 		assert.ok(skia.split('\n').includes(line), `Skia: the line « ${line} »`);
 	const cairo = await read(
-		fs.readFileSync(path.join(REPO_ROOT, 'static', 'benchmarks', 'Keyboard Layout Analyzers.pdf'))
+		fs.readFileSync(path.join(REPO_ROOT, repoRel('benchmarks'), 'Keyboard Layout Analyzers.pdf'))
 	);
 	assert.ok(
 		cairo.includes('AdNW Andreas Wettstein 2009 AdNW Command line'),
