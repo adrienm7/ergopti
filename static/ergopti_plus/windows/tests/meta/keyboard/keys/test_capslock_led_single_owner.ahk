@@ -83,6 +83,7 @@ _CLSO_NativeCaseMatrix() {
 		. 'global NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL := ' . NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL . "`n"
 		. 'global _TH_LayerOwner := 0' . "`n"
 		. 'TapHoldOwnerCurrent(*) => true' . "`n"
+		. 'NavLayerSyncPointerRows() => 0' . "`n"
 		. _DriverFuncBody("DisableLayer") . "`n"
 		. Writer . "`n"
 		. 'Original := GetKeyState("CapsLock", "T")' . "`n"

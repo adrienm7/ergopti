@@ -102,6 +102,11 @@ _NLT_Behaviours(Rows) {
 _NLT_ResetRegistration() {
 	global _NavLayerRegistered := false
 	global _NavLayerRegistrationAttempted := false
+	global _NavLayerPointerLabels := []
+	global _NavLayerPointerCriterion := 0
+	global _NavLayerPointerHotkeyFn := 0
+	global _NavLayerPointerHotIfFn := 0
+	global _NavLayerPointerRowsOn := false
 }
 
 
@@ -198,7 +203,9 @@ _NLT_RegistersEveryRowUnderItsCriterion() {
 	Rows := _NLT_Rows(Ctx, _NLT_RecommendedText())
 	Registered := []
 	HotIfCalls := []
-	HotkeyFn := (Name, Callback, Options) => Registered.Push(Map("name", Name, "callback", Callback,
+	; A pointer row's second call turns it Off (nav-layer-pointer-off).
+	HotkeyFn := (Name, Callback, Options := "") => (Callback == "Off") ? 0
+		: Registered.Push(Map("name", Name, "callback", Callback,
 		"options", Options, "criterion", HotIfCalls.Length ? HotIfCalls[HotIfCalls.Length] : ""))
 	HotIfFn := (Args*) => HotIfCalls.Push(Args.Length ? Args[1] : "reset")
 	_NLT_ResetRegistration()
@@ -222,7 +229,7 @@ _NLT_RegistersEveryRowUnderItsCriterion() {
 Test("nav layer table: registration puts each row under its criterion, once (nav-layer-generated)",
 	_NLT_RegistersEveryRowUnderItsCriterion)
 
-_NLT_FailSecondRegistration(State, Name, Callback, Options) {
+_NLT_FailSecondRegistration(State, Name, Callback, Options := "") {
 	State["count"] += 1
 	if (State["count"] == 2)
 		throw Error("injected native registration refusal")
@@ -273,6 +280,77 @@ _NLT_CriteriaFollowTheLayerState() {
 	}
 }
 Test("nav layer table: the criterion follows LayerEnabled on every layout", _NLT_CriteriaFollowTheLayerState)
+
+; Records every Hotkey and HotIf call in order, as "criterion" entries and
+; [label, second argument, criterion] triples.
+_NLT_RecordingPorts(Log) {
+	State := {Criterion: ""}
+	HotIfFn := (Args*) => (State.Criterion := Args.Length ? Args[1] : "", Log.Push(["hotif", State.Criterion]))
+	HotkeyFn := (Name, Second, Options := "") => Log.Push([Name, Second, State.Criterion])
+	return [HotkeyFn, HotIfFn]
+}
+
+; Whether Log turns Label to Mode under the layer criterion.
+_NLT_Toggled(Log, Label, Mode) {
+	for Entry in Log {
+		if (Entry[1] == Label && Entry[2] == Mode && Entry[3] == _NavLayer_LayerActive)
+			return true
+	}
+	return false
+}
+
+; An enabled #HotIf variant on the wheel makes AutoHotkey's hook thread wait
+; for the script thread on every notch, so a busy driver delayed scrolling in
+; every application (tester report on 1.1.5: a PDF scrolled smoothly only once
+; Ergopti quit). The layer's pointer rows are registered Off and turned On only
+; while the layer is active.
+_NLT_PointerRowsAreOffOutsideTheLayer() {
+	global LayerEnabled, _TH_LayerOwner
+	SavedLayer := LayerEnabled, SavedOwner := _TH_LayerOwner
+	Ctx := KeymapLayers_LoadContext(_NLT_SharedDir())
+	Rows := _NLT_Rows(Ctx, _NLT_RecommendedText())
+	Pointer := [], Keys := []
+	for Row in Rows
+		(Row["pointer"] ? Pointer : Keys).Push(Row["hotkey"])
+	AssertTrue(Pointer.Length >= 2, "the recommended layer binds the wheel")
+	Log := []
+	Ports := _NLT_RecordingPorts(Log)
+	_NLT_ResetRegistration()
+	try {
+		LayerEnabled := false
+		NavLayer_Register(Rows, Ports[1], Ports[2])
+		for Label in Pointer
+			AssertTrue(_NLT_Toggled(Log, Label, "Off"), Label . " must be registered Off")
+		for Label in Keys
+			AssertFalse(_NLT_Toggled(Log, Label, "Off"), Label . " is a key and stays as registered")
+		AssertEqual("", Log[Log.Length][2], "HotIf is reset after the registration")
+
+		Log.Length := 0
+		AssertTrue(ActivateLayer(), "the layer activates")
+		for Label in Pointer
+			AssertTrue(_NLT_Toggled(Log, Label, "On"), Label . " must be On while the layer is active")
+		AssertEqual("", Log[Log.Length][2], "HotIf is reset after turning the rows On")
+
+		Log.Length := 0
+		ActivateLayer()
+		AssertEqual(0, Log.Length, "an already active layer toggles nothing")
+
+		AssertTrue(DisableLayer(), "the layer releases")
+		for Label in Pointer
+			AssertTrue(_NLT_Toggled(Log, Label, "Off"), Label . " must be Off once the layer is released")
+
+		Log.Length := 0
+		ActivateLayer()
+		TapHoldReleaseSyntheticKeys()
+		for Label in Pointer
+			AssertTrue(_NLT_Toggled(Log, Label, "Off"), Label . " must be Off after a suspend or exit retires the layer")
+	} finally {
+		LayerEnabled := SavedLayer, _TH_LayerOwner := SavedOwner
+		_NLT_ResetRegistration()
+	}
+}
+Test("nav layer table: pointer rows are Off outside the layer (nav-layer-pointer-off)",
+	_NLT_PointerRowsAreOffOutsideTheLayer)
 
 
 
@@ -385,7 +463,7 @@ _NLT_Init(Text?, SharedDir?) {
 	Dir := _NLT_MakeConfigDir()
 	SavedLevel := LOGGER_MIN_LEVEL
 	Names := []
-	HotkeyFn := (Name, Callback, Options) => Names.Push(Name)
+	HotkeyFn := (Name, Callback, Options := "") => (Callback == "Off") ? 0 : Names.Push(Name)
 	HotIfFn := (Args*) => 0
 	_NLT_ResetRegistration()
 	try {

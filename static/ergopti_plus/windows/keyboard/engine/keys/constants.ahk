@@ -1337,6 +1337,13 @@ TapHoldReleaseSyntheticKeys() {
 		Critical(PreviousCritical)
 	}
 
+	; The layer's pointer hotkeys go Off with it, or every wheel notch keeps
+	; waiting for the script thread (NavLayerSyncPointerRows).
+	if LayerWasEnabled && IsSet(NavLayerSyncPointerRows) {
+		try NavLayerSyncPointerRows()
+		catch as Err
+			try LoggerError("TapHoldDispatch", "Could not turn the navigation layer's pointer hotkeys off after input retirement: {1}.", Err.Message)
+	}
 	if LayerWasEnabled && IsSet(UpdateCapsLockLED) {
 		try UpdateCapsLockLED()
 		catch as Err

@@ -1489,6 +1489,20 @@ entry and reveal the icon on the driver path only; a worker suspends and
 retitles itself first (`WinSetTitle` on the pure `A_ScriptHwnd` reaches the
 hidden window without a DllCall).
 
+### project-ahk-enabled-criterion-on-a-mouse-key-blocks-the-hook
+
+AutoHotkey's hook thread evaluates an enabled `#HotIf`/`HotIf` variant's
+criterion on the script thread and waits for the answer (up to
+`#HotIfTimeout`) before it passes the event on. On a mouse key that is every
+wheel notch and click, in every application: the navigation layer's
+`*WheelUp`/`*WheelDown` rows made scrolling lag whenever the script thread was
+busy (tester on 1.1.5; measured with a timing `WH_MOUSE_LL` installed after
+the driver: p90 0.2 ms without the variant, 7 ms and spikes to 65 ms with it).
+A disabled variant costs nothing, and a global `~*` variant never waits.
+Action: a mouse hotkey under a criterion is registered Off and turned On only
+while its state holds (`NavLayerSyncPointerRows`); measure a mouse-path change
+with a hook installed after the driver that times `CallNextHookEx`.
+
 ### project-ahk-hotkey-variant-precedence
 
 When several `HotIf` variants of one hotkey are eligible, AutoHotkey v2 fires the
