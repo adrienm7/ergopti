@@ -4,15 +4,12 @@
 # MODULE: Ergopti Updater Staging Worker
 # DESCRIPTION:
 # Downloads one release executable, checks its size and trusted SHA-256 digest,
-# then publishes the bundled swap worker next to it, and last downloads the
-# release's AI-off executable when the driver names one (NEW_TWIN). The driver
-# starts this file with -File and passes only the name of its private inherited
+# then publishes the bundled swap worker next to it. The driver starts this
+# file with -File and passes only the name of its private inherited
 # environment: release data (URL, digest, paths) stays data and never becomes
 # PowerShell source. Environment values, unlike arguments, are not expanded by
 # the cmd.exe wrapper that owns the process tree.
 #
-# The AI-off executable is optional: its failure leaves the full exe to run
-# alone, so it never fails the staging; the swap worker checks its digest again.
 # Success prints READY and exits 0. Failure prints one JSON receipt and exits 1;
 # an input refused before the transaction starts throws and exits 1.
 # ==============================================================================
@@ -45,35 +42,8 @@ $OwnedCaptureDirectory = Read-ErgoptiStagingInput "CURL_CAPTURE" $false
 $ParentDirectoryIdentity = Read-ErgoptiStagingInput "STAGING_DIRECTORY_ID" ($AuthenticatedSize -gt 0)
 $ParentExecutableIdentity = Read-ErgoptiStagingInput "STAGED_EXECUTABLE_ID" ($AuthenticatedSize -gt 0)
 $ParentSwapIdentity = Read-ErgoptiStagingInput "SWAP_WORKER_ID" ($AuthenticatedSize -gt 0)
-$NewTwin = Read-ErgoptiStagingInput "NEW_TWIN" $false
-$TwinUrl = Read-ErgoptiStagingInput "TWIN_URL" ($NewTwin -ne "")
-$TwinSha256 = Read-ErgoptiStagingInput "TWIN_DIGEST" ($NewTwin -ne "")
-[int64]$TwinSize = Read-ErgoptiStagingInput "TWIN_SIZE" ($NewTwin -ne "")
-$ParentTwinIdentity = Read-ErgoptiStagingInput "STAGED_TWIN_ID" ($NewTwin -ne "")
-if ($NewTwin -ne "" -and ($AuthenticatedSize -le 0 -or $TwinSize -le 0 -or
-    [IO.Path]::GetDirectoryName($NewTwin) -cne [IO.Path]::GetDirectoryName($NewExe))) { throw "Staging input NEW_TWIN was refused" }
 $StagingDirectoryLease = $null
 $State=@{Stage="proxy_resolve";Reason="download";Receipt=@{};CleanupDebt=@()};if ($OwnedCaptureDirectory -ne "") {$State.OwnedCaptureDirectory=$OwnedCaptureDirectory}
-function Get-ErgoptiStagedTwin([scriptblock]$Download) {
-  $TwinState=@{Stage="proxy_resolve";Reason="download";Receipt=@{};CleanupDebt=@()}
-  try {
-    $null=& $Download $TwinState
-    $Length=[IO.FileInfo]::new($NewTwin).Length
-    if ($Length -ne $TwinSize -or $Length -lt $MinimumSize) {throw "AI-off executable size mismatch"}
-    if ($TwinSha256 -cnotmatch "^[0-9a-f]{64}$") {throw "Missing or invalid AI-off executable digest"}
-    $HashStream=$null;$Hasher=[Security.Cryptography.SHA256]::Create()
-    try {$HashStream=[IO.File]::Open($NewTwin,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read);$TwinDigest=[BitConverter]::ToString($Hasher.ComputeHash($HashStream)).Replace("-","").ToLowerInvariant()}
-    finally {try {if ($null -ne $HashStream) {$HashStream.Dispose()}} finally {$Hasher.Dispose()}}
-    if ($TwinDigest -cne $TwinSha256) {throw "AI-off executable digest mismatch"}
-    return "verified"
-  }
-  catch {
-    # Retained native or file debt still refuses the whole staging below.
-    if ($TwinState.NativeCleanupDebt) {$State.NativeCleanupDebt=$true}
-    $State.CleanupDebt+=$TwinState.CleanupDebt
-    return "skipped"
-  }
-}
 function CleanWorker($Path,$Name){try{[IO.File]::Delete($Path)}catch{if(Get-Command Add-ErgoptiUpdaterCleanupDebt -ErrorAction SilentlyContinue){Add-ErgoptiUpdaterCleanupDebt $State $Name "file_remove" $_.Exception}else{$State.CleanupDebt+=@{resource=$Name;receipt=@{backend="dotnet";stage="file_remove";failure_provenance="unknown"}}}}}
 try {
   . $DownloadModulePath
@@ -107,10 +77,6 @@ try {
   $null=Get-ErgoptiUpdaterRemainingMilliseconds $StartedTick $DeadlineMs $State
   if ($AuthenticatedSize -le 0) {[IO.File]::WriteAllText($SwapScriptPath,$SwapSource,[Text.UTF8Encoding]::new($false))} else {$SwapOutput=$null;try{$State.Stage="file_create";$SwapOwner=Open-ErgoptiParentStagedOutput $SwapScriptPath $ParentSwapIdentity;$SwapOutput=$SwapOwner.stream;Assert-ErgoptiOwnedArtifactOutputCurrent $SwapOwner;$State.Stage="file_write";$SwapBytes=[Text.Encoding]::UTF8.GetBytes($SwapSource);$SwapOutput.Write($SwapBytes,0,$SwapBytes.Length);$SwapOutput.Flush($true);Assert-ErgoptiOwnedArtifactOutputCurrent $SwapOwner}finally{Close-ErgoptiUpdaterResource $SwapOutput "swap_worker" "file_write" $State}}
   $null=Get-ErgoptiUpdaterRemainingMilliseconds $StartedTick $DeadlineMs $State
-  if ($NewTwin -ne "") {
-    $OpenParentTwin = {param($Path,$Size) & $OpenParentOutput $Path $ParentTwinIdentity}.GetNewClosure()
-    $null=Get-ErgoptiStagedTwin {param($TwinState) Invoke-ErgoptiUpdaterArtifactDownload ([Uri]$TwinUrl) $NewTwin $TimeoutMs $TwinState $Resolver $DeadlineMs $StartedTick $TwinSize $ProxyPolicyPath $UpdaterDefaultsPath $ReadEnvironment $OpenParentTwin}
-  }
   if ($State.NativeCleanupDebt -or $State.CleanupDebt.Count -ne 0) {throw "Staging resources have unacknowledged retirement"}
   if ($null -ne $StagingDirectoryLease) {$StagingDirectoryLease.Dispose();$StagingDirectoryLease=$null}
   Write-Output "READY"

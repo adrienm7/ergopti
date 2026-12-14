@@ -441,12 +441,12 @@
 		{
 			"path": "static/ergopti_plus/windows/vendor/ergopti_updater_staging.ps1",
 			"counts": {
-				"windows_download": 2
+				"windows_download": 1
 			},
 			"trigger": "user_action",
 			"guard": "Request := _Updater_NewRequestContext\\(UPDATER_REQUEST_ORIGIN_MANUAL\\)",
 			"guard_path": "static/ergopti_plus/windows/updater/engine/self_update.ahk",
-			"why": "the staging worker of that user-started update: its full exe, then the AI-off exe it ships with"
+			"why": "the staging worker of that user-started update"
 		}
 	],
 	"ai_off": [

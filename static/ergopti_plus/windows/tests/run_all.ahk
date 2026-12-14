@@ -753,7 +753,6 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_release_notes.ahk
 #Include unit/updater/engine/test_staging_transport.ahk
 #Include unit/updater/engine/test_swap_transaction.ahk
-#Include unit/updater/engine/test_twin_plan.ahk
 #Include unit/updater/engine/test_swap_receiving.ahk
 #Include unit/updater/engine/test_swap_cancellation.ahk
 #Include unit/updater/engine/test_swap_shutdown.ahk

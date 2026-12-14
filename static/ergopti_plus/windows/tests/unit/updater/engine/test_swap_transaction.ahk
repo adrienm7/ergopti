@@ -252,10 +252,7 @@ _USTX_StartParentGate(TestId, &ParentPid) {
 	}
 }
 
-; TwinCase names the AI-off twin beside Current: "" passes none, "install"
-; stages a twin with its true digest, "bad" one with a wrong digest, "absent"
-; stages none (a release without a twin). The old twin exists in every case.
-_USTX_RunSwapCase(NewExists, CurrentStartsAsBak := false, ExitAfterReady := false, BeforeCleanup := 0, NewBootDelayMs := 0, TwinCase := "") {
+_USTX_RunSwapCase(NewExists, CurrentStartsAsBak := false, ExitAfterReady := false, BeforeCleanup := 0, NewBootDelayMs := 0) {
 	global _USTX_TransactionCounter, USTX_FIXTURE_SETTLE_MS
 	global UPDATER_SWAP_SYNCHRONIZE, USTX_PROCESS_TERMINATE
 	Failure := 0
@@ -276,21 +273,8 @@ _USTX_RunSwapCase(NewExists, CurrentStartsAsBak := false, ExitAfterReady := fals
 	TrackerJob := 0
 	ReleaseName := "Local\ErgoptiUpdaterFixtureRelease_" . TestId
 	ReleaseHandle := 0
-	TwinExe := TestDir . "\" . Identifiers.App.EXE_AI_OFF
-	NewTwin := TestDir . "\new_twin.exe"
-	Twin := 0
 	DirCreate(TestDir)
 	try {
-		if TwinCase != "" {
-			FileAppend("OLDTWIN", TwinExe, "UTF-8-RAW")
-			Digest := StrReplace(Format("{:64}", ""), " ", "0")
-			if TwinCase != "absent" {
-				FileAppend("NEWTWIN", NewTwin, "UTF-8-RAW")
-				if TwinCase == "install"
-					Digest := StrLower(CryptoSha256Bytes(FileRead(NewTwin, "RAW")))
-			}
-			Twin := {Exe: TwinExe, Staged: TwinCase == "absent" ? "" : NewTwin, Digest: Digest}
-		}
 		ReleaseHandle := _USTX_CreateFixtureEvent(ReleaseName)
 		_USTX_WriteBatchFixture(CurrentExe, OldMarker, "OLD", ReleaseName)
 		if CurrentStartsAsBak
@@ -321,7 +305,7 @@ _USTX_RunSwapCase(NewExists, CurrentStartsAsBak := false, ExitAfterReady := fals
 		ParentHandle := 0
 		Owner := _Updater_CreateSuspendedSwapOwner(
 			SwapScriptPath, NewExe, CurrentExe, TransactionId,
-			InheritedParentHandle, 0, 0, Twin)
+			InheritedParentHandle)
 		TrackerJob := DllCall("Kernel32\CreateJobObjectW", "Ptr", 0, "Ptr", 0, "Ptr")
 		AssertTrue(TrackerJob != 0, "the fixture must own a process-tree job")
 		AssertTrue(DllCall("Kernel32\AssignProcessToJobObject", "Ptr", TrackerJob,
@@ -374,9 +358,6 @@ _USTX_RunSwapCase(NewExists, CurrentStartsAsBak := false, ExitAfterReady := fals
 		Assert(_USTX_WaitForProcessExit(Owner, _USTX_WorkerCompletionTimeoutMs()),
 			"the real swap worker must finish after the exact parent exits")
 		ExitCode := _USTX_GetExitCode(Owner)
-		; Checked before the full exe's verdict, which a rollback case fails on purpose.
-		if TwinCase != ""
-			_USTX_AssertTwin(TwinCase, ExitCode == 0, TwinExe, NewTwin)
 
 		; Each launch receipt precedes its boot-ready signal, so the worker's
 		; verdict already proves which fixture ran: observe markers without waiting.
@@ -440,21 +421,6 @@ _USTX_RunSwapCase(NewExists, CurrentStartsAsBak := false, ExitAfterReady := fals
 	}
 }
 
-; The twin follows the full exe: installed or retired on success, restored from
-; its .bak by a rollback; its .bak never outlives the transaction.
-_USTX_AssertTwin(TwinCase, Succeeded, TwinExe, NewTwin) {
-	AssertFalse(FileExist(TwinExe . ".bak"), "the twin's .bak never outlives the swap (" . TwinCase . ")")
-	if !Succeeded {
-		AssertEqual("OLDTWIN", FileRead(TwinExe, "UTF-8-RAW"), "a rollback restores the old twin with the old exe")
-		return
-	}
-	AssertFalse(FileExist(NewTwin), "the staged twin is consumed or removed")
-	if TwinCase == "install"
-		AssertEqual("NEWTWIN", FileRead(TwinExe, "UTF-8-RAW"), "a verified twin replaces the old one")
-	else
-		AssertFalse(FileExist(TwinExe), "a twin that cannot install retires the stale one: the full exe runs alone")
-}
-
 _USTX_WaitForFile(Path, TimeoutMs := unset) {
 	global USTX_WAIT_TIMEOUT_MS
 	if !IsSet(TimeoutMs)
@@ -504,26 +470,6 @@ _USTX_InterruptedCurrentBakIsAdoptedForRecovery() {
 
 Test("updater swap transaction: interrupted Bak without Current is restored and relaunched",
 	_USTX_InterruptedCurrentBakIsAdoptedForRecovery)
-
-; The AI-off twin (step 6c of docs/design/windows-ai-parse-split.md): a
-; verified twin installs with the full exe, a twin that fails its digest or a
-; release without one leaves the full exe alone and never fails the update.
-for TwinCase in ["install", "bad", "absent"]
-	Test("updater swap transaction: AI-off twin " . TwinCase . " follows a successful swap (ai-off-twin-swap)",
-		_USTX_RunSwapCase.Bind(true, false, false, 0, 0, TwinCase))
-
-; A swap that rolls back after installing the twin restores the old twin too.
-_USTX_TwinRollbackRestoresOldTwin() {
-	Failure := 0
-	try _USTX_RunSwapCase(true, false, true, 0, 0, "install")
-	catch as Err
-		Failure := Err
-	AssertTrue(Failure is Error, "an exiting replacement must fail the real swap transaction")
-	AssertContains(Failure.Message, "a valid replacement must complete the real swap transaction",
-		"only the full exe's verdict fails: the twin checks before it passed")
-}
-Test("updater swap transaction: AI-off twin is restored by a rollback (ai-off-twin-swap)",
-	_USTX_TwinRollbackRestoresOldTwin)
 
 ; A loaded host stretches worker phases without breaking the production
 ; contract: boot-ready may outlast the fixture's own step allowance, and the
