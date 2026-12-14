@@ -15,6 +15,10 @@
 ;    merely starts with the prefix, not a folder that carries a retired name.
 ; 2. A routed tag no longer produces a topical file: a "[Hotstring]" line
 ;    reaches the daily log alone, and no fan-out call is left in the logger.
+; 3. The app was ErgoptiPlus until 1.2.0 (decision D9): its daily logs,
+;    ErgoptiPlus_<date>.log and ErgoptiPlus_errors_<date>.log, no longer match
+;    the current prefixes, so without AppDirsRetiredLogPrefixes they would
+;    outlive every sweep. Even today's go; the current daily log stays.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -93,6 +97,39 @@ _LRTL_SweepDeletesOnlyRetiredRegularFilesBody() {
 		}
 		AssertTrue(FileExist(Dir . AppDirsLogUnifiedPrefix() . "notes.txt") != "",
 			"a file that is not a retired name must be kept")
+		AssertTrue(FileExist(Dir . _LRTL_Today()) != "", "today's daily log must be kept")
+	} finally {
+		try DirDelete(Dir, true)
+	}
+}
+
+_LRTL_SweepDeletesTheFormerAppDailyLogs() {
+	_LRTL_Quiet(_LRTL_SweepDeletesTheFormerAppDailyLogsBody)
+}
+
+_LRTL_SweepDeletesTheFormerAppDailyLogsBody() {
+	Prefixes := AppDirsRetiredLogPrefixes()
+	Listed := ""
+	for Prefix in Prefixes
+		Listed .= "|" . Prefix
+	AssertContains(Listed . "|", "|ErgoptiPlus_|", "the 1.1.x daily log prefix must stay retired")
+	AssertContains(Listed . "|", "|ErgoptiPlus_errors_|", "the 1.1.x errors prefix must stay retired")
+	Dir := _LRTL_Folder()
+	Today := FormatTime(, "yyyy-MM-dd")
+	Old := ["ErgoptiPlus_" . Today . ".log", "ErgoptiPlus_errors_" . Today . ".log", "ErgoptiPlus_2026-01-02.log"]
+	try {
+		for Name in Old
+			FileAppend("former app line`n", Dir . Name, "UTF-8")
+		FileAppend("a note the user keeps here`n", Dir . "ErgoptiPlus_notes.log", "UTF-8")
+		DirCreate(Dir . "ErgoptiPlus_2026-01-03.log")
+		FileAppend("today`n", Dir . _LRTL_Today(), "UTF-8")
+
+		_LoggerPurgeOldLogs(Dir, 14)
+
+		for Name in Old
+			AssertEqual("", FileExist(Dir . Name), Name . " must be deleted by the first sweep")
+		AssertTrue(FileExist(Dir . "ErgoptiPlus_notes.log") != "", "an undated former-prefix file must be kept")
+		AssertTrue(InStr(FileExist(Dir . "ErgoptiPlus_2026-01-03.log"), "D") > 0, "a folder must be kept")
 		AssertTrue(FileExist(Dir . _LRTL_Today()) != "", "today's daily log must be kept")
 	} finally {
 		try DirDelete(Dir, true)
@@ -186,6 +223,8 @@ _LRTL_RoutedTagWritesTheDailyLogOnly() {
 
 Test("logger: the sweep deletes the retired topical files and nothing else (logs-single-file)",
 	_LRTL_SweepDeletesOnlyRetiredRegularFiles)
+Test("logger: the sweep deletes the daily logs of the former app name (logs-retired-prefix)",
+	_LRTL_SweepDeletesTheFormerAppDailyLogs)
 Test("logger: the retired topical sweep skips reparse points and survives a refusal (logs-single-file)",
 	_LRTL_SweepSkipsReparsePointsAndSurvivesRefusals)
 Test("logger: a routed tag reaches the daily log and creates no topical file (logs-single-file)",

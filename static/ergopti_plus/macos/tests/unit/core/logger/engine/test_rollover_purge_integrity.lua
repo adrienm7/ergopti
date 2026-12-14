@@ -172,9 +172,9 @@ helpers.describe("logger rollover purge integrity", function()
 			current_day = DAY_B
 			Logger.warn("logger_rollover_test", "Day B first marker.")
 
-			local day_b_path = TEST_CONFIG_DIR .. "ErgoptiPlus_" .. DAY_B .. ".log"
+			local day_b_path = TEST_CONFIG_DIR .. "Ergoptia_" .. DAY_B .. ".log"
 			local day_b_errors_path = TEST_CONFIG_DIR
-				.. "ErgoptiPlus_errors_" .. DAY_B .. ".log"
+				.. "Ergoptia_errors_" .. DAY_B .. ".log"
 			helpers.assert_true(day_a_handle.closed,
 				"the first day-B write must close the day-A unified handle")
 			helpers.assert_true(bytes_for(handles_by_path, day_a_path):find("Day B", 1, true) == nil,
@@ -191,22 +191,22 @@ helpers.describe("logger rollover purge integrity", function()
 				"later writes on the same day must not schedule another purge")
 
 			directory_entries = {
-				"ErgoptiPlus_2000-01-01.log",
-				"ErgoptiPlus_errors_2000-01-01.log",
+				"Ergoptia_2000-01-01.log",
+				"Ergoptia_errors_2000-01-01.log",
 			}
 			remove_calls = {}
 			timers[2].callback()
 			helpers.assert_eq(#remove_calls, 2,
 				"the rollover purge must process stale unified and errors-only logs")
-			helpers.assert_true(remove_calls[1]:find("ErgoptiPlus_2000-01-01.log", 1, true) ~= nil,
+			helpers.assert_true(remove_calls[1]:find("Ergoptia_2000-01-01.log", 1, true) ~= nil,
 				"the rollover purge must remove the stale unified log")
-			helpers.assert_true(remove_calls[2]:find("ErgoptiPlus_errors_2000-01-01.log", 1, true) ~= nil,
+			helpers.assert_true(remove_calls[2]:find("Ergoptia_errors_2000-01-01.log", 1, true) ~= nil,
 				"the rollover purge must remove the stale errors-only log")
 
 			-- A failed remove is a warning, never a fabricated successful count
-			directory_entries = { "ErgoptiPlus_2000-01-01.log" }
+			directory_entries = { "Ergoptia_2000-01-01.log" }
 			failed_remove_path = TEST_CONFIG_DIR
-				.. "ErgoptiPlus_2000-01-01.log"
+				.. "Ergoptia_2000-01-01.log"
 			captured = {}
 			Logger._purge_old_logs(TEST_CONFIG_DIR, RETENTION_DAYS)
 			helpers.assert_true(any_line_contains(captured, "[WARNING]", "permission denied", failed_remove_path),

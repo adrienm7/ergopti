@@ -250,7 +250,7 @@ try:
         x.XFlush(d)
 
     policies = [
-        ({"prefix": "ErgoptiPlus", "separator": " — "}, "ErgoptiPlus — "),
+        ({"prefix": "Ergoptia", "separator": " — "}, "Ergoptia — "),
         ({"prefix": "", "separator": " — "}, ""),
         ({"prefix": "Future", "separator": " :: "}, "Future :: "),
         ({"prefix": 'Quoted "`', "separator": " / "}, 'Quoted "` / '),

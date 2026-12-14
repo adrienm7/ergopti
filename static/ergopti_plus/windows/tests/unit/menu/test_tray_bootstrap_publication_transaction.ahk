@@ -157,9 +157,9 @@ _TBPT_DefaultLabelTruthfullySignalsStartup() {
 	MenuPort := _TBPT_FakeMenu()
 	AssertTrue(_InstallSafeBootstrapTray(, MenuPort))
 	AssertEqual(1, MenuPort.Items.Count)
-	AssertTrue(MenuPort.Items.Has("ErgoptiPlus — Starting…"),
+	AssertTrue(MenuPort.Items.Has("Ergoptia — Starting…"),
 		"the pre-i18n bootstrap must describe startup, not expose an unexplained brand-only row")
-	AssertFalse(MenuPort.Items["ErgoptiPlus — Starting…"]["enabled"])
+	AssertFalse(MenuPort.Items["Ergoptia — Starting…"]["enabled"])
 }
 
 _TBPT_BuildFailureRetainsBootstrapUntilCompletePublish() {

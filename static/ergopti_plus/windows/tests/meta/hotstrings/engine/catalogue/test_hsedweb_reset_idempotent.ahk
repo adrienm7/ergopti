@@ -4,7 +4,7 @@
 ; MODULE: HsEdWeb Reset Idempotency Meta Test
 ; DESCRIPTION:
 ; Regression guard for a real production crash from live logs
-; (ErgoptiPlus_2026-06-25.log): "Uncaught error: Invalid memory read/write. |
+; (Ergoptia_2026-06-25.log): "Uncaught error: Invalid memory read/write. |
 ; vendor/WebView2.ahk (676) : [ComCall] ... remove_WebMessageReceived |
 ; hotstrings/ui/personal_toml_editor_webview.ahk (430) : [_HsEdWeb_Reset]
 ; _HsEdWeb_MsgSub := unset".

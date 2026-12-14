@@ -99,9 +99,9 @@ _TUCD_StateJson() {
 	AssertEqual("main", Parsed["others"][1]["channel"])
 	AssertEqual("v1.0.0", Parsed["others"][1]["tag"])
 	Failure := JsonParse(_UpdateCheck_StateJson(Map("state", "error", "channel", "main", "current", "1.0.0",
-		"reason_key", "updater.parse_failed", "log_path", "C:\Users\me\logs\ErgoptiPlus_2026-09-29.log")))
+		"reason_key", "updater.parse_failed", "log_path", "C:\Users\me\logs\Ergoptia_2026-09-29.log")))
 	AssertEqual("updater.parse_failed", Failure["reason_key"])
-	AssertEqual("C:\Users\me\logs\ErgoptiPlus_2026-09-29.log", Failure["log_path"], "the path survives JSON")
+	AssertEqual("C:\Users\me\logs\Ergoptia_2026-09-29.log", Failure["log_path"], "the path survives JSON")
 	AssertEqual(0, Failure["others"].Length)
 }
 Test("update check: the page's state message carries every field it reads (update-check-window)",
@@ -400,7 +400,7 @@ Test("update check: the page's messages act only for the open window (update-che
 
 _TUCD_WindowTitle() {
 	Window := _UpdateCheck_NewWindow()
-	try AssertEqual("ErgoptiPlus — " . t("update_check.window_title"), Window.Title, "one product prefix")
+	try AssertEqual("Ergoptia — " . t("update_check.window_title"), Window.Title, "one product prefix")
 	finally Window.Destroy()
 }
 Test("update check: the window host carries one product prefix (update-check-window)", _TUCD_WindowTitle)

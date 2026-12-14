@@ -657,7 +657,7 @@ for (const driver of DRIVERS) {
 	);
 	if (!detailed.includes('Secret Keyboard'))
 		fail(`${driver}: the detailed report drops the opt-in values`);
-	if (!markdown.startsWith(`# ErgoptiPlus — ${t('menu.debug.healthcheck')}\n`))
+	if (!markdown.startsWith(`# Ergoptia — ${t('menu.debug.healthcheck')}\n`))
 		fail(`${driver}: the report has no title`);
 }
 

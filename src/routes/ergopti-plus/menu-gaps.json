@@ -487,8 +487,8 @@
 		"path": "tap_hold_guardian_approval_rows.tap_hold_login_items_steps",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Afficher les étapes pour autoriser ErgoptiPlus…",
-			"en": "Show the steps to allow ErgoptiPlus…"
+			"fr": "Afficher les étapes pour autoriser Ergoptia…",
+			"en": "Show the steps to allow Ergoptia…"
 		},
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
@@ -522,8 +522,8 @@
 		"path": "tap_hold_legacy_rules_rows.tap_hold_legacy_rules_cleanup",
 		"visibility": "hide",
 		"labels": {
-			"fr": "⚠️ D’anciennes règles ErgoptiPlus bloquent vos réglages : les retirer…",
-			"en": "⚠️ Old ErgoptiPlus rules block your settings: remove them…"
+			"fr": "⚠️ D’anciennes règles Ergoptia bloquent vos réglages : les retirer…",
+			"en": "⚠️ Old Ergoptia rules block your settings: remove them…"
 		},
 		"platforms": { "windows": false, "macos": true, "linux": false },
 		"reasons": {
@@ -3295,12 +3295,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3311,12 +3311,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3327,12 +3327,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3343,12 +3343,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3362,12 +3362,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3381,12 +3381,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3400,12 +3400,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3419,12 +3419,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3438,12 +3438,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3457,12 +3457,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3476,12 +3476,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3492,12 +3492,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3508,12 +3508,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3524,12 +3524,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3540,12 +3540,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
@@ -3559,19 +3559,19 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			},
 			"macos": {
-				"en": "Linux only: these red rows name a part of Ergopti+ that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
-				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergopti+ qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
+				"en": "Linux only: these red rows name a part of Ergoptia that is not working, such as a library the windows need or a keyboard layout that could not be read, because a notification alone vanished on some Linux desktops. macOS and Windows report these problems in their own menus.",
+				"fr": "Linux uniquement : ces lignes rouges nomment une partie d’Ergoptia qui ne fonctionne pas, comme une bibliothèque absente pour les fenêtres ou une disposition clavier non lue, car une notification seule disparaissait sur certains bureaux Linux. macOS et Windows signalent ces problèmes dans leurs propres menus."
 			}
 		}
 	},
 	{
 		"path": "linux_tray_paused_header.linux_tray_resume",
 		"visibility": "hide",
-		"labels": { "fr": "Ergopti+ ⏸", "en": "Ergopti+ ⏸" },
+		"labels": { "fr": "Ergoptia ⏸", "en": "Ergoptia ⏸" },
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {

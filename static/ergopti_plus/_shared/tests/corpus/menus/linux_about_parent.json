@@ -63,7 +63,7 @@
 	"locales": {
 		"ar": {
 			"about_parent": "الإصدارات / التحديثات",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "الإصدارات",
 			"releases_page": "الإصدارات — GitHub",
 			"startup": "التشغيل عند تسجيل الدخول",
@@ -71,7 +71,7 @@
 		},
 		"cs": {
 			"about_parent": "Verze / Aktualizace",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Verze",
 			"releases_page": "Verze — GitHub",
 			"startup": "Spustit při přihlášení",
@@ -79,7 +79,7 @@
 		},
 		"da": {
 			"about_parent": "Versioner / Opdateringer",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versioner",
 			"releases_page": "Versioner — GitHub",
 			"startup": "Start ved login",
@@ -87,7 +87,7 @@
 		},
 		"de": {
 			"about_parent": "Versionen / Aktualisierungen",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versionen",
 			"releases_page": "Versionen — GitHub",
 			"startup": "Bei der Anmeldung starten",
@@ -95,7 +95,7 @@
 		},
 		"en": {
 			"about_parent": "Versions / Updates",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Releases",
 			"releases_page": "Releases — GitHub",
 			"startup": "Start at login",
@@ -103,7 +103,7 @@
 		},
 		"es": {
 			"about_parent": "Versiones / Actualizaciones",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versiones",
 			"releases_page": "Versiones — GitHub",
 			"startup": "Iniciar al abrir sesión",
@@ -111,7 +111,7 @@
 		},
 		"fr": {
 			"about_parent": "Versions / Mises à jour",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versions",
 			"releases_page": "Versions — GitHub",
 			"startup": "Démarrer à l’ouverture de session",
@@ -119,7 +119,7 @@
 		},
 		"he": {
 			"about_parent": "גרסאות / עדכונים",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "גרסאות",
 			"releases_page": "גרסאות — GitHub",
 			"startup": "הפעלה בעת הכניסה למערכת",
@@ -127,7 +127,7 @@
 		},
 		"hi": {
 			"about_parent": "संस्करण / अपडेट",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "रिलीज़",
 			"releases_page": "रिलीज़ — GitHub",
 			"startup": "लॉगिन पर शुरू करें",
@@ -135,7 +135,7 @@
 		},
 		"it": {
 			"about_parent": "Versioni / Aggiornamenti",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versioni",
 			"releases_page": "Versioni — GitHub",
 			"startup": "Avvia all’accesso",
@@ -143,7 +143,7 @@
 		},
 		"ja": {
 			"about_parent": "バージョン / アップデート",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "リリース",
 			"releases_page": "リリース — GitHub",
 			"startup": "ログイン時に起動",
@@ -151,7 +151,7 @@
 		},
 		"ko": {
 			"about_parent": "버전 / 업데이트",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "릴리스",
 			"releases_page": "릴리스 — GitHub",
 			"startup": "로그인 시 시작",
@@ -159,7 +159,7 @@
 		},
 		"nl": {
 			"about_parent": "Versies / Updates",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versies",
 			"releases_page": "Versies — GitHub",
 			"startup": "Starten bij aanmelden",
@@ -167,7 +167,7 @@
 		},
 		"no": {
 			"about_parent": "Versjoner / Oppdateringer",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versjoner",
 			"releases_page": "Versjoner — GitHub",
 			"startup": "Start ved innlogging",
@@ -175,7 +175,7 @@
 		},
 		"pl": {
 			"about_parent": "Wersje / Aktualizacje",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Wersje",
 			"releases_page": "Wersje — GitHub",
 			"startup": "Uruchamiaj po zalogowaniu",
@@ -183,7 +183,7 @@
 		},
 		"pt": {
 			"about_parent": "Versões / Atualizações",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versões",
 			"releases_page": "Versões — GitHub",
 			"startup": "Iniciar ao entrar na sessão",
@@ -191,7 +191,7 @@
 		},
 		"ru": {
 			"about_parent": "Версии / Обновления",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Версии",
 			"releases_page": "Версии — GitHub",
 			"startup": "Запускать при входе в систему",
@@ -199,7 +199,7 @@
 		},
 		"sv": {
 			"about_parent": "Versioner / Uppdateringar",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Versioner",
 			"releases_page": "Versioner — GitHub",
 			"startup": "Starta vid inloggning",
@@ -207,7 +207,7 @@
 		},
 		"tr": {
 			"about_parent": "Sürümler / Güncellemeler",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Sürümler",
 			"releases_page": "Sürümler — GitHub",
 			"startup": "Oturum açıldığında başlat",
@@ -215,7 +215,7 @@
 		},
 		"uk": {
 			"about_parent": "Версії / Оновлення",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "Версії",
 			"releases_page": "Версії — GitHub",
 			"startup": "Запускати під час входу в систему",
@@ -223,7 +223,7 @@
 		},
 		"zh": {
 			"about_parent": "版本 / 更新",
-			"paused_header": "Ergopti+ ⏸",
+			"paused_header": "Ergoptia ⏸",
 			"changelog": "版本",
 			"releases_page": "版本 — GitHub",
 			"startup": "登录时启动",

@@ -71,8 +71,8 @@ end
 
 --- Removes the two log files the sink may have created for a given date.
 local function cleanup(dir, date)
-	os.remove(dir .. "/ErgoptiPlus_" .. date .. ".log")
-	os.remove(dir .. "/ErgoptiPlus_errors_" .. date .. ".log")
+	os.remove(dir .. "/Ergoptia_" .. date .. ".log")
+	os.remove(dir .. "/Ergoptia_errors_" .. date .. ".log")
 end
 
 --- Exercises the production preparation path with explicit stdio receipts.
@@ -453,7 +453,7 @@ helpers.describe("linux-logger-repoint-owner", function()
 				if case.channel == "errors" and not case.stderr_throws then
 					helpers.assert_eq(#state.diagnostics, 1, "one attempted mirror open must produce one diagnostic")
 					helpers.assert_contains(state.diagnostics[1], "errors channel could not be opened")
-					helpers.assert_contains(state.diagnostics[1], target .. "/ErgoptiPlus_errors_")
+					helpers.assert_contains(state.diagnostics[1], target .. "/Ergoptia_errors_")
 					if type(case.failure) == "table" then helpers.assert_contains(state.diagnostics[1], "error object (table)") end
 					if case.private then
 						helpers.assert_true(not state.diagnostics[1]:find("/home/fixture-user", 1, true),
@@ -598,7 +598,7 @@ helpers.describe("logger sink — output reaches disk", function()
 
 		Logger.info("sink_test", "marker-info-%d", 42)
 
-		local content = read_file(dir .. "/ErgoptiPlus_" .. date .. ".log")
+		local content = read_file(dir .. "/Ergoptia_" .. date .. ".log")
 		Sink.uninstall(Logger)
 		cleanup(dir, date)
 
@@ -619,8 +619,8 @@ helpers.describe("logger sink — output reaches disk", function()
 		Logger.info("sink_test", "marker-plain")
 		Logger.error("sink_test", "marker-fatal")
 
-		local main   = read_file(dir .. "/ErgoptiPlus_" .. date .. ".log")
-		local errors = read_file(dir .. "/ErgoptiPlus_errors_" .. date .. ".log")
+		local main   = read_file(dir .. "/Ergoptia_" .. date .. ".log")
+		local errors = read_file(dir .. "/Ergoptia_errors_" .. date .. ".log")
 		Sink.uninstall(Logger)
 		cleanup(dir, date)
 
@@ -647,7 +647,7 @@ helpers.describe("logger sink — output reaches disk", function()
 		Logger.debug("sink_test", "marker-repeat-%d", 1)
 		Logger.info("sink_test", "marker-between")
 		Logger.debug("sink_test", "marker-repeat-%d", 2)
-		local content = read_file(dir .. "/ErgoptiPlus_" .. date .. ".log")
+		local content = read_file(dir .. "/Ergoptia_" .. date .. ".log")
 		Sink.uninstall(Logger)
 		local disarmed = not Logger.repeat_collapsing_enabled()
 		cleanup(dir, date)
@@ -671,7 +671,7 @@ helpers.describe("logger sink — output reaches disk", function()
 		Sink.uninstall(Logger)
 		Logger.info("sink_test", "marker-after-uninstall")
 
-		local content = read_file(dir .. "/ErgoptiPlus_" .. date .. ".log")
+		local content = read_file(dir .. "/Ergoptia_" .. date .. ".log")
 		cleanup(dir, date)
 
 		helpers.assert_true(content == nil or not content:find("marker%-after%-uninstall"),
@@ -1046,7 +1046,7 @@ helpers.describe("linux-logger-one-daily-log", function()
 			Logger.info("hotstrings.engine.injector", "marker-hotstrings")
 			Logger.info("metrics.engine.keystats", "marker-keystats")
 			Logger.info("ai.engine.local_servers.inference", "marker-llm")
-			local main = read_file(dir .. "/ErgoptiPlus_" .. os.date("%Y-%m-%d") .. ".log")
+			local main = read_file(dir .. "/Ergoptia_" .. os.date("%Y-%m-%d") .. ".log")
 			for _, marker in ipairs({ "marker-hotstrings", "marker-keystats", "marker-llm" }) do
 				helpers.assert_contains(main, marker, "the daily log receives every line")
 			end
@@ -1060,9 +1060,9 @@ helpers.describe("linux-logger-one-daily-log", function()
 		local dir = private_dir("cleanup")
 		helpers.assert_true(#RETIRED == 13, "the thirteen retired topical names are declared")
 		for _, name in ipairs(RETIRED) do write(dir .. "/" .. name, "2000-01-01 10:00:00:000 [INFO] [x] old\n") end
-		local today = "ErgoptiPlus_" .. os.date("%Y-%m-%d") .. ".log"
+		local today = "Ergoptia_" .. os.date("%Y-%m-%d") .. ".log"
 		write(dir .. "/" .. today, "2000-01-01 10:00:00:000 [INFO] [x] kept\n")
-		write(dir .. "/ErgoptiPlus_notes.txt", "user notes\n")
+		write(dir .. "/Ergoptia_notes.txt", "user notes\n")
 		-- A link named like a retired file is not a file the sweep owns.
 		os.remove(dir .. "/" .. RETIRED[1])
 		write(dir .. "/link-target.txt", "linked\n")
@@ -1073,7 +1073,7 @@ helpers.describe("linux-logger-one-daily-log", function()
 			end
 			helpers.assert_eq(read_file(dir .. "/" .. RETIRED[1]), "linked\n", "a symlink is never followed nor removed")
 			helpers.assert_eq(read_file(dir .. "/link-target.txt"), "linked\n")
-			helpers.assert_eq(read_file(dir .. "/ErgoptiPlus_notes.txt"), "user notes\n", "a user file is kept")
+			helpers.assert_eq(read_file(dir .. "/Ergoptia_notes.txt"), "user notes\n", "a user file is kept")
 			helpers.assert_contains(read_file(dir .. "/" .. today), "kept", "today's daily log is kept")
 		end)
 	end)

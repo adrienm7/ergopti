@@ -768,7 +768,7 @@ Test("Ring buffer: snapshot is correct after double wrap-around",
 ; Helper: writes a log file with a date-stamp, optionally back-dated, then
 ; touches its timestamp via FileSetTime so tests don't depend on real wall time.
 TestLogger_MakeOldLog(LogDir, DateStr) {
-	Path := LogDir . "ErgoptiPlus_" . DateStr . ".log"
+	Path := LogDir . "Ergoptia_" . DateStr . ".log"
 	fh := FileOpen(Path, "w", "UTF-8")
 	fh.Write("test content")
 	fh.Close()
@@ -810,7 +810,7 @@ Test("LoggerPurgeOldLogs: deletes files older than max age, keeps recent ones",
 	TestLogger_PurgeRemovesOldFiles)
 
 TestLogger_PurgeIgnoresUnrelatedFiles() {
-	; Files not matching the ErgoptiPlus_YYYY-MM-DD.log pattern must not be touched.
+	; Files not matching the Ergoptia_YYYY-MM-DD.log pattern must not be touched.
 	LogDir := A_Temp . "\ergopti_purge_unrelated_" . A_Now . "\"
 	if !DirExist(LogDir) {
 		DirCreate(LogDir)
@@ -1147,8 +1147,8 @@ TestLogger_PurgeRemovesOldErrorLogs() {
 	Today := FormatTime(, "yyyy-MM-dd")
 	OldDate := FormatTime(DateAdd(A_Now, -30, "Days"), "yyyy-MM-dd")
 
-	TodayErr := LogDir . "ErgoptiPlus_errors_" . Today . ".log"
-	OldErr := LogDir . "ErgoptiPlus_errors_" . OldDate . ".log"
+	TodayErr := LogDir . "Ergoptia_errors_" . Today . ".log"
+	OldErr := LogDir . "Ergoptia_errors_" . OldDate . ".log"
 
 	; Create dummy files
 	FileAppend("today error log`r`n", TodayErr, "UTF-8")
@@ -1164,7 +1164,7 @@ TestLogger_PurgeRemovesOldErrorLogs() {
 	try FileDelete(TodayErr)
 	try DirDelete(LogDir)
 }
-Test("LoggerPurgeOldLogs: also purges old ErgoptiPlus_errors_*.log files (14-day policy)",
+Test("LoggerPurgeOldLogs: also purges old Ergoptia_errors_*.log files (14-day policy)",
 	TestLogger_PurgeRemovesOldErrorLogs)
 
 
@@ -1190,8 +1190,8 @@ TestLogger_ErrorsDayRolloverSimulation() {
 	Yesterday := FormatTime(DateAdd(A_Now, -1, "Days"), "yyyy-MM-dd")
 	Today     := FormatTime(, "yyyy-MM-dd")
 
-	YestPath := LogDir . "ErgoptiPlus_errors_" . Yesterday . ".log"
-	TodayPath := LogDir . "ErgoptiPlus_errors_" . Today . ".log"
+	YestPath := LogDir . "Ergoptia_errors_" . Yesterday . ".log"
+	TodayPath := LogDir . "Ergoptia_errors_" . Today . ".log"
 
 	try FileDelete(YestPath)
 	try FileDelete(TodayPath)

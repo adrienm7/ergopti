@@ -138,7 +138,7 @@ helpers.describe("shared application native window titles", function()
 					local bridge = require("core.ui.ui.webkit_host").bridge_for_app(app)
 					if bridge then
 						helpers.assert_true(manager._create_gtk_window(app, "<html></html>", { bridge_name = bridge }))
-						helpers.assert_eq(captured, whole[label] and label or "ErgoptiPlus — " .. label,
+						helpers.assert_eq(captured, whole[label] and label or "Ergoptia — " .. label,
 							locale .. " native " .. app .. " title")
 						helpers.assert_true(manager._destroy_gtk_window(app), "exact controlled child/signal/window retirement")
 					else

@@ -57,7 +57,7 @@ local function build(opts)
 		close = function() ctx.closes = ctx.closes + 1 end,
 		log_path = function()
 			if opts.log_path_throws then error("no log sink") end
-			return "/logs/ErgoptiPlus_2026-09-29.log"
+			return "/logs/Ergoptia_2026-09-29.log"
 		end,
 		log = function(level, message, ...) ctx.logs[#ctx.logs + 1] = { level = level, text = string.format(message, ...) } end,
 	})
@@ -159,7 +159,7 @@ helpers.describe("updater.engine.check_session: the update-check window's sessio
 		ctx.checks[1].answer({ state = "error", channel = "dev", current = "v0.0.0-dev.144", others = {},
 			reason_key = "updater.no_connection", detail = "timed out" })
 		helpers.assert_eq(last(ctx).reason_key, "updater.no_connection")
-		helpers.assert_eq(last(ctx).log_path, "/logs/ErgoptiPlus_2026-09-29.log")
+		helpers.assert_eq(last(ctx).log_path, "/logs/Ergoptia_2026-09-29.log")
 		ctx.session.on_message({ action = "report" })
 		helpers.assert_eq(#ctx.reports, 1)
 		helpers.assert_eq(ctx.reports[1].detail, "timed out", "the report carries the cause")

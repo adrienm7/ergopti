@@ -1,5 +1,5 @@
 {
-	"description": "Golden vectors for parse_errors_tail: the parser turning the tail of today's ErgoptiPlus_errors_YYYY-MM-DD.log into the diagnostic window's recent warnings and errors. `chunk` is the text read from the end of the file; `prefix_hex` holds raw bytes read before it (a tail cut inside a UTF-8 sequence); `at_file_start` says whether the read began at byte 0. Expected entries are oldest first. Replayed by the macOS and Linux Lua suites and the AHK suite.",
+	"description": "Golden vectors for parse_errors_tail: the parser turning the tail of today's Ergoptia_errors_YYYY-MM-DD.log into the diagnostic window's recent warnings and errors. `chunk` is the text read from the end of the file; `prefix_hex` holds raw bytes read before it (a tail cut inside a UTF-8 sequence); `at_file_start` says whether the read began at byte 0. Expected entries are oldest first. Replayed by the macOS and Linux Lua suites and the AHK suite.",
 	"vectors": [
 		{
 			"id": "whole_file_lf",

@@ -159,7 +159,7 @@ local function with_healthcheck(controls, callback)
 			build_injected_html = function() return "<html></html>" end,
 			window_chrome_steps = function() return {} end,
 			get_app_geometry = function() return { width = 860, height = 720 } end,
-			window_title = function(title) return "ErgoptiPlus — " .. tostring(title) end,
+			window_title = function(title) return "Ergoptia — " .. tostring(title) end,
 			force_focus = function() state.focus_calls = state.focus_calls + 1; return true end,
 		}
 

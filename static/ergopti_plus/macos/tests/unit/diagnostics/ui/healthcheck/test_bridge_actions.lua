@@ -47,8 +47,8 @@ local function load_window(controls)
 	logger.error = function(_, message, ...) context.errors[#context.errors + 1] = string.format(message, ...) end
 	logger.ring_buffer_snapshot = function() return {} end
 	logger.session_issues = function() return { warn_count = 0, err_count = 0 } end
-	logger.ERRORS_LOG_FILE = HOME .. "/" .. AppDirs.macos.relative .. "/ErgoptiPlus_errors_2026-09-24.log"
-	logger.UNIFIED_LOG_FILE = HOME .. "/" .. AppDirs.macos.relative .. "/ErgoptiPlus_2026-09-24.log"
+	logger.ERRORS_LOG_FILE = HOME .. "/" .. AppDirs.macos.relative .. "/Ergoptia_errors_2026-09-24.log"
+	logger.UNIFIED_LOG_FILE = HOME .. "/" .. AppDirs.macos.relative .. "/Ergoptia_2026-09-24.log"
 	package.loaded["core.logger.engine.logger"] = logger
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end, get_locale = function() return "en" end }
 	package.loaded["core.i18n.engine.locale"] = { all = function() return { ["menu.debug.healthcheck"] = "Diagnostics" } end }
@@ -81,7 +81,7 @@ local function load_window(controls)
 	package.loaded["core.ui.ui.builder"] = {
 		build_injected_html = function() return "<html></html>" end,
 		window_chrome_steps = function() return {} end,
-		window_title = function(title) return "ErgoptiPlus — " .. tostring(title) end,
+		window_title = function(title) return "Ergoptia — " .. tostring(title) end,
 		get_app_geometry = function() return { width = 860, height = 720 } end,
 		force_focus = function()
 			context.focused = context.focused + 1

@@ -192,7 +192,7 @@
 		]
 	},
 	"dated_retention": {
-		"_comment": "LOG-03. A dated archive (ErgoptiPlus_<date>.log, ErgoptiPlus_errors_<date>.log) is purged when its date is older than today minus retention_days, compared as calendar days, whatever the time of day. macOS (the native worker and the Lua boot purge) compared the file's noon with now minus N x 86400 s, so the N-days-old archive vanished after noon only.",
+		"_comment": "LOG-03. A dated archive (Ergoptia_<date>.log, Ergoptia_errors_<date>.log) is purged when its date is older than today minus retention_days, compared as calendar days, whatever the time of day. macOS (the native worker and the Lua boot purge) compared the file's noon with now minus N x 86400 s, so the N-days-old archive vanished after noon only.",
 		"drivers": ["windows", "macos", "linux", "macos_native"],
 		"cases": [
 			{

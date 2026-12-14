@@ -24,7 +24,7 @@
 ; 5. The optional in-memory ring buffer (200 last lines) supports a future
 ;    "Dump recent logs" menu entry without needing a file read.
 ; 6. Dedicated errors-only sink: every WARNING/ERROR line is also appended to
-;    ErgoptiPlus_errors_YYYY-MM-DD.log (same daily rotation/purge policy). This
+;    Ergoptia_errors_YYYY-MM-DD.log (same daily rotation/purge policy). This
 ;    gives a small, focused file for quick triage of problems.
 ; 7. Two suppression layers, mirroring the shared Lua core (spec section 4): a
 ;    consecutive-line dedup and, once LoggerInit arms it, a bounded repeat
@@ -1967,8 +1967,9 @@ _LoggerDatedLogExpired(FileDate, Now, MaxAgeDays) {
 		return FileDate < SubStr(DateAdd(Now, -MaxAgeDays, "Days"), 1, 8)
 }
 
-; Removes ErgoptiPlus_*.log (and ErgoptiPlus_errors_*.log) files in LogDir whose
-; date prefix is older than MaxAgeDays, and the retired topical files. Best-effort:
+; Removes the daily logs (unified and errors) in LogDir whose date is older
+; than MaxAgeDays, the retired topical files and, whatever their date, the daily
+; logs of an earlier app name (AppDirsRetiredLogPrefixes). Best-effort:
 ; a dated file that refuses deletion is left for the next sweep so a permission
 ; issue cannot break logger init.
 _LoggerPurgeOldLogs(LogDir, MaxAgeDays) {
@@ -1976,9 +1977,10 @@ _LoggerPurgeOldLogs(LogDir, MaxAgeDays) {
 				return
 		}
 		_LoggerDeleteRetiredTopicalLogs(LogDir)
+		_LoggerDeleteRetiredDatedLogs(LogDir)
 		Now := A_Now
-		; Supports both unified (ErgoptiPlus_YYYY-MM-DD.log) and the dedicated
-		; errors file (ErgoptiPlus_errors_YYYY-MM-DD.log); \Q..\E keeps the
+		; Supports both the unified daily log (<prefix>YYYY-MM-DD.log) and the
+		; dedicated errors file (<errors prefix>YYYY-MM-DD.log); \Q..\E keeps the
 		; generated names literal inside the pattern.
 		Dated := "^(?:\Q" . AppDirsLogErrorsPrefix() . "\E|\Q" . AppDirsLogUnifiedPrefix()
 				. "\E)(\d{4})-(\d{2})-(\d{2})\Q" . AppDirsLogExtension() . "\E$"
@@ -1991,6 +1993,33 @@ _LoggerPurgeOldLogs(LogDir, MaxAgeDays) {
 						}
 				}
 		}
+}
+
+; Deletes the daily logs an earlier app name wrote (Ergoptia_ until 1.2.0,
+; maintainer decision D9): <retired prefix>YYYY-MM-DD.log, whatever its date,
+; and only a regular file directly in LogDir. Nothing writes these names any
+; more, so the first sweep after the rename removes them.
+; @param LogDir {String} Logs folder with its trailing backslash.
+; @returns {Integer} How many retired dated logs were deleted.
+_LoggerDeleteRetiredDatedLogs(LogDir) {
+		Deleted := 0
+		for Prefix in AppDirsRetiredLogPrefixes() {
+				Dated := "^\Q" . Prefix . "\E\d{4}-\d{2}-\d{2}\Q" . AppDirsLogExtension() . "\E$"
+				loop files, LogDir . Prefix . "*" . AppDirsLogExtension() {
+						if !RegExMatch(A_LoopFileName, Dated) || InStr(A_LoopFileAttrib, "L")
+								continue
+						try {
+								FileDelete(A_LoopFileFullPath)
+								Deleted += 1
+						} catch as Err {
+								LoggerWarn("Logger", "Retired daily log {1} could not be deleted ({2}) — the next sweep retries.",
+										A_LoopFileName, Err.Message)
+						}
+				}
+		}
+		if (Deleted > 0)
+				LoggerInfo("Logger", "Deleted {1} daily log file(s) of the former app name.", Deleted)
+		return Deleted
 }
 
 ; Deletes the topical sub-files the logger used to fan lines out to beside the

@@ -16,7 +16,7 @@ return {
 		ahk = "ErgoptiPlus.ahk",
 		exe = "ErgoptiPlus.exe",
 		bundle = "ErgoptiPlus.app",
-		display_name = "Ergopti+",
+		display_name = "Ergoptia",
 	},
 	bundle_ids = {
 		launcher = "com.ergoptiplus.app",

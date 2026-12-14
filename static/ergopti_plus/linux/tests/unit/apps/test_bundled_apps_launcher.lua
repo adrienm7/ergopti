@@ -172,7 +172,7 @@ helpers.describe("Linux bundled apps launcher", function()
 			helpers.assert_eq(brands, 1, command)
 			helpers.assert_contains(command, " 2>/dev/null")
 		end
-		helpers.assert_contains(commands[1], "'--title=ErgoptiPlus — Encrypt File'")
+		helpers.assert_contains(commands[1], "'--title=Ergoptia — Encrypt File'")
 		helpers.assert_contains(commands[1], "'--hide-text'")
 		status = 1
 		helpers.assert_nil(dialogs.entry("T", "x"))

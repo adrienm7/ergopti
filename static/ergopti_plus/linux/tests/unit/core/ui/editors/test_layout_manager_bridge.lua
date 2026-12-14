@@ -558,7 +558,7 @@ helpers.describe("Ergopti Studio personal layouts (Linux bridge)", function()
 end)
 
 helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
-	helpers.it("the Studio window title is exactly « Ergopti Studio » in every locale (window-title-product-name)", function()
+	helpers.it("the Studio window title is exactly « Ergopti Lab » in every locale (window-title-product-name)", function()
 		package.loaded["core.ui.engine.window_titles"] = nil
 		local WindowTitles = require("core.ui.engine.window_titles")
 		local Json = require("core.text.engine.json")
@@ -569,10 +569,10 @@ helpers.describe("Ergopti Studio keystats bridge (Linux)", function()
 		helpers.assert_eq(#order, 21)
 		for _, code in ipairs(order) do
 			local strings = Json.decode(assert(io.open(Paths.shared("core/i18n/data/locales/" .. code .. ".json"), "rb")):read("*a"))
-			helpers.assert_eq(WindowTitles.compose(strings[key]), "Ergopti Studio", code .. ": the whole title is the product name")
+			helpers.assert_eq(WindowTitles.compose(strings[key]), "Ergopti Lab", code .. ": the whole title is the product name")
 		end
-		helpers.assert_eq(WindowTitles.compose("Paths"), "ErgoptiPlus — Paths", "every other window keeps the brand")
-		helpers.assert_eq(WindowTitles.compose("Ergopti Studio 2"), "ErgoptiPlus — Ergopti Studio 2")
+		helpers.assert_eq(WindowTitles.compose("Paths"), "Ergoptia — Paths", "every other window keeps the brand")
+		helpers.assert_eq(WindowTitles.compose("Ergopti Lab 2"), "Ergoptia — Ergopti Lab 2")
 	end)
 
 	local StudioNgrams = require("metrics.engine.view.studio_ngrams")

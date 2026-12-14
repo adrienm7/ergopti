@@ -49,7 +49,7 @@ final class LoggerRetentionParityTests: XCTestCase {
 			let id = try XCTUnwrap(vector["id"] as? String)
 			let directory = try makeLogDirectory()
 			let archive = directory.appendingPathComponent(
-				"ErgoptiPlus_\(try XCTUnwrap(vector["file_date"] as? String)).log")
+				"Ergoptia_\(try XCTUnwrap(vector["file_date"] as? String)).log")
 			try Data("archive\n".utf8).write(to: archive)
 			let now = try corpusInstant(try XCTUnwrap(vector["now"] as? String))
 			let sink = LoggerRecordSink(now: { now })

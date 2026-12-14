@@ -145,7 +145,7 @@ helpers.describe("ui_builder window title", function()
 				local applied
 				local view = { windowTitle = function(_, value) applied = value end }
 				helpers.assert_true(ui_builder.set_window_title(view, strings[key]))
-				helpers.assert_eq(applied, "ErgoptiPlus — " .. strings[key], locale .. " " .. key)
+				helpers.assert_eq(applied, "Ergoptia — " .. strings[key], locale .. " " .. key)
 			end
 		end
 	end)
@@ -153,11 +153,11 @@ helpers.describe("ui_builder window title", function()
 	helpers.it("(onboarding-window-title) the product name is prefixed exactly once", function()
 		local ui_builder = helpers.load_with_stubs("core.ui.ui.builder", {})
 		local title = ui_builder.window_title("Setup")
-		helpers.assert_eq(title, "ErgoptiPlus — Setup")
-		local _, count = title:gsub("ErgoptiPlus", "")
+		helpers.assert_eq(title, "Ergoptia — Setup")
+		local _, count = title:gsub("Ergoptia", "")
 		helpers.assert_eq(count, 1)
-		helpers.assert_eq(ui_builder.window_title(""), "ErgoptiPlus")
-		helpers.assert_eq(ui_builder.window_title(nil), "ErgoptiPlus")
+		helpers.assert_eq(ui_builder.window_title(""), "Ergoptia")
+		helpers.assert_eq(ui_builder.window_title(nil), "Ergoptia")
 	end)
 
 	helpers.it("(onboarding-window-title) set_window_title applies the composed title", function()
@@ -165,7 +165,7 @@ helpers.describe("ui_builder window title", function()
 		local applied
 		local view = { windowTitle = function(_, value) applied = value end }
 		helpers.assert_true(ui_builder.set_window_title(view, "Configuration"))
-		helpers.assert_eq(applied, "ErgoptiPlus — Configuration")
+		helpers.assert_eq(applied, "Ergoptia — Configuration")
 		helpers.assert_eq(ui_builder.set_window_title(nil, "x"), false)
 	end)
 end)

@@ -1463,7 +1463,7 @@ function reportFolder(paths) {
 				String(today.getDate()).padStart(2, '0')
 			].join('-');
 			fs.writeFileSync(
-				path.join(logs, `ErgoptiPlus_${day}.log`),
+				path.join(logs, `Ergoptia_${day}.log`),
 				"[INFO] fixture day log\n[DEBUG] [keymap] Auto-expand: 'adr' → '12 rue privée'.\n" +
 					`${day} 10:00:00:000 [ERROR] [menu] Fixture menu failure 3.\n` +
 					`${day} 10:00:01:000 [WARNING] [preferences] Slow preferences save 900 ms (prepare=1 write=1 ms; operations=1; ).\n`
@@ -1511,7 +1511,7 @@ function reportFolder(paths) {
 				assert.equal(result.status, 130, `${result.stdout}\n${result.stderr}`);
 				const folder = reportFolder(paths);
 				assert(fs.existsSync(reportFile(folder, 'field_run/01_field_lease.json')));
-				const copied = fs.readFileSync(reportFile(folder, `ErgoptiPlus_${day}.log`), 'utf8');
+				const copied = fs.readFileSync(reportFile(folder, `Ergoptia_${day}.log`), 'utf8');
 				assert.match(copied, /fixture day log/);
 				assert.doesNotMatch(copied, /rue privée|'adr'/, 'the pushed log must carry no typed text');
 				// The analysis reads the scrubbed copy, even after Ctrl-C.
@@ -1540,7 +1540,7 @@ function reportFolder(paths) {
 				assert.match(git(paths.clone, 'log', '-1', '--format=%s'), /\(interrupted\)$/);
 				const committed = git(paths.clone, 'show', '--name-only', '--format=', 'HEAD');
 				assert.match(committed, /field_run\/01_field_lease\.json/);
-				assert.match(committed, /ErgoptiPlus_\d{4}-\d{2}-\d{2}\.log/);
+				assert.match(committed, /Ergoptia_\d{4}-\d{2}-\d{2}\.log/);
 				assert.equal(
 					fs.readFileSync(reportFile(folder, 'reload_breadcrumb.txt'), 'utf8'),
 					'accepted 5000.000\nlease_fence_requested 5001.250\nboot 9000.000\n',

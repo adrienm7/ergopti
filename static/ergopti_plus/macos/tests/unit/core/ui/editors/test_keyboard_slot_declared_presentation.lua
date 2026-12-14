@@ -533,7 +533,7 @@ helpers.describe("declared keyboard action contextual title receiving", function
 					helpers.assert_true(open({ presentation_id = "keyboard_slot_action", presentation_suffix = suffix,
 						items = {}, current = "none" }))
 					helpers.assert_eq(state.creates, 1)
-					helpers.assert_eq(state.views[1].captions[1], "ErgoptiPlus — " .. expected.mac_prefix .. suffix)
+					helpers.assert_eq(state.views[1].captions[1], "Ergoptia — " .. expected.mac_prefix .. suffix)
 					ready()
 					local payload = state.payloads[#state.payloads]
 					helpers.assert_eq(payload.title, expected.mac_prefix .. suffix)

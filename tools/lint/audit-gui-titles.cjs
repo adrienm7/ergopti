@@ -10,7 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '../..');
-const BRAND = /^\s*Ergopti(?:Plus)?\b/;
+const BRAND = /^\s*Ergopti(?:Plus|a)?\b/;
 const MANIFEST = 'static/ergopti_plus/_shared/ui/apps.manifest.json';
 
 /**

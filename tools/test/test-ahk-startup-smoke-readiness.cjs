@@ -297,7 +297,7 @@ async function observe(source, root, scenario) {
 							if (options.env.ERGOPTI_STARTUP_SMOKE_EXPECT_READ_ONLY === '1')
 								resume += '[WARN] config.toml is too old for this build to migrate.\n';
 							fs.writeFileSync(
-								path.join(logs, 'ErgoptiPlus_20261004.log'),
+								path.join(logs, 'Ergoptia_20261004.log'),
 								warm && scenario === 'logged-error'
 									? '[ERROR] inert warm failure\n'
 									: render(15) +
@@ -442,7 +442,7 @@ function checkStartupDiagnosticRetention() {
 		function packet(name, configure = () => {}) {
 			const probe = path.join(temporary, name);
 			fs.mkdirSync(path.join(probe, ...LOGS_SEGMENTS), { recursive: true });
-			const log = path.join(probe, ...LOGS_SEGMENTS, 'ErgoptiPlus_20261014.log');
+			const log = path.join(probe, ...LOGS_SEGMENTS, 'Ergoptia_20261014.log');
 			const completeLog = Buffer.from(
 				'\uFEFF' + Array.from({ length: 40 }, (_, index) => `line ${index}`).join('\r\n')
 			);

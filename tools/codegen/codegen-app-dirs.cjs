@@ -118,7 +118,35 @@ const data = {
 	linux: logs.linux || fail('[logs.linux] is missing.')
 };
 if (data.unifiedPrefix === data.errorsPrefix) fail('the unified and errors prefixes must differ.');
+data.retiredPrefixes = requireRetiredPrefixes(files.retired_prefixes);
 data.retiredTopicalLogs = requireRetiredTopicalLogs(files.retired_topical_logs);
+
+/**
+ * Validates the prefixes the dated logs carried under an earlier application
+ * name. The sweeps delete <retired prefix>YYYY-MM-DD<extension> whatever its
+ * date, so a retired prefix must never be able to match a current log: neither
+ * current prefix may start with it, and it may not start with a current one.
+ * @param {unknown} value The [logs.files] retired_prefixes array.
+ * @returns {string[]} The validated prefixes, in declaration order.
+ */
+function requireRetiredPrefixes(value) {
+	const where = 'logs.files.retired_prefixes';
+	if (!Array.isArray(value) || value.length === 0) fail(`${where} must be a non-empty array.`);
+	const seen = new Set();
+	for (const prefix of value) {
+		const current = [data.unifiedPrefix, data.errorsPrefix];
+		if (
+			typeof prefix !== 'string' ||
+			!/^[A-Za-z][A-Za-z0-9_]*_$/.test(prefix) ||
+			current.some((name) => name.startsWith(prefix) || prefix.startsWith(name)) ||
+			seen.has(prefix)
+		) {
+			fail(`${where} holds an invalid, repeated or overlapping prefix ${JSON.stringify(prefix)}.`);
+		}
+		seen.add(prefix);
+	}
+	return value;
+}
 
 /**
  * Validates the retired topical file names the retention sweeps delete. Each
@@ -132,11 +160,14 @@ function requireRetiredTopicalLogs(value) {
 	if (!Array.isArray(value) || value.length === 0) fail(`${where} must be a non-empty array.`);
 	const seen = new Set();
 	for (const name of value) {
+		// A retired topical file carries the unified prefix of its time: the
+		// current one or a retired one.
+		const owner = [data.unifiedPrefix, ...data.retiredPrefixes].find(
+			(prefix) => typeof name === 'string' && name.startsWith(prefix)
+		);
 		const stem =
-			typeof name === 'string' &&
-			name.startsWith(data.unifiedPrefix) &&
-			name.endsWith(data.extension)
-				? name.slice(data.unifiedPrefix.length, name.length - data.extension.length)
+			owner && name.endsWith(data.extension)
+				? name.slice(owner.length, name.length - data.extension.length)
 				: '';
 		if (
 			!/^[a-z][a-z0-9_]*$/.test(stem) ||
@@ -426,6 +457,8 @@ function emitLua() {
 		`\t\tbootstrap_log = ${luaStr(data.bootstrapLog)},\n` +
 		'\t\t-- Exact names the retention sweep deletes: the retired topical sub-files.\n' +
 		`\t\tretired_topical_logs = { ${data.retiredTopicalLogs.map(luaStr).join(', ')} },\n` +
+		'\t\t-- Prefixes of an earlier app name: their dated logs go whatever their date.\n' +
+		`\t\tretired_prefixes = { ${data.retiredPrefixes.map(luaStr).join(', ')} },\n` +
 		'\t},\n' +
 		'\tmacos = {\n' +
 		`\t\tfolder_name = ${luaStr(folderName)},\n` +
@@ -551,6 +584,11 @@ function emitAhk() {
 		'; Exact names the retention sweep deletes: the retired topical sub-files.\n' +
 		'AppDirsRetiredTopicalLogs() {\n' +
 		`\treturn [${data.retiredTopicalLogs.map(ahkStr).join(', ')}]\n` +
+		'}\n' +
+		'\n' +
+		'; Prefixes of an earlier app name: their dated logs go whatever their date.\n' +
+		'AppDirsRetiredLogPrefixes() {\n' +
+		`\treturn [${data.retiredPrefixes.map(ahkStr).join(', ')}]\n` +
 		'}\n' +
 		'\n' +
 		fn(
@@ -698,6 +736,11 @@ function emitSwift() {
 		'/// Exact names the retention sweep deletes: the retired topical sub-files.\n' +
 		'let kRetiredTopicalLogNames: Set<String> = [\n' +
 		data.retiredTopicalLogs.map((name) => `\t${swiftStr(name)},\n`).join('') +
+		']\n' +
+		'\n' +
+		'/// Prefixes of an earlier app name: their dated logs go whatever their date.\n' +
+		'let kRetiredLogPrefixes: [String] = [\n' +
+		data.retiredPrefixes.map((name) => `\t${swiftStr(name)},\n`).join('') +
 		']\n' +
 		'\n' +
 		constant(

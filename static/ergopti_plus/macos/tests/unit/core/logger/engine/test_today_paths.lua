@@ -19,9 +19,9 @@ helpers.describe("logger: today's log paths", function()
 			Logger.init_log_path("/tmp/ergopti_today_paths/", 14)
 			local folder = "/tmp/ergopti_today_paths/"
 			local boot_day = os.date("%Y-%m-%d")
-			helpers.assert_eq(Logger.today_log_path(), folder .. "ErgoptiPlus_" .. boot_day .. ".log")
+			helpers.assert_eq(Logger.today_log_path(), folder .. "Ergoptia_" .. boot_day .. ".log")
 			helpers.assert_eq(Logger.today_errors_path(),
-				folder .. "ErgoptiPlus_errors_" .. boot_day .. ".log")
+				folder .. "Ergoptia_errors_" .. boot_day .. ".log")
 
 			local real_date = os.date
 			os.date = function(format, time)
@@ -29,8 +29,8 @@ helpers.describe("logger: today's log paths", function()
 				return real_date(format, time)
 			end
 			local ok, err = pcall(function()
-				helpers.assert_eq(Logger.today_log_path(), folder .. "ErgoptiPlus_2099-01-02.log")
-				helpers.assert_eq(Logger.today_errors_path(), folder .. "ErgoptiPlus_errors_2099-01-02.log")
+				helpers.assert_eq(Logger.today_log_path(), folder .. "Ergoptia_2099-01-02.log")
+				helpers.assert_eq(Logger.today_errors_path(), folder .. "Ergoptia_errors_2099-01-02.log")
 			end)
 			os.date = real_date
 			if not ok then error(err, 0) end

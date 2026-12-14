@@ -58,7 +58,7 @@ _THPA_Paths() {
 	return Map(
 		"logs_dir",        "C:\Users\JDoe\AppData\Local\Ergopti\logs",
 		"diagnostics_dir", "C:\Users\JDoe\AppData\Local\Ergopti\logs\diagnostics",
-		"errors_today",    "C:\Users\JDoe\AppData\Local\Ergopti\logs\ErgoptiPlus_errors_2026-09-24.log")
+		"errors_today",    "C:\Users\JDoe\AppData\Local\Ergopti\logs\Ergoptia_errors_2026-09-24.log")
 }
 
 ; Joins the recorded calls for a readable assertion.

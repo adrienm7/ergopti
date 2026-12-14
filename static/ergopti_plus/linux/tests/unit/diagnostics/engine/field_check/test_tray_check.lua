@@ -39,7 +39,7 @@ local function model(world)
 			click = function() if not o.inert_choice then st.emulated = label; world.rebuild() end end }
 	end
 	local root = {
-		{ label = st.paused and "Ergopti+ ⏸" or "Ergopti+ 2.2", enabled = false },
+		{ label = st.paused and "Ergoptia ⏸" or "Ergopti+ 2.2", enabled = false },
 		{ separator = true },
 		check("Hotstrings", true, { children = { { label = "Child" } }, lazy = true }),
 		check("🎯 Shortcuts", true, { children = { { label = "Child" } }, lazy = true }),

@@ -72,7 +72,7 @@ h.describe("native dialog captions (linux-native-titles)", function()
 		end)
 		package.loaded["core.ui.ui.choice_prompt"] = nil
 		h.assert_true(ok, tostring(command))
-		h.assert_eq(command, DIALOG .. " --list --no-markup --hide-header --title='ErgoptiPlus — Vision provider'"
+		h.assert_eq(command, DIALOG .. " --list --no-markup --hide-header --title='Ergoptia — Vision provider'"
 			.. " --text='Pick one' --column='' --column='' --hide-column=1 --print-column=1 -- '--question' '--title=OpenAI' 2>/dev/null")
 	end)
 	h.it("(linux-native-titles) the text prompt brands chrome while retaining masking, choices and exact value", function()
@@ -82,7 +82,7 @@ h.describe("native dialog captions (linux-native-titles)", function()
 				{ "--hide-text", "Second 'choice'" })
 			h.assert_eq(value, " exact value ")
 			h.assert_eq(observed.modals, 1)
-			h.assert_eq(observed.commands[1], DIALOG .. " --entry --title='ErgoptiPlus — Native '\\''caption'\\'''"
+			h.assert_eq(observed.commands[1], DIALOG .. " --entry --title='Ergoptia — Native '\\''caption'\\'''"
 				.. " --text='Preserved <body>' --entry-text=' Initial ' --hide-text -- '--hide-text' 'Second '\\''choice'\\''' 2>/dev/null")
 		end)
 	end)
@@ -102,7 +102,7 @@ h.describe("native dialog captions (linux-native-titles)", function()
 			h.assert_eq(require("apps.ui.chooser").pick(shell, "Choose application", { resolve = function()
 				return observed.answer, "found"
 			end }), "org.example.Native")
-			h.assert_eq(observed.commands[1], DIALOG .. " --file-selection --title='ErgoptiPlus — Choose application'"
+			h.assert_eq(observed.commands[1], DIALOG .. " --file-selection --title='Ergoptia — Choose application'"
 				.. " --filename='/usr/share/applications/' --file-filter='*.desktop' 2>/dev/null")
 			h.assert_eq(observed.modals, 1)
 		end)
@@ -114,7 +114,7 @@ h.describe("native dialog captions (linux-native-titles)", function()
 			local value = require("settings.ui.dir_picker").pick(shell, paths, require("core.i18n.engine.i18n"), "/owned/current")
 			h.assert_eq(value, "/owned/chosen")
 			h.assert_eq(observed.commands[1], DIALOG .. " --file-selection --directory"
-				.. " --title='ErgoptiPlus — Select configuration folder' --filename='/owned/current/' 2>/dev/null")
+				.. " --title='Ergoptia — Select configuration folder' --filename='/owned/current/' 2>/dev/null")
 			h.assert_eq(observed.modals, 1)
 		end)
 	end)
@@ -122,7 +122,7 @@ h.describe("native dialog captions (linux-native-titles)", function()
 		scenario(function()
 			local command = require("gestures.engine.system_actions").confirmed_command("Owned action", "printf owned")
 			h.assert_eq(command:sub(1, #DIALOG + 1), DIALOG .. " ", "the owned dialog asks, never a host tool")
-			h.assert_true(command:find("ErgoptiPlus — Confirm action", 1, true) ~= nil)
+			h.assert_true(command:find("Ergoptia — Confirm action", 1, true) ~= nil)
 			h.assert_true(command:find("dialog.confirm_action.message", 1, true) ~= nil)
 			h.assert_eq(command:sub(-#" && { printf owned; }"), " && { printf owned; }")
 			h.assert_true(command:find("--default-cancel", 1, true) ~= nil)
@@ -134,7 +134,7 @@ h.describe("native dialog captions (linux-native-titles)", function()
 			h.assert_eq(admitted, true)
 			h.assert_eq(#observed.commands, 0)
 			observed.queued[1]()
-			h.assert_true(observed.commands[1]:find("--title='ErgoptiPlus — Gesture conflicts'", 1, true) ~= nil)
+			h.assert_true(observed.commands[1]:find("--title='Ergoptia — Gesture conflicts'", 1, true) ~= nil)
 			h.assert_true(observed.commands[1]:find("--text='gesture.slots.swipe_3_left\ngestures.system.warning'", 1, true) ~= nil)
 			h.assert_eq(observed.modals, 1)
 			h.assert_eq(#observed.writes, 0, "native cancellation never creates a dismissal receipt")
@@ -212,7 +212,7 @@ h.describe("native menu dialog captions", function()
 			found()
 			h.assert_eq(accepted, false, "native Cancel remains a refusal")
 			h.assert_eq(modals, 2, "both real dialog callbacks release the keyboard")
-			local title = Shell.quote("ErgoptiPlus — " .. i18n.get("menu.global.uninstall"))
+			local title = Shell.quote("Ergoptia — " .. i18n.get("menu.global.uninstall"))
 			h.assert_eq(commands[1], DIALOG .. " --question --title=" .. title
 				.. " --text='Preserved &lt;confirmation&gt;' --ok-label=" .. Shell.quote(i18n.get("button.remove"))
 				.. " --cancel-label=" .. Shell.quote(i18n.get("button.cancel")) .. " 2>/dev/null")
@@ -220,13 +220,13 @@ h.describe("native menu dialog captions", function()
 				.. " --text='Preserved &lt;failure&gt;' 2>/dev/null")
 			h.assert_type(dialogs, "table", "the model selector page receives the native dialog ports")
 			dialogs.info("Native information", "Preserved information body")
-			h.assert_eq(commands[3], DIALOG .. " --info --title='ErgoptiPlus — Native information'"
+			h.assert_eq(commands[3], DIALOG .. " --info --title='Ergoptia — Native information'"
 				.. " --text='Preserved information body' 2>/dev/null")
 			dialogs.error("Preserved untitled failure")
-			h.assert_eq(commands[4], DIALOG .. " --error --title=" .. Shell.quote("ErgoptiPlus — " .. i18n.get("common.error_title"))
+			h.assert_eq(commands[4], DIALOG .. " --error --title=" .. Shell.quote("Ergoptia — " .. i18n.get("common.error_title"))
 				.. " --text='Preserved untitled failure' 2>/dev/null")
 			dialogs.error("Preserved explicit empty caption", "")
-			h.assert_eq(commands[5], DIALOG .. " --error --title='ErgoptiPlus'"
+			h.assert_eq(commands[5], DIALOG .. " --error --title='Ergoptia'"
 				.. " --text='Preserved explicit empty caption' 2>/dev/null")
 			h.assert_eq(modals, 5)
 			dialogs.error("Invalid URL <host>&value")
@@ -332,7 +332,7 @@ h.describe("one-click check report caption (linux-native-titles)", function()
 			h.assert_eq(observed.modals, 1)
 			h.assert_eq(#observed.commands, 1)
 			local command = observed.commands[1]
-			local head = DIALOG .. " --question --no-markup --title='ErgoptiPlus — Native '\\''check'\\''' --text="
+			local head = DIALOG .. " --question --no-markup --title='Ergoptia — Native '\\''check'\\''' --text="
 			h.assert_eq(command:sub(1, #head), head)
 			local tail = " --ok-label='field_check.copy' --cancel-label='field_check.close'"
 			h.assert_eq(command:sub(-#tail), tail, "Close answers the dialog without a copy")

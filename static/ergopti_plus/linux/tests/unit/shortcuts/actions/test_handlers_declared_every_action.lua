@@ -138,7 +138,7 @@ helpers.describe("linux actions: the driver's own surfaces", function()
 			local Sink = require("core.logger.engine.sink")
 			local expected = Sink.main_log_path()
 			helpers.assert_true(joined(commands):find(expected, 1, true) ~= nil,
-				"the action must open exactly the file the sink is writing to. Rebuilding the name from a local copy of the 'ErgoptiPlus_' prefix opens the wrong file the day the constant changes — and xdg-open on a missing path fails silently")
+				"the action must open exactly the file the sink is writing to. Rebuilding the name from a local copy of the 'Ergoptia_' prefix opens the wrong file the day the constant changes — and xdg-open on a missing path fails silently")
 		end)
 	end)
 

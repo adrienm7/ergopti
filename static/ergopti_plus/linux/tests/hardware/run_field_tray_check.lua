@@ -46,7 +46,7 @@ local function choice(label)
 end
 rows = function()
 	return {
-		{ title = state.paused and "Ergopti+ ⏸" or "Ergopti+ 1.0", disabled = true },
+		{ title = state.paused and "Ergoptia ⏸" or "Ergopti+ 1.0", disabled = true },
 		{ title = "-" },
 		{ title = "Hotstrings", checked = true, menu = { { title = "Hotstring child", fn = function() end } } },
 		{ title = "Shortcuts", checked = true, menu = { { title = "Shortcut child", fn = function() end } } },

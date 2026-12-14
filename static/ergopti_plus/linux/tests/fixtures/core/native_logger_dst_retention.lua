@@ -23,7 +23,7 @@ local function scenario(label, timestamp, local_time, keep, remove)
 	local dir = root .. "/" .. label
 	assert(require("luv").fs_mkdir(dir, 448))
 	local function write(day)
-		local path = dir .. "/ErgoptiPlus_" .. day .. ".log"
+		local path = dir .. "/Ergoptia_" .. day .. ".log"
 		local file = assert(io.open(path, "wb")); assert(file:write("marker")); assert(file:close())
 		return path
 	end

@@ -241,14 +241,14 @@ def extract_lua_template(source):
 def write_source_run_logs(logs, today):
     """Leave the files a source-tree driver writes with plain Lua io (0644, no lock)."""
     logs.mkdir(parents=True, exist_ok=True)
-    (logs / f"ErgoptiPlus_{today}.log").write_text(
+    (logs / f"Ergoptia_{today}.log").write_text(
         "\n===== source driver session =====\n2026-01-01 [INFO] [init] source run\n",
         encoding="utf-8",
     )
-    (logs / f"ErgoptiPlus_errors_{today}.log").write_text("", encoding="utf-8")
+    (logs / f"Ergoptia_errors_{today}.log").write_text("", encoding="utf-8")
     # A topical sub-file an older release wrote; the retention sweep retires it.
     (logs / "ErgoptiPlus_gestures.log").write_text("source topical line\n", encoding="utf-8")
-    (logs / "ErgoptiPlus_2020-01-01.log").write_text("stale dated archive\n", encoding="utf-8")
+    (logs / "Ergoptia_2020-01-01.log").write_text("stale dated archive\n", encoding="utf-8")
     for entry in logs.iterdir():
         entry.chmod(0o644)
 
@@ -658,8 +658,9 @@ def driver_logs(state):
     try:
         files = sorted(
             p
-            for p in logs.glob("ErgoptiPlus_*.log")
-            if not p.name.startswith("ErgoptiPlus_errors_") and p.name[12:13].isdigit()
+            for p in logs.glob("Ergoptia_*.log")
+            if not p.name.startswith("Ergoptia_errors_")
+            and p.name[len("Ergoptia_") : len("Ergoptia_") + 1].isdigit()
         )
     except OSError:
         return ""
@@ -868,7 +869,7 @@ def collect(output, state, home, executables):
         if path.is_file():
             shutil.copyfile(path, output / path.name)
     # Lines logged before the driver re-points its logger land in the default folder.
-    for path in logs_folder(home).glob("ErgoptiPlus_*.log"):
+    for path in logs_folder(home).glob("Ergoptia_*.log"):
         if path.is_file() and not (output / path.name).exists():
             shutil.copyfile(path, output / path.name)
     logs = state["logs_dir"]

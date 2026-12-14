@@ -268,7 +268,7 @@ async function main() {
 			);
 		const lines = fs
 			.readdirSync(logDir)
-			.filter((name) => /^ErgoptiPlus_\d/.test(name))
+			.filter((name) => /^Ergoptia_\d/.test(name))
 			.flatMap((name) =>
 				fs
 					.readFileSync(path.join(logDir, name), 'utf8')

@@ -19,12 +19,14 @@ return {
 	linux_storage_key = "paths.logs_dir",
 	crash_reports_dir = "crash_reports",
 	files = {
-		unified_prefix = "ErgoptiPlus_",
-		errors_prefix = "ErgoptiPlus_errors_",
+		unified_prefix = "Ergoptia_",
+		errors_prefix = "Ergoptia_errors_",
 		extension = ".log",
 		bootstrap_log = "bootstrap.log",
 		-- Exact names the retention sweep deletes: the retired topical sub-files.
 		retired_topical_logs = { "ErgoptiPlus_gestures.log", "ErgoptiPlus_ollama.log", "ErgoptiPlus_llm.log", "ErgoptiPlus_hotstrings.log", "ErgoptiPlus_keystats.log", "ErgoptiPlus_menu.log", "ErgoptiPlus_notify.log", "ErgoptiPlus_boot.log", "ErgoptiPlus_layout.log", "ErgoptiPlus_dispatch.log", "ErgoptiPlus_tray.log", "ErgoptiPlus_mlx.log", "ErgoptiPlus_karabiner.log" },
+		-- Prefixes of an earlier app name: their dated logs go whatever their date.
+		retired_prefixes = { "ErgoptiPlus_errors_", "ErgoptiPlus_" },
 	},
 	macos = {
 		folder_name = "Ergopti",

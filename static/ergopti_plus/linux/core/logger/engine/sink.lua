@@ -19,7 +19,7 @@
 ---    `journalctl --user -u ergopti-hotstrings` shows the same lines when the
 ---    daemon runs under systemd.
 --- 3. Errors-only mirror. WARNING and ERROR are additionally appended to
----    `ErgoptiPlus_errors_<date>.log`, matching the convention the other two
+---    `Ergoptia_errors_<date>.log`, matching the convention the other two
 ---    drivers already follow: triaging a report starts with the short file.
 --- 4. Date rollover repoints BOTH handles. Repointing only the main file is a
 ---    bug the macOS driver already shipped and fixed; doing it here from the start
@@ -277,7 +277,7 @@ end
 ---
 --- Exposed because the "open today's log" action needs it and the three pieces
 --- that compose it — the directory, the prefix and the extension — are locals.
---- A caller that rebuilt the name from its own copy of "ErgoptiPlus_" would open
+--- A caller that rebuilt the name from its own copy of "Ergoptia_" would open
 --- the wrong file the day either constant changed, and would do it silently:
 --- xdg-open on a missing path fails without telling anyone.
 --- @return string
@@ -368,6 +368,17 @@ end
 local RETIRED_TOPICAL = {}
 for _, name in ipairs(AppDirs.files.retired_topical_logs) do RETIRED_TOPICAL[name] = true end
 
+--- Whether a basename is a daily log of an earlier app name (ErgoptiPlus until
+--- 1.2.0): the sweep deletes it whatever its date, as a retired topical file.
+--- @param name string Basename.
+--- @return boolean retired
+function M.retired_dated_name(name)
+	for _, prefix in ipairs(AppDirs.files.retired_prefixes) do
+		if rolled_name(name, prefix) then return true end
+	end
+	return false
+end
+
 --- Reports a purge refusal on stderr: the sink cannot log through itself.
 --- @param what string What was refused.
 --- @param path string The path concerned.
@@ -404,13 +415,15 @@ end
 --- of two constants that are free to change independently, and relying on it
 --- would make renaming one silently stop purging the other.
 ---
---- Daily logs age by their date. The retired topical sub-files are deleted
---- whatever their age: nothing writes them any more and every line they held
+--- Daily logs age by their date. The retired topical sub-files and the daily
+--- logs of an earlier app name (files.retired_prefixes) are deleted whatever
+--- their age: nothing writes them any more and every line they held
 --- is also in the daily log, so this one-time cleanup removes them on the
 --- first sweep after the upgrade and finds nothing to do afterwards.
 ---
 --- The sweep selects regular files directly in the folder (never a link or
---- folder) whose name is a dated log or an exact retired topical name.
+--- folder) whose name is a dated log, a retired dated log or an exact retired
+--- topical name.
 --- A refusal the purge used to discard is now reported, and never fatal.
 local function purge_old()
 	if not _dir then return end
@@ -433,7 +446,8 @@ local function purge_old()
 	for _, entry in ipairs(entries) do
 		local name = entry.name
 		local date = rolled_name(name, MAIN_PREFIX) or rolled_name(name, ERRORS_PREFIX)
-		if entry.kind == "file" and (date or RETIRED_TOPICAL[name]) then
+		local retired = not date and (RETIRED_TOPICAL[name] or M.retired_dated_name(name))
+		if entry.kind == "file" and (date or retired) then
 			local path = NativeDirectory.join(_dir, name)
 			local inspected, stat, stat_message, stat_code = pcall(NativeDirectory.stat, path)
 			if not inspected then
@@ -443,7 +457,7 @@ local function purge_old()
 				report_purge_refusal("inspect", path, stat_message)
 			end
 			-- lstat again: the entry may have been replaced since the listing.
-			local expired = (date and days and M.dated_log_expired(date, now, days)) or (not date and RETIRED_TOPICAL[name])
+			local expired = (date and days and M.dated_log_expired(date, now, days)) or retired
 			if stat and stat.kind == "file" and expired then
 				local called, removed, remove_error = pcall(os.remove, path)
 				if not called or not removed then report_purge_refusal("delete", path, called and remove_error or removed) end

@@ -258,9 +258,7 @@ def main():
             ):
                 raise RuntimeError("Published application did not retain both exact processes")
             time.sleep(1)
-        text = "\n".join(
-            path.read_text(encoding="utf-8") for path in logs.glob("ErgoptiPlus_*.log")
-        )
+        text = "\n".join(path.read_text(encoding="utf-8") for path in logs.glob("Ergoptia_*.log"))
         report["startup_ready"] = require_startup_ready(text)
         report["survived_observation"] = True
     except Exception as error:

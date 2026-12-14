@@ -68,7 +68,7 @@ helpers.describe("open_app parameter chooser (macOS)", function()
 		local script = calls[1]
 		for _, command in ipairs({
 			"set panel to current application's NSOpenPanel's openPanel()",
-			[[panel's setTitle:"ErgoptiPlus — Configure application"]],
+			[[panel's setTitle:"Ergoptia — Configure application"]],
 			[[panel's setMessage:"Application to open:"]],
 			[[panel's setDirectoryURL:(current application's NSURL's fileURLWithPath:"/Applications")]],
 			[[panel's setCanChooseFiles:true]], [[panel's setCanChooseDirectories:false]],
@@ -118,7 +118,7 @@ helpers.describe("open_app parameter chooser (macOS)", function()
 				helpers.assert_eq(SU.prompt_action_parameter(owner, "keyboard__primary_1", "open_app", "app"), false)
 				helpers.assert_eq(#scripts, 1, "the real caller reaches one actual native port")
 				local escaped = expected:gsub("\\", "\\\\"):gsub('"', '\\"')
-				helpers.assert_true(scripts[1]:find([[panel's setTitle:"ErgoptiPlus — ]] .. escaped .. '"', 1, true) ~= nil, code)
+				helpers.assert_true(scripts[1]:find([[panel's setTitle:"Ergoptia — ]] .. escaped .. '"', 1, true) ~= nil, code)
 				helpers.assert_true(scripts[1]:find([[panel's setMessage:"Application to open:"]], 1, true) ~= nil, code)
 				helpers.assert_eq(#stored, 0, "cancelled captioned chooser stores nothing")
 			end)

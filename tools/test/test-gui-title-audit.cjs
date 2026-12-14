@@ -67,29 +67,25 @@ assert.deepEqual(
 	[],
 	'(window-title-brand-once) caption translations stay brandless: the composer adds the brand'
 );
-// (window-title-product-name) « Ergopti Studio » is the product name the
+// (window-title-product-name) « Ergopti Lab » is the product name the
 // maintainer chose for the layout editor window: admitted exactly, never as a
 // prefix or with the composed brand in front of it.
-assert.deepEqual(PRODUCT_NAMES, ['Ergopti Studio']);
-assert.equal(
-	isBranded('Ergopti Studio', PRODUCT_NAMES),
-	false,
-	'the exact product name is a caption'
-);
+assert.deepEqual(PRODUCT_NAMES, ['Ergopti Lab']);
+assert.equal(isBranded('Ergopti Lab', PRODUCT_NAMES), false, 'the exact product name is a caption');
 for (const value of [
-	'Ergopti Studio 2',
-	'ErgoptiPlus — Ergopti Studio',
+	'Ergopti Lab 2',
+	'Ergoptia — Ergopti Lab',
 	'Ergopti',
-	'ErgoptiPlus',
-	' Ergopti Studio'
+	'Ergoptia',
+	' Ergopti Lab'
 ])
 	assert.equal(isBranded(value, PRODUCT_NAMES), true, `${value} still carries the brand`);
-assert.equal(isBranded('Ergopti Studio', []), true, 'only a declared product name is admitted');
+assert.equal(isBranded('Ergopti Lab', []), true, 'only a declared product name is admitted');
 // The three composers show a product name as the whole title, and still brand
 // every other caption.
 {
 	const generated = titles.render(
-		{ prefix: 'ErgoptiPlus', separator: ' — ', product_names: ['Ergopti Studio'] },
+		{ prefix: 'Ergoptia', separator: ' — ', product_names: ['Ergopti Studio'] },
 		{}
 	);
 	assert.match(generated.lua, /local PRODUCT_NAMES = \{ \["Ergopti Studio"\] = true, \}/);
@@ -109,10 +105,10 @@ assert.equal(isBranded('Ergopti Studio', []), true, 'only a declared product nam
 }
 // The scan sees the original doubled dialog caption and a branded app title.
 for (const [key, value] of [
-	['menu.llm.api_dialog_title', 'ErgoptiPlus — API endpoint'],
-	['dialog.unused_keys.title', 'ErgoptiPlus — Réglages inutilisés'],
+	['menu.llm.api_dialog_title', 'Ergoptia — API endpoint'],
+	['dialog.unused_keys.title', 'Ergoptia — Réglages inutilisés'],
 	['menu.paths.window_title', 'Ergopti — Paths'],
-	['layout_editor.title', 'Ergopti Studio — Comparer']
+	['layout_editor.title', 'Ergopti Lab — Comparer']
 ]) {
 	const mutant = { 'fr.json': { ...shippedLocales['fr.json'], [key]: value } };
 	assert.deepEqual(brandedCaptions(sharedManifest, mutant), [`fr.json: ${key}`]);
@@ -875,7 +871,7 @@ const cases = [
 	],
 	[
 		'windows',
-		'FileSelect("M33", Root, "ErgoptiPlus — Tools")',
+		'FileSelect("M33", Root, "Ergoptia — Tools")',
 		1,
 		'prebranded file picker still bypasses policy'
 	],
@@ -887,7 +883,7 @@ const cases = [
 	],
 	[
 		'windows',
-		'Ui_FileSelect(33, Root, "ErgoptiPlus — Tools")',
+		'Ui_FileSelect(33, Root, "Ergoptia — Tools")',
 		1,
 		'file picker caption cannot be branded twice'
 	],
@@ -929,7 +925,7 @@ const cases = [
 	['windows', 'MsgBox("Body", "Tools")', 1, 'raw message box has no caption owner'],
 	[
 		'windows',
-		'MsgBox("Body", "ErgoptiPlus — Tools")',
+		'MsgBox("Body", "Ergoptia — Tools")',
 		1,
 		'prebranded message box still bypasses policy'
 	],
@@ -965,13 +961,13 @@ const cases = [
 	],
 	[
 		'windows',
-		'Ui_MsgBox("Body", "ErgoptiPlus — Tools")',
+		'Ui_MsgBox("Body", "Ergoptia — Tools")',
 		1,
 		'message caption cannot be branded twice'
 	],
 	[
 		'windows',
-		'if Ui_MsgBox("Body", "ErgoptiPlus — Tools", "YesNo") {\nreturn\n}',
+		'if Ui_MsgBox("Body", "Ergoptia — Tools", "YesNo") {\nreturn\n}',
 		1,
 		'conditional wrapper caption is still checked'
 	],
@@ -983,7 +979,7 @@ const cases = [
 	],
 	[
 		'windows',
-		'Title := "ErgoptiPlus — Tools"\nUi_InputBox("Body", Title)',
+		'Title := "Ergoptia — Tools"\nUi_InputBox("Body", Title)',
 		1,
 		'input caption aliases cannot bypass double-prefix guard'
 	],
@@ -1071,7 +1067,7 @@ const cases = [
 	],
 	[
 		'windows',
-		'ErgoptiGlobalErrorHandler(Exc, Mode) {\nMsgBox("Fatal", "ErgoptiPlus — erreur de démarrage")\n}',
+		'ErgoptiGlobalErrorHandler(Exc, Mode) {\nMsgBox("Fatal", "Ergoptia — erreur de démarrage")\n}',
 		1,
 		'the original startup error caption no longer bypasses policy',
 		'static/ergopti_plus/windows/diagnostics/engine/reports/error_net.ahk'
@@ -1106,7 +1102,7 @@ const cases = [
 	['windows', 'g := Gui("+Resize", DynamicTitle)', 1, 'dynamic raw Gui bypass is blocking'],
 	[
 		'windows',
-		'g := Gui("+Resize", "ErgoptiPlus — Tools")',
+		'g := Gui("+Resize", "Ergoptia — Tools")',
 		1,
 		'branded raw Gui still bypasses shared policy'
 	],
@@ -1119,19 +1115,19 @@ const cases = [
 	['windows', 'return Gui(Options, WindowTitle(Name))', 0, 'native factory composes its caption'],
 	[
 		'windows',
-		'First() {\nTitle := "ErgoptiPlus — Tools"\n}\nSecond(Title) {\ng := Gui_Create("", Title)\n}',
+		'First() {\nTitle := "Ergoptia — Tools"\n}\nSecond(Title) {\ng := Gui_Create("", Title)\n}',
 		0,
 		'do not borrow aliases across AHK functions'
 	],
 	[
 		'macos',
-		'local function first()\n local title = "ErgoptiPlus — Tools"\nend\nlocal function second(title)\n ui_builder.window_title(title)\nend',
+		'local function first()\n local title = "Ergoptia — Tools"\nend\nlocal function second(title)\n ui_builder.window_title(title)\nend',
 		0,
 		'do not borrow aliases across Lua functions'
 	],
 	[
 		'windows',
-		'return Gui_Create("+Resize +AlwaysOnTop +MinSize440x320", "ErgoptiPlus — " . t("common.error_title"))',
+		'return Gui_Create("+Resize +AlwaysOnTop +MinSize440x320", "Ergoptia — " . t("common.error_title"))',
 		1,
 		'real error dialog double prefix'
 	],
@@ -1143,7 +1139,7 @@ const cases = [
 	],
 	[
 		'windows',
-		'Host.Opts := Map("Title", "ErgoptiPlus — " . t("common.error_title"),\n\t"NoActivate", true)',
+		'Host.Opts := Map("Title", "Ergoptia — " . t("common.error_title"),\n\t"NoActivate", true)',
 		1,
 		'original cleanup window host label branded before the host composes it'
 	],
@@ -1161,39 +1157,34 @@ const cases = [
 	],
 	[
 		'windows',
-		'Label := "ErgoptiPlus — Tools"\nHost.Opts := Map("Title", Label)',
+		'Label := "Ergoptia — Tools"\nHost.Opts := Map("Title", Label)',
 		1,
 		'host label aliases are followed'
 	],
 	[
 		'windows',
-		'Existing.Opts["Title"] := "ErgoptiPlus — " . t("common.error_title")',
+		'Existing.Opts["Title"] := "Ergoptia — " . t("common.error_title")',
 		1,
 		'a retitled host label cannot be branded'
 	],
 	['windows', 'Existing.Opts["Title"] := t("common.error_title")', 0, 'brandless retitle'],
 	[
 		'windows',
-		'Found := Map("Ok", true, "Title", "ErgoptiPlus — Tools")',
+		'Found := Map("Ok", true, "Title", "Ergoptia — Tools")',
 		1,
 		'every Title option is a host caption label'
 	],
 	['windows', 'g := Gui("+Resize", "Unbranded")', 1, 'raw Gui still needs a prefix'],
 	[
 		'windows',
-		'; Gui_Create("", "ErgoptiPlus — comment")\ng := Gui_Create("", "Tools; utilities")',
+		'; Gui_Create("", "Ergoptia — comment")\ng := Gui_Create("", "Tools; utilities")',
 		0,
 		'comments and semicolons inside strings'
 	],
-	[
-		'windows',
-		'Title := "ErgoptiPlus — Tools"\ng := Gui_Create("", Title)',
-		1,
-		'local literal alias'
-	],
+	['windows', 'Title := "Ergoptia — Tools"\ng := Gui_Create("", Title)', 1, 'local literal alias'],
 	['macos', 'view:windowTitle("Unbranded")', 1, 'raw macOS window'],
-	['macos', 'ui_builder.window_title("ErgoptiPlus — Tools")', 1, 'macOS composer'],
-	['macos', 'ui_builder.set_window_title(view, "ErgoptiPlus — Tools")', 1, 'macOS retitle'],
+	['macos', 'ui_builder.window_title("Ergoptia — Tools")', 1, 'macOS composer'],
+	['macos', 'ui_builder.set_window_title(view, "Ergoptia — Tools")', 1, 'macOS retitle'],
 	[
 		'macos',
 		'ui_builder.show_webview({ frame = frame(), title = i18n.get("editor.personal_info.window_title"), on_close = function() close() end })',
@@ -1207,7 +1198,7 @@ const cases = [
 		'brandless translated options'
 	],
 	['macos', 'ui_builder.window_title(ui_builder.window_title("Tools"))', 1, 'nested composers'],
-	['linux', 'manager.set_title(APP_NAME, "ErgoptiPlus — Tools")', 1, 'Linux retitle'],
+	['linux', 'manager.set_title(APP_NAME, "Ergoptia — Tools")', 1, 'Linux retitle'],
 	[
 		'linux',
 		'M.window_title(i18n.get("editor.personal_info.window_title"))',
@@ -1291,7 +1282,7 @@ try {
 	put('tools/lint/audit-gui-titles.cjs', fs.readFileSync(audit));
 	put(
 		'static/ergopti_plus/_shared/ui/apps.manifest.json',
-		JSON.stringify({ window_title: { prefix: 'ErgoptiPlus', separator: ' — ', product_names: [] } })
+		JSON.stringify({ window_title: { prefix: 'Ergoptia', separator: ' — ', product_names: [] } })
 	);
 	for (const platform of ['windows', 'macos', 'linux']) put(sourcePath(platform), '');
 	put(
@@ -1305,7 +1296,7 @@ try {
 		'static/ergopti_plus/_shared/core/i18n/data/locales/fr.json',
 		JSON.stringify({
 			'common.error_title': 'Erreur',
-			'editor.personal_info.window_title': 'ErgoptiPlus — Informations personnelles'
+			'editor.personal_info.window_title': 'Ergoptia — Informations personnelles'
 		})
 	);
 	for (const [platform, source, expected, label, override] of cases) {
@@ -1337,7 +1328,7 @@ try {
 	// Generate isolated artifacts from policies that change or remove branding.
 	// Never rewrite the committed generated files to test customization.
 	for (const policy of [
-		{ prefix: 'ErgoptiPlus', separator: ' — ' },
+		{ prefix: 'Ergoptia', separator: ' — ' },
 		{ prefix: '', separator: ' — ' },
 		{ prefix: 'Other product', separator: ': ' },
 		{ prefix: 'Quoted "product" `name`', separator: '' },
@@ -1679,7 +1670,7 @@ try {
 		assert.equal(strings['tap_hold.picker.title_prefix'], expected.linux_prefix);
 		assert.equal(strings['dialog.action_picker.label'], expected.picker_label);
 		assert.equal(
-			'ErgoptiPlus — ' + strings['dialog.action_picker.label'],
+			'Ergoptia — ' + strings['dialog.action_picker.label'],
 			expected.linux_native_caption
 		);
 	}

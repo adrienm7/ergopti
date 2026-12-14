@@ -87,7 +87,7 @@ function buildCommand(fakeBinary, logFile) {
 }
 
 function readOnlyLog(logDir) {
-	const names = fs.readdirSync(logDir).filter((name) => /^ErgoptiPlus_.*\.log$/.test(name));
+	const names = fs.readdirSync(logDir).filter((name) => /^Ergoptia_.*\.log$/.test(name));
 	assert.equal(names.length, 1, `expected one dated log in ${logDir}`);
 	return fs.readFileSync(path.join(logDir, names[0]), 'utf8');
 }
@@ -114,7 +114,7 @@ try {
 	fs.mkdirSync(mutantDir);
 	const mutantCommand = buildCommand(
 		fakeBinary,
-		`${toBashPath(mutantDir)}/ErgoptiPlus_launch.log`
+		`${toBashPath(mutantDir)}/Ergoptia_launch.log`
 	).replace('while IFS= read -r LINE || [ -n "$LINE" ]; do', 'while IFS= read -r LINE; do');
 	const mutantRun = spawnSync(bash, ['-c', mutantCommand], { encoding: 'utf8' });
 	assert.equal(mutantRun.status, 0, mutantRun.stderr || mutantRun.stdout);
@@ -128,7 +128,7 @@ try {
 
 	const fixedDir = path.join(temporaryRoot, 'fixed');
 	fs.mkdirSync(fixedDir);
-	const command = buildCommand(fakeBinary, `${toBashPath(fixedDir)}/ErgoptiPlus_launch.log`);
+	const command = buildCommand(fakeBinary, `${toBashPath(fixedDir)}/Ergoptia_launch.log`);
 	assert.match(command, new RegExp(`OLLAMA_HOST=.*127\\.0\\.0\\.1:${PORT}`));
 	const run = spawnSync(bash, ['-c', command], { encoding: 'utf8' });
 	assert.equal(run.status, 0, run.stderr || run.stdout);

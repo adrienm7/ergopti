@@ -59,23 +59,23 @@ end
 local function fixture(days)
 	local dir = os.tmpname()
 	os.remove(dir)
-	assert(Shell.run("mkdir -p " .. Shell.quote(dir .. "/ErgoptiPlus_folder.log")))
+	assert(Shell.run("mkdir -p " .. Shell.quote(dir .. "/Ergoptia_folder.log")))
 	local old, recent = (days + 1) * DAY + 3600, (days + 1) * DAY - 3600
 	local files = {
-		["ErgoptiPlus_2000-01-01.log"] = old, ["ErgoptiPlus_errors_2000-01-01.log"] = old,
-		["ErgoptiPlus_hotstrings.log"] = old, ["ErgoptiPlus_.log"] = old, ["ErgoptiPlus_2099-01-02.log"] = recent,
-		["ErgoptiPlus_errors_2099-01-02.log"] = recent, ["ErgoptiPlus_2000-01-01.log.bak"] = old,
-		["other_2000-01-01.log"] = old, [".ErgoptiPlus_hidden.log"] = old, ["ErgoptiPlus_line\nbreak.log"] = old,
-		["ErgoptiPlus_ancient.log"] = 400 * DAY,
+		["Ergoptia_2000-01-01.log"] = old, ["Ergoptia_errors_2000-01-01.log"] = old,
+		["ErgoptiPlus_hotstrings.log"] = old, ["Ergoptia_.log"] = old, ["Ergoptia_2099-01-02.log"] = recent,
+		["Ergoptia_errors_2099-01-02.log"] = recent, ["Ergoptia_2000-01-01.log.bak"] = old,
+		["other_2000-01-01.log"] = old, [".Ergoptia_hidden.log"] = old, ["Ergoptia_line\nbreak.log"] = old,
+		["Ergoptia_ancient.log"] = 400 * DAY,
 	}
 	for name, age in pairs(files) do
 		local file = assert(io.open(dir .. "/" .. name, "w")); assert(file:close())
 		aged(dir .. "/" .. name, age)
 	end
-	local target = dir .. "/ErgoptiPlus_2000-01-01.log"
-	assert(Shell.run("ln -s " .. Shell.quote(target) .. " " .. Shell.quote(dir .. "/ErgoptiPlus_link.log")))
-	aged(dir .. "/ErgoptiPlus_link.log", old)
-	aged(dir .. "/ErgoptiPlus_folder.log", old)
+	local target = dir .. "/Ergoptia_2000-01-01.log"
+	assert(Shell.run("ln -s " .. Shell.quote(target) .. " " .. Shell.quote(dir .. "/Ergoptia_link.log")))
+	aged(dir .. "/Ergoptia_link.log", old)
+	aged(dir .. "/Ergoptia_folder.log", old)
 	return dir
 end
 
@@ -97,13 +97,14 @@ local function find_selection(dir, days)
 	local selected = {}
 	local topical = {}
 	for _, name in ipairs(require("core.fs.engine.app_dirs").files.retired_topical_logs) do topical[name] = true end
-	for _, prefix in ipairs({ "ErgoptiPlus_", "ErgoptiPlus_errors_" }) do
+	-- The retired topical names keep the prefix of their time (ErgoptiPlus_).
+	for _, prefix in ipairs({ "Ergoptia_", "Ergoptia_errors_", "ErgoptiPlus_" }) do
 		local pipe = assert(io.popen(string.format("find %s -maxdepth 1 -type f -name %s -mtime +%d -print0",
 			Shell.quote(dir), Shell.quote(prefix .. "*.log"), days)))
 		for path in pipe:read("*a"):gmatch("([^%z]+)%z") do
 			local name = path:sub(#dir + 2)
-			if topical[name] or name:match("^ErgoptiPlus_%d%d%d%d%-%d%d%-%d%d%.log$")
-				or name:match("^ErgoptiPlus_errors_%d%d%d%d%-%d%d%-%d%d%.log$") then selected[name] = true end
+			if topical[name] or name:match("^Ergoptia_%d%d%d%d%-%d%d%-%d%d%.log$")
+				or name:match("^Ergoptia_errors_%d%d%d%d%-%d%d%-%d%d%.log$") then selected[name] = true end
 		end
 		pipe:close()
 	end
@@ -157,9 +158,9 @@ helpers.describe("log retention purge deletes aged generated files", function()
 			local path = dir .. "/" .. name; local f = assert(io.open(path, "wb")); assert(f:write("marker")); assert(f:close())
 			return path
 		end
-		local kept = put("ErgoptiPlus_" .. os.date("%Y-%m-%d", cutoff) .. ".log")
-		local expired = put("ErgoptiPlus_errors_" .. os.date("%Y-%m-%d", older) .. ".log")
-		local invalid = put("ErgoptiPlus_2000-02-30.log")
+		local kept = put("Ergoptia_" .. os.date("%Y-%m-%d", cutoff) .. ".log")
+		local expired = put("Ergoptia_errors_" .. os.date("%Y-%m-%d", older) .. ".log")
+		local invalid = put("Ergoptia_2000-02-30.log")
 		local Sink, logger = helpers.load_module("core.logger.engine.sink"), fake_logger()
 		local ok, err = pcall(function()
 			helpers.assert_true(Sink.install(logger, { log_dir = dir, redaction_context = IDENTITY }))
@@ -173,7 +174,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 	helpers.it("uses the daily filename date despite contrary native modification times", function()
 		if ON_WINDOWS then return end
 		local dir = os.tmpname(); os.remove(dir); assert(Shell.run("mkdir -p " .. Shell.quote(dir)))
-		local future, old = dir .. "/ErgoptiPlus_2099-01-01.log", dir .. "/ErgoptiPlus_2000-01-01.log"
+		local future, old = dir .. "/Ergoptia_2099-01-01.log", dir .. "/Ergoptia_2000-01-01.log"
 		for _, path in ipairs({ future, old }) do local f = assert(io.open(path, "wb")); assert(f:write("marker")); assert(f:close()) end
 		aged(future, 400 * DAY)
 		local Sink, logger = helpers.load_module("core.logger.engine.sink"), fake_logger()
@@ -189,14 +190,14 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		if ON_WINDOWS then return end
 		local days = require("core.timing.engine.timings").count("logger", "retention_days")
 		local dir = fixture(days)
-		local foreign = dir .. "/ErgoptiPlus_notes.log"
+		local foreign = dir .. "/Ergoptia_notes.log"
 		local file = assert(io.open(foreign, "wb")); assert(file:write("user notes")); assert(file:close())
 		aged(foreign, (days + 2) * DAY)
 		local Sink, logger = helpers.load_module("core.logger.engine.sink"), fake_logger()
 		local ok, err = pcall(function()
 			helpers.assert_true(Sink.install(logger, { log_dir = dir, redaction_context = IDENTITY }))
 			local kept = assert(io.open(foreign, "rb")); helpers.assert_eq(kept:read("*a"), "user notes"); assert(kept:close())
-			helpers.assert_nil(io.open(dir .. "/ErgoptiPlus_2000-01-01.log", "rb"))
+			helpers.assert_nil(io.open(dir .. "/Ergoptia_2000-01-01.log", "rb"))
 			helpers.assert_nil(io.open(dir .. "/ErgoptiPlus_hotstrings.log", "rb"))
 		end)
 		Sink.uninstall(logger)
@@ -229,6 +230,40 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		if not ok then error(err, 0) end
 	end)
 
+	-- The app was ErgoptiPlus until 1.2.0 (decision D9): its daily logs match
+	-- neither current prefix, so without files.retired_prefixes no sweep would
+	-- ever reach them. The first sweep removes them, today's included.
+	helpers.it("linux-retired-prefix-cleanup: the daily logs of the former app name go at install", function()
+		if ON_WINDOWS then return end
+		local AppDirs = require("core.fs.engine.app_dirs")
+		local listed = table.concat(AppDirs.files.retired_prefixes, "|")
+		helpers.assert_true(("|" .. listed .. "|"):find("|ErgoptiPlus_|", 1, true) ~= nil, "the 1.1.x prefix stays retired")
+		helpers.assert_true(("|" .. listed .. "|"):find("|ErgoptiPlus_errors_|", 1, true) ~= nil, "the 1.1.x errors prefix stays retired")
+		local dir = os.tmpname()
+		os.remove(dir)
+		assert(Shell.run("mkdir -p " .. Shell.quote(dir .. "/ErgoptiPlus_2026-01-03.log")))
+		local today = os.date("%Y-%m-%d")
+		local old = { "ErgoptiPlus_" .. today .. ".log", "ErgoptiPlus_errors_" .. today .. ".log", "ErgoptiPlus_2026-01-02.log" }
+		for _, name in ipairs(old) do
+			local file = assert(io.open(dir .. "/" .. name, "w")); assert(file:write("former app line\n")); assert(file:close())
+		end
+		local foreign = dir .. "/ErgoptiPlus_notes.log"
+		local file = assert(io.open(foreign, "w")); assert(file:write("user notes")); assert(file:close())
+		local Sink, logger = helpers.load_module("core.logger.engine.sink"), fake_logger()
+		local ok, err = pcall(function()
+			helpers.assert_true(Sink.install(logger, { log_dir = dir, redaction_context = IDENTITY }))
+			for _, name in ipairs(old) do
+				helpers.assert_nil(io.open(dir .. "/" .. name, "rb"), name .. " must be removed by the first sweep")
+			end
+			local kept = assert(io.open(foreign, "rb")); helpers.assert_eq(kept:read("*a"), "user notes"); assert(kept:close())
+			helpers.assert_true(Shell.run("test -d " .. Shell.quote(dir .. "/ErgoptiPlus_2026-01-03.log")), "a folder is kept")
+			local current = assert(io.open(dir .. "/Ergoptia_" .. today .. ".log", "rb")); assert(current:close())
+		end)
+		Sink.uninstall(logger)
+		assert(Shell.run("rm -rf -- " .. Shell.quote(dir)))
+		if not ok then error(err, 0) end
+	end)
+
 	helpers.it("removes only aged regular generated files at install without find", function()
 		if ON_WINDOWS then print("  SKIP native POSIX purge: Windows has no GNU find or symbolic links here"); return end
 		local days = require("core.timing.engine.timings").count("logger", "retention_days")
@@ -238,8 +273,8 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		local ok, err = pcall(function()
 			local before = names(dir)
 			local expected_deleted = find_selection(dir, days)
-			helpers.assert_true(expected_deleted["ErgoptiPlus_2000-01-01.log"] and expected_deleted["ErgoptiPlus_hotstrings.log"]
-				and not expected_deleted["ErgoptiPlus_line\nbreak.log"] and not expected_deleted["ErgoptiPlus_link.log"],
+			helpers.assert_true(expected_deleted["Ergoptia_2000-01-01.log"] and expected_deleted["ErgoptiPlus_hotstrings.log"]
+				and not expected_deleted["Ergoptia_line\nbreak.log"] and not expected_deleted["Ergoptia_link.log"],
 				"the fixture distinguishes generated names from foreign files and links")
 			local commands = forks_during(function()
 				helpers.assert_eq(Sink.install(logger, { log_dir = dir, redaction_context = IDENTITY }), true)
@@ -251,7 +286,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 			for _, name in ipairs(before) do if not expected_deleted[name] then expected[#expected + 1] = name end end
 			-- Today's pair, opened by the install, was never a candidate.
 			local today = os.date("%Y-%m-%d")
-			for _, name in ipairs({ "ErgoptiPlus_" .. today .. ".log", "ErgoptiPlus_errors_" .. today .. ".log" }) do
+			for _, name in ipairs({ "Ergoptia_" .. today .. ".log", "Ergoptia_errors_" .. today .. ".log" }) do
 				local listed = false
 				for _, kept in ipairs(expected) do listed = listed or kept == name end
 				if not listed then expected[#expected + 1] = name end
@@ -275,7 +310,7 @@ helpers.describe("log retention purge deletes aged generated files", function()
 		local stdout, date = io.stdout, os.date
 		local ok, err = pcall(function()
 			helpers.assert_eq(Sink.install(logger, { log_dir = dir, redaction_context = IDENTITY }), true)
-			local stale = dir .. "/ErgoptiPlus_2000-01-01.log"
+			local stale = dir .. "/Ergoptia_2000-01-01.log"
 			local file = assert(io.open(stale, "w")); assert(file:close())
 			aged(stale, (days + 2) * DAY)
 			io.stdout = { write = function() return true end, flush = function() return true end }
@@ -313,7 +348,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 		local previous = package.loaded["core.fs.engine.native_directory"]
 		local real = require("core.fs.engine.native_directory")
 		package.loaded["core.fs.engine.native_directory"] = {
-			entries = function() return { { name = "ErgoptiPlus_2000-01-01.log", kind = "file" } } end,
+			entries = function() return { { name = "Ergoptia_2000-01-01.log", kind = "file" } } end,
 			join = real.join,
 			stat = function() return { kind = "file", modified = 0 } end,
 		}
@@ -322,7 +357,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 		local logger, stderr, original_remove, reported = fake_logger(), io.stderr, os.remove, {}
 		io.stderr = { write = function(_, text) reported[#reported + 1] = text; return true end }
 		os.remove = function(path)
-			if path == dir .. "/ErgoptiPlus_2000-01-01.log" then error("controlled delete failure") end
+			if path == dir .. "/Ergoptia_2000-01-01.log" then error("controlled delete failure") end
 			return original_remove(path)
 		end
 		local ok, result = pcall(Sink.install, logger, { log_dir = dir, redaction_context = IDENTITY })
@@ -341,7 +376,7 @@ helpers.describe("log retention purge reports a refused folder and keeps logging
 		local previous = package.loaded["core.fs.engine.native_directory"]
 		local real = require("core.fs.engine.native_directory")
 		package.loaded["core.fs.engine.native_directory"] = {
-			entries = function() return { { name = "ErgoptiPlus_2000-01-01.log", kind = "file" } } end,
+			entries = function() return { { name = "Ergoptia_2000-01-01.log", kind = "file" } } end,
 			join = real.join,
 			stat = function() error("controlled metadata failure") end,
 		}

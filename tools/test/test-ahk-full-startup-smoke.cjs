@@ -163,7 +163,7 @@ function aiHotkeyResumeProblem(configRoot) {
 	let text = '';
 	if (fs.existsSync(logs))
 		for (const name of fs.readdirSync(logs))
-			if (/^ErgoptiPlus_\d/.test(name)) text += fs.readFileSync(path.join(logs, name), 'utf8');
+			if (/^Ergoptia_\d/.test(name)) text += fs.readFileSync(path.join(logs, name), 'utf8');
 	if (!text.includes('AI hotkeys deferred to the resume: the driver is paused.'))
 		return 'the paused AI-on boot did not defer its AI hotkeys';
 	// A quarantined smoke stays paused and off the session's input: CI proves the resume.
@@ -297,7 +297,7 @@ function logText(configRoot) {
 	if (!fs.existsSync(logs)) return '';
 	return fs
 		.readdirSync(logs)
-		.filter((name) => /^ErgoptiPlus_\d/.test(name))
+		.filter((name) => /^Ergoptia_\d/.test(name))
 		.map((name) => fs.readFileSync(path.join(logs, name), 'utf8'))
 		.join('\n');
 }
@@ -673,7 +673,7 @@ function loggedErrors(configRoot) {
 	const found = [];
 	for (const name of fs.readdirSync(logs)) {
 		const file = path.join(logs, name);
-		// ErgoptiPlus_errors_*.log repeats every WARNING and ERROR of the main log.
+		// Ergoptia_errors_*.log repeats every WARNING and ERROR of the main log.
 		if (!name.endsWith('.log') || name.includes('errors_') || !fs.statSync(file).isFile()) continue;
 		for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
 			if (/\[(ERROR|FATAL)\]/.test(line) || line.includes('the error window for')) {
@@ -903,7 +903,7 @@ function logTail(configRoot) {
 	if (!fs.existsSync(logs)) return '';
 	const files = fs
 		.readdirSync(logs)
-		.filter((name) => name.includes('errors_') || /^ErgoptiPlus_\d/.test(name))
+		.filter((name) => name.includes('errors_') || /^Ergoptia_\d/.test(name))
 		.map((name) => path.join(logs, name));
 	return files
 		.map((file) => {

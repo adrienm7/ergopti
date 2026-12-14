@@ -37,7 +37,7 @@ local function with_window(domain, scenario)
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
 		package.loaded["core.fs.adapters.storage"] = { get = function() return true end, set = function() return true end }
 		package.loaded["core.ui.ui.builder"] = {
-			window_title = function(value) return "ErgoptiPlus — " .. tostring(value) end,
+			window_title = function(value) return "Ergoptia — " .. tostring(value) end,
 			get_app_geometry = function() return { width = 700, height = 600 } end,
 			build_injected_html = function() return "<html></html>" end,
 			window_chrome_steps = function() return {} end, force_focus = function() return true end,

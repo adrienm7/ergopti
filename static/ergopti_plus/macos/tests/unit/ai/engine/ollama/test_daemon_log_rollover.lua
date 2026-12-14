@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local SENTINEL_LOG = "/tmp/ErgoptiPlus_2099-01-01.log"
+local SENTINEL_LOG = "/tmp/Ergoptia_2099-01-01.log"
 
 local function get_upvalue(fn, wanted)
 	if type(fn) ~= "function" then return nil end
@@ -169,7 +169,7 @@ helpers.describe("Ollama daemon log rollover", function()
 		local ollama_bin = "/Applications/Ollama O'Brien/$bin/ollama"
 		local log_dir = "/Users/O'Brien/$logs/Ergopti Logs"
 		local command, command_err = Builder.build(
-			ollama_bin, log_dir .. "/ErgoptiPlus_2099-01-01.log", 45678)
+			ollama_bin, log_dir .. "/Ergoptia_2099-01-01.log", 45678)
 
 		helpers.assert_eq(command_err, nil)
 		helpers.assert_true(type(command) == "string" and command ~= "")
@@ -177,7 +177,7 @@ helpers.describe("Ollama daemon log rollover", function()
 			"the executable must be one POSIX-quoted argv word")
 		helpers.assert_true(command:find("LOG_DIR=" .. text_utils.shell_quote(log_dir), 1, true) ~= nil,
 			"the configurable directory must be assigned through the canonical POSIX quoter")
-		helpers.assert_true(command:find("ErgoptiPlus_2099-01-01.log", 1, true) == nil,
+		helpers.assert_true(command:find("Ergoptia_2099-01-01.log", 1, true) == nil,
 			"the builder must discard the launch-day filename")
 		helpers.assert_true(command:find("%Y-%m-%d", 1, true) ~= nil,
 			"the builder must derive the date inside the output loop")

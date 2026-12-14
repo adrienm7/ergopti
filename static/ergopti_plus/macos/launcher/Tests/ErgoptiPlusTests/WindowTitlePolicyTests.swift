@@ -97,7 +97,7 @@ final class WindowTitlePolicyTests: XCTestCase {
 			}
 		}
 		let cases = [
-			PolicyCase(prefix: "ErgoptiPlus", separator: " — ", expected: "ErgoptiPlus — Navigation layer"),
+			PolicyCase(prefix: "Ergoptia", separator: " — ", expected: "Ergoptia — Navigation layer"),
 			PolicyCase(prefix: "", separator: " — ", expected: "Navigation layer"),
 			PolicyCase(prefix: "Other product", separator: ": ", expected: "Other product: Navigation layer"),
 			PolicyCase(prefix: "Quoted \"product\" `name`", separator: "", expected: "Quoted \"product\" `name`Navigation layer"),
@@ -105,7 +105,7 @@ final class WindowTitlePolicyTests: XCTestCase {
 			PolicyCase(prefix: "Literal \\(1 + 1)", separator: " / ", expected: "Literal \\(1 + 1) / Navigation layer"),
 			PolicyCase(prefix: "Émoji 😀", separator: " / ", expected: "Émoji 😀 / Navigation layer"),
 			// A product name is the whole title (window-title-product-name).
-			PolicyCase(prefix: "ErgoptiPlus", separator: " — ", expected: "Navigation layer",
+			PolicyCase(prefix: "Ergoptia", separator: " — ", expected: "Navigation layer",
 				productNames: ["Navigation layer"]),
 		]
 		let policies: [[String: Any]] = cases.map {

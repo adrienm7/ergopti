@@ -372,7 +372,7 @@ helpers.describe("macOS legacy folder migration", function()
 			OLD_LOGS .. "/",
 			OLD_CACHE .. "/",
 			OLD_CONTROL .. "/",
-			OLD_LOGS .. "/ErgoptiPlus_2026-11-01.log",
+			OLD_LOGS .. "/Ergoptia_2026-11-01.log",
 			OLD_LOGS .. "/" .. AppDirs.macos.launcher_log,
 			LOGS .. "/" .. AppDirs.macos.launcher_log,
 			OLD_CACHE .. "/metrics/day.bin",
@@ -385,7 +385,7 @@ helpers.describe("macOS legacy folder migration", function()
 		}
 		local report = Migration.run(logger, { home = HOME, ports = ports })
 		local after = " " .. table.concat(snapshot(), " ") .. " "
-		helpers.assert_true(after:find(LOGS .. "/ErgoptiPlus_2026-11-01.log ", 1, true) ~= nil, "an old log moved")
+		helpers.assert_true(after:find(LOGS .. "/Ergoptia_2026-11-01.log ", 1, true) ~= nil, "an old log moved")
 		helpers.assert_true(after:find(BACKUP .. "/" .. AppDirs.migration.macos.legacy_logs_relative .. "/"
 			.. AppDirs.macos.launcher_log .. " ", 1, true) ~= nil, "the clashing launcher log went to the backup")
 		helpers.assert_true(after:find(HOME .. "/" .. AppDirs.macos.cache_relative .. "/metrics/day.bin ", 1, true) ~= nil,
@@ -417,7 +417,7 @@ helpers.describe("macOS legacy folder migration", function()
 			local files = { [NEW .. "/paths.toml"] = text }
 			local ports, snapshot = ports_with_files({
 				NEW .. "/paths.toml",
-				custom .. "/" .. app .. "/ErgoptiPlus_2026-11-05.log",
+				custom .. "/" .. app .. "/Ergoptia_2026-11-05.log",
 				custom .. "/notes.txt",
 			}, files)
 			local logger = { info = function() end, warn = function() end }
@@ -428,7 +428,7 @@ helpers.describe("macOS legacy folder migration", function()
 				.. (spelling:sub(-1) == "/" and "/" or "")
 			helpers.assert_eq(files[NEW .. "/paths.toml"], 'ConfigDirPath = ""\nLogsDirPath = "' .. renamed .. '"\n')
 			helpers.assert_eq(files[NEW .. "/paths.toml" .. AppDirs.migration.backup_suffix], text)
-			helpers.assert_true(after:find(" " .. parent .. "/" .. app .. "/ErgoptiPlus_2026-11-05.log ", 1, true) ~= nil,
+			helpers.assert_true(after:find(" " .. parent .. "/" .. app .. "/Ergoptia_2026-11-05.log ", 1, true) ~= nil,
 				"the logs follow the renamed folder: " .. after)
 			helpers.assert_true(after:find(" " .. custom .. "/notes.txt ", 1, true) ~= nil,
 				"the user's own files in the old-named folder stay")

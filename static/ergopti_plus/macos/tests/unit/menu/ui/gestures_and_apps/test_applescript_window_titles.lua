@@ -140,12 +140,12 @@ helpers.describe("AppleScript native window titles (shared-window-titles)", func
 				for _, choices in ipairs({ { "A", "B" }, { "A", "B", "C" } }) do
 					helpers.assert_nil(Dialogs.choose(title, "Preserved prompt", choices, "Cancel", "Apply"))
 					local script = world.scripts[#world.scripts]
-					helpers.assert_true(script:find('with title "ErgoptiPlus — ' .. title .. '"', 1, true) ~= nil, script)
+					helpers.assert_true(script:find('with title "Ergoptia — ' .. title .. '"', 1, true) ~= nil, script)
 					helpers.assert_true(script:find('"Preserved prompt"', 1, true) ~= nil, "caption policy preserves the body")
 				end
 				for index, script in ipairs(numeric_scripts(Menu, context, world)) do
 					local spec = NUMERIC_DIALOGS[index]
-					helpers.assert_true(script:find('with title "ErgoptiPlus — ' .. strings[spec.key] .. '"', 1, true) ~= nil, script)
+					helpers.assert_true(script:find('with title "Ergoptia — ' .. strings[spec.key] .. '"', 1, true) ~= nil, script)
 					helpers.assert_true(script:find('default answer "' .. spec.default .. '"', 1, true) ~= nil,
 						"caption composition preserves the native numeric default")
 				end

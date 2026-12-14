@@ -232,7 +232,7 @@ try {
 	const day = '2026-10-30';
 	const log = (folder, lines) => {
 		fs.mkdirSync(folder, { recursive: true });
-		const file = path.join(folder, `ErgoptiPlus_${day}.log`);
+		const file = path.join(folder, `Ergoptia_${day}.log`);
 		fs.writeFileSync(file, lines.join('\n') + '\n');
 		return file;
 	};

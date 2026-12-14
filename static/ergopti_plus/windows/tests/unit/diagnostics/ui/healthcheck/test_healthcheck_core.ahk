@@ -21,7 +21,7 @@ _TestHC_NativeWindowTitle() {
 			Label := Strings["menu.debug.healthcheck"]
 			_I18nCache := Map("menu.debug.healthcheck", Label), _I18nCacheLoaded := true
 			Window := _HC_NewWindow()
-			try AssertEqual("ErgoptiPlus — " . Label, Window.Title, Locale . " native diagnostics title")
+			try AssertEqual("Ergoptia — " . Label, Window.Title, Locale . " native diagnostics title")
 			finally Window.Destroy()
 		}
 	} finally {

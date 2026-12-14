@@ -71,7 +71,7 @@ global _LLM_BRIDGE_AGENT_FEED_ERROR_THROTTLE_MS := 60000
 global _LLM_Bridge_DispatcherCharFn := 0
 global _LLM_Bridge_DispatcherKeyFn := 0
 ; Throttle keystroke logs — one INFO line per ~2 s of typing is enough to
-; confirm the pipeline is alive without flooding ErgoptiPlus_*.log.
+; confirm the pipeline is alive without flooding Ergoptia_*.log.
 global _LLM_Bridge_LastLogTick := 0
 ; Single acceptance transaction guard shared by the HotIf and InputHook paths.
 ; Production keeps it raised through sender completion and one deferred turn,

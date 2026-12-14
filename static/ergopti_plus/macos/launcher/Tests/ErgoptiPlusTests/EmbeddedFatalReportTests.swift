@@ -61,13 +61,13 @@ final class EmbeddedFatalReportTests: XCTestCase {
 	func testRuntimeReportRoundTripsItsKindAndLogs() {
 		let report = EmbeddedFatalReport.parse(
 			"kind=runtime\nstage=native_logger\nmessage=Stopped.\ndetail=no ACK\n"
-				+ "log=/L/ErgoptiPlus_2026-09-22.log\nlog=/L/ErgoptiPlus_errors_2026-09-22.log\n")
+				+ "log=/L/Ergoptia_2026-09-22.log\nlog=/L/Ergoptia_errors_2026-09-22.log\n")
 		XCTAssertEqual(report, EmbeddedFatalReport(
 			kind: .runtime,
 			stage: "native_logger",
 			message: "Stopped.",
 			detail: "no ACK",
-			logPaths: ["/L/ErgoptiPlus_2026-09-22.log", "/L/ErgoptiPlus_errors_2026-09-22.log"]
+			logPaths: ["/L/Ergoptia_2026-09-22.log", "/L/Ergoptia_errors_2026-09-22.log"]
 		))
 		XCTAssertEqual(report?.diagnostic,
 			"Embedded Hammerspoon stopped at runtime in component 'native_logger': no ACK")

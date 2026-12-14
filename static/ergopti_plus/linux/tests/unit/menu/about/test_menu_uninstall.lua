@@ -67,7 +67,7 @@ helpers.describe("Linux menu uninstall", function()
 		local command = log.commands[3]
 		helpers.assert_true(command:find("systemd-run --user --collect", 1, true) ~= nil)
 		helpers.assert_true(command:find(" --wait-owner '123:987654'", 1, true) ~= nil)
-		helpers.assert_true(command:find(" --gui 'ErgoptiPlus — Uninstall' 'Failed' 'Missing {1}'", 1, true) ~= nil,
+		helpers.assert_true(command:find(" --gui 'Ergoptia — Uninstall' 'Failed' 'Missing {1}'", 1, true) ~= nil,
 			"the independent worker receives composed chrome, unchanged failure body and the missing-program template")
 		helpers.assert_true(command:find(" --setenv='DISPLAY=:7'", 1, true) ~= nil)
 		helpers.assert_true(command:find("/home/user'\\''s files/prefix'", 1, true) ~= nil)
