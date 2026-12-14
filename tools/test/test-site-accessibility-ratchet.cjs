@@ -762,6 +762,21 @@ function checkShards() {
 			if (shard.scans.some((item) => item.route === route))
 				assert.equal(shard.scans.length, 1, 'A slow page is scanned alone: ' + route);
 	}
+	// No shard is the run's longest job again: the page scans, the reading
+	// checks and the behaviour checks of one language each have their own
+	// shards, and a page scan shard holds one language in one scheme.
+	for (const [name, shard] of Object.entries(shards)) {
+		const parts = [shard.scans.length > 0, shard.reading.length > 0, shard.exercise];
+		assert.equal(parts.filter(Boolean).length, 1, 'One kind of work per shard: ' + name);
+		assert.ok(
+			new Set(shard.scans.map((item) => item.locale + ' ' + item.scheme)).size <= 1,
+			'One language and scheme per page scan shard: ' + name
+		);
+		assert.ok(
+			new Set(shard.reading.map((item) => item.locale)).size <= 1,
+			'One language per reading shard: ' + name
+		);
+	}
 	const [first, second] = Object.keys(shards);
 	const without = { ...shards };
 	delete without[second];

@@ -1014,10 +1014,14 @@ function siteWork(routes, readingOnly, readingModes, locales) {
 
 /**
  * The CI shards of the whole scan (siteWork), so no job outlasts its time
- * limit: per language, every page but the slow ones in both schemes with its
- * reading checks (the English shard with the behaviour checks), and each slow
- * page (SLOW_ROUTES) in one language and one scheme. Together they hold the
- * whole work exactly once (shardCoverageProblems).
+ * limit and none lengthens the run: per language and scheme, every page but
+ * the slow ones; per language, the reading checks; the behaviour checks
+ * alone; and each slow page (SLOW_ROUTES) in one language and one scheme.
+ * One shard per language used to hold both schemes, the reading checks and
+ * the behaviour checks: about 30 minutes for English (run 49261451964:
+ * 8.5 per scheme, 7.4 of behaviour checks, 5.6 of reading), the longest job
+ * of the run. Together they hold the whole work exactly once
+ * (shardCoverageProblems).
  * @returns {Object<string, {scans: object[], exercise: boolean, reading: object[]}>}
  */
 function planShards() {
@@ -1028,14 +1032,23 @@ function planShards() {
 		Object.keys(SCAN_LOCALES)
 	);
 	const shards = {};
-	for (const locale of Object.keys(SCAN_LOCALES))
-		shards['pages-' + locale] = {
-			scans: whole.scans.filter(
-				(scan) => scan.locale === locale && !SLOW_ROUTES.includes(scan.route)
-			),
-			exercise: locale === EXERCISE_LOCALE,
+	for (const locale of Object.keys(SCAN_LOCALES)) {
+		for (const scheme of COLOR_SCHEMES)
+			shards['pages-' + locale + '-' + scheme] = {
+				scans: whole.scans.filter(
+					(scan) =>
+						scan.locale === locale && scan.scheme === scheme && !SLOW_ROUTES.includes(scan.route)
+				),
+				exercise: false,
+				reading: []
+			};
+		shards['reading-' + locale] = {
+			scans: [],
+			exercise: false,
 			reading: whole.reading.filter((item) => item.locale === locale)
 		};
+	}
+	shards.behaviour = { scans: [], exercise: true, reading: [] };
 	for (const route of SLOW_ROUTES)
 		for (const locale of Object.keys(SCAN_LOCALES))
 			for (const scheme of COLOR_SCHEMES)
@@ -1117,8 +1130,10 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 					await exerciseHeroPause(context, origin, basePath, inflight);
 				});
 			// The pixel measure must still fail low contrast on a long page
-			// before its counts are trusted (no false green).
-			if (work.scans.length) await htmlcs.checkPixelMeasure(browser, sources.htmlcs);
+			// before its counts are trusted (no false green); the behaviour
+			// checks count HTML_CodeSniffer errors of the states they walk too.
+			if (work.scans.length || work.exercise)
+				await htmlcs.checkPixelMeasure(browser, sources.htmlcs);
 			const scanLocales = [...new Set(work.scans.map((scan) => scan.locale))];
 			for (const locale of scanLocales)
 				await withContext(browser, origin, locale, {}, async (context, inflight) => {
