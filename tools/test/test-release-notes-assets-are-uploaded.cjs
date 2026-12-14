@@ -428,7 +428,7 @@ if (titles.length === 0 || titles.some((line) => line.trim() !== 'title="Ergopti
 }
 const layoutSection = releaseBody.indexOf('### Ergopti — keyboard layout only');
 const applicationSection = releaseBody.indexOf(
-	'### Ergopti Plus — application with advanced typing tools'
+	'### Ergoptia — application with advanced typing tools'
 );
 if (layoutSection < 0 || applicationSection <= layoutSection) {
 	errors.push('release notes must explain keyboard layouts before the companion application');

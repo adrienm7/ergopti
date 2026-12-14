@@ -598,7 +598,9 @@ jobs:
 
           **Ergopti — keyboard layout:** install the ergonomic layout without running an application.
 
-          **Ergopti Plus — advanced typing tools:** the companion application adds remapping, shortcuts and text expansion.
+          **Ergoptia — advanced typing tools:** the companion application adds remapping, shortcuts and text expansion.
+
+          > **Ergopti+ is now Ergoptia.** From 1.2.0 the application is named Ergoptia and Ergopti Studio is Ergopti Lab. An installed Ergopti+ updates itself to Ergoptia and keeps its settings; the files below are also published under their former ErgoptiPlus names for the 1.1.x updaters. The keyboard layout keeps its names, Ergopti and Ergopti+.
 
           <!-- /ergopti:section -->
           EOF
@@ -611,20 +613,20 @@ jobs:
 
           ### Ergopti — keyboard layout only
 
-          No Ergopti Plus application is required for these keyboard layouts.
+          No Ergoptia application is required for these keyboard layouts.
 
           | Platform | Download | Installation |
           |---|---|---|
           | Windows | [Ergopti_windows.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergopti_windows.exe) | Run as Administrator, log out and back in, then select the layout in Settings → Time & Language → Language & region. |
-          | Windows (generated from the .keylayout) | [Ergopti_windows_layout.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergopti_windows_layout.zip) | Unzip, run \`install.cmd\` and accept the administrator prompt (the installer is not signed); the layout is added to your languages. Ergopti Plus opens this download from Layout. |
+          | Windows (generated from the .keylayout) | [Ergopti_windows_layout.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergopti_windows_layout.zip) | Unzip, run \`install.cmd\` and accept the administrator prompt (the installer is not signed); the layout is added to your languages. Ergoptia opens this download from Layout. |
           | macOS | [Ergopti_macOS.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergopti_macOS.zip) | Unzip, copy the \`.bundle\` folder to \`/Library/Keyboard Layouts/\`, log out and back in, then add it in System Settings → Keyboard → Input Sources. |
           | Linux | [Ergopti_xkb.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergopti_xkb.zip) | Follow the [XKB installation guide](https://github.com/${GITHUB_REPOSITORY}/tree/main/static/ergopti/linux/xkb_installation). Includes standard, ANSI, plus and plus-ANSI variants. |
 
-          ### Ergopti Plus — application with advanced typing tools
+          ### Ergoptia — application with advanced typing tools
 
           Select your platform and download the corresponding file.
 
-          #### Windows — Ergopti Plus
+          #### Windows — Ergoptia
 
           | Asset | Description |
           |---|---|
@@ -637,7 +639,7 @@ jobs:
 
           ---
 
-          #### macOS — Ergopti Plus
+          #### macOS — Ergoptia
 
           | Asset | Description |
           |---|---|

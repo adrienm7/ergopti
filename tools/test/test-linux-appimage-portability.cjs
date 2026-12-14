@@ -1126,13 +1126,13 @@ if (process.platform === 'linux') {
 		assert.equal(musl.status, Preflight.REFUSAL_EXIT, musl.stderr);
 		assert.equal(
 			musl.stderr,
-			'Ergopti+ cannot start on this system\nThis AppImage needs the GNU C library (glibc) 2.35 or newer. ' +
+			'Ergoptia cannot start on this system\nThis AppImage needs the GNU C library (glibc) 2.35 or newer. ' +
 				'This system uses another C library, such as musl on Alpine Linux, which cannot run programs built for glibc.\n'
 		);
 		assert.equal(musl.stdout, '');
 		const old = launch('glibc 2.31', 'fr_FR.UTF-8', false);
 		assert.equal(old.status, Preflight.REFUSAL_EXIT, old.stderr);
-		assert.match(old.stderr, /^Ergopti\+ ne peut pas démarrer sur ce système\n/);
+		assert.match(old.stderr, /^Ergoptia ne peut pas démarrer sur ce système\n/);
 		assert.match(old.stderr, /glibc\) 2\.35 ou plus récente, et ce système a la glibc 2\.31\./);
 		// 2.9 is older than 2.35: the comparison is numeric.
 		assert.equal(launch('glibc 2.9', 'de_DE', false).status, Preflight.REFUSAL_EXIT);
