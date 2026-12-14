@@ -457,6 +457,14 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   criterion, a Critical section, a native call) is now caught by the keyboard hook guard's watchdog: a tick late by
   more than LowLevelHooksTimeout logs `[HotPath] Keyboard hook stall` with the culprit segment and reinstalls the hook
   at the first idle moment. Left: the tester's logs after the fix.
+- **Tray submenu builds of 474 to 668 ms (maintainer's logs, 2026-12-14).** Every slow `Menu.deferred_build` of the
+  day was a `navigation` build, inside the open tray menu's loop, at the first open of a submenu after a rebuild.
+  The probe names the cost: `shortcuts_menu` takes about 650 ms of pure CPU, 380 ms of them in its
+  `personal_shortcuts` declared frame and 108 ms in `keyboard_slots`. A yield in that build (Sleep(-1) inside
+  WM_INITMENUPOPUP) would pump the menu loop's own key messages from a nested loop, and a background prebuild runs
+  one indivisible 650 ms builder while the person types. Left: profile `_PersonalShortcutRows` and its frame
+  renderer per row, cut the cost, then split the builder into rows a budgeted background prewarm can stop between
+  when input is pending (GetQueueStatus) before giving the build a time budget.
 - **Ergopti+ ★ key (maintainer, 2026-12-09).** Fixed: the emulated Ergopti+ typed Ergopti's j on its ★ key since
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
