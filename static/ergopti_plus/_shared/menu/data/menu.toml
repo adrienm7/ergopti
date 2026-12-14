@@ -5808,8 +5808,10 @@ unavailable = "hide"
 # left without the password-field check (one row per text_automation_status
 # NOTICES reason, labelled by its mode). A transient notification was the only surface and KDE
 # Plasma 6 dropped it from its history (field report, Arch Linux, 2026-11-25).
-# The label names the problem after the llm entry's unreachable health dot; the
-# click shows the problem's title and explanation in the tray's status window.
+# The label names the problem after the llm entry's unreachable health dot, or
+# alone for a degraded problem whose feature still works (hotstrings without the
+# password-field check, maintainer 2026-12-14); the click shows the problem's
+# title and explanation in the tray's status window.
 [[menu.linux_component_problems]]
 type = "command"
 id = "component_problem_windows_lgi"

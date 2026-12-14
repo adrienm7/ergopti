@@ -41,7 +41,7 @@ local LOG = "core.ui.engine.component_status"
 -- =====================================
 -- =====================================
 
--- Reported problems in report order: { code, title, body, active }.
+-- Reported problems in report order: { code, title, body, active, degraded }.
 local _problems = {}
 -- The same problems by code, so a second report of one is refused.
 local _by_code = {}
@@ -56,11 +56,13 @@ local _by_code = {}
 -- =====================================
 
 --- Records a problem, logs its diagnosis line and posts a persistent notice.
---- @param problem table { code, title, body, active? }: code is a stable token
+--- @param problem table { code, title, body, active?, degraded? }: code is a stable token
 ---   ([a-z0-9_]+) with its own linux_component_problems row in menu.toml, which
 ---   names it in the tray; title and body the translated explanation; active,
 ---   when given, answers whether the problem still holds, so a state that
----   recovers on its own (a layout read later) leaves the tray once it does.
+---   recovers on its own (a layout read later) leaves the tray once it does;
+---   degraded, when true, marks a feature that still works, only with less:
+---   its row then draws no red dot (maintainer, 2026-12-14).
 --- @param deps table|nil { notifier }: the notifier, optional (no session bus).
 --- @return boolean recorded false when the code was already reported.
 function M.report(problem, deps)
@@ -71,11 +73,13 @@ function M.report(problem, deps)
 	end
 	assert(problem.code:match("^[a-z0-9_]+$"), "component_status.report: invalid code " .. problem.code)
 	assert(problem.active == nil or type(problem.active) == "function", "component_status.report: active must be a function")
+	assert(problem.degraded == nil or type(problem.degraded) == "boolean", "component_status.report: degraded must be a boolean")
 	if _by_code[problem.code] then
 		Logger.debug(LOG, "Problem %s already reported; kept as it is.", problem.code)
 		return false
 	end
-	local entry = { code = problem.code, title = problem.title, body = problem.body, active = problem.active }
+	local entry = { code = problem.code, title = problem.title, body = problem.body, active = problem.active,
+		degraded = problem.degraded == true }
 	_problems[#_problems + 1] = entry
 	_by_code[entry.code] = entry
 	Logger.warn(LOG, "[diagnosis] code=%s — %s", entry.code, entry.body)
@@ -92,7 +96,7 @@ end
 function M.problems()
 	local copies = {}
 	for index, entry in ipairs(_problems) do
-		copies[index] = { code = entry.code, title = entry.title, body = entry.body }
+		copies[index] = { code = entry.code, title = entry.title, body = entry.body, degraded = entry.degraded }
 	end
 	return copies
 end
@@ -115,7 +119,7 @@ end
 
 --- The problems that still hold, oldest first, as copies: the tray's
 --- component_status rows.
---- @return table { code, title, body } entries.
+--- @return table { code, title, body, degraded } entries.
 function M.current()
 	local holding = {}
 	for _, entry in ipairs(_problems) do
@@ -126,7 +130,9 @@ function M.current()
 			holds = not ok or value ~= false
 			if not ok then Logger.error(LOG, "Problem %s could not be re-checked (%s).", entry.code, tostring(value)) end
 		end
-		if holds then holding[#holding + 1] = { code = entry.code, title = entry.title, body = entry.body } end
+		if holds then
+			holding[#holding + 1] = { code = entry.code, title = entry.title, body = entry.body, degraded = entry.degraded }
+		end
 	end
 	return holding
 end
